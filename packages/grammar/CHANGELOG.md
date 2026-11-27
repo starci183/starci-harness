@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.8-dev.1 - 2026-11-27
+
+- Changed (owner 2026-11-27, the soft rule): one soft look for every tone. New `src/common/tones-soft.css` re-points HeroUI's own soft tokens (`--{default,accent,success,warning,danger}-soft`, `-soft-foreground`, `-soft-hover`) and Grammar's `--info-soft*` to a ramp derived from each tone in oklab: a SOLID ground at the lightest stop (14% tone on white), words at the darkest readable stop (42% tone on near-black), hover 22%; neutral is a warm grey (~#F1EFE8 on ~#444441), no longer `--default` at half alpha; dark mirrors it (24% tone on a dark anchor, words 38% toward a light one). Declared `!important` in the first Grammar layer, so an app's own soft lines no longer decide it; every Chip, Badge, Alert, soft Button, IconTile, nav count, row ground and legend follows. Status dots read the new `--grammar-dot-<tone>` stop (~400). HeroUI's `.chip` takes a 6px corner (`--grammar-radius-chip`), no edge and the regular weight; the badge type role is 400 (`--grammar-type-badge-weight`). The dead soft lines of `core/theme.css`, `offset-pop/theme.css` and `tones-info.css` are gone.
+
 ## 0.64.6 - 2026-11-27
 
 - Added (h-grammar-codeblock-shiki, built as 0.64.3 on the lane, a number already taken): `CodeBlock` draws Shiki's highlighting. New prop `tokens` (type `CodeLineTokens`, one token list per line, the shape `highlightCode(code, lang)` of `@starci/grammar/core/ext/markdown/server` returns): the app awaits `highlightCode` on the server and hands the JSON to the block, so no Shiki ships to the browser. The block maps Shiki's css-variables colours (`--shiki-token-*`) onto the code palette itself, so light and dark follow the page or `scheme`; a line whose tokens do not spell its text is drawn plain, and Copy always copies `code`. New prop `maxLines`: the code is at most N lines tall and scrolls inside the block, the header, file name and note stay. Line numbers, Copy, fold, `highlightLines` are unchanged. Story `CodePalette/CodeBlockHighlighted`.

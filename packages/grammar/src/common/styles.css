@@ -2,6 +2,7 @@
 @layer starci-grammar-theme, starci-grammar-common, starci-grammar-core, starci-grammar-offset-pop;
 @import "./ramps.css";
 @import "./tones-info.css";
+@import "./tones-soft.css";
 @import "./tones-code.css";
 @import "./tones-border.css";
 @import "./components-forms.css";
@@ -6319,11 +6320,11 @@
 
     /* An app-declared tone paints the dot from the four variables its owner set on the root (the Badge or the StatusDot). */
     .starci-core-status-dot-mark[data-grammar-tone-dot="true"] { --starci-core-status-dot-color: var(--grammar-tone); }
-    .starci-core-status-dot-mark[data-tone="accent"] { --starci-core-status-dot-color: var(--accent); }
-    .starci-core-status-dot-mark[data-tone="success"] { --starci-core-status-dot-color: var(--success); }
-    .starci-core-status-dot-mark[data-tone="info"] { --starci-core-status-dot-color: var(--info); }
-    .starci-core-status-dot-mark[data-tone="warning"] { --starci-core-status-dot-color: var(--warning); }
-    .starci-core-status-dot-mark[data-tone="danger"] { --starci-core-status-dot-color: var(--danger); }
+    .starci-core-status-dot-mark[data-tone="accent"] { --starci-core-status-dot-color: var(--grammar-dot-accent); }
+    .starci-core-status-dot-mark[data-tone="success"] { --starci-core-status-dot-color: var(--grammar-dot-success); }
+    .starci-core-status-dot-mark[data-tone="info"] { --starci-core-status-dot-color: var(--grammar-dot-info); }
+    .starci-core-status-dot-mark[data-tone="warning"] { --starci-core-status-dot-color: var(--grammar-dot-warning); }
+    .starci-core-status-dot-mark[data-tone="danger"] { --starci-core-status-dot-color: var(--grammar-dot-danger); }
 
     .starci-core-badge-dot {
         column-gap: var(--grammar-identity-gap);
@@ -6374,10 +6375,20 @@
      */
     [data-component="Badge"][data-loading] {
         padding-inline: 0.5rem;
-        /* The badge role (0.54.0): 12 / 16 / 500 in the badge's own tone. */
+        /* The badge role (0.54.0): 12 / 16 / 400 in the badge's own tone. */
         font-size: var(--grammar-type-badge-size);
         font-weight: var(--grammar-type-badge-weight);
         line-height: var(--grammar-type-badge-line);
+    }
+
+    /*
+     * THE SOFT CHIP (owner 2026-11-27): HeroUI's `.chip` class itself, so every Chip and every Badge takes it: a 6px corner, no edge, the
+     * regular weight. Its colours are the soft pair of its tone (tones-soft.css), read through HeroUI's own `--chip-bg` and `--chip-fg`.
+     */
+    .grammar-common-root .chip {
+        border-width: 0;
+        border-radius: var(--grammar-radius-chip);
+        font-weight: var(--grammar-type-badge-weight);
     }
 
     /* Badge muted: the content carries the muted ink on HeroUI's transparent tertiary Chip. */

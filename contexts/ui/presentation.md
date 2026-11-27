@@ -269,7 +269,7 @@ with no change to its JSX structure. Size text with `role`, not `Text size`.
 | `label.field` | 13 | 18 | 500 | muted | a field label, a `DataTable` column header |
 | `label.group` | 12 | 16 | 500 | muted | a stat cell's label |
 | `caption` | 12 | 16 | 400 | muted | a `ListRow` meta line, a field's helper and description text |
-| `badge` | 12 | 16 | 500 | the badge's tone | `Badge` |
+| `badge` | 12 | 16 | 400 | the badge's tone | `Badge` |
 | `code` | 12 | 18 | 400 | mono stack | |
 
 `Button` keeps its own type. The owner's table gives `code` no weight, so it takes the regular 400. **The line-height floor:**
