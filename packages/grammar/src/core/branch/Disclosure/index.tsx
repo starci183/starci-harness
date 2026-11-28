@@ -5,6 +5,7 @@ import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { StepMark, type StepLeading } from "../../StepMark.js"
 import { Disclosure as HeroDisclosure } from "@heroui/react"
 import { useId, useState, type ReactNode } from "react"
+import { DisclosureGroupStateContext } from "react-aria-components"
 import type { NoChildren } from "../../tier.js"
 
 export type DisclosureProps = NoChildren & {
@@ -71,35 +72,43 @@ const DisclosureInner = ({
     const isLoading = useIsLoading(undefined)
     const hasSummary = summary !== undefined && summary !== null && summary !== false && summary !== ""
     return (
-        <HeroDisclosure
-            className="starci-core-disclosure"
-            data-component="Disclosure"
-            data-tier="branch"
-            data-contract="STATE-7"
-            data-grammar-disclosure-state={expanded ? "open" : "closed"}
-            data-grammar-disclosure-kind={kind}
-            data-grammar-disclosure-chevron={chevronSide}
-            isDisabled={isDisabled}
-            isExpanded={expanded}
-            onExpandedChange={(next: boolean) => {
-                if (isExpanded === undefined) setUncontrolled(next)
-                onExpandedChange?.(next)
-            }}
-        >
-            <HeroDisclosure.Heading className="starci-core-disclosure-heading" level={headingLevel}>
-                <HeroDisclosure.Trigger className="starci-core-disclosure-trigger" data-contract="FOCUS-1" data-grammar-disclosure-trigger="true" {...(hasSummary ? { "aria-describedby": summaryId } : {})}>
-                    {indicator}
-                    {leading === undefined ? null : isLoading
-                        ? <SkeletonPlaceholder shape="circle"><StepMark state={leading.state} position={leading.position} /></SkeletonPlaceholder>
-                        : <StepMark state={leading.state} position={leading.position} />}
-                    <span className="starci-core-disclosure-title">{title}</span>
-                    {hasSummary ? <span id={summaryId} aria-hidden="true" className="starci-core-disclosure-summary" data-grammar-disclosure-summary="true">{isLoading ? <SkeletonPlaceholder>{summary}</SkeletonPlaceholder> : summary}</span> : null}
-                </HeroDisclosure.Trigger>
-            </HeroDisclosure.Heading>
-            <HeroDisclosure.Content className="starci-core-disclosure-panel" data-grammar-disclosure-panel="true">
-                <HeroDisclosure.Body className="starci-core-disclosure-body">{body}</HeroDisclosure.Body>
-            </HeroDisclosure.Content>
-        </HeroDisclosure>
+        /*
+         * A DISCLOSURE STANDS ALONE (owner 2026-11-29: the run timeline folded at zero height inside a case): react-aria's `Disclosure` takes its
+         * open state from the nearest `DisclosureGroup` (an `Accordion`) by its own id, so a Disclosure in an Accordion item's panel was held shut by
+         * the group whatever `isExpanded` said (its panel kept `hidden` at zero height, and pressing it toggled the group's keys). A null group
+         * state here cuts that link: this Disclosure is its own, and the Accordion above it is none of its business.
+         */
+        <DisclosureGroupStateContext.Provider value={null}>
+            <HeroDisclosure
+                className="starci-core-disclosure"
+                data-component="Disclosure"
+                data-tier="branch"
+                data-contract="STATE-7"
+                data-grammar-disclosure-state={expanded ? "open" : "closed"}
+                data-grammar-disclosure-kind={kind}
+                data-grammar-disclosure-chevron={chevronSide}
+                isDisabled={isDisabled}
+                isExpanded={expanded}
+                onExpandedChange={(next: boolean) => {
+                    if (isExpanded === undefined) setUncontrolled(next)
+                    onExpandedChange?.(next)
+                }}
+            >
+                <HeroDisclosure.Heading className="starci-core-disclosure-heading" level={headingLevel}>
+                    <HeroDisclosure.Trigger className="starci-core-disclosure-trigger" data-contract="FOCUS-1" data-grammar-disclosure-trigger="true" {...(hasSummary ? { "aria-describedby": summaryId } : {})}>
+                        {indicator}
+                        {leading === undefined ? null : isLoading
+                            ? <SkeletonPlaceholder shape="circle"><StepMark state={leading.state} position={leading.position} /></SkeletonPlaceholder>
+                            : <StepMark state={leading.state} position={leading.position} />}
+                        <span className="starci-core-disclosure-title">{title}</span>
+                        {hasSummary ? <span id={summaryId} aria-hidden="true" className="starci-core-disclosure-summary" data-grammar-disclosure-summary="true">{isLoading ? <SkeletonPlaceholder>{summary}</SkeletonPlaceholder> : summary}</span> : null}
+                    </HeroDisclosure.Trigger>
+                </HeroDisclosure.Heading>
+                <HeroDisclosure.Content className="starci-core-disclosure-panel" data-grammar-disclosure-panel="true">
+                    <HeroDisclosure.Body className="starci-core-disclosure-body">{body}</HeroDisclosure.Body>
+                </HeroDisclosure.Content>
+            </HeroDisclosure>
+        </DisclosureGroupStateContext.Provider>
     )
 }
 
