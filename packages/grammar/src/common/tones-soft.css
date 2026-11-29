@@ -1,0 +1,98 @@
+/*
+ * THE SOFT PAIR OF EVERY TONE (0.64.8, owner 2026-11-27: "chỉnh màu soft và soft background, không fix cứng. Sửa mấy class HeroUI, override lại").
+ * One soft look for every tone, wherever HeroUI's soft or flat variant draws it (Chip and so Grammar's Badge, Badge, Alert, a soft Button,
+ * Tag, Toast) and wherever a Grammar part reads the pair (status rows, IconTile, nav counts, interval ranges, legends, graded answers):
+ *
+ * - the ground is SOLID, the tone's lightest stop (~50), never a translucent wash over whatever is under it;
+ * - the words are the same hue at its darkest readable stop (~800), and a status dot the middle stop (~400);
+ * - neutral (`default`) is a visible warm grey, so a neutral chip shows on a white page;
+ * - dark mode mirrors it: the ground at a dark stop (~800/900), the words at a light stop (~100/200).
+ *
+ * The stops are a ramp DERIVED from the app's own tone (`--success`, `--accent`...), mixed in oklab toward two anchors, so a brand
+ * keeps its hue and no hex is written anywhere: 50 = 14% tone on the paper anchor, 100 (hover) = 22%, 800 = 42% tone on the ink anchor,
+ * 400 (dot) = 85% tone on the ink anchor. Ink on ground reaches 4.5:1 or more in both modes for HeroUI's, Core's and the apps' tones.
+ *
+ * These are HeroUI's own tokens (`--<tone>-soft`, `--<tone>-soft-foreground`, `--<tone>-soft-hover`, read by HeroUI's components and by
+ * Tailwind's `bg-<tone>-soft` / `text-<tone>-soft-foreground`), plus Grammar's `info` pair and the `--grammar-dot-<tone>` stops. They are
+ * the Grammar's law, so they are declared `!important` in the first Grammar layer: an important declaration of an earlier layer
+ * outranks every later layer and unlayered CSS, so an app's theme that still writes a soft pair (a translucent mix, a hand-picked
+ * plate) no longer decides the look; the app keeps its tones, and the soft pair follows them. An app that needs a different plate
+ * for one part declares its own tone (`customToneProps`, `--grammar-tone-soft`), which this file never touches.
+ */
+@layer starci-grammar-theme {
+    :root,
+    .light,
+    [data-theme="light"] {
+        /* The two anchors of the light ramp: white paper and a near-black ink. */
+        --grammar-soft-paper: oklch(100% 0 0);
+        --grammar-soft-ink: oklch(20% 0 0);
+        /* Neutral is its own warm grey ramp (~#F1EFE8 ground, ~#444441 words), never the app's `--default` at half alpha. */
+        --grammar-soft-neutral-50: oklch(95.3% 0.009 95);
+        --grammar-soft-neutral-100: oklch(92.4% 0.011 95);
+        --grammar-soft-neutral-400: oklch(64% 0.008 95);
+        --grammar-soft-neutral-800: oklch(37.4% 0.004 107);
+        /* The mix weights of the stops: the ground, its hover, the words and the dot. */
+        --grammar-soft-ground: 14%;
+        --grammar-soft-hover: 22%;
+        --grammar-soft-words: 42%;
+        --grammar-soft-dot: 85%;
+        --default-soft: var(--grammar-soft-neutral-50) !important;
+        --default-soft-hover: var(--grammar-soft-neutral-100) !important;
+        --default-soft-foreground: var(--grammar-soft-neutral-800) !important;
+        --accent-soft: color-mix(in oklab, var(--accent) var(--grammar-soft-ground), var(--grammar-soft-paper)) !important;
+        --accent-soft-hover: color-mix(in oklab, var(--accent) var(--grammar-soft-hover), var(--grammar-soft-paper)) !important;
+        --accent-soft-foreground: color-mix(in oklab, var(--accent) var(--grammar-soft-words), var(--grammar-soft-ink)) !important;
+        --success-soft: color-mix(in oklab, var(--success) var(--grammar-soft-ground), var(--grammar-soft-paper)) !important;
+        --success-soft-hover: color-mix(in oklab, var(--success) var(--grammar-soft-hover), var(--grammar-soft-paper)) !important;
+        --success-soft-foreground: color-mix(in oklab, var(--success) var(--grammar-soft-words), var(--grammar-soft-ink)) !important;
+        --warning-soft: color-mix(in oklab, var(--warning) var(--grammar-soft-ground), var(--grammar-soft-paper)) !important;
+        --warning-soft-hover: color-mix(in oklab, var(--warning) var(--grammar-soft-hover), var(--grammar-soft-paper)) !important;
+        --warning-soft-foreground: color-mix(in oklab, var(--warning) var(--grammar-soft-words), var(--grammar-soft-ink)) !important;
+        --danger-soft: color-mix(in oklab, var(--danger) var(--grammar-soft-ground), var(--grammar-soft-paper)) !important;
+        --danger-soft-hover: color-mix(in oklab, var(--danger) var(--grammar-soft-hover), var(--grammar-soft-paper)) !important;
+        --danger-soft-foreground: color-mix(in oklab, var(--danger) var(--grammar-soft-words), var(--grammar-soft-ink)) !important;
+        --info-soft: color-mix(in oklab, var(--info) var(--grammar-soft-ground), var(--grammar-soft-paper)) !important;
+        --info-soft-hover: color-mix(in oklab, var(--info) var(--grammar-soft-hover), var(--grammar-soft-paper)) !important;
+        --info-soft-foreground: color-mix(in oklab, var(--info) var(--grammar-soft-words), var(--grammar-soft-ink)) !important;
+        /* The dot stop (~400) of each tone: the StatusDot and the dot of `Badge isDot`. */
+        --grammar-dot-default: var(--grammar-soft-neutral-400);
+        --grammar-dot-accent: color-mix(in oklab, var(--accent) var(--grammar-soft-dot), var(--grammar-soft-ink));
+        --grammar-dot-success: color-mix(in oklab, var(--success) var(--grammar-soft-dot), var(--grammar-soft-ink));
+        --grammar-dot-warning: color-mix(in oklab, var(--warning) var(--grammar-soft-dot), var(--grammar-soft-ink));
+        --grammar-dot-danger: color-mix(in oklab, var(--danger) var(--grammar-soft-dot), var(--grammar-soft-ink));
+        --grammar-dot-info: color-mix(in oklab, var(--info) var(--grammar-soft-dot), var(--grammar-soft-ink));
+    }
+
+    .dark,
+    [data-theme="dark"] {
+        /* Dark mirrors light: the ground mixes toward a dark anchor, the words toward a light one. */
+        --grammar-soft-paper: oklch(20% 0 0);
+        --grammar-soft-ink: oklch(97% 0 0);
+        --grammar-soft-neutral-50: oklch(30.5% 0.005 95);
+        --grammar-soft-neutral-100: oklch(35% 0.006 95);
+        --grammar-soft-neutral-400: oklch(64% 0.008 95);
+        --grammar-soft-neutral-800: oklch(91% 0.008 95);
+        --grammar-soft-ground: 24%;
+        --grammar-soft-hover: 32%;
+        --grammar-soft-words: 38%;
+        --grammar-soft-dot: 100%;
+        --default-soft: var(--grammar-soft-neutral-50) !important;
+        --default-soft-hover: var(--grammar-soft-neutral-100) !important;
+        --default-soft-foreground: var(--grammar-soft-neutral-800) !important;
+        --accent-soft: color-mix(in oklab, var(--accent) var(--grammar-soft-ground), var(--grammar-soft-paper)) !important;
+        --accent-soft-hover: color-mix(in oklab, var(--accent) var(--grammar-soft-hover), var(--grammar-soft-paper)) !important;
+        --accent-soft-foreground: color-mix(in oklab, var(--accent) var(--grammar-soft-words), var(--grammar-soft-ink)) !important;
+        --success-soft: color-mix(in oklab, var(--success) var(--grammar-soft-ground), var(--grammar-soft-paper)) !important;
+        --success-soft-hover: color-mix(in oklab, var(--success) var(--grammar-soft-hover), var(--grammar-soft-paper)) !important;
+        --success-soft-foreground: color-mix(in oklab, var(--success) var(--grammar-soft-words), var(--grammar-soft-ink)) !important;
+        --warning-soft: color-mix(in oklab, var(--warning) var(--grammar-soft-ground), var(--grammar-soft-paper)) !important;
+        --warning-soft-hover: color-mix(in oklab, var(--warning) var(--grammar-soft-hover), var(--grammar-soft-paper)) !important;
+        --warning-soft-foreground: color-mix(in oklab, var(--warning) var(--grammar-soft-words), var(--grammar-soft-ink)) !important;
+        --danger-soft: color-mix(in oklab, var(--danger) var(--grammar-soft-ground), var(--grammar-soft-paper)) !important;
+        --danger-soft-hover: color-mix(in oklab, var(--danger) var(--grammar-soft-hover), var(--grammar-soft-paper)) !important;
+        --danger-soft-foreground: color-mix(in oklab, var(--danger) var(--grammar-soft-words), var(--grammar-soft-ink)) !important;
+        --info-soft: color-mix(in oklab, var(--info) var(--grammar-soft-ground), var(--grammar-soft-paper)) !important;
+        --info-soft-hover: color-mix(in oklab, var(--info) var(--grammar-soft-hover), var(--grammar-soft-paper)) !important;
+        --info-soft-foreground: color-mix(in oklab, var(--info) var(--grammar-soft-words), var(--grammar-soft-ink)) !important;
+    }
+}

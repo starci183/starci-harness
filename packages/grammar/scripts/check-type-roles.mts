@@ -64,7 +64,7 @@ if (/0\.8125rem/.test(all + ramps.replace("--grammar-type-label-field-size: 0.81
 const ROLES: readonly (readonly [string, string, string, "regular" | "medium"])[] = [
     ["figure", "1.5rem", "2rem", "medium"], ["title-page", "1.375rem", "1.75rem", "medium"], ["title-section", "1rem", "1.5rem", "medium"],
     ["label-item", "0.875rem", "1.25rem", "medium"], ["body", "0.875rem", "1.375rem", "regular"], ["label-field", "0.8125rem", "1.125rem", "medium"],
-    ["label-group", "0.75rem", "1rem", "medium"], ["caption", "0.75rem", "1rem", "regular"], ["badge", "0.75rem", "1rem", "medium"], ["code", "0.75rem", "1.125rem", "regular"],
+    ["label-group", "0.75rem", "1rem", "medium"], ["caption", "0.75rem", "1rem", "regular"], ["badge", "0.75rem", "1rem", "regular"], ["code", "0.75rem", "1.125rem", "regular"],
 ]
 for (const [role, size, line, weight] of ROLES) {
     for (const [part, value] of [["size", size], ["line", line], ["weight", `var(--grammar-weight-${weight})`]] as const) {
