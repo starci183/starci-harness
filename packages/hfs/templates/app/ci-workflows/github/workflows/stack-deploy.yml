@@ -197,10 +197,12 @@ jobs:
           # environment, never written to disk or printed).
           SEED_STANDARD_TOKEN: ${{ secrets.SEED_STANDARD_TOKEN }}
         run: |
+          # The seed reader runs git with every GIT_* variable removed (pinRunner), so the token reaches git through the
+          # runner's global config, never the environment; the trap takes it out again when this step ends.
           if [[ -n "${SEED_STANDARD_TOKEN:-}" ]]; then
-            export GIT_CONFIG_COUNT=1
-            export GIT_CONFIG_KEY_0="url.https://x-access-token:${SEED_STANDARD_TOKEN}@github.com/.insteadOf"
-            export GIT_CONFIG_VALUE_0="https://github.com/"
+            seed_rewrite="url.https://x-access-token:${SEED_STANDARD_TOKEN}@github.com/.insteadOf"
+            trap 'git config --global --unset-all "$seed_rewrite" || true' EXIT
+            git config --global "$seed_rewrite" "https://github.com/"
           fi
           again=()
           [[ "$OPERATION" != redeploy ]] || again=(--redeploy)

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.25 - 2026-11-30
+
+- Fixed (h-seed-token-global, `templates/app/ci-workflows/github/workflows/stack-deploy.yml`): the deploy step writes the SEED_STANDARD_TOKEN rewrite (`url.<token>.insteadOf https://github.com/`) into the runner's global git config and removes it with an EXIT trap, instead of GIT_CONFIG_COUNT/KEY/VALUE. The pin runner of the seed step (`pinRunner`, standard-gate.mts) runs git with every GIT_* variable removed, so the 6.17.24 environment never reached git and the staging deploy of starci-next v0.0.11 still failed at seed (STACK_SEED_ADAPTER_DRIFT, DATA_DRIVER_UNAVAILABLE) and rolled back.
+
 ## 6.17.24 - 2026-11-29
 
 - Added (h-deploy-seed-token, `templates/app/ci-workflows/github/workflows/stack-deploy.yml`): the deploy step passes the optional repository secret `SEED_STANDARD_TOKEN` to git through `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_0`/`GIT_CONFIG_VALUE_0` (an `insteadOf` for `https://github.com/`, never written to disk or printed), so the seed step clones a private seed standard on the runner; without it a staging deploy of starci-next stopped at DATA_DRIVER_UNAVAILABLE. R251 (`rules/deploy-workflow.mts`) admits that one read-only token beside the age key and the SSH transport names.
