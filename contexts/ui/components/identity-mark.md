@@ -90,7 +90,7 @@ Story `Navigation/Shell gaps (0.46.0)` `AvatarPlates`.
 A caret on the lockup is not provided (the lockup is drawn with no caret or button chrome); an app that wants one asks for it.
 
 ## Size
-A round mark takes `size="sm" | "md"` only, on the ramp [../scale.md](../scale.md) owns (`md` 40, the common size; `sm` 24, the icon size). `AvatarButton size="floating"` (56px) is the launcher, not a mark. An IconTile is the row tile (40, radius 10, a 20 glyph) leading a list row the reader presses, the head tile (48, radius 12, a 24 glyph, `size="head"`) beside a page title or in an empty state, or the item tile (20, round, a 12 glyph, `size="item"`) leading a line of read-only content ("IconTile sizes" above); a status mark (`state`) is the round 40 or the round 20, its running ring spinning on the plate's edge ([../scale.md](../scale.md) "The icon table").
+A round mark takes `size="sm" | "md"` only, on the ramp [../scale.md](../scale.md) owns (`md` 40, the common size; `sm` 24, the icon size). `AvatarButton size="floating"` (56px) is the launcher, not a mark. An IconTile is the row tile (40, round, a 20 glyph) leading a list row the reader presses, the head tile (48, round, a 24 glyph, `size="head"`) beside a page title or in an empty state, or the item tile (20, round, a 12 glyph, `size="item"`) leading a line of read-only content ("IconTile sizes" above); a status mark (`state`) is the round 40 or the round 20, its running ring spinning on the plate's edge ([../scale.md](../scale.md) "The icon table").
 
 ## States
 Skeleton keeps the mark's footprint.
