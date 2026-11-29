@@ -175,7 +175,8 @@ for (const edition of ['lite'] as const) {
     assert.equal(run.env.PUBLIC_HOST, '${{ vars.PUBLIC_HOST }}');
     // Nothing but the server identity is a secret of a deploy: the transport is the sealed member vps-ci, and the log names no host.
     const secrets = [...text.matchAll(/secrets\.([A-Z_]+)/gu)].map((match) => match[1]);
-    assert.deepEqual([...new Set(secrets)], ['SOPS_AGE_KEY']);
+    // The age key, and the read-only seed token the deploy step clones a private data-set repository with (owner 2026-11-29).
+    assert.deepEqual([...new Set(secrets)], ['SOPS_AGE_KEY', 'SEED_STANDARD_TOKEN']);
     assert.doesNotMatch(text, /VPS_SSH_KEY|VPS_KNOWN_HOSTS|VPS_HOST|VPS_USER/u);
     assert.match(text, /vps-ci/u);
     // The images are read from the registry by the workflow token, never pushed by a deploy.
@@ -241,7 +242,7 @@ for (const edition of ['lite'] as const) {
     }
     const brake = deploy.jobs.deploy.steps.find((step: Doc) => step.id === 'pause');
     assert.equal(brake.env.PAUSED, "${{ (inputs.environment == 'production' && (vars.STARCI_DEPLOY_PAUSED_PRODUCTION || 'false')) || vars.STARCI_DEPLOY_PAUSED }}");
-    assert.deepEqual([...new Set([...text.matchAll(/secrets\.([A-Z_]+)/gu)].map((match) => match[1]))], ['SOPS_AGE_KEY'], 'the CI key, under its one name');
+    assert.deepEqual([...new Set([...text.matchAll(/secrets\.([A-Z_]+)/gu)].map((match) => match[1]))], ['SOPS_AGE_KEY', 'SEED_STANDARD_TOKEN'], 'the CI key under its one name, and the read-only seed token');
     assert.doesNotMatch(text, /SOPS_AGE_KEY_|secrets\[/u, 'no per-environment key and no dynamic secret');
     assert.notEqual(text, rendered(edition, TWO)['stack-deploy'], 'only a ci-key environment changes the render');
 
