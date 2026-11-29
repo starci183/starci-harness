@@ -5869,10 +5869,6 @@
         height: 1rem;
     }
 
-    .starci-core-input-reveal-label {
-        font-size: var(--grammar-text-xs);
-    }
-
     /* --- Heading: the FONT rank each level stamps, drawn from the family's own sheet. --- */
     /*
      * `Heading` renders through the vendor's `Typography.Heading`, which sizes `.typography--h1`
