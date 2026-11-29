@@ -59,7 +59,7 @@ calendar days and the stepper and clear glyphs of fields. Proof: A11Y-4, TASTE-1
 | Switch, Checkbox, Radio | the row (label included) is the target | `md` row | the glyph is small, the labelled row is what is pressed |
 | ListBox and Menu rows | `sm`, `md`, `lg` leading slot | `md` | the step sizes the row's leading identity (glyph, avatar); the row height is that slot plus the vendor row inset, so the leading mark and the row stay aligned |
 | Avatar, AvatarButton, AvatarGroup | `sm` 24, `md` 40 | `md` | two round-mark sizes, no 32: `md` 40 is the common size and the bar's control height, so an avatar in a bar matches the controls beside it; `sm` 24 is the icon size, inline beside text, in a cell or a chip |
-| IconTile | `row` 40, `head` 48 | `row` | the row tile (40, radius 10, glyph 20) leads a list row; the head tile (48, radius 12, glyph 24) stands beside a page title or in an empty state; a status mark is the round 40 |
+| IconTile | `row` 40, `head` 48 | `row` | the row tile (40, round, glyph 20) leads a list row; the head tile (48, round, glyph 24) stands beside a page title or in an empty state; a status mark is the round 40 |
 | Badge, display Chip, StatusDot | below the ramp; a Badge takes the Chip's `sm`, a StatusDot's hit area follows `sm`, `md`, `lg` | StatusDot `md` | labels, not targets: sized to the text line they annotate, never pressed |
 | Spinner, glyphs | the glyph scale | by host | a glyph follows its host control's step |
 
@@ -89,8 +89,8 @@ Three icon sizes, 16, 20 and 24, each drawn at its native size (no scaling, no o
 | Beside 14px text: a list row, a label, a menu entry, a search field, a chip, a sidebar navigation entry | 16 | 1.5 | gap 8 (`inline`), centred on the text line; the text is regular (400) | `control` |
 | A labelled button, 32 or 40 | 16 | 1.75 (the label is 500) | the label, gap 8 | the Button draws it |
 | An icon-only button | 16 in a 32, 20 in a 40 | 1.75 | none | the IconButton draws it |
-| A row tile, leading a list row (a run, a document) | 20 in a 40 tile, radius 10 | 1.75 | the row | `row` (IconTile `size="row"`, the default) |
-| A head tile: beside a page title, an empty state | 24 in a 48 tile, radius 12 | 1.75 | the title | `head` (IconTile `size="head"`) |
+| A row tile, leading a list row (a run, a document) | 20 in a 40 round tile | 1.75 | the row | `row` (IconTile `size="row"`, the default) |
+| A head tile: beside a page title, an empty state | 24 in a 48 round tile | 1.75 | the title | `head` (IconTile `size="head"`) |
 | A disclosure caret (Disclosure, Accordion, a list group fold): expands HERE | 1em of its label, at any size, in the label's colour (muted on a quiet disclosure) | the text's (the label is regular) | BEFORE the label; turns 90 degrees down when open with a short motion, one glyph never swapped; the whole row is the press target, the focus ring on keyboard only | the Disclosure draws it |
 | A trailing caret or "go" arrow: goes ELSEWHERE | 1em of its text, at any size | the text's | AFTER the words; never turns | `text` |
 | A status mark (InlineStatus, a status Badge): circle-check done, circle-x failed, the empty circle pending, the triangle a warning | 1em of its text, at any size (a 12px meta line, a table cell, a 14px row) | the text's (regular) | before the word, both in the state's tone | InlineStatus draws it |
