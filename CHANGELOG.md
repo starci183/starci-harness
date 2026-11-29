@@ -2,6 +2,40 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.211 - 2026-11-28
+
+- Changed: the CLI requires @starci/hfs@6.17.23, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
+- Pre-beta: this train releases @starci/hfs 6.17.23 (the edge preflight of a deploy reads the network without `--verbose`, so a runner with docker CLI 29 against an older daemon no longer stops at STACK_DEPLOY_EDGE_UNREADABLE on a VIP `<nil>`).
+
+## 1.1.0-alpha.210 - 2026-11-28
+
+- Changed: the CLI requires @starci/hfs@6.17.22, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
+- Pre-beta: this train releases @starci/hfs 6.17.22 (a CI key behind starci-ssh-gate deploys a whole release: every docker command runs on the runner through dial-stdio, and the manager backup of a stack database is the gate's named operations db-dump, db-receipt, db-measure and db-decrypt; reinstall the gate with `starci app stack ci-key --print-gate`).
+
+## 1.1.0-alpha.209 - 2026-11-28
+
+- Fixed (h-ci-host-state, `cli/src/harness/host-needs.ts` `requireHostServices`): `starci app stack deploy` judges the environment's hostServices before it deploys, and evaluated `readMachines()` and `locateOps()` as default parameters, before it knew whether the app declared any. On a CI runner the app's published CLI has no harness home, so the release deploy refused HOST_STATE_NOT_FOUND before it started, for an app that declares no hostServices. config.yaml and the ops catalog are now read only when an environment declares hostServices, and a host with no harness home judges them `unjudged`, as a host with no config.yaml already did. This train also releases @starci/grammar 0.64.9.
+
+## 1.1.0-alpha.208 - 2026-11-28
+
+- Changed: the CLI requires @starci/hfs@6.17.21, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
+- Pre-beta: this train releases @starci/hfs 6.17.21 (ci.yml passes its secrets to stack-deploy.yml, so the release job reads its Environment's SOPS_AGE_KEY; an inline SOPS_AGE_KEY pasted as a whole keys.txt opens the sealed members) and @starci/grammar 0.64.8.
+
+## 1.1.0-alpha.207 - 2026-11-28
+
+- Changed: the CLI requires @starci/hfs@6.17.20, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
+- Pre-beta: this train releases @starci/hfs 6.17.20 (the managed "install age" step proves age and age-keygen by their absolute path, since a `GITHUB_PATH` entry reaches only later steps; it stopped every prod deploy with `age: command not found`).
+
+## 1.1.0-alpha.206 - 2026-11-27
+
+- Changed: the CLI requires @starci/hfs@6.17.19, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
+- Pre-beta: this train releases @starci/hfs 6.17.19 (the UI audit is a local UX/UI helper: a missing audit, screen.yaml or shot never blocks a push, a tag or a release; concept rules still block).
+
 ## 1.1.0-alpha.205 - 2026-11-27
 
 - Changed: the CLI requires @starci/hfs@6.17.18, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).

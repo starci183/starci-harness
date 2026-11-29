@@ -37,6 +37,28 @@ export const Accordion: Story = {
   ),
 };
 
+/** A Disclosure in an Accordion item’s panel (a case’s detail): open by default, and pressing it folds it, with no part of the Accordion above it moved. */
+export const DisclosureInsideAccordion: Story = {
+  render: () => (
+    <Matrix maxWidth={560}>
+      <State label="Open by default, then folded by a press" direction="column">
+        <G.Accordion
+          label="Cases"
+          defaultExpandedIds={["one"]}
+          items={[
+            {
+              id: "one",
+              title: "Checkout when stock is there",
+              content: <G.Disclosure kind="quiet" headingLevel={4} defaultExpanded title="What just happened" body={"orders create the order, payments charge it, stock reserves the pair."} />,
+            },
+            { id: "two", title: "Checkout on a slow network", content: "Closed." },
+          ]}
+        />
+      </State>
+    </Matrix>
+  ),
+};
+
 export const Disclosure: Story = {
   render: () => (
     <Matrix maxWidth={560}>

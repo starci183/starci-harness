@@ -268,3 +268,114 @@ export const IconSizes: Story = {
     </Matrix>
   ),
 };
+
+/** One step of a step-by-step list: done wears the status mark's check, the current step its number on accent, a pending step its number on neutral. */
+type StepPhase = 'done' | 'current' | 'pending';
+
+const StepTileOf = ({ step, phase, size }: { readonly step: number; readonly phase: StepPhase; readonly size?: G.IconTileProps['size'] }) =>
+  phase === 'done' ? <G.IconTile state="done" ariaLabel={`Bước ${String(step)}, đã xong`} /> : <G.IconTile step={step} tone={phase === 'current' ? 'accent' : 'neutral'} ariaLabel={`Bước ${String(step)}`} {...(size === undefined ? {} : { size })} />;
+
+const STEPS: ReadonlyArray<{ readonly title: string; readonly description: string }> = [
+  { title: 'Kết nối Zalo', description: 'Quét mã bằng điện thoại của cửa hàng' },
+  { title: 'Nhập bảng giá', description: 'Dán từ Excel hoặc chụp ảnh bảng giá' },
+  { title: 'Bật trả lời tự động', description: 'NIVO trả lời khách trong giờ mở cửa' },
+];
+
+/** The three moments of a 3-step list: at step 1, at step 2 (1 done), at step 3 (1 and 2 done). */
+const PHASES: ReadonlyArray<ReadonlyArray<StepPhase>> = [
+  ['current', 'pending', 'pending'],
+  ['done', 'current', 'pending'],
+  ['done', 'done', 'current'],
+];
+
+const StepList = ({ phases }: { readonly phases: ReadonlyArray<StepPhase> }) => (
+  <G.Stack gap="row">
+    {STEPS.map((step, index) => (
+      <G.Cluster key={step.title} gap="row" align="center" wrap={false}>
+        <StepTileOf step={index + 1} phase={phases[index] ?? 'pending'} />
+        <G.Stack gap="inline">
+          <G.Text role="label.item">{step.title}</G.Text>
+          <G.Text tone="muted">{step.description}</G.Text>
+        </G.Stack>
+      </G.Cluster>
+    ))}
+  </G.Stack>
+);
+
+/**
+ * (D) The step tile (owner 2026-11-27 "icon tile cũng hỗ trợ số trong mình chứ? để làm step by step"): `IconTile step={n}`, the number on the
+ * identity plate, tabular, as tall as the glyph. A 3-step list in each of its three moments: the current step accent, a pending step neutral, a
+ * finished step the status mark's check (`state="done"`). Then the row (40) and head (48) sizes, 1 to 12. Light, then dark.
+ */
+export const StepTiles: Story = {
+  render: () => (
+    <G.Stack gap="section">
+      {(['light', 'dark'] as const).map((theme) => (
+        <div key={theme} className={theme} data-theme={theme} style={{ background: 'var(--background)', color: 'var(--foreground)', padding: 16 }}>
+          <Matrix maxWidth={880}>
+            {PHASES.map((phases, index) => (
+              <State key={index} label={`${theme}: at step ${String(index + 1)} of 3`} direction="column">
+                <StepList phases={phases} />
+              </State>
+            ))}
+            <State label={`${theme}: step 1, 2, 9, 12 at the row (40) and head (48) sizes, accent and neutral`}>
+              {[1, 2, 9, 12].map((step) => <G.IconTile key={`r${String(step)}`} step={step} tone={step === 2 ? 'accent' : 'neutral'} />)}
+              {[1, 2, 9, 12].map((step) => <G.IconTile key={`h${String(step)}`} step={step} tone={step === 2 ? 'accent' : 'neutral'} size="head" />)}
+            </State>
+          </Matrix>
+        </div>
+      ))}
+    </G.Stack>
+  ),
+};
+
+/*
+ * The item tile (0.64.9, owner 2026-11-28 "icon tile ở header thì full size, ở nội dung list thì 24"): a tile that leads a header keeps its 40
+ * or 48; a tile that leads one line of a list's content is the round 24. Not run at 24 is the empty circle alone.
+ */
+export const ItemTiles: Story = {
+  render: () => (
+    <G.Stack gap="section">
+      {(['light', 'dark'] as const).map((theme) => (
+        <div key={theme} className={theme} data-theme={theme} style={{ background: 'var(--background)', color: 'var(--foreground)', padding: 16 }}>
+          <Matrix maxWidth={880}>
+            <State label={`${theme}: a checklist (what a case must hold): done, error, not run, skipped, running, waiting`} direction="column">
+              {(['done', 'error', 'notRun', 'skipped', 'running', 'waiting'] as const).map((state) => (
+                <G.Cluster key={state} gap="inline" align="center" wrap={false}>
+                  <G.IconTile state={state} size="item" />
+                  <G.Text>{`Order chuyển sang confirmed (${state})`}</G.Text>
+                </G.Cluster>
+              ))}
+            </State>
+            <State label={`${theme}: numbered lines (what a lesson teaches): 1, 2, 3 accent, 12 neutral`} direction="column">
+              {[1, 2, 3, 12].map((step) => (
+                <G.Cluster key={step} gap="inline" align="center" wrap={false}>
+                  <G.IconTile step={step} tone={step === 12 ? 'neutral' : 'accent'} size="item" />
+                  <G.Text>{`Điều học được số ${String(step)}`}</G.Text>
+                </G.Cluster>
+              ))}
+            </State>
+            <State label={`${theme}: a pressable list whose rows are numbered (a course catalog): each number the round 20 (leading: { step }), an icon row's tile 40, titles in one column`} direction="column">
+              <G.Section kind="list" ariaLabel="Các bài học" empty={null} items={[
+                { id: 'l1', title: 'HTTP', description: 'Frontend gọi backend qua một request.', leading: { step: 1 }, href: '#l1' },
+                { id: 'l2', title: 'Database', description: 'Orders được lưu bền vững.', leading: { step: 2 }, href: '#l2' },
+                { id: 'l3', title: 'Cache', description: 'Đọc nhanh mà không hỏi database.', leading: { step: 3, tone: 'accent' }, href: '#l3' },
+                { id: 'l4', title: 'Queue', description: 'Payments xử lý sau, không chặn request.', leading: { icon: TablerCalendar } },
+              ]} />
+            </State>
+            <State label={`${theme}: header 40 beside list 24`} direction="column">
+              <G.Cluster gap="row" align="center" wrap={false}>
+                <G.IconTile step={2} tone="accent" />
+                <G.Text role="label.item">Điều kiện</G.Text>
+              </G.Cluster>
+              <G.Cluster gap="inline" align="center" wrap={false}>
+                <G.IconTile state="done" size="item" />
+                <G.Text>Wallet bị trừ đúng 1.200.000đ</G.Text>
+              </G.Cluster>
+            </State>
+          </Matrix>
+        </div>
+      ))}
+    </G.Stack>
+  ),
+};
