@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.212 - 2026-11-29
+
+- Pre-beta: this train releases @starci/hfs 6.17.24 (the stack deploy passes the optional repository secret SEED_STANDARD_TOKEN to git, so a seed pinned to a private standard repository applies on staging and production; a dispatched deploy proves its release by the CI run of its tag, not a skipped branch run).
+
 ## 1.1.0-alpha.211 - 2026-11-28
 
 - Changed: the CLI requires @starci/hfs@6.17.23, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).

@@ -171,7 +171,9 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "$CI_RUN" ]]; then
-            CI_RUN=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${GITHUB_SHA}&event=push&status=success&per_page=100" --jq '[.workflow_runs[].id] | first // empty')
+            # The release tag's run proves the commit; the push of main at the same sha is a green run whose jobs all deferred to it (skipped), so a
+          # tag run (head_branch v*) is taken first and any other green push run only when the commit has no tag run.
+          CI_RUN=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${GITHUB_SHA}&event=push&status=success&per_page=100" --jq '([.workflow_runs[] | select(.head_branch | test("^v[0-9]")) | .id] | first) // ([.workflow_runs[].id] | first) // empty')
           fi
           [[ "$CI_RUN" =~ ^[1-9][0-9]*$ ]] || { echo "::error::no green CI run of this commit: a release deploys only a commit the CI proved"; exit 1; }
           echo "run=$CI_RUN" >> "$GITHUB_OUTPUT"
@@ -190,7 +192,16 @@ jobs:
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
           OPERATION: ${{ inputs.operation }}
           CI_RUN: ${{ steps.ci.outputs.run }}{{stackImageEnv}}{{stackPassEnv}}
+          # A read-only token for the private repositories a declared data set is read from (the seed standard): the seed step clones them on
+          # this runner. Optional; with it every https://github.com/ URL git opens in this step carries it (git's own config through the
+          # environment, never written to disk or printed).
+          SEED_STANDARD_TOKEN: ${{ secrets.SEED_STANDARD_TOKEN }}
         run: |
+          if [[ -n "${SEED_STANDARD_TOKEN:-}" ]]; then
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0="url.https://x-access-token:${SEED_STANDARD_TOKEN}@github.com/.insteadOf"
+            export GIT_CONFIG_VALUE_0="https://github.com/"
+          fi
           again=()
           [[ "$OPERATION" != redeploy ]] || again=(--redeploy)
           npx --no-install starci app stack deploy --env "$STACK_ENVIRONMENT" \{{stackImageArgs}}
