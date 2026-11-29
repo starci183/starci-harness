@@ -1,6 +1,6 @@
 import ElkModule from "elkjs/lib/elk.bundled.js"
 import type { ELK, ElkExtendedEdge, ElkNode, ElkPort, LayoutOptions } from "elkjs/lib/elk-api.js"
-import { estimateLabel, isAncestor, portKey, treeOf, usableLinks, type Box, type FlowLayout, type LayoutSettings, type LinkEnds, type PortSide, type Route, type SizedNode, type Tree } from "./layout.js"
+import { estimateLabel, isAncestor, layoutElk, portKey, treeOf, usableLinks, type Box, type FlowLayout, type LayoutSettings, type LinkEnds, type PortSide, type Route, type SizedNode, type Tree } from "./layout.js"
 import type { GraphDirection, GraphPosition } from "./types.js"
 
 /**
@@ -188,7 +188,7 @@ export const layoutLayered = async (nodes: readonly SizedNode[], links: readonly
             }
         }),
     }
-    const laid = await engine.layout(root)
+    const laid = await layoutElk(engine, root)
     const found: Collected = { positions: {}, boxes: {}, ports: {}, edges: [] }
     collect(laid, found)
     const routes: Record<string, Route> = {}

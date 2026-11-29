@@ -165,6 +165,36 @@ const options = (direction: GraphDirection, nested: boolean): LayoutOptions => (
 const Elk: typeof ElkModule = (ElkModule as unknown as { readonly default?: typeof ElkModule }).default ?? ElkModule
 let engine: ELK | undefined
 
+const MODEL_ORDER = "elk.layered.considerModelOrder.strategy"
+
+/** The same graph with the model order left out of every container (the root keeps its own). */
+const withoutNestedModelOrder = (node: ElkNode, depth = 0): ElkNode => ({
+    ...node,
+    ...(depth > 0 && node.children !== undefined && node.layoutOptions !== undefined ? { layoutOptions: { ...node.layoutOptions, [MODEL_ORDER]: "NONE" } } : {}),
+    ...(node.children === undefined ? {} : { children: node.children.map((child) => withoutNestedModelOrder(child, depth + 1)) }),
+})
+
+/**
+ * One ELK run that survives ELK's own crash on a container whose nodes are not all linked to one another.
+ *
+ * The cause (found 2026-11-29, every Essentials architecture diagram read "the diagram cannot be drawn"): with `elk.hierarchyHandling: INCLUDE_CHILDREN`
+ * and `elk.layered.considerModelOrder.strategy` set on a container, ELK layered (elkjs 0.12.0 and 0.13.0 alike, any strategy but `NONE`) throws
+ * `TypeError: Cannot read properties of undefined (reading 'a')` as soon as the container holds two or more nodes that its edges leave in separate
+ * parts: a service with no link beside the others in a "Docker on your machine" frame, two unlinked pairs, or a frame of unlinked nodes. The root graph
+ * is not affected, and a container without the model order lays out. ELK names no rule for which split crashes (two nodes both called from one outer
+ * node lay out), so the crash is not predicted: the graph is laid out as written, and only when ELK throws is it laid out again with the model order
+ * off in the containers. A drawing ELK already lays out keeps its layout to the pixel; one that crashed is drawn, its containers' nodes placed by
+ * ELK's own order. An error of the second run is the caller's.
+ */
+export const layoutElk = async (elk: ELK, graph: ElkNode): Promise<ElkNode> => {
+    try {
+        return await elk.layout(graph)
+    } catch (error) {
+        if ((graph.children ?? []).every((child) => child.children === undefined)) throw error
+        return await elk.layout(withoutNestedModelOrder(graph))
+    }
+}
+
 const linkKey = (link: LinkEnds): string => `${link.source}:${link.sourcePort ?? ""}->${link.target}:${link.targetPort ?? ""}`
 
 /** The links the layout can use: both ends known, no self loop, each pair (and port) once. */
@@ -352,7 +382,7 @@ export const layoutFlow = async (nodes: readonly SizedNode[], links: readonly Li
                     }
                 }),
         }
-        const laid = await engine.layout(root)
+        const laid = await layoutElk(engine, root)
         const found: Collected = { positions: {}, boxes: {}, ports: {}, edges: [] }
         collect(laid, found)
         const local = found.positions
