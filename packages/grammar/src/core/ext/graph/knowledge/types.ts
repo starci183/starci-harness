@@ -1,7 +1,10 @@
 import type { GraphTone } from "../types.js"
 
-/** What a bubble is: a source document, or a fact read from one. */
-export type KnowledgeKind = "document" | "fact"
+/**
+ * What a bubble is, a closed set the app picks from. A knowledge base names `document` (a source, filled in its cluster's wash) and `fact` (read from one,
+ * a ring); a learning roadmap names `concept` (an idea to learn, filled in a deeper wash) and `pattern` (a way of putting concepts to work, a double ring).
+ */
+export type KnowledgeKind = "document" | "fact" | "concept" | "pattern"
 
 /** How up to date a bubble is; the app says it in its own words (`stateLabels`). */
 export type KnowledgeState = "ready" | "pending" | "stale" | "error"
@@ -25,21 +28,34 @@ export interface KnowledgeItem {
     /** A fact points at the document it was read from: a line joins them. */
     readonly sourceId?: string
     readonly state?: KnowledgeState
+    /**
+     * Not open to the reader yet (a lesson still being written): the bubble is drawn in the muted ink, a click or Enter never reaches `onOpen`, and it is
+     * left out of the keyboard order; pointing at it still shows its name card.
+     */
+    readonly disabled?: true
 }
 
-/** Two items that belong together (a shared source, a common reader: the app says why); a line joins them, drawn once whichever way it is given. */
+/**
+ * Two items that belong together (a shared source, a common reader, an order of learning: the app says why); a line joins them, drawn once whichever way
+ * it is given. A `directed` link ends in the graphs' open arrowhead at `to`, its point on the rim of the target bubble: read "`from` comes before `to`".
+ * A pair given both ways draws one line with a head at each end that a directed link points at, so an undirected and a directed link give one head.
+ */
 export interface KnowledgeLink {
     readonly from: string
     readonly to: string
+    /** Draw an arrowhead at `to`. */
+    readonly directed?: true
 }
 
-/** One entry of the legend: a swatch and its words (the words are the app's). Give one of `kind`, `state` or `source`. */
+/** One entry of the legend: a swatch and its words (the words are the app's). Give one of `kind`, `state`, `source` or `directed`. */
 export interface KnowledgeLegendItem {
     readonly label: string
     readonly kind?: KnowledgeKind
     readonly state?: KnowledgeState
     /** The line from a fact to its source, or between two linked items. */
     readonly source?: true
+    /** The line of a directed link, with its arrowhead. */
+    readonly directed?: true
 }
 
 /** The words of the zoom controls. */
@@ -54,15 +70,15 @@ export interface KnowledgeMapProps {
     readonly label: string
     readonly clusters: readonly KnowledgeCluster[]
     readonly items: readonly KnowledgeItem[]
-    /** Lines between related items, besides each item's line to its source; a pair is drawn once. */
+    /** Lines between related items, besides each item's line to its source; a pair is drawn once, with an arrowhead at each end a directed link points at. */
     readonly links?: readonly KnowledgeLink[]
-    /** Fires with the id of the bubble (or the list row) that was clicked, or opened with Enter or Space. */
+    /** Fires with the id of the bubble (or the list row) that was clicked, or opened with Enter or Space; never for a `disabled` item. */
     readonly onOpen?: (id: string) => void
     /** The words of the zoom buttons (the app's). */
     readonly zoomLabels: KnowledgeZoomLabels
     readonly legend?: readonly KnowledgeLegendItem[]
-    /** The kind in a bubble's name card and in the list, in the app's language. */
-    readonly kindLabels?: Readonly<Record<KnowledgeKind, string>>
+    /** The kind in a bubble's name card and its accessible name, in the app's language; give the kinds the map uses. */
+    readonly kindLabels?: Readonly<Partial<Record<KnowledgeKind, string>>>
     readonly stateLabels?: Readonly<Partial<Record<KnowledgeState, string>>>
     /** The words for a weight. */
     readonly weightLabel?: (weight: number) => string

@@ -6,10 +6,11 @@ import { InlineStatusGlyph } from "../../../statusMark.js"
 import { AnchoredTooltip } from "../../../branch/Tooltip/index.js"
 import { READABLE_ZOOM } from "../diagram/open.js"
 import { useLayoutDirection } from "../shared/phone.js"
+import { arrowPath } from "../shared/StepEdge.js"
 import { openView as openAt } from "../shared/view.js"
 import { ZoomButtons } from "../shared/zoom.js"
 import type { GraphTone } from "../types.js"
-import { layoutKnowledge, linePairs, type KnowledgeLayout } from "./layout.js"
+import { headKey, layoutKnowledge, lineHeads, linePairs, type KnowledgeLayout } from "./layout.js"
 import type { KnowledgeCluster, KnowledgeItem, KnowledgeMapProps, KnowledgeState } from "./types.js"
 
 /** The tones the clusters take in turn when the app names none. */
@@ -22,6 +23,16 @@ export const STATE_GLYPH: Readonly<Record<KnowledgeState, { readonly state: Mark
     stale: { state: "notRun", tone: "muted" },
     error: { state: "error", tone: "danger" },
 }
+
+/**
+ * How far a line stops short of a bubble's rim where a directed link's arrowhead stands: the graphs' open V is drawn with its point on the rim (the
+ * stylesheet steps it back by half its stroke), and the line runs on into the V, as an edge of the flow graphs does (the routing law, rule 5).
+ */
+const HEAD_INSET = 0.75
+
+/** The open V of a directed link, its point at `(x, y)` on the target's rim, turned to point along `(ux, uy)`. */
+const Head = ({ x, y, ux, uy, active }: { readonly x: number; readonly y: number; readonly ux: number; readonly uy: number; readonly active: boolean }): ReactElement =>
+    h("g", { transform: `translate(${String(x)} ${String(y)}) rotate(${String((Math.atan2(uy, ux) * 180) / Math.PI)})` }, h("path", { className: "starci-knowledge-head", "data-active": active ? "true" : undefined, d: arrowPath("open") }))
 
 const MIN_ZOOM = 0.3
 const MAX_ZOOM = 3
@@ -104,6 +115,10 @@ const Glyph = ({ state }: { readonly state: KnowledgeState }): ReactElement => h
 const Zoom = ({ labels, onIn, onOut, onFit }: { readonly labels: KnowledgeMapProps["zoomLabels"]; readonly onIn: () => void; readonly onOut: () => void; readonly onFit: () => void }): ReactElement =>
     h("div", { className: "starci-knowledge-zoom" }, h(ZoomButtons, { words: { zoomIn: labels.zoomIn, zoomOut: labels.zoomOut, fit: labels.fit }, onZoomIn: onIn, onZoomOut: onOut, onFit }))
 
+/** The legend's directed-link swatch: as long as the plain line swatch (1.75rem) and tall enough for the arrowhead's 10px. */
+const LEGEND_LINE = 28
+const LEGEND_HEIGHT = 12
+
 const Legend = ({ items }: { readonly items: NonNullable<KnowledgeMapProps["legend"]> }): ReactElement =>
     h(
         "ul",
@@ -112,13 +127,20 @@ const Legend = ({ items }: { readonly items: NonNullable<KnowledgeMapProps["lege
             h(
                 "li",
                 { key: index, className: "starci-graph-legend-item" },
-                // A state row is the core's InlineStatus; a line or a kind swatch stands before a caption.
+                // A state row is the core's InlineStatus; a line, a line with its arrowhead or a kind swatch stands before a caption.
                 item.state !== undefined
                     ? h(InlineStatus, { state: STATE_GLYPH[item.state].state, label: item.label })
                     : [
-                          item.source === true
-                              ? h("span", { key: "swatch", className: "starci-knowledge-legend-line", "aria-hidden": true })
-                              : h("span", { key: "swatch", className: "starci-knowledge-swatch", "data-kind": item.kind ?? "document", "aria-hidden": true }),
+                          item.directed === true
+                              ? h(
+                                    "svg",
+                                    { key: "swatch", className: "starci-knowledge-legend-arrow", width: LEGEND_LINE, height: LEGEND_HEIGHT, viewBox: `0 0 ${String(LEGEND_LINE)} ${String(LEGEND_HEIGHT)}`, "aria-hidden": true },
+                                    h("line", { className: "starci-knowledge-line", x1: 0, y1: LEGEND_HEIGHT / 2, x2: LEGEND_LINE - HEAD_INSET, y2: LEGEND_HEIGHT / 2 }),
+                                    h(Head, { x: LEGEND_LINE, y: LEGEND_HEIGHT / 2, ux: 1, uy: 0, active: false }),
+                                )
+                              : item.source === true
+                                ? h("span", { key: "swatch", className: "starci-knowledge-legend-line", "aria-hidden": true })
+                                : h("span", { key: "swatch", className: "starci-knowledge-swatch", "data-kind": item.kind ?? "document", "aria-hidden": true }),
                           h(Text, { key: "label", role: "caption" }, item.label),
                       ],
             ),
@@ -207,6 +229,7 @@ const MapView = (props: MapProps): ReactElement => {
 
     const byId = new Map(items.map((item) => [item.id, item] as const))
     const lines = linePairs(items, props.links ?? [])
+    const heads = lineHeads(props.links ?? [])
     const at = new Map(layout.bubbles.map((bubble) => [bubble.id, bubble] as const))
     const hovered = hover === null ? undefined : byId.get(hover)
     const hoveredSource = hovered?.sourceId === undefined ? undefined : byId.get(hovered.sourceId)
@@ -313,18 +336,27 @@ const MapView = (props: MapProps): ReactElement => {
                               if (length === 0) return []
                               const ux = (to.x - from.x) / length
                               const uy = (to.y - from.y) / length
+                              const active = hover === fromId || hover === toId
+                              // A directed link draws the open V with its point on the rim of the bubble it points at; the line runs on into the V.
+                              const headAtTo = heads.has(headKey(fromId, toId))
+                              const headAtFrom = heads.has(headKey(toId, fromId))
+                              const leave = from.r + (headAtFrom ? HEAD_INSET : 0)
+                              const reach = to.r + (headAtTo ? HEAD_INSET : 0)
                               return [
                                   h("line", {
                                       key: `${fromId}>${toId}`,
                                       className: "starci-knowledge-line",
-                                      "data-active": hover === fromId || hover === toId ? "true" : undefined,
+                                      "data-active": active ? "true" : undefined,
                                       "data-from": fromId,
                                       "data-to": toId,
-                                      x1: from.x + ux * from.r,
-                                      y1: from.y + uy * from.r,
-                                      x2: to.x - ux * to.r,
-                                      y2: to.y - uy * to.r,
+                                      "data-directed": headAtTo || headAtFrom ? "true" : undefined,
+                                      x1: from.x + ux * leave,
+                                      y1: from.y + uy * leave,
+                                      x2: to.x - ux * reach,
+                                      y2: to.y - uy * reach,
                                   }),
+                                  ...(headAtTo ? [h(Head, { key: `${fromId}>${toId}:to`, x: to.x - ux * to.r, y: to.y - uy * to.r, ux, uy, active })] : []),
+                                  ...(headAtFrom ? [h(Head, { key: `${fromId}>${toId}:from`, x: from.x + ux * from.r, y: from.y + uy * from.r, ux: -ux, uy: -uy, active })] : []),
                               ]
                           }),
                       ),
@@ -339,6 +371,8 @@ const MapView = (props: MapProps): ReactElement => {
                       layout.bubbles.map((bubble) => {
                           const item = byId.get(bubble.id)
                           if (item === undefined) return null
+                          // A disabled item keeps its name card (pointing at it) but takes no click, no Enter and no Tab stop.
+                          const off = item.disabled === true
                           return h(
                               "button",
                               {
@@ -349,10 +383,15 @@ const MapView = (props: MapProps): ReactElement => {
                                   "data-kind": item.kind,
                                   "data-state": item.state,
                                   "data-tone": tones.get(item.clusterId),
+                                  "data-disabled": off ? "true" : undefined,
+                                  "aria-disabled": off ? true : undefined,
+                                  tabIndex: off ? -1 : undefined,
                                   "aria-label": describe(item, words),
                                   style: { left: bubble.x - bubble.r, top: bubble.y - bubble.r, inlineSize: bubble.r * 2, blockSize: bubble.r * 2 },
                                   onClick: () => {
-                                      open(bubble.id)
+                                      // A disabled bubble opens nothing; the click that ends a pan over it is spent here too.
+                                      if (off) suppress.current = false
+                                      else open(bubble.id)
                                   },
                                   onPointerEnter: (event: PointerEvent) => {
                                       if (event.pointerType === "mouse") setHover(bubble.id)
@@ -394,7 +433,8 @@ const MapView = (props: MapProps): ReactElement => {
 
 /**
  * The knowledge map of an app: topic clusters, a bubble for each item sized by its weight, a line from each item to the one it came from and one for each
- * link between two items (every pair drawn once). A bordered dot-grid panel with 40px zoom buttons (in, out, fit) and a legend; hover shows a bubble's name, a
+ * link between two items (every pair drawn once, an arrowhead at each end a directed link points at, so it also draws a learning roadmap). A `disabled` item
+ * is muted and never opened. A bordered dot-grid panel with 40px zoom buttons (in, out, fit) and a legend; hover shows a bubble's name, a
  * click calls `onOpen(id)`. It opens fitted, never under the readable floor; on a phone the clusters stand two across, top-down. A finger drags it, pinches it
  * and double-taps it. The layout is seeded: the same clusters and items always stand in the same
  * places. Every word is the app's.
