@@ -22,9 +22,9 @@ const ARROW_SMALL = 7
 
 /**
  * The arrowhead's path in its own frame (the point at 0,0, pointing along +x): the open V, a closed triangle for `filled` (the stylesheet fills it with the
- * line's colour), or a smaller V for `small`.
+ * line's colour), or a smaller V for `small`. The knowledge map's directed links draw the same open V.
  */
-const arrowPath = (head: "open" | "filled" | "small" | undefined): string => {
+export const arrowPath = (head: "open" | "filled" | "small" | undefined): string => {
     const size = head === "small" ? ARROW_SMALL : ARROW
     const v = `M${String(-size)} ${String(-size / 2)}L0 0L${String(-size)} ${String(size / 2)}`
     return head === "filled" ? `${v}Z` : v

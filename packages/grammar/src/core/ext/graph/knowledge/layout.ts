@@ -75,6 +75,15 @@ export const linePairs = (items: readonly KnowledgeItem[], links: readonly Knowl
     return pairs
 }
 
+/** The key of one end of a line: the ordered pair "from, to", so the head at `to` of a directed link is told apart from the head at `from` of its reverse. */
+export const headKey = (from: string, to: string): string => JSON.stringify([from, to])
+
+/**
+ * The arrowheads of the map: one key (`headKey(from, to)`) per directed link, meaning a head is drawn at `to` on the line between the two, whichever way
+ * `linePairs` kept that line. An undirected link and an item's line to its source add none, so a pair given once directed and once not draws one head.
+ */
+export const lineHeads = (links: readonly KnowledgeLink[]): ReadonlySet<string> => new Set(links.filter((link) => link.directed === true && link.from !== link.to).map((link) => headKey(link.from, link.to)))
+
 const meets = (a: Box, b: Box): boolean => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b
 const grown = (b: Box, by: number): Box => ({ l: b.l - by, t: b.t - by, r: b.r + by, b: b.b + by })
 const circleMeets = (x: number, y: number, r: number, box: Box): boolean => {

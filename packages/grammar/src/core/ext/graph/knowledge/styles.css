@@ -4,6 +4,7 @@
 .starci-knowledge,
 .starci-knowledge [data-tone] {
     --starci-knowledge-wash: color-mix(in oklab, var(--starci-knowledge-ink) 22%, var(--surface));
+    --starci-knowledge-deep: color-mix(in oklab, var(--starci-knowledge-ink) 36%, var(--surface));
 }
 
 .starci-knowledge {
@@ -31,7 +32,8 @@
 }
 
 .starci-knowledge [data-tone="muted"],
-.starci-knowledge [data-tone="default"] {
+.starci-knowledge [data-tone="default"],
+.starci-knowledge [data-tone][data-disabled="true"] {
     --starci-knowledge-ink: var(--muted);
 }
 
@@ -74,7 +76,30 @@
     opacity: 1;
 }
 
-/* A bubble: a document is filled in its cluster's tone, a fact is a ring. */
+/* A directed link's head: the graphs' open V in the line's colour, width and opacity, stepped back half its stroke so its drawn point touches the rim. */
+.starci-knowledge-head {
+    --starci-knowledge-head-width: 1.25px;
+
+    fill: none;
+    stroke: var(--starci-graph-line, var(--muted));
+    stroke-width: var(--starci-knowledge-head-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: var(--grammar-opacity-hover);
+    translate: calc(var(--starci-knowledge-head-width) / -2) 0;
+}
+
+.starci-knowledge-head[data-active="true"] {
+    --starci-knowledge-head-width: 2px;
+
+    stroke: var(--foreground);
+    opacity: 1;
+}
+
+/*
+ * A bubble: a document is filled in its cluster's wash, a fact is a ring; on a roadmap a concept is filled in a deeper wash and a pattern is a double
+ * ring. A disabled bubble (not open yet) takes the muted ink and no pointer.
+ */
 .starci-knowledge-bubble {
     position: absolute;
     box-sizing: border-box;
@@ -94,10 +119,27 @@
     background: var(--starci-knowledge-wash);
 }
 
+.starci-knowledge-bubble[data-kind="concept"] {
+    background: var(--starci-knowledge-deep);
+}
+
+.starci-knowledge-bubble[data-kind="pattern"] {
+    border-style: double;
+    border-width: 4px;
+}
+
 .starci-knowledge-bubble:hover,
 .starci-knowledge-bubble:focus-visible {
     outline: 2px solid var(--focus, var(--accent));
     outline-offset: 2px;
+}
+
+.starci-knowledge-bubble[data-disabled="true"] {
+    cursor: default;
+}
+
+.starci-knowledge-bubble[data-disabled="true"]:hover {
+    outline: none;
 }
 
 .starci-knowledge-glyph {
@@ -188,6 +230,20 @@
 
 .starci-knowledge-swatch[data-kind="document"] {
     background: var(--starci-knowledge-wash);
+}
+
+.starci-knowledge-swatch[data-kind="concept"] {
+    background: var(--starci-knowledge-deep);
+}
+
+.starci-knowledge-swatch[data-kind="pattern"] {
+    border-style: double;
+    border-width: 3px;
+}
+
+.starci-knowledge-legend-arrow {
+    flex: none;
+    overflow: visible;
 }
 
 .starci-knowledge-legend-line {

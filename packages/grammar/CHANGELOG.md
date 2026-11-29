@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.12 - 2026-11-29
+
+- Added (the owner on 2026-11-29: an app draws a learning roadmap, its concept graph, with the Grammar): `KnowledgeMap` draws a learning roadmap. `KnowledgeKind` gains `concept` (filled in a deeper wash of its cluster's ink) and `pattern` (a double ring), each with its legend swatch; `kindLabels` is now a partial record, so an app names the kinds it uses. `KnowledgeLink.directed` ends the line in the graphs' open arrowhead (`arrowPath` of `StepEdge`, now exported) with its point on the target bubble's rim, "learn `from` before `to`"; a pair given both ways draws a head at each end a directed link points at (new `lineHeads`, `headKey`). `KnowledgeLegendItem.directed` draws the line with its head. `KnowledgeItem.disabled` draws the bubble in the muted ink, keeps it out of `onOpen` and the Tab order (`aria-disabled`) and keeps its name card on hover. Every current caller renders as before: no item is disabled and no link directed unless the app says so. Stories `Navigation & Data/Knowledge map roadmap` (`Roadmap`, `LinkEnds`, `AllKinds`). No codemod needed.
+
 ## 0.64.11 - 2026-11-28
 
 - Changed (h-grammar-graph-canvas, the owner's approved workflow canvas 2026-11-27, "Bổ sung 3: đường nối"): a workflow step graph looks like the canvas. `layoutLayered` takes `density: "steps"` (`LAYERED_STEP_SPACING`: 22 between columns, so a 196 card stands every 218; Brandes-Koepf aligned LEFTDOWN, so the main road is ONE row of straight wires (a control step entered level with its first row), a branch's other ways stacked below; no words on any wire); `FlowGraph` uses it when every node is a step card. `StepCard` is 196 x 96 (`STEP_CARD`: head 40, row 32; a switch of three is 136), draws a small kind line over the name (`kindLabel`) and one line under the head (`subtitle`), and a `trigger` card is the start node: a danger ring and its `triggers` (`StepCardTrigger`) one per line, whole. A row's port is a hollow 10px dot in the row's tone with its centre on the right border (the left dot is gone). `FlowStepCard` carries `kindLabel` and `triggers`.
