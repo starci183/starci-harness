@@ -24,8 +24,8 @@ type IconTileShared = NoChildren & {
     readonly tone?: IconTileTone | ToneSlot
     readonly isLoading?: boolean
     /**
-     * The tile by the place it leads (the icon table, ramps.css): `row` (default) the 40 tile, radius 10, with a 20 glyph, leading a list row (a run,
-     * a document); `head` the 48 tile, radius 12, with a 24 glyph, leading a page head or an empty state. A status mark is the round 40, or the
+     * The tile by the place it leads (the icon table, ramps.css): `row` (default) the 40 round tile, with a 20 glyph, leading a list row (a run,
+     * a document); `head` the 48 round tile, with a 24 glyph, leading a page head or an empty state. A status mark is the round 40, or the
      * round 20 of `item`.
      * `item` (owner 2026-11-28: "icon tile 24", then "size = 20"): the round 20 tile that leads ONE LINE of a checklist (what a case must hold, what a lesson teaches),
      * with a 12 glyph or the item's number; never a list row's or a page's tile. A status mark at this size that has not run (`notRun`, `skipped`)
@@ -141,7 +141,7 @@ const TONE_CONTRACT: Partial<Record<IconTileBuiltInTone, string>> = {
 }
 
 /**
- * Soft-tone icon tile: an outline icon on a `row` (40, radius 10) or `head` (48, radius 12) plate (the icon table, owner 2026-11-23), with its tone pair and loading geometry.
+ * Soft-tone icon tile: an outline icon on a round `row` (40) or `head` (48) plate (the icon table, owner 2026-11-23; round since 2026-11-29), with its tone pair and loading geometry.
  * With `state` it is the status mark (B) of the status-mark rule, contexts/ui/components/identity-mark.md; with `activity` the subject tile (C);
  * with `step` the step tile (D), its number on the identity plate.
  */
