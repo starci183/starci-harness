@@ -192,6 +192,11 @@ const MapView = (props: MapProps): ReactElement => {
     const [size, setSize] = useState<Size | undefined>(undefined)
     const [view, setView] = useState<View | undefined>(undefined)
     const [hover, setHover] = useState<string | null>(null)
+    // The bubble a finger tapped once (`linesOn: "focus"`): it stays focused, its lines drawn and its card shown, until a second tap opens it or a tap
+    // elsewhere lets it go.
+    const [tapped, setTapped] = useState<string | null>(null)
+    // The kind of pointer that pressed last ("mouse", "touch", "pen"), read by the click it ends and then cleared, so Enter or Space reads none.
+    const pointer = useRef<string | null>(null)
     const gesture = useRef<Gesture>({ down: new Map(), pinch: null, moved: false, tap: null })
     const suppress = useRef(false)
     const tipId = useId()
@@ -231,12 +236,20 @@ const MapView = (props: MapProps): ReactElement => {
     const lines = linePairs(items, props.links ?? [])
     const heads = lineHeads(props.links ?? [])
     const at = new Map(layout.bubbles.map((bubble) => [bubble.id, bubble] as const))
-    const hovered = hover === null ? undefined : byId.get(hover)
+    // Only the focused bubble's lines are drawn (`linesOn: "focus"`); at rest none are.
+    const focusMode = props.linesOn === "focus"
+    // The bubble the reader is on: pointed at or focused, else the one a finger tapped.
+    const active = hover ?? tapped
+    const hovered = active === null ? undefined : byId.get(active)
     const hoveredSource = hovered?.sourceId === undefined ? undefined : byId.get(hovered.sourceId)
+    // The bubbles on the active bubble's lines (it included): in focus mode every other bubble, and its name, is dimmed.
+    const onPath = new Set<string>(active === null ? [] : [active, ...lines.flatMap(([fromId, toId]) => (fromId === active ? [toId] : toId === active ? [fromId] : []))])
+    const dim = (id: string): boolean => focusMode && active !== null && !onPath.has(id)
 
     const onDown = (event: PointerEvent<HTMLDivElement>): void => {
         if (event.pointerType === "mouse" && event.button !== 0) return
         const g = gesture.current
+        pointer.current = event.pointerType
         g.down.set(event.pointerId, { x: event.clientX, y: event.clientY })
         if (g.down.size === 1) g.moved = false
         if (g.down.size === 2) {
@@ -285,6 +298,8 @@ const MapView = (props: MapProps): ReactElement => {
             return
         }
         if (!alone || event.type === "pointercancel") return
+        // A tap on the empty canvas lets the tapped bubble go.
+        if ((event.target as Element).closest(".starci-knowledge-bubble") === null) setTapped(null)
         const box = event.currentTarget.getBoundingClientRect()
         const point = { x: event.clientX - box.left, y: event.clientY - box.top }
         const before = g.tap
@@ -294,12 +309,23 @@ const MapView = (props: MapProps): ReactElement => {
             if ((event.target as Element).closest(".starci-knowledge-bubble") === null) setView((now) => (now === undefined ? now : zoomAbout(now, 2, point)))
         } else g.tap = { at: event.timeStamp, x: point.x, y: point.y }
     }
-    const open = (id: string): void => {
+    /**
+     * A click on a bubble (or Enter or Space on it). The click that ends a pan or a pinch does nothing. In focus mode a finger's first tap only focuses the
+     * bubble (its lines and its card) and a second tap on it opens it; a mouse, which focused it by pointing, and the keyboard open it at once. A disabled
+     * bubble can be focused but never opens.
+     */
+    const press = (id: string, off: boolean): void => {
+        const touch = pointer.current !== null && pointer.current !== "mouse"
+        pointer.current = null
         if (suppress.current) {
             suppress.current = false
             return
         }
-        onOpen?.(id)
+        if (focusMode && touch && tapped !== id) {
+            setTapped(id)
+            return
+        }
+        if (!off) onOpen?.(id)
     }
 
     return h(
@@ -329,6 +355,8 @@ const MapView = (props: MapProps): ReactElement => {
                           "svg",
                           { className: "starci-knowledge-lines", width: layout.width, height: layout.height, "aria-hidden": true },
                           lines.flatMap(([fromId, toId]) => {
+                              // In focus mode a line is drawn only while one of its ends is the active bubble.
+                              if (focusMode && fromId !== active && toId !== active) return []
                               const from = at.get(fromId)
                               const to = at.get(toId)
                               if (from === undefined || to === undefined || from === to) return []
@@ -336,7 +364,7 @@ const MapView = (props: MapProps): ReactElement => {
                               if (length === 0) return []
                               const ux = (to.x - from.x) / length
                               const uy = (to.y - from.y) / length
-                              const active = hover === fromId || hover === toId
+                              const raised = active === fromId || active === toId
                               // A directed link draws the open V with its point on the rim of the bubble it points at; the line runs on into the V.
                               const headAtTo = heads.has(headKey(fromId, toId))
                               const headAtFrom = heads.has(headKey(toId, fromId))
@@ -346,7 +374,7 @@ const MapView = (props: MapProps): ReactElement => {
                                   h("line", {
                                       key: `${fromId}>${toId}`,
                                       className: "starci-knowledge-line",
-                                      "data-active": active ? "true" : undefined,
+                                      "data-active": raised ? "true" : undefined,
                                       "data-from": fromId,
                                       "data-to": toId,
                                       "data-directed": headAtTo || headAtFrom ? "true" : undefined,
@@ -355,8 +383,8 @@ const MapView = (props: MapProps): ReactElement => {
                                       x2: to.x - ux * reach,
                                       y2: to.y - uy * reach,
                                   }),
-                                  ...(headAtTo ? [h(Head, { key: `${fromId}>${toId}:to`, x: to.x - ux * to.r, y: to.y - uy * to.r, ux, uy, active })] : []),
-                                  ...(headAtFrom ? [h(Head, { key: `${fromId}>${toId}:from`, x: from.x + ux * from.r, y: from.y + uy * from.r, ux: -ux, uy: -uy, active })] : []),
+                                  ...(headAtTo ? [h(Head, { key: `${fromId}>${toId}:to`, x: to.x - ux * to.r, y: to.y - uy * to.r, ux, uy, active: raised })] : []),
+                                  ...(headAtFrom ? [h(Head, { key: `${fromId}>${toId}:from`, x: from.x + ux * from.r, y: from.y + uy * from.r, ux: -ux, uy: -uy, active: raised })] : []),
                               ]
                           }),
                       ),
@@ -368,6 +396,27 @@ const MapView = (props: MapProps): ReactElement => {
                               h("span", { className: "starci-knowledge-name-text" }, h(Text, { role: "caption", overflow: "truncate" }, clusters.find((candidate) => candidate.id === label.id)?.name)),
                           ),
                       ),
+                      // Each bubble's own name under it (`showNames`): one caption line, cut with an ellipsis; the bubble's accessible name already says it.
+                      props.showNames === true
+                          ? layout.names.map((name) => {
+                                const item = byId.get(name.id)
+                                if (item === undefined) return null
+                                return h(
+                                    "div",
+                                    {
+                                        key: `name:${name.id}`,
+                                        className: "starci-knowledge-item-name",
+                                        "data-id": name.id,
+                                        "data-tone": tones.get(item.clusterId),
+                                        "data-disabled": item.disabled === true ? "true" : undefined,
+                                        "data-dim": dim(name.id) ? "true" : undefined,
+                                        "aria-hidden": true,
+                                        style: { left: name.x, top: name.y, inlineSize: name.width, blockSize: name.height },
+                                    },
+                                    h(Text, { role: "caption", overflow: "truncate" }, item.name),
+                                )
+                            })
+                          : null,
                       layout.bubbles.map((bubble) => {
                           const item = byId.get(bubble.id)
                           if (item === undefined) return null
@@ -384,14 +433,14 @@ const MapView = (props: MapProps): ReactElement => {
                                   "data-state": item.state,
                                   "data-tone": tones.get(item.clusterId),
                                   "data-disabled": off ? "true" : undefined,
+                                  "data-dim": dim(bubble.id) ? "true" : undefined,
                                   "aria-disabled": off ? true : undefined,
                                   tabIndex: off ? -1 : undefined,
                                   "aria-label": describe(item, words),
                                   style: { left: bubble.x - bubble.r, top: bubble.y - bubble.r, inlineSize: bubble.r * 2, blockSize: bubble.r * 2 },
                                   onClick: () => {
-                                      // A disabled bubble opens nothing; the click that ends a pan over it is spent here too.
-                                      if (off) suppress.current = false
-                                      else open(bubble.id)
+                                      // A disabled bubble opens nothing (it may still be focused by a tap); the click that ends a pan over it is spent here too.
+                                      press(bubble.id, off)
                                   },
                                   onPointerEnter: (event: PointerEvent) => {
                                       if (event.pointerType === "mouse") setHover(bubble.id)
@@ -411,10 +460,10 @@ const MapView = (props: MapProps): ReactElement => {
                       }),
                   ),
         ),
-        // The name card of the hovered or focused bubble: the Grammar Tooltip, anchored above the bubble (HeroUI places and flips it), at the page's own size.
+        // The name card of the hovered, focused or tapped bubble: the Grammar Tooltip, anchored above the bubble (HeroUI places and flips it), at the page's own size.
         h(AnchoredTooltip, {
             id: tipId,
-            target: hover === null ? null : (canvas.current?.querySelector(`.starci-knowledge-bubble[data-id="${CSS.escape(hover)}"]`) ?? null),
+            target: active === null ? null : (canvas.current?.querySelector(`.starci-knowledge-bubble[data-id="${CSS.escape(active)}"]`) ?? null),
             isOpen: hovered !== undefined,
             placement: "top",
             content:
@@ -434,15 +483,17 @@ const MapView = (props: MapProps): ReactElement => {
 /**
  * The knowledge map of an app: topic clusters, a bubble for each item sized by its weight, a line from each item to the one it came from and one for each
  * link between two items (every pair drawn once, an arrowhead at each end a directed link points at, so it also draws a learning roadmap). A `disabled` item
- * is muted and never opened. A bordered dot-grid panel with 40px zoom buttons (in, out, fit) and a legend; hover shows a bubble's name, a
- * click calls `onOpen(id)`. It opens fitted, never under the readable floor; on a phone the clusters stand two across, top-down. A finger drags it, pinches it
+ * is muted and never opened. A bordered dot-grid panel with 40px zoom buttons (in, out, fit) and a legend; hover shows a bubble's name card, a
+ * click calls `onOpen(id)`. `showNames` writes each bubble's name under it (the layout keeps the room); `linesOn: "focus"` draws only the lines of the
+ * bubble pointed at, focused or tapped, and dims the rest (a finger's first tap focuses, the second opens), so a roadmap of many links stays readable. It opens fitted, never under the readable floor; on a phone the clusters stand two across, top-down. A finger drags it, pinches it
  * and double-taps it. The layout is seeded: the same clusters and items always stand in the same
  * places. Every word is the app's.
  */
 export const KnowledgeMap = (props: KnowledgeMapProps): ReactElement => {
     const { clusters, items, label, isLoading = false, emptyLabel, legend } = props
     const columns = useLayoutDirection<"wide" | "phone">("wide", "phone") === "phone" ? PHONE_COLUMNS : undefined
-    const layout = useMemo(() => layoutKnowledge(clusters, items, { links: props.links ?? [], ...(columns === undefined ? {} : { maxColumns: columns }) }), [clusters, items, props.links, columns])
+    const names = props.showNames === true
+    const layout = useMemo(() => layoutKnowledge(clusters, items, { links: props.links ?? [], names, ...(columns === undefined ? {} : { maxColumns: columns }) }), [clusters, items, props.links, columns, names])
     const tones = useMemo(() => toneOf(clusters), [clusters])
 
     const classes = props.className === undefined ? "starci-graph starci-knowledge" : `starci-graph starci-knowledge ${props.className}`

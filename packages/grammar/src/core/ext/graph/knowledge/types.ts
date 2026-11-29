@@ -72,7 +72,7 @@ export interface KnowledgeMapProps {
     readonly items: readonly KnowledgeItem[]
     /** Lines between related items, besides each item's line to its source; a pair is drawn once, with an arrowhead at each end a directed link points at. */
     readonly links?: readonly KnowledgeLink[]
-    /** Fires with the id of the bubble (or the list row) that was clicked, or opened with Enter or Space; never for a `disabled` item. */
+    /** Fires with the id of the bubble that was clicked, opened with Enter or Space, or (touch, `linesOn: "focus"`) tapped a second time; never for a `disabled` item. */
     readonly onOpen?: (id: string) => void
     /** The words of the zoom buttons (the app's). */
     readonly zoomLabels: KnowledgeZoomLabels
@@ -84,6 +84,18 @@ export interface KnowledgeMapProps {
     readonly weightLabel?: (weight: number) => string
     /** The words before the source of an item in its name card. */
     readonly sourceLabel?: string
+    /**
+     * Draw each bubble's name under it: one caption line, cut with an ellipsis at `ITEM_NAME_WIDTH` (the room each bubble owns), and the layout keeps that
+     * room so a name never meets a bubble or another name. Left out, a bubble's name shows in its name card only (a knowledge base's dense map).
+     */
+    readonly showNames?: true
+    /**
+     * When the lines are drawn. `"always"` (the default): every line at rest, the hovered bubble's lines raised. `"focus"`: no line at rest; hovering,
+     * focusing or tapping a bubble draws only the lines that touch it (its prerequisites in, its dependents out, heads kept) and dims the bubbles not on
+     * them. On touch with `"focus"`, the first tap on a bubble focuses it (its lines and its name card), a second tap on it opens it; a disabled bubble
+     * focuses and never opens. For a map with many links (a course's roadmap), where every line at once is a web.
+     */
+    readonly linesOn?: "always" | "focus"
     /** The item the first view is centred on when the map is larger than its canvas (it opens at 100% on every screen); left out, the heaviest item. */
     readonly focusId?: string
     /** Shown instead of the map when there are no bubbles. */

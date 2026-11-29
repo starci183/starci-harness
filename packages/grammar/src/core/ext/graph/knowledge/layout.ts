@@ -8,6 +8,15 @@ export const MAX_RADIUS = 28
 export const BUBBLE_GAP = 6
 export const LABEL_GAP = 8
 export const LABEL_HEIGHT = 26
+/**
+ * A bubble's own name, drawn under it when the map shows names (`showNames`): one caption line (the Common caption ramp's 1rem line), `ITEM_NAME_GAP`
+ * below the rim, at most `ITEM_NAME_WIDTH` wide (longer words end in an ellipsis). The width is the bubble's spacing: with names on, every bubble owns a
+ * footprint as wide as its name and as tall as the bubble plus its name, and no two footprints come closer than `BUBBLE_GAP`, so a name never meets a
+ * bubble or another name.
+ */
+export const ITEM_NAME_WIDTH = 112
+export const ITEM_NAME_HEIGHT = 16
+export const ITEM_NAME_GAP = 4
 /** The empty margin around the whole map. */
 export const MAP_PADDING = 32
 const TICKS = 320
@@ -34,6 +43,8 @@ export interface KnowledgeLayout {
     readonly bubbles: readonly Bubble[]
     /** One name per cluster that has bubbles, with its own box. */
     readonly labels: readonly LabelBox[]
+    /** With `names` on, one box per bubble (its id), centred under it, where its own name is drawn; empty otherwise. */
+    readonly names: readonly LabelBox[]
     readonly width: number
     readonly height: number
 }
@@ -75,6 +86,17 @@ export const linePairs = (items: readonly KnowledgeItem[], links: readonly Knowl
     return pairs
 }
 
+/**
+ * The lines that pull their two ends together while the map is laid out: each item's line to its source and every undirected link, never a directed one.
+ * A directed link is a reading of order (learn `from` before `to`), not of belonging: pulling by it would drag a bubble out of its own cluster toward a
+ * prerequisite in another, so it is drawn but never pulls. A pair given both undirected and directed keeps the pull of its undirected link.
+ */
+export const pullPairs = (items: readonly KnowledgeItem[], links: readonly KnowledgeLink[]): readonly (readonly [string, string])[] =>
+    linePairs(
+        items,
+        links.filter((link) => link.directed !== true),
+    )
+
 /** The key of one end of a line: the ordered pair "from, to", so the head at `to` of a directed link is told apart from the head at `from` of its reverse. */
 export const headKey = (from: string, to: string): string => JSON.stringify([from, to])
 
@@ -91,6 +113,15 @@ const circleMeets = (x: number, y: number, r: number, box: Box): boolean => {
     const ny = Math.max(box.t, Math.min(y, box.b))
     return (x - nx) ** 2 + (y - ny) ** 2 < r * r
 }
+
+/**
+ * The ground one bubble owns with names on, around its centre: the bubble and the name under it, as wide as the wider of the two. The final pass keeps
+ * every two footprints `BUBBLE_GAP` apart.
+ */
+const footprint = (r: number): Box => ({ l: -Math.max(r, ITEM_NAME_WIDTH / 2), t: -r, r: Math.max(r, ITEM_NAME_WIDTH / 2), b: r + ITEM_NAME_GAP + ITEM_NAME_HEIGHT })
+
+/** The box of a bubble's own name: under its rim, centred on it. */
+const nameBox = (x: number, y: number, r: number): Box => ({ l: x - ITEM_NAME_WIDTH / 2, t: y + r + ITEM_NAME_GAP, r: x + ITEM_NAME_WIDTH / 2, b: y + r + ITEM_NAME_GAP + ITEM_NAME_HEIGHT })
 
 /**
  * Where each cluster stands: a lone one at the origin, otherwise a wide grid (one row up to four clusters, two rows for five to eight, and so on; at most
@@ -121,25 +152,34 @@ const centres = (reach: readonly number[], names: readonly number[], maxColumns:
 
 /**
  * Lays out the knowledge map: the clusters on a wide grid (at most `options.maxColumns` across), each bubble pulled to its cluster's centre, a fact drawn toward
- * its source and a linked item toward the other end of its link, no two bubbles allowed to touch.
+ * its source and an item toward the other end of an undirected link (`pullPairs`: a directed link never pulls), no two bubbles allowed to touch. With
+ * `options.names`, each bubble's own name is placed under it and the bubble's collision grows by it (its footprint, `ITEM_NAME_WIDTH` wide), so no name
+ * meets a bubble or another name; without it the layout is the one it always was.
  * Pure and seeded: the start is computed from the order of the input (a sunflower spiral per cluster) and d3-force runs a fixed number of ticks on a fixed random
  * source, so the same input gives the same positions every time. Cluster names are placed last, each above its cluster, clear of every bubble and every other name.
  */
 export const layoutKnowledge = (
     clusters: readonly KnowledgeCluster[],
     items: readonly KnowledgeItem[],
-    options: { readonly links?: readonly KnowledgeLink[]; readonly maxColumns?: number } = {},
+    options: { readonly links?: readonly KnowledgeLink[]; readonly maxColumns?: number; readonly names?: boolean } = {},
 ): KnowledgeLayout => {
+    const named = options.names === true
     const most = items.reduce((max, item) => Math.max(max, item.weight), 0)
     const clusterIds = new Set(clusters.map((cluster) => cluster.id))
     const known = items.filter((item) => clusterIds.has(item.clusterId))
     const byCluster = new Map<string, KnowledgeItem[]>()
     for (const item of known) byCluster.set(item.clusterId, [...(byCluster.get(item.clusterId) ?? []), item])
     const live = clusters.filter((cluster) => (byCluster.get(cluster.id)?.length ?? 0) > 0)
-    if (live.length === 0) return { bubbles: [], labels: [], width: 0, height: 0 }
+    if (live.length === 0) return { bubbles: [], labels: [], names: [], width: 0, height: 0 }
 
+    // The ground a cluster needs: its bubbles' circles, or with names on their footprints (each bubble and its name), at the packing a force run reaches.
+    const ground = (r: number): number => {
+        if (!named) return Math.PI * (r + BUBBLE_GAP) ** 2
+        const own = footprint(r)
+        return (own.r - own.l + BUBBLE_GAP) * (own.b - own.t + BUBBLE_GAP)
+    }
     const reach = live.map((cluster) => {
-        const area = (byCluster.get(cluster.id) ?? []).reduce((sum, item) => sum + Math.PI * (radiusOf(item.weight, most) + BUBBLE_GAP) ** 2, 0)
+        const area = (byCluster.get(cluster.id) ?? []).reduce((sum, item) => sum + ground(radiusOf(item.weight, most)), 0)
         return Math.sqrt(area / 0.62 / Math.PI)
     })
     const where = centres(
@@ -162,7 +202,7 @@ export const layoutKnowledge = (
         bodies.push(...own)
     })
     const byId = new Map(bodies.map((body) => [body.id, body] as const))
-    const links: SimulationLinkDatum<Body>[] = linePairs(known, options.links ?? []).flatMap(([from, to]) => {
+    const links: SimulationLinkDatum<Body>[] = pullPairs(known, options.links ?? []).flatMap(([from, to]) => {
         const a = byId.get(from)
         const b = byId.get(to)
         return a === undefined || b === undefined ? [] : [{ source: a, target: b }]
@@ -179,11 +219,51 @@ export const layoutKnowledge = (
                 .distance((link) => (link.source as Body).r + (link.target as Body).r + 26)
                 .strength(0.08),
         )
-        .force("collide", forceCollide<Body>((body) => body.r + BUBBLE_GAP / 2).iterations(3))
+        // With names on, a bubble collides as the circle round its footprint's larger half-side, grown by its name; the final pass makes it exact.
+        .force("collide", forceCollide<Body>((body) => (named ? Math.max(body.r + ITEM_NAME_GAP + ITEM_NAME_HEIGHT, ITEM_NAME_WIDTH / 2) : body.r) + BUBBLE_GAP / 2).iterations(3))
         .stop()
     simulation.tick(TICKS)
 
     // d3 settles near contact; this pass makes the gap exact and certain: push any two closer than r + r + gap apart, in a fixed order, until none is.
+    // With names on, two footprints (bubble and name) closer than the gap are pushed apart along the axis they overlap least, half each.
+    const separate = (a: Body, b: Body): boolean => {
+        const dx = (b.x ?? 0) - (a.x ?? 0)
+        const dy = (b.y ?? 0) - (a.y ?? 0)
+        if (named) {
+            const fa = footprint(a.r)
+            const fb = footprint(b.r)
+            const gap = BUBBLE_GAP + SLACK
+            // How far b would move right, left, down or up to stand clear of a; any of them at zero means the two are already clear.
+            const right = fa.r - fb.l + gap - dx
+            const left = fb.r - fa.l + gap + dx
+            const down = fa.b - fb.t + gap - dy
+            const up = fb.b - fa.t + gap + dy
+            if (right <= 0.01 || left <= 0.01 || down <= 0.01 || up <= 0.01) return false
+            const across = Math.min(right, left)
+            const along = Math.min(down, up)
+            if (across <= along) {
+                const push = (across / 2 + 0.02) * (right <= left ? 1 : -1)
+                a.x = (a.x ?? 0) - push
+                b.x = (b.x ?? 0) + push
+            } else {
+                const push = (along / 2 + 0.02) * (down <= up ? 1 : -1)
+                a.y = (a.y ?? 0) - push
+                b.y = (b.y ?? 0) + push
+            }
+            return true
+        }
+        const need = a.r + b.r + BUBBLE_GAP + SLACK
+        const dist = Math.hypot(dx, dy)
+        if (dist >= need - 0.01) return false
+        const ux = dist === 0 ? 1 : dx / dist
+        const uy = dist === 0 ? 0 : dy / dist
+        const push = (need - dist) / 2 + 0.02
+        a.x = (a.x ?? 0) - ux * push
+        a.y = (a.y ?? 0) - uy * push
+        b.x = (b.x ?? 0) + ux * push
+        b.y = (b.y ?? 0) + uy * push
+        return true
+    }
     for (let pass = 0; pass < 600; pass += 1) {
         let moved = false
         for (let i = 0; i < bodies.length; i += 1)
@@ -191,25 +271,15 @@ export const layoutKnowledge = (
                 const a = bodies[i]
                 const b = bodies[j]
                 if (a === undefined || b === undefined) continue
-                const dx = (b.x ?? 0) - (a.x ?? 0)
-                const dy = (b.y ?? 0) - (a.y ?? 0)
-                const need = a.r + b.r + BUBBLE_GAP + SLACK
-                const dist = Math.hypot(dx, dy)
-                if (dist >= need - 0.01) continue
-                const ux = dist === 0 ? 1 : dx / dist
-                const uy = dist === 0 ? 0 : dy / dist
-                const push = (need - dist) / 2 + 0.02
-                a.x = (a.x ?? 0) - ux * push
-                a.y = (a.y ?? 0) - uy * push
-                b.x = (b.x ?? 0) + ux * push
-                b.y = (b.y ?? 0) + uy * push
-                moved = true
+                if (separate(a, b)) moved = true
             }
         if (!moved) break
     }
+    // Each bubble's own name under it (names on), placed now so the cluster names below keep clear of it too.
+    const itemNames = named ? bodies.map((body) => ({ id: body.id, box: nameBox(body.x ?? 0, body.y ?? 0, body.r) })) : []
 
-    // The names: above the cluster's own bubbles, lifted until clear of every bubble and every name placed before.
-    const placed: Box[] = []
+    // The names: above the cluster's own bubbles, lifted until clear of every bubble, every bubble's own name and every name placed before.
+    const placed: Box[] = itemNames.map((name) => name.box)
     const names: { id: string; box: Box; width: number }[] = []
     for (const cluster of live) {
         const own = members.get(cluster.id) ?? []
@@ -227,16 +297,18 @@ export const layoutKnowledge = (
         names.push({ id: cluster.id, box, width })
     }
 
-    const left = Math.min(...bodies.map((body) => (body.x ?? 0) - body.r), ...names.map((name) => name.box.l))
-    const top = Math.min(...bodies.map((body) => (body.y ?? 0) - body.r), ...names.map((name) => name.box.t))
-    const right = Math.max(...bodies.map((body) => (body.x ?? 0) + body.r), ...names.map((name) => name.box.r))
-    const bottom = Math.max(...bodies.map((body) => (body.y ?? 0) + body.r), ...names.map((name) => name.box.b))
+    const boxes = [...names.map((name) => name.box), ...itemNames.map((name) => name.box)]
+    const left = Math.min(...bodies.map((body) => (body.x ?? 0) - body.r), ...boxes.map((box) => box.l))
+    const top = Math.min(...bodies.map((body) => (body.y ?? 0) - body.r), ...boxes.map((box) => box.t))
+    const right = Math.max(...bodies.map((body) => (body.x ?? 0) + body.r), ...boxes.map((box) => box.r))
+    const bottom = Math.max(...bodies.map((body) => (body.y ?? 0) + body.r), ...boxes.map((box) => box.b))
     const dx = MAP_PADDING - left
     const dy = MAP_PADDING - top
     const round = (value: number): number => Math.round(value * 10) / 10
     return {
         bubbles: bodies.map((body) => ({ id: body.id, x: round((body.x ?? 0) + dx), y: round((body.y ?? 0) + dy), r: round(body.r) })),
         labels: names.map((name) => ({ id: name.id, x: round(name.box.l + dx), y: round(name.box.t + dy), width: name.width, height: LABEL_HEIGHT })),
+        names: itemNames.map((name) => ({ id: name.id, x: round(name.box.l + dx), y: round(name.box.t + dy), width: ITEM_NAME_WIDTH, height: ITEM_NAME_HEIGHT })),
         width: Math.ceil(right - left + 2 * MAP_PADDING),
         height: Math.ceil(bottom - top + 2 * MAP_PADDING),
     }

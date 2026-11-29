@@ -9,8 +9,13 @@ import '../core/ext/graph/styles.css';
  * lesson carries the done mark; a lesson not written yet is `state: "stale"` (the not-run mark) and `disabled` (the muted ink, no click, no Tab stop,
  * its name card on hover). The family and light or dark come from the Storybook toolbar. A knowledge base's `document` and `fact` bubbles and their
  * undirected lines are unchanged (the ext demo, `npm run ext:demo`).
+ *
+ * READABLE ROADMAP (0.64.13). A roadmap passes `showNames` (each lesson's name under its bubble, one caption line cut with an ellipsis, the layout keeping
+ * its room) and `linesOn="focus"` (no line at rest; pointing at, focusing or tapping a lesson draws only its prerequisites in and its dependents out and
+ * dims the rest; on touch the first tap focuses, the second opens). A `requires` arrow never pulls a lesson out of its part: only a source line and an
+ * undirected link pull, so each part's name stands over its own lessons.
  */
-const meta: Meta = { title: 'Navigation & Data/Knowledge map roadmap (0.64.12)', parameters: { layout: 'padded' } };
+const meta: Meta = { title: 'Navigation & Data/Knowledge map roadmap (0.64.13)', parameters: { layout: 'padded' } };
 export default meta;
 type Story = StoryObj;
 
@@ -71,11 +76,24 @@ const REQUIRES: KnowledgeLink[] = [
 /** The map fills its region: give the panel a height, about 70vh on a page. */
 const Frame = ({ children }: { readonly children: React.ReactNode }) => <div style={{ display: 'flex', flexDirection: 'column', blockSize: 560, maxInlineSize: 960 }}>{children}</div>;
 
-/** A small course: three parts, ten lessons, `requires` arrows, four lessons coming soon (muted, not opened). Hover a muted one: its name card still shows. */
+/**
+ * A small course: three parts, ten lessons, `requires` arrows (several across parts), four lessons coming soon (muted, not opened). Each lesson's name
+ * stands under it (`showNames`); no line is drawn until a lesson is pointed at, focused with Tab or tapped (`linesOn="focus"`): then only its arrows in
+ * and out, the other lessons dimmed. Tap a lesson once to see its arrows and card, again to open it; a muted one shows them and never opens.
+ */
 export const Roadmap: Story = {
   render: () => (
     <Frame>
-      <KnowledgeMap label="Lộ trình học" clusters={CLUSTERS} items={ITEMS} links={REQUIRES} legend={LEGEND} focusId="tx" {...WORDS} />
+      <KnowledgeMap label="Lộ trình học" clusters={CLUSTERS} items={ITEMS} links={REQUIRES} legend={LEGEND} focusId="tx" showNames linesOn="focus" {...WORDS} />
+    </Frame>
+  ),
+};
+
+/** The same course as today's default draws it: every arrow at rest and names in the name card only, beside `Roadmap` to read the two apart. */
+export const RoadmapAllLines: Story = {
+  render: () => (
+    <Frame>
+      <KnowledgeMap label="Lộ trình học, mọi đường nối" clusters={CLUSTERS} items={ITEMS} links={REQUIRES} legend={LEGEND} focusId="tx" {...WORDS} />
     </Frame>
   ),
 };

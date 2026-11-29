@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.13 - 2026-11-29
+
+- Changed (the owner on 2026-11-29: a large learning roadmap must read): `KnowledgeMap` stays readable with many directed links: a `directed` link no longer pulls in the layout (new `pullPairs`: only a source line and an undirected link pull, so clusters keep their bubbles and a map without directed links lays out exactly as before); opt-in `showNames` draws each bubble's name under it (one caption line, ellipsis at `ITEM_NAME_WIDTH`, the layout's collision grown by the name so names never meet bubbles or each other); opt-in `linesOn: "focus"` draws only the lines of the bubble pointed at, focused or tapped and dims the rest (touch: first tap focuses, second opens; a disabled bubble focuses, never opens); `KnowledgeLayout.names` holds the name boxes. Stories `Navigation & Data/Knowledge map roadmap` (`Roadmap`, `RoadmapAllLines`). No codemod needed.
+
 ## 0.64.12 - 2026-11-29
 
 - Added (the owner on 2026-11-29: an app draws a learning roadmap, its concept graph, with the Grammar): `KnowledgeMap` draws a learning roadmap. `KnowledgeKind` gains `concept` (filled in a deeper wash of its cluster's ink) and `pattern` (a double ring), each with its legend swatch; `kindLabels` is now a partial record, so an app names the kinds it uses. `KnowledgeLink.directed` ends the line in the graphs' open arrowhead (`arrowPath` of `StepEdge`, now exported) with its point on the target bubble's rim, "learn `from` before `to`"; a pair given both ways draws a head at each end a directed link points at (new `lineHeads`, `headKey`). `KnowledgeLegendItem.directed` draws the line with its head. `KnowledgeItem.disabled` draws the bubble in the muted ink, keeps it out of `onOpen` and the Tab order (`aria-disabled`) and keeps its name card on hover. Every current caller renders as before: no item is disabled and no link directed unless the app says so. Stories `Navigation & Data/Knowledge map roadmap` (`Roadmap`, `LinkEnds`, `AllKinds`). No codemod needed.
