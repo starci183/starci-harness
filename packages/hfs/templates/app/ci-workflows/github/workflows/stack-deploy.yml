@@ -201,7 +201,7 @@ jobs:
           # runner's global config, never the environment; the trap takes it out again when this step ends.
           if [[ -n "${SEED_STANDARD_TOKEN:-}" ]]; then
             seed_rewrite="url.https://x-access-token:${SEED_STANDARD_TOKEN}@github.com/.insteadOf"
-            trap 'git config --global --unset-all "$seed_rewrite" || true' EXIT
+            trap 'git config --global --unset-all "$seed_rewrite"' EXIT
             git config --global "$seed_rewrite" "https://github.com/"
           fi
           again=()
