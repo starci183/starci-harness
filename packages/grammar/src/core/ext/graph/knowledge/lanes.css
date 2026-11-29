@@ -33,12 +33,14 @@
 
 /*
  * The cluster column, then one column per step (their count set on the grid, `--starci-knowledge-lanes-steps`), sharing the width above their least
- * one. The grid is the wires' frame of reference.
+ * one: a step column is never narrower than its longest word (`min-content`, names break only between words), so a page as wide as a laptop's
+ * holds the nine steps of a course's roadmap without cutting a word; narrower than that, the frame scrolls sideways (owner 2026-11-29: the
+ * 7.5rem floor cut "Connection" and "Latency" in two at 1440px). The grid is the wires' frame of reference.
  */
 .starci-knowledge-lanes-grid {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(9rem, 12rem) repeat(var(--starci-knowledge-lanes-steps), minmax(7.5rem, 1fr));
+    grid-template-columns: minmax(8rem, 11rem) repeat(var(--starci-knowledge-lanes-steps), minmax(min-content, 1fr));
 }
 
 .starci-knowledge-lanes-head {
@@ -166,9 +168,10 @@
     min-inline-size: 0;
 }
 
-/* Names wrap, never an ellipsis. */
+/* Names wrap between words, never inside one and never with an ellipsis; only a word longer than the whole column breaks. */
 .starci-knowledge-lanes-chip-name {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: normal;
 }
 
 .starci-knowledge-lanes-chip-step {
