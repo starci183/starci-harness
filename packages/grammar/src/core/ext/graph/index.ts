@@ -94,7 +94,21 @@ export type { ErdEnd, ErdEntity, ErdField, ErdFileKind, ErdFileMark, ErdMapProps
 export { KnowledgeMap, CLUSTER_TONES, STATE_GLYPH } from "./knowledge/KnowledgeMap.js"
 export { layoutKnowledge, linePairs, pullPairs, lineHeads, headKey, radiusOf, labelWidth, MIN_RADIUS, MAX_RADIUS, BUBBLE_GAP, LABEL_GAP, LABEL_HEIGHT, ITEM_NAME_WIDTH, ITEM_NAME_HEIGHT, ITEM_NAME_GAP } from "./knowledge/layout.js"
 export type { Bubble, KnowledgeLayout, LabelBox } from "./knowledge/layout.js"
-export type { KnowledgeCluster, KnowledgeItem, KnowledgeKind, KnowledgeLink, KnowledgeLegendItem, KnowledgeMapProps, KnowledgeState, KnowledgeZoomLabels } from "./knowledge/types.js"
+export { KnowledgeLanes } from "./knowledge/KnowledgeLanes.js"
+export { byReadyFirst, isReady, prerequisitesOf, stepsOf, unlocksOf } from "./knowledge/lanes.js"
+export type {
+    KnowledgeCluster,
+    KnowledgeItem,
+    KnowledgeKind,
+    KnowledgeLanesItem,
+    KnowledgeLanesProps,
+    KnowledgeLanesWords,
+    KnowledgeLink,
+    KnowledgeLegendItem,
+    KnowledgeMapProps,
+    KnowledgeState,
+    KnowledgeZoomLabels,
+} from "./knowledge/types.js"
 export { canvasHeight, openZoom, READABLE_ZOOM } from "./diagram/open.js"
 export { LogoChip, brandColorOf, techIconColors, techIcons, techNameOf, withTechIcons } from "./diagram/techIcons.js"
 export { LOGO_CONTRAST, LOGO_PLATE_BELOW, contrastRatio, logoFill, logoPaint, parseCssColor, type LogoPaint } from "./diagram/logoInk.js"

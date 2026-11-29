@@ -1,0 +1,350 @@
+/*
+ * KnowledgeLanes: a roadmap as a grid, one row per cluster and one column per learning step, in the core's look: hairline borders, the Grammar tokens
+ * only. A ready chip takes the soft success pair (the soft rule); a chip of a prerequisite and of an unlocked item, and their wires, take the info and
+ * the warning tones.
+ */
+.starci-knowledge-lanes {
+    --starci-knowledge-lanes-pre: var(--info);
+    --starci-knowledge-lanes-next: var(--warning);
+    --starci-knowledge-lanes-line: var(--grammar-hairline) solid var(--border);
+    --starci-knowledge-lanes-wire-width: var(--grammar-stroke-fine);
+    /* The ground of the heads and the cluster column: the surface with a breath of the foreground, quiet in light and dark. */
+    --starci-knowledge-lanes-quiet: color-mix(in oklab, var(--foreground) 3%, var(--surface));
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--grammar-row-gap);
+    min-inline-size: 0;
+}
+
+/* The toggle (the core's primary Tabs) stands at the trailing edge above the grid. */
+.starci-knowledge-lanes-bar {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* The grid's panel: the surface and one hairline, scrolling sideways when the columns would fall under their least width. */
+.starci-knowledge-lanes-frame {
+    overflow-x: auto;
+    background: var(--surface);
+    border: var(--starci-knowledge-lanes-line);
+    border-radius: var(--grammar-radius-lg);
+}
+
+/*
+ * The cluster column, then one column per step (their count set on the grid, `--starci-knowledge-lanes-steps`), sharing the width above their least
+ * one. The grid is the wires' frame of reference.
+ */
+.starci-knowledge-lanes-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(9rem, 12rem) repeat(var(--starci-knowledge-lanes-steps), minmax(7.5rem, 1fr));
+}
+
+.starci-knowledge-lanes-head {
+    padding: var(--grammar-inline-gap);
+    background: var(--starci-knowledge-lanes-quiet);
+}
+
+.starci-knowledge-lanes-head[data-first="true"],
+.starci-knowledge-lanes-label {
+    padding-inline-start: var(--grammar-inset);
+    border-inline-end: var(--starci-knowledge-lanes-line);
+}
+
+.starci-knowledge-lanes-label {
+    padding-block: var(--grammar-row-gap);
+    padding-inline-end: var(--grammar-inset);
+    background: var(--starci-knowledge-lanes-quiet);
+}
+
+/* Every row stands under one hairline: the first under the heads, each next one under the row above. */
+.starci-knowledge-lanes-label,
+.starci-knowledge-lanes-cell {
+    border-block-start: var(--starci-knowledge-lanes-line);
+}
+
+/* A cell stacks its chips; it never widens its column for a long name, the name wraps. */
+.starci-knowledge-lanes-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--grammar-identity-gap);
+    min-inline-size: 0;
+    /* The inline room is the wires' too: a wire between two neighbouring columns bends in the gap of the two cells. */
+    padding: var(--grammar-inline-gap);
+}
+
+/* A cluster's head: its name, then its count beside a small bar. */
+.starci-knowledge-lanes-cluster {
+    display: flex;
+    flex-direction: column;
+    gap: var(--grammar-identity-gap);
+    min-inline-size: 0;
+}
+
+.starci-knowledge-lanes-count {
+    display: flex;
+    align-items: center;
+    gap: var(--grammar-inline-gap);
+}
+
+.starci-knowledge-lanes-meter {
+    flex: none;
+    display: block;
+    inline-size: 2.5rem;
+}
+
+/*
+ * A chip: the lead (a number's round 20 tile or the kind glyph's 20 box) and the whole name, wrapped. At rest a chip is muted on the surface; a ready
+ * chip is the soft success pair at the regular weight. Hover and focus show the hairline.
+ */
+.starci-knowledge-lanes-chip {
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--grammar-inline-gap);
+    inline-size: 100%;
+    margin: 0;
+    padding: var(--grammar-identity-gap) var(--grammar-inline-gap);
+    color: var(--muted);
+    text-align: start;
+    background: var(--surface);
+    border: var(--grammar-hairline) solid transparent;
+    border-radius: var(--grammar-radius-chip);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--grammar-type-label-field-size);
+    font-weight: var(--grammar-weight-regular);
+    line-height: var(--grammar-type-label-field-line);
+    transition: opacity var(--starci-core-motion-duration) var(--starci-core-motion-easing);
+}
+
+.starci-knowledge-lanes-chip:hover {
+    border-color: var(--border);
+}
+
+.starci-knowledge-lanes-chip:focus-visible {
+    outline: 2px solid var(--focus, var(--accent));
+    outline-offset: 1px;
+}
+
+.starci-knowledge-lanes-chip[data-ready="true"] {
+    color: var(--success-soft-foreground);
+    background: var(--success-soft);
+}
+
+.starci-knowledge-lanes-chip[data-ready="true"]:hover {
+    border-color: var(--success);
+}
+
+/* While an item is active the chips off its paths step back; its own chip is ringed, its prerequisites and unlocks edged in their tones. */
+.starci-knowledge-lanes-chip[data-dim="true"] {
+    opacity: var(--grammar-opacity-faded);
+}
+
+.starci-knowledge-lanes-chip[data-relation="me"] {
+    border-color: var(--foreground);
+}
+
+.starci-knowledge-lanes-chip[data-relation="pre"] {
+    border-color: var(--starci-knowledge-lanes-pre);
+}
+
+.starci-knowledge-lanes-chip[data-relation="next"] {
+    border-color: var(--starci-knowledge-lanes-next);
+}
+
+.starci-knowledge-lanes-chip[aria-pressed="true"] {
+    box-shadow: 0 0 0 var(--grammar-hairline) var(--foreground);
+}
+
+.starci-knowledge-lanes-chip-text {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+}
+
+/* Names wrap, never an ellipsis. */
+.starci-knowledge-lanes-chip-name {
+    overflow-wrap: anywhere;
+}
+
+.starci-knowledge-lanes-chip-step {
+    color: var(--muted);
+    font-size: var(--grammar-type-caption-size);
+    line-height: var(--grammar-type-caption-line);
+}
+
+/* The kind glyph of an item with no number, in a 20 box so every name starts in one column: a concept (or document) a filled dot, a pattern (or fact) a ring. */
+.starci-knowledge-lanes-kind {
+    flex: none;
+    position: relative;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+}
+
+.starci-knowledge-lanes-kind::before {
+    position: absolute;
+    inset: 0.375rem;
+    box-sizing: border-box;
+    content: "";
+    background: currentcolor;
+    border: var(--grammar-stroke-fine) solid currentcolor;
+    border-radius: var(--grammar-radius-round);
+}
+
+.starci-knowledge-lanes-kind:is([data-kind="pattern"], [data-kind="fact"])::before {
+    background: transparent;
+}
+
+/* The wires: an overlay over the grid that takes no pointer; a prerequisite's wire in the info tone, an unlock's in the warning tone, each ending in the open V. */
+.starci-knowledge-lanes-wires {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.starci-knowledge-lanes-wires [data-relation="pre"] {
+    stroke: var(--starci-knowledge-lanes-pre);
+}
+
+.starci-knowledge-lanes-wires [data-relation="next"] {
+    stroke: var(--starci-knowledge-lanes-next);
+}
+
+.starci-knowledge-lanes-wire,
+.starci-knowledge-lanes-wire-head {
+    fill: none;
+    stroke-width: var(--starci-knowledge-lanes-wire-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* The V is stepped back half its stroke so its drawn point touches the chip's edge. */
+.starci-knowledge-lanes-wire-head {
+    translate: calc(var(--starci-knowledge-lanes-wire-width) / -2) 0;
+}
+
+/* A phone: each cluster a section, its items one list. */
+.starci-knowledge-lanes-phone {
+    display: flex;
+    flex-direction: column;
+    gap: var(--grammar-row-gap);
+}
+
+.starci-knowledge-lanes-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--grammar-inline-gap);
+    padding: var(--grammar-inset);
+    background: var(--surface);
+    border: var(--starci-knowledge-lanes-line);
+    border-radius: var(--grammar-radius-lg);
+}
+
+.starci-knowledge-lanes-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--grammar-identity-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The detail card: sticky at the bottom of the viewport while the roadmap scrolls under it; the surface, one hairline, the popover's lift. */
+.starci-knowledge-lanes-detail {
+    position: sticky;
+    inset-block-end: var(--grammar-inset);
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--grammar-inline-gap) var(--grammar-row-gap);
+    padding: var(--grammar-row-gap) var(--grammar-inset);
+    background: var(--surface);
+    border: var(--starci-knowledge-lanes-line);
+    border-radius: var(--grammar-radius-lg);
+    box-shadow: var(--grammar-shadow-popover);
+}
+
+.starci-knowledge-lanes-detail-body {
+    display: flex;
+    flex: 1 1 18rem;
+    flex-direction: column;
+    gap: var(--grammar-identity-gap);
+    min-inline-size: 0;
+}
+
+.starci-knowledge-lanes-detail-head {
+    display: flex;
+    align-items: center;
+    gap: var(--grammar-inline-gap);
+}
+
+.starci-knowledge-lanes-detail-action {
+    flex: none;
+}
+
+.starci-knowledge-lanes-relations {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--grammar-identity-gap);
+}
+
+/* A chip of a detail list: the soft pair of its list's tone (the soft rule), pressing it selects that item. */
+.starci-knowledge-lanes-related {
+    margin: 0;
+    padding: 0 var(--grammar-inline-gap);
+    color: var(--info-soft-foreground);
+    background: var(--info-soft);
+    border: 0;
+    border-radius: var(--grammar-radius-chip);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--grammar-type-caption-size);
+    font-weight: var(--grammar-weight-regular);
+    line-height: var(--grammar-type-caption-line);
+}
+
+.starci-knowledge-lanes-related[data-relation="next"] {
+    color: var(--warning-soft-foreground);
+    background: var(--warning-soft);
+}
+
+.starci-knowledge-lanes-related:focus-visible {
+    outline: 2px solid var(--focus, var(--accent));
+    outline-offset: 1px;
+}
+
+.starci-knowledge-lanes-empty {
+    margin: 0;
+    padding: 2rem 0.75rem;
+    color: var(--muted);
+    text-align: center;
+    font-size: var(--grammar-type-label-item-size);
+    line-height: var(--grammar-type-label-item-line);
+}
+
+/* Loading: rows of bones (the core's Skeleton) in the grid's shape. */
+.starci-knowledge-lanes-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--grammar-row-gap);
+    padding: var(--grammar-inset);
+    border: var(--starci-knowledge-lanes-line);
+    border-radius: var(--grammar-radius-lg);
+}
+
+.starci-knowledge-lanes-skeleton-row {
+    display: grid;
+    grid-template-columns: 9rem repeat(4, minmax(0, 1fr));
+    gap: var(--grammar-inline-gap);
+    align-items: center;
+}
