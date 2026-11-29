@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 1.1.0-alpha.213 - 2026-11-30
 
+- Changed: the CLI requires @starci/hfs@6.17.25, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Pre-beta: this train releases @starci/hfs 6.17.25 (the stack deploy hands SEED_STANDARD_TOKEN to git through the runner's global config, since the seed reader removes every GIT_* variable; 6.17.24's GIT_CONFIG_* never reached git, so staging still refused the private standard DATA_DRIVER_UNAVAILABLE).
 
 ## 1.1.0-alpha.212 - 2026-11-29
