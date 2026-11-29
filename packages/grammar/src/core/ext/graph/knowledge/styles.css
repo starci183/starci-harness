@@ -187,6 +187,23 @@
     white-space: nowrap;
 }
 
+/*
+ * A bubble's own name under it (`showNames`): the core's caption Text (its size and ink), centred, one line cut with an ellipsis at the room the layout
+ * keeps. It takes no pointer, so a press under it reaches the canvas.
+ */
+.starci-knowledge-item-name {
+    position: absolute;
+    overflow: hidden;
+    text-align: center;
+    pointer-events: none;
+}
+
+/* Focus mode (`linesOn: "focus"`): while a bubble is active, the bubbles and names off its lines step back. */
+.starci-knowledge-bubble[data-dim="true"],
+.starci-knowledge-item-name[data-dim="true"] {
+    opacity: var(--grammar-opacity-faded);
+}
+
 /* The words of a bubble's name card, inside the Grammar Tooltip: its name, then its kind and weight, then its source. */
 .starci-knowledge-tip {
     display: flex;
