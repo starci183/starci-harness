@@ -567,6 +567,42 @@ export const OtherKinds: Story = {
   ),
 };
 
+const UNLINKED = `flowchart LR
+  entry(["Frontend"])
+  subgraph frame["Docker trên máy bạn"]
+    s_orders["Order Service<br>:4401 · checkout.ts"]
+    d_orders[("PostgreSQL<br>orders: orders")]
+    s_orders -.- d_orders
+    s_payments["Payment Service<br>:4402"]
+    d_payments[("PostgreSQL<br>payments: wallets, charges")]
+    s_payments -.- d_payments
+    s_dns["Dns Service<br>:4403"]
+    s_mock_payments["Mock-payment Service<br>:4404"]
+    s_orders -->|"2 POST /charges"| s_payments
+  end
+  entry --> s_orders
+  frame@{ icon: "docker" }
+  s_orders@{ icon: "express" }
+  d_orders@{ icon: "postgresql" }
+  s_payments@{ icon: "express" }
+  d_payments@{ icon: "postgresql" }
+  s_dns@{ icon: "express" }
+  s_mock_payments@{ icon: "express" }
+  class s_orders edit`;
+
+/**
+ * A frame that holds services no link touches (0.64.15, the Essentials architecture of 2026-11-29: a DNS server and a mock server beside the two that
+ * call each other). ELK crashes on such a container when it carries the model order, and the drawing was the error state; `layoutElk` lays it out again
+ * with the model order off in the containers, so all six nodes stand in the frame.
+ */
+export const UnlinkedInFrame: Story = {
+  render: () => (
+    <Both>
+      <MermaidDiagram source={UNLINKED} label="Sơ đồ kiến trúc của lab" height="lg" />
+    </Both>
+  ),
+};
+
 /** Loading keeps the reserved box with a skeleton; a source Mermaid refuses is the error title and the source as code, in the same box. */
 export const LoadingAndError: Story = {
   render: () => (
