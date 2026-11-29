@@ -33,12 +33,14 @@
 
 /*
  * The cluster column, then one column per step (their count set on the grid, `--starci-knowledge-lanes-steps`), sharing the width above their least
- * one. The grid is the wires' frame of reference.
+ * one: a step column is never narrower than its longest word (`min-content`, names break only between words), so a page as wide as a laptop's
+ * holds the nine steps of a course's roadmap without cutting a word; narrower than that, the frame scrolls sideways (owner 2026-11-29: the
+ * 7.5rem floor cut "Connection" and "Latency" in two at 1440px). The grid is the wires' frame of reference.
  */
 .starci-knowledge-lanes-grid {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(9rem, 12rem) repeat(var(--starci-knowledge-lanes-steps), minmax(7.5rem, 1fr));
+    grid-template-columns: minmax(8rem, 11rem) repeat(var(--starci-knowledge-lanes-steps), minmax(min-content, 1fr));
 }
 
 .starci-knowledge-lanes-head {
@@ -70,8 +72,8 @@
     flex-direction: column;
     gap: var(--grammar-identity-gap);
     min-inline-size: 0;
-    /* The inline room is the wires' too: a wire between two neighbouring columns bends in the gap of the two cells. */
-    padding: var(--grammar-inline-gap);
+    /* The inline room is the wires' too: a wire between two neighbouring columns bends in the gap of the two cells (kept tight so nine steps fit a laptop's page). */
+    padding: var(--grammar-inline-gap) var(--grammar-identity-gap);
 }
 
 /* A cluster's head: its name, then its count beside a small bar. */
@@ -107,7 +109,7 @@
     gap: var(--grammar-inline-gap);
     inline-size: 100%;
     margin: 0;
-    padding: var(--grammar-identity-gap) var(--grammar-inline-gap);
+    padding: var(--grammar-identity-gap);
     color: var(--muted);
     text-align: start;
     background: var(--surface);
@@ -166,9 +168,10 @@
     min-inline-size: 0;
 }
 
-/* Names wrap, never an ellipsis. */
+/* Names wrap between words, never inside one and never with an ellipsis; only a word longer than the whole column breaks. */
 .starci-knowledge-lanes-chip-name {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: normal;
 }
 
 .starci-knowledge-lanes-chip-step {
@@ -177,17 +180,20 @@
     line-height: var(--grammar-type-caption-line);
 }
 
-/* The kind glyph of an item with no number, in a 20 box so every name starts in one column: a concept (or document) a filled dot, a pattern (or fact) a ring. */
+/*
+ * The kind glyph of an item with no number, an 8 mark in a box as tall as the number's tile and only as wide as the mark (the room is the name's): a
+ * concept (or document) a filled dot, a pattern (or fact) a ring.
+ */
 .starci-knowledge-lanes-kind {
     flex: none;
     position: relative;
-    inline-size: 1.25rem;
+    inline-size: 0.5rem;
     block-size: 1.25rem;
 }
 
 .starci-knowledge-lanes-kind::before {
     position: absolute;
-    inset: 0.375rem;
+    inset: 0.375rem 0;
     box-sizing: border-box;
     content: "";
     background: currentcolor;
