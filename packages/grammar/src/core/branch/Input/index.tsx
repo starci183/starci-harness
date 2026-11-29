@@ -2,6 +2,7 @@
 
 import { withRegionLoading } from "../../regionScope.js"
 import { FieldDescription, FieldSkeletonScope, type FieldSizeProps } from "../../leaf/Field/index.js"
+import { TablerCircleCheck, TablerCopy, TablerEye, TablerEyeOff } from "../../leaf/Icon/tabler.js"
 import { useEffect, useState, type ClipboardEvent, type ComponentType, type ReactNode } from "react"
 import {
     ErrorMessage as HeroErrorMessage,
@@ -14,7 +15,7 @@ import type { NoChildren } from "../../tier.js"
 
 export type InputKind = "email" | "tel" | "password" | "newPassword" | "code" | "text"
 
-type InputIcon = ComponentType<{ readonly className?: string }>
+type InputIcon = ComponentType<{ readonly className?: string; readonly "aria-hidden"?: "true" }>
 
 export type InputProps = NoChildren & FieldSizeProps & {
     readonly id: string
@@ -39,7 +40,8 @@ export type InputProps = NoChildren & FieldSizeProps & {
     readonly isReadOnly?: boolean
     /**
      * Adds a copy action inside the field, at its end (after the reveal toggle of a secret), that copies the current value;
-     * needs `copyLabel` (its accessible name, and its visible text when no `copyIcon` is given).
+     * needs `copyLabel` (its accessible name). The action is an icon, like `CopyField`'s: `copyIcon` (default Tabler `copy`), then `copiedIcon`
+     * (default Tabler `circle-check`) for a moment after a successful copy.
      */
     readonly isCopyable?: boolean
     readonly copyLabel?: string
@@ -49,6 +51,10 @@ export type InputProps = NoChildren & FieldSizeProps & {
     readonly copiedIcon?: InputIcon
     /** Called with the copied value after it reached the clipboard. */
     readonly onCopy?: (value: string) => void
+    /**
+     * The accessible names of a secret field's toggle (owner 2026-11-29: "thay hiện mật khẩu = con mắt, đồng bộ với copy"): the toggle is the eye icon
+     * (`revealIcon`, default Tabler `eye`) and, while the value shows, the crossed eye (`hideIcon`, default Tabler `eye-off`); the words are never drawn.
+     */
     readonly revealLabel?: string
     readonly hideLabel?: string
     readonly revealIcon?: InputIcon
@@ -108,13 +114,13 @@ const InputControl = ({
     isCopyable = false,
     copyLabel,
     copiedLabel,
-    copyIcon: CopyIcon,
-    copiedIcon: CopiedIcon,
+    copyIcon: CopyIcon = TablerCopy,
+    copiedIcon: CopiedIcon = TablerCircleCheck,
     onCopy,
     revealLabel,
     hideLabel,
-    revealIcon: RevealIcon,
-    hideIcon: HideIcon,
+    revealIcon: RevealIcon = TablerEye,
+    hideIcon: HideIcon = TablerEyeOff,
     onValueChange,
     onBlur,
     onPaste,
@@ -130,7 +136,7 @@ const InputControl = ({
     const canCopy = isCopyable && copyLabel !== undefined
     const canReveal = isSecret && toggleLabel !== undefined
     const copyName = isCopied && copiedLabel !== undefined ? copiedLabel : copyLabel
-    const CopyGlyph = isCopied && CopiedIcon !== undefined ? CopiedIcon : CopyIcon
+    const CopyGlyph = isCopied ? CopiedIcon : CopyIcon
     useEffect(() => {
         if (!isCopied) return
         const timer = setTimeout(() => setIsCopied(false), 2000)
@@ -208,7 +214,7 @@ const InputControl = ({
                                     className="starci-core-input-reveal"
                                     onClick={() => setIsRevealed((current) => !current)}
                                 >
-                                    {ToggleIcon === undefined ? <span data-contract="FONT-1" className="starci-core-input-reveal-label">{toggleLabel}</span> : <ToggleIcon className="starci-core-input-reveal-icon" />}
+                                    <ToggleIcon aria-hidden="true" className="starci-core-input-reveal-icon" />
                                 </button>
                             ) : null}
                             {canCopy ? (
@@ -221,7 +227,7 @@ const InputControl = ({
                                     className="starci-core-input-reveal starci-core-input-copy"
                                     onClick={() => void copy()}
                                 >
-                                    {CopyGlyph === undefined ? <span data-contract="FONT-1" className="starci-core-input-reveal-label">{copyName}</span> : <CopyGlyph className="starci-core-input-reveal-icon" />}
+                                    <CopyGlyph aria-hidden="true" className="starci-core-input-reveal-icon" />
                                 </button>
                             ) : null}
                             <span className="starci-core-input-live" aria-live="polite">{isCopied ? copiedLabel ?? "" : ""}</span>
