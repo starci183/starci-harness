@@ -104,3 +104,67 @@ export interface KnowledgeMapProps {
     readonly isLoading?: boolean
     readonly className?: string
 }
+
+/**
+ * One item of a `KnowledgeLanes` roadmap: a `KnowledgeItem` (its `weight` is not drawn here) with the two things the lanes show of it. An item with a
+ * `number` is a "ready" one (a lesson that is written): its chip is success-tinted and leads with the number in the round 20 IconTile.
+ */
+export interface KnowledgeLanesItem extends KnowledgeItem {
+    /** A lesson's number, drawn in a round 20px IconTile instead of the kind glyph; items with a number are the "ready" ones. */
+    readonly number?: number
+    /** One sentence shown in the detail card. */
+    readonly description?: string
+}
+
+/** Every word a `KnowledgeLanes` draws; all of them the app's, in its own language. */
+export interface KnowledgeLanesWords {
+    /** The header of the first column (the clusters), e.g. "Group". */
+    readonly cluster: string
+    /** A step column's header, e.g. `(s) => \`Step ${s}\``; also the caption of an item's step on a phone. Steps count from 0. */
+    readonly step: (step: number) => string
+    /** Under a cluster's name: how many of its items are ready, e.g. "3 / 15". */
+    readonly count: (ready: number, total: number) => string
+    /** The detail card's list of prerequisites, e.g. "Learn first". */
+    readonly requires: string
+    /** The detail card's list of the items this one unlocks, e.g. "Unlocks". */
+    readonly unlocks: string
+    /** Stands in for an empty `requires` or `unlocks` list. */
+    readonly none: string
+    /** The detail card's button for an item that opens (not `disabled`). */
+    readonly open: string
+    /** The badge of a `disabled` item (a lesson not written yet), in its chip's name and in the detail card. */
+    readonly soon: string
+    /** The detail card's words while nothing is selected. */
+    readonly hint: string
+    /** The toggle that shows only the items with a `number`. */
+    readonly readyOnly: string
+    /** The toggle that shows every item. */
+    readonly all: string
+}
+
+export interface KnowledgeLanesProps {
+    /** Names the roadmap for assistive technology. */
+    readonly label: string
+    /** The rows, one per cluster, in the order given. A cluster with no item still draws its row. */
+    readonly clusters: readonly KnowledgeCluster[]
+    readonly items: readonly KnowledgeLanesItem[]
+    /** Directed, whatever `directed` says: `from` is a prerequisite of `to`. A link to an unknown id is ignored. They decide each item's step (`stepsOf`). */
+    readonly links: readonly KnowledgeLink[]
+    readonly words: KnowledgeLanesWords
+    /** The kind in a chip's accessible name and in the detail card, in the app's language; give the kinds the roadmap uses. */
+    readonly kindLabels?: Readonly<Partial<Record<KnowledgeKind, string>>>
+    /** Fires from the detail card's `open` button; never for a `disabled` item. */
+    readonly onOpen?: (id: string) => void
+    /**
+     * The selected item, for an app that jumps here from elsewhere (another tab): when it changes the roadmap selects that item and scrolls its chip
+     * into view. The reader's own selections reach the app through `onSelect`.
+     */
+    readonly selectedId?: string
+    /** Fires when the reader selects an item (click, Enter, a chip of the detail card) or clears the selection (Escape, a click on an empty spot). */
+    readonly onSelect?: (id: string | undefined) => void
+    /** True while the data is fetched: a skeleton with no text. */
+    readonly isLoading?: boolean
+    /** Shown instead of the grid when there are no items. */
+    readonly emptyLabel?: string
+    readonly className?: string
+}

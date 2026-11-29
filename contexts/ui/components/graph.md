@@ -1,6 +1,6 @@
 # Graph: the core's graph ext
 
-`@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model (`SchemaMap`, `ErdMap`) or a knowledge map (`KnowledgeMap`). Everything else is core: a list, `Timeline`, `Stepper`, cards ([situations](../situations.md)). The ext imports the core and its tokens; the core entry never imports the ext, so an app that draws no graph installs none of its libraries (`@xyflow/react`, `elkjs`, `d3-force` are optional peers of `@starci/grammar`). An app never imports those libraries itself.
+`@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model (`SchemaMap`, `ErdMap`) or a knowledge map (`KnowledgeMap`, `KnowledgeLanes`). Everything else is core: a list, `Timeline`, `Stepper`, cards ([situations](../situations.md)). The ext imports the core and its tokens; the core entry never imports the ext, so an app that draws no graph installs none of its libraries (`@xyflow/react`, `elkjs`, `d3-force` are optional peers of `@starci/grammar`). An app never imports those libraries itself.
 
 The node graphs of a StarCi front end, over xyflow and in the look of the Grammar: `FlowGraph` draws one workflow run (cards, decision diamonds, loops and groups, with a status on each node and the way the run went on each edge) and `SchemaMap` draws the object types of an app with their fields and the relations between them. A flow is laid out on its spine (the spine layout, below) and a schema map by ELK (layered, left to right or top to bottom), so nobody places a node by hand unless the app turns on `editable`; they pan and zoom, open fitted (the whole graph, centred, at 100% or less), lay out top-down on a phone, select a node on click, Enter or Space, can show an overview map, and are a skeleton while loading.
 
@@ -360,6 +360,34 @@ import { KnowledgeMap } from "@starci/grammar/core/ext/graph"
 - Not open yet: a lesson that is coming soon is `state: "stale"` (the core's not-run mark) and `disabled: true`, which draws the bubble in the muted ink, keeps it out of `onOpen` and the Tab order (`aria-disabled`) and keeps its name card on hover. `stale` alone keeps the cluster's ink, as a knowledge base's out-of-date item always has.
 - Every screen: the map is the same graph on a phone as on a desktop, fitted when it opens (the routing law, rule 4): the whole map, centred, at 100% or less (no list), never under the readable zoom (`READABLE_ZOOM`, 0.85): a map that needs less opens at 0.85 from its top, centred across when it fits the width, and the reader pans on. A finger drags it, two fingers pinch it, a double tap zooms in; keep the panel about 70vh tall so the page scrolls past it.
 - Words: `kindLabels`, `stateLabels`, `weightLabel`, `sourceLabel`, `zoomLabels`, `emptyLabel` and the `legend` are all passed in; the package has none of its own.
+
+## KnowledgeLanes
+
+A learning roadmap of many concepts as a grid, for a course too large for `KnowledgeMap` to read: one ROW per cluster (in the order given), one COLUMN per learning step, every item a chip in its cell. Choose it over `KnowledgeMap` when the reader must see the order of learning (what comes before what) across dozens of items; `KnowledgeMap` stays for a knowledge base and a small course. Owner: `@starci/grammar src/core/ext/graph/knowledge/KnowledgeLanes.ts` (the model in `lanes.ts`, the look in `lanes.css`).
+
+```tsx
+import { KnowledgeLanes } from "@starci/grammar/core/ext/graph"
+
+<KnowledgeLanes
+    label="Roadmap"
+    clusters={[{ id: "api", name: "Frontend calls backend" }, { id: "data", name: "Order data" }]}
+    items={[
+        { id: "request", name: "Request and response", kind: "concept", clusterId: "api", weight: 1, number: 1, description: "What travels between the two." },
+        { id: "tx", name: "Transactions", kind: "concept", clusterId: "data", weight: 1, disabled: true },
+    ]}
+    links={[{ from: "request", to: "tx" }]}
+    words={{ cluster: "Group", step: (s) => `Step ${s}`, count: (r, t) => `${r} / ${t}`, requires: "Learn first", unlocks: "Unlocks", none: "None", open: "Open", soon: "Soon", hint: "Point at a concept", readyOnly: "Lessons only", all: "All" }}
+    onOpen={(id) => open(id)}
+/>
+```
+
+- Steps: `stepsOf(items, links)` (exported, pure): 0 with no prerequisite, else one past the highest step of its prerequisites; every link is read `from` before `to` whatever `directed` says, a link to an unknown id is ignored and a link that closes a cycle adds no step. The columns share the width above their least one; the grid scrolls sideways under it. Names wrap, never an ellipsis.
+- Chips: an item with a `number` is ready: a soft success chip (hue-50 ground, hue-800 words, regular weight) led by its number in the round 20 `IconTile`, first in its cell; any other item is muted, led by its kind's glyph (concept and document a filled dot, pattern and fact a ring). A `disabled` item selects and shows `soon`, and never reaches `onOpen`.
+- Focus: pointing at, focusing or tapping a chip dims the rest (`--grammar-opacity-faded`), edges its prerequisites (info) and the items it unlocks (warning) and draws a curved wire to and from it in that tone, ending in the graphs' open V (`arrowPath("open")`, rule 5), measured from the DOM and again on resize. A click or Enter selects (pins) it; Escape or a click on an empty spot clears. A sticky card under the grid shows the active item (name, number or `soon`, cluster and step, `description`, the `requires` and `unlocks` chips, each selecting its item, and `open` for an item that opens) or the `hint`.
+- Toggle: the core's primary `Tabs` above the grid, `all` or `readyOnly` (only the items with a `number`).
+- App selection: `selectedId` selects the item and scrolls its chip into view whenever it changes (a jump from another tab); `onSelect` reports the reader's picks and clears.
+- Phone (under the graphs' 480px): no grid and no wires; each cluster is a section listing its items by step (the step a caption under each name); the card still works.
+- Loading is the core's Skeleton in the grid's shape; no items is `emptyLabel`. Every word is the app's (`words`, `kindLabels`).
 
 ## The routing law
 
