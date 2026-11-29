@@ -76,7 +76,8 @@
         --grammar-type-caption-weight: var(--grammar-weight-regular);
         --grammar-type-badge-size: 0.75rem;
         --grammar-type-badge-line: 1rem;
-        --grammar-type-badge-weight: var(--grammar-weight-medium);
+        /* A chip or badge label is regular (owner 2026-11-27: "font weight 400 for chip/badge labels"); counts in ribbons and titles keep 500 through their own roles. */
+        --grammar-type-badge-weight: var(--grammar-weight-regular);
         /* code names no weight in the owner's table: it reads the regular weight, in the mono stack. */
         --grammar-type-code-size: 0.75rem;
         --grammar-type-code-line: 1.125rem;
@@ -132,6 +133,8 @@
         --grammar-radius-xl: calc(var(--radius) * 3 / 2);
         --grammar-radius-pill: 999px;
         --grammar-radius-round: 50%;
+        /* The corner of every Chip (and so of Grammar's Badge): 6px in every theme (owner 2026-11-27, the soft rule of tones-soft.css), never a pill. */
+        --grammar-radius-chip: 0.375rem;
         /* The corner of a Button and of its loading skeleton: a pill in Core, the family control radius in Offset Pop (--grammar-button-radius in styles.css of the family). */
         --grammar-button-radius: var(--grammar-radius-pill);
         --starci-core-control-radius: var(--grammar-radius-md);
@@ -376,6 +379,9 @@
         --grammar-icon-row: 1.25rem;
         --grammar-icon-head: 1.5rem;
         --grammar-tile-row-size: 2.5rem;
+        /* The checklist line's round tile (0.64.9) and its glyph. */
+        --grammar-tile-item-size: 1.25rem;
+        --grammar-icon-item: 0.75rem;
         --grammar-tile-row-radius: 0.625rem;
         --grammar-tile-head-size: 3rem;
         --grammar-tile-head-radius: 0.75rem;

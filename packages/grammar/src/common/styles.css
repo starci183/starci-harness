@@ -2,6 +2,7 @@
 @layer starci-grammar-theme, starci-grammar-common, starci-grammar-core, starci-grammar-offset-pop;
 @import "./ramps.css";
 @import "./tones-info.css";
+@import "./tones-soft.css";
 @import "./tones-code.css";
 @import "./tones-border.css";
 @import "./components-forms.css";
@@ -1908,6 +1909,17 @@
 
     .starci-core-list-row-leading:has(> .starci-core-list-row-diff + *) { gap: var(--grammar-row-gap); }
 
+    /*
+     * A numbered row (0.64.11, owner 2026-11-28, law DNA-COMMON-ICON-TILE-SIZE-BY-ROLE): its number is the round 20 item tile even on a pressable row,
+     * centred in the 40 tile's column, so the titles of numbered rows and icon rows (a locked lesson's lock) stand in one column. Keyed on the
+     * step tile the row draws (`data-grammar-step`; its loading row marks the leading column), no prop of its own.
+     */
+    .starci-core-list-row-leading:has(> .starci-core-icon-tile[data-grammar-step][data-size="item"]),
+    .starci-core-list-row-leading[data-grammar-leading-step="true"] {
+        justify-content: center;
+        inline-size: var(--grammar-tile-row-size);
+    }
+
     /* The label over the value: the caption role, in the pair's ink; never struck through. */
     .starci-core-list-row-diff-label {
         display: block;
@@ -2558,19 +2570,12 @@
     }
 
     /*
-     * GlossaryTerm (owner 2026-11-23): the term keeps the words around it, a dotted underline under it; its definition is a small overlay
-     * bubble under the term, shown on hover, on focus and while a tap holds it open. The bubble is always in the document (the term's
-     * description), only unseen while closed.
+     * GlossaryTerm (owner 2026-11-23, 2026-11-28): the term keeps the words around it, a dotted underline under it; its definition is
+     * HeroUI's Tooltip above it (a portal overlay, styled like every Grammar tooltip), so nothing here positions a bubble.
      */
-    .starci-core-glossary-term { position: relative; display: inline; }
     .starci-core-glossary-term-word {
         display: inline;
-        padding: 0;
-        border: 0;
-        background: transparent;
-        color: inherit;
         cursor: help;
-        font: inherit;
         text-decoration-line: underline;
         text-decoration-style: dotted;
         text-decoration-thickness: var(--grammar-hairline);
@@ -2578,28 +2583,6 @@
     }
 
     .starci-core-glossary-term-word:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-    .starci-core-glossary-term-definition {
-        position: absolute;
-        z-index: 1;
-        inset-block-start: calc(100% + var(--grammar-identity-gap));
-        inset-inline-start: 0;
-        inline-size: max-content;
-        max-inline-size: min(20rem, 80vw);
-        padding: var(--grammar-inline-gap);
-        border-radius: var(--grammar-radius-md);
-        background: var(--overlay);
-        box-shadow: var(--overlay-shadow);
-        color: var(--overlay-foreground, var(--foreground));
-        font-size: var(--grammar-type-caption-size);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-type-caption-line);
-        opacity: 0;
-        pointer-events: none;
-        visibility: hidden;
-        white-space: normal;
-    }
-
-    .starci-core-glossary-term:is(:hover, :focus-within, [data-grammar-term-open="true"]) > .starci-core-glossary-term-definition { opacity: 1; visibility: visible; }
 
     .starci-core-fenced-code-header {
         display: flex;
@@ -5497,8 +5480,56 @@
         height: var(--grammar-icon-head);
     }
 
+    /*
+     * The step tile (D, owner 2026-11-27): the step's number in place of the glyph, as tall as the glyph (20 on the row tile, 24 on the head tile),
+     * in the Grammar's own font (inherited) at the medium weight, tabular figures so 1 and 12 sit on the same centre; its ink is the tone's, like a glyph.
+     */
+    .starci-core-icon-tile-step {
+        font-family: inherit;
+        font-size: var(--grammar-icon-row);
+        font-variant-numeric: tabular-nums;
+        font-weight: var(--grammar-weight-medium);
+        line-height: var(--grammar-icon-row);
+        user-select: none;
+    }
+
+    .starci-core-icon-tile[data-size="head"] .starci-core-icon-tile-step { font-size: var(--grammar-icon-head); line-height: var(--grammar-icon-head); }
+
     .starci-core-icon-tile[data-grammar-mark="status"] {
         border-radius: var(--grammar-radius-pill);
+    }
+
+    /*
+     * The item tile (0.64.9, owner 2026-11-28 "icon tile 24", then 20): the round 24 that leads one line of a checklist, in every form (an identity glyph,
+     * a number, a status mark). It is 20 (owner 2026-11-28: "size = 20"), its glyph 12 and its number the caption's size. A status mark that has
+     * not run is the empty circle: no plate, its outline only, nothing inside; the rule names the artwork and loading flags so it outranks the
+     * neutral plate's rule written after it.
+     */
+    .starci-core-icon-tile[data-size="item"] {
+        width: var(--grammar-tile-item-size);
+        height: var(--grammar-tile-item-size);
+        border-radius: var(--grammar-radius-pill);
+    }
+
+    .starci-core-icon-tile[data-size="item"] :is(.starci-core-icon, .starci-core-status-glyph) { width: var(--grammar-icon-item); height: var(--grammar-icon-item); }
+    .starci-core-icon-tile[data-size="item"] .starci-core-icon-tile-step { font-size: var(--grammar-type-caption-size); line-height: var(--grammar-tile-item-size); }
+
+    .starci-core-icon-tile[data-size="item"][data-grammar-mark-subject="false"][data-artwork="false"][data-loading="false"]:is([data-grammar-mark-state="notRun"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="waiting"]) {
+        background: transparent;
+        box-shadow: inset 0 0 0 var(--grammar-stroke-fine) var(--border);
+    }
+
+    /* Running at 20: the empty circle whose edge turns, a success arc on the outline going round (still under reduced motion: a full ring). */
+    .starci-core-icon-tile[data-size="item"][data-grammar-mark-subject="false"][data-artwork="false"][data-loading="false"][data-grammar-mark-state="running"] {
+        background: transparent;
+        box-shadow: none;
+        border: var(--grammar-ring-width) solid var(--border);
+        border-block-start-color: var(--success);
+        animation: starci-core-spin var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .starci-core-icon-tile[data-size="item"][data-grammar-mark-state="running"] { animation: none; border-color: var(--success); }
     }
 
     /* A tone pair is painted only when the plate draws its own glyph. */
@@ -5862,23 +5893,23 @@
      * declaration that a later family layer can still own.
      */
     .grammar-common-root [data-component="Heading"][data-scale="standard"][data-level="1"] {
-        /* The final type scale: level 1 is the page title display size (18), levels 2 and 3 the 14 titles, all semibold. */
+        /* The final type scale: level 1 is the page title display size (18); levels 2 and 3 the title.section role (16 / 500), below. */
         font-size: var(--grammar-text-xl) !important;
         font-weight: var(--grammar-weight-semibold) !important;
         letter-spacing: var(--grammar-tracking-tight) !important;
         line-height: var(--grammar-leading-page-title) !important;
     }
 
-    .grammar-common-root [data-component="Heading"][data-scale="standard"][data-level="2"] {
-        font-size: var(--grammar-text-md) !important;
-        font-weight: var(--grammar-weight-semibold) !important;
-        line-height: var(--grammar-leading-md) !important;
-    }
-
+    /*
+     * Levels 2 and 3 are the title.section role (16 / 24 / 500), the same type as a Section title and a card label at every
+     * level (owner 2026-11-28 "phông chữ label lúc nhỏ lúc to"): a bare Heading drew 14 beside 16 Section titles of the same
+     * level, so siblings of one level differed (DNA-COMMON-TYPE-SIBLINGS-SAME).
+     */
+    .grammar-common-root [data-component="Heading"][data-scale="standard"][data-level="2"],
     .grammar-common-root [data-component="Heading"][data-scale="standard"][data-level="3"] {
-        font-size: var(--grammar-text-md) !important;
-        font-weight: var(--grammar-weight-semibold) !important;
-        line-height: var(--grammar-leading-md) !important;
+        font-size: var(--grammar-type-title-section-size) !important;
+        font-weight: var(--grammar-type-title-section-weight) !important;
+        line-height: var(--grammar-type-title-section-line) !important;
     }
 
     .grammar-common-root [data-component="Heading"][data-scale="standard"][data-level="4"] {
@@ -5948,7 +5979,9 @@
     }
 
     /* Authored overflow behaviour: wrap is the resting answer, the other two are opted into. */
+    /* An explicit wrap wraps even where its host keeps one line (a DataTable cell is nowrap): white-space returns to normal (0.64.11). */
     .starci-core-text[data-overflow="wrap"] {
+        white-space: normal;
         overflow-wrap: anywhere;
         word-break: break-word;
     }
@@ -6319,11 +6352,11 @@
 
     /* An app-declared tone paints the dot from the four variables its owner set on the root (the Badge or the StatusDot). */
     .starci-core-status-dot-mark[data-grammar-tone-dot="true"] { --starci-core-status-dot-color: var(--grammar-tone); }
-    .starci-core-status-dot-mark[data-tone="accent"] { --starci-core-status-dot-color: var(--accent); }
-    .starci-core-status-dot-mark[data-tone="success"] { --starci-core-status-dot-color: var(--success); }
-    .starci-core-status-dot-mark[data-tone="info"] { --starci-core-status-dot-color: var(--info); }
-    .starci-core-status-dot-mark[data-tone="warning"] { --starci-core-status-dot-color: var(--warning); }
-    .starci-core-status-dot-mark[data-tone="danger"] { --starci-core-status-dot-color: var(--danger); }
+    .starci-core-status-dot-mark[data-tone="accent"] { --starci-core-status-dot-color: var(--grammar-dot-accent); }
+    .starci-core-status-dot-mark[data-tone="success"] { --starci-core-status-dot-color: var(--grammar-dot-success); }
+    .starci-core-status-dot-mark[data-tone="info"] { --starci-core-status-dot-color: var(--grammar-dot-info); }
+    .starci-core-status-dot-mark[data-tone="warning"] { --starci-core-status-dot-color: var(--grammar-dot-warning); }
+    .starci-core-status-dot-mark[data-tone="danger"] { --starci-core-status-dot-color: var(--grammar-dot-danger); }
 
     .starci-core-badge-dot {
         column-gap: var(--grammar-identity-gap);
@@ -6374,10 +6407,20 @@
      */
     [data-component="Badge"][data-loading] {
         padding-inline: 0.5rem;
-        /* The badge role (0.54.0): 12 / 16 / 500 in the badge's own tone. */
+        /* The badge role (0.54.0): 12 / 16 / 400 in the badge's own tone. */
         font-size: var(--grammar-type-badge-size);
         font-weight: var(--grammar-type-badge-weight);
         line-height: var(--grammar-type-badge-line);
+    }
+
+    /*
+     * THE SOFT CHIP (owner 2026-11-27): HeroUI's `.chip` class itself, so every Chip and every Badge takes it: a 6px corner, no edge, the
+     * regular weight. Its colours are the soft pair of its tone (tones-soft.css), read through HeroUI's own `--chip-bg` and `--chip-fg`.
+     */
+    .grammar-common-root .chip {
+        border-width: 0;
+        border-radius: var(--grammar-radius-chip);
+        font-weight: var(--grammar-type-badge-weight);
     }
 
     /* Badge muted: the content carries the muted ink on HeroUI's transparent tertiary Chip. */
@@ -6955,6 +6998,39 @@
     .starci-core-quote {
         border-inline-start: var(--starci-core-quote-edge, 0);
         background: var(--starci-core-quote, var(--surface-secondary));
+    }
+
+    /*
+     * Quote variant="block" (owner 2026-11-28 "quote bự lên, có icon quote, border left no round"): a pull quote. The quote mark in the
+     * accent in its own column, the words one step above the body (lg), a straight 3px accent rule on the start edge (the app hook
+     * `--starci-core-quote-edge` styles only the line variant now) and square corners: a rule is never rounded.
+     */
+    .starci-core-quote[data-grammar-quote-variant="block"] {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: var(--grammar-inline-gap);
+        row-gap: var(--grammar-identity-gap);
+        align-items: start;
+        border-inline-start: 3px solid var(--accent);
+        border-radius: 0;
+    }
+
+    .starci-core-quote[data-grammar-quote-variant="block"] > :not(.starci-core-quote-mark) { grid-column: 2; }
+    .starci-core-quote-mark { grid-column: 1; grid-row: 1 / span 3; inline-size: 1.5rem; block-size: 1.5rem; color: var(--accent); }
+    .starci-core-quote[data-grammar-quote-variant="block"] .starci-core-quote-words { font-size: var(--grammar-text-lg); line-height: var(--grammar-leading-lg); }
+
+    /*
+     * A nested block quote speaks at the body (owner 2026-11-28 "sao size unhappy = stock?", law DNA-COMMON-TYPE-NESTED-NOT-LARGER): inside an
+     * Accordion or Disclosure body, a Section within a Section, or a card, the block's heading is an item label (14 / 500), so words at `lg`
+     * (16) read as that block's heading. There they take the body role (14, its line, 400) and stay prominent by the accent rule and the
+     * quote mark. A block quote standing on the page (a lesson's opening mentor quote) keeps `lg`. Context only, no prop: :where() keeps the
+     * rule at the base rule's weight and it wins by order.
+     */
+    :where(.starci-core-generic-accordion-body, .starci-core-disclosure-body, .starci-core-section .starci-core-section, .starci-core-surface-card)
+        .starci-core-quote[data-grammar-quote-variant="block"] .starci-core-quote-words {
+        font-size: var(--grammar-type-body-size);
+        line-height: var(--grammar-type-body-line);
+        font-weight: var(--grammar-type-body-weight);
     }
 
     .starci-core-inset { gap: var(--grammar-inline-gap); }

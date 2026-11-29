@@ -4,18 +4,23 @@
 // http://api:3074 reaches this stack's api). So an edge attachment must carry ONLY its declared aliases:
 //   edgeAttachments       the services of a rendered (or source) stack attached to an external network, with their declared aliases
 //   edgeCollisions        read-only preflight: does a short service name equal a name another container or service of that network resolves?
-//   reconcileEdgeAliases  after `docker stack deploy`: `service update --network-rm <edge>` then `--network-add name=<edge>,alias=<declared>`
+//   reconcileEdgeAliases  after `docker stack deploy` HAS CONVERGED: `service update --network-rm <edge>` then `--network-add name=<edge>,alias=<declared>`;
+//                         the deploy converges again afterwards (deploy.mts `edge-converge`)
 //   verifyEdgeAttachment  the service spec carries exactly the declared aliases (used by `stack verify`)
-// Docker is reached through the same seams as the neighbouring steps: ctx.spawn (the docker transport) for the deploy-time steps, and the ssh runner
-// with shell-quoted arguments for the read-only preflight.
+// Why after the convergence: every `docker service update` replaces the service's UpdateStatus (swarmkit resets it on each spec change). Run while the
+// stack deploy's rollout is still open, the edge update would supersede that rollout, and when Swarm had already rolled the service back to its previous
+// spec (FailureAction rollback: a task of the new spec ended early), the edge update rewrites the ROLLED-BACK spec and its fresh `completed` state hides the
+// rollback: the converge and the health checks then pass on the old task, and only the digest drift of `stack verify` sees the old image. So before it
+// changes a service the reconcile waits for the service's own update to settle and refuses a rolled back or paused one (STACK_DEPLOY_EDGE_ROLLED_BACK).
+// Docker is reached only through ctx.spawn, the docker CLI of this invocation (DOCKER_HOST=ssh://<alias>, whose `docker system dial-stdio` is what
+// the CI key's gate admits): never as a shell command over ssh.
 import fs from 'node:fs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
+import { eachInOrder, repeatInOrder } from '../runtime/scripts/lib/in-order.mjs';
 import type { DeployConfig } from './config.mjs';
-import { toolOutput } from './context.mjs';
+import { tool, toolOutput } from './context.mjs';
 import type { StackContext } from './context.mjs';
 import { refusal } from './errors.mjs';
-import { remoteDocker } from './remote.mjs';
-import type { Runner } from './remote.mjs';
 
 /** A service attached to an external (edge) network, with the aliases it declares. */
 export interface EdgeAttachment { service: string; network: string; aliases: string[] }
@@ -23,11 +28,17 @@ export interface EdgeAttachment { service: string; network: string; aliases: str
 export interface EdgeClash { service: string; alias: string; network: string; holder: string }
 /** The entry of a service spec for one network. */
 interface EdgeNetwork { Target: string; Aliases?: string[] }
-/** The part of `docker network inspect --verbose` that is read. */
-interface NetworkModel { Containers?: Record<string, { Name: unknown }>; Services?: Record<string, unknown> }
+/** The two fields of `docker network inspect` that are read: the network id and the containers attached on this node. */
+interface NetworkModel { Id?: unknown; Containers?: Record<string, { Name: unknown }> | null }
+/** One line of `docker service inspect` in SERVICE_FORMAT: the service name and the networks its spec attaches. */
+interface ServiceModel { name?: unknown; networks?: { Target?: unknown }[] | null }
 
 const SAFE_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/u;
-const NETWORK_FORMAT = '{{json .}}';
+// Only the fields read, never `--verbose`: the verbose answer lists every service with its VIP, and a container started by `docker run` on the
+// network reports the VIP `<nil>`, which a newer docker CLI (29) refuses to parse (`ParseAddr("<nil>")`) before any template runs. The plain answer
+// carries no VIP, so it reads the same under every CLI; the services come from their own specs (SERVICE_FORMAT) instead.
+const NETWORK_FORMAT = '{"Id":{{json .Id}},"Containers":{{json .Containers}}}';
+const SERVICE_FORMAT = '{"name":{{json .Spec.Name}},"networks":{{json .Spec.TaskTemplate.Networks}}}';
 
 // reason: a compose `networks:` value parsed from YAML, a list of names or a map of attachments
 const networkMap = (value: any): Record<string, any> => (Array.isArray(value) ? Object.fromEntries(value.map((name: unknown) => [name, null])) : value ?? {});
@@ -53,16 +64,46 @@ function safe(attachment: EdgeAttachment): void {
   }
 }
 
-function parseJson(text: string): NetworkModel | null {
+function parseJson<T>(text: string): T | null {
   try { return JSON.parse(text); } catch { return null; }
 }
 
-/** The names of the containers and services attached to the external network, read-only through the ssh runner (`docker network inspect`). */
-async function networkNames(run: Runner, network: string): Promise<string[]> {
-  const result = await remoteDocker(run, ['network', 'inspect', network, '--verbose', '--format', NETWORK_FORMAT]);
-  const model = result.status === 0 ? parseJson(result.stdout) : null;
-  if (model === null || typeof model !== 'object') throw refusal('STACK_DEPLOY_EDGE_UNREADABLE', `cannot read the external network ${network} (docker network inspect failed): the edge network must exist before a deploy; nothing was changed`);
-  return [...Object.values(model.Containers ?? {}).map((container) => String(container.Name)), ...Object.keys(model.Services ?? {})];
+type DockerCtx = Pick<StackContext, 'spawn'>;
+type ReconcileCtx = Pick<StackContext, 'spawn' | 'now' | 'sleep'>;
+
+/** How the reconcile waits for a service's rollout before it changes the service: since = the ISO instant the deploy began. */
+export interface ReconcileOptions { since?: string | undefined; settleSeconds?: number | undefined }
+
+const SETTLE_POLL_MS = 5000;
+const SETTLE_SECONDS = 600;
+
+const unreadable = (network: string, what: string): Error => refusal('STACK_DEPLOY_EDGE_UNREADABLE', `cannot read the external network ${network} (${what}): the edge network must exist before a deploy; nothing was changed`);
+
+/** The names of the services whose spec attaches the network (by its id, or by its name as an older spec may hold it), from `docker service inspect`. */
+function serviceNames(ctx: DockerCtx, network: string, id: string): string[] {
+  const listed = tool(ctx, 'docker', ['service', 'ls', '--quiet']);
+  if (listed.status !== 0) throw unreadable(network, 'docker service ls failed');
+  const ids = listed.stdout.split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
+  if (ids.length === 0) return [];
+  const inspected = tool(ctx, 'docker', ['service', 'inspect', '--format', SERVICE_FORMAT, ...ids]);
+  if (inspected.status !== 0) throw unreadable(network, 'docker service inspect failed');
+  return inspected.stdout.split(/\r?\n/u).filter((line) => line.trim() !== '').map((line) => {
+    const model = parseJson<ServiceModel>(line);
+    if (model === null || typeof model !== 'object' || typeof model.name !== 'string') throw unreadable(network, 'docker service inspect printed an unexpected line');
+    return model;
+  }).filter((model) => (model.networks ?? []).some((entry) => entry?.Target === id || entry?.Target === network)).map((model) => String(model.name));
+}
+
+/**
+ * The names of the containers and services attached to the external network, read-only through the docker CLI: the containers of this node from
+ * `docker network inspect` (NETWORK_FORMAT) and the services from their specs (serviceNames).
+ */
+function networkNames(ctx: DockerCtx, network: string): string[] {
+  if (!SAFE_NAME.test(network)) throw refusal('STACK_DEPLOY_EDGE_NAME', `the network name ${JSON.stringify(network)} is not a plain docker name`);
+  const result = tool(ctx, 'docker', ['network', 'inspect', network, '--format', NETWORK_FORMAT]);
+  const model = result.status === 0 ? parseJson<NetworkModel>(result.stdout) : null;
+  if (model === null || typeof model !== 'object' || typeof model.Id !== 'string') throw unreadable(network, 'docker network inspect failed');
+  return [...Object.values(model.Containers ?? {}).map((container) => String(container.Name)), ...serviceNames(ctx, network, model.Id)];
 }
 
 /**
@@ -70,10 +111,10 @@ async function networkNames(run: Runner, network: string): Promise<string[]> {
  * network already resolves. Returns { networks, clashes: [{ service, alias, network, holder }] }; throws STACK_DEPLOY_EDGE_UNREADABLE when a
  * network cannot be inspected. This stack's own services (`<stack>_*`) are not "others".
  */
-export async function edgeCollisions(run: Runner, config: Pick<DeployConfig, 'stack'>, bytes: string): Promise<{ networks: string[]; clashes: EdgeClash[] }> {
+export async function edgeCollisions(ctx: DockerCtx, config: Pick<DeployConfig, 'stack'>, bytes: string): Promise<{ networks: string[]; clashes: EdgeClash[] }> {
   const attachments = edgeAttachments(bytes);
   const networks = [...new Set(attachments.map((item) => item.network))];
-  const taken = await Promise.all(networks.map(async (network): Promise<[string, string[]]> => [network, (await networkNames(run, network)).filter((name) => !name.startsWith(`${config.stack}_`))]));
+  const taken = networks.map((network): [string, string[]] => [network, networkNames(ctx, network).filter((name) => !name.startsWith(`${config.stack}_`))]);
   const clashes = taken.flatMap(([network, others]) => attachments
     .filter((item) => item.network === network && others.includes(item.service))
     .map((item) => ({ service: `${config.stack}_${item.service}`, alias: item.service, network, holder: item.service })));
@@ -82,8 +123,6 @@ export async function edgeCollisions(run: Runner, config: Pick<DeployConfig, 'st
 
 /** The refusal text of one clash. */
 export const describeClash = (clash: EdgeClash): string => `service ${clash.service} would carry the implicit short-name alias ${clash.alias} on the external network ${clash.network}, which ${clash.holder} (another tenant) already resolves: rename the service or the other name; nothing was changed`;
-
-type DockerCtx = Pick<StackContext, 'spawn'>;
 
 const docker = (ctx: DockerCtx, args: string[]): string => toolOutput(ctx, 'docker', args);
 
@@ -98,15 +137,43 @@ function edgeEntry(ctx: DockerCtx, service: string, id: string): EdgeNetwork | n
 
 const aliasesOf = (entry: EdgeNetwork | null): string[] => (entry === null ? [] : entry.Aliases ?? []);
 
+/** The update state of the service (`updating`, `completed`, `rollback_started`, ...) and when it started, or null when it was never updated. */
+function updateStatusOf(ctx: DockerCtx, service: string): { state: string; startedAt: number } | null {
+  // reason: `docker service inspect` output, parsed JSON read defensively
+  const status: any = JSON.parse(docker(ctx, ['service', 'inspect', service, '--format', '{{json .UpdateStatus}}']) || 'null');
+  if (status === null || typeof status !== 'object' || typeof status.State !== 'string') return null;
+  return { state: status.State, startedAt: status.StartedAt ? Date.parse(status.StartedAt) : 0 };
+}
+
 /**
- * After `docker stack deploy`: makes the edge attachment of every edge-attached service carry exactly its declared aliases. `docker service update`
- * ignores a `--network-add` of an attached network, so the attachment is removed first and added again with the declared aliases. Idempotent (an exact
- * attachment is left alone). Throws STACK_DEPLOY_EDGE_ALIAS when the aliases still differ afterwards. Returns { ok, lines }.
+ * Waits until the service's own update (the one `docker stack deploy` started) has settled, so the edge update never supersedes an open rollout.
+ * An update that started before `since` is history and never blocks. Throws STACK_DEPLOY_EDGE_ROLLED_BACK when Swarm rolled the update back or paused
+ * it (changing the service now would reset that state and hide it), STACK_DEPLOY_EDGE_UNSETTLED when it is still rolling out at the deadline.
  */
-export function reconcileEdgeAliases(ctx: DockerCtx, config: Pick<DeployConfig, 'stack'>, file: string): { ok: boolean; lines: string[] } {
+async function settle(ctx: ReconcileCtx, service: string, sinceMs: number, deadline: number): Promise<void> {
+  await repeatInOrder(async () => {
+    const status = updateStatusOf(ctx, service);
+    if (status === null || status.startedAt < sinceMs || status.state === 'completed') return true;
+    if (/rollback|paused/u.test(status.state)) throw refusal('STACK_DEPLOY_EDGE_ROLLED_BACK', `${service}: Swarm left its update in state ${status.state} (a task of the new spec failed or ended early, and the service runs its previous spec): its edge network was not changed, so the rollback stays visible`);
+    if (ctx.now() >= deadline) throw refusal('STACK_DEPLOY_EDGE_UNSETTLED', `${service}: its update is still ${status.state} at the deadline; its edge network was not changed`);
+    await ctx.sleep(SETTLE_POLL_MS);
+    return undefined;
+  });
+}
+
+/**
+ * After `docker stack deploy` (and its convergence): makes the edge attachment of every edge-attached service carry exactly its declared aliases. `docker service update`
+ * ignores a `--network-add` of an attached network, so the attachment is removed first and added again with the declared aliases. Idempotent (an exact
+ * attachment is left alone). Before it reads a service the first time it waits for that service's update to settle (settle above); its own updates
+ * of one service then follow each other at once. Throws STACK_DEPLOY_EDGE_ALIAS when the aliases still differ afterwards. Returns { ok, lines }.
+ */
+export async function reconcileEdgeAliases(ctx: ReconcileCtx, config: Pick<DeployConfig, 'stack'>, file: string, options: ReconcileOptions = {}): Promise<{ ok: boolean; lines: string[] }> {
   const lines: string[] = [];
   const ids = new Map<string, string>();
-  for (const item of edgeAttachmentsOf(file)) {
+  const sinceMs = options.since === undefined ? 0 : Date.parse(options.since);
+  const deadline = ctx.now() + (options.settleSeconds ?? SETTLE_SECONDS) * 1000;
+  const touched = new Set<string>();
+  await eachInOrder(edgeAttachmentsOf(file), async (item: EdgeAttachment) => {
     safe(item);
     const service = `${config.stack}_${item.service}`;
     let id = ids.get(item.network);
@@ -114,17 +181,21 @@ export function reconcileEdgeAliases(ctx: DockerCtx, config: Pick<DeployConfig, 
       id = networkId(ctx, item.network);
       ids.set(item.network, id);
     }
+    if (!touched.has(service)) {
+      await settle(ctx, service, Number.isNaN(sinceMs) ? 0 : sinceMs, deadline);
+      touched.add(service);
+    }
     const before = edgeEntry(ctx, service, id);
     if (before !== null && sameSet(aliasesOf(before), item.aliases)) {
       lines.push(`edge: ${service} on ${item.network}: aliases ${show(item.aliases)} (already exact)`);
-      continue;
+      return;
     }
     if (before !== null) docker(ctx, ['service', 'update', '--detach=true', '--network-rm', item.network, service]);
     docker(ctx, ['service', 'update', '--detach=true', '--network-add', ['name=' + item.network, ...item.aliases.map((alias) => `alias=${alias}`)].join(','), service]);
     const after = aliasesOf(edgeEntry(ctx, service, id));
     if (!sameSet(after, item.aliases)) throw refusal('STACK_DEPLOY_EDGE_ALIAS', `${service} carries the aliases ${show(after)} on ${item.network} after the reconcile, declared ${show(item.aliases)}`);
     lines.push(`edge: ${service} on ${item.network}: aliases ${show(aliasesOf(before))} -> ${show(item.aliases)}`);
-  }
+  });
   return { ok: true, lines };
 }
 
