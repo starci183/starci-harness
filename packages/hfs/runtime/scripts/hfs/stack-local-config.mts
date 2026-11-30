@@ -34,6 +34,12 @@ export interface LocalService {
   kind?: 'object-store';
   /** An object store only: the declared port of its admin console, which no tunnel route may reach. */
   console?: string;
+  /**
+   * `migrate`: `up` starts and waits for it only once the database is migrated (db migrate and the `always` seed runners), before the seed levels: a service
+   * that reads an object the migrations create (a change-data-capture reader such as Debezium, whose publication they create) and so cannot become ready on an
+   * empty database. Absent: it starts with the other services, before the migrations.
+   */
+  after?: 'migrate';
 }
 /** The route name and port name of the gallery in `local.tunnel.routes[]`: its port is derived (base + `ruleParams.gallery.portOffset`), not declared in `local.ports` (PROJECT-GALLERY-1 item 4). */
 export const GALLERY_ROUTE = 'gallery';
@@ -239,7 +245,7 @@ function servicesOf(c: Collector, value: unknown, ports: Record<string, number>)
   if (!Array.isArray(value) || value.length === 0) { c.problem('services', 'must list the compose services `up` starts, dependencies first'); return []; }
   return value.map((item, index): LocalService => {
     const at = `services[${index}]`;
-    if (!closedFields(c, at, item, ['name', 'wait', 'port', 'kind', 'console'], 'local')) return { name: '', wait: 'started', port: null };
+    if (!closedFields(c, at, item, ['name', 'wait', 'port', 'kind', 'console', 'after'], 'local')) return { name: '', wait: 'started', port: null };
     const entry = item as Record<string, unknown>;
     patternField(c, `${at}.name`, entry.name, NAME);
     const wait = String(entry.wait ?? 'healthy');
@@ -258,6 +264,10 @@ function servicesOf(c: Collector, value: unknown, ports: Record<string, number>)
       else service.console = entry.console;
     }
     if (service.kind === 'object-store' && (port === null)) c.problem(`${at}.port`, 'an object-store service names its S3 port');
+    if (entry.after !== undefined) {
+      if (entry.after !== 'migrate') c.problem(`${at}.after`, 'must be migrate (the service starts once the database is migrated)');
+      else service.after = 'migrate';
+    }
     return service;
   });
 }
@@ -299,6 +309,7 @@ function databaseOf(c: Collector, value: unknown, ports: Record<string, number>,
   const entry = value as Record<string, unknown>;
   patternField(c, 'database.service', entry.service, NAME);
   if (!services.some((service) => service.name === entry.service)) c.problem('database.service', 'must be one of the started services');
+  if (services.some((service) => service.name === entry.service && service.after === 'migrate')) c.problem('database.service', 'must start before the migrations: its services[] entry declares no after');
   if (!Object.hasOwn(ports, String(entry.port))) c.problem('database.port', 'must name a declared port');
   const own = entry.role === undefined ? role : String(entry.role);
   patternField(c, 'database.role', own, SQL_NAME);

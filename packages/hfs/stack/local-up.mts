@@ -1,6 +1,6 @@
 // local-up.mts - `starci app stack up --env <dev env> [--execute]`: the one command that brings the whole dev environment up (PROJECT-STACKS-6).
 // Order: the base port range against the machine's other projects (an overlap refuses before anything starts), host prerequisites, dev custody, setup (install, codegen), compose services and their health, the environment's own database role,
-// migrations with a receipt, the migration runners (seed commands of mode always), the seed levels and the loader of the pinned seed-standards with their receipts, the other seed commands, native app processes, readiness, the dev tunnel routes (PROJECT-STACKS-15), origins. Idempotent: what runs is kept, what changed is converged.
+// migrations with a receipt, the migration runners (seed commands of mode always), the services declared `after: migrate` and their health, the seed levels and the loader of the pinned seed-standards with their receipts, the other seed commands, native app processes, readiness, the dev tunnel routes (PROJECT-STACKS-15), origins. Idempotent: what runs is kept, what changed is converged.
 // Native processes run built (their `serve` block: build, then the built artifact) unless `--watch` opts into their own watcher argv (local-run.mts ProcessMode).
 // `compose up --build` rebuilds an image whose build inputs changed (the db image, the storage image with its statics/) and is a cached no-op otherwise.
 // A dry run prints the plan. It never generates a replacement secret, never removes a volume and touches only its own compose project.
@@ -341,8 +341,10 @@ function plan(local: LocalConfig, missing: string[], mode: ProcessMode): string[
   return [
     `plan custody: ${missing.length ? `missing ${missing.join(', ')}: ${missingStep(local, missing)}` : 'open the sealed dev values into host-local files'}`,
     ...local.setup.map((run) => `plan setup ${run.name}: ${run.argv.join(' ')}`),
-    `plan services: compose up -d --build ${local.services.map((service) => `${service.name} (wait ${service.wait})`).join(', ')} (a changed build input rebuilds, cached otherwise)`,
-    ...(local.database ? [`plan database: own role ${local.database.role}, database ${local.database.name}, then starci app db migrate`, ...local.databases.map((database) => `plan database (connection ${database.connection}): own role ${database.role}, database ${database.name}`), `plan seed levels: .starcistacks/seeds, then .starcistacks/${local.env}/seeds, each entry once per content hash (receipts in ${SEED_RECEIPTS})`] : []),
+    `plan services: compose up -d --build ${local.services.filter((service) => service.after !== 'migrate').map((service) => `${service.name} (wait ${service.wait})`).join(', ')} (a changed build input rebuilds, cached otherwise)`,
+    ...(local.database ? [`plan database: own role ${local.database.role}, database ${local.database.name}, then starci app db migrate`, ...local.databases.map((database) => `plan database (connection ${database.connection}): own role ${database.role}, database ${database.name}`)] : []),
+    ...local.services.filter((service) => service.after === 'migrate').map((service) => `plan service after migrate: compose up -d --build ${service.name} (wait ${service.wait})`),
+    ...(local.database ? [`plan seed levels: .starcistacks/seeds, then .starcistacks/${local.env}/seeds, each entry once per content hash (receipts in ${SEED_RECEIPTS})`] : []),
     ...local.seed.map((run) => `plan seed ${run.name}: ${run.argv.join(' ')}`),
     ...local.processes.flatMap((run) => processPlan(run, mode)),
     ...local.ready.map((row) => `plan ready ${row.name}: ${row.url}`),
@@ -435,15 +437,21 @@ export async function upLocal(ctx: StackContext, declared: LocalConfig, { execut
     lines.push(`only ${only}: started; nothing else ran (no adopt, no migrate, no process)`);
     return { ok: true, lines, data: { only } };
   }
+  // A service declared `after: migrate` reads an object the migrations create (a change-data-capture reader and its publication): it cannot become
+  // ready on an empty database, so it starts once the migrations and the `always` runners ran, and before the seed levels, so it sees their rows.
+  const early = local.services.filter((service) => service.after !== 'migrate').map((service) => service.name);
+  const late = local.services.filter((service) => service.after === 'migrate').map((service) => service.name);
   let provisioned = false;
-  if (dbService !== undefined && local.services.some((service) => service.name === dbService)) {
+  if (dbService !== undefined && early.includes(dbService)) {
     // The database service first, alone: a database restored from elsewhere is adopted before anything else starts, so no service and no migrate meets an unadopted schema.
     await bring([dbService]);
     lines.push(await provisionDatabase(ctx, local, custody), await adopt(ctx, local, custody, deps));
     provisioned = true;
-    await bring(local.services.map((service) => service.name).filter((name) => name !== dbService));
-  } else await bring(local.services.map((service) => service.name));
-  lines.push(...(provisioned ? [] : [await provisionDatabase(ctx, local, custody)]), await migrate(ctx, local, custody, deps), ...await seed(ctx, local, custody, 'migrate', 'always'), ...await seedLevels(ctx, local, custody), ...await seed(ctx, local, custody, 'migrate', 'once'), ...await clearMovedRoutes(ctx, local, deps), ...await startProcesses(ctx, local, custody, deps, mode));
+    await bring(early.filter((name) => name !== dbService));
+  } else await bring(early);
+  lines.push(...(provisioned ? [] : [await provisionDatabase(ctx, local, custody)]), await migrate(ctx, local, custody, deps), ...await seed(ctx, local, custody, 'migrate', 'always'));
+  await bring(late);
+  lines.push(...await seedLevels(ctx, local, custody), ...await seed(ctx, local, custody, 'migrate', 'once'), ...await clearMovedRoutes(ctx, local, deps), ...await startProcesses(ctx, local, custody, deps, mode));
   lines.push(...await waitReady(ctx, local, timeoutSeconds, advisory));
   lines.push(...await seed(ctx, local, custody, 'ready'));
   lines.push(...await routeTunnel(ctx, local));
