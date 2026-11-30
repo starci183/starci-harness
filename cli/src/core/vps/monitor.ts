@@ -26,6 +26,7 @@ const SEALED_KEYS: Readonly<Record<MonitorSecret, string>> = {
     grafana: "monitorGrafanaAdminPassword",
     glitchtipDb: "monitorGlitchtipDbPassword",
     glitchtipKey: "monitorGlitchtipSecretKey",
+    jenkins: "monitorJenkinsAdminPassword",
 }
 
 /** The sealed file of the local swarm's generated secrets: the state base of this machine, never tracked. */

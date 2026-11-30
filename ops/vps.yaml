@@ -100,6 +100,7 @@ edge:
 # `environments.<env>.monitoring` of its .starcistacks/application-stacks.yaml: its scraped services join `network` with scrape labels.
 # Grafana answers on grafana-<id>.<domain> through the server's door (`vps domain add <id> grafana-<id> --to <stack>_grafana:3000`);
 # its admin password is made once and sealed in the server's <id>.enc.yaml; alerts go to each app's own Telegram bot (monitoring.alerts), never the harness bot.
+# The optional components (a shared Jenkins on jenkins-<id>.<domain> among them) are turned on per server: `monitor: {components: {jenkins: true}}`.
 monitor:
   stack: starci-monitor
   network: starci-monitor

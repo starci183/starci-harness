@@ -38,6 +38,7 @@ export const MONITOR_SECRETS = {
     grafana: "MONITOR_GRAFANA_PASSWORD",
     glitchtipDb: "MONITOR_GLITCHTIP_DB_PASSWORD",
     glitchtipKey: "MONITOR_GLITCHTIP_SECRET_KEY",
+    jenkins: "MONITOR_JENKINS_PASSWORD",
 } as const satisfies Record<string, StepSecret>
 
 /** A monitoring secret kind. */

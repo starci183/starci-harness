@@ -14,7 +14,7 @@ import { alertBotLines, appAlertBots, chatPlaceholder, heldLine, routableAlerts,
 import type { AlertBot } from "./alerts.js"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { loadMonitorComponents, monitorDir, monitorImages, renderMonitor, selectComponents } from "./monitor.js"
+import { loadMonitorComponents, monitorBudget, monitorDir, monitorImages, monitorUpPlan, renderMonitor, selectComponents } from "./monitor.js"
 import type { MonitorFacts } from "./monitor.js"
 import { loadVpsPolicy, parseServer, resolvePins } from "./policy.js"
 import { chooseModel, loadService, renderService, selectServiceComponents, serviceImages } from "./services.js"
@@ -257,4 +257,75 @@ void test("a bot with only its owner username: the config carries the owner, its
     assert.deepEqual(stack.services["monitor-bot"]?.volumes, ["monitor-bot-data:/home/node"])
     assert.ok("monitor-bot-data" in stack.volumes)
     assert.throws(() => render({ target: { kind: "server", server }, alertBots: bots }, { "monitor-bot": false }), /needs the monitor bot/)
+})
+
+// The shared Jenkins (contexts/project/monitoring.md "Jenkins"): off unless the server file or --with turns it on, needing no other
+// component; then one service on its own volume with no Docker socket, configured as code, its plugins pinned, its admin password a sealed
+// swarm secret like Grafana's, behind its own door.
+void test("jenkins is off by default; turned on it adds its service, config as code, pinned plugins, door and sealed password, and 1536M to the budget", () => {
+    const defaults = selectComponents(components, {}, false)
+    assert.equal(defaults.includes("jenkins"), false, "the heaviest component runs only where the owner turns it on")
+    assert.equal(Object.keys(render({ target: { kind: "server", server }, alertBots: [] })).some((rel) => rel.startsWith("jenkins/")), false, "off, it leaves no file behind")
+    const withJenkins = selectComponents(components, { jenkins: true }, false)
+    const before = monitorBudget(components, defaults)
+    const budget = monitorBudget(components, withJenkins)
+    assert.deepEqual(budget.rows.find((row) => row.component === "jenkins"), { component: "jenkins", memoryMb: 1536, reserveMb: 512, cpus: 1 })
+    assert.deepEqual([budget.memoryMb - before.memoryMb, budget.reserveMb - before.reserveMb], [1536, 512])
+    assert.deepEqual(selectComponents(components, Object.fromEntries(Object.keys(components).map((name) => [name, name === "jenkins"]))), ["jenkins"], "it requires no other component")
+
+    const target = { kind: "server", server } as const
+    const rendered = renderMonitor(policy, monitorDir(policy, opsDir), components, withJenkins, monitorImages(components, withJenkins, opsDir), { target, alertBots: [] })
+    const door = rendered.doors.find((one) => one.component === "jenkins")
+    const host = (door?.url ?? "").replace("https://", "")
+    assert.match(host, new RegExp(`^jenkins-${server.id}\\.`))
+    assert.equal(door?.target, `${policy.monitor.stack}_jenkins:8080`)
+    assert.ok(rendered.secrets.includes("jenkins"))
+    interface Service { image: string; entrypoint: string[]; environment: Record<string, string>; volumes: string[]; networks: string[]; ports?: unknown[]; configs: { source: string; target: string }[]; secrets: { source: string; target: string }[]; healthcheck: { test: string[] }; deploy: { resources: { limits: { memory: string } }; update_config: { order: string; failure_action: string }; labels?: string[] } }
+    const stack = parse(rendered.files["stack.yml"] ?? "") as { services: Record<string, Service>; volumes: Record<string, unknown>; secrets: Record<string, { external: boolean; name: string }>; configs: Record<string, { name: string; file: string }> }
+    const service = stack.services.jenkins
+    assert.ok(service !== undefined)
+    assert.match(service.image, /^jenkins\/jenkins:\d+\.\d+\.\d+-lts-jdk21@sha256:[0-9a-f]{64}$/)
+    assert.deepEqual(service.volumes, ["jenkins-home:/var/jenkins_home"], "JENKINS_HOME on a named volume, and nothing of the host")
+    assert.ok("jenkins-home" in stack.volumes)
+    assert.doesNotMatch(JSON.stringify(service), /docker\.sock/, "Jenkins never holds the Docker socket")
+    assert.equal(service.networks.includes("socket"), false, "nor the socket proxy's network")
+    assert.equal(service.deploy.resources.limits.memory, "1536M")
+    assert.deepEqual([service.deploy.update_config.order, service.deploy.update_config.failure_action], ["stop-first", "rollback"])
+    const heap = Number(/-Xmx(\d+)m/.exec(service.environment.JAVA_OPTS ?? "")?.[1])
+    assert.ok(heap > 0 && heap < 1536, "the heap is bounded below the limit")
+    assert.match(service.environment.JAVA_OPTS ?? "", /-Djenkins\.install\.runSetupWizard=false/)
+    assert.equal(service.environment.CASC_JENKINS_CONFIG, "/usr/share/jenkins/casc/jenkins.yaml")
+    assert.deepEqual(service.configs.map((mount) => mount.target).sort((left, right) => left.localeCompare(right)), ["/usr/share/jenkins/casc/jenkins.yaml", "/usr/share/jenkins/casc/plugins.txt"])
+    assert.match(stack.configs.jenkins_jenkins_yaml?.name ?? "", /^starci_monitor_jenkins_jenkins_yaml_[0-9a-f]{12}$/)
+    assert.match(service.entrypoint.at(-1) ?? "", /jenkins-plugin-cli --plugin-file \/usr\/share\/jenkins\/casc\/plugins\.txt .*--latest false .*exec \/usr\/local\/bin\/jenkins\.sh$/)
+    assert.deepEqual(service.secrets.map((secret) => secret.source), ["jenkins_admin_password"])
+    assert.deepEqual(stack.secrets.jenkins_admin_password, { external: true, name: "${STARCI_MON_JENKINS}" })
+    assert.ok(service.healthcheck.test.includes("http://127.0.0.1:8080/login"))
+    assert.equal(service.ports, undefined, "on a server it is published on no port")
+    const labels = service.deploy.labels ?? []
+    assert.ok(labels.some((label) => label.endsWith(`.rule=Host(\`${host}\`)`)), "an edge server routes its door")
+    assert.ok(labels.some((label) => label.endsWith(".loadbalancer.server.port=8080")))
+
+    const casc = parse(rendered.files["jenkins/jenkins.yaml"] ?? "") as { jenkins: { slaveAgentPort: number; securityRealm: { local: { allowsSignup: boolean; users: { id: string; password: string }[] } }; authorizationStrategy: { loggedInUsersCanDoAnything: { allowAnonymousRead: boolean } } }; unclassified: { location: { url: string } } }
+    assert.deepEqual(casc.jenkins.securityRealm.local, { allowsSignup: false, users: [{ id: "admin", password: "${jenkins_admin_password}" }] }, "the password is read from the mounted secret, never written")
+    assert.equal(casc.jenkins.authorizationStrategy.loggedInUsersCanDoAnything.allowAnonymousRead, false)
+    assert.equal(casc.jenkins.slaveAgentPort, -1)
+    assert.equal(casc.unclassified.location.url, `https://${host}/`)
+    const plugins = (rendered.files["jenkins/plugins.txt"] ?? "").split("\n").filter((line) => line !== "" && !line.startsWith("#"))
+    for (const line of plugins) assert.match(line, /^[a-z0-9-]+:\d[\w.-]*$/, `${line} is pinned to a version`)
+    for (const name of ["configuration-as-code", "git", "github-branch-source", "workflow-aggregator", "nodejs"]) assert.ok(plugins.some((line) => line.startsWith(`${name}:`)), `${name} is installed`)
+    assert.equal(plugins.some((line) => line.startsWith("docker")), false, "no Docker plugin: there is no socket to drive")
+
+    const plan = monitorUpPlan(policy, target, rendered, budget, "/opt/starci/monitor")
+    const step = plan.steps.find((one) => one.id === "monitor-stack")
+    assert.ok(step !== undefined)
+    assert.ok(step.secrets.includes("MONITOR_JENKINS_PASSWORD"), "the password reaches the server on the step's stdin")
+    assert.match(step.script, /export STARCI_MON_JENKINS="starci_monitor_jenkins_\$\(printf '%s' "\$MONITOR_JENKINS_PASSWORD" \| sha256sum/)
+    assert.match(step.summary, /jenkins/)
+    assert.ok(plan.notes.some((note) => note.includes(`starci vps domain add ${server.id} jenkins-${server.id} --to ${policy.monitor.stack}_jenkins:8080 --execute`)))
+
+    const local = renderMonitor(policy, monitorDir(policy, opsDir), components, withJenkins, monitorImages(components, withJenkins, opsDir), { target: { kind: "local" }, alertBots: [] })
+    const localService = (parse(local.files["stack.yml"] ?? "") as { services: Record<string, Service> }).services.jenkins
+    assert.deepEqual(localService?.ports, [{ target: 8080, published: 3304, protocol: "tcp", mode: "host" }])
+    assert.equal((parse(local.files["jenkins/jenkins.yaml"] ?? "") as typeof casc).unclassified.location.url, "http://localhost:3304/")
 })

@@ -410,3 +410,36 @@ components:
     service:
       command: ["sh", "-c", "export DATABASE_URL=\"postgres://glitchtip:$$(cat /run/secrets/glitchtip_db_password)@{{stack}}_glitchtip-postgres:5432/glitchtip\" SECRET_KEY=\"$$(cat /run/secrets/glitchtip_secret_key)\"; exec ./bin/run-celery-with-beat.sh"]
       environment: {REDIS_URL: "redis://{{stack}}_glitchtip-redis:6379/0", GLITCHTIP_DOMAIN: "{{door.glitchtip.url}}", GLITCHTIP_MAX_EVENT_LIFE_DAYS: "{{retention.days}}", CELERY_WORKER_AUTOSCALE: "1,2"}
+  jenkins:
+    default: false
+    purpose: "a Jenkins controller shared by every app of the server, a CI that runs when the hosted one cannot: configured as code (the configuration-as-code plugin reads jenkins/jenkins.yaml at every start), its plugins pinned in jenkins/plugins.txt, behind the server's door with its own login, sign-up and anonymous read off, the admin password a sealed swarm secret; a Jenkinsfile's `npx starci app check` runs on its one executor with the Node its `node` tool installs"
+    why: "off by default; it is the heaviest single component (1536M) and a server runs it only when its apps need a second CI; it holds no Docker socket, so a build runs inside this container or on an inbound agent (contexts/project/monitoring.md \"Jenkins\")"
+    image: {image: jenkins/jenkins, pin: jenkins}
+    # The heap is capped at half the limit: the rest is the JVM's own (metaspace, threads, code cache) and the one build the executor runs.
+    resources: {memory: 1536M, cpus: "1.00", reserveMemory: 512M, reserveCpus: "0.10"}
+    # stop-first: JENKINS_HOME is held by one controller.
+    update: *stopFirst
+    rollback: *rollbackStopFirst
+    retention: {}
+    networks: [internal, edge]
+    volumes: {jenkins-home: /var/jenkins_home}
+    configs:
+      jenkins/jenkins.yaml: /usr/share/jenkins/casc/jenkins.yaml
+      jenkins/plugins.txt: /usr/share/jenkins/casc/plugins.txt
+    door: {subdomain: "jenkins-{id}", port: 8080, localPort: 3304}
+    secrets: {jenkins: jenkins_admin_password}
+    service:
+      # The image's own entrypoint (tini, then jenkins.sh), with the pinned plugins installed first when the list changed since the last
+      # install: the copy beside the plugins is the record, so a restart with the same list downloads nothing and needs no network, and a
+      # failed install stops the task before Jenkins starts on half a list.
+      entrypoint:
+        - /usr/bin/tini
+        - --
+        - sh
+        - -c
+        - "if ! cmp -s /usr/share/jenkins/casc/plugins.txt /var/jenkins_home/plugins.txt.installed; then jenkins-plugin-cli --plugin-file /usr/share/jenkins/casc/plugins.txt --plugin-download-directory /var/jenkins_home/plugins --latest false || exit 1; cp /usr/share/jenkins/casc/plugins.txt /var/jenkins_home/plugins.txt.installed; fi; exec /usr/local/bin/jenkins.sh"
+      environment:
+        JAVA_OPTS: "-Xms256m -Xmx768m -Djava.awt.headless=true -Djenkins.install.runSetupWizard=false"
+        CASC_JENKINS_CONFIG: /usr/share/jenkins/casc/jenkins.yaml
+      # The first start downloads the plugins before Jenkins answers.
+      healthcheck: {test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/login"], interval: 30s, timeout: 10s, retries: 5, start_period: 300s}
