@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.26 - 2026-11-30
+
+- Added (h-ci-runner, `sync/ci-runner.mts`, the ci-workflows templates, `sync/stack-images.mts`, `sync/ci-commands.mts`): `ci.runner: {use, labels}` of `.starcistacks/application-stacks.yaml` says where the jobs of ci.yml, images.yml, stack-deploy.yml and cache-verify.yml run, and `starci app sync` renders every `runs-on` from it. `use: github` (the default, and an absent block) renders `ubuntu-latest` as before, byte for byte; `self-hosted` renders `[self-hosted, linux, x64, <labels>]` (labels default `[starci]`); `variable` renders an expression that reads the repository variable `STARCI_CI_RUNNER` as the run starts (`self-hosted` moves it to the own runner, anything else keeps the hosted image), so the owner switches with `gh variable set` and no commit. In ci.yml and images.yml a `pull_request` run keeps the hosted image under every `use`; a repository declared public (`ci.github.visibility`) always renders the hosted image. The stacks schema validates the block and R298 admits the managed variable. Run `starci app sync` after declaring it.
+
 ## 6.17.25 - 2026-11-30
 
 - Fixed (h-seed-token-global, `templates/app/ci-workflows/github/workflows/stack-deploy.yml`): the deploy step writes the SEED_STANDARD_TOKEN rewrite (`url.<token>.insteadOf https://github.com/`) into the runner's global git config and removes it with an EXIT trap, instead of GIT_CONFIG_COUNT/KEY/VALUE. The pin runner of the seed step (`pinRunner`, standard-gate.mts) runs git with every GIT_* variable removed, so the 6.17.24 environment never reached git and the staging deploy of starci-next v0.0.11 still failed at seed (STACK_SEED_ADAPTER_DRIFT, DATA_DRIVER_UNAVAILABLE) and rolled back.
