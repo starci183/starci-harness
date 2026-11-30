@@ -193,7 +193,7 @@ export const AgentNameSmallChip: Story = {
   ),
 };
 
-/** RadioGroup appearance="rows": the chosen row is quiet (the dot says which; the edge at most --accent-border, never dark or thicker). */
+/** RadioGroup appearance="rows", the grouped card: the chosen row is quiet (the dot and the 500 label say which; no fill, no coloured or thicker edge). */
 export const RadioRowsChosen: Story = {
   render: () => (
     <Matrix maxWidth={880}>

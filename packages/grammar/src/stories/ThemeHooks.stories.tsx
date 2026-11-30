@@ -50,7 +50,7 @@ const Parts = () => (
     </G.SurfaceCard>
     <G.Input id="hook-page" name="page" label="On the page" />
     <G.SearchField label="Search" />
-    <G.RadioGroup label="Repeat on" appearance="rows" options={['Mon', 'Tue', 'Wed'].map((day) => ({ value: day, label: day }))} defaultValue="Mon" />
+    <G.Select label="Repeat on" appearance="pill" options={["Mon", "Tue", "Wed"].map((day) => ({ id: day, label: day }))} defaultValue="Mon" />
     <div style={{ width: 280 }}>
       <G.Sidebar label="Workspace" selectedKey="inbox" groups={[{ id: 'main', items: [{ id: 'home', label: 'Home' }, { id: 'inbox', label: 'Inbox' }] }]} />
     </div>
@@ -72,9 +72,6 @@ const NEUTRAL_HOOKS = {
   '--starci-core-sidebar-weight': 'var(--grammar-weight-regular)',
   '--starci-core-tabs-indicator': 'var(--foreground)',
   '--starci-core-plate': 'var(--surface)',
-  '--starci-core-plate-border': '1px solid var(--border)',
-  '--starci-core-plate-selected': 'var(--default)',
-  '--starci-core-plate-selected-foreground': 'var(--foreground)',
 } as CSSProperties;
 
 /** The same parts under a neutral set of hooks, as an app's theme layer sets them. */

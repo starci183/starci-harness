@@ -62,7 +62,7 @@ export const PublicPageParts: Story = {
             <State label="PageIntro: the plain heading block (accent initials mark, fact lines, a sentence)" direction="column">
                 <G.PageIntro title="Acme Studio" mark={<G.Avatar name="Acme Studio" size="md" shape="rounded" tone="accent" />} lines={[{ id: "a", text: "42 Main Street" }, { id: "h", text: "Open 9:00 to 20:00, closed on Monday" }]} description="Book in a minute: pick a service, a time, leave your phone number." />
             </State>
-            <State label="RadioGroup appearance=rows (the chosen row on the accent soft pair)" direction="column"><G.RadioGroup label="Service" appearance="rows" options={radioOptions} defaultValue="wash" /></State>
+            <State label="RadioGroup appearance=rows (the grouped card: the chosen row by its dot and weight)" direction="column"><G.RadioGroup label="Service" appearance="rows" options={radioOptions} defaultValue="wash" /></State>
             <State label="A form field that spans both columns (span=full ends the row before it)" direction="column">
                 <G.Grid kind="form" columns={2}>
                     <G.Input id="p1" name="p1" label="Your name" />

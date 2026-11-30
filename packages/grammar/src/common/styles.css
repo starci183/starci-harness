@@ -4716,9 +4716,8 @@
 
 
     /*
-     * THE PLATE HOOKS: a RadioGroup row (components-forms.css) and a Select pill or compact trigger read their fill, their edge and their selected pair
-     * from optional tokens: `--starci-core-plate` (unselected fill, default `--surface-secondary`), `--starci-core-plate-border` (a `border` value, default `0`: no edge),
-     * `--starci-core-plate-selected` and `--starci-core-plate-selected-foreground` (default the accent soft pair).
+     * THE PLATE HOOK: a Select pill or compact trigger reads its fill from the optional `--starci-core-plate` (default `--surface-secondary`). A RadioGroup
+     * row reads no plate: the grouped card (components-forms.css) has no fill and no selected pair.
      */
 
     /* Static chrome inside a loading region keeps its words and only goes inert: the wrapper makes no box of its own. */
@@ -4781,8 +4780,8 @@
     }
 
     /*
-     * Select appearance="pill": the trigger is a pill (a picker in a page head), the field tone, no shadow. 0.40.0: the plate hooks (THE PLATE HOOKS)
-     * paint its fill and edge: `--starci-core-plate` (default `--surface-secondary`) and `--starci-core-plate-border` (default: the field border).
+     * Select appearance="pill": the trigger is a pill (a picker in a page head), the field tone, no shadow. 0.40.0: the plate hook (THE PLATE HOOK)
+     * paints its fill: `--starci-core-plate` (default `--surface-secondary`); its edge stays the field border.
      */
     .starci-core-select[data-grammar-select-appearance="pill"] .starci-core-select-trigger { border-radius: var(--grammar-radius-pill); background: var(--starci-core-plate, var(--surface-secondary)); box-shadow: none; }
     /* Select appearance="compact": the pill at the dense control step (2rem), for a toolbar, a pane head or a card zone. */
@@ -4951,6 +4950,15 @@
     .starci-core-stack[data-grammar-measure="form"] {
         width: min(100%, var(--starci-core-form-measure));
         margin-inline: auto;
+    }
+
+    /*
+     * A measured stack that holds a grouped choice card (RadioGroup appearance="rows") stands on its host's start edge at the host's full
+     * width: the card lines up with the section title, never centred under it nor capped by the form measure (0.64.24).
+     */
+    .starci-core-stack:is([data-grammar-measure="form"], [data-grammar-measure="reading"]):has(> [data-grammar-radio-appearance="rows"]) {
+        width: 100%;
+        margin-inline: 0;
     }
 
     .starci-core-cluster[data-grammar-align="start"] { align-items: flex-start; }

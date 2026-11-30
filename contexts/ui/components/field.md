@@ -18,8 +18,18 @@ Choice `field.choose.label`: who draws the label of a control. The first row tha
 | group | the control is a group (`RadioGroup`, `CheckboxGroup`, `Fieldset`) | the group's `label` (a `Fieldset` legend), its `description` between the label and the options | lint `starci-grammar/field-label` |
 | none | the control stands in a bar or a row whose own text names it (a search in a toolbar, a switch in a row) | no visible label, the accessible name through `aria-label`, as the situation allows | judgement |
 
-`RadioGroup appearance="rows"` draws each option as its own row; the chosen row is quiet: the radio dot says which, the row keeps its unselected edge, coloured at most `--accent-border`, never a dark or thicker outline;
-keyboard focus keeps the standard ring (`DNA-COMMON-RADIO-ROW-SELECTED-QUIET`).
+A single-choice group whose options each carry a title and a sentence is the grouped card, `RadioGroup appearance="rows"`, the default
+as soon as one option has a `description` or a `reveal`: ONE bordered card on the section title's edge at the full content width (never
+centred, never capped by a form measure, never a separate card per option), hairline seams between the rows. A row is the radio at the
+start, the label (weight 500 once selected) and the muted description under it; the whole row is pressable, the arrow keys move the
+selection and keyboard focus rings the row. The selected row is shown by the radio's dot and the label's weight alone: no fill, no
+coloured or thicker edge (`DNA-COMMON-RADIO-ROW-SELECTED-QUIET`). An option's `reveal` (a people picker under "only the people chosen")
+stands under its description while the option is selected, on the label's edge, a field in it filling the row; an unselected row stays
+compact. Why: the options read as one decision, and a coloured plate per option reads as several cards competing for the eye.
+
+Every field frame (Input, Textarea, Select, ComboBox, SearchField, NumberField, the date and time fields, CopyField) has one corner,
+`--field-radius`, and one focus look: the field ring (`--starci-core-field-ring`) round the frame, its edge and fill unchanged
+(owner: `@starci/grammar src/common/components-forms.css` "ONE CORNER", "ONE FOCUS LOOK").
 
 A hand-made `Text` or `span` placed before a control as its label is spaced by whoever placed it, so the
 rhythm below does not hold; the lint refuses it.
