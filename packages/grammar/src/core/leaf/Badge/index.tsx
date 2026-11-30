@@ -8,7 +8,7 @@ import type { CustomTone } from "../../../common/tones.js"
 import { useCustomTone } from "../../useCustomTone.js"
 
 /** Core's built-in tones (HeroUI's palette) and the quiet `muted`; an app adds its own through `GrammarToneRegistry` (`tone="info"` where declared). */
-export type BadgeBuiltInTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger" | "muted"
+export type BadgeBuiltInTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger" | "muted" | "pink"
 export type BadgeTone = BadgeBuiltInTone | CustomTone
 
 type BadgeBase = {
@@ -49,6 +49,8 @@ const TONE_COLORS = {
     success: "success",
     warning: "warning",
     danger: "danger",
+    // Grammar's own pink (0.64.21, "Hỏi bạn": the agent asks the reader): the default Chip, painted with `--grammar-pink`'s soft pair
+    pink: "default",
 } as const
 
 const BUILT_IN_TONES = Object.keys(TONE_COLORS)

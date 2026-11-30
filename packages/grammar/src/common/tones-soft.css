@@ -55,8 +55,9 @@
         --info-soft-hover: color-mix(in oklab, var(--info) var(--grammar-soft-hover), var(--grammar-soft-paper)) !important;
         --info-soft-foreground: color-mix(in oklab, var(--info) var(--grammar-soft-words), var(--grammar-soft-ink)) !important;
         /*
-         * Grammar's own PINK (0.64.17, the owner's run-state table of 2026-11-30: "Hỏi bạn" is pink): no HeroUI tone and no app tone, read only by a
-         * subject tile asking the reader (`IconTile activity="ask"`); its soft pair is mixed like every other tone's.
+         * Grammar's own PINK (0.64.17, the owner's run-state table of 2026-11-30: "Hỏi bạn" is pink): no HeroUI tone and no app tone, read by a
+         * subject tile asking the reader (`IconTile activity="ask"`), the `pink` Badge and StatusDot (0.64.21) and an ask InlineStatus; its soft pair
+         * and its dot stop are mixed like every other tone's.
          */
         --grammar-pink: oklch(60% 0.17 358);
         --grammar-pink-soft: color-mix(in oklab, var(--grammar-pink) var(--grammar-soft-ground), var(--grammar-soft-paper));
@@ -68,6 +69,7 @@
         --grammar-dot-warning: color-mix(in oklab, var(--warning) var(--grammar-soft-dot), var(--grammar-soft-ink));
         --grammar-dot-danger: color-mix(in oklab, var(--danger) var(--grammar-soft-dot), var(--grammar-soft-ink));
         --grammar-dot-info: color-mix(in oklab, var(--info) var(--grammar-soft-dot), var(--grammar-soft-ink));
+        --grammar-dot-pink: color-mix(in oklab, var(--grammar-pink) var(--grammar-soft-dot), var(--grammar-soft-ink));
     }
 
     .dark,

@@ -2271,6 +2271,32 @@
         }
     }
 
+    /*
+     * A row with two or more end parts (a value such as its holder, its chips, a command) in a narrow list (0.64.21, the NIVO threads audit: at 390 the title
+     * collapsed to no width beside three auto tracks): under 48rem the copy takes the whole first line beside its leading mark, and the end parts stand
+     * under it, each on its own line, on the title's edge, start-aligned. From 48rem they stay on the title's line. A row with one end part keeps its rules.
+     */
+    @container starci-core-surface (max-width: 48rem) {
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:is([data-grammar-value="true"][data-grammar-trail="true"], [data-grammar-value="true"][data-grammar-actions="true"], [data-grammar-trail="true"][data-grammar-actions="true"]):not([data-grammar-chevron-only="true"]) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:is([data-grammar-value="true"][data-grammar-trail="true"], [data-grammar-value="true"][data-grammar-actions="true"], [data-grammar-trail="true"][data-grammar-actions="true"]):not([data-grammar-chevron-only="true"])[data-grammar-leading="true"] {
+            grid-template-columns: auto minmax(0, 1fr);
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:is([data-grammar-value="true"][data-grammar-trail="true"], [data-grammar-value="true"][data-grammar-actions="true"], [data-grammar-trail="true"][data-grammar-actions="true"]):not([data-grammar-chevron-only="true"]) > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-actions, .starci-core-list-row-detail) {
+            grid-column: 1 / -1;
+            justify-content: flex-start;
+            text-align: start;
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:is([data-grammar-value="true"][data-grammar-trail="true"], [data-grammar-value="true"][data-grammar-actions="true"], [data-grammar-trail="true"][data-grammar-actions="true"]):not([data-grammar-chevron-only="true"])[data-grammar-leading="true"] > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-actions, .starci-core-list-row-detail) {
+            grid-column: 2 / -1;
+        }
+    }
+
     /* The step mark (0.55.0, the status-mark rule): a box for the round 40px status tile it holds; a loading mark keeps the box. */
     .starci-core-accordion-step {
         display: inline-grid;
@@ -6378,6 +6404,7 @@
     .starci-core-status-dot-mark[data-tone="info"] { --starci-core-status-dot-color: var(--grammar-dot-info); }
     .starci-core-status-dot-mark[data-tone="warning"] { --starci-core-status-dot-color: var(--grammar-dot-warning); }
     .starci-core-status-dot-mark[data-tone="danger"] { --starci-core-status-dot-color: var(--grammar-dot-danger); }
+    .starci-core-status-dot-mark[data-tone="pink"] { --starci-core-status-dot-color: var(--grammar-dot-pink); }
 
     .starci-core-badge-dot {
         column-gap: var(--grammar-identity-gap);
@@ -6450,6 +6477,12 @@
     [data-component="Badge"][data-tone="info"]:not([data-loading="true"]) {
         background: var(--info-soft);
         color: var(--info-soft-foreground);
+    }
+
+    /* The pink Badge (0.64.21, "Hỏi bạn": the agent asks the reader): Grammar's own pink soft pair, pink-50 ground and pink-800 words at 400, like every soft chip. */
+    [data-component="Badge"][data-tone="pink"]:not([data-loading="true"]) {
+        background: var(--grammar-pink-soft);
+        color: var(--grammar-pink-soft-foreground);
     }
 
     [data-component="Badge"][data-grammar-tone-custom="true"]:not([data-loading="true"]) {
