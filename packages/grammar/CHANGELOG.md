@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-11-30
+
+- Changed (the owner's run-state table of 2026-11-30, "ok sửa"; it replaces the three looks of 0.64.1): the subject tile, `IconTile source activity`, draws the eight states of a workflow run plus rest. `TileActivity` is now `idle`, `running`, `needsYou`, `ask`, `pending`, `done`, `error`, `expired`, `stopped`; each a soft pair (`TILE_ACTIVITY_LOOK`, which gains `motion` and `isDimmed`): `running` info (blue) with a blue arc spinning round the plate, `needsYou` warning (amber) pulsing gently, `ask` pink (Grammar's own `--grammar-pink` pair, tones-soft.css), `done` success, `error` danger, `pending`, `expired` (dimmed), `stopped` and `idle` neutral. Only `running` and `needsYou` move, and neither does under reduced motion. The tile emits `data-grammar-motion` and `data-grammar-dimmed`.
+- Changed: the old three keep their names; `idle` is now neutral (was info) and `running` info (was warning). `MARK_STATE_ACTIVITY` maps `done` to `done` and `waiting` to `needsYou` (both were `idle`). The step marks (B: `IconTile state`, `Timeline`, `Stepper`, `InlineStatus`) and their tones are unchanged.
+- Added: the subject tile at the 20 item size (`size="item"`), for a workflow named inside a line of text; its arc stands one ring width out, and an item tile sits on the text's middle. The 20 step and status tiles are unchanged.
+- Story `Status marks/Subject tile`: every activity at 48, 40 and 20, a runs list with each state's chip, the 20 inside a sentence, light and dark. No codemod needed.
+
 ## 0.64.15 - 2026-11-29
 
 - Fixed: `MermaidDiagram` and `FlowGraph` draw a container whose nodes are not all linked to one another (a service with no link in a "Docker on your machine" frame, two unlinked pairs in one subgraph); before, the drawing failed with "Cannot read properties of undefined (reading 'a')" and `MermaidDiagram` showed its error state. The cause is ELK layered's own crash (elkjs 0.12.0 and 0.13.0) when a container under `INCLUDE_CHILDREN` carries `considerModelOrder` and its nodes fall into separate parts; new `layoutElk` (in `core/ext/graph/layout.ts`, used by `layoutFlow` and the layered layout) lays the graph out as written and, only when ELK throws, again with the model order off in the containers. A drawing that already laid out keeps its layout to the pixel. No codemod needed.

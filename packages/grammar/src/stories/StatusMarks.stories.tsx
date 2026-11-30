@@ -93,25 +93,57 @@ export const WhichIsWhich: Story = {
   ),
 };
 
+/** The words of each run state in the owner's table (2026-11-30), and of the subject at rest. */
+const ACTIVITY_WORDS: Readonly<Record<G.TileActivity, string>> = {
+  running: 'Đang chạy', needsYou: 'Chờ bạn', ask: 'Hỏi bạn', pending: 'Đang đợi', done: 'Xong', error: 'Lỗi', expired: 'Hết hạn', stopped: 'Đã dừng', idle: 'Chưa chạy',
+};
+
+/** The Badge tone that trails each run state (the chip of the table); `ask` has no Badge pink, so its words trail plain. */
+const ACTIVITY_BADGE: Readonly<Partial<Record<G.TileActivity, 'info' | 'warning' | 'neutral' | 'success' | 'danger'>>> = {
+  running: 'info', needsYou: 'warning', pending: 'neutral', done: 'success', error: 'danger', expired: 'neutral', stopped: 'neutral', idle: 'neutral',
+};
+
 /**
- * (C) The subject tile (0.64.1, owner 2026-11-27 "logo workflow đồng nhất"): a workflow's own icon on ONE round tile wherever it stands, toned by what it
- * is doing, each its role's soft pair: idle (and done) info, running warning with a warning arc spinning round it, error the danger solid. The page head wears the 48 tile, a row the 40 one.
+ * (C) The subject tile (0.64.1; the eight run states 0.65.0, the owner's run-state table of 2026-11-30, "ok sửa"): a workflow's own icon on ONE round
+ * tile wherever it stands, toned by what its run is doing, each a soft pair: running blue with a blue arc spinning round it, needs-you amber pulsing
+ * gently, ask pink, pending grey and still, done green, error the danger red, expired grey dimmed, stopped grey, and at rest grey. Motion only for
+ * running and needs-you, still under reduced motion. The page head wears the 48 tile, a row the 40 one, a workflow named inside a sentence the 20.
+ * Light, then dark.
  */
 export const SubjectTile: Story = {
   render: () => (
-    <Matrix maxWidth={880}>
-      <State label="IconTile activity: idle, running, error at the row size (40) and the head size (48)">
-        {G.TILE_ACTIVITIES.map((activity) => <G.IconTile key={activity} source={TablerSparkles} activity={activity} />)}
-        {G.TILE_ACTIVITIES.map((activity) => <G.IconTile key={`h-${activity}`} source={TablerSparkles} activity={activity} size="head" />)}
-      </State>
-      <State label="A workflow list: the subject tile leads, the status trails as (A)" direction="column">
-        <G.Section kind="list" title="Luồng việc" empty={null} items={[
-          { id: 'w1', title: 'Bắt khách từ tin nhắn', description: 'Chị Lan · Zalo', leading: { icon: TablerMessages, activity: 'running' }, value: <G.InlineStatus state="running" label="NIVO đang làm" meta="1 phút" /> },
-          { id: 'w2', title: 'Đăng đa kênh theo giờ', description: 'Không gắn với khách', leading: { icon: TablerCalendar, activity: 'error' }, value: <G.InlineStatus state="error" label="Dừng giữa chừng, cần người tiếp" meta="5 phút" /> },
-          { id: 'w3', title: 'Gửi báo giá', description: 'Anh Minh · Facebook', leading: { icon: TablerFileText, activity: 'idle' }, value: <G.InlineStatus state="done" label="Đã xong" meta="09:12" /> },
-        ]} />
-      </State>
-    </Matrix>
+    <G.Stack gap="section">
+      {(['light', 'dark'] as const).map((theme) => (
+        <div key={theme} className={theme} data-theme={theme} style={{ background: 'var(--background)', color: 'var(--foreground)', padding: 16 }}>
+          <Matrix maxWidth={880}>
+            <State label={`${theme}: IconTile activity, every run state and rest, at the head (48), row (40) and item (20) sizes`} direction="column">
+              {(['head', 'row', 'item'] as const).map((size) => (
+                <G.Cluster key={size} gap="row" align="center">
+                  {G.TILE_ACTIVITIES.map((activity) => <G.IconTile key={activity} source={activity === 'ask' ? TablerSparkles : TablerMessages} activity={activity} size={size} ariaLabel={ACTIVITY_WORDS[activity]} />)}
+                </G.Cluster>
+              ))}
+            </State>
+            <State label={`${theme}: a runs list, the subject tile leads, the state's chip trails`} direction="column">
+              <G.Section kind="list" title="Lần chạy" empty={null} items={G.TILE_ACTIVITIES.map((activity) => {
+                const badge = ACTIVITY_BADGE[activity];
+                return {
+                  id: activity,
+                  title: { running: 'Bắt khách từ tin nhắn', needsYou: 'Duyệt giảm giá 15%', ask: 'Chọn mẫu báo giá', pending: 'Đợi tiền về đơn #1042', done: 'Gửi báo giá', error: 'Đăng đa kênh theo giờ', expired: 'Duyệt hoàn tiền', stopped: 'Nhắc lịch hẹn', idle: 'Báo cáo ngày' }[activity],
+                  description: 'Sales AI',
+                  leading: { icon: activity === 'ask' ? TablerSparkles : TablerMessages, activity },
+                  value: badge === undefined ? <G.Text tone="muted">{ACTIVITY_WORDS[activity]}</G.Text> : <G.Badge tone={badge}>{ACTIVITY_WORDS[activity]}</G.Badge>,
+                };
+              })} />
+            </State>
+            <State label={`${theme}: the 20 inside a sentence (a workflow named in a line of text)`} direction="column">
+              <G.Text>Luồng <G.IconTile source={TablerShoppingBag} activity="running" size="item" ariaLabel="Đang chạy" /> Tạo đơn hàng đang chạy bước 2/4.</G.Text>
+              <G.Text>Luồng <G.IconTile source={TablerFileText} activity="needsYou" size="item" ariaLabel="Chờ bạn" /> Gửi báo giá đang chờ bạn duyệt.</G.Text>
+              <G.Text>Luồng <G.IconTile source={TablerCalendar} activity="error" size="item" ariaLabel="Lỗi" /> Đăng đa kênh lỗi lúc 09:12.</G.Text>
+            </State>
+          </Matrix>
+        </div>
+      ))}
+    </G.Stack>
   ),
 };
 
