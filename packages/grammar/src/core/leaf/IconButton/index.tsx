@@ -28,8 +28,8 @@ type IconButtonGlyph =
 export type IconButtonProps = NoChildren & {
     /** Required accessible name for the glyph-only action. */
     readonly label: string
-    /** The look: `border` (default), `primary` or `danger`, as on `Button`. */
-    readonly variant?: ButtonVariant
+    /** The look: `border` (default), `primary` or `danger`, as on `Button` (the `neutral` solid is a labelled Button's alone). */
+    readonly variant?: Exclude<ButtonVariant, "neutral">
     /** `md` is the one control height (2.5rem, 40px: the default), `sm` (2rem) is for a control nested in an item or a dense toolbar, `lg` (3rem) is the landing hero step. */
     readonly size?: "sm" | "md" | "lg"
     /** Lifts the button with the overlay elevation, for an action floating over content (it owns no position). */

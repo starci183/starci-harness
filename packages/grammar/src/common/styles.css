@@ -6245,6 +6245,22 @@
     .starci-core-button[data-grammar-button-tone="success"] { --starci-core-button-tone: var(--success); --starci-core-button-tone-ink: var(--success-foreground); }
     .starci-core-button[data-grammar-button-tone="warning"] { --starci-core-button-tone: var(--warning); --starci-core-button-tone-ink: var(--warning-foreground); }
 
+    /*
+     * The neutral solid (0.64.22, `variant="neutral"`, the owner's Studio rule of 2026-11-30): the ink pair, `--foreground` filled and `--background` as words, so
+     * it is near-black in light and near-white in dark; the second-most-important action beside a view's one crimson primary. It takes the toned primary's paint.
+     */
+    .starci-core-button[data-grammar-variant="neutral"]:not([data-grammar-button-ground]) {
+        --starci-core-button-tone: var(--foreground);
+        --starci-core-button-tone-ink: var(--background);
+        border-color: transparent !important;
+        background: var(--starci-core-button-tone) !important;
+        color: var(--starci-core-button-tone-ink) !important;
+    }
+
+    .starci-core-button[data-grammar-variant="neutral"]:not([data-grammar-button-ground]):is(:hover, [data-hovered="true"], [data-pressed="true"]) {
+        background: color-mix(in oklab, var(--starci-core-button-tone) 88%, var(--starci-core-button-tone-ink)) !important;
+    }
+
     .starci-core-button[data-grammar-button-tone] {
         border-color: transparent !important;
         background: var(--starci-core-button-tone) !important;

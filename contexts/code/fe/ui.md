@@ -9,7 +9,7 @@ component looks like is the grammar's ([contract](../../grammars/contract.md)).
 ## FE-UI-1 Compose the selected grammar; the app makes no visual choice
 
 An app renders every visual element through the grammar its `hfs.json` names (`sides.fe.grammar`), driven by
-published props (a button by its `variant`: primary, border or danger; the default control size), and adds no second kit, no
+published props (a button by its `variant`: primary, border, danger or neutral; the default control size), and adds no second kit, no
 CSS-in-JS, no raw form control, heading or image and no local copy of the grammar shell; a capability the grammar lacks, or a defect in one it has, is
 fixed in the grammar and released before the app uses it, and until then the screen records the gap.
 
