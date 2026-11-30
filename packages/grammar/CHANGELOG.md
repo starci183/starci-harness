@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.22 - 2026-11-30
+
+- Added (owner 2026-11-30, NIVO Studio: "Chốt" is the only crimson in a session, the card's "Chạy" is dark): `Button variant="neutral"`, a fourth look: SOLID in the ink, `--foreground` filled with `--background` words (near-black in light, near-white in dark), on the vendor's `primary` box. It is the second-most-important action of a card or sheet when the view's one crimson `primary` stands elsewhere; still one crimson per view, at most one `neutral` per card or sheet (held by review, no lint counts it). `ItemAction.variant` takes it too; `IconButton` keeps primary, border and danger. On a `ground` band it takes the band's outline like `border`.
+- Docs: contract.yaml `buttonVariant` and the Button row, contract.md, ui/components/button.md (`button.choose.variant:neutral`), docs/button-variant-props.md. Story `Leaves/Button variant/NeutralBesidePrimary`. No codemod needed.
+
 ## 0.64.21 - 2026-11-30
 
 - Added (two NIVO lanes: "no pink tone for Hỏi bạn"): `Badge tone="pink"` and `StatusDot tone="pink"`, Grammar's own pink soft pair (`--grammar-pink`: the pink-50 ground, the pink-800 words at 400; the dot stop `--grammar-dot-pink`), the same pair as the `ask` subject tile, for a chip that says the agent is asking the reader. `isDot` works too.

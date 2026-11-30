@@ -80,13 +80,15 @@ Common tokens (`--grammar-text-*`); a grammar may repaint a face but not move a 
 
 ## Button variant
 
-A Button has three looks, one prop: `variant` is `primary`
-(solid, the ONE main action of a card or region), `border` (an outline, every secondary action; the default) or `danger` (a destructive action:
-delete, disconnect, stop for good, at its entry and at its confirm). There is no intent, step, placement, ghost, tertiary, secondary, flat or
+A Button has four looks, one prop: `variant` is `primary`
+(solid, the ONE main action of a card or region), `border` (an outline, every secondary action; the default), `danger` (a destructive action:
+delete, disconnect, stop for good, at its entry and at its confirm) or `neutral` (solid in the ink, `--foreground` filled and `--background` as
+words, inverted in dark mode: the second-most-important action of a card or sheet when the view's one crimson primary stands elsewhere, owner
+2026-11-30 for a Studio session, where "Chốt" is the only crimson and the card's "Chạy" is dark). There is no intent, step, placement, ghost, tertiary, secondary, flat or
 soft-danger look, and the look never depends on where the Button sits. Common maps the looks onto the vendor: primary is HeroUI `primary`,
-border is `outline`, danger is `danger` (`BUTTON_VENDOR_VARIANT`, `src/core/leaf/Button/index.tsx`; the table is in the package's
+border is `outline`, danger is `danger`, neutral is `primary` painted the ink pair (`BUTTON_VENDOR_VARIANT`, `src/core/leaf/Button/index.tsx`; the table is in the package's
 `docs/button-variant-props.md`). `tone` (`accent`, `info`, `success`, `warning`) is only the colour of a `primary`, never a fourth look: a toned
-notice's action (an `Alert`) is its primary in the notice's colour. `IconButton` takes the same three.
+notice's action (an `Alert`) is its primary in the notice's colour. `IconButton` takes primary, border and danger; the neutral solid is a labelled Button's alone.
 
 The view keeps one primary (lint `single-commit-per-render`, `DNA-COMMON-ONE-ACCENT-FILL`) and a collection item none (lint
 `no-commit-in-collection-item`); only the primary carries a leading icon (the types); a retry is `border` (`RETRY_VARIANT`).

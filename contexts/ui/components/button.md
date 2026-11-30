@@ -22,7 +22,7 @@ Choice `button.choose.role`: which element carries the action. The first row tha
 | suggest | the user is offered a few things to say or ask next (quick replies, suggested questions, empty-state shortcuts) | the ONLY pattern: a `Cluster gap="inline"` (with a `label`) of border `Button size="sm"` (with `width="wrap"` when a label may outgrow its container, `button.choose.width`), which every Button size draws as a pill; never `TagGroup`, `Badge`, a `Chip` or a row of `Link`s ([chip](chip.md) `chip.choose.role:suggest`) |
 | text | any other command or destination, and always the view's primary | `Button` with a visible text label | candidate: every accent-filled button has visible text |
 
-Choice `button.choose.variant`: which of the THREE looks the action takes. A Button and an IconButton take one prop, `variant`: `primary`, `border` (the default) or `danger`. There is no intent, step,
+Choice `button.choose.variant`: which of the FOUR looks the action takes. A Button takes one prop, `variant`: `primary`, `border` (the default), `danger` or `neutral`; an IconButton takes the first three. There is no intent, step,
 ghost, tertiary, secondary, flat or soft-danger look. The first row that applies wins; the label word never decides ("Cancel offer" is
 destructive, a "Cancel" that changes nothing is `border`).
 
@@ -30,6 +30,7 @@ destructive, a "Cancel" that changes nothing is `border`).
 | --- | --- | --- | --- |
 | danger | the press is destructive or irreversible: cancel an order, delete, disconnect, stop for good (the entry that opens the confirmation and the confirming press alike). It is always confirmed and never the filled primary | `variant="danger"` | judgement |
 | primary | the ONE main forward action of its region (a page head, a card, a review sheet): the next step of its one decision. At most one per region, and none when the region has no clear main action | `variant="primary"` | `DNA-COMMON-ONE-PRIMARY-PER-REGION` (one per region), `DNA-COMMON-ONE-ACCENT-FILL`; lint `single-commit-per-render`, `no-commit-in-collection-item` |
+| neutral | the second-most-important action of a card or sheet, which must still read as a solid command, when the view's one crimson `primary` already stands elsewhere (owner 2026-11-30: in a Studio session "Chốt" is the only crimson; the card's "Chạy" is dark). Still one crimson per view; at most one `neutral` per card or sheet | `variant="neutral"`: the ink solid, `--foreground` filled with `--background` words, inverted in dark mode | judgement (held by review; no lint counts it) |
 | border | every secondary action: opening another view, cancel, close, back, a retry, a negative outcome of the decision ("Not won", "Decline"), the other option beside the primary, a command outside the decision, any per-item command, a section head action, a suggestion pill | `variant="border"` or no `variant` | judgement |
 
 **The CTA rule**: primary is the one main forward action of a region, border is every secondary action (a negative
@@ -82,8 +83,8 @@ Choice `button.choose.link`: how a destination written inside text looks. The fi
 | external | the destination leaves the product | `Link` with its external `href`: the grammar adds the trailing external glyph | judgement |
 
 ## Variants
-Three, from `button.choose.variant`: `primary` (solid), `border` (outline, the default) and `danger`. `tone` is not a fourth: it is the colour of a
-`primary` (below). `IconButton` takes the same three; with neither `source` nor `glyph` it draws the close glyph.
+Four, from `button.choose.variant`: `primary` (solid crimson), `border` (outline, the default), `danger` and `neutral` (solid ink). `tone` is not a fourth: it is the colour of a
+`primary` (below). `IconButton` takes primary, border and danger; with neither `source` nor `glyph` it draws the close glyph.
 
 ## Size
 Every size takes the same pill radius (`--grammar-radius-pill`), `sm` included: a small Button is a pill like `md`, never a 12px rounded box. Suggestions, quick replies and empty-state shortcuts have one pattern, a `Cluster gap="inline"` (with a `label`) of border `Button size="sm"` (the single Button radius stays); the alternatives (a Link row, a `Chip` that sends) are not suggestions.
