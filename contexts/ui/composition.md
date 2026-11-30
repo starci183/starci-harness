@@ -285,7 +285,7 @@ Choice `grid.choose.content`: which track owner carries the content.
 | featured | one central focus has two symmetric secondary support groups | `Grid kind="featured"` with required `leading`, `featured` and `trailing` slots | one reading column or three symmetric tracks, preserving source order |
 | cards | peers are recognised and opened as a collection | `Grid kind="cards"` of tiles (the card gap, 12 phone / 24 from 48rem, `gap="inline"` for tiles; `align="stretch"` by default so a row stands at one height; a cell that is a `Section fill` lets its `SurfaceCard height="fill"` or `DataTable fill` fill it; `pair` and `featured` slots stretch too) | `card.choose.role:tile` |
 | form | neighbouring fields share aligned control rows | `Grid kind="form"` | `text-field.choose.columns` |
-| main-rail | one task has subordinate support beside it | `Grid kind="main-rail"` | one primary and one rail |
+| main-rail | one task has subordinate support beside it | `Grid kind="main-rail"`; `isDivided` when the two columns are separate subjects of one page (the work beside the agents and the credit): one `--border` rule in the middle of the gap, vertical side by side, horizontal once stacked, never a border an app draws on a column (story `Compositions/GridMainRailDivided`) | one primary and one rail; `DNA-COMMON-MAIN-RAIL-DIVIDER` |
 
 Each kind's gap holds the proximity law ([presentation](presentation.md#space) G6): `cards`, `week` and `week-summary` inline (8),
 `sections`, `pair`, `featured` and `form` section (24), `main-rail` region (32). These kinds name content relations. An independent working region is not one portion of a reading pair, and a

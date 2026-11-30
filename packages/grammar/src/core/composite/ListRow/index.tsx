@@ -219,6 +219,7 @@ const ListRowView = ({ row, isLoading = false, dragDom }: ListRowProps & { reado
                 data-grammar-actions={hasActions || chevronOnly ? "true" : "false"}
                 {...(row.actionPlacement === "end" || row.actionPlacement === "foot" ? { "data-grammar-action-placement": row.actionPlacement } : {})}
                 {...(actionCount > 1 ? { "data-grammar-actions-multi": "true" } : {})}
+                {...(hasActions && row.actionsAtRest === "hidden" ? { "data-grammar-actions-at-rest": "hidden" } : {})}
                 {...(hasTrail ? { "data-grammar-trail": "true" } : {})}
                 {...(row.value == null ? {} : { "data-grammar-value": "true" })}
                 {...(chevronOnly ? { "data-grammar-chevron-only": "true" } : {})}

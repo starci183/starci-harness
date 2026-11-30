@@ -57,6 +57,7 @@ this file says why.
 | Page header | A surface band closed by the TopBar's ink rule at the outline width, a heavy heading; page tabs stand on the rule with the pink underline over it |
 | Page | Common's frame around the offset-pop band; the body's rhythm and gutter are Common's |
 | Diagram | Common's frame; Mermaid takes the family's tokens, so nodes are the secondary surface with the ink border |
+| Card keyboard | Common's keyboard with the family's 2px ink seam (`--grammar-seam-width`) between rows and keys; each key keeps the family's Button look squared into its cell (no radius, no outline, no offset shadow) |
 
 ## Departures
 

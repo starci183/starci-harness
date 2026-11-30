@@ -156,6 +156,12 @@ export type ListRowData = {
      * before its one command, and whose line under the name keeps the card's whole width.
      */
     readonly actionPlacement?: "below" | "end" | "foot"
+    /**
+     * Whether the command and the menu show while the row is at rest (0.64.16). `shown` (default): always. `hidden`: they are the row's SECONDARY commands (a Board
+     * card's "Take the lead" and its ⋯ menu): drawn only while the pointer is over the row or focus is inside it, and always on a touch screen (`hover: none`), where
+     * nothing can hover. Their place is kept at rest, so the row never jumps; a keyboard reaches them by Tab and they show as focus arrives.
+     */
+    readonly actionsAtRest?: "shown" | "hidden"
     readonly menu?: ItemMenu
     /** The one named field for custom drawing under the row's copy: a pre-rendered node, never a function. */
     readonly detail?: ReactNode

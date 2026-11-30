@@ -703,6 +703,40 @@ export const GridMainRailLeading: Story = {
   ),
 };
 
+/**
+ * `isDivided` (0.64.16): one rule in the `--border` token in the middle of the region gap, both columns half a gap from it. Side by side it is vertical and spans
+ * the taller column; in a narrow container (the 390 frame) it turns horizontal between the stacked columns, above the rail, or below it when the rail reads first.
+ * Real content on both sides: work, workflows and activity beside the agents and the credit of the week.
+ */
+export const GridMainRailDivided: Story = {
+  render: () => {
+    const primary = (
+      <G.Stack gap="region">
+        <G.Section kind="list" title="Work waiting for you" items={[{ id: 'a', title: 'Approve the December post for Facebook', description: 'Content agent · 10:32', action: { label: 'Open', press: noop } }, { id: 'b', title: 'Send the quote to Quoc Bao', description: 'Sales agent · step 3 of 5' }]} empty={<G.EmptyNotice message="Nothing waits" />} />
+        <G.Section kind="list" title="Activity" items={[{ id: 'c', title: 'Booked Mai Phuong for Saturday 10:00', description: 'Reception · 14:18' }]} empty={<G.EmptyNotice message="No activity yet" />} />
+      </G.Stack>
+    );
+    const rail = (
+      <G.Stack gap="region">
+        <G.Section kind="list" title="Agents" items={[{ id: 'd', title: 'Content agent', description: '2 runs today' }, { id: 'e', title: 'Sales agent', description: 'Waiting for you' }]} empty={<G.EmptyNotice message="No agents" />} />
+        <G.Section kind="list" title="Credit this week" items={[{ id: 'f', title: '1,240 of 5,000 used', description: 'Resets on Monday' }]} empty={<G.EmptyNotice message="No usage" />} />
+      </G.Stack>
+    );
+    return (
+      <G.Page>
+        <State label="Divided, side by side (wide), stacked in a narrow container" direction="column">
+          <G.Grid kind="main-rail" railWidth="medium" collapsedOrder="primary-first" isDivided primary={primary} rail={rail} />
+          <div style={{ maxInlineSize: 390 }}><G.Grid kind="main-rail" railWidth="medium" isDivided primary={primary} rail={rail} /></div>
+          <div style={{ maxInlineSize: 390 }}><G.Grid kind="main-rail" collapsedOrder="rail-first" isDivided primary={primary} rail={rail} /></div>
+        </State>
+        <State label="Divided, leading rail" direction="column">
+          <G.Grid kind="main-rail" railPosition="leading" railWidth="compact" isDivided primary={primary} rail={rail} />
+        </State>
+      </G.Page>
+    );
+  },
+};
+
 const weekDays = ['Monday 9', 'Tuesday 10', 'Wednesday 11', 'Thursday 12', 'Friday 13', 'Saturday 14', 'Sunday 15'];
 
 const agendaDays = () => weekDays.map((day, index) => (

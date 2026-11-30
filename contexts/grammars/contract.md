@@ -275,7 +275,9 @@ working `sections`, a reading `pair`, one `featured` focus with symmetric suppor
 arbitrary column counts and look props. Their DOM and focus order remains the supplied reading order. A pair's
 portions are equal; a featured focus stays between symmetric support tracks. These roles use the section gap and
 keep one reading column when constrained (a `main-rail` takes the region gap); independent sections follow the wide workspace viewport, while a pair
-and featured layout answer their own container. Choose by the content relation, never the desired breakpoint.
+and featured layout answer their own container. Choose by the content relation, never the desired breakpoint. A `main-rail` whose two columns are separate subjects
+of one page takes `isDivided`: one rule in the `--border` token in the middle of the region gap, vertical side by side and horizontal once stacked
+(`DNA-COMMON-MAIN-RAIL-DIVIDER`); no column draws its own rule.
 
 `Grid kind="cards"` takes `size`: `card` (the default) holds a track floor of 16rem, so a phone shows one card per row; `tile` lowers
 the floor to 9rem for small peers (a product, a table), so two stand side by side at 390 and a wide page fits as many as `columns` allows.
@@ -369,6 +371,12 @@ on `--background`, two 1px lines between them, a `Pane content="chat"`, a `Drawe
 the only scroller (`DNA-COMMON-CHAT-FRAME-SCROLL`). Inline content (a link, a mention, code, a muted line) inherits the
 bubble's foreground so it reads on either face. The replies a card offers are `Section kind="list" layout="suggestions"`. The
 corner on the author's side tightens to point at the avatar. An app never restyles a face.
+
+A card's bottom area is its keyboard (`CardKeyboard`, role `card-keyboard`), drawn by the card face from `keyboard` and `replyKeyboard` data (and from
+`MessageCard actions`), never placed by an app: rows of 1 to 3 keys edge to edge of the card with a seam above, between rows and between keys, each key
+44 tall at least, the primary filled, a danger key in the danger look, a plain key neutral; a pick list (label start, meta end); an input row (the app's
+field and the send key); the settled line of an answered card; and a reply keyboard attached under the face (one shared edge, its own rounded bottom
+corners). A text bubble refuses both props.
 
 ### EmptyState
 

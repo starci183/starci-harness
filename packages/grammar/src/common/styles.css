@@ -21,6 +21,7 @@
 @import "./components-avatar-group.css";
 @import "./components-message-actions.css";
 @import "./components-reply-strip.css";
+@import "./components-card-keyboard.css";
 @import "./components-choice-card.css";
 @import "./components-dropzone.css";
 @import "./components-lesson.css";
@@ -846,6 +847,38 @@
     .starci-core-primary-region,
     .starci-core-rail-region {
         min-width: 0;
+    }
+
+    /*
+     * THE DIVIDED LAYOUT (0.64.16, `isDivided`): one rule in the middle of the region gap, drawn by the rail region on its own box so neither column gains an
+     * inset: both keep half the gap to the rule. Stacked (the default form), the rule is horizontal above the rail, or below it when the rail reads first; side by
+     * side (inside the container query) it is vertical on the rail's inner side and the rail region stretches to the row, so the rule spans the taller column.
+     */
+    .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > .starci-core-rail-region { position: relative; }
+    .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > .starci-core-rail-region::before {
+        position: absolute;
+        inset-block-start: calc(-0.5 * var(--grammar-region-gap) - 0.5 * var(--grammar-seam-width));
+        inset-inline: 0;
+        block-size: var(--grammar-seam-width);
+        background: var(--border);
+        content: "";
+        pointer-events: none;
+    }
+    .starci-core-primary-rail-layout[data-grammar-layout-divided="true"][data-grammar-layout-collapsed-order="rail-first"] > .starci-core-rail-region::before {
+        inset-block: auto calc(-0.5 * var(--grammar-region-gap) - 0.5 * var(--grammar-seam-width));
+    }
+    @container starci-core-primary-rail (min-width: 56.001rem) {
+        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > .starci-core-rail-region { align-self: stretch; }
+        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > .starci-core-rail-region::before,
+        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"][data-grammar-layout-collapsed-order="rail-first"] > .starci-core-rail-region::before {
+            inset-block: 0;
+            inset-inline: calc(-0.5 * var(--grammar-region-gap) - 0.5 * var(--grammar-seam-width)) auto;
+            block-size: auto;
+            inline-size: var(--grammar-seam-width);
+        }
+        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"][data-grammar-layout-rail-position="leading"] > .starci-core-rail-region::before {
+            inset-inline: auto calc(-0.5 * var(--grammar-region-gap) - 0.5 * var(--grammar-seam-width));
+        }
     }
 
     .starci-core-form-page {
@@ -4435,6 +4468,23 @@
     @media (hover: none) {
         .starci-core-list-row[data-grammar-row-draggable] > .starci-core-list-row-grip { opacity: 1; }
     }
+    /*
+     * SECONDARY COMMANDS AT REST (0.64.16, `ListRowData.actionsAtRest: "hidden"`): a Board card's "take it" button and its menu are drawn only while the pointer is
+     * over the card or focus is inside it, and always where nothing can hover (a touch screen). Their box is kept (opacity, never display), so the card never jumps,
+     * and a keyboard still reaches them by Tab: focus inside the row draws them.
+     */
+    .starci-core-list-row[data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions {
+        opacity: 0;
+        transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
+    }
+    .starci-core-list-row[data-grammar-actions-at-rest="hidden"]:is(:hover, :focus-within) > .starci-core-list-row-actions,
+    .starci-core-list-row[data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions:has([aria-expanded="true"]) { opacity: 1; }
+    @media (hover: none) {
+        .starci-core-list-row[data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .starci-core-list-row[data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions { transition: none; }
+    }
     @media (prefers-reduced-motion: reduce) {
         .starci-core-list-row-grip { transition: none; }
     }
@@ -6533,8 +6583,10 @@
     .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-stack { width: var(--grammar-bubble-measure-standard); }
     .starci-core-message-bubble[data-grammar-bubble-content="card"][data-grammar-bubble-measure="wide"] .starci-core-message-bubble-stack { width: var(--grammar-bubble-measure-wide); }
     .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-body {
+        --grammar-card-face-inset: var(--grammar-inset-card);
+
         align-self: stretch;
-        padding: var(--grammar-inset-card);
+        padding: var(--grammar-card-face-inset);
         white-space: normal;
     }
 
@@ -6553,7 +6605,9 @@
      * inset, an inline gap between its parts), its status dot level with the title's first line, its field rows the compact description list.
      */
     .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-body:has(> .starci-core-message-card[data-grammar-message-card-density="compact"]) {
-        padding: var(--grammar-row-gap);
+        --grammar-card-face-inset: var(--grammar-row-gap);
+
+        padding: var(--grammar-card-face-inset);
     }
 
     .starci-core-message-card[data-grammar-message-card-density="compact"] { gap: var(--grammar-inline-gap); }
@@ -6685,6 +6739,24 @@
     .starci-core-message-bubble[data-grammar-bubble-side="incoming"]:is([data-grammar-bubble-group="middle"], [data-grammar-bubble-group="last"]) .starci-core-message-bubble-body { border-start-start-radius: var(--grammar-bubble-tail); }
     .starci-core-message-bubble[data-grammar-bubble-side="outgoing"]:is([data-grammar-bubble-group="first"], [data-grammar-bubble-group="middle"]) .starci-core-message-bubble-body { border-end-end-radius: var(--grammar-bubble-tail); }
     .starci-core-message-bubble[data-grammar-bubble-side="outgoing"]:is([data-grammar-bubble-group="middle"], [data-grammar-bubble-group="last"]) .starci-core-message-bubble-body { border-start-end-radius: var(--grammar-bubble-tail); }
+
+    /*
+     * A card with a reply keyboard (0.64.16, `MessageBubble replyKeyboard`): the face and the keyboard are one column that fills the card's measure; the face's
+     * bottom corners are squared so the keyboard under it continues its edge and takes the rounded bottom corners (CardKeyboard placement attached).
+     */
+    .starci-core-message-bubble-face {
+        display: flex;
+        min-inline-size: 0;
+        align-self: stretch;
+        flex-direction: column;
+    }
+
+    .starci-core-message-bubble-line > .starci-core-message-bubble-face { flex: 1 1 auto; }
+
+    .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-face > .starci-core-message-bubble-body[data-grammar-card-reply="true"] {
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+    }
 
     /* --- Reactions: the hover toolbar, the pill on the bubble's bottom corner and the burst. --- */
     .starci-core-message-bubble[data-grammar-bubble-reactions="true"] > .starci-core-message-bubble-stack { margin-block-end: 0.75rem; }
