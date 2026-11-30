@@ -5,39 +5,42 @@ import { AuthError } from "../errors.ts"
 import { GITHUB_ENDPOINTS, GITHUB_SCOPES, githubProfileOf } from "./github.ts"
 
 describe("githubProfileOf (what the app learns from GitHub)", () => {
-    it("takes the numeric account id as the subject, never the login, and the primary verified address", () => {
+    it("takes the numeric account id as the subject, never the login, and the primary address GitHub has verified", () => {
         const profile = githubProfileOf({
             user: { id: 1, login: "octo", name: "Octo Cat", email: "public@example.test", avatar_url: "https://avatars.test/1" },
             emails: [
-                { email: "unverified@example.test", primary: true, verified: false },
                 { email: "other@example.test", primary: false, verified: true },
+                { email: "primary@example.test", primary: true, verified: true },
             ],
         })
-        assert.deepEqual(profile, { provider: "github", subject: "1", email: "other@example.test", emailVerified: true, name: "Octo Cat", picture: "https://avatars.test/1" })
-    })
-
-    it("falls back to the public profile address as unverified, and to the login for a name", () => {
-        assert.deepEqual(githubProfileOf({ user: { id: 2, login: "anon", email: "public@example.test" }, emails: undefined }), {
+        assert.deepEqual(profile, { provider: "github", subject: "1", email: "primary@example.test", emailVerified: true, name: "Octo Cat", picture: "https://avatars.test/1" })
+        assert.deepEqual(githubProfileOf({ user: { id: 2, login: "anon", name: "" }, emails: [{ email: "p@example.test", primary: true, verified: true }] }), {
             provider: "github",
             subject: "2",
-            email: "public@example.test",
-            emailVerified: false,
+            email: "p@example.test",
+            emailVerified: true,
             name: "anon",
             picture: null,
         })
-        assert.deepEqual(githubProfileOf({ user: { id: 3, login: "", name: "" }, emails: [{ email: "", verified: true }, "junk"] }), {
-            provider: "github",
-            subject: "3",
-            email: null,
-            emailVerified: false,
-            name: null,
-            picture: null,
-        })
+    })
+
+    it("refuses an account without a verified primary address: an unverified primary, a verified secondary, the public profile address, no list", () => {
+        const rejected = (error: unknown) => error instanceof AuthError && error.code === AUTH_ERROR_CODES.ProviderRejected
+        const user = { id: 3, login: "x", email: "public@example.test" }
+        for (const emails of [
+            [{ email: "primary@example.test", primary: true, verified: false }, { email: "other@example.test", primary: false, verified: true }],
+            [{ email: "", primary: true, verified: true }, "junk"],
+            [],
+            undefined,
+            { email: "primary@example.test", primary: true, verified: true },
+        ]) {
+            assert.throws(() => githubProfileOf({ user, emails }), rejected, JSON.stringify(emails))
+        }
     })
 
     it("refuses an answer without a positive integer account id", () => {
         for (const user of [undefined, null, [], { login: "x" }, { id: "1" }, { id: 0 }, { id: 1.5 }, { id: Number.MAX_SAFE_INTEGER + 1 }]) {
-            assert.throws(() => githubProfileOf({ user, emails: [] }), (error: unknown) => error instanceof AuthError && error.code === AUTH_ERROR_CODES.ProviderRejected, JSON.stringify(user))
+            assert.throws(() => githubProfileOf({ user, emails: [{ email: "p@example.test", primary: true, verified: true }] }), (error: unknown) => error instanceof AuthError && error.code === AUTH_ERROR_CODES.ProviderRejected, JSON.stringify(user))
         }
     })
 

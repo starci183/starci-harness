@@ -52,7 +52,8 @@ value) and its codes (`PASSPORT_GOOGLE_*`). Google calls `AuthAuthenticator.sign
 `signInWithProvider(profile)` with a `ProviderProfile` (`provider`, `subject`, `email`, `emailVerified`, `name`, `picture`).
 
 GitHub (`github(...)`, an OAuth app) asks for `read:user user:email`, takes the numeric account id as the subject (never the login) and the
-primary verified address from `/user/emails`; a public address only is passed as unverified.
+primary address from `/user/emails` only when GitHub has verified it; an account without a verified primary address is refused
+(`PASSPORT_PROVIDER_REJECTED`), so the app never signs in or links on an unverified one.
 
 A next provider is one file that calls `defineProvider({ id, options, profileOf, strategy })`: `strategy(context)` builds a passport
 strategy that keeps its round trip in `context.state` (an `OAuthStateClient`) and signs in through `signInWithProvider(context.authenticator, profile)`;

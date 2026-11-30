@@ -266,6 +266,30 @@ describe("sign-in providers: the module runs each one", () => {
         await moduleRef.close()
     })
 
+    it("refuses a GitHub account whose primary address is unverified at the callback: the app is never asked to sign in or link it", async () => {
+        const { moduleRef, seen, doors } = await boot({ providers: [github(GITHUB)] })
+        const begin = exchange({})
+        await doors.beginProvider(GITHUB_PROVIDER_ID, begin.exchange)
+        const handle = new URL(begin.res.headers.get("location") ?? "").searchParams.get("state") ?? ""
+        const cookie = must(begin.res.cookies.find((entry) => entry.name === "auth_github_state"))
+        const strategy = must(moduleRef.get<ReadonlyMap<string, ProviderEntry>>(AUTH_PROVIDERS).get(GITHUB_PROVIDER_ID)).strategy as unknown as Record<string, unknown>
+        Object.assign(strategy._oauth2 as object, {
+            getOAuthAccessToken: (_code: string, _params: unknown, done: (error: unknown, access: string, refresh: string, results: object) => void) => {
+                done(null, "a", "", {})
+            },
+            get: (url: string, _token: string, done: (error: unknown, body?: string) => void) => {
+                const emails = [{ email: "primary@example.test", primary: true, verified: false }, { email: "other@example.test", primary: false, verified: true }]
+                done(null, JSON.stringify(url.endsWith("/emails") ? emails : { id: 4242, login: "octo", email: "primary@example.test" }))
+            },
+        })
+        const callback = exchange({ query: { code: "c", state: handle }, cookie: `auth_github_state=${cookie.value}` })
+        const redirect = await doors.completeProvider(GITHUB_PROVIDER_ID, callback.exchange)
+        assert.equal(redirect.url, "https://app.example.test/sign-in?auth=error")
+        assert.deepEqual(seen, [])
+        assert.equal(callback.res.cookies.some((entry) => entry.name === "auth_refresh" && entry.value !== ""), false)
+        await moduleRef.close()
+    })
+
     it("sends a GitHub sign-in back to the sign-in page when the app has no signInWithProvider", async () => {
         const { moduleRef, doors } = await boot({ providers: [github(GITHUB)] }, false)
         const begin = exchange({})
@@ -277,8 +301,8 @@ describe("sign-in providers: the module runs each one", () => {
             getOAuthAccessToken: (_code: string, _params: unknown, done: (error: unknown, access: string, refresh: string, results: object) => void) => {
                 done(null, "a", "", {})
             },
-            get: (_url: string, _token: string, done: (error: unknown, body?: string) => void) => {
-                done(null, JSON.stringify({ id: 1, login: "x" }))
+            get: (url: string, _token: string, done: (error: unknown, body?: string) => void) => {
+                done(null, JSON.stringify(url.endsWith("/emails") ? [{ email: "x@example.test", primary: true, verified: true }] : { id: 1, login: "x" }))
             },
         })
         const redirect = await doors.completeProvider(GITHUB_PROVIDER_ID, exchange({ query: { code: "c", state: handle }, cookie: `auth_github_state=${cookie.value}` }).exchange)

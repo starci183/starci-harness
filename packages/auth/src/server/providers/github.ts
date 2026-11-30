@@ -46,25 +46,28 @@ export interface GitHubRawProfile {
 
 const text = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null)
 
-/** The address to trust: the primary verified one, else any verified one, else the public profile address (unverified). */
-const addressOf = (user: Readonly<Record<string, unknown>>, emails: unknown): { readonly email: string | null; readonly verified: boolean } => {
+/** The primary address of `GET /user/emails`, only when GitHub has verified it; any other address (a verified secondary one, the public profile one) is never trusted. */
+const primaryVerifiedOf = (emails: unknown): string | null => {
     const listed = Array.isArray(emails) ? emails.filter(isPlainRecord) : []
-    const verified = listed.filter((entry) => entry.verified === true && text(entry.email) !== null)
-    const chosen = verified.find((entry) => entry.primary === true) ?? verified[0]
-    if (chosen !== undefined) return { email: text(chosen.email), verified: true }
-    return { email: text(user.email), verified: false }
+    const chosen = listed.find((entry) => entry.primary === true && entry.verified === true && text(entry.email) !== null)
+    return chosen === undefined ? null : text(chosen.email)
 }
 
-/** The facts the app needs from GitHub: the numeric account id is the subject (a login can be renamed and reused), the primary verified address, the name and the avatar. */
+/**
+ * The facts the app needs from GitHub: the numeric account id is the subject (a login can be renamed and reused), the primary address GitHub
+ * has verified, the name (else the login) and the avatar. GitHub is plain OAuth 2.0, so the address is the only proof of who the person is
+ * beside the id: an account without a verified primary address is refused, and the app never signs in or links on an unverified one.
+ */
 export const githubProfileOf = (raw: GitHubRawProfile): ProviderProfile => {
     const user = raw.user
     if (!isPlainRecord(user) || typeof user.id !== "number" || !Number.isSafeInteger(user.id) || user.id <= 0) throw new AuthError(AUTH_ERROR_CODES.ProviderRejected, { context: { provider: GITHUB_PROVIDER_ID } })
-    const address = addressOf(user, raw.emails)
+    const email = primaryVerifiedOf(raw.emails)
+    if (email === null) throw new AuthError(AUTH_ERROR_CODES.ProviderRejected, { context: { provider: GITHUB_PROVIDER_ID, reason: "no verified primary address" } })
     return {
         provider: GITHUB_PROVIDER_ID,
         subject: String(user.id),
-        email: address.email,
-        emailVerified: address.verified,
+        email,
+        emailVerified: true,
         name: text(user.name) ?? text(user.login),
         picture: text(user.avatar_url),
     }
