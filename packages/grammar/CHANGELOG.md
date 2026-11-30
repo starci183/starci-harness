@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.19 - 2026-11-30
+
+- Changed (the owner on NIVO /agents, 2026-11-30: "sao có lỗi x nhỏ vậy? circleX nhỏ thế à? ... heroicons có sẵn mà"): `InlineStatus` (A) draws a Heroicons 24 outline glyph (vendored from @heroicons/react 2.2.0, `core/leaf/Icon/heroicons.tsx`) at 16px beside its words and 20px inside a list row, in the state's 800 ink on no plate, instead of the 1em circles: x-circle error, check-circle done, arrow-path turning while running (still under reduced motion), clock needs you, pause-circle pending, no-symbol expired, stop-circle stopped, question-mark-circle ask, minus-circle at rest (neutral grey). This replaces, for the inline mark, the three status glyphs of 2026-11-22.
+- Added: `InlineStatus state` takes every run state of the subject tile (`InlineStatusState` = `MarkState | TileActivity`) and maps a step-mark state through `MARK_STATE_ACTIVITY`, so tile, chip and mark agree; its tone is `TILE_ACTIVITY_LOOK`'s (running is now info blue, waiting warning, skipped and not run neutral). `RUN_STATE_GLYPH` exports the map. The (B) step tiles, Timeline, Stepper and their glyphs are unchanged.
+- Story `Status marks/Subject tile`: InlineStatus of every run state, alone and inside list rows. No codemod needed.
+
 ## 0.64.18 - 2026-11-30
 
 - Changed (owner decision 2026-11-30, full white): Grammar stands on ONE white ground. The page token `--background` is now `--surface` in both shipped themes and both modes (Core light was `oklch(97.02% ...)`, Core dark `oklch(12% ...)`; Offset Pop light `#fff8ef`, dark `#17121d`), and Offset Pop's light `--surface` is pure `#ffffff` (was `#fffdf9`); the DNA `canvas` values follow. Every page, pane, rail, card well, board column and chat thread is that one ground; regions are told apart by hairline dividers and spacing, never by a tinted ground with white surfaces on it. `--surface-secondary` stays the neutral hover and pressed fill and the fill of small marks, never a region's ground. An app with its own theme that sets `--background` to a tint sets it to its `--surface` to match.

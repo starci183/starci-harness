@@ -5250,7 +5250,7 @@
     /*
      * TEXT-SIZED GLYPHS (owner 2026-11-23): a caret (a Disclosure or Accordion chevron, the "goes somewhere" cue of a figure or a pressable
      * row, a Select trigger caret, a submenu caret, the fold caret of a tab strip, an Alert's row chevron, a schedule group's chevron), a
-     * breadcrumb separator, a message receipt and a status mark (InlineStatus: its glyph BEFORE the word) are 1em of the text beside them, at any
+     * breadcrumb separator, and a message receipt are 1em of the text beside them, at any
      * size, in that text's colour, centred on its line. Every other icon beside words is the 14/16 pair. One rule sizes all of them: Icon `text`, and the vendor slots Grammar does not draw through Icon. `!important`:
      * the vendor sizes its own indicators (size-3, size-4) and some consumers load its sheet unlayered.
      */
@@ -5263,9 +5263,7 @@
         .starci-core-tabs-more-caret,
         .starci-core-alert-chevron,
         .starci-core-schedule-group-chevron,
-        .starci-core-breadcrumbs-list [data-slot="breadcrumbs-separator"],
-        .starci-core-inline-status .starci-core-inline-status-glyph,
-        .starci-core-inline-status .starci-core-inline-status-spinner
+        .starci-core-breadcrumbs-list [data-slot="breadcrumbs-separator"]
     ),
     :is(.starci-core-disclosure-indicator, .starci-core-generic-accordion-indicator, .starci-core-select-indicator, [data-slot="submenu-indicator"], .starci-core-breadcrumbs-list [data-slot="breadcrumbs-separator"]) > svg {
         flex: none;
@@ -5660,6 +5658,24 @@
     .starci-core-inline-status[data-tone="accent"] { color: var(--accent-soft-foreground); }
     .starci-core-inline-status[data-tone="warning"] { color: var(--warning-soft-foreground); }
     .starci-core-inline-status[data-tone="danger"] { color: var(--danger-soft-foreground); }
+    .starci-core-inline-status[data-tone="pink"] { color: var(--grammar-pink-soft-foreground); }
+    .starci-core-inline-status[data-tone="neutral"] { color: var(--default-soft-foreground); }
+
+    /*
+     * The run-state glyph (0.64.19, owner 2026-11-30 "sao có lỗi x nhỏ vậy?"): a Heroicons outline glyph at 16 beside its words, at 20 inside a
+     * list row (its rows are 44 and taller), in the words' ink, never 1em of the text. Running turns (`.starci-core-status-spin`, still under
+     * reduced motion).
+     */
+    .starci-core-inline-status .starci-core-inline-status-glyph {
+        flex: none;
+        width: var(--grammar-icon-control);
+        height: var(--grammar-icon-control);
+    }
+
+    .starci-core-list-row .starci-core-inline-status .starci-core-inline-status-glyph {
+        width: var(--grammar-icon-row);
+        height: var(--grammar-icon-row);
+    }
     /* In a 12px line (a caption, a group label, a badge, code) the mark takes that line's size. */
     :is(.starci-type-caption, .starci-type-label-group, .starci-type-badge, .starci-type-code, [data-component="Badge"]) .starci-core-inline-status {
         font-size: inherit;
