@@ -703,7 +703,7 @@
         gap: var(--grammar-inline-gap);
         padding: var(--grammar-inset);
         color: var(--foreground);
-        cursor: var(--cursor-interactive, pointer);
+        cursor: pointer;
     }
 
     [data-grammar-radio-appearance="rows"] .starci-core-choice-row + .starci-core-choice-row {
