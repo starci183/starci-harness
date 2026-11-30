@@ -44,7 +44,7 @@ concurrency:
 jobs:
   plan:
     timeout-minutes: 10
-    runs-on: ubuntu-latest
+    runs-on: {{ciRunsOn}}
     permissions:
       contents: read
       actions: read
@@ -96,7 +96,7 @@ jobs:
     needs: plan
     if: ${{ needs.plan.outputs.checks == 'true' }}
     timeout-minutes: {{timeoutFast}}
-    runs-on: ubuntu-latest
+    runs-on: {{ciRunsOn}}
     steps:
 {{> app/ci-workflows/install-steps.yml}}
       - name: production dependency audit
@@ -117,7 +117,7 @@ jobs:
     needs: plan
     if: ${{ needs.plan.outputs.checks == 'true'{{offLint}} }}
     timeout-minutes: {{timeoutLint}}
-    runs-on: ubuntu-latest
+    runs-on: {{ciRunsOn}}
     strategy:
       fail-fast: false
       matrix:
@@ -131,7 +131,7 @@ jobs:
     needs: plan
     if: ${{ needs.plan.outputs.checks == 'true'{{offTest}} }}
     timeout-minutes: {{timeoutTest}}
-    runs-on: ubuntu-latest
+    runs-on: {{ciRunsOn}}
     strategy:
       fail-fast: false
       matrix:
@@ -155,7 +155,7 @@ jobs:
   coverage:
     needs: [plan, test]
 {{coverageIf}}    timeout-minutes: {{timeoutCoverage}}
-    runs-on: ubuntu-latest
+    runs-on: {{ciRunsOn}}
     # Codecov OIDC authentication requires a job-scoped identity token.
     permissions:
       contents: read
@@ -183,7 +183,7 @@ jobs:
     needs: plan
     if: ${{ needs.plan.outputs.checks == 'true' }}
     timeout-minutes: {{timeoutBuild}}
-    runs-on: ubuntu-latest
+    runs-on: {{ciRunsOn}}
     steps:
 {{> app/ci-workflows/install-steps.yml}}
       - name: build be
@@ -211,7 +211,7 @@ jobs:
     needs: [plan, fast, lint, test, coverage, build, images{{verdictSonarNeed}}]
     if: ${{ always() }}
     timeout-minutes: 5
-    runs-on: ubuntu-latest
+    runs-on: {{ciRunsOn}}
     permissions: {}
     steps:
       - name: verdict

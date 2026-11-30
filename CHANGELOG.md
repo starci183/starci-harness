@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.214 - 2026-11-30
+
+- Pre-beta: this train releases @starci/hfs 6.17.26 (`ci.runner` of the stack declaration: the managed workflows of an app run on the GitHub-hosted image, on the app's own runner, or on the one the repository variable STARCI_CI_RUNNER names as each run starts; contexts/project/cicd.md "The runner").
+
 ## 1.1.0-alpha.213 - 2026-11-30
 
 - Changed: the CLI requires @starci/hfs@6.17.25, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).

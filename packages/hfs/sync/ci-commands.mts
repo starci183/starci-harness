@@ -6,6 +6,7 @@ import { ENTITY_LIST } from '../db/entity-list.mjs';
 import { idleJobs, isBranchPattern, readBranchProfiles, readGateDeclarations, type BranchProfiles, type ProfileGate } from '../runtime/scripts/lib/stack-declaration.mjs';
 import { sideDeclared } from '../runtime/scripts/hfs/project-sides.mjs';
 import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
+import { GITHUB_RUNNER, runnerVariables, type CiRunner } from './ci-runner.mjs';
 
 // reason: the stack declaration and its quality services are YAML parsed from disk; each field is read where the CI text needs it
 type Declaration = any;
@@ -75,7 +76,7 @@ function codecovSteps(lcovReport: string, codecov: Declaration): string {
  * Sonar is required: on every full run, and on a push to a branch whose profile reports it, it consumes the test coverage and lint artifacts, and a missing
  * token fails the job with a clear refusal (custody, not a finding). The quality gate step judges on a full run only.
  */
-function sonarJob(sonar: Declaration, lcovReport: string, lcovArtifact: string, nodeMajor: string, timeout: string, scopes: readonly string[], rootPackages: boolean): string {
+function sonarJob(sonar: Declaration, lcovReport: string, lcovArtifact: string, nodeMajor: string, timeout: string, scopes: readonly string[], rootPackages: boolean, ciRunsOn: string): string {
   if (!sonar) return '';
   const condition = runsOn('sonar');
   const host = sonar.hostSecret ? `\${{ secrets.${sonar.hostSecret} }}` : sonar.provider === 'sonarcloud' ? 'https://sonarcloud.io' : `\${{ vars.${sonar.hostVar} }}`;
@@ -84,7 +85,7 @@ function sonarJob(sonar: Declaration, lcovReport: string, lcovArtifact: string, 
     '    needs: [plan, lint, coverage]',
     `    if: \${{ ${FULL_RUN} || ${reportRun('sonar')} }}`,
     `    timeout-minutes: ${timeout}`,
-    '    runs-on: ubuntu-latest',
+    `    runs-on: ${ciRunsOn}`,
     '    env:',
     `      SONAR_TOKEN: \${{ secrets.${sonar.token} }}`,
     `      SONAR_HOST_URL: ${host}`,
@@ -279,7 +280,7 @@ export function verifyShards(scopes: readonly string[], off: Partial<Record<Prof
 }
 
 /** An omitted quality declaration is the shared defaults (qualityServices of an empty declaration): required OIDC Codecov and the high production dependency audit (`starci app audit`). */
-export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'be/coverage/lcov.info', quality: Declaration = qualityServices({}), { nodeMajor = '22', app, packages = false, rootPackages = false }: { nodeMajor?: string; packages?: boolean; rootPackages?: boolean; app?: { sides: { fe: { apps: readonly { name: string }[] } } } } = {}): Record<string, string> {
+export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'be/coverage/lcov.info', quality: Declaration = qualityServices({}), { nodeMajor = '22', app, packages = false, rootPackages = false, runner = GITHUB_RUNNER }: { nodeMajor?: string; packages?: boolean; rootPackages?: boolean; /** ci.runner of the declaration (ci-runner.mts): where every job runs. */ runner?: CiRunner | undefined; app?: { sides: { fe: { apps: readonly { name: string }[] } } } } = {}): Record<string, string> {
   // The gates the app declares off (`gates` of the declaration, read once by readGateDeclarations: a refused block switches nothing off).
   const declaration = buildDeclaration(source);
   const off = readGateDeclarations(declaration).off;
@@ -304,8 +305,10 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
     : (rootPackages ? BUILD_MODULES : 'true'));
   // A refused branches block renders no profile (readBranchProfiles keeps only the sound entries; the app check names the problems).
   const profiles = readBranchProfiles(declaration);
+  const runsOnVariables = runnerVariables(runner);
   return {
     ...settings,
+    ...runsOnVariables,
     pushProfileBranches: pushProfileBranches(profiles),
     planBranchProfiles: planBranchProfiles(profiles),
     lintSides: `[${scopes.join(', ')}]`,
@@ -366,7 +369,7 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
     codecovSteps: codecovSteps(lcovReport, codecov),
     verdictSonarNeed: sonar ? ', sonar' : '',
     verdictSonarCheck: sonar ? `\n          if [[ "$CHECKS" == true && ( "$FULL" == true || "$SONAR" == report ) ]]; then expect sonar success; else expect sonar idle; fi` : '',
-    sonarJob: sonarJob(sonar, lcovReport, lcovArtifact, nodeMajor, settings.timeoutSonar as string, scopes, rootPackages),
+    sonarJob: sonarJob(sonar, lcovReport, lcovArtifact, nodeMajor, settings.timeoutSonar as string, scopes, rootPackages, runsOnVariables.ciRunsOn as string),
     lcovArtifact,
   };
 }

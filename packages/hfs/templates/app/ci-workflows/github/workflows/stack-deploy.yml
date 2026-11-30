@@ -84,7 +84,7 @@ permissions:
 jobs:
   deploy:
     if: ${{ inputs.operation != 'rollback' }}
-    runs-on: ubuntu-latest{{stackJobEnvironment}}
+    runs-on: {{ciRunsOnTrusted}}{{stackJobEnvironment}}
     timeout-minutes: 60
     permissions:
       contents: read
@@ -216,7 +216,7 @@ jobs:
 
   rollback:
     if: ${{ inputs.operation == 'rollback' }}
-    runs-on: ubuntu-latest{{stackJobEnvironment}}
+    runs-on: {{ciRunsOnTrusted}}{{stackJobEnvironment}}
     timeout-minutes: 30
     permissions:
       contents: read
