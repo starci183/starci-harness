@@ -67,7 +67,7 @@
     }
 
     /* The vendor puts `mt-4` on every option of a checkbox or radio group: the options stand on their own gap and the first one on the label's step. */
-    .starci-core-choice-group-options > .starci-core-choice {
+    :is(.starci-core-choice-group-options, .starci-core-choice-row) > .starci-core-choice {
         margin-block-start: 0 !important;
     }
 
@@ -320,6 +320,21 @@
     }
 
     /*
+     * ONE CORNER (0.64.24). Every field frame takes `--field-radius`: the box of Input and Textarea (the vendor's), and the frame of
+     * Select, SearchField, NumberField, the date fields, CopyField and ComboBox, stated here so no frame depends on the vendor's.
+     * The ComboBox group had no corner of its own (the vendor's `combo-box__input-group` draws none) and its input inherited it, so
+     * the picker stood square beside rounded fields.
+     */
+    .starci-core-combo-box-group,
+    .starci-core-search-field-group,
+    .starci-core-number-field-group,
+    .starci-core-date-group,
+    .starci-core-copy-field-group,
+    .starci-core-select-trigger {
+        border-radius: var(--field-radius);
+    }
+
+    /*
      * CopyField: the InputGroup frame is the field box (the single-line anatomy above), the value its text and the copy
      * action its Suffix. The value is truncated in the middle: the head gives way under an ellipsis, the tail (the last
      * characters, or the four a masked field shows) never does, and the text content stays whole for a screen reader.
@@ -472,6 +487,17 @@
      */
     .starci-core-combo-box-input:is(:focus, :focus-visible, [data-focused="true"], [data-focus-visible="true"]) {
         box-shadow: none;
+    }
+
+    /*
+     * ONE FOCUS LOOK (0.64.24): a focused field keeps its edge and its fill and draws the 2px field ring round its frame, the
+     * SearchField's look. The vendor's Input, Textarea and ComboBox input also turned their edge to `--field-border-focus` and their
+     * fill to `--field-focus`, so those fields wore a thicker, coloured box than a focused search. An invalid field keeps its danger
+     * edge. `!important`: the vendor sets both in its own focus rules, and the sheets load in either order.
+     */
+    :is(.starci-core-input-field, .starci-core-combo-box-input, .starci-core-textarea-control):is(:focus, [data-focused="true"]):not([data-invalid="true"], [aria-invalid="true"]) {
+        border-color: var(--field-border) !important;
+        background-color: var(--field-background) !important;
     }
 
     .starci-core-combo-box-group:focus-within {
@@ -645,32 +671,107 @@
         box-shadow: inset 0 0 0 var(--grammar-ring-width) var(--grammar-choice-ring, var(--muted));
     }
 
-    /* RadioGroup appearance="rows": every option its own row on the field ground, the chosen one on the accent soft pair. */
-    /* The plate hooks (styles.css "THE PLATE HOOKS") paint these rows. */
+    /*
+     * THE GROUPED CARD: RadioGroup appearance="rows" (the default once an option carries a description or a reveal). The options stand in ONE
+     * bordered card, on the section's left edge at the full content width (never centred, never a floating card per option), the rows divided by
+     * full-bleed seams (`--grammar-seam-width` in `--separator`: a hairline in Core, the ink line in Offset Pop). A row is the radio at the start,
+     * the label (foreground 14, weight 400; 500 once selected) and the muted 12 description under it, the whole row pressable. The selected row is
+     * QUIET: the radio's dot and the label's weight say which; no fill, no coloured or thicker edge (DNA-COMMON-RADIO-ROW-SELECTED-QUIET). Keyboard
+     * focus draws the field ring inside the row. A selected option's reveal stands under its description, on the label's edge, filling the row.
+     */
+    [data-grammar-radio-appearance="rows"] {
+        --starci-core-choice-indent: calc(1rem + var(--grammar-inline-gap));
+        inline-size: 100%;
+    }
+
+    [data-grammar-radio-appearance="rows"] > .starci-core-choice-group-options {
+        box-sizing: border-box;
+        inline-size: 100%;
+        align-self: stretch;
+        gap: 0;
+        border: var(--grammar-border-edge);
+        border-radius: var(--grammar-radius-lg);
+        background: transparent;
+        overflow: clip;
+    }
+
+    [data-grammar-radio-appearance="rows"] .starci-core-choice-row {
+        display: flex;
+        box-sizing: border-box;
+        min-inline-size: 0;
+        flex-direction: column;
+        gap: var(--grammar-inline-gap);
+        padding: var(--grammar-inset);
+        color: var(--foreground);
+        cursor: var(--cursor-interactive, pointer);
+    }
+
+    [data-grammar-radio-appearance="rows"] .starci-core-choice-row + .starci-core-choice-row {
+        border-block-start: var(--grammar-seam-width) solid var(--separator);
+    }
+
+    [data-grammar-radio-appearance="rows"] .starci-core-choice-row[data-disabled="true"] { cursor: default; }
+
+    /* The keyboard ring is the row's, inset so the card's edge and seams never move; the control keeps no ring of its own. */
+    [data-grammar-radio-appearance="rows"] .starci-core-choice-row:has([data-slot="radio-content"][data-focus-visible="true"]) {
+        box-shadow: inset 0 0 0 var(--starci-core-field-ring-width, var(--grammar-ring-width)) var(--starci-core-field-ring, var(--focus));
+    }
+
+    [data-grammar-radio-appearance="rows"] .starci-core-choice-row:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+    [data-grammar-radio-appearance="rows"] .starci-core-choice-row:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+
+    /* !important: the vendor rings the control in its own focus rule; in the card the row carries the one ring. */
+    [data-grammar-radio-appearance="rows"] .starci-core-radio[data-selected="true"] [data-slot="radio-content"][data-focus-visible="true"] [data-grammar-choice-control="radio"] {
+        box-shadow: none !important;
+    }
+
+    [data-grammar-radio-appearance="rows"] .starci-core-radio:not([data-selected]) [data-slot="radio-content"][data-focus-visible="true"] [data-grammar-choice-control="radio"] {
+        box-shadow: inset 0 0 0 var(--grammar-ring-width) var(--grammar-choice-ring, var(--muted)) !important;
+    }
+
     [data-grammar-radio-appearance="rows"] .starci-core-radio {
         box-sizing: border-box;
         inline-size: 100%;
-        padding: var(--grammar-inset);
-        border: var(--starci-core-plate-border, 0);
-        border-radius: var(--field-radius);
-        background: var(--starci-core-plate, var(--surface-secondary));
+        min-inline-size: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+    }
+
+    [data-grammar-radio-appearance="rows"] .starci-core-radio > .starci-core-choice-content { inline-size: 100%; align-items: flex-start; }
+    [data-grammar-radio-appearance="rows"] .starci-core-radio [data-grammar-choice-control="radio"] { margin-block-start: calc((var(--grammar-leading-md) - 1rem) / 2); }
+
+    [data-grammar-radio-appearance="rows"] .starci-core-radio .starci-core-choice-content [data-grammar-field-label] {
         color: var(--foreground);
+        font-size: var(--grammar-text-md);
+        font-weight: var(--grammar-weight-regular);
+        line-height: var(--grammar-leading-md);
     }
 
-    /*
-     * The chosen row is QUIET: the radio dot says which; the row keeps the unselected edge's width
-     * and style, coloured at most the 1px accent border token, never a dark or thicker outline.
-     * Keyboard focus keeps the standard focus ring, apart from selection.
-     */
-    [data-grammar-radio-appearance="rows"] .starci-core-radio[data-selected="true"] {
-        border: var(--starci-core-plate-border, 0);
-        border-color: var(--accent-border);
-        background: var(--starci-core-plate-selected, var(--accent-soft));
-        color: var(--starci-core-plate-selected-foreground, var(--accent-soft-foreground));
+    [data-grammar-radio-appearance="rows"] .starci-core-radio[data-selected="true"] .starci-core-choice-content [data-grammar-field-label] {
+        font-weight: var(--grammar-weight-medium);
     }
 
-    [data-grammar-radio-appearance="rows"] .starci-core-radio [data-slot="description"] { color: var(--muted); font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
-    [data-grammar-radio-appearance="rows"] .starci-core-choice-group-options { gap: var(--grammar-inline-gap); }
+    [data-grammar-radio-appearance="rows"] .starci-core-radio > [data-slot="description"] {
+        padding-inline-start: var(--starci-core-choice-indent);
+        color: var(--muted);
+        font-size: var(--grammar-text-xs);
+        line-height: var(--grammar-leading-xs);
+    }
+
+    /* The reveal: on the label's edge, the row's width less the indent; a field inside it fills it (never a floating box of its own width). */
+    .starci-core-choice-reveal {
+        display: flex;
+        box-sizing: border-box;
+        min-inline-size: 0;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+        padding-inline-start: var(--starci-core-choice-indent, 0);
+        cursor: auto;
+    }
+
+    .starci-core-choice-reveal > * { inline-size: 100%; min-inline-size: 0; max-inline-size: none; }
 
     .starci-core-choice-group-options {
         display: flex;
