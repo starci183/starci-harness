@@ -270,6 +270,118 @@ export const RadioGroup: Story = {
   ),
 };
 
+const members: ReadonlyArray<G.ListOption> = [
+  { id: 'lan', label: 'Nguyễn Thị Lan' },
+  { id: 'minh', label: 'Trần Văn Minh' },
+  { id: 'hoa', label: 'Đỗ Thị Hoa' },
+  { id: 'an', label: 'Lê Văn An' },
+];
+
+/** The settings shape of the grouped card: "who may use the agent", the second row revealing a people picker and the chosen people. */
+const WhoMayUse = ({ initial }: { readonly initial: 'all' | 'picked' }) => {
+  const [who, setWho] = useState<string>(initial);
+  const [chosen, setChosen] = useState<ReadonlyArray<string>>(['lan']);
+  const [typed, setTyped] = useState('');
+  const left = members.filter((member) => !chosen.includes(member.id));
+  return (
+    <G.Section title="Ai được dùng agent" caption="Người không được dùng sẽ không thấy agent trong danh sách." headingLevel={2}>
+      <G.Stack gap="row" measure="form">
+        <G.RadioGroup
+          label="Ai được dùng agent"
+          isLabelHidden
+          value={who}
+          onValueChange={setWho}
+          options={[
+            { value: 'all', label: 'Cả nhóm', description: 'Mọi thành viên của nhóm đều giao việc được cho agent.' },
+            {
+              value: 'picked',
+              label: 'Chỉ những người chọn',
+              description: 'Chỉ những người bạn thêm dưới đây; người phụ trách luôn dùng được.',
+              reveal: (
+                <>
+                  <G.ComboBox
+                    label="Thêm người được dùng"
+                    placeholder="Tìm thành viên"
+                    options={left}
+                    value={null}
+                    inputValue={typed}
+                    onInputChange={setTyped}
+                    onValueChange={(id) => {
+                      if (id === null) return;
+                      setChosen((now) => [...now, id]);
+                      setTyped('');
+                    }}
+                    emptyState="Không còn ai để thêm"
+                  />
+                  <G.TagGroup
+                    label="Người được dùng"
+                    removeLabel={(name: string) => `Bỏ ${name}`}
+                    items={members.filter((member) => chosen.includes(member.id)).map((member) => ({ id: member.id, label: member.label }))}
+                    onRemove={(ids: ReadonlyArray<string>) => setChosen((now) => now.filter((id) => !ids.includes(id)))}
+                  />
+                </>
+              ),
+            },
+          ]}
+        />
+      </G.Stack>
+    </G.Section>
+  );
+};
+
+/**
+ * THE GROUPED CARD (RadioGroup appearance="rows", the default once an option has a description): one bordered card on the section title's
+ * edge, hairline seams, the radio, the label (500 when selected) and the muted description per row; the selected row is shown by the dot and
+ * the weight alone. A selected option's `reveal` stands under its description (here a people picker); an unselected row stays compact.
+ * Arrow keys move the selection, the whole row is pressable, the focus ring is the row's.
+ */
+export const RadioGroupGroupedCard: Story = {
+  render: () => (
+    <Matrix maxWidth={720}>
+      <State label="Settings: the first row selected (compact)" direction="column">
+        <WhoMayUse initial="all" />
+      </State>
+      <State label="Settings: the revealing row selected" direction="column">
+        <WhoMayUse initial="picked" />
+      </State>
+      <State label="Where work is sent (no reveal)" direction="column">
+        <G.Section title="Gửi việc vào đâu" headingLevel={2}>
+          <G.RadioGroup
+            label="Gửi việc vào đâu"
+            isLabelHidden
+            defaultValue="room"
+            options={[
+              { value: 'room', label: 'Phòng giao việc của agent', description: 'Mọi việc vào một phòng chung, ai trong nhóm cũng thấy.' },
+              { value: 'owner', label: 'Tin nhắn riêng cho người phụ trách', description: 'Chỉ người phụ trách nhận và trả lời.' },
+              { value: 'none', label: 'Không gửi', description: 'Việc chỉ nằm trong danh sách của agent.', isDisabled: true },
+            ]}
+          />
+        </G.Section>
+      </State>
+      <State label="Loading" direction="column">
+        <G.RadioGroup label="Gửi việc vào đâu" isLoading options={[{ value: 'a', label: 'Cả nhóm', description: 'Mọi thành viên' }, { value: 'b', label: 'Chỉ những người chọn', description: 'Người bạn thêm' }]} />
+      </State>
+    </Matrix>
+  ),
+};
+
+/** Every field frame shares one corner (`--field-radius`) and one focus look (the field ring, the edge and fill unchanged): tab through them. */
+export const FieldsOneCornerOneRing: Story = {
+  render: () => (
+    <Matrix maxWidth={formColumn}>
+      <State label="Each field kind, one corner" direction="column">
+        <G.Input id="corner-name" name="name" label="Input" placeholder="Name" />
+        <G.SearchField label="SearchField" placeholder="Search" />
+        <G.ComboBox label="ComboBox" placeholder="Tìm thành viên" options={members} />
+        <G.Select label="Select" options={planOptions} defaultValue="starter" />
+        <G.NumberField label="NumberField" defaultValue={3} />
+        <G.DatePicker label="DatePicker" />
+        <G.Textarea label="Textarea" rows={2} />
+      </State>
+    </Matrix>
+  ),
+};
+
 export const Switch: Story = {
   render: () => (
     <Matrix>

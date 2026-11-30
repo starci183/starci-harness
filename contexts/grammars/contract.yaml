@@ -1346,8 +1346,8 @@ mustKeep:
       followUp: "Offset Pop radio control draws no ring (box-shadow none) at rest"
     - id: DNA-COMMON-RADIO-ROW-SELECTED-QUIET
       role: input
-      law: "A chosen RadioGroup row is quiet: the radio dot says which; the row keeps its unselected edge's width, coloured at most --accent-border, never a dark or thicker outline; focus keeps the standard ring."
-      measure: { kind: style, select: '[data-grammar-radio-appearance="rows"] .starci-core-radio[data-selected="true"]', metric: border-color, op: "=", value: { token: --accent-border } }
+      law: "RadioGroup appearance=rows is ONE bordered card with seams between its rows, on the section title's edge; a chosen row is quiet: the radio dot and the 500 label say which, with no fill and no edge of its own; keyboard focus rings the row."
+      measure: { kind: style, select: '[data-grammar-radio-appearance="rows"] .starci-core-choice-row[data-selected="true"]', checks: [{ metric: border-left-width, op: "=", value: 0px }, { metric: background-color, op: "=", value: "rgba(0, 0, 0, 0)" }] }
       owner: ui/components/field.md
     - id: DNA-COMMON-NAV-BADGE-TONE
       role: shell
