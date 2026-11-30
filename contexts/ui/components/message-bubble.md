@@ -10,7 +10,7 @@ Show one message of a conversation. Every conversation is `MessageBubble` messag
 Every chat (team chat, an agent's chat, an inbox customer thread, the assistant) draws the same three faces (`DNA-COMMON-CHAT-SURFACES`,
 `DNA-COMMON-CHAT-INCOMING-FLAT`, `DNA-COMMON-CHAT-OUTGOING-ACCENT`):
 
-- **the thread** is the page tone `--background`, never white: the `ChatFrame` thread paints it and meets the header line above and the
+- **the thread** stands on the one white ground (`--background`, which is `--surface`; [presentation](../presentation.md) "One white ground"): the `ChatFrame` thread paints it and meets the header line above and the
   footer line below edge to edge;
 - **a message of someone else** (`MessageBubble` incoming, every `MessageCard`) has ONE look on every host, in every measure and content kind
   (text, card): the `--surface` fill, `--foreground` words, the 1px edge line, no shadow; a message is never a card, and no surface (a thread, a drawer

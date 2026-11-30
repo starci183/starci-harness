@@ -1,6 +1,6 @@
 # core
 
-`core` is the product and workspace grammar: a quiet neutral page, white surfaces, one violet accent. It keeps
+`core` is the product and workspace grammar: one white ground, one violet accent. It keeps
 HeroUI's paint and arrangement (`parity: strict`) and expresses itself almost entirely through the token roles,
 so it is the closest grammar to the vendor and the reference the contract is checked against.
 
@@ -18,8 +18,8 @@ scoped rules `src/core/styles.css`, root `CoreGrammarRoot` (`src/core/index.ts`)
   pairing) reads `--accent-soft-foreground` instead; a text Link is the exception, the exact brand `--accent` underlined. `--accent-soft` is the selected tint that both that foreground and
   `muted` stay legible on. Every pair the default palette combines clears AA in light and dark; an app that sets its
   own tokens owns its contrast.
-- **Neutral page, white surfaces.** The canvas is a near-white neutral and surfaces are white, so content and
-  the one accent carry the page; status hues appear only for settled facts. Dark is its own palette, not an
+- **One white ground.** The canvas and the surfaces are one white (full white), regions split by hairlines and
+  spacing, so content and the one accent carry the page; status hues appear only for settled facts. Dark is its own palette, not an
   inversion.
 - **One edge.** A card is an object, and every card is white at the surface radius with a 1px `--border` edge and no shadow
   on every ground ([ui/presentation](../ui/presentation.md#boundary) BOUNDARY-6); collections stand flat. Captions and titles stay

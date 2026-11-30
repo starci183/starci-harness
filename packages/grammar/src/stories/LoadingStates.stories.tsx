@@ -233,7 +233,7 @@ export const PaneSectionStates: Story = {
     render: () => (
         <div style={{ blockSize: "30rem" }}>
             <G.PaneGrid label="Three bands" areas={["a b c"]} rows={["fill"]}>
-                <G.Pane area="a" surface>
+                <G.Pane area="a" content="full">
                     <G.PaneSection isLoading>
                         <G.Section kind="list" title="Members" count={3} items={placeholderRows} empty={emptyLine} />
                     </G.PaneSection>
@@ -243,7 +243,7 @@ export const PaneSectionStates: Story = {
                         <G.Section kind="list" title="Members" count={3} items={rows} empty={emptyLine} />
                     </G.PaneSection>
                 </G.Pane>
-                <G.Pane area="c" surface>
+                <G.Pane area="c" content="full">
                     <G.PaneSection error={failure}>
                         <G.Section kind="list" title="Members" count={3} items={rows} empty={emptyLine} />
                     </G.PaneSection>

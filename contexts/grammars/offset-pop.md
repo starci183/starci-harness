@@ -1,6 +1,6 @@
 # offset-pop
 
-`offset-pop` is the playful, mobile-first grammar for consumer and learning apps: a cream canvas, objects drawn
+`offset-pop` is the playful, mobile-first grammar for consumer and learning apps: one white ground, objects drawn
 like stickers (an ink outline and a hard offset shadow), one pink for the decision. It re-skins HeroUI's paint
 inside its scope (`parity: custom`) and keeps every vendor anatomy, role and behaviour, and every Common size,
 spacing and arrangement: it changes how things look, never where they are or how big.
@@ -21,7 +21,7 @@ this file says why.
   flat. No meaning rides on it, and reduced motion removes the travel.
 - **One pink, as a fill and a ring (O-2).** Pink fills the decision a view asks for, a checked or current state
   inside a control, a real measurement, and the focus ring. Pink is never text: as text it fails contrast on the
-  cream, so every accent word reads the deeper `--accent-soft-foreground`. The label on pink is ink, because white on this pink
+  white ground, so every accent word reads the deeper `--accent-soft-foreground`. The label on pink is ink, because white on this pink
   fails AA and ink passes; the same holds for the critical red. Because one hue marks action, selection, current
   and focus, each keeps a second, non-colour carrier: a fill on the action, an outline for focus, a leading edge
   for selection, an underline or raised pill for current.
@@ -31,7 +31,7 @@ this file says why.
 - **Shadow geometry is one group (O-3).** Offset, outline width and inks are the DNA `offset` group; the press
   vector and every smaller shadow derive from it, and a narrow viewport shrinks the offset and the surface radius
   through the same tokens, never through literals.
-- **Real dark.** Plum-black canvas, cream ink for outlines and text, a near-black shadow ink so the offset still
+- **Real dark.** One plum ground (the canvas is the surface, as in light), cream ink for outlines and text, a near-black shadow ink so the offset still
   reads, a lighter `--accent-soft-foreground`. Forced colours drop every shadow, keep the outline and turn pink into Highlight.
 - **Voice in type.** The display heading is heavy and tight; sizes and ranks stay Common's.
 
@@ -42,7 +42,7 @@ this file says why.
 | Card | Sticker (O-1); surface radius larger than core's, smaller on narrow viewports |
 | Button | Every variant outlined with a small offset and heavy label; press travel; commit is the view's one pink fill with ink text |
 | Tabs | Underline in pink with the current label in `--accent-soft-foreground` |
-| Chip | Badge as palette tint with ink text, the `muted` Badge with a dashed edge; Badge isDot a heavy-weight pill and every dot ringed in ink so it reads on cream |
+| Chip | Badge as palette tint with ink text, the `muted` Badge with a dashed edge; Badge isDot a heavy-weight pill and every dot ringed in ink so it reads on the white ground |
 | Input | Ink-outlined box on the surface at the control radius; focus is the hard offset shadow (critical when invalid) over a transparent outline that forced colours turn into a Highlight ring |
 | Select | As Input; options as List rows |
 | CopyField | As a read-only field: the ink-outlined box dashed on the secondary surface; focus on the value is the hard offset shadow; the in-field action as Input's |

@@ -62,7 +62,7 @@ const useFollowNewest = (scrollRef: Ref<HTMLDivElement> | undefined) => {
 
 /**
  * The one chat frame, on any host (a `Pane content="chat"` of a PaneGrid, a `Drawer` body, a page `Section`): the header zone (who the reader talks to), one 1px
- * full-width line, the thread (the only scroller, on `--background`, opening at the newest message and following new ones while the reader is at the foot), one
+ * full-width line, the thread (the only scroller, on the one white ground, opening at the newest message and following new ones while the reader is at the foot), one
  * 1px full-width line, then the footer zone (omitted with its line when `footer` is omitted). Nothing else in the frame draws a divider. The frame fills the
  * height its host gives it.
  */
@@ -89,7 +89,6 @@ export const ChatFrame = ({ label, header, children: messages, empty, footer, sc
                     data-grammar-loading-region={isLoading ? "true" : undefined}
                     isScrollable
                     role="log"
-                    tone="background"
                     ref={threadRef}
                 >
                     <div className="starci-core-chat-frame-thread-content" data-grammar-chat-empty={isEmpty ? "true" : undefined}>{content}</div>

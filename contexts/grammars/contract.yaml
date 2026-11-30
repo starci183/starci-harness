@@ -407,7 +407,7 @@ roles:
       breakpoint: [base, medium, wide]
     sizes: { fills: "its host's block and inline size" }
     states: [drawer-open, head-loading]
-    grammarMayChange: ["nothing: the grid, the dividers, the surface ground, the pane inset and the drawer are Common's"]
+    grammarMayChange: ["nothing: the grid, the dividers, the one white ground, the pane inset and the drawer are Common's"]
     dna: [DNA-COMMON-PANE-HEADER-TOUCH-HEIGHT, DNA-COMMON-PANE-DRAWER-SPACING, DNA-COMMON-PANE-DRAWER-SECTION-GAP, DNA-COMMON-PANE-SCROLL-ALIGN, DNA-COMMON-PANE-SCROLL-ALIGN-END, DNA-COMMON-PANE-SECTION-RULE, DNA-COMMON-CHAT-SURFACES, DNA-COMMON-CHAT-INCOMING-FLAT, DNA-COMMON-CHAT-OUTGOING-ACCENT, DNA-COMMON-CHAT-SKELETON-SOFT, DNA-COMMON-PANE-FOOTER-NO-BAND, DNA-COMMON-CHAT-FRAME, DNA-COMMON-CHAT-FRAME-SCROLL, DNA-COMMON-CHAT-EMPTY-CENTRED]
     lint: [starci-grammar/pane-grid-children, starci-grammar/pane-children, starci-grammar/no-pane-section-padding, starci-grammar/pane-grid-page, starci-fe/no-hand-built-panes]
 
@@ -1826,12 +1826,12 @@ mustKeep:
       owner: contract roles.motion
     - id: DNA-COMMON-CHAT-SURFACES
       role: pane-grid
-      law: "Every chat thread (the ChatFrame thread: team chat, an agent's chat, an inbox thread, the assistant) is the page tone --background, never the white surface; it meets the header line above and the footer line below edge to edge."
+      law: "Every chat thread (the ChatFrame thread: team chat, an agent's chat, an inbox thread, the assistant) stands on the one white ground --background (which is --surface); it meets the header line above and the footer line below edge to edge."
       measure: { kind: style, select: '.starci-core-chat-frame-thread', checks: [{ metric: background-color, op: "=", value: { token: --background } }] }
       owner: ui/components/message-bubble.md
     - id: DNA-COMMON-CHAT-INCOMING-FLAT
       role: pane-grid
-      law: "A message of someone else (MessageBubble incoming, MessageCard) has one look on every host, in every measure and every content kind: the --surface fill, --foreground words, the 1px edge line, no shadow (a message is never a card), so it reads on a white host as on the page tone. No surface changes it, and an app never restyles it."
+      law: "A message of someone else (MessageBubble incoming, MessageCard) has one look on every host, in every measure and every content kind: the --surface fill, --foreground words, the 1px edge line, no shadow (a message is never a card), so its edge, not a tinted thread, tells it from the white ground. No surface changes it, and an app never restyles it."
       measure:
         kind: style
         select: '.starci-core-message-bubble:is([data-grammar-bubble-side="incoming"], [data-grammar-bubble-content="card"]) > .starci-core-message-bubble-stack > .starci-core-message-bubble-body'

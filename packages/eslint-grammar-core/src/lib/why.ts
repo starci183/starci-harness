@@ -19,7 +19,7 @@ export const why: Record<string, WhyEntry> = {
   },
   "tabs-in-well": {
     code: "FE_TABS_IN_WELL",
-    en: "An underline `Tabs` in `<file>` is written in the body of a `Page`, `Pane` or `PaneSection`: on the pink well or in a pane.",
+    en: "An underline `Tabs` in `<file>` is written in the body of a `Page`, `Pane` or `PaneSection`: loose in the page body or in a pane.",
     fix: "The second tab layer sits in the white header band under the page tabs: `Page header={{ tabs, subTabs }}`, on its own full-width separator and flush with the band's left inset. Or, to narrow a list or a region, pass `Tabs kind=\"filter\"` in the `filter` row of its `Section`.",
   },
   "rows-in-card": {

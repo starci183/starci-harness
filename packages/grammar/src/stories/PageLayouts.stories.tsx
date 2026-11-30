@@ -17,7 +17,7 @@ const Card = ({ label }: { readonly label: string }) => (
   <G.SurfaceCard label={label}><G.Text>Cards of a report stack in one vertical column.</G.Text></G.SurfaceCard>
 );
 
-/** A: the report page. Pink well, one column of cards 24 apart (12 on a phone), page inset 32 / 24 / 12, content width at most 1280. */
+/** A: the report page. One white ground (0.64.18), one column of cards 24 apart (12 on a phone), page inset 32 / 24 / 12, content width at most 1280. */
 export const ReportPage: Story = {
   render: () => (
     <G.Page layout="report" header={{ title: 'Overview' }}>
@@ -35,9 +35,43 @@ export const WorkspacePage: Story = {
   render: () => (
     <G.Page chrome="panes" layout="workspace" header={{ title: 'Runs' }}>
       <G.PaneGrid label="Runs workspace" areas={['list main aside']}>
-        <G.Pane area="list" label="Workflows" surface><G.PaneSection><G.Text>Selection pane</G.Text></G.PaneSection></G.Pane>
-        <G.Pane area="main" label="Run" surface><G.PaneSection><G.Text>Main pane</G.Text></G.PaneSection></G.Pane>
-        <G.Pane area="aside" label="Details" surface><G.PaneSection><G.Text>Aside</G.Text></G.PaneSection></G.Pane>
+        <G.Pane area="list" label="Workflows" content="full"><G.PaneSection><G.Text>Selection pane</G.Text></G.PaneSection></G.Pane>
+        <G.Pane area="main" label="Run" content="full"><G.PaneSection><G.Text>Main pane</G.Text></G.PaneSection></G.Pane>
+        <G.Pane area="aside" label="Details" content="full"><G.PaneSection><G.Text>Aside</G.Text></G.PaneSection></G.Pane>
+      </G.PaneGrid>
+    </G.Page>
+  ),
+};
+
+const stages: ReadonlyArray<G.BoardColumn> = [
+  { id: 'new', title: 'New', count: 2, empty: 'No runs', items: [{ id: 'a', title: 'Import orders', description: 'Queued' }, { id: 'b', title: 'Sync stock', description: 'Queued' }] },
+  { id: 'running', title: 'Running', count: 1, empty: 'No runs', items: [{ id: 'c', title: 'Send invoices', description: 'Step 2 of 4' }] },
+  { id: 'done', title: 'Done', count: 0, empty: 'No runs', items: [] },
+];
+
+/**
+ * Full white (0.64.18): every region stands on ONE white ground, in light and in dark. The rail, the main pane and its cards, the board's
+ * columns and the aside are told apart by the dividers and the spacing only; no pane states `surface`, no column is tinted. Cards keep their
+ * 1px edge; the neutral fill appears only as a hover or pressed state and on small marks (the count chips).
+ */
+export const FullWhite: Story = {
+  render: () => (
+    <G.Page chrome="panes" layout="workspace" header={{ title: 'Runs' }}>
+      <G.PaneGrid label="Runs workspace" areas={['rail main aside']} columns={['standard', 'fill', 'standard']}>
+        <G.Pane area="rail" label="Workflows" content="full">
+          <G.PaneSection>
+            <G.ListBox label="Workflows" items={[{ id: 'orders', label: 'Orders' }, { id: 'stock', label: 'Stock' }, { id: 'billing', label: 'Billing' }]} selectionMode="single" defaultSelectedIds={['orders']} />
+          </G.PaneSection>
+        </G.Pane>
+        <G.Pane area="main" label="Runs">
+          <G.PaneSection gap="section">
+            <G.SurfaceCard label="Today"><G.Text>Three runs, one waiting for you.</G.Text></G.SurfaceCard>
+            <G.Board label="Runs by stage" columns={stages} />
+          </G.PaneSection>
+        </G.Pane>
+        <G.Pane area="aside" label="Details" content="full">
+          <G.PaneSection><G.Text isStrong>Send invoices</G.Text><G.Text tone="muted">Step 2 of 4</G.Text></G.PaneSection>
+        </G.Pane>
       </G.PaneGrid>
     </G.Page>
   ),

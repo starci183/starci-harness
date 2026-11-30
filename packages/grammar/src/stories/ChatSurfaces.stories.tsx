@@ -5,7 +5,7 @@ import { noop } from './fixtures.js';
 
 /**
  * THE CHAT SURFACES (law DNA-COMMON-CHAT-SURFACES). Every chat (team chat, an agent's chat, an inbox thread, the assistant) draws the same three faces: the
- * thread on the page tone (`--background`, the `ChatFrame` thread), a message of someone else (MessageBubble incoming, MessageCard) one flat look (`--surface`, no
+ * thread on the one white ground (`--background`, which is `--surface` since 0.64.18, the `ChatFrame` thread), a message of someone else (MessageBubble incoming, MessageCard) one flat look (`--surface`, no
  * border, no shadow), and the reader's own message `--accent` with `--accent-foreground`. The replies a card offers are one flat list, a pressable plain-text row
  * per reply with a chevron (`Section kind="list" layout="suggestions"`, law DNA-COMMON-CARD-SUGGESTIONS); the pills by the composer stay `Button size="sm"`.
  */
@@ -67,7 +67,7 @@ const ChatPage = () => (
   <div style={{ height: 760 }}>
     <G.Page chrome="panes" header={{ breadcrumbs: { label: 'Path', items: [{ id: 'home', label: 'Overview', href: '#' }, { id: 'chat', label: 'Chat' }] } }}>
       <G.PaneGrid label="Chat" areas={{ base: ['room'], medium: ['list room'] }} columns={{ base: ['fill'], medium: ['compact', 'fill'] }}>
-        <G.Pane area="list" surface label="Rooms">
+        <G.Pane area="list" content="full" label="Rooms">
           <G.PaneSection align="center"><G.PaneHeader title="Chat" /></G.PaneSection>
           <G.PaneSection><G.Text tone="muted">Chatbot</G.Text></G.PaneSection>
         </G.Pane>
@@ -81,7 +81,7 @@ const ChatPage = () => (
   </div>
 );
 
-/** The thread on the page tone, flat incoming messages and card, the accent own message, the card's replies as a flat list. */
+/** The thread on the white ground, flat incoming messages and card, the accent own message, the card's replies as a flat list. */
 export const ChatPane: Story = {
   render: () => <ChatPage />,
 };

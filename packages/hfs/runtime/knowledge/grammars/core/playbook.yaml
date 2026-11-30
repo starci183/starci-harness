@@ -341,8 +341,8 @@ guidance:
       selectionIndicator="none", with the selectedKeys and accessibility contract unchanged.
       LAYOUT-1 case-10: the selected family realizes one touching pane
       surface with vertical Dividers. SURFACE-1 case-4:
-      VerticalScrollRegion tone="background" under messages and log entries, with the header and
-      composer on the surface. ACTION-3 case-5: MessageBubble's
+      messages and log entries scroll in a VerticalScrollRegion on the one white ground (its
+      tone prop is deprecated and paints nothing), with the header and composer on the same ground. ACTION-3 case-5: MessageBubble's
       public floating toolbar owns the IconButtons and tooltips beside the text; apps do not target
       starci-core internals. CTA-6 case-4: ordinary repeated
       item commands are neutral and render ghost.

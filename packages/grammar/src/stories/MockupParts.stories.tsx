@@ -98,7 +98,7 @@ export const FiguresInPaneRow: Story = {
     render: () => (
         <div style={{ height: "14rem", display: "flex" }}>
             <G.PaneGrid label="Dossiers" areas={["list main"]} columns={["wide", "fill"]}>
-                <G.Pane area="list" surface label="List">
+                <G.Pane area="list" content="full" label="List">
                     <G.PaneSection><G.Section kind="figures" ariaLabel="Totals" items={figures} /></G.PaneSection>
                     <G.PaneSection><G.Section kind="figures" ariaLabel="Totals loading" items={figures} isLoading /></G.PaneSection>
                 </G.Pane>
@@ -155,7 +155,7 @@ const thread = ["Hello", "How can I help?", "Book me a cut for Friday"].map((tex
 const AlignGrid = ({ align, content }: { readonly align: "end" | "center"; readonly content: ReactNode }) => (
     <div style={{ height: "18rem", display: "flex" }}>
         <G.PaneGrid label="Chat" areas={["main"]} columns={["fill"]}>
-            <G.Pane area="main" surface label="Thread">
+            <G.Pane area="main" content="full" label="Thread">
                 <G.PaneSection scroll={{ label: "Messages", align }}>{content}</G.PaneSection>
             </G.Pane>
         </G.PaneGrid>
@@ -238,7 +238,7 @@ export const CompactTableInAside: Story = {
         <div style={{ height: "22rem", display: "flex" }}>
             <G.PaneGrid label="Ask" areas={["main info"]} columns={["fill", "standard"]}>
                 <G.Pane area="main" label="Main"><G.PaneSection><G.Text>Main</G.Text></G.PaneSection></G.Pane>
-                <G.Pane area="info" surface label="What the agent sees">
+                <G.Pane area="info" content="full" label="What the agent sees">
                     <G.PaneSection>
                         <G.DataTable label="Customer and agent" columns={seeColumns} rows={seeRows} renderCell={(row, id) => id === "knowledge" ? row.knowledge : id === "customer" ? row.customer : row.agent} emptyContent={<G.Text>None</G.Text>} />
                     </G.PaneSection>
@@ -334,7 +334,7 @@ export const EmptyNoticeAtTop: Story = {
     render: () => (
         <div data-story-empty-top="true" style={{ height: "22rem", display: "flex" }}>
             <G.PaneGrid label="Inbox" areas={["list main"]} columns={["wide", "fill"]}>
-                <G.Pane area="list" surface label="List">
+                <G.Pane area="list" content="full" label="List">
                     <G.PaneSection grow><G.EmptyNotice message="Nothing here yet" description="New messages appear in this list." /></G.PaneSection>
                 </G.Pane>
                 <G.Pane area="main" label="Main">
@@ -426,7 +426,7 @@ export const PaneFooterRule: Story = {
     render: () => (
         <div style={{ height: "16rem", display: "flex" }}>
             <G.PaneGrid label="Public" areas={["main"]} columns={["fill"]}>
-                <G.Pane area="main" surface label="Document">
+                <G.Pane area="main" content="full" label="Document">
                     <G.PaneSection grow scroll={{ label: "Document" }}><G.Text>The open public document.</G.Text></G.PaneSection>
                     <G.PaneSection as="footer" rule="start">
                         <G.Cluster gap="inline" justify="end" label="Decisions">

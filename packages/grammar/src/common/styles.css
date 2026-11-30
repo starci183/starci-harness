@@ -3530,7 +3530,7 @@
      * alone in its pane (a head band, a lone scroll band) has no sibling, so `gap="row"` or `"section"` stays open to it.
      */
     /*
-     * THE WORKSPACE MAIN PANE IS CAPPED (MEASURE-8): in a workspace page the pane on the canvas (the pink well and its cards) holds its content to the
+     * THE WORKSPACE MAIN PANE IS CAPPED (MEASURE-8): in a workspace page the pane of cards (the main pane and its cards) holds its content to the
      * report layout's own token, --grammar-content-max (80rem), centred in the well. The well's ground still fills the whole pane,
      * and the side (surface) panes and the header band are not capped.
      */
@@ -3548,7 +3548,7 @@
 
     /*
      * THE SCROLL LAW (0.36.0). The sidebar and the page header band (breadcrumbs, title, tabs, sub-tabs) never scroll away: the band and the trail are sticky at the
-     * top of whatever scrolls. Layout A (report): the pink well scrolls as one block under the band. Layout B (workspace): the page does not scroll; each
+     * top of whatever scrolls. Layout A (report): the page body scrolls as one block under the band. Layout B (workspace): the page does not scroll; each
      * pane scrolls on its own with its head (a header band or a PaneHeader band) sticky, and a pane that holds a scroll band (a chat thread) keeps its head and
      * composer fixed while only the thread scrolls. Scrollbars are never drawn.
      */
@@ -3695,7 +3695,7 @@
 
     /*
      * THE CHAT FRAME (law DNA-COMMON-CHAT-FRAME). One frame on any host (a `Pane content="chat"`, a `Drawer` body, a page section): the header zone, ONE 1px line, the
-     * thread, ONE 1px line, the footer zone; everything on the page tone `--background`, nothing else in it draws a divider (held by the `Chat frame` story plays). The thread is the only
+     * thread, ONE 1px line, the footer zone; everything on the one white ground `--background`, nothing else in it draws a divider (held by the `Chat frame` story plays). The thread is the only
      * scroller (DNA-COMMON-CHAT-FRAME-SCROLL): the frame fills the height its host gives it, the header and the footer keep their height, the thread takes the rest and its content
      * stands at the foot when it is shorter, so a thread ends beside its composer.
      */
@@ -3774,7 +3774,7 @@
         background: var(--background);
     }
 
-    /* In a pane the frame is the pane's whole content: the pane stands on the page tone and its stack is bounded by it. */
+    /* In a pane the frame is the pane's whole content: the pane stands on the one white ground and its stack is bounded by it. */
     .starci-core-pane[data-grammar-pane-content="chat"] {
         background: var(--background);
     }
@@ -4018,10 +4018,6 @@
         padding-inline: var(--starci-core-pane-inset-inline);
         scroll-padding-inline: var(--starci-core-pane-inset-inline);
         padding-block: 0.25rem;
-    }
-
-    .starci-core-pane[data-grammar-pane-surface="true"] {
-        background: var(--surface);
     }
 
     /*
@@ -4369,7 +4365,8 @@
         grid-auto-flow: column;
         grid-auto-columns: minmax(16rem, 1fr);
         align-items: start;
-        gap: var(--grammar-row-gap);
+        /* Full white (0.64.18): a column has no ground to group by, so the columns stand a section step apart, one step wider than inside them. */
+        gap: var(--grammar-section-gap);
     }
 
     .starci-core-board-column {
@@ -4378,9 +4375,9 @@
     }
 
     /*
-     * A column is the tinted surface (`--surface-secondary`, the canvas's #f3eeee) with its title and a white count chip in the head and its
-     * items as white cards under it. The cards are the surface; the column is the ground
-     * they stand on, so it is not itself a card.
+     * A column stands on the one white ground (full white, 0.64.18): no tinted ground of its own. Its title and a neutral count chip head it and
+     * its items are white cards under it, each with its own 1px edge; the columns are told apart by the gap between them. The column keeps
+     * its inset and radius only so the drop outline (a drag state) has a box to draw on; it is not itself a card.
      */
     .starci-core-board-column {
         display: flex;
@@ -4388,7 +4385,7 @@
         gap: var(--grammar-row-gap);
         padding: var(--grammar-inline-gap);
         border-radius: var(--starci-core-surface-radius);
-        background: var(--surface-secondary);
+        background: transparent;
     }
     .starci-core-board-column-head { display: flex; align-items: center; gap: var(--grammar-inline-gap); padding-inline: var(--grammar-inline-gap); }
     .starci-core-board-count {
@@ -4399,7 +4396,7 @@
         justify-content: center;
         padding-inline: var(--grammar-inline-gap);
         border-radius: var(--grammar-radius-pill);
-        background: var(--surface);
+        background: var(--surface-secondary);
         color: var(--muted);
         font-size: var(--grammar-text-xs);
         font-variant-numeric: tabular-nums;
@@ -4407,7 +4404,7 @@
         line-height: var(--grammar-leading-xs);
     }
     /* Proximity: the column spaces its head and its cards by 12, so the cards, peers inside it, stand 8 apart (12 before 0.27).
-       The columns stand 12 apart too: the column's tinted ground is its edge, so it groups its content by that. */
+       The columns stand 24 apart: on the one white ground the wider gap, not a tinted ground, tells them apart. */
     .starci-core-board-cards { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); margin: 0; padding: 0; list-style: none; container: starci-core-surface / inline-size; }
     /* An item is a real object, so it is a card: the card face (surface ground, card radius, the 1px `--border` edge, no shadow), its one row at the card padding. */
     .starci-core-board-cards > .starci-core-list-row {
@@ -4854,67 +4851,6 @@
     .starci-core-divider-bare[data-grammar-divider-orientation="vertical"] {
         align-self: stretch;
         flex: 0 0 auto;
-    }
-
-    /*
-     * A scroll region on the page tone: the surface's content scrolls on the background so what it holds (bubbles) stands out.
-     * The region's own edge mask would fade that background too (white bands at the top and bottom), so the mask is off here and
-     * the edges fade by two sticky overlays painted in the tone itself: only the content melts into it. The overlays follow the
-     * scroll position (no fade where nothing overflows, none on the edge already reached).
-     */
-    [data-grammar-scroll-region="vertical"][data-grammar-scroll-region-tone="background"] {
-        --grammar-scroll-fade-size: 2rem;
-        background-color: var(--background);
-        mask-image: none !important;
-        -webkit-mask-image: none !important;
-    }
-
-    @keyframes grammar-tone-fade-start {
-        from { opacity: 0; }
-        to { opacity: 1; }
-    }
-
-    @keyframes grammar-tone-fade-end {
-        from { opacity: 1; }
-        to { opacity: 0; }
-    }
-
-    [data-grammar-scroll-region="vertical"][data-grammar-scroll-region-tone="background"]::before,
-    [data-grammar-scroll-region="vertical"][data-grammar-scroll-region-tone="background"]::after {
-        content: "";
-        position: sticky;
-        display: block;
-        flex: none;
-        inline-size: 100%;
-        block-size: var(--grammar-scroll-fade-size);
-        pointer-events: none;
-        opacity: 0;
-    }
-
-    [data-grammar-scroll-region="vertical"][data-grammar-scroll-region-tone="background"]::before {
-        inset-block-start: 0;
-        margin-block-end: calc(-1 * var(--grammar-scroll-fade-size));
-        background-image: linear-gradient(to bottom, var(--background), transparent);
-    }
-
-    [data-grammar-scroll-region="vertical"][data-grammar-scroll-region-tone="background"]::after {
-        inset-block-end: 0;
-        margin-block-start: calc(-1 * var(--grammar-scroll-fade-size));
-        background-image: linear-gradient(to top, var(--background), transparent);
-    }
-
-    @supports (animation-timeline: scroll()) {
-        [data-grammar-scroll-region="vertical"][data-grammar-scroll-region-tone="background"]::before {
-            animation: grammar-tone-fade-start var(--starci-core-motion-duration) var(--grammar-loop-easing) both;
-            animation-timeline: scroll(nearest block);
-            animation-range: 0 var(--grammar-scroll-fade-size);
-        }
-
-        [data-grammar-scroll-region="vertical"][data-grammar-scroll-region-tone="background"]::after {
-            animation: grammar-tone-fade-end var(--starci-core-motion-duration) var(--grammar-loop-easing) both;
-            animation-timeline: scroll(nearest block);
-            animation-range: calc(100% - var(--grammar-scroll-fade-size)) 100%;
-        }
     }
 
     /*
@@ -6746,7 +6682,7 @@
      * side is the start for an incoming bubble and the end for an outgoing one; logical corners, so RTL mirrors. The avatar sits beside the last
      * bubble of the run, bottom-aligned; the earlier bubbles keep an avatar-width spacer.
      *
-     * THE CHAT FACES (law DNA-COMMON-CHAT-SURFACES): every thread is on the page tone (`--background`, the `ChatFrame` thread); a message of someone else (an incoming
+     * THE CHAT FACES (law DNA-COMMON-CHAT-SURFACES): every thread is on the one white ground (`--background`, equal to `--surface` since 0.64.18, the `ChatFrame` thread); a message of someone else (an incoming
      * bubble, a MessageCard) is ONE flat look everywhere (law DNA-COMMON-CHAT-INCOMING-FLAT): `--surface` with its foreground, the 1px edge line, no shadow, in every measure;
      * the reader's own message is `--accent` with `--accent-foreground`. No surface changes either face.
      */
@@ -6762,8 +6698,8 @@
     .starci-core-message-bubble .starci-core-message-bubble-body { border-radius: var(--grammar-bubble-radius); }
 
     /*
-     * The other party's message and a MessageCard are the flat surface: `--surface` with `--foreground`, the edge line, no shadow, so it reads on a white
-     * host as on the page tone. The Grammar decides both chat faces;
+     * The other party's message and a MessageCard are the flat surface: `--surface` with `--foreground`, the edge line, no shadow: the edge, not a
+     * tinted thread, tells it from the one white ground. The Grammar decides both chat faces;
      * no theme hook repaints them.
      */
     .starci-core-message-bubble[data-grammar-bubble-side="incoming"] .starci-core-message-bubble-body,

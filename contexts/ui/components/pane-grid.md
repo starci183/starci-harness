@@ -16,7 +16,7 @@ Choice `pane-grid.choose.frame`: what frames a multi-pane screen.
 | --- | --- | --- | --- |
 | grid | several regions share one bounded height or width, touching, divided by lines (list, main, details) | `PaneGrid` with one `Pane` per area | lint `starci-grammar/pane-grid-children`, `starci-fe/no-hand-built-panes` |
 | rail | one persistent supporting column beside a page | `Grid kind="main-rail"` | judgement |
-| cards | separate objects with their own faces | object `SurfaceCard`s in a `Page` or on a canvas pane (no `surface`); never in a `Pane surface`, which is itself the face, never wrapping the grid, and never around a list, a table or figures, which stand flat in their `Section` (COLLECTION-4) | lint `starci-grammar/no-raised-surface-in-surface` (R340) |
+| cards | separate objects with their own faces | object `SurfaceCard`s in a `Page` or in a main pane of cards (`content="cards"`); never in a side pane (a list column, a header, a footer, an info rail), which is itself the face, never wrapping the grid, and never around a list, a table or figures, which stand flat in their `Section` (COLLECTION-4) | lint `starci-grammar/no-raised-surface-in-surface` (R340) |
 
 Never wrap the panes in a `SurfaceCard`: the panes are the faces, the dividers are the only edges.
 
@@ -31,12 +31,10 @@ Choice `pane-grid.choose.page`: where a pane grid is mounted.
 A tabbed route body that is panes is not a filled box or a card around a grid: `Page chrome="panes"` measures the
 fill height itself and the tab line is the only line between the tabs and the grid.
 
-Choice `pane-grid.choose.ground`: what a pane stands on.
-
-| Row | When | Choose |
-| --- | --- | --- |
-| surface | the pane is a raised face on the canvas (a list column, a header, a footer, an info rail) | `surface` |
-| canvas | the pane shows the host canvas (a main reading area) | no `surface` |
+What a pane stands on is not a choice: every pane, a side pane and a main pane alike, stands on the one white ground
+([presentation](../presentation.md) "One white ground"), told from its neighbours by the dividers. A side pane (a list
+column, a header, a footer, an info rail) states `content="full"`; a main reading area of cards keeps the default `cards`.
+`Pane surface` is deprecated: it paints nothing, and its only kept effect is the legacy `content` default `full`.
 
 Choice `pane-grid.choose.band`: which `PaneSection` a band of a pane is.
 
@@ -59,7 +57,7 @@ a padded wrapper is never the outermost element of a band.
   becomes a drawer when it has `collapse="drawer"`. A single `areas` collapses its drawer panes below 48rem.
 - **Tracks:** `auto`, `fill` (1fr), `fill-2` (2fr), `fill-3` (3fr), and the Rail widths `compact`, `standard`, `wide`. `standard` (the aside) is clamp(320px, 26%, 420px) of the grid, flush to the end edge; `list` (a list pane beside a thread) is clamp(280px, 24%, 360px); the main pane is `fill`.
   No arbitrary lengths.
-- **Pane:** `surface`, `scroll` (its own vertical scroll owner; needs a `label`), `collapse="drawer"`, and `inset`:
+- **Pane:** `content` (`cards`, `full`, `chat`), `scroll` (its own vertical scroll owner; needs a `label`), `collapse="drawer"`, and `inset`:
   `content` (the default: the pane publishes its inset to its sections) or `flush` (no inset, for a pane that holds a
   nested `PaneGrid` or a full-bleed canvas). A pane takes no class and no style.
 - **PaneSection:** `grow` (takes the remaining height), `scroll` (its own scroll owner, full-bleed with the inset on
@@ -79,7 +77,7 @@ the same inset, and the drawer header's inline padding is the pane inset, so the
 
 ## Owner split
 - **Grammar owns:** the grid and its flush cells, the divider on every touching edge (n-1 lines, never doubled, none on
-  an outer edge, at every breakpoint, one colour and weight), the flat surface ground, the scroll owner, the drawer and
+  an outer edge, at every breakpoint, one colour and weight), the one white ground (no pane paints a ground of its own; `Pane surface` is deprecated and paints nothing), the scroll owner, the drawer and
   its trigger; the content inset of every pane and the sections that apply it (the clearance per side by contact, the
   gap between a pane's sections, the full-bleed scroller with the inset inside it); a `ListBox` in a pane resolving the
   panel inset and an unpainted secondary tab track dropping its track padding, so a box starts at the pane content edge
@@ -93,11 +91,11 @@ the same inset, and the drawer header's inline padding is the pane inset, so the
 ## Pane content cap (MEASURE-9, the workspace form of MEASURE-8)
 In a workspace page (`Page layout="workspace"`) the grid and its side panes ALWAYS span the full width: the aside is flush to the end edge. Only the CONTENT of a main pane that holds cards (a pink well with cards,
 `Pane content="cards"`, the default for a pane on the canvas) is capped at `--grammar-content-max` (80rem) and centred INSIDE that pane; the pane and its pink ground fill the whole track. A pane that holds an editor is `content="full"`: never capped, full-bleed (a surface pane is full by default).
-A pane that IS one chat is `content="chat"` and holds one `ChatFrame`: full-bleed, and the whole frame is `--background` wherever it stands, with no `surface` ([message-bubble.md](message-bubble.md) "The chat frame").
+A pane that IS one chat is `content="chat"` and holds one `ChatFrame`: full-bleed, and the whole frame stands on the one white ground wherever it stands, with no `surface` ([message-bubble.md](message-bubble.md) "The chat frame").
 A list in the white aside is a flat `Section kind="list"` (BOUNDARY-7), a table the flat `DataTable` of `list-table.choose.role:table` and figures the ribbon, never a floating card; the Section head rules apply there.
 
 ## Scroll law
-The sidebar and the page header band (breadcrumbs, title, tabs, sub-tabs) never scroll away: the band and the trail are sticky. Layout A (report): the pink well scrolls as one block under the band. Layout B (workspace): the page
+The sidebar and the page header band (breadcrumbs, title, tabs, sub-tabs) never scroll away: the band and the trail are sticky. Layout A (report): the page body scrolls as one block under the band. Layout B (workspace): the page
 does not scroll; each pane scrolls on its own with no visible scrollbar and its head (title, tabs, search) sticky; a chat pane keeps its header and footer fixed and scrolls only the thread: in a `ChatFrame` the thread is the only scroller (`DNA-COMMON-CHAT-FRAME-SCROLL`).
 
 ## The grid owns scroll and height

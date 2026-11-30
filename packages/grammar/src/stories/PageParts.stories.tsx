@@ -242,13 +242,13 @@ const DrawerSpacingDemo = () => (
         <div data-story-pane-grid="aside" style={{ height: "26rem", display: "flex" }}>
             <G.PaneGrid label="Aside" areas={["main info"]} columns={["fill", "standard"]}>
                 <G.Pane area="main" label="Main"><G.PaneSection><G.Text>Main</G.Text></G.PaneSection></G.Pane>
-                <G.Pane area="info" surface label="Details"><DrawerPaneContent /></G.Pane>
+                <G.Pane area="info" content="full" label="Details"><DrawerPaneContent /></G.Pane>
             </G.PaneGrid>
         </div>
         <div data-story-pane-grid="drawer" style={{ height: "4rem", display: "flex" }}>
             <G.PaneGrid label="Drawer" areas={["main info"]} columns={["fill", "standard"]}>
                 <G.Pane area="main" label="Main"><G.PaneSection><G.Text>Main</G.Text></G.PaneSection></G.Pane>
-                <G.Pane area="info" surface label="Details" collapse="drawer" trigger="none" collapseLabel="Customer info" closeLabel="Close" isOpen onOpenChange={noop}><DrawerPaneContent /></G.Pane>
+                <G.Pane area="info" content="full" label="Details" collapse="drawer" trigger="none" collapseLabel="Customer info" closeLabel="Close" isOpen onOpenChange={noop}><DrawerPaneContent /></G.Pane>
             </G.PaneGrid>
         </div>
     </div>

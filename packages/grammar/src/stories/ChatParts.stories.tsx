@@ -20,12 +20,12 @@ const TabsPaneDemo = () => {
     return (
         <div style={{ blockSize: "16rem" }}>
             <G.PaneGrid label="Tabs in panes" areas={{ base: ["top", "bottom"], medium: ["top", "bottom"] }} columns={{ base: ["fill"], medium: ["fill"] }} rows={{ base: ["auto", "fill"], medium: ["auto", "fill"] }}>
-                <G.Pane area="top" surface>
+                <G.Pane area="top" content="full">
                     <G.PaneSection>
                         <G.Tabs label="Regions" items={regionTabs} selectedKey={key} onSelect={setKey} />
                     </G.PaneSection>
                 </G.Pane>
-                <G.Pane area="bottom" surface>
+                <G.Pane area="bottom" content="full">
                     <G.PaneSection><G.Text tone="muted">The pane below: its border is the strip's line, not a second one.</G.Text></G.PaneSection>
                 </G.Pane>
             </G.PaneGrid>
