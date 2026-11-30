@@ -5662,7 +5662,7 @@
     .starci-core-inline-status[data-tone="neutral"] { color: var(--default-soft-foreground); }
 
     /*
-     * The run-state glyph (0.64.18, owner 2026-11-30 "sao có lỗi x nhỏ vậy?"): a Heroicons outline glyph at 16 beside its words, at 20 inside a
+     * The run-state glyph (0.64.19, owner 2026-11-30 "sao có lỗi x nhỏ vậy?"): a Heroicons outline glyph at 16 beside its words, at 20 inside a
      * list row (its rows are 44 and taller), in the words' ink, never 1em of the text. Running turns (`.starci-core-status-spin`, still under
      * reduced motion).
      */

@@ -1,7 +1,7 @@
 import { createElement, type ReactElement, type SVGProps } from "react"
 
 /*
- * THE RUN-STATE GLYPHS (0.64.18, owner 2026-11-30 on NIVO /agents: "sao có lỗi x nhỏ vậy? ... heroicons có sẵn mà"): Heroicons 24 outline,
+ * THE RUN-STATE GLYPHS (0.64.19, owner 2026-11-30 on NIVO /agents: "sao có lỗi x nhỏ vậy? ... heroicons có sẵn mà"): Heroicons 24 outline,
  * drawn from @heroicons/react 2.2.0 (MIT, Copyright (c) Tailwind Labs, https://github.com/tailwindlabs/heroicons), vendored path for path like
  * `tabler.tsx`, for the status mark of a run state only (`InlineStatus`). Stroke 1.5 in `currentColor`, round caps and joins.
  */
