@@ -124,10 +124,10 @@ export interface LayoutSettings {
     /** Measures the words of an edge label so ELK can reserve their room. Default `estimateLabel`; the graph passes one that reads the page's font. */
     readonly measure?: Measure
     /**
-     * How tight `layoutLayered` packs the graph. `roomy` (default): `LAYERED_SPACING`, words on edges. `steps`: a workflow step graph as the owner's canvas
-     * draws it (2026-11-27): `LAYERED_STEP_SPACING` (a column every card width plus 22px), the main road on one straight row (Brandes-Koepf aligned
-     * LEFTDOWN), a branch's other ways stacked below it, and no words on any wire (a branch's meaning is its row and its colour). A control step's entry
-     * port stands level with its first row, so the road runs straight through it.
+     * How `layoutLayered` spaces the graph. `roomy` (default): `LAYERED_SPACING`. `steps`: a workflow step graph as NIVO's canvas draws it:
+     * `LAYERED_STEP_SPACING` (owner 2026-12-01: generous, every wire on its own track), the main road on one straight row (Brandes-Koepf aligned
+     * LEFTDOWN) and a branch's other ways stacked below it; a row's wire carries no words (its row says them), any other edge's words are a real label
+     * box. A control step's entry port stands level with its first row, so the road runs straight through it.
      */
     readonly density?: "roomy" | "steps"
 }

@@ -1,6 +1,6 @@
 import type { AriaLabelConfig } from "@xyflow/react"
 import type { ComponentType, ReactNode } from "react"
-import type { StepCardKind, StepCardMode, StepCardModeLabels, StepCardRow, StepCardTrigger } from "./StepCard.js"
+import type { StepCardActivity, StepCardKind, StepCardMode, StepCardModeLabels, StepCardRow, StepCardTrigger } from "./StepCard.js"
 
 /**
  * Where a node of a workflow run stands, exactly six states: `done`, `running` (the only active one on a path: blue (info), a spinner, its outgoing edge flows),
@@ -88,11 +88,14 @@ export interface FlowWait {
 }
 
 /**
- * A step drawn as the workflow step card (0.64.2, `StepCard`): its kind's glyph on the tinted tile, the mode badge, and a control step's ways out as rows
- * (`rows`, with their `state` in a run: the taken row lit, the others dimmed; a parallel branch's own mark). The run status stays on the card's top edge.
+ * A step drawn as the workflow step card (0.64.2, `StepCard`): its kind's glyph on the neutral tile (or the run state's, `activity`), the mode badge, and a
+ * control step's ways out as rows (`rows`, with their `state` in a run: the taken row lit, the others dimmed; a parallel branch's own mark). The run
+ * status stays on the card's top edge.
  */
 export interface FlowStepCard {
     readonly kind: StepCardKind
+    /** Where the run is at this step: the tile takes the state's soft pair (`StepCardProps.activity`); left out, neutral. */
+    readonly activity?: StepCardActivity
     /** The small kind line over the name, in the app's words ("Hành động", "Chờ sự kiện"). */
     readonly kindLabel?: string
     readonly subtitle?: string

@@ -654,7 +654,8 @@
 
 /*
  * The wire of a workflow step graph (`StepWire`, owner "Bổ sung 3" and the approved canvas, 2026-11-27): the line in the graph's line colour, 1.5 wide; the
- * start dot hollow on the surface and the open V stroke-only, both in the wire's colour and width. A row's tone sets the stroke inline (`STEP_CARD_EDGE`).
+ * start dot hollow on the surface and the open V stroke-only, both in the wire's colour and width. ONE colour (owner 2026-12-01): a row's tone sets only
+ * the dashes (`STEP_CARD_EDGE`), and only the run's state colours a wire (taken green, untaken faded).
  */
 .starci-graph-wire {
     --starci-graph-wire-stroke: var(--muted);
@@ -692,7 +693,7 @@
     stroke-linejoin: round;
 }
 
-/* The wire legend: bottom right inside the frame, a small bordered note on the surface; each entry a 16px stroke in its tone's look and its words. */
+/* The wire legend: bottom right inside the frame, a small bordered note on the surface; each entry a 16px stroke in the one line colour, solid or dashed. */
 .starci-graph-wire-legend {
     position: absolute;
     inset-block-end: 0.5rem;
@@ -717,18 +718,6 @@
     align-items: center;
     gap: 0.25rem;
     white-space: nowrap;
-}
-
-.starci-graph-wire-legend-item:is([data-tone="main"], [data-tone="stop"]) {
-    --starci-graph-wire-legend-tone: var(--success);
-}
-
-.starci-graph-wire-legend-item[data-tone="warning"] {
-    --starci-graph-wire-legend-tone: var(--warning);
-}
-
-.starci-graph-wire-legend-item[data-tone="back"] {
-    --starci-graph-wire-legend-tone: var(--danger);
 }
 
 .starci-graph-wire-legend-swatch {

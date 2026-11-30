@@ -11,8 +11,9 @@ import { roundedPath } from "./StepEdge.js"
  *   It starts with a hollow dot (`WIRE.dot` radius, on the surface, ringed in the wire's colour) whose centre is ON the source's border, and ends with an
  *   open V (`WIRE.arrow` long, stroke only, the wire's colour and width) whose point touches the target's border: never inside it, never short of it.
  * - **No words.** A wire carries no label: a branch's meaning is its control step's row and the wire's colour.
- * - **Colour.** `tone` is the row's (`STEP_CARD_EDGE`): main green, warning amber, else grey dashes, a loop's return red dashes; a plain wire is the line
- *   colour, a run's taken wire success green.
+ * - **One colour** (owner 2026-12-01, "chốt 1 màu thôi"). Every wire is the graph's line colour, whatever its row's `tone`; the tone only says solid (the
+ *   main road) or dashed (every other road, `STEP_CARD_EDGE`). A colour on a wire is the run's state alone: a taken wire is success green, an untaken one
+ *   fades (`run`). The stroke is never set inline, so the run's colour always wins.
  */
 export const WIRE = { dot: 4, arrow: 10, corner: 10, width: 1.5 } as const
 
@@ -21,7 +22,7 @@ type Point = { readonly x: number; readonly y: number }
 export interface StepWireProps {
     /** The route from the source's border to the target's border, in the canvas frame (orthogonal: each run across or down). */
     readonly points: readonly Point[]
-    /** The row's tone of a wire out of a control step's row; left out, a plain wire. */
+    /** The row's tone of a wire out of a control step's row: `main` solid, any other dashed. Left out, a plain solid wire. */
     readonly tone?: StepCardRowTone
     /** A wire the run went along (green), or one it did not reach (faded). Left out, the plain line. */
     readonly run?: "taken" | "untaken"
@@ -43,24 +44,23 @@ export const StepWire = ({ points, tone, run, className }: StepWireProps): React
     const inset = WIRE.width / 2
     const tip = { x: end.x - dir.x * inset, y: end.y - dir.y * inset }
     const line = [...points.slice(0, -1), tip].map((point) => [point.x, point.y] as const)
-    const look = tone === undefined ? undefined : STEP_CARD_EDGE[tone]
-    const style = look === undefined ? undefined : { stroke: look.stroke, ...(look.dashed ? { strokeDasharray: STEP_CARD_DASH } : {}) }
-    const ends = look === undefined ? undefined : { stroke: look.stroke }
+    // The tone sets the dashes only; the stroke stays the stylesheet's (`--starci-graph-wire-stroke`), which is the line colour or the run's.
+    const style = tone !== undefined && STEP_CARD_EDGE[tone].dashed ? { strokeDasharray: STEP_CARD_DASH } : undefined
     const angle = (Math.atan2(dir.y, dir.x) * 180) / Math.PI
     return h(
         "g",
         { className: className === undefined ? "starci-graph-wire" : `starci-graph-wire ${className}`, "data-tone": tone, "data-run": run },
         h("path", { className: "starci-graph-wire-line", d: roundedPath(line, WIRE.corner), ...(style === undefined ? {} : { style }) }),
-        h("circle", { className: "starci-graph-wire-dot", cx: first.x, cy: first.y, r: WIRE.dot, ...(ends === undefined ? {} : { style: ends }) }),
+        h("circle", { className: "starci-graph-wire-dot", cx: first.x, cy: first.y, r: WIRE.dot }),
         h(
             "g",
             { transform: `translate(${String(tip.x)} ${String(tip.y)}) rotate(${String(angle)})` },
-            h("path", { className: "starci-graph-wire-arrow", d: `M${String(-WIRE.arrow)} ${String(-WIRE.arrow / 2)}L0 0L${String(-WIRE.arrow)} ${String(WIRE.arrow / 2)}`, ...(ends === undefined ? {} : { style: ends }) }),
+            h("path", { className: "starci-graph-wire-arrow", d: `M${String(-WIRE.arrow)} ${String(-WIRE.arrow / 2)}L0 0L${String(-WIRE.arrow)} ${String(WIRE.arrow / 2)}` }),
         ),
     )
 }
 
-/** One entry of the wire legend: a row tone and the app's words for it ("đủ", "thiếu", "quá hạn"). */
+/** One entry of the wire legend: a row tone (whose look it draws: `main` solid, any other dashed) and the app's words ("nhánh chính", "nhánh khác"). */
 export interface WireLegendItem {
     readonly tone: StepCardRowTone
     readonly label: string
@@ -73,8 +73,9 @@ export interface WireLegendProps {
 }
 
 /**
- * The small legend of the wire colours, at the bottom right inside the graph's frame (the approved canvas): a 16px stroke in each tone's look (solid or
- * dashed) and its words. A graph shows it only when it has a control step, whose rows are what the colours mean.
+ * The small legend of the wires, at the bottom right inside the graph's frame (the approved canvas): a 16px stroke in the one line colour, solid or
+ * dashed by the item's tone (`STEP_CARD_EDGE`), and its words. With one colour there are two looks, so a graph lists two items: the main road
+ * (`tone: "main"`, "nhánh chính") and the others (any other tone, "nhánh khác"). A graph shows it only when it has a control step.
  */
 export const WireLegend = ({ items, label }: WireLegendProps): ReactElement | null =>
     items.length === 0

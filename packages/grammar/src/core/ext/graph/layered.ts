@@ -1,33 +1,44 @@
 import ElkModule from "elkjs/lib/elk.bundled.js"
 import type { ELK, ElkExtendedEdge, ElkNode, ElkPort, LayoutOptions } from "elkjs/lib/elk-api.js"
-import { estimateLabel, isAncestor, layoutElk, portKey, treeOf, usableLinks, type Box, type FlowLayout, type LayoutSettings, type LinkEnds, type PortSide, type Route, type SizedNode, type Tree } from "./layout.js"
+import { estimateLabel, isAncestor, layoutElk, portKey, treeOf, usableLinks, type Box, type FlowLayout, type LayoutPort, type LayoutSettings, type LinkEnds, type PortSide, type Route, type SizedNode, type Tree } from "./layout.js"
 import type { GraphDirection, GraphPosition } from "./types.js"
 
 /**
- * THE LAYERED LAYOUT of a `FlowGraph` (`layout="layered"`, owner 2026-11-27: "nothing overlaps"). One ELK `layered` run places every node AND routes every
- * edge; nothing is moved or re-routed by hand afterwards, so ELK's guarantees hold on the drawing:
+ * THE LAYERED LAYOUT of a `FlowGraph` (`layout="layered"`, owner 2026-11-27: "nothing overlaps"). ELK `layered` places every node AND routes every
+ * edge (one run, or two when an end is shared, rule 2); nothing is moved or re-routed by hand afterwards, so ELK's guarantees hold on the drawing:
  *
  * 1. **Ports in row order.** Each output port of a node (a branch row of an if, a switch, a loop or a parallel step) is its own ELK port on the end side
  *    (east, left to right), in the order of its rows: `FIXED_POS` where the card says where its row's handle stands (measured, see `GraphCanvas`), else
- *    `FIXED_ORDER`. An edge into a card enters by its one entry port on the start side.
- * 2. **Orthogonal routes, spaced.** Every edge is orthogonal, keeps `EDGE_EDGE` from a parallel edge and `EDGE_NODE` from a node, and never runs through one.
- * 3. **Labels placed, never on a line.** An edge's words are an ELK centre label: ELK gives them their own room in the layer gap, so no line and no node
- *    runs through them. An edge out of a port carries no words (the row names the branch; see `resolveFlow`).
+ *    `FIXED_ORDER`. An edge into a card enters by its entry port on the start side.
+ * 2. **Orthogonal routes on their own tracks** (owner 2026-12-01: "every edge visible"). Every edge is orthogonal, never merged with another
+ *    (`mergeEdges` and `mergeHierarchyEdges` off): each runs its own track, `edgeEdge` from a parallel edge and `edgeNode` from a node, and never through
+ *    one. ELK widens a layer gap until every track of it fits. A port two or more edges share an end at (three ways converging on one step, a start that
+ *    leads two places) is split into one port per edge along its side (`sharedEnds`, `fanOffsets`), so they stand side by side to the border and never
+ *    ride one segment. Each step's first way forward has ELK's straightness priority, so a long edge never bends the main road.
+ * 3. **Labels placed, never on a line.** An edge's words are an ELK centre label, a real box (`measure`): ELK gives it its own room in the layer gap on
+ *    its own edge, so the router keeps every line and node off it. An edge out of a port carries no words (the row names the branch; see `resolveFlow`).
  * 4. **Back edges round the outside.** A loop's body returning to its head, a wait's retry: ELK breaks the cycle at the edge (it is given last, flagged
  *    `back`) and routes it round the nodes in a lane of its own (`feedbackEdges`); the graph draws it dashed.
- * 5. **A step graph is compact** (`density: "steps"`, the owner's canvas): `LAYERED_STEP_SPACING`, the main road on one row, no words on a wire.
+ * 5. **A step graph is roomy and straight** (`density: "steps"`, the owner's canvas): `LAYERED_STEP_SPACING`, wider still than `LAYERED_SPACING` so every
+ *    wire of a converging or long edge shows; the main road stays on one straight row.
  * 6. **Deterministic.** The same nodes, sizes, ports and edges give the same layout (a fixed seed, the model order kept); the canvas runs it again only when
  *    that structure changes, never on a run update.
  */
 
-/** The room between two nodes of one layer, between two layers, between an edge and a node, between two parallel edges, and round a label. */
-export const LAYERED_SPACING = { nodeNode: 40, betweenLayers: 72, edgeNode: 20, edgeEdge: 12, label: 6, components: 48 } as const
+/**
+ * The room between two nodes of one layer, between two layers, between an edge and a node, between two parallel edges, round a label, between two
+ * separate parts of the graph, and between two ports of one side (owner 2026-12-01: generous, so every edge is visible). The layer gap is a floor: ELK
+ * widens it until every edge track of the gap fits `edgeEdge` apart.
+ */
+export const LAYERED_SPACING = { nodeNode: 56, betweenLayers: 96, edgeNode: 28, edgeEdge: 16, label: 8, components: 72, portPort: 12 } as const
 
 /**
- * The room of a workflow step graph (`density: "steps"`, the owner's canvas 2026-11-27): 22px between two columns of cards (a 196px card, so a column every
- * 218px), 40px between two cards of one column (a branch's rows stacked 136px apart), and the turns of a branch's wires inside the 22px gap, 5px apart.
+ * The room of a workflow step graph (`density: "steps"`, NIVO's canvas). The owner's rule of 2026-12-01 overrides the compact canvas of 2026-11-27 (a
+ * column every 218px, 5px between tracks), where converging wires ran on top of each other: 112px between two columns of cards (a 196px card, so a column
+ * every 308px at the least), 64px between two cards of one column, 28px between a wire and a card and 20px between two parallel wires, so three wires
+ * converging on one step, a long wire over a layer and a loop's return each keep a track of their own.
  */
-export const LAYERED_STEP_SPACING = { nodeNode: 40, betweenLayers: 22, edgeNode: 6, edgeEdge: 5, label: 6, components: 48 } as const
+export const LAYERED_STEP_SPACING = { nodeNode: 64, betweenLayers: 112, edgeNode: 28, edgeEdge: 20, label: 8, components: 80, portPort: 12 } as const
 
 type Spacing = { readonly [K in keyof typeof LAYERED_SPACING]: number }
 
@@ -48,7 +59,7 @@ const options = (direction: GraphDirection, density: "roomy" | "steps" = "roomy"
     "elk.layered.spacing.edgeEdgeBetweenLayers": String(spacing.edgeEdge),
     "elk.spacing.edgeLabel": String(spacing.label),
     "elk.spacing.labelNode": String(spacing.label),
-    "elk.spacing.portPort": "8",
+    "elk.spacing.portPort": String(spacing.portPort),
     "elk.edgeLabels.inline": "false",
     "elk.layered.edgeLabels.sideSelection": "ALWAYS_UP",
     // The model order (the app's order of nodes and edges) settles every tie, so the same graph always comes out the same.
@@ -64,7 +75,9 @@ const options = (direction: GraphDirection, density: "roomy" | "steps" = "roomy"
     "elk.layered.nodePlacement.favorStraightEdges": "true",
     // A back edge runs round the nodes in a lane of its own, never through a column.
     "elk.layered.feedbackEdges": "true",
+    // No two edges share a segment: never merge edges into one port's trunk, at any depth (the owner's "every edge visible", 2026-12-01).
     "elk.layered.mergeEdges": "false",
+    "elk.layered.mergeHierarchyEdges": "false",
     "elk.separateConnectedComponents": "true",
     "elk.spacing.componentComponent": String(spacing.components),
     "elk.json.edgeCoords": "ROOT",
@@ -157,40 +170,190 @@ const tidy = (points: readonly Point[]): Point[] => {
     return out
 }
 
+/** The mark of a port split off a shared end: `<port id>::fan::<edge id>`, one per edge at that end. */
+const FAN = "::fan::"
+
+/** One edge at a shared end: its id and whether the end is its source or its target. */
+interface FanEdge {
+    readonly id: string
+    readonly side: "source" | "target"
+}
+
+/** A port (with a place of its own, `at`) that two or more edges start or end at, and the edges there, in the model's order. */
+interface SharedEnd {
+    readonly node: SizedNode
+    readonly port: LayoutPort & { readonly at: { readonly x: number; readonly y: number } }
+    readonly edges: readonly FanEdge[]
+}
+
+/** The least room between two split ports of one side before they spread over the whole side instead. */
+const MIN_FAN = 8
+
+/** The key of one edge at one shared end: where its own port's offset is kept. */
+const fanKey = (node: string, port: string, edge: string): string => `${node}\u0000${port}\u0000${edge}`
+
+/** The axis a port's side runs along: a left or right side runs down (y), a top or bottom side across (x). */
+const alongY = (side: PortSide): boolean => side === "WEST" || side === "EAST"
+
+/** The link of the graph with the id its route is returned under. */
+interface Named {
+    readonly id: string
+    readonly link: LinkEnds
+}
+
+/** Every port two or more edges share an end at. A port the layout places itself (no `at`) is left as it is. */
+const sharedEnds = (tree: Tree, named: readonly Named[]): readonly SharedEnd[] => {
+    const found = new Map<string, { node: SizedNode; port: SharedEnd["port"]; edges: FanEdge[] }>()
+    for (const { id, link } of named)
+        for (const side of ["source", "target"] as const) {
+            const node = tree.byId.get(side === "source" ? link.source : link.target)
+            const portId = side === "source" ? link.sourcePort : link.targetPort
+            const port = portId === undefined ? undefined : node?.ports?.find((candidate) => candidate.id === portId)
+            if (node === undefined || port?.at === undefined) continue
+            const key = `${node.id}\u0000${port.id}`
+            const entry = found.get(key) ?? { node, port: { ...port, at: port.at }, edges: [] }
+            entry.edges.push({ id, side })
+            found.set(key, entry)
+        }
+    return [...found.values()].filter((end) => end.edges.length > 1)
+}
+
 /**
- * Lays a flow out with ELK's layered algorithm (see the top of this file): every node placed, every edge routed orthogonally from its port, its words in a
- * box of their own, a back edge round the outside. A position is the top-left corner of a node inside its container (inside the canvas for the others);
- * a route is in the canvas frame. The same input always gives the same layout, rounded to whole pixels.
+ * The nodes with every shared end split into one port per edge, each standing at the shared port's place moved along its side by the edge's offset
+ * (`offsets`, 0 when it has none): the ports ELK lays the graph out with, so no two edges ever meet in one port and share its last run.
+ */
+const fanned = (nodes: readonly SizedNode[], ends: readonly SharedEnd[], offsets: ReadonlyMap<string, number>): readonly SizedNode[] => {
+    if (ends.length === 0) return nodes
+    const byNode = new Map<string, SharedEnd[]>()
+    for (const end of ends) byNode.set(end.node.id, [...(byNode.get(end.node.id) ?? []), end])
+    return nodes.map((node) => {
+        const own = byNode.get(node.id)
+        if (own === undefined || node.ports === undefined) return node
+        return {
+            ...node,
+            ports: node.ports.flatMap((port) => {
+                const end = own.find((candidate) => candidate.port.id === port.id)
+                if (end === undefined) return [port]
+                return end.edges.map((edge) => {
+                    const by = offsets.get(fanKey(node.id, port.id, edge.id)) ?? 0
+                    const at = alongY(port.side) ? { x: end.port.at.x, y: end.port.at.y + by } : { x: end.port.at.x + by, y: end.port.at.y }
+                    return { id: `${port.id}${FAN}${edge.id}`, side: port.side, at }
+                })
+            }),
+        }
+    })
+}
+
+/** The top-left corner of a node in the canvas frame (a position is inside its container). */
+const absoluteOf = (tree: Tree, positions: Readonly<Record<string, GraphPosition>>, id: string): GraphPosition => {
+    let x = 0
+    let y = 0
+    for (let at: string | undefined = id; at !== undefined; at = tree.parent.get(at)) {
+        x += positions[at]?.x ?? 0
+        y += positions[at]?.y ?? 0
+    }
+    return { x, y }
+}
+
+/**
+ * Where each edge of a shared end takes its own port, from a first layout run: the edges are ordered by where their other end lies along the side (so
+ * none crosses another to reach its port), the edge whose other end lies most level with the port keeps the port's own place (a straight road stays
+ * straight), and the others stand `gap` apart on either side of it, inside the side (12px from each corner), closer when the side is short (never under
+ * `MIN_FAN`); a side too short even for that spaces them evenly over its whole length.
+ */
+const fanOffsets = (tree: Tree, ends: readonly SharedEnd[], first: Collected, gap: number): ReadonlyMap<string, number> => {
+    const offsets = new Map<string, number>()
+    const sections = new Map(first.edges.map((edge) => [edge.id, edge.sections?.[0]] as const))
+    for (const end of ends) {
+        const y = alongY(end.port.side)
+        const corner = absoluteOf(tree, first.positions, end.node.id)
+        const here = y ? corner.y + end.port.at.y : corner.x + end.port.at.x
+        const far = end.edges.map((edge) => {
+            const section = sections.get(edge.id)
+            const other = section === undefined ? undefined : edge.side === "target" ? section.startPoint : section.endPoint
+            return { edge, at: other === undefined ? here : y ? other.y : other.x }
+        })
+        far.sort((a, b) => a.at - b.at)
+        const level = far.reduce((best, item, index) => (Math.abs(item.at - here) < Math.abs((far[best]?.at ?? here) - here) ? index : best), 0)
+        const length = y ? end.node.height : end.node.width
+        const own = y ? end.port.at.y : end.port.at.x
+        const low = Math.min(12, own)
+        const high = Math.max(length - 12, own)
+        const before = level
+        const after = far.length - 1 - level
+        // Anchored on the level edge: the ports close up (never under MIN_FAN apart) so the run fits the side on both sides of it.
+        const anchored = Math.min(gap, before > 0 ? (own - low) / before : gap, after > 0 ? (high - own) / after : gap)
+        // A side too short for that: the ports spread evenly over the whole side, and the level edge gives up its place.
+        const step = anchored >= MIN_FAN ? anchored : (high - low) / Math.max(1, far.length - 1)
+        const start = anchored >= MIN_FAN ? own - before * step : low
+        far.forEach((item, index) => offsets.set(fanKey(end.node.id, end.port.id, item.edge.id), Math.round(start + index * step - own)))
+    }
+    return offsets
+}
+
+/**
+ * Lays a flow out with ELK's layered algorithm (see the top of this file): every node placed, every edge routed orthogonally from its port on a track of
+ * its own, its words in a box of their own on that edge, a back edge round the outside. A port two or more edges share (a step several ways converge on,
+ * a start that leads two places) is split into one port per edge along its side: a first run says where each edge comes from, a second lays the graph out
+ * with the ports in that order, so the edges stand side by side to the border and none rides another's segment. A position is the top-left corner of a
+ * node inside its container (inside the canvas for the others); a route is in the canvas frame; `ports` keeps every port the app gave at its own place.
+ * The same input always gives the same layout, rounded to whole pixels.
  */
 export const layoutLayered = async (nodes: readonly SizedNode[], links: readonly LinkEnds[], settings: LayoutSettings = {}): Promise<FlowLayout> => {
     const { direction = "LR", measure = estimateLabel, density = "roomy" } = settings
     engine ??= new Elk()
-    const tree = treeOf(nodes)
-    const placed = usableLinks(nodes, links).filter((link) => !isAncestor(tree, link.source, link.target) && !isAncestor(tree, link.target, link.source))
+    const given = treeOf(nodes)
+    const placed = usableLinks(nodes, links).filter((link) => !isAncestor(given, link.source, link.target) && !isAncestor(given, link.target, link.source))
     // The back edges go last, so ELK's depth-first cycle breaking meets them last and turns them, never a forward road.
-    const ordered = [...placed.filter((link) => link.back !== true), ...placed.filter((link) => link.back === true)]
-    const nested = tree.kids.size > 0
-    const root: ElkNode = {
-        id: "root",
-        layoutOptions: { ...options(direction, density), ...(nested ? { "elk.hierarchyHandling": "INCLUDE_CHILDREN" } : {}) },
-        children: tree.roots.map((id) => elkNode(tree, id, direction, density)),
-        edges: ordered.map((link, index) => {
-            const id = link.id ?? `e${String(index)}`
-            // A step graph's wires carry no words (its rows say them), so no label widens a gap.
-            const words = density === "steps" || link.label === undefined || link.label === "" ? undefined : measure(link.label)
-            return {
-                id,
-                sources: [link.sourcePort !== undefined && hasPort(tree, link.source, link.sourcePort) ? portKey(link.source, link.sourcePort) : link.source],
-                targets: [link.targetPort !== undefined && hasPort(tree, link.target, link.targetPort) ? portKey(link.target, link.targetPort) : link.target],
-                ...(words === undefined || link.label === undefined
-                    ? {}
-                    : { labels: [{ id: `${id}::label`, text: link.label, width: words.width, height: words.height, layoutOptions: { "elk.edgeLabels.placement": "CENTER" } }] }),
-            }
-        }),
+    const named: readonly Named[] = [...placed.filter((link) => link.back !== true), ...placed.filter((link) => link.back === true)].map((link, index) => ({ id: link.id ?? `e${String(index)}`, link }))
+    const ends = sharedEnds(given, named)
+    const shared = new Set(ends.flatMap((end) => end.edges.map((edge) => fanKey(end.node.id, end.port.id, edge.id))))
+    const nested = given.kids.size > 0
+    // The main road is each step's first way forward (the model's order: a branch's first row, a step's first edge). Its edges are the ones ELK keeps
+    // straight before any other (a long edge round the cards, a side road), so the main road stays one straight row.
+    const main = new Set<string>()
+    const led = new Set<string>()
+    for (const { id, link } of named) {
+        if (link.back === true || led.has(link.source)) continue
+        led.add(link.source)
+        main.add(id)
     }
-    const laid = await layoutElk(engine, root)
-    const found: Collected = { positions: {}, boxes: {}, ports: {}, edges: [] }
-    collect(laid, found)
+    /** One ELK run with the shared ends split by `offsets`. */
+    const run = async (offsets: ReadonlyMap<string, number>): Promise<Collected> => {
+        const tree = treeOf(fanned(nodes, ends, offsets))
+        /** The ELK end of an edge: its own split port at a shared end, else the port it names, else the node. */
+        const endOf = (id: string, node: string, port: string | undefined): string => {
+            if (port === undefined) return node
+            if (shared.has(fanKey(node, port, id))) return portKey(node, `${port}${FAN}${id}`)
+            return hasPort(tree, node, port) ? portKey(node, port) : node
+        }
+        const root: ElkNode = {
+            id: "root",
+            layoutOptions: { ...options(direction, density), ...(nested ? { "elk.hierarchyHandling": "INCLUDE_CHILDREN" } : {}) },
+            children: tree.roots.map((id) => elkNode(tree, id, direction, density)),
+            edges: named.map(({ id, link }) => {
+                // An edge's words are a real box ELK places on that edge (a centre label: a node of its own in the layer gap, which the router keeps every
+                // line off). A step graph's row edges carry none (their rows say them), so only the words a link really has take room, in either density.
+                const words = link.label === undefined || link.label === "" ? undefined : measure(link.label)
+                return {
+                    id,
+                    ...(main.has(id) ? { layoutOptions: { "elk.layered.priority.straightness": "10" } } : {}),
+                    sources: [endOf(id, link.source, link.sourcePort)],
+                    targets: [endOf(id, link.target, link.targetPort)],
+                    ...(words === undefined || link.label === undefined
+                        ? {}
+                        : { labels: [{ id: `${id}::label`, text: link.label, width: words.width, height: words.height, layoutOptions: { "elk.edgeLabels.placement": "CENTER" } }] }),
+                }
+            }),
+        }
+        const found: Collected = { positions: {}, boxes: {}, ports: {}, edges: [] }
+        collect(await layoutElk(engine ?? new Elk(), root), found)
+        return found
+    }
+    const spacing: Spacing = density === "steps" ? LAYERED_STEP_SPACING : LAYERED_SPACING
+    // With no shared end one run is the layout; with some, the first run (every split port on the shared place) orders the edges for the second.
+    const first = await run(new Map())
+    const found = ends.length === 0 ? first : await run(fanOffsets(given, ends, first, spacing.edgeEdge))
     const routes: Record<string, Route> = {}
     for (const edge of found.edges) {
         const section = edge.sections?.[0]
@@ -202,7 +365,10 @@ export const layoutLayered = async (nodes: readonly SizedNode[], links: readonly
             ...(label?.x === undefined || label.y === undefined ? {} : { label: { x: Math.round(label.x), y: Math.round(label.y), width: Math.round(label.width ?? 0), height: Math.round(label.height ?? 0) } }),
         }
     }
-    return { positions: found.positions, boxes: found.boxes, routes, ports: found.ports }
+    // The split ports are the layout's own: the app reads every port it gave, a shared one at its own place.
+    const ports = Object.fromEntries(Object.entries(found.ports).filter(([key]) => !key.includes(FAN)))
+    for (const end of ends) ports[portKey(end.node.id, end.port.id)] = { x: Math.round(end.port.at.x), y: Math.round(end.port.at.y) }
+    return { positions: found.positions, boxes: found.boxes, routes, ports }
 }
 
 /** What overlaps on a laid-out drawing. */

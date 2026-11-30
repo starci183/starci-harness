@@ -1,13 +1,34 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { ReactNode } from 'react';
-import { FlowGraph, STEP_CARD, StepCard, StepWire, WireLegend, stepCardHeight, type FlowNode, type FlowStatusLabels, type GraphEdge, type StepCardModeLabels, type StepCardRow } from '../core/ext/graph/index.js';
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  FlowGraph,
+  LAYERED_STEP_SPACING,
+  STEP_CARD,
+  StepCard,
+  StepWire,
+  WireLegend,
+  findOverlaps,
+  layoutLayered,
+  stepCardHeight,
+  type FlowLayout,
+  type FlowNode,
+  type FlowStatusLabels,
+  type GraphEdge,
+  type LinkEnds,
+  type SizedNode,
+  type StepCardActivity,
+  type StepCardModeLabels,
+  type StepCardRow,
+  type StepCardRowTone,
+} from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
 
 /**
- * THE STEP CARD (0.64.2; 0.64.7 the approved canvas: 196 x 96, a kind line over the name, the start node's triggers, row ports on the right edge, the wire).
- * Every card is 196 x 96 with the step's glyph on its kind's tinted tile; the mode badge sits at
+ * THE STEP CARD (0.64.2; 0.64.7 the approved canvas: 196 x 96, a kind line over the name, the start node's triggers, row ports on the right edge, the wire;
+ * 0.64.24 one colour: every tile neutral, every wire the one line colour, colour = run state only, and the roomy layered spacing).
+ * Every card is 196 x 96 with the step's glyph on the neutral tile (the run state's soft pair with `activity`); the mode badge sits at
  * the bottom-right (auto none, "Hỏi trước" amber, "Studio" purple, "Tự làm" grey). A control step lists its ways out as rows (8px by 12px, a 0.5px seam
- * above each, the first too), each with its tone's dot and its own port on the right edge; during a replay the taken row lights up and the others fade.
+ * above each, the first too), each with its hollow dot and its own port on the right edge; during a replay the taken row lights up green, the others fade.
  * The border, the run status on it and the handles are the canvas's: each story draws a plain frame and a dot where the canvas's handle goes.
  * Proof is by reading (GRAMMAR-NO-TESTS): each story names what to look at.
  */
@@ -24,7 +45,7 @@ const Frame = ({ rows = 0, children }: { readonly rows?: number; readonly childr
 const port = () => <span style={{ position: 'absolute', insetBlockStart: '50%', insetInlineEnd: -4, inlineSize: 8, blockSize: 8, borderRadius: 4, background: 'var(--foreground)', transform: 'translateY(-50%)' }} />;
 const Row = ({ children }: { readonly children: ReactNode }) => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>{children}</div>;
 
-/** Look at: all seven kinds the same size, each glyph on its tint; the badge only on ask, studio and manual. */
+/** Look at: all seven kinds the same size, every glyph on the SAME neutral gray tile (no colour per kind); the badge only on ask, studio and manual. */
 export const Kinds: Story = {
   render: () => (
     <Row>
@@ -59,7 +80,7 @@ const PARALLEL: readonly StepCardRow[] = [
   { id: 'tiktok', label: 'Đăng TikTok', tone: 'branch' },
 ];
 
-/** Look at: an if has exactly two rows, a switch three, the last row the "else" with a hollow dashed dot; every row has its own port on the right edge. */
+/** Look at: an if has exactly two rows, a switch three, the last row the "else"; every row's dot is the same gray, and every row has its own port on the right edge. */
 export const Branches: Story = {
   render: () => (
     <Row>
@@ -69,7 +90,7 @@ export const Branches: Story = {
   ),
 };
 
-/** Look at: a loop's three rows (the body red dashed, its stop green, its limit grey) and its round in the subtitle; a parallel's one row per branch. */
+/** Look at: a loop's three rows and its round in the subtitle; a parallel's one row per branch; every dot gray, no row coloured by its meaning. */
 export const LoopAndParallel: Story = {
   render: () => (
     <Row>
@@ -80,7 +101,7 @@ export const LoopAndParallel: Story = {
   ),
 };
 
-/** Look at: a replay. The taken row lights up in its tone, the others fade; the loop says its round; each parallel branch shows its own mark. */
+/** Look at: a replay. The taken row lights up green (the run's state), the others fade; the loop says its round; each parallel branch shows its own mark. */
 export const Replay: Story = {
   render: () => (
     <Row>
@@ -118,7 +139,7 @@ export const InFlowGraph: Story = {
   },
 };
 
-/** Look at (0.64.7, the approved canvas): every card 196 x 96 with the kind line over the name and one line under the head; the start node the same size, its danger ring and its triggers one per line, whole; the badge in the corner. */
+/** Look at (0.64.7, the approved canvas): every card 196 x 96 with the kind line over the name and one line under the head; the start node the same size, NO ring, its bolt on the neutral tile and its triggers one per line, whole; the badge in the corner. */
 export const CanvasCards: Story = {
   render: () => (
     <Row>
@@ -142,7 +163,7 @@ export const CanvasCards: Story = {
   ),
 };
 
-/** Look at: a wire is straight between two side midpoints; its start dot hollow with its centre on the source's border, its V open (stroke only) with its point on the target's border; a row's wire takes the row's colour (main green, warning amber, else grey dashes); the legend sits bottom right. */
+/** Look at: a wire is straight between two side midpoints; its start dot hollow with its centre on the source's border, its V open (stroke only) with its point on the target's border; every wire the ONE line colour, the main road solid and the others dashed; a taken wire (run state) green; the legend (bottom right) shows solid "nhánh chính" and dashed "nhánh khác". */
 export const Wires: Story = {
   render: () => (
     <div style={{ position: 'relative', inlineSize: 520, blockSize: 220, border: '1px solid var(--border)', borderRadius: 8 }}>
@@ -156,13 +177,16 @@ export const Wires: Story = {
         <StepWire points={[{ x: 282, y: 40 }, { x: 311, y: 40 }, { x: 311, y: 40 }, { x: 340, y: 40 }]} tone="main" />
         <StepWire points={[{ x: 282, y: 60 }, { x: 318, y: 60 }, { x: 318, y: 100 }, { x: 340, y: 100 }]} tone="warning" />
         <StepWire points={[{ x: 282, y: 75 }, { x: 325, y: 75 }, { x: 325, y: 160 }, { x: 340, y: 160 }]} tone="else" />
+        <rect x={20} y={140} width={120} height={60} rx={10} fill="var(--surface)" stroke="var(--border)" />
+        <rect x={162} y={140} width={120} height={60} rx={10} fill="var(--surface)" stroke="var(--border)" />
+        <StepWire points={[{ x: 140, y: 170 }, { x: 162, y: 170 }]} tone="main" run="taken" />
       </svg>
-      <WireLegend label="Màu đường nối" items={[{ tone: 'main', label: 'đủ' }, { tone: 'warning', label: 'thiếu' }, { tone: 'else', label: 'quá hạn' }]} />
+      <WireLegend label="Đường nối" items={[{ tone: 'main', label: 'nhánh chính' }, { tone: 'else', label: 'nhánh khác' }]} />
     </div>
   ),
 };
 
-/** Look at: a step graph (every node a step card) is laid out compact: one main row, every centre on one line, a column every 218px, no words on a wire; a branch's other ways stack above and below. */
+/** Look at: a step graph (every node a step card) is laid out roomy (`LAYERED_STEP_SPACING`): one straight main row, every wire on its own track, no words on a row's wire; a branch's other ways stack below. */
 export const CanvasGraph: Story = {
   render: () => {
     const nodes: readonly FlowNode[] = [
@@ -179,5 +203,156 @@ export const CanvasGraph: Story = {
       { source: 'check', target: 'paid', sourcePort: 'ok' }, { source: 'check', target: 'notify', sourcePort: 'low' }, { source: 'check', target: 'release', sourcePort: 'late' },
     ];
     return <div style={{ maxInlineSize: 1328 }}><FlowGraph label="Sơ đồ" layout="layered" nodes={nodes} edges={edges} statusLabels={WORDS} height="content" /></div>;
+  },
+};
+
+const ACTIVITIES: readonly (StepCardActivity | undefined)[] = [undefined, 'running', 'needsYou', 'ask', 'pending', 'done', 'error', 'expired', 'stopped'];
+
+/** Look at (0.64.24, colour = run STATE only): the first card has no `activity` and stays neutral; each other card's tile takes its run state's soft pair (running info with its turning ring, needs you amber pulsing, ask pink, pending grey, done green, error red, expired dimmed, stopped grey). */
+export const RunStates: Story = {
+  render: () => (
+    <Row>
+      {ACTIVITIES.map((activity) => (
+        <Frame key={activity ?? 'none'}>
+          <StepCard kind="action" kindLabel="Hành động" title={activity ?? 'chưa chạy (neutral)'} subtitle="Gửi QR cọc" {...(activity === undefined ? {} : { activity })} />
+        </Frame>
+      ))}
+    </Row>
+  ),
+};
+
+/**
+ * Look at (0.64.24, the roomy layered spacing): a switch's three ways converge into ONE step ("Ghi CRM"): three wires, each on its own vertical track,
+ * meeting only at its entry; the long wire from the start to "Ghi nhật ký" runs round the cards across four columns; the dashed retry returns from "Ghi
+ * CRM" to the switch round the outside. No wire runs through a card, none rides another's segment, the main road stays one straight row.
+ */
+export const ConvergingGraph: Story = {
+  render: () => {
+    const nodes: readonly FlowNode[] = [
+      { id: 'start', label: 'Khởi động', card: { kind: 'trigger', triggers: [{ id: 'msg', label: 'Khách nhắn tin' }, { id: 'hand', label: 'Chạy tay' }] } },
+      { id: 'kind', label: 'Loại khách', kind: 'switch', card: { kind: 'branch', subtitle: 'Rẽ nhánh · 3 đường', rows: SWITCH }, outputs: [{ id: 'vip', label: 'vip' }, { id: 'late', label: 'trễ hẹn' }, { id: 'else', label: 'còn lại' }] },
+      { id: 'call', label: 'Gọi ngay', card: { kind: 'action', kindLabel: 'Hành động', subtitle: 'Lễ tân gọi khách' } },
+      { id: 'remind', label: 'Nhắc lịch', card: { kind: 'action', kindLabel: 'Hành động', subtitle: 'Zalo OA · nhắc giờ hẹn' } },
+      { id: 'mail', label: 'Gửi mẫu chung', card: { kind: 'ai', kindLabel: 'AI', subtitle: 'Soạn tin theo mẫu' } },
+      { id: 'crm', label: 'Ghi CRM', card: { kind: 'code', kindLabel: 'Mã', subtitle: 'crm.upsert(lead)' } },
+      { id: 'log', label: 'Ghi nhật ký', card: { kind: 'action', kindLabel: 'Hành động', subtitle: 'Nhật ký chăm sóc' } },
+      { id: 'end', label: 'Kết thúc', card: { kind: 'end', kindLabel: 'Kết thúc' } },
+    ];
+    const edges: readonly GraphEdge[] = [
+      { source: 'start', target: 'kind' },
+      { source: 'kind', target: 'call', sourcePort: 'vip' },
+      { source: 'kind', target: 'remind', sourcePort: 'late' },
+      { source: 'kind', target: 'mail', sourcePort: 'else' },
+      { source: 'call', target: 'crm' },
+      { source: 'remind', target: 'crm' },
+      { source: 'mail', target: 'crm' },
+      { source: 'crm', target: 'log' },
+      { source: 'start', target: 'log' },
+      { source: 'log', target: 'end' },
+      { source: 'crm', target: 'kind', variant: 'back' },
+    ];
+    return (
+      <div style={{ position: 'relative', maxInlineSize: 1440 }}>
+        <FlowGraph label="Sơ đồ hội tụ" layout="layered" nodes={nodes} edges={edges} statusLabels={WORDS} height="content" />
+        <WireLegend label="Đường nối" items={[{ tone: 'main', label: 'nhánh chính' }, { tone: 'else', label: 'nhánh khác' }]} />
+      </div>
+    );
+  },
+};
+
+/** A card of the raw layout story: its entry on the left, its exits on the right (one per row of a control step), its back ports under it. */
+const sized = (id: string, rows: number): SizedNode => {
+  const height = stepCardHeight(rows);
+  const exits =
+    rows === 0
+      ? [{ id: 'out', side: 'EAST' as const, at: { x: STEP_CARD.width, y: height / 2 } }]
+      : Array.from({ length: rows }, (_, index) => ({ id: `r${String(index)}`, side: 'EAST' as const, at: { x: STEP_CARD.width, y: STEP_CARD.head + index * STEP_CARD.row + STEP_CARD.row / 2 } }));
+  return {
+    id,
+    width: STEP_CARD.width,
+    height,
+    ports: [
+      { id: 'in', side: 'WEST', at: { x: 0, y: rows === 0 ? height / 2 : STEP_CARD.head + STEP_CARD.row / 2 } },
+      ...exits,
+      { id: 'bout', side: 'SOUTH', at: { x: STEP_CARD.width / 2, y: height } },
+      { id: 'bin', side: 'SOUTH', at: { x: STEP_CARD.width / 2, y: height } },
+    ],
+  };
+};
+
+const RAW_NODES: readonly SizedNode[] = [sized('start', 0), sized('kind', 3), sized('a', 0), sized('b', 0), sized('c', 0), sized('merge', 0), sized('log', 0), sized('end', 0)];
+const RAW_LINKS: readonly (LinkEnds & { readonly tone: StepCardRowTone })[] = [
+  { id: 'start-kind', source: 'start', sourcePort: 'out', target: 'kind', targetPort: 'in', tone: 'main' },
+  { id: 'kind-a', source: 'kind', sourcePort: 'r0', target: 'a', targetPort: 'in', tone: 'main' },
+  { id: 'kind-b', source: 'kind', sourcePort: 'r1', target: 'b', targetPort: 'in', tone: 'warning' },
+  { id: 'kind-c', source: 'kind', sourcePort: 'r2', target: 'c', targetPort: 'in', tone: 'else' },
+  { id: 'a-merge', source: 'a', sourcePort: 'out', target: 'merge', targetPort: 'in', tone: 'main' },
+  { id: 'b-merge', source: 'b', sourcePort: 'out', target: 'merge', targetPort: 'in', tone: 'else' },
+  { id: 'c-merge', source: 'c', sourcePort: 'out', target: 'merge', targetPort: 'in', tone: 'else' },
+  { id: 'merge-log', source: 'merge', sourcePort: 'out', target: 'log', targetPort: 'in', tone: 'main' },
+  { id: 'start-log', source: 'start', sourcePort: 'out', target: 'log', targetPort: 'in', tone: 'else', label: 'chạy tay' },
+  { id: 'log-end', source: 'log', sourcePort: 'out', target: 'end', targetPort: 'in', tone: 'main' },
+  { id: 'merge-kind', source: 'merge', sourcePort: 'bout', target: 'kind', targetPort: 'bin', tone: 'back', back: true },
+];
+
+/**
+ * Look at (0.64.24): the raw `layoutLayered` run with `density: "steps"` (no canvas): the boxes are the cards, each wire drawn by `StepWire` from ELK's
+ * own route, the one label ("chạy tay") a real box ELK placed on its own edge. The line under it prints `findOverlaps` (the last run of the wires into
+ * "merge"'s one entry port is a shared trunk it allows, so it reads none) and the spacing used.
+ */
+export const LayeredRoutes: Story = {
+  render: () => {
+    const [layout, setLayout] = useState<FlowLayout | undefined>(undefined);
+    useEffect(() => {
+      let live = true;
+      void layoutLayered(RAW_NODES, RAW_LINKS, { density: 'steps' }).then((laid) => {
+        if (live) setLayout(laid);
+      });
+      return () => {
+        live = false;
+      };
+    }, []);
+    if (layout === undefined) return <p>…</p>;
+    const overlaps = findOverlaps(RAW_NODES, RAW_LINKS, layout);
+    const points = Object.values(layout.routes).flatMap((route) => route.points);
+    const right = Math.max(...RAW_NODES.map((node) => (layout.positions[node.id]?.x ?? 0) + node.width), ...points.map(([x]) => x));
+    const bottom = Math.max(...RAW_NODES.map((node) => (layout.positions[node.id]?.y ?? 0) + node.height), ...points.map(([, y]) => y));
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <svg width={right + 40} height={bottom + 40} viewBox={`-20 -20 ${String(right + 40)} ${String(bottom + 40)}`} aria-hidden>
+          {RAW_NODES.map((node) => {
+            const at = layout.positions[node.id] ?? { x: 0, y: 0 };
+            return (
+              <g key={node.id}>
+                <rect x={at.x} y={at.y} width={node.width} height={node.height} rx={12} fill="var(--surface)" stroke="var(--border)" />
+                <text x={at.x + 12} y={at.y + 24} fill="var(--foreground)" fontSize={13}>
+                  {node.id}
+                </text>
+              </g>
+            );
+          })}
+          {RAW_LINKS.map((link) => {
+            const route = link.id === undefined ? undefined : layout.routes[link.id];
+            if (route === undefined) return null;
+            return (
+              <g key={link.id}>
+                <StepWire points={route.points.map(([x, y]) => ({ x, y }))} tone={link.tone} />
+                {route.label === undefined ? null : (
+                  <g>
+                    <rect x={route.label.x} y={route.label.y} width={route.label.width} height={route.label.height} rx={6} fill="var(--surface)" stroke="var(--border)" />
+                    <text x={route.label.x + 10} y={route.label.y + route.label.height / 2 + 4} fill="var(--muted)" fontSize={12}>
+                      {link.label}
+                    </text>
+                  </g>
+                )}
+              </g>
+            );
+          })}
+        </svg>
+        <p style={{ margin: 0, color: 'var(--muted)', fontSize: 12 }}>
+          findOverlaps: {overlaps.length === 0 ? 'none' : overlaps.map((item) => `${item.kind} ${item.a} / ${item.b}`).join(', ')} · LAYERED_STEP_SPACING {JSON.stringify(LAYERED_STEP_SPACING)}
+        </p>
+      </div>
+    );
   },
 };
