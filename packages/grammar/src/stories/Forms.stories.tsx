@@ -315,8 +315,9 @@ const WhoMayUse = ({ initial }: { readonly initial: 'all' | 'picked' }) => {
                   />
                   <G.TagGroup
                     label="Người được dùng"
+                    removeLabel={(name: string) => `Bỏ ${name}`}
                     items={members.filter((member) => chosen.includes(member.id)).map((member) => ({ id: member.id, label: member.label }))}
-                    onRemove={(ids) => setChosen((now) => now.filter((id) => !ids.includes(id)))}
+                    onRemove={(ids: ReadonlyArray<string>) => setChosen((now) => now.filter((id) => !ids.includes(id)))}
                   />
                 </>
               ),

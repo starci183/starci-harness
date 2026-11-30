@@ -739,8 +739,7 @@
         color: inherit;
     }
 
-    [data-grammar-radio-appearance="rows"] .starci-core-radio > .starci-core-choice-content { inline-size: 100%; align-items: flex-start; }
-    [data-grammar-radio-appearance="rows"] .starci-core-radio [data-grammar-choice-control="radio"] { margin-block-start: calc((var(--grammar-leading-md) - 1rem) / 2); }
+    [data-grammar-radio-appearance="rows"] .starci-core-radio > .starci-core-choice-content { inline-size: 100%; }
 
     [data-grammar-radio-appearance="rows"] .starci-core-radio .starci-core-choice-content [data-grammar-field-label] {
         color: var(--foreground);
