@@ -5,7 +5,7 @@ import { noop } from './fixtures.js';
 
 /**
  * THE CHAT SURFACES (law DNA-COMMON-CHAT-SURFACES). Every chat (team chat, an agent's chat, an inbox thread, the assistant) draws the same three faces: the
- * thread on the one white ground (`--background`, which is `--surface` since 0.65.0, the `ChatFrame` thread), a message of someone else (MessageBubble incoming, MessageCard) one flat look (`--surface`, no
+ * thread on the one white ground (`--background`, which is `--surface` since 0.64.18, the `ChatFrame` thread), a message of someone else (MessageBubble incoming, MessageCard) one flat look (`--surface`, no
  * border, no shadow), and the reader's own message `--accent` with `--accent-foreground`. The replies a card offers are one flat list, a pressable plain-text row
  * per reply with a chevron (`Section kind="list" layout="suggestions"`, law DNA-COMMON-CARD-SUGGESTIONS); the pills by the composer stay `Button size="sm"`.
  */

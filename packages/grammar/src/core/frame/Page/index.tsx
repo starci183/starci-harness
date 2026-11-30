@@ -132,7 +132,7 @@ const isPaneGridElement = (child: ReactNode): boolean => {
  * card surfaces stacked in ONE vertical column 24 apart (side by side only for sibling cards of one role and height; lint
  * `layout-two-axis`). A WORKSPACE page is `chrome="panes"` (a grid of panes split by dividers; side panes run at full height,
  * never cards; the main pane may hold cards that follow the report law) or `chrome="bleed"` (a full-height chat or editor). Every page, pane, rail and
- * well stands on ONE white ground (full white, 0.65.0): regions are told apart by hairline dividers and spacing, never by a tinted ground. Ask:
+ * well stands on ONE white ground (full white, 0.64.18): regions are told apart by hairline dividers and spacing, never by a tinted ground. Ask:
  * is there a persistent selection column or a full-height chat/editor? Then a workspace, else a report.
  */
 export const Page = (props: PageProps) => {

@@ -200,7 +200,7 @@ const HeroDemo = () => (
 );
 
 /**
- * Full white (0.65.0): an Illustration paints no plate in any fit. A transparent file (a cut-out figure) stands straight on the ground,
+ * Full white (0.64.18): an Illustration paints no plate in any fit. A transparent file (a cut-out figure) stands straight on the ground,
  * with `fit="cover"` (the default) and `fit="contain"` alike, on the page and inside a card; only the loading shimmer fills the box.
  */
 export const IllustrationNoPlate: Story = {
@@ -220,7 +220,7 @@ export const IllustrationHero: Story = {
   render: () => <div style={{ padding: 'var(--grammar-page-inset, 1rem)' }}><HeroDemo /></div>,
 };
 
-/** Loading, error and meaningful art: the box keeps its ratio (no plate since 0.65.0), the art never carries the only copy. */
+/** Loading, error and meaningful art: the box keeps its ratio (no plate since 0.64.18), the art never carries the only copy. */
 export const IllustrationStates: Story = {
   render: () => (
     <Matrix maxWidth={480}>

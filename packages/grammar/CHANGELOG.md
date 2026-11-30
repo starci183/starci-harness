@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-11-30
+## 0.64.18 - 2026-11-30
 
 - Changed (owner decision 2026-11-30, full white): Grammar stands on ONE white ground. The page token `--background` is now `--surface` in both shipped themes and both modes (Core light was `oklch(97.02% ...)`, Core dark `oklch(12% ...)`; Offset Pop light `#fff8ef`, dark `#17121d`), and Offset Pop's light `--surface` is pure `#ffffff` (was `#fffdf9`); the DNA `canvas` values follow. Every page, pane, rail, card well, board column and chat thread is that one ground; regions are told apart by hairline dividers and spacing, never by a tinted ground with white surfaces on it. `--surface-secondary` stays the neutral hover and pressed fill and the fill of small marks, never a region's ground. An app with its own theme that sets `--background` to a tint sets it to its `--surface` to match.
 - Changed: a `Board` column paints no ground (was `--surface-secondary`); the columns stand a section step apart (24, was 12) so the gap tells them apart, and the count chip takes the neutral `--surface-secondary` fill (it was white on the tinted column).

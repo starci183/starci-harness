@@ -13,7 +13,7 @@ export type PaneSectionProps = {
     /** Its own vertical scroll owner (OVERFLOW-4/5) with the inset inside the scroller. Implies grow. */
     readonly scroll?: {
         readonly label: string
-        /** @deprecated Since 0.65.0 (full white) the band paints no ground in either value; kept so no app breaks. Drop it. */
+        /** @deprecated Since 0.64.18 (full white) the band paints no ground in either value; kept so no app breaks. Drop it. */
         readonly tone?: "surface" | "background"
         /**
          * Where the content stands when it is shorter than the band. `start` (default): at the top. `end`: at the foot. `center`: in the middle of the free space

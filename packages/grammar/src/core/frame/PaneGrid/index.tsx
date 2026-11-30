@@ -66,7 +66,7 @@ type PaneChatProps = {
 
 type PaneBandsProps = {
     /**
-     * @deprecated Since 0.65.0 (full white) it paints nothing: every pane stands on the one white ground, told apart by its dividers. It is still
+     * @deprecated Since 0.64.18 (full white) it paints nothing: every pane stands on the one white ground, told apart by its dividers. It is still
      * accepted so no app breaks; drop it. Its one remaining effect is the legacy `content` default (`full` when set); write `content="full"` instead.
      */
     readonly surface?: boolean
@@ -78,7 +78,7 @@ type PaneBandsProps = {
     /**
      * What the pane holds (MEASURE-8). `cards`: a well of cards; its content is capped at `--grammar-content-max` (80rem) and centred INSIDE the pane,
      * while the pane itself spans its grid track. `full`: a graph canvas, an editor or a side pane (a rail, an aside), full-bleed, never capped.
-     * Default: `cards` (`full` when the deprecated `surface` is set, as before 0.65.0).
+     * Default: `cards` (`full` when the deprecated `surface` is set, as before 0.64.18).
      */
     readonly content?: "cards" | "full"
     /** PaneSection elements, or one PaneGrid. */
@@ -191,7 +191,7 @@ const usePaneRegistry = (area: string, inset: PaneInset, checks: boolean): PaneC
 
 /**
  * One pane of a PaneGrid, placed by `area`. Panes sit flush; the divider on its start edges is drawn from the grid's
- * layout at each breakpoint, and the pane paints nothing else: every pane stands on the one white ground (full white, 0.65.0). The pane owns its content inset:
+ * layout at each breakpoint, and the pane paints nothing else: every pane stands on the one white ground (full white, 0.64.18). The pane owns its content inset:
  * it never pads itself, it publishes the inline and block insets (and whether its block end is the grid's outer edge or
  * a divider) to its PaneSections, so dividers and scrollbars stay full-bleed. A pane takes no app class.
  */

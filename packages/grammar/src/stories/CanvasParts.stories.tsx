@@ -200,7 +200,7 @@ const pipeline: ReadonlyArray<G.BoardColumn> = [
   { id: 'won', title: 'Won', count: 0, empty: 'No customers', items: [] },
 ];
 
-/** Full white (0.65.0): each column stands on the white ground, 24 from the next, with its title and a neutral count chip in the head and its items as white cards with their own edge. */
+/** Full white (0.64.18): each column stands on the white ground, 24 from the next, with its title and a neutral count chip in the head and its items as white cards with their own edge. */
 export const BoardWhiteColumns: Story = {
   render: () => (
     <Matrix>

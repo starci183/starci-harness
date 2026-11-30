@@ -4365,7 +4365,7 @@
         grid-auto-flow: column;
         grid-auto-columns: minmax(16rem, 1fr);
         align-items: start;
-        /* Full white (0.65.0): a column has no ground to group by, so the columns stand a section step apart, one step wider than inside them. */
+        /* Full white (0.64.18): a column has no ground to group by, so the columns stand a section step apart, one step wider than inside them. */
         gap: var(--grammar-section-gap);
     }
 
@@ -4375,7 +4375,7 @@
     }
 
     /*
-     * A column stands on the one white ground (full white, 0.65.0): no tinted ground of its own. Its title and a neutral count chip head it and
+     * A column stands on the one white ground (full white, 0.64.18): no tinted ground of its own. Its title and a neutral count chip head it and
      * its items are white cards under it, each with its own 1px edge; the columns are told apart by the gap between them. The column keeps
      * its inset and radius only so the drop outline (a drag state) has a box to draw on; it is not itself a card.
      */
@@ -6666,7 +6666,7 @@
      * side is the start for an incoming bubble and the end for an outgoing one; logical corners, so RTL mirrors. The avatar sits beside the last
      * bubble of the run, bottom-aligned; the earlier bubbles keep an avatar-width spacer.
      *
-     * THE CHAT FACES (law DNA-COMMON-CHAT-SURFACES): every thread is on the one white ground (`--background`, equal to `--surface` since 0.65.0, the `ChatFrame` thread); a message of someone else (an incoming
+     * THE CHAT FACES (law DNA-COMMON-CHAT-SURFACES): every thread is on the one white ground (`--background`, equal to `--surface` since 0.64.18, the `ChatFrame` thread); a message of someone else (an incoming
      * bubble, a MessageCard) is ONE flat look everywhere (law DNA-COMMON-CHAT-INCOMING-FLAT): `--surface` with its foreground, the 1px edge line, no shadow, in every measure;
      * the reader's own message is `--accent` with `--accent-foreground`. No surface changes either face.
      */
