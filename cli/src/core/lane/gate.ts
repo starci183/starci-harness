@@ -167,7 +167,7 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
     const verdict: GateVerdict = isOutOfMemory(run.exitCode, run.stderr) ? "oom" : all === undefined || (run.exitCode !== 0 && all.length === 0) ? "no-verdict" : findings.length === 0 ? "green" : "red"
     if (!push || verdict !== "green") return { exitCode: run.exitCode, verdict, findings, pushed: false }
     // The records the gate wrote into .cache/ ride with the lane's code (contexts/harness/check-cache.md), so the landing carries them to dev.
-    await commitCacheRecords(root, say)
+    await commitCacheRecords(root, "harness", say)
     const pushCommand = profile.push(root, branch)
     const pushed = await captureTool(pushCommand.file, pushCommand.args, root)
     if (pushed.exitCode === 0) return { exitCode: 0, verdict, findings, pushed: true }

@@ -2,7 +2,8 @@ import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { knowledgeDir, regenerateContexts } from "../core/contexts/anatomy.js"
 import { Refusal } from "../shared/errors.js"
-import { captureGit } from "../shared/git.js"
+import { CHECK_CACHE_DIR, HARNESS_CACHE_DIR, captureGit } from "../shared/git.js"
+import type { LandProfileName } from "./land-profile.js"
 
 /**
  * The generated files of a harness lane (contexts/authority/lanes.md "Gate and land"): `contexts/project/index.md`, the slices of anatomy.md and the section
@@ -39,23 +40,28 @@ export const commitGenerated = async (root: string, say: (line: string) => void 
     return { files, sha }
 }
 
-/** The message of the commit that carries the harness check cache records a lane's gate wrote (contexts/harness/check-cache.md). */
-export const CACHE_COMMIT_MESSAGE = "chore(cache): harness check records (lane gate)"
+/** The committed check cache folder of each profile: an app's `.starcistacks/cache` (contexts/project/check-cache.md), the harness's `.cache` (contexts/harness/check-cache.md). */
+export const cacheFolderOf = (profile: LandProfileName): string => (profile === "harness" ? HARNESS_CACHE_DIR : CHECK_CACHE_DIR).replace(/[/]$/u, "")
+
+/** The message of the commit that carries the check cache records a lane's gate (or its landing's re-check) wrote. */
+export const cacheCommitMessage = (profile: LandProfileName): string => `chore(cache): ${profile === "harness" ? "harness " : ""}check records (lane gate)`
 
 /**
- * Commits the records the harness gate wrote into `.cache/` of the worktree `root` (and only them), so a lane lands its records with its code and the
- * next gate, on any lane, reuses them. Nothing to commit commits nothing. Refuses LANE_GATE_GENERATED when the commit fails.
+ * Commits the records a gate wrote into the check cache folder of `profile` in the worktree `root` (and only them), so a lane lands its records with its code and the
+ * next gate, on any lane, reuses them: the harness gate's before its push, an app's (written by the pre-push hook while the push ran) and the landing re-check's
+ * before the landing merges and squashes. Nothing to commit commits nothing. Refuses LANE_GATE_GENERATED when the commit fails.
  */
-export const commitCacheRecords = async (root: string, say: (line: string) => void = () => undefined): Promise<GeneratedCommit> => {
-    if (!existsSync(join(root, ".cache"))) return { files: [] }
-    const added = await captureGit(["add", "--all", "--", ".cache"], root)
+export const commitCacheRecords = async (root: string, profile: LandProfileName, say: (line: string) => void = () => undefined): Promise<GeneratedCommit> => {
+    const folder = cacheFolderOf(profile)
+    if (!existsSync(join(root, folder))) return { files: [] }
+    const added = await captureGit(["add", "--all", "--", folder], root)
     if (added.exitCode !== 0) throw new Refusal("LANE_GATE_GENERATED", `git add of the cache records failed: ${added.stderr.trim()}`)
-    const staged = await captureGit(["diff", "--cached", "--name-only", "-z", "--", ".cache"], root)
+    const staged = await captureGit(["diff", "--cached", "--name-only", "-z", "--", folder], root)
     const files = staged.stdout.split("\0").filter((file) => file !== "")
     if (files.length === 0) return { files }
-    const committed = await captureGit(["commit", "-m", CACHE_COMMIT_MESSAGE, "--", ".cache"], root)
+    const committed = await captureGit(["commit", "-m", cacheCommitMessage(profile), "--", folder], root)
     if (committed.exitCode !== 0) throw new Refusal("LANE_GATE_GENERATED", `git commit of the cache records failed: ${`${committed.stdout}\n${committed.stderr}`.trim().split("\n").slice(-3).join(" ")}`)
     const sha = (await captureGit(["rev-parse", "HEAD"], root)).stdout.trim()
-    say(`committed ${String(files.length)} harness check cache record file(s) with the lane (${sha.slice(0, 10)})`)
+    say(`committed ${String(files.length)} ${profile === "harness" ? "harness " : ""}check cache record file(s) with the lane (${sha.slice(0, 10)})`)
     return { files, sha }
 }

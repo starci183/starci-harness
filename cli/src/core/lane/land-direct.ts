@@ -11,11 +11,13 @@ import { publishDev } from "../deps/publish-dev.js"
 import type { DevPublishData } from "../deps/publish-dev.js"
 import { requestDevSync } from "../dev/sync-runner.js"
 import { startDevCiWatch } from "../../harness/dev-ci-watch.js"
+import { commitCacheRecords } from "../../harness/lane-generated.js"
 
 /**
  * `lane gate --push --land`: the lane lands on dev itself, right after its own green gate (contexts/authority/lanes.md "Gate and land"). Under the repository's dev lock (the one a
  * hotfix and `release back-merge` take too, so no two push dev at once) it fetches and merges the newest
- * origin/dev into the lane; when dev moved since the gate's merge, it runs the fast re-check (the app's codegen and typecheck, the harness CLI's typecheck)
+ * origin/dev into the lane, first committing the check cache records the gate's own runs left in the tree (an app's pre-push hook writes them while the push
+ * runs, so no commit carried them yet: harness/lane-generated.ts commitCacheRecords), so the merge never stops on files the gate wrote; when dev moved since the gate's merge, it runs the fast re-check (the app's codegen and typecheck, the harness CLI's typecheck)
  * under the heavy governor, never the whole gate again; it squashes the lane into ONE commit on dev (its message: the lane, its branch and
  * sha, its Landed-lane trailer) and pushes dev, never forced. A conflict stops with the files for the lane's agent to resolve. After the push: on the harness
  * the dev line is published (`deps publish-dev`) when the landing changed a published package, and the dev checkouts are marked for their debounced sync
@@ -106,6 +108,8 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
         const based = await gitOut(root, ["rev-parse", "--verify", "-q", `${remote}^{commit}`])
         if (!based.ok || based.out === "") throw new Refusal("LANE_LAND_NO_BRANCH", `origin has no branch ${into}: create it from dev first (git push origin origin/dev:refs/heads/${into})`)
         const base = based.out
+        // The records the gate wrote are the lane's (contexts/project/check-cache.md): committed with its code, never left to block the merge.
+        await commitCacheRecords(root, profile, say)
         const merge = await mergeOrAbort(root, remote)
         if (!merge.ok) throw new Refusal("LANE_LAND_CONFLICT", merge.files.length > 0 ? `${remote} (${base.slice(0, 10)}) conflicts with ${lane} in ${merge.files.join(", ")}: merge ${remote} in the lane, resolve, commit, then run lane gate --push --land again` : `git merge ${remote}: ${merge.err}`)
         const rechecked = given.gatedBase !== base
@@ -113,6 +117,8 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
             say(`${into} moved since the gate (${given.gatedBase?.slice(0, 10) ?? "no merge"} -> ${base.slice(0, 10)}): fast re-check of the merged tree`)
             const red = await deps.recheck(root, profile, lane)
             if (red !== undefined) throw new Refusal("LANE_LAND_RED", `the fast re-check after merging ${remote} ${base.slice(0, 10)} is red: ${red}; fix it in the lane and run lane gate --push --land again`)
+            // The records the re-check wrote judge the merged tree the squash carries, so they land with it.
+            await commitCacheRecords(root, profile, say)
         } else say(`${into} is where the gate merged it (${base.slice(0, 10)}): no re-check`)
         const laneSha = (await gitOut(root, ["rev-parse", "HEAD"])).out
         const tree = (await gitOut(root, ["rev-parse", "HEAD^{tree}"])).out

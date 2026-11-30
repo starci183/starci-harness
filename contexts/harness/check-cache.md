@@ -54,7 +54,7 @@ A change to a package therefore reruns its steps and those of every node whose c
 - **The lane gate.** `starci lane gate` of a harness lane runs `starci check --level dev`, which trusts the work tree's records, as an app's host run
   does: a step with a green record under its key reports `reused`, and the installs and builds no running step needs are skipped with it, so a lane that
   touched one leaf package runs that package's steps alone. With `--push` a green gate commits the records it wrote (`chore(cache): harness check records
-  (lane gate)`, `commitCacheRecords` of `cli/src/harness/lane-generated.ts`) before it pushes, so the lane lands its records with its code. A lane never
+  (lane gate)`, `commitCacheRecords` of `cli/src/harness/lane-generated.ts`, which the landing runs again before it merges) before it pushes, so the lane lands its records with its code. A lane never
   edits a record by hand; `trackedWorkChanges` and the landing's cleanup count `.cache/` as records, never work.
 - **The full gate.** `starci check --release` (`--level full`) trusts the committed records only while the newest finished `cache-verify.yml` run of `main`, or of the
   gated sha, is green or none has run; a red or unreadable verify runs every step, and the report's `cache:` line says why. `--fresh` ignores the cache

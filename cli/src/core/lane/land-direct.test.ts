@@ -143,6 +143,35 @@ void test("a conflict with the newest dev stops with its files, lands nothing an
     assert.equal(existsSync(landPaths(dir).devLock), false)
 })
 
+void test("the check cache records the gate's push left uncommitted are committed with the lane before the merge, so a dev that moved lands instead of refusing", async (t) => {
+    const { lane, pusher, dir, origin } = scratch(t)
+    // The app's committed cache (contexts/project/check-cache.md), merged as a union the way the managed .gitattributes marks it.
+    const record = join(".starcistacks", "cache", "check", "types", "be.jsonl")
+    mkdirSync(join(pusher, ".starcistacks", "cache", "check", "types"), { recursive: true })
+    writeFileSync(join(pusher, ".gitattributes"), ".starcistacks/cache/** text eol=lf merge=union\n")
+    writeFileSync(join(pusher, record), "{\"key\":\"base\"}\n")
+    gitIn(pusher, "add", ".")
+    gitIn(pusher, "commit", "-q", "-m", "cache on dev")
+    gitIn(pusher, "push", "-q", "origin", "dev")
+    gitIn(lane, "fetch", "-q", "origin")
+    gitIn(lane, "merge", "-q", "--no-edit", "origin/dev")
+    const gated = gitIn(lane, "rev-parse", "origin/dev")
+    // The pre-push hook of the gate's push wrote a record into the lane's tree after its last commit.
+    writeFileSync(join(lane, record), "{\"key\":\"base\"}\n{\"key\":\"lane\"}\n")
+    // Another landing moved dev and rewrote the same record file.
+    writeFileSync(join(pusher, record), "{\"key\":\"base\"}\n{\"key\":\"other\"}\n")
+    gitIn(pusher, "commit", "-q", "-am", "another landing")
+    gitIn(pusher, "push", "-q", "origin", "dev")
+    const done = await landLane({ root: lane, lane: "feature", branch: "lane/feature", profile: "app", dir, gatedBase: gated, say: () => undefined }, fakeDeps([]))
+    assert.ok(done.rechecked)
+    assert.equal(gitIn(origin, "rev-parse", "dev"), done.sha)
+    const landed = gitIn(origin, "show", "dev:.starcistacks/cache/check/types/be.jsonl")
+    assert.match(landed, /"lane"/u, "the lane's record lands with its code")
+    assert.match(landed, /"other"/u, "dev's record is kept by the union merge")
+    assert.equal(gitIn(lane, "status", "--porcelain"), "")
+    assert.match(gitIn(lane, "log", "--format=%s", "-3"), /chore\(cache\): check records \(lane gate\)/u)
+})
+
 void test("a lane whose repository lands into an integration branch lands there under that branch's own lock, and marks no dev sync", async (t) => {
     const { lane, pusher, dir, origin } = scratch(t)
     gitIn(pusher, "push", "-q", "origin", "dev:dev2")

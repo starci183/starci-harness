@@ -38,11 +38,13 @@ itself has the same two lines under its own rule (PROJECT-BRANCH-3). This file o
 
 1. A lane merges `origin/dev` into its branch and runs its own gate until it is green: `starci lane gate --push --land` runs it under the
    machine-wide slots ([authority/lanes.md](../authority/lanes.md)) and pushes the lane's branch (the app's `app push`, whose pre-push hook runs
-   the fast level once; the records the run wrote are committed by it).
+   the fast level once; a hook cannot add a commit to the push under way, so the check cache records its run wrote stay in the lane's tree).
 2. Green and pushed, the lane lands at once. Under the repository's dev lock (`<lanes>/_dev-push.lock`; the harness's `_dev-push-harness.lock`),
-   it fetches and merges the newest `origin/dev` into the lane. When dev moved since the gate's merge, the merged tree is re-checked fast: the
+   it first commits the check cache records the gate's runs left in the lane's tree (`chore(cache): check records (lane gate)`, `commitCacheRecords`
+   of `cli/src/harness/lane-generated.ts`), so they land with the code they judged and the merge never stops on a file the gate wrote, then
+   fetches and merges the newest `origin/dev` into the lane. When dev moved since the gate's merge, the merged tree is re-checked fast: the
    app's own `starci app check --gate types --env prod` (codegen and the tsc programs; the harness: the CLI's typecheck under the heavy governor);
-   the whole gate never runs twice. When dev did not move, nothing is re-checked.
+   the whole gate never runs twice, and the records the re-check wrote are committed with the lane the same way. When dev did not move, nothing is re-checked.
 3. The lane is squashed into ONE commit on `dev`: the lane's merged tree with `origin/dev` as its parent, its message naming the lane with its
    branch and sha and carrying one `Landed-lane: <lane> <sha>` trailer. It is pushed as a fast-forward of `dev` (an app's through `app push`, the
    harness's with `git push`), never forced; the lock is released whatever happens.
