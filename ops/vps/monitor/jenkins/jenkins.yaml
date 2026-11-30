@@ -1,0 +1,36 @@
+# The configuration of the jenkins component of the monitoring stack (ops/vps/monitor/components.yaml jenkins), read by the
+# configuration-as-code plugin at every start (CASC_JENKINS_CONFIG): what is written here wins over a change made in the UI.
+jenkins:
+  systemMessage: "Jenkins of {{server}}, shared by every app of the server. Configured as code by starci vps monitor up; a setting changed here is overwritten at the next start."
+  # One build at a time, inside this container and within its memory limit; a heavier build runs on an inbound agent (contexts/project/monitoring.md "Jenkins").
+  numExecutors: 1
+  mode: NORMAL
+  # No TCP agent port: an inbound agent connects over WebSocket through the door.
+  slaveAgentPort: -1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        # The password is the swarm secret mounted at /run/secrets/jenkins_admin_password, which the plugin reads by its file name.
+        - id: admin
+          password: "${jenkins_admin_password}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  crumbIssuer:
+    standard:
+      excludeClientIPFromCrumb: true
+tool:
+  nodejs:
+    installations:
+      # `tools { nodejs 'node' }` in a Jenkinsfile: Node is installed into JENKINS_HOME at the first build that asks for it.
+      - name: node
+        properties:
+          - installSource:
+              installers:
+                - nodeJSInstaller:
+                    id: "22.20.0"
+                    npmPackagesRefreshHours: 72
+unclassified:
+  location:
+    url: "{{door.url}}/"
