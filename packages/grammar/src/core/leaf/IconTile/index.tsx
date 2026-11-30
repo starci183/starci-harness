@@ -28,7 +28,7 @@ type IconTileShared = NoChildren & {
      * a document); `head` the 48 round tile, with a 24 glyph, leading a page head or an empty state. A status mark is the round 40, or the
      * round 20 of `item`.
      * `item` (owner 2026-11-28: "icon tile 24", then "size = 20"): the round 20 tile that leads ONE LINE of a checklist (what a case must hold, what a lesson teaches),
-     * with a 12 glyph or the item's number, and the 20 subject tile (`activity`) of a workflow named inside a line of text (0.65.0); never a list
+     * with a 12 glyph or the item's number, and the 20 subject tile (`activity`) of a workflow named inside a line of text (0.64.17); never a list
      * row's or a page's tile. A status mark at this size that has not run (`notRun`, `skipped`)
      * is the empty circle alone, no glyph inside it (owner: "chưa chạy là hình tròn thôi").
      */
@@ -67,7 +67,7 @@ type IconTileStep = IconTileShared & {
 }
 
 /**
- * What a SUBJECT tile is doing (0.65.0): the eight states of a workflow run, plus the subject at rest, after the owner's run-state table of
+ * What a SUBJECT tile is doing (0.64.17): the eight states of a workflow run, plus the subject at rest, after the owner's run-state table of
  * 2026-11-30 (owner: "ok sửa"; it replaces the three looks of 0.64.1, rest, running and error). One look for a workflow (or a run of it, or any
  * subject the app runs) wherever it stands, a page head, a run head, a list row, a chip inside a sentence, always on the ROUND plate (owner
  * 2026-11-27 "tất cả ô logo đều tròn") and always a SOFT pair (the soft tone rule: solid hue-50 ground, hue-800 glyph):
@@ -114,7 +114,7 @@ export const MARK_STATE_ACTIVITY: Readonly<Record<MarkState, TileActivity>> = {
 }
 
 /**
- * (C) A subject tile (0.64.1; eight run states 0.65.0): the app's glyph of a subject (a workflow's own icon) on the round plate of what it is doing
+ * (C) A subject tile (0.64.1; eight run states 0.64.17): the app's glyph of a subject (a workflow's own icon) on the round plate of what it is doing
  * (`TILE_ACTIVITY_LOOK`), the one tile of that subject everywhere: `size="head"` (48) beside a page title, `row` (40, default) leading a list row,
  * `item` (20) riding a line of text (a workflow named inside a sentence, a chip). `tone` is the activity's, never the app's.
  */

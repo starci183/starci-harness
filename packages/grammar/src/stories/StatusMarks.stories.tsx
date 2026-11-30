@@ -104,7 +104,7 @@ const ACTIVITY_BADGE: Readonly<Partial<Record<G.TileActivity, 'info' | 'warning'
 };
 
 /**
- * (C) The subject tile (0.64.1; the eight run states 0.65.0, the owner's run-state table of 2026-11-30, "ok sửa"): a workflow's own icon on ONE round
+ * (C) The subject tile (0.64.1; the eight run states 0.64.17, the owner's run-state table of 2026-11-30, "ok sửa"): a workflow's own icon on ONE round
  * tile wherever it stands, toned by what its run is doing, each a soft pair: running blue with a blue arc spinning round it, needs-you amber pulsing
  * gently, ask pink, pending grey and still, done green, error the danger red, expired grey dimmed, stopped grey, and at rest grey. Motion only for
  * running and needs-you, still under reduced motion. The page head wears the 48 tile, a row the 40 one, a workflow named inside a sentence the 20.

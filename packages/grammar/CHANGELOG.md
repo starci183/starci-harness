@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-11-30
+## 0.64.17 - 2026-11-30
 
 - Changed (the owner's run-state table of 2026-11-30, "ok sửa"; it replaces the three looks of 0.64.1): the subject tile, `IconTile source activity`, draws the eight states of a workflow run plus rest. `TileActivity` is now `idle`, `running`, `needsYou`, `ask`, `pending`, `done`, `error`, `expired`, `stopped`; each a soft pair (`TILE_ACTIVITY_LOOK`, which gains `motion` and `isDimmed`): `running` info (blue) with a blue arc spinning round the plate, `needsYou` warning (amber) pulsing gently, `ask` pink (Grammar's own `--grammar-pink` pair, tones-soft.css), `done` success, `error` danger, `pending`, `expired` (dimmed), `stopped` and `idle` neutral. Only `running` and `needsYou` move, and neither does under reduced motion. The tile emits `data-grammar-motion` and `data-grammar-dimmed`.
 - Changed: the old three keep their names; `idle` is now neutral (was info) and `running` info (was warning). `MARK_STATE_ACTIVITY` maps `done` to `done` and `waiting` to `needsYou` (both were `idle`). The step marks (B: `IconTile state`, `Timeline`, `Stepper`, `InlineStatus`) and their tones are unchanged.

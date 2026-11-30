@@ -5576,14 +5576,14 @@
         color: var(--danger-soft-foreground);
     }
 
-    /* Grammar's own pink pair (0.65.0): the plate of a subject tile asking the reader (`activity="ask"`), from `--grammar-pink` of tones-soft.css. */
+    /* Grammar's own pink pair (0.64.17): the plate of a subject tile asking the reader (`activity="ask"`), from `--grammar-pink` of tones-soft.css. */
     .starci-core-icon-tile[data-tone="pink"][data-artwork="false"][data-loading="false"] {
         background: var(--grammar-pink-soft);
         color: var(--grammar-pink-soft-foreground);
     }
 
     /*
-     * A subject tile's activity (0.65.0, `IconTile activity`, the owner's run-state table of 2026-11-30): the eight run states and rest, each its
+     * A subject tile's activity (0.64.17, `IconTile activity`, the owner's run-state table of 2026-11-30): the eight run states and rest, each its
      * soft pair through the tone rules above (`TILE_ACTIVITY_LOOK`): running info, needsYou warning, ask pink, done success, error danger, and
      * pending, expired, stopped and idle neutral. Never the accent, never a solid plate.
      */
