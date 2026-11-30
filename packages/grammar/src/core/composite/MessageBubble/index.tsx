@@ -7,6 +7,7 @@ import { AgentName } from "../../leaf/AgentName/index.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { MessageActions, type MessageActionsConfig } from "../MessageActions/index.js"
 import { MessageMarkdown } from "./MessageMarkdown.js"
+import { CardKeyboard, isEmptyKeyboard, type CardKeyboardData, type CardKeyboardRows } from "../CardKeyboard/index.js"
 import type { NoChildren } from "../../tier.js"
 import { DEFAULT_REACTION_LABELS, ReactionBar, ReactionPill, topReaction, useReactionBursts, type MessageReaction, type MessageReactionLabels } from "./Reactions.js"
 
@@ -104,8 +105,17 @@ type MessageBubbleMessage = {
  * for that: the layout collapses and the edges double.
  */
 type MessageBubbleFace =
-    | { readonly content?: "text" }
-    | { readonly content: "card" }
+    | { readonly content?: "text", readonly keyboard?: never, readonly replyKeyboard?: never }
+    | {
+        readonly content: "card"
+        /**
+         * The card's bottom area (0.64.16, `CardKeyboard`): `rows` of 1 to 3 keys running edge to edge of the card, a `list` of picks (label start, meta end),
+         * an `input` row (the app's field and the send key), or the `settled` line of an answered card. Omitted, the card has no bottom area.
+         */
+        readonly keyboard?: CardKeyboardData
+        /** The reply keyboard: rows of keys ATTACHED under the card face, one shared edge, the face's bottom corners squared and the keyboard's rounded. */
+        readonly replyKeyboard?: CardKeyboardRows
+    }
 
 /**
  * One unresolved message (knowledge STATE-8): with a `side`, the bubble face on that side with two Skeleton text lines in the
@@ -167,6 +177,8 @@ const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: Message
 const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
     const { body: rawBody, format = "plain", side = "incoming", author, isAgent = false, agentLabel, avatar, meta, status, actions, actionsPlacement = "floating", measure = "standard", footer, isHighlight = false, id, groupPosition = "single", reactions, onReact, onReply, onShare, reactionLabels = DEFAULT_REACTION_LABELS, messageActions } = props
     const content = props.content ?? "text"
+    const keyboard = props.content === "card" && props.keyboard !== undefined && !isEmptyKeyboard(props.keyboard) ? props.keyboard : undefined
+    const replyKeyboard = props.content === "card" && props.replyKeyboard !== undefined && !isEmptyKeyboard(props.replyKeyboard) ? props.replyKeyboard : undefined
     const body = format === "markdown" && typeof rawBody === "string" ? <MessageMarkdown source={rawBody} /> : rawBody
     const actionsToolbar = actions == null ? null : <div className="starci-core-message-bubble-actions" data-grammar-bubble-actions="toolbar">{actions}</div>
     const hasHead = (author != null || meta != null || status != null) && (groupPosition === "single" || groupPosition === "first")
@@ -197,7 +209,16 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
             onPointerUp={pressable ? cancelPress : undefined}
             onPointerCancel={pressable ? cancelPress : undefined}
             onPointerMove={pressable ? cancelPress : undefined}
-        >{body}</div>
+            {...(keyboard === undefined ? {} : { "data-grammar-card-keyboard": keyboard.kind })}
+            {...(replyKeyboard === undefined ? {} : { "data-grammar-card-reply": "true" })}
+        >{body}{keyboard === undefined ? null : <CardKeyboard {...keyboard} />}</div>
+    )
+    // A reply keyboard hangs under the face: the face and its keyboard are one column, so the message actions and the reactions still stand beside the pair.
+    const faceElement = replyKeyboard === undefined ? bodyElement : (
+        <div className="starci-core-message-bubble-face" data-grammar-bubble-face="reply">
+            {bodyElement}
+            <CardKeyboard {...replyKeyboard} placement="attached" />
+        </div>
     )
     const avatarVisible = groupPosition === "single" || groupPosition === "last"
     return (
@@ -243,9 +264,9 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
                         {hasFloatingActions ? actionsToolbar : null}
                     </div>
                 ) : null}
-                {messageActions === undefined ? bodyElement : (
+                {messageActions === undefined ? faceElement : (
                     <div className="starci-core-message-bubble-line" data-grammar-message-actions-host="true">
-                        {bodyElement}
+                        {faceElement}
                         <MessageActions
                             {...messageActions}
                             side={side}

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.215 - 2026-11-30
+
+- Fixed: `lane gate --push --land` of an app lane commits the check cache records its pre-push hook wrote (and those of the landing re-check) with the lane before it merges the newest dev, so a dev that moved no longer refuses LANE_LAND_CONFLICT on the gate's own files (contexts/project/branches.md PROJECT-BRANCH-2).
+
 ## 1.1.0-alpha.214 - 2026-11-30
 
 - Changed: the CLI requires @starci/hfs@6.17.26, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).

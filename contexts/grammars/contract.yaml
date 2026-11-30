@@ -282,7 +282,7 @@ roles:
     ui: ui/components/list-table.md
     renderers: [ListBox, DataTable]
     vendorParity: [list-box, table, checkbox, accordion]
-    slots: ["items: label, description, leading, trailing, href", "ListRowData: string title; href links its title with optional Link.onFollow; without href, no onFollow", "columns: editor, priority", "rows: href", emptyContent]
+    slots: ["items: label, description, leading, trailing, href", "ListRowData: string title; href links its title with optional Link.onFollow; without href, no onFollow", "ListRowData actionsAtRest: shown (default) or hidden (the command and menu drawn on hover, focus inside or an open menu, always under hover none; the box kept)", "columns: editor, priority", "rows: href", emptyContent]
     variants:
       descriptionLines: { values: [wrap, 1, 2, 3], meaning: { wrap: the ListBox default, 1: the ListRow default }, chosenBy: app }
       leadingSize: { values: [sm, md, lg], chosenBy: app from the leading content }
@@ -292,7 +292,7 @@ roles:
     sizes: leading slot sm/md/lg match the control ladder
     states: [hover, focus-visible, selected, disabled, loading (same rows at rest), empty]
     grammarMayChange: [row state paint, seam paint]
-    dna: [DNA-COMMON-LIST-ONE-LOOK, DNA-COMMON-LIST-SEAMS,DNA-COMMON-SEAM-FULL-BLEED, DNA-COMMON-ROW-DESCRIPTION-ONE-LINE, DNA-COMMON-OPTION-DESCRIPTION-WRAPS, DNA-COMMON-TABLE-ROW-LINK, DNA-COMMON-TABLE-FOLD, DNA-COMMON-ROW-ACTION-END, DNA-COMMON-DISCLOSURE-CHEVRON-START, DNA-COMMON-DESCRIPTION-DRAWER-COLUMNS, DNA-COMMON-STEPPER-BAR, DNA-COMMON-STEPPER-BAR-NO-CONNECTOR, DNA-COMMON-DISCLOSURE-CHEVRON-TITLE-NEXT, DNA-COMMON-TABLE-NO-CLIP, DNA-COMMON-ROW-TEXT-FIRST, DNA-CORE-STEPPER-MARKER-CURRENT, DNA-CORE-STEPPER-MARKER-UPCOMING, DNA-OFFSET-POP-STEPPER-MARKER-CURRENT, DNA-OFFSET-POP-STEPPER-MARKER-UPCOMING, DNA-COMMON-LIST-ROW-DIFF, DNA-COMMON-LIST-ROW-UNREAD, DNA-COMMON-CARD-SUGGESTIONS, DNA-COMMON-LIST-NO-BORDER, DNA-COMMON-LIST-ROW-PADDING, DNA-COMMON-LIST-ROW-PADDING-DIVIDER, DNA-COMMON-LIST-ROW-PADDING-EDGE, DNA-COMMON-LIST-ROW-NO-TRANSFORM, DNA-COMMON-SECTION-TITLE-SIZE, DNA-COMMON-LABEL-16, DNA-COMMON-TYPE-ROW-TITLE, DNA-COMMON-TYPE-FIELD-LABEL, DNA-COMMON-TYPE-STAT, DNA-COMMON-CONTENT-14-SECONDARY, DNA-COMMON-PAGE-TITLE-18, DNA-COMMON-TYPE-PAGE-TITLE-LINE, DNA-COMMON-TYPE-SENTENCE-CASE, DNA-COMMON-EMPTY-TITLE-16, DNA-COMMON-ROW-PHONE-UNDER, DNA-COMMON-ROW-PHONE-START-EDGE, DNA-COMMON-STEP-NUMERAL-400, DNA-COMMON-TIMELINE-STATUS-TILE]
+    dna: [DNA-COMMON-LIST-ONE-LOOK, DNA-COMMON-LIST-SEAMS,DNA-COMMON-SEAM-FULL-BLEED, DNA-COMMON-ROW-DESCRIPTION-ONE-LINE, DNA-COMMON-OPTION-DESCRIPTION-WRAPS, DNA-COMMON-TABLE-ROW-LINK, DNA-COMMON-TABLE-FOLD, DNA-COMMON-ROW-ACTION-END, DNA-COMMON-DISCLOSURE-CHEVRON-START, DNA-COMMON-DESCRIPTION-DRAWER-COLUMNS, DNA-COMMON-STEPPER-BAR, DNA-COMMON-STEPPER-BAR-NO-CONNECTOR, DNA-COMMON-DISCLOSURE-CHEVRON-TITLE-NEXT, DNA-COMMON-TABLE-NO-CLIP, DNA-COMMON-ROW-TEXT-FIRST, DNA-CORE-STEPPER-MARKER-CURRENT, DNA-CORE-STEPPER-MARKER-UPCOMING, DNA-OFFSET-POP-STEPPER-MARKER-CURRENT, DNA-OFFSET-POP-STEPPER-MARKER-UPCOMING, DNA-COMMON-LIST-ROW-DIFF, DNA-COMMON-LIST-ROW-UNREAD, DNA-COMMON-CARD-SUGGESTIONS, DNA-COMMON-LIST-NO-BORDER, DNA-COMMON-LIST-ROW-PADDING, DNA-COMMON-LIST-ROW-PADDING-DIVIDER, DNA-COMMON-LIST-ROW-PADDING-EDGE, DNA-COMMON-LIST-ROW-NO-TRANSFORM, DNA-COMMON-SECTION-TITLE-SIZE, DNA-COMMON-LABEL-16, DNA-COMMON-TYPE-ROW-TITLE, DNA-COMMON-TYPE-FIELD-LABEL, DNA-COMMON-TYPE-STAT, DNA-COMMON-CONTENT-14-SECONDARY, DNA-COMMON-PAGE-TITLE-18, DNA-COMMON-TYPE-PAGE-TITLE-LINE, DNA-COMMON-TYPE-SENTENCE-CASE, DNA-COMMON-EMPTY-TITLE-16, DNA-COMMON-ROW-PHONE-UNDER, DNA-COMMON-ROW-PHONE-START-EDGE, DNA-COMMON-STEP-NUMERAL-400, DNA-COMMON-TIMELINE-STATUS-TILE, DNA-COMMON-ROW-ACTIONS-AT-REST]
 
   - id: alert
     ui: ui/components/toast-alert.md
@@ -415,7 +415,7 @@ roles:
     ui: ui/components/data-views.md
     renderers: [Board, ScheduleGrid, ProportionBar, SegmentBar, IntervalChart, FunnelChart, Legend, GeoMap]
     vendorParity: []                              # no HeroUI part: Common regions built from the card, the table and the scroll region
-    slots: ["Board: label, columns (id, title, count, items as list rows, empty, canDrop answering boardAllow, boardRefuse(reason) or boardNeedsData(kind), dropHint), endBand (id, label, canDrop), onMove, onRefuse, onNeedsData, moveLabels", "ScheduleGrid: label, columns (todayAt), rows (isGroup, isCollapsed, parent), items placed by row and column (title, meta, tone, endColumn, progress, form, after, resize, onPress), cellLabels, empty, onDrop (source grid or outside), onCellPress, onRowToggle; startScheduleDrag for a list beside it", "ProportionBar: label, parts (id, label, value, valueLabel, tone), empty, size (sm, md, lg)", "SegmentBar: label, series (id, label, tone), rows (id, label, values, valueLabel), empty, size (sm, md, lg), quiet", "IntervalChart: label, rows (label, low, high, point, tone, isReference, valueLabel), empty, format", "FunnelChart: label, stages (label, count, value, tone, stepLabel), empty, format, layout (rows, steps), lost (label, count, note), quiet", "Legend: label, items (id, label, tone, form)", "GeoMap: label, points (id, lat, lng, count, label), labels, tiles (url, attribution, maxZoom), empty, height, defaultView, onSelect", "every view: isLoading, error (message, description, actionLabel, onAction)"]
+    slots: ["Board: label, columns (id, title, count, items as list rows (actionsAtRest hidden: the card's secondary commands shown on hover, focus inside or an open menu, always on a touch screen), empty, canDrop answering boardAllow, boardRefuse(reason) or boardNeedsData(kind), dropHint), endBand (id, label, canDrop), onMove, onRefuse, onNeedsData, moveLabels", "ScheduleGrid: label, columns (todayAt), rows (isGroup, isCollapsed, parent), items placed by row and column (title, meta, tone, endColumn, progress, form, after, resize, onPress), cellLabels, empty, onDrop (source grid or outside), onCellPress, onRowToggle; startScheduleDrag for a list beside it", "ProportionBar: label, parts (id, label, value, valueLabel, tone), empty, size (sm, md, lg)", "SegmentBar: label, series (id, label, tone), rows (id, label, values, valueLabel), empty, size (sm, md, lg), quiet", "IntervalChart: label, rows (label, low, high, point, tone, isReference, valueLabel), empty, format", "FunnelChart: label, stages (label, count, value, tone, stepLabel), empty, format, layout (rows, steps), lost (label, count, note), quiet", "Legend: label, items (id, label, tone, form)", "GeoMap: label, points (id, lat, lng, count, label), labels, tiles (url, attribution, maxZoom), empty, height, defaultView, onSelect", "every view: isLoading, error (message, description, actionLabel, onAction)"]
     variants:
       tone: { values: [neutral, accent, success, warning, danger], chosenBy: app from the entry's state (ScheduleGrid items, Legend items) }
     sizes: none
@@ -502,13 +502,27 @@ roles:
     ui: ui/components/message-bubble.md
     renderers: [MessageFrame]
     vendorParity: [button]
-    slots: ["kind: the frame's kind as the sender wrote it, named in the markup and deciding nothing else", "card: title, status (tone and words, only for a real state), fields (label and value), actions (at most three, the first primary), meta; absent or without a title, the frame is its text", "text: the text line, the whole message of a plain frame and the fallback of an unknown kind, read as safe Markdown (format markdown or plain)", "author, isAgent, avatar, side, meta, measure, groupPosition: the bubble's own"]
+    slots: ["kind: the frame's kind as the sender wrote it, named in the markup and deciding nothing else", "card: title, status (tone and words, only for a real state), fields (label and value), actions (at most three, the first primary, drawn as the card's keyboard), meta; absent or without a title, the frame is its text", "text: the text line, the whole message of a plain frame and the fallback of an unknown kind, read as safe Markdown (format markdown or plain)", "author, isAgent, avatar, side, meta, measure, groupPosition: the bubble's own"]
     variants:
       frame: { values: [card, text], chosenBy: "the frame: a card the app built for a kind it knows, else its text line", default: text }
     sizes: "the compact card: a row step of inset, an inline gap between its parts"
     states: [card, "card with a status dot", text line, region loading draws through the card or the bubble]
     grammarMayChange: [card paint through tokens]
     dna: [DNA-COMMON-FRAME-CARD-ONE-PRIMARY, DNA-COMMON-FRAME-CARD-MAX-ACTIONS]
+
+  - id: card-keyboard
+    ui: ui/components/message-bubble.md
+    renderers: [CardKeyboard]
+    vendorParity: [button]
+    slots: ["placed only by the card face: MessageBubble content=card keyboard (CardKeyboardData) and replyKeyboard (CardKeyboardRows), MessageCard actions; an app never places CardKeyboard itself", "rows: label (the group's accessible name), rows of 1 to 3 CardKeys (a longer row splits into rows of three)", "list: label, keys (one per row: label at the start, meta at the end)", "input: field (the app's Input, NumberField or DateField with isLabelHidden), send (the primary key)", "settled: line (the answered card's one muted line)", "CardKey: id, label, kind (primary, danger, plain), meta, opens (the arrow), onPress or href, isPending, isDisabled"]
+    variants:
+      kind: { values: [rows, list, input, settled], chosenBy: "the card's state: keys it offers, a pick it asks for, a value it asks for, or an answer already taken", compiler: a discriminated union }
+      placement: { values: [inside, attached], chosenBy: "the card face's prop: keyboard is inside, replyKeyboard is attached", default: inside }
+      key: { values: [primary, danger, plain], chosenBy: "app from the answer: the card's one main answer, an answer that loses something, any other", default: plain }
+    sizes: "every key at least --grammar-touch-size (44) tall; the keys of a row take equal shares"
+    states: [ready, pending key (label kept, busy), disabled key, settled line, nothing drawn when no key has words]
+    grammarMayChange: [seam paint through --grammar-seam-width and --separator, key paint through the Button's looks]
+    dna: [DNA-COMMON-CARD-KEYBOARD-BLEED, DNA-COMMON-CARD-KEYBOARD-TOUCH, DNA-COMMON-CARD-KEYBOARD-SEAMS, DNA-COMMON-CARD-KEYBOARD-ROW-MAX, DNA-COMMON-CARD-REPLY-ATTACHED]
 
   - id: calendar-day
     ui: ui/components/calendar-day.md
@@ -544,10 +558,11 @@ roles:
     variants:
       kind: { values: [cards, form, main-rail, sections, pair, featured, week, week-summary], chosenBy: app from grid.choose.content, never the desired breakpoint }
       weekLayout: { values: [agenda then seven tracks, summaries in one then four then seven tracks], chosenBy: kind and the grid container width }
+      isDivided: { values: [false, true], chosenBy: "app: a main-rail whose two columns are separate subjects of one page (the work beside the agents) takes the rule between them", default: false }
     sizes: track thresholds and gaps owned by packages/grammar/src/common/styles.css
     states: [day content and its loading or empty states remain in the day region]
     grammarMayChange: ["nothing; tracks, reading order and spacing are Common"]
-    dna: []
+    dna: [DNA-COMMON-MAIN-RAIL-DIVIDER]
 
   - id: motion
     ui: ui/components/motion.md
@@ -1945,12 +1960,47 @@ mustKeep:
     - id: DNA-COMMON-FRAME-CARD-ONE-PRIMARY
       role: message-frame
       law: "A chat frame's card has at most one primary action, the first; the others are secondary."
-      measure: { kind: count, scope: '[data-component="MessageFrame"][data-grammar-frame="card"]', select: '.starci-core-message-card-actions [data-grammar-variant="primary"]', op: "<=", value: 1 }
+      measure: { kind: count, scope: '[data-component="MessageFrame"][data-grammar-frame="card"]', select: '[data-component="CardKeyboard"] [data-grammar-variant="primary"]', op: "<=", value: 1 }
       owner: ui/components/message-bubble.md
     - id: DNA-COMMON-FRAME-CARD-MAX-ACTIONS
       role: message-frame
       law: "A chat frame's card draws at most three actions."
-      measure: { kind: count, scope: '[data-component="MessageFrame"][data-grammar-frame="card"]', select: '.starci-core-message-card-actions [data-component="Button"]', op: "<=", value: 3 }
+      measure: { kind: count, scope: '[data-component="MessageFrame"][data-grammar-frame="card"]', select: '[data-component="CardKeyboard"] [data-component="Button"]', op: "<=", value: 3 }
+      owner: ui/components/message-bubble.md
+    - id: DNA-COMMON-ROW-ACTIONS-AT-REST
+      role: list
+      law: "A row whose commands are secondary (actionsAtRest hidden) draws its command and menu only on hover, with focus inside or with its menu open, and always where nothing can hover; at rest their box stays, so the row never jumps."
+      measure: { kind: style, select: '[data-grammar-actions-at-rest="hidden"]:not(:hover, :focus-within) > .starci-core-list-row-actions', metric: opacity, op: "=", value: "0" }
+      owner: ui/components/list-table.md
+    - id: DNA-COMMON-MAIN-RAIL-DIVIDER
+      role: grid
+      law: "A divided main-rail (isDivided) draws ONE rule in the --border token at the seam width in the middle of the region gap, both columns half a gap from it: vertical spanning the row while the columns stand side by side, horizontal between them once they stack. An app never draws it on a column's own box."
+      measure: { kind: style, select: '[data-grammar-layout-divided="true"] > .starci-core-rail-region', pseudo: "::before", metric: background-color, op: "=", value: { token: --border } }
+      owner: ui/composition.md
+    - id: DNA-COMMON-CARD-KEYBOARD-BLEED
+      role: card-keyboard
+      law: "A card's keyboard runs edge to edge of the card face: its rows reach the face's inner edges and its top seam is full bleed, never inset like a row of buttons inside the card."
+      measure: { kind: relation, select: '[data-grammar-keyboard-placement="inside"]', metric: width, op: "=", tolerance: 2, ref: { within: '[data-component="MessageBubble"]', select: '.starci-core-message-bubble-body', metric: width } }
+      owner: ui/components/message-bubble.md
+    - id: DNA-COMMON-CARD-KEYBOARD-TOUCH
+      role: card-keyboard
+      law: "Every key of a card keyboard is at least the touch size (44) tall, at every width."
+      measure: { kind: box, context: { widths: [390, 1440] }, select: '.starci-core-card-keyboard-key > [data-component="Button"]', metric: height, op: ">=", value: 44px }
+      owner: ui/components/message-bubble.md
+    - id: DNA-COMMON-CARD-KEYBOARD-SEAMS
+      role: card-keyboard
+      law: "A card keyboard's keys are cells, not pills: no radius and no outline of their own; the seam (--grammar-seam-width in --separator) stands between rows and between the keys of a row."
+      measure: { kind: style, select: '.starci-core-card-keyboard-key > [data-component="Button"]', checks: [{ metric: border-top-left-radius, op: "=", value: 0px }, { metric: border-top-width, op: "=", value: 0px }] }
+      owner: ui/components/message-bubble.md
+    - id: DNA-COMMON-CARD-KEYBOARD-ROW-MAX
+      role: card-keyboard
+      law: "A keyboard row holds at most three keys; a longer row is drawn as rows of three, in order."
+      measure: { kind: count, scope: '.starci-core-card-keyboard-row', select: '.starci-core-card-keyboard-key', op: "<=", value: 3 }
+      owner: ui/components/message-bubble.md
+    - id: DNA-COMMON-CARD-REPLY-ATTACHED
+      role: card-keyboard
+      law: "A reply keyboard is attached under its card: no gap between them, the face's bottom corners square, the keyboard's bottom corners the bubble's radius."
+      measure: { kind: relation, select: '[data-grammar-keyboard-placement="attached"]', metric: top, op: "=", tolerance: 1, ref: { within: '.starci-core-message-bubble-face', select: '.starci-core-message-bubble-body', metric: bottom } }
       owner: ui/components/message-bubble.md
     - id: DNA-COMMON-AVATAR-INITIALS
       role: avatar

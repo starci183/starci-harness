@@ -116,3 +116,31 @@ export const RefusedDrop: Story = {
     await settle(200);
   },
 };
+
+/**
+ * SECONDARY COMMANDS AT REST (0.64.16, `ListRowData.actionsAtRest: "hidden"`): a lead nobody holds carries "Take the lead" at its foot and the stage menu, drawn only
+ * while the pointer is over its card or focus is inside it; on a touch screen (no hover) they are always drawn. Their place is kept at rest, so the card never
+ * jumps. Tab reaches them: focus on the card's title, then Tab, shows them. The last card keeps the default (`shown`) for comparison.
+ */
+export const SecondaryActionsAtRest: Story = {
+  render: () => {
+    const menu = (name: string): G.ItemMenu => ({ label: `Move ${name}`, entries: [{ id: 'talking', label: 'Move to Talking', onAction: () => undefined }, { id: 'lost', label: 'Mark as lost', onAction: () => undefined }] });
+    const card = (id: string, title: string, rest: 'hidden' | 'shown'): G.ListRowData => ({
+      id,
+      title,
+      description: 'Wants a quote for the December offer',
+      badges: [{ label: 'Facebook', tone: 'neutral' }],
+      meta: { text: 'Due today', tone: 'muted' },
+      onPress: () => undefined,
+      menu: menu(title),
+      action: { label: 'Take the lead', press: () => undefined },
+      actionPlacement: 'foot',
+      actionsAtRest: rest,
+    });
+    const columns: ReadonlyArray<G.BoardColumn> = [
+      { id: 'new', title: 'New', count: 3, items: [card('ada', 'Ada Lovelace', 'hidden'), card('bo', 'Bo Chen', 'hidden'), card('cy', 'Cy Young (always shown)', 'shown')], empty: <G.EmptyNotice message="Nothing new" /> },
+      { id: 'talking', title: 'Talking', count: 0, items: [], empty: <G.EmptyNotice message="Nobody yet" /> },
+    ];
+    return <G.Board label="Sales pipeline" columns={columns} onMove={() => undefined} moveLabels={{ instructions: 'Alt and the left or right arrow move this card.', announce: (item, column) => `Moved ${item} to ${column}` }} />;
+  },
+};

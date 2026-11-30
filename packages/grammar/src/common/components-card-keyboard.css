@@ -1,0 +1,95 @@
+@layer starci-grammar-common {
+    /*
+     * CardKeyboard (0.64.16): the bottom area of a message card, Telegram's inline keyboard. The card face (`MessageBubble content="card"`) sets
+     * `--grammar-card-face-inset` (its own padding); the keyboard cancels it with a negative margin, so its rows run edge to edge of the card and its
+     * seams are full bleed. Every seam is Common's `--grammar-seam-width` in `--separator` (a hairline in Core, the 2px ink line in Offset Pop, BOUNDARY-3):
+     * one above the keyboard, one between rows, one between the keys of a row. A key is the Grammar Button squared into its cell: no radius, no outline, no
+     * shadow, the touch size (44) tall at least; its look (the filled primary, the danger, the plain outline look's ink and hover) stays the Button's own.
+     */
+    .starci-core-card-keyboard {
+        display: flex;
+        box-sizing: border-box;
+        min-inline-size: 0;
+        flex-direction: column;
+    }
+
+    .starci-core-card-keyboard[data-grammar-keyboard-placement="inside"] {
+        margin-block: var(--grammar-card-face-inset) calc(-1 * var(--grammar-card-face-inset));
+        margin-inline: calc(-1 * var(--grammar-card-face-inset));
+        border-block-start: var(--grammar-seam-width) solid var(--separator);
+        border-end-start-radius: inherit;
+        border-end-end-radius: inherit;
+        overflow: hidden;
+    }
+
+    /* The reply keyboard: under the face, its edge continuing the face's (no top line: the face's bottom edge is the shared one), its bottom corners the bubble's. */
+    .starci-core-card-keyboard[data-grammar-keyboard-placement="attached"] {
+        border: var(--grammar-border-edge);
+        border-block-start: 0;
+        border-end-start-radius: var(--grammar-bubble-radius);
+        border-end-end-radius: var(--grammar-bubble-radius);
+        background: var(--surface);
+        color: var(--foreground);
+        overflow: hidden;
+    }
+
+    .starci-core-card-keyboard-row {
+        display: grid;
+        min-inline-size: 0;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+    }
+
+    .starci-core-card-keyboard-row + .starci-core-card-keyboard-row { border-block-start: var(--grammar-seam-width) solid var(--separator); }
+
+    .starci-core-card-keyboard-key {
+        display: flex;
+        min-inline-size: 0;
+    }
+
+    .starci-core-card-keyboard-key + .starci-core-card-keyboard-key { border-inline-start: var(--grammar-seam-width) solid var(--separator); }
+
+    .starci-core-card-keyboard-key > .starci-core-button {
+        min-block-size: var(--grammar-touch-size) !important;
+        block-size: auto !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        outline-offset: -2px;
+    }
+
+    /* A plain key is the outline look without its outline: transparent on the card, the foreground as its ink. */
+    .starci-core-card-keyboard-key[data-grammar-key-kind="plain"] > .starci-core-button:not(:hover, [data-hovered="true"], [data-pressed="true"]) { background: transparent !important; }
+
+    /* A pick list: the label at the start, its fact at the end, on one line while it fits. */
+    .starci-core-card-keyboard[data-grammar-keyboard-kind="list"] .starci-core-card-keyboard-key > .starci-core-button {
+        justify-content: space-between !important;
+        text-align: start;
+    }
+
+    .starci-core-card-keyboard-meta {
+        flex: none;
+        font-variant-numeric: tabular-nums;
+        opacity: var(--grammar-opacity-secondary);
+    }
+
+    /* The input row and the settled line stand at the card's inset under the same full-bleed seam. */
+    .starci-core-card-keyboard:is([data-grammar-keyboard-kind="input"], [data-grammar-keyboard-kind="settled"]) {
+        padding: var(--grammar-card-face-inset);
+    }
+
+    .starci-core-card-keyboard[data-grammar-keyboard-kind="input"] {
+        flex-direction: row;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-card-keyboard-field {
+        display: flex;
+        min-inline-size: 0;
+        flex: 1 1 auto;
+        flex-direction: column;
+    }
+
+    .starci-core-card-keyboard-send { display: flex; flex: none; }
+}
