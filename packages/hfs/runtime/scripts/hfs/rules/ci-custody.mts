@@ -11,8 +11,11 @@ const DECLARATION = `${STACK_ROOT}/application-stacks.yaml`;
 const named = <T extends { name: unknown }>(entry: T): entry is T & { name: string } => typeof entry.name === 'string' && /^[A-Z][A-Z0-9_]*$/.test(entry.name);
 const identity = (kind: string, name: string) => `${kind}:${name}`;
 const atCi = (section: Parsed) => `${DECLARATION}#ci.${section}`;
-/** The variables the managed workflows themselves read; an app declares none of them. STARCI_DEPLOY_PAUSED is the brake of the automatic deploy, set per GitHub environment by the owner. */
-const MANAGED_VARIABLES = ['STARCI_DEPLOY_PAUSED'];
+/**
+ * The variables the managed workflows themselves read; an app declares none of them. STARCI_DEPLOY_PAUSED is the brake of the automatic deploy, set per GitHub
+ * environment by the owner; STARCI_CI_RUNNER is the runner switch of an app that declares `ci.runner.use: variable` (sync/ci-runner.mts RUNNER_VARIABLE).
+ */
+const MANAGED_VARIABLES = ['STARCI_DEPLOY_PAUSED', 'STARCI_CI_RUNNER'];
 
 /** Whether a service declares the owner step that provisions its credential as still open (`ownerAction: {needed: <text>}`). */
 const ownerStepOpen = (doc: Parsed, service: string): boolean => {

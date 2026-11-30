@@ -251,6 +251,74 @@ own and is cancelled with the `ci.yml` run that calls it. Each deploy job has it
 waiting one, which is the behaviour a deploy wants (the latest green release wins; [concurrency]). The Actions group
 does not cover the owner's urgent deploy from his machine, so the deploy verb also takes a lock on the manager (below).
 
+## The runner
+
+Where the jobs of the managed workflows (`ci.yml`, `images.yml`, `stack-deploy.yml`, `cache-verify.yml`) run is one declaration, `ci.runner` of
+`.starcistacks/application-stacks.yaml`, and `starci app sync` renders every `runs-on` from it (`@starci/hfs` `sync/ci-runner.mts`). The workflows
+themselves are the same text whatever it says.
+
+```yaml
+ci:
+  runner: {use: variable, labels: [starci]}
+```
+
+| `use` | every `runs-on` | to switch |
+|---|---|---|
+| `github` (default, also when `ci.runner` is absent) | `ubuntu-latest`, the GitHub-hosted image | |
+| `self-hosted` | `[self-hosted, linux, x64, <labels>]`, the app's own runner, always | a change of the declaration, synced and released |
+| `variable` | an expression: the same labels when the repository variable `STARCI_CI_RUNNER` is `self-hosted` as the run starts, else `ubuntu-latest` | `gh variable set STARCI_CI_RUNNER --repo <owner>/<repo> --body self-hosted`; back with `--body github` |
+
+- **`variable` is the switch for an app whose included minutes may run out.** It is declared once; from then on the owner moves the next run to the
+  app's own runner, and back, with one command and no commit. A run already queued for a hosted runner is cancelled and started again after the
+  switch. `STARCI_CI_RUNNER` is a variable the managed workflows read themselves, so the app declares it nowhere (R298 admits it as it admits
+  `STARCI_DEPLOY_PAUSED`).
+- **`labels`** (default `[starci]`) are the custom labels the runner is registered with. A job asks `self-hosted`, `linux` and `x64` beside them and
+  a runner takes it only when it has every one, so a job never lands on a runner registered for something else or on another system.
+- **A pull request never runs on the app's own runner.** In `ci.yml` and the `images.yml` it calls, the own runner takes a job only when the event is
+  not `pull_request`; a pull request (a fork's, the dependency bot's) keeps the hosted image under every `use`, with no secret and a read-only token
+  as before. Its code therefore never executes on a machine the owner keeps, and while the hosted minutes are out a pull request's run waits for
+  them. `stack-deploy.yml` and `cache-verify.yml` have no pull request trigger and render the labels plainly.
+- **A public repository stays on GitHub-hosted runners.** When the declaration says `ci.github.visibility: public`, the render is `ubuntu-latest`
+  whatever `ci.runner` says. Known gap: the render reads the declared visibility, never GitHub's; an app that leaves it out and declares its own
+  runner is held by review to be private.
+- **`desktop-release.yml` is not the runner's.** It builds on each system's hosted image (its matrix) and keeps them.
+
+**What the app's own runner must have.** The hosted image brings these; the owner's machine provides them:
+
+- Linux on x64, with `bash`, `git`, `curl`, `tar`, `sha256sum`, `jq`, an `ssh` client and the GitHub CLI `gh` on the runner's PATH;
+- Docker Engine with the buildx plugin, the runner's user in the `docker` group (the image jobs build, and the build and deploy jobs call `docker`);
+- outbound HTTPS to github.com, ghcr.io, the npm registry and the release downloads of the pinned tools (Node comes from `actions/setup-node`,
+  SOPS and age from their pinned steps), and ssh to each environment's manager for a deploy;
+- disk for the checkout, `node_modules`, the jest and build caches and the BuildKit layers, and memory for the lint job's heap (`heap.minMiB` of
+  the CI standard);
+- one runner process per job that runs at once: `ci.yml` fans out (the lint sides, the test shards, the images), and one process takes one job at a
+  time, so a single process runs them in turn. Several processes on the host, each registered in a folder of its own, run them side by side.
+
+**What changes on a machine the owner keeps.** A hosted runner is discarded after each job; the owner's is not. The runner's user is a dedicated
+account with nothing else in its home: the deploy step writes a token rewrite into that user's global git config and removes it on exit, the
+transport and the remote builder write under its `~/.ssh`, and `docker login` holds the job's registry token until the job's post step logs out.
+Membership of the `docker` group is root on that host, so the runner is never registered on a server that runs an environment's stack; it runs on a
+build box or the owner's workstation. Deploy jobs read the environment's `SOPS_AGE_KEY` there, as they do on a hosted runner.
+
+**Registering a runner** is the owner's step (it needs repository admin and changes the repository's settings); no verb does it. On the host, as the
+runner's user:
+
+1. Download and unpack the runner into a folder of its own (`~/actions-runner-1`): the release and its sha256 are the ones the repository's
+   Settings > Actions > Runners > "New self-hosted runner" page prints for Linux x64. Check the sha256 before unpacking.
+2. Register it with a registration token read at that moment and never printed or stored (it lasts one hour):
+   `./config.sh --unattended --url https://github.com/<owner>/<repo> --labels <labels> --name <host>-1 --token "$(gh api -X POST repos/<owner>/<repo>/actions/runners/registration-token --jq .token)"`.
+   When `gh` is signed in on another machine, that machine reads the token and hands it over ssh on stdin:
+   `gh api -X POST repos/<owner>/<repo>/actions/runners/registration-token --jq .token | ssh <host> 'read -r token && cd ~/actions-runner-1 && ./config.sh --unattended --url https://github.com/<owner>/<repo> --labels <labels> --name <host>-1 --token "$token"'`.
+3. Run it as a service: `sudo ./svc.sh install <user> && sudo ./svc.sh start` (systemd). On a Windows workstation the runner lives inside a WSL2
+   Linux distribution with Docker reachable there, started by `./run.sh` when the distribution has no systemd; a runner installed on Windows itself
+   lacks the `linux` label and takes no job.
+4. Check it is online with its labels: `gh api repos/<owner>/<repo>/actions/runners --jq '.runners[] | {name, status, labels: [.labels[].name]}'`.
+5. Switch (`use: variable`): `gh variable set STARCI_CI_RUNNER --repo <owner>/<repo> --body self-hosted`. A job that asks the own runner while none
+   is online waits in the queue: start the runner, or switch back and start the run again.
+
+To remove one: `./config.sh remove --token "$(gh api -X POST repos/<owner>/<repo>/actions/runners/remove-token --jq .token)"`, then
+`sudo ./svc.sh uninstall`.
+
 ## The pipeline graph
 
 ```text
@@ -456,7 +524,7 @@ several databases, and the owner confirms it holds no data to keep; the next dep
   exports `STARCI_SSH_GATE=1`). Known gap: `stack-ssh-gate-deploy.spec` proves that deploy, rollback, verify, seed, jobs and task send only
   admitted operations in one simulated run; an owner verb (prepare, backup, server-key, ingress, standby, volume, db-upgrade) still runs its
   scripts over the owner's ungated key, and the gate does not admit them.
-- **Public repository.** GitHub-hosted runners only, never self-hosted. A sealed `.enc` is public ciphertext: the age keys and the CI private key
+- **Public repository.** GitHub-hosted runners only, never self-hosted (a declared `ci.runner` renders the hosted image there, "The runner"). A sealed `.enc` is public ciphertext: the age keys and the CI private key
   never enter the repository. No secret is baked into an image (build arguments are public values), `main` is protected, the `v*` tags are
   protected and never moved or deleted, and `pull_request_target` never runs a pull request's code.
 - **Registry.** Pushes use the job's `GITHUB_TOKEN` with `packages: write` on the images job only; the manager pulls

@@ -13,6 +13,7 @@ import { buildTimeArgs } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
 import { byCodeUnit } from '../report/order.mjs';
 import { declaredBasePort, declaredGalleryHosts } from '../runtime/scripts/hfs/gallery.mjs';
 import { REMOTE_BUILDER, RUNNER_FALLBACK } from '../stack/remote-builder.mjs';
+import { declaredRunner, GITHUB_RUNNER, runsOn as runnerRunsOn, type CiRunner } from './ci-runner.mjs';
 
 const NAME = /^[a-z][a-z0-9-]*$/u;
 const KEY = /^[A-Z][A-Z0-9_]*$/u;
@@ -29,7 +30,7 @@ export interface StackImage { service: string; app: string; buildArgs: boolean; 
 /** One environment that deploys: the deploy.auto, deploy.approval and deploy.platforms keys of its deploy block, and deploy.custody when it is ci-key (absent: environment). */
 export interface DeployEnvironment { name: string; auto: boolean; approval: 'none' | 'reviewers'; platforms: string[]; custody?: 'ci-key' }
 /** What the managed workflows render from the declaration. `environments` are the deploying ones in declared order; `imageCache` is ci.imageCache. */
-export interface DeclaredStack { images: StackImage[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (PROJECT-GALLERY-1 item 4); empty when none. */ galleryHosts?: string[] }
+export interface DeclaredStack { images: StackImage[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (PROJECT-GALLERY-1 item 4); empty when none. */ galleryHosts?: string[] }
 
 /** Where the images job builds: on the hosted runner (default) or through the remote BuildKit of a managed VPS, with the runner as fallback. */
 export type ImageBuilder = 'runner' | 'remote';
@@ -113,7 +114,7 @@ export function readDeclaredStack(root: string, { parseYaml = bundledParseYaml a
 /** Parsed declarations share the exact image, environment and pass-env projection used by sync. */
 export function declaredStack(declaration: Declaration): DeclaredStack {
   const cache = declaration?.ci?.imageCache;
-  return { images: declaredStackImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' ? 'remote' : 'runner', basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration) };
+  return { images: declaredStackImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' ? 'remote' : 'runner', runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration) };
 }
 
 const envName = (service: string): string => `IMAGE_${service.toUpperCase().replaceAll('-', '_')}`;
@@ -194,7 +195,7 @@ function imageCacheLines(cache: 'gha' | 'registry'): string[] {
 }
 
 /** `ciKey`: the release environment is declared deploy.custody ci-key, so the sealed job binds no Environment and reads the repository's CI key. */
-interface ImageJobOptions { project: string; nodeMajor: string; environment: string; platforms: readonly string[]; cache: 'gha' | 'registry'; remote: boolean; ciKey: boolean }
+interface ImageJobOptions { project: string; nodeMajor: string; environment: string; platforms: readonly string[]; cache: 'gha' | 'registry'; remote: boolean; ciKey: boolean; /** The runs-on value of every job of images.yml, which a pull request's ci.yml run calls too. */ runsOn: string }
 
 
 /**
@@ -241,13 +242,13 @@ function remoteBuilderCleanup(): string[] {
 }
 
 /** One build job of images.yml: `image` builds with public values and no environment, `image-sealed` opens the sealed build values of the release environment. */
-function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { project, nodeMajor, environment, platforms, cache, remote, ciKey }: ImageJobOptions): string {
+function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { project, nodeMajor, environment, platforms, cache, remote, ciKey, runsOn }: ImageJobOptions): string {
   const sealed = id === 'image-sealed';
   const qemu = platforms.some(platform => platform !== 'linux/amd64');
   const head = [
     `${id}:`,
     '  timeout-minutes: 30',
-    '  runs-on: ubuntu-latest',
+    `  runs-on: ${runsOn}`,
     ...(sealed ? ['  if: ${{ inputs.release }}', ...(ciKey ? [] : [`  environment: ${environment}`])] : []),
     '  permissions:', '    contents: read', '    packages: write',
     '  strategy:', '    fail-fast: false', '    matrix:', '      include:',
@@ -311,7 +312,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { p
 }
 
 /** The collect job: the digests this run pushed under sha-<sha>, as the JSON the deploy takes. The images of sealed build values exist only on a release run. */
-function collectJob(plans: readonly ImagePlan[], jobs: readonly string[], project: string): string {
+function collectJob(plans: readonly ImagePlan[], jobs: readonly string[], project: string, runsOn: string): string {
   const waits = jobs.map(job => (job === 'image' ? "needs.image.result == 'success'" : "(needs.image-sealed.result == 'success' || needs.image-sealed.result == 'skipped')"));
   const list = plans.filter(plan => plan.deployed).flatMap(plan => plan.services.map(service => `${service} ${plan.name} ${plan.sealed}`));
   return lines([
@@ -319,7 +320,7 @@ function collectJob(plans: readonly ImagePlan[], jobs: readonly string[], projec
     `  needs: [${jobs.join(', ')}]`,
     `  if: \${{ !cancelled() && inputs.push && ${waits.join(' && ')} }}`,
     '  timeout-minutes: 10',
-    '  runs-on: ubuntu-latest',
+    `  runs-on: ${runsOn}`,
     '  permissions:', '    contents: read', '    packages: read',
     '  outputs:', '    refs: ${{ steps.refs.outputs.refs }}',
     '  steps:',
@@ -359,14 +360,14 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
   // The remote builder is the server's own architecture, amd64; a multi-architecture build stays on the runner with QEMU.
   const remote = stack.imageBuilder === 'remote' && platforms.every(platform => platform === 'linux/amd64');
   const ciKey = (stack.environments ?? []).some(entry => entry.name === environment && entry.custody === 'ci-key');
-  const options: ImageJobOptions = { project, nodeMajor, environment, platforms, cache: stack.imageCache ?? 'gha', remote, ciKey };
+  const options: ImageJobOptions = { project, nodeMajor, environment, platforms, cache: stack.imageCache ?? 'gha', remote, ciKey, runsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER, { pullRequests: true }) };
   const jobs = [...(publicPlans.length ? ['image'] : []), ...(sealedPlans.length ? ['image-sealed'] : [])];
   const collect = plans.some(plan => plan.deployed) && jobs.length > 0;
   return {
     imageJobs: [
       ...(publicPlans.length ? [imageJob('image', publicPlans, options)] : []),
       ...(sealedPlans.length ? [imageJob('image-sealed', sealedPlans, options)] : []),
-      ...(collect ? [collectJob(plans, jobs, project)] : []),
+      ...(collect ? [collectJob(plans, jobs, project, options.runsOn)] : []),
     ].join('\n\n'),
     imageWorkflowOutputs: collect ? lines(['outputs:', '  refs:', '    description: JSON object, service -> repository@sha256:digest of the images this run pushed', '    value: ${{ jobs.collect.outputs.refs }}'], '    ') : '',
     // The builder secrets reach the reusable workflow by inheritance: declaring them under workflow_call.secrets would hide the release
@@ -456,13 +457,13 @@ function releaseEnvironment(environments: Record<string, string[]>): string {
  *   stackDispatchEnvironment, stackJobEnvironment, stackPausedVariable   the custody of the environments (custodyVariables)
  * `apps` are the apps images.yml builds, each with its Dockerfile (the sync module knows the layout).
  */
-export function stackWorkflowVariables({ images = [], passEnv = [], imageEnvironments: environments = {}, environments: deploying = [], imageCache = 'gha', imageBuilder = 'runner' }: DeclaredStack, project: string, apps: readonly ImageApp[] = [], nodeMajor = '22'): Record<string, string> {
+export function stackWorkflowVariables({ images = [], passEnv = [], imageEnvironments: environments = {}, environments: deploying = [], imageCache = 'gha', imageBuilder = 'runner', runner = GITHUB_RUNNER }: DeclaredStack, project: string, apps: readonly ImageApp[] = [], nodeMajor = '22'): Record<string, string> {
   const guard = images.length ? '' : block([
     '- name: require a declared image',
     '  shell: bash',
     `  run: 'echo "::error::${NO_IMAGES_MESSAGE}"; exit 1'`,
   ]);
-  const stack: DeclaredStack = { images, passEnv, imageEnvironments: environments, environments: deploying, imageCache, imageBuilder };
+  const stack: DeclaredStack = { images, passEnv, imageEnvironments: environments, environments: deploying, imageCache, imageBuilder, runner };
   const image = imageWorkflowVariables(stack, project, apps, nodeMajor, releaseEnvironment(environments));
   return {
     imageEnvironment: releaseEnvironment(environments),

@@ -453,6 +453,27 @@ $defs:
           another architecture than linux/amd64 stays on the runner.
         enum: [runner, remote]
         default: runner
+      runner:
+        description: >-
+          Where the jobs of the managed workflows (ci.yml, images.yml, stack-deploy.yml, cache-verify.yml) run; starci app sync renders every runs-on from it.
+          Omitted is use github. A repository declared public (ci.github.visibility) always renders the GitHub-hosted image.
+        type: object
+        additionalProperties: false
+        required: [use]
+        properties:
+          use:
+            description: >-
+              github (default): the GitHub-hosted image, ubuntu-latest. self-hosted: the app's own runner, always. variable: the repository variable
+              STARCI_CI_RUNNER decides at each run (self-hosted moves the run to the app's own runner, any other value or none keeps the hosted image), so the
+              owner switches without a commit. Under self-hosted and variable a pull_request run stays on the hosted image.
+            enum: [github, self-hosted, variable]
+            default: github
+          labels:
+            description: >-
+              The custom labels the app's own runner is registered with, asked beside self-hosted, linux and x64 (a runner needs every one). Default [starci].
+            type: array
+            minItems: 1
+            items: {type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]*$'}
       jobs:
         description: >-
           Per-job settings of the managed CI (the CI standard, knowledge/hfs/ci-standard.yaml defaults): timeoutMinutes per job and the number of unit-run shards.
