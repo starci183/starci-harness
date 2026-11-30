@@ -1573,6 +1573,16 @@ slots:
     tracked: tracked
     tier: none
     tests: none
+  - id: app.db.pending
+    profiles:
+      - app
+    path: db/pending/<name>.sql
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    rules:
+      - LITE_DB_MIGRATION
   - id: app.db.image
     profiles:
       - app

@@ -251,8 +251,9 @@ entry of hfs.json `db.destructiveRulings` names, accepted only while the same pr
 on the base unchanged is immutable, so its destructive or dynamic DDL is a known item: a fix is a new migration. An archived
 migration chain keeps one baseline and is never edited. The one exception is a one-time reset an app declares in hfs.json
 `db.baselineReset` (`{ baseline, ruling, date, reason }`): the declared baseline file (header `-- starci:baseline-reset <ruling>`) replaces the whole
-older chain and the archive while it is not yet on the base branch; exactly one file carries the marker, no older file stays, and once it
-is on the base the declaration is spent. The procedure, with its proof, is "Resetting the chain to one baseline" of
+older chain and the archive while it is not yet on the base branch; exactly one file carries the marker, no older file stays, the baseline
+is that chain concatenated source by source and is judged as it (R213, R259, R431), and once it is on the base the declaration is spent. A
+drop whose readers still exist waits in `db/pending/<kebab>.sql` (slot `app.db.pending`). The procedure, with its proof, is "Resetting the chain to one baseline" of
 [project/edition.md](../../project/edition.md).
 
 Why: a view, definer or configuration change can expose rows while the base table looks protected.
