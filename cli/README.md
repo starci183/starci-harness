@@ -910,11 +910,11 @@ services register no schedule: Docker's `restart: unless-stopped` brings the con
 
 `starci host up|status|doctor --host <name>` work on a machine of this host's config.yaml (`<shared state>/config.yaml`, never pushed,
 written by `starci vps add|set|remove`; `local` always there) and the union of the services its roles turn on
-([ops/host-roles.yaml](../ops/host-roles.yaml): `app-host`, `starci`, `monitor`, `edge`, `dev`; `cli/src/harness/host-roles.ts`,
+([ops/host-roles.yaml](../ops/host-roles.yaml): `app-host`, `starci`, `monitor`, `ci`, `edge`, `dev`; `cli/src/harness/host-roles.ts`,
 `machines.ts`, `host-machine.ts`, `core/host/machine.ts`). `status` judges each one running, adopted (found by its image under another
 name), partial, missing, unsupported or unbuilt, with its drift, and lists in `--json` `data.endpoints` every served model's endpoints in
 router order (local first). `up` is a dry run that observes the machine; `--execute` adopts (recorded, never redeployed or restarted),
-deploys only what is missing through its deployer (`host up` of ops/host.yaml here, `vps service|monitor|ui|edge up` on a server, a
+deploys only what is missing through its deployer (`host up` of ops/host.yaml here, `vps service|monitor|ci|ui|edge up` on a server, a
 host-compose adapter of `harness/host-compose.ts`), waits for its health and rolls it back when it never turns healthy (`--no-rollback`
 keeps it), under a local lock and a lock on the server (`HOST_BUSY`); no app stack is touched. `doctor` makes one real call per service and
 compares the embed vectors of every machine serving `starci.embed` (`HOST_EMBED_MISMATCH`). Codes: `HOST_MACHINE_UNKNOWN`,

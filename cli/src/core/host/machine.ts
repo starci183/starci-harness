@@ -27,7 +27,7 @@ import {
     withLocalLock,
 } from "../../harness/host-machine.js"
 import type { EmbedReading, MachineScope, ModelEndpoint, Observed, Parity, ServiceState, UpOutcome, UpStep } from "../../harness/host-machine.js"
-import { placementOf, roleService } from "../../harness/host-roles.js"
+import { placementOf, roleService, stackKindOf } from "../../harness/host-roles.js"
 import type { Placement, ServedModel } from "../../harness/host-roles.js"
 import { readMachines, writeMachines } from "../../harness/machines.js"
 import { lookupSecret } from "../../harness/secret-env.js"
@@ -35,6 +35,7 @@ import { configDriftScript, readConfigDrift } from "../../harness/vps/drift.js"
 import type { DesiredFile } from "../../harness/vps/drift.js"
 import { runSteps, sessionFor } from "../../harness/vps/fleet.js"
 import { loadMonitorComponents, monitorDesiredFiles } from "../../harness/vps/monitor.js"
+import type { StackName } from "../../harness/vps/monitor.js"
 import { edgeDesiredFiles, uiDesiredFiles } from "../../harness/vps/plan.js"
 import { inventoryDir, loadServer, loadVpsPolicy, resolvePins } from "../../harness/vps/policy.js"
 import type { ManagedServer, VpsPolicy } from "../../harness/vps/policy.js"
@@ -48,6 +49,7 @@ import { headline } from "../../shared/exec.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { vpsUiVerb } from "../vps/act.js"
 import { vpsEdgeVerb } from "../vps/domain.js"
+import { vpsCiVerb } from "../vps/ci.js"
 import { monitorRunFor, vpsMonitorVerb } from "../vps/monitor.js"
 import { heldLine, registeredRoots, serverAlerts, serverRecipientOf } from "../../harness/vps/alerts.js"
 import { serviceDesired, vpsServiceVerb } from "../vps/service.js"
@@ -56,7 +58,7 @@ import { serviceDesired, vpsServiceVerb } from "../vps/service.js"
  * The half of `starci host up|status|doctor --host <name>` that reaches a machine (contexts/harness/host.md "Roles"): it observes a server's
  * Docker over its login (read-only), judges each service of the machine's roles, compares what each owned running service's deployer would write
  * with the server's files (config drift, read-only), deploys what is missing and updates what drifted through the deployer that already existed
- * for it (host up of this machine, vps service|monitor|ui|edge up of a server, a host-compose adapter), waits for its health and rolls it back
+ * for it (host up of this machine, vps service|monitor|ci|ui|edge up of a server, a host-compose adapter), waits for its health and rolls it back
  * when it never turns healthy, adopts what runs under another name (never redeployed), and never touches an app stack. One writer per host: a local lock and a
  * lock on the server itself.
  */
@@ -135,18 +137,18 @@ const judgeAll = async (scope: MachineScope, observed: Observed | null, host: Ho
     return states
 }
 
-/** The monitor components a run deploys: every component of the machine's monitor services; all other defaults turned off. */
-const monitorToggles = (policy: VpsPolicy, opsDir: string, wanted: readonly string[]): { readonly with: string[]; readonly without: string[] } => {
-    const components = loadMonitorComponents(policy, opsDir)
+/** The components a run of a stack (monitor, ci) deploys: every component of the machine's services of that stack; all other defaults turned off. */
+const stackToggles = (policy: VpsPolicy, opsDir: string, wanted: readonly string[], kind: StackName): { readonly with: string[]; readonly without: string[] } => {
+    const components = loadMonitorComponents(policy, opsDir, kind)
     // A component on by `alert-bots` (the monitor bot) follows whether an app on the server has a bot ready, never forced on by host up.
     return { with: wanted.filter((name) => components[name]?.default !== "alert-bots"), without: Object.keys(components).filter((name) => !wanted.includes(name) && components[name]?.default !== false) }
 }
 
-/** Every component of the machine's monitor services: one stack, deployed and compared as a whole. */
-const monitorWanted = (scope: MachineScope): string[] =>
+/** Every component of the machine's services of one stack (monitor, ci): one stack, deployed and compared as a whole. */
+const stackWanted = (scope: MachineScope, kind: StackName): string[] =>
     scope.services.flatMap((id) => {
         const placement = placementOf(scope.catalog, id, scope.site)
-        return placement?.via === "vps-monitor" ? placement.components : []
+        return placement !== undefined && (placement.via === "vps-monitor" || placement.via === "vps-ci") && stackKindOf(placement) === kind ? placement.components : []
     })
 
 /**
@@ -154,10 +156,11 @@ const monitorWanted = (scope: MachineScope): string[] =>
  * it cannot tell (a host-stack service of this machine: compose up --no-recreate).
  */
 const desiredFiles = (scope: MachineScope, reach: Reach, placement: Placement): DesiredFile[] | null => {
-    if (placement.via === "vps-monitor") {
-        const toggles = monitorToggles(reach.policy, scope.opsDir, monitorWanted(scope))
-        const monitorRun = monitorRunFor(scope.opsDir, scope.name, { with: toggles.with, without: toggles.without, apps: [] })
-        return monitorDesiredFiles(monitorRun.render, monitorRun.base)
+    const stack = stackKindOf(placement)
+    if (stack !== undefined) {
+        const toggles = stackToggles(reach.policy, scope.opsDir, stackWanted(scope, stack), stack)
+        const stackRun = monitorRunFor(scope.opsDir, scope.name, { with: toggles.with, without: toggles.without, apps: [] }, stack)
+        return monitorDesiredFiles(stackRun.render, stackRun.base, stack)
     }
     if (placement.via === "vps-service") return serviceDesired(scope.opsDir, scope.name, placement.name)
     if (placement.via === "vps-ui") return uiDesiredFiles(reach.policy, resolvePins(reach.policy, scope.opsDir))
@@ -185,7 +188,7 @@ const compareFiles = async (scope: MachineScope, reach: Reach, placement: Placem
 
 /**
  * Reads the config drift of every owned running service of a server, read-only (one sha256 per file the deployer writes, vps/drift.ts); the
- * monitor services share one stack and are compared once. A comparison that cannot run is noted in the evidence, never a drift.
+ * monitor services share one stack (and the ci services another) and each stack is compared once. A comparison that cannot run is noted in the evidence, never a drift.
  */
 const withConfigDrifts = async (scope: MachineScope, reach: Reach | null, states: readonly ServiceState[]): Promise<ServiceState[]> => {
     if (reach === null) return [...states]
@@ -197,7 +200,7 @@ const withConfigDrifts = async (scope: MachineScope, reach: Reach | null, states
             out.push(state)
             continue
         }
-        const key = placement.via === "vps-monitor" ? "vps-monitor" : state.id
+        const key = stackKindOf(placement) ?? state.id
         const found = compared.get(key) ?? (await compareFiles(scope, reach, placement))
         compared.set(key, found)
         out.push("drift" in found ? withConfigDrift(state, found.drift) : { ...state, evidence: `${state.evidence}; ${found.note}` })
@@ -422,7 +425,7 @@ export const machineDoctor = async (name: string, cwd: string): Promise<MachineD
 export type { UpOutcome }
 
 /** Hands one placement (missing, or owned and drifted) to its deployer; true when the deployer reported no failure. */
-const deploy = async (scope: MachineScope, reach: Reach | null, placement: Placement, monitor: readonly string[], context: VerbContext, host: HostConfig): Promise<{ readonly ok: boolean; readonly detail: string }> => {
+const deploy = async (scope: MachineScope, reach: Reach | null, placement: Placement, context: VerbContext, host: HostConfig): Promise<{ readonly ok: boolean; readonly detail: string }> => {
     const id = scope.name
     if (placement.via === "host-stack") {
         const outcomes = await hostUp(host, selectServices(host, placement.ids), context.cwd, context.progress)
@@ -433,9 +436,11 @@ const deploy = async (scope: MachineScope, reach: Reach | null, placement: Place
     const result = await (async () => {
         if (placement.via === "vps-service") return vpsServiceVerb.run(context, { action: "up", id, service: placement.name, local: false, with: [], without: [], "acknowledge-reindex": false, "key-from-host": undefined, app: undefined, env: undefined, member: undefined, key: undefined, execute: true })
         if (placement.via === "vps-monitor") {
-            const toggles = monitorToggles(reach.policy, scope.opsDir, monitor)
+            // The monitor components of every monitor service the machine hosts deploy as one stack, once, rendered and compared as a whole.
+            const toggles = stackToggles(reach.policy, scope.opsDir, stackWanted(scope, "monitor"), "monitor")
             return vpsMonitorVerb.run(context, { action: "up", id, local: false, with: toggles.with, without: toggles.without, app: [], execute: true })
         }
+        if (placement.via === "vps-ci") return vpsCiVerb.run(context, { action: "up", id, local: false, execute: true })
         if (placement.via === "vps-ui") return vpsUiVerb.run(context, { action: "up", id, execute: true })
         if (placement.via === "vps-edge") return vpsEdgeVerb.run(context, { action: "up", id, execute: true })
         const adapter = HOST_COMPOSE_ADAPTERS.get(placement.project)
@@ -532,13 +537,11 @@ export const machineUp = async (name: string, context: VerbContext, options: { r
         try {
             if (reach !== null) await lockRemote(reach, owner)
             recordAdopted(scope, status.services)
-            // The monitor components of every monitor service the machine hosts deploy as one stack, once, rendered and compared as a whole.
-            const monitor = monitorWanted(scope)
             return await runUpPlan(
                 scope,
                 plan,
                 {
-                    deploy: async (_step, placement) => deploy(scope, reach, placement, monitor, context, host),
+                    deploy: async (_step, placement) => deploy(scope, reach, placement, context, host),
                     awaitHealthy: async (step, placement) => awaitHealthy(scope, reach, step.id, host, context.cwd, placement.waitSeconds ?? scope.catalog.waitSeconds),
                     rollback: async (step, placement) => (step.action === "update" ? rollbackUpdate(reach, placement, status.services.find((state) => state.id === step.id)) : rollback(scope, reach, placement, context, host)),
                     progress: context.progress,

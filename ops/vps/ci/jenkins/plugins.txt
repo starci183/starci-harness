@@ -1,4 +1,4 @@
-# The plugins of the jenkins component of the monitoring stack (ops/vps/monitor/components.yaml jenkins), every one pinned: the five the
+# The plugins of the jenkins component of the CI stack (ops/vps/ci/components.yaml jenkins), every one pinned: the five the
 # stack asks for (configuration-as-code, git, github-branch-source, workflow-aggregator, nodejs) and the whole closure of their required
 # dependencies, at the versions the update center lists for the pinned Jenkins LTS (contexts/stack/pins.yaml `jenkins`, core 2.580.3;
 # https://updates.jenkins.io/update-center.actual.json?version=2.580.3). The container installs exactly this list with

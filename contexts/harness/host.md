@@ -89,13 +89,16 @@ shared; a machine hosts one or more roles, at least one.
 
 ### Roles
 
-[ops/host-roles.yaml](../../ops/host-roles.yaml) is the generic catalog, pushed, with no address, user, port or account id:
+[ops/host-roles.yaml](../../ops/host-roles.yaml) is the generic catalog, pushed, with no address, user, port or account id. The roles are
+the options of a VPS, each chosen per machine; every stack is its own, so a machine takes monitoring without CI, CI without monitoring,
+or both:
 
 | Role | Services (`<role>.<service>`, on by default unless marked off) |
 | --- | --- |
 | `app-host` | runs the app stacks; `engine: swarm` (built), `k3s` declared for a later train |
 | `starci` | `embed` (the embedding model behind its gate), `buildkit` (off; rootless, lane t190-buildkit), `sonar` (off), `registry` (off) |
-| `monitor` | `prometheus`, `grafana`, `loki`, `alertmanager`, `exporters`, `portainer`, `bot` (off), `jenkins` (off; the shared Jenkins of [project/monitoring.md](../project/monitoring.md) "Jenkins") |
+| `monitor` | the monitoring stack `starci-monitor` and the Swarm UI: `prometheus`, `grafana`, `loki`, `alertmanager`, `exporters`, `portainer`, `bot` (off) |
+| `ci` | the CI stack `starci-ci`: `jenkins` (the shared Jenkins of [managed-vps.md](managed-vps.md) "The CI stack") |
 | `edge` | `traefik` |
 | `dev` | `orca`, `docker` (the machine `local` only) |
 
@@ -147,7 +150,7 @@ takes a config.yaml machine as a managed server.
   (it runs under another name, found by its image), `partial` (a monitoring stack that runs without a component), `missing`, `unsupported`
   (no placement for this kind of machine), `unbuilt` (a host-compose service whose definition is not built yet), each with its drift (a
   running image that is not the pin) and, for an owned running service, its config drift: each file its deployer would write now (the same
-  render `vps monitor|service|ui|edge up` or the host-compose adapter compares with `cmp -s` before it redeploys) that differs from the one on
+  render `vps monitor|ci|service|ui|edge up` or the host-compose adapter compares with `cmp -s` before it redeploys) that differs from the one on
   the server or is not there, read with one sha256 per file and nothing written. Both are listed as findings; neither is a gap. A server is
   read with one read-only probe over its login. `--json` `data.endpoints` lists, per served model, every machine's endpoint in the order a
   router tries them (`starci.embed`: `local` at https://embed.starci.org/v1 first, then each server's `http://embeddings-gate:8080/v1`): the
@@ -155,7 +158,7 @@ takes a config.yaml machine as a managed server.
 - **`host up --host <name>`** plans the union; **`--execute`** brings it up. Each service gets one state: `keep` (it runs as its deployer
   renders it), `update` (an owned running service with config drift or image drift, e.g. `update (config drift: monitor/stack.yml differs:
   ...)`), `adopt`, `deploy` or `skip`. An `update` runs the deployer's normal up for that service (the monitor services are one stack: one
-  `vps monitor up` with the machine's monitor components), then the same health wait; an update that never turns healthy is rolled back with
+  `vps monitor up` with the machine's monitor components; the ci services are another: one `vps ci up`), then the same health wait; an update that never turns healthy is rolled back with
   `docker service rollback` of each of its Swarm services (never `docker stack rm`; a host-compose project keeps no previous version and stays
   for inspection). A secret rotated in a sealed file is not seen by the comparison (its value is never opened for a read); a host-stack
   service of `local` has no config drift (compose up --no-recreate). The owner's rule for an ADOPTED service holds: one running under

@@ -6,7 +6,7 @@ import { heldLine, registeredRoots, routableAlerts, serverAlerts, serverRecipien
 import type { ServerAlerts } from "../../harness/vps/alerts.js"
 import { runPlan, runSteps } from "../../harness/vps/fleet.js"
 import { loadMonitorComponents, monitorBudget, monitorDir, monitorImages, monitorUpPlan, MONITOR_SECRETS, renderMonitor, selectComponents } from "../../harness/vps/monitor.js"
-import type { MonitorRender, MonitorSecret, MonitorTarget } from "../../harness/vps/monitor.js"
+import type { MonitorRender, MonitorSecret, MonitorTarget, StackName } from "../../harness/vps/monitor.js"
 import type { VpsPlan } from "../../harness/vps/plan.js"
 import { inventoryDir, loadServer, loadVpsPolicy, locateFleetOps } from "../../harness/vps/policy.js"
 import type { ManagedServer, VpsPolicy } from "../../harness/vps/policy.js"
@@ -21,16 +21,16 @@ import type { VerbResult } from "../../shared/verb.js"
 import { EXECUTE, OWNER, planResult, requireAction } from "./shared.js"
 import type { VpsData } from "./shared.js"
 
-/** The keys of the sealed file (the server's <id>.enc.yaml, or the local one) that hold the generated monitoring secrets. */
+/** The keys of the sealed file (the server's <id>.enc.yaml, or the local one) that hold the generated secrets of the monitoring and CI stacks. */
 const SEALED_KEYS: Readonly<Record<MonitorSecret, string>> = {
     grafana: "monitorGrafanaAdminPassword",
     glitchtipDb: "monitorGlitchtipDbPassword",
     glitchtipKey: "monitorGlitchtipSecretKey",
-    jenkins: "monitorJenkinsAdminPassword",
+    jenkins: "ciJenkinsAdminPassword",
 }
 
-/** The sealed file of the local swarm's generated secrets: the state base of this machine, never tracked. */
-const localSealedFile = (): string => join(stateBase(), "monitor", "local.enc.yaml")
+/** The sealed file of the local swarm's generated secrets of a stack: the state base of this machine, never tracked. */
+const localSealedFile = (kind: StackName): string => join(stateBase(), kind, "local.enc.yaml")
 
 /** The bash of this machine for the local swarm: Git for Windows' on win32 (never WSL's), bash elsewhere. */
 export const localBash = (): string => {
@@ -66,7 +66,7 @@ const generatedSecrets = (store: SealedStore, file: string, kinds: readonly Moni
     return out
 }
 
-/** What `vps monitor up` renders for a server (or the local swarm): the components, their budget, the alert bots, the files and the plan. */
+/** What `vps monitor up` (or `vps ci up`) renders for a server (or the local swarm): the components, their budget, the alert bots, the files and the plan. */
 export interface MonitorRun {
     readonly policy: VpsPolicy
     readonly server: ManagedServer | undefined
@@ -82,16 +82,17 @@ export interface MonitorRun {
 /**
  * Renders the monitoring stack exactly as `vps monitor up` deploys it, writing nothing: the server file's components with the run's toggles, the
  * alert bots of the registered checkouts (and `apps`), the files under /opt/starci/monitor (the local swarm: the state base). `host up --host`
- * reads its files for the config drift (vps/drift.ts) and hands an update to the verb itself.
+ * reads its files for the config drift (vps/drift.ts) and hands an update to the verb itself. `kind` names the stack: the CI stack (vps/ci.ts)
+ * renders its own components file under /opt/starci/ci, reads no server-file toggle and no alert bot.
  */
-export const monitorRunFor = (opsDir: string, id: string | undefined, toggled: { readonly with: readonly string[]; readonly without: readonly string[]; readonly apps: readonly string[] }): MonitorRun => {
+export const monitorRunFor = (opsDir: string, id: string | undefined, toggled: { readonly with: readonly string[]; readonly without: readonly string[]; readonly apps: readonly string[] }, kind: StackName = "monitor"): MonitorRun => {
     const policy = loadVpsPolicy(opsDir)
     const server = id === undefined ? undefined : loadServer(policy, id, inventoryDir(policy, opsDir))
     const target: MonitorTarget = server === undefined ? { kind: "local" } : { kind: "server", server }
-    const components = loadMonitorComponents(policy, opsDir)
-    const toggles = { ...(server?.monitor?.components ?? {}), ...Object.fromEntries(toggled.with.map((name) => [name, true])), ...Object.fromEntries(toggled.without.map((name) => [name, false])) }
+    const components = loadMonitorComponents(policy, opsDir, kind)
+    const toggles = { ...(kind === "monitor" ? (server?.monitor?.components ?? {}) : {}), ...Object.fromEntries(toggled.with.map((name) => [name, true])), ...Object.fromEntries(toggled.without.map((name) => [name, false])) }
     // The alert bots are read first: the monitor bot runs by default only when an app on the server has one ready.
-    const found: ServerAlerts = server === undefined ? { bots: [], lacking: [] } : serverAlerts(server.projects, [...toggled.apps, ...registeredRoots()], serverRecipientOf(server.id, opsDir))
+    const found: ServerAlerts = server === undefined || kind !== "monitor" ? { bots: [], lacking: [] } : serverAlerts(server.projects, [...toggled.apps, ...registeredRoots()], serverRecipientOf(server.id, opsDir))
     const selected = selectComponents(components, toggles, found.bots.length > 0)
     const budget = monitorBudget(components, selected)
     const alerting = selected.includes("alertmanager") && server !== undefined
@@ -99,9 +100,27 @@ export const monitorRunFor = (opsDir: string, id: string | undefined, toggled: {
     const alerts: ServerAlerts = alerting ? routableAlerts(found, selected.includes("monitor-bot")) : { bots: [], lacking: [] }
     const heldText = alerting ? heldLine(alerts) : null
     const held = heldText === null ? [] : [`  note: ${heldText}`]
-    const render = renderMonitor(policy, monitorDir(policy, opsDir), components, selected, monitorImages(components, selected, opsDir), { target, alertBots: alerts.bots })
-    const base = target.kind === "local" ? join(stateBase(), "monitor", "stack").replaceAll("\\", "/") : "/opt/starci/monitor"
-    return { policy, server, selected, budget, alerts, held, render, base, plan: monitorUpPlan(policy, target, render, budget, base) }
+    const render = renderMonitor(policy, monitorDir(policy, opsDir, kind), components, selected, monitorImages(components, selected, opsDir), { target, alertBots: alerts.bots }, kind)
+    const base = target.kind === "local" ? join(stateBase(), kind, "stack").replaceAll("\\", "/") : `/opt/starci/${kind}`
+    return { policy, server, selected, budget, alerts, held, render, base, plan: monitorUpPlan(policy, target, render, budget, base, kind) }
+}
+
+/**
+ * Runs a rendered stack's plan: a dry run prints it; with `execute` the secrets it reads are opened (each made and sealed the first time), then
+ * the steps run on the server over its login, or on this machine's swarm. The one run of `vps monitor up` and `vps ci up`.
+ */
+export const stackUp = async (run: MonitorRun, kind: StackName, execute: boolean, progress: (line: string) => void): Promise<VerbResult<VpsData>> => {
+    const { policy, server, selected, budget, alerts, held, render, plan } = run
+    const data = { budget, components: selected, alerts: { bots: alerts.bots.map((bot) => `${bot.project}/${bot.env}`), held: alerts.lacking } }
+    if (!execute) {
+        const result = planResult(plan, undefined, held)
+        return { ...result, data: { ...result.data, ...data } }
+    }
+    const store = await ownerStore()
+    const secrets: Partial<Record<string, string>> = generatedSecrets(store, server?.sealedFile ?? localSealedFile(kind), render.secrets)
+    const outcomes = server === undefined ? await runSteps(policy, localSession(), plan.steps, secrets, progress) : await runPlan(policy, server, store, plan, secrets, progress)
+    const result = planResult(plan, outcomes, held)
+    return { ...result, data: { ...result.data, ...data } }
 }
 
 /**
@@ -126,16 +145,6 @@ export const vpsMonitorVerb = defineVerb({
     run: async (context, flags): Promise<VerbResult<VpsData>> => {
         requireAction(flags.action, ["up"], "monitor")
         if (flags.local === (flags.id !== undefined)) throw new UsageError("starci vps monitor up takes a server id or --local, one of them")
-        const { policy, server, selected, budget, alerts, held, render, plan } = monitorRunFor(locateFleetOps(), flags.id, { with: flags.with, without: flags.without, apps: flags.app.map((dir) => resolve(context.cwd, dir)) })
-        const data = { budget, components: selected, alerts: { bots: alerts.bots.map((bot) => `${bot.project}/${bot.env}`), held: alerts.lacking } }
-        if (!flags.execute) {
-            const result = planResult(plan, undefined, held)
-            return { ...result, data: { ...result.data, ...data } }
-        }
-        const store = await ownerStore()
-        const secrets: Partial<Record<string, string>> = generatedSecrets(store, server?.sealedFile ?? localSealedFile(), render.secrets)
-        const outcomes = server === undefined ? await runSteps(policy, localSession(), plan.steps, secrets, context.progress) : await runPlan(policy, server, store, plan, secrets, context.progress)
-        const result = planResult(plan, outcomes, held)
-        return { ...result, data: { ...result.data, ...data } }
+        return stackUp(monitorRunFor(locateFleetOps(), flags.id, { with: flags.with, without: flags.without, apps: flags.app.map((dir) => resolve(context.cwd, dir)) }), "monitor", flags.execute, context.progress)
     },
 })

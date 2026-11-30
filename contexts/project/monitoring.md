@@ -47,11 +47,10 @@ budget of exactly what runs.
 | consul | off | one Consul server and its UI behind the door | 128M | see "Consul" below |
 | uptime-kuma | off | a status page | 192M | blackbox and Grafana already cover the same monitoring |
 | glitchtip, glitchtip-worker, glitchtip-postgres, glitchtip-redis | off | Sentry-compatible error tracking, with its own Postgres and Redis (never an app's) | 512M + 384M + 256M + 64M = 1216M | the heaviest add-on; run it only on a server with room |
-| jenkins | off | a Jenkins controller shared by every app of the server, configured as code, behind the door with its own login ("Jenkins" below) | 1536M | the heaviest single component; a server runs it only when its apps need a second CI |
 
 **Memory budget of the defaults:** about 1.9 GB of limits (1920 MB) and 808 MB of reservations; CPU limits add up to 2.4 (the monitor bot adds
 96 MB, 48 MB and 0.2 on a server where an app has a bot ready). The limits are the
-most the stack can take, and it usually uses far less. With every optional component on, the limits add up to about 5.7 GB (5808 MB), reservations 2136 MB, CPU limits 5.7; Jenkins alone is 1536 MB of that, 512 MB reserved, 1.0 CPU.
+most the stack can take, and it usually uses far less. With every optional component on, the limits add up to about 4.2 GB (4272 MB), reservations 1624 MB, CPU limits 4.7.
 
 ## PROJECT-MONITORING-2 An environment opts in
 
@@ -109,10 +108,10 @@ A docker-compose environment declares no monitoring block.
   The owner opens it once with `starci vps domain add <id> grafana-<id> --to starci-monitor_grafana:3000 --execute`, through the server's
   tunnel or its Traefik. On an edge server, the stack file already carries the same Traefik labels, so a redeploy keeps the route. Grafana
   keeps its own login: anonymous access, sign-up and basic auth are off. Put a Cloudflare Access application in front of it, as for the UI.
-  Consul (`consul-<id>`), Uptime Kuma (`status-<id>`), GlitchTip (`errors-<id>`) and Jenkins (`jenkins-<id>`) answer the same way when they are on.
-- **Secrets are sealed only.** The Grafana admin password, the Jenkins admin password and GlitchTip's database password and secret key are
-  generated on the first `monitor up --execute` that runs their component and sealed to the owner key in the server's `<id>.enc.yaml`
-  (`monitorGrafanaAdminPassword`, `monitorJenkinsAdminPassword`, `monitorGlitchtipDbPassword`, `monitorGlitchtipSecretKey`). `sops -d` shows them to the owner. Each reaches the server only on the step's
+  Consul (`consul-<id>`), Uptime Kuma (`status-<id>`) and GlitchTip (`errors-<id>`) answer the same way when they are on.
+- **Secrets are sealed only.** The Grafana admin password and GlitchTip's database password and secret key are generated on the first
+  `monitor up --execute` and sealed to the owner key in the server's `<id>.enc.yaml` (`monitorGrafanaAdminPassword`,
+  `monitorGlitchtipDbPassword`, `monitorGlitchtipSecretKey`). `sops -d` shows them to the owner. Each reaches the server only on the step's
   stdin and becomes a Swarm secret named by its hash. The containers read them by file (`GF_SECURITY_ADMIN_PASSWORD__FILE`,
   `bot_token_file`, `POSTGRES_PASSWORD_FILE`). Grafana reads its admin password only when its database is first made; to rotate it later,
   use `grafana cli admin reset-admin-password` in the container.
@@ -134,7 +133,7 @@ A docker-compose environment declares no monitoring block.
 `starci vps monitor up --local --execute` runs the same components on this machine's swarm: `docker swarm init` first, and the scripts
 run in Git for Windows' bash. Differences from a server:
 
-- the doors are published on `localPort` (Grafana on `http://localhost:3300`, Jenkins on `http://localhost:3304`), and the `edge` network is left out;
+- the doors are published on `localPort` (Grafana on `http://localhost:3300`), and the `edge` network is left out;
 - no alert is sent: Alertmanager routes everything to `held`;
 - the generated secrets are sealed in `.runtime/monitor/local.enc.yaml` of the harness state.
 
@@ -273,55 +272,3 @@ smoke test showed the opted-in services found, scraped and their logs kept witho
 
 When Consul is turned on, it is one server (`-bootstrap-expect=1`) with its UI behind the server's door with auth, and Prometheus scrapes
 its own metrics. The app block has no Consul field.
-
-## Jenkins
-
-Jenkins is off by default. Turned on, it is one controller for every app of the server: a CI that runs on the owner's own server when the
-hosted CI cannot. A server's file turns it on with `monitor: {components: {jenkins: true}}`; `--with jenkins` turns it on for one run. A
-machine of config.yaml, which has no server file, turns it on with the role service `monitor.jenkins`
-(`starci vps set <name> --roles +monitor.jenkins`, [harness/host.md](../harness/host.md) "Roles"): `host up --host <name>` then deploys it
-with the rest of the stack, and without the role its next run prunes a Jenkins that `--with` started (the volume stays). It requires no
-other component.
-
-- **Configured as code.** The configuration-as-code plugin reads `ops/vps/monitor/jenkins/jenkins.yaml` at every start, so the file wins
-  over a change made in the UI: the setup wizard off, one local user `admin`, sign-up and anonymous read off, the TCP agent port closed,
-  its own URL the door's, and a `node` tool (the NodeJS plugin installs that Node into `JENKINS_HOME` at the first build that asks for it).
-- **The plugins are pinned.** `ops/vps/monitor/jenkins/plugins.txt` lists configuration-as-code, git, github-branch-source,
-  workflow-aggregator and nodejs with the whole closure of their required dependencies, each at the version the update center lists for the
-  pinned LTS (the `jenkins` pin of [stack/pins.yaml](../stack/pins.yaml)). The container installs exactly that list before Jenkins starts,
-  only when the list changed since its last install, so a restart downloads nothing; the first start downloads them and takes a few
-  minutes (the healthcheck on `/login` waits 5 minutes before it counts). The list is raised with the image pin, from the same update center.
-- **The admin password** is sealed like Grafana's (PROJECT-MONITORING-3) and mounted as the swarm secret `jenkins_admin_password`, which the
-  plugin reads by file. Unlike Grafana, Jenkins takes it at every start: sealing another value under `monitorJenkinsAdminPassword` and
-  running `monitor up --execute` rotates it.
-- **State** is the named volume `jenkins-home` (`JENKINS_HOME`: jobs, builds, credentials, the installed plugins and tools). The rollout
-  stops the old task first, since one controller holds it.
-- **A pipeline** is a `Jenkinsfile` in the app's repository, found by a multibranch or GitHub organization job the owner adds in the UI
-  with a GitHub credential stored in Jenkins:
-
-  ```groovy
-  pipeline {
-      agent any
-      tools { nodejs 'node' }
-      stages {
-          stage('check') {
-              steps {
-                  sh 'npm ci'
-                  sh 'npx starci app check --env prod'
-              }
-          }
-      }
-  }
-  ```
-
-- **No Docker socket.** Jenkins mounts neither the socket nor the socket proxy's network: a job that could reach the Docker API would own
-  every stack of the server and read every swarm secret. The cost is that a pipeline cannot build an image or start a container here; it
-  runs as a process inside the Jenkins container, on its one executor.
-- **Memory.** The limit is 1536M with the heap capped at 768M. The JVM takes about 1.1 GB of the limit at its peak, so a build on the
-  built-in executor has roughly 400 MB: enough for a small job, not for the typecheck or the build of a large app, which the kernel kills at
-  the limit. Such a build runs on an inbound agent: a machine with room that the owner adds as a node in the UI and that connects out to
-  the door over WebSocket (`agent.jar -url https://jenkins-<id>.<domain>/ -webSocket`), so the server opens no port for it.
-- **Behind Cloudflare Access.** An Access application in front of the door also stops a GitHub webhook and an inbound agent. A job then
-  polls its repository, or the Access application carries a bypass policy for `/github-webhook/` and a service token for the agent.
-- Known gap: no test starts the container. The specs read the rendered stack file, configuration and plugin list; that the pinned image
-  boots with them is proved by the first `monitor up` with Jenkins on, on the local swarm (`--local --with jenkins`) or a server.

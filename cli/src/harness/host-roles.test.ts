@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
 import { registerMachine } from "../core/vps/machines.js"
 import { loadHost, valueAt } from "./host.js"
-import { cosine, embedBody, endpointsOf, judgeParity, judgeRemote, machineScope, planUp, readHttp, readObserved, remoteEmbedScript, remoteLockScript, vectorOf } from "./host-machine.js"
+import { cosine, embedBody, endpointsOf, judgeParity, judgeRemote, machineScope, planUp, readHttp, readObserved, remoteEmbedScript, remoteLockScript, runUpPlan, vectorOf } from "./host-machine.js"
 import type { Observed } from "./host-machine.js"
 import { judgeNeeds, readHostNeeds, requireHostServices, serverOfRecipient, targetOf } from "./host-needs.js"
 import { applyRoles, canonicalService, imageRepository, loadHostRoles, machineServices, placementImages, placementOf, roleService, serviceIds } from "./host-roles.js"
@@ -49,12 +49,13 @@ const withState = (t: { after: (fn: () => void) => void }): string => {
     return dir
 }
 
-void test("ops/host-roles.yaml loads: the four roles of the owner's words and dev, app-host on swarm with k3s declared, no address", () => {
-    assert.deepEqual(Object.keys(catalog.roles), ["app-host", "starci", "monitor", "edge", "dev"])
+void test("ops/host-roles.yaml loads: the options of a VPS (app-host on swarm with k3s declared, starci, monitor, ci, edge) and dev, no address", () => {
+    assert.deepEqual(Object.keys(catalog.roles), ["app-host", "starci", "monitor", "ci", "edge", "dev"])
     assert.equal(catalog.roles["app-host"]?.engine, "swarm")
     assert.deepEqual(catalog.roles["app-host"].engines, { swarm: "built", k3s: "declared" })
     assert.deepEqual(Object.keys(catalog.roles.starci?.services ?? {}), ["embed", "buildkit", "sonar", "registry"])
-    assert.deepEqual(Object.keys(catalog.roles.monitor?.services ?? {}), ["prometheus", "grafana", "loki", "alertmanager", "bot", "jenkins", "exporters", "portainer"])
+    assert.deepEqual(Object.keys(catalog.roles.monitor?.services ?? {}), ["prometheus", "grafana", "loki", "alertmanager", "bot", "exporters", "portainer"])
+    assert.deepEqual(Object.keys(catalog.roles.ci?.services ?? {}), ["jenkins"])
     assert.deepEqual(Object.keys(catalog.roles.edge?.services ?? {}), ["traefik"])
     const text = readFileSync(join(opsDir, "host-roles.yaml"), "utf8")
     assert.doesNotMatch(text.replaceAll("127.0.0.1", "loopback"), /\b(?:\d{1,3}\.){3}\d{1,3}\b/u, "no machine address in the pushed catalog (loopback only)")
@@ -106,6 +107,16 @@ void test("the catalog's pins and limits are the deployers' own: the host stack 
         const memory = placement.components.reduce((sum, name) => sum + megabytes(components[name]?.resources.memory ?? "0M"), 0)
         assert.equal(megabytes(placement.limits?.memory ?? "0M"), memory, `${id} limits`)
     }
+    // The CI stack's services are its own components file's, under its own stack and its own sealed key.
+    const ciComponents = loadMonitorComponents(policy, opsDir, "ci")
+    const jenkins = remote("ci.jenkins")
+    assert.equal(jenkins.via, "vps-ci")
+    assert.deepEqual(jenkins.images, jenkins.components.map((name) => ciComponents[name]?.image))
+    assert.equal(megabytes(jenkins.limits?.memory ?? "0M"), jenkins.components.reduce((sum, name) => sum + megabytes(ciComponents[name]?.resources.memory ?? "0M"), 0))
+    assert.deepEqual(jenkins.components.map((name) => ciComponents[name]?.default), [true])
+    assert.equal(jenkins.stack, policy.ci.stack)
+    assert.deepEqual(jenkins.secrets, ["ciJenkinsAdminPassword"])
+    assert.deepEqual(jenkins.probe, { kind: "http", url: `http://${policy.ci.stack}_jenkins:8080/login`, status: 200, network: "edge" })
     const host = loadHost(opsDir)
     for (const id of serviceIds(catalog)) {
         const placement = placementOf(catalog, id, "local")
@@ -129,6 +140,40 @@ void test("a machine's services are the defaults of its roles plus and minus its
     assert.throws(() => applyRoles(catalog, undefined, "k8s"), { code: "HOST_ROLE_UNKNOWN" })
     assert.equal(canonicalService(catalog, "embed"), "starci.embed")
     assert.throws(() => canonicalService(catalog, "nope"), { code: "HOST_SERVICE_UNKNOWN" })
+})
+
+void test("ci is a role of its own: a machine takes monitor, ci or both; ci.jenkins is on with the role and toggles like any service", () => {
+    assert.deepEqual(machineServices(catalog, applyRoles(catalog, undefined, "ci")), ["ci.jenkins"], "CI without monitoring")
+    const monitor = applyRoles(catalog, undefined, "monitor")
+    assert.equal(machineServices(catalog, monitor).some((id) => id.includes("jenkins")), false, "monitoring without CI")
+    const both = applyRoles(catalog, monitor, "+ci")
+    assert.deepEqual(both.roles, ["monitor", "ci"])
+    assert.ok(machineServices(catalog, both).includes("ci.jenkins"))
+    const off = applyRoles(catalog, both, "-ci.jenkins")
+    assert.deepEqual(off.services, { "ci.jenkins": false })
+    assert.equal(machineServices(catalog, off).includes("ci.jenkins"), false)
+    assert.deepEqual(applyRoles(catalog, off, "+ci.jenkins").services, {})
+    assert.deepEqual(applyRoles(catalog, monitor, "+ci.jenkins").services, { "ci.jenkins": true }, "one service of a role the machine does not list")
+    assert.equal(canonicalService(catalog, "jenkins"), "ci.jenkins")
+    assert.throws(() => applyRoles(catalog, monitor, "+monitor.jenkins"), { code: "HOST_SERVICE_UNKNOWN" }, "Jenkins is no monitor service")
+})
+
+void test("a toggle config.yaml holds for a service the catalog no longer has is refused naming the command, and that command drops it", (t) => {
+    withState(t)
+    registerMachine({ name: "box-1", host: "203.0.113.7", user: "root", roles: "monitor" }, opsDir)
+    // The entry as an older catalog wrote it: Jenkins turned on as a monitor service.
+    const read = readMachines()
+    const box = read.doc.machines["box-1"]
+    assert.ok(box !== undefined)
+    writeMachines(read.file, { ...read.doc, machines: { ...read.doc.machines, "box-1": { ...box, services: { "monitor.jenkins": true } } } })
+    const stale = readMachines().doc.machines["box-1"]
+    assert.ok(stale !== undefined, "config.yaml still reads")
+    assert.throws(() => machineScope("box-1", opsDir), (caught: { code?: string; message?: string }) => caught.code === "HOST_SERVICE_UNKNOWN" && (caught.message ?? "").includes("the machine toggles monitor.jenkins, which is no service") && (caught.message ?? "").includes("starci vps set box-1 --roles -monitor.jenkins"))
+    const moved = applyRoles(catalog, stale, "+ci,-monitor.jenkins")
+    assert.deepEqual(moved, { roles: ["monitor", "ci"], services: {} })
+    assert.ok(machineServices(catalog, moved).includes("ci.jenkins"))
+    assert.throws(() => applyRoles(catalog, moved, "-monitor.jenkins"), { code: "HOST_SERVICE_UNKNOWN" }, "a service neither the catalog nor the entry holds is still refused")
+    assert.throws(() => applyRoles(catalog, stale, "+ci"), { code: "HOST_SERVICE_UNKNOWN" }, "the stale toggle is dropped by name, never silently")
 })
 
 void test("vps add registers a machine in config.yaml with no question, local is always there, an inventory server file is imported and its sealed login kept", (t) => {
@@ -214,6 +259,12 @@ void test("a server's Docker is judged: a stack runs, a service under another na
     const partial = observed("swarm=active\nstack starci-monitor\nsvc starci-monitor_prometheus|1/1|prom/prometheus:x\nsvc starci-monitor_socket-proxy|1/1|x")
     assert.equal(judgeRemote("monitor.grafana", "g", remote("monitor.grafana"), images("monitor.grafana"), partial, new Set()).state, "partial", "a monitor stack running without a component is never changed by host up")
     assert.equal(imageRepository("docker.io/library/caddy:2@sha256:x"), "caddy")
+    // The CI stack is judged by its own stack: a Jenkins of the monitoring stack's name is no ci.jenkins running, only one found by its image.
+    const ci = observed("swarm=active\nstack starci-ci\nsvc starci-ci_jenkins|1/1|jenkins/jenkins:x")
+    assert.equal(judgeRemote("ci.jenkins", "j", remote("ci.jenkins"), images("ci.jenkins"), ci, new Set()).state, "running")
+    assert.equal(judgeRemote("ci.jenkins", "j", remote("ci.jenkins"), images("ci.jenkins"), partial, new Set()).state, "missing")
+    assert.equal(judgeRemote("ci.jenkins", "j", remote("ci.jenkins"), images("ci.jenkins"), observed("swarm=active\nsvc starci-monitor_jenkins|1/1|jenkins/jenkins:x"), new Set()).state, "adopted")
+    assert.equal(judgeRemote("monitor.grafana", "g", remote("monitor.grafana"), images("monitor.grafana"), ci, new Set()).state, "missing", "and the CI stack is no monitoring stack")
 })
 
 void test("host up plans keep, adopt, deploy and skip; it never redeploys what runs and names each deploy's rollback", (t) => {
@@ -231,6 +282,32 @@ void test("host up plans keep, adopt, deploy and skip; it never redeploys what r
     assert.equal(byId["starci.buildkit"]?.action, "skip")
     assert.equal(byId["starci.embed"], undefined, "a service turned off is not planned")
     assert.ok(plan.every((step) => step.action !== "deploy" || step.rollback !== null), "every deploy has a rollback")
+})
+
+void test("host up brings ci up when the machine has the role: its own deployer and its own rollback, the monitoring stack untouched; one up per stack", async (t) => {
+    withState(t)
+    registerMachine({ name: "box-1", host: "203.0.113.7", user: "starci-ops", roles: "monitor,ci" }, opsDir)
+    const scope = machineScope("box-1", opsDir)
+    assert.ok(scope.services.includes("ci.jenkins"))
+    // The monitoring stack runs whole; nothing of CI does.
+    const running = scope.services.filter((id) => remote(id).via === "vps-monitor").flatMap((id) => { const placement = remote(id); return placement.via === "vps-monitor" ? placement.components : [] })
+    const seen = observed(["swarm=active", "stack starci-monitor", ...running.map((name) => `svc starci-monitor_${name}|1/1|x`), "ctr portainer|portainer/portainer-ce:2.33.8|"].join("\n"))
+    const plan = planUp(scope, scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), opsDir), seen, new Set())))
+    const byId = Object.fromEntries(plan.map((step) => [step.id, step]))
+    assert.equal(byId["ci.jenkins"]?.action, "deploy")
+    assert.match(byId["ci.jenkins"].detail, /starci vps ci up box-1 --execute \(jenkins\)/u)
+    assert.match(byId["ci.jenkins"].rollback ?? "", /docker stack rm starci-ci /u)
+    assert.deepEqual(plan.filter((step) => step.id.startsWith("monitor.") && step.action === "deploy"), [], "the monitoring stack is kept")
+    const deployed: string[] = []
+    const outcomes = await runUpPlan(scope, plan, { deploy: (step) => { deployed.push(step.id); return Promise.resolve({ ok: true, detail: "up" }) }, awaitHealthy: () => Promise.resolve({ ok: true, evidence: "200" }), rollback: () => Promise.resolve("removed"), progress: () => undefined }, { rollback: true })
+    assert.deepEqual(deployed, ["ci.jenkins"], "only the CI stack's deployer ran")
+    assert.equal(outcomes.find((outcome) => outcome.id === "ci.jenkins")?.outcome, "deployed")
+    // A machine with neither stack running: one up for the monitoring stack, one for the CI stack, whatever the number of services.
+    const empty = planUp(scope, scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), opsDir), observed("swarm=active"), new Set())))
+    const ups: string[] = []
+    const all = await runUpPlan(scope, empty, { deploy: (_step, placement) => { ups.push(placement.via); return Promise.resolve({ ok: true, detail: "up" }) }, awaitHealthy: () => Promise.resolve({ ok: true, evidence: "ok" }), rollback: () => Promise.resolve("removed"), progress: () => undefined }, { rollback: true })
+    assert.deepEqual(ups.filter((via) => via === "vps-monitor" || via === "vps-ci"), ["vps-monitor", "vps-ci"])
+    assert.ok(all.filter((outcome) => outcome.id.startsWith("monitor.") && outcome.action === "deploy").every((outcome) => outcome.outcome === "deployed"), "the monitor services share their stack's one outcome")
 })
 
 void test("the endpoints of starci.embed are listed local first, then the servers in config.yaml order; a machine with it off is left out", (t) => {
@@ -332,7 +409,7 @@ void test("requireHostServices reads no host state for an app that declares no h
     assert.deepEqual(requireHostServices(dir, "production").map((verdict) => verdict.state), ["unjudged"], "declared, yet unjudgeable on a host with no harness home")
 })
 
-void test("the remote catalog of monitor services covers the default monitoring components exactly once, and an optional one only in a service that is off by default", () => {
+void test("the remote catalog of monitor services covers the default monitoring components exactly once, and no optional one", () => {
     const policy = loadVpsPolicy(opsDir)
     const components = loadMonitorComponents(policy, opsDir)
     const listed = serviceIds(catalog).flatMap((id) => {
@@ -341,15 +418,7 @@ void test("the remote catalog of monitor services covers the default monitoring 
     })
     // `alert-bots` (the monitor bot) is a default too: on wherever an app has a bot ready
     const defaults = Object.entries(components).filter(([, component]) => component.default !== false).map(([name]) => name)
-    assert.deepEqual(listed.filter((name) => defaults.includes(name)).sort((a, b) => a.localeCompare(b)), [...defaults].sort((a, b) => a.localeCompare(b)))
-    // An optional component (the shared Jenkins) is a role service only so a machine can keep it on (+monitor.jenkins); it never rides a default one.
-    for (const id of serviceIds(catalog)) {
-        const placement = placementOf(catalog, id, "remote")
-        if (placement?.via !== "vps-monitor" || placement.components.every((name) => defaults.includes(name))) continue
-        const [role = "", service = ""] = id.split(".")
-        assert.equal(catalog.roles[role]?.services[service]?.default, false, `${id} holds an optional component, so it is off by default`)
-    }
-    assert.deepEqual(listed.filter((name) => !defaults.includes(name)), ["jenkins"])
+    assert.deepEqual([...listed].sort((a, b) => a.localeCompare(b)), [...defaults].sort((a, b) => a.localeCompare(b)))
     assert.equal(new Set(listed).size, listed.length)
     const unused: HostRoles = catalog
     assert.ok(unused.waitSeconds > 0)

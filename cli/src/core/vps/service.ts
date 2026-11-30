@@ -64,7 +64,7 @@ const keepOf = (policy: VpsPolicy): Keep => ({ memoryMb: megabytes(policy.servic
 
 /**
  * The other shared stacks that run on the box: every other catalog service whose stack exists, with the components and model its server file
- * chooses, and the monitoring stack with its components; each counted by its memory limits and CPU reservations.
+ * chooses, and the monitoring and CI stacks with their components; each counted by its memory limits and CPU reservations.
  */
 const othersOf = (scope: Scope, measured: Measured): RunningShared[] => {
     const services = serviceNames(scope.policy, scope.opsDir).filter((name) => name !== scope.service.name).map((name) => loadService(scope.policy, scope.opsDir, name)).filter((other) => measured.stacks.includes(other.stack)).map((other): RunningShared => {
@@ -72,12 +72,14 @@ const othersOf = (scope: Scope, measured: Measured): RunningShared[] => {
         const budget = serviceBudget(other, selectServiceComponents(other, choice?.components), chooseModel(other, choice?.model, true))
         return { stack: other.stack, memoryMb: budget.memoryMb, reserveCpus: budget.reserveCpus }
     })
-    if (!measured.stacks.includes(scope.policy.monitor.stack)) return services
-    const components = loadMonitorComponents(scope.policy, scope.opsDir)
-    const selected = selectComponents(components, scope.server?.monitor?.components)
-    const memoryMb = selected.reduce((total, name) => total + megabytes(components[name]?.resources.memory ?? "0M"), 0)
-    const reserveCpus = Math.round(selected.reduce((total, name) => total + Number(components[name]?.resources.reserveCpus ?? "0"), 0) * 100) / 100
-    return [...services, { stack: scope.policy.monitor.stack, memoryMb, reserveCpus }]
+    const stacks = (["monitor", "ci"] as const).filter((kind) => measured.stacks.includes(scope.policy[kind].stack)).map((kind): RunningShared => {
+        const components = loadMonitorComponents(scope.policy, scope.opsDir, kind)
+        const selected = selectComponents(components, kind === "monitor" ? scope.server?.monitor?.components : undefined)
+        const memoryMb = selected.reduce((total, name) => total + megabytes(components[name]?.resources.memory ?? "0M"), 0)
+        const reserveCpus = Math.round(selected.reduce((total, name) => total + Number(components[name]?.resources.reserveCpus ?? "0"), 0) * 100) / 100
+        return { stack: scope.policy[kind].stack, memoryMb, reserveCpus }
+    })
+    return [...services, ...stacks]
 }
 
 /** Runs the read-only capacity probe in a session and reads it. */

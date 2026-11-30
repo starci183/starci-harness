@@ -114,6 +114,7 @@ import { vpsBootstrapVerb, vpsSwarmVerb, vpsUiVerb } from "./core/vps/act.js"
 import { vpsAddVerb, vpsGrantVerb, vpsRevokeVerb } from "./core/vps/access.js"
 import { vpsRemoveVerb, vpsSetVerb, vpsShowVerb } from "./core/vps/machines.js"
 import { vpsCloudflareVerb, vpsDomainVerb, vpsEdgeVerb } from "./core/vps/domain.js"
+import { vpsCiVerb } from "./core/vps/ci.js"
 import { vpsMonitorVerb } from "./core/vps/monitor.js"
 import { vpsServiceVerb } from "./core/vps/service.js"
 import { vpsBuildKeyVerb } from "./core/vps/build-key.js"
@@ -288,6 +289,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     vpsRevokeVerb,
     vpsEdgeVerb,
     vpsMonitorVerb,
+    vpsCiVerb,
     vpsServiceVerb,
     vpsBuildKeyVerb,
     vpsDomainVerb,

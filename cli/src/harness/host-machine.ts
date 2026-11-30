@@ -3,7 +3,7 @@ import { hostname } from "node:os"
 import { join } from "node:path"
 import { Refusal } from "../shared/errors.js"
 import { pidAlive } from "../shared/exec.js"
-import { imageDigest, imageRepository, loadHostRoles, machineServices, placementImages, placementOf, roleService, validateChoice } from "./host-roles.js"
+import { imageDigest, imageRepository, loadHostRoles, machineServices, placementImages, placementOf, roleService, stackKindOf, validateChoice } from "./host-roles.js"
 import type { HostRoles, Placement, ServedModel, Site } from "./host-roles.js"
 import { sharedStateBase } from "./ledger.js"
 import { allMachines, LOCAL, machineNamed, readMachines, siteOf } from "./machines.js"
@@ -34,7 +34,7 @@ export const machineScope = (name: string, opsDir: string = locateFleetOps(), re
     const catalog = loadHostRoles(opsDir)
     const machines = allMachines(read, catalog.local)
     const machine = machineNamed(machines, name)
-    validateChoice(catalog, machine)
+    validateChoice(catalog, machine, name)
     return { name, machine, site: siteOf(name), catalog, opsDir, services: machineServices(catalog, machine), read, machines }
 }
 
@@ -109,7 +109,7 @@ const driftOf = (pinned: readonly string[], found: readonly { readonly image: st
     })
 
 /**
- * Judges one service of a server from what its Docker runs. Found under its stack (or compose project) it is running; a vps-monitor service whose
+ * Judges one service of a server from what its Docker runs. Found under its stack (or compose project) it is running; a vps-monitor or vps-ci service whose
  * stack runs without its components is partial (an adopted stack `host up` never changes); found only by its image under another name it is adopted;
  * else it is missing. A host-compose project no adapter is registered for, and not running, is unbuilt.
  */
@@ -117,10 +117,10 @@ export const judgeRemote = (id: string, summary: string, placement: Placement, i
     const base = { id, summary, kind: placement.kind, via: placement.via, images, endpoint: placement.endpoint ?? null }
     const own = placement.kind === "swarm-stack" ? observed.services.filter((service) => service.name.startsWith(`${placement.stack}_`)).map((service) => ({ as: service.name, image: service.image, replicas: service.replicas })) : observed.containers.filter((container) => container.project === placement.stack).map((container) => ({ as: container.name, image: container.image, replicas: null }))
     if (own.length > 0) {
-        if (placement.via === "vps-monitor") {
+        if (placement.via === "vps-monitor" || placement.via === "vps-ci") {
             const missing = placement.components.filter((component) => !own.some((item) => item.as === `${placement.stack}_${component}`))
             const mine = own.filter((item) => placement.components.some((component) => item.as === `${placement.stack}_${component}`))
-            if (missing.length > 0) return { ...base, state: "partial", evidence: `the stack ${placement.stack} runs without ${missing.join(", ")}; host up never changes a running stack; adding them is the owner's choice (starci vps monitor up <name> --with ${missing.join(" --with ")})`, found: mine, drift: driftOf(images, mine), configDrift: [] }
+            if (missing.length > 0) return { ...base, state: "partial", evidence: `the stack ${placement.stack} runs without ${missing.join(", ")}; host up never changes a running stack; adding them is the owner's choice (${placement.via === "vps-ci" ? "starci vps ci up <name>" : `starci vps monitor up <name> --with ${missing.join(" --with ")}`})`, found: mine, drift: driftOf(images, mine), configDrift: [] }
             return { ...base, state: "running", evidence: mine.map((item) => `${item.as} ${item.replicas ?? ""}`.trim()).join(", "), found: mine, drift: driftOf(images, mine), configDrift: [] }
         }
         return { ...base, state: "running", evidence: `${placement.kind === "swarm-stack" ? "stack" : "compose project"} ${placement.stack}: ${own.map((item) => `${item.as}${item.replicas === null ? "" : ` ${item.replicas}`}`).join(", ")}`, found: own, drift: driftOf(images, own), configDrift: [] }
@@ -192,6 +192,7 @@ const deployOf = (placement: Placement): string => {
     if (placement.via === "host-stack") return `starci host up ${placement.ids.join(" ")} (compose up --no-recreate)`
     if (placement.via === "vps-service") return `starci vps service up <name> --service ${placement.name} --execute`
     if (placement.via === "vps-monitor") return `starci vps monitor up <name> with ${placement.components.join(", ")} --execute`
+    if (placement.via === "vps-ci") return `starci vps ci up <name> --execute (${placement.components.join(", ")})`
     if (placement.via === "vps-ui") return "starci vps ui up <name> --execute"
     if (placement.via === "vps-edge") return "starci vps edge up <name> --execute"
     return `the ${placement.project} host-compose adapter (ops/${placement.dir})`
@@ -246,12 +247,12 @@ export interface UpHooks {
 
 /**
  * Runs the plan of `host up --execute`: keep, adopt and skip change nothing; a deploy or an update goes to its deployer's normal up, then waits for
- * its health and is rolled back (unless `rollback` is off) when it never turns healthy. The monitor services of a machine are one stack: the first
- * monitor deploy or update runs `vps monitor up` once and the others share its outcome.
+ * its health and is rolled back (unless `rollback` is off) when it never turns healthy. The monitor services of a machine are one stack, and its ci
+ * services another: the first deploy or update of a stack runs its up (`vps monitor up`, `vps ci up`) once and its other services share the outcome.
  */
 export const runUpPlan = async (scope: MachineScope, plan: readonly UpStep[], hooks: UpHooks, options: { readonly rollback: boolean }): Promise<UpOutcome[]> => {
     const done: UpOutcome[] = []
-    let monitorDone: UpOutcome | undefined
+    const stackDone = new Map<string, UpOutcome>()
     for (const step of plan) {
         if (step.action === "keep") done.push({ id: step.id, action: step.action, outcome: "kept", detail: step.detail })
         else if (step.action === "adopt") done.push({ id: step.id, action: step.action, outcome: "adopted", detail: step.detail })
@@ -259,8 +260,10 @@ export const runUpPlan = async (scope: MachineScope, plan: readonly UpStep[], ho
         else {
             const placement = placementOf(scope.catalog, step.id, scope.site)
             if (placement === undefined) continue
-            if (placement.via === "vps-monitor" && monitorDone !== undefined) {
-                done.push({ ...monitorDone, id: step.id, action: step.action })
+            const stack = stackKindOf(placement)
+            const shared = stack === undefined ? undefined : stackDone.get(stack)
+            if (shared !== undefined) {
+                done.push({ ...shared, id: step.id, action: step.action })
                 continue
             }
             const verb = step.action === "update" ? "updating" : "deploying"
@@ -276,7 +279,7 @@ export const runUpPlan = async (scope: MachineScope, plan: readonly UpStep[], ho
                 outcome = { id: step.id, action: step.action, outcome: "failed", detail: caught instanceof Error ? caught.message : String(caught) }
             }
             hooks.progress(`${step.id}: ${outcome.outcome}`)
-            if (placement.via === "vps-monitor") monitorDone = outcome
+            if (stack !== undefined) stackDone.set(stack, outcome)
             done.push(outcome)
         }
     }

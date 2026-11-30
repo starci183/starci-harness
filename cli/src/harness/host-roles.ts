@@ -50,6 +50,7 @@ const placementSchema = z.discriminatedUnion("via", [
     z.strictObject({ ...common, via: z.literal("host-stack"), ids: z.array(z.string().regex(NAME)).min(1) }),
     z.strictObject({ ...common, via: z.literal("vps-service"), name: z.string().regex(NAME) }),
     z.strictObject({ ...common, via: z.literal("vps-monitor"), components: z.array(z.string().regex(NAME)).min(1) }),
+    z.strictObject({ ...common, via: z.literal("vps-ci"), components: z.array(z.string().regex(NAME)).min(1) }),
     z.strictObject({ ...common, via: z.literal("vps-ui") }),
     z.strictObject({ ...common, via: z.literal("vps-edge") }),
     z.strictObject({ ...common, via: z.literal("host-compose"), project: z.string().regex(NAME), dir: z.string().min(1) }),
@@ -152,12 +153,19 @@ export interface RoleChoice {
     readonly services: Readonly<Record<string, boolean>>
 }
 
-/** Refuses a choice that names an unknown role or service, or lists no role at all ("tối thiểu 1 cái"). */
-export const validateChoice = (catalog: HostRoles, choice: RoleChoice): void => {
-    if (choice.roles.length === 0) throw new Refusal("HOST_ROLES_EMPTY", "a machine hosts at least one role (app-host, starci, monitor, edge, ...)")
+/** The stack a component-stack placement (the monitoring stack, the CI stack) deploys through, or undefined for any other deployer. */
+export const stackKindOf = (placement: Placement): "monitor" | "ci" | undefined => (placement.via === "vps-monitor" ? "monitor" : placement.via === "vps-ci" ? "ci" : undefined)
+
+/**
+ * Refuses a choice that names an unknown role or service, or lists no role at all ("tối thiểu 1 cái"). A toggle config.yaml still holds for a
+ * service the catalog no longer has (one that moved to another role, or was removed) is refused naming the command that drops it (`name`: the machine).
+ */
+export const validateChoice = (catalog: HostRoles, choice: RoleChoice, name = "<name>"): void => {
+    if (choice.roles.length === 0) throw new Refusal("HOST_ROLES_EMPTY", `a machine hosts at least one role (${Object.keys(catalog.roles).join(", ")})`)
     const unknown = choice.roles.filter((role) => catalog.roles[role] === undefined)
     if (unknown.length > 0) throw new Refusal("HOST_ROLE_UNKNOWN", `${unknown.join(", ")} is no role of ops/host-roles.yaml; the roles are ${Object.keys(catalog.roles).join(", ")}`)
-    for (const id of Object.keys(choice.services)) roleService(catalog, id)
+    const gone = Object.keys(choice.services).filter((id) => serviceOf(catalog.roles, id) === undefined)
+    if (gone.length > 0) throw new Refusal("HOST_SERVICE_UNKNOWN", `the machine toggles ${gone.join(", ")}, which ${gone.length === 1 ? "is no service" : "are no services"} of ops/host-roles.yaml (the services are ${serviceIds(catalog).join(", ")}); drop ${gone.length === 1 ? "it" : "them"} with \`starci vps set ${name} --roles ${gone.map((id) => `-${id}`).join(",")}\`, adding the role that hosts it now when it moved (\`+<role>\`)`)
 }
 
 /** The services a machine hosts: each default-on service of its roles, plus the ones it turns on, minus the ones it turns off; in catalog order. */
@@ -175,7 +183,7 @@ export const machineServices = (catalog: HostRoles, choice: RoleChoice): string[
  */
 export const applyRoles = (catalog: HostRoles, current: RoleChoice | undefined, expression: string): RoleChoice => {
     const parts = expression.split(",").map((part) => part.trim()).filter((part) => part !== "")
-    if (parts.length === 0) throw new UsageError("--roles takes a comma list: app-host,starci,monitor,edge or +starci.sonar,-starci.embed")
+    if (parts.length === 0) throw new UsageError(`--roles takes a comma list of roles (${Object.keys(catalog.roles).join(", ")}): app-host,starci,monitor,edge or +ci,+starci.sonar,-starci.embed`)
     const plain = parts.filter((part) => !part.includes(".") && !part.startsWith("+") && !part.startsWith("-"))
     const signedRoles = parts.filter((part) => !part.includes(".") && (part.startsWith("+") || part.startsWith("-")))
     if (plain.length > 0 && signedRoles.length > 0) throw new UsageError(`--roles ${expression} mixes a plain list of roles with +/- roles; write one or the other`)
@@ -192,7 +200,13 @@ export const applyRoles = (catalog: HostRoles, current: RoleChoice | undefined, 
         }
     }
     for (const part of parts.filter((one) => one.includes("."))) {
-        const id = canonicalService(catalog, part.replace(/^[+-]/, ""))
+        const written = part.replace(/^[+-]/, "")
+        // `-role.service` of a toggle the entry holds for a service the catalog no longer has drops that toggle: the way out of a retired service.
+        if (part.startsWith("-") && SERVICE_ID.test(written) && serviceOf(catalog.roles, written) === undefined && services[written] !== undefined) {
+            services = Object.fromEntries(Object.entries(services).filter(([key]) => key !== written))
+            continue
+        }
+        const id = canonicalService(catalog, written)
         const on = !part.startsWith("-")
         const fallback = roles.includes(id.split(".")[0] ?? "") && roleService(catalog, id).default
         // A toggle equal to what the roles give anyway is not stored, so the entry says only what differs.
