@@ -41,7 +41,7 @@ const ASIDE_ROWS = Array.from({ length: 4 }, (_, i) => ({ id: `a${i}`, title: `I
 const StackedPage = () => (
   <G.Page chrome="panes" layout="workspace" header={{ title: 'Book shop' }}>
     <G.PaneGrid label="Details" areas={{ base: ['aside', 'main'], wide: ['main aside'] }} columns={{ base: ['fill'], wide: ['fill', 'standard'] }}>
-      <G.Pane area="aside" surface label="Info">
+      <G.Pane area="aside" content="full" label="Info">
         <G.PaneSection><G.Section kind="list" title="Codes" items={ASIDE_ROWS} empty={<G.EmptyNotice message="Empty" />} /></G.PaneSection>
       </G.Pane>
       <G.Pane area="main" scroll label="Content">

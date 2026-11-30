@@ -392,9 +392,9 @@ export const WorkspaceShell: Story = {
 const PaneGridRows = () => (
   <div data-story-pane-grid="rows" style={{ height: '20rem', display: 'flex' }}>
     <G.PaneGrid label="Four panes" areas={['a b c', 'd d d']} rows={['fill', 'auto']}>
-      <G.Pane area="a" surface><G.PaneSection><G.Text>A</G.Text></G.PaneSection></G.Pane>
+      <G.Pane area="a" content="full"><G.PaneSection><G.Text>A</G.Text></G.PaneSection></G.Pane>
       <G.Pane area="b"><G.PaneSection><G.Text>B</G.Text></G.PaneSection></G.Pane>
-      <G.Pane area="c" surface><G.PaneSection><G.Text>C</G.Text></G.PaneSection></G.Pane>
+      <G.Pane area="c" content="full"><G.PaneSection><G.Text>C</G.Text></G.PaneSection></G.Pane>
       <G.Pane area="d"><G.PaneSection><G.Text>D spans the row below A, B and C</G.Text></G.PaneSection></G.Pane>
     </G.PaneGrid>
   </div>
@@ -416,10 +416,10 @@ const ResponsiveHost = ({ id, width }: { readonly id: string; readonly width: st
       columns={{ base: ['fill'], medium: ['fill', 'fill-2', 'fill'] }}
       rows={{ base: ['auto', 'fill', 'fill', 'fill'], medium: ['auto', 'fill'] }}
     >
-      <G.Pane area="head" surface><G.PaneSection><G.Text>Header</G.Text></G.PaneSection></G.Pane>
-      <G.Pane area="a" surface><G.PaneSection><G.Text>A</G.Text></G.PaneSection></G.Pane>
+      <G.Pane area="head" content="full"><G.PaneSection><G.Text>Header</G.Text></G.PaneSection></G.Pane>
+      <G.Pane area="a" content="full"><G.PaneSection><G.Text>A</G.Text></G.PaneSection></G.Pane>
       <G.Pane area="b"><G.PaneSection><G.Text>B (twice as wide)</G.Text></G.PaneSection></G.Pane>
-      <G.Pane area="c" surface><G.PaneSection><G.Text>C</G.Text></G.PaneSection></G.Pane>
+      <G.Pane area="c" content="full"><G.PaneSection><G.Text>C</G.Text></G.PaneSection></G.Pane>
     </G.PaneGrid>
   </div>
 );
@@ -448,7 +448,7 @@ const PaneGridAppDemo = () => {
       >
         <G.Pane
           area="list"
-          surface
+          content="full"
           scroll
           label="Items"
           collapse="drawer"
@@ -462,7 +462,7 @@ const PaneGridAppDemo = () => {
             {lines.map((line) => <G.Text key={line}>{line}</G.Text>)}
           </G.PaneSection>
         </G.Pane>
-        <G.Pane area="head" surface>
+        <G.Pane area="head" content="full">
           <G.PaneSection align="center"><G.Text isStrong>Header</G.Text></G.PaneSection>
         </G.Pane>
         <G.Pane area="main" scroll label="Main">
@@ -470,12 +470,12 @@ const PaneGridAppDemo = () => {
             {lines.map((line) => <G.Text key={line}>{line}</G.Text>)}
           </G.PaneSection>
         </G.Pane>
-        <G.Pane area="foot" surface>
+        <G.Pane area="foot" content="full">
           <G.PaneSection align="center"><G.Text tone="muted">Footer</G.Text></G.PaneSection>
         </G.Pane>
         <G.Pane
           area="info"
-          surface
+          content="full"
           label="Details"
           collapse="drawer"
           collapseLabel="Details"
@@ -510,7 +510,7 @@ const PaneInsetDemo = () => {
         columns={{ base: ['fill'], medium: ['standard', 'fill', 'standard'] }}
         rows={{ base: ['fill', 'fill', 'auto'], medium: ['fill', 'auto'] }}
       >
-        <G.Pane area="list" surface>
+        <G.Pane area="list" content="full">
           <G.PaneSection align="center"><G.Text isStrong>Chats</G.Text></G.PaneSection>
           <G.PaneSection><G.SearchField label="Search" isLabelHidden placeholder="Search conversations" clearLabel="Clear search" /></G.PaneSection>
           <G.PaneSection>
@@ -539,12 +539,12 @@ const PaneInsetDemo = () => {
           </G.PaneSection>
         </G.Pane>
         <G.Pane area="thread">
-          <G.PaneSection scroll={{ label: 'Messages', tone: 'background' }}>
+          <G.PaneSection scroll={{ label: 'Messages' }}>
             <G.MessageBubble author="Sam" meta="09:12" body={"Can the order for table 4 move to 19:30?"} />
             <G.MessageBubble author="You" meta="09:14" side="outgoing" body={"Yes, I moved it."} />
           </G.PaneSection>
         </G.Pane>
-        <G.Pane area="composer" surface>
+        <G.Pane area="composer" content="full">
           <G.PaneSection bleed="inline">
             <G.HorizontalScrollRegion aria-label="Quick replies" overflow="needed" carets={false}>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -563,7 +563,7 @@ const PaneInsetDemo = () => {
         </G.Pane>
         <G.Pane
           area="info"
-          surface
+          content="full"
           label="Details"
           collapse="drawer"
           collapseLabel="Details"
@@ -614,7 +614,7 @@ const PagePanesDemo = () => (
           <G.MessageBubble author="Agent" meta="09:12" avatar={<G.Avatar name="Support agent" size="md" />} body={"How can I help?"} />
         </G.ChatFrame>
       </G.Pane>
-      <G.Pane area="side" surface>
+      <G.Pane area="side" content="full">
         <G.PaneSection gap="section"><G.Text isStrong>Settings</G.Text><G.Text tone="muted">Greeting and tools.</G.Text></G.PaneSection>
       </G.Pane>
     </G.PaneGrid>

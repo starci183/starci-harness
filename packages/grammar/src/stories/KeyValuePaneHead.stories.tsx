@@ -31,7 +31,7 @@ const Head = () => {
     <div style={{ height: 360 }}>
       <G.PaneGrid label="Detail" areas={['main aside']} columns={['fill', 'standard']}>
         <G.Pane area="main" label="Main"><G.PaneSection><G.Text>{`closed ${closed}`}</G.Text></G.PaneSection></G.Pane>
-        <G.Pane area="aside" surface scroll label="Details" head={{ title: 'Customer details', description: 'Maria Garcia', onClose: () => setClosed((n) => n + 1), closeLabel: 'Close' }}>
+        <G.Pane area="aside" content="full" scroll label="Details" head={{ title: 'Customer details', description: 'Maria Garcia', onClose: () => setClosed((n) => n + 1), closeLabel: 'Close' }}>
           <G.PaneSection>{Array.from({ length: 60 }, (_, index) => <G.Text key={index}>{`Line ${index + 1}`}</G.Text>)}</G.PaneSection>
         </G.Pane>
       </G.PaneGrid>

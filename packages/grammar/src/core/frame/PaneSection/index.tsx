@@ -13,7 +13,7 @@ export type PaneSectionProps = {
     /** Its own vertical scroll owner (OVERFLOW-4/5) with the inset inside the scroller. Implies grow. */
     readonly scroll?: {
         readonly label: string
-        /** The ground of the band. */
+        /** @deprecated Since 0.64.18 (full white) the band paints no ground in either value; kept so no app breaks. Drop it. */
         readonly tone?: "surface" | "background"
         /**
          * Where the content stands when it is shorter than the band. `start` (default): at the top. `end`: at the foot. `center`: in the middle of the free space
@@ -78,7 +78,6 @@ export const PaneSection = ({ children: content, grow = false, scroll, align = "
             data-grammar-pane-section-scroll="true"
             {...(scroll.align === undefined || scroll.align === "start" ? {} : { "data-grammar-pane-section-scroll-align": scroll.align })}
             isScrollable
-            {...(scroll.tone === undefined ? {} : { tone: scroll.tone })}
         >
             {createElement(as, { className: "starci-core-pane-section-content", "data-contract": contract }, children)}
         </VerticalScrollRegionPart>

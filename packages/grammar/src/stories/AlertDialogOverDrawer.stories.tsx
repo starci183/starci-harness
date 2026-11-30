@@ -58,7 +58,7 @@ const InPaneDrawer = () => {
         </G.Pane>
         <G.Pane
           area="aside"
-          surface
+          content="full"
           scroll
           label="Customer"
           collapse="drawer"

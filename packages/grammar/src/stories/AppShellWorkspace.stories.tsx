@@ -46,7 +46,7 @@ const Shell = ({ scope, grid }: { readonly scope: ReturnType<typeof familyScope>
         <G.Page chrome="panes" layout="workspace" header={{ title: 'Conversations' }}>
           {grid ?? (
           <G.PaneGrid label="Conversations workspace" areas={['list chat aside']} columns={['standard', 'fill', 'standard']}>
-            <G.Pane area="list" surface scroll label="Conversation list">
+            <G.Pane area="list" content="full" scroll label="Conversation list">
               <G.PaneSection as="header" align="center"><G.PaneHeader title="Conversations" /></G.PaneSection>
               <G.PaneSection><G.ListBox label="Conversations" items={conversations} selectionMode="single" defaultSelectedIds={['linh']} inset="panel" /></G.PaneSection>
             </G.Pane>
@@ -59,7 +59,7 @@ const Shell = ({ scope, grid }: { readonly scope: ReturnType<typeof familyScope>
                 <G.MessageBubble side="outgoing" meta="09:14" avatar={<G.Avatar name="Assistant" size="md" />} body="Yes, I moved it." />
               </G.ChatFrame>
             </G.Pane>
-            <G.Pane area="aside" surface label="Needs you">
+            <G.Pane area="aside" content="full" label="Needs you">
               <G.PaneSection as="header" align="center"><G.Heading level={2}>Needs your review</G.Heading></G.PaneSection>
               <G.PaneSection gap="section"><G.Text isStrong>Refund for table 4</G.Text><G.Text tone="muted">Waiting for your approval.</G.Text><G.Button variant="primary">Approve</G.Button></G.PaneSection>
             </G.Pane>
@@ -84,7 +84,7 @@ export const AsideHeadOnly: Story = {
   render: (_, { globals }) => <Shell scope={familyScope(globals)} grid={
     <G.PaneGrid label="Workspace" areas={['main aside']} columns={['fill', 'standard']}>
       <G.Pane area="main" label="View"><G.PaneSection gap="section"><G.Text isStrong>View body</G.Text><G.Text tone="muted">No head in this pane.</G.Text></G.PaneSection></G.Pane>
-      <G.Pane area="aside" surface label="Needs you">
+      <G.Pane area="aside" content="full" label="Needs you">
         <G.PaneSection as="header" align="center"><G.Heading level={2}>Needs your review</G.Heading></G.PaneSection>
         <G.PaneSection><G.Text tone="muted">Waiting for your approval.</G.Text></G.PaneSection>
       </G.Pane>
@@ -97,7 +97,7 @@ export const NoHeads: Story = {
   render: (_, { globals }) => <Shell scope={familyScope(globals)} grid={
     <G.PaneGrid label="Workspace" areas={['main aside']} columns={['fill', 'standard']}>
       <G.Pane area="main" label="View"><G.PaneSection gap="section"><G.Text isStrong>View body</G.Text><G.Text tone="muted">No pane has a head.</G.Text></G.PaneSection></G.Pane>
-      <G.Pane area="aside" surface label="Details"><G.PaneSection><G.Text tone="muted">Aside body.</G.Text></G.PaneSection></G.Pane>
+      <G.Pane area="aside" content="full" label="Details"><G.PaneSection><G.Text tone="muted">Aside body.</G.Text></G.PaneSection></G.Pane>
     </G.PaneGrid>
   } />,
 };
@@ -113,14 +113,14 @@ export const NestedGrids: Story = {
         <G.PaneGrid label="Workspace" areas={['main aside']} columns={['fill', 'standard']}>
           <G.Pane area="main" inset="flush">
             <G.PaneGrid label="Inbox" areas={['list thread']} columns={['standard', 'fill']}>
-              <G.Pane area="list" surface label="Conversation list">
+              <G.Pane area="list" content="full" label="Conversation list">
                 <G.PaneSection align="center"><G.PaneHeader title="Conversations" /></G.PaneSection>
                 <G.PaneSection><G.Text tone="muted">Sam Lee</G.Text></G.PaneSection>
               </G.Pane>
               <G.Pane area="thread" label="Thread"><G.PaneSection align="center"><G.Text tone="muted">Pick a conversation.</G.Text></G.PaneSection></G.Pane>
             </G.PaneGrid>
           </G.Pane>
-          <G.Pane area="aside" surface label="Needs you">
+          <G.Pane area="aside" content="full" label="Needs you">
             <G.PaneSection align="center"><G.PaneHeader title="Needs your review" /></G.PaneSection>
             <G.PaneSection><G.Text tone="muted">Waiting for your approval.</G.Text></G.PaneSection>
           </G.Pane>
@@ -146,7 +146,7 @@ const chatTabGrid = (
         <G.Pane area="room" content="chat" label="Room">
           <G.ChatFrame label="Thread" header={<G.PaneHeader title="Chatbot" description="Agent" mark={<G.Avatar name="Chatbot" size="md" />} />} footer={<G.Input id="composer" name="composer" label="Message the assistant" kind="text" />}>{longThread}</G.ChatFrame>
         </G.Pane>
-        <G.Pane area="rail" surface scroll content="full" label="Sources">
+        <G.Pane area="rail" scroll content="full" label="Sources">
           <G.PaneSection align="center"><G.PaneHeader title="Assistant answers from" /></G.PaneSection>
           <G.PaneSection><G.ListBox label="Sources" items={longAside} selectionMode="single" inset="panel" /></G.PaneSection>
         </G.Pane>

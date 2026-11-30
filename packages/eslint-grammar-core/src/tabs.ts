@@ -165,7 +165,7 @@ export const tabsDepth: Rule.RuleModule = defineRule({
   },
 })
 
-/** The pink well and the panes: underline Tabs written in their children sit on the well, not in the white header band. */
+/** The page body and the panes: underline Tabs written in their children sit in the body, not in the header band. */
 const WELL_HOSTS: ReadonlySet<string> = new Set(["Page", "Pane", "PaneSection"])
 
 /** Whether a JSX attribute is the `filter` row of a `Section` (a list's or a region's alike). */
@@ -175,19 +175,19 @@ const isSectionFilter = (node: TSESTree.JSXAttribute): boolean =>
 /**
  * The second tab layer stands in the white header band (TABS-IN-WELL): `Page header={{ tabs, subTabs }}`, on its own
  * full-width separator, flush with the band's left inset. An underline `Tabs` written as a child of a `Page`, `Pane` or `PaneSection`
- * stands on the pink well or in a pane body, so it is a finding, unless it narrows a list or a region from the header row of its own: a
+ * stands loose in the page body or in a pane body, so it is a finding, unless it narrows a list or a region from the header row of its own: a
  * `Tabs kind="filter"` in a `Section`'s `filter` row. A drawer, dialog, modal, popover or sheet starts its own surface.
  */
 export const tabsInWell: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
     docs: {
-      description: "An underline Tabs stands in the white header band (Page header.subTabs) or, kind=\"filter\", a Section's filter row; never loose in the pink well or a pane body.",
+      description: "An underline Tabs stands in the header band (Page header.subTabs) or, kind=\"filter\", a Section's filter row; never loose in the page body or a pane body.",
       url: "knowledge/ui/presentation/grammar-laws.yaml#TABS-IN-WELL",
     },
     schema: [],
     messages: {
-      well: "This underline `Tabs` stands in the body of a `{{host}}`, on the pink well or in a pane. The second tab layer sits in the white header band under the page tabs: `Page header` with `subTabs`, on its own full-width separator and flush with the band left inset. Move it to `header.subTabs`, or, to narrow a list or a region, pass it as `Tabs kind=\"filter\"` in the `filter` row of its `Section`.",
+      well: "This underline `Tabs` stands in the body of a `{{host}}`, loose in the page body or in a pane. The second tab layer sits in the header band under the page tabs: `Page header` with `subTabs`, on its own full-width separator and flush with the band left inset. Move it to `header.subTabs`, or, to narrow a list or a region, pass it as `Tabs kind=\"filter\"` in the `filter` row of its `Section`.",
     },
   },
   create(context) {

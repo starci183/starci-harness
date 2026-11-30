@@ -2,7 +2,7 @@
 
 Law module: `layout-two-axis.ts`. Finding code: `FE_LAYOUT_TWO_AXIS`. Knowledge: `knowledge/ui/presentation/grammar-laws.yaml#LAYOUT-TWO-AXIS`.
 
-A report page (`Page` standard: the pink well) stacks its card surfaces in ONE direction, a vertical column 24 apart. Cards stand side by side only as siblings of the same role and height (figure cells, short equal cards). A page with a persistent selection or navigation column, or a full-height chat or editor, is a workspace page (`Page chrome="panes"`): a grid of panes split by dividers whose side panes are white surfaces at full height, never cards. The page's `chrome` is the layout declaration, so one page has one frame type.
+A report page (`Page` standard) stacks its card surfaces in ONE direction, a vertical column 24 apart. Cards stand side by side only as siblings of the same role and height (figure cells, short equal cards). A page with a persistent selection or navigation column, or a full-height chat or editor, is a workspace page (`Page chrome="panes"`): a grid of panes split by dividers whose side panes are white surfaces at full height, never cards. The page's `chrome` is the layout declaration, so one page has one frame type.
 
 Every rule below is an error in `coreGrammarConfig`; none can be switched off or suppressed inline.
 

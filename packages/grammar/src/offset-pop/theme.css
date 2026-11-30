@@ -5,6 +5,7 @@
  * The dark block restates every token a theme changes, because this layer outranks HeroUI's `.dark` block.
  * `@starci/grammar/offset-pop/theme.css`, with `.dark` on `html` for the dark mode.
  * `--offset-pop-shadow-ink` is the colour of the hard offset; unset, the family reads `--foreground`.
+ * FULL WHITE (0.64.18): the page ground `--background` IS the surface `--surface` in both modes, as in Core: no cream page under white cards.
  */
 @layer starci-grammar-theme, starci-grammar-common, starci-grammar-core, starci-grammar-offset-pop;
 
@@ -12,9 +13,9 @@
     :root,
     .light,
     [data-theme="light"] {
-        --background: #fff8ef;
+        --background: var(--surface);
         --foreground: #1c1524;
-        --surface: #fffdf9;
+        --surface: #ffffff;
         --surface-secondary: #f8dbe8;
         --surface-tertiary: color-mix(in oklab, var(--surface-secondary) 98%, var(--foreground));
         --overlay: var(--surface);
@@ -57,7 +58,7 @@
 
     .dark,
     [data-theme="dark"] {
-        --background: #17121d;
+        --background: var(--surface);
         --foreground: #fff8ef;
         --surface: #251d2c;
         --surface-secondary: #3b2936;

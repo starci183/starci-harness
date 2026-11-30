@@ -106,7 +106,7 @@ const appendedText = (message: AppendMessage): string =>
  * `MessageBubble`s at the end side, an assistant turn is plain markdown across a centred reading column (the core's `Markdown`, fences in the
  * code palette), a tool call is a folded row with its status mark, the proposed result a card whose approve is the region's one primary, and
  * the composer is one bordered box (the core Textarea, Enter sends, Shift+Enter breaks the line, 1 to 6 lines, and a foot row with the hint and the send), the send turning into stop while an
- * answer runs. The frame is the chat frame: head, thread and composer on `--background`, hairlines between them, only the thread scrolls.
+ * answer runs. The frame is the chat frame: head, thread and composer on the one white ground, hairlines between them, only the thread scrolls.
  */
 export const AiChatThread = ({ messages, isRunning, onSend, onStop, onRetry, preview, onApprove, onRevise, labels, header, assistantAvatar, afterMessages, composerHint, disabled = false, className }: AiChatThreadProps) => {
     const [draft, setDraft] = useState("")

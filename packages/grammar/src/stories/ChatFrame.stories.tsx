@@ -68,7 +68,7 @@ export const InPane: Story = {
     <div style={{ height: 760 }}>
       <G.Page chrome="panes" header={{ breadcrumbs: crumbs('Conversations') }}>
         <G.PaneGrid label="Conversations" areas={{ base: ['room'], medium: ['list room'] }} columns={{ base: ['fill'], medium: ['compact', 'fill'] }}>
-          <G.Pane area="list" surface label="Conversations">
+          <G.Pane area="list" content="full" label="Conversations">
             <G.PaneSection align="center"><G.PaneHeader title="Conversations" /></G.PaneSection>
             <G.PaneSection><G.Text tone="muted">Sam Carter</G.Text></G.PaneSection>
           </G.Pane>

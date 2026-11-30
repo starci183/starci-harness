@@ -14,7 +14,7 @@ const WELL_ROWS = Array.from({ length: 6 }, (_, i) => ({ id: `w${i}`, title: `Mi
 
 const Detail = () => (
   <G.PaneGrid label="Details" areas={{ base: ['aside', 'main'], wide: ['main aside'] }} columns={{ base: ['fill'], wide: ['fill', 'standard'] }}>
-    <G.Pane area="aside" surface label="Info">
+    <G.Pane area="aside" content="full" label="Info">
       <G.PaneSection>
         <G.Section kind="list" title="Repository" items={ASIDE_ROWS} empty={<G.EmptyNotice message="Empty" />} />
       </G.PaneSection>

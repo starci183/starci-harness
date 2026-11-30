@@ -16,13 +16,13 @@ const ROWS = [
 ];
 const card = (label: string) => <G.SurfaceCard label={label}><G.Text>{ROWS.map((row) => row.title).join(', ')}</G.Text></G.SurfaceCard>;
 
-/** A `SurfaceCard` on the well, in a white aside and in an open drawer: white, 1px border, no shadow on all three. */
+/** A `SurfaceCard` in the main pane, in the aside and in an open drawer, all on the one white ground: white, 1px border, no shadow on all three. */
 export const CardOnWhiteGround: Story = {
   render: () => (
     <div style={{ height: 420 }}>
       <G.PaneGrid label="Grounds" areas={['well aside']} columns={['fill', 'standard']}>
         <G.Pane area="well" label="Well"><G.PaneSection>{card('On pink')}</G.PaneSection></G.Pane>
-        <G.Pane area="aside" surface label="Aside"><G.PaneSection>{card('On white')}</G.PaneSection></G.Pane>
+        <G.Pane area="aside" content="full" label="Aside"><G.PaneSection>{card('On white')}</G.PaneSection></G.Pane>
       </G.PaneGrid>
       <G.Drawer title="Drawer" closeLabel="Close" isOpen onOpenChange={noop}>{card('In the drawer')}</G.Drawer>
     </div>
@@ -36,7 +36,7 @@ export const PaneFooter: Story = {
   render: () => (
     <div style={{ height: 420 }}>
       <G.PaneGrid label="Footer" areas={['main']}>
-        <G.Pane area="main" surface label="Main" footer={<G.PaneSection as="footer"><G.Input id="composer" name="composer" label="Message" kind="text" /></G.PaneSection>}>
+        <G.Pane area="main" content="full" label="Main" footer={<G.PaneSection as="footer"><G.Input id="composer" name="composer" label="Message" kind="text" /></G.PaneSection>}>
           <G.PaneSection gap="section">{longBody}</G.PaneSection>
         </G.Pane>
       </G.PaneGrid>

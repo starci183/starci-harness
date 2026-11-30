@@ -107,7 +107,7 @@ Gap (row and column chosen apart):
   kinds `cards`, `week` and `week-summary` 8, `sections`, `pair`, `featured` 24, `main-rail` 32; a `Board` column's cards 8; the
   `Footer` 32 (main and legal), 24 (brand and directory), 12 (groups), 8 (links; the links are `Link variant="plain"`, foreground colour, never the accent: red budget). The author's `Stack`/`Cluster` `gap` follows
   the same ladder. Three exemptions: the region step is the ceiling (nothing above 32 exists to be compared); a box with its
-  own edge (a card surface, a board column's ground, an overlay) groups by that edge, so the comparison starts again inside it;
+  own edge (a card surface, an overlay) groups by that edge, so the comparison starts again inside it;
   and a field stack (`Stack gap="section"` of controls, 24) directly in a `Form` or `Fieldset` is the Field rule's rhythm
   ([field](components/field.md) FIELD-3), not a layout gap. Measure: lint `starci-grammar/gap-proximity` (the literal
   roles of nested Grammar layout elements in a file), and the DOM audit `node packages/grammar/scripts/audit-gap.mts <url>...
@@ -158,7 +158,7 @@ the spacing of that row: a role prop or nothing, never a gap, margin, padding or
 | Pane (`PaneGrid`) | 0 and a divider; the bands of a `PaneSection` inline (8) by default, 12 apart as bands (`gap` `row` or `section` only for a band alone in its pane) | 12 on every side | none | `areas`, `columns`, `rows` |
 | Dialog, Drawer | header, body and footer row; footer actions inline; a field stack in the body section (24, the Field rule) | 12 | none | `title`, `body`, `footer` |
 | `Footer` | main and legal region (32), brand and directory section (24), groups row (12), links inline (8) | none | none | `Footer` data |
-| `Board` | a column's cards inline (8) | the column's ground | none | `columns` |
+| `Board` | a column's cards inline (8); columns a section step apart (24) | none: the white ground | none | `columns` |
 | Box in a surface (a notice, a `Quote`) | identity | 8 | none | the component |
 | `ListBox` option | avatar to text row; title to description identity | 8 (h 40) | none | `items` |
 | Table | seam | cells 12 inline, 8 block (h 40) | none | `columns`, `rows` |
@@ -389,16 +389,24 @@ A surface and its foreground always travel as a pair. Prefer the earliest that w
 
 | Id | Face | When |
 | --- | --- | --- |
-| SURFACE-1 | none: inherit the parent face | a layout container whose children own their faces; a chat or log scroll region on the background tone |
+| SURFACE-1 | none: inherit the parent face | a layout container whose children own their faces; a page, a pane, a rail, a board column, a chat or log scroll region |
 | SURFACE-2 | surface face + surface foreground | one bounded object (the card face); grammar-painted |
-| SURFACE-3 | secondary surface + foreground | a neutral recessed band |
+| SURFACE-3 | secondary surface + foreground | a neutral recessed box inside a region (a quote, an inset, inline code), a hover or pressed fill; never the ground of a region |
 | SURFACE-4 | accent-soft + its soft accent text | a band the product deliberately raises; it still says in words why |
 | SURFACE-5 | success-soft under the neutral foreground | a band whose outcome authority settled; before settlement it stays SURFACE-3 |
 | SURFACE-6 | full accent, no foreground | a decorative slab carrying no copy and no control |
 
 Soft faces are translucent, so contrast is measured on the composed pixels, never on the token.
 
-**The layer chain** holds on every screen: page background, then an owning surface, then its nested controls.
+**One white ground (full white).** Every page, pane, rail, card well, board column and chat thread stands on one white ground:
+the page token `--background` is the surface token `--surface` (`owner: @starci/grammar src/core/theme.css`,
+`src/offset-pop/theme.css`), and dark mode keeps one dark ground the same way. Regions are told apart by hairline dividers
+(BOUNDARY-1) and the spacing ladder, never by a tinted ground with white surfaces on it, so no rule, component or app asks for
+a tinted page, a tinted well or a white pane on a tinted page. A card keeps its 1px edge (BOUNDARY-6) and an illustration paints
+no plate. Why: two near-white tones read as dirt and double every edge; one ground leaves the dividers and the cards' own edges
+to carry the structure.
+
+**The layer chain** holds on every screen: page ground, then an owning surface, then its nested controls.
 Grouped content stands in a surface; only page-level marks (a brand lockup, the page heading) sit on the
 background. A form is one unit: its fields and its actions stand in the same surface. A field has one look in a surface and on
 the background alike; the app never passes a field variant (the prop types have none).
@@ -413,7 +421,7 @@ the background alike; the app never passes a field variant (the prop types have 
 | BOUNDARY-3 | one parent declaration for a uniform set | no row can miss or add a line |
 | BOUNDARY-4 | inline-axis seams | exist only at the width where the columns exist |
 | BOUNDARY-5 | an outline | belongs to a grammar object (media frame, code block, a quote's ground) |
-| BOUNDARY-6 | a card | every card, on every ground (the page, a canvas pane, an overlay), is white at the card radius with a 1px `border` edge and no shadow; a whole-action card fills `surface-secondary` on hover and `default` on press. One depth: a surface never stands in a surface, so no edge is doubled. The overlay (a `Dialog`, `Drawer`, `Popover`) is the one layer with a shadow (`--overlay-shadow`). `DNA-CORE-EDGE-TOP` |
+| BOUNDARY-6 | a card | every card, on every ground (the page, a pane, an overlay: one white ground), is white at the card radius with a 1px `border` edge and no shadow; a whole-action card fills `surface-secondary` on hover and `default` on press. One depth: a surface never stands in a surface, so no edge is doubled. The overlay (a `Dialog`, `Drawer`, `Popover`) is the one layer with a shadow (`--overlay-shadow`). `DNA-CORE-EDGE-TOP` |
 | BOUNDARY-7 | a list of rows, wherever it stands (the page canvas, a card body, a Drawer or Dialog body, a `PaneSection`, a rail) | one look: plain rows on the surface, divided by hairlines (n-1), the rows indented under the section title (list body only), each a band with px-4 and p-4 where it touches the list's edge (the first row's top, the last row's bottom) or p-3 where it touches a divider, the divider and the hover fill running from the title's edge to the list's end (so longer than the text), no border around the list, no frame, fill, radius or shadow, by default and with no theme hook; `Section kind="list"` draws it by itself (`layout="settings"` keeps the rows flush with the title, with a control at the end). A row of a list or a table hovers `surface-secondary` (the original hover, never a scale or a transform); a selected row is `default` grey with a 2px accent bar on its start edge, as the sidebar's current item. A list is never a card, and a hand-made list (blocks divided by `Divider`) is refused. Lint: `starci-grammar/surface-in-surface`; `DNA-COMMON-LIST-ONE-LOOK` |
 
 Elevation is the family's (contract: the card's edge).
@@ -451,7 +459,7 @@ Prefer **fluid, then fitted, then capped; never fixed.**
 | MEASURE-5 | minimum height | a stable floor that still grows; the same floor in empty and populated states |
 | MEASURE-6 | inherited height | fills a definite host height |
 | MEASURE-7 | capped height | travels with a scroll owner; a cap without one clips silently |
-| MEASURE-8 | one start edge | the page header band's ground is full width and its content takes the page measure, capped and centred like the body, so the title and the body share one start edge at every width; the content in the pink well (a report page, and the content of a workspace pane that holds cards, `Pane content="cards"`) is capped at `--grammar-content-max` (80rem) and centred in the well, the ground filling the whole well; the pane grid and its side panes always span the full width, and a chat, graph or editor pane (`content="full"`) is never capped |
+| MEASURE-8 | one start edge | the page header band's ground is full width and its content takes the page measure, capped and centred like the body, so the title and the body share one start edge at every width; the content of the page body (a report page, and the content of a workspace pane that holds cards, `Pane content="cards"`) is capped at `--grammar-content-max` (80rem) and centred in the well, the ground filling the whole well; the pane grid and its side panes always span the full width, and a chat, graph or editor pane (`content="full"`) is never capped |
 
 Every region that can receive long content carries a zero minimum width so it can shrink.
 

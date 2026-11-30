@@ -12,8 +12,8 @@ import { ScrollShadow } from "@heroui/react"
 export type VerticalScrollRegionOverflow = "always" | "needed"
 
 /**
- * The tone the region paints behind its content. `surface` (default) paints nothing and shows the surface it sits on;
- * `background` paints the theme background tone, so cards and bubbles inside it stand out from a white surface.
+ * @deprecated Since 0.64.18 (full white) the region never paints a tone: it shows the one white ground it stands on, and `background` is
+ * accepted and draws exactly like `surface`. Drop the prop.
  */
 export type VerticalScrollRegionTone = "surface" | "background"
 
@@ -38,7 +38,7 @@ export type VerticalScrollRegionProps = Omit<ComponentProps<"div">, "children" |
     readonly hideScrollBar?: boolean
     /** The region's own overflow answer; the stamp and the render both follow it. */
     readonly overflow?: VerticalScrollRegionOverflow
-    /** The tone painted behind the content. Default `surface` (nothing painted). */
+    /** @deprecated Since 0.64.18 it paints nothing in either value (full white); kept so no app breaks. */
     readonly tone?: VerticalScrollRegionTone
 }
 
@@ -64,12 +64,11 @@ export type VerticalScrollRegionPartProps = VerticalScrollRegionProps & { readon
 
 /** The region as a frame's own part, with the class and style its stylesheet names. */
 export const VerticalScrollRegionPart = (props: VerticalScrollRegionPartProps) => {
-    const { children, isScrollable, as: Element = "div", isFocusable = true, hideScrollBar = true, overflow = "always", tone = "surface", ...regionProps } = props
-    const toneProps = tone === "background" ? { "data-grammar-scroll-region-tone": "background" } : {}
+    const { children, isScrollable, as: Element = "div", isFocusable = true, hideScrollBar = true, overflow = "always", tone: _deprecatedTone, ...regionProps } = props
     const contract = overflow === "needed" ? "MEASURE-7 OVERFLOW-4" : "MEASURE-7 OVERFLOW-3"
     return isScrollable
-        ? <ScrollShadow data-component="VerticalScrollRegion" data-tier="frame" {...regionProps} {...toneProps} {...scrollRegionFocusProps(regionProps, isFocusable)} data-contract={contract} data-grammar-overflow={overflow} data-grammar-scroll-region="vertical" hideScrollBar={hideScrollBar} orientation="vertical">{children}</ScrollShadow>
-        : createElement(Element, { "data-component": "VerticalScrollRegion", "data-tier": "frame", ...regionProps, ...toneProps }, children)
+        ? <ScrollShadow data-component="VerticalScrollRegion" data-tier="frame" {...regionProps} {...scrollRegionFocusProps(regionProps, isFocusable)} data-contract={contract} data-grammar-overflow={overflow} data-grammar-scroll-region="vertical" hideScrollBar={hideScrollBar} orientation="vertical">{children}</ScrollShadow>
+        : createElement(Element, { "data-component": "VerticalScrollRegion", "data-tier": "frame", ...regionProps }, children)
 }
 
 /** Use HeroUI's Vertical ScrollShadow without making consumers own its DOM contract. */

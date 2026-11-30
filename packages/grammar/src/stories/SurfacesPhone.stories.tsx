@@ -95,7 +95,7 @@ export const PagePaneGridMarker: Story = {
     <Suspense fallback={null}>
       <G.Page chrome="panes" header={{ title: 'Hộp thư' }}>
         <LazyGrid label="Hộp thư" areas={['list main']} columns={['standard', 'fill']}>
-          <G.Pane area="list" surface label="Cuộc trò chuyện"><G.PaneSection><G.Text>Mai Phương</G.Text></G.PaneSection></G.Pane>
+          <G.Pane area="list" content="full" label="Cuộc trò chuyện"><G.PaneSection><G.Text>Mai Phương</G.Text></G.PaneSection></G.Pane>
           <G.Pane area="main" label="Nội dung"><G.PaneSection><G.EmptyNotice message="Chọn một cuộc trò chuyện" media={{ icon: BellGlyph }} /></G.PaneSection></G.Pane>
         </LazyGrid>
       </G.Page>

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
 /**
- * One look for a list (0.43.0): a `Section kind="list"` is plain rows on whatever it stands on, the pink well or a white aside (`Pane surface`):
+ * One look for a list (0.43.0): a `Section kind="list"` is plain rows on whatever it stands on, the page body or an aside, one white ground since 0.64.18:
  * no frame, fill, radius or shadow, the rows divided by hairlines and their text on the section title's edge. A card draws its 1px
  * `--border` edge and no shadow on every ground (see `Surfaces/Pane footer and white-ground cards`).
  */
@@ -24,7 +24,7 @@ export const WellAndAside: Story = {
             <G.Section kind="list" title="On pink" items={ROWS} empty={<G.EmptyNotice message="Empty" />} />
           </G.PaneSection>
         </G.Pane>
-        <G.Pane area="aside" surface label="Aside">
+        <G.Pane area="aside" content="full" label="Aside">
           <G.PaneSection>
             <G.Section kind="list" title="On white" items={ROWS} empty={<G.EmptyNotice message="Empty" />} />
           </G.PaneSection>

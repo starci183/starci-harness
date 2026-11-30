@@ -305,11 +305,11 @@ the drop zone, links a list of inputs with an "add" command), with no separate s
 A page is one of two frame types, declared by `Page layout="report" | "workspace"` (which `chrome` carries: `standard` is a report, `panes` and `bleed` are workspaces; a `layout` that disagrees with its `chrome` throws `PAGE_LAYOUT_CHROME_MISMATCH`), and never a mix. Ask: is there a persistent selection column or a
 full-height chat or editor? Then B, else A.
 
-- **A, report page** (`chrome="standard"`): the page well is pink and its sections and object cards stack in ONE direction, a vertical column 24 apart.
+- **A, report page** (`chrome="standard"`): its sections and object cards stack on the one white ground ([presentation](presentation.md) "One white ground") in ONE direction, a vertical column 24 apart.
   Side by side only for sibling cards of the same role and height (figure cells, short equal cards). A card beside a column of
   other cards is two axes and is refused, and so are cards of different kinds in one row. Lint `starci-grammar/layout-two-axis`.
 - **B, workspace page** (`chrome="panes"`, or `"bleed"` for a full-height chat or editor): a grid of panes split by dividers. Side
-  panes are white surfaces at full height, never cards. The main pane may contain a pink well that follows A inside it.
+  panes run at full height on the same white ground, told apart by the dividers, never cards. The main pane may hold cards that follow A inside it.
 
 Examples. Report: Tổng quan, Bàn làm việc, Kết nối, Tri thức, the runs list. Workspace: /chat, Đầu vào, Lượt chạy with the
 workflows rail, the run detail, the settings page with a chat, the graph editor.

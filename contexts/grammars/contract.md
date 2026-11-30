@@ -363,11 +363,11 @@ props. Its `kind="receipt"` has `sent`, `delivered` and `seen` facts, with typed
 marks; readers retain accessible names and localized overflow copy. Its announcement is polite and atomic.
 
 A message bubble is one message of a conversation; every conversation is `MessageBubble`s in a thread the app keeps, and no screen draws its own
-bubble. Every chat draws the same three faces (`DNA-COMMON-CHAT-SURFACES`): the thread is the page tone (`--background`),
+bubble. Every chat draws the same three faces (`DNA-COMMON-CHAT-SURFACES`): the thread stands on the one white ground (`--background`, which is `--surface`),
 the reader's own message (`side="outgoing"`) is the brand fill (`--accent`) with its foreground (`--accent-foreground`), and the
 other party's (incoming, and every `MessageCard`) is one flat look on every host, the `--surface` fill with the 1px edge line and no shadow
 (`DNA-COMMON-CHAT-INCOMING-FLAT`). A chat is one `ChatFrame` on any host (`DNA-COMMON-CHAT-FRAME`): the header, the thread and the footer
-on `--background`, two 1px lines between them, a `Pane content="chat"`, a `Drawer` body or a page section as its host; the thread is
+on that ground, two 1px lines between them, a `Pane content="chat"`, a `Drawer` body or a page section as its host; the thread is
 the only scroller (`DNA-COMMON-CHAT-FRAME-SCROLL`). Inline content (a link, a mention, code, a muted line) inherits the
 bubble's foreground so it reads on either face. The replies a card offers are `Section kind="list" layout="suggestions"`. The
 corner on the author's side tightens to point at the avatar. An app never restyles a face.
@@ -472,7 +472,7 @@ notice. An empty region reads the same way, its message as the title and its des
 ### Data views
 
 Three data views answer situations no other component does, each in the four states of a region. A `Board` is peer
-columns of rows (stages) that scroll as one row and snap, one stage at a time on a phone; each column is a tinted ground whose items are object cards, 8 apart, with
+columns of rows (stages) that scroll as one row and snap, one stage at a time on a phone; each column stands on the white ground, a section step from the next, and its items are object cards, 8 apart, with
 its title and count, answers for its own empty state, and a loading board keeps its titles and draws its rows as geometry. A
 `ScheduleGrid` places entries by row and column (a week by hour, people by day, a month by week) in a real table with a
 caption, column headings and a heading per row; below 48rem of its own width it reads as an agenda in which each entry names

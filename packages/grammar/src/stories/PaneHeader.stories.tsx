@@ -17,15 +17,15 @@ const actions = <G.IconButton variant="border" source={EllipsisGlyph} label="Mor
 const row = (title: string, isLoading = false) => (
     <div style={{ blockSize: "14rem" }}>
         <G.PaneGrid label="Heads" areas={{ base: ["head", "main"], medium: ["listHead head", "list main"] }} columns={{ base: ["fill"], medium: ["standard", "fill"] }} rows={{ base: ["auto", "fill"], medium: ["auto", "fill"] }}>
-            <G.Pane area="list" surface>
+            <G.Pane area="list" content="full">
                 <G.PaneSection><G.Text tone="muted">The list.</G.Text></G.PaneSection>
             </G.Pane>
-            <G.Pane area="listHead" surface>
+            <G.Pane area="listHead" content="full">
                 <G.PaneSection align="center">
                     <G.PaneHeader title="Inbox" actions={actions} isLoading={isLoading} />
                 </G.PaneSection>
             </G.Pane>
-            <G.Pane area="head" surface>
+            <G.Pane area="head" content="full">
                 <G.PaneSection align="center">
                     <G.PaneHeader
                         title={title}
@@ -38,7 +38,7 @@ const row = (title: string, isLoading = false) => (
                     />
                 </G.PaneSection>
             </G.Pane>
-            <G.Pane area="main" surface>
+            <G.Pane area="main" content="full">
                 <G.PaneSection><G.Text tone="muted">The pane body.</G.Text></G.PaneSection>
             </G.Pane>
         </G.PaneGrid>
@@ -85,7 +85,7 @@ export const HeadDrawerOpener: Story = {
                     </G.PaneSection>
                     <G.PaneSection><G.Text>Messages</G.Text></G.PaneSection>
                 </G.Pane>
-                <G.Pane area="rail" surface label="Customer" collapse="drawer" trigger="head" collapseLabel="Customer info" closeLabel="Close">
+                <G.Pane area="rail" content="full" label="Customer" collapse="drawer" trigger="head" collapseLabel="Customer info" closeLabel="Close">
                     <G.PaneSection gap="section">
                         <G.Heading level={3}>Customer</G.Heading>
                         <G.Text>Moc An, two branches.</G.Text>

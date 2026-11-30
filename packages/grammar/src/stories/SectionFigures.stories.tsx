@@ -22,7 +22,7 @@ export const HeadlessInPane: Story = {
     <Matrix maxWidth={960}>
       <State label="The pane keeps its heading; the figures add no surface or second heading" direction="column">
         <G.PaneGrid label="Connection details" areas={['main']} columns={['fill']}>
-          <G.Pane area="main" surface>
+          <G.Pane area="main" content="full">
             <G.PaneSection>
               <G.Heading level={2}>Connection overview</G.Heading>
               <G.Section kind="figures" ariaLabel="Connection activity" items={figures} />
