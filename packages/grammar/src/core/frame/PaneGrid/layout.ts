@@ -32,6 +32,8 @@ const emptyCell = "."
 export type PaneEdges = {
     /** A pane sits to the inline-start of this one: the vertical divider is drawn on its start edge. */
     readonly inline: boolean
+    /** A pane sits to the inline-end of this one: its end edge faces a divider, else the grid's outer end edge (0.64.23). */
+    readonly inlineEnd: boolean
     /** A pane sits above this one: the horizontal divider is drawn on its block-start edge. */
     readonly block: boolean
     /** What the pane's block-end edge faces: the grid's outer bottom edge, or a divider above another pane. */
@@ -85,10 +87,12 @@ export const buildPaneGridModel = (
     const edges: Record<string, PaneEdges> = {}
     box.forEach(({ r0, r1, c0, c1 }, name) => {
         const left = kept[r0]?.[c0 - 1]
+        const right = kept[r0]?.[c1 + 1]
         const above = Array.from({ length: c1 - c0 + 1 }, (_, i) => kept[r0 - 1]?.[c0 + i])
         const below = Array.from({ length: c1 - c0 + 1 }, (_, i) => kept[r1 + 1]?.[c0 + i])
         edges[name] = {
             inline: left !== undefined && left !== emptyCell,
+            inlineEnd: right !== undefined && right !== emptyCell,
             block: above.some((cell) => cell !== undefined && cell !== emptyCell),
             blockEnd: below.some((cell) => cell !== undefined && cell !== emptyCell) ? "divider" : "outer",
         }

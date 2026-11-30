@@ -52,7 +52,7 @@ An inset steps down one level each time a box sits inside another, and an inner 
 
 | Level | Box | Inset (the token that owns it) |
 | --- | --- | --- |
-| 0 frame | the page gutter; the overlay as a floating page | gutter 12, 24 from the medium breakpoint (48rem), 32 from wide (70rem), stepped, never fluid (`--grammar-page-inset`), except on `Page chrome="panes"`, where the header takes 12 at every width so the gutter column starts at the pane content edge; a dialog or drawer 12 on every side (`--grammar-overlay-inset`) |
+| 0 frame | the page gutter; the overlay as a floating page | gutter 12, 24 from the medium breakpoint (48rem), 32 from wide (70rem), stepped, never fluid (`--grammar-page-inset`), on `Page chrome="panes"` too, where the outer sides of the first and last panes take the same gutter (`--grammar-pane-outer-inset-inline`); a dialog or drawer 12 on every side (`--grammar-overlay-inset`) |
 | 1 surface | a card; a pane | a card 16 on every side (`--grammar-inset-card`, `--grammar-card-padding-*`; its `actions` band the row step on the block sides and 16 inline); a pane 12 (`--grammar-inset`, `--grammar-pane-inset-*`) |
 | 2 box in a surface | a notice in a card, a `Quote`, a list option, a table cell's block side (never a card: a surface does not stand in a surface) | 8 (`--grammar-inset-nested`) |
 | 3 control | a button, field, tab, chip, badge | the control's height decides the block padding; inline sm 8, md 12, lg 24, one step less on a glyph's side (`--grammar-control-padding-*`) |

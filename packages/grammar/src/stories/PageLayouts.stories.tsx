@@ -76,3 +76,30 @@ export const FullWhite: Story = {
     </G.Page>
   ),
 };
+
+/**
+ * A panes page reads like a report page (0.64.23, owner 2026-11-30 "sao chào buổi tối bị hẹp vậy"): the band (breadcrumb, title, tabs) keeps the page
+ * inset (32 / 24 / 12), the first pane's content starts on the title's edge and the last pane's content ends at the page inset; between the panes the
+ * pane inset (12) stays and the divider runs full height. A flush pane (a canvas) stays edge to edge. Compare with `ReportPage` at the same width.
+ */
+export const PanesLikeAPage: Story = {
+  render: () => (
+    <G.Page
+      chrome="panes"
+      layout="workspace"
+      header={{ title: 'Chào buổi tối, Lan', tabs: { label: 'Tổng quan', selectedKey: 'today', items: [{ id: 'today', label: 'Hôm nay' }, { id: 'week', label: 'Tuần này' }] } }}
+    >
+      <G.PaneGrid label="Tổng quan" areas={['main aside']} columns={['fill', 'standard']}>
+        <G.Pane area="main" label="Việc đang mở" scroll>
+          <G.PaneSection gap="section">
+            <Card label="Việc đang mở" />
+            <Card label="Workflow hôm nay" />
+          </G.PaneSection>
+        </G.Pane>
+        <G.Pane area="aside" label="Agent" content="full" scroll>
+          <G.PaneSection><G.Text>Sales AI · Mở Agent →</G.Text></G.PaneSection>
+        </G.Pane>
+      </G.PaneGrid>
+    </G.Page>
+  ),
+};

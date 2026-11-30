@@ -67,9 +67,12 @@ a padded wrapper is never the outermost element of a band.
 
 ## Size
 It fills its host's block and inline size; the host supplies a definite height, or `Page chrome="panes"` measures it.
-Panes sit with no gap. The content inset is the container inset (PADDING-3) on every side, divider-facing or outer, and
-one value at every breakpoint, so on `Page chrome="panes"` (whose header takes 12 at every width) the page gutter and the pane inset share one edge
-([presentation](../presentation.md#space) P1, P8).
+Panes sit with no gap. A pane side that faces a divider takes the container inset (PADDING-3, 12 at every breakpoint); a side on the grid's
+outer edge takes `--grammar-pane-outer-inset-inline`, which is the container inset too, except on `Page chrome="panes"`, where it is the page inset
+(32 / 24 / 12, owner 2026-11-30 "sao chào buổi tối bị hẹp vậy"): the header band keeps the page inset as on a report page, so the title, the first
+tab, the first pane's content start and the last pane's content end share the page's edges, and a panes page reads like a standard one
+([presentation](../presentation.md#space) P1, P8). A grid nested in a pane takes the container inset on its outer sides. A `flush` pane (a canvas,
+a nested grid) and a chat pane keep their own insets.
 
 ## States
 A drawer is open or closed (`isOpen`, `onOpenChange`). While it is open its pane renders a second time inside it, under

@@ -209,6 +209,10 @@ export const Pane = (props: PaneProps) => {
             vars[`--starci-core-pane-d-${breakpoint}`] = edges === undefined ? "none" : shown
             vars[`--starci-core-pane-i-${breakpoint}`] = edges?.inline === true ? "var(--grammar-hairline)" : "0px"
             vars[`--starci-core-pane-b-${breakpoint}`] = edges?.block === true ? "var(--grammar-hairline)" : "0px"
+            // The inline insets (0.64.23): a side that faces a divider keeps the pane inset; a side on the grid's outer edge takes the outer inset
+            // (the page inset in a panes page, so the first and last panes line up with the header band; the pane inset elsewhere).
+            vars[`--starci-core-pane-is-${breakpoint}`] = edges?.inline === true ? "var(--grammar-pane-inset-inline)" : "var(--grammar-pane-outer-inset-inline)"
+            vars[`--starci-core-pane-ie-${breakpoint}`] = edges?.inlineEnd === true ? "var(--grammar-pane-inset-inline)" : "var(--grammar-pane-outer-inset-inline)"
             hasEdge = hasEdge || edges?.inline === true || edges?.block === true
             vars[`--starci-core-pane-be-${breakpoint}`] = edges?.blockEnd === "divider"
                 ? "var(--grammar-pane-inset-block-end-divider)"
