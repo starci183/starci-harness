@@ -62,11 +62,46 @@ Story `Navigation & Data/Chat frame`: `InPane`, `InDrawer`, `Inline`, `WithoutFo
 
 A structured message (a new lead, a contact overdue, a booking made, a job cancelled, a system message: owner 2026-11-26, "thông báo cũng làm card đẹp chứ không chat suông") is ONE `MessageFrame`, whatever its kind. The app maps a frame it knows to `card` (its own copy and keys); Grammar draws the one compact card and knows no kind and no business.
 
-- **The card**: the title; a status dot (`status`: a tone and its words) ONLY for a real state of the subject (overdue, cancelled, paused, failed), never to decorate; the field and value rows (`fields`, the compact description list); at most three `actions` (`DNA-COMMON-FRAME-CARD-MAX-ACTIONS`), the FIRST the card's one primary (`DNA-COMMON-FRAME-CARD-ONE-PRIMARY`), the others secondary; the muted `meta` line. The card is a `MessageCard` in its compact density (`MessageCard density="compact"` and `status`).
+- **The card**: the title; a status dot (`status`: a tone and its words) ONLY for a real state of the subject (overdue, cancelled, paused, failed), never to decorate; the field and value rows (`fields`, the compact description list); at most three `actions` (`DNA-COMMON-FRAME-CARD-MAX-ACTIONS`), the FIRST the card's one primary (`DNA-COMMON-FRAME-CARD-ONE-PRIMARY`), the others secondary, drawn as the card's keyboard; the muted `meta` line. The card is a `MessageCard` in its compact density (`MessageCard density="compact"` and `status`).
 - **The fallback**: a kind the app does not know (an older app, a newer sender), or a card with no title, is its `text` line in a bubble, so a message is never lost and never blank. `kind` only names the frame in the markup (`data-grammar-frame-kind`, `data-grammar-frame="card" | "text"`).
 - **Markdown in a bubble**: `MessageBubble format="markdown"` (and the text of a `MessageFrame`, markdown by default) draws a string body through `MessageMarkdown`: bold, italic, strikethrough, inline code, links, line breaks, paragraphs and lists (bulleted, numbered), and nothing else. The text is parsed to a syntax tree and mapped to Grammar's parts, so no HTML string is built; raw HTML, a heading, an image, a table, a fence or a quote keeps its words as plain text, and a link off http(s), mailto, tel or a relative path is shown as its words. An outgoing bubble keeps its foreground on the accent fill.
 
 Story `Navigation & Data/Chat frame cards`: `FrameCards`, `UnknownKindAndMarkdown`, `EmptyThreadCentred`.
+
+## The card keyboard
+
+A message card ends in at most ONE bottom area, the card keyboard (`CardKeyboard`, contract role `card-keyboard`), which the card face draws from data:
+`MessageBubble content="card" keyboard` (a `CardKeyboardData`), `MessageBubble content="card" replyKeyboard` (a `CardKeyboardRows`) and `MessageCard actions`.
+An app never draws a keyboard from `Button width="fill"`, a `Grid kind="pair"` or `kind="cards"` and never places `CardKeyboard` itself; a text bubble refuses
+both props (types).
+
+- **Rows** (`kind: "rows"`): rows of 1 to 3 keys, each key its equal share of the row; a longer row is drawn as rows of three (`DNA-COMMON-CARD-KEYBOARD-ROW-MAX`).
+  The keyboard runs edge to edge of the card (`DNA-COMMON-CARD-KEYBOARD-BLEED`): a full-bleed seam above it, one between rows and one between the keys of a
+  row (`DNA-COMMON-CARD-KEYBOARD-SEAMS`), every key at least the touch size, 44 (`DNA-COMMON-CARD-KEYBOARD-TOUCH`). A key's `kind` states its weight: `primary`
+  the card's one main answer (filled; at most one), `danger` an answer that loses something, `plain` (default) any other answer or a link; `opens` ends a key
+  that leads to a page in the arrow.
+- **Pick list** (`kind: "list"`): one key per row, its label at the start and its `meta` (a price, the seats left) at the end; the card asks the reader to pick one.
+- **Input** (`kind: "input"`): the card asks for a value; the app's field (`Input`, `NumberField` or `DateField` with `isLabelHidden`, the placeholder saying
+  what is asked) and the primary send key on one row at the card's inset, under the same full-bleed seam.
+- **Settled** (`kind: "settled"`): the card was answered; the keyboard folds to its one muted line ("Approved by An · 10:32"), the card itself stays whole.
+- **Reply keyboard** (`replyKeyboard`): quick replies that answer the card from under it, attached: no gap, the face's bottom corners square and the
+  keyboard's rounded, one shared edge (`DNA-COMMON-CARD-REPLY-ATTACHED`). It may stand with an inline `keyboard`.
+- **None**: a card that only informs has no bottom area.
+
+The head of the card (one line of title, then its muted line or a status chip) and the body are the card's own `body`; the keyboard is always last in the face.
+
+Story `Navigation & Data/Card keyboard`: `KeyboardRows`, `PickList`, `InputRow`, `ReplyKeyboard`, `PlainSettledPending`, `MessageCardActions`, `Narrow`.
+
+Choice `message-bubble.choose.keyboard`: what a card's bottom area is. The first row that applies wins.
+
+| Row | When | Choose | Measure |
+| --- | --- | --- | --- |
+| answered | someone already answered the card | `keyboard={{ kind: "settled", line }}`; keys that only open a page may stay as `rows` instead | `DNA-COMMON-CARD-KEYBOARD-ROW-MAX` |
+| value | the card asks for words, a number or a date | `keyboard={{ kind: "input", field, send }}` | judgement |
+| pick | the card asks the reader to pick one of several options, each with its own fact | `keyboard={{ kind: "list", label, keys }}` | judgement |
+| answers | the card offers answers or links | `keyboard={{ kind: "rows", label, rows }}` | `DNA-COMMON-CARD-KEYBOARD-TOUCH`, `DNA-COMMON-CARD-KEYBOARD-BLEED` |
+| quick replies | replies that answer from under the card, as a reply keyboard does | `replyKeyboard={{ kind: "rows", label, rows }}` | `DNA-COMMON-CARD-REPLY-ATTACHED` |
+| informs | nothing to answer | no `keyboard` | judgement |
 
 ## Choose
 
@@ -105,7 +140,7 @@ Choice `message-bubble.choose.content`: what the bubble body is. The first row t
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
 | text | the message is words | `MessageBubble content="text"` (the default) | judgement |
-| card | an agent's rich message: a title with a chip, then a body or a key/value list, then actions | `MessageCard` (renders `MessageBubble content="card"`; a card that waits says so in its `chip` and words, never in an edge): title and `chip`, then `body` or a compact `details` list, then the actions row (the primary first, an `open` action with `endArrow` last), then a meta line (12 muted); capped at the bubble measure (`standard`, or `wide` 70%) with the avatar at the start, never full width; its content column fills the card, so a flat list (`Section kind="list"`) or a composer in `body` spans the card's inner width while the head, actions and meta start at the reading edge | story `Navigation & Data/Chat parts/MessageCards`, `Navigation & Data/Message card fill (0.37.30)`; `check:type` |
+| card | an agent's rich message: a title with a chip, then a body or a key/value list, then actions | `MessageCard` (renders `MessageBubble content="card"`; a card that waits says so in its `chip` and words, never in an edge): title (one line) and `chip`, its muted `subtitle`, then `body` or a compact `details` list, then a meta line (12 muted), then the actions as the card's keyboard (rows of up to three keys edge to edge of the card, the primary first, an `open` action with the arrow last); capped at the bubble measure (`standard`, or `wide` 70%) with the avatar at the start, never full width; its content column fills the card, so a flat list (`Section kind="list"`) or a composer in `body` spans the card's inner width while the head, actions and meta start at the reading edge | story `Navigation & Data/Chat parts/MessageCards`, `Navigation & Data/Message card fill (0.37.30)`; `check:type` |
 
 Chat surroundings: an `EmptyNotice` inside a thread (the `ChatFrame` thread, or a stack holding
 `MessageBubble`s) draws no card surface (no fill, border, radius or shadow; detected by context, no prop), and the header of a

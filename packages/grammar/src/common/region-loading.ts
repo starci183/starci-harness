@@ -30,6 +30,7 @@ export const REGION_LOADING_EXEMPT: Readonly<Record<string, string>> = {
     "branch/Tooltip": "an overlay, a fresh region",
     "composite/DisclosureList": "draws nothing itself: every Disclosure it holds reads the region",
     "composite/EmptyNotice": "an answer that is never drawn while a region loads",
+    "composite/CardKeyboard": "drawn only by a loaded MessageBubble card face; its keys are Buttons, which read the region",
     "composite/MessageCard": "draws through MessageBubble, which reads the region",
     "composite/MessageFrame": "draws through MessageCard or MessageBubble, which read the region",
     "composite/ReplyStrip": "drawn only in a loaded MessageBubble body; a loading bubble draws its skeleton in its place",

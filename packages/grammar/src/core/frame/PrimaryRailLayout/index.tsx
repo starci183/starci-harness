@@ -16,6 +16,12 @@ export type PrimaryRailLayoutProps = {
      * (before it, e.g. a module switcher or a filter list). Reading order collapses by `collapsedOrder` either way.
      */
     readonly railPosition?: "leading" | "trailing"
+    /**
+     * The two columns are divided by a rule (0.64.16): one line in the `--border` token (Common's seam width: Core's hairline, Offset Pop's 2px) in the middle of
+     * the region gap, so both columns keep the same half gap to it. Vertical while the columns stand side by side, spanning the row's full height; horizontal
+     * between them once the container stacks them (above the rail with `primary-first`, below it with `rail-first`). Only with a rail.
+     */
+    readonly isDivided?: boolean
 }
 
 /**
@@ -29,6 +35,7 @@ export const PrimaryRailLayout = ({
     align = "start",
     collapsedOrder = "primary-first",
     railPosition = "trailing",
+    isDivided = false,
 }: PrimaryRailLayoutProps) => (
     <div className="starci-core-primary-rail-container" data-component="PrimaryRailLayout" data-tier="frame">
         <div
@@ -39,6 +46,7 @@ export const PrimaryRailLayout = ({
             data-grammar-layout-rail={rail === undefined ? "absent" : "present"}
             data-grammar-layout-rail-width={railWidth}
             data-grammar-layout-rail-position={railPosition}
+            {...(isDivided && rail !== undefined ? { "data-grammar-layout-divided": "true" } : {})}
         >
             <div className="starci-core-primary-region" data-grammar-primary-region="true">{primary}</div>
             {rail === undefined ? null : <div className="starci-core-rail-region" data-grammar-rail-region="true">{rail}</div>}
