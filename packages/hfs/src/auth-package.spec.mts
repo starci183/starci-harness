@@ -21,7 +21,8 @@ import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
 const AUTH_SQL = path.join(REPOSITORY, 'packages', 'auth', 'migrations', 'identity-sessions.sql');
 const DOORS_SQL = path.join(REPOSITORY, 'packages', 'hfs', 'templates', 'app', 'auth-doors.sql.partial');
-const ACCOUNT_DOORS = ['be_auth_user_by_email', 'be_auth_user_by_id', 'be_auth_user_by_google', 'be_auth_create_user', 'be_auth_link_google', 'be_auth_touch_user', 'be_auth_confirm_user', 'be_auth_set_password'];
+const PROVIDER_DOORS_SQL = path.join(REPOSITORY, 'packages', 'hfs', 'templates', 'app', 'auth-provider-doors.sql.partial');
+const ACCOUNT_DOORS = ['be_auth_user_by_email', 'be_auth_user_by_id', 'be_auth_user_by_google', 'be_auth_create_user', 'be_auth_link_google', 'be_auth_touch_user', 'be_auth_confirm_user', 'be_auth_set_password', 'be_auth_user_by_provider', 'be_auth_link_provider'];
 const IDENTITY_LIBRARIES = ['@nestjs/passport', 'passport', 'passport-google-oauth20', 'passport-local', 'passport-oauth2', '@nestjs/jwt', 'jose', 'bcryptjs'];
 
 const lockedOk = (root: string): LockResult => {
@@ -54,6 +55,7 @@ test('the baseline migration of the starter holds the package\'s session tables 
   assert.ok(text.includes(fs.readFileSync(AUTH_SQL, 'utf8')), 'packages/auth/migrations/identity-sessions.sql is the owner of the tables');
   assert.doesNotMatch(text, /refresh_sessions/u);
   assert.ok(text.includes(fs.readFileSync(DOORS_SQL, 'utf8')), 'templates/app/auth-doors.sql.partial is the owner of the account doors');
+  assert.ok(text.includes(fs.readFileSync(PROVIDER_DOORS_SQL, 'utf8')), 'templates/app/auth-provider-doors.sql.partial is the owner of the provider doors');
   assert.doesNotMatch(text, /grant [^;]* on (?:schema auth|(?:table )?auth\.)/iu, 'app_be reaches accounts through the doors only');
   for (const door of ACCOUNT_DOORS) {
     assert.match(text, new RegExp(String.raw`create function public\.${door}\([^)]*\)[^$]*security definer\s+set search_path to ''`, 'iu'), `${door} is a definer with a pinned search_path`);
@@ -61,7 +63,7 @@ test('the baseline migration of the starter holds the package\'s session tables 
   }
 });
 
-test('the eight account doors are the canon\'s listed database functions, so an app lists none of them in hfs.json', () => {
+test('the ten account doors (eight, and the two provider doors) are the canon\'s listed database functions, so an app lists none of them in hfs.json', () => {
   const listed = Object.fromEntries((loadSlotManifest().ruleParams.be?.dbFunctions ?? []).map((entry) => [entry.name, entry.reason]));
   for (const door of ACCOUNT_DOORS) assert.match(String(listed[`public.${door}`]), /^domain\/identity \(sign-in\)/u, door);
 });
@@ -125,7 +127,7 @@ test('the sign-in glue is managed: the doors, the stores and their specs render 
   for (const file of identity) assert.doesNotMatch(fs.readFileSync(path.join(root, file), 'utf8'), /schema: "auth"/u, file);
   // The cookie session itself (login, an authenticated request, refresh with rotation, reuse of the old token rejected, logout) runs in the package's own spec over its in-memory stores.
   assert.match(fs.readFileSync(path.join(REPOSITORY, 'packages/auth/src/server/auth.module.spec.ts'), 'utf8'), /login, an authenticated request, refresh with rotation, reuse of the old refresh token rejected, and logout/u);
-  for (const door of ['login', 'refresh', 'session', 'logout', 'google', 'google/callback', 'jwks']) assert.ok(fs.readFileSync(path.join(root, controller), 'utf8').includes(`("${door}")`), door);
+  for (const door of ['login', 'refresh', 'session', 'logout', 'google', 'google/callback', 'github', 'github/callback', 'jwks']) assert.ok(fs.readFileSync(path.join(root, controller), 'utf8').includes(`("${door}")`), door);
   const input = { repoRoot: root, tracked, presets: PRESETS };
   assert.deepEqual((await managedFindings(input)).map((finding) => finding.code), []);
   const rendered = fs.readFileSync(path.join(root, controller), 'utf8');

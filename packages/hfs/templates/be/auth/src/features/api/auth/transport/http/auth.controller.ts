@@ -14,6 +14,8 @@ import { ResetCommand } from "../../application/reset.command"
 import { GetJwksQuery } from "../../application/get-jwks.query"
 import { GoogleBeginCommand } from "../../application/google-begin.command"
 import { GoogleCompleteCommand } from "../../application/google-complete.command"
+import { ProviderBeginCommand } from "../../application/provider-begin.command"
+import { ProviderCompleteCommand } from "../../application/provider-complete.command"
 import { LoginCommand } from "../../application/login.command"
 import { LogoutCommand } from "../../application/logout.command"
 import { RefreshCommand } from "../../application/refresh.command"
@@ -21,6 +23,7 @@ import { SessionCommand } from "../../application/session.command"
 import { ForgotRequest } from "./dto/forgot.request"
 import { GoogleStartRequest } from "./dto/google-start.request"
 import { LoginRequest } from "./dto/login.request"
+import { ProviderStartRequest } from "./dto/provider-start.request"
 import { ResendRequest } from "./dto/resend.request"
 import { ResetRequest } from "./dto/reset.request"
 import { SignupRequest } from "./dto/signup.request"
@@ -28,9 +31,12 @@ import { TokenRequest } from "./dto/token.request"
 // {{authRestImports}}
 
 // {{authRestDtos}}
+/** The id the GitHub provider of @starci/auth names itself with (GITHUB_PROVIDER_ID); its doors are /auth/github and /auth/github/callback. */
+const GITHUB = "github"
+
 @Controller("auth")
 // {{authRestClass}}
-/** The cookie doors of sign-in: email and password, the email doors (sign up, confirm, resend, forgot, reset), Google, refresh, session, sign-out and the public keys. */
+/** The cookie doors of sign-in: email and password, the email doors (sign up, confirm, resend, forgot, reset), Google, GitHub, refresh, session, sign-out and the public keys. */
 export class AuthController {
     constructor(
         @InjectCommandBus() private readonly commandBus: CommandBus,
@@ -97,6 +103,32 @@ export class AuthController {
     @RateLimit(RateTier.Strict)
     googleCallback(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<GoogleRedirect> {
         return this.commandBus.execute(new GoogleCompleteCommand({ request: { exchange: { req, res } } }))
+    }
+
+    /**
+     * Sends the browser to GitHub (authorization code with state and PKCE); `returnTo` is an absolute address on the web origin or a path.
+     * A deployment whose passport configuration registers no GitHub provider answers PASSPORT_PROVIDER_UNAVAILABLE.
+     */
+    @Get("github")
+    // {{authRestGithub}}
+    @Public({ reason: PublicReason.AuthHandshake })
+    @RateLimit(RateTier.Strict)
+    github(@Query() _query: ProviderStartRequest, @Req() req: Request, @Res() res: Response): Promise<void> {
+        return this.commandBus.execute(
+            new ProviderBeginCommand({ request: { provider: GITHUB, exchange: { req, res } } }),
+        )
+    }
+
+    /** GitHub sends the browser back here; the session cookie is set and the browser lands on the web app (or its sign-in page on failure). */
+    @Get("github/callback")
+    // {{authRestGithubCallback}}
+    @Redirect()
+    @Public({ reason: PublicReason.AuthHandshake })
+    @RateLimit(RateTier.Strict)
+    githubCallback(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<GoogleRedirect> {
+        return this.commandBus.execute(
+            new ProviderCompleteCommand({ request: { provider: GITHUB, exchange: { req, res } } }),
+        )
     }
 
     /** Creates an unconfirmed account and mails the confirmation link; always answers 204. */

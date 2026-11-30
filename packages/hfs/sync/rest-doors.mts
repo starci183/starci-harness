@@ -8,7 +8,7 @@ import { contractOf } from '../runtime/scripts/hfs/contract-kind.mjs';
 /** The doors of the auth controller: the template variable of each, its operationId and the answer it documents (a 2xx DTO, a redirect, or none for 204). */
 const DOORS: ReadonlyArray<{ readonly name: string; readonly answer: 'grant' | 'jwks' | 'redirect' | 'none' }> = Object.freeze([
   { name: 'login', answer: 'grant' }, { name: 'refresh', answer: 'grant' }, { name: 'session', answer: 'grant' }, { name: 'logout', answer: 'none' },
-  { name: 'google', answer: 'redirect' }, { name: 'googleCallback', answer: 'redirect' }, { name: 'signup', answer: 'none' }, { name: 'resend', answer: 'none' },
+  { name: 'google', answer: 'redirect' }, { name: 'googleCallback', answer: 'redirect' }, { name: 'github', answer: 'redirect' }, { name: 'githubCallback', answer: 'redirect' }, { name: 'signup', answer: 'none' }, { name: 'resend', answer: 'none' },
   { name: 'confirm', answer: 'none' }, { name: 'forgot', answer: 'none' }, { name: 'reset', answer: 'none' }, { name: 'jwks', answer: 'jwks' },
 ]);
 

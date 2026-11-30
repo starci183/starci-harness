@@ -222,6 +222,60 @@
         "x-public-reason": "auth-handshake"
       }
     },
+    "/auth/github": {
+      "get": {
+        "operationId": "auth.github",
+        "parameters": [],
+        "responses": {
+          "302": {
+            "description": ""
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [],
+        "summary": "",
+        "tags": [
+          "Auth"
+        ],
+        "x-public-reason": "auth-handshake"
+      }
+    },
+    "/auth/github/callback": {
+      "get": {
+        "operationId": "auth.githubCallback",
+        "parameters": [],
+        "responses": {
+          "302": {
+            "description": ""
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [],
+        "summary": "",
+        "tags": [
+          "Auth"
+        ],
+        "x-public-reason": "auth-handshake"
+      }
+    },
     "/auth/google": {
       "get": {
         "operationId": "auth.google",

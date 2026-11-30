@@ -8,6 +8,12 @@ export interface ExchangeRequest {
     readonly exchange: HttpExchange
 }
 
+/** One cookie door of a sign-in provider other than Google: the provider id (`github`) and the request and response. */
+export interface ProviderExchangeRequest extends ExchangeRequest {
+    /** The provider id, as the sign-in provider names itself. */
+    readonly provider: string
+}
+
 /** A request with nothing in it. */
 export type EmptyRequest = Record<string, never>
 

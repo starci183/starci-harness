@@ -23,6 +23,8 @@ const USER_BY_GOOGLE = 'SELECT * FROM "public"."be_auth_user_by_google"($1)'
 const CREATE_USER = 'SELECT * FROM "public"."be_auth_create_user"($1, $2, $3, $4, $5, $6)'
 const LINK_GOOGLE = 'SELECT * FROM "public"."be_auth_link_google"($1, $2, $3, $4)'
 const TOUCH_USER = 'SELECT * FROM "public"."be_auth_touch_user"($1, $2, $3, $4)'
+const USER_BY_PROVIDER = 'SELECT * FROM "public"."be_auth_user_by_provider"($1, $2)'
+const LINK_PROVIDER = 'SELECT * FROM "public"."be_auth_link_provider"($1, $2, $3, $4, $5)'
 
 const NEW_ID = "00000000-0000-4000-8000-000000000001"
 const AT = "2026-02-03T04:05:06.000Z"
@@ -34,6 +36,12 @@ const profile = (patch: Partial<GoogleProfile> = {}): GoogleProfile => ({
     emailVerified: true,
     name: "A",
     picture: null,
+    ...patch,
+})
+
+const githubProfile = (patch: Partial<GoogleProfile & { provider: string }> = {}) => ({
+    ...profile({ subject: "gh-1" }),
+    provider: "github",
     ...patch,
 })
 
@@ -268,5 +276,111 @@ describe("IdentityAuthenticatorService.signInWithGoogle (refusals of a new accou
         await expect(addressless.subject.signInWithGoogle(profile())).rejects.toEqual(
             refusal(PassportErrorCode.GoogleRejected),
         )
+    })
+})
+
+describe("IdentityAuthenticatorService.signInWithProvider", () => {
+    it("signs in the account a provider subject is already linked to, through the provider doors", async () => {
+        const { subject, entityManager } = await build([
+            [USER_BY_PROVIDER, [{ be_auth_user_by_provider: "u-1" }]],
+            [LINK_PROVIDER, []],
+            [TOUCH_USER, []],
+            [USER_BY_ID, [accountByIdRow("named")]],
+        ])
+
+        expect(await subject.signInWithProvider(githubProfile())).toEqual({
+            userId: "u-1",
+            email: "a@example.test",
+            name: "Ada Lovelace",
+        })
+
+        expect(entityManager.query).toHaveBeenCalledWith(USER_BY_PROVIDER, ["github", "gh-1"])
+        expect(entityManager.query).not.toHaveBeenCalledWith(USER_BY_GOOGLE, expect.anything())
+        expect(entityManager.query).not.toHaveBeenCalledWith(USER_BY_EMAIL, expect.anything())
+        expect(entityManager.query).toHaveBeenCalledWith(TOUCH_USER, [
+            "u-1",
+            NOW,
+            true,
+            expect.stringContaining('"full_name":"A"'),
+        ])
+    })
+
+    it("links an existing account by its verified address", async () => {
+        const { subject, entityManager } = await build([
+            [USER_BY_PROVIDER, [{ be_auth_user_by_provider: null }]],
+            [USER_BY_EMAIL, [accountByEmailRow()]],
+            [LINK_PROVIDER, []],
+            [TOUCH_USER, []],
+            [USER_BY_ID, [accountByIdRow()]],
+        ])
+
+        expect(await subject.signInWithProvider(githubProfile())).toEqual({ userId: "u-1", email: "a@example.test" })
+
+        expect(entityManager.query).toHaveBeenCalledWith(USER_BY_EMAIL, ["a@example.test"])
+        expect(entityManager.query).toHaveBeenCalledWith(LINK_PROVIDER, [
+            "u-1",
+            "github",
+            "gh-1",
+            expect.stringContaining('"sub":"gh-1"'),
+            NOW,
+        ])
+        expect(entityManager.query).not.toHaveBeenCalledWith(CREATE_USER, expect.anything())
+        expect(entityManager.query).not.toHaveBeenCalledWith(LINK_GOOGLE, expect.anything())
+    })
+
+    it("creates the account of a new person, with their full name, and links the provider identity", async () => {
+        const { subject, entityManager, logger } = await build([
+            [USER_BY_PROVIDER, [{ be_auth_user_by_provider: null }]],
+            [USER_BY_EMAIL, []],
+            [CREATE_USER, [{ be_auth_create_user: NEW_ID }]],
+            [LINK_PROVIDER, []],
+            [TOUCH_USER, []],
+            [USER_BY_ID, [accountByIdRow("live", NEW_ID)]],
+        ])
+
+        expect(await subject.signInWithProvider(githubProfile())).toEqual({ userId: NEW_ID, email: "a@example.test" })
+
+        expect(entityManager.query).toHaveBeenCalledWith(CREATE_USER, [
+            NEW_ID,
+            "a@example.test",
+            null,
+            true,
+            expect.stringContaining('"full_name":"A"'),
+            NOW,
+        ])
+        expect(entityManager.query).toHaveBeenCalledWith(LINK_PROVIDER, [
+            NEW_ID,
+            "github",
+            "gh-1",
+            expect.stringContaining('"email_verified":true'),
+            NOW,
+        ])
+        expect(logger.info).toHaveBeenCalledWith(IdentitySignInLogEvent.AccountCreated, { userId: NEW_ID })
+    })
+})
+
+describe("IdentityAuthenticatorService.signInWithProvider (refusals)", () => {
+    it("refuses a profile without a verified address with ProviderRejected, and calls no door", async () => {
+        const { subject, entityManager } = await build([])
+
+        await expect(subject.signInWithProvider(githubProfile({ emailVerified: false }))).rejects.toEqual(
+            refusal(PassportErrorCode.ProviderRejected),
+        )
+        await expect(subject.signInWithProvider(githubProfile({ email: null }))).rejects.toEqual(
+            refusal(PassportErrorCode.ProviderRejected),
+        )
+        expect(entityManager.query).not.toHaveBeenCalled()
+    })
+
+    it("refuses a provider the app does not name with ProviderRejected, and calls no door", async () => {
+        const { subject, entityManager } = await build([])
+
+        await expect(subject.signInWithProvider(githubProfile({ provider: "gitlab" }))).rejects.toEqual(
+            refusal(PassportErrorCode.ProviderRejected),
+        )
+        await expect(subject.signInWithProvider(githubProfile({ provider: "google" }))).rejects.toEqual(
+            refusal(PassportErrorCode.ProviderRejected),
+        )
+        expect(entityManager.query).not.toHaveBeenCalled()
     })
 })

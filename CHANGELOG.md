@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.214 - 2026-11-30
+
+- Pre-beta: this train releases @starci/hfs 6.17.26 (a generic provider sign-in path in the managed auth templates, served for GitHub at /auth/github and /auth/github/callback, with the two provider account doors be_auth_user_by_provider and be_auth_link_provider; an existing app adds them as a forward migration).
+
 ## 1.1.0-alpha.213 - 2026-11-30
 
 - Changed: the CLI requires @starci/hfs@6.17.25, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
