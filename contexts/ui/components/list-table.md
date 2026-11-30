@@ -59,6 +59,8 @@ It is a fact of the row, not a status: the badge and the meta keep the words ("2
 Evidence (Rule 1). NIVO console shell canvas, repository `nivoos-lite` at `8759c8ab`, `.starcistacks/canvas/`: `GRAMMAR-GAPS.md:11` (G3: an unread mark on a list row, dot plus strong weight; `ListBox` has `emphasis: "unread"`, `ListRow` has none);
 `pages/05-notifications-panel.html:57` and `pages/06-notifications-list.html:42` (the notification panel and the full list, each asking for the mark on `ListRow`). Story `Surfaces/Unread row (0.46.0)`.
 
+A list row with two or more end parts (a `value` such as its holder, `badges`, a command) keeps its title readable in a narrow list: under 48rem of the list's width the copy takes the first line beside its leading mark and the end parts stand under it on the title's edge, each on its own line; from 48rem they share the title's line. Story `Status marks/NarrowRowsAndPinkChip`.
+
 ## Table totals, row ground, phone selection
 `DataTable totals` ({ label, values by column id }) is one row after the last row: the label in the first column, each figure in the cell of its own column (the same end alignment and tabular figures as the rows above), semibold on an opaque secondary-surface ground over a `--border` line. Where the table scrolls (`maxBlockSize` or `fill`) the row is sticky at the foot of the scroll region, directly over the `footer`; in a table as tall as its rows it is the last row. It is not a data row (not selectable, not pressable) and is drawn only when the table has rows (not while loading, failed or empty). On the phone list it is the last item, each figure prefixed by its column label. Stats that are not column figures stay a `Section kind="figures"` ribbon.
 

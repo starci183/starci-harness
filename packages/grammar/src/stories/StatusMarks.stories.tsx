@@ -98,9 +98,9 @@ const ACTIVITY_WORDS: Readonly<Record<G.TileActivity, string>> = {
   running: 'Đang chạy', needsYou: 'Chờ bạn', ask: 'Hỏi bạn', pending: 'Đang đợi', done: 'Xong', error: 'Lỗi', expired: 'Hết hạn', stopped: 'Đã dừng', idle: 'Chưa chạy',
 };
 
-/** The Badge tone that trails each run state (the chip of the table); `ask` has no Badge pink, so its words trail plain. */
-const ACTIVITY_BADGE: Readonly<Partial<Record<G.TileActivity, 'info' | 'warning' | 'neutral' | 'success' | 'danger'>>> = {
-  running: 'info', needsYou: 'warning', pending: 'neutral', done: 'success', error: 'danger', expired: 'neutral', stopped: 'neutral', idle: 'neutral',
+/** The Badge tone that trails each run state (the chip of the table): `ask` is the pink Badge (0.64.21). */
+const ACTIVITY_BADGE: Readonly<Partial<Record<G.TileActivity, 'info' | 'warning' | 'neutral' | 'success' | 'danger' | 'pink'>>> = {
+  ask: 'pink', running: 'info', needsYou: 'warning', pending: 'neutral', done: 'success', error: 'danger', expired: 'neutral', stopped: 'neutral', idle: 'neutral',
 };
 
 /**
@@ -418,4 +418,33 @@ export const ItemTiles: Story = {
       ))}
     </G.Stack>
   ),
+};
+
+/**
+ * A narrow list (0.64.21, the NIVO threads audit): a row with a holder (`value`), a chip (`badges`) and an end command at 390 wide. Under 48rem the title
+ * keeps the first line beside its tile and the end parts stand under it on the title's edge; the pink Badge is "Hỏi bạn". Then the same list at 960.
+ */
+export const NarrowRowsAndPinkChip: Story = {
+  render: () => {
+    const rows: ReadonlyArray<G.ListRowData> = [
+      { id: 't1', title: 'Chị Lan hỏi giá combo gội đầu', description: 'Zalo · 2 phút trước', leading: { icon: TablerMessages, activity: 'ask' }, value: 'Sales AI', badges: [{ label: 'Hỏi bạn', tone: 'pink' }], action: { label: 'Trả lời', press: noop }, actionPlacement: 'end' },
+      { id: 't2', title: 'Anh Minh đặt lịch thứ bảy', description: 'Facebook · 5 phút trước', leading: { icon: TablerCalendar, activity: 'needsYou' }, value: 'Thu Trang', badges: [{ label: 'Chờ bạn', tone: 'warning' }], action: { label: 'Duyệt', press: noop }, actionPlacement: 'end' },
+      { id: 't3', title: 'Gửi báo giá cho chị Hoa', description: 'Email · 09:12', leading: { icon: TablerFileText, activity: 'running' }, value: 'Sales AI', badges: [{ label: 'Đang chạy', tone: 'info', isDot: true }], action: { label: 'Mở', press: noop }, actionPlacement: 'end' },
+    ];
+    return (
+      <G.Stack gap="section">
+        <State label="390 wide: the end parts stand under the title" direction="column">
+          <div style={{ width: 390 }}><G.Section kind="list" title="Hội thoại" empty={null} items={rows} /></div>
+        </State>
+        <State label="960 wide: one line per row" direction="column">
+          <div style={{ width: 960 }}><G.Section kind="list" title="Hội thoại" empty={null} items={rows} /></div>
+        </State>
+        <State label="Badge pink, plain and with a dot; StatusDot pink">
+          <G.Badge tone="pink">Hỏi bạn</G.Badge>
+          <G.Badge tone="pink" isDot>Hỏi bạn</G.Badge>
+          <G.StatusDot tone="pink" aria-label="Hỏi bạn" />
+        </State>
+      </G.Stack>
+    );
+  },
 };

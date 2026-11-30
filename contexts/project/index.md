@@ -248,7 +248,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - ids: CHOICE-ROW-CONTROL, LABEL-SUBLABEL-HIERARCHY, LIST-ROW-NAVIGATION, ROW-TITLES-NOUNS
 - [ui/components/charts.md](../ui/components/charts.md) · 6 KB — Contract: Charts.
   - sections: Job · Where it lives · Choose · API · Look
-- [ui/components/chip.md](../ui/components/chip.md) · 6 KB — Contract: Chip.
+- [ui/components/chip.md](../ui/components/chip.md) · 7 KB — Contract: Chip.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/color-swatch.md](../ui/components/color-swatch.md) · 1 KB — Contract: ColorSwatch.
   - sections: Job · Choose · Anatomy and states · Owner split

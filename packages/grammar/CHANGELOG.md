@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.21 - 2026-11-30
+
+- Added (two NIVO lanes: "no pink tone for Hỏi bạn"): `Badge tone="pink"` and `StatusDot tone="pink"`, Grammar's own pink soft pair (`--grammar-pink`: the pink-50 ground, the pink-800 words at 400; the dot stop `--grammar-dot-pink`), the same pair as the `ask` subject tile, for a chip that says the agent is asking the reader. `isDot` works too.
+- Fixed (the NIVO threads audit: a row with a holder, a chip and an end command collapsed its title to no width at 390): in a `Section kind="list"` narrower than 48rem, a row with two or more end parts (`value`, `badges` or `meta`, a command) puts its copy on the first line beside its leading mark and its end parts under it, each on its own line on the title's edge; from 48rem they stay on the title's line. Rows with one end part are unchanged.
+- Story `Status marks/NarrowRowsAndPinkChip`; the subject-tile runs list draws "Hỏi bạn" as the pink Badge. No codemod needed.
+
 ## 0.64.20 - 2026-11-30
 
 - Changed (owner 2026-11-30, "info soft và info soft bg"; it replaces the green running of 2026-11-24): RUNNING is the info soft pair everywhere, the info-soft ink on the info-soft ground: `MARK_STATE_TONE.running` is `info`, so the (B) status tile (`IconTile state="running"`), the `Timeline` and `Stepper` markers, the current step's number, the setup checklist, the spinning ring round a running subject and the 20 running circle are blue; a graph's running node (`STATUS_TONE`), its edge pill (`StepEdge`), the edge flowing into the running step and its arrow and dots, and a knowledge map's pending item are info too. The spinner, the ring and the dashes keep turning and stand still under reduced motion. Green is done alone; error stays the danger soft pair (the solid danger only for emphasis). The subject tile and `InlineStatus` were already info.
