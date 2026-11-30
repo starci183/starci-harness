@@ -58,6 +58,28 @@ describe("IdentitySignInService", () => {
             expect(door).toHaveBeenCalledWith(EXCHANGE)
     })
 
+    it("hands a sign-in provider door the provider id and the exchange", async () => {
+        const { subject, doors } = await build()
+        doors.beginProvider.mockResolvedValue()
+        doors.completeProvider.mockResolvedValue(REDIRECT)
+
+        await subject.beginProvider("github", EXCHANGE)
+        expect(await subject.completeProvider("github", EXCHANGE)).toBe(REDIRECT)
+
+        expect(doors.beginProvider).toHaveBeenCalledWith("github", EXCHANGE)
+        expect(doors.completeProvider).toHaveBeenCalledWith("github", EXCHANGE)
+    })
+
+    it("refuses a provider the deployment has no client for with ProviderUnavailable", async () => {
+        const { subject, doors } = await build()
+        doors.beginProvider.mockRejectedValue(new AuthError("PASSPORT_PROVIDER_UNAVAILABLE"))
+
+        const refused: unknown = await subject.beginProvider("github", EXCHANGE).catch((error: unknown) => error)
+
+        expect(refused).toBeInstanceOf(PassportError)
+        expect(refused).toMatchObject({ code: PassportErrorCode.ProviderUnavailable })
+    })
+
     it("serves the public keys", async () => {
         const { subject, sessions } = await build()
         sessions.jwks.mockResolvedValue({ keys: [] })

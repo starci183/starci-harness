@@ -6,6 +6,8 @@ import { SessionHandler } from "./application/session.handler"
 import { LogoutHandler } from "./application/logout.handler"
 import { GoogleBeginHandler } from "./application/google-begin.handler"
 import { GoogleCompleteHandler } from "./application/google-complete.handler"
+import { ProviderBeginHandler } from "./application/provider-begin.handler"
+import { ProviderCompleteHandler } from "./application/provider-complete.handler"
 import { GetJwksHandler } from "./application/get-jwks.handler"
 import { SignupHandler } from "./application/signup.handler"
 import { ResendHandler } from "./application/resend.handler"
@@ -22,6 +24,8 @@ import { ConfigurableModuleClass } from "./auth.module-definition"
         LogoutHandler,
         GoogleBeginHandler,
         GoogleCompleteHandler,
+        ProviderBeginHandler,
+        ProviderCompleteHandler,
         GetJwksHandler,
         SignupHandler,
         ResendHandler,

@@ -9,7 +9,7 @@ export interface AccountByEmail {
     readonly id: string
     /** The sign-in address. */
     readonly email: string
-    /** The stored bcrypt hash, or null for an account that signs in with Google only. */
+    /** The stored bcrypt hash, or null for an account that signs in with Google or another provider only. */
     readonly encrypted_password: string | null
     /** When the mailbox was confirmed, or null. */
     readonly email_confirmed_at: Date | null
@@ -64,10 +64,24 @@ const isAccountById: (value: unknown) => value is AccountById = rowShape({
 })
 const isLinkedAccount = rowShape({ be_auth_user_by_google: "string?" })
 const isCreatedAccount = rowShape({ be_auth_create_user: "string" })
+const isProviderAccount = rowShape({ be_auth_user_by_provider: "string?" })
+
+/** A provider account to link: the provider id (`github`), its subject, the identity data as JSON text and the instant. */
+export interface ProviderLink {
+    /** The provider id, as the sign-in provider names itself. */
+    readonly provider: string
+    /** The provider's stable account id. */
+    readonly subject: string
+    /** The identity data as JSON text. */
+    readonly data: string
+    /** The instant of the sign-in. */
+    readonly now: Date
+}
 
 /**
- * The account doors: the SECURITY DEFINER functions of the baseline migration through which the application role reads and writes
- * auth.users and auth.identities. It holds no grant on schema auth, so no other path reaches an account.
+ * The account doors: the SECURITY DEFINER functions of the baseline migration (the provider doors: of auth-provider-doors.sql, which an
+ * older app adds as a forward migration) through which the application role reads and writes auth.users and auth.identities. It holds
+ * no grant on schema auth, so no other path reaches an account.
  */
 export const accountDoors = {
     /** The account of an exact address, or undefined. */
@@ -90,6 +104,24 @@ export const accountDoors = {
             isLinkedAccount,
         )
         return row?.be_auth_user_by_google ?? null
+    },
+    /** The account a sign-in provider's subject is linked to (auth.identities keyed by provider and subject), or null. */
+    async userByProvider(manager: EntityManager, provider: string, subject: string): Promise<string | null> {
+        const [row] = returnedRows(
+            await callDbFunction(manager, "public.be_auth_user_by_provider", [provider, subject]),
+            isProviderAccount,
+        )
+        return row?.be_auth_user_by_provider ?? null
+    },
+    /** Links a sign-in provider's subject to an account, or refreshes the link. */
+    async linkProvider(manager: EntityManager, userId: string, link: ProviderLink): Promise<void> {
+        await callDbFunction(manager, "public.be_auth_link_provider", [
+            userId,
+            link.provider,
+            link.subject,
+            link.data,
+            link.now,
+        ])
     },
     /** Creates an account and answers its id. */
     async createUser(manager: EntityManager, account: NewAccount): Promise<string | undefined> {

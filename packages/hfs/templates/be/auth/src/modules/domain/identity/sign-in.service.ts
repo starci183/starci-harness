@@ -88,6 +88,16 @@ export class IdentitySignInService {
         return this.refusing(() => this.doors.completeGoogle(exchange))
     }
 
+    /** Sends the browser to the consent screen of a sign-in provider (`github`); an unregistered one is refused with ProviderUnavailable. */
+    beginProvider(provider: string, exchange: HttpExchange): Promise<void> {
+        return this.refusing(() => this.doors.beginProvider(provider, exchange))
+    }
+
+    /** Finishes a sign-in provider's round trip; a failure redirects to the sign-in page instead of throwing. */
+    completeProvider(provider: string, exchange: HttpExchange): Promise<GoogleRedirect> {
+        return this.refusing(() => this.doors.completeProvider(provider, exchange))
+    }
+
     /** Signs the person out of every other device; the session of the caller stays. */
     endOthers(principal: Principal): Promise<void> {
         return this.refusing(() => this.sessions.endOthers(principal.id, principal.sessionId))

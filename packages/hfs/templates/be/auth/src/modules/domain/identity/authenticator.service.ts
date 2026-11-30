@@ -24,7 +24,41 @@ import { accountDoors, fullNameOf } from "./persistence/account-doors.port"
 /** A Google profile whose email Google verified, so it has one. */
 type VerifiedProfile = GoogleProfile & { readonly email: string }
 
-/** The profile keys a Google sign-in may fill on the account; they never overwrite what the person already set. */
+/** What a sign-in provider other than Google told us (the ProviderProfile of @starci/auth): Google's facts and the provider's id. */
+type ProviderProfile = GoogleProfile & { readonly provider: string }
+
+/**
+ * The sign-in providers beyond Google this app links accounts for, by the id each provider names itself with. A profile of any other
+ * provider is refused, so registering a provider in the passport configuration never signs anyone in until it is named here.
+ */
+const SIGN_IN_PROVIDERS: ReadonlySet<string> = new Set(["github"])
+
+/** How one sign-in method finds and records the external account: Google's own doors, or the provider doors keyed by the provider id. */
+interface ExternalLink {
+    /** The account the external subject is linked to, or null. */
+    readonly find: (scoped: EntityManager, subject: string) => Promise<string | null>
+    /** Links the external subject to the account, or refreshes the link. */
+    readonly link: (scoped: EntityManager, userId: string, subject: string, data: string, now: Date) => Promise<void>
+    /** The code a profile or an account this method cannot sign in is refused with. */
+    readonly rejected: PassportErrorCode
+}
+
+/** Google's doors (be_auth_user_by_google, be_auth_link_google). */
+const GOOGLE_LINK: ExternalLink = {
+    find: (scoped, subject) => accountDoors.userByGoogle(scoped, subject),
+    link: (scoped, userId, subject, data, now) => accountDoors.linkGoogle(scoped, userId, subject, data, now),
+    rejected: PassportErrorCode.GoogleRejected,
+}
+
+/** The provider doors (be_auth_user_by_provider, be_auth_link_provider) for one provider id. */
+const providerLink = (provider: string): ExternalLink => ({
+    find: (scoped, subject) => accountDoors.userByProvider(scoped, provider, subject),
+    link: (scoped, userId, subject, data, now) =>
+        accountDoors.linkProvider(scoped, userId, { provider, subject, data, now }),
+    rejected: PassportErrorCode.ProviderRejected,
+})
+
+/** The profile keys a Google or provider sign-in may fill on the account; they never overwrite what the person already set. */
 const profileKeysOf = (profile: VerifiedProfile): Record<string, string | boolean> => ({
     ...(profile.name === null ? {} : { full_name: profile.name, name: profile.name }),
     ...(profile.picture === null ? {} : { avatar_url: profile.picture, picture: profile.picture }),
@@ -33,7 +67,7 @@ const profileKeysOf = (profile: VerifiedProfile): Record<string, string | boolea
 })
 
 @Injectable()
-/** The two sign-in decisions over the account doors: is this email and password right, and which account does this Google profile stand for. */
+/** The sign-in decisions over the account doors: is this email and password right, and which account does this Google or provider profile stand for. */
 export class IdentityAuthenticatorService implements AuthAuthenticator {
     constructor(
         @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
@@ -63,16 +97,30 @@ export class IdentityAuthenticatorService implements AuthAuthenticator {
     }
 
     /** Finds the account a Google subject is linked to, else links by a verified email, else creates the account. */
-    async signInWithGoogle(profile: GoogleProfile): Promise<AuthSubject> {
-        if (profile.email === null || !profile.emailVerified)
-            throw new PassportError({ code: PassportErrorCode.GoogleRejected })
+    signInWithGoogle(profile: GoogleProfile): Promise<AuthSubject> {
+        return this.signInExternal(profile, GOOGLE_LINK)
+    }
+
+    /**
+     * Finds the account a provider subject (GitHub) is linked to, else links by a verified email, else creates the account, as Google
+     * does. A provider this app does not name in SIGN_IN_PROVIDERS, and a profile without a verified address, are refused.
+     */
+    async signInWithProvider(profile: ProviderProfile): Promise<AuthSubject> {
+        if (!SIGN_IN_PROVIDERS.has(profile.provider))
+            throw new PassportError({ code: PassportErrorCode.ProviderRejected })
+        return this.signInExternal(profile, providerLink(profile.provider))
+    }
+
+    /** One external sign-in in one transaction: by the linked subject, else the verified address, else a new account; then link and record. */
+    private async signInExternal(profile: GoogleProfile, method: ExternalLink): Promise<AuthSubject> {
+        if (profile.email === null || !profile.emailVerified) throw new PassportError({ code: method.rejected })
         const address = normalizeEmail(profile.email)
         const verified: VerifiedProfile = { ...profile, email: profile.email }
         const now = this.clock.now()
         const userId = await this.entityManager.transaction(async (scoped) => {
-            const linked = await accountDoors.userByGoogle(scoped, profile.subject)
+            const linked = await method.find(scoped, profile.subject)
             const byEmail = linked === null ? await accountDoors.userByEmail(scoped, address) : undefined
-            const id = linked ?? byEmail?.id ?? (await this.createFor(scoped, address, verified, now))
+            const id = linked ?? byEmail?.id ?? (await this.createFor(scoped, address, verified, now, method.rejected))
             const identityData = {
                 sub: profile.subject,
                 email: address,
@@ -80,13 +128,12 @@ export class IdentityAuthenticatorService implements AuthAuthenticator {
                 picture: profile.picture,
                 email_verified: true,
             }
-            await accountDoors.linkGoogle(scoped, id, profile.subject, JSON.stringify(identityData), now)
+            await method.link(scoped, id, profile.subject, JSON.stringify(identityData), now)
             await accountDoors.touchUser(scoped, id, now, true, JSON.stringify(profileKeysOf(verified)))
             return id
         })
         const account = await accountDoors.userById(this.entityManager, userId)
-        if (account?.email === undefined || account.email === null)
-            throw new PassportError({ code: PassportErrorCode.GoogleRejected })
+        if (account?.email === undefined || account.email === null) throw new PassportError({ code: method.rejected })
         if (account.disabled) throw new IdentityError({ code: IdentityErrorCode.AccountDisabled })
         const name = fullNameOf(account.meta)
         return { userId: account.id, email: account.email, ...(name === undefined ? {} : { name }) }
@@ -97,6 +144,7 @@ export class IdentityAuthenticatorService implements AuthAuthenticator {
         address: string,
         profile: VerifiedProfile,
         now: Date,
+        rejected: PassportErrorCode,
     ): Promise<string> {
         const id = this.ids.next()
         const created = await accountDoors.createUser(scoped, {
@@ -107,7 +155,7 @@ export class IdentityAuthenticatorService implements AuthAuthenticator {
             meta: JSON.stringify(profileKeysOf(profile)),
             now,
         })
-        if (created === undefined) throw new PassportError({ code: PassportErrorCode.GoogleRejected })
+        if (created === undefined) throw new PassportError({ code: rejected })
         this.logger.info(IdentitySignInLogEvent.AccountCreated, { userId: created })
         return created
     }

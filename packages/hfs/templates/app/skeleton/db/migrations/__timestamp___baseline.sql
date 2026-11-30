@@ -89,6 +89,8 @@ create policy identity_attempts_app_be_all on public.identity_attempts
 
 {{> app/auth-doors.sql.partial}}
 
+{{> app/auth-provider-doors.sql.partial}}
+
 -- The single-use links that confirm a mailbox or reset a password (the email doors of sign-in): only the sha256 of the token is
 -- stored, a spent link stays marked used, and a new link of the same purpose ends the older ones.
 create table public.identity_email_tokens (
