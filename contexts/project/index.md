@@ -295,7 +295,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · How each one behaves · Size · States · Owner split · Rules
 - [ui/components/page-header.md](../ui/components/page-header.md) · 8 KB — Contract: Page, Section.
   - sections: Job · Choose · Variants · Size · States · Owner split · One start edge: band and body share the cap (MEASURE-8) · Rules
-- [ui/components/pane-grid.md](../ui/components/pane-grid.md) · 14 KB — Contract: PaneGrid.
+- [ui/components/pane-grid.md](../ui/components/pane-grid.md) · 15 KB — Contract: PaneGrid.
   - sections: Job · Choose · Variants · Size · States · Owner split · Pane content cap (MEASURE-9, the workspace form of MEASURE-8) · Scroll law · The grid owns scroll and height · The shared head row (layout B) · Pane footer · Drawer opener · Rules · Pane head slot · Stacked panes grow with their content (PANE-GRID-STACKED) · A pane grid from a server component
 - [ui/components/pdf.md](../ui/components/pdf.md) · 3 KB — Contract: PDF.
   - sections: Job · Where it lives · API · Look
