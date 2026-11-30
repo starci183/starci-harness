@@ -472,6 +472,43 @@ test('up with a declared baseline starts the database service alone, adopts it, 
   assert.equal(only.calls.filter((call) => call.background).length, 0, 'no process starts under --only');
 });
 
+test('a service declared after: migrate starts once the database is migrated and the always runners ran, before the seed levels, so an empty database comes up in one run', async (t) => {
+  const block = BLOCK
+    .replace('services: [{name: db, wait: healthy}]', 'services: [{name: db, wait: healthy}, {name: cdc, wait: healthy, after: migrate}, {name: mail, wait: healthy}]')
+    .replace('seed: [{name: owner, argv: [node, seed.mjs], files: [JWT_KEY]}]', 'seed: [{name: owner, argv: [node, seed.mjs], files: [JWT_KEY]}, {name: migrate-typeorm, argv: [node, typeorm.mjs], mode: always}]');
+  const root = app(t, { block });
+  fs.mkdirSync(path.join(root, '.starcistacks', 'seeds', 'sql'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.starcistacks/seeds/seeds.yaml'), 'schema: starci/seeds@1\nentries:\n  - {id: plans, kind: sql, path: sql/010-plans.sql, target: primary, mode: upsert}\n');
+  fs.writeFileSync(path.join(root, '.starcistacks/seeds/sql/010-plans.sql'), "insert into plans values ('free') on conflict do nothing;\n");
+  const dry = host(root);
+  assert.equal(await run(root, ['up', '--env', 'dev'], dry), 0, dry.err.join(''));
+  const plan = dry.out.join('');
+  assert.match(plan, /plan services: compose up -d --build db \(wait healthy\), mail \(wait healthy\) /u, 'the early services leave the after-migrate one out');
+  assert.ok(plan.indexOf('then starci app db migrate') < plan.indexOf('plan service after migrate: compose up -d --build cdc'), 'the plan names it after the migrate');
+  const h = host(root);
+  let migrated = -1;
+  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], h, { migrate: async () => { migrated = h.calls.length; return 0; } }), 0, h.err.join(''));
+  const steps = h.calls.map((call) => call.args.join(' '));
+  const mail = steps.findIndex((step) => step.endsWith('up -d --build mail'));
+  const runner = steps.findIndex((step) => step.includes('typeorm.mjs'));
+  const cdc = steps.findIndex((step) => step.endsWith('up -d --build cdc'));
+  const level = steps.findIndex((step) => step.includes('create table if not exists public.starci_seed_receipts'));
+  assert.ok(mail >= 0 && mail < migrated, `the other services start before the migrate (mail ${String(mail)}, migrate ${String(migrated)})`);
+  assert.ok(runner >= migrated && cdc > runner && level > cdc, `migrate ${String(migrated)} < always runner ${String(runner)} < cdc ${String(cdc)} < seed levels ${String(level)}`);
+  assert.ok(steps.some((step) => step.includes('inspect') && step.includes('cdc')) || /service cdc/u.test(h.out.join('')), 'its health is waited for');
+  // An already migrated database runs the same order: the migrate is a no-op and the service starts after it.
+  const again = host(root);
+  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], again), 0, again.err.join(''));
+  assert.ok(again.calls.some((call) => call.args.join(' ').endsWith('up -d --build cdc')));
+});
+
+test('after is judged: migrate only, and never on the database service', () => {
+  const judged = (services: unknown[]): string => normalizeLocal({ ports: { db: 54322 }, services, database: { service: 'db', port: 'db', urlEnv: 'PRIMARY_DB_URL', password: { member: 'db', key: 'OWNER_PASSWORD' }, adminPassword: { member: 'db', key: 'ADMIN_PASSWORD' } } }, { project: 'demo', env: 'dev' }).problems.map((item) => `${item.at}: ${item.message}`).join('\n');
+  assert.match(judged([{ name: 'db', wait: 'healthy' }, { name: 'cdc', wait: 'healthy', after: 'ready' }]), /services\[1\]\.after: must be migrate/u);
+  assert.match(judged([{ name: 'db', wait: 'healthy', after: 'migrate' }]), /database\.service: must start before the migrations/u);
+  assert.doesNotMatch(judged([{ name: 'db', wait: 'healthy' }, { name: 'cdc', wait: 'healthy', after: 'migrate' }]), /after|database\.service/u);
+});
+
 const SERVED = BLOCK.replace(
   '        - {name: api, argv: [node, api.mjs], port: api, files: [JWT_KEY], env: {PORT: "${port.api}"}}',
   '        - {name: api, argv: [node, --watch, api.mjs], port: api, files: [JWT_KEY], env: {PORT: "${port.api}"}, health: {url: "http://localhost:${port.api}/health/live"}, serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/api.js], cwd: be}}',
