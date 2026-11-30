@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.2 - 2026-11-30
+
+- Changed (h-grammar-full-white): rule docs, `why` messages and the grammar-laws knowledge speak of the one white ground (the page body, panes) instead of the pink well; no rule's behaviour changed.
+
 ## 0.64.1 - 2026-11-28
 
 - Added (owner 2026-11-28 "phông chữ label lúc nhỏ lúc to"): `starci-grammar/type-nesting` (`FE_TYPE_NESTING`, law TYPE-NESTING), at error. It refuses a `Text` with a literal `reading.body`, `reading.title` or `lead` role inside a `Section`, `SurfaceCard`, `Accordion` or `Disclosure` (the reading sizes are the page's own narration), and a headed block whose literal `headingLevel` is not deeper than the block around it. The static half of DNA-COMMON-TYPE-NESTED-NOT-LARGER and DNA-COMMON-TYPE-LEAD-PAGE-ONLY; docs `docs/type-nesting.md`.
