@@ -95,7 +95,7 @@ shared; a machine hosts one or more roles, at least one.
 | --- | --- |
 | `app-host` | runs the app stacks; `engine: swarm` (built), `k3s` declared for a later train |
 | `starci` | `embed` (the embedding model behind its gate), `buildkit` (off; rootless, lane t190-buildkit), `sonar` (off), `registry` (off) |
-| `monitor` | `prometheus`, `grafana`, `loki`, `alertmanager`, `exporters`, `portainer` |
+| `monitor` | `prometheus`, `grafana`, `loki`, `alertmanager`, `exporters`, `portainer`, `bot` (off), `jenkins` (off; the shared Jenkins of [project/monitoring.md](../project/monitoring.md) "Jenkins") |
 | `edge` | `traefik` |
 | `dev` | `orca`, `docker` (the machine `local` only) |
 
