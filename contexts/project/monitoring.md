@@ -277,8 +277,11 @@ its own metrics. The app block has no Consul field.
 ## Jenkins
 
 Jenkins is off by default. Turned on, it is one controller for every app of the server: a CI that runs on the owner's own server when the
-hosted CI cannot. A server's file turns it on with `monitor: {components: {jenkins: true}}`; `--with jenkins` turns it on for one run. It
-requires no other component.
+hosted CI cannot. A server's file turns it on with `monitor: {components: {jenkins: true}}`; `--with jenkins` turns it on for one run. A
+machine of config.yaml, which has no server file, turns it on with the role service `monitor.jenkins`
+(`starci vps set <name> --roles +monitor.jenkins`, [harness/host.md](../harness/host.md) "Roles"): `host up --host <name>` then deploys it
+with the rest of the stack, and without the role its next run prunes a Jenkins that `--with` started (the volume stays). It requires no
+other component.
 
 - **Configured as code.** The configuration-as-code plugin reads `ops/vps/monitor/jenkins/jenkins.yaml` at every start, so the file wins
   over a change made in the UI: the setup wizard off, one local user `admin`, sign-up and anonymous read off, the TCP agent port closed,

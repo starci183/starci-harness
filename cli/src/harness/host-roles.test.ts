@@ -54,7 +54,7 @@ void test("ops/host-roles.yaml loads: the four roles of the owner's words and de
     assert.equal(catalog.roles["app-host"]?.engine, "swarm")
     assert.deepEqual(catalog.roles["app-host"].engines, { swarm: "built", k3s: "declared" })
     assert.deepEqual(Object.keys(catalog.roles.starci?.services ?? {}), ["embed", "buildkit", "sonar", "registry"])
-    assert.deepEqual(Object.keys(catalog.roles.monitor?.services ?? {}), ["prometheus", "grafana", "loki", "alertmanager", "bot", "exporters", "portainer"])
+    assert.deepEqual(Object.keys(catalog.roles.monitor?.services ?? {}), ["prometheus", "grafana", "loki", "alertmanager", "bot", "jenkins", "exporters", "portainer"])
     assert.deepEqual(Object.keys(catalog.roles.edge?.services ?? {}), ["traefik"])
     const text = readFileSync(join(opsDir, "host-roles.yaml"), "utf8")
     assert.doesNotMatch(text.replaceAll("127.0.0.1", "loopback"), /\b(?:\d{1,3}\.){3}\d{1,3}\b/u, "no machine address in the pushed catalog (loopback only)")
@@ -332,7 +332,7 @@ void test("requireHostServices reads no host state for an app that declares no h
     assert.deepEqual(requireHostServices(dir, "production").map((verdict) => verdict.state), ["unjudged"], "declared, yet unjudgeable on a host with no harness home")
 })
 
-void test("the remote catalog of monitor services covers the default monitoring components exactly once", () => {
+void test("the remote catalog of monitor services covers the default monitoring components exactly once, and an optional one only in a service that is off by default", () => {
     const policy = loadVpsPolicy(opsDir)
     const components = loadMonitorComponents(policy, opsDir)
     const listed = serviceIds(catalog).flatMap((id) => {
@@ -341,7 +341,15 @@ void test("the remote catalog of monitor services covers the default monitoring 
     })
     // `alert-bots` (the monitor bot) is a default too: on wherever an app has a bot ready
     const defaults = Object.entries(components).filter(([, component]) => component.default !== false).map(([name]) => name)
-    assert.deepEqual([...listed].sort((a, b) => a.localeCompare(b)), [...defaults].sort((a, b) => a.localeCompare(b)))
+    assert.deepEqual(listed.filter((name) => defaults.includes(name)).sort((a, b) => a.localeCompare(b)), [...defaults].sort((a, b) => a.localeCompare(b)))
+    // An optional component (the shared Jenkins) is a role service only so a machine can keep it on (+monitor.jenkins); it never rides a default one.
+    for (const id of serviceIds(catalog)) {
+        const placement = placementOf(catalog, id, "remote")
+        if (placement?.via !== "vps-monitor" || placement.components.every((name) => defaults.includes(name))) continue
+        const [role = "", service = ""] = id.split(".")
+        assert.equal(catalog.roles[role]?.services[service]?.default, false, `${id} holds an optional component, so it is off by default`)
+    }
+    assert.deepEqual(listed.filter((name) => !defaults.includes(name)), ["jenkins"])
     assert.equal(new Set(listed).size, listed.length)
     const unused: HostRoles = catalog
     assert.ok(unused.waitSeconds > 0)
