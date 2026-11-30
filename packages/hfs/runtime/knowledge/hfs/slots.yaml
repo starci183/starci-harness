@@ -1125,6 +1125,18 @@ slots:
     tier: none
     tests: none
     since: 3.9.0
+  - id: app.db.pending
+    profiles: [app]
+    # A destructive migration whose readers still exist (project/edition.md "Resetting the chain to one baseline", step 5): one kebab-named
+    # file per pending drop, never applied by `starci app db migrate` and judged by no migration rule until it enters db/migrations as a
+    # `<ts14>_contract_<name>.sql` stamped after the newest migration, once the previous release no longer reads its targets (R259).
+    path: "db/pending/<name>.sql"
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    since: 6.17.27
+    rules: [LITE_DB_MIGRATION]
   - id: app.db.image
     profiles: [app]
     # The managed image of the db service (templates/app/db-image): FROM

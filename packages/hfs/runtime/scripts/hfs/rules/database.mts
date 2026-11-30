@@ -7,7 +7,7 @@ import { attachDoStatements, migrationSetPolicyFindings, sqlAnalysis } from './d
 import { migrationSetDefinerFindings } from './database-plpgsql.mjs';
 import { databaseAccessFindings } from './database-access.mjs';
 import { migrationSetKeyFindings } from './database-keys.mjs';
-import { BOOTSTRAP_FILE, DB_DIR, DB_MIGRATION_SHAPE, isActiveMigration, LITE_DB_MIGRATION, MIGRATIONS_ARCHIVE_DIR, MIGRATIONS_DIR } from './database-constants.mjs';
+import { BOOTSTRAP_FILE, DB_DIR, DB_MIGRATION_SHAPE, isActiveMigration, isPendingMigration, LITE_DB_MIGRATION, MIGRATIONS_ARCHIVE_DIR, MIGRATIONS_DIR } from './database-constants.mjs';
 import { isSeedFile } from './seeds.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { eachInOrder } from '../../lib/in-order.mjs';
@@ -37,7 +37,8 @@ const APP_SCHEMAS = new Set(['public']);
 
 /**
  * LITE_DB_MIGRATION: an app's schema lives only under db/: no supabase/ tree and no SQL file outside db/ but its seed data (the seed
- * levels of .starcistacks/, judged by R375), and every SQL file under db/ is a migration, the archive, the bootstrap or nothing.
+ * levels of .starcistacks/, judged by R375), and every SQL file under db/ is a migration, the archive, the bootstrap, a pending contract file
+ * (`db/pending/<kebab>.sql`, slot app.db.pending: a drop whose readers still exist, never applied) or nothing.
  */
 export function liteDbPathFindings(files: string[]) {
   const findings = [];
@@ -48,7 +49,7 @@ export function liteDbPathFindings(files: string[]) {
     }
     if (!file.endsWith('.sql') || isSeedFile(file)) continue;
     if (!file.startsWith(`${DB_DIR}/`)) findings.push(found(LITE_DB_MIGRATION, file, `${file} is SQL outside ${DB_DIR}/; a schema change is one ${MIGRATIONS_DIR}/<ts14>_<kebab>.sql`, {}));
-    else if (!isActiveMigration(file) && !file.startsWith(`${MIGRATIONS_ARCHIVE_DIR}/`) && file !== BOOTSTRAP_FILE) findings.push(found(LITE_DB_MIGRATION, file, `${file} is SQL under ${DB_DIR}/ that is no migration, archive or bootstrap; seed data is an entry of a seed level, .starcistacks/seeds/sql/ or .starcistacks/<env>/seeds/sql/ (starci app codemod seeds-layout moves it)`, {}));
+    else if (!isActiveMigration(file) && !file.startsWith(`${MIGRATIONS_ARCHIVE_DIR}/`) && file !== BOOTSTRAP_FILE && !isPendingMigration(file)) findings.push(found(LITE_DB_MIGRATION, file, `${file} is SQL under ${DB_DIR}/ that is no migration, archive, bootstrap or pending contract file (db/pending/<kebab>.sql); seed data is an entry of a seed level, .starcistacks/seeds/sql/ or .starcistacks/<env>/seeds/sql/ (starci app codemod seeds-layout moves it)`, {}));
   }
   return findings;
 }

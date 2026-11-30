@@ -26,6 +26,13 @@ export const DB_DIR = 'db';
 export const MIGRATIONS_DIR = `${DB_DIR}/migrations`;
 /** The migrations retired at a baseline cutover (slot app.db.migrations.archive): never applied, never judged by L02-L08. */
 export const MIGRATIONS_ARCHIVE_DIR = `${MIGRATIONS_DIR}/archive`;
+/**
+ * A destructive migration whose readers still exist, kept until it may enter the chain (slot app.db.pending): `db/pending/<kebab>.sql`, never applied
+ * and never judged by the migration rules; it enters db/migrations as a `<ts14>_contract_<kebab>.sql` stamped after the newest migration.
+ */
+export const PENDING_DIR = `${DB_DIR}/pending`;
+/** True for a pending contract file of slot app.db.pending. */
+export const isPendingMigration = (file: string) => /^db\/pending\/[a-z0-9]+(?:-[a-z0-9]+)*\.sql$/.test(file);
 /** True for a migration `starci app db migrate` applies: a path under db/migrations/ outside the archive. */
 export const isActiveMigration = (file: string) => file.startsWith(`${MIGRATIONS_DIR}/`) && !file.startsWith(`${MIGRATIONS_ARCHIVE_DIR}/`);
 /** The shared SQL seed `db baseline --squash --seed-tables` writes the reference rows to, an entry of the shared seed level (R375). */

@@ -9,8 +9,8 @@ import { eachInOrder, findInOrder } from '../../lib/in-order.mjs';
 import { sameText } from '../../lib/same-text.mjs';
 import { found, readJson, readText } from './read.mjs';
 import { DB_DESTRUCTIVE_RULING_UNPROVEN, DB_MIGRATION_DESTRUCTIVE, DB_MIGRATION_SHAPE, isActiveMigration, MIGRATIONS_ARCHIVE_DIR, MIGRATIONS_DIR } from './database-constants.mjs';
-import { baselineResetFindings, resetPending } from './database-reset.mjs';
-import type { BaselineReset } from './database-reset.mjs';
+import { baselineResetFindings, migrationUnits, resetChainFiles, resetPending, resetSourceFindings } from './database-reset.mjs';
+import type { BaselineReset, MigrationUnit } from './database-reset.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTypescript } from '../../lib/package-at.mjs';
@@ -177,6 +177,12 @@ export async function migrationShapeFindings({ repoRoot, migrations, archived = 
   const pendingReset = baseSha !== null && reset !== null && resetPending(reset, baseFiles);
   if (pendingReset) for (const file of [...baseFiles, ...headFiles].filter(isActiveMigration)) retired.add(file.slice(prefix.length));
   if (reset !== null) findings.push(...baselineResetFindings({ migrations, read: (file: string) => readText(repoRoot, file), reset, baseFiles: baseSha ? baseFiles : [] }));
+  // A pending reset's baseline reproduces the whole active chain of the base, each file one source, unchanged and in stamp order.
+  if (pendingReset && migrations.includes(reset.baseline)) {
+    const chain = new Map<string, string | null>();
+    await eachInOrder(resetChainFiles(baseFiles), async (file: string) => { chain.set(file, await baseFileText(git, repoRoot, baseSha.sha, file)); });
+    findings.push(...resetSourceFindings({ reset, text: readText(repoRoot, reset.baseline) ?? '', chain }));
+  }
   const restamps = await verifiedRestamps(local, baseSha ? baseFiles : headFiles, repoRoot, git, baseSha?.sha ?? 'HEAD');
   for (const restamp of restamps) retired.add(restamp.source);
   const history = migrationHistory(headFiles, retired, new Set(local.map((entry: Parsed) => entry.name)));
@@ -495,19 +501,21 @@ const referencesObject = (scopes: Parsed, object: Parsed) => scopes.some(({ name
     : (object.kind === 'constraint' ? constraints : names).has(object.leaf)
       && (!['column', 'constraint'].includes(object.kind) || !object.table || (tables ?? names).has(object.table))));
 
-function destructiveObjectFinding(file: string, object: Parsed, contract: Parsed, references: Parsed, replacement?: { creator: string; lost: ReadonlySet<string> }) {
+function destructiveObjectFinding(unit: MigrationUnit, object: Parsed, contract: Parsed, references: Parsed, replacement?: { creator: string; lost: ReadonlySet<string> }) {
+  const file = unit.file;
+  const at = unitAt(unit, object.line);
   const reference = references.find(({ scopes }: { scopes: Parsed }) => referencesObject(scopes, object));
   if (contract && !reference) return null;
   if (contract && replacement) {
     // The table is created anew by a later migration that says so: a reference is judged against the new definition, and only a column the new shape lacks is a read of the dropped one.
     const column = [...replacement.lost].find((name) => references.some(({ scopes }: { scopes: Parsed }) => scopes.some((scope: Parsed) => referencesObject([scope], object) && scope.names.has(name))));
     const reader = column === undefined ? undefined : references.find(({ scopes }: { scopes: Parsed }) => scopes.some((scope: Parsed) => referencesObject([scope], object) && scope.names.has(column)));
-    if (reader === undefined) return { ...found(DB_MIGRATION_DESTRUCTIVE, file, `${file}:${object.line} drops ${object.name}, which ${replacement.creator} creates anew (replaces: ${object.leaf}); the rows of the old table are lost by intent`, { line: object.line, object: object.name, replacedBy: replacement.creator }), level: 'info' };
-    return found(DB_MIGRATION_DESTRUCTIVE, file, `${file}:${object.line} drops ${object.name}, replaced by ${replacement.creator}, but ${reader.file} still reads column ${column}, which the new ${object.leaf} lacks`, { line: object.line, object: object.name, reference: reader.file, column });
+    if (reader === undefined) return { ...found(DB_MIGRATION_DESTRUCTIVE, file, `${at} drops ${object.name}, which ${replacement.creator} creates anew (replaces: ${object.leaf}); the rows of the old table are lost by intent`, { line: object.line, object: object.name, replacedBy: replacement.creator }), level: 'info' };
+    return found(DB_MIGRATION_DESTRUCTIVE, file, `${at} drops ${object.name}, replaced by ${replacement.creator}, but ${reader.file} still reads column ${column}, which the new ${object.leaf} lacks`, { line: object.line, object: object.name, reference: reader.file, column });
   }
   const reason = reference && contract ? `${reference.file} still references this object; remove the reference before the contract migration${object.kind === 'table' ? `, or, when a later migration creates ${object.leaf} anew, mark that migration with the comment line "-- replaces: ${object.leaf}"` : ''}`
     : 'use a *_contract_* migration after the application stops using this object';
-  return found(DB_MIGRATION_DESTRUCTIVE, file, `${file}:${object.line} destructively changes ${object.name}; ${reason}`,
+  return found(DB_MIGRATION_DESTRUCTIVE, file, `${at} destructively changes ${object.name}; ${reason}`,
     { line: object.line, object: object.name, ...(reference ? { reference: reference.file } : {}) });
 }
 
@@ -605,26 +613,30 @@ interface Replacement { creator: string; lost: ReadonlySet<string> }
  * `create table X` under the marker `-- replaces: X`. The marker is explicit; a marker with no earlier drop, no create, or a create that
  * does not sort after the drop is reported by `replacementProblems`.
  */
-function replacementsOf(repoRoot: string, migrations: readonly string[]): { byDrop: Map<string, Map<string, Replacement>>; problems: Array<{ file: string; message: string }> } {
-  const texts = new Map(migrations.map((file) => [file, readText(repoRoot, file) ?? ''] as [string, string]));
+function replacementsOf(units: readonly MigrationUnit[]): { byDrop: Map<string, Map<string, Replacement>>; problems: Array<{ file: string; message: string }> } {
   const byDrop = new Map<string, Map<string, Replacement>>();
   const problems: Array<{ file: string; message: string }> = [];
-  migrations.forEach((creator, index) => {
-    const text = texts.get(creator) as string;
-    for (const leaf of replacesMarkers(text)) {
-      const creates = (databaseSqlStatements(databaseExecutableTokens(text)) as Parsed[]).some((statement) => createdTables(statement).some((created) => created.leaf === leaf));
-      if (!creates) { problems.push({ file: creator, message: `${creator} says it replaces ${leaf} but creates no table ${leaf}` }); continue; }
-      const dropper = migrations.slice(0, index).filter((file) => migrationDestructiveObjects(texts.get(file) as string).some((object: Parsed) => object.kind === 'table' && object.leaf === leaf));
-      if (!dropper.length) { problems.push({ file: creator, message: `${creator} says it replaces ${leaf}, but no earlier migration drops ${leaf}: a replacement is a drop followed by a later create` }); continue; }
-      const before = migrations.slice(0, index).map((file) => texts.get(file) as string);
-      const old = tableColumns(before, leaf);
-      const fresh = tableColumns([text], leaf);
+  units.forEach((unit, index) => {
+    const creator = unit.name;
+    for (const leaf of replacesMarkers(unit.text)) {
+      const creates = (databaseSqlStatements(databaseExecutableTokens(unit.text)) as Parsed[]).some((statement) => createdTables(statement).some((created) => created.leaf === leaf));
+      if (!creates) { problems.push({ file: unit.file, message: `${creator} says it replaces ${leaf} but creates no table ${leaf}` }); continue; }
+      const dropper = units.slice(0, index).filter((earlier) => migrationDestructiveObjects(earlier.text).some((object: Parsed) => object.kind === 'table' && object.leaf === leaf));
+      if (!dropper.length) { problems.push({ file: unit.file, message: `${creator} says it replaces ${leaf}, but no earlier migration drops ${leaf}: a replacement is a drop followed by a later create` }); continue; }
+      const old = tableColumns(units.slice(0, index).map((earlier) => earlier.text), leaf);
+      const fresh = tableColumns([unit.text], leaf);
       const lost = new Set([...old].filter((column) => !fresh.has(column)));
-      for (const file of dropper) byDrop.set(file, new Map([...(byDrop.get(file) ?? []), [leaf, { creator, lost }]]));
+      for (const { name } of dropper) byDrop.set(name, new Map([...(byDrop.get(name) ?? []), [leaf, { creator, lost }]]));
     }
   });
   return { byDrop, problems };
 }
+
+/** The destructive objects of one unit, each at its line in the unit's file. */
+const unitDestructiveObjects = (unit: MigrationUnit) => migrationDestructiveObjects(unit.text).map((object: Parsed) => ({ ...object, line: object.line + unit.offset }));
+
+/** Where a finding points: `<file>:<line>`, and the migration a reset baseline's source reproduces when the unit is one. */
+const unitAt = (unit: MigrationUnit, line: number) => (unit.name === unit.file ? `${unit.file}:${line}` : `${unit.file}:${line} (source ${unit.name.slice(MIGRATIONS_DIR.length + 1)})`);
 
 const CONTRACT_MIGRATION = /_contract_[a-z0-9]+(?:[-_][a-z0-9]+)*\.sql$/;
 
@@ -642,25 +654,26 @@ function destructiveRulings(repoRoot: string): Map<string, ReadonlySet<string>> 
 }
 
 /** A listed object is accepted while no be/src source references it; a reference makes the entry unproven. */
-function ruledObjectFinding(file: string, object: Parsed, references: Parsed) {
+function ruledObjectFinding(unit: MigrationUnit, object: Parsed, references: Parsed) {
   const reference = references.find(({ scopes }: { scopes: Parsed }) => referencesObject(scopes, object));
-  return reference ? found(DB_DESTRUCTIVE_RULING_UNPROVEN, file, `${file}:${object.line} destroys ${object.name} under hfs.json db.destructiveRulings, but ${reference.file} still references it; the entry holds only while its targets are unreferenced`,
+  return reference ? found(DB_DESTRUCTIVE_RULING_UNPROVEN, unit.file, `${unitAt(unit, object.line)} destroys ${object.name} under hfs.json db.destructiveRulings, but ${reference.file} still references it; the entry holds only while its targets are unreferenced`,
     { line: object.line, object: object.name, reference: reference.file }) : null;
 }
 
-function destructiveFileFindings(file: string, text: string, references: Parsed, ruled: ReadonlySet<string> = new Set(), replaced: Map<string, Replacement> = new Map()) {
-  const contract = CONTRACT_MIGRATION.test(file);
+/** The destructive findings of one unit: a contract unit (by the migration it stands for) is judged by its references, any other by its rulings or as a blocker. */
+function destructiveUnitFindings(unit: MigrationUnit, references: Parsed, ruled: ReadonlySet<string> = new Set(), replaced: Map<string, Replacement> = new Map()) {
+  const contract = CONTRACT_MIGRATION.test(unit.name);
   const seen = new Set();
-  const objects = migrationDestructiveObjects(text);
+  const objects = unitDestructiveObjects(unit);
   const findings = objects.flatMap((object) => {
     const key = `${object.line}:${object.kind}:${object.name}`;
     if (seen.has(key)) return [];
     seen.add(key);
-    const finding = !contract && ruled.has(object.name) ? ruledObjectFinding(file, object, references) : destructiveObjectFinding(file, object, contract, references, object.kind === 'table' ? replaced.get(object.leaf) : undefined);
+    const finding = !contract && ruled.has(object.name) ? ruledObjectFinding(unit, object, references) : destructiveObjectFinding(unit, object, contract, references, object.kind === 'table' ? replaced.get(object.leaf) : undefined);
     return finding ? [finding] : [];
   });
   for (const name of ruled) {
-    if (!objects.some((object) => object.name === name)) findings.push(found(DB_DESTRUCTIVE_RULING_UNPROVEN, file, `hfs.json db.destructiveRulings names ${name} for ${file}, which the migration does not destroy; an entry names exactly the objects its migration destroys`, { object: name }));
+    if (!objects.some((object) => object.name === name)) findings.push(found(DB_DESTRUCTIVE_RULING_UNPROVEN, unit.file, `hfs.json db.destructiveRulings names ${name} for ${unit.name}, which the migration does not destroy; an entry names exactly the objects its migration destroys`, { object: name }));
   }
   return findings;
 }
@@ -680,13 +693,14 @@ const RELEASE_TAG_GLOB = 'v*';
  */
 export async function contractReleaseFindings({ repoRoot, migrations, git }: { repoRoot: string; migrations: Parsed; git: Parsed }) {
   const rulings = destructiveRulings(repoRoot);
-  const contracts = migrations.filter((file: string) => CONTRACT_MIGRATION.test(file) || rulings.has(file));
+  // a declared reset baseline is judged by its sources: a contract source is a contract migration of the chain it reproduces
+  const contracts = migrationUnits(repoRoot, migrations, (file) => readText(repoRoot, file)).filter((unit) => CONTRACT_MIGRATION.test(unit.name) || rulings.has(unit.name));
   if (!contracts.length) return [];
   const previous = await runGit(git, repoRoot, ['previous-release', RELEASE_TAG_GLOB]);
   const release = previous.stdout.trim();
   if (!previous.ok || !release) return [];
   const known = new Set(await migrationFilesAt(git, repoRoot, release));
-  const fresh = contracts.filter((file: string) => !known.has(file));
+  const fresh = contracts.filter((unit) => !known.has(unit.name));
   if (!fresh.length) return [];
   const listing = await runGit(git, repoRoot, ['ls-tree', '-r', '--name-only', '-z', release, '--', 'be/src']);
   const sources = listing.ok ? listing.stdout.split('\0').filter((file) => BE_SQL_SOURCE.test(file)) : [];
@@ -697,34 +711,33 @@ export async function contractReleaseFindings({ repoRoot, migrations, git }: { r
   await eachInOrder(sources, async (file: string) => {
     references.push({ file, scopes: sourceNameScopes(ts, await baseFileText(git, repoRoot, release, file) ?? '', file) });
   });
-  return fresh.flatMap((file: string) => {
-    const text = readText(repoRoot, file);
-    if (text === null) return [];
+  return fresh.flatMap((unit): Parsed[] => {
     // a listed migration is judged here for its listed objects only: its other objects are refused at HEAD already
-    const ruled = CONTRACT_MIGRATION.test(file) ? undefined : rulings.get(file);
-    return migrationDestructiveObjects(text).filter((object: Parsed) => ruled === undefined || ruled.has(object.name)).flatMap((object: Parsed) => {
+    const ruled = CONTRACT_MIGRATION.test(unit.name) ? undefined : rulings.get(unit.name);
+    return unitDestructiveObjects(unit).filter((object: Parsed) => ruled === undefined || ruled.has(object.name)).flatMap((object: Parsed) => {
       const reference = references.find(({ scopes }: { scopes: Parsed }) => referencesObject(scopes, object));
-      return reference ? [found(ruled === undefined ? DB_MIGRATION_DESTRUCTIVE : DB_DESTRUCTIVE_RULING_UNPROVEN, file, `${file}:${object.line} destroys ${object.name}, which the previous release ${release} still references in ${reference.file}; the contract migration runs right after the accept while that release is the rollback target: ship the code change in one release and this contract migration in the next`,
+      return reference ? [found(ruled === undefined ? DB_MIGRATION_DESTRUCTIVE : DB_DESTRUCTIVE_RULING_UNPROVEN, unit.file, `${unitAt(unit, object.line)} destroys ${object.name}, which the previous release ${release} still references in ${reference.file}; the contract migration runs right after the accept while that release is the rollback target: ship the code change in one release and this contract migration in the next`,
         { line: object.line, object: object.name, release, reference: reference.file })] : [];
     });
   });
 }
 
-/** Destructive changes require a contract migration and no remaining SQL/entity reference in be/src. */
+/**
+ * Destructive changes require a contract migration and no remaining SQL/entity reference in be/src. A declared reset baseline is judged as
+ * the chain it reproduces (migrationUnits): each source as the migration it names, so its contract sources keep the proof a contract gets.
+ */
 export function destructiveMigrationFindings({ repoRoot, migrations, files }: { repoRoot: string; migrations: Parsed; files: string[] }) {
-  const sources = files.filter((file: string) => /^be\/src\/.+\.(?:sql|entity)\.[cm]?tsx?$/.test(file));
+  const sources = files.filter((file: string) => BE_SQL_SOURCE.test(file));
   const ts = sources.length ? loadTypescript(repoRoot, HERE) : null;
   if (sources.length && !ts) return [found(DB_MIGRATION_DESTRUCTIVE, 'hfs.json', 'destructive migration checks require the TypeScript parser to read be/src references')];
   const references = ts ? sources.map((file: string) => ({ file, scopes: sourceNameScopes(ts, readText(repoRoot, file) ?? '', file) })) : [];
   const rulings = destructiveRulings(repoRoot);
-  const ordered = [...migrations].sort();
-  const replacements = replacementsOf(repoRoot, ordered);
-  const findings = [...replacements.problems.map((problem) => found(DB_MIGRATION_DESTRUCTIVE, problem.file, problem.message, {})), ...migrations.flatMap((file: string) => {
-    const text = readText(repoRoot, file);
-    return text === null ? [] : destructiveFileFindings(file, text, references, rulings.get(file), replacements.byDrop.get(file));
-  })];
+  const units = migrationUnits(repoRoot, [...migrations].sort(), (file) => readText(repoRoot, file));
+  const replacements = replacementsOf(units);
+  const findings: Parsed[] = [...replacements.problems.map((problem) => found(DB_MIGRATION_DESTRUCTIVE, problem.file, problem.message, {})),
+    ...units.flatMap((unit) => destructiveUnitFindings(unit, references, rulings.get(unit.name), replacements.byDrop.get(unit.name)))];
   for (const migration of rulings.keys()) {
-    if (!migrations.includes(migration)) findings.push(found(DB_DESTRUCTIVE_RULING_UNPROVEN, 'hfs.json', `hfs.json db.destructiveRulings names ${migration}, which is no active migration; an entry names the exact file it covers`, { migration }));
+    if (!units.some((unit) => unit.name === migration)) findings.push(found(DB_DESTRUCTIVE_RULING_UNPROVEN, 'hfs.json', `hfs.json db.destructiveRulings names ${migration}, which is no active migration; an entry names the exact file it covers`, { migration }));
   }
   return findings;
 }

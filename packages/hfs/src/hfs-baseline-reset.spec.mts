@@ -20,8 +20,10 @@ const OLD_FIRST = 'db/migrations/20260101120000_first.sql';
 const OLD_SECOND = 'db/migrations/20260102120000_second.sql';
 const ARCHIVED = 'db/migrations/archive/20250101120000_ancient.sql';
 const BASELINE = 'db/migrations/20261106000000_baseline.sql';
-const BASELINE_SQL = '-- starci:baseline-reset demo-reset-2026-11-05\ncreate table public.items (id uuid primary key);\nalter table public.items enable row level security;\n';
 const OLD_SQL = 'create table public.old (id uuid primary key);\n';
+const SECOND_SQL = 'create table public.items (id uuid primary key);\nalter table public.items enable row level security;\n';
+/** The reset baseline: the base chain concatenated, each file after its source line (edition.md "Resetting the chain to one baseline"). */
+const BASELINE_SQL = `-- starci:baseline-reset demo-reset-2026-11-05\n\n-- starci:baseline-source 20260101120000_first.sql\n${OLD_SQL}\n-- starci:baseline-source 20260102120000_second.sql\n${SECOND_SQL}`;
 const RESET = { baseline: BASELINE, ruling: 'demo-reset-2026-11-05', date: '2026-11-05', reason: 'a clean database keeps no data worth migrating' };
 
 type Git = (args: string[]) => { ok: boolean; stdout: string };
@@ -37,7 +39,7 @@ function history(base: Record<string, string>): Git {
 }
 
 const NONE = 'none';
-const BASE_CHAIN = { [OLD_FIRST]: OLD_SQL, [OLD_SECOND]: OLD_SQL, [ARCHIVED]: 'select 1;\n' };
+const BASE_CHAIN = { [OLD_FIRST]: OLD_SQL, [OLD_SECOND]: SECOND_SQL, [ARCHIVED]: 'select 1;\n' };
 
 function fixture(contents: Record<string, string>, reset: unknown = RESET): string {
   const declared = reset === NONE ? {} : { baselineReset: reset };
@@ -65,6 +67,28 @@ test('a declared reset accepts the removal of every older active and archived fi
   assert.deepEqual(await codes({ [BASELINE]: BASELINE_SQL }, BASE_CHAIN), []);
   const later = 'db/migrations/20261107000000_items-note.sql';
   assert.deepEqual(await codes({ [BASELINE]: BASELINE_SQL, [later]: 'alter table public.items add column note text;\n' }, BASE_CHAIN), [], 'a migration after the baseline appends as usual');
+});
+
+/** The DB_BASELINE_SHAPE messages of a pending reset whose baseline is `text`, over the base chain. */
+const sourceMessages = async (text: string) => {
+  const dir = fixture({ [BASELINE]: text });
+  return (await checkDatabase({ repoRoot: dir, files: [BASELINE], git: history(BASE_CHAIN) })).filter((finding) => finding.code === 'DB_BASELINE_SHAPE').map((finding) => String(finding.message));
+};
+const source = (name: string, text: string) => `-- starci:baseline-source ${name}\n${text}`;
+const HEADER = '-- starci:baseline-reset demo-reset-2026-11-05\n';
+
+test('a pending reset baseline reproduces the whole base chain: every file one source, unchanged and in stamp order', async () => {
+  const branchOnly = source('20260103120000_branch-only.sql', 'alter table public.items add column note text;\n');
+  assert.deepEqual(await sourceMessages(`${BASELINE_SQL}\n${branchOnly}`), [], 'a source the branch brought, absent from the base, is judged in full as a new migration');
+  const [missing] = await sourceMessages(`${HEADER}${source('20260101120000_first.sql', OLD_SQL)}`);
+  assert.match(String(missing), /20260102120000_second\.sql is an active migration on the base branch but no source of /u);
+  const [changed] = await sourceMessages(`${HEADER}${source('20260101120000_first.sql', `${OLD_SQL}select 2;\n`)}${source('20260102120000_second.sql', SECOND_SQL)}`);
+  assert.match(String(changed), /:2 reproduces db\/migrations\/20260101120000_first\.sql, but its text differs from that file on the base branch/u);
+  const [misordered] = await sourceMessages(`${HEADER}${source('20260102120000_second.sql', SECOND_SQL)}${source('20260101120000_first.sql', OLD_SQL)}`);
+  assert.match(String(misordered), /names 20260101120000_first\.sql after 20260102120000_second\.sql; the sources follow in stamp order/u);
+  const [late] = await sourceMessages(`${BASELINE_SQL}${source('20261106000000_baseline.sql', 'select 1;\n')}`);
+  assert.match(String(late), /names the source 20261106000000_baseline\.sql; a source line names a migration <ts14>_<name>\.sql stamped before the baseline/u);
+  assert.equal((await sourceMessages(`${HEADER}select 1;\n`)).length, 2, 'a baseline written fresh, with no source line, reproduces nothing of the base chain');
 });
 
 test('without the declaration deleting migrations already on the base branch is refused, as it always was', async () => {

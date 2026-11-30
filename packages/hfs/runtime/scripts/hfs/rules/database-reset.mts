@@ -3,9 +3,14 @@
 // is pending: the immutability checks (R213 removed/ordering, R257 archive immutability) accept the removal of every older active and
 // archived file, because the declared baseline is the new base chain. Once the baseline is on the base branch the declaration is spent and
 // every old rule applies to it like to any landed migration. Without the declaration nothing here runs and the old behaviour stays.
+// The baseline is the concatenation of the chain it replaces, each source after a `-- starci:baseline-source <ts14>_<name>.sql` line, so the
+// rules judge it as that chain: while the reset is pending every active migration of the base must be one source, unchanged and in stamp
+// order (resetSourceFindings); a source equal to its landed file keeps the landed treatment of database-landed.mts; and the destructive
+// rules judge each source as the migration it names (migrationUnits), so a contract source stays a contract migration.
 import { isPlainObject } from '../../../engine/plain-object.mjs';
-import { found } from './read.mjs';
-import { DB_BASELINE_SHAPE, DB_MIGRATION_SHAPE } from './database-constants.mjs';
+import { sameText } from '../../lib/same-text.mjs';
+import { found, readJson } from './read.mjs';
+import { DB_BASELINE_SHAPE, DB_MIGRATION_SHAPE, MIGRATIONS_DIR } from './database-constants.mjs';
 import type { Parsed } from './rule-types.mjs';
 
 /** The declaration: the one active baseline file, the id the app records for the reset, its date and why. */
@@ -74,4 +79,86 @@ export function baselineResetFindings({ migrations, read, reset, baseFiles }: { 
     else if ((/^db\/migrations\/(\d{14})_/.exec(file)?.[1] ?? '') <= stamp) findings.push(found(DB_MIGRATION_SHAPE, file, `${file} is stamped at or before the declared baseline ${reset.baseline}; a migration after a reset sorts after the baseline`));
   }
   return findings;
+}
+
+/** A source line of a reset baseline: `-- starci:baseline-source <ts14>_<name>.sql`, the migration the text after it reproduces. */
+const SOURCE_MARKER = /^\s*--\s*starci:baseline-source\s+(\S+)\s*$/;
+const SOURCE_NAME = /^(\d{14})_[a-z0-9][a-z0-9_-]*\.sql$/;
+/** A migration of the chain a reset replaces: a top-level `db/migrations/<name>.sql` (the archive is retired, not a source). */
+const CHAIN_FILE = /^db\/migrations\/[^/]+\.sql$/;
+
+/** One stretch of a reset baseline: the migration name it reproduces (null before the first source line), its source line, first and last line (1-based) and text. */
+export interface BaselineSegment { source: string | null; marker: number; first: number; last: number; text: string }
+
+/** The baseline cut at its source lines: the text before the first one (source null), then one segment per source line, each up to the next. */
+export function baselineSegments(text: string): BaselineSegment[] {
+  const lines = String(text ?? '').replace(/^\uFEFF/, '').split(/\r?\n/);
+  const segments: BaselineSegment[] = [];
+  let open = { source: null as string | null, marker: 0, first: 1, body: [] as string[] };
+  const close = (end: number) => segments.push({ source: open.source, marker: open.marker, first: open.first, last: end, text: open.body.join('\n') });
+  lines.forEach((line, index) => {
+    const marker = SOURCE_MARKER.exec(line);
+    if (!marker) { open.body.push(line); return; }
+    close(index);
+    open = { source: marker[1]!, marker: index + 1, first: index + 2, body: [] };
+  });
+  close(lines.length);
+  return segments;
+}
+
+/** The migration path a segment stands for: `db/migrations/<source>` for a well-formed source line, else null. */
+export const segmentMigration = (segment: BaselineSegment): string | null => (segment.source !== null && SOURCE_NAME.test(segment.source) ? `${MIGRATIONS_DIR}/${segment.source}` : null);
+
+/** The text of a file when it is the declared baseline carrying its ruling marker, else null. */
+export const declaredBaselineText = (reset: BaselineReset | null, file: string, text: string | null): string | null => (reset !== null && file === reset.baseline && text !== null && resetMarkers(text).includes(reset.ruling) ? text : null);
+
+/**
+ * The findings of a pending reset over its sources: each source line names a `<ts14>_<name>.sql` stamped before the baseline, the sources
+ * sort strictly by stamp, and every active migration of the base (`chain`: its file and its text there) is exactly one source whose text
+ * equals it. That is the proof the baseline adds nothing to the landed chain but the sources the branch brought (judged in full as new).
+ */
+export function resetSourceFindings({ reset, text, chain }: { reset: BaselineReset; text: string; chain: ReadonlyMap<string, string | null> }) {
+  const findings = [];
+  const stamp = BASELINE_FILE.exec(reset.baseline)?.[1] ?? '';
+  const seen = new Set<string>();
+  let previous = '';
+  for (const segment of baselineSegments(text).filter((entry) => entry.source !== null)) {
+    const at = { line: segment.marker };
+    const migration = segmentMigration(segment);
+    if (migration === null || (SOURCE_NAME.exec(segment.source!)?.[1] ?? '') >= stamp) {
+      findings.push(found(DB_BASELINE_SHAPE, reset.baseline, `${reset.baseline}:${segment.marker} names the source ${segment.source}; a source line names a migration <ts14>_<name>.sql stamped before the baseline`, at));
+      continue;
+    }
+    if (segment.source! <= previous) findings.push(found(DB_BASELINE_SHAPE, reset.baseline, `${reset.baseline}:${segment.marker} names ${segment.source} after ${previous}; the sources follow in stamp order, each once`, at));
+    previous = segment.source! > previous ? segment.source! : previous;
+    seen.add(migration);
+    if (chain.has(migration) && !sameText(segment.text, chain.get(migration) ?? null)) {
+      findings.push(found(DB_BASELINE_SHAPE, reset.baseline, `${reset.baseline}:${segment.marker} reproduces ${migration}, but its text differs from that file on the base branch; a source is the landed file's text whole and unchanged`, at));
+    }
+  }
+  for (const file of chain.keys()) {
+    if (!seen.has(file)) findings.push(found(DB_BASELINE_SHAPE, reset.baseline, `${file} is an active migration on the base branch but no source of ${reset.baseline}; the reset baseline concatenates the whole chain, each file after a "-- starci:baseline-source ${file.slice(MIGRATIONS_DIR.length + 1)}" line`));
+  }
+  return findings;
+}
+
+/** The active chain of the base a pending reset must reproduce, from the base's file list. */
+export const resetChainFiles = (baseFiles: readonly string[]): string[] => baseFiles.filter((file) => CHAIN_FILE.test(file));
+
+/** One migration as the destructive rules judge it: `file` the path its findings name, `name` the migration it stands for, its text and the line offset of that text in `file`. */
+export interface MigrationUnit { file: string; name: string; text: string; offset: number }
+
+/**
+ * The migrations as the destructive rules judge them: each file is one unit, except the declared baseline carrying its ruling, which is one
+ * unit per source (named by the migration it reproduces, so a contract source stays a contract migration) plus the text before the first.
+ */
+export function migrationUnits(repoRoot: string, migrations: readonly string[], read: (file: string) => string | null): MigrationUnit[] {
+  const reset = baselineResetOf(readJson(repoRoot, 'hfs.json')?.db);
+  return migrations.flatMap((file) => {
+    const text = read(file);
+    if (text === null) return [];
+    const baseline = declaredBaselineText(reset, file, text);
+    if (baseline === null) return [{ file, name: file, text, offset: 0 }];
+    return baselineSegments(baseline).map((segment) => ({ file, name: segmentMigration(segment) ?? file, text: segment.text, offset: segment.first - 1 }));
+  });
 }

@@ -118,17 +118,29 @@ environment holds data to keep; then, in one branch:
 1. **Declare it.** hfs.json `db.baselineReset: { baseline, ruling, date, reason }`: the baseline's path
    (`db/migrations/<ts14>_<name>.sql`), the id the app records the reset under, the day and why. The baseline file's
    header carries `-- starci:baseline-reset <ruling>`, and exactly one file carries it.
-2. **Build the baseline by concatenating the active chain in stamp order**, each file's text whole and unchanged, then
-   delete the older files and the archive. Never build it from a schema dump: a dump keeps tables and loses what the
-   chain did besides, such as queues, scheduled jobs, grants, row-level-security policies and reference rows.
+2. **Build the baseline by concatenating the active chain in stamp order**, each file after its own source line
+   `-- starci:baseline-source <ts14>_<name>.sql` and its text whole and unchanged, then delete the older files and the
+   archive. Never build it from a schema dump: a dump keeps tables and loses what the chain did besides, such as queues,
+   scheduled jobs, grants, row-level-security policies and reference rows. While the reset is pending, every active
+   migration of the base branch must be one source, equal to its committed text and in stamp order, and a source the
+   branch brought (a file not yet on the base) may sit among them (`DB_BASELINE_SHAPE` otherwise, R213).
 3. **Prove it on two scratch databases**: the old chain applied to one, the baseline to the other, both after
    `db/bootstrap.sql`, then compared object by object: tables and columns, partitions, indexes, constraints, functions,
    triggers, grants, row-level-security policies, queues, scheduled jobs and the reference rows. Any difference is a
    defect of the baseline, fixed in the baseline. The comparison is the app's own script: no harness verb runs it.
 4. **Run the gates**: `starci app db drift`, the entity list against the new chain, then `starci app check --gate db`.
-5. **A drop whose readers still exist is not in the baseline.** A destructive migration whose target code still reads
-   stays outside `db/migrations`, as a pending file the app keeps, and enters the chain with a
-   stamp after the baseline once the last reader is gone (a `*_contract_*` migration, BE-PERSISTENCE-19).
+   The db rules judge the baseline as the chain it reproduces: a finding on a source equal to its file on the base is
+   that landed file's known item, as it was before the reset (R431 key shape, R259 destructive and dynamic DDL); each
+   source is judged as the migration it names, so a `*_contract_*` source keeps the contract proofs, the previous
+   release's sources included; a source the branch brought and any line outside a source are judged in full.
+5. **A drop whose readers still exist is not in the baseline.** A destructive migration whose target the code still
+   reads, at HEAD or in the previous release, stays outside `db/migrations` as `db/pending/<kebab>.sql` (slot
+   `app.db.pending`; `starci app db migrate` never applies it and no migration rule judges it) and enters the chain as
+   `db/migrations/<ts14>_contract_<kebab>.sql`, stamped after the newest migration, once neither reads it
+   (BE-PERSISTENCE-19). The reset moves no previous-release proof: the rollback target of the first deploy on an
+   emptied database is still the release that ran before it, and a stack rollback restores its services on the reset
+   database without migrating anything, so a drop of what that release reads waits for a release cut after the reset:
+   release the reset first, then the contract file, in the next release.
 6. **Every migration written after the cut is stamped after the baseline**, a branch cut before the reset included: it
    is restamped (`starci app db restamp`) when it rebases onto the baseline.
 7. **Empty the databases that ran the old chain** before the next deploy: a database whose recorded history the new
@@ -137,14 +149,17 @@ environment holds data to keep; then, in one branch:
 
 Why: a chain that only ever ran on throwaway data costs every later replay and review its whole length, and one
 baseline that equals it is cheaper only when the equality is proved rather than assumed. R213 and R257 accept the
-removal of the older chain while the declared baseline is not yet on the base branch
-(`packages/hfs/runtime/scripts/hfs/rules/database-reset.mts`); steps 2, 3 and 5 are held by review.
+removal of the older chain while the declared baseline is not yet on the base branch, and the source lines let the
+rules prove textually that the baseline adds nothing to the landed chain but what the branch brought
+(`packages/hfs/runtime/scripts/hfs/rules/database-reset.mts`); step 3 is held by review.
 
 Known gap: `starci app db baseline --squash` does not serve this reset: it refuses a chain whose sources are untracked
 or differ from the committed history, and it archives the old chain where the reset deletes it, so the baseline is
-built by hand as step 2 says. Known gap: no slot names the pending file of step 5 and no check reads it. Known gap:
-there is no verb that resets a local stack: the data volumes of a dev stack that ran the old chain are removed by hand
-before `starci app stack up` builds it again.
+built by hand as step 2 says. Known gap: no rule reads a pending file of step 5 until it enters the chain: the branch that
+moves it is the first to parse it and to prove its targets unread. Known gap: the source check
+compares text, not meaning: a source whose last statement lacks its `;` runs into the next source, which only the
+proof of step 3 sees. Known gap: there is no verb that resets a local stack: the data volumes of a dev stack that ran
+the old chain are removed by hand before `starci app stack up` builds it again.
 
 ## Read with
 
