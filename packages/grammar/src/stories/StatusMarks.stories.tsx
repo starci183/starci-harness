@@ -135,6 +135,14 @@ export const SubjectTile: Story = {
                 };
               })} />
             </State>
+            <State label={`${theme}: InlineStatus (A) of every run state: the Heroicons glyph at 16 in the state's ink, no plate`}>
+              {G.TILE_ACTIVITIES.map((activity) => <G.InlineStatus key={activity} state={activity} label={ACTIVITY_WORDS[activity]} />)}
+            </State>
+            <State label={`${theme}: InlineStatus inside list rows: the glyph at 20`} direction="column">
+              <G.Section kind="list" title="Trợ lý" empty={null} items={G.TILE_ACTIVITIES.map((activity) => ({
+                id: `a-${activity}`, title: 'Sales AI', isAgent: true, description: 'Trả lời khách hỏi giá', value: <G.InlineStatus state={activity} label={ACTIVITY_WORDS[activity]} meta="09:12" />,
+              }))} />
+            </State>
             <State label={`${theme}: the 20 inside a sentence (a workflow named in a line of text)`} direction="column">
               <G.Text>Luồng <G.IconTile source={TablerShoppingBag} activity="running" size="item" ariaLabel="Đang chạy" /> Tạo đơn hàng đang chạy bước 2/4.</G.Text>
               <G.Text>Luồng <G.IconTile source={TablerFileText} activity="needsYou" size="item" ariaLabel="Chờ bạn" /> Gửi báo giá đang chờ bạn duyệt.</G.Text>

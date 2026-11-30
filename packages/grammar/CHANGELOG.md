@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.18 - 2026-11-30
+
+- Changed (the owner on NIVO /agents, 2026-11-30: "sao có lỗi x nhỏ vậy? circleX nhỏ thế à? ... heroicons có sẵn mà"): `InlineStatus` (A) draws a Heroicons 24 outline glyph (vendored from @heroicons/react 2.2.0, `core/leaf/Icon/heroicons.tsx`) at 16px beside its words and 20px inside a list row, in the state's 800 ink on no plate, instead of the 1em circles: x-circle error, check-circle done, arrow-path turning while running (still under reduced motion), clock needs you, pause-circle pending, no-symbol expired, stop-circle stopped, question-mark-circle ask, minus-circle at rest (neutral grey). This replaces, for the inline mark, the three status glyphs of 2026-11-22.
+- Added: `InlineStatus state` takes every run state of the subject tile (`InlineStatusState` = `MarkState | TileActivity`) and maps a step-mark state through `MARK_STATE_ACTIVITY`, so tile, chip and mark agree; its tone is `TILE_ACTIVITY_LOOK`'s (running is now info blue, waiting warning, skipped and not run neutral). `RUN_STATE_GLYPH` exports the map. The (B) step tiles, Timeline, Stepper and their glyphs are unchanged.
+- Story `Status marks/Subject tile`: InlineStatus of every run state, alone and inside list rows. No codemod needed.
+
 ## 0.64.17 - 2026-11-30
 
 - Changed (the owner's run-state table of 2026-11-30, "ok sửa"; it replaces the three looks of 0.64.1): the subject tile, `IconTile source activity`, draws the eight states of a workflow run plus rest. `TileActivity` is now `idle`, `running`, `needsYou`, `ask`, `pending`, `done`, `error`, `expired`, `stopped`; each a soft pair (`TILE_ACTIVITY_LOOK`, which gains `motion` and `isDimmed`): `running` info (blue) with a blue arc spinning round the plate, `needsYou` warning (amber) pulsing gently, `ask` pink (Grammar's own `--grammar-pink` pair, tones-soft.css), `done` success, `error` danger, `pending`, `expired` (dimmed), `stopped` and `idle` neutral. Only `running` and `needsYou` move, and neither does under reduced motion. The tile emits `data-grammar-motion` and `data-grammar-dimmed`.
