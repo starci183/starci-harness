@@ -86,6 +86,8 @@
          * band. Block end: the grid's outer bottom edge, or a divider below. One value on every side.
          */
         --grammar-pane-inset-inline: var(--grammar-inset);
+        /* The inline inset of a pane side on the grid's outer edge (0.64.23): the pane inset, and the page inset in a `Page chrome="panes"`. */
+        --grammar-pane-outer-inset-inline: var(--grammar-pane-inset-inline);
         --grammar-pane-inset-block-start: var(--grammar-inset);
         --grammar-pane-inset-block-end-outer: var(--grammar-inset);
         --grammar-pane-inset-block-end-divider: var(--grammar-inset);
@@ -678,11 +680,19 @@
      * --starci-core-fill-top and --starci-core-fill-bottom), so the grid reaches the viewport bottom less Grammar bottom chrome.
      */
     .starci-core-page[data-grammar-page-chrome="panes"] {
-        /* The gutter column starts at the pane content edge: the title, the first tab and the pane content share the container inset. */
-        --grammar-page-inset: var(--grammar-inset);
+        /*
+         * A panes page reads like a standard one (0.64.23, owner 2026-11-30 "sao chào buổi tối bị hẹp vậy"): the band keeps the page inset (32 / 24 / 12),
+         * and the outer side of the first and the last pane takes it too, so the title, the first tab and the panes' content share one start edge and
+         * one end edge; between panes the pane inset stays. A pane grid nested in a pane takes the pane inset on its own outer sides.
+         */
+        --grammar-pane-outer-inset-inline: var(--grammar-page-inset);
         flex: 1 0 auto;
         gap: 0;
         padding-block: 0;
+    }
+
+    .starci-core-pane .starci-core-pane-grid {
+        --grammar-pane-outer-inset-inline: var(--grammar-pane-inset-inline);
     }
 
     .starci-core-page[data-grammar-page-chrome="panes"] > .starci-core-page-body {
@@ -3524,6 +3534,8 @@
         overflow: hidden;
         --starci-core-pane-d: var(--starci-core-pane-d-base);
         --starci-core-pane-i: var(--starci-core-pane-i-base);
+        --starci-core-pane-is: var(--starci-core-pane-is-base);
+        --starci-core-pane-ie: var(--starci-core-pane-ie-base);
         --starci-core-pane-b: var(--starci-core-pane-b-base);
         --starci-core-pane-be: var(--starci-core-pane-be-base);
         display: var(--starci-core-pane-d, flex);
@@ -3540,12 +3552,16 @@
     .starci-core-pane[data-grammar-pane-inset="content"],
     .starci-core-pane-drawer-scroll[data-grammar-pane-inset="content"] {
         --starci-core-pane-inset-inline: var(--grammar-pane-inset-inline);
+        --starci-core-pane-inset-inline-start: var(--starci-core-pane-is, var(--grammar-pane-inset-inline));
+        --starci-core-pane-inset-inline-end: var(--starci-core-pane-ie, var(--grammar-pane-inset-inline));
         --starci-core-pane-inset-block-start: var(--grammar-pane-inset-block-start);
         --starci-core-pane-inset-block-end: var(--starci-core-pane-be, var(--grammar-pane-inset-block-end-outer));
     }
 
     .starci-core-pane[data-grammar-pane-inset="flush"] {
         --starci-core-pane-inset-inline: 0px;
+        --starci-core-pane-inset-inline-start: 0px;
+        --starci-core-pane-inset-inline-end: 0px;
         --starci-core-pane-inset-block-start: 0px;
         --starci-core-pane-inset-block-end: 0px;
     }
@@ -3866,7 +3882,7 @@
         min-width: 0;
         flex-direction: column;
         gap: var(--grammar-inline-gap);
-        padding-inline: var(--starci-core-pane-inset-inline);
+        padding-inline: var(--starci-core-pane-inset-inline-start) var(--starci-core-pane-inset-inline-end);
     }
 
     .starci-core-pane-stack > .starci-core-pane-section:first-child {
@@ -4021,7 +4037,7 @@
         min-width: 0;
         flex-direction: column;
         gap: var(--grammar-inline-gap);
-        padding-inline: var(--starci-core-pane-inset-inline);
+        padding-inline: var(--starci-core-pane-inset-inline-start) var(--starci-core-pane-inset-inline-end);
     }
 
     .starci-core-pane-section[data-grammar-pane-section-gap="row"] > .starci-core-pane-section-content { gap: var(--grammar-row-gap); }
@@ -4041,8 +4057,8 @@
     }
 
     .starci-core-pane-section[data-grammar-pane-section-bleed="inline"] .starci-core-horizontal-scroll-region {
-        padding-inline: var(--starci-core-pane-inset-inline);
-        scroll-padding-inline: var(--starci-core-pane-inset-inline);
+        padding-inline: var(--starci-core-pane-inset-inline-start) var(--starci-core-pane-inset-inline-end);
+        scroll-padding-inline: var(--starci-core-pane-inset-inline-start) var(--starci-core-pane-inset-inline-end);
         padding-block: 0.25rem;
     }
 
@@ -4167,6 +4183,8 @@
         .starci-core-pane {
             --starci-core-pane-d: var(--starci-core-pane-d-medium);
             --starci-core-pane-i: var(--starci-core-pane-i-medium);
+            --starci-core-pane-is: var(--starci-core-pane-is-medium);
+            --starci-core-pane-ie: var(--starci-core-pane-ie-medium);
             --starci-core-pane-b: var(--starci-core-pane-b-medium);
             --starci-core-pane-be: var(--starci-core-pane-be-medium);
         }
@@ -4194,6 +4212,8 @@
         .starci-core-pane {
             --starci-core-pane-d: var(--starci-core-pane-d-wide);
             --starci-core-pane-i: var(--starci-core-pane-i-wide);
+            --starci-core-pane-is: var(--starci-core-pane-is-wide);
+            --starci-core-pane-ie: var(--starci-core-pane-ie-wide);
             --starci-core-pane-b: var(--starci-core-pane-b-wide);
             --starci-core-pane-be: var(--starci-core-pane-be-wide);
         }

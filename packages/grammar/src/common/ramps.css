@@ -335,6 +335,8 @@
         --starci-core-pane-b: 0px;
         --starci-core-pane-i: 0px;
         --starci-core-pane-inset-inline: 0px;
+        --starci-core-pane-inset-inline-start: 0px;
+        --starci-core-pane-inset-inline-end: 0px;
         --starci-core-pane-inset-block-start: 0px;
         --starci-core-pane-inset-block-end: 0px;
         --starci-core-top-bar-z: 40;

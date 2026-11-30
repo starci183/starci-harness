@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.23 - 2026-11-30
+
+- Fixed (owner 2026-11-30 on NIVO Overview at 1440, "sao chào buổi tối bị hẹp vậy"): a `Page chrome="panes"` reads like a standard page. Its header band (breadcrumb, title, tabs) keeps the page inset (32 / 24 / 12; it was the 12 pane inset, so the title stood at 268 against 288 on every other page), and a pane side on the grid's outer edge takes that same inset (`--grammar-pane-outer-inset-inline`, new): the first pane's content starts on the title's edge and the last pane's content ends at the page inset (the aside's "Mở Agent →" no longer touches the viewport edge). Between panes the 12 pane inset stays and the dividers stay full height; a `flush` pane, a chat pane and a grid nested in a pane keep their insets. `PaneEdges` gains `inlineEnd`; a pane publishes `--starci-core-pane-is-*` / `-ie-*` per breakpoint and its sections pad start and end apart. The header's mark slot keeps its size (no chrome rule touches it).
+- Docs: ui/components/pane-grid.md "Size", ui/presentation.md (the page gutter). Story `Compositions/Page layouts/PanesLikeAPage`. No codemod needed.
+
 ## 0.64.22 - 2026-11-30
 
 - Added (owner 2026-11-30, NIVO Studio: "Chốt" is the only crimson in a session, the card's "Chạy" is dark): `Button variant="neutral"`, a fourth look: SOLID in the ink, `--foreground` filled with `--background` words (near-black in light, near-white in dark), on the vendor's `primary` box. It is the second-most-important action of a card or sheet when the view's one crimson `primary` stands elsewhere; still one crimson per view, at most one `neutral` per card or sheet (held by review, no lint counts it). `ItemAction.variant` takes it too; `IconButton` keeps primary, border and danger. On a `ground` band it takes the band's outline like `border`.
