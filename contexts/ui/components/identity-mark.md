@@ -26,7 +26,7 @@ One question picks the size: **can the reader press it?** Then one more: **is it
 | --- | --- | --- |
 | **48** `size="head"` | the identity beside a page title, an empty state | a workflow's page head, "nothing here yet" |
 | **40** `size="row"` (default) | an ICON leading a row the reader presses or selects in a list: it leads something that opens, navigates or is chosen | a navigation row, a list row with its action, a workflow row with its glyph |
-| **20** `size="item"` | a mark that rides ONE line of content the reader only reads, and EVERY number (`step`, a number glyph), pressable or not | the steps of a procedure (install, pair, choose a folder), the stages of a run, an order's flow, the requests a file sends, the situations a lab tests, the parts of an open case, conditions, what a lesson teaches, the conditions of a submission; the numbered case heads of an accordion (1-7) |
+| **20** `size="item"` | a mark that rides ONE line of content the reader only reads, and EVERY number (`step`, a number glyph), pressable or not | a workflow's subject tile inside a sentence or a chip, the steps of a procedure (install, pair, choose a folder), the stages of a run, an order's flow, the requests a file sends, the situations a lab tests, the parts of an open case, conditions, what a lesson teaches, the conditions of a submission; the numbered case heads of an accordion (1-7) |
 
 - A number → 20, always; an icon on a pressable row → 40; read only → 20; page head → 48. An accordion whose heads lead with a 20 number indents its open body by one item tile and one row gap. A list of read-only lines is drawn as lines (the 20 mark, the words, a muted line under them), never as the list section's pressable rows (their leading tile is 40).
 - Inside one row, the parts below its 40 head are 20: the head is what is pressed, the parts are read.
@@ -61,13 +61,28 @@ What the (B) tile carries depends on the reader's question:
 
 ## (C) The subject tile of a workflow
 
-A workflow (and a run or thread of it) wears ONE tile wherever it stands (owner 2026-11-27, "logo workflow phải đồng nhất"): its page head (`size="head"`),
-its run's page head, and every list row that names it (`leading: { icon, activity }`). It is `IconTile source activity`: the workflow's OWN icon on the
-ROUND plate at every size (owner 2026-11-27, final), toned by what it is doing, never by the app and never the brand's accent: each activity is its
-role's soft pair, the role's soft foreground glyph on its soft plate (Grammar tokens, no hex): `idle` (also done) info; `running` warning, with a
-warning arc spinning round the plate's edge (the run page head's spinner in warning; under reduced motion it stands still as a full ring); `error`
-(failed, stopped, needs a person) danger, soft too, never a solid plate. The status still trails as (A). This supersedes, for a workflow's own mark only, the (B) "which thing is which?" tile and its green running;
-a step, a graph node and a Timeline keep (B).
+A workflow (and a run or thread of it) wears ONE tile wherever it stands (owner 2026-11-27, "logo workflow phải đồng nhất"): its page head (`size="head"`, 48),
+its run's page head, every list row that names it (`leading: { icon, activity }`, 40) and a line of text that names it (`size="item"`, 20). It is
+`IconTile source activity`: the workflow's OWN icon on the ROUND plate at every size, toned by what its run is doing, never by the app and never the
+brand's accent. The activities are the eight run states of the owner's run-state table (2026-11-30), plus rest, each a soft pair (the solid 50 ground,
+the 800 glyph; Grammar tokens, no hex):
+
+| `activity` | State | Plate | Motion |
+| --- | --- | --- | --- |
+| `running` | in progress | info (blue), a blue arc spinning round the plate's edge | spins |
+| `needsYou` | waits for the reader to approve, choose or fill in | warning (amber) | a gentle pulse |
+| `ask` | the agent asks the reader back | pink, Grammar's own pair (`--grammar-pink`); the glyph may be the app's own mark | none |
+| `pending` | waits on something else (a customer, a time, a payment) | neutral | none |
+| `done` | finished with a result | success (green) | none |
+| `error` | a step failed | danger, the danger red, never the brand's accent | none |
+| `expired` | a wait for the reader ran out | neutral, dimmed | none |
+| `stopped` | a person or a rule stopped the run | neutral | none |
+| `idle` | at rest, not run yet | neutral | none |
+
+Only `running` and `needsYou` move, and under reduced motion neither does (the arc stays drawn, still). The neutral states look alike: the status words
+beside the tile (a toned Badge or an (A) status) tell them apart. A run's step-mark state maps through `MARK_STATE_ACTIVITY` (waiting is `needsYou`);
+an app never keeps its own map. This supersedes, for a workflow's own mark only, the (B) "which thing is which?" tile and its green running; a step,
+a graph node and a Timeline keep (B).
 - Laws: `DNA-COMMON-ICON-TILE-ROUND`, `DNA-COMMON-STATUS-MARK-40`, `DNA-COMMON-ICON-TILE-SIZE-BY-ROLE`, `DNA-COMMON-INLINE-STATUS-NO-PLATE`, `DNA-COMMON-TIMELINE-STATUS-TILE`. Story `Status marks`.
 
 ## Variants

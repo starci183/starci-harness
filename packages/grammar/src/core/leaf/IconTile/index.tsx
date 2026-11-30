@@ -14,7 +14,7 @@ export type IconTileBuiltInTone = "neutral" | "accent" | "info" | "success" | "w
 export type IconTileTone = IconTileBuiltInTone | CustomTone
 const BUILT_IN_TONES: readonly string[] = ["neutral", "accent", "info", "success", "warning", "danger"]
 /** `slot` is the attribute of a `ToneSlot`: never an app-declared tone name. */
-const SLOT_AND_BUILT_IN_TONES: readonly string[] = [...BUILT_IN_TONES, "slot"]
+const SLOT_AND_BUILT_IN_TONES: readonly string[] = [...BUILT_IN_TONES, "slot", "pink"]
 
 type IconTileShared = NoChildren & {
     /** Optional app-owned artwork replaces the fallback glyph without changing plate geometry. */
@@ -28,7 +28,8 @@ type IconTileShared = NoChildren & {
      * a document); `head` the 48 round tile, with a 24 glyph, leading a page head or an empty state. A status mark is the round 40, or the
      * round 20 of `item`.
      * `item` (owner 2026-11-28: "icon tile 24", then "size = 20"): the round 20 tile that leads ONE LINE of a checklist (what a case must hold, what a lesson teaches),
-     * with a 12 glyph or the item's number; never a list row's or a page's tile. A status mark at this size that has not run (`notRun`, `skipped`)
+     * with a 12 glyph or the item's number, and the 20 subject tile (`activity`) of a workflow named inside a line of text (0.64.17); never a list
+     * row's or a page's tile. A status mark at this size that has not run (`notRun`, `skipped`)
      * is the empty circle alone, no glyph inside it (owner: "chưa chạy là hình tròn thôi").
      */
     readonly size?: IconTileSize
@@ -66,31 +67,56 @@ type IconTileStep = IconTileShared & {
 }
 
 /**
- * What a SUBJECT tile is doing (0.64.1, owner 2026-11-27 "logo workflow phải đồng nhất"): one look for a workflow (or any subject the app runs) wherever it
- * stands, a page head, a run head, a list row, always on the ROUND plate (owner 2026-11-27 "tất cả ô logo đều tròn"). Every activity is its role's SOFT pair (owner 2026-11-27, final): `idle` (also done) info, `running` warning with a warning arc spinning
- * round the plate (still under reduced motion), `error` (failed, stopped, needs a person) danger. Never the brand's accent, never a solid plate.
+ * What a SUBJECT tile is doing (0.64.17): the eight states of a workflow run, plus the subject at rest, after the owner's run-state table of
+ * 2026-11-30 (owner: "ok sửa"; it replaces the three looks of 0.64.1, rest, running and error). One look for a workflow (or a run of it, or any
+ * subject the app runs) wherever it stands, a page head, a run head, a list row, a chip inside a sentence, always on the ROUND plate (owner
+ * 2026-11-27 "tất cả ô logo đều tròn") and always a SOFT pair (the soft tone rule: solid hue-50 ground, hue-800 glyph):
+ * - `running` (Đang chạy) info, blue, with a blue arc spinning round the plate;
+ * - `needsYou` (Chờ bạn: approve, choose or fill in) warning, amber, pulsing gently;
+ * - `ask` (Hỏi bạn: the agent asks back in the chat) pink, Grammar's own pink pair; the app's glyph may be its own mark (a star);
+ * - `pending` (Đang đợi: a customer, a time, a payment) neutral, still;
+ * - `done` (Xong) success, green, still;
+ * - `error` (Lỗi) danger, the danger red and never the brand's accent, still;
+ * - `expired` (Hết hạn) neutral, dimmed;
+ * - `stopped` (Đã dừng) neutral, still;
+ * - `idle` (at rest, not run yet) neutral, still.
+ * Motion is for `running` and `needsYou` alone, and both stand still under reduced motion (the arc stays drawn). Never the brand's accent, never
+ * a solid plate. The neutral states look alike on purpose: the status words beside the tile tell them apart.
  */
-export const TILE_ACTIVITIES = ["idle", "running", "error"] as const
+export const TILE_ACTIVITIES = ["idle", "running", "needsYou", "ask", "pending", "done", "error", "expired", "stopped"] as const
 export type TileActivity = (typeof TILE_ACTIVITIES)[number]
 
-/** The tone pair each activity paints: its role, always on that role's soft pair. */
-export const TILE_ACTIVITY_LOOK: Readonly<Record<TileActivity, { readonly tone: "info" | "warning" | "danger"; readonly emphasis: "soft" }>> = {
-    idle: { tone: "info", emphasis: "soft" },
-    running: { tone: "warning", emphasis: "soft" },
-    error: { tone: "danger", emphasis: "soft" },
+/** The plate tone of a subject tile: a built-in tone's soft pair, or `pink`, Grammar's own pair for a question (common/tones-soft.css). */
+export type TileActivityTone = "neutral" | "info" | "warning" | "pink" | "success" | "danger"
+/** The one motion a subject tile may carry: the arc of `running`, the pulse of `needsYou`, else none. */
+export type TileActivityMotion = "spin" | "pulse" | "none"
+
+/** The look of each activity: its soft pair, its motion and whether the plate is dimmed (`expired`). */
+export const TILE_ACTIVITY_LOOK: Readonly<Record<TileActivity, { readonly tone: TileActivityTone; readonly emphasis: "soft"; readonly motion: TileActivityMotion; readonly isDimmed: boolean }>> = {
+    idle: { tone: "neutral", emphasis: "soft", motion: "none", isDimmed: false },
+    running: { tone: "info", emphasis: "soft", motion: "spin", isDimmed: false },
+    needsYou: { tone: "warning", emphasis: "soft", motion: "pulse", isDimmed: false },
+    ask: { tone: "pink", emphasis: "soft", motion: "none", isDimmed: false },
+    pending: { tone: "neutral", emphasis: "soft", motion: "none", isDimmed: false },
+    done: { tone: "success", emphasis: "soft", motion: "none", isDimmed: false },
+    error: { tone: "danger", emphasis: "soft", motion: "none", isDimmed: false },
+    expired: { tone: "neutral", emphasis: "soft", motion: "none", isDimmed: true },
+    stopped: { tone: "neutral", emphasis: "soft", motion: "none", isDimmed: false },
 }
 
 /**
- * The activity of a subject from the state of its run (the status-mark states): running is running, error is error, and every other state (done,
- * waiting on a person's approval, skipped, not run) is the subject at rest (info). An app with a run's state passes it through this, never its own map.
+ * The activity of a subject from the state of its run's step marks (the status-mark states): running is running, waiting (on a person's approval)
+ * is `needsYou`, done is done, error is error, and skipped or not run is the subject at rest. A run state the step marks lack (`ask`, `pending`,
+ * `expired`, `stopped`) is passed as the activity itself. An app with a run's state passes it through this, never its own map.
  */
 export const MARK_STATE_ACTIVITY: Readonly<Record<MarkState, TileActivity>> = {
-    done: "idle", running: "running", waiting: "idle", error: "error", skipped: "idle", notRun: "idle",
+    done: "done", running: "running", waiting: "needsYou", error: "error", skipped: "idle", notRun: "idle",
 }
 
 /**
- * (C) A subject tile (0.64.1): the app's glyph of a subject (a workflow's own icon) on the round plate of what it is doing (`TILE_ACTIVITY_LOOK`), the
- * one tile of that subject everywhere: `size="head"` beside a page title, `row` (default) leading a list row. `tone` is the activity's, never the app's.
+ * (C) A subject tile (0.64.1; eight run states 0.64.17): the app's glyph of a subject (a workflow's own icon) on the round plate of what it is doing
+ * (`TILE_ACTIVITY_LOOK`), the one tile of that subject everywhere: `size="head"` (48) beside a page title, `row` (40, default) leading a list row,
+ * `item` (20) riding a line of text (a workflow named inside a sentence, a chip). `tone` is the activity's, never the app's.
  */
 type IconTileActivity = IconTileShared & {
     readonly source: IconSource
@@ -193,7 +219,7 @@ const IdentityTile = ({
             data-tone={tone}
             {...named}
             {...(number === undefined ? {} : { "data-grammar-step": String(number) })}
-            {...(look === undefined ? {} : { "data-grammar-activity": activity, "data-grammar-emphasis": look.emphasis })}
+            {...(look === undefined ? {} : { "data-grammar-activity": activity, "data-grammar-emphasis": look.emphasis, "data-grammar-motion": look.motion, "data-grammar-dimmed": look.isDimmed ? "true" : "false" })}
             data-size={state === undefined ? size : size === "item" ? "item" : "row"}
             data-artwork={showsArtwork ? "true" : "false"}
             data-loading={isLoading ? "true" : "false"}
@@ -206,7 +232,7 @@ const IdentityTile = ({
             ) : source === undefined ? null : (
                 <Icon source={source} usage={size === "head" ? "head" : "row"} {...(ariaLabel === undefined ? {} : { ariaLabel })} />
             )}
-            {activity === "running" && !isLoading && !showsArtwork ? <span className="starci-core-icon-tile-ring" data-grammar-activity-ring="true" aria-hidden /> : null}
+            {look?.motion === "spin" && !isLoading && !showsArtwork ? <span className="starci-core-icon-tile-ring" data-grammar-activity-ring="true" aria-hidden /> : null}
         </span>
     )
 }
