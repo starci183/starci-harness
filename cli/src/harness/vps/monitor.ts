@@ -20,7 +20,14 @@ import { shellQuote } from "./ssh.js"
  * and the config files of exactly the components that run (Prometheus jobs, alert groups, Grafana datasources and dashboards, the Alloy
  * pipeline each component adds), names every config and secret by its content's hash, and prints the memory budget of what runs.
  * Nothing here reaches a server; a secret's value reaches it only on the step's stdin (ssh.ts), never in the plan.
+ *
+ * The CI stack of a server (`starci vps ci up`, ops/vps/ci/components.yaml, contexts/harness/managed-vps.md "The CI stack") is a second stack
+ * built by this same machinery: every function takes the stack it works on (`StackName`, the monitoring stack unless said), and reads that
+ * stack's name, network and components file from its block of ops/vps.yaml.
  */
+
+/** A component stack of a server: the monitoring stack, or the CI stack (each its own block of ops/vps.yaml, components file, folder and verb). */
+export type StackName = "monitor" | "ci"
 
 const NAME = /^[a-z][a-z0-9-]*$/
 const SIZE = /^(\d+(?:\.\d+)?)([MG])$/
@@ -33,12 +40,12 @@ const rollout = z.strictObject({
     monitor: z.string(),
 })
 
-/** The kinds of secret a component reads, each a swarm secret named by its value's hash. */
+/** The kinds of secret a component reads (of either stack), each a swarm secret named by its value's hash. */
 export const MONITOR_SECRETS = {
     grafana: "MONITOR_GRAFANA_PASSWORD",
     glitchtipDb: "MONITOR_GLITCHTIP_DB_PASSWORD",
     glitchtipKey: "MONITOR_GLITCHTIP_SECRET_KEY",
-    jenkins: "MONITOR_JENKINS_PASSWORD",
+    jenkins: "CI_JENKINS_PASSWORD",
 } as const satisfies Record<string, StepSecret>
 
 /** A monitoring secret kind. */
@@ -58,7 +65,7 @@ const componentSchema = z.strictObject({
     rollback: rollout.extend({ failure_action: z.enum(["pause", "continue"]) }),
     retention: z.record(z.string(), z.union([z.string(), z.number()])),
     global: z.boolean().optional(),
-    networks: z.array(z.enum(["internal", "socket", "monitor", "edge", "glitchtip"])).min(1),
+    networks: z.array(z.enum(["internal", "socket", "monitor", "ci", "edge", "glitchtip"])).min(1),
     volumes: z.record(z.string().regex(NAME), z.string().regex(/^\//)).optional(),
     configs: z.record(z.string(), z.string().regex(/^\//)).optional(),
     secrets: z.partialRecord(z.enum(Object.keys(MONITOR_SECRETS) as [MonitorSecret, ...MonitorSecret[]]), z.string().regex(/^[a-z][a-z0-9_]*$/)).optional(),
@@ -71,7 +78,7 @@ const componentSchema = z.strictObject({
     alloy: z.string().optional(),
 })
 
-const fileSchema = z.looseObject({ schema: z.literal("starci/vps-monitor@1"), components: z.record(z.string().regex(NAME), componentSchema) })
+const fileSchema = z.looseObject({ schema: z.enum(["starci/vps-monitor@1", "starci/vps-ci@1"]), components: z.record(z.string().regex(NAME), componentSchema) })
 
 /** One component of the monitoring stack, as components.yaml declares it. */
 export type MonitorComponent = z.infer<typeof componentSchema>
@@ -83,12 +90,12 @@ const componentOf = (components: Readonly<Record<string, MonitorComponent>>, nam
     return component
 }
 
-/** The folder of the monitoring files: ops/vps/monitor beside the components file. */
-export const monitorDir = (policy: VpsPolicy, opsDir: string): string => join(opsDir, posix.dirname(policy.monitor.components))
+/** The folder of a stack's files: ops/vps/monitor (or ops/vps/ci) beside its components file. */
+export const monitorDir = (policy: VpsPolicy, opsDir: string, kind: StackName = "monitor"): string => join(opsDir, posix.dirname(policy[kind].components))
 
-/** Loads and validates ops/vps/monitor/components.yaml. */
-export const loadMonitorComponents = (policy: VpsPolicy, opsDir: string): Record<string, MonitorComponent> => {
-    const file = join(opsDir, policy.monitor.components)
+/** Loads and validates the components file of a stack: ops/vps/monitor/components.yaml, or ops/vps/ci/components.yaml. */
+export const loadMonitorComponents = (policy: VpsPolicy, opsDir: string, kind: StackName = "monitor"): Record<string, MonitorComponent> => {
+    const file = join(opsDir, policy[kind].components)
     let raw: unknown
     try {
         raw = parse(readFileSync(file, "utf8"))
@@ -97,6 +104,10 @@ export const loadMonitorComponents = (policy: VpsPolicy, opsDir: string): Record
     }
     const parsed = fileSchema.safeParse(raw)
     if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
+    if (parsed.data.schema !== `starci/vps-${kind}@1`) throw new Refusal("OPS_INVALID", `${file} declares ${parsed.data.schema}; the ${kind} stack's components are starci/vps-${kind}@1`)
+    // Each stack owns one attachable network, made by its own up; a component never joins the other stack's.
+    const foreign: StackName = kind === "monitor" ? "ci" : "monitor"
+    for (const [name, component] of Object.entries(parsed.data.components)) if (component.networks.includes(foreign)) throw new Refusal("OPS_INVALID", `${file}: ${name} joins the network ${foreign}, which is the ${foreign} stack's own`)
     for (const [name, component] of Object.entries(parsed.data.components))
         for (const needed of component.requires ?? []) if (parsed.data.components[needed] === undefined) throw new Refusal("OPS_INVALID", `${file}: ${name} requires ${needed}, which is no component`)
     return parsed.data.components
@@ -204,8 +215,8 @@ export const botConfig = (policy: VpsPolicy, server: string, bots: readonly Aler
     return `${JSON.stringify(config, null, 2).replaceAll(/"(__STARCI_ALERTS_CHAT_\d+__)"/g, "$1")}\n`
 }
 
-/** The env name the stack file reads a secret's swarm name from. */
-export const secretEnvOf = (kind: MonitorSecret): string => `STARCI_MON_${kind.toUpperCase()}`
+/** The env name a stack's file reads a secret's swarm name from. */
+export const secretEnvOf = (secret: MonitorSecret, kind: StackName = "monitor"): string => `STARCI_${kind === "ci" ? "CI" : "MON"}_${secret.toUpperCase()}`
 
 const TOKEN = /\{\{([A-Za-z0-9_.-]+)\}\}/g
 
@@ -276,7 +287,8 @@ const doorOf = (policy: VpsPolicy, target: MonitorTarget, door: NonNullable<Moni
  * Renders the stack of the selected components: `stack.yml` and every config file it mounts, under the paths the plan writes them to.
  * `images` maps each selected component to its pinned `repo:tag@digest`.
  */
-export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readonly<Record<string, MonitorComponent>>, selected: readonly string[], images: Readonly<Record<string, string>>, facts: MonitorFacts): MonitorRender => {
+export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readonly<Record<string, MonitorComponent>>, selected: readonly string[], images: Readonly<Record<string, string>>, facts: MonitorFacts, kind: StackName = "monitor"): MonitorRender => {
+    const self = policy[kind]
     const on = (name: string): boolean => selected.includes(name)
     const target = facts.target
     const serverName = target.kind === "local" ? "local" : target.server.id
@@ -288,11 +300,11 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         if (door === undefined) continue
         const found = doorOf(policy, target, door)
         doorTokens[`door.${name}.url`] = found.url
-        doors.push({ component: name, url: found.url, target: `${policy.monitor.stack}_${name}:${String(door.port)}` })
+        doors.push({ component: name, url: found.url, target: `${self.stack}_${name}:${String(door.port)}` })
     }
     const base = {
-        stack: policy.monitor.stack,
-        network: policy.monitor.network,
+        stack: self.stack,
+        network: self.network,
         server: serverName,
         "edge.stack": policy.edge.stack,
         ...Object.fromEntries(Object.entries(policy.health).map(([key, value]) => [`health.${key}`, String(value)])),
@@ -308,13 +320,13 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         }
     }
     const files: Record<string, string> = {}
-    const header = "# Written by `starci vps monitor up` (ops/vps/monitor); a later edit is overwritten.\n"
+    const header = `# Written by \`starci vps ${kind} up\` (ops/vps/${kind}); a later edit is overwritten.\n`
 
     // Prometheus: its own file, every component's jobs, the probe jobs with blackbox, the alerting block with Alertmanager.
     if (on("prometheus")) {
         const prometheus = fillDeep(parse(readText(dir, "prometheus.yml")), tokensOf("prometheus"), "prometheus.yml") as Record<string, unknown>
-        const scrape = [...(prometheus.scrape_configs as unknown[]), ...selected.flatMap((name) => fillDeep(components[name]?.scrape ?? [], tokensOf(name), `components.yaml ${name}.scrape`) as unknown[]), ...(on("blackbox") ? probeJobs(policy.monitor.stack, policy.monitor.network) : [])]
-        const assembled = { ...prometheus, ...(on("alertmanager") ? { alerting: { alertmanagers: [{ static_configs: [{ targets: [`${swarmName(policy.monitor.stack, "alertmanager")}:9093`] }] }] } } : {}), scrape_configs: scrape }
+        const scrape = [...(prometheus.scrape_configs as unknown[]), ...selected.flatMap((name) => fillDeep(components[name]?.scrape ?? [], tokensOf(name), `components.yaml ${name}.scrape`) as unknown[]), ...(on("blackbox") ? probeJobs(self.stack, self.network) : [])]
+        const assembled = { ...prometheus, ...(on("alertmanager") ? { alerting: { alertmanagers: [{ static_configs: [{ targets: [`${swarmName(self.stack, "alertmanager")}:9093`] }] }] } } : {}), scrape_configs: scrape }
         files["prometheus.yml"] = header + stringify(assembled, { lineWidth: 0 })
         const alerts = parse(readText(dir, "alerts.yml")) as { groups: unknown[] }
         const groups = [...(fillDeep(alerts.groups, base, "alerts.yml") as unknown[]), ...selected.flatMap((name) => fillDeep(components[name]?.alerts ?? [], tokensOf(name), `components.yaml ${name}.alerts`) as unknown[])]
@@ -329,7 +341,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
     const bots = facts.alertBots.length > 0
     const filled: FilledFile[] = []
     if (on("alertmanager")) {
-        const routing = alertRouting(facts.alertBots, viaBot, `${policy.monitor.stack}_monitor-bot`)
+        const routing = alertRouting(facts.alertBots, viaBot, `${self.stack}_monitor-bot`)
         const onServer = bots && !viaBot
         files[onServer ? "alertmanager.yml.tmpl" : "alertmanager.yml"] = fill(readText(dir, "alertmanager.yml"), routing, "alertmanager.yml")
         if (onServer) filled.push({ rel: "alertmanager.yml", env: ALERTMANAGER_CONFIG_ENV })
@@ -368,7 +380,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         return [...own, ...boards, ...code].map(([rel, mount]) => {
             const key = configKey(rel)
             const onServer = filled.find((file) => file.rel === rel)
-            configs[key] = { file: `./${rel}`, name: onServer !== undefined ? `\${${onServer.env}}` : `${policy.monitor.stack.replaceAll("-", "_")}_${key}_${hash(files[rel] ?? "")}` }
+            configs[key] = { file: `./${rel}`, name: onServer !== undefined ? `\${${onServer.env}}` : `${self.stack.replaceAll("-", "_")}_${key}_${hash(files[rel] ?? "")}` }
             return { source: key, target: mount, mode: 0o444 }
         })
     }
@@ -384,7 +396,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         if (/\$(?!\$)/.test(text.replaceAll("$$", ""))) throw new Refusal("OPS_INVALID", `components.yaml ${name}.service holds a single $; write $$ for a $ the container sees`)
         const mounted = Object.entries(component.secrets ?? {}) as [MonitorSecret, string][]
         const botMounts = name === tokenHolder ? facts.alertBots.map((_bot, slot) => tokenFile(slot)) : []
-        for (const [kind] of mounted) secrets.add(kind)
+        for (const [secret] of mounted) secrets.add(secret)
         const ownNetworks = component.networks.filter((network) => !(local && network === "edge"))
         for (const network of ownNetworks) networks.add(network)
         for (const volume of Object.keys(component.volumes ?? {})) volumes.add(volume)
@@ -425,9 +437,10 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         socket: { driver: "overlay", internal: true },
         glitchtip: { driver: "overlay", internal: true },
         monitor: { external: true, name: policy.monitor.network },
+        ci: { external: true, name: policy.ci.network },
         edge: { external: true, name: policy.swarm.network },
     }
-    const fileOf = (kind: MonitorSecret): string => selected.map((name) => components[name]?.secrets?.[kind]).find((file) => file !== undefined) ?? kind
+    const fileOf = (secret: MonitorSecret): string => selected.map((name) => components[name]?.secrets?.[secret]).find((file) => file !== undefined) ?? secret
     const stack = {
         version: "3.8",
         services,
@@ -437,57 +450,58 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         ...(secrets.size + (on(tokenHolder) ? facts.alertBots.length : 0) > 0
             ? {
                   secrets: {
-                      ...Object.fromEntries([...secrets].map((kind) => [fileOf(kind), { external: true, name: `\${${secretEnvOf(kind)}}` }])),
+                      ...Object.fromEntries([...secrets].map((secret) => [fileOf(secret), { external: true, name: `\${${secretEnvOf(secret, kind)}}` }])),
                       ...(on(tokenHolder) ? Object.fromEntries(facts.alertBots.map((_bot, slot) => [tokenFile(slot), { external: true, name: `\${${tokenEnvOf(slot)}}` }])) : {}),
                   },
               }
             : {}),
     }
-    files["stack.yml"] = "# Written by `starci vps monitor up` from ops/vps/monitor/components.yaml: the components this server runs, nothing else.\n" + stringify(stack, { lineWidth: 0 })
+    files["stack.yml"] = `# Written by \`starci vps ${kind} up\` from ops/vps/${kind}/components.yaml: the components this server runs, nothing else.\n` + stringify(stack, { lineWidth: 0 })
     return { files, secrets: [...secrets], doors, alertBots: on(tokenHolder) ? facts.alertBots : [], filled }
 }
 
-/** The files `vps monitor up` writes under `base` before it redeploys (its `cmp -s` of each), for the read-only config drift of `host up --host`. */
-export const monitorDesiredFiles = (render: MonitorRender, base: string): DesiredFile[] => Object.entries(render.files).map(([rel, content]) => ({ path: `${base}/${rel}`, label: `monitor/${rel}`, content }))
+/** The files `vps monitor up` (or `vps ci up`) writes under `base` before it redeploys (its `cmp -s` of each), for the read-only config drift of `host up --host`. */
+export const monitorDesiredFiles = (render: MonitorRender, base: string, kind: StackName = "monitor"): DesiredFile[] => Object.entries(render.files).map(([rel, content]) => ({ path: `${base}/${rel}`, label: `${kind}/${rel}`, content }))
 
 /**
  * `vps monitor up <id>` (or `--local`): the monitoring network, the secrets named by the hash of their values, the files and the stack,
  * deployed again only when a file or a secret changed. `base` is where the files go (/opt/starci/monitor on a server).
  */
-export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: MonitorRender, budget: ReturnType<typeof monitorBudget>, base: string): VpsPlan => {
+export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: MonitorRender, budget: ReturnType<typeof monitorBudget>, base: string, kind: StackName = "monitor"): VpsPlan => {
     const marker = "STARCI_EOF"
-    const network = shellQuote(policy.monitor.network)
-    const stack = shellQuote(policy.monitor.stack)
+    const self = policy[kind]
+    const network = shellQuote(self.network)
+    const stack = shellQuote(self.stack)
     const writes = Object.entries(render.files).map(([rel, content]) => {
         if (content.includes(marker)) throw new Refusal("VPS_PLAN_INVALID", `${rel} holds ${marker}`)
         const file = shellQuote(`${base}/${rel}`)
         return [`mkdir -p "$(dirname ${file})"`, `cat > ${file}.starci-new <<'${marker}'`, content.trimEnd(), marker, `if ! cmp -s ${file}.starci-new ${file}; then mv ${file}.starci-new ${file}; C=changed; else rm -f ${file}.starci-new; fi`].join("\n")
     })
-    const secretLines = render.secrets.flatMap((kind) => {
-        const variable = MONITOR_SECRETS[kind]
-        const env = secretEnvOf(kind)
+    const secretLines = render.secrets.flatMap((secret) => {
+        const variable = MONITOR_SECRETS[secret]
+        const env = secretEnvOf(secret, kind)
         return [
-            `export ${env}="starci_monitor_${kind.toLowerCase()}_$(printf '%s' "$${variable}" | sha256sum | cut -c1-12)"`,
-            `if ! docker secret inspect "$${env}" >/dev/null 2>&1; then printf '%s' "$${variable}" | docker secret create --label starci.monitor=secret "$${env}" - >/dev/null; C=changed; fi`,
+            `export ${env}="${self.stack.replaceAll("-", "_")}_${secret.toLowerCase()}_$(printf '%s' "$${variable}" | sha256sum | cut -c1-12)"`,
+            `if ! docker secret inspect "$${env}" >/dev/null 2>&1; then printf '%s' "$${variable}" | docker secret create --label starci.${kind}=secret "$${env}" - >/dev/null; C=changed; fi`,
         ]
     })
     const name = target.kind === "local" ? "local" : target.server.id
     return {
-        verb: "monitor up",
+        verb: `${kind} up`,
         server: name,
         steps: [
             {
-                id: "monitor-network",
-                summary: `the attachable overlay network ${policy.monitor.network} the opted-in app services join to be scraped`,
+                id: `${kind}-network`,
+                summary: kind === "ci" ? `the attachable overlay network ${self.network} of the CI stack, which a build agent on the same swarm joins` : `the attachable overlay network ${self.network} the opted-in app services join to be scraped`,
                 root: true,
                 secrets: [],
                 script: `[ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || { echo "no swarm: run ${target.kind === "local" ? "docker swarm init" : "starci vps swarm init"} first" >&2; exit 7; }\ndocker network inspect ${network} >/dev/null 2>&1 && { echo unchanged; exit 0; }\ndocker network create --driver overlay --attachable ${network} >/dev/null\necho changed`,
             },
             {
-                id: "monitor-stack",
-                summary: `the ${policy.monitor.stack} stack: ${budget.rows.map((row) => row.component).join(", ")} (memory limits ${String(budget.memoryMb)} MB, reservations ${String(budget.reserveMb)} MB, CPU limits ${String(budget.cpus)})`,
+                id: `${kind}-stack`,
+                summary: `the ${self.stack} stack: ${budget.rows.map((row) => row.component).join(", ")} (memory limits ${String(budget.memoryMb)} MB, reservations ${String(budget.reserveMb)} MB, CPU limits ${String(budget.cpus)})`,
                 root: true,
-                secrets: render.secrets.map((kind) => MONITOR_SECRETS[kind]),
+                secrets: render.secrets.map((secret) => MONITOR_SECRETS[secret]),
                 script: [
                     "C=unchanged",
                     // chmod is a no-op where the folder system has no modes (the local swarm on Windows).
@@ -505,11 +519,11 @@ export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: 
         notes: [
             ...render.doors.map((door) => (target.kind === "local" ? `${door.component} answers on ${door.url}` : `${door.component} answers on ${door.url} once \`starci vps domain add ${target.server.id} ${door.url.replace(/^https:\/\//, "").split(".")[0] ?? ""} --to ${door.target} --execute\` opened its door; put a Cloudflare Access application in front of it as for the UI`)),
             `memory budget: ${budget.rows.map((row) => `${row.component} ${String(row.memoryMb)}M`).join(", ")}; total limits ${String(budget.memoryMb)} MB (reservations ${String(budget.reserveMb)} MB)`,
-            "an app environment opts in with `environments.<env>.monitoring` of its .starcistacks/application-stacks.yaml (contexts/project/monitoring.md)",
+            ...(kind === "ci" ? [] : ["an app environment opts in with `environments.<env>.monitoring` of its .starcistacks/application-stacks.yaml (contexts/project/monitoring.md)"]),
         ],
     }
 }
 
-/** The images of the selected components, pinned by contexts/stack/pins.yaml. */
+/** The images of the selected components (of either stack), pinned by contexts/stack/pins.yaml. */
 export const monitorImages = (components: Readonly<Record<string, MonitorComponent>>, selected: readonly string[], opsDir: string): Record<string, string> =>
     resolveImages(Object.fromEntries(selected.map((name) => [name, componentOf(components, name).image])), opsDir)

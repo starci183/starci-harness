@@ -162,7 +162,7 @@ export const vpsRemoveVerb = defineVerb({
 /** `starci vps set <name> --roles ... [--host] [--user] [--port] [--ssh-key]`: changes a machine of config.yaml. */
 export const vpsSetVerb = defineVerb({
     path: ["vps", "set"],
-    summary: "change a machine of this host's config.yaml: --roles app-host,starci replaces its roles, --roles +monitor,-edge adds and removes roles, --roles +starci.sonar,-starci.embed turns one service on or off against its role's default; --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
+    summary: "change a machine of this host's config.yaml: --roles app-host,starci replaces its roles, --roles +ci,-edge adds and removes roles (app-host, starci, monitor, ci, edge, dev), --roles +starci.sonar,-starci.embed turns one service on or off against its role's default, and -<role>.<service> drops a toggle kept for a service the catalog no longer has; --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
     effect: "local-write",
     roles: OWNER,
     schema: "starci/vps-set@1",

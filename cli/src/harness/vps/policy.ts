@@ -54,6 +54,8 @@ const policySchema = z.strictObject({
     swarm: z.strictObject({ advertise: z.literal("host"), autolock: z.boolean(), network: z.string().regex(/^[a-z][a-z0-9-]*$/) }),
     edge: z.strictObject({ stack: z.string().regex(/^[a-z][a-z0-9-]*$/), proxy: imageRef, resolver: z.string().regex(/^[a-z][a-z0-9]*$/) }),
     monitor: z.strictObject({ stack: z.string().regex(/^[a-z][a-z0-9-]*$/), network: z.string().regex(/^[a-z][a-z0-9_-]*$/), components: z.string().regex(/\.yaml$/) }),
+    // The CI stack of a server that hosts the role ci: the same shape as the monitoring stack, built by the same machinery (vps/monitor.ts StackName).
+    ci: z.strictObject({ stack: z.string().regex(/^[a-z][a-z0-9-]*$/), network: z.string().regex(/^[a-z][a-z0-9_-]*$/), components: z.string().regex(/\.yaml$/) }),
     // The catalog of opt-in shared services (ops/vps/services/<name>/components.yaml) and the room `vps service up` always leaves to the apps.
     services: z.strictObject({
         dir: z.string().min(1),
@@ -128,6 +130,11 @@ export interface ManagedServer extends VpsServer {
      * read from the user's known_hosts; an inventory server logs in with its sealed login instead.
      */
     readonly login?: { readonly user: string; readonly keyFile: string }
+    /**
+     * Why a machine of config.yaml has no key-file login (no `sshKey`, or no `user`), and where its sealed login would be when it was imported
+     * from an inventory file this ops folder does not hold. Such a machine logs in only when its own sealed file holds a login (vps/fleet.ts loginOf).
+     */
+    readonly loginGap?: string
 }
 
 const readYaml = (file: string): unknown => {
@@ -188,6 +195,13 @@ export const serverIds = (policy: VpsPolicy, dir: string): string[] => {
     return [...files, ...machineIds(files)].sort((left, right) => left.localeCompare(right))
 }
 
+/** Why a config.yaml machine has no key-file login, naming the inventory file that kept its sealed login when it was imported from one. */
+const machineLoginGap = (id: string, machine: { readonly user?: string | undefined; readonly sshKey?: string | undefined; readonly server?: string | undefined }, dir: string): string => {
+    const lacks = [...(machine.user === undefined ? ["user"] : []), ...(machine.sshKey === undefined ? ["sshKey"] : [])].join(" and ")
+    const imported = machine.server === undefined ? "" : `; it was imported from the managed server ${machine.server}, whose inventory files (${machine.server}.yaml and ${machine.server}.enc.yaml, the sealed login; gitignored, so they travel with no checkout) are not in ${dir}`
+    return `config.yaml gives ${id} no ${lacks}${imported}`
+}
+
 /**
  * A machine of config.yaml as a managed server: its host, port, os and login from config.yaml, the policy's defaults for the rest, and its keys
  * sealed in <state>/machines/<name>.enc.yaml. A machine imported from an inventory file is that file's server.
@@ -213,7 +227,7 @@ const machineServer = (policy: VpsPolicy, id: string, dir: string): ManagedServe
         firewallKind: policy.bootstrap.firewall.byFamily[osFamily],
         ingressMode: policy.ingress.defaultMode,
         sealedFile: machineSealedFile(id),
-        ...(machine.user !== undefined && machine.sshKey !== undefined ? { login: { user: machine.user, keyFile: machine.sshKey } } : {}),
+        ...(machine.user !== undefined && machine.sshKey !== undefined ? { login: { user: machine.user, keyFile: machine.sshKey } } : { loginGap: machineLoginGap(id, machine, dir) }),
     }
 }
 

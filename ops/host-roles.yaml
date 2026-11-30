@@ -1,9 +1,15 @@
 # The host roles: what a machine can host, read by cli/src/harness/host-roles.ts (`starci host up|status|doctor --host <name>`,
 # `starci vps add|set ... --roles`; contexts/harness/host.md "Roles").
 #
-# A machine lists one or more roles (k3s, starci with sonar, embed, buildkit and so on, monitor with prom, portainer, grafana and so on)
-# in its entry of the LOCAL config.yaml (never this repository, which is shared), and `host up` brings up the union of the services of
-# its roles.
+# A machine lists one or more roles in its entry of the LOCAL config.yaml (never this repository, which is shared), and `host up` brings
+# up the union of the services of its roles. The roles are the options of a VPS, each chosen per machine:
+#   app-host   runs the app stacks, on the engine it names: swarm (built) or k3s (declared)
+#   starci     the harness services: embed, buildkit, sonar, registry
+#   monitor    the monitoring stack (starci-monitor) and the Swarm UI
+#   ci         the CI stack (starci-ci): a shared Jenkins
+#   edge       the public edge: Traefik on 80 and 443
+#   dev        the owner's workstation tools (the machine `local` only)
+# Each stack is its own: monitoring and CI never share one, so a machine takes either without the other.
 #
 # This file is GENERIC and pushed: no address, user, port or account id is written here. A machine is a name in config.yaml.
 #
@@ -18,6 +24,7 @@
 #                 host-stack    the services `ids` of ops/host.yaml (`starci host up` of this machine, compose up --no-recreate)
 #                 vps-service   ops/vps/services/<name>/components.yaml (`starci vps service up`)
 #                 vps-monitor   the components of ops/vps/monitor/components.yaml (`starci vps monitor up`)
+#                 vps-ci        the components of ops/vps/ci/components.yaml (`starci vps ci up`)
 #                 vps-ui        ops/vps.yaml `ui` (`starci vps ui up`); vps-edge: ops/vps.yaml `edge` (`starci vps edge up`)
 #                 host-compose  a compose project under /opt/starci/services/<project> rendered from `dir` (ops/<dir>/compose.yaml), with
 #                               its adapter registered in cli/src/harness/host-compose.ts (BuildKit: lane t190-buildkit)
@@ -233,23 +240,6 @@ roles:
             secrets: []
             network: starci-monitor
             probe: {kind: replicas}
-      jenkins:
-        summary: a Jenkins controller shared by every app of the server, configured as code, behind the server's door (contexts/project/monitoring.md "Jenkins")
-        # Off by default: the heaviest monitor service. +monitor.jenkins turns it on for a machine, and host up then deploys and keeps it.
-        default: false
-        on:
-          remote:
-            kind: swarm-stack
-            via: vps-monitor
-            components: [jenkins]
-            stack: starci-monitor
-            match: [jenkins/jenkins]
-            images:
-              - {image: jenkins/jenkins, pin: jenkins}
-            limits: {memory: 1536M, cpus: "1.00"}
-            secrets: [monitorJenkinsAdminPassword]
-            network: edge
-            probe: {kind: http, url: "http://starci-monitor_jenkins:8080/login", status: 200, network: edge}
       exporters:
         summary: node-exporter and cAdvisor, the host and container metrics
         default: true
@@ -283,6 +273,27 @@ roles:
             secrets: []
             network: edge
             probe: {kind: replicas}
+  ci:
+    summary: the CI stack of a server (ops/vps/ci), a stack of its own beside the monitoring stack
+    services:
+      jenkins:
+        summary: a Jenkins controller shared by every app of the server, configured as code, behind the server's door (contexts/harness/managed-vps.md "The CI stack")
+        default: true
+        on:
+          remote:
+            kind: swarm-stack
+            via: vps-ci
+            components: [jenkins]
+            stack: starci-ci
+            match: [jenkins/jenkins]
+            images:
+              - {image: jenkins/jenkins, pin: jenkins}
+            limits: {memory: 1536M, cpus: "1.00"}
+            secrets: [ciJenkinsAdminPassword]
+            network: edge
+            probe: {kind: http, url: "http://starci-ci_jenkins:8080/login", status: 200, network: edge}
+            # The first start downloads the pinned plugins before Jenkins answers (its healthcheck waits 5 minutes before it counts).
+            waitSeconds: 900
   edge:
     summary: the public edge of a server
     services:

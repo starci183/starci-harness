@@ -13,15 +13,43 @@ brings it up:
 ```
 starci vps add sv-hk-1 --roles app-host,starci,monitor,edge          # imports ops/vps/servers/sv-hk-1.yaml when it is on this host
 starci vps add box-2 --host <addr> --user <user> --ssh-key <path> --roles app-host,starci   # a new machine, no question asked
-starci vps set sv-hk-1 --roles +starci.buildkit,-starci.sonar
+starci vps set sv-hk-1 --roles +ci                                   # one more role: the CI stack
+starci vps set sv-hk-1 --roles +starci.buildkit,-starci.sonar        # one service on or off against its role's default
 starci host status --host sv-hk-1        # what runs, what is adopted, the gaps, the drift
 starci host up --host sv-hk-1 --execute  # deploys only what is missing, each with its rollback; adopts traefik and portainer
 starci host doctor --host sv-hk-1        # one real call per service, the embed parity across machines
 ```
 
-The roles, the services and their deployers are [ops/host-roles.yaml](../../ops/host-roles.yaml) and [host.md](host.md) "Roles and
-machines". The verbs below stay the deployers `host up` hands each missing service to; a config.yaml machine is a managed server for every
-one of them (its login the key file config.yaml names, its generated keys sealed in `<shared state>/machines/<name>.enc.yaml`).
+The roles are the options of a VPS, each chosen per machine, at least one:
+
+| role | what the machine then hosts | its stack | brought up by |
+|---|---|---|---|
+| `app-host` | the app stacks, on the engine the role names: `swarm` (built) or `k3s` (declared, not built) | each app's own | the app's `stack deploy` |
+| `starci` | the harness services: `embed`, `buildkit`, `sonar`, `registry` | one each | `vps service up`, a host-compose adapter |
+| `monitor` | the monitoring stack and the Swarm UI | `starci-monitor`, `starci-ui` | `vps monitor up`, `vps ui up` |
+| `ci` | the CI stack: a shared Jenkins ("The CI stack" below) | `starci-ci` | `vps ci up` |
+| `edge` | Traefik on 80 and 443 | `starci-edge` | `vps edge up` |
+| `dev` | the owner's workstation tools (the machine `local` only) | none | `host up` |
+
+Every stack is its own: monitoring and CI never share one, so a machine takes either without the other. The roles, the services and their
+deployers are [ops/host-roles.yaml](../../ops/host-roles.yaml) and [host.md](host.md) "Roles and machines". The verbs below stay the deployers
+`host up` hands each missing service to; a config.yaml machine is a managed server for every one of them.
+
+**A toggle for a service the catalog no longer has** (a service that moved to another role) is refused `HOST_SERVICE_UNKNOWN` by every verb
+that reads the machine, naming the command that drops it: `starci vps set <name> --roles -<role>.<service>`, with `+<role>` of the role
+that hosts it now in the same expression.
+
+**The login of a machine** is resolved in one place (`cli/src/harness/vps/fleet.ts` `loginOf`):
+
+- a machine whose inventory files are in this host's `ops/vps/servers/` (`<id>.yaml` and `<id>.enc.yaml`) logs in with the login sealed
+  there (`VPS_USER`, `privateKey`, `knownHosts`); `vps add <id> --roles ...` imports its address and keeps that login;
+- any other machine of config.yaml logs in as its `user` with the key file `sshKey` names (`vps add|set --ssh-key <path>`; the path is
+  kept, never the key), its host key pinned by the user's `~/.ssh/known_hosts`; the secrets generated for it (a stack's passwords) are
+  sealed in `<shared state>/machines/<name>.enc.yaml`, which holds no login;
+- a machine with neither is refused `VPS_LOGIN_MISSING`, naming what is absent. The inventory is gitignored, so it travels with no
+  checkout: a machine imported while the fleet's ops folder was another checkout's (`STARCI_OPS_DIR`) has its sealed login, its tunnel
+  token and the owner's `cloudflare.enc.yaml` there. Either the owner copies those files into this host's `ops/vps/` (the machine is then
+  that server again, doors included), or names a key file with `starci vps set <name> --ssh-key <path>`.
 
 ## Clean boxes only
 
@@ -96,13 +124,79 @@ stdin (`cli/src/harness/vps/ssh.ts`, the pattern of @starci/hfs `stack/remote.mt
 | `vps swarm init <id>` | a one-manager swarm and the attachable overlay network `edge` |
 | `vps ui up <id>` | Portainer CE and its agent (digests pinned) as the `starci-ui` stack, published on no port |
 | `vps edge up <id>` | Traefik (digest pinned) as the `starci-edge` swarm stack on 80/443 in host mode, routing to labelled services of the `edge` network, certificates by ACME DNS-01 through Cloudflare; the token is a swarm secret named by its hash |
-| `vps monitor up <id> [--with <c>] [--without <c>]`, `monitor up --local` | the shared monitoring stack `starci-monitor` of the components ops/vps/monitor/components.yaml and the server file turn on (Prometheus, Alertmanager to the owner's Telegram, Grafana, Loki, Alloy, node-exporter, cAdvisor, a read-only socket proxy by default; blackbox, Tempo, Pyroscope, Consul, Uptime Kuma, GlitchTip, a shared Jenkins optional), digests pinned, its memory budget printed; app environments opt in ([project/monitoring.md](../project/monitoring.md)) |
+| `vps monitor up <id> [--with <c>] [--without <c>]`, `monitor up --local` | the shared monitoring stack `starci-monitor` of the components ops/vps/monitor/components.yaml and the server file turn on (Prometheus, Alertmanager to the owner's Telegram, Grafana, Loki, Alloy, node-exporter, cAdvisor, a read-only socket proxy by default; blackbox, Tempo, Pyroscope, Consul, Uptime Kuma, GlitchTip optional), digests pinned, its memory budget printed; app environments opt in ([project/monitoring.md](../project/monitoring.md)) |
+| `vps ci up <id>`, `ci up --local` | the CI stack `starci-ci` of a machine with the role `ci` (ops/vps/ci/components.yaml: a shared Jenkins), a stack and a network of its own beside the monitoring stack, digests pinned, its memory budget printed ("The CI stack" below) |
 | `vps service up\|status\|down\|grant <id> --service <name>`, `service ... --local` | an opt-in shared service of ops/vps/services/<name>/components.yaml, one stack per server (the embeddings server: qwen3-embedding:4b, 2560 dimensions, pinned by digest on CPU behind a bearer-key gate), its components toggled, digests pinned, refused when it does not fit the measured memory, CPUs and disk beside the other shared stacks; `grant` seals its key into an app environment's member; app environments opt in ([project/shared-services.md](../project/shared-services.md)) |
 | `vps domain add <id> <sub> --to <service:port\|port\|ui\|ssh>`, `domain list <id>`, `domain remove <id> <sub>` | a name `<sub>.starci.org` for the server (below) |
 | `vps cloudflare set-token --account <id>`, `cloudflare status` | the owner's Cloudflare API token, masked, verified, sealed |
 | `vps grant <id> --app <path> --env <env>` | a deploy user with a key made here, sealed into the app through `starci app secret set` |
 | `vps revoke <id> --app <path> --env <env>` | removes that deploy user; the app's sealed key stops working |
 | `vps build-key add\|list\|remove <id> --repo <owner>/<name>` | the keys of the remote BuildKit's ssh user `starci-build` (below): `add` mints an ed25519 key here, installs its public half as one gated line, and sets the private half as the repository's Actions secret `STARCI_BUILDER_SSH_KEY` (with `STARCI_BUILDER_HOST` and `STARCI_BUILDER_KNOWN_HOSTS`) through `gh secret set` on stdin, never printed; `remove` takes the line and the secrets away |
+
+## The CI stack
+
+The role `ci` gives a machine a CI of its own: one Jenkins controller for every app of the server, a CI that runs on the owner's server
+when the hosted CI cannot. It is a stack of its own, `starci-ci` (ops/vps.yaml `ci`), with its own attachable network `starci-ci`, its
+files under `/opt/starci/ci` and its own verb; the monitoring stack holds nothing of it, and neither needs the other.
+
+```
+starci vps set <name> --roles +ci           # the machine takes the role (ci.jenkins is on with it)
+starci host up --host <name> --execute      # deploys what is missing, the CI stack among it, waits for its health, rolls it back if it never turns healthy
+starci vps ci up <name> --execute           # or the CI stack alone; `ci up --local` on this machine's swarm (Jenkins on http://localhost:3304)
+starci vps domain add <name> jenkins-<name> --to starci-ci_jenkins:8080 --execute   # its door, once
+```
+
+The stack is built by the monitoring stack's machinery (`cli/src/harness/vps/monitor.ts`, `StackName`): its components are
+[ops/vps/ci/components.yaml](../../ops/vps/ci/components.yaml), written like a monitoring component, with the same rollout, rollback, digest
+pins, hash-named configs and secrets, health wait and config drift under `host up`.
+
+- **Configured as code.** The configuration-as-code plugin reads `ops/vps/ci/jenkins/jenkins.yaml` at every start, so the file wins
+  over a change made in the UI: the setup wizard off, one local user `admin`, sign-up and anonymous read off, the TCP agent port closed,
+  its own URL the door's, and a `node` tool (the NodeJS plugin installs that Node into `JENKINS_HOME` at the first build that asks for it).
+- **The plugins are pinned.** `ops/vps/ci/jenkins/plugins.txt` lists configuration-as-code, git, github-branch-source,
+  workflow-aggregator and nodejs with the whole closure of their required dependencies, each at the version the update center lists for the
+  pinned LTS (the `jenkins` pin of [stack/pins.yaml](../stack/pins.yaml)). The container installs exactly that list before Jenkins starts,
+  only when the list changed since its last install, so a restart downloads nothing; the first start downloads them and takes a few
+  minutes (the healthcheck on `/login` waits 5 minutes before it counts, and `host up` waits 15 for `ci.jenkins`). The list is raised with
+  the image pin, from the same update center.
+- **The admin password** is generated on the first `ci up --execute` and sealed to the owner key like Grafana's, under
+  `ciJenkinsAdminPassword` of the machine's sealed file (`sops -d` shows it to the owner). It reaches the server only on the step's stdin
+  and is mounted as the swarm secret `jenkins_admin_password`, which the plugin reads by file. Jenkins takes it at every start: sealing
+  another value under that key and running `ci up --execute` rotates it.
+- **The door** is `jenkins-<id>.<domain>`, opened once with the `domain add` above, through the server's tunnel or its Traefik (on an edge
+  server the stack file already carries the Traefik labels). Jenkins keeps its own login. Put a Cloudflare Access application in front of
+  it, as for the UI; it also stops a GitHub webhook and an inbound agent, so a job then polls its repository, or the Access application
+  carries a bypass policy for `/github-webhook/` and a service token for the agent.
+- **State** is the named volume `jenkins-home` (`JENKINS_HOME`: jobs, builds, credentials, the installed plugins and tools). The rollout
+  stops the old task first, since one controller holds it; `docker stack rm starci-ci` keeps the volume.
+- **A pipeline** is a `Jenkinsfile` in the app's repository, found by a multibranch or GitHub organization job the owner adds in the UI
+  with a GitHub credential stored in Jenkins:
+
+  ```groovy
+  pipeline {
+      agent any
+      tools { nodejs 'node' }
+      stages {
+          stage('check') {
+              steps {
+                  sh 'npm ci'
+                  sh 'npx starci app check --env prod'
+              }
+          }
+      }
+  }
+  ```
+
+- **No Docker socket.** Jenkins mounts neither the socket nor a socket proxy: a job that could reach the Docker API would own every stack
+  of the server and read every swarm secret. The cost is that a pipeline cannot build an image or start a container here; it runs as a
+  process inside the Jenkins container, on its one executor.
+- **Memory.** The limit is 1536M (512M reserved, 1.0 CPU) with the heap capped at 768M. The JVM takes about 1.1 GB of the limit at its
+  peak, so a build on the built-in executor has roughly 400 MB: enough for a small job, not for the typecheck or the build of a large app,
+  which the kernel kills at the limit. Such a build runs on an inbound agent: a machine with room that the owner adds as a node in the UI
+  and that connects out to the door over WebSocket (`agent.jar -url https://jenkins-<id>.<domain>/ -webSocket`), so the server opens no
+  port for it. The capacity check of `vps service up` counts the stack beside the monitoring stack.
+- Known gap: no test starts the container. The specs read the rendered stack file, configuration and plugin list; that the pinned image
+  boots with them is proved by the first `ci up --execute`, on the local swarm (`--local`) or a server.
 
 ## Remote BuildKit
 

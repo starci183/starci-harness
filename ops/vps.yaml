@@ -100,12 +100,19 @@ edge:
 # `environments.<env>.monitoring` of its .starcistacks/application-stacks.yaml: its scraped services join `network` with scrape labels.
 # Grafana answers on grafana-<id>.<domain> through the server's door (`vps domain add <id> grafana-<id> --to <stack>_grafana:3000`);
 # its admin password is made once and sealed in the server's <id>.enc.yaml; alerts go to each app's own Telegram bot (monitoring.alerts), never the harness bot.
-# The optional components (a shared Jenkins on jenkins-<id>.<domain> among them) are turned on per server: `monitor: {components: {jenkins: true}}`.
 monitor:
   stack: starci-monitor
   network: starci-monitor
   # Every component of the stack, each its own toggle with its image pin, limits, rollout and retention.
   components: vps/monitor/components.yaml
+# `vps ci up`: the CI stack of a server that hosts the role `ci` (contexts/harness/managed-vps.md "The CI stack"): a shared Jenkins, its files in
+# ops/vps/ci/. A stack of its own beside the monitoring stack, built by the same machinery. Jenkins answers on jenkins-<id>.<domain> through the
+# server's door (`vps domain add <id> jenkins-<id> --to <stack>_jenkins:8080`); its admin password is made once and sealed in the server's <id>.enc.yaml.
+ci:
+  stack: starci-ci
+  # The attachable overlay network of the stack, which a build agent running on the same swarm joins.
+  network: starci-ci
+  components: vps/ci/components.yaml
 # `vps service up|status|down|grant <id> --service <name>`: the opt-in shared services of a server (contexts/project/shared-services.md),
 # one stack each, from the catalog `dir`/<name>/components.yaml (the embeddings server first). An app environment opts in with
 # `environments.<env>.services` of its .starcistacks/application-stacks.yaml. `up` refuses a service that does not fit the server's measured

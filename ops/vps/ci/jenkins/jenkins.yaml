@@ -1,8 +1,8 @@
-# The configuration of the jenkins component of the monitoring stack (ops/vps/monitor/components.yaml jenkins), read by the
+# The configuration of the jenkins component of the CI stack (ops/vps/ci/components.yaml jenkins), read by the
 # configuration-as-code plugin at every start (CASC_JENKINS_CONFIG): what is written here wins over a change made in the UI.
 jenkins:
-  systemMessage: "Jenkins of {{server}}, shared by every app of the server. Configured as code by starci vps monitor up; a setting changed here is overwritten at the next start."
-  # One build at a time, inside this container and within its memory limit; a heavier build runs on an inbound agent (contexts/project/monitoring.md "Jenkins").
+  systemMessage: "Jenkins of {{server}}, shared by every app of the server. Configured as code by starci vps ci up; a setting changed here is overwritten at the next start."
+  # One build at a time, inside this container and within its memory limit; a heavier build runs on an inbound agent (contexts/harness/managed-vps.md "The CI stack").
   numExecutors: 1
   mode: NORMAL
   # No TCP agent port: an inbound agent connects over WebSocket through the door.

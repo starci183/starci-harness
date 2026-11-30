@@ -29,14 +29,14 @@ import type { VpsData } from "./shared.js"
  */
 export const vpsAddVerb = defineVerb({
     path: ["vps", "add"],
-    summary: "with --roles: register a machine in this host's config.yaml (never pushed) with its address, login user, port, ssh key path and roles (ops/host-roles.yaml: app-host, starci, monitor, edge, dev), no question asked, --import <ops/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write ops/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
+    summary: "with --roles: register a machine in this host's config.yaml (never pushed) with its address, login user, port, ssh key path and roles (ops/host-roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev), no question asked, --import <ops/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write ops/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-add@1",
     flags: {
         id: SERVER_ID,
         host: { kind: "string", summary: "the server's IP address or DNS name" },
-        roles: { kind: "string", summary: "the roles it hosts, a comma list (app-host,starci,monitor,edge; +starci.sonar or -starci.embed toggles one service): registers it in config.yaml" },
+        roles: { kind: "string", summary: "the roles it hosts, a comma list (app-host,starci,monitor,ci,edge; +starci.sonar or -starci.embed toggles one service): registers it in config.yaml" },
         "ssh-key": { kind: "string", summary: "with --roles: the private key file ssh logs in with (config.yaml keeps the path, never the key)" },
         import: { kind: "string", summary: "with --roles: an ops/vps/servers/<id>.yaml to take the address, port and sealed login from" },
         os: { kind: "string", summary: "its /etc/os-release ID (ubuntu, debian, almalinux, rocky, centos, rhel); the inventory enrollment needs it" },
