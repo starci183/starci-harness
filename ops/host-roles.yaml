@@ -233,6 +233,23 @@ roles:
             secrets: []
             network: starci-monitor
             probe: {kind: replicas}
+      jenkins:
+        summary: a Jenkins controller shared by every app of the server, configured as code, behind the server's door (contexts/project/monitoring.md "Jenkins")
+        # Off by default: the heaviest monitor service. +monitor.jenkins turns it on for a machine, and host up then deploys and keeps it.
+        default: false
+        on:
+          remote:
+            kind: swarm-stack
+            via: vps-monitor
+            components: [jenkins]
+            stack: starci-monitor
+            match: [jenkins/jenkins]
+            images:
+              - {image: jenkins/jenkins, pin: jenkins}
+            limits: {memory: 1536M, cpus: "1.00"}
+            secrets: [monitorJenkinsAdminPassword]
+            network: edge
+            probe: {kind: http, url: "http://starci-monitor_jenkins:8080/login", status: 200, network: edge}
       exporters:
         summary: node-exporter and cAdvisor, the host and container metrics
         default: true
