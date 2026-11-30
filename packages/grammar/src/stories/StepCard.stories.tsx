@@ -25,7 +25,7 @@ import '../core/ext/graph/styles.css';
 
 /**
  * THE STEP CARD (0.64.2; 0.64.7 the approved canvas: 196 x 96, a kind line over the name, the start node's triggers, row ports on the right edge, the wire;
- * 0.64.24 one colour: every tile neutral, every wire the one line colour, colour = run state only, and the roomy layered spacing).
+ * 0.64.25 one colour: every tile neutral, every wire the one line colour, colour = run state only, and the roomy layered spacing).
  * Every card is 196 x 96 with the step's glyph on the neutral tile (the run state's soft pair with `activity`); the mode badge sits at
  * the bottom-right (auto none, "Hỏi trước" amber, "Studio" purple, "Tự làm" grey). A control step lists its ways out as rows (8px by 12px, a 0.5px seam
  * above each, the first too), each with its hollow dot and its own port on the right edge; during a replay the taken row lights up green, the others fade.
@@ -208,7 +208,7 @@ export const CanvasGraph: Story = {
 
 const ACTIVITIES: readonly (StepCardActivity | undefined)[] = [undefined, 'running', 'needsYou', 'ask', 'pending', 'done', 'error', 'expired', 'stopped'];
 
-/** Look at (0.64.24, colour = run STATE only): the first card has no `activity` and stays neutral; each other card's tile takes its run state's soft pair (running info with its turning ring, needs you amber pulsing, ask pink, pending grey, done green, error red, expired dimmed, stopped grey). */
+/** Look at (0.64.25, colour = run STATE only): the first card has no `activity` and stays neutral; each other card's tile takes its run state's soft pair (running info with its turning ring, needs you amber pulsing, ask pink, pending grey, done green, error red, expired dimmed, stopped grey). */
 export const RunStates: Story = {
   render: () => (
     <Row>
@@ -222,7 +222,7 @@ export const RunStates: Story = {
 };
 
 /**
- * Look at (0.64.24, the roomy layered spacing): a switch's three ways converge into ONE step ("Ghi CRM"): three wires, each on its own vertical track,
+ * Look at (0.64.25, the roomy layered spacing): a switch's three ways converge into ONE step ("Ghi CRM"): three wires, each on its own vertical track,
  * meeting only at its entry; the long wire from the start to "Ghi nhật ký" runs round the cards across four columns; the dashed retry returns from "Ghi
  * CRM" to the switch round the outside. No wire runs through a card, none rides another's segment, the main road stays one straight row.
  */
@@ -296,7 +296,7 @@ const RAW_LINKS: readonly (LinkEnds & { readonly tone: StepCardRowTone })[] = [
 ];
 
 /**
- * Look at (0.64.24): the raw `layoutLayered` run with `density: "steps"` (no canvas): the boxes are the cards, each wire drawn by `StepWire` from ELK's
+ * Look at (0.64.25): the raw `layoutLayered` run with `density: "steps"` (no canvas): the boxes are the cards, each wire drawn by `StepWire` from ELK's
  * own route, the one label ("chạy tay") a real box ELK placed on its own edge. The line under it prints `findOverlaps` (the last run of the wires into
  * "merge"'s one entry port is a shared trunk it allows, so it reads none) and the spacing used.
  */
