@@ -199,18 +199,33 @@ const HeroDemo = () => (
   />
 );
 
+/**
+ * Full white (0.65.0): an Illustration paints no plate in any fit. A transparent file (a cut-out figure) stands straight on the ground,
+ * with `fit="cover"` (the default) and `fit="contain"` alike, on the page and inside a card; only the loading shimmer fills the box.
+ */
+export const IllustrationNoPlate: Story = {
+  render: () => (
+    <Matrix maxWidth={480}>
+      <State label="cover (default), transparent art" direction="column"><div style={{ maxWidth: 240 }}><G.Illustration src="/media/art-cutout.svg" ratio="1:1" /></div></State>
+      <State label="contain, transparent art" direction="column"><div style={{ maxWidth: 240 }}><G.Illustration src="/media/art-cutout.svg" ratio="16:9" fit="contain" /></div></State>
+      <State label="in a card" direction="column"><G.SurfaceCard label="Greeting"><div style={{ maxWidth: 200 }}><G.Illustration src="/media/art-cutout.svg" ratio="1:1" /></div></G.SurfaceCard></State>
+      <State label="isLoading: the shimmer" direction="column"><div style={{ maxWidth: 240 }}><G.Illustration src="/media/art-cutout.svg" ratio="1:1" isLoading /></div></State>
+    </Matrix>
+  ),
+};
+
 /** A landing hero: the art sits beside the headline and is another crop (and ratio) on a phone. */
 export const IllustrationHero: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => <div style={{ padding: 'var(--grammar-page-inset, 1rem)' }}><HeroDemo /></div>,
 };
 
-/** Loading, error and meaningful art: the plate stays, the art never carries the only copy. */
+/** Loading, error and meaningful art: the box keeps its ratio (no plate since 0.65.0), the art never carries the only copy. */
 export const IllustrationStates: Story = {
   render: () => (
     <Matrix maxWidth={480}>
       <State label="isLoading" direction="column"><div style={{ maxWidth: 240 }}><G.Illustration src="/media/art-square.svg" ratio="1:1" isLoading /></div></State>
-      <State label="error: the plate with no mark" direction="column"><div style={{ maxWidth: 240 }}><G.Illustration src="/media/missing.svg" ratio="1:1" /></div></State>
+      <State label="error: the empty box with no mark" direction="column"><div style={{ maxWidth: 240 }}><G.Illustration src="/media/missing.svg" ratio="1:1" /></div></State>
       <State label="meaningful: a non-empty alt names it" direction="column"><div style={{ maxWidth: 240 }}><G.Illustration src="/media/art-square.svg" ratio="1:1" alt="A team around a table" /></div></State>
       <State label="21:9 banner" direction="column"><G.Illustration src="/media/art-wide.svg" ratio="21:9" /></State>
     </Matrix>

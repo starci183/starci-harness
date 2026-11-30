@@ -21,7 +21,7 @@ Choice `quote.choose.host`: where a `Quote` stands. The first row that applies w
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| pane | the words sit in a `PaneSection` band | `Quote` directly in the band, on no card (a `Pane surface` is itself the face and holds no card, `pane-grid.choose.frame:cards`) | judgement |
+| pane | the words sit in a `PaneSection` band | `Quote` directly in the band, on no card (a side pane is itself the face and holds no card, `pane-grid.choose.frame:cards`) | judgement |
 | card | the words belong to the subject of a card | `Quote` in the card's content; it is not a surface, so it does not nest one | judgement |
 | drawer | the words are part of a task beside the page | `Quote` in the drawer body | judgement |
 | group | rows or a block (not words) need the same quiet ground inside a surface: an approver panel, a short summary | `Inset` with an optional `label`; never a card inside a card | judgement |

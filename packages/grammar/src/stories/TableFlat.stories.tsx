@@ -118,7 +118,7 @@ const workflowRows: ReadonlyArray<G.SectionRow> = [
 ];
 
 const listPane = (
-  <G.Pane area="list" label="Workflows" surface>
+  <G.Pane area="list" label="Workflows" content="full">
     <G.PaneSection>
       <G.Section kind="list" title="Workflows" count={3} action={<G.Link variant="head" href="#all">View all</G.Link>} items={workflowRows} empty="No workflows yet." />
     </G.PaneSection>
@@ -126,7 +126,7 @@ const listPane = (
 );
 
 const asidePane = (
-  <G.Pane area="aside" label="Needs your approval" surface>
+  <G.Pane area="aside" label="Needs your approval" content="full">
     <G.PaneSection>
       <G.Section kind="list" title="Needs your approval" count={3} caption="Updated at 10:00." items={people} empty="Nothing here." />
     </G.PaneSection>
@@ -371,13 +371,13 @@ const TableOnTheWell = () => (
 );
 
 /**
- * A table is flat on the well and on a white aside alike: no painted frame or shadow, its column labels are 12px muted, its rows are divided by 1px lines.
+ * A table is flat in the main pane and in an aside alike, on the one white ground: no painted frame or shadow, its column labels are 12px muted, its rows are divided by 1px lines.
  */
 export const TableLooksFlat: Story = {
   render: () => (
     <G.PaneGrid label="Table looks" areas={{ base: ['main', 'aside'], medium: ['main aside'] }} columns={{ base: ['fill'], medium: ['fill', 'standard'] }}>
       <G.Pane area="main" label="Well"><G.PaneSection><TableOnTheWell /></G.PaneSection></G.Pane>
-      <G.Pane area="aside" surface label="Table on white">
+      <G.Pane area="aside" content="full" label="Table on white">
         <G.PaneSection>
           <G.DataTable label="Items" columns={columns} rows={itemRows.slice(0, 3)} renderCell={cell} emptyContent="No items yet." />
         </G.PaneSection>

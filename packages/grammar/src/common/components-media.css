@@ -135,7 +135,11 @@
         block-size: 2rem;
     }
 
-    /* ---------- Illustration ---------- */
+    /*
+     * ---------- Illustration ----------
+     * Full white (0.65.0): an illustration never paints a plate, in any fit. The box is transparent, so a transparent file (a cut-out
+     * figure, a webp with alpha) stands straight on the ground under it; only the loading shimmer fills the box until the art decodes.
+     */
     .starci-core-illustration {
         position: relative;
         display: block;
@@ -143,7 +147,7 @@
         max-width: 100%;
         overflow: hidden;
         border-radius: var(--radius);
-        background: var(--surface-secondary, transparent);
+        background: transparent;
         aspect-ratio: 4 / 3;
     }
 
@@ -172,7 +176,6 @@
         object-fit: cover;
     }
 
-    .starci-core-illustration[data-grammar-illustration-fit="contain"] { background: transparent; }
     .starci-core-illustration[data-grammar-illustration-fit="contain"] .starci-core-illustration-element { object-fit: contain; }
 
     .starci-core-illustration[data-grammar-illustration-state="loading"] .starci-core-illustration-element { opacity: 0; }
@@ -207,8 +210,6 @@
         inline-size: var(--grammar-illustration-state);
         max-inline-size: 100%;
     }
-
-    .starci-core-notice-art > .starci-core-illustration { background: transparent; }
 
     /* A page-level state fills the page's own height and centres its stack in it. */
     .starci-core-empty-notice[data-grammar-empty-scope="page"] {

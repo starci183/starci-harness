@@ -200,8 +200,8 @@ const pipeline: ReadonlyArray<G.BoardColumn> = [
   { id: 'won', title: 'Won', count: 0, empty: 'No customers', items: [] },
 ];
 
-/** Each column is the tinted surface (`--surface-secondary`) with its title and a count chip in the head and its items as white cards. */
-export const BoardTintedColumns: Story = {
+/** Full white (0.65.0): each column stands on the white ground, 24 from the next, with its title and a neutral count chip in the head and its items as white cards with their own edge. */
+export const BoardWhiteColumns: Story = {
   render: () => (
     <Matrix>
       <State label="Ready, with an empty column" direction="column"><G.Board label="Sales pipeline" columns={pipeline} /></State>

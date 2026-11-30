@@ -55,7 +55,7 @@ ring inside its edge. The card radius is HeroUI's Card radius (24 at `--radius` 
 hook `--starci-core-card-radius`, which every card follows (`@starci/grammar` `src/common/theme-hooks.json`). Captions and
 titles stay outside the card. A card never stands inside another card: a development throw (`src/core/surfaceContext.tsx`) and
 R340 (`DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE`) refuse it, and across files the render graph refuses it too (R356). A `Drawer`,
-`Dialog` or `Popover` may host an object card with the same look, its own content flat in sections; a `Pane surface` is itself
+`Dialog` or `Popover` may host an object card with the same look, its own content flat in sections; a side pane (a list column, an info rail) is itself
 the face and holds none (`pane-grid.choose.frame:cards`). What sits in a surface is a box at the nested inset (a notice, a
 `Quote`), not a card.
 

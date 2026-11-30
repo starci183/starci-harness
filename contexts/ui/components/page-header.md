@@ -56,8 +56,8 @@ and the tab labels stay real (STATE-8); the body's blocks own their own loading.
   the slot arrangement and wrapping, tabs on the separator; through `Page`, the body's measure and gutter, the region
   step between the band and the body and between its sections, and the clip that keeps the body inside the gutter.
   Layout frames (`WorkspaceShell`, `Grid`, `PaneGrid`) place regions only and never inset a page.
-  A full-bleed multi-pane frame (named areas side by side and stacked, flush, with dividers, each pane optionally on the
-  surface ground, a rail pane becoming a drawer when narrow) is a `PaneGrid`, never a `SurfaceCard` wrapped around the
+  A full-bleed multi-pane frame (named areas side by side and stacked, flush, with dividers, all on the one white
+  ground, a rail pane becoming a drawer when narrow) is a `PaneGrid`, never a `SurfaceCard` wrapped around the
   panes; with `chrome="panes"` the page measures the grid's fill box itself, attaches the grid under the band's
   separator and leaves no gap, block padding or radius between the tab line and the grid.
 - **Knowledge decides:** page header vs section; which slot carries a fact; one commit.

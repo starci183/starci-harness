@@ -83,15 +83,15 @@ rules:
     governs: Card surfaces placed side by side.
     cases:
       - id: case-1
-        when: Card surfaces stand in the pink well of a report page
+        when: Card surfaces stand in the body of a report page
         assert: |-
           They stack in one vertical column, 24 apart. Side by side is allowed only for sibling cards of the same role and height
           (figure cells, short equal cards). A card beside a column of cards, or cards of different kinds in one row, is refused.
       - id: case-2
         when: The page has a persistent selection or navigation column, or a full-height chat or editor
         assert: |-
-          It is a workspace page, `Page chrome="panes"`: a grid of panes split by dividers, side panes white surfaces at full
-          height, never cards. The main pane may hold a pink well that follows case-1.
+          It is a workspace page, `Page chrome="panes"`: a grid of panes split by dividers, side panes at full height on the
+          one white ground, never cards. The main pane may hold cards that follow case-1.
   - id: MESSAGE-SURFACES
     title: Every chat draws Grammar's three faces and an app never restyles them
     governs: A chat thread, the messages in it and the replies a message card offers.
@@ -99,8 +99,8 @@ rules:
       - id: case-1
         when: A chat thread with messages is drawn (team chat, an agent's chat, an inbox thread, the assistant)
         assert: |-
-          The thread is the `ChatFrame` thread on the page tone `--background`; a message of someone else
-          (`MessageBubble` incoming, `MessageCard`) is one flat look, `--surface` with no border and no shadow; the reader's own
+          The thread is the `ChatFrame` thread on the one white ground `--background` (which is `--surface`); a message of someone else
+          (`MessageBubble` incoming, `MessageCard`) is one flat look, `--surface` with its 1px edge line and no shadow; the reader's own
           message is `--accent` with `--accent-foreground`. No class or style reaches a bubble, a card or the thread ground.
       - id: case-2
         when: A message card offers replies to send
@@ -110,8 +110,8 @@ rules:
       - id: case-3
         when: A chat is drawn on any page (the chat page, an inbox thread between a list and an aside, an agent's chat tab, an aside or a drawer)
         assert: |-
-          The chat is one frame, `Pane content="chat"` (head, thread, composer `footer`), painted `--background` as a whole
-          whatever it stands on; it states no `surface`. The rest of the page keeps its own rule (a room list stays white).
+          The chat is one frame, `Pane content="chat"` (head, thread, composer `footer`), on the one white ground as a whole
+          whatever it stands on; it states no `surface`. The rest of the page stands on the same ground.
           The composer field stays white, the 1px lines between the zones stay, and every message in the frame is flat.
   - id: SUGGESTION-BUTTONS
     title: Suggestions and quick replies are a Cluster of neutral sm Buttons
@@ -174,7 +174,7 @@ rules:
         assert: |-
           It is `Page header.subTabs`: inside the white header band, under layer 1, on its own full-width separator, the same size as layer 1
           (14, 40 high, selected weight 500, the 2px underline exactly on the separator) and flush with the band's left inset, the same x as layer 1.
-          An underline Tabs written loose in the body of a Page, Pane or PaneSection (the pink well, a pane body) is refused; one in a header row of
+          An underline Tabs written loose in the body of a Page, Pane or PaneSection (the page body, a pane body) is refused; one in a header row of
           its own, kind="filter" in a Section's filter row, is not loose.
   - id: LINK-LOOK
     title: A Link is HeroUI's own link and takes its size from the line
@@ -255,7 +255,7 @@ rules:
       - id: case-2
         when: A surface is painted
         assert: |-
-          Every card is white with a 1px `--border` edge, the card radius and no shadow, on every ground (the pink well, a Pane surface, the aside, a Drawer, a Dialog, a Popover). The Grammar
+          Every card is white with a 1px `--border` edge, the card radius and no shadow, on every ground (the page, a pane, the aside, a Drawer, a Dialog, a Popover: one white ground). The Grammar
           draws it; an app never chooses.
   - id: ICONS-OUTLINE
     title: Icons are outline only; a tile marks a standalone icon

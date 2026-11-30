@@ -61,7 +61,8 @@ export const STARCI_CORE_DNA = Object.freeze({
         accentForeground: "oklch(100% 0 0)",
         focus: "#7248ff",
         light: Object.freeze({
-            canvas: "oklch(97.02% 0.0015 354.13)",
+            /** Full white (0.65.0): the canvas is the surface. */
+            canvas: "oklch(100% 0.0008 354.13)",
             surface: "oklch(100% 0.0008 354.13)",
             surfaceSecondary: "oklch(95.24% 0.0012 354.13)",
             surfaceTertiary: "oklch(93.73% 0.0012 354.13)",
@@ -82,7 +83,7 @@ export const STARCI_CORE_DNA = Object.freeze({
             accentSoft: "oklch(95.5% 0.03 287)",
         }),
         dark: Object.freeze({
-            canvas: "oklch(12% 0.0015 354.13)",
+            canvas: "oklch(21.03% 0.003 354.13)",
             surface: "oklch(21.03% 0.003 354.13)",
             surfaceSecondary: "oklch(25.7% 0.0023 354.13)",
             surfaceTertiary: "oklch(27.21% 0.0023 354.13)",

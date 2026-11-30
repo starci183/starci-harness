@@ -643,7 +643,7 @@ strip that ends a `PaneSection` stands on the band's one full-width separator; a
 
 `ChatFrame` is the one chat on any host: `label` (the thread's name), `header` (a `PaneHeader`, and for a customer chat the owner row in the same zone),
 the thread as children (`MessageBubble`s and day `Divider`s, oldest first), `footer` (the composer or the decision actions), `scrollRef`, `isLoading` and
-`error`. It draws the header, one 1px line, the thread (the only scroller, on `--background`, opening at the newest message and following new ones
+`error`. It draws the header, one 1px line, the thread (the only scroller, on the one white ground, opening at the newest message and following new ones
 while the reader is at the foot), one 1px line and the footer, and fills the height its host gives it. A grid holds it as
 `<Pane area="chat" content="chat"><ChatFrame ... /></Pane>` (the pane takes no `footer`, `head`, `surface` or `inset`), a drawer as
 `<Drawer bodyInset="none"><ChatFrame ... /></Drawer>` (the sheet's title row and the frame header are one zone), a page as the frame in a box with a height.
@@ -742,12 +742,19 @@ Both glyphs stand one inline step (8) from the label. In Core every Button size,
 suggestion pattern. An arrow typed in a label or passed through `endContent` is refused
 (lint `button-arrow`). `EmptyNotice actionEndArrow` and `ItemAction.endArrow` give the Grammar-drawn actions the arrow.
 
+**The ground law (full white, 0.65.0).** Every page, pane, rail, card well, board column and chat thread stands on ONE white ground: the
+page token `--background` is the surface `--surface` in both themes (dark mode keeps one dark ground the same way). Regions are told apart
+by hairline dividers and spacing, never by a tinted ground with white surfaces on it. A card is white with its 1px `--border` edge; an
+incoming message keeps its edge line. `--surface-secondary` is the neutral hover and pressed fill and the fill of small marks (a count chip,
+inline code, a skeleton), never the ground of a region. `Pane surface` and `tone="background"` (on `VerticalScrollRegion` and
+`PaneSection scroll`) are deprecated and paint nothing; an `Illustration` paints no plate in any fit.
+
 **The layout law (report or workspace).** A page is one of two frames, declared by `Page chrome` (no extra prop). A REPORT page
-(`chrome="standard"`) is the pink well with card surfaces stacked in one vertical column, 24 apart; cards stand side by side only
+(`chrome="standard"`) stacks its card surfaces in one vertical column, 24 apart; cards stand side by side only
 as siblings of one role and height (figure cells, short equal cards), never a card beside a column of cards (lint
 `layout-two-axis`). A WORKSPACE page (`chrome="panes"`, or `bleed` for a full-height chat or editor) is a grid of panes split by
-dividers, used when the page has a persistent selection or navigation column; its side panes are white surfaces at full height,
-never cards, and the main pane may hold a pink well that follows the report law. One page, one frame type. `Page layout="report" | "workspace"` declares it (a mismatch with `chrome` throws). **The responsive law:** Grammar owns
+dividers, used when the page has a persistent selection or navigation column; its side panes run at full height on the same
+ground, never cards, and the main pane may hold cards that follow the report law. One page, one frame type. `Page layout="report" | "workspace"` declares it (a mismatch with `chrome` throws). **The responsive law:** Grammar owns
 the breakpoints (desktop from 1280, tablet 768 to 1279, phone below 768); the page inset is 32 / 24 / 12 and the card gap 24 / 12 (the owner asked for 16 on a phone; the spacing scale has no 16 yet) and the
 content at most 1280 wide, type stays 14 / 12. A report keeps its figures ribbon in one row on a desktop, 3 columns on a tablet (five cells are 3 + 2) and 2 columns on a phone (an odd last cell spans its row: 2 + 2 + 1), and stacks equal cards below 1280; a
 workspace shows the aside as a Drawer on a tablet and one pane at a time on a phone. A graph an app draws itself (inside a Fragment region, with any library) is the app's to adapt to a phone.
@@ -760,7 +767,7 @@ refused (lint `no-raw-scroll`); use `VerticalScrollRegion`, `HorizontalScrollReg
 edge to edge across the sheet (the default `content` keeps the inset).
 
 **Composer, flush left, Sublabel, Link.** A `Textarea` with `onSubmitShortcut` is the chat composer: one line at 40px, growing to 6, with `send` drawing its own 40px Send
-Button 12px after the box and `startAction` one icon button inside the box at its start. The page header band is full width with its text flush left at the page inset; the content in the pink well (report page and workspace main pane) is capped at 80rem and centred (MEASURE-8; 0.36.0: only the content of a pane of cards is capped, the grid and side panes span the full width). An Avatar with no image draws DiceBear's Initials style: two letters on a solid Grammar tone. `Sublabel` is the 12 / 500 / muted
+Button 12px after the box and `startAction` one icon button inside the box at its start. The page header band is full width with its text flush left at the page inset; the content of the page body (report page and workspace main pane) is capped at 80rem and centred (MEASURE-8; 0.36.0: only the content of a pane of cards is capped, the grid and side panes span the full width). An Avatar with no image draws DiceBear's Initials style: two letters on a solid Grammar tone. `Sublabel` is the 12 / 500 / muted
 group label above a card inside a section. `Link` is HeroUI's own link (primary colour, underline on hover, anchor icon) and inherits its size from the line; lint `link-look`.
 A `sm` Button never carries an icon. The second tab layer is `Page header.subTabs` (lint `tabs-in-well`).
 
@@ -786,12 +793,12 @@ container stands to its siblings: identity 4 < inline 8 < row 12 < section 24 < 
 | `SurfaceCard` root | 12 in a Section, 8 in a cards Grid | its label 8 above the surface (12 before), 4 in a cards Grid |
 | `SurfaceCard` `actions` band | under a hairline, the row step above and below | buttons 8 apart |
 | `PaneSection` (and its scroll content) | bands 12 apart in the pane | children 8 apart by default (`gap` default `inline`; `row` before) |
-| `Board` column | 12 apart (the tinted ground is its edge) | head and cards 12, cards 8 apart (12 before) |
+| `Board` column | 24 apart on the white ground (12 before 0.65.0) | head and cards 12, cards 8 apart (12 before) |
 | `Footer` | - | main and legal 32, brand and directory 24, groups 12, links 8 (24, 32, 24, 8 before) |
 | `Stack`, `Cluster` | - | the required `gap` the app names; lint `gap-proximity` refuses a role not below its parent's |
 
 Two exemptions: the region step is the ceiling, so the shell frames that separate regions all take it; and a box with
-its own edge (a card's surface, a board column's ground) groups its content by that edge, so its inner gap is compared
+its own edge (a card's surface) groups its content by that edge, so its inner gap is compared
 with its own children only. A field stack (fields 24 apart, the Field rule) inside a `Form` is the Field rule's rhythm.
 `node scripts/audit-gap.mts <url>...` measures the law in a rendered page (`--storage-state`, `--json`, exit 1 on a
 violation); it is not wired into `app check`.

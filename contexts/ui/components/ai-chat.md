@@ -32,7 +32,7 @@ assistant-ui styled package, no shadcn styles.
   inline Alert for an error) and `composerHint` (a string, the caption at the start of the composer's foot row).
 
 ## Look
-- **The frame** follows the chat frame ([message bubble](message-bubble.md) "The chat frame"): head, thread and composer foot on `--background`,
+- **The frame** follows the chat frame ([message bubble](message-bubble.md) "The chat frame"): head, thread and composer foot on the one white ground,
   hairlines between them, only the thread scrolls. Turns and the composer stand in one centred reading column with the page gutter, so 390
   has no horizontal scroll.
 - **The reader's turn** is the outgoing `MessageBubble` (the accent fill) at the end side, its text as typed. **An assistant turn** is no bubble: plain markdown

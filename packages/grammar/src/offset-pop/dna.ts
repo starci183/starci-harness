@@ -66,8 +66,9 @@ export const OFFSET_POP_DNA = Object.freeze({
         accentForeground: "#1c1524",
         focus: "#ff3593",
         light: Object.freeze({
-            canvas: "#fff8ef",
-            surface: "#fffdf9",
+            /** Full white (0.65.0): the canvas is the surface. */
+            canvas: "#ffffff",
+            surface: "#ffffff",
             surfaceSecondary: "#f8dbe8",
             foreground: "#1c1524",
             muted: "#675f6c",
@@ -85,7 +86,7 @@ export const OFFSET_POP_DNA = Object.freeze({
             accentSoft: "#f8dbe8",
         }),
         dark: Object.freeze({
-            canvas: "#17121d",
+            canvas: "#251d2c",
             surface: "#251d2c",
             surfaceSecondary: "#3b2936",
             foreground: "#fff8ef",

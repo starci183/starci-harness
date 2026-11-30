@@ -4,6 +4,10 @@
  * below unlayered app CSS, and goes after `@heroui/styles` so that it replaces HeroUI's defaults. The dark block
  * restates every token a theme changes, because this layer outranks HeroUI's `.dark` block.
  * `@starci/grammar/core/theme.css`, with `.dark` on `html` for the dark mode.
+ *
+ * FULL WHITE (0.65.0): the page ground `--background` IS the surface `--surface` in both modes. Every page, pane, rail, well and chat thread stands on
+ * that one ground; regions are told apart by hairline dividers and spacing, never by a tinted ground under a white surface. `--surface-secondary`
+ * stays the neutral hover and pressed fill and the fill of small marks (a count, a code chip), never the ground of a region.
  */
 @layer starci-grammar-theme, starci-grammar-common, starci-grammar-core, starci-grammar-offset-pop;
 
@@ -11,7 +15,7 @@
     :root,
     .light,
     [data-theme="light"] {
-        --background: oklch(97.02% 0.0015 354.13);
+        --background: var(--surface);
         --foreground: oklch(21.03% 0.0015 354.13);
         --surface: oklch(100% 0.0008 354.13);
         --surface-secondary: oklch(95.24% 0.0012 354.13);
@@ -50,7 +54,7 @@
 
     .dark,
     [data-theme="dark"] {
-        --background: oklch(12% 0.0015 354.13);
+        --background: var(--surface);
         --foreground: oklch(99.11% 0.0015 354.13);
         --surface: oklch(21.03% 0.003 354.13);
         --surface-secondary: oklch(25.7% 0.0023 354.13);

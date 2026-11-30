@@ -54,7 +54,7 @@ type PaneAreaProps = {
 
 /** A pane that holds one chat: its one child is a `ChatFrame`, which draws the header, the thread and the footer, so the pane takes no `footer`, `head`, `surface` or `inset`. */
 type PaneChatProps = {
-    /** `chat`: the pane IS one chat, full-bleed on the page tone `--background` (law DNA-COMMON-CHAT-FRAME). */
+    /** `chat`: the pane IS one chat, full-bleed on the one white ground (law DNA-COMMON-CHAT-FRAME). */
     readonly content: "chat"
     /** The one `ChatFrame`. */
     readonly children: ReactNode
@@ -65,7 +65,10 @@ type PaneChatProps = {
 }
 
 type PaneBandsProps = {
-    /** `true`: the pane stands on the grammar surface ground (flat: no border, radius or shadow). Default: transparent on the host canvas. */
+    /**
+     * @deprecated Since 0.65.0 (full white) it paints nothing: every pane stands on the one white ground, told apart by its dividers. It is still
+     * accepted so no app breaks; drop it. Its one remaining effect is the legacy `content` default (`full` when set); write `content="full"` instead.
+     */
     readonly surface?: boolean
     /**
      * `content` (default): the pane publishes the Grammar pane inset to its PaneSections. `flush`: zero inset, for a
@@ -74,8 +77,8 @@ type PaneBandsProps = {
     readonly inset?: PaneInset
     /**
      * What the pane holds (MEASURE-8). `cards`: a well of cards; its content is capped at `--grammar-content-max` (80rem) and centred INSIDE the pane,
-     * while the pane itself spans its grid track. `full`: a graph canvas or an editor, full-bleed, never capped. Default: `cards` for a pane on the
-     * canvas, `full` for a pane on the surface (a side pane).
+     * while the pane itself spans its grid track. `full`: a graph canvas, an editor or a side pane (a rail, an aside), full-bleed, never capped.
+     * Default: `cards` (`full` when the deprecated `surface` is set, as before 0.65.0).
      */
     readonly content?: "cards" | "full"
     /** PaneSection elements, or one PaneGrid. */
@@ -188,7 +191,7 @@ const usePaneRegistry = (area: string, inset: PaneInset, checks: boolean): PaneC
 
 /**
  * One pane of a PaneGrid, placed by `area`. Panes sit flush; the divider on its start edges is drawn from the grid's
- * layout at each breakpoint, and the pane paints nothing else unless `surface` is set. The pane owns its content inset:
+ * layout at each breakpoint, and the pane paints nothing else: every pane stands on the one white ground (full white, 0.65.0). The pane owns its content inset:
  * it never pads itself, it publishes the inline and block insets (and whether its block end is the grid's outer edge or
  * a divider) to its PaneSections, so dividers and scrollbars stay full-bleed. A pane takes no app class.
  */
@@ -243,14 +246,12 @@ export const Pane = (props: PaneProps) => {
             </div>
         </>
     )
-    const surfaced = surface ? <SurfaceNesting host="pane">{footed}</SurfaceNesting> : footed
-    const content = <PaneContext.Provider value={pane}>{surfaced}</PaneContext.Provider>
+    const content = <PaneContext.Provider value={pane}>{footed}</PaneContext.Provider>
     const shared = {
         className: "starci-core-pane",
         "data-component": "Pane",
         "data-tier": "frame",
         "data-grammar-pane-area": area,
-        "data-grammar-pane-surface": surface ? "true" : undefined,
         "data-grammar-pane-scroll": scroll ? "true" : undefined,
         "data-grammar-pane-head": head === undefined ? undefined : "true",
         "data-grammar-pane-footer": footer === undefined ? undefined : "true",
@@ -390,8 +391,8 @@ const useStackedMode = () => {
 }
 
 /**
- * Generic bounded pane grid: named areas laid out flush, a divider between adjacent panes, each pane optionally on the
- * surface ground and optionally its own scroll owner.
+ * Generic bounded pane grid: named areas laid out flush on the one white ground, a divider between adjacent panes, each
+ * pane optionally its own scroll owner.
  *
  * The host supplies a height; the grid fills it and owns the height chain below. Panes sit with no gap and one
  * divider line (n-1, never doubled, none on an outer edge) separates neighbours: vertical between columns, horizontal

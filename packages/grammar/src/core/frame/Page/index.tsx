@@ -32,7 +32,7 @@ export type PageMinHeight = "none" | "sm" | "md" | "lg"
 export type PageChrome = "standard" | "bleed" | "panes"
 
 /**
- * The page's frame type, declared once (the layout law). `report`: the pink well, card surfaces in one vertical column, `chrome="standard"`.
+ * The page's frame type, declared once (the layout law). `report`: card surfaces in one vertical column on the one white ground, `chrome="standard"`.
  * `workspace`: a grid of panes split by dividers (`chrome="panes"`) or a full-height chat or editor (`chrome="bleed"`). Omitted, it follows
  * `chrome`; given, it must agree with it (`PAGE_LAYOUT_CHROME_MISMATCH`).
  */
@@ -128,10 +128,11 @@ const isPaneGridElement = (child: ReactNode): boolean => {
  * beside its Page (lint `route-page-is-one-page`). `chrome="bleed"` is the app surface: the body fills the region edge to
  * edge, under the trail alone or under a band.
  *
- * THE LAYOUT LAW. `layout` (`report` | `workspace`) declares the frame type, which `chrome` carries (`standard` is a report; `panes` and `bleed` are workspaces), so a page has one frame type. A REPORT page is `chrome="standard"`: the pink well,
+ * THE LAYOUT LAW. `layout` (`report` | `workspace`) declares the frame type, which `chrome` carries (`standard` is a report; `panes` and `bleed` are workspaces), so a page has one frame type. A REPORT page is `chrome="standard"`:
  * card surfaces stacked in ONE vertical column 24 apart (side by side only for sibling cards of one role and height; lint
- * `layout-two-axis`). A WORKSPACE page is `chrome="panes"` (a grid of panes split by dividers; side panes are white surfaces at full height,
- * never cards; the main pane may hold a pink well that follows the report law) or `chrome="bleed"` (a full-height chat or editor). Ask:
+ * `layout-two-axis`). A WORKSPACE page is `chrome="panes"` (a grid of panes split by dividers; side panes run at full height,
+ * never cards; the main pane may hold cards that follow the report law) or `chrome="bleed"` (a full-height chat or editor). Every page, pane, rail and
+ * well stands on ONE white ground (full white, 0.65.0): regions are told apart by hairline dividers and spacing, never by a tinted ground. Ask:
  * is there a persistent selection column or a full-height chat/editor? Then a workspace, else a report.
  */
 export const Page = (props: PageProps) => {
