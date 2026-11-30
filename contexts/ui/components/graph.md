@@ -229,15 +229,15 @@ The spine layout is plain code over the layers, the lanes and the gaps, not ELK:
 
 One ELK `layered` run places every node and routes every edge (`layoutLayered`, `layered.ts`; owner 2026-11-27: "nothing overlaps"); nothing is moved or re-routed by hand afterwards, so ELK's guarantees hold on the drawing. The other graphs (the lesson `MermaidDiagram`) keep `layoutFlow` and its routing law below.
 
-0. **Edge ends (owner 2026-11-27).** An edge leaves and enters a node only at the middle of one of its four sides: out at the end side, in at the start side, a back edge out of and into the side under the row. A control step (rows) is the one exception: each row has its own port on the end side at the row's middle. The start is a hollow dot (surface fill, the line's colour and width) centred on the border; the end is an open V (`M1 1 L11 6 L1 11`, no fill, round joins, the line's colour and width) whose drawn point touches the target's border, never inside it, never short.
+0. **Edge ends (owner 2026-11-27).** An edge leaves and enters a node only at the middle of one of its four sides: out at the end side, in at the start side, a back edge out of and into the side under the row. A control step (rows) is the one exception: each row has its own port on the end side at the row's middle. When two or more edges share one end (three ways converging on one step, a start leading two places), that end is split into one port per edge along the same side (owner 2026-12-01, "no two edges share a segment"): the edge most level with the middle keeps it, the others stand `edgeEdge` apart in the order their other ends lie (closer on a short side, never under 8px, 12px off each corner), so each edge runs on its own track to the border. The start is a hollow dot (surface fill, the line's colour and width) centred on the border; the end is an open V (`M1 1 L11 6 L1 11`, no fill, round joins, the line's colour and width) whose drawn point touches the target's border, never inside it, never short.
 1. **Ports in row order.** Each output port of a card (a branch row of an if, a switch, a loop or a parallel step; the handle `port:<id>` the card renders) is its own ELK port on the end side, in row order (`FIXED_POS`, else `FIXED_ORDER`); a card is entered by one entry port. **Measured, not guessed:** once the cards are drawn the canvas reads every handle's centre back (xyflow's handle bounds) and, when a port stands more than 1px off where the layout put it, lays the graph out once more with the measured ports (`GraphCanvas` `portOf`), so an edge leaves exactly from its row's dot.
-2. **Orthogonal, spaced, never through a node** (`LAYERED_SPACING`): 40 within a layer, 72 between layers, 20 between an edge and a node, 12 between parallel edges.
-3. **Words placed by the layout, or dropped.** An edge that leaves a card's row carries no words (the row names the branch, and the card dims the row the run did not take). Any other edge's words are an ELK centre label with a box of its own in the layer gap: no line or node runs through it. The room reserved is the structure's words (the loop mark, a case's check, the skipped words a branch may get), never the run's, so a run update never moves the graph.
+2. **Orthogonal, spaced, every edge on its own track, never through a node** (`LAYERED_SPACING`, owner 2026-12-01 "every edge visible"): 56 within a layer, 96 between layers (a floor: ELK widens a gap until its tracks fit), 28 between an edge and a node, 16 between parallel edges, 72 between separate parts, 12 between ports; `mergeEdges` and `mergeHierarchyEdges` off, and the shared ends split (rule 0), so no two edges ride one segment. Each step's first way forward carries ELK's straightness priority, so a long edge or a side road never bends the main road.
+3. **Words placed by the layout, on their own edge.** An edge that leaves a card's row carries no words (the row names the branch, and the card dims the row the run did not take). Any other edge's words, in either density, are an ELK centre label: a real box (`measure`) of its own in the layer gap beside its edge, which the router keeps every line and node off. The room reserved is the structure's words (the loop mark, a case's check, the skipped words a branch may get), never the run's, so a run update never moves the graph.
 4. **Notes off the lines.** Words longer than `NOTE_CHARS` (24, a branch's name) are a note (a refusal's reason, "Bị từ chối: ..."): the step's status or its drawer says it, never a pill on a line.
 5. **Parallel edges are one line** (`mergeParallel`): the edges that leave one port for one target (an action's "xong", "không duyệt" and "bị từ chối" that all go on to the same step) are drawn once, in the strongest state of the group (a taken one wins), with the first edge's id and their words when they are at most two short names ("có sự kiện · quá hạn"), else none.
 6. **Back edges round the outside, dashed.** A loop's body returning to its head or a wait's retry is given to ELK last, flagged back; ELK breaks the cycle there and routes it round the nodes in a lane of its own (`feedbackEdges`).
-7. **A step graph is compact** (`density: "steps"`, the owner's approved canvas 2026-11-27; `FlowGraph` picks it when every node is a step card, NIVO's canvas passes it): `LAYERED_STEP_SPACING`, 22 between two columns (a 196 card, so a column every 218), 40 within a column, 6 between an edge and a node, 5 between parallel edges; Brandes-Koepf placement aligned LEFTDOWN, so the main road is ONE row (every wire a straight run between two side midpoints; a control step is entered level with its first row, its main way, so the road runs straight through it) and a branch's other ways stack below it; and no words on any wire (a branch's meaning is its card's row and its colour, the wire legend says the colours). The start node reports the same size as the cards.
-8. **Deterministic.** A fixed seed and the model order: the same nodes, sizes, ports and edges give the same layout, and the canvas runs it again only when that structure changes. Disconnected parts are packed by ELK (48 apart).
+7. **A step graph is roomy and straight** (`density: "steps"`; `FlowGraph` picks it when every node is a step card, NIVO's canvas passes it; owner 2026-12-01, over the compact canvas of 2026-11-27): `LAYERED_STEP_SPACING`, 112 between two columns (a 196 card, so a column every 308 at the least), 64 within a column, 28 between an edge and a node, 20 between parallel edges, 80 between separate parts; Brandes-Koepf placement aligned LEFTDOWN, so the main road is ONE row (every wire of it a straight run between two side midpoints; a control step is entered level with its first row, its main way, so the road runs straight through it) and a branch's other ways stack below it; a row's wire has no words (a branch's meaning is its card's row; solid or dashed says main or not, and the wire legend says which). The start node reports the same size as the cards.
+8. **Deterministic.** A fixed seed and the model order: the same nodes, sizes, ports and edges give the same layout (two ELK runs when an end is shared, the first ordering the split ports), and the canvas runs it again only when that structure changes. Disconnected parts are laid out apart (`separateConnectedComponents`, 72 apart, 80 in a step graph).
 
 `findOverlaps(sizes, links, layout)` lists every overlap of a laid-out drawing (node on node, edge through a node, label on a node, a line or a label, two edges along one line unless they share a port); the demo stories `nivo-deposit`, `nivo-deposit-run` and `nivo-multi-post` (two real NIVO workflows) put it on `window.graphOverlaps`, empty.
 
@@ -275,33 +275,40 @@ Read-only by default. `editable` lets a person drag the nodes; ELK gives the fir
 - **Content.** The head is the kind's tile beside a small muted kind line (`kindLabel`, the app's words: "Hành động", "AI", "Chờ sự kiện", "Kết thúc")
   over the name; one muted line under the head says what the step does (`subtitle`). A control step's head is its name over its subtitle ("Rẽ nhánh · 3
   đường") with no kind line.
-- **Start node.** `kind: "trigger"` draws a danger ring and lists `triggers` (`StepCardTrigger`: words and an optional glyph) one per line under its
-  name, whole and wrapping, never cut.
+- **Start node.** `kind: "trigger"` is a card like any other (no ring of its own; the canvas's selection ring is every card's): its bolt on the
+  neutral tile, and its `triggers` (`StepCardTrigger`: words and an optional glyph, muted) one per line under its name, whole and wrapping, never cut.
 - **Kind.** `kind` is `trigger`, `action`, `ai`, `wait`, `branch`, `approval`, `code`, `end`, `loop`, `parallel` or `join`: its glyph
-  (`STEP_CARD_GLYPHS`, or the app's `icon`) on its tinted tile (`STEP_CARD_KIND_TONE`), the name on one line, a muted `subtitle`.
+  (`STEP_CARD_GLYPHS`, or the app's `icon`) on the neutral tile (`STEP_CARD_KIND_TONE`: `neutral` for every kind, owner 2026-12-01 "chốt 1 màu
+  thôi"; a kind is its glyph and kind line, never a colour), the name on one line, a muted `subtitle`.
+- **Run state** (`activity`, `StepCardActivity` = `TileActivity`). Colour on a step graph is the run's STATE only: given, the tile takes the state's
+  soft pair and motion (`IconTile activity`: `running` info with its ring, `needsYou` warning, `ask` pink, `pending`, `expired`, `stopped` and
+  `idle` neutral, `done` success, `error` danger); left out (a definition graph, a step the run has not reached), the tile is neutral.
+  `FlowStepCard.activity` passes it through `FlowGraph`.
 - **Mode badge**, bottom-right (in the head's corner on a control step): `auto` none, `ask` amber, `studio` purple (the graph's own
   `--starci-graph-studio*` pair: HeroUI has no purple), `manual` grey; the words are the app's `modeLabels`.
 - **Rows.** A `branch` (an if: exactly two rows; a switch: three or more, the last the "else"), a `loop` (three: the body, its stop
   condition, its limit; the subtitle says "vòng k/N" in a run) and a `parallel` (one row per branch) list their ways out. Each row is 8px by 12px
   (the spacing scale has no 14), a 0.5px seam above it, the first row too, its words, and its own port on the right edge at the row's middle: a 10px
-  hollow dot ringed in the row's tone, its centre on the border (the dot the row's wire starts from), holding the app's handle passed by
-  `renderPort(row, index)`. The tone sets the dot and the row's edge (`STEP_CARD_EDGE`, `STEP_CARD_DASH`): `main` solid green,
-  `warning` solid amber, `else` grey dashes, `back` (a loop's body, which returns) red dashes, `stop` green, `branch` neutral.
-- **Replay.** `row.state`: `taken` lights the row in its tone, `dimmed` fades it; `done`, `running` and `error` show a parallel branch's own
+  hollow dot in the line colour, its centre on the border (the dot the row's wire starts from), holding the app's handle passed by
+  `renderPort(row, index)`. The tone only says solid or dashed (`STEP_CARD_EDGE`, `STEP_CARD_DASH`): every tone draws in the ONE line colour
+  (`STEP_CARD_LINE`), `main` solid and every other (`warning`, `else`, `back`, `stop`, `branch`) dashed.
+- **Replay.** `row.state`: `taken` lights the row (its dot and ground) success green, the run's state, `dimmed` fades it; `done`, `running` and `error` show a parallel branch's own
   `InlineStatus` with the app's `stateLabel`.
 
 - **Wire** (`StepWire`, 0.64.7, "Bổ sung 3"): the one look of a step graph's wire for a canvas that draws its own edges: the rounded orthogonal line from
   `points` (side midpoint to side midpoint), a hollow start dot (`WIRE.dot`) centred on the source's border, an open V (`WIRE.arrow`, stroke only, the
-  wire's colour and width) whose point touches the target's border; `tone` is the row's (`STEP_CARD_EDGE`), `run` `taken` green or `untaken` faded. No
-  words on a wire. `WireLegend` (`items`: a tone and the app's word) is the small legend of those colours at the bottom right inside the frame, drawn
-  only for a graph with a control step.
+  wire's colour and width) whose point touches the target's border; `tone` is the row's and sets only the dashes (`STEP_CARD_EDGE`); the colour is
+  the line's, or the run's: `run` `taken` green, `untaken` faded. No words on a row's wire. `WireLegend` (`items`: a tone and the app's word) is the
+  small legend at the bottom right inside the frame, one colour, solid or dashed by the item's tone, two items ("nhánh chính" `main` solid, "nhánh
+  khác" any other tone dashed), drawn only for a graph with a control step.
 - **Zoom bar** (`ZoomBar`, 0.64.7): one row at the bottom left inside the frame, "+", "−" and the fit button that names the zoom ("Vừa khung · 76%"),
   every part whole; it reads xyflow's store, so it stands inside the `ReactFlow`.
 
-In `FlowGraph`, a node's `card` (`FlowStepCard`: `kind`, `kindLabel`, `subtitle`, `triggers`, `mode`, `modeLabels`, `rows`) draws its inside as the
-same `StepCard`; a graph whose every node is a card is laid out compact (`density: "steps"`).
+In `FlowGraph`, a node's `card` (`FlowStepCard`: `kind`, `activity`, `kindLabel`, `subtitle`, `triggers`, `mode`, `modeLabels`, `rows`) draws its inside
+as the same `StepCard`; a graph whose every node is a card is laid out as a step graph (`density: "steps"`).
 
-Stories `Graph/Step card (0.64.7)`: `Kinds`, `Branches`, `LoopAndParallel`, `Replay`, `InFlowGraph`, `CanvasCards`, `Wires`, `CanvasGraph`.
+Stories `Graph/Step card (0.64.7)`: `Kinds`, `Branches`, `LoopAndParallel`, `Replay`, `InFlowGraph`, `CanvasCards`, `Wires`, `CanvasGraph`, `RunStates`,
+`ConvergingGraph` (three ways converging on one step, a long edge, a back edge), `LayeredRoutes` (the raw `layoutLayered` run and its `findOverlaps`).
 
 ## SchemaMap
 

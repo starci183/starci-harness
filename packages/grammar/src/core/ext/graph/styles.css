@@ -596,12 +596,10 @@
     min-inline-size: 0;
 }
 
-/* The start node: a danger ring over the frame's border, and its triggers one per line, whole and wrapping, each with its glyph in the danger ink. */
-.starci-step-card[data-kind="trigger"] {
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 calc(var(--grammar-hairline) * 1.5) var(--danger);
-}
-
+/*
+ * The start node is a card like any other (owner 2026-12-01: no danger ring; the canvas's selection ring is every card's): its triggers one per line,
+ * whole and wrapping, each with its glyph in the muted ink.
+ */
 .starci-step-card-triggers {
     display: flex;
     flex-direction: column;
@@ -620,7 +618,7 @@
 .starci-step-card-trigger-glyph {
     display: inline-flex;
     flex: none;
-    color: var(--danger);
+    color: var(--muted);
 }
 
 
@@ -644,6 +642,7 @@
 
 .starci-step-card[data-kind="trigger"] {
     overflow: hidden;
+    border-radius: inherit;
 }
 
 .starci-step-card-rows {
@@ -651,7 +650,10 @@
     flex-direction: column;
 }
 
-/* One way out: 8px by 12px, 32px tall, a 0.5px seam above it (the first row too), its words and its port (a hollow dot in its tone) on the right edge. */
+/*
+ * One way out: 8px by 12px, 32px tall, a 0.5px seam above it (the first row too), its words and its port (a hollow dot) on the right edge. Every tone draws
+ * in the one line colour (owner 2026-12-01, "chốt 1 màu thôi"); only the run's state colours a row (a taken row is success green).
+ */
 .starci-step-card-row {
     --starci-step-card-row-tone: var(--muted);
 
@@ -666,20 +668,7 @@
     min-inline-size: 0;
 }
 
-.starci-step-card-row[data-tone="main"],
-.starci-step-card-row[data-tone="stop"] {
-    --starci-step-card-row-tone: var(--success);
-}
-
-.starci-step-card-row[data-tone="warning"] {
-    --starci-step-card-row-tone: var(--warning);
-}
-
-.starci-step-card-row[data-tone="back"] {
-    --starci-step-card-row-tone: var(--danger);
-}
-
-/* The row's port: a 10px hollow dot on the surface, ringed in the row's tone, its centre on the card's right border at the row's middle. */
+/* The row's port: a 10px hollow dot on the surface, ringed in the row's colour (the line colour, green on a taken row), its centre on the card's right border at the row's middle. */
 .starci-step-card-row-dot {
     position: absolute;
     inset-block-start: 50%;
@@ -713,8 +702,10 @@
     z-index: 1;
 }
 
-/* A replay: the row the run took lights up, the others fade. */
+/* A replay: the row the run took lights up in the run's success green (a state, never the row's meaning), the others fade. */
 .starci-step-card-row[data-state="taken"] {
+    --starci-step-card-row-tone: var(--success);
+
     background: color-mix(in oklab, var(--starci-step-card-row-tone) 12%, transparent);
 }
 

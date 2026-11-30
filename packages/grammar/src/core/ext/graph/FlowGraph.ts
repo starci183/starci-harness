@@ -194,6 +194,7 @@ const makeNodeTypes = (Link: ElementType | undefined): NodeTypes => {
                 ...(card.triggers === undefined ? {} : { triggers: card.triggers }),
                 ...(card.modeLabels === undefined ? {} : { modeLabels: card.modeLabels }),
                 ...(card.rows === undefined ? {} : { rows: card.rows }),
+                ...(card.activity === undefined ? {} : { activity: card.activity }),
             }),
         ] : [
             head(data),
@@ -281,7 +282,7 @@ const SPINE_LAYOUT: CanvasLayout = (sizes, links, settings) => layoutSpine(sizes
 /** The layered layout: one ELK run places the nodes and routes every edge, final as given (see `layered.ts`). */
 const LAYERED_LAYOUT: CanvasLayout = (sizes, links, settings) => layoutLayered(sizes, links, settings)
 
-/** A graph of step cards only is a workflow step graph: laid out compact, its main road on one row, no words on a wire (`density: "steps"`). */
+/** A graph of step cards only is a workflow step graph: every wire on its own track, its main road on one straight row (`density: "steps"`). */
 const STEPS_LAYOUT: CanvasLayout = (sizes, links, settings) => layoutLayered(sizes, links, { ...settings, density: "steps" })
 
 /** The layout port a card's handle stands for: its entry, its default exit, or a row's port (`port:<id>`, the id the card renders). */

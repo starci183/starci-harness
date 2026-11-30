@@ -1,11 +1,11 @@
 "use client"
 
 import { createElement as h, type ReactElement, type ReactNode } from "react"
-import { Icon, IconTile, InlineStatus, Text, type IconSource } from "../../index.js"
+import { Icon, IconTile, InlineStatus, Text, type IconSource, type TileActivity } from "../../index.js"
 import type { IconTileTone } from "../../leaf/IconTile/index.js"
 
 /**
- * What a step of a workflow is, which picks the glyph and the tint of its tile (`STEP_CARD_KINDS`):
+ * What a step of a workflow is, which picks the glyph of its tile (`STEP_CARD_KINDS`; the tile itself is neutral, the owner's one colour, 2026-12-01):
  * - `trigger` starts the run; `action` does a step; `ai` asks a model; `wait` waits for an event or a time; `approval` waits for a person;
  *   `code` runs the workspace's own code; `end` closes a path.
  * - The control steps draw their ways out as rows (`rows`): `branch` (an if with exactly two rows, or a switch with three or more, the last one the
@@ -25,11 +25,11 @@ export type StepCardMode = "auto" | "ask" | "studio" | "manual"
 export type StepCardModeLabels = Readonly<Record<Exclude<StepCardMode, "auto">, string>>
 
 /**
- * What a row's way out means, which colours its dot and the edge that leaves its port (`STEP_CARD_EDGE`):
- * - `main` the main road (solid success green); `warning` a road that needs care (solid amber); `else` the road when nothing else matches, a timeout or
- *   the limit of a loop (grey dashes);
- * - `back` a loop's body, whose last step returns to the loop (red dashes); `stop` a loop's stop condition (solid green);
- * - `branch` one branch of a parallel step (solid neutral).
+ * What a row's way out means, which says whether the edge that leaves its port is solid or dashed (`STEP_CARD_EDGE`). Every tone draws in the ONE line
+ * colour (owner 2026-12-01, "chốt 1 màu thôi"): the main road is solid, every other road is dashed, and colour is left to the run's state.
+ * - `main` the main road (solid); `warning` a road that needs care; `else` the road when nothing else matches, a timeout or the limit of a loop;
+ * - `back` a loop's body, whose last step returns to the loop; `stop` a loop's stop condition;
+ * - `branch` one branch of a parallel step (every tone but `main` dashed).
  */
 export const STEP_CARD_ROW_TONES = ["main", "warning", "else", "back", "stop", "branch"] as const
 export type StepCardRowTone = (typeof STEP_CARD_ROW_TONES)[number]
@@ -60,8 +60,19 @@ export interface StepCardTrigger {
     readonly icon?: IconSource
 }
 
+/**
+ * Where a run is at a step: the run states of the subject tile (`TileActivity`, looks in `TILE_ACTIVITY_LOOK`): `running` the info soft pair with its
+ * turning ring, `needsYou` warning (pulsing), `ask` pink, `pending`, `expired` (dimmed), `stopped` and `idle` neutral, `done` success, `error` danger.
+ */
+export type StepCardActivity = TileActivity
+
 export interface StepCardProps {
     readonly kind: StepCardKind
+    /**
+     * Where the run is at this step (owner 2026-12-01: colour is run STATE only). Given, the card's tile takes the state's soft pair and motion
+     * (`IconTile activity`); left out (a definition graph, or a step the run has not reached), the tile is neutral like every other card's.
+     */
+    readonly activity?: StepCardActivity
     /**
      * The small muted line over the name that says what kind of step it is, in the app's words ("Hành động", "AI", "Chờ sự kiện", "Kết thúc"). A control
      * step (with `rows`) draws none: its subtitle says its kind and its count of ways.
@@ -92,8 +103,8 @@ export interface StepCardProps {
 }
 
 /**
- * The geometry of the card, in graph units (px at zoom 1), for the canvas's layout (the owner's canvas, 2026-11-27: 196 by 96, a column every 218px with
- * 22px between cards): every card is `width` wide, the start node too; a step without rows is `height` tall; a control step is its 40px head (`head`) plus
+ * The geometry of the card, in graph units (px at zoom 1), for the canvas's layout (the owner's canvas, 2026-11-27: 196 by 96; the room between cards
+ * is `LAYERED_STEP_SPACING`'s): every card is `width` wide, the start node too; a step without rows is `height` tall; a control step is its 40px head (`head`) plus
  * one `row` per way out (`stepCardHeight`), each row the 8px block padding, a 16px line and its 0.5px seam (a switch of three is 136 tall).
  */
 export const STEP_CARD = { width: 196, height: 96, head: 40, row: 32 } as const
@@ -102,33 +113,43 @@ export const STEP_CARD = { width: 196, height: 96, head: 40, row: 32 } as const
 export const stepCardHeight = (rows: number): number => (rows === 0 ? STEP_CARD.height : Math.max(STEP_CARD.height, STEP_CARD.head + rows * STEP_CARD.row))
 
 /**
- * The look of the edge that leaves a row's port, for the canvas's edge: its stroke (a theme token) and whether it is dashed. Main green, warning amber,
- * else grey dashes, a loop's return red dashes, a loop's stop green, a parallel branch neutral.
+ * The one line colour of a step graph's wire, the graph's line colour (`--muted`), for a canvas that strokes its own edges. `StepWire` never sets it
+ * inline: its stylesheet draws the same colour and turns a taken wire green, so the run's state always wins.
+ */
+export const STEP_CARD_LINE = "var(--muted)"
+
+/**
+ * The look of the edge that leaves a row's port, for the canvas's edge: its stroke and whether it is dashed. ONE colour for every tone (owner 2026-12-01,
+ * "chốt 1 màu thôi"): `STEP_CARD_LINE`, so a colour on a wire only ever says the run's state. The main road is solid; every other road (warning, else, a
+ * loop's return and its stop, a parallel branch) is dashed (`STEP_CARD_DASH`), the two looks the wire legend (`WireLegend`) shows.
  */
 export const STEP_CARD_EDGE: Readonly<Record<StepCardRowTone, { readonly stroke: string; readonly dashed: boolean }>> = {
-    main: { stroke: "var(--success)", dashed: false },
-    warning: { stroke: "var(--warning)", dashed: false },
-    else: { stroke: "var(--muted)", dashed: true },
-    back: { stroke: "var(--danger)", dashed: true },
-    stop: { stroke: "var(--success)", dashed: false },
-    branch: { stroke: "var(--muted)", dashed: false },
+    main: { stroke: STEP_CARD_LINE, dashed: false },
+    warning: { stroke: STEP_CARD_LINE, dashed: true },
+    else: { stroke: STEP_CARD_LINE, dashed: true },
+    back: { stroke: STEP_CARD_LINE, dashed: true },
+    stop: { stroke: STEP_CARD_LINE, dashed: true },
+    branch: { stroke: STEP_CARD_LINE, dashed: true },
 }
 
 /** The stroke dashes of a dashed row edge (a `stroke-dasharray`). */
 export const STEP_CARD_DASH = "6 4"
 
-/** The tint of each kind's tile. */
+/**
+ * The tile tone of each kind on a definition graph: neutral (the gray soft pair) for EVERY kind (owner 2026-12-01, "chốt 1 màu thôi"). A kind is told
+ * by its glyph (`STEP_CARD_GLYPHS`) and its kind line, never by a colour; a colour on the tile only ever says where a run is (`StepCardProps.activity`).
+ */
 export const STEP_CARD_KIND_TONE: Readonly<Record<StepCardKind, IconTileTone>> = {
-    trigger: "danger",
-    action: "success",
-    ai: "accent",
-    wait: "warning",
-    branch: "warning",
-    approval: "danger",
-    code: "info",
+    trigger: "neutral",
+    action: "neutral",
+    ai: "neutral",
+    wait: "neutral",
+    branch: "neutral",
+    approval: "neutral",
+    code: "neutral",
     end: "neutral",
-    loop: "warning",
-    parallel: "info",
+    loop: "neutral",
+    parallel: "neutral",
     join: "neutral",
 }
 
@@ -162,7 +183,7 @@ const ROW_MARK = { done: "done", running: "running", error: "error" } as const
 
 /**
  * One way out: its words (cut with an ellipsis, the full words its tooltip), a parallel branch's state, and on the right edge at the row's middle its port:
- * a hollow dot in the row's tone centred on the border (the dot the row's wire starts from), holding the app's handle.
+ * a hollow dot in the one line colour (green once the run took the row) centred on the border (the dot the row's wire starts from), holding the app's handle.
  */
 const row = (item: StepCardRow, index: number, renderPort: StepCardProps["renderPort"]): ReactElement => {
     const mark = item.state === "done" || item.state === "running" || item.state === "error" ? ROW_MARK[item.state] : undefined
@@ -175,7 +196,7 @@ const row = (item: StepCardRow, index: number, renderPort: StepCardProps["render
     )
 }
 
-/** A trigger's own line on the start card: its glyph in the trigger tone and its words, whole. */
+/** A trigger's own line on the start card: its glyph in the muted ink and its words, whole. */
 const trigger = (item: StepCardTrigger): ReactElement =>
     h(
         "span",
@@ -186,11 +207,13 @@ const trigger = (item: StepCardTrigger): ReactElement =>
 
 /**
  * The card of one step of a workflow graph (the owner's node design and canvas, 2026-11-27): every card is 196 wide and 96 tall (`STEP_CARD`), the start
- * node too. Its head is the step's glyph on its kind's tinted tile (`STEP_CARD_KIND_TONE`, `STEP_CARD_GLYPHS`) beside a small muted kind line
+ * node too. Its head is the step's glyph (`STEP_CARD_GLYPHS`) on a neutral tile (`STEP_CARD_KIND_TONE`), or on the soft pair of the run's state when
+ * `activity` is given, beside a small muted kind line
  * (`kindLabel`: "Hành động", "AI", "Chờ sự kiện") over the name; one muted line under the head says what it does (`subtitle`); the mode badge stands at the
  * bottom-right corner (`ask` amber, `studio` purple, `manual` grey; `auto` none).
  *
- * - **The start node** (`trigger`) has a danger ring and lists every way the workflow starts under its name (`triggers`), one per line, whole and wrapping.
+ * - **The start node** (`trigger`) is a card like any other: no ring of its own (the canvas's selection ring is every card's), its bolt glyph on the
+ *   neutral tile, and it lists every way the workflow starts under its name (`triggers`), one per line, whole and wrapping.
  * - **A control step** (`branch`, `loop`, `parallel`) keeps a 40px head (its name and the subtitle that says its kind and count of ways) and lists its ways
  *   out under it, one row each with an 8px by 12px padding and a 0.5px seam above every row (the first too); each row's port is a hollow dot in its tone
  *   on the right edge at the row's middle (`renderPort` puts the app's handle in it); its height is `stepCardHeight(rows)`. During a run or a replay the row
@@ -200,17 +223,19 @@ const trigger = (item: StepCardTrigger): ReactElement =>
  * the border, the selection, the run status on the border and the handles; the card fills that frame. Import `@starci/grammar/core/ext/graph.css` once.
  */
 export const StepCard = (props: StepCardProps): ReactElement => {
-    const { kind, kindLabel, title, subtitle, triggers = [], icon, mode, modeLabels, rows = [], renderPort } = props
+    const { kind, activity, kindLabel, title, subtitle, triggers = [], icon, mode, modeLabels, rows = [], renderPort } = props
+    const source = icon ?? STEP_CARD_GLYPHS[kind]
     const badge = mode === undefined || mode === "auto" || modeLabels === undefined ? undefined : modeLabels[mode]
     const control = rows.length > 0
     const sub = subtitle === undefined || subtitle === "" ? null : h(Text, { role: "label.field", overflow: "truncate" }, subtitle)
     return h(
         "span",
-        { className: "starci-step-card", "data-kind": kind, "data-rows": control ? String(rows.length) : undefined, "data-mode": badge === undefined ? undefined : mode },
+        { className: "starci-step-card", "data-kind": kind, "data-activity": activity, "data-rows": control ? String(rows.length) : undefined, "data-mode": badge === undefined ? undefined : mode },
         h(
             "span",
             { className: "starci-step-card-head" },
-            h(IconTile, { source: icon ?? STEP_CARD_GLYPHS[kind], tone: STEP_CARD_KIND_TONE[kind] }),
+            // Colour is the run's state only: the activity's soft pair (with its ring or pulse) while a run is at the step, else the neutral tile every kind shares.
+            activity === undefined ? h(IconTile, { source, tone: STEP_CARD_KIND_TONE[kind] }) : h(IconTile, { source, activity }),
             h(
                 "span",
                 { className: "starci-step-card-text", title },
