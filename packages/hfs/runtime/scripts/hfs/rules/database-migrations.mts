@@ -711,7 +711,7 @@ export async function contractReleaseFindings({ repoRoot, migrations, git }: { r
   await eachInOrder(sources, async (file: string) => {
     references.push({ file, scopes: sourceNameScopes(ts, await baseFileText(git, repoRoot, release, file) ?? '', file) });
   });
-  return fresh.flatMap((unit) => {
+  return fresh.flatMap((unit): Parsed[] => {
     // a listed migration is judged here for its listed objects only: its other objects are refused at HEAD already
     const ruled = CONTRACT_MIGRATION.test(unit.name) ? undefined : rulings.get(unit.name);
     return unitDestructiveObjects(unit).filter((object: Parsed) => ruled === undefined || ruled.has(object.name)).flatMap((object: Parsed) => {
@@ -734,7 +734,7 @@ export function destructiveMigrationFindings({ repoRoot, migrations, files }: { 
   const rulings = destructiveRulings(repoRoot);
   const units = migrationUnits(repoRoot, [...migrations].sort(), (file) => readText(repoRoot, file));
   const replacements = replacementsOf(units);
-  const findings = [...replacements.problems.map((problem) => found(DB_MIGRATION_DESTRUCTIVE, problem.file, problem.message, {})),
+  const findings: Parsed[] = [...replacements.problems.map((problem) => found(DB_MIGRATION_DESTRUCTIVE, problem.file, problem.message, {})),
     ...units.flatMap((unit) => destructiveUnitFindings(unit, references, rulings.get(unit.name), replacements.byDrop.get(unit.name)))];
   for (const migration of rulings.keys()) {
     if (!units.some((unit) => unit.name === migration)) findings.push(found(DB_DESTRUCTIVE_RULING_UNPROVEN, 'hfs.json', `hfs.json db.destructiveRulings names ${migration}, which is no active migration; an entry names the exact file it covers`, { migration }));
