@@ -89,7 +89,7 @@ export const stepperMarkState = (state: StepperStepState): MarkState | "current"
 
 /**
  * The marker of one step (0.55.0): the round 40px status tile with the STATUS glyph in the state's tone (check, x, the small ring for paused and upcoming); the current
- * step, the reader's own, is its number (or `renderMarker`) on the running plate (success, owner 2026-11-24). A dense stepper (a list row) is inline: the bare 20px glyph (its 12px labels), no plate.
+ * step, the reader's own, is its number (or `renderMarker`) on the running plate (info soft, owner 2026-11-30). A dense stepper (a list row) is inline: the bare 20px glyph (its 12px labels), no plate.
  */
 const markerOf = (
     step: StepperStep,

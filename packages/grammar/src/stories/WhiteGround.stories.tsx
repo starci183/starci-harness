@@ -43,7 +43,7 @@ export const ObjectCard: Story = {
         byline="Agent, answers in Vietnamese and English"
         mark={{ avatar: { name: 'Sales assistant', kind: 'agent' } }}
         description="Replies to quote requests on Zalo and Chat within a minute."
-        badges={[{ label: 'Running', tone: 'success', isDot: true }, { label: '3 to approve', tone: 'warning' }]}
+        badges={[{ label: 'Running', tone: 'info', isDot: true }, { label: '3 to approve', tone: 'warning' }]}
         action={{ label: 'Open', press: noop }}
         menu={agentMenu}
       />

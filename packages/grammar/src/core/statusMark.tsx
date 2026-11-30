@@ -9,12 +9,12 @@ export const MARK_STATES = ["done", "running", "waiting", "error", "skipped", "n
 export type MarkState = (typeof MARK_STATES)[number]
 
 /**
- * The plate tone of each state: success = done AND running (owner 2026-11-24, "Xanh lá toàn app": in progress is the green success tone everywhere,
- * superseding the 2026-11-22 "running is info, blue"; the glyph tells them apart, the spinning ring against the check; accent stays the brand for
- * selection, links and the primary action, and info stays for other uses), warning = waiting, danger = error, neutral = skipped or not run.
+ * The plate tone of each state, always its soft pair (owner 2026-11-30, "info soft và info soft bg"): info = running (the info-soft ink on the
+ * info-soft ground, everywhere: a step, a run, a chip), success = done alone, warning = waiting, danger = error (the danger soft pair; the solid
+ * danger is for emphasis only), neutral = skipped or not run. Accent stays the brand for selection, links and the primary action.
  */
 export const MARK_STATE_TONE: Readonly<Record<MarkState, "success" | "info" | "warning" | "danger" | "neutral">> = {
-    done: "success", running: "success", waiting: "warning", error: "danger", skipped: "neutral", notRun: "neutral",
+    done: "success", running: "info", waiting: "warning", error: "danger", skipped: "neutral", notRun: "neutral",
 }
 
 export const isMarkState = (value: unknown): value is MarkState => typeof value === "string" && (MARK_STATES as readonly string[]).includes(value)
@@ -35,7 +35,7 @@ export const BareCircleIcon: Glyph = (props) => (
     </svg>
 )
 
-/** Running: the same plain circle as a faint track with a quarter arc that spins (`.starci-core-status-spin`; still under reduced motion). */
+/** Running: the same plain circle as a faint track with a quarter arc that spins (`.starci-core-status-spin`), in the info tone; it stands still under reduced motion. */
 const SpinnerCircle = ({ r, className, kind }: { readonly r: number; readonly className: string; readonly kind: string }): ReactNode => {
     const length = 2 * Math.PI * r
     return (

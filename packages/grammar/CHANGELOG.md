@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.20 - 2026-11-30
+
+- Changed (owner 2026-11-30, "info soft và info soft bg"; it replaces the green running of 2026-11-24): RUNNING is the info soft pair everywhere, the info-soft ink on the info-soft ground: `MARK_STATE_TONE.running` is `info`, so the (B) status tile (`IconTile state="running"`), the `Timeline` and `Stepper` markers, the current step's number, the setup checklist, the spinning ring round a running subject and the 20 running circle are blue; a graph's running node (`STATUS_TONE`), its edge pill (`StepEdge`), the edge flowing into the running step and its arrow and dots, and a knowledge map's pending item are info too. The spinner, the ring and the dashes keep turning and stand still under reduced motion. Green is done alone; error stays the danger soft pair (the solid danger only for emphasis). The subject tile and `InlineStatus` were already info.
+- Laws rewritten in present tense: contexts ui/components/identity-mark.md, graph.md, empty-state.md, grammars/contract.yaml (the Stepper current step). Stories draw a running chip as `Badge tone="info"`. No codemod needed; an app that passed `tone="success"` for a running chip passes `info`.
+
 ## 0.64.19 - 2026-11-30
 
 - Changed (the owner on NIVO /agents, 2026-11-30: "sao có lỗi x nhỏ vậy? circleX nhỏ thế à? ... heroicons có sẵn mà"): `InlineStatus` (A) draws a Heroicons 24 outline glyph (vendored from @heroicons/react 2.2.0, `core/leaf/Icon/heroicons.tsx`) at 16px beside its words and 20px inside a list row, in the state's 800 ink on no plate, instead of the 1em circles: x-circle error, check-circle done, arrow-path turning while running (still under reduced motion), clock needs you, pause-circle pending, no-symbol expired, stop-circle stopped, question-mark-circle ask, minus-circle at rest (neutral grey). This replaces, for the inline mark, the three status glyphs of 2026-11-22.

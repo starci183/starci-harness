@@ -263,7 +263,7 @@ const sidebarGroups: ReadonlyArray<G.SidebarGroup> = [
       { id: 'home', label: 'Home', source: HomeGlyph },
       { id: 'docs', label: 'Docs', source: BookGlyph, badge: 12, badgeLabel: '12 unread documents' },
       { id: 'progress', label: 'Progress', source: ChartGlyph },
-      { id: 'agent', label: 'Review agent', source: UserGlyph, trailing: <G.StatusDot tone="success" echo aria-label="Running" /> },
+      { id: 'agent', label: 'Review agent', source: UserGlyph, trailing: <G.StatusDot tone="info" echo aria-label="Running" /> },
     ],
   },
   {
