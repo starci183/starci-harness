@@ -150,7 +150,7 @@ const personTile = (isLoading?: boolean) => (
         kind="tile"
         name="Chatbot"
         mark={{ avatar: { name: "Chatbot" } }}
-        badges={[{ label: "Running", tone: "success" }]}
+        badges={[{ label: "Running", tone: "info" }]}
         description="Customer care on Email and Chat."
         action={{ label: "Open", press: noop }}
         menu={{ label: "More actions", entries: [{ kind: "section", id: "s", items: [{ id: "x", label: "Duplicate" }] }] }}

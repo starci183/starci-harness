@@ -20,7 +20,7 @@ const Card = () => {
         kind="tile"
         name="Chatbot"
         mark={{ avatar: { name: 'Chatbot' } }}
-        badges={[{ label: 'Running', tone: 'success' }]}
+        badges={[{ label: 'Running', tone: 'info' }]}
         description="Customer care over Email and Chat."
         wholeAction={{ kind: 'button', label: 'Open Chatbot', press: () => note('open') }}
         menu={{

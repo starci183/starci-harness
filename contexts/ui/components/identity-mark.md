@@ -38,13 +38,13 @@ One question picks the size: **can the reader press it?** Then one more: **is it
 One style for every status in every situation:
 
 - **(A) Inline status** — `InlineStatus state label meta?`: a Heroicons outline glyph (owner 2026-11-30, "heroicons có sẵn mà") at 16px beside its words and 20px inside a list row, never 1em of the text and never a hand-drawn dot, and its words, both in the run state's 800 ink (the soft foreground of `TILE_ACTIVITY_LOOK`'s tone), with NO plate. `state` is a step-mark state or any run state of the subject tile (C); a step-mark state maps through `MARK_STATE_ACTIVITY`, so a tile, its chip and its mark agree. The glyphs (`RUN_STATE_GLYPH`): x-circle error, check-circle done, arrow-path turning while running (still under reduced motion), clock needs you, pause-circle pending, no-symbol expired, stop-circle stopped, question-mark-circle ask, minus-circle at rest (neutral grey). For a status word in a row or a cell, a legend, a graph edge label, a Badge with an icon, and the status that trails a (B) or (C) tile: glyph, then words, then time.
-- **(B) Standalone status mark** — `IconTile state` (and the markers of `Timeline`, `Stepper`, the setup checklist and the all-clear; never an `Alert`, whose mark is the bare 24px Heroicon in its soft foreground on its soft box, [toast-alert](toast-alert.md)): the ROUND tile on the `<tone>-soft` plate at **40px**, or **20px** (`size="item"`, Grammar 0.64.9) when it leads one line of read-only content (see "IconTile sizes" below; there is no 32px status mark). The PLATE TONE is the state: success done, SUCCESS running (running is green everywhere; done and running are told apart by the glyph, the check against a spinner or a spinning ring around a subject; accent stays the brand for selection, links and the primary action; `info` stays a built-in tone for other uses), warning waiting, danger error, neutral skipped or not run.
+- **(B) Standalone status mark** — `IconTile state` (and the markers of `Timeline`, `Stepper`, the setup checklist and the all-clear; never an `Alert`, whose mark is the bare 24px Heroicon in its soft foreground on its soft box, [toast-alert](toast-alert.md)): the ROUND tile on the `<tone>-soft` plate at **40px**, or **20px** (`size="item"`, Grammar 0.64.9) when it leads one line of read-only content (see "IconTile sizes" below; there is no 32px status mark). The PLATE TONE is the state, always its soft pair (owner 2026-11-30, "info soft và info soft bg"): INFO running (the info-soft ink on the info-soft ground, for a step, a run and a chip alike), success done and nothing else, warning waiting, danger error (the danger soft pair; the solid danger is for emphasis only), neutral skipped or not run. Accent stays the brand for selection, links and the primary action.
 
 **Tile glyphs.** Inside the round (B) tile the glyph is the BARE one, so no circle sits in a circle: check done, x error, a small ring for waiting, skipped and not run (the colour tells them apart), the ring spinning while running (`STATUS_GLYPH.tile`). Sizes: in the 20px item tile 12, in the 40px tile 20, in an empty state's 48 tile 24. At 20px a line not run yet (`notRun`, `skipped`, no subject) is the outline circle alone: no plate, no ring inside. The inline mark (A) has its own Heroicons set above; no bare ✓ or ✗ as an inline mark.
 
 **Standard tokens only**: a status tile's plate is the tone's `--<tone>-soft`; an Alert's box is the tone's `--<tone>-soft` with its glyph and copy `--<tone>-soft-foreground`; a card face that waits on the reader draws its edge in `--<tone>-border` (`SurfaceCard tone`, `MessageBubble content="card" tone`, one rule: `toneEdge.ts`). Grammar defines the border step for every tone with one derivation (`common/tones-border.css`); no component mixes its own colour.
 
-**A running state is ONE tone per mark**: a step's (B) tile is `success` green (plate, glyph, spinner, ring); a run's (C) subject tile and every (A) inline status are `info` blue. An app never picks the tone of a state: it passes the state and Grammar picks it.
+**A running state is ONE tone everywhere**: the info soft pair, on a step's (B) tile, a run's (C) subject tile, every (A) inline status, a graph node and edge and a chip (plate, glyph, spinner, ring and words); the spinner and the arrow keep turning and stand still under reduced motion. Green is done alone. An app never picks the tone of a state: it passes the state and Grammar picks it; a running chip is `Badge tone="info"`.
 
 What the (B) tile carries depends on the reader's question:
 
@@ -54,7 +54,7 @@ What the (B) tile carries depends on the reader's question:
 | "Which thing is which?" | DIFFERENT things side by side: a run or workflow list, notification rows, chat run cards, graph nodes | the SUBJECT icon the app passes in (the workflow, step or channel icon) on the state's plate (`IconTile source state`, a row's `leading: { icon, state }`) | the status as (A): a small glyph and a word, then the time |
 
 - A check inside the tile appears only when the mark has no subject of its own (the all-clear, a done step), and it is the bare check.
-- A person's own current step (a Stepper, a setup checklist) is its number on the running tile (success): it is in progress, nothing spins.
+- A person's own current step (a Stepper, a setup checklist) is its number on the running tile (info): it is in progress, nothing spins.
 - **Never A and B as two large circles side by side.** The pattern: B leads the row, A and the word trail it.
 - A graph node (`@starci/grammar/core/ext/graph`) follows (B): its kind icon on the state's plate, the status chip as (A); its status border stays.
 - The **hand-composed** lens ([../../project/gallery.md](../../project/gallery.md) PROJECT-GALLERY-8) flags a hand-drawn status circle.
@@ -81,7 +81,7 @@ the 800 glyph; Grammar tokens, no hex):
 
 Only `running` and `needsYou` move, and under reduced motion neither does (the arc stays drawn, still). The neutral states look alike: the status words
 beside the tile (a toned Badge or an (A) status) tell them apart. A run's step-mark state maps through `MARK_STATE_ACTIVITY` (waiting is `needsYou`);
-an app never keeps its own map. This supersedes, for a workflow's own mark only, the (B) "which thing is which?" tile and its green running; a step,
+an app never keeps its own map. This supersedes, for a workflow's own mark only, the (B) "which thing is which?" tile; a step,
 a graph node and a Timeline keep (B).
 - Laws: `DNA-COMMON-ICON-TILE-ROUND`, `DNA-COMMON-STATUS-MARK-40`, `DNA-COMMON-ICON-TILE-SIZE-BY-ROLE`, `DNA-COMMON-INLINE-STATUS-NO-PLATE`, `DNA-COMMON-TIMELINE-STATUS-TILE`. Story `Status marks`.
 

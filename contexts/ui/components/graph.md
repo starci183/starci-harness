@@ -86,7 +86,7 @@ A node is in exactly one of six states (`status`, `todo` when left out). Every n
 | state | example word | look |
 |---|---|---|
 | `done` | Done | success border |
-| `running` | Running | success (green) border, a turning ring on the tile (done is green too, the glyph tells them apart); **the edge into it flows** (moving dots on a solid line, not for a reader who asked for reduced motion) |
+| `running` | Running | info (blue) border, a turning ring on the tile (green is done alone); **the edge into it flows** (moving dots on a solid line, not for a reader who asked for reduced motion) |
 | `wait` | Waiting | warning (amber) border; the edge into it is solid amber and **still** (paused, no animation) |
 | `error` | Failed | danger border |
 | `skipped` | Skipped | muted solid border, faded |
@@ -185,7 +185,7 @@ An edge carries two things. Its **run** says how far the run went: left to the r
 | `case` | one case of a switch | solid, neutral, from the switch's hollow split bar; the case the run took bold, its words after a check (`CHECK_MARK`) | bottom-mid | top-mid |
 | `default` | the switch's case when none matches (its port's `isDefault`) | grey dots, the rightmost column | bottom-mid | top-mid |
 
-Left out, the kind is read from the edge (`edgeKindOf`): `variant: "back"` is `loop`, `variant: "fallback"` is `timeout`, a decision's first port `yes` and its others `no`, out of a switch `case` (its `isDefault` port `default`), two or more plain edges out of a step that is not a decision `parallel`, anything else `ok`; so a graph written before kinds keeps working and gains the looks. The run still shows over the kind: an edge into the running step flows green, one into a waiting step is still amber, one the run has not reached or did not take fades in its own kind's look. The words of an edge are a pill in the tone of its kind (`yes` success, `loop` accent, `timeout` warning, `refused` and `declined` danger), quiet while the run has not reached it. On the spine a port's label stands on its edge, never as a pill inside the card.
+Left out, the kind is read from the edge (`edgeKindOf`): `variant: "back"` is `loop`, `variant: "fallback"` is `timeout`, a decision's first port `yes` and its others `no`, out of a switch `case` (its `isDefault` port `default`), two or more plain edges out of a step that is not a decision `parallel`, anything else `ok`; so a graph written before kinds keeps working and gains the looks. The run still shows over the kind: an edge into the running step flows blue (info), one into a waiting step is still amber, one the run has not reached or did not take fades in its own kind's look. The words of an edge are a pill in the tone of its kind (`yes` success, `loop` accent, `timeout` warning, `refused` and `declined` danger), quiet while the run has not reached it. On the spine a port's label stands on its edge, never as a pill inside the card.
 
 ### The first view, on every screen
 
@@ -202,7 +202,7 @@ The first view and the phone are the routing law's rule 4 (below): every graph o
 | line | meaning |
 |---|---|
 | solid, in the state tone | a path the run took (`taken`) |
-| solid success green with moving dots | flowing into the running step (not for a reader who asked for reduced motion) |
+| solid info blue with moving dots | flowing into the running step (not for a reader who asked for reduced motion) |
 | solid amber, still | the edge into a waiting step |
 | dashed grey | not reached yet |
 | dotted, faint | a branch not taken (`skipped`) |
@@ -417,7 +417,7 @@ Owner decisions (rules 1 to 6), for every graph of the ext (`FlowGraph`, `Schema
    edge ends in one open arrowhead (10 by 10) at its target, nowhere else. An untaken branch is dotted in the muted tone, never faded out of sight. In a lesson
    `MermaidDiagram` flowchart the dash says what an edge carries: a call is solid in the accent, data (`-.->`) dashed in the muted neutral, with a legend chip in the
    canvas corner when both are drawn ([diagram](diagram.md) "An architecture flowchart"). Pointing at or focusing a node there dims what is not one edge from it.
-6. **Every stretch is drawn once.** One edge is one drawn line: the running state restyles that line (the success tone, its dashes moving), never a second path over or
+6. **Every stretch is drawn once.** One edge is one drawn line: the running state restyles that line (the info tone, its dashes moving), never a second path over or
    beside it. Where two edges would share a stretch (a corridor into one target, a run out of one source), the stronger state keeps it with the one arrowhead
    (running over waiting over taken over plain over pending and skipped) and the other ends or starts where it meets that line, at a small junction dot
    (`dedupeRuns` in `shared/overlap.ts`, run by the canvas once the states are known); a middle run that would lie in another edge's corridor moves

@@ -12,7 +12,7 @@ const STEP_MARK: Readonly<Record<Exclude<StepState, "current">, MarkState>> = { 
 
 /**
  * The step mark of a setup checklist or a step disclosure (0.55.0, the status-mark rule, case 1 "how far along is it?"): the round 40px status
- * tile with the STATUS glyph in the state's tone (check, x, the small ring); the current step, the reader's own, is its number on the running plate (success, owner 2026-11-24).
+ * tile with the STATUS glyph in the state's tone (check, x, the small ring); the current step, the reader's own, is its number on the running plate (info soft, owner 2026-11-30).
  */
 export const StepMark = ({ state, position, isLoading = false }: { readonly state: StepState; readonly position?: number | undefined; readonly isLoading?: boolean }): ReactNode => (
     <span className="starci-core-accordion-step" data-grammar-step-state={isLoading ? "todo" : state} aria-hidden="true">

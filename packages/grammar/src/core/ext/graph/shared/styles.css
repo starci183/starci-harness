@@ -3,7 +3,7 @@
  * The ext's styles.css imports it after xyflow's base sheet.
  */
 .starci-graph {
-    /* The info tone of a graph (an `info` node, container or tile). A running node and edge are success (owner 2026-11-24), never this blue nor the brand accent. */
+    /* The info tone of a graph (an `info` node, container or tile). A running node and edge are this info tone too (owner 2026-11-30, "info soft và info soft bg"); never the brand accent. */
     --starci-graph-info: var(--info);
     --starci-graph-info-soft: var(--info-soft);
     --starci-graph-info-ink: var(--info-soft-foreground);
@@ -118,7 +118,7 @@
 }
 
 .starci-graph .starci-graph-edge--running {
-    color: var(--success);
+    color: var(--info);
 }
 
 .starci-graph .starci-graph-edge--wait {
@@ -138,12 +138,12 @@
 }
 
 /*
- * Flowing into the running step (the routing law, rule 6a: one edge is one drawn line): the edge's own line in the success tone (owner 2026-11-24, "Xanh lá toàn app"), its dashes moving towards the
+ * Flowing into the running step (the routing law, rule 6a: one edge is one drawn line): the edge's own line in the info tone (owner 2026-11-30), its dashes moving towards the
  * step. No second path is drawn over or beside it.
  */
 .starci-graph .starci-graph-edge--running .react-flow__edge-path,
 .starci-graph .react-flow__edge.animated.starci-graph-edge--running .react-flow__edge-path {
-    stroke: var(--success);
+    stroke: var(--info);
     stroke-width: 2;
     stroke-dasharray: 8 6;
     animation: starci-graph-dash var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
@@ -360,7 +360,7 @@
 /*
  * Edge kinds (GraphEdgeKind, owner 2026-11-26: "today they all look alike"): which road an edge is. `ok` and `parallel` are the solid neutral line, `yes`
  * solid success green and stronger, `no` grey dots, `loop` accent dashes (its words carry the loop mark), `timeout` round amber dots, `refused` and
- * `declined` thin red dashes. The kind sets the line; the run still says how far it went: a running edge flows green, a waiting one is still amber, one the
+ * `declined` thin red dashes. The kind sets the line; the run still says how far it went: a running edge flows blue (info), a waiting one is still amber, one the
  * run has not reached or will not take fades in its own kind's look.
  */
 .starci-graph .starci-graph-edge--kind-ok,
@@ -435,11 +435,11 @@
 }
 
 .starci-graph .starci-graph-edge--kinded.starci-graph-edge--running {
-    color: var(--success);
+    color: var(--info);
 }
 
 .starci-graph .starci-graph-edge--kinded.starci-graph-edge--running .react-flow__edge-path {
-    stroke: var(--success);
+    stroke: var(--info);
     stroke-width: 2;
     stroke-dasharray: 8 6;
     animation: starci-graph-dash var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
@@ -541,7 +541,7 @@
 .starci-graph .starci-graph-edge--running .starci-graph-edge-dot {
     --starci-graph-edge-width: 2px;
 
-    stroke: var(--success);
+    stroke: var(--info);
 }
 
 .starci-graph .starci-graph-edge--wait .starci-graph-edge-arrow,
@@ -621,7 +621,7 @@
 .starci-graph .starci-graph-edge--kinded.starci-graph-edge--running .starci-graph-edge-dot {
     --starci-graph-edge-width: 2px;
 
-    stroke: var(--success);
+    stroke: var(--info);
 }
 
 .starci-graph .starci-graph-edge--kinded.starci-graph-edge--wait .starci-graph-edge-arrow,

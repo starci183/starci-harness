@@ -5505,17 +5505,17 @@
         box-shadow: inset 0 0 0 var(--grammar-stroke-fine) var(--border);
     }
 
-    /* Running at 20: the empty circle whose edge turns, a success arc on the outline going round (still under reduced motion: a full ring). */
+    /* Running at 20: the empty circle whose edge turns, an info arc on the outline going round (still under reduced motion: a full ring). */
     .starci-core-icon-tile[data-size="item"][data-grammar-mark-subject="false"][data-artwork="false"][data-loading="false"][data-grammar-mark-state="running"] {
         background: transparent;
         box-shadow: none;
         border: var(--grammar-ring-width) solid var(--border);
-        border-block-start-color: var(--success);
+        border-block-start-color: var(--info);
         animation: starci-core-spin var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .starci-core-icon-tile[data-size="item"][data-grammar-mark-state="running"] { animation: none; border-color: var(--success); }
+        .starci-core-icon-tile[data-size="item"][data-grammar-mark-state="running"] { animation: none; border-color: var(--info); }
     }
 
     /* A tone pair is painted only when the plate draws its own glyph. */
@@ -5615,7 +5615,7 @@
      */
     .starci-core-icon-tile[data-grammar-mark="status"] { position: relative; }
     .starci-core-icon-tile .starci-core-status-glyph { width: var(--grammar-icon-row); height: var(--grammar-icon-row); flex: none; }
-    /* Running is the plain circle as a spinning ring (the three status glyphs, owner 2026-11-22) in the success tone (owner 2026-11-24); still under reduced motion. */
+    /* Running is the plain circle as a spinning ring in the info tone (owner 2026-11-30); it stands still under reduced motion. */
     .starci-core-status-spin { transform-origin: center; animation: starci-core-spin var(--grammar-loop-spin) var(--grammar-loop-easing) infinite; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -5627,13 +5627,13 @@
         inset: 0;
         border: var(--grammar-ring-width) solid transparent;
         border-radius: var(--grammar-radius-pill);
-        border-block-start-color: var(--success);
+        border-block-start-color: var(--info);
         animation: starci-core-spin var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
         pointer-events: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .starci-core-icon-tile-ring { animation: none; border-color: var(--success); }
+        .starci-core-icon-tile-ring { animation: none; border-color: var(--info); }
     }
 
     /*
