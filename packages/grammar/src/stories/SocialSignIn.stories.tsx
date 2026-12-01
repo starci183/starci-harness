@@ -3,11 +3,11 @@ import { useState } from 'react';
 import * as G from '../common/index.js';
 
 /**
- * SIGN IN WITH A PROVIDER (0.64.29, owner 2026-12-02, one block for NIVO and StarCi Next). A full-width border button per provider with the provider's logo at its
+ * SIGN IN WITH A PROVIDER (0.64.30, owner 2026-12-02, one block for NIVO and StarCi Next). A full-width border button per provider with the provider's logo at its
  * start (Google's four-colour "G", GitHub's monochrome mark, Grammar's own SVG at the 16 control icon size), the app's label, a pending state that names the provider
  * while every button is disabled, then the "hoặc" divider that leads to the credential form. Every word is the app's.
  */
-const meta: Meta = { title: 'Controls/Social sign-in (0.64.29)', parameters: { layout: 'padded' } };
+const meta: Meta = { title: 'Controls/Social sign-in (0.64.30)', parameters: { layout: 'padded' } };
 export default meta;
 type Story = StoryObj;
 

@@ -122,7 +122,7 @@ so in its own content (the field's error or description, an `Alert`), not throug
 ## Sign in with a provider (`SocialSignIn`)
 `SocialSignIn` is the one block every app uses to sign in with an identity provider, NIVO and StarCi Next alike: `providers` (`{ id: "google" | "github" | string; label }[]`, in the order they stand), `dividerLabel`, `pendingId`, `pendingLabel`, `isDisabled`, `onChoose(id)`. It draws a full-width `border` Button per provider with the provider's logo at its start
 (`BrandMark`: Google's four-colour "G", GitHub's monochrome mark, both Grammar's own SVG at 16) and the app's label, then the `Divider` ("hoặc") that leads to the credential form. The pressed provider shows the spinner and `pendingLabel` (it names the provider);
-every button is disabled while `pendingId` is set. An id with no logo draws its label alone. Every word comes from the app; the block holds none. Story `Controls/Social sign-in (0.64.29)`.
+every button is disabled while `pendingId` is set. An id with no logo draws its label alone. Every word comes from the app; the block holds none. Story `Controls/Social sign-in (0.64.30)`.
 
 ## Icon and size
 A `sm` Button never carries an icon, not even the primary: a leading icon (`startGlyph`, `startContent`) is for the primary at `md` or `lg`.
