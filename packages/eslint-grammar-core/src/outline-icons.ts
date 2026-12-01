@@ -12,7 +12,8 @@ import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
  * WHAT IT READS. Every import (and `require` of a literal) whose source is a solid icon set: `@heroicons/react/<size>/solid`, `@heroicons/react/solid`, or
  * `@starci/heroicons/<size>/solid`. It applies anywhere, in product source and in packages alike.
  *
- * WHAT IT LEAVES ALONE. The outline sets (`/24/outline`) and any other import.
+ * WHAT IT LEAVES ALONE. The outline sets (`/24/outline`) and any other import. A brand mark (the logo of an identity provider) is a logo, not an icon: Grammar
+ * draws it as its own SVG (`BrandMark`, via `Button startBrand` and `SocialSignIn`), imports no solid set, and so is never reported; no inline disable is needed or allowed.
  */
 
 const SOLID = /^@(?:heroicons\/react|starci\/heroicons)(?:\/(?:16|20|24))?\/solid(?:\/|$)/
