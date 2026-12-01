@@ -34,11 +34,12 @@ export const LAYERED_SPACING = { nodeNode: 56, betweenLayers: 96, edgeNode: 28, 
 
 /**
  * The room of a workflow step graph (`density: "steps"`, NIVO's canvas). The owner's rule of 2026-12-01 overrides the compact canvas of 2026-11-27 (a
- * column every 218px, 5px between tracks), where converging wires ran on top of each other: 112px between two columns of cards (a 196px card, so a column
- * every 308px at the least), 64px between two cards of one column, 28px between a wire and a card and 20px between two parallel wires, so three wires
- * converging on one step, a long wire over a layer and a loop's return each keep a track of their own.
+ * column every 218px, 5px between tracks), where converging wires ran on top of each other: 80px between two columns of cards (a 196px card, so a column
+ * every 276px at the least; 112 opened a 15-step flow 6000px wide, owner 2026-12-01: "keep edges visible but not so far"), 64px between two cards of one
+ * column, 28px between a wire and a card and 20px between two parallel wires, so three wires converging on one step, a long wire over a layer and a loop's
+ * return each keep a track of their own (ELK widens a gap until its tracks fit).
  */
-export const LAYERED_STEP_SPACING = { nodeNode: 64, betweenLayers: 112, edgeNode: 28, edgeEdge: 20, label: 8, components: 80, portPort: 12 } as const
+export const LAYERED_STEP_SPACING = { nodeNode: 64, betweenLayers: 80, edgeNode: 28, edgeEdge: 20, label: 8, components: 80, portPort: 12 } as const
 
 type Spacing = { readonly [K in keyof typeof LAYERED_SPACING]: number }
 
