@@ -43,7 +43,8 @@ const MEMBER = (keys: string[]): string => `${keys.map((key) => `${key}: ENC[AES
 /** An app with a dev environment; `sealed` members exist unless the case wants a bare folder. */
 function app(t: { after: (fn: () => void) => void }, { sealed = true, runtime = 'docker-compose', block = BLOCK, extraKeys = [] }: { sealed?: boolean; runtime?: string; block?: string; extraKeys?: string[] } = {}): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-stack-local-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  // the host's state and local folders sit beside the app (host() below): they go with it
+  t.after(() => { for (const folder of [root, `${root}-local`, `${root}-state`]) fs.rmSync(folder, { recursive: true, force: true }); });
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'demo' }));
   fs.writeFileSync(path.join(root, '.nvmrc'), '22\n');
   fs.mkdirSync(path.join(root, '.starcistacks', 'dev', 'infra', 'compose'), { recursive: true });
@@ -63,7 +64,8 @@ interface Call { command: string; args: readonly string[]; input?: unknown; env?
 /** When the fake stack's volume was created; a test moves it to stand for a wiped stack with new volumes. */
 const volumeCreatedAt = { at: '2026-01-01 00:00:00 +0000 UTC' };
 
-function host(root: string, { platform = 'linux', missing = [], decrypt }: { platform?: NodeJS.Platform; missing?: string[]; decrypt?: Sops['decrypt'] } = {}) {
+/** `startMs` starts the fake clock later (a record that is old by now); `sleep` always advances it, so every wait on it ends. */
+function host(root: string, { platform = 'linux', missing = [], decrypt, startMs = 0 }: { platform?: NodeJS.Platform; missing?: string[]; decrypt?: Sops['decrypt']; startMs?: number } = {}) {
   const calls: Call[] = [];
   const out: string[] = [];
   const err: string[] = [];
@@ -90,7 +92,7 @@ function host(root: string, { platform = 'linux', missing = [], decrypt }: { pla
     return answer(command, args);
   }) as unknown as Spawn;
   const sops: Sops = { decrypt: decrypt ?? ((file: string) => Object.fromEntries([...fs.readFileSync(file, 'utf8').matchAll(/^([A-Z_]+): ENC/gmu)].map((match) => [match[1] as string, `value-of-${match[1]}-0123456789`])) ), updateKeys: () => {} };
-  let clock = 0;
+  let clock = startMs;
   const io = {
     cwd: root, platform, spawn, sops,
     env: { LOCALAPPDATA: path.join(root, '..', `${path.basename(root)}-local`), XDG_DATA_HOME: path.join(root, '..', `${path.basename(root)}-local`), HOME: root, USERPROFILE: root, STARCI_LOCAL_ROOT: path.join(root, '..', `${path.basename(root)}-state`) } as NodeJS.ProcessEnv,
@@ -101,7 +103,8 @@ function host(root: string, { platform = 'linux', missing = [], decrypt }: { pla
   return { io, calls, out, err };
 }
 
-const deps = (extra: LocalDeps = {}): LocalDeps => ({ portFree: async () => true, diskFreeGb: () => 100, memoryMb: () => ({ free: 8000, total: 16000 }), alive: () => false, tcpOpen: async () => true, migrate: async () => 0, ...extra });
+// `kill` is always injected: the fake spawn's pids (4242) are not this spec's processes, so no case may reach a real `process.kill` or `taskkill`.
+const deps = (extra: LocalDeps = {}): LocalDeps => ({ kill: () => undefined, portFree: async () => true, diskFreeGb: () => 100, memoryMb: () => ({ free: 8000, total: 16000 }), alive: () => false, tcpOpen: async () => true, migrate: async () => 0, ...extra });
 const run = (_root: string, argv: string[], h: ReturnType<typeof host>, extra: LocalDeps = {}): Promise<number> => stackMain(argv, { ...h.io, localDeps: deps(extra) });
 
 test('the local block is judged: closed fields, one port each, an own role, the app role with its password', () => {
@@ -228,8 +231,7 @@ test('a recorded pid that another process now holds is discarded, not trusted: u
   assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], ours, { alive: () => true, commandLine: () => recordedCommand }), 0, ours.err.join(''));
   assert.equal(ours.calls.filter((call) => call.background).length, 0, 'the same command on a listening port is kept');
   // the right command but nothing listening long after it started: the environment's own tree whose server died, stopped and started fresh
-  const quiet = host(root);
-  quiet.io.now = () => 3_600_000;
+  const quiet = host(root, { startMs: 3_600_000 });
   assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], quiet, { alive: () => true, commandLine: () => recordedCommand, tcpOpen: async () => false }), 0, quiet.err.join(''));
   assert.match(quiet.out.join(''), /process api: stopped its previous tree \(pid [0-9]+\): pid [0-9]+ still runs the recorded command but nothing listens on its port/u);
   assert.equal(quiet.calls.filter((call) => call.background).length, 1, 'the api is started fresh');
@@ -747,30 +749,55 @@ test('the edge forwards to a web only once its page and Grammar CSS answer, and 
   const { spawn } = await import('node:child_process');
   const http = await import('node:http');
   const { fileURLToPath } = await import('node:url');
-  const { freePort } = await import('../stack/local-edge.mjs');
+  const { readEdgeStatus } = await import('../stack/local-edge.mjs');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-edge-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  // One cleanup, in order: the edge ended and seen gone, the servers closed, then the folder. node:test skips the later after hooks once one throws,
+  // so a folder removal the live edge refuses (it rewrites its status file there) must never stand before the kill: the edge would keep the spec alive.
+  const servers: Array<import('node:http').Server> = [];
+  let edge: import('node:child_process').ChildProcess | undefined;
+  t.after(async () => {
+    try {
+      const running = edge;
+      if (running?.pid !== undefined && running.exitCode === null && running.signalCode === null) {
+        const gone = new Promise((done) => { running.once('exit', done); });
+        running.kill();
+        await gone;
+      }
+    } finally {
+      for (const server of servers) { server.close(); server.closeAllConnections(); }
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
   let css: { status: number; body: string } = { status: 404, body: '' };
   const page = '<!doctype html><html><head><title>NIVO OS · Hệ điều hành doanh nghiệp</title><link rel="stylesheet" href="/_next/static/chunks/app.css" data-precedence="next"/></head><body>app</body></html>';
   const backend = http.createServer((request, response) => {
     if (request.url === '/_next/static/chunks/app.css') { response.writeHead(css.status, { 'content-type': 'text/css' }); response.end(css.body); return; }
     response.writeHead(200, { 'content-type': 'text/html' }); response.end(page);
   });
-  const backendPort = await freePort();
-  await new Promise<void>((done) => { backend.listen(backendPort, '127.0.0.1', done); });
-  t.after(() => { backend.close(); });
-  const listen = await freePort();
-  const config = { listen, backendFile: path.join(dir, 'web.backend.json'), statusFile: path.join(dir, 'web.status.json'), probePath: '/', marker: '.starci-core-icon', title: 'demo' };
+  // Every port is the one the OS gave a listening socket, read back from it: a number picked free and bound later can be taken in between.
+  const bind = (server: import('node:http').Server): Promise<number> => new Promise((done, fail) => {
+    server.once('error', fail);
+    server.listen(0, '127.0.0.1', () => {
+      server.off('error', fail);
+      const address = server.address();
+      if (address !== null && typeof address === 'object') done(address.port); else fail(new Error('no port'));
+    });
+  });
+  servers.push(backend);
+  const backendPort = await bind(backend);
+  const config = { listen: 0, backendFile: path.join(dir, 'web.backend.json'), statusFile: path.join(dir, 'web.status.json'), probePath: '/', marker: '.starci-core-icon', title: 'demo' };
   fs.writeFileSync(config.backendFile, JSON.stringify({ port: backendPort }));
   fs.writeFileSync(path.join(dir, 'config.json'), JSON.stringify(config));
-  const edge = spawn(process.execPath, [fileURLToPath(new URL('../stack/edge-server.mjs', import.meta.url)), path.join(dir, 'config.json')], { stdio: 'ignore' });
-  t.after(() => { edge.kill(); });
+  edge = spawn(process.execPath, [fileURLToPath(new URL('../stack/edge-server.mjs', import.meta.url)), path.join(dir, 'config.json')], { stdio: 'ignore' });
   const status = (): { listening?: boolean; live?: boolean; detail?: string } => { try { return JSON.parse(fs.readFileSync(config.statusFile, 'utf8')) as { listening?: boolean; live?: boolean; detail?: string }; } catch { return {}; } };
   const until = async (ok: () => boolean, what: string): Promise<void> => {
     for (let waited = 0; waited < 15_000; waited += 100) { if (ok()) return; await new Promise((done) => setTimeout(done, 100)); }
     assert.fail(`${what}: ${JSON.stringify(status())}`);
   };
-  const get = async (): Promise<{ status: number; body: string }> => { const response = await fetch(`http://127.0.0.1:${listen}/inbox`); return { status: response.status, body: await response.text() }; };
+  // The edge listens on port 0 and writes the port it bound into its status file.
+  await until(() => typeof readEdgeStatus(config.statusFile)?.port === 'number', 'the edge listens');
+  const listen = readEdgeStatus(config.statusFile)?.port as number;
+  const get = async (): Promise<{ status: number; body: string }> => { const response = await fetch(`http://127.0.0.1:${listen}/inbox`, { signal: AbortSignal.timeout(5000) }); return { status: response.status, body: await response.text() }; };
   await until(() => status().detail === 'stylesheet /_next/static/chunks/app.css answered 404', 'a page whose CSS is not built yet is probed');
   const holding = await get();
   assert.equal(holding.status, 503);
@@ -791,9 +818,8 @@ test('the edge forwards to a web only once its page and Grammar CSS answer, and 
     if (request.url === '/_next/static/chunks/app.css') { response.writeHead(nextCss.status, { 'content-type': 'text/css' }); response.end(nextCss.body); return; }
     response.writeHead(200, { 'content-type': 'text/html' }); response.end(nextPage);
   });
-  const successorPort = await freePort();
-  await new Promise<void>((done) => { successor.listen(successorPort, '127.0.0.1', done); });
-  t.after(() => { successor.close(); });
+  servers.push(successor);
+  const successorPort = await bind(successor);
   fs.writeFileSync(config.backendFile, JSON.stringify({ port: successorPort }));
   await until(() => /keeps serving/u.test(status().detail ?? ''), 'the new backend is probed while the old one serves');
   const during = await get();
