@@ -291,7 +291,7 @@ Read-only by default. `editable` lets a person drag the nodes; ELK gives the fir
   (the spacing scale has no 14), a 0.5px seam above it, the first row too, its words, and its own port on the right edge at the row's middle: a 10px
   hollow dot in the line colour, its centre on the border (the dot the row's wire starts from), holding the app's handle passed by
   `renderPort(row, index)`. The tone only says solid or dashed (`STEP_CARD_EDGE`, `STEP_CARD_DASH`): every tone draws in the ONE line colour
-  (`STEP_CARD_LINE`), `main` solid and every other (`warning`, `else`, `back`, `stop`, `branch`) dashed.
+  (`STEP_CARD_LINE`, the cards' border colour `--border`), `main` solid and every other (`warning`, `else`, `back`, `stop`, `branch`) dashed.
 - **Replay.** `row.state`: `taken` lights the row (its dot and ground) success green, the run's state, `dimmed` fades it; `done`, `running` and `error` show a parallel branch's own
   `InlineStatus` with the app's `stateLabel`.
 

@@ -658,7 +658,7 @@
  * the dashes (`STEP_CARD_EDGE`), and only the run's state colours a wire (taken green, untaken faded).
  */
 .starci-graph-wire {
-    --starci-graph-wire-stroke: var(--muted);
+    --starci-graph-wire-stroke: var(--border);
     --starci-graph-wire-width: 1.5px;
 
     pointer-events: none;
@@ -712,7 +712,7 @@
 }
 
 .starci-graph-wire-legend-item {
-    --starci-graph-wire-legend-tone: var(--muted);
+    --starci-graph-wire-legend-tone: var(--border);
 
     display: inline-flex;
     align-items: center;

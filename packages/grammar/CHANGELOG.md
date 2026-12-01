@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.27 - 2026-12-01
+
+- Changed (owner 2026-12-01 on the workflow graph, "mấy cái đường nối cùng màu border nhé"): the one line colour of a step graph is the cards' border colour. `STEP_CARD_LINE` is `var(--border)` (was `var(--muted)`), so `STEP_CARD_EDGE` strokes every row tone in it; `StepWire` (line, start dot, open V) and the `WireLegend` swatches draw it too. A run still colours only the wires it took (green) and fades the others. No codemod needed.
+
 ## 0.64.26 - 2026-12-01
 
 - Changed (owner 2026-12-01, a 15-step workflow opened 6000px wide and unreadable): `LAYERED_STEP_SPACING.betweenLayers` (`density: "steps"`) is 80, not 112: a column every 276px at the least. Every edge still keeps its own track: ELK widens a layer gap until its tracks fit `edgeEdge` (20) apart.
