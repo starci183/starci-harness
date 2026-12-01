@@ -223,7 +223,7 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
         run = await withHeavySlot("uat", "playwright (uat run)", cwd, { timeoutMs: spec.timeoutMs }, (held) => captureTool(dockerBin(), args, cwd, held.options))
     } finally {
         // Killing the client leaves the container running; a finished --rm container is already gone and this answers "no such container".
-        await captureTool(dockerBin(), ["rm", "--force", container], cwd, { timeoutMs: 60_000 })
+        await captureTool(dockerBin(), ["rm", "--force", "--volumes", container], cwd, { timeoutMs: 60_000 })
     }
     const durationMs = Date.now() - started
     const removed = (await captureTool(dockerBin(), ["container", "inspect", "--format", "{{.Id}}", container], cwd, { timeoutMs: 60_000 })).exitCode !== 0

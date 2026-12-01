@@ -131,7 +131,7 @@ function exportFilesystem(ctx: StackContext, ref: string, directory: string): { 
   if (created.status !== 0 || id === '') return { error: `docker create failed: ${firstLine(created.stderr)}` };
   const tarFile = path.join(directory, 'filesystem.tar');
   const exported = tool(ctx, 'docker', ['export', '-o', tarFile, id]);
-  tool(ctx, 'docker', ['rm', '-f', id]);
+  tool(ctx, 'docker', ['rm', '-f', '-v', id]);
   return exported.status === 0 ? { tarFile } : { error: `docker export failed: ${firstLine(exported.stderr)}` };
 }
 

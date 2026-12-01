@@ -65,7 +65,7 @@ export const diskWarningLines = async (dir: string, except: string, deps: DiskWa
         const lines = [`WARNING: ${gb(freeMb)} free on the drive of ${dir}, under the early warning of ${gb(warnMb)} (${where}); under ${gb(floorMb)} nothing heavy starts and every gate waits.`]
         const landed = new Map(deps.landed(dir).map((status) => [status.lane, status.laneSha]))
         const trees = deps.trees(dir).filter((tree) => tree.lane !== except && landed.has(tree.lane))
-        if (trees.length === 0) return [...lines, "  no landed lane worktree is left to remove; look at what else fills the drive (`starci lane prune-installs`, old _ folders)."]
+        if (trees.length === 0) return [...lines, "  no landed lane worktree is left to remove; look at what else fills the drive (`starci lane prune-installs`, which also sweeps Docker's build cache and anonymous volumes; old _ folders)."]
         const context = await deps.live(dir, deps.rules())
         const removable: LaneTree[] = []
         let inUse = 0

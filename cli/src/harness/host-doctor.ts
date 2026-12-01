@@ -174,7 +174,7 @@ const probeFrom = async (docker: Docker, group: Group, config: HostConfig): Prom
         timeoutMs,
     )
     if (run.exitCode !== 0) {
-        await docker(["rm", "-f", container])
+        await docker(["rm", "-f", "-v", container])
         return `the probe container did not run on ${group.network}: ${run.timedOut ? "timed out" : (run.stderr.trim().split("\n").at(-1) ?? "no output")}`
     }
     const seenNames = new Map<string, boolean>()

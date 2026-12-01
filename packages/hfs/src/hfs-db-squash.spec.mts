@@ -96,7 +96,7 @@ function sourceContainer(t: TestContext) {
   const name = `starci-squash-spec-${randomBytes(4).toString('hex')}`;
   const started = docker(['run', '-d', '--rm', '--name', name, '-e', 'POSTGRES_PASSWORD=source', '-p', '127.0.0.1::5432', IMAGE]);
   assert.equal(started.status, 0, started.stderr);
-  t.after(() => docker(['rm', '-f', name]));
+  t.after(() => docker(['rm', '-f', '-v', name]));
   for (let tries = 0; docker(['exec', name, 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-Atc', 'select 1']).status !== 0; tries += 1) {
     assert.ok(tries < 240, 'the source container did not start');
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);

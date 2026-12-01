@@ -32,7 +32,7 @@ What a shell on the harness host does differently from the textbook, and the one
   stack's own, and one loaded from another path keeps running a definition nobody maintains.
 - **Data lives in named volumes.** The stack's volumes (`starci-sonarqube-*`, `starci-local-registry-storage`) outlive their
   containers. `host down` stops containers and removes nothing; never run `docker compose down -v` or `docker volume rm` on them
-  without the owner's yes ([rules.md](rules.md) rule 2).
+  without the owner's yes ([rules.md](rules.md) rule 2). Anonymous volumes are another matter: "Docker's disk" below.
 - **A full disk makes Docker read-only.** When the drive that holds Docker Desktop's data is full, every write to the Docker
   store fails with `read-only file system` (a build, a container removal) and stays so after space is freed, until Docker
   Desktop restarts. Free space first, then ask the owner to restart it: a restart stops every stack on the host.
@@ -254,6 +254,32 @@ told: it held 32 GB of commit while its distro used 2 GB, and the host ran out o
 `starci host up --host local` merges `[experimental] autoMemoryReclaim=dropcache` into `%UserProfile%/.wslconfig`, keeping every other key and
 section (`cli/src/harness/wsl-config.ts`), and says so; WSL reads it at its next start, so it takes effect after the owner's next
 `wsl --shutdown` (or reboot), which the harness never runs.
+
+## Docker's disk
+
+Docker Desktop on Windows keeps its whole store (images, build cache, containers, volumes) in one WSL data disk, a vhdx under its
+`CustomWslDistroDir` (`%APPDATA%/Docker/settings-store.json`; on this host `D:/docker/DockerDesktopWSL/disk/docker_data.vhdx`). The vhdx
+only grows: deleting inside Docker frees space in the Linux filesystem, never on the Windows drive. On 2026-12-02 it had reached 121.6 GB,
+mostly 2026 unused anonymous volumes (~104 GB), 6752 build cache entries (~14 GB) and ~7.7 GB of unused images.
+
+- **Throwaway containers take their volumes with them.** An image that declares a `VOLUME` (postgres, redis, an object store) gives
+  every container an anonymous volume. A throwaway container is started with `docker run --rm` and removed with `docker rm -f -v`
+  (`-v` removes its anonymous volumes and never a named one); a plain `rm -f` pre-empts `--rm` and leaves the volume behind. A
+  throwaway compose project is taken down with `compose down -v`; a dev stack's `compose down` and the host stack keep their volumes.
+- **The janitor sweeps the rest.** `starci lane prune-installs` ends with the Docker sweep of `janitor.docker` in
+  [ops/slots.yaml](../../ops/slots.yaml): build cache unused for `buildCacheHours` (72), dangling images, and unused anonymous volumes (a
+  64-hex name, attached to no container), `batch` (50) per docker call, each removal logged in `<lanes>/_docker-janitor.log`; dry run until
+  `--execute`. It never removes a named volume (`starci-local-registry-storage`, an app's data), a container or a tagged image. Never
+  run one `docker volume prune` over thousands of volumes: a single prune of ~2000 made the Docker Desktop API answer 502 and stopped the engine.
+- **Check the size** of the vhdx on the Windows drive (`Get-Item <vhdx> | Select-Object Length`) against what Docker says it holds
+  (`docker system df`); a large gap is space only a compaction returns.
+- **Compact it** (the owner, as administrator; it stops every container on the host): sweep first, quit Docker Desktop, `wsl --shutdown`,
+  then in an admin PowerShell `Optimize-VHD -Path <vhdx> -Mode Full` (Hyper-V module; without it, `diskpart`: `select vdisk file=<vhdx>`,
+  `attach vdisk readonly`, `compact vdisk`, `detach vdisk`), then start Docker Desktop.
+- **No automatic reclaim here.** This Docker Desktop (engine 29.9.3, WSL 3.0.5) exposes no sparse-disk or auto-reclaim setting: its
+  `settings-store.json` keys and the `docker desktop` CLI (`enable` offers only `model-runner`) show none, the backend knows only
+  `diskSizeMiB` (the disk's size limit), and `fsutil sparse queryflag <vhdx>` reports the vhdx not sparse. Whether a later version adds one
+  is unknown; until then the sweep plus a compaction is the procedure.
 
 ## Dependencies through a link
 

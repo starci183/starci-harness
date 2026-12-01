@@ -75,7 +75,7 @@ test('the CHECKs of a partitioned parent are not reported on its partitions, a l
   const name = `starci-hx-checks-${process.pid}`;
   const run = spawnSync('docker', ['run', '-d', '--rm', '--name', name, '-e', 'POSTGRES_PASSWORD=spec', '-p', '127.0.0.1::5432', 'postgres:17-alpine'], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
-  t.after(() => { spawnSync('docker', ['rm', '-f', name]); });
+  t.after(() => { spawnSync('docker', ['rm', '-f', '-v', name]); });
   const port = Number(/:(\d+)\s*$/mu.exec(String(spawnSync('docker', ['port', name, '5432/tcp'], { encoding: 'utf8' }).stdout).split('\n')[0] ?? '')?.[1]);
   const { Client } = createRequire(path.join(APP, 'be', 'package.json'))('pg');
   let client: InstanceType<typeof Client> | undefined;

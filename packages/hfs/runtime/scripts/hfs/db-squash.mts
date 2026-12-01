@@ -133,7 +133,7 @@ export function startScratch(image: string): Scratch {
   if (!docker(['version', '--format', '{{.Server.Version}}']).ok) throw new DbVerbError('baseline --squash needs Docker for its scratch replay; start it');
   const password = randomBytes(18).toString('hex');
   const name = `starci-db-squash-${randomBytes(6).toString('hex')}`;
-  const scratch: Scratch = { name, password, image, stop: () => docker(['rm', '-f', name]) };
+  const scratch: Scratch = { name, password, image, stop: () => docker(['rm', '-f', '-v', name]) };
   const started = docker(['run', '-d', '--rm', '--name', name, '--label', 'starci.db-squash=1', '--add-host', 'host.docker.internal:host-gateway', '-e', 'POSTGRES_PASSWORD', image], { env: { POSTGRES_PASSWORD: password } });
   if (!started.ok) { scratch.stop(); throw new DbVerbError(`docker could not start ${image}: ${firstLines(started.stderr, 1)}`); }
   const since = Date.now();
