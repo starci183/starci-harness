@@ -3,13 +3,13 @@ import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { currentBranch, git, repositoryRoot, resolveSha, trackedChanges, gitOutcome as gitOk } from "../../shared/git.js"
+import { captureGitSync, currentBranch, git, repositoryRoot, resolveSha, trackedChanges, gitOutcome as gitOk } from "../../shared/git.js"
 import { defineVerb, WRITERS } from "../../shared/verb.js"
 import { loadLocalSettings } from "../../harness/local-settings.js"
 import type { DevSyncSettings } from "../../harness/local-settings.js"
 import { installLocal, installRecordFile, installUnitOf, parseRequested, readInstallRecord, writeInstallRecord } from "../deps/install-local.js"
 import { OLD, outermost, removeAside, stageTree, stagedOutputs, stagedTrackedChanges, swapStaged } from "./stage.js"
-import { declaredProcesses, processesOfApp } from "./declared.js"
+import { declaredImageInputs, declaredProcesses, isImageInput, processesOfApp } from "./declared.js"
 import type { Swapped } from "./stage.js"
 import type { InstallRecord } from "../deps/install-local.js"
 import { PORT } from "../deps/local-registry.js"
@@ -33,7 +33,7 @@ const LOCKFILE = "package-lock.json"
 /** Written when a sync's build of the workspace packages failed, removed once one passes: the next sync builds and restarts both sides even if nothing moved. */
 const UNPREPARED = join("node_modules", ".starci-dev-sync-unprepared")
 
-/** Written in the git folder when a sync's migration failed, removed once one passes: the next sync migrates again even if nothing moved. */
+/** Written in the git folder when a sync's `stack up` (its migration, or the rebuild of an image) failed, removed once one passes: the next sync brings the stack up again even if nothing moved. */
 const UNMIGRATED = "starci-dev-sync-unmigrated"
 
 /**
@@ -60,11 +60,14 @@ export const markResyncWhole = async (root: string, why: string): Promise<void> 
 /** Files no running process reads: a change of these alone restarts nothing. */
 const INERT = (file: string): boolean => file.endsWith(".md") || file.startsWith(".starciwork/") || file.startsWith(".github/") || file.startsWith("gallery/")
 
-/** The sides a set of changed files touches: be/ is the api, fe/ the web, anything else a process reads (root manifests, packages/, db/, the stack declaration) both. Pure. */
-export const changedSides = (files: readonly string[]): Side[] => {
+/**
+ * The sides a set of changed files touches: be/ is the api, fe/ the web, anything else a process reads (root manifests, packages/, db/, the stack
+ * declaration) both. A file `imageOnly` names (what only an image the compose builds reads: an object store's statics/) restarts no side. Pure.
+ */
+export const changedSides = (files: readonly string[], imageOnly: (file: string) => boolean = () => false): Side[] => {
     const sides = new Set<Side>()
     for (const file of files.map((one) => one.replaceAll("\\", "/"))) {
-        if (INERT(file)) continue
+        if (INERT(file) || imageOnly(file)) continue
         if (file.startsWith("be/")) sides.add("be")
         else if (file.startsWith("fe/")) sides.add("fe")
         else {
@@ -100,8 +103,10 @@ export interface DevSyncData {
     readonly overlayBefore: readonly string[]
     readonly overlay: readonly string[]
     readonly installed: boolean
-    /** The stack's migrate step ran (`app stack up`): the sync brought migration files, or the last sync's migration failed. */
+    /** The stack's migrate step ran (`app stack up`): the sync brought migration files, or the last sync's stack up failed. */
     readonly migrated: boolean
+    /** The compose services whose image the sync rebuilt through `app stack up`: the sync brought files one of their builds is made from. */
+    readonly images: readonly string[]
     /** The dev stack processes ended before the install, restarted after it. */
     readonly stopped: readonly string[]
     readonly sides: readonly Side[]
@@ -216,8 +221,8 @@ export const overlayLine = (overlay: readonly string[]): string =>
  * One `dev sync` of an app's dev checkout: refuse any tracked change but a recorded overlay's; put a recorded overlay back to the committed
  * pins (the overlay never survives a sync that does not name it again); fast-forward the checkout to origin/dev; npm ci; install the `local`
  * packages from the local registry (deps install-local); prepare the tree (harness/prepare-tree.ts: the app's codegen and build:modules, the build of
- * its workspace packages; a failure refuses DEV_SYNC_BUILD); migrate the database when files under db/migrations/ arrived (`app stack up`, the stack's
- * migrate step and its receipt; a failure refuses DEV_SYNC_MIGRATE and restarts nothing new); and restart the changed side of the running dev stack (`app stack restart`, which
+ * its workspace packages; a failure refuses DEV_SYNC_BUILD); bring the stack up when files under db/migrations/ or files an image of the dev compose is
+ * built from arrived (`app stack up`: the stack's migrate step and its receipt, and compose up --build; a failure refuses DEV_SYNC_MIGRATE and restarts nothing new); and restart the changed side of the running dev stack (`app stack restart`, which
  * builds and serves the built artifact). Before anything writes node_modules, the dev stack processes the checkout's local state records
  * are ended and seen gone (a process that loaded a file of node_modules makes npm fail halfway on Windows); a stop that fails refuses
  * DEV_SYNC_STOP before anything moved. The install runs with the old node_modules moved aside and put back on failure (safe-install.ts), and a
@@ -288,7 +293,16 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
     const unprepared = existsSync(join(root, UNPREPARED))
     const unmigratedMark = (await gitOk(root, ["rev-parse", "--path-format=absolute", "--git-path", UNMIGRATED])).out
     const unmigrated = unmigratedMark !== "" && existsSync(unmigratedMark)
-    const sides = changedSides([...files, ...(overlayChanged || unprepared || unmigrated || unswapped ? [LOCKFILE] : [])])
+    // The images the dev compose builds, as the commit synced to declares them: a file one is made from (an object store's statics/) reaches the stack only
+    // through `app stack up` (compose up --build), and a file only an image reads restarts no api or web.
+    const imageInputs = declaredImageInputs((path) => {
+        const shown = captureGitSync(["show", `${to}:${path}`], root)
+        return shown.exitCode === 0 ? shown.stdout : undefined
+    }, request.env)
+    const imageOnly = (file: string): boolean => imageInputs.some((input) => input.only && isImageInput(file, input))
+    const images = [...new Set(imageInputs.filter((input) => files.some((file) => isImageInput(file, input))).map((input) => input.service))]
+    const imageFiles = files.filter((file) => imageInputs.some((input) => isImageInput(file, input)))
+    const sides = changedSides([...files, ...(overlayChanged || unprepared || unmigrated || unswapped ? [LOCKFILE] : [])], imageOnly)
     // The processes the app declares for this environment (core/dev/declared.ts), not names the settings assumed.
     const processes = processesFor(sides, processesOfApp(request.processes, declaredProcesses(root, request.env)))
     const lockChanged = files.includes(LOCKFILE)
@@ -302,9 +316,12 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
     const newMigrations = files.filter((file) => file.startsWith(MIGRATIONS_FOLDER))
     // A swap that failed after the fast-forward never reached the migration step: it runs now (the stack's migrate step is idempotent).
     const migrates = newMigrations.length > 0 || unmigrated || unswapped
+    // `app stack up` runs for a migration and for a changed image alike: it is idempotent, and its compose up --build rebuilds only what changed.
+    const bringsUp = migrates || images.length > 0
+    const upWhy = [...(newMigrations.length > 0 ? [`${String(newMigrations.length)} migration file(s) changed`] : migrates ? ["the last sync's stack up failed"] : []), ...(images.length > 0 ? [`the image of ${images.join(", ")} is built from ${String(imageFiles.length)} changed file(s)`] : [])].join("; ")
     const upArgs = ["app", "stack", "up", "--env", request.env, "--execute"]
     const restartArgs = (names: readonly string[]): string[] => ["app", "stack", "restart", "--env", request.env, "--process", names.join(","), "--execute"]
-    const base: Omit<DevSyncData, "overlay" | "installed" | "migrated" | "stopped" | "restarted" | "restart"> = { checkout: root, dryRun: !request.execute, from, to, commits, overlayBefore, sides }
+    const base: Omit<DevSyncData, "overlay" | "installed" | "migrated" | "stopped" | "restarted" | "restart"> = { checkout: root, dryRun: !request.execute, from, to, commits, overlayBefore, sides, images }
     if (!request.execute) {
         say(detached ? `would put ${root} back on dev at origin/dev ${to.slice(0, 9)} (detached at ${from.slice(0, 9)}, ${String(commits)} commit(s) behind)` : `would fast-forward ${root} dev ${from.slice(0, 9)} -> ${to.slice(0, 9)} (${String(commits)} commit(s))`)
         if (unprepared) say(`the last sync could not build the workspace packages (${UNPREPARED}): would build them and restart both sides`)
@@ -315,7 +332,7 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
         say(needInstall ? "would run npm ci (the old node_modules moved aside until it passes)" : "npm ci: the lockfile did not change, skipped")
         if (requested.length > 0) say(`would install from the local registry: ${requested.map((one) => one.name + (one.version === undefined ? "" : `@${one.version}`)).join(", ")}`)
         if (prepares) say(`would run the app's ${PREPARE_SCRIPTS.join(" and ")} (each one it declares) before the restart`)
-        if (migrates) say(`would migrate the ${request.env} database before the restart (${newMigrations.length > 0 ? `${String(newMigrations.length)} migration file(s) changed` : "the last sync's migration failed"}): ${upArgs.join(" ")}`)
+        if (bringsUp) say(`would bring the ${request.env} stack up before the restart (${upWhy}): ${upArgs.join(" ")}`)
         say(processes.length === 0 ? "restart: nothing a running process reads changed" : request.restart ? `would rebuild and restart ${processes.join(", ")}: ${restartArgs(processes).join(" ")}` : `restart skipped (--no-restart): ${processes.join(", ")} changed`)
         say(overlayLine(overlayBefore))
         say("dry run: nothing moved; add --execute")
@@ -479,13 +496,13 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
             say(`prepared the tree: ${PREPARE_SCRIPTS.join(", ")} (each the app declares)`)
         }
         if (unswappedMark !== "") rmSync(unswappedMark, { force: true })
-        if (migrates) {
-            say(`migrating the ${request.env} database before the restart (${newMigrations.length > 0 ? newMigrations.join(", ") : "the last sync's migration failed"}): ${upArgs.join(" ")}`)
+        if (bringsUp) {
+            say(`bringing the ${request.env} stack up before the restart (${[...(newMigrations.length > 0 ? [newMigrations.join(", ")] : []), upWhy].join("; ")}): ${upArgs.join(" ")}`)
             const up = await deps.appRun(root, upArgs)
             for (const line of `${up.stdout}\n${up.stderr}`.split("\n").map((one) => one.trimEnd()).filter((one) => one !== "")) say(`  ${line}`)
             if (up.exitCode !== 0) {
                 if (unmigratedMark !== "") writeFileSync(unmigratedMark, `${to}\n`)
-                throw new Refusal("DEV_SYNC_MIGRATE", `starci app stack up --env ${request.env} --execute exited ${String(up.exitCode)} in ${root} after the sync to ${to.slice(0, 9)}: the database is not migrated, so no process restarts on the new code (only the processes stopped for the install come back); fix the migration on a lane and sync again (the next sync migrates again):\n${tail(up.stdout, up.stderr)}`)
+                throw new Refusal("DEV_SYNC_MIGRATE", `starci app stack up --env ${request.env} --execute exited ${String(up.exitCode)} in ${root} after the sync to ${to.slice(0, 9)}: ${migrates ? "the database is not migrated" : `the image of ${images.join(", ")} is not rebuilt`}, so no process restarts on the new code (only the processes stopped for the install come back); fix it on a lane and sync again (the next sync brings the stack up again):\n${tail(up.stdout, up.stderr)}`)
             }
             if (unmigrated) rmSync(unmigratedMark, { force: true })
         }
@@ -502,9 +519,9 @@ const devSyncLocked = async (request: DevSyncRequest, deps: DevSyncDeps, root: s
     const overlay = overlayOf(readInstallRecord(root))
     const done = { ...base, overlay, installed: needInstall || requested.length > 0, migrated: migrates, stopped }
     // `stack up` started the stopped processes again on the new code (it starts what does not run): they are not restarted a second time.
-    const restart = migrates ? (request.restart ? processes.filter((name) => !stopped.includes(name)) : []) : request.restart ? [...new Set([...stopped, ...processes])] : stopped
+    const restart = bringsUp ? (request.restart ? processes.filter((name) => !stopped.includes(name)) : []) : request.restart ? [...new Set([...stopped, ...processes])] : stopped
     if (restart.length === 0) {
-        const started = migrates ? stopped : []
+        const started = bringsUp ? stopped : []
         say(started.length > 0 ? `restart: ${started.join(", ")} started again on the new code by stack up` : processes.length === 0 ? "restart: nothing a running process reads changed" : `restart skipped (--no-restart): ${processes.join(", ")} changed`)
         say(overlayLine(overlay))
         return { data: { ...done, restarted: started, restart: started.length > 0 ? "done" : processes.length === 0 ? "none" : "skipped" }, message: lines.join("\n") }
@@ -556,7 +573,7 @@ export const summaryLine = (data: DevSyncData): string => {
  */
 export const devSyncVerb = defineVerb({
     path: ["dev", "sync"],
-    summary: "fast-forward the app's dev checkout to origin/dev, npm ci, install each --local harness package from the local registry, run the app's codegen and build:modules (its workspace packages), migrate the dev database through app stack up when new migrations arrived, then rebuild and restart only the changed api/web of the running dev stack; a plain sync drops any local overlay (dry until --execute)",
+    summary: "fast-forward the app's dev checkout to origin/dev, npm ci, install each --local harness package from the local registry, run the app's codegen and build:modules (its workspace packages), bring the stack up (app stack up: the migrate step, compose up --build) when new migrations or files a compose-built image is made from (statics/) arrived, then rebuild and restart only the changed api/web of the running dev stack; a plain sync drops any local overlay (dry until --execute)",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/dev-sync@1",
