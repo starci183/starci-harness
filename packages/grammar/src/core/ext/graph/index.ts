@@ -23,6 +23,11 @@ export {
     type StepCardRowTone,
     type StepCardTrigger,
 } from "./StepCard.js"
+export { STEP_SHAPE, STEP_SHAPES, STEP_SHAPE_PORT, StepShape, stepShapePorts, type StepShapeKind, type StepShapePort, type StepShapePortId, type StepShapeProps } from "./steps/StepShape.js"
+export { STEP_BAR, StepBar, stepBarPorts, stepBarSize, type StepBarLook, type StepBarPort, type StepBarProps } from "./steps/StepBar.js"
+export { LOOP_GLYPHS, LOOP_NODE, LoopNode, loopNodePorts, type LoopExit, type LoopNodeProps, type LoopVariant } from "./steps/LoopNode.js"
+export { ROUND_STRIP_MAX, RoundStrip, roundStripItems, type LoopRound, type RoundStripProps, type RoundStripWords } from "./steps/RoundStrip.js"
+export { stepStateTone, type StepRunStatus, type StepSetupSlots } from "./steps/state.js"
 export { LAYERED_SPACING, LAYERED_STEP_SPACING, findOverlaps, layoutLayered, type Overlap, type OverlapKind } from "./layered.js"
 export { SchemaMap, type SchemaMapProps } from "./SchemaMap.js"
 export { FlowLegend, type FlowLegendProps } from "./shared/legend.js"

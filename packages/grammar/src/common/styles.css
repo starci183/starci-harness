@@ -4464,7 +4464,7 @@
         grid-auto-flow: column;
         grid-auto-columns: minmax(16rem, 1fr);
         align-items: start;
-        /* Full white (0.64.18): a column has no ground to group by, so the columns stand a section step apart, one step wider than inside them. */
+        /* Each column is a gray lane (2026-12-02); the columns still stand a section step apart. */
         gap: var(--grammar-section-gap);
     }
 
@@ -4474,9 +4474,9 @@
     }
 
     /*
-     * A column stands on the one white ground (full white, 0.64.18): no tinted ground of its own. Its title and a neutral count chip head it and
-     * its items are white cards under it, each with its own 1px edge; the columns are told apart by the gap between them. The column keeps
-     * its inset and radius only so the drop outline (a drag state) has a box to draw on; it is not itself a card.
+     * A column is one lane (owner 2026-12-02): it stands on the neutral recessed ground `--surface-secondary` and its items are white cards with their own 1px edge standing on it,
+     * so each stage reads as one box. The ground is recessed, not raised (no edge, no shadow): a card on it is not a card in a card (DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE).
+     * The inset is the inline step and the radius the family's card radius from the radius scale; the drop outline draws on the same box.
      */
     .starci-core-board-column {
         display: flex;
@@ -4484,7 +4484,7 @@
         gap: var(--grammar-row-gap);
         padding: var(--grammar-inline-gap);
         border-radius: var(--starci-core-surface-radius);
-        background: transparent;
+        background: var(--surface-secondary);
     }
     .starci-core-board-column-head { display: flex; align-items: center; gap: var(--grammar-inline-gap); padding-inline: var(--grammar-inline-gap); }
     .starci-core-board-count {
@@ -4495,7 +4495,8 @@
         justify-content: center;
         padding-inline: var(--grammar-inline-gap);
         border-radius: var(--grammar-radius-pill);
-        background: var(--surface-secondary);
+        /* White on the lane's gray ground, so the count stays a visible chip. */
+        background: var(--surface);
         color: var(--muted);
         font-size: var(--grammar-text-xs);
         font-variant-numeric: tabular-nums;
