@@ -158,7 +158,7 @@ the spacing of that row: a role prop or nothing, never a gap, margin, padding or
 | Pane (`PaneGrid`) | 0 and a divider; the bands of a `PaneSection` inline (8) by default, 12 apart as bands (`gap` `row` or `section` only for a band alone in its pane) | 12 on every side | none | `areas`, `columns`, `rows` |
 | Dialog, Drawer | header, body and footer row; footer actions inline; a field stack in the body section (24, the Field rule) | 12 | none | `title`, `body`, `footer` |
 | `Footer` | main and legal region (32), brand and directory section (24), groups row (12), links inline (8) | none | none | `Footer` data |
-| `Board` | a column's cards inline (8); columns a section step apart (24) | none: the white ground | none | `columns` |
+| `Board` | a column's cards inline (8); columns a section step apart (24) | 8 in the lane (the column's ground is SURFACE-3) | none | `columns` |
 | Box in a surface (a notice, a `Quote`) | identity | 8 | none | the component |
 | `ListBox` option | avatar to text row; title to description identity | 8 (h 40) | none | `items` |
 | Table | seam | cells 12 inline, 8 block (h 40) | none | `columns`, `rows` |
@@ -389,22 +389,32 @@ A surface and its foreground always travel as a pair. Prefer the earliest that w
 
 | Id | Face | When |
 | --- | --- | --- |
-| SURFACE-1 | none: inherit the parent face | a layout container whose children own their faces; a page, a pane, a rail, a board column, a chat or log scroll region |
+| SURFACE-1 | none: inherit the parent face | a layout container whose children own their faces; a page, a pane, a rail, a chat or log scroll region; a board column is not one, it is SURFACE-3's lane |
 | SURFACE-2 | surface face + surface foreground | one bounded object (the card face); grammar-painted |
-| SURFACE-3 | secondary surface + foreground | a neutral recessed box inside a region (a quote, an inset, inline code), a hover or pressed fill; never the ground of a region |
+| SURFACE-3 | secondary surface + foreground | a neutral recessed box inside a region (a quote, an inset, inline code), a hover or pressed fill; never the ground of a region, but for a board column: the lane (owner 2026-12-02), the one region whose ground is this recessed face |
 | SURFACE-4 | accent-soft + its soft accent text | a band the product deliberately raises; it still says in words why |
 | SURFACE-5 | success-soft under the neutral foreground | a band whose outcome authority settled; before settlement it stays SURFACE-3 |
 | SURFACE-6 | full accent, no foreground | a decorative slab carrying no copy and no control |
 
 Soft faces are translucent, so contrast is measured on the composed pixels, never on the token.
 
-**One white ground (full white).** Every page, pane, rail, card well, board column and chat thread stands on one white ground:
+**One white ground (full white).** Every page, pane, rail, card well and chat thread stands on one white ground:
 the page token `--background` is the surface token `--surface` (`owner: @starci/grammar src/core/theme.css`,
 `src/offset-pop/theme.css`), and dark mode keeps one dark ground the same way. Regions are told apart by hairline dividers
 (BOUNDARY-1) and the spacing ladder, never by a tinted ground with white surfaces on it, so no rule, component or app asks for
-a tinted page, a tinted well or a white pane on a tinted page. A card keeps its 1px edge (BOUNDARY-6) and an illustration paints
+a tinted page, a tinted well or a white pane on a tinted page. The one exception is a `Board` column. A card keeps its 1px edge (BOUNDARY-6) and an illustration paints
 no plate. Why: two near-white tones read as dirt and double every edge; one ground leaves the dividers and the cards' own edges
 to carry the structure.
+
+**The board column lane (owner 2026-12-02).** Every column of a `Board`, in every grammar, stands on SURFACE-3, the neutral recessed ground
+`--surface-secondary` (Core: its soft gray; Offset Pop: the surface eased toward the ink, never its pink), at the card radius of the
+radius scale (`--starci-core-surface-radius`), inset by the inline step (8), with its title and count chip (white, so it stays visible on
+the gray) above its cards. The cards stand on it white with their own 1px edge (BOUNDARY-6), so each stage reads as one lane and the
+columns are told apart by the ground and by the section-step gap (`DNA-COMMON-BOARD-ONE-WIDTH` keeps them one width). Why the lane is
+not a card: the ground is recessed, with no edge and no shadow, so it is not a raised surface and a card on it breaks neither
+BOUNDARY-6 nor `DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE` (that law counts `data-grammar-surface-card`, which a column is not); it is
+the one region whose ground is not the page's, because a stage is a container you drop cards into and the gray is what shows its extent
+and its drop target (`DNA-CORE-BOARD-COLUMN-GROUND`). No app paints it.
 
 **The layer chain** holds on every screen: page ground, then an owning surface, then its nested controls.
 Grouped content stands in a surface; only page-level marks (a brand lockup, the page heading) sit on the

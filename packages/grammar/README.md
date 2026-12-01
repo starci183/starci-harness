@@ -742,11 +742,11 @@ Both glyphs stand one inline step (8) from the label. In Core every Button size,
 suggestion pattern. An arrow typed in a label or passed through `endContent` is refused
 (lint `button-arrow`). `EmptyNotice actionEndArrow` and `ItemAction.endArrow` give the Grammar-drawn actions the arrow.
 
-**The ground law (full white, 0.64.18).** Every page, pane, rail, card well, board column and chat thread stands on ONE white ground: the
+**The ground law (full white, 0.64.18).** Every page, pane, rail, card well and chat thread stands on ONE white ground: the
 page token `--background` is the surface `--surface` in both themes (dark mode keeps one dark ground the same way). Regions are told apart
 by hairline dividers and spacing, never by a tinted ground with white surfaces on it. A card is white with its 1px `--border` edge; an
 incoming message keeps its edge line. `--surface-secondary` is the neutral hover and pressed fill and the fill of small marks (a count chip,
-inline code, a skeleton), never the ground of a region. `Pane surface` and `tone="background"` (on `VerticalScrollRegion` and
+inline code, a skeleton), never the ground of a region, except a `Board` column: each column is a gray lane (`--surface-secondary`; Offset Pop the surface eased toward the ink) with its white cards on it (owner 2026-12-02, SURFACE-3, `DNA-CORE-BOARD-COLUMN-GROUND`). `Pane surface` and `tone="background"` (on `VerticalScrollRegion` and
 `PaneSection scroll`) are deprecated and paint nothing; an `Illustration` paints no plate in any fit.
 
 **The layout law (report or workspace).** A page is one of two frames, declared by `Page chrome` (no extra prop). A REPORT page
@@ -793,7 +793,7 @@ container stands to its siblings: identity 4 < inline 8 < row 12 < section 24 < 
 | `SurfaceCard` root | 12 in a Section, 8 in a cards Grid | its label 8 above the surface (12 before), 4 in a cards Grid |
 | `SurfaceCard` `actions` band | under a hairline, the row step above and below | buttons 8 apart |
 | `PaneSection` (and its scroll content) | bands 12 apart in the pane | children 8 apart by default (`gap` default `inline`; `row` before) |
-| `Board` column | 24 apart on the white ground (12 before 0.64.18) | head and cards 12, cards 8 apart (12 before) |
+| `Board` column | 24 apart, each a gray lane (0.64.29; 12 before 0.64.18) | head and cards 12, cards 8 apart (12 before) |
 | `Footer` | - | main and legal 32, brand and directory 24, groups 12, links 8 (24, 32, 24, 8 before) |
 | `Stack`, `Cluster` | - | the required `gap` the app names; lint `gap-proximity` refuses a role not below its parent's |
 

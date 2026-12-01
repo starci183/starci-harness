@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.29 - 2026-12-02
+
+- Changed (owner 2026-12-02, approved on a drawn before/after): every `Board` column is one lane on a soft neutral gray ground, its white cards standing on it. Core paints `--surface-secondary`; Offset Pop paints the surface eased toward the ink (no pink, no new colour). The ground is recessed (no edge, no shadow), so `DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE` holds; the radius stays the family card radius, the columns stay one width and a section step apart. The count chip is white on the lane. Apps change nothing.
+- Docs: contexts ui/presentation.md SURFACE-1, SURFACE-3, "The board column lane"; ui/components/data-views.md; contract `DNA-CORE-BOARD-COLUMN-GROUND`. Story `Surfaces/Board drag and drop` carries the lane.
+
 ## 0.64.28 - 2026-12-01
 
 - Fixed (owner 2026-12-01, a play glyph sat top-left in a round tile): every `IconTile` (20 `item`, 40 `row`, 48 `head`, status marks, subject tiles, step tiles) centres its glyph exactly: the plate is a one-cell grid (`display: inline-grid; place-items: center`), its line box is `--grammar-leading-none` and the glyph (`svg`, `img`, `.starci-core-icon`, `.starci-core-status-glyph`) is a block with no margin, so no inherited line height or text baseline moves it; the spinning ring stays absolutely placed. A round `IconButton`'s glyph (32, 40, 48) is a block glyph too.

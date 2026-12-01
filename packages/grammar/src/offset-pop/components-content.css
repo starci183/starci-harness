@@ -10,7 +10,11 @@
  */
 @layer starci-grammar-offset-pop {
     /* ---------------------------------------------------------------- Board */
-    /* A card on a board is an object, so it wears the ink outline and the small hard offset; the column stands on the one white ground. */
+    /* A card on a board is an object, so it wears the ink outline and the small hard offset; the column is a recessed neutral gray lane: the surface eased toward the ink (no pink, no new colour), so the family's pink stays on decisions. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-column {
+        background: color-mix(in oklab, var(--surface) 94%, var(--foreground));
+    }
+
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-cards > .starci-core-list-row {
         border: var(--offset-pop-outline-width) solid var(--border);
         box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground));

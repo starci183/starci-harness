@@ -4,7 +4,7 @@ import { userEvent } from 'storybook/test';
 import * as G from '../common/index.js';
 
 /**
- * A BOARD CARD THAT IS DRAGGED. The card shows its grip (six dots) on hover and focus; while it is dragged it leaves an ORIGIN SLOT (a dashed, emptied place) where it stood and
+ * A BOARD CARD THAT IS DRAGGED. Each column is one gray lane (0.64.29: the neutral recessed ground, white cards on it, the drop slot and the end band stay white). The card shows its grip (six dots) on hover and focus; while it is dragged it leaves an ORIGIN SLOT (a dashed, emptied place) where it stood and
  * travels as a lifted card (a soft shadow, no tilt); the stage under it opens a DROP SLOT (a dashed card-sized place with the stage's `dropHint`); the `endBand` is one more place
  * after the last stage, drawn only while dragging. `canDrop` answers `boardAllow`, `boardRefuse(reason)` or `boardNeedsData(kind)`: the last takes the drop but leaves the card where
  * it was and hands the app `onNeedsData` so it can ask (a booking time, the reason a lead was lost) and move the card itself once the person confirms. The keyboard path is Alt and an

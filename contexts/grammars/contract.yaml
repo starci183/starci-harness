@@ -422,7 +422,7 @@ roles:
     sizes: none
     states: [ready, loading, empty, error]
     grammarMayChange: [column width, bar width, tone paint through tokens]
-    dna: [DNA-COMMON-BOARD-ONE-WIDTH, DNA-COMMON-SCHEDULE-HEADINGS, DNA-COMMON-INTERVAL-CHART-ONE-SCALE, DNA-COMMON-INTERVAL-CHART-REFERENCE-ONE-LINE, DNA-COMMON-INTERVAL-CHART-STACKS-NARROW, DNA-COMMON-FUNNEL-CHART-ONE-SCALE, DNA-COMMON-FUNNEL-CHART-ONE-START, DNA-COMMON-FUNNEL-CHART-STACKS-NARROW, DNA-COMMON-LEGEND-ONE-MARK-SIZE, DNA-COMMON-SCHEDULE-SPAN-STARTS-IN-ITS-CELL, DNA-COMMON-SCHEDULE-SPAN-ENDS-IN-ITS-CELL, DNA-COMMON-TABLE-SCROLL-FOCUSABLE]
+    dna: [DNA-COMMON-BOARD-ONE-WIDTH, DNA-CORE-BOARD-COLUMN-GROUND, DNA-COMMON-SCHEDULE-HEADINGS, DNA-COMMON-INTERVAL-CHART-ONE-SCALE, DNA-COMMON-INTERVAL-CHART-REFERENCE-ONE-LINE, DNA-COMMON-INTERVAL-CHART-STACKS-NARROW, DNA-COMMON-FUNNEL-CHART-ONE-SCALE, DNA-COMMON-FUNNEL-CHART-ONE-START, DNA-COMMON-FUNNEL-CHART-STACKS-NARROW, DNA-COMMON-LEGEND-ONE-MARK-SIZE, DNA-COMMON-SCHEDULE-SPAN-STARTS-IN-ITS-CELL, DNA-COMMON-SCHEDULE-SPAN-ENDS-IN-ITS-CELL, DNA-COMMON-TABLE-SCROLL-FOCUSABLE]
 
   - id: schema-form
     ui: ui/components/schema-form.md
@@ -2208,6 +2208,11 @@ mustKeep:
         checks: [{ metric: box-shadow, op: "=", value: none }, { metric: border-width, op: "=", value: 1px }, { metric: border-color, op: "=", value: { token: --border } }]
       owner: ui/components/card.md
       followUp: "the surface-radius-token story sets its own shadow and border on a card on purpose"
+    - id: DNA-CORE-BOARD-COLUMN-GROUND
+      role: data-views
+      law: A board column is one lane on the neutral recessed ground (--surface-secondary; Offset Pop eases the surface toward the ink instead, never pink), with its white cards standing on it; the ground has no edge and no shadow, so a card on it is not a card in a card.
+      measure: { kind: style, select: '[data-component="Board"] .starci-core-board-column', checks: [{ metric: background-color, op: "=", value: { token: --surface-secondary } }, { metric: box-shadow, op: "=", value: none }] }
+      owner: ui/presentation.md SURFACE-3; ui/components/data-views.md
     - id: DNA-CORE-CARD-LABEL-OUTSIDE
       role: card
       law: A card that heads a section carries its label as an unpainted row above the card, outside the material; a tile carries its name inside, beside its mark. Measured on labelled cards; the tile case is measured once the grammar exposes the kind.
