@@ -2,6 +2,7 @@
 
 import { createElement as h, type ReactElement } from "react"
 import { STEP_CARD_DASH, STEP_CARD_EDGE, type StepCardRowTone } from "../StepCard.js"
+import { CHECK_MARK } from "../model.js"
 import { roundedPath } from "./StepEdge.js"
 
 /**
@@ -10,10 +11,12 @@ import { roundedPath } from "./StepEdge.js"
  * - **Ends.** A wire leaves and enters a card only at the middle of one of its four sides (a control step's row: the middle of that row on the right edge).
  *   It starts with a hollow dot (`WIRE.dot` radius, on the surface, ringed in the wire's colour) whose centre is ON the source's border, and ends with an
  *   open V (`WIRE.arrow` long, stroke only, the wire's colour and width) whose point touches the target's border: never inside it, never short of it.
- * - **No words.** A wire carries no label: a branch's meaning is its control step's row and the wire's colour.
+ * - **Words only on a case or a branch.** A wire out of a card's row carries none (the row names it). A wire that leaves a split or fork bar, or a
+ *   shape's side (an if's no, a wait's timeout), carries its words (`label`) beside its first segment; the way the run took says them bold after a check.
  * - **One colour** (owner 2026-12-01, "chốt 1 màu thôi"). Every wire is the graph's line colour, whatever its row's `tone`; the tone only says solid (the
  *   main road) or dashed (every other road, `STEP_CARD_EDGE`). A colour on a wire is the run's state alone: a taken wire is success green, an untaken one
- *   fades (`run`). The stroke is never set inline, so the run's colour always wins.
+ *   is dotted and faded (`run`). A wait's timeout and an until loop's exhausted way are dashed amber (`road: "timeout"`), the one road that keeps a tone of
+ *   its own. The stroke is never set inline, so the run's colour always wins.
  */
 export const WIRE = { dot: 4, arrow: 10, corner: 10, width: 1.5 } as const
 
@@ -24,8 +27,12 @@ export interface StepWireProps {
     readonly points: readonly Point[]
     /** The row's tone of a wire out of a control step's row: `main` solid, any other dashed. Left out, a plain solid wire. */
     readonly tone?: StepCardRowTone
-    /** A wire the run went along (green), or one it did not reach (faded). Left out, the plain line. */
+    /** A wire the run went along (green), or one it did not take (dotted, faded). Left out, the plain line. */
     readonly run?: "taken" | "untaken"
+    /** `timeout`: a wait ran out, or an until loop hit its limit (`exhausted`): dashed amber. Left out, the line colour. */
+    readonly road?: "timeout"
+    /** The case's or branch's words, the app's ("Khách VIP"), beside the first segment; on a taken wire bold after a check. */
+    readonly label?: string
     /** An extra class on the wire's group (the app's own hooks). */
     readonly className?: string
 }
@@ -34,7 +41,7 @@ export interface StepWireProps {
  * One wire, as SVG inside an xyflow edge (or any SVG): the rounded orthogonal line, the hollow start dot centred on the source's border and the open V
  * whose point touches the target's border. The line stops where the V's stroke starts, so the two never overlap into a blob.
  */
-export const StepWire = ({ points, tone, run, className }: StepWireProps): ReactElement | null => {
+export const StepWire = ({ points, tone, run, road, label, className }: StepWireProps): ReactElement | null => {
     const first = points[0]
     const end = points[points.length - 1]
     const before = [...points].reverse().find((point) => end !== undefined && (point.x !== end.x || point.y !== end.y))
@@ -45,11 +52,17 @@ export const StepWire = ({ points, tone, run, className }: StepWireProps): React
     const tip = { x: end.x - dir.x * inset, y: end.y - dir.y * inset }
     const line = [...points.slice(0, -1), tip].map((point) => [point.x, point.y] as const)
     // The tone sets the dashes only; the stroke stays the stylesheet's (`--starci-graph-wire-stroke`), which is the line colour or the run's.
-    const style = tone !== undefined && STEP_CARD_EDGE[tone].dashed ? { strokeDasharray: STEP_CARD_DASH } : undefined
+    // An untaken wire is dotted by the stylesheet, so no dashes are set on it inline.
+    const dashed = road === "timeout" || (tone !== undefined && STEP_CARD_EDGE[tone].dashed)
+    const style = dashed && run !== "untaken" ? { strokeDasharray: STEP_CARD_DASH } : undefined
+    // The words stand right of a first segment that runs down, above one that runs across, 8px off the line.
+    const second = points[1]
+    const down = second !== undefined && second.x === first.x
+    const words = label === undefined || label === "" ? null : run === "taken" ? `${CHECK_MARK} ${label}` : label
     const angle = (Math.atan2(dir.y, dir.x) * 180) / Math.PI
     return h(
         "g",
-        { className: className === undefined ? "starci-graph-wire" : `starci-graph-wire ${className}`, "data-tone": tone, "data-run": run },
+        { className: className === undefined ? "starci-graph-wire" : `starci-graph-wire ${className}`, "data-tone": tone, "data-run": run, "data-road": road },
         h("path", { className: "starci-graph-wire-line", d: roundedPath(line, WIRE.corner), ...(style === undefined ? {} : { style }) }),
         h("circle", { className: "starci-graph-wire-dot", cx: first.x, cy: first.y, r: WIRE.dot }),
         h(
@@ -57,6 +70,9 @@ export const StepWire = ({ points, tone, run, className }: StepWireProps): React
             { transform: `translate(${String(tip.x)} ${String(tip.y)}) rotate(${String(angle)})` },
             h("path", { className: "starci-graph-wire-arrow", d: `M${String(-WIRE.arrow)} ${String(-WIRE.arrow / 2)}L0 0L${String(-WIRE.arrow)} ${String(WIRE.arrow / 2)}` }),
         ),
+        words === null
+            ? null
+            : h("text", { className: "starci-graph-wire-label", x: first.x + 8, y: down ? first.y + 20 : first.y - 8 }, words),
     )
 }
 

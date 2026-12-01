@@ -1,0 +1,131 @@
+"use client"
+
+import { createElement as h, type ReactElement, type ReactNode } from "react"
+import { Badge, Icon, Text, type IconSource } from "../../../index.js"
+import type { LayoutPort } from "../layout.js"
+import { STEP_CARD_GLYPHS } from "../StepCard.js"
+import { modeBadge, stateChip, stepStateTone, waitingLine, type StepRunStatus, type StepSetupSlots } from "./state.js"
+
+/**
+ * The control steps of a step graph that are drawn as a shape of their own, never as a card with rows (owner 2026-12-02, on the drawn mockups):
+ * - `if` a diamond: the main way (yes) leaves its bottom vertex, the other (no) its right vertex;
+ * - `switch` a flat hexagon with its count ("3 nhánh"): ONE exit at its bottom-mid into a hollow split bar (`StepBar look="split"`), each case dropping
+ *   from the bar on its own;
+ * - `parallel` a square-cornered rectangle: its bottom-mid into a solid fork bar, the branches meeting again at a solid join bar (`StepBar`);
+ * - `wait` a pill with a clock: the main way leaves its bottom-mid, its timeout way its right-mid (dashed amber, `StepWire tone="timeout"`);
+ * - `end` a stadium: entered at its top-mid, no way out.
+ * A loop is no shape: it is one compact node (`LoopNode`).
+ */
+export const STEP_SHAPES = ["if", "switch", "parallel", "wait", "end"] as const
+export type StepShapeKind = (typeof STEP_SHAPES)[number]
+
+/** The box of each shape, in graph units (px at zoom 1): the canvas lays the node out at this size and draws no border of its own (the shape is its outline). */
+export const STEP_SHAPE: Readonly<Record<StepShapeKind, { readonly width: number; readonly height: number }>> = {
+    if: { width: 196, height: 112 },
+    switch: { width: 196, height: 80 },
+    parallel: { width: 196, height: 72 },
+    wait: { width: 196, height: 64 },
+    end: { width: 160, height: 48 },
+}
+
+/** The ports of a shape: `in` (an edge enters), `out` (the main way, or the one exit into a bar), `side` (the other way of an if, a wait's timeout). */
+export const STEP_SHAPE_PORT = { in: "in", out: "out", side: "side" } as const
+export type StepShapePortId = (typeof STEP_SHAPE_PORT)[keyof typeof STEP_SHAPE_PORT]
+
+/** A shape's port: its id, the side it stands on and its point on the node (top-left 0,0), the same `LayoutPort` `layoutLayered` takes. */
+export interface StepShapePort extends LayoutPort {
+    readonly id: StepShapePortId
+}
+
+/**
+ * The ports of a shape, always at the middles of its box's sides (a diamond's vertices are those middles), for a top-down step graph: `in` at the top-mid;
+ * `out` at the bottom-mid (every shape but `end`); `side` at the right-mid (`if` and `wait` only). Pass the out ports to `layoutLayered` with their `at`
+ * (FIXED_POS), so each wire leaves exactly its vertex or side middle.
+ */
+export const stepShapePorts = (shape: StepShapeKind): readonly StepShapePort[] => {
+    const { width, height } = STEP_SHAPE[shape]
+    const ports: StepShapePort[] = [{ id: "in", side: "NORTH", at: { x: width / 2, y: 0 } }]
+    if (shape !== "end") ports.push({ id: "out", side: "SOUTH", at: { x: width / 2, y: height } })
+    if (shape === "if" || shape === "wait") ports.push({ id: "side", side: "EAST", at: { x: width, y: height / 2 } })
+    return ports
+}
+
+export interface StepShapeProps extends StepSetupSlots {
+    readonly shape: StepShapeKind
+    /** The step's name ("Đủ hàng?", "Chờ khách cọc"): one line, cut with an ellipsis (the whole name is its tooltip). */
+    readonly title: string
+    /** One muted line under the name: the condition of an if, a wait's limit ("tối đa 24 giờ"), a parallel's join words ("gộp: chờ đủ"). */
+    readonly subtitle?: string
+    /** A switch's count of cases, in the app's words ("3 nhánh"), drawn as a neutral badge. */
+    readonly count?: string
+    /** The wait's glyph over the default clock. */
+    readonly icon?: IconSource
+    /**
+     * The run view: the state chip on the top edge and the outline in the state's tone. Left out, the setup view: a neutral outline and no chip.
+     */
+    readonly status?: StepRunStatus
+    /** A step the run did not reach or did not take: the whole shape fades. */
+    readonly dimmed?: boolean
+    /** The canvas's selection: a 2px outline in the accent and a soft tint. */
+    readonly isSelected?: boolean
+    /** The app's handle at a port (an xyflow `Handle` with the port's id), drawn at the port's point; the shape itself draws none. */
+    readonly renderPort?: (port: StepShapePort) => ReactNode
+}
+
+/** The outline of each shape as one SVG path in its box, the stroke kept inside by half its width. */
+const outline = (shape: StepShapeKind, width: number, height: number): ReactElement => {
+    const s = 1
+    if (shape === "if") {
+        const points = `${String(width / 2)},${String(s)} ${String(width - s)},${String(height / 2)} ${String(width / 2)},${String(height - s)} ${String(s)},${String(height / 2)}`
+        return h("polygon", { className: "starci-step-shape-line", points })
+    }
+    if (shape === "switch") {
+        const k = 22
+        const points = [[k, s], [width - k, s], [width - s, height / 2], [width - k, height - s], [k, height - s], [s, height / 2]].map(([x, y]) => `${String(x)},${String(y)}`).join(" ")
+        return h("polygon", { className: "starci-step-shape-line", points })
+    }
+    // A parallel's rectangle has square corners; a wait's pill and an end's stadium are fully round.
+    const radius = shape === "parallel" ? 2 : height / 2 - s
+    return h("rect", { className: "starci-step-shape-line", x: s, y: s, width: width - 2 * s, height: height - 2 * s, rx: radius, ry: radius })
+}
+
+/**
+ * One control step of a step graph drawn as its shape (`STEP_SHAPES`): the outline (an SVG in the node's box, so the canvas draws the node borderless at
+ * `STEP_SHAPE[shape]`), the name and its line inside, the switch's count, the wait's clock; in the run view the state chip on the top edge and the outline
+ * in the state's tone; in the setup view a neutral outline and the optional mode badge and waiting line. Its ports stand at the middles of the box's sides
+ * (`stepShapePorts`); the app's handles go there through `renderPort`. Import `@starci/grammar/core/ext/graph.css` once.
+ */
+export const StepShape = (props: StepShapeProps): ReactElement => {
+    const { shape, title, subtitle, count, icon, status, dimmed, isSelected, renderPort } = props
+    const { width, height } = STEP_SHAPE[shape]
+    const sub = subtitle === undefined || subtitle === "" ? null : h(Text, { role: "label.field", overflow: "truncate" }, subtitle)
+    return h(
+        "span",
+        {
+            className: "starci-step-shape",
+            "data-shape": shape,
+            "data-tone": status === undefined ? undefined : stepStateTone(status.state),
+            "data-dimmed": dimmed === true ? "true" : undefined,
+            "data-selected": isSelected === true ? "true" : undefined,
+            style: { inlineSize: width, blockSize: height },
+            title,
+        },
+        h("svg", { className: "starci-step-shape-outline", viewBox: `0 0 ${String(width)} ${String(height)}`, "aria-hidden": true }, outline(shape, width, height)),
+        status === undefined ? null : stateChip(status),
+        h(
+            "span",
+            { className: "starci-step-shape-body" },
+            shape === "wait" ? h("span", { className: "starci-step-shape-glyph", "aria-hidden": true }, h(Icon, { source: icon ?? STEP_CARD_GLYPHS.wait, usage: "text" })) : null,
+            h(
+                "span",
+                { className: "starci-step-shape-text" },
+                h(Text, { role: "label.item", overflow: "truncate" }, title),
+                sub,
+                count === undefined || count === "" ? null : h("span", { className: "starci-step-shape-count" }, h(Badge, { tone: "neutral" }, count)),
+                waitingLine(props),
+            ),
+        ),
+        modeBadge(props),
+        renderPort === undefined ? null : stepShapePorts(shape).map((port) => h("span", { key: port.id, className: "starci-step-shape-port", "data-port": port.id, style: { insetInlineStart: port.at?.x, insetBlockStart: port.at?.y } }, renderPort(port))),
+    )
+}

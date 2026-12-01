@@ -668,8 +668,33 @@
     --starci-graph-wire-stroke: var(--success);
 }
 
+/* A road the run did not take: dotted and faded. */
 .starci-graph-wire[data-run="untaken"] {
     opacity: var(--grammar-opacity-faded);
+}
+
+.starci-graph-wire[data-run="untaken"] .starci-graph-wire-line {
+    stroke-dasharray: 1 5;
+}
+
+/* A wait's timeout and an until loop's exhausted way: dashed amber, the one road with a tone of its own (a taken one still turns green). */
+.starci-graph-wire[data-road="timeout"]:not([data-run="taken"]) {
+    --starci-graph-wire-stroke: var(--warning);
+}
+
+/* A case's or branch's words beside its first segment; the way the run took says them bold. */
+.starci-graph-wire-label {
+    fill: var(--muted);
+    font-size: var(--grammar-type-caption-size);
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+}
+
+.starci-graph-wire[data-run="taken"] .starci-graph-wire-label {
+    fill: var(--foreground);
+    font-weight: var(--grammar-type-label-item-weight);
 }
 
 .starci-graph-wire-line {
