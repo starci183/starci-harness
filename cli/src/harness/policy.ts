@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../shared/errors.js"
+import { captureGitSync } from "../shared/git.js"
 import type { RefusalRules } from "../shared/secrets.js"
 import { runtimeRoot } from "./ledger.js"
 import { ruleBookIds } from "./rule-book.js"
@@ -323,13 +324,35 @@ const sameDir = (left: string, right: string): boolean => {
     }
 }
 
+/** The canonical git common dir of the worktree whose top folder is `root`; undefined when `root` is not the top of a git worktree. */
+const worktreeRepository = (root: string): string | undefined => {
+    const run = captureGitSync(["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir"], root)
+    if (run.exitCode !== 0) return undefined
+    const [top, common] = run.stdout.split(/\r?\n/u)
+    if (top === undefined || common === undefined || !sameDir(top, root)) return undefined
+    return common
+}
+
+/**
+ * Whether `repositoryRoot` is a checkout, any linked worktree included, of the git repository whose worktree root holds the
+ * runtime policy `dir`. Identity is the git common dir, which no file of a project can claim (an hfs.json `"kind": "runtime"` could);
+ * the policy folder must sit at the top of its worktree, so a published copy under an app's node_modules is never the app's runtime.
+ */
+const isRuntimeRepository = (repositoryRoot: string, dir: string): boolean => {
+    if (sameDir(join(repositoryRoot, "policy"), dir)) return true
+    const runtime = worktreeRepository(dirname(dir))
+    if (runtime === undefined) return false
+    const project = worktreeRepository(repositoryRoot)
+    return project !== undefined && sameDir(runtime, project)
+}
+
 const POLICY_FILES = ["quality.yaml", "canon.yaml", "loosening.yaml", "security.yaml"]
 
-/** The project's own policy/ folder at its repository root, when it is not the runtime's policy itself. */
+/** The project's own policy/ folder at its repository root, when that repository is not the runtime's own (any worktree of it). */
 const overlayDir = (dir: string, repositoryRoot: string | undefined): string | undefined => {
     if (repositoryRoot === undefined) return undefined
     const candidate = join(repositoryRoot, "policy")
-    if (!existsSync(candidate) || sameDir(candidate, dir)) return undefined
+    if (!existsSync(candidate) || isRuntimeRepository(repositoryRoot, dir)) return undefined
     return POLICY_FILES.some((file) => existsSync(join(candidate, file))) ? candidate : undefined
 }
 
@@ -362,8 +385,8 @@ export const loadPolicy = (repositoryRoot?: string, dir: string = locatePolicy()
     refuseUnqualified(join(dir, "security.yaml"), security.exceptions)
     refuseUncited(join(dir, "loosening.yaml"), loosening.branchProfiles, loosening.optionalGates)
     checkCrossReferences(dir, quality, canon, security)
-    // The runtime's exceptions name the runtime repository's own files; any other repository starts with none.
-    if (repositoryRoot !== undefined && !sameDir(join(repositoryRoot, "policy"), dir)) {
+    // The runtime's exceptions name the runtime repository's own files; any other repository (not a worktree of it) starts with none.
+    if (repositoryRoot !== undefined && !isRuntimeRepository(repositoryRoot, dir)) {
         loosening = { ...loosening, exceptions: [] }
         security = { ...security, exceptions: [] }
     }
