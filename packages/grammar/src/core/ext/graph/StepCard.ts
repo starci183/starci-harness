@@ -113,10 +113,10 @@ export const STEP_CARD = { width: 196, height: 96, head: 40, row: 32 } as const
 export const stepCardHeight = (rows: number): number => (rows === 0 ? STEP_CARD.height : Math.max(STEP_CARD.height, STEP_CARD.head + rows * STEP_CARD.row))
 
 /**
- * The one line colour of a step graph's wire, the graph's line colour (`--muted`), for a canvas that strokes its own edges. `StepWire` never sets it
+ * The one line colour of a step graph's wire, the cards' own border colour (`--border`, owner 2026-12-01: "mấy cái đường nối cùng màu border nhé"), for a canvas that strokes its own edges. `StepWire` never sets it
  * inline: its stylesheet draws the same colour and turns a taken wire green, so the run's state always wins.
  */
-export const STEP_CARD_LINE = "var(--muted)"
+export const STEP_CARD_LINE = "var(--border)"
 
 /**
  * The look of the edge that leaves a row's port, for the canvas's edge: its stroke and whether it is dashed. ONE colour for every tone (owner 2026-12-01,
