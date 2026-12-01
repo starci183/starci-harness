@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.31 - 2026-12-02
+
+- Fixed (owner 2026-12-02, "hình cứ bị giựt giựt"): `Avatar` (and the avatars of `AvatarGroup`) flashed to the initials every time its `src` changed, which a presigned URL does on every refetch (same object, new `X-Amz-Date` and signature). The vendor `Avatar.Image` resets to loading on a `src` change, removing the img until the new one loads. Now the vendor image is only given a source that has already loaded: a probe loads the incoming `src` off screen and swaps it in on load; a failed new source keeps the picture on screen; the initials show only while no source has ever loaded. A new `src` with the same origin and path as the picture on screen is the same picture (the query is ignored) and costs no request, so a picture whose bytes change needs a new path, not a `?v=` query. The img is not keyed by `src` and not remounted; `Avatar.Image` and `Avatar.Fallback` stay the vendor parts. Apps change nothing. Story `Navigation & Data/Avatar initials and message actions/RotatingSignatureSrc`.
+
 ## 0.64.30 - 2026-12-02
 
 - Added (owner 2026-12-02, "thêm đăng nhập google github… áp dụng cho cả starci next"): `SocialSignIn` (composite) is the one block that signs in with an identity provider, for NIVO and StarCi Next alike (it replaces StarCi Next's app-local `AuthSocialButtons`). Props: `providers: { id: "google" | "github" | string; label }[]`, `dividerLabel`, `pendingId?`, `pendingLabel`, `isDisabled?`, `onChoose(id)`. A full-width `border` Button per provider with the provider's logo at its start and the app's label; the pressed one shows the spinner and `pendingLabel`, every button is disabled while one is pending, then the labelled `Divider` ("hoặc"). No copy inside.
