@@ -61,7 +61,8 @@ Choice `button.choose.glyph`: what a button's glyph says. The first row that app
 | --- | --- | --- | --- |
 | leads | the press goes somewhere: a page, a tab, a next step (any look; the arrow is not an icon under the primary-only rule) | `endArrow`: the grammar's arrow ends the label, slides toward the reading end on hover and focus and mirrors right to left. Never a typed arrow in the label, never an arrow icon through `endContent` | lint `starci-grammar/button-arrow` |
 | does | the press does something (add, upload, send, download) AND the button is the primary (`variant="primary"`, the CTA) | `startGlyph` naming the action (`plus`, `upload`, `send`, ...) | type: `startGlyph` / `startContent` need `variant="primary"` |
-| text-only | the button is not the primary: `border`, `danger`, a suggestion pill, a row or tile action | no glyph: the label alone (only the primary button carries a leading icon). `IconButton` (icon only, named by its label) is unaffected | type |
+| brand | the press signs in with an identity provider (Google, GitHub) | `startBrand="google"` or `"github"` on a `border` button (md or lg), always through `SocialSignIn` below; a provider's logo is a brand mark, not an icon, so the text-only row does not bar it | type: `startBrand` is refused with `startGlyph`, `startContent` and at `size="sm"` |
+| text-only | the button is not the primary (and not a provider sign-in): `border`, `danger`, a suggestion pill, a row or tile action | no glyph: the label alone (only the primary button carries a leading icon). `IconButton` (icon only, named by its label) is unaffected | type |
 | both | the button would carry both an arrow and a glyph | neither pair is written: `endArrow` and `startGlyph` exclude each other; the start says what the action is, the end says where it goes, and one button says one | type: the pair does not compile; lint `starci-grammar/button-arrow` (message `both`) |
 | plain | neither is true | no glyph | judgement |
 
@@ -117,6 +118,11 @@ so in its own content (the field's error or description, an `Alert`), not throug
   the destination/command split by `href`.
 - **Knowledge decides:** the role, the variant and the width (the tables above), group order.
 - **App author decides:** the label, the handler or `href`, the disabled reason, and which one action is the primary.
+
+## Sign in with a provider (`SocialSignIn`)
+`SocialSignIn` is the one block every app uses to sign in with an identity provider, NIVO and StarCi Next alike: `providers` (`{ id: "google" | "github" | string; label }[]`, in the order they stand), `dividerLabel`, `pendingId`, `pendingLabel`, `isDisabled`, `onChoose(id)`. It draws a full-width `border` Button per provider with the provider's logo at its start
+(`BrandMark`: Google's four-colour "G", GitHub's monochrome mark, both Grammar's own SVG at 16) and the app's label, then the `Divider` ("hoặc") that leads to the credential form. The pressed provider shows the spinner and `pendingLabel` (it names the provider);
+every button is disabled while `pendingId` is set. An id with no logo draws its label alone. Every word comes from the app; the block holds none. Story `Controls/Social sign-in (0.64.30)`.
 
 ## Icon and size
 A `sm` Button never carries an icon, not even the primary: a leading icon (`startGlyph`, `startContent`) is for the primary at `md` or `lg`.

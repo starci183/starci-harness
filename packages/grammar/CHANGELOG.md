@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.30 - 2026-12-02
+
+- Added (owner 2026-12-02, "thêm đăng nhập google github… áp dụng cho cả starci next"): `SocialSignIn` (composite) is the one block that signs in with an identity provider, for NIVO and StarCi Next alike (it replaces StarCi Next's app-local `AuthSocialButtons`). Props: `providers: { id: "google" | "github" | string; label }[]`, `dividerLabel`, `pendingId?`, `pendingLabel`, `isDisabled?`, `onChoose(id)`. A full-width `border` Button per provider with the provider's logo at its start and the app's label; the pressed one shows the spinner and `pendingLabel`, every button is disabled while one is pending, then the labelled `Divider` ("hoặc"). No copy inside.
+- Added: `BrandMark name="google" | "github"` (leaf), Grammar-owned SVG at 16 with no network fetch: Google's official four-colour "G" (tokens `--grammar-brand-google-*`) and GitHub's monochrome mark on `currentColor`. `Button startBrand` draws it on a `border` Button (md, lg); `startGlyph`, `startContent` and `startBrand` do not combine on the primary.
+- Docs: a brand mark is a logo, not an icon, so ICONS-OUTLINE does not govern it (contexts ui/components/card.md, grammar-laws.yaml, lint docs of `starci-grammar/outline-icons-only`; the lint is unchanged and never flags it, since Grammar imports no solid set). button.md "Sign in with a provider". Story `Controls/Social sign-in (0.64.30)`. No codemod: an app swaps its local block for `SocialSignIn`.
+
 ## 0.64.29 - 2026-12-02
 
 - Changed (owner 2026-12-02, approved on a drawn before/after): every `Board` column is one lane on a soft neutral gray ground, its white cards standing on it. Core paints `--surface-secondary`; Offset Pop paints the surface eased toward the ink (no pink, no new colour). The ground is recessed (no edge, no shadow), so `DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE` holds; the radius stays the family card radius, the columns stay one width and a section step apart. The count chip is white on the lane. Apps change nothing.

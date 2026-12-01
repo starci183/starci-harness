@@ -180,6 +180,11 @@
         --grammar-channel-youtube: #ff0000;
         --grammar-channel-discord: #5865f2;
         --grammar-channel-googlechat: #34a853;
+        /* The four colours of Google's "G" (BrandMark name="google"): the provider's own, the same in light and dark. GitHub's mark takes the foreground. */
+        --grammar-brand-google-blue: #4285f4;
+        --grammar-brand-google-green: #34a853;
+        --grammar-brand-google-yellow: #fbbc05;
+        --grammar-brand-google-red: #ea4335;
         --grammar-stroke-fine: 1.5px;
         --grammar-ring-width: 2px;
         /* The 1px separator edge a surface on a white surface draws, as one border value (a theme hook falls back to it). */
