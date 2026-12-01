@@ -43,6 +43,9 @@ secretKeys:
   # the locally managed tunnel starci-host-services. An app receives the bearer token through `app secret set ... --from-host EMBEDDINGS_API_KEY`.
   - EMBEDDINGS_API_KEY
   - HOST_SERVICES_TUNNEL_TOKEN
+  # The owner's ElevenLabs key (text to speech, demo-video voice): an app receives it through
+  # `app secret set --env <env> platform-media NIVO_MEDIA_ELEVENLABS_API_KEY --from-host ELEVENLABS_API_KEY` (owner 2026-12-01).
+  - ELEVENLABS_API_KEY
 # Paths refused whatever they hold, beside the built-in path rules of cli/src/shared/secrets.ts: `unless` names the tracked files a
 # glob does not cover. The managed-VPS inventory (ops/vps.yaml `inventory`: a server's host, port and sealed keys) never enters this
 # public repository, sealed or not; .gitignore keeps it out, and this refuses a server file added by force.
