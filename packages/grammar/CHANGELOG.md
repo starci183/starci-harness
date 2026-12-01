@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.29 - 2026-12-02
+
+- Changed (owner 2026-12-01, "chốt là icontile 40px ở tất cả node"): every `StepCard` keeps the 40 round tile, the start card and a control step too (the 24px shrink is gone). `STEP_CARD.head` is 56 (the tile and 8 above and below it), so `stepCardHeight(rows)` is 56 plus 32 a row.
+- Changed (owner 2026-12-01, the start node, option A): each way to start is one equal 32px row with the seam above it, its glyph on a 24 round neutral tile and its plain words; `StepCardTrigger.tag` (new) draws a soft neutral chip on the row's right (the manual row's "Mặc định"). `stepCardHeight(rows, triggers)` (new second argument) sizes the start card by its rows.
+- Added (owner 2026-12-01, an add action is the list's last row): `StepCardProps.addTrigger` ({ label, onPress }): the last trigger row, a dashed round 24 tile with a plus and the words in the secondary ink; the whole row is a button whose press stops at it (it never presses the card). Count it in `stepCardHeight`'s triggers.
+- Stories: `Graph/Step card` `StartRows` (new). No codemod needed: a canvas that sized a start card at 96 sizes it with `stepCardHeight(0, triggers)`.
+
 ## 0.64.28 - 2026-12-01
 
 - Fixed (owner 2026-12-01, a play glyph sat top-left in a round tile): every `IconTile` (20 `item`, 40 `row`, 48 `head`, status marks, subject tiles, step tiles) centres its glyph exactly: the plate is a one-cell grid (`display: inline-grid; place-items: center`), its line box is `--grammar-leading-none` and the glyph (`svg`, `img`, `.starci-core-icon`, `.starci-core-status-glyph`) is a block with no margin, so no inherited line height or text baseline moves it; the spinning ring stays absolutely placed. A round `IconButton`'s glyph (32, 40, 48) is a block glyph too.

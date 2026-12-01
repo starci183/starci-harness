@@ -58,6 +58,14 @@ export interface StepCardTrigger {
     readonly id: string
     readonly label: string
     readonly icon?: IconSource
+    /** A soft neutral chip on the row's right (owner 2026-12-01: the manual row's "Mặc định"). */
+    readonly tag?: string
+}
+
+/** The start card's add row (owner 2026-12-01): the last row of its triggers, a dashed round tile with a plus and the words in the secondary ink; the whole row presses. */
+export interface StepCardAdd {
+    readonly label: string
+    readonly onPress: () => void
 }
 
 /**
@@ -87,6 +95,8 @@ export interface StepCardProps {
     readonly subtitle?: string
     /** The ways a `trigger` card starts the workflow, one per line under its name, whole and never cut (the owner's start node). */
     readonly triggers?: readonly StepCardTrigger[]
+    /** `trigger` only: the add row under the triggers (owners and managers); left out, none. Its press is its own: it never presses the card. */
+    readonly addTrigger?: StepCardAdd
     /** The step's own glyph, over the kind's (a node's package icon). */
     readonly icon?: IconSource
     /** How the step runs; `auto` or left out draws no badge. */
@@ -107,10 +117,14 @@ export interface StepCardProps {
  * is `LAYERED_STEP_SPACING`'s): every card is `width` wide, the start node too; a step without rows is `height` tall; a control step is its 40px head (`head`) plus
  * one `row` per way out (`stepCardHeight`), each row the 8px block padding, a 16px line and its 0.5px seam (a switch of three is 136 tall).
  */
-export const STEP_CARD = { width: 196, height: 96, head: 40, row: 32 } as const
+export const STEP_CARD = { width: 196, height: 96, head: 56, row: 32 } as const
 
-/** The height a card draws at: 96, or the head plus its rows for a control step (never less than 96). */
-export const stepCardHeight = (rows: number): number => (rows === 0 ? STEP_CARD.height : Math.max(STEP_CARD.height, STEP_CARD.head + rows * STEP_CARD.row))
+/**
+ * The height a card draws at: 96, or the head (56: the 40 tile and 8 above and below it, owner 2026-12-01 "icontile 40px ở tất cả node") plus its rows for a control step,
+ * or plus its trigger rows (and its add row) for the start card; never less than 96.
+ */
+export const stepCardHeight = (rows: number, triggers = 0): number =>
+    rows === 0 && triggers === 0 ? STEP_CARD.height : Math.max(STEP_CARD.height, STEP_CARD.head + (rows + triggers) * STEP_CARD.row + (triggers > 0 ? 8 : 0))
 
 /**
  * The one line colour of a step graph's wire, the cards' own border colour (`--border`, owner 2026-12-01: "mấy cái đường nối cùng màu border nhé"), for a canvas that strokes its own edges. `StepWire` never sets it
@@ -196,13 +210,37 @@ const row = (item: StepCardRow, index: number, renderPort: StepCardProps["render
     )
 }
 
-/** A trigger's own line on the start card: its glyph in the muted ink and its words, whole. */
+/**
+ * One way to start on the start card (owner 2026-12-01, option A): an equal 32px row with the seam above it, its glyph on a small round neutral tile (24), its plain
+ * words, and its tag (the manual row's "Mặc định") as a soft neutral chip on the right.
+ */
 const trigger = (item: StepCardTrigger): ReactElement =>
     h(
         "span",
-        { key: item.id, className: "starci-step-card-trigger" },
-        h("span", { className: "starci-step-card-trigger-glyph", "aria-hidden": true }, h(Icon, { source: item.icon ?? STEP_CARD_GLYPHS.trigger, usage: "text" })),
-        h("span", { className: "starci-step-card-trigger-label starci-type-caption" }, item.label),
+        { key: item.id, className: "starci-step-card-trigger", title: item.label },
+        h("span", { className: "starci-step-card-trigger-tile", "aria-hidden": true }, h(IconTile, { source: item.icon ?? STEP_CARD_GLYPHS.trigger, tone: "neutral", size: "item" })),
+        h("span", { className: "starci-step-card-trigger-label" }, h(Text, { role: "caption", overflow: "truncate" }, item.label)),
+        item.tag === undefined || item.tag === "" ? null : h("span", { className: "starci-step-card-trigger-tag starci-type-caption" }, item.tag),
+    )
+
+const PLUS: IconSource = glyph("M12 4.5v15m7.5-7.5h-15")
+
+/** The add row: the same row, a dashed round tile with a plus and the words in the secondary ink; a button whose press stops at it. */
+const addRow = (add: StepCardAdd): ReactElement =>
+    h(
+        "button",
+        {
+            key: "add",
+            type: "button",
+            className: "starci-step-card-trigger starci-step-card-trigger-add",
+            onClick: (event: { stopPropagation: () => void }) => {
+                event.stopPropagation()
+                add.onPress()
+            },
+            onPointerDown: (event: { stopPropagation: () => void }) => event.stopPropagation(),
+        },
+        h("span", { className: "starci-step-card-trigger-tile starci-step-card-trigger-tile-add", "aria-hidden": true }, h(Icon, { source: PLUS, usage: "text" })),
+        h("span", { className: "starci-step-card-trigger-label" }, h(Text, { role: "caption", overflow: "truncate" }, add.label)),
     )
 
 /**
@@ -223,7 +261,7 @@ const trigger = (item: StepCardTrigger): ReactElement =>
  * the border, the selection, the run status on the border and the handles; the card fills that frame. Import `@starci/grammar/core/ext/graph.css` once.
  */
 export const StepCard = (props: StepCardProps): ReactElement => {
-    const { kind, activity, kindLabel, title, subtitle, triggers = [], icon, mode, modeLabels, rows = [], renderPort } = props
+    const { kind, activity, kindLabel, title, subtitle, triggers = [], addTrigger, icon, mode, modeLabels, rows = [], renderPort } = props
     const source = icon ?? STEP_CARD_GLYPHS[kind]
     const badge = mode === undefined || mode === "auto" || modeLabels === undefined ? undefined : modeLabels[mode]
     const control = rows.length > 0
@@ -244,7 +282,7 @@ export const StepCard = (props: StepCardProps): ReactElement => {
                 control ? sub : null,
             ),
         ),
-        triggers.length > 0 ? h("span", { className: "starci-step-card-triggers" }, triggers.map(trigger)) : null,
+        triggers.length > 0 || addTrigger !== undefined ? h("span", { className: "starci-step-card-triggers" }, ...triggers.map(trigger), addTrigger === undefined ? null : addRow(addTrigger)) : null,
         !control && triggers.length === 0 && sub !== null ? h("span", { className: "starci-step-card-line" }, sub) : null,
         control ? h("span", { className: "starci-step-card-rows" }, rows.map((item, index) => row(item, index, renderPort))) : null,
         badge === undefined ? null : h("span", { className: "starci-step-card-mode starci-type-caption", "data-mode": mode }, badge),

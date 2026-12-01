@@ -271,12 +271,14 @@ Read-only by default. `editable` lets a person drag the nodes; ELK gives the fir
 `steps` graph): the canvas keeps the border, the selection, the run status on the border and the handles; the card draws everything inside.
 
 - **One size** (0.64.7, the approved canvas). Every card is `STEP_CARD.width` (196) wide and `STEP_CARD.height` (96) tall, the start node too; a control
-  step is its 40px head (`STEP_CARD.head`) plus one 32px row per way out (`stepCardHeight(rows)`: a switch of three is 136), never under 96.
+  step is its 56px head (`STEP_CARD.head`: the 40 round tile every card keeps, 8 above and below) plus one 32px row per way out (`stepCardHeight(rows)`: a switch of three is 152), never under 96.
 - **Content.** The head is the kind's tile beside a small muted kind line (`kindLabel`, the app's words: "Hành động", "AI", "Chờ sự kiện", "Kết thúc")
   over the name; one muted line under the head says what the step does (`subtitle`). A control step's head is its name over its subtitle ("Rẽ nhánh · 3
   đường") with no kind line.
 - **Start node.** `kind: "trigger"` is a card like any other (no ring of its own; the canvas's selection ring is every card's): its bolt on the
-  neutral tile, and its `triggers` (`StepCardTrigger`: words and an optional glyph, muted) one per line under its name, whole and wrapping, never cut.
+  neutral tile, and its `triggers` (`StepCardTrigger`: words, an optional glyph and an optional `tag`) as equal 32px rows with the seam above each, the glyph on a 24 round
+  tile, the `tag` (the manual row's "Mặc định") a soft neutral chip on the right; `addTrigger` adds the last row (a dashed round tile with a plus, the words in the
+  secondary ink, the whole row a button). `stepCardHeight(0, triggers)` sizes the card, the add row counted.
 - **Kind.** `kind` is `trigger`, `action`, `ai`, `wait`, `branch`, `approval`, `code`, `end`, `loop`, `parallel` or `join`: its glyph
   (`STEP_CARD_GLYPHS`, or the app's `icon`) on the neutral tile (`STEP_CARD_KIND_TONE`: `neutral` for every kind, owner 2026-12-01 "chốt 1 màu
   thôi"; a kind is its glyph and kind line, never a colour), the name on one line, a muted `subtitle`.
