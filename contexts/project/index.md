@@ -151,7 +151,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Anatomy: wrap HeroUI once, never redraw it · Spacing: one scale, roles for gaps and levels for insets · Size and the Button looks · One root · Idioms · Playbook shapes
 - [grammars/contract.md](../grammars/contract.md) · 53 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
   - sections: What a grammar provides · The shared scale · Button variant · Roles
-- [grammars/contract.yaml](../grammars/contract.yaml) · 205 KB — What every grammar implements.
+- [grammars/contract.yaml](../grammars/contract.yaml) · 206 KB — What every grammar implements.
   - ids: DNA-<SCOPE>-<NAME>,, DNA-COMMON-ACCENT-CORNER, DNA-COMMON-AGENT-NAME-CHIP, DNA-COMMON-AGENT-NAME-CHIP-CAPTION, DNA-COMMON-AGENT-NAMED, DNA-COMMON-ALERT-ACTION-IN-TONE, DNA-COMMON-ALERT-TONE-PAIR-ACCENT, DNA-COMMON-ALERT-TONE-PAIR-DANGER, DNA-COMMON-ALERT-TONE-PAIR-DEFAULT, DNA-COMMON-ALERT-TONE-PAIR-INFORMATIVE, DNA-COMMON-ALERT-TONE-PAIR-SUCCESS, DNA-COMMON-ALERT-TONE-PAIR-WARNING, DNA-COMMON-ALERTDIALOG-DISMISS-FIRST, DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE, DNA-COMMON-AVATAR-CHANNEL-BADGE, DNA-COMMON-AVATAR-CLUSTER, DNA-COMMON-AVATAR-GROUP-ONE-SIZE, DNA-COMMON-AVATAR-INITIALS, DNA-COMMON-AVATAR-RAMP, DNA-COMMON-AVATAR-ROUND, DNA-COMMON-AVATAR-ROW-GROUP, DNA-COMMON-BADGE-BELOW-RAMP, DNA-COMMON-BADGE-DOT-CHIP-PARITY, DNA-COMMON-BADGE-DOT-GAP and 299 more
 - [grammars/contributing.md](../grammars/contributing.md) · 17 KB — How a component enters `@starci/grammar`, or a prop enters a component.
   - sections: The laws · The question to ask first · One job · Naming · Which tier · Props · Composition · Paint · Accessibility · Server safety · Skeleton parity · What ships with it · Patch or minor · Codemods · Proof by reading · Review of a Grammar change
@@ -273,7 +273,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [ui/components/graph.md](../ui/components/graph.md) · 55 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
   - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · StepCard: the inside of a workflow step card · SchemaMap · ErdMap · KnowledgeMap · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo
   - ids: string;
-- [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 20 KB — Contract: Avatar and IconTile.
+- [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 21 KB — Contract: Avatar and IconTile.
   - sections: Job · Choose · IconTile sizes: 48, 40, 20 (owner 2026-11-28, chốt) · Status marks: (A) inline and (B) the round 40px tile · (C) The subject tile of a workflow · Variants · Plates of an initials mark · Size · States · Owner split · Initials, marks and the AI Chip · Rules
 - [ui/components/illustration.md](../ui/components/illustration.md) · 3 KB — Contract: Illustration.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
@@ -293,7 +293,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · The chat surfaces · The chat frame · The frame card and Markdown in a message · The card keyboard · Choose · The hover rail: MessageActions · Variants · Size · States · Owner split · Rules
 - [ui/components/motion.md](../ui/components/motion.md) · 6 KB — Contract: motion.
   - sections: Job · Choose · Variants · How each one behaves · Size · States · Owner split · Rules
-- [ui/components/page-header.md](../ui/components/page-header.md) · 8 KB — Contract: Page, Section.
+- [ui/components/page-header.md](../ui/components/page-header.md) · 9 KB — Contract: Page, Section.
   - sections: Job · Choose · Variants · Size · States · Owner split · One start edge: band and body share the cap (MEASURE-8) · Rules
 - [ui/components/pane-grid.md](../ui/components/pane-grid.md) · 15 KB — Contract: PaneGrid.
   - sections: Job · Choose · Variants · Size · States · Owner split · Pane content cap (MEASURE-9, the workspace form of MEASURE-8) · Scroll law · The grid owns scroll and height · The shared head row (layout B) · Pane footer · Drawer opener · Rules · Pane head slot · Stacked panes grow with their content (PANE-GRID-STACKED) · A pane grid from a server component
@@ -311,8 +311,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Filter presets as pills · Size · States · Owner split · The second layer · Rules
 - [ui/components/text-field.md](../ui/components/text-field.md) · 6 KB — Contract: Input, CopyField.
   - sections: Job · Choose · Variants · Size · States · Owner split · Chat composer · Rules
-- [ui/components/text.md](../ui/components/text.md) · 8 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.
-  - sections: Job · Choose · Size · States · Owner split · Link and Sublabel · Rules · Article headings are 14 (ARTICLE-HEADINGS-14) · Course content is a markdown string (`Markdown`) · A one-line command has no language label (CODE-BLOCK-LANGUAGE)
+- [ui/components/text.md](../ui/components/text.md) · 9 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.
+  - sections: Job · Choose · Size · States · Tone · Owner split · Link and Sublabel · Rules · Article headings are 14 (ARTICLE-HEADINGS-14) · Course content is a markdown string (`Markdown`) · A one-line command has no language label (CODE-BLOCK-LANGUAGE)
 - [ui/components/toast-alert.md](../ui/components/toast-alert.md) · 8 KB — Contract: Toast and Alert.
   - sections: Job · Choose · Alert form slot · Variants · Size · States · Owner split · Rules · Buttons in a banner · ToastStack and stackToast
 - [ui/components/upload.md](../ui/components/upload.md) · 4 KB — Contract: Upload.
