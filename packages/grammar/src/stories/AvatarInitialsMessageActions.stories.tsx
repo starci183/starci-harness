@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
 
@@ -39,6 +39,31 @@ export const Initials: Story = {
     </Matrix>
   ),
 };
+
+/**
+ * A refetched presigned URL (Grammar 0.64.30): the same object with a new signature in its query every second. The picture stays on screen the whole time; the initials
+ * show only when no source has ever loaded (the second row). A new path swaps on load, and a failing new source keeps the picture.
+ */
+const RotatingSignature = () => {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => setTick((value) => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const signed = (path: string) => `${path}?X-Amz-Date=${tick}&X-Amz-Signature=sig${tick}`;
+  return (
+    <Matrix>
+      <State label={`Same path, new signature every second (refetch ${tick}): no flash to the initials`}>
+        {(['sm', 'md', 'lg'] as const).map((size) => <G.Avatar key={size} name="Lan Anh" size={size} src={signed('/media/photo-320.svg')} />)}
+      </State>
+      <State label="A different path swaps once it has loaded; the broken one never loaded, so it keeps the initials">
+        <G.Avatar name="Quốc Bảo" src={tick % 2 === 0 ? signed('/media/photo-320.svg') : signed('/media/art-square.svg')} />
+        <G.Avatar name="Mai Phương" src={signed('/media/does-not-exist.png')} />
+      </State>
+    </Matrix>
+  );
+};
+export const RotatingSignatureSrc: Story = { render: () => <RotatingSignature /> };
 
 /** Up to four members tiled in one avatar-sized circle: 1 fills, 2 are halves, 3 are a half over two quarters, 4 are quarters, 5 and more end in +N. */
 export const ZaloGroup: Story = {

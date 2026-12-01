@@ -18,6 +18,8 @@ Choice `identity-mark.choose.role`: which mark anchors the name (an avatar or in
 | floating | the reader's own identity as a floating entry point (an account or assistant launcher over the page) | `AvatarButton size="floating"` (56px, overlay shadow) with `status={{ tone, label }}`: a StatusDot at the top end on a surface ring, its `label` the button's accessible description | story `Navigation & Data/Spotlight/AvatarButtonFloating` |
 | kind | a feature, product area or entity kind | `IconTile` with a reviewed semantic glyph | candidate: an `IconTile` is painted neutral |
 
+**A picture stays put when its `src` changes** (Grammar 0.64.30): a presigned URL refetched every few seconds changes only its query. The avatar keeps the picture on screen until the new source has loaded, keeps it when the new one fails, and shows the initials only while no source has ever loaded; a new `src` with the same origin and path is the same picture. A picture whose bytes change takes a new path. Story `Avatar initials and message actions/RotatingSignatureSrc`.
+
 ## IconTile sizes: 48, 40, 20 (owner 2026-11-28, chốt)
 
 One question picks the size: **can the reader press it?** Then one more: **is it a number?** A number is always 20 (owner 2026-11-28: "1,2,3 → size 20; chỉ có icon mới 40"), even when it leads a row the reader presses.
