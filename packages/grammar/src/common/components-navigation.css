@@ -1850,18 +1850,18 @@
         border-block-start: var(--grammar-seam-width) solid var(--separator);
     }
 
-    /* 0.48.0: the term is the label (16 / 400, primary); the value under it is the content (14, secondary). A label never renders like its value. */
+    /* Owner 2026-12-01: label and value are both 14 / 400; the tiers are told apart by colour only: the term (the label) secondary, the value primary. */
     .starci-core-description-term {
-        color: var(--foreground);
-        font-size: var(--grammar-text-lg);
+        color: var(--muted);
+        font-size: var(--grammar-text-md);
         font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-lg);
+        line-height: var(--grammar-leading-md);
     }
 
     .starci-core-description-value {
         min-width: 0;
         margin: 0;
-        color: var(--muted);
+        color: var(--foreground);
         font-size: var(--grammar-text-md);
         font-weight: var(--grammar-weight-regular);
         line-height: var(--grammar-leading-md);
@@ -1894,7 +1894,7 @@
         padding-block: var(--grammar-identity-gap);
     }
 
-    /* Compact (a pane's facts) keeps the two tiers by colour: the term 14 primary, the value 14 secondary. */
+    /* Compact (a pane's facts) keeps the same two tiers: both 14, the term secondary, the value primary. */
     .starci-core-description-list[data-grammar-description-density="compact"] :is(.starci-core-description-term, .starci-core-description-value) {
         font-size: var(--grammar-text-sm);
         line-height: var(--grammar-leading-md);
