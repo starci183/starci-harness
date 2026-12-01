@@ -9,7 +9,7 @@ import { StatusDotMark, type StatusDotTone } from "../StatusDot/index.js"
 import type { NoChildren } from "../../tier.js"
 
 /** The Avatar sizes (`md` 40px, the bar's control height; `sm` 24px), and `floating`, the 56px launcher that floats over a page (the assistant), a launcher, not a mark. */
-export type AvatarButtonSize = AvatarSize | "floating"
+export type AvatarButtonSize = "sm" | "md" | "floating"
 
 /** The status drawn as a dot badge at the avatar's top end corner; `label` is the status in words, read as the button's description. */
 export type AvatarButtonStatus = {

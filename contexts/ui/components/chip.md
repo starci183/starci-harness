@@ -10,6 +10,7 @@ Different jobs share the pill shape, and a status may shrink to its dot:
 | `Badge` (display chip) | label an outcome authority settled, next to the thing it qualifies; `isDot` adds the status dot before its words, `isLive` makes it the state of a live feed in a polite live region | no |
 | `StatusDot` | state an entity's status as a dot alone, with the words as its name | no |
 | `TagGroup` | values the user entered, to remove or to order (it has no selection) | yes |
+| `AddChip` | the place one more item of a set will stand: a dashed empty pill, the plus and the command ("Thêm cách bắt đầu"), after the chips or items it adds to | yes |
 | (none) | things to say or ask in one press are never a chip: they are neutral `sm` Buttons ([button](button.md) `button.choose.role:suggest`) | no |
 
 ## Choose
@@ -26,7 +27,8 @@ Choice `chip.choose.role`: what carries the label or the pick. The first row tha
 | live status | the label changes by itself while nobody (no user, no workflow) touches the record: the live state of a system process that runs (an agent, a connection, a workflow run or job, a sync, presence: "Running", "Paused", "Error", "Online") | `Badge tone isDot`: the dot says the process is live, the tone says how it is; a record with a running workflow shows the run as its own dotted badge only when the record carries no other dotted badge, otherwise beside the record, never a second dot on it | `DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY`; candidate: toned labels per entity at most `budgets.badgesPerEntity` |
 | result | a label that changes only when a person or a workflow changes the record: its business status (a shop's stock "In stock", "Low", "Out"; an order "Awaiting payment", "Delivered", "Cancelled"; a table "Free", "In use", "Booked"), a settled result ("Passed", "Half", "None yet") or a qualifier (a mode "Do", "Read"; a default "Default for receiving") | `Badge tone` without `isDot`, the tone read from the status or the result; no new variant and no size prop. A removable active filter value is a `TagGroup` tag, never a dotted badge. A dot with no words is the `dot` row | review: a dotted `Badge` whose tone is mapped from a field of the record is a business status (no lint, the tone source is not statically told apart from a process state); `DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY` |
 | category | a category or peer marker | plain `Text`, or a `neutral` or `muted` `Badge`; never a status tone | candidate: a status tone appears only on a fixture-declared reported state |
-| fact | a plain fact (version, region, owner, count) | plain `Text`, never a badge | judgement |
+| fact | a plain fact (version, region, owner, count) | plain `Text`, never a badge; a state said in words with no chip ("Đang bật") is `Text tone="success"` (or `warning`, `danger`) | judgement |
+| add | one more item can be added to a set of chips or items the reader sees (a door's ways to start, a start's automatic triggers) | `AddChip label onPress` at the set's end, `size` of the chips beside it (`sm` 32 by default, `md` 40); never a `Badge`, a `TagGroup` tag or a border `Button` with a typed "+" | judgement |
 
 Choice `chip.choose.dot`: how a `StatusDot` draws its state.
 
