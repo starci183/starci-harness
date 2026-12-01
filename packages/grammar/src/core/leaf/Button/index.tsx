@@ -5,6 +5,7 @@ import { Button as HeroButton, Link as HeroLink, Spinner as HeroSpinner, Tooltip
 import { useId, type ReactNode } from "react"
 import { useOverlayContainer } from "../../overlayScope.js"
 import { tooltipContentClassName } from "../../tooltipClassName.js"
+import { BrandMark, type BrandMarkName } from "../BrandMark/index.js"
 import { Icon } from "../Icon/index.js"
 import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
 
@@ -106,6 +107,11 @@ type ButtonText = {
     readonly startContent?: never
     readonly startGlyph?: never
     /**
+     * The LOGO of an identity provider before the label (`google`, `github`; the `SocialSignIn` block draws it). A brand mark is a logo, not an icon, so the
+     * icon rule above does not bar it from a `border` button; a `sm` button carries none. It takes the glyph slot (the pending spinner replaces it).
+     */
+    readonly startBrand?: BrandMarkName
+    /**
      * The label leads somewhere (a page, a tab, a next step): Grammar draws its arrow after the label, and the arrow slides toward the
      * reading end while the button is hovered or focused (still under reduced motion), mirrored right to left. `endContent` wins when
      * both are given. Any look may lead.
@@ -121,6 +127,7 @@ type ButtonPrimaryDoes = {
     readonly startContent?: ReactNode
     /** A glyph of Grammar's own closed vocabulary at the start (`plus`, `upload`, `send`, `pencil`, ...); `startContent` wins when both are given. Primary only. */
     readonly startGlyph?: GlyphName
+    readonly startBrand?: never
     readonly endArrow?: false
 }
 
@@ -229,6 +236,7 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
         size = "md",
         startContent: givenStart,
         startGlyph,
+        startBrand,
         endContent: givenEnd,
         endArrow = false,
         isDisabled = false,
@@ -240,7 +248,7 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
     const variant: ButtonVariant = props.variant ?? "border"
     const tone = props.ground === undefined && props.variant === "primary" ? props.tone : undefined
     const toneAttr = tone === undefined ? {} : { "data-grammar-button-tone": tone }
-    const startContent = givenStart ?? (startGlyph === undefined ? undefined : <Icon source={glyphSource(startGlyph)} usage="control" />)
+    const startContent = givenStart ?? (startBrand !== undefined && size !== "sm" ? <BrandMark name={startBrand} /> : startGlyph === undefined ? undefined : <Icon source={glyphSource(startGlyph)} usage="control" />)
     const endContent = givenEnd ?? (endArrow ? <span className="starci-core-button-arrow" data-grammar-button-arrow="true"><Icon source={glyphSource("arrow-end")} usage="control" /></span> : undefined)
     const unavailable = isDisabled || isPending || isLoading
     // The side a glyph stands on takes the control's glyph padding (one step less): the glyph carries its own room.

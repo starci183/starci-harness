@@ -125,9 +125,9 @@ roles:
 
   - id: button
     ui: ui/components/button.md
-    renderers: [Button, IconButton, FileButton, TextAction]
+    renderers: [Button, IconButton, FileButton, TextAction, BrandMark, SocialSignIn]
     vendorParity: [button, link, spinner]
-    slots: [label, startContent, endContent, disabledReason, "isPending: initiating Button or IconButton busy state", "isLoading: unresolved inert geometry"]
+    slots: [label, startContent, startBrand, endContent, disabledReason, "SocialSignIn: providers, dividerLabel, pendingId, pendingLabel, isDisabled, onChoose (a border fill Button per provider with its logo, then the divider)", "isPending: initiating Button or IconButton busy state", "isLoading: unresolved inert geometry"]
     variants:
       variant: { values: [primary, border, danger, neutral], default: border, chosenBy: app from button.choose.variant }
       tone: { values: [accent, info, success, warning], of: primary, chosenBy: app (a solid primary in a tone's colour; an Alert's buttons take the banner's tint instead, DNA-COMMON-ALERT-ACTION-IN-TONE) }

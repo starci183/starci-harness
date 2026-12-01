@@ -70,6 +70,10 @@ Never a filled or solid icon (lint `starci-grammar/outline-icons-only` refuses a
 an icon inline with text (a status beside a label, a search field, a button start icon, a link arrow, meta) is a plain outline icon at text size with no tile. A status is a tone-coloured outline icon with no tile (check-circle success,
 x-circle danger, a spinner for running): the Stepper and the disclosure step marks follow it.
 
+A brand mark is a logo, not an icon, and the outline-only rule does not govern it: the logo of an identity provider (Google's four-colour "G", GitHub's mark) keeps the shape its owner drew, filled, as Grammar-owned SVG
+(`BrandMark`, no network fetch), and the lint `starci-grammar/outline-icons-only` leaves it alone because it is drawn by Grammar, never imported from a solid icon set. An app never draws a logo by hand
+(`Button startBrand`, `SocialSignIn`); a monochrome mark paints `currentColor` so it reads in light and dark, and a mark is 16 at a button (the icon table, [../scale.md](../scale.md#the-icon-table)), decorative, named by the label beside it.
+
 ## Size
 A card's `label` is 14 / 600 (the final type scale, FONT-7). Measure: `check:type` (`packages/grammar/scripts/check-type-roles.mts`).
 
