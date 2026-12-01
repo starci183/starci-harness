@@ -7,7 +7,7 @@
  *
  * FULL WHITE (0.64.18): the page ground `--background` IS the surface `--surface` in both modes. Every page, pane, rail, well and chat thread stands on
  * that one ground; regions are told apart by hairline dividers and spacing, never by a tinted ground under a white surface. `--surface-secondary`
- * stays the neutral hover and pressed fill and the fill of small marks (a count, a code chip), never the ground of a region.
+ * stays the neutral hover and pressed fill and the fill of small marks (a count, a code chip), never the ground of a region but a Board column's lane (2026-12-02).
  */
 @layer starci-grammar-theme, starci-grammar-common, starci-grammar-core, starci-grammar-offset-pop;
 
