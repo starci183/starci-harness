@@ -5,7 +5,7 @@
 // started on the built artifact (its `serve.argv`; its own watcher argv only with --watch). A web behind its edge starts beside the running copy
 // on a new backend port, the edge switches to it once its page passed, and only then is the old copy ended, so the tunnel never gets the
 // updating page for a rebuild; any other process is ended (only when it is the one this environment started) just before its start. Each is then
-// waited for: its health probe on the loopback, and, when the dev tunnel routes its port, the same path over the tunnel's public hostname, which
+// waited for, its --timeout counted from its own start (a build queued for a heavy-command slot uses none of it): its health probe on the loopback, and, when the dev tunnel routes its port, the same path over the tunnel's public hostname, which
 // is advisory (a WARN, never a failure). `starci dev sync` runs it after a dev checkout moved.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -82,7 +82,10 @@ export async function restartLocal(ctx: StackContext, local: LocalConfig, { exec
   }
   const custody = openCustody(ctx, local);
   const lines: string[] = [];
-  const deadline = ctx.now() + timeoutSeconds * 1000;
+  // The readiness budget of each process starts when that process is started, never before its build: a build waits in the heavy-command queue
+  // as long as the host is busy (the governor says it waits), and that wait must not eat the time the started process has to answer.
+  const budgetMs = timeoutSeconds * 1000;
+  const startedAt = new Map<string, number>();
   // One build per command, folder and slot in a restart: the api and its MCP doors share `npm run build:be` from `be`.
   const builds = new Set<string>();
   for (const run of runs) {
@@ -110,15 +113,17 @@ export async function restartLocal(ctx: StackContext, local: LocalConfig, { exec
       }
       lines.push(...endEarlierTrees(ctx, local, run, record, deps));
       lines.push(await launchProcess(ctx, local, run, custody, mode, record, deps, { built: true, slot }));
+      startedAt.set(run.name, ctx.now());
       writeRecord(dir, record);
       continue;
     }
     // A web behind its edge: the new copy starts beside the running one, the edge switches once its page passed, then the old copy ends.
     lines.push(...endEarlierTrees(ctx, local, run, record, deps, new Set([known.pid])));
     lines.push(await launchProcess(ctx, local, run, custody, mode, record, deps, { built: true, slot }));
+    startedAt.set(run.name, ctx.now());
     const fresh = record.processes[run.name];
     writeRecord(dir, record);
-    const switched = await waitFor(ctx, deadline, async () => edgeServes(ctx, local, run.name, fresh?.port ?? null));
+    const switched = await waitFor(ctx, ctx.now() + budgetMs, async () => edgeServes(ctx, local, run.name, fresh?.port ?? null));
     if (switched.ok) {
       stopProcess(ctx, known.pid, deps);
       lines.push(`edge ${run.name}: serves backend port ${String(fresh?.port)} (${switched.detail}); process ${run.name}: ended the previous copy (pid ${known.pid})`);
@@ -133,6 +138,7 @@ export async function restartLocal(ctx: StackContext, local: LocalConfig, { exec
   }
   const advisory: string[] = [];
   for (const run of runs) {
+    const deadline = (startedAt.get(run.name) ?? ctx.now()) + budgetMs;
     for (const row of restartProbes(local, run)) {
       const tunneled = isTunnelProbe(row.name);
       // A tunnel hostname is waited for a short while only: it fails for reasons outside the process (a DNS route not made yet), and the loopback probe already proved the process.
@@ -143,7 +149,7 @@ export async function restartLocal(ctx: StackContext, local: LocalConfig, { exec
         continue;
       }
       lines.push(`${result.ok ? 'ok    ' : 'FAIL  '}ready ${result.detail}`);
-      if (!result.ok) return { ok: false, lines: [...lines, `${run.name} is not healthy; read its log with: starci app stack logs --env ${local.env} --service ${run.name}`], data: { processes: runs.map((item) => item.name), mode, failed: row.name } };
+      if (!result.ok) return { ok: false, lines: [...lines, `${run.name} is not healthy ${String(timeoutSeconds)} s after its start; read its log with: starci app stack logs --env ${local.env} --service ${run.name}`], data: { processes: runs.map((item) => item.name), mode, failed: row.name } };
     }
   }
   lines.push(keep);

@@ -585,7 +585,25 @@ test('restart rebuilds and restarts only the named processes, waits for their he
   const sick = host(root);
   sick.io.fetch = (async () => ({ status: 503, text: async () => '' })) as unknown as typeof fetch;
   assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'api', '--execute', '--timeout', '2'], sick, { alive: () => false }), 1);
-  assert.match(sick.out.join(''), /FAIL {2}ready api[\s\S]*api is not healthy; read its log with: starci app stack logs --env dev --service api/u);
+  assert.match(sick.out.join(''), /FAIL {2}ready api[\s\S]*api is not healthy 2 s after its start; read its log with: starci app stack logs --env dev --service api/u);
+});
+
+test('a restart counts the readiness wait of a process from its start: a build queued for a heavy-command slot past the budget is no failed restart', async (t) => {
+  const root = app(t, { block: SERVED });
+  const up = host(root);
+  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], up), 0, up.err.join(''));
+  const started = up.calls.find((call) => call.background);
+  const recorded = started ? [started.command, ...started.args].join(' ') : '';
+  const queued = host(root);
+  // the governed build waits 10 s in the heavy queue (longer than the 3 s budget) before it runs; the fake clock moves by the same sleep as every wait
+  queued.io = { ...queued.io, heavy: async () => { for (let second = 0; second < 10; second += 1) await queued.io.sleep(); return { status: 0, stdout: '', stderr: '' }; } } as typeof queued.io;
+  // the started api answers 503 while it warms up, then 200
+  let probes = 0;
+  queued.io.fetch = (async () => { probes += 1; return { status: probes <= 2 ? 503 : 200, text: async () => '' }; }) as unknown as typeof fetch;
+  assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'api', '--execute', '--timeout', '3'], queued, { alive: () => true, commandLine: () => recorded, kill: () => undefined }), 0, queued.out.join('') + queued.err.join(''));
+  assert.match(queued.out.join(''), /ok {4}ready api: http:\/\/localhost:3001\/health\/live answered 200/u);
+  assert.doesNotMatch(queued.out.join(''), /FAIL|is not healthy/u);
+  assert.equal(probes, 3, 'the probe ran from the start of the process, through its warm-up');
 });
 
 test('a restarted process is waited for over each tunnel hostname that routes its port, on its health path', async () => {

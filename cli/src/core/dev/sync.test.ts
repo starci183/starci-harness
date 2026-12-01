@@ -15,6 +15,7 @@ import type { InstallFs } from "./safe-install.js"
 import { parseStackStatus, stopTargets } from "./stack-stop.js"
 import type { StackProcesses, StackStop } from "./stack-stop.js"
 import { PREPARE_SCRIPTS, prepareTree } from "../../harness/prepare-tree.js"
+import { admittedPaths, declaredImageInputs } from "./declared.js"
 import { changedSides, devSync,overlayFiles, overlayLine, overlayOf, processesFor, summaryLine, syncLocal } from "./sync.js"
 import type { DevSyncDeps, DevSyncRequest } from "./sync.js"
 
@@ -30,6 +31,38 @@ void test("a change under be/ restarts the api, under fe/ the web, anything a pr
     assert.deepEqual(processesFor(["be"], PROCESSES), ["api"])
     assert.deepEqual(processesFor(["be", "fe"], { be: ["api", "worker"], fe: ["web"] }), ["api", "worker", "web"])
     assert.deepEqual(processesFor([], PROCESSES), [])
+    // a file only a compose-built image reads (an object store's statics) restarts no side
+    const imageOnly = (file: string): boolean => file.startsWith("statics/")
+    assert.deepEqual(changedSides(["statics/art/a.png"], imageOnly), [])
+    assert.deepEqual(changedSides(["statics/art/a.png", "fe/y.tsx"], imageOnly), ["fe"])
+})
+
+/** A dev compose that builds an object store from the app root, admitting statics/ only, beside a database image built from its own folder. */
+const IMAGE_STACK = "schema: starci/application-stacks@1\nenvironments:\n  dev:\n    composeFiles: [infra/compose/compose.yaml]\n"
+const IMAGE_COMPOSE = "services:\n  store:\n    build:\n      context: ../../../..\n      dockerfile: .starcistacks/images/store/Dockerfile\n    image: app-store:local\n  db:\n    build: ../../../images/db\n  cache:\n    image: redis\n"
+const IMAGE_FILES: Record<string, string> = {
+    ".starcistacks/application-stacks.yaml": IMAGE_STACK,
+    ".starcistacks/dev/infra/compose/compose.yaml": IMAGE_COMPOSE,
+    ".starcistacks/images/store/Dockerfile": "FROM scratch\n",
+    ".starcistacks/images/store/Dockerfile.dockerignore": "# only the statics\n*\n!statics/\n",
+}
+
+void test("the images the dev compose builds are read from its build blocks: the Dockerfile, its ignore file, and the context an allowlist admits", () => {
+    const inputs = declaredImageInputs((path) => IMAGE_FILES[path], "dev")
+    assert.deepEqual(inputs.map((input) => `${input.service} ${input.path} ${String(input.only)}`), [
+        "store .starcistacks/images/store/Dockerfile true",
+        "store .starcistacks/images/store/Dockerfile.dockerignore true",
+        "store statics/ true",
+        "db .starcistacks/images/db/Dockerfile true",
+        "db .starcistacks/images/db/.dockerignore true",
+        "db .starcistacks/images/db/ true",
+    ])
+    // a root context no allowlist narrows: every file feeds the image, and a process may read it too
+    const open = declaredImageInputs((path) => (path.endsWith(".dockerignore") ? undefined : IMAGE_FILES[path]), "dev").filter((input) => input.service === "store")
+    assert.deepEqual(open.map((input) => `${input.path} ${String(input.only)}`), [".starcistacks/images/store/Dockerfile true", ".dockerignore true", " false"])
+    assert.deepEqual(declaredImageInputs(() => undefined, "dev"), [])
+    assert.deepEqual(admittedPaths("*\n!statics/**\n"), ["statics/"])
+    assert.equal(admittedPaths("node_modules\n"), undefined)
 })
 
 void test("the overlay is printed whether or not one is in effect, and names the files it changed", () => {
@@ -424,7 +457,7 @@ void test("new migrations are applied by the stack's migrate step (app stack up)
     const { checkout, pusher } = scratch(t)
     migrationPushed(pusher, "20261122090000_webhook_expiry.sql")
     const dry = await devSync(request(checkout, { restart: true }), fakeDeps([]))
-    assert.match(dry.message, /would migrate the dev database before the restart \(1 migration file\(s\) changed\): app stack up --env dev --execute/u)
+    assert.match(dry.message, /would bring the dev stack up before the restart \(1 migration file\(s\) changed\): app stack up --env dev --execute/u)
     const log: string[] = []
     const done = await devSync(request(checkout, { execute: true, restart: true }), migratingDeps(log, { now: false }))
     assert.deepEqual(log, ["prepare", "up", "restart api,web"])
@@ -440,6 +473,45 @@ void test("new migrations are applied by the stack's migrate step (app stack up)
     assert.equal(both.data.restart, "done")
 })
 
+void test("new statics the object store's image is built from bring the stack up (compose up --build rebuilds it) and restart no api or web", async (t) => {
+    const { checkout, pusher } = scratch(t)
+    for (const [path, text] of Object.entries(IMAGE_FILES)) {
+        mkdirSync(join(pusher, path, ".."), { recursive: true })
+        writeFileSync(join(pusher, path), text)
+    }
+    gitIn(pusher, "add", ".")
+    gitIn(pusher, "commit", "-q", "-m", "the stack declares its images")
+    gitIn(pusher, "push", "-q", "origin", "dev")
+    const declared = await devSync(request(checkout, { execute: true, restart: true }), migratingDeps([], { now: false }))
+    assert.deepEqual(declared.data.images, ["store"], "the commit that adds the build files rebuilds the image whose Dockerfile it adds")
+    mkdirSync(join(pusher, "statics", "art"), { recursive: true })
+    writeFileSync(join(pusher, "statics", "art", "a.png"), "png\n")
+    writeFileSync(join(pusher, "statics", "art", "b.png"), "png\n")
+    gitIn(pusher, "add", ".")
+    gitIn(pusher, "commit", "-q", "-m", "two statics")
+    gitIn(pusher, "push", "-q", "origin", "dev")
+    const dry = await devSync(request(checkout, { restart: true }), fakeDeps([]))
+    assert.deepEqual(dry.data.sides, [])
+    assert.match(dry.message, /would bring the dev stack up before the restart \(the image of store is built from 2 changed file\(s\)\): app stack up --env dev --execute/u)
+    assert.match(dry.message, /restart: nothing a running process reads changed/u)
+    const log: string[] = []
+    const done = await devSync(request(checkout, { execute: true, restart: true }), migratingDeps(log, { now: false }))
+    assert.deepEqual(log, ["up"], "stack up rebuilds the image; no prepare, no api or web restart")
+    assert.deepEqual(done.data.images, ["store"])
+    assert.equal(done.data.migrated, false)
+    assert.equal(done.data.restart, "none")
+    // a failed stack up is retried by the next sync though nothing moved
+    writeFileSync(join(pusher, "statics", "art", "c.png"), "png\n")
+    gitIn(pusher, "add", ".")
+    gitIn(pusher, "commit", "-q", "-m", "a third")
+    gitIn(pusher, "push", "-q", "origin", "dev")
+    const failed: string[] = []
+    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), migratingDeps(failed, { now: true })), refused("DEV_SYNC_MIGRATE", "the image of store is not rebuilt"))
+    const again: string[] = []
+    await devSync(request(checkout, { execute: true, restart: true }), migratingDeps(again, { now: false }))
+    assert.deepEqual(again, ["prepare", "up", "restart api,web"], "the mark brings the stack up again")
+})
+
 void test("a failed migration refuses DEV_SYNC_MIGRATE, restarts nothing new, and the next sync migrates again though nothing moved", async (t) => {
     const { checkout, pusher } = scratch(t)
     migrationPushed(pusher, "20261122130000_card_figures.sql")
@@ -448,7 +520,7 @@ void test("a failed migration refuses DEV_SYNC_MIGRATE, restarts nothing new, an
     await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), migratingDeps(log, failUp)), refused("DEV_SYNC_MIGRATE", "column card_figures already exists"))
     assert.deepEqual(log, ["prepare", "up fails"], "no process restarts on code whose migration failed")
     const dry = await devSync(request(checkout, { restart: true }), fakeDeps([]))
-    assert.match(dry.message, /the last sync's migration failed/u)
+    assert.match(dry.message, /the last sync's stack up failed/u)
     failUp.now = false
     const again: string[] = []
     const done = await devSync(request(checkout, { execute: true, restart: true }), migratingDeps(again, failUp))

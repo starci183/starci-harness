@@ -86,13 +86,18 @@ to `origin/dev` and its running dev stack onto that code:
    on that code, by the stack's own migrate step and its receipt: `starci app stack up --env <env> --execute` with the app's pinned
    CLI (idempotent: what runs is kept, and the processes stopped for the install start again on the new code). A migration that
    fails is `DEV_SYNC_MIGRATE` with its output: no process restarts on the new code (only the stopped ones come back), and the next
-   sync migrates again and restarts both sides though the checkout has not moved.
+   sync migrates again and restarts both sides though the checkout has not moved. The same `stack up` runs when the fast-forward brought a
+   file an image of the environment's compose is built from (`declaredImageInputs` of `core/dev/declared.ts`: each service's `build` in the
+   `composeFiles` of the commit synced to, its Dockerfile, the ignore file beside it and the paths an allowlist ignore file admits, such as the
+   object store's `statics/`): its `compose up --build` rebuilds that image, which no process restart does. A file only an image reads restarts
+   no api or web; a failed `stack up` is `DEV_SYNC_MIGRATE` too, and the next sync brings the stack up again.
 5. The changed side restarts: a change under `be/` restarts the api, under `fe/` the web, anything else a process reads (the root
    manifests, `packages/`, `db/`, the stack declaration, an overlay) both; docs and cache records restart nothing. It runs the app's
    own pinned CLI: `starci app stack restart --env <env> --process <names> --execute`, which **builds** each process from the
    checkout's code and runs the built artifact (the process's `serve` block: `next build` then `next start`, the api build then
    `node dist/...`), never a watcher, while the running copy keeps serving, waits for its health on the loopback and over each tunnel
-   hostname that routes its port, and keeps the database, the storage, their volumes and the tunnel up ([stacks.md](stacks.md)
+   hostname that routes its port (each process's `--timeout` counted from its own start, so a build waiting in the heavy-command queue
+   is reported as waiting and never fails the restart), and keeps the database, the storage, their volumes and the tunnel up ([stacks.md](stacks.md)
    PROJECT-STACKS-6). A web the tunnel publishes runs behind its edge: a restart starts the new web beside the old one and the edge
    keeps serving the old one until the new web's page and its Grammar CSS answer, then the old one ends; only when the sync stopped the
    processes for an install does the edge answer with a page saying the app is updating (reloading itself) until the new web is whole,
