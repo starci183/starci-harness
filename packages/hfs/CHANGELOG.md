@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 6.17.28 - 2026-12-02
 
+- Changed (`local-restart.mts`): the readiness budget (`--timeout`) of each restarted process counts from that process's own start, never from before its build, so a build queued behind a busy host no longer eats the time the started process has to answer.
+- Added (`edge-server.mts`): the edge status carries the `port` it bound, including the one the OS gave for `listen: 0`.
 - Fixed (h-docker-hygiene, `db/drift.mts`, `runtime/scripts/hfs/db-squash.mts`, `stack/db-upgrade-core.mts`, `stack/image-scan.mts`): every throwaway container these start is removed with `docker rm -f -v`, so its anonymous volumes (the postgres image's data directory, one per `app db drift` run of every app check) go with it. They were removed with `rm -f`, which pre-empts `--rm` and left one unused anonymous volume behind per run; thousands of them filled Docker Desktop's data disk. Named volumes are never touched by `-v`.
 
 ## 6.17.27 - 2026-11-30

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.3 - 2026-12-02
+
+- Changed (`outline-icons`): its docs, source comment and the grammar-laws knowledge state that a brand mark (an identity provider's logo, drawn by Grammar as `BrandMark` through `Button startBrand` and `SocialSignIn`) is a logo, not an icon, so the rule never reports it and no inline disable is allowed; no rule's behaviour changed.
+
 ## 0.64.2 - 2026-11-30
 
 - Changed (h-grammar-full-white): rule docs, `why` messages and the grammar-laws knowledge speak of the one white ground (the page body, panes) instead of the pink well; no rule's behaviour changed.
