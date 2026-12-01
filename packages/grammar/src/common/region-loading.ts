@@ -7,6 +7,7 @@
 export const REGION_LOADING_EXEMPT: Readonly<Record<string, string>> = {
     "leaf/AgentName": "the name slot that renders it (a row title, a card head, a sender line, a members row) draws its own skeleton while loading, with no Chip",
     "leaf/CalendarDay": "a cell the Calendar draws; the Calendar carries the loading state",
+    "leaf/BrandMark": "a provider's logo, decorative: the Button that draws it reads the region",
     "leaf/Code": "static copy: real text stays real",
     "leaf/GlossaryTerm": "static copy: a term and its definition stay real text",
     "leaf/Divider": "a line, no data",
@@ -35,6 +36,7 @@ export const REGION_LOADING_EXEMPT: Readonly<Record<string, string>> = {
     "composite/MessageFrame": "draws through MessageCard or MessageBubble, which read the region",
     "composite/ReplyStrip": "drawn only in a loaded MessageBubble body; a loading bubble draws its skeleton in its place",
     "composite/ChoiceCard": "drawn only in a loaded MessageBubble body; a loading bubble draws its skeleton in its place",
+    "composite/SocialSignIn": "draws nothing itself: every Button it holds reads the region",
     "composite/Footer": "app chrome",
     "composite/Sidebar": "app chrome",
     "composite/Toast": "a transient overlay",

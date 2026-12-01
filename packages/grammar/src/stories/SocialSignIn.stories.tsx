@@ -58,3 +58,13 @@ export const BrandMarks: Story = {
     </G.Cluster>
   ),
 };
+
+/** `Button startBrand`: the one way a logo stands in a border Button (md, lg); `SocialSignIn` draws it for every provider, an app never places one by hand. */
+export const ButtonStartBrand: Story = {
+  render: () => (
+    <G.Cluster gap="row">
+      <G.Button variant="border" size="md" startBrand="google">Tiếp tục với Google</G.Button>
+      <G.Button variant="border" size="lg" startBrand="github">Tiếp tục với GitHub</G.Button>
+    </G.Cluster>
+  ),
+};
