@@ -1,20 +1,18 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { Avatar, type AvatarKind } from "../../leaf/Avatar/index.js"
+import { Avatar } from "../../leaf/Avatar/index.js"
+import type { AvatarData } from "../../surfaceCardData.js"
 import { Icon, type IconSource } from "../../leaf/Icon/index.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import type { NoChildren } from "../../tier.js"
 import { withRegionLoading } from "../../regionScope.js"
 
-/** The person or agent a fact names, drawn as its picture or initials (the `Avatar` rules: an uploaded `src`, else the name's initials on its colour). */
-export type MetaFactAvatar = {
-    readonly name: string
-    readonly src?: string
-    /** Stable identity id that picks the plate colour; otherwise `name` does. */
-    readonly seed?: string
-    readonly kind?: Exclude<AvatarKind, "logo">
-}
+/**
+ * The person or agent a fact names, as the `AvatarData` a row's `leading.avatar` carries (name, seed, src, kind, the app's own `tone` slot): its picture, else
+ * its initials on its plate (the `Avatar` rules), so the head draws the same avatar as every other screen of the app.
+ */
+export type MetaFactAvatar = AvatarData
 
 /**
  * What leads a fact: the app's glyph (16, muted, the control size beside words), or the AVATAR of the person or agent the fact names (24, `Avatar size="sm"`,
@@ -56,6 +54,7 @@ const MetaFactsInner = ({ items, isLoading = false }: MetaFactsProps) => (
                         {...(fact.lead.avatar.src === undefined ? {} : { src: fact.lead.avatar.src })}
                         {...(fact.lead.avatar.seed === undefined ? {} : { seed: fact.lead.avatar.seed })}
                         {...(fact.lead.avatar.kind === undefined ? {} : { kind: fact.lead.avatar.kind })}
+                        {...(fact.lead.avatar.tone === undefined ? {} : { tone: fact.lead.avatar.tone })}
                     />
                 )}
                 {fact.label === undefined ? null : <span className="starci-core-meta-fact-label">{`${fact.label} ·`}</span>}
