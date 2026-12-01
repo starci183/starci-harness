@@ -12,6 +12,7 @@ import { Text } from "../../leaf/Text/index.js"
 import { ErrorView } from "../../loadingState.js"
 import { StepMark } from "../../StepMark.js"
 import { useSurfaceHost } from "../../surfaceContext.js"
+import { usePageStateFill } from "../../frame/Page/useFillMeasure.js"
 import type { NoChildren } from "../../tier.js"
 
 /**
@@ -183,6 +184,8 @@ export const EmptyNotice = ({
     const openIndex = steps?.findIndex((step) => step.isDone !== true) ?? -1
     // Inside a card the card is the frame (0.36.2): the notice is words, never a second framed box.
     const inCard = useSurfaceHost() === "card"
+    // A page-level state fills the page body below its own top (measured), so its stack sits in the body's middle (0.64.27).
+    const fillRef = usePageStateFill(scope === "page" && !isError)
     const framed = frame === "card" && !inCard
     const primary = actionLabel === undefined ? null : actionHref !== undefined && scope === "page" ? (
         <Button size="md" variant={actionVariant} href={actionHref}>{actionLabel}</Button>
@@ -204,6 +207,7 @@ export const EmptyNotice = ({
     <ErrorView error={{ message, ...(description === undefined ? {} : { description }), ...(actionLabel === undefined ? {} : { actionLabel }), ...(onAction === undefined ? {} : { onAction }), ...(secondary?.href === undefined ? {} : { back: { label: secondary.label, href: secondary.href } }), ...(scope === "page" ? { scope: "page" as const } : {}) }} />
 ) : (
     <div
+        ref={fillRef}
         data-tier="composite"
         data-component="EmptyNotice"
         data-contract="GAP-3 PADDING-4"

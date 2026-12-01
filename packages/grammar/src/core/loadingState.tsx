@@ -2,6 +2,7 @@
 
 import { usePaneContext } from "./paneContext.js"
 import { useSurfaceHost } from "./surfaceContext.js"
+import { usePageStateFill } from "./frame/Page/useFillMeasure.js"
 import { Button } from "./leaf/Button/index.js"
 import { IconTile } from "./leaf/IconTile/index.js"
 import { Text } from "./leaf/Text/index.js"
@@ -68,8 +69,11 @@ export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
     const inPane = usePaneContext() !== undefined
     const host = useSurfaceHost()
     const layout = error.isInline === true ? "row" : error.scope === "page" ? "notice" : inPane && host !== "card" && host !== "overlay" ? "band" : "notice"
+    // A page-level failure fills the page body like the page empty state, so it sits in the body's middle too (0.64.27).
+    const fillRef = usePageStateFill(error.scope === "page" && error.isInline !== true)
     return (
         <div
+            ref={fillRef}
             role="alert"
             className="starci-core-empty-notice"
             data-contract="GAP-3 PADDING-4"

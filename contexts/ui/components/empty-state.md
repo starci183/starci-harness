@@ -52,7 +52,7 @@ While the region is empty, its notice owns the region's command as the view's co
 
 ## Size
 Its media is the grammar's: the icon is the tile `md` on the accent soft pair (the soft brand-tone circle); the illustration is 160px square at 1440
-and 120px below 48rem (`--grammar-illustration-state`). A page-scope notice fills 70% of the viewport height and centres its stack. Its primary
+and 120px below 48rem (`--grammar-illustration-state`). A page-scope notice fills the page body, from its own top under the page header down to the viewport bottom (less a phone's bottom navigation and the page's bottom step), and centres its stack there on both axes, on every page and at every viewport height; taller content grows it and the page scrolls. Inside a pane (a workspace page) the pane owns the height and centres it (owner: `@starci/grammar` src/common/components-media.css, `usePageStateFill`; story `Media/Empty state` PageEmptyStateCentred). Its primary
 action takes `md` on a page-level state and `sm` inside a page; an action that leads somewhere (a page, a setup step) takes `actionEndArrow`,
 one that does something stays plain (`button.choose.glyph`); in a secondary place (a rail, a side card) `actionIntent="neutral"` keeps it from
 adding a second primary beside the page header's ([../scale.md](../scale.md)).

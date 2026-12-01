@@ -211,10 +211,29 @@
         max-inline-size: 100%;
     }
 
-    /* A page-level state fills the page's own height and centres its stack in it. */
+    /*
+     * A page-level state fills the page body and centres its stack in it (0.64.27, owner 2026-12-01: the empty Lead page sat low). The body is
+     * the space under the page header down to the viewport bottom: the notice's floor is the viewport height left below its own top (measured
+     * into --starci-core-fill-top by usePageStateFill, the one fill measurer), less Grammar bottom chrome (a phone's bottom navigation) and the
+     * page's bottom step, so the page ends at the viewport bottom with no scroll and the stack sits in the body's middle on both axes, on every
+     * page and at every viewport height. Taller content grows the notice (a floor, never a height). Before the first measure the top bar plus
+     * a header band (12rem) stands in, so a server render is already close. It was 70dvh of the WHOLE viewport, which overflowed the body under
+     * the top bar and the header whenever the viewport was under about 820px tall (a laptop window, a phone), so the stack sat low and scrolled.
+     */
     .starci-core-empty-notice[data-grammar-empty-scope="page"] {
-        min-block-size: 70dvh;
+        --starci-core-fill-top: 12rem;
+        --starci-core-fill-bottom: 0px;
+        min-block-size: calc(100dvh - var(--starci-core-fill-top) - var(--starci-core-fill-bottom) - var(--grammar-region-gap));
         justify-content: center;
+    }
+
+    /*
+     * In a pane (a Studio pane with nothing to show) the pane owns the height: the pane section grows and centres the state, so no viewport floor. A
+     * stacked grid on a phone (`data-grammar-pane-stacked="grow"`) gives its panes no height of their own, so there the state keeps its measured floor
+     * and fills the page body under the band like a standard page's.
+     */
+    .starci-core-pane-grid:not([data-grammar-pane-stacked="grow"]) .starci-core-pane .starci-core-empty-notice[data-grammar-empty-scope="page"] {
+        min-block-size: 0;
     }
 
     .starci-core-notice-actions {

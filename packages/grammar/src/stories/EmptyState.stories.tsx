@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
-import { BookGlyph, Matrix, State, noop } from './fixtures.js';
+import { BellGlyph, BookGlyph, HomeGlyph, Matrix, State, UserGlyph, familyScope, noop } from './fixtures.js';
 
 /**
  * The one empty state: a centred stack of media, title, description and actions (one primary, at most one secondary). The media follows the
@@ -109,5 +109,99 @@ export const AllClear: Story = {
         <G.EmptyNotice isAllClear message="You are all caught up" description="Nothing is waiting for your approval." />
       </State>
     </Matrix>
+  ),
+};
+
+const CENTRED_PLACES: ReadonlyArray<G.BottomNavItem> = [
+  { id: 'office', label: 'Office', source: BellGlyph },
+  { id: 'overview', label: 'Overview', source: HomeGlyph },
+  { id: 'leads', label: 'Leads', source: UserGlyph },
+];
+
+const CENTRED_GROUPS: ReadonlyArray<G.SidebarGroup> = [{ id: 'main', items: CENTRED_PLACES.map(({ id, label, source }) => ({ id, label, source })) }];
+
+/** The app shell a page-level state stands in: the top bar, the sidebar (wide) or the bottom navigation (phone), one viewport tall. */
+const CentredShell = ({ globals, page }: { readonly globals: Readonly<Record<string, unknown>>; readonly page: G.WorkspaceShellProps['primary'] }) => (
+  <G.GrammarRoot {...familyScope(globals)}>
+    <G.StaticsProvider baseUrl="/media">
+      <G.WorkspaceShell
+        viewport="fixed"
+        header={<G.TopBar position="static" brand={<G.IdentityLockup title="Studio" subtitle="Owner" />} actions={<G.AvatarButton name="Alex Morgan" size="md" />} />}
+        navigation={<G.Sidebar label="Workspace" groups={CENTRED_GROUPS} selectedKey="leads" />}
+        navigationLabel="Workspace navigation"
+        navigationTrack="intrinsic"
+        navigationVisibility="wide"
+        primaryLabel="Leads"
+        primary={page}
+        compactNavigation={<G.BottomNav items={CENTRED_PLACES} selectedKey="leads" onAction={noop} />}
+        compactNavigationLabel="Workspace places"
+      />
+    </G.StaticsProvider>
+  </G.GrammarRoot>
+);
+
+/**
+ * PAGE EMPTY STATE CENTRED (0.64.27): a page-level state fills the page BODY, from under the page header down to the viewport bottom (less the phone's
+ * bottom navigation and the page's bottom step), and its stack sits in the body's middle on both axes, with no scroll, at 1440 and at 390, on a tall
+ * or a short viewport. Taller content grows it and the page scrolls. Before, it was 70dvh of the whole viewport: under about 820px of height (a laptop
+ * window, a phone) it overflowed the body under the top bar and the header, so the stack sat low and the page scrolled. Resize the canvas height:
+ * the art, the words and the actions stay in the middle of the space under the header.
+ */
+export const PageEmptyStateCentred: Story = {
+  name: 'Page empty state centred',
+  parameters: { layout: 'fullscreen', grammar: { bleed: true } },
+  render: (_, { globals }) => (
+    <CentredShell
+      globals={globals}
+      page={(
+        <G.Page header={{ breadcrumbs: { label: 'Breadcrumb', items: [{ id: 'home', label: 'Workspace', href: '#home' }, { id: 'leads', label: 'Leads' }] }, title: 'Leads' }}>
+          <G.EmptyNotice
+            scope="page"
+            message="No leads yet"
+            description="Connect a messaging channel so leads come in on their own, or add the first one by hand."
+            media={{ illustration: { staticsKey: 'art-square.svg' } }}
+            actionLabel="Add lead"
+            onAction={noop}
+            secondary={{ label: 'Connect a channel', href: '#connect' }}
+          />
+        </G.Page>
+      )}
+    />
+  ),
+};
+
+/**
+ * The same state in a pane of a workspace page (a Studio pane with nothing to show): the pane owns the height, the pane section grows and centres
+ * the state in the pane, and no viewport floor pushes it past the pane's foot.
+ */
+export const PageEmptyStateCentredInPane: Story = {
+  name: 'Page empty state centred in a pane',
+  parameters: { layout: 'fullscreen', grammar: { bleed: true } },
+  render: (_, { globals }) => (
+    <CentredShell
+      globals={globals}
+      page={(
+        <G.Page chrome="panes" header={{ breadcrumbs: { label: 'Breadcrumb', items: [{ id: 'home', label: 'Workspace', href: '#home' }, { id: 'studio', label: 'Studio' }] } }}>
+          <G.PaneGrid label="Studio" areas={{ base: ['room'], medium: ['list room'] }} columns={{ base: ['fill'], medium: ['standard', 'fill'] }}>
+            <G.Pane area="list" content="full" label="Sessions">
+              <G.PaneSection><G.EmptyNotice mark="none" message="No sessions yet" /></G.PaneSection>
+            </G.Pane>
+            <G.Pane area="room" label="Session">
+              <G.PaneSection align="center" grow>
+                <G.EmptyNotice
+                  scope="page"
+                  message="Connect an AI first"
+                  description="Pair your computer, or paste an API key."
+                  media={{ illustration: { staticsKey: 'art-square.svg' } }}
+                  actionLabel="Pair your computer"
+                  onAction={noop}
+                  secondary={{ label: 'Use an API key', onPress: noop }}
+                />
+              </G.PaneSection>
+            </G.Pane>
+          </G.PaneGrid>
+        </G.Page>
+      )}
+    />
   ),
 };

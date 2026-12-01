@@ -55,3 +55,16 @@ export const useFillMeasure = (): RefObject<HTMLDivElement | null> => {
     }, [])
     return ref
 }
+
+/**
+ * The fill of a page-level state (`EmptyNotice scope="page"` and the page `ErrorView`, 0.64.27): the notice's own ref, measured by the
+ * one measurer above, so its floor is the viewport height left below its own top, less Grammar bottom chrome and the page's bottom
+ * step (components-media.css "A page-level state fills the page body"). The notice then spans the page body from under the page header
+ * to the viewport bottom and its centred stack sits in the body's middle on both axes, whatever the top bar, the header or the viewport
+ * height. Inside a pane the pane owns the height and centres the state, and the CSS drops the floor there, except in a grid stacked on a phone,
+ * whose panes grow with their content: the floor then fills the page body the same way, so the state is measured in a pane too.
+ */
+export const usePageStateFill = (isPageState: boolean): RefObject<HTMLDivElement | null> | undefined => {
+    const ref = useFillMeasure()
+    return isPageState ? ref : undefined
+}
