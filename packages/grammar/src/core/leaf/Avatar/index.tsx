@@ -2,7 +2,7 @@
 
 import { withRegionLoading } from "../../regionScope.js"
 import { Avatar as HeroAvatar } from "@heroui/react"
-import { createElement, isValidElement, useMemo, type ComponentType, type CSSProperties, type ReactNode } from "react"
+import { createElement, isValidElement, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react"
 import { avatarDataUri } from "./dicebear.js"
 import { avatarHue, avatarInitials } from "./identity.js"
 import { Skeleton } from "../Skeleton/index.js"
@@ -127,9 +127,54 @@ const markLogo = (logo: AvatarMark["logo"]): ReactNode => {
     return logo as ReactNode
 }
 
+/**
+ * What makes two sources the same picture: the same origin and path. A presigned URL (S3, R2, GCS) carries a fresh signature in its query on every refetch while
+ * the object stays put, so a query-only change is NOT a new image. A picture whose bytes change must therefore change its path (a new object key), never only
+ * a `?v=` query. A source that does not parse (a data URI is fine) is compared whole.
+ */
+const avatarImageKey = (src: string): string => {
+    try {
+        const url = new URL(src, typeof window === "undefined" ? "http://localhost" : window.location.href)
+        return `${url.origin}${url.pathname}`
+    } catch {
+        return src
+    }
+}
+
+/**
+ * The uploaded picture, steady across a new `src` (owner 2026-12-02: the avatar flashed to its initials on every refetch of a presigned URL). The vendor `Avatar.Image`
+ * resets to "loading" on every `src` change, which removes the img and shows the Fallback until the new one loads. So the vendor image is only ever given a source
+ * that has ALREADY loaded: a probe loads the incoming `src` off screen and, on load, swaps it in (the browser holds it decoded, so the vendor sees it complete in
+ * the same layout pass and nothing paints between). Rules: the picture on screen stays until the new one has loaded; a failed new source keeps the picture on screen
+ * (the fallback shows only when no source has ever loaded for this avatar); a new source with the same origin and path (`avatarImageKey`) is the same picture and
+ * costs no request. The img element is never keyed by `src`, so it is not remounted.
+ */
+const AvatarPicture = ({ src }: { readonly src: string | undefined }) => {
+    const [shown, setShown] = useState<string | undefined>(undefined)
+    const shownRef = useRef<string | undefined>(undefined)
+    useEffect(() => {
+        if (src === undefined) {
+            shownRef.current = undefined
+            setShown(undefined)
+            return undefined
+        }
+        if (shownRef.current !== undefined && avatarImageKey(shownRef.current) === avatarImageKey(src)) return undefined
+        const probe = new window.Image()
+        probe.onload = () => {
+            shownRef.current = src
+            setShown(src)
+        }
+        probe.src = src
+        return () => {
+            probe.onload = null
+        }
+    }, [src])
+    return shown === undefined ? null : <HeroAvatar.Image alt="" src={shown} />
+}
+
 /** An uploaded image wins over the initials or the mark; those stay under it while it loads or fails. A custom `fallback` replaces them. */
 export const avatarParts = (name: string, src: string | undefined, fallback: ReactNode | undefined, seed?: string, tone: AvatarPlate = "default", mark?: AvatarMark) => <>
-    {src === undefined ? null : <HeroAvatar.Image alt="" src={src} />}
+    <AvatarPicture src={src} />
     {src !== undefined && fallback !== undefined
         ? <HeroAvatar.Fallback aria-hidden="true" data-grammar-avatar-fallback="true">{fallback}</HeroAvatar.Fallback>
         : mark !== undefined
