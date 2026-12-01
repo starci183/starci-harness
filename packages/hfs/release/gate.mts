@@ -538,10 +538,17 @@ export function offRows(cwd: string, env: NodeJS.ProcessEnv): { dropped: Map<str
   return { dropped, lines, entries: Object.entries(declared).map(([gate, reason]) => ({ gate, reason })) };
 }
 
+/** The committed check cache folder of an app (contexts/project/check-cache.md). */
+const CACHE_FOLDER = '.starcistacks/cache/';
+/** The path of one porcelain line, read past its status code whatever its leading blank (git's output may arrive trimmed). */
+const porcelainPath = (line: string): string => (/^ ?\S{1,2} +(.*)$/u.exec(line.trimEnd())?.[1] ?? '').replace(/^"|"$/gu, '');
+
 export function assertUnmoved(ctx: VerbContext, head: string): void {
   const now = git(ctx, ['rev-parse', 'HEAD']).stdout;
   if (now !== head) throw failure('RELEASE_HEAD_MOVED', `HEAD moved during the gates (${head.slice(0, 10)} -> ${now.slice(0, 10)}). No record.`);
   const dirty = dirtyPaths(ctx);
+  // Only check cache records: the release commit does not carry a warm cache, and a record committed on it could not be released (main moves only to a commit on dev).
+  if (dirty.length > 0 && dirty.every((line) => porcelainPath(line).startsWith(CACHE_FOLDER))) throw failure('RELEASE_TREE_DIRTY', `the gates wrote ${dirty.length} check cache record(s) (first: ${porcelainPath(dirty[0] as string).slice(0, 100)}): the release commit does not carry a warm check cache. Cut it with \`starci app check --release --execute\` from a checkout at dev's tip, which commits the records and lands them on dev before the gates. No record.`);
   if (dirty.length > 0) throw failure('RELEASE_TREE_DIRTY', `the gates left ${dirty.length} changed or untracked path(s) (first: ${(dirty[0] as string).slice(0, 100)}): generated files differ from HEAD. Commit or ignore them properly, then rerun. No record.`);
 }
 

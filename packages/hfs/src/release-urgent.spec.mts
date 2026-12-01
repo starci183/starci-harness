@@ -1,6 +1,7 @@
 // The urgent release path, on a real git repository and a bare remote: `release push --urgent` runs the
 // fast local checks (typecheck and the build), tags and pushes atomically and writes the URGENT record; `release gate --backfill <tag>` runs the full gate on that commit,
-// promoting the record to L4 when green and opening a fix ticket when red; a file a declared dev server rewrites never makes the tree dirty.
+// promoting the record to L4 when green and opening a fix ticket when red; a file a declared dev server rewrites never makes the tree dirty; a gate that
+// writes only check cache records is refused as a release commit without a warm cache.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -175,4 +176,16 @@ test('an untracked AGENTS.md next dev rewrote in an fe app is no dirt; any other
   assert.deepEqual(dirtyPaths(ctx), []);
   fs.writeFileSync(path.join(root, 'fe', 'apps', 'web', 'NOTES.md'), 'mine\n');
   assert.deepEqual(dirtyPaths(ctx), ['?? fe/apps/web/NOTES.md']);
+});
+
+test('a gate that writes only check cache records is refused as an unwarmed release commit: no record, no tag', async (t) => {
+  const { ctx, root, config } = app(t);
+  fs.writeFileSync(path.join(root, 'warm.mjs'), "import fs from 'node:fs'; fs.mkdirSync('.starcistacks/cache/check/hfs', { recursive: true }); fs.writeFileSync('.starcistacks/cache/check/hfs/a.jsonl', '{}');\n");
+  git(root, 'add', 'warm.mjs');
+  git(root, 'commit', '-q', '-m', 'a gate that warms the cache');
+  const warming = { ...config, gates: [{ name: 'app-check', command: ['node', 'warm.mjs'], summary: null, env: {} }] };
+  await assert.rejects(releaseGate(ctx, warming, { execute: true, platform: process.platform, readLock: openLock }), (error: { code?: string; message?: string }) =>
+    error.code === 'RELEASE_TREE_DIRTY' && /does not carry a warm check cache/u.test(error.message ?? '') && /\.starcistacks\/cache\/check\/hfs\/a\.jsonl/u.test(error.message ?? ''));
+  assert.equal(git(root, 'tag', '--list'), '');
+  assert.equal(fs.existsSync(path.join(common(root), `${git(root, 'rev-parse', 'HEAD')}.l4.json`)), false);
 });

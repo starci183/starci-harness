@@ -1,3 +1,4 @@
+import { landPaths, lanesDir, releaseLockFile, takeDevLock } from "../../harness/lane-state.js"
 import { openTicket } from "../../harness/tickets.js"
 import type { Project } from "../../harness/work.js"
 import { repositoryRoot } from "../../shared/git.js"
@@ -6,6 +7,8 @@ import { judgePush } from "../deps/push-gate.js"
 import { defineVerb } from "../../shared/verb.js"
 import { projectFrom } from "../supervisor/driver.js"
 import { argSet, argValue, FORWARDED, runHfs } from "./hfs.js"
+import { realPorts, warmReleaseCut } from "./push.js"
+import type { ReleaseWarmPorts } from "./push.js"
 import type { HfsHarness, HfsRunData } from "./hfs.js"
 import type { AnyVerb, VerbContext, VerbResult } from "../../shared/verb.js"
 
@@ -36,16 +39,36 @@ const releaseHarness = (project: Project | undefined): HfsHarness => {
     }
 }
 
+/** The warm step's ports for the app at `cwd`: `app push`'s, plus the repository's dev lock (the one a lane landing holds) around the push to dev. */
+const releaseWarmPorts = (cwd: string, say: (line: string) => void): ReleaseWarmPorts => ({
+    ...realPorts(cwd, say),
+    underDevLock: async (work) => {
+        const dir = lanesDir(undefined)
+        await takeDevLock(dir, say)
+        try {
+            return work()
+        } finally {
+            releaseLockFile(landPaths(dir).devLock, process.pid)
+        }
+    },
+})
+
+/** Whether the run cuts a release that warms first: an executed release check (`check --release`, or the deprecated `release gate`), never a back-fill or a push. */
+const cutsRelease = (verb: "check" | "release", args: readonly string[]): boolean =>
+    argSet(args, "execute") && argValue(args, "backfill") === undefined && (verb === "check" || args[0] === "gate")
+
 /**
  * Runs `verb` (`check` with `--release`, or the deprecated `release gate`) of @starci/hfs for a release: an executed check or push is judged
  * installable first (`judgePush`: its @starci pins must be installable and no local copy may run ahead of npm), and an executed back-fill gets the host
- * ticket queue of its project.
+ * ticket queue of its project. An executed cut first warms the committed check cache and lands the records on dev (`warmReleaseCut`), so its rows write
+ * nothing and the one commit it judges, records and tags is on dev.
  */
 export const runRelease = async (context: VerbContext, verb: "check" | "release", args: readonly string[]): Promise<VerbResult<HfsRunData>> => {
     // `app check` is open to every writer; its --release form tags a release, so it holds the roles of `app release`.
     if (verb === "check") assertRole({ ...appReleaseVerb, path: ["app", "check"] } as unknown as AnyVerb)
     const execute = argSet(args, "execute")
     if (execute) await judgePush(await repositoryRoot(context.cwd))
+    if (cutsRelease(verb, args)) await warmReleaseCut(releaseWarmPorts(context.cwd, context.progress))
     const project = argValue(args, "backfill") !== undefined && execute ? await projectFrom(context, undefined) : undefined
     return runHfs(context, verb, args, true, undefined, releaseHarness(project))
 }
