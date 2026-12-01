@@ -1,0 +1,60 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import * as G from '../common/index.js';
+
+/**
+ * SIGN IN WITH A PROVIDER (0.64.29, owner 2026-12-02, one block for NIVO and StarCi Next). A full-width border button per provider with the provider's logo at its
+ * start (Google's four-colour "G", GitHub's monochrome mark, Grammar's own SVG at the 16 control icon size), the app's label, a pending state that names the provider
+ * while every button is disabled, then the "hoặc" divider that leads to the credential form. Every word is the app's.
+ */
+const meta: Meta = { title: 'Controls/Social sign-in (0.64.29)', parameters: { layout: 'padded' } };
+export default meta;
+type Story = StoryObj;
+
+const PROVIDERS = [
+  { id: 'google', label: 'Tiếp tục với Google' },
+  { id: 'github', label: 'Tiếp tục với GitHub' },
+] as const;
+
+/** The block on its own, at rest: press a provider to see the pending state (the button names the provider, both buttons disabled). */
+export const Block: Story = {
+  render: function Render() {
+    const [pendingId, setPendingId] = useState<string | undefined>(undefined);
+    const pendingLabel = pendingId === 'github' ? 'Đang chuyển sang GitHub…' : 'Đang chuyển sang Google…';
+    return (
+      <G.Stack gap="section" measure="form">
+        <G.SocialSignIn providers={PROVIDERS} dividerLabel="hoặc" pendingId={pendingId} pendingLabel={pendingLabel} onChoose={setPendingId} />
+      </G.Stack>
+    );
+  },
+};
+
+/** The three fixed states side by side: rest, Google pending, GitHub pending, and the whole block disabled. */
+export const States: Story = {
+  render: () => (
+    <G.Grid kind="cards">
+      <G.Stack gap="section" measure="form">
+        <G.SocialSignIn providers={PROVIDERS} dividerLabel="hoặc" pendingLabel="Đang chuyển sang Google…" onChoose={() => undefined} />
+      </G.Stack>
+      <G.Stack gap="section" measure="form">
+        <G.SocialSignIn providers={PROVIDERS} dividerLabel="hoặc" pendingId="google" pendingLabel="Đang chuyển sang Google…" onChoose={() => undefined} />
+      </G.Stack>
+      <G.Stack gap="section" measure="form">
+        <G.SocialSignIn providers={PROVIDERS} dividerLabel="hoặc" pendingId="github" pendingLabel="Đang chuyển sang GitHub…" onChoose={() => undefined} />
+      </G.Stack>
+      <G.Stack gap="section" measure="form">
+        <G.SocialSignIn providers={PROVIDERS} dividerLabel="hoặc" pendingLabel="" isDisabled onChoose={() => undefined} />
+      </G.Stack>
+    </G.Grid>
+  ),
+};
+
+/** The provider logos alone (decorative; the label names the provider): Google keeps its colours in light and dark, GitHub follows the foreground. */
+export const BrandMarks: Story = {
+  render: () => (
+    <G.Cluster gap="section" align="center">
+      <G.BrandMark name="google" />
+      <G.BrandMark name="github" />
+    </G.Cluster>
+  ),
+};

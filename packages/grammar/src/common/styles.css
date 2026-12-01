@@ -599,6 +599,27 @@
     }
 
     /*
+     * A provider's logo (`BrandMark`, 0.64.29): the control icon size (16), a block so no text baseline moves it, never shrunk by the button's flex row. Google's
+     * four paths take their brand tokens; GitHub's mark paints `currentColor`.
+     */
+    .starci-core-brand-mark {
+        display: block;
+        flex: none;
+        inline-size: var(--grammar-icon-control);
+        block-size: var(--grammar-icon-control);
+    }
+    .starci-core-brand-google-blue { fill: var(--grammar-brand-google-blue); }
+    .starci-core-brand-google-green { fill: var(--grammar-brand-google-green); }
+    .starci-core-brand-google-yellow { fill: var(--grammar-brand-google-yellow); }
+    .starci-core-brand-google-red { fill: var(--grammar-brand-google-red); }
+
+    /* The provider buttons and their "or" divider (`SocialSignIn`): one column on the row gap. */
+    .starci-core-social-sign-in {
+        display: grid;
+        gap: var(--grammar-row-gap);
+    }
+
+    /*
      * The labelled facts of a head (`MetaFacts`, 0.64.28): one wrapping line, a section gap between facts and an identity gap inside one; each fact's
      * lead (a 16 glyph in the muted ink, or a 24 avatar), its label in the muted ink with " ·", its value in the foreground, all on one centre line,
      * at the size of the line it stands in (12 in a page head's meta).

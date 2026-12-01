@@ -268,6 +268,8 @@ rules:
           row, a card, an empty state or a graph step gets an icon tile (a soft-tone square holding an outline icon). An icon INLINE with text (a status beside a
           label, a search field, a button start icon, a link arrow, meta) is a plain outline icon at text size with no tile. A status (done, running, failed, waiting,
           skipped) is a tone-coloured outline icon with no tile: outline check-circle in success, x-circle in danger, a spinning arrow for running.
+          A brand mark (the logo of an identity provider: Google's four-colour "G", GitHub's mark) is a logo, not an icon: this law does not govern it. Grammar owns the logo as SVG (BrandMark, drawn through Button startBrand and
+          SocialSignIn), never imported from a solid icon set, so the lint has nothing to flag; an app never draws a logo by hand.
   - id: CARD-OBJECT
     title: A card is one object; a collection, a form or a placeholder stands flat
     governs: A SurfaceCard of the body kind and what it holds.

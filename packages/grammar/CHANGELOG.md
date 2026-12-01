@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.29 - 2026-12-02
+
+- Added (owner 2026-12-02, "thêm đăng nhập google github… áp dụng cho cả starci next"): `SocialSignIn` (composite) is the one block that signs in with an identity provider, for NIVO and StarCi Next alike (it replaces StarCi Next's app-local `AuthSocialButtons`). Props: `providers: { id: "google" | "github" | string; label }[]`, `dividerLabel`, `pendingId?`, `pendingLabel`, `isDisabled?`, `onChoose(id)`. A full-width `border` Button per provider with the provider's logo at its start and the app's label; the pressed one shows the spinner and `pendingLabel`, every button is disabled while one is pending, then the labelled `Divider` ("hoặc"). No copy inside.
+- Added: `BrandMark name="google" | "github"` (leaf), Grammar-owned SVG at 16 with no network fetch: Google's official four-colour "G" (tokens `--grammar-brand-google-*`) and GitHub's monochrome mark on `currentColor`. `Button startBrand` draws it on a `border` Button (md, lg); `startGlyph`, `startContent` and `startBrand` do not combine on the primary.
+- Docs: a brand mark is a logo, not an icon, so ICONS-OUTLINE does not govern it (contexts ui/components/card.md, grammar-laws.yaml, lint docs of `starci-grammar/outline-icons-only`; the lint is unchanged and never flags it, since Grammar imports no solid set). button.md "Sign in with a provider". Story `Controls/Social sign-in (0.64.29)`. No codemod: an app swaps its local block for `SocialSignIn`.
+
 ## 0.64.28 - 2026-12-01
 
 - Fixed (owner 2026-12-01, a play glyph sat top-left in a round tile): every `IconTile` (20 `item`, 40 `row`, 48 `head`, status marks, subject tiles, step tiles) centres its glyph exactly: the plate is a one-cell grid (`display: inline-grid; place-items: center`), its line box is `--grammar-leading-none` and the glyph (`svg`, `img`, `.starci-core-icon`, `.starci-core-status-glyph`) is a block with no margin, so no inherited line height or text baseline moves it; the spinning ring stays absolutely placed. A round `IconButton`'s glyph (32, 40, 48) is a block glyph too.
