@@ -76,7 +76,12 @@ const WORDS: RoundStripWords = {
 };
 const STATE_LABELS: Record<MarkState, string> = { done: 'Xong', running: 'Đang chạy', waiting: 'Đang đợi', error: 'Lỗi', skipped: 'Bỏ qua', notRun: 'Chưa tới' };
 
-/** Look at: the compact loop node in each state: no body rows and no round dots inside; the chip on the top edge says the rounds; a chevron says it opens. Pressing one prints the event under the row. */
+/**
+ * Look at: the compact loop node in each state: no body rows and no round dots inside; the chip on the top edge says the rounds; a chevron says it opens.
+ * A failing body step stops the run at its round, so the node takes the run's error state there ("Vòng 3/5 · Lỗi"); a round the body refused ends that
+ * round only and the next runs ("Xong 4/5 · 1 vòng lỗi", the node done); zero items opens no round and goes on by `next` (neutral "0 vòng"); only an
+ * until line says its spacing ("mỗi 1 ngày"). Pressing one prints the event under the row.
+ */
 export const LoopStates: Story = {
   render: () => {
     const [opened, setOpened] = useState('');
@@ -87,9 +92,10 @@ export const LoopStates: Story = {
         <Row>
           <LoopNode {...common} stepId="quote" variant="forEach" title="Báo giá từng dịch vụ" line="Mỗi dịch vụ khách hỏi · 5 dịch vụ" activity="running" status={{ state: 'running', label: '3/5 · Đang chạy' }} round={3} />
           <LoopNode {...common} stepId="quote-wait" variant="forEach" title="Báo giá từng dịch vụ" line="Mỗi dịch vụ khách hỏi · 5 dịch vụ" activity="needsYou" status={{ state: 'waiting', label: '3/5 · Đang đợi' }} round={3} />
+          <LoopNode {...common} stepId="quote-stop" variant="forEach" title="Báo giá từng dịch vụ" line="Mỗi dịch vụ khách hỏi · 5 dịch vụ" activity="error" status={{ state: 'error', label: 'Vòng 3/5 · Lỗi' }} round={3} />
           <LoopNode {...common} stepId="quote-err" variant="forEach" title="Báo giá từng dịch vụ" line="Mỗi dịch vụ khách hỏi · 5 dịch vụ" activity="done" status={{ state: 'done', label: 'Xong 4/5 · 1 vòng lỗi' }} exits={[{ id: 'next', label: 'xong', taken: true }]} round={2} />
           <LoopNode {...common} stepId="quote-done" variant="forEach" title="Báo giá từng dịch vụ" line="Mỗi dịch vụ khách hỏi · 5 dịch vụ" activity="done" status={{ state: 'done', label: 'Xong 5/5' }} exits={[{ id: 'next', label: 'xong', taken: true }]} />
-          <LoopNode {...common} stepId="quote-skip" variant="forEach" title="Báo giá từng dịch vụ" line="Khách chưa hỏi dịch vụ nào" status={{ state: 'skipped', label: 'Bỏ qua · 0 vòng' }} dimmed />
+          <LoopNode {...common} stepId="quote-zero" variant="forEach" title="Báo giá từng dịch vụ" line="Mỗi dịch vụ khách hỏi · khách chưa hỏi dịch vụ nào" status={{ state: 'idle', label: '0 vòng' }} exits={[{ id: 'next', label: 'xong', taken: true }]} />
           <LoopNode {...common} stepId="remind" variant="until" title="Nhắc khách cọc" line="Tới khi khách cọc · mỗi 1 ngày" activity="needsYou" status={{ state: 'waiting', label: 'Lần 3 · tối đa 5' }} exits={[{ id: 'next', label: 'đã cọc' }, { id: 'exhausted', label: 'hết 5 lần' }]} round={3} />
           <LoopNode {...common} stepId="remind-out" variant="until" title="Nhắc khách cọc" line="Tới khi khách cọc · mỗi 1 ngày" activity="done" status={{ state: 'done', label: 'Hết 5 lần · chưa cọc' }} exits={[{ id: 'next', label: 'đã cọc' }, { id: 'exhausted', label: 'hết 5 lần', taken: true }]} round={5} />
           <LoopNode {...common} stepId="send-all" variant="forEach" title="Gửi lịch cho từng khách" line="Mỗi khách trong ca · 48 khách" activity="running" status={{ state: 'running', label: 'Vòng 31/48' }} round={31} />
@@ -103,13 +109,13 @@ export const LoopStates: Story = {
 
 const forEachRounds: readonly LoopRound[] = [
   { index: 1, state: 'done', label: 'Cắt tóc' },
-  { index: 2, state: 'error', label: 'Nhuộm: hết màu' },
+  { index: 2, state: 'error', label: 'Nhuộm: từ chối, hết màu' },
   { index: 3, state: 'waiting', label: 'Gội đầu' },
   { index: 4, state: 'notRun', label: 'Uốn' },
   { index: 5, state: 'notRun', label: 'Hấp dầu' },
 ];
 
-/** Look at: a forEach's five rounds as round 20 status tiles numbered under; round 3 is current (its number bold) and selected (outlined) with its item under the strip; the counts by state and the jump to the failed round 2. */
+/** Look at: a forEach's five rounds as round 20 status tiles numbered under; round 2 was refused by its body (it ended that round only, so round 3 ran); round 3 is current (its number bold) and selected (outlined) with its item under the strip; the counts by state and the jump to round 2. */
 export const RoundStripForEach: Story = {
   render: () => {
     const [selected, setSelected] = useState(3);

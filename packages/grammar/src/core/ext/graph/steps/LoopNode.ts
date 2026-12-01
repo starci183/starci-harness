@@ -68,7 +68,7 @@ export interface LoopNodeProps extends StepSetupSlots {
     /** Where the run is at the loop: the round 40 tile takes the state's soft pair (`IconTile activity`); left out, neutral. */
     readonly activity?: StepCardActivity
     /**
-     * The run view: the chip on the top edge ("3/5 · Đang đợi", "Lần 3 · tối đa 5", "Xong 4/5 · 1 vòng lỗi", "Bỏ qua · 0 vòng") and the outline in its
+     * The run view: the chip on the top edge ("3/5 · Đang đợi", "Lần 3 · tối đa 5", "Xong 4/5 · 1 vòng lỗi", "0 vòng") and the outline in its
      * state's tone. Left out, the setup view: a neutral outline and no chip.
      */
     readonly status?: StepRunStatus

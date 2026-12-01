@@ -337,12 +337,12 @@ the layout stay the canvas's. Every word is the app's. Owner: `@starci/grammar s
   tries"); under them the counts by state as inline statuses and, when a round failed, the jump to the next failed one (`words.jumpToError`); last the
   selected round's name and word ("Round 3 · Haircut", "Try 2 · not paid yet").
 - **Run and setup.** One look in both views: `status` (`StepRunStatus`, the state and the app's words: "3/5 · Waiting", "Try 3 · up to 5", "Done 4/5 ·
-  1 round failed", "Skipped · 0 rounds") adds the chip on the top edge (identity-mark (A)) and paints the outline in the state's tone (`stepStateTone`); left out,
+  1 round failed", "0 rounds") adds the chip on the top edge (identity-mark (A)) and paints the outline in the state's tone (`stepStateTone`); left out,
   the outline is the neutral border. A step the run did not reach or take is `dimmed`. The setup slots are `StepCard`'s: the mode badge (`mode`,
   `modeLabels`) and one muted waiting line (`waiting`, "3 waiting").
 
-Stories `Graph/Step shapes (0.64)`: `SetupView`, `RunView`, `LoopStates` (the compact loop node running, waiting, done with a failed round, done, skipped
-with no rounds, an until waiting and run out, 48 rounds, the setup view; pressing one prints its `onLoopOpen`), `RoundStripForEach`, `RoundStripUntil`,
+Stories `Graph/Step shapes (0.64)`: `SetupView`, `RunView`, `LoopStates` (the compact loop node running, waiting, stopped by a failed step, done with a refused round, done, no
+rounds gone on by `next`, an until waiting and run out, 48 rounds, the setup view; pressing one prints its `onLoopOpen`), `RoundStripForEach`, `RoundStripUntil`,
 `RoundStripMany`, `TopDownGraph` (a top-down `layoutLayered` run of the shapes, a bar and a loop node, with its `findOverlaps`), `ParallelBars`.
 
 Known gap: `FlowGraph`'s own card graph (every node a `FlowStepCard`) still draws a control step as a row card and is laid out in the direction it is
