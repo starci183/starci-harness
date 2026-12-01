@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.28 - 2026-12-02
+
+- Fixed (h-docker-hygiene, `db/drift.mts`, `runtime/scripts/hfs/db-squash.mts`, `stack/db-upgrade-core.mts`, `stack/image-scan.mts`): every throwaway container these start is removed with `docker rm -f -v`, so its anonymous volumes (the postgres image's data directory, one per `app db drift` run of every app check) go with it. They were removed with `rm -f`, which pre-empts `--rm` and left one unused anonymous volume behind per run; thousands of them filled Docker Desktop's data disk. Named volumes are never touched by `-v`.
+
 ## 6.17.27 - 2026-11-30
 
 - Changed (db rules, `database-reset.mts`, `database-landed.mts`, `database-migrations.mts`): the declared baseline of a chain reset (hfs.json `db.baselineReset`) is judged as the chain it reproduces. Each source follows a `-- starci:baseline-source <ts14>_<name>.sql` line; while the reset is pending every active migration of the base must be one source, unchanged and in stamp order (DB_BASELINE_SHAPE otherwise). A finding on a source equal to its migration on the base is that landed file's known item (R431 key shape, R259 destructive and dynamic DDL); each source is judged by the destructive rules and the previous-release check as the migration it names, so a `*_contract_*` source keeps the contract proofs; a source the branch brought and any line outside a source are judged in full.

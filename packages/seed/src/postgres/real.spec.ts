@@ -82,7 +82,7 @@ async function startServer(): Promise<{ server: Server } | { skip: string }> {
     if (started.status !== 0) return { skip: "Docker could not start the pinned postgres image" }
     const container = started.stdout.trim()
     cleanups.push(() => {
-        spawnSync("docker", ["rm", "-f", container], { stdio: "ignore" })
+        spawnSync("docker", ["rm", "-f", "-v", container], { stdio: "ignore" })
     })
     const mapping = /:(\d+)\s*$/mu.exec(spawnSync("docker", ["port", container, "5432/tcp"], { encoding: "utf8" }).stdout)
     assert.ok(mapping?.[1] !== undefined, "docker port answered no mapping")

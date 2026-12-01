@@ -299,7 +299,7 @@ async function startOld(ctx: StackContext, site: UpgradeSite, work: string, scra
 /** Stops a throwaway server cleanly (its fast shutdown) and removes it. */
 function stopServer(ctx: StackContext, name: string): void {
   docker(ctx, ['stop', '--time', '120', name]);
-  docker(ctx, ['rm', '-f', name]);
+  docker(ctx, ['rm', '-f', '-v', name]);
 }
 
 /** A tool of the target image inside the new server's container; throws an UpgradeStop with `code`. */
@@ -423,7 +423,7 @@ export async function runUpgrade(ctx: StackContext, site: UpgradeSite, phase: Ph
     if (error instanceof UpgradeStop) error.lines = lines;
     throw error;
   } finally {
-    for (const name of containers) docker(ctx, ['rm', '-f', name]);
+    for (const name of containers) docker(ctx, ['rm', '-f', '-v', name]);
     for (const volume of [work, scratch]) docker(ctx, ['volume', 'rm', '-f', volume]);
     if (!done) {
       if (record.createdTarget) docker(ctx, ['volume', 'rm', '-f', site.newVolume]);

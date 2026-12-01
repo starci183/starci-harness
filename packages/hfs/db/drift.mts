@@ -207,7 +207,7 @@ function startScratch(ctx: VerbContext, root: string): Scratch {
   const password = randomBytes(18).toString('hex');
   const name = `starci-db-drift-${randomBytes(6).toString('hex')}`;
   const run = docker(['run', '-d', '--rm', '--name', name, '--label', 'starci.db-drift=1', '-e', 'POSTGRES_PASSWORD', '-p', '127.0.0.1::5432', image], { POSTGRES_PASSWORD: password });
-  const stop = () => { docker(['rm', '-f', name]); };
+  const stop = () => { docker(['rm', '-f', '-v', name]); };
   if (run.status !== 0) { stop(); throw needsDatabase(`docker could not start the image of ${DB_DOCKERFILE}: ${firstLine(run.stderr)}`); }
   const port = docker(['port', name, '5432/tcp']);
   const match = /:(\d+)\s*$/mu.exec(String(port.stdout ?? '').split('\n')[0] as string);

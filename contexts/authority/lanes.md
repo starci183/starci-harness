@@ -294,7 +294,9 @@ answered 4xx/5xx is listed and the verb exits 1.
   (`janitor.dirs` of `ops/slots.yaml`: node_modules, .next, dist, .turbo, and a failed safe install's `.starci-trash-` folders), links unlinked
   first and never deleted through, the worktree, its branch and its tracked files kept, unless the worktree is live (a slot of the lane, a
   removal lock, a git operation, a process working inside it, uncommitted work, commits on its branch after the landed sha because the lane moved on to a follow-up, or a touch within `janitor.touchedMinutes`, default 60). `starci lane prune-installs [--idle-hours N] [--execute]` does the same for every
-  lane worktree idle that long (dry run first: it prints what and how many MB). The next `lane gate` installs again.
+  lane worktree idle that long (dry run first: it prints what and how many MB). The next `lane gate` installs again. The same run then sweeps
+  Docker (`janitor.docker`): build cache unused 72 h, dangling images and unused anonymous volumes in batches, never a named volume, a
+  container or a tagged image ([../harness/host.md](../harness/host.md) "Docker's disk").
 - Code first: no new unit specs, existing specs stay green; integration and e2e suites run only when asked (R12).
 - At the end stop every process you started and remove the worktree with `starci lane remove <worktree> --execute` (it unlinks each
   install link first, never deletes through it, and takes the install with the worktree); keep the branch. Report what landed (the dev sha), what is open, and what needs
