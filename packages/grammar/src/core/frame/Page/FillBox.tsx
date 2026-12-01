@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import type { PageMinHeight } from "./index.js"
-import { useFillMeasure } from "./useFillMeasure.js"
+import { useFillMeasure } from "../../fillMeasure.js"
 
 /**
  * The measured fill box of `Page chrome="bleed"` and `chrome="panes"`: it holds the page's body at the viewport height left

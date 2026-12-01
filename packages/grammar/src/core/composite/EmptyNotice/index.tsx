@@ -12,7 +12,7 @@ import { Text } from "../../leaf/Text/index.js"
 import { ErrorView } from "../../loadingState.js"
 import { StepMark } from "../../StepMark.js"
 import { useSurfaceHost } from "../../surfaceContext.js"
-import { usePageStateFill } from "../../frame/Page/useFillMeasure.js"
+import { usePageStateFill } from "../../fillMeasure.js"
 import type { NoChildren } from "../../tier.js"
 
 /**

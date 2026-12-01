@@ -2,6 +2,11 @@
 
 import { useLayoutEffect, useRef, type RefObject } from "react"
 
+/*
+ * The one fill measurer (0.64.27: moved from frame/Page so a composite and the loading state may use it; the tier direction lets every
+ * tier import a module of the core root, never a frame). Page's FillBox and the page-level states (`usePageStateFill`) use it.
+ */
+
 /**
  * Height of the Grammar chrome pinned to the bottom edge right now (WorkspaceShell's compact navigation,
  * PinnedActionBar mark themselves `data-grammar-bottom-chrome`): the tallest visible fixed or sticky one in the lower half.
