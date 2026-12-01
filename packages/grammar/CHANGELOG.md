@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.26 - 2026-12-01
+
+- Changed (owner 2026-12-01, a 15-step workflow opened 6000px wide and unreadable): `LAYERED_STEP_SPACING.betweenLayers` (`density: "steps"`) is 80, not 112: a column every 276px at the least. Every edge still keeps its own track: ELK widens a layer gap until its tracks fit `edgeEdge` (20) apart.
+- Docs: contexts ui/components/graph.md "Layout (layered)" item 7. No codemod needed.
+
 ## 0.64.25 - 2026-12-01
 
 - Changed (owner 2026-12-01 on every workflow graph, "chốt 1 màu thôi"): ONE colour on a step graph. `STEP_CARD_KIND_TONE` is `neutral` for every kind (the gray soft tile; a kind is its glyph and kind line); the `trigger` card loses its danger ring and its trigger glyphs are muted (a card like any other; the canvas's selection ring is every card's). `STEP_CARD_EDGE` gives every row tone the one line colour (`STEP_CARD_LINE`, new: `var(--muted)`): `main` solid, every other tone (`warning`, `else`, `back`, `stop`, `branch`) dashed; a row's dot is the line colour. `StepWire` sets only the dashes inline, so a taken wire is green and an untaken one fades whatever its tone; `WireLegend` draws one colour, solid or dashed (a graph lists two items: "nhánh chính" solid, "nhánh khác" dashed).
