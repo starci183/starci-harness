@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.28 - 2026-12-02
+
+- Changed (`local-restart.mts`): the readiness budget (`--timeout`) of each restarted process counts from that process's own start, never from before its build, so a build queued behind a busy host no longer eats the time the started process has to answer.
+- Added (`edge-server.mts`): the edge status carries the `port` it bound, including the one the OS gave for `listen: 0`.
+
 ## 6.17.27 - 2026-11-30
 
 - Changed (db rules, `database-reset.mts`, `database-landed.mts`, `database-migrations.mts`): the declared baseline of a chain reset (hfs.json `db.baselineReset`) is judged as the chain it reproduces. Each source follows a `-- starci:baseline-source <ts14>_<name>.sql` line; while the reset is pending every active migration of the base must be one source, unchanged and in stamp order (DB_BASELINE_SHAPE otherwise). A finding on a source equal to its migration on the base is that landed file's known item (R431 key shape, R259 destructive and dynamic DDL); each source is judged by the destructive rules and the previous-release check as the migration it names, so a `*_contract_*` source keeps the contract proofs; a source the branch brought and any line outside a source are judged in full.

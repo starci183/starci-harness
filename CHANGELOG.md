@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.216 - 2026-12-02
+
+- Changed (`dev sync`): a file only an image of the dev compose is built from (an object store's `statics/`) restarts no api or web side; the sync brings the stack up (`app stack up`, compose up --build) to rebuild that image, and a failed bring-up is retried by the next sync.
+- Fixed (`policy`): the project policy of any linked worktree of the runtime repository is the runtime's own policy, not a project's, so a lane worktree of the harness no longer loads a second policy folder as its project's.
+
 ## 1.1.0-alpha.215 - 2026-11-30
 
 - Changed: the CLI requires @starci/hfs@6.17.27, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
