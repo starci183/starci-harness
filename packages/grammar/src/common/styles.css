@@ -598,6 +598,38 @@
         overflow-wrap: anywhere;
     }
 
+    /*
+     * The labelled facts of a head (`MetaFacts`, 0.64.28): one wrapping line, a section gap between facts and an identity gap inside one; each fact's
+     * lead (a 16 glyph in the muted ink, or a 24 avatar), its label in the muted ink with " ·", its value in the foreground, all on one centre line,
+     * at the size of the line it stands in (12 in a page head's meta).
+     */
+    .starci-core-meta-facts {
+        display: flex;
+        min-width: 0;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: var(--grammar-section-gap);
+        row-gap: var(--grammar-identity-gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .starci-core-meta-fact {
+        display: inline-flex;
+        min-width: 0;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+    }
+
+    .starci-core-meta-fact > .starci-core-icon {
+        display: block;
+        color: var(--muted);
+    }
+
+    .starci-core-meta-fact-label { color: var(--muted); }
+    .starci-core-meta-fact-value { min-width: 0; color: var(--foreground); }
+
     .starci-core-page-header-description {
         min-width: 0;
         color: var(--muted);
@@ -5412,8 +5444,8 @@
     }
 
     /*
-     * The two round-mark sizes (owner 2026-11-22, "40 và 24 thôi, không có 32"): `md` 40px, the common size, and `sm` 24px, the icon size, drawn here over the
-     * vendor boxes (the vendor `sm` is 32px). An Avatar, a grid AvatarGroup, a row group's "+N" and a loading avatar all carry the class and the size.
+     * The round-mark sizes (owner 2026-11-22, "40 và 24 thôi, không có 32"): `md` 40px, the common size, and `sm` 24px, the icon size, drawn here over the
+     * vendor boxes (the vendor `sm` is 32px); `lg` 56px (0.64.28) is the lone identity being edited. An Avatar, a grid AvatarGroup, a row group's "+N" and a loading avatar all carry the class and the size.
      */
     .starci-core-avatar[data-grammar-avatar-size="md"] {
         --avatar-size: var(--grammar-avatar-md-size);
@@ -5428,6 +5460,12 @@
         border-radius: var(--grammar-radius-round);
     }
 
+    .starci-core-avatar[data-grammar-avatar-size="lg"] {
+        --avatar-size: var(--grammar-avatar-lg-size);
+        inline-size: var(--grammar-avatar-lg-size);
+        block-size: var(--grammar-avatar-lg-size);
+    }
+
     .starci-core-avatar-skeleton[data-grammar-avatar-size] > * {
         inline-size: var(--avatar-size) !important;
         block-size: var(--avatar-size) !important;
@@ -5440,6 +5478,48 @@
 
     .starci-core-icon-button {
         border-radius: var(--starci-core-pill-radius) !important;
+    }
+
+    /* The round button's glyph (or its pending spinner) sits on the exact centre at 32, 40 and 48, like a tile's: a block glyph with no baseline offset (0.64.28). */
+    .starci-core-icon-button > :is(svg, .starci-core-icon) {
+        display: block;
+        flex: none;
+        margin: 0;
+    }
+
+    /*
+     * The dashed "add" chip (`AddChip`, 0.64.28): the place one more item will stand. An empty pill (no fill) with a DASHED border in the border colour,
+     * the plus and the command in the muted ink at the control's 14 / 400; a hover fills it with the row hover ground and inks it in the foreground.
+     * Its height is its size's control (32 `sm`, 40 `md`), so it lines up with the chips or controls it follows.
+     */
+    .starci-core-add-chip {
+        --button-bg: transparent;
+        --button-bg-hover: var(--surface-secondary);
+        --button-bg-pressed: var(--surface-secondary);
+        --button-fg: var(--muted);
+        border-style: dashed;
+        border-color: var(--border);
+        border-radius: var(--starci-core-pill-radius);
+        font-weight: var(--grammar-weight-regular);
+    }
+
+    .starci-core-add-chip[data-size="sm"] {
+        block-size: 2rem;
+        min-block-size: 2rem;
+    }
+
+    .starci-core-add-chip[data-size="md"] {
+        block-size: 2.5rem;
+        min-block-size: 2.5rem;
+    }
+
+    @media (hover: hover) {
+        .starci-core-add-chip:hover:not(:disabled, [data-disabled="true"]) { --button-fg: var(--foreground); }
+    }
+
+    .starci-core-add-chip > .starci-core-icon {
+        display: block;
+        flex: none;
     }
 
     .starci-core-icon-button[data-size="lg"] {
@@ -5501,15 +5581,27 @@
      * Two tiles (the icon table, ramps.css; owner 2026-11-23): `row` 40 with a 20 glyph, leading a list row; `head` 48 with a 24 glyph, leading a
      * page head or an empty state. Both are round since 2026-11-29 (owner: "h tròn hết r mà"), like the item 20 and the status marks.
      */
+    /*
+     * Its glyph sits on the plate's exact centre at every size (20, 40, 48; 0.64.28, owner 2026-12-01: a play glyph sat top-left): the plate is a
+     * one-cell grid that centres its one child on both axes, its line box is 1 so no inherited line height lifts the cell, and the glyph is a
+     * block with no margin, so no text baseline offsets it. The spinning ring is absolutely placed and takes no cell.
+     */
     .starci-core-icon-tile {
-        display: inline-flex;
+        display: inline-grid;
         flex: none;
-        align-items: center;
-        justify-content: center;
+        place-items: center;
+        place-content: center;
         overflow: hidden;
         width: var(--grammar-tile-row-size);
         height: var(--grammar-tile-row-size);
         border-radius: var(--grammar-tile-row-radius);
+        line-height: var(--grammar-leading-none);
+    }
+
+    .starci-core-icon-tile > :is(svg, img, .starci-core-icon, .starci-core-status-glyph) {
+        display: block;
+        margin: 0;
+        grid-area: 1 / 1;
     }
 
     .starci-core-icon-tile[data-size="head"] {
@@ -6045,6 +6137,11 @@
     .starci-core-text[data-tone="muted"] {
         color: var(--muted);
     }
+
+    /* A state said in words (`Text tone`, 0.64.28): the tone's soft foreground (hue-800), the soft tone rule's ink, no dot and no plate. */
+    .starci-core-text[data-tone="success"] { color: var(--success-soft-foreground); }
+    .starci-core-text[data-tone="warning"] { color: var(--warning-soft-foreground); }
+    .starci-core-text[data-tone="danger"] { color: var(--danger-soft-foreground); }
 
     .starci-core-text[data-strong="true"] { font-weight: var(--grammar-weight-medium); }
 

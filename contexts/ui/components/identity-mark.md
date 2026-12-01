@@ -31,6 +31,7 @@ One question picks the size: **can the reader press it?** Then one more: **is it
 - A number → 20, always; an icon on a pressable row → 40; read only → 20; page head → 48. An accordion whose heads lead with a 20 number indents its open body by one item tile and one row gap. A list of read-only lines is drawn as lines (the 20 mark, the words, a muted line under them), never as the list section's pressable rows (their leading tile is 40).
 - Inside one row, the parts below its 40 head are 20: the head is what is pressed, the parts are read.
 - The 20 tile is round in every form (an identity glyph, a `step` number at the caption size, a status mark); not run is the outline circle alone.
+- Every tile and every round `IconButton` puts its glyph on the exact centre at every size (20, 32, 40, 48): the plate is a one-cell grid centring its child, its line box is 1 and the glyph a block with no margin, so no baseline or inherited line height moves it. Story `Leaves/Runs tab gaps (0.64.28)` `CentredGlyphs`.
 - Law: `DNA-COMMON-ICON-TILE-SIZE-BY-ROLE`. Story `Status marks/ItemTiles`.
 
 ## Status marks: (A) inline and (B) the round 40px tile 
@@ -105,7 +106,7 @@ Story `Navigation/Shell gaps (0.46.0)` `AvatarPlates`.
 A caret on the lockup is not provided (the lockup is drawn with no caret or button chrome); an app that wants one asks for it.
 
 ## Size
-A round mark takes `size="sm" | "md"` only, on the ramp [../scale.md](../scale.md) owns (`md` 40, the common size; `sm` 24, the icon size). `AvatarButton size="floating"` (56px) is the launcher, not a mark. An IconTile is the row tile (40, round, a 20 glyph) leading a list row the reader presses, the head tile (48, round, a 24 glyph, `size="head"`) beside a page title or in an empty state, or the item tile (20, round, a 12 glyph, `size="item"`) leading a line of read-only content ("IconTile sizes" above); a status mark (`state`) is the round 40 or the round 20, its running ring spinning on the plate's edge ([../scale.md](../scale.md) "The icon table").
+A round mark takes `size="sm" | "md"`, on the ramp [../scale.md](../scale.md) owns (`md` 40, the common size; `sm` 24, the icon size), and `lg` 56 for the one identity being EDITED alone (the picture beside a "name and picture" setting; `--grammar-avatar-lg-size`), never in a list, a group (`AvatarGroup` has no `lg`) or a head. `AvatarButton size="floating"` (56px) is the launcher, not a mark. An IconTile is the row tile (40, round, a 20 glyph) leading a list row the reader presses, the head tile (48, round, a 24 glyph, `size="head"`) beside a page title or in an empty state, or the item tile (20, round, a 12 glyph, `size="item"`) leading a line of read-only content ("IconTile sizes" above); a status mark (`state`) is the round 40 or the round 20, its running ring spinning on the plate's edge ([../scale.md](../scale.md) "The icon table").
 
 ## States
 Skeleton keeps the mark's footprint.

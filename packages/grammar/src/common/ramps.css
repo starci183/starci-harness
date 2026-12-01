@@ -346,6 +346,8 @@
         /* The two round-mark sizes: md 40px (the common size, the control height), sm 24px (the icon size). No 32px round mark exists. */
         --grammar-avatar-md-size: 2.5rem;
         --grammar-avatar-sm-size: 1.5rem;
+        /* The edited identity (0.64.28, `Avatar size="lg"`): the 56 picture beside a "name and picture" setting, alone, never in a list or a group. */
+        --grammar-avatar-lg-size: 3.5rem;
         /* The floating launcher: an AvatarButton size="floating", 56px. */
         --grammar-avatar-floating-size: 3.5rem;
         /* The initials of an Avatar: a share of the avatar's own size, so the two letters fill it at every step; a Zalo group tile gets a smaller share. */

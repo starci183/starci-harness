@@ -200,11 +200,23 @@ export type ListRowData = {
     readonly diffLabel?: string
 } & ListRowDestination
 
-type FigureDestination = Pick<LinkProps, "href" | "onFollow" | "isDisabled"> | {
-    readonly href?: never
-    readonly onFollow?: never
-    readonly isDisabled?: never
+/**
+ * A command on the figure itself (0.64.28, NIVO's "Trạng thái" cell: pause or resume the workflow it reports), drawn as a round `IconButton size="sm"`
+ * (32) at the end of the value line, the value and the button sharing one centre line. One per figure; a figure with an action has no `href`
+ * (the cell is not a link when it holds a control).
+ */
+export type FigureAction = {
+    /** The accessible name, said as the command ("Tạm dừng", "Chạy lại"). */
+    readonly label: string
+    /** The app's glyph for the command (a pause, a play). */
+    readonly source: IconSource
+    readonly onPress: () => void
+    readonly isPending?: boolean
+    readonly isDisabled?: boolean
 }
+
+/** The ink of a figure's value when the value IS a state in words (0.64.28): success "Đang bật", warning, danger; never a number's decoration. */
+export type FigureTone = "success" | "warning" | "danger"
 
 /** One key figure of a `Section kind="figures"` ribbon; its optional destination belongs to the whole figure cell. */
 export type Figure = {
@@ -212,6 +224,11 @@ export type Figure = {
     /** What the figure measures. */
     readonly term: string
     readonly value: string | number
+    /**
+     * The value's ink when the value is a state in words (`Text tone` alike): the tone's soft foreground (hue-800), weight unchanged, no dot and
+     * no badge. Left out, the value is the foreground. The words carry the state; the colour only repeats it.
+     */
+    readonly tone?: FigureTone
     /** Follows the value in a lighter face. */
     readonly unit?: string | number
     /** Its source or its time, under the value. */
@@ -233,6 +250,14 @@ export type Figure = {
     readonly trendChart?: ReactNode
     readonly icon?: IconSource
 } & FigureDestination
+
+type FigureDestination = (Pick<LinkProps, "href" | "onFollow" | "isDisabled"> & { readonly action?: never }) | {
+    readonly href?: never
+    readonly onFollow?: never
+    readonly isDisabled?: never
+    /** The figure's own command at the end of its value line (`FigureAction`); never with `href`. */
+    readonly action?: FigureAction
+}
 
 export type CardHead = {
     readonly label?: string

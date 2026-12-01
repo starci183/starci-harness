@@ -870,6 +870,10 @@
         vertical-align: middle;
     }
 
+    .starci-core-avatar-badged[data-grammar-avatar-size="lg"] {
+        --starci-avatar-badge-size: calc(var(--grammar-avatar-lg-size) * 0.33);
+    }
+
     .starci-core-avatar-badged[data-grammar-avatar-size="sm"] {
         --starci-avatar-badge-size: calc(var(--grammar-avatar-sm-size) * 0.5);
     }
@@ -2000,6 +2004,26 @@
         min-width: 0;
         align-items: center;
         white-space: nowrap;
+    }
+
+    /* A figure whose value is a state in words (`Figure tone`, 0.64.28): the value in the tone's soft foreground (hue-800), no dot, no badge. */
+    .starci-core-description-figure[data-grammar-figure-tone="success"] .starci-core-description-figure-value { color: var(--success-soft-foreground); }
+    .starci-core-description-figure[data-grammar-figure-tone="warning"] .starci-core-description-figure-value { color: var(--warning-soft-foreground); }
+    .starci-core-description-figure[data-grammar-figure-tone="danger"] .starci-core-description-figure-value { color: var(--danger-soft-foreground); }
+
+    /*
+     * A figure's own command (`Figure action`, 0.64.28): the value line runs the cell's width and centres its parts, so the round 32 button stands at
+     * the line's end on the value's centre line, never under it.
+     */
+    .starci-core-description-figure[data-grammar-figure-action="true"] {
+        align-items: center;
+        flex-wrap: nowrap;
+    }
+
+    .starci-core-description-figure-action {
+        display: inline-flex;
+        flex: none;
+        margin-inline-start: auto;
     }
 
     .starci-core-description-pair[data-grammar-figure-destination="true"] { position: relative; }

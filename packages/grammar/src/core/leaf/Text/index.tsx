@@ -5,7 +5,12 @@ import { READING_TEXT_ROLES, SITE_TEXT_ROLES, TEXT_ROLES, typeRoleClassName, typ
 export { READING_TEXT_ROLES, SITE_TEXT_ROLES, TEXT_ROLES, typeRoleClassName, type TextRole }
 
 export type TextAs = "div" | "p" | "span"
-export type TextTone = "default" | "muted"
+/**
+ * `default` the foreground, `muted` the secondary ink; `success`, `warning` and `danger` (0.64.28) ink a STATE said in words ("Đang bật", "Hết hạn",
+ * "Lỗi") in the tone's soft foreground (hue-800), with no dot and no badge: the words carry the state, the colour repeats it. A status tone wins
+ * over a muted role (a caption "Đang bật" is success, not muted); it is never decoration on a sentence that states nothing.
+ */
+export type TextTone = "default" | "muted" | "success" | "warning" | "danger"
 /** `figure` is the leading value of a region (FONT-5): a price, a total, a count read first, in tabular figures. */
 export type TextLive = "off" | "polite" | "assertive"
 export type TextOverflow = "wrap" | "truncate" | "clamp-2"
@@ -81,10 +86,13 @@ const FONT_RULE_BY_ROLE: Record<TextRole, string> = {
 }
 
 
-const TONE_RULE_BY_RESOLVED_TONE: Record<TextTone, string> = {
+const TONE_RULE_BY_RESOLVED_TONE: Partial<Record<TextTone, string>> = {
     default: "TONE-1",
     muted: "TONE-2",
 }
+
+/** The tones that state a status: they win over a muted role. */
+const STATUS_TONES: ReadonlySet<TextTone> = new Set(["success", "warning", "danger"])
 
 /**
  * Rule ids this element can claim from its resolved size and tone.
@@ -96,7 +104,8 @@ const TONE_RULE_BY_RESOLVED_TONE: Record<TextTone, string> = {
  * id here and stays unclaimed.
  */
 const getTextContract = (font: string, resolvedTone: TextTone, showsStartContent: boolean) => {
-    const ids = [font, TONE_RULE_BY_RESOLVED_TONE[resolvedTone]]
+    const tone = TONE_RULE_BY_RESOLVED_TONE[resolvedTone]
+    const ids = tone === undefined ? [font] : [font, tone]
     if (showsStartContent) ids.push("GAP-2")
     return ids.join(" ")
 }
@@ -131,7 +140,7 @@ export const Text = ({
     isLoading = false,
     isSuperseded = false,
 }: TextProps) => {
-    const resolvedTone = role !== undefined && MUTED_ROLES.has(role) ? "muted" : tone ?? "default"
+    const resolvedTone: TextTone = tone !== undefined && STATUS_TONES.has(tone) ? tone : role !== undefined && MUTED_ROLES.has(role) ? "muted" : tone ?? "default"
     const showsStartContent = startContent != null
     const font = FONT_RULE_BY_ROLE[role ?? "body"]
 

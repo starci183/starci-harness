@@ -3,6 +3,7 @@
 import { Link as HeroLink } from "@heroui/react"
 import type { CSSProperties } from "react"
 import type { Figure } from "../../surfaceCardData.js"
+import { IconButton } from "../../leaf/IconButton/index.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 
@@ -27,6 +28,7 @@ export const figureItems = (items: readonly Figure[], isLoading: boolean): reado
  * touching cells, a `--border` hairline on its top and bottom edges, vertical hairlines between the cells, open ends, no radius and no
  * fill. It answers its own width, not the viewport's: one row from 40rem, 2 x 2 from 18rem, one column below.
  * A real `<dl>`: the term, then the figure and its unit, then its meta as a second `<dd>` of the same term.
+ * A figure's `tone` inks its value (a state in words, "Đang bật"); its `action` is a round 32 `IconButton` at the end of the value line (0.64.28).
  */
 export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly items: readonly Figure[]; readonly isLoading: boolean; readonly isDisabled?: boolean }) => {
     const pending = (value: string | number) => <SkeletonPlaceholder>{value}</SkeletonPlaceholder>
@@ -48,7 +50,12 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
                         {item.icon === undefined ? null : <IconTile source={item.icon} tone="neutral" />}
                         <span>{item.term}</span>
                     </dt>
-                    <dd className="starci-core-description-value starci-core-description-figure" data-contract="FONT-5">
+                    <dd
+                        className="starci-core-description-value starci-core-description-figure"
+                        data-contract="FONT-5"
+                        {...(item.tone === undefined || isLoading ? {} : { "data-grammar-figure-tone": item.tone })}
+                        {...(item.action === undefined ? {} : { "data-grammar-figure-action": "true" })}
+                    >
                         <span className="starci-core-description-figure-value">{isLoading ? pending(item.value) : item.value}</span>
                         {item.unit === undefined ? null : <span className="starci-core-description-unit">{item.unit}</span>}
                         {!follows || item.href === undefined ? null : (
@@ -59,6 +66,19 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
                                 href={item.href}
                                 {...(item.onFollow === undefined ? {} : { onPress: () => item.onFollow?.() })}
                             />
+                        )}
+                        {item.action === undefined ? null : (
+                            <span className="starci-core-description-figure-action">
+                                <IconButton
+                                    size="sm"
+                                    label={item.action.label}
+                                    source={item.action.source}
+                                    onPress={item.action.onPress}
+                                    isLoading={isLoading}
+                                    {...(item.action.isPending === undefined ? {} : { isPending: item.action.isPending })}
+                                    {...(isDisabled || item.action.isDisabled === true ? { isDisabled: true } : {})}
+                                />
+                            </span>
                         )}
                     </dd>
                     {item.meta === undefined ? null : (

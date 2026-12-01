@@ -6,7 +6,7 @@ import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type 
 import { Popover as AriaPopover } from "react-aria-components"
 import { AgentName } from "../../leaf/AgentName/index.js"
 import { useOverlayContainer } from "../../overlayScope.js"
-import { Avatar, avatarA11yProps, avatarClusterCells, avatarGroupSlots, avatarParts, avatarToneProps, vendorAvatarSize, type AvatarKind, type AvatarMark, type AvatarSize } from "../../leaf/Avatar/index.js"
+import { Avatar, avatarA11yProps, avatarClusterCells, avatarGroupSlots, avatarParts, avatarToneProps, vendorAvatarSize, type AvatarGroupSize, type AvatarKind, type AvatarMark } from "../../leaf/Avatar/index.js"
 import type { NoChildren } from "../../tier.js"
 import type { ToneSlot } from "../../toneSlot.js"
 
@@ -57,9 +57,9 @@ export type AvatarGroupProps = NoChildren & {
     readonly photo?: string
     /**
      * `md` 40px (default), the common size: a header, a detail view, a list lead. `sm` 24px, the icon size: inline beside text, in a table cell or a chip, the agents on
-     * an account row. There is no other size (owner 2026-11-22: "giữ 2 size phổ biến 40 và 24 thôi, không có 32").
+     * an account row. There is no other size (owner 2026-11-22: "giữ 2 size phổ biến 40 và 24 thôi, không có 32"); the 56 `lg` is a lone edited Avatar's alone.
      */
-    readonly size?: AvatarSize
+    readonly size?: AvatarGroupSize
     /** App-owned accessible text for hidden members in either layout, e.g. "3 more people". The tile shows "+N" for the same N. */
     readonly overflowLabel: (hiddenCount: number) => string
     /**

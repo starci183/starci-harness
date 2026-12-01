@@ -38,6 +38,9 @@ lesson's answers (`GradedChoice`) read at `reading.body` too; console text stays
 ## States
 Loading draws the words as a skeleton bar of the same step.
 
+## Tone
+`tone` is `default` (the foreground), `muted`, or a state tone, `success`, `warning` or `danger`: a state SAID IN WORDS ("Đang bật", "Chờ bạn duyệt", "Lỗi") in the tone's soft foreground (hue-800, the soft tone rule's ink), with no dot and no badge. A state tone wins over a muted role (a caption "Đang bật" is success). It colours a state, never a sentence that states nothing; a live process with its dot is a `Badge isDot` (`chip.choose.role:live status`). Story `Leaves/Runs tab gaps (0.64.28)` `TextStatusTones`.
+
 ## Owner split
 - **Grammar owns:** the step, the weight of `isStrong`, the colour pair of a tone.
 - **Knowledge decides:** whether the words are a title or a sentence.

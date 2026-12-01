@@ -2,6 +2,16 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.28 - 2026-12-01
+
+- Fixed (owner 2026-12-01, a play glyph sat top-left in a round tile): every `IconTile` (20 `item`, 40 `row`, 48 `head`, status marks, subject tiles, step tiles) centres its glyph exactly: the plate is a one-cell grid (`display: inline-grid; place-items: center`), its line box is `--grammar-leading-none` and the glyph (`svg`, `img`, `.starci-core-icon`, `.starci-core-status-glyph`) is a block with no margin, so no inherited line height or text baseline moves it; the spinning ring stays absolutely placed. A round `IconButton`'s glyph (32, 40, 48) is a block glyph too.
+- Added: `Figure action?: FigureAction` (`{ label, source, onPress, isPending?, isDisabled? }`) draws a round `IconButton size="sm"` at the end of the figure's value line, on the value's centre line (a workflow's "Trạng thái" cell with its pause or resume). Never with `href` (the type forbids both).
+- Added: `Figure tone?: FigureTone` (`success`, `warning`, `danger`) and `Text tone="success" | "warning" | "danger"`: a state said in words ("Đang bật") in the tone's soft foreground (hue-800), with no dot and no badge; a state tone wins over a muted role (a caption "Đang bật" is success).
+- Added: `AddChip` (leaf, `label`, `onPress`, `size` `sm` 32 default or `md` 40, `isDisabled`, `isPending`, `isLoading`): the dashed "add" chip, an empty pill with a dashed `--border` edge, the plus glyph and the command in the muted ink, the row hover ground on hover ("+ Thêm cách bắt đầu", "+ Thêm trigger tự động").
+- Added: `MetaFacts` (composite, `items: MetaFact[]` of `{ id, label?, lead?, value }`): the labelled facts of a head's `meta`, each led by a 16 glyph (`lead: { icon }`) or by the 24 avatar of the person or agent it names (`lead: { avatar }`, the `AvatarData` a row carries: name, seed, src, kind and the app's own `tone` slot), its muted label with " ·", then its value.
+- Added: `Avatar size="lg"`, 56px (`--grammar-avatar-lg-size`), the identity being edited alone (a "Tên và ảnh" setting). `AvatarGroup` keeps `sm | md` (`AvatarGroupSize`, exported); `AvatarButtonSize` is `sm | md | floating`.
+- Docs: contexts ui/components/identity-mark.md (IconTile sizes, Size), data-views.md (figures), chip.md (`AddChip`, the `add` row), text.md "Tone", page-header.md (summary). Stories `Leaves/Runs tab gaps (0.64.28)`. No codemod: an app changes nothing.
+
 ## 0.64.27 - 2026-12-01
 
 - Changed (owner 2026-12-01 on the workflow graph, "mấy cái đường nối cùng màu border nhé"): the one line colour of a step graph is the cards' border colour. `STEP_CARD_LINE` is `var(--border)` (was `var(--muted)`), so `STEP_CARD_EDGE` strokes every row tone in it; `StepWire` (line, start dot, open V) and the `WireLegend` swatches draw it too. A run still colours only the wires it took (green) and fades the others. No codemod needed.

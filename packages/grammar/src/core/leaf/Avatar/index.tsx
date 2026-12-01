@@ -13,11 +13,14 @@ import { TablerMessageDots } from "../Icon/tabler.js"
 import { CHANNEL_LOGOS } from "./channelLogos.js"
 
 /**
- * The two round-mark sizes (owner 2026-11-22: "giữ 2 size phổ biến 40 và 24 thôi, không có 32. 24 là size icon, avatargroup lúc này như icon, còn 40 là size phổ thông"):
+ * The round-mark sizes (owner 2026-11-22: "giữ 2 size phổ biến 40 và 24 thôi, không có 32. 24 là size icon, avatargroup lúc này như icon, còn 40 là size phổ thông"):
  * `md` 40px, the common size (a header, a detail view, a list lead, the control height of a bar), and `sm` 24px, the icon size (inline beside text, in a table cell or
- * a chip, the agents on an account row). No other size exists.
+ * a chip, the agents on an account row, a fact of a page head). `lg` 56px (0.64.28) is the identity being EDITED alone: the picture beside a "name and picture"
+ * setting, never a list, a group or a head. No 32 exists.
  */
-export type AvatarSize = "sm" | "md"
+export type AvatarSize = "sm" | "md" | "lg"
+/** The sizes an `AvatarGroup` takes: a group is never the edited identity, so it has no `lg`. */
+export type AvatarGroupSize = Exclude<AvatarSize, "lg">
 /**
  * `person` and `agent` are people; `logo` is a brand or channel logo image (Google, Facebook, Zalo…, the app's `src`) on a white surface whatever the
  * theme, so its brand colours stay true in dark mode, fitted whole inside the circle with a hairline edge. A logo row is an `AvatarGroup` of them, and a
@@ -33,8 +36,8 @@ export type AvatarShape = "circle" | "square" | "rounded"
  */
 export type AvatarChannel = keyof typeof CHANNEL_LOGOS | "email"
 
-/** The vendor size each step stands on; the sheet draws `sm` at 24px (`--grammar-avatar-sm-size`) and `md` at 40px (`--grammar-avatar-md-size`). */
-export const vendorAvatarSize = (size: AvatarSize): "sm" | "md" => size
+/** The vendor size each step stands on; the sheet draws `sm` at 24px (`--grammar-avatar-sm-size`), `md` at 40px (`--grammar-avatar-md-size`) and `lg` at 56px (`--grammar-avatar-lg-size`). */
+export const vendorAvatarSize = (size: AvatarSize): "sm" | "md" | "lg" => size
 
 export type AvatarProps = NoChildren & {
     /** Free-text person or entity name; agents follow the same initials rule. */
@@ -48,7 +51,7 @@ export type AvatarProps = NoChildren & {
     readonly mark?: AvatarMark
     /** Replaces the initials while an uploaded `src` loads or fails. */
     readonly fallback?: ReactNode
-    /** `md` 40px (default) or `sm` 24px; see `AvatarSize`. */
+    /** `md` 40px (default), `sm` 24px or `lg` 56px (the identity being edited); see `AvatarSize`. */
     readonly size?: AvatarSize
     /** Circle by default; square keeps an uploaded brand mark un-clipped and contained. */
     readonly shape?: AvatarShape
@@ -203,7 +206,7 @@ const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = 
         <span aria-hidden="true" className={"starci-core-avatar starci-core-avatar-skeleton"}
             data-component="Avatar" data-contract="STATE-8" data-tier="leaf" data-grammar-avatar-size={size}
             data-grammar-avatar-shape={shape} data-grammar-current="false" data-grammar-skeleton="true">
-            <Skeleton shape="circle" size={vendorAvatarSize(size)} />
+            <Skeleton shape="circle" size={size === "lg" ? "md" : size} />
         </span>
     )
     const avatar = (

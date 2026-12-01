@@ -178,7 +178,7 @@ roles:
 
   - id: chip
     ui: ui/components/chip.md
-    renderers: [Badge, StatusDot, TagGroup, InlineStatus]
+    renderers: [Badge, StatusDot, TagGroup, InlineStatus, AddChip]
     vendorParity: [chip, tag-group, tag, tooltip]
     slots: [label, startContent, "aria-label (a StatusDot)"]
     variants:
@@ -187,7 +187,8 @@ roles:
       statusDot: { values: [echo, static], chosenBy: app }
       badgeDot: { values: [dot, live], chosenBy: app, meaning: "Badge isDot is a status with its words; isLive makes it a live feed (the dot echoes, a polite live region)" }
       reorder: { values: [none, TagGroup onReorder], chosenBy: app }
-    sizes: { badge: below the ramp, statusDot: { steps: [sm, md, lg], default: md }, badgeDot: { steps: [sm], equals: the vendor Chip of the same size }, tagGroup: { steps: [sm, md], default: sm } }
+      add: { values: [AddChip], chosenBy: app, meaning: "the place one more item of a set will stand: a dashed empty pill, the plus and the command, after the set" }
+    sizes: { addChip: { steps: [sm, md], default: sm }, badge: below the ramp, statusDot: { steps: [sm, md, lg], default: md }, badgeDot: { steps: [sm], equals: the vendor Chip of the same size }, tagGroup: { steps: [sm, md], default: sm } }
     states: [disabled, echo (StatusDot, off under reduced motion), live (Badge isDot isLive: a polite live region, the words carry the state)]
     grammarMayChange: [tone paint through tokens]
     dna: [DNA-COMMON-BADGE-TONE-INFO, DNA-COMMON-BADGE-BELOW-RAMP, DNA-COMMON-CHIP-NOT-TARGET, DNA-COMMON-CHIP-LABEL-UPPERCASE, DNA-COMMON-BADGE-DOT-CHIP-PARITY, DNA-COMMON-BADGE-DOT-GAP, DNA-COMMON-DOT-SIZE, DNA-COMMON-DOT-FILLED, DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-DOT-NAMED, DNA-COMMON-ECHO-LIGHT-STOP, DNA-COMMON-ECHO-REDUCED-MOTION, DNA-COMMON-TAG-REMOVE, DNA-COMMON-TAG-REORDER-KEYS, DNA-COMMON-TONE-CUSTOM-COMPLETE, DNA-COMMON-INLINE-STATUS-NO-PLATE]
@@ -364,9 +365,9 @@ roles:
 
   - id: avatar
     ui: ui/components/identity-mark.md
-    renderers: [Avatar, AvatarButton, AvatarGroup, AgentName, IconTile]
+    renderers: [Avatar, AvatarButton, AvatarGroup, AgentName, IconTile, MetaFacts]
     vendorParity: [avatar, avatar-group, chip]
-    slots: [src, name, seed, kind, "mark: an icon on a brand-colour circle (a Grammar token or a brand colour passed in), for a provider or a channel", "tone: danger rings a broken account", "AvatarGroup items: a person or a mark, max, size sm 24 or md 40; hover, focus or a tap opens the member list (avatar, name, the AI Chip)", "AvatarGroup layout grid: the Zalo-style cluster of small round members (two on the diagonal, three as two over one, four or more as three and the headcount), photo: a group photo that replaces it", "Avatar channel and channelLabel: a customer's channel as a small round logo badge on the avatar's corner (simple-icons logos)", "isAgent and agentLabel on the name slots of ListRow, the card head, MessageBubble and the members list (ListBox)"]
+    slots: [src, name, seed, kind, "mark: an icon on a brand-colour circle (a Grammar token or a brand colour passed in), for a provider or a channel", "tone: danger rings a broken account", "AvatarGroup items: a person or a mark, max, size sm 24 or md 40; hover, focus or a tap opens the member list (avatar, name, the AI Chip)", "AvatarGroup layout grid: the Zalo-style cluster of small round members (two on the diagonal, three as two over one, four or more as three and the headcount), photo: a group photo that replaces it", "Avatar channel and channelLabel: a customer's channel as a small round logo badge on the avatar's corner (simple-icons logos)", "isAgent and agentLabel on the name slots of ListRow, the card head, MessageBubble and the members list (ListBox)", "MetaFacts items: a head's labelled facts, each led by a 16 glyph or the 24 avatar of the person or agent it names", "Avatar size lg 56: the one identity being edited, alone"]
     variants:
       kind: { values: [person, agent], chosenBy: app from the fact, meaning: "names the avatar for assistive technology; the avatar draws no badge, the AI Chip follows the NAME (AgentName)" }
       item: { values: [person, mark], chosenBy: app from what the item is (a member, a provider or a channel) }
@@ -804,7 +805,7 @@ mustKeep:
       owner: contract roles.tabs
     - id: DNA-COMMON-AVATAR-RAMP
       role: avatar
-      law: A round mark has two sizes, md 40px (the common size, the bar avatar) and sm 24px (the icon size), for an Avatar, an AvatarGroup and a provider mark; there is no 32px round mark.
+      law: A round mark has two sizes, md 40px (the common size, the bar avatar) and sm 24px (the icon size), for an Avatar, an AvatarGroup and a provider mark, plus lg 56px for a lone Avatar of the identity being edited; there is no 32px round mark.
       measure:
         kind: box
         metric: [width, height]
@@ -812,6 +813,7 @@ mustKeep:
         cases:
           - { select: '[data-component="Avatar"][data-grammar-avatar-size="sm"]', value: 24px }
           - { select: '[data-component="Avatar"][data-grammar-avatar-size="md"]', value: 40px }
+          - { select: '[data-component="Avatar"][data-grammar-avatar-size="lg"]', value: 56px }
           - { select: '[data-component="AvatarGroup"][data-grammar-avatar-layout="grid"][data-grammar-avatar-size="sm"]', value: 24px }
           - { select: '[data-component="AvatarGroup"][data-grammar-avatar-layout="grid"][data-grammar-avatar-size="md"]', value: 40px }
       owner: ui/scale.md scale.choose.step
