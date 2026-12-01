@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.29 - 2026-12-02
+
+- Added (owner 2026-12-02, on the drawn mockups): the control steps of a top-down step graph as shapes, never row cards. `StepShape` (`shape` `if` a diamond, `switch` a flat hexagon with its `count`, `parallel` a square-cornered rectangle, `wait` a pill with a clock, `end` a stadium; `STEP_SHAPE` boxes, `stepShapePorts` at the side middles: `in`, `out`, `side`), `StepBar` (`look` `split` hollow, `fork` and `join` solid; `stepBarSize`, `stepBarPorts`, a join's `label`), `LoopNode` (a loop as ONE compact node: the round 40 tile on the state plate, name, one condition `line`, a chevron, `exits` `next` and `exhausted` as pills, `onLoopOpen(stepId, round?)`; `variant` `forEach` or `until`, `LOOP_GLYPHS`, `LOOP_NODE`, `loopNodePorts`) and `RoundStrip` (the rounds above a loop's body subgraph: round 20 status tiles, compressed past `ROUND_STRIP_MAX`, counts by state, the jump to a failed round, `onSelect`, a `tail`). Run view `status` (`StepRunStatus`) adds the chip on the top edge and paints the outline (`stepStateTone`); setup slots `mode`, `modeLabels`, `waiting`.
+- Added: `StepWire` `label` (a case's or branch's words beside the first segment, bold after a check when taken) and `road: "timeout"` (dashed amber); an `untaken` wire is dotted as well as faded.
+- Stories `Graph/Step shapes (0.64)`.
+
 ## 0.64.28 - 2026-12-01
 
 - Fixed (owner 2026-12-01, a play glyph sat top-left in a round tile): every `IconTile` (20 `item`, 40 `row`, 48 `head`, status marks, subject tiles, step tiles) centres its glyph exactly: the plate is a one-cell grid (`display: inline-grid; place-items: center`), its line box is `--grammar-leading-none` and the glyph (`svg`, `img`, `.starci-core-icon`, `.starci-core-status-glyph`) is a block with no margin, so no inherited line height or text baseline moves it; the spinning ring stays absolutely placed. A round `IconButton`'s glyph (32, 40, 48) is a block glyph too.

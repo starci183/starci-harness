@@ -5,6 +5,7 @@
 @import "./knowledge/styles.css";
 @import "./knowledge/lanes.css";
 @import "./diagram/styles.css";
+@import "./steps/styles.css";
 
 /* The tones. A status sets the tone of a node's border; a kind (or a `tone`) sets the tone of its icon tile. */
 .starci-graph-node[data-tone="success"],
@@ -543,11 +544,17 @@
  * StepCard (0.64.2, the owner's node design 2026-11-27): the inside of one workflow step card. The studio purple is the graph's own pair (HeroUI has no
  * purple); the seam above each row is the owner's 0.5px line.
  */
-.starci-step-card {
-    --starci-step-card-seam: 0.5px;
+/* The studio pair of the mode badge, shared by the card, the step shapes and the loop node (HeroUI has no purple). */
+.starci-step-card,
+.starci-step-shape,
+.starci-loop-node {
     --starci-graph-studio: oklch(55% 0.2 300);
     --starci-graph-studio-soft: oklch(95% 0.04 300);
     --starci-graph-studio-ink: oklch(45% 0.18 300);
+}
+
+.starci-step-card {
+    --starci-step-card-seam: 0.5px;
 
     position: relative;
     display: flex;
@@ -558,8 +565,8 @@
     min-inline-size: 0;
 }
 
-.dark .starci-step-card,
-[data-theme="dark"] .starci-step-card {
+.dark :is(.starci-step-card, .starci-step-shape, .starci-loop-node),
+[data-theme="dark"] :is(.starci-step-card, .starci-step-shape, .starci-loop-node) {
     --starci-graph-studio: oklch(72% 0.15 300);
     --starci-graph-studio-soft: oklch(31% 0.08 300);
     --starci-graph-studio-ink: oklch(84% 0.1 300);
