@@ -13,6 +13,17 @@ import type { CleanupDeps } from "./land-cleanup.js"
 import type { SlotRules } from "./slots.js"
 import { removeWorktree } from "./worktree-remove.js"
 
+// A host store of this file's own (STARCI_LOCAL_ROOT/machine.sqlite, cli/README.md "Machine-wide slots"): without it every spec process of the checkout
+// shares `<state base>/machine.sqlite`, so a lanes folder another spec remembers there (`slot_lock_folders`) and its lock files leak into this file's slots.
+const storeBefore = process.env.STARCI_LOCAL_ROOT
+const store = mkdtempSync(join(tmpdir(), "starci-cleanup-store-"))
+process.env.STARCI_LOCAL_ROOT = store
+test.after(() => {
+    if (storeBefore === undefined) delete process.env.STARCI_LOCAL_ROOT
+    else process.env.STARCI_LOCAL_ROOT = storeBefore
+    rmSync(store, { recursive: true, force: true })
+})
+
 const git = (cwd: string, ...args: string[]): string => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], { cwd, encoding: "utf8" }).trim()
 
 interface World {

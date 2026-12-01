@@ -30,6 +30,8 @@ export interface EdgeConfig {
 /** What the edge writes into its status file. */
 export interface EdgeStatus {
   listening: boolean;
+  /** The port the edge bound, once it listens: the configured one, or the one the OS gave for `listen: 0`. */
+  port?: number;
   /** The backend port the backend file names (the wanted one). */
   backend: number | null;
   /** The backend port the edge forwards to now: the wanted one once it passed, the previous one until then, null while it holds. */
@@ -125,9 +127,10 @@ export function runEdge(config: EdgeConfig): void {
   let detail = 'no backend yet';
   let title = config.title;
   let listening = false;
+  let bound: number | null = null;
   let probing = false;
   const write = (error?: string): void => {
-    const status: EdgeStatus = { listening, backend, serving, live: serving !== null && serving === backend, detail, title, at: new Date().toISOString(), ...(error === undefined ? {} : { error }) };
+    const status: EdgeStatus = { listening, ...(bound === null ? {} : { port: bound }), backend, serving, live: serving !== null && serving === backend, detail, title, at: new Date().toISOString(), ...(error === undefined ? {} : { error }) };
     const temporary = `${config.statusFile}.${process.pid}.tmp`;
     try { fs.writeFileSync(temporary, `${JSON.stringify(status)}
 `); fs.renameSync(temporary, config.statusFile); } catch { /* the next tick writes again */ }
@@ -179,7 +182,12 @@ export function runEdge(config: EdgeConfig): void {
     socket.on('error', () => { upstream.destroy(); });
   });
   server.on('error', (error: NodeJS.ErrnoException) => { listening = false; write(`${error.code ?? 'error'}: ${error.message}`); process.exit(1); });
-  server.listen({ port: config.listen, host: '::', ipv6Only: false }, () => { listening = true; write(); });
+  server.listen({ port: config.listen, host: '::', ipv6Only: false }, () => {
+    const address = server.address();
+    bound = address !== null && typeof address === 'object' ? address.port : null;
+    listening = true;
+    write();
+  });
   setInterval(() => { void tick(); }, 1000).unref();
   // The served backend is re-checked by connection only (cheap): once it stops answering the edge holds (or the wanted one is probed again).
   setInterval(() => {
