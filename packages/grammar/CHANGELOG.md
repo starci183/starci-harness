@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.27 - 2026-12-01
+
+- Changed (owner 2026-12-01, "bên trái size 16 mà bên phải size 14? phải 14 hết"): `DescriptionList` term and value are both 14 / 400 (`--grammar-text-md`); the tiers are told apart by colour alone, the term (label) `--muted`, the value `--foreground`. The compact density keeps the same two tiers. A stat strip's own roles (12 label, 24 figure) are unchanged.
+- Added (owner 2026-12-01, "đưa hết inputs sang bên trái"): `Stack measure="field"` caps the stack at 20rem (320px) and leaves it on the host's start edge, no centring: a settings field stacks its label over the control and sits at the left of the content column (`form` and `reading` still centre).
+- Docs: none. No codemod needed; a settings form that used `measure="form"` for a few fields moves to `field` to sit left.
+
 ## 0.64.26 - 2026-12-01
 
 - Changed (owner 2026-12-01, a 15-step workflow opened 6000px wide and unreadable): `LAYERED_STEP_SPACING.betweenLayers` (`density: "steps"`) is 80, not 112: a column every 276px at the least. Every edge still keeps its own track: ELK widens a layer gap until its tracks fit `edgeEdge` (20) apart.

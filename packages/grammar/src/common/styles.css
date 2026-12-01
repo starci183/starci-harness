@@ -4952,6 +4952,11 @@
         margin-inline: auto;
     }
 
+    /* A settings field: stacked label over control, left-aligned in its column and never wider than 20rem (320px); no centring. */
+    .starci-core-stack[data-grammar-measure="field"] {
+        width: min(100%, 20rem);
+    }
+
     /*
      * A measured stack that holds a grouped choice card (RadioGroup appearance="rows") stands on its host's start edge at the host's full
      * width: the card lines up with the section title, never centred under it nor capped by the form measure (0.64.24).

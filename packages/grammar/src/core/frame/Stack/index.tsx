@@ -12,8 +12,8 @@ export const GAP_CONTRACT: Readonly<Record<GapRole, string>> = Object.freeze({
 
 /** Where the children stand across the stack. Default `stretch`. */
 export type StackAlign = "stretch" | "start" | "center" | "end"
-/** A width cap, centred in the host: the reading measure or the form measure. Default `full` (the host's width). */
-export type StackMeasure = "full" | "reading" | "form"
+/** A width cap: the reading or form measure (centred in the host) or the field measure (20rem, left-aligned: a settings field stacks label over control). Default `full` (the host's width). */
+export type StackMeasure = "full" | "reading" | "form" | "field"
 
 export type StackProps = {
     readonly children: ReactNode
@@ -37,7 +37,7 @@ export const Stack = ({ children, gap, align = "stretch", measure = "full", as =
         "data-grammar-gap": gap,
         "data-grammar-align": align,
         "data-grammar-measure": measure,
-        "data-contract": measure === "full" ? GAP_CONTRACT[gap] : `${GAP_CONTRACT[gap]} MEASURE-4 MARGIN-AUTO`,
+        "data-contract": measure === "full" || measure === "field" ? GAP_CONTRACT[gap] : `${GAP_CONTRACT[gap]} MEASURE-4 MARGIN-AUTO`,
     },
     children,
 )
