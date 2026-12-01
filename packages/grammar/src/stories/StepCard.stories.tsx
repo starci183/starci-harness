@@ -356,3 +356,25 @@ export const LayeredRoutes: Story = {
     );
   },
 };
+
+/** Look at (0.64.29, option A): the start card's ways to start as equal rows with a seam, each on a 24 round tile; the manual row's soft "Mặc định" chip on the right; the add row last (dashed tile, plus, secondary words); every card's tile is 40. */
+export const StartRows: Story = {
+  render: () => (
+    <Row>
+      <div style={{ display: 'flex', boxSizing: 'border-box', inlineSize: STEP_CARD.width, blockSize: stepCardHeight(0, 4), border: '1px solid var(--border)', borderRadius: 12, background: 'var(--surface)' }}>
+        <StepCard
+          kind="trigger"
+          title="Bắt đầu khi"
+          triggers={[
+            { id: 'manual', label: 'Bấm Chạy ngay', tag: 'Mặc định' },
+            { id: 'msg', label: 'Khách nhắn tin mới' },
+            { id: 'clock', label: 'Mỗi ngày 08:00' },
+          ]}
+          addTrigger={{ label: 'Thêm trigger tự động', onPress: () => undefined }}
+        />
+      </div>
+      <Frame rows={2}><StepCard kind="branch" title="Khách đã cọc?" rows={[{ id: 'yes', label: 'Có', tone: 'main' }, { id: 'no', label: 'Không', tone: 'else' }]} renderPort={port} /></Frame>
+      <Frame><StepCard kind="end" kindLabel="Kết thúc" title="Kết thúc" /></Frame>
+    </Row>
+  ),
+};
