@@ -34,9 +34,9 @@ type Parented = TSESTree.Node & { readonly parent?: TSESTree.Node }
 /** The open slot a node stands in (`PageHeader actions`, `Page header.actions`, `Dialog footer`), or null. */
 const openSlotOf = (context: Context, node: Parented): string | null => {
   let child: Parented = node
-  let parent = node.parent as Parented | undefined
+  let parent = (node.parent ?? undefined) as Parented | undefined
   let viaActionsKey = false
-  while (parent !== undefined) {
+  while (parent != null) {
     if (parent.type === "Property" && parent.key.type === "Identifier" && parent.key.name === "actions" && parent.value === child) viaActionsKey = true
     if (parent.type === "JSXAttribute" && parent.name.type === "JSXIdentifier") {
       const opening = parent.parent as TSESTree.JSXOpeningElement
@@ -46,7 +46,7 @@ const openSlotOf = (context: Context, node: Parented): string | null => {
       if (owner === "Page" && slot === "header" && viaActionsKey) return "Page header.actions"
     }
     child = parent
-    parent = parent.parent as Parented | undefined
+    parent = (parent.parent ?? undefined) as Parented | undefined
   }
   return null
 }
