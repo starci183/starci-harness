@@ -2,7 +2,8 @@
 
 import { createElement as h, type ReactElement, type ReactNode } from "react"
 import { Icon, IconTile, Text, type IconSource } from "../../../index.js"
-import { estimateLabel, portKey, type Box, type FlowLayout, type LayoutPort, type LinkEnds, type Measure, type SizedNode } from "../layout.js"
+import { layoutLayered } from "../layered.js"
+import { estimateLabel, portKey, type FlowLayout, type LayoutPort, type LinkEnds, type Measure, type SizedNode } from "../layout.js"
 import type { GraphPosition } from "../types.js"
 import { STEP_CARD } from "../StepCard.js"
 import { CornerUpLeft } from "./glyphs.js"
@@ -22,8 +23,15 @@ export const STEP_JUMP = { width: Math.round(STEP_CARD.width * 0.68), height: 72
 /** The id prefix `splitJumps` gives a jump: `jump:<link id>`. */
 export const JUMP_PREFIX = "jump:"
 
-/** The one port of a jump: `in` at its left-mid (`WEST`), where the connector from its source's right side ends. A jump has no way out. */
-export const stepJumpPorts = (): readonly LayoutPort[] => [{ id: "in", side: "WEST", at: { x: 0, y: STEP_JUMP.height / 2 } }]
+/** The side of its source a jump stands on: `EAST` (the right, unless a forward side road leaves there) or `WEST` (the left). */
+export type JumpSide = "EAST" | "WEST"
+
+/**
+ * The one port of a jump: `in` at the middle of the side that faces its source, where its connector ends: its left-mid for a jump on its source's right
+ * (`side` `EAST`, the default), its right-mid for one on the left. A jump has no way out.
+ */
+export const stepJumpPorts = (side: JumpSide = "EAST"): readonly LayoutPort[] =>
+    side === "EAST" ? [{ id: "in", side: "WEST", at: { x: 0, y: STEP_JUMP.height / 2 } }] : [{ id: "in", side: "EAST", at: { x: STEP_JUMP.width, y: STEP_JUMP.height / 2 } }]
 
 export interface StepJumpProps {
     /** The step the road goes back to, given back by `onJump`. */
@@ -42,6 +50,8 @@ export interface StepJumpProps {
     readonly run?: "taken" | "untaken"
     /** The target is selected: the jump is tinted in the accent, so the reader sees every way back into it. */
     readonly isHighlighted?: boolean
+    /** The side of its source it stands on (`JumpPlace.side`): its port faces the source. Default `EAST`. */
+    readonly side?: JumpSide
     /** The app's handle at its port (`StepPort`, or an xyflow `Handle` with the port's id `in`). */
     readonly renderPort?: (port: LayoutPort) => ReactNode
 }
@@ -50,7 +60,7 @@ export interface StepJumpProps {
  * A jump node, drawn at `STEP_JUMP`: the card border and radius on the surface, the target's small tile and title, the bordered back button with the return
  * glyph. The whole node presses (`nodrag nopan`, so a press never drags the canvas); the button is the keyboard's stop.
  */
-export const StepJump = ({ targetId, title, icon, times, backLabel, onJump, run, isHighlighted, renderPort }: StepJumpProps): ReactElement => {
+export const StepJump = ({ targetId, title, icon, times, backLabel, onJump, run, isHighlighted, side, renderPort }: StepJumpProps): ReactElement => {
     const jump = onJump === undefined ? undefined : (): void => onJump(targetId)
     const words = times === undefined || times === "" ? title : `${title} · ${times}`
     return h(
@@ -76,7 +86,7 @@ export const StepJump = ({ targetId, title, icon, times, backLabel, onJump, run,
             h("span", { className: "starci-step-jump-glyph", "aria-hidden": true }, h(Icon, { source: CornerUpLeft, usage: "text" })),
             h(Text, { role: "label.field", overflow: "truncate" }, backLabel),
         ),
-        renderPort === undefined ? null : stepJumpPorts().map((port) => h("span", { key: port.id, className: "starci-step-shape-port", style: { insetInlineStart: port.at?.x, insetBlockStart: port.at?.y } }, renderPort(port))),
+        renderPort === undefined ? null : stepJumpPorts(side).map((port) => h("span", { key: port.id, className: "starci-step-shape-port", style: { insetInlineStart: port.at?.x, insetBlockStart: port.at?.y } }, renderPort(port))),
     )
 }
 
@@ -87,20 +97,19 @@ export interface StepJumpNode<L extends LinkEnds = LinkEnds> {
     readonly link: L
     /** Its place among the jumps of its source, top to bottom (0 for the first). */
     readonly index: number
+    /** The side of its source it stands on: `WEST` when a forward side road leaves the source's right side, else `EAST`. */
+    readonly side: JumpSide
 }
 
 export interface SplitJumpsOptions<L extends LinkEnds> {
-    /**
-     * Which links go back to an earlier step. Left out: a link flagged `back` (`LinkEnds.back`), or one the walk from the starts (the nodes no link
-     * enters, in the order given) meets as a back edge (its target is still open on the walk: an ancestor of its source).
-     */
+    /** Which links go back to an earlier step: `layoutSteps` passes the edges its first layout turned (MODEL_ORDER cycle breaking). Left out, the links flagged `back`. */
     readonly isBack?: (link: L) => boolean
     /** Measures a connector's words, so the connector is long enough to hold their pill (default `estimateLabel`; a canvas passes `measureLabel`). */
     readonly measure?: Measure
 }
 
 export interface SplitJumps<L extends LinkEnds> {
-    /** The nodes, each source of a jump with the `aside` its jumps and their connectors need beside its right side. No node is added. */
+    /** The nodes, each source of a jump with the `aside` its jumps and their connectors need on its jump side. No node is added. */
     readonly nodes: readonly SizedNode[]
     /** The links without the back links: the layout never sees a road back. */
     readonly links: readonly L[]
@@ -108,55 +117,40 @@ export interface SplitJumps<L extends LinkEnds> {
     readonly jumps: readonly StepJumpNode<L>[]
 }
 
-/** The back links a walk from the starts meets: a link into a node still open on the walk (depth first, links in the order given). */
-const walkBack = <L extends LinkEnds>(nodes: readonly SizedNode[], links: readonly L[]): ReadonlySet<L> => {
-    const out = new Map<string, L[]>()
-    for (const link of links) out.set(link.source, [...(out.get(link.source) ?? []), link])
-    const entered = new Set(links.map((link) => link.target))
-    const state = new Map<string, "open" | "done">()
-    const back = new Set<L>()
-    const visit = (id: string): void => {
-        state.set(id, "open")
-        for (const link of out.get(id) ?? []) {
-            const seen = state.get(link.target)
-            if (seen === "open") back.add(link)
-            else if (seen === undefined) visit(link.target)
-        }
-        state.set(id, "done")
-    }
-    // The starts first, then any node a cycle alone reaches, so every link is met once.
-    for (const node of [...nodes.filter((item) => !entered.has(item.id)), ...nodes]) if (!state.has(node.id)) visit(node.id)
-    return back
-}
-
 /** The pill of a connector's words (`StepWire`'s: the measured words less the measure's padding, plus 8 each side) and 8 clear on each side of it. */
 const connectorOf = (label: string | undefined, measure: Measure): number =>
     label === undefined || label === "" ? STEP_JUMP.connector : Math.max(STEP_JUMP.connector, measure(label).width - 20 + 16 + 16)
 
 /**
- * Takes a step graph's back links out before `layoutLayered` (owner 2026-12-02, final): each back link (`options.isBack`, else its `back` flag or the
- * walk's back edge) leaves the links, and its source gets an `aside` beside its right side for its jumps (stacked `STEP_JUMP.gap` apart) and the longest
- * of their connectors. The source keeps its column and its ports, so the main road stays one straight column; `placeJumps` reads the laid-out asides.
- * Pure: the given arrays are not changed. A NodeLoop is no back link (a loop is one compact node), so a step graph that has one keeps it.
+ * Takes a step graph's back links out (owner 2026-12-02, final): each back link (`options.isBack`, else its `back` flag) leaves the links, and its source
+ * gets an `aside` for its jumps (stacked `STEP_JUMP.gap` apart) and the longest of their connectors, on its right side unless a forward side road leaves
+ * there (a wait's timeout, an if's no), then on its left. The source keeps its column and its ports; `placeJumps` reads the asides ELK laid out. Pure.
+ * A NodeLoop is no back link (a loop is one compact node). `layoutSteps` runs it with the go-backs its first layout found.
  */
 export const splitJumps = <L extends LinkEnds>(nodes: readonly SizedNode[], links: readonly L[], options: SplitJumpsOptions<L> = {}): SplitJumps<L> => {
-    const walked = options.isBack === undefined ? walkBack(nodes, links) : undefined
-    const isBack = options.isBack ?? ((link: L): boolean => link.back === true || walked?.has(link) === true)
+    const isBack = options.isBack ?? ((link: L): boolean => link.back === true)
     const measure = options.measure ?? estimateLabel
+    const byId = new Map(nodes.map((node) => [node.id, node] as const))
+    const backs = links.filter((link) => link.source !== link.target && isBack(link))
+    const kept = links.filter((link) => !backs.includes(link))
+    // A source whose right side a forward road leaves takes its jumps on its left.
+    const sideOf = (source: string): JumpSide => {
+        const ports = byId.get(source)?.ports ?? []
+        const east = new Set(ports.filter((port) => port.side === "EAST").map((port) => port.id))
+        return kept.some((link) => link.source === source && link.sourcePort !== undefined && east.has(link.sourcePort)) ? "WEST" : "EAST"
+    }
     const jumps: StepJumpNode<L>[] = []
-    const asides = new Map<string, { count: number; connector: number }>()
-    const kept = links.filter((link, index) => {
-        if (!isBack(link)) return true
-        const room = asides.get(link.source) ?? { count: 0, connector: STEP_JUMP.connector }
-        jumps.push({ id: `${JUMP_PREFIX}${link.id ?? `e${String(index)}`}`, targetId: link.target, link, index: room.count })
-        asides.set(link.source, { count: room.count + 1, connector: Math.max(room.connector, connectorOf(link.label, measure)) })
-        return false
-    })
+    const asides = new Map<string, { count: number; connector: number; side: JumpSide }>()
+    for (const link of backs) {
+        const index = links.indexOf(link)
+        const room = asides.get(link.source) ?? { count: 0, connector: STEP_JUMP.connector, side: sideOf(link.source) }
+        jumps.push({ id: `${JUMP_PREFIX}${link.id ?? `e${String(index)}`}`, targetId: link.target, link, index: room.count, side: room.side })
+        asides.set(link.source, { count: room.count + 1, connector: Math.max(room.connector, connectorOf(link.label, measure)), side: room.side })
+    }
     const sized = nodes.map((node): SizedNode => {
         const room = asides.get(node.id)
         if (room === undefined) return node
-        const aside: Box = { width: room.connector + STEP_JUMP.width, height: room.count * STEP_JUMP.height + (room.count - 1) * STEP_JUMP.gap }
-        return { ...node, aside }
+        return { ...node, aside: { width: room.connector + STEP_JUMP.width, height: room.count * STEP_JUMP.height + (room.count - 1) * STEP_JUMP.gap, side: room.side } }
     })
     return { nodes: sized, links: kept, jumps }
 }
@@ -180,35 +174,84 @@ const cornerOf = (nodes: readonly SizedNode[], layout: FlowLayout, id: string): 
     return { x, y }
 }
 
-/** Where a jump's connector leaves its source: the right side, at the link's own port when it stands there, else at the mid-height (canvas frame). */
-const exitOf = <L extends LinkEnds>(split: SplitJumps<L>, layout: FlowLayout, link: L): GraphPosition | undefined => {
+/** Where a jump's connector leaves its source: its jump side, at the link's own port when it stands on that side, else at the mid-height (canvas frame). */
+const exitOf = <L extends LinkEnds>(split: SplitJumps<L>, layout: FlowLayout, jump: StepJumpNode<L>): GraphPosition | undefined => {
+    const { link } = jump
     const box = layout.boxes[link.source]
     const node = split.nodes.find((item) => item.id === link.source)
     if (box === undefined || node === undefined) return undefined
     const corner = cornerOf(split.nodes, layout, node.id)
     const port = link.sourcePort === undefined ? undefined : node.ports?.find((item) => item.id === link.sourcePort)
-    const at = port?.side === "EAST" ? (layout.ports[portKey(node.id, port.id)] ?? port.at) : undefined
-    return { x: corner.x + box.width, y: Math.round(corner.y + (at?.y ?? box.height / 2)) }
+    const at = port?.side === jump.side ? (layout.ports[portKey(node.id, port.id)] ?? port.at) : undefined
+    return { x: jump.side === "EAST" ? corner.x + box.width : corner.x, y: Math.round(corner.y + (at?.y ?? box.height / 2)) }
 }
 
 /**
- * Where each jump stands once `layoutLayered` laid out `split.nodes` and `split.links`: right-aligned in its source's aside. A source's lone jump stands
- * level with its connector's start (the link's own port on the source's right side, else the mid-height), so the connector is one straight run; several
- * stack in order down the aside and their connectors step half way. Draw the connector with `StepWire` (its words the link's `label`) and the jump with
- * `StepJump` at `position`.
+ * Where each jump stands once `layoutLayered` laid out `split.nodes` and `split.links`: in its source's aside, where ELK put it (an outside node label: ELK
+ * reserved the room, so no node, edge or label is in it), against the aside's far end. A source's lone jump stands level with its connector's start, so the
+ * connector is one straight run; several stack down the aside and their connectors step half way. Draw the connector with `StepWire` (its words the
+ * link's `label`) and the jump with `StepJump` at `position`, its `side`.
  */
 export const placeJumps = <L extends LinkEnds>(split: SplitJumps<L>, layout: FlowLayout): readonly JumpPlace<L>[] => {
     const counts = new Map<string, number>()
     for (const jump of split.jumps) counts.set(jump.link.source, (counts.get(jump.link.source) ?? 0) + 1)
     return split.jumps.flatMap((jump): JumpPlace<L>[] => {
         const room = layout.asides?.[jump.link.source]
-        const from = exitOf(split, layout, jump.link)
+        const from = exitOf(split, layout, jump)
         if (room === undefined || from === undefined) return []
         const top = counts.get(jump.link.source) === 1 ? from.y - STEP_JUMP.height / 2 : room.y + jump.index * (STEP_JUMP.height + STEP_JUMP.gap)
-        const position = { x: room.x + room.width - STEP_JUMP.width, y: Math.round(top) }
-        const to = { x: position.x, y: position.y + STEP_JUMP.height / 2 }
+        const position = { x: jump.side === "EAST" ? room.x + room.width - STEP_JUMP.width : room.x, y: Math.round(top) }
+        const to = { x: jump.side === "EAST" ? position.x : position.x + STEP_JUMP.width, y: position.y + STEP_JUMP.height / 2 }
         const middle = Math.round((from.x + to.x) / 2)
         const points = from.y === to.y ? [from, to] : [from, { x: middle, y: from.y }, { x: middle, y: to.y }, to]
         return [{ ...jump, position, points }]
     })
+}
+
+/** A step graph laid out with its go-backs (`layoutSteps`): the layout of the graph without them, the split it was laid out from, and each jump's place. */
+export interface StepsLaid<L extends LinkEnds> {
+    readonly layout: FlowLayout
+    readonly split: SplitJumps<L>
+    readonly jumps: readonly JumpPlace<L>[]
+}
+
+/**
+ * THE LAYOUT OF A STEP GRAPH WITH ITS GO-BACKS (owner 2026-12-02, final: "fix the algorithm at its root"), top-down in the step density. The LAYOUT decides
+ * what goes back, never a separate walk: a first ELK run over every link breaks the cycles by the declared order of the steps (MODEL_ORDER, the nodes in
+ * the order given) and every link whose target then stands above its source (its middle higher) and that closes a cycle is a go-back. Those leave the graph (`splitJumps`), each
+ * source keeps room for its jumps beside it, and a second run lays out what remains: a graph with no cycle, so no edge goes up, every edge into a step meets
+ * its one in-port in one trunk (mergeEdges), every word is an inline ELK label and every jump stands in room ELK reserved. One run when nothing goes back.
+ */
+export const layoutSteps = async <L extends LinkEnds>(nodes: readonly SizedNode[], links: readonly L[], options: { readonly measure?: Measure } = {}): Promise<StepsLaid<L>> => {
+    const settings = { direction: "TB", density: "steps", ...(options.measure === undefined ? {} : { measure: options.measure }) } as const
+    const first = await layoutLayered(nodes, links, { ...settings, cycles: "MODEL_ORDER" })
+    // A road back closes a cycle: its target leads on to its source. An edge MODEL_ORDER turned that closes none (a road into an end declared early) stays
+    // a forward road, which the second run (cycles DEPTH_FIRST, on a graph with no cycle left) never turns.
+    const next = new Map<string, string[]>()
+    for (const link of links) next.set(link.source, [...(next.get(link.source) ?? []), link.target])
+    const leadsTo = (from: string, to: string): boolean => {
+        const seen = new Set<string>()
+        const stack = [from]
+        for (let at = stack.pop(); at !== undefined; at = stack.pop()) {
+            if (at === to) return true
+            if (seen.has(at)) continue
+            seen.add(at)
+            stack.push(...(next.get(at) ?? []))
+        }
+        return false
+    }
+    const middle = (id: string): number | undefined => {
+        const box = first.boxes[id]
+        return box === undefined ? undefined : cornerOf(nodes, first, id).y + box.height / 2
+    }
+    const upward = links.filter((link) => {
+        const from = middle(link.source)
+        const to = middle(link.target)
+        return link.source !== link.target && from !== undefined && to !== undefined && to < from
+    })
+    const back = new Set(upward.filter((link) => leadsTo(link.target, link.source)))
+    const split = splitJumps(nodes, links, { isBack: (link) => back.has(link), ...(options.measure === undefined ? {} : { measure: options.measure }) })
+    // The first run stands only when nothing in it went up; else the graph without its roads back is laid out again, with no cycle to turn.
+    const layout = upward.length === 0 ? first : await layoutLayered(split.nodes, split.links, settings)
+    return { layout, split, jumps: placeJumps(split, layout) }
 }

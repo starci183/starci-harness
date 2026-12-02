@@ -39,6 +39,16 @@ export interface StepWireProps {
     readonly road?: "timeout"
     /** The case's or branch's words, the app's ("Khách VIP", "quá hạn"), in a pill centred on the line; on a taken wire bold after a check. */
     readonly label?: string
+    /**
+     * The middle of the words' box where the layout put it (an inline ELK label, `Route.label`): the pill is centred there, in the room ELK reserved for it.
+     * Left out, the pill stands on the middle of the first segment long enough to hold it.
+     */
+    readonly labelAt?: Point
+    /**
+     * `false`: the wire joins a trunk (`Route.end` `join`, a step graph's edges into one in-port) and draws no V of its own; the trunk's first wire
+     * carries the one arrow. Default `true`.
+     */
+    readonly arrow?: boolean
     /** The wire's id (the app's edge id), given back by `onInsert`. */
     readonly id?: string
     /** The edit view: the "+" insert button at the middle of the line. Left out, read-only: no button. */
@@ -108,14 +118,14 @@ const placesOf = (points: readonly Point[], pill: { readonly width: number; read
  * whose point touches the target's border. The line stops where the V's stroke starts, so the two never overlap into a blob. Its words are a pill on the
  * line; an editable wire adds its "+" insert button.
  */
-export const StepWire = ({ points, tone, run, road, label, id, editable, onInsert, insertLabel, className }: StepWireProps): ReactElement | null => {
+export const StepWire = ({ points, tone, run, road, label, labelAt, arrow = true, id, editable, onInsert, insertLabel, className }: StepWireProps): ReactElement | null => {
     const first = points[0]
     const end = points[points.length - 1]
     const before = [...points].reverse().find((point) => end !== undefined && (point.x !== end.x || point.y !== end.y))
     if (first === undefined || end === undefined || before === undefined) return null
     const dir = { x: Math.sign(end.x - before.x), y: Math.sign(end.y - before.y) }
     // The V's point sits half its stroke short of the border, so the drawn point (a round join) touches it; the line ends there too.
-    const inset = WIRE.width / 2
+    const inset = arrow ? WIRE.width / 2 : 0
     const tip = { x: end.x - dir.x * inset, y: end.y - dir.y * inset }
     const line = [...points.slice(0, -1), tip].map((point) => [point.x, point.y] as const)
     // Every wire is solid; only a road the run did not take is dashed. The stroke stays the stylesheet's (`--starci-graph-wire-stroke`): the line colour or the run's.
@@ -135,12 +145,14 @@ export const StepWire = ({ points, tone, run, road, label, id, editable, onInser
         { className: className === undefined ? "starci-graph-wire" : `starci-graph-wire ${className}`, "data-tone": tone, "data-run": run, "data-road": road, "data-wire": id },
         h("path", { className: "starci-graph-wire-line", d: roundedPath(line, WIRE.corner), ...(style === undefined ? {} : { style }) }),
         h("circle", { className: "starci-graph-wire-dot", cx: first.x, cy: first.y, r: WIRE.dot }),
-        h(
-            "g",
-            { transform: `translate(${String(tip.x)} ${String(tip.y)}) rotate(${String(angle)})` },
-            h("path", { className: "starci-graph-wire-arrow", d: `M${String(-WIRE.arrow)} ${String(-WIRE.arrow / 2)}L0 0L${String(-WIRE.arrow)} ${String(WIRE.arrow / 2)}` }),
-        ),
-        words === null || size === undefined || places.pill === undefined ? null : wirePill(words, taken, size, places.pill),
+        arrow
+            ? h(
+                  "g",
+                  { transform: `translate(${String(tip.x)} ${String(tip.y)}) rotate(${String(angle)})` },
+                  h("path", { className: "starci-graph-wire-arrow", d: `M${String(-WIRE.arrow)} ${String(-WIRE.arrow / 2)}L0 0L${String(-WIRE.arrow)} ${String(WIRE.arrow / 2)}` }),
+              )
+            : null,
+        words === null || size === undefined || (labelAt ?? places.pill) === undefined ? null : wirePill(words, taken, size, labelAt ?? places.pill ?? first),
         !canInsert || places.insert === undefined
             ? null
             : h(

@@ -46,10 +46,11 @@ export interface SizedNode {
     /** The room a container keeps round its children (its header on top, its note at the bottom). */
     readonly insets?: Insets
     /**
-     * Room `layoutLayered` keeps beside the node's right side, centred on its mid-height (an ELK outside node label: the node keeps its place and its
-     * ports, its neighbours of the layer move aside); the layout gives it back in `FlowLayout.asides`. A step graph's jumps stand there (`splitJumps`).
+     * Room `layoutLayered` keeps beside one side of the node (`side`: `EAST` the right, the default; `WEST` the left), centred on its mid-height: an ELK
+     * outside node label, so ELK reserves it in the node's margin, the node keeps its place and its ports, and no other node, edge or label enters it; the
+     * layout gives it back where ELK put it in `FlowLayout.asides`. A step graph's jumps stand there (`layoutSteps`).
      */
-    readonly aside?: Box
+    readonly aside?: Box & { readonly side?: "EAST" | "WEST" }
 }
 
 export interface LinkEnds {
@@ -125,6 +126,11 @@ export const portKey = (node: string, port: string): string => `${node}::port::$
 
 export interface LayoutSettings {
     readonly direction?: GraphDirection
+    /**
+     * How `layoutLayered` breaks cycles: `DEPTH_FIRST` (default) turns an edge only where it closes a cycle; `MODEL_ORDER` turns every edge into a node
+     * given before its source (the nodes' order), the first run of `layoutSteps`.
+     */
+    readonly cycles?: "MODEL_ORDER" | "DEPTH_FIRST"
     /** `wrap` (default): islands side by side in rows up to `width`; `stack`: one column. */
     readonly islands?: "wrap" | "stack"
     readonly width?: number
