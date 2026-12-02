@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.53 - 2026-12-03
+
+- Changed (look bug, owner 2026-12-03: the Kết nối tiles cut "Meta (..." and "Zalo O..."): a tile's `status` stands on its OWN line under the name, not beside it: a tone dot and muted words (`StatusDotMark` and a muted label, no chip), one line, truncating. The name takes the full width of the tile and truncates only when truly longer. A byline and the badges move one line down under the status.
+
 ## 0.64.52 - 2026-12-02
 
 - Changed (the one row's block padding, owner 2026-12-02): `--grammar-nav-item-padding-block` is 4 (it was 0 in 0.64.49), so a row of two or more lines keeps 4 against its dividers. A one-line row stays exactly 40, with or without its "...": the row's actions group (`RowMore`, a command, a row `control`) takes the 4 back with `margin-block: -4px` (new token `--grammar-nav-item-action-margin-block`), in the shared row rule, not per part.

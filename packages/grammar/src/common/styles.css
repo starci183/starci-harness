@@ -2844,28 +2844,34 @@
     .starci-core-tile[data-grammar-tile-media="false"]:has(> .starci-core-tile-mark) > .starci-core-tile-foot { grid-column: 1 / -1; margin-block-start: var(--grammar-inline-gap); }
 
     /*
-     * 0.64.47: a tile's `status` stands at the TOP END of its first line as a dot and words (one line, truncating), in a third column that exists only when the tile has one.
-     * The name takes the rest of the line and truncates with an ellipsis, never wrapping onto more lines.
+     * 0.64.53: a tile's `status` stands on its OWN line under the name (owner 2026-12-02: the chip beside the name cut "Meta (..." and "Zalo O..."): a tone dot and muted words,
+     * one line, truncating. The name takes the whole width of its line and truncates only when it is truly longer than the tile. The mark spans the name and the status lines.
      */
-    .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-status="true"]:has(> .starci-core-tile-mark) { grid-template-columns: auto minmax(0, 1fr) auto; }
     .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-status="true"]:has(> .starci-core-tile-mark) > .starci-core-tile-copy > .starci-core-tile-status {
-        grid-column: 3;
-        grid-row: 1;
+        grid-column: 2;
+        grid-row: 2;
         align-self: start;
-        justify-self: end;
+    }
+    .starci-core-tile-status {
+        display: inline-flex;
+        align-items: center;
+        column-gap: var(--grammar-identity-gap);
         min-width: 0;
         max-inline-size: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        color: var(--muted);
+        font-size: var(--grammar-text-sm);
+        line-height: var(--grammar-leading-sm);
     }
+    .starci-core-tile-status-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .starci-core-tile[data-grammar-tile-status="true"] > .starci-core-tile-copy > :is(.starci-core-label, h1, h2, h3, h4, h5, h6) {
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
-    .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-status="true"]:has(> .starci-core-tile-mark) > .starci-core-tile-copy > .starci-core-tile-byline { grid-column: 2 / -1; }
+    .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-status="true"]:has(> .starci-core-tile-mark) > .starci-core-tile-copy > .starci-core-tile-byline { grid-column: 2; grid-row: 3; }
+    .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-status="true"]:has(> .starci-core-tile-mark) > .starci-core-tile-copy > .starci-core-tile-badges { grid-row: 3; }
+    .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-status="true"]:has(> .starci-core-tile-mark) > .starci-core-tile-copy > .starci-core-tile-byline ~ .starci-core-tile-badges { grid-row: 4; }
 
     /* The byline: a muted small line under the name, beside the mark; the status chips stand under it. */
     .starci-core-tile-byline { min-width: 0; color: var(--muted); font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); overflow-wrap: anywhere; }

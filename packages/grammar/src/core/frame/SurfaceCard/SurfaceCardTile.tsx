@@ -11,6 +11,7 @@ import type { BadgeData, ItemAction, TileData, TileMark, TilePoster } from "../.
 import { tileClassName } from "./classNames.js"
 import { AgentName } from "../../leaf/AgentName/index.js"
 import { TablerDots } from "../../leaf/Icon/tabler.js"
+import { StatusDotMark } from "../../leaf/StatusDot/index.js"
 
 /** A tile poster names its frame by shape; the picture claims that shape as a ratio. */
 const POSTER_RATIO = { square: "1:1", landscape: "4:3", portrait: "3:4" } as const
@@ -63,7 +64,9 @@ export const SurfaceCardTile = ({ data, headingId, headingLevel, isLoading, isDi
                 : <AgentName isAgent name={<Label as={`h${headingLevel}`} id={headingId}>{data.name}</Label>} {...(data.agentLabel === undefined ? {} : { agentLabel: data.agentLabel })} />}
             {data.status === undefined ? null : (
                 <span className="starci-core-tile-status" data-grammar-tile-status-mark="true" data-contract="GAP-1 FONT-2">
-                    <TileBadge badge={{ label: data.status.label, tone: data.status.tone ?? "neutral", isDot: true }} isLoading={isLoading} />
+                    {isLoading
+                        ? <SkeletonPlaceholder>{data.status.label}</SkeletonPlaceholder>
+                        : <><StatusDotMark tone={data.status.tone === undefined || data.status.tone === "muted" ? "neutral" : data.status.tone} /><span className="starci-core-tile-status-label">{data.status.label}</span></>}
                 </span>
             )}
             {data.byline === undefined ? null : (
