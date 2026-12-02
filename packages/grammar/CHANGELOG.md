@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.35 - 2026-12-02
+
+- Fixed (`Avatar kind="logo"`): a logo with its image is the full image in the size box (`object-fit: contain`): no circle clip, border, ring, shadow or tile ground, so a wide wordmark or a transparent PNG shows whole; with no image it falls back to the initials on the round plate. Story `Frames/Cards, lists and marks` `PlainLogos` (square, wide wordmark, transparent, missing).
+
 ## 0.64.34 - 2026-12-02
 
 - Changed (`StepCard`, `StepShape`, `LoopNode`): the run status is a bordered pill seated on the top edge (1px border and words in the state's colour, the surface ground), the head 4px clear of it; the card frame, a shape's outline and a loop's border take the same state colour (done green, error red, running info, waiting warning), a step not reached yet a dashed grey edge (`stepCardFrame(status)` for a canvas's own frame). Every description sits in the title's column, muted at the caption size, wraps and clamps to two lines; a mode chip has its own footer row 8px under it, at the end. Sizes from the words: `stepCardHeight(rows, text?)` (was `(rows, triggers, text)`), `stepCardBox`, `stepCardPorts`, `stepShapeSize(shape, text?)`, `stepShapePorts(shape, text?)`, `STEP_PILL`, `StepShapeText`.
