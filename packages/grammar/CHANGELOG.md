@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.52 - 2026-12-02
+
+- Changed (the one row's block padding, owner 2026-12-02): `--grammar-nav-item-padding-block` is 4 (it was 0 in 0.64.49), so a row of two or more lines keeps 4 against its dividers. A one-line row stays exactly 40, with or without its "...": the row's actions group (`RowMore`, a command, a row `control`) takes the 4 back with `margin-block: -4px` (new token `--grammar-nav-item-action-margin-block`), in the shared row rule, not per part.
+- Docs: contract.yaml `DNA-COMMON-LIST-ROW-PADDING-DIVIDER`, ui/presentation.md list rows; story `Surfaces/One row size` gains a three-line row. The hfs screen checklist (`screen-yaml.mts`) states the one control size with no sm exception.
+
 ## 0.64.51 - 2026-12-02
 
 - Added (the fourth Button look, owner 2026-12-02 "icon as link"): `ButtonVariant` is `primary | border | danger | link`, shared by `Button` and `IconButton`. `link` is the vendor `ghost` (`BUTTON_VENDOR_VARIANT.link`) repainted by Grammar: transparent border and background, no shadow, muted ink, a pointer; on hover the foreground ink and the hover tint; on keyboard focus the foreground ink and the focus ring; while pressed, active (`isActive`, `aria-pressed`) or holding its open menu the accent ink. The same 40 box as every control (DNA-COMMON-ONE-CONTROL-SIZE). It is for icon-only actions and for a secondary action beside a primary; one primary per view still holds, and text navigation stays a `Link`.

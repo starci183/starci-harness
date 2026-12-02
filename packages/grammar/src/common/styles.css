@@ -79,8 +79,13 @@
          * the ghost "..." (`RowMore`), is the one control size too (`--grammar-nav-item-action`, 40), so it fills the row's height and never bulges it.
          */
         --grammar-nav-item-height: var(--starci-core-control-min-size);
-        /* The block padding of a row: the room left around the 40 action in the 40 row (0); a one-line row is the 40 by its min height, a taller row grows. */
-        --grammar-nav-item-padding-block: calc((var(--grammar-nav-item-height) - var(--grammar-nav-item-action)) / 2);
+        /*
+         * The block padding of a row (0.64.52, owner 2026-12-02): 4, so a row of two or more lines keeps 4 against its dividers. A one-line row is still
+         * exactly 40 (its min height), with or without its "...": a 40 row action or control pulls itself back over the padding by the same 4
+         * (`--grammar-nav-item-action-margin-block`, THE ONE ROW below), so it never lifts the row to 48.
+         */
+        --grammar-nav-item-padding-block: 0.25rem;
+        --grammar-nav-item-action-margin-block: calc(-1 * var(--grammar-nav-item-padding-block));
         --grammar-nav-item-padding-inline: var(--grammar-inset-nested);
         --grammar-nav-item-gap: var(--grammar-inline-gap);
         --grammar-nav-item-radius: var(--grammar-radius-md);
@@ -2250,7 +2255,10 @@
      * detail take their own lines. A surface wider than 28rem lays it out as leading | copy | actions.
      */
     .starci-core-list-row {
-        /* THE ONE ROW (0.64.48): at least the nav item's height (40, the one control size since 0.64.49), its content centred in it; a row with more (a description, badges, a 40 tile) grows. */
+        /*
+         * THE ONE ROW (0.64.48): at least the nav item's height (40, the one control size since 0.64.49), its content centred in it, 4 of block padding
+         * (0.64.52); a row with more (a description, badges, a 40 tile) grows and keeps the 4 against its dividers.
+         */
         box-sizing: border-box;
         min-block-size: var(--grammar-nav-item-height);
         flex-wrap: wrap;
@@ -2258,6 +2266,14 @@
         align-content: center;
         column-gap: var(--grammar-nav-item-gap);
         row-gap: var(--grammar-nav-item-gap);
+    }
+
+    /*
+     * A row's 40 actions (the "..." `RowMore`, a command, a row `control`, all in the actions group) take back the row's block padding, so a one-line row
+     * stays exactly 40 (0.64.52); in a taller row they stay centred and the copy keeps its 4 against the dividers.
+     */
+    .starci-core-list-row > .starci-core-list-row-actions {
+        margin-block: var(--grammar-nav-item-action-margin-block);
     }
 
     .starci-core-list-row-leading {
