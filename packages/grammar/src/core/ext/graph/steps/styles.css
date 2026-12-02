@@ -15,9 +15,11 @@
     min-inline-size: 0;
 }
 
-/* A triggers pill's lower half stands below a shape's frame (`--starci-shape-below`, set by the shape): the words centre in the frame only. */
+/* A triggers pill's lower half stands below a shape's frame (`--starci-shape-below`, 0 by default, set inline by a shape with a pill): the words centre in the frame only. */
 .starci-step-shape {
-    padding-block-end: var(--starci-shape-below, 0px);
+    --starci-shape-below: 0px;
+
+    padding-block-end: var(--starci-shape-below);
 }
 
 /*
@@ -81,7 +83,7 @@
     position: absolute;
     inset: 0;
     inline-size: 100%;
-    block-size: calc(100% - var(--starci-shape-below, 0px));
+    block-size: calc(100% - var(--starci-shape-below));
     overflow: visible;
     pointer-events: none;
 }
@@ -636,7 +638,7 @@ button.starci-step-triggers:focus-visible {
  * wire leaves.
  */
 .starci-step-shape .starci-step-triggers {
-    inset-block-end: var(--starci-shape-below, 0px);
+    inset-block-end: var(--starci-shape-below);
 }
 
 .starci-step-shape[data-shape="switch"] .starci-step-triggers {
