@@ -20,6 +20,11 @@ import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
  * There is no quiet, ghost, tertiary, secondary or soft-danger look. A text link is a `Link`, never a Button.
  */
 export type ButtonVariant = "primary" | "border" | "danger"
+/**
+ * ONE control size (0.64.49, owner 2026-12-02: "button cũng thế, k có button nhỏ hơn"; law DNA-COMMON-ONE-CONTROL-SIZE): `md` is the one
+ * height, 40, wherever the button stands (a page head, a toolbar, a card, a row, a drawer, a phone); `lg` (48) is the landing hero step.
+ * `sm` is DEPRECATED and kept only so no app breaks: it renders exactly as `md`. Drop it from the call site.
+ */
 export type ButtonSize = "sm" | "md" | "lg"
 export type ButtonType = "button" | "submit" | "reset"
 export type ButtonWidth = "content" | "fill" | "fill-narrow" | "wrap"
@@ -48,6 +53,7 @@ export type ButtonLook =
 type ButtonBase = {
     /** The visible action label. It remains present while the action is pending. */
     readonly children: string
+    /** `md` (default) is the one control size, 40; `lg` the landing hero step. `sm` is deprecated and renders as `md` (DNA-COMMON-ONE-CONTROL-SIZE). */
     readonly size?: ButtonSize
     /** Explanatory content after the label (a count, a shortcut). Never an arrow: an arrow is `endArrow` (lint `button-arrow`). */
     readonly endContent?: ReactNode
@@ -96,7 +102,7 @@ type ButtonBase = {
  * action) is text only, and the types refuse a start icon on it. A Button that LEADS somewhere ends with
  * Grammar's arrow (`endArrow`); the arrow is not an icon under this rule, so any look may use it, but a Button never carries the
  * arrow and a start icon together. `IconButton` (icon only, named by its label) is unaffected.
- * A `sm` Button is text only at every look (owner, 2026-11-09): the types refuse a start icon at `size="sm"`.
+ * The types still refuse a start icon at the deprecated `size="sm"` (owner, 2026-11-09), which renders as `md` (0.64.49).
  * Both glyphs take the same inline gap (8) and the control's glyph padding on their side.
  */
 type ButtonText = {
@@ -172,7 +178,8 @@ type CommandButton = {
  */
 export type ButtonProps = ButtonBase & ButtonLook & ButtonIcons & (DestinationButton | CommandButton)
 
-const SIZES = { sm: "sm", md: "md", lg: "lg" } as const
+/** The step each size draws at: the deprecated `sm` is the one control size, `md` (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE). */
+const SIZES = { sm: "md", md: "md", lg: "lg" } as const
 const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base({
     className: "select-none text-transparent",
 })
@@ -244,7 +251,7 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
     const variant: ButtonVariant = props.variant ?? "border"
     const tone = props.ground === undefined && props.variant === "primary" ? props.tone : undefined
     const toneAttr = tone === undefined ? {} : { "data-grammar-button-tone": tone }
-    const startContent = givenStart ?? (startBrand !== undefined && size !== "sm" ? <BrandMark name={startBrand} /> : startGlyph === undefined ? undefined : <Icon source={glyphSource(startGlyph)} usage="control" />)
+    const startContent = givenStart ?? (startBrand !== undefined ? <BrandMark name={startBrand} /> : startGlyph === undefined ? undefined : <Icon source={glyphSource(startGlyph)} usage="control" />)
     const endContent = givenEnd ?? (endArrow ? <span className="starci-core-button-arrow" data-grammar-button-arrow="true"><Icon source={glyphSource("arrow-end")} usage="control" /></span> : undefined)
     const unavailable = isDisabled || isPending || isLoading
     // The side a glyph stands on takes the control's glyph padding (one step less): the glyph carries its own room.
@@ -269,7 +276,7 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
                 data-grammar-variant={variant}
                 {...(props.ground === undefined ? {} : { "data-grammar-button-ground": props.ground })}
                 {...toneAttr}
-                data-size={size}
+                data-size={SIZES[size]}
                 {...glyphSides}
                 data-element={unavailable ? "span" : "a"}
                 data-loading={isLoading ? "true" : "false"}
@@ -300,7 +307,7 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
             data-grammar-variant={variant}
             {...(props.ground === undefined ? {} : { "data-grammar-button-ground": props.ground })}
             {...toneAttr}
-            data-size={size}
+            data-size={SIZES[size]}
             {...glyphSides}
             data-element="button"
             data-loading={isLoading ? "true" : "false"}

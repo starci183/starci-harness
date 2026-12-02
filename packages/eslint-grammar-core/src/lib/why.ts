@@ -45,7 +45,12 @@ export const why: Record<string, WhyEntry> = {
   "section-head-action": {
     code: "FE_SECTION_HEAD_ACTION",
     en: "The `Section` head `action` in `<file>` holds a Button that is not a border small text Button, or more than one command.",
-    fix: "A section's head is one row: the label and an optional count chip at the start, at most ONE thing at the end: a `Link variant=\"head\"` (the label then an arrow that slides on hover), an info `IconButton`, or a text `Button size=\"sm\"` in the border look (no icon, never the primary).",
+    fix: "A section's head is one row: the label and an optional count chip at the start, at most ONE thing at the end: a `Link variant=\"head\"` (the label then an arrow that slides on hover), an info `IconButton`, or a text `Button` in the border look (no icon, never the primary), at the one control size.",
+  },
+  "one-control-size": {
+    code: "FE_ONE_CONTROL_SIZE",
+    en: "A Grammar `Button`, `IconButton` or field in `<file>` asks for `size=\"sm\"` or `\"xs\"`, a step below the one control size.",
+    fix: "Mọi control của Grammar cao đúng 40 ở mọi chỗ (page head, toolbar, card, row, drawer, phone): drop the `size` attribute (the fix does it); `size=\"sm\"` already renders as the default. A landing hero may keep `size=\"lg\"`.",
   },
   "card-one-content": {
     code: "FE_CARD_ONE_CONTENT",

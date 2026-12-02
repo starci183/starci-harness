@@ -259,7 +259,7 @@
         user-select: none;
     }
 
-    /* A row is THE ONE NAV ITEM (0.64.46: `--grammar-nav-item-*`, the Sidebar's own box): 36 tall (40 on touch), 8 in, 16 glyph, 14 words. */
+    /* A row is THE ONE NAV ITEM (0.64.46: `--grammar-nav-item-*`, the Sidebar's own box): 40 tall (the one control size since 0.64.49), 8 in, 16 glyph, 14 words. */
     .starci-core-file-tree-row {
         display: flex;
         min-inline-size: 0;

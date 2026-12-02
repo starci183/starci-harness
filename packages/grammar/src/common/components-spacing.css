@@ -38,11 +38,7 @@
         margin-block-end: calc(-1 * var(--grammar-overlay-inset));
     }
 
-    /* Buttons: the inline padding of the size step, one step less on the side a glyph stands on. */
-    .starci-core-button[data-size="sm"] {
-        padding-inline: var(--grammar-control-padding-inline-sm);
-    }
-
+    /* Buttons: the inline padding of the size step (md, the one control size, or lg), one step less on the side a glyph stands on. */
     .starci-core-button:is([data-size="md"], [data-size="control"]) {
         padding-inline: var(--grammar-control-padding-inline-md);
     }
@@ -62,10 +58,6 @@
      * the icon 20px on a phone and 16px from 640px (sm: 16px on every width), the vendor's own -2px inline margin on the icon (`-mx-0.5`, kept), and the 8px gap above. Before,
      * the glyph side was one step less (8 on md), so the icon sat about 8px tighter than HeroUI draws it.
      */
-    .starci-core-button[data-size="sm"]:is([data-grammar-button-start="glyph"], [data-grammar-button-end="glyph"]) {
-        padding-inline: var(--grammar-button-icon-padding-sm);
-    }
-
     .starci-core-button:is([data-size="md"], [data-size="control"], [data-size="lg"]):is([data-grammar-button-start="glyph"], [data-grammar-button-end="glyph"]) {
         padding-inline: var(--grammar-button-icon-padding);
     }

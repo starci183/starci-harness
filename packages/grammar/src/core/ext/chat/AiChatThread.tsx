@@ -181,8 +181,8 @@ export const AiChatThread = ({ messages, isRunning, onSend, onStop, onRetry, pre
                                 <div className="starci-ai-chat-box-foot">
                                     {composerHint === undefined ? null : <Text role="caption" as="span">{composerHint}</Text>}
                                     {canStop
-                                        ? <IconButton glyph="stop" variant="primary" size="sm" label={labels.stop} onPress={stop} />
-                                        : <IconButton glyph="send" variant="primary" size="sm" label={labels.send} onPress={send} isDisabled={disabled || isRunning || draft.trim() === ""} />}
+                                        ? <IconButton glyph="stop" variant="primary" label={labels.stop} onPress={stop} />
+                                        : <IconButton glyph="send" variant="primary" label={labels.send} onPress={send} isDisabled={disabled || isRunning || draft.trim() === ""} />}
                                 </div>
                             </div>
                         </div>

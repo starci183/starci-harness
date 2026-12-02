@@ -28,7 +28,7 @@ const CustomerHeader = () => (
     <Contact name="Sam Carter" status="Waiting for review" context="New lead · writing from the web chat since 09:03" />
     <G.Cluster gap="inline" justify="between">
       <G.Text tone="muted">The assistant is replying. Questions about price wait for the owner first.</G.Text>
-      <G.Button size="sm" onPress={noop}>Take over</G.Button>
+      <G.Button onPress={noop}>Take over</G.Button>
     </G.Cluster>
   </>
 );

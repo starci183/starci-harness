@@ -56,8 +56,8 @@ const Thread = () => (
 const Composer = () => (
   <>
     <G.Cluster gap="inline" label="Suggestions">
-      <G.Button variant="border" size="sm" onPress={noop}>What did you do today?</G.Button>
-      <G.Button variant="border" size="sm" onPress={noop}>Is anything waiting for my approval?</G.Button>
+      <G.Button variant="border" onPress={noop}>What did you do today?</G.Button>
+      <G.Button variant="border" onPress={noop}>Is anything waiting for my approval?</G.Button>
     </G.Cluster>
     <G.Textarea label="Message" isLabelHidden placeholder="Type a message..." onSubmitShortcut={noop} />
   </>

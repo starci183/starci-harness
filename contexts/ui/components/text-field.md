@@ -58,7 +58,7 @@ politely) and failed (the field's error). Known field types declare autofill and
 A `Textarea` with `onSubmitShortcut` is a chat composer, and every chat uses it (`DNA-COMMON-COMPOSER-ONE-LINE`): it starts at one line, the 40px control height, grows with its text up to 6 lines, then scrolls (no
 scrollbar), and shrinks back when the text is cleared. `send={{ label, onPress, isDisabled, isPending }}` draws the send action as its own
 40px commit Button 12px (the row gap) after the box, level with the box's bottom: the send glyph and `label` from 48rem, the round 40px
-icon button named `label` below it. `startAction={{ glyph | source, label, onPress, isDisabled }}` draws one `sm` ghost icon button inside
+icon button named `label` below it. `startAction={{ glyph | source, label, onPress, isDisabled }}` draws one border icon button (the one control size, 40) inside
 the box at its bottom start (attach, emoji), with the text starting after it; the caret, the selection and the mention list read the textarea
 alone. The app writes no Cluster or gap around the composer. `COMPOSER_MIN_ROWS` (1) and `COMPOSER_MAX_ROWS` (6) name the two bounds.
 

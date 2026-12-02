@@ -496,8 +496,8 @@ const content = (): ReadonlyArray<Pair> => [
     },
     {
         id: "fenced-code-block",
-        ready: <G.FencedCodeBlock language="bash" code={"npm ci\nnpm run build"} action={<G.Button size="sm" onPress={noop}>Copy</G.Button>} />,
-        loading: <G.FencedCodeBlock language="bash" code={"npm ci\nnpm run build"} action={<G.Button size="sm" onPress={noop}>Copy</G.Button>} isLoading />,
+        ready: <G.FencedCodeBlock language="bash" code={"npm ci\nnpm run build"} action={<G.Button onPress={noop}>Copy</G.Button>} />,
+        loading: <G.FencedCodeBlock language="bash" code={"npm ci\nnpm run build"} action={<G.Button onPress={noop}>Copy</G.Button>} isLoading />,
         width: "28rem",
     },
     {

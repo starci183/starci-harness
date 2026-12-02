@@ -22,7 +22,7 @@ const Demo = ({ rows }: { readonly rows: 1 | 2 }) => {
   const [tab, setTab] = useState('channels');
   const [region, setRegion] = useState('all');
   const views: G.ViewTabsRow = { label: 'Workspace views', items: pageTabs, selectedKey: tab, onSelect: setTab };
-  const filter: G.FilterTabsRow = { kind: 'filter', label: 'Regions', items: regions, selectedKey: region, onSelect: setRegion, end: <G.Button variant="border" size="sm">Add region</G.Button> };
+  const filter: G.FilterTabsRow = { kind: 'filter', label: 'Regions', items: regions, selectedKey: region, onSelect: setRegion, end: <G.Button variant="border">Add region</G.Button> };
   return (
     <G.Page
       header={{

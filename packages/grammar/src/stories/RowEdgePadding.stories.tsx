@@ -26,7 +26,7 @@ const Everything = () => {
         items={[
           { id: 'l1', title: 'Platform', control: <G.Tabs appearance="primary" label="Mode" selectedKey={mode} onSelect={setMode} items={MODES} /> },
           { id: 'l2', title: 'On', control: <G.Switch label="On" size="md" isLabelHidden isSelected={on} onSelectedChange={setOn} /> },
-          { id: 'l3', title: 'Filter', control: <G.Select label="Filter" isLabelHidden size="sm" options={OPTIONS} value={pick} onValueChange={setPick} /> },
+          { id: 'l3', title: 'Filter', control: <G.Select label="Filter" isLabelHidden options={OPTIONS} value={pick} onValueChange={setPick} /> },
           { id: 'l4', title: 'Settings', action: { label: 'Open', press: noop } },
         ]}
         empty={<G.EmptyNotice message="Empty" />}

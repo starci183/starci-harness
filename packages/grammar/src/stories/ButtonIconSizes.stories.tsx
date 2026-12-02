@@ -19,7 +19,7 @@ export const Sizes: Story = {
         <G.Button variant="primary" size="lg" startGlyph="plus">Add</G.Button>
         <G.Button variant="primary" size="md">Add</G.Button>
         <G.Button variant="border" size="md" endArrow>Open</G.Button>
-        <G.Button variant="border" size="sm" endArrow>Open</G.Button>
+        <G.Button variant="border" endArrow>Open</G.Button>
       </G.Cluster>
     </G.Stack>
   ),

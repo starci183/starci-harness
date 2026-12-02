@@ -31,7 +31,7 @@ export { CalendarDay, type CalendarDayProps, type CalendarDayValue } from "../co
 export { TextAction, type TextActionAppearance, type TextActionProps, type TextActionSize } from "../core/leaf/TextAction/index.js"
 export { BrandMark, type BrandMarkName, type BrandMarkProps } from "../core/leaf/BrandMark/index.js"
 export { SocialSignIn, type SocialSignInProps, type SocialSignInProvider } from "../core/composite/SocialSignIn/index.js"
-export { AddChip, type AddChipProps, type AddChipSize } from "../core/leaf/AddChip/index.js"
+export { AddChip, type AddChipProps } from "../core/leaf/AddChip/index.js"
 export { MetaFacts, type MetaFact, type MetaFactAvatar, type MetaFactLead, type MetaFactsProps } from "../core/composite/MetaFacts/index.js"
 export { MediaFrame, type MediaFrameProps } from "../core/leaf/MediaFrame/index.js"
 export { MediaGrid, type FileKind, type MediaGridLayout, type MediaGridProps, type MediaItem, type MediaItemSource } from "../core/composite/MediaGrid/index.js"

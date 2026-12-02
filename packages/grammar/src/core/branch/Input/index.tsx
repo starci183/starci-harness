@@ -110,7 +110,6 @@ const InputControl = ({
     isDisabled = false,
     isRequired = false,
     isReadOnly = false,
-    size,
     isCopyable = false,
     copyLabel,
     copiedLabel,
@@ -164,7 +163,6 @@ const InputControl = ({
         <HeroTextField
             data-tier="branch"
             data-component="Input"
-            {...(size === "sm" ? { "data-grammar-field-size": "sm" } : {})}
             fullWidth
             isInvalid={invalid}
             isDisabled={isDisabled}

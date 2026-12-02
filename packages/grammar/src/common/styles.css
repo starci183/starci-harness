@@ -45,7 +45,8 @@
         /* The 16 a row keeps on a side that touches the list's edge (its first row's top, its last row's bottom); a side that touches a divider keeps --grammar-row-gap (12). */
         --grammar-row-inset-edge: var(--grammar-inset-card);
         --grammar-section-gap: 1.5rem;
-        --grammar-section-head-size: 2rem;
+        /* A section or card head row holds its command, so it is the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49; it was 32 for an sm command). */
+        --grammar-section-head-size: var(--starci-core-control-min-size);
         --grammar-region-gap: 2rem;
         /* The tab line step (owner 2026-11-23): what stands under an underline tab row (the page header's tabs, a second tab row) starts 16 below its line. */
         --grammar-tab-line-gap: var(--grammar-inset-card);
@@ -72,12 +73,13 @@
         --grammar-sidebar-icon-inset: calc(0.75rem + 0.5rem);
         /*
          * THE ONE NAV ITEM (0.64.46, owner 2026-12-02: "Grammar phải chốt 1 size"; every list row since 0.64.48): every row of a column or a list
-         * (a Sidebar entry, a FileTree row, every ListRow of a `Section kind="list"` on any page) is this one box, so no part draws a denser row than the app's own nav: 36 tall (40 on
-         * a touch screen or a phone, the touch floor below), 8 inline padding, the inline step (8) from its 16 glyph to its 14 words on a 20
-         * line, the md corner. Its row actions are ghost glyph buttons of `--grammar-nav-item-action` (28), so they fit inside the 36.
+         * (a Sidebar entry, a FileTree row, every ListRow of a `Section kind="list"` on any page) is this one box, so no part draws a denser row than the
+         * app's own nav: 40 tall, the one control size on every pointer and width (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE: a row that holds a control is
+         * at least the control), 8 inline padding, the inline step (8) from its 16 glyph to its 14 words on a 20 line, the md corner. Its row action,
+         * the ghost "..." (`RowMore`), is the one control size too (`--grammar-nav-item-action`, 40), so it fills the row's height and never bulges it.
          */
-        --grammar-nav-item-height: 2.25rem;
-        /* The block padding of a row: the room that fits the 28 action in the 36 (4); a one-line row is the 36 by its min height, a taller row grows. */
+        --grammar-nav-item-height: var(--starci-core-control-min-size);
+        /* The block padding of a row: the room left around the 40 action in the 40 row (0); a one-line row is the 40 by its min height, a taller row grows. */
         --grammar-nav-item-padding-block: calc((var(--grammar-nav-item-height) - var(--grammar-nav-item-action)) / 2);
         --grammar-nav-item-padding-inline: var(--grammar-inset-nested);
         --grammar-nav-item-gap: var(--grammar-inline-gap);
@@ -85,7 +87,7 @@
         --grammar-nav-item-icon: var(--grammar-icon-control);
         --grammar-nav-item-text: var(--grammar-text-md);
         --grammar-nav-item-line: var(--grammar-leading-md);
-        --grammar-nav-item-action: 1.75rem;
+        --grammar-nav-item-action: var(--starci-core-control-min-size);
         --grammar-card-gap: 0.75rem;
         /*
          * Card box padding, one place per axis: SurfaceCard content. A card holds its content one
@@ -131,13 +133,6 @@
         /* The accent corner: the one logical corner a SurfaceCard or MediaFrame names in `accentCorner`. */
         --grammar-accent-corner: 2.5rem;
         min-width: 0;
-    }
-
-    /* The nav item's touch floor: 40 tall where a finger presses it (a coarse pointer or a phone), as every list-box item. */
-    @media (pointer: coarse), (max-width: 40rem) {
-        .grammar-common-root {
-            --grammar-nav-item-height: var(--starci-core-control-min-size);
-        }
     }
 
     @media (min-width: 48rem) {
@@ -334,7 +329,7 @@
         flex-wrap: nowrap;
         align-items: center;
         justify-content: space-between;
-        /* A fixed height (0.37.3): the 20px label row and the 32px info button both fit, so no head is taller or shorter than another. */
+        /* A fixed height (0.37.3): the 20px label row and the 40px command (the one control size) both fit, so no head is taller or shorter than another. */
         block-size: var(--grammar-section-head-size);
         gap: var(--grammar-inline-gap);
     }
@@ -736,8 +731,8 @@
      * 30rem a toolbar with `collapse` folds its dropdowns, chips and clear behind the one "Lọc" button at the row's end; the tabs stay on the row.
      */
     .starci-core-page-toolbar {
-        /* The compact tab: the sm control step (32), so a level-2 strip reads one step under the level-1 tabs (40) and sits level with sm dropdowns. */
-        --grammar-toolbar-tab-size: 2rem;
+        /* The level-2 tab's hit row: the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE), level with the search and the dropdowns on the same row. */
+        --grammar-toolbar-tab-size: var(--starci-core-control-min-size);
         container: starci-core-page-toolbar / inline-size;
         display: flex;
         min-width: 0;
@@ -825,12 +820,6 @@
      * measuring its end, so the end was counted at the floor (8rem each), and a longer label ("Tất cả (như bạn thấy)") spilled left over the
      * search (owner 2026-12-02).
      */
-    /* ONE control height on the toolbar row (owner 2026-12-02 "sao tất cả, đang dùng k có height"): a compact dropdown stands as tall as the search field beside it. */
-    .starci-core-page-toolbar .starci-core-select[data-grammar-select-appearance="compact"] .starci-core-select-trigger {
-        min-block-size: var(--starci-core-field-min-height);
-        block-size: var(--starci-core-field-min-height);
-    }
-
     /* Scoped under the toolbar so it outranks the pill rule (`.starci-core-select:is(...)`, same weight, later in this file). */
     .starci-core-page-toolbar .starci-core-page-toolbar-filters > .starci-core-select,
     .starci-core-page-toolbar .starci-core-page-toolbar-sheet-filters > .starci-core-select {
@@ -853,7 +842,7 @@
     }
 
     /*
-     * Compact level-2 tabs: underline tabs one control step smaller (32 high, 8 between labels) with NO line of their own (the strip is hosted): the
+     * Level-2 tabs: underline tabs on the one control row (40 high, 8 between labels) with NO line of their own (the strip is hosted): the
      * selected underline stands alone under its label. The text keeps the one tab size (check:type); the first label stays on the content edge.
      */
     .starci-core-page-toolbar .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__tab {
@@ -2261,7 +2250,7 @@
      * detail take their own lines. A surface wider than 28rem lays it out as leading | copy | actions.
      */
     .starci-core-list-row {
-        /* THE ONE ROW (0.64.48): at least the nav item's height (36, 40 on touch), its content centred in it; a row with more (a description, badges, a 40 tile) grows. */
+        /* THE ONE ROW (0.64.48): at least the nav item's height (40, the one control size since 0.64.49), its content centred in it; a row with more (a description, badges, a 40 tile) grows. */
         box-sizing: border-box;
         min-block-size: var(--grammar-nav-item-height);
         flex-wrap: wrap;
@@ -5108,7 +5097,7 @@
     }
     /*
      * THE NAV ITEM CLASS (0.64.46): `.starci-core-nav-item` puts any row a person moves between in a column on the one nav item box
-     * (`--grammar-nav-item-*`): at least 36 tall (40 on touch), the inline step from its 16 glyph to its 14 words on a 20 line, the md corner. The
+     * (`--grammar-nav-item-*`): at least 40 tall, the one control size, the inline step from its 16 glyph to its 14 words on a 20 line, the md corner. The
      * Sidebar entry and the FileTree row carry it; a page's own column of items (a providers list, a settings nav) takes it instead of a size of
      * its own. The vendor's list-box item rule comes in a later layer, so the box values are important.
      */
@@ -5126,8 +5115,8 @@
     }
     /*
      * THE ROW'S "..." (0.64.46, `RowMore`; owner 2026-12-02 "3 chấm cuối phải là icon as link"): a row's menu trigger is a bare glyph, HeroUI's ghost
-     * icon-only Button (no border, no fill but the vendor's hover tint), at the control size in a list row and the nav item's action size (28) inside a
-     * nav item. It shows on the row's hover and on focus inside the row (opacity, never visibility: it stays in the tab order, so Tab reaches it and the
+     * icon-only Button (no border, no fill but the vendor's hover tint), at the one control size (40) in a list row and inside a nav item alike
+     * (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE; the nav item is 40 tall, so it fits). It shows on the row's hover and on focus inside the row (opacity, never visibility: it stays in the tab order, so Tab reaches it and the
      * focus shows it), stays while its menu is open, and is always drawn where nothing can hover. Its 16 glyph is muted, the words' ink on hover.
      */
     .starci-core-row-more {
@@ -5139,13 +5128,6 @@
         padding: 0 !important;
         color: var(--muted) !important;
         transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out), background-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
-    }
-    .starci-core-row-more[data-size="nav"] {
-        inline-size: var(--grammar-nav-item-action) !important;
-        min-inline-size: var(--grammar-nav-item-action) !important;
-        block-size: var(--grammar-nav-item-action) !important;
-        min-block-size: var(--grammar-nav-item-action) !important;
-        border-radius: var(--grammar-radius-sm) !important;
     }
     .starci-core-row-more .starci-core-icon {
         inline-size: var(--grammar-icon-control);
@@ -5428,8 +5410,8 @@
      * paints its fill: `--starci-core-plate` (default `--surface-secondary`); its edge stays the field border.
      */
     .starci-core-select[data-grammar-select-appearance="pill"] .starci-core-select-trigger { border-radius: var(--grammar-radius-pill); background: var(--starci-core-plate, var(--surface-secondary)); box-shadow: none; }
-    /* Select appearance="compact": the pill at the dense control step (2rem), for a toolbar, a pane head or a card zone. */
-    .starci-core-select[data-grammar-select-appearance="compact"] .starci-core-select-trigger { min-block-size: 2rem; block-size: 2rem; border-radius: var(--grammar-radius-pill); background: var(--starci-core-plate, var(--surface-secondary)); box-shadow: none; padding-block: 0; }
+    /* Select appearance="compact": the pill with no prefix room, for a toolbar, a pane head or a card zone, at the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE; 0.64.49 folds the toolbar hotfix in: never 32 anywhere). */
+    .starci-core-select[data-grammar-select-appearance="compact"] .starci-core-select-trigger { min-block-size: var(--starci-core-field-min-height); block-size: var(--starci-core-field-min-height); border-radius: var(--grammar-radius-pill); background: var(--starci-core-plate, var(--surface-secondary)); box-shadow: none; padding-block: 0; }
     /*
      * A pill sizes to its content (0.42.0), in a Cluster, a Stack or a page head alike: the vendor's `fullWidth` stretched the root and the trigger to the row,
      * so a pill in a Cluster stood full width. It takes its value's width, never under 8rem nor over 20rem (nor the row), and cuts a longer value with an
@@ -5892,7 +5874,7 @@
         stroke-width: 1.5;
     }
 
-    /* A labelled control's glyph is 16 (a button's at every size); an icon-only 40 button's is 20, a 32 one's 16; the lg icon button sizes its own. */
+    /* A labelled control's glyph is 16 (a button's at every size); an icon-only 40 button's is 20; the lg icon button sizes its own. */
     .starci-core-button .starci-core-icon {
         width: var(--grammar-icon-control);
         height: var(--grammar-icon-control);
@@ -5901,11 +5883,6 @@
     .starci-core-icon-button .starci-core-icon {
         width: var(--grammar-icon-alone);
         height: var(--grammar-icon-alone);
-    }
-
-    .starci-core-icon-button[data-size="sm"] .starci-core-icon {
-        width: var(--grammar-icon-control);
-        height: var(--grammar-icon-control);
     }
 
     /* A tile's glyph is its size's: 20 in the row tile, 24 in the head tile (below). */
@@ -5990,9 +5967,9 @@
     /* --- Icon button: a HeroUI `Button` worn as a circle. --- */
     /*
      * One control height, 2.5rem (40px, HeroUI's own h-10), is the default of every
-     * standalone control. `md` and `control` are the same square circle in both axes (the vendor's md:h-9 desktop step
-     * is overridden, and a square needs both axes or it collapses into an oval); `sm` (2rem) is for a control nested in
-     * an item or a dense toolbar; `lg` (3rem) is the landing hero step.
+     * control, wherever it stands (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE). `md` and `control` are the same square circle in both
+     * axes (the vendor's md:h-9 desktop step is overridden, and a square needs both axes or it collapses into an oval); a
+     * deprecated `sm` renders as `md` (the component maps it); `lg` (3rem) is the landing hero step, never smaller.
      */
     .starci-core-icon-button[data-size="md"],
     .starci-core-icon-button[data-size="control"] {
@@ -6004,11 +5981,21 @@
         max-block-size: var(--starci-core-control-min-size) !important;
     }
 
-    .starci-core-icon-button[data-size="sm"] {
-        inline-size: 2rem !important;
-        min-inline-size: 2rem !important;
-        block-size: 2rem !important;
-        min-block-size: 2rem !important;
+    /*
+     * ONE CONTROL SIZE (0.64.49, owner 2026-12-02: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay lệch hàng; button
+     * cũng thế, k có button nhỏ hơn"; law DNA-COMMON-ONE-CONTROL-SIZE, lint `starci-grammar/one-control-size`). Every control is the field height,
+     * 40 (`--starci-core-field-min-height` = `--starci-core-control-min-size`), wherever it stands: a page head, a toolbar, a form, a card, a drawer,
+     * a pane head, a row, a phone. Button and IconButton map the deprecated `sm` onto `md`; a field's `size="sm"` and Select `appearance="compact"`
+     * draw the 40 field; the toolbar tabs, the nav item and its "...", the RowExpander and AvatarButton press targets, the quiet Disclosure and every
+     * trigger row are 40. Only `lg` (48, the landing hero) is another step, and it is larger. The vendor's own icon-only buttons Grammar draws inside a
+     * part (a chat message's rail, a map's zoom) take the same box here. Not controls, so not bound: a status chip, a count badge, an underline tab's
+     * words, an inline icon, an avatar.
+     */
+    :is(.starci-core-message-actions, .starci-core-geomap-controls) .button--icon-only {
+        inline-size: var(--starci-core-control-min-size) !important;
+        min-inline-size: var(--starci-core-control-min-size) !important;
+        block-size: var(--starci-core-control-min-size) !important;
+        min-block-size: var(--starci-core-control-min-size) !important;
     }
 
     /* A button label is ONE line (DNA-COMMON-BUTTON-ONE-LINE): only a fill, fill-narrow or wrap button, whose width is its container's, may break its label. */
@@ -6020,11 +6007,6 @@
     .starci-core-button[data-size="control"]:not([data-width="fill"], [data-width="wrap"]) {
         block-size: var(--starci-core-control-min-size) !important;
         min-block-size: var(--starci-core-control-min-size) !important;
-    }
-
-    .starci-core-button[data-size="sm"]:not([data-width="fill"], [data-width="wrap"]) {
-        block-size: 2rem !important;
-        min-block-size: 2rem !important;
     }
 
     .starci-core-button[data-size="lg"]:not([data-width="fill"], [data-width="wrap"]) {
@@ -6041,12 +6023,6 @@
         block-size: auto !important;
         min-block-size: var(--starci-core-control-min-size) !important;
         padding-block: 0.5rem;
-    }
-
-    .starci-core-button:is([data-width="fill"], [data-width="wrap"])[data-size="sm"] {
-        block-size: auto !important;
-        min-block-size: 2rem !important;
-        padding-block: 0.25rem;
     }
 
     .starci-core-button:is([data-width="fill"], [data-width="wrap"])[data-size="lg"] {
@@ -6102,7 +6078,7 @@
     /*
      * The dashed "add" chip (`AddChip`, 0.64.28): the place one more item will stand. An empty pill (no fill) with a DASHED border in the border colour,
      * the plus and the command in the muted ink at the control's 14 / 400; a hover fills it with the row hover ground and inks it in the foreground.
-     * Its height is its size's control (32 `sm`, 40 `md`), so it lines up with the chips or controls it follows.
+     * Its height is the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE), so it lines up with the controls it follows.
      */
     .starci-core-add-chip {
         --button-bg: transparent;
@@ -6113,16 +6089,8 @@
         border-color: var(--border);
         border-radius: var(--starci-core-pill-radius);
         font-weight: var(--grammar-weight-regular);
-    }
-
-    .starci-core-add-chip[data-size="sm"] {
-        block-size: 2rem;
-        min-block-size: 2rem;
-    }
-
-    .starci-core-add-chip[data-size="md"] {
-        block-size: 2.5rem;
-        min-block-size: 2.5rem;
+        block-size: var(--starci-core-control-min-size);
+        min-block-size: var(--starci-core-control-min-size);
     }
 
     @media (hover: hover) {
@@ -7070,11 +7038,6 @@
             padding-block: 0.5rem;
         }
 
-        .starci-core-button[data-width="fill-narrow"][data-size="sm"] {
-            block-size: auto !important;
-            min-block-size: 2rem !important;
-            padding-block: 0.25rem;
-        }
 
         .starci-core-button[data-width="fill-narrow"][data-size="lg"] {
             block-size: auto !important;
@@ -7543,8 +7506,9 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        inline-size: 2rem;
-        block-size: 2rem;
+        /* A pressable: the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE). */
+        inline-size: var(--starci-core-control-min-size);
+        block-size: var(--starci-core-control-min-size);
         padding: 0;
         border: 0;
         border-radius: var(--grammar-radius-pill);
@@ -7957,8 +7921,9 @@
     }
 
     /*
-     * The start action (0.52.0): one nested sm icon button inside the box at its bottom start (centred on the one-line 40px box: 4px from the
-     * edge), the text starting after it. The caret, the selection and the mention list read the textarea alone, so nothing else moves.
+     * The start action (0.52.0): one nested icon button inside the box at its bottom start, 4px from the edge, the text starting after it. The
+     * caret, the selection and the mention list read the textarea alone, so nothing else moves. Since 0.64.49 the button is the one control size
+     * (40, DNA-COMMON-ONE-CONTROL-SIZE), so a box that holds it is at least 48 (the button and 4 above and below it).
      */
     .starci-core-textarea-start {
         position: absolute;
@@ -7969,7 +7934,8 @@
     }
 
     .starci-core-textarea-box[data-grammar-textarea-start="true"] > .starci-core-textarea-control {
-        padding-inline-start: calc(0.25rem + 2rem + var(--grammar-identity-gap));
+        min-block-size: calc(var(--starci-core-control-min-size) + 0.5rem);
+        padding-inline-start: calc(0.25rem + var(--starci-core-control-min-size) + var(--grammar-identity-gap));
     }
 
     .starci-core-mention-list {

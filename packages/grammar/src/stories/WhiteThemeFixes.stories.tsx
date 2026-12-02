@@ -36,8 +36,8 @@ const renderCell = (row: Member, columnId: string) => {
   if (columnId === 'role') return row.role;
   return (
     <G.Cluster gap="inline" justify="end">
-      <G.Button variant="border" size="sm" isDisabled={row.role === 'Owner'} disabledReason="The owner cannot be disabled." onPress={noop}>Disable access</G.Button>
-      <G.Button variant="danger" size="sm" onPress={noop}>Remove</G.Button>
+      <G.Button variant="border" isDisabled={row.role === 'Owner'} disabledReason="The owner cannot be disabled." onPress={noop}>Disable access</G.Button>
+      <G.Button variant="danger" onPress={noop}>Remove</G.Button>
     </G.Cluster>
   );
 };

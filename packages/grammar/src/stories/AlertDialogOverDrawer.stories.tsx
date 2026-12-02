@@ -24,7 +24,7 @@ const confirm = (
     confirmLabel="Cancel order"
     cancelLabel="Keep order"
     onConfirm={noop}
-    trigger={<G.Button variant="danger" size="sm">Cancel order</G.Button>}
+    trigger={<G.Button variant="danger">Cancel order</G.Button>}
   />
 );
 

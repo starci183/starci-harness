@@ -202,10 +202,10 @@ const AlertInner = (props: AlertProps) => {
             {action === undefined && secondaryAction === undefined && (actions === undefined || actions.length === 0) && props.dismissLabel === undefined ? null : (
                 <span className="starci-core-alert-actions" data-grammar-alert-actions="true" data-contract="FEEDBACK-2">
                     {secondaryAction === undefined ? null : (
-                        <Button isLoading={isLoading} width="fill-narrow" size="sm" variant="border" {...pressOf(secondaryAction)}>{secondaryAction.label}</Button>
+                        <Button isLoading={isLoading} width="fill-narrow" variant="border" {...pressOf(secondaryAction)}>{secondaryAction.label}</Button>
                     )}
                     {actions?.map((item, index) => (
-                        <Button key={`${String(index)}:${item.label}`} isLoading={isLoading} width="fill-narrow" size="sm" variant="border" {...pressOf(item)}>{item.label}</Button>
+                        <Button key={`${String(index)}:${item.label}`} isLoading={isLoading} width="fill-narrow" variant="border" {...pressOf(item)}>{item.label}</Button>
                     ))}
                     {action === undefined ? null : action.kind === "row" ? (
                         <>
@@ -215,12 +215,12 @@ const AlertInner = (props: AlertProps) => {
                             <TablerChevronRight aria-hidden="true" className="starci-core-alert-chevron" />
                         </>
                     ) : (
-                        <Button isLoading={isLoading} width="fill-narrow" size="sm" variant={alertActionVariant(action.isDestructive === true, isLoading)} {...pressOf(action)}>{action.label}</Button>
+                        <Button isLoading={isLoading} width="fill-narrow" variant={alertActionVariant(action.isDestructive === true, isLoading)} {...pressOf(action)}>{action.label}</Button>
                     )}
                     {props.dismissLabel === undefined ? null : (
                         isLoading
-                            ? <SkeletonPlaceholder shape="circle"><IconButton variant="border" label={props.dismissLabel} size="sm" onPress={dismiss} /></SkeletonPlaceholder>
-                            : <IconButton variant="border" label={props.dismissLabel} size="sm" onPress={dismiss} />
+                            ? <SkeletonPlaceholder shape="circle"><IconButton variant="border" label={props.dismissLabel} onPress={dismiss} /></SkeletonPlaceholder>
+                            : <IconButton variant="border" label={props.dismissLabel} onPress={dismiss} />
                     )}
                 </span>
             )}

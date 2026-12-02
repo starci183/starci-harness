@@ -20,7 +20,7 @@ const Replay = ({ shape = "rounded", isBlock = false }: { readonly shape?: G.Spo
       <G.Spotlight isActive={isActive} shape={shape} isBlock={isBlock} onEnd={() => { setIsActive(false); setEnded((count) => count + 1) }}>
         {shape === "circle" ? <G.AvatarButton name="Alex Morgan" /> : <G.Button variant="primary">Start here</G.Button>}
       </G.Spotlight>
-      <G.Button size="sm" variant="border" onPress={() => setIsActive(true)}>{`Point again (ended ${ended}x)`}</G.Button>
+      <G.Button variant="border" onPress={() => setIsActive(true)}>{`Point again (ended ${ended}x)`}</G.Button>
     </G.Cluster>
   )
 }

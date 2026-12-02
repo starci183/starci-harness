@@ -8,14 +8,15 @@ import type { Context } from "./lib/types.ts"
 /**
  * THE SECTION HEAD (SECTION-HEAD-ACTION). A section's head is ONE row: the label (14, 500) and an optional count chip at the
  * start, and at the end at most ONE thing: a navigation `Link variant="head"` (the label then an arrow that slides on hover), an info `IconButton`,
- * or a border small `Button` ("Add provider"). The head never holds two commands.
+ * or a border text `Button` ("Add provider") at the one control size. The head never holds two commands.
  *
  * WHAT IT READS. A Grammar `Section` in product source whose `action` prop holds:
- *   - a Grammar `Button` that is not a `border` (the default look, or `variant="border"`) at `size="sm"` (message `button`: a primary, a danger or any other size is refused);
+ *   - a Grammar `Button` that is not a `border` (the default look, or `variant="border"`) at the one control size (no `size`, `size="md"`, or the deprecated
+ *     `size="sm"` that renders as it, ONE-CONTROL-SIZE; message `button`: a primary, a danger or `size="lg"` is refused);
  *   - a `Button` that carries an icon (`startGlyph`, `startContent`, `endContent`, `icon`; message `icon`);
  *   - more than one Grammar `Button`, `Link`, `IconButton` or `TextAction` (message `many`): the head has room for one.
  *
- * WHAT IT LEAVES ALONE. A `Section` with no `action`, an `action` that holds one Link, one IconButton or one border sm text Button, other components, and non-product source.
+ * WHAT IT LEAVES ALONE. A `Section` with no `action`, an `action` that holds one Link, one IconButton or one border text Button, other components, and non-product source.
  */
 
 const COMMANDS: ReadonlySet<string> = new Set(["Button", "Link", "IconButton", "TextAction"])
@@ -49,11 +50,11 @@ const commandsIn = (context: Context, root: unknown): Found[] => {
 export const sectionHeadAction: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "SECTION-HEAD-ACTION: a Section's head action is one Link variant=\"head\", one IconButton or one border sm Button; never a primary Button, never more than one." },
+    docs: { description: "SECTION-HEAD-ACTION: a Section's head action is one Link variant=\"head\", one IconButton or one border text Button; never a primary Button, never more than one." },
     schema: [],
     messages: {
-      button: "A `Button` in a `Section` head `action` must be a `border` (the default, or `variant=\"border\"`) at `size=\"sm\"` (a small outlined pill at the end of the label row); a primary Button spends the view's one CTA, and another size breaks the head's 32px row. Navigation can also be a `Link variant=\"head\"`.",
-      icon: "A `Button` in a `Section` head `action` has no icon (`{{prop}}`): the head's border sm Button is text only.",
+      button: "A `Button` in a `Section` head `action` must be a `border` (the default, or `variant=\"border\"`) at the one control size (no `size`; an outlined pill at the end of the label row); a primary Button spends the view's one CTA, and `size=\"lg\"` breaks the head's 40px row. Navigation can also be a `Link variant=\"head\"`.",
+      icon: "A `Button` in a `Section` head `action` has no icon (`{{prop}}`): the head's border Button is text only.",
       many: "A `Section` head holds at most ONE thing at its end (a `Link variant=\"head\"` or an info `IconButton`); this `action` holds {{count}} commands. Keep the one that navigates and move the rest into the body.",
     },
   },
@@ -68,8 +69,11 @@ export const sectionHeadAction: Rule.RuleModule = defineRule({
         for (const command of commands) {
           if (command.name !== "Button") continue
           const variant = attributeOf(command.node, "variant")
-          const isBorderSmall = (variant === undefined || literalString(variant) === "border") && literalString(attributeOf(command.node, "size")) === "sm"
-          if (!isBorderSmall) context.report({ node: command.node as never, messageId: "button" })
+          const size = attributeOf(command.node, "size")
+          // the one control size: no size, md, or the deprecated sm that renders as md (ONE-CONTROL-SIZE asks to drop it)
+          const isOneSize = size === undefined || ["md", "sm"].includes(literalString(size) ?? "")
+          const isBorderText = (variant === undefined || literalString(variant) === "border") && isOneSize
+          if (!isBorderText) context.report({ node: command.node as never, messageId: "button" })
           const icon = ICON_PROPS.find((name) => attributeOf(command.node, name) !== undefined)
           if (icon !== undefined) context.report({ node: command.node as never, messageId: "icon", data: { prop: icon } })
         }

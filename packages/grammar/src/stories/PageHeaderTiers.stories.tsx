@@ -197,7 +197,7 @@ export const SplitPanes: Story = {
                 head={{
                   title: 'Đơn hàng #1040',
                   description: 'Khách: Thu Trang',
-                  actions: <G.Button variant="border" size="sm">Tiếp quản</G.Button>,
+                  actions: <G.Button variant="border">Tiếp quản</G.Button>,
                   tabs: [
                     { label: 'Các phần của bước', items: [{ id: 'run', label: 'Lượt này' }, { id: 'settings', label: 'Thiết lập' }, { id: 'retry', label: 'Khi lỗi' }, { id: 'owners', label: 'Người phụ trách' }], selectedKey: part, onSelect: setPart },
                     { kind: 'filter', label: 'Lọc theo trạng thái', items: STATUS_TABS, selectedKey: status, onSelect: setStatus, end: <G.Select label="Người phụ trách" isLabelHidden appearance="compact" options={OWNERS} value={owner} onValueChange={setOwner} /> },

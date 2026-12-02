@@ -87,13 +87,13 @@ Three, from `button.choose.variant`: `primary` (solid crimson, one per view), `b
 `primary` (below). `IconButton` takes the same three; with neither `source` nor `glyph` it draws the close glyph.
 
 ## Size
-Every size takes the same pill radius (`--grammar-radius-pill`), `sm` included: a small Button is a pill like `md`, never a 12px rounded box. Suggestions, quick replies and empty-state shortcuts have one pattern, a `Cluster gap="inline"` (with a `label`) of border `Button size="sm"` (the single Button radius stays); the alternatives (a Link row, a `Chip` that sends) are not suggestions.
+ONE size, 40 (`scale.one-control-size`, [../scale.md](../scale.md#one-control-size), owner 2026-12-02: "button cũng thế, k có button nhỏ hơn"): a Button and an IconButton are the field height wherever they stand, a page head, a toolbar, a card, a row, a drawer, a phone. There is no smaller Button: `size="sm"` is deprecated and renders as `md` (lint `starci-grammar/one-control-size` asks the call site to drop it, `DNA-COMMON-ONE-CONTROL-SIZE` measures it); only `lg` (48) remains, for the landing hero. Every size takes the same pill radius (`--grammar-radius-pill`). Suggestions, quick replies and empty-state shortcuts have one pattern, a `Cluster gap="inline"` (with a `label`) of border `Button`s (the single Button radius stays); the alternatives (a Link row, a `Chip` that sends) are not suggestions.
 
 The step is `scale.choose.step` ([../scale.md](../scale.md#the-ramp)); size is never emphasis, and `width="fill"`
 changes width only: the step stays the box's floor and a wrapped label alone grows it (`DNA-COMMON-CONTROL-FILL`); `width="wrap"`
 holds the same floor.
 
-A Button label is one line (`white-space: nowrap`): a content-width button never breaks its label, `DNA-COMMON-BUTTON-ONE-LINE` judges it at 320, 360 and 390; only `width="fill"`, `"fill-narrow"` and `"wrap"`, whose width is their container's, may wrap. At 320, 360 and 390 every Button and IconButton that is not an explicit `sm` is at least 40px tall (`DNA-COMMON-CONTROLS-PHONE-40`); inside a `TopBar` an `sm` one draws at 40 as well. There is no height prop, so an app cannot shrink the step.
+A Button label is one line (`white-space: nowrap`): a content-width button never breaks its label, `DNA-COMMON-BUTTON-ONE-LINE` judges it at 320, 360 and 390; only `width="fill"`, `"fill-narrow"` and `"wrap"`, whose width is their container's, may wrap. At 320, 360 and 390 every Button and IconButton is at least 40px tall (`DNA-COMMON-CONTROLS-PHONE-40`), as at every width. There is no height prop, so an app cannot shrink the step.
 
 ## States
 Disabled, pending and skeleton per CTA-3: pending keeps the label and box and refuses a second press; never
@@ -124,9 +124,8 @@ so in its own content (the field's error or description, an `Alert`), not throug
 every button is disabled while `pendingId` is set. An id with no logo draws its label alone. Every word comes from the app; the block holds none. Story `Controls/Social sign-in (0.64.30)`.
 
 ## Icon and size
-A `sm` Button never carries an icon, not even the primary: a leading icon (`startGlyph`, `startContent`) is for the primary at `md` or `lg`.
-The type refuses a start icon at `size="sm"`. `Alert` and `EmptyNotice`
-draw their primary action at `md` when it carries an icon and at `sm` as text.
+A leading icon (`startGlyph`, `startContent`) is for the primary only. The type still refuses a start icon at the deprecated `size="sm"`
+(drop the size). `Alert` and `EmptyNotice` draw every action at the one control size, 40.
 
 ## Rules
 CTA-6..5, ACTION-1..3, ACCENT-6. Lint: `starci-grammar/button-arrow`, `starci-grammar/no-typed-arrow`, `starci-grammar/row-title-link`,

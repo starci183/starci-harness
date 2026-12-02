@@ -30,7 +30,10 @@ export type IconButtonProps = NoChildren & {
     readonly label: string
     /** The look: `border` (default), `primary` or `danger`, as on `Button`. */
     readonly variant?: ButtonVariant
-    /** `md` is the one control height (2.5rem, 40px: the default), `sm` (2rem) is for a control nested in an item or a dense toolbar, `lg` (3rem) is the landing hero step. */
+    /**
+     * `md` (default) is the one control size, 40, wherever the button stands (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE); `lg` (48) is the landing
+     * hero step. `sm` is DEPRECATED, kept so no app breaks: it renders exactly as `md`. Drop it from the call site.
+     */
     readonly size?: "sm" | "md" | "lg"
     /** Lifts the button with the overlay elevation, for an action floating over content (it owns no position). */
     readonly isFloating?: boolean
@@ -82,7 +85,7 @@ const IconButtonFace = ({
     glyph: givenGlyph,
     label,
     variant: look = "border",
-    size = "md",
+    size: givenSize = "md",
     isFloating = false,
     isActive = false,
     isDisabled = false,
@@ -97,6 +100,8 @@ const IconButtonFace = ({
     badgeMax = 99,
 }: IconButtonProps) => {
     const variant = BUTTON_VENDOR_VARIANT[look]
+    // The deprecated `sm` is the one control size (0.64.49): no icon button draws under 40.
+    const size = givenSize === "sm" ? "md" : givenSize
     const source = givenSource ?? (givenGlyph === undefined ? DismissGlyph : glyphSource(givenGlyph))
     const badgeText = isLoading ? null : iconButtonBadgeText(badge, badgeMax)
     const unavailable = isDisabled || isPending || isLoading

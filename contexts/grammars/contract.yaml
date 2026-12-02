@@ -86,17 +86,15 @@ buttonVariant:
 sizes:
   owner: common
   steps:
-    sm: a control nested in a collection item or a dense toolbar
-    md: the default of every standalone control
+    md: the ONE control size (40px, the field height) of every control wherever it stands; a deprecated sm renders as md (DNA-COMMON-ONE-CONTROL-SIZE, owner 2026-12-02)
     lg: a landing hero call to action only
-  increments: equal                               # reference 32 / 40 / 48 px, held at every breakpoint
+  increments: equal                               # reference 40 / 48 px, held at every breakpoint; no step below 40
   control: a control inside a bar row; set only by the bar composition, rendered at md height, never passed by an app
-  rule: controls in one row share one height
+  rule: every control is one height, 40, in one row or not (a toolbar, a page head, a form, a card, a drawer, a pane head, a phone)
   labels: badges, status dots and glyphs keep their own smaller scales
   target:                                         # drawn height and hit area are separate facts
     floors: [coarse, fine]                        # values: ../ui/proof/thresholds.yaml target.coarse, target.fine
     rule: every pressable part extends its hit area to the floor without redrawing its box
-    crowded: a row of sm controls whose extensions would overlap takes md on a coarse pointer
 
 lint:
   required: true                                  # a grammar with no factory fails closed
@@ -135,10 +133,10 @@ roles:
       width: { values: [content, fill], chosenBy: app }
       kind: { values: [command (onPress), destination (href)], chosenBy: app }
     buttonVariant: buttonVariant
-    sizes: { steps: [sm, md, lg], default: md, bar: control }
+    sizes: { steps: [md, lg], default: md, deprecated: { sm: renders as md }, bar: control }
     states: [rest, hover, pressed, focus-visible, disabled, pending, skeleton]
     grammarMayChange: [paint per variant through tokens, corner via radius, press motion]
-    dna: [DNA-COMMON-LOADING-REGION-INERT, DNA-COMMON-LOADING-SAME-BOX, DNA-COMMON-CONTROL-MD, DNA-COMMON-CONTROL-SM, DNA-COMMON-CONTROL-LG, DNA-COMMON-CONTROL-FILL, DNA-COMMON-ICON-BUTTON-SQUARE, DNA-COMMON-TARGET-FINE, DNA-COMMON-PENDING-KEEPS-BOX, DNA-COMMON-SKELETON-CORNER, DNA-COMMON-DISABLED-REASON, DNA-COMMON-ONE-ACCENT-FILL, DNA-COMMON-ONE-ACCENT-FILL-PER-STATE, DNA-COMMON-ONE-PRIMARY-PER-REGION, DNA-CORE-BUTTON-PILL, DNA-OFFSET-POP-BUTTON-STICKER, DNA-OFFSET-POP-INK-ON-PINK, DNA-OFFSET-POP-PRESS-TRAVEL, DNA-CORE-BUTTON-BORDER-OUTLINE, DNA-COMMON-BUTTON-GROUND-CONTRAST]
+    dna: [DNA-COMMON-LOADING-REGION-INERT, DNA-COMMON-LOADING-SAME-BOX, DNA-COMMON-CONTROL-MD, DNA-COMMON-ONE-CONTROL-SIZE, DNA-COMMON-CONTROL-LG, DNA-COMMON-CONTROL-FILL, DNA-COMMON-ICON-BUTTON-SQUARE, DNA-COMMON-TARGET-FINE, DNA-COMMON-PENDING-KEEPS-BOX, DNA-COMMON-SKELETON-CORNER, DNA-COMMON-DISABLED-REASON, DNA-COMMON-ONE-ACCENT-FILL, DNA-COMMON-ONE-ACCENT-FILL-PER-STATE, DNA-COMMON-ONE-PRIMARY-PER-REGION, DNA-CORE-BUTTON-PILL, DNA-OFFSET-POP-BUTTON-STICKER, DNA-OFFSET-POP-INK-ON-PINK, DNA-OFFSET-POP-PRESS-TRAVEL, DNA-CORE-BUTTON-BORDER-OUTLINE, DNA-COMMON-BUTTON-GROUND-CONTRAST]
 
   - id: link
     ui: ui/components/button.md
@@ -170,7 +168,7 @@ roles:
     vendorParity: [tabs]
     slots: ["items: label, leading, count, href, isDisabled", panels]
     variants:
-      kind: { values: [views, filter], meaning: "views: switch views of a page, in the page head; filter: narrow one list (a Section's filter row, a list pane, or level 2 in a toolbar tier), the same underline with a count chip per tab, compact (32, no line of its own) only in a PageToolbar; a value of a form is a `Select` or `RadioGroup`, never a tab bar", chosenBy: app by tabs.choose.role }
+      kind: { values: [views, filter], meaning: "views: switch views of a page, in the page head; filter: narrow one list (a Section's filter row, a list pane, or level 2 in a toolbar tier), the same underline with a count chip per tab, with no line of its own (its hit row the one control size, 40) only in a PageToolbar; a value of a form is a `Select` or `RadioGroup`, never a tab bar", chosenBy: app by tabs.choose.role }
       inset: { values: [page, none], chosenBy: app }
     sizes: { steps: none, bar: md }
     states: [selected, focus-visible, disabled]
@@ -189,7 +187,7 @@ roles:
       badgeDot: { values: [dot, live], chosenBy: app, meaning: "Badge isDot is a status with its words; isLive makes it a live feed (the dot echoes, a polite live region)" }
       reorder: { values: [none, TagGroup onReorder], chosenBy: app }
       add: { values: [AddChip], chosenBy: app, meaning: "the place one more item of a set will stand: a dashed empty pill, the plus and the command, after the set" }
-    sizes: { addChip: { steps: [sm, md], default: sm }, badge: below the ramp, statusDot: { steps: [sm, md, lg], default: md }, badgeDot: { steps: [sm], equals: the vendor Chip of the same size }, tagGroup: { steps: [sm, md], default: sm } }
+    sizes: { addChip: { steps: [md], default: md }, badge: below the ramp, statusDot: { steps: [sm, md, lg], default: md }, badgeDot: { steps: [sm], equals: the vendor Chip of the same size }, tagGroup: { steps: [sm, md], default: sm } }
     states: [disabled, echo (StatusDot, off under reduced motion), live (Badge isDot isLive: a polite live region, the words carry the state)]
     grammarMayChange: [tone paint through tokens]
     dna: [DNA-COMMON-BADGE-TONE-INFO, DNA-COMMON-BADGE-BELOW-RAMP, DNA-COMMON-CHIP-NOT-TARGET, DNA-COMMON-CHIP-LABEL-UPPERCASE, DNA-COMMON-BADGE-DOT-CHIP-PARITY, DNA-COMMON-BADGE-DOT-GAP, DNA-COMMON-DOT-SIZE, DNA-COMMON-DOT-FILLED, DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-DOT-NAMED, DNA-COMMON-ECHO-LIGHT-STOP, DNA-COMMON-ECHO-REDUCED-MOTION, DNA-COMMON-TAG-REMOVE, DNA-COMMON-TAG-REORDER-KEYS, DNA-COMMON-TONE-CUSTOM-COMPLETE, DNA-COMMON-INLINE-STATUS-NO-PLATE]
@@ -216,7 +214,7 @@ roles:
     sizes: { steps: [md], default: md }
     states: [rest, focus-visible, invalid, disabled, read-only, skeleton]
     grammarMayChange: [fill, border, focus treatment, corner via field-radius]
-    dna: [DNA-COMMON-FIELD-MD, DNA-COMMON-FIELD-ONE-LOOK, DNA-COMMON-FIELD-NAME-IS-LABEL, DNA-COMMON-FIELD-ERROR-DESCRIBES, DNA-COMMON-FIELD-ONE-RING, DNA-COMMON-FIELD-ANATOMY-ORDER, DNA-COMMON-FIELD-ROW-CONTROL-LINE, DNA-COMMON-CHOICE-RING, DNA-COMMON-FIELD-SM, DNA-COMMON-COMPOSER-ONE-LINE]
+    dna: [DNA-COMMON-FIELD-MD, DNA-COMMON-FIELD-ONE-LOOK, DNA-COMMON-FIELD-NAME-IS-LABEL, DNA-COMMON-FIELD-ERROR-DESCRIBES, DNA-COMMON-FIELD-ONE-RING, DNA-COMMON-FIELD-ANATOMY-ORDER, DNA-COMMON-FIELD-ROW-CONTROL-LINE, DNA-COMMON-CHOICE-RING, DNA-COMMON-ONE-CONTROL-SIZE, DNA-COMMON-COMPOSER-ONE-LINE]
 
   - id: select
     ui: ui/components/select.md
@@ -228,7 +226,7 @@ roles:
     sizes: { steps: [md], default: md }
     states: [open, selected, focus-visible, invalid, disabled, pending, skeleton]
     grammarMayChange: [trigger and option paint, popover edge, arrangement indicatorSide]
-    dna: [DNA-COMMON-FIELD-MD, DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-FIELD-ONE-LOOK, DNA-COMMON-FIELD-NAME-IS-LABEL, DNA-COMMON-FIELD-ERROR-DESCRIBES, DNA-COMMON-FIELD-ANATOMY-ORDER, DNA-COMMON-FIELD-ROW-CONTROL-LINE, DNA-COMMON-FIELD-SM, DNA-COMMON-SELECT-NO-VENDOR-ENGLISH, DNA-COMMON-SELECT-ICON-START]
+    dna: [DNA-COMMON-FIELD-MD, DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-FIELD-ONE-LOOK, DNA-COMMON-FIELD-NAME-IS-LABEL, DNA-COMMON-FIELD-ERROR-DESCRIBES, DNA-COMMON-FIELD-ANATOMY-ORDER, DNA-COMMON-FIELD-ROW-CONTROL-LINE, DNA-COMMON-ONE-CONTROL-SIZE, DNA-COMMON-SELECT-NO-VENDOR-ENGLISH, DNA-COMMON-SELECT-ICON-START]
 
   - id: copy-field
     ui: ui/components/text-field.md
@@ -276,7 +274,7 @@ roles:
     slots: ["VaultFrame: ribbon, left, center, centerHead, right, status, leftLabel, rightLabel, closeLabel, isLeftOpen, isRightOpen, onSideOpenChange, defaultLeftWidth, defaultRightWidth, onWidthChange", "Ribbon: items and bottomItems of id, icon, label, badge, tone danger; activeId, onSelect", "FileTree: nodes of id, name, kind folder|note|record, children, tone danger, hint, icon, isDraggable, isDropTarget; selectedId, expandedIds or defaultExpandedIds with onExpandedChange, onOpen, onMove, menuFor and onMenuAction, moveLabel, renamingId with onRename and onRenameCancel, empty, isLoading", "NoteTabs: tabs of id, title, icon, isDirty, isPinned; activeId, onSelect, onClose, closeLabel, trailing", "SidePanel: tabs of id, icon, label, count, content; activeId, onSelect", "StatusBar: start and end items of id, content, tone neutral|danger|success, onPress"]
     variants:
       sides: { values: ["panes: desktop, resizable, collapsible", "sheets: below 48rem"], chosenBy: viewport width }
-    sizes: ribbon and side panel glyph buttons 40; tree rows and side panel list rows the one nav item (--grammar-nav-item-height 36, 40 on touch), row "..." 28; tabs 40; status bar 24
+    sizes: ribbon and side panel glyph buttons 40; tree rows and side panel list rows the one nav item (--grammar-nav-item-height 40, the one control size), row "..." 40; tabs 40; status bar 24
     states: [pane collapsed, pane resized, sheet open, tree loading, tree empty, row selected, drop target, menu open, renaming, tab dirty, tab pinned]
     grammarMayChange: ["nothing; the frame, panes, rows, tabs and their mechanics are Common"]
     dna: [DNA-COMMON-DISCLOSURE-CHEVRON-END, DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-ONE-SCROLL-OWNER]
@@ -521,7 +519,7 @@ roles:
     slots: ["labels: the app's names for react, reply, more, the picker and each emoji", "onReact, onReply, onMore: the app persists and opens its full picker", "menu: the app's DropdownMenu entries", "reaction: the viewer's chosen emoji"]
     variants:
       side: { values: [incoming, outgoing], chosenBy: whose message it is (someone else's or an agent's is incoming), default: incoming }
-    sizes: "HeroUI Button ghost sm icon-only (32), 16px icon; emoji 28px in 40px cells"
+    sizes: "HeroUI Button ghost icon-only at the one control size (40), 16px icon; emoji 28px in 40px cells"
     states: [hidden, "shown on hover, long press or keyboard focus inside", picker open, menu open, region loading draws nothing]
     grammarMayChange: [the rail's place and fade, the picker pill]
     dna: []
@@ -788,11 +786,11 @@ mustKeep:
       law: An md button or icon button, and every bar control, is 40px tall at every breakpoint.
       measure: { kind: box, select: ':is([data-component="Button"],[data-component="IconButton"]):is([data-size="md"],[data-size="control"]):not([data-width="fill"],[data-width="wrap"])', metric: height, op: "=", value: 40px }
       owner: ui/scale.md scale.choose.step
-    - id: DNA-COMMON-CONTROL-SM
-      role: button
-      law: An sm button or icon button is one equal increment below md, 32px.
-      measure: { kind: box, select: ':is([data-component="Button"],[data-component="IconButton"])[data-size="sm"]:not([data-width="fill"],[data-width="wrap"])', metric: height, op: "=", value: 32px }
-      owner: ui/scale.md scale.choose.step; contract sizes.increments
+    - id: DNA-COMMON-ONE-CONTROL-SIZE
+      role: [button, input, select, copy-field]
+      law: "Every control is the one control size, the field height 40px, wherever it stands (a page head, a toolbar, a form, a card, a drawer, a pane head, a row, a phone; owner 2026-12-02: \"button cũng thế, k có button nhỏ hơn\"): a Button, an IconButton, an AddChip, the row \"...\" (RowMore), every single-line field and Select appearance, and every accordion or disclosure trigger row is at least 40px tall. There is no sm step: a deprecated size sm renders as md (lint starci-grammar/one-control-size reports it); only lg (48px, the landing hero) is another step. Status chips, count badges, underline tab words, inline icons and avatars are not controls."
+      measure: { kind: box, select: ':is([data-component="Button"],[data-component="IconButton"],[data-component="AddChip"],[data-component="RowMore"],.starci-core-input-field,.starci-core-select-trigger,.starci-core-combo-box-group,.starci-core-search-field-group,.starci-core-number-field-group,.starci-core-date-group,.starci-core-copy-field-group,.starci-core-disclosure-trigger,.starci-core-generic-accordion-trigger)', metric: height, op: ">=", value: 40px }
+      owner: ui/scale.md scale.one-control-size; contract sizes.control
     - id: DNA-COMMON-CONTROL-LG
       role: button
       law: An lg button or icon button is one equal increment above md, 48px.
@@ -800,14 +798,13 @@ mustKeep:
       owner: ui/scale.md scale.choose.step; contract sizes.increments
     - id: DNA-COMMON-CONTROL-FILL
       role: button
-      law: A full-width or wrapping (`width="wrap"`) button holds its step as a floor at every breakpoint, md 40px, sm 32px and lg 48px; only a wrapped label grows it.
+      law: A full-width or wrapping (`width="wrap"`) button holds its step as a floor at every breakpoint, md 40px (the one control size, a deprecated sm included) and lg 48px; only a wrapped label grows it.
       measure:
         kind: box
         metric: height
         op: ">="
         cases:
           - { select: '[data-component="Button"]:is([data-width="fill"],[data-width="wrap"]):is([data-size="md"],[data-size="control"])', value: 40px }
-          - { select: '[data-component="Button"]:is([data-width="fill"],[data-width="wrap"])[data-size="sm"]', value: 32px }
           - { select: '[data-component="Button"]:is([data-width="fill"],[data-width="wrap"])[data-size="lg"]', value: 48px }
       owner: ui/scale.md scale.choose.step
     - id: DNA-COMMON-ICON-BUTTON-SQUARE
@@ -817,8 +814,8 @@ mustKeep:
       owner: contract roles.button
     - id: DNA-COMMON-FIELD-MD
       role: [input, select, copy-field]
-      law: "Every single-line field box (input, select trigger, combo box, search, number, date and time field, copy field) is as tall as an md control, 40px; a compact field (size sm, and a Select appearance=\"compact\": the pill at the dense 32px step for a toolbar, a pane head or a Section filter row, ui/components/select.md) is the sm step instead (DNA-COMMON-FIELD-SM)."
-      measure: { kind: box, select: ':is(.starci-core-input-field,.starci-core-select-trigger,.starci-core-combo-box-group,.starci-core-search-field-group,.starci-core-number-field-group,.starci-core-date-group,.starci-core-copy-field-group):not([data-grammar-field-size="sm"] *, [data-grammar-select-appearance="compact"] *)', metric: height, op: "=", value: 40px }
+      law: "Every single-line field box (input, select trigger in every appearance, combo box, search, number, date and time field, copy field) is as tall as an md control, 40px, in a form, a toolbar, a list head or a pane head alike: there is no compact field step (DNA-COMMON-ONE-CONTROL-SIZE; a Select appearance=\"compact\" is a look, ui/components/select.md)."
+      measure: { kind: box, select: ':is(.starci-core-input-field,.starci-core-select-trigger,.starci-core-combo-box-group,.starci-core-search-field-group,.starci-core-number-field-group,.starci-core-date-group,.starci-core-copy-field-group)', metric: height, op: "=", value: 40px }
       owner: ui/scale.md scale.choose.step
       followUp: "Offset Pop select, combo box at 390 and pill select still above the 40px step"
     - id: DNA-COMMON-COMPOSER-ONE-LINE
@@ -864,20 +861,20 @@ mustKeep:
     # --- the phone control floor and the site header: controls stay 40px tall and labels one line at 320, 360 and 390
     - id: DNA-COMMON-CONTROLS-PHONE-40
       role: [button, input, select, copy-field]
-      law: "At 320, 360 and 390 wide every Button, IconButton, single-line field and menu trigger is at least 40px tall, the md control step. Only an explicit sm control (a control nested in a collection item or a dense toolbar, DNA-COMMON-CONTROL-SM) and a compact field sit below it, and in a bar even those draw at 40 (DNA-COMMON-HEADER-CONTROLS-40)."
+      law: "At 320, 360 and 390 wide every Button, IconButton, single-line field and menu trigger is at least 40px tall, the md control step, with no exception: there is no sm control and no compact field (DNA-COMMON-ONE-CONTROL-SIZE)."
       measure:
         kind: box
         metric: height
         op: ">="
         context: { widths: [320, 360, 390] }
         cases:
-          - { select: ':is([data-component="Button"],[data-component="IconButton"]):not([data-size="sm"])', value: 40px }
-          - { select: ':is(button,[role="button"])[aria-haspopup]:not([aria-haspopup="false"], [data-size="sm"], .starci-core-select-trigger, [data-component="PlainPressable"])', value: 40px }
-          - { select: ':is(.starci-core-input-field,.starci-core-select-trigger,.starci-core-combo-box-group,.starci-core-search-field-group,.starci-core-number-field-group,.starci-core-date-group,.starci-core-copy-field-group):not([data-grammar-field-size="sm"] *, [data-grammar-select-appearance="compact"] *)', value: 40px }
+          - { select: ':is([data-component="Button"],[data-component="IconButton"])', value: 40px }
+          - { select: ':is(button,[role="button"])[aria-haspopup]:not([aria-haspopup="false"], .starci-core-select-trigger, [data-component="PlainPressable"])', value: 40px }
+          - { select: ':is(.starci-core-input-field,.starci-core-select-trigger,.starci-core-combo-box-group,.starci-core-search-field-group,.starci-core-number-field-group,.starci-core-date-group,.starci-core-copy-field-group)', value: 40px }
       owner: ui/scale.md scale.choose.step; contract sizes
     - id: DNA-COMMON-HEADER-CONTROLS-40
       role: shell
-      law: "Every control in a TopBar is at least 40px tall at 320, 360 and 390, whatever size its caller passed: the bar composition owns the height, an sm Button or IconButton in a bar draws at the md step."
+      law: "Every control in a TopBar is at least 40px tall at 320, 360 and 390, whatever size its caller passed: every control is the one control size (DNA-COMMON-ONE-CONTROL-SIZE), in a bar as anywhere."
       measure: { kind: box, context: { widths: [320, 360, 390] }, select: '[data-component="TopBar"] :is([data-component="Button"],[data-component="IconButton"],[data-component="AvatarButton"],.starci-core-search-field-group)', metric: height, op: ">=", value: 40px }
       owner: contract sizes.control; ui/scale.md scale.choose.step
     - id: DNA-COMMON-BUTTON-ONE-LINE
@@ -1395,7 +1392,7 @@ mustKeep:
       owner: ui/components/list-table.md
     - id: DNA-COMMON-LIST-ROW-PADDING-DIVIDER
       role: list
-      law: "A side of a list row that touches a divider has the nav item's block padding (--grammar-nav-item-padding-block, 4: the room that fits the 28 action in the 36 min height; 0.64.48)."
+      law: "A side of a list row that touches a divider has the nav item's block padding (--grammar-nav-item-padding-block: the room left around the 40 action in the 40 min height, 0 since 0.64.49's one control size; 0.64.48)."
       measure: { kind: style, select: '.starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:not(:first-child):not(:last-child)', checks: [{ metric: padding-top, op: "=", value: { token: --grammar-nav-item-padding-block } }, { metric: padding-bottom, op: "=", value: { token: --grammar-nav-item-padding-block } }, { metric: min-height, op: "=", value: { token: --grammar-nav-item-height } }] }
       owner: ui/components/list-table.md
     - id: DNA-COMMON-LIST-ROW-PADDING-EDGE
@@ -1682,11 +1679,6 @@ mustKeep:
       measure: { kind: relation, select: '[data-component="DataTable"][data-grammar-table-fit="true"] .starci-core-data-table-content', metric: right, op: "<=", tolerance: 1, ref: { within: '.starci-core-data-table-scroll', select: self, metric: right } }
       owner: contract roles.list
       followUp: "Offset Pop table at 390 reaches 397px of a 390px frame"
-    - id: DNA-COMMON-FIELD-SM
-      role: [input, select]
-      law: "A single-line field with size sm, and a Select with appearance=\"compact\", is 32px tall, whatever its label or state: a picker in a list head, a toolbar or a Section filter row."
-      measure: { kind: box, select: ':is([data-grammar-field-size="sm"], [data-grammar-select-appearance="compact"]) :is(.starci-core-input-field,.starci-core-select-trigger,.starci-core-combo-box-group,.starci-core-search-field-group,.starci-core-number-field-group)', metric: height, op: "=", value: 32px }
-      owner: contract roles.select
     - id: DNA-COMMON-ROW-TEXT-FIRST
       role: list
       law: "In a narrow pane a row with two or more commands keeps the text column the row width: the commands stand under the copy, never beside it (G7-11)."

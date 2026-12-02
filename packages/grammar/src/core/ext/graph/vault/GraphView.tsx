@@ -154,12 +154,11 @@ export const SettingsPanel = ({ settings, onChange, labels }: PanelProps) => {
                                             <input type="radio" name={`${base}-group-${String(index)}`} checked={group.colour === colour} aria-label={labels.colours[colour]} onChange={() => setGroup(index, { colour })} />
                                         </label>
                                     ))}
-                                    <IconButton size="sm" glyph="close" label={labels.removeGroup} onPress={() => set("groups", settings.groups.filter((_, at) => at !== index))} />
+                                    <IconButton glyph="close" label={labels.removeGroup} onPress={() => set("groups", settings.groups.filter((_, at) => at !== index))} />
                                 </div>
                             </div>
                         ))}
                         <Button
-                            size="sm"
                             variant="border"
                             onPress={() => set("groups", [...settings.groups, { query: "", colour: GRAPH_VIEW_COLOURS[settings.groups.length % GRAPH_VIEW_COLOURS.length] ?? "accent" }])}
                         >
@@ -466,13 +465,13 @@ export const GraphView = ({ nodes, edges, bounds, labels, settings: given, onSet
                 </svg>
             </div>
             <div className="starci-graph-view-controls" role="group" aria-label={labels.fit}>
-                {compact ? null : <IconButton size="sm" source={TablerPlus} label={labels.zoomIn} onPress={() => zoomBy(1.25)} />}
-                {compact ? null : <IconButton size="sm" source={TablerMinus} label={labels.zoomOut} onPress={() => zoomBy(0.8)} />}
-                <IconButton size="sm" source={TablerArrowsMaximize} label={labels.fit} onPress={fit} />
+                {compact ? null : <IconButton source={TablerPlus} label={labels.zoomIn} onPress={() => zoomBy(1.25)} />}
+                {compact ? null : <IconButton source={TablerMinus} label={labels.zoomOut} onPress={() => zoomBy(0.8)} />}
+                <IconButton source={TablerArrowsMaximize} label={labels.fit} onPress={fit} />
             </div>
             {compact ? null : (
                 <div className="starci-graph-view-settings" data-open={isPanelOpen ? "true" : "false"}>
-                    <IconButton size="sm" source={TablerAdjustmentsHorizontal} label={labels.settings} isActive={isPanelOpen} aria-expanded={isPanelOpen} onPress={() => setPanelOpen((open) => !open)} />
+                    <IconButton source={TablerAdjustmentsHorizontal} label={labels.settings} isActive={isPanelOpen} aria-expanded={isPanelOpen} onPress={() => setPanelOpen((open) => !open)} />
                     {isPanelOpen ? (
                         <div className="starci-graph-view-panel" role="region" aria-label={labels.settings}>
                             <SettingsPanel settings={settings} onChange={changeSettings} labels={labels} />

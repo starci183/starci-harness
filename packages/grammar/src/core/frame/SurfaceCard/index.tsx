@@ -212,12 +212,12 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             {body?.menu === undefined ? null : (
                 <span className="starci-core-body-menu" data-grammar-body-menu="true">
                     {isLoading || disabled ? (
-                        <IconButton label={body.menu.label} source={TablerDots} size="sm" variant="border" isLoading={isLoading} isDisabled={disabled} />
+                        <IconButton label={body.menu.label} source={TablerDots} variant="border" isLoading={isLoading} isDisabled={disabled} />
                     ) : (
                         <DropdownMenu
                             placement="bottom end"
                             entries={body.menu.entries}
-                            trigger={<IconButton label={body.menu.label} source={TablerDots} size="sm" variant="border" />}
+                            trigger={<IconButton label={body.menu.label} source={TablerDots} variant="border" />}
                         />
                     )}
                 </span>

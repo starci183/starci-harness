@@ -252,7 +252,7 @@ export const SuggestionButtons: Story = {
   render: () => (
     <G.Cluster gap="inline" label="Suggested questions">
       {['How much does it cost?', 'What can you do?', 'Show my last invoice'].map((q) => (
-        <G.Button key={q} size="sm" onPress={() => undefined}>{q}</G.Button>
+        <G.Button key={q} onPress={() => undefined}>{q}</G.Button>
       ))}
     </G.Cluster>
   ),

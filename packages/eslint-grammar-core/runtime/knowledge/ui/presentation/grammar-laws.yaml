@@ -230,8 +230,21 @@ rules:
         when: A Section head carries an action
         assert: |-
           The head is ONE row: the label (14, 500) and an optional count chip (12) at the start, at most ONE thing at the end, a navigation
-          Link variant="head" (the label then an arrow that slides about 3px on hover), an info IconButton, or a neutral small text Button
-          (border, size sm, no icon: "Add provider"). A primary or commit Button, another size or an icon Button is refused, and so are two commands. There is no description under the label: it is a caption (12, muted) below the card or list.
+          Link variant="head" (the label then an arrow that slides about 3px on hover), an info IconButton, or a neutral text Button
+          (border, the one control size, no icon: "Add provider"). A primary or commit Button, size lg or an icon Button is refused, and so are two commands. There is no description under the label: it is a caption (12, muted) below the card or list.
+  - id: ONE-CONTROL-SIZE
+    title: Every control is the one control size, 40
+    governs: The height of every Grammar control (Button, IconButton, the single-line fields, Select in every appearance, the accordion and disclosure trigger rows, the row "..." and caret).
+    cases:
+      - id: case-1
+        when: A Button, an IconButton or a field is written
+        assert: |-
+          Every control has ONE size, the field height 40 (`--starci-core-field-min-height`), wherever it stands: a page head, a toolbar, a form, a
+          card, a drawer, a pane head, a phone, on the same row as other controls or not (owner 2026-12-02). There is no smaller Button and no
+          compact field: `size="sm"` or `"xs"` on a Grammar `Button`, `IconButton`, `Input`, `Select`, `ComboBox`, `SearchField` or `NumberField`
+          is reported (`starci-grammar/one-control-size`, a counting rule at warn until both apps drop it, then blocking; its fix removes the
+          attribute). `size="lg"` (48, the landing hero) stays. A status chip, a count badge, an underline tab's text, an inline icon and an
+          avatar are not controls. The rendered half is DNA-COMMON-ONE-CONTROL-SIZE.
   - id: TAB-COUNT-CHIP
     title: A tab count is a 12px chip, grey unless it is work waiting for the owner
     governs: The count on a Grammar tab, page layers 1 and 2 and filter tabs.

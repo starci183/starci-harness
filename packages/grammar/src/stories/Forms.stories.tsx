@@ -734,7 +734,7 @@ export const Fieldset: Story = {
         </G.Fieldset>
       </State>
       <State label="Invalid with actions" direction="column">
-        <G.Fieldset legend="Address" errorMessage="Complete the address before saving." actions={<G.Button size="sm" variant="border">Reset</G.Button>}>
+        <G.Fieldset legend="Address" errorMessage="Complete the address before saving." actions={<G.Button variant="border">Reset</G.Button>}>
           <G.Input id="fs-street" name="street" label="Street" isInvalid errorMessage="Required." />
         </G.Fieldset>
       </State>
@@ -803,7 +803,7 @@ export const FieldRhythm: Story = {
           <G.Switch description="Short description." label="Dark mode" />
           <G.Slider label="Volume" defaultValue={40} />
           <G.Input id="rhythm-code" name="rhythm-code" label="Code" isInvalid errorMessage="Enter the six-digit code." />
-          <G.Fieldset legend="Address" description="Where we send the invoice." actions={<G.Button size="sm" variant="border">Reset</G.Button>}>
+          <G.Fieldset legend="Address" description="Where we send the invoice." actions={<G.Button variant="border">Reset</G.Button>}>
             <G.Input id="rhythm-street" label="Street" name="rhythm-street" />
             <G.Input id="rhythm-city" label="City" name="rhythm-city" />
           </G.Fieldset>

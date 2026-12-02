@@ -4,8 +4,8 @@ import { TREE } from './vaultFixtures.js';
 
 /**
  * ONE ROW SIZE (0.64.48, owner 2026-12-02): every `ListRow` of a `Section kind="list"`, the `FileTree` row and the `Sidebar` entry read the same
- * `--grammar-nav-item-*` tokens: at least 36 tall (40 on touch), 4 block and 8 inline padding, 8 gaps, the title 14 on a 20 line, the menu "..."
- * the 28 ghost `RowMore` shown on hover or focus. A row with a description or badges grows past the 36; a one-line row is exactly 36.
+ * `--grammar-nav-item-*` tokens: at least 40 tall (the one control size since 0.64.49), 8 inline padding, 8 gaps, the title 14 on a 20 line, the
+ * menu "..." the 40 ghost `RowMore` shown on hover or focus. A row with more than a description or badges grows past the 40; a one-line row is exactly 40.
  */
 const meta: Meta = { title: 'Surfaces/One row size (0.64.48)', parameters: { layout: 'padded' } };
 export default meta;

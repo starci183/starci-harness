@@ -41,10 +41,10 @@ export const CentredGlyphs: Story = {
         <G.IconTile state="done" />
       </G.Cluster>
       <G.Cluster gap="section" align="center">
-        <G.IconButton size="sm" label="Chạy lại" source={PlayGlyph} onPress={noop} />
+        <G.IconButton label="Chạy lại" source={PlayGlyph} onPress={noop} />
         <G.IconButton size="md" label="Chạy lại" source={PlayGlyph} onPress={noop} />
         <G.IconButton size="lg" label="Chạy lại" source={PlayGlyph} onPress={noop} />
-        <G.IconButton size="sm" label="Tạm dừng" source={PauseGlyph} onPress={noop} />
+        <G.IconButton label="Tạm dừng" source={PauseGlyph} onPress={noop} />
         <G.Avatar size="sm" name="Mai Hiền" />
       </G.Cluster>
     </G.Stack>
@@ -116,7 +116,7 @@ export const AddChips: Story = {
         <G.AddChip label="Thêm cách bắt đầu" onPress={noop} />
       </G.Cluster>
       <G.Cluster gap="inline" align="center">
-        <G.AddChip size="md" label="Thêm trigger tự động" onPress={noop} />
+        <G.AddChip label="Thêm trigger tự động" onPress={noop} />
         <G.AddChip label="Thêm cách bắt đầu" isDisabled />
         <G.AddChip label="Thêm cách bắt đầu" isPending />
       </G.Cluster>

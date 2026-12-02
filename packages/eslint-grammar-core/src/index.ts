@@ -23,6 +23,7 @@ import { rules as menuEntriesRules } from "./menu-entries.ts"
 import { rules as noRawScrollRules } from "./no-raw-scroll.ts"
 import { rules as noRawSpacingStyleRules } from "./no-raw-spacing-style.ts"
 import { rules as noRawTypeSizeRules } from "./no-raw-type-size.ts"
+import { rules as oneControlSizeRules } from "./one-control-size.ts"
 import { rules as outlineIconsRules } from "./outline-icons.ts"
 import { rules as pageRules } from "./page.ts"
 import { rules as pageBreadcrumbsRules } from "./page-breadcrumbs.ts"
@@ -93,6 +94,7 @@ const DECLARED: readonly { readonly law: string; readonly rules: Readonly<Record
   { law: "no-raw-scroll", rules: noRawScrollRules },
   { law: "no-raw-spacing-style", rules: noRawSpacingStyleRules },
   { law: "no-raw-type-size", rules: noRawTypeSizeRules },
+  { law: "one-control-size", rules: oneControlSizeRules },
   { law: "outline-icons", rules: outlineIconsRules },
   { law: "page", rules: pageRules },
   { law: "page-breadcrumbs", rules: pageBreadcrumbsRules },
@@ -145,6 +147,7 @@ export const rules: Readonly<Record<string, Rule.RuleModule>> = Object.fromEntri
 export const COUNTING: Readonly<Record<string, { readonly law: string; readonly until: string }>> = Object.freeze({
   "starci-grammar/no-raw-type-size": { law: "TYPE-ROLES", until: "both apps have moved their raw type sizes onto the type roles" },
   "starci-grammar/no-raw-spacing-style": { law: "SPACING-ROLES", until: "both apps have moved their raw style spacing onto the spacing roles" },
+  "starci-grammar/one-control-size": { law: "ONE-CONTROL-SIZE", until: "both apps have dropped size=\"sm\" from their Buttons, IconButtons and fields (the rule's fix does it)" },
 })
 
 /** The level of one published rule: warn in the counting cohort, error otherwise. */

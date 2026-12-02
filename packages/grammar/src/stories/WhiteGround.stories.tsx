@@ -131,7 +131,7 @@ const InvoiceSection = () => {
       title="Invoices"
       count={42}
       fact="VND"
-      action={<G.Button variant="border" size="sm" onPress={noop}>Export</G.Button>}
+      action={<G.Button variant="border" onPress={noop}>Export</G.Button>}
       caption="Amounts include 10% VAT. Updated at 10:00."
       filter={(
         <>
@@ -147,8 +147,8 @@ const InvoiceSection = () => {
               { id: 'overdue', label: 'Overdue', count: countOf('Overdue'), isAttention: true },
             ]}
           />
-          <G.SearchField label="Search invoices" isLabelHidden size="sm" placeholder="Search invoices" clearLabel="Clear search" />
-          <G.Select label="Month" isLabelHidden size="sm" prefix="Month:" appearance="compact" options={MONTHS} value={month} onValueChange={setMonth} />
+          <G.SearchField label="Search invoices" isLabelHidden placeholder="Search invoices" clearLabel="Clear search" />
+          <G.Select label="Month" isLabelHidden prefix="Month:" appearance="compact" options={MONTHS} value={month} onValueChange={setMonth} />
         </>
       )}
     >

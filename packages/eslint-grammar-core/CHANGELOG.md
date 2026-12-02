@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.5 - 2026-12-02
+
+- Added (owner 2026-12-02 "button cũng thế, k có button nhỏ hơn", with @starci/grammar 0.64.49): `starci-grammar/one-control-size` (`FE_ONE_CONTROL_SIZE`, law ONE-CONTROL-SIZE), in the counting cohort at warn. It reports a literal `size="sm"` or `"xs"` on a Grammar `Button`, `IconButton`, `Input`, `Select`, `ComboBox`, `SearchField` or `NumberField`, and its fix removes the attribute (the deprecated small step renders as the one control size, 40). Blocking once both apps have dropped it and its `COUNTING` entry is deleted; docs `docs/one-control-size.md`.
+- Changed (`section-head-action`): the head's border text Button is the one control size: no `size` and `size="md"` pass (they were refused), the deprecated `size="sm"` still passes, `size="lg"` is refused.
+
 ## 0.64.4 - 2026-12-02
 
 - Changed (`no-typed-arrow`, widened, owner 2026-12-02 "no emoji or Unicode arrow or symbol characters as UI glyphs"): the rule also refuses the dingbat check and cross marks U+2713-U+2718 (✓ ✔ ✕ ✖ ✗ ✘) in rendered text; a check or a cross is the Heroicons outline check or x through the Grammar. Same code (`FE_NO_TYPED_ARROW`).

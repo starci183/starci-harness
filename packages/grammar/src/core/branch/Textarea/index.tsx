@@ -294,7 +294,6 @@ const TextareaControl = ({
                                 <IconButton
                                     {...(startAction.glyph === undefined ? { source: startAction.source } : { glyph: startAction.glyph })}
                                     variant="border"
-                                    size="sm"
                                     label={startAction.label}
                                     onPress={startAction.onPress}
                                     {...(startAction.isDisabled === undefined ? {} : { isDisabled: startAction.isDisabled })}

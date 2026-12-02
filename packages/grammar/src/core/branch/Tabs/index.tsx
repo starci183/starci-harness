@@ -100,7 +100,7 @@ export type SecondaryTabsProps = TabsCommon & {
     /** Page chrome owns whether the peer strip starts at the shared page inset. */
     readonly inset?: "page" | "none"
     /**
-     * A command at the strip's end (a `Button size="sm"`, a menu trigger): it stands inside the strip frame after the tab list and the
+     * A command at the strip's end (a `Button`, a menu trigger): it stands inside the strip frame after the tab list and the
      * fold menu, vertically centred in the strip's height like a tab, so the strip's line (its own, or the host's) runs under it to the
      * column's end. An app never puts a Cluster beside the strip for this. Secondary tabs only.
      */
