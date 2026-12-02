@@ -7,7 +7,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import type { ToolRun } from "../shared/exec.js"
-import { anonymousVolumes, batches, reclaimedOf, sweepDocker, sweepLines } from "./docker-janitor.js"
+import { anonymousVolumes, batches, janitorDockerArgs, reclaimedOf, sweepDocker, sweepLines } from "./docker-janitor.js"
 import type { DockerRunner } from "./docker-janitor.js"
 
 const hex = (n: number): string => n.toString(16).padStart(64, "0")
@@ -90,4 +90,13 @@ void test("an engine that does not answer is not swept and nothing else is calle
     assert.equal(sweep.reachable, false)
     assert.deepEqual(calls, [["info", "--format", "{{.ServerVersion}}"]])
     assert.match(sweepLines(sweep)[0] ?? "", /not swept \(the docker engine does not answer/)
+})
+
+void test("janitorDockerArgs passes the sweep's light calls and refuses a build, a run or compose", () => {
+    for (const args of [["info", "--format", "{{.ServerVersion}}"], ["image", "ls", "--quiet"], ["image", "rm", "abc"], ["volume", "ls"], ["volume", "rm", "abc"], ["builder", "prune", "--force"]]) {
+        assert.deepEqual(janitorDockerArgs(args), args)
+    }
+    for (const args of [["build", "."], ["run", "--rm", "x"], ["image", "build", "."], ["builder", "build", "."], ["compose", "up"], []]) {
+        assert.throws(() => janitorDockerArgs(args), /only light docker calls/)
+    }
 })

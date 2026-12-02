@@ -49,7 +49,20 @@ const ANONYMOUS = /^[0-9a-f]{64}$/u
 const SHORT_MS = 60_000
 const PRUNE_MS = 600_000
 
-const real: DockerRunner = (args, timeoutMs) => captureTool("docker", args, process.cwd(), { timeoutMs })
+/** The docker calls the sweep makes, as `<command> <subcommand>`: all light (a listing, a removal, a prune, the engine probe), none a build or a run. */
+const JANITOR_DOCKER = new Set(["info", "image ls", "image rm", "volume ls", "volume rm", "builder prune"])
+
+/**
+ * The argv of a docker call the sweep may make, returned unchanged; any other call (`docker build`, `docker run`, `docker image build`,
+ * `docker builder build`, compose) throws, so the janitor never spawns a heavy command outside the governor (`starci check heavy-sites`).
+ */
+export const janitorDockerArgs = (args: readonly string[]): readonly string[] => {
+    const call = args[0] === "info" ? "info" : args.slice(0, 2).join(" ")
+    if (!JANITOR_DOCKER.has(call)) throw new Error(`the docker janitor runs only light docker calls (${[...JANITOR_DOCKER].join(", ")}), not docker ${call}`)
+    return args
+}
+
+const real: DockerRunner = (args, timeoutMs) => captureTool("docker", janitorDockerArgs(args), process.cwd(), { timeoutMs })
 
 const lines = (text: string): string[] =>
     text
