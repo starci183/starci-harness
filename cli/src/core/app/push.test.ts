@@ -1,7 +1,8 @@
-// `starci app push`: the check runs first, the records it writes are committed as their own commit, and git push runs once (core/app/push.ts).
+// `starci app push`: the check runs first, the records it writes are committed as their own commit, and git push runs once (core/app/push.ts);
+// the release's warm step (`warmReleaseCut`) runs the same round on dev's tip and lands the cache commit on dev under the dev lock.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { porcelainPath, pushesHead, UNWARMED_CODE, warmAndPush, type PushPorts, type PushRun } from "./push.js"
+import { porcelainPath, pushesHead, UNWARMED_CODE, warmAndPush, warmReleaseCut, type PushPorts, type PushRun, type ReleaseWarmPorts } from "./push.js"
 
 interface Script {
     /** What each check run prints and whether it leaves cache files dirty, in order. */
@@ -184,4 +185,73 @@ void test("a push sends HEAD when it names no refspec, HEAD, or the current bran
     assert.equal(pushesHead(["origin", "-u", "refs/heads/lane/x:lane/x"], "lane/x"), true)
     assert.equal(pushesHead(["origin", "abc123:refs/heads/dev"], "lane/x"), false)
     assert.equal(pushesHead(["origin", "HEAD:dev", "abc123:refs/heads/dev"], "lane/x"), false)
+})
+
+/**
+ * The release's ports over the push harness: HEAD is `sha<n>` as the harness counts commits, dev's tip is `tips[i]` for the i-th fetch (the last repeats),
+ * and the dev lock is logged as it is taken and let go.
+ */
+const releaseHarness = (script: Script, tips: readonly string[]): { ports: ReleaseWarmPorts; log: string[] } => {
+    const { ports, log } = harness(script)
+    let fetched = 0
+    const git = (args: readonly string[]): PushRun => {
+        if (args[0] === "fetch") {
+            fetched += 1
+            return { exitCode: 0, stdout: "" }
+        }
+        if (args[0] === "rev-parse" && args.includes("refs/remotes/origin/dev")) return { exitCode: 0, stdout: `${tips[Math.min(fetched, tips.length) - 1] ?? ""}\n` }
+        return ports.git(args)
+    }
+    return {
+        log,
+        ports: {
+            ...ports,
+            git,
+            underDevLock: async (work) => {
+                log.push("lock")
+                try {
+                    return await Promise.resolve(work())
+                } finally {
+                    log.push("unlock")
+                }
+            },
+        },
+    }
+}
+
+const COLD = [{ exitCode: 0, findings: [UNWARMED], writes: true }, { exitCode: 0, findings: [] }] as const
+
+void test("a release cut on dev's tip with a cold cache commits the records and lands them on dev under the dev lock before its rows", async () => {
+    const { ports, log } = releaseHarness({ checks: COLD }, ["sha0"])
+    const warm = await warmReleaseCut(ports)
+    assert.deepEqual(log, ["check", "add", "commit chore(cache): warm the check cache for sha0", "check", "lock", "push origin HEAD:refs/heads/dev", "unlock"])
+    assert.deepEqual(warm.landed, ["sha1"])
+    assert.match(warm.line, /cut from sha1/u)
+})
+
+void test("a release cut on dev's tip with a warm cache commits nothing, pushes nothing and takes no lock", async () => {
+    const { ports, log } = releaseHarness({ checks: [{ exitCode: 0, findings: [] }] }, ["sha0"])
+    const warm = await warmReleaseCut(ports)
+    assert.deepEqual(log, ["check"])
+    assert.deepEqual(warm.landed, [])
+})
+
+void test("a release cut off dev's tip is not warmed: no check, no commit, no push", async () => {
+    const { ports, log } = releaseHarness({ checks: COLD }, ["sha9"])
+    const warm = await warmReleaseCut(ports)
+    assert.deepEqual(log, [])
+    assert.match(warm.line, /not dev's tip/u)
+})
+
+void test("dev moving while the cache warmed, a red check or work outside the cache refuses RELEASE_CACHE_WARM and pushes nothing", async () => {
+    const moved = releaseHarness({ checks: COLD }, ["sha0", "sha7"])
+    await assert.rejects(warmReleaseCut(moved.ports), (error: { code?: string; message?: string }) => error.code === "RELEASE_CACHE_WARM" && /dev moved/u.test(error.message ?? ""))
+    assert.deepEqual(moved.log.slice(-2), ["lock", "unlock"])
+    const red = releaseHarness({ checks: [{ exitCode: 1, findings: [{ code: "LINT_X", level: "error", path: "fe/a.ts" }] }] }, ["sha0"])
+    await assert.rejects(warmReleaseCut(red.ports), (error: { code?: string }) => error.code === "RELEASE_CACHE_WARM")
+    assert.deepEqual(red.log, ["check"])
+    const dirty = releaseHarness({ checks: COLD, outside: ["fe/src/a.ts"] }, ["sha0"])
+    await assert.rejects(warmReleaseCut(dirty.ports), (error: { code?: string }) => error.code === "RELEASE_CACHE_WARM")
+    assert.deepEqual(dirty.log, [])
+    for (const run of [moved, red, dirty]) assert.equal(run.log.some((line) => line.startsWith("push")), false)
 })

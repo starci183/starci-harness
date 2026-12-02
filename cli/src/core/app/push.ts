@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process"
 import { CHECK_CACHE_DIR, captureGitSync } from "../../shared/git.js"
+import { Refusal } from "../../shared/errors.js"
 import { defineVerb, WRITERS } from "../../shared/verb.js"
 import type { FlagSpec, VerbContext, VerbResult } from "../../shared/verb.js"
 import { appRootOf } from "../../harness/memory-plan.js"
@@ -98,6 +99,39 @@ const dirtyCache = (ports: PushPorts): string[] =>
     ports.git(["status", "--porcelain", "--untracked-files=all", "--", CACHE_DIR]).stdout.split("\n").map(porcelainPath).filter((line) => line !== "")
 
 /**
+ * The warm round itself, with no push: `app check --env prod --level full` on the committed tree, the records it wrote committed as their own commit
+ * (pushed into `commits`), repeated until a run writes nothing (MAX_RUNS at most). A red check or a failed commit is the refusal; nothing is pushed.
+ */
+const warmCache = (ports: PushPorts, commits: string[]): { readonly runs: number; readonly exitCode: number; readonly refusal?: string } => {
+    for (let runs = 1; runs <= MAX_RUNS; runs += 1) {
+        ports.say(`app push: check run ${String(runs)} (app check --env prod --level full)`)
+        const run = ports.check()
+        const findings = blocking(run.stdout)
+        if (findings === null || findings.length > 0 || run.exitCode !== 0) {
+            const listed = (findings ?? []).slice(0, 5).map((finding) => `${String(finding.code)} ${typeof finding.path === "string" ? finding.path : ""}`.trim())
+            const refusal = `the check is red (${listed.join("; ") || `exit ${String(run.exitCode)}, no readable report`}): fix them, then push; nothing was committed or pushed`
+            ports.say(`app push: ${refusal}`)
+            return { exitCode: 1, runs, refusal }
+        }
+        const changed = dirtyCache(ports)
+        if (changed.length === 0) return { exitCode: 0, runs }
+        const head = ports.git(["rev-parse", "--short", "HEAD"]).stdout.trim()
+        const added = ports.git(["add", "-A", "--", CACHE_DIR])
+        const made = added.exitCode === 0 ? ports.git(["commit", "-m", `chore(cache): warm the check cache for ${head}`, "-m", `The records a real run of app check --env prod writes on ${head} (${String(changed.length)} file(s)); pushed with it so CI reuses them.`]) : added
+        if (made.exitCode !== 0) {
+            const refusal = `the cache commit failed (exit ${String(made.exitCode)}): ${made.stdout.trim().split("\n").slice(-3).join(" ")}`
+            ports.say(`app push: ${refusal}`)
+            return { exitCode: 1, runs, refusal }
+        }
+        commits.push(ports.git(["rev-parse", "--short", "HEAD"]).stdout.trim())
+        ports.say(`app push: committed ${String(changed.length)} cache file(s) as ${commits.at(-1) ?? ""}`)
+    }
+    const refusal = `the cache is still not settled after ${String(MAX_RUNS)} runs: run starci app check --env prod --fresh, commit ${CACHE_DIR} and push`
+    ports.say(`app push: ${refusal}`)
+    return { exitCode: 1, runs: MAX_RUNS, refusal }
+}
+
+/**
  * One round for a push that carries a warm cache. The pre-push hook refuses a push whose cache a real run on its tree changes
  * (its run alone makes HFS_CHECK_CACHE_UNWARMED an error), and it cannot add a commit to a push already under way. So the verb does the
  * run first: `app check --env prod` on the committed tree, where the unwarmed cache is info and the run is green on its own findings;
@@ -128,39 +162,71 @@ export const warmAndPush = (ports: PushPorts, pushArgs: readonly string[], level
         }
         ports.say(`app push: the hook ran its full gate and refused the push (${UNWARMED_CODE}); running the warm round: check, commit the cache records, push`)
     }
-    for (let runs = 1; runs <= MAX_RUNS; runs += 1) {
-        ports.say(`app push: check run ${String(runs)} (app check --env prod --level full)`)
-        const run = ports.check()
-        const findings = blocking(run.stdout)
-        if (findings === null || findings.length > 0 || run.exitCode !== 0) {
-            const listed = (findings ?? []).slice(0, 5).map((finding) => `${String(finding.code)} ${typeof finding.path === "string" ? finding.path : ""}`.trim())
-            const refusal = `the check is red (${listed.join("; ") || `exit ${String(run.exitCode)}, no readable report`}): fix them, then push; nothing was committed or pushed`
-            ports.say(`app push: ${refusal}`)
-            return { pushed: false, exitCode: 1, commits, runs, refusal }
-        }
-        const changed = dirtyCache(ports)
-        if (changed.length === 0) {
-            ports.say(commits.length === 0 ? "app push: the committed cache is warm; pushing" : `app push: ${String(commits.length)} cache commit(s) made; pushing`)
-            const pushed = ports.push(pushArgs)
-            return { pushed: pushed.exitCode === 0, exitCode: pushed.exitCode, commits, runs }
-        }
-        const head = ports.git(["rev-parse", "--short", "HEAD"]).stdout.trim()
-        const added = ports.git(["add", "-A", "--", CACHE_DIR])
-        const made = added.exitCode === 0 ? ports.git(["commit", "-m", `chore(cache): warm the check cache for ${head}`, "-m", `The records a real run of app check --env prod writes on ${head} (${String(changed.length)} file(s)); pushed with it so CI reuses them.`]) : added
-        if (made.exitCode !== 0) {
-            const refusal = `the cache commit failed (exit ${String(made.exitCode)}): ${made.stdout.trim().split("\n").slice(-3).join(" ")}`
-            ports.say(`app push: ${refusal}`)
-            return { pushed: false, exitCode: 1, commits, runs, refusal }
-        }
-        commits.push(ports.git(["rev-parse", "--short", "HEAD"]).stdout.trim())
-        ports.say(`app push: committed ${String(changed.length)} cache file(s) as ${commits.at(-1) ?? ""}`)
-    }
-    const refusal = `the cache is still not settled after ${String(MAX_RUNS)} runs: run starci app check --env prod --fresh, commit ${CACHE_DIR} and push`
-    ports.say(`app push: ${refusal}`)
-    return { pushed: false, exitCode: 1, commits, runs: MAX_RUNS, refusal }
+    const warm = warmCache(ports, commits)
+    if (warm.refusal !== undefined) return { pushed: false, exitCode: warm.exitCode, commits, runs: warm.runs, refusal: warm.refusal }
+    ports.say(commits.length === 0 ? "app push: the committed cache is warm; pushing" : `app push: ${String(commits.length)} cache commit(s) made; pushing`)
+    const pushed = ports.push(pushArgs)
+    return { pushed: pushed.exitCode === 0, exitCode: pushed.exitCode, commits, runs: warm.runs }
 }
 
-const realPorts = (cwd: string, say: (line: string) => void): PushPorts => {
+/** What the release's warm step touches beyond a push: the repository's dev lock, held around the push of the cache commit to dev. */
+export interface ReleaseWarmPorts extends PushPorts {
+    readonly underDevLock: <T>(work: () => T) => Promise<T>
+}
+
+/** What the release's warm step did: the cache commits it landed on dev (oldest first) and the line that says so. */
+export interface ReleaseWarm {
+    readonly landed: readonly string[]
+    readonly line: string
+}
+
+/** The ref of dev the release compares HEAD with, read after a fetch. */
+const DEV_REF = "refs/remotes/origin/dev"
+
+const devTip = (ports: PushPorts): string => {
+    const fetched = ports.git(["fetch", "--quiet", "origin", "dev"])
+    if (fetched.exitCode !== 0) throw new Refusal("RELEASE_CACHE_WARM", `git fetch origin dev failed (exit ${String(fetched.exitCode)}): ${fetched.stdout.trim().split("\n").slice(-2).join(" ")}; nothing was committed or pushed`)
+    return ports.git(["rev-parse", "--verify", "--quiet", DEV_REF]).stdout.trim()
+}
+
+/**
+ * The release's warm step, run by an executed `app check --release` before its rows (contexts/project/check-cache.md "The release"): the cut judges the warm
+ * committed cache its commit carries, and the cache records a run writes are committed with the code it judged and land on dev, since main moves only to a
+ * commit on dev (contexts/project/branches.md PROJECT-BRANCH-1). When HEAD is dev's tip, the warm round of `app push` runs (check, commit the records it wrote,
+ * again until nothing changes); a cache commit it made is pushed to dev under the dev lock, so the release is cut from that one commit, which is on dev, and its
+ * rows write nothing. A warm cache commits and pushes nothing. HEAD off dev's tip is not warmed (a cache commit on it could not land on dev): the check judges the
+ * cache as committed. Refuses RELEASE_CACHE_WARM, with nothing pushed, when the tree holds work outside the cache, the check is red, or dev moved while it ran.
+ */
+export const warmReleaseCut = async (ports: ReleaseWarmPorts): Promise<ReleaseWarm> => {
+    const head = ports.git(["rev-parse", "HEAD"]).stdout.trim()
+    const tip = devTip(ports)
+    if (head !== tip) {
+        const line = `release: HEAD ${head.slice(0, 10)} is not dev's tip ${tip.slice(0, 10) || "(none)"}: no cache commit can land on dev for it, so the check judges the cache as committed`
+        ports.say(line)
+        return { landed: [], line }
+    }
+    const dirty = dirtyOutsideCache(ports)
+    if (dirty.length > 0) throw new Refusal("RELEASE_CACHE_WARM", `${String(dirty.length)} path(s) are not committed outside ${CACHE_DIR} (${dirty.slice(0, 3).join(", ")}${dirty.length > 3 ? ", ..." : ""}): the release judges a clean HEAD; nothing was committed or pushed`)
+    const commits: string[] = []
+    const warm = warmCache(ports, commits)
+    if (warm.refusal !== undefined) throw new Refusal("RELEASE_CACHE_WARM", `${warm.refusal}${commits.length > 0 ? ` (cache commit(s) ${commits.join(", ")} stay in this checkout only)` : ""}`)
+    if (commits.length === 0) {
+        const line = `release: the committed cache of dev's tip ${head.slice(0, 10)} is warm; nothing to land on dev`
+        ports.say(line)
+        return { landed: [], line }
+    }
+    const pushed = await ports.underDevLock(() => {
+        const now = devTip(ports)
+        if (now !== tip) return { exitCode: 1, stdout: `dev moved from ${tip.slice(0, 10)} to ${now.slice(0, 10)} while the cache warmed` }
+        return ports.push(["origin", "HEAD:refs/heads/dev"])
+    })
+    if (pushed.exitCode !== 0) throw new Refusal("RELEASE_CACHE_WARM", `the cache commit(s) ${commits.join(", ")} did not land on dev (${pushed.stdout.trim().split("\n").slice(-3).join(" ")}); they stay in this checkout only: cut the release again from a checkout at dev's new tip; nothing was pushed`)
+    const line = `release: ${String(commits.length)} cache commit(s) ${commits.join(", ")} landed on dev; the release is cut from ${commits.at(-1) ?? ""}`
+    ports.say(line)
+    return { landed: commits, line }
+}
+
+export const realPorts = (cwd: string, say: (line: string) => void): PushPorts => {
     const root = appRootOf(cwd)
     return {
         git: (args) => {
