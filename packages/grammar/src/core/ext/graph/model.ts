@@ -226,12 +226,12 @@ export const cardWidth = (portCount: number, direction: GraphDirection): number 
 export const cardHeight = (node: FlowNode, portCount: number, direction: GraphDirection): number => {
     let height = FLOW_NODE_HEIGHT + (node.chips !== undefined && node.chips.length > 0 ? CHIP_ROW : 0) + (node.agent !== undefined || node.agentName !== undefined ? AGENT_ROW : 0)
     if (portCount > 0) height = direction === "TB" ? height + PORT_ROW_TB : Math.max(height, portCount * PORT_PITCH_LR + 16)
-    // a step card is as tall as its words (its name's and its description's real lines), its rows or its trigger rows (`stepCardHeight`)
+    // a step card is as tall as its words (its name's and its description's real lines), or its rows (`stepCardHeight`)
     if (node.card === undefined) return height
     const { card } = node
     const subtitle = card.subtitle ?? (normalizeStatus(node.status) === "error" ? node.errorReason : undefined) ?? node.description
-    const text = { title: node.label, ...(subtitle === undefined ? {} : { subtitle }), ...(card.kindLabel === undefined ? {} : { kindLabel: card.kindLabel }), ...(card.mode === undefined ? {} : { mode: card.mode }), ...(card.modeLabels === undefined ? {} : { modeLabels: card.modeLabels }) }
-    return Math.max(height, stepCardHeight(card.rows?.length ?? 0, card.triggers?.length ?? 0, text))
+    const text = { title: node.label, ...(subtitle === undefined ? {} : { subtitle }), ...(card.kindLabel === undefined ? {} : { kindLabel: card.kindLabel }), ...(card.mode === undefined ? {} : { mode: card.mode }), ...(card.modeLabels === undefined ? {} : { modeLabels: card.modeLabels }), ...(card.triggers === undefined ? {} : { triggers: card.triggers }), ...(card.triggerLabel === undefined ? {} : { triggerLabel: card.triggerLabel }) }
+    return Math.max(height, stepCardHeight(card.rows?.length ?? 0, text))
 }
 
 /** The room a frame keeps round its children: its header on top and its note at the bottom. An exit has no pill: its words are the label of its edge, outside the frame. */

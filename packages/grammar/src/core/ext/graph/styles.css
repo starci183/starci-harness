@@ -613,12 +613,22 @@
 }
 
 /* The head: the kind's 40 round tile beside the kind line over the name, 8px above and below it (owner 2026-12-01: "icontile 40px ở tất cả node"). */
+/* The head: the 40 tile at the top beside its column (the kind line, the name and the description), 8px from the top (14 under a status pill). */
 .starci-step-card-head {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem 0;
     min-inline-size: 0;
+}
+
+.starci-step-card[data-status="true"] .starci-step-card-head {
+    padding-block-start: calc(0.75rem + var(--grammar-hairline) * 2);
+}
+
+/* A triggers pill sits on the bottom edge: the card keeps room inside for its upper half. */
+.starci-step-card[data-triggers="true"] {
+    padding-block-end: 0.75rem;
 }
 
 .starci-step-card-text {
@@ -636,103 +646,33 @@
     text-overflow: ellipsis;
 }
 
-/* What the step does: one line under the head (the mode badge sits below it, in the corner). */
+/*
+ * What the step does (owner 2026-12-02, final): secondary text, 12/17, muted, in the name's column beside the tile, wrapping to two lines then an
+ * ellipsis, never out of the card.
+ */
 .starci-step-card-line {
     display: flex;
-    padding: 0.25rem 0.75rem 0;
+    padding-block-start: 0.25rem;
     min-inline-size: 0;
 }
 
-/*
- * The start node is a card like any other (owner 2026-12-01: no danger ring; the canvas's selection ring is every card's): its triggers one per line,
- * whole and wrapping, each with its glyph in the muted ink.
- */
-.starci-step-card-triggers {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    padding: 0.5rem 0 0;
-    min-inline-size: 0;
-}
-
-/* One way to start (option A): an equal 32px row, the seam above it, a 24 round tile, the words, the tag on the right. */
-.starci-step-card-trigger {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    block-size: 2rem;
-    box-sizing: border-box;
-    padding: 0 0.75rem;
-    border-block-start: var(--starci-step-card-seam) solid var(--separator);
-    min-inline-size: 0;
-}
-
-.starci-step-card-trigger-tile {
-    display: inline-flex;
-    flex: none;
-}
-
-.starci-step-card-trigger-tile .starci-core-icon-tile {
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
-}
-
-.starci-step-card-trigger-label {
-    display: flex;
-    flex: 1;
-    min-inline-size: 0;
-    color: var(--foreground);
-}
-
-/* The tag is a soft neutral chip (the soft-tone law: the solid neutral ground, its words, the 6px chip radius, weight 400). */
-.starci-step-card-trigger-tag {
-    flex: none;
-    padding: 0 0.5rem;
-    font-weight: var(--grammar-weight-regular);
-    color: var(--default-soft-foreground);
-    background: var(--default-soft);
-    border-radius: var(--grammar-radius-chip);
-    white-space: nowrap;
-}
-
-/* The add row: the same row, a dashed round 24 tile with a plus, the words in the secondary ink; the whole row presses. */
-.starci-step-card-trigger-add {
-    inline-size: 100%;
-    margin: 0;
-    font: inherit;
-    text-align: start;
-    background: transparent;
-    border-inline: 0;
-    border-block-end: 0;
-    cursor: pointer;
-}
-
-.starci-step-card-trigger-add .starci-step-card-trigger-label { color: var(--muted); }
-
-.starci-step-card-trigger-tile-add {
-    align-items: center;
-    justify-content: center;
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
-    box-sizing: border-box;
+.starci-step-card-line .starci-core-text {
     color: var(--muted);
-    border: var(--grammar-hairline) dashed var(--muted);
-    border-radius: var(--grammar-radius-pill);
+    line-height: var(--grammar-leading-snug);
 }
 
-.starci-step-card-trigger-add:hover { background: color-mix(in oklab, var(--muted) 6%, transparent); }
-.starci-step-card-trigger-add:focus-visible { outline: var(--grammar-ring-width) solid var(--focus, var(--accent)); outline-offset: -2px; }
+/* The footer row: the mode badge 8px under the description, right-aligned, on a row of its own. */
+.starci-step-card-foot {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.5rem 0.75rem 0;
+}
 
 /* A control step's head is 56px: its 40 tile, its name and the subtitle that says its kind and count of ways; every card keeps the same 40 tile. */
 .starci-step-card[data-rows] .starci-step-card-head {
     block-size: 3.5rem;
     box-sizing: border-box;
     padding: 0 0.75rem;
-}
-
-.starci-step-card[data-kind="trigger"] {
-    overflow: hidden;
-    border-radius: inherit;
 }
 
 .starci-step-card-rows {
@@ -808,11 +748,8 @@
     opacity: var(--grammar-opacity-faded);
 }
 
-/* The mode at the bottom-right corner: ask amber, studio purple, manual grey; auto has none. */
+/* The mode badge: ask amber, studio purple, manual grey; auto has none. On a plain card it stands in the footer row; on a control step in the head's corner. */
 .starci-step-card-mode {
-    position: absolute;
-    inset-block-end: 0.5rem;
-    inset-inline-end: 0.5rem;
     padding-inline: 0.5rem;
     border-radius: var(--grammar-radius-pill);
     white-space: nowrap;
@@ -835,5 +772,7 @@
 
 /* A control step's mode badge would sit on its rows: it stands in the head's corner instead. */
 .starci-step-card[data-rows] .starci-step-card-mode {
-    inset-block: 0.75rem auto;
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-end: 0.5rem;
 }

@@ -3,7 +3,7 @@
 import { createElement as h, type ReactElement, type ReactNode } from "react"
 import { Badge, Icon, Text, type IconSource } from "../../../index.js"
 import type { LayoutPort } from "../layout.js"
-import { STEP_CARD_GLYPHS } from "../StepCard.js"
+import { STEP_CARD_GLYPHS, linesOf, stepTextWidth, type TextWidth } from "../StepCard.js"
 import { returnsMark } from "./glyphs.js"
 import { modeBadge, stateChip, stepStateTone, waitingLine, type StepRunStatus, type StepSetupSlots } from "./state.js"
 
@@ -36,6 +36,31 @@ export const STEP_SHAPE: Readonly<Record<StepShapeKind, { readonly width: number
  */
 export const STEP_END = { size: 32, ring: 2, dot: 10 } as const
 
+/**
+ * What a shape's height depends on (`StepShapeProps`' own fields): its name (one line), its description (`subtitle`, 12/17, up to two lines), the
+ * switch's count, the waiting line and the status pill on its top edge.
+ */
+export type StepShapeText = Pick<StepShapeProps, "title" | "subtitle" | "count" | "waiting" | "status">
+
+/** The room across a shape's description: a diamond's middle 60%, a hexagon less its points, a wait less its clock, a rectangle less its insets. */
+const SHAPE_ACROSS: Readonly<Record<StepShapeKind, number>> = { if: 117, switch: 148, parallel: 172, wait: 148, end: 160 }
+
+/**
+ * The box a shape draws at (owner 2026-12-02, final: a description wraps to two lines and never leaves its shape): `STEP_SHAPE[shape]`, taller when its
+ * words need it. Its column is the name (20), after 4px the description's one or two 17px lines, the switch's count (4 + 20) and the waiting line (16);
+ * a shape keeps 12px over and under it (6 more under a status pill), and a diamond is tall enough that the column fits its middle 40%. An end never
+ * grows. Lay the node out at this box, and pass the same props to `stepShapePorts`.
+ */
+export const stepShapeSize = (shape: StepShapeKind, text?: StepShapeText, width: TextWidth = stepTextWidth): { readonly width: number; readonly height: number } => {
+    const base = STEP_SHAPE[shape]
+    if (text === undefined || shape === "end") return base
+    const description = text.subtitle === undefined || text.subtitle === "" ? 0 : linesOf(text.subtitle, SHAPE_ACROSS[shape], 12, 400, 2, width)
+    const column = 20 + (description === 0 ? 0 : 4 + description * 17) + (text.count === undefined || text.count === "" ? 0 : 24) + (text.waiting === undefined || text.waiting === "" ? 0 : 16)
+    const drop = text.status === undefined ? 0 : 6
+    const height = shape === "if" ? Math.ceil((column + drop) / 0.4) : column + 24 + drop
+    return { width: base.width, height: Math.max(base.height, height) }
+}
+
 /** The ports of a shape: `in` (an edge enters), `out` (the main way, or the one exit into a bar), `side` (the other way of an if, a wait's timeout). */
 export const STEP_SHAPE_PORT = { in: "in", out: "out", side: "side" } as const
 export type StepShapePortId = (typeof STEP_SHAPE_PORT)[keyof typeof STEP_SHAPE_PORT]
@@ -50,8 +75,8 @@ export interface StepShapePort extends LayoutPort {
  * `out` at the bottom-mid (every shape but `end`); `side` at the right-mid (`if` and `wait` only). Pass the out ports to `layoutLayered` with their `at`
  * (FIXED_POS), so each wire leaves exactly its vertex or side middle.
  */
-export const stepShapePorts = (shape: StepShapeKind): readonly StepShapePort[] => {
-    const { width, height } = STEP_SHAPE[shape]
+export const stepShapePorts = (shape: StepShapeKind, text?: StepShapeText): readonly StepShapePort[] => {
+    const { width, height } = stepShapeSize(shape, text)
     const ports: StepShapePort[] = [{ id: "in", side: "NORTH", at: { x: width / 2, y: 0 } }]
     if (shape !== "end") ports.push({ id: "out", side: "SOUTH", at: { x: width / 2, y: height } })
     if (shape === "if" || shape === "wait") ports.push({ id: "side", side: "EAST", at: { x: width, y: height / 2 } })
@@ -106,8 +131,8 @@ const outline = (shape: StepShapeKind, width: number, height: number): ReactElem
 }
 
 /** The ports a canvas puts its handles at, the app's through `renderPort`. */
-const ports = (shape: StepShapeKind, renderPort: StepShapeProps["renderPort"]): ReactNode =>
-    renderPort === undefined ? null : stepShapePorts(shape).map((port) => h("span", { key: port.id, className: "starci-step-shape-port", "data-port": port.id, style: { insetInlineStart: port.at?.x, insetBlockStart: port.at?.y } }, renderPort(port)))
+const ports = (shape: StepShapeKind, renderPort: StepShapeProps["renderPort"], text?: StepShapeText): ReactNode =>
+    renderPort === undefined ? null : stepShapePorts(shape, text).map((port) => h("span", { key: port.id, className: "starci-step-shape-port", "data-port": port.id, style: { insetInlineStart: port.at?.x, insetBlockStart: port.at?.y } }, renderPort(port)))
 
 /**
  * An end: the final state of a state machine, a filled dark dot inside a ring at the box's top-mid (`STEP_END`), and its reason (`title`) as one caption
@@ -148,15 +173,18 @@ const endShape = ({ title, dimmed, isSelected, renderPort, returns }: StepShapeP
  */
 export const StepShape = (props: StepShapeProps): ReactElement => {
     const { shape, title, subtitle, count, icon, status, dimmed, isSelected, renderPort, returns } = props
-    const { width, height } = STEP_SHAPE[shape]
     if (shape === "end") return endShape(props)
-    const sub = subtitle === undefined || subtitle === "" ? null : h(Text, { role: "label.field", overflow: "truncate" }, subtitle)
+    const { width, height } = stepShapeSize(shape, props)
+    // The description is secondary text (12/17, muted) that wraps to two lines and ends in an ellipsis; the shape grows to hold it (`stepShapeSize`).
+    const sub = subtitle === undefined || subtitle === "" ? null : h("span", { className: "starci-step-shape-description", title: subtitle }, h(Text, { role: "caption", overflow: "clamp-2" }, subtitle))
     return h(
         "span",
         {
             className: "starci-step-shape",
             "data-shape": shape,
             "data-tone": status === undefined ? undefined : stepStateTone(status.state),
+            "data-status": status === undefined ? undefined : "true",
+            "data-state": status?.state,
             "data-dimmed": dimmed === true ? "true" : undefined,
             "data-selected": isSelected === true ? "true" : undefined,
             style: { inlineSize: width, blockSize: height },
@@ -179,6 +207,6 @@ export const StepShape = (props: StepShapeProps): ReactElement => {
         ),
         modeBadge(props),
         returnsMark(returns),
-        ports(shape, renderPort),
+        ports(shape, renderPort, props),
     )
 }
