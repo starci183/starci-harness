@@ -2,6 +2,9 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.52 - 2026-12-02
+
+- Added (`TopBar menu` count, owner 2026-12-02: the phone's "Thêm" button leads the header): `menu.badge`, `menu.badgeLabel`, `menu.badgeTone`, a navigation count on the trigger's top end corner (the sum of what waits in the drawer it opens); the trigger's name carries the count's words. The trigger itself (40, the bar's first control, shown below 48rem with `visibility: "compact"`) and the drawer (`Drawer placement="left"`, `Sidebar presentation="drawer"` inside, rows on the nav item box) were already there.
 ## 0.64.51 - 2026-12-02
 
 - Added (the fourth Button look, owner 2026-12-02 "icon as link"): `ButtonVariant` is `primary | border | danger | link`, shared by `Button` and `IconButton`. `link` is the vendor `ghost` (`BUTTON_VENDOR_VARIANT.link`) repainted by Grammar: transparent border and background, no shadow, muted ink, a pointer; on hover the foreground ink and the hover tint; on keyboard focus the foreground ink and the focus ring; while pressed, active (`isActive`, `aria-pressed`) or holding its open menu the accent ink. The same 40 box as every control (DNA-COMMON-ONE-CONTROL-SIZE). It is for icon-only actions and for a secondary action beside a primary; one primary per view still holds, and text navigation stays a `Link`.
