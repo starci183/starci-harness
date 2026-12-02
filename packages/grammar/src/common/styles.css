@@ -791,9 +791,23 @@
         gap: var(--grammar-inline-gap);
     }
 
+    /* `safe`: when the row is short, the filters overflow at the end, never back over the search at the start. */
     .starci-core-page-toolbar-filters {
         flex-wrap: nowrap;
-        justify-content: flex-end;
+        justify-content: safe flex-end;
+    }
+
+    /*
+     * A dropdown on the toolbar sizes to its own words in rem. The field's percent floor and cap (min(100%, …)) cannot resolve while the row is
+     * measuring its end, so the end was counted at the floor (8rem each), and a longer label ("Tất cả (như bạn thấy)") spilled left over the
+     * search (owner 2026-12-02).
+     */
+    .starci-core-page-toolbar-filters > .starci-core-select,
+    .starci-core-page-toolbar-sheet-filters > .starci-core-select {
+        inline-size: max-content;
+        min-inline-size: 8rem;
+        max-inline-size: 20rem;
+        flex: none;
     }
 
     .starci-core-page-toolbar-sheet {
