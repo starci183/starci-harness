@@ -5,9 +5,10 @@ import { Icon, IconTile, Text, type IconSource } from "../../../index.js"
 import { glyphSource } from "../../../leaf/Icon/glyphs.js"
 import type { LayoutPort } from "../layout.js"
 import { HeroCheck } from "../../../leaf/Icon/heroicons.js"
-import { STEP_CARD, STEP_CARD_GLYPHS, type StepCardActivity } from "../StepCard.js"
+import { STEP_CARD, STEP_CARD_GLYPHS, STEP_PILL, type StepCardActivity } from "../StepCard.js"
 import { returnsMark } from "./glyphs.js"
 import { modeBadge, stateChip, stepStateTone, waitingLine, type StepRunStatus, type StepSetupSlots } from "./state.js"
+import { triggersSlot, triggersWords, type StepTriggerSlots } from "./triggers.js"
 
 /**
  * The two loops of a workflow: `forEach` runs one round per item of a list it knows (its total known: "3/5"), `until` runs a round, checks its condition
@@ -45,15 +46,27 @@ export interface LoopExit {
 /** The box of a loop node: a step card's (196 by 96), the canvas lays it out at this size. */
 export const LOOP_NODE = { width: STEP_CARD.width, height: STEP_CARD.height } as const
 
-/** The ports of a loop node: `in` at its top-mid, `next` at its bottom-mid, and `exhausted` at its right-mid for an `until`. */
-export const loopNodePorts = (variant: LoopVariant): readonly LayoutPort[] => {
-    const { width, height } = LOOP_NODE
+/**
+ * The layout box of a loop node: its frame (`LOOP_NODE`) and, under a triggers pill, the pill's half that stands below the frame (`STEP_PILL.below`), so the
+ * `next` wire leaves below the pill. Pass the node's props (`triggers`, `triggerLabel`); left out, the frame.
+ */
+export const loopNodeBox = (text?: StepTriggerSlots): { readonly width: number; readonly height: number } => ({
+    width: LOOP_NODE.width,
+    height: LOOP_NODE.height + (triggersWords(text) === undefined ? 0 : STEP_PILL.below),
+})
+
+/**
+ * The ports of a loop node: `in` at its top-mid, `next` at the bottom-mid of its box (below a triggers pill), and `exhausted` at its right-mid of the
+ * frame for an `until`.
+ */
+export const loopNodePorts = (variant: LoopVariant, text?: StepTriggerSlots): readonly LayoutPort[] => {
+    const { width, height } = loopNodeBox(text)
     const ports: LayoutPort[] = [{ id: "in", side: "NORTH", at: { x: width / 2, y: 0 } }, { id: "next", side: "SOUTH", at: { x: width / 2, y: height } }]
-    if (variant === "until") ports.push({ id: "exhausted", side: "EAST", at: { x: width, y: height / 2 } })
+    if (variant === "until") ports.push({ id: "exhausted", side: "EAST", at: { x: width, y: LOOP_NODE.height / 2 } })
     return ports
 }
 
-export interface LoopNodeProps extends StepSetupSlots {
+export interface LoopNodeProps extends StepSetupSlots, StepTriggerSlots {
     /** The loop step's id, given back by `onLoopOpen`. */
     readonly stepId: string
     readonly variant: LoopVariant
@@ -115,6 +128,7 @@ export const LoopNode = (props: LoopNodeProps): ReactElement => {
             "data-state": status?.state,
             "data-dimmed": dimmed === true ? "true" : undefined,
             "data-selected": isSelected === true ? "true" : undefined,
+            "data-triggers": triggersWords(props) === undefined ? undefined : "true",
             style: { inlineSize: LOOP_NODE.width, blockSize: LOOP_NODE.height },
             title,
             onClick: onLoopOpen === undefined ? undefined : open,
@@ -136,6 +150,7 @@ export const LoopNode = (props: LoopNodeProps): ReactElement => {
         ),
         modeBadge(props),
         returnsMark(returns),
+        triggersSlot(props),
         exits.map((exit) =>
             h(
                 "span",
@@ -144,6 +159,6 @@ export const LoopNode = (props: LoopNodeProps): ReactElement => {
                 exit.label,
             ),
         ),
-        renderPort === undefined ? null : loopNodePorts(variant).map((port) => h("span", { key: port.id, className: "starci-step-shape-port", style: { insetInlineStart: port.at?.x, insetBlockStart: port.at?.y } }, renderPort(port))),
+        renderPort === undefined ? null : loopNodePorts(variant, props).map((port) => h("span", { key: port.id, className: "starci-step-shape-port", style: { insetInlineStart: port.at?.x, insetBlockStart: port.at?.y } }, renderPort(port))),
     )
 }

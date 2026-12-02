@@ -994,6 +994,27 @@
         cursor: default;
     }
 
+    /*
+     * --- RowExpander: the caret at the END of an expandable table row (owner 2026-12-02) ---
+     * One chevron, down when closed and turned up when open, 1em of the row's words in their colour (muted), with the short motion; the press target is the
+     * PlainPressable round it.
+     */
+    .starci-core-row-expander {
+        display: inline-flex;
+        color: var(--muted);
+        transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing);
+    }
+
+    .starci-core-row-expander[data-expanded="true"] {
+        transform: rotate(-180deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .starci-core-row-expander {
+            transition: none;
+        }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         [data-component="PlainPressable"],
         [data-component="PlainPressable"]:is(:active, [data-pressed="true"]):not(:disabled, [data-disabled="true"]) {

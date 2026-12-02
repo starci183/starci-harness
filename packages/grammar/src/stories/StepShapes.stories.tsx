@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import {
   LOOP_NODE,
   LoopNode,
+  loopNodeBox,
   RoundStrip,
   STEP_SHAPE,
   StepBar,
@@ -21,6 +22,7 @@ import {
   type RoundStripWords,
   type SizedNode,
   type StepCardModeLabels,
+  type StepShapeKind,
   type StepShapeProps,
 } from '../core/ext/graph/index.js';
 import type { MarkState } from '../core/statusMark.js';
@@ -240,4 +242,69 @@ export const ParallelBars: Story = {
       <StepBar look="split" count={3} />
     </div>
   ),
+};
+
+const triggerLabel = (count: number): string => `${String(count)} trigger`;
+const TRIGGER_COUNTS = [0, 1, 3] as const;
+const TRIGGER_SHAPES: ReadonlyArray<{ readonly shape: Exclude<StepShapeKind, 'end'>; readonly title: string; readonly subtitle: string; readonly count?: string }> = [
+  { shape: 'if', title: 'Đủ hàng?', subtitle: 'tồn kho ≥ số lượng' },
+  { shape: 'switch', title: 'Loại khách', subtitle: 'Theo hạng thành viên', count: '3 nhánh' },
+  { shape: 'parallel', title: 'Báo cùng lúc', subtitle: 'gộp: chờ đủ' },
+  { shape: 'wait', title: 'Chờ khách cọc', subtitle: 'tối đa 24 giờ' },
+];
+
+/** A shape in its layout box with a dot at its `out` port: the dot is where the wire starts, so it must stand BELOW the triggers pill. */
+const Boxed = ({ box, children }: { readonly box: { readonly width: number; readonly height: number }; readonly children: ReactNode }) => (
+  <div style={{ position: 'relative', inlineSize: box.width, blockSize: box.height, outline: '1px dotted var(--border)' }}>{children}</div>
+);
+
+/**
+ * Look at (owner 2026-12-02, final: a workflow that starts with a wait must still show its trigger): every shape beside its 0, 1 and 3 triggers, in the setup view
+ * and in the run (done green, error red, not reached dashed grey, each with its status pill on the top edge). The bordered "N trigger" pill with the bolt is
+ * the card's own, seated on the bottom edge (a diamond's on its lower-left edge, a hexagon's and a wait's past their curves). The dotted box is the layout
+ * box (`stepShapeSize`): the dot at its bottom-mid is the `out` port, which stands below the pill, so the wire never runs through it. 0 draws nothing.
+ */
+export const ShapeTriggers: Story = {
+  render: () => (
+    <div>
+      {([['Cài đặt', undefined], ['Xong', { state: 'done', label: 'Xong · <1s' }], ['Lỗi', { state: 'error', label: 'Lỗi · Zalo OA' }], ['Chưa tới', { state: 'notRun', label: 'Chưa tới' }]] as const).map(([name, status]) => (
+        <div key={name}>
+          <p style={{ margin: '16px 24px 0', color: 'var(--muted)', fontSize: 13 }}>{name}</p>
+          {TRIGGER_SHAPES.map((item) => (
+            <Row key={item.shape}>
+              {TRIGGER_COUNTS.map((triggers) => {
+                const props = { ...item, triggers, triggerLabel, ...(status === undefined ? {} : { status }) };
+                return (
+                  <Boxed key={triggers} box={stepShapeSize(item.shape, props)}>
+                    <StepShape {...props} renderPort={port} onTriggersPress={() => undefined} />
+                  </Boxed>
+                );
+              })}
+            </Row>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** Look at: the loop node with 0, 1 and 3 triggers, setup and run; the pill on the left of the bottom edge, the `next` exit moved right of the wire so the two pills never meet, the wire's port below the pill (the box is `loopNodeBox`). */
+export const LoopTriggers: Story = {
+  render: () => {
+    const common = { openLabel: 'Mở các bước trong vòng lặp', triggerLabel, onTriggersPress: () => undefined } as const;
+    return (
+      <Row>
+        {TRIGGER_COUNTS.map((triggers) => (
+          <Boxed key={`s${String(triggers)}`} box={loopNodeBox({ triggers, triggerLabel })}>
+            <LoopNode {...common} triggers={triggers} stepId="remind" variant="until" title="Nhắc khách cọc" line="Tới khi khách cọc · mỗi 1 ngày" exits={[{ id: 'next', label: 'đã cọc' }, { id: 'exhausted', label: 'hết 5 lần' }]} renderPort={port} />
+          </Boxed>
+        ))}
+        {TRIGGER_COUNTS.map((triggers) => (
+          <Boxed key={`r${String(triggers)}`} box={loopNodeBox({ triggers, triggerLabel })}>
+            <LoopNode {...common} triggers={triggers} stepId="send" variant="forEach" title="Gửi lịch cho từng khách" line="Mỗi khách trong ca · 48 khách" activity="done" status={{ state: 'done', label: 'Xong 48/48' }} exits={[{ id: 'next', label: 'xong', taken: true }]} renderPort={port} />
+          </Boxed>
+        ))}
+      </Row>
+    );
+  },
 };

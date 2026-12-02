@@ -15,6 +15,11 @@
     min-inline-size: 0;
 }
 
+/* A triggers pill's lower half stands below a shape's frame (`--starci-shape-below`, set by the shape): the words centre in the frame only. */
+.starci-step-shape {
+    padding-block-end: var(--starci-shape-below, 0px);
+}
+
 /*
  * One state, one colour (owner 2026-12-02, final): a step's outline, its frame and its status pill take the same state colour, the tone's border token
  * (`--<tone>-border`) for the lines and its soft foreground for the pill's words; a step the run has not reached is dashed in the neutral border.
@@ -76,7 +81,7 @@
     position: absolute;
     inset: 0;
     inline-size: 100%;
-    block-size: 100%;
+    block-size: calc(100% - var(--starci-shape-below, 0px));
     overflow: visible;
     pointer-events: none;
 }
@@ -622,4 +627,35 @@ button.starci-step-triggers:focus-visible {
 .starci-step-triggers-glyph {
     display: inline-flex;
     flex: none;
+}
+
+/*
+ * The triggers pill on a shape or a loop (owner 2026-12-02, final): the card's own pill (`.starci-step-triggers`) seated on the frame's bottom edge, which is
+ * `--starci-shape-below` above the box's bottom (the wire leaves the box's bottom, below the pill). A hexagon's flat bottom starts 22px in, a wait's round
+ * ends 32px in, so the pill starts past them; a diamond has no flat bottom, so its pill straddles the lower-left edge, clear of the bottom vertex where the
+ * wire leaves.
+ */
+.starci-step-shape .starci-step-triggers {
+    inset-block-end: var(--starci-shape-below, 0px);
+}
+
+.starci-step-shape[data-shape="switch"] .starci-step-triggers {
+    inset-inline-start: 1.5rem;
+}
+
+.starci-step-shape[data-shape="wait"] .starci-step-triggers {
+    inset-inline-start: 2rem;
+}
+
+.starci-step-shape[data-shape="if"] .starci-step-triggers {
+    inset-block-end: auto;
+    inset-block-start: 80%;
+    inset-inline-start: 22%;
+    transform: translateY(-50%);
+}
+
+/* A loop's `next` exit is its way's label: with a triggers pill on the left it moves right of the wire, so the two pills never meet. */
+.starci-loop-node[data-triggers="true"] .starci-loop-node-exit[data-exit="next"] {
+    inset-inline-start: calc(50% + 0.5rem);
+    transform: translateY(50%);
 }
