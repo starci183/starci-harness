@@ -92,7 +92,7 @@ void test("an engine that does not answer is not swept and nothing else is calle
     assert.match(sweepLines(sweep)[0] ?? "", /not swept \(the docker engine does not answer/)
 })
 
-test("janitorDockerArgs passes the sweep's light calls and refuses a build, a run or compose", () => {
+void test("janitorDockerArgs passes the sweep's light calls and refuses a build, a run or compose", () => {
     for (const args of [["info", "--format", "{{.ServerVersion}}"], ["image", "ls", "--quiet"], ["image", "rm", "abc"], ["volume", "ls"], ["volume", "rm", "abc"], ["builder", "prune", "--force"]]) {
         assert.deepEqual(janitorDockerArgs(args), args)
     }
