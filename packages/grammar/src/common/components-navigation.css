@@ -628,6 +628,20 @@
         flex: 0 0 auto;
     }
 
+    /* The count on the menu trigger (0.64.50): the nav count's look (neutral, or a tone's soft pair) over the trigger's top end corner. */
+    .starci-core-top-bar-menu-trigger { position: relative; }
+    .starci-core-top-bar-menu-badge {
+        --starci-core-nav-badge-ground: var(--default);
+        --starci-core-nav-badge-ink: var(--default-foreground);
+        background: linear-gradient(var(--starci-core-nav-badge-ground), var(--starci-core-nav-badge-ground)), var(--surface);
+        color: var(--starci-core-nav-badge-ink);
+    }
+    .starci-core-top-bar-menu-badge[data-grammar-badge-tone="accent"] { --starci-core-nav-badge-ground: var(--accent-soft); --starci-core-nav-badge-ink: var(--accent-soft-foreground); }
+    .starci-core-top-bar-menu-badge[data-grammar-badge-tone="success"] { --starci-core-nav-badge-ground: var(--success-soft); --starci-core-nav-badge-ink: var(--success-soft-foreground); }
+    .starci-core-top-bar-menu-badge[data-grammar-badge-tone="info"] { --starci-core-nav-badge-ground: var(--info-soft); --starci-core-nav-badge-ink: var(--info-soft-foreground); }
+    .starci-core-top-bar-menu-badge[data-grammar-badge-tone="warning"] { --starci-core-nav-badge-ground: var(--warning-soft); --starci-core-nav-badge-ink: var(--warning-soft-foreground); }
+    .starci-core-top-bar-menu-badge[data-grammar-badge-tone="danger"] { --starci-core-nav-badge-ground: var(--danger-soft); --starci-core-nav-badge-ink: var(--danger-soft-foreground); }
+
     @media (min-width: 48rem) {
         .starci-core-top-bar[data-grammar-top-bar-menu="compact"] .starci-core-top-bar-menu-trigger {
             display: none;

@@ -3,9 +3,10 @@
 import { Button as HeroButton } from "@heroui/react"
 import { createContext, useContext, useSyncExternalStore, type ComponentPropsWithoutRef, type ReactNode } from "react"
 import { SurfaceNesting } from "../../surfaceContext.js"
-import { IconButton } from "../../leaf/IconButton/index.js"
+import { IconButton, iconButtonBadgeText } from "../../leaf/IconButton/index.js"
 import { glyphSource, type GlyphName } from "../../leaf/Icon/glyphs.js"
 import type { DropdownMenuItem } from "../../branch/DropdownMenu/index.js"
+import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
 import type { NoChildren } from "../../tier.js"
 import { TopBarFitRow, type TopBarActionItem, type TopBarNavigationItem } from "./TopBarFit.js"
 
@@ -21,6 +22,11 @@ export type TopBarMenu = {
     readonly controls?: string
     /** `compact` shows the trigger only below 48rem, where `navigation` leaves the bar. */
     readonly visibility?: "compact" | "always"
+    /** A count on the trigger (0.64.50), as a navigation count: the sum of what waits inside the menu it opens; 0 or absent draws none. */
+    readonly badge?: number | string
+    /** The count's words ("3 waiting"); the trigger's name carries them. */
+    readonly badgeLabel?: string
+    readonly badgeTone?: NavigationBadgeTone
 }
 
 /**
@@ -64,6 +70,13 @@ export const useTopBarOverflowEntries = (): readonly DropdownMenuItem[] => {
         iconSource: glyphSource(button.glyph),
         ...(button.href === undefined ? { onAction: button.onPress } : { href: button.href }),
     }))
+}
+
+/** The trigger's name: its open or close words, then the count's words when one is drawn. */
+const menuName = (menu: TopBarMenu): string => {
+    const name = menu.isOpen ? menu.closeLabel : menu.openLabel
+    const count = iconButtonBadgeText(menu.badge)
+    return count === null ? name : `${name}, ${menu.badgeLabel ?? count}`
 }
 
 const CustomButtons = ({ buttons }: { readonly buttons: readonly TopBarCustomButton[] }) => (
@@ -161,7 +174,7 @@ export const TopBar = ({ brand, navigation, actions, customButtons, menu, search
         {menu === undefined ? null : (
             <HeroButton
                 aria-expanded={menu.isOpen}
-                aria-label={menu.isOpen ? menu.closeLabel : menu.openLabel}
+                aria-label={menuName(menu)}
                 className="starci-core-top-bar-menu-trigger"
                 data-contract="A11Y-2 STATE-7"
                 data-grammar-top-bar-trigger="true"
@@ -172,6 +185,7 @@ export const TopBar = ({ brand, navigation, actions, customButtons, menu, search
                 {...(menu.controls === undefined ? {} : { "aria-controls": menu.controls })}
             >
                 {menu.icon}
+                {iconButtonBadgeText(menu.badge) === null ? null : <span aria-hidden="true" className="starci-core-icon-button-badge starci-core-top-bar-menu-badge" data-grammar-badge-tone={menu.badgeTone ?? "neutral"}>{iconButtonBadgeText(menu.badge)}</span>}
             </HeroButton>
         )}
         <div className="starci-core-top-bar-brand" data-grammar-top-bar-brand="true">{brand}</div>

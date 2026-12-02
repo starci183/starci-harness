@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.50 - 2026-12-02
+
+- Added (`TopBar menu` count, owner 2026-12-02: the phone's "Thêm" button leads the header): `menu.badge`, `menu.badgeLabel`, `menu.badgeTone`, a navigation count on the trigger's top end corner (the sum of what waits in the drawer it opens); the trigger's name carries the count's words. The trigger itself (40, the bar's first control, shown below 48rem with `visibility: "compact"`) and the drawer (`Drawer placement="left"`, `Sidebar presentation="drawer"` inside, rows on the nav item box) were already there.
+
 ## 0.64.49 - 2026-12-02
 
 - Changed (ONE CONTROL SIZE, owner 2026-12-02: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay lệch hàng; button cũng thế, k có button nhỏ hơn"): every control is the field height, 40 (`--starci-core-field-min-height` = `--starci-core-control-min-size`), wherever it stands: a page head, a toolbar, a form, a card, a drawer, a pane head, a row, a phone. Only `lg` (48, the landing hero) is another step. Law `DNA-COMMON-ONE-CONTROL-SIZE` (contexts/grammars/contract.yaml; replaces `DNA-COMMON-CONTROL-SM` and `DNA-COMMON-FIELD-SM`), lint `starci-grammar/one-control-size` (@starci/eslint-grammar-core 0.64.5, counting at warn; its fix drops the attribute), docs contexts/ui/scale.md "One control size".

@@ -50,3 +50,22 @@ export const CurrentInside: Story = { render: () => <Rail isCollapsed={false} st
 
 /** The icon rail: the glyph with the sum as its count. */
 export const IconRail: Story = { render: () => <Rail isCollapsed start="overview" /> };
+
+/** The phone's header (0.64.50): the menu trigger leads the bar with the summed count and opens a left drawer of the same groups. */
+export const PhoneHeaderDrawer: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: () => {
+    const [isOpen, setOpen] = useState(false);
+    return (
+      <>
+        <G.TopBar
+          brand={<span>Workspace</span>}
+          menu={{ icon: <G.Icon source={BookGlyph} usage="control" />, openLabel: 'More', closeLabel: 'Close', isOpen, onOpenChange: setOpen, badge: 3, badgeTone: 'danger' }}
+        />
+        <G.Drawer title="More" closeLabel="Close" placement="left" bodyInset="none" isOpen={isOpen} onOpenChange={setOpen}>
+          <G.Sidebar presentation="drawer" label="More" groups={MORE.groups} selectedKey="data" onAction={() => setOpen(false)} />
+        </G.Drawer>
+      </>
+    );
+  },
+};
