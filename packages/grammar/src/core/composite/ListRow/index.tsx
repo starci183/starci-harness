@@ -140,7 +140,7 @@ const ListRowView = ({ row, isLoading = false, dragDom }: ListRowProps & { reado
                 <DropdownMenu
                     placement="bottom end"
                     entries={row.menu.entries}
-                    trigger={<RowMore size="nav" label={row.menu.label} />}
+                    trigger={<RowMore label={row.menu.label} />}
                 />
             )}
         </span>
