@@ -122,12 +122,13 @@ const elkNode = (tree: Tree, id: string, direction: GraphDirection, density: "ro
         id,
         ...(isContainer ? {} : { width: node.width, height: node.height }),
         ...(ports === undefined ? {} : { ports }),
-        // The aside is an outside node label right of the node, centred on its height: ELK keeps its room in the node's margin, so the node and its
+        // The aside is an outside node label right of the node, centred on its height (ELK drops a label with no text, so it holds a space): ELK keeps its room in the node's margin, so the node and its
         // ports stay where they are (the main road stays straight) and only the layer's other nodes move aside.
-        ...(aside === undefined ? {} : { labels: [{ id: `${id}${ASIDE}`, text: "", width: aside.width, height: aside.height, layoutOptions: { "elk.nodeLabels.placement": "OUTSIDE V_CENTER H_RIGHT" } }] }),
+        ...(aside === undefined ? {} : { labels: [{ id: `${id}${ASIDE}`, text: " ", width: aside.width, height: aside.height }] }),
         ...(isContainer ? { children: kids.map((kid) => elkNode(tree, kid, direction, density)) } : {}),
         layoutOptions: {
             ...constraint,
+            ...(aside === undefined ? {} : { "elk.nodeLabels.placement": "OUTSIDE V_CENTER H_RIGHT" }),
             ...(isContainer
                 ? {
                       ...options(direction, density),

@@ -180,25 +180,35 @@ const cornerOf = (nodes: readonly SizedNode[], layout: FlowLayout, id: string): 
     return { x, y }
 }
 
+/** Where a jump's connector leaves its source: the right side, at the link's own port when it stands there, else at the mid-height (canvas frame). */
+const exitOf = <L extends LinkEnds>(split: SplitJumps<L>, layout: FlowLayout, link: L): GraphPosition | undefined => {
+    const box = layout.boxes[link.source]
+    const node = split.nodes.find((item) => item.id === link.source)
+    if (box === undefined || node === undefined) return undefined
+    const corner = cornerOf(split.nodes, layout, node.id)
+    const port = link.sourcePort === undefined ? undefined : node.ports?.find((item) => item.id === link.sourcePort)
+    const at = port?.side === "EAST" ? (layout.ports[portKey(node.id, port.id)] ?? port.at) : undefined
+    return { x: corner.x + box.width, y: Math.round(corner.y + (at?.y ?? box.height / 2)) }
+}
+
 /**
- * Where each jump stands once `layoutLayered` laid out `split.nodes` and `split.links`: right-aligned in its source's aside, stacked in order, and its
- * connector straight across from the source's right side (the link's own port when it stands on the right side, else the mid-height) into the jump's
- * left-mid, with one step down or up half way when the two are not level. Draw the connector with `StepWire` (its words the link's `label`) and the jump
- * with `StepJump` at `position`.
+ * Where each jump stands once `layoutLayered` laid out `split.nodes` and `split.links`: right-aligned in its source's aside. A source's lone jump stands
+ * level with its connector's start (the link's own port on the source's right side, else the mid-height), so the connector is one straight run; several
+ * stack in order down the aside and their connectors step half way. Draw the connector with `StepWire` (its words the link's `label`) and the jump with
+ * `StepJump` at `position`.
  */
-export const placeJumps = <L extends LinkEnds>(split: SplitJumps<L>, layout: FlowLayout): readonly JumpPlace<L>[] =>
-    split.jumps.flatMap((jump): JumpPlace<L>[] => {
+export const placeJumps = <L extends LinkEnds>(split: SplitJumps<L>, layout: FlowLayout): readonly JumpPlace<L>[] => {
+    const counts = new Map<string, number>()
+    for (const jump of split.jumps) counts.set(jump.link.source, (counts.get(jump.link.source) ?? 0) + 1)
+    return split.jumps.flatMap((jump): JumpPlace<L>[] => {
         const room = layout.asides?.[jump.link.source]
-        const box = layout.boxes[jump.link.source]
-        const node = split.nodes.find((item) => item.id === jump.link.source)
-        if (room === undefined || box === undefined || node === undefined) return []
-        const corner = cornerOf(split.nodes, layout, node.id)
-        const position = { x: room.x + room.width - STEP_JUMP.width, y: room.y + jump.index * (STEP_JUMP.height + STEP_JUMP.gap) }
-        const port = jump.link.sourcePort === undefined ? undefined : node.ports?.find((item) => item.id === jump.link.sourcePort)
-        const at = port?.side === "EAST" ? (layout.ports[portKey(node.id, port.id)] ?? port.at) : undefined
-        const from = { x: corner.x + box.width, y: corner.y + (at?.y ?? box.height / 2) }
+        const from = exitOf(split, layout, jump.link)
+        if (room === undefined || from === undefined) return []
+        const top = counts.get(jump.link.source) === 1 ? from.y - STEP_JUMP.height / 2 : room.y + jump.index * (STEP_JUMP.height + STEP_JUMP.gap)
+        const position = { x: room.x + room.width - STEP_JUMP.width, y: Math.round(top) }
         const to = { x: position.x, y: position.y + STEP_JUMP.height / 2 }
         const middle = Math.round((from.x + to.x) / 2)
         const points = from.y === to.y ? [from, to] : [from, { x: middle, y: from.y }, { x: middle, y: to.y }, to]
         return [{ ...jump, position, points }]
     })
+}

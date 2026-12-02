@@ -1,7 +1,7 @@
 "use client"
 
 import { createElement as h } from "react"
-import { Icon, type IconSource } from "../../../index.js"
+import type { IconSource } from "../../../index.js"
 
 /**
  * The step graph's own glyphs, path for path, stroke 1.5 in `currentColor` with round ends: the return arrow of a jump (Tabler `corner-up-left`, MIT,
