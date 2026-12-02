@@ -189,8 +189,8 @@ export const why: Record<string, WhyEntry> = {
   },
   "no-typed-arrow": {
     code: "FE_NO_TYPED_ARROW",
-    en: "Rendered text in `<file>` types an arrow character (→ ← ↑ ↓ ⇒ ➜ ➔, the Unicode arrow blocks, or `->`).",
-    fix: "Không dùng ký tự mũi tên gõ tay; hướng đi là icon của Grammar: `Button endArrow`, `Link`'s own arrow, or the Grammar arrow or chevron icon. Remove the character.",
+    en: "Rendered text in `<file>` types an arrow or a mark character (→ ← ↑ ↓ ⇒ ➜ ➔ ✓ ✗, the Unicode arrow blocks, the dingbat checks and crosses, or `->`).",
+    fix: "Không dùng ký tự mũi tên hay dấu tick gõ tay; hướng đi và dấu là icon của Grammar: `Button endArrow`, `Link`'s own arrow, the Grammar arrow or chevron icon, the Heroicons check or x. Remove the character.",
   },
   "button-arrow": {
     code: "FE_BUTTON_ARROW",

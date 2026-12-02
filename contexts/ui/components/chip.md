@@ -55,7 +55,7 @@ A chip keeps the vendor's padding ([vendor](../../vendor/heroui.md) Chip). A bad
 `md` beside `md` controls, and its target meets the floor ([../scale.md](../scale.md)).
 
 ## States
-A run's states take one tone each (the owner's run-state table, 2026-11-30): running `info`, waiting for the reader `warning`, the agent asking the reader `pink` (Grammar's own pink soft pair, the `ask` subject tile's), done `success`, error `danger`, pending, expired and stopped `neutral`. A badge has no hover or press. A badge, which carries its tone tint, takes the tone's soft foreground on it, and a status glyph with no tint behind it takes the tone itself (presentation "Tone"). A status with no text is a dot (the `dot` row above), which
+A run's states take one tone each (the owner's run-state table, 2026-11-30): running `info`, waiting for the reader `warning`, the agent asking the reader `pink` (Grammar's own pink soft pair, the `ask` subject tile's), done `success`, error `danger`, pending, expired and stopped `neutral`. A badge has no hover or press. A badge, which carries its tone tint, takes the tone's soft foreground on it, and a status glyph with no tint behind it takes the tone itself (presentation "Tone"). The dot of a `Badge isDot` is the SAME colour as its words (owner 2026-12-02): the chip's soft foreground (hue-800, the soft tone rule) in every tone, never a brighter dot stop beside darker words; Grammar paints it from the chip's own ink, so an app never colours it. A status with no text is a dot (the `dot` row above), which
 shows its name in a tooltip on hover and focus; its echo stops under reduced motion.
 
 ## Owner split

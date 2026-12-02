@@ -368,7 +368,7 @@ export const Switch: Story = {
 /**
  * Every shape the spine layout reads from a step's kind, in one flow: an action a rounded card, an if a diamond, a switch a flat hexagon with its count
  * badge and a hollow split bar, a wait a pill with a clock, a parallel step a square-cornered rectangle with solid fork and join bars, a step that runs
- * another workflow a hexagon with a dashed outline, an end a stadium, a loop a dashed frame ("↻ … tối đa N lượt"). Ports stay at the middles of each box's sides.
+ * another workflow a hexagon with a dashed outline, an end the end dot (a filled dark dot in a ring), a loop a dashed frame (the arrow-path icon, "tối đa N lượt"). Ports stay at the middles of each box's sides.
  */
 export const ShapesLegend: Story = {
   render: () => (
@@ -399,7 +399,7 @@ export const ShapesLegend: Story = {
           { id: 'retry', label: 'Gọi lại', container: { kind: 'loop', childIds: ['call', 'ok'], description: 'tối đa 3 lượt' } },
           n('call', 'Gọi workflow khác (lục giác nét đứt)', { kind: 'call' }),
           ask('ok', 'Thành công?'),
-          n('end', 'Kết thúc (sân vận động)', { kind: 'end' }),
+          n('end', 'Xong', { kind: 'end' }),
         ]}
         edges={[
           e('act', 'if'),

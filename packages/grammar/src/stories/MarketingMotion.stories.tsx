@@ -121,7 +121,7 @@ export const CountUpFigures: Story = {
                     <G.Text tone="muted">Requests answered in a minute</G.Text>
                 </G.SurfaceCard>
                 <G.SurfaceCard>
-                    <span data-story-figure="decimal" style={{ fontSize: "var(--grammar-text-5xl)", fontWeight: 700 }}><G.CountUp value={4.8} locale="vi" format={{ minimumFractionDigits: 1, maximumFractionDigits: 1 }} prefix="★ " /></span>
+                    <span data-story-figure="decimal" style={{ fontSize: "var(--grammar-text-5xl)", fontWeight: 700 }}><G.CountUp value={4.8} locale="vi" format={{ minimumFractionDigits: 1, maximumFractionDigits: 1 }} /></span>
                     <G.Text tone="muted">Average rating</G.Text>
                 </G.SurfaceCard>
             </G.Grid>

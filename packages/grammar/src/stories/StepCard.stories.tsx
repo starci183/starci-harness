@@ -20,6 +20,7 @@ import {
   type StepCardModeLabels,
   type StepCardRow,
   type StepCardRowTone,
+  type StepCardText,
 } from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
 
@@ -38,14 +39,14 @@ type Story = StoryObj;
 
 const MODES: StepCardModeLabels = { ask: 'Hỏi trước', studio: 'Studio', manual: 'Tự làm' };
 
-/** A stand-in for the canvas: the card's border and a dot where its handle stands. */
-const Frame = ({ rows = 0, children }: { readonly rows?: number; readonly children: ReactNode }) => (
-  <div style={{ display: 'flex', boxSizing: 'border-box', inlineSize: STEP_CARD.width, blockSize: stepCardHeight(rows), border: '1px solid var(--border)', borderRadius: 12, background: 'var(--surface)' }}>{children}</div>
+/** A stand-in for the canvas: the card's border, sized as a canvas sizes it (`stepCardHeight` with the card's own words), and a dot where its handle stands. */
+const Frame = ({ rows = 0, triggers = 0, text, children }: { readonly rows?: number; readonly triggers?: number; readonly text?: StepCardText; readonly children: ReactNode }) => (
+  <div style={{ display: 'flex', boxSizing: 'border-box', inlineSize: STEP_CARD.width, blockSize: stepCardHeight(rows, triggers, text), border: '1px solid var(--border)', borderRadius: 12, background: 'var(--surface)' }}>{children}</div>
 );
 const port = () => <span style={{ position: 'absolute', insetBlockStart: '50%', insetInlineEnd: -4, inlineSize: 8, blockSize: 8, borderRadius: 4, background: 'var(--foreground)', transform: 'translateY(-50%)' }} />;
 const Row = ({ children }: { readonly children: ReactNode }) => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>{children}</div>;
 
-/** Look at: all seven kinds the same size, every glyph on the SAME neutral gray tile (no colour per kind); the badge only on ask, studio and manual. */
+/** Look at: the six plain kinds the same size, every glyph on the SAME neutral gray tile (no colour per kind); the badge only on ask, studio and manual. An end is no card: it is the end dot (`StepShape shape="end"`, story `Graph/Step shapes`). */
 export const Kinds: Story = {
   render: () => (
     <Row>
@@ -55,24 +56,23 @@ export const Kinds: Story = {
       <Frame><StepCard kind="approval" title="Duyệt hoàn cọc" subtitle="Quản lý" mode="ask" modeLabels={MODES} /></Frame>
       <Frame><StepCard kind="code" title="Tính tiền cọc" subtitle="deposit.ts" /></Frame>
       <Frame><StepCard kind="action" title="Gọi lại cho khách" subtitle="Lễ tân" mode="manual" modeLabels={MODES} /></Frame>
-      <Frame><StepCard kind="end" title="Kết thúc: đã cọc" /></Frame>
     </Row>
   ),
 };
 
 const IF: readonly StepCardRow[] = [
-  { id: 'yes', label: 'đã chuyển cọc → Gửi xác nhận', tone: 'main' },
-  { id: 'no', label: 'còn lại → Gửi nhắc', tone: 'else' },
+  { id: 'yes', label: 'đã chuyển cọc · Gửi xác nhận', tone: 'main' },
+  { id: 'no', label: 'còn lại · Gửi nhắc', tone: 'else' },
 ];
 const SWITCH: readonly StepCardRow[] = [
-  { id: 'vip', label: '= "vip" → Gọi ngay', tone: 'main' },
-  { id: 'late', label: '= "trễ hẹn" → Nhắc lịch', tone: 'warning' },
-  { id: 'else', label: 'còn lại → Gửi mẫu chung', tone: 'else' },
+  { id: 'vip', label: '= "vip" · Gọi ngay', tone: 'main' },
+  { id: 'late', label: '= "trễ hẹn" · Nhắc lịch', tone: 'warning' },
+  { id: 'else', label: 'còn lại · Gửi mẫu chung', tone: 'else' },
 ];
 const LOOP: readonly StepCardRow[] = [
-  { id: 'body', label: 'mỗi vòng → Tư vấn tiếp', tone: 'back' },
+  { id: 'body', label: 'mỗi vòng · Tư vấn tiếp', tone: 'back' },
   { id: 'next', label: 'dừng khi: khách chốt lịch', tone: 'stop' },
-  { id: 'exhausted', label: 'hết vòng → Báo quản lý', tone: 'else' },
+  { id: 'exhausted', label: 'hết vòng · Báo quản lý', tone: 'else' },
 ];
 const PARALLEL: readonly StepCardRow[] = [
   { id: 'zalo', label: 'Đăng Zalo', tone: 'branch' },
@@ -140,6 +140,31 @@ export const InFlowGraph: Story = {
 };
 
 /** Look at (0.64.7, the approved canvas): every card 196 x 96 with the kind line over the name and one line under the head; the start node the same size, NO ring, its bolt on the neutral tile and its triggers one per line, whole; the badge in the corner. */
+/** The words of the text-lines story: a short card, a two-line name, a two-line description, both cut past two lines, and a kind line with a badge. */
+const LINES: readonly (StepCardText & { readonly id: string; readonly kind: 'action' | 'ai' | 'wait' })[] = [
+  { id: 'short', kind: 'action', title: 'Gửi QR', subtitle: 'Zalo OA' },
+  { id: 'name', kind: 'action', title: 'Gửi tin xác nhận lịch hẹn cho khách', subtitle: 'Zalo OA · khách' },
+  { id: 'words', kind: 'ai', title: 'Soạn câu trả lời', subtitle: 'Đọc lịch sử chat, bảng giá và lịch trống rồi soạn câu trả lời đúng giọng tiệm' },
+  { id: 'long', kind: 'wait', kindLabel: 'Chờ sự kiện', title: 'Chờ khách chuyển tiền cọc qua mã VietQR của tiệm trước giờ hẹn', subtitle: 'sepay.payment.paid · tối đa 30 phút, quá giờ thì nhả chỗ cho khách khác và báo nhóm', mode: 'ask', modeLabels: MODES },
+];
+
+/**
+ * Look at (owner 2026-12-02): the name in the medium weight on up to TWO lines, the description under the head in the secondary ink at the caption size on
+ * up to TWO lines, an ellipsis only past that; each frame is exactly as tall as its words (`stepCardHeight(0, 0, props)`: 96 for the first three, taller
+ * for the kind line, the two-line name, the two-line description and the badge's own line), so no empty space under a one-line name and no words cut by
+ * the frame. A running card's tile is still: only a canvas's status chip turns.
+ */
+export const TextLines: Story = {
+  render: () => (
+    <Row>
+      {LINES.map(({ id, ...card }) => (
+        <Frame key={id} text={card}><StepCard {...card} /></Frame>
+      ))}
+      <Frame text={{ title: 'Gửi tin xác nhận lịch hẹn cho khách', subtitle: 'Đang gửi qua Zalo OA' }}><StepCard kind="action" activity="running" title="Gửi tin xác nhận lịch hẹn cho khách" subtitle="Đang gửi qua Zalo OA" /></Frame>
+    </Row>
+  ),
+};
+
 export const CanvasCards: Story = {
   render: () => (
     <Row>
@@ -158,7 +183,6 @@ export const CanvasCards: Story = {
       <Frame><StepCard kind="action" kindLabel="Hành động" title="Gửi QR" subtitle="Trả lời đúng kênh khách nhắn" mode="ask" modeLabels={MODES} /></Frame>
       <Frame><StepCard kind="wait" kindLabel="Chờ sự kiện" title="Chờ tiền về" subtitle="sepay.payment.paid · tối đa 30 phút" /></Frame>
       <Frame><StepCard kind="ai" kindLabel="AI" title="Cảm ơn khách" subtitle="Tin xác nhận và giờ hẹn" mode="studio" modeLabels={MODES} /></Frame>
-      <Frame><StepCard kind="end" kindLabel="Kết thúc" title="Kết thúc: thiếu tiền" subtitle="Chuyển người xử lý" mode="manual" modeLabels={MODES} /></Frame>
     </Row>
   ),
 };
@@ -193,7 +217,7 @@ export const CanvasGraph: Story = {
       { id: 'start', label: 'Khởi động', card: { kind: 'trigger', triggers: [{ id: 'pick', label: 'Khách chọn giờ cọc' }, { id: 'hand', label: 'Chạy tay' }] } },
       { id: 'qr', label: 'Soạn QR cọc', card: { kind: 'ai', kindLabel: 'AI', subtitle: 'VietQR · 40% giá' } },
       { id: 'send', label: 'Gửi QR', card: { kind: 'action', kindLabel: 'Hành động', subtitle: 'Trả lời đúng kênh', mode: 'ask', modeLabels: MODES } },
-      { id: 'check', label: 'Đủ tiền?', kind: 'switch', card: { kind: 'branch', subtitle: 'Rẽ nhánh · 3 đường', rows: [{ id: 'ok', label: 'tiền ≥ cọc → đủ', tone: 'main' }, { id: 'low', label: 'tiền < cọc → thiếu', tone: 'warning' }, { id: 'late', label: 'còn lại → quá hạn', tone: 'else' }] }, outputs: [{ id: 'ok', label: 'đủ' }, { id: 'low', label: 'thiếu' }, { id: 'late', label: 'quá hạn' }] },
+      { id: 'check', label: 'Đủ tiền?', kind: 'switch', card: { kind: 'branch', subtitle: 'Rẽ nhánh · 3 đường', rows: [{ id: 'ok', label: 'tiền ≥ cọc · đủ', tone: 'main' }, { id: 'low', label: 'tiền < cọc · thiếu', tone: 'warning' }, { id: 'late', label: 'còn lại · quá hạn', tone: 'else' }] }, outputs: [{ id: 'ok', label: 'đủ' }, { id: 'low', label: 'thiếu' }, { id: 'late', label: 'quá hạn' }] },
       { id: 'paid', label: 'Đã cọc', card: { kind: 'action', kindLabel: 'Hành động', subtitle: 'Lịch hẹn chuyển Đã cọc' } },
       { id: 'notify', label: 'Báo nhóm', card: { kind: 'action', kindLabel: 'Hành động', subtitle: 'Nhóm Telegram chủ tiệm' } },
       { id: 'release', label: 'Nhả chỗ', card: { kind: 'action', kindLabel: 'Hành động', subtitle: 'Trả giờ cho khách khác' } },
@@ -374,7 +398,6 @@ export const StartRows: Story = {
         />
       </div>
       <Frame rows={2}><StepCard kind="branch" title="Khách đã cọc?" rows={[{ id: 'yes', label: 'Có', tone: 'main' }, { id: 'no', label: 'Không', tone: 'else' }]} renderPort={port} /></Frame>
-      <Frame><StepCard kind="end" kindLabel="Kết thúc" title="Kết thúc" /></Frame>
     </Row>
   ),
 };

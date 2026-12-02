@@ -100,6 +100,11 @@ An app must be able to theme it with HeroUI's tokens alone.
 - A tone on its tint uses `x-soft` with `x-soft-foreground`; a mark alone uses `x`.
 - Never add a token an app must set. A new token derives from HeroUI's with a default.
 - Never judge an app's colours. Contrast belongs to a family's own defaults, in its own stories.
+- No character is a glyph (owner 2026-12-02): no emoji and no Unicode arrow, check, cross, star or triangle (→ ⇄ ↻ ✓ ✗ ★ ▲) stands for a mark in a
+  component, a label, a constant or a story; a mark is a Heroicons outline icon through `Icon` (`leaf/Icon/heroicons.tsx`: check, arrow-path, arrow
+  up and down, minus, the run-state set) or the part is redesigned. Content keeps its characters: an emoji reaction a person sends, a Markdown terminal
+  line's `✓`/`✕` the writer typed. In an app `starci-grammar/no-typed-arrow` (`FE_NO_TYPED_ARROW`) refuses arrows and the checks and crosses in
+  rendered text; the Grammar's own source and stories have no such check (its lint ignores stories) and are held by review.
 
 ## Accessibility
 

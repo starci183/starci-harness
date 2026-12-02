@@ -33,7 +33,7 @@ Choice `page-header.choose.slot`: which slot carries a fact about the page. Each
 | status | an outcome authority settled about the subject (connected, test mode) | `status`: `Badge` or `StatusDot` chips beside the heading (`chip.choose.role`) | `DNA-COMMON-BADGE-BELOW-RAMP` |
 | summary | short neutral facts that identify the subject (provider, account, count) | `meta`, one line; labelled facts are `MetaFacts items` (each its lead, its muted label with " ·", its value), and a fact that names a person or an agent (the agent, who answers for it) leads with their `avatar` (24), never a generic glyph | judgement |
 | explanation | a sentence saying what the page is for | `description`, one line | judgement |
-| command | a command on the whole page | `actions`: `Button`s by look (`button.choose.variant`) | candidate: at most one primary (CTA-1) |
+| command | a command on the whole page | `actions`: `Button`s by look (`button.choose.variant`): ONE `primary` (the red CTA) and every other command `border` (its 1px edge on the white surface ground, never a grey fill: Grammar paints the `border` look's ground `--surface`); the overflow is a `border` `IconButton` menu | candidate: at most one primary (CTA-1) |
 | views | the page's main area switches between views | `header.tabs` (`tabs.choose.level:page`), never a `Tabs` first in the body | lint `starci-grammar/page-tabs-in-header`; `DNA-COMMON-PAGE-HEADER-TABS-ON-SEPARATOR` |
 | sub-views | one page tab has views of its own | `header.subTabs` (valid only with `tabs`): the second and last underline row inside the band, on its own full-width separator, the first label on the content edge | lint `starci-grammar/tabs-depth`; type: `subTabs` needs `tabs` |
 
@@ -42,6 +42,12 @@ Choice `page-header.choose.slot`: which slot carries a fact about the page. Each
 `panes` for a tabbed page whose body is a pane grid. Nothing else: the band, its inset, its separator and where tabs stand are the grammar's
 ([contract](../../grammars/contract.md#page)); `Page`'s `measure` is the one measure of the header content and the
 body, so their edges agree by construction.
+
+**The band stacks under the app bar** (owner 2026-12-02): the band is its own stacking context (`isolation: isolate`), so nothing inside it (an action's
+positioned button, a tooltip trigger, the tabs' indicator) paints over a sticky app bar or shell header when the page scrolls; the band and its actions
+pass UNDER the bar whole. A Page's band is sticky at its own level (`z-index` 3, under the bar's `--starci-core-top-bar-z` 40), and the page body is
+isolated too, so no content rises over the band. An app sets no `z-index` on the header or its actions. Owner: `src/common/styles.css`
+(`.starci-core-page-header`, `.starci-core-page > .starci-core-page-body`).
 
 ## Size
 No size. Commands keep the ramp (`scale.choose.step`); the tab bar lands on `md`. At phone width the commands wrap

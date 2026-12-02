@@ -1,7 +1,7 @@
 import { Position, type Edge, type Node } from "@xyflow/react"
 import type { ReactNode } from "react"
 import { ENTITY_HEAD_HEIGHT, ENTITY_ROW_HEIGHT, ENTITY_WIDTH, NODE_WIDTH, SCHEMA_FIELD_ROWS, portKey, type Bar, type Box, type LinkEnds, type Route, type SizedNode } from "./layout.js"
-import { MAIN_KINDS, isDiamond, type FlowLayoutMode, type FlowModel, type ResolvedPort } from "./model.js"
+import { MAIN_KINDS, isDiamond, type EdgeMark, type FlowLayoutMode, type FlowModel, type ResolvedPort } from "./model.js"
 import { edgeClassName, edgeKindClassName, isEdgeAnimated, nodeAriaLabel, normalizeStatus, tileTone, type EdgeStyle } from "./shared/status.js"
 import type { BadgeTone } from "../../index.js"
 import type { FlowContainer, FlowKindTones, FlowNode, FlowShape, FlowStatus, FlowStatusLabels, GraphDirection, GraphEdge, GraphEdgeKind, GraphPosition, GraphTone, SchemaEntity, SchemaField } from "./types.js"
@@ -19,7 +19,7 @@ export interface FlowNodeData extends Record<string, unknown> {
     direction: GraphDirection
     /** The layout the node stands in: the spine layout gives every node its four midpoint handles and draws no port pill. */
     layout: FlowLayoutMode
-    /** The outline it is drawn in (`shapeOf`): a card, a diamond, a hexagon, a pill, a stadium, a rectangle or a call hexagon. */
+    /** The outline it is drawn in (`shapeOf`): a card, a diamond, a hexagon, a pill, an end's dot, a rectangle or a call hexagon. */
     shape: FlowShape
     selected: boolean
     width: number
@@ -57,6 +57,8 @@ export interface StepEdgeData extends Record<string, unknown> {
     style: EdgeStyle
     /** The words of the pill on the line, when it has one. */
     pill: string | undefined
+    /** The icon before the pill's words: a loop's arrow-path, a taken case's check (`EdgeMark`). */
+    mark?: EdgeMark | undefined
     dangerPort: boolean
     dimmed: boolean
     /** The route ELK gave the edge, while the nodes stand where ELK put them. */
@@ -185,7 +187,7 @@ export const buildFlowEdges = (model: FlowModel, nodes: readonly FlowNode[], lay
         // The words of an edge the run has not reached (or will not take) stay quiet; otherwise they speak in the tone of the edge's kind.
         const quiet = style === "skipped" || style === "pending" || style === "running" || style === "wait"
         const tone = quiet ? undefined : KIND_PILL_TONE[kind]
-        const data: StepEdgeData = { style, pill: item.pill, dangerPort: danger, dimmed: dimmed.has(edge.target), kind, ...(tone === undefined ? {} : { pillTone: tone }) }
+        const data: StepEdgeData = { style, pill: item.pill, ...(item.mark === undefined ? {} : { mark: item.mark }), dangerPort: danger, dimmed: dimmed.has(edge.target), kind, ...(tone === undefined ? {} : { pillTone: tone }) }
         // The spine layout's four midpoint handles: in at the top (a loop at the left), out at the bottom (a side road at the right, a loop at the left).
         const spine = layout === "spine"
         const sourceHandle = spine ? (kind === "loop" ? "loop-out" : MAIN_KINDS.has(kind) ? "out" : "side") : port === undefined ? "out" : `port:${port.id}`

@@ -697,6 +697,15 @@
     font-weight: var(--grammar-type-label-item-weight);
 }
 
+/* The check before a taken case's words: the Heroicons outline check at 12px, in the words' ink, never a typed character. */
+.starci-graph-wire-check {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 3px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 .starci-graph-wire-line {
     fill: none;
     stroke: var(--starci-graph-wire-stroke);

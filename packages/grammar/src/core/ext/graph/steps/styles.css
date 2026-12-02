@@ -71,9 +71,35 @@
     fill: color-mix(in oklab, var(--accent) 8%, var(--surface));
 }
 
-/* An end's stadium reads as closed: its outline a step heavier. */
+/*
+ * An end is a state machine's final state (owner 2026-12-02): a filled dark dot inside a ring, both in the foreground ink, at the box's top-mid
+ * (`STEP_END`: 32 across, a 2px ring, a 10px dot), and its reason as one muted caption line under it. The selection rings it in the accent.
+ */
 .starci-step-shape[data-shape="end"] {
-    --starci-step-line-width: 2px;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.starci-step-end-ring {
+    fill: var(--surface);
+    stroke: var(--foreground);
+    stroke-width: 2px;
+}
+
+.starci-step-end-dot {
+    fill: var(--foreground);
+}
+
+.starci-step-shape[data-shape="end"][data-selected="true"] .starci-step-end-ring {
+    stroke: var(--accent);
+}
+
+.starci-step-end-reason {
+    display: flex;
+    justify-content: center;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    color: var(--muted);
 }
 
 .starci-step-shape-body {
@@ -238,12 +264,21 @@
 .starci-loop-node-exit {
     position: absolute;
     z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
     padding-inline: 0.5rem;
     color: var(--muted);
     white-space: nowrap;
     background: var(--surface);
     border: var(--grammar-hairline) solid var(--border);
     border-radius: var(--grammar-radius-pill);
+}
+
+/* The check before the taken way's words: the Heroicons outline check, never a typed character. */
+.starci-loop-node-exit-check {
+    display: inline-flex;
+    color: var(--success);
 }
 
 .starci-loop-node-exit[data-exit="next"] {

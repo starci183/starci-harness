@@ -43,7 +43,7 @@ export type StepCardRowTone = (typeof STEP_CARD_ROW_TONES)[number]
  */
 export type StepCardRowState = "taken" | "dimmed" | "done" | "running" | "error"
 
-/** One way out of a control step: its words (the condition, "else → Gửi nhắc"), its tone and, in a run, its state. */
+/** One way out of a control step: its words (the condition, "còn lại · Gửi nhắc"), its tone and, in a run, its state. */
 export interface StepCardRow {
     readonly id: string
     readonly label: string
@@ -69,16 +69,16 @@ export interface StepCardAdd {
 }
 
 /**
- * Where a run is at a step: the run states of the subject tile (`TileActivity`, looks in `TILE_ACTIVITY_LOOK`): `running` the info soft pair with its
- * turning ring, `needsYou` warning (pulsing), `ask` pink, `pending`, `expired` (dimmed), `stopped` and `idle` neutral, `done` success, `error` danger.
+ * Where a run is at a step: the run states of the subject tile (`TileActivity`, looks in `TILE_ACTIVITY_LOOK`): `running` the info soft pair, still (the
+ * status chip's glyph is the one that turns), `needsYou` warning (pulsing), `ask` pink, `pending`, `expired` (dimmed), `stopped` and `idle` neutral, `done` success, `error` danger.
  */
 export type StepCardActivity = TileActivity
 
 export interface StepCardProps {
     readonly kind: StepCardKind
     /**
-     * Where the run is at this step (owner 2026-12-01: colour is run STATE only). Given, the card's tile takes the state's soft pair and motion
-     * (`IconTile activity`); left out (a definition graph, or a step the run has not reached), the tile is neutral like every other card's.
+     * Where the run is at this step (owner 2026-12-01: colour is run STATE only). Given, the card's tile takes the state's soft pair
+     * (`IconTile activity`; a running tile is still); left out (a definition graph, or a step the run has not reached), the tile is neutral like every other card's.
      */
     readonly activity?: StepCardActivity
     /**
@@ -86,11 +86,14 @@ export interface StepCardProps {
      * step (with `rows`) draws none: its subtitle says its kind and its count of ways.
      */
     readonly kindLabel?: string
-    /** The step's name: one line, cut with an ellipsis (the full name is its tooltip). */
+    /**
+     * The step's name in the medium weight: up to two lines, then cut with an ellipsis (the full name is its tooltip). A control step's name is one line
+     * (its head is fixed). The card's height follows the lines it really takes: size its frame with `stepCardHeight(rows, triggers, props)`.
+     */
     readonly title: string
     /**
-     * One line under the head: what the step does ("VietQR · 40% giá · mã lịch"), cut with an ellipsis. For a control step it sits under the name in the
-     * head and says its kind and count of ways ("Nếu · 2 đường", "Lặp · tối đa 5 vòng · vòng 2/5").
+     * What the step does, under the head in the secondary ink at the caption size ("VietQR · 40% giá · mã lịch"): up to two lines, then cut with an
+     * ellipsis. For a control step it sits under the name in the head, one line, and says its kind and count of ways ("Nếu · 2 đường").
      */
     readonly subtitle?: string
     /** The ways a `trigger` card starts the workflow, one per line under its name, whole and never cut (the owner's start node). */
@@ -114,17 +117,110 @@ export interface StepCardProps {
 
 /**
  * The geometry of the card, in graph units (px at zoom 1), for the canvas's layout (the owner's canvas, 2026-11-27: 196 by 96; the room between cards
- * is `LAYERED_STEP_SPACING`'s): every card is `width` wide, the start node too; a step without rows is `height` tall; a control step is its 40px head (`head`) plus
- * one `row` per way out (`stepCardHeight`), each row the 8px block padding, a 16px line and its 0.5px seam (a switch of three is 136 tall).
+ * is `LAYERED_STEP_SPACING`'s): every card is `width` wide, the start node too, and never under `height`; a control step is its 56px head (`head`) plus
+ * one `row` per way out, each row the 8px block padding, a 16px line and its 0.5px seam (a switch of three is 152 tall).
  */
 export const STEP_CARD = { width: 196, height: 96, head: 56, row: 32 } as const
 
 /**
- * The height a card draws at: 96, or the head (56: the 40 tile and 8 above and below it, owner 2026-12-01 "icontile 40px ở tất cả node") plus its rows for a control step,
- * or plus its trigger rows (and its add row) for the start card; never less than 96.
+ * The text a card's height depends on (`StepCardProps`' own fields, so a canvas passes the props it draws the card with): the kind line, the name (up to
+ * two lines), the description (`subtitle`, up to two lines) and the mode badge, which stands on a line of its own under the description.
  */
-export const stepCardHeight = (rows: number, triggers = 0): number =>
-    rows === 0 && triggers === 0 ? STEP_CARD.height : Math.max(STEP_CARD.height, STEP_CARD.head + (rows + triggers) * STEP_CARD.row + (triggers > 0 ? 8 : 0))
+export type StepCardText = Pick<StepCardProps, "title" | "subtitle" | "kindLabel" | "mode" | "modeLabels">
+
+/** The lines a plain card draws: its kind line (0 or 1), its name (1 or 2), its description (0 to 2) and whether its mode badge takes a line. */
+export interface StepCardLines {
+    readonly kind: 0 | 1
+    readonly title: 1 | 2
+    readonly description: 0 | 1 | 2
+    readonly badge: boolean
+}
+
+/**
+ * The type the card's words are set in, read by the measure (`src/common/ramps.css`): the name in `label.item` (14/20, medium), the kind line and the
+ * description in `caption` (12/16), and the room each has across: the name beside the 40 tile (196 less the 12px insets, the tile, the 8px gap and the
+ * 1px border each side), the description the card's width less its insets and border.
+ */
+const STEP_CARD_TYPE = {
+    title: { size: 14, weight: 500, line: 20, across: 122 },
+    description: { size: 12, weight: 400, line: 16, across: 170 },
+    kind: { line: 16 },
+    badge: { line: 16 },
+    gap: 4,
+    inset: 8,
+} as const
+
+/** The width of a run of words in px: the page's own font through a canvas, or about 0.55em a character where there is no canvas (a server, jsdom). */
+type TextWidth = (text: string, size: number, weight: number) => number
+
+let stepCanvas: CanvasRenderingContext2D | null | undefined
+const stepTextWidth: TextWidth = (text, size, weight) => {
+    const estimate = text.length * size * 0.55
+    if (typeof document === "undefined" || navigator.userAgent.includes("jsdom")) return estimate
+    try {
+        stepCanvas ??= document.createElement("canvas").getContext("2d")
+    } catch {
+        stepCanvas = null
+    }
+    if (stepCanvas === null) return estimate
+    const family = getComputedStyle(document.querySelector(".grammar-common-root") ?? document.body).fontFamily
+    stepCanvas.font = `${String(weight)} ${String(size)}px ${family}`
+    return stepCanvas.measureText(text).width
+}
+
+/** How many lines words take at a width, wrapped at spaces the way the browser does (a word longer than the line takes a line of its own), at most `most`. */
+const linesOf = (text: string, across: number, size: number, weight: number, most: number, width: TextWidth): number => {
+    const words = text.trim().split(/\s+/u).filter((word) => word !== "")
+    if (words.length === 0) return 0
+    let lines = 1
+    let line = ""
+    for (const word of words) {
+        const next = line === "" ? word : `${line} ${word}`
+        if (line !== "" && width(next, size, weight) > across) {
+            lines += 1
+            line = word
+        } else line = next
+        if (lines > most) return most
+    }
+    return Math.min(lines, most)
+}
+
+/** The lines a plain card's words take (measured in the page's font when there is a page), so its height is the real one. */
+export const stepCardLines = (text: StepCardText, width: TextWidth = stepTextWidth): StepCardLines => {
+    const { title, description } = STEP_CARD_TYPE
+    const badge = text.mode !== undefined && text.mode !== "auto" && text.modeLabels !== undefined
+    return {
+        kind: text.kindLabel === undefined || text.kindLabel === "" ? 0 : 1,
+        title: linesOf(text.title, title.across, title.size, title.weight, 2, width) >= 2 ? 2 : 1,
+        description: text.subtitle === undefined ? 0 : (linesOf(text.subtitle, description.across, description.size, description.weight, 2, width) as 0 | 1 | 2),
+        badge,
+    }
+}
+
+/** The head of a card: the 40 tile beside its kind line over its name, 8px above and below, never under `STEP_CARD.head`. */
+const headHeight = (lines: StepCardLines | undefined): number =>
+    lines === undefined ? STEP_CARD.head : Math.max(STEP_CARD.head, 2 * STEP_CARD_TYPE.inset + lines.kind * STEP_CARD_TYPE.kind.line + lines.title * STEP_CARD_TYPE.title.line)
+
+/**
+ * The height a card draws at, never less than 96 (`STEP_CARD.height`):
+ * - a plain card: its head (the 40 tile beside the kind line and the name's one or two lines), then its description's lines and its mode badge's line,
+ *   each after a 4px gap, then 8px;
+ * - a control step: its 56px head plus one 32px row per way out;
+ * - the start card: its head plus its trigger rows (the add row counted) and 8px.
+ * Pass the card's `text` (its props) so the name's and the description's real line count is measured; left out, the name and the description are
+ * taken as one line each (96 tall).
+ */
+export const stepCardHeight = (rows: number, triggers = 0, text?: StepCardText): number => {
+    const lines = text === undefined ? undefined : stepCardLines(text)
+    if (rows > 0) return Math.max(STEP_CARD.height, STEP_CARD.head + rows * STEP_CARD.row)
+    const head = headHeight(lines)
+    if (triggers > 0) return Math.max(STEP_CARD.height, head + triggers * STEP_CARD.row + 8)
+    if (lines === undefined) return STEP_CARD.height
+    const { gap, description, badge } = STEP_CARD_TYPE
+    const words = lines.description === 0 ? 0 : gap + lines.description * description.line
+    const mode = lines.badge ? gap + badge.line : 0
+    return Math.max(STEP_CARD.height, head + words + mode)
+}
 
 /**
  * The one line colour of a step graph's wire, the cards' own border colour (`--border`, owner 2026-12-01: "mấy cái đường nối cùng màu border nhé"), for a canvas that strokes its own edges. `StepWire` never sets it
@@ -244,46 +340,49 @@ const addRow = (add: StepCardAdd): ReactElement =>
     )
 
 /**
- * The card of one step of a workflow graph (the owner's node design and canvas, 2026-11-27): every card is 196 wide and 96 tall (`STEP_CARD`), the start
- * node too. Its head is the step's glyph (`STEP_CARD_GLYPHS`) on a neutral tile (`STEP_CARD_KIND_TONE`), or on the soft pair of the run's state when
- * `activity` is given, beside a small muted kind line
- * (`kindLabel`: "Hành động", "AI", "Chờ sự kiện") over the name; one muted line under the head says what it does (`subtitle`); the mode badge stands at the
- * bottom-right corner (`ask` amber, `studio` purple, `manual` grey; `auto` none).
+ * The card of one step of a workflow graph (the owner's node design and canvas, 2026-11-27): 196 wide (`STEP_CARD`), the start node too, and as tall as
+ * its words (`stepCardHeight`, never under 96). Its head is the step's glyph (`STEP_CARD_GLYPHS`) on a neutral tile (`STEP_CARD_KIND_TONE`), or on the
+ * soft pair of the run's state when `activity` is given (still: on a running step only the status chip's glyph turns), beside a small muted kind line
+ * (`kindLabel`: "Hành động", "AI", "Chờ sự kiện") over the name in the medium weight, up to two lines; under the head the description (`subtitle`) in
+ * the secondary ink at the caption size, up to two lines; the mode badge stands at the bottom-right corner on a line of its own (`ask` amber, `studio`
+ * purple, `manual` grey; `auto` none). Words beyond two lines end in an ellipsis.
  *
  * - **The start node** (`trigger`) is a card like any other: no ring of its own (the canvas's selection ring is every card's), its bolt glyph on the
  *   neutral tile, and it lists every way the workflow starts under its name (`triggers`), one per line, whole and wrapping.
- * - **A control step** (`branch`, `loop`, `parallel`) keeps a 40px head (its name and the subtitle that says its kind and count of ways) and lists its ways
- *   out under it, one row each with an 8px by 12px padding and a 0.5px seam above every row (the first too); each row's port is a hollow dot in its tone
- *   on the right edge at the row's middle (`renderPort` puts the app's handle in it); its height is `stepCardHeight(rows)`. During a run or a replay the row
- *   the run took lights up and the others dim (`StepCardRow.state`), and a parallel branch shows its own done or error mark.
+ * - **A control step** (`branch`, `loop`, `parallel`) keeps a 56px head (its name and the subtitle that says its kind and count of ways, one line each)
+ *   and lists its ways out under it, one row each with an 8px by 12px padding and a 0.5px seam above every row (the first too); each row's port is a
+ *   hollow dot in its tone on the right edge at the row's middle (`renderPort` puts the app's handle in it). During a run or a replay the row the run
+ *   took lights up and the others dim (`StepCardRow.state`), and a parallel branch shows its own done or error mark.
  *
- * It is the card's inside only: the canvas that holds it gives the frame its size (`STEP_CARD.width` by `stepCardHeight(rows)`, border included), draws
- * the border, the selection, the run status on the border and the handles; the card fills that frame. Import `@starci/grammar/core/ext/graph.css` once.
+ * It is the card's inside only: the canvas that holds it gives the frame its size (`STEP_CARD.width` by `stepCardHeight(rows, triggers, props)`, border
+ * included, and lays the graph out at that size), draws the border, the selection, the run status on the border and the handles; the card fills that
+ * frame. Import `@starci/grammar/core/ext/graph.css` once.
  */
 export const StepCard = (props: StepCardProps): ReactElement => {
     const { kind, activity, kindLabel, title, subtitle, triggers = [], addTrigger, icon, mode, modeLabels, rows = [], renderPort } = props
     const source = icon ?? STEP_CARD_GLYPHS[kind]
     const badge = mode === undefined || mode === "auto" || modeLabels === undefined ? undefined : modeLabels[mode]
     const control = rows.length > 0
-    const sub = subtitle === undefined || subtitle === "" ? null : h(Text, { role: "label.field", overflow: "truncate" }, subtitle)
+    const hasSub = subtitle !== undefined && subtitle !== ""
     return h(
         "span",
         { className: "starci-step-card", "data-kind": kind, "data-activity": activity, "data-rows": control ? String(rows.length) : undefined, "data-mode": badge === undefined ? undefined : mode },
         h(
             "span",
             { className: "starci-step-card-head" },
-            // Colour is the run's state only: the activity's soft pair (with its ring or pulse) while a run is at the step, else the neutral tile every kind shares.
+            // Colour is the run's state only: the activity's soft pair while a run is at the step, else the neutral tile every kind shares. The tile never
+            // turns: a running step's one motion is its status chip's glyph (identity-mark "One motion per running thing").
             activity === undefined ? h(IconTile, { source, tone: STEP_CARD_KIND_TONE[kind] }) : h(IconTile, { source, activity }),
             h(
                 "span",
                 { className: "starci-step-card-text", title },
                 !control && kindLabel !== undefined && kindLabel !== "" ? h("span", { className: "starci-step-card-kind starci-type-caption" }, kindLabel) : null,
-                h(Text, { role: "label.item", overflow: "truncate" }, title),
-                control ? sub : null,
+                h(Text, { role: "label.item", overflow: control ? "truncate" : "clamp-2" }, title),
+                control && hasSub ? h(Text, { role: "label.field", overflow: "truncate" }, subtitle) : null,
             ),
         ),
         triggers.length > 0 || addTrigger !== undefined ? h("span", { className: "starci-step-card-triggers" }, ...triggers.map(trigger), addTrigger === undefined ? null : addRow(addTrigger)) : null,
-        !control && triggers.length === 0 && sub !== null ? h("span", { className: "starci-step-card-line" }, sub) : null,
+        !control && triggers.length === 0 && hasSub ? h("span", { className: "starci-step-card-line", title: subtitle }, h(Text, { role: "caption", overflow: "clamp-2" }, subtitle)) : null,
         control ? h("span", { className: "starci-step-card-rows" }, rows.map((item, index) => row(item, index, renderPort))) : null,
         badge === undefined ? null : h("span", { className: "starci-step-card-mode starci-type-caption", "data-mode": mode }, badge),
     )

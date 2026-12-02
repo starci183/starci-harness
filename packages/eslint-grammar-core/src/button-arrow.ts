@@ -23,10 +23,10 @@ import { attributeOf, descendants, elementOf, grammarBindings } from "./lib/row-
 const LABEL_ARROW = /[›»]/u
 
 /**
- * A typed arrow (no arrow characters in ANY rendered text):
- * the Unicode Arrows block U+2190-U+21FF, the dingbat arrows U+2794-U+27BF, the long arrows U+27F0-U+27FF, and the ASCII `->`.
+ * A typed arrow or mark (no arrow or check characters in ANY rendered text): the Unicode Arrows block U+2190-U+21FF, the dingbat check and cross
+ * marks U+2713-U+2718 (✓ ✔ ✕ ✖ ✗ ✘), the dingbat arrows U+2794-U+27BF, the long arrows U+27F0-U+27FF, and the ASCII `->`.
  */
-export const TYPED_ARROW = /[\u2190-\u21FF\u2794-\u27BF\u27F0-\u27FF]|->/u
+export const TYPED_ARROW = /[\u2190-\u21FF\u2713-\u2718\u2794-\u27BF\u27F0-\u27FF]|->/u
 
 /** JSX attributes whose string value is never rendered text: a class, a URL, an id, a key, a role, a data or style hook, a handler. */
 const NOT_TEXT_ATTRIBUTE = /^(?:className|class|href|src|srcSet|id|key|htmlFor|role|type|name|value|style|target|rel|data-.*|on[A-Z].*)$/u
@@ -143,19 +143,19 @@ export const buttonArrow: Rule.RuleModule = defineRule({
 })
 
 /**
- * No typed arrow in ANY rendered text (`FE_NO_TYPED_ARROW`). In product source, JSX text, a string or template literal
+ * No typed arrow or check mark in ANY rendered text (`FE_NO_TYPED_ARROW`). In product source, JSX text, a string or template literal
  * rendered as a child (and the branches of a conditional), and a string attribute that is rendered text (`label`, `title`, `aria-label`,
- * `description`, ...) holding an arrow character is an error: direction is the Grammar's arrow or link icon, `Link`'s own arrow or
- * `Button endArrow`. i18n message values are JSON the lint does not read; the content concept (contexts/ui/content.md) holds them.
+ * `description`, ...) holding an arrow or a check or cross character is an error: direction is the Grammar's arrow or link icon, `Link`'s own
+ * arrow or `Button endArrow`; a check or a cross is the Heroicons outline check or x through the Grammar (an `InlineStatus`, an `Icon`). i18n message values are JSON the lint does not read; the content concept (contexts/ui/content.md) holds them.
  */
 export const noTypedArrow: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "FE_NO_TYPED_ARROW: no typed arrow character in rendered text; direction is a Grammar icon, Link's arrow or Button endArrow." },
+    docs: { description: "FE_NO_TYPED_ARROW: no typed arrow or check mark in rendered text; direction or a mark is a Grammar icon, Link's arrow or Button endArrow." },
     schema: [],
     messages: {
       typed:
-        "Rendered text types an arrow (`{{text}}`). Direction is shown by the Grammar: `Button endArrow`, `Link`'s own arrow, or the Grammar arrow or chevron icon; they slide on hover and mirror in RTL. Remove the character.",
+        "Rendered text types an arrow or a mark (`{{text}}`). Direction is shown by the Grammar: `Button endArrow`, `Link`'s own arrow, or the Grammar arrow or chevron icon; they slide on hover and mirror in RTL. A check or a cross is the Heroicons outline check or x (an `InlineStatus`, an `Icon`). Remove the character.",
     },
   },
   create(context) {

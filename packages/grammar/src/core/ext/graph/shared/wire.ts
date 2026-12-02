@@ -2,7 +2,6 @@
 
 import { createElement as h, type ReactElement } from "react"
 import { STEP_CARD_DASH, STEP_CARD_EDGE, type StepCardRowTone } from "../StepCard.js"
-import { CHECK_MARK } from "../model.js"
 import { roundedPath } from "./StepEdge.js"
 
 /**
@@ -58,7 +57,10 @@ export const StepWire = ({ points, tone, run, road, label, className }: StepWire
     // The words stand right of a first segment that runs down, above one that runs across, 8px off the line.
     const second = points[1]
     const down = second !== undefined && second.x === first.x
-    const words = label === undefined || label === "" ? null : run === "taken" ? `${CHECK_MARK} ${label}` : label
+    const words = label === undefined || label === "" ? null : label
+    // A taken case's words follow the Heroicons check (a 12px path, never a typed character), the words 16px after it.
+    const taken = words !== null && run === "taken"
+    const at = { x: first.x + 8, y: down ? first.y + 20 : first.y - 8 }
     const angle = (Math.atan2(dir.y, dir.x) * 180) / Math.PI
     return h(
         "g",
@@ -72,7 +74,12 @@ export const StepWire = ({ points, tone, run, road, label, className }: StepWire
         ),
         words === null
             ? null
-            : h("text", { className: "starci-graph-wire-label", x: first.x + 8, y: down ? first.y + 20 : first.y - 8 }, words),
+            : h(
+                  "g",
+                  { className: "starci-graph-wire-words" },
+                  taken ? h("path", { className: "starci-graph-wire-check", d: "m4.5 12.75 6 6 9-13.5", transform: `translate(${String(at.x)} ${String(at.y - 11)}) scale(0.5)` }) : null,
+                  h("text", { className: "starci-graph-wire-label", x: taken ? at.x + 16 : at.x, y: at.y }, words),
+              ),
     )
 }
 

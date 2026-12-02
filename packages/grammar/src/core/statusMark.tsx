@@ -82,7 +82,7 @@ export const InlineStatusGlyph = ({ state }: { readonly state: MarkState }): Rea
 /**
  * (B) The round 40px status tile (`.starci-core-icon-tile`, one 40px plate: there is no 32px status mark). `children` is what the
  * plate carries: a status glyph (case 1), the subject icon the app passes in (case 2), or a step number (the reader's own step of a flow).
- * A running subject tile wears a spinning ring on its edge. Internal: apps reach it through `IconTile state`, `Timeline`, `Stepper`, `EmptyNotice`.
+ * A tile with a subject stands still while running: the status beside it (an inline status, a node's chip) is the one glyph that turns. Internal: apps reach it through `IconTile state`, `Timeline`, `Stepper`, `EmptyNotice`.
  */
 export const StatusTile = ({ tone, state, children, hasSubject = false, label, size = "row" }: {
     readonly tone: string
@@ -109,6 +109,5 @@ export const StatusTile = ({ tone, state, children, hasSubject = false, label, s
         data-contract="OVERFLOW-2 A11Y-2"
     >
         {children}
-        {hasSubject && state === "running" ? <span className="starci-core-icon-tile-ring" data-grammar-mark-ring="true" /> : null}
     </span>
 )

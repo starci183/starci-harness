@@ -3,12 +3,15 @@
 import { Link as HeroLink } from "@heroui/react"
 import type { CSSProperties } from "react"
 import type { Figure } from "../../surfaceCardData.js"
+import { Icon } from "../../leaf/Icon/index.js"
+import { HeroArrowDown, HeroArrowUp, HeroMinus } from "../../leaf/Icon/heroicons.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 
 const TREND_WORDS = { up: "Up", down: "Down", flat: "No change" } as const
-const TREND_MARKS = { up: "▲", down: "▼", flat: "–" } as const
+/** The trend's glyph: the Heroicons outline arrow up or down, or the minus of no change (never a typed triangle or dash). */
+const TREND_MARKS = { up: HeroArrowUp, down: HeroArrowDown, flat: HeroMinus } as const
 
 /** Whether the change is good (success), bad (danger) or neutral, from its direction and which way is good. */
 const trendTone = (item: Figure): "success" | "danger" | "neutral" => {
@@ -85,7 +88,7 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
                         <dd className="starci-core-description-meta" data-contract="FONT-2" {...(item.trend === undefined || isLoading ? {} : { "data-grammar-trend-tone": trendTone(item) })}>
                             {item.trend === undefined || isLoading ? null : (
                                 <>
-                                    <span className="starci-core-description-trend" data-grammar-trend={item.trend} aria-hidden="true">{TREND_MARKS[item.trend]}</span>
+                                    <span className="starci-core-description-trend" data-grammar-trend={item.trend} aria-hidden="true"><Icon source={TREND_MARKS[item.trend]} usage="text" /></span>
                                     <span className="starci-core-visually-hidden">{item.trendLabel ?? TREND_WORDS[item.trend]}{". "}</span>
                                 </>
                             )}

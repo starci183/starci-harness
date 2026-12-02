@@ -71,7 +71,7 @@ type IconTileStep = IconTileShared & {
  * 2026-11-30 (owner: "ok sửa"; it replaces the three looks of 0.64.1, rest, running and error). One look for a workflow (or a run of it, or any
  * subject the app runs) wherever it stands, a page head, a run head, a list row, a chip inside a sentence, always on the ROUND plate (owner
  * 2026-11-27 "tất cả ô logo đều tròn") and always a SOFT pair (the soft tone rule: solid hue-50 ground, hue-800 glyph):
- * - `running` (Đang chạy) info, blue, with a blue arc spinning round the plate;
+ * - `running` (Đang chạy) info, blue, still (the status beside it turns);
  * - `needsYou` (Chờ bạn: approve, choose or fill in) warning, amber, pulsing gently;
  * - `ask` (Hỏi bạn: the agent asks back in the chat) pink, Grammar's own pink pair; the app's glyph may be its own mark (a star);
  * - `pending` (Đang đợi: a customer, a time, a payment) neutral, still;
@@ -80,7 +80,7 @@ type IconTileStep = IconTileShared & {
  * - `expired` (Hết hạn) neutral, dimmed;
  * - `stopped` (Đã dừng) neutral, still;
  * - `idle` (at rest, not run yet) neutral, still.
- * Motion is for `running` and `needsYou` alone, and both stand still under reduced motion (the arc stays drawn). Never the brand's accent, never
+ * Motion is for `needsYou` alone (a running tile is still: its status beside it turns), and it stands still under reduced motion. Never the brand's accent, never
  * a solid plate. The neutral states look alike on purpose: the status words beside the tile tell them apart.
  */
 export const TILE_ACTIVITIES = ["idle", "running", "needsYou", "ask", "pending", "done", "error", "expired", "stopped"] as const
@@ -88,13 +88,16 @@ export type TileActivity = (typeof TILE_ACTIVITIES)[number]
 
 /** The plate tone of a subject tile: a built-in tone's soft pair, or `pink`, Grammar's own pair for a question (common/tones-soft.css). */
 export type TileActivityTone = "neutral" | "info" | "warning" | "pink" | "success" | "danger"
-/** The one motion a subject tile may carry: the arc of `running`, the pulse of `needsYou`, else none. */
-export type TileActivityMotion = "spin" | "pulse" | "none"
+/**
+ * The one motion a subject tile may carry: the pulse of `needsYou`, else none. A running tile stands still: its status beside it (an inline status, a
+ * node's chip) is the one glyph that turns (identity-mark "One motion per running thing").
+ */
+export type TileActivityMotion = "pulse" | "none"
 
 /** The look of each activity: its soft pair, its motion and whether the plate is dimmed (`expired`). */
 export const TILE_ACTIVITY_LOOK: Readonly<Record<TileActivity, { readonly tone: TileActivityTone; readonly emphasis: "soft"; readonly motion: TileActivityMotion; readonly isDimmed: boolean }>> = {
     idle: { tone: "neutral", emphasis: "soft", motion: "none", isDimmed: false },
-    running: { tone: "info", emphasis: "soft", motion: "spin", isDimmed: false },
+    running: { tone: "info", emphasis: "soft", motion: "none", isDimmed: false },
     needsYou: { tone: "warning", emphasis: "soft", motion: "pulse", isDimmed: false },
     ask: { tone: "pink", emphasis: "soft", motion: "none", isDimmed: false },
     pending: { tone: "neutral", emphasis: "soft", motion: "none", isDimmed: false },
@@ -127,8 +130,8 @@ type IconTileActivity = IconTileShared & {
 }
 
 /**
- * (B) A status mark (0.55.0): the round 40px tile whose PLATE TONE is the state (`MARK_STATE_TONE`: done success, running info with a spinning
- * ring (owner 2026-11-24), waiting warning, error danger, skipped and notRun neutral); `tone` is ignored.
+ * (B) A status mark (0.55.0): the round 40px tile whose PLATE TONE is the state (`MARK_STATE_TONE`: done success, running info, waiting warning,
+ * error danger, skipped and notRun neutral); `tone` is ignored. With a `source` it stands still while running (the inline status beside it turns).
  * - With `source` (case 2, "which thing is which?"): the glyph is the SUBJECT the app passes in (the workflow, step or channel icon); the status
  *   trails beside it as an inline status (`InlineStatus`), a small glyph plus a word.
  * - Without `source` (case 1, "how far along is it?", or a mark with no subject of its own): the tile carries the STATUS glyph (the bare three: check,
@@ -232,7 +235,6 @@ const IdentityTile = ({
             ) : source === undefined ? null : (
                 <Icon source={source} usage={size === "head" ? "head" : "row"} {...(ariaLabel === undefined ? {} : { ariaLabel })} />
             )}
-            {look?.motion === "spin" && !isLoading && !showsArtwork ? <span className="starci-core-icon-tile-ring" data-grammar-activity-ring="true" aria-hidden /> : null}
         </span>
     )
 }

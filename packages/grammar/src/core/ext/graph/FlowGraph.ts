@@ -14,7 +14,7 @@ import { GraphCanvas, type Placement } from "./shared/canvas.js"
 import { FlowLegend } from "./shared/legend.js"
 import { PORT_COLUMN, PORT_ROW_TB, entrySide, resolveFlow, type FlowLayoutMode, type ResolvedPort } from "./model.js"
 import { StepEdge } from "./shared/StepEdge.js"
-import { StepCard } from "./StepCard.js"
+import { STEP_CARD_GLYPHS, StepCard } from "./StepCard.js"
 import { badgeTone, findConcurrentRunning, markState, nodeClassName, statusTone } from "./shared/status.js"
 import type { FlowChip, FlowKindTones, FlowLegendItem, FlowNode, FlowStatus, FlowStatusLabels, GraphCanvasProps, GraphEdge, GraphLinkComponent } from "./types.js"
 
@@ -85,7 +85,8 @@ const hexagon = (width: number, height: number): ReactElement => {
 
 const nodeMark = (status: FlowStatus, icon: ReactNode | IconSource): ReactElement => {
     const state = markState(status)
-    if (icon === undefined || icon === null) return h(IconTile, { state })
+    // A node with no icon of its own shows the neutral default glyph, never the state's: a running node's one motion is its chip's glyph.
+    if (icon === undefined || icon === null) return h(IconTile, { state, source: STEP_CARD_GLYPHS.action })
     if (typeof icon === "function") return h(IconTile, { state, source: icon as IconSource })
     if (isValidElement(icon) && typeof icon.type !== "string") return h(IconTile, { state, source: icon.type as IconSource })
     return h(IconTile, { state, artwork: icon })
@@ -159,7 +160,7 @@ const makeNodeTypes = (Link: ElementType | undefined): NodeTypes => {
         return h(
             "span",
             { className: "starci-graph-node-head" },
-            // The core's status mark (B): the node's own icon on its state's plate, or the state's glyph when it has none.
+            // The core's status mark (B): the node's own icon (or the default glyph) on its state's plate, still; the chip's glyph is what turns.
             h("span", { className: "starci-graph-node-icon", "data-status": data.status }, nodeMark(data.status, icon)),
             h(
                 "span",
@@ -173,7 +174,24 @@ const makeNodeTypes = (Link: ElementType | undefined): NodeTypes => {
         )
     }
 
+    /**
+     * An end (owner 2026-12-02): a state machine's final state, a filled dark dot inside a ring (`FLOW_END`), entered at the ring, its reason (the node's
+     * label: "Xong", "Bị từ chối") as small words under it top-down or after it across. No chip, no card, no pill: an end does not run.
+     */
+    const endView = (data: FlowRfNode["data"], sourcePosition: Position | undefined, targetPosition: Position | undefined): ReactElement => {
+        const { node } = data
+        const reason = h("span", { className: "starci-graph-end-reason" }, h(Text, { role: "caption", overflow: "truncate" }, node.label))
+        return h(
+            "div",
+            { className: nodeClassName(data.status), ...nodeFlags(data), "data-shape": "end", "data-direction": data.direction, title: node.label, style: { inlineSize: data.width, blockSize: data.height } },
+            h("span", { className: "starci-graph-end-mark", "aria-hidden": true }),
+            ...(data.layout === "spine" ? spineHandles() : handles(data, sourcePosition, targetPosition)),
+            node.href === undefined ? reason : h(Link ?? "a", { href: node.href, className: "starci-graph-node-link" }, reason),
+        )
+    }
+
     const CardView = ({ data, sourcePosition, targetPosition }: NodeProps<FlowRfNode>): ReactElement => {
+        if (data.shape === "end") return endView(data, sourcePosition, targetPosition)
         const { node } = data
         // The spine layout names a port on its edge, so a card draws no port pills.
         const spine = data.layout === "spine"
