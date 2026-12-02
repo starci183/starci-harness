@@ -3467,6 +3467,28 @@
         background: var(--surface);
     }
 
+    /*
+     * THE BRAND STANDS ON THE SIDEBAR'S EDGE (owner 2026-12-02: the logo and the workspace switcher sat indented from the left, off the sidebar's line):
+     * in a shell with a navigation region, from 48rem where the sidebar stands beside the page, the header's first block (the product mark, then the
+     * workspace switcher) starts on the column of the sidebar's item icons (`--grammar-sidebar-icon-inset`), whatever the page gutter is, so the mark and the
+     * icons under it are one vertical line. A collapsed icon rail starts it on the rail's own item column (its list inset), where the 40px mark covers the
+     * 40px item buttons. The shell decides this, so an app passes no `startInset` and writes no offset. Below 48rem the sidebar leaves and the page inset stays.
+     */
+    @media (min-width: 48rem) {
+        .starci-core-workspace-shell:has(> .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="present"]) > .starci-core-workspace-shell-header {
+            --starci-core-workspace-brand-start: var(--grammar-sidebar-icon-inset);
+        }
+
+        .starci-core-workspace-shell:has(> .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="present"] .starci-core-sidebar[data-collapsed="true"]) > .starci-core-workspace-shell-header {
+            --starci-core-workspace-brand-start: var(--grammar-inset);
+        }
+
+        .starci-core-workspace-shell-header[data-grammar-workspace-header-landmark="shell"],
+        .starci-core-workspace-shell-header .starci-core-top-bar-main {
+            padding-inline-start: max(var(--starci-core-workspace-brand-start, var(--grammar-page-inset)), env(safe-area-inset-left));
+        }
+    }
+
     .starci-core-workspace-shell[data-grammar-workspace-viewport="fixed"] > .starci-core-workspace-shell-layout {
         min-block-size: 0;
         flex: 1 1 0%;

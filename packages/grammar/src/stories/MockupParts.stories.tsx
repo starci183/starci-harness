@@ -55,7 +55,7 @@ export const RowActionEndAndHashNumber: Story = {
     ),
 }
 
-/** Chevron before the title, and the quiet disclosure: a muted line, its caret 1em of its words (DNA-COMMON-DISCLOSURE-CHEVRON-START). */
+/** Chevron after the title (at the end of the head), and the quiet disclosure: a muted line, its caret 1em of its words (DNA-COMMON-DISCLOSURE-CHEVRON-END). */
 export const DisclosureChevronAndQuiet: Story = {
     render: () => (
         <Matrix maxWidth={420}>

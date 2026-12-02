@@ -204,8 +204,8 @@ export const CodeBlock = ({
             <div className="starci-core-code-block-head">
                 {isFoldable ? (
                     <button type="button" className="starci-core-code-block-fold" aria-expanded={!collapsed} aria-controls={bodyId} onClick={toggle} disabled={isLoading}>
-                        <span className="starci-core-code-block-caret" aria-hidden="true"><Icon source={glyphSource("chevron-end")} usage="text" /></span>
                         {title}
+                        <span className="starci-core-code-block-caret" aria-hidden="true"><Icon source={glyphSource("chevron-down")} usage="text" /></span>
                     </button>
                 ) : <span className="starci-core-code-block-title">{title}</span>}
                 {language === undefined ? null : <Badge>{language}</Badge>}

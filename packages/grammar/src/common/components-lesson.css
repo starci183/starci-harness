@@ -70,9 +70,9 @@
 
     .starci-core-code-block-fold:hover { background: var(--surface-secondary); }
     .starci-core-code-block-fold:focus-visible { outline: var(--grammar-ring-width) solid var(--focus); outline-offset: calc(-1 * var(--grammar-ring-width)); }
-    .starci-core-code-block-caret { display: inline-flex; color: var(--muted); transition: transform var(--grammar-motion-duration-base) var(--grammar-motion-ease-out); }
-    .starci-core-code-block-fold[aria-expanded="true"] .starci-core-code-block-caret { transform: rotate(90deg); }
-    [dir="rtl"] .starci-core-code-block-fold[aria-expanded="false"] .starci-core-code-block-caret { transform: scaleX(-1); }
+    /* The fold's caret ends its head (one caret, one side): down closed, turned up when open, one glyph rotated. */
+    .starci-core-code-block-caret { display: inline-flex; flex: none; margin-inline-start: auto; color: var(--muted); transition: transform var(--grammar-motion-duration-base) var(--grammar-motion-ease-out); }
+    .starci-core-code-block-fold[aria-expanded="true"] .starci-core-code-block-caret { transform: rotate(-180deg); }
 
     .starci-core-code-block-path {
         min-width: 0;
