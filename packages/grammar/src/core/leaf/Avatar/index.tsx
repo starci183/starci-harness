@@ -22,8 +22,8 @@ export type AvatarSize = "sm" | "md" | "lg"
 /** The sizes an `AvatarGroup` takes: a group is never the edited identity, so it has no `lg`. */
 export type AvatarGroupSize = Exclude<AvatarSize, "lg">
 /**
- * `person` and `agent` are people; `logo` is a brand or channel logo image (Google, Facebook, Zalo…, the app's `src`) on a white surface whatever the
- * theme, so its brand colours stay true in dark mode, fitted whole inside the circle with a hairline edge. A logo row is an `AvatarGroup` of them, and a
+ * `person` and `agent` are people; `logo` is a brand or channel logo image (Google, Facebook, Zalo…, the app's `src`): the FULL image in the avatar's size
+ * box (`object-fit: contain`), no circle clip, plate, border or ring (owner 2026-12-02); with no image it falls back to the initials on the round plate. A logo row is an `AvatarGroup` of them, and a
  * lone logo is an `Avatar` of the same `size` (owner 2026-11-23: sized by the `size` prop only, never by hand).
  */
 export type AvatarKind = "person" | "agent" | "logo"
