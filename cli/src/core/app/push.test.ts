@@ -245,7 +245,7 @@ void test("a release cut off dev's tip is not warmed: no check, no commit, no pu
 
 void test("dev moving while the cache warmed, a red check or work outside the cache refuses RELEASE_CACHE_WARM and pushes nothing", async () => {
     const moved = releaseHarness({ checks: COLD }, ["sha0", "sha7"])
-    await assert.rejects(warmReleaseCut(moved.ports), (error: { code?: string; message?: string }) => error.code === "RELEASE_CACHE_WARM" && /dev moved/u.test(error.message ?? ""))
+    await assert.rejects(warmReleaseCut(moved.ports), (error: { code?: string; message?: string }) => error.code === "RELEASE_CACHE_WARM" && (error.message ?? "").includes("dev moved"))
     assert.deepEqual(moved.log.slice(-2), ["lock", "unlock"])
     const red = releaseHarness({ checks: [{ exitCode: 1, findings: [{ code: "LINT_X", level: "error", path: "fe/a.ts" }] }] }, ["sha0"])
     await assert.rejects(warmReleaseCut(red.ports), (error: { code?: string }) => error.code === "RELEASE_CACHE_WARM")
