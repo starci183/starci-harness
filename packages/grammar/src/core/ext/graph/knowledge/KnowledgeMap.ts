@@ -10,7 +10,7 @@ import { arrowPath } from "../shared/StepEdge.js"
 import { openView as openAt } from "../shared/view.js"
 import { ZoomButtons } from "../shared/zoom.js"
 import type { GraphTone } from "../types.js"
-import { headKey, layoutKnowledge, lineHeads, linePairs, type KnowledgeLayout } from "./layout.js"
+import { headKey, isPlaced, layoutKnowledge, layoutPlaced, lineHeads, linePairs, type KnowledgeLayout } from "./layout.js"
 import type { KnowledgeCluster, KnowledgeItem, KnowledgeMapProps, KnowledgeState } from "./types.js"
 
 /** The tones the clusters take in turn when the app names none. */
@@ -33,6 +33,9 @@ const HEAD_INSET = 0.75
 /** The open V of a directed link, its point at `(x, y)` on the target's rim, turned to point along `(ux, uy)`. */
 const Head = ({ x, y, ux, uy, active }: { readonly x: number; readonly y: number; readonly ux: number; readonly uy: number; readonly active: boolean }): ReactElement =>
     h("g", { transform: `translate(${String(x)} ${String(y)}) rotate(${String((Math.atan2(uy, ux) * 180) / Math.PI)})` }, h("path", { className: "starci-knowledge-head", "data-active": active ? "true" : undefined, d: arrowPath("open") }))
+
+/** The side of a kind's mark against the ground its bubble keeps (2r): a document's rounded square and a fact's dot are drawn smaller than the circle. */
+const MARK_SIDE: Readonly<Partial<Record<KnowledgeItem["kind"], number>>> = { document: 0.86, fact: 0.62, question: 0.9 }
 
 const MIN_ZOOM = 0.3
 const MAX_ZOOM = 3
@@ -187,7 +190,8 @@ interface MapProps extends KnowledgeMapProps {
 }
 
 const MapView = (props: MapProps): ReactElement => {
-    const { layout, tones, clusters, items, onOpen, zoomLabels } = props
+    const { layout, tones, clusters, items, onOpen, onOpenCluster, zoomLabels } = props
+    const placedMode = layout.regions.length > 0
     const canvas = useRef<HTMLDivElement>(null)
     const [size, setSize] = useState<Size | undefined>(undefined)
     const [view, setView] = useState<View | undefined>(undefined)
@@ -327,6 +331,18 @@ const MapView = (props: MapProps): ReactElement => {
         }
         if (!off) onOpen?.(id)
     }
+    /** A press on a cluster's name or region: the click that ends a pan or a pinch does nothing. */
+    const pressCluster = (id: string): void => {
+        pointer.current = null
+        if (suppress.current) {
+            suppress.current = false
+            return
+        }
+        onOpenCluster?.(id)
+    }
+    const clusterOf = (id: string): KnowledgeCluster | undefined => clusters.find((candidate) => candidate.id === id)
+    /** A cluster's accessible words: its name, then its note. */
+    const clusterWords = (cluster: KnowledgeCluster | undefined): string => [cluster?.name, cluster?.note].filter((part): part is string => part !== undefined && part !== "").join(", ")
 
     return h(
         "div",
@@ -351,6 +367,25 @@ const MapView = (props: MapProps): ReactElement => {
                 : h(
                       "div",
                       { className: "starci-knowledge-stage", style: { inlineSize: layout.width, blockSize: layout.height, transform: `translate(${String(view.x)}px, ${String(view.y)}px) scale(${String(view.k)})` } },
+                      // The regions of the placed layout, under everything: a press on a region's empty ground opens its cluster (the name is its keyboard door).
+                      layout.regions.map((region) =>
+                          h("div", {
+                              key: `region:${region.id}`,
+                              className: "starci-knowledge-region",
+                              "data-cluster": region.id,
+                              "data-tone": tones.get(region.id),
+                              "data-pressable": onOpenCluster === undefined ? undefined : "true",
+                              "aria-hidden": true,
+                              style: { left: region.x, top: region.y, inlineSize: region.width, blockSize: region.height },
+                              ...(onOpenCluster === undefined
+                                  ? {}
+                                  : {
+                                        onClick: () => {
+                                            pressCluster(region.id)
+                                        },
+                                    }),
+                          }),
+                      ),
                       h(
                           "svg",
                           { className: "starci-knowledge-lines", width: layout.width, height: layout.height, "aria-hidden": true },
@@ -388,14 +423,41 @@ const MapView = (props: MapProps): ReactElement => {
                               ]
                           }),
                       ),
-                      layout.labels.map((label) =>
-                          h(
-                              "div",
-                              { key: label.id, className: "starci-knowledge-name", "data-cluster": label.id, "data-tone": tones.get(label.id), title: clusters.find((candidate) => candidate.id === label.id)?.name, style: { left: label.x, top: label.y, inlineSize: label.width, blockSize: label.height } },
-                              h("span", { className: "starci-knowledge-name-dot", "aria-hidden": true }),
-                              h("span", { className: "starci-knowledge-name-text" }, h(Text, { role: "caption", overflow: "truncate" }, clusters.find((candidate) => candidate.id === label.id)?.name)),
-                          ),
-                      ),
+                      layout.labels.map((label) => {
+                          const cluster = clusterOf(label.id)
+                          const note = placedMode && cluster?.note !== undefined && cluster.note !== "" ? cluster.note : undefined
+                          // A cluster's name is a button when the app opens clusters (`onOpenCluster`), else plain words; in the placed layout it sits inside its region with its note under it.
+                          const pressable = onOpenCluster !== undefined
+                          return h(
+                              pressable ? "button" : "div",
+                              {
+                                  key: label.id,
+                                  ...(pressable
+                                      ? {
+                                            type: "button",
+                                            "aria-label": clusterWords(cluster),
+                                            onClick: () => {
+                                                pressCluster(label.id)
+                                            },
+                                        }
+                                      : {}),
+                                  className: "starci-knowledge-name",
+                                  "data-cluster": label.id,
+                                  "data-tone": tones.get(label.id),
+                                  "data-placed": placedMode ? "true" : undefined,
+                                  "data-pressable": pressable ? "true" : undefined,
+                                  title: clusterWords(cluster),
+                                  style: { left: label.x, top: label.y, inlineSize: label.width, blockSize: label.height },
+                              },
+                              placedMode ? null : h("span", { className: "starci-knowledge-name-dot", "aria-hidden": true }),
+                              h(
+                                  "span",
+                                  { className: "starci-knowledge-name-text" },
+                                  h(Text, { role: "caption", overflow: "truncate", ...(placedMode ? { isStrong: true } : {}) }, cluster?.name),
+                                  note === undefined ? null : h("span", { className: "starci-knowledge-note" }, h(Text, { role: "caption", tone: tones.get(label.id) === "danger" ? "danger" : "muted", overflow: "truncate" }, note)),
+                              ),
+                          )
+                      }),
                       // Each bubble's own name under it (`showNames`): one caption line, cut with an ellipsis; the bubble's accessible name already says it.
                       props.showNames === true
                           ? layout.names.map((name) => {
@@ -422,6 +484,8 @@ const MapView = (props: MapProps): ReactElement => {
                           if (item === undefined) return null
                           // A disabled item keeps its name card (pointing at it) but takes no click, no Enter and no Tab stop.
                           const off = item.disabled === true
+                          // The mark inside the ground the layout keeps (a circle of radius r): a square's corners stay inside the gap, a dot is the smaller look.
+                          const side = Math.max(10, bubble.r * 2 * (MARK_SIDE[item.kind] ?? 1))
                           return h(
                               "button",
                               {
@@ -437,7 +501,7 @@ const MapView = (props: MapProps): ReactElement => {
                                   "aria-disabled": off ? true : undefined,
                                   tabIndex: off ? -1 : undefined,
                                   "aria-label": describe(item, words),
-                                  style: { left: bubble.x - bubble.r, top: bubble.y - bubble.r, inlineSize: bubble.r * 2, blockSize: bubble.r * 2 },
+                                  style: { left: bubble.x - side / 2, top: bubble.y - side / 2, inlineSize: side, blockSize: side },
                                   onClick: () => {
                                       // A disabled bubble opens nothing (it may still be focused by a tap); the click that ends a pan over it is spent here too.
                                       press(bubble.id, off)
@@ -488,12 +552,24 @@ const MapView = (props: MapProps): ReactElement => {
  * bubble pointed at, focused or tapped, and dims the rest (a finger's first tap focuses, the second opens), so a roadmap of many links stays readable. It opens fitted, never under the readable floor; on a phone the clusters stand two across, top-down. A finger drags it, pinches it
  * and double-taps it. The layout is seeded: the same clusters and items always stand in the same
  * places. Every word is the app's.
+ *
+ * Placed: when any item carries a `place` (an embedding the app projected to two dimensions), the map is laid out by place (`layoutPlaced`): every
+ * cluster is a region (the rounded box round its items, tinted in its tone, outlined in the danger tone for a `danger` cluster) with its name and `note`
+ * inside at the top. With `onOpenCluster`, a cluster's name (and its region's ground) opens the cluster. A `document` is a rounded square, a `fact` a dot
+ * and a `question` a ring in the danger tone in either layout.
  */
 export const KnowledgeMap = (props: KnowledgeMapProps): ReactElement => {
     const { clusters, items, label, isLoading = false, emptyLabel, legend } = props
     const columns = useLayoutDirection<"wide" | "phone">("wide", "phone") === "phone" ? PHONE_COLUMNS : undefined
     const names = props.showNames === true
-    const layout = useMemo(() => layoutKnowledge(clusters, items, { links: props.links ?? [], names, ...(columns === undefined ? {} : { maxColumns: columns }) }), [clusters, items, props.links, columns, names])
+    // Any item with a place lays the map out by place (each cluster a region); otherwise the seeded force layout of clusters on a grid.
+    const layout = useMemo(
+        () =>
+            isPlaced(items)
+                ? layoutPlaced(clusters, items, { links: props.links ?? [] })
+                : layoutKnowledge(clusters, items, { links: props.links ?? [], names, ...(columns === undefined ? {} : { maxColumns: columns }) }),
+        [clusters, items, props.links, columns, names],
+    )
     const tones = useMemo(() => toneOf(clusters), [clusters])
 
     const classes = props.className === undefined ? "starci-graph starci-knowledge" : `starci-graph starci-knowledge ${props.className}`

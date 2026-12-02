@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.41 - 2026-12-02
+
+- Added (`KnowledgeMap`, `layoutPlaced`, `isPlaced`): a placed layout. When any item carries `place` (an embedding the app projected to two dimensions), the map is laid out by place: each cluster is a labelled REGION round its marks (`KnowledgeLayout.regions`, `REGION_PADDING`, `REGION_GAP`), regions never overlap, a `danger` cluster is outlined in danger; `KnowledgeCluster.note` is a caption line under the name; `onOpenCluster` makes a cluster's name (and region) open it. New kind `question`: a ring in the danger tone. Changed: a `document` is a rounded square and a `fact` a solid dot in either layout. Story `Navigation & Data/Knowledge map by place (0.64.41)`.
+
 ## 0.64.40 - 2026-12-02
 
 - Changed (`StepWire`, `STEP_CARD_EDGE`, `STEP_CARD_LINE`; owner 2026-12-02, final): every wire of a step graph is ONE solid 2px line in the secondary text colour (`--muted`) with a clear open V; a row's `tone` and a wait's `road: "timeout"` no longer dash or colour it (kept as data attributes), its words on the line say its kind, and the words' pill takes the wire's colour. A dash means one thing: in a run, a road not taken (`run: "untaken"`, dashed `STEP_CARD_DASH` and faded); a taken road is solid success green. Fixed: a stray `stroke-dasharray: 1 5` (a comment swallowed a selector) dotted every wire. `STEP_CARD_EDGE` is solid for every tone.

@@ -97,8 +97,9 @@
 }
 
 /*
- * A bubble: a document is filled in its cluster's wash, a fact is a ring; on a roadmap a concept is filled in a deeper wash and a pattern is a double
- * ring. A disabled bubble (not open yet) takes the muted ink and no pointer.
+ * A mark: a document is a rounded square filled in its cluster's wash, a fact a solid dot in its cluster's tone, a question a ring in the danger tone
+ * whatever its cluster; on a roadmap a concept is a round bubble filled in a deeper wash and a pattern a double ring. A disabled mark (not open yet) takes
+ * the muted ink and no pointer.
  */
 .starci-knowledge-bubble {
     position: absolute;
@@ -117,6 +118,15 @@
 
 .starci-knowledge-bubble[data-kind="document"] {
     background: var(--starci-knowledge-wash);
+    border-radius: var(--grammar-radius-sm);
+}
+
+.starci-knowledge-bubble[data-kind="fact"] {
+    background: var(--starci-knowledge-ink);
+}
+
+.starci-knowledge .starci-knowledge-bubble[data-kind="question"] {
+    --starci-knowledge-ink: var(--danger);
 }
 
 .starci-knowledge-bubble[data-kind="concept"] {
@@ -170,6 +180,68 @@
     border: 1px solid var(--border);
     border-radius: var(--grammar-radius-pill);
     pointer-events: none;
+}
+
+/* A cluster's name the app opens (`onOpenCluster`): a button that takes the pointer; its focus ring is the keyboard's only. */
+.starci-knowledge-name[data-pressable="true"] {
+    margin: 0;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.starci-knowledge-name[data-pressable="true"]:hover {
+    border-color: var(--starci-knowledge-ink);
+}
+
+.starci-knowledge-name[data-pressable="true"]:focus-visible {
+    outline: 2px solid var(--focus, var(--accent));
+    outline-offset: 2px;
+}
+
+/* In the placed layout a name is the head of its region: no pill, the name over its note, inside the region's top-left. */
+.starci-knowledge-name[data-placed="true"] {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--grammar-radius-sm);
+}
+
+.starci-knowledge-name[data-placed="true"] .starci-knowledge-name-text {
+    display: flex;
+    flex-direction: column;
+    max-inline-size: 100%;
+}
+
+.starci-knowledge-note {
+    display: block;
+    min-inline-size: 0;
+    overflow: hidden;
+}
+
+/*
+ * A cluster's region (placed layout): the rounded box round its marks, tinted in its tone and bordered in it; a danger cluster (asked about and not
+ * covered) is outlined 2px in the danger tone. Pressable when the app opens clusters.
+ */
+.starci-knowledge-region {
+    position: absolute;
+    box-sizing: border-box;
+    background: color-mix(in oklab, var(--starci-knowledge-ink) 7%, transparent);
+    border: 1px solid color-mix(in oklab, var(--starci-knowledge-ink) 40%, transparent);
+    border-radius: var(--grammar-radius-card);
+}
+
+.starci-knowledge-region[data-tone="danger"] {
+    border: 2px solid var(--danger);
+}
+
+.starci-knowledge-region[data-pressable="true"] {
+    cursor: pointer;
 }
 
 .starci-knowledge-name-dot {
@@ -247,6 +319,17 @@
 
 .starci-knowledge-swatch[data-kind="document"] {
     background: var(--starci-knowledge-wash);
+    border-radius: var(--grammar-radius-xs);
+}
+
+.starci-knowledge-swatch[data-kind="fact"] {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    background: var(--starci-knowledge-ink, var(--muted));
+}
+
+.starci-knowledge-swatch[data-kind="question"] {
+    border-color: var(--danger);
 }
 
 .starci-knowledge-swatch[data-kind="concept"] {
