@@ -6000,37 +6000,60 @@
      * words, an inline icon, an avatar.
      */
     /*
-     * THE LINK LOOK (0.64.51, owner 2026-12-02 "icon as link"): `variant="link"` on a Button or an IconButton is the vendor ghost repainted: no border,
-     * no fill, no shadow, the muted ink and a pointer; on hover the foreground ink and the hover tint, on keyboard focus the foreground ink and the focus
-     * ring, while pressed, active (`isActive`, `aria-pressed`) or holding its open menu the accent ink (the open menu keeps the hover tint too). The SidePanel's
-     * glyph tabs take the same look. Its box is the one control size like every control.
+     * THE LINK LOOK (0.64.51; owner corrections 2026-12-02/03): `variant="link"` on a Button or an IconButton (and the SidePanel's glyph tabs) is the vendor
+     * ghost repainted to paint NOTHING in any state: no background, no border, no shadow, no hover tint. Its content (the glyph, the label) is clear at rest
+     * (opacity 1, the foreground ink) and dims to 0.6 on hover and while pressed; the cursor is a pointer; keyboard focus keeps the focus ring; selected
+     * (`isActive`, `aria-pressed`, the current tab) is the accent ink at 1; disabled is the content at 0.3 (its `disabledReason` as on every Button).
+     * The opacity is the CONTENT's, so the box never paints; the box is the one control size, 40, like every control.
      */
-    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]),
-    .starci-core-side-panel-tab {
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab) {
         --button-bg: transparent;
-        --button-bg-hover: var(--default);
-        --button-bg-pressed: var(--default);
+        --button-bg-hover: transparent;
+        --button-bg-pressed: transparent;
         border-color: transparent !important;
         background: transparent !important;
         box-shadow: none !important;
-        color: var(--muted) !important;
+        color: var(--foreground) !important;
+        opacity: 1 !important;
         cursor: pointer;
     }
 
-    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:hover, [data-hovered="true"]):not(:disabled, [data-disabled="true"]),
-    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"])[aria-expanded="true"] {
-        background: var(--default) !important;
-        color: var(--foreground) !important;
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:hover, [data-hovered="true"], :active, [data-pressed="true"], [aria-expanded="true"]) {
+        background: transparent !important;
+    }
+
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab) > * {
+        opacity: 1;
+        transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
+    }
+
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not(:disabled, [data-disabled="true"]) > * {
+        opacity: var(--grammar-link-dim);
     }
 
     :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:focus-visible, [data-focus-visible="true"]) {
-        color: var(--foreground) !important;
         outline: 2px solid var(--focus);
         outline-offset: 2px;
     }
 
-    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:active, [data-pressed="true"], [data-active="true"], [aria-pressed="true"]):not(:disabled, [data-disabled="true"]) {
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is([data-active="true"], [aria-pressed="true"], [aria-selected="true"]) {
         color: var(--accent) !important;
+    }
+
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is([data-active="true"], [aria-pressed="true"], [aria-selected="true"]) > * {
+        opacity: 1;
+    }
+
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
+        cursor: default;
+    }
+
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:disabled, [aria-disabled="true"], [data-disabled="true"]) > * {
+        opacity: var(--grammar-link-disabled);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab) > * { transition: none; }
     }
 
     :is(.starci-core-message-actions, .starci-core-geomap-controls) .button--icon-only {

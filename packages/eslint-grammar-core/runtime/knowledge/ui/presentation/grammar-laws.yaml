@@ -232,6 +232,19 @@ rules:
           The head is ONE row: the label (14, 500) and an optional count chip (12) at the start, at most ONE thing at the end, a navigation
           Link variant="head" (the label then an arrow that slides about 3px on hover), an info IconButton, or a neutral text Button
           (border, the one control size, no icon: "Add provider"). A primary or commit Button, size lg or an icon Button is refused, and so are two commands. There is no description under the label: it is a caption (12, muted) below the card or list.
+  - id: LINK-PLACEMENT
+    title: The link look is only for a button in a tight spot
+    governs: Where a Grammar Button or IconButton may take variant="link".
+    cases:
+      - id: case-1
+        when: A Button or IconButton takes the link look
+        assert: |-
+          `link` (it paints nothing; its content dims on hover) is ONLY for a button in a TIGHT spot (owner 2026-12-03): a per-row or per-cell action
+          repeated down a list or table (a row "...", a table cell's actions), an action inside a narrow frame head (the explorer head, a side panel's
+          tab strip, a pane head), an action inside another control (attach, mic in an input or the composer), one of several same-kind icon actions side
+          by side. Page header actions, dialog and form footers, an empty state's call to action and a single row action a person must take now are
+          `border` or `primary`. At most one primary per view; text navigation stays a `Link`. `starci-grammar/link-placement` warns on `link` in a
+          PageHeader or Page header `actions` and a Dialog, Drawer or AlertDialog `footer` (a hint in the counting cohort).
   - id: ONE-CONTROL-SIZE
     title: Every control is the one control size, 40
     governs: The height of every Grammar control (Button, IconButton, the single-line fields, Select in every appearance, the accordion and disclosure trigger rows, the row "..." and caret).

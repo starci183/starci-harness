@@ -47,6 +47,11 @@ export const why: Record<string, WhyEntry> = {
     en: "The `Section` head `action` in `<file>` holds a Button that is not a border small text Button, or more than one command.",
     fix: "A section's head is one row: the label and an optional count chip at the start, at most ONE thing at the end: a `Link variant=\"head\"` (the label then an arrow that slides on hover), an info `IconButton`, or a text `Button` in the border look (no icon, never the primary), at the one control size.",
   },
+  "link-placement": {
+    code: "FE_LINK_PLACEMENT",
+    en: "A Grammar `Button` or `IconButton` in `<file>` takes `variant=\"link\"` in an open spot (a page header's actions, a dialog or drawer footer).",
+    fix: "`link` chỉ dùng ở chỗ chật: an action repeated per row or cell, a narrow frame head, inside another control, one of several same-kind icon actions. A page header action or a footer button is `border` (or the view's one `primary`).",
+  },
   "one-control-size": {
     code: "FE_ONE_CONTROL_SIZE",
     en: "A Grammar `Button`, `IconButton` or field in `<file>` asks for `size=\"sm\"` or `\"xs\"`, a step below the one control size.",

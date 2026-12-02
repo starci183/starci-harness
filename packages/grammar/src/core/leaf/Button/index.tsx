@@ -16,9 +16,12 @@ import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
  *   - `primary`: solid, the ONE main action of a card or region (the CTA; at most one per region, law `DNA-COMMON-ONE-PRIMARY-PER-REGION`, and lint `single-commit-per-render` counts it);
  *   - `border`: an outline, every secondary action (the default; a retry, a cancel, a row action, a head action);
  *   - `danger`: a destructive action (delete, disconnect, stop for good);
- *   - `link`: no plate at all, muted ink that turns to the foreground and the hover tint on hover, the focus ring on keyboard focus and the accent ink while
- *     pressed or active (`isActive`): an icon-only action (a row's "...", an explorer head's upload, a side panel's tab) or a secondary action beside a primary.
- *     Same 40 box as every control (DNA-COMMON-ONE-CONTROL-SIZE).
+ *   - `link`: paints nothing in any state (no background, border, shadow or hover tint): its content is clear at rest and dims to 0.6 on hover and press,
+ *     the cursor is a pointer, keyboard focus keeps the focus ring, selected (`isActive`) is the accent ink, disabled is 0.3. ONLY for a button in a TIGHT
+ *     spot (owner 2026-12-03): a per-row or per-cell action repeated down a list or table, an action in a narrow frame head (explorer head, side panel tab
+ *     strip, pane head), an action inside another control (attach, mic in an input or the composer), one of several same-kind icon actions side by side.
+ *     Page header actions, dialog and form footers, an empty state's call to action and a single row action a person must take now are `border` or
+ *     `primary` (lint `starci-grammar/link-placement` warns). Same 40 box as every control (DNA-COMMON-ONE-CONTROL-SIZE).
  *
  * Grammar maps them onto the vendor (HeroUI v3 `buttonVariants`) internally: primary is `primary`, border is `outline`, danger is `danger`, link is `ghost`
  * repainted by Grammar. There is no quiet, tertiary, secondary, solid-ink or soft-danger look, and one primary per view still holds. Text NAVIGATION is a
@@ -50,7 +53,7 @@ export type ButtonLook =
         readonly tone?: ButtonTone
     }
     | {
-        /** `border` (default): an outline, any secondary action. `danger`: a destructive action. `link`: no plate, muted ink (an icon action, a secondary beside a primary). A computed look takes this branch, untoned. */
+        /** `border` (default): an outline, any secondary action. `danger`: a destructive action. `link`: paints nothing, only in a tight spot (a repeated row action, a narrow head, inside a control). A computed look takes this branch, untoned. */
         readonly variant?: ButtonVariant
         readonly tone?: never
     }
