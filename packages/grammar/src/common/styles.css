@@ -824,8 +824,9 @@
      * measuring its end, so the end was counted at the floor (8rem each), and a longer label ("Tất cả (như bạn thấy)") spilled left over the
      * search (owner 2026-12-02).
      */
-    .starci-core-page-toolbar-filters > .starci-core-select,
-    .starci-core-page-toolbar-sheet-filters > .starci-core-select {
+    /* Scoped under the toolbar so it outranks the pill rule (`.starci-core-select:is(...)`, same weight, later in this file). */
+    .starci-core-page-toolbar .starci-core-page-toolbar-filters > .starci-core-select,
+    .starci-core-page-toolbar .starci-core-page-toolbar-sheet-filters > .starci-core-select {
         inline-size: max-content;
         min-inline-size: 8rem;
         max-inline-size: 20rem;
