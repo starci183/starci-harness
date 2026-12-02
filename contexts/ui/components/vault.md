@@ -87,7 +87,10 @@ Every item a person moves between in a column is ONE box (0.64.46, owner 2026-12
 providers list or a settings nav, takes the class instead of a size of its own). The `Sidebar` entry and the `FileTree` row carry the class; each
 row of a `Section kind="list"` inside a `SidePanel` reads the tokens, so the vault's panes never draw a denser row than the app's own nav. Not nav items, on purpose: a `ListBox` option and a
 `CommandPalette` result (a picker row, 40 with its nested 8 inset), `NoteTabs` (40 tabs; their glyphs are 16 too), the `Ribbon` and the
-`SidePanel` glyph tabs (40 square, the control size), a `ListRow` in a page or card list (the list rhythm, 12 and 16).
+`SidePanel` glyph tabs (40 square, the control size).
+
+Since 0.64.48 EVERY `ListRow` (every `Section kind="list"` row on any page) reads the same tokens: see [list-table](list-table.md) "List body
+geometry". Still not nav items: a `ListBox` option, a `CommandPalette` result, `NoteTabs`, the `Ribbon` and the `SidePanel` glyph tabs.
 
 ## The row's "..."
 
