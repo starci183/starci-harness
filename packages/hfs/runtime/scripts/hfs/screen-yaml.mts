@@ -43,7 +43,7 @@ export const lensesOf = (lenses: Readonly<Record<string, unknown>> | undefined):
  * checked on the full-resolution crops at 390 and 1440, never on the shrunk full-page shot, and answered in the layout notes.
  */
 export const LAYOUT_CHECKLIST: readonly string[] = Object.freeze([
-  'control height: every button, field and menu trigger is 40px tall (an sm control only nested in a list item or a dense toolbar; in a header never) - DNA-COMMON-CONTROLS-PHONE-40, DNA-COMMON-HEADER-CONTROLS-40',
+  'control height: every button, field and menu trigger is 40px tall, wherever it stands (one control size: no sm control in a list item, a toolbar or a header) - DNA-COMMON-ONE-CONTROL-SIZE, DNA-COMMON-CONTROLS-PHONE-40, DNA-COMMON-HEADER-CONTROLS-40',
   'no wrapped label: every button label, header action and link is on ONE line at 390 - DNA-COMMON-BUTTON-ONE-LINE, DNA-COMMON-HEADER-FIT-ONE-LINE',
   'overflow goes to the menu: a header with more actions than fit moves them into the three-line menu (TopBar fit), it never wraps, scrolls or runs off the edge - DNA-COMMON-HEADER-NO-OVERFLOW',
 ]);

@@ -5963,9 +5963,6 @@
         border-color: var(--border);
         border-radius: var(--starci-core-pill-radius);
         font-weight: var(--grammar-weight-regular);
-    }
-
-    .starci-core-add-chip {
         block-size: var(--starci-core-control-min-size);
         min-block-size: var(--starci-core-control-min-size);
     }

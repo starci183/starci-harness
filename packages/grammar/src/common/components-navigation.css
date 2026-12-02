@@ -2202,8 +2202,10 @@
         flex: 0 0 auto;
     }
 
+    /* A list option is a pressable row: at least the one control size (40) on every pointer and width (DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49). */
     .starci-core-list-box-item {
         --grammar-list-leading-size: 2.5rem;
+        min-block-size: var(--starci-core-control-min-size);
     }
 
     .starci-core-list-box-item[data-grammar-list-emphasis="unread"] :is([data-grammar-item-label], [data-grammar-item-description]) {
@@ -2227,11 +2229,6 @@
 
     [data-grammar-list-trailing] {
         margin-inline-start: auto;
-    }
-
-    /* A list option is a pressable row: at least the one control size (40) on every pointer and width (DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49). */
-    .starci-core-list-box-item {
-        min-block-size: var(--starci-core-control-min-size);
     }
 
     /* Loading list (knowledge STATE-8): the stack of skeleton options, in the same column the real options use. */

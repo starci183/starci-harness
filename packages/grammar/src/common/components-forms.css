@@ -817,10 +817,7 @@
         --grammar-switch-width: var(--grammar-switch-compact-width);
         --grammar-switch-thumb: var(--grammar-switch-compact-thumb);
         --grammar-switch-inset: var(--grammar-switch-compact-inset);
-    }
-
-    /* The compact track is a mark; the switch it stands in is still pressed on the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49). */
-    [data-component="Switch"][data-grammar-switch-kind="compact"] {
+        /* The compact track is a mark; the switch it stands in is still pressed on the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49). */
         min-block-size: var(--starci-core-control-min-size);
         align-items: center;
     }
