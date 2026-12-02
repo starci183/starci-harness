@@ -318,7 +318,8 @@
     overflow-wrap: anywhere;
 }
 
-/* The pickers: CodeMirror's completion list on the popover's surface. */
+/* The pickers: CodeMirror's completion list on the popover's surface. The list rules name `.cm-editor` too: CodeMirror's base theme
+   (`.ͼ1 .cm-tooltip-autocomplete > ul`, monospace, 1px 3px rows) is injected after this sheet with the same weight and won (0.64.44). */
 .starci-note-editor .cm-tooltip {
     overflow: hidden;
     border: var(--grammar-hairline) solid var(--border);
@@ -328,18 +329,18 @@
     box-shadow: var(--grammar-shadow-popover);
 }
 
-.starci-note-editor .cm-tooltip-autocomplete > ul {
+.starci-note-editor .cm-editor .cm-tooltip-autocomplete > ul {
     max-block-size: 16rem;
     font-family: var(--font-sans);
     font-size: var(--grammar-text-sm);
     line-height: var(--grammar-leading-sm);
 }
 
-.starci-note-editor .cm-tooltip-autocomplete > ul > li {
+.starci-note-editor .cm-editor .cm-tooltip-autocomplete > ul > li {
     padding: var(--grammar-identity-gap) var(--grammar-inline-gap);
 }
 
-.starci-note-editor .cm-tooltip-autocomplete > ul > li[aria-selected] {
+.starci-note-editor .cm-editor .cm-tooltip-autocomplete > ul > li[aria-selected] {
     background: var(--default);
     color: var(--foreground);
 }

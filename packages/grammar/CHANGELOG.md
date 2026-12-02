@@ -2,6 +2,14 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.44 - 2026-12-02
+
+- Added (`NoteEditor`, editor ext): `reveal?: { line, key }` (type `NoteEditorReveal`): each time `key` changes the editor scrolls the 1-based `line` near the top of its scroller (`y: "start"`, 24px margin), puts the cursor at its start and takes the focus; a line past the end goes to the last. Story `Vault/Note editor` `Outline`: an outline beside the editor whose entries reveal their heading.
+- Fixed (`FileTree`): a drag that leaves the rows (the tree's foot, outside the tree, out of the window) no longer leaves the last folder marked as the drop target.
+- Fixed (`NoteTabs`, `FileTree`): an app's own glyph (an svg at 100%) fills a slot of the text icon size instead of growing to its pane (the vault story's tab glyphs were 300px wide at phone width).
+- Fixed (`NoteEditor`): the pickers' list is in the sans font with the Grammar's row padding; CodeMirror's base theme (monospace, 1px 3px rows) won over the editor sheet at equal weight.
+- Fixed (`StatusBar`, `FileTree`): a `danger` fact and a failed node read in `--danger-soft-foreground` (as success does), not the bare `--danger`, which fell to 3.5:1 on the dark head ground and 3.3:1 on the light pane.
+
 ## 0.64.43 - 2026-12-02
 
 - Added (vault parts, `@starci/grammar/common`): `VaultFrame` (frame: slots `ribbon`, `left`, `center`, `centerHead`, `right`, `status`; side panes resizable by drag or keys and collapsible by the two pane buttons the frame draws; below 48rem the side panes are `Drawer` sheets; fills its page, each pane scrolls), `Ribbon` (glyph column, tooltips after each button, active fill, counts, `bottomItems`), `FileTree` (folders, notes, records; carets at the row end; drag to move into a folder, `moveLabel` move submenu as the keyboard way; menu by right click, long press, the more button or Shift F10 from `menuFor`; rename in place with `renamingId`, `onRename`, `onRenameCancel`; controlled or kept expansion; skeleton rows and `empty`), `NoteTabs` (dirty dot, pinned, middle click and Delete close, sideways scroll, `trailing`), `SidePanel` (glyph tabs with counts, the current view scrolling), `StatusBar` (`start` and `end` groups, tones, pressable facts). Helpers `fuzzyScore`, `fuzzyFilter`, `foldAccents` (accents ignored, letters in order) and `useHotkey(combo, handler)` (`mod+o`).

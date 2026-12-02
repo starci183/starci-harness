@@ -1,4 +1,4 @@
-export { NoteEditor, type NoteEditorLabels, type NoteEditorProps } from "./NoteEditor.js"
+export { NoteEditor, type NoteEditorLabels, type NoteEditorProps, type NoteEditorReveal } from "./NoteEditor.js"
 export type { NoteEditorPickerLabels, NoteEditorSources } from "./pickers.js"
 export {
     DOCUMENT_LINK,
