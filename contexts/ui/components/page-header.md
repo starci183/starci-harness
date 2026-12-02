@@ -34,8 +34,43 @@ Choice `page-header.choose.slot`: which slot carries a fact about the page. Each
 | summary | short neutral facts that identify the subject (provider, account, count) | `meta`, one line; labelled facts are `MetaFacts items` (each its lead, its muted label with " ·", its value), and a fact that names a person or an agent (the agent, who answers for it) leads with their `avatar` (24), never a generic glyph | judgement |
 | explanation | a sentence saying what the page is for | `description`, one line | judgement |
 | command | a command on the whole page | `actions`: `Button`s by look (`button.choose.variant`): ONE `primary` (the red CTA) and every other command `border` (its 1px edge on the white surface ground, never a grey fill: Grammar paints the `border` look's ground `--surface`); the overflow is a `border` `IconButton` menu | candidate: at most one primary (CTA-1) |
-| views | the page's main area switches between views | `header.tabs` (`tabs.choose.level:page`), never a `Tabs` first in the body | lint `starci-grammar/page-tabs-in-header`; `DNA-COMMON-PAGE-HEADER-TABS-ON-SEPARATOR` |
-| sub-views | one page tab has views of its own | `header.subTabs` (valid only with `tabs`): the second and last underline row inside the band, on its own full-width separator, the first label on the content edge | lint `starci-grammar/tabs-depth`; type: `subTabs` needs `tabs` |
+| views | the page's main area switches between views | row 1 of `header.tabs`, the tuple `[views]` (`tabs.choose.level:page`; the one-row object `tabs: { label, items, ... }` is the same row), never a `Tabs` first in the body | lint `starci-grammar/page-tabs-in-header`; `DNA-COMMON-PAGE-HEADER-TABS-ON-SEPARATOR` |
+| sub-views | a filter inside the view row 1 shows (level 2) | row 2 of the tuple, `header.tabs: [views, { kind: "filter", label, items, selectedKey, onSelect, lead?, end?, chips?, clear?, collapse? }]`: compact filter tabs on the band's toolbar tier, no line of their own, `end` (dropdowns, a search) pushed to the row's end, the active filters as `chips` with `clear` ("Xoá lọc"), and on a phone `collapse` ("Lọc" with its count, a bottom sheet). The active view only supplies row 2's data; the header draws both rows. `header.subTabs` is a deprecated alias of `tabs[1]` | type: a tuple of at most two rows; lint `starci-grammar/tabs-depth` |
+| filters | filters that are not tabs (a period, an owner, a search), with or without row 1, and no row 2 | `header.toolbar` (a `ReactNode`, typically a `PageToolbar` with `filters`, `chips`, `clear`, `collapse`): the same toolbar tier and hairline. With no row 1 at all a filter strip is `toolbar: <PageToolbar tabs={...} />` | type: `toolbar` never beside a row 2 |
+| level-3 | a third choice under row 2 | a dropdown in row 2's `end`, never a third tab row (a third row is a type error) | type |
+
+## The sticky header and its tiers
+Owner 2026-12-02. The band is **fixed, the body scrolls**: the trail, the title, the description, the actions, both tab rows and the toolbar stay
+sticky under the app bar on the solid surface while only the body scrolls under them.
+
+- **Row 1 (`tabs[0]`, what switches the whole page).** The tabs stand flush on ONE line, edge to edge of the region: alone, it is the band's
+  bottom border; with a toolbar tier under it, it is the tab row's own full-width edge. The tab text keeps the content edge; nothing stands between
+  tabs and line, and no second border stands between the header and the tabs.
+- **Row 2 (`tabs[1]`, a filter inside the view row 1 shows) and `toolbar`.** The toolbar tier under row 1's line: compact underline filter tabs (the
+  32 step, no line of their own) sharing the row with `end` pushed to its end, the active filters as removable chips with "Xoá lọc", and on a phone
+  (the tier under 30rem) `end`, the chips and the clear fold behind one `collapse` button ("Lọc") carrying the count, which opens them in a bottom
+  sheet (`Drawer placement="bottom"`). The tier is closed by ONE hairline, the band's bottom border. A label before row 2 (`lead`) sits on the SAME
+  row, left of the tabs, split by a short vertical divider, never stacked above them; a label that repeats the active view's name is dropped, it
+  stays only when it adds information ("Phiên bản 3").
+- **The scroll edge.** A band with no tab row and no toolbar draws no bottom line at rest: its hairline shows ONLY once content has scrolled under
+  it (`PageHeaderScrollEdge`, the band's client part, writes `data-grammar-page-header-scrolled`), so no line stands over nothing and nothing
+  half-cut shows inside or above the band.
+- **No level 3.** A third choice is a dropdown in row 2's `end`. Two full-width underline rows are never stacked.
+
+The rhythm, held by `src/common/styles.css` (`.starci-core-page-header*`, `.starci-core-page-toolbar*`):
+
+| Case | Rhythm |
+| --- | --- |
+| row 1 | top 16, the title and description, 12, the tabs on the line (0), the body 16 under the line |
+| row 1 and row 2 (or a toolbar) | top 16, the title and description, 12, the tabs on the line (0), 8, the toolbar tier, 8, the closing hairline, 8, the list |
+| toolbar, no row 1 | top 16, the title and description, 12, the toolbar tier, 8, the closing hairline, 8, the list |
+| no tabs | top 16, the title and description, 16, the band's edge (shown once scrolled), 8, the content (24 from the header to the content) |
+
+Above the tabs there is only the header's own rhythm, never a section gap or a page-body margin. Tabs written in the page body instead of the header
+leave a dead band above them (NIVO `/threads` rendered `data-grammar-page-header-tabs="false"` with its filter tabs in the body); the fix is
+`header.toolbar` (or row 2 when the page has views). Tabs of one section stand in that `Section`'s head ([tabs.md](tabs.md)
+`tabs.choose.placement:section`); split panes give each pane its own head with the same tuple ([pane-grid.md](pane-grid.md) "Pane head slot").
+Stories `Compositions/Page header tiers`, `Compositions/Page sub tabs`.
 
 ## Variants
 `Page`'s `chrome` is the app's, by `page-header.choose.head`: `standard` (the default), `bleed` for an app surface or
@@ -72,7 +107,7 @@ and the tab labels stay real (STATE-8); the body's blocks own their own loading.
 ## One start edge: band and body share the cap (MEASURE-8)
 The header band's ground is full width; its content (breadcrumbs, title, tabs) is a `PageContainer` of the page's measure, capped at `--grammar-content-max` (80rem) and
 centred exactly as the body below it, so on a screen wider than the measure the title and the body share one start edge, and below it both start at the page inset. The
-ground of the well still fills the whole well. The second tab layer (`subTabs`) stands in the band at the same x as layer 1. `chrome="panes"` gives the band the full
+ground of the well still fills the whole well. The toolbar tier (row 2, or `toolbar`) stands in the band at the same x as row 1. `chrome="panes"` gives the band the full
 measure: the pane grid spans the region and each pane caps its own content (MEASURE-9).
 
 ## Rules

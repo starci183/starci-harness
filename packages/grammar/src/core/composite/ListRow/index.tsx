@@ -81,6 +81,10 @@ const Leading = ({ leading }: { readonly leading: ItemLeading }) => {
     if (leading.avatar !== undefined) return <Avatar {...leading.avatar} size={leading.size ?? "md"} isDecorative />
     // A number is always the round 20 item tile, a pressable row included; 40 is for an icon (identity-mark.md "IconTile sizes").
     if (leading.step !== undefined) return <IconTile step={leading.step} tone={leading.tone ?? "neutral"} size="item" />
+    if ("image" in leading && leading.image !== undefined) {
+        if (leading.activity !== undefined) return <IconTile image={leading.image} activity={leading.activity} />
+        return <IconTile image={leading.image} state={leading.state ?? "notRun"} />
+    }
     if (leading.icon !== undefined) {
         if (leading.activity !== undefined) return <IconTile source={leading.icon} activity={leading.activity} />
         return leading.state === undefined ? <IconTile source={leading.icon} /> : <IconTile source={leading.icon} state={leading.state} />

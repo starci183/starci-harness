@@ -150,11 +150,6 @@
         border-inline-start-color: var(--offset-pop-tone-color);
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Toast"] [data-grammar-toast-indicator] {
-        border: var(--offset-pop-outline-width) solid var(--border);
-        background: var(--offset-pop-tone-color);
-    }
-
     /* ---------------------------------------------------------------- alert banner */
     /* The Alert's one look is Common's soft pair, flat: no ink outline, no sticker shadow. Only the family radius is its own. */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Alert"] {

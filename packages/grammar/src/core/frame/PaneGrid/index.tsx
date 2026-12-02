@@ -20,6 +20,9 @@ import {
 } from "react"
 import { PaneSection } from "../PaneSection/index.js"
 import { PaneHeader } from "../../composite/PaneHeader/index.js"
+import { PageToolbar, toolbarOfRow, type TabRows } from "../PageToolbar/index.js"
+import { Tabs } from "../../branch/Tabs/index.js"
+import { TabsLineHost } from "../../zoneContext.js"
 import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { useOverlayContainer } from "../../overlayScope.js"
@@ -104,6 +107,15 @@ export type PaneHeadSlot = {
     readonly onClose?: () => void
     /** The close button's accessible name; required with `onClose`. */
     readonly closeLabel?: string
+    /** The pane's commands at the end of the title row: icon buttons and at most one `Button`. */
+    readonly actions?: ReactNode
+    /**
+     * The pane's own tab rows (owner 2026-12-02, split panes), the page header's tuple: row 1 under the title, 8 below it, flush on the head's bottom
+     * line, which spans the pane's edges and meets the divider (the tab text keeps the pane's content edge); row 2, the compact filter row that narrows
+     * this pane only, on the pane's toolbar tier 8 under that line. A filter that narrows every pane (a 7 / 30 day period) is the page header's row 2.
+     * The head stays fixed while the pane body scrolls on its own.
+     */
+    readonly tabs?: TabRows
 }
 
 type PaneScrollProps =
@@ -220,13 +232,17 @@ export const Pane = (props: PaneProps) => {
         }
     }
     const style: CustomProperties = { gridArea: area, ...vars }
+    // The head band: the title row, row 1 (its bottom line the band's edge) and row 2 on the pane's toolbar tier, all in the one sticky head.
     const headBand = head === undefined ? null : (
-        <PaneSection align="center">
+        <PaneSection align={head.tabs === undefined ? "center" : "start"}>
             <PaneHeader
                 title={head.title}
                 {...(head.description === undefined ? {} : { description: head.description })}
+                {...(head.actions === undefined ? {} : { actions: head.actions })}
                 {...(head.onClose === undefined ? {} : { close: { label: head.closeLabel ?? "", onPress: head.onClose } })}
             />
+            {head.tabs === undefined ? null : <TabsLineHost><Tabs {...head.tabs[0]} inset="none" /></TabsLineHost>}
+            {head.tabs?.[1] === undefined ? null : <PageToolbar {...toolbarOfRow(head.tabs[1])} />}
         </PaneSection>
     )
     const stack = <div className="starci-core-pane-stack" data-grammar-pane-stack="true">{headBand}{children}</div>
@@ -258,6 +274,8 @@ export const Pane = (props: PaneProps) => {
         "data-grammar-pane-area": area,
         "data-grammar-pane-scroll": scroll ? "true" : undefined,
         "data-grammar-pane-head": head === undefined ? undefined : "true",
+        "data-grammar-pane-head-tabs": head?.tabs === undefined ? undefined : "true",
+        "data-grammar-pane-head-filter": head?.tabs?.[1] === undefined ? undefined : "true",
         "data-grammar-pane-footer": footer === undefined ? undefined : "true",
         "data-grammar-pane-inset": inset,
         "data-grammar-pane-content": contentKind ?? (surface ? "full" : "cards"),
@@ -353,7 +371,10 @@ const useHeadRowMode = () => {
         const decide = () => {
             const leaves = Array.from(tracks.querySelectorAll(".starci-core-pane")).filter((pane) => pane.querySelector(".starci-core-pane-grid") === null)
             const heads = leaves.filter(paneHasHead).length
-            const mode = heads === 0 ? "none" : heads === leaves.length ? "row" : "lone"
+            // A head that ends in its own tab strip (owner 2026-12-02: split panes, each with its own head and tabs) is a sub-head taller than the row: no
+            // shared row line can cross it, so every head of the grid then stands alone on its own line.
+            const tabbed = leaves.some((pane) => paneHasHead(pane) && pane.querySelector(".starci-core-pane-stack > .starci-core-pane-section:first-child > .starci-core-tabs-frame") !== null)
+            const mode = heads === 0 ? "none" : heads === leaves.length && !tabbed ? "row" : "lone"
             if (tracks.getAttribute("data-grammar-head-row") !== mode) tracks.setAttribute("data-grammar-head-row", mode)
         }
         decide()
@@ -366,6 +387,8 @@ const useHeadRowMode = () => {
 
 /** The grid's own width under which its panes stack (the compact boundary, 48rem of 16px). */
 const STACKED_UNDER_PX = 768
+/** The grid's own width from which the `wide` arrangement holds (70rem of 16px); under it a multi-row arrangement grows with its content. */
+const WIDE_FROM_PX = 1120
 
 /**
  * PANE-GRID-STACKED (0.37.14): CSS container queries pick the arrangement, but they cannot restyle the grid's own box, so the grid writes `data-grammar-pane-stacked="grow"`
@@ -379,7 +402,14 @@ const useStackedMode = () => {
         const decide = () => {
             // A grid with a chat frame, a scrolling band or a pane footer keeps its bounded height: only those scroll inside their pane. A `Pane scroll` is no such band: stacked, it grows too and the page scrolls once.
             const hasBounded = grid.querySelector('.starci-core-pane[data-grammar-pane-footer="true"], .starci-core-pane-section[data-grammar-pane-section-scroll="true"], .starci-core-chat-frame') !== null
-            const isGrowing = grid.getBoundingClientRect().width < STACKED_UNDER_PX && !hasBounded
+            // Between the stacking step and the wide step (768 to 1120, owner 2026-12-02) an arrangement that stacks panes in more than one row shared the
+            // bounded height in equal shares (two panes at half height, a third row clipped): stacked panes take their natural height there too.
+            const width = grid.getBoundingClientRect().width
+            const tracks = grid.querySelector<HTMLElement>(":scope > .starci-core-pane-grid-tracks")
+            // The arrangement shown is read from its areas (one quoted string per row), which the grow rule never changes, so the answer cannot flip-flop.
+            const rowCount = tracks === null ? 1 : (getComputedStyle(tracks).gridTemplateAreas.match(/"[^"]*"/g) ?? []).length
+            const stacksRows = width < WIDE_FROM_PX && rowCount > 1
+            const isGrowing = (width < STACKED_UNDER_PX || stacksRows) && !hasBounded
             if (isGrowing) grid.setAttribute("data-grammar-pane-stacked", "grow")
             else grid.removeAttribute("data-grammar-pane-stacked")
         }

@@ -146,7 +146,7 @@ the spacing of that row: a role prop or nothing, never a gap, margin, padding or
 | --- | --- | --- | --- | --- |
 | Page body | main and rail region; header to body region (0 under `chrome="panes"`) | gutter 12 / 24 / 32 | none | `Page` `chrome`, `Grid kind="main-rail"` |
 | Page header | title to description identity, copy to tabs row | gutter, 12 under `chrome="panes"`; top section, bottom 0 over tabs | none | `header` data |
-| Page tabs (underline) | labels 24 apart; a second row (`header.subTabs`) on its own separator | first label 0, 12 per side | none | `header.tabs`, `header.subTabs` |
+| Page tabs (underline) | labels 24 apart; row 2 of the `header.tabs` tuple compact (32 high, 8 per side) on the toolbar tier, no line of its own | first label 0, 12 per side | none | `header.tabs` (`subTabs` deprecated) |
 | Sidebar item and rail | items identity, groups section | item 12 by derived 40; collapsed rail 12 | none | `groups` data |
 | `Section` | head, filter and content one row step (12) apart (G6); title to count identity; the action slot's text at `md` | none: the section adds none | none | `title`, `kind` |
 | `SurfaceCard` `body` | label 8 above the surface (4 in a cards `Grid`); label to fact inline; title to meta identity; the `actions` band under a full-bleed hairline | 16 on every side; the `actions` band 12 block, 16 inline | none | `kind`, `label`, `fact`, `actions` |

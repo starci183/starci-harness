@@ -131,8 +131,19 @@ of the breakpoints (the grid's own width). Lint: `starci-grammar/pane-grid-child
 ## Pane head slot
 `Pane head={{ title, description?, onClose?, closeLabel? }}` draws a sticky one-row head for an aside or detail pane: the title, a muted sublabel and a small close icon button at the end. It is the first band of the pane's stack (a `PaneSection align="center"` holding a `PaneHeader`), so the head-row mode (row / lone / none) and `--grammar-pane-head-size` apply, and it stays at the top while the body scrolls.
 
+**Split panes apply the page's tab tiers per pane** (owner 2026-12-02). `Pane head={{ title, description?, actions?, tabs? }}`, `tabs` the page
+header's tuple (`[views]` or `[views, filter]`). The head is then a sub-head, not the shared row (the grid's heads stand alone, `lone`): pane top 12,
+the title row, 8, row 1 flush on its line, which spans the pane's edges and meets the divider (the tab text on the pane's content edge); with row 2,
+8, the compact filter row (its `lead`, its `end`, its chips and "Xoá lọc", its phone sheet), 8, and the head's ONE closing hairline; the content
+starts 8 under the head's line. The whole head stays fixed; each pane body scrolls on its own. A row 2 that narrows one pane lives in that pane's
+head; a filter that narrows every pane (a 7 / 30 day period) is the page header's row 2 or `toolbar`. Never two full-width underline rows in one
+pane; a third choice is a dropdown in row 2's `end`. Owner: `src/common/styles.css` (`data-grammar-pane-head-tabs`, `data-grammar-pane-head-filter`).
+A `Grid kind="main-rail"` is a report layout that rides the page's one scroll, so its columns take `Section` heads (and section tabs), not pane heads;
+a main-rail that needs fixed heads and its own scroll per column is a `PaneGrid`. Story `Compositions/Page header tiers` (`SplitPanes`).
+
 ## Stacked panes grow with their content (PANE-GRID-STACKED)
-Below the stacking breakpoint (the grid's own width under 48rem) the grid, its tracks and its panes stop owning height and scroll: they grow with their content (rows auto), the page fill is a floor, and the page (or the shell's primary region) scrolls ONCE. The aside is the first block of the well as the app's `base` areas order it; nothing is clipped and the well never overlaps it. The grid marks itself `data-grammar-pane-stacked="grow"`; a grid that holds a `ChatFrame`, a scrolling `PaneSection` or a pane footer keeps its bounded height and only those scroll inside their pane. Story `Surfaces/Pane grid stacked`.
+Below the stacking breakpoint (the grid's own width under 48rem), and from 48rem up to the wide step (70rem, 1120) whenever the arrangement shown
+stacks panes in more than one row (owner 2026-12-02: two panes at half the height each and a third row clipped), the grid, its tracks and its panes stop owning height and scroll: they grow with their content (rows auto), the page fill is a floor, and the page (or the shell's primary region) scrolls ONCE. The aside is the first block of the well as the app's `base` areas order it; nothing is clipped and the well never overlaps it. The grid marks itself `data-grammar-pane-stacked="grow"`; a grid that holds a `ChatFrame`, a scrolling `PaneSection` or a pane footer keeps its bounded height and only those scroll inside their pane. Story `Surfaces/Pane grid stacked`.
 
 ## A pane grid from a server component
 `Page chrome="panes"` checks its one child is the pane grid by a marker, not by identity: `PaneGrid` carries `displayName` and a static `grammarFrame` marker, a client reference (the server side of the RSC boundary) is read by its id ending in `#PaneGrid`, and a lazy element not yet resolved is let through. A server component may render `<Page chrome="panes"><PaneGrid …></Page>` without `PAGE_PANES_CHILD_NOT_PANE_GRID`. Story `Surfaces/Figures, rows, bands and pages (0.48.0)` (PagePaneGridMarker).

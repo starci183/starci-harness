@@ -662,11 +662,12 @@ from the top without a header), its sections a region step apart, and it clips p
 reaches across the gutter. `isLoading` passes to the header. Page is the single owner of the page inset: the layout
 frames (`WorkspaceShell`, `Grid`, `PaneGrid`) never wrap a page in a measure of their own. `PageHeader`, `PageContainer`, `Breadcrumbs` and `FillViewport` are Page's internals and are not exported.
 
-`Page header.subTabs` is the second tab row (valid only with `tabs`; the type refuses it alone): region tabs of the current
-view, inside the white band under the page tabs. The page tabs stand on their own full-width separator, the sub tabs on the
-band's bottom border, and both rows start on the content edge. Both are underline tabs, the second and last underline layer;
-`subTabs` takes `label`, `items` and `panelId` like `tabs` (the page body is the panel of both unless `panelId` names others).
-`header={{ title, tabs: { label, items, ... }, subTabs: { label, items, selectedKey, onSelect } }}`.
+`Page header.tabs` is a tuple of tab rows (owner 2026-12-02): `[views]` or `[views, filter]`; a third row is a type error. Row 1
+(`ViewTabsRow`) stands flush on the band's line; row 2 (`FilterTabsRow`, `kind: "filter"`) is compact filter tabs on the toolbar tier
+with an optional same-row `lead`, an `end` slot for dropdowns, `chips` with `clear` ("Xoá lọc") and a phone `collapse` ("Lọc" and a
+bottom sheet); the band closes on one hairline. `header.toolbar` is that tier for filters that are not tabs. The page body is the panel
+of both rows unless row 1 names its own `panelId`. The one-row object `tabs: { label, items, ... }` still works; `subTabs` is a deprecated
+alias of `tabs[1]`. `header={{ title, tabs: [{ label, items, selectedKey, onSelect }, { kind: "filter", label, items, selectedKey, onSelect, end }] }}`.
 
 **Tabs `end` slot.** `Tabs end={<Button size="sm">Add region</Button>}` (secondary tabs; `ReactNode`, default
 none) puts a command at the strip's end, inside the strip frame after the tab list and the fold menu, centred in the strip's
@@ -769,7 +770,7 @@ edge to edge across the sheet (the default `content` keeps the inset).
 **Composer, flush left, Sublabel, Link.** A `Textarea` with `onSubmitShortcut` is the chat composer: one line at 40px, growing to 6, with `send` drawing its own 40px Send
 Button 12px after the box and `startAction` one icon button inside the box at its start. The page header band is full width with its text flush left at the page inset; the content of the page body (report page and workspace main pane) is capped at 80rem and centred (MEASURE-8; 0.36.0: only the content of a pane of cards is capped, the grid and side panes span the full width). An Avatar with no image draws DiceBear's Initials style: two letters on a solid Grammar tone. `Sublabel` is the 12 / 500 / muted
 group label above a card inside a section. `Link` is HeroUI's own link (primary colour, underline on hover, anchor icon) and inherits its size from the line; lint `link-look`.
-A `sm` Button never carries an icon. The second tab layer is `Page header.subTabs` (lint `tabs-in-well`).
+A `sm` Button never carries an icon. The second tab layer is row 2 of `Page header.tabs` (lint `tabs-in-well`).
 
 **A card is one object.** `SurfaceCard` is a `tile` or a `body` card for one object (a customer, an agent, a plan, a message, an
 approval), with an optional `actions` band at its foot: white, a 1px `--border` edge, no shadow, on every ground. A collection is never

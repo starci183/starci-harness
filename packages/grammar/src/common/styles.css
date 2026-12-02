@@ -507,9 +507,18 @@
 
     /*
      * PageHeader: a surface band across the primary region. Its body is a PageContainer of the page's measure, so the
-     * band's content edges are the page content's edges; the top inset is the region step, the inline inset the page
-     * inset. The band ends in its own full-width bottom border; page tabs stand on it with no inset below (it is the line under
-     * them), and without tabs the body keeps the region step above it. The content below starts one region step after the band.
+     * band's content edges are the page content's edges; the inline inset is the page inset.
+     *
+     * THE HEADER RHYTHM (owner 2026-12-02): 16 above the trail or the title (--grammar-inset-card), 12 from the description to the
+     * tabs (the body's row gap), the level-1 tabs flush on their line (0), 8 to the toolbar, 8 under it (--grammar-inline-gap). Without
+     * tabs the band keeps 16 under its last row, and the body starts 8 below the band: 24 from the header to the content. Above the tabs
+     * there is only this rhythm, never a section gap or a page-body margin.
+     *
+     * THE LINES: one line per edge, never two full-width underline rows. Row 1 alone stands on the band's bottom border, its baseline, edge
+     * to edge of the region. With row 2 (or a `toolbar`) row 1 stands on the tab row's own full-width edge, the toolbar's compact tabs draw no
+     * line, and the band's bottom border is the tier's ONE closing hairline. A band with no tabs and no toolbar keeps its bottom edge
+     * transparent at rest and shows it ONLY once content has scrolled under the sticky band (`data-grammar-page-header-scrolled`, written by
+     * the band's scroll edge), so the band never shows a hairline over nothing and nothing half-cut shows inside or above it.
      */
     /*
      * THE HEADER STACKS UNDER THE APP BAR (owner 2026-12-02): the band is its own stacking context (`isolation`), so nothing inside it (an action's
@@ -523,33 +532,57 @@
         min-width: 0;
         flex-direction: column;
         margin-block-end: var(--grammar-region-gap);
-        border-block-end: var(--starci-core-tabs-line-width) solid var(--separator);
+        border-block-end: var(--starci-core-tabs-line-width) solid transparent;
         background: var(--surface);
         color: var(--surface-foreground);
+    }
+
+    /* The band's bottom edge shows when it is the row-1 tab baseline or the toolbar tier's one closing hairline, and otherwise once content has scrolled under the band. */
+    .starci-core-page-header:is([data-grammar-page-header-tabs="true"], [data-grammar-page-header-toolbar="true"], [data-grammar-page-header-scrolled="true"]) {
+        border-block-end-color: var(--separator);
+    }
+
+    /* The scroll edge is a hidden probe: it draws nothing and takes no gap. */
+    .starci-core-page-header-edge {
+        display: none;
     }
 
     .starci-core-page-header-body {
         display: flex;
         flex-direction: column;
         gap: var(--grammar-row-gap);
-        padding-block: var(--grammar-region-gap);
+        padding-block: var(--grammar-inset-card);
     }
 
+    /* Level-1 tabs as the body's last row stand on the band's edge: nothing under them. */
     .starci-core-page-header[data-grammar-page-header-tabs="true"] .starci-core-page-header-body {
         padding-block-end: 0;
     }
 
     /*
-     * Sub tabs (the second tab row): the page tabs stand in their own full-width band whose bottom border is their line, and the sub tabs
-     * stand under it on the header's border. The body keeps the row step above the page tabs (the gap that stood between its last row and
-     * the strip); both rows are hosted strips, so each indicator overlaps the line it stands on.
+     * With a toolbar the body ends 12 under its last row: the level-1 tabs then stand in their own full-width row whose bottom edge is their line
+     * (a hosted strip, the indicator over the line), and the toolbar follows 8 below that line. With no level-1 tabs the toolbar follows the body.
      */
-    .starci-core-page-header[data-grammar-page-header-subtabs="true"] .starci-core-page-header-body {
+    .starci-core-page-header[data-grammar-page-header-toolbar="true"] .starci-core-page-header-body {
         padding-block-end: var(--grammar-row-gap);
+    }
+
+    .starci-core-page-header[data-grammar-page-header-tabs="false"][data-grammar-page-header-toolbar="true"] .starci-core-page-header-body {
+        padding-block-end: 0;
     }
 
     .starci-core-page-header-tabrow {
         border-block-end: var(--starci-core-tabs-line-width) solid var(--separator);
+    }
+
+    /* The toolbar tier: 8 under the tab line, 8 above the band's edge (its one closing hairline). */
+    .starci-core-page-header-toolbar {
+        padding-block: var(--grammar-inline-gap);
+    }
+
+    /* With no level-1 tabs above it, the toolbar keeps the body's row step (12) from the description. */
+    .starci-core-page-header[data-grammar-page-header-tabs="false"] .starci-core-page-header-toolbar {
+        padding-block-start: var(--grammar-row-gap);
     }
 
     /* The copy keeps a readable basis: the page's one command stays on the title row at phone width while it fits, and wraps under the heading only when the heading would be crushed. */
@@ -674,6 +707,143 @@
     }
 
     /*
+     * THE TOOLBAR TIER (`PageToolbar`, owner 2026-12-02): one row of [lead | divider] [compact level-2 tabs] ... [dropdowns], the dropdowns pushed to
+     * the row's end, then the active filters as chips with the clear action on a row of their own, 8 apart. Its width decides the phone step: under
+     * 30rem a toolbar with `collapse` folds its dropdowns, chips and clear behind the one "Lọc" button at the row's end; the tabs stay on the row.
+     */
+    .starci-core-page-toolbar {
+        /* The compact tab: the sm control step (32), so a level-2 strip reads one step under the level-1 tabs (40) and sits level with sm dropdowns. */
+        --grammar-toolbar-tab-size: 2rem;
+        container: starci-core-page-toolbar / inline-size;
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-page-toolbar-row {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+    }
+
+    /* A label before level 2 sits on the SAME row, left of the tabs, split by a short vertical divider; it never stacks above them. */
+    .starci-core-page-toolbar-lead {
+        flex: none;
+        color: var(--foreground);
+        font-size: var(--grammar-text-sm);
+        font-weight: var(--grammar-weight-medium);
+        line-height: var(--grammar-leading-sm);
+        white-space: nowrap;
+    }
+
+    .starci-core-page-toolbar-divider {
+        flex: none;
+        inline-size: var(--grammar-hairline);
+        block-size: var(--grammar-icon-control);
+        background: var(--separator);
+    }
+
+    .starci-core-page-toolbar-tabs {
+        position: relative;
+        min-width: 0;
+        flex: 0 1 auto;
+    }
+
+    /* The end keeps its dropdowns on the row; the tabs give way first and scroll sideways (a filter strip never folds). */
+    .starci-core-page-toolbar-end {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        margin-inline-start: auto;
+    }
+
+    .starci-core-page-toolbar-filters,
+    .starci-core-page-toolbar-chips,
+    .starci-core-page-toolbar-sheet-filters {
+        display: flex;
+        min-width: 0;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-page-toolbar-filters {
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+    }
+
+    .starci-core-page-toolbar-sheet {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+    }
+
+    .starci-core-page-toolbar-collapse {
+        display: none;
+        flex: none;
+    }
+
+    /*
+     * Compact level-2 tabs: underline tabs one control step smaller (32 high, 8 between labels) with NO line of their own (the strip is hosted): the
+     * selected underline stands alone under its label. The text keeps the one tab size (check:type); the first label stays on the content edge.
+     */
+    .starci-core-page-toolbar .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__tab {
+        min-height: var(--grammar-toolbar-tab-size);
+        padding-inline: var(--starci-core-tab-padding-start, var(--grammar-inline-gap)) var(--grammar-inline-gap) !important;
+    }
+
+    .starci-core-page-toolbar .starci-core-tabs-frame[data-grammar-tabs-client="pending"] {
+        min-height: var(--grammar-toolbar-tab-size);
+    }
+
+    @container starci-core-page-toolbar (max-width: 30rem) {
+        .starci-core-page-toolbar[data-grammar-toolbar-collapse="narrow"] :is(.starci-core-page-toolbar-filters, .starci-core-page-toolbar-chips) {
+            display: none;
+        }
+
+        .starci-core-page-toolbar[data-grammar-toolbar-collapse="narrow"] .starci-core-page-toolbar-collapse {
+            display: inline-flex;
+        }
+
+        /* Without `collapse` a narrow toolbar wraps: the dropdowns take the next line at the start. */
+        .starci-core-page-toolbar[data-grammar-toolbar-collapse="none"] .starci-core-page-toolbar-row {
+            flex-wrap: wrap;
+        }
+
+        .starci-core-page-toolbar[data-grammar-toolbar-collapse="none"] .starci-core-page-toolbar-end {
+            min-width: 0;
+            flex: 1 1 100%;
+            margin-inline-start: 0;
+        }
+
+        .starci-core-page-toolbar[data-grammar-toolbar-collapse="none"] .starci-core-page-toolbar-filters {
+            flex-wrap: wrap;
+            justify-content: flex-start;
+        }
+    }
+
+    /*
+     * Tabs of ONE section of a multi-section page (owner 2026-12-02): a `Section`'s `filter` row that holds the tab strip alone is the head's tab row.
+     * It stands 8 under the section title and draws the strip's line the section's full width (the strip draws none of its own, the selected underline
+     * lies on the row's line); the content follows 12 below it and scrolls with the page. A mode or period pill stays the head's `action`.
+     */
+    .starci-core-section > .starci-core-section-header + .starci-core-section-filter:has(> .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not([data-grammar-tabs-shape="pill"]):only-child) {
+        margin-block-start: calc(var(--grammar-inline-gap) - var(--grammar-row-gap));
+    }
+
+    .starci-core-section-filter:has(> .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not([data-grammar-tabs-shape="pill"]):only-child) {
+        border-block-end: var(--starci-core-tabs-line-width) solid var(--separator);
+    }
+
+    .starci-core-section-filter > .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"][data-grammar-tabs-line="own"]:not([data-grammar-tabs-shape="pill"]):only-child {
+        border-block-end: 0;
+    }
+
+    /*
      * Page: the single owner of the page inset and rhythm. The header band runs full width; the body is the page's
      * PageContainer, one region step below the band (or below the top without one) and one above the bottom, its
      * sections a region step apart. The body clips one gutter step (0.75rem, the least gutter) beyond its content box, so
@@ -699,6 +869,19 @@
      */
     .starci-core-page[data-grammar-page-chrome="standard"] > .starci-core-page-header[data-grammar-page-header-tabs="true"] + .starci-core-page-body {
         margin-block-start: calc(var(--grammar-tab-line-gap) - var(--grammar-region-gap));
+    }
+
+    /*
+     * The header rhythm sets where the body starts (owner 2026-12-02). A band with no tabs and no toolbar keeps 16 under its last row, so the body
+     * starts 8 below the band (24 from the header to the content); a band with a toolbar tier holds 8 under the toolbar, then its closing hairline,
+     * and the list starts 8 under that line. Neither leaves a dead band of page body above the content.
+     */
+    .starci-core-page[data-grammar-page-chrome="standard"] > .starci-core-page-header[data-grammar-page-header-tabs="false"][data-grammar-page-header-toolbar="false"] + .starci-core-page-body {
+        margin-block-start: calc(var(--grammar-inline-gap) - var(--grammar-region-gap));
+    }
+
+    .starci-core-page[data-grammar-page-chrome="standard"] > .starci-core-page-header[data-grammar-page-header-toolbar="true"] + .starci-core-page-body {
+        margin-block-start: calc(var(--grammar-inline-gap) - var(--grammar-region-gap));
     }
 
     .starci-core-page[data-grammar-page-header="false"]:not([data-grammar-page-trail="true"]) {
@@ -1244,6 +1427,18 @@
         block-size: 100%;
     }
 
+    /*
+     * In a cards Grid every card of a row is the row's height (the grid stretches), so its surface takes the height its label leaves and its body
+     * grows: the actions band of each card stands pinned at the foot, on one line across the row, whatever each body holds.
+     */
+    .starci-core-grid[data-grammar-grid-kind="cards"] > .starci-core-surface-card > .starci-core-surface {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+    }
+
+    .starci-core-grid[data-grammar-grid-kind="cards"] > .starci-core-surface-card > .starci-core-surface > .starci-core-surface-content { flex: 1 1 auto; }
+
     .starci-core-surface-label {
         display: flex;
         min-width: 0;
@@ -1373,6 +1568,41 @@
     .starci-core-surface[data-grammar-surface-emphasis="accent"] {
         border-color: var(--accent);
         box-shadow: 0 0 0 var(--grammar-ring-width) color-mix(in oklab, var(--accent) 22%, transparent);
+    }
+
+    /*
+     * THE HIGHLIGHT (SurfaceCard isHighlight, owner 2026-12-02): the one card on a page that waits on the reader. Its edge stays the neutral --border all
+     * round; the only colour is one short solid streak in the tone's strong colour (--danger or --warning) travelling round the edge, one lap per
+     * --grammar-loop-highlight. The edge is painted by the border-box layer of the background (a conic sweep: the streak, then --border), under a
+     * transparent border, so the streak follows the card's radius; the padding-box layer keeps the surface fill. No tint, no glow, no tone border.
+     * Under reduced motion the streak stands still at the top-left corner and the neutral edge is 2px.
+     */
+    @property --starci-core-highlight-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+    .starci-core-surface[data-grammar-surface-highlight] {
+        --starci-core-highlight-streak: var(--danger);
+        --starci-core-highlight-length: 28deg;
+        border-color: transparent;
+        background:
+            linear-gradient(var(--surface), var(--surface)) padding-box,
+            conic-gradient(from var(--starci-core-highlight-angle), var(--starci-core-highlight-streak) 0deg var(--starci-core-highlight-length), var(--border) var(--starci-core-highlight-length) 360deg) border-box;
+        animation: starci-core-highlight-lap var(--grammar-loop-highlight) var(--grammar-loop-easing) infinite;
+    }
+
+    .starci-core-surface[data-grammar-surface-highlight="warning"] { --starci-core-highlight-streak: var(--warning); }
+
+    @keyframes starci-core-highlight-lap {
+        from { --starci-core-highlight-angle: 0deg; }
+        to { --starci-core-highlight-angle: 360deg; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        /* Still: the streak spans the top-left corner (the sweep starts 300deg round from the top, so it ends just past the corner) on a 2px neutral edge. */
+        .starci-core-surface[data-grammar-surface-highlight] {
+            --starci-core-highlight-angle: 300deg;
+            border-width: 2px;
+            animation: none;
+        }
     }
 
     /*
@@ -1861,8 +2091,12 @@
     .starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:first-child:not([data-grammar-diff], [data-grammar-diff-skeleton]) { padding-block-start: var(--grammar-row-inset-edge); }
     .starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:last-child:not([data-grammar-diff], [data-grammar-diff-skeleton]) { padding-block-end: var(--grammar-row-inset-edge); }
 
-    /* The list body only: a list inside a card or a pane band sits on the surface's own padding, and a key-value or suggestions list stays flush with its title: no inline inset. */
-    :is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) .starci-core-section-list,
+    /*
+     * The list body only: a list inside a card, a popover, a dialog or a drawer sits on the surface's own padding, and a key-value or suggestions list stays
+     * flush with its title: no inline inset. A list inside a pane band keeps the row's 16 inline padding (owner 2026-12-02): its divider and hover fill run
+     * from the band's edge while the row's text stands 16 in, as on the page.
+     */
+    :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) .starci-core-section-list,
     .starci-core-section-list[data-grammar-list-layout] {
         --starci-core-row-inset: var(--grammar-row-gap) 0;
     }
@@ -2263,6 +2497,39 @@
     .starci-core-list-row[data-grammar-action-placement="end"] > .starci-core-list-row-detail { grid-column: 1 / -1; }
     .starci-core-list-row[data-grammar-action-placement="end"][data-grammar-leading="true"] > .starci-core-list-row-detail { grid-column: 2 / -1; }
 
+    /*
+     * THE ALIGNED TRAIL (`Section kind="list" trail="aligned"`, owner 2026-12-02): the rows' ends stand in shared columns down the list. The list is a grid of
+     * named tracks (leading, copy, meta, chips, commands), each end track as wide as its widest row; each row spans it as a subgrid, so the time, the status
+     * chip and the command of every row line up. The row keeps its padding, divider and hover; an empty track takes no room (the gaps are margins of the
+     * parts that are there). Below 28rem of the list's width the rows keep the phone layout, each spanning the list.
+     */
+    .starci-core-section-list[data-grammar-list-trail="aligned"] {
+        display: grid;
+        grid-template-columns: [lead-start] auto [lead-end copy-start] minmax(0, 1fr) [copy-end meta-start] auto [meta-end chips-start] auto [chips-end act-start] auto [act-end];
+    }
+
+    .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row { grid-column: 1 / -1; }
+
+    @container starci-core-surface (min-width: 28.001rem) {
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row {
+            display: grid !important;
+            grid-template-columns: subgrid !important;
+            align-items: center;
+            column-gap: 0;
+        }
+
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-leading { grid-column: lead !important; margin-inline-end: var(--grammar-row-gap); }
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-copy { grid-column: copy !important; }
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row:not([data-grammar-leading="true"]) > .starci-core-list-row-copy { grid-column: lead-start / copy-end !important; }
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-trail { display: contents; }
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-trail > .starci-core-list-row-meta { grid-column: meta !important; justify-self: end; margin-inline-start: var(--grammar-row-gap); }
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-trail > .starci-core-list-row-badges { grid-column: chips !important; justify-self: start; margin-inline-start: var(--grammar-row-gap); }
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-actions,
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-trail > .starci-core-list-row-chevron { grid-column: act !important; justify-self: end; margin-inline-start: var(--grammar-row-gap); }
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-detail { grid-column: copy-start / act-end !important; }
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row:not([data-grammar-leading="true"]) > .starci-core-list-row-detail { grid-column: lead-start / act-end !important; }
+    }
+
     /* actionPlacement="foot" (0.55.1): the commands stand on a row of their own after the detail, on the copy's start edge, at every width; the copy keeps the row's width. */
     .starci-core-list-row[data-grammar-action-placement="foot"] > :is(.starci-core-list-row-actions, .starci-core-list-row-detail) { grid-column: 1 / -1; justify-content: flex-start; }
     .starci-core-list-row[data-grammar-action-placement="foot"][data-grammar-leading="true"] > :is(.starci-core-list-row-actions, .starci-core-list-row-detail) { grid-column: 2 / -1; }
@@ -2367,12 +2634,12 @@
         }
     }
 
-    /* The step mark (0.55.0, the status-mark rule): a box for the round 40px status tile it holds; a loading mark keeps the box. */
+    /* The step mark (the status-mark rule; a number is always 20, owner 2026-12-02): a box for the round 20 item tile it holds; a loading mark keeps the box. */
     .starci-core-accordion-step {
         display: inline-grid;
         flex: none;
-        inline-size: 2.5rem;
-        block-size: 2.5rem;
+        inline-size: var(--grammar-tile-item-size);
+        block-size: var(--grammar-tile-item-size);
         place-items: center;
         border-radius: var(--grammar-radius-pill);
         font-size: var(--grammar-text-md);
@@ -5689,6 +5956,13 @@
         box-shadow: inset 0 0 0 var(--grammar-stroke-fine) var(--border);
     }
 
+    /* A numbered step not reached yet (`IconTile step progress="todo"`, owner 2026-12-02): the outline circle alone, no plate, the number inside it in the muted ink. */
+    .starci-core-icon-tile[data-size="item"][data-grammar-step-progress="todo"][data-artwork="false"][data-loading="false"] {
+        background: transparent;
+        box-shadow: inset 0 0 0 var(--grammar-stroke-fine) var(--border);
+        color: var(--muted);
+    }
+
     /* Running at 20: the empty circle whose edge turns, an info arc on the outline going round (still under reduced motion: a full ring). */
     .starci-core-icon-tile[data-size="item"][data-grammar-mark-subject="false"][data-artwork="false"][data-loading="false"][data-grammar-mark-state="running"] {
         background: transparent;
@@ -5700,6 +5974,17 @@
 
     @media (prefers-reduced-motion: reduce) {
         .starci-core-icon-tile[data-size="item"][data-grammar-mark-state="running"] { animation: none; border-color: var(--info); }
+    }
+
+    /*
+     * The subject's own picture (`IconTile image`, a row's `leading.image`, owner 2026-12-02): round and covering, inset by the ring width so the state's soft
+     * plate shows round it as its ring; still at every size (one motion per running thing).
+     */
+    .starci-core-icon-tile > .starci-core-icon-tile-image {
+        inline-size: calc(100% - 2 * var(--grammar-ring-width));
+        block-size: calc(100% - 2 * var(--grammar-ring-width));
+        border-radius: var(--grammar-radius-pill);
+        object-fit: cover;
     }
 
     /* A tone pair is painted only when the plate draws its own glyph. */
@@ -7556,6 +7841,33 @@
     .starci-core-pane[data-grammar-pane-head="true"] :is(.starci-core-pane-scroll, .scroll-shadow) {
         mask-image: none;
         -webkit-mask-image: none;
+    }
+
+    /*
+     * A SPLIT PANE'S OWN HEAD WITH TAB ROWS (`Pane head.tabs`, the page's tuple, owner 2026-12-02): pane top 12, the title, 8, row 1 flush on its line
+     * (0), which spans the pane's edges and meets the divider; with row 2, 8, the compact filter row (the toolbar tier), 8, and the head's ONE closing
+     * hairline. The head grows to hold them and stays fixed while the pane body scrolls on its own; the content starts 8 under the head's line.
+     */
+    .starci-core-pane[data-grammar-pane-head="true"][data-grammar-pane-head-tabs="true"] .starci-core-pane-stack > .starci-core-pane-section:first-child {
+        justify-content: flex-start;
+        block-size: auto;
+        padding-block: var(--starci-core-pane-inset-block-start) 0;
+    }
+
+    .starci-core-pane[data-grammar-pane-head="true"][data-grammar-pane-head-filter="true"] .starci-core-pane-stack > .starci-core-pane-section:first-child {
+        padding-block-end: var(--grammar-inline-gap);
+    }
+
+    /* Row 1 above row 2 draws its own line across the pane (the band's inset bled out, the tab text kept on the content edge). */
+    .starci-core-pane[data-grammar-pane-head-filter="true"] .starci-core-pane-stack > .starci-core-pane-section:first-child > .starci-core-tabs-frame {
+        width: auto;
+        margin-inline: calc(-1 * var(--starci-core-pane-inset-inline-start)) calc(-1 * var(--starci-core-pane-inset-inline-end));
+        padding-inline: var(--starci-core-pane-inset-inline-start) var(--starci-core-pane-inset-inline-end);
+        border-block-end: var(--starci-core-tabs-line-width) solid var(--separator);
+    }
+
+    .starci-core-pane[data-grammar-pane-head="true"][data-grammar-pane-head-tabs="true"] .starci-core-pane-stack > .starci-core-pane-section:first-child + .starci-core-pane-section {
+        margin-block-start: calc(var(--grammar-inline-gap) - var(--grammar-row-gap));
     }
 }
 

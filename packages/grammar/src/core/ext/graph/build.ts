@@ -78,6 +78,11 @@ export interface StepEdgeData extends Record<string, unknown> {
      * triangle (an HTTP call), `small` a smaller open V (a service reaching its own store).
      */
     head?: "open" | "filled" | "small"
+    /**
+     * A step graph's edge (every node a card, `density: "steps"`; owner 2026-12-02, decision 3): its words are a small bordered pill CENTRED on its line
+     * (at the route point nearest the label box ELK reserved), never beside it.
+     */
+    onLine?: boolean
 }
 
 const SIDES: Readonly<Record<GraphDirection, { readonly source: Position; readonly target: Position }>> = {
@@ -180,6 +185,8 @@ export const buildFlowNodes = (
  */
 export const buildFlowEdges = (model: FlowModel, nodes: readonly FlowNode[], layout: FlowLayoutMode = "layered"): Edge[] => {
     const dimmed = new Set(nodes.filter((node) => node.dimmed === true).map((node) => node.id))
+    // A graph of step cards only is laid out as a step graph (FlowGraph's `STEPS_LAYOUT`): its edge words sit on the line.
+    const onLine = layout === "layered" && nodes.length > 0 && nodes.every((node) => node.card !== undefined)
     return model.edges.map((item): Edge => {
         const { edge, style, port, kind } = item
         const danger = port?.tone === "danger"
@@ -187,7 +194,7 @@ export const buildFlowEdges = (model: FlowModel, nodes: readonly FlowNode[], lay
         // The words of an edge the run has not reached (or will not take) stay quiet; otherwise they speak in the tone of the edge's kind.
         const quiet = style === "skipped" || style === "pending" || style === "running" || style === "wait"
         const tone = quiet ? undefined : KIND_PILL_TONE[kind]
-        const data: StepEdgeData = { style, pill: item.pill, ...(item.mark === undefined ? {} : { mark: item.mark }), dangerPort: danger, dimmed: dimmed.has(edge.target), kind, ...(tone === undefined ? {} : { pillTone: tone }) }
+        const data: StepEdgeData = { style, pill: item.pill, ...(item.mark === undefined ? {} : { mark: item.mark }), dangerPort: danger, dimmed: dimmed.has(edge.target), kind, ...(tone === undefined ? {} : { pillTone: tone }), ...(onLine ? { onLine } : {}) }
         // The spine layout's four midpoint handles: in at the top (a loop at the left), out at the bottom (a side road at the right, a loop at the left).
         const spine = layout === "spine"
         const sourceHandle = spine ? (kind === "loop" ? "loop-out" : MAIN_KINDS.has(kind) ? "out" : "side") : port === undefined ? "out" : `port:${port.id}`

@@ -37,6 +37,12 @@ type ListSection = {
      * regular, wrapping, never truncated) with a trailing chevron; give every row `onPress` (it sends that text) and nothing else.
      */
     readonly layout?: "rows" | "keyValue" | "suggestions" | "settings"
+    /**
+     * `aligned` (owner 2026-12-02, a rows list whose rows end in a time, a status chip and a command: threads, runs): the ends of every row stand in the same
+     * columns down the list, one track each for the `meta` (time), the `badges` (status chip) and the commands (`action`, `menu`, the chevron), each track
+     * as wide as its widest row, so the list reads as columns and never ragged. Below 28rem of the list's width the rows keep the phone layout.
+     */
+    readonly trail?: "aligned"
     readonly items: readonly SectionRow[]
     /** What a list with no row says: one line and its action. */
     readonly empty: ReactNode
@@ -160,6 +166,7 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
                     aria-busy={isLoading || undefined}
                     data-grammar-list="true"
                     {...(list.layout === "keyValue" || list.layout === "suggestions" || list.layout === "settings" ? { "data-grammar-list-layout": list.layout } : {})}
+                    {...(list.trail === "aligned" && (list.layout === undefined || list.layout === "rows") ? { "data-grammar-list-trail": "aligned" } : {})}
                     data-contract="MARGIN-0 PADDING-0 GAP-0"
                 >
                     {listRows(list, isLoading)}

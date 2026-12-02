@@ -514,58 +514,88 @@ export const Tooltip: Story = {
 
 const record = (id: string, options: G.ToastOptions): G.ToastRecord => ({ ...options, id, version: 1 });
 
-export const Toast: Story = {
+/* The four toast kinds: an error, a success and a warning on their tone's soft pair; info on the white surface with the muted mark. */
+const kind = (label: string, toasts: readonly G.ToastOptions[]): Story => ({
   render: () => (
     <Matrix maxWidth={420}>
-      <State label="Tones (informative is neutral, like an Alert)" direction="column">
-        <G.Toast toast={record('t1', { title: 'Saved', tone: 'affirmative', timeout: 0 })} dismissLabel="Dismiss" onDismiss={noop} />
-        <G.Toast toast={record('t2', { title: 'Link copied', description: 'Paste it anywhere.', tone: 'informative', timeout: 0 })} dismissLabel="Dismiss" onDismiss={noop} />
-        <G.Toast toast={record('t3', { title: 'Storage almost full', tone: 'cautionary', timeout: 0 })} dismissLabel="Dismiss" onDismiss={noop} />
-        <G.Toast toast={record('t4', { title: 'Upload failed', description: 'Check your connection.', tone: 'negative', timeout: 0 })} dismissLabel="Dismiss" onDismiss={noop} />
-      </State>
-      <State label="Pending and with action" direction="column">
-        <G.Toast toast={record('t5', { title: 'Uploading 3 files', tone: 'pending', timeout: 0 })} dismissLabel="Dismiss" onDismiss={noop} />
-        <G.Toast toast={record('t7', { title: 'Not on your plan', tone: 'unavailable', timeout: 0 })} dismissLabel="Dismiss" onDismiss={noop} />
-        <G.Toast toast={record('t6', { title: 'Document archived', tone: 'neutral', timeout: 0, action: { label: 'Undo', onAction: noop } })} dismissLabel="Dismiss" onDismiss={noop} />
+      <State label={label} direction="column">
+        {toasts.map((options, index) => (
+          <G.Toast key={index} toast={record(`t${index}`, { ...options, timeout: 0 })} dismissLabel="Đóng" onDismiss={noop} />
+        ))}
       </State>
     </Matrix>
   ),
-};
+});
 
-const seededQueue = () => {
+export const ToastError: Story = kind('Error (x-circle, danger soft pair, stays until closed)', [
+  { title: 'Nhà cung cấp từ chối thao tác này.', tone: 'negative' },
+  { title: 'Chưa gửi được tin nhắn', description: 'Mất kết nối mạng. Hãy thử lại sau ít phút, tin nháp vẫn được giữ.', tone: 'negative', action: { label: 'Thử lại', onAction: noop } },
+]);
+
+export const ToastSuccess: Story = kind('Success (check-circle, success soft pair, 5 s)', [
+  { title: 'Đã lưu thay đổi', tone: 'affirmative' },
+  { title: 'Đã lưu trữ cuộc trò chuyện', description: 'Bạn có thể tìm lại trong mục Lưu trữ.', tone: 'affirmative', action: { label: 'Hoàn tác', onAction: noop } },
+]);
+
+export const ToastWarning: Story = kind('Warning (exclamation-triangle, warning soft pair)', [
+  { title: 'Sắp hết dung lượng', description: 'Đã dùng 90% dung lượng của gói.', tone: 'cautionary' },
+]);
+
+export const ToastInfo: Story = kind('Info (information-circle, white surface, muted mark, 5 s)', [
+  { title: 'Đã sao chép liên kết', tone: 'informative' },
+  { title: 'Có phiên bản mới', description: 'Tải lại trang để dùng.', tone: 'neutral', action: { label: 'Tải lại', onAction: noop } },
+  { title: 'Đang kiểm tra kết nối', tone: 'pending' },
+]);
+
+const stackedQueue = () => {
   const queue = G.createToastQueue();
-  queue.add({ title: 'Draft saved', tone: 'affirmative', timeout: 0 });
-  queue.add({ title: 'Connection lost', description: 'Retrying in 5 seconds.', tone: 'negative', timeout: 0, action: { label: 'Retry', onAction: noop } });
+  queue.add({ title: 'Đã sao chép liên kết', tone: 'informative', timeout: 0 });
+  queue.add({ title: 'Đã lưu thay đổi', tone: 'affirmative', timeout: 0 });
+  queue.add({ title: 'Sắp hết dung lượng', description: 'Đã dùng 90% dung lượng của gói.', tone: 'cautionary', timeout: 0 });
+  queue.add({ title: 'Đã bật lại tài khoản', tone: 'affirmative', timeout: 0 });
+  queue.add({ title: 'Nhà cung cấp từ chối thao tác này.', tone: 'negative', action: { label: 'Thử lại', onAction: noop } });
   return queue;
 };
 
 const ToasterDemo = () => {
-  const [queue] = useState(seededQueue);
+  const [queue] = useState(stackedQueue);
   return (
     <div style={{ display: 'flex', gap: '0.75rem' }}>
-      <G.Button variant="border" onPress={() => queue.add({ title: 'Reminder set', tone: 'informative' })}>Add toast</G.Button>
+      <G.Button variant="border" onPress={() => queue.add({ title: 'Đã đặt lời nhắc', tone: 'informative' })}>Add toast</G.Button>
       <G.Button variant="border" onPress={() => queue.clear()}>Clear</G.Button>
-      <G.Toaster label="Notifications" dismissLabel="Dismiss notification" queue={queue} placement="bottom-end" />
+      <G.Toaster label="Thông báo" dismissLabel="Đóng" moreLabel={(count) => `+${count} thông báo`} queue={queue} placement="bottom-end" />
     </div>
   );
 };
 
+/* Five toasts: three drawn, newest at the bottom, the two older ones one "+2 thông báo" row on top. */
 export const Toaster: Story = {
+  name: 'Toast stack (5 toasts, +N row)',
   parameters: openParameters,
+  render: () => <ToasterDemo />,
+};
+
+export const ToasterPhone: Story = {
+  name: 'Toast stack at 390 (full-width bottom)',
+  parameters: {
+    ...openParameters,
+    viewport: { options: { phone390: { name: 'Phone 390 x 844', styles: { width: '390px', height: '844px' }, type: 'mobile' } } },
+  },
+  globals: { viewport: { value: 'phone390', isRotated: false } },
   render: () => <ToasterDemo />,
 };
 
 const ToastStackDemo = () => {
   const run = () => {
-    const id = G.stackToast.show({ title: 'Checking the connection', tone: 'pending' });
-    setTimeout(() => G.stackToast.update(id, { title: 'Connection works', description: 'Answered in 1.2 s.', tone: 'affirmative' }), 1200);
+    const id = G.stackToast.show({ title: 'Đang kiểm tra kết nối', tone: 'pending' });
+    setTimeout(() => G.stackToast.update(id, { title: 'Kết nối hoạt động tốt', meta: 'Phản hồi 120 ms', tone: 'affirmative' }), 1200);
   };
   return (
     <div style={{ display: 'flex', gap: '0.75rem' }}>
       <G.Button variant="border" onPress={run}>Check</G.Button>
-      <G.Button variant="border" onPress={() => G.stackToast.show({ title: 'Check failed', description: 'The service refused the request.', tone: 'negative', action: { label: 'Retry', onAction: noop } })}>Fail</G.Button>
+      <G.Button variant="border" onPress={() => G.stackToast.show({ title: 'Nhà cung cấp từ chối thao tác này.', tone: 'negative', action: { label: 'Thử lại', onAction: noop } })}>Fail</G.Button>
       <G.Button variant="border" onPress={() => G.stackToast.clear()}>Clear</G.Button>
-      <G.ToastStack />
+      <G.ToastStack label="Thông báo" dismissLabel="Đóng" moreLabel={(count) => `+${count} thông báo`} />
     </div>
   );
 };

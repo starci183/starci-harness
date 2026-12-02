@@ -47,6 +47,8 @@ export type IconTileSize = "row" | "head" | "item"
 type IconTileIdentity = IconTileShared & {
     /** Fallback glyph selected by the app's semantic icon map. */
     readonly source: IconSource
+    readonly image?: never
+    readonly progress?: never
     readonly state?: never
     readonly activity?: never
     readonly step?: never
@@ -54,13 +56,21 @@ type IconTileIdentity = IconTileShared & {
 
 /**
  * (D) A step tile (owner 2026-11-27 "icon tile cũng hỗ trợ số trong mình chứ? để làm step by step"): the step's NUMBER on the same plate and tone
- * as an identity tile, for a step-by-step list. The numeral is the Grammar's own font in tabular figures, as tall as the glyph it stands in for
- * (20 on the `row` tile, 24 on the `head` tile). Read as `ariaLabel`, default `Step N`. The intended look of a list: the current step
+ * as an identity tile, for a step-by-step list. A number is ALWAYS the round 20 item tile (owner 2026-12-02, "1,2,3 → size 20; chỉ có icon mới 40"):
+ * `size` is not read for a step, so no app draws a number at 40. The numeral is the Grammar's own font in tabular figures at the caption size.
+ * Read as `ariaLabel`, default `Step N`. The intended look of a list: the current step
  * `tone="accent"`, a pending step `tone="neutral"` (the default), and a finished step switches to the status mark (`state: "done"`, the check).
  */
 type IconTileStep = IconTileShared & {
     /** The step's number, a whole number from 1 to 99 (a value outside is clamped, a fraction dropped). */
     readonly step: number
+    /**
+     * Where the reader stands on this step (owner 2026-12-02), for a procedure, a Stepper or a checklist: `current` the number on the info soft plate (the step
+     * in progress), `done` the bare check on the success soft plate, `todo` a step not reached yet: the outline circle alone with the number inside it (no
+     * plate, no ring inside). Left out, the number on the plate of `tone` (a numbered list that is no progress: the lessons of a course).
+     */
+    readonly progress?: StepProgress
+    readonly image?: never
     readonly source?: never
     readonly state?: never
     readonly activity?: never
@@ -121,9 +131,22 @@ export const MARK_STATE_ACTIVITY: Readonly<Record<MarkState, TileActivity>> = {
  * (`TILE_ACTIVITY_LOOK`), the one tile of that subject everywhere: `size="head"` (48) beside a page title, `row` (40, default) leading a list row,
  * `item` (20) riding a line of text (a workflow named inside a sentence, a chip). `tone` is the activity's, never the app's.
  */
-type IconTileActivity = IconTileShared & {
-    readonly source: IconSource
+/**
+ * The subject's own picture on its tile (owner 2026-12-02, a workflow's uploaded image): the image, round and covering, inside the tile, with the state's soft
+ * plate showing round it as its ring, so a row with a picture keeps the colour of what it is doing. Still, like every subject tile (one motion per running
+ * thing). `alt` is the app's words; "" for a picture the row's title already names.
+ */
+export type TileImage = {
+    readonly src: string
+    readonly alt: string
+}
+
+/** The subject is drawn by its glyph (`source`) or by its own picture (`image`), never both. */
+type SubjectFace = { readonly source: IconSource; readonly image?: never } | { readonly image: TileImage; readonly source?: never }
+
+type IconTileActivity = IconTileShared & SubjectFace & {
     readonly activity: TileActivity
+    readonly progress?: never
     readonly state?: never
     readonly tone?: never
     readonly step?: never
@@ -140,11 +163,17 @@ type IconTileActivity = IconTileShared & {
 type IconTileStatus = IconTileShared & {
     readonly state: MarkState
     readonly source?: IconSource
+    /** The subject's own picture in place of its glyph (`TileImage`): the state's plate rings it; the status trails beside it as (A). */
+    readonly image?: TileImage
+    readonly progress?: never
     readonly activity?: never
     readonly step?: never
 }
 
 export type IconTileProps = IconTileIdentity | IconTileStatus | IconTileActivity | IconTileStep
+
+/** The progress of a numbered step tile: the reader's current step, a done one, or one not reached yet. */
+export type StepProgress = "current" | "done" | "todo"
 
 /** The number a step tile draws: a whole number from 1 to 99. */
 const stepNumber = (step: number): number => (Number.isFinite(step) ? Math.min(99, Math.max(1, Math.trunc(step))) : 1)
@@ -175,24 +204,34 @@ const TONE_CONTRACT: Partial<Record<IconTileBuiltInTone, string>> = {
  * with `step` the step tile (D), its number on the identity plate.
  */
 export const IconTile = (props: IconTileProps) => {
+    // A done step is the bare check on the success soft plate, the 20 status mark (a number is always 20).
+    if (props.step !== undefined && props.progress === "done" && props.isLoading !== true) {
+        return <StatusTile tone={MARK_STATE_TONE.done} state="done" label={props.ariaLabel ?? `Step ${String(stepNumber(props.step))}`} size="item"><StatusGlyph kind="done" /></StatusTile>
+    }
     if (props.state !== undefined && props.isLoading !== true && props.artwork == null) {
-        const { state, source, ariaLabel } = props
+        const { state, source, ariaLabel, image } = props
         const isItem = props.size === "item"
         // At the checklist's 24 a line not run yet is the empty circle alone: its plate is the outline, no ring drawn inside it.
         // Waiting at 20 is a line not reached yet, the same empty circle (owner 2026-11-28: no ring inside a ring).
         // Running at 20 is the circle itself turning (owner 2026-11-28: "quay xung quanh cái tròn"), drawn by its own edge, no glyph inside.
-        const isEmpty = isItem && source === undefined && (state === "notRun" || state === "skipped" || state === "waiting" || state === "running")
+        const isEmpty = isItem && source === undefined && image === undefined && (state === "notRun" || state === "skipped" || state === "waiting" || state === "running")
         return (
-            <StatusTile tone={MARK_STATE_TONE[state]} state={state} hasSubject={source !== undefined} label={ariaLabel} size={isItem ? "item" : "row"}>
-                {isEmpty ? null : source === undefined ? <StatusGlyph kind={state} /> : <Icon source={source} usage="row" />}
+            <StatusTile tone={MARK_STATE_TONE[state]} state={state} hasSubject={source !== undefined || image !== undefined} label={ariaLabel} size={isItem ? "item" : "row"}>
+                {image !== undefined ? <TileImageFace image={image} /> : isEmpty ? null : source === undefined ? <StatusGlyph kind={state} /> : <Icon source={source} usage="row" />}
             </StatusTile>
         )
     }
     return <IdentityTile {...props} />
 }
 
+/** The subject's picture inside its tile: round, covering, inset so the plate shows round it as a ring (the stylesheet sizes it). */
+const TileImageFace = ({ image }: { readonly image: TileImage }) => (
+    <img className="starci-core-icon-tile-image" src={image.src} alt={image.alt} draggable={false} />
+)
+
 const IdentityTile = ({
     source,
+    image,
     artwork,
     ariaLabel,
     tone: ownTone = "neutral",
@@ -200,12 +239,15 @@ const IdentityTile = ({
     state,
     activity,
     step,
+    progress,
     size = "row",
 }: IconTileProps) => {
     // a loading status mark keeps the 40px plate in the state's tone; its glyph is not drawn
     const look = activity === undefined ? undefined : TILE_ACTIVITY_LOOK[activity]
     const slot = state === undefined && look === undefined && isToneSlot(ownTone) ? ownTone : undefined
-    const tone: string = state !== undefined ? MARK_STATE_TONE[state] : look !== undefined ? look.tone : slot !== undefined ? "slot" : (ownTone as IconTileTone)
+    // A step's progress picks its plate: the current step is info (the running tone), a step not reached yet the neutral outline.
+    const stepTone = progress === "current" ? MARK_STATE_TONE.running : progress === "todo" ? "neutral" : undefined
+    const tone: string = state !== undefined ? MARK_STATE_TONE[state] : look !== undefined ? look.tone : stepTone !== undefined ? stepTone : slot !== undefined ? "slot" : (ownTone as IconTileTone)
     const showsArtwork = !isLoading && artwork != null
     const custom = useCustomTone(tone, SLOT_AND_BUILT_IN_TONES)
     const toneRule = isLoading || showsArtwork ? undefined : (TONE_CONTRACT as Record<string, string | undefined>)[tone]
@@ -222,15 +264,17 @@ const IdentityTile = ({
             data-tone={tone}
             {...named}
             {...(number === undefined ? {} : { "data-grammar-step": String(number) })}
+            {...(number === undefined || progress === undefined ? {} : { "data-grammar-step-progress": progress })}
             {...(look === undefined ? {} : { "data-grammar-activity": activity, "data-grammar-emphasis": look.emphasis, "data-grammar-motion": look.motion, "data-grammar-dimmed": look.isDimmed ? "true" : "false" })}
-            data-size={state === undefined ? size : size === "item" ? "item" : "row"}
+            data-size={number !== undefined ? "item" : state === undefined ? size : size === "item" ? "item" : "row"}
             data-artwork={showsArtwork ? "true" : "false"}
+            {...(image === undefined ? {} : { "data-grammar-tile-image": "true" })}
             data-loading={isLoading ? "true" : "false"}
             aria-hidden={isLoading || undefined}
             data-contract={[look === undefined ? "OVERFLOW-2" : undefined, toneRule].filter(Boolean).join(" ")}
             className={cn("starci-core-icon-tile", isLoading ? SKELETON_CLASS_NAME : undefined)}
         >
-            {isLoading ? null : showsArtwork ? artwork : number !== undefined ? (
+            {isLoading ? null : showsArtwork ? artwork : image !== undefined ? <TileImageFace image={image} /> : number !== undefined ? (
                 <span className="starci-core-icon-tile-step" aria-hidden="true">{number}</span>
             ) : source === undefined ? null : (
                 <Icon source={source} usage={size === "head" ? "head" : "row"} {...(ariaLabel === undefined ? {} : { ariaLabel })} />

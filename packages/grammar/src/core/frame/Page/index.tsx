@@ -4,10 +4,10 @@ import { Breadcrumbs } from "../../composite/Breadcrumbs/index.js"
 import { PageContainerPart, type PageContainerProps } from "../PageContainer/index.js"
 import { PaneGrid, type PaneGridProps } from "../PaneGrid/index.js"
 import { FillBox } from "./FillBox.js"
-import { PageHeader, type PageHeaderBreadcrumbs, type PageHeaderProps } from "../PageHeader/index.js"
+import { isTabTuple, PageHeader, type PageHeaderBreadcrumbs, type PageHeaderProps } from "../PageHeader/index.js"
 
 /** The page header Page draws: every `PageHeader` prop except the two Page owns, `measure` and `isLoading`. */
-export type PageHeaderContent = PageHeaderProps extends infer Props ? Props extends unknown ? Omit<Props, "measure" | "isLoading"> : never : never
+export type PageHeaderContent = PageHeaderProps extends infer Props ? Props extends unknown ? Omit<Props, "measure" | "isLoading" | "panelId"> : never : never
 
 /**
  * A bleed page's trail without a band: the breadcrumbs alone, no heading and no other slot. A header that carries a
@@ -144,17 +144,10 @@ export const Page = (props: PageProps) => {
     const layout: PageLayout = chrome === "standard" ? "report" : "workspace"
     if (props.layout !== undefined && props.layout !== layout) throw new Error("PAGE_LAYOUT_CHROME_MISMATCH")
     const headerBand = header !== undefined && isBand(chrome, header) ? header : undefined
-    // Page tabs switch the page's main area, so the body is the one panel each tab controls, named by the tab list; an app that passes its own `panelId` owns its panels.
-    const tabs = headerBand?.tabs
-    const ownsPanel = tabs !== undefined && tabs.panelId === undefined
-    const subTabs = headerBand?.subTabs
-    const subTabsOwnPanel = ownsPanel && subTabs !== undefined && subTabs.panelId === undefined
-    const band = headerBand === undefined || tabs === undefined ? headerBand : {
-        ...headerBand,
-        ...(ownsPanel ? { tabs: { ...tabs, panelId: PAGE_PANEL_ID } } : {}),
-        ...(subTabsOwnPanel ? { subTabs: { ...subTabs, panelId: PAGE_PANEL_ID } } : {}),
-    }
-    const panel = ownsPanel ? { id: PAGE_PANEL_ID, role: "tabpanel", "aria-label": tabs.label } : {}
+    // Page tabs switch the page's main area, so the body is the one panel each row controls, named by row 1; an app that passes its own `panelId` on row 1 owns its panels.
+    const views = headerBand?.tabs === undefined ? undefined : isTabTuple(headerBand.tabs) ? headerBand.tabs[0] : headerBand.tabs
+    const ownsPanel = views !== undefined && views.panelId === undefined
+    const panel = ownsPanel ? { id: PAGE_PANEL_ID, role: "tabpanel", "aria-label": views.label } : {}
     const trail = header !== undefined && !isBand(chrome, header) ? header.breadcrumbs : undefined
     return (
         <div
@@ -164,12 +157,12 @@ export const Page = (props: PageProps) => {
             data-contract={chrome === "panes" ? "LAYOUT-1 BOUNDARY-1 GAP-0" : chrome === "bleed" ? "LAYOUT-1" : "MARGIN-5 MEASURE-1"}
             data-grammar-page-chrome={chrome}
             data-grammar-page-layout={layout}
-            data-grammar-page-header={band === undefined ? "false" : "true"}
+            data-grammar-page-header={headerBand === undefined ? "false" : "true"}
             data-grammar-page-trail={trail === undefined ? "false" : "true"}
             {...(props.headerCollapse === undefined ? {} : { "data-grammar-page-header-collapse": props.headerCollapse })}
             {...(isContentLoading ? { "data-grammar-content-loading": "true" } : {})}
         >
-            {band === undefined ? null : <PageHeader {...band} measure={chrome === "panes" ? "full" : measure} isLoading={isLoading} />}
+            {headerBand === undefined ? null : <PageHeader {...headerBand} measure={chrome === "panes" ? "full" : measure} isLoading={isLoading} {...(ownsPanel ? { panelId: PAGE_PANEL_ID } : {})} />}
             {trail === undefined ? null : (
                 <div className="starci-core-page-trail" data-grammar-page-trail-row="true">
                     <Breadcrumbs label={trail.label} items={trail.items} {...(trail.onAction === undefined ? {} : { onAction: trail.onAction })} />

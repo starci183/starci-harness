@@ -162,9 +162,9 @@ Tabs switch whole panels; each tab owns its panel. HeroUI's `primary` is a segme
 `secondary` is an underline bar; the contract keeps those names one to one. Page tabs, region tabs inside a surface and
 filter tabs over a collection (`kind="filter"`) take the underline, with the first label on the content edge; `primary` is
 only the switch of a mode or period of the same data, two to four options, as the `action` of the `Section` that holds that data or a row's `control`. Every label is
-one size, 14 (the selected one 500 plus the underline, 40 high), in every layer and in the pill. A page stacks at most two underline layers: the page tabs and one region
-set, which `Page header.subTabs` draws as the second row of the header band on its own full-width separator (a region set
-inside a page tab's panel draws its own separator). `end` puts a command at the strip's end, inside the strip frame, so the
+one size, 14 (the selected one 500 plus the underline, 40 high), in every layer and in the pill. A page stacks at most two tab rows, written as one tuple
+`Page header.tabs: [views] | [views, filter]` (owner 2026-12-02): row 1 on the band's line, row 2 compact filter tabs on the toolbar tier
+with no full-width line of its own (`header.subTabs` is a deprecated alias of `tabs[1]`; a region set inside a page tab's panel draws its own separator). `end` puts a command at the strip's end, inside the strip frame, so the
 strip's line spans the column under it. The bar lands on the `md` height, which is why Tabs have no size.
 
 Each item accepts `isDisabled`, forwarded to HeroUI's tab: unavailable tabs retain the vendor's disabled semantics,
@@ -520,8 +520,8 @@ the region, under the band or the trail alone. A panes page (`chrome="panes"`) i
 the band (with or without tabs) or the trail, then the grid attached to the band's separator with no gap, block padding, radius
 or card, reaching both content edges and the viewport bottom less the grammar's bottom chrome (the page measures the fill box
 itself). `isLoading` passes to the band; the body's blocks own their loading. Every console page states its trail: `header.breadcrumbs`,
-or `breadcrumbs: "root"` for the console's root page, which draws nothing (lint `page-breadcrumbs`). `header.subTabs` is the
-second row of region tabs, see Tabs.
+or `breadcrumbs: "root"` for the console's root page, which draws nothing (lint `page-breadcrumbs`). `header.tabs` is the
+tuple of one or two tab rows (`subTabs` its deprecated row 2), see Tabs.
 
 ### Section
 
