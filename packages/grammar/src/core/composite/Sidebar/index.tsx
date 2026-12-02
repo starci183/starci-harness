@@ -1,9 +1,10 @@
 "use client"
 
-import { Description as HeroDescription, Header, Label as HeroLabel, ListBox, Separator } from "@heroui/react"
+import { Button as HeroButton, Description as HeroDescription, Header, Label as HeroLabel, ListBox, Separator } from "@heroui/react"
 import { useContext, useId, useRef, useState, type ReactNode } from "react"
 import { OverlayTriggerStateContext } from "react-aria-components/Dialog"
 import { useCollectionItemPresentation, type ItemDescriptionLines } from "../../collectionItem.js"
+import { DropdownMenu, type DropdownMenuEntry } from "../../branch/DropdownMenu/index.js"
 import { AnchoredTooltip } from "../../branch/Tooltip/index.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { Icon, type IconSource } from "../../leaf/Icon/index.js"
@@ -16,6 +17,7 @@ import {
     sidebarItemLabelClassName,
     sidebarItemTrailingClassName,
     sidebarListClassName,
+    sidebarMoreClassName,
     sidebarSectionClassName,
     sidebarSectionLabelClassName,
     sidebarToggleClassName,
@@ -58,9 +60,25 @@ export type SidebarGroup = {
     readonly items: ReadonlyArray<SidebarItem>
 }
 
+/**
+ * The rest of the destinations behind ONE item (0.64.49): after the groups the rail draws a separator and this item, whose press opens a menu of
+ * the destinations in their groups. The item carries the SUM of the counts inside it; while the current page is one of them, the item is drawn
+ * current and its label becomes that page's name. Collapsed, it is the glyph alone with the sum as its count.
+ */
+export type SidebarMore = {
+    readonly label: string
+    readonly source: IconSource
+    /** The destinations, grouped (the group label is the menu's section heading). Their ids are the sidebar's ids: `selectedKey` and `onAction` speak them. */
+    readonly groups: ReadonlyArray<SidebarGroup>
+    /** The words of the sum ("5 waiting"); default is the count itself. */
+    readonly badgeLabel?: string
+}
+
 export type SidebarProps = NoChildren & {
     readonly label: string
     readonly groups: ReadonlyArray<SidebarGroup>
+    /** The destinations behind the "more" item (0.64.49); absent, the rail has none. */
+    readonly more?: SidebarMore
     readonly selectedKey?: string
     readonly presentation?: "rail" | "drawer"
     readonly isCollapsed?: boolean
@@ -92,6 +110,7 @@ type SidebarTooltipItem = { readonly target: Element; readonly id: string; reado
 export const Sidebar = ({
     label,
     groups,
+    more,
     selectedKey,
     presentation = "rail",
     isCollapsed = false,
@@ -130,6 +149,30 @@ export const Sidebar = ({
     const toggleLabel = collapsed ? expandLabel : collapseLabel
     const canToggle = presentation === "rail" && toggleSource !== undefined && toggleLabel !== undefined && onCollapsedChange !== undefined
 
+    const moreItems = more?.groups.flatMap((group) => group.items) ?? []
+    const moreCurrent = moreItems.find((item) => item.id === selectedKey)
+    const moreSum = moreItems.reduce((sum, item) => sum + (typeof item.badge === "number" ? item.badge : 0), 0)
+    const moreBadgeText = iconButtonBadgeText(moreSum)
+    // the sum takes the most urgent tone of a count inside: danger before warning before the rest
+    const moreTone = (["danger", "warning", "accent", "success", "info"] as const).find((tone) => moreItems.some((item) => typeof item.badge === "number" && item.badge > 0 && item.badgeTone === tone)) ?? "neutral"
+    const moreName = moreCurrent?.label ?? more?.label ?? ""
+    const moreEntries: ReadonlyArray<DropdownMenuEntry> = (more?.groups ?? []).map((group) => ({
+        kind: "section",
+        id: `sidebar-more:${group.id}`,
+        ...(group.label === undefined ? {} : { label: group.label }),
+        items: group.items.map((item) => ({
+            id: item.id,
+            label: item.label,
+            ...(item.source === undefined ? {} : { iconSource: item.source }),
+            ...(item.badge === undefined ? {} : { badge: item.badge }),
+            ...(item.badgeLabel === undefined ? {} : { badgeLabel: item.badgeLabel }),
+            ...(item.badgeTone === undefined ? {} : { badgeTone: item.badgeTone }),
+            ...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled }),
+            ...(item.href === undefined ? {} : { href: item.href }),
+            isCurrent: item.id === selectedKey,
+        })),
+    }))
+
     const content = (
         <>
         <div
@@ -164,6 +207,7 @@ export const Sidebar = ({
                     if (presentation === "drawer") overlayState?.close()
                 }}
                 className={sidebarListClassName}
+                data-grammar-has-more={more === undefined ? undefined : "true"}
                 data-contract={collapsed ? "GAP-1 PADDING-2" : "GAP-1 PADDING-3"}
             >
                 {orderedGroups.flatMap((group, groupIndex) => [
@@ -226,6 +270,35 @@ export const Sidebar = ({
                     </ListBox.Section>,
                 ])}
             </ListBox>
+            {more === undefined ? null : (
+                <div className={sidebarMoreClassName} data-grammar-sidebar-more="true" data-contract="GAP-1 PADDING-3">
+                    <Separator />
+                    <DropdownMenu
+                        rows="nav"
+                        placement={presentation === "rail" ? "bottom start" : "top start"}
+                        entries={moreEntries}
+                        onAction={(id) => { hideTooltip(); onAction?.(id); if (presentation === "drawer") overlayState?.close() }}
+                        trigger={
+                            <HeroButton
+                                variant="ghost"
+                                aria-label={moreBadgeText === null ? moreName : `${moreName}, ${more.badgeLabel ?? moreBadgeText}`}
+                                className={sidebarItemClassName}
+                                data-component="SidebarMore"
+                                data-grammar-current={moreCurrent === undefined ? "false" : "true"}
+                                data-grammar-sidebar-more-trigger="true"
+                                onHoverStart={(event) => showTooltip(event.target, { id: "more", label: moreName, source: more.source }, "hover")}
+                                onHoverEnd={() => hideTooltip("hover")}
+                                onFocus={(event) => showTooltip(event.target, { id: "more", label: moreName, source: more.source }, "focus")}
+                                onBlur={() => hideTooltip("focus")}
+                            >
+                                <Icon source={more.source} usage="control" />
+                                {collapsed ? null : <span className={sidebarItemLabelClassName} data-contract="FLOW-4 FONT-2">{moreName}</span>}
+                                {moreBadgeText === null ? null : <span aria-hidden className="starci-core-icon-button-badge starci-core-sidebar-item-badge" data-grammar-sidebar-badge="true" data-grammar-badge-tone={moreTone}>{moreBadgeText}</span>}
+                            </HeroButton>
+                        }
+                    />
+                </div>
+            )}
             {collapsed || footer == null ? null : <div className={sidebarFooterClassName} data-contract="PADDING-3 PADDING-0">{footer}</div>}
         </div>
         <AnchoredTooltip id={tooltipId} target={tooltip?.target ?? null} content={tooltip?.label} isOpen={collapsed && tooltip !== null} />

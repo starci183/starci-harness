@@ -6,7 +6,9 @@ import type { ReactNode } from "react"
 import { useCollectionItemPresentation, type ItemDescriptionLines } from "../../collectionItem.js"
 import { overlayOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
 import { Icon, type IconSource } from "../../leaf/Icon/index.js"
+import { iconButtonBadgeText } from "../../leaf/IconButton/index.js"
 import { kbdChordContent } from "../../leaf/Kbd/index.js"
+import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
 import type { NoChildren } from "../../tier.js"
 
 export type DropdownMenuItemTone = "neutral" | "danger"
@@ -24,6 +26,14 @@ export type DropdownMenuItem = {
     /** `danger` marks a destructive command. */
     readonly tone?: DropdownMenuItemTone
     readonly isDisabled?: boolean
+    /** A count at the item's end (0.64.49), as a navigation item's: 0 or absent draws none. */
+    readonly badge?: number | string
+    /** Count announcement, e.g. "3 connections need you"; the item's name carries it. */
+    readonly badgeLabel?: string
+    /** The tone of the count: `neutral` (default) or the tones of a navigation count. */
+    readonly badgeTone?: NavigationBadgeTone
+    /** The item is the page the person is on (0.64.49): drawn in the accent soft pair, `aria-current="page"`. */
+    readonly isCurrent?: boolean
     /** A destination: the item renders a real link. */
     readonly href?: string
     readonly onAction?: () => void
@@ -91,6 +101,8 @@ export type DropdownMenuProps = NoChildren & OverlayOpenState & {
     /** Called with the id of any activated item (after the item's own `onAction`). */
     readonly onAction?: (id: string) => void
     readonly placement?: DropdownMenuPlacement
+    /** `nav` (0.64.49): every row stands on the nav item box (the sidebar's tokens), for a menu of destinations. */
+    readonly rows?: "nav"
 }
 
 const isSection = (entry: DropdownMenuEntry): entry is DropdownMenuSection => entry.kind === "section"
@@ -122,6 +134,7 @@ export const DropdownMenu = ({
     entries,
     onAction,
     placement = "bottom start",
+    rows,
     ...openState
 }: DropdownMenuProps) => {
     const presentation = useCollectionItemPresentation()
@@ -139,6 +152,7 @@ export const DropdownMenu = ({
             : item.mark === undefined || item.mark === null || item.mark === false || item.mark === "" ? null : (
                 <span aria-hidden="true" className="starci-core-icon" data-usage="control" data-grammar-menu-mark="true">{item.mark}</span>
             )
+        const badgeText = iconButtonBadgeText(item.badge)
         const content = (
             <>
                 {selectionMode === undefined ? null : <HeroDropdown.ItemIndicator />}
@@ -149,6 +163,7 @@ export const DropdownMenu = ({
                         <HeroDescription data-grammar-item-description="true" data-grammar-description-lines={item.descriptionLines ?? presentation.descriptionLines}>{item.description}</HeroDescription>
                     </div>
                 )}
+                {badgeText === null ? null : <span aria-hidden="true" className="starci-core-menu-item-badge" data-grammar-menu-badge="true" data-grammar-badge-tone={item.badgeTone ?? "neutral"}>{badgeText}</span>}
                 {item.shortcut === undefined ? null : (
                     <HeroKbd data-grammar-menu-shortcut="true" slot="keyboard" variant="light">{kbdChordContent(item.shortcut)}</HeroKbd>
                 )}
@@ -159,7 +174,9 @@ export const DropdownMenu = ({
             <HeroDropdown.Item
                 key={item.id}
                 id={item.id}
-                aria-label={item.label}
+                aria-label={badgeText === null ? item.label : `${item.label}, ${item.badgeLabel ?? badgeText}`}
+                aria-current={item.isCurrent === true ? "page" : undefined}
+                data-grammar-current={item.isCurrent === true ? "true" : undefined}
                 textValue={item.label}
                 variant={tone === "danger" ? "danger" : "default"}
                 isDisabled={item.isDisabled ?? false}
@@ -288,6 +305,7 @@ export const DropdownMenu = ({
                         data-tier="branch"
                         data-component="DropdownMenu"
                         data-grammar-menu-depth="root"
+                        {...(rows === undefined ? {} : { "data-grammar-menu-rows": rows })}
                         data-contract="FOCUS-2 FOCUS-5"
                     >
                         {renderEntries(entries)}
