@@ -4,7 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.49 - 2026-12-02
 
-- Fixed (`Pane`, owner 2026-12-02: a long note did not scroll): a pane stack that holds a `PaneSection grow` is bound to the pane's height (`flex: 1 1 0%; min-height: 0`) and its other sections keep their size, so the growing section takes the room between the fixed bands (a tab row, the pane footer) and its `scroll` region scrolls. Before, the stack grew to its content: the section never overflowed and its `overscroll-behavior: contain` kept the wheel from the pane body. Story `Surfaces/Pane footer and white-ground cards` `Grow scroll long`.
+- Fixed (`Pane`, owner 2026-12-02: a long note did not scroll): a pane stack that holds a `PaneSection grow` is bound to the pane's height (`flex: 1 1 0%; min-height: 0`) and its other sections keep their size, so the growing section takes the room between the fixed bands (a tab row, the pane footer) and its `scroll` region scrolls. Before, the stack grew to its content: the section never overflowed and its `overscroll-behavior: contain` kept the wheel from the pane body. A `grow` section that does not scroll hands its room to its one child (`flex: 1 1 0%; min-height: 0`), so a part with its own scroller in it (a `SidePanel`) fills the pane and scrolls inside. Story `Surfaces/Pane footer and white-ground cards` `Grow scroll long`.
 
 ## 0.64.47 - 2026-12-02
 
