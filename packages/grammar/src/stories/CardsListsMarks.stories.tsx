@@ -38,19 +38,30 @@ export const HighlightedCardWarning: Story = {
   ),
 };
 
-/** Look at: a brand logo is the plain image: no plate, no border, no ring round it, alone or in a group. */
+/** A logo drawn as an SVG data URI, for the stories: a square mark, a wide wordmark, a mark on a transparent ground. */
+const logoImage = (width: number, height: number, body: string): string =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}">${body}</svg>`)}`;
+const SQUARE_LOGO = logoImage(64, 64, '<rect width="64" height="64" rx="14" fill="#1877f2"/><path d="M36 52V34h6l1-7h-7v-4c0-2 1-3 3-3h4v-6h-6c-6 0-8 4-8 9v4h-6v7h6v18z" fill="#fff"/>');
+const WIDE_LOGO = logoImage(160, 40, '<text x="0" y="30" font-family="sans-serif" font-size="30" font-weight="700" fill="#0068ff">Wordmark</text>');
+const TRANSPARENT_LOGO = logoImage(64, 64, '<circle cx="32" cy="32" r="24" fill="none" stroke="#e1306c" stroke-width="6"/><circle cx="32" cy="32" r="9" fill="#e1306c"/>');
+
+/** Look at: a brand logo is the FULL image in its size box: no circle clip, border, ring or tile ground, contained: a square mark, a wide wordmark, a transparent mark; a missing logo falls back to its initials. */
 export const PlainLogos: Story = {
   render: () => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-      <G.Avatar name="Meta" kind="logo" src={placeholderImage('M', 220)} />
-      <G.Avatar name="Zalo" kind="logo" src={placeholderImage('Z', 200)} size="sm" />
+      <G.Avatar name="Facebook" kind="logo" src={SQUARE_LOGO} />
+      <G.Avatar name="Wordmark" kind="logo" src={WIDE_LOGO} />
+      <G.Avatar name="Instagram" kind="logo" src={TRANSPARENT_LOGO} />
+      <G.Avatar name="Zalo" kind="logo" src={SQUARE_LOGO} size="sm" />
+      <G.Avatar name="Tiki Shop" kind="logo" />
       <G.AvatarGroup
         label="Kết nối"
         size="md"
         overflowLabel={(count) => `+${String(count)} kết nối`}
         items={[
+          { id: 'fb', name: 'Facebook', kind: 'logo', src: SQUARE_LOGO },
+          { id: 'ig', name: 'Instagram', kind: 'logo', src: TRANSPARENT_LOGO },
           { id: 'meta', name: 'Meta', kind: 'logo', src: placeholderImage('M', 220) },
-          { id: 'zalo', name: 'Zalo', kind: 'logo', src: placeholderImage('Z', 200) },
         ]}
       />
     </div>
