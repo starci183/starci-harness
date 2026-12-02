@@ -77,10 +77,10 @@ dna:
 
 buttonVariant:
   owner: common
-  # One prop, three looks (danger, border, primary); no intent, step, placement or solid-ink look.
-  variants: [primary, border, danger]
+  # One prop, four looks (danger, border, primary, link: 0.64.51 "icon as link"); no intent, step, placement or solid-ink look.
+  variants: [primary, border, danger, link]
   default: border
-  vendor: { primary: primary, border: outline, danger: danger }   # ../vendor/parity.yaml roles.button
+  vendor: { primary: primary, border: outline, danger: danger, link: ghost }   # ../vendor/parity.yaml roles.button
   tone: { of: primary, values: [accent, info, success, warning] }  # the colour of a primary, never a fourth look
 
 sizes:

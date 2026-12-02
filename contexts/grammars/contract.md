@@ -80,13 +80,14 @@ Common tokens (`--grammar-text-*`); a grammar may repaint a face but not move a 
 
 ## Button variant
 
-A Button has three looks, one prop: `variant` is `primary`
-(solid, the ONE main action of a card or region), `border` (an outline, every secondary action; the default) or `danger` (a destructive action:
-delete, disconnect, stop for good, at its entry and at its confirm). There is no intent, step, placement, ghost, tertiary, secondary, flat, solid-ink or
+A Button has four looks, one prop: `variant` is `primary`
+(solid, the ONE main action of a card or region), `border` (an outline, every secondary action; the default), `danger` (a destructive action:
+delete, disconnect, stop for good, at its entry and at its confirm) or `link` (no plate, muted ink, accent while pressed or active: an icon-only
+action or a secondary action beside a primary; 0.64.51, the vendor `ghost` repainted). There is no intent, step, placement, tertiary, secondary, flat, solid-ink or
 soft-danger look, and the look never depends on where the Button sits. Common maps the looks onto the vendor: primary is HeroUI `primary`,
-border is `outline`, danger is `danger` (`BUTTON_VENDOR_VARIANT`, `src/core/leaf/Button/index.tsx`; the table is in the package's
+border is `outline`, danger is `danger`, link is `ghost` (`BUTTON_VENDOR_VARIANT`, `src/core/leaf/Button/index.tsx`; the table is in the package's
 `docs/button-variant-props.md`). `tone` (`accent`, `info`, `success`, `warning`) is only the colour of a `primary`, never a fourth look: a toned
-notice's action (an `Alert`) is its primary in the notice's colour. `IconButton` takes the same three looks.
+notice's action (an `Alert`) is its primary in the notice's colour. `IconButton` takes the same four looks.
 
 The view keeps one primary (lint `single-commit-per-render`, `DNA-COMMON-ONE-ACCENT-FILL`) and a collection item none (lint
 `no-commit-in-collection-item`); only the primary carries a leading icon (the types); a retry is `border` (`RETRY_VARIANT`).

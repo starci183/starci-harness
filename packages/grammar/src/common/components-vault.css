@@ -173,17 +173,16 @@
         transition: background-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out), color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
     }
 
-    /* The side panel's tabs are tabs like NoteTabs (0.64.46): 40 square glyph buttons (the control size, as the Ribbon) standing on the strip's
-       foot line, the current one in the words' ink with the accent line under it; the strip is as tall as the head row of NoteTabs beside it. */
+    /* The side panel's tabs (0.64.46; the link look since 0.64.51, owner 2026-12-02 "icon as link"): 40 round glyph actions (the one control size), no
+       plate, muted ink, the hover tint, the focus ring, the current one in the accent ink; the strip is as tall as the head row of NoteTabs beside it. */
     .starci-core-side-panel-tab {
         inline-size: var(--starci-core-control-min-size);
         block-size: var(--starci-core-control-min-size);
-        border-radius: 0;
+        border-radius: var(--grammar-radius-pill);
     }
 
     .starci-core-ribbon-button[data-hovered],
-    .starci-core-ribbon-button:hover,
-    .starci-core-side-panel-tab:hover {
+    .starci-core-ribbon-button:hover {
         background: var(--default);
         color: var(--foreground);
     }
@@ -193,17 +192,13 @@
         color: var(--accent-soft-foreground);
     }
 
-    .starci-core-side-panel-tab[data-active="true"] {
-        color: var(--foreground);
-        box-shadow: inset 0 calc(var(--grammar-ring-width) * -1) 0 var(--accent);
-    }
+    /* The current tab: the link look's accent ink (styles.css THE LINK LOOK, 0.64.51); the strip's tabs are `link` icon actions. */
 
     .starci-core-ribbon-button[data-tone="danger"] {
         color: var(--danger);
     }
 
-    .starci-core-ribbon-button[data-focus-visible],
-    .starci-core-side-panel-tab:focus-visible {
+    .starci-core-ribbon-button[data-focus-visible] {
         outline: 2px solid var(--focus);
         outline-offset: -2px;
     }

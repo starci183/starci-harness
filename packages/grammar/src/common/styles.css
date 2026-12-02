@@ -5114,10 +5114,10 @@
         block-size: var(--grammar-nav-item-icon);
     }
     /*
-     * THE ROW'S "..." (0.64.46, `RowMore`; owner 2026-12-02 "3 chấm cuối phải là icon as link"): a row's menu trigger is a bare glyph, HeroUI's ghost
-     * icon-only Button (no border, no fill but the vendor's hover tint), at the one control size (40) in a list row and inside a nav item alike
-     * (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE; the nav item is 40 tall, so it fits). It shows on the row's hover and on focus inside the row (opacity, never visibility: it stays in the tab order, so Tab reaches it and the
-     * focus shows it), stays while its menu is open, and is always drawn where nothing can hover. Its 16 glyph is muted, the words' ink on hover.
+     * THE ROW'S "..." (0.64.46, `RowMore`; owner 2026-12-02 "3 chấm cuối phải là icon as link"): a row's menu trigger is `IconButton variant="link"`
+     * (0.64.51: the link look below draws it), at the one control size (40) in a list row and inside a nav item alike (0.64.49,
+     * DNA-COMMON-ONE-CONTROL-SIZE). It shows on the row's hover and on focus inside the row (opacity, never visibility: it stays in the tab order, so
+     * Tab reaches it and the focus shows it), stays while its menu is open, and is always drawn where nothing can hover. Its glyph is 16.
      */
     .starci-core-row-more {
         inline-size: var(--starci-core-control-min-size) !important;
@@ -5126,19 +5126,11 @@
         min-block-size: var(--starci-core-control-min-size) !important;
         flex: none;
         padding: 0 !important;
-        color: var(--muted) !important;
         transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out), background-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
     }
     .starci-core-row-more .starci-core-icon {
         inline-size: var(--grammar-icon-control);
         block-size: var(--grammar-icon-control);
-    }
-    .starci-core-row-more:is(:hover, [data-hovered="true"], [aria-expanded="true"]) {
-        color: var(--foreground) !important;
-    }
-    /* The open trigger keeps the ghost hover tint, so the row that owns the open menu says so. */
-    .starci-core-row-more[aria-expanded="true"] {
-        background: var(--button-bg-hover);
     }
     :is(.starci-core-list-row, .starci-core-nav-item) .starci-core-row-more {
         opacity: 0;
@@ -5991,6 +5983,40 @@
      * part (a chat message's rail, a map's zoom) take the same box here. Not controls, so not bound: a status chip, a count badge, an underline tab's
      * words, an inline icon, an avatar.
      */
+    /*
+     * THE LINK LOOK (0.64.51, owner 2026-12-02 "icon as link"): `variant="link"` on a Button or an IconButton is the vendor ghost repainted: no border,
+     * no fill, no shadow, the muted ink and a pointer; on hover the foreground ink and the hover tint, on keyboard focus the foreground ink and the focus
+     * ring, while pressed, active (`isActive`, `aria-pressed`) or holding its open menu the accent ink (the open menu keeps the hover tint too). The SidePanel's
+     * glyph tabs take the same look. Its box is the one control size like every control.
+     */
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]),
+    .starci-core-side-panel-tab {
+        --button-bg: transparent;
+        --button-bg-hover: var(--default);
+        --button-bg-pressed: var(--default);
+        border-color: transparent !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: var(--muted) !important;
+        cursor: pointer;
+    }
+
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:hover, [data-hovered="true"]):not(:disabled, [data-disabled="true"]),
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"])[aria-expanded="true"] {
+        background: var(--default) !important;
+        color: var(--foreground) !important;
+    }
+
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:focus-visible, [data-focus-visible="true"]) {
+        color: var(--foreground) !important;
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:active, [data-pressed="true"], [data-active="true"], [aria-pressed="true"]):not(:disabled, [data-disabled="true"]) {
+        color: var(--accent) !important;
+    }
+
     :is(.starci-core-message-actions, .starci-core-geomap-controls) .button--icon-only {
         inline-size: var(--starci-core-control-min-size) !important;
         min-inline-size: var(--starci-core-control-min-size) !important;

@@ -22,14 +22,15 @@ Choice `button.choose.role`: which element carries the action. The first row tha
 | suggest | the user is offered a few things to say or ask next (quick replies, suggested questions, empty-state shortcuts) | the ONLY pattern: a `Cluster gap="inline"` (with a `label`) of border `Button size="sm"` (with `width="wrap"` when a label may outgrow its container, `button.choose.width`), which every Button size draws as a pill; never `TagGroup`, `Badge`, a `Chip` or a row of `Link`s ([chip](chip.md) `chip.choose.role:suggest`) |
 | text | any other command or destination, and always the view's primary | `Button` with a visible text label | candidate: every accent-filled button has visible text |
 
-Choice `button.choose.variant`: which of the THREE looks the action takes. A Button and an IconButton take one prop, `variant`: `primary`, `border` (the default) or `danger`. There is no intent, step,
-ghost, solid-ink or neutral, tertiary, secondary, flat or soft-danger look. The first row that applies wins; the label word never decides ("Cancel offer" is
+Choice `button.choose.variant`: which of the FOUR looks the action takes. A Button and an IconButton take one prop, `variant`: `primary`, `border` (the default), `danger` or `link` (0.64.51, owner 2026-12-02 "icon as link": no plate, muted ink, the hover tint and the focus ring, the accent ink while pressed or active; the one 40 box). There is no intent, step,
+solid-ink or neutral, tertiary, secondary, flat or soft-danger look, and one primary per view still holds. Text NAVIGATION stays a `Link`. The first row that applies wins; the label word never decides ("Cancel offer" is
 destructive, a "Cancel" that changes nothing is `border`).
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
 | danger | the press is destructive or irreversible: cancel an order, delete, disconnect, stop for good (the entry that opens the confirmation and the confirming press alike). It is always confirmed and never the filled primary | `variant="danger"` | judgement |
 | primary | the ONE main forward action of its region (a page head, a card, a review sheet): the next step of its one decision. At most one per region, and none when the region has no clear main action | `variant="primary"` | `DNA-COMMON-ONE-PRIMARY-PER-REGION` (one per region), `DNA-COMMON-ONE-ACCENT-FILL`; lint `single-commit-per-render`, `no-commit-in-collection-item` |
+| link | an icon-only action that should not stand as a plate (a row's "..." menu, a pane or explorer head's upload or new note, a side panel's glyph tab, a pane toggle), or a secondary action beside a primary that should recede | `variant="link"` (`RowMore` and `SidePanel` draw it themselves) | judgement |
 | border | every secondary action: opening another view, cancel, close, back, a retry, a negative outcome of the decision ("Not won", "Decline"), the other option beside the primary, a command outside the decision, any per-item command, a section head action, a suggestion pill | `variant="border"` or no `variant` | judgement |
 
 **The CTA rule**: primary is the one main forward action of a region, border is every secondary action (a negative
@@ -83,8 +84,8 @@ Choice `button.choose.link`: how a destination written inside text looks. The fi
 | external | the destination leaves the product | `Link` with its external `href`: the grammar adds the trailing external glyph | judgement |
 
 ## Variants
-Three, from `button.choose.variant`: `primary` (solid crimson, one per view), `border` (outline, the default) and `danger`. There is no solid-ink `neutral` (the owner removed it on 2026-12-02: "có border thôi"): a second command beside the view's one crimson `primary`, a Studio card's "Chạy" included, is `border`. `tone` is not a fourth look: it is the colour of a
-`primary` (below). `IconButton` takes the same three; with neither `source` nor `glyph` it draws the close glyph.
+Four, from `button.choose.variant`: `primary` (solid crimson, one per view), `border` (outline, the default), `danger` and `link` (no plate; 0.64.51). There is no solid-ink `neutral` (the owner removed it on 2026-12-02: "có border thôi"): a second command beside the view's one crimson `primary`, a Studio card's "Chạy" included, is `border`, or `link` when it should recede (owner 2026-12-02: link is allowed for icon-only actions and secondary actions beside a primary). `tone` is not a fourth look: it is the colour of a
+`primary` (below). `IconButton` takes the same four; with neither `source` nor `glyph` it draws the close glyph.
 
 ## Size
 ONE size, 40 (`scale.one-control-size`, [../scale.md](../scale.md#one-control-size), owner 2026-12-02: "button cũng thế, k có button nhỏ hơn"): a Button and an IconButton are the field height wherever they stand, a page head, a toolbar, a card, a row, a drawer, a phone. There is no smaller Button: `size="sm"` is deprecated and renders as `md` (lint `starci-grammar/one-control-size` asks the call site to drop it, `DNA-COMMON-ONE-CONTROL-SIZE` measures it); only `lg` (48) remains, for the landing hero. Every size takes the same pill radius (`--grammar-radius-pill`). Suggestions, quick replies and empty-state shortcuts have one pattern, a `Cluster gap="inline"` (with a `label`) of border `Button`s (the single Button radius stays); the alternatives (a Link row, a `Chip` that sends) are not suggestions.
@@ -113,7 +114,7 @@ so in its own content (the field's error or description, an `Alert`), not throug
 `Controls/Button disabled reason on touch (0.43.1)`.
 
 ## Owner split
-- **Grammar owns:** how the three looks draw (the vendor mapping), sizes and their values, the pill shape, pending anatomy,
+- **Grammar owns:** how the four looks draw (the vendor mapping), sizes and their values, the pill shape, pending anatomy,
   the destination/command split by `href`.
 - **Knowledge decides:** the role, the variant and the width (the tables above), group order.
 - **App author decides:** the label, the handler or `href`, the disabled reason, and which one action is the primary.
