@@ -4,6 +4,9 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.52 - 2026-12-02
 
+- Changed (the one row's block padding, owner 2026-12-02): `--grammar-nav-item-padding-block` is 4 (it was 0 in 0.64.49), so a row of two or more lines keeps 4 against its dividers. A one-line row stays exactly 40, with or without its "...": the row's actions group (`RowMore`, a command, a row `control`) takes the 4 back with `margin-block: -4px` (new token `--grammar-nav-item-action-margin-block`), in the shared row rule, not per part.
+- Docs: contract.yaml `DNA-COMMON-LIST-ROW-PADDING-DIVIDER`, ui/presentation.md list rows; story `Surfaces/One row size` gains a three-line row. The hfs screen checklist (`screen-yaml.mts`) states the one control size with no sm exception.
+
 - Added (`TopBar menu` count, owner 2026-12-02: the phone's "Thêm" button leads the header): `menu.badge`, `menu.badgeLabel`, `menu.badgeTone`, a navigation count on the trigger's top end corner (the sum of what waits in the drawer it opens); the trigger's name carries the count's words. The trigger itself (40, the bar's first control, shown below 48rem with `visibility: "compact"`) and the drawer (`Drawer placement="left"`, `Sidebar presentation="drawer"` inside, rows on the nav item box) were already there.
 ## 0.64.51 - 2026-12-02
 

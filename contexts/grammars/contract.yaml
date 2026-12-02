@@ -1392,7 +1392,7 @@ mustKeep:
       owner: ui/components/list-table.md
     - id: DNA-COMMON-LIST-ROW-PADDING-DIVIDER
       role: list
-      law: "A side of a list row that touches a divider has the nav item's block padding (--grammar-nav-item-padding-block: the room left around the 40 action in the 40 min height, 0 since 0.64.49's one control size; 0.64.48)."
+      law: "A side of a list row that touches a divider has the nav item's block padding (--grammar-nav-item-padding-block, 4 since 0.64.52; 0.64.48): a row of two or more lines keeps 4 against its dividers, while a one-line row stays exactly 40, with or without its \"...\", because the row's 40 actions take the 4 back (margin-block -4, --grammar-nav-item-action-margin-block)."
       measure: { kind: style, select: '.starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:not(:first-child):not(:last-child)', checks: [{ metric: padding-top, op: "=", value: { token: --grammar-nav-item-padding-block } }, { metric: padding-bottom, op: "=", value: { token: --grammar-nav-item-padding-block } }, { metric: min-height, op: "=", value: { token: --grammar-nav-item-height } }] }
       owner: ui/components/list-table.md
     - id: DNA-COMMON-LIST-ROW-PADDING-EDGE
