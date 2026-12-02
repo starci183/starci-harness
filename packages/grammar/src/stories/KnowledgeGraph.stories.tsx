@@ -1,0 +1,47 @@
+import { useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { GRAPH_VIEW_DEFAULT_SETTINGS, KnowledgeGraph, type GraphViewSettings } from '../core/ext/graph/index.js';
+import '../core/ext/graph/styles.css';
+import { GRAPH_LABELS, KNOWLEDGE_BOUNDS, KNOWLEDGE_EDGES, KNOWLEDGE_NODES, LOCAL_BOUNDS, LOCAL_EDGES, LOCAL_NODES } from './vaultFixtures.js';
+
+/**
+ * KNOWLEDGE GRAPH (0.64.45), the core's graph ext on the step graphs' xyflow canvas. The server lays the graph out and sizes every box by the box
+ * rule (`KNOWLEDGE_GRAPH_BOX`: note card 32 tall, chips 28); the canvas draws each node exactly at its box: a note a card (round 20 file IconTile,
+ * the title cut with an ellipsis, whole in a tooltip), a record a soft success chip, a file a neutral soft chip; the open note the accent ring,
+ * a failed note the danger pair. Links are floating lines ending on the borders. Hover dims all but the neighbours; nodes never drag. The
+ * settings open in a popover from the top end button; `compact` is the side panel's local graph.
+ */
+const meta: Meta = { title: 'Vault/Knowledge graph (0.64.45)', parameters: { layout: 'padded' } };
+export default meta;
+type Story = StoryObj;
+
+export const Full: Story = {
+  render: () => {
+    const [settings, setSettings] = useState<GraphViewSettings>({ ...GRAPH_VIEW_DEFAULT_SETTINGS, groups: [{ query: 'path:Nhân sự', colour: 'info' }, { query: 'tag:khach-hang', colour: 'warning' }] });
+    const [opened, setOpened] = useState('none');
+    return (
+      <>
+        <div style={{ height: '36rem' }}>
+          <KnowledgeGraph nodes={KNOWLEDGE_NODES} edges={KNOWLEDGE_EDGES} bounds={KNOWLEDGE_BOUNDS} labels={{ ...GRAPH_LABELS, minimap: 'Bản đồ thu nhỏ' }} settings={settings} onSettingsChange={setSettings} onOpen={(node) => setOpened(node.label)} />
+        </div>
+        <p role="status">Mở: {opened} · cỡ nút {settings.nodeSize} · lực đẩy {settings.repel}</p>
+      </>
+    );
+  },
+};
+
+export const Arrows: Story = {
+  render: () => (
+    <div style={{ height: '36rem' }}>
+      <KnowledgeGraph nodes={KNOWLEDGE_NODES} edges={KNOWLEDGE_EDGES} bounds={KNOWLEDGE_BOUNDS} labels={GRAPH_LABELS} settings={{ ...GRAPH_VIEW_DEFAULT_SETTINGS, showArrows: true }} />
+    </div>
+  ),
+};
+
+export const Compact: Story = {
+  render: () => (
+    <div style={{ width: '20rem' }}>
+      <KnowledgeGraph compact nodes={LOCAL_NODES} edges={LOCAL_EDGES} bounds={LOCAL_BOUNDS} labels={GRAPH_LABELS} />
+    </div>
+  ),
+};

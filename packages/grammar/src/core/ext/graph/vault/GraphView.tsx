@@ -118,8 +118,8 @@ const SwitchRow = ({ label, isSelected, onChange }: { readonly label: string; re
 
 type PanelProps = { readonly settings: GraphViewSettings; readonly onChange: (next: GraphViewSettings) => void; readonly labels: GraphViewLabels }
 
-/** The floating settings: filters, colour groups, display and forces, each a section that folds. */
-const SettingsPanel = ({ settings, onChange, labels }: PanelProps) => {
+/** The settings: filters, colour groups, display and forces, each a section that folds (GraphView's floating panel, KnowledgeGraph's popover). */
+export const SettingsPanel = ({ settings, onChange, labels }: PanelProps) => {
     const set = <K extends keyof GraphViewSettings>(key: K, value: GraphViewSettings[K]): void => onChange({ ...settings, [key]: value })
     const base = useId()
     const setGroup = (index: number, patch: Partial<GraphViewSettings["groups"][number]>): void =>

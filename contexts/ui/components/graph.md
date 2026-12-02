@@ -582,3 +582,17 @@ a colour of `GRAPH_VIEW_COLOURS`), display (labels, arrows, node size, a label z
 The view applies the filters, groups, labels and arrows; node size and the forces (`GRAPH_VIEW_LAYOUT_KEYS`) it only reports, and the app
 answers with a new layout. `compact` is the small local graph of a side panel: a fixed height, no settings, the fit button alone. Every word
 is the app's (`labels`). Rules and parts: [vault](vault.md).
+
+## KnowledgeGraph
+
+`KnowledgeGraph` (0.64.45) replaces `GraphView` as a vault's graph, on the xyflow canvas the step graphs use (`.starci-graph`: frame, dot grid,
+zoom buttons, overview map). The SERVER lays it out and keeps boxes apart; each node is a custom node drawn exactly at its box (`nodes` of
+`id`, `kind`, `label`, `x`, `y` (centre), `width`, `height`, `isCurrent`, `tags`, `path`, `tone`), by the box rule of [vault](vault.md). A note
+is a card (surface, hairline border, md radius; a round 20 file IconTile, the title at text-sm on one line cut with an ellipsis, whole in a
+Tooltip), a record a soft success chip, a file a neutral soft chip; the open note the accent ring, a failed one the danger soft pair, a colour
+group its soft pair. Edges are floating 1.5px lines in `--separator-tertiary` from border to border (`knowledgeEdgeLine`), no label, an arrow
+only with `showArrows`; hovering a node dims every node and edge that is not it or a direct neighbour. Pan and zoom, the zoom buttons
+(bottom start), the overview map (bottom end, hidden below 48rem), a fit of `bounds` on load and on a new layout (never above 100%); nodes
+are never draggable. The settings (GraphView's panel: filters, colour groups, display, forces) open in a Popover from the settings button
+at the top end; node size and forces are only reported through `onSettingsChange`. `onOpen(node)` on a click or Enter. `compact`: the side
+panel's local graph, 14rem tall, no settings and no map, a row of small zoom buttons. Words: `labels` (`GraphViewLabels` plus `minimap`).

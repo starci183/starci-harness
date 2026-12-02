@@ -135,6 +135,8 @@ export { ARCH_KINDS, EDGE_KINDS, EDIT_CLASS, archKindOf, describeDiagram, diagra
 export type { ArchKind, EdgeKind, DiagramEdge, DiagramGraph, DiagramNode, DiagramShape, MermaidTone, ParsedDiagram, SequenceBlockKind, SequenceHead, SequenceModel, SequenceParticipant, SequenceRow } from "./diagram/model.js"
 export { SEQUENCE, layoutSequence, type SequenceLayout } from "./diagram/sequence.js"
 export { GraphView, type GraphViewLabels, type GraphViewProps } from "./vault/GraphView.js"
+export { KnowledgeGraph, type KnowledgeGraphLabels, type KnowledgeGraphProps } from "./vault/KnowledgeGraph.js"
+export { KNOWLEDGE_GRAPH_BOX, knowledgeEdgeLine, knowledgeNodeSize, neighbourIds, rectExit, type KnowledgeGraphNode } from "./vault/boxes.js"
 export {
     GRAPH_VIEW_COLOURS,
     GRAPH_VIEW_DEFAULT_SETTINGS,
@@ -147,6 +149,7 @@ export {
     visibleGraph,
     type GraphViewBounds,
     type GraphViewColour,
+    type GraphFilterable,
     type GraphViewEdge,
     type GraphViewGroup,
     type GraphViewNode,

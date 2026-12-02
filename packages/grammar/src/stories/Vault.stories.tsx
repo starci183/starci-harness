@@ -3,14 +3,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 import { NoteEditor } from '../core/ext/editor/index.js';
 import '../core/ext/editor/styles.css';
-import { GraphView } from '../core/ext/graph/index.js';
+import { KnowledgeGraph } from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
 import { TablerFileText, TablerHash, TablerLink } from '../core/leaf/Icon/tabler.js';
-import { COMMANDS, GRAPH_BOUNDS, GRAPH_EDGES, GRAPH_LABELS, GRAPH_NODES, NOTE_TEXT, RIBBON, RIBBON_BOTTOM, GraphGlyph, SWITCHER_ITEMS, TITLES, TREE, glyph } from './vaultFixtures.js';
+import { COMMANDS, GRAPH_LABELS, KNOWLEDGE_BOUNDS, KNOWLEDGE_EDGES, KNOWLEDGE_NODES, LOCAL_BOUNDS, LOCAL_EDGES, LOCAL_NODES, NOTE_TEXT, RIBBON, RIBBON_BOTTOM, GraphGlyph, SWITCHER_ITEMS, TITLES, TREE, glyph } from './vaultFixtures.js';
 
 /**
  * THE VAULT (0.64.43): every vault part wired together as an app would build its knowledge page. `VaultFrame` holds the `Ribbon`, the
- * `FileTree` explorer, the `NoteTabs` over the `NoteEditor` (editor ext) or the `GraphView` (graph ext), a `SidePanel` with the links in,
+ * `FileTree` explorer, the `NoteTabs` over the `NoteEditor` (editor ext) or the `KnowledgeGraph` (graph ext, 0.64.45), a `SidePanel` with the links in,
  * the outline and a compact local graph, and the `StatusBar`. Ctrl O opens the quick switcher and Ctrl P the commands (`CommandPalette` items
  * mode, `useHotkey`). Sample content of a spa: notes like "Bảng giá dịch vụ", records like "Facial cơ bản". At 390 the side panes are sheets.
  */
@@ -50,7 +50,7 @@ const VaultPage = () => {
   const words = useMemo(() => text.split(/\s+/).filter((word) => word !== '').length, [text]);
   const center =
     active === 'graph' ? (
-      <GraphView nodes={GRAPH_NODES} edges={GRAPH_EDGES} bounds={GRAPH_BOUNDS} labels={GRAPH_LABELS} onOpen={(node) => open(node.id)} />
+      <KnowledgeGraph nodes={KNOWLEDGE_NODES} edges={KNOWLEDGE_EDGES} bounds={KNOWLEDGE_BOUNDS} labels={GRAPH_LABELS} onOpen={(node) => open(node.id)} />
     ) : (
       <NoteEditor
         value={text}
@@ -97,8 +97,8 @@ const VaultPage = () => {
             activeId={side}
             onSelect={setSide}
             tabs={[
-              { id: 'backlinks', icon: glyph(TablerLink), label: 'Liên kết đến', count: 2, content: <G.Stack gap="row"><G.Text>Chính sách khách hàng thân thiết</G.Text><G.Text>Bắt đầu từ đây</G.Text></G.Stack> },
-              { id: 'local', icon: glyph(GraphGlyph), label: 'Đồ thị cục bộ', content: <GraphView compact nodes={GRAPH_NODES.slice(0, 6)} edges={GRAPH_EDGES} bounds={GRAPH_BOUNDS} labels={GRAPH_LABELS} onOpen={(node) => open(node.id)} /> },
+              { id: 'backlinks', icon: glyph(TablerLink), label: 'Liên kết đến', count: 2, content: <G.Section kind="list" ariaLabel="Liên kết đến" empty={null} items={[{ id: 'n-vip', title: 'Chính sách khách hàng thân thiết', onPress: () => open('n-vip'), menu: { label: 'Thêm thao tác: Chính sách khách hàng thân thiết', entries: [{ id: 'open', label: 'Mở ở thẻ mới' }, { id: 'unlink', label: 'Bỏ liên kết' }] } }, { id: 'n-welcome', title: 'Bắt đầu từ đây', onPress: () => open('n-welcome'), menu: { label: 'Thêm thao tác: Bắt đầu từ đây', entries: [{ id: 'open', label: 'Mở ở thẻ mới' }] } }]} /> },
+              { id: 'local', icon: glyph(GraphGlyph), label: 'Đồ thị cục bộ', content: <KnowledgeGraph compact nodes={LOCAL_NODES} edges={LOCAL_EDGES} bounds={LOCAL_BOUNDS} labels={GRAPH_LABELS} onOpen={(node) => open(node.id)} /> },
               { id: 'tags', icon: glyph(TablerHash), label: 'Thẻ', count: 2, content: <G.Text>#gia #dich-vu/combo</G.Text> },
             ]}
           />

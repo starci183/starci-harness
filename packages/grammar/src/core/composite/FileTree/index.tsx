@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 import { DropdownMenu, type DropdownMenuEntry } from "../../branch/DropdownMenu/index.js"
-import { IconButton } from "../../leaf/IconButton/index.js"
 import { Icon } from "../../leaf/Icon/index.js"
 import { TablerChevronDown, TablerDatabase, TablerFileText, TablerFolder } from "../../leaf/Icon/tabler.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { useIsLoading, useRegionOwnsBusy } from "../../regionScope.js"
+import { RowMore } from "../../RowMore.js"
 import type { NoChildren } from "../../tier.js"
 import type { FileTreeMenuAction, FileTreeNode } from "./data.js"
 
@@ -387,7 +387,7 @@ export const FileTree = (props: FileTreeProps) => {
                         onDragEnd={endDrag}
                     >
                         <span className="starci-core-file-tree-glyph" aria-hidden="true">
-                            {node.icon ?? <Icon source={KIND_GLYPH[node.kind]} usage="text" />}
+                            {node.icon ?? <Icon source={KIND_GLYPH[node.kind]} usage="control" />}
                         </span>
                         {isRenaming ? (
                             <RenameField node={node} label={renameLabel} onRename={onRename} onCancel={(id) => onRenameCancel?.(id)} />
@@ -398,7 +398,7 @@ export const FileTree = (props: FileTreeProps) => {
                         {entries.length === 0 ? null : (
                             <span className="starci-core-file-tree-more" onClick={(event) => event.stopPropagation()}>
                                 <DropdownMenu
-                                    trigger={<IconButton glyph="more" size="sm" label={`${menuLabel}: ${node.name}`} />}
+                                    trigger={<RowMore size="nav" label={`${menuLabel}: ${node.name}`} />}
                                     entries={entries}
                                     placement="bottom end"
                                     isOpen={menuId === node.id}
