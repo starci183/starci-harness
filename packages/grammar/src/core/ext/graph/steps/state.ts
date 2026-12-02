@@ -4,7 +4,7 @@ import { createElement as h, type ReactElement } from "react"
 import { InlineStatus } from "../../../index.js"
 import { MARK_STATE_ACTIVITY, TILE_ACTIVITY_LOOK, type TileActivity, type TileActivityTone } from "../../../leaf/IconTile/index.js"
 import type { InlineStatusState } from "../../../leaf/InlineStatus/index.js"
-import type { StepCardMode, type StepCardModeLabels } from "../StepCard.js"
+import type { StepCardMode, StepCardModeLabels } from "../StepCard.js"
 
 /**
  * The run view's state of a step shape, a loop node or a round: a step-mark state (`done`, `running`, `waiting`, `error`, `skipped`, `notRun`) or a run
