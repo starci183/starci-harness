@@ -29,7 +29,7 @@ export type DisclosureProps = NoChildren & {
     readonly headingLevel?: 2 | 3 | 4 | 5 | 6
     /**
      * What the trigger is. `row` (default) is the full-size row of a list or a card. `quiet` is a small muted line (the secondary text colour, owner 2026-11-23), its caret 1em of its words, with the
-     * chevron before the words and the content folded under it (a note such as "Evidence (2)" that a reader may skip).
+     * chevron after the words and the content folded under it (a note such as "Evidence (2)" that a reader may skip).
      */
     readonly kind?: "row" | "quiet"
 }
@@ -59,11 +59,9 @@ const DisclosureInner = ({
     kind = "row",
 }: DisclosureProps) => {
     /*
-     * THE DISCLOSURE CARET (owner 2026-11-23): it expands HERE, so it stands BEFORE the label at 1em of it, in its colour, pointing toward the
-     * reading direction while closed and turning 90 degrees down when open (one glyph, never swapped). A caret AFTER words means "goes
-     * elsewhere" and never turns. The whole row (caret and label) is the press target.
+     * THE DISCLOSURE CARET (owner 2026-11-28, reconfirmed 2026-12-02): one caret, one side. It is HeroUI's, at the END of the head after the words and the summary, pointing
+     * down while closed and turned up (-180) when open (one glyph, never swapped), the same as an `Accordion`'s. The whole row (label and caret) is the press target.
      */
-    const chevronSide = "start"
     const indicator = <HeroDisclosure.Indicator className="starci-core-disclosure-indicator" data-contract="MOTION-2" />
     const [uncontrolled, setUncontrolled] = useState(defaultExpanded)
     const expanded = isExpanded ?? uncontrolled
@@ -86,7 +84,7 @@ const DisclosureInner = ({
                 data-contract="STATE-7"
                 data-grammar-disclosure-state={expanded ? "open" : "closed"}
                 data-grammar-disclosure-kind={kind}
-                data-grammar-disclosure-chevron={chevronSide}
+                data-grammar-disclosure-chevron="end"
                 isDisabled={isDisabled}
                 isExpanded={expanded}
                 onExpandedChange={(next: boolean) => {
@@ -96,12 +94,12 @@ const DisclosureInner = ({
             >
                 <HeroDisclosure.Heading className="starci-core-disclosure-heading" level={headingLevel}>
                     <HeroDisclosure.Trigger className="starci-core-disclosure-trigger" data-contract="FOCUS-1" data-grammar-disclosure-trigger="true" {...(hasSummary ? { "aria-describedby": summaryId } : {})}>
-                        {indicator}
                         {leading === undefined ? null : isLoading
                             ? <SkeletonPlaceholder shape="circle"><StepMark state={leading.state} position={leading.position} /></SkeletonPlaceholder>
                             : <StepMark state={leading.state} position={leading.position} />}
                         <span className="starci-core-disclosure-title">{title}</span>
                         {hasSummary ? <span id={summaryId} aria-hidden="true" className="starci-core-disclosure-summary" data-grammar-disclosure-summary="true">{isLoading ? <SkeletonPlaceholder>{summary}</SkeletonPlaceholder> : summary}</span> : null}
+                        {indicator}
                     </HeroDisclosure.Trigger>
                 </HeroDisclosure.Heading>
                 <HeroDisclosure.Content className="starci-core-disclosure-panel" data-grammar-disclosure-panel="true">

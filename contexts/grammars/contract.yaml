@@ -294,7 +294,7 @@ roles:
     sizes: leading slot sm/md/lg match the control ladder
     states: [hover, focus-visible, selected, disabled, loading (same rows at rest), empty]
     grammarMayChange: [row state paint, seam paint]
-    dna: [DNA-COMMON-LIST-ONE-LOOK, DNA-COMMON-LIST-SEAMS,DNA-COMMON-SEAM-FULL-BLEED, DNA-COMMON-ROW-DESCRIPTION-ONE-LINE, DNA-COMMON-OPTION-DESCRIPTION-WRAPS, DNA-COMMON-TABLE-ROW-LINK, DNA-COMMON-TABLE-FOLD, DNA-COMMON-ROW-ACTION-END, DNA-COMMON-DISCLOSURE-CHEVRON-START, DNA-COMMON-DESCRIPTION-DRAWER-COLUMNS, DNA-COMMON-STEPPER-BAR, DNA-COMMON-STEPPER-BAR-NO-CONNECTOR, DNA-COMMON-DISCLOSURE-CHEVRON-TITLE-NEXT, DNA-COMMON-TABLE-NO-CLIP, DNA-COMMON-ROW-TEXT-FIRST, DNA-CORE-STEPPER-MARKER-CURRENT, DNA-CORE-STEPPER-MARKER-UPCOMING, DNA-OFFSET-POP-STEPPER-MARKER-CURRENT, DNA-OFFSET-POP-STEPPER-MARKER-UPCOMING, DNA-COMMON-LIST-ROW-DIFF, DNA-COMMON-LIST-ROW-UNREAD, DNA-COMMON-CARD-SUGGESTIONS, DNA-COMMON-LIST-NO-BORDER, DNA-COMMON-LIST-ROW-PADDING, DNA-COMMON-LIST-ROW-PADDING-DIVIDER, DNA-COMMON-LIST-ROW-PADDING-EDGE, DNA-COMMON-LIST-ROW-NO-TRANSFORM, DNA-COMMON-SECTION-TITLE-SIZE, DNA-COMMON-LABEL-16, DNA-COMMON-TYPE-ROW-TITLE, DNA-COMMON-TYPE-FIELD-LABEL, DNA-COMMON-TYPE-STAT, DNA-COMMON-CONTENT-14-SECONDARY, DNA-COMMON-PAGE-TITLE-18, DNA-COMMON-TYPE-PAGE-TITLE-LINE, DNA-COMMON-TYPE-SENTENCE-CASE, DNA-COMMON-EMPTY-TITLE-16, DNA-COMMON-ROW-PHONE-UNDER, DNA-COMMON-ROW-PHONE-START-EDGE, DNA-COMMON-STEP-NUMERAL-400, DNA-COMMON-TIMELINE-STATUS-TILE, DNA-COMMON-ROW-ACTIONS-AT-REST]
+    dna: [DNA-COMMON-LIST-ONE-LOOK, DNA-COMMON-LIST-SEAMS,DNA-COMMON-SEAM-FULL-BLEED, DNA-COMMON-ROW-DESCRIPTION-ONE-LINE, DNA-COMMON-OPTION-DESCRIPTION-WRAPS, DNA-COMMON-TABLE-ROW-LINK, DNA-COMMON-TABLE-FOLD, DNA-COMMON-ROW-ACTION-END, DNA-COMMON-DISCLOSURE-CHEVRON-END, DNA-COMMON-DESCRIPTION-DRAWER-COLUMNS, DNA-COMMON-STEPPER-BAR, DNA-COMMON-STEPPER-BAR-NO-CONNECTOR, DNA-COMMON-DISCLOSURE-CHEVRON-TITLE-NEXT, DNA-COMMON-TABLE-NO-CLIP, DNA-COMMON-ROW-TEXT-FIRST, DNA-CORE-STEPPER-MARKER-CURRENT, DNA-CORE-STEPPER-MARKER-UPCOMING, DNA-OFFSET-POP-STEPPER-MARKER-CURRENT, DNA-OFFSET-POP-STEPPER-MARKER-UPCOMING, DNA-COMMON-LIST-ROW-DIFF, DNA-COMMON-LIST-ROW-UNREAD, DNA-COMMON-CARD-SUGGESTIONS, DNA-COMMON-LIST-NO-BORDER, DNA-COMMON-LIST-ROW-PADDING, DNA-COMMON-LIST-ROW-PADDING-DIVIDER, DNA-COMMON-LIST-ROW-PADDING-EDGE, DNA-COMMON-LIST-ROW-NO-TRANSFORM, DNA-COMMON-SECTION-TITLE-SIZE, DNA-COMMON-LABEL-16, DNA-COMMON-TYPE-ROW-TITLE, DNA-COMMON-TYPE-FIELD-LABEL, DNA-COMMON-TYPE-STAT, DNA-COMMON-CONTENT-14-SECONDARY, DNA-COMMON-PAGE-TITLE-18, DNA-COMMON-TYPE-PAGE-TITLE-LINE, DNA-COMMON-TYPE-SENTENCE-CASE, DNA-COMMON-EMPTY-TITLE-16, DNA-COMMON-ROW-PHONE-UNDER, DNA-COMMON-ROW-PHONE-START-EDGE, DNA-COMMON-STEP-NUMERAL-400, DNA-COMMON-TIMELINE-STATUS-TILE, DNA-COMMON-ROW-ACTIONS-AT-REST]
 
   - id: alert
     ui: ui/components/toast-alert.md
@@ -1477,8 +1477,8 @@ mustKeep:
       owner: ui/components/sidebar.md
     - id: DNA-COMMON-TOPBAR-START-SIDEBAR
       role: shell
-      law: "With startInset sidebar, from 48rem the TopBar's brand starts on the column of the sidebar's item icons."
-      measure: { kind: relation, context: { viewport: 1280x800 }, select: '[data-component="TopBar"][data-grammar-top-bar-start="sidebar"] .starci-core-top-bar-brand', metric: left, op: "=", ref: { within: '[data-component="WorkspaceShell"]', select: '.starci-core-sidebar:not([data-collapsed="true"]) .starci-core-sidebar-item svg', metric: left }, tolerance: 1 }
+      law: "From 48rem the TopBar's brand starts on the column of the sidebar's item icons: with startInset sidebar, and always in a WorkspaceShell that has a navigation region (the shell sets it)."
+      measure: { kind: relation, context: { viewport: 1280x800 }, select: '[data-component="TopBar"][data-grammar-top-bar-start="sidebar"] .starci-core-top-bar-brand, .starci-core-workspace-shell:has(> .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="present"]) .starci-core-workspace-shell-header .starci-core-top-bar-brand', metric: left, op: "=", ref: { within: '[data-component="WorkspaceShell"]', select: '.starci-core-sidebar:not([data-collapsed="true"]) .starci-core-sidebar-item svg', metric: left }, tolerance: 1 }
       owner: ui/components/sidebar.md
     - id: DNA-COMMON-FIGURE-LINK-CUE
       role: section
@@ -1596,10 +1596,10 @@ mustKeep:
       measure: { kind: relation, select: '[data-grammar-action-placement="end"] > .starci-core-list-row-actions', metric: top, op: "<=", ref: { within: '[data-component="ListRow"]', select: '.starci-core-list-row-copy', metric: bottom } }
       owner: contract roles.list
       followUp: "row-text-first stories put the end action 8px below the title line"
-    - id: DNA-COMMON-DISCLOSURE-CHEVRON-START
+    - id: DNA-COMMON-DISCLOSURE-CHEVRON-END
       role: list
-      law: "A disclosure with chevron start draws its chevron before its title (G7-8)."
-      measure: { kind: relation, select: '[data-grammar-disclosure-chevron="start"] .starci-core-disclosure-indicator', metric: right, op: "<=", ref: { within: '.starci-core-disclosure-trigger', select: '.starci-core-disclosure-title', metric: left } }
+      law: "A disclosure draws its chevron after its title, at the end of its head, like an accordion's (G7-8)."
+      measure: { kind: relation, select: '[data-grammar-disclosure-chevron="end"] .starci-core-disclosure-indicator', metric: left, op: ">=", ref: { within: '.starci-core-disclosure-trigger', select: '.starci-core-disclosure-title', metric: right } }
       owner: contract roles.list
     - id: DNA-COMMON-DESCRIPTION-DRAWER-COLUMNS
       role: list

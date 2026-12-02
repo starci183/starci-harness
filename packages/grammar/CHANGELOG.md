@@ -2,10 +2,15 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.64.36 - 2026-12-02
+## 0.64.38 - 2026-12-02
 
 - Removed (owner 2026-12-02: "làm gì có? có border thôi chứ? đừng chế grammar"): `Button variant="neutral"` (the solid ink button of 0.64.22) is gone. A Button has exactly three looks: `primary` (solid crimson, one per view), `border` (the default) and `danger`. `ButtonVariant`, `BUTTON_VENDOR_VARIANT`, `ItemAction.variant` and `IconButton.variant` lose it, and its `.starci-core-button[data-grammar-variant="neutral"]` CSS is deleted. Migration: an app's `variant="neutral"` becomes `variant="border"` (or no `variant`, `border` is the default); the type refuses the old value.
 - Docs: contexts grammars/contract.md and contract.yaml `buttonVariant`, ui/components/button.md, docs/button-variant-props.md. The story `Leaves/Button variant/NeutralBesidePrimary` is deleted.
+
+## 0.64.37 - 2026-12-02
+
+- Changed (`Disclosure` row and quiet, `DisclosureList`, `CodeBlock` fold, `ScheduleGrid` group): one caret, one side. Every disclosure-like head now ends in the caret HeroUI's accordion draws, after the words and the summary: down while closed, turned up (-180) while open, one glyph rotated. It stood before the label in these parts; `Accordion` and `TableOfContents kind="bar"` already ended their head and keep it. `DNA-COMMON-DISCLOSURE-CHEVRON-START` is now `DNA-COMMON-DISCLOSURE-CHEVRON-END`.
+- Changed (`WorkspaceShell` header): in a shell with a `navigation` region, from 48rem the header's first block (the product mark, then the workspace switcher) starts on the column of the sidebar's item icons, flush left with the sidebar, over a collapsed rail on the rail's item column; an app passes no `startInset`. Law `DNA-COMMON-TOPBAR-START-SIDEBAR` now covers the shell.
 
 ## 0.64.35 - 2026-12-02
 
