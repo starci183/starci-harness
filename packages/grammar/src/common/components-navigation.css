@@ -2280,7 +2280,7 @@
         text-align: start;
     }
 
-    /* The label of a disclosure carries the caret, so it is regular (text that carries an icon is regular, owner 2026-11-23). */
+    /* The label of a disclosure is regular (text that carries an icon is regular, owner 2026-11-23). */
     .starci-core-disclosure-trigger {
         font-weight: var(--grammar-weight-regular);
     }
@@ -2311,51 +2311,40 @@
     }
 
     .starci-core-disclosure-title { flex: 0 1 auto; }
+    /* A head with no summary: the title fills the row so the caret ends it; with a summary the summary fills it. */
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-title:not(:has(+ .starci-core-disclosure-summary)) { flex: 1 1 auto; }
 
     /*
-     * The trigger stands on the START edge of the content (Next v0.0.10 audit): the vendor indicator carries `margin-inline-start: auto`
-     * (built for a caret after the words), and as the FIRST child of the trigger it pushed the caret and the words to the far end of the row.
-     * A disclosure's and an accordion's caret stand before the words, so that margin is zero (the vendor sheet's layer is not ours to order, hence `!important`).
+     * ONE CARET, ONE SIDE (owner 2026-11-28, reconfirmed 2026-12-02): every disclosure-like head ends in HeroUI's caret, AFTER the words and the summary: pointing down
+     * closed, turned up (-180) when open, one glyph rotated and never swapped. The vendor indicator carries `margin-inline-start: auto`, which pushes the caret to the
+     * end of a row-wide head (and sits it right after the words of a quiet, auto-width one); the vendor sheet's layer is not ours to order, hence `!important`.
      */
     .starci-core-disclosure-indicator,
     .starci-core-generic-accordion-indicator {
         flex: 0 0 auto;
-        margin-inline-start: 0 !important;
+        margin-inline-start: auto !important;
         transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing);
     }
 
-    /*
-     * ONE CARET, ONE SIDE (owner 2026-12-02: "the caret on the LEFT of the label everywhere"): a Disclosure's and an Accordion's caret stands BEFORE the words,
-     * pointing toward the reading direction while closed and turned 90 degrees down when open (one glyph, never swapped). Both read the open state off
-     * the item's own attribute and HeroUI's flag on the indicator, whichever the vendor writes.
-     */
-    .starci-core-disclosure .starci-core-disclosure-indicator,
-    .starci-core-generic-accordion-indicator { transform: rotate(-90deg); }
-    :is(
-        .starci-core-disclosure[data-grammar-disclosure-state="open"] .starci-core-disclosure-indicator,
-        .starci-core-generic-accordion-indicator[data-expanded="true"],
-        .starci-core-generic-accordion-item[data-grammar-disclosure-state="open"] .starci-core-generic-accordion-indicator,
-        .starci-core-generic-accordion-item[data-expanded="true"] .starci-core-generic-accordion-indicator
-    ) { transform: none; }
-    [dir="rtl"] .starci-core-disclosure .starci-core-disclosure-indicator,
-    [dir="rtl"] .starci-core-generic-accordion-indicator { transform: rotate(90deg); }
-    :is(
-        [dir="rtl"] .starci-core-disclosure[data-grammar-disclosure-state="open"] .starci-core-disclosure-indicator,
-        [dir="rtl"] .starci-core-generic-accordion-indicator[data-expanded="true"],
-        [dir="rtl"] .starci-core-generic-accordion-item[data-grammar-disclosure-state="open"] .starci-core-generic-accordion-indicator,
-        [dir="rtl"] .starci-core-generic-accordion-item[data-expanded="true"] .starci-core-generic-accordion-indicator
-    ) { transform: none; }
+    .starci-core-disclosure-indicator { transform: none; }
+    :is(.starci-core-disclosure[data-grammar-disclosure-state="open"] .starci-core-disclosure-indicator) { transform: rotate(-180deg); }
 
-    /* The accordion's title fills the head after its caret; the sections are split by the hairline between them, no frame around them. */
-    .starci-core-generic-accordion-title { flex: 1 1 auto; }
+    /*
+     * The accordion is HeroUI's (owner 2026-11-28: "đọc kĩ accordion của heroui"): the title fills the head, the caret stands at its END
+     * pointing down, and turns up (-180) when the section opens; the sections are split by the hairline between them, no frame around them.
+     */
+    .starci-core-generic-accordion-title { flex: 1 1 auto; order: 1; }
+    .starci-core-generic-accordion-indicator { order: 2; margin-inline-start: auto !important; transform: none; }
+    /* Open reads off HeroUI's own flag on the indicator (`data-expanded`), the item's state attribute as well, whichever the vendor writes. */
+    :is(.starci-core-generic-accordion-indicator[data-expanded="true"], .starci-core-generic-accordion-item[data-grammar-disclosure-state="open"] .starci-core-generic-accordion-indicator, .starci-core-generic-accordion-item[data-expanded="true"] .starci-core-generic-accordion-indicator) { transform: rotate(-180deg); }
 
     /* A head that leads with a row tile (a numbered case): the open body stands in the title's column, one tile and one row gap in. */
     .starci-core-generic-accordion-item:has(.starci-core-generic-accordion-title .starci-core-icon-tile[data-size="row"]) .starci-core-generic-accordion-body {
-        padding-inline-start: calc(var(--grammar-icon-text) + var(--grammar-inline-gap) + var(--grammar-tile-row-size) + var(--grammar-row-gap));
+        padding-inline-start: calc(var(--grammar-tile-row-size) + var(--grammar-row-gap));
     }
     /* A head that leads with a number (owner 2026-11-28: every number is 20): the open body stands in the title's column, one item tile and one row gap in. */
     .starci-core-generic-accordion-item:has(.starci-core-generic-accordion-title .starci-core-icon-tile[data-size="item"]) .starci-core-generic-accordion-body {
-        padding-inline-start: calc(var(--grammar-icon-text) + var(--grammar-inline-gap) + var(--grammar-tile-item-size) + var(--grammar-row-gap));
+        padding-inline-start: calc(var(--grammar-tile-item-size) + var(--grammar-row-gap));
     }
 
     /* kind="quiet": a small muted line (owner 2026-11-23: the secondary text colour, never the link or the accent), its caret the size of its words; the touch floor still holds on a coarse pointer. */

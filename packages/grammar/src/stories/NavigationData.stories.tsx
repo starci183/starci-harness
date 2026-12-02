@@ -38,10 +38,10 @@ export const Accordion: Story = {
 };
 
 /**
- * The disclosure caret stands BEFORE the label in every part that folds something in place (`ui/scale.md` the caret table): an Accordion head, a Disclosure
- * (row and quiet), a code block's fold and the phone contents bar. Closed it points toward the reading direction, open it turns 90 degrees down; never at the end of a row.
+ * One caret, one side (`ui/scale.md` the caret table): in every part that folds something in place it ends the head like HeroUI's accordion: an Accordion head, a Disclosure
+ * (row and quiet), a code block's fold and the phone contents bar. Closed it points down, open it turns up (-180); never before the label.
  */
-export const CaretBeforeTheLabel: Story = {
+export const CaretAtTheEnd: Story = {
   render: () => (
     <Matrix maxWidth={560}>
       <State label="Accordion: closed and open heads" direction="column">

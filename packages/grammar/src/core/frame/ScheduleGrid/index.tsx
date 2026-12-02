@@ -375,8 +375,8 @@ export const ScheduleGrid = ({ label, columns, rows, items, cellLabels = [], emp
             <th scope="row" rowSpan={laneCount} className="starci-core-schedule-row-label" {...(depth > 0 ? { "data-grammar-depth": String(Math.min(depth, 3)) } : {})} {...(row.isGroup === true ? { "data-grammar-group": "true" } : {})}>
                 {row.isGroup === true && onRowToggle !== undefined && !isLoading ? (
                     <button type="button" className="starci-core-schedule-group-toggle" aria-expanded={row.isCollapsed !== true} onClick={() => onRowToggle(row.id, row.isCollapsed !== true)}>
-                        <TablerChevronDown className="starci-core-schedule-group-chevron" aria-hidden="true" data-grammar-collapsed={row.isCollapsed === true ? "true" : "false"} />
                         <span className="starci-core-schedule-group-label">{row.label}</span>
+                        <TablerChevronDown className="starci-core-schedule-group-chevron" aria-hidden="true" data-grammar-collapsed={row.isCollapsed === true ? "true" : "false"} />
                     </button>
                 ) : row.label}
             </th>

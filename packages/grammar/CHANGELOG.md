@@ -4,7 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.35 - 2026-12-02
 
-- Changed (`Accordion`, `TableOfContents kind="bar"`): the caret stands BEFORE the label, like `Disclosure`, never at the end of the row: closed it points toward the reading direction, open it turns 90 degrees down (one glyph; the Accordion's end caret that turned up is gone). An accordion head that leads with a tile keeps its open body in the title's column, now past the caret.
+- Changed (`Disclosure` row and quiet, `DisclosureList`, `CodeBlock` fold, `ScheduleGrid` group): one caret, one side. Every disclosure-like head now ends in the caret HeroUI's accordion draws, after the words and the summary: down while closed, turned up (-180) while open, one glyph rotated. It stood before the label in these parts; `Accordion` and `TableOfContents kind="bar"` already ended their head and keep it. `DNA-COMMON-DISCLOSURE-CHEVRON-START` is now `DNA-COMMON-DISCLOSURE-CHEVRON-END`.
 - Changed (`WorkspaceShell` header): in a shell with a `navigation` region, from 48rem the header's first block (the product mark, then the workspace switcher) starts on the column of the sidebar's item icons, flush left with the sidebar, over a collapsed rail on the rail's item column; an app passes no `startInset`. Law `DNA-COMMON-TOPBAR-START-SIDEBAR` now covers the shell.
 
 ## 0.64.34 - 2026-12-02

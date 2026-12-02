@@ -70,9 +70,9 @@
 
     .starci-core-code-block-fold:hover { background: var(--surface-secondary); }
     .starci-core-code-block-fold:focus-visible { outline: var(--grammar-ring-width) solid var(--focus); outline-offset: calc(-1 * var(--grammar-ring-width)); }
-    .starci-core-code-block-caret { display: inline-flex; color: var(--muted); transition: transform var(--grammar-motion-duration-base) var(--grammar-motion-ease-out); }
-    .starci-core-code-block-fold[aria-expanded="true"] .starci-core-code-block-caret { transform: rotate(90deg); }
-    [dir="rtl"] .starci-core-code-block-fold[aria-expanded="false"] .starci-core-code-block-caret { transform: scaleX(-1); }
+    /* The fold's caret ends its head (one caret, one side): down closed, turned up when open, one glyph rotated. */
+    .starci-core-code-block-caret { display: inline-flex; flex: none; margin-inline-start: auto; color: var(--muted); transition: transform var(--grammar-motion-duration-base) var(--grammar-motion-ease-out); }
+    .starci-core-code-block-fold[aria-expanded="true"] .starci-core-code-block-caret { transform: rotate(-180deg); }
 
     .starci-core-code-block-path {
         min-width: 0;
@@ -367,7 +367,7 @@
         display: flex;
         min-width: 0;
         align-items: center;
-        justify-content: flex-start;
+        justify-content: space-between;
         gap: var(--grammar-inline-gap);
         padding: var(--grammar-inline-gap) var(--grammar-row-gap);
         border: var(--grammar-border-edge);
@@ -391,9 +391,8 @@
         white-space: nowrap;
     }
 
-    /* The caret stands BEFORE the words (a disclosure expands here): toward the reading direction closed, turned 90 degrees down when open. */
-    .starci-core-toc-bar-caret { display: inline-flex; flex: none; color: var(--muted); transform: rotate(-90deg); transition: transform var(--grammar-motion-duration-base) var(--grammar-motion-ease-out); }
-    .starci-core-toc[data-grammar-toc-open="true"] .starci-core-toc-bar-caret { transform: none; }
+    .starci-core-toc-bar-caret { display: inline-flex; color: var(--muted); transition: transform var(--grammar-motion-duration-base) var(--grammar-motion-ease-out); }
+    .starci-core-toc[data-grammar-toc-open="true"] .starci-core-toc-bar-caret { transform: rotate(180deg); }
     .starci-core-toc-bar-panel { display: flex; flex-direction: column; gap: var(--grammar-inline-gap); padding-block-start: var(--grammar-inline-gap); }
     .starci-core-toc-bar-panel[hidden] { display: none; }
 
