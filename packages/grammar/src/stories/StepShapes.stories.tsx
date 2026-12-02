@@ -27,7 +27,7 @@ import '../core/ext/graph/styles.css';
 /**
  * THE STEP GRAPH'S SHAPES (owner 2026-12-02, on the drawn mockups): in a step graph (`density: "steps"`, top-down) a control step is its own shape, never a
  * card with rows: an if a diamond (yes out of the bottom vertex, no out of the right), a switch a flat hexagon with its count into a hollow split bar, a
- * parallel a square-cornered rectangle with solid fork and join bars, a wait a pill with a clock (its timeout dashed amber), an end a stadium. A loop is
+ * parallel a square-cornered rectangle with solid fork and join bars, a wait a pill with a clock (its timeout dashed amber), an end the end dot (a filled dark dot in a ring, its reason under it). A loop is
  * ONE compact node (its body only in the subgraph the app opens on `onLoopOpen`), and `RoundStrip` is the rounds above that subgraph.
  * The run view adds the state chip on the top edge and paints the outline in the state's tone; the setup view keeps a neutral outline and may show the
  * mode badge and a waiting line. Every word here is the story's (the app's), never the Grammar's. Proof is by reading (GRAMMAR-NO-TESTS).
@@ -41,7 +41,7 @@ const Row = ({ children }: { readonly children: ReactNode }) => <div style={{ di
 /** A stand-in for the canvas's handle at a port. */
 const port = () => <span style={{ position: 'absolute', inlineSize: 8, blockSize: 8, borderRadius: 4, background: 'var(--foreground)', transform: 'translate(-50%, -50%)' }} />;
 
-/** Look at: the setup view, every outline neutral: the diamond, the hexagon with "3 nhánh", the square rectangle, the pill with its clock, the stadium; the mode badge and the waiting line where given; a dot at each port, only at the middles of the sides. */
+/** Look at: the setup view, every outline neutral: the diamond, the hexagon with "3 nhánh", the square rectangle, the pill with its clock, the end dot with its reason under it; the mode badge and the waiting line where given; a dot at each port, only at the middles of the sides. */
 export const SetupView: Story = {
   render: () => (
     <Row>
@@ -49,7 +49,8 @@ export const SetupView: Story = {
       <StepShape shape="switch" title="Loại khách" count="3 nhánh" renderPort={port} />
       <StepShape shape="parallel" title="Báo cùng lúc" subtitle="gộp: chờ đủ" mode="ask" modeLabels={MODES} renderPort={port} />
       <StepShape shape="wait" title="Chờ khách cọc" subtitle="tối đa 24 giờ" waiting="3 đang chờ" renderPort={port} />
-      <StepShape shape="end" title="Kết thúc" renderPort={port} />
+      <StepShape shape="end" title="Xong" renderPort={port} />
+      <StepShape shape="end" title="Bị từ chối" renderPort={port} />
     </Row>
   ),
 };
@@ -62,7 +63,7 @@ export const RunView: Story = {
       <StepShape shape="switch" title="Loại khách" count="3 nhánh" status={{ state: 'running', label: 'Đang chạy' }} />
       <StepShape shape="wait" title="Chờ khách cọc" subtitle="tối đa 24 giờ" status={{ state: 'waiting', label: 'Đang đợi' }} />
       <StepShape shape="parallel" title="Báo cùng lúc" status={{ state: 'error', label: 'Lỗi' }} />
-      <StepShape shape="end" title="Kết thúc" status={{ state: 'notRun', label: 'Chưa chạy' }} dimmed />
+      <StepShape shape="end" title="Xong" dimmed />
     </Row>
   ),
 };
@@ -158,7 +159,7 @@ const BOXES: readonly Box[] = [
   shapeNode('other', 'end', <StepShape shape="end" title="Chuyển nhân viên" dimmed />),
   shapeNode('deposit', 'wait', <StepShape shape="wait" title="Chờ khách cọc" subtitle="tối đa 24 giờ" status={{ state: 'notRun', label: 'Chưa chạy' }} />),
   shapeNode('restock', 'end', <StepShape shape="end" title="Báo hết hàng" dimmed />),
-  shapeNode('done', 'end', <StepShape shape="end" title="Kết thúc" />),
+  shapeNode('done', 'end', <StepShape shape="end" title="Xong" />),
   shapeNode('late', 'end', <StepShape shape="end" title="Huỷ lịch" />),
 ];
 type Wire = LinkEnds & { readonly id: string; readonly run?: 'taken' | 'untaken'; readonly road?: 'timeout'; readonly words?: string; readonly dashed?: boolean };

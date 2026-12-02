@@ -179,7 +179,7 @@
     --starci-graph-tone-select: var(--foreground);
 }
 
-/* The round tile: 40px, the node's own glyph on a plate in the soft pair of the state's tone. A running node's tile carries a turning ring. */
+/* The round tile: 40px, the node's own glyph on a plate in the soft pair of the state's tone, still: a running node's one motion is its chip's glyph. */
 /* The node's mark is the core's IconTile (state and the node's icon); this box only places it. */
 .starci-graph-node-icon {
     display: inline-flex;
@@ -488,15 +488,55 @@
 
 /*
  * The shapes of the spine layout (`shapeOf`, owner 2026-11-26), read from a step's kind: an action a rounded card (above), an if a diamond, a switch a flat
- * hexagon with its count badge, a wait a pill (its clock), an end a stadium, a parallel step a square-cornered rectangle, a step that runs another workflow
+ * hexagon with its count badge, a wait a pill (its clock), an end the end dot (below), a parallel step a square-cornered rectangle, a step that runs another workflow
  * a hexagon with a dashed outline. Every shape keeps its ports at the middles of its box's sides.
  */
-.starci-graph-node:is([data-shape="pill"], [data-shape="stadium"]) {
+.starci-graph-node[data-shape="pill"] {
     border-radius: var(--grammar-radius-pill);
 }
 
-.starci-graph-node:is([data-shape="pill"], [data-shape="stadium"]) .starci-graph-node-body {
+.starci-graph-node[data-shape="pill"] .starci-graph-node-body {
     padding-inline: 0.75rem;
+}
+
+/*
+ * An end (owner 2026-12-02): a state machine's final state, never a pill. The node draws no border, ground or chip: a 32 ring in the foreground ink
+ * (2px) round a filled 20 dot (the ring's ground the surface between them), at the top-mid top-down with its reason under it, at the start across with its
+ * reason after it; the reason one muted caption line.
+ */
+.starci-graph-node[data-shape="end"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.starci-graph-node[data-shape="end"][data-direction="LR"] {
+    flex-direction: row;
+    gap: 0.5rem;
+}
+
+.starci-graph-end-mark {
+    box-sizing: border-box;
+    flex: none;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border: 2px solid var(--foreground);
+    border-radius: var(--grammar-radius-pill);
+    background: radial-gradient(circle, var(--foreground) 0 0.625rem, var(--surface) 0.625rem);
+}
+
+.starci-graph-node[data-shape="end"][data-selected="true"] .starci-graph-end-mark {
+    border-color: var(--accent);
+}
+
+.starci-graph-end-reason {
+    display: flex;
+    min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 .starci-graph-node[data-shape="rect"] {

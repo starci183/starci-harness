@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.4 - 2026-12-02
+
+- Changed (`no-typed-arrow`, widened, owner 2026-12-02 "no emoji or Unicode arrow or symbol characters as UI glyphs"): the rule also refuses the dingbat check and cross marks U+2713-U+2718 (✓ ✔ ✕ ✖ ✗ ✘) in rendered text; a check or a cross is the Heroicons outline check or x through the Grammar. Same code (`FE_NO_TYPED_ARROW`).
+
 ## 0.64.3 - 2026-12-02
 
 - Changed (`outline-icons`): its docs, source comment and the grammar-laws knowledge state that a brand mark (an identity provider's logo, drawn by Grammar as `BrandMark` through `Button startBrand` and `SocialSignIn`) is a logo, not an icon, so the rule never reports it and no inline disable is allowed; no rule's behaviour changed.

@@ -68,11 +68,11 @@ Choice `button.choose.glyph`: what a button's glyph says. The first row that app
 
 The same words apply to an `EmptyNotice` action (`actionEndArrow`) and to a row or tile `ItemAction` (`endArrow`).
 
-**No typed arrows, anywhere**. No arrow character
-(→ ← ↑ ↓ ↗ ⇒ ➜ ➔: the Unicode Arrows block U+2190-U+21FF, the dingbat arrows U+2794-U+27BF, the long arrows U+27F0-U+27FF, or ASCII `->`)
-appears in any rendered text: a label, a title, a description, a row, a chip, a toast. A direction is the Grammar's: `Button endArrow`,
+**No typed arrows or marks, anywhere**. No arrow or check character
+(→ ← ↑ ↓ ↗ ⇒ ↻ ➜ ➔ ✓ ✔ ✕ ✗: the Unicode Arrows block U+2190-U+21FF, the dingbat checks and crosses U+2713-U+2718, the dingbat arrows U+2794-U+27BF, the
+long arrows U+27F0-U+27FF, or ASCII `->`) appears in any rendered text: a label, a title, a description, a row, a chip, a toast. A direction is the Grammar's: `Button endArrow`,
 `Link`'s own arrow (`variant="head"`, the external icon of `kind="external"`) or the Grammar arrow or chevron icon, which slide on hover and
-mirror in RTL. Lint `starci-grammar/no-typed-arrow` (`FE_NO_TYPED_ARROW`) refuses one in JSX text, a literal child and a text attribute;
+mirror in RTL; a check or a cross is the Heroicons check or x. Lint `starci-grammar/no-typed-arrow` (`FE_NO_TYPED_ARROW`) refuses one in JSX text, a literal child and a text attribute;
 `starci-grammar/button-arrow` keeps the Button's own law (a `›` or `»` in its label, an arrow icon as `endContent`, `endArrow` with a start mark).
 
 Choice `button.choose.link`: how a destination written inside text looks. The first row that applies wins.

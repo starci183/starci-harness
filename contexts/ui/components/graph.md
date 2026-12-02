@@ -86,7 +86,7 @@ A node is in exactly one of six states (`status`, `todo` when left out). Every n
 | state | example word | look |
 |---|---|---|
 | `done` | Done | success border |
-| `running` | Running | info (blue) border, a turning ring on the tile (green is done alone); **the edge into it flows** (moving dots on a solid line, not for a reader who asked for reduced motion) |
+| `running` | Running | info (blue) border, the tile still on the info plate and the status chip's glyph the one that turns (identity-mark "One motion per running thing"; green is done alone); **the edge into it flows** (moving dots on a solid line, not for a reader who asked for reduced motion) |
 | `wait` | Waiting | warning (amber) border; the edge into it is solid amber and **still** (paused, no animation) |
 | `error` | Failed | danger border |
 | `skipped` | Skipped | muted solid border, faded |
@@ -124,7 +124,7 @@ interface FlowNode {
     status?: FlowStatusInput
     kind?: "event" | "action" | "condition" | "switch" | "ask" | "wait" | "parallel" | "call" | "end"   // sets the tile's tone and, on the spine, the shape; trigger, execute, output are read as event, action, end
     tone?: GraphTone                 // the tile's tone, over the kind's
-    shape?: "card" | "diamond" | "hexagon" | "pill" | "stadium" | "rect" | "call"   // left out on the spine, read from the kind (below)
+    shape?: "card" | "diamond" | "hexagon" | "pill" | "end" | "rect" | "call"   // left out on the spine, read from the kind (below); an end step is always "end"
     tag?: string                     // a pill on the card's top-right corner
     outputs?: FlowPort[]             // named output ports { id, label, tone?: "danger", isDefault?: boolean }
     chips?: FlowChip[]               // pills under the title, three at most, the rest "+N"
@@ -139,6 +139,12 @@ interface FlowNode {
 ```
 
 A branch (`kind: "condition"` or a diamond) with no `outputs` takes its ports from the labels of its outgoing edges, in order; the label then stands on the port, not on the line. An edge leaves a port by `sourcePort` (the port id, or a port with the same label).
+
+**An end is the end dot** (owner 2026-12-02, one end design for every graph): an end step (`kind: "end"`, its card's `kind: "end"`, or `shape:
+"end"`) is a state machine's final state, a filled dark dot inside a ring in the foreground ink, never a stadium pill and never a card with "Kết
+thúc: …" words. Its reason is its label ("Xong", "Bị từ chối"), one muted caption line under the dot top-down and after it across, cut with an
+ellipsis. Its box is `FLOW_END` (160 by 52 top-down, the ring at the top-mid; 160 by 32 across, the ring at the start), entered at the ring; it
+draws no status chip, no border and no ground. A step graph's end is `StepShape shape="end"` (below), the same mark.
 
 ### Branches draw every branch
 
@@ -178,11 +184,11 @@ An edge carries two things. Its **run** says how far the run went: left to the r
 | `ok` | the plain next step | solid, neutral | bottom-mid | top-mid |
 | `yes` | the main answer of a decision | solid success green, stronger | bottom-mid | top-mid |
 | `no` | the other answer of a decision | grey dots | right-mid | top-mid |
-| `loop` | back to an earlier step | accent dashes, its words after the loop mark (`LOOP_MARK`, ↻), the mark alone when it has none | left-mid | left-mid |
+| `loop` | back to an earlier step | accent dashes, its words after the loop mark (`EdgeMark` `loop`: the Heroicons arrow-path icon), the mark alone when it has none | left-mid | left-mid |
 | `timeout` | a wait ran out | round amber dots | right-mid | top-mid |
 | `refused`, `declined` | a person or a service said no | thin red dashes | right-mid | top-mid |
 | `parallel` | one of the branches that run at once | solid, neutral, from a fork bar | bottom-mid | top-mid |
-| `case` | one case of a switch | solid, neutral, from the switch's hollow split bar; the case the run took bold, its words after a check (`CHECK_MARK`) | bottom-mid | top-mid |
+| `case` | one case of a switch | solid, neutral, from the switch's hollow split bar; the case the run took bold, its words after a check (`EdgeMark` `check`: the Heroicons check icon) | bottom-mid | top-mid |
 | `default` | the switch's case when none matches (its port's `isDefault`) | grey dots, the rightmost column | bottom-mid | top-mid |
 
 Left out, the kind is read from the edge (`edgeKindOf`): `variant: "back"` is `loop`, `variant: "fallback"` is `timeout`, a decision's first port `yes` and its others `no`, out of a switch `case` (its `isDefault` port `default`), two or more plain edges out of a step that is not a decision `parallel`, anything else `ok`; so a graph written before kinds keeps working and gains the looks. The run still shows over the kind: an edge into the running step flows blue (info), one into a waiting step is still amber, one the run has not reached or did not take fades in its own kind's look. The words of an edge are a pill in the tone of its kind (`yes` success, `loop` accent, `timeout` warning, `refused` and `declined` danger), quiet while the run has not reached it. On the spine a port's label stands on its edge, never as a pill inside the card.
@@ -219,7 +225,7 @@ The default (`layout: "spine"`, `layoutSpine` in `spine.ts`, its numbers `SPINE`
 1. **The spine is one straight column.** The longest path from the start to an end along `ok`, `yes` and `parallel` edges stands in one column, every node on it centred on one x (of equal paths, the middle one). Side roads stand in columns to its right, at `x = spine + lane * (NODE_WIDTH + columnGap)` (`COLUMN_PITCH`, 360); a road keeps its column down to where it meets the spine again, and the next free column to the right is taken when one is held. The branches of a parallel fork split evenly round their fork, `lane = i - (n - 1) / 2`, and so do several starts that all lead into one step. One layer is one row: its nodes share one centre y, `rowGap` (72) apart, more when a gap carries several runs.
 2. **Edges attach only at the middles of the sides, with the fewest bends.** A node has four ports: IN at the top-mid (a forward edge) and the left-mid (a loop); OUT at the bottom-mid (the main road), the right-mid (a side road) and the left-mid (a loop). A main road in one column is straight (0 bends). A side road (`no`, `timeout`, `refused`, `declined`) leaves the right-mid, runs across its own row to the target's column and drops into its top-mid (1 bend); where a node or a frame stands in that way it steps out, drops to the gap above the target and runs across there. A road that meets the spine again drops from its bottom-mid to the gap above its target and runs across (1 bend). A loop leaves the left-mid, runs out to a lane on the left of every node it passes, up, and into its target's left-mid (a U, 2 bends); loops that cross one span take lanes `edgeSpacing` (14) apart, the shorter inside. A fork's branches leave a bar under the fork and drop straight into their targets (0 bends each). Every horizontal run lies in the gap between two rows or on its source's own row, never across a node; runs that share a gap stand `edgeSpacing` apart.
 3. **One drawn segment per port.** Two forward edges into one node meet at a merge point, a dot in the gap right above its centre: the edge already in its column runs straight through and carries the one arrow into the top-mid, the other ends at the dot. Three or more (and the branches of a parallel join) drop straight down their own columns, whatever their layer, into a merge bar in the gap right above the target, spanning its leftmost to its rightmost source column and the target's own (centred on the target when the sources stand round it; never a stub out to where no edge drops); each keeps its kind's look on its own drop, and the bar and its one arrow from the middle into the top-mid are neutral (`Bar`, a node of type `bar`, never pressed). A source whose column is blocked below (a spine step with a side road into the bar) steps out of its right-mid to the first free column and drops there. Loops into one node gather in its left lane into one stroke into its left-mid: the longest carries the arrow, the others join it at a dot.
-4. **Shapes from kinds.** A step with no `shape` takes its kind's (`shapeOf`): an action a rounded card; an if (a `condition` with two outputs) a diamond, yes out of its bottom vertex and no out of its right one; a switch (`switch`, or a `condition` with three or more outputs) a flat hexagon with its `count` as a badge (the app's words, "3 ways"), one exit at its bottom-mid into a thin hollow split bar, each case dropping straight down its own column in the order given with its words on its drop, the default rightmost; a wait a pill with a clock when it has no icon of its own; an end a stadium; a `parallel` step a square-cornered rectangle with solid fork and join bars; a `call` (a step that runs another workflow) a hexagon with a dashed outline; a loop the dashed frame. Every shape keeps its ports at the middles of its box's sides. The `layered` layout draws a card unless the shape is named.
+4. **Shapes from kinds.** A step with no `shape` takes its kind's (`shapeOf`): an action a rounded card; an if (a `condition` with two outputs) a diamond, yes out of its bottom vertex and no out of its right one; a switch (`switch`, or a `condition` with three or more outputs) a flat hexagon with its `count` as a badge (the app's words, "3 ways"), one exit at its bottom-mid into a thin hollow split bar, each case dropping straight down its own column in the order given with its words on its drop, the default rightmost; a wait a pill with a clock when it has no icon of its own; an end the end dot (below); a `parallel` step a square-cornered rectangle with solid fork and join bars; a `call` (a step that runs another workflow) a hexagon with a dashed outline; a loop the dashed frame. Every shape keeps its ports at the middles of its box's sides. The `layered` layout draws a card unless the shape is named.
 5. **Frames.** A loop or a group is a frame round its children's box, its loops' lanes and their words, with its header (`description`, "up to 3 rounds") above its first row and its foot below its last; a step that follows the frame stands below it, and a node outside it never stands in its columns. An edge into the frame enters its top over its first step's column; an edge out of it leaves its bottom over its last step's column.
 6. **Words beside the first segment, never on a bend.** Right of a line that leaves downwards, above one that leaves sideways (after the drop of a sibling that shares the run); a first segment too short for them hands them to the next. A fork's branch and a switch's case carry theirs on their own drop from the bar. A loop's words stand left of its lane.
 
@@ -270,21 +276,27 @@ Read-only by default. `editable` lets a person drag the nodes; ELK gives the fir
 `StepCard` (0.64.2, the owner's node design 2026-11-27) is the card of one plain step of a workflow graph (a trigger, an action, an AI step, an approval, code), for a canvas that draws its own nodes (an app's
 `steps` graph): the canvas keeps the border, the selection, the run status on the border and the handles; the card draws everything inside. A control step of a step graph is no card: it is a step shape or the loop node (the next section).
 
-- **One size** (0.64.7, the approved canvas). Every card is `STEP_CARD.width` (196) wide and `STEP_CARD.height` (96) tall, the start node too; a control
-  step is its 56px head (`STEP_CARD.head`: the 40 round tile every card keeps, 8 above and below) plus one 32px row per way out (`stepCardHeight(rows)`: a switch of three is 152), never under 96.
-- **Content.** The head is the kind's tile beside a small muted kind line (`kindLabel`, the app's words: "Hành động", "AI", "Chờ sự kiện", "Kết thúc")
-  over the name; one muted line under the head says what the step does (`subtitle`). A control step's head is its name over its subtitle ("Rẽ nhánh · 3
-  đường") with no kind line.
+- **Size from its words** (owner 2026-12-02). Every card is `STEP_CARD.width` (196) wide and never under `STEP_CARD.height` (96), the start node too; it is
+  as tall as the lines its words really take, so the layout never overlaps a card and no empty space stands under a one-line name. The canvas sizes the
+  frame and lays the graph out with `stepCardHeight(rows, triggers, props)` (the card's own `title`, `subtitle`, `kindLabel`, `mode`, `modeLabels`;
+  `stepCardLines` measures them in the page's font): a plain card is its head (8 above, the 40 tile beside the kind line and the name, 8 below), then
+  the description's lines and the mode badge's line, each after 4px; a control step is its 56px head (`STEP_CARD.head`) plus one 32px row per way out
+  (a switch of three is 152); the start card its head plus its trigger rows and 8px. `FlowGraph` sizes its cards the same way (`cardHeight`).
+- **Content.** The head is the kind's tile beside a small muted kind line (`kindLabel`, the app's words: "Hành động", "AI", "Chờ sự kiện") over the
+  name, in the medium weight (`label.item`) on up to TWO lines; under the head the description (`subtitle`, what the step does) in the secondary ink at
+  the caption size, up to TWO lines; an ellipsis only past two lines, the whole words in the tooltip. A control step's head is its name over its
+  subtitle ("Rẽ nhánh · 3 đường"), one line each, with no kind line. An end is no card: it is the end dot (`StepShape shape="end"`, FlowGraph's end).
 - **Start node.** `kind: "trigger"` is a card like any other (no ring of its own; the canvas's selection ring is every card's): its bolt on the
   neutral tile, and its `triggers` (`StepCardTrigger`: words, an optional glyph and an optional `tag`) as equal 32px rows with the seam above each, the glyph on a 24 round
   tile, the `tag` (the manual row's "Mặc định") a soft neutral chip on the right; `addTrigger` adds the last row (a dashed round tile with a plus, the words in the
   secondary ink, the whole row a button). `stepCardHeight(0, triggers)` sizes the card, the add row counted.
 - **Kind.** `kind` is `trigger`, `action`, `ai`, `wait`, `branch`, `approval`, `code`, `end`, `loop`, `parallel` or `join`: its glyph
   (`STEP_CARD_GLYPHS`, or the app's `icon`) on the neutral tile (`STEP_CARD_KIND_TONE`: `neutral` for every kind, owner 2026-12-01 "chốt 1 màu
-  thôi"; a kind is its glyph and kind line, never a colour), the name on one line, a muted `subtitle`.
+  thôi"; a kind is its glyph and kind line, never a colour).
 - **Run state** (`activity`, `StepCardActivity` = `TileActivity`). Colour on a step graph is the run's STATE only: given, the tile takes the state's
-  soft pair and motion (`IconTile activity`: `running` info with its ring, `needsYou` warning, `ask` pink, `pending`, `expired`, `stopped` and
-  `idle` neutral, `done` success, `error` danger); left out (a definition graph, a step the run has not reached), the tile is neutral.
+  soft pair (`IconTile activity`: `running` info, still, `needsYou` warning, `ask` pink, `pending`, `expired`, `stopped` and `idle` neutral, `done`
+  success, `error` danger); left out (a definition graph, a step the run has not reached), the tile is neutral. A running card's one motion is the
+  canvas's status chip glyph; the tile never turns (identity-mark "One motion per running thing").
   `FlowStepCard.activity` passes it through `FlowGraph`.
 - **Mode badge**, bottom-right (in the head's corner on a control step): `auto` none, `ask` amber, `studio` purple (the graph's own
   `--starci-graph-studio*` pair: HeroUI has no purple), `manual` grey; the words are the app's `modeLabels`.
@@ -301,7 +313,7 @@ Read-only by default. `editable` lets a person drag the nodes; ELK gives the fir
   `points` (side midpoint to side midpoint), a hollow start dot (`WIRE.dot`) centred on the source's border, an open V (`WIRE.arrow`, stroke only, the
   wire's colour and width) whose point touches the target's border; `tone` sets only the dashes (`STEP_CARD_EDGE`: `main` solid, any other dashed); the colour is
   the line's, or the run's: `run` `taken` green, `untaken` dotted and faded; `road: "timeout"` (a wait's timeout, an until loop's exhausted way) dashed amber.
-  `label` is a case's or a branch's words beside the first segment (right of a drop, above a run across), bold after a check (`CHECK_MARK`) when taken;
+  `label` is a case's or a branch's words beside the first segment (right of a drop, above a run across), bold after the Heroicons check when taken;
   a row's wire and the main road take none. `WireLegend` (`items`: a tone and the app's word) is the
   small legend at the bottom right inside the frame, one colour, solid or dashed by the item's tone, two items ("nhánh chính" `main` solid, "nhánh
   khác" any other tone dashed), drawn only for a graph with a control step.
@@ -311,7 +323,7 @@ Read-only by default. `editable` lets a person drag the nodes; ELK gives the fir
 In `FlowGraph`, a node's `card` (`FlowStepCard`: `kind`, `activity`, `kindLabel`, `subtitle`, `triggers`, `mode`, `modeLabels`, `rows`) draws its inside
 as the same `StepCard`; a graph whose every node is a card is laid out as a step graph (`density: "steps"`).
 
-Stories `Graph/Step card (0.64.7)`: `Kinds`, `Branches`, `LoopAndParallel`, `Replay`, `InFlowGraph`, `CanvasCards`, `Wires`, `CanvasGraph`, `RunStates`,
+Stories `Graph/Step card (0.64.7)`: `Kinds`, `TextLines` (the two-line name and description, each frame sized by `stepCardHeight`), `Branches`, `LoopAndParallel`, `Replay`, `InFlowGraph`, `CanvasCards`, `Wires`, `CanvasGraph`, `RunStates`,
 `ConvergingGraph` (three ways converging on one step, a long edge, a back edge), `LayeredRoutes` (the raw `layoutLayered` run and its `findOverlaps`).
 
 ## Step shapes and the loop node
@@ -322,16 +334,18 @@ the layout stay the canvas's. Every word is the app's. Owner: `@starci/grammar s
 
 - **`StepShape`** (`shape`: `if`, `switch`, `parallel`, `wait`, `end`; its box `STEP_SHAPE[shape]`): an if a diamond (196 by 112) with its name and its
   condition inside; a switch a flat hexagon (196 by 80) with its count as a neutral badge (`count`, "3 ways"); a parallel a square-cornered rectangle
-  (196 by 72); a wait a pill (196 by 64) with a clock (or `icon`); an end a stadium (160 by 48, its outline a step heavier). `stepShapePorts(shape)` gives
-  the ports at the side middles with their points (`in` top-mid; `out` bottom-mid, every shape but an end; `side` right-mid, an if's no and a wait's
+  (196 by 72); a wait a pill (196 by 64) with a clock (or `icon`); an end the end dot (160 by 52, `STEP_END`: a filled dark dot of 10 inside a 32
+  ring of 2 in the foreground ink at the top-mid, its reason, `title` ("Xong", "Bị từ chối"), one muted caption line under it; no chip, no mode badge,
+  never a pill with words in it; selected, the ring is the accent). `stepShapePorts(shape)` gives
+  the ports at the side middles with their points (`in` top-mid, an end's at the top of its ring; `out` bottom-mid, every shape but an end; `side` right-mid, an if's no and a wait's
   timeout), the `LayoutPort`s `layoutLayered` takes (FIXED_POS); `renderPort(port)` puts the app's handle there.
 - **`StepBar`** (`look`: `split`, `fork`, `join`; `count`; its box `stepBarSize(look, count)`): a switch's split bar thin and hollow in the line colour, a
   parallel's fork and join bars solid; one drop per column, `STEP_BAR.pitch` (a card and the room between two columns) apart (`stepBarPorts`: `in` and
   `out:<i>`, a join `in:<i>` and `out`); a join's words (`label`, "join: wait for all") under its end.
-- **`LoopNode`**: a loop is ONE compact node (196 by 96, `LOOP_NODE`), never a block with its body and never a back edge (the owner: no step-by-step inside the node): the round 40 tile with the loop's glyph (`LOOP_GLYPHS`: a list with checks for `forEach`, the repeat arrows for `until`, or `icon`) on the
+- **`LoopNode`**: a loop is ONE compact node (196 by 96, `LOOP_NODE`), never a block with its body and never a back edge (the owner: no step-by-step inside the node): the round 40 tile, still even while it runs, with the loop's glyph (`LOOP_GLYPHS`: a list with checks for `forEach`, the repeat arrows for `until`, or `icon`) on the
   state's plate (`activity`), the name, one condition line (`line`: "For each service asked · 5 services", "Until the deposit is paid · every day") and a chevron
   that opens it. Its ways out are pills on its edges (`exits`): `next` at the bottom-mid down the main road, `exhausted` (an `until` only) at the right-mid
-  in the warning tone; the taken one bold after a check. Pressing it fires `onLoopOpen(stepId, round)`: the app opens the loop's body as a subgraph in place
+  in the warning tone; the taken one bold after the Heroicons check icon. Pressing it fires `onLoopOpen(stepId, round)`: the app opens the loop's body as a subgraph in place
   on the canvas, drawn with the same shapes (a loop inside it is again one compact node); the Grammar draws no popup.
 - **`RoundStrip`**: the rounds of a loop, the strip the app puts above the body's subgraph: one round 20 status tile per round (identity-mark (B), item
   size) numbered under it, the current round's number bold, the selected round outlined; a press selects a round (`onSelect`). Past `ROUND_STRIP_MAX` (9)

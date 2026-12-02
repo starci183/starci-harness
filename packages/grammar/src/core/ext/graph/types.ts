@@ -37,11 +37,12 @@ export type FlowKind = "event" | "action" | "condition" | "switch" | "ask" | "wa
 /**
  * The outline of a node. `card` a rounded rectangle (an action, the default); `diamond` a decision (an if: its label inside, yes out of the bottom vertex,
  * no out of the right one); `hexagon` a flat hexagon (a switch: its count badge, one exit into a hollow split bar); `pill` round-ended (a wait, with a clock
- * when it has no icon of its own); `stadium` round-ended (an end); `rect` a square-cornered rectangle (a parallel step, with solid fork and join bars);
+ * when it has no icon of its own); `end` a state machine's final state (a filled dark dot in a ring, its reason as small words beside or
+ * under it; every end step takes it, in every layout); `rect` a square-cornered rectangle (a parallel step, with solid fork and join bars);
  * `call` a hexagon with a dashed outline (a step that runs another workflow). The spine layout reads the shape from the kind when it is left out; ports
  * stay at the midpoints of the shape's box.
  */
-export type FlowShape = "card" | "diamond" | "hexagon" | "pill" | "stadium" | "rect" | "call"
+export type FlowShape = "card" | "diamond" | "hexagon" | "pill" | "end" | "rect" | "call"
 
 /** A named output of a step, e.g. "Yes" and "No" on a condition. An edge leaves from it by `sourcePort` (its id). `tone: "danger"` is an error output. */
 export interface FlowPort {
@@ -156,7 +157,7 @@ export type GraphEdgeVariant = "taken" | "fallback" | "skipped" | "back"
  * - `ok`: the plain next step (solid, neutral). Leaves by the bottom-mid of its source, enters the top-mid of its target.
  * - `yes`: the main answer of a decision (solid success green, stronger). Bottom-mid out, straight down the column.
  * - `no`: the other answer of a decision (dotted grey). Right-mid out, into a column on the right.
- * - `loop`: returns to an earlier step (dashed accent, a "↻" before its words). Left-mid out, up a lane on the left, into left-mid.
+ * - `loop`: returns to an earlier step (dashed accent, the Heroicons arrow-path before its words). Left-mid out, up a lane on the left, into left-mid.
  * - `timeout`: the road taken when a wait runs out (round amber dots). Right-mid out.
  * - `refused`, `declined`: a person or a service said no (thin red dashes). Right-mid out.
  * - `parallel`: one of the branches that run at the same time (solid neutral, from a fork bar to a join bar).

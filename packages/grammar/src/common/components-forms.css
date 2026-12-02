@@ -648,7 +648,7 @@
      * A DISABLED BUTTON IS NEUTRAL (0.42.0), whatever its variant, Button and IconButton alike. The vendor only dims a disabled button to
      * `--disabled-opacity`, so a disabled primary read as a pink accent wash and a disabled destructive as a pale red: a colour that still says "act".
      * Disabled now draws HeroUI's disabled pair at full opacity: a neutral fill (the foreground at 6% over the surface) and neutral words (the foreground
-     * at 40%), with no hover or press change. A `border` button keeps no fill (its outline keeps its neutral edge). A pending or loading button is not disabled here: it keeps its look under its spinner or skeleton. `disabledReason`
+     * at 40%), with no hover or press change. A `border` button keeps its white ground (its outline keeps its neutral edge). A pending or loading button is not disabled here: it keeps its look under its spinner or skeleton. `disabledReason`
      * is untouched: its trigger wraps the control.
      */
     :is(.starci-core-button, .starci-core-icon-button):is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-action-pending="true"], [data-loading="true"]) {
@@ -660,7 +660,16 @@
     }
 
     :is(.starci-core-button, .starci-core-icon-button).button--outline:is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-action-pending="true"], [data-loading="true"]) {
-        --button-bg: transparent;
+        --button-bg: var(--surface);
+    }
+
+    /*
+     * THE BORDER BUTTON STANDS ON WHITE (owner 2026-12-02): the `border` look (Button and IconButton) is its 1px edge on the surface ground, never a grey
+     * fill and never the ground behind it showing through; a header's actions read as one red primary and white bordered buttons beside it. Hover and
+     * press keep the vendor's soft neutral. A button on a band ground (`ground`) keeps its own transparent look.
+     */
+    :is(.starci-core-button, .starci-core-icon-button).button--outline:not([data-grammar-button-ground]) {
+        --button-bg: var(--surface);
     }
 
     /* An unselected radio or checkbox draws its own ring in the muted foreground (U2-G6). The vendor control paints only the field border and

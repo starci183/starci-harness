@@ -99,8 +99,8 @@ export const RoadmapAllLines: Story = {
 };
 
 /**
- * How a line's ends are read: an undirected link has no head (`a`–`b`), a directed one a head at `to` (`c`→`d`), a pair given both ways and both
- * directed a head at each end (`e`↔`f`), and a pair given once directed and once not one head only (`g`→`h`).
+ * How a line's ends are read: an undirected link has no head (`a`–`b`), a directed one a head at `to` (from `c` to `d`), a pair given both ways and both
+ * directed a head at each end (`e` and `f`), and a pair given once directed and once not one head only (from `g` to `h`).
  */
 export const LinkEnds: Story = {
   render: () => (

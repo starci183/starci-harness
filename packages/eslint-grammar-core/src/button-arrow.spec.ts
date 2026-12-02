@@ -38,7 +38,7 @@ test("FE_BUTTON_ARROW: a typed or passed arrow, or endArrow with a start mark, i
 })
 
 
-test("FE_NO_TYPED_ARROW: an arrow character in any rendered text is red; direction is a Grammar icon", () => {
+test("FE_NO_TYPED_ARROW: an arrow or a check or cross character in any rendered text is red; direction and marks are Grammar icons", () => {
   slotTester().run("no-typed-arrow", noTypedArrow, {
     valid: [
       { filename: BLOCK, code: IMPORT + "export const A = () => <Button href=\"/runs\" endArrow>Xem lượt</Button>" },
@@ -54,6 +54,8 @@ test("FE_NO_TYPED_ARROW: an arrow character in any rendered text is red; directi
       { filename: BLOCK, code: IMPORT + "export const A = () => <>{ok ? \"Lên ↑\" : \"Xuống ↓\"}</>", errors: [{ messageId: "typed" }, { messageId: "typed" }] },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Section title=\"Bước 1 ⇒ Bước 2\" aria-label=\"Mở ➜\" />", errors: [{ messageId: "typed" }, { messageId: "typed" }] },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Text>{`Tiếp ⟶`}</Text>", errors: [{ messageId: "typed" }] },
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Text>{done ? \"✓ Xong\" : \"✗ Lỗi\"}</Text>", errors: [{ messageId: "typed" }, { messageId: "typed" }] },
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Badge label=\"✔ Đã duyệt\" />", errors: [{ messageId: "typed" }] },
     ],
   })
 })

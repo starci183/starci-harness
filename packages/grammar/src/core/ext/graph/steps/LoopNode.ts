@@ -4,7 +4,7 @@ import { createElement as h, type ReactElement, type ReactNode } from "react"
 import { Icon, IconTile, Text, type IconSource } from "../../../index.js"
 import { glyphSource } from "../../../leaf/Icon/glyphs.js"
 import type { LayoutPort } from "../layout.js"
-import { CHECK_MARK } from "../model.js"
+import { HeroCheck } from "../../../leaf/Icon/heroicons.js"
 import { STEP_CARD, STEP_CARD_GLYPHS, type StepCardActivity } from "../StepCard.js"
 import { modeBadge, stateChip, stepStateTone, waitingLine, type StepRunStatus, type StepSetupSlots } from "./state.js"
 
@@ -132,7 +132,8 @@ export const LoopNode = (props: LoopNodeProps): ReactElement => {
             h(
                 "span",
                 { key: exit.id, className: "starci-loop-node-exit starci-type-caption", "data-exit": exit.id, "data-taken": exit.taken === true ? "true" : undefined },
-                exit.taken === true ? `${CHECK_MARK} ${exit.label}` : exit.label,
+                exit.taken === true ? h("span", { className: "starci-loop-node-exit-check", "aria-hidden": true }, h(Icon, { source: HeroCheck, usage: "text" })) : null,
+                exit.label,
             ),
         ),
         renderPort === undefined ? null : loopNodePorts(variant).map((port) => h("span", { key: port.id, className: "starci-step-shape-port", style: { insetInlineStart: port.at?.x, insetBlockStart: port.at?.y } }, renderPort(port))),

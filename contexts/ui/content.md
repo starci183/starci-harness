@@ -37,8 +37,9 @@ Write the right column the first time. When the reader needs the raw fact (to se
 | A notification | "Cell `crm.lead.create` succeeded (payload 2.1 KB)" | "Có khách mới: anh Minh để lại số điện thoại trên Facebook" |
 | A settings page | "Provider: zalo_oa · Kind: webhook · Token: Bearer eyJ…" | "Zalo của cửa hàng: đã kết nối (Hoa Mộc Spa)" with "Kết nối lại" and "Ngắt kết nối"; the account's details in "Chi tiết kỹ thuật" |
 
-**No typed arrows** ("Không dùng ký tự mũi tên gõ tay; hướng đi là icon của Grammar"): a direction or a change ("from → to", "Bước 1 → Bước 2",
-"Xem thêm →") is never an arrow character in the copy; it is the Grammar's arrow icon, `Link`'s arrow or `Button endArrow` (lint
+**No typed arrows or marks** ("Không dùng ký tự mũi tên gõ tay; hướng đi là icon của Grammar"): a direction or a change ("from → to", "Bước 1 → Bước 2",
+"Xem thêm →") is never an arrow character in the copy; it is the Grammar's arrow icon, `Link`'s arrow or `Button endArrow`. A check or a cross ("✓ Xong",
+"✗ Lỗi") is never a character either: it is the Grammar's status mark (`InlineStatus`) or the Heroicons check or x (lint
 `starci-grammar/no-typed-arrow`, [components/button.md](components/button.md)).
 
 An internal id never names a thing on screen (a uuid, a PSID, a file key, a numeric run id as a title): the thing's own business name does.

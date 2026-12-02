@@ -44,6 +44,8 @@ export interface ResolvedEdge {
     readonly kind: GraphEdgeKind
     /** The words on the line: its own label (a decision's port label too), and the skipped words of an untaken branch. */
     readonly pill: string | undefined
+    /** The glyph before the words (`EdgeMark`): a loop's arrow-path, the check of the case a run took; drawn as an icon, never a character. */
+    readonly mark?: EdgeMark | undefined
     /** Whether its ends are cards or diamonds, which have an entry port and a default exit port (a container has neither). */
     readonly sourceIsCard: boolean
     readonly targetIsCard: boolean
@@ -82,10 +84,10 @@ export const mergeParallel = (items: readonly ResolvedEdge[], skippedLabel?: str
         const allNamed = group.every((item) => item.words !== undefined)
         const words = allNamed && names.length <= MERGED_WORDS ? names.join(" \u00b7 ") : undefined
         const branchSkipped = group.every((item) => item.branchSkipped)
-        const marks = first.kind === "loop" ? [LOOP_MARK] : []
+        const mark: EdgeMark | undefined = first.kind === "loop" ? "loop" : undefined
         const parts = [words, branchSkipped ? skippedLabel : undefined].filter((part): part is string => part !== undefined && part !== "")
-        const pill = marks.length > 0 ? [...marks, ...parts].join(" ") : parts.length === 0 ? undefined : parts.join(" \u00b7 ")
-        return { ...strongest, id: first.id, kind: first.kind, port: first.port, branchSkipped, pill, words, mayBeSkipped: group.some((item) => item.mayBeSkipped === true), merged: group.map((item) => item.id) }
+        const pill = parts.length === 0 ? (mark === undefined ? undefined : "") : parts.join(" \u00b7 ")
+        return { ...strongest, id: first.id, kind: first.kind, port: first.port, branchSkipped, pill, mark, words, mayBeSkipped: group.some((item) => item.mayBeSkipped === true), merged: group.map((item) => item.id) }
     })
 }
 
@@ -102,33 +104,47 @@ export interface FlowModel {
     readonly edges: readonly ResolvedEdge[]
 }
 
+/**
+ * The box of an end (the end dot, `FlowShape` `end`) by direction: top-down the 32 ring at its top-mid with its reason under it (160 by 52, entered at
+ * the ring's top); across the ring at its start with its reason after it (160 by 32, entered at the ring's start). Its ports stand at the side middles.
+ */
+export const FLOW_END: Readonly<Record<GraphDirection, { readonly width: number; readonly height: number }>> = {
+    TB: { width: 160, height: 52 },
+    LR: { width: 160, height: 32 },
+}
+
 export const isDiamond = (node: FlowNode): boolean => node.shape === "diamond" && node.container === undefined
 
 const isBranch = (node: FlowNode): boolean => node.kind === "condition" || node.kind === "switch" || isDiamond(node)
 
 /**
- * The outline a node is drawn in. A shape the app names wins (and a container is its frame). In the spine layout a node with no shape takes its kind's: a
- * `condition` is a `diamond` (an if) or, with three or more outputs, a `hexagon` (a switch); a `switch` a `hexagon`, a `wait` a `pill`, an `end` a
- * `stadium`, a `parallel` step a `rect`, a `call` the dashed `call` hexagon, anything else a `card`. The layered layout draws a card unless told.
+ * The outline a node is drawn in. An end step is always the end dot (`FLOW_END`); a shape the app names wins (and a container is its frame). In the spine layout a node with no shape takes its kind's: a
+ * `condition` is a `diamond` (an if) or, with three or more outputs, a `hexagon` (a switch); a `switch` a `hexagon`, a `wait` a `pill`, a `parallel`
+ * step a `rect`, a `call` the dashed `call` hexagon, anything else a `card`. The layered layout draws a card unless told.
  */
 export const shapeOf = (node: FlowNode, layout: FlowLayoutMode, outputs = node.outputs?.length ?? 0): FlowShape => {
-    if (node.container !== undefined || node.card !== undefined) return "card"
+    if (node.container !== undefined) return "card"
+    // Every end step is the end dot (owner 2026-12-02), in every layout, a card's end too: never a pill or a card that says "end".
+    if (node.shape === "end" || normalizeKind(node.kind) === "end" || node.card?.kind === "end") return "end"
+    if (node.card !== undefined) return "card"
     if (node.shape !== undefined || layout !== "spine") return node.shape ?? "card"
     const kind = normalizeKind(node.kind)
     if (kind === "condition") return outputs >= 3 ? "hexagon" : "diamond"
     if (kind === "switch") return "hexagon"
     if (kind === "wait") return "pill"
-    if (kind === "end") return "stadium"
     if (kind === "parallel") return "rect"
     if (kind === "call") return "call"
     return "card"
 }
 
-/** The mark the case a run took carries before its words. */
-export const CHECK_MARK = "\u2713"
+/**
+ * The glyph an edge's words carry before them, drawn as a Heroicons outline icon (never a typed character): `loop` the arrow-path of a loop's edge (the
+ * glyph alone when it has no words), `check` the check of the case a run took.
+ */
+export type EdgeMark = "loop" | "check"
 
-/** The mark a loop's edge carries before its words. */
-export const LOOP_MARK = "\u21bb"
+/** The room the layout keeps before an edge's words for its mark's 16px icon and its gap, as blank text of the same width (an em and an en space). */
+const MARK_ROOM = "\u2003\u2002"
 
 /** The kinds that run on down a column (out of the bottom-mid); every other forward kind turns to the side (out of the right-mid). */
 export const MAIN_KINDS: ReadonlySet<GraphEdgeKind> = new Set<GraphEdgeKind>(["ok", "yes", "parallel", "case", "default"])
@@ -210,8 +226,12 @@ export const cardWidth = (portCount: number, direction: GraphDirection): number 
 export const cardHeight = (node: FlowNode, portCount: number, direction: GraphDirection): number => {
     let height = FLOW_NODE_HEIGHT + (node.chips !== undefined && node.chips.length > 0 ? CHIP_ROW : 0) + (node.agent !== undefined || node.agentName !== undefined ? AGENT_ROW : 0)
     if (portCount > 0) height = direction === "TB" ? height + PORT_ROW_TB : Math.max(height, portCount * PORT_PITCH_LR + 16)
-    // a step card is its head and its rows (`stepCardHeight`)
-    return node.card === undefined ? height : Math.max(height, stepCardHeight(node.card.rows?.length ?? 0))
+    // a step card is as tall as its words (its name's and its description's real lines), its rows or its trigger rows (`stepCardHeight`)
+    if (node.card === undefined) return height
+    const { card } = node
+    const subtitle = card.subtitle ?? (normalizeStatus(node.status) === "error" ? node.errorReason : undefined) ?? node.description
+    const text = { title: node.label, ...(subtitle === undefined ? {} : { subtitle }), ...(card.kindLabel === undefined ? {} : { kindLabel: card.kindLabel }), ...(card.mode === undefined ? {} : { mode: card.mode }), ...(card.modeLabels === undefined ? {} : { modeLabels: card.modeLabels }) }
+    return Math.max(height, stepCardHeight(card.rows?.length ?? 0, card.triggers?.length ?? 0, text))
 }
 
 /** The room a frame keeps round its children: its header on top and its note at the bottom. An exit has no pill: its words are the label of its edge, outside the frame. */
@@ -317,9 +337,11 @@ export const resolveFlow = (nodes: readonly FlowNode[], edges: readonly GraphEdg
         if (spine) {
             if (node.container !== undefined) return { id: node.id, ...containerMinimum(node, "TB", false), insets: containerInsets(node, false), ...place }
             if (shapes.get(node.id) === "diamond") return { id: node.id, width: DIAMOND_WIDTH, height: DIAMOND_HEIGHT, ...place }
+            if (shapes.get(node.id) === "end") return { id: node.id, ...FLOW_END.TB, ...place }
             return { id: node.id, width: NODE_WIDTH, height: cardHeight(node, 0, "TB"), ...place }
         }
         if (node.container !== undefined) return { id: node.id, ...containerMinimum(node, direction, backIn.has(node.id)), insets: containerInsets(node, backIn.has(node.id)), ports: own.map((port, index) => ({ id: port.id, side: port.side, ...(direction === "LR" ? { at: { x: 0, y: CONTAINER_HEAD + 4 + index * EXIT_PITCH + EXIT_PITCH / 3 } } : {}) })), ...place }
+        if (shapes.get(node.id) === "end") return { id: node.id, ...FLOW_END[direction], ports: layeredPorts(FLOW_END[direction].width, FLOW_END[direction].height, direction), ...place }
         if (isDiamond(node)) return { id: node.id, width: DIAMOND_WIDTH, height: DIAMOND_HEIGHT, ports: layeredPorts(DIAMOND_WIDTH, DIAMOND_HEIGHT, direction, own, true), ...place }
         const width = cardWidth(own.length, direction)
         const height = cardHeight(node, own.length, direction)
@@ -358,21 +380,21 @@ export const resolveFlow = (nodes: readonly FlowNode[], edges: readonly GraphEdg
         // A loop's edge always says it loops: the mark before its words, or the mark alone.
         const style = edgeStyleOf(variant, statuses.get(edge.source), statuses.get(edge.target), hasRun)
         // The case of a switch the run took carries the check before its words.
-        const marks = kind === "loop" ? [LOOP_MARK] : (kind === "case" || kind === "default") && style === "taken" ? [CHECK_MARK] : []
-        const pill = marks.length > 0 ? [...marks, ...words].join(" ") : words.length === 0 ? undefined : words.join(" \u00b7 ")
-        items.push({ id, edge, style, port, branchSkipped, kind, pill, sourceIsCard: source?.container === undefined, targetIsCard: byId.get(edge.target)?.container === undefined, words: named, mayBeSkipped: sourceIsBranch && !rowEdge && skippedLabel !== undefined })
+        const mark: EdgeMark | undefined = kind === "loop" ? "loop" : (kind === "case" || kind === "default") && style === "taken" ? "check" : undefined
+        const pill = words.length === 0 ? (mark === undefined ? undefined : "") : words.join(mark === undefined ? " \u00b7 " : " ")
+        items.push({ id, edge, style, port, branchSkipped, kind, pill, mark, sourceIsCard: source?.container === undefined, targetIsCard: byId.get(edge.target)?.container === undefined, words: named, mayBeSkipped: sourceIsBranch && !rowEdge && skippedLabel !== undefined })
     }
     const resolved: ResolvedEdge[] = spine ? items : mergeParallel(items, skippedLabel)
     /** The words the layered layout reserves room for: the structure's own (the loop mark, the case check, the skipped words a branch may get), never the run's, so a run update never moves the graph. */
     const reserved = (item: ResolvedEdge): string | undefined => {
-        const marks = item.kind === "loop" ? [LOOP_MARK] : item.kind === "case" || item.kind === "default" ? [CHECK_MARK] : []
+        const marked = item.kind === "loop" || item.kind === "case" || item.kind === "default"
         const words = [item.words, item.mayBeSkipped ? skippedLabel : undefined].filter((part): part is string => part !== undefined && part !== "")
-        if (words.length === 0 && marks.length === 0) return undefined
-        return marks.length > 0 ? [...marks, ...words].join(" ") : words.join(" \u00b7 ")
+        if (words.length === 0 && !marked) return undefined
+        return marked ? `${MARK_ROOM}${words.join(" ")}` : words.join(" \u00b7 ")
     }
     const isBack = (item: ResolvedEdge): boolean => item.edge.variant === "back" || item.kind === "loop"
     const links = resolved.map((item) => {
-        const label = spine ? item.pill : reserved(item)
+        const label = spine ? (item.mark === undefined ? item.pill : `${MARK_ROOM}${item.pill ?? ""}`) : reserved(item)
         return {
             id: item.id,
             source: item.edge.source,

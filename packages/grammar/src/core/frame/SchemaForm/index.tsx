@@ -7,6 +7,7 @@ import { Textarea } from "../../branch/Textarea/index.js"
 import { FileDropzone } from "../../branch/FileDropzone/index.js"
 import { Button } from "../../leaf/Button/index.js"
 import { Icon } from "../../leaf/Icon/index.js"
+import { HeroCheck } from "../../leaf/Icon/heroicons.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { Meter } from "../../leaf/Meter/index.js"
 import { NumberField } from "../../leaf/NumberField/index.js"
@@ -302,7 +303,8 @@ const ReadValue = ({ path, field, ctx }: { readonly path: SchemaFormPath; readon
         )
     }
     if (kind === "image" || kind === "file") return <span className="starci-core-schema-read-text">{isBlank(value) ? labels.empty : textOf(value)}</span>
-    if (kind === "boolean") return <span className="starci-core-schema-read-text">{value === true ? "✓" : labels.empty}</span>
+    // A yes is the Heroicons check, named by the field's own title (never a typed check mark); a no reads as the empty word.
+    if (kind === "boolean") return <span className="starci-core-schema-read-text">{value === true ? <Icon source={HeroCheck} usage="text" ariaLabel={field.title ?? path} /> : labels.empty}</span>
     const text = kind === "choice" ? choiceLabel(field, value) : textOf(value)
     return <span className="starci-core-schema-read-text" data-grammar-schema-empty={isBlank(value) ? "true" : undefined}>{isBlank(value) ? labels.empty : field.unit === undefined || kind !== "number" ? text : `${text} ${field.unit}`}</span>
 }

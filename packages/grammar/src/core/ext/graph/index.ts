@@ -13,17 +13,20 @@ export {
     STEP_CARD_ROW_TONES,
     StepCard,
     stepCardHeight,
+    stepCardLines,
     type StepCardActivity,
     type StepCardKind,
+    type StepCardLines,
     type StepCardMode,
     type StepCardModeLabels,
     type StepCardProps,
     type StepCardRow,
     type StepCardRowState,
     type StepCardRowTone,
+    type StepCardText,
     type StepCardTrigger,
 } from "./StepCard.js"
-export { STEP_SHAPE, STEP_SHAPES, STEP_SHAPE_PORT, StepShape, stepShapePorts, type StepShapeKind, type StepShapePort, type StepShapePortId, type StepShapeProps } from "./steps/StepShape.js"
+export { STEP_END, STEP_SHAPE, STEP_SHAPES, STEP_SHAPE_PORT, StepShape, stepShapePorts, type StepShapeKind, type StepShapePort, type StepShapePortId, type StepShapeProps } from "./steps/StepShape.js"
 export { STEP_BAR, StepBar, stepBarPorts, stepBarSize, type StepBarLook, type StepBarPort, type StepBarProps } from "./steps/StepBar.js"
 export { LOOP_GLYPHS, LOOP_NODE, LoopNode, loopNodePorts, type LoopExit, type LoopNodeProps, type LoopVariant } from "./steps/LoopNode.js"
 export { ROUND_STRIP_MAX, RoundStrip, roundStripItems, type LoopRound, type RoundStripProps, type RoundStripWords } from "./steps/RoundStrip.js"
@@ -61,8 +64,8 @@ export {
 } from "./layout.js"
 export { KIND_TONES, STATUS_TONE, edgeClassName, edgeKindClassName, edgeStyleOf, findConcurrentRunning, isEdgeAnimated, kindTone, nodeAriaLabel, nodeClassName, normalizeKind, normalizeStatus, statusTone, tileTone } from "./shared/status.js"
 export type { EdgeStyle, StepKind } from "./shared/status.js"
-export { CHECK_MARK, LOOP_MARK, MAIN_KINDS, NOTE_CHARS, cardHeight, mergeParallel, edgeKindOf, isDiamond, shapeOf, portSide, resolveFlow } from "./model.js"
-export type { FlowLayoutMode, FlowModel, ResolvedEdge, ResolvedPort } from "./model.js"
+export { FLOW_END, MAIN_KINDS, NOTE_CHARS, cardHeight, mergeParallel, edgeKindOf, isDiamond, shapeOf, portSide, resolveFlow } from "./model.js"
+export type { EdgeMark, FlowLayoutMode, FlowModel, ResolvedEdge, ResolvedPort } from "./model.js"
 export { BAR_THICKNESS, buildBarNodes, buildEntityNodes, buildFlowEdges, buildFlowNodes, buildSchemaEdges, entityHeight, schemaSizes, structureKey, visibleFields } from "./build.js"
 export type { BarNodeData, BarRfNode, EntityNodeData, EntityRfNode, FlowNodeData, FlowRfNode, StepEdgeData } from "./build.js"
 export { FLOW_STATUSES, GRAPH_EDGE_KINDS } from "./types.js"

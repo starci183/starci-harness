@@ -97,7 +97,7 @@ export const PanesLikeAPage: Story = {
           </G.PaneSection>
         </G.Pane>
         <G.Pane area="aside" label="Agent" content="full" scroll>
-          <G.PaneSection><G.Text>Sales AI · Mở Agent →</G.Text></G.PaneSection>
+          <G.PaneSection><G.Text>Sales AI · Mở Agent</G.Text></G.PaneSection>
         </G.Pane>
       </G.PaneGrid>
     </G.Page>

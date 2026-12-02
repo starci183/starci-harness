@@ -511,7 +511,14 @@
      * inset. The band ends in its own full-width bottom border; page tabs stand on it with no inset below (it is the line under
      * them), and without tabs the body keeps the region step above it. The content below starts one region step after the band.
      */
+    /*
+     * THE HEADER STACKS UNDER THE APP BAR (owner 2026-12-02): the band is its own stacking context (`isolation`), so nothing inside it (an action's
+     * positioned, isolated button, a tooltip trigger, the tabs' indicator) paints outside it: a band that scrolls passes whole UNDER a sticky app bar
+     * or shell header, its actions with it. The sticky band (a Page's) stands at its own level (`z-index: 3`, the scroll law below), under the bar's
+     * `--starci-core-top-bar-z`; the page body is isolated too, so no part of the content rises over the band or the bar.
+     */
     .starci-core-page-header {
+        isolation: isolate;
         display: flex;
         min-width: 0;
         flex-direction: column;
@@ -3663,6 +3670,10 @@
         background: var(--background);
     }
 
+    .starci-core-page > .starci-core-page-body {
+        isolation: isolate;
+    }
+
     .starci-core-page[data-grammar-page-chrome] > .starci-core-page-body.starci-core-page-fill {
         overflow: clip;
     }
@@ -5746,26 +5757,13 @@
      */
     /*
      * Every subject tile is ROUND (owner 2026-11-27 "tất cả ô logo đều tròn"), at every size (20, 40, 48), and positions its own ring: the tile is the
-     * containing block (`position: relative`, its fixed size) and lets the ring stand just outside its edge (`overflow: visible`). A running tile wears
-     * an info arc (top and right borders) 3px outside the plate (one ring width at 20), spinning; `needsYou` pulses gently; `expired` is dimmed.
-     * Under reduced motion nothing moves: the arc stands still and the pulse stops.
+     * containing block (`position: relative`, its fixed size). A running tile stands still on the info pair (its status beside it is the one glyph that
+     * turns); `needsYou` pulses gently; `expired` is dimmed. Under reduced motion the pulse stops.
      */
     .starci-core-icon-tile[data-grammar-activity] {
         position: relative;
         overflow: visible;
         border-radius: var(--grammar-radius-pill);
-    }
-
-    .starci-core-icon-tile[data-grammar-motion="spin"] > .starci-core-icon-tile-ring {
-        inset: -3px;
-        border-radius: var(--grammar-radius-pill);
-        border-color: transparent;
-        border-top-color: var(--info);
-        border-right-color: var(--info);
-    }
-
-    .starci-core-icon-tile[data-size="item"][data-grammar-motion="spin"] > .starci-core-icon-tile-ring {
-        inset: calc(var(--grammar-ring-width) * -1);
     }
 
     .starci-core-icon-tile[data-grammar-motion="pulse"] {
@@ -5777,14 +5775,13 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .starci-core-icon-tile[data-grammar-motion="spin"] > .starci-core-icon-tile-ring { animation: none; border-color: transparent; border-top-color: var(--info); border-right-color: var(--info); }
         .starci-core-icon-tile[data-grammar-motion="pulse"] { animation: none; }
     }
 
     /*
      * --- Status marks (0.55.0, owner "chốt"): (B) the round 40px tile, `data-grammar-mark="status"`, always `data-size="md"`; its plate tone is
-     * the state's. Case 1 carries the status glyph at 20px (check, x or a small ring; the ring spins while running); case 2 the subject icon, and a running subject wears a
-     * spinning ring on the plate's edge. (A) `InlineStatus`: the bare glyph (1em of the words beside it, the text-sized glyph rule) and its words in the state's ink, no plate.
+     * the state's. Case 1 carries the status glyph at 20px (check, x or a small ring; the ring spins while running); case 2 the subject icon, still while running (its
+     * status beside it turns). (A) `InlineStatus`: the bare glyph (1em of the words beside it, the text-sized glyph rule) and its words in the state's ink, no plate.
      */
     .starci-core-icon-tile[data-grammar-mark="status"] { position: relative; }
     .starci-core-icon-tile .starci-core-status-glyph { width: var(--grammar-icon-row); height: var(--grammar-icon-row); flex: none; }
@@ -5793,20 +5790,6 @@
 
     @media (prefers-reduced-motion: reduce) {
         .starci-core-status-spin { animation: none; }
-    }
-
-    .starci-core-icon-tile-ring {
-        position: absolute;
-        inset: 0;
-        border: var(--grammar-ring-width) solid transparent;
-        border-radius: var(--grammar-radius-pill);
-        border-block-start-color: var(--info);
-        animation: starci-core-spin var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
-        pointer-events: none;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .starci-core-icon-tile-ring { animation: none; border-color: var(--info); }
     }
 
     /*
@@ -6576,6 +6559,14 @@
 
     .starci-core-badge-dot {
         column-gap: var(--grammar-identity-gap);
+    }
+
+    /*
+     * A chip's dot is its words' ink (owner 2026-12-02): inside `Badge isDot` the dot takes the chip's own foreground, the tone's soft foreground (hue-800,
+     * the soft tone rule) in every tone, never the brighter dot stop beside darker words. The dot stops above stay for a StatusDot alone, with no words.
+     */
+    .starci-core-badge-dot .starci-core-status-dot-mark:is([data-tone], [data-grammar-tone-dot="true"]) {
+        --starci-core-status-dot-color: currentColor;
     }
 
     .starci-core-badge-dot-label {

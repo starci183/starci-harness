@@ -76,8 +76,8 @@ rules:
       - id: case-3
         when: Any rendered text (JSX text, a literal child, a text attribute) would show a direction
         assert: |-
-          No typed arrow character (U+2190-U+21FF, U+2794-U+27BF, U+27F0-U+27FF, `->`) appears in it. Direction is `Button endArrow`, `Link`'s own arrow or the Grammar arrow or chevron
-          icon (lint `no-typed-arrow`).
+          No typed arrow or mark character (U+2190-U+21FF, the checks and crosses U+2713-U+2718, U+2794-U+27BF, U+27F0-U+27FF, `->`) appears in it. Direction is
+          `Button endArrow`, `Link`'s own arrow or the Grammar arrow or chevron icon; a check or a cross is the Heroicons outline check or x (lint `no-typed-arrow`).
   - id: LAYOUT-TWO-AXIS
     title: A report page stacks its cards in one direction
     governs: Card surfaces placed side by side.

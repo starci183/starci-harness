@@ -13,7 +13,8 @@ import { modeBadge, stateChip, stepStateTone, waitingLine, type StepRunStatus, t
  *   from the bar on its own;
  * - `parallel` a square-cornered rectangle: its bottom-mid into a solid fork bar, the branches meeting again at a solid join bar (`StepBar`);
  * - `wait` a pill with a clock: the main way leaves its bottom-mid, its timeout way its right-mid (dashed amber, `StepWire tone="timeout"`);
- * - `end` a stadium: entered at its top-mid, no way out.
+ * - `end` a state machine's final state: a filled dark dot inside a ring, entered at its top, no way out, its reason as small words under it
+ *   (`title`: "Xong", "Bị từ chối"); never a pill with words in it.
  * A loop is no shape: it is one compact node (`LoopNode`).
  */
 export const STEP_SHAPES = ["if", "switch", "parallel", "wait", "end"] as const
@@ -25,8 +26,14 @@ export const STEP_SHAPE: Readonly<Record<StepShapeKind, { readonly width: number
     switch: { width: 196, height: 80 },
     parallel: { width: 196, height: 72 },
     wait: { width: 196, height: 64 },
-    end: { width: 160, height: 48 },
+    end: { width: 160, height: 52 },
 }
+
+/**
+ * An end's mark, in its box (`STEP_SHAPE.end`): the ring's outer size (`size`, its centre at the box's top-mid plus half of it), the ring's stroke and the
+ * dot's radius; the reason's caption line stands under it, the room left in the box.
+ */
+export const STEP_END = { size: 32, ring: 2, dot: 10 } as const
 
 /** The ports of a shape: `in` (an edge enters), `out` (the main way, or the one exit into a bar), `side` (the other way of an if, a wait's timeout). */
 export const STEP_SHAPE_PORT = { in: "in", out: "out", side: "side" } as const
@@ -52,7 +59,10 @@ export const stepShapePorts = (shape: StepShapeKind): readonly StepShapePort[] =
 
 export interface StepShapeProps extends StepSetupSlots {
     readonly shape: StepShapeKind
-    /** The step's name ("Đủ hàng?", "Chờ khách cọc"): one line, cut with an ellipsis (the whole name is its tooltip). */
+    /**
+     * The step's name ("Đủ hàng?", "Chờ khách cọc"): one line, cut with an ellipsis (the whole name is its tooltip). An end's `title` is its reason
+     * ("Xong", "Bị từ chối"), the small words under its dot.
+     */
     readonly title: string
     /** One muted line under the name: the condition of an if, a wait's limit ("tối đa 24 giờ"), a parallel's join words ("gộp: chờ đủ"). */
     readonly subtitle?: string
@@ -84,9 +94,43 @@ const outline = (shape: StepShapeKind, width: number, height: number): ReactElem
         const points = [[k, s], [width - k, s], [width - s, height / 2], [width - k, height - s], [k, height - s], [s, height / 2]].map(([x, y]) => `${String(x)},${String(y)}`).join(" ")
         return h("polygon", { className: "starci-step-shape-line", points })
     }
-    // A parallel's rectangle has square corners; a wait's pill and an end's stadium are fully round.
+    // A parallel's rectangle has square corners; a wait's pill is fully round.
     const radius = shape === "parallel" ? 2 : height / 2 - s
     return h("rect", { className: "starci-step-shape-line", x: s, y: s, width: width - 2 * s, height: height - 2 * s, rx: radius, ry: radius })
+}
+
+/** The ports a canvas puts its handles at, the app's through `renderPort`. */
+const ports = (shape: StepShapeKind, renderPort: StepShapeProps["renderPort"]): ReactNode =>
+    renderPort === undefined ? null : stepShapePorts(shape).map((port) => h("span", { key: port.id, className: "starci-step-shape-port", "data-port": port.id, style: { insetInlineStart: port.at?.x, insetBlockStart: port.at?.y } }, renderPort(port)))
+
+/**
+ * An end: the final state of a state machine, a filled dark dot inside a ring at the box's top-mid (`STEP_END`), and its reason (`title`) as one caption
+ * line under it, centred, cut with an ellipsis. No chip and no mode badge: an end does not run. A step the run did not reach is `dimmed`; the selection
+ * rings it in the accent.
+ */
+const endShape = ({ title, dimmed, isSelected, renderPort }: StepShapeProps): ReactElement => {
+    const { width, height } = STEP_SHAPE.end
+    const { size, ring, dot } = STEP_END
+    const c = { x: width / 2, y: size / 2 }
+    return h(
+        "span",
+        {
+            className: "starci-step-shape",
+            "data-shape": "end",
+            "data-dimmed": dimmed === true ? "true" : undefined,
+            "data-selected": isSelected === true ? "true" : undefined,
+            style: { inlineSize: width, blockSize: height },
+            title,
+        },
+        h(
+            "svg",
+            { className: "starci-step-shape-outline", viewBox: `0 0 ${String(width)} ${String(height)}`, "aria-hidden": true },
+            h("circle", { className: "starci-step-end-ring", cx: c.x, cy: c.y, r: size / 2 - ring / 2 }),
+            h("circle", { className: "starci-step-end-dot", cx: c.x, cy: c.y, r: dot }),
+        ),
+        h("span", { className: "starci-step-end-reason" }, h(Text, { role: "caption", overflow: "truncate" }, title)),
+        ports("end", renderPort),
+    )
 }
 
 /**
@@ -98,6 +142,7 @@ const outline = (shape: StepShapeKind, width: number, height: number): ReactElem
 export const StepShape = (props: StepShapeProps): ReactElement => {
     const { shape, title, subtitle, count, icon, status, dimmed, isSelected, renderPort } = props
     const { width, height } = STEP_SHAPE[shape]
+    if (shape === "end") return endShape(props)
     const sub = subtitle === undefined || subtitle === "" ? null : h(Text, { role: "label.field", overflow: "truncate" }, subtitle)
     return h(
         "span",
@@ -126,6 +171,6 @@ export const StepShape = (props: StepShapeProps): ReactElement => {
             ),
         ),
         modeBadge(props),
-        renderPort === undefined ? null : stepShapePorts(shape).map((port) => h("span", { key: port.id, className: "starci-step-shape-port", "data-port": port.id, style: { insetInlineStart: port.at?.x, insetBlockStart: port.at?.y } }, renderPort(port))),
+        ports(shape, renderPort),
     )
 }

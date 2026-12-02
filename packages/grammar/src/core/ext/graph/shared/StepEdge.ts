@@ -2,7 +2,8 @@
 
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, Position, type Edge, type EdgeProps } from "@xyflow/react"
 import { createElement as h, type ReactElement } from "react"
-import { Badge, type BadgeTone } from "../../../index.js"
+import { Badge, Icon, type BadgeTone } from "../../../index.js"
+import { HeroArrowPath, HeroCheck } from "../../../leaf/Icon/heroicons.js"
 import type { StepEdgeData } from "../build.js"
 
 const CORNER = 12
@@ -129,7 +130,7 @@ export const StepEdge = ({ id, source, target, sourceX, sourceY, targetX, target
                   EdgeLabelRenderer,
                   null,
                   // The words of an edge are the core's Badge, in the tone of the way the run went, on the surface so no line runs through them.
-                  h("span", { className: "starci-graph-edge-pill", "data-style": data?.style, "data-edge": id, "data-dimmed": data?.dimmed === true ? "true" : undefined, style: place }, h(Badge, { tone: data?.pillTone ?? PILL_TONE[data?.style ?? "default"] ?? "neutral" }, pill)),
+                  h("span", { className: "starci-graph-edge-pill", "data-style": data?.style, "data-edge": id, "data-dimmed": data?.dimmed === true ? "true" : undefined, style: place }, h(Badge, { tone: data?.pillTone ?? PILL_TONE[data?.style ?? "default"] ?? "neutral", ...(data?.mark === undefined ? {} : { startContent: h(Icon, { source: data.mark === "loop" ? HeroArrowPath : HeroCheck, usage: "text" }) }) }, pill)),
               ),
     )
 }
