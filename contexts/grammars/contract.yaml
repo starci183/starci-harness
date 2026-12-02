@@ -267,6 +267,32 @@ roles:
     states: [closed, open with results, no result, loading, failed]
     grammarMayChange: ["nothing; the placement, the field, the rows and the keyboard are Common"]
     dna: [DNA-COMMON-COMMAND-PALETTE-ONE-FIELD, DNA-COMMON-PALETTE-PHONE-NOT-FULL, DNA-COMMON-PALETTE-NO-KEYS-ON-TOUCH]
+    # 0.64.43: the items mode (items of id, label, hint, group, icon; onSelect; placeholder): the palette filters itself, accents ignored, letters in order (fuzzyScore); useHotkey binds any chord.
+
+  - id: vault
+    ui: ui/components/vault.md
+    renderers: [VaultFrame, Ribbon, FileTree, NoteTabs, SidePanel, StatusBar]
+    vendorParity: [drawer, tooltip, dropdown]
+    slots: ["VaultFrame: ribbon, left, center, centerHead, right, status, leftLabel, rightLabel, closeLabel, isLeftOpen, isRightOpen, onSideOpenChange, defaultLeftWidth, defaultRightWidth, onWidthChange", "Ribbon: items and bottomItems of id, icon, label, badge, tone danger; activeId, onSelect", "FileTree: nodes of id, name, kind folder|note|record, children, tone danger, hint, icon, isDraggable, isDropTarget; selectedId, expandedIds or defaultExpandedIds with onExpandedChange, onOpen, onMove, menuFor and onMenuAction, moveLabel, renamingId with onRename and onRenameCancel, empty, isLoading", "NoteTabs: tabs of id, title, icon, isDirty, isPinned; activeId, onSelect, onClose, closeLabel, trailing", "SidePanel: tabs of id, icon, label, count, content; activeId, onSelect", "StatusBar: start and end items of id, content, tone neutral|danger|success, onPress"]
+    variants:
+      sides: { values: ["panes: desktop, resizable, collapsible", "sheets: below 48rem"], chosenBy: viewport width }
+    sizes: ribbon and side panel glyph buttons 40 and 32; tree rows 32; tabs 40; status bar 24
+    states: [pane collapsed, pane resized, sheet open, tree loading, tree empty, row selected, drop target, menu open, renaming, tab dirty, tab pinned]
+    grammarMayChange: ["nothing; the frame, panes, rows, tabs and their mechanics are Common"]
+    dna: [DNA-COMMON-DISCLOSURE-CHEVRON-END, DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-ONE-SCROLL-OWNER]
+
+  - id: note-editor
+    ui: ui/components/vault.md
+    renderers: [NoteEditor, GraphView]
+    vendorParity: []
+    slots: ["NoteEditor: value, onChange, onSave, onOpenLink (document | title | record), resolveTitle, sources (notes, records, tags), labels, readOnly, placeholder, autoFocus", "GraphView: nodes of id, kind note|record|file, label, radius, x, y, isCurrent, tags, path, tone danger; edges of source, target; bounds; labels; settings with onSettingsChange (filters, groups, labels, arrows applied; nodeSize and forces reported); onOpen; compact"]
+    variants:
+      graph: { values: [full, compact], chosenBy: "app from the place: the page or a side panel" }
+    sizes: none
+    states: [editing, read only, "empty (placeholder)", picker open, picker empty, "graph hover (neighbours lit)", node pinned, settings open]
+    grammarMayChange: [chip, callout, tag, node and link paint through tokens]
+    dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
+    lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
 
   - id: menu
     ui: ui/components/menu.md

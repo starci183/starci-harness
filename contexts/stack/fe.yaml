@@ -182,6 +182,12 @@ concerns:
     home: [fe.components]
     forbids: [reactflow, cytoscape]
     why: "a node graph (a run's flow, a data ERD, a knowledge map) is drawn by @starci/grammar/core/ext/graph; an app installs it as an optional peer of @starci/grammar and imports it only through @starci/grammar/core/ext/graph (Grammar lint starci-grammar/no-graph-or-animation-library); app code never imports it directly."
+  - id: note-editor
+    tier: opt
+    packages: ['@codemirror/state', '@codemirror/view', '@codemirror/commands', '@codemirror/language', '@codemirror/lang-markdown', '@codemirror/autocomplete']
+    home: [fe.components]
+    forbids: ['@uiw/react-codemirror', codemirror, '@tiptap/react', slate, lexical]
+    why: "a vault note is written in @starci/grammar/core/ext/editor (NoteEditor: CodeMirror 6 with a live preview, link chips and pickers); an app installs the @codemirror packages as optional peers of @starci/grammar and imports them only through the ext (Grammar lint starci-grammar/no-graph-or-animation-library); app code never imports them directly."
   - id: markdown
     tier: opt
     packages: [react-markdown, remark-gfm, remark-directive, mdast-util-from-markdown, mdast-util-gfm, micromark-extension-gfm, unified, remark-parse, mdast-util-directive, shiki, beautiful-mermaid]

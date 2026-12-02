@@ -565,3 +565,20 @@ A card is 280 wide (a card with a column of ports down its end side, 376), radiu
 ## The demo
 
 `npm run ext:demo` in packages/grammar serves every story (the six states, a decision, a loop, containers, islands, the legend, edge variants, a vertical graph, editing, loading, the schema map) at `http://127.0.0.1:5294/?story=<id> (one server, one port of its own; every mode is a route)`, looked at in a browser at 1440 and 390 wide. The demo is not published.
+
+## GraphView
+
+`GraphView` (0.64.43) draws a vault's notes and their links at the places the APP gives (`x`, `y`, `radius` per node, `bounds` of the whole):
+the server lays the graph out with labels kept apart, so the view never moves a node itself, except the one the person drags, which stays
+pinned where dropped until a double click puts it back. A note is a circle (muted; the open note `isCurrent` in the accent), a record a
+rounded square in the success colour, a file a small neutral square, a failed node (`tone: "danger"`) in the danger colour; the label under
+the node at the caption size, its 16 line box starting 4 under the node (`GRAPH_VIEW_LABEL`), as given (the server cuts it). Links are
+solid hairlines that stop at the node's edge (`edgeLine`: a circle's rim, a square's side), with an arrowhead when `showArrows`.
+
+Wheel or pinch zoom, a drag on the ground pans, the view fits `bounds` on load (and on new bounds) and by its fit button. Pointing at a node
+dims every node and link that is not it or its neighbour. The settings panel (top end, folding; `settings` and `onSettingsChange`, or kept
+by the view) has four sections: filters (search, records, files, orphans, a tag), colour groups (`path:`, `tag:` or words, accents ignored;
+a colour of `GRAPH_VIEW_COLOURS`), display (labels, arrows, node size, a label zoom threshold) and forces (repel, link distance, centre).
+The view applies the filters, groups, labels and arrows; node size and the forces (`GRAPH_VIEW_LAYOUT_KEYS`) it only reports, and the app
+answers with a new layout. `compact` is the small local graph of a side panel: a fixed height, no settings, the fit button alone. Every word
+is the app's (`labels`). Rules and parts: [vault](vault.md).

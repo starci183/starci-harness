@@ -15,6 +15,7 @@ import { COMMON_FORMS_COMPONENTS } from "./renderers-forms.js"
 import { COMMON_OVERLAYS_COMPONENTS } from "./renderers-overlays.js"
 import { COMMON_NAVIGATION_COMPONENTS } from "./renderers-navigation.js"
 import { COMMON_SHELL_COMPONENTS } from "./renderers-shell.js"
+import { COMMON_VAULT_COMPONENTS } from "./renderers-vault.js"
 import type { ComponentProps, ComponentType, ElementType } from "react"
 
 export type GrammarComponentRenderer<Props> = ComponentType<Props>
@@ -40,6 +41,7 @@ export const COMMON_GRAMMAR_COMPONENTS = Object.freeze({
     ...COMMON_OVERLAYS_COMPONENTS,
     ...COMMON_NAVIGATION_COMPONENTS,
     ...COMMON_SHELL_COMPONENTS,
+    ...COMMON_VAULT_COMPONENTS,
 } as const)
 export type CommonGrammarComponentName = keyof typeof COMMON_GRAMMAR_COMPONENTS
 

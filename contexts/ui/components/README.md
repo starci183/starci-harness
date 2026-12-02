@@ -72,6 +72,7 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | the places of the app: the sidebar and the tone of its counts | [sidebar](sidebar.md) |
 | the compact width's bar of daily places and its sheet of the rest | [bottom-nav](bottom-nav.md) |
 | one search of the whole app, grouped results, Ctrl K | [command-palette](command-palette.md) |
+| a vault of linked notes: explorer tree, note tabs, live-preview editor, side panel, status bar, quick switcher, graph of the notes | [vault](vault.md) |
 | commands that do not deserve a visible button | [menu](menu.md) |
 | several of one kind of thing; a list that searches, filters or pages (a section); the stages of one process | [list-table](list-table.md) |
 | report an outcome or a notice | [toast-alert](toast-alert.md) |

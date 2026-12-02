@@ -7,7 +7,10 @@ import { createElement, type ReactElement, type SVGProps } from "react"
  * `stroke-width: 1.5` for every icon, buttons included (styles.css "THE ICON STROKE").
  */
 /** A glyph component: any SVG props in, so a part can pass its own class and aria attributes; an IconSource wherever one is taken. */
-export type TablerGlyph = (props: SVGProps<SVGSVGElement>) => ReactElement
+export type TablerGlyph = ((props: SVGProps<SVGSVGElement>) => ReactElement) & {
+    /** The glyph's path data on the 24 grid, for a part that draws outside React (a CodeMirror widget builds its SVG from it). */
+    readonly paths: readonly string[]
+}
 
 const tabler = (paths: readonly string[]): TablerGlyph => {
     const Glyph = (props: SVGProps<SVGSVGElement>): ReactElement =>
@@ -16,7 +19,7 @@ const tabler = (paths: readonly string[]): TablerGlyph => {
             { ...props, xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", focusable: "false" },
             ...paths.map((d, index) => createElement("path", { key: index, d })),
         )
-    return Glyph
+    return Object.assign(Glyph, { paths })
 }
 
 /** Tabler `eye`: a secret field's reveal action. */
@@ -213,3 +216,21 @@ export const TablerChevronUp = tabler(["M6 15l6 -6l6 6"])
 
 /** Tabler `quote`. */
 export const TablerQuote = tabler(["M10 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5","M19 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5"])
+
+/** Tabler `folder`: a folder of the vault's file tree. */
+export const TablerFolder = tabler(["M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2"])
+
+/** Tabler `database`: a record of the vault (a row of the app's data, never a note). */
+export const TablerDatabase = tabler(["M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0","M4 6v6a8 3 0 0 0 16 0v-6","M4 12v6a8 3 0 0 0 16 0v-6"])
+
+/** Tabler `adjustments-horizontal`: the settings of a view (the graph's filters, groups, display and forces). */
+export const TablerAdjustmentsHorizontal = tabler(["M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0","M4 6l8 0","M16 6l4 0","M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0","M4 12l2 0","M10 12l10 0","M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0","M4 18l11 0","M19 18l1 0"])
+
+/** Tabler `layout-sidebar`: the start side pane (a vault's explorer). */
+export const TablerLayoutSidebar = tabler(["M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12","M9 4l0 16"])
+
+/** Tabler `bulb`: a tip callout. */
+export const TablerBulb = tabler(["M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7","M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3","M9.7 17l4.6 0"])
+
+/** Tabler `hash`: a tag. */
+export const TablerHash = tabler(["M5 9l14 0","M5 15l14 0","M11 4l-4 16","M17 4l-4 16"])
