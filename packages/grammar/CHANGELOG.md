@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.42 - 2026-12-02
+
+- Added (`PageToolbar`, owner 2026-12-02 "one row"): `search`, after the lead and the tabs, grows into the room the row has left; `actions`, the view's border commands, at the very end of the row and never folded into the phone sheet. The `lead` may hold the open folder's breadcrumb. Order on the row: lead, tabs, search, filters, actions.
+- Added (`KnowledgeMap.focusClusterId`): a cluster picked beside the map (a topic list) comes into view: its region (placed layout) or its bubbles and name fill the canvas, at most 100%, never under the readable floor.
+
 ## 0.64.41 - 2026-12-02
 
 - Added (`KnowledgeMap`, `layoutPlaced`, `isPlaced`): a placed layout. When any item carries `place` (an embedding the app projected to two dimensions), the map is laid out by place: each cluster is a labelled REGION round its marks (`KnowledgeLayout.regions`, `REGION_PADDING`, `REGION_GAP`), regions never overlap, a `danger` cluster is outlined in danger; `KnowledgeCluster.note` is a caption line under the name; `onOpenCluster` makes a cluster's name (and region) open it. New kind `question`: a ring in the danger tone. Changed: a `document` is a rounded square and a `fact` a solid dot in either layout. Story `Navigation & Data/Knowledge map by place (0.64.41)`.

@@ -751,6 +751,26 @@
         flex: 0 1 auto;
     }
 
+    /* The search takes the room the row has left (a floor of 12rem keeps its words readable) and gives way before the end's filters and commands. */
+    .starci-core-page-toolbar-search {
+        display: flex;
+        min-width: min(12rem, 100%);
+        flex: 1 1 12rem;
+    }
+
+    .starci-core-page-toolbar-search > * {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    /* The view's commands keep the row's end on every width; they never fold into the phone sheet. */
+    .starci-core-page-toolbar-actions {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+    }
+
     /* The end keeps its dropdowns on the row; the tabs give way first and scroll sideways (a filter strip never folds). */
     .starci-core-page-toolbar-end {
         display: flex;
@@ -810,6 +830,14 @@
         }
 
         /* Without `collapse` a narrow toolbar wraps: the dropdowns take the next line at the start. */
+        .starci-core-page-toolbar-row:has(.starci-core-page-toolbar-search) {
+            flex-wrap: wrap;
+        }
+
+        .starci-core-page-toolbar-search {
+            flex-basis: 100%;
+        }
+
         .starci-core-page-toolbar[data-grammar-toolbar-collapse="none"] .starci-core-page-toolbar-row {
             flex-wrap: wrap;
         }

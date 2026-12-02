@@ -72,8 +72,18 @@ export type PageToolbarProps = NoChildren & {
     readonly lead?: ReactNode
     /** The level-2 filter tabs (compact underline). */
     readonly tabs?: PageToolbarTabs
-    /** The row's dropdowns or search, pushed to the end of the row. */
+    /**
+     * The search of the view (a `SearchField`), after the lead and the tabs: it takes the room the row has left and gives way first, so the filters and
+     * the actions after it keep their size on one row. On a phone it keeps the row and the filters fold (with `collapse`) or wrap under it.
+     */
+    readonly search?: ReactNode
+    /** The row's dropdowns or toggles (a `Select appearance="compact"`, a `Tabs appearance="primary"`), pushed to the end of the row. */
     readonly filters?: ReactNode
+    /**
+     * The view's commands (border `Button`s: "New folder", "Upload"), after the filters at the very end of the row. They never fold into the phone sheet;
+     * the page's one primary command stays in the head, so these are border buttons.
+     */
+    readonly actions?: ReactNode
     /** The active filter values as removable chips, on a row under the tabs and dropdowns. */
     readonly chips?: PageToolbarChips
     /** "Xoá lọc": after the last chip (or alone on the chip row when no chip is drawn). Give it only while a filter is active. */
@@ -108,14 +118,15 @@ const ChipRow = ({ chips, clear, isLoading }: { readonly chips: PageToolbarChips
 
 /**
  * THE TOOLBAR TIER (owner 2026-12-02): the row under the level-1 tab line that narrows the one view shown. It holds, in this order, an optional lead
- * label and its short divider, the compact level-2 filter tabs, and the dropdowns pushed to the row's end; the active filters follow as removable chips
+ * (a label, or the breadcrumb of the open folder) and its short divider, the compact level-2 filter tabs, the search that grows into the room left, the
+ * dropdowns and toggles pushed to the row's end, then the view's border commands; the active filters follow as removable chips
  * with the "Xoá lọc" action on a row of their own. A third level of choice is never a third tab row: it is a dropdown here.
  *
  * The page header draws it for row 2 of its tab tuple (inside the sticky band, 8 under the tab line, 8 above the band's one closing hairline); a pane
  * head draws it for row 2 of the pane's tuple; an app may also put it in `PageHeader toolbar` for filters that are not tabs. It is a frame: it arranges
  * the app's controls and owns one overlay (the phone's bottom sheet), and adds no words of its own.
  */
-export const PageToolbar = ({ label, lead, tabs, filters, chips, clear, collapse, isLoading: ownLoading }: PageToolbarProps) => {
+export const PageToolbar = ({ label, lead, tabs, search, filters, actions, chips, clear, collapse, isLoading: ownLoading }: PageToolbarProps) => {
     const isLoading = useIsLoading(ownLoading)
     const [isSheetOpen, setSheetOpen] = useState(false)
     const hasChips = (chips !== undefined && chips.items.length > 0) || clear !== undefined
@@ -148,7 +159,12 @@ export const PageToolbar = ({ label, lead, tabs, filters, chips, clear, collapse
                         </LoadingScope>
                     </div>
                 )}
-                {filtersPart === null && !folds ? null : (
+                {search === undefined ? null : (
+                    <div className="starci-core-page-toolbar-search">
+                        <LoadingScope isLoading={isLoading}>{search}</LoadingScope>
+                    </div>
+                )}
+                {filtersPart === null && !folds && actions === undefined ? null : (
                     <div className="starci-core-page-toolbar-end" data-contract="GAP-2">
                         {filtersPart === null ? null : <div className="starci-core-page-toolbar-filters" data-contract="GAP-2">{filtersPart}</div>}
                         {!folds || collapse === undefined ? null : (
@@ -169,6 +185,7 @@ export const PageToolbar = ({ label, lead, tabs, filters, chips, clear, collapse
                                 </Drawer>
                             </span>
                         )}
+                        {actions === undefined ? null : <div className="starci-core-page-toolbar-actions" data-contract="GAP-2">{actions}</div>}
                     </div>
                 )}
             </div>

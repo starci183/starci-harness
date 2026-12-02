@@ -112,6 +112,12 @@ export interface KnowledgeMapProps {
     readonly linesOn?: "always" | "focus"
     /** The item the first view is centred on when the map is larger than its canvas (it opens at 100% on every screen); left out, the heaviest item. */
     readonly focusId?: string
+    /**
+     * A cluster to bring into view (a topic picked in a list beside the map): whenever it changes to a cluster that stands on the map, the view zooms and
+     * pans so that cluster's region (placed layout) or its bubbles and name (grid layout) fill the canvas, never past 100% nor under the readable floor.
+     * Left out, or back to undefined, the view stays where the reader left it.
+     */
+    readonly focusClusterId?: string
     /** Shown instead of the map when there are no bubbles. */
     readonly emptyLabel?: string
     /** True while the data is fetched: a skeleton with no text. */
