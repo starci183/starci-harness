@@ -1,0 +1,162 @@
+/*
+ * KnowledgeGraph (0.64.46): a vault's graph on the step graphs' xyflow canvas (`.starci-graph`: its frame, grid, zoom buttons and overview map),
+ * every node at the server's box. A note is a card (surface, hairline border, md radius), a record a soft success chip, a file a neutral soft
+ * chip, all from the Grammar tokens; links in the strong separator colour, lit in the accent while their node is pointed at.
+ */
+.starci-knowledge-graph {
+    /* The links: the strong separator (HeroUI's tertiary step), the lit ones the accent. */
+    --starci-knowledge-graph-line: var(--separator-tertiary);
+}
+
+.starci-knowledge-graph[data-compact="true"] {
+    block-size: 14rem;
+    min-block-size: 0;
+}
+
+/* Nodes are never dragged and never chosen: no xyflow outline, the press is the inner button's. */
+.starci-knowledge-graph .react-flow__node-knowledge {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* THE BOX RULE (boxes.ts KNOWLEDGE_GRAPH_BOX): the node fills the server's box exactly; its content is cut inside it. */
+.starci-knowledge-graph-node {
+    --starci-knowledge-graph-ground: var(--surface);
+    --starci-knowledge-graph-ink: var(--foreground);
+    --starci-knowledge-graph-edge: var(--border);
+    display: flex;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    align-items: center;
+    gap: var(--grammar-inline-gap);
+    overflow: hidden;
+    padding-inline: var(--grammar-inline-gap);
+    border: var(--grammar-hairline) solid var(--starci-knowledge-graph-edge);
+    border-radius: var(--grammar-radius-md);
+    background: var(--starci-knowledge-graph-ground);
+    color: var(--starci-knowledge-graph-ink);
+    font-size: var(--grammar-text-sm);
+    font-weight: var(--grammar-weight-regular);
+    line-height: var(--grammar-leading-sm);
+    outline: none;
+    transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out), border-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
+}
+
+/* A record and a file are soft chips: the soft pair, no border, the pill corner, the 16 glyph one identity step from the name. */
+.starci-knowledge-graph-node:is([data-kind="record"], [data-kind="file"]) {
+    --starci-knowledge-graph-edge: transparent;
+    gap: var(--grammar-identity-gap);
+    border-radius: var(--grammar-radius-pill);
+}
+
+.starci-knowledge-graph-node[data-kind="record"] {
+    --starci-knowledge-graph-ground: var(--success-soft);
+    --starci-knowledge-graph-ink: var(--success-soft-foreground);
+}
+
+.starci-knowledge-graph-node[data-kind="file"] {
+    --starci-knowledge-graph-ground: var(--default);
+    --starci-knowledge-graph-ink: var(--default-foreground);
+}
+
+/* A colour group tints any node with its soft pair; a failed node takes the danger pair over everything. */
+.starci-knowledge-graph-node[data-tone="accent"] { --starci-knowledge-graph-ground: var(--accent-soft); --starci-knowledge-graph-ink: var(--accent-soft-foreground); }
+.starci-knowledge-graph-node[data-tone="info"] { --starci-knowledge-graph-ground: var(--info-soft); --starci-knowledge-graph-ink: var(--info-soft-foreground); }
+.starci-knowledge-graph-node[data-tone="success"] { --starci-knowledge-graph-ground: var(--success-soft); --starci-knowledge-graph-ink: var(--success-soft-foreground); }
+.starci-knowledge-graph-node[data-tone="warning"] { --starci-knowledge-graph-ground: var(--warning-soft); --starci-knowledge-graph-ink: var(--warning-soft-foreground); }
+.starci-knowledge-graph-node[data-tone="danger"] { --starci-knowledge-graph-ground: var(--danger-soft); --starci-knowledge-graph-ink: var(--danger-soft-foreground); }
+
+.starci-knowledge-graph-node[data-kind="note"][data-tone] {
+    --starci-knowledge-graph-edge: transparent;
+}
+
+/* The open note: the accent ring, the selected ring of every Grammar row. */
+.starci-knowledge-graph-node[data-current="true"] {
+    --starci-knowledge-graph-edge: var(--accent);
+    box-shadow: 0 0 0 calc(var(--grammar-ring-width) - var(--grammar-hairline)) var(--accent);
+}
+
+.starci-knowledge-graph-node:hover {
+    --starci-knowledge-graph-edge: var(--accent);
+}
+
+.starci-knowledge-graph-node:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.starci-knowledge-graph-node[data-dim="true"] {
+    opacity: var(--grammar-opacity-dimmed);
+}
+
+.starci-knowledge-graph-node > [data-component="IconTile"] {
+    flex: none;
+}
+
+.starci-knowledge-graph-glyph {
+    display: inline-flex;
+    flex: none;
+    inline-size: var(--grammar-icon-control);
+    block-size: var(--grammar-icon-control);
+    align-items: center;
+    justify-content: center;
+}
+
+.starci-knowledge-graph-title {
+    min-inline-size: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Labels off (the settings, or below the label zoom): the icon alone, centred in its box. */
+.starci-knowledge-graph[data-labels="hidden"] .starci-knowledge-graph-title {
+    display: none;
+}
+
+.starci-knowledge-graph[data-labels="hidden"] .starci-knowledge-graph-node {
+    justify-content: center;
+}
+
+/* Links: 1.5px in the strong separator, no label; lit in the accent, dimmed with their nodes. */
+.starci-knowledge-graph .starci-knowledge-graph-edge .react-flow__edge-path {
+    stroke: var(--starci-knowledge-graph-line);
+    stroke-width: 1.5;
+    transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
+}
+
+.starci-knowledge-graph .starci-knowledge-graph-edge--lit .react-flow__edge-path {
+    stroke: var(--accent);
+}
+
+.starci-knowledge-graph .starci-knowledge-graph-edge--dim .react-flow__edge-path {
+    opacity: var(--grammar-opacity-dimmed);
+}
+
+/* The settings popover: GraphView's panel, scrolling inside the popover when the window is short. */
+.starci-knowledge-graph-settings {
+    max-block-size: min(32rem, calc(100vh - 8rem));
+    overflow: auto;
+}
+
+/* The compact canvas: the three small zoom buttons in one row at the bottom start, under the graph (the fit keeps their room). */
+.starci-knowledge-graph .starci-graph-zoom[data-compact="true"] {
+    flex-direction: row;
+}
+
+/* The zoom buttons and the settings button keep the canvas's inset (xyflow's panels sit 15px in by default). */
+.starci-knowledge-graph .react-flow__panel {
+    margin: var(--grammar-inset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .starci-knowledge-graph-node,
+    .starci-knowledge-graph .starci-knowledge-graph-edge .react-flow__edge-path {
+        transition: none;
+    }
+}

@@ -96,7 +96,7 @@ export const InitialLoading: Story = {
     ),
 }
 
-/** 0.64.45: a provider tile: logo, one-line name and the status at the top end; the whole tile is the link, no foot. */
+/** 0.64.47: a provider tile: logo, one-line name and the status at the top end; the whole tile is the link, no foot. */
 export const ProviderStatusTiles: Story = {
     render: () => (
         <G.Grid kind="cards" size="tile" columns={3} gap="inline">

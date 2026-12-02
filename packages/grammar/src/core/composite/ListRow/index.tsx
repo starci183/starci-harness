@@ -14,13 +14,13 @@ import { Badge } from "../../leaf/Badge/index.js"
 import { Button } from "../../leaf/Button/index.js"
 import { Icon } from "../../leaf/Icon/index.js"
 import { glyphSource } from "../../leaf/Icon/glyphs.js"
-import { IconButton } from "../../leaf/IconButton/index.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
 import { Link } from "../../leaf/Link/index.js"
 import { Skeleton, SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import type { NoChildren } from "../../tier.js"
 import type { BadgeData, ItemAction, ItemLeading, ListRowData } from "../../surfaceCardData.js"
-import { TablerDots, TablerGripVertical } from "../../leaf/Icon/tabler.js"
+import { TablerGripVertical } from "../../leaf/Icon/tabler.js"
+import { RowMore } from "../../RowMore.js"
 
 /** The gutter mark of a diff row (0.37.28): plus, the true minus sign, tilde; monospace, so the three stand in one column of their own. */
 const DIFF_GLYPHS = { added: "+", removed: "−", changed: "~" } as const
@@ -140,7 +140,7 @@ const ListRowView = ({ row, isLoading = false, dragDom }: ListRowProps & { reado
                 <DropdownMenu
                     placement="bottom end"
                     entries={row.menu.entries}
-                    trigger={<IconButton label={row.menu.label} source={TablerDots} variant="border" />}
+                    trigger={<RowMore label={row.menu.label} />}
                 />
             )}
         </span>

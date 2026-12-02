@@ -70,6 +70,21 @@
         --grammar-page-inset: 0.75rem;
         /* Where a sidebar item's icon starts from the sidebar's edge: the list's inset (12) plus the item's own (8) (0.48.0, TopBar startInset="sidebar"). */
         --grammar-sidebar-icon-inset: calc(0.75rem + 0.5rem);
+        /*
+         * THE ONE NAV ITEM (0.64.46, owner 2026-12-02: "Grammar phải chốt 1 size"): every item a person moves between in a column (a Sidebar
+         * entry, a FileTree row, a row of a SidePanel list) is this one box, so no part draws a denser row than the app's own nav: 36 tall (40 on
+         * a touch screen or a phone, the touch floor below), 8 inline padding, the inline step (8) from its 16 glyph to its 14 words on a 20
+         * line, the md corner. Its row actions are ghost glyph buttons of `--grammar-nav-item-action` (28), so they fit inside the 36.
+         */
+        --grammar-nav-item-height: 2.25rem;
+        --grammar-nav-item-padding-block: 0.5rem;
+        --grammar-nav-item-padding-inline: var(--grammar-inset-nested);
+        --grammar-nav-item-gap: var(--grammar-inline-gap);
+        --grammar-nav-item-radius: var(--grammar-radius-md);
+        --grammar-nav-item-icon: var(--grammar-icon-control);
+        --grammar-nav-item-text: var(--grammar-text-md);
+        --grammar-nav-item-line: var(--grammar-leading-md);
+        --grammar-nav-item-action: 1.75rem;
         --grammar-card-gap: 0.75rem;
         /*
          * Card box padding, one place per axis: SurfaceCard content. A card holds its content one
@@ -115,6 +130,13 @@
         /* The accent corner: the one logical corner a SurfaceCard or MediaFrame names in `accentCorner`. */
         --grammar-accent-corner: 2.5rem;
         min-width: 0;
+    }
+
+    /* The nav item's touch floor: 40 tall where a finger presses it (a coarse pointer or a phone), as every list-box item. */
+    @media (pointer: coarse), (max-width: 40rem) {
+        .grammar-common-root {
+            --grammar-nav-item-height: var(--starci-core-control-min-size);
+        }
     }
 
     @media (min-width: 48rem) {
@@ -2805,7 +2827,7 @@
     .starci-core-tile[data-grammar-tile-media="false"]:has(> .starci-core-tile-mark) > .starci-core-tile-foot { grid-column: 1 / -1; margin-block-start: var(--grammar-inline-gap); }
 
     /*
-     * 0.64.45: a tile's `status` stands at the TOP END of its first line as a dot and words (one line, truncating), in a third column that exists only when the tile has one.
+     * 0.64.47: a tile's `status` stands at the TOP END of its first line as a dot and words (one line, truncating), in a third column that exists only when the tile has one.
      * The name takes the rest of the line and truncates with an ellipsis, never wrapping onto more lines.
      */
     .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-status="true"]:has(> .starci-core-tile-mark) { grid-template-columns: auto minmax(0, 1fr) auto; }
@@ -3733,9 +3755,11 @@
         position: relative;
         display: flex;
         min-width: 0;
+        min-height: var(--grammar-nav-item-height) !important;
         align-items: center;
-        gap: var(--grammar-inline-gap);
-        border-radius: var(--grammar-radius-md) !important;
+        gap: var(--grammar-nav-item-gap) !important;
+        padding-inline: var(--grammar-nav-item-padding-inline) !important;
+        border-radius: var(--grammar-nav-item-radius) !important;
         color: var(--foreground);
         cursor: pointer;
         outline: none;
@@ -3781,7 +3805,7 @@
         min-width: 0;
         flex: 1 1 0%;
         overflow: hidden;
-        font-size: var(--grammar-text-md);
+        font-size: var(--grammar-nav-item-text);
         /* 0.40.0: `--starci-core-sidebar-weight` takes the weight of an unselected item (default medium, as a selected one). */
         font-weight: var(--starci-core-sidebar-weight, var(--grammar-weight-medium));
         text-overflow: ellipsis;
@@ -4949,6 +4973,72 @@
     }
     @media (prefers-reduced-motion: reduce) {
         .starci-core-list-row[data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions { transition: none; }
+    }
+    /*
+     * THE NAV ITEM CLASS (0.64.46): `.starci-core-nav-item` puts any row a person moves between in a column on the one nav item box
+     * (`--grammar-nav-item-*`): at least 36 tall (40 on touch), the inline step from its 16 glyph to its 14 words on a 20 line, the md corner. The
+     * Sidebar entry and the FileTree row carry it; a page's own column of items (a providers list, a settings nav) takes it instead of a size of
+     * its own. The vendor's list-box item rule comes in a later layer, so the box values are important.
+     */
+    .starci-core-nav-item {
+        min-block-size: var(--grammar-nav-item-height) !important;
+        box-sizing: border-box;
+        gap: var(--grammar-nav-item-gap) !important;
+        border-radius: var(--grammar-nav-item-radius) !important;
+        font-size: var(--grammar-nav-item-text);
+        line-height: var(--grammar-nav-item-line);
+    }
+    .starci-core-nav-item :is(.starci-core-icon, [data-grammar-nav-item-glyph]) {
+        inline-size: var(--grammar-nav-item-icon);
+        block-size: var(--grammar-nav-item-icon);
+    }
+    /*
+     * THE ROW'S "..." (0.64.46, `RowMore`; owner 2026-12-02 "3 chấm cuối phải là icon as link"): a row's menu trigger is a bare glyph, HeroUI's ghost
+     * icon-only Button (no border, no fill but the vendor's hover tint), at the control size in a list row and the nav item's action size (28) inside a
+     * nav item. It shows on the row's hover and on focus inside the row (opacity, never visibility: it stays in the tab order, so Tab reaches it and the
+     * focus shows it), stays while its menu is open, and is always drawn where nothing can hover. Its 16 glyph is muted, the words' ink on hover.
+     */
+    .starci-core-row-more {
+        inline-size: var(--starci-core-control-min-size) !important;
+        min-inline-size: var(--starci-core-control-min-size) !important;
+        block-size: var(--starci-core-control-min-size) !important;
+        min-block-size: var(--starci-core-control-min-size) !important;
+        flex: none;
+        padding: 0 !important;
+        color: var(--muted) !important;
+        transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out), background-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
+    }
+    .starci-core-row-more[data-size="nav"] {
+        inline-size: var(--grammar-nav-item-action) !important;
+        min-inline-size: var(--grammar-nav-item-action) !important;
+        block-size: var(--grammar-nav-item-action) !important;
+        min-block-size: var(--grammar-nav-item-action) !important;
+        border-radius: var(--grammar-radius-sm) !important;
+    }
+    .starci-core-row-more .starci-core-icon {
+        inline-size: var(--grammar-icon-control);
+        block-size: var(--grammar-icon-control);
+    }
+    .starci-core-row-more:is(:hover, [data-hovered="true"], [aria-expanded="true"]) {
+        color: var(--foreground) !important;
+    }
+    /* The open trigger keeps the ghost hover tint, so the row that owns the open menu says so. */
+    .starci-core-row-more[aria-expanded="true"] {
+        background: var(--button-bg-hover);
+    }
+    :is(.starci-core-list-row, .starci-core-nav-item) .starci-core-row-more {
+        opacity: 0;
+    }
+    :is(.starci-core-list-row, .starci-core-nav-item):is(:hover, :focus-within) .starci-core-row-more,
+    .starci-core-nav-item:is([data-selected="true"], [data-menu-open="true"], [data-grammar-current="true"]) .starci-core-row-more,
+    :is(.starci-core-list-row, .starci-core-nav-item) .starci-core-row-more:is([aria-expanded="true"], :focus-visible, [data-focus-visible="true"]) {
+        opacity: 1;
+    }
+    @media (hover: none) {
+        :is(.starci-core-list-row, .starci-core-nav-item) .starci-core-row-more { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .starci-core-row-more { transition: none; }
     }
     @media (prefers-reduced-motion: reduce) {
         .starci-core-list-row-grip { transition: none; }

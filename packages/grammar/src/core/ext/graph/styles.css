@@ -7,6 +7,7 @@
 @import "./diagram/styles.css";
 @import "./steps/styles.css";
 @import "./vault/styles.css";
+@import "./vault/knowledge-graph.css";
 
 /* The tones. A status sets the tone of a node's border; a kind (or a `tone`) sets the tone of its icon tile. */
 .starci-graph-node[data-tone="success"],

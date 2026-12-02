@@ -38,7 +38,8 @@ Choice `vault.choose.page`: which page holds linked notes. The first row that ap
 - **`NoteTabs`** (composite): the open notes over the editor; the current tab on the editor's ground with the accent line under it; a
   middle click or Delete closes, a dirty tab shows a dot until pointed at, a pinned tab shows a pin and does not close on a middle click;
   too many tabs scroll sideways, `trailing` stays after them.
-- **`SidePanel`** (composite): a row of glyph tabs (named in tooltips, a count beside each) and the current view below, scrolling.
+- **`SidePanel`** (composite): a row of 40 glyph tabs (named in tooltips, a count beside each; the current one underlined in the accent, as a
+  NoteTab) as tall as the NoteTabs head, and the current view below, scrolling; a `Section kind="list"` in it is a column of nav items.
 - **`StatusBar`** (composite): caption-sized facts in a `start` and an `end` group; `tone` danger or success for a failure or a settled
   good fact; `onPress` makes a fact a quiet button. A polite live region.
 - **`CommandPalette` items mode** ([command-palette](command-palette.md)): `items` (`id`, `label`, `hint`, `group`, `icon`), `onSelect`,
@@ -52,7 +53,41 @@ Choice `vault.choose.page`: which page holds linked notes. The first row that ap
   `{ line, key }`) is the jump of an outline, a search hit or a backlink's line: each time `key` changes the editor scrolls the 1-based
   `line` near the top of its scroller, puts the cursor at its start and takes the focus; a line past the end goes to the last. Pure helpers:
   `parseNoteLinks`, `parseNoteTags`, `parseFrontmatter`, `formatDocumentLink`, `formatRecordLink`.
-- **`GraphView`** (`@starci/grammar/core/ext/graph`): see [graph](graph.md) "GraphView".
+- **`KnowledgeGraph`** (`@starci/grammar/core/ext/graph`, 0.64.46): THE vault graph, on the step graphs' xyflow canvas; see [graph](graph.md)
+  "KnowledgeGraph" and "The box rule" below. `GraphView` (the 0.64.43 SVG view) stays exported for apps that still draw it.
+
+## The box rule of the knowledge graph
+
+The server lays the graph out and sizes every box; `KnowledgeGraph` draws each node EXACTLY at its box (`x`, `y` the centre, `width`,
+`height`), cuts the title inside it and never lays out or moves a node. The server sizes a box by this rule (`KNOWLEDGE_GRAPH_BOX`):
+
+| kind | anatomy, left to right | min width | min height |
+| --- | --- | --- | --- |
+| note | 8 padding, round 20 IconTile, 8 gap, title text-sm (14 on a 20 line), 8 padding; hairline border inside the box | 64 | 32 |
+| record | 8 padding, 16 glyph, 4 gap, name text-sm, 8 padding (soft success chip, pill corner) | 56 | 28 |
+| file | as a record (neutral soft chip) | 56 | 28 |
+
+A box smaller than its minimum is drawn at the minimum (`knowledgeNodeSize`); a title wider than its box is cut with an ellipsis and shown
+whole in the node's tooltip. Width = 2 x padding + icon + gap + the title's measured width at 14px, capped by the server (the stories cap
+at 200). The fit never zooms above 100%.
+
+## One nav item
+
+Every item a person moves between in a column is ONE box (0.64.46, owner 2026-12-02 "Grammar phải chốt 1 size"), the tokens
+`--grammar-nav-item-*`: height 36 (40 on a coarse pointer or below 40rem, the touch floor), inline padding 8, 8 from a 16 glyph to 14 words on a
+20 line, the md corner, row actions 28, and the class `.starci-core-nav-item` that applies them (any page's own column of items, a
+providers list or a settings nav, takes the class instead of a size of its own). The `Sidebar` entry and the `FileTree` row carry the class; each
+row of a `Section kind="list"` inside a `SidePanel` reads the tokens, so the vault's panes never draw a denser row than the app's own nav. Not nav items, on purpose: a `ListBox` option and a
+`CommandPalette` result (a picker row, 40 with its nested 8 inset), `NoteTabs` (40 tabs; their glyphs are 16 too), the `Ribbon` and the
+`SidePanel` glyph tabs (40 square, the control size), a `ListRow` in a page or card list (the list rhythm, 12 and 16).
+
+## The row's "..."
+
+A row's menu trigger (`ListRow` menu, so every `Section kind="list"` row on any page; the `FileTree` row) is `RowMore` (class
+`.starci-core-row-more`, generic: shown and hidden by any `.starci-core-list-row` or `.starci-core-nav-item` it stands in): HeroUI's ghost icon-only button, a bare 16 glyph with no border and no fill
+but the hover tint, 40 in a list row and 28 in a nav item. It shows on the row's hover and on focus inside the row, stays while its menu is
+open, and is always drawn on a touch screen (`(hover: none)`); hidden, it keeps its box and its tab stop, so the keyboard reaches it and the
+focus shows it. A card's menu (`SurfaceCard`, `ApprovalCard`) and `NoteRow` (beside a bordered edit button) keep the border IconButton.
 
 ## Keyboard
 Tree: one row in the tab order; Up and Down move, Right opens a folder or enters it, Left closes it or goes to its folder, Home and End jump,
@@ -68,4 +103,4 @@ jump to the narrowest and widest. The palettes: as [command-palette](command-pal
 ## Rules
 A11Y-2, FOCUS-1, OVERFLOW-3, STATE-3, STATE-8, RESPONSIVE-1, `DNA-COMMON-DISCLOSURE-CHEVRON-END`, `DNA-COMMON-OVERLAY-IN-ROOT`,
 `DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY` (CodeMirror only inside the editor ext). Stories: `Vault/Parts (0.64.43)`, `Vault/Note editor (0.64.43)` (its `Outline` story: `reveal`),
-`Vault/Graph view (0.64.43)`, `Vault/Vault (0.64.43)`.
+`Vault/Graph view (0.64.43)`, `Vault/Knowledge graph (0.64.46)`, `Vault/Vault (0.64.43)`.

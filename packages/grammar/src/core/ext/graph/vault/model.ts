@@ -89,8 +89,11 @@ export const GRAPH_VIEW_LABEL = { gap: 4, line: 16, size: 12 } as const
 
 const stripHash = (tag: string): string => tag.replace(/^#/u, "")
 
+/** What the filters and the groups read of a node: any graph's node (GraphView's, KnowledgeGraph's) carries them. */
+export type GraphFilterable = Pick<GraphViewNode, "id" | "kind" | "label" | "isCurrent" | "tags" | "path">
+
 /** True when a group's query matches the node. */
-export const matchGraphGroup = (node: GraphViewNode, query: string): boolean => {
+export const matchGraphGroup = (node: Pick<GraphViewNode, "label" | "tags" | "path">, query: string): boolean => {
     const trimmed = query.trim()
     if (trimmed === "") return false
     const lower = trimmed.toLowerCase()
@@ -109,10 +112,10 @@ export const matchGraphGroup = (node: GraphViewNode, query: string): boolean => 
 }
 
 /** The colour of the first group that matches the node, if any. */
-export const groupColourOf = (node: GraphViewNode, groups: readonly GraphViewGroup[]): GraphViewColour | undefined => groups.find((group) => matchGraphGroup(node, group.query))?.colour
+export const groupColourOf = (node: Pick<GraphViewNode, "label" | "tags" | "path">, groups: readonly GraphViewGroup[]): GraphViewColour | undefined => groups.find((group) => matchGraphGroup(node, group.query))?.colour
 
 /** The nodes and links the settings let through: kind, search and tag filters first, then (without orphans) only nodes on a remaining link. */
-export const visibleGraph = (nodes: readonly GraphViewNode[], edges: readonly GraphViewEdge[], settings: GraphViewSettings): { readonly nodes: GraphViewNode[]; readonly edges: GraphViewEdge[] } => {
+export const visibleGraph = <N extends GraphFilterable>(nodes: readonly N[], edges: readonly GraphViewEdge[], settings: GraphViewSettings): { readonly nodes: N[]; readonly edges: GraphViewEdge[] } => {
     const search = foldAccents(settings.search.trim())
     const tag = foldAccents(stripHash(settings.tagFilter.trim()))
     let shown = nodes.filter((node) => {

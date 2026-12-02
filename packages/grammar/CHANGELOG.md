@@ -2,9 +2,16 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.64.45 - 2026-12-02
+## 0.64.47 - 2026-12-02
 
 - Added (`SurfaceCard kind="tile"`): `status?: { label, tone? }`, the tile's state in words at the TOP END of its first line as a dot and words (a provider tile: "1 tài khoản · Lỗi", "Chưa kết nối"). The name takes the rest of the line and truncates with an ellipsis; a tile whose `status` is all it says draws no empty foot, so a whole-action tile is only its face.
+## 0.64.46 - 2026-12-02
+
+- Added (graph ext, owner 2026-12-02 "đồ thị xấu quá, redesign = ext xyflow"): `KnowledgeGraph`, the vault's graph on the step graphs' xyflow canvas. The server lays it out; each node is drawn EXACTLY at its box (`x`, `y` the centre, `width`, `height`), never laid out or moved, never draggable. A note is a card (surface, hairline border, md radius: round 20 file IconTile, then the title at text-sm on one line, cut with an ellipsis, whole in a Tooltip); a record a soft success chip (database glyph); a file a neutral soft chip; `isCurrent` the accent ring; `tone: "danger"` and the colour groups their soft pairs. Floating 1.5px links in the strong separator (`--separator-tertiary`) ending ON the node borders, arrowed with `showArrows`; hover dims all but the neighbours; zoom buttons, overview map, fit on load and on a new layout; the settings (GraphView's panel) in a Popover from a settings button at the top end; `compact` for the side panel (no settings, no map, a row of small zoom buttons). Box rule `KNOWLEDGE_GRAPH_BOX` (note at least 64 x 32, record and file at least 56 x 28) and helpers `knowledgeNodeSize`, `knowledgeEdgeLine`, `rectExit`, `neighbourIds`. `visibleGraph`, `matchGraphGroup` and `groupColourOf` take any node with the filter fields (`GraphFilterable`). `GraphView` is unchanged.
+- Added (one nav item, owner 2026-12-02 "Grammar phải chốt 1 size"): tokens `--grammar-nav-item-height` (36, 40 on a coarse pointer or below 40rem), `-padding-block`, `-padding-inline` (8), `-gap` (8), `-radius` (md), `-icon` (16), `-text` (14), `-line` (20), `-action` (28). The generic class `.starci-core-nav-item` applies them to any row (a page's own column of items). The `Sidebar` entry and every `FileTree` row (was 32 tall with a 14 glyph) carry it, and every row of a `Section kind="list"` inside a `SidePanel` reads the tokens; the side panel's rows keep their "..." on the row's line. `NoteTabs` glyphs are 16.
+- Changed (row "...", owner 2026-12-02 "3 chấm cuối phải là icon as link"): the menu trigger of a `ListRow` (every `Section kind="list"` row) and of a `FileTree` row is `RowMore`, HeroUI's ghost icon-only button (no border, no fill but the hover tint; 40, or 28 in a nav item), shown on the hover or focus inside any `.starci-core-list-row` or `.starci-core-nav-item`, while its menu is open, and always on touch; hidden it keeps its box and its tab stop. `Button` and `IconButton` keep their three looks.
+- Changed (`SidePanel`): the glyph tabs are 40 square (the control size, as the Ribbon) on a strip as tall as the NoteTabs head row, the current one in the words' ink with the accent line under it, as a NoteTab.
+- Docs: contexts ui/components/vault.md (box rule, nav item, row "..."), graph.md "KnowledgeGraph", grammars contract.yaml roles `vault` and `note-editor`. Stories `Vault/Knowledge graph (0.64.46)`; the `Vault` story uses it.
 
 ## 0.64.44 - 2026-12-02
 

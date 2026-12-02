@@ -351,7 +351,7 @@ export type TileData = {
      */
     readonly groundTone?: TileGroundTone
     /**
-     * The tile's state in words at the TOP END of its first line (0.64.45; a provider tile: "1 tài khoản · Lỗi", "Chưa kết nối"): a dot of the tone and the words, one line,
+     * The tile's state in words at the TOP END of its first line (0.64.47; a provider tile: "1 tài khoản · Lỗi", "Chưa kết nối"): a dot of the tone and the words, one line,
      * truncating. It is not a command and not a chip: a tile with a `wholeAction` stays one link. The tile draws no foot when the status is all it has to say.
      */
     readonly status?: { readonly label: string; readonly tone?: BadgeTone }
