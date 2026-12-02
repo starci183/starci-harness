@@ -101,6 +101,7 @@ export * from "./renderers-forms.js"
 export * from "./renderers-overlays.js"
 export * from "./renderers-navigation.js"
 export * from "./renderers-shell.js"
+export * from "./renderers-vault.js"
 
 export { SchemaForm, emptyOf, isBlank, joinPath, kindOf, schemaFormMissing, sumOf, valueAt, withValueAt, type SchemaFormChoice, type SchemaFormDecision, type SchemaFormField, type SchemaFormKind, type SchemaFormLabels, type SchemaFormMark, type SchemaFormMeter, type SchemaFormPath, type SchemaFormProps, type SchemaFormUploadSlot, type SchemaFormValue } from "../core/frame/SchemaForm/index.js"
 export { ApprovalCard, type ApprovalCardLabels, type ApprovalCardProps } from "../core/frame/ApprovalCard/index.js"

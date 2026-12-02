@@ -1,0 +1,361 @@
+/*
+ * NoteEditor (0.64.43): CodeMirror drawn in the Grammar's tokens, light and dark. The text is the reading body; the live preview's classes
+ * (`cm-np-*`) size the headings, mark bold, italic and code, draw the chips (a note on the accent soft pair, a record on the success soft
+ * pair, a missing title dashed and neutral), the tags, the callouts (tinted on their tone's soft colour) and the properties table.
+ */
+/* The editor fills the pane it stands in and scrolls inside itself, so a press anywhere below the text still lands in it. */
+.starci-note-editor {
+    display: flex;
+    block-size: 100%;
+    min-block-size: 0;
+    color: var(--foreground);
+}
+
+.starci-note-editor .cm-editor {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    block-size: 100%;
+    background: transparent;
+    color: var(--foreground);
+}
+
+.starci-note-editor .cm-editor.cm-focused {
+    outline: none;
+}
+
+.starci-note-editor .cm-scroller {
+    font-family: var(--font-sans);
+    font-size: var(--grammar-type-reading-body-size);
+    line-height: var(--grammar-type-reading-body-line);
+}
+
+.starci-note-editor .cm-content {
+    max-inline-size: var(--grammar-content-max);
+    margin-inline: auto;
+    padding: var(--grammar-section-gap) var(--grammar-section-gap) var(--grammar-region-gap);
+    caret-color: var(--accent);
+}
+
+.starci-note-editor .cm-line {
+    padding: 0;
+}
+
+.starci-note-editor .cm-cursor {
+    border-inline-start-color: var(--accent);
+}
+
+.starci-note-editor .cm-selectionBackground,
+.starci-note-editor .cm-editor.cm-focused .cm-selectionBackground {
+    background: var(--accent-soft);
+}
+
+.starci-note-editor .cm-placeholder {
+    color: var(--muted);
+}
+
+/* Headings: sized in place, the "#" marks shown only on the cursor's line. */
+.starci-note-editor .cm-np-h {
+    font-weight: var(--grammar-weight-semibold);
+}
+
+.starci-note-editor .cm-np-h1 {
+    font-size: var(--grammar-text-3xl);
+    line-height: var(--grammar-leading-display);
+}
+
+.starci-note-editor .cm-np-h2 {
+    font-size: var(--grammar-text-2xl);
+    line-height: var(--grammar-leading-2xl);
+}
+
+.starci-note-editor .cm-np-h3 {
+    font-size: var(--grammar-text-xl);
+    line-height: var(--grammar-leading-xl);
+}
+
+.starci-note-editor .cm-np-h4 {
+    font-size: var(--grammar-text-lg);
+    line-height: var(--grammar-leading-lg);
+}
+
+.starci-note-editor .cm-np-h5,
+.starci-note-editor .cm-np-h6 {
+    font-size: var(--grammar-text-md);
+    line-height: var(--grammar-leading-md);
+}
+
+.starci-note-editor .cm-np-h6 {
+    color: var(--muted);
+}
+
+.starci-note-editor .cm-np-strong {
+    font-weight: var(--grammar-weight-semibold);
+}
+
+.starci-note-editor .cm-np-em {
+    font-style: italic;
+}
+
+.starci-note-editor .cm-np-strike,
+.starci-note-editor .cm-np-task-done {
+    color: var(--muted);
+    text-decoration: line-through;
+}
+
+.starci-note-editor .cm-np-code {
+    padding: 0 var(--grammar-identity-gap);
+    border-radius: var(--grammar-radius-sm);
+    background: var(--default);
+    font-family: var(--font-mono);
+    font-size: var(--grammar-type-code-size);
+}
+
+.starci-note-editor .cm-np-md-link {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.starci-note-editor .cm-np-link-raw {
+    color: var(--accent-soft-foreground);
+}
+
+.starci-note-editor .cm-np-quote {
+    padding-inline-start: var(--grammar-row-gap);
+    border-inline-start: var(--grammar-ring-width) solid var(--border);
+    color: var(--muted);
+}
+
+.starci-note-editor .cm-np-codeblock {
+    padding-inline: var(--grammar-row-gap);
+    background: var(--surface-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--grammar-type-code-size);
+    line-height: var(--grammar-type-code-line);
+}
+
+.starci-note-editor .cm-np-codeblock-first {
+    border-start-start-radius: var(--grammar-radius-md);
+    border-start-end-radius: var(--grammar-radius-md);
+}
+
+.starci-note-editor .cm-np-codeblock-last {
+    border-end-start-radius: var(--grammar-radius-md);
+    border-end-end-radius: var(--grammar-radius-md);
+}
+
+.starci-note-editor .cm-np-frontmatter {
+    background: var(--surface-secondary);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--grammar-type-code-size);
+}
+
+.starci-note-editor .cm-np-bullet {
+    display: inline-block;
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    margin-inline: var(--grammar-identity-gap) var(--grammar-inline-gap);
+    border-radius: var(--grammar-radius-round);
+    background: var(--muted);
+    vertical-align: middle;
+}
+
+.starci-note-editor .cm-np-task {
+    margin: 0 var(--grammar-inline-gap) 0 0;
+    accent-color: var(--accent);
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+.starci-note-editor .cm-np-rule {
+    display: inline-block;
+    inline-size: 100%;
+    block-size: 1px;
+    background: var(--separator);
+    vertical-align: middle;
+}
+
+/* The glyph of a chip or a callout: the text-sized outline icon. */
+.starci-note-editor .cm-np-glyph {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+    stroke-width: 1.5;
+}
+
+/* Chips: a note on the accent soft pair, a record on the success soft pair, a title no note has dashed and neutral. Weight 400. */
+.starci-note-editor .cm-np-chip {
+    display: inline-flex;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    align-items: center;
+    gap: var(--grammar-identity-gap);
+    padding: 0 var(--grammar-inline-gap);
+    border: var(--grammar-hairline) solid transparent;
+    border-radius: var(--grammar-radius-chip);
+    background: var(--accent-soft);
+    color: var(--accent-soft-foreground);
+    font-size: var(--grammar-text-sm);
+    font-weight: var(--grammar-weight-regular);
+    line-height: var(--grammar-leading-sm);
+    vertical-align: baseline;
+    cursor: pointer;
+}
+
+.starci-note-editor .cm-np-chip[data-kind="record"] {
+    background: var(--success-soft);
+    color: var(--success-soft-foreground);
+}
+
+.starci-note-editor .cm-np-chip[data-missing="true"] {
+    border-color: var(--border);
+    border-style: dashed;
+    background: transparent;
+    color: var(--muted);
+}
+
+.starci-note-editor .cm-np-chip:hover {
+    text-decoration: underline;
+}
+
+.starci-note-editor .cm-np-chip-label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.starci-note-editor .cm-np-tag {
+    padding: 0 var(--grammar-identity-gap);
+    border-radius: var(--grammar-radius-chip);
+    background: var(--default);
+    color: var(--foreground);
+    font-size: var(--grammar-text-sm);
+    font-weight: var(--grammar-weight-regular);
+}
+
+/* Callouts: the quote's lines tinted on the tone's soft colour, the head line with its glyph and title. */
+.starci-note-editor .cm-np-callout {
+    --starci-note-callout-ink: var(--info);
+    --starci-note-callout-soft: var(--info-soft);
+    --starci-note-callout-text: var(--info-soft-foreground);
+    padding-inline: var(--grammar-row-gap);
+    border-inline-start: var(--grammar-ring-width) solid var(--starci-note-callout-ink);
+    background: var(--starci-note-callout-soft);
+}
+
+.starci-note-editor .cm-np-callout[data-tone="success"] {
+    --starci-note-callout-ink: var(--success);
+    --starci-note-callout-soft: var(--success-soft);
+    --starci-note-callout-text: var(--success-soft-foreground);
+}
+
+.starci-note-editor .cm-np-callout[data-tone="warning"] {
+    --starci-note-callout-ink: var(--warning);
+    --starci-note-callout-soft: var(--warning-soft);
+    --starci-note-callout-text: var(--warning-soft-foreground);
+}
+
+.starci-note-editor .cm-np-callout[data-tone="danger"] {
+    --starci-note-callout-ink: var(--danger);
+    --starci-note-callout-soft: var(--danger-soft);
+    --starci-note-callout-text: var(--danger-soft-foreground);
+}
+
+.starci-note-editor .cm-np-callout[data-tone="neutral"] {
+    --starci-note-callout-ink: var(--border);
+    --starci-note-callout-soft: var(--surface-secondary);
+    --starci-note-callout-text: var(--foreground);
+}
+
+.starci-note-editor .cm-np-callout-first {
+    padding-block-start: var(--grammar-inline-gap);
+    border-start-end-radius: var(--grammar-radius-md);
+}
+
+.starci-note-editor .cm-np-callout-last {
+    padding-block-end: var(--grammar-inline-gap);
+    border-end-end-radius: var(--grammar-radius-md);
+}
+
+.starci-note-editor .cm-np-callout-glyph {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--grammar-inline-gap);
+    margin-inline-end: var(--grammar-inline-gap);
+    color: var(--starci-note-callout-text);
+    vertical-align: middle;
+}
+
+.starci-note-editor .cm-np-callout-title {
+    color: var(--starci-note-callout-text);
+    font-weight: var(--grammar-weight-semibold);
+}
+
+/* The properties table of the front matter. */
+.starci-note-editor .cm-np-properties {
+    display: grid;
+    grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr);
+    gap: var(--grammar-identity-gap) var(--grammar-row-gap);
+    margin-block-end: var(--grammar-row-gap);
+    padding-block: var(--grammar-inline-gap);
+    border-block-end: var(--grammar-hairline) solid var(--separator);
+    font-size: var(--grammar-text-sm);
+    line-height: var(--grammar-leading-sm);
+}
+
+.starci-note-editor .cm-np-property {
+    display: contents;
+}
+
+.starci-note-editor .cm-np-property-key {
+    color: var(--muted);
+}
+
+.starci-note-editor .cm-np-property-value {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+/* The pickers: CodeMirror's completion list on the popover's surface. */
+.starci-note-editor .cm-tooltip {
+    overflow: hidden;
+    border: var(--grammar-hairline) solid var(--border);
+    border-radius: var(--grammar-radius-md);
+    background: var(--overlay);
+    color: var(--overlay-foreground);
+    box-shadow: var(--grammar-shadow-popover);
+}
+
+.starci-note-editor .cm-tooltip-autocomplete > ul {
+    max-block-size: 16rem;
+    font-family: var(--font-sans);
+    font-size: var(--grammar-text-sm);
+    line-height: var(--grammar-leading-sm);
+}
+
+.starci-note-editor .cm-tooltip-autocomplete > ul > li {
+    padding: var(--grammar-identity-gap) var(--grammar-inline-gap);
+}
+
+.starci-note-editor .cm-tooltip-autocomplete > ul > li[aria-selected] {
+    background: var(--default);
+    color: var(--foreground);
+}
+
+.starci-note-editor .cm-completionDetail {
+    margin-inline-start: var(--grammar-inline-gap);
+    color: var(--muted);
+    font-style: normal;
+}
+
+.starci-note-editor .cm-completionMatchedText {
+    text-decoration: none;
+}
+
+@media (forced-colors: active) {
+    .starci-note-editor .cm-np-chip {
+        border-color: CanvasText;
+    }
+}

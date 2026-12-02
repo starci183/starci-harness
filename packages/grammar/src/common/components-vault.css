@@ -1,0 +1,602 @@
+/*
+ * Common anatomy of the vault parts (0.64.43): VaultFrame, Ribbon, FileTree, NoteTabs, SidePanel, StatusBar. One white ground, panes split
+ * by the separator hairline, the glyph buttons square at the control radius, the current thing on the accent soft pair. Every value reads a
+ * token or a ramp; no part paints a colour of its own.
+ */
+@layer starci-grammar-common {
+    /* VaultFrame: ribbon | left | handle | centre | handle | right, the status bar across the foot. The frame fills its host and never
+       scrolls; each pane scrolls on its own. */
+    .starci-core-vault-frame {
+        display: grid;
+        grid-template-columns: auto auto auto minmax(0, 1fr) auto auto;
+        grid-template-rows: minmax(0, 1fr) auto;
+        grid-template-areas: "ribbon left lhandle center rhandle right" "status status status status status status";
+        block-size: 100%;
+        min-block-size: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+        background: var(--background);
+        color: var(--foreground);
+    }
+
+    .starci-core-vault-frame[data-status="none"] {
+        grid-template-rows: minmax(0, 1fr);
+        grid-template-areas: "ribbon left lhandle center rhandle right";
+    }
+
+    .starci-core-vault-frame > .starci-core-vault-ribbon {
+        grid-area: ribbon;
+        min-block-size: 0;
+        border-inline-end: var(--grammar-hairline) solid var(--separator);
+    }
+
+    .starci-core-vault-pane {
+        min-block-size: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    .starci-core-vault-pane[data-pane="left"] {
+        grid-area: left;
+        inline-size: var(--starci-vault-left);
+    }
+
+    .starci-core-vault-pane[data-pane="right"] {
+        grid-area: right;
+        inline-size: var(--starci-vault-right);
+    }
+
+    .starci-core-vault-handle {
+        position: relative;
+        inline-size: 1px;
+        min-block-size: 0;
+        background: var(--separator);
+        cursor: col-resize;
+        touch-action: none;
+    }
+
+    .starci-core-vault-handle[data-side="left"] {
+        grid-area: lhandle;
+    }
+
+    .starci-core-vault-handle[data-side="right"] {
+        grid-area: rhandle;
+    }
+
+    /* The grab area is wider than the line it draws. */
+    .starci-core-vault-handle::after {
+        position: absolute;
+        inset-block: 0;
+        inset-inline: calc(var(--grammar-identity-gap) * -1);
+        content: "";
+    }
+
+    .starci-core-vault-handle:hover,
+    .starci-core-vault-handle:focus-visible {
+        background: var(--accent);
+        outline: none;
+    }
+
+    .starci-core-vault-center {
+        display: flex;
+        grid-area: center;
+        min-inline-size: 0;
+        min-block-size: 0;
+        flex-direction: column;
+    }
+
+    .starci-core-vault-head {
+        display: flex;
+        min-inline-size: 0;
+        flex: none;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+        padding-inline: var(--grammar-identity-gap);
+        border-block-end: var(--grammar-hairline) solid var(--separator);
+        background: var(--surface-secondary);
+    }
+
+    .starci-core-vault-head-main {
+        display: flex;
+        min-inline-size: 0;
+        flex: 1 1 auto;
+        align-self: stretch;
+    }
+
+    .starci-core-vault-main {
+        min-block-size: 0;
+        flex: 1 1 auto;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    .starci-core-vault-status {
+        grid-area: status;
+        min-inline-size: 0;
+        border-block-start: var(--grammar-hairline) solid var(--separator);
+    }
+
+    /* On a phone the side panes are sheets: the left one holds the ribbon beside the explorer. */
+    .starci-core-vault-sheet {
+        display: flex;
+        block-size: 100%;
+        min-block-size: 0;
+    }
+
+    .starci-core-vault-sheet > .starci-core-vault-ribbon {
+        flex: none;
+        border-inline-end: var(--grammar-hairline) solid var(--separator);
+    }
+
+    .starci-core-vault-sheet-body {
+        min-inline-size: 0;
+        flex: 1 1 auto;
+        overflow: auto;
+    }
+
+    /* Ribbon: a column of 40 square glyph buttons, the places at the top, the bottom items at the foot. */
+    .starci-core-ribbon {
+        display: flex;
+        block-size: 100%;
+        box-sizing: border-box;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: var(--grammar-inline-gap);
+        padding: var(--grammar-identity-gap);
+        background: var(--surface-secondary);
+    }
+
+    .starci-core-ribbon-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-identity-gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .starci-core-ribbon-button,
+    .starci-core-side-panel-tab {
+        position: relative;
+        display: inline-flex;
+        box-sizing: border-box;
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        border-radius: var(--grammar-radius-md);
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        transition: background-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out), color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
+    }
+
+    .starci-core-side-panel-tab {
+        inline-size: 2rem;
+        block-size: 2rem;
+    }
+
+    .starci-core-ribbon-button[data-hovered],
+    .starci-core-ribbon-button:hover,
+    .starci-core-side-panel-tab:hover {
+        background: var(--default);
+        color: var(--foreground);
+    }
+
+    .starci-core-ribbon-button[data-active="true"],
+    .starci-core-side-panel-tab[data-active="true"] {
+        background: var(--accent-soft);
+        color: var(--accent-soft-foreground);
+    }
+
+    .starci-core-ribbon-button[data-tone="danger"] {
+        color: var(--danger);
+    }
+
+    .starci-core-ribbon-button[data-focus-visible],
+    .starci-core-side-panel-tab:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: -2px;
+    }
+
+    .starci-core-ribbon-glyph,
+    .starci-core-side-panel-glyph {
+        display: inline-flex;
+        inline-size: var(--grammar-icon-control);
+        block-size: var(--grammar-icon-control);
+        align-items: center;
+        justify-content: center;
+    }
+
+    .starci-core-ribbon-glyph > svg,
+    .starci-core-side-panel-glyph > svg {
+        inline-size: 100%;
+        block-size: 100%;
+    }
+
+    .starci-core-ribbon-badge,
+    .starci-core-side-panel-count {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        box-sizing: border-box;
+        min-inline-size: 1rem;
+        padding-inline: var(--grammar-identity-gap);
+        border-radius: var(--grammar-radius-pill);
+        background: var(--accent);
+        color: var(--accent-foreground);
+        font-size: var(--grammar-text-2xs);
+        font-weight: var(--grammar-weight-medium);
+        line-height: var(--grammar-leading-xs);
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .starci-core-ribbon-button[data-tone="danger"] .starci-core-ribbon-badge {
+        background: var(--danger);
+        color: var(--danger-foreground);
+    }
+
+    .starci-core-side-panel-count {
+        background: var(--default);
+        color: var(--foreground);
+    }
+
+    /* FileTree: one row per node, indented by its depth, the caret at the row's end. */
+    .starci-core-file-tree {
+        display: flex;
+        flex-direction: column;
+        padding-block: var(--grammar-identity-gap);
+        user-select: none;
+    }
+
+    .starci-core-file-tree-row {
+        display: flex;
+        min-inline-size: 0;
+        block-size: 2rem;
+        box-sizing: border-box;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        margin-inline: var(--grammar-identity-gap);
+        padding-inline: var(--grammar-inset-nested) var(--grammar-identity-gap);
+        padding-inline-start: calc(var(--grammar-inset-nested) + var(--grammar-row-gap) * var(--starci-file-tree-depth));
+        border-radius: var(--grammar-radius-md);
+        color: var(--foreground);
+        font-size: var(--grammar-text-sm);
+        line-height: var(--grammar-leading-sm);
+        cursor: pointer;
+    }
+
+    .starci-core-file-tree-row:hover {
+        background: var(--default);
+    }
+
+    .starci-core-file-tree-row[data-selected="true"] {
+        background: var(--accent-soft);
+        color: var(--accent-soft-foreground);
+    }
+
+    .starci-core-file-tree-row:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: -2px;
+    }
+
+    .starci-core-file-tree-row[data-drop="true"] {
+        background: var(--accent-soft);
+        box-shadow: inset 0 0 0 var(--grammar-ring-width) var(--accent);
+    }
+
+    .starci-core-file-tree-row[data-dragged="true"] {
+        opacity: var(--grammar-opacity-faded);
+    }
+
+    .starci-core-file-tree-row[data-tone="danger"] .starci-core-file-tree-name,
+    .starci-core-file-tree-row[data-tone="danger"] .starci-core-file-tree-glyph {
+        color: var(--danger);
+    }
+
+    .starci-core-file-tree-glyph {
+        display: inline-flex;
+        flex: none;
+        color: var(--muted);
+    }
+
+    .starci-core-file-tree-row[data-selected="true"] .starci-core-file-tree-glyph {
+        color: inherit;
+    }
+
+    .starci-core-file-tree-name {
+        min-inline-size: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .starci-core-file-tree-hint {
+        flex: none;
+        color: var(--muted);
+        font-size: var(--grammar-type-caption-size);
+        line-height: var(--grammar-type-caption-line);
+    }
+
+    .starci-core-file-tree-rename {
+        min-inline-size: 0;
+        flex: 1 1 auto;
+        box-sizing: border-box;
+        padding: 0 var(--grammar-identity-gap);
+        border: var(--grammar-hairline) solid var(--accent);
+        border-radius: var(--grammar-radius-sm);
+        background: var(--surface);
+        color: var(--foreground);
+        font: inherit;
+        outline: none;
+    }
+
+    /* The more button shows on the row pointed at, the focused row, the selected row and the row whose menu is open; it keeps its box. */
+    .starci-core-file-tree-more {
+        display: inline-flex;
+        flex: none;
+        visibility: hidden;
+    }
+
+    .starci-core-file-tree-row:hover .starci-core-file-tree-more,
+    .starci-core-file-tree-row:focus-within .starci-core-file-tree-more,
+    .starci-core-file-tree-row[data-selected="true"] .starci-core-file-tree-more,
+    .starci-core-file-tree-row[data-menu-open="true"] .starci-core-file-tree-more {
+        visibility: visible;
+    }
+
+    @media (hover: none) {
+        .starci-core-file-tree-more {
+            visibility: visible;
+        }
+    }
+
+    .starci-core-file-tree-caret {
+        display: inline-flex;
+        flex: none;
+        color: var(--muted);
+        transition: transform var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
+    }
+
+    .starci-core-file-tree-caret[data-open="true"] {
+        transform: rotate(180deg);
+    }
+
+    /* NoteTabs: the tabs scroll sideways, the current one on the editor's ground with the accent line under it. */
+    .starci-core-note-tabs {
+        display: flex;
+        min-inline-size: 0;
+        flex: 1 1 auto;
+        align-items: stretch;
+    }
+
+    .starci-core-note-tabs-list {
+        display: flex;
+        min-inline-size: 0;
+        flex: 0 1 auto;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+    }
+
+    .starci-core-note-tabs-trailing {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        padding-inline: var(--grammar-identity-gap);
+    }
+
+    .starci-core-note-tab {
+        position: relative;
+        display: inline-flex;
+        min-inline-size: 6rem;
+        max-inline-size: 14rem;
+        block-size: 2.5rem;
+        box-sizing: border-box;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        padding-inline: var(--grammar-row-gap) var(--grammar-identity-gap);
+        border-inline-end: var(--grammar-hairline) solid var(--separator);
+        color: var(--muted);
+        font-size: var(--grammar-text-sm);
+        line-height: var(--grammar-leading-sm);
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .starci-core-note-tab:hover {
+        color: var(--foreground);
+    }
+
+    .starci-core-note-tab[data-active="true"] {
+        background: var(--background);
+        color: var(--foreground);
+        box-shadow: inset 0 calc(var(--grammar-ring-width) * -1) 0 var(--accent);
+    }
+
+    .starci-core-note-tab:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: -2px;
+    }
+
+    .starci-core-note-tab-icon {
+        display: inline-flex;
+        flex: none;
+    }
+
+    .starci-core-note-tab-title {
+        min-inline-size: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .starci-core-note-tab-end {
+        position: relative;
+        display: inline-flex;
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .starci-core-note-tab-close {
+        display: inline-flex;
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        border-radius: var(--grammar-radius-sm);
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        visibility: hidden;
+    }
+
+    .starci-core-note-tab:hover .starci-core-note-tab-close,
+    .starci-core-note-tab[data-active="true"] .starci-core-note-tab-close,
+    .starci-core-note-tab:focus-visible .starci-core-note-tab-close {
+        visibility: visible;
+    }
+
+    .starci-core-note-tab-close:hover {
+        background: var(--default);
+    }
+
+    /* The unsaved dot holds the close button's place until the tab is pointed at or current. */
+    .starci-core-note-tab-dirty {
+        position: absolute;
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border-radius: var(--grammar-radius-round);
+        background: var(--foreground);
+        pointer-events: none;
+    }
+
+    .starci-core-note-tab:hover .starci-core-note-tab-dirty,
+    .starci-core-note-tab[data-active="true"] .starci-core-note-tab-dirty {
+        visibility: hidden;
+    }
+
+    .starci-core-note-tab[data-dirty="true"]:not(:hover, [data-active="true"]) .starci-core-note-tab-close {
+        visibility: hidden;
+    }
+
+    @media (hover: none) {
+        .starci-core-note-tab-close {
+            visibility: visible;
+        }
+    }
+
+    /* SidePanel: the icon row, then the current view scrolling under it. */
+    .starci-core-side-panel {
+        display: flex;
+        block-size: 100%;
+        min-block-size: 0;
+        flex-direction: column;
+    }
+
+    .starci-core-side-panel-tabs {
+        display: flex;
+        flex: none;
+        flex-wrap: wrap;
+        gap: var(--grammar-identity-gap);
+        padding: var(--grammar-identity-gap);
+        border-block-end: var(--grammar-hairline) solid var(--separator);
+    }
+
+    .starci-core-side-panel-body {
+        min-block-size: 0;
+        flex: 1 1 auto;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: var(--grammar-inset);
+    }
+
+    .starci-core-side-panel-body:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: -2px;
+    }
+
+    /* StatusBar: the caption-sized facts, a start group and an end group. */
+    .starci-core-status-bar {
+        display: flex;
+        min-inline-size: 0;
+        block-size: 1.5rem;
+        box-sizing: border-box;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--grammar-row-gap);
+        padding-inline: var(--grammar-inline-gap);
+        background: var(--surface-secondary);
+        color: var(--muted);
+        font-size: var(--grammar-type-caption-size);
+        line-height: var(--grammar-type-caption-line);
+    }
+
+    .starci-core-status-bar-group {
+        display: flex;
+        min-inline-size: 0;
+        align-items: center;
+        gap: var(--grammar-row-gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        white-space: nowrap;
+    }
+
+    .starci-core-status-bar-cell {
+        display: inline-flex;
+    }
+
+    .starci-core-status-bar-item {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+        color: var(--muted);
+    }
+
+    .starci-core-status-bar-item[data-pressable="true"] {
+        padding: 0 var(--grammar-identity-gap);
+        border: 0;
+        border-radius: var(--grammar-radius-sm);
+        background: transparent;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .starci-core-status-bar-item[data-pressable="true"][data-hovered] {
+        background: var(--default);
+        color: var(--foreground);
+    }
+
+    .starci-core-status-bar-item[data-pressable="true"][data-focus-visible] {
+        outline: 2px solid var(--focus);
+        outline-offset: -2px;
+    }
+
+    .starci-core-status-bar-item[data-tone="danger"] {
+        color: var(--danger);
+    }
+
+    .starci-core-status-bar-item[data-tone="success"] {
+        color: var(--success-soft-foreground);
+    }
+
+    @media (forced-colors: active) {
+        .starci-core-ribbon-button[data-active="true"],
+        .starci-core-side-panel-tab[data-active="true"],
+        .starci-core-file-tree-row[data-selected="true"] {
+            outline: 1px solid Highlight;
+        }
+    }
+}

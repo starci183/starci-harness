@@ -6,8 +6,8 @@ import { useOverlayContainer } from "../../overlayScope.js"
 import type { NoChildren } from "../../tier.js"
 import { tooltipContentClassName } from "../../tooltipClassName.js"
 
-/** Where the tooltip sits relative to its trigger. */
-export type TooltipPlacement = "top" | "bottom"
+/** Where the tooltip sits relative to its trigger: above, below, or (0.64.43) after it, for a trigger in a vertical column (a vault's ribbon). */
+export type TooltipPlacement = "top" | "bottom" | "end"
 
 /** Props for {@link Tooltip}. */
 export type TooltipProps = NoChildren & {

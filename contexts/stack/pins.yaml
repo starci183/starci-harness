@@ -80,6 +80,12 @@ pins:
   '@xyflow/react': {version: 12.11.6, group: ui, side: fe, why: "an optional peer of the grammar's core graph ext (@starci/grammar/core/ext/graph), installed by an app that draws a graph; apps never import it"}
   elkjs: {version: 0.12.0, group: ui, side: fe, why: "an optional peer of the grammar's core graph ext: the layered layout (one ELK bundle, run in the page); 0.13.0 is deprecated on npm; apps never import it"}
   d3-force: {version: 3.0.0, group: ui, side: fe, why: "an optional peer of the grammar's core graph ext: the seeded force layout of KnowledgeMap; apps never import it"}
+  '@codemirror/state': {version: 6.7.6, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, NoteEditor); apps never import it"}
+  '@codemirror/view': {version: 6.44.2, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, NoteEditor); apps never import it"}
+  '@codemirror/commands': {version: 6.11.2, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, NoteEditor); apps never import it"}
+  '@codemirror/language': {version: 6.13.1, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, NoteEditor); apps never import it"}
+  '@codemirror/lang-markdown': {version: 6.5.3, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, NoteEditor); apps never import it"}
+  '@codemirror/autocomplete': {version: 6.20.4, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, NoteEditor); apps never import it"}
   react-aria-components: {version: 1.21.1, group: ui, side: fe, why: "a required peer of the grammar"}
   '@heroui/react': {version: 3.2.6, group: ui, side: fe, why: "the vendor the grammar wraps; vendor/README.md reads this pin"}
   '@heroui/styles': {version: 3.2.6, group: ui, side: fe, why: "the vendor stylesheet, the same release as @heroui/react"}

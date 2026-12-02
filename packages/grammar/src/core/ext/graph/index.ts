@@ -134,3 +134,22 @@ export { MermaidDiagram, type MermaidDiagramHeight, type MermaidDiagramLabels, t
 export { ARCH_KINDS, EDGE_KINDS, EDIT_CLASS, archKindOf, describeDiagram, diagramOf, edgeKind, flowchartGraph, kindsDrawn, needsKindLegend, splitArchLabel, neighbourhood, plainLabel, sequenceModel, splitPort, stateGraph, MERMAID_TONES } from "./diagram/model.js"
 export type { ArchKind, EdgeKind, DiagramEdge, DiagramGraph, DiagramNode, DiagramShape, MermaidTone, ParsedDiagram, SequenceBlockKind, SequenceHead, SequenceModel, SequenceParticipant, SequenceRow } from "./diagram/model.js"
 export { SEQUENCE, layoutSequence, type SequenceLayout } from "./diagram/sequence.js"
+export { GraphView, type GraphViewLabels, type GraphViewProps } from "./vault/GraphView.js"
+export {
+    GRAPH_VIEW_COLOURS,
+    GRAPH_VIEW_DEFAULT_SETTINGS,
+    GRAPH_VIEW_LABEL,
+    GRAPH_VIEW_LAYOUT_KEYS,
+    edgeLine,
+    groupColourOf,
+    matchGraphGroup,
+    rimDistance,
+    visibleGraph,
+    type GraphViewBounds,
+    type GraphViewColour,
+    type GraphViewEdge,
+    type GraphViewGroup,
+    type GraphViewNode,
+    type GraphViewNodeKind,
+    type GraphViewSettings,
+} from "./vault/model.js"

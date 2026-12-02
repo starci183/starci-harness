@@ -26,6 +26,10 @@ Choice `command-palette.choose.search`: which search the person gets. The first 
 - Results are `groups` (id, label, items) in the app's order; an item is `{ id, label, hint?, source?, shortcut?, href?, isDisabled? }`: a glyph, the label, one supporting line, and at the end the chord that runs it without the palette (`Kbd`).
   A result is a destination (`href`: the app root's router) or a command (`onAction(id)`); `onAction` runs for both and the palette closes.
 - The palette does not filter. The app searches (`query`, `onQueryChange`) and passes the groups, so a server search and a local one are the same call.
+- The items mode (0.64.43) is the one exception, for a list the page already holds whole (a vault's quick switcher, its command list): `items`
+  (`{ id, label, hint?, group?, icon? }`), `onSelect(id)`, `placeholder` (also the field's name unless `label` is given), `empty`, `maxResults`
+  (50). The palette matches what is typed itself, accents ignored and letters in order (`fuzzyScore` of `@starci/grammar/common`), lists the
+  best first under their `group` and starts each opening from an empty field. Any chord opens it through `useHotkey("mod+o", ...)`.
 - `isLoading` draws skeleton rows in the list's shape and marks the field pending; `error` takes the place of the results with its retry; `empty` stands where the results would when a search finds nothing (an `EmptyNotice`).
 - `footer` is the keys hint in the app's language; it is not drawn on a coarse pointer, a touch screen having no keys (`DNA-COMMON-PALETTE-NO-KEYS-ON-TOUCH`, contextual). Every string (`label`, `closeLabel`, `placeholder`, `clearLabel`, the group labels) is the app's.
 - Opened with `isOpen`/`onOpenChange` (or `defaultOpen`). `useCommandPaletteShortcut(onTrigger)` registers Ctrl K and Command K on the window once, in the shell, and the bar's search control (an `IconButton` or a `Button` with a `Kbd`) opens it by press; an app does not bind the shortcut itself.

@@ -5,8 +5,8 @@ import { CommandPalette } from "../core/frame/CommandPalette/index.js"
 
 export { BottomNav, type BottomNavProps } from "../core/frame/BottomNav/index.js"
 export { BOTTOM_NAV_MAX_PLACES, type BottomNavItem, type BottomNavMore } from "../core/frame/BottomNav/data.js"
-export { CommandPalette, useCommandPaletteShortcut, type CommandPaletteProps } from "../core/frame/CommandPalette/index.js"
-export type { CommandPaletteGroup, CommandPaletteItem } from "../core/frame/CommandPalette/data.js"
+export { CommandPalette, commandPaletteMatches, useCommandPaletteShortcut, type CommandPaletteListProps, type CommandPaletteProps, type CommandPaletteSearchProps } from "../core/frame/CommandPalette/index.js"
+export type { CommandPaletteEntry, CommandPaletteGroup, CommandPaletteItem } from "../core/frame/CommandPalette/data.js"
 export type { NavigationBadgeTone } from "../core/navigationBadgeTone.js"
 
 /** Every shell-chrome renderer, spread into `COMMON_GRAMMAR_COMPONENTS`. */
