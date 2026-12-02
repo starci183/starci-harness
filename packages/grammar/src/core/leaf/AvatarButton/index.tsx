@@ -8,7 +8,7 @@ import { navigationClassName } from "../../navigationClassNames.js"
 import { StatusDotMark, type StatusDotTone } from "../StatusDot/index.js"
 import type { NoChildren } from "../../tier.js"
 
-/** The Avatar sizes (`md` 40px, the bar's control height; `sm` 24px), and `floating`, the 56px launcher that floats over a page (the assistant), a launcher, not a mark. */
+/** The Avatar sizes (`md` 40px, the bar's control height; `sm` a 24px mark in the same 40 press target, DNA-COMMON-ONE-CONTROL-SIZE), and `floating`, the 56px launcher that floats over a page (the assistant), a launcher, not a mark. */
 export type AvatarButtonSize = "sm" | "md" | "floating"
 
 /** The status drawn as a dot badge at the avatar's top end corner; `label` is the status in words, read as the button's description. */
@@ -28,7 +28,7 @@ export type AvatarButtonProps = NoChildren & {
     readonly fallback?: ReactNode
     /** The plate of the initials (0.46.0, forwarded to the `Avatar`): `default`, `accent`, `solid`, `strong`. */
     readonly tone?: AvatarProps["tone"]
-    /** `md` (default) is 40px, the bar's control height; `sm` 24px; `floating` is 56px with an elevated shadow, for a launcher that floats over the page. */
+    /** `md` (default) is 40px, the bar's control height; `sm` a 24px mark whose press target is still the one control size, 40 (0.64.49); `floating` is 56px with an elevated shadow, for a launcher that floats over the page. */
     readonly size?: AvatarButtonSize
     /** A StatusDot badge at the top end corner (mirrored in RTL) on a surface ring; its `label` describes the button. Only with `size="floating"`. */
     readonly status?: AvatarButtonStatus
@@ -50,7 +50,7 @@ const AvatarButtonInner = ({ name, src, seed, kind = "person", fallback, tone, s
         <PlainPressable
             aria-label={avatarAccessibleName(name, kind)}
             shape="circle"
-            {...(size === "md" ? { size: "control" as const } : {})}
+            {...(isFloating ? {} : { size: "control" as const })}
             {...(hasStatus ? { "aria-describedby": statusId } : {})}
             {...(onPress === undefined ? {} : { onPress })}
             {...(isDisabled === undefined ? {} : { isDisabled })}

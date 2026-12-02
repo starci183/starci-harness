@@ -1,0 +1,138 @@
+import type { Meta, StoryObj } from "@storybook/react-vite"
+import { parseDate, parseTime } from "@internationalized/date"
+import { useState, type ReactNode } from "react"
+import * as G from "../common/index.js"
+import { RowMore } from "../core/RowMore.js"
+import { BellGlyph, Matrix, SettingsGlyph, State, familyScope, noop } from "./fixtures.js"
+
+/**
+ * ONE CONTROL SIZE (0.64.49, owner 2026-12-02: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay lệch hàng; button cũng
+ * thế, k có button nhỏ hơn"). Every control stands at the field height, 40, side by side: the fields, every Select appearance, the three Button looks,
+ * the deprecated `size="sm"` (it renders as the default), the icon-only and ghost row buttons, the add chip, the trigger rows and the press targets.
+ * Then the rows that hold them: a toolbar, a section head, a list row, a nav item. Proof is this story and the law DNA-COMMON-ONE-CONTROL-SIZE.
+ */
+const meta: Meta = { title: "Leaves/One control size" }
+export default meta
+type Story = StoryObj
+
+const PLAN = [
+    { id: "starter", label: "Starter" },
+    { id: "team", label: "Team" },
+]
+
+const STATUS_TABS: ReadonlyArray<G.TabItem> = [
+    { id: "all", label: "Tất cả", count: 24 },
+    { id: "running", label: "Đang chạy", count: 8 },
+    { id: "done", label: "Xong", count: 16 },
+]
+
+const FAQ: ReadonlyArray<G.AccordionItem> = [{ id: "billing", title: "Tính phí thế nào?", content: "Theo số chỗ đang dùng mỗi tháng." }]
+
+const LABELS = { copyLabel: "Sao chép", copiedLabel: "Đã chép", copyErrorLabel: "Không chép được" } as const
+
+/** The row a story measures: every child centred on one line, so a control taller or shorter than 40 shows at once. */
+const Row = ({ name, children }: { readonly name: string; readonly children: ReactNode }) => (
+    <div data-story-one-size={name} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem" }}>{children}</div>
+)
+
+const Controls = () => {
+    const [open, setOpen] = useState(false)
+    return (
+        <Matrix>
+            <State label="Fields: Input, SearchField, NumberField, ComboBox, DateField, TimeField, CopyField (40)" direction="column">
+                <Row name="fields">
+                    <G.Input id="one-size-name" name="name" label="Tên" isLabelHidden placeholder="Tên" />
+                    <G.SearchField label="Tìm" isLabelHidden placeholder="Tìm" clearLabel="Xoá" />
+                    <G.NumberField label="Số chỗ" isLabelHidden defaultValue={4} />
+                    <G.ComboBox label="Gói" isLabelHidden options={PLAN} defaultValue="team" />
+                    <G.DateField label="Ngày" isLabelHidden defaultValue={parseDate("2026-12-02")} />
+                    <G.TimeField label="Giờ" isLabelHidden defaultValue={parseTime("09:30")} />
+                    <G.CopyField label="Webhook" value="https://example.com/hooks/26465cdf" {...LABELS} />
+                </Row>
+            </State>
+            <State label="Select in every appearance: field, pill, compact (40, compact is a look)" direction="column">
+                <Row name="selects">
+                    <G.Select label="Gói" isLabelHidden options={PLAN} defaultValue="starter" />
+                    <G.Select label="Gói" isLabelHidden appearance="pill" prefix="Gói:" options={PLAN} defaultValue="starter" />
+                    <G.Select label="Gói" isLabelHidden appearance="compact" options={PLAN} defaultValue="team" />
+                </Row>
+            </State>
+            <State label="Button primary, border, danger, the deprecated size sm (renders 40), IconButton, ghost row ..., AddChip" direction="column">
+                <Row name="buttons">
+                    <G.Button variant="primary" onPress={noop}>Lưu</G.Button>
+                    <G.Button variant="border" onPress={noop}>Huỷ</G.Button>
+                    <G.Button variant="danger" onPress={noop}>Xoá</G.Button>
+                    <G.Button variant="border" size="sm" onPress={noop}>sm (deprecated)</G.Button>
+                    <G.IconButton source={BellGlyph} label="Thông báo" />
+                    <G.IconButton source={SettingsGlyph} label="Cài đặt" size="sm" />
+                    <RowMore label="Thêm thao tác" />
+                    <G.AddChip label="Thêm cách bắt đầu" onPress={noop} />
+                </Row>
+            </State>
+            <State label="Press targets: RowExpander, AvatarButton md and sm, compact Switch (40 targets)" direction="column">
+                <Row name="targets">
+                    <G.RowExpander isExpanded={open} label="Xem chi tiết" onExpandedChange={setOpen} />
+                    <G.AvatarButton name="Alex Morgan" />
+                    <G.AvatarButton name="Alex Morgan" size="sm" />
+                    <G.Switch label="Bật" isLabelHidden kind="compact" />
+                </Row>
+            </State>
+            <State label="Trigger rows: Accordion, Disclosure, quiet Disclosure (40)" direction="column">
+                <div data-story-one-size="triggers" style={{ display: "grid", gap: "0.5rem", inlineSize: "min(100%, 28rem)" }}>
+                    <G.Accordion label="Câu hỏi" items={FAQ} />
+                    <G.Disclosure title="Nâng cao" body="Phần gấp lại." />
+                    <G.Disclosure kind="quiet" title="Chi tiết kỹ thuật" body="Phần gấp lại." />
+                </div>
+            </State>
+        </Matrix>
+    )
+}
+
+/** Every control at the one size, side by side, light and dark. */
+export const EveryControlAtForty: Story = {
+    parameters: { grammar: { catalog: true } },
+    render: (_, { globals }) => (
+        <G.GrammarRoot {...familyScope(globals)}>
+            <Controls />
+        </G.GrammarRoot>
+    ),
+}
+
+const ToolbarRow = () => {
+    const [status, setStatus] = useState("all")
+    const [plan, setPlan] = useState<string | null>("team")
+    return (
+        <G.PageToolbar
+            label="Lọc theo trạng thái"
+            tabs={{ label: "Lọc theo trạng thái", items: STATUS_TABS, selectedKey: status, onSelect: setStatus }}
+            search={<G.SearchField label="Tìm" isLabelHidden placeholder="Tìm luồng" clearLabel="Xoá" />}
+            filters={<G.Select label="Gói" isLabelHidden appearance="compact" options={PLAN} value={plan} onValueChange={setPlan} />}
+            actions={<G.Button variant="border" onPress={noop}>Tải lên</G.Button>}
+        />
+    )
+}
+
+const ROWS = [
+    { id: "a", title: "Chat", description: "Nhận tin nhắn của khách" },
+    { id: "b", title: "Email", description: "Nhận thư của khách" },
+]
+
+/** Density: the rows that hold a control still fit it, each at least 40 tall (a toolbar, a section head, a list row's action). */
+export const RowsThatHoldAControl: Story = {
+    render: (_, { globals }) => (
+        <G.GrammarRoot {...familyScope(globals)}>
+            <Matrix>
+                <State label="Toolbar: tabs, search, a compact Select and a command on one 40 row" direction="column">
+                    <div data-story-one-size="toolbar" style={{ inlineSize: "min(100%, 56rem)" }}>
+                        <ToolbarRow />
+                    </div>
+                </State>
+                <State label="Section head (40) with its border Button" direction="column">
+                    <div data-story-one-size="section-head" style={{ inlineSize: "min(100%, 40rem)" }}>
+                        <G.Section kind="list" title="Kênh đã gắn" count={2} items={ROWS} empty={<G.EmptyNotice message="Chưa có kênh" />} action={<G.Button variant="border" onPress={noop}>Gắn thêm</G.Button>} />
+                    </div>
+                </State>
+            </Matrix>
+        </G.GrammarRoot>
+    ),
+}

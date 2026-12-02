@@ -28,7 +28,7 @@ const suggestions = [
 const Suggestions = () => (
   <G.Cluster gap="inline" label="Suggested replies">
     {suggestions.map((text) => (
-      <G.Button key={text} variant="border" size="sm" width="wrap" onPress={noop}>
+      <G.Button key={text} variant="border" width="wrap" onPress={noop}>
         {text}
       </G.Button>
     ))}

@@ -224,7 +224,6 @@ export const Toast = ({ toast, dismissLabel, onDismiss, isPaused = false }: Toas
             {toast.action === undefined ? null : (
                 <span className="starci-core-toast-action" data-grammar-toast-action="true">
                     <Button
-                        size="sm"
                         variant="border"
                         onPress={() => {
                             toast.action?.onAction()
@@ -235,7 +234,7 @@ export const Toast = ({ toast, dismissLabel, onDismiss, isPaused = false }: Toas
                     </Button>
                 </span>
             )}
-            <IconButton variant="border" label={dismissLabel} size="sm" onPress={onDismiss} />
+            <IconButton variant="border" label={dismissLabel} onPress={onDismiss} />
         </div>
     )
 }

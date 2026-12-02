@@ -133,10 +133,14 @@ export const StaticFieldError = ({ id, children }: { readonly id: string, readon
 )
 
 /**
- * The compact step of a single-line field: `sm` is 32px (a picker in a list head or a toolbar), `md` (default) the 40px field. One step for
- * Input, Select, ComboBox, SearchField and NumberField; it keeps the hidden label, the region loading box and every state.
+ * ONE field size (0.64.49, owner 2026-12-02, DNA-COMMON-ONE-CONTROL-SIZE): every single-line field (Input, Select, ComboBox, SearchField,
+ * NumberField) is the one control size, 40, in a form, a toolbar, a list head or a pane head alike. `size` is DEPRECATED and kept only so no app
+ * breaks: `"sm"` draws the same 40 field as `"md"`. Drop it from the call site.
  */
-export type FieldSizeProps = { readonly size?: "md" | "sm" }
+export type FieldSizeProps = {
+    /** Deprecated (0.64.49): every field is the one control size, 40; `"sm"` renders as `"md"`. Drop it. */
+    readonly size?: "md" | "sm"
+}
 
 /** The shared anatomy props every vendor field root gets. */
 export const vendorFieldProps = (props: FieldControlProps & FieldSizeProps & { readonly isPending?: boolean | undefined }) => {
@@ -148,7 +152,6 @@ export const vendorFieldProps = (props: FieldControlProps & FieldSizeProps & { r
         ...(props.isDisabled === true ? { isDisabled: true } : {}),
         ...(props.isRequired === true ? { isRequired: true } : {}),
         ...(props.name === undefined ? {} : { name: props.name }),
-        ...(props.size === "sm" ? { "data-grammar-field-size": "sm" } : {}),
         ...fieldStateAttributes({
             isInvalid: invalid,
             isDisabled: props.isDisabled,

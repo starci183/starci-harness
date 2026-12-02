@@ -59,7 +59,7 @@ container stands to its siblings (G6). The author writes no gap, margin, padding
 | A choice of one or several options, each with its explanation | `RadioGroup` or `CheckboxGroup` with a `description` per option, in a `Section` or `Form`; a row with an end control is a `Section kind="list"` row's `control` | field | `forms--radio-group`, `forms--checkbox-group` | lint `card-is-object` | [composition](composition.md) COLLECTION-4 |
 | Regions that touch (list, detail, info) | `PaneGrid` of `Pane`s in `Page chrome="panes"` | gap 0 and one divider, pane inset 12; a `PaneSection`'s bands inline 8 | `compositions-renderers--pane-inset` | R345 to R349 | [pane-grid](components/pane-grid.md) `pane-grid.choose.frame` |
 | Peer filters over a collection | `Tabs kind="filter"`: compact underline tabs under the list's search field, a `count` per tab, the rest in a "+n" menu | inline 8 | `forms-booking-date-and-time--filter-tabs-with-counts` | R353 | [chip](components/chip.md) `chip.choose.role:filter` |
-| Quick replies or suggested questions (assistant drawer, chat composer, empty-state shortcuts) | The ONLY pattern: a `Cluster gap="inline"` (with a `label`) of border `Button size="sm"`, drawn as pills; chips (TagGroup, Badge) and Link rows are never suggestions | inline 8 | `navigation-data--suggestion-buttons` | a Link row or a Chip that sends | [button](components/button.md) `button.choose.role:suggest` |
+| Quick replies or suggested questions (assistant drawer, chat composer, empty-state shortcuts) | The ONLY pattern: a `Cluster gap="inline"` (with a `label`) of border `Button`s (the one control size), drawn as pills; chips (TagGroup, Badge) and Link rows are never suggestions | inline 8 | `navigation-data--suggestion-buttons` | a Link row or a Chip that sends | [button](components/button.md) `button.choose.role:suggest` |
 | Replies a message card offers (a stop card's suggested answers) | ONE flat list in the card body, `Section kind="list" layout="suggestions"`: a plain-text row per reply, the whole row sends it, a trailing chevron; never pills inside the card | row 12 / inset 16 | `navigation-data-chat-surfaces-0-37-31--chat-pane` | `DNA-COMMON-CARD-SUGGESTIONS` | [message-bubble](components/message-bubble.md) `message-bubble.choose.suggestions` |
 | One value in a form or toolbar, however few the options | a dropdown `Select` (`RadioGroup` only when each needs a sentence); a view, a list filter or a mode is `Tabs`, never chips | field | `forms--select` | review | [select](components/select.md) `select.choose.role` |
 | A page command | `Button variant="primary"` hugging its label, at the end of the header row | inline 8 | `compositions-renderers--page` | R352 a command filling its header; R319 | [button](components/button.md) `button.choose.width` |
@@ -94,13 +94,13 @@ container stands to its siblings (G6). The author writes no gap, margin, padding
 
 ## Icon and mark sizes
 
-Two steps each. Nothing else exists: an icon, a mark or a Button off these steps is a defect, and an app never sizes a glyph itself (lint `starci-grammar/no-icon-size-class`).
+Two steps each for icons and marks, ONE for controls (`scale.one-control-size`). Nothing else exists: an icon, a mark or a Button off these steps is a defect, and an app never sizes a glyph itself (lint `starci-grammar/no-icon-size-class`).
 
 | What | `md` | `sm` |
 | --- | --- | --- |
 | Icon (ramps `--grammar-icon-md`, `--grammar-icon-sm`; the icon size table of `ramps.css`) | 24: a left navigation entry and a section or heading lead (Icon `heading`, `leading`); the glyph of an empty state's 48 tile | 20: beside text, in a Chip, Badge, field or menu (Icon `chip`; the search field; the glyph of a 40px tile; a dense Stepper). A caret (a disclosure, select or menu trigger, the "goes somewhere" cue of a figure or row), a breadcrumb separator and a status mark inside a line (`InlineStatus`, a receipt) are neither: they are text-sized, 1em of the words beside them in their colour (Icon `text`, `--grammar-icon-text`) |
 | Round mark (Avatar, AvatarGroup, a channel logo, a status mark) | 40: the common size (a header, a detail view, a list lead) | 24: inline like an icon (beside text in a row, a table cell, a chip) |
-| Button, IconButton | 40, its glyph 20 | 32, its glyph 16 (`--grammar-icon-xs`) |
+| Button, IconButton, every field and trigger row (one control size, `DNA-COMMON-ONE-CONTROL-SIZE`) | 40, an icon-only glyph 20 | none: a deprecated `size="sm"` renders at 40; drop it |
 
 ## Loading
 

@@ -73,7 +73,6 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
                         {item.action === undefined ? null : (
                             <span className="starci-core-description-figure-action">
                                 <IconButton
-                                    size="sm"
                                     label={item.action.label}
                                     source={item.action.source}
                                     onPress={item.action.onPress}

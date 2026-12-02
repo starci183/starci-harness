@@ -398,7 +398,7 @@ export const FileTree = (props: FileTreeProps) => {
                         {entries.length === 0 ? null : (
                             <span className="starci-core-file-tree-more" onClick={(event) => event.stopPropagation()}>
                                 <DropdownMenu
-                                    trigger={<RowMore size="nav" label={`${menuLabel}: ${node.name}`} />}
+                                    trigger={<RowMore label={`${menuLabel}: ${node.name}`} />}
                                     entries={entries}
                                     placement="bottom end"
                                     isOpen={menuId === node.id}

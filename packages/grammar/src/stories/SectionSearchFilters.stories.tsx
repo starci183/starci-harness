@@ -77,7 +77,7 @@ const PressableTable = ({ onOpen }: { readonly onOpen: (id: string) => void }) =
       columns={COLUMNS}
       onRowAction={onOpen}
       emptyContent={<G.EmptyNotice message="No invoices." />}
-      renderCell={(row, column) => column === 'name' ? row.name : column === 'amount' ? row.amount : <G.Button size="sm" onPress={noop}>Download</G.Button>}
+      renderCell={(row, column) => column === 'name' ? row.name : column === 'amount' ? row.amount : <G.Button onPress={noop}>Download</G.Button>}
       rows={[
         { id: 'inv-1', name: 'INV-001', amount: '$120.00' },
         { id: 'inv-2', name: 'INV-002', amount: '$80.00' },

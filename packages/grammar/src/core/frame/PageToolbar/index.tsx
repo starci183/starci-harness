@@ -176,7 +176,7 @@ export const PageToolbar = ({ label, lead, tabs, search, filters, actions, chips
                                     showHandle
                                     isOpen={isSheetOpen}
                                     onOpenChange={setSheetOpen}
-                                    trigger={<Button variant="border" size="sm" isLoading={isLoading} {...(countChip === undefined ? {} : { endContent: countChip })}>{collapse.label}</Button>}
+                                    trigger={<Button variant="border" isLoading={isLoading} {...(countChip === undefined ? {} : { endContent: countChip })}>{collapse.label}</Button>}
                                 >
                                     <div className="starci-core-page-toolbar-sheet" data-contract="GAP-3">
                                         {filters === undefined ? null : <div className="starci-core-page-toolbar-sheet-filters" data-contract="GAP-2">{filters}</div>}

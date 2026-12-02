@@ -46,8 +46,8 @@ sticky under the app bar on the solid surface while only the body scrolls under 
 - **Row 1 (`tabs[0]`, what switches the whole page).** The tabs stand flush on ONE line, edge to edge of the region: alone, it is the band's
   bottom border; with a toolbar tier under it, it is the tab row's own full-width edge. The tab text keeps the content edge; nothing stands between
   tabs and line, and no second border stands between the header and the tabs.
-- **Row 2 (`tabs[1]`, a filter inside the view row 1 shows) and `toolbar`.** The toolbar tier under row 1's line: compact underline filter tabs (the
-  32 step, no line of their own) sharing the row with `end` pushed to its end, the active filters as removable chips with "Xoá lọc", and on a phone
+- **Row 2 (`tabs[1]`, a filter inside the view row 1 shows) and `toolbar`.** The toolbar tier under row 1's line: underline filter tabs (their hit row
+  the one control size, 40, level with the dropdowns; no line of their own) sharing the row with `end` pushed to its end, the active filters as removable chips with "Xoá lọc", and on a phone
   (the tier under 30rem) `end`, the chips and the clear fold behind one `collapse` button ("Lọc") carrying the count, which opens them in a bottom
   sheet (`Drawer placement="bottom"`). The tier is closed by ONE hairline, the band's bottom border. A label before row 2 (`lead`) sits on the SAME
   row, left of the tabs, split by a short vertical divider, never stacked above them; a label that repeats the active view's name is dropped, it

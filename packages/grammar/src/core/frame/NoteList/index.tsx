@@ -60,14 +60,14 @@ export const NoteRow = ({ note, isLoading = false }: { readonly note: NoteRowDat
         </div>
         <div className="starci-core-note-scope">
             <span>{isLoading ? <Skeleton shape="text" /> : note.scope.label}</span>
-            {isLoading || note.scope.promote === undefined ? null : <Button size="sm" variant="border" onPress={note.scope.promote.press}>{note.scope.promote.label}</Button>}
+            {isLoading || note.scope.promote === undefined ? null : <Button variant="border" onPress={note.scope.promote.press}>{note.scope.promote.label}</Button>}
         </div>
         <div className="starci-core-note-usage" data-grammar-note-usage={note.usage.href === undefined ? "none" : "used"}>
             {isLoading ? <Skeleton shape="text" /> : note.usage.href === undefined ? note.usage.label : <Link href={note.usage.href}>{note.usage.label}</Link>}
         </div>
         <div className="starci-core-note-actions">
-            {isLoading || note.edit === undefined ? null : <IconButton size="sm" label={note.edit.label} source={TablerPencil} onPress={note.edit.press} />}
-            {isLoading || note.menu === undefined ? null : <DropdownMenu placement="bottom end" entries={note.menu.entries} trigger={<IconButton size="sm" label={note.menu.label} source={TablerDots} />} />}
+            {isLoading || note.edit === undefined ? null : <IconButton label={note.edit.label} source={TablerPencil} onPress={note.edit.press} />}
+            {isLoading || note.menu === undefined ? null : <DropdownMenu placement="bottom end" entries={note.menu.entries} trigger={<IconButton label={note.menu.label} source={TablerDots} />} />}
         </div>
     </li>
 )

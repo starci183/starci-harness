@@ -54,14 +54,14 @@ export const OneRowAllAtForty: Story = {
     ),
 }
 
-/** The two other steps: `sm` (32px) for a control nested in an item or dense toolbar, `lg` (48px) for a landing hero call to action. */
+/** No smaller step (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE): a control nested in an item stays 40; `lg` (48px) is only the landing hero call to action. */
 export const NestedAndHeroSteps: Story = {
     render: () => (
         <Matrix>
-            <State label="sm (32px): row actions inside an item, every control of the row at sm">
-                <G.IconButton variant="border" source={BellGlyph} label="Mute" size="sm" />
-                <G.IconButton variant="border" source={SettingsGlyph} label="Settings" size="sm" />
-                <G.Button variant="border" size="sm" onPress={noop}>Details</G.Button>
+            <State label="nested in an item: the one control size, 40">
+                <G.IconButton variant="border" source={BellGlyph} label="Mute" />
+                <G.IconButton variant="border" source={SettingsGlyph} label="Settings" />
+                <G.Button variant="border" onPress={noop}>Details</G.Button>
             </State>
             <State label="lg (48px): the landing hero call to action">
                 <G.Button variant="primary" size="lg" onPress={noop}>Start free</G.Button>
@@ -72,7 +72,7 @@ export const NestedAndHeroSteps: Story = {
 
 /**
  * `width="fill"` holds the same steps (control-height-40): the submit of a sign-in card at desktop width is 40px, never the
- * vendor's 36px desktop md; sm and lg keep 32px and 48px; only a label that wraps grows the box.
+ * vendor's 36px desktop md; lg keeps 48px; only a label that wraps grows the box.
  */
 export const FillWidthAtForty: Story = {
   parameters: { grammar: { catalog: true } },
@@ -90,9 +90,9 @@ export const FillWidthAtForty: Story = {
                         </G.SurfaceCard>
                     </div>
                 </State>
-                <State label="sm and lg fill keep their steps" direction="column">
+                <State label="md and lg fill keep their steps" direction="column">
                     <div data-story-fill="steps" style={{ display: "grid", gap: "0.75rem", inlineSize: "100%" }}>
-                        <G.Button variant="border" size="sm" width="fill" onPress={noop}>Details</G.Button>
+                        <G.Button variant="border" width="fill" onPress={noop}>Details</G.Button>
                         <G.Button variant="primary" size="lg" width="fill" onPress={noop}>Start free</G.Button>
                     </div>
                 </State>

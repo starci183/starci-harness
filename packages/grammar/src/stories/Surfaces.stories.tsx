@@ -570,7 +570,7 @@ export const FencedCodeBlock: Story = {
   render: () => (
     <Matrix maxWidth={640}>
       <State label="Authored code with language and action" direction="column">
-        <G.FencedCodeBlock language="tsx" code={'import { CoreGrammarRoot } from "../common/index.js"\n\nexport const App = () => <CoreGrammarRoot>…</CoreGrammarRoot>'} action={<G.Button size="sm" variant="border">Copy</G.Button>} />
+        <G.FencedCodeBlock language="tsx" code={'import { CoreGrammarRoot } from "../common/index.js"\n\nexport const App = () => <CoreGrammarRoot>…</CoreGrammarRoot>'} action={<G.Button variant="border">Copy</G.Button>} />
       </State>
       <State label="Rendered children" direction="column">
         <G.FencedCodeBlock language="sh"><code>npm install @acme/ui</code></G.FencedCodeBlock>
@@ -678,9 +678,9 @@ export const NeedsApproval: Story = {
 export const FencedCodeLanguageLabel: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, inlineSize: 420 }}>
-      <G.FencedCodeBlock language="bash" code="npm install @acme/ui" action={<G.Button size="sm" variant="border">Copy</G.Button>} />
-      <G.FencedCodeBlock language="bash" showLanguage={false} code={'cd app\nnpm run dev'} action={<G.Button size="sm" variant="border">Copy</G.Button>} />
-      <G.FencedCodeBlock language="bash" code={'cd app\nnpm run dev'} action={<G.Button size="sm" variant="border">Copy</G.Button>} />
+      <G.FencedCodeBlock language="bash" code="npm install @acme/ui" action={<G.Button variant="border">Copy</G.Button>} />
+      <G.FencedCodeBlock language="bash" showLanguage={false} code={'cd app\nnpm run dev'} action={<G.Button variant="border">Copy</G.Button>} />
+      <G.FencedCodeBlock language="bash" code={'cd app\nnpm run dev'} action={<G.Button variant="border">Copy</G.Button>} />
     </div>
   ),
 };

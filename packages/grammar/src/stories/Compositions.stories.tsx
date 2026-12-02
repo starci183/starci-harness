@@ -548,7 +548,7 @@ const PaneInsetDemo = () => {
           <G.PaneSection bleed="inline">
             <G.HorizontalScrollRegion aria-label="Quick replies" overflow="needed" carets={false}>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
-                {chipLabels.map((chip) => <G.Button key={chip} size="sm" variant="border" onPress={noop}>{chip}</G.Button>)}
+                {chipLabels.map((chip) => <G.Button key={chip} variant="border" onPress={noop}>{chip}</G.Button>)}
               </div>
             </G.HorizontalScrollRegion>
           </G.PaneSection>
@@ -659,7 +659,7 @@ export const MessageBubble: Story = {
         meta="09:13"
         avatar={<G.IconTile source={BellGlyph} />}
         isHighlight
-        footer={<G.Button variant="border" size="sm" onPress={noop}>Approve draft</G.Button>} body={'Draft reply ready.\nIt keeps the original price.'} />
+        footer={<G.Button variant="border" onPress={noop}>Approve draft</G.Button>} body={'Draft reply ready.\nIt keeps the original price.'} />
       <G.MessageBubble isLoading side="outgoing" />
       <G.MessageBubble isLoading hasAvatar />
     </div>

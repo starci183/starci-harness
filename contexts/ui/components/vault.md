@@ -74,8 +74,8 @@ at 200). The fit never zooms above 100%.
 ## One nav item
 
 Every item a person moves between in a column is ONE box (0.64.46, owner 2026-12-02 "Grammar phải chốt 1 size"), the tokens
-`--grammar-nav-item-*`: height 36 (40 on a coarse pointer or below 40rem, the touch floor), inline padding 8, 8 from a 16 glyph to 14 words on a
-20 line, the md corner, row actions 28, and the class `.starci-core-nav-item` that applies them (any page's own column of items, a
+`--grammar-nav-item-*`: height 40, the one control size on every pointer and width (0.64.49, `scale.one-control-size`), inline padding 8, 8 from a 16 glyph to 14 words on a
+20 line, the md corner, row actions 40, and the class `.starci-core-nav-item` that applies them (any page's own column of items, a
 providers list or a settings nav, takes the class instead of a size of its own). The `Sidebar` entry and the `FileTree` row carry the class; each
 row of a `Section kind="list"` inside a `SidePanel` reads the tokens, so the vault's panes never draw a denser row than the app's own nav. Not nav items, on purpose: a `ListBox` option and a
 `CommandPalette` result (a picker row, 40 with its nested 8 inset), `NoteTabs` (40 tabs; their glyphs are 16 too), the `Ribbon` and the
@@ -85,7 +85,7 @@ row of a `Section kind="list"` inside a `SidePanel` reads the tokens, so the vau
 
 A row's menu trigger (`ListRow` menu, so every `Section kind="list"` row on any page; the `FileTree` row) is `RowMore` (class
 `.starci-core-row-more`, generic: shown and hidden by any `.starci-core-list-row` or `.starci-core-nav-item` it stands in): HeroUI's ghost icon-only button, a bare 16 glyph with no border and no fill
-but the hover tint, 40 in a list row and 28 in a nav item. It shows on the row's hover and on focus inside the row, stays while its menu is
+but the hover tint, 40 in a list row and in a nav item alike (0.64.49: the `size="nav"` 28 box is gone). It shows on the row's hover and on focus inside the row, stays while its menu is
 open, and is always drawn on a touch screen (`(hover: none)`); hidden, it keeps its box and its tab stop, so the keyboard reaches it and the
 focus shows it. A card's menu (`SurfaceCard`, `ApprovalCard`) and `NoteRow` (beside a bordered edit button) keep the border IconButton.
 

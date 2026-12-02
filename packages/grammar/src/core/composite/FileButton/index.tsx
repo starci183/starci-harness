@@ -52,10 +52,10 @@ export const FileButton = ({ label, source, accept, multiple = false, text, desc
     const control = isLoading
         ? text === undefined
             ? <IconButton source={source as IconSource} label={label} variant="border" isLoading />
-            : <Button variant="border" size="sm" isLoading>{text}</Button>
+            : <Button variant="border" isLoading>{text}</Button>
         : text === undefined
             ? <IconButton source={source as IconSource} label={label} variant="border" isDisabled={isDisabled} onPress={() => input.current?.click()} />
-            : <Button variant="border" size="sm" isDisabled={isDisabled} aria-label={label} onPress={() => input.current?.click()} {...(note === undefined ? {} : { "aria-describedby": noteId })}>{text}</Button>
+            : <Button variant="border" isDisabled={isDisabled} aria-label={label} onPress={() => input.current?.click()} {...(note === undefined ? {} : { "aria-describedby": noteId })}>{text}</Button>
     return (
         <span className="starci-core-file-button" data-tier="composite" data-component="FileButton" {...(isLoading ? { "data-loading": "true" } : {})} {...(note === undefined ? {} : { "data-grammar-file-button-note": errorMessage === undefined ? "description" : "error" })}>
             {control}

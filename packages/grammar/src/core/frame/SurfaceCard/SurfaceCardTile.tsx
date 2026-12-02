@@ -42,8 +42,8 @@ const TileBadge = ({ badge, isLoading }: { readonly badge: BadgeData; readonly i
 
 const TileAction = ({ action, isLoading, isDisabled }: { readonly action: ItemAction; readonly isLoading: boolean; readonly isDisabled: boolean }) => (
     action.href === undefined
-        ? <Button size="sm" variant={action.variant ?? "border"} {...(action.endArrow === true ? { endArrow: true as const } : {})} isDisabled={isDisabled || action.isDisabled === true} isPending={action.isPending === true} isLoading={isLoading} onPress={action.press}>{action.label}</Button>
-        : <Button size="sm" variant={action.variant ?? "border"} {...(action.endArrow === true ? { endArrow: true as const } : {})} isDisabled={isDisabled || action.isDisabled === true} isPending={action.isPending === true} isLoading={isLoading} href={action.href}>{action.label}</Button>
+        ? <Button variant={action.variant ?? "border"} {...(action.endArrow === true ? { endArrow: true as const } : {})} isDisabled={isDisabled || action.isDisabled === true} isPending={action.isPending === true} isLoading={isLoading} onPress={action.press}>{action.label}</Button>
+        : <Button variant={action.variant ?? "border"} {...(action.endArrow === true ? { endArrow: true as const } : {})} isDisabled={isDisabled || action.isDisabled === true} isPending={action.isPending === true} isLoading={isLoading} href={action.href}>{action.label}</Button>
 )
 
 /** The one tile face, shared by compact identities and media peers; the card shell owns its surface and busy region. */
@@ -91,12 +91,12 @@ export const SurfaceCardTile = ({ data, headingId, headingLevel, isLoading, isDi
                     {data.menu === undefined ? null : (
                         <span className="starci-core-tile-menu">
                             {isLoading || isDisabled ? (
-                                <IconButton label={data.menu.label} source={TablerDots} size="sm" variant="border" isLoading={isLoading} isDisabled={isDisabled} />
+                                <IconButton label={data.menu.label} source={TablerDots} variant="border" isLoading={isLoading} isDisabled={isDisabled} />
                             ) : (
                                 <DropdownMenu
                                     placement="bottom end"
                                     entries={data.menu.entries}
-                                    trigger={<IconButton label={data.menu.label} source={TablerDots} size="sm" variant="border" />}
+                                    trigger={<IconButton label={data.menu.label} source={TablerDots} variant="border" />}
                                 />
                             )}
                         </span>

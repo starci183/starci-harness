@@ -52,10 +52,11 @@ export type MessageActionsProps = NoChildren & {
 /** What `MessageBubble messageActions` takes: everything but the side, which the bubble knows. */
 export type MessageActionsConfig = Omit<MessageActionsProps, "side" | "isVisible">
 
-const ACTION = { variant: "ghost", size: "sm", isIconOnly: true } as const
+/** The one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49): the vendor `md` box, held at 40 by the sheet. */
+const ACTION = { variant: "ghost", size: "md", isIconOnly: true } as const
 
 /**
- * The hover rail of a chat message (owner, 2026-11-21, after Messenger): react, reply and more, each HeroUI's own ghost `sm` icon-only Button
+ * The hover rail of a chat message (owner, 2026-11-21, after Messenger): react, reply and more, each HeroUI's own ghost icon-only Button at the one control size (40)
  * with a 16px icon, used as shipped. It is bare: no border and no fill until the ghost hover fill; the open trigger keeps that fill. The rail stands on
  * the side of the bubble away from the avatar, about 10px off it and centred on it, and is shown on hover, on a long press (touch) or on keyboard
  * focus inside the message, with a 120ms opacity fade that does not move under reduced motion. React opens a floating popover pill above its

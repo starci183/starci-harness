@@ -183,8 +183,8 @@ const Proposal = ({ path, field, current, proposed, ctx }: { readonly path: Sche
                 <ins>{shown(proposed)}</ins>
             </p>
             <span className="starci-core-schema-proposal-actions">
-                <Button size="sm" onPress={() => onProposal?.(path, "accept")}>{labels.accept}</Button>
-                <Button size="sm" onPress={() => onProposal?.(path, "reject")}>{labels.reject}</Button>
+                <Button onPress={() => onProposal?.(path, "accept")}>{labels.accept}</Button>
+                <Button onPress={() => onProposal?.(path, "reject")}>{labels.reject}</Button>
             </span>
         </div>
     )
@@ -345,9 +345,9 @@ const Rows = ({ path, field, title, ctx }: { readonly path: SchemaFormPath; read
                                     <span className="starci-core-schema-row-name">{itemName(index)}</span>
                                     {mark === "edited" ? <span className="starci-core-schema-mark" data-grammar-schema-mark="edited"><Icon source={TablerPencil} usage="text" />{labels.edited}</span> : null}
                                     <span className="starci-core-schema-row-actions">
-                                        <IconButton size="sm" label={labels.moveUp(itemName(index))} source={TablerArrowUp} isDisabled={index === 0} onPress={() => move(index, index - 1)} />
-                                        <IconButton size="sm" label={labels.moveDown(itemName(index))} source={TablerArrowDown} isDisabled={index === list.length - 1} onPress={() => move(index, index + 1)} />
-                                        <IconButton size="sm" label={labels.remove(itemName(index))} source={TablerTrash} onPress={() => replace(list.filter((_item, other) => other !== index))} />
+                                        <IconButton label={labels.moveUp(itemName(index))} source={TablerArrowUp} isDisabled={index === 0} onPress={() => move(index, index - 1)} />
+                                        <IconButton label={labels.moveDown(itemName(index))} source={TablerArrowDown} isDisabled={index === list.length - 1} onPress={() => move(index, index + 1)} />
+                                        <IconButton label={labels.remove(itemName(index))} source={TablerTrash} onPress={() => replace(list.filter((_item, other) => other !== index))} />
                                     </span>
                                 </span>
                                 <div className="starci-core-schema-row-fields" data-grammar-schema-columns={columns.join(" ")}>
@@ -359,7 +359,7 @@ const Rows = ({ path, field, title, ctx }: { readonly path: SchemaFormPath; read
                 </ol>
             )}
             <div className="starci-core-schema-rows-foot">
-                <Button size="sm" isDisabled={atMax} onPress={() => replace([...list, emptyOf(items) ?? ""])}>
+                <Button isDisabled={atMax} onPress={() => replace([...list, emptyOf(items) ?? ""])}>
                     {field.addLabel ?? `+ ${name}`}
                 </Button>
                 {field.maxItems === undefined ? null : <span className="starci-core-schema-rows-limit">{labels.atMost(field.maxItems)}</span>}

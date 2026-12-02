@@ -1,6 +1,6 @@
 @layer starci-grammar-common {
     /*
-     * MessageActions: the hover rail of a chat message (owner 2026-11-21). Three HeroUI ghost `sm` icon-only Buttons, drawn exactly as the vendor ships them:
+     * MessageActions: the hover rail of a chat message (owner 2026-11-21). Three HeroUI ghost icon-only Buttons at the one control size (40, styles.css ONE CONTROL SIZE):
      * this sheet adds no colour, radius or hover style to a button, only the rail's place, its fade and the picker.
      *
      * Place: beside the bubble on the side away from the avatar (the end of an incoming bubble, the start of an outgoing one; logical, so RTL mirrors), one
@@ -11,7 +11,7 @@
         position: relative;
     }
 
-    /* Each action is a HeroUI sm icon-only Button: its glyph keeps the Button's sm scale (16), not the text icon sizes. */
+    /* Each action is a HeroUI icon-only Button: its glyph is the control glyph (16), not the text icon sizes. */
     .starci-core-message-actions .starci-core-icon {
         width: var(--grammar-icon-control);
         height: var(--grammar-icon-control);

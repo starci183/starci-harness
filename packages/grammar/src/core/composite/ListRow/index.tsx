@@ -107,8 +107,8 @@ const RowAction = ({ action }: { readonly action: ItemAction }) => {
     const look = { variant: action.variant ?? "border" } as const
     const arrow = action.endArrow === true ? { endArrow: true as const } : {}
     return action.href === undefined
-        ? <Button size="sm" {...look} {...arrow} isDisabled={action.isDisabled === true} isPending={action.isPending === true} onPress={action.press}>{action.label}</Button>
-        : <Button size="sm" {...look} {...arrow} isDisabled={action.isDisabled === true} isPending={action.isPending === true} href={action.href}>{action.label}</Button>
+        ? <Button {...look} {...arrow} isDisabled={action.isDisabled === true} isPending={action.isPending === true} onPress={action.press}>{action.label}</Button>
+        : <Button {...look} {...arrow} isDisabled={action.isDisabled === true} isPending={action.isPending === true} href={action.href}>{action.label}</Button>
 }
 
 /**

@@ -552,19 +552,6 @@
         white-space: nowrap;
     }
 
-    /* A control in a bar is the md step, whatever size its caller asked for: the bar composition owns the height (DNA-COMMON-BAR-ONE-HEIGHT, DNA-COMMON-CONTROLS-PHONE-40). */
-    .starci-core-top-bar .starci-core-button[data-size="sm"]:not([data-width="fill"], [data-width="wrap"]) {
-        block-size: var(--starci-core-control-min-size) !important;
-        min-block-size: var(--starci-core-control-min-size) !important;
-    }
-
-    .starci-core-top-bar .starci-core-icon-button[data-size="sm"] {
-        inline-size: var(--starci-core-control-min-size) !important;
-        min-inline-size: var(--starci-core-control-min-size) !important;
-        block-size: var(--starci-core-control-min-size) !important;
-        min-block-size: var(--starci-core-control-min-size) !important;
-    }
-
     .starci-core-top-bar-actions {
         display: flex;
         flex: 0 0 auto;
@@ -972,6 +959,18 @@
 
     [data-component="PlainPressable"][data-grammar-pressable-shape="circle"] {
         border-radius: var(--grammar-radius-pill) !important;
+    }
+
+    /*
+     * `size="control"`: the bare pressable's press target is the one control size (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE), at least 40 on both axes
+     * with its content centred: an AvatarButton (a 24 mark too), a RowExpander caret, an account lockup in a bar. It still draws no box.
+     */
+    [data-component="PlainPressable"][data-grammar-control-size="control"] {
+        display: inline-flex;
+        min-block-size: var(--starci-core-control-min-size) !important;
+        min-inline-size: var(--starci-core-control-min-size) !important;
+        align-items: center;
+        justify-content: center;
     }
 
     [data-component="PlainPressable"]:is(:hover, [data-hovered="true"]) {
@@ -2230,11 +2229,9 @@
         margin-inline-start: auto;
     }
 
-    /* The touch floor: a row is at least 44px tall on a coarse pointer or a narrow viewport (a minimum, which the vendor never sets). */
-    @media (pointer: coarse), (max-width: 40rem) {
-        .starci-core-list-box-item {
-            min-block-size: var(--starci-core-control-min-size);
-        }
+    /* A list option is a pressable row: at least the one control size (40) on every pointer and width (DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49). */
+    .starci-core-list-box-item {
+        min-block-size: var(--starci-core-control-min-size);
     }
 
     /* Loading list (knowledge STATE-8): the stack of skeleton options, in the same column the real options use. */
@@ -2368,12 +2365,15 @@
         padding-inline-start: calc(var(--grammar-tile-item-size) + var(--grammar-row-gap));
     }
 
-    /* kind="quiet": a small muted line (owner 2026-11-23: the secondary text colour, never the link or the accent), its caret the size of its words; the touch floor still holds on a coarse pointer. */
+    /*
+     * kind="quiet": a small muted line (owner 2026-11-23: the secondary text colour, never the link or the accent), its caret the size of its words; its
+     * hit row is the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49), so a quiet trigger stands as tall as every other trigger row.
+     */
     .starci-core-disclosure[data-grammar-disclosure-kind="quiet"] .starci-core-disclosure-trigger {
         display: inline-flex;
         width: auto;
         max-width: 100%;
-        min-block-size: 1.5rem;
+        min-block-size: var(--starci-core-control-min-size);
         justify-content: flex-start;
         gap: var(--grammar-inline-gap);
         color: var(--muted);

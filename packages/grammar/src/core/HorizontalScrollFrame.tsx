@@ -46,10 +46,10 @@ export const HorizontalScrollFrame = forwardRef<HTMLDivElement, HorizontalScroll
     return <div className={cn("starci-horizontal-scroll-frame", appearance === "tabs" ? "tabs__list-container" : undefined)} data-scroll-appearance={appearance}>
         {scroller}
         <span className="starci-horizontal-scroll-prev">
-            <IconButton source={ScrollChevron} label={scrollPreviousLabel} variant="border" size="sm" onPress={() => scrollPage(-1)} />
+            <IconButton source={ScrollChevron} label={scrollPreviousLabel} variant="border" onPress={() => scrollPage(-1)} />
         </span>
         <span className="starci-horizontal-scroll-next">
-            <IconButton source={ScrollChevron} label={scrollNextLabel} variant="border" size="sm" onPress={() => scrollPage(1)} />
+            <IconButton source={ScrollChevron} label={scrollNextLabel} variant="border" onPress={() => scrollPage(1)} />
         </span>
     </div>
 })

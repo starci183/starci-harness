@@ -177,7 +177,7 @@ export const Button: Story = {
         <G.Button variant="danger">Danger soft</G.Button>
       </State>
       <State label="Sizes">
-        <G.Button size="sm">Small</G.Button>
+        <G.Button>Small</G.Button>
         <G.Button size="md">Medium</G.Button>
         <G.Button size="lg">Large</G.Button>
       </State>
@@ -284,7 +284,7 @@ export const IconButton: Story = {
         <G.IconButton source={SearchGlyph} label="Search (a destination)" href="#search" />
       </State>
       <State label="Dismiss (draws the close glyph itself)">
-        <G.IconButton variant="border" label="Close" size="sm" onPress={noop} />
+        <G.IconButton variant="border" label="Close" onPress={noop} />
         <G.IconButton variant="border" label="Close" onPress={noop} />
         <G.IconButton variant="border" label="Close" isDisabled />
       </State>
@@ -711,7 +711,7 @@ export const GrammarRoot: Story = {
             <G.GrammarRoot {...scope}>
               <G.Text isStrong>{theme} scope</G.Text>
               <G.Text tone="muted" role="body">Tokens resolve here.</G.Text>
-              <div style={{ marginTop: '0.5rem' }}><G.Button size="sm">Action</G.Button></div>
+              <div style={{ marginTop: '0.5rem' }}><G.Button>Action</G.Button></div>
             </G.GrammarRoot>
             </div>
           ))}

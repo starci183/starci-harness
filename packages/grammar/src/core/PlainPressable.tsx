@@ -20,7 +20,7 @@ export type PlainPressableProps = {
     readonly isDisabled?: boolean
     /** The shape of the keyboard focus ring: `circle` for a round mark, `rounded` (default) for a lockup. */
     readonly shape?: PlainPressableShape
-    /** Aligns the bare pressable with the navbar's shared control height. */
+    /** `control`: the press target is the one control size, at least 40 on both axes, its content centred (DNA-COMMON-ONE-CONTROL-SIZE). */
     readonly size?: "control"
     readonly className?: string
 }

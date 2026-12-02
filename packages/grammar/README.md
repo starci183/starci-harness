@@ -40,6 +40,15 @@ same in a row, a bar or a dialog. `tone` (`accent`, `info`, `success`, `warning`
 the types refuse it on `border` and `danger`. A text link is a `Link`, never a Button. The [button props catalog](docs/button-variant-props.md)
 lists the published values.
 
+### One control size
+
+Every control has ONE size, the field height 40 (`--starci-core-field-min-height`), wherever it stands: a page head, a toolbar, a form,
+a card, a drawer, a pane head, a row, a phone (owner 2026-12-02; `contexts/ui/scale.md` "One control size", law
+`DNA-COMMON-ONE-CONTROL-SIZE`, lint `starci-grammar/one-control-size`). That covers Input, SearchField, Select in every appearance,
+ComboBox, NumberField, the date and time fields, CopyField, Button, IconButton, AddChip, `RowMore`, the RowExpander and AvatarButton
+press targets and every accordion or disclosure trigger row. `size="sm"` on a Button, IconButton or field is deprecated and renders as
+`md`: drop it. Only `lg` (48, the landing hero) is another step. The `Leaves/One control size` story shows them side by side.
+
 `AlertDialog` renders its border cancel first, focuses it on entry, then renders its danger confirm last. The `Leaves/Button variant`
 stories show the three looks in light and dark, including a toned primary, destination, pending and skeleton states.
 
@@ -470,8 +479,8 @@ Alt with an arrow for one step; each stage answers through `canDrop` (`boardAllo
 DescriptionList, Disclosure, ListBox, MermaidDiagram, MessageStatus, Pagination, Stepper, Tabs, TagGroup, Timeline.
 
 **The one suggestion pattern.** A quick reply, a suggested question or an empty state's shortcut is a `Cluster gap="inline"` of
-neutral `Button size="sm"` (every Button size is a pill, so the row reads as suggestions): the only pattern. A Chip, a
-`TagGroup` or a row of `Link`s that runs an action or sends its own label is not a suggestion. `<Cluster gap="inline" label="Suggested questions">{questions.map((q) => <Button key={q.id} size="sm" onPress={() => ask(q.text)}>{q.text}</Button>)}</Cluster>`
+border `Button`s (every Button is a pill, so the row reads as suggestions): the only pattern. A Chip, a
+`TagGroup` or a row of `Link`s that runs an action or sends its own label is not a suggestion. `<Cluster gap="inline" label="Suggested questions">{questions.map((q) => <Button key={q.id} onPress={() => ask(q.text)}>{q.text}</Button>)}</Cluster>`
 
 A `DataTable` row with an `href` is a real link in both layouts. In the table layout the vendor row navigates on a click and on Enter through `GrammarRoot`'s router (one keyboard stop, the table's focus ring), and
 the row-header cell's content is also a real `<a>` stretched over the row (out of the tab order), so middle-click, "open in new tab" and copy-link work; a modifier click opens a new tab. At phone width (the list layout, under 768 px) the title is the
@@ -595,7 +604,7 @@ The package requires Node 22 or newer.
 MarkdownTableFrame, MediaFrame, Rail, Section, StaticStateRow, SurfaceAccordionCard,
 SurfaceCard, VerticalScrollRegion.
 
-A `Section`'s `filter` row holds the `Tabs kind="filter"`, a `SearchField size="sm"` and its `Select`s (each with a muted `prefix`, "Status:"):
+A `Section`'s `filter` row holds the `Tabs kind="filter"`, a `SearchField` and its `Select`s (each with a muted `prefix`, "Status:"):
 the search grows, each select keeps its natural width and its words never wrap; on a narrow row the peers stack.
 `<Section title="Orders" filter={<><SearchField … /><Select prefix="Status:" … /></>}>…</Section>`.
 
@@ -669,7 +678,7 @@ bottom sheet); the band closes on one hairline. `header.toolbar` is that tier fo
 of both rows unless row 1 names its own `panelId`. The one-row object `tabs: { label, items, ... }` still works; `subTabs` is a deprecated
 alias of `tabs[1]`. `header={{ title, tabs: [{ label, items, selectedKey, onSelect }, { kind: "filter", label, items, selectedKey, onSelect, end }] }}`.
 
-**Tabs `end` slot.** `Tabs end={<Button size="sm">Add region</Button>}` (secondary tabs; `ReactNode`, default
+**Tabs `end` slot.** `Tabs end={<Button>Add region</Button>}` (secondary tabs; `ReactNode`, default
 none) puts a command at the strip's end, inside the strip frame after the tab list and the fold menu, centred in the strip's
 height like a tab. The strip's own line (`own`) or the host's full-width line (`host`: a page header band) runs under the
 command to the column's end; never place a Cluster beside the strip for this. The fold fit subtracts the end's width.
