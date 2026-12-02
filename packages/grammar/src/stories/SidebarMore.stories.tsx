@@ -51,7 +51,7 @@ export const CurrentInside: Story = { render: () => <Rail isCollapsed={false} st
 /** The icon rail: the glyph with the sum as its count. */
 export const IconRail: Story = { render: () => <Rail isCollapsed start="overview" /> };
 
-/** The phone's header (0.64.50): the menu trigger leads the bar with the summed count and opens a left drawer of the same groups. */
+/** The phone's header (0.64.52): the menu trigger leads the bar with the summed count and opens a left drawer of the same groups. */
 export const PhoneHeaderDrawer: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   render: () => {

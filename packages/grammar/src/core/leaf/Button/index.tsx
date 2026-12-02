@@ -10,16 +10,21 @@ import { Icon } from "../Icon/index.js"
 import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
 
 /**
- * THE THREE LOOKS (owner, 2026-11-22: "chỉ có danger, border, và primary thôi, k có tertiary nữa"). A Button is exactly one of:
+ * THE FOUR LOOKS (owner, 2026-11-22: "chỉ có danger, border, và primary thôi, k có tertiary nữa"; `link` approved 2026-12-02: "icon as link").
+ * A Button is exactly one of:
  *
  *   - `primary`: solid, the ONE main action of a card or region (the CTA; at most one per region, law `DNA-COMMON-ONE-PRIMARY-PER-REGION`, and lint `single-commit-per-render` counts it);
  *   - `border`: an outline, every secondary action (the default; a retry, a cancel, a row action, a head action);
  *   - `danger`: a destructive action (delete, disconnect, stop for good);
+ *   - `link`: no plate at all, muted ink that turns to the foreground and the hover tint on hover, the focus ring on keyboard focus and the accent ink while
+ *     pressed or active (`isActive`): an icon-only action (a row's "...", an explorer head's upload, a side panel's tab) or a secondary action beside a primary.
+ *     Same 40 box as every control (DNA-COMMON-ONE-CONTROL-SIZE).
  *
- * Grammar maps them onto the vendor (HeroUI v3 `buttonVariants`) internally: primary is `primary`, border is `outline`, danger is `danger`.
- * There is no quiet, ghost, tertiary, secondary or soft-danger look. A text link is a `Link`, never a Button.
+ * Grammar maps them onto the vendor (HeroUI v3 `buttonVariants`) internally: primary is `primary`, border is `outline`, danger is `danger`, link is `ghost`
+ * repainted by Grammar. There is no quiet, tertiary, secondary, solid-ink or soft-danger look, and one primary per view still holds. Text NAVIGATION is a
+ * `Link`, never a Button.
  */
-export type ButtonVariant = "primary" | "border" | "danger"
+export type ButtonVariant = "primary" | "border" | "danger" | "link"
 /**
  * ONE control size (0.64.49, owner 2026-12-02: "button cũng thế, k có button nhỏ hơn"; law DNA-COMMON-ONE-CONTROL-SIZE): `md` is the one
  * height, 40, wherever the button stands (a page head, a toolbar, a card, a row, a drawer, a phone); `lg` (48) is the landing hero step.
@@ -32,7 +37,7 @@ export type ButtonWidth = "content" | "fill" | "fill-narrow" | "wrap"
 export type ButtonTone = "accent" | "info" | "success" | "warning"
 
 /** The vendor variant each look draws with. */
-export const BUTTON_VENDOR_VARIANT = Object.freeze({ primary: "primary", border: "outline", danger: "danger" } as const satisfies Record<ButtonVariant, string>)
+export const BUTTON_VENDOR_VARIANT = Object.freeze({ primary: "primary", border: "outline", danger: "danger", link: "ghost" } as const satisfies Record<ButtonVariant, string>)
 
 /** The look of a Button: `border` by default. `tone` colours a `primary` only; it is not a fourth look. */
 export type ButtonLook =
@@ -45,7 +50,7 @@ export type ButtonLook =
         readonly tone?: ButtonTone
     }
     | {
-        /** `border` (default): an outline, any secondary action. `danger`: a destructive action. A computed look takes this branch, untoned. */
+        /** `border` (default): an outline, any secondary action. `danger`: a destructive action. `link`: no plate, muted ink (an icon action, a secondary beside a primary). A computed look takes this branch, untoned. */
         readonly variant?: ButtonVariant
         readonly tone?: never
     }

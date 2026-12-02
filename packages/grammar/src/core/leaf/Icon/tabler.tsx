@@ -234,3 +234,30 @@ export const TablerBulb = tabler(["M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.
 
 /** Tabler `hash`: a tag. */
 export const TablerHash = tabler(["M5 9l14 0","M5 15l14 0","M11 4l-4 16","M17 4l-4 16"])
+
+/** Tabler `bold`: a rich note's bold mark. */
+export const TablerBold = tabler(["M7 5h6a3.5 3.5 0 0 1 0 7h-6l0 -7","M13 12h1a3.5 3.5 0 0 1 0 7h-7v-7"])
+
+/** Tabler `italic`: a rich note's italic mark. */
+export const TablerItalic = tabler(["M11 5l6 0","M7 19l6 0","M14 5l-4 14"])
+
+/** Tabler `h-1`: a rich note's first-level heading. */
+export const TablerH1 = tabler(["M19 18v-8l-2 2","M4 6v12","M12 6v12","M11 18h2","M3 18h2","M4 12h8","M3 6h2","M11 6h2"])
+
+/** Tabler `h-2`: a rich note's second-level heading. */
+export const TablerH2 = tabler(["M17 12a2 2 0 1 1 4 0c0 .591 -.417 1.318 -.816 1.858l-3.184 4.143l4 0","M4 6v12","M12 6v12","M11 18h2","M3 18h2","M4 12h8","M3 6h2","M11 6h2"])
+
+/** Tabler `h-3`: a rich note's third-level heading. */
+export const TablerH3 = tabler(["M19 14a2 2 0 1 0 -2 -2","M17 16a2 2 0 1 0 2 -2","M4 6v12","M12 6v12","M11 18h2","M3 18h2","M4 12h8","M3 6h2","M11 6h2"])
+
+/** Tabler `list`: a bullet list. */
+export const TablerList = tabler(["M9 6l11 0","M9 12l11 0","M9 18l11 0","M5 6l0 .01","M5 12l0 .01","M5 18l0 .01"])
+
+/** Tabler `list-numbers`: a numbered list. */
+export const TablerListNumbers = tabler(["M11 6h9","M11 12h9","M12 18h8","M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4","M6 10v-6l-2 2"])
+
+/** Tabler `list-check`: a checklist. */
+export const TablerListCheck = tabler(["M3.5 5.5l1.5 1.5l2.5 -2.5","M3.5 11.5l1.5 1.5l2.5 -2.5","M3.5 17.5l1.5 1.5l2.5 -2.5","M11 6l9 0","M11 12l9 0","M11 18l9 0"])
+
+/** Tabler `separator-horizontal`: a divider between two parts of a note. */
+export const TablerSeparatorHorizontal = tabler(["M4 12l16 0","M8 8l4 -4l4 4","M16 16l-4 4l-4 -4"])

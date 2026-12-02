@@ -2281,7 +2281,7 @@ rules:
     covers: code/fe-nested-variant
   - id: R319
     code: FE_BUTTON_INTENT
-    law: An app Button takes one of three looks (variant primary, border or danger); a render holds at most one primary and a collection item none.
+    law: An app Button takes one of four looks (variant primary, border, danger or link); a render holds at most one primary and a collection item none.
     failureCodes:
       - FE_BUTTON_INTENT
       - FE_SINGLE_COMMIT_PER_RENDER

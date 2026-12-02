@@ -136,3 +136,35 @@ export const RowsThatHoldAControl: Story = {
         </G.GrammarRoot>
     ),
 }
+
+/**
+ * THE FOUR LOOKS (0.64.51, owner 2026-12-02 "icon as link"): `primary`, `border`, `danger` and `link` side by side at the one 40 box, as a Button and as an
+ * IconButton; `link` again active (accent ink) and as the row "..." (`RowMore`). Hover, focus and press show the link look's tint, ring and accent ink.
+ */
+export const FourLooksAtForty: Story = {
+    parameters: { grammar: { catalog: true } },
+    render: (_, { globals }) => (
+        <G.GrammarRoot {...familyScope(globals)}>
+            <Matrix>
+                <State label="Button: primary, border, danger, link (40)" direction="column">
+                    <Row name="looks-button">
+                        <G.Button variant="primary" onPress={noop}>Lưu</G.Button>
+                        <G.Button variant="border" onPress={noop}>Huỷ</G.Button>
+                        <G.Button variant="danger" onPress={noop}>Xoá</G.Button>
+                        <G.Button variant="link" onPress={noop}>Để sau</G.Button>
+                    </Row>
+                </State>
+                <State label="IconButton: primary, border, danger, link, link active, the row ... (40)" direction="column">
+                    <Row name="looks-icon">
+                        <G.IconButton variant="primary" source={BellGlyph} label="Thông báo" />
+                        <G.IconButton variant="border" source={BellGlyph} label="Thông báo" />
+                        <G.IconButton variant="danger" glyph="close" label="Gỡ" />
+                        <G.IconButton variant="link" glyph="upload" label="Tải lên" />
+                        <G.IconButton variant="link" source={SettingsGlyph} label="Cài đặt" isActive />
+                        <RowMore label="Thêm thao tác" />
+                    </Row>
+                </State>
+            </Matrix>
+        </G.GrammarRoot>
+    ),
+}

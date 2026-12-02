@@ -9,8 +9,9 @@ import { DismissGlyph } from "./dismissGlyph.js"
 import type { NoChildren } from "../../tier.js"
 
 /**
- * The plate an icon-only action wears is one of the Button's three looks (owner, 2026-11-22), from `variant`, never from where it sits:
- * `border` (the default) the outline plate, for every icon action (a close, an overflow "...", a glyph action beside a card title, a toolbar);
+ * The plate an icon-only action wears is one of the Button's four looks (owner, 2026-11-22; `link` 2026-12-02 "icon as link"), from `variant`:
+ * `border` (the default) the outline plate, for an icon action that stands as a control (a close, a glyph action beside a card title, a toolbar);
+ * `link` no plate, muted ink, the hover tint and the focus ring, accent ink while pressed or `isActive` (a row's "...", an explorer head's upload);
  * `primary` the solid accent plate (one per view); `danger` the destructive one. With neither `source` nor `glyph` it draws the close glyph.
  */
 type IconButtonGlyph =
@@ -28,7 +29,7 @@ type IconButtonGlyph =
 export type IconButtonProps = NoChildren & {
     /** Required accessible name for the glyph-only action. */
     readonly label: string
-    /** The look: `border` (default), `primary` or `danger`, as on `Button`. */
+    /** The look: `border` (default), `link`, `primary` or `danger`, as on `Button`. */
     readonly variant?: ButtonVariant
     /**
      * `md` (default) is the one control size, 40, wherever the button stands (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE); `lg` (48) is the landing
@@ -51,6 +52,11 @@ export type IconButtonProps = NoChildren & {
     readonly "aria-expanded"?: boolean
     /** Largest number shown before it collapses to `n+`. Default 99. */
     readonly badgeMax?: number
+    /**
+     * Grammar's own parts built on the icon button (0.64.51): `row-more` is a row's "..." (`RowMore`, shown on the row's hover or focus, its glyph 16).
+     * An app never passes it: it takes `RowMore` or a `ListRow` / `Section kind="list"` row `menu`.
+     */
+    readonly part?: "row-more"
 } & IconButtonGlyph & (
     | {
         /**
@@ -98,7 +104,9 @@ const IconButtonFace = ({
     badge,
     badgeLabel,
     badgeMax = 99,
+    part,
 }: IconButtonProps) => {
+    const partClass = part === "row-more" ? "starci-core-row-more" : undefined
     const variant = BUTTON_VENDOR_VARIANT[look]
     // The deprecated `sm` is the one control size (0.64.49): no icon button draws under 40.
     const size = givenSize === "sm" ? "md" : givenSize
@@ -124,7 +132,7 @@ const IconButtonFace = ({
                 data-grammar-icon-button-badge={badgeText === null ? "none" : "present"}
                 isDisabled={unavailable}
                 aria-label={badgeText !== null && badgeLabel !== undefined ? `${label}, ${badgeLabel}` : label}
-                className={buttonVariants({ variant, size, isIconOnly: true, className: cn("starci-core-icon-button", isLoading ? SKELETON_CLASS_NAME : undefined) })}
+                className={buttonVariants({ variant, size, isIconOnly: true, className: cn("starci-core-icon-button", partClass, isLoading ? SKELETON_CLASS_NAME : undefined) })}
                 {...(unavailable ? {} : { href })}
             >
                 {glyph}
@@ -148,7 +156,7 @@ const IconButtonFace = ({
         type="button"
         variant={variant}
         size={size}
-        className={cn("starci-core-icon-button", isLoading ? SKELETON_CLASS_NAME : undefined) ?? "starci-core-icon-button"}
+        className={cn("starci-core-icon-button", partClass, isLoading ? SKELETON_CLASS_NAME : undefined) ?? "starci-core-icon-button"}
         isIconOnly
         isDisabled={unavailable}
         aria-label={badgeText !== null && badgeLabel !== undefined ? `${label}, ${badgeLabel}` : label}
