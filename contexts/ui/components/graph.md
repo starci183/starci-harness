@@ -362,6 +362,18 @@ the layout stay the canvas's. Every word is the app's. Owner: `@starci/grammar s
   diamond tall enough that its column fits its middle 40%; an end never grows), and the canvas lays it out at that box. `stepShapePorts(shape, props)` gives
   the ports at the side middles with their points (`in` top-mid, an end's at the top of its ring; `out` bottom-mid, every shape but an end; `side` right-mid, an if's no and a wait's
   timeout), the `LayoutPort`s `layoutLayered` takes (FIXED_POS); `renderPort(port)` puts the app's handle there.
+- **Triggers pill and run state on every shape and the loop** (owner 2026-12-02, final: a workflow that starts with a wait must still show its trigger). `StepShape`
+  (every shape but an end: an end is entered by a run, never by a trigger) and `LoopNode` take the card's props, `triggers`, `triggerLabel(n)` and `onTriggersPress`, and
+  draw the card's own pill ("3 trigger", the bolt, `triggersPill`) seated on the frame's BOTTOM edge: a parallel's at 0.75rem, a hexagon's at 1.5rem and a wait's at
+  2rem (past the flat bottom's ends), a loop's at 0.75rem, and a diamond's on its LOWER-LEFT edge (22% across, 80% down), clear of the bottom vertex where the way
+  leaves. The words stay clear of it (a shape other than the diamond is 12px taller, `STEP_PILL.triggersRoom`; the diamond already keeps its column in its middle
+  40%). The pill's lower half stands below the frame (`STEP_PILL.below`, 9), so the layout box is taller: `stepShapeFrame(shape, props)` is the outline's height,
+  `stepShapeSize(shape, props)` the box (frame plus 9; the diamond's pill is inside its box, so its box is its frame) and `loopNodeBox(props)` the loop's;
+  `stepShapePorts` and `loopNodePorts(variant, props)` put `out` and `next` at the BOX's bottom-mid, below the pill, so the wire (and its label, drawn by the
+  app on the edge) starts below it and never meets it; `side` and `exhausted` stay at the frame's right-mid. A loop's own `next` exit label, which straddles the
+  frame's bottom-mid, moves right of the wire under a triggers pill so the two pills never meet. 0 or left out draws nothing and changes no size. The status
+  pill and the frame colour were already on every shape and the loop (`status`: done green, error red, running info, waiting amber; `notRun` the outline dashed grey),
+  and are the same in setup and run. Stories `Graph/Step shapes (0.64)`: `ShapeTriggers` (every shape with 0, 1 and 3 triggers in setup, done, error and not reached; a dot at the box's `out` port), `LoopTriggers`.
 - **`StepBar`** (`look`: `split`, `fork`, `join`; `count`; its box `stepBarSize(look, count)`): a switch's split bar thin and hollow in the line colour, a
   parallel's fork and join bars solid; one drop per column, `STEP_BAR.pitch` (a card and the room between two columns) apart (`stepBarPorts`: `in` and
   `out:<i>`, a join `in:<i>` and `out`); a join's words (`label`, "join: wait for all") under its end.

@@ -270,7 +270,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Size and states · Name clash with React's Fragment · Owner split · What lint does inside and outside · Rules · Inventory (audit, never a failure)
 - [ui/components/freestyle.md](../ui/components/freestyle.md) · 2 KB — Contract: Freestyle.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/components/graph.md](../ui/components/graph.md) · 71 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
+- [ui/components/graph.md](../ui/components/graph.md) · 73 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
   - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · StepCard: the inside of a workflow step card · Step shapes and the loop node · SchemaMap · ErdMap · KnowledgeMap · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo
   - ids: string;
 - [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 24 KB — Contract: Avatar and IconTile.
@@ -281,8 +281,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Size · States · A collection of files: MediaGrid · Owner split · Rules · Eager pictures and the fetch priority
 - [ui/components/lesson.md](../ui/components/lesson.md) · 7 KB — No contract role yet: these are the parts of a lesson page, each a Grammar component an app places; their look is the Grammar's (`src/common/components-lesson.css`), their words ...
   - sections: Job · Choose · Variants · Code palette · Size · States · Owner split · Accessibility · Rules
-- [ui/components/list-table.md](../ui/components/list-table.md) · 25 KB — Contract: List and Table.
-  - sections: Job · Choose · Filter row · Row edge tone · Unread row · Table totals, row ground, phone selection · Section head · Version diff rows · Variants · Size · States · Owner split · Row description · Rules · Key-value rows · Phone fixes for rows, figures, tables and timelines
+- [ui/components/list-table.md](../ui/components/list-table.md) · 26 KB — Contract: List and Table.
+  - sections: Job · Choose · Filter row · Row edge tone · Unread row · Table totals, row ground, phone selection · Expandable row · Section head · Version diff rows · Variants · Size · States · Owner split · Row description · Rules · Key-value rows · Phone fixes for rows, figures, tables and timelines
 - [ui/components/markdown.md](../ui/components/markdown.md) · 5 KB — `@starci/grammar/core/ext/markdown` is part of Grammar core, used ONLY for long authored documents (an article, a lesson, a report written as markdown).
   - sections: Minimal use · Entries · `<Markdown>` props · Highlights · What a text may hold · Built on Grammar core
 - [ui/components/mascot.md](../ui/components/mascot.md) · 3 KB — Contract: Mascot.

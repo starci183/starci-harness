@@ -60,7 +60,7 @@ export interface StepCardRow {
 }
 
 /** Whether a card draws its triggers pill: only when automatic triggers point at the step and the app gives the pill its words. */
-const hasTriggersPill = (text: { readonly triggers?: number; readonly triggerLabel?: (count: number) => string } | undefined): boolean =>
+export const hasTriggersPill = (text: { readonly triggers?: number; readonly triggerLabel?: (count: number) => string } | undefined): boolean =>
     text?.triggers !== undefined && text.triggers > 0 && text.triggerLabel !== undefined
 
 /**
@@ -352,7 +352,7 @@ const row = (item: StepCardRow, index: number, renderPort: StepCardProps["render
  * The triggers pill on the bottom edge: the bolt and the app's words for the count, a button when the app opens a drawer on it (its press, Enter or
  * Space, never presses the card and never drags the canvas).
  */
-const triggersPill = (count: number, words: string, onPress: (() => void) | undefined): ReactElement => {
+export const triggersPill = (count: number, words: string, onPress: (() => void) | undefined): ReactElement => {
     const inner = [
         h("span", { key: "glyph", className: "starci-step-triggers-glyph", "aria-hidden": true }, h(Icon, { source: TRIGGER_KIND_ICONS.event, usage: "text" })),
         h("span", { key: "words", className: "starci-step-triggers-words" }, words),
@@ -380,7 +380,7 @@ const triggersPill = (count: number, words: string, onPress: (() => void) | unde
  * soft pair of the run's state when `activity` is given (still: on a running step only the status chip's glyph turns), beside a small muted kind line
  * (`kindLabel`) over the name in the medium weight, up to two lines, and in the same column the description (`subtitle`, 12/17, muted, up to two
  * lines); the mode badge on a footer row of its own, 8px under, right-aligned (`ask` amber, `studio` purple, `manual` grey; `auto` none). Words beyond
- * two lines end in an ellipsis. In a run the status pill sits on the top edge (`status`); a step automatic triggers point at carries its triggers pill on theoor pill on the
+ * two lines end in an ellipsis. In a run the status pill sits on the top edge (`status`); a step automatic triggers point at carries its triggers pill on the
  * bottom edge (`triggers`).
  *
  * - **A control step** (`branch`, `loop`, `parallel`) keeps a 56px head (its name and the subtitle that says its kind and count of ways, one line each)
