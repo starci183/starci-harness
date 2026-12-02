@@ -82,12 +82,13 @@ Pending is never page-wide, never on a peer that started nothing, and never swap
 inside an empty or failed region forwards pending through that region's owner (`EmptyNotice.isActionPending`).
 An owner that publishes no pending prop is a grammar gap, not an app substitute.
 
-### CTA-6 Three looks
-A Button has three looks, one prop: `variant` is `primary`
-(solid, the one main action of the card or region), `border` (an outline, every other action; the default) or `danger` (a destructive action).
+### CTA-6 Four looks
+A Button has four looks, one prop: `variant` is `primary`
+(solid, the one main action of the card or region), `border` (an outline, every other action; the default), `danger` (a destructive action) or
+`link` (no plate, muted ink: an icon-only action, or a secondary action beside a primary that should recede; 0.64.51).
 The app picks the look from the spec's facts by the decision table `button.choose.variant`
 ([components/button.md](components/button.md#choose)): the press destroys something, it is `danger`; it is the region's one next step, it is
-`primary`; anything else is `border`. There is no intent, step, placement, ghost, tertiary, secondary or soft-danger look, and the look never
+`primary`; an icon-only action with no plate, or a secondary beside a primary that should recede, is `link`; anything else is `border`. There is no intent, step, placement, tertiary, secondary or soft-danger look, and the look never
 depends on where the Button sits ([../grammars/contract.md](../grammars/contract.md#button-variant)).
 
 ### CTA-1 One primary per view

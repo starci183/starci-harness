@@ -196,6 +196,7 @@ export const VaultFrame = ({
                 <div className="starci-core-vault-head">
                     {left === undefined && (ribbon === undefined || !phone) ? null : (
                         <IconButton
+                            variant="link"
                             source={TablerLayoutSidebar}
                             label={leftLabel}
                             isActive={phone ? sheet === "left" : shown.left}
@@ -206,6 +207,7 @@ export const VaultFrame = ({
                     <div className="starci-core-vault-head-main">{centerHead}</div>
                     {right === undefined ? null : (
                         <IconButton
+                            variant="link"
                             source={TablerLayoutSidebarRight}
                             label={rightLabel}
                             isActive={phone ? sheet === "right" : shown.right}

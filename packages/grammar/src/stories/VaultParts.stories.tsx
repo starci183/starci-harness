@@ -124,7 +124,7 @@ export const NoteTabs: Story = {
           onClose={(id) => setTabs((now) => now.filter((tab) => tab.id !== id))}
           closeLabel={(title) => `Đóng ${title}`}
           pinnedLabel="Đã ghim"
-          trailing={<G.IconButton glyph="pencil" label="Ghi chú mới" />}
+          trailing={<G.IconButton variant="link" glyph="pencil" label="Ghi chú mới" />}
         />
       </Frame>
     );
