@@ -65,7 +65,8 @@
     .starci-core-schedule-row-label[data-grammar-depth="3"] { padding-inline-start: calc(var(--grammar-inset-nested) + var(--grammar-inset-card) * 3); }
 
     .starci-core-schedule-group-toggle {
-        display: inline-flex;
+        display: flex;
+        inline-size: 100%;
         min-block-size: var(--grammar-touch-size);
         max-inline-size: 100%;
         align-items: center;
@@ -82,7 +83,9 @@
 
     .starci-core-schedule-group-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     /* The group chevron is a caret, text-sized (the text-sized glyph rule, styles.css). */
-    .starci-core-schedule-group-chevron[data-grammar-collapsed="true"] { transform: rotate(-90deg); }
+    /* One caret, one side: it ends the group's head, down while the group is folded, turned up (-180) while it is open (one glyph rotated). */
+    .starci-core-schedule-group-chevron { margin-inline-start: auto; transition: transform var(--grammar-motion-duration-base) var(--grammar-motion-ease-out); }
+    .starci-core-schedule-group-chevron[data-grammar-collapsed="false"] { transform: rotate(-180deg); }
     .starci-core-schedule-group-label { min-width: 0; overflow-wrap: anywhere; }
 
     /* The handles: a grip on each end of a bar, there on hover, focus and drag, and always on a touch screen. */
