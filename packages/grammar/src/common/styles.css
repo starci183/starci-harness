@@ -824,6 +824,12 @@
      * measuring its end, so the end was counted at the floor (8rem each), and a longer label ("Tất cả (như bạn thấy)") spilled left over the
      * search (owner 2026-12-02).
      */
+    /* ONE control height on the toolbar row (owner 2026-12-02 "sao tất cả, đang dùng k có height"): a compact dropdown stands as tall as the search field beside it. */
+    .starci-core-page-toolbar .starci-core-select[data-grammar-select-appearance="compact"] .starci-core-select-trigger {
+        min-block-size: var(--starci-core-field-min-height);
+        block-size: var(--starci-core-field-min-height);
+    }
+
     /* Scoped under the toolbar so it outranks the pill rule (`.starci-core-select:is(...)`, same weight, later in this file). */
     .starci-core-page-toolbar .starci-core-page-toolbar-filters > .starci-core-select,
     .starci-core-page-toolbar .starci-core-page-toolbar-sheet-filters > .starci-core-select {
