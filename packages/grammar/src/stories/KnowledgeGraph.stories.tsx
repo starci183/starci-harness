@@ -5,13 +5,13 @@ import '../core/ext/graph/styles.css';
 import { GRAPH_LABELS, KNOWLEDGE_BOUNDS, KNOWLEDGE_EDGES, KNOWLEDGE_NODES, LOCAL_BOUNDS, LOCAL_EDGES, LOCAL_NODES } from './vaultFixtures.js';
 
 /**
- * KNOWLEDGE GRAPH (0.64.45), the core's graph ext on the step graphs' xyflow canvas. The server lays the graph out and sizes every box by the box
+ * KNOWLEDGE GRAPH (0.64.46), the core's graph ext on the step graphs' xyflow canvas. The server lays the graph out and sizes every box by the box
  * rule (`KNOWLEDGE_GRAPH_BOX`: note card 32 tall, chips 28); the canvas draws each node exactly at its box: a note a card (round 20 file IconTile,
  * the title cut with an ellipsis, whole in a tooltip), a record a soft success chip, a file a neutral soft chip; the open note the accent ring,
  * a failed note the danger pair. Links are floating lines ending on the borders. Hover dims all but the neighbours; nodes never drag. The
  * settings open in a popover from the top end button; `compact` is the side panel's local graph.
  */
-const meta: Meta = { title: 'Vault/Knowledge graph (0.64.45)', parameters: { layout: 'padded' } };
+const meta: Meta = { title: 'Vault/Knowledge graph (0.64.46)', parameters: { layout: 'padded' } };
 export default meta;
 type Story = StoryObj;
 

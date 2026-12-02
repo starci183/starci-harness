@@ -309,7 +309,7 @@ const Canvas = ({ nodes, edges, bounds, labels, settings: given, onSettingsChang
 }
 
 /**
- * EXT (graph) - `KnowledgeGraph` (0.64.45): the graph of a vault's notes and records on the xyflow canvas the step graphs use, each node drawn
+ * EXT (graph) - `KnowledgeGraph` (0.64.46): the graph of a vault's notes and records on the xyflow canvas the step graphs use, each node drawn
  * EXACTLY at the box the server laid out (`x`, `y` its centre, `width` and `height` its size; the server keeps every box apart, the canvas never
  * lays out nor moves a node). A note is a small card (the surface, the hairline border, the md radius): the round 20 file IconTile, then the
  * title at text-sm on one line, cut with an ellipsis, whole in a Tooltip. A record is a soft success chip (database glyph, name), a file a

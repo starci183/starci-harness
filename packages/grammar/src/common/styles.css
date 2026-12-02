@@ -71,7 +71,7 @@
         /* Where a sidebar item's icon starts from the sidebar's edge: the list's inset (12) plus the item's own (8) (0.48.0, TopBar startInset="sidebar"). */
         --grammar-sidebar-icon-inset: calc(0.75rem + 0.5rem);
         /*
-         * THE ONE NAV ITEM (0.64.45, owner 2026-12-02: "Grammar phải chốt 1 size"): every item a person moves between in a column (a Sidebar
+         * THE ONE NAV ITEM (0.64.46, owner 2026-12-02: "Grammar phải chốt 1 size"): every item a person moves between in a column (a Sidebar
          * entry, a FileTree row, a row of a SidePanel list) is this one box, so no part draws a denser row than the app's own nav: 36 tall (40 on
          * a touch screen or a phone, the touch floor below), 8 inline padding, the inline step (8) from its 16 glyph to its 14 words on a 20
          * line, the md corner. Its row actions are ghost glyph buttons of `--grammar-nav-item-action` (28), so they fit inside the 36.
@@ -4951,7 +4951,25 @@
         .starci-core-list-row[data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions { transition: none; }
     }
     /*
-     * THE ROW'S "..." (0.64.45, `RowMore`; owner 2026-12-02 "3 chấm cuối phải là icon as link"): a row's menu trigger is a bare glyph, HeroUI's ghost
+     * THE NAV ITEM CLASS (0.64.46): `.starci-core-nav-item` puts any row a person moves between in a column on the one nav item box
+     * (`--grammar-nav-item-*`): at least 36 tall (40 on touch), the inline step from its 16 glyph to its 14 words on a 20 line, the md corner. The
+     * Sidebar entry and the FileTree row carry it; a page's own column of items (a providers list, a settings nav) takes it instead of a size of
+     * its own. The vendor's list-box item rule comes in a later layer, so the box values are important.
+     */
+    .starci-core-nav-item {
+        min-block-size: var(--grammar-nav-item-height) !important;
+        box-sizing: border-box;
+        gap: var(--grammar-nav-item-gap) !important;
+        border-radius: var(--grammar-nav-item-radius) !important;
+        font-size: var(--grammar-nav-item-text);
+        line-height: var(--grammar-nav-item-line);
+    }
+    .starci-core-nav-item :is(.starci-core-icon, [data-grammar-nav-item-glyph]) {
+        inline-size: var(--grammar-nav-item-icon);
+        block-size: var(--grammar-nav-item-icon);
+    }
+    /*
+     * THE ROW'S "..." (0.64.46, `RowMore`; owner 2026-12-02 "3 chấm cuối phải là icon as link"): a row's menu trigger is a bare glyph, HeroUI's ghost
      * icon-only Button (no border, no fill but the vendor's hover tint), at the control size in a list row and the nav item's action size (28) inside a
      * nav item. It shows on the row's hover and on focus inside the row (opacity, never visibility: it stays in the tab order, so Tab reaches it and the
      * focus shows it), stays while its menu is open, and is always drawn where nothing can hover. Its 16 glyph is muted, the words' ink on hover.
@@ -4984,16 +5002,16 @@
     .starci-core-row-more[aria-expanded="true"] {
         background: var(--button-bg-hover);
     }
-    :is(.starci-core-list-row, .starci-core-file-tree-row) .starci-core-row-more {
+    :is(.starci-core-list-row, .starci-core-nav-item) .starci-core-row-more {
         opacity: 0;
     }
-    :is(.starci-core-list-row, .starci-core-file-tree-row):is(:hover, :focus-within) .starci-core-row-more,
-    .starci-core-file-tree-row:is([data-selected="true"], [data-menu-open="true"]) .starci-core-row-more,
-    :is(.starci-core-list-row, .starci-core-file-tree-row) .starci-core-row-more:is([aria-expanded="true"], :focus-visible, [data-focus-visible="true"]) {
+    :is(.starci-core-list-row, .starci-core-nav-item):is(:hover, :focus-within) .starci-core-row-more,
+    .starci-core-nav-item:is([data-selected="true"], [data-menu-open="true"], [data-grammar-current="true"]) .starci-core-row-more,
+    :is(.starci-core-list-row, .starci-core-nav-item) .starci-core-row-more:is([aria-expanded="true"], :focus-visible, [data-focus-visible="true"]) {
         opacity: 1;
     }
     @media (hover: none) {
-        :is(.starci-core-list-row, .starci-core-file-tree-row) .starci-core-row-more { opacity: 1; }
+        :is(.starci-core-list-row, .starci-core-nav-item) .starci-core-row-more { opacity: 1; }
     }
     @media (prefers-reduced-motion: reduce) {
         .starci-core-row-more { transition: none; }

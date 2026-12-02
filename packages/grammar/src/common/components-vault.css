@@ -173,7 +173,7 @@
         transition: background-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out), color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
     }
 
-    /* The side panel's tabs are tabs like NoteTabs (0.64.45): 40 square glyph buttons (the control size, as the Ribbon) standing on the strip's
+    /* The side panel's tabs are tabs like NoteTabs (0.64.46): 40 square glyph buttons (the control size, as the Ribbon) standing on the strip's
        foot line, the current one in the words' ink with the accent line under it; the strip is as tall as the head row of NoteTabs beside it. */
     .starci-core-side-panel-tab {
         inline-size: var(--starci-core-control-min-size);
@@ -259,7 +259,7 @@
         user-select: none;
     }
 
-    /* A row is THE ONE NAV ITEM (0.64.45: `--grammar-nav-item-*`, the Sidebar's own box): 36 tall (40 on touch), 8 in, 16 glyph, 14 words. */
+    /* A row is THE ONE NAV ITEM (0.64.46: `--grammar-nav-item-*`, the Sidebar's own box): 36 tall (40 on touch), 8 in, 16 glyph, 14 words. */
     .starci-core-file-tree-row {
         display: flex;
         min-inline-size: 0;
@@ -527,7 +527,7 @@
     }
 
     /*
-     * A list in the side panel (links in, links out, the rules of a note) is a column of NAV ITEMS (0.64.45, `--grammar-nav-item-*`): each row of a
+     * A list in the side panel (links in, links out, the rules of a note) is a column of NAV ITEMS (0.64.46, `--grammar-nav-item-*`): each row of a
      * `Section kind="list"` the nav item's padding, so a one-line row is the Sidebar entry's 36, its words at the nav item's size, its hover fill rounded;
      * the first and last rows keep that padding (no list-edge 16 here).
      */

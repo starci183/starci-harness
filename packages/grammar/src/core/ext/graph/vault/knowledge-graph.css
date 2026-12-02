@@ -1,5 +1,5 @@
 /*
- * KnowledgeGraph (0.64.45): a vault's graph on the step graphs' xyflow canvas (`.starci-graph`: its frame, grid, zoom buttons and overview map),
+ * KnowledgeGraph (0.64.46): a vault's graph on the step graphs' xyflow canvas (`.starci-graph`: its frame, grid, zoom buttons and overview map),
  * every node at the server's box. A note is a card (surface, hairline border, md radius), a record a soft success chip, a file a neutral soft
  * chip, all from the Grammar tokens; links in the strong separator colour, lit in the accent while their node is pointed at.
  */

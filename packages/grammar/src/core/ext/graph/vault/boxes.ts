@@ -1,7 +1,7 @@
 import type { GraphViewNodeKind } from "./model.js"
 
 /**
- * The model of `KnowledgeGraph` (0.64.45): the boxes the server laid out and the pure rules the canvas draws them by. No React, no DOM.
+ * The model of `KnowledgeGraph` (0.64.46): the boxes the server laid out and the pure rules the canvas draws them by. No React, no DOM.
  *
  * The SERVER lays the graph out and keeps every box apart; the canvas never lays out or moves a node, it draws each one exactly at the box it
  * was given and fits the content inside it (cut with an ellipsis).

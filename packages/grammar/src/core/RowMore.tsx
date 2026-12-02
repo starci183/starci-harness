@@ -12,7 +12,7 @@ export type RowMoreProps = {
 }
 
 /**
- * The "..." of a row's menu (0.64.45, owner 2026-12-02: "3 chấm cuối phải là icon as link"): HeroUI's own ghost icon-only Button, a bare
+ * The "..." of a row's menu (0.64.46, owner 2026-12-02: "3 chấm cuối phải là icon as link"): HeroUI's own ghost icon-only Button, a bare
  * 16 glyph with no border and no fill until the vendor's hover tint, never one of the Button's three plates (it is a row's quiet affordance,
  * not an action of the view; `Button` and `IconButton` keep exactly primary, border and danger). A row shows it on hover and on focus inside
  * the row, keeps it shown while its menu is open, and always shows it where nothing can hover (`(hover: none)`); hidden, it keeps its box and

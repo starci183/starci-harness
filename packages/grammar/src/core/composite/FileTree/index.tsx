@@ -329,7 +329,7 @@ export const FileTree = (props: FileTreeProps) => {
                     <div
                         key={node.id}
                         role="treeitem"
-                        className="starci-core-file-tree-row"
+                        className="starci-core-file-tree-row starci-core-nav-item"
                         data-node-id={node.id}
                         data-kind={node.kind}
                         data-selected={node.id === selectedId ? "true" : "false"}

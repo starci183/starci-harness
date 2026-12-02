@@ -585,7 +585,7 @@ is the app's (`labels`). Rules and parts: [vault](vault.md).
 
 ## KnowledgeGraph
 
-`KnowledgeGraph` (0.64.45) replaces `GraphView` as a vault's graph, on the xyflow canvas the step graphs use (`.starci-graph`: frame, dot grid,
+`KnowledgeGraph` (0.64.46) replaces `GraphView` as a vault's graph, on the xyflow canvas the step graphs use (`.starci-graph`: frame, dot grid,
 zoom buttons, overview map). The SERVER lays it out and keeps boxes apart; each node is a custom node drawn exactly at its box (`nodes` of
 `id`, `kind`, `label`, `x`, `y` (centre), `width`, `height`, `isCurrent`, `tags`, `path`, `tone`), by the box rule of [vault](vault.md). A note
 is a card (surface, hairline border, md radius; a round 20 file IconTile, the title at text-sm on one line cut with an ellipsis, whole in a

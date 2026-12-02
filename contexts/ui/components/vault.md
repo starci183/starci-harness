@@ -53,7 +53,7 @@ Choice `vault.choose.page`: which page holds linked notes. The first row that ap
   `{ line, key }`) is the jump of an outline, a search hit or a backlink's line: each time `key` changes the editor scrolls the 1-based
   `line` near the top of its scroller, puts the cursor at its start and takes the focus; a line past the end goes to the last. Pure helpers:
   `parseNoteLinks`, `parseNoteTags`, `parseFrontmatter`, `formatDocumentLink`, `formatRecordLink`.
-- **`KnowledgeGraph`** (`@starci/grammar/core/ext/graph`, 0.64.45): THE vault graph, on the step graphs' xyflow canvas; see [graph](graph.md)
+- **`KnowledgeGraph`** (`@starci/grammar/core/ext/graph`, 0.64.46): THE vault graph, on the step graphs' xyflow canvas; see [graph](graph.md)
   "KnowledgeGraph" and "The box rule" below. `GraphView` (the 0.64.43 SVG view) stays exported for apps that still draw it.
 
 ## The box rule of the knowledge graph
@@ -73,16 +73,18 @@ at 200). The fit never zooms above 100%.
 
 ## One nav item
 
-Every item a person moves between in a column is ONE box (0.64.45, owner 2026-12-02 "Grammar phải chốt 1 size"), the tokens
+Every item a person moves between in a column is ONE box (0.64.46, owner 2026-12-02 "Grammar phải chốt 1 size"), the tokens
 `--grammar-nav-item-*`: height 36 (40 on a coarse pointer or below 40rem, the touch floor), inline padding 8, 8 from a 16 glyph to 14 words on a
-20 line, the md corner, row actions 28. The `Sidebar` entry, the `FileTree` row and each row of a `Section kind="list"` inside a `SidePanel`
-read them, so the vault's panes never draw a denser row than the app's own nav. Not nav items, on purpose: a `ListBox` option and a
+20 line, the md corner, row actions 28, and the class `.starci-core-nav-item` that applies them (any page's own column of items, a
+providers list or a settings nav, takes the class instead of a size of its own). The `Sidebar` entry and the `FileTree` row carry the class; each
+row of a `Section kind="list"` inside a `SidePanel` reads the tokens, so the vault's panes never draw a denser row than the app's own nav. Not nav items, on purpose: a `ListBox` option and a
 `CommandPalette` result (a picker row, 40 with its nested 8 inset), `NoteTabs` (40 tabs; their glyphs are 16 too), the `Ribbon` and the
 `SidePanel` glyph tabs (40 square, the control size), a `ListRow` in a page or card list (the list rhythm, 12 and 16).
 
 ## The row's "..."
 
-A row's menu trigger (`ListRow` menu, `FileTree` row) is `RowMore`: HeroUI's ghost icon-only button, a bare 16 glyph with no border and no fill
+A row's menu trigger (`ListRow` menu, so every `Section kind="list"` row on any page; the `FileTree` row) is `RowMore` (class
+`.starci-core-row-more`, generic: shown and hidden by any `.starci-core-list-row` or `.starci-core-nav-item` it stands in): HeroUI's ghost icon-only button, a bare 16 glyph with no border and no fill
 but the hover tint, 40 in a list row and 28 in a nav item. It shows on the row's hover and on focus inside the row, stays while its menu is
 open, and is always drawn on a touch screen (`(hover: none)`); hidden, it keeps its box and its tab stop, so the keyboard reaches it and the
 focus shows it. A card's menu (`SurfaceCard`, `ApprovalCard`) and `NoteRow` (beside a bordered edit button) keep the border IconButton.
@@ -101,4 +103,4 @@ jump to the narrowest and widest. The palettes: as [command-palette](command-pal
 ## Rules
 A11Y-2, FOCUS-1, OVERFLOW-3, STATE-3, STATE-8, RESPONSIVE-1, `DNA-COMMON-DISCLOSURE-CHEVRON-END`, `DNA-COMMON-OVERLAY-IN-ROOT`,
 `DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY` (CodeMirror only inside the editor ext). Stories: `Vault/Parts (0.64.43)`, `Vault/Note editor (0.64.43)` (its `Outline` story: `reveal`),
-`Vault/Graph view (0.64.43)`, `Vault/Knowledge graph (0.64.45)`, `Vault/Vault (0.64.43)`.
+`Vault/Graph view (0.64.43)`, `Vault/Knowledge graph (0.64.46)`, `Vault/Vault (0.64.43)`.

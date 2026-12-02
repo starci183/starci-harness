@@ -10,7 +10,7 @@ import { COMMANDS, GRAPH_LABELS, KNOWLEDGE_BOUNDS, KNOWLEDGE_EDGES, KNOWLEDGE_NO
 
 /**
  * THE VAULT (0.64.43): every vault part wired together as an app would build its knowledge page. `VaultFrame` holds the `Ribbon`, the
- * `FileTree` explorer, the `NoteTabs` over the `NoteEditor` (editor ext) or the `KnowledgeGraph` (graph ext, 0.64.45), a `SidePanel` with the links in,
+ * `FileTree` explorer, the `NoteTabs` over the `NoteEditor` (editor ext) or the `KnowledgeGraph` (graph ext, 0.64.46), a `SidePanel` with the links in,
  * the outline and a compact local graph, and the `StatusBar`. Ctrl O opens the quick switcher and Ctrl P the commands (`CommandPalette` items
  * mode, `useHotkey`). Sample content of a spa: notes like "Bảng giá dịch vụ", records like "Facial cơ bản". At 390 the side panes are sheets.
  */
