@@ -15,7 +15,7 @@ Choice `vault.choose.page`: which page holds linked notes. The first row that ap
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| vault | the person writes and links many notes and moves between them all day | `VaultFrame` with `Ribbon`, `FileTree`, `NoteTabs`, the `NoteEditor` (editor ext), a `SidePanel`, a `StatusBar` and the items mode of `CommandPalette` | judgement |
+| vault | the person writes and links many notes and moves between them all day | `VaultFrame` with `Ribbon`, `FileTree`, `NoteTabs`, the `RichNoteEditor` (editor ext), a `SidePanel`, a `StatusBar` and the items mode of `CommandPalette` | judgement |
 | document | one long authored document is read, not written here | `MarkdownArticle` ([markdown](markdown.md)) | judgement |
 | list | the notes are rows to filter and open elsewhere | `Section kind="list"` ([list-table](list-table.md)) | judgement |
 
@@ -45,14 +45,22 @@ Choice `vault.choose.page`: which page holds linked notes. The first row that ap
 - **`CommandPalette` items mode** ([command-palette](command-palette.md)): `items` (`id`, `label`, `hint`, `group`, `icon`), `onSelect`,
   `placeholder`; the palette filters itself (accents ignored, letters in order, best first: `fuzzyScore`). The quick switcher (Ctrl O) and the
   command palette (Ctrl P) are two of them, bound with `useHotkey("mod+o", ...)`.
-- **`NoteEditor`** (`@starci/grammar/core/ext/editor`, CodeMirror 6, optional peers `@codemirror/*`): live preview, the raw markdown only on
-  the cursor's lines. Links stored as `[[doc:<id>|label]]` (a note chip, accent soft), `@[record:<typeKey>/<id>|label]` (a record chip, success
-  soft) and `[[Title]]` (a note chip, dashed neutral when `resolveTitle` says no note has it); `#tag` a tag chip; `> [!note]` callouts (note,
-  tip, warning, danger and their kin) tinted with their glyph; the front matter a properties table. `[[`, `@` and `#` open pickers searched by
-  the app (`sources`); a chip press (or a Ctrl click on the raw form) calls `onOpenLink`; Ctrl S calls `onSave`. `reveal` (0.64.44,
-  `{ line, key }`) is the jump of an outline, a search hit or a backlink's line: each time `key` changes the editor scrolls the 1-based
-  `line` near the top of its scroller, puts the cursor at its start and takes the focus; a line past the end goes to the last. Pure helpers:
-  `parseNoteLinks`, `parseNoteTags`, `parseFrontmatter`, `formatDocumentLink`, `formatRecordLink`.
+- **`RichNoteEditor`** (`@starci/grammar/core/ext/editor`, 0.64.50, Tiptap v3 with MIT packages only, optional peers `@tiptap/*`; owner
+  2026-12-02: a vault's people are business owners and staff, so the note reads like a word processor, never raw markdown). STORAGE STAYS
+  MARKDOWN: `value` is read into the document and every change comes back as markdown (`onChange`); a note nobody edited writes back byte for
+  byte (`noteMarkdown.ts`: read block by block, a blank line remembered per block; `npm run check:note-markdown` proves it). Links stored as
+  `[[doc:<id>|label]]` (a note chip, accent soft), `@[record:<typeKey>/<id or key=value>|label]` (a record chip, success soft) and
+  `[[Title]]` / `[[Title|alias]]` (a note chip, dashed neutral when `resolveTitle` says no note has it); `#tag` a tag chip; `> [!tip]`
+  callouts tinted in their tone; the front matter a properties table. A selection opens the format menu (bold, italic, heading, bulleted list,
+  link; Grammar `IconButton`s); `/` the block menu (headings, lists, checklist, table, quote, divider, note link, record mention); `[[`, `@`
+  and `#` the pickers searched by the app (`sources`); every menu list is a Grammar `ListBox` on the popover surface, rows at the control
+  size, the caret staying in the text. A chip press calls `onOpenLink`; Ctrl S `onSave`; Shift Enter a line break inside a paragraph.
+  `reveal` (`{ line, key }`, a 1-based line of the markdown) is the jump of an outline, a passage or a backlink: each time `key` changes the
+  block (or list item) of that line is scrolled near the top of the editor's own scroller, the caret at its start, the focus in.
+  `onWordCount` gives the status bar its words. The part fills its pane (`flex: 1; min-height: 0`) and scrolls inside itself; the page
+  never scrolls. Composition input (Telex, VNI) is ProseMirror's own. Pure helpers: `parseNoteMarkdown`, `serializeNoteMarkdown`,
+  `roundTripNoteMarkdown`, `normaliseNoteMarkdown`, `noteLineTarget`, `parseNoteLinks`, `parseNoteTags`, `parseFrontmatter`,
+  `formatDocumentLink`, `formatRecordLink`.
 - **`KnowledgeGraph`** (`@starci/grammar/core/ext/graph`, 0.64.46): THE vault graph, on the step graphs' xyflow canvas; see [graph](graph.md)
   "KnowledgeGraph" and "The box rule" below. `GraphView` (the 0.64.43 SVG view) stays exported for apps that still draw it.
 
@@ -105,5 +113,5 @@ jump to the narrowest and widest. The palettes: as [command-palette](command-pal
 
 ## Rules
 A11Y-2, FOCUS-1, OVERFLOW-3, STATE-3, STATE-8, RESPONSIVE-1, `DNA-COMMON-DISCLOSURE-CHEVRON-END`, `DNA-COMMON-OVERLAY-IN-ROOT`,
-`DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY` (CodeMirror only inside the editor ext). Stories: `Vault/Parts (0.64.43)`, `Vault/Note editor (0.64.43)` (its `Outline` story: `reveal`),
+`DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY` (Tiptap only inside the editor ext). Stories: `Vault/Parts (0.64.43)`, `Vault/Rich note editor (0.64.50)` (`Empty`, `EveryNode`, `ReadOnly`, `LongNote`: the scroll and `reveal`),
 `Vault/Graph view (0.64.43)`, `Vault/Knowledge graph (0.64.46)`, `Vault/Vault (0.64.43)`.

@@ -281,13 +281,13 @@ roles:
 
   - id: note-editor
     ui: ui/components/vault.md
-    renderers: [NoteEditor, GraphView, KnowledgeGraph]
+    renderers: [RichNoteEditor, GraphView, KnowledgeGraph]
     vendorParity: []
-    slots: ["NoteEditor: value, onChange, onSave, onOpenLink (document | title | record), resolveTitle, sources (notes, records, tags), labels, readOnly, placeholder, autoFocus, reveal (line, key: 0.64.44)", "GraphView: nodes of id, kind note|record|file, label, radius, x, y, isCurrent, tags, path, tone danger; edges of source, target; bounds; labels; settings with onSettingsChange (filters, groups, labels, arrows applied; nodeSize and forces reported); onOpen; compact", "KnowledgeGraph (0.64.46, xyflow): nodes of id, kind note|record|file, label, x, y (centre), width, height (the exact box, KNOWLEDGE_GRAPH_BOX minimums), isCurrent, tags, path, tone danger; edges; bounds; labels (+ minimap); settings with onSettingsChange (in a Popover); onOpen; compact"]
+    slots: ["RichNoteEditor (0.64.50, Tiptap): value and onChange as markdown, onSave, onOpenLink (document | title | record), resolveTitle, sources (notes, records, tags), labels (format menu, block menu, pickers), readOnly, placeholder, autoFocus, reveal (a markdown line, key), onWordCount", "GraphView: nodes of id, kind note|record|file, label, radius, x, y, isCurrent, tags, path, tone danger; edges of source, target; bounds; labels; settings with onSettingsChange (filters, groups, labels, arrows applied; nodeSize and forces reported); onOpen; compact", "KnowledgeGraph (0.64.46, xyflow): nodes of id, kind note|record|file, label, x, y (centre), width, height (the exact box, KNOWLEDGE_GRAPH_BOX minimums), isCurrent, tags, path, tone danger; edges; bounds; labels (+ minimap); settings with onSettingsChange (in a Popover); onOpen; compact"]
     variants:
       graph: { values: [full, compact], chosenBy: "app from the place: the page or a side panel" }
     sizes: none
-    states: [editing, read only, "empty (placeholder)", picker open, picker empty, "graph hover (neighbours lit)", node pinned, settings open, "node title cut (tooltip)"]
+    states: [editing, read only, "empty (placeholder)", format menu open, block menu open, picker open, picker empty, "graph hover (neighbours lit)", node pinned, settings open, "node title cut (tooltip)"]
     grammarMayChange: [chip, callout, tag, node and link paint through tokens]
     dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
     lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]

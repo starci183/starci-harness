@@ -168,7 +168,7 @@ export const EXT_LIBRARIES: Readonly<Record<string, readonly RegExp[]>> = Object
     pdf: [/^pdfjs-dist(?:\/|$)/u],
     dropzone: [/^react-dropzone(?:\/|$)/u],
     chat: [/^@assistant-ui\/[^/]+(?:\/|$)/u],
-    editor: [/^@codemirror\/[^/]+(?:\/|$)/u, /^@lezer\/[^/]+(?:\/|$)/u],
+    editor: [/^@tiptap\/[^/]+(?:\/|$)/u, /^(?:prosemirror-[\w-]+|marked)(?:\/|$)/u],
 })
 
 /** The ext a source file belongs to (`src/core/ext/<name>/…`), or null for the core, the families and the stories. */
