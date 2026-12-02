@@ -35,7 +35,16 @@ export type NoteEditorProps = {
     readonly placeholder?: string
     /** Focus the editor when it mounts. */
     readonly autoFocus?: boolean
+    /**
+     * Bring a line into view (an outline entry, a search hit, a backlink's line): whenever `key` changes (and once on mount when given), the
+     * editor scrolls the 1-based `line` near the top of its scroller, puts the cursor at that line's start and takes the focus. A line past
+     * the end goes to the last line, one below 1 to the first. Pass a new `key` (a counter) to reveal the same line again.
+     */
+    readonly reveal?: NoteEditorReveal
 }
+
+/** A line to bring into view: `line` is 1-based; a new `key` reveals again. */
+export type NoteEditorReveal = { readonly line: number; readonly key: number }
 
 /**
  * EXT (editor) - `NoteEditor` (0.64.43): the editor of a vault note, CodeMirror 6 with a live preview: the markdown is drawn in place
@@ -43,10 +52,11 @@ export type NoteEditorProps = {
  * links are chips (a note in the accent soft pair, a record in the success soft pair, a title no note has dashed and neutral), a tag a tag
  * chip, a callout (`> [!note] Title`; note, tip, warning, danger and their kin) a tinted box with its glyph, the front matter a table of
  * properties. `[[` opens a picker of notes, `@` of records, `#` of tags, each searched by the app (`sources`). A press on a chip opens its
- * target (`onOpenLink`); Ctrl S saves (`onSave`). Its look is the Grammar's tokens, light and dark.
+ * target (`onOpenLink`); Ctrl S saves (`onSave`). `reveal` (0.64.44) scrolls a line near the top, puts the cursor on its start and
+ * focuses the editor, each time its `key` changes: the jump of an outline or a search hit. Its look is the Grammar's tokens, light and dark.
  * Contract: A11Y-2 (the editor named), DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY (CodeMirror only inside this ext).
  */
-export const NoteEditor = ({ value, onChange, onSave, onOpenLink, resolveTitle, sources, labels, readOnly = false, placeholder, autoFocus = false }: NoteEditorProps): ReactElement => {
+export const NoteEditor = ({ value, onChange, onSave, onOpenLink, resolveTitle, sources, labels, readOnly = false, placeholder, autoFocus = false, reveal }: NoteEditorProps): ReactElement => {
     const host = useRef<HTMLDivElement>(null)
     const view = useRef<EditorView | null>(null)
     const latest = useRef({ onChange, onSave, sources, labels })
@@ -137,6 +147,18 @@ export const NoteEditor = ({ value, onChange, onSave, onOpenLink, resolveTitle, 
         const head = Math.min(editor.state.selection.main.head, value.length)
         editor.dispatch({ changes: { from: 0, to: now.length, insert: value }, selection: { anchor: head } })
     }, [value])
+    // A reveal: the line (clamped into the document) scrolled near the top, the cursor on its start, the focus in. It runs after the value
+    // effect above, so a reveal sent with a new note lands in the new text.
+    useEffect(() => {
+        const editor = view.current
+        if (editor === null || reveal === undefined) return
+        const { doc } = editor.state
+        const asked = Number.isNaN(reveal.line) ? 1 : Math.trunc(reveal.line)
+        const line = doc.line(Math.min(Math.max(asked, 1), doc.lines))
+        editor.dispatch({ selection: { anchor: line.from }, effects: EditorView.scrollIntoView(line.from, { y: "start", yMargin: 24 }) })
+        editor.focus()
+        // Only a new key reveals; the line travels with it.
+    }, [reveal?.key])
     useEffect(() => {
         view.current?.dispatch({ effects: editable.current.reconfigure([EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)]) })
     }, [readOnly])

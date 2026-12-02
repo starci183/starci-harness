@@ -30,7 +30,7 @@ export const Ribbon: Story = {
   },
 };
 
-/** Every state of the tree: open and closed folders, the selected note, a failed note in danger, hints, the menu and rename. */
+/** Every state of the tree: open and closed folders, the selected note, a failed note in danger, hints, the menu and rename; a drag or the menu's move entry moves the node. */
 export const FileTree: Story = {
   render: () => {
     const [nodes, setNodes] = useState(TREE);
@@ -40,6 +40,17 @@ export const FileTree: Story = {
     const [log, setLog] = useState('');
     const rename = (list: readonly G.FileTreeNode[], id: string, name: string): G.FileTreeNode[] =>
       list.map((node) => (node.id === id ? { ...node, name } : node.children === undefined ? node : { ...node, children: rename(node.children, id, name) }));
+    // A drop (or the menu's "Chuyển tới") moves the node for real, so the tree shows where it landed (0.64.44).
+    const find = (list: readonly G.FileTreeNode[], id: string): G.FileTreeNode | undefined =>
+      list.reduce<G.FileTreeNode | undefined>((found, node) => found ?? (node.id === id ? node : find(node.children ?? [], id)), undefined);
+    const without = (list: readonly G.FileTreeNode[], id: string): G.FileTreeNode[] =>
+      list.filter((node) => node.id !== id).map((node) => (node.children === undefined ? node : { ...node, children: without(node.children, id) }));
+    const into = (list: readonly G.FileTreeNode[], target: string, moved: G.FileTreeNode): G.FileTreeNode[] =>
+      list.map((node) => (node.id === target ? { ...node, children: [...(node.children ?? []), moved] } : node.children === undefined ? node : { ...node, children: into(node.children, target, moved) }));
+    const move = (list: readonly G.FileTreeNode[], id: string, target: string): G.FileTreeNode[] => {
+      const moved = find(list, id);
+      return moved === undefined ? [...list] : into(without(list, id), target, moved);
+    };
     return (
       <div style={{ display: 'flex', gap: '1.5rem' }}>
         <Frame>
@@ -50,7 +61,10 @@ export const FileTree: Story = {
             expandedIds={expanded}
             onExpandedChange={setExpanded}
             onOpen={(id) => setSelected(id)}
-            onMove={(id, target) => setLog(`chuyển ${id} vào ${target}`)}
+            onMove={(id, target) => {
+              setNodes((now) => move(now, id, target));
+              setLog(`chuyển ${id} vào ${target}`);
+            }}
             moveLabel="Chuyển tới"
             menuLabel="Thêm thao tác"
             renameLabel="Tên mới"

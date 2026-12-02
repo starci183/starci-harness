@@ -285,7 +285,7 @@ roles:
     ui: ui/components/vault.md
     renderers: [NoteEditor, GraphView]
     vendorParity: []
-    slots: ["NoteEditor: value, onChange, onSave, onOpenLink (document | title | record), resolveTitle, sources (notes, records, tags), labels, readOnly, placeholder, autoFocus", "GraphView: nodes of id, kind note|record|file, label, radius, x, y, isCurrent, tags, path, tone danger; edges of source, target; bounds; labels; settings with onSettingsChange (filters, groups, labels, arrows applied; nodeSize and forces reported); onOpen; compact"]
+    slots: ["NoteEditor: value, onChange, onSave, onOpenLink (document | title | record), resolveTitle, sources (notes, records, tags), labels, readOnly, placeholder, autoFocus, reveal (line, key: 0.64.44)", "GraphView: nodes of id, kind note|record|file, label, radius, x, y, isCurrent, tags, path, tone danger; edges of source, target; bounds; labels; settings with onSettingsChange (filters, groups, labels, arrows applied; nodeSize and forces reported); onOpen; compact"]
     variants:
       graph: { values: [full, compact], chosenBy: "app from the place: the page or a side panel" }
     sizes: none

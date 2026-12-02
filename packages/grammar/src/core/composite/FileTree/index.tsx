@@ -370,7 +370,12 @@ export const FileTree = (props: FileTreeProps) => {
                         }}
                         onDragOver={(event) => onDragOver(event, node)}
                         onDragLeave={(event) => {
-                            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) clearHoverOpen()
+                            const to = event.relatedTarget as Node | null
+                            if (event.currentTarget.contains(to)) return
+                            clearHoverOpen()
+                            // Off the rows (the tree's empty foot, outside the tree, out of the window): no folder takes the drop, so none stays marked.
+                            const onRow = to instanceof Element && to.closest("[role=treeitem]") !== null && tree.current?.contains(to) === true
+                            if (!onRow) setDropId(null)
                         }}
                         onDrop={(event) => {
                             event.preventDefault()

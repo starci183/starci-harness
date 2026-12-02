@@ -48,7 +48,9 @@ Choice `vault.choose.page`: which page holds linked notes. The first row that ap
   the cursor's lines. Links stored as `[[doc:<id>|label]]` (a note chip, accent soft), `@[record:<typeKey>/<id>|label]` (a record chip, success
   soft) and `[[Title]]` (a note chip, dashed neutral when `resolveTitle` says no note has it); `#tag` a tag chip; `> [!note]` callouts (note,
   tip, warning, danger and their kin) tinted with their glyph; the front matter a properties table. `[[`, `@` and `#` open pickers searched by
-  the app (`sources`); a chip press (or a Ctrl click on the raw form) calls `onOpenLink`; Ctrl S calls `onSave`. Pure helpers:
+  the app (`sources`); a chip press (or a Ctrl click on the raw form) calls `onOpenLink`; Ctrl S calls `onSave`. `reveal` (0.64.44,
+  `{ line, key }`) is the jump of an outline, a search hit or a backlink's line: each time `key` changes the editor scrolls the 1-based
+  `line` near the top of its scroller, puts the cursor at its start and takes the focus; a line past the end goes to the last. Pure helpers:
   `parseNoteLinks`, `parseNoteTags`, `parseFrontmatter`, `formatDocumentLink`, `formatRecordLink`.
 - **`GraphView`** (`@starci/grammar/core/ext/graph`): see [graph](graph.md) "GraphView".
 
@@ -65,5 +67,5 @@ jump to the narrowest and widest. The palettes: as [command-palette](command-pal
 
 ## Rules
 A11Y-2, FOCUS-1, OVERFLOW-3, STATE-3, STATE-8, RESPONSIVE-1, `DNA-COMMON-DISCLOSURE-CHEVRON-END`, `DNA-COMMON-OVERLAY-IN-ROOT`,
-`DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY` (CodeMirror only inside the editor ext). Stories: `Vault/Parts (0.64.43)`, `Vault/Note editor (0.64.43)`,
+`DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY` (CodeMirror only inside the editor ext). Stories: `Vault/Parts (0.64.43)`, `Vault/Note editor (0.64.43)` (its `Outline` story: `reveal`),
 `Vault/Graph view (0.64.43)`, `Vault/Vault (0.64.43)`.

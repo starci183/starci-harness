@@ -292,14 +292,19 @@
         opacity: var(--grammar-opacity-faded);
     }
 
+    /* A failed node's name in the tone's text-safe hue: the bare --danger read 3.3:1 on the light pane (0.64.44). */
     .starci-core-file-tree-row[data-tone="danger"] .starci-core-file-tree-name,
     .starci-core-file-tree-row[data-tone="danger"] .starci-core-file-tree-glyph {
-        color: var(--danger);
+        color: var(--danger-soft-foreground);
     }
 
     .starci-core-file-tree-glyph {
         display: inline-flex;
         flex: none;
+        inline-size: var(--grammar-icon-text);
+        block-size: var(--grammar-icon-text);
+        align-items: center;
+        justify-content: center;
         color: var(--muted);
     }
 
@@ -427,6 +432,17 @@
     .starci-core-note-tab-icon {
         display: inline-flex;
         flex: none;
+        inline-size: var(--grammar-icon-text);
+        block-size: var(--grammar-icon-text);
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* An app's own glyph (an svg at 100%) fills the slot, never its pane (0.64.44). */
+    .starci-core-note-tab-icon > svg:not(.starci-core-icon),
+    .starci-core-file-tree-glyph > svg:not(.starci-core-icon) {
+        inline-size: 100%;
+        block-size: 100%;
     }
 
     .starci-core-note-tab-title {
@@ -584,8 +600,9 @@
         outline-offset: -2px;
     }
 
+    /* The text-safe hue of the tone, as success: the bare --danger fell to 3.5:1 on the dark head ground (0.64.44). */
     .starci-core-status-bar-item[data-tone="danger"] {
-        color: var(--danger);
+        color: var(--danger-soft-foreground);
     }
 
     .starci-core-status-bar-item[data-tone="success"] {
