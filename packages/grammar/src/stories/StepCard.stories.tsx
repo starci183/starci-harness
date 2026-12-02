@@ -253,7 +253,7 @@ export const CanvasCards: Story = {
   ),
 };
 
-/** Look at: a wire is straight between two side midpoints; its start dot hollow with its centre on the source's border, its V open (stroke only) with its point on the target's border; every wire the ONE line colour, the main road solid and the others dashed; a taken wire (run state) green; the legend (bottom right) shows solid "nhánh chính" and dashed "nhánh khác". */
+/** Look at: a wire is straight between two side midpoints; its start dot hollow with its centre on the source's border, its V open (stroke only) with its point on the target's border; every wire the ONE solid 2px line in the secondary text colour; a taken wire (run state) green; the legend (bottom right) shows solid green "đã đi" and dashed "không đi". */
 export const Wires: Story = {
   render: () => (
     <div style={{ position: 'relative', inlineSize: 520, blockSize: 220, border: '1px solid var(--border)', borderRadius: 8 }}>
@@ -271,7 +271,7 @@ export const Wires: Story = {
         <rect x={162} y={140} width={120} height={60} rx={10} fill="var(--surface)" stroke="var(--border)" />
         <StepWire points={[{ x: 140, y: 170 }, { x: 162, y: 170 }]} tone="main" run="taken" />
       </svg>
-      <WireLegend label="Đường nối" items={[{ tone: 'main', label: 'nhánh chính' }, { tone: 'else', label: 'nhánh khác' }]} />
+      <WireLegend label="Đường nối" items={[{ run: 'taken', label: 'đã đi' }, { run: 'untaken', label: 'không đi' }]} />
     </div>
   ),
 };
@@ -313,7 +313,7 @@ export const RunStates: Story = {
 
 /**
  * Look at (0.64.25, the roomy layered spacing): a switch's three ways converge into ONE step ("Ghi CRM"): three wires, each on its own vertical track,
- * meeting only at its entry; the long wire from the start to "Ghi nhật ký" runs round the cards across four columns; the dashed retry returns from "Ghi
+ * meeting only at its entry; the long wire from the start to "Ghi nhật ký" runs round the cards across four columns; the retry returns from "Ghi
  * CRM" to the switch round the outside. No wire runs through a card, none rides another's segment, the main road stays one straight row.
  */
 export const ConvergingGraph: Story = {
@@ -344,7 +344,7 @@ export const ConvergingGraph: Story = {
     return (
       <div style={{ position: 'relative', maxInlineSize: 1440 }}>
         <FlowGraph label="Sơ đồ hội tụ" layout="layered" nodes={nodes} edges={edges} statusLabels={WORDS} height="content" />
-        <WireLegend label="Đường nối" items={[{ tone: 'main', label: 'nhánh chính' }, { tone: 'else', label: 'nhánh khác' }]} />
+        <WireLegend label="Đường nối" items={[{ run: 'taken', label: 'đã đi' }, { run: 'untaken', label: 'không đi' }]} />
       </div>
     );
   },

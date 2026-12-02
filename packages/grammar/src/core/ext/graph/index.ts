@@ -11,6 +11,7 @@ export {
     STEP_CARD_KIND_TONE,
     STEP_CARD_LINE,
     STEP_CARD_ROW_TONES,
+    STEP_FLASH_MS,
     STEP_PILL,
     StepCard,
     stepCardBox,
@@ -32,10 +33,10 @@ export {
 export { STEP_END, STEP_SHAPE, STEP_SHAPES, STEP_SHAPE_PORT, StepShape, stepShapeFrame, stepShapePorts, stepShapeSize, type StepShapeKind, type StepShapeText, type StepShapePort, type StepShapePortId, type StepShapeProps } from "./steps/StepShape.js"
 export { STEP_BAR, StepBar, stepBarPorts, stepBarSize, type StepBarLook, type StepBarPort, type StepBarProps } from "./steps/StepBar.js"
 export { LOOP_GLYPHS, LOOP_NODE, LoopNode, loopNodeBox, loopNodePorts, type LoopExit, type LoopNodeProps, type LoopVariant } from "./steps/LoopNode.js"
-export { JUMP_PREFIX, STEP_JUMP, StepJump, splitJumps, stepJumpPorts, type SplitJumps, type SplitJumpsOptions, type StepJumpNode, type StepJumpProps } from "./steps/StepJump.js"
+export { JUMP_PREFIX, STEP_JUMP, StepJump, placeJumps, splitJumps, stepJumpPorts, type JumpPlace, type SplitJumps, type SplitJumpsOptions, type StepJumpNode, type StepJumpProps } from "./steps/StepJump.js"
 export { StepPort, isEntryPort, type StepPortEnds, type StepPortProps } from "./steps/StepPort.js"
 export { StepCanvas, type StepCanvasNode, type StepCanvasProps, type StepCanvasWire } from "./steps/StepCanvas.js"
-export { HeroArrowUturnLeft, TRIGGER_KIND_ICONS, type TriggerKind } from "./steps/glyphs.js"
+export { CornerUpLeft, TRIGGER_KIND_ICONS, type TriggerKind } from "./steps/glyphs.js"
 export { ROUND_STRIP_MAX, RoundStrip, roundStripItems, type LoopRound, type RoundStripProps, type RoundStripWords } from "./steps/RoundStrip.js"
 export { stepStateTone, type StepRunStatus, type StepSetupSlots } from "./steps/state.js"
 export { LAYERED_SPACING, LAYERED_STEP_SPACING, findOverlaps, layoutLayered, type Overlap, type OverlapKind } from "./layered.js"

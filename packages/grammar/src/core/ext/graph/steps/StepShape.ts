@@ -4,7 +4,6 @@ import { createElement as h, type ReactElement, type ReactNode } from "react"
 import { Badge, Icon, Text, type IconSource } from "../../../index.js"
 import type { LayoutPort } from "../layout.js"
 import { STEP_CARD_GLYPHS, STEP_PILL, linesOf, stepTextWidth, type TextWidth } from "../StepCard.js"
-import { returnsMark } from "./glyphs.js"
 import { modeBadge, stateChip, stepStateTone, waitingLine, type StepRunStatus, type StepSetupSlots } from "./state.js"
 import { triggersSlot, triggersWords, type StepTriggerSlots } from "./triggers.js"
 
@@ -14,7 +13,7 @@ import { triggersSlot, triggersWords, type StepTriggerSlots } from "./triggers.j
  * - `switch` a flat hexagon with its count ("3 nhánh"): ONE exit at its bottom-mid into a hollow split bar (`StepBar look="split"`), each case dropping
  *   from the bar on its own;
  * - `parallel` a square-cornered rectangle: its bottom-mid into a solid fork bar, the branches meeting again at a solid join bar (`StepBar`);
- * - `wait` a pill with a clock: the main way leaves its bottom-mid, its timeout way its right-mid (dashed amber, `StepWire tone="timeout"`);
+ * - `wait` a pill with a clock: the main way leaves its bottom-mid, its timeout way its right-mid (the one solid line, its words on it);
  * - `end` a state machine's final state: a filled dark dot inside a ring, entered at its top, no way out, its reason as small words under it
  *   (`title`: "Xong", "Bị từ chối"); never a pill with words in it.
  * A loop is no shape: it is one compact node (`LoopNode`).
@@ -123,11 +122,8 @@ export interface StepShapeProps extends StepSetupSlots, StepTriggerSlots {
     readonly isSelected?: boolean
     /** The app's handle at a port (an xyflow `Handle` with the port's id), drawn at the port's point; the shape itself draws none. */
     readonly renderPort?: (port: StepShapePort) => ReactNode
-    /**
-     * How many ways come back to this step from later ones, in the app's words ("2 lối quay về"; owner 2026-12-02, decision 4): a small marker with the
-     * return glyph on the top edge at its end, where a jump pill (`StepJump`) lands. Left out or empty, none.
-     */
-    readonly returns?: string
+    /** The canvas's flash (`STEP_FLASH_MS`): a jump landed here, so the outline pulses once in the accent to show the reader where. */
+    readonly isFlashing?: boolean
 }
 
 /** The outline of each shape as one SVG path in its box, the stroke kept inside by half its width. */
@@ -156,7 +152,7 @@ const ports = (shape: StepShapeKind, renderPort: StepShapeProps["renderPort"], t
  * line under it, centred, cut with an ellipsis. No chip and no mode badge: an end does not run. A step the run did not reach is `dimmed`; the selection
  * rings it in the accent.
  */
-const endShape = ({ title, dimmed, isSelected, renderPort, returns }: StepShapeProps): ReactElement => {
+const endShape = ({ title, dimmed, isSelected, isFlashing, renderPort }: StepShapeProps): ReactElement => {
     const { width, height } = STEP_SHAPE.end
     const { size, ring, dot } = STEP_END
     const c = { x: width / 2, y: size / 2 }
@@ -167,6 +163,7 @@ const endShape = ({ title, dimmed, isSelected, renderPort, returns }: StepShapeP
             "data-shape": "end",
             "data-dimmed": dimmed === true ? "true" : undefined,
             "data-selected": isSelected === true ? "true" : undefined,
+            "data-flash": isFlashing === true ? "true" : undefined,
             style: { inlineSize: width, blockSize: height },
             title,
         },
@@ -177,7 +174,6 @@ const endShape = ({ title, dimmed, isSelected, renderPort, returns }: StepShapeP
             h("circle", { className: "starci-step-end-dot", cx: c.x, cy: c.y, r: dot }),
         ),
         h("span", { className: "starci-step-end-reason" }, h(Text, { role: "caption", overflow: "truncate" }, title)),
-        returnsMark(returns),
         ports("end", renderPort),
     )
 }
@@ -189,7 +185,7 @@ const endShape = ({ title, dimmed, isSelected, renderPort, returns }: StepShapeP
  * (`stepShapePorts`); the app's handles go there through `renderPort`. Import `@starci/grammar/core/ext/graph.css` once.
  */
 export const StepShape = (props: StepShapeProps): ReactElement => {
-    const { shape, title, subtitle, count, icon, status, dimmed, isSelected, renderPort, returns } = props
+    const { shape, title, subtitle, count, icon, status, dimmed, isSelected, isFlashing, renderPort } = props
     if (shape === "end") return endShape(props)
     const { width, height } = stepShapeFrame(shape, props)
     const box = stepShapeSize(shape, props)
@@ -206,6 +202,7 @@ export const StepShape = (props: StepShapeProps): ReactElement => {
             "data-state": status?.state,
             "data-dimmed": dimmed === true ? "true" : undefined,
             "data-selected": isSelected === true ? "true" : undefined,
+            "data-flash": isFlashing === true ? "true" : undefined,
             "data-triggers": shapeHasPill(shape, props) ? "true" : undefined,
             style: { inlineSize: box.width, blockSize: box.height, ...(below === 0 ? {} : { "--starci-shape-below": `${String(below)}px` }) },
             title,
@@ -226,7 +223,6 @@ export const StepShape = (props: StepShapeProps): ReactElement => {
             ),
         ),
         modeBadge(props),
-        returnsMark(returns),
         triggersSlot(props),
         ports(shape, renderPort, props),
     )

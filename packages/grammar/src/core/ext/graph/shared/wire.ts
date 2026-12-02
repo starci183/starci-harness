@@ -1,7 +1,7 @@
 "use client"
 
 import { createElement as h, type KeyboardEvent, type MouseEvent, type ReactElement } from "react"
-import { STEP_CARD_DASH, STEP_CARD_EDGE, type StepCardRowTone } from "../StepCard.js"
+import { STEP_CARD_DASH, type StepCardRowTone } from "../StepCard.js"
 import { PLUS_PATH } from "../steps/glyphs.js"
 import { measureLabel } from "./canvas.js"
 import { roundedPath } from "./StepEdge.js"
@@ -16,26 +16,26 @@ import { roundedPath } from "./StepEdge.js"
  *   that leaves a split or fork bar, or a shape's side (an if's no, a wait's timeout), carries its words (`label`) as a small bordered pill CENTRED on the
  *   line (`WIRE.pill`: the surface fill and a 1px border, so the pill hides the line behind it), never floating beside it: on the middle of the first
  *   segment long enough to hold it, else of the longest segment. The way the run took says them bold after the check icon inside the pill.
- * - **One colour** (owner 2026-12-01, "chốt 1 màu thôi"). Every wire is the graph's line colour, whatever its row's `tone`; the tone only says solid (the
- *   main road) or dashed (every other road, `STEP_CARD_EDGE`). A colour on a wire is the run's state alone: a taken wire is success green, an untaken one
- *   is dotted and faded (`run`). A wait's timeout and an until loop's exhausted way are dashed amber (`road: "timeout"`), the one road that keeps a tone of
- *   its own. The stroke is never set inline, so the run's colour always wins.
+ * - **One look: a solid 2px line in the secondary text colour** (owner 2026-12-02, final: "every edge solid, the kind on a pill on the line"). Every
+ *   wire is the graph's line colour (`--muted`) with a clear open V, whatever its row's `tone` or its `road`: what a road means is said by its words on the
+ *   line, never by dashes or a colour. Dashes mean ONE thing: in a run, a road the run did not take (`run: "untaken"`, dashed `STEP_CARD_DASH` and faded);
+ *   the road it took is solid in the success tone. The stroke is never set inline, so the run's colour always wins.
  * - **Insert, only when editable** (owner 2026-12-02, decision 5). An `editable` wire with an `id` draws a round bordered "+" button (`WIRE.insert`, the
  *   Heroicons plus) at the middle of its line (the middle of its longest segment the pill leaves free); a press, Enter or Space fires `onInsert(id)` and
  *   the app inserts a step there. Its words for assistive technology are the app's (`insertLabel`). A read-only wire draws no button.
  */
-export const WIRE = { dot: 4, arrow: 10, corner: 10, width: 1.5, pill: { height: 20, pad: 8, check: 12, gap: 4 }, insert: 20, room: 8 } as const
+export const WIRE = { dot: 4, arrow: 10, corner: 10, width: 2, pill: { height: 20, pad: 8, check: 12, gap: 4 }, insert: 20, room: 8 } as const
 
 type Point = { readonly x: number; readonly y: number }
 
 export interface StepWireProps {
     /** The route from the source's border to the target's border, in the canvas frame (orthogonal: each run across or down). */
     readonly points: readonly Point[]
-    /** The row's tone of a wire out of a control step's row: `main` solid, any other dashed. Left out, a plain solid wire. */
+    /** The row's tone of a wire out of a control step's row, kept on the wire as `data-tone` for the app's hooks; it never changes the look. */
     readonly tone?: StepCardRowTone
-    /** A wire the run went along (green), or one it did not take (dotted, faded). Left out, the plain line. */
+    /** A wire the run went along (solid, success green), or one it did not take (dashed, faded). Left out, the plain solid line. */
     readonly run?: "taken" | "untaken"
-    /** `timeout`: a wait ran out, or an until loop hit its limit (`exhausted`): dashed amber. Left out, the line colour. */
+    /** `timeout`: a wait ran out, or an until loop hit its limit (`exhausted`), kept as `data-road`; the look is the plain line, its words say it. */
     readonly road?: "timeout"
     /** The case's or branch's words, the app's ("Khách VIP", "quá hạn"), in a pill centred on the line; on a taken wire bold after a check. */
     readonly label?: string
@@ -118,10 +118,8 @@ export const StepWire = ({ points, tone, run, road, label, id, editable, onInser
     const inset = WIRE.width / 2
     const tip = { x: end.x - dir.x * inset, y: end.y - dir.y * inset }
     const line = [...points.slice(0, -1), tip].map((point) => [point.x, point.y] as const)
-    // The tone sets the dashes only; the stroke stays the stylesheet's (`--starci-graph-wire-stroke`), which is the line colour or the run's.
-    // An untaken wire is dotted by the stylesheet, so no dashes are set on it inline.
-    const dashed = road === "timeout" || (tone !== undefined && STEP_CARD_EDGE[tone].dashed)
-    const style = dashed && run !== "untaken" ? { strokeDasharray: STEP_CARD_DASH } : undefined
+    // Every wire is solid; only a road the run did not take is dashed. The stroke stays the stylesheet's (`--starci-graph-wire-stroke`): the line colour or the run's.
+    const style = run === "untaken" ? { strokeDasharray: STEP_CARD_DASH } : undefined
     const words = label === undefined || label === "" ? null : label
     // A taken case's words follow the Heroicons check (a 12px path, never a typed character) inside the pill.
     const taken = words !== null && run === "taken"
@@ -185,22 +183,22 @@ const wirePill = (words: string, taken: boolean, size: { readonly width: number;
     )
 }
 
-/** One entry of the wire legend: a row tone (whose look it draws: `main` solid, any other dashed) and the app's words ("nhánh chính", "nhánh khác"). */
+/** One entry of the wire legend: the run's look it draws (`taken` solid success, `untaken` dashed and faded; left out the plain solid line) and the app's words. */
 export interface WireLegendItem {
-    readonly tone: StepCardRowTone
+    readonly run?: "taken" | "untaken"
     readonly label: string
 }
 
 export interface WireLegendProps {
     readonly items: readonly WireLegendItem[]
-    /** The legend's name for assistive technology ("Màu đường nối"). */
+    /** The legend's name for assistive technology ("Đường nối"). */
     readonly label: string
 }
 
 /**
- * The small legend of the wires, at the bottom right inside the graph's frame (the approved canvas): a 16px stroke in the one line colour, solid or
- * dashed by the item's tone (`STEP_CARD_EDGE`), and its words. With one colour there are two looks, so a graph lists two items: the main road
- * (`tone: "main"`, "nhánh chính") and the others (any other tone, "nhánh khác"). A graph shows it only when it has a control step.
+ * The small legend of the wires, at the bottom right inside the graph's frame: a 16px stroke and its words. Every road is the one solid line, so the
+ * legend only ever explains a run: the road it took (`run: "taken"`, solid success) and the roads it did not take (`run: "untaken"`, dashed). A setup
+ * graph shows none.
  */
 export const WireLegend = ({ items, label }: WireLegendProps): ReactElement | null =>
     items.length === 0
@@ -211,8 +209,8 @@ export const WireLegend = ({ items, label }: WireLegendProps): ReactElement | nu
               items.map((item) =>
                   h(
                       "li",
-                      { key: `${item.tone}:${item.label}`, className: "starci-graph-wire-legend-item", "data-tone": item.tone },
-                      h("span", { className: "starci-graph-wire-legend-swatch", "data-dashed": STEP_CARD_EDGE[item.tone].dashed ? "true" : undefined, "aria-hidden": true }),
+                      { key: `${item.run ?? "plain"}:${item.label}`, className: "starci-graph-wire-legend-item", "data-run": item.run },
+                      h("span", { className: "starci-graph-wire-legend-swatch", "data-dashed": item.run === "untaken" ? "true" : undefined, "aria-hidden": true }),
                       item.label,
                   ),
               ),

@@ -662,13 +662,13 @@
 }
 
 /*
- * The wire of a workflow step graph (`StepWire`, owner "Bổ sung 3" and the approved canvas, 2026-11-27): the line in the graph's line colour, 1.5 wide; the
- * start dot hollow on the surface and the open V stroke-only, both in the wire's colour and width. ONE colour (owner 2026-12-01): a row's tone sets only
- * the dashes (`STEP_CARD_EDGE`), and only the run's state colours a wire (taken green, untaken faded).
+ * The wire of a workflow step graph (`StepWire`, owner 2026-12-02, final): ONE look, a solid 2px line in the secondary text colour (`--muted`), the start
+ * dot hollow on the surface and the open V stroke-only, both in the wire's colour and width. What a road means is its words on the line; dashes mean
+ * only a road the run did not take (dashed inline by `StepWire`, faded here), and the road the run took is solid success green.
  */
 .starci-graph-wire {
-    --starci-graph-wire-stroke: var(--border);
-    --starci-graph-wire-width: 1.5px;
+    --starci-graph-wire-stroke: var(--muted);
+    --starci-graph-wire-width: 2px;
 
     pointer-events: none;
 }
@@ -677,12 +677,12 @@
     --starci-graph-wire-stroke: var(--success);
 }
 
-/* A road the run did not take: dotted and faded. */
+/* A road the run did not take: dashed (inline) and faded. */
 .starci-graph-wire[data-run="untaken"] {
     opacity: var(--grammar-opacity-faded);
 }
 
-.starci-graph-wire[data-run="untaken"] /*
+/*
  * The insert button of an editable wire (owner 2026-12-02, decision 5): a round 20px bordered button on the surface at the middle of the line, the
  * Heroicons plus in the muted ink; it takes the pointer although the wire does not, and shows the focus ring from the keyboard.
  */
@@ -721,22 +721,13 @@
     stroke-width: 2px;
 }
 
-.starci-graph-wire-line {
-    stroke-dasharray: 1 5;
-}
-
-/* A wait's timeout and an until loop's exhausted way: dashed amber, the one road with a tone of its own (a taken one still turns green). */
-.starci-graph-wire[data-road="timeout"]:not([data-run="taken"]) {
-    --starci-graph-wire-stroke: var(--warning);
-}
-
 /*
  * A case's or branch's words in a small pill centred ON the line (owner 2026-12-02, decision 3): the surface fill and a 1px border, so the line passes
  * behind it and the pill hides it; the way the run took says them bold after the check.
  */
 .starci-graph-wire-pill {
     fill: var(--surface);
-    stroke: var(--border);
+    stroke: var(--starci-graph-wire-stroke);
     stroke-width: 1px;
 }
 
@@ -781,7 +772,7 @@
     stroke-linejoin: round;
 }
 
-/* The wire legend: bottom right inside the frame, a small bordered note on the surface; each entry a 16px stroke in the one line colour, solid or dashed. */
+/* The wire legend: bottom right inside the frame, a small bordered note on the surface; each entry a 16px stroke in its run's look, solid or dashed. */
 .starci-graph-wire-legend {
     position: absolute;
     inset-block-end: 0.5rem;
@@ -800,7 +791,7 @@
 }
 
 .starci-graph-wire-legend-item {
-    --starci-graph-wire-legend-tone: var(--border);
+    --starci-graph-wire-legend-tone: var(--muted);
 
     display: inline-flex;
     align-items: center;
@@ -815,6 +806,14 @@
 
 .starci-graph-wire-legend-swatch[data-dashed="true"] {
     border-block-start-style: dashed;
+}
+
+.starci-graph-wire-legend-item[data-run="taken"] {
+    --starci-graph-wire-legend-tone: var(--success);
+}
+
+.starci-graph-wire-legend-item[data-run="untaken"] .starci-graph-wire-legend-swatch {
+    opacity: var(--grammar-opacity-faded);
 }
 
 /* The zoom bar: one row at the bottom left, "+", "−" and "Vừa khung · N%", each whole (the row takes its content's width). */

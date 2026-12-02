@@ -6,7 +6,6 @@ import { glyphSource } from "../../../leaf/Icon/glyphs.js"
 import type { LayoutPort } from "../layout.js"
 import { HeroCheck } from "../../../leaf/Icon/heroicons.js"
 import { STEP_CARD, STEP_CARD_GLYPHS, STEP_PILL, type StepCardActivity } from "../StepCard.js"
-import { returnsMark } from "./glyphs.js"
 import { modeBadge, stateChip, stepStateTone, waitingLine, type StepRunStatus, type StepSetupSlots } from "./state.js"
 import { triggersSlot, triggersWords, type StepTriggerSlots } from "./triggers.js"
 
@@ -101,11 +100,8 @@ export interface LoopNodeProps extends StepSetupSlots, StepTriggerSlots {
     readonly isSelected?: boolean
     /** The app's handle at a port (an xyflow `Handle` with the port's id). */
     readonly renderPort?: (port: LayoutPort) => ReactNode
-    /**
-     * How many ways come back to this step from later ones, in the app's words ("2 lối quay về"; owner 2026-12-02, decision 4): a small marker with the
-     * return glyph on the top edge at its end, where a jump pill (`StepJump`) lands. Left out or empty, none.
-     */
-    readonly returns?: string
+    /** The canvas's flash (`STEP_FLASH_MS`): a jump landed here, so the outline pulses once in the accent to show the reader where. */
+    readonly isFlashing?: boolean
 }
 
 /**
@@ -116,7 +112,7 @@ export interface LoopNodeProps extends StepSetupSlots, StepTriggerSlots {
  * (`exhausted`).
  */
 export const LoopNode = (props: LoopNodeProps): ReactElement => {
-    const { stepId, variant, title, line, icon, activity, status, exits = [], round, openLabel, onLoopOpen, dimmed, isSelected, renderPort, returns } = props
+    const { stepId, variant, title, line, icon, activity, status, exits = [], round, openLabel, onLoopOpen, dimmed, isSelected, isFlashing, renderPort } = props
     const source = icon ?? LOOP_GLYPHS[variant]
     const open = (): void => onLoopOpen?.(stepId, round)
     return h(
@@ -128,6 +124,7 @@ export const LoopNode = (props: LoopNodeProps): ReactElement => {
             "data-state": status?.state,
             "data-dimmed": dimmed === true ? "true" : undefined,
             "data-selected": isSelected === true ? "true" : undefined,
+            "data-flash": isFlashing === true ? "true" : undefined,
             "data-triggers": triggersWords(props) === undefined ? undefined : "true",
             style: { inlineSize: LOOP_NODE.width, blockSize: LOOP_NODE.height },
             title,
@@ -149,7 +146,6 @@ export const LoopNode = (props: LoopNodeProps): ReactElement => {
             h("button", { type: "button", className: "starci-loop-node-open", "aria-label": openLabel }, h(Icon, { source: glyphSource("chevron-end"), usage: "text" })),
         ),
         modeBadge(props),
-        returnsMark(returns),
         triggersSlot(props),
         exits.map((exit) =>
             h(
