@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.42 - 2026-12-02
+
+- Changed (step graph layout, owner 2026-12-02, final: "fix the algorithm at its root"): new `layoutSteps(nodes, links, { measure })` lays out a top-down step graph with its go-backs. The LAYOUT decides what goes back: a first ELK run with `cycles: "MODEL_ORDER"` (new `LayoutSettings.cycles`; `layoutLayered` keeps `DEPTH_FIRST` by default) and every link whose target then stands above its source and that closes a cycle is a go-back; a second run lays out the rest with no cycle left. `splitJumps` no longer walks the graph itself (its depth-first walk is gone): it takes `isBack` (else the `back` flag), and puts a source's jumps on its LEFT when a forward side road leaves its right side (`JumpSide`, `StepJumpNode.side`, `SizedNode.aside.side`, `stepJumpPorts(side)`, `StepJump side`). Jumps and their connectors stand in room ELK reserves (an outside node label), never placed by hand over the layout.
+- Changed (`density: "steps"`): every edge into a step meets its ONE in-port and ELK merges them into one trunk (`elk.layered.mergeEdges` on, the shared in-port no longer split per edge); the first carries the arrow, the others are `Route.end` `join`. Edge words are inline ELK labels (`elk.edgeLabels.inline`). Every other graph is unchanged.
+- Added (`StepWire`): `arrow={false}` (a wire joining a trunk draws no V) and `labelAt` (the pill centred on the label box ELK laid out, `Route.label`).
+- Docs: contexts ui/components/graph.md layered rules 2, 3, 6 and 7.
+
 ## 0.64.41 - 2026-12-02
 
 - Added (`KnowledgeMap`, `layoutPlaced`, `isPlaced`): a placed layout. When any item carries `place` (an embedding the app projected to two dimensions), the map is laid out by place: each cluster is a labelled REGION round its marks (`KnowledgeLayout.regions`, `REGION_PADDING`, `REGION_GAP`), regions never overlap, a `danger` cluster is outlined in danger; `KnowledgeCluster.note` is a caption line under the name; `onOpenCluster` makes a cluster's name (and region) open it. New kind `question`: a ring in the danger tone. Changed: a `document` is a rounded square and a `fact` a solid dot in either layout. Story `Navigation & Data/Knowledge map by place (0.64.41)`.

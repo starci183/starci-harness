@@ -45,7 +45,7 @@ type Spacing = { readonly [K in keyof typeof LAYERED_SPACING]: number }
 
 const ELK_DIRECTION: Readonly<Record<GraphDirection, string>> = { LR: "RIGHT", TB: "DOWN" }
 
-const options = (direction: GraphDirection, density: "roomy" | "steps" = "roomy"): LayoutOptions => {
+const options = (direction: GraphDirection, density: "roomy" | "steps" = "roomy", cycles: "MODEL_ORDER" | "DEPTH_FIRST" = "DEPTH_FIRST"): LayoutOptions => {
     const spacing: Spacing = density === "steps" ? LAYERED_STEP_SPACING : LAYERED_SPACING
     return {
     "elk.algorithm": "layered",
@@ -61,11 +61,14 @@ const options = (direction: GraphDirection, density: "roomy" | "steps" = "roomy"
     "elk.spacing.edgeLabel": String(spacing.label),
     "elk.spacing.labelNode": String(spacing.label),
     "elk.spacing.portPort": String(spacing.portPort),
-    "elk.edgeLabels.inline": "false",
+    // A step graph's words sit ON their line: an inline centre label, a real box ELK keeps every other line and node off (owner 2026-12-02, final).
+    "elk.edgeLabels.inline": density === "steps" ? "true" : "false",
     "elk.layered.edgeLabels.sideSelection": "ALWAYS_UP",
     // The model order (the app's order of nodes and edges) settles every tie, so the same graph always comes out the same.
     "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
-    "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST",
+    // `cycles`: DEPTH_FIRST turns an edge only on a cycle; MODEL_ORDER turns every edge into a step declared before its source, which `layoutSteps` runs
+    // first to read the author's roads back off the layout (never an accident of a depth-first walk).
+    "elk.layered.cycleBreaking.strategy": cycles,
     "elk.layered.crossingMinimization.strategy": "LAYER_SWEEP",
     // A step graph keeps its main road on one straight row: Brandes-Koepf aligned to the top-left run (LEFTDOWN) puts the chain of first ways on one line,
     // every wire of it straight, and stacks a branch's other ways below it; balanced would average the merges back into the road and let the row drift.
@@ -76,8 +79,9 @@ const options = (direction: GraphDirection, density: "roomy" | "steps" = "roomy"
     "elk.layered.nodePlacement.favorStraightEdges": "true",
     // A back edge runs round the nodes in a lane of its own, never through a column.
     "elk.layered.feedbackEdges": "true",
-    // No two edges share a segment: never merge edges into one port's trunk, at any depth (the owner's "every edge visible", 2026-12-01).
-    "elk.layered.mergeEdges": "false",
+    // A step graph: every edge into a step meets ONE in-port, merged into one trunk that enters the top-mid with one arrow (owner 2026-12-02, final).
+    // Any other graph: no two edges share a segment, never one port's trunk (the owner's "every edge visible", 2026-12-01).
+    "elk.layered.mergeEdges": density === "steps" ? "true" : "false",
     "elk.layered.mergeHierarchyEdges": "false",
     "elk.separateConnectedComponents": "true",
     "elk.spacing.componentComponent": String(spacing.components),
@@ -109,7 +113,7 @@ const elkPorts = (node: SizedNode): ElkPort[] | undefined => {
     })
 }
 
-const elkNode = (tree: Tree, id: string, direction: GraphDirection, density: "roomy" | "steps"): ElkNode => {
+const elkNode = (tree: Tree, id: string, direction: GraphDirection, density: "roomy" | "steps", cycles: "MODEL_ORDER" | "DEPTH_FIRST"): ElkNode => {
     const node = tree.byId.get(id)
     if (node === undefined) return { id }
     const kids = tree.kids.get(id) ?? []
@@ -125,13 +129,13 @@ const elkNode = (tree: Tree, id: string, direction: GraphDirection, density: "ro
         // The aside is an outside node label right of the node, centred on its height (ELK drops a label with no text, so it holds a space): ELK keeps its room in the node's margin, so the node and its
         // ports stay where they are (the main road stays straight) and only the layer's other nodes move aside.
         ...(aside === undefined ? {} : { labels: [{ id: `${id}${ASIDE}`, text: " ", width: aside.width, height: aside.height }] }),
-        ...(isContainer ? { children: kids.map((kid) => elkNode(tree, kid, direction, density)) } : {}),
+        ...(isContainer ? { children: kids.map((kid) => elkNode(tree, kid, direction, density, cycles)) } : {}),
         layoutOptions: {
             ...constraint,
-            ...(aside === undefined ? {} : { "elk.nodeLabels.placement": "OUTSIDE V_CENTER H_RIGHT" }),
+            ...(aside === undefined ? {} : { "elk.nodeLabels.placement": aside.side === "WEST" ? "OUTSIDE V_CENTER H_LEFT" : "OUTSIDE V_CENTER H_RIGHT" }),
             ...(isContainer
                 ? {
-                      ...options(direction, density),
+                      ...options(direction, density, cycles),
                       "elk.padding": `[top=${String(insets?.top ?? 16)},left=${String(insets?.left ?? 16)},bottom=${String(insets?.bottom ?? 16)},right=${String(insets?.right ?? 16)}]`,
                       "elk.nodeSize.constraints": "MINIMUM_SIZE",
                       "elk.nodeSize.minimum": `(${String(node.width)},${String(node.height)})`,
@@ -313,13 +317,16 @@ const fanOffsets = (tree: Tree, ends: readonly SharedEnd[], first: Collected, ga
  * The same input always gives the same layout, rounded to whole pixels.
  */
 export const layoutLayered = async (nodes: readonly SizedNode[], links: readonly LinkEnds[], settings: LayoutSettings = {}): Promise<FlowLayout> => {
-    const { direction = "LR", measure = estimateLabel, density = "roomy" } = settings
+    const { direction = "LR", measure = estimateLabel, density = "roomy", cycles = "DEPTH_FIRST" } = settings
     engine ??= new Elk()
     const given = treeOf(nodes)
     const placed = usableLinks(nodes, links).filter((link) => !isAncestor(given, link.source, link.target) && !isAncestor(given, link.target, link.source))
     // The back edges go last, so ELK's depth-first cycle breaking meets them last and turns them, never a forward road.
-    const named: readonly Named[] = [...placed.filter((link) => link.back !== true), ...placed.filter((link) => link.back === true)].map((link, index) => ({ id: link.id ?? `e${String(index)}`, link }))
-    const ends = sharedEnds(given, named)
+    // A step graph keeps the model order (its cycle breaking reads it); the others give the back edges last.
+    const ordered = density === "steps" ? placed : [...placed.filter((link) => link.back !== true), ...placed.filter((link) => link.back === true)]
+    const named: readonly Named[] = ordered.map((link, index) => ({ id: link.id ?? `e${String(index)}`, link }))
+    // A step graph merges the edges that share an in-port into one trunk (mergeEdges); only the other graphs split a shared end into one port per edge.
+    const ends = density === "steps" ? [] : sharedEnds(given, named)
     const shared = new Set(ends.flatMap((end) => end.edges.map((edge) => fanKey(end.node.id, end.port.id, edge.id))))
     const nested = given.kids.size > 0
     // The main road is each step's first way forward (the model's order: a branch's first row, a step's first edge). Its edges are the ones ELK keeps
@@ -342,8 +349,8 @@ export const layoutLayered = async (nodes: readonly SizedNode[], links: readonly
         }
         const root: ElkNode = {
             id: "root",
-            layoutOptions: { ...options(direction, density), ...(nested ? { "elk.hierarchyHandling": "INCLUDE_CHILDREN" } : {}) },
-            children: tree.roots.map((id) => elkNode(tree, id, direction, density)),
+            layoutOptions: { ...options(direction, density, cycles), ...(nested ? { "elk.hierarchyHandling": "INCLUDE_CHILDREN" } : {}) },
+            children: tree.roots.map((id) => elkNode(tree, id, direction, density, cycles)),
             edges: named.map(({ id, link }) => {
                 // An edge's words are a real box ELK places on that edge (a centre label: a node of its own in the layer gap, which the router keeps every
                 // line off). A step graph's row edges carry none (their rows say them), so only the words a link really has take room, in either density.
@@ -376,6 +383,18 @@ export const layoutLayered = async (nodes: readonly SizedNode[], links: readonly
         routes[edge.id] = {
             points: tidy([point(section.startPoint), ...(section.bendPoints ?? []).map(point), point(section.endPoint)]),
             ...(label?.x === undefined || label.y === undefined ? {} : { label: { x: Math.round(label.x), y: Math.round(label.y), width: Math.round(label.width ?? 0), height: Math.round(label.height ?? 0) } }),
+        }
+    }
+    // A step graph's trunk: of the routes that end at one in-port, the first (the model's order) carries the arrow, the others join it (`end: "join"`).
+    if (density === "steps") {
+        const into = new Map<string, string>()
+        for (const { id, link } of named) {
+            const key = `${link.target}\u0000${link.targetPort ?? ""}`
+            const first = into.get(key)
+            const route = routes[id]
+            if (route === undefined) continue
+            if (first === undefined) into.set(key, id)
+            else routes[id] = { ...route, end: "join" }
         }
     }
     // The split ports are the layout's own: the app reads every port it gave, a shared one at its own place.

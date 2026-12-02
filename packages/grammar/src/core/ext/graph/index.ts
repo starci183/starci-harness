@@ -33,7 +33,7 @@ export {
 export { STEP_END, STEP_SHAPE, STEP_SHAPES, STEP_SHAPE_PORT, StepShape, stepShapeFrame, stepShapePorts, stepShapeSize, type StepShapeKind, type StepShapeText, type StepShapePort, type StepShapePortId, type StepShapeProps } from "./steps/StepShape.js"
 export { STEP_BAR, StepBar, stepBarPorts, stepBarSize, type StepBarLook, type StepBarPort, type StepBarProps } from "./steps/StepBar.js"
 export { LOOP_GLYPHS, LOOP_NODE, LoopNode, loopNodeBox, loopNodePorts, type LoopExit, type LoopNodeProps, type LoopVariant } from "./steps/LoopNode.js"
-export { JUMP_PREFIX, STEP_JUMP, StepJump, placeJumps, splitJumps, stepJumpPorts, type JumpPlace, type SplitJumps, type SplitJumpsOptions, type StepJumpNode, type StepJumpProps } from "./steps/StepJump.js"
+export { JUMP_PREFIX, STEP_JUMP, StepJump, layoutSteps, placeJumps, splitJumps, stepJumpPorts, type JumpPlace, type JumpSide, type SplitJumps, type SplitJumpsOptions, type StepJumpNode, type StepJumpProps, type StepsLaid } from "./steps/StepJump.js"
 export { StepPort, isEntryPort, type StepPortEnds, type StepPortProps } from "./steps/StepPort.js"
 export { StepCanvas, type StepCanvasNode, type StepCanvasProps, type StepCanvasWire } from "./steps/StepCanvas.js"
 export { CornerUpLeft, TRIGGER_KIND_ICONS, type TriggerKind } from "./steps/glyphs.js"
