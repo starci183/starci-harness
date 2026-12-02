@@ -21,7 +21,7 @@ to the caller:
   would vanish into the same white, so it takes the neutral fill. The same context refuses a card inside a card: it
   throws in development (`owner: src/core/surfaceContext.tsx`). The app
   omits these props; lint refuses a static one.
-- **Typed meaning instead of looks.** A command picks one of four looks (`variant`: primary, border, danger, neutral), a destination is an `href`, a status is a
+- **Typed meaning instead of looks.** A command picks one of three looks (`variant`: primary, border, danger), a destination is an `href`, a status is a
   `PresentationState` (`neutral`, `informative`, `affirmative`, `cautionary`, `negative`, `pending`,
   `unavailable`; `owner: src/common/state.ts`). A state paints a fact authority already settled; it never
   creates one.
