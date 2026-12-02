@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import {
   LOOP_NODE,
   LoopNode,
@@ -14,12 +14,14 @@ import {
   stepBarPorts,
   stepBarSize,
   stepShapePorts,
+  stepShapeSize,
   type FlowLayout,
   type LinkEnds,
   type LoopRound,
   type RoundStripWords,
   type SizedNode,
   type StepCardModeLabels,
+  type StepShapeProps,
 } from '../core/ext/graph/index.js';
 import type { MarkState } from '../core/statusMark.js';
 import '../core/ext/graph/styles.css';
@@ -55,14 +57,19 @@ export const SetupView: Story = {
   ),
 };
 
-/** Look at: the run view: each chip on the top edge with its glyph and words, each outline in its state's tone (done green, running blue, waiting amber, failed red); a step the run did not reach is faded. */
+/**
+ * Look at (owner 2026-12-02, final): the run view: each status a bordered pill seated on the top edge, its border and words in the state's colour, the
+ * outline in the same colour (done green, running blue, waiting amber, failed red; a step not reached dashed grey). Every shape carries a long
+ * description: secondary text, 12/17, muted, two lines then an ellipsis, never out of its shape (each shape is `stepShapeSize(shape, props)`).
+ */
 export const RunView: Story = {
   render: () => (
     <Row>
-      <StepShape shape="if" title="Đủ hàng?" subtitle="tồn kho ≥ số lượng" status={{ state: 'done', label: 'Xong' }} />
-      <StepShape shape="switch" title="Loại khách" count="3 nhánh" status={{ state: 'running', label: 'Đang chạy' }} />
-      <StepShape shape="wait" title="Chờ khách cọc" subtitle="tối đa 24 giờ" status={{ state: 'waiting', label: 'Đang đợi' }} />
-      <StepShape shape="parallel" title="Báo cùng lúc" status={{ state: 'error', label: 'Lỗi' }} />
+      <StepShape shape="if" title="Đủ hàng?" subtitle="Tồn kho còn đủ số lượng khách đặt cho cả ba dịch vụ trong gói" status={{ state: 'done', label: 'Xong · <1s' }} />
+      <StepShape shape="switch" title="Loại khách" subtitle="Theo hạng thành viên và số lần khách đã đặt lịch trong năm" count="3 nhánh" status={{ state: 'running', label: 'Đang chạy' }} />
+      <StepShape shape="wait" title="Chờ khách cọc" subtitle="Tối đa 24 giờ, quá hạn thì nhả chỗ cho khách khác và báo nhóm" status={{ state: 'waiting', label: 'Đang đợi · 3 phút' }} />
+      <StepShape shape="parallel" title="Báo cùng lúc" subtitle="Gửi Zalo OA, email và tin nhắn cho nhân viên phụ trách ca" status={{ state: 'error', label: 'Lỗi · Zalo OA' }} />
+      <StepShape shape="wait" title="Chờ khách ký" subtitle="Hợp đồng dịch vụ gửi qua email, tối đa 3 ngày" status={{ state: 'notRun', label: 'Chưa tới' }} />
       <StepShape shape="end" title="Xong" dimmed />
     </Row>
   ),
@@ -149,7 +156,8 @@ export const RoundStripMany: Story = {
 /** A shape, bar or loop node placed by the layout, for the graph story. */
 type Box = { readonly id: string; readonly node: SizedNode; readonly draw: ReactNode };
 
-const shapeNode = (id: string, shape: keyof typeof STEP_SHAPE, draw: ReactNode): Box => ({ id, node: { id, ...STEP_SHAPE[shape], ports: stepShapePorts(shape) }, draw });
+/** A shape's node at the box its own words need (`stepShapeSize`), its ports from the same props. */
+const shapeNode = (id: string, shape: keyof typeof STEP_SHAPE, draw: ReactElement<StepShapeProps>): Box => ({ id, node: { id, ...stepShapeSize(shape, draw.props), ports: stepShapePorts(shape, draw.props) }, draw });
 const BOXES: readonly Box[] = [
   shapeNode('stock', 'if', <StepShape shape="if" title="Đủ hàng?" subtitle="tồn kho ≥ số lượng" status={{ state: 'done', label: 'Xong' }} />),
   shapeNode('kind', 'switch', <StepShape shape="switch" title="Loại khách" count="3 nhánh" status={{ state: 'done', label: 'Xong' }} />),

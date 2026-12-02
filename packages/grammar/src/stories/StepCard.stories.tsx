@@ -9,6 +9,7 @@ import {
   WireLegend,
   findOverlaps,
   layoutLayered,
+  stepCardFrame,
   stepCardHeight,
   type FlowLayout,
   type FlowNode,
@@ -25,7 +26,7 @@ import {
 import '../core/ext/graph/styles.css';
 
 /**
- * THE STEP CARD (0.64.2; 0.64.7 the approved canvas: 196 x 96, a kind line over the name, the start node's triggers, row ports on the right edge, the wire;
+ * THE STEP CARD (0.64.2; 0.64.7 the approved canvas: 196 x 96, a kind line over the name, row ports on the right edge, the wire;
  * 0.64.25 one colour: every tile neutral, every wire the one line colour, colour = run state only, and the roomy layered spacing).
  * Every card is 196 x 96 with the step's glyph on the neutral tile (the run state's soft pair with `activity`); the mode badge sits at
  * the bottom-right (auto none, "Hỏi trước" amber, "Studio" purple, "Tự làm" grey). A control step lists its ways out as rows (8px by 12px, a 0.5px seam
@@ -40,8 +41,8 @@ type Story = StoryObj;
 const MODES: StepCardModeLabels = { ask: 'Hỏi trước', studio: 'Studio', manual: 'Tự làm' };
 
 /** A stand-in for the canvas: the card's border, sized as a canvas sizes it (`stepCardHeight` with the card's own words), and a dot where its handle stands. */
-const Frame = ({ rows = 0, triggers = 0, text, children }: { readonly rows?: number; readonly triggers?: number; readonly text?: StepCardText; readonly children: ReactNode }) => (
-  <div style={{ display: 'flex', boxSizing: 'border-box', inlineSize: STEP_CARD.width, blockSize: stepCardHeight(rows, triggers, text), border: '1px solid var(--border)', borderRadius: 12, background: 'var(--surface)' }}>{children}</div>
+const Frame = ({ rows = 0, text, children }: { readonly rows?: number; readonly text?: StepCardText; readonly children: ReactNode }) => (
+  <div {...stepCardFrame(text?.status)} style={{ display: 'flex', boxSizing: 'border-box', inlineSize: STEP_CARD.width, blockSize: stepCardHeight(rows, text), borderRadius: 12, background: 'var(--surface)' }}>{children}</div>
 );
 const port = () => <span style={{ position: 'absolute', insetBlockStart: '50%', insetInlineEnd: -4, inlineSize: 8, blockSize: 8, borderRadius: 4, background: 'var(--foreground)', transform: 'translateY(-50%)' }} />;
 const Row = ({ children }: { readonly children: ReactNode }) => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>{children}</div>;
@@ -139,7 +140,6 @@ export const InFlowGraph: Story = {
   },
 };
 
-/** Look at (0.64.7, the approved canvas): every card 196 x 96 with the kind line over the name and one line under the head; the start node the same size, NO ring, its bolt on the neutral tile and its triggers one per line, whole; the badge in the corner. */
 /** The words of the text-lines story: a short card, a two-line name, a two-line description, both cut past two lines, and a kind line with a badge. */
 const LINES: readonly (StepCardText & { readonly id: string; readonly kind: 'action' | 'ai' | 'wait' })[] = [
   { id: 'short', kind: 'action', title: 'Gửi QR', subtitle: 'Zalo OA' },
@@ -150,9 +150,9 @@ const LINES: readonly (StepCardText & { readonly id: string; readonly kind: 'act
 
 /**
  * Look at (owner 2026-12-02): the name in the medium weight on up to TWO lines, the description under the head in the secondary ink at the caption size on
- * up to TWO lines, an ellipsis only past that; each frame is exactly as tall as its words (`stepCardHeight(0, 0, props)`: 96 for the first three, taller
- * for the kind line, the two-line name, the two-line description and the badge's own line), so no empty space under a one-line name and no words cut by
- * the frame. A running card's tile is still: only a canvas's status chip turns.
+ * up to TWO lines, an ellipsis only past that; each frame is exactly as tall as its words (`stepCardHeight(0, props)`: 96 for the first three, taller
+ * for the kind line, the two-line name, the two-line description and the badge's footer row), so no empty space under a one-line name and no words cut by
+ * the frame. The description (12/17, muted) stands in the name's column beside the tile; the mode badge on its own footer row 8px under it, right-aligned.
  */
 export const TextLines: Story = {
   render: () => (
@@ -165,20 +165,86 @@ export const TextLines: Story = {
   ),
 };
 
+/** The run states of the state-colour story, each with a long description (the app's words). */
+const RUN_CARDS: readonly (StepCardText & { readonly id: string; readonly kind: 'action' | 'ai' | 'wait' | 'approval'; readonly activity?: 'done' | 'running' | 'needsYou' | 'error' })[] = [
+  { id: 'done', kind: 'ai', activity: 'done', title: 'Soạn báo giá', subtitle: 'Đọc yêu cầu của khách, bảng giá dịch vụ và lịch trống rồi soạn báo giá đúng giọng tiệm', status: { state: 'done', label: 'Xong · <1s' } },
+  { id: 'running', kind: 'action', activity: 'running', title: 'Gửi báo giá qua Zalo OA cho khách vừa hỏi', subtitle: 'Trả lời đúng kênh khách nhắn, kèm mã VietQR cọc 40% và hạn giữ chỗ', status: { state: 'running', label: 'Đang chạy' } },
+  { id: 'waiting', kind: 'approval', activity: 'needsYou', title: 'Chủ tiệm duyệt', subtitle: 'Giá vượt 2 triệu nên cần chủ tiệm xem lại trước khi gửi cho khách', status: { state: 'waiting', label: 'Đang đợi · 3 phút' }, mode: 'ask', modeLabels: MODES },
+  { id: 'error', kind: 'wait', activity: 'error', title: 'Chờ tiền cọc', subtitle: 'sepay.payment.paid · tối đa 30 phút, quá giờ thì nhả chỗ cho khách khác', status: { state: 'error', label: 'Lỗi · hết giờ' } },
+  { id: 'notRun', kind: 'action', title: 'Gửi hợp đồng', subtitle: 'Gửi hợp đồng dịch vụ và lịch hẹn đã chốt cho khách ký', status: { state: 'notRun', label: 'Chưa tới' } },
+];
+
+/**
+ * Look at (owner 2026-12-02, final): one state, one colour. Done: a success-green frame AND a green status pill; error: a danger-red frame and a red pill;
+ * running info, waiting warning; a step the run has not reached: a dashed neutral frame. The pill is a bordered pill seated on the top edge (its border
+ * and words the state's colour, the surface fill), the head lower so the tile keeps 4px clear of it. Each long description wraps to two lines and ends in
+ * an ellipsis in the name's column; the mode badge stands on its own footer row. Every frame is `stepCardFrame(status)` at `stepCardHeight(0, props)`.
+ */
+export const StateColours: Story = {
+  render: () => (
+    <Row>
+      {RUN_CARDS.map(({ id, ...card }) => (
+        <Frame key={id} text={card}><StepCard {...card} /></Frame>
+      ))}
+    </Row>
+  ),
+};
+
+const TRIGGER_WORDS = { triggerLabel: (count: number) => `${String(count)} trigger` } as const;
+
+/**
+ * Look at (owner 2026-12-02, final: every step is a door a run may enter with its input), the setup view: a step no automatic trigger points at
+ * (`triggers` left out, or `0`) draws nothing extra; a step with automatic triggers (`3`, `1`) seats the bordered pill "3 trigger" with the bolt on its
+ * bottom edge, left-aligned, mirroring the status pill. Only a pill reserves room in the frame; the next wire leaves below it (`stepCardPorts`).
+ * Pressing a pill prints `onTriggersPress`.
+ */
+export const Triggers: Story = {
+  render: () => {
+    const [pressed, setPressed] = useState('');
+    const cards = [
+      { id: 'none', title: 'Gửi báo giá', subtitle: 'Trả lời đúng kênh khách nhắn' },
+      { id: 'zero', title: 'Kiểm kho cuối ngày', subtitle: 'Nhân viên bấm chạy khi đóng cửa', triggers: 0 },
+      { id: 'three', title: 'Soạn báo giá', subtitle: 'Đọc yêu cầu của khách rồi soạn báo giá', triggers: 3 },
+      { id: 'one', title: 'Nhắc lịch hẹn', subtitle: 'Zalo OA · trước giờ hẹn 2 tiếng', triggers: 1 },
+    ];
+    return (
+      <div>
+        <Row>
+          {cards.map(({ id, ...card }) => (
+            <Frame key={id} text={{ ...card, ...TRIGGER_WORDS }}><StepCard kind="action" {...card} {...TRIGGER_WORDS} onTriggersPress={() => setPressed(`onTriggersPress() on "${id}"`)} /></Frame>
+          ))}
+        </Row>
+        <p style={{ margin: 0, color: 'var(--muted)', fontSize: 13 }}>{pressed}</p>
+      </div>
+    );
+  },
+};
+
+/**
+ * Look at: the same in a run: the triggers pill on the bottom edge under a done status pill on the top, with a long two-line name and a two-line
+ * description inside the card; a step with 0 triggers shows nothing extra; a step not reached yet keeps its dashed frame.
+ */
+export const TriggersInRun: Story = {
+  render: () => {
+    const cards = [
+      { id: 'three', kind: 'ai' as const, activity: 'done' as const, title: 'Soạn báo giá dịch vụ chăm sóc da cho khách hỏi qua Zalo OA và Messenger', subtitle: 'Đọc yêu cầu của khách, bảng giá dịch vụ và lịch trống rồi soạn báo giá đúng giọng tiệm', status: { state: 'done' as const, label: 'Xong · <1s' }, triggers: 3 },
+      { id: 'zero', kind: 'action' as const, activity: 'running' as const, title: 'Kiểm kho cuối ngày', subtitle: 'Nhân viên bấm chạy khi đóng cửa', status: { state: 'running' as const, label: 'Đang chạy' }, triggers: 0 },
+      { id: 'later', kind: 'action' as const, title: 'Gửi hợp đồng', subtitle: 'Gửi hợp đồng cho khách ký', status: { state: 'notRun' as const, label: 'Chưa tới' }, triggers: 1 },
+    ];
+    return (
+      <Row>
+        {cards.map(({ id, ...card }) => (
+          <Frame key={id} text={{ ...card, ...TRIGGER_WORDS }}><StepCard {...card} {...TRIGGER_WORDS} onTriggersPress={() => undefined} /></Frame>
+        ))}
+      </Row>
+    );
+  },
+};
+
 export const CanvasCards: Story = {
   render: () => (
     <Row>
-      <Frame>
-        <StepCard
-          kind="trigger"
-          title="Khởi động"
-          triggers={[
-            { id: 'pick', label: 'Khách chọn giờ cọc' },
-            { id: 'paid', label: 'SePay báo tiền về' },
-            { id: 'hand', label: 'Chạy tay' },
-          ]}
-        />
-      </Frame>
+      <Frame text={{ title: 'Nhận yêu cầu cọc', triggers: 3, ...TRIGGER_WORDS }}><StepCard kind="action" kindLabel="Hành động" title="Nhận yêu cầu cọc" triggers={3} {...TRIGGER_WORDS} /></Frame>
       <Frame><StepCard kind="ai" kindLabel="AI" title="Soạn QR cọc" subtitle="VietQR · 40% giá · mã lịch" /></Frame>
       <Frame><StepCard kind="action" kindLabel="Hành động" title="Gửi QR" subtitle="Trả lời đúng kênh khách nhắn" mode="ask" modeLabels={MODES} /></Frame>
       <Frame><StepCard kind="wait" kindLabel="Chờ sự kiện" title="Chờ tiền về" subtitle="sepay.payment.paid · tối đa 30 phút" /></Frame>
@@ -214,7 +280,7 @@ export const Wires: Story = {
 export const CanvasGraph: Story = {
   render: () => {
     const nodes: readonly FlowNode[] = [
-      { id: 'start', label: 'Khởi động', card: { kind: 'trigger', triggers: [{ id: 'pick', label: 'Khách chọn giờ cọc' }, { id: 'hand', label: 'Chạy tay' }] } },
+      { id: 'start', label: 'Nhận yêu cầu cọc', card: { kind: 'action', kindLabel: 'Hành động', subtitle: 'Khách chọn giờ cọc', triggers: 2, ...TRIGGER_WORDS } },
       { id: 'qr', label: 'Soạn QR cọc', card: { kind: 'ai', kindLabel: 'AI', subtitle: 'VietQR · 40% giá' } },
       { id: 'send', label: 'Gửi QR', card: { kind: 'action', kindLabel: 'Hành động', subtitle: 'Trả lời đúng kênh', mode: 'ask', modeLabels: MODES } },
       { id: 'check', label: 'Đủ tiền?', kind: 'switch', card: { kind: 'branch', subtitle: 'Rẽ nhánh · 3 đường', rows: [{ id: 'ok', label: 'tiền ≥ cọc · đủ', tone: 'main' }, { id: 'low', label: 'tiền < cọc · thiếu', tone: 'warning' }, { id: 'late', label: 'còn lại · quá hạn', tone: 'else' }] }, outputs: [{ id: 'ok', label: 'đủ' }, { id: 'low', label: 'thiếu' }, { id: 'late', label: 'quá hạn' }] },
@@ -253,7 +319,7 @@ export const RunStates: Story = {
 export const ConvergingGraph: Story = {
   render: () => {
     const nodes: readonly FlowNode[] = [
-      { id: 'start', label: 'Khởi động', card: { kind: 'trigger', triggers: [{ id: 'msg', label: 'Khách nhắn tin' }, { id: 'hand', label: 'Chạy tay' }] } },
+      { id: 'start', label: 'Đọc tin khách', card: { kind: 'ai', kindLabel: 'AI', subtitle: 'Khách nhắn tin' } },
       { id: 'kind', label: 'Loại khách', kind: 'switch', card: { kind: 'branch', subtitle: 'Rẽ nhánh · 3 đường', rows: SWITCH }, outputs: [{ id: 'vip', label: 'vip' }, { id: 'late', label: 'trễ hẹn' }, { id: 'else', label: 'còn lại' }] },
       { id: 'call', label: 'Gọi ngay', card: { kind: 'action', kindLabel: 'Hành động', subtitle: 'Lễ tân gọi khách' } },
       { id: 'remind', label: 'Nhắc lịch', card: { kind: 'action', kindLabel: 'Hành động', subtitle: 'Zalo OA · nhắc giờ hẹn' } },
@@ -381,23 +447,3 @@ export const LayeredRoutes: Story = {
   },
 };
 
-/** Look at (0.64.29, option A): the start card's ways to start as equal rows with a seam, each on a 24 round tile; the manual row's soft "Mặc định" chip on the right; the add row last (dashed tile, plus, secondary words); every card's tile is 40. */
-export const StartRows: Story = {
-  render: () => (
-    <Row>
-      <div style={{ display: 'flex', boxSizing: 'border-box', inlineSize: STEP_CARD.width, blockSize: stepCardHeight(0, 4), border: '1px solid var(--border)', borderRadius: 12, background: 'var(--surface)' }}>
-        <StepCard
-          kind="trigger"
-          title="Bắt đầu khi"
-          triggers={[
-            { id: 'manual', label: 'Bấm Chạy ngay', tag: 'Mặc định' },
-            { id: 'msg', label: 'Khách nhắn tin mới' },
-            { id: 'clock', label: 'Mỗi ngày 08:00' },
-          ]}
-          addTrigger={{ label: 'Thêm trigger tự động', onPress: () => undefined }}
-        />
-      </div>
-      <Frame rows={2}><StepCard kind="branch" title="Khách đã cọc?" rows={[{ id: 'yes', label: 'Có', tone: 'main' }, { id: 'no', label: 'Không', tone: 'else' }]} renderPort={port} /></Frame>
-    </Row>
-  ),
-};

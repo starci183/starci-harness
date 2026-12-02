@@ -66,7 +66,7 @@ What the (B) tile carries depends on the reader's question:
 - A check inside the tile appears only when the mark has no subject of its own (the all-clear, a done step), and it is the bare check.
 - A person's own current step (a Stepper, a setup checklist) is its number on the running tile (info): it is in progress, nothing spins.
 - **Never A and B as two large circles side by side.** The pattern: B leads the row, A and the word trail it.
-- A graph node (`@starci/grammar/core/ext/graph`) follows (B): its kind icon on the state's plate, still, the status chip as (A), the one glyph that turns while it runs; its status border stays. A node with no icon of its own shows the neutral default glyph, never the state's.
+- A graph node (`@starci/grammar/core/ext/graph`) follows (B): its kind icon on the state's plate, still, the status as (A) in a bordered pill seated on its top edge (owner 2026-12-02, final: the surface fill, a 1px border in the state's colour, never a notch cut in the border), the one glyph that turns while it runs; its border takes the same state colour (a step not reached is dashed grey). A node with no icon of its own shows the neutral default glyph, never the state's.
 - The **hand-composed** lens ([../../project/gallery.md](../../project/gallery.md) PROJECT-GALLERY-8) flags a hand-drawn status circle.
 
 ## (C) The subject tile of a workflow

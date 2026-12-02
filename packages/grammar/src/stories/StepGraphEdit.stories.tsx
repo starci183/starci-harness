@@ -12,6 +12,7 @@ import {
   layoutLayered,
   splitJumps,
   stepShapePorts,
+  stepShapeSize,
   type FlowLayout,
   type LayoutPort,
   type LinkEnds,
@@ -65,7 +66,7 @@ const card = (id: string, title: string, kindLabel: string, extra: { readonly mo
 });
 
 const shape = (id: string, kind: keyof typeof STEP_SHAPE, title: string, subtitle?: string): Step => ({
-  node: { id, ...STEP_SHAPE[kind], ports: stepShapePorts(kind) },
+  node: { id, ...stepShapeSize(kind, { title, ...(subtitle === undefined ? {} : { subtitle }) }), ports: stepShapePorts(kind, { title, ...(subtitle === undefined ? {} : { subtitle }) }) },
   title,
   draw: (renderPort, returns) => <StepShape shape={kind} title={title} {...(subtitle === undefined ? {} : { subtitle })} renderPort={renderPort} {...(returns === undefined ? {} : { returns })} />,
 });

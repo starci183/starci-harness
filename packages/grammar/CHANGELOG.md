@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.34 - 2026-12-02
+
+- Changed (`StepCard`, `StepShape`, `LoopNode`): the run status is a bordered pill seated on the top edge (1px border and words in the state's colour, the surface ground), the head 4px clear of it; the card frame, a shape's outline and a loop's border take the same state colour (done green, error red, running info, waiting warning), a step not reached yet a dashed grey edge (`stepCardFrame(status)` for a canvas's own frame). Every description sits in the title's column, muted at the caption size, wraps and clamps to two lines; a mode chip has its own footer row 8px under it, at the end. Sizes from the words: `stepCardHeight(rows, text?)` (was `(rows, triggers, text)`), `stepCardBox`, `stepCardPorts`, `stepShapeSize(shape, text?)`, `stepShapePorts(shape, text?)`, `STEP_PILL`, `StepShapeText`.
+- Changed (triggers are no steps): every step is a door a run may enter with its input. Removed: `StepCardKind "trigger"`, `StepCardTrigger`, `StepCardAdd`, `addTrigger` and the trigger rows. Added: `StepCard triggers?: number` (automatic triggers pointing at the step; manual never counted) with `triggerLabel(n)` and `onTriggersPress`: a "N trigger" pill with the bolt on the bottom edge when N > 0, the way out below it; `FlowStepCard.triggers`, `triggerLabel`; `TRIGGER_KIND_ICONS` and `TriggerKind` (event, schedule, webhook, roomCommand, agentTag, manual) for an app's drawer rows.
+
 ## 0.64.33 - 2026-12-02
 
 - Added (`SurfaceCard isHighlight`, with `tone` `danger` or `warning`): the one card on a page that waits on the reader: the neutral `--border` edge and one short streak in the tone's strong colour travelling round it (`--grammar-loop-highlight`, 2.6 s a lap); still at the top-left on a 2px neutral edge under reduced motion. Law `DNA-COMMON-ONE-HIGHLIGHT-CARD` (at most one per page). `SurfaceCardHighlightTone` exported.

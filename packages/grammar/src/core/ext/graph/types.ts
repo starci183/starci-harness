@@ -1,6 +1,6 @@
 import type { AriaLabelConfig } from "@xyflow/react"
 import type { ComponentType, ReactNode } from "react"
-import type { StepCardActivity, StepCardKind, StepCardMode, StepCardModeLabels, StepCardRow, StepCardTrigger } from "./StepCard.js"
+import type { StepCardActivity, StepCardKind, StepCardMode, StepCardModeLabels, StepCardRow } from "./StepCard.js"
 
 /**
  * Where a node of a workflow run stands, exactly six states: `done`, `running` (the only active one on a path: blue (info), a spinner, its outgoing edge flows),
@@ -100,8 +100,10 @@ export interface FlowStepCard {
     /** The small kind line over the name, in the app's words ("Hành động", "Chờ sự kiện"). */
     readonly kindLabel?: string
     readonly subtitle?: string
-    /** A `trigger` card's ways to start, one per line, whole. */
-    readonly triggers?: readonly StepCardTrigger[]
+    /** How many automatic triggers point at this step: above 0, the triggers pill on the bottom edge (`StepCardProps.triggers`). */
+    readonly triggers?: number
+    /** The triggers pill's words for the count, the app's ("3 trigger"). */
+    readonly triggerLabel?: (count: number) => string
     readonly mode?: StepCardMode
     readonly modeLabels?: StepCardModeLabels
     readonly rows?: readonly StepCardRow[]

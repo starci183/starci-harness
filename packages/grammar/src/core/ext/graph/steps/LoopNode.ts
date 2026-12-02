@@ -112,6 +112,7 @@ export const LoopNode = (props: LoopNodeProps): ReactElement => {
             className: "starci-loop-node",
             "data-variant": variant,
             "data-tone": status === undefined ? undefined : stepStateTone(status.state),
+            "data-state": status?.state,
             "data-dimmed": dimmed === true ? "true" : undefined,
             "data-selected": isSelected === true ? "true" : undefined,
             style: { inlineSize: LOOP_NODE.width, blockSize: LOOP_NODE.height },

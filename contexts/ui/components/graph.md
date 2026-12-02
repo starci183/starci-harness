@@ -242,7 +242,7 @@ One ELK `layered` run places every node and routes every edge (`layoutLayered`, 
 4. **Notes off the lines.** Words longer than `NOTE_CHARS` (24, a branch's name) are a note (a refusal's reason, "Bị từ chối: ..."): the step's status or its drawer says it, never a pill on a line.
 5. **Parallel edges are one line** (`mergeParallel`): the edges that leave one port for one target (an action's "xong", "không duyệt" and "bị từ chối" that all go on to the same step) are drawn once, in the strongest state of the group (a taken one wins), with the first edge's id and their words when they are at most two short names ("có sự kiện · quá hạn"), else none.
 6. **Back edges round the outside, dashed; a step graph jumps instead.** A loop's body returning to its head or a wait's retry is given to ELK last, flagged back; ELK breaks the cycle there and routes it round the nodes in a lane of its own (`feedbackEdges`). This holds for every graph but a step graph (rule 7). **A step graph draws no back edge** (owner 2026-12-02, decision 4): a road back to an earlier step that is no loop (a wait's timeout returning to a Studio step) ends its branch in a jump pill (`StepJump`: dashed border, the return glyph, the app's words "Quay lại: <step>") right under its source; pressing it fires `onJump(targetId)` and the app scrolls to the target and highlights it, and the target carries the small marker of its ways back (`returns`, the app's "2 lối quay về", with the same glyph). `splitJumps(nodes, links, { isBack })` rewrites the back links into jump nodes and short links before the layout (a link flagged `back`, or, unflagged, one whose target is an ancestor of its source on the walk from the starts) and counts the jumps per target. A loop stays ONE compact node, never a jump.
-7. **A step graph is roomy, straight and top-down, its control steps drawn as shapes** (`density: "steps"`, `direction: "TB"`; an app's step canvas passes both, owner 2026-12-02 on the drawn mockups, over the row cards across of 2026-12-01): `LAYERED_STEP_SPACING`, 64 between two cards of one layer, 80 between layers (ELK widens a gap until its edge tracks fit), 28 between an edge and a node, 20 between parallel edges, 80 between separate parts; Brandes-Koepf placement aligned LEFTDOWN, so the main road is ONE straight column (every wire of it a straight run from a bottom-mid to the next top-mid) and a branch's other ways stand to its right. A plain step is a `StepCard`; a control step is its own shape with its ports at its side middles ("Step shapes and the loop node" below): an if a diamond, yes out of the bottom vertex and no out of the right one; a switch a flat hexagon with its count, one exit into a hollow split bar, each case dropping from the bar on its own (the default rightmost); a parallel a square-cornered rectangle with solid fork and join bars; a wait a pill with a clock, its timeout dashed amber out of its right-mid; an end the end dot; a loop ONE compact node, never a back edge, its body drawn only in the subgraph the app opens; a road back to an earlier step a jump pill (rule 6), never a wire up the graph. A case's or branch's wire carries its words in a small bordered pill centred ON its line (rule 3: on the first segment long enough to hold it, else the longest), the taken one bold after the check inside the pill; the main road and a plain step's wire carry none. The run view adds the state chip on the top edge and paints the road the run took solid in its tone, the roads it did not take dotted and faded; the setup view keeps neutral outlines.
+7. **A step graph is roomy, straight and top-down, its control steps drawn as shapes** (`density: "steps"`, `direction: "TB"`; an app's step canvas passes both, owner 2026-12-02 on the drawn mockups, over the row cards across of 2026-12-01): `LAYERED_STEP_SPACING`, 64 between two cards of one layer, 80 between layers (ELK widens a gap until its edge tracks fit), 28 between an edge and a node, 20 between parallel edges, 80 between separate parts; Brandes-Koepf placement aligned LEFTDOWN, so the main road is ONE straight column (every wire of it a straight run from a bottom-mid to the next top-mid) and a branch's other ways stand to its right. A plain step is a `StepCard`; a control step is its own shape with its ports at its side middles ("Step shapes and the loop node" below): an if a diamond, yes out of the bottom vertex and no out of the right one; a switch a flat hexagon with its count, one exit into a hollow split bar, each case dropping from the bar on its own (the default rightmost); a parallel a square-cornered rectangle with solid fork and join bars; a wait a pill with a clock, its timeout dashed amber out of its right-mid; an end the end dot; no trigger is a node (every step is a door; the automatic triggers pointing at a step are its triggers pill, `StepCard` "Triggers pill"); a loop ONE compact node, never a back edge, its body drawn only in the subgraph the app opens; a road back to an earlier step a jump pill (rule 6), never a wire up the graph. A case's or branch's wire carries its words in a small bordered pill centred ON its line (rule 3: on the first segment long enough to hold it, else the longest), the taken one bold after the check inside the pill; the main road and a plain step's wire carry none. Every description wraps to two lines and stays inside its card or shape. The run view adds the status pill on the top edge (a bordered pill in the state's colour) and paints the step's border or outline in that same colour (done green, error red, not reached dashed grey), the road the run took solid in its tone, the roads it did not take dotted and faded; the setup view keeps neutral outlines.
 8. **Deterministic.** A fixed seed and the model order: the same nodes, sizes, ports and edges give the same layout (two ELK runs when an end is shared, the first ordering the split ports), and the canvas runs it again only when that structure changes. Disconnected parts are laid out apart (`separateConnectedComponents`, 72 apart, 80 in a step graph).
 
 `findOverlaps(sizes, links, layout)` lists every overlap of a laid-out drawing (node on node, edge through a node, label on a node, a line or a label, two edges along one line unless they share a port); the demo stories `nivo-deposit`, `nivo-deposit-run` and `nivo-multi-post` (two real NIVO workflows) put it on `window.graphOverlaps`, empty.
@@ -275,32 +275,48 @@ const [open, setOpen] = useState<string | null>(null)
 
 ## StepCard: the inside of a workflow step card
 
-`StepCard` (0.64.2, the owner's node design 2026-11-27) is the card of one plain step of a workflow graph (a trigger, an action, an AI step, an approval, code), for a canvas that draws its own nodes (an app's
-`steps` graph): the canvas keeps the border, the selection, the run status on the border and the handles; the card draws everything inside. A control step of a step graph is no card: it is a step shape or the loop node (the next section).
+`StepCard` (0.64.2, the owner's node design 2026-11-27) is the card of one plain step of a workflow graph (an action, an AI step, an approval, a wait, code), for a canvas that draws its own nodes (an app's
+`steps` graph): the canvas keeps the frame (drawn with `stepCardFrame(status)`, so its border says the run's state), the selection and the handles; the card
+draws everything inside and seats its status pill and triggers pill on the frame's edges. **A trigger is NO step** (owner 2026-12-02, final): there is no
+trigger card, start card, trigger shape or door mark; **every step is a door** a run may enter with its input, and the automatic triggers that point at
+a step are its `triggers` pill. A control step of a step graph is no card: it is a step shape or the loop node (the next section).
 
-- **Size from its words** (owner 2026-12-02). Every card is `STEP_CARD.width` (196) wide and never under `STEP_CARD.height` (96), the start node too; it is
-  as tall as the lines its words really take, so the layout never overlaps a card and no empty space stands under a one-line name. The canvas sizes the
-  frame and lays the graph out with `stepCardHeight(rows, triggers, props)` (the card's own `title`, `subtitle`, `kindLabel`, `mode`, `modeLabels`;
-  `stepCardLines` measures them in the page's font): a plain card is its head (8 above, the 40 tile beside the kind line and the name, 8 below), then
-  the description's lines and the mode badge's line, each after 4px; a control step is its 56px head (`STEP_CARD.head`) plus one 32px row per way out
-  (a switch of three is 152); the start card its head plus its trigger rows and 8px. `FlowGraph` sizes its cards the same way (`cardHeight`).
-- **Content.** The head is the kind's tile beside a small muted kind line (`kindLabel`, the app's words: "Hành động", "AI", "Chờ sự kiện") over the
-  name, in the medium weight (`label.item`) on up to TWO lines; under the head the description (`subtitle`, what the step does) in the secondary ink at
-  the caption size, up to TWO lines; an ellipsis only past two lines, the whole words in the tooltip. A control step's head is its name over its
-  subtitle ("Rẽ nhánh · 3 đường"), one line each, with no kind line. An end is no card: it is the end dot (`StepShape shape="end"`, FlowGraph's end).
-- **Start node.** `kind: "trigger"` is a card like any other (no ring of its own; the canvas's selection ring is every card's): its bolt on the
-  neutral tile, and its `triggers` (`StepCardTrigger`: words, an optional glyph and an optional `tag`) as equal 32px rows with the seam above each, the glyph on a 24 round
-  tile, the `tag` (the manual row's "Mặc định") a soft neutral chip on the right; `addTrigger` adds the last row (a dashed round tile with a plus, the words in the
-  secondary ink, the whole row a button). `stepCardHeight(0, triggers)` sizes the card, the add row counted.
-- **Kind.** `kind` is `trigger`, `action`, `ai`, `wait`, `branch`, `approval`, `code`, `end`, `loop`, `parallel` or `join`: its glyph
+- **Size from its words** (owner 2026-12-02). Every card is `STEP_CARD.width` (196) wide and never under `STEP_CARD.height` (96); it is as tall as
+  the lines its words really take, so the layout never overlaps a card, no empty space stands under a one-line name and no word leaves the card. The
+  canvas sizes the frame with `stepCardHeight(rows, props)` (the card's own `title`, `subtitle`, `kindLabel`, `mode`, `modeLabels`, `status`, `triggers`, `triggerLabel`;
+  `stepCardLines` measures them in the page's font) and lays the node out at `stepCardBox(rows, props)` with `stepCardPorts(rows, props)`: a plain card
+  is 8px (14 under a status pill, `STEP_PILL.statusDrop`), the taller of the 40 tile and its column (the kind line, the name's one or two lines and,
+  after 4px, the description's one or two 17px lines), the mode badge's footer row (8px under, 16 tall) when it has one, then 8px (20 over a triggers pill,
+  `STEP_PILL.triggersRoom`); a control step is its 56px head (`STEP_CARD.head`) plus one 32px row per way out (a switch of three is 152). `FlowGraph` sizes
+  its cards the same way (`cardHeight`).
+- **Content** (owner 2026-12-02, final). The head is the kind's tile, at the top, beside one column: a small muted kind line (`kindLabel`, the app's
+  words) over the name in the medium weight (`label.item`, up to TWO lines), and under the name, IN THE SAME COLUMN (never under the tile), the
+  description (`subtitle`, what the step does): secondary text, 12/17, muted, wrapping to TWO lines, then an ellipsis, never out of the card (the whole
+  words in the tooltip). A footer chip (the mode badge) stands on a footer row of its own 8px under the description, right-aligned. A control step's
+  head is its name over its subtitle ("Rẽ nhánh · 3 đường"), one line each, with no kind line. An end is no card: it is the end dot (`StepShape
+  shape="end"`, FlowGraph's end).
+- **Status pill** (owner 2026-12-02, final; `status`, `StepRunStatus`): the run's state as a bordered pill seated on the top edge, left (the state's glyph
+  and the app's words, "Xong · <1s"), the surface fill and a 1px border, the look of the edge-label pills (rule 3); the head moves down so the tile keeps
+  4px clear of it. **One state, one colour**: the pill's border and words and the frame's border (`stepCardFrame(status)`) take the state's colour, the
+  tone's `--<tone>-border` and `--<tone>-soft-foreground`: done success green, error danger red, running info, waiting warning; a step the run has not
+  reached (`notRun`) a dashed neutral frame (`--border`).
+- **Triggers pill** (owner 2026-12-02, final; `triggers?: number`, `triggerLabel(n)`, `onTriggersPress`). Every step is a door a run may enter with
+  its input, so nothing marks a door. `triggers` counts the automatic triggers that point at the step (events, schedules, webhooks, room commands,
+  declared agent tags; the manual run is never counted). Above 0, a short bordered pill seated on the BOTTOM edge, left-aligned, mirroring the status
+  pill: the bolt and the app's words (`triggerLabel(n)`, "3 trigger"), pressable (`onTriggersPress`: the app opens its drawer with each trigger's name,
+  time and source); 0 or left out, nothing. Only the pill reserves room (`stepCardHeight`), and the card's way out leaves below it (`stepCardBox`,
+  `stepCardPorts`). The same in a run. `FlowStepCard.triggers` and `triggerLabel` pass it through `FlowGraph`. The drawer's rows take
+  `TRIGGER_KIND_ICONS` (`TriggerKind`: `event` bolt, `schedule` calendar-time, `webhook` webhook, `roomCommand` terminal-2, `agentTag` at, `manual`
+  hand-finger; Tabler outline).
+- **Kind.** `kind` is `action`, `ai`, `wait`, `branch`, `approval`, `code`, `end`, `loop`, `parallel` or `join`: its glyph
   (`STEP_CARD_GLYPHS`, or the app's `icon`) on the neutral tile (`STEP_CARD_KIND_TONE`: `neutral` for every kind, owner 2026-12-01 "chốt 1 màu
   thôi"; a kind is its glyph and kind line, never a colour).
 - **Run state** (`activity`, `StepCardActivity` = `TileActivity`). Colour on a step graph is the run's STATE only: given, the tile takes the state's
   soft pair (`IconTile activity`: `running` info, still, `needsYou` warning, `ask` pink, `pending`, `expired`, `stopped` and `idle` neutral, `done`
   success, `error` danger); left out (a definition graph, a step the run has not reached), the tile is neutral. A running card's one motion is the
-  canvas's status chip glyph; the tile never turns (identity-mark "One motion per running thing").
+  status pill's glyph; the tile never turns (identity-mark "One motion per running thing").
   `FlowStepCard.activity` passes it through `FlowGraph`.
-- **Mode badge**, bottom-right (in the head's corner on a control step): `auto` none, `ask` amber, `studio` purple (the graph's own
+- **Mode badge**, on its footer row, right-aligned (in the head's corner on a control step): `auto` none, `ask` amber, `studio` purple (the graph's own
   `--starci-graph-studio*` pair: HeroUI has no purple), `manual` grey; the words are the app's `modeLabels`.
 - **Rows** (the row card of `FlowGraph`'s card graph, `FlowStepCard.rows`; a step canvas draws shapes instead). A `branch` (an if: exactly two rows; a switch: three or more, the last the "else"), a `loop` (three: the body, its stop
   condition, its limit; the subtitle says "vòng k/N" in a run) and a `parallel` (one row per branch) list their ways out. Each row is 8px by 12px
@@ -323,10 +339,12 @@ const [open, setOpen] = useState<string | null>(null)
 - **Zoom bar** (`ZoomBar`, 0.64.7): one row at the bottom left inside the frame, "+", "−" and the fit button that names the zoom ("Vừa khung · 76%"),
   every part whole; it reads xyflow's store, so it stands inside the `ReactFlow`.
 
-In `FlowGraph`, a node's `card` (`FlowStepCard`: `kind`, `activity`, `kindLabel`, `subtitle`, `triggers`, `mode`, `modeLabels`, `rows`) draws its inside
+In `FlowGraph`, a node's `card` (`FlowStepCard`: `kind`, `activity`, `kindLabel`, `subtitle`, `triggers`, `triggerLabel`, `mode`, `modeLabels`, `rows`) draws its inside
 as the same `StepCard`; a graph whose every node is a card is laid out as a step graph (`density: "steps"`).
 
-Stories `Graph/Step card (0.64.7)`: `Kinds`, `TextLines` (the two-line name and description, each frame sized by `stepCardHeight`), `Branches`, `LoopAndParallel`, `Replay`, `InFlowGraph`, `CanvasCards`, `Wires`, `CanvasGraph`, `RunStates`,
+Stories `Graph/Step card (0.64.7)`: `Kinds`, `TextLines` (the two-line name and description, each frame sized by `stepCardHeight`), `StateColours`
+(done, running, waiting, error and not reached: the pill and the frame in one colour, long descriptions), `Triggers` (none, 0 showing nothing, 3 and 1
+automatic triggers; pressing prints `onTriggersPress`), `TriggersInRun` (3 under a done status pill with a long name, 0, a step not reached), `Branches`, `LoopAndParallel`, `Replay`, `InFlowGraph`, `CanvasCards`, `Wires`, `CanvasGraph`, `RunStates`,
 `ConvergingGraph` (three ways converging on one step, a long edge, a back edge), `LayeredRoutes` (the raw `layoutLayered` run and its `findOverlaps`).
 
 ## Step shapes and the loop node
@@ -339,7 +357,9 @@ the layout stay the canvas's. Every word is the app's. Owner: `@starci/grammar s
   condition inside; a switch a flat hexagon (196 by 80) with its count as a neutral badge (`count`, "3 ways"); a parallel a square-cornered rectangle
   (196 by 72); a wait a pill (196 by 64) with a clock (or `icon`); an end the end dot (160 by 52, `STEP_END`: a filled dark dot of 10 inside a 32
   ring of 2 in the foreground ink at the top-mid, its reason, `title` ("Xong", "Bị từ chối"), one muted caption line under it; no chip, no mode badge,
-  never a pill with words in it; selected, the ring is the accent). `stepShapePorts(shape)` gives
+  never a pill with words in it; selected, the ring is the accent). A shape's description (`subtitle`) is secondary text, 12/17, muted, wrapping to two
+  lines then an ellipsis, never out of its shape: the shape grows to hold its words (`stepShapeSize(shape, props)`, never under `STEP_SHAPE[shape]`; a
+  diamond tall enough that its column fits its middle 40%; an end never grows), and the canvas lays it out at that box. `stepShapePorts(shape, props)` gives
   the ports at the side middles with their points (`in` top-mid, an end's at the top of its ring; `out` bottom-mid, every shape but an end; `side` right-mid, an if's no and a wait's
   timeout), the `LayoutPort`s `layoutLayered` takes (FIXED_POS); `renderPort(port)` puts the app's handle there.
 - **`StepBar`** (`look`: `split`, `fork`, `join`; `count`; its box `stepBarSize(look, count)`): a switch's split bar thin and hollow in the line colour, a
@@ -368,8 +388,9 @@ the layout stay the canvas's. Every word is the app's. Owner: `@starci/grammar s
   smallest xyflow host for the step parts, each part drawn inside its node (so a `StepPort` knows its node) at the layout's place, each road the app's
   `StepWire`; fitted, never dragged, nothing selected. An app with its own canvas draws the parts the same way.
 - **Run and setup.** One look in both views: `status` (`StepRunStatus`, the state and the app's words: "3/5 · Waiting", "Try 3 · up to 5", "Done 4/5 ·
-  1 round failed", "0 rounds") adds the chip on the top edge (identity-mark (A)) and paints the outline in the state's tone (`stepStateTone`); left out,
-  the outline is the neutral border. A step the run did not reach or take is `dimmed`. The setup slots are `StepCard`'s: the mode badge (`mode`,
+  1 round failed", "0 rounds") adds the status pill on the top edge (identity-mark (A); a bordered pill, `StepCard`'s "Status pill") and paints the
+  outline in the same state colour (`stepStateTone`, the tone's border token): done green, error red; a step not reached (`notRun`) a dashed neutral
+  outline; left out, the outline is the neutral border. A step the run did not reach or take is `dimmed`. The setup slots are `StepCard`'s: the mode badge (`mode`,
   `modeLabels`) and one muted waiting line (`waiting`, "3 waiting").
 
 Stories `Graph/Step shapes (0.64)`: `SetupView`, `RunView`, `LoopStates` (the compact loop node running, waiting, stopped by a failed step, done with a refused round, done, no

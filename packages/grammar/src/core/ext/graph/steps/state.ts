@@ -22,9 +22,13 @@ export const stepStateTone = (state: InlineStatusState): TileActivityTone => {
     return TILE_ACTIVITY_LOOK[activity].tone
 }
 
-/** The state chip on a shape's top edge: the core's InlineStatus in a caption line on the surface, so no outline crosses it. */
+/**
+ * The status pill on a step's top edge (owner 2026-12-02, final): the core's InlineStatus (the state's glyph and the app's words, "Xong · <1s") in a
+ * bordered pill seated on the edge, the surface fill and a 1px border in the state's tone (`stepStateTone`), the look of the edge-label pills. The step
+ * moves its content down so its tile keeps 4px clear of it.
+ */
 export const stateChip = (status: StepRunStatus): ReactElement =>
-    h("span", { className: "starci-step-state starci-type-caption" }, h(InlineStatus, { state: status.state, label: status.label }))
+    h("span", { className: "starci-step-state starci-type-caption", "data-tone": stepStateTone(status.state) }, h(InlineStatus, { state: status.state, label: status.label }))
 
 /**
  * The setup slots every step shape and loop node shares with `StepCard`: the mode badge (`auto` none, `ask` amber, `studio` purple, `manual` grey, the
