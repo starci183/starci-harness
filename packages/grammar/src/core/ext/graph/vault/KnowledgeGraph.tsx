@@ -49,6 +49,12 @@ const OpenContext = createContext<((id: string) => void) | null>(null)
 
 const FIT_MARGIN = 0.9
 const FIT_MAX_ZOOM = 1
+/**
+ * 0.64.53 (owner 2026-12-03, "too small"): the fit never goes below this, so cards and chips stay at real size (titles 13 to 14px on screen); a graph larger
+ * than the pane at this zoom is centred on the current note (else on its middle) and panned, never shrunk further. The compact local graph may go a little smaller.
+ */
+const FIT_MIN_ZOOM = 0.9
+const FIT_MIN_ZOOM_COMPACT = 0.7
 const MIN_ZOOM = 0.1
 const MAX_ZOOM = 2
 /** Room the arrowhead takes at the target end, in graph units (the marker is drawn at the line's width). */
@@ -118,19 +124,28 @@ const EDGE_TYPES = { floating: FloatingEdge }
  * The view that puts `bounds` in the middle of the pane above `foot` (the room the zoom buttons keep at the bottom), as large as fits and never
  * above 100%.
  */
-const boundsView = (bounds: GraphViewBounds, pane: { readonly width: number; readonly height: number }, foot = 0): { readonly x: number; readonly y: number; readonly zoom: number } => {
+const boundsView = (
+    bounds: GraphViewBounds,
+    pane: { readonly width: number; readonly height: number },
+    foot = 0,
+    least = FIT_MIN_ZOOM,
+    focus: { readonly x: number; readonly y: number } | null = null,
+): { readonly x: number; readonly y: number; readonly zoom: number } => {
     const width = Math.max(bounds.width, 1)
     const height = Math.max(bounds.height, 1)
     const room = Math.max(pane.height - foot, 1)
-    const zoom = Math.min(FIT_MAX_ZOOM, Math.max(MIN_ZOOM, Math.min((pane.width / width) * FIT_MARGIN, (room / height) * FIT_MARGIN)))
-    return { zoom, x: pane.width / 2 - (bounds.left + width / 2) * zoom, y: room / 2 - (bounds.top + height / 2) * zoom }
+    const fits = Math.min((pane.width / width) * FIT_MARGIN, (room / height) * FIT_MARGIN)
+    const zoom = Math.min(FIT_MAX_ZOOM, Math.max(least, fits))
+    // too big for the pane at real size: the current note (else the middle) stands in the middle, the rest is panned to
+    const centre = fits < least && focus !== null ? focus : { x: bounds.left + width / 2, y: bounds.top + height / 2 }
+    return { zoom, x: pane.width / 2 - centre.x * zoom, y: room / 2 - centre.y * zoom }
 }
 
 /** The room the compact canvas keeps under the graph for its row of small zoom buttons (32 + the 12 inset on both sides). */
 const COMPACT_FOOT = 56
 
 /** Fits the bounds once the pane is measured, and again whenever the server sends new bounds or new nodes. */
-const FitOnLoad = ({ bounds, nodeKey, foot, onFit }: { readonly bounds: GraphViewBounds; readonly nodeKey: string; readonly foot: number; readonly onFit: (fit: () => void) => void }): null => {
+const FitOnLoad = ({ bounds, nodeKey, foot, least, focus, onFit }: { readonly bounds: GraphViewBounds; readonly nodeKey: string; readonly foot: number; readonly least: number; readonly focus: { readonly x: number; readonly y: number } | null; readonly onFit: (fit: () => void) => void }): null => {
     const flow = useReactFlow()
     const store = useStoreApi()
     const measured = useStore((state) => state.width > 0 && state.height > 0)
@@ -139,13 +154,13 @@ const FitOnLoad = ({ bounds, nodeKey, foot, onFit }: { readonly bounds: GraphVie
     useEffect(() => {
         const fit = (): void => {
             const { width, height } = store.getState()
-            if (width > 0 && height > 0) void flow.setViewport(boundsView(bounds, { width, height }, foot))
+            if (width > 0 && height > 0) void flow.setViewport(boundsView(bounds, { width, height }, foot, least, focus))
         }
         onFit(fit)
         if (!measured || done.current === key) return
         done.current = key
         fit()
-    }, [measured, key, bounds, foot, flow, store, onFit])
+    }, [measured, key, bounds, foot, least, focus, flow, store, onFit])
     return null
 }
 
@@ -187,6 +202,11 @@ const Canvas = ({ nodes, edges, bounds, labels, settings: given, onSettingsChang
     const byId = useMemo(() => new Map(shown.nodes.map((node) => [node.id, node] as const)), [shown.nodes])
     const lit = useMemo(() => (hover === null ? null : neighbourIds(hover, shown.edges)), [hover, shown.edges])
     const nodeKey = useMemo(() => nodes.map((node) => node.id).join("|"), [nodes])
+    // the note open now: where a graph larger than the pane is centred at real size
+    const focus = useMemo(() => {
+        const current = nodes.find((node) => node.isCurrent === true)
+        return current === undefined ? null : { x: current.x, y: current.y }
+    }, [nodes])
 
     const rfNodes = useMemo(
         (): KnowledgeRfNode[] =>
@@ -283,7 +303,7 @@ const Canvas = ({ nodes, edges, bounds, labels, settings: given, onSettingsChang
                         {...(labels.minimap === undefined ? {} : { ariaLabelConfig: { "minimap.ariaLabel": labels.minimap } })}
                     >
                         <Background gap={22} size={1.4} color="var(--starci-graph-grid)" />
-                        <FitOnLoad bounds={bounds} nodeKey={nodeKey} foot={compact ? COMPACT_FOOT : 0} onFit={(fit) => { fitRef.current = fit }} />
+                        <FitOnLoad bounds={bounds} nodeKey={nodeKey} foot={compact ? COMPACT_FOOT : 0} least={compact ? FIT_MIN_ZOOM_COMPACT : FIT_MIN_ZOOM} focus={focus} onFit={(fit) => { fitRef.current = fit }} />
                         <LabelZoom threshold={settings.labelZoom} onHidden={setZoomHidden} />
                         <ZoomControls labels={labels} compact={compact} onFit={() => fitRef.current()} />
                         {compact ? null : (

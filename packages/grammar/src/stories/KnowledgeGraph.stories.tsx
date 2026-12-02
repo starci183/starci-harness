@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { GRAPH_VIEW_DEFAULT_SETTINGS, KnowledgeGraph, type GraphViewSettings } from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
+import { HMS_BOUNDS, HMS_EDGES, HMS_NODES } from './hienMaiSpaGraph.js';
 import { GRAPH_LABELS, KNOWLEDGE_BOUNDS, KNOWLEDGE_EDGES, KNOWLEDGE_NODES, LOCAL_BOUNDS, LOCAL_EDGES, LOCAL_NODES } from './vaultFixtures.js';
 
 /**
@@ -42,6 +43,19 @@ export const Compact: Story = {
   render: () => (
     <div style={{ width: '20rem' }}>
       <KnowledgeGraph compact nodes={LOCAL_NODES} edges={LOCAL_EDGES} bounds={LOCAL_BOUNDS} labels={GRAPH_LABELS} />
+    </div>
+  ),
+};
+
+/**
+ * 0.64.53: the Hiền Mai Spa brain at real size. The fit never goes under 90%: on a pane narrower than the graph (a phone) the open note stands in the middle and the rest
+ * is panned to; titles stay 13 to 14px.
+ */
+export const HienMaiSpa: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <div style={{ height: '100vh' }}>
+      <KnowledgeGraph nodes={HMS_NODES} edges={HMS_EDGES} bounds={HMS_BOUNDS} labels={{ ...GRAPH_LABELS, minimap: 'Bản đồ thu nhỏ' }} />
     </div>
   ),
 };
