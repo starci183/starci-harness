@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.53 - 2026-12-03
+
+- Changed (`KnowledgeGraph`, owner 2026-12-03 "too small"): the fit never zooms below 90% (70% for the `compact` local graph), so note cards and record chips stay at real size (titles 13 to 14px on screen). A graph larger than the pane at that zoom is centred on the current note (`isCurrent`), else on its middle, and the rest is panned to; the fit button does the same. Story `Vault/Knowledge graph (0.64.46)` `Full`.
+
 ## 0.64.52 - 2026-12-02
 
 - Changed (the one row's block padding, owner 2026-12-02): `--grammar-nav-item-padding-block` is 4 (it was 0 in 0.64.49), so a row of two or more lines keeps 4 against its dividers. A one-line row stays exactly 40, with or without its "...": the row's actions group (`RowMore`, a command, a row `control`) takes the 4 back with `margin-block: -4px` (new token `--grammar-nav-item-action-margin-block`), in the shared row rule, not per part.
