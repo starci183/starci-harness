@@ -95,3 +95,14 @@ export const InitialLoading: Story = {
         </Matrix>
     ),
 }
+
+/** 0.64.45: a provider tile: logo, one-line name and the status at the top end; the whole tile is the link, no foot. */
+export const ProviderStatusTiles: Story = {
+    render: () => (
+        <G.Grid kind="cards" size="tile" columns={3} gap="inline">
+            <G.SurfaceCard kind="tile" name="Meta (Facebook, Instagram)" mark={{ avatar: { name: "Meta", seed: "meta", kind: "logo" } }} byline="Trang Facebook, Instagram" status={{ label: "1 tài khoản · Lỗi", tone: "danger" }} wholeAction={{ kind: "link", label: "Meta (Facebook, Instagram)", href: "#meta" }} />
+            <G.SurfaceCard kind="tile" name="Telegram" mark={{ avatar: { name: "Telegram", seed: "telegram", kind: "logo" } }} byline="Bot chat" status={{ label: "2 tài khoản", tone: "success" }} wholeAction={{ kind: "link", label: "Telegram", href: "#telegram" }} />
+            <G.SurfaceCard kind="tile" name="Zalo Official Account" mark={{ avatar: { name: "Zalo", seed: "zalo", kind: "logo" } }} byline="Tin nhắn Zalo" status={{ label: "Chưa kết nối", tone: "neutral" }} wholeAction={{ kind: "link", label: "Zalo Official Account", href: "#zalo" }} />
+        </G.Grid>
+    ),
+}

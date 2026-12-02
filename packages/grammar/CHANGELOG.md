@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.45 - 2026-12-02
+
+- Added (`SurfaceCard kind="tile"`): `status?: { label, tone? }`, the tile's state in words at the TOP END of its first line as a dot and words (a provider tile: "1 tài khoản · Lỗi", "Chưa kết nối"). The name takes the rest of the line and truncates with an ellipsis; a tile whose `status` is all it says draws no empty foot, so a whole-action tile is only its face.
+
 ## 0.64.44 - 2026-12-02
 
 - Added (`NoteEditor`, editor ext): `reveal?: { line, key }` (type `NoteEditorReveal`): each time `key` changes the editor scrolls the 1-based `line` near the top of its scroller (`y: "start"`, 24px margin), puts the cursor at its start and takes the focus; a line past the end goes to the last. Story `Vault/Note editor` `Outline`: an outline beside the editor whose entries reveal their heading.

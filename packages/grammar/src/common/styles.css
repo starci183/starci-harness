@@ -2803,6 +2803,30 @@
     .starci-core-tile[data-grammar-tile-media="false"]:has(> .starci-core-tile-mark) > .starci-core-tile-copy > .starci-core-tile-description { grid-column: 1 / -1; margin-block-start: var(--grammar-inline-gap); }
     .starci-core-tile[data-grammar-tile-media="false"]:has(> .starci-core-tile-mark) > .starci-core-tile-foot { grid-column: 1 / -1; margin-block-start: var(--grammar-inline-gap); }
 
+    /*
+     * 0.64.45: a tile's `status` stands at the TOP END of its first line as a dot and words (one line, truncating), in a third column that exists only when the tile has one.
+     * The name takes the rest of the line and truncates with an ellipsis, never wrapping onto more lines.
+     */
+    .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-status="true"]:has(> .starci-core-tile-mark) { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-status="true"]:has(> .starci-core-tile-mark) > .starci-core-tile-copy > .starci-core-tile-status {
+        grid-column: 3;
+        grid-row: 1;
+        align-self: start;
+        justify-self: end;
+        min-width: 0;
+        max-inline-size: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .starci-core-tile[data-grammar-tile-status="true"] > .starci-core-tile-copy > :is(.starci-core-label, h1, h2, h3, h4, h5, h6) {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-status="true"]:has(> .starci-core-tile-mark) > .starci-core-tile-copy > .starci-core-tile-byline { grid-column: 2 / -1; }
+
     /* The byline: a muted small line under the name, beside the mark; the status chips stand under it. */
     .starci-core-tile-byline { min-width: 0; color: var(--muted); font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); overflow-wrap: anywhere; }
     .starci-core-tile[data-grammar-tile-media="false"]:has(> .starci-core-tile-mark) > .starci-core-tile-copy > .starci-core-tile-byline { grid-column: 2; grid-row: 2; align-self: start; }
