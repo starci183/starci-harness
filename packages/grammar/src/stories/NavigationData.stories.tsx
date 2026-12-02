@@ -37,6 +37,27 @@ export const Accordion: Story = {
   ),
 };
 
+/**
+ * The disclosure caret stands BEFORE the label in every part that folds something in place (`ui/scale.md` the caret table): an Accordion head, a Disclosure
+ * (row and quiet), a code block's fold and the phone contents bar. Closed it points toward the reading direction, open it turns 90 degrees down; never at the end of a row.
+ */
+export const CaretBeforeTheLabel: Story = {
+  render: () => (
+    <Matrix maxWidth={560}>
+      <State label="Accordion: closed and open heads" direction="column">
+        <G.Accordion label="Caret side" items={faq} defaultExpandedIds={['billing']} />
+      </State>
+      <State label="Disclosure: row and quiet" direction="column">
+        <G.Disclosure title="Advanced" body="The folded detail." />
+        <G.Disclosure kind="quiet" title="Technical details" body="The folded detail." defaultExpanded />
+      </State>
+      <State label="Contents bar (a phone's folded outline)" direction="column">
+        <G.TableOfContents kind="bar" title="In this section" items={[{ id: 'a', label: 'First', meta: '' }, { id: 'b', label: 'Second', meta: '' }]} />
+      </State>
+    </Matrix>
+  ),
+};
+
 /** A Disclosure in an Accordion item’s panel (a case’s detail): open by default, and pressing it folds it, with no part of the Accordion above it moved. */
 export const DisclosureInsideAccordion: Story = {
   render: () => (

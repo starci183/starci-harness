@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.35 - 2026-12-02
+
+- Changed (`Accordion`, `TableOfContents kind="bar"`): the caret stands BEFORE the label, like `Disclosure`, never at the end of the row: closed it points toward the reading direction, open it turns 90 degrees down (one glyph; the Accordion's end caret that turned up is gone). An accordion head that leads with a tile keeps its open body in the title's column, now past the caret.
+- Changed (`WorkspaceShell` header): in a shell with a `navigation` region, from 48rem the header's first block (the product mark, then the workspace switcher) starts on the column of the sidebar's item icons, flush left with the sidebar, over a collapsed rail on the rail's item column; an app passes no `startInset`. Law `DNA-COMMON-TOPBAR-START-SIDEBAR` now covers the shell.
+
 ## 0.64.34 - 2026-12-02
 
 - Changed (`StepCard`, `StepShape`, `LoopNode`): the run status is a bordered pill seated on the top edge (1px border and words in the state's colour, the surface ground), the head 4px clear of it; the card frame, a shape's outline and a loop's border take the same state colour (done green, error red, running info, waiting warning), a step not reached yet a dashed grey edge (`stepCardFrame(status)` for a canvas's own frame). Every description sits in the title's column, muted at the caption size, wraps and clamps to two lines; a mode chip has its own footer row 8px under it, at the end. Sizes from the words: `stepCardHeight(rows, text?)` (was `(rows, triggers, text)`), `stepCardBox`, `stepCardPorts`, `stepShapeSize(shape, text?)`, `stepShapePorts(shape, text?)`, `STEP_PILL`, `StepShapeText`.

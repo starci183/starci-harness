@@ -367,7 +367,7 @@
         display: flex;
         min-width: 0;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-start;
         gap: var(--grammar-inline-gap);
         padding: var(--grammar-inline-gap) var(--grammar-row-gap);
         border: var(--grammar-border-edge);
@@ -391,8 +391,9 @@
         white-space: nowrap;
     }
 
-    .starci-core-toc-bar-caret { display: inline-flex; color: var(--muted); transition: transform var(--grammar-motion-duration-base) var(--grammar-motion-ease-out); }
-    .starci-core-toc[data-grammar-toc-open="true"] .starci-core-toc-bar-caret { transform: rotate(180deg); }
+    /* The caret stands BEFORE the words (a disclosure expands here): toward the reading direction closed, turned 90 degrees down when open. */
+    .starci-core-toc-bar-caret { display: inline-flex; flex: none; color: var(--muted); transform: rotate(-90deg); transition: transform var(--grammar-motion-duration-base) var(--grammar-motion-ease-out); }
+    .starci-core-toc[data-grammar-toc-open="true"] .starci-core-toc-bar-caret { transform: none; }
     .starci-core-toc-bar-panel { display: flex; flex-direction: column; gap: var(--grammar-inline-gap); padding-block-start: var(--grammar-inline-gap); }
     .starci-core-toc-bar-panel[hidden] { display: none; }
 

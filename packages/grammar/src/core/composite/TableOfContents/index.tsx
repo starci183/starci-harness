@@ -139,12 +139,12 @@ const TableOfContentsInner = ({ title, items, offset = 0, activeId, onActiveChan
         return (
             <nav {...shared} data-grammar-toc-kind="bar" data-grammar-toc-open={isOpen ? "true" : "false"}>
                 <button type="button" className="starci-core-toc-bar" aria-expanded={isOpen} aria-controls={listId} onClick={() => setOpen((open) => !open)}>
+                    <span className="starci-core-toc-bar-caret" aria-hidden="true">
+                        <Icon source={glyphSource("chevron-down")} usage="text" />
+                    </span>
                     <span className="starci-core-toc-bar-words">
                         <span className="starci-core-toc-bar-position">{lead}</span>
                         <span className="starci-core-toc-bar-label">{current?.label ?? title}</span>
-                    </span>
-                    <span className="starci-core-toc-bar-caret" aria-hidden="true">
-                        <Icon source={glyphSource("chevron-down")} usage="text" />
                     </span>
                 </button>
                 <div className="starci-core-toc-bar-panel" hidden={!isOpen}>

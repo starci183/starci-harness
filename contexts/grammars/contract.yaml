@@ -1477,8 +1477,8 @@ mustKeep:
       owner: ui/components/sidebar.md
     - id: DNA-COMMON-TOPBAR-START-SIDEBAR
       role: shell
-      law: "With startInset sidebar, from 48rem the TopBar's brand starts on the column of the sidebar's item icons."
-      measure: { kind: relation, context: { viewport: 1280x800 }, select: '[data-component="TopBar"][data-grammar-top-bar-start="sidebar"] .starci-core-top-bar-brand', metric: left, op: "=", ref: { within: '[data-component="WorkspaceShell"]', select: '.starci-core-sidebar:not([data-collapsed="true"]) .starci-core-sidebar-item svg', metric: left }, tolerance: 1 }
+      law: "From 48rem the TopBar's brand starts on the column of the sidebar's item icons: with startInset sidebar, and always in a WorkspaceShell that has a navigation region (the shell sets it)."
+      measure: { kind: relation, context: { viewport: 1280x800 }, select: '[data-component="TopBar"][data-grammar-top-bar-start="sidebar"] .starci-core-top-bar-brand, .starci-core-workspace-shell:has(> .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="present"]) .starci-core-workspace-shell-header .starci-core-top-bar-brand', metric: left, op: "=", ref: { within: '[data-component="WorkspaceShell"]', select: '.starci-core-sidebar:not([data-collapsed="true"]) .starci-core-sidebar-item svg', metric: left }, tolerance: 1 }
       owner: ui/components/sidebar.md
     - id: DNA-COMMON-FIGURE-LINK-CUE
       role: section
