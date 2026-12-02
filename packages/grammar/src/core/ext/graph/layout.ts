@@ -45,6 +45,11 @@ export interface SizedNode {
     readonly ports?: readonly LayoutPort[]
     /** The room a container keeps round its children (its header on top, its note at the bottom). */
     readonly insets?: Insets
+    /**
+     * Room `layoutLayered` keeps beside the node's right side, centred on its mid-height (an ELK outside node label: the node keeps its place and its
+     * ports, its neighbours of the layer move aside); the layout gives it back in `FlowLayout.asides`. A step graph's jumps stand there (`splitJumps`).
+     */
+    readonly aside?: Box
 }
 
 export interface LinkEnds {
@@ -112,6 +117,8 @@ export interface FlowLayout {
     readonly ports: Readonly<Record<string, GraphPosition>>
     /** The fork and merge bars (the spine layout). */
     readonly bars?: readonly Bar[]
+    /** The room each node with an `aside` kept beside its right side, in the canvas frame (`layoutLayered`). */
+    readonly asides?: Readonly<Record<string, GraphPosition & Box>>
 }
 
 export const portKey = (node: string, port: string): string => `${node}::port::${port}`

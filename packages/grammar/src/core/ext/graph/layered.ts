@@ -117,13 +117,18 @@ const elkNode = (tree: Tree, id: string, direction: GraphDirection, density: "ro
     const isContainer = kids.length > 0
     const constraint = node.ports === undefined || node.ports.length === 0 ? {} : { "elk.portConstraints": node.ports.every((port) => port.at !== undefined) ? "FIXED_POS" : "FIXED_ORDER" }
     const insets = node.insets
+    const aside = isContainer ? undefined : node.aside
     return {
         id,
         ...(isContainer ? {} : { width: node.width, height: node.height }),
         ...(ports === undefined ? {} : { ports }),
+        // The aside is an outside node label right of the node, centred on its height (ELK drops a label with no text, so it holds a space): ELK keeps its room in the node's margin, so the node and its
+        // ports stay where they are (the main road stays straight) and only the layer's other nodes move aside.
+        ...(aside === undefined ? {} : { labels: [{ id: `${id}${ASIDE}`, text: " ", width: aside.width, height: aside.height }] }),
         ...(isContainer ? { children: kids.map((kid) => elkNode(tree, kid, direction, density)) } : {}),
         layoutOptions: {
             ...constraint,
+            ...(aside === undefined ? {} : { "elk.nodeLabels.placement": "OUTSIDE V_CENTER H_RIGHT" }),
             ...(isContainer
                 ? {
                       ...options(direction, density),
@@ -136,11 +141,16 @@ const elkNode = (tree: Tree, id: string, direction: GraphDirection, density: "ro
     }
 }
 
+/** The id suffix of a node's aside label. */
+const ASIDE = "::aside"
+
 interface Collected {
     readonly positions: Record<string, GraphPosition>
     readonly boxes: Record<string, Box>
     readonly ports: Record<string, GraphPosition>
     readonly edges: ElkExtendedEdge[]
+    /** Each aside where ELK put it, in the frame of its node. */
+    readonly asides: Record<string, GraphPosition & Box>
 }
 
 /** The nodes, the ports and the edges of the laid-out graph, at every depth (ELK keeps an edge in the node that holds both its ends). */
@@ -150,6 +160,8 @@ const collect = (parent: ElkNode, into: Collected): void => {
         into.positions[child.id] = { x: Math.round(child.x ?? 0), y: Math.round(child.y ?? 0) }
         into.boxes[child.id] = { width: Math.round(child.width ?? 0), height: Math.round(child.height ?? 0) }
         for (const port of child.ports ?? []) into.ports[port.id] = { x: Math.round(port.x ?? 0), y: Math.round(port.y ?? 0) }
+        const aside = child.labels?.find((label) => label.id === `${child.id}${ASIDE}`)
+        if (aside !== undefined) into.asides[child.id] = { x: Math.round(aside.x ?? 0), y: Math.round(aside.y ?? 0), width: Math.round(aside.width ?? 0), height: Math.round(aside.height ?? 0) }
         collect(child, into)
     }
 }
@@ -347,7 +359,7 @@ export const layoutLayered = async (nodes: readonly SizedNode[], links: readonly
                 }
             }),
         }
-        const found: Collected = { positions: {}, boxes: {}, ports: {}, edges: [] }
+        const found: Collected = { positions: {}, boxes: {}, ports: {}, edges: [], asides: {} }
         collect(await layoutElk(engine ?? new Elk(), root), found)
         return found
     }
@@ -369,7 +381,13 @@ export const layoutLayered = async (nodes: readonly SizedNode[], links: readonly
     // The split ports are the layout's own: the app reads every port it gave, a shared one at its own place.
     const ports = Object.fromEntries(Object.entries(found.ports).filter(([key]) => !key.includes(FAN)))
     for (const end of ends) ports[portKey(end.node.id, end.port.id)] = { x: Math.round(end.port.at.x), y: Math.round(end.port.at.y) }
-    return { positions: found.positions, boxes: found.boxes, routes, ports }
+    const asides = Object.fromEntries(
+        Object.entries(found.asides).map(([id, room]) => {
+            const corner = absoluteOf(given, found.positions, id)
+            return [id, { ...room, x: corner.x + room.x, y: corner.y + room.y }] as const
+        }),
+    )
+    return { positions: found.positions, boxes: found.boxes, routes, ports, ...(Object.keys(asides).length === 0 ? {} : { asides }) }
 }
 
 /** What overlaps on a laid-out drawing. */
