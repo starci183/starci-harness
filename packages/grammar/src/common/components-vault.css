@@ -173,9 +173,12 @@
         transition: background-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out), color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
     }
 
+    /* The side panel's tabs are tabs like NoteTabs (0.64.46): 40 square glyph buttons (the control size, as the Ribbon) standing on the strip's
+       foot line, the current one in the words' ink with the accent line under it; the strip is as tall as the head row of NoteTabs beside it. */
     .starci-core-side-panel-tab {
-        inline-size: 2rem;
-        block-size: 2rem;
+        inline-size: var(--starci-core-control-min-size);
+        block-size: var(--starci-core-control-min-size);
+        border-radius: 0;
     }
 
     .starci-core-ribbon-button[data-hovered],
@@ -185,10 +188,14 @@
         color: var(--foreground);
     }
 
-    .starci-core-ribbon-button[data-active="true"],
-    .starci-core-side-panel-tab[data-active="true"] {
+    .starci-core-ribbon-button[data-active="true"] {
         background: var(--accent-soft);
         color: var(--accent-soft-foreground);
+    }
+
+    .starci-core-side-panel-tab[data-active="true"] {
+        color: var(--foreground);
+        box-shadow: inset 0 calc(var(--grammar-ring-width) * -1) 0 var(--accent);
     }
 
     .starci-core-ribbon-button[data-tone="danger"] {
@@ -252,20 +259,21 @@
         user-select: none;
     }
 
+    /* A row is THE ONE NAV ITEM (0.64.46: `--grammar-nav-item-*`, the Sidebar's own box): 36 tall (40 on touch), 8 in, 16 glyph, 14 words. */
     .starci-core-file-tree-row {
         display: flex;
         min-inline-size: 0;
-        block-size: 2rem;
+        block-size: var(--grammar-nav-item-height);
         box-sizing: border-box;
         align-items: center;
-        gap: var(--grammar-inline-gap);
+        gap: var(--grammar-nav-item-gap);
         margin-inline: var(--grammar-identity-gap);
-        padding-inline: var(--grammar-inset-nested) var(--grammar-identity-gap);
-        padding-inline-start: calc(var(--grammar-inset-nested) + var(--grammar-row-gap) * var(--starci-file-tree-depth));
-        border-radius: var(--grammar-radius-md);
+        padding-inline: var(--grammar-nav-item-padding-inline) var(--grammar-identity-gap);
+        padding-inline-start: calc(var(--grammar-nav-item-padding-inline) + var(--grammar-row-gap) * var(--starci-file-tree-depth));
+        border-radius: var(--grammar-nav-item-radius);
         color: var(--foreground);
-        font-size: var(--grammar-text-sm);
-        line-height: var(--grammar-leading-sm);
+        font-size: var(--grammar-nav-item-text);
+        line-height: var(--grammar-nav-item-line);
         cursor: pointer;
     }
 
@@ -301,8 +309,8 @@
     .starci-core-file-tree-glyph {
         display: inline-flex;
         flex: none;
-        inline-size: var(--grammar-icon-text);
-        block-size: var(--grammar-icon-text);
+        inline-size: var(--grammar-nav-item-icon);
+        block-size: var(--grammar-nav-item-icon);
         align-items: center;
         justify-content: center;
         color: var(--muted);
@@ -340,24 +348,11 @@
         outline: none;
     }
 
-    /* The more button shows on the row pointed at, the focused row, the selected row and the row whose menu is open; it keeps its box. */
+    /* The more button is the ghost `RowMore` at the nav item's action size: shown on the row pointed at, the focused row, the selected row and the row
+       whose menu is open, always on touch; it keeps its box and its place in the tab order (styles.css "THE ROW'S ..."). */
     .starci-core-file-tree-more {
         display: inline-flex;
         flex: none;
-        visibility: hidden;
-    }
-
-    .starci-core-file-tree-row:hover .starci-core-file-tree-more,
-    .starci-core-file-tree-row:focus-within .starci-core-file-tree-more,
-    .starci-core-file-tree-row[data-selected="true"] .starci-core-file-tree-more,
-    .starci-core-file-tree-row[data-menu-open="true"] .starci-core-file-tree-more {
-        visibility: visible;
-    }
-
-    @media (hover: none) {
-        .starci-core-file-tree-more {
-            visibility: visible;
-        }
     }
 
     .starci-core-file-tree-caret {
@@ -432,8 +427,8 @@
     .starci-core-note-tab-icon {
         display: inline-flex;
         flex: none;
-        inline-size: var(--grammar-icon-text);
-        block-size: var(--grammar-icon-text);
+        inline-size: var(--grammar-nav-item-icon);
+        block-size: var(--grammar-nav-item-icon);
         align-items: center;
         justify-content: center;
     }
@@ -526,8 +521,50 @@
         flex: none;
         flex-wrap: wrap;
         gap: var(--grammar-identity-gap);
-        padding: var(--grammar-identity-gap);
+        padding-inline: var(--grammar-identity-gap);
         border-block-end: var(--grammar-hairline) solid var(--separator);
+        background: var(--surface-secondary);
+    }
+
+    /*
+     * A list in the side panel (links in, links out, the rules of a note) is a column of NAV ITEMS (0.64.46, `--grammar-nav-item-*`): each row of a
+     * `Section kind="list"` the nav item's padding, so a one-line row is the Sidebar entry's 36, its words at the nav item's size, its hover fill rounded;
+     * the first and last rows keep that padding (no list-edge 16 here).
+     */
+    .starci-core-side-panel-body .starci-core-section-list {
+        --starci-core-row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline);
+    }
+
+    .starci-core-side-panel-body .starci-core-section-list > .starci-core-list-row {
+        min-block-size: var(--grammar-nav-item-height);
+        box-sizing: border-box;
+        align-content: center;
+        /* The 28 "..." fits the 36 (4 above and below it); a one-line copy (20) is centred in the same 36. */
+        padding-block: calc((var(--grammar-nav-item-height) - var(--grammar-nav-item-action)) / 2) !important;
+        border-radius: var(--grammar-nav-item-radius);
+        font-size: var(--grammar-nav-item-text);
+    }
+
+    /* A nav item keeps its "..." on its own line at the end, however narrow the pane (a list row elsewhere drops its commands under the copy below 28rem). */
+    .starci-core-side-panel-body .starci-core-section-list > .starci-core-list-row:not([data-grammar-actions-multi="true"], [data-grammar-leading="true"]) {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .starci-core-side-panel-body .starci-core-section-list > .starci-core-list-row[data-grammar-leading="true"]:not([data-grammar-actions-multi="true"]) {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .starci-core-side-panel-body .starci-core-section-list > .starci-core-list-row:not([data-grammar-actions-multi="true"]) > .starci-core-list-row-actions {
+        grid-row: 1;
+        grid-column: -2 / -1 !important;
+    }
+
+    .starci-core-side-panel-body .starci-core-section-list > .starci-core-list-row .starci-core-row-more {
+        inline-size: var(--grammar-nav-item-action) !important;
+        min-inline-size: var(--grammar-nav-item-action) !important;
+        block-size: var(--grammar-nav-item-action) !important;
+        min-block-size: var(--grammar-nav-item-action) !important;
+        border-radius: var(--grammar-radius-sm) !important;
     }
 
     .starci-core-side-panel-body {

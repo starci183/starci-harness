@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import type { FileTreeNode, RibbonItem } from '../common/index.js';
 import { TablerBell, TablerDatabase, TablerFileText, TablerFolder, TablerHash, TablerLink, TablerSearch } from '../core/leaf/Icon/tabler.js';
 import { SettingsGlyph } from './fixtures.js';
-import type { GraphViewEdge, GraphViewLabels, GraphViewNode } from '../core/ext/graph/index.js';
+import { KNOWLEDGE_GRAPH_BOX, type GraphViewEdge, type GraphViewLabels, type GraphViewNode, type KnowledgeGraphNode } from '../core/ext/graph/index.js';
 
 /** Tabler `affiliate`-like glyph for the graph place (an app takes its own from @tabler/icons-react). */
 export const GraphGlyph = (props: Record<string, unknown>) =>
@@ -158,3 +158,78 @@ export const GRAPH_LABELS: GraphViewLabels = {
   centre: 'Lực hút về tâm',
 };
 
+
+/** The knowledge graph of a spa, as its server lays it out: every box sized by the box rule (KNOWLEDGE_GRAPH_BOX), centres on two ellipses round the open note, no box over another. */
+const KNOWLEDGE_ITEMS: readonly (Pick<KnowledgeGraphNode, 'id' | 'kind' | 'label'> & Partial<Pick<KnowledgeGraphNode, 'tags' | 'path' | 'tone' | 'isCurrent'>>)[] = [
+  { id: 'k-services', kind: 'note', label: 'Dịch vụ của spa', isCurrent: true, tags: ['dich-vu'], path: 'Dịch vụ' },
+  { id: 'k-price', kind: 'note', label: 'Bảng giá dịch vụ 2026', tags: ['gia'], path: 'Dịch vụ' },
+  { id: 'k-facial', kind: 'note', label: 'Quy trình chăm sóc da mặt', tags: ['dich-vu'], path: 'Dịch vụ/Quy trình' },
+  { id: 'k-vip', kind: 'note', label: 'Chính sách khách hàng thân thiết', tags: ['khach-hang'], path: 'Khách hàng' },
+  { id: 'r-facial-deep', kind: 'record', label: 'Facial cấp ẩm chuyên sâu', path: 'Dịch vụ' },
+  { id: 'r-massage', kind: 'record', label: 'Massage đá nóng 90 phút', path: 'Dịch vụ' },
+  { id: 'k-staff', kind: 'note', label: 'Lịch làm việc kỹ thuật viên', path: 'Nhân sự' },
+  { id: 'k-welcome', kind: 'note', label: 'Bắt đầu từ đây', path: '' },
+  { id: 'r-acne', kind: 'record', label: 'Trị mụn chuẩn y khoa', path: 'Dịch vụ' },
+  { id: 'r-body', kind: 'record', label: 'Tắm trắng toàn thân', path: 'Dịch vụ' },
+  { id: 'r-nail', kind: 'record', label: 'Sơn gel', path: 'Dịch vụ' },
+  { id: 'k-combo', kind: 'note', label: 'Combo cuối tuần', tags: ['gia'], path: 'Dịch vụ' },
+  { id: 'k-feedback', kind: 'note', label: 'Phản hồi tháng 11', tone: 'danger', path: 'Khách hàng' },
+  { id: 'k-booking', kind: 'note', label: 'Quy định đặt lịch và huỷ lịch', path: 'Vận hành' },
+  { id: 'k-hygiene', kind: 'note', label: 'Tiêu chuẩn vệ sinh dụng cụ', path: 'Vận hành' },
+  { id: 'r-mai', kind: 'record', label: 'Chị Mai - khách VIP', path: 'Khách hàng' },
+  { id: 'r-lan', kind: 'record', label: 'Lan Anh', path: 'Khách hàng' },
+  { id: 'f-price-pdf', kind: 'file', label: 'bang-gia-2026.pdf', path: 'Dịch vụ' },
+  { id: 'f-menu', kind: 'file', label: 'menu-spa.png', path: 'Dịch vụ' },
+  { id: 'k-products', kind: 'note', label: 'Mỹ phẩm đang dùng', path: 'Kho' },
+  { id: 'r-serum', kind: 'record', label: 'Serum B5 phục hồi', path: 'Kho' },
+  { id: 'k-training', kind: 'note', label: 'Đào tạo nhân viên mới', path: 'Nhân sự' },
+  { id: 'k-old', kind: 'note', label: 'Bảng giá 2025 (cũ)', tags: ['gia'], path: 'Lưu trữ' },
+  { id: 'k-faq', kind: 'note', label: 'Câu hỏi thường gặp', path: '' },
+  { id: 'k-marketing', kind: 'note', label: 'Kế hoạch khuyến mãi Tết', tags: ['khach-hang'], path: 'Marketing' },
+];
+
+/** The box rule a server applies: padding 8 + icon + gap + text-sm title (about 8px a letter), at most 200 wide; note 32 tall, chips 28. */
+const boxOf = (kind: KnowledgeGraphNode['kind'], label: string) => {
+  const rule = KNOWLEDGE_GRAPH_BOX[kind];
+  return { width: Math.max(rule.minWidth, Math.min(200, Math.ceil(rule.padding * 2 + rule.icon + rule.gap + label.length * 8))), height: rule.minHeight };
+};
+
+/** Two ellipses round the open note: 8 on the inner, the rest on the outer (wide enough that no two boxes meet). */
+export const KNOWLEDGE_NODES: readonly KnowledgeGraphNode[] = KNOWLEDGE_ITEMS.map((item, index) => {
+  const box = boxOf(item.kind, item.label);
+  if (index === 0) return { ...item, ...box, x: 0, y: 0 };
+  const inner = index <= 8;
+  const count = inner ? 8 : KNOWLEDGE_ITEMS.length - 9;
+  const at = inner ? index - 1 : index - 9;
+  const angle = (at / count) * Math.PI * 2 + (inner ? Math.PI / 8 : 0);
+  const [rx, ry] = inner ? [300, 150] : [620, 300];
+  return { ...item, ...box, x: Math.round(Math.cos(angle) * rx), y: Math.round(Math.sin(angle) * ry) };
+});
+
+export const KNOWLEDGE_EDGES: readonly GraphViewEdge[] = [
+  ['k-services', 'k-price'], ['k-services', 'k-facial'], ['k-services', 'r-facial-deep'], ['k-services', 'r-massage'], ['k-services', 'k-vip'],
+  ['k-services', 'k-staff'], ['k-services', 'k-welcome'], ['k-services', 'r-acne'], ['k-price', 'r-body'], ['k-price', 'r-nail'], ['k-price', 'k-combo'],
+  ['k-price', 'f-price-pdf'], ['k-price', 'k-old'], ['k-vip', 'k-feedback'], ['k-vip', 'r-mai'], ['k-vip', 'r-lan'], ['k-vip', 'k-marketing'],
+  ['k-staff', 'k-training'], ['k-staff', 'k-booking'], ['k-facial', 'k-hygiene'], ['k-facial', 'k-products'], ['k-products', 'r-serum'],
+  ['k-welcome', 'k-faq'], ['k-welcome', 'f-menu'], ['r-facial-deep', 'r-serum'],
+].map(([source = '', target = '']) => ({ source, target }));
+
+/** The box of the whole layout, the boxes included. */
+export const KNOWLEDGE_BOUNDS = (() => {
+  const left = Math.min(...KNOWLEDGE_NODES.map((node) => node.x - node.width / 2));
+  const top = Math.min(...KNOWLEDGE_NODES.map((node) => node.y - node.height / 2));
+  const right = Math.max(...KNOWLEDGE_NODES.map((node) => node.x + node.width / 2));
+  const bottom = Math.max(...KNOWLEDGE_NODES.map((node) => node.y + node.height / 2));
+  return { left, top, width: right - left, height: bottom - top };
+})();
+
+/** The local graph of the open note: it and its neighbours, laid out small. */
+export const LOCAL_NODES: readonly KnowledgeGraphNode[] = [
+  { id: 'k-services', kind: 'note', label: 'Dịch vụ của spa', isCurrent: true, x: 0, y: 0, ...boxOf('note', 'Dịch vụ của spa') },
+  { id: 'k-price', kind: 'note', label: 'Bảng giá dịch vụ 2026', x: -110, y: -90, ...boxOf('note', 'Bảng giá dịch vụ 2026') },
+  { id: 'r-facial-deep', kind: 'record', label: 'Facial cấp ẩm chuyên sâu', x: 120, y: -90, ...boxOf('record', 'Facial cấp ẩm chuyên sâu') },
+  { id: 'k-vip', kind: 'note', label: 'Chính sách khách hàng thân thiết', x: -120, y: 90, ...boxOf('note', 'Chính sách khách hàng thân thiết') },
+  { id: 'r-massage', kind: 'record', label: 'Massage đá nóng 90 phút', x: 120, y: 90, ...boxOf('record', 'Massage đá nóng 90 phút') },
+];
+export const LOCAL_EDGES: readonly GraphViewEdge[] = LOCAL_NODES.slice(1).map((node) => ({ source: 'k-services', target: node.id }));
+export const LOCAL_BOUNDS = { left: -230, top: -110, width: 460, height: 220 };

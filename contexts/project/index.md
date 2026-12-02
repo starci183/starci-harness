@@ -151,7 +151,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Anatomy: wrap HeroUI once, never redraw it · Spacing: one scale, roles for gaps and levels for insets · Size and the Button looks · One root · Idioms · Playbook shapes
 - [grammars/contract.md](../grammars/contract.md) · 53 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
   - sections: What a grammar provides · The shared scale · Button variant · Roles
-- [grammars/contract.yaml](../grammars/contract.yaml) · 212 KB — What every grammar implements.
+- [grammars/contract.yaml](../grammars/contract.yaml) · 213 KB — What every grammar implements.
   - ids: DNA-<SCOPE>-<NAME>,, DNA-COMMON-ACCENT-CORNER, DNA-COMMON-AGENT-NAME-CHIP, DNA-COMMON-AGENT-NAME-CHIP-CAPTION, DNA-COMMON-AGENT-NAMED, DNA-COMMON-ALERT-ACTION-IN-TONE, DNA-COMMON-ALERT-TONE-PAIR-ACCENT, DNA-COMMON-ALERT-TONE-PAIR-DANGER, DNA-COMMON-ALERT-TONE-PAIR-DEFAULT, DNA-COMMON-ALERT-TONE-PAIR-INFORMATIVE, DNA-COMMON-ALERT-TONE-PAIR-SUCCESS, DNA-COMMON-ALERT-TONE-PAIR-WARNING, DNA-COMMON-ALERTDIALOG-DISMISS-FIRST, DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE, DNA-COMMON-AVATAR-CHANNEL-BADGE, DNA-COMMON-AVATAR-CLUSTER, DNA-COMMON-AVATAR-GROUP-ONE-SIZE, DNA-COMMON-AVATAR-INITIALS, DNA-COMMON-AVATAR-RAMP, DNA-COMMON-AVATAR-ROUND, DNA-COMMON-AVATAR-ROW-GROUP, DNA-COMMON-BADGE-BELOW-RAMP, DNA-COMMON-BADGE-DOT-CHIP-PARITY, DNA-COMMON-BADGE-DOT-GAP and 304 more
 - [grammars/contributing.md](../grammars/contributing.md) · 17 KB — How a component enters `@starci/grammar`, or a prop enters a component.
   - sections: The laws · The question to ask first · One job · Naming · Which tier · Props · Composition · Paint · Accessibility · Server safety · Skeleton parity · What ships with it · Patch or minor · Codemods · Proof by reading · Review of a Grammar change
@@ -270,8 +270,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Size and states · Name clash with React's Fragment · Owner split · What lint does inside and outside · Rules · Inventory (audit, never a failure)
 - [ui/components/freestyle.md](../ui/components/freestyle.md) · 2 KB — Contract: Freestyle.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/components/graph.md](../ui/components/graph.md) · 79 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
-  - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · StepCard: the inside of a workflow step card · Step shapes and the loop node · SchemaMap · ErdMap · KnowledgeMap · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView
+- [ui/components/graph.md](../ui/components/graph.md) · 80 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
+  - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · StepCard: the inside of a workflow step card · Step shapes and the loop node · SchemaMap · ErdMap · KnowledgeMap · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView · KnowledgeGraph
   - ids: string;
 - [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 24 KB — Contract: Avatar and IconTile.
   - sections: Job · Choose · IconTile sizes: 48, 40, 20 (owner 2026-11-28, chốt) · Status marks: (A) inline and (B) the round 40px tile · (C) The subject tile of a workflow · Variants · Plates of an initials mark · Size · States · Owner split · Initials, marks and the AI Chip · Rules
@@ -317,8 +317,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Alert form slot · Variants · Size · States · Owner split · Rules · Buttons in a banner · Toast
 - [ui/components/upload.md](../ui/components/upload.md) · 4 KB — Contract: Upload.
   - sections: Job · Where it lives · Choose · API · States · Keyboard and announcements · Look
-- [ui/components/vault.md](../ui/components/vault.md) · 6 KB — Contract: vault and note-editor.
-  - sections: Job · Choose · Parts · Keyboard · Owner split · Rules
+- [ui/components/vault.md](../ui/components/vault.md) · 9 KB — Contract: vault and note-editor.
+  - sections: Job · Choose · Parts · The box rule of the knowledge graph · One nav item · The row's "..." · Keyboard · Owner split · Rules
 - [ui/components/video.md](../ui/components/video.md) · 3 KB — Contract: Video.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/composition.md](../ui/composition.md) · 37 KB — Composition is decided while the page is still a description: which regions exist, which content outranks which, which action carries the decision, which conditions exist and who ...

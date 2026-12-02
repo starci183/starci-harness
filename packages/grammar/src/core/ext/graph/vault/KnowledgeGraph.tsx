@@ -1,0 +1,330 @@
+"use client"
+
+import { BaseEdge, Background, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore, useStoreApi, type Edge, type EdgeProps, type Node, type NodeProps } from "@xyflow/react"
+import { createContext, memo, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from "react"
+import { Focusable } from "react-aria-components"
+import { Icon, IconButton, IconTile, Popover, Tooltip } from "../../../index.js"
+import { TablerAdjustmentsHorizontal, TablerArrowsMaximize, TablerDatabase, TablerFile, TablerFileText, TablerMinus, TablerPlus } from "../../../leaf/Icon/tabler.js"
+import { useGraphScheme } from "../shared/scheme.js"
+import { SettingsPanel, type GraphViewLabels } from "./GraphView.js"
+import { knowledgeEdgeLine, knowledgeNodeSize, neighbourIds, type KnowledgeGraphNode } from "./boxes.js"
+import { GRAPH_VIEW_DEFAULT_SETTINGS, groupColourOf, visibleGraph, type GraphViewBounds, type GraphViewColour, type GraphViewEdge, type GraphViewSettings } from "./model.js"
+
+/** Every word of the knowledge graph: GraphView's words, the same keys (the canvas name, the zoom and fit buttons, the settings). */
+export type KnowledgeGraphLabels = GraphViewLabels & {
+    /** The overview map's accessible name ("Bản đồ thu nhỏ"); without it the map keeps xyflow's own. */
+    readonly minimap?: string
+}
+
+export type KnowledgeGraphProps = {
+    /** The boxes the server laid out (centre `x`, `y`; exact `width`, `height`): drawn as given, never laid out or moved. */
+    readonly nodes: readonly KnowledgeGraphNode[]
+    readonly edges: readonly GraphViewEdge[]
+    /** The box of the whole layout: fitted into the canvas on load, on a new layout and by the fit button. */
+    readonly bounds: GraphViewBounds
+    readonly labels: KnowledgeGraphLabels
+    /** The settings, controlled; with `onSettingsChange`. Without them the canvas keeps its own, from the defaults. */
+    readonly settings?: GraphViewSettings
+    /** Every change of the settings. A change of `nodeSize` or a force is the app's to answer: it asks the server for a new layout. */
+    readonly onSettingsChange?: (settings: GraphViewSettings) => void
+    /** A node was pressed (a click, or Enter on the focused node). */
+    readonly onOpen?: (node: KnowledgeGraphNode) => void
+    /** The small local graph of a side panel: no settings, no overview map, smaller zoom buttons; the nodes drawn the same. */
+    readonly compact?: boolean
+}
+
+type NodeData = {
+    readonly node: KnowledgeGraphNode
+    readonly colour?: GraphViewColour
+    readonly dim: boolean
+}
+type KnowledgeRfNode = Node<NodeData, "knowledge">
+
+type Box = { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+type EdgeData = { readonly source: Box; readonly target: Box; readonly arrow: boolean }
+type KnowledgeRfEdge = Edge<EdgeData, "floating">
+
+/** The press of a node, shared with every node without rebuilding them. */
+const OpenContext = createContext<((id: string) => void) | null>(null)
+
+const FIT_MARGIN = 0.9
+const FIT_MAX_ZOOM = 1
+const MIN_ZOOM = 0.1
+const MAX_ZOOM = 2
+/** Room the arrowhead takes at the target end, in graph units (the marker is drawn at the line's width). */
+const ARROW_GAP = 2
+
+const KIND_ICON = { note: TablerFileText, record: TablerDatabase, file: TablerFile } as const
+
+/** A node: a note card (IconTile 20 + title) or a record/file chip (glyph 16 + name), exactly the box the server gave, the title cut inside. */
+const KnowledgeNode = memo(({ id, data }: NodeProps<KnowledgeRfNode>) => {
+    const open = useContext(OpenContext)
+    const { node, colour, dim } = data
+    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+        if (event.key !== "Enter" && event.key !== " ") return
+        event.preventDefault()
+        open?.(id)
+    }
+    const tone = node.tone === "danger" ? "danger" : colour
+    return (
+        <>
+            <Handle type="target" position={Position.Top} className="starci-graph-handle starci-graph-handle-center" isConnectable={false} />
+            <Tooltip
+                content={node.label}
+                placement="top"
+                trigger={
+                    <Focusable>
+                        <div
+                            className="starci-knowledge-graph-node"
+                            role="button"
+                            tabIndex={0}
+                            aria-label={node.label}
+                            data-kind={node.kind}
+                            data-current={node.isCurrent === true ? "true" : "false"}
+                            data-dim={dim ? "true" : "false"}
+                            {...(tone === undefined ? {} : { "data-tone": tone })}
+                            onKeyDown={onKeyDown}
+                        >
+                            {node.kind === "note" ? (
+                                <IconTile source={KIND_ICON.note} size="item" tone={tone ?? (node.isCurrent === true ? "accent" : "neutral")} />
+                            ) : (
+                                <span className="starci-knowledge-graph-glyph" aria-hidden="true">
+                                    <Icon source={KIND_ICON[node.kind]} usage="control" />
+                                </span>
+                            )}
+                            <span className="starci-knowledge-graph-title">{node.label}</span>
+                        </div>
+                    </Focusable>
+                }
+            />
+            <Handle type="source" position={Position.Bottom} className="starci-graph-handle starci-graph-handle-center" isConnectable={false} />
+        </>
+    )
+})
+KnowledgeNode.displayName = "KnowledgeNode"
+
+/** A floating edge: the centre-to-centre line cut at both nodes' borders (`knowledgeEdgeLine`), never a handle's point. */
+const FloatingEdge = ({ id, data, markerEnd, style }: EdgeProps<KnowledgeRfEdge>): ReactElement | null => {
+    if (data === undefined) return null
+    const line = knowledgeEdgeLine(data.source, data.target, data.arrow ? ARROW_GAP : 0)
+    if (line === null) return null
+    return <BaseEdge id={id} path={`M ${String(line.x1)} ${String(line.y1)} L ${String(line.x2)} ${String(line.y2)}`} {...(markerEnd === undefined ? {} : { markerEnd })} {...(style === undefined ? {} : { style })} />
+}
+
+const NODE_TYPES = { knowledge: KnowledgeNode }
+const EDGE_TYPES = { floating: FloatingEdge }
+
+/**
+ * The view that puts `bounds` in the middle of the pane above `foot` (the room the zoom buttons keep at the bottom), as large as fits and never
+ * above 100%.
+ */
+const boundsView = (bounds: GraphViewBounds, pane: { readonly width: number; readonly height: number }, foot = 0): { readonly x: number; readonly y: number; readonly zoom: number } => {
+    const width = Math.max(bounds.width, 1)
+    const height = Math.max(bounds.height, 1)
+    const room = Math.max(pane.height - foot, 1)
+    const zoom = Math.min(FIT_MAX_ZOOM, Math.max(MIN_ZOOM, Math.min((pane.width / width) * FIT_MARGIN, (room / height) * FIT_MARGIN)))
+    return { zoom, x: pane.width / 2 - (bounds.left + width / 2) * zoom, y: room / 2 - (bounds.top + height / 2) * zoom }
+}
+
+/** The room the compact canvas keeps under the graph for its row of small zoom buttons (32 + the 12 inset on both sides). */
+const COMPACT_FOOT = 56
+
+/** Fits the bounds once the pane is measured, and again whenever the server sends new bounds or new nodes. */
+const FitOnLoad = ({ bounds, nodeKey, foot, onFit }: { readonly bounds: GraphViewBounds; readonly nodeKey: string; readonly foot: number; readonly onFit: (fit: () => void) => void }): null => {
+    const flow = useReactFlow()
+    const store = useStoreApi()
+    const measured = useStore((state) => state.width > 0 && state.height > 0)
+    const done = useRef<string | null>(null)
+    const key = `${String(bounds.left)}:${String(bounds.top)}:${String(bounds.width)}:${String(bounds.height)}|${nodeKey}`
+    useEffect(() => {
+        const fit = (): void => {
+            const { width, height } = store.getState()
+            if (width > 0 && height > 0) void flow.setViewport(boundsView(bounds, { width, height }, foot))
+        }
+        onFit(fit)
+        if (!measured || done.current === key) return
+        done.current = key
+        fit()
+    }, [measured, key, bounds, foot, flow, store, onFit])
+    return null
+}
+
+/** Hides the titles below the label zoom (the settings' threshold), from the canvas's zoom. */
+const LabelZoom = ({ threshold, onHidden }: { readonly threshold: number | undefined; readonly onHidden: (hidden: boolean) => void }): null => {
+    const below = useStore((state) => threshold !== undefined && state.transform[2] < threshold)
+    useEffect(() => onHidden(below), [below, onHidden])
+    return null
+}
+
+const ZoomControls = ({ labels, compact, onFit }: { readonly labels: KnowledgeGraphLabels; readonly compact: boolean; readonly onFit: () => void }): ReactElement => {
+    const flow = useReactFlow()
+    const size = compact ? "sm" : "md"
+    return (
+        <Panel position="bottom-left" className="starci-graph-zoom-panel">
+            <div className="starci-graph-zoom" role="group" aria-label={labels.fit} data-compact={compact ? "true" : "false"}>
+                <IconButton size={size} source={TablerPlus} label={labels.zoomIn} onPress={() => void flow.zoomIn()} />
+                <IconButton size={size} source={TablerMinus} label={labels.zoomOut} onPress={() => void flow.zoomOut()} />
+                <IconButton size={size} source={TablerArrowsMaximize} label={labels.fit} onPress={onFit} />
+            </div>
+        </Panel>
+    )
+}
+
+const Canvas = ({ nodes, edges, bounds, labels, settings: given, onSettingsChange, onOpen, compact = false }: KnowledgeGraphProps): ReactElement => {
+    const anchor = useRef<HTMLDivElement | null>(null)
+    const scheme = useGraphScheme(anchor)
+    const [own, setOwn] = useState<GraphViewSettings>(GRAPH_VIEW_DEFAULT_SETTINGS)
+    const settings = given ?? own
+    const changeSettings = (next: GraphViewSettings): void => {
+        if (given === undefined) setOwn(next)
+        onSettingsChange?.(next)
+    }
+    const [hover, setHover] = useState<string | null>(null)
+    const [zoomHidden, setZoomHidden] = useState(false)
+    const fitRef = useRef<() => void>(() => undefined)
+
+    const shown = useMemo(() => visibleGraph(nodes, edges, settings), [nodes, edges, settings])
+    const byId = useMemo(() => new Map(shown.nodes.map((node) => [node.id, node] as const)), [shown.nodes])
+    const lit = useMemo(() => (hover === null ? null : neighbourIds(hover, shown.edges)), [hover, shown.edges])
+    const nodeKey = useMemo(() => nodes.map((node) => node.id).join("|"), [nodes])
+
+    const rfNodes = useMemo(
+        (): KnowledgeRfNode[] =>
+            shown.nodes.map((node) => {
+                const { width, height } = knowledgeNodeSize(node)
+                const colour = node.isCurrent === true ? undefined : groupColourOf(node, settings.groups)
+                return {
+                    id: node.id,
+                    type: "knowledge",
+                    position: { x: node.x - width / 2, y: node.y - height / 2 },
+                    width,
+                    height,
+                    style: { width, height },
+                    draggable: false,
+                    selectable: false,
+                    connectable: false,
+                    focusable: false,
+                    data: { node, ...(colour === undefined ? {} : { colour }), dim: lit !== null && !lit.has(node.id) },
+                }
+            }),
+        [shown.nodes, settings.groups, lit],
+    )
+    const rfEdges = useMemo(
+        (): KnowledgeRfEdge[] =>
+            shown.edges.flatMap((edge) => {
+                const source = byId.get(edge.source)
+                const target = byId.get(edge.target)
+                if (source === undefined || target === undefined) return []
+                const isLit = lit !== null && (edge.source === hover || edge.target === hover)
+                const state = lit === null ? "" : isLit ? " starci-knowledge-graph-edge--lit" : " starci-knowledge-graph-edge--dim"
+                return [
+                    {
+                        id: `${edge.source}>${edge.target}`,
+                        source: edge.source,
+                        target: edge.target,
+                        type: "floating",
+                        className: `starci-knowledge-graph-edge${state}`,
+                        selectable: false,
+                        focusable: false,
+                        data: { source: { x: source.x, y: source.y, ...knowledgeNodeSize(source) }, target: { x: target.x, y: target.y, ...knowledgeNodeSize(target) }, arrow: settings.showArrows },
+                        ...(settings.showArrows ? { markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: "var(--starci-knowledge-graph-line)" } } : {}),
+                    },
+                ]
+            }),
+        [shown.edges, byId, lit, hover, settings.showArrows],
+    )
+    const open = useMemo(
+        () =>
+            (id: string): void => {
+                const node = nodes.find((each) => each.id === id)
+                if (node !== undefined) onOpen?.(node)
+            },
+        [nodes, onOpen],
+    )
+    const labelsHidden = !settings.showLabels || zoomHidden
+
+    return (
+        <div
+            ref={anchor}
+            className="starci-graph starci-knowledge-graph"
+            role="region"
+            aria-label={labels.graph}
+            data-component="KnowledgeGraph"
+            data-contract="A11Y-2"
+            data-compact={compact ? "true" : "false"}
+            data-labels={labelsHidden ? "hidden" : "shown"}
+        >
+            <div className="starci-graph-canvas">
+                <OpenContext.Provider value={open}>
+                    <ReactFlow
+                        nodes={rfNodes}
+                        edges={rfEdges}
+                        nodeTypes={NODE_TYPES}
+                        edgeTypes={EDGE_TYPES}
+                        defaultViewport={{ x: 0, y: 0, zoom: 1 }}
+                        minZoom={MIN_ZOOM}
+                        maxZoom={MAX_ZOOM}
+                        nodesDraggable={false}
+                        nodesConnectable={false}
+                        nodesFocusable={false}
+                        edgesFocusable={false}
+                        elementsSelectable={false}
+                        panOnDrag
+                        zoomOnScroll
+                        zoomOnPinch
+                        zoomOnDoubleClick={false}
+                        preventScrolling
+                        onNodeClick={(_event, node) => open(node.id)}
+                        onNodeMouseEnter={(_event, node) => setHover(node.id)}
+                        onNodeMouseLeave={(_event, node) => setHover((now) => (now === node.id ? null : now))}
+                        onPaneMouseLeave={() => setHover(null)}
+                        proOptions={{ hideAttribution: true }}
+                        colorMode={scheme}
+                        {...(labels.minimap === undefined ? {} : { ariaLabelConfig: { "minimap.ariaLabel": labels.minimap } })}
+                    >
+                        <Background gap={22} size={1.4} color="var(--starci-graph-grid)" />
+                        <FitOnLoad bounds={bounds} nodeKey={nodeKey} foot={compact ? COMPACT_FOOT : 0} onFit={(fit) => { fitRef.current = fit }} />
+                        <LabelZoom threshold={settings.labelZoom} onHidden={setZoomHidden} />
+                        <ZoomControls labels={labels} compact={compact} onFit={() => fitRef.current()} />
+                        {compact ? null : (
+                            <Panel position="top-right">
+                                <Popover
+                                    label={labels.settings}
+                                    placement="bottom"
+                                    size="sm"
+                                    trigger={<IconButton source={TablerAdjustmentsHorizontal} label={labels.settings} />}
+                                >
+                                    <div className="starci-knowledge-graph-settings">
+                                        <SettingsPanel settings={settings} onChange={changeSettings} labels={labels} />
+                                    </div>
+                                </Popover>
+                            </Panel>
+                        )}
+                        {compact ? null : <MiniMap pannable zoomable className="starci-graph-minimap" nodeBorderRadius={4} />}
+                    </ReactFlow>
+                </OpenContext.Provider>
+            </div>
+        </div>
+    )
+}
+
+/**
+ * EXT (graph) - `KnowledgeGraph` (0.64.46): the graph of a vault's notes and records on the xyflow canvas the step graphs use, each node drawn
+ * EXACTLY at the box the server laid out (`x`, `y` its centre, `width` and `height` its size; the server keeps every box apart, the canvas never
+ * lays out nor moves a node). A note is a small card (the surface, the hairline border, the md radius): the round 20 file IconTile, then the
+ * title at text-sm on one line, cut with an ellipsis, whole in a Tooltip. A record is a soft success chip (database glyph, name), a file a
+ * neutral soft chip (file glyph, name). The open note (`isCurrent`) wears the accent ring; `tone: "danger"` the danger soft pair; a colour group
+ * of the settings tints a node with its soft pair. Links are 1.5px lines in the strong separator colour that start and end ON the node borders
+ * (the floating rule, `knowledgeEdgeLine`), arrowed only with `showArrows`. Pointing at a node dims everything but it and its neighbours.
+ *
+ * Pan and zoom, the zoom buttons at the bottom start (in, out, fit), the overview map at the bottom end, the fit on load and on a new layout;
+ * nodes are never draggable (graph canvases are laid out by an algorithm, owner 2026-12-01). The settings (filters, colour groups, display,
+ * forces: GraphView's own panel) open in a Popover from the settings button at the top end; node size and forces are only reported
+ * (`onSettingsChange`), the app asks the server for a new layout. `compact`: no settings, no map, small zoom buttons.
+ * Contract: A11Y-2 (the canvas named, each node a named button), DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY.
+ */
+export const KnowledgeGraph = (props: KnowledgeGraphProps): ReactElement => (
+    <ReactFlowProvider>
+        <Canvas {...props} />
+    </ReactFlowProvider>
+)
