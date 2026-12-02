@@ -3841,6 +3841,106 @@
     :is(.starci-core-sidebar-item-badge, .starci-core-bottom-nav-badge)[data-grammar-badge-tone="warning"] { --starci-core-nav-badge-ground: var(--warning-soft); --starci-core-nav-badge-ink: var(--warning-soft-foreground); }
     :is(.starci-core-sidebar-item-badge, .starci-core-bottom-nav-badge)[data-grammar-badge-tone="danger"] { --starci-core-nav-badge-ground: var(--danger-soft); --starci-core-nav-badge-ink: var(--danger-soft-foreground); }
 
+    /*
+     * THE "MORE" ITEM (0.64.49): the rail ends its groups with a separator and ONE item (`Sidebar more`) that opens a menu of the rest of the destinations.
+     * It is a sidebar item (the nav item box, the selected pair while the current page is one of its destinations), so the list above it does not grow
+     * to fill the rail: it takes its own height and the item follows directly; the footer keeps the foot of the rail. Collapsed, the item is the glyph alone.
+     */
+    .starci-core-sidebar-list[data-grammar-has-more="true"] {
+        flex: 0 1 auto;
+        padding-block-end: 0 !important;
+    }
+
+    .starci-core-sidebar-more {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 0.25rem 0.75rem 0.75rem;
+    }
+
+    .starci-core-sidebar[data-collapsed="true"] .starci-core-sidebar-more {
+        align-items: center;
+        padding: var(--grammar-inset);
+    }
+
+    .starci-core-sidebar-more > [data-orientation] {
+        align-self: stretch;
+    }
+
+    .starci-core-sidebar-more .starci-core-sidebar-item {
+        width: 100%;
+        justify-content: flex-start;
+        background: transparent;
+        text-align: start;
+    }
+
+    .starci-core-sidebar[data-collapsed="true"] .starci-core-sidebar-more .starci-core-sidebar-item {
+        width: var(--starci-core-control-min-size) !important;
+        justify-content: center;
+    }
+
+    .starci-core-sidebar-more .starci-core-sidebar-item:is([data-hovered="true"], [aria-expanded="true"]) {
+        background: var(--default);
+    }
+
+    .starci-core-sidebar-more .starci-core-sidebar-item[data-grammar-current="true"] {
+        background: var(--starci-core-sidebar-selected, var(--accent-soft)) !important;
+    }
+
+    .starci-core-sidebar:has(.starci-core-sidebar-more) .starci-core-sidebar-footer {
+        margin-block-start: auto;
+    }
+
+    /* A menu of destinations (`DropdownMenu rows="nav"`): every row on the nav item box, a count at its end, the current page in the selected pair. */
+    [data-grammar-menu-rows="nav"] [data-grammar-menu-item] {
+        min-block-size: var(--grammar-nav-item-height);
+        gap: var(--grammar-nav-item-gap);
+        border-radius: var(--grammar-nav-item-radius);
+        font-size: var(--grammar-nav-item-text);
+        line-height: var(--grammar-nav-item-line);
+    }
+
+    [data-grammar-menu-rows="nav"] [data-grammar-menu-item] .starci-core-icon {
+        inline-size: var(--grammar-nav-item-icon);
+        block-size: var(--grammar-nav-item-icon);
+    }
+
+    [data-grammar-menu-rows="nav"] [data-grammar-menu-item][data-grammar-current="true"] {
+        background: var(--starci-core-sidebar-selected, var(--accent-soft));
+        color: var(--starci-core-sidebar-selected-foreground, var(--accent-soft-foreground));
+    }
+
+    [data-grammar-menu-rows="nav"] [data-grammar-menu-item][data-grammar-current="true"] .starci-core-icon {
+        color: inherit;
+    }
+
+    .starci-core-menu-item-badge {
+        --starci-core-nav-badge-ground: var(--default);
+        --starci-core-nav-badge-ink: var(--default-foreground);
+        display: inline-flex;
+        min-width: 1.25rem;
+        height: 1.25rem;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        margin-inline-start: auto;
+        padding-inline: 0.25rem;
+        border-radius: var(--starci-core-pill-radius);
+        background: var(--starci-core-nav-badge-ground);
+        color: var(--starci-core-nav-badge-ink);
+        font-size: var(--grammar-text-2xs);
+        font-weight: var(--grammar-weight-semibold);
+        font-variant-numeric: tabular-nums;
+        line-height: var(--grammar-leading-none);
+    }
+
+    .starci-core-menu-item-badge[data-grammar-badge-tone="accent"] { --starci-core-nav-badge-ground: var(--accent-soft); --starci-core-nav-badge-ink: var(--accent-soft-foreground); }
+    .starci-core-menu-item-badge[data-grammar-badge-tone="success"] { --starci-core-nav-badge-ground: var(--success-soft); --starci-core-nav-badge-ink: var(--success-soft-foreground); }
+    .starci-core-menu-item-badge[data-grammar-badge-tone="info"] { --starci-core-nav-badge-ground: var(--info-soft); --starci-core-nav-badge-ink: var(--info-soft-foreground); }
+    .starci-core-menu-item-badge[data-grammar-badge-tone="warning"] { --starci-core-nav-badge-ground: var(--warning-soft); --starci-core-nav-badge-ink: var(--warning-soft-foreground); }
+    .starci-core-menu-item-badge[data-grammar-badge-tone="danger"] { --starci-core-nav-badge-ground: var(--danger-soft); --starci-core-nav-badge-ink: var(--danger-soft-foreground); }
+
     .starci-core-sidebar-footer {
         min-width: 0;
         padding: 0.75rem;

@@ -42,7 +42,7 @@ export { Page, type PageBleedProps, type PageChrome, type PagePanesProps, type P
 export type { PageHeaderBreadcrumbs, PageHeaderTabs } from "../core/frame/PageHeader/index.js"
 export { PageToolbar, type PageToolbarChips, type PageToolbarClear, type PageToolbarCollapse, type PageToolbarProps, type PageToolbarTabs, type FilterTabsRow, type TabRows, type ViewTabsRow } from "../core/frame/PageToolbar/index.js"
 export type { PageMinHeight } from "../core/frame/Page/index.js"
-export { Sidebar, type SidebarGroup, type SidebarItem, type SidebarProps } from "../core/composite/Sidebar/index.js"
+export { Sidebar, type SidebarGroup, type SidebarItem, type SidebarMore, type SidebarProps } from "../core/composite/Sidebar/index.js"
 export { WorkspaceShell, type WorkspaceShellHeaderLandmark, type WorkspaceShellNavigationDrawer, type WorkspaceShellProps } from "../core/frame/WorkspaceShell/index.js"
 export { PaneGrid, Pane, type PaneContent, type PaneHeadSlot, type PaneGridProps, type PaneInset, type PaneProps, type PaneTrack } from "../core/frame/PaneGrid/index.js"
 export { PaneSection, type PaneSectionProps } from "../core/frame/PaneSection/index.js"
