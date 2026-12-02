@@ -13,7 +13,6 @@ const actions = (
         <G.Button variant="border">Cancel</G.Button>
         <G.Button>Details</G.Button>
         <G.Button variant="danger">Delete</G.Button>
-        <G.Button variant="neutral">Run</G.Button>
     </>
 )
 
@@ -81,31 +80,3 @@ export const DestinationAndStates: Story = {
     ),
 }
 
-/**
- * The neutral solid (0.64.22, owner 2026-11-30, Studio: "Chốt" is the only crimson, the card's "Chạy" is dark): a Studio session view with its one crimson
- * primary in the head and a card whose second-most-important action is the ink solid; light, then dark (the solid inverts).
- */
-export const NeutralBesidePrimary: Story = {
-    render: () => (
-        <G.Stack gap="section">
-            {(["light", "dark"] as const).map((theme) => (
-                <div key={theme} className={theme} data-theme={theme} style={{ background: "var(--background)", color: "var(--foreground)", padding: 16 }}>
-                    <Matrix>
-                        <State label={`${theme}: the view's one crimson primary, then a card's neutral solid and its border action`} direction="column">
-                            <G.Cluster gap="row" align="center">
-                                <G.Text role="label.item">Phiên Studio · Bảng giá tháng 12</G.Text>
-                                <G.Button variant="primary" onPress={noop}>Chốt</G.Button>
-                            </G.Cluster>
-                            <G.SurfaceCard label="Workflow báo giá">
-                                <G.Cluster gap="inline" align="center">
-                                    <G.Button variant="neutral" onPress={noop}>Chạy</G.Button>
-                                    <G.Button onPress={noop}>Xem trước</G.Button>
-                                </G.Cluster>
-                            </G.SurfaceCard>
-                        </State>
-                    </Matrix>
-                </div>
-            ))}
-        </G.Stack>
-    ),
-}

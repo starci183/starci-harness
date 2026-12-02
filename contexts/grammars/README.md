@@ -105,7 +105,7 @@ decides product facts and layout. A row whose last column is not "nothing" is a 
 | Control heights | Common tokens `--grammar-control-height-*`, contract `sizes` | `sm` or `lg` by [ui/scale](../ui/scale.md) (gap G-6); `control` never |
 | Hit area and target floor | Common tokens `--grammar-target-*`, contract `sizes.target` | nothing |
 | Corners | contract `tokens.corner` roles, values from the grammar's base radius | the corner role of an app-owned box ([ui/presentation](../ui/presentation.md)) |
-| Button variant | contract `buttonVariant`; `BUTTON_VENDOR_VARIANT` in `src/core/leaf/Button/index.tsx` | `variant`: primary, border (default), danger or neutral |
+| Button variant | contract `buttonVariant`; `BUTTON_VENDOR_VARIANT` in `src/core/leaf/Button/index.tsx` | `variant`: primary, border (default) or danger |
 | Placement, bar control size | the composing Grammar component | nothing |
 | Field, Tabs and Select look | the surface they stand on, read from context | nothing |
 | Surface nesting | none: a surface never stands inside another, refused by the types, lint and a development throw | nothing |

@@ -15,14 +15,11 @@ import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
  *   - `primary`: solid, the ONE main action of a card or region (the CTA; at most one per region, law `DNA-COMMON-ONE-PRIMARY-PER-REGION`, and lint `single-commit-per-render` counts it);
  *   - `border`: an outline, every secondary action (the default; a retry, a cancel, a row action, a head action);
  *   - `danger`: a destructive action (delete, disconnect, stop for good);
- *   - `neutral` (0.64.22, the owner's Studio rule of 2026-11-30: "Chốt" is the only crimson, the card's "Chạy" is dark): SOLID in the ink, the
- *     foreground filled and the background as words (so it inverts in dark mode), for the second-most-important action of a card or sheet when the
- *     view's one crimson `primary` already stands elsewhere. Still one crimson per view; at most one `neutral` per card or sheet (held by review).
  *
  * Grammar maps them onto the vendor (HeroUI v3 `buttonVariants`) internally: primary is `primary`, border is `outline`, danger is `danger`.
  * There is no quiet, ghost, tertiary, secondary or soft-danger look. A text link is a `Link`, never a Button.
  */
-export type ButtonVariant = "primary" | "border" | "danger" | "neutral"
+export type ButtonVariant = "primary" | "border" | "danger"
 export type ButtonSize = "sm" | "md" | "lg"
 export type ButtonType = "button" | "submit" | "reset"
 export type ButtonWidth = "content" | "fill" | "fill-narrow" | "wrap"
@@ -30,8 +27,7 @@ export type ButtonWidth = "content" | "fill" | "fill-narrow" | "wrap"
 export type ButtonTone = "accent" | "info" | "success" | "warning"
 
 /** The vendor variant each look draws with. */
-/** `neutral` draws on the vendor's solid `primary` box, painted the ink pair by `.starci-core-button[data-grammar-variant="neutral"]`. */
-export const BUTTON_VENDOR_VARIANT = Object.freeze({ primary: "primary", border: "outline", danger: "danger", neutral: "primary" } as const satisfies Record<ButtonVariant, string>)
+export const BUTTON_VENDOR_VARIANT = Object.freeze({ primary: "primary", border: "outline", danger: "danger" } as const satisfies Record<ButtonVariant, string>)
 
 /** The look of a Button: `border` by default. `tone` colours a `primary` only; it is not a fourth look. */
 export type ButtonLook =
@@ -44,7 +40,7 @@ export type ButtonLook =
         readonly tone?: ButtonTone
     }
     | {
-        /** `border` (default): an outline, any secondary action. `danger`: a destructive action. `neutral`: the solid ink action beside a crimson primary elsewhere. A computed look takes this branch, untoned. */
+        /** `border` (default): an outline, any secondary action. `danger`: a destructive action. A computed look takes this branch, untoned. */
         readonly variant?: ButtonVariant
         readonly tone?: never
     }

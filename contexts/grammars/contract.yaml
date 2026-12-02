@@ -77,10 +77,10 @@ dna:
 
 buttonVariant:
   owner: common
-  # One prop, four looks (danger, border, primary, and the neutral solid beside a primary elsewhere); no intent, step or placement.
-  variants: [primary, border, danger, neutral]
+  # One prop, three looks (danger, border, primary); no intent, step, placement or solid-ink look.
+  variants: [primary, border, danger]
   default: border
-  vendor: { primary: primary, border: outline, danger: danger, neutral: primary }   # ../vendor/parity.yaml roles.button
+  vendor: { primary: primary, border: outline, danger: danger }   # ../vendor/parity.yaml roles.button
   tone: { of: primary, values: [accent, info, success, warning] }  # the colour of a primary, never a fourth look
 
 sizes:
@@ -130,7 +130,7 @@ roles:
     vendorParity: [button, link, spinner]
     slots: [label, startContent, startBrand, endContent, disabledReason, "SocialSignIn: providers, dividerLabel, pendingId, pendingLabel, isDisabled, onChoose (a border fill Button per provider with its logo, then the divider)", "isPending: initiating Button or IconButton busy state", "isLoading: unresolved inert geometry"]
     variants:
-      variant: { values: [primary, border, danger, neutral], default: border, chosenBy: app from button.choose.variant }
+      variant: { values: [primary, border, danger], default: border, chosenBy: app from button.choose.variant }
       tone: { values: [accent, info, success, warning], of: primary, chosenBy: app (a solid primary in a tone's colour; an Alert's buttons take the banner's tint instead, DNA-COMMON-ALERT-ACTION-IN-TONE) }
       width: { values: [content, fill], chosenBy: app }
       kind: { values: [command (onPress), destination (href)], chosenBy: app }
