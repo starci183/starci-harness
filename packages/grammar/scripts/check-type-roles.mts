@@ -36,7 +36,7 @@ const PINS: readonly { readonly selector: string; readonly holds: readonly strin
     { selector: ".starci-core-sublabel", holds: ["font-size: var(--grammar-text-xs)", "font-weight: var(--grammar-weight-medium)", "color: var(--muted)"] },
     { selector: ".starci-core-page-container", holds: ["margin-inline: auto"] },
     { selector: ".starci-core-surface", holds: ["border: 1px solid var(--border)"] },
-    { selector: ".starci-core-section-list", holds: ["--starci-core-row-inset: var(--grammar-row-gap) var(--grammar-row-inset-inline)"] },
+    { selector: ".starci-core-section-list", holds: ["--starci-core-row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline)"] },
     { selector: ".starci-core-data-table", holds: ["border: 0", "border-radius: 0", "background: transparent", "box-shadow: none"] },
     { selector: ".starci-core-data-table .table__column", holds: ["border-block-end: var(--grammar-seam-width) solid var(--border)"] },
     { selector: ".starci-core-data-table .table__row .table__cell", holds: ["border-block-end: var(--grammar-seam-width) solid var(--separator)"] },
