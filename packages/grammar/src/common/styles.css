@@ -4172,6 +4172,26 @@
         flex: 1 0 auto;
     }
 
+    /*
+     * 0.64.49 (owner 2026-12-02, a long note that would not scroll): a stack that holds a growing section (`PaneSection grow`) is bound to the pane's
+     * height, so that section takes the room left between the fixed bands (a pane's tab row, its footer) and its own scroll region scrolls. Unbound,
+     * the stack grew to its content, the growing section never overflowed, and its `overscroll-behavior: contain` kept the wheel from the pane body.
+     */
+    .starci-core-pane-body > .starci-core-pane-stack:has(> .starci-core-pane-section[data-grammar-pane-section-grow="true"]) {
+        min-height: 0;
+        flex: 1 1 0%;
+    }
+
+    .starci-core-pane-stack:has(> .starci-core-pane-section[data-grammar-pane-section-grow="true"]) > .starci-core-pane-section:not([data-grammar-pane-section-grow="true"]) {
+        flex: none;
+    }
+
+    /* A growing section that does not scroll itself hands its room to its one child (a part with its own scroller, a SidePanel): the child fills it and scrolls inside. */
+    .starci-core-pane-section[data-grammar-pane-section-grow="true"]:not([data-grammar-pane-section-scroll="true"]) > :only-child {
+        min-height: 0;
+        flex: 1 1 0%;
+    }
+
     .starci-core-pane[data-grammar-pane-footer="true"] > .starci-core-pane-scroll {
         min-height: 0;
         flex: 1 1 0%;
