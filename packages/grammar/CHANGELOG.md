@@ -2,7 +2,9 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.64.53 - 2026-12-03
+## 0.64.54 - 2026-12-03
+
+One release for the three dev changes built as 0.64.53 (the KnowledgeGraph real-size fit, the `link` look and its tight-spot rule, the tile status line); 0.64.53 is never published.
 
 - Changed (`KnowledgeGraph`, owner 2026-12-03 "too small"): the fit never zooms below 90% (70% for the `compact` local graph), so note cards and record chips stay at real size (titles 13 to 14px on screen). A graph larger than the pane at that zoom is centred on the current note (`isCurrent`), else on its middle, and the rest is panned to; the fit button does the same. Story `Vault/Knowledge graph (0.64.46)` `Full`.
 - Changed (the `link` look, owner corrections 2026-12-02/03): `variant="link"` paints NOTHING in any state: no background, no border, no shadow, no hover tint. Its content (glyph, label) is clear at rest (opacity 1, the foreground ink) and dims to 0.6 on hover and while pressed (`--grammar-link-dim`); the cursor is a pointer; keyboard focus keeps the focus ring; selected (`isActive`, `aria-pressed`, the SidePanel's current tab) is the accent ink at 1; disabled is the content at 0.3 (`--grammar-link-disabled`), the box never fading. The 40 box is unchanged. The SidePanel tabs and `RowMore` follow.
