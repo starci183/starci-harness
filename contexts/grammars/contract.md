@@ -82,8 +82,8 @@ Common tokens (`--grammar-text-*`); a grammar may repaint a face but not move a 
 
 A Button has four looks, one prop: `variant` is `primary`
 (solid, the ONE main action of a card or region), `border` (an outline, every secondary action; the default), `danger` (a destructive action:
-delete, disconnect, stop for good, at its entry and at its confirm) or `link` (no plate, muted ink, accent while pressed or active: an icon-only
-action or a secondary action beside a primary; 0.64.51, the vendor `ghost` repainted). There is no intent, step, placement, tertiary, secondary, flat, solid-ink or
+delete, disconnect, stop for good, at its entry and at its confirm) or `link` (paints nothing, content dims on hover, accent when selected: only a
+button in a tight spot, ui/composition.md CTA-6; 0.64.51, the vendor `ghost` repainted). There is no intent, step, placement, tertiary, secondary, flat, solid-ink or
 soft-danger look, and the look never depends on where the Button sits. Common maps the looks onto the vendor: primary is HeroUI `primary`,
 border is `outline`, danger is `danger`, link is `ghost` (`BUTTON_VENDOR_VARIANT`, `src/core/leaf/Button/index.tsx`; the table is in the package's
 `docs/button-variant-props.md`). `tone` (`accent`, `info`, `success`, `warning`) is only the colour of a `primary`, never a fourth look: a toned

@@ -11,7 +11,7 @@ import type { NoChildren } from "../../tier.js"
 /**
  * The plate an icon-only action wears is one of the Button's four looks (owner, 2026-11-22; `link` 2026-12-02 "icon as link"), from `variant`:
  * `border` (the default) the outline plate, for an icon action that stands as a control (a close, a glyph action beside a card title, a toolbar);
- * `link` no plate, muted ink, the hover tint and the focus ring, accent ink while pressed or `isActive` (a row's "...", an explorer head's upload);
+ * `link` paints nothing (clear at rest, dimmed on hover, accent when `isActive`), only in a tight spot (a row's "...", an explorer head's upload, attach in a composer);
  * `primary` the solid accent plate (one per view); `danger` the destructive one. With neither `source` nor `glyph` it draws the close glyph.
  */
 type IconButtonGlyph =

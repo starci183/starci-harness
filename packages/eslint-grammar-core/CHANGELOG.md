@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.6 - 2026-12-03
+
+- Added (owner 2026-12-03, with @starci/grammar 0.64.53): `starci-grammar/link-placement` (`FE_LINK_PLACEMENT`, law LINK-PLACEMENT), a hint in the counting cohort at warn. It reports a Grammar `Button` or `IconButton` with a literal `variant="link"` in a `PageHeader` `actions`, the `actions` of a `Page` `header`, or a `Dialog`, `Drawer` or `AlertDialog` `footer`: `link` is only for a button in a tight spot. Docs `docs/link-placement.md`.
+
 ## 0.64.5 - 2026-12-02
 
 - Added (owner 2026-12-02 "button cũng thế, k có button nhỏ hơn", with @starci/grammar 0.64.49): `starci-grammar/one-control-size` (`FE_ONE_CONTROL_SIZE`, law ONE-CONTROL-SIZE), in the counting cohort at warn. It reports a literal `size="sm"` or `"xs"` on a Grammar `Button`, `IconButton`, `Input`, `Select`, `ComboBox`, `SearchField` or `NumberField`, and its fix removes the attribute (the deprecated small step renders as the one control size, 40). Blocking once both apps have dropped it and its `COUNTING` entry is deleted; docs `docs/one-control-size.md`.

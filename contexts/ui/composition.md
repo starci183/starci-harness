@@ -85,10 +85,14 @@ An owner that publishes no pending prop is a grammar gap, not an app substitute.
 ### CTA-6 Four looks
 A Button has four looks, one prop: `variant` is `primary`
 (solid, the one main action of the card or region), `border` (an outline, every other action; the default), `danger` (a destructive action) or
-`link` (no plate, muted ink: an icon-only action, or a secondary action beside a primary that should recede; 0.64.51).
+`link` (paints nothing; 0.64.51). `link` is ONLY for a button in a TIGHT spot (owner 2026-12-03): a per-row or per-cell action repeated down a
+list or table, an action in a narrow frame head (explorer head, side panel tab strip, pane head), an action inside another control (attach, mic in
+an input or the composer), one of several same-kind icon actions side by side. Page header actions, dialog and form footers, an empty state's call
+to action and a single row action a person must take now ("Sửa" on a broken account) are `border` or `primary`. At most one primary per view,
+text navigation stays a `Link`, every button is 40 tall with the hand cursor on hover (lint `starci-grammar/link-placement` warns on a misplaced `link`).
 The app picks the look from the spec's facts by the decision table `button.choose.variant`
 ([components/button.md](components/button.md#choose)): the press destroys something, it is `danger`; it is the region's one next step, it is
-`primary`; an icon-only action with no plate, or a secondary beside a primary that should recede, is `link`; anything else is `border`. There is no intent, step, placement, tertiary, secondary or soft-danger look, and the look never
+`primary`; a button in a tight spot (a repeated row or cell action, a narrow frame head, inside another control, one of several same-kind icon actions) is `link`; anything else is `border`. There is no intent, step, placement, tertiary, secondary or soft-danger look, and the look never
 depends on where the Button sits ([../grammars/contract.md](../grammars/contract.md#button-variant)).
 
 ### CTA-1 One primary per view

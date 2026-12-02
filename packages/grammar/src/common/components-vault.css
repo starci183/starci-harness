@@ -174,7 +174,7 @@
     }
 
     /* The side panel's tabs (0.64.46; the link look since 0.64.51, owner 2026-12-02 "icon as link"): 40 round glyph actions (the one control size), no
-       plate, muted ink, the hover tint, the focus ring, the current one in the accent ink; the strip is as tall as the head row of NoteTabs beside it. */
+       plate or tint in any state, clear at rest and dimmed on hover, the focus ring, the current one in the accent ink; the strip is as tall as the head row of NoteTabs beside it. */
     .starci-core-side-panel-tab {
         inline-size: var(--starci-core-control-min-size);
         block-size: var(--starci-core-control-min-size);

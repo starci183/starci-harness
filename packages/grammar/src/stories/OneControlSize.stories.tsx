@@ -138,8 +138,10 @@ export const RowsThatHoldAControl: Story = {
 }
 
 /**
- * THE FOUR LOOKS (0.64.51, owner 2026-12-02 "icon as link"): `primary`, `border`, `danger` and `link` side by side at the one 40 box, as a Button and as an
- * IconButton; `link` again active (accent ink) and as the row "..." (`RowMore`). Hover, focus and press show the link look's tint, ring and accent ink.
+ * THE FOUR LOOKS (0.64.51; corrected 0.64.53): `primary`, `border`, `danger` and `link` side by side at the one 40 box, as a Button and as an IconButton;
+ * `link` paints nothing in any state: clear at rest, its content 0.6 on hover and press, the accent ink when active, 0.3 when disabled, the focus ring kept.
+ * Then WHERE `link` goes (owner 2026-12-03, only a TIGHT spot) beside where it never goes (page header actions, a dialog footer, an empty state's call,
+ * a row action a person must take now: `border` or `primary`).
  */
 export const FourLooksAtForty: Story = {
     parameters: { grammar: { catalog: true } },
@@ -161,7 +163,27 @@ export const FourLooksAtForty: Story = {
                         <G.IconButton variant="danger" glyph="close" label="Gỡ" />
                         <G.IconButton variant="link" glyph="upload" label="Tải lên" />
                         <G.IconButton variant="link" source={SettingsGlyph} label="Cài đặt" isActive />
+                        <G.IconButton variant="link" glyph="pencil" label="Sửa" isDisabled />
                         <RowMore label="Thêm thao tác" />
+                    </Row>
+                </State>
+                <State label="link, a tight spot: a row's ..., an explorer head, inside the composer, same-kind icon actions side by side" direction="column">
+                    <div data-story-link-placement="tight" style={{ display: "grid", gap: "0.75rem", inlineSize: "min(100%, 32rem)" }}>
+                        <G.Section kind="list" title="Tệp" items={[{ id: "a", title: "Bảng giá.md", menu: { label: "Thêm thao tác: Bảng giá.md", entries: [{ id: "rename", label: "Đổi tên" }] } }]} empty={null} />
+                        <Row name="explorer-head">
+                            <G.Text role="label.item">Kho kiến thức</G.Text>
+                            <G.IconButton variant="link" glyph="upload" label="Tải lên" />
+                            <G.IconButton variant="link" glyph="plus" label="Ghi chú mới" />
+                        </Row>
+                        <G.Textarea id="link-composer" name="message" label="Tin nhắn" isLabelHidden placeholder="Nhập tin nhắn" startAction={{ glyph: "attach", label: "Đính kèm", onPress: noop }} />
+                    </div>
+                </State>
+                <State label="border or primary, an open spot: page header actions, a dialog footer, an empty state's call, a row action to take now" direction="column">
+                    <Row name="open-spots">
+                        <G.Button variant="border" onPress={noop}>Nhập tài liệu</G.Button>
+                        <G.Button variant="border" onPress={noop}>Huỷ</G.Button>
+                        <G.Button variant="primary" onPress={noop}>Lưu</G.Button>
+                        <G.Button variant="border" onPress={noop}>Sửa</G.Button>
                     </Row>
                 </State>
             </Matrix>

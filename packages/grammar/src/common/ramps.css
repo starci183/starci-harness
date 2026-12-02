@@ -208,6 +208,9 @@
 
         /* OPACITY. A disabled part is HeroUI's `--disabled-opacity`; these are the other three steps a part uses. */
         --grammar-opacity-hover: 0.7;
+        /* The link look's content (0.64.53, owner 2026-12-03): clear at rest, dimmed on hover and press, faint when disabled. */
+        --grammar-link-dim: 0.6;
+        --grammar-link-disabled: 0.3;
         --grammar-opacity-secondary: 0.8;
         --grammar-opacity-dimmed: 0.2;
         /* A skipped step of a run and an edge the run did not take. */

@@ -17,6 +17,7 @@ import { rules as grammarBoundaryRules } from "./grammar-boundary.ts"
 import { rules as iconRules } from "./icon.ts"
 import { rules as layoutTwoAxisRules } from "./layout-two-axis.ts"
 import { rules as linkLookRules } from "./link-look.ts"
+import { rules as linkPlacementRules } from "./link-placement.ts"
 import { rules as mascotRules } from "./mascot.ts"
 import { rules as mediaRules } from "./media.ts"
 import { rules as menuEntriesRules } from "./menu-entries.ts"
@@ -88,6 +89,7 @@ const DECLARED: readonly { readonly law: string; readonly rules: Readonly<Record
   { law: "icon", rules: iconRules },
   { law: "layout-two-axis", rules: layoutTwoAxisRules },
   { law: "link-look", rules: linkLookRules },
+  { law: "link-placement", rules: linkPlacementRules },
   { law: "mascot", rules: mascotRules },
   { law: "media", rules: mediaRules },
   { law: "menu-entries", rules: menuEntriesRules },
@@ -147,6 +149,7 @@ export const rules: Readonly<Record<string, Rule.RuleModule>> = Object.fromEntri
 export const COUNTING: Readonly<Record<string, { readonly law: string; readonly until: string }>> = Object.freeze({
   "starci-grammar/no-raw-type-size": { law: "TYPE-ROLES", until: "both apps have moved their raw type sizes onto the type roles" },
   "starci-grammar/no-raw-spacing-style": { law: "SPACING-ROLES", until: "both apps have moved their raw style spacing onto the spacing roles" },
+  "starci-grammar/link-placement": { law: "LINK-PLACEMENT", until: "the owner makes the tight-spot rule blocking (owner 2026-12-03 asked for a hint at warn)" },
   "starci-grammar/one-control-size": { law: "ONE-CONTROL-SIZE", until: "both apps have dropped size=\"sm\" from their Buttons, IconButtons and fields (the rule's fix does it)" },
 })
 

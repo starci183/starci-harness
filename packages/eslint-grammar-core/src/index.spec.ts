@@ -141,11 +141,12 @@ test("only core and offset-pop are families; any other id, starci and starci-cor
   }
 })
 
-test("the counting cohort is closed: the type-roles, spacing-roles and one-control-size rules alone run at warn, each until its entry is deleted", () => {
-  assert.deepEqual(Object.keys(COUNTING), ["starci-grammar/no-raw-type-size", "starci-grammar/no-raw-spacing-style", "starci-grammar/one-control-size"])
+test("the counting cohort is closed: the type-roles, spacing-roles, link-placement and one-control-size rules alone run at warn, each until its entry is deleted", () => {
+  assert.deepEqual(Object.keys(COUNTING), ["starci-grammar/no-raw-type-size", "starci-grammar/no-raw-spacing-style", "starci-grammar/link-placement", "starci-grammar/one-control-size"])
   assert.deepEqual(COUNTING["starci-grammar/no-raw-type-size"]?.law, "TYPE-ROLES")
   assert.deepEqual(COUNTING["starci-grammar/no-raw-spacing-style"]?.law, "SPACING-ROLES")
   assert.deepEqual(COUNTING["starci-grammar/one-control-size"]?.law, "ONE-CONTROL-SIZE")
+  assert.deepEqual(COUNTING["starci-grammar/link-placement"]?.law, "LINK-PLACEMENT")
   const loose = Object.entries(recommended).filter(([, level]) => level !== "error").map(([name]) => name)
   assert.deepEqual(loose.toSorted(), Object.keys(COUNTING).toSorted())
 })

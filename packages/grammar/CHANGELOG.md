@@ -4,6 +4,10 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.53 - 2026-12-03
 
+- Changed (the `link` look, owner corrections 2026-12-02/03): `variant="link"` paints NOTHING in any state: no background, no border, no shadow, no hover tint. Its content (glyph, label) is clear at rest (opacity 1, the foreground ink) and dims to 0.6 on hover and while pressed (`--grammar-link-dim`); the cursor is a pointer; keyboard focus keeps the focus ring; selected (`isActive`, `aria-pressed`, the SidePanel's current tab) is the accent ink at 1; disabled is the content at 0.3 (`--grammar-link-disabled`), the box never fading. The 40 box is unchanged. The SidePanel tabs and `RowMore` follow.
+- Rule (owner 2026-12-03): `link` is ONLY for a button in a TIGHT spot: a per-row or per-cell action repeated down a list or table, an action in a narrow frame head (explorer head, side panel tab strip, pane head), an action inside another control (attach, mic in an input or the composer), one of several same-kind icon actions side by side. Page header actions, dialog and form footers, an empty state's call to action and a single row action a person must take now are `border` or `primary`. Lint `starci-grammar/link-placement` (@starci/eslint-grammar-core 0.64.6) warns on `link` in a page header's actions or a dialog, drawer or alert footer.
+- Changed: the Textarea composer's start action (attach) is `link` (inside another control).
+- Docs: the Button doc comment, docs/button-variant-props.md, contexts ui/components/button.md (`button.choose.variant` row `link`), ui/composition.md CTA-6, grammars contract.md, text-field.md. Story `Leaves/One control size` `FourLooksAtForty` gains the disabled link and the tight and open spots side by side.
 - Changed (look bug, owner 2026-12-03: the Kết nối tiles cut "Meta (..." and "Zalo O..."): a tile's `status` stands on its OWN line under the name, not beside it: a tone dot and muted words (`StatusDotMark` and a muted label, no chip), one line, truncating. The name takes the full width of the tile and truncates only when truly longer. A byline and the badges move one line down under the status.
 
 ## 0.64.52 - 2026-12-02
