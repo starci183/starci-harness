@@ -77,15 +77,18 @@
         object-fit: cover;
     }
 
-    /* A logo (Avatar kind="logo"): a white surface in both themes, a hairline edge, the logo fitted whole inside, an eighth of the size in from the edge. */
+    /*
+     * A logo (Avatar kind="logo", owner 2026-12-02): the plain image, fitted whole in the avatar's box. No plate, no border, no ring and no inset around it:
+     * a brand's logo keeps the shape and ground its owner drew (identity-mark.md "A brand logo is the plain image").
+     */
     .starci-core-avatar[data-grammar-avatar-kind="logo"] {
-        background: var(--grammar-logo-surface);
-        box-shadow: inset 0 0 0 var(--grammar-hairline) var(--border);
+        background: transparent;
+        box-shadow: none;
     }
 
     .starci-core-avatar[data-grammar-avatar-kind="logo"] img {
         box-sizing: border-box;
-        padding: 12.5%;
+        padding: 0;
         object-fit: contain;
     }
 

@@ -18,8 +18,8 @@
         --starci-core-overlay-soft-foreground: var(--default-soft-foreground);
     }
 
-    /* informative is NEUTRAL on a toast and an alert dialog, as on an Alert: the default soft pair, the mark in --muted; an app that writes the optional --informative tokens keeps its own. */
-    :is(.starci-core-toast, .starci-core-alert-dialog)[data-grammar-tone="informative"] {
+    /* informative on an alert dialog is the info tone (blue), as on an Alert, never the accent; an app that writes the optional --informative tokens keeps its own. An info toast is the white surface (below). */
+    .starci-core-alert-dialog[data-grammar-tone="informative"] {
         --starci-core-overlay-tone: var(--informative, var(--info));
         --starci-core-overlay-soft: var(--informative-soft, var(--info-soft));
         --starci-core-overlay-soft-foreground: var(--informative-soft-foreground, var(--info-soft-foreground));
@@ -577,6 +577,13 @@
     }
 
     /* ---------------------------------------------------------------- toaster + toast */
+    /*
+     * One toast look for Toaster, ToastStack and stackToast. Four kinds: an error, a success and a warning stand on their tone's soft pair (ground
+     * `--<tone>-soft`, words and mark `--<tone>-soft-foreground`, the border a 24% film of that ink); an info toast (informative, neutral,
+     * unavailable, pending) is the white surface with the hairline border and the muted mark. The mark is the bare 24px Heroicon, never a dot.
+     * Title 14/20 at 500, one description line 14/20 at 400 cut with an ellipsis, at most one bordered action on white, the close button.
+     * At most three toasts, newest nearest the edge; the rest are one "+N" row. Bottom end on a desktop; the full-width bottom band on a phone.
+     */
     .starci-core-toaster {
         position: fixed;
         z-index: var(--z-index-toast);
@@ -616,7 +623,7 @@
         list-style: none;
     }
 
-    /* Newest toast (first in the queue) sits nearest the screen edge. */
+    /* Newest toast (first in the queue) sits nearest the screen edge: at the bottom of a bottom stack, the "+N" row on top. */
     .starci-core-toaster:is([data-placement="bottom-start"], [data-placement="bottom"], [data-placement="bottom-end"]) > .starci-core-toaster-list {
         flex-direction: column-reverse;
     }
@@ -625,10 +632,24 @@
         pointer-events: auto;
     }
 
+    /* The collapsed toasts: one quiet row, the app's words ("+2 thông báo"), at the far end of the stack. */
+    .starci-core-toaster-more {
+        align-self: center;
+        padding: var(--grammar-identity-gap) var(--grammar-inset);
+        border: 1px solid var(--border);
+        border-radius: var(--grammar-radius-pill);
+        background: var(--surface);
+        color: var(--muted);
+        font-size: var(--grammar-text-sm);
+        line-height: var(--grammar-leading-snug);
+        box-shadow: var(--surface-shadow);
+    }
+
     .starci-core-toast {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto auto;
-        align-items: start;
+        align-items: center;
+        border: 1px solid var(--border);
         border-radius: var(--starci-core-surface-radius);
         background: var(--surface);
         color: var(--surface-foreground);
@@ -636,59 +657,67 @@
         animation: starci-core-overlay-rise var(--starci-core-motion-duration) var(--starci-core-motion-easing);
     }
 
-    .starci-core-toast-indicator {
-        display: inline-flex;
-        margin-block-start: var(--grammar-identity-gap);
-        color: var(--starci-core-overlay-tone);
+    /* A result toast: the tone's soft pair with the tone's border step (`--<tone>-border`, common/tones-border.css, the one tone-edge derivation). */
+    .starci-core-toast[data-grammar-toast-ground="soft"][data-grammar-tone="negative"] { --starci-core-toast-edge: var(--danger-border); }
+    .starci-core-toast[data-grammar-toast-ground="soft"][data-grammar-tone="affirmative"] { --starci-core-toast-edge: var(--success-border); }
+    .starci-core-toast[data-grammar-toast-ground="soft"][data-grammar-tone="cautionary"] { --starci-core-toast-edge: var(--warning-border); }
+
+    .starci-core-toast[data-grammar-toast-ground="soft"] {
+        border-color: var(--starci-core-toast-edge, var(--border));
+        background: var(--starci-core-overlay-soft);
+        color: var(--starci-core-overlay-soft-foreground);
     }
 
-    .starci-core-toast-indicator[data-grammar-toast-indicator] {
-        width: 0.625rem;
-        height: 0.625rem;
-        margin-block-start: var(--grammar-identity-gap);
-        border-radius: var(--grammar-radius-pill);
-        background: var(--starci-core-overlay-tone);
+    /* The mark: the bare 24px glyph (or pending's 24px spinner); a result's in its soft foreground, an info toast's muted. */
+    .starci-core-toast-indicator {
+        display: inline-flex;
+        color: var(--muted);
+    }
+
+    .starci-core-toast[data-grammar-toast-ground="soft"] .starci-core-toast-indicator {
+        color: var(--starci-core-overlay-soft-foreground);
+    }
+
+    .starci-core-toast-glyph {
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+        flex: none;
     }
 
     .starci-core-toast-copy {
         display: flex;
         min-width: 0;
         flex-direction: column;
-        gap: var(--grammar-identity-gap);
-        align-self: center;
     }
 
     .starci-core-toast-title {
         margin: 0;
         font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-semibold);
+        font-weight: var(--grammar-weight-medium);
         line-height: var(--grammar-leading-snug);
         overflow-wrap: anywhere;
     }
 
+    /* One line: the reason or the next step, cut with an ellipsis. */
     .starci-core-toast-description {
+        overflow: hidden;
         margin: 0;
         color: var(--muted);
-        font-size: var(--grammar-text-sm);
-        line-height: var(--grammar-leading-snug);
-    }
-
-    .starci-core-toast-action {
-        align-self: center;
-    }
-
-    /* HeroUI's Toast, drawn by ToastStack (the region may sit outside the stack's own element): the title is the foreground at 14 / 500 in every variant and the description is 12 muted; the status icon keeps the variant's colour. */
-    .toast .toast__title {
-        color: var(--foreground);
         font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-medium);
+        font-weight: var(--grammar-weight-regular);
         line-height: var(--grammar-leading-snug);
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
-    .toast .toast__description {
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        line-height: var(--grammar-leading-snug);
+    .starci-core-toast[data-grammar-toast-ground="soft"] .starci-core-toast-description {
+        color: var(--starci-core-overlay-soft-foreground);
+    }
+
+    /* The one action is the bordered button on white, on every ground. */
+    .starci-core-toast-action .starci-core-button {
+        background: var(--surface);
+        color: var(--surface-foreground);
     }
 
     @media (max-width: 40rem) {
@@ -1319,8 +1348,7 @@
             color: HighlightText;
         }
 
-        .starci-core-meter-fill,
-        .starci-core-toast-indicator[data-grammar-toast-indicator] {
+        .starci-core-meter-fill {
             forced-color-adjust: none;
             background: CanvasText;
         }

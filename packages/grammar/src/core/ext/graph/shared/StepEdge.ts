@@ -61,6 +61,30 @@ export const roundedPath = (given: readonly Point[], radius: number): string => 
     return `${path}L${String(last[0])} ${String(last[1])}`
 }
 
+/**
+ * The point of a route nearest to `at` (each segment's closest point, the nearest of them): a step graph's edge words are centred there, on the line, so
+ * the pill ELK reserved room for beside the edge moves onto the edge it names (owner 2026-12-02, decision 3).
+ */
+export const nearestOnRoute = (points: readonly Point[], at: Point): Point => {
+    let best: Point = points[0] ?? at
+    let bestDistance = Number.POSITIVE_INFINITY
+    points.slice(1).forEach((to, index) => {
+        const from = points[index]
+        if (from === undefined) return
+        const dx = to[0] - from[0]
+        const dy = to[1] - from[1]
+        const span = dx * dx + dy * dy
+        const t = span === 0 ? 0 : Math.max(0, Math.min(1, ((at[0] - from[0]) * dx + (at[1] - from[1]) * dy) / span))
+        const point: Point = [from[0] + dx * t, from[1] + dy * t]
+        const distance = Math.hypot(point[0] - at[0], point[1] - at[1])
+        if (distance < bestDistance) {
+            best = point
+            bestDistance = distance
+        }
+    })
+    return best
+}
+
 /** The route of a back edge: out of its source, round the outside of both ends, into its target, and the middle of its far run for the pill. */
 export const backRoute = (sx: number, sy: number, tx: number, ty: number, vertical: boolean): { readonly points: readonly Point[]; readonly middle: Point } => {
     if (vertical) {
@@ -79,7 +103,8 @@ export const backRoute = (sx: number, sy: number, tx: number, ty: number, vertic
 
 /**
  * The one edge of the graphs: an orthogonal line with rounded corners (a `back` edge runs round the outside of both its ends), a dot where it leaves
- * its source, the arrowhead at its target and, when it has words, a pill on the line. It has no wider invisible hit area: an edge is not pressed.
+ * its source, the arrowhead at its target and, when it has words, a pill: in the box the layout placed beside the line, or, in a step graph
+ * (`data.onLine`), a small bordered pill centred ON the line at the route point nearest that box. It has no wider invisible hit area: an edge is not pressed.
  */
 export const StepEdge = ({ id, source, target, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data }: EdgeProps<Edge<StepEdgeData>>): ReactElement => {
     const given = data?.route
@@ -110,7 +135,15 @@ export const StepEdge = ({ id, source, target, sourceX, sourceY, targetX, target
               : [roundedPath(back.points, CORNER), back.middle[0], back.middle[1]]
     const box = given?.label
     const pill = data?.pill
-    const place = box === undefined ? { transform: `translate(-50%, -50%) translate(${String(labelX)}px, ${String(labelY)}px)` } : { transform: `translate(${String(box.x)}px, ${String(box.y)}px)`, inlineSize: box.width, blockSize: box.height }
+    // A step graph's words sit ON the line: centred on the route point nearest the box ELK reserved, sized by their own words.
+    const onLine = data?.onLine === true && given !== undefined && box !== undefined
+    const centre = onLine ? nearestOnRoute(given.points, [box.x + box.width / 2, box.y + box.height / 2]) : undefined
+    const place =
+        centre !== undefined
+            ? { transform: `translate(-50%, -50%) translate(${String(centre[0])}px, ${String(centre[1])}px)` }
+            : box === undefined
+              ? { transform: `translate(-50%, -50%) translate(${String(labelX)}px, ${String(labelY)}px)` }
+              : { transform: `translate(${String(box.x)}px, ${String(box.y)}px)`, inlineSize: box.width, blockSize: box.height }
     return h(
         "g",
         { "data-edge-source": source, "data-edge-target": target },
@@ -130,7 +163,7 @@ export const StepEdge = ({ id, source, target, sourceX, sourceY, targetX, target
                   EdgeLabelRenderer,
                   null,
                   // The words of an edge are the core's Badge, in the tone of the way the run went, on the surface so no line runs through them.
-                  h("span", { className: "starci-graph-edge-pill", "data-style": data?.style, "data-edge": id, "data-dimmed": data?.dimmed === true ? "true" : undefined, style: place }, h(Badge, { tone: data?.pillTone ?? PILL_TONE[data?.style ?? "default"] ?? "neutral", ...(data?.mark === undefined ? {} : { startContent: h(Icon, { source: data.mark === "loop" ? HeroArrowPath : HeroCheck, usage: "text" }) }) }, pill)),
+                  h("span", { className: "starci-graph-edge-pill", "data-on-line": onLine ? "true" : undefined, "data-style": data?.style, "data-edge": id, "data-dimmed": data?.dimmed === true ? "true" : undefined, style: place }, h(Badge, { tone: data?.pillTone ?? PILL_TONE[data?.style ?? "default"] ?? "neutral", ...(data?.mark === undefined ? {} : { startContent: h(Icon, { source: data.mark === "loop" ? HeroArrowPath : HeroCheck, usage: "text" }) }) }, pill)),
               ),
     )
 }

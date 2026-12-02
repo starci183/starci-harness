@@ -263,9 +263,10 @@
 
     .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step:not(:last-child)::after {
         position: absolute;
-        inset-block-start: calc(1.5rem - 1px);
-        inset-inline-start: calc(50% + 1.75rem);
-        inset-inline-end: calc(-50% + 1.75rem);
+        /* Aimed at the 20 marker's centre: the body's 4 padding plus half the tile down, half the tile plus the inline gap off each side. */
+        inset-block-start: calc(var(--grammar-identity-gap) + var(--grammar-tile-item-size) / 2 - 1px);
+        inset-inline-start: calc(50% + var(--grammar-tile-item-size) / 2 + var(--grammar-inline-gap));
+        inset-inline-end: calc(-50% + var(--grammar-tile-item-size) / 2 + var(--grammar-inline-gap));
         block-size: 2px;
         border-radius: var(--grammar-radius-pill);
         background: var(--border);
@@ -318,14 +319,14 @@
     }
 
     /*
-     * The marker (0.55.0, the status-mark rule, case 1 "how far along is it?"): the round 40px status tile, its plate tone the step's state and its
-     * glyph the STATUS (check complete, x error, pause paused, dashed circle upcoming); the current step, the reader's own, is its number on the
-     * accent plate. It replaces the 0.36.0 outline rings. The step's label names the step.
+     * The marker (the status-mark rule, case 1 "how far along is it?"; owner 2026-12-02, a number is always 20): the round 20 item tile. The current step,
+     * the reader's own, is its number on the info soft plate; complete the bare check on success soft; error the bare x on danger soft; paused the empty
+     * outline circle; upcoming its number inside the outline circle, no plate. The step's label names the step.
      */
     .starci-core-step-marker {
         display: inline-flex;
-        width: 2.5rem;
-        height: 2.5rem;
+        width: var(--grammar-tile-item-size);
+        height: var(--grammar-tile-item-size);
         flex: 0 0 auto;
         align-items: center;
         justify-content: center;
@@ -335,8 +336,8 @@
         font-variant-numeric: tabular-nums;
     }
 
-    /* The copy's first line meets the tile's centre: the 24px label line, 8px down in the 40px marker. */
-    .starci-core-stepper[data-grammar-stepper-orientation="vertical"] .starci-core-step-copy { padding-block-start: var(--grammar-inline-gap); }
+    /* The 20 marker meets the centre of the copy's first line (the 24 label line). */
+    .starci-core-stepper[data-grammar-stepper-orientation="vertical"]:not([data-grammar-stepper-size="dense"]) .starci-core-step-marker { margin-block-start: calc((var(--grammar-leading-md) - var(--grammar-tile-item-size)) / 2); }
 
     /* Dense (a list row): a 20px marker, 12px type, no copy padding, and the connector re-aimed at the smaller circle. */
     /*
@@ -785,6 +786,19 @@
     .starci-core-avatar [data-grammar-avatar-mark="strong"] {
         --starci-avatar-mark-plate: var(--foreground);
         --starci-avatar-mark-ink: var(--background);
+    }
+
+    /*
+     * A mark that carries the app's own brand LOGO (`mark.logo`, owner 2026-12-02) is the plain logo: no plate behind it and no ring, the logo filling the
+     * avatar's box. Only the generic channel glyph (no logo passed) keeps the plate. A broken account's danger ring is a status, not a plate, and stays.
+     */
+    .starci-core-avatar [data-grammar-avatar-mark]:has(> [data-grammar-avatar-logo="app"]) {
+        background: transparent;
+    }
+
+    .starci-core-avatar [data-grammar-avatar-mark] > [data-grammar-avatar-logo="app"] {
+        inline-size: 100%;
+        block-size: 100%;
     }
 
     .starci-core-avatar-mark-icon {

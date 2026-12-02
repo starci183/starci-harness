@@ -222,6 +222,8 @@
         --grammar-loop-spin: 1s;
         --grammar-loop-spin-fast: 0.8s;
         --grammar-loop-pulse: 1.6s;
+        /* SurfaceCard isHighlight: one lap of the streak round the card's edge. */
+        --grammar-loop-highlight: 2.6s;
         /* TypingDots: one rise-and-fade cycle, the delay between two dots, how high a dot rises and how big it is. */
         --grammar-loop-typing: 1.2s;
         --grammar-typing-stagger: 0.15s;

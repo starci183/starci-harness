@@ -117,10 +117,11 @@ roles:
       labelPlacement: { values: [outside, inside], chosenBy: "the card's kind, never an app or a family: outside for a card that heads a section, inside for a tile repeated in a grid" }
       measure: { values: [content, narrow, formCompact], chosenBy: app }
       emphasis: { values: [none, accent], chosenBy: "app: the one card a set of peers recommends or the reader has chosen, with the reason in words beside it" }
+      isHighlight: { values: [false, true], chosenBy: "app: the one card on a page that waits on the reader now (tone danger or warning), the neutral edge and a travelling streak" }
     sizes: none
     states: [neutral, pending, PresentationState]
     grammarMayChange: [surface paint, edge, radius via surfaceRadius, the label's paint]
-    dna: [DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE, DNA-COMMON-CARD-LABEL-ABOVE, DNA-COMMON-CARD-LABEL-HEADING, DNA-COMMON-DIVIDER-FULL-BLEED, DNA-CORE-EDGE-TOP, DNA-CORE-CARD-LABEL-OUTSIDE, DNA-OFFSET-POP-STICKER, DNA-OFFSET-POP-CARD-LABEL-OUTSIDE, DNA-COMMON-TILE-BYLINE, DNA-COMMON-TILE-FIGURE-START, DNA-COMMON-TILE-FIGURE-BEFORE-ACTION, DNA-COMMON-TILE-GROUND-ACCENT, DNA-COMMON-TILE-GROUND-SUCCESS, DNA-COMMON-TILE-GROUND-WARNING, DNA-COMMON-TILE-GROUND-DANGER, DNA-COMMON-GRID-TILE-FLOOR, DNA-COMMON-TILE-BLEED-TOP, DNA-COMMON-TILE-BLEED-START, DNA-COMMON-TILE-BLEED-END, DNA-COMMON-ENTITY-SUMMARY-THREE-FIGURES, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-SCREEN-OWNER-REVIEWED, DNA-COMMON-CARD-TONE-BORDER]
+    dna: [DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE, DNA-COMMON-CARD-LABEL-ABOVE, DNA-COMMON-CARD-LABEL-HEADING, DNA-COMMON-DIVIDER-FULL-BLEED, DNA-CORE-EDGE-TOP, DNA-CORE-CARD-LABEL-OUTSIDE, DNA-OFFSET-POP-STICKER, DNA-OFFSET-POP-CARD-LABEL-OUTSIDE, DNA-COMMON-TILE-BYLINE, DNA-COMMON-TILE-FIGURE-START, DNA-COMMON-TILE-FIGURE-BEFORE-ACTION, DNA-COMMON-TILE-GROUND-ACCENT, DNA-COMMON-TILE-GROUND-SUCCESS, DNA-COMMON-TILE-GROUND-WARNING, DNA-COMMON-TILE-GROUND-DANGER, DNA-COMMON-GRID-TILE-FLOOR, DNA-COMMON-TILE-BLEED-TOP, DNA-COMMON-TILE-BLEED-START, DNA-COMMON-TILE-BLEED-END, DNA-COMMON-ENTITY-SUMMARY-THREE-FIGURES, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-SCREEN-OWNER-REVIEWED, DNA-COMMON-CARD-TONE-BORDER, DNA-COMMON-ONE-HIGHLIGHT-CARD]
     lint: [starci-grammar/no-raised-surface-in-surface, starci-grammar/card-is-object]
 
   - id: button
@@ -169,7 +170,7 @@ roles:
     vendorParity: [tabs]
     slots: ["items: label, leading, count, href, isDisabled", panels]
     variants:
-      kind: { values: [views, filter], meaning: "views: switch views of a page, in the page head; filter: narrow one list, inside the list pane under its search field, the same underline one size smaller with a count chip per tab; a value of a form is a `Select` or `RadioGroup`, never a tab bar", chosenBy: app by tabs.choose.role }
+      kind: { values: [views, filter], meaning: "views: switch views of a page, in the page head; filter: narrow one list (a Section's filter row, a list pane, or level 2 in a toolbar tier), the same underline with a count chip per tab, compact (32, no line of its own) only in a PageToolbar; a value of a form is a `Select` or `RadioGroup`, never a tab bar", chosenBy: app by tabs.choose.role }
       inset: { values: [page, none], chosenBy: app }
     sizes: { steps: none, bar: md }
     states: [selected, focus-visible, disabled]
@@ -283,7 +284,7 @@ roles:
     ui: ui/components/list-table.md
     renderers: [ListBox, DataTable]
     vendorParity: [list-box, table, checkbox, accordion]
-    slots: ["items: label, description, leading, trailing, href", "ListRowData: string title; href links its title with optional Link.onFollow; without href, no onFollow", "ListRowData actionsAtRest: shown (default) or hidden (the command and menu drawn on hover, focus inside or an open menu, always under hover none; the box kept)", "columns: editor, priority", "rows: href", emptyContent]
+    slots: ["items: label, description, leading, trailing, href", "Section list trail: aligned (the rows' time, chip and command in shared columns, each row a subgrid)", "ListRowData leading image: the subject's picture ringed by its activity or state plate", "ListRowData: string title; href links its title with optional Link.onFollow; without href, no onFollow", "ListRowData actionsAtRest: shown (default) or hidden (the command and menu drawn on hover, focus inside or an open menu, always under hover none; the box kept)", "columns: editor, priority", "rows: href", emptyContent]
     variants:
       descriptionLines: { values: [wrap, 1, 2, 3], meaning: { wrap: the ListBox default, 1: the ListRow default }, chosenBy: app }
       leadingSize: { values: [sm, md, lg], chosenBy: app from the leading content }
@@ -367,7 +368,7 @@ roles:
     ui: ui/components/identity-mark.md
     renderers: [Avatar, AvatarButton, AvatarGroup, AgentName, IconTile, MetaFacts]
     vendorParity: [avatar, avatar-group, chip]
-    slots: [src, name, seed, kind, "mark: an icon on a brand-colour circle (a Grammar token or a brand colour passed in), for a provider or a channel", "tone: danger rings a broken account", "AvatarGroup items: a person or a mark, max, size sm 24 or md 40; hover, focus or a tap opens the member list (avatar, name, the AI Chip)", "AvatarGroup layout grid: the Zalo-style cluster of small round members (two on the diagonal, three as two over one, four or more as three and the headcount), photo: a group photo that replaces it", "Avatar channel and channelLabel: a customer's channel as a small round logo badge on the avatar's corner (simple-icons logos)", "isAgent and agentLabel on the name slots of ListRow, the card head, MessageBubble and the members list (ListBox)", "MetaFacts items: a head's labelled facts, each led by a 16 glyph or the 24 avatar of the person or agent it names", "Avatar size lg 56: the one identity being edited, alone"]
+    slots: [src, name, seed, kind, "mark: an icon on a brand-colour circle (a Grammar token or a brand colour passed in), for a provider or a channel; with the app's logo it is the plain logo, no plate", "kind logo: the plain image, no plate, border or ring", "tone: danger rings a broken account", "AvatarGroup items: a person or a mark, max, size sm 24 or md 40; hover, focus or a tap opens the member list (avatar, name, the AI Chip)", "AvatarGroup layout grid: the Zalo-style cluster of small round members (two on the diagonal, three as two over one, four or more as three and the headcount), photo: a group photo that replaces it", "Avatar channel and channelLabel: a customer's channel as a small round logo badge on the avatar's corner (simple-icons logos)", "isAgent and agentLabel on the name slots of ListRow, the card head, MessageBubble and the members list (ListBox)", "MetaFacts items: a head's labelled facts, each led by a 16 glyph or the 24 avatar of the person or agent it names", "Avatar size lg 56: the one identity being edited, alone"]
     variants:
       kind: { values: [person, agent], chosenBy: app from the fact, meaning: "names the avatar for assistive technology; the avatar draws no badge, the AI Chip follows the NAME (AgentName)" }
       item: { values: [person, mark], chosenBy: app from what the item is (a member, a provider or a channel) }
@@ -607,14 +608,15 @@ roles:
     ui: ui/components/page-header.md
     renderers: [Page]
     vendorParity: [breadcrumbs, tabs, separator]
-    slots: ["header: the page header as data (breadcrumbs, title, description, meta, status, mark, actions, tabs); in bleed and panes the breadcrumbs alone", "children: the body; in panes exactly one PaneGrid"]
+    slots: ["header: the page header as data (breadcrumbs, title, description, meta, status, mark, actions, tabs: a tuple [views] or [views, filter] (row 2: compact filter tabs with lead, end, chips, clear, collapse; the one-row object still accepted; subTabs a deprecated alias of tabs[1]), toolbar: a ReactNode on the same tier when there is no row 2); in bleed and panes the breadcrumbs alone", "children: the body; in panes exactly one PaneGrid"]
     variants:
       chrome: { values: [standard, bleed, panes], chosenBy: app from page-header.choose.head (bleed for an app surface; panes for a tabbed page of panes) }
       header: { values: [none, the page header band, the trail alone (bleed and panes only)], chosenBy: app }
       tabs: { values: [none, page tabs on the separator], chosenBy: app from tabs.choose.level:page }
+      toolbar: { values: [none, row 2 of the tabs tuple, the toolbar slot], chosenBy: app from tabs.choose.placement:toolbar }
       measure: { values: [reading, product, full], chosenBy: app, equals: the header's content measure }
     sizes: none; controls in the header actions keep the ramp, a tab bar lands on md
-    states: [ready, skeleton (passed to the header band)]
+    states: [ready, skeleton (passed to the header band), "scrolled (content under the sticky band: its bottom edge shows; data-grammar-page-header-scrolled)"]
     grammarMayChange: [the header band's paint, separator paint and weight, title weight]
     dna: [DNA-COMMON-PAGE-HEADER-FIRST, DNA-COMMON-PAGE-BODY-EDGES, DNA-COMMON-PAGE-BODY-GAP, DNA-COMMON-PAGE-BODY-CLIP, DNA-COMMON-PAGE-BLEED-BODY, DNA-COMMON-PAGE-PANES-FLUSH, DNA-COMMON-PAGE-HEADER-BAND, DNA-COMMON-PAGE-HEADER-INSET, DNA-COMMON-PAGE-HEADER-ONE-H1, DNA-COMMON-PAGE-HEADER-SEPARATOR, DNA-COMMON-PAGE-HEADER-TABS-ON-SEPARATOR, DNA-CORE-PAGE-HEADER-HAIRLINE, DNA-OFFSET-POP-PAGE-HEADER-INK-RULE, DNA-COMMON-PAGE-FILL-GROWS]
     lint: [starci-grammar/pane-grid-page]
@@ -880,7 +882,7 @@ mustKeep:
       owner: "@starci/grammar src/common/spacing.ts; ui/presentation.md (Space)"
     - id: DNA-COMMON-ONE-TOASTER
       role: alert
-      law: A document holds at most one Toaster, inside the grammar root.
+      law: A document holds at most one Toaster, inside the grammar root; a toast queue is drawn by one region, so further Toasters and a ToastStack on the same queue render nothing.
       measure: { kind: count, select: 'document [data-component="Toaster"]', op: "<=", value: 1 }
       owner: grammars/common.md#one-root
     - id: DNA-COMMON-TOASTER-LIVE
@@ -896,7 +898,7 @@ mustKeep:
       owner: grammars/common.md#one-root
     - id: DNA-COMMON-ONE-TOASTSTACK
       role: alert
-      law: A document holds at most one ToastStack, inside the grammar root; it is the only region stackToast draws into.
+      law: A document holds at most one ToastStack, inside the grammar root; stackToast writes the shared toastQueue, drawn by the ToastStack or, when one is mounted, the Toaster.
       measure: { kind: count, select: 'document [data-component="ToastStack"]', op: "<=", value: 1 }
       owner: grammars/common.md#one-root
     - id: DNA-COMMON-TOASTSTACK-IN-ROOT
@@ -906,8 +908,8 @@ mustKeep:
       owner: grammars/common.md#one-root
     - id: DNA-COMMON-TOASTSTACK-TYPE
       role: alert
-      law: "A stacked toast's title is the foreground at 14 / 500 and its description the muted colour at 12 in every variant; the status icon alone keeps the variant's colour."
-      measure: { kind: style, select: '[data-component="ToastStack"] .toast .toast__title', checks: [{ metric: font-size, op: "=", value: { token: --grammar-text-md } }, { metric: font-weight, op: "=", value: 500 }, { metric: color, op: "=", value: { token: --foreground } }] }
+      law: "A toast's title is one line at 14 / 500 and its description at most one line at 14 / 400, cut with an ellipsis, in every kind and whichever region draws it."
+      measure: { kind: style, select: '[data-component="Toast"] .starci-core-toast-title', checks: [{ metric: font-size, op: "=", value: { token: --grammar-text-md } }, { metric: font-weight, op: "=", value: 500 }] }
       owner: ui/components/toast-alert.md
     - id: DNA-COMMON-OVERLAY-IN-ROOT
       role: [dialog, menu, select]
@@ -1060,10 +1062,10 @@ mustKeep:
       followUp: C-1
     - id: DNA-COMMON-TABS-FILTER-COMPACT
       role: tabs
-      law: "A filter tab is the size of every other tab: 14px text, 40px tall (the md control step), with a hairline under the row. There is no smaller compact filter tab (ui/components/tabs.md tabs.choose.role filter: \"underline tabs of the same size as every other tab (14, 40 high)\"). The underline strip only: a filter pill (shape=\"pill\") is the primary variant's pill on its track."
+      law: "A filter tab is the size of every other tab: 14px text, 40px tall (the md control step), with a hairline under the row. The one compact filter tab is level 2 in a toolbar tier (PageToolbar: 32 tall, no line of its own, owner 2026-12-02; ui/components/tabs.md tabs.choose.placement:toolbar). The underline strip only: a filter pill (shape=\"pill\") is the primary variant's pill on its track."
       measure:
         kind: style
-        select: '[data-grammar-tabs-kind="filter"]:not([data-grammar-tabs-shape="pill"]) [role="tab"]'
+        select: '[data-grammar-tabs-kind="filter"]:not([data-grammar-tabs-shape="pill"]):not([data-component="PageToolbar"] *) [role="tab"]'
         checks: [{ metric: height, op: "=", value: 40px }, { metric: font-size, op: "=", value: 14px }]
       owner: "ui/components/tabs.md tabs.choose.role (filter 14, 40 high)"
     - id: DNA-COMMON-TABS-INDICATOR
@@ -1300,10 +1302,9 @@ mustKeep:
       owner: contract roles.alert
     - id: DNA-COMMON-TOAST-TONE-INFORMATIVE
       role: alert
-      law: "An informative Toast is neutral, as an informative Alert is: its mark is --muted (unless the app writes --informative), never the accent."
-      measure: { kind: style, select: '[data-component="Toast"][data-grammar-tone="informative"] .starci-core-toast-indicator:not([data-grammar-toast-indicator])', metric: color, op: "=", value: { token: --muted } }
+      law: "A Toast's mark is its tone's bare 24px Heroicons glyph, never a dot: an error, a success and a warning draw it in their tone's soft foreground on the tone's soft ground; an informative Toast is an info toast, the white surface with the mark in --muted, never the accent."
+      measure: { kind: style, select: '[data-component="Toast"][data-grammar-tone="informative"] [data-grammar-toast-glyph]', checks: [{ metric: color, op: "=", value: { token: --muted } }, { metric: width, op: "=", value: 24px }] }
       owner: contract roles.alert
-      followUp: "no story draws an informative Toast indicator"
     - id: DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE
       role: dialog
       law: "An informative alert dialog is neutral: its icon tile is --default-soft with --default-soft-foreground (unless the app writes --informative-soft), never the accent pair."
@@ -1363,8 +1364,8 @@ mustKeep:
       owner: ui/components/list-table.md
     - id: DNA-COMMON-LIST-ROW-PADDING
       role: list
-      law: "The body of a section list (rows layout, on the page; not a key-value block, a description list or a settings row) has rows that are each a band with 16 inline padding (px-4): the text is indented under the section title while the divider and the hover fill run from the title's edge to the list's end, so the divider is longer than the text box."
-      measure: { kind: style, select: '.starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row', checks: [{ metric: padding-left, op: "=", value: { token: --grammar-row-inset-inline } }, { metric: padding-right, op: "=", value: { token: --grammar-row-inset-inline } }] }
+      law: "The body of a section list (rows layout, on the page or in a pane band; not a key-value block, a description list or a settings row) has rows that are each a band with 16 inline padding (px-4): the text is indented under the section title while the divider and the hover fill run from the title's edge to the list's end, so the divider is longer than the text box."
+      measure: { kind: style, select: '.starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row', checks: [{ metric: padding-left, op: "=", value: { token: --grammar-row-inset-inline } }, { metric: padding-right, op: "=", value: { token: --grammar-row-inset-inline } }] }
       owner: ui/components/list-table.md
     - id: DNA-COMMON-LIST-ROW-PADDING-DIVIDER
       role: list
@@ -2055,11 +2056,11 @@ mustKeep:
       owner: ui/components/page-header.md
     - id: DNA-COMMON-PAGE-HEADER-INSET
       role: page
-      law: The band's content is inset by the page inset inline and the region step at the top, so its edges are the page content's edges.
+      law: "The band's content is inset by the page inset inline, so its edges are the page content's edges, and 16 at the top (owner 2026-12-02: the header rhythm, ui/components/page-header.md \"The sticky header and its tiers\")."
       measure:
         kind: style
-        select: '[data-component="PageHeader"] > [data-component="PageContainer"]'
-        checks: [{ metric: padding-inline-start, op: "=", value: { token: --grammar-page-inset } }, { metric: padding-inline-end, op: "=", value: { token: --grammar-page-inset } }, { metric: padding-block-start, op: "=", value: { token: --grammar-region-gap } }]
+        select: '[data-component="PageHeader"] > .starci-core-page-header-body'
+        checks: [{ metric: padding-inline-start, op: "=", value: { token: --grammar-page-inset } }, { metric: padding-inline-end, op: "=", value: { token: --grammar-page-inset } }, { metric: padding-block-start, op: "=", value: { token: --grammar-inset-card } }]
       owner: ui/components/page-header.md
       followUp: "the sub-tabs story draws no 32px top padding on the measure wrapper"
     - id: DNA-COMMON-PAGE-HEADER-ONE-H1
@@ -2069,13 +2070,13 @@ mustKeep:
       owner: ui/components/page-header.md; ui/presentation.md FONT-4
     - id: DNA-COMMON-PAGE-HEADER-SEPARATOR
       role: page
-      law: The band ends in its own bottom border, which runs the band's full width at its bottom edge, with or without tabs; no Divider is drawn beside it.
+      law: "The band ends in its own bottom border, which runs the band's full width at its bottom edge; no Divider is drawn beside it. The border is drawn when it is row 1's baseline or the toolbar tier's one closing hairline; a band with no tab row and no toolbar draws it only while content has scrolled under it (data-grammar-page-header-scrolled), transparent at rest."
       measure: { kind: count, scope: '[data-component="PageHeader"]', select: '[data-component="Divider"]', op: "=", value: 0 }
       owner: ui/components/page-header.md
     - id: DNA-COMMON-PAGE-HEADER-TABS-ON-SEPARATOR
       role: page
-      law: Page tabs in the header stand on its bottom border, which is the one line under them; the selected tab's underline lies over it, its bottom edge on the band's bottom edge.
-      measure: { kind: relation, select: '[data-component="PageHeader"] [role="tab"][aria-selected="true"] .tabs__indicator', metric: bottom, op: "=", ref: { within: '[data-component="PageHeader"]', select: self, metric: bottom } }
+      law: "Page tabs in the header stand on ONE line, edge to edge of the region: the band's bottom border for row 1 alone, the tab row's own bottom edge with a toolbar tier (row 2 or toolbar); the selected tab's underline lies over it, its bottom edge on that line."
+      measure: { kind: relation, select: '[data-component="PageHeader"][data-grammar-page-header-toolbar="false"] [role="tab"][aria-selected="true"] .tabs__indicator', metric: bottom, op: "=", ref: { within: '[data-component="PageHeader"]', select: self, metric: bottom } }
       owner: ui/components/page-header.md; tabs.choose.level:page
 
     # --- page
@@ -2095,7 +2096,7 @@ mustKeep:
       owner: ui/components/page-header.md
     - id: DNA-COMMON-PAGE-BODY-GAP
       role: page
-      law: The page owns its rhythm, the region step between the band and the body and between the body's sections; under a band that carries tabs the body starts one tab line step (16) below the band's bottom border (ui/components/tabs.md "The second layer").
+      law: "The page owns its rhythm, the region step between the body's sections; where the body starts follows the header rhythm (owner 2026-12-02): 16 under the level-1 tab line, 8 under a band with no tabs (24 from the header to the content), 8 under the toolbar tier's closing hairline (ui/components/page-header.md \"The sticky header and its tiers\")."
       measure:
         kind: style
         select: ':is([data-component="Page"], [data-component="Page"] > [data-grammar-page-body])'
@@ -2164,6 +2165,11 @@ mustKeep:
       law: A source the renderer refuses stays in the diagram's region as code under the error.
       measure: { kind: count, scope: '[data-grammar-mermaid-state="error"]', select: '[data-component="FencedCodeBlock"] code', op: "=", value: 1 }
       owner: ui/components/diagram.md
+    - id: DNA-COMMON-ONE-HIGHLIGHT-CARD
+      role: card
+      law: "A page holds at most one highlighted card (SurfaceCard isHighlight): its edge is the neutral --border, the one colour a short streak in the danger or warning tone travelling round it (still at the top-left under reduced motion)."
+      measure: { kind: count, select: 'document [data-grammar-surface-highlight]', op: "<=", value: 1 }
+      owner: ui/components/card.md
     - id: DNA-COMMON-CARD-TONE-BORDER
       role: card
       law: "A card that waits on the reader draws its 1px edge in the tone's standard border token (--<tone>-border, Grammar's for every tone; \"card chờ duyệt có viền vàng\"), and its fill stays the surface."
@@ -2192,10 +2198,10 @@ mustKeep:
   core:
     - id: DNA-CORE-PAGE-HEADER-HAIRLINE
       role: page
-      law: The page header's bottom border is a 1px hairline in the separator token.
+      law: The page header's bottom border, where it shows (row 1's baseline, the toolbar tier's closing hairline, or content scrolled under the band), is a 1px hairline in the separator token.
       measure:
         kind: style
-        select: '[data-component="PageHeader"]'
+        select: '[data-component="PageHeader"]:is([data-grammar-page-header-tabs="true"], [data-grammar-page-header-toolbar="true"], [data-grammar-page-header-scrolled="true"])'
         checks: [{ metric: border-bottom-width, op: "=", value: 1px }, { metric: border-bottom-color, op: "=", value: { token: --separator } }]
       owner: ui/components/page-header.md
     - id: DNA-CORE-EDGE-TOP
@@ -2264,10 +2270,10 @@ mustKeep:
   offset-pop:
     - id: DNA-OFFSET-POP-PAGE-HEADER-INK-RULE
       role: page
-      law: The page header closes on the ink rule at the outline width, the rule under the TopBar.
+      law: The page header closes on the ink rule at the outline width, the rule under the TopBar, where its bottom edge shows (row 1's baseline, the toolbar tier's closing hairline, or content scrolled under the band).
       measure:
         kind: style
-        select: '[data-component="PageHeader"]'
+        select: '[data-component="PageHeader"]:is([data-grammar-page-header-tabs="true"], [data-grammar-page-header-toolbar="true"], [data-grammar-page-header-scrolled="true"])'
         checks: [{ metric: border-bottom-width, op: "=", value: { token: --offset-pop-outline-width } }, { metric: border-bottom-color, op: "=", value: { token: --foreground } }]
       owner: ui/components/page-header.md; grammars/offset-pop.md
     - id: DNA-OFFSET-POP-STICKER

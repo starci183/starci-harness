@@ -123,4 +123,12 @@ A section has exactly ONE Label (its head, 14 / 500) and Grammar sets it 12px (`
   `--<tone>-border` ("card chờ duyệt có viền vàng" is `tone="warning"`); the fill stays the surface, and the reason is said in words (a status,
   a needs-you line). Law `DNA-COMMON-CARD-TONE-BORDER`. A card in a chat bubble is `MessageCard` and has no tone edge; never wrap a SurfaceCard in the bubble
   (the layout collapses and the edges double).
+- `SurfaceCard isHighlight` (with `tone` `danger`, the default, or `warning`; no other tone): the ONE card on a page that waits on the reader right now.
+  Its edge is the neutral `--border` all round; the only colour is one short solid streak in the tone's strong colour (`--danger`, `--warning`)
+  travelling round the edge, one lap per `--grammar-loop-highlight` (2.6 s), following the card's radius. No tint, no glow, no tone border on the
+  rest of the edge, and the fill stays the surface. Under reduced motion the streak stands still at the top-left corner on a 2px neutral edge. A
+  page holds at most one highlighted card (`DNA-COMMON-ONE-HIGHLIGHT-CARD`); every other waiting card is `tone` alone. The reason is said in words.
+  Story `Frames/Cards, lists and marks` `HighlightedCard`, `HighlightedCardWarning`.
+- In a cards `Grid` every card of a row is the row's height (the grid stretches) and its body grows, so each card's `actions` band stands pinned at
+  its foot, on one line across the row, whatever each body holds (story `CardsGridPinnedActions`).
 - `SurfaceCard kind="tile" isAgent agentLabel?`: the AgentName Chip follows the tile's name, as on a ListRow title and a card head.

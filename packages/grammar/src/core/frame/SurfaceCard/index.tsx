@@ -41,6 +41,11 @@ type Head = Omit<CardHead, "label" | "ariaLabel">
 /** The tone of a card's edge: every Grammar tone, each with its standard `--<tone>-border` token (the one tone-edge rule, `toneEdge.ts`). */
 export type SurfaceCardTone = ToneEdge
 
+/** The tone of a highlighted card's travelling streak (`isHighlight`): danger or warning only; any other `tone` draws the danger streak. */
+export type SurfaceCardHighlightTone = "danger" | "warning"
+
+const highlightToneOf = (tone: SurfaceCardTone | undefined): SurfaceCardHighlightTone => (tone === "warning" ? "warning" : "danger")
+
 /** What every card has: a note under it, a skeleton state, a presentation state, a height and a measure. */
 type Shell = {
     /** A note under the card: a small muted line, full width. */
@@ -61,6 +66,13 @@ type Shell = {
      * vàng" is `tone="warning"`). Only the edge takes the tone; the fill stays the surface. Say why in words too (a status, a needs-you line).
      */
     readonly tone?: SurfaceCardTone
+    /**
+     * The ONE card on a page that waits on the reader right now (owner 2026-12-02): its edge stays the neutral `--border` all round, and the only colour is
+     * one short solid streak in the strong colour of `tone` (`danger`, the default, or `warning`: `--danger`, `--warning`) travelling round the edge, one lap per
+     * `--grammar-loop-highlight` (2.6 s). No tint, no glow, no tone border on the rest of the edge. Under reduced motion the streak stands still at the
+     * top-left corner on a 2px neutral edge. At most one highlighted card per page (`DNA-COMMON-ONE-HIGHLIGHT-CARD`); say why in words too.
+     */
+    readonly isHighlight?: boolean
     /**
      * Grammar-owned width contract. `content` (default): the card fills its host. `narrow`: capped at 30rem, left-aligned (an order
      * card in a chat bubble). `formCompact`: the centred form measure of the one form that has no page around it (sign-in).
@@ -178,7 +190,8 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             data-grammar-state={state}
             data-grammar-treatment={stateTreatment.tone}
             data-grammar-surface-emphasis={emphasis}
-            {...toneEdgeProps(props.tone)}
+            {...(props.isHighlight === true ? {} : toneEdgeProps(props.tone))}
+            data-grammar-surface-highlight={props.isHighlight === true ? highlightToneOf(props.tone) : undefined}
             data-grammar-surface-ground={props.kind === "tile" ? props.groundTone : undefined}
             data-grammar-surface-bleed={props.kind === "tile" && props.poster?.bleed === true ? "true" : undefined}
         >

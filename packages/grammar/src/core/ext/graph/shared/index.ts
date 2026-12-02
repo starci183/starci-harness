@@ -8,7 +8,7 @@ export { FlowZoom, ZoomBar, ZoomButtons, zoomWords, type ZoomBarProps, type Zoom
 export { StepWire, WIRE, WireLegend, type StepWireProps, type WireLegendItem, type WireLegendProps } from "./wire.js"
 export { FlowLegend, type FlowLegendProps } from "./legend.js"
 export { GraphSkeleton, SKELETON_COLUMNS } from "./skeleton.js"
-export { StepEdge, backRoute, roundedPath } from "./StepEdge.js"
+export { StepEdge, backRoute, nearestOnRoute, roundedPath } from "./StepEdge.js"
 export { focusStep } from "./status.js"
 export { OVERLAP_TOLERANCE, PARALLEL_GAP, STYLE_RANK, dedupeRuns, overlaps, type DedupedRoute, type RankedRoute } from "./overlap.js"
 export { KIND_TONES, STATUS_TONE, edgeClassName, edgeStyleOf, findConcurrentRunning, isEdgeAnimated, kindTone, nodeAriaLabel, nodeClassName, normalizeKind, normalizeStatus, statusTone, tileTone } from "./status.js"

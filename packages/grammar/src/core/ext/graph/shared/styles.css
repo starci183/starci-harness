@@ -213,6 +213,15 @@
     pointer-events: none;
 }
 
+/*
+ * A step graph's edge words sit ON the line (owner 2026-12-02, decision 3): a small pill centred on the route, sized by its words, the surface fill and a
+ * 1px border, so the line passes behind it and the pill hides it.
+ */
+.starci-graph-edge-pill[data-on-line="true"] {
+    overflow: visible;
+    border: var(--grammar-hairline) solid var(--border);
+}
+
 /* The words of an edge stand above every line (a frame's children raise their edges), on an opaque ground. */
 .starci-graph .react-flow__edgelabel-renderer {
     z-index: 1000;
@@ -673,7 +682,46 @@
     opacity: var(--grammar-opacity-faded);
 }
 
-.starci-graph-wire[data-run="untaken"] .starci-graph-wire-line {
+.starci-graph-wire[data-run="untaken"] /*
+ * The insert button of an editable wire (owner 2026-12-02, decision 5): a round 20px bordered button on the surface at the middle of the line, the
+ * Heroicons plus in the muted ink; it takes the pointer although the wire does not, and shows the focus ring from the keyboard.
+ */
+.starci-graph-wire-insert {
+    cursor: pointer;
+    pointer-events: all;
+}
+
+.starci-graph-wire-insert-ring {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 1px;
+}
+
+.starci-graph-wire-insert-plus {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 3px;
+    stroke-linecap: round;
+}
+
+.starci-graph-wire-insert:hover .starci-graph-wire-insert-ring {
+    stroke: var(--accent);
+}
+
+.starci-graph-wire-insert:hover .starci-graph-wire-insert-plus {
+    stroke: var(--accent);
+}
+
+.starci-graph-wire-insert:focus {
+    outline: none;
+}
+
+.starci-graph-wire-insert:focus-visible .starci-graph-wire-insert-ring {
+    stroke: var(--focus);
+    stroke-width: 2px;
+}
+
+.starci-graph-wire-line {
     stroke-dasharray: 1 5;
 }
 
@@ -682,14 +730,20 @@
     --starci-graph-wire-stroke: var(--warning);
 }
 
-/* A case's or branch's words beside its first segment; the way the run took says them bold. */
+/*
+ * A case's or branch's words in a small pill centred ON the line (owner 2026-12-02, decision 3): the surface fill and a 1px border, so the line passes
+ * behind it and the pill hides it; the way the run took says them bold after the check.
+ */
+.starci-graph-wire-pill {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 1px;
+}
+
 .starci-graph-wire-label {
     fill: var(--muted);
     font-size: var(--grammar-type-caption-size);
-    paint-order: stroke;
-    stroke: var(--surface);
-    stroke-width: 4px;
-    stroke-linejoin: round;
+    dominant-baseline: central;
 }
 
 .starci-graph-wire[data-run="taken"] .starci-graph-wire-label {

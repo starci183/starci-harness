@@ -24,7 +24,7 @@ An `Alert` has one look in every grammar: its tone's soft pair on the row (`x-so
 `x-soft-foreground`, in every tone), flat, with no shadow or border, like a big chip (`DNA-COMMON-ALERT-TONE-PAIR-*`). Radius 12, a 12 by 16
 inset, a 12 gap; the mark is the original Heroicons 24 outline glyph at its native size and stroke, in `--<tone>-soft-foreground` on the `--<tone>-soft` box, with no tile and no plate; pending's spinner is 24 too, pulled up 2px onto the 20px title line; the title is 14/20 at 500 and the description 14/20 at 400 (the label.item role). Its meaning picks the tone: informative
 the built-in info tone (blue; never the accent pair: pink/red reads as an error; an app may write its own `--informative-soft` pair), affirmative success, cautionary warning, negative danger, and
-neutral, pending and unavailable the default pair. A `Toast` and the `AlertDialog` follow the same meaning: informative is neutral there too (the toast's mark `--muted`, the dialog's icon tile the default soft pair; `DNA-COMMON-TOAST-TONE-INFORMATIVE`, `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE`); an app that writes `--informative` tokens keeps its own. A `Meter` is a measure, not a notice: a neutral or pending reading keeps the accent (ACCENT-4), and `tone="foreground"` fills it with `--foreground` on the empty track, the measure that spends no accent (ACCENT-6; `Progress` takes the same tone). The empty track of every measure (`Progress` and its steps, `Meter` and its segments, `ProgressCircle`, `ProportionBar`) is one visible neutral, the theme hook `--starci-core-track` (by default the foreground at 10% over the surface, a step lighter than the Switch off track), never `--default`, which a white theme sets to the surface. Its buttons take the banner's tone (`DNA-COMMON-ALERT-ACTION-IN-TONE`): see "Buttons in a banner" below.
+neutral, pending and unavailable the default pair. A `Toast` and the `AlertDialog` follow the same meaning (the dialog's informative icon tile the default soft pair, `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE`); an app that writes `--informative` tokens keeps its own. A toast's look is its own: see "Toast" below. A `Meter` is a measure, not a notice: a neutral or pending reading keeps the accent (ACCENT-4), and `tone="foreground"` fills it with `--foreground` on the empty track, the measure that spends no accent (ACCENT-6; `Progress` takes the same tone). The empty track of every measure (`Progress` and its steps, `Meter` and its segments, `ProgressCircle`, `ProportionBar`) is one visible neutral, the theme hook `--starci-core-track` (by default the foreground at 10% over the surface, a step lighter than the Switch off track), never `--default`, which a white theme sets to the surface. Its buttons take the banner's tone (`DNA-COMMON-ALERT-ACTION-IN-TONE`): see "Buttons in a banner" below.
 
 ## Alert form slot
 An `Alert` that asks for a decision holds the fields of the draft in `form` (a `Section kind="list" layout="keyValue"` or a few fields), a named slot, since a composite takes no `children`. The form stands under the description on the text's edge, and the actions move to a row of their own under it, at the end: `secondaryAction` (`alternative`, "Reject") then `action` (the tone's intent, "Approve"). Not with an `action` of `kind: "row"` (a development error). Loading keeps the box with the form as geometry. Story `Overlays/Alert form slot (0.46.2)`.
@@ -68,14 +68,39 @@ the banner's copy takes it too; still, pass the buttons through `action` or `act
 negative banner's retry ("Thử lại") is the same tinted button, the one look of a recovery in a banner; a destructive decision belongs to an
 `AlertDialog`, never to a banner's action. Story `Overlays/Alert actions in tone (0.55.1)`.
 
-## ToastStack and stackToast
-`ToastStack` is the region of HeroUI's own Toast (white card, status icon, title, description, one action, close) and `stackToast` is its callable: `show({ title, description?, meta?, tone?, action?, timeout? })` answers an id, `update(id, options)` turns that toast into another, `dismiss(id)` closes it. One act is one toast: a check that starts pending is updated in place to its result, never followed by a second toast. Mount exactly one `ToastStack` inside the root (default `bottom end`); it sits beside `Toaster` and leaves it unchanged. Generic: the words, the tone and the one action are the app's.
+## Toast
+One toast look, whoever draws it: `Toaster` with `toastQueue`, and `ToastStack` with `stackToast`. Both draw Grammar's `Toast` on one shared
+queue (`toastQueue`), and a queue is drawn by one region: when an app mounts several `Toaster`s or a `Toaster` beside the `ToastStack`, the first
+`Toaster` draws and the others render nothing, so a toast never appears twice.
 
-| Tone | Variant | Stays |
-| --- | --- | --- |
-| affirmative, informative, cautionary, neutral | success, accent, warning, default | 5 s |
-| negative | danger | until dismissed |
-| pending | a spinner | until updated or dismissed |
-| any with an action | as its tone | until dismissed |
+| Kind | Tone | Mark (Heroicons 24 outline) | Ground | Stays |
+| --- | --- | --- | --- | --- |
+| error | negative | `x-circle` | `--danger-soft`, words and mark `--danger-soft-foreground` | until closed |
+| success | affirmative | `check-circle` | `--success-soft`, words and mark `--success-soft-foreground` | 5 s |
+| warning | cautionary | `exclamation-triangle` | `--warning-soft`, words and mark `--warning-soft-foreground` | 5 s |
+| info | informative, neutral, unavailable | `information-circle` | the white `--surface`, `--border`, the mark `--muted` | 5 s |
+| pending | pending | the 24px spinner | as info | until updated or closed |
 
-The title is the foreground at 14 / 500 and the description the muted colour at 12 whatever the variant (`DNA-COMMON-TOASTSTACK-TYPE`); the status icon alone keeps the variant's colour. A pending toast is the one act's own progress where the act's outcome is itself a toast; running work that has a place on the page keeps the initiator's pending (UX-4). Laws `DNA-COMMON-ONE-TOASTSTACK`, `DNA-COMMON-TOASTSTACK-IN-ROOT`. Story `Overlays/ToastStack`.
+- **Mark:** the bare 24px glyph at its native stroke, never a dot, a tile or a plate (`DNA-COMMON-TOAST-TONE-INFORMATIVE`).
+- **Border:** a result toast's border is a 24% film of its soft foreground over the soft ground (the tone border; HeroUI ships no
+  `--<tone>-border`); an info toast's is the hairline `--border`.
+- **Words:** a one-line title that says the result, 14 at 500; at most one description line under it, the reason or the next step, 14 at 400,
+  cut with an ellipsis (`DNA-COMMON-TOASTSTACK-TYPE`). On a result ground both are the soft foreground; on info the title is the foreground
+  and the description muted.
+- **Action:** at most one, the bordered button on white, whatever the ground; pressing it runs the action and closes the toast.
+- **Close:** the bordered `IconButton`, named by the app (`dismissLabel`); Escape on a focused toast closes it too.
+- **Timing:** a success, warning or info toast closes after 5 s; an error, a pending toast and any toast that carries an action stay until
+  closed (WCAG 2.2.1). The timer pauses while the stack is hovered or holds focus, or the page is hidden.
+- **Stack:** at most `maxVisible` (3) toasts are drawn, the newest nearest the screen edge (at the bottom of a bottom stack); the rest collapse
+  into one row whose words are the app's, `moreLabel(n)` ("+2 thông báo"; plain `+N` when the app gives none).
+- **Placement:** bottom end on a desktop (`bottom-end` / `bottom end`), the full-width bottom band inside the page inset on a phone (390).
+- **Announcement:** an error is announced assertively, every other toast politely, once per update.
+
+`Toaster` props: `label`, `dismissLabel`, `moreLabel?`, `queue?`, `placement?`, `maxVisible?`. `ToastStack` props: `label`, `dismissLabel`,
+`moreLabel?`, `placement?`, `maxVisible?`. `toastQueue.add({ title, description?, tone?, action?, timeout? })` answers an id; `update(id, partial)`
+merges, `replace(id, options)` turns the toast into another, `dismiss(id)`, `clear()`. `stackToast.show({ title, description?, meta?, tone?,
+action?, timeout? })` answers an id, `update(id, options)` replaces that toast (one act is one toast: a check that starts pending is updated in
+place to its result), `dismiss(id)`, `clear()`; `meta` joins the description after a middle dot. A pending toast is the one act's own progress
+where the act's outcome is itself a toast; running work that has a place on the page keeps the initiator's pending (UX-4). Laws
+`DNA-COMMON-ONE-TOASTER`, `DNA-COMMON-TOASTER-LIVE`, `DNA-COMMON-ONE-TOASTSTACK`, `DNA-COMMON-TOASTSTACK-IN-ROOT`. Stories `Overlays/Toast Error`,
+`Toast Success`, `Toast Warning`, `Toast Info`, `Toast stack (5 toasts, +N row)`, `Toast stack at 390 (full-width bottom)`, `ToastStack`.

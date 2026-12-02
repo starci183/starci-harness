@@ -405,3 +405,127 @@
 .starci-round-strip-chosen {
     display: inline-flex;
 }
+
+/*
+ * The marker of the ways back into a step (owner 2026-12-02, decision 4): the return glyph and the app's words ("2 lối quay về") in a caption chip on the
+ * surface, straddling the top edge at its end (the state chip holds its start), so the place a jump pill lands is plain.
+ */
+.starci-step-returns {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0.75rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+    color: var(--muted);
+    white-space: nowrap;
+    background: var(--surface);
+    border: var(--grammar-hairline) dashed var(--border);
+    border-radius: var(--grammar-radius-pill);
+    transform: translateY(-50%);
+}
+
+.starci-step-returns-glyph {
+    display: inline-flex;
+    flex: none;
+}
+
+/* A diamond's top is its vertex: the marker stands left of it, the state chip right of it. */
+.starci-step-shape[data-shape="if"] .starci-step-returns {
+    inset-inline-end: calc(50% + 0.75rem);
+}
+
+.starci-step-shape[data-shape="switch"] .starci-step-returns {
+    inset-inline-end: 1.5rem;
+}
+
+/* An end's ring is its top: the marker stands beside it. */
+.starci-step-shape[data-shape="end"] .starci-step-returns {
+    inset-block-start: 1rem;
+}
+
+/* A start card clips its rows to its corners; with a marker it lets the marker out over its edge. */
+.starci-step-card[data-kind="trigger"][data-returns="true"] {
+    overflow: visible;
+}
+
+/*
+ * A jump (owner 2026-12-02, decision 4): a road back to an earlier step ends in a dashed bordered pill with the return glyph and the app's words, the whole
+ * pill one button; the run's road back is success green, a road it did not take fades.
+ */
+.starci-step-jump {
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    align-items: stretch;
+    min-inline-size: 0;
+}
+
+.starci-step-jump[data-dimmed="true"] {
+    opacity: var(--grammar-opacity-faded);
+}
+
+.starci-step-jump-pill {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding-inline: 0.75rem;
+    font: inherit;
+    color: var(--foreground);
+    background: var(--surface);
+    border: calc(var(--grammar-hairline) * 2) dashed var(--border);
+    border-radius: var(--grammar-radius-pill);
+    cursor: pointer;
+}
+
+.starci-step-jump[data-run="taken"] .starci-step-jump-pill {
+    border-color: var(--success);
+}
+
+.starci-step-jump-pill:hover {
+    border-color: var(--accent);
+}
+
+.starci-step-jump-pill:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.starci-step-jump-glyph {
+    display: inline-flex;
+    flex: none;
+    color: var(--muted);
+}
+
+/*
+ * The app's handle at a port in the Grammar look (`StepPort`, owner 2026-12-02, decision 5): hidden in a read-only graph (the wires still end on it);
+ * in an edit graph a small 10px ring dot on the surface, the accent on hover, that a person drags a new wire from or onto.
+ */
+.react-flow__handle.starci-step-port {
+    inline-size: 0.625rem;
+    min-inline-size: 0;
+    block-size: 0.625rem;
+    min-block-size: 0;
+    background: var(--surface);
+    border: calc(var(--grammar-hairline) * 2) solid var(--border);
+    border-radius: var(--grammar-radius-pill);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.react-flow__handle.starci-step-port--editable {
+    z-index: 2;
+    opacity: 1;
+    pointer-events: all;
+    cursor: crosshair;
+}
+
+.react-flow__handle.starci-step-port--editable:hover {
+    border-color: var(--accent);
+}

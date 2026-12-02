@@ -3,6 +3,7 @@
 import { createElement as h, type ReactElement, type ReactNode } from "react"
 import { Icon, IconTile, InlineStatus, Text, type IconSource, type TileActivity } from "../../index.js"
 import type { IconTileTone } from "../../leaf/IconTile/index.js"
+import { returnsMark } from "./steps/glyphs.js"
 
 /**
  * What a step of a workflow is, which picks the glyph of its tile (`STEP_CARD_KINDS`; the tile itself is neutral, the owner's one colour, 2026-12-01):
@@ -113,6 +114,11 @@ export interface StepCardProps {
      * edge leaves from its own row. The card itself draws no handle: the canvas that holds it owns them.
      */
     readonly renderPort?: (row: StepCardRow, index: number) => ReactNode
+    /**
+     * How many ways come back to this step from later ones, in the app's words ("2 lối quay về"; owner 2026-12-02, decision 4): a small marker with the
+     * return glyph on the top edge at its end, where a jump pill (`StepJump`) lands. Left out or empty, none.
+     */
+    readonly returns?: string
 }
 
 /**
@@ -359,14 +365,14 @@ const addRow = (add: StepCardAdd): ReactElement =>
  * frame. Import `@starci/grammar/core/ext/graph.css` once.
  */
 export const StepCard = (props: StepCardProps): ReactElement => {
-    const { kind, activity, kindLabel, title, subtitle, triggers = [], addTrigger, icon, mode, modeLabels, rows = [], renderPort } = props
+    const { kind, activity, kindLabel, title, subtitle, triggers = [], addTrigger, icon, mode, modeLabels, rows = [], renderPort, returns } = props
     const source = icon ?? STEP_CARD_GLYPHS[kind]
     const badge = mode === undefined || mode === "auto" || modeLabels === undefined ? undefined : modeLabels[mode]
     const control = rows.length > 0
     const hasSub = subtitle !== undefined && subtitle !== ""
     return h(
         "span",
-        { className: "starci-step-card", "data-kind": kind, "data-activity": activity, "data-rows": control ? String(rows.length) : undefined, "data-mode": badge === undefined ? undefined : mode },
+        { className: "starci-step-card", "data-kind": kind, "data-activity": activity, "data-rows": control ? String(rows.length) : undefined, "data-mode": badge === undefined ? undefined : mode, "data-returns": returns === undefined || returns === "" ? undefined : "true" },
         h(
             "span",
             { className: "starci-step-card-head" },
@@ -385,5 +391,6 @@ export const StepCard = (props: StepCardProps): ReactElement => {
         !control && triggers.length === 0 && hasSub ? h("span", { className: "starci-step-card-line", title: subtitle }, h(Text, { role: "caption", overflow: "clamp-2" }, subtitle)) : null,
         control ? h("span", { className: "starci-step-card-rows" }, rows.map((item, index) => row(item, index, renderPort))) : null,
         badge === undefined ? null : h("span", { className: "starci-step-card-mode starci-type-caption", "data-mode": mode }, badge),
+        returnsMark(returns),
     )
 }

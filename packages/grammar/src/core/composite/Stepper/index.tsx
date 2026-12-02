@@ -6,6 +6,7 @@ import { moveFocusBetweenPeers } from "../../navigationKeys.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { InlineStatusGlyph, MARK_STATE_TONE, StatusGlyph, StatusTile, type MarkState } from "../../statusMark.js"
 import { StepperBar } from "./StepperBar.js"
+import { IconTile } from "../../leaf/IconTile/index.js"
 import type { NoChildren } from "../../tier.js"
 
 /** `paused` is a step that stopped for a reason outside the flow (out of credit, waiting on the owner) and resumes by itself. */
@@ -88,8 +89,9 @@ const StepperInner = (props: StepperProps) => {
 export const stepperMarkState = (state: StepperStepState): MarkState | "current" => state === "complete" ? "done" : state === "error" ? "error" : state === "paused" ? "waiting" : state === "upcoming" ? "notRun" : "current"
 
 /**
- * The marker of one step (0.55.0): the round 40px status tile with the STATUS glyph in the state's tone (check, x, the small ring for paused and upcoming); the current
- * step, the reader's own, is its number (or `renderMarker`) on the running plate (info soft, owner 2026-11-30). A dense stepper (a list row) is inline: the bare 20px glyph (its 12px labels), no plate.
+ * The marker of one step: the round 20 item tile (owner 2026-12-02, a number is always 20): the current step, the reader's own, is its number (or
+ * `renderMarker`) on the running plate (info soft); a complete step the bare check on the success soft plate; an error the bare x on the danger soft plate;
+ * a paused step the empty outline circle; a step not reached yet its number in the outline circle, no plate, no ring inside. A dense stepper (a list row) is inline: the bare 20px glyph (its 12px labels), no plate.
  */
 const markerOf = (
     step: StepperStep,
@@ -101,10 +103,12 @@ const markerOf = (
     const mark = stepperMarkState(state)
     if (mark === "current") {
         const content = renderMarker === undefined ? index + 1 : renderMarker(step, index, state)
-        return size === "dense" ? content : <StatusTile tone={MARK_STATE_TONE.running}>{content}</StatusTile>
+        return size === "dense" ? content : <StatusTile tone={MARK_STATE_TONE.running} size="item">{content}</StatusTile>
     }
     if (size === "dense") return <InlineStatusGlyph state={mark} />
-    return <StatusTile tone={MARK_STATE_TONE[mark]} state={mark}><StatusGlyph kind={mark} /></StatusTile>
+    // A step not reached yet is its number in the outline circle (owner 2026-12-02): a number is always the 20 tile, never a ring on a grey plate.
+    if (mark === "notRun") return <IconTile step={index + 1} progress="todo" />
+    return <StatusTile tone={MARK_STATE_TONE[mark]} state={mark} size="item"><StatusGlyph kind={mark} /></StatusTile>
 }
 
 const StepperMarkers = ({
@@ -133,7 +137,7 @@ const StepperMarkers = ({
             {steps.map((step) => (
                 <li key={step.id} className="starci-core-step" data-contract="STATE-1" data-grammar-step-state="upcoming" data-grammar-current="false" data-grammar-skeleton="true">
                     <span className="starci-core-step-body">
-                        <span aria-hidden="true" className="starci-core-step-marker starci-core-step-skeleton-marker" data-grammar-step-marker="true"><Skeleton shape="circle" size={size === "dense" ? "sm" : "md"} /></span>
+                        <span aria-hidden="true" className="starci-core-step-marker starci-core-step-skeleton-marker" data-grammar-step-marker="true"><Skeleton shape="circle" size="sm" /></span>
                         <span className="starci-core-step-copy">
                             {step.label === "" ? <span aria-hidden="true" className="starci-core-step-skeleton-label"><Skeleton shape="text" /></span> : <span className="starci-core-step-label" data-grammar-step-label="true">{step.label}</span>}
                         </span>

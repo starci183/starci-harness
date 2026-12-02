@@ -11,30 +11,34 @@ const pageTabs: ReadonlyArray<G.TabItem> = [
   { id: 'channels', label: 'Channels' },
   { id: 'billing', label: 'Billing' },
 ];
-const subTabs: ReadonlyArray<G.TabItem> = [
+const regions: ReadonlyArray<G.TabItem> = [
   { id: 'all', label: 'All regions' },
   { id: 'hanoi', label: 'Hanoi', count: 5 },
   { id: 'saigon', label: 'Ho Chi Minh City', count: 6 },
 ];
 
-const Demo = () => {
+/** The header's tab tuple (owner 2026-12-02): `[views]` or `[views, filter]`; row 2 is drawn compact on the toolbar tier, its `end` pushed right. */
+const Demo = ({ rows }: { readonly rows: 1 | 2 }) => {
   const [tab, setTab] = useState('channels');
-  const [sub, setSub] = useState('all');
+  const [region, setRegion] = useState('all');
+  const views: G.ViewTabsRow = { label: 'Workspace views', items: pageTabs, selectedKey: tab, onSelect: setTab };
+  const filter: G.FilterTabsRow = { kind: 'filter', label: 'Regions', items: regions, selectedKey: region, onSelect: setRegion, end: <G.Button variant="border" size="sm">Add region</G.Button> };
   return (
     <G.Page
       header={{
         title: 'Workspace',
         description: 'Channels by region.',
         actions: <G.Button variant="primary">Add channel</G.Button>,
-        tabs: { label: 'Workspace views', items: pageTabs, selectedKey: tab, onSelect: setTab },
-        subTabs: { label: 'Regions', items: subTabs, selectedKey: sub, onSelect: setSub, end: <G.Button variant="border" size="sm">Add region</G.Button> },
+        tabs: rows === 1 ? [views] : [views, filter],
       }}
     >
-      <G.Text>{`${pageTabs.find((item) => item.id === tab)?.label} / ${subTabs.find((item) => item.id === sub)?.label}`}</G.Text>
+      <G.Text>{`${pageTabs.find((item) => item.id === tab)?.label} / ${regions.find((item) => item.id === region)?.label}`}</G.Text>
     </G.Page>
   );
 };
 
-/** Two underline rows in the white band: page tabs on their own full-width separator, region sub tabs under them on the band's border. */
-export const SubTabs: Story = { render: () => <Demo /> };
-export const SubTabsDark: Story = { globals: { grammarTheme: 'dark' }, render: () => <Demo /> };
+/** One row: the views flush on the band's one line. */
+export const OneRow: Story = { render: () => <Demo rows={1} /> };
+/** Two rows: the views on their line, the region filter compact on the toolbar tier with its command at the end, one closing hairline. */
+export const TwoRows: Story = { render: () => <Demo rows={2} /> };
+export const TwoRowsDark: Story = { globals: { grammarTheme: 'dark' }, render: () => <Demo rows={2} /> };
