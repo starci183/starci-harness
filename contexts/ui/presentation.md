@@ -150,7 +150,7 @@ the spacing of that row: a role prop or nothing, never a gap, margin, padding or
 | Sidebar item and rail | items identity, groups section | item 12 by derived 40; collapsed rail 12 | none | `groups` data |
 | `Section` | head, filter and content one row step (12) apart (G6); title to count identity; the action slot's text at `md` | none: the section adds none | none | `title`, `kind` |
 | `SurfaceCard` `body` | label 8 above the surface (4 in a cards `Grid`); label to fact inline; title to meta identity; the `actions` band under a full-bleed hairline | 16 on every side; the `actions` band 12 block, 16 inline | none | `kind`, `label`, `fact`, `actions` |
-| `kind="list"` rows | rows divided by lines (n-1, seam 0) or by gap, never both | row 12 block, no inline inset: the row content on the title's edge (BOUNDARY-7) | none | `items` |
+| `kind="list"` rows | rows divided by lines (n-1, seam 0) or by gap, never both | the one row box (`--grammar-nav-item-*`, 0.64.48): min 40 (the one control size, 0.64.49), block padding the room around the 40 action (0), 8 inline; in a card, popover, dialog or drawer no inline inset (BOUNDARY-7) | none | `items` |
 | `Section kind="figures"` | cells touching (0) with a line between cells and rows; label to figure to meta identity | cell 14 block, 20 inline | none | `items` |
 | `kind="tile"` | mark to name inline; status and action at the bottom row | 12 | none | `name`, `mark`, `badge`, `action` |
 | Card or tile grid (`Grid kind="cards"`), `week`, `week-summary` | inline (8) on both axes; the title to the grid row (12), because siblings sit closer than their heading | none | none | `kind` |

@@ -1,0 +1,33 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import * as G from '../common/index.js';
+import { TREE } from './vaultFixtures.js';
+
+/**
+ * ONE ROW SIZE (0.64.48, owner 2026-12-02): every `ListRow` of a `Section kind="list"`, the `FileTree` row and the `Sidebar` entry read the same
+ * `--grammar-nav-item-*` tokens: at least 40 tall (the one control size since 0.64.49), 8 inline padding, 8 gaps, the title 14 on a 20 line, the
+ * menu "..." the 40 ghost `RowMore` shown on hover or focus. A row with more than a description or badges grows past the 40; a one-line row is exactly 40.
+ */
+const meta: Meta = { title: 'Surfaces/One row size (0.64.48)', parameters: { layout: 'padded' } };
+export default meta;
+type Story = StoryObj;
+
+const menu = (name: string) => ({ label: `Thêm thao tác: ${name}`, entries: [{ id: 'edit', label: 'Sửa' }, { id: 'remove', label: 'Gỡ' }] });
+
+export const ListRowsBesideTheTree: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 16rem) minmax(0, 1fr)', gap: '1.5rem', alignItems: 'start' }}>
+      <G.FileTree label="Tệp" nodes={TREE} defaultExpandedIds={['f-services']} selectedId="n-price" menuFor={() => [{ id: 'rename', label: 'Đổi tên' }]} />
+      <G.Section
+        kind="list"
+        title="Nhà cung cấp"
+        empty={null}
+        items={[
+          { id: 'zalo', title: 'Zalo OA', menu: menu('Zalo OA') },
+          { id: 'mail', title: 'Email giao dịch', menu: menu('Email giao dịch'), onPress: () => undefined },
+          { id: 'pay', title: 'Cổng thanh toán', description: 'Đã kết nối từ 01/12/2026', badges: [{ label: 'Đang chạy', tone: 'success' }], menu: menu('Cổng thanh toán') },
+          { id: 'sms', title: 'SMS Brandname' },
+        ]}
+      />
+    </div>
+  ),
+};

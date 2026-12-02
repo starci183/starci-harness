@@ -527,22 +527,11 @@
     }
 
     /*
-     * A list in the side panel (links in, links out, the rules of a note) is a column of NAV ITEMS (0.64.46, `--grammar-nav-item-*`): each row of a
-     * `Section kind="list"` the nav item's padding, so a one-line row is the Sidebar entry's 40 (the one control size), its words at the nav item's size, its hover fill rounded;
-     * the first and last rows keep that padding (no list-edge 16 here).
+     * A list in the side panel (links in, links out, the rules of a note): its rows are the one row box like every list row (0.64.48,
+     * `--grammar-nav-item-*`, styles.css "THE ONE ROW"), with the hover fill rounded.
      */
-    .starci-core-side-panel-body .starci-core-section-list {
-        --starci-core-row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline);
-    }
-
     .starci-core-side-panel-body .starci-core-section-list > .starci-core-list-row {
-        min-block-size: var(--grammar-nav-item-height);
-        box-sizing: border-box;
-        align-content: center;
-        /* The 40 "..." fills the 40 row (no padding left above or below it); a one-line copy (20) is centred in the same 40. */
-        padding-block: calc((var(--grammar-nav-item-height) - var(--grammar-nav-item-action)) / 2) !important;
         border-radius: var(--grammar-nav-item-radius);
-        font-size: var(--grammar-nav-item-text);
     }
 
     /* A nav item keeps its "..." on its own line at the end, however narrow the pane (a list row elsewhere drops its commands under the copy below 28rem). */
@@ -557,14 +546,6 @@
     .starci-core-side-panel-body .starci-core-section-list > .starci-core-list-row:not([data-grammar-actions-multi="true"]) > .starci-core-list-row-actions {
         grid-row: 1;
         grid-column: -2 / -1 !important;
-    }
-
-    .starci-core-side-panel-body .starci-core-section-list > .starci-core-list-row .starci-core-row-more {
-        inline-size: var(--grammar-nav-item-action) !important;
-        min-inline-size: var(--grammar-nav-item-action) !important;
-        block-size: var(--grammar-nav-item-action) !important;
-        min-block-size: var(--grammar-nav-item-action) !important;
-        border-radius: var(--grammar-radius-sm) !important;
     }
 
     .starci-core-side-panel-body {
