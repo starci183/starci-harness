@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.39 - 2026-12-02
+
+- Added (`StepShape`, `LoopNode`): `triggers`, `triggerLabel(n)` and `onTriggersPress`, the card's "N trigger" pill with the bolt seated on the bottom edge of an if (its lower-left edge), a switch, a parallel, a wait and a loop (an end draws none), so a workflow that starts with a wait shows its trigger. The shape's box grows by the pill's lower half and its `out` and `next` ports stand below the pill: `stepShapeFrame`, `stepShapeSize`, `stepShapePorts`, `loopNodeBox`, `loopNodePorts(variant, props)` take the same props; a loop's `next` exit label moves right of the wire under a pill. The status pill and the state frame colour (done green, error red, not reached dashed grey) were already on every shape and the loop.
+- Added (`RowExpander`, `@starci/grammar/common`): the caret of an expandable table row, in the last cell, one chevron down closed and turned up open, a real button with `aria-expanded`; `PlainPressable` takes `aria-expanded`. `DataTable` has no expansion state, the app draws the detail. Story `Surfaces/Table expandable rows`.
+
 ## 0.64.37 - 2026-12-02
 
 - Changed (`Disclosure` row and quiet, `DisclosureList`, `CodeBlock` fold, `ScheduleGrid` group): one caret, one side. Every disclosure-like head now ends in the caret HeroUI's accordion draws, after the words and the summary: down while closed, turned up (-180) while open, one glyph rotated. It stood before the label in these parts; `Accordion` and `TableOfContents kind="bar"` already ended their head and keep it. `DNA-COMMON-DISCLOSURE-CHEVRON-START` is now `DNA-COMMON-DISCLOSURE-CHEVRON-END`.
