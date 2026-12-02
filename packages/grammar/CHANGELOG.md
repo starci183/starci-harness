@@ -2,9 +2,6 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.64.47 - 2026-12-02
-
-- Added (`SurfaceCard kind="tile"`): `status?: { label, tone? }`, the tile's state in words at the TOP END of its first line as a dot and words (a provider tile: "1 tài khoản · Lỗi", "Chưa kết nối"). The name takes the rest of the line and truncates with an ellipsis; a tile whose `status` is all it says draws no empty foot, so a whole-action tile is only its face.
 ## 0.64.49 - 2026-12-02
 
 - Changed (ONE CONTROL SIZE, owner 2026-12-02: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay lệch hàng; button cũng thế, k có button nhỏ hơn"): every control is the field height, 40 (`--starci-core-field-min-height` = `--starci-core-control-min-size`), wherever it stands: a page head, a toolbar, a form, a card, a drawer, a pane head, a row, a phone. Only `lg` (48, the landing hero) is another step. Law `DNA-COMMON-ONE-CONTROL-SIZE` (contexts/grammars/contract.yaml; replaces `DNA-COMMON-CONTROL-SM` and `DNA-COMMON-FIELD-SM`), lint `starci-grammar/one-control-size` (@starci/eslint-grammar-core 0.64.5, counting at warn; its fix drops the attribute), docs contexts/ui/scale.md "One control size".
@@ -15,6 +12,9 @@ Versioned history starts at beta; earlier history is in git.
   - The skeleton of a deprecated sm Button is 40 (`--grammar-skeleton-button-sm-height`).
 - Docs: contexts/ui/scale.md "One control size" (`scale.one-control-size`), situations.md sizes, components button.md, select.md, list-table.md, message-bubble.md, text-field.md, page-header.md, vault.md; contract.yaml sizes, roles and the DNA laws CONTROL-FILL, FIELD-MD, CONTROLS-PHONE-40, HEADER-CONTROLS-40. Story `Leaves/One control size` (every control side by side; the rows that hold one); `Leaves/Control heights` relabelled.
 
+## 0.64.47 - 2026-12-02
+
+- Added (`SurfaceCard kind="tile"`): `status?: { label, tone? }`, the tile's state in words at the TOP END of its first line as a dot and words (a provider tile: "1 tài khoản · Lỗi", "Chưa kết nối"). The name takes the rest of the line and truncates with an ellipsis; a tile whose `status` is all it says draws no empty foot, so a whole-action tile is only its face.
 ## 0.64.46 - 2026-12-02
 
 - Added (graph ext, owner 2026-12-02 "đồ thị xấu quá, redesign = ext xyflow"): `KnowledgeGraph`, the vault's graph on the step graphs' xyflow canvas. The server lays it out; each node is drawn EXACTLY at its box (`x`, `y` the centre, `width`, `height`), never laid out or moved, never draggable. A note is a card (surface, hairline border, md radius: round 20 file IconTile, then the title at text-sm on one line, cut with an ellipsis, whole in a Tooltip); a record a soft success chip (database glyph); a file a neutral soft chip; `isCurrent` the accent ring; `tone: "danger"` and the colour groups their soft pairs. Floating 1.5px links in the strong separator (`--separator-tertiary`) ending ON the node borders, arrowed with `showArrows`; hover dims all but the neighbours; zoom buttons, overview map, fit on load and on a new layout; the settings (GraphView's panel) in a Popover from a settings button at the top end; `compact` for the side panel (no settings, no map, a row of small zoom buttons). Box rule `KNOWLEDGE_GRAPH_BOX` (note at least 64 x 32, record and file at least 56 x 28) and helpers `knowledgeNodeSize`, `knowledgeEdgeLine`, `rectExit`, `neighbourIds`. `visibleGraph`, `matchGraphGroup` and `groupColourOf` take any node with the filter fields (`GraphFilterable`). `GraphView` is unchanged.
