@@ -4,6 +4,7 @@ export const sidebarClassName = cn("starci-core-sidebar") ?? "starci-core-sideba
 export const sidebarToggleClassName = cn("starci-core-sidebar-toggle") ?? "starci-core-sidebar-toggle"
 export const sidebarHeaderClassName = cn("starci-core-sidebar-header") ?? "starci-core-sidebar-header"
 export const sidebarListClassName = cn("starci-core-sidebar-list") ?? "starci-core-sidebar-list"
+export const sidebarMoreClassName = cn("starci-core-sidebar-more") ?? "starci-core-sidebar-more"
 export const sidebarSectionClassName = cn("starci-core-sidebar-section") ?? "starci-core-sidebar-section"
 export const sidebarSectionLabelClassName = cn("starci-core-sidebar-section-label") ?? "starci-core-sidebar-section-label"
 export const sidebarItemClassName = cn("starci-core-sidebar-item starci-core-nav-item") ?? "starci-core-sidebar-item starci-core-nav-item"
