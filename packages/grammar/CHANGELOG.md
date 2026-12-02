@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.49 - 2026-12-02
+
+- Added (`Sidebar more`, owner 2026-12-02: "the sidebar is too long, keep a few, the rest behind Thêm"): `more: { label, source, groups, badgeLabel? }` (type `SidebarMore`). After its groups the rail draws a separator and ONE item on the nav item box; pressing it opens a `DropdownMenu` of the groups (the group label is the section heading). The item carries the SUM of the numeric counts inside it (the most urgent tone among them); while `selectedKey` is a destination in the menu, the item is drawn current (the selected pair) and its label is that destination's name. Collapsed, it is the glyph alone with the sum as its count and the name in the tooltip. The list above it takes its own height and the footer keeps the foot of the rail. `onAction` and `selectedKey` speak the ids of the menu's items, as for the groups.
+- Added (`DropdownMenu`): item `badge`, `badgeLabel`, `badgeTone` (a count at the item's end, as a navigation count) and `isCurrent` (`aria-current="page"`, the selected pair); prop `rows="nav"` puts every row on the nav item box (`--grammar-nav-item-*`) for a menu of destinations. CSS `.starci-core-menu-item-badge`.
+- `BottomNav more.groups` already lists the rest under headings; the phone's sheet reads the same groups as the rail's menu.
+
 ## 0.64.48 - 2026-12-02
 
 - Changed (one row size, owner 2026-12-02: one size for EVERY list and nav row): every `ListRow` (every `Section kind="list"` row on any page, the key-value, settings and suggestion layouts included) reads the nav item tokens: at least `--grammar-nav-item-height` (36, 40 on a coarse pointer or below 40rem), its content centred, `--grammar-nav-item-padding-block` (now the room that fits the 28 action in the 36: 4) and `--grammar-nav-item-padding-inline` (8; was 12 block and 16 inline, 16 at the list's edges), `--grammar-nav-item-gap` (8, was 12) between leading, copy and actions, the title on the label.item role (14 on a 20 line, the same values as `--grammar-nav-item-text` and `-line`); the menu "..." (`RowMore`) at `--grammar-nav-item-action` (28). A row with a description, badges or a 40 tile grows past the minimum. Lists inside a card, popover, dialog or drawer keep no inline inset (the surface's padding). Board cards and diff blocks keep their own padding.
