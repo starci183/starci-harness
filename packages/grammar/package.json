@@ -1,6 +1,6 @@
 {
   "name": "@starci/grammar",
-  "version": "0.64.47",
+  "version": "0.64.50",
   "description": "Reusable StarCi React components, compositions, and packaged visual DNA.",
   "keywords": [
     "starci",
@@ -111,13 +111,14 @@
     "check:type": "node scripts/check-type-roles.mts",
     "check:hooks": "node scripts/check-theme-hooks.mts",
     "check:libraries": "node scripts/check-libraries.mts",
-    "test": "npm run typecheck && npm run check:loading && npm run check:client && npm run check:tones && npm run check:type && npm run check:hooks && npm run check:libraries && npm run lint && npm run build",
+    "test": "npm run typecheck && npm run check:loading && npm run check:client && npm run check:tones && npm run check:type && npm run check:hooks && npm run check:libraries && npm run lint && npm run build && npm run check:note-markdown",
     "pack:check": "npm run build && npm pack --dry-run",
     "prepack": "npm run typecheck && npm run build",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "lint": "eslint --flag unstable_native_nodejs_ts_config . && stylelint \"src/**/*.css\"",
-    "ext:demo": "vite ext-demo/graph"
+    "ext:demo": "vite ext-demo/graph",
+    "check:note-markdown": "node scripts/check-note-markdown.mts"
   },
   "engines": {
     "node": ">=22"
@@ -134,13 +135,17 @@
   },
   "peerDependencies": {
     "@assistant-ui/react": "0.15.38",
-    "@codemirror/autocomplete": "^6.20.4",
-    "@codemirror/commands": "^6.11.2",
-    "@codemirror/lang-markdown": "^6.5.3",
-    "@codemirror/language": "^6.13.1",
-    "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.2",
     "@heroui/react": ">=3.2.0",
+    "@tiptap/core": "3.35.1",
+    "@tiptap/extension-bubble-menu": "3.35.1",
+    "@tiptap/extension-list": "3.35.1",
+    "@tiptap/extension-table": "3.35.1",
+    "@tiptap/extensions": "3.35.1",
+    "@tiptap/markdown": "3.35.1",
+    "@tiptap/pm": "3.35.1",
+    "@tiptap/react": "3.35.1",
+    "@tiptap/starter-kit": "3.35.1",
+    "@tiptap/suggestion": "3.35.1",
     "@xyflow/react": "^12.11.6",
     "beautiful-mermaid": "^1.1.3",
     "d3-force": "^3.0.0",
@@ -160,12 +165,6 @@
   "devDependencies": {
     "@assistant-ui/react": "0.15.38",
     "@chromatic-com/storybook": "latest",
-    "@codemirror/autocomplete": "6.20.4",
-    "@codemirror/commands": "6.11.2",
-    "@codemirror/lang-markdown": "6.5.3",
-    "@codemirror/language": "6.13.1",
-    "@codemirror/state": "6.7.6",
-    "@codemirror/view": "6.44.2",
     "@eslint/js": "10.0.1",
     "@internationalized/date": "^3.12.4",
     "@playwright/test": "1.63.0",
@@ -174,6 +173,16 @@
     "@storybook/addon-docs": "^10.6.0",
     "@storybook/addon-mcp": "^10.6.0",
     "@storybook/react-vite": "^10.6.0",
+    "@tiptap/core": "3.35.1",
+    "@tiptap/extension-bubble-menu": "3.35.1",
+    "@tiptap/extension-list": "3.35.1",
+    "@tiptap/extension-table": "3.35.1",
+    "@tiptap/extensions": "3.35.1",
+    "@tiptap/markdown": "3.35.1",
+    "@tiptap/pm": "3.35.1",
+    "@tiptap/react": "3.35.1",
+    "@tiptap/starter-kit": "3.35.1",
+    "@tiptap/suggestion": "3.35.1",
     "@types/d3-force": "3.0.10",
     "@types/mdast": "4.0.4",
     "@types/node": "^22.0.0",
@@ -250,22 +259,34 @@
     "@assistant-ui/react": {
       "optional": true
     },
-    "@codemirror/autocomplete": {
+    "@tiptap/core": {
       "optional": true
     },
-    "@codemirror/commands": {
+    "@tiptap/pm": {
       "optional": true
     },
-    "@codemirror/lang-markdown": {
+    "@tiptap/react": {
       "optional": true
     },
-    "@codemirror/language": {
+    "@tiptap/starter-kit": {
       "optional": true
     },
-    "@codemirror/state": {
+    "@tiptap/markdown": {
       "optional": true
     },
-    "@codemirror/view": {
+    "@tiptap/extensions": {
+      "optional": true
+    },
+    "@tiptap/suggestion": {
+      "optional": true
+    },
+    "@tiptap/extension-list": {
+      "optional": true
+    },
+    "@tiptap/extension-table": {
+      "optional": true
+    },
+    "@tiptap/extension-bubble-menu": {
       "optional": true
     }
   }
