@@ -54,13 +54,18 @@ export const SurfaceCardTile = ({ data, headingId, headingLevel, isLoading, isDi
     readonly isLoading: boolean
     readonly isDisabled: boolean
 }) => (
-    <div className={tileClassName} data-grammar-tile="true" data-grammar-tile-media={data.poster === undefined ? "false" : "true"}>
+    <div className={tileClassName} data-grammar-tile="true" data-grammar-tile-media={data.poster === undefined ? "false" : "true"} {...(data.status === undefined ? {} : { "data-grammar-tile-status": "true" })}>
         {data.poster === undefined ? null : <TilePosterView poster={data.poster} isLoading={isLoading} />}
         {data.mark === undefined || data.poster !== undefined ? null : <TileMarkView mark={data.mark} isLoading={isLoading} />}
         <div className="starci-core-tile-copy" data-contract="GAP-1" data-grammar-tile-copy-beside-mark={data.mark !== undefined && data.poster === undefined ? "true" : undefined}>
             {isLoading || data.isAgent !== true
                 ? <Label as={`h${headingLevel}`} id={headingId} isLoading={isLoading}>{data.name}</Label>
                 : <AgentName isAgent name={<Label as={`h${headingLevel}`} id={headingId}>{data.name}</Label>} {...(data.agentLabel === undefined ? {} : { agentLabel: data.agentLabel })} />}
+            {data.status === undefined ? null : (
+                <span className="starci-core-tile-status" data-grammar-tile-status-mark="true" data-contract="GAP-1 FONT-2">
+                    <TileBadge badge={{ label: data.status.label, tone: data.status.tone ?? "neutral", isDot: true }} isLoading={isLoading} />
+                </span>
+            )}
             {data.byline === undefined ? null : (
                 <span className="starci-core-tile-byline" data-grammar-tile-byline="true" data-contract="TONE-2 FONT-2">{isLoading ? <SkeletonPlaceholder>{data.byline}</SkeletonPlaceholder> : data.byline}</span>
             )}
@@ -76,7 +81,7 @@ export const SurfaceCardTile = ({ data, headingId, headingLevel, isLoading, isDi
                 <span key={line} className="starci-core-tile-description" data-grammar-tile-facts="true" data-contract="TONE-2 FONT-2">{isLoading ? <SkeletonPlaceholder>{line}</SkeletonPlaceholder> : line}</span>
             ))}
         </div>
-        <>
+        {data.status !== undefined && data.figure === undefined && data.badge === undefined && data.action === undefined && data.menu === undefined ? null : (
             <div className="starci-core-tile-foot" data-contract="GAP-2" {...(data.figure === undefined ? {} : { "data-grammar-tile-figure": "true" })}>
                 {data.figure !== undefined
                     ? <span className="starci-core-tile-figure" data-grammar-tile-figure-value="true" data-contract="FONT-2">{isLoading ? <SkeletonPlaceholder>{data.figure}</SkeletonPlaceholder> : data.figure}</span>
@@ -98,6 +103,6 @@ export const SurfaceCardTile = ({ data, headingId, headingLevel, isLoading, isDi
                     )}
                 </span>
             </div>
-        </>
+        )}
     </div>
 )
