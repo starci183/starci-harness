@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.29 - 2026-12-03
+
+- Changed (`screen-yaml.mts`, owner 2026-12-02 one control size): the screen checklist asks for 40px controls everywhere, with no "sm control" exception.
+
 ## 6.17.28 - 2026-12-02
 
 - Changed (`local-restart.mts`): the readiness budget (`--timeout`) of each restarted process counts from that process's own start, never from before its build, so a build queued behind a busy host no longer eats the time the started process has to answer.
