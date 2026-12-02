@@ -2,10 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.64.35 - 2026-12-02
+## 0.64.37 - 2026-12-02
 
 - Changed (`Disclosure` row and quiet, `DisclosureList`, `CodeBlock` fold, `ScheduleGrid` group): one caret, one side. Every disclosure-like head now ends in the caret HeroUI's accordion draws, after the words and the summary: down while closed, turned up (-180) while open, one glyph rotated. It stood before the label in these parts; `Accordion` and `TableOfContents kind="bar"` already ended their head and keep it. `DNA-COMMON-DISCLOSURE-CHEVRON-START` is now `DNA-COMMON-DISCLOSURE-CHEVRON-END`.
 - Changed (`WorkspaceShell` header): in a shell with a `navigation` region, from 48rem the header's first block (the product mark, then the workspace switcher) starts on the column of the sidebar's item icons, flush left with the sidebar, over a collapsed rail on the rail's item column; an app passes no `startInset`. Law `DNA-COMMON-TOPBAR-START-SIDEBAR` now covers the shell.
+
+## 0.64.35 - 2026-12-02
+
 - Fixed (`Avatar kind="logo"`): a logo with its image is the full image in the size box (`object-fit: contain`): no circle clip, border, ring, shadow or tile ground, so a wide wordmark or a transparent PNG shows whole; with no image it falls back to the initials on the round plate. Story `Frames/Cards, lists and marks` `PlainLogos` (square, wide wordmark, transparent, missing).
 
 ## 0.64.34 - 2026-12-02
