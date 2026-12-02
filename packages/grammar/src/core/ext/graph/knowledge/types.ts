@@ -1,10 +1,12 @@
 import type { GraphTone } from "../types.js"
 
 /**
- * What a bubble is, a closed set the app picks from. A knowledge base names `document` (a source, filled in its cluster's wash) and `fact` (read from one,
- * a ring); a learning roadmap names `concept` (an idea to learn, filled in a deeper wash) and `pattern` (a way of putting concepts to work, a double ring).
+ * What a mark is, a closed set the app picks from. A knowledge base names `document` (a source: a rounded square filled in its cluster's wash, bordered in
+ * its tone), `fact` (read from one: a solid dot in its cluster's tone) and `question` (something asked that the knowledge does not answer yet: a ring in the
+ * danger tone, whatever its cluster's tone); a learning roadmap names `concept` (an idea to learn, a round bubble filled in a deeper wash) and `pattern`
+ * (a way of putting concepts to work, a double ring).
  */
-export type KnowledgeKind = "document" | "fact" | "concept" | "pattern"
+export type KnowledgeKind = "document" | "fact" | "question" | "concept" | "pattern"
 
 /** How up to date a bubble is; the app says it in its own words (`stateLabels`). */
 export type KnowledgeState = "ready" | "pending" | "stale" | "error"
@@ -13,8 +15,10 @@ export type KnowledgeState = "ready" | "pending" | "stale" | "error"
 export interface KnowledgeCluster {
     readonly id: string
     readonly name: string
-    /** The tone of its bubbles; left out, the clusters take the tones in turn. */
+    /** The tone of its bubbles; left out, the clusters take the tones in turn. In the placed layout a `danger` cluster's region is outlined in the danger tone. */
     readonly tone?: GraphTone
+    /** One caption line under the cluster's name (the app's words: "asked 3 times, no document yet"). */
+    readonly note?: string
 }
 
 /** A document or a fact. */
@@ -27,6 +31,11 @@ export interface KnowledgeItem {
     readonly weight: number
     /** A fact points at the document it was read from: a line joins them. */
     readonly sourceId?: string
+    /**
+     * Where the item stands in the app's own plane (an embedding projected to two dimensions, any scale). When any item of the map has a place, the map is
+     * laid out by place (`layoutPlaced`): each cluster a labelled region around its items; an item with none stands by its cluster's placed items.
+     */
+    readonly place?: { readonly x: number; readonly y: number }
     readonly state?: KnowledgeState
     /**
      * Not open to the reader yet (a lesson still being written): the bubble is drawn in the muted ink, a click or Enter never reaches `onOpen`, and it is
@@ -74,6 +83,11 @@ export interface KnowledgeMapProps {
     readonly links?: readonly KnowledgeLink[]
     /** Fires with the id of the bubble that was clicked, opened with Enter or Space, or (touch, `linesOn: "focus"`) tapped a second time; never for a `disabled` item. */
     readonly onOpen?: (id: string) => void
+    /**
+     * Fires with a cluster's id when its name (and, in the placed layout, its region) is pressed or opened with Enter or Space; left out, the names are
+     * plain text. Its accessible name is the cluster's name and its note.
+     */
+    readonly onOpenCluster?: (id: string) => void
     /** The words of the zoom buttons (the app's). */
     readonly zoomLabels: KnowledgeZoomLabels
     readonly legend?: readonly KnowledgeLegendItem[]
