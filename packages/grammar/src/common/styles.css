@@ -71,13 +71,14 @@
         /* Where a sidebar item's icon starts from the sidebar's edge: the list's inset (12) plus the item's own (8) (0.48.0, TopBar startInset="sidebar"). */
         --grammar-sidebar-icon-inset: calc(0.75rem + 0.5rem);
         /*
-         * THE ONE NAV ITEM (0.64.46, owner 2026-12-02: "Grammar phải chốt 1 size"): every item a person moves between in a column (a Sidebar
-         * entry, a FileTree row, a row of a SidePanel list) is this one box, so no part draws a denser row than the app's own nav: 36 tall (40 on
+         * THE ONE NAV ITEM (0.64.46, owner 2026-12-02: "Grammar phải chốt 1 size"; every list row since 0.64.48): every row of a column or a list
+         * (a Sidebar entry, a FileTree row, every ListRow of a `Section kind="list"` on any page) is this one box, so no part draws a denser row than the app's own nav: 36 tall (40 on
          * a touch screen or a phone, the touch floor below), 8 inline padding, the inline step (8) from its 16 glyph to its 14 words on a 20
          * line, the md corner. Its row actions are ghost glyph buttons of `--grammar-nav-item-action` (28), so they fit inside the 36.
          */
         --grammar-nav-item-height: 2.25rem;
-        --grammar-nav-item-padding-block: 0.5rem;
+        /* The block padding of a row: the room that fits the 28 action in the 36 (4); a one-line row is the 36 by its min height, a taller row grows. */
+        --grammar-nav-item-padding-block: calc((var(--grammar-nav-item-height) - var(--grammar-nav-item-action)) / 2);
         --grammar-nav-item-padding-inline: var(--grammar-inset-nested);
         --grammar-nav-item-gap: var(--grammar-inline-gap);
         --grammar-nav-item-radius: var(--grammar-radius-md);
@@ -2154,14 +2155,14 @@
     .starci-core-section-list {
         /* The rows lay out by the list's own width (leading | copy | actions from 28rem, key-value columns), as they did in a card. */
         container: starci-core-surface / inline-size;
-        /* 0.48.0: the list stands on the title's column; each row has its own padding (12 block, 16 inline: py-3 px-4), so the text is indented under the title while the hairline and the hover fill run from the title's edge to the list's end. No border around the list. */
-        --starci-core-row-inset: var(--grammar-row-gap) var(--grammar-row-inset-inline);
+        /* 0.64.48 (owner 2026-12-02, one row size): each row has the nav item's padding (4 block, 8 inline), so a list row is the Sidebar entry's box; the text stands 8 in from the title's edge while the hairline and the hover fill run from it to the list's end. No border around the list. */
+        --starci-core-row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline);
         min-width: 0;
     }
 
-    /* p-4 where a row touches the list's edge, p-3 where it touches a divider: the first row stands 16 from the top, the last 16 from the bottom, the middle ones 12 on both sides. */
-    .starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:first-child:not([data-grammar-diff], [data-grammar-diff-skeleton]) { padding-block-start: var(--grammar-row-inset-edge); }
-    .starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:last-child:not([data-grammar-diff], [data-grammar-diff-skeleton]) { padding-block-end: var(--grammar-row-inset-edge); }
+    /* 0.64.48: a row that touches the list's edge keeps the nav item's block padding too (it was 16 there, 12 at a divider): every row is the one box. */
+    .starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:first-child:not([data-grammar-diff], [data-grammar-diff-skeleton]) { padding-block-start: var(--grammar-nav-item-padding-block); }
+    .starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:last-child:not([data-grammar-diff], [data-grammar-diff-skeleton]) { padding-block-end: var(--grammar-nav-item-padding-block); }
 
     /*
      * The list body only: a list inside a card, a popover, a dialog or a drawer sits on the surface's own padding, and a key-value or suggestions list stays
@@ -2170,7 +2171,7 @@
      */
     :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) .starci-core-section-list,
     .starci-core-section-list[data-grammar-list-layout] {
-        --starci-core-row-inset: var(--grammar-row-gap) 0;
+        --starci-core-row-inset: var(--grammar-nav-item-padding-block) 0;
     }
 
     /* Narrow rows (a phone): the meta and the commands wrap under the copy, both starting on the title's edge, so nothing floats on the end of the title line (0.48.0). */
@@ -2207,7 +2208,7 @@
 
     /* A settings list is flush with its title at the start, and its controls end at the same inset from the end as the commands and chevrons of a rows list (0.48.0). */
     .starci-core-section-list[data-grammar-list-layout="settings"] {
-        --starci-core-row-inset: var(--grammar-row-gap) var(--grammar-row-inset-inline) var(--grammar-row-gap) 0;
+        --starci-core-row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline) var(--grammar-nav-item-padding-block) 0;
     }
 
     /* The empty state of a section list: a small icon, a 16 title and a 12 hint on the page ground (no illustration, no card: a secondary region). */
@@ -2260,10 +2261,14 @@
      * detail take their own lines. A surface wider than 28rem lays it out as leading | copy | actions.
      */
     .starci-core-list-row {
+        /* THE ONE ROW (0.64.48): at least the nav item's height (36, 40 on touch), its content centred in it; a row with more (a description, badges, a 40 tile) grows. */
+        box-sizing: border-box;
+        min-block-size: var(--grammar-nav-item-height);
         flex-wrap: wrap;
         align-items: center;
-        column-gap: var(--grammar-row-gap);
-        row-gap: var(--grammar-row-gap);
+        align-content: center;
+        column-gap: var(--grammar-nav-item-gap);
+        row-gap: var(--grammar-nav-item-gap);
     }
 
     .starci-core-list-row-leading {
@@ -2380,6 +2385,7 @@
     /* 0.54.0: the row's title is the label.item role (14 / 20 / 500) in the primary colour; its meta is the caption role. */
     .starci-core-list-row-name {
         min-width: 0;
+        /* The label.item role (14 / 20 / 500): the same 14 on a 20 line as --grammar-nav-item-text and --grammar-nav-item-line. */
         font-size: var(--grammar-type-label-item-size);
         font-weight: var(--grammar-type-label-item-weight);
         line-height: var(--grammar-type-label-item-line);

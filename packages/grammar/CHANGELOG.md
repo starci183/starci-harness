@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.48 - 2026-12-02
+
+- Changed (one row size, owner 2026-12-02: one size for EVERY list and nav row): every `ListRow` (every `Section kind="list"` row on any page, the key-value, settings and suggestion layouts included) reads the nav item tokens: at least `--grammar-nav-item-height` (36, 40 on a coarse pointer or below 40rem), its content centred, `--grammar-nav-item-padding-block` (now the room that fits the 28 action in the 36: 4) and `--grammar-nav-item-padding-inline` (8; was 12 block and 16 inline, 16 at the list's edges), `--grammar-nav-item-gap` (8, was 12) between leading, copy and actions, the title on the label.item role (14 on a 20 line, the same values as `--grammar-nav-item-text` and `-line`); the menu "..." (`RowMore`) at `--grammar-nav-item-action` (28). A row with a description, badges or a 40 tile grows past the minimum. Lists inside a card, popover, dialog or drawer keep no inline inset (the surface's padding). Board cards and diff blocks keep their own padding.
+
 ## 0.64.47 - 2026-12-02
 
 - Added (`SurfaceCard kind="tile"`): `status?: { label, tone? }`, the tile's state in words at the TOP END of its first line as a dot and words (a provider tile: "1 tài khoản · Lỗi", "Chưa kết nối"). The name takes the rest of the line and truncates with an ellipsis; a tile whose `status` is all it says draws no empty foot, so a whole-action tile is only its face.
