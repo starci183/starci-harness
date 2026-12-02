@@ -99,6 +99,33 @@ const zoomAbout = (view: View, factor: number, at: Point): View => {
     return { k, x: at.x - ((at.x - view.x) / view.k) * k, y: at.y - ((at.y - view.y) / view.k) * k }
 }
 
+/**
+ * The view that brings one cluster into the canvas: its region in the placed layout, else the box round its bubbles and its name, fitted with the open
+ * margin, at most 100% and never under the readable floor; centred on it either way.
+ */
+const clusterView = (layout: KnowledgeLayout, size: Size, clusterId: string, items: readonly KnowledgeItem[]): View | undefined => {
+    const region = layout.regions.find((one) => one.id === clusterId)
+    const own = new Set(items.filter((item) => item.clusterId === clusterId).map((item) => item.id))
+    const bubbles = layout.bubbles.filter((bubble) => own.has(bubble.id))
+    const label = layout.labels.find((one) => one.id === clusterId)
+    const box =
+        region !== undefined
+            ? { l: region.x, t: region.y, r: region.x + region.width, b: region.y + region.height }
+            : bubbles.length === 0
+              ? undefined
+              : {
+                    l: Math.min(...bubbles.map((bubble) => bubble.x - bubble.r), label?.x ?? Number.POSITIVE_INFINITY),
+                    t: Math.min(...bubbles.map((bubble) => bubble.y - bubble.r), label?.y ?? Number.POSITIVE_INFINITY),
+                    r: Math.max(...bubbles.map((bubble) => bubble.x + bubble.r), label === undefined ? Number.NEGATIVE_INFINITY : label.x + label.width),
+                    b: Math.max(...bubbles.map((bubble) => bubble.y + bubble.r)),
+                }
+    if (box === undefined) return undefined
+    const width = Math.max(1, box.r - box.l)
+    const height = Math.max(1, box.b - box.t)
+    const k = clamp(Math.max(READABLE_ZOOM, Math.min(1, (size.width - 2 * OPEN_TOP) / width, (size.height - 2 * OPEN_TOP) / height)))
+    return { k, x: size.width / 2 - (box.l + width / 2) * k, y: size.height / 2 - (box.t + height / 2) * k }
+}
+
 const toneOf = (clusters: readonly KnowledgeCluster[]): Map<string, GraphTone> => new Map(clusters.map((cluster, index) => [cluster.id, cluster.tone ?? CLUSTER_TONES[index % CLUSTER_TONES.length] ?? "accent"] as const))
 
 interface Words {
@@ -227,6 +254,16 @@ const MapView = (props: MapProps): ReactElement => {
         opened.current = layout
         setView(openView(layout, size, props.focusId))
     }, [layout, size, props.focusId])
+    // A cluster picked beside the map comes into view each time the pick changes (and once the canvas has a size); the reader's pans after it stay.
+    const focusedCluster = useRef<string | undefined>(undefined)
+    const focusClusterId = props.focusClusterId
+    useLayoutEffect(() => {
+        if (size === undefined || size.width === 0 || focusClusterId === focusedCluster.current) return
+        focusedCluster.current = focusClusterId
+        if (focusClusterId === undefined) return
+        const next = clusterView(layout, size, focusClusterId, items)
+        if (next !== undefined) setView(next)
+    }, [focusClusterId, layout, size, items])
 
     const middle = useCallback((): Point => ({ x: (size?.width ?? 0) / 2, y: (size?.height ?? 0) / 2 }), [size])
     const zoomBy = useCallback(
