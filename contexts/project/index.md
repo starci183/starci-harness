@@ -149,10 +149,10 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Three layers · The model: one contract, composed implementations · Files · Who owns what · Theming · Reading order for an author · Where feedback lands · Grammar lint
 - [grammars/common.md](../grammars/common.md) · 10 KB — Common is the layer every grammar is drawn over.
   - sections: Anatomy: wrap HeroUI once, never redraw it · Spacing: one scale, roles for gaps and levels for insets · Size and the Button looks · One root · Idioms · Playbook shapes
-- [grammars/contract.md](../grammars/contract.md) · 53 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
+- [grammars/contract.md](../grammars/contract.md) · 52 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
   - sections: What a grammar provides · The shared scale · Button variant · Roles
-- [grammars/contract.yaml](../grammars/contract.yaml) · 214 KB — What every grammar implements.
-  - ids: DNA-<SCOPE>-<NAME>,, DNA-COMMON-ACCENT-CORNER, DNA-COMMON-AGENT-NAME-CHIP, DNA-COMMON-AGENT-NAME-CHIP-CAPTION, DNA-COMMON-AGENT-NAMED, DNA-COMMON-ALERT-ACTION-IN-TONE, DNA-COMMON-ALERT-TONE-PAIR-ACCENT, DNA-COMMON-ALERT-TONE-PAIR-DANGER, DNA-COMMON-ALERT-TONE-PAIR-DEFAULT, DNA-COMMON-ALERT-TONE-PAIR-INFORMATIVE, DNA-COMMON-ALERT-TONE-PAIR-SUCCESS, DNA-COMMON-ALERT-TONE-PAIR-WARNING, DNA-COMMON-ALERTDIALOG-DISMISS-FIRST, DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE, DNA-COMMON-AVATAR-CHANNEL-BADGE, DNA-COMMON-AVATAR-CLUSTER, DNA-COMMON-AVATAR-GROUP-ONE-SIZE, DNA-COMMON-AVATAR-INITIALS, DNA-COMMON-AVATAR-RAMP, DNA-COMMON-AVATAR-ROUND, DNA-COMMON-AVATAR-ROW-GROUP, DNA-COMMON-BADGE-BELOW-RAMP, DNA-COMMON-BADGE-DOT-CHIP-PARITY, DNA-COMMON-BADGE-DOT-GAP and 303 more
+- [grammars/contract.yaml](../grammars/contract.yaml) · 213 KB — What every grammar implements.
+  - ids: DNA-<SCOPE>-<NAME>,, DNA-COMMON-ACCENT-CORNER, DNA-COMMON-AGENT-NAME-CHIP, DNA-COMMON-AGENT-NAME-CHIP-CAPTION, DNA-COMMON-AGENT-NAMED, DNA-COMMON-ALERT-ACTION-IN-TONE, DNA-COMMON-ALERT-TONE-PAIR-ACCENT, DNA-COMMON-ALERT-TONE-PAIR-DANGER, DNA-COMMON-ALERT-TONE-PAIR-DEFAULT, DNA-COMMON-ALERT-TONE-PAIR-INFORMATIVE, DNA-COMMON-ALERT-TONE-PAIR-SUCCESS, DNA-COMMON-ALERT-TONE-PAIR-WARNING, DNA-COMMON-ALERTDIALOG-DISMISS-FIRST, DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE, DNA-COMMON-AVATAR-CHANNEL-BADGE, DNA-COMMON-AVATAR-CLUSTER, DNA-COMMON-AVATAR-GROUP-ONE-SIZE, DNA-COMMON-AVATAR-INITIALS, DNA-COMMON-AVATAR-RAMP, DNA-COMMON-AVATAR-ROUND, DNA-COMMON-AVATAR-ROW-GROUP, DNA-COMMON-BADGE-BELOW-RAMP, DNA-COMMON-BADGE-DOT-CHIP-PARITY, DNA-COMMON-BADGE-DOT-GAP and 302 more
 - [grammars/contributing.md](../grammars/contributing.md) · 17 KB — How a component enters `@starci/grammar`, or a prop enters a component.
   - sections: The laws · The question to ask first · One job · Naming · Which tier · Props · Composition · Paint · Accessibility · Server safety · Skeleton parity · What ships with it · Patch or minor · Codemods · Proof by reading · Review of a Grammar change
 - [grammars/core.md](../grammars/core.md) · 7 KB — `core` is the product and workspace grammar: one white ground, one violet accent.
@@ -225,9 +225,9 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [project/work.md](../project/work.md) · 9 KB — `.starciwork/` at the app root holds the product's Work: the concepts the owner ruled, the brand, and what a run of the product resolves.
   - sections: The tree · PROJECT-WORK-4 An integration is designed from the provider's current documentation · PROJECT-WORK-5 Each writer writes only its part · PROJECT-WORK-7 A product's concepts hold its persistent shared context and are read before its code · Lanes · Read with
 - [stack/README.md](../stack/README.md) · 1 KB — The libraries and versions every app uses.
-- [stack/fe.yaml](../stack/fe.yaml) · 14 KB — The front-end stack of every app, both editions: for each concern the ONE library, its home (slot ids of hfs/slots.yaml), the pattern rule that teaches its use when there is a ...
-  - ids: R244, R288, ai-chat, auth, avatar-illustration, charts, code, codegen, data, dates, device-id, diagrams, event-stream, fe-stack-import, flow, forms, framework, framework-support, front-end, grammar-lint, graphql, graphql-subscriptions, i18n, icons and 20 more
-- [stack/pins.yaml](../stack/pins.yaml) · 36 KB — The exact version of every shared dependency: one version per dependency for every app and package, except the command line itself, whose version in an app is the starci-harness ...
+- [stack/fe.yaml](../stack/fe.yaml) · 13 KB — The front-end stack of every app, both editions: for each concern the ONE library, its home (slot ids of hfs/slots.yaml), the pattern rule that teaches its use when there is a ...
+  - ids: R244, R288, ai-chat, auth, avatar-illustration, charts, code, codegen, data, dates, device-id, diagrams, event-stream, fe-stack-import, flow, forms, framework, framework-support, front-end, grammar-lint, graphql, graphql-subscriptions, i18n, icons and 18 more
+- [stack/pins.yaml](../stack/pins.yaml) · 33 KB — The exact version of every shared dependency: one version per dependency for every app and package, except the command line itself, whose version in an app is the starci-harness ...
   - ids: CONTRIB-20, R190, install-local, same-minor, starci-harness
 - [ui/README.md](../ui/README.md) · 6 KB — How an agent decides a user interface on any grammar, so that every app built from the same grammar and the same knowledge comes out the same.
   - sections: The system in one page · Who owns what · Reading order · How the rules work
@@ -295,10 +295,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · How each one behaves · Size · States · Owner split · Rules
 - [ui/components/page-header.md](../ui/components/page-header.md) · 14 KB — Contract: Page, Section.
   - sections: Job · Choose · The sticky header and its tiers · Variants · Size · States · Owner split · One start edge: band and body share the cap (MEASURE-8) · Rules
-- [ui/components/pane-grid.md](../ui/components/pane-grid.md) · 16 KB — Contract: PaneGrid.
+- [ui/components/pane-grid.md](../ui/components/pane-grid.md) · 17 KB — Contract: PaneGrid.
   - sections: Job · Choose · Variants · Size · States · Owner split · Pane content cap (MEASURE-9, the workspace form of MEASURE-8) · Scroll law · The grid owns scroll and height · The shared head row (layout B) · Pane footer · Drawer opener · Rules · Pane head slot · Stacked panes grow with their content (PANE-GRID-STACKED) · A pane grid from a server component
-- [ui/components/pdf.md](../ui/components/pdf.md) · 3 KB — Contract: PDF.
-  - sections: Job · Where it lives · API · Look
 - [ui/components/quote.md](../ui/components/quote.md) · 3 KB — Contract: Quote.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/schema-form.md](../ui/components/schema-form.md) · 5 KB — Contract: schema-form and `agent-surfaces` of contract.yaml.
@@ -317,7 +315,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Alert form slot · Variants · Size · States · Owner split · Rules · Buttons in a banner · Toast
 - [ui/components/upload.md](../ui/components/upload.md) · 4 KB — Contract: Upload.
   - sections: Job · Where it lives · Choose · API · States · Keyboard and announcements · Look
-- [ui/components/vault.md](../ui/components/vault.md) · 11 KB — Contract: vault and note-editor.
+- [ui/components/vault.md](../ui/components/vault.md) · 10 KB — Contract: vault and vault-graph.
   - sections: Job · Choose · Parts · The box rule of the knowledge graph · One nav item · The row's "..." · Keyboard · Owner split · Rules
 - [ui/components/video.md](../ui/components/video.md) · 3 KB — Contract: Video.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules

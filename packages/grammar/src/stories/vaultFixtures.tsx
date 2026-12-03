@@ -103,9 +103,6 @@ Giá áp dụng từ **01/12/2026** cho mọi chi nhánh. Xem thêm [[doc:7f3c2a
 Câu hỏi thường gặp nằm ở ~~ghi chú cũ~~ [[doc:9a8b7c6d-1111-4222-8333-444455556666|Bắt đầu từ đây]].
 `;
 
-/** The titles a `[[Title]]` link may name: "Combo cuối tuần" has no note yet. */
-export const TITLES = new Set(['Quy trình chăm sóc da mặt', 'Bảng giá dịch vụ', 'Bắt đầu từ đây']);
-
 /** A graph the server laid out: places given, labels cut, no overlap. */
 export const GRAPH_NODES: readonly GraphViewNode[] = [
   { id: 'n-price', kind: 'note', label: 'Bảng giá dịch vụ', radius: 10, x: 0, y: 0, isCurrent: true, tags: ['gia', 'dich-vu'], path: 'Dịch vụ' },

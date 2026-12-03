@@ -28,15 +28,19 @@ export type SidePanelProps = NoChildren & {
 }
 
 /**
- * COMPOSITE - `SidePanel` (0.64.43): the side pane of a vault (`VaultFrame` slot `right`): a row of glyph tabs at the top (links in, links
- * out, outline, tags, a local graph), each named in a tooltip with its count beside the glyph, and the current view below it, scrolling on
- * its own. Only the current view is drawn. A tab list for assistive technology: the arrows move between tabs, the panel is named by its tab.
+ * COMPOSITE - `SidePanel` (0.64.43; an underline strip since 0.64.55): the side pane of a vault (`VaultFrame` slot `right`): an underline
+ * tab strip at the top (links in, links out, outline, tags, a local graph), no ground and no frame, the tabs sharing its width, each its glyph
+ * with its count right beside it and named in a tooltip, the current one in the accent ink on the accent underline; the strip is as tall as
+ * the NoteTabs row and ends on the same line. Under it the open view's name and count, then the view, scrolling on its own. Only the current
+ * view is drawn. A tab list for assistive technology: the arrows move between tabs, the panel is named by its tab.
  * Contract: A11Y-2, FOCUS-1, OVERFLOW-3.
  */
 export const SidePanel = withRegionInert(({ tabs, activeId, onSelect, label = "Side panel" }: SidePanelProps) => {
     const base = useId()
     const row = useRef<HTMLDivElement>(null)
     const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0]
+    const countOf = (tab: SidePanelTab): string | null => (tab.count === undefined || tab.count <= 0 ? null : tab.count > 99 ? "99+" : String(tab.count))
+    const activeCount = active === undefined ? null : countOf(active)
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
         if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return
         const index = tabs.findIndex((tab) => tab.id === active?.id)
@@ -51,7 +55,7 @@ export const SidePanel = withRegionInert(({ tabs, activeId, onSelect, label = "S
             <div ref={row} className="starci-core-side-panel-tabs" role="tablist" aria-label={label} onKeyDown={onKeyDown}>
                 {tabs.map((tab) => {
                     const isActive = tab.id === active?.id
-                    const count = tab.count === undefined || tab.count <= 0 ? null : tab.count > 99 ? "99+" : String(tab.count)
+                    const count = countOf(tab)
                     return (
                         <Tooltip
                             key={tab.id}
@@ -81,6 +85,12 @@ export const SidePanel = withRegionInert(({ tabs, activeId, onSelect, label = "S
                     )
                 })}
             </div>
+            {active === undefined ? null : (
+                <p className="starci-core-side-panel-title" aria-hidden="true">
+                    <span>{active.label}</span>
+                    {activeCount === null ? null : <span className="starci-core-side-panel-title-count">{activeCount}</span>}
+                </p>
+            )}
             {active === undefined ? null : (
                 <div className="starci-core-side-panel-body" role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-tab-${active.id}`} tabIndex={0}>
                     {active.content}

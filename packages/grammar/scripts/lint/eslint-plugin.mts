@@ -160,15 +160,19 @@ export const MOTION_LIBRARIES: readonly RegExp[] = [
     /^(?:gsap|animejs|anime\.js|popmotion|react-transition-group|react-spring|@react-spring\/[^/]+|@formkit\/auto-animate|lottie-web|lottie-react|@lottiefiles\/[^/]+|velocity-animate)(?:\/|$)/u,
 ]
 
+/**
+ * The libraries an APP owns and the Grammar never imports anywhere (0.64.55, owner 2026-12-03: the core's ext holds only the parts that need
+ * deep customisation): a rich text editor (Tiptap, ProseMirror) and a PDF viewer (pdf.js) are the app's own components, built from public Grammar parts.
+ */
+export const APP_OWNED_LIBRARIES: readonly RegExp[] = [/^@tiptap\/[^/]+(?:\/|$)/u, /^prosemirror-[\w-]+(?:\/|$)/u, /^pdfjs-dist(?:\/|$)/u]
+
 /** Each ext of the core and the libraries only it may import. */
 export const EXT_LIBRARIES: Readonly<Record<string, readonly RegExp[]>> = Object.freeze({
     graph: [/^(?:@xyflow\/react|reactflow|react-flow-renderer|@reactflow\/[^/]+)(?:\/|$)/u, /^elkjs(?:\/|$)/u, /^d3-force(?:\/|$)/u],
     markdown: [/^(?:unified|remark-[\w-]+|mdast-util-directive|shiki|@shikijs\/[^/]+|beautiful-mermaid)(?:\/|$)/u],
     recharts: [/^recharts(?:\/|$)/u],
-    pdf: [/^pdfjs-dist(?:\/|$)/u],
     dropzone: [/^react-dropzone(?:\/|$)/u],
     chat: [/^@assistant-ui\/[^/]+(?:\/|$)/u],
-    editor: [/^@tiptap\/[^/]+(?:\/|$)/u, /^(?:prosemirror-[\w-]+|marked)(?:\/|$)/u],
 })
 
 /** The ext a source file belongs to (`src/core/ext/<name>/…`), or null for the core, the families and the stories. */
@@ -177,7 +181,8 @@ export const extOf = (file: string): string | null => /(?:^|\/)src\/core\/ext\/(
 /** Why `file` may not import `specifier`, or null when it may. A file outside every ext imports no ext library. */
 export const libraryProblem = (file: string, specifier: string): string | null => {
     if (MOTION_LIBRARIES.some((pattern) => pattern.test(specifier))) return `The Grammar never imports \`${specifier}\`: motion is the CSS transitions its tokens drive.`
-    // A `?url` import is a bundler asset (pdfjs's worker file for a Vite build), never the library's code.
+    if (APP_OWNED_LIBRARIES.some((pattern) => pattern.test(specifier))) return `The Grammar never imports \`${specifier}\`: a rich text editor or a PDF viewer is the app's own component, built from public Grammar parts.`
+    // A `?url` import is a bundler asset (a worker file for a Vite build), never the library's code.
     if (/\?url$/u.test(specifier)) return null
     const owner = Object.entries(EXT_LIBRARIES).find(([, patterns]) => patterns.some((pattern) => pattern.test(specifier)))?.[0]
     if (owner === undefined || extOf(file) === owner) return null

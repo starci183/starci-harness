@@ -274,21 +274,21 @@ roles:
     slots: ["VaultFrame: ribbon, left, center, centerHead, right, status, leftLabel, rightLabel, closeLabel, isLeftOpen, isRightOpen, onSideOpenChange, defaultLeftWidth, defaultRightWidth, onWidthChange", "Ribbon: items and bottomItems of id, icon, label, badge, tone danger; activeId, onSelect", "FileTree: nodes of id, name, kind folder|note|record, children, tone danger, hint, icon, isDraggable, isDropTarget; selectedId, expandedIds or defaultExpandedIds with onExpandedChange, onOpen, onMove, menuFor and onMenuAction, moveLabel, renamingId with onRename and onRenameCancel, empty, isLoading", "NoteTabs: tabs of id, title, icon, isDirty, isPinned; activeId, onSelect, onClose, closeLabel, trailing", "SidePanel: tabs of id, icon, label, count, content; activeId, onSelect", "StatusBar: start and end items of id, content, tone neutral|danger|success, onPress"]
     variants:
       sides: { values: ["panes: desktop, resizable, collapsible", "sheets: below 48rem"], chosenBy: viewport width }
-    sizes: ribbon and side panel glyph buttons 40; tree rows and side panel list rows the one nav item (--grammar-nav-item-height 40, the one control size), row "..." 40; tabs 40; status bar 24
+    sizes: ribbon glyph buttons 40; side panel strip tabs 44 (the strip's height, sharing its width); tree rows and side panel list rows the one nav item (--grammar-nav-item-height 40, the one control size), row "..." 40; note tabs 44 (--grammar-vault-tab-row, the touch size); status bar 24
     states: [pane collapsed, pane resized, sheet open, tree loading, tree empty, row selected, drop target, menu open, renaming, tab dirty, tab pinned]
     grammarMayChange: ["nothing; the frame, panes, rows, tabs and their mechanics are Common"]
     dna: [DNA-COMMON-DISCLOSURE-CHEVRON-END, DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-ONE-SCROLL-OWNER]
 
-  - id: note-editor
+  - id: vault-graph
     ui: ui/components/vault.md
-    renderers: [RichNoteEditor, GraphView, KnowledgeGraph]
+    renderers: [GraphView, KnowledgeGraph]
     vendorParity: []
-    slots: ["RichNoteEditor (0.64.50, Tiptap): value and onChange as markdown, onSave, onOpenLink (document | title | record), resolveTitle, sources (notes, records, tags), labels (format menu, block menu, pickers), readOnly, placeholder, autoFocus, reveal (a markdown line, key), onWordCount", "GraphView: nodes of id, kind note|record|file, label, radius, x, y, isCurrent, tags, path, tone danger; edges of source, target; bounds; labels; settings with onSettingsChange (filters, groups, labels, arrows applied; nodeSize and forces reported); onOpen; compact", "KnowledgeGraph (0.64.46, xyflow): nodes of id, kind note|record|file, label, x, y (centre), width, height (the exact box, KNOWLEDGE_GRAPH_BOX minimums), isCurrent, tags, path, tone danger; edges; bounds; labels (+ minimap); settings with onSettingsChange (in a Popover); onOpen; compact"]
+    slots: ["GraphView: nodes of id, kind note|record|file, label, radius, x, y, isCurrent, tags, path, tone danger; edges of source, target; bounds; labels; settings with onSettingsChange (filters, groups, labels, arrows applied; nodeSize and forces reported); onOpen; compact", "KnowledgeGraph (0.64.46, xyflow): nodes of id, kind note|record|file, label, x, y (centre), width, height (the exact box, KNOWLEDGE_GRAPH_BOX minimums), isCurrent, tags, path, tone danger; edges; bounds; labels (+ minimap); settings with onSettingsChange (in a Popover); onOpen; compact"]
     variants:
       graph: { values: [full, compact], chosenBy: "app from the place: the page or a side panel" }
     sizes: none
-    states: [editing, read only, "empty (placeholder)", format menu open, block menu open, picker open, picker empty, "graph hover (neighbours lit)", node pinned, settings open, "node title cut (tooltip)"]
-    grammarMayChange: [chip, callout, tag, node and link paint through tokens]
+    states: ["graph hover (neighbours lit)", node pinned, settings open, "node title cut (tooltip)"]
+    grammarMayChange: [node and link paint through tokens]
     dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
     lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
 
@@ -680,19 +680,6 @@ roles:
     sizes: none
     states: [loading (skeleton at the chart box), empty (the emptyLabel), ready]
     grammarMayChange: [series, area fill, segment, grid, axis and tooltip paint through tokens]
-    dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
-    lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
-
-  - id: pdf
-    ui: ui/components/pdf.md
-    renderers: [PdfViewer]
-    vendorParity: [skeleton, alert]
-    slots: ["source, ariaLabel, labels, highlights, workerSrc"]
-    variants:
-      highlight tone: { values: [neutral, accent, info, success, warning, danger], chosenBy: "app from the passage" }
-    sizes: none
-    states: [loading (all skeleton at the viewer box), ready, error (a negative Alert with a retry)]
-    grammarMayChange: [surface, page ground and highlight paint through tokens]
     dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
     lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
 
@@ -2157,7 +2144,7 @@ mustKeep:
       owner: ui/components/fragment.md
     - id: DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY
       role: fragment
-      law: "Chart, graph, markdown, PDF and upload libraries (recharts; @xyflow/react, elkjs, d3-force; unified, remark-*, mdast-util-directive, shiki, beautiful-mermaid; pdfjs-dist; react-dropzone; @assistant-ui/react) are imported only inside Grammar's core ext, each in its own ext (src/core/ext/recharts, src/core/ext/graph, src/core/ext/markdown, src/core/ext/pdf, src/core/ext/dropzone, lazily, and src/core/ext/chat), and declared only as optional peers; the core entry, Common and the families never import an ext or its libraries, and an ext imports the core and itself. Apps never import those libraries directly: they draw through @starci/grammar/core/ext/recharts (EVERY chart and sparkline), @starci/grammar/core/ext/graph, @starci/grammar/core/ext/markdown and @starci/grammar/core/ext/pdf (ONLY a PDF document) and @starci/grammar/core/ext/dropzone (EVERY upload) and @starci/grammar/core/ext/chat (EVERY chat with an assistant), each only in its own situation. No animation library (motion, framer-motion, gsap, react-spring, lottie, ...) is imported or declared anywhere: Grammar motion is the CSS transitions its tokens drive."
+      law: "Chart, graph, markdown and upload libraries (recharts; @xyflow/react, elkjs, d3-force; unified, remark-*, mdast-util-directive, shiki, beautiful-mermaid; react-dropzone; @assistant-ui/react) are imported only inside Grammar's core ext, each in its own ext (src/core/ext/recharts, src/core/ext/graph, src/core/ext/markdown, src/core/ext/dropzone, lazily, and src/core/ext/chat), and declared only as optional peers; the core entry, Common and the families never import an ext or its libraries, and an ext imports the core and itself. Apps never import those libraries directly: they draw through @starci/grammar/core/ext/recharts (EVERY chart and sparkline), @starci/grammar/core/ext/graph, @starci/grammar/core/ext/markdown, @starci/grammar/core/ext/dropzone (EVERY upload) and @starci/grammar/core/ext/chat (EVERY chat with an assistant), each only in its own situation. A rich text editor (@tiptap/*, prosemirror-*) and a PDF viewer (pdfjs-dist) are an app's own components, built from public Grammar parts: the Grammar never imports or declares those libraries. No animation library (motion, framer-motion, gsap, react-spring, lottie, ...) is imported or declared anywhere: Grammar motion is the CSS transitions its tokens drive."
       measure: { kind: source, check: "lint:starci-grammar/no-graph-or-animation-library, lint:starci-grammar/ext-boundary, npm run check:libraries" }
       owner: ui/components/fragment.md
     # --- diagram

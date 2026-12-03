@@ -1,12 +1,13 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { EXT_LIBRARIES, extBoundaryProblem, libraryProblem, MOTION_LIBRARIES } from "./lint/eslint-plugin.mts"
+import { APP_OWNED_LIBRARIES, EXT_LIBRARIES, extBoundaryProblem, libraryProblem, MOTION_LIBRARIES } from "./lint/eslint-plugin.mts"
 
 /**
  * Contract check (DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY): the Grammar imports no animation library (`motion`, `framer-motion`, `gsap`,
  * ...), and a graph or markdown library (`@xyflow/react`, `elkjs`, `d3-force`, `unified`, `remark-*`, `shiki`, `beautiful-mermaid`) only
- * inside its own core ext (`src/core/ext/graph`, `src/core/ext/markdown`); the core never imports an ext. The manifest declares an ext
+ * inside its own core ext (`src/core/ext/graph`, `src/core/ext/markdown`); the core never imports an ext. A library an app owns (a rich text
+ * editor: `@tiptap/*`, `prosemirror-*`; a PDF viewer: `pdfjs-dist`) is imported nowhere and declared in no field of the manifest. The manifest declares an ext
  * library only as an OPTIONAL peer (and a devDependency to build it), never as a dependency, and no animation library at all. The lint
  * rules `starci-grammar/no-graph-or-animation-library` and `starci-grammar/ext-boundary` judge the published source; this check also
  * reads the stories (never linted) and the manifest.
@@ -36,11 +37,13 @@ const fieldOf = (field: string): Record<string, unknown> => {
     return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {}
 }
 const isMotion = (name: string): boolean => MOTION_LIBRARIES.some((pattern) => pattern.test(name))
+const isAppOwned = (name: string): boolean => APP_OWNED_LIBRARIES.some((pattern) => pattern.test(name))
 const isExt = (name: string): boolean => Object.values(EXT_LIBRARIES).some((patterns) => patterns.some((pattern) => pattern.test(name)))
 const optional = fieldOf("peerDependenciesMeta")
 for (const field of ["dependencies", "peerDependencies", "devDependencies", "optionalDependencies"]) {
     for (const name of Object.keys(fieldOf(field))) {
         if (isMotion(name)) problems.push(`package.json ${field}: declares ${name}, an animation library`)
+        else if (isAppOwned(name)) problems.push(`package.json ${field}: declares ${name}, a library an app owns (its rich text editor or PDF viewer)`)
         else if (isExt(name) && (field === "dependencies" || field === "optionalDependencies")) problems.push(`package.json ${field}: declares ${name}; an ext library is an optional peer`)
         else if (isExt(name) && field === "peerDependencies") {
             const meta = optional[name]

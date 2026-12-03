@@ -558,10 +558,6 @@ everywhere.
 
 A chart or a sparkline is drawn by the charts extension of the core grammar (`@starci/grammar/core/ext/recharts`), never by hand-drawn SVG and never by a chart library imported in an app. The library is imported only inside that extension; core never imports it; it is an optional peer dependency. A chart is one named image in a box that keeps its height in loading, empty and ready; its series are tone tokens, its axes and grid muted tokens, its tooltip a shadowless surface. An area's soft fill is its series token through the opacity tokens; a donut draws at most six parts, the rest folded into Other under the app's label, with its legend of values and shares as text beside the image.
 
-### PDF
-
-A PDF document is shown by the PDF extension of the core grammar (`@starci/grammar/core/ext/pdf`, `PdfViewer`), and that extension is used only to show PDF documents. Its pages are drawn to a canvas by pdfjs, never an iframe; the library is imported only inside that extension, lazily; core never imports it; it is an optional peer dependency. The viewer is a shadowless surface with a 1px border, its commands core IconButtons and a Button at the control size on every screen, its loading all Skeleton and its failure a negative Alert; highlights are tone-soft overlays.
-
 ### Upload
 
 Every upload is taken by the upload extension of the core grammar (`@starci/grammar/core/ext/dropzone`, `Dropzone` over react-dropzone, loaded lazily), never by react-dropzone or another upload library imported in an app. The library is imported only inside that extension; core never imports it; it is an optional peer dependency. The zone is a surface with a 1px dashed edge and no shadow that takes files and folders (a folder flattens into its files with their relative paths); drag-over paints the info soft surface, a refused drop the danger soft surface with the reason in words (too big, wrong type, too many). Each upload the app runs is a row: a 24px file-type icon, the name, an info Progress and an inline status of the three glyphs. Every word comes from the app's `labels`.
