@@ -80,16 +80,6 @@ pins:
   '@xyflow/react': {version: 12.11.6, group: ui, side: fe, why: "an optional peer of the grammar's core graph ext (@starci/grammar/core/ext/graph), installed by an app that draws a graph; apps never import it"}
   elkjs: {version: 0.12.0, group: ui, side: fe, why: "an optional peer of the grammar's core graph ext: the layered layout (one ELK bundle, run in the page); 0.13.0 is deprecated on npm; apps never import it"}
   d3-force: {version: 3.0.0, group: ui, side: fe, why: "an optional peer of the grammar's core graph ext: the seeded force layout of KnowledgeMap; apps never import it"}
-  '@tiptap/core': {version: 3.35.1, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, RichNoteEditor; MIT, never Tiptap Pro or cloud); apps never import it"}
-  '@tiptap/pm': {version: 3.35.1, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, RichNoteEditor; MIT, never Tiptap Pro or cloud); apps never import it"}
-  '@tiptap/react': {version: 3.35.1, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, RichNoteEditor; MIT, never Tiptap Pro or cloud); apps never import it"}
-  '@tiptap/starter-kit': {version: 3.35.1, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, RichNoteEditor; MIT, never Tiptap Pro or cloud); apps never import it"}
-  '@tiptap/markdown': {version: 3.35.1, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, RichNoteEditor; MIT, never Tiptap Pro or cloud); apps never import it"}
-  '@tiptap/extensions': {version: 3.35.1, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, RichNoteEditor; MIT, never Tiptap Pro or cloud); apps never import it"}
-  '@tiptap/suggestion': {version: 3.35.1, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, RichNoteEditor; MIT, never Tiptap Pro or cloud); apps never import it"}
-  '@tiptap/extension-list': {version: 3.35.1, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, RichNoteEditor; MIT, never Tiptap Pro or cloud); apps never import it"}
-  '@tiptap/extension-table': {version: 3.35.1, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, RichNoteEditor; MIT, never Tiptap Pro or cloud); apps never import it"}
-  '@tiptap/extension-bubble-menu': {version: 3.35.1, group: ui, side: fe, why: "an optional peer of the grammar's core editor ext (@starci/grammar/core/ext/editor, RichNoteEditor; MIT, never Tiptap Pro or cloud); apps never import it"}
   react-aria-components: {version: 1.21.1, group: ui, side: fe, why: "a required peer of the grammar"}
   '@heroui/react': {version: 3.2.6, group: ui, side: fe, why: "the vendor the grammar wraps; vendor/README.md reads this pin"}
   '@heroui/styles': {version: 3.2.6, group: ui, side: fe, why: "the vendor stylesheet, the same release as @heroui/react"}
@@ -137,7 +127,6 @@ pins:
   mdast-util-gfm: {version: 3.1.0, group: ui, side: fe, why: "an exact dependency of the grammar's Markdown (course content parsed to a syntax tree and mapped to grammar parts); apps never import it"}
   micromark-extension-gfm: {version: 3.0.0, group: ui, side: fe, why: "an exact dependency of the grammar's Markdown (course content parsed to a syntax tree and mapped to grammar parts); apps never import it"}
   react-dropzone: {version: 15.0.0, group: ui, side: fe, why: "an optional peer of the grammar's core upload ext (@starci/grammar/core/ext/dropzone); apps import it only through the ext"}
-  pdfjs-dist: {version: 6.5.438, group: ui, side: fe, why: "an optional peer of the grammar's core PDF ext (@starci/grammar/core/ext/pdf), loaded lazily; apps import it only through the ext"}
   '@assistant-ui/react': {version: 0.15.38, group: ui, side: fe, why: "an optional peer of the grammar's core AI chat ext (@starci/grammar/core/ext/chat), its headless primitives and external store runtime; apps import it only through the ext"}
   '@fingerprintjs/fingerprintjs': {version: 5.2.0, group: framework, side: fe}
   '@sentry/nextjs': {version: 11.7.0, group: framework, side: fe}

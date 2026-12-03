@@ -1,6 +1,6 @@
 // The vault parts added to the Common contract (0.64.43): the shell and panes of a page that works like a notes vault (a knowledge base of
-// linked notes). A renderer lives in the folder of its tier under src/core; the editor and the graph view are core exts (core/ext/editor,
-// core/ext/graph), never exported here.
+// linked notes). A renderer lives in the folder of its tier under src/core; the graph view is a core ext (core/ext/graph), never
+// exported here, and the note editor is the app's own component (Grammar holds no rich text editor, 0.64.55).
 import { FileTree } from "../core/composite/FileTree/index.js"
 import { NoteTabs } from "../core/composite/NoteTabs/index.js"
 import { Ribbon } from "../core/composite/Ribbon/index.js"

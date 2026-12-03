@@ -2,6 +2,15 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.55 - 2026-12-03
+
+BREAKING: the core's ext keeps only the parts that need deep customisation (the graph: xyflow, elkjs, d3-force; and markdown, charts, upload, chat). A rich text editor and a PDF viewer are an app's own components (owner 2026-12-03).
+
+- Removed (BREAKING, editor ext): the entry `@starci/grammar/core/ext/editor` and its stylesheet `@starci/grammar/core/ext/editor.css`: `RichNoteEditor` with `RichNoteEditorProps`, `RichNoteEditorLabels`, `RichNoteEditorReveal`, the picker and block menu types (`NoteEditorSources`, `NoteEditorPickerLabels`, `BlockGlyph`, `BlockMenuLabels`), the markdown reader and writer (`parseNoteMarkdown`, `serializeNoteMarkdown`, `serializeNoteMarkdownWithLines`, `roundTripNoteMarkdown`, `normaliseNoteMarkdown`, `noteLineTarget`, `countNoteWords`) and the link helpers (`parseNoteLinks`, `parseNoteTags`, `parseFrontmatter`, `parseCalloutHead`, `formatDocumentLink`, `formatRecordLink`, `formatTag`, `cleanLinkLabel`, `linkTarget`, the `DOCUMENT_LINK`, `RECORD_LINK`, `TITLE_LINK`, `TAG` patterns; nothing else in the Grammar used them). The ten `@tiptap/*` optional peers, their `peerDependenciesMeta` entries and devDependencies are gone. An app that writes notes keeps its own editor and installs Tiptap itself (the one user moved it into its app before this release). The stories `Vault/Rich note editor (0.64.50)` are gone; `Vault/Vault (0.64.43)` shows a plain `Textarea` in the note's place. `npm run check:note-markdown` is gone with it (an app proves its own round trip).
+- Removed (BREAKING, PDF ext): the entry `@starci/grammar/core/ext/pdf` (`PdfViewer`, its props, `pageTextOf` and the page math) and the `pdfjs-dist` optional peer, its `peerDependenciesMeta` entry and devDependency. No app used it; an app that shows PDF documents builds its viewer from public Grammar parts and installs pdf.js itself. The stories `Navigation-Data/PdfViewer` are gone.
+- Lint: `starci-grammar/no-graph-or-animation-library` and `npm run check:libraries` refuse `@tiptap/*`, `prosemirror-*` and `pdfjs-dist` anywhere in the Grammar, source or manifest (`APP_OWNED_LIBRARIES`).
+- Docs: contexts grammars contract.yaml (role `note-editor` renamed `vault-graph`, holding `GraphView` and `KnowledgeGraph`; role `pdf` removed; `DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY` names the app-owned libraries), contract.md (section PDF removed), ui/components/vault.md (the note editor is the app's own component), ui/components/pdf.md removed with its situation row, stack fe.yaml (concerns `note-editor` and `pdf` removed) and pins.yaml (the `@tiptap/*` and `pdfjs-dist` pins removed).
+
 ## 0.64.54 - 2026-12-03
 
 One release for the three dev changes built as 0.64.53 (the KnowledgeGraph real-size fit, the `link` look and its tight-spot rule, the tile status line); 0.64.53 is never published.

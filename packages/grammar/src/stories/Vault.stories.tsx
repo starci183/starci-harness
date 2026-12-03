@@ -1,16 +1,14 @@
 import { useMemo, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
-import { RichNoteEditor } from '../core/ext/editor/index.js';
-import '../core/ext/editor/styles.css';
 import { KnowledgeGraph } from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
 import { TablerFileText, TablerHash, TablerLink } from '../core/leaf/Icon/tabler.js';
-import { COMMANDS, GRAPH_LABELS, KNOWLEDGE_BOUNDS, KNOWLEDGE_EDGES, KNOWLEDGE_NODES, LOCAL_BOUNDS, LOCAL_EDGES, LOCAL_NODES, NOTE_TEXT, RIBBON, RIBBON_BOTTOM, GraphGlyph, SWITCHER_ITEMS, TITLES, TREE, glyph } from './vaultFixtures.js';
+import { COMMANDS, GRAPH_LABELS, KNOWLEDGE_BOUNDS, KNOWLEDGE_EDGES, KNOWLEDGE_NODES, LOCAL_BOUNDS, LOCAL_EDGES, LOCAL_NODES, NOTE_TEXT, RIBBON, RIBBON_BOTTOM, GraphGlyph, SWITCHER_ITEMS, TREE, glyph } from './vaultFixtures.js';
 
 /**
  * THE VAULT (0.64.43): every vault part wired together as an app would build its knowledge page. `VaultFrame` holds the `Ribbon`, the
- * `FileTree` explorer, the `NoteTabs` over the `RichNoteEditor` (editor ext, Tiptap) or the `KnowledgeGraph` (graph ext, 0.64.46), a `SidePanel` with the links in,
+ * `FileTree` explorer, the `NoteTabs` over the app's own note editor (a plain `Textarea` here: Grammar holds no rich text editor, 0.64.55) or the `KnowledgeGraph` (graph ext, 0.64.46), a `SidePanel` with the links in,
  * the outline and a compact local graph, and the `StatusBar`. Ctrl O opens the quick switcher and Ctrl P the commands (`CommandPalette` items
  * mode, `useHotkey`). Sample content of a spa: notes like "Bảng giá dịch vụ", records like "Facial cơ bản". At 390 the side panes are sheets.
  */
@@ -52,17 +50,14 @@ const VaultPage = () => {
     active === 'graph' ? (
       <KnowledgeGraph nodes={KNOWLEDGE_NODES} edges={KNOWLEDGE_EDGES} bounds={KNOWLEDGE_BOUNDS} labels={GRAPH_LABELS} onOpen={(node) => open(node.id)} />
     ) : (
-      <RichNoteEditor
+      <G.Textarea
+        label="Nội dung ghi chú"
+        isLabelHidden
         value={text}
-        onChange={(next) => {
+        onValueChange={(next) => {
           setTexts((now) => ({ ...now, [active]: next }));
           setDirty((now) => new Set(now).add(active));
         }}
-        onSave={() => setDirty((now) => { const next = new Set(now); next.delete(active); return next; })}
-        onOpenLink={(target) => open(target.kind === 'title' ? ([...NAMES].find(([, name]) => name === target.title)?.[0] ?? 'n-welcome') : target.kind === 'record' ? 'r-facial' : 'n-vip')}
-        resolveTitle={(title) => TITLES.has(title)}
-        labels={{ editor: 'Nội dung ghi chú', notesEmpty: 'Không có ghi chú nào khớp' }}
-        sources={{ notes: async (query) => SWITCHER_ITEMS.filter((item) => item.group === 'Ghi chú' && item.label.toLowerCase().includes(query.toLowerCase())).map((item) => ({ id: item.id, label: item.label })) }}
       />
     );
   return (

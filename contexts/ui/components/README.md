@@ -79,7 +79,6 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | show items as stages, as entries on two axes, or as a few amounts to compare | [data-views](data-views.md) |
 | fill a form the schema describes, filled by the person and an agent together; approve one request on a card with its facts and a quick edit; the first tab of an agent; what an agent remembers and two notes that disagree | [schema-form](schema-form.md) |
 | draw a chart or a sparkline (a measure over a category or a date) | [charts](charts.md) |
-| show a PDF document, a page at a time | [pdf](pdf.md) |
 | take files or folders to upload, and show each upload until it is done | [upload](upload.md) |
 | a chat with an assistant: streaming answers, tool calls and a proposed result to approve | [ai-chat](ai-chat.md) |
 | show words taken from a source (a stored note, a chat line, a template) in a pane, a card or a drawer | [quote](quote.md) |
