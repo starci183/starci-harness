@@ -61,7 +61,7 @@ const toHex = (color: Color): string => parseBrandHex(color.toString("hex")) ?? 
  */
 
 /**
- * A colour typed as hex or picked (0.64.55, owner 2026-12-03: "màu chính dùng input color của heroui nữa nhé thích màu gì thì màu").
+ * A colour typed as hex or picked (0.64.56, owner 2026-12-03: "màu chính dùng input color của heroui nữa nhé thích màu gì thì màu").
  * ONE 40 field (DNA-COMMON-ONE-CONTROL-SIZE): the current colour as a swatch button at its start and the hex as editable text. The swatch
  * opens a popover with HeroUI's colour area (saturation and brightness), its hue slider and the app's presets. Built on HeroUI v3's
  * `ColorPicker`, `ColorField`, `ColorArea`, `ColorSlider`, `ColorSwatch` and `ColorSwatchPicker`: the vendor owns parsing, keyboard

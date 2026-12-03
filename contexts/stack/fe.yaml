@@ -182,12 +182,6 @@ concerns:
     home: [fe.components]
     forbids: [reactflow, cytoscape]
     why: "a node graph (a run's flow, a data ERD, a knowledge map) is drawn by @starci/grammar/core/ext/graph; an app installs it as an optional peer of @starci/grammar and imports it only through @starci/grammar/core/ext/graph (Grammar lint starci-grammar/no-graph-or-animation-library); app code never imports it directly."
-  - id: note-editor
-    tier: opt
-    packages: ['@tiptap/core', '@tiptap/pm', '@tiptap/react', '@tiptap/starter-kit', '@tiptap/markdown', '@tiptap/extensions', '@tiptap/suggestion', '@tiptap/extension-list', '@tiptap/extension-table', '@tiptap/extension-bubble-menu']
-    home: [fe.components]
-    forbids: ['@uiw/react-codemirror', codemirror, '@codemirror/view', slate, lexical, '@tiptap-pro/extension-ai', '@tiptap-cloud/provider', '@hocuspocus/provider']
-    why: "a vault note is written in @starci/grammar/core/ext/editor (RichNoteEditor, owner 2026-12-02: Tiptap v3, MIT packages only, never Tiptap Pro or cloud; it reads and writes markdown with the vault's link forms, a format menu, a block menu and the pickers); an app installs the @tiptap packages as optional peers of @starci/grammar and imports them only through the ext (Grammar lint starci-grammar/no-graph-or-animation-library); app code never imports them directly."
   - id: markdown
     tier: opt
     packages: [react-markdown, remark-gfm, remark-directive, mdast-util-from-markdown, mdast-util-gfm, micromark-extension-gfm, unified, remark-parse, mdast-util-directive, shiki, beautiful-mermaid]
@@ -219,12 +213,6 @@ concerns:
     pattern: FE-UPLOAD
     forbids: [react-dropzone-uploader, filepond, react-filepond, uppy]
     why: "every upload is the Dropzone of @starci/grammar/core/ext/dropzone and a presigned PUT straight to storage; react-dropzone: an app installs it as an optional peer of @starci/grammar and imports it only through @starci/grammar/core/ext/dropzone (Grammar lint starci-grammar/no-graph-or-animation-library); app code never imports it directly."
-  - id: pdf
-    tier: opt
-    packages: [pdfjs-dist]
-    home: [fe.components]
-    forbids: ['@react-pdf-viewer/core', react-pdf]
-    why: "a PDF document is shown only by the PdfViewer of @starci/grammar/core/ext/pdf (its worker configured once); pdfjs-dist: an app installs it as an optional peer of @starci/grammar and imports it only through @starci/grammar/core/ext/pdf (Grammar lint starci-grammar/no-graph-or-animation-library); app code never imports it directly."
   - id: ai-chat
     tier: opt
     packages: ['@assistant-ui/react']

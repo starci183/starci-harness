@@ -1,6 +1,6 @@
 # Vault
 
-Contract: [vault](../../grammars/contract.yaml) and [note-editor](../../grammars/contract.yaml). Vendor: [Drawer, Tooltip, Dropdown, Modal, ListBox](../../vendor/heroui.md).
+Contract: [vault](../../grammars/contract.yaml) and [vault-graph](../../grammars/contract.yaml). Vendor: [Drawer, Tooltip, Dropdown, Modal, ListBox](../../vendor/heroui.md).
 
 ## Job
 Hold a knowledge base of linked notes on one page: browse the notes in folders, open several in tabs, write them with their links drawn in
@@ -15,7 +15,7 @@ Choice `vault.choose.page`: which page holds linked notes. The first row that ap
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| vault | the person writes and links many notes and moves between them all day | `VaultFrame` with `Ribbon`, `FileTree`, `NoteTabs`, the `RichNoteEditor` (editor ext), a `SidePanel`, a `StatusBar` and the items mode of `CommandPalette` | judgement |
+| vault | the person writes and links many notes and moves between them all day | `VaultFrame` with `Ribbon`, `FileTree`, `NoteTabs`, the app's own note editor in the `center` slot, a `SidePanel`, a `StatusBar` and the items mode of `CommandPalette` | judgement |
 | document | one long authored document is read, not written here | `MarkdownArticle` ([markdown](markdown.md)) | judgement |
 | list | the notes are rows to filter and open elsewhere | `Section kind="list"` ([list-table](list-table.md)) | judgement |
 
@@ -35,32 +35,26 @@ Choice `vault.choose.page`: which page holds linked notes. The first row that ap
   `moveLabel`, a submenu of the folders the node can move to: the keyboard way to move. Rename in place with `renamingId` (Enter or leaving
   the field keeps the name, Escape cancels: `onRenameCancel`). Expanded folders controlled (`expandedIds`) or kept (`defaultExpandedIds`).
   A failed node (`tone: "danger"`) names itself in the danger tone. `isLoading` draws skeleton rows; `empty` stands in for no node.
-- **`NoteTabs`** (composite): the open notes over the editor; the current tab on the editor's ground with the accent line under it; a
+- **`NoteTabs`** (composite): the open notes over the editor, 44 tall (`--grammar-vault-tab-row`), no ground of their own, the row ending in a
+  hairline; the current tab in the foreground ink with the accent line under it; a
   middle click or Delete closes, a dirty tab shows a dot until pointed at, a pinned tab shows a pin and does not close on a middle click;
   too many tabs scroll sideways, `trailing` stays after them.
-- **`SidePanel`** (composite): a row of 40 glyph tabs (named in tooltips, a count beside each; the current one underlined in the accent, as a
-  NoteTab) as tall as the NoteTabs head, and the current view below, scrolling; a `Section kind="list"` in it is a column of nav items.
-- **`StatusBar`** (composite): caption-sized facts in a `start` and an `end` group; `tone` danger or success for a failure or a settled
+- **`SidePanel`** (composite): an underline tab strip, never a block: no ground, no frame, as tall as the NoteTabs row (44) and ending on the
+  same hairline; the tabs share its width evenly, each its glyph with the count right beside it at the caption size (never a superscript
+  badge), named in a tooltip; the current one in the accent ink on the accent underline. Under the strip the open view's name and count,
+  then the view, scrolling; a `Section kind="list"` in it is a column of nav items. The app picks glyphs that say the view (links in an
+  arrow back, links out an arrow forward, a local graph a node-link mark, an outline a list, tags a hash).
+- **`StatusBar`** (composite): plain muted caption-sized words on the surface it stands on (no ground of its own; its host draws the
+  hairline above it: the VaultFrame status row, a `Pane footer`), in a `start` and an `end` group; `tone` danger or success for a failure or a settled
   good fact; `onPress` makes a fact a quiet button. A polite live region.
 - **`CommandPalette` items mode** ([command-palette](command-palette.md)): `items` (`id`, `label`, `hint`, `group`, `icon`), `onSelect`,
   `placeholder`; the palette filters itself (accents ignored, letters in order, best first: `fuzzyScore`). The quick switcher (Ctrl O) and the
   command palette (Ctrl P) are two of them, bound with `useHotkey("mod+o", ...)`.
-- **`RichNoteEditor`** (`@starci/grammar/core/ext/editor`, 0.64.50, Tiptap v3 with MIT packages only, optional peers `@tiptap/*`; owner
-  2026-12-02: a vault's people are business owners and staff, so the note reads like a word processor, never raw markdown). STORAGE STAYS
-  MARKDOWN: `value` is read into the document and every change comes back as markdown (`onChange`); a note nobody edited writes back byte for
-  byte (`noteMarkdown.ts`: read block by block, a blank line remembered per block; `npm run check:note-markdown` proves it). Links stored as
-  `[[doc:<id>|label]]` (a note chip, accent soft), `@[record:<typeKey>/<id or key=value>|label]` (a record chip, success soft) and
-  `[[Title]]` / `[[Title|alias]]` (a note chip, dashed neutral when `resolveTitle` says no note has it); `#tag` a tag chip; `> [!tip]`
-  callouts tinted in their tone; the front matter a properties table. A selection opens the format menu (bold, italic, heading, bulleted list,
-  link; Grammar `IconButton`s); `/` the block menu (headings, lists, checklist, table, quote, divider, note link, record mention); `[[`, `@`
-  and `#` the pickers searched by the app (`sources`); every menu list is a Grammar `ListBox` on the popover surface, rows at the control
-  size, the caret staying in the text. A chip press calls `onOpenLink`; Ctrl S `onSave`; Shift Enter a line break inside a paragraph.
-  `reveal` (`{ line, key }`, a 1-based line of the markdown) is the jump of an outline, a passage or a backlink: each time `key` changes the
-  block (or list item) of that line is scrolled near the top of the editor's own scroller, the caret at its start, the focus in.
-  `onWordCount` gives the status bar its words. The part fills its pane (`flex: 1; min-height: 0`) and scrolls inside itself; the page
-  never scrolls. Composition input (Telex, VNI) is ProseMirror's own. Pure helpers: `parseNoteMarkdown`, `serializeNoteMarkdown`,
-  `roundTripNoteMarkdown`, `normaliseNoteMarkdown`, `noteLineTarget`, `parseNoteLinks`, `parseNoteTags`, `parseFrontmatter`,
-  `formatDocumentLink`, `formatRecordLink`.
+- **The note editor is the app's own component**, in the `center` slot under the `NoteTabs`. The Grammar holds no rich text editor and
+  imports no editor library (`DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY`): an app that writes notes builds its editor (on Tiptap or any other
+  engine it chooses) from public Grammar parts (`ListBox` for its pickers and menus, `IconButton variant="link"` for a format toolbar, `Input`
+  for a link field) inside a `Freestyle` region, paints it with the Grammar tokens, and proves its own markdown round trip in its repository.
+  The editor fills its pane and scrolls inside itself; the page never scrolls.
 - **`KnowledgeGraph`** (`@starci/grammar/core/ext/graph`, 0.64.46): THE vault graph, on the step graphs' xyflow canvas; see [graph](graph.md)
   "KnowledgeGraph" and "The box rule" below. `GraphView` (the 0.64.43 SVG view) stays exported for apps that still draw it.
 
@@ -86,8 +80,8 @@ Every item a person moves between in a column is ONE box (0.64.46, owner 2026-12
 20 line, the md corner, row actions 40, and the class `.starci-core-nav-item` that applies them (any page's own column of items, a
 providers list or a settings nav, takes the class instead of a size of its own). The `Sidebar` entry and the `FileTree` row carry the class; each
 row of a `Section kind="list"` inside a `SidePanel` reads the tokens, so the vault's panes never draw a denser row than the app's own nav. Not nav items, on purpose: a `ListBox` option and a
-`CommandPalette` result (a picker row, 40 with its nested 8 inset), `NoteTabs` (40 tabs; their glyphs are 16 too), the `Ribbon` and the
-`SidePanel` glyph tabs (40 square, the control size).
+`CommandPalette` result (a picker row, 40 with its nested 8 inset), `NoteTabs` (44 tabs; their glyphs are 16 too), the `Ribbon` and the
+`SidePanel` strip tabs (44, the strip's height).
 
 Since 0.64.48 EVERY `ListRow` (every `Section kind="list"` row on any page) reads the same tokens: see [list-table](list-table.md) "List body
 geometry". Still not nav items: a `ListBox` option, a `CommandPalette` result, `NoteTabs`, the `Ribbon` and the `SidePanel` glyph tabs.
@@ -107,11 +101,11 @@ jump to the narrowest and widest. The palettes: as [command-palette](command-pal
 
 ## Owner split
 - **Grammar owns:** the frame, the panes, their scroll, resize and sheets; every row, tab and button; drag, menus and rename mechanics; the
-  editor's preview, chips, pickers and keys; the graph's drawing and gestures; the matching of the items palette.
-- **App author decides:** every word (labels, menu commands, empty states), the tree and the notes, what a menu command does, the searches of
+  graph's drawing and gestures; the matching of the items palette.
+- **App author decides:** the note editor (its engine, chips, menus and keys), every word (labels, menu commands, empty states), the tree and the notes, what a menu command does, the searches of
   the pickers, the layout of the graph (positions, no overlap) and what opening a link does.
 
 ## Rules
 A11Y-2, FOCUS-1, OVERFLOW-3, STATE-3, STATE-8, RESPONSIVE-1, `DNA-COMMON-DISCLOSURE-CHEVRON-END`, `DNA-COMMON-OVERLAY-IN-ROOT`,
-`DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY` (Tiptap only inside the editor ext). Stories: `Vault/Parts (0.64.43)`, `Vault/Rich note editor (0.64.50)` (`Empty`, `EveryNode`, `ReadOnly`, `LongNote`: the scroll and `reveal`),
+`DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY` (no editor library in the Grammar). Stories: `Vault/Parts (0.64.43)`,
 `Vault/Graph view (0.64.43)`, `Vault/Knowledge graph (0.64.46)`, `Vault/Vault (0.64.43)`.

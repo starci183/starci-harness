@@ -1,5 +1,5 @@
 /*
- * THE BRAND ACCENT (0.64.55, owner 2026-12-03: "workspace có chỉnh màu, brand logo, chỉnh theme"; "màu chính dùng input color của heroui nữa
+ * THE BRAND ACCENT (0.64.56, owner 2026-12-03: "workspace có chỉnh màu, brand logo, chỉnh theme"; "màu chính dùng input color của heroui nữa
  * nhé thích màu gì thì màu").
  *
  * An app may let a tenant pick ONE accent colour, any colour. The Grammar alone turns that one hex into every accent token it paints with,

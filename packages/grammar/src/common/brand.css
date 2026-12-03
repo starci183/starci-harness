@@ -1,5 +1,5 @@
 /*
- * THE BRAND ACCENT, mapped (0.64.55, owner 2026-12-03). `BrandTheme` (BrandTheme.tsx) writes ONE set of variables per colour mode,
+ * THE BRAND ACCENT, mapped (0.64.56, owner 2026-12-03). `BrandTheme` (BrandTheme.tsx) writes ONE set of variables per colour mode,
  * `--grammar-brand-<light|dark>-*`, each a hex derived from the tenant's one pick by `deriveBrandAccent` (brand.ts), and marks its scope
  * `data-grammar-brand`: the document element (`scope="document"`, the whole console, its portals included) or one element
  * (`scope="subtree"`, a live preview). This file maps them onto every accent token the Grammar and HeroUI paint with: the fill, its text

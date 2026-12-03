@@ -30,7 +30,7 @@ export type BrandThemeProps = {
 const BRAND_ATTRIBUTE = "data-grammar-brand"
 
 /**
- * THE SANCTIONED BRAND API (0.64.55). One accent pick in, every accent token out, in light and dark: the primary fill and its readable
+ * THE SANCTIONED BRAND API (0.64.56). One accent pick in, every accent token out, in light and dark: the primary fill and its readable
  * text, the hover, the soft pair (the current nav item, an accent chip), the focus ring, the current tab's underline and the accent dot,
  * each derived by `deriveBrandAccent` so any colour reads (brand.ts says how). An app passes the tenant's stored hex and never writes a
  * Grammar or HeroUI variable itself; logos and names stay the app's.

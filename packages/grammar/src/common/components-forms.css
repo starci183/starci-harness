@@ -1173,7 +1173,7 @@
     }
 
     /*
-     * ColorPicker (0.64.55): the vendor's ColorInputGroup is 36 tall; it is the one single-line field box here (40, the field corner, full
+     * ColorPicker (0.64.56): the vendor's ColorInputGroup is 36 tall; it is the one single-line field box here (40, the field corner, full
      * width, DNA-COMMON-ONE-CONTROL-SIZE). The swatch button at its start is the swatch alone, at the inline gap from the hex text, its
      * hit area the full field height; the popover is the vendor's, at the width of its colour area.
      */

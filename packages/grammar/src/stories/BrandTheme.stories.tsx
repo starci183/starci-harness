@@ -4,13 +4,13 @@ import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
 
 /**
- * Brand (0.64.55): one accent pick in, every accent token out. `BrandTheme scope="subtree"` brands only its children, so each story
+ * Brand (0.64.56): one accent pick in, every accent token out. `BrandTheme scope="subtree"` brands only its children, so each story
  * cell below is its own tenant; an app mounts `BrandTheme` once around its console with `scope="document"`. Any colour is allowed: the
  * very light and the very dark picks show how the derivation keeps the button text, the tab underline, the focus ring and the
  * soft pair readable in both modes.
  */
 const meta: Meta = {
-  title: 'Brand/Brand theme (0.64.55)',
+  title: 'Brand/Brand theme (0.64.56)',
 };
 export default meta;
 
