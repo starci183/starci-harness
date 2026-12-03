@@ -4378,9 +4378,10 @@
         justify-content: center;
         gap: var(--grammar-row-gap);
         min-block-size: var(--grammar-pane-head-size);
-        padding-block: var(--grammar-pane-inset-block-start);
+        /* the line counts inside the head height (0.64.55): a touch-size head ends on the same y as a PaneHeader head and a tab-strip head beside it */
+        padding-block: var(--grammar-pane-inset-block-start) calc(var(--grammar-pane-inset-block-start) - var(--grammar-hairline));
         padding-inline: var(--grammar-pane-inset-inline);
-        border-block-end: 1px solid var(--separator);
+        border-block-end: var(--grammar-hairline) solid var(--separator);
         background: var(--background);
     }
 
