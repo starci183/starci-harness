@@ -1,0 +1,66 @@
+/*
+ * THE BRAND ACCENT, mapped (0.64.55, owner 2026-12-03). `BrandTheme` (BrandTheme.tsx) writes ONE set of variables per colour mode,
+ * `--grammar-brand-<light|dark>-*`, each a hex derived from the tenant's one pick by `deriveBrandAccent` (brand.ts), and marks its scope
+ * `data-grammar-brand`: the document element (`scope="document"`, the whole console, its portals included) or one element
+ * (`scope="subtree"`, a live preview). This file maps them onto every accent token the Grammar and HeroUI paint with: the fill, its text
+ * and hover, the soft pair, the focus ring, the accent dot and the tab underline. No app writes any of these tokens itself.
+ *
+ * The declarations are `!important` in the first Grammar layer, the way tones-soft.css holds the soft pairs: an app's own accent (unlayered
+ * CSS on `:root`) and the soft pair of tones-soft.css are both outranked inside a brand scope, and only there. Specificity picks the mode:
+ * the scope itself, or an ancestor, that is `.dark` or `[data-theme="dark"]` takes the dark set; an explicit light scope inside a dark page
+ * (a preview) takes the light set again.
+ */
+@layer starci-grammar-theme {
+    [data-grammar-brand] {
+        --accent: var(--grammar-brand-light-accent) !important;
+        --accent-foreground: var(--grammar-brand-light-accent-foreground) !important;
+        --accent-hover: var(--grammar-brand-light-accent-hover) !important;
+        --accent-soft: var(--grammar-brand-light-soft) !important;
+        --accent-soft-hover: var(--grammar-brand-light-soft-hover) !important;
+        --accent-soft-foreground: var(--grammar-brand-light-soft-foreground) !important;
+        --focus: var(--grammar-brand-light-line) !important;
+        --grammar-dot-accent: var(--grammar-brand-light-dot) !important;
+        --grammar-accent-line: var(--grammar-brand-light-line) !important;
+        /* Tailwind's colour utilities read these; restated here so a scoped preview resolves them against its own accent. */
+        --color-accent: var(--accent);
+        --color-accent-foreground: var(--accent-foreground);
+        --color-accent-hover: var(--accent-hover);
+        --color-accent-soft: var(--accent-soft);
+        --color-accent-soft-hover: var(--accent-soft-hover);
+        --color-accent-soft-foreground: var(--accent-soft-foreground);
+        --color-focus: var(--focus);
+    }
+
+    .dark[data-grammar-brand],
+    [data-theme="dark"][data-grammar-brand],
+    .dark [data-grammar-brand],
+    [data-theme="dark"] [data-grammar-brand] {
+        --accent: var(--grammar-brand-dark-accent) !important;
+        --accent-foreground: var(--grammar-brand-dark-accent-foreground) !important;
+        --accent-hover: var(--grammar-brand-dark-accent-hover) !important;
+        --accent-soft: var(--grammar-brand-dark-soft) !important;
+        --accent-soft-hover: var(--grammar-brand-dark-soft-hover) !important;
+        --accent-soft-foreground: var(--grammar-brand-dark-soft-foreground) !important;
+        --focus: var(--grammar-brand-dark-line) !important;
+        --grammar-dot-accent: var(--grammar-brand-dark-dot) !important;
+        --grammar-accent-line: var(--grammar-brand-dark-line) !important;
+    }
+
+    .light[data-grammar-brand],
+    [data-theme="light"][data-grammar-brand] {
+        --accent: var(--grammar-brand-light-accent) !important;
+        --accent-foreground: var(--grammar-brand-light-accent-foreground) !important;
+        --accent-hover: var(--grammar-brand-light-accent-hover) !important;
+        --accent-soft: var(--grammar-brand-light-soft) !important;
+        --accent-soft-hover: var(--grammar-brand-light-soft-hover) !important;
+        --accent-soft-foreground: var(--grammar-brand-light-soft-foreground) !important;
+        --focus: var(--grammar-brand-light-line) !important;
+        --grammar-dot-accent: var(--grammar-brand-light-dot) !important;
+        --grammar-accent-line: var(--grammar-brand-light-line) !important;
+    }
+
+    /* A subtree scope draws no box of its own; its children inherit the tokens. */
+    [data-grammar-brand="subtree"] {
+        display: contents;
+    }
+}

@@ -19,6 +19,10 @@ wrappers:
         { kind: style, target: "Table.Cell:padding", reason: "a cell takes the container inset inline and the nested step in the block axis, a 40px row" } ] }
   - { file: core/branch/GeoMap/index.tsx, wraps: [Button] }
   - { file: core/branch/DatePicker/index.tsx, wraps: [Calendar, DateField, DatePicker, RangeCalendar] }
+  - { file: core/branch/ColorPicker/index.tsx, wraps: [ColorArea, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker],
+      overrides: [
+        { kind: style, target: "ColorField.Group:block-size", reason: "the colour field is the one single-line field box at the field height, 40, never the vendor's 36", rule: DNA-COMMON-ONE-CONTROL-SIZE },
+        { kind: style, target: "ColorField.Group:radius", reason: "every field frame takes the field corner" } ] }
   - { file: core/branch/DateRangePicker/index.tsx, wraps: [DateField, DateRangePicker] }
   - { file: core/frame/Dialog/index.tsx, wraps: [Modal], delegates: { Modal: [CloseTrigger, Trigger] },
       overrides: [

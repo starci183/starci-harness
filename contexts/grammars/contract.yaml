@@ -162,6 +162,17 @@ roles:
     grammarMayChange: []
     dna: []
 
+  - id: color-picker
+    ui: ui/components/color-swatch.md
+    renderers: [ColorPicker]
+    vendorParity: [color-picker, color-field, color-area, color-slider, color-swatch-picker]
+    slots: ["label, description, errorMessage (the Field contract)", "value / defaultValue: #RRGGBB", "presets: value and accessible label of each quick pick", "openLabel: the swatch button's name"]
+    variants: {}
+    sizes: { steps: [md], default: md }
+    states: [rest, focus-visible, open, invalid, disabled, read-only, skeleton]
+    grammarMayChange: [the field box: the one single-line field anatomy at the field height]
+    dna: [DNA-COMMON-ONE-CONTROL-SIZE]
+
   - id: tabs
     ui: ui/components/tabs.md
     renderers: [Tabs]
