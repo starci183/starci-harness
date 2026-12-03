@@ -4273,6 +4273,20 @@
     }
 
     /*
+     * A TAB-STRIP BAND AT THE TOP OF A PANE (0.64.55, owner 2026-12-03: one line under every pane head of a chat page). A pane whose first band is only an
+     * underline tab strip (`Tabs` in a `PaneSection`, a side pane's views) stands that strip in the head row: the band is the head height
+     * (`--grammar-pane-head-size`), the strip sits on its foot, and the band's line (the tab strip that ends a band) falls on the same y as a PaneHeader's
+     * line and a ChatFrame header's line beside it, so the heads of the grid read as one divider.
+     */
+    .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane-stack > .starci-core-pane-section:first-child:has(> .starci-core-tabs-frame:only-child:not([data-grammar-tabs-variant="primary"])):not(.starci-core-pane-stack > :not(:first-child) *) {
+        box-sizing: border-box;
+        flex: none;
+        justify-content: flex-end;
+        block-size: var(--grammar-pane-head-size);
+        padding-block-start: 0;
+    }
+
+    /*
      * THE PANE FOOTER (0.37.5): a pane with a `footer` is a column of a body and a band. The pane clips; the body (the scroll region, no scrollbar) takes the room and is
      * the only part that scrolls; the footer holds the pane's bottom edge, over a hairline.
      */
