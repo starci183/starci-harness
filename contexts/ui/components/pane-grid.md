@@ -114,7 +114,8 @@ there is NO spacer and NO continuous divider: each head stands alone at the shar
 strip is a sub-head, not the row. A TAB-STRIP HEAD is a head too: a pane whose first band opens with a `NoteTabs` row or a `SidePanel` (a vault page's
 centre and side panes) has the strip as its head; its band sits flush on the pane's top, and a row that holds one is the touch size tall (44, the
 strips' height, `data-grammar-head-row-size="tab"` on the tracks), so a `PaneHeader` beside the strips (the explorer's title and upload) is a 44 head
-and the ONE divider runs from the first pane's edge to the last pane's at that height, the strips' underlines on it. A side pane whose first content is a title uses `PaneHeader`, never a Section title. A pane that holds a nested `PaneGrid` is never capped: the grid and its panes span the full width (MEASURE-8). Held by review: the `Compositions/App shell workspace`
+and the ONE divider runs from the first pane's edge to the last pane's at that height, the strips' underlines on it. A pane whose first band is ONLY an underline `Tabs` strip (a side pane's views beside a chat) stands it in the head row too:
+the band is the head height with the strip on its foot, so its line is on the same y as a `PaneHeader` head and a `ChatFrame` header beside it. A side pane whose first content is a title uses `PaneHeader`, never a Section title. A pane that holds a nested `PaneGrid` is never capped: the grid and its panes span the full width (MEASURE-8). Held by review: the `Compositions/App shell workspace`
 story draws it (GRAMMAR-NO-TESTS).
 
 ## Pane footer
