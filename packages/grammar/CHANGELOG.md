@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.56 - 2026-12-03
+
+- Added (the brand accent, owner 2026-12-03: "workspace có chỉnh màu, brand logo, chỉnh theme"; "thích màu gì thì màu"): `BrandTheme` (`@starci/grammar/common`), the sanctioned brand API. One accent pick in (`accent`, any `#RGB`/`#RRGGBB`; null writes nothing so the app's own accent stays the default), every accent token out, light AND dark: `--accent`, `--accent-foreground`, `--accent-hover`, `--accent-soft`, `--accent-soft-hover`, `--accent-soft-foreground`, `--focus`, `--grammar-dot-accent`, `--grammar-accent-line` (the Tabs underline, under the app hook `--starci-core-tabs-indicator`) and Tailwind's `--color-accent*`. `scope="document"` (default) brands the whole page, portals included, while mounted; `scope="subtree"` brands only its children (a live preview; `mode` forces light or dark there). brand.css maps the derived `--grammar-brand-<mode>-*` variables onto the tokens (`!important` in the theme layer, like the soft pairs), so no app writes a Grammar or HeroUI variable.
+- Added: pure helpers `deriveBrandAccent`, `brandThemeVariables`, `accentContrastOf`, `isAccentReadable`, `parseBrandHex`, `isBrandHex`, `contrastRatio`, `relativeLuminance`, `mixOklab`, `BRAND_TEXT_CONTRAST` (4.5), `BRAND_LINE_CONTRAST` (3). Any colour is accepted: the text on the fill is white or the near-black ink, the higher contrast; a line (focus ring, tab underline) is darkened to 3:1 on white for a pale pick and the dark-mode fill lightened to 3:1 on the dark ground for a very dark pick; the soft pair is mixed like tones-soft.css with its words pushed to 4.5:1 (a pale pick keeps its own hue as the soft ground).
+- Added: `ColorPicker` (forms), HeroUI v3's ColorPicker, ColorField, ColorArea, ColorSlider (hue), ColorSwatch and ColorSwatchPicker in ONE 40 field: the swatch button at its start opens the colour area, the hue slider and the app's `presets`; the hex is editable text; `value`/`onValueChange` speak canonical `#RRGGBB`. Field contract (label, description, error, disabled, read-only, `isLoading`).
+- Docs: contexts ui/components/color-swatch.md (row `pick`, section "The brand accent"), contract.yaml role `color-picker`, vendor parity.yaml and wrappers.yaml. Stories `Brand/Brand theme (0.64.56)`: `CuratedPicks`, `EdgePicks` (#FFF3B0, #111111), `NoPick`, `ColorPickerField`.
+
 ## 0.64.55 - 2026-12-03
 
 BREAKING: the core's ext keeps only the parts that need deep customisation (the graph: xyflow, elkjs, d3-force; and markdown, charts, upload, chat). A rich text editor and a PDF viewer are an app's own components (owner 2026-12-03).

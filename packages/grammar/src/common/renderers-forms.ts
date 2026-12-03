@@ -20,6 +20,7 @@ import { CopyField } from "../core/branch/CopyField/index.js"
 import { ComboBox } from "../core/branch/ComboBox/index.js"
 import { DatePicker } from "../core/branch/DatePicker/index.js"
 import { DateRangePicker } from "../core/branch/DateRangePicker/index.js"
+import { ColorPicker } from "../core/branch/ColorPicker/index.js"
 
 export { Field, type FieldControlAttributes, type FieldControlProps, type FieldProps } from "../core/leaf/Field/index.js"
 export { Textarea, type TextareaMentionOption, type TextareaMentions, type TextareaProps, type TextareaSend, type TextareaStartAction } from "../core/branch/Textarea/index.js"
@@ -42,10 +43,11 @@ export { CopyField, type CopyFieldMaskedProps, type CopyFieldPlainProps, type Co
 export { ComboBox, type ComboBoxProps } from "../core/branch/ComboBox/index.js"
 export { DatePicker, type DatePickerProps } from "../core/branch/DatePicker/index.js"
 export { DateRangePicker, type DateRangePickerProps, type DateRangeValue } from "../core/branch/DateRangePicker/index.js"
+export { ColorPicker, type ColorPickerPreset, type ColorPickerProps } from "../core/branch/ColorPicker/index.js"
 
 /** The form group of Common renderers, spread into `COMMON_GRAMMAR_COMPONENTS`. */
 export const COMMON_FORMS_COMPONENTS = Object.freeze({
-    Checkbox, CheckboxGroup, ComboBox, CopyField, DateField, DatePicker, DateRangePicker, Field,
+    Checkbox, CheckboxGroup, ColorPicker, ComboBox, CopyField, DateField, DatePicker, DateRangePicker, Field,
     Fieldset, FileButton, FileDropzone, Form, NumberField, RadioGroup, SearchField, Select,
     Slider, Switch, Textarea, TimeField,
 } as const)

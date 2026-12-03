@@ -176,6 +176,21 @@ components:
   - id: color-swatch
     keep: [actual color value, transparency checkerboard, accessible color name]
     customMayChange: []
+  - id: color-picker
+    keep: [ColorField plus popover dialog, focus trap and return]
+    customMayChange: [popover edge]
+  - id: color-field
+    keep: [hex parsing, commit on enter and blur, accessible name]
+    customMayChange: [field box paint]
+  - id: color-area
+    keep: [two-channel keyboard stepping, localized channel names]
+    customMayChange: []
+  - id: color-slider
+    keep: [hue channel, keyboard stepping, localized channel name]
+    customMayChange: []
+  - id: color-swatch-picker
+    keep: [listbox semantics, selected state, accessible color names]
+    customMayChange: []
   - id: progress-bar
     keep: [value semantics and label]
     customMayChange: [track and fill paint]

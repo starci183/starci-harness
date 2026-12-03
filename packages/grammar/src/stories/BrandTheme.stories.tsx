@@ -1,0 +1,111 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import * as G from '../common/index.js';
+import { Matrix, State } from './fixtures.js';
+
+/**
+ * Brand (0.64.56): one accent pick in, every accent token out. `BrandTheme scope="subtree"` brands only its children, so each story
+ * cell below is its own tenant; an app mounts `BrandTheme` once around its console with `scope="document"`. Any colour is allowed: the
+ * very light and the very dark picks show how the derivation keeps the button text, the tab underline, the focus ring and the
+ * soft pair readable in both modes.
+ */
+const meta: Meta = {
+  title: 'Brand/Brand theme (0.64.56)',
+};
+export default meta;
+
+type Story = StoryObj;
+
+/** Eight curated picks an app might offer as presets, plus the two edge picks. */
+const PICKS: ReadonlyArray<{ readonly value: string; readonly label: string }> = [
+  { value: '#E11D74', label: 'Rose' },
+  { value: '#7547FF', label: 'Purple' },
+  { value: '#2563EB', label: 'Blue' },
+  { value: '#0F766E', label: 'Teal' },
+  { value: '#15803D', label: 'Green' },
+  { value: '#E8603C', label: 'Coral' },
+  { value: '#DC2626', label: 'Red' },
+  { value: '#3F3F46', label: 'Graphite' },
+];
+const EDGE_PICKS: ReadonlyArray<{ readonly value: string; readonly label: string }> = [
+  { value: '#FFF3B0', label: 'Very light (butter)' },
+  { value: '#111111', label: 'Very dark (near black)' },
+];
+
+const tabs: ReadonlyArray<G.TabItem> = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'orders', label: 'Orders', count: 3 },
+  { id: 'brand', label: 'Brand' },
+];
+
+/** What a console paints with the accent: a primary button, the current tab, an accent chip, a selected switch. */
+const Sample = ({ name }: { readonly name: string }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--grammar-row-gap)', padding: 'var(--grammar-inset)', background: 'var(--surface)', color: 'var(--foreground)', borderRadius: 'var(--grammar-radius-md)', border: 'var(--grammar-hairline) solid var(--border)' }}>
+    <G.Tabs label={`${name} views`} kind="views" inset="none" selectedKey="orders" onSelect={() => undefined} items={tabs} />
+    <div style={{ display: 'flex', gap: 'var(--grammar-inline-gap)', alignItems: 'center', flexWrap: 'wrap' }}>
+      <G.Button variant="primary">Save brand</G.Button>
+      <G.Button variant="border">Cancel</G.Button>
+      <G.Badge tone="accent">{name}</G.Badge>
+    </div>
+    <G.Switch label="Notify the team" isLabelHidden defaultSelected kind="compact" />
+  </div>
+);
+
+/** One pick, light and dark side by side, with its derived button contrast. */
+const PickRow = ({ value, label }: { readonly value: string; readonly label: string }) => {
+  const contrast = G.accentContrastOf(value);
+  return (
+    <State label={`${label} ${value}: ${contrast.foreground} text ${contrast.ratio.toFixed(1)}:1`}>
+      <G.BrandTheme accent={value} scope="subtree" mode="light"><Sample name={label} /></G.BrandTheme>
+      <G.BrandTheme accent={value} scope="subtree" mode="dark"><Sample name={label} /></G.BrandTheme>
+    </State>
+  );
+};
+
+/** The curated picks, each light then dark. */
+export const CuratedPicks: Story = {
+  render: () => <Matrix>{PICKS.map((pick) => <PickRow key={pick.value} {...pick} />)}</Matrix>,
+};
+
+/** Any colour is allowed: the very light pick gets ink text and a darkened line; the very dark pick is lightened on the dark ground. */
+export const EdgePicks: Story = {
+  render: () => <Matrix>{EDGE_PICKS.map((pick) => <PickRow key={pick.value} {...pick} />)}</Matrix>,
+};
+
+/** No pick (`null`): the app's own accent stays; nothing is written. */
+export const NoPick: Story = {
+  render: () => (
+    <Matrix>
+      <State label="accent null">
+        <G.BrandTheme accent={null} scope="subtree"><Sample name="Default" /></G.BrandTheme>
+      </State>
+    </Matrix>
+  ),
+};
+
+/** The colour input: a 40 field, swatch plus hex; the swatch opens HeroUI's area, hue slider and the presets. */
+export const ColorPickerField: Story = {
+  render: () => {
+    const [value, setValue] = useState('#E11D74');
+    return (
+      <Matrix maxWidth={420}>
+        <State label="Live: the preview follows the pick" direction="column">
+          <G.ColorPicker label="Main colour" value={value} onValueChange={setValue} presets={[...PICKS, ...EDGE_PICKS]} openLabel="Pick a colour" description="Any colour; the text on it is chosen to read." />
+          <G.BrandTheme accent={value} scope="subtree"><Sample name="Preview" /></G.BrandTheme>
+        </State>
+        <State label="Uncontrolled, no presets" direction="column">
+          <G.ColorPicker label="Accent" defaultValue="#0F766E" />
+        </State>
+        <State label="Invalid" direction="column">
+          <G.ColorPicker label="Accent" defaultValue="#7547FF" errorMessage="Pick a colour to save." />
+        </State>
+        <State label="Disabled" direction="column">
+          <G.ColorPicker label="Accent" defaultValue="#3F3F46" isDisabled />
+        </State>
+        <State label="Loading" direction="column">
+          <G.ColorPicker label="Accent" defaultValue="#3F3F46" isLoading />
+        </State>
+      </Matrix>
+    );
+  },
+};

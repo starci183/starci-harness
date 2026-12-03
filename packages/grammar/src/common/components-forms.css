@@ -1171,4 +1171,42 @@
         .starci-core-button-arrow { transition: none; }
         .starci-core-button:is(:hover, :focus-visible) .starci-core-button-arrow { transform: none; }
     }
+
+    /*
+     * ColorPicker (0.64.56): the vendor's ColorInputGroup is 36 tall; it is the one single-line field box here (40, the field corner, full
+     * width, DNA-COMMON-ONE-CONTROL-SIZE). The swatch button at its start is the swatch alone, at the inline gap from the hex text, its
+     * hit area the full field height; the popover is the vendor's, at the width of its colour area.
+     */
+    .starci-core-color-group {
+        box-sizing: border-box;
+        inline-size: 100%;
+        min-inline-size: 0;
+        min-block-size: var(--starci-core-field-min-height);
+        border-radius: var(--field-radius);
+    }
+
+    .starci-core-color-prefix {
+        align-self: stretch;
+    }
+
+    .starci-core-color-trigger {
+        align-self: stretch;
+        border-radius: var(--grammar-radius-sm);
+    }
+
+    .starci-core-color-input {
+        min-inline-size: 0;
+        font-variant-numeric: tabular-nums;
+        text-transform: uppercase;
+    }
+
+    .starci-core-color-area {
+        inline-size: 100%;
+    }
+
+    @media (pointer: coarse), (max-width: 40rem) {
+        .starci-core-color-group {
+            min-block-size: var(--starci-core-control-min-size);
+        }
+    }
 }

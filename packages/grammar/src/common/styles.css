@@ -5,6 +5,7 @@
 @import "./tones-soft.css";
 @import "./tones-code.css";
 @import "./tones-border.css";
+@import "./brand.css";
 @import "./components-forms.css";
 @import "./components-overlays.css";
 @import "./components-navigation.css";
@@ -1956,7 +1957,7 @@
         bottom: calc(-1 * var(--starci-core-tabs-line-width)) !important;
         height: 2px !important;
         margin-block-end: 0 !important;
-        background: var(--starci-core-tabs-indicator, var(--accent)) !important;
+        background: var(--starci-core-tabs-indicator, var(--grammar-accent-line, var(--accent))) !important;
     }
 
     /* A label edit resizes the selected tab; the indicator tracks it without the vendor width animation. */
@@ -2102,7 +2103,7 @@
         inset-inline: var(--grammar-inline-gap);
         bottom: calc(-1 * var(--starci-core-tabs-line-width));
         block-size: 2px;
-        background: var(--starci-core-tabs-indicator, var(--accent));
+        background: var(--starci-core-tabs-indicator, var(--grammar-accent-line, var(--accent)));
     }
     .starci-core-tabs-more-label { display: inline-flex; align-items: center; gap: var(--grammar-identity-gap); }
 
