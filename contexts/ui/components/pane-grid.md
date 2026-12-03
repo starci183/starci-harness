@@ -111,7 +111,10 @@ fixed shell the page's fill minimum (`minHeight`) is a floor for a flow page onl
 The shared row exists ONLY when EVERY pane at the grid level (nested grids included, a head being the first band of a pane stack that is not under another band) has a head: then all heads (a `PaneSection as="header"` or one holding a `PaneHeader`,
 first in its pane) are the same height (`--grammar-pane-head-size`), white, with no divider of their own, and the grid draws ONE continuous divider under the row across all panes. When only SOME panes have heads (a stretched empty row has no use)
 there is NO spacer and NO continuous divider: each head stands alone at the shared height with its own bottom border, and a headless pane starts its content at the top. A page with no head has neither. A pane head is always the surface colour. A head that ends in a tab
-strip is a sub-head, not the row. A side pane whose first content is a title uses `PaneHeader`, never a Section title. A pane that holds a nested `PaneGrid` is never capped: the grid and its panes span the full width (MEASURE-8). Held by review: the `Compositions/App shell workspace`
+strip is a sub-head, not the row. A TAB-STRIP HEAD is a head too: a pane whose first band opens with a `NoteTabs` row or a `SidePanel` (a vault page's
+centre and side panes) has the strip as its head; its band sits flush on the pane's top, and a row that holds one is the touch size tall (44, the
+strips' height, `data-grammar-head-row-size="tab"` on the tracks), so a `PaneHeader` beside the strips (the explorer's title and upload) is a 44 head
+and the ONE divider runs from the first pane's edge to the last pane's at that height, the strips' underlines on it. A side pane whose first content is a title uses `PaneHeader`, never a Section title. A pane that holds a nested `PaneGrid` is never capped: the grid and its panes span the full width (MEASURE-8). Held by review: the `Compositions/App shell workspace`
 story draws it (GRAMMAR-NO-TESTS).
 
 ## Pane footer

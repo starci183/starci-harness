@@ -35,12 +35,17 @@ Choice `vault.choose.page`: which page holds linked notes. The first row that ap
   `moveLabel`, a submenu of the folders the node can move to: the keyboard way to move. Rename in place with `renamingId` (Enter or leaving
   the field keeps the name, Escape cancels: `onRenameCancel`). Expanded folders controlled (`expandedIds`) or kept (`defaultExpandedIds`).
   A failed node (`tone: "danger"`) names itself in the danger tone. `isLoading` draws skeleton rows; `empty` stands in for no node.
-- **`NoteTabs`** (composite): the open notes over the editor; the current tab on the editor's ground with the accent line under it; a
+- **`NoteTabs`** (composite): the open notes over the editor, 44 tall (`--grammar-vault-tab-row`), no ground of their own, the row ending in a
+  hairline; the current tab in the foreground ink with the accent line under it; a
   middle click or Delete closes, a dirty tab shows a dot until pointed at, a pinned tab shows a pin and does not close on a middle click;
   too many tabs scroll sideways, `trailing` stays after them.
-- **`SidePanel`** (composite): a row of 40 glyph tabs (named in tooltips, a count beside each; the current one underlined in the accent, as a
-  NoteTab) as tall as the NoteTabs head, and the current view below, scrolling; a `Section kind="list"` in it is a column of nav items.
-- **`StatusBar`** (composite): caption-sized facts in a `start` and an `end` group; `tone` danger or success for a failure or a settled
+- **`SidePanel`** (composite): an underline tab strip, never a block: no ground, no frame, as tall as the NoteTabs row (44) and ending on the
+  same hairline; the tabs share its width evenly, each its glyph with the count right beside it at the caption size (never a superscript
+  badge), named in a tooltip; the current one in the accent ink on the accent underline. Under the strip the open view's name and count,
+  then the view, scrolling; a `Section kind="list"` in it is a column of nav items. The app picks glyphs that say the view (links in an
+  arrow back, links out an arrow forward, a local graph a node-link mark, an outline a list, tags a hash).
+- **`StatusBar`** (composite): plain muted caption-sized words on the surface it stands on (no ground of its own; its host draws the
+  hairline above it: the VaultFrame status row, a `Pane footer`), in a `start` and an `end` group; `tone` danger or success for a failure or a settled
   good fact; `onPress` makes a fact a quiet button. A polite live region.
 - **`CommandPalette` items mode** ([command-palette](command-palette.md)): `items` (`id`, `label`, `hint`, `group`, `icon`), `onSelect`,
   `placeholder`; the palette filters itself (accents ignored, letters in order, best first: `fuzzyScore`). The quick switcher (Ctrl O) and the
@@ -75,8 +80,8 @@ Every item a person moves between in a column is ONE box (0.64.46, owner 2026-12
 20 line, the md corner, row actions 40, and the class `.starci-core-nav-item` that applies them (any page's own column of items, a
 providers list or a settings nav, takes the class instead of a size of its own). The `Sidebar` entry and the `FileTree` row carry the class; each
 row of a `Section kind="list"` inside a `SidePanel` reads the tokens, so the vault's panes never draw a denser row than the app's own nav. Not nav items, on purpose: a `ListBox` option and a
-`CommandPalette` result (a picker row, 40 with its nested 8 inset), `NoteTabs` (40 tabs; their glyphs are 16 too), the `Ribbon` and the
-`SidePanel` glyph tabs (40 square, the control size).
+`CommandPalette` result (a picker row, 40 with its nested 8 inset), `NoteTabs` (44 tabs; their glyphs are 16 too), the `Ribbon` and the
+`SidePanel` strip tabs (44, the strip's height).
 
 Since 0.64.48 EVERY `ListRow` (every `Section kind="list"` row on any page) reads the same tokens: see [list-table](list-table.md) "List body
 geometry". Still not nav items: a `ListBox` option, a `CommandPalette` result, `NoteTabs`, the `Ribbon` and the `SidePanel` glyph tabs.

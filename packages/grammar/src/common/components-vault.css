@@ -87,13 +87,13 @@
 
     .starci-core-vault-head {
         display: flex;
+        min-block-size: var(--grammar-vault-tab-row);
         min-inline-size: 0;
         flex: none;
         align-items: center;
         gap: var(--grammar-identity-gap);
         padding-inline: var(--grammar-identity-gap);
         border-block-end: var(--grammar-hairline) solid var(--separator);
-        background: var(--surface-secondary);
     }
 
     .starci-core-vault-head-main {
@@ -155,8 +155,7 @@
         list-style: none;
     }
 
-    .starci-core-ribbon-button,
-    .starci-core-side-panel-tab {
+    .starci-core-ribbon-button {
         position: relative;
         display: inline-flex;
         box-sizing: border-box;
@@ -173,12 +172,42 @@
         transition: background-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out), color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
     }
 
-    /* The side panel's tabs (0.64.46; the link look since 0.64.51, owner 2026-12-02 "icon as link"): 40 round glyph actions (the one control size), no
-       plate or tint in any state, clear at rest and dimmed on hover, the focus ring, the current one in the accent ink; the strip is as tall as the head row of NoteTabs beside it. */
+    /*
+     * The side panel's tabs (0.64.55, owner 2026-12-03): an UNDERLINE tab strip like NoteTabs, never a block. No background, no frame, no radius;
+     * the tabs share the strip's width evenly; each is the glyph with its count right beside it (the caption size, never a superscript badge);
+     * muted at rest, the foreground on hover, the current one in the accent ink with the accent underline on the strip's line. The strip is as tall
+     * as the NoteTabs row (`--grammar-vault-tab-row`, 44) and its bottom hairline is the same line as that row's.
+     */
     .starci-core-side-panel-tab {
-        inline-size: var(--starci-core-control-min-size);
-        block-size: var(--starci-core-control-min-size);
-        border-radius: var(--grammar-radius-pill);
+        position: relative;
+        display: inline-flex;
+        box-sizing: border-box;
+        min-inline-size: 0;
+        block-size: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: var(--grammar-identity-gap);
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        transition: color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
+    }
+
+    .starci-core-side-panel-tab:hover {
+        color: var(--foreground);
+    }
+
+    .starci-core-side-panel-tab[data-active="true"] {
+        color: var(--accent);
+        box-shadow: inset 0 calc(var(--grammar-ring-width) * -1) 0 var(--accent);
+    }
+
+    .starci-core-side-panel-tab:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: -2px;
     }
 
     .starci-core-ribbon-button[data-hovered],
@@ -218,8 +247,7 @@
         block-size: 100%;
     }
 
-    .starci-core-ribbon-badge,
-    .starci-core-side-panel-count {
+    .starci-core-ribbon-badge {
         position: absolute;
         inset-block-start: 0;
         inset-inline-end: 0;
@@ -241,9 +269,11 @@
         color: var(--danger-foreground);
     }
 
+    /* The count beside its glyph, on the strip's ground: the caption size in the tab's own ink. */
     .starci-core-side-panel-count {
-        background: var(--default);
-        color: var(--foreground);
+        font-size: var(--grammar-type-caption-size);
+        line-height: var(--grammar-type-caption-line);
+        font-variant-numeric: tabular-nums;
     }
 
     /* FileTree: one row per node, indented by its depth, the caret at the row's end. */
@@ -369,6 +399,11 @@
         align-items: stretch;
     }
 
+    /* Outside the VaultFrame head (which draws its own line), the row ends in the hairline the side panel's strip continues (0.64.55). */
+    .starci-core-note-tabs:not(.starci-core-vault-head *) {
+        box-shadow: inset 0 calc(var(--grammar-hairline) * -1) 0 var(--separator);
+    }
+
     .starci-core-note-tabs-list {
         display: flex;
         min-inline-size: 0;
@@ -390,7 +425,7 @@
         display: inline-flex;
         min-inline-size: 6rem;
         max-inline-size: 14rem;
-        block-size: 2.5rem;
+        block-size: var(--grammar-vault-tab-row);
         box-sizing: border-box;
         flex: 0 0 auto;
         align-items: center;
@@ -409,7 +444,6 @@
     }
 
     .starci-core-note-tab[data-active="true"] {
-        background: var(--background);
         color: var(--foreground);
         box-shadow: inset 0 calc(var(--grammar-ring-width) * -1) 0 var(--accent);
     }
@@ -512,13 +546,33 @@
     }
 
     .starci-core-side-panel-tabs {
+        display: grid;
+        flex: none;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        block-size: var(--grammar-vault-tab-row);
+        box-sizing: border-box;
+        box-shadow: inset 0 calc(var(--grammar-hairline) * -1) 0 var(--separator);
+    }
+
+    /* The open view's name and count, under the strip. */
+    .starci-core-side-panel-title {
         display: flex;
         flex: none;
-        flex-wrap: wrap;
-        gap: var(--grammar-identity-gap);
-        padding-inline: var(--grammar-identity-gap);
-        border-block-end: var(--grammar-hairline) solid var(--separator);
-        background: var(--surface-secondary);
+        align-items: baseline;
+        gap: var(--grammar-inline-gap);
+        margin: 0;
+        padding: var(--grammar-inset) var(--grammar-inset) 0;
+        color: var(--foreground);
+        font-size: var(--grammar-text-sm);
+        font-weight: var(--grammar-weight-semibold);
+        line-height: var(--grammar-leading-sm);
+    }
+
+    .starci-core-side-panel-title-count {
+        color: var(--muted);
+        font-weight: var(--grammar-weight-regular);
+        font-variant-numeric: tabular-nums;
     }
 
     /*
@@ -556,7 +610,7 @@
         outline-offset: -2px;
     }
 
-    /* StatusBar: the caption-sized facts, a start group and an end group. */
+    /* StatusBar: the caption-sized facts, a start group and an end group; plain muted words on the surface it stands on, never a ground of its own (0.64.55). Its host draws the hairline above it (VaultFrame's status row, a Pane footer). */
     .starci-core-status-bar {
         display: flex;
         min-inline-size: 0;
@@ -566,7 +620,6 @@
         justify-content: space-between;
         gap: var(--grammar-row-gap);
         padding-inline: var(--grammar-inline-gap);
-        background: var(--surface-secondary);
         color: var(--muted);
         font-size: var(--grammar-type-caption-size);
         line-height: var(--grammar-type-caption-line);

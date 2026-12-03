@@ -4212,11 +4212,11 @@
      * divider at the foot of the row across every pane, crossing the vertical pane dividers. A pane that holds panes of its own is not a head or a spacer; a pane with no head keeps the
      * row: its stack starts below it, white above the line, so the line and the content still align.
      */
-    .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane-grid-tracks[data-grammar-head-row="row"]:not(.starci-core-pane *):has(.starci-core-pane-stack > header.starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *), .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > .starci-core-pane-header) {
+    .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane-grid-tracks[data-grammar-head-row="row"]:not(.starci-core-pane *):has(.starci-core-pane-stack > header.starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *), .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > .starci-core-pane-header, .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > :is(.starci-core-note-tabs, .starci-core-side-panel)) {
         position: relative;
     }
 
-    .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane-grid-tracks[data-grammar-head-row="row"]:not(.starci-core-pane *):has(.starci-core-pane-stack > header.starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *), .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > .starci-core-pane-header)::after {
+    .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane-grid-tracks[data-grammar-head-row="row"]:not(.starci-core-pane *):has(.starci-core-pane-stack > header.starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *), .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > .starci-core-pane-header, .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > :is(.starci-core-note-tabs, .starci-core-side-panel))::after {
         content: "";
         position: absolute;
         z-index: 3;
@@ -4227,12 +4227,12 @@
         pointer-events: none;
     }
 
-    .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane-grid-tracks[data-grammar-head-row="row"]:not(.starci-core-pane *):has(.starci-core-pane-stack > header.starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *), .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > .starci-core-pane-header) .starci-core-pane-stack:not(:has(> header.starci-core-pane-section:first-child)):not(:has(> .starci-core-pane-section:first-child > .starci-core-pane-header)):not(:has(.starci-core-pane-grid)):not(.starci-core-pane-stack > :not(:first-child) *):not(.starci-core-pane-footer > .starci-core-pane-stack) {
+    .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane-grid-tracks[data-grammar-head-row="row"]:not(.starci-core-pane *):has(.starci-core-pane-stack > header.starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *), .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > .starci-core-pane-header, .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > :is(.starci-core-note-tabs, .starci-core-side-panel)) .starci-core-pane-stack:not(:has(> header.starci-core-pane-section:first-child)):not(:has(> .starci-core-pane-section:first-child > .starci-core-pane-header)):not(:has(> .starci-core-pane-section:first-child > :is(.starci-core-note-tabs, .starci-core-side-panel))):not(:has(.starci-core-pane-grid)):not(.starci-core-pane-stack > :not(:first-child) *):not(.starci-core-pane-footer > .starci-core-pane-stack) {
         padding-block-start: var(--grammar-pane-head-size);
         background: linear-gradient(var(--surface) 0 0) top / 100% var(--grammar-pane-head-size) no-repeat;
     }
 
-    .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane-grid-tracks[data-grammar-head-row="row"]:not(.starci-core-pane *):has(.starci-core-pane-stack > header.starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *), .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > .starci-core-pane-header) .starci-core-pane-stack > .starci-core-pane-section:is(header, :has(> .starci-core-pane-header)):first-child:not(:has(> .starci-core-tabs-frame)):not(.starci-core-pane-stack > :not(:first-child) *) {
+    .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane-grid-tracks[data-grammar-head-row="row"]:not(.starci-core-pane *):has(.starci-core-pane-stack > header.starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *), .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > .starci-core-pane-header, .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > :is(.starci-core-note-tabs, .starci-core-side-panel)) .starci-core-pane-stack > .starci-core-pane-section:is(header, :has(> .starci-core-pane-header)):first-child:not(:has(> .starci-core-tabs-frame)):not(.starci-core-pane-stack > :not(:first-child) *) {
         box-sizing: border-box;
         flex: none;
         justify-content: center;
@@ -4242,6 +4242,21 @@
         background: var(--surface);
     }
 
+
+    /*
+     * TAB-STRIP HEADS (0.64.55, owner 2026-12-03: a vault page's explorer head, note tabs and side panel strip on ONE line). A pane whose first band holds
+     * a `NoteTabs` row or a `SidePanel` has a head too: the strip itself. In the shared row such a band sits flush on the pane's top (no block-start inset)
+     * and the strip is the row's height, its underline on the row's one line. A grid whose row holds a tab-strip head takes the touch size (44) as its head
+     * height (`data-grammar-head-row-size="tab"`, written by PaneGrid), so a PaneHeader beside the strips is a 44 head with no block padding, and the
+     * one divider runs across every pane at that height.
+     */
+    .starci-core-pane-grid-tracks[data-grammar-head-row-size="tab"] {
+        --grammar-pane-head-size: var(--grammar-touch-size);
+    }
+
+    .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane-grid-tracks[data-grammar-head-row="row"]:not(.starci-core-pane *) .starci-core-pane-stack > .starci-core-pane-section:first-child:has(> :is(.starci-core-note-tabs, .starci-core-side-panel)):not(.starci-core-pane-stack > :not(:first-child) *) {
+        padding-block-start: 0;
+    }
 
     /*
      * LONE HEADS (0.37.3; the outermost PaneGrid sets `data-grammar-head-row` = "row" when every leaf pane has a head, "lone" when only some do, "none" when none does): when only SOME panes of the grid have a head there is no shared row, no spacer and no continuous divider. Each head stands alone, at the
@@ -6006,13 +6021,13 @@
      * words, an inline icon, an avatar.
      */
     /*
-     * THE LINK LOOK (0.64.51; owner corrections 2026-12-02/03): `variant="link"` on a Button or an IconButton (and the SidePanel's glyph tabs) is the vendor
+     * THE LINK LOOK (0.64.51; owner corrections 2026-12-02/03): `variant="link"` on a Button or an IconButton is the vendor
      * ghost repainted to paint NOTHING in any state: no background, no border, no shadow, no hover tint. Its content (the glyph, the label) is clear at rest
      * (opacity 1, the foreground ink) and dims to 0.6 on hover and while pressed; the cursor is a pointer; keyboard focus keeps the focus ring; selected
      * (`isActive`, `aria-pressed`, the current tab) is the accent ink at 1; disabled is the content at 0.3 (its `disabledReason` as on every Button).
      * The opacity is the CONTENT's, so the box never paints; the box is the one control size, 40, like every control.
      */
-    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab) {
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]) {
         --button-bg: transparent;
         --button-bg-hover: transparent;
         --button-bg-pressed: transparent;
@@ -6024,42 +6039,42 @@
         cursor: pointer;
     }
 
-    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:hover, [data-hovered="true"], :active, [data-pressed="true"], [aria-expanded="true"]) {
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]):is(:hover, [data-hovered="true"], :active, [data-pressed="true"], [aria-expanded="true"]) {
         background: transparent !important;
     }
 
-    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab) > * {
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]) > * {
         opacity: 1;
         transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
     }
 
-    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not(:disabled, [data-disabled="true"]) > * {
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]):is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not(:disabled, [data-disabled="true"]) > * {
         opacity: var(--grammar-link-dim);
     }
 
-    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:focus-visible, [data-focus-visible="true"]) {
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]):is(:focus-visible, [data-focus-visible="true"]) {
         outline: 2px solid var(--focus);
         outline-offset: 2px;
     }
 
-    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is([data-active="true"], [aria-pressed="true"], [aria-selected="true"]) {
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]):is([data-active="true"], [aria-pressed="true"], [aria-selected="true"]) {
         color: var(--accent) !important;
     }
 
-    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is([data-active="true"], [aria-pressed="true"], [aria-selected="true"]) > * {
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]):is([data-active="true"], [aria-pressed="true"], [aria-selected="true"]) > * {
         opacity: 1;
     }
 
-    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]):is(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
         cursor: default;
     }
 
-    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab):is(:disabled, [aria-disabled="true"], [data-disabled="true"]) > * {
+    :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]):is(:disabled, [aria-disabled="true"], [data-disabled="true"]) > * {
         opacity: var(--grammar-link-disabled);
     }
 
     @media (prefers-reduced-motion: reduce) {
-        :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], .starci-core-side-panel-tab) > * { transition: none; }
+        :is(.starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]) > * { transition: none; }
     }
 
     :is(.starci-core-message-actions, .starci-core-geomap-controls) .button--icon-only {

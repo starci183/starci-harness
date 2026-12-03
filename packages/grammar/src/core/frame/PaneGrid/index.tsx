@@ -352,11 +352,20 @@ const gridVars = (models: Models, hasTrigger: (breakpoint: PaneBreakpoint) => bo
     return vars
 }
 
-/** Whether a pane's stack opens with a head: a first band that is a `header`, or one whose first element is a `PaneHeader`. */
+/** The parts whose strip is a pane's head when they open its first band (0.64.55): a vault's note tabs and its side panel. */
+const TAB_STRIP_HEADS = ["starci-core-note-tabs", "starci-core-side-panel"] as const
+
+/** Whether a pane's stack opens with a tab-strip head (a first band whose first element is a `NoteTabs` or a `SidePanel`). */
+const paneHasTabStripHead = (pane: Element): boolean => {
+    const first = pane.querySelector(".starci-core-pane-stack")?.firstElementChild?.firstElementChild
+    return first !== null && first !== undefined && TAB_STRIP_HEADS.some((name) => first.classList.contains(name))
+}
+
+/** Whether a pane's stack opens with a head: a first band that is a `header`, one whose first element is a `PaneHeader`, or a tab-strip head. */
 const paneHasHead = (pane: Element): boolean => {
     const first = pane.querySelector(".starci-core-pane-stack")?.firstElementChild
     if (first === null || first === undefined) return false
-    return first.tagName === "HEADER" || first.firstElementChild?.classList.contains("starci-core-pane-header") === true
+    return first.tagName === "HEADER" || first.firstElementChild?.classList.contains("starci-core-pane-header") === true || paneHasTabStripHead(pane)
 }
 
 /**
@@ -376,6 +385,10 @@ const useHeadRowMode = () => {
             const tabbed = leaves.some((pane) => paneHasHead(pane) && pane.querySelector(".starci-core-pane-stack > .starci-core-pane-section:first-child > .starci-core-tabs-frame") !== null)
             const mode = heads === 0 ? "none" : heads === leaves.length && !tabbed ? "row" : "lone"
             if (tracks.getAttribute("data-grammar-head-row") !== mode) tracks.setAttribute("data-grammar-head-row", mode)
+            // A row that holds a tab-strip head (note tabs, a side panel) is the strips' height, the touch size (0.64.55): every head of it, a PaneHeader too, is 44.
+            const size = mode === "row" && leaves.some(paneHasTabStripHead) ? "tab" : null
+            if (size === null) tracks.removeAttribute("data-grammar-head-row-size")
+            else if (tracks.getAttribute("data-grammar-head-row-size") !== size) tracks.setAttribute("data-grammar-head-row-size", size)
         }
         decide()
         const observer = new MutationObserver(decide)

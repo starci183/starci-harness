@@ -187,6 +187,8 @@
         --grammar-brand-google-red: #ea4335;
         --grammar-stroke-fine: 1.5px;
         --grammar-ring-width: 2px;
+        /* The height of a vault's tab rows (NoteTabs, the SidePanel strip beside it): the touch size, 44, the head height of a shared head row that holds them (0.64.55). */
+        --grammar-vault-tab-row: var(--grammar-touch-size);
         /* The 1px separator edge a surface on a white surface draws, as one border value (a theme hook falls back to it). */
         /* The width of a seam between two rows of a list, a table or a stack of records; the family that draws its edges heavier re-binds it once. */
         --grammar-seam-width: var(--grammar-hairline);
