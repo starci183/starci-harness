@@ -33,6 +33,12 @@ const family = z.enum(["debian", "rhel"])
 const firewallKind = z.enum(["ufw", "firewalld", "csf"])
 const ingressMode = z.enum(["tunnel", "edge"])
 
+const SIZE = z.string().regex(/^\d+(?:\.\d+)?[MG]$/)
+/** A release download pinned by its exact version and the sha256 its publisher prints; the url names the version. */
+const pinnedDownload = z
+    .strictObject({ version: z.string().regex(/^\d+\.\d+\.\d+$/), url: z.url().startsWith("https://"), sha256: z.string().regex(/^[0-9a-f]{64}$/) })
+    .refine((pin) => pin.url.includes(pin.version), "a pinned download's url names its version")
+
 const policySchema = z.strictObject({
     schema: z.literal("starci/vps@1"),
     inventory: z.strictObject({ dir: z.string().min(1), example: z.string().regex(/\.yaml$/), cloudflare: z.string().regex(/\.enc\.yaml$/) }),
@@ -74,6 +80,21 @@ const policySchema = z.strictObject({
         keyType: z.literal("ed25519"),
         groups: z.array(z.string().regex(/^[a-z_][a-z0-9_-]*$/)),
         member: z.string().regex(/^[a-z][a-z0-9-]*$/),
+    }),
+    // The GitHub Actions runners of the service ci.gh-runners (vps/runner.ts): their user, its disk image, the pinned downloads, rootless Docker, the caps.
+    runner: z.strictObject({
+        user: z.string().regex(/^[a-z_][a-z0-9_-]{0,31}$/),
+        home: z.string().regex(/^\/[A-Za-z0-9/_.-]+$/),
+        image: z.string().regex(/^\/[A-Za-z0-9/_.-]+\.img$/),
+        folder: z.literal("actions-runner-{repo}-{n}"),
+        name: z.literal("{id}-{n}"),
+        maxCount: z.number().int().min(1),
+        work: z.string().regex(/^[A-Za-z0-9_.-]+$/),
+        release: pinnedDownload,
+        tools: z.strictObject({ commands: z.record(z.string().regex(/^[a-z0-9.]+$/), z.record(family, z.string().regex(/^[a-z0-9][a-z0-9.+-]*$/))), gh: pinnedDownload, node: pinnedDownload }),
+        rootless: z.strictObject({ extras: z.string().regex(/^[a-z0-9-]+$/), packages: z.record(family, z.array(z.string().regex(/^[a-z0-9][a-z0-9.+-]*$/))), subids: z.number().int().min(65536) }),
+        capacity: z.strictObject({ memoryPerJob: SIZE, cpusPerJob: z.number().positive(), diskPerJob: SIZE, keepDisk: SIZE, keepMemory: SIZE, maxShareBesideApps: z.number().gt(0).max(1), weight: z.number().int().min(1).max(10000) }),
+        prune: z.strictObject({ onCalendar: z.string().regex(/^[A-Za-z0-9 :*,./-]+$/), commands: z.array(z.string().regex(/^docker [a-z]+ prune [ -~]+$/)).min(1) }),
     }),
     health: z.strictObject({
         failedLoginsHours: z.number().int().positive(),

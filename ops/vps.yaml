@@ -151,3 +151,72 @@ health:
   failedLoginsAlert: 20
   diskAlertPercent: 85
   memoryAlertPercent: 90
+# The GitHub Actions runners of a machine with the role ci (ops/host-roles.yaml `ci.gh-runners`, deployed by `starci host up --host <name>`;
+# contexts/harness/managed-vps.md "GitHub Actions runners", contexts/project/cicd.md "The runner"). The machine's own settings (`repos`, `count`,
+# `labels`) live in its config.yaml entry (`starci vps set <name> --setting ci.gh-runners.repos=<owner>/<name>`). The runners may share a box with an
+# environment's stack because their user is never in the host's `docker` group: jobs talk to a rootless Docker of that user alone, every process of
+# the user runs in one systemd slice capped by `capacity`, and its home is a disk image of its own, so a job can neither reach the host's Docker
+# and its stacks and secrets, nor starve the apps of memory, CPU or disk.
+runner:
+  # A dedicated account: password locked, no sudo, no docker group, no authorized_keys; lingering, so its user manager runs its services at boot.
+  user: starci-runner
+  home: /home/starci-runner
+  # Its home is this ext4 image, loop-mounted (nodev, nosuid): the user's disk quota. Sized `count x repos x diskPerJob + keepDisk`, grown, never shrunk.
+  image: /var/lib/starci-runner/home.img
+  # Each runner lives in a folder of its own, {repo} being <owner>-<name> lower-cased, {n} 1..count, registered on GitHub as {id}-{n} (config.sh adds
+  # self-hosted, Linux and X64 beside the machine's labels) and run as the user unit starci-<folder>.service of the runner's user.
+  folder: "actions-runner-{repo}-{n}"
+  name: "{id}-{n}"
+  maxCount: 16
+  work: _work
+  # The runner release, checked by the sha256 GitHub publishes for actions-runner-linux-x64-<version>.tar.gz before it is unpacked. A
+  # registered runner updates itself; the pin is the version a new folder starts from.
+  release:
+    version: 2.338.2
+    url: https://github.com/actions/runner/releases/download/v2.338.2/actions-runner-linux-x64-2.338.2.tar.gz
+    sha256: baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40
+  # What a job finds on PATH (contexts/project/cicd.md "What the app's own runner must have"): each command is installed from the family's
+  # package only when it is missing; `docker` is the rootless engine of the runner's user (`rootless` below), reached by DOCKER_HOST.
+  tools:
+    commands:
+      bash: {debian: bash, rhel: bash}
+      git: {debian: git, rhel: git}
+      curl: {debian: curl, rhel: curl}
+      tar: {debian: tar, rhel: tar}
+      sha256sum: {debian: coreutils, rhel: coreutils}
+      jq: {debian: jq, rhel: jq}
+      ssh: {debian: openssh-client, rhel: openssh-clients}
+      xz: {debian: xz-utils, rhel: xz}
+      mkfs.ext4: {debian: e2fsprogs, rhel: e2fsprogs}
+    # The GitHub CLI and Node (the LTS line jobs set up with actions/setup-node; this copy is the fallback on PATH), each a release tarball
+    # checked by its published sha256, unpacked under /usr/local/lib and linked into /usr/local/bin.
+    gh:
+      version: 2.104.0
+      url: https://github.com/cli/cli/releases/download/v2.104.0/gh_2.104.0_linux_amd64.tar.gz
+      sha256: 98cb101ad87dbbd3f6b2f2bfcbd43197ccd07643140121d8a9cfaa91eadbc24e
+    node:
+      version: 22.23.5
+      url: https://nodejs.org/dist/v22.23.5/node-v22.23.5-linux-x64.tar.xz
+      sha256: cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8
+  # Docker in rootless mode for the runner's user (Docker's dockerd-rootless-setuptool.sh): docker-ce-rootless-extras at the engine pin
+  # (contexts/stack/pins.yaml hosts.docker-ce, from the repository `vps bootstrap` set up) and the family's user-namespace tools. Its data root
+  # (~/.local/share/docker) lies on the runner's disk image. The box needs cgroup v2 and unprivileged user namespaces; a kernel that restricts
+  # them (Ubuntu 24.04's kernel.apparmor_restrict_unprivileged_userns) is a host security setting the deploy names and never changes.
+  rootless:
+    extras: docker-ce-rootless-extras
+    packages:
+      debian: [uidmap, dbus-user-session, slirp4netns, fuse-overlayfs]
+      rhel: [shadow-utils, slirp4netns, fuse-overlayfs]
+    # The subordinate uid and gid range the user gets when it has none (newuidmap maps the containers' users into it).
+    subids: 65536
+  # The cap of the runner user's slice (user-<uid>.slice: the runners, the rootless Docker and every job container), per runner that runs at
+  # once: MemoryMax is count x memoryPerJob, MemoryHigh 90% of it, CPUQuota count x cpusPerJob, CPUWeight and IOWeight below the default so the
+  # apps' processes win a contention. The lint heap of the CI standard (6 GiB, heap.minMiB of @starci/hfs knowledge/hfs/ci-standard.yaml) is a
+  # ceiling one step may reach, not what each job holds; jobs that peak together past the cap are killed inside the slice, never an app.
+  # On a machine that also has the role app-host the caps stay within `maxShareBesideApps` of the box's memory and CPUs; on one without it,
+  # within the box less `keepMemory`. The deploy refuses a count over that and names the count that fits.
+  capacity: {memoryPerJob: 4G, cpusPerJob: 1.5, diskPerJob: 15G, keepDisk: 40G, keepMemory: 4G, maxShareBesideApps: 0.5, weight: 50}
+  # A weekly user timer prunes the runner's own rootless Docker (never the host's): build cache and images older than the filters.
+  prune:
+    onCalendar: "Sun 04:00"
+    commands: ["docker builder prune -af --filter until=72h", "docker image prune -af --filter until=168h"]

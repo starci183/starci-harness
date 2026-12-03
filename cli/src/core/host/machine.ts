@@ -53,6 +53,8 @@ import { vpsCiVerb } from "../vps/ci.js"
 import { monitorRunFor, vpsMonitorVerb } from "../vps/monitor.js"
 import { heldLine, registeredRoots, serverAlerts, serverRecipientOf } from "../../harness/vps/alerts.js"
 import { serviceDesired, vpsServiceVerb } from "../vps/service.js"
+import { judgeRunners, readRunnerObservation, RUNNER_SERVICE, runnerObserveScript, runnerSlots, runnerStopScript } from "../../harness/vps/runner.js"
+import { deployRunners, doctorRunners, settingsOf } from "./runners.js"
 
 /**
  * The half of `starci host up|status|doctor --host <name>` that reaches a machine (contexts/harness/host.md "Roles"): it observes a server's
@@ -94,9 +96,10 @@ const run = async (reach: Reach, script: string, secrets: Readonly<Record<string
 
 /** What the server's Docker runs (one read-only probe). */
 const observe = async (reach: Reach): Promise<Observed> => {
-    const answer = await run(reach, observeScript())
+    const answer = await run(reach, `${observeScript()}
+${runnerObserveScript(reach.policy)}`)
     if (answer.exitCode !== 0) throw new Refusal("HOST_UNREACHABLE", `the read-only probe of ${reach.server.id} failed: ${headline(answer.stderr) || `exit ${String(answer.exitCode)}`}`)
-    return readObserved(answer.stdout)
+    return { ...readObserved(answer.stdout), runner: readRunnerObservation(answer.stdout) }
 }
 
 /** Judges every service of the machine: a server from its Docker, `local` from the ops/host.yaml checks of each placement's services. */
@@ -130,6 +133,12 @@ const judgeAll = async (scope: MachineScope, observed: Observed | null, host: Ho
         }
         if (observed === null) {
             states.push({ id, summary, state: "unobserved", evidence: "the server was not reached", kind: placement.kind, via: placement.via, found: [], drift: [], configDrift: [], images, endpoint: placement.endpoint ?? null })
+            continue
+        }
+        if (placement.via === "gh-runners") {
+            const policy = loadVpsPolicy(scope.opsDir)
+            const settings = settingsOf(policy, scope.catalog, scope.machine)
+            states.push(judgeRunners(summary, placement, settings, runnerSlots(policy.runner, scope.name, settings), observed.runner ?? { rootless: "", runners: [] }, scope.name))
             continue
         }
         states.push(judgeRemote(id, summary, placement, images, observed, registry))
@@ -329,6 +338,10 @@ const callOne = async (scope: MachineScope, reach: Reach | null, host: HostConfi
         if (mine.length === 0) return { id: state.id, ok: observed !== null && state.found.length > 0, evidence: state.found.length > 0 ? `containers ${state.found.map((item) => item.as).join(", ")} run` : "nothing found" }
         return { id: state.id, ok: bad.length === 0, evidence: mine.map((item) => `${item.as} ${item.replicas ?? ""}`).join(", ") }
     }
+    if (probe.kind === "hook" && placement.via === "gh-runners") {
+        const answer = await doctorRunners(loadVpsPolicy(scope.opsDir), scope.catalog, scope.machine, scope.name)
+        return { id: state.id, ok: answer.ok, evidence: answer.evidence }
+    }
     if (probe.kind === "hook") {
         const adapter = placement.via === "host-compose" ? HOST_COMPOSE_ADAPTERS.get(placement.project) : undefined
         if (adapter === undefined || reach === null) return { id: state.id, ok: null, evidence: `no ${probe.name} ping hook is registered (HOST_SERVICE_UNBUILT)` }
@@ -443,6 +456,10 @@ const deploy = async (scope: MachineScope, reach: Reach | null, placement: Place
         if (placement.via === "vps-ci") return vpsCiVerb.run(context, { action: "up", id, local: false, execute: true })
         if (placement.via === "vps-ui") return vpsUiVerb.run(context, { action: "up", id, execute: true })
         if (placement.via === "vps-edge") return vpsEdgeVerb.run(context, { action: "up", id, execute: true })
+        if (placement.via === "gh-runners") {
+            const deployed = await deployRunners(reach, scope.catalog, scope.machine, resolvePins(reach.policy, scope.opsDir).docker, context.progress)
+            return { data: {}, message: deployed.detail, ...(deployed.ok ? {} : { exitCode: 1 }) }
+        }
         const adapter = HOST_COMPOSE_ADAPTERS.get(placement.project)
         if (adapter === undefined) throw new Refusal("HOST_SERVICE_UNBUILT", `no host-compose adapter for ${placement.project}`)
         const plan = adapter.up(reach.policy, reach.server, scope.opsDir)
@@ -459,6 +476,10 @@ const rollback = async (scope: MachineScope, reach: Reach | null, placement: Pla
         return outcomes.map((outcome) => `${outcome.id} ${outcome.outcome}`).join(", ")
     }
     if (reach === null) return "nothing to roll back"
+    if (placement.via === "gh-runners") {
+        const answer = await run(reach, runnerStopScript(reach.policy.runner))
+        return `runner units stopped and disabled (${RUNNER_SERVICE}): ${answer.exitCode === 0 ? "done" : headline(answer.stderr)}`
+    }
     if (placement.via === "host-compose") {
         const adapter = HOST_COMPOSE_ADAPTERS.get(placement.project)
         if (adapter === undefined) return "no adapter"
@@ -471,7 +492,7 @@ const rollback = async (scope: MachineScope, reach: Reach | null, placement: Pla
 
 /** Rolls an update that never turned healthy back: each Swarm service it found to its previous spec; a compose project keeps none. */
 const rollbackUpdate = async (reach: Reach | null, placement: Placement, state: ServiceState | undefined): Promise<string> => {
-    if (reach === null || placement.kind === "host-compose") return `nothing rolled back: ${placement.stack} keeps no previous version; it stays for inspection`
+    if (reach === null || placement.kind === "host-compose" || placement.kind === "host-units") return `nothing rolled back: ${placement.stack} keeps no previous version; it stays for inspection`
     const services = (state?.found ?? []).map((item) => item.as)
     if (services.length === 0) return "nothing rolled back: no Swarm service was found"
     const script = [...services.map((service) => `docker service rollback --quiet ${shellQuote(service)} >/dev/null || echo ${shellQuote(`failed ${service}`)}`), "echo changed"].join("\n")

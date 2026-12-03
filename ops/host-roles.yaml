@@ -6,7 +6,7 @@
 #   app-host   runs the app stacks, on the engine it names: swarm (built) or k3s (declared)
 #   starci     the harness services: embed, buildkit, sonar, registry
 #   monitor    the monitoring stack (starci-monitor) and the Swarm UI
-#   ci         the CI stack (starci-ci): a shared Jenkins
+#   ci         the CI stack (starci-ci): a shared Jenkins; and GitHub Actions runners (gh-runners), rootless, beside any other role
 #   edge       the public edge: Traefik on 80 and 443
 #   dev        the owner's workstation tools (the machine `local` only)
 # Each stack is its own: monitoring and CI never share one, so a machine takes either without the other.
@@ -19,7 +19,8 @@
 #   on.local    how it runs on the machine `local` (this harness host); on.remote how it runs on a managed server. A service with no
 #               placement for a machine is HOST_SERVICE_UNSUPPORTED there.
 # Per placement:
-#   kind        swarm-stack (one Swarm stack) or host-compose (a host-level docker compose project).
+#   kind        swarm-stack (one Swarm stack), host-compose (a host-level docker compose project) or host-units (systemd units of a user of
+#               its own, found by their unit state, not by a container of the host's Docker).
 #   via         the deployer `host up --execute` hands a missing service to (the one that existed before the roles):
 #                 host-stack    the services `ids` of ops/host.yaml (`starci host up` of this machine, compose up --no-recreate)
 #                 vps-service   ops/vps/services/<name>/components.yaml (`starci vps service up`)
@@ -28,6 +29,8 @@
 #                 vps-ui        ops/vps.yaml `ui` (`starci vps ui up`); vps-edge: ops/vps.yaml `edge` (`starci vps edge up`)
 #                 host-compose  a compose project under /opt/starci/services/<project> rendered from `dir` (ops/<dir>/compose.yaml), with
 #                               its adapter registered in cli/src/harness/host-compose.ts (BuildKit: lane t190-buildkit)
+#                 gh-runners    the GitHub Actions runners of ops/vps.yaml `runner` (cli/src/harness/vps/runner.ts): a user, its disk image,
+#                               its rootless Docker and its runner units, registered with a token read here; a Swarm stack cannot hold them
 #   stack       the Swarm stack or compose project it is found as; `match` the image repositories that find it running under another
 #               name (then it is ADOPTED: recorded and checked, never redeployed or restarted; a drift is reported only).
 #   images      its images: a pin of contexts/stack/pins.yaml (digests only) or a ref pinned by digest; specs hold them equal to the
@@ -36,9 +39,11 @@
 #   secrets     the secret names it needs (the values stay in the sealed stores and the harness secret loader, named only).
 #   network     the network a caller reaches it on.
 #   endpoint    the URL a caller uses (the embed endpoints `host status --json` lists for the apps' router).
+#   settings    the service's own settings and their defaults; a machine overrides one in its config.yaml entry (`settings.<role>.<service>`,
+#               `starci vps set <name> --setting <role>.<service>.<key>=<value>`), a value of the default's type.
 #   probe       the real call `host doctor` makes: http (from a throwaway container on `network` on a server), embed (one fixed text,
 #               the model's dimensions), hook (a registered ping of the deployer, buildkit), host (the ops/host.yaml checks of `ids`),
-#               replicas (every Swarm service of the stack runs its desired replicas).
+#               replicas (every Swarm service of the stack runs its desired replicas); the hook gh-runners reads GitHub's runner list.
 schema: starci/host-roles@1
 # How long `host up --execute` waits for a deployed service to turn healthy before it rolls it back (a service may say its own).
 waitSeconds: 300
@@ -294,6 +299,27 @@ roles:
             probe: {kind: http, url: "http://starci-ci_jenkins:8080/login", status: 200, network: edge}
             # The first start downloads the pinned plugins before Jenkins answers (its healthcheck waits 5 minutes before it counts).
             waitSeconds: 900
+      gh-runners:
+        summary: GitHub Actions runners of the machine's repositories, each a user unit of a dedicated user with its own rootless Docker, capped slice and disk image, never in the host's docker group (contexts/harness/managed-vps.md "GitHub Actions runners")
+        default: true
+        # repos: the <owner>/<name> the runners register to (none set: nothing is deployed and host status says how to set them); count: runners per
+        # repository, the jobs that run at once; labels: the custom labels beside self-hosted, linux and x64 (contexts/project/cicd.md "The runner").
+        settings: {repos: [], count: 6, labels: [starci]}
+        on:
+          remote:
+            # Not the CI stack's deployer: a Swarm service cannot run systemd user units, and a runner in a container would need a Docker socket.
+            kind: host-units
+            via: gh-runners
+            stack: starci-runner
+            match: []
+            images: []
+            # The slice caps at the default count of one repository (ops/vps.yaml runner.capacity x 6); the deploy scales them with the settings.
+            limits: {memory: 24G, cpus: "9.00"}
+            secrets: []
+            network: null
+            probe: {kind: hook, name: gh-runners}
+            # The first deploy installs packages, rootless Docker, Node and the runners before they come online.
+            waitSeconds: 600
   edge:
     summary: the public edge of a server
     services:

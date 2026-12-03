@@ -9,6 +9,7 @@ import { sharedStateBase } from "./ledger.js"
 import { allMachines, LOCAL, machineNamed, readMachines, siteOf } from "./machines.js"
 import type { Machine, MachinesRead } from "./machines.js"
 import { locateFleetOps } from "./vps/policy.js"
+import type { RunnerObservation } from "./vps/runner.js"
 import { shellQuote } from "./vps/ssh.js"
 
 /**
@@ -44,6 +45,8 @@ export interface Observed {
     readonly stacks: readonly string[]
     readonly services: readonly { readonly name: string; readonly replicas: string; readonly image: string }[]
     readonly containers: readonly { readonly name: string; readonly image: string; readonly project: string }[]
+    /** The GitHub Actions runners of the server (ci.gh-runners), read beside its Docker: its user's rootless Docker and runner units. */
+    readonly runner?: RunnerObservation
 }
 
 /** The read-only probe of a server: the swarm state, the stacks, the swarm services and the containers (with their compose project). */
@@ -185,6 +188,7 @@ const rollbackOf = (placement: Placement): string => {
     if (placement.via === "host-stack") return `starci host down ${placement.ids.join(" ")} (a stop; no container, volume or data is removed)`
     if (placement.via === "vps-service") return `starci vps service down <name> --service ${placement.name} --execute (docker stack rm ${placement.stack}; its volumes stay)`
     if (placement.via === "host-compose") return `docker compose -p ${placement.project} down (its volumes stay)`
+    if (placement.via === "gh-runners") return "every runner unit stopped and disabled (registrations, folders and the user stay)"
     return `docker stack rm ${placement.stack} (its volumes stay)`
 }
 
@@ -195,12 +199,14 @@ const deployOf = (placement: Placement): string => {
     if (placement.via === "vps-ci") return `starci vps ci up <name> --execute (${placement.components.join(", ")})`
     if (placement.via === "vps-ui") return "starci vps ui up <name> --execute"
     if (placement.via === "vps-edge") return "starci vps edge up <name> --execute"
+    if (placement.via === "gh-runners") return "the runners' deployer (ops/vps.yaml runner, the machine's ci.gh-runners settings: a token per repository read with gh, on stdin only)"
     return `the ${placement.project} host-compose adapter (ops/${placement.dir})`
 }
 
 /** How an update that never turns healthy is rolled back: each Swarm service of the stack to its previous spec; a compose project keeps no previous version. */
 const updateRollbackOf = (placement: Placement, state: ServiceState): string => {
     if (placement.kind === "host-compose") return `none: the ${placement.stack} compose project keeps no previous version; it stays for inspection`
+    if (placement.kind === "host-units") return "none: the runners keep no previous version; they stay for inspection"
     const services = state.found.map((item) => item.as)
     return services.length === 0 ? "none: no Swarm service was found" : `docker service rollback ${services.join(", ")} (each to its previous spec)`
 }
