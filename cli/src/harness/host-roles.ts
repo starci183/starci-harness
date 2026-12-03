@@ -34,7 +34,7 @@ const probeSchema = z.discriminatedUnion("kind", [
 ])
 
 const common = {
-    kind: z.enum(["swarm-stack", "host-compose"]),
+    kind: z.enum(["swarm-stack", "host-compose", "host-units"]),
     stack: z.string().regex(NAME),
     match: z.array(z.string().regex(/^[a-z0-9./-]+$/)).default([]),
     images: z.array(imageSchema),
@@ -54,7 +54,16 @@ const placementSchema = z.discriminatedUnion("via", [
     z.strictObject({ ...common, via: z.literal("vps-ui") }),
     z.strictObject({ ...common, via: z.literal("vps-edge") }),
     z.strictObject({ ...common, via: z.literal("host-compose"), project: z.string().regex(NAME), dir: z.string().min(1) }),
+    z.strictObject({ ...common, via: z.literal("gh-runners") }),
 ])
+
+/** A setting key of a service, and the values a setting takes: a string, a number, a boolean or a list of strings. */
+const SETTING_KEY = /^[a-z][a-zA-Z0-9]*$/
+const settingValue = z.union([z.string(), z.number(), z.boolean(), z.array(z.string())])
+/** One value of a service setting. */
+export type SettingValue = z.infer<typeof settingValue>
+/** The settings of a service: its defaults in the catalog, a machine's overrides in config.yaml. */
+export const settingsSchema = z.record(z.string().regex(SETTING_KEY), settingValue)
 
 const modelSchema = z.strictObject({
     name: z.string().regex(/^[a-z0-9][a-z0-9._-]*:[a-z0-9._-]+$/),
@@ -69,6 +78,8 @@ const serviceSchema = z.strictObject({
     summary: z.string().min(1),
     default: z.boolean(),
     model: modelSchema.optional(),
+    // The service's own settings and their defaults; a machine overrides one in its config.yaml entry (serviceSettings).
+    settings: settingsSchema.optional(),
     on: z.strictObject({ local: placementSchema.optional(), remote: placementSchema.optional() }).refine((on) => on.local !== undefined || on.remote !== undefined, "a service runs somewhere: on.local, on.remote or both"),
 })
 
@@ -241,3 +252,44 @@ export const imageRepository = (ref: string): string => {
 
 /** The digest of an image ref, or null when it carries none. */
 export const imageDigest = (ref: string): string | null => /@(sha256:[0-9a-f]{64})/.exec(ref)?.[1] ?? null
+
+/** The settings a machine runs a service with: the catalog's defaults, each overridden by the machine's config.yaml entry. */
+export const serviceSettings = (catalog: HostRoles, machine: { readonly settings?: Readonly<Record<string, Readonly<Record<string, SettingValue>>>> }, id: string): Record<string, SettingValue> => {
+    const defaults = roleService(catalog, id).settings ?? {}
+    const own = machine.settings?.[id] ?? {}
+    for (const [key, value] of Object.entries(own)) {
+        const fallback = defaults[key]
+        if (fallback === undefined) throw new Refusal("HOST_SETTING_UNKNOWN", `${id} has no setting ${key}; its settings are ${Object.keys(defaults).join(", ") || "none"}`)
+        if (Array.isArray(fallback) !== Array.isArray(value) || (!Array.isArray(fallback) && typeof fallback !== typeof value)) throw new Refusal("HOST_SETTING_INVALID", `${id}.${key} takes a ${Array.isArray(fallback) ? "list" : typeof fallback}, as its default ${JSON.stringify(fallback)}`)
+    }
+    return { ...defaults, ...own }
+}
+
+/**
+ * Applies one `--setting <role>.<service>.<key>=<value>` to a machine's settings: the value is read as the default's type (a comma list for a
+ * list, a whole number, true or false); `<role>.<service>.<key>` with no `=` drops the override, back to the default.
+ */
+export const applySetting = (catalog: HostRoles, current: Readonly<Record<string, Readonly<Record<string, SettingValue>>>>, expression: string): Record<string, Record<string, SettingValue>> => {
+    const at = expression.indexOf("=")
+    const path = at < 0 ? expression : expression.slice(0, at)
+    const match = /^([a-z][a-z0-9-]*\.[a-z][a-z0-9-]*)\.([a-z][a-zA-Z0-9]*)$/.exec(path)
+    if (match === null) throw new UsageError(`--setting takes <role>.<service>.<key>=<value> (e.g. ci.gh-runners.count=6); ${expression} is not`)
+    const [, id = "", key = ""] = match
+    const defaults = roleService(catalog, id).settings ?? {}
+    const fallback = defaults[key]
+    if (fallback === undefined) throw new Refusal("HOST_SETTING_UNKNOWN", `${id} has no setting ${key}; its settings are ${Object.keys(defaults).join(", ") || "none"}`)
+    const rest = Object.fromEntries(Object.entries(current[id] ?? {}).filter(([name]) => name !== key))
+    const others = Object.fromEntries(Object.entries(current).filter(([name]) => name !== id))
+    if (at < 0) return Object.keys(rest).length === 0 ? { ...others } : { ...others, [id]: rest }
+    const raw = expression.slice(at + 1).trim()
+    let value: SettingValue
+    if (Array.isArray(fallback)) value = raw.split(",").map((item) => item.trim()).filter((item) => item !== "")
+    else if (typeof fallback === "number") {
+        if (!/^\d+$/.test(raw)) throw new Refusal("HOST_SETTING_INVALID", `${id}.${key} takes a whole number; ${raw} is not`)
+        value = Number(raw)
+    } else if (typeof fallback === "boolean") {
+        if (raw !== "true" && raw !== "false") throw new Refusal("HOST_SETTING_INVALID", `${id}.${key} takes true or false; ${raw} is neither`)
+        value = raw === "true"
+    } else value = raw
+    return { ...others, [id]: { ...rest, [key]: value } }
+}

@@ -24,6 +24,7 @@ export type StepSecret =
     | "CI_JENKINS_PASSWORD"
     | "SERVICE_KEY"
     | "BUILD_PUBLIC_KEY"
+    | "RUNNER_TOKEN"
 
 /** One step of a plan. */
 export interface PlanStep {

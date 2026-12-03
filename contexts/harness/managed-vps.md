@@ -15,6 +15,7 @@ starci vps add sv-hk-1 --roles app-host,starci,monitor,edge          # imports o
 starci vps add box-2 --host <addr> --user <user> --ssh-key <path> --roles app-host,starci   # a new machine, no question asked
 starci vps set sv-hk-1 --roles +ci                                   # one more role: the CI stack
 starci vps set sv-hk-1 --roles +starci.buildkit,-starci.sonar        # one service on or off against its role's default
+starci vps set sv-hk-1 --setting ci.gh-runners.repos=<owner>/<name>  # a service's own setting (ops/host-roles.yaml `settings`)
 starci host status --host sv-hk-1        # what runs, what is adopted, the gaps, the drift
 starci host up --host sv-hk-1 --execute  # deploys only what is missing, each with its rollback; adopts traefik and portainer
 starci host doctor --host sv-hk-1        # one real call per service, the embed parity across machines
@@ -27,7 +28,7 @@ The roles are the options of a VPS, each chosen per machine, at least one:
 | `app-host` | the app stacks, on the engine the role names: `swarm` (built) or `k3s` (declared, not built) | each app's own | the app's `stack deploy` |
 | `starci` | the harness services: `embed`, `buildkit`, `sonar`, `registry` | one each | `vps service up`, a host-compose adapter |
 | `monitor` | the monitoring stack and the Swarm UI | `starci-monitor`, `starci-ui` | `vps monitor up`, `vps ui up` |
-| `ci` | the CI stack: a shared Jenkins ("The CI stack" below) | `starci-ci` | `vps ci up` |
+| `ci` | the CI stack: a shared Jenkins ("The CI stack" below); the GitHub Actions runners of the machine's repositories ("GitHub Actions runners" below) | `starci-ci`; the runners are no stack | `vps ci up`; `host up` for the runners |
 | `edge` | Traefik on 80 and 443 | `starci-edge` | `vps edge up` |
 | `dev` | the owner's workstation tools (the machine `local` only) | none | `host up` |
 
@@ -116,7 +117,7 @@ stdin (`cli/src/harness/vps/ssh.ts`, the pattern of @starci/hfs `stack/remote.mt
 | verb | does |
 |---|---|
 | `vps add <name> --host --user [--port] [--ssh-key] --roles <r1,r2>` | registers a machine in this host's config.yaml (never pushed), no question asked; `--import <file>` (or the inventory file of the same name) takes its address and keeps its sealed login |
-| `vps set <name> --roles ...` · `vps show <name>` · `vps remove <name>` | changes a machine's roles (`+starci.sonar,-starci.embed`) or login, shows it with the services its roles turn on, forgets it (the server untouched) |
+| `vps set <name> --roles ... [--setting <role>.<service>.<key>=<value>]` · `vps show <name>` · `vps remove <name>` | changes a machine's roles (`+starci.sonar,-starci.embed`), a service's settings (`ci.gh-runners.count=6`; no `=` drops it back to the default) or its login, shows it with the services its roles turn on and its settings, forgets it (the server untouched) |
 | `vps list [--offline]` | this host's machines with their roles, then the fleet with health: reachable, uptime, CPU, load, memory, disk, failed SSH logins in the window, swarm nodes and services, the UI and panel links; alerts by `health` of ops/vps.yaml |
 | `vps add <id> --host --os --provider [--port] [--user] [--panel-kind] [--panel-url] [--project ...] [--ingress] [--firewall] [--role] [--generate-key] [--fingerprint]` | writes `<id>.yaml`, seals `VPS_USER`, `privateKey`, `knownHosts` in `<id>.enc.yaml` to the owner key |
 | `vps doctor <id>` | read-only: whether the box is clean, sshd's effective settings, public listening ports, firewall, fail2ban or lfd, Docker against its pin, swarm, pending security updates and reboot |
@@ -197,6 +198,62 @@ pins, hash-named configs and secrets, health wait and config drift under `host u
   port for it. The capacity check of `vps service up` counts the stack beside the monitoring stack.
 - Known gap: no test starts the container. The specs read the rendered stack file, configuration and plugin list; that the pinned image
   boots with them is proved by the first `ci up --execute`, on the local swarm (`--local`) or a server.
+
+## GitHub Actions runners
+
+The service `ci.gh-runners` of the role `ci` (beside `ci.jenkins`, on by default) runs the GitHub Actions runners an app's CI takes when its
+`ci.runner` names its own runner ([project/cicd.md](../project/cicd.md) "The runner"). A machine carries it with whatever other roles it has;
+`host up` deploys it, `host status` judges it and `host doctor` asks GitHub whether every runner is online with its labels:
+
+```
+starci vps set <name> --roles +ci                                        # the role (ci.jenkins and ci.gh-runners on; -ci.jenkins keeps the runners alone)
+starci vps set <name> --setting ci.gh-runners.repos=<owner>/<name>       # the repositories; count (runners per repository, 6) and labels ([starci]) have defaults
+starci host status --host <name>                                         # what the deploy would do; nothing deploys while no repository is set
+starci host up --host <name> --execute                                   # deploys, tops up, repairs and retires the runners
+starci host doctor --host <name>                                         # GitHub lists each <name>-<n> online with self-hosted, linux, x64 and the labels
+```
+
+The policy is ops/vps.yaml `runner`; the deployer is `cli/src/core/host/runners.ts` over the pure half `cli/src/harness/vps/runner.ts`. It is a
+deployer of its own (`via: gh-runners`, `kind: host-units`): a Swarm stack cannot run systemd units of a host user, and a runner in a container
+would need a Docker socket.
+
+- **Never the host's Docker.** The runners' user (`starci-runner`) is never in the host's `docker` group, which is root on the box: the deploy
+  takes it out of `docker`, `sudo`, `wheel` and `admin` every run. Each job talks to a rootless Docker of that user alone (Docker's
+  `dockerd-rootless-setuptool.sh`, `docker-ce-rootless-extras` at the engine pin), reached as `DOCKER_HOST=unix://$XDG_RUNTIME_DIR/docker.sock`.
+  So the runners may share a machine with the roles `app-host`, `monitor` and `edge`: a job cannot list, change or read a stack, a swarm secret or
+  a container of the host.
+- **Capped.** Every process of the user (the runners, its Docker, each job container) runs in its slice `user-<uid>.slice`, capped at
+  `count x repos x memoryPerJob` (MemoryMax, MemoryHigh at 90%) and `cpusPerJob` each (CPUQuota), with CPU and IO weights under the
+  apps'. Beside an environment's stack (the role `app-host`, or any swarm stack not named `starci-*`) the caps stay within `maxShareBesideApps`
+  (half) of the box's memory and CPUs; on a box of its own, within the box less `keepMemory`. A count whose memory does not fit is refused
+  before any change, naming the count that does; the CPUs are held within the share, which makes jobs slower, never fail. cgroup delegation
+  (`user@<uid>.service.d`) lets the rootless Docker set a job container's own limits.
+- **Its own disk.** The user's home is an ext4 image of its own (`/var/lib/starci-runner/home.img`, loop-mounted `nodev,nosuid`), sized
+  `count x repos x diskPerJob + keepDisk`, grown when the settings grow and never shrunk: the checkouts, `node_modules`, the caches and the
+  rootless Docker's layers all live there, so a full disk stops a job, never an app. A weekly user timer prunes that Docker's build cache
+  and old images (`runner.prune`); the host's Docker is never pruned by it.
+- **Pinned.** The runner release, the GitHub CLI and Node of the LTS line are tarballs pinned by version and the sha256 their publishers
+  print, checked before they are unpacked; Git, jq, the ssh client and the other commands of [project/cicd.md](../project/cicd.md) come from the
+  family's packages (debian, rhel). Docker itself comes from `vps bootstrap` (its repository and pin), which runs first.
+- **Registered over stdin.** Per repository the deployer reads a registration token on this host with
+  `gh api -X POST repos/<owner>/<name>/actions/runners/registration-token` and hands it to the step on ssh's stdin, where `config.sh` reads it
+  from `ACTIONS_RUNNER_INPUT_TOKEN`: never in an argv, a print, a log or a file. Each runner is `<name>-<n>` in its folder
+  `~/actions-runner-<owner>-<name>-<n>`, run by the user unit `starci-<folder>.service` (`run.sh`, restarted when it stops), the user lingering
+  so its units start at boot.
+- **Idempotent.** A re-run tops up to the count, restarts a dead unit, registers again a runner GitHub no longer lists, and retires a folder
+  the settings no longer ask for (a repository taken out, a count lowered; `count=0` retires them all) with that repository's remove token,
+  deleting from GitHub what remains offline past the count. A deploy that never turns healthy is rolled back by stopping the units; the
+  registrations, the folders and the user stay.
+- **Refused, nothing changed:** a box that is not x86_64, has no systemd or no cgroup v2, has user namespaces off, restricts them by AppArmor
+  (`kernel.apparmor_restrict_unprivileged_userns=1`: rootless Docker needs a rootlesskit profile, a host security setting the owner decides),
+  has no Docker engine, runs a control panel, or has no room for the caps or the disk image.
+- **What rootless Docker does not do.** A container's `--privileged` gives only the user's namespace; ports under 1024 cannot be bound; QEMU
+  cannot be registered for another architecture. The managed jobs need none of these: the images build with buildx for linux/amd64, service
+  containers publish high ports, and a deploy reaches the environment's manager over ssh as its own deploy user, never through a local Docker.
+  An image build that needs more goes to the remote BuildKit (`ci.imageBuilder: remote`, below); a build for another architecture stays on a
+  hosted runner.
+- Known gap: no test runs a runner. The specs read the steps, the unit, the caps and the judgements; that `config.sh` registers, the rootless
+  Docker starts and the units come online is proved by the first `host up --execute` on a server, which `host doctor` then confirms.
 
 ## Remote BuildKit
 

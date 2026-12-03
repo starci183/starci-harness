@@ -32,6 +32,8 @@ const machineSchema = z.strictObject({
     server: z.string().regex(MACHINE_NAME).optional(),
     roles: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).min(1, "a machine hosts at least one role"),
     services: z.record(z.string().regex(/^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/), z.boolean()).default({}),
+    // A service's own settings this machine overrides against the catalog's defaults (ops/host-roles.yaml `settings`, host-roles.ts serviceSettings).
+    settings: z.record(z.string().regex(/^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/), z.record(z.string().regex(/^[a-z][a-zA-Z0-9]*$/), z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]))).default({}),
     // Services found running under another name and adopted by `host up`: recorded and checked, never redeployed.
     adopted: z.record(z.string(), adoptedSchema).default({}),
 })
@@ -135,7 +137,7 @@ export const readMachines = (file: string = machinesFile()): MachinesRead => {
 
 /** Every machine: the file's, with `local` read as `fallback` when the file does not list it. */
 export const allMachines = (read: MachinesRead, fallback: Pick<Machine, "roles" | "services">): Record<string, Machine> => ({
-    [LOCAL]: read.doc.machines[LOCAL] ?? { roles: [...fallback.roles], services: { ...fallback.services }, adopted: {} },
+    [LOCAL]: read.doc.machines[LOCAL] ?? { roles: [...fallback.roles], services: { ...fallback.services }, settings: {}, adopted: {} },
     ...Object.fromEntries(Object.entries(read.doc.machines).filter(([name]) => name !== LOCAL)),
 })
 

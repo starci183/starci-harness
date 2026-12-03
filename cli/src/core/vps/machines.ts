@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
-import { applyRoles, loadHostRoles, machineServices } from "../../harness/host-roles.js"
+import { applyRoles, applySetting, loadHostRoles, machineServices } from "../../harness/host-roles.js"
 import type { HostRoles } from "../../harness/host-roles.js"
 import { allMachines, importedFields, keyPath, LOCAL, MACHINE_NAME, machineNamed, machineSealedFile, readMachines, siteOf, writeMachines } from "../../harness/machines.js"
 import type { Machine, MachinesRead } from "../../harness/machines.js"
@@ -30,6 +30,7 @@ export type MachineView = Readonly<{
     roles: readonly string[]
     toggles: Readonly<Record<string, boolean>>
     services: readonly string[]
+    settings: Machine["settings"]
     adopted: Machine["adopted"]
     sealedFile: string | null
 }>
@@ -46,6 +47,7 @@ export const machineView = (catalog: HostRoles, name: string, machine: Machine):
     roles: machine.roles,
     toggles: machine.services,
     services: machineServices(catalog, machine),
+    settings: machine.settings,
     adopted: machine.adopted,
     sealedFile: machine.server === undefined && name !== LOCAL ? machineSealedFile(name) : null,
 })
@@ -58,6 +60,7 @@ const viewLines = (view: MachineView): string[] => {
         `${view.name} (${view.site})${login}${view.server === null ? "" : `, the managed server ${view.server}`}`,
         `  roles ${view.roles.join(", ")}${toggles.length === 0 ? "" : ` (${toggles.join(", ")})`}`,
         `  services ${view.services.join(", ") || "none"}`,
+        ...Object.entries(view.settings).map(([id, values]) => `  settings ${id}: ${Object.entries(values).map(([key, value]) => `${key}=${Array.isArray(value) ? value.join(",") : String(value)}`).join(" ")}`),
         ...(adopted.length === 0 ? [] : [`  adopted ${adopted.join(", ")}`]),
     ]
 }
@@ -116,7 +119,7 @@ export const registerMachine = (input: RegisterInput, opsDir: string = locateFle
     if (input.name !== LOCAL && login.user === undefined) throw new Refusal("HOST_MACHINE_USER", `starci vps add ${input.name} cannot tell the login user: give --user <user>${importFile === undefined ? "" : ` or set user: in ${importFile}`}; config.yaml never keeps a remote machine without one`)
     if (input.roles === undefined) throw new UsageError(`starci vps add ${input.name} takes --roles <r1,r2> (roles: ${Object.keys(catalog.roles).join(", ")})`)
     const choice = applyRoles(catalog, input.name === LOCAL ? catalog.local : undefined, input.roles)
-    const machine: Machine = { ...login, roles: [...choice.roles], services: { ...choice.services }, adopted: {} }
+    const machine: Machine = { ...login, roles: [...choice.roles], services: { ...choice.services }, settings: {}, adopted: {} }
     putMachine(read, input.name, machine)
     const view = machineView(catalog, input.name, machine)
     const next = input.name === LOCAL ? `starci host up --host local --execute` : `starci host status --host ${input.name}, then starci host up --host ${input.name} --execute`
@@ -162,7 +165,7 @@ export const vpsRemoveVerb = defineVerb({
 /** `starci vps set <name> --roles ... [--host] [--user] [--port] [--ssh-key]`: changes a machine of config.yaml. */
 export const vpsSetVerb = defineVerb({
     path: ["vps", "set"],
-    summary: "change a machine of this host's config.yaml: --roles app-host,starci replaces its roles, --roles +ci,-edge adds and removes roles (app-host, starci, monitor, ci, edge, dev), --roles +starci.sonar,-starci.embed turns one service on or off against its role's default, and -<role>.<service> drops a toggle kept for a service the catalog no longer has; --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
+    summary: "change a machine of this host's config.yaml: --roles app-host,starci replaces its roles, --roles +ci,-edge adds and removes roles (app-host, starci, monitor, ci, edge, dev), --roles +starci.sonar,-starci.embed turns one service on or off against its role's default, and -<role>.<service> drops a toggle kept for a service the catalog no longer has; --setting <role>.<service>.<key>=<value> overrides a service setting (ci.gh-runners.repos=<owner>/<name>, ci.gh-runners.count=6; no `=` drops it back to the default); --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
     effect: "local-write",
     roles: OWNER,
     schema: "starci/vps-set@1",
@@ -173,16 +176,18 @@ export const vpsSetVerb = defineVerb({
         user: { kind: "string", summary: "the login user" },
         port: { kind: "string", summary: "its ssh port" },
         "ssh-key": { kind: "string", summary: "the private key file ssh logs in with (the path is kept, never the key)" },
+        setting: { kind: "list", summary: "<role>.<service>.<key>=<value>, repeatable: a service setting of ops/host-roles.yaml this machine overrides (a list is a comma list); <role>.<service>.<key> alone drops it" },
     },
     run: (_context, flags): Promise<VerbResult<VpsData>> => {
         const catalog = loadHostRoles()
         const read = readMachines()
         const current = allMachines(read, catalog.local)[flags.name]
         if (current === undefined) throw new Refusal("HOST_MACHINE_UNKNOWN", `no machine ${flags.name} in ${read.file}; \`starci vps add ${flags.name} --host <addr> --user <user> --roles <r1,r2>\` registers it`)
-        if (flags.roles === undefined && flags.host === undefined && flags.user === undefined && flags.port === undefined && flags["ssh-key"] === undefined) throw new UsageError("starci vps set takes --roles, --host, --user, --port or --ssh-key")
+        if (flags.roles === undefined && flags.host === undefined && flags.user === undefined && flags.port === undefined && flags["ssh-key"] === undefined && flags.setting.length === 0) throw new UsageError("starci vps set takes --roles, --setting, --host, --user, --port or --ssh-key")
         if (flags.name === LOCAL && flags.host !== undefined) throw new Refusal("HOST_MACHINE_LOCAL", "local is this harness host; it needs no address")
         const choice = flags.roles === undefined ? current : applyRoles(catalog, current, flags.roles)
-        const machine: Machine = { ...current, ...loginOf(flags), roles: [...choice.roles], services: { ...choice.services } }
+        const settings = flags.setting.reduce((current_, expression) => applySetting(catalog, current_, expression), current.settings)
+        const machine: Machine = { ...current, ...loginOf(flags), roles: [...choice.roles], services: { ...choice.services }, settings }
         putMachine(read, flags.name, machine)
         const view = machineView(catalog, flags.name, machine)
         return Promise.resolve({ data: { machine: view, file: read.file }, message: [`changed ${flags.name} in ${read.file}`, ...viewLines(view)].join("\n") })

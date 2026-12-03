@@ -291,7 +291,7 @@ ci:
 **What the app's own runner must have.** The hosted image brings these; the owner's machine provides them:
 
 - Linux on x64, with `bash`, `git`, `curl`, `tar`, `sha256sum`, `jq`, an `ssh` client and the GitHub CLI `gh` on the runner's PATH;
-- Docker Engine with the buildx plugin, the runner's user in the `docker` group (the image jobs build, and the build and deploy jobs call `docker`);
+- a Docker with the buildx plugin that the runner's user reaches (the image jobs build, and the build jobs call `docker`): a rootless Docker of that user alone, never the host's `docker` group (below);
 - outbound HTTPS to github.com, ghcr.io, the npm registry and the release downloads of the pinned tools (Node comes from `actions/setup-node`,
   SOPS and age from their pinned steps), and ssh to each environment's manager for a deploy;
 - disk for the checkout, `node_modules`, the jest and build caches and the BuildKit layers, and memory for the lint job's heap (`heap.minMiB` of
@@ -302,27 +302,34 @@ ci:
 **What changes on a machine the owner keeps.** A hosted runner is discarded after each job; the owner's is not. The runner's user is a dedicated
 account with nothing else in its home: the deploy step writes a token rewrite into that user's global git config and removes it on exit, the
 transport and the remote builder write under its `~/.ssh`, and `docker login` holds the job's registry token until the job's post step logs out.
-Membership of the `docker` group is root on that host, so the runner is never registered on a server that runs an environment's stack; it runs on a
-build box or the owner's workstation. Deploy jobs read the environment's `SOPS_AGE_KEY` there, as they do on a hosted runner.
+Membership of the host's `docker` group is root on that host, so **an own runner is never in the host's `docker` group**: its jobs reach a rootless
+Docker of the runner's user alone. In that mode, and only in it, a runner may share a server with an environment's stack, its user's processes
+capped in a slice of their own beside the apps. Deploy jobs read the environment's `SOPS_AGE_KEY` there, as they do on a hosted runner, and reach
+the environment's manager over ssh as its deploy user.
 
-**Registering a runner** is the owner's step (it needs repository admin and changes the repository's settings); no verb does it. On the host, as the
-runner's user:
+**The runners live on a managed server**, as the service `ci.gh-runners` of the role `ci`, deployed and kept by the harness
+([harness/managed-vps.md](../harness/managed-vps.md) "GitHub Actions runners": the rootless Docker, the slice caps, the disk image, the pinned
+release, the token on stdin, the refusals). Registering them changes the repository's settings and needs repository admin, so it is the owner's
+step, on the harness host where `gh` is signed in:
 
-1. Download and unpack the runner into a folder of its own (`~/actions-runner-1`): the release and its sha256 are the ones the repository's
-   Settings > Actions > Runners > "New self-hosted runner" page prints for Linux x64. Check the sha256 before unpacking.
-2. Register it with a registration token read at that moment and never printed or stored (it lasts one hour):
-   `./config.sh --unattended --url https://github.com/<owner>/<repo> --labels <labels> --name <host>-1 --token "$(gh api -X POST repos/<owner>/<repo>/actions/runners/registration-token --jq .token)"`.
-   When `gh` is signed in on another machine, that machine reads the token and hands it over ssh on stdin:
-   `gh api -X POST repos/<owner>/<repo>/actions/runners/registration-token --jq .token | ssh <host> 'read -r token && cd ~/actions-runner-1 && ./config.sh --unattended --url https://github.com/<owner>/<repo> --labels <labels> --name <host>-1 --token "$token"'`.
-3. Run it as a service: `sudo ./svc.sh install <user> && sudo ./svc.sh start` (systemd). On a Windows workstation the runner lives inside a WSL2
-   Linux distribution with Docker reachable there, started by `./run.sh` when the distribution has no systemd; a runner installed on Windows itself
-   lacks the `linux` label and takes no job.
-4. Check it is online with its labels: `gh api repos/<owner>/<repo>/actions/runners --jq '.runners[] | {name, status, labels: [.labels[].name]}'`.
-5. Switch (`use: variable`): `gh variable set STARCI_CI_RUNNER --repo <owner>/<repo> --body self-hosted`. A job that asks the own runner while none
-   is online waits in the queue: start the runner, or switch back and start the run again.
+1. Once per server: `starci vps bootstrap <name> --execute` (Docker's repository and pin) and `starci vps set <name> --roles +ci`.
+2. `starci vps set <name> --setting ci.gh-runners.repos=<owner>/<repo>` (and `ci.gh-runners.count=<n>`, `ci.gh-runners.labels=<labels>` when the
+   defaults, 6 runners and `[starci]`, do not fit), then `starci host up --host <name> --execute`: it registers `<name>-1` .. `<name>-<n>` with a
+   registration token read at that moment and handed over ssh on stdin, never printed or stored, and starts each as a user unit.
+3. `starci host doctor --host <name>`: GitHub lists every runner online with `self-hosted`, `linux`, `x64` and the labels.
+4. Switch (`use: variable`): `gh variable set STARCI_CI_RUNNER --repo <owner>/<repo> --body self-hosted`; back with `--body github`. A job that asks
+   the own runner while none is online waits in the queue: start the runner, or switch back and start the run again.
 
-To remove one: `./config.sh remove --token "$(gh api -X POST repos/<owner>/<repo>/actions/runners/remove-token --jq .token)"`, then
-`sudo ./svc.sh uninstall`.
+`count=0` and `host up` retire the runners (each removed from GitHub with a remove token, its folder deleted); a repository taken out of `repos`
+is retired the same way.
+
+**The fallback: a runner on the owner's workstation.** A Windows workstation runs a runner inside a WSL2 Linux distribution with Docker reachable
+there (a runner installed on Windows itself lacks the `linux` label and takes no job). It is offline whenever the distribution sleeps, so it stands in
+only while no server runs `ci.gh-runners`; it is registered by hand, as the runner's own user and in a folder of its own: the release and sha256 of
+the repository's Settings > Actions > Runners > "New self-hosted runner" page for Linux x64, checked before unpacking; `./config.sh --unattended
+--url https://github.com/<owner>/<repo> --labels <labels> --name <host>-1` with the registration token piped from `gh api -X POST
+repos/<owner>/<repo>/actions/runners/registration-token --jq .token` and never printed; `./run.sh` when the distribution has no systemd; Node 22 on
+PATH. To remove it: `./config.sh remove` with a remove token read the same way.
 
 ## The pipeline graph
 

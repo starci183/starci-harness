@@ -98,7 +98,7 @@ or both:
 | `app-host` | runs the app stacks; `engine: swarm` (built), `k3s` declared for a later train |
 | `starci` | `embed` (the embedding model behind its gate), `buildkit` (off; rootless, lane t190-buildkit), `sonar` (off), `registry` (off) |
 | `monitor` | the monitoring stack `starci-monitor` and the Swarm UI: `prometheus`, `grafana`, `loki`, `alertmanager`, `exporters`, `portainer`, `bot` (off) |
-| `ci` | the CI stack `starci-ci`: `jenkins` (the shared Jenkins of [managed-vps.md](managed-vps.md) "The CI stack") |
+| `ci` | the CI stack `starci-ci`: `jenkins` (the shared Jenkins of [managed-vps.md](managed-vps.md) "The CI stack"); `gh-runners`, the GitHub Actions runners of the machine's repositories, rootless beside any other role ([managed-vps.md](managed-vps.md) "GitHub Actions runners") |
 | `edge` | `traefik` |
 | `dev` | `orca`, `docker` (the machine `local` only) |
 

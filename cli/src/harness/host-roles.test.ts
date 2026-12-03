@@ -55,7 +55,7 @@ void test("ops/host-roles.yaml loads: the options of a VPS (app-host on swarm wi
     assert.deepEqual(catalog.roles["app-host"].engines, { swarm: "built", k3s: "declared" })
     assert.deepEqual(Object.keys(catalog.roles.starci?.services ?? {}), ["embed", "buildkit", "sonar", "registry"])
     assert.deepEqual(Object.keys(catalog.roles.monitor?.services ?? {}), ["prometheus", "grafana", "loki", "alertmanager", "bot", "exporters", "portainer"])
-    assert.deepEqual(Object.keys(catalog.roles.ci?.services ?? {}), ["jenkins"])
+    assert.deepEqual(Object.keys(catalog.roles.ci?.services ?? {}), ["jenkins", "gh-runners"])
     assert.deepEqual(Object.keys(catalog.roles.edge?.services ?? {}), ["traefik"])
     const text = readFileSync(join(opsDir, "host-roles.yaml"), "utf8")
     assert.doesNotMatch(text.replaceAll("127.0.0.1", "loopback"), /\b(?:\d{1,3}\.){3}\d{1,3}\b/u, "no machine address in the pushed catalog (loopback only)")
@@ -64,7 +64,8 @@ void test("ops/host-roles.yaml loads: the options of a VPS (app-host on swarm wi
         for (const site of ["local", "remote"] as const) {
             const placement = placementOf(catalog, id, site)
             if (placement === undefined) continue
-            assert.ok(["swarm-stack", "host-compose"].includes(placement.kind), `${id} ${site}`)
+            assert.ok(["swarm-stack", "host-compose", "host-units"].includes(placement.kind), `${id} ${site}`)
+            assert.equal(placement.kind === "host-units", placement.via === "gh-runners", `${id} ${site}: host units are the runners' alone`)
             for (const image of placementImages(placement, opsDir)) assert.match(image, /@sha256:[0-9a-f]{64}$/u, `${id} ${site} pins ${image} by digest`)
         }
     }
@@ -143,7 +144,7 @@ void test("a machine's services are the defaults of its roles plus and minus its
 })
 
 void test("ci is a role of its own: a machine takes monitor, ci or both; ci.jenkins is on with the role and toggles like any service", () => {
-    assert.deepEqual(machineServices(catalog, applyRoles(catalog, undefined, "ci")), ["ci.jenkins"], "CI without monitoring")
+    assert.deepEqual(machineServices(catalog, applyRoles(catalog, undefined, "ci")), ["ci.jenkins", "ci.gh-runners"], "CI without monitoring")
     const monitor = applyRoles(catalog, undefined, "monitor")
     assert.equal(machineServices(catalog, monitor).some((id) => id.includes("jenkins")), false, "monitoring without CI")
     const both = applyRoles(catalog, monitor, "+ci")
@@ -300,7 +301,7 @@ void test("host up brings ci up when the machine has the role: its own deployer 
     assert.deepEqual(plan.filter((step) => step.id.startsWith("monitor.") && step.action === "deploy"), [], "the monitoring stack is kept")
     const deployed: string[] = []
     const outcomes = await runUpPlan(scope, plan, { deploy: (step) => { deployed.push(step.id); return Promise.resolve({ ok: true, detail: "up" }) }, awaitHealthy: () => Promise.resolve({ ok: true, evidence: "200" }), rollback: () => Promise.resolve("removed"), progress: () => undefined }, { rollback: true })
-    assert.deepEqual(deployed, ["ci.jenkins"], "only the CI stack's deployer ran")
+    assert.deepEqual(deployed, ["ci.jenkins", "ci.gh-runners"], "the CI stack's deployer and the runners' own, nothing of the monitoring stack")
     assert.equal(outcomes.find((outcome) => outcome.id === "ci.jenkins")?.outcome, "deployed")
     // A machine with neither stack running: one up for the monitoring stack, one for the CI stack, whatever the number of services.
     const empty = planUp(scope, scope.services.map((id) => judgeRemote(id, "s", remote(id), placementImages(remote(id), opsDir), observed("swarm=active"), new Set())))
@@ -369,7 +370,7 @@ void test("an app's hostServices are judged by config.yaml: served by an ordered
     const served = judgeNeeds(catalog, read, production, "sv-a")
     assert.equal(served.state, "ok")
     assert.deepEqual(served.served, { "starci.embed": "local" }, "local first")
-    writeMachines(read.file, { ...read.doc, machines: { ...read.doc.machines, local: { roles: ["dev"], services: {}, adopted: {} } } })
+    writeMachines(read.file, { ...read.doc, machines: { ...read.doc.machines, local: { roles: ["dev"], services: {}, settings: {}, adopted: {} } } })
     const missing = judgeNeeds(catalog, readMachines(), production, "sv-a")
     assert.equal(missing.code, "HOST_SERVICE_MISSING")
     assert.match(missing.detail, /none of local, sv-a hosts it/u)
