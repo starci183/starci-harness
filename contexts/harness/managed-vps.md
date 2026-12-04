@@ -304,9 +304,16 @@ the UI once its name answers. An app service (`--to <service>:<port>`) goes the 
   (`--token-file`), never an environment value. `domain add` adds the ingress rule and a proxied CNAME to
   `<tunnel id>.cfargotunnel.com`. The same pattern as the host stack's tunnels ([host.md](host.md), `ops/host/stack/tunnel.yaml`),
   but remotely managed so the CLI writes the rules through the API.
-- **edge**: `vps edge up` runs Traefik as a swarm stack on 80/443 of the box; `domain add` makes a DNS-only A record to the server
-  and puts the Traefik labels (router rule, websecure entrypoint, resolver, port) on the service, joining it to the `edge` network.
+- **edge**: `vps edge up` runs Traefik as a swarm stack on 80/443 of the box; `domain add` makes a DNS-only A record to the server's
+  edge address and puts the Traefik labels (router rule, websecure entrypoint, resolver, port) on the service, joining it to the `edge` network.
   Traefik gets and renews the certificate itself by ACME DNS-01 through Cloudflare.
+
+**The edge address** is where every edge name's A record points: the server file's `ingress.edgeAddress`, else its `host`. A box with
+several addresses whose Traefik binds only one of them (an adopted proxy, while the host's own web server keeps 80/443 on the login
+address) names that one, or every edge name lands on the other web server. `starci vps edge address <id>` prints it beside the addresses
+Traefik really publishes 443 on; `vps edge address <id> <ip> --execute` writes it, refused when Traefik does not answer there; then
+`domain add` again re-points an existing name. `vps doctor` on an edge server is red when Traefik does not bind the edge address, or when
+a name Traefik routes under the owner's domain has an A/AAAA record (read from Cloudflare) at an address Traefik does not listen on.
 
 **The Cloudflare token.** In the dashboard, My Profile > API Tokens > Create Custom Token, with exactly the scopes of
 ops/vps.yaml `ingress.tokenScopes`: Zone / DNS / Edit and Zone / Zone / Read on the zone starci.org (Traefik's DNS-01 reads the zone), and

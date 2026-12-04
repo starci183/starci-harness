@@ -121,8 +121,8 @@ services:
   dir: vps/services
   capacity: {keepMemory: 4G, keepCpus: 2, keepDisk: 20G}
 # Each app name's door under the owner's domain. `mode` is chosen per server (its file's `ingress.mode`), else `defaultMode`:
-# tunnel (a proxied CNAME to the server's Cloudflare tunnel) or edge (a DNS-only A record to the server, Traefik with a DNS-01
-# certificate, renewed by Traefik itself). The UI (`--to ui`) and SSH (`--to ssh`) always go through the tunnel.
+# tunnel (a proxied CNAME to the server's Cloudflare tunnel) or edge (a DNS-only A record to the server's edge address, its file's
+# `ingress.edgeAddress` else its host; Traefik with a DNS-01 certificate, renewed by Traefik itself). The UI (`--to ui`) and SSH (`--to ssh`) always go through the tunnel.
 ingress:
   domain: starci.org
   defaultMode: tunnel

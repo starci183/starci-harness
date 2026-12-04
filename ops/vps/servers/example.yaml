@@ -14,9 +14,12 @@ swarm:
   role: manager
 projects:
   - example-app
-# The server's door under the domain of ops/vps.yaml: tunnel (default) or edge.
+# The server's door under the domain of ops/vps.yaml: tunnel (default) or edge. On an edge server whose Traefik binds an address other
+# than `host` (the host's own web server keeps 80/443 there), `edgeAddress` names it: every edge A record points at it
+# (`starci vps edge address <id> <ip> --execute` checks Traefik binds it and writes it; `vps doctor` flags a mismatch).
 ingress:
   mode: tunnel
+  # edgeAddress: 203.0.113.11
 # Optional: csf instead of the OS family's default firewall.
 # firewall: csf
 # Optional: the monitoring components this server turns on or off against their defaults (ops/vps/monitor/components.yaml).

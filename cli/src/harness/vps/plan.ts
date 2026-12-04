@@ -616,6 +616,17 @@ echo "$C"`,
 export const edgeListScript = (): string =>
     `for S in $(docker service ls -q --filter label=traefik.enable=true); do docker service inspect "$S" --format '{{$n := .Spec.Name}}{{range $k, $v := .Spec.Labels}}{{$n}} {{$k}}={{$v}}{{"\\n"}}{{end}}'; done | grep -E ' traefik\\.http\\.(routers\\.[^.]+\\.rule|services\\.[^.]+\\.loadbalancer\\.server\\.port)=' || true`
 
+/**
+ * The script that prints the addresses Traefik answers 443 on, as `edge.binds=<a>,<b>`: the host address of every 443 binding of each
+ * running container whose name or image says traefik (the `vps edge up` stack binds every address, 0.0.0.0; an adopted proxy may bind one).
+ */
+export const edgeBindScript = (): string =>
+    `echo "edge.binds=$(for C in $(docker ps -q); do docker inspect "$C" --format '{{.Name}} {{.Config.Image}} {{range $p, $b := .NetworkSettings.Ports}}{{if eq $p "443/tcp"}}{{range $b}}{{if .HostIp}}{{.HostIp}}{{else}}0.0.0.0{{end}} {{end}}{{end}}{{end}}'; done | awk 'tolower($1 " " $2) ~ /traefik/ {for (i = 3; i <= NF; i++) print $i}' | sort -u | paste -sd, -)"`
+
+/** Whether Traefik, bound to `binds` (edgeBindScript), answers on `address`: a bind of that address, or of every address. */
+export const traefikServes = (binds: readonly string[], address: string): boolean =>
+    binds.some((bind) => bind === address || bind === "0.0.0.0" || bind === "::")
+
 /** The plan's print: one line per step and its secrets by name, then the notes; never a value. */
 export const describePlan = (plan: VpsPlan, execute: boolean): string[] => [
     `${plan.verb} ${plan.server}: ${execute ? "executing" : "dry run (add --execute to apply)"}`,
