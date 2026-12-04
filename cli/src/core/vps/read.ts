@@ -1,12 +1,17 @@
 import { fleetOf, sessionFor } from "../../harness/vps/fleet.js"
 import type { FleetRow } from "../../harness/vps/fleet.js"
 import { loadVpsPolicy, locateFleetOps } from "../../harness/vps/policy.js"
+import { recordsOf, zoneId } from "../../harness/vps/cloudflare.js"
+import type { ManagedServer, VpsPolicy } from "../../harness/vps/policy.js"
 import { doctorScript, judgeDoctor } from "../../harness/vps/probe.js"
+import type { EdgeRecords } from "../../harness/vps/probe.js"
 import { ownerStore } from "../../harness/vps/sealed.js"
+import type { SealedStore } from "../../harness/vps/sealed.js"
 import { headline } from "../../shared/exec.js"
 import { Refusal } from "../../shared/errors.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
+import { cloudflareOf, edgeNames } from "./domain.js"
 import { machineRows } from "./machines.js"
 import { pinsOf, READERS, scopeOf, SERVER_ID } from "./shared.js"
 import type { VpsData } from "./shared.js"
@@ -44,10 +49,33 @@ export const vpsListVerb = defineVerb({
     },
 })
 
+/**
+ * The A/AAAA contents of each name Traefik routes under the owner's zone (the doctor's edge list lines), read from Cloudflare; names of
+ * other zones are not the harness's records and are skipped. Without a sealed token, the reason instead.
+ */
+const edgeRecords = async (policy: VpsPolicy, opsDir: string, store: SealedStore, stdout: string): Promise<EdgeRecords> => {
+    const domain = policy.ingress.domain
+    const names = [...new Set(edgeNames(stdout).map((entry) => entry.hostname.toLowerCase()))].filter((name) => name === domain || name.endsWith(`.${domain}`))
+    let cloudflare
+    try {
+        cloudflare = cloudflareOf(policy, opsDir, store)
+    } catch (error: unknown) {
+        return error instanceof Refusal ? error.message : String(error)
+    }
+    const zone = await zoneId(cloudflare.call, domain)
+    const records = new Map<string, readonly string[]>()
+    for (const name of names) records.set(name, (await recordsOf(cloudflare.call, zone, name)).filter((record) => record.name === name && (record.type === "A" || record.type === "AAAA")).map((record) => record.content))
+    return records
+}
+
+/** The edge records of an edge server, nothing for a tunnel server. */
+const edgeOf = async (policy: VpsPolicy, opsDir: string, server: ManagedServer, store: SealedStore, stdout: string): Promise<EdgeRecords | undefined> =>
+    server.ingressMode === "edge" ? edgeRecords(policy, opsDir, store, stdout) : undefined
+
 /** `starci vps doctor <id>`: read-only judgment of one server's settings against ops/vps.yaml. */
 export const vpsDoctorVerb = defineVerb({
     path: ["vps", "doctor"],
-    summary: "judge one managed server against ops/vps.yaml, read-only: sshd settings, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots",
+    summary: "judge one managed server against ops/vps.yaml, read-only: sshd settings, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records)",
     effect: "read",
     roles: READERS,
     schema: "starci/vps-doctor@1",
@@ -55,11 +83,12 @@ export const vpsDoctorVerb = defineVerb({
     run: async (_context, flags): Promise<VerbResult<VpsData>> => {
         const scope = scopeOf(flags.id)
         const pins = pinsOf(scope)
-        const session = await sessionFor(scope.policy, scope.server, await ownerStore())
+        const store = await ownerStore()
+        const session = await sessionFor(scope.policy, scope.server, store)
         try {
-            const run = await session.run({ script: doctorScript(scope.policy), root: true, timeoutMs: scope.policy.ssh.commandTimeoutSeconds * 1000 })
+            const run = await session.run({ script: doctorScript(scope.policy, scope.server), root: true, timeoutMs: scope.policy.ssh.commandTimeoutSeconds * 1000 })
             if (run.exitCode !== 0) throw new Refusal("VPS_DOCTOR_FAILED", `the doctor probe failed on ${scope.server.id}: ${headline(run.stderr) || `exit ${String(run.exitCode)}`}`)
-            const findings = judgeDoctor(scope.policy, scope.server, pins, run.stdout)
+            const findings = judgeDoctor(scope.policy, scope.server, pins, run.stdout, await edgeOf(scope.policy, scope.opsDir, scope.server, store, run.stdout))
             const red = findings.filter((finding) => finding.status === "red").length
             const warn = findings.filter((finding) => finding.status === "warn").length
             const lines = [`${scope.server.id}: ${red === 0 ? (warn === 0 ? "green" : "green with warnings") : "red"}`, ...findings.map((finding) => `  ${finding.status.padEnd(4)} ${finding.check}: ${finding.detail}`)]

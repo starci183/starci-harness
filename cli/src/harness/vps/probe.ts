@@ -1,5 +1,6 @@
+import { edgeAddressOf } from "./policy.js"
 import type { ManagedServer, VpsPins, VpsPolicy } from "./policy.js"
-import { cleanScript, openPorts } from "./plan.js"
+import { cleanScript, edgeBindScript, edgeListScript, openPorts, traefikServes } from "./plan.js"
 
 /**
  * The read-only probes of `vps list` (health) and `vps doctor` (settings): one script each that prints `key=value` lines, and the
@@ -92,8 +93,8 @@ export const readHealth = (policy: VpsPolicy, stdout: string): VpsHealth => {
     }
 }
 
-/** The doctor probe: whether the box is clean (no control panel, nothing but Docker on 80/443), sshd's effective settings, public listening ports, firewall, intrusion guard, Docker, swarm, pending security updates. */
-export const doctorScript = (policy: VpsPolicy): string =>
+/** The probe of every server: clean box, sshd, ports, firewall, intrusion guard, Docker, swarm, updates. */
+const doctorBaseScript = (policy: VpsPolicy): string =>
     `
 ${cleanScript(policy)}
 . /etc/os-release; echo "os=$ID"
@@ -113,6 +114,13 @@ else N=unknown; fi
 echo "updates.security=\${N:-0}"
 [ -f /var/run/reboot-required ] && echo reboot.required=yes || echo reboot.required=no`.trim()
 
+/**
+ * The doctor probe: whether the box is clean (no control panel, nothing but Docker on 80/443), sshd's effective settings, public listening ports,
+ * firewall, intrusion guard, Docker, swarm, pending security updates; on an edge server also the addresses Traefik binds and the names it routes.
+ */
+export const doctorScript = (policy: VpsPolicy, server?: Pick<ManagedServer, "ingressMode">): string =>
+    `${doctorBaseScript(policy)}${server?.ingressMode === "edge" ? `\n${edgeBindScript()}\n${edgeListScript()}` : ""}`
+
 /** One judged fact of a doctor run. */
 export interface DoctorFinding {
     readonly check: string
@@ -122,8 +130,39 @@ export interface DoctorFinding {
 
 const ROOT_LOGINS = new Set(["prohibit-password", "without-password", "no"])
 
-/** Judges the doctor probe's output against the policy and the server's own file. */
-export const judgeDoctor = (policy: VpsPolicy, server: ManagedServer, pins: VpsPins, stdout: string): DoctorFinding[] => {
+/**
+ * The A/AAAA contents of each edge name under the owner's zone, read from Cloudflare by the doctor verb; a string is why they were not
+ * read (no token sealed). A name with no A/AAAA record maps to an empty list.
+ */
+export type EdgeRecords = ReadonlyMap<string, readonly string[]> | string
+
+/**
+ * The edge findings: the edge address (ingress.edgeAddress, else host) is one Traefik binds, and every edge name's record points at an
+ * address Traefik binds. A name pointing elsewhere answers through whatever else holds 80/443 there (another web server), never Traefik.
+ */
+export const judgeEdge = (server: Pick<ManagedServer, "id" | "host" | "ingress">, binds: readonly string[], records: EdgeRecords): DoctorFinding[] => {
+    const address = edgeAddressOf(server)
+    const fix = `\`starci vps edge address ${server.id} <address Traefik binds> --execute\``
+    const served = traefikServes(binds, address)
+    const addressFinding: DoctorFinding =
+        binds.length === 0
+            ? { check: "edge.address", status: "red", detail: `no running Traefik container publishes 443; the edge names point at ${address}` }
+            : { check: "edge.address", status: served ? "ok" : "red", detail: served ? `Traefik answers 443 on ${binds.join(", ")}; the edge names point at ${address}` : `Traefik answers 443 on ${binds.join(", ")}, not on the edge address ${address} (${server.ingress?.edgeAddress === undefined ? "the host; no ingress.edgeAddress" : "ingress.edgeAddress"}): ${fix}` }
+    if (typeof records === "string") return [addressFinding, { check: "edge.names", status: "warn", detail: `the edge names' records were not read: ${records}` }]
+    const wrong = [...records].flatMap(([name, contents]) => contents.filter((content) => !traefikServes(binds, content)).map((content) => `${name} -> ${content}`))
+    const missing = [...records].filter(([, contents]) => contents.length === 0).map(([name]) => name)
+    const findings: DoctorFinding[] = [addressFinding]
+    findings.push(
+        wrong.length === 0
+            ? { check: "edge.names", status: "ok", detail: `${String(records.size)} edge name(s) point at an address Traefik answers on` }
+            : { check: "edge.names", status: "red", detail: `edge name(s) point at an address Traefik does not listen on: ${wrong.join(", ")}; \`starci vps domain add ${server.id} <sub> --to <service>:<port> --execute\` re-points one at the edge address` },
+    )
+    if (missing.length > 0) findings.push({ check: "edge.records", status: "warn", detail: `Traefik routes ${missing.join(", ")} but the zone holds no A/AAAA record for it` })
+    return findings
+}
+
+/** Judges the doctor probe's output against the policy and the server's own file; `edge` adds the edge findings of an edge server. */
+export const judgeDoctor = (policy: VpsPolicy, server: ManagedServer, pins: VpsPins, stdout: string, edge?: EdgeRecords): DoctorFinding[] => {
     const values = probeValues(stdout)
     const value = (key: string): string => values.get(key) ?? "unknown"
     const finding = (check: string, ok: boolean, detail: string, otherwise: "warn" | "red" = "red"): DoctorFinding => ({ check, status: ok ? "ok" : otherwise, detail })
@@ -151,5 +190,6 @@ export const judgeDoctor = (policy: VpsPolicy, server: ManagedServer, pins: VpsP
         finding("swarm", value("swarm.state") === wantedSwarm, `swarm ${value("swarm.state")}, the file says ${server.swarm.role}`, "warn"),
         finding("updates", security === "0", `${security} security update(s) pending`, "warn"),
         finding("reboot", value("reboot.required") !== "yes", value("reboot.required") === "yes" ? "a reboot is pending" : "no reboot pending", "warn"),
+        ...(server.ingressMode === "edge" && edge !== undefined ? judgeEdge(server, (values.get("edge.binds") ?? "").split(",").filter((bind) => bind !== ""), edge) : []),
     ]
 }

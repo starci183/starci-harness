@@ -116,6 +116,9 @@ export type IngressMode = z.infer<typeof ingressMode>
 /** A host: an IPv4 or IPv6 address, or a DNS name. */
 const HOST = /^(?:(?:\d{1,3}\.){3}\d{1,3}|[0-9a-fA-F:]+|[a-z0-9-]+(?:\.[a-z0-9-]+)+)$/
 
+/** An IPv4 or IPv6 address, never a name: the content of an A or AAAA record. */
+export const IP_ADDRESS = /^(?:(?:\d{1,3}\.){3}\d{1,3}|[0-9a-fA-F:]*:[0-9a-fA-F:]*)$/
+
 const serverSchema = z.strictObject({
     schema: z.literal("starci/vps-server@1"),
     id: z.string().regex(ID, "an id is lower-case letters, digits and dashes, 2 to 32 long"),
@@ -128,7 +131,8 @@ const serverSchema = z.strictObject({
     panel: z.strictObject({ kind: z.enum(["none", "cpanel", "directadmin", "cyberpanel", "aapanel", "plesk", "other"]), url: z.url().nullable() }),
     swarm: z.strictObject({ role: z.enum(["manager", "worker", "none"]) }),
     projects: z.array(z.string().regex(/^[a-z0-9][a-z0-9._-]*$/)),
-    ingress: z.strictObject({ mode: ingressMode }).optional(),
+    // edgeAddress: the address Traefik answers 80/443 on, the target of every edge A/AAAA record; absent, the host (a box with one address).
+    ingress: z.strictObject({ mode: ingressMode, edgeAddress: z.string().regex(IP_ADDRESS, "an edge address is an IP address").optional() }).optional(),
     firewall: firewallKind.optional(),
     // The monitoring components this server turns on or off against their defaults (ops/vps/monitor/components.yaml).
     monitor: z.strictObject({ components: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), z.boolean()) }).optional(),
@@ -195,6 +199,12 @@ export const parseServer = (policy: VpsPolicy, raw: unknown, file: string, dir: 
     if (osFamily === undefined) throw new Refusal("VPS_SERVER_INVALID", `${file}: os ${server.os} is no OS ops/vps.yaml osFamilies knows (${Object.keys(policy.osFamilies).join(", ")})`)
     return { ...server, family: osFamily, firewallKind: server.firewall ?? policy.bootstrap.firewall.byFamily[osFamily], ingressMode: server.ingress?.mode ?? policy.ingress.defaultMode, sealedFile: join(dir, `${server.id}.enc.yaml`) }
 }
+
+/**
+ * The address an edge server's names point at: its file's `ingress.edgeAddress`, else its host. A box with several addresses whose
+ * Traefik binds one of them (another web server holding the host's 80/443) names that one; `vps edge address` sets it, `vps doctor` judges it.
+ */
+export const edgeAddressOf = (server: Pick<ManagedServer, "host" | "ingress">): string => server.ingress?.edgeAddress ?? server.host
 
 /** The ids of the inventory files: every `<id>.yaml` of its folder but the example and the sealed files. */
 const fileIds = (policy: VpsPolicy, dir: string): string[] => {

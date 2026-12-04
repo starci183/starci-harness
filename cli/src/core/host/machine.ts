@@ -455,7 +455,7 @@ const deploy = async (scope: MachineScope, reach: Reach | null, placement: Place
         }
         if (placement.via === "vps-ci") return vpsCiVerb.run(context, { action: "up", id, local: false, execute: true })
         if (placement.via === "vps-ui") return vpsUiVerb.run(context, { action: "up", id, execute: true })
-        if (placement.via === "vps-edge") return vpsEdgeVerb.run(context, { action: "up", id, execute: true })
+        if (placement.via === "vps-edge") return vpsEdgeVerb.run(context, { action: "up", id, address: undefined, execute: true })
         if (placement.via === "gh-runners") {
             const deployed = await deployRunners(reach, scope.catalog, scope.machine, resolvePins(reach.policy, scope.opsDir).docker, context.progress)
             return { data: {}, message: deployed.detail, ...(deployed.ok ? {} : { exitCode: 1 }) }

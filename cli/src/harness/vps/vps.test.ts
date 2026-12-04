@@ -12,10 +12,10 @@ import { loadPolicy, refusalRules } from "../policy.js"
 import { refusedKeyFindings, refusedPathHits, scanDiff } from "../../shared/secrets.js"
 import { CATCH_ALL, cloudflareCall, dnsAction, ingressWith, ingressWithout, wantedRecord } from "./cloudflare.js"
 import { edgeNames } from "../../core/vps/domain.js"
-import { bootstrapPlan, deployUser, edgeRouteStep, edgeStackFile, edgeUpPlan, grantPlan, routeOf, swarmInitPlan, uiStackFile, uiUpPlan } from "./plan.js"
-import { loadServer, loadVpsPolicy, parseServer, resolvePins, serverIds } from "./policy.js"
+import { bootstrapPlan, deployUser, edgeBindScript, edgeRouteStep, edgeStackFile, edgeUpPlan, grantPlan, routeOf, swarmInitPlan, traefikServes, uiStackFile, uiUpPlan } from "./plan.js"
+import { edgeAddressOf, loadServer, loadVpsPolicy, parseServer, resolvePins, serverIds } from "./policy.js"
 import type { ManagedServer } from "./policy.js"
-import { judgeDoctor, readHealth } from "./probe.js"
+import { doctorScript, judgeDoctor, judgeEdge, readHealth } from "./probe.js"
 import { remoteCommand, remoteInput } from "./ssh.js"
 
 const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
@@ -184,6 +184,56 @@ void test("tunnel ingress keeps the catch-all last and a DNS record is created, 
     assert.equal(dnsAction([{ id: "r", type: "A", name: "a.starci.org", content: "198.51.100.1" }], want).kind, "conflict")
     assert.deepEqual(wantedRecord("b.starci.org", "edge", { host: "203.0.113.10" }), { type: "A", name: "b.starci.org", content: "203.0.113.10", proxied: false })
     assert.throws(() => wantedRecord("b.starci.org", "edge", { host: "vps.example.net" }), /is a name, not an IP/)
+})
+
+void test("an edge record points at the edge address: ingress.edgeAddress when set, else the host", () => {
+    assert.equal(edgeAddressOf(example), "203.0.113.10")
+    const split = variant({ ingress: { mode: "edge", edgeAddress: "203.0.113.20" } })
+    assert.equal(split.ingressMode, "edge")
+    assert.equal(edgeAddressOf(split), "203.0.113.20")
+    assert.deepEqual(wantedRecord("c.starci.org", "edge", { host: edgeAddressOf(split) }), { type: "A", name: "c.starci.org", content: "203.0.113.20", proxied: false })
+    assert.equal(edgeAddressOf(variant({ ingress: { mode: "edge" } })), "203.0.113.10")
+    assert.equal(edgeAddressOf(variant({ ingress: { mode: "edge", edgeAddress: "2001:db8::20" } })), "2001:db8::20")
+    assert.throws(() => variant({ ingress: { mode: "edge", edgeAddress: "edge.example.net" } }), /an edge address is an IP address/)
+})
+
+void test("Traefik serves an address it binds, or every address; the doctor flags an edge address or name it does not listen on", () => {
+    assert.ok(traefikServes(["203.0.113.20"], "203.0.113.20"))
+    assert.ok(!traefikServes(["203.0.113.20"], "203.0.113.10"))
+    assert.ok(traefikServes(["0.0.0.0"], "203.0.113.10"))
+    assert.ok(!traefikServes([], "203.0.113.10"))
+    const onHost = variant({ ingress: { mode: "edge" } })
+    const bound = variant({ ingress: { mode: "edge", edgeAddress: "203.0.113.20" } })
+    const records = new Map<string, readonly string[]>([
+        ["a.starci.org", ["203.0.113.20"]],
+        ["b.starci.org", ["203.0.113.10"]],
+        ["c.starci.org", []],
+    ])
+    const wrongAddress = judgeEdge(onHost, ["203.0.113.20"], new Map())
+    assert.equal(wrongAddress.find((finding) => finding.check === "edge.address")?.status, "red")
+    assert.match(wrongAddress[0]?.detail ?? "", /not on the edge address 203\.0\.113\.10 \(the host; no ingress\.edgeAddress\): `starci vps edge address example/)
+    const judged = judgeEdge(bound, ["203.0.113.20"], records)
+    assert.equal(judged.find((finding) => finding.check === "edge.address")?.status, "ok")
+    const names = judged.find((finding) => finding.check === "edge.names")
+    assert.equal(names?.status, "red")
+    assert.match(names.detail, /Traefik does not listen on: b\.starci\.org -> 203\.0\.113\.10;/)
+    assert.doesNotMatch(names.detail, /a\.starci\.org/)
+    assert.equal(judged.find((finding) => finding.check === "edge.records")?.status, "warn")
+    assert.equal(judgeEdge(bound, ["0.0.0.0"], records).find((finding) => finding.check === "edge.names")?.status, "ok")
+    assert.equal(judgeEdge(bound, [], records)[0]?.status, "red")
+    assert.equal(judgeEdge(bound, ["203.0.113.20"], "no token").at(-1)?.status, "warn")
+})
+
+void test("the doctor probes Traefik's bindings on an edge server only, and judges them from its output", () => {
+    const edge = variant({ ingress: { mode: "edge", edgeAddress: "203.0.113.20" } })
+    assert.ok(doctorScript(policy, edge).includes(edgeBindScript()))
+    assert.ok(!doctorScript(policy, example).includes("edge.binds="))
+    assert.match(edgeBindScript(), /"443\/tcp"/)
+    const out = ["os=ubuntu", "edge.binds=203.0.113.20", "web_app traefik.http.routers.a-starci-org.rule=Host(`a.starci.org`)"].join("\n")
+    const findings = judgeDoctor(policy, edge, pins, out, new Map([["a.starci.org", ["203.0.113.20"]]]))
+    assert.equal(findings.find((finding) => finding.check === "edge.address")?.status, "ok")
+    assert.equal(findings.find((finding) => finding.check === "edge.names")?.status, "ok")
+    assert.equal(judgeDoctor(policy, example, pins, out, new Map()).find((finding) => finding.check.startsWith("edge.")), undefined)
 })
 
 void test("the Cloudflare seam sends the token as a bearer header only and refuses an API error without echoing it", async () => {
