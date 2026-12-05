@@ -63,6 +63,7 @@ may switch those gates off ([project/lint.md](../project/lint.md) PROJECT-LINT-4
 | R396 | an `<area>.<action>` operationId per REST operation | a | `rules/rest-contract.mts:63`; the document's presence is R23 |
 | R399 | each declared side tracks files | a | `rules/project-sides.mts:31` |
 | R436, PROJECT-BUSINESS-1 | each declared nivoos package holds its files, a root package that depends on the nivoos SDK is declared, and its `nivoos package check` passes | a | `rules/nivoos.mts` (`HFS_NIVOOS_PACKAGE_MISSING`, `HFS_NIVOOS_UNDECLARED`), `cache/nivoos-package-check.mts` (`HFS_NIVOOS_PACKAGE_CHECK`) |
+| R452, PROJECT-DOCS-1, PROJECT-DOCS-2, PROJECT-DOCS-3 | each declared docs site's folder, the files and packages of its stack, the `dev` and `build` scripts, a page folder per declared locale and every default-locale page in the other locale; a docs folder with a package.json is declared | a | `rules/docs-sites.mts` (`HFS_DOCS_SITE_MISSING`, `HFS_DOCS_SITE_FILE_MISSING`, `HFS_DOCS_SITE_STACK`, `HFS_DOCS_SITE_LOCALE_PARITY`, `HFS_DOCS_SITE_UNDECLARED`) |
 | R426, PROJECT-STACKS-14 | a store per stateful component; the seed door (`adapter.command`) of a store a seed-backup or a seed-standard set fills | a | `rules/data-stores.mts:89`, `rules/data-stores.mts:76` |
 | R429, PROJECT-STACKS-5 | each declared secret target | a | `rules/secret-targets.mts:34` |
 | R433, PROJECT-WORK-7 | the `conventions` concept and its row; one catalog row per concept | a | `rules/concepts-conventions.mts` (`HFS_CONCEPT_CONVENTIONS_MISSING`, `HFS_CONCEPT_UNCATALOGUED`) |

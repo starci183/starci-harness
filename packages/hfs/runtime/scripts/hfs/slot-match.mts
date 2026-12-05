@@ -138,8 +138,9 @@ function matchVariant(variant: Variant, p: string, only: ((slot: Slot) => boolea
   variant.names.forEach((name, i) => { bindings[name] = m[i + 2] as string; });
   if (variant.slot.appKind !== undefined && appKind.get(bindings.app as string) !== variant.slot.appKind) return null;
   if (bindings.app !== undefined && (variant.slot.exceptAppKinds ?? []).includes(appKind.get(bindings.app) as string)) return null;
-  // A slot that exists only for names a declaration lists (`declaredBy`, variable <package>) and one that leaves those names to it (`exceptDeclaredBy`, variable <name>).
-  if (variant.slot.declaredBy !== undefined && declared.get(variant.slot.declaredBy)?.has(bindings.package as string) !== true) return null;
+  // A slot that exists only for names a declaration lists (`declaredBy`, its one path variable: <package> of app.nivoos-package, <site> of app.docs-site)
+  // and one that leaves those names to it (`exceptDeclaredBy`, variable <name>).
+  if (variant.slot.declaredBy !== undefined && declared.get(variant.slot.declaredBy)?.has(bindings[variant.names[0] as string] as string) !== true) return null;
   if (bindings.name !== undefined && (variant.slot.exceptDeclaredBy ?? []).some((list) => declared.get(list)?.has(bindings.name as string) === true)) return null;
   const root = variant.dir ? (m[1] as string) : path.posix.dirname(m[1] as string);
   return { variant, slot: variant.slot, root: root === '.' ? '' : root, bindings };

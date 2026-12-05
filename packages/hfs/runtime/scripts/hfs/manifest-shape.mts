@@ -30,7 +30,7 @@ export interface Slot {
   appKind?: string;
   /** The app kinds whose `<app>` folders the slot does not own or require (an app of that kind has no instance of it). */
   exceptAppKinds?: string[];
-  /** The slot exists only for the names of this declared list (`nivoos`: sides.nivoos.packages) bound to its variable <package>; other names fall to the slot beside it. */
+  /** The slot exists only for the names of this declared list (`nivoos`: sides.nivoos.packages; `docs`: docs.sites) bound to the first variable of its path; other names fall to the slot beside it. */
   declaredBy?: string;
   /** The declared lists whose names (variable <name>) the slot leaves to a `declaredBy` slot. */
   exceptDeclaredBy?: string[];
@@ -346,6 +346,7 @@ const NAMED_SLOT_FIELDS: Array<[string, string]> = [['appKind', 'appKind must be
 function slotInstanceProblems(slot: Parsed, at: string): string[] {
   const bad = [];
   if (slot.declaredBy !== undefined && !NAME.test(String(slot.declaredBy))) bad.push(`${at}: declaredBy must be the name of a declared list`);
+  if (slot.declaredBy !== undefined && !/<[a-z][a-z0-9-]*>/u.test(String(slot.path))) bad.push(`${at}: a declaredBy slot names its instance by a path variable (the first <variable> of its path)`);
   if (slot.exceptDeclaredBy !== undefined && !(Array.isArray(slot.exceptDeclaredBy) && slot.exceptDeclaredBy.length > 0 && slot.exceptDeclaredBy.every((name: Parsed) => NAME.test(String(name))))) bad.push(`${at}: exceptDeclaredBy must be a non-empty list of declared list names`);
   if (slot.lintProfile !== undefined && !NAME.test(String(slot.lintProfile))) bad.push(`${at}: lintProfile must be a lint profile name`);
   if (slot.exceptAppKinds !== undefined && !(Array.isArray(slot.exceptAppKinds) && slot.exceptAppKinds.length > 0 && slot.exceptAppKinds.every((kind: Parsed) => NAME.test(String(kind))))) bad.push(`${at}: exceptAppKinds must be a non-empty list of app kind names`);

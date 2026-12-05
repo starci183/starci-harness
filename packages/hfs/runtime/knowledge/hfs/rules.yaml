@@ -249,7 +249,7 @@ rules:
       - {path: packages/hfs/src/hfs-package-manager-mixed.spec.mjs, codes: [HFS_PACKAGE_MANAGER_MIXED]}
   - id: R15
     code: "HFS_CANON_PIN_DRIFT"
-    law: "Canon packages and frameworks match `canon-pins.yaml`: exactly, or, for the Grammar family and the two canons, an exact version inside their same-minor `range` (@starci/hfs stays exact); a pre-release meets a range only when the range names one."
+    law: "Canon packages and frameworks the app's manifests declare (a docs site's own package.json aside, R452) match `canon-pins.yaml`: exactly, or, for the Grammar family and the two canons, an exact version inside their same-minor `range` (@starci/hfs stays exact); a pre-release meets a range only when the range names one."
     docs: [docs/hfs-legacy-tooling.md#canon-package-pins]
     templateNa: "Dependency versions are generated programmatically by pinnedSection and packageManifest in packages/hfs/scaffold/app.mjs rather than rendered from a managed dependency template."
     kinds: [check, codemod]
@@ -2031,7 +2031,7 @@ rules:
       - {path: packages/eslint/be/ambient-id.spec.mjs, codes: [BE_AMBIENT_ID]}
   - id: R143
     code: "HFS_MONO_WORKSPACES"
-    law: "Every app is a monorepo, even with one service: the app root package.json declares `workspaces` exactly `[\"fe/apps/*\", \"fe/packages/*\"]`, `packageManager` as `npm@<exact version>` and `turbo` in its devDependencies (at the canon pin), the app root holds the one `package-lock.json` and the managed `turbo.json` (app.task-graph: build, dev, lint and typecheck, build depending on `^build` with cached `.next` and `dist` outputs)."
+    law: "Every app is a monorepo, even with one service: the app root package.json declares `workspaces` exactly `[\"fe/apps/*\", \"fe/packages/*\"]`, `packageManager` as `npm@<exact version>` and `turbo` in its devDependencies (at the canon pin), the app root holds the one `package-lock.json` of the workspace (a docs site outside it keeps its own, R452) and the managed `turbo.json` (app.task-graph: build, dev, lint and typecheck, build depending on `^build` with cached `.next` and `dist` outputs)."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_MONO_WORKSPACES"]
@@ -5740,3 +5740,18 @@ rules:
       - packages/hfs/src/sops-recipients.spec.mjs
     witness:
       - {path: packages/hfs/src/sops-recipients.spec.mjs}
+  - id: R452
+    code: "HFS_DOCS_SITE_UNDECLARED"
+    law: "The developer documentation sites an app declares (hfs.json `docs.sites`, each `{ name, stack, locales, defaultLocale }`: a kebab-case folder `docs/<name>/` of the app root once, `stack` nextra or docusaurus, `locales` exactly vi and en, `defaultLocale` vi; slot `app.docs-site`, its build output `app.docs-site-build`) agree with its tree, each way: a folder `docs/<x>/` that tracks a package.json is declared (HFS_DOCS_SITE_UNDECLARED) and a declared site tracks files (HFS_DOCS_SITE_MISSING); the site's package.json declares its stack's packages (nextra: next, nextra and nextra-theme-docs; docusaurus: @docusaurus/core), none of the other stack's, and the `dev` and `build` scripts (HFS_DOCS_SITE_STACK); it tracks the files its stack needs, `package.json` and `package-lock.json` with, for nextra, `next.config.mjs` and `app/layout.(jsx|tsx)` (or `app/[lang]/layout.(jsx|tsx)`) and, for docusaurus, `docusaurus.config.(js|ts)`, and a page folder holding files for every declared locale: nextra `content/<locale>/`, docusaurus `docs/` for the default locale and `i18n/<locale>/docusaurus-plugin-content-docs/current/` for the other (HFS_DOCS_SITE_FILE_MISSING); every page (`.md`, `.mdx`) of the default locale has its counterpart at the same relative path in the other locale and that locale holds no other page (HFS_DOCS_SITE_LOCALE_PARITY); and no site holds `CLAUDE.md`, `AGENTS.md` or `.claude/`, tracked or not, nor tracks build output (`node_modules/`, `.next/`, `out/`, `build/`, `.docusaurus/`) (HFS_DOCS_SITE_FORBIDDEN). A site is its own npm project outside the workspace: R14 and R15 do not read its package.json."
+    kinds: [check]
+    gates: [settle, land, ci]
+    failureCodes: ["HFS_DOCS_SITE_UNDECLARED", "HFS_DOCS_SITE_MISSING", "HFS_DOCS_SITE_STACK", "HFS_DOCS_SITE_FILE_MISSING", "HFS_DOCS_SITE_LOCALE_PARITY", "HFS_DOCS_SITE_FORBIDDEN"]
+    enforcers:
+      - {kind: hfs, id: docs-sites, at: runtime/scripts/hfs/rules/docs-sites.mjs}
+    templateNa: "A new app declares no docs site; the rule guards the declaration and the tree once it does."
+    docs:
+      - contexts/project/docs.md#project-docs-1-an-app-declares-each-docs-site-in-hfsjson-and-keeps-it-under-docs
+    proves:
+      - packages/hfs/src/docs-sites.spec.mjs
+    witness:
+      - {path: packages/hfs/src/docs-sites.spec.mjs}

@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.30 - 2026-12-05
+
+- Added (h-docs-sites, `runtime/scripts/hfs/docs-sites.mts`, `rules/docs-sites.mts`, R452, contexts/project/docs.md PROJECT-DOCS-1..6): an app declares its developer documentation sites in hfs.json, `"docs": { "sites": [{ "name", "stack": "nextra" | "docusaurus", "locales": ["vi", "en"], "defaultLocale": "vi" }] }`, each at `docs/<site>/` (slot `app.docs-site`, declared by `docs`; build output `app.docs-site-build`, ignored). `starci app check` reports HFS_DOCS_SITE_UNDECLARED (a `docs/<x>/package.json` no entry names), HFS_DOCS_SITE_MISSING (a declared site with no tracked file), HFS_DOCS_SITE_STACK (the stack's packages, the other stack's, the `dev` and `build` scripts), HFS_DOCS_SITE_FILE_MISSING (the files of the stack and a page folder per locale), HFS_DOCS_SITE_LOCALE_PARITY (every `vi` page has its `en` counterpart and none extra) and HFS_DOCS_SITE_FORBIDDEN (CLAUDE.md, AGENTS.md or .claude/ in a site, tracked build output). A site's package.json is outside R14 and R15. `starci app sync` renders the `.gitignore` lines of each site's build output and a `.prettierignore` line per site. A `declaredBy` slot binds its declared names to the first variable of its path. An app without `docs` is unchanged.
+- App follow-up: an app that adds a site declares it under `docs.sites` and runs `starci app sync --execute` for the ignore lines.
+
 ## 6.17.29 - 2026-12-03
 
 - Changed (`screen-yaml.mts`, owner 2026-12-02 one control size): the screen checklist asks for 40px controls everywhere, with no "sm control" exception.
