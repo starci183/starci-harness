@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { APP_SCOPE } from './slots.mjs';
+import { siteOfPath } from './docs-sites.mjs';
 import type { CanonPin, CanonPins } from './canon-pins.mjs';
 import { pinMiss } from '../lib/pin-range.mjs';
 import { lockEntries, lockPackageName, resolvedOnThisMachine } from '../../../cache/fingerprint.mjs';
@@ -39,10 +40,11 @@ function pinFileFindings(repoRoot: string, file: string, profile: string, pins: 
   return findings;
 }
 
+/** The canon-pin findings of every package.json the app tracks, a docs site's aside (docs/<site>/, R452): a site is its own npm project, with its own lockfile and versions. */
 export function pinFindings({ repoRoot, files, profile, pins, only }: { repoRoot: string; files: string[]; profile: string; pins: CanonPins; only?: Set<string> | null }): PinFinding[] {
   const findings: PinFinding[] = [];
   const local = lockedHere(repoRoot);
-  for (const file of files.filter((f) => (f === 'package.json' || f.endsWith('/package.json')) && (!only || only.has(f)))) {
+  for (const file of files.filter((f) => (f === 'package.json' || (f.endsWith('/package.json') && (profile !== APP_SCOPE || siteOfPath(f) === null))) && (!only || only.has(f)))) {
     findings.push(...pinFileFindings(repoRoot, file, profile, pins, local));
   }
   return findings;

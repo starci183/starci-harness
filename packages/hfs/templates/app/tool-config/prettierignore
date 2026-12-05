@@ -13,3 +13,4 @@ contracts/
 **/i18n/messages/**
 {{nivoosSeedIgnore}}
 {{desktopIgnore}}
+{{docsIgnore}}

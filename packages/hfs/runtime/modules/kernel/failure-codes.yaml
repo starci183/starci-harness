@@ -6059,6 +6059,66 @@ HFS_NIVOOS_SPEC_MISSING:
   nextStep_vi: "Viết spec cạnh tệp được nêu (cell: <tên>.cell.spec.ts, flow: <tên>.flow.spec.ts) rồi chạy lại starci app check."
   owner: op-retry
   kind: check-finding
+HFS_DOCS_SITE_UNDECLARED:
+  title: "A docs site folder is not declared"
+  title_vi: "Thư mục trang tài liệu chưa được khai báo"
+  meaning_vi: "Thư mục docs/<tên>/ ở gốc ứng dụng có package.json, tức là một trang tài liệu cho lập trình viên, nhưng hfs.json không liệt kê nó trong docs.sites."
+  causes_vi:
+    - "Vi phạm R452: mọi trang tài liệu ở docs/<tên>/ được khai báo trong docs.sites của hfs.json (PROJECT-DOCS-1)."
+    - "Trang mới được tạo hoặc đổi tên thư mục mà hfs.json chưa cập nhật."
+  nextStep_vi: "Thêm { \"name\": \"<tên>\", \"stack\": \"nextra\" | \"docusaurus\", \"locales\": [\"vi\", \"en\"], \"defaultLocale\": \"vi\" } vào docs.sites, hoặc chuyển thư mục đi."
+  owner: op-retry
+  kind: check-finding
+HFS_DOCS_SITE_MISSING:
+  title: "A declared docs site has no folder"
+  title_vi: "Trang tài liệu đã khai báo không có thư mục"
+  meaning_vi: "hfs.json khai báo một trang trong docs.sites nhưng docs/<tên>/ không có tệp nào được git theo dõi."
+  causes_vi:
+    - "Vi phạm R452: trang đã khai báo phải có thư mục docs/<tên>/ (PROJECT-DOCS-1)."
+    - "Trang chưa được commit, hoặc tên trong khai báo khác tên thư mục."
+  nextStep_vi: "Commit trang vào docs/<tên>/, hoặc xoá mục đó khỏi docs.sites."
+  owner: op-retry
+  kind: check-finding
+HFS_DOCS_SITE_STACK:
+  title: "A docs site's package.json does not match its stack"
+  title_vi: "package.json của trang tài liệu không khớp stack"
+  meaning_vi: "Trang nextra phải khai báo next, nextra và nextra-theme-docs, không có @docusaurus/core; trang docusaurus phải khai báo @docusaurus/core, không có nextra; mọi trang có script dev và build."
+  causes_vi:
+    - "Vi phạm R452: mỗi trang dùng đúng một stack đã khai báo trong docs.sites (PROJECT-DOCS-2, PROJECT-DOCS-4)."
+    - "Đổi stack mà chưa đổi khai báo, hoặc package.json thiếu script dev/build."
+  nextStep_vi: "Sửa dependencies và scripts của package.json trang, hoặc đổi docs.sites[].stack cho đúng."
+  owner: op-retry
+  kind: check-finding
+HFS_DOCS_SITE_FILE_MISSING:
+  title: "A docs site lacks a file its stack needs"
+  title_vi: "Trang tài liệu thiếu tệp stack cần"
+  meaning_vi: "Trang nextra cần package.json, package-lock.json, next.config.mjs, app/layout.(jsx|tsx) và content/<ngôn ngữ>/; trang docusaurus cần package.json, package-lock.json, docusaurus.config.(js|ts), docs/ cho ngôn ngữ mặc định và i18n/<ngôn ngữ>/docusaurus-plugin-content-docs/current/ cho ngôn ngữ còn lại."
+  causes_vi:
+    - "Vi phạm R452: trang có đủ tệp của stack và thư mục trang cho mọi ngôn ngữ đã khai báo (PROJECT-DOCS-2, PROJECT-DOCS-3)."
+    - "Tệp chưa được commit, hoặc nằm sai đường dẫn."
+  nextStep_vi: "Thêm tệp hoặc thư mục được nêu rồi chạy lại starci app check."
+  owner: op-retry
+  kind: check-finding
+HFS_DOCS_SITE_LOCALE_PARITY:
+  title: "A docs page lacks its counterpart in another locale"
+  title_vi: "Trang tài liệu thiếu bản ở ngôn ngữ kia"
+  meaning_vi: "Mỗi trang (.md, .mdx) của ngôn ngữ mặc định vi phải có bản cùng đường dẫn tương đối ở en, và en không có trang nào mà vi không có."
+  causes_vi:
+    - "Vi phạm R452: mọi trang có ở cả hai ngôn ngữ (PROJECT-DOCS-3)."
+    - "Trang mới chỉ viết một ngôn ngữ, hoặc đổi tên ở một bên."
+  nextStep_vi: "Viết bản còn thiếu ở đúng đường dẫn được nêu, hoặc xoá trang thừa."
+  owner: op-retry
+  kind: check-finding
+HFS_DOCS_SITE_FORBIDDEN:
+  title: "A docs site holds a harness context or tracked build output"
+  title_vi: "Trang tài liệu chứa ngữ cảnh harness hoặc kết quả build"
+  meaning_vi: "Trang không có CLAUDE.md, AGENTS.md hay .claude/ riêng (ngữ cảnh harness của kho là ngữ cảnh duy nhất) và không commit kết quả build (node_modules/, .next/, out/, build/, .docusaurus/)."
+  causes_vi:
+    - "Vi phạm R452: trang tài liệu không mang ngữ cảnh agent riêng và không theo dõi kết quả build (PROJECT-DOCS-6)."
+    - "Công cụ khởi tạo trang tạo sẵn tệp agent, hoặc thư mục build lỡ bị commit."
+  nextStep_vi: "Xoá tệp ngữ cảnh; với kết quả build, chạy git rm -r --cached rồi để dòng .gitignore do starci app sync quản lý bỏ qua nó."
+  owner: op-retry
+  kind: check-finding
 HFS_NIVOOS_PACKAGE_CHECK:
   title: "The nivoos package check failed"
   title_vi: "Bước kiểm tra gói nivoos không đạt"

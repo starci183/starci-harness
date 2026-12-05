@@ -1,12 +1,14 @@
 // deps.mts - HFS_DEP_VERSION_SKEW (R14): one version per dependency in the workspace.
 //   - the root and every workspace package.json declare a dependency at one spec (a `file:`, `link:` or `workspace:` spec is
-//     a workspace link, not a version);
+//     a workspace link, not a version); a docs site's package.json (docs/<site>/, R452) is none of them: the site is its own npm
+//     project with its own lockfile, outside the workspace;
 //   - a dependency the root `overrides` pins to a version (a string that is not a `$name` reference) is declared at that version everywhere
 //     it is declared: an override the manifests disagree with is a second version in disguise;
 //   - the lockfile (package-lock.json, read, never installed) holds no nested copy of a dependency the workspace declares:
 //     `node_modules/<a>/node_modules/<name>` or `apps/<app>/node_modules/<name>` next to the hoisted `node_modules/<name>`. A
 //     bundled copy (`inBundle`: it ships inside its parent's tarball, its bundleDependencies) is not one: no range, override or
 //     dedupe of the workspace can move it, so it is the parent's, not a second copy the workspace keeps.
+import { siteOfPath } from '../docs-sites.mjs';
 import { found, readJson } from './read.mjs';
 import type { Finding, Parsed } from './rule-types.mjs';
 
@@ -16,8 +18,8 @@ const LINK = /^(?:file|link|workspace|portal):/;
 const NESTED = /(?:^|\/)node_modules\/((?:@[^/]+\/)?[^/]+)$/;
 const HOISTED = /^node_modules\/((?:@[^/]+\/)?[^/]+)$/;
 
-/** Every package.json a repository tracks: the root and each workspace's. */
-const manifestsOf = (files: string[]) => files.filter((file: string) => file === 'package.json' || (file.endsWith('/package.json') && !file.includes('node_modules/')));
+/** Every package.json a repository tracks: the root and each workspace's. A docs site (docs/<site>/, R452) is its own npm project outside the workspace, with its own lockfile, so its manifest is not one of them. */
+const manifestsOf = (files: string[]) => files.filter((file: string) => file === 'package.json' || (file.endsWith('/package.json') && !file.includes('node_modules/') && siteOfPath(file) === null));
 
 function recordDependencySpec(specs: Parsed, file: string, name: string, spec: Parsed) {
   if (typeof spec !== 'string' || LINK.test(spec)) return;

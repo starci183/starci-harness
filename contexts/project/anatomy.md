@@ -90,6 +90,7 @@ Change a slot, a rule or a pattern's front matter, then regenerate in the same c
 - `packages/`
   - `<name>/` — **app.packages** optional · R25 (eslint-be `dead-exports`; eslint-fe `dead-exports`)
   - `<package>/` — **app.nivoos-package** optional · R436 (hfs `nivoos` `nivoos-package-check`)
+- `docs/<site>/` — **app.docs-site** optional · R452 (hfs `docs-sites`)
 - `desktop/`
   - `{frontend/index.html,src-tauri/Cargo.toml,src-tauri/build.rs,src-tauri/tauri.conf.json,src-tauri/src/main.rs,src-tauri/src/lib.rs}` — **app.desktop-config** optional · R05 (hfs `managed-file-drift`)
   - `src-tauri/{icons/**,capabilities/*.json,Cargo.lock}` — **app.desktop** optional
@@ -113,7 +114,7 @@ Change a slot, a rule or a pattern's front matter, then regenerate in the same c
   - `bootstrap.sql` — **app.db.bootstrap** required · R05 (hfs `managed-file-drift`)
 - `statics/` — **app.statics** optional · R438 (hfs `statics-shape`)
 
-Git-ignored: `app.gallery-shots`, `app.desktop-build`, `app.build-output`.
+Git-ignored: `app.gallery-shots`, `app.docs-site-build`, `app.desktop-build`, `app.build-output`.
 Refused (forbidden or external): `app.tool-config-local`, `app.ci-e2e`, `app.ci-db`, `app.tool-cache`, `app.agent-output`, `app.worktrees`, `app.plaintext-env`.
 
 ### be/

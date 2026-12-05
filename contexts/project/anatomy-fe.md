@@ -51,6 +51,7 @@ lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`
 - `packages/`
   - `<name>/` — **app.packages** optional · R25
   - `<package>/` — **app.nivoos-package** optional · R436
+- `docs/<site>/` — **app.docs-site** optional · R452
 - `desktop/`
   - `{frontend/index.html,src-tauri/Cargo.toml,src-tauri/build.rs,src-tauri/tauri.conf.json,src-tauri/src/main.rs,src-tauri/src/lib.rs}` — **app.desktop-config** optional · R05
   - `src-tauri/{icons/**,capabilities/*.json,Cargo.lock}` — **app.desktop** optional
@@ -74,7 +75,7 @@ lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`
   - `bootstrap.sql` — **app.db.bootstrap** required · R05
 - `statics/` — **app.statics** optional · R438
 
-Git-ignored: `app.gallery-shots`, `app.desktop-build`, `app.build-output`.
+Git-ignored: `app.gallery-shots`, `app.docs-site-build`, `app.desktop-build`, `app.build-output`.
 Refused (forbidden or external): `app.tool-config-local`, `app.ci-e2e`, `app.ci-db`, `app.tool-cache`, `app.agent-output`, `app.worktrees`, `app.plaintext-env`.
 
 ### fe/

@@ -7,7 +7,7 @@
 # catalog READ this file through scripts/hfs/slots.mts; none of them hardcodes a path.
 # Shape: modules/schemas/hfs-slots.schema.yaml. The repository side is hfs.json: modules/schemas/hfs-repo.schema.yaml.
 schema: starci/hfs-slots@3
-version: 3.42.0
+version: 3.43.0
 
 versioning:
   # MAJOR.MINOR.PATCH of this manifest. A repository pins only the MAJOR in hfs.json ("hfs": 3).
@@ -917,6 +917,30 @@ slots:
     requires: [package.json, tsconfig.json]
     tests: none
     rules: [HFS_NIVOOS_PACKAGE_MISSING, HFS_NIVOOS_UNDECLARED, HFS_NIVOOS_PACKAGE_CHECK, HFS_NIVOOS_SPEC_MISSING]
+  - id: app.docs-site
+    since: 6.17.30
+    profiles: [app]
+    # A developer documentation site the project declares under hfs.json `docs.sites` (contexts/project/docs.md PROJECT-DOCS-1..6, R452): its own npm project
+    # at docs/<site>/, outside the root workspaces, built with Nextra 4 or Docusaurus 3 and written in the two locales. Its files, packages, locale parity and
+    # the harness context it never holds are R452's (rules/docs-sites.mts); a folder of docs/ with a package.json that no entry declares is HFS_DOCS_SITE_UNDECLARED.
+    path: "docs/<site>/"
+    declaredBy: docs
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    rules: [HFS_DOCS_SITE_UNDECLARED, HFS_DOCS_SITE_MISSING, HFS_DOCS_SITE_STACK, HFS_DOCS_SITE_FILE_MISSING, HFS_DOCS_SITE_LOCALE_PARITY, HFS_DOCS_SITE_FORBIDDEN]
+  - id: app.docs-site-build
+    since: 6.17.30
+    profiles: [app]
+    # What a declared site's build writes (Nextra: .next/, out/, public/_pagefind/; Docusaurus: build/, .docusaurus/): never tracked, ignored by the managed
+    # .gitignore lines `starci app sync` renders from docs.sites (sync/docs-sites.mts), and the site's own node_modules/ (the base ignore list's).
+    path: "docs/<site>/{node_modules/,.next/,out/,public/_pagefind/,build/,.docusaurus/}"
+    declaredBy: docs
+    presence: optional
+    tracked: ignored
+    tier: none
+    tests: none
   - id: app.desktop-config
     since: 6.14.0
     profiles: [app]

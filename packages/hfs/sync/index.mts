@@ -35,6 +35,7 @@ import type { Slot, SlotManifest } from '../runtime/scripts/hfs/manifest-shape.m
 import { declaredSlotEnabled } from '../runtime/scripts/hfs/declaration-slots.mjs';
 import { DESKTOP_SIDE } from '../runtime/scripts/hfs/desktop-side.mjs';
 import { desktopVariables } from './desktop.mjs';
+import { docsVariables } from './docs-sites.mjs';
 import { feAppPackageName } from '../runtime/scripts/hfs/rules/monorepo.mjs';
 import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { declaredDefaultLocale, galleryAllowedHosts, galleryParams, galleryPort, galleryTexts } from '../runtime/scripts/hfs/gallery.mjs';
@@ -722,6 +723,8 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     nivoosSeedIgnore: scope === APP_SCOPE ? nivoosSeedIgnore(app).join(LINE) : '',
     // The desktop app (hfs.json sides.desktop): the Tauri config, the shell's Rust, the release matrix and the ignore lines; all empty without it.
     ...desktopVariables(app, HEADER(scope)),
+    // The docs sites (hfs.json docs.sites): the ignore lines of what each site's build writes, and each site kept out of the formatter; empty without one.
+    ...(scope === APP_SCOPE ? docsVariables(app) : { docsGitignore: '', docsIgnore: '' }),
     sonarSources: [...(withBe ? ['be/apps', 'be/src'] : []), ...(withFe ? ['fe/apps'] : []), ...(packages ? ['fe/packages'] : []), ...moduleDirs.map(dir => `${dir}/src`)].join(','),
     lcovReport: LCOV_REPORT,
     cpdExclusions: SONAR_CPD_EXCLUSIONS.join(','),
