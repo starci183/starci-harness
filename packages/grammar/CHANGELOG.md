@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.58 - 2026-12-07
+
+- Changed (`straightenSteps`, owner 2026-12-07: "nếu L cắt qua node thì dời node đó sang cột mới"): a road with no one-bend drawing (its L would cross another step or a jump's room) moves its target to a new column on the right, past every step and jump room across the rows from its highest source to its own bottom, 64 clear; the move stands only when it draws more roads and every road in or out of the moved step is drawn; `FlowLayout.positions` gives the new place. A step in a container or with jumps beside it keeps its place.
+- Fixed: a step's left or right port takes one road, in or out (a road out of a step's left no longer runs on the line of a road into it there).
+
 ## 0.64.57 - 2026-12-07
 
 - Changed (step graph status chip, owner 2026-12-07: "chip ở giữa trên mỗi thẻ"): `.starci-step-state` stands CENTRED on the top-mid of every step (card, diamond vertex, hexagon, pill, loop node); the switch and if offsets are gone. The chip carries `data-state`; a `notRun` chip is dashed and muted ("Chưa chạy"). The chip stays optional: a step with no status draws none.
