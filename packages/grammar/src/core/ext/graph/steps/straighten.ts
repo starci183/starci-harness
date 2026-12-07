@@ -82,12 +82,18 @@ export const straightenSteps = (nodes: readonly SizedNode[], links: readonly Lin
     const rects = new Map(nodes.flatMap((node) => (containers.has(node.id) ? [] : [[node.id, rectOf(node.id)] as const])).filter((entry): entry is readonly [string, Rect] => entry[1] !== undefined))
     const rooms: readonly Rect[] = Object.values(layout.asides ?? {})
     /** Is the route clear of every step but its own two, and of every jump room; and does it never run back into its own two? */
+    /** The drawn part of a step (`SizedNode.body`, an end's ring), canvas frame: where a road meets its left or right side. Left out, its box. */
+    const bodyOf = (id: string, rect: Rect): Rect => {
+        const body = byId.get(id)?.body
+        return body === undefined ? rect : { x: rect.x + body.x, y: rect.y + body.y, width: body.width, height: body.height }
+    }
     const clear = (points: readonly Point[], source: string, target: string): boolean => {
         for (let index = 1; index < points.length; index++) {
             const a = points[index - 1]
             const b = points[index]
             if (a === undefined || b === undefined) return false
-            for (const [id, rect] of rects) if (crosses(a, b, rect, id === source || id === target ? 0 : CLEAR)) return false
+            // A road's own ends count by their drawn body (an end's ring), so a road may run into the ring across its caption's empty width.
+            for (const [id, rect] of rects) if (crosses(a, b, id === source || id === target ? bodyOf(id, rect) : rect, id === source || id === target ? 0 : CLEAR)) return false
             for (const room of rooms) if (crosses(a, b, room, 0)) return false
         }
         return true
@@ -108,9 +114,11 @@ export const straightenSteps = (nodes: readonly SizedNode[], links: readonly Lin
     }
     const middle = (rect: Rect): number => Math.round(rect.y + rect.height / 2)
     /** The one-bend candidates of one road into one step, best first. */
-    const candidates = (link: LinkEnds, source: Rect, target: Rect): readonly Candidate[] => {
-        const exit = exitOf(link, source)
-        const top = topOf(link, target)
+    const candidates = (link: LinkEnds, sourceBox: Rect, targetBox: Rect): readonly Candidate[] => {
+        const exit = exitOf(link, sourceBox)
+        const source = bodyOf(link.source, sourceBox)
+        const target = bodyOf(link.target, targetBox)
+        const top = topOf(link, targetBox)
         const [x, y] = exit.at
         const dx = top[0] - x
         const found: Candidate[] = []
@@ -269,6 +277,20 @@ export const straightenSteps = (nodes: readonly SizedNode[], links: readonly Lin
         const before = route.points.at(-2)
         if (last === undefined || before === undefined || last[1] !== Math.round(rect.y) || before[0] !== last[0] || before[1] >= last[1]) continue
         routes[id] = { ...route, points: [...route.points.slice(0, -1), [last[0], last[1] - rise] as const] }
+    }
+    // A road that keeps ELK's route and runs sideways into a step with a narrower body (an end's ring) runs on to the body's side: ELK ends it on the
+    // box's edge, out in the caption's empty width.
+    for (const { id, link } of named) {
+        const route = routes[id]
+        const rect = rects.get(link.target)
+        if (done.has(id) || route === undefined || route.end === "join" || rect === undefined || byId.get(link.target)?.body === undefined) continue
+        const body = bodyOf(link.target, rect)
+        const last = route.points.at(-1)
+        const before = route.points.at(-2)
+        if (last === undefined || before === undefined || before[1] !== last[1] || last[1] < body.y || last[1] > body.y + body.height) continue
+        const edge = before[0] < last[0] ? body.x : before[0] > last[0] ? body.x + body.width : undefined
+        if (edge === undefined) continue
+        routes[id] = { ...route, points: [...route.points.slice(0, -1), [Math.round(edge), last[1]] as const] }
     }
     const positions = { ...layout.positions }
     for (const id of moved) {
