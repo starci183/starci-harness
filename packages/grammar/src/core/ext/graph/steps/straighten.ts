@@ -21,6 +21,8 @@ type Point = readonly [number, number]
 const CLEAR = 8
 /** How far above the in-arrow's tip the branches of a trunk meet it. */
 const TRUNK = 28
+/** The gap a step moved to a new column keeps from the steps it passes. */
+const COLUMN = 64
 /** How near two x's count as one column (ELK rounds to whole pixels). */
 const SNAP = 2
 
@@ -58,7 +60,8 @@ interface Candidate {
  *   the target's side facing it;
  * - several roads into one step take its top, left and right (one each), else meet in one trunk: each bends once into the trunk a little above the step,
  *   and the trunk runs straight into its top with the one arrow (the others end `join`).
- * A route that would cross another step or a jump's room, or a port already taken, is not drawn that way: the road keeps the route ELK gave it. A road in or
+ * A route that would cross another step or a jump's room, or a port already taken, is not drawn that way: its target moves to a new column on the right when
+ * that draws more roads (below), else the road keeps the route ELK gave it. A road in or
  * out of a container keeps ELK's route too. The words of a redrawn road lose ELK's place (`StepWire` puts them on the route itself). Pure.
  */
 export const straightenSteps = (nodes: readonly SizedNode[], links: readonly LinkEnds[], layout: FlowLayout): FlowLayout => {
@@ -131,23 +134,26 @@ export const straightenSteps = (nodes: readonly SizedNode[], links: readonly Lin
         if (top[1] > side[1] && !lone) found.push(sideways)
         return found
     }
-    const routes: Record<string, Route> = { ...layout.routes }
-    /** The ports a redrawn road has taken: `<node>:<side>:out|in`. A step's bottom may send several roads; every other port takes one. */
-    const taken = new Set<string>()
-    const free = (source: string, target: string, candidate: Candidate): boolean =>
-        (candidate.out === "SOUTH" || !taken.has(`${source}:${candidate.out}:out`)) && (candidate.in === "NORTH" || !taken.has(`${target}:${candidate.in}:in`))
-    const take = (source: string, target: string, candidate: Candidate): void => {
-        taken.add(`${source}:${candidate.out}:out`)
-        taken.add(`${target}:${candidate.in}:in`)
-    }
     const named = links.map((link, index) => ({ id: link.id ?? `e${String(index)}`, link }))
     // The roads by the step and in-port they enter, in the model's order.
     const groups = new Map<string, { id: string; link: LinkEnds }[]>()
     for (const item of named) {
         const { link } = item
-        if (link.source === link.target || containers.has(link.source) || containers.has(link.target) || routes[item.id] === undefined) continue
+        if (link.source === link.target || containers.has(link.source) || containers.has(link.target) || layout.routes[item.id] === undefined) continue
         const key = `${link.target}\u0000${link.targetPort ?? ""}`
         groups.set(key, [...(groups.get(key) ?? []), item])
+    }
+    /** One drawing of every road with the steps where `rects` has them: the routes, and the roads drawn again (the others keep ELK's route). */
+    const route = (): { readonly routes: Record<string, Route>; readonly done: ReadonlySet<string> } => {
+    const routes: Record<string, Route> = { ...layout.routes }
+    /** The side ports a redrawn road has taken: `<node>:<side>`. A step's bottom may send several roads and its top take several; a left or right port takes one. */
+    const taken = new Set<string>()
+    // A side port is one road's, in or out: a road out of a step's left never runs on the line of a road into it there.
+    const free = (source: string, target: string, candidate: Candidate): boolean =>
+        (candidate.out === "SOUTH" || !taken.has(`${source}:${candidate.out}`)) && (candidate.in === "NORTH" || !taken.has(`${target}:${candidate.in}`))
+    const take = (source: string, target: string, candidate: Candidate): void => {
+        if (candidate.out !== "SOUTH") taken.add(`${source}:${candidate.out}`)
+        if (candidate.in !== "NORTH") taken.add(`${target}:${candidate.in}`)
     }
     /** The roads drawn again here (their in-arrow already on the chip's top). */
     const done = new Set<string>()
@@ -193,8 +199,8 @@ export const straightenSteps = (nodes: readonly SizedNode[], links: readonly Lin
         for (const [id, pick] of picked) {
             const link = group.find((item) => item.id === id)?.link
             if (link === undefined) continue
-            if (pick.out !== "SOUTH") taken.delete(`${link.source}:${pick.out}:out`)
-            taken.delete(`${link.target}:${pick.in}:in`)
+            if (pick.out !== "SOUTH") taken.delete(`${link.source}:${pick.out}`)
+            if (pick.in !== "NORTH") taken.delete(`${link.target}:${pick.in}`)
         }
         if (group.length === 1) continue
         const top = topOf(first.link, target)
@@ -222,6 +228,37 @@ export const straightenSteps = (nodes: readonly SizedNode[], links: readonly Lin
             done.add(branch.id)
         }
     }
+    return { routes, done }
+    }
+    // A road with no one-bend drawing moves its target to a new column (owner 2026-12-07: "nếu L cắt qua node thì dời node đó sang cột mới"): right of every
+    // step and jump room across the rows from the highest of its sources down to its own bottom. The move stands only when it leaves fewer roads undrawn and
+    // every road in or out of the moved step drawn (an ELK route of the old place would no longer meet it). A step in a container or with jumps beside it
+    // keeps its place.
+    const grouped = new Set([...groups.values()].flat().map((item) => item.id))
+    const undrawn = (done: ReadonlySet<string>): number => [...grouped].filter((id) => !done.has(id)).length
+    let laid = route()
+    const tried = new Set<string>()
+    const moved = new Set<string>()
+    for (;;) {
+        const target = named.find(({ id, link }) => grouped.has(id) && !laid.done.has(id) && !tried.has(link.target) && parents.get(link.target) === undefined && layout.asides?.[link.target] === undefined)?.link.target
+        if (target === undefined) break
+        tried.add(target)
+        const before = rects.get(target)
+        if (before === undefined) continue
+        const sources = named.flatMap(({ link }) => (link.target === target ? [rects.get(link.source)] : [])).filter((rect): rect is Rect => rect !== undefined)
+        const high = Math.min(before.y, ...sources.map((rect) => rect.y))
+        const low = before.y + before.height
+        const across = [...[...rects].filter(([id]) => id !== target).map(([, rect]) => rect), ...rooms].filter((rect) => rect.y < low && rect.y + rect.height > high)
+        const right = Math.max(...across.map((rect) => rect.x + rect.width), ...sources.map((rect) => rect.x + rect.width))
+        rects.set(target, { ...before, x: Math.round(right + COLUMN) })
+        const next = route()
+        const touching = named.filter(({ id, link }) => grouped.has(id) && (link.source === target || link.target === target))
+        if (undrawn(next.done) < undrawn(laid.done) && touching.every(({ id }) => next.done.has(id))) {
+            laid = next
+            moved.add(target)
+        } else rects.set(target, before)
+    }
+    const { routes, done } = laid
     // A road that keeps ELK's route and runs down into a step's top ends on the chip's top too.
     for (const { id, link } of named) {
         const route = routes[id]
@@ -233,5 +270,10 @@ export const straightenSteps = (nodes: readonly SizedNode[], links: readonly Lin
         if (last === undefined || before === undefined || last[1] !== Math.round(rect.y) || before[0] !== last[0] || before[1] >= last[1]) continue
         routes[id] = { ...route, points: [...route.points.slice(0, -1), [last[0], last[1] - rise] as const] }
     }
-    return { ...layout, routes }
+    const positions = { ...layout.positions }
+    for (const id of moved) {
+        const rect = rects.get(id)
+        if (rect !== undefined) positions[id] = { x: rect.x, y: rect.y }
+    }
+    return { ...layout, positions, routes }
 }
