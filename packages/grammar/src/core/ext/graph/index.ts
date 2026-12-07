@@ -40,6 +40,7 @@ export { CornerUpLeft, TRIGGER_KIND_ICONS, type TriggerKind } from "./steps/glyp
 export { ROUND_STRIP_MAX, RoundStrip, roundStripItems, type LoopRound, type RoundStripProps, type RoundStripWords } from "./steps/RoundStrip.js"
 export { stepStateTone, type StepRunStatus, type StepSetupSlots } from "./steps/state.js"
 export { STEP_CHIP_RISE, straightenSteps } from "./steps/straighten.js"
+export { schemeOf, useGraphScheme, type GraphScheme } from "./shared/scheme.js"
 export { LAYERED_SPACING, LAYERED_STEP_SPACING, findOverlaps, layoutLayered, type Overlap, type OverlapKind } from "./layered.js"
 export { SchemaMap, type SchemaMapProps } from "./SchemaMap.js"
 export { FlowLegend, type FlowLegendProps } from "./shared/legend.js"

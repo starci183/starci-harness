@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.59 - 2026-12-07
+
+- Added (graph dark mode, owner 2026-12-07: "graph cũng tuân thủ dark mode nhé, update grammar để sync vào app.nivo"): `useGraphScheme`, `schemeOf` and `GraphScheme` are exported from `@starci/grammar/core/ext/graph`. An app that draws its own xyflow canvas passes `colorMode={useGraphScheme(frameRef)}`: xyflow names its root `light` by default, and that class is a theme scope that resets every token under it to the light theme, so a step graph on a dark page drew light cards, a flat grey "not run" step and light-on-light pills and edge words.
+
 ## 0.64.58 - 2026-12-07
 
 - Changed (`straightenSteps`, owner 2026-12-07: "nếu L cắt qua node thì dời node đó sang cột mới"): a road with no one-bend drawing (its L would cross another step or a jump's room) moves its target to a new column on the right, past every step and jump room across the rows from its highest source to its own bottom, 64 clear; the move stands only when it draws more roads and every road in or out of the moved step is drawn; `FlowLayout.positions` gives the new place. A step in a container or with jumps beside it keeps its place.
