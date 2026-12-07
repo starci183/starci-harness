@@ -56,6 +56,12 @@ export interface SizedNode {
      * so its arrow touches the chip (`layoutSteps`). Left out, 0.
      */
     readonly rise?: number
+    /**
+     * The part of the box that is drawn, when it is narrower than the box (node frame, top-left 0,0): an end's 32px ring at the top-mid of a box as wide as
+     * its caption (`stepShapeBody`). A step graph's wire into or out of the node's left or right meets this body's side, at its mid-height, never the
+     * box's empty edge (`layoutSteps`). Left out, the whole box.
+     */
+    readonly body?: { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 }
 
 export interface LinkEnds {

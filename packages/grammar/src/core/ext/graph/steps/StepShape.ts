@@ -76,6 +76,16 @@ export const stepShapeSize = (shape: StepShapeKind, text?: StepShapeText, width:
     return shape !== "if" && shapeHasPill(shape, text) ? { width: frame.width, height: frame.height + STEP_PILL.below } : frame
 }
 
+/**
+ * The drawn part of a shape's box when it is narrower than the box (node frame): an end's ring (`STEP_END.size`) at the top-mid of a box as wide as its
+ * caption. Pass it as `SizedNode.body`, so a wire into the end from the side lands on the ring. Every other shape fills its box: undefined.
+ */
+export const stepShapeBody = (shape: StepShapeKind, text?: StepShapeText): { readonly x: number; readonly y: number; readonly width: number; readonly height: number } | undefined => {
+    if (shape !== "end") return undefined
+    const { width } = stepShapeSize(shape, text)
+    return { x: (width - STEP_END.size) / 2, y: 0, width: STEP_END.size, height: STEP_END.size }
+}
+
 /** The ports of a shape: `in` (an edge enters), `out` (the main way, or the one exit into a bar), `side` (the other way of an if, a wait's timeout). */
 export const STEP_SHAPE_PORT = { in: "in", out: "out", side: "side" } as const
 export type StepShapePortId = (typeof STEP_SHAPE_PORT)[keyof typeof STEP_SHAPE_PORT]
