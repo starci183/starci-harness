@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 1.1.0-alpha.218 - 2026-12-03
 
+- Changed: the CLI requires @starci/hfs@6.17.30, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Added (`host up|status|doctor --host`): the service `ci.gh-runners` of the role `ci` runs the GitHub Actions runners of a machine's repositories beside any other role: a dedicated user never in the host's docker group, its own rootless Docker, a systemd slice capped beside the apps, its home a disk image of its own, the pinned runner release, GitHub CLI and Node checked by sha256, each runner registered with a token read through gh and handed over ssh on stdin, a user unit per runner, topped up, repaired and retired idempotently (contexts/harness/managed-vps.md "GitHub Actions runners").
 - Added (`vps set --setting <role>.<service>.<key>=<value>`): a service's own settings in ops/host-roles.yaml (`settings`) with a machine's overrides in config.yaml.
 - Changed (contexts/project/cicd.md "The runner"): an own runner is never in the host's docker group; it may share a server with an environment's stack only rootless; the WSL runner is the fallback.
