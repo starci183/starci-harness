@@ -161,6 +161,11 @@ export type ChartLegendItem = {
     readonly share?: string
 }
 
+/** A legend row's amount and share keep one line ("21 triệu", never "21" over "triệu"); only the label wraps (owner 2026-12-07). */
+const LEGEND_FIGURE_STYLE: CSSProperties = { flex: "none", whiteSpace: "nowrap" }
+/** The share column is as wide as "100%" and ends flush, so every row's amount and share stand in one straight column. */
+const LEGEND_SHARE_STYLE: CSSProperties = { ...LEGEND_FIGURE_STYLE, minInlineSize: "4ch", textAlign: "end" }
+
 const SWATCH_STYLE: CSSProperties = {
     flex: "none",
     inlineSize: "var(--grammar-inline-gap)",
@@ -193,14 +198,18 @@ export const ChartLegend = ({ items, layout }: { readonly items: readonly ChartL
                     <Text overflow="wrap">{item.label}</Text>
                 </div>
                 {item.value === undefined ? null : (
-                    <Text isStrong tabular>
-                        {item.value}
-                    </Text>
+                    <div style={LEGEND_FIGURE_STYLE}>
+                        <Text isStrong tabular>
+                            {item.value}
+                        </Text>
+                    </div>
                 )}
                 {item.share === undefined ? null : (
-                    <Text role="caption" tabular>
-                        {item.share}
-                    </Text>
+                    <div style={LEGEND_SHARE_STYLE}>
+                        <Text role="caption" tabular>
+                            {item.share}
+                        </Text>
+                    </div>
                 )}
             </li>
         ))}

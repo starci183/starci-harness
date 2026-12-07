@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.62 - 2026-12-07
+
+- Fixed (owner 2026-12-07): a chart legend row keeps its amount and share on one line ("21 triệu", never "21" over "triệu"); only the label wraps, and the share column ends flush so the figures stand in one column.
+- Fixed (owner 2026-12-07): a key figure's trend mark (`Figure.trend`) stands on its meta's line, centred on the words; the block icon inside it had pushed it onto a line of its own.
+
 ## 0.64.61 - 2026-12-07
 
 - Added (owner 2026-12-07, look B): `BackToTop` (`@starci/grammar/common`), the floating way back to the top of a long page: a round 44px button at the bottom end corner (the surface, a hairline, the overlay shadow), the new `arrow-up` glyph (Tabler, svg), and a ring round it that fills in the accent with the page's scroll (0 to 100%). It shows past the first screen (`threshold`, default the window's height), fading in; hidden it is inert and out of the accessibility tree; a press scrolls to the top, smoothly unless the reader asked for less motion. `label` is the app's words ("Lên đầu trang"). Tokens only, so light and dark.
