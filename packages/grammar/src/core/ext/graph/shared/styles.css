@@ -677,6 +677,12 @@
     --starci-graph-wire-stroke: var(--success);
 }
 
+/* A taken wire takes the tone of the step it leads to (`StepWire toward`): running blue, waiting on approval amber, failed red; done stays green. */
+.starci-graph-wire[data-run="taken"][data-toward="info"] { --starci-graph-wire-stroke: var(--info); }
+.starci-graph-wire[data-run="taken"][data-toward="warning"] { --starci-graph-wire-stroke: var(--warning); }
+.starci-graph-wire[data-run="taken"][data-toward="danger"] { --starci-graph-wire-stroke: var(--danger); }
+.starci-graph-wire[data-run="taken"][data-toward="pink"] { --starci-graph-wire-stroke: var(--grammar-pink); }
+
 /* A road the run did not take: dashed (inline) and faded. */
 .starci-graph-wire[data-run="untaken"] {
     opacity: var(--grammar-opacity-faded);

@@ -58,6 +58,7 @@ export {
 export { Alert, type AlertAction, type AlertActionItem, type AlertPress, type AlertProps, type AlertSecondaryAction, type AlertUrgency } from "../core/composite/Alert/index.js"
 export { KBD_NAMED_KEYS, Kbd, type KbdNamedKey, type KbdProps } from "../core/leaf/Kbd/index.js"
 export { Meter, type MeterProps, type MeterSegments, type MeterSize, type MeterTone } from "../core/leaf/Meter/index.js"
+export { BackToTop, type BackToTopProps } from "../core/branch/BackToTop/index.js"
 export { ProgressCircle, type ProgressCircleProps, type ProgressCircleSize } from "../core/leaf/ProgressCircle/index.js"
 export { Skeleton, type SkeletonProps, type SkeletonRadius, type SkeletonRatio, type SkeletonShape, type SkeletonSize } from "../core/leaf/Skeleton/index.js"
 export { Spinner, type SpinnerProps, type SpinnerSize, type SpinnerTone } from "../core/leaf/Spinner/index.js"
