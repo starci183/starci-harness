@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.57 - 2026-12-07
+
+- Changed (step graph status chip, owner 2026-12-07: "chip ở giữa trên mỗi thẻ"): `.starci-step-state` stands CENTRED on the top-mid of every step (card, diamond vertex, hexagon, pill, loop node); the switch and if offsets are gone. The chip carries `data-state`; a `notRun` chip is dashed and muted ("Chưa chạy"). The chip stays optional: a step with no status draws none.
+- Added: `SizedNode.rise` (how far a mark stands above the top edge) and `STEP_CHIP_RISE` (9, half the chip): a step graph's wire into a step that gives `rise` ends on the chip's top, so the arrow touches the chip; a step with no chip gives no rise and its wire ends on its top edge.
+- Added: `straightenSteps` (run by `layoutSteps`, owner 2026-12-07: "node chỉ có 4 hướng, đường nối thẳng hoặc gấp khúc 1 lần"): every forward road is drawn again between the four ports of its steps (top, bottom-mid, left-mid, right-mid) as one straight run or one L; several roads into one step take its top, left and right one each, else meet in one trunk (each bends once into it, the trunk carries the one arrow, the others end `join`). A route that would cross a step or a jump's room keeps ELK's route; a redrawn road's words are placed by `StepWire` on the route.
+
 ## 0.64.56 - 2026-12-03
 
 - Added (the brand accent, owner 2026-12-03: "workspace có chỉnh màu, brand logo, chỉnh theme"; "thích màu gì thì màu"): `BrandTheme` (`@starci/grammar/common`), the sanctioned brand API. One accent pick in (`accent`, any `#RGB`/`#RRGGBB`; null writes nothing so the app's own accent stays the default), every accent token out, light AND dark: `--accent`, `--accent-foreground`, `--accent-hover`, `--accent-soft`, `--accent-soft-hover`, `--accent-soft-foreground`, `--focus`, `--grammar-dot-accent`, `--grammar-accent-line` (the Tabs underline, under the app hook `--starci-core-tabs-indicator`) and Tailwind's `--color-accent*`. `scope="document"` (default) brands the whole page, portals included, while mounted; `scope="subtree"` brands only its children (a live preview; `mode` forces light or dark there). brand.css maps the derived `--grammar-brand-<mode>-*` variables onto the tokens (`!important` in the theme layer, like the soft pairs), so no app writes a Grammar or HeroUI variable.

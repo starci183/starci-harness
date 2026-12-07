@@ -195,8 +195,10 @@
 
 /*
  * The status pill on the top edge (owner 2026-12-02, final): a bordered pill seated on the edge, the surface fill and a 1px border in the state's tone,
- * the look of the edge-label pills (identity-mark (A)). It stands off the top-mid, where a wire's arrow enters: at the start of the edge, past a
- * hexagon's point, right of a diamond's vertex. A step card moves its head down so the tile keeps 4px clear of it.
+ * the look of the edge-label pills (identity-mark (A)). It stands CENTRED on the top-mid of every step (owner 2026-12-07: "chip ở giữa trên mỗi thẻ"):
+ * a card, a hexagon's top edge, a diamond's vertex, a pill, a loop node; the chip and the step read as one outline, and a wire into the top ends on the
+ * chip's top (`SizedNode.rise`, `STEP_CHIP_RISE`). A step the run has not reached says so in a dashed grey chip (`notRun`). A step card moves its head
+ * down so the tile keeps 4px clear of it.
  */
 .starci-step-state {
     --starci-step-line: var(--border);
@@ -204,29 +206,29 @@
 
     position: absolute;
     inset-block-start: 0;
-    inset-inline-start: 0.75rem;
+    inset-inline-start: 50%;
     z-index: 1;
     display: inline-flex;
     align-items: center;
     box-sizing: border-box;
+    block-size: 1.125rem;
     padding-inline: 0.5rem;
     background: var(--surface);
     border: var(--grammar-hairline) solid var(--starci-step-line);
     border-radius: var(--grammar-radius-pill);
     white-space: nowrap;
-    transform: translateY(-50%);
+    transform: translate(-50%, -50%);
+}
+
+.starci-step-state[data-state="notRun"] {
+    --starci-step-line: var(--border);
+    --starci-step-state-ink: var(--muted);
+
+    border-style: dashed;
 }
 
 .starci-step-state .starci-core-inline-status-label {
     color: var(--starci-step-state-ink);
-}
-
-.starci-step-shape[data-shape="switch"] .starci-step-state {
-    inset-inline-start: 1.5rem;
-}
-
-.starci-step-shape[data-shape="if"] .starci-step-state {
-    inset-inline-start: calc(50% + 0.75rem);
 }
 
 .starci-step-waiting {

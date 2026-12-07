@@ -28,7 +28,7 @@ export const stepStateTone = (state: InlineStatusState): TileActivityTone => {
  * moves its content down so its tile keeps 4px clear of it.
  */
 export const stateChip = (status: StepRunStatus): ReactElement =>
-    h("span", { className: "starci-step-state starci-type-caption", "data-tone": stepStateTone(status.state) }, h(InlineStatus, { state: status.state, label: status.label }))
+    h("span", { className: "starci-step-state starci-type-caption", "data-tone": stepStateTone(status.state), "data-state": status.state }, h(InlineStatus, { state: status.state, label: status.label }))
 
 /**
  * The setup slots every step shape and loop node shares with `StepCard`: the mode badge (`auto` none, `ask` amber, `studio` purple, `manual` grey, the
