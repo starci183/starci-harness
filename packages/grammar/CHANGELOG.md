@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.60 - 2026-12-07
+
+- Fixed (step graph end, owner 2026-12-07: "sao kết thúc arrow không tới đích"): a road into an end from the side stopped on the end's box, out in its caption's empty width, short of the 32px ring. `SizedNode.body` (the drawn part of a box narrower than it) and `stepShapeBody` (an end's ring at its top-mid) are added; `straightenSteps` meets a step's left or right side on its body, at the body's mid-height, counts a road's own ends by their body when it checks for crossings, and runs an ELK route that ends sideways on a body's box on to the body's side.
+
 ## 0.64.59 - 2026-12-07
 
 - Added (graph dark mode, owner 2026-12-07: "graph cũng tuân thủ dark mode nhé, update grammar để sync vào app.nivo"): `useGraphScheme`, `schemeOf` and `GraphScheme` are exported from `@starci/grammar/core/ext/graph`. An app that draws its own xyflow canvas passes `colorMode={useGraphScheme(frameRef)}`: xyflow names its root `light` by default, and that class is a theme scope that resets every token under it to the light theme, so a step graph on a dark page drew light cards, a flat grey "not run" step and light-on-light pills and edge words.
