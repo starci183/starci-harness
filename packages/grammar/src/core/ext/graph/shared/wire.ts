@@ -5,6 +5,8 @@ import { STEP_CARD_DASH, type StepCardRowTone } from "../StepCard.js"
 import { PLUS_PATH } from "../steps/glyphs.js"
 import { measureLabel } from "./canvas.js"
 import { roundedPath } from "./StepEdge.js"
+import { stepStateTone } from "../steps/state.js"
+import type { InlineStatusState } from "../../../leaf/InlineStatus/index.js"
 
 /**
  * THE WIRE of a workflow step graph (owner, "Bổ sung 3: đường nối" and the approved canvas, 2026-11-27). One look for every app, drawn once here:
@@ -35,6 +37,12 @@ export interface StepWireProps {
     readonly tone?: StepCardRowTone
     /** A wire the run went along (solid, success green), or one it did not take (dashed, faded). Left out, the plain solid line. */
     readonly run?: "taken" | "untaken"
+    /**
+     * The state of the step this wire leads to, in a run (owner 2026-12-07: "lúc đang chạy đường nối phải theo màu node"): a taken wire takes that step's
+     * tone (`stepStateTone`), so the road into a running step is the info blue of its outline, into a step waiting on approval the warning tone, into a
+     * failed one danger, into a done one success green. Left out, a taken wire is success green.
+     */
+    readonly toward?: InlineStatusState
     /** `timeout`: a wait ran out, or an until loop hit its limit (`exhausted`), kept as `data-road`; the look is the plain line, its words say it. */
     readonly road?: "timeout"
     /** The case's or branch's words, the app's ("Khách VIP", "quá hạn"), in a pill centred on the line; on a taken wire bold after a check. */
@@ -118,7 +126,7 @@ const placesOf = (points: readonly Point[], pill: { readonly width: number; read
  * whose point touches the target's border. The line stops where the V's stroke starts, so the two never overlap into a blob. Its words are a pill on the
  * line; an editable wire adds its "+" insert button.
  */
-export const StepWire = ({ points, tone, run, road, label, labelAt, arrow = true, id, editable, onInsert, insertLabel, className }: StepWireProps): ReactElement | null => {
+export const StepWire = ({ points, tone, run, toward, road, label, labelAt, arrow = true, id, editable, onInsert, insertLabel, className }: StepWireProps): ReactElement | null => {
     const first = points[0]
     const end = points[points.length - 1]
     const before = [...points].reverse().find((point) => end !== undefined && (point.x !== end.x || point.y !== end.y))
@@ -142,7 +150,7 @@ export const StepWire = ({ points, tone, run, road, label, labelAt, arrow = true
     }
     return h(
         "g",
-        { className: className === undefined ? "starci-graph-wire" : `starci-graph-wire ${className}`, "data-tone": tone, "data-run": run, "data-road": road, "data-wire": id },
+        { className: className === undefined ? "starci-graph-wire" : `starci-graph-wire ${className}`, "data-tone": tone, "data-run": run, "data-toward": run === "taken" && toward !== undefined ? stepStateTone(toward) : undefined, "data-road": road, "data-wire": id },
         h("path", { className: "starci-graph-wire-line", d: roundedPath(line, WIRE.corner), ...(style === undefined ? {} : { style }) }),
         h("circle", { className: "starci-graph-wire-dot", cx: first.x, cy: first.y, r: WIRE.dot }),
         arrow

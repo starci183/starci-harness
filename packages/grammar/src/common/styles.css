@@ -8263,3 +8263,71 @@
     .starci-type-reading-title { font-size: var(--grammar-type-reading-title-size); line-height: var(--grammar-type-reading-title-line); font-weight: var(--grammar-type-reading-title-weight); letter-spacing: var(--grammar-type-reading-title-tracking); text-wrap: balance; }
     .starci-type-reading-body { font-size: var(--grammar-type-reading-body-size); line-height: var(--grammar-type-reading-body-line); font-weight: var(--grammar-type-reading-body-weight); text-wrap: pretty; }
 }
+
+/*
+ * BackToTop (owner 2026-12-07, look B): the round 44 way back to the top, at the bottom end corner over the page. The ring round it fills in the
+ * accent with the page's scroll; the button is the surface with a hairline. It fades and rises in once the reader is past the first screen.
+ */
+@layer starci-grammar-common {
+    .starci-core-back-to-top {
+        position: fixed;
+        inset-block-end: max(var(--grammar-page-inset, 1rem), env(safe-area-inset-bottom));
+        inset-inline-end: max(var(--grammar-page-inset, 1rem), env(safe-area-inset-right));
+        z-index: 40;
+        inline-size: 2.75rem;
+        block-size: 2.75rem;
+        opacity: 0;
+        transform: translateY(0.5rem);
+        pointer-events: none;
+        transition: opacity 200ms ease-out, transform 200ms ease-out;
+    }
+
+    .starci-core-back-to-top[data-shown="true"] {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .starci-core-back-to-top { transition: opacity 120ms linear; transform: none; }
+    }
+
+    .starci-core-back-to-top-ring {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        transform: rotate(-90deg);
+        pointer-events: none;
+    }
+
+    .starci-core-back-to-top-track,
+    .starci-core-back-to-top-fill {
+        fill: none;
+        stroke-width: 2;
+    }
+
+    .starci-core-back-to-top-track { stroke: var(--border); }
+
+    .starci-core-back-to-top-fill {
+        stroke: var(--accent);
+        stroke-linecap: round;
+        transition: stroke-dashoffset 120ms linear;
+    }
+
+    .starci-core-back-to-top-button.starci-core-back-to-top-button {
+        position: absolute;
+        inset: 3px;
+        inline-size: auto;
+        block-size: auto;
+        min-inline-size: 0;
+        border-radius: var(--grammar-radius-round, 9999px);
+        color: var(--foreground);
+        background: var(--surface);
+        border: var(--grammar-hairline, 1px) solid var(--border);
+        box-shadow: var(--overlay-shadow);
+    }
+
+    .starci-core-back-to-top-button.starci-core-back-to-top-button:hover { background: var(--surface-secondary); }
+    .starci-core-back-to-top-button.starci-core-back-to-top-button[data-focus-visible="true"] { outline: 2px solid var(--focus); outline-offset: 2px; }
+}

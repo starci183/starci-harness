@@ -1,0 +1,83 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { Button as HeroButton } from "@heroui/react"
+import { Icon } from "../../leaf/Icon/index.js"
+import { glyphSource } from "../../leaf/Icon/glyphs.js"
+import { prefersReducedMotion } from "../../motion.js"
+import type { NoChildren } from "../../tier.js"
+
+export type BackToTopProps = NoChildren & {
+    /** The button's accessible name, in the app's words ("Lên đầu trang", "Back to top"). */
+    readonly label: string
+    /**
+     * How far the reader scrolls before the button shows, in px. Left out, one screen (the window's height): it stays hidden over the hero.
+     */
+    readonly threshold?: number
+}
+
+/** The ring's radius on its 44 box (a 2px stroke, kept inside): its circumference drives the progress. */
+const RING = 21
+const CIRCUMFERENCE = 2 * Math.PI * RING
+
+/** The page's scroll as 0 to 1 and whether it is past the threshold, read on scroll and resize (one frame at a time). */
+const useScrollState = (threshold: number | undefined): { readonly progress: number; readonly shown: boolean } => {
+    const [state, setState] = useState({ progress: 0, shown: false })
+    useEffect(() => {
+        let frame = 0
+        const read = (): void => {
+            frame = 0
+            const root = document.documentElement
+            const room = root.scrollHeight - window.innerHeight
+            const top = window.scrollY
+            const progress = room <= 0 ? 0 : Math.min(1, Math.max(0, top / room))
+            const shown = top > (threshold ?? window.innerHeight)
+            setState((last) => (Math.abs(last.progress - progress) < 0.002 && last.shown === shown ? last : { progress, shown }))
+        }
+        const schedule = (): void => {
+            if (frame === 0) frame = window.requestAnimationFrame(read)
+        }
+        read()
+        window.addEventListener("scroll", schedule, { passive: true })
+        window.addEventListener("resize", schedule)
+        return () => {
+            window.removeEventListener("scroll", schedule)
+            window.removeEventListener("resize", schedule)
+            if (frame !== 0) window.cancelAnimationFrame(frame)
+        }
+    }, [threshold])
+    return state
+}
+
+/**
+ * The floating way back to the top of a long page (owner 2026-12-07, look B): a round 44px button at the bottom end corner, the surface fill and a
+ * hairline border, an up-arrow glyph (svg), and a ring round it that fills in the accent as the reader goes down the page (0 to 100% of its scroll).
+ * It shows once the reader is past the first screen and fades in and out; a press scrolls to the top, smoothly unless the reader asked for less
+ * motion. Hidden, it leaves the tab order and the accessibility tree. Every colour is a token, so it follows light and dark. Place it once per page.
+ */
+export const BackToTop = (props: BackToTopProps) => {
+    const { progress, shown } = useScrollState(props.threshold)
+    return (
+        <div className="starci-core-back-to-top" data-component="BackToTop" data-shown={shown ? "true" : "false"} aria-hidden={shown ? undefined : true} inert={!shown}>
+            <svg className="starci-core-back-to-top-ring" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+                <circle className="starci-core-back-to-top-track" cx={22} cy={22} r={RING} />
+                <circle
+                    className="starci-core-back-to-top-fill"
+                    cx={22}
+                    cy={22}
+                    r={RING}
+                    strokeDasharray={CIRCUMFERENCE}
+                    strokeDashoffset={CIRCUMFERENCE * (1 - progress)}
+                />
+            </svg>
+            <HeroButton
+                isIconOnly
+                aria-label={props.label}
+                className="starci-core-back-to-top-button"
+                onPress={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" })}
+            >
+                <Icon source={glyphSource("arrow-up")} />
+            </HeroButton>
+        </div>
+    )
+}
