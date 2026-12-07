@@ -2119,7 +2119,8 @@
     }
 
     /* The change's direction: the mark and the meta words stand in the tone's ink (success, danger, info; neutral stays muted), so the words carry the status and the line under them never does. */
-    .starci-core-description-trend { margin-inline-end: var(--grammar-identity-gap); font-size: var(--grammar-text-2xs); }
+    /* The mark stands on the meta's own line, centred on its words ("↓ trước đây 60 giờ"), never on a line of its own above them. */
+    .starci-core-description-trend { display: inline-flex; align-items: center; vertical-align: middle; margin-inline-end: var(--grammar-identity-gap); font-size: var(--grammar-text-2xs); }
     .starci-core-description-meta[data-grammar-trend-tone="success"] { color: var(--success-soft-foreground); }
     .starci-core-description-meta[data-grammar-trend-tone="info"] { color: var(--info-soft-foreground); }
     .starci-core-description-meta[data-grammar-trend-tone="danger"] { color: var(--danger-soft-foreground); }
