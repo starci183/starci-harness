@@ -70,6 +70,17 @@ test('HFS_SERVICE_PLACEMENT: a root workspace package (packages/<name>/package.j
   assert.deepEqual(pathsOf(findings), ['packages/ui-kit/Dockerfile', 'packages/ui-kit/server/package.json']);
 });
 
+test('HFS_SERVICE_PLACEMENT: the package.json of a documentation site hfs.json docs.sites declares (docs/<site>/package.json, R452) is no service root; an undeclared docs/<x>/package.json and a manifest nested in a site still are', () => {
+  const declared: AppDeclaration = { ...APP, docs: { sites: [{ name: 'dev', stack: 'nextra', locales: ['vi', 'en'], defaultLocale: 'vi' }] } };
+  const findings = only(declared, (dir) => {
+    put(dir, 'docs/dev/package.json', '{}\n');
+    put(dir, 'docs/other/package.json', '{}\n');
+    put(dir, 'docs/dev/server/package.json', '{}\n');
+  }, 'HFS_SERVICE_PLACEMENT');
+  assert.deepEqual(pathsOf(findings), ['docs/dev/server/package.json', 'docs/other/package.json']);
+  assert.deepEqual(pathsOf(only(APP, (dir) => put(dir, 'docs/dev/package.json', '{}\n'), 'HFS_SERVICE_PLACEMENT')), ['docs/dev/package.json'], 'without the declaration the site manifest is a service root');
+});
+
 test('HFS_SERVICE_PLACEMENT: an agent workbench (packages/<pkg>/workbench/<app>/package.json) with exact versions outside the workspaces is no service root; any other nested manifest still is', () => {
   const manifest = (dependencies: Record<string, string>) => `${JSON.stringify({ name: 'workbench', private: true, dependencies })}\n`;
   assert.deepEqual(only(APP, (dir) => {

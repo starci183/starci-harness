@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.31 - 2026-12-08
+
+- Fixed (h-docs-site-placement, `rules/services.mts` R163): the `package.json` of a documentation site the app declares in hfs.json `docs.sites` (`docs/<site>/package.json`, which R452 and PROJECT-DOCS-1 require) is no service root, so HFS_SERVICE_PLACEMENT no longer reports it. An undeclared `docs/<x>/package.json`, a manifest nested inside a site and every Dockerfile are still reported. 6.17.30 kept the site manifest outside R14 and R15 but not R163, so an app with declared sites could not pass its release gate.
+- App follow-up: none; an app with declared docs sites passes R163 after the pin bump.
+
 ## 6.17.30 - 2026-12-05
 
 - Added (h-docs-sites, `runtime/scripts/hfs/docs-sites.mts`, `rules/docs-sites.mts`, R452, contexts/project/docs.md PROJECT-DOCS-1..6): an app declares its developer documentation sites in hfs.json, `"docs": { "sites": [{ "name", "stack": "nextra" | "docusaurus", "locales": ["vi", "en"], "defaultLocale": "vi" }] }`, each at `docs/<site>/` (slot `app.docs-site`, declared by `docs`; build output `app.docs-site-build`, ignored). `starci app check` reports HFS_DOCS_SITE_UNDECLARED (a `docs/<x>/package.json` no entry names), HFS_DOCS_SITE_MISSING (a declared site with no tracked file), HFS_DOCS_SITE_STACK (the stack's packages, the other stack's, the `dev` and `build` scripts), HFS_DOCS_SITE_FILE_MISSING (the files of the stack and a page folder per locale), HFS_DOCS_SITE_LOCALE_PARITY (every `vi` page has its `en` counterpart and none extra) and HFS_DOCS_SITE_FORBIDDEN (CLAUDE.md, AGENTS.md or .claude/ in a site, tracked build output). A site's package.json is outside R14 and R15. `starci app sync` renders the `.gitignore` lines of each site's build output and a `.prettierignore` line per site. A `declaredBy` slot binds its declared names to the first variable of its path. An app without `docs` is unchanged.
