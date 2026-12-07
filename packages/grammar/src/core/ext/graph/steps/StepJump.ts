@@ -7,6 +7,7 @@ import { estimateLabel, portKey, type FlowLayout, type LayoutPort, type LinkEnds
 import type { GraphPosition } from "../types.js"
 import { STEP_CARD } from "../StepCard.js"
 import { CornerUpLeft } from "./glyphs.js"
+import { straightenSteps } from "./straighten.js"
 
 /**
  * THE JUMP of a step graph (owner 2026-12-02, final): a road that goes back to an earlier step and is no loop (a wait's timeout returning to a Studio
@@ -221,6 +222,7 @@ export interface StepsLaid<L extends LinkEnds> {
  * the order given) and every link whose target then stands above its source (its middle higher) and that closes a cycle is a go-back. Those leave the graph (`splitJumps`), each
  * source keeps room for its jumps beside it, and a second run lays out what remains: a graph with no cycle, so no edge goes up, every edge into a step meets
  * its one in-port in one trunk (mergeEdges), every word is an inline ELK label and every jump stands in room ELK reserved. One run when nothing goes back.
+ * Then `straightenSteps` draws every forward road again straight or with one bend between the four ports of its two steps (owner 2026-12-07).
  */
 export const layoutSteps = async <L extends LinkEnds>(nodes: readonly SizedNode[], links: readonly L[], options: { readonly measure?: Measure } = {}): Promise<StepsLaid<L>> => {
     const settings = { direction: "TB", density: "steps", ...(options.measure === undefined ? {} : { measure: options.measure }) } as const
@@ -252,6 +254,8 @@ export const layoutSteps = async <L extends LinkEnds>(nodes: readonly SizedNode[
     const back = new Set(upward.filter((link) => leadsTo(link.target, link.source)))
     const split = splitJumps(nodes, links, { isBack: (link) => back.has(link), ...(options.measure === undefined ? {} : { measure: options.measure }) })
     // The first run stands only when nothing in it went up; else the graph without its roads back is laid out again, with no cycle to turn.
-    const layout = upward.length === 0 ? first : await layoutLayered(split.nodes, split.links, settings)
+    const laid = upward.length === 0 ? first : await layoutLayered(split.nodes, split.links, settings)
+    // Every forward road drawn again as one straight run or one L between the four ports of its steps, its arrow on the target's chip (owner 2026-12-07).
+    const layout = straightenSteps(split.nodes, split.links, laid)
     return { layout, split, jumps: placeJumps(split, layout) }
 }

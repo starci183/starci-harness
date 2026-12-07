@@ -51,6 +51,11 @@ export interface SizedNode {
      * layout gives it back where ELK put it in `FlowLayout.asides`. A step graph's jumps stand there (`layoutSteps`).
      */
     readonly aside?: Box & { readonly side?: "EAST" | "WEST" }
+    /**
+     * How far a mark on the node's top-mid stands above its top edge (a step's status chip: `STEP_CHIP_RISE`). A step graph's wire into the top ends there,
+     * so its arrow touches the chip (`layoutSteps`). Left out, 0.
+     */
+    readonly rise?: number
 }
 
 export interface LinkEnds {
