@@ -1,6 +1,8 @@
 // R270: product documentation cites paths, commands and rules that still exist.
 // Paths in links are document-relative; code/prose paths may be repository-relative. Only tracked
-// names are inspected.
+// names are inspected. A page of a documentation site the app declares (hfs.json docs.sites, `docs/<site>/`, R452) teaches the reader's
+// own package: its fenced code blocks and inline code are samples of that package, not citations of this repository, so they are not read;
+// its markdown links and prose still are, and a link to a sibling page resolves to the page file `<target>.md` or `<target>.mdx`.
 import path from 'node:path';
 import { CATALOG } from '../../../packages/cli/src/catalog.generated.mjs';
 import { checkCommand, extractCommands } from '../doc-commands.mjs';
@@ -8,6 +10,7 @@ import { globExpression } from '../../lib/glob.mjs';
 import { loadRuleCatalog } from '../rule-catalog.mjs';
 import { found, readJson, readText } from './read.mjs';
 import type { Parsed, Repo, Resolver } from './rule-types.mjs';
+import { siteFolder, type DocsSite } from '../docs-sites.mjs';
 
 const PATH_MISSING = 'HFS_DOC_PATH_MISSING';
 const COMMAND_UNKNOWN = 'HFS_DOC_COMMAND_UNKNOWN';
@@ -41,11 +44,12 @@ function codePathRoots(file: string, tracked: Parsed) {
   return [...new Set(['', side, packageDirectory(file, tracked)])];
 }
 
-function resolvedPath(raw: Parsed, file: string, tracked: Parsed, link: Parsed, generated: Parsed, roots: Parsed) {
+function resolvedPath(raw: Parsed, file: string, tracked: Parsed, link: Parsed, generated: Parsed, roots: Parsed, sitePage = false) {
   const target = cleanPath(raw);
   if (target === null) return true;
   const relative = path.posix.normalize(path.posix.join(path.posix.dirname(file), target));
-  const candidates = link ? [relative] : [relative, ...roots.map((root: string) => path.posix.join(root, target))];
+  const pages = sitePage && link ? [`${relative}.md`, `${relative}.mdx`] : [];
+  const candidates = link ? [relative, ...pages] : [relative, ...roots.map((root: string) => path.posix.join(root, target))];
   return candidates.some((candidate) => !candidate.startsWith('../') && (trackedPath(candidate, tracked) || generated.has(candidate)));
 }
 
@@ -81,16 +85,33 @@ function hostOrProse(target: Parsed, tracked: Parsed, link: Parsed, roots: Parse
   return !roots.some((root: string) => trackedPath(path.posix.join(root, top), tracked));
 }
 
-function pathFindings(file: string, lines: string[], tracked: Parsed, generated: Parsed) {
+function pathFindings(file: string, lines: string[], tracked: Parsed, generated: Parsed, sitePage = false) {
   const findings = [];
   const roots = codePathRoots(file, tracked);
   for (const [index, line] of lines.entries()) {
     for (const { target, link } of pathReferences(line)) {
       if (hostOrProse(target, tracked, link, roots)) continue;
-      if (!resolvedPath(target, file, tracked, link, generated, roots)) findings.push(found(PATH_MISSING, file, `${file} cites a missing repository path ${target}; update the documentation or restore the path`, { line: index + 1, reference: target }));
+      if (!resolvedPath(target, file, tracked, link, generated, roots, sitePage)) findings.push(found(PATH_MISSING, file, `${file} cites a missing repository path ${target}; update the documentation or restore the path`, { line: index + 1, reference: target }));
     }
   }
   return findings;
+}
+
+/** A docs-site page without its code: every line of a fenced block (``` or ~~~) and every inline code span blanked, the line count kept. */
+function withoutCode(text: string): string {
+  let fence: string | null = null;
+  return text.split(/\r?\n/).map((line) => {
+    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence !== null) {
+      if (marker !== undefined && marker[0] === fence[0] && marker.length >= fence.length) fence = null;
+      return '';
+    }
+    if (marker !== undefined) {
+      fence = marker;
+      return '';
+    }
+    return line.replace(/(`+)[^`]*?\1/g, '');
+  }).join('\n');
 }
 
 /** Tool reports are generated, never tracked; both their consumer and the slot policy must declare them. */
@@ -179,12 +200,15 @@ export function docFreshFindings({ repoRoot, files = [], all = files, repo, reso
   const tracked = new Set(all);
   const { commands, rules } = catalogs();
   const generated = generatedReports(repoRoot, tracked, resolver);
+  const sites = ((repo.docsSites as readonly DocsSite[] | undefined) ?? []).map((site) => siteFolder(site.name));
   const findings = [];
   for (const file of docs) {
-    const text = readText(repoRoot, file);
-    if (text === null) continue;
+    const read = readText(repoRoot, file);
+    if (read === null) continue;
+    const sitePage = sites.some((folder) => file.startsWith(folder));
+    const text = sitePage ? withoutCode(read) : read;
     const lines = text.split(/\r?\n/);
-    findings.push(...pathFindings(file, lines, tracked, generated), ...commandFindings(repoRoot, file, text, tracked, commands), ...ruleFindings(file, lines, rules));
+    findings.push(...pathFindings(file, lines, tracked, generated, sitePage), ...commandFindings(repoRoot, file, text, tracked, commands), ...ruleFindings(file, lines, rules));
   }
   const seen = new Set();
   return findings.filter((finding) => {
