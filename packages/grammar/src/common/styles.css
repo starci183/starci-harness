@@ -8266,30 +8266,24 @@
 
 /*
  * BackToTop (owner 2026-12-07, look B): the round 44 way back to the top, at the bottom end corner over the page. The ring round it fills in the
- * accent with the page's scroll; the button is the surface with a hairline. It fades and rises in once the reader is past the first screen.
+ * accent with the page's scroll; the button is the surface with a hairline. It fades in once the reader is past the first screen.
  */
 @layer starci-grammar-common {
     .starci-core-back-to-top {
         position: fixed;
-        inset-block-end: max(var(--grammar-page-inset, 1rem), env(safe-area-inset-bottom));
-        inset-inline-end: max(var(--grammar-page-inset, 1rem), env(safe-area-inset-right));
+        inset-block-end: max(var(--grammar-page-inset), env(safe-area-inset-bottom));
+        inset-inline-end: max(var(--grammar-page-inset), env(safe-area-inset-right));
         z-index: 40;
         inline-size: 2.75rem;
         block-size: 2.75rem;
         opacity: 0;
-        transform: translateY(0.5rem);
         pointer-events: none;
-        transition: opacity 200ms ease-out, transform 200ms ease-out;
+        transition: opacity var(--starci-core-motion-duration) var(--starci-core-motion-easing);
     }
 
     .starci-core-back-to-top[data-shown="true"] {
         opacity: 1;
-        transform: none;
         pointer-events: auto;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .starci-core-back-to-top { transition: opacity 120ms linear; transform: none; }
     }
 
     .starci-core-back-to-top-ring {
@@ -8312,7 +8306,6 @@
     .starci-core-back-to-top-fill {
         stroke: var(--accent);
         stroke-linecap: round;
-        transition: stroke-dashoffset 120ms linear;
     }
 
     .starci-core-back-to-top-button.starci-core-back-to-top-button {
@@ -8321,10 +8314,10 @@
         inline-size: auto;
         block-size: auto;
         min-inline-size: 0;
-        border-radius: var(--grammar-radius-round, 9999px);
+        border-radius: var(--grammar-radius-pill);
         color: var(--foreground);
         background: var(--surface);
-        border: var(--grammar-hairline, 1px) solid var(--border);
+        border: var(--grammar-hairline) solid var(--border);
         box-shadow: var(--overlay-shadow);
     }
 

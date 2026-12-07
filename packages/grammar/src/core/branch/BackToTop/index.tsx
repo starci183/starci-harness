@@ -5,6 +5,7 @@ import { Button as HeroButton } from "@heroui/react"
 import { Icon } from "../../leaf/Icon/index.js"
 import { glyphSource } from "../../leaf/Icon/glyphs.js"
 import { prefersReducedMotion } from "../../motion.js"
+import { withRegionInert } from "../../regionScope.js"
 import type { NoChildren } from "../../tier.js"
 
 export type BackToTopProps = NoChildren & {
@@ -55,7 +56,7 @@ const useScrollState = (threshold: number | undefined): { readonly progress: num
  * It shows once the reader is past the first screen and fades in and out; a press scrolls to the top, smoothly unless the reader asked for less
  * motion. Hidden, it leaves the tab order and the accessibility tree. Every colour is a token, so it follows light and dark. Place it once per page.
  */
-export const BackToTop = (props: BackToTopProps) => {
+const BackToTopInner = (props: BackToTopProps) => {
     const { progress, shown } = useScrollState(props.threshold)
     return (
         <div className="starci-core-back-to-top" data-component="BackToTop" data-shown={shown ? "true" : "false"} aria-hidden={shown ? undefined : true} inert={!shown}>
@@ -81,3 +82,5 @@ export const BackToTop = (props: BackToTopProps) => {
         </div>
     )
 }
+
+export const BackToTop = withRegionInert(BackToTopInner)
