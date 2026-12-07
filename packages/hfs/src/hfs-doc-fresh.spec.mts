@@ -45,6 +45,37 @@ const appDeclaration = (edition: string) => ({ hfs: 3, kind: 'app', project: 'de
 
 const appDocFindings = (context: DocContext, edition: string) => checkRepo({ repoRoot: context.repoRoot, declaration: appDeclaration(edition), files: context.files, tree: false }).findings.filter((finding) => finding.code.startsWith('HFS_DOC_'));
 
+const DOCS_SITE = { name: 'dev', stack: 'nextra', locales: ['vi', 'en'], defaultLocale: 'vi' };
+const siteRepo = { edition: 'lite', profile: 'app', docsSites: [DOCS_SITE] };
+
+test('HFS_DOC_PATH_MISSING: a page of a declared docs site cites the reader package in its code: fenced samples and inline code are not read, a page link names its page file', (t) => {
+  const context = fixture(t, 'lite', { ...manifests,
+    'docs/dev/package.json': { scripts: { build: 'next build', dev: 'next dev' } },
+    'docs/dev/content/vi/start.mdx': [
+      'Mở `src/package-key.ts` rồi chạy `npm run check`. Xem [Gói](./goi) và [Gói](./goi.mdx#cau-truc).',
+      '```ts',
+      'import { Order } from "./objects/order.object.ts"',
+      'npm run check',
+      '```',
+      '~~~bash',
+      'cat secrets/dev.sops.yaml',
+      '~~~',
+    ].join('\n'),
+    'docs/dev/content/vi/goi.mdx': '# Gói\n',
+  }, { repo: siteRepo });
+  assert.deepEqual(docFreshFindings(context).filter((finding) => finding.code.startsWith('HFS_DOC_')), []);
+});
+
+test('HFS_DOC_PATH_MISSING: a broken markdown link in a declared docs site still fails, and outside a site code paths are still read', (t) => {
+  const context = fixture(t, 'lite', { ...manifests,
+    'docs/dev/package.json': { scripts: { build: 'next build', dev: 'next dev' } },
+    'docs/dev/content/vi/start.mdx': 'Xem [trang đã xoá](./khong-con) và `src/package-key.ts`.\n```ts\nimport { X } from "./x.ts"\n```\n',
+    'docs/other/guide.md': 'Load `src/package-key.ts`.',
+  }, { repo: siteRepo });
+  const hits = docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_PATH_MISSING').map((finding) => `${String(finding.path)}:${String(finding.reference)}`);
+  assert.deepEqual(hits.sort(), ['docs/dev/content/vi/start.mdx:./khong-con', 'docs/other/guide.md:src/package-key.ts']);
+});
+
 for (const edition of ['lite'] as const) {
   test(`HFS_DOC_PATH_MISSING@${edition}: broken code, prose, links and stack README paths fail`, (t) => {
     const context = fixture(t, edition, { ...manifests,
