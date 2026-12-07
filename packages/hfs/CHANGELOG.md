@@ -7,6 +7,7 @@ Versioned history starts at beta; earlier history is in git.
 - Fixed (h-docs-site-placement, `rules/services.mts` R163): the `package.json` of a documentation site the app declares in hfs.json `docs.sites` (`docs/<site>/package.json`, which R452 and PROJECT-DOCS-1 require) is no service root, so HFS_SERVICE_PLACEMENT no longer reports it. An undeclared `docs/<x>/package.json`, a manifest nested inside a site and every Dockerfile are still reported. 6.17.30 kept the site manifest outside R14 and R15 but not R163, so an app with declared sites could not pass its release gate.
 - Changed (h-docs-site-r270, `rules/doc-fresh.mts` R270): a page of a declared documentation site (`docs/<site>/`) teaches the reader's own package, so HFS_DOC_PATH_MISSING and HFS_DOC_COMMAND_UNKNOWN no longer read its fenced code blocks (``` or ~~~) or inline code: their paths and `npm run` lines are samples of that package, not citations of this repository. Its markdown links and prose are still read, and a link to a sibling page resolves to the page file `<target>.md` or `<target>.mdx` (the form Nextra and Docusaurus route). Every other document is judged as before.
 - App follow-up: none; an app with declared docs sites passes R163 and R270 after the pin bump.
+- App follow-up: none; an app with declared docs sites passes R163 after the pin bump.
 
 ## 6.17.30 - 2026-12-05
 
