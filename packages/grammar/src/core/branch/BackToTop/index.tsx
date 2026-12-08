@@ -51,8 +51,8 @@ const useScrollState = (threshold: number | undefined): { readonly progress: num
 }
 
 /**
- * The floating way back to the top of a long page (owner 2026-12-07, look B): a round 44px button at the bottom end corner, the surface fill and a
- * hairline border, an up-arrow glyph (svg), and a ring round it that fills in the accent as the reader goes down the page (0 to 100% of its scroll).
+ * The floating way back to the top of a long page (owner 2026-12-07, look B): a round 44px button at the bottom end corner, the surface fill, an
+ * up-arrow glyph (svg), and ONE ring on its edge (owner 2026-12-08) that is its border and fills in the accent as the reader goes down the page.
  * It shows once the reader is past the first screen and fades in and out; a press scrolls to the top, smoothly unless the reader asked for less
  * motion. Hidden, it leaves the tab order and the accessibility tree. Every colour is a token, so it follows light and dark. Place it once per page.
  */
