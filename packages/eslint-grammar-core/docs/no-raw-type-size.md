@@ -12,7 +12,7 @@ In product source it reports:
 - a `fontSize` key of an object (a JSX `style`, a style constant, a chart option) and a `fontSize` JSX attribute;
 - a CSS `font-size` declaration written in a string or a template literal.
 
-It leaves alone colour utilities (`text-muted`), the role classes, the app's theme layer (`modules/brand/`, the tokens), Grammar's own sources, and Freestyle and Fragment regions. App stylesheets are judged by the CSS canon: `starci/token-only` refuses a `font-size` that is not a token, and `starci/no-grammar-private-token` refuses the Grammar's type tokens.
+It leaves alone colour utilities (`text-muted`), the role classes, the app's theme layer (`modules/brand/`, the tokens), Grammar's own sources, and Fragment regions. App stylesheets are judged by the CSS canon: `starci/token-only` refuses a `font-size` that is not a token, and `starci/no-grammar-private-token` refuses the Grammar's type tokens.
 
 **Invalid**
 

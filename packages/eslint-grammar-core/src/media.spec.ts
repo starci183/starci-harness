@@ -43,8 +43,6 @@ test("R442: media is drawn by Image, Video and Illustration, never a raw element
       { filename: BLOCK, code: IMPORTS + "export const A = () => <Video title=\"Intro\" sources={[{ src: \"/a.webm\", type: \"video/webm\" }]} />" },
       // an element the Grammar has no component for stays available
       { filename: FEATURE, code: "export const A = () => <audio src=\"/a.mp3\" controls />" },
-      // a Freestyle region's raw elements are exempt
-      { filename: FEATURE, code: "import { Freestyle } from \"@starci/grammar/core\"\nexport const A = () => <Freestyle reason=\"third-party embed\"><video src=\"/a.mp4\" /></Freestyle>" },
       // a script is not app source
       { filename: SCRIPT, code: "export const A = () => <img src=\"/a.png\" alt=\"\" />" },
       // a member name is not the intrinsic element

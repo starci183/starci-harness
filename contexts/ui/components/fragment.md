@@ -3,14 +3,26 @@
 Contract: [Fragment](../../grammars/contract.md#fragment). Vendor: none (a Common region).
 
 ## Job
-Give the app and its fans one sanctioned place where anything goes: any markup, any class name and any library (a graph
+Give the app and its fans the Grammar's ONE sanctioned escape hatch, a place where anything goes: the app's own plain elements and
+CSS (layout, paint, radius, arbitrary values, absolutely positioned art), any markup, any class name and any library (a graph
 editor, an animation library; a chart is NOT such a case: [charts](charts.md)) when no grammar component fits. The Grammar draws nothing inside it and its
 lint reports nothing inside it. It is a last resort: the rest of the page stays on the grammar, and every use is listed for audit.
 
 `Fragment` renders NO wrapper element, only its children, like React's `Fragment`: there is no `as`, no `className` and no
-DOM stamp. `reason` is required and serves the lint and the inventory. [Freestyle](freestyle.md) is the narrow hatch
-(a block of own plain elements and CSS, with the Grammar's components still judged inside it); a region that needs a library, or a
-Grammar component drawn off-contract, is `Fragment`.
+DOM stamp. `reason` is required and serves the lint and the inventory.
+
+## The app's own plain region
+A region of the app's own plain elements and CSS (a sign-in brand art composed of absolutely positioned pieces) is the app's own
+div inside the region, and that div is the box:
+
+```tsx
+<Fragment reason="sign-in brand art">
+  <div className="signin-art">...</div>
+</Fragment>
+```
+
+Fragment adds no box, so a region that must fill its host gives its own div the fill (`inline-size: 100%; block-size: 100%` in its
+class, or Tailwind `size-full`); a CSS selector targets the app's own class, never a Grammar stamp.
 
 ## Choose
 
@@ -19,8 +31,7 @@ Choice `fragment.choose.region`: whether a region is written by hand.
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
 | grammar | a grammar component or composition expresses the region | that component, never `Fragment` | judgement |
-| freestyle | the region needs only the app's own plain elements and CSS | `Freestyle` | judgement; lint `starci-grammar/freestyle-has-reason` |
-| fragment | the region needs a library the Grammar does not ship (an animation library such as `motion`), or markup and classes no other hatch allows | `Fragment` with a `reason` that names why nothing fits, around that region only | judgement; lint `starci-grammar/fragment-has-reason` |
+| fragment | the region needs the app's own plain elements and CSS, a library the Grammar does not ship (an animation library such as `motion`), or markup and classes the Grammar does not allow | `Fragment` with a `reason` that names why nothing fits, around that region only | judgement; lint `starci-grammar/fragment-has-reason` |
 
 Wrap the one region, not the page. A graph (a run's flow, a data ERD, a knowledge map) is no Fragment: it is the core's graph ext,
 `@starci/grammar/core/ext/graph` ([graph](graph.md)), drawn in the Grammar's tokens; long authored markdown is the markdown ext
@@ -46,7 +57,7 @@ open no region, and neither does an app component that is merely named `Fragment
 
 ## Owner split
 - **Grammar owns:** the component itself: children in, children out, the required `reason`. Nothing else.
-- **Knowledge decides:** grammar vs freestyle vs fragment (the table above); that it is a last resort.
+- **Knowledge decides:** grammar vs fragment (the table above); that it is a last resort.
 - **App author decides:** the region, its markup, CSS and libraries, and the reason in a few words.
 
 ## What lint does inside and outside

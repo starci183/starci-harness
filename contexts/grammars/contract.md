@@ -489,20 +489,16 @@ The `Calendar` takes a controlled `value`, `minValue` and `maxValue`, `isDateUna
 on hover and to a screen reader), a `locale` (and so the week's first day: Monday for Vietnamese) with `firstDayOfWeek` to override,
 and `isLoading` (header and cells kept, numbers as geometry, nothing focusable). A taken time is a disabled option of the `Select` of times, with a `disabledReason`.
 
-### Freestyle
-
-Freestyle is the one sanctioned escape hatch: a div that fills its host, where the app writes its own plain elements and
-CSS because no Grammar component fits (a sign-in brand art, say). It adds no paint, inset or radius, names its `reason`
-(stamped as `data-grammar-freestyle-reason`), and is a last resort: the rest of the page stays on the grammar, and a
-Grammar component inside it keeps its contract.
-
 ### Fragment
 
-Fragment is the broad escape hatch: a region that renders no element, only its children (like React's Fragment), where the app and its fans write any markup, any class name
-and use any library (a graph editor, an animation library) because no Grammar component fits. It adds no paint, inset or radius,
-names its `reason` (for the lint and the inventory; with no element there is nothing to stamp), and is a last resort. The Grammar lint reports nothing in its subtree, nor an import used
-only there; outside it every rule stays. The Grammar ships no graph component and imports no graph or animation library (its motion is the CSS
-transitions its tokens drive); an app uses such a library only inside Fragment, and every use is listed by the Fragment inventory.
+Fragment is the Grammar's one escape hatch: a region that renders no element, only its children (like React's Fragment), where the app
+and its fans write any markup, any class name and use any library (a graph editor, an animation library) because no Grammar component fits.
+A region of the app's own plain elements and CSS (a sign-in brand art of absolutely positioned pieces) is the app's own `<div className="...">`
+inside `<Fragment reason="...">`: that div is the box, and it fills its host only when its own class says so. Fragment adds no paint, inset
+or radius, names its `reason` (for the lint and the inventory; with no element there is nothing to stamp), and is a last resort. The Grammar
+lint reports nothing in its subtree, nor an import used only there; outside it every rule stays. The Grammar ships no graph component and
+imports no graph or animation library (its motion is the CSS transitions its tokens drive); an app uses such a library only inside Fragment,
+and every use is listed by the Fragment inventory.
 
 ### Page
 

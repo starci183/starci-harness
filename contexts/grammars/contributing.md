@@ -28,7 +28,7 @@ Before writing anything, answer these in order. Stop at the first that settles i
 2. **Does an existing `kind`, slot or field cover it?** Add a field, not a component.
 3. **Is it a capability or a feature?** Name three unrelated products that would use it, chat, billing and a game say. If you cannot, it
    belongs in the app. A feature that looks generic is still a feature: a pricing tick, a leaderboard medal, a conversation list.
-4. **Could an app fill the gap with `Freestyle` for now?** One screen needing it is not a reason. Two apps needing it are.
+4. **Could an app fill the gap with a `Fragment` region for now?** One screen needing it is not a reason. Two apps needing it are.
 5. **What is removed or narrowed by adding it?** A new component that overlaps an old one replaces it in the same change.
 
 Write the answers in the change's description. No answer, no component.
@@ -66,7 +66,6 @@ yes. Each exception has its reason and its holder; no other exists.
 | Exception | Reason | Held by |
 | --- | --- | --- |
 | `Text` inline content | a sentence holds `Code`, `Link`, `Kbd` | R357 `text-inline-only` refuses a block component in it |
-| `Freestyle` `className` | the one sanctioned hole, with a stated reason | R341 |
 | `Tooltip` behind a leaf | `disabledReason` needs one; the leaf uses the vendor part | the import check sees no upward edge |
 | `DataTable` `render` per column | a cell draws from row data; a client branch | R361: no function prop from a server file |
 | Vendor field props over budget | parity forwards them | the budget counts own props only |

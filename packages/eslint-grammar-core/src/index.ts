@@ -11,7 +11,6 @@ import { rules as choiceControlsRules } from "./choice-controls.ts"
 import { rules as fragmentRules } from "./fragment.ts"
 import { rules as drawingRules } from "./drawing.ts"
 import { rules as fieldLabelRules } from "./field-label.ts"
-import { rules as freestyleRules } from "./freestyle.ts"
 import { rules as gapProximityRules } from "./gap-proximity.ts"
 import { rules as grammarBoundaryRules } from "./grammar-boundary.ts"
 import { rules as iconRules } from "./icon.ts"
@@ -83,7 +82,6 @@ const DECLARED: readonly { readonly law: string; readonly rules: Readonly<Record
   { law: "choice-controls", rules: choiceControlsRules },
   { law: "drawing", rules: drawingRules },
   { law: "field-label", rules: fieldLabelRules },
-  { law: "freestyle", rules: freestyleRules },
   { law: "gap-proximity", rules: gapProximityRules },
   { law: "grammar-boundary", rules: grammarBoundaryRules },
   { law: "icon", rules: iconRules },

@@ -16,7 +16,6 @@ import { isSiteFile } from "./lib/site-scope.ts"
  *   - the public class of one of them in a class string (`starci-type-display-hero`, `starci-type-lead`, `starci-type-title-card`, …).
  *
  * It is one general rule, approved with the group. Unlike `no-raw-type-size` it is not a counting rule: no console uses the group yet.
- * Freestyle regions are not exempt: a display role is a Grammar role, not a raw style.
  */
 
 /** The site group's roles and their public classes (dots as dashes). */

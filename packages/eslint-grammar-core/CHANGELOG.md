@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.7 - 2026-12-09
+
+- Removed (owner 2026-12-09, with @starci/grammar 0.64.63): `starci-grammar/freestyle-has-reason` (R341, `FE_FREESTYLE_REASON_MISSING`) and the Freestyle exemption of the pane, media, icon, token, spacing and type laws; `Fragment` (`fragment-has-reason`) is the one escape hatch and its region stays exempt from every law.
+
 ## 0.64.6 - 2026-12-03
 
 - Added (owner 2026-12-03, with @starci/grammar 0.64.54): `starci-grammar/link-placement` (`FE_LINK_PLACEMENT`, law LINK-PLACEMENT), a hint in the counting cohort at warn. It reports a Grammar `Button` or `IconButton` with a literal `variant="link"` in a `PageHeader` `actions`, the `actions` of a `Page` `header`, or a `Dialog`, `Drawer` or `AlertDialog` `footer`: `link` is only for a button in a tight spot. Docs `docs/link-placement.md`.

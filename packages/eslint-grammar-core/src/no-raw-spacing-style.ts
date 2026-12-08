@@ -1,7 +1,7 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "@starci/eslint-canon-fe/lib/scope.mjs"
-import { defineFamilyRules, defineRule, exemptFreestyle } from "./lib/rule-contract.ts"
+import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 
 /**
  * THE SPACING ROLES (SPACING-ROLES; contexts/ui/scale.md "The spacing roles"). A distance between two things an app
@@ -12,7 +12,7 @@ import { defineFamilyRules, defineRule, exemptFreestyle } from "./lib/rule-contr
  * (`gap`, `rowGap`, `columnGap`, `padding`, `paddingInline`, `paddingTop`, …, `margin`, `marginBlockStart`, …), whatever its value.
  *
  * WHAT IT LEAVES ALONE. Every other style key (a width, a transform, a colour variable), an object that is not a JSX `style` (a chart
- * option, a canvas measure), Freestyle and Fragment regions and non-product source.
+ * option, a canvas measure), Fragment regions and non-product source.
  *
  * It is a counting rule (`COUNTING` in index.ts): reported and counted at warn until both apps have moved onto the roles, then blocking.
  */
@@ -37,7 +37,7 @@ const inStyleAttribute = (node: TSESTree.Property): boolean => {
 }
 
 /** No raw gap, padding or margin in a JSX `style`: the relation is a Grammar spacing role. */
-export const noRawSpacingStyle: Rule.RuleModule = exemptFreestyle(defineRule({
+export const noRawSpacingStyle: Rule.RuleModule = defineRule({
   meta: {
     type: "suggestion",
     docs: { description: "SPACING-ROLES: spacing is a Grammar role (Stack or Cluster `gap`, the inset of a Grammar box); no gap, padding or margin in a JSX style." },
@@ -56,7 +56,7 @@ export const noRawSpacingStyle: Rule.RuleModule = exemptFreestyle(defineRule({
       },
     }
   },
-}))
+})
 
 /** The rules this law contributes to the plugin. */
 export const rules: Record<string, Rule.RuleModule> = {

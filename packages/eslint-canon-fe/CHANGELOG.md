@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.4 - 2026-12-09
+
+- Removed (owner 2026-12-09, with @starci/grammar 0.64.63): the Freestyle exemption (`lib/freestyle`, `exemptFreestyle`). `no-raw-brand-value`, `no-inline-class-name`, `no-spacing-utility`, `no-app-surface-paint`, `no-arbitrary-value` and `no-raw-font` keep only the Fragment exemption.
+
 ## 9.22.3 - 2026-11-27
 
 - Released (train 2026-11-27): the removal of `no-native-img` (h-dedupe-checks), listed under 9.22.2, landed after 9.22.2 was published (npm's 9.22.2 is commit 3627d3358 and still holds the rule); this version carries it.

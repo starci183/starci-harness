@@ -14,7 +14,6 @@
 import type { TSESTree } from "@typescript-eslint/utils"
 import { isContentFile } from "./comments.ts"
 import { defineRule, type Node, type Recommended, type Rules } from "./lib/rule.ts"
-import { exemptFreestyle } from "./lib/freestyle.ts"
 
 /** A Tailwind utility that sets a size, weight, style, case, leading or tracking (with any variant prefix). */
 const RAW_FONT_UTILITY =
@@ -30,7 +29,7 @@ const isClassAttribute = (node: Node): boolean =>
   node.type === "JSXAttribute" && node.name.type === "JSXIdentifier" && (node.name.name === "className" || node.name.name === "class")
 
 /** No raw font utility or inline font style in app code. */
-export const noRawFont = exemptFreestyle(defineRule({
+export const noRawFont = defineRule({
   meta: {
     type: "problem",
     docs: { description: "Typography comes from the grammar's scale; no raw font utility or inline font style." },
@@ -72,7 +71,7 @@ export const noRawFont = exemptFreestyle(defineRule({
       },
     }
   },
-}))
+})
 
 /** The rules this law contributes to the plugin. */
 export const rules = {

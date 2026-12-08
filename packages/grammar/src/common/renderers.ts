@@ -57,7 +57,6 @@ export { StickyStory, type StickyStoryProps, type StickyStoryStep } from "../cor
 export { Grid, balancedColumns, type GridCardColumns, type GridKind, type GridProps } from "../core/frame/Grid/index.js"
 export { StateMark, type StateMarkProps } from "../core/StateMark.js"
 export { OtpInput, type OtpInputProps } from "../core/branch/OtpInput/index.js"
-export { Freestyle, type FreestyleProps } from "../core/frame/Freestyle/index.js"
 export { Fragment, type FragmentProps } from "../core/frame/Fragment/index.js"
 export { PrimaryRailLayout, type PrimaryRailLayoutProps } from "../core/frame/PrimaryRailLayout/index.js"
 export { ScheduleGrid, SCHEDULE_DRAG_TYPE, startScheduleDrag, type ScheduleColumn, type ScheduleRow, type ScheduleItem, type ScheduleCellLabel, type ScheduleDropSource, type ScheduleResize, type ScheduleTone, type ScheduleGridProps } from "../core/frame/ScheduleGrid/index.js"

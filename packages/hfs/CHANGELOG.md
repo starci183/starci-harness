@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.32 - 2026-12-09
+
+- Removed (owner 2026-12-09): rule R341 (`FE_FREESTYLE_REASON_MISSING`) with the Grammar's `Freestyle`; the pane and media laws name the Grammar `Fragment` region as their exemption. The small-renames codemod reports `Freestyle` as `REMOVED_COMPONENT` (write the region as an own div inside `<Fragment reason>`).
+
 ## 6.17.31 - 2026-12-08
 
 - Fixed (h-docs-site-placement, `rules/services.mts` R163): the `package.json` of a documentation site the app declares in hfs.json `docs.sites` (`docs/<site>/package.json`, which R452 and PROJECT-DOCS-1 require) is no service root, so HFS_SERVICE_PLACEMENT no longer reports it. An undeclared `docs/<x>/package.json`, a manifest nested inside a site and every Dockerfile are still reported. 6.17.30 kept the site manifest outside R14 and R15 but not R163, so an app with declared sites could not pass its release gate.

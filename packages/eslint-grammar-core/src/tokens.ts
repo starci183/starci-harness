@@ -6,7 +6,7 @@ import { classTextVisitors } from "@starci/eslint-canon-fe/lib/class-text.mjs"
 import { hfsOf } from "@starci/eslint-canon-fe/lib/hfs.mjs"
 import type { HfsView } from "@starci/eslint-canon-fe/lib/hfs.mjs"
 import { classOf, isProductSource } from "@starci/eslint-canon-fe/lib/scope.mjs"
-import { defineFamilyRules, defineRule, exemptFreestyle } from "./lib/rule-contract.ts"
+import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Node, ReaderContext } from "./lib/types.ts"
 
 /**
@@ -19,7 +19,7 @@ const FRACTIONAL =
   /\b(?:gap|gap-x|gap-y|p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|space-x|space-y|inset|top|bottom|left|right|size|w|h)-\d+\.\d+\b/
 
 /** A fractional step is off the ladder, not between two rungs. */
-export const noFractionalStep: Rule.RuleModule = exemptFreestyle(defineRule({
+export const noFractionalStep: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
     docs: { description: "A measurement takes a whole rung; a fractional step is off the scale." },
@@ -36,7 +36,7 @@ export const noFractionalStep: Rule.RuleModule = exemptFreestyle(defineRule({
       if (hit) context.report({ node, messageId: "fractional", data: { cls: hit[0] } })
     })
   },
-}))
+})
 
 /**
  * Names Tailwind resolves ITSELF, which therefore promise nothing about this theme.

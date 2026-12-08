@@ -40,7 +40,8 @@ const RENAMES: ReadonlyMap<string, string> = new Map([
 const REPLACED = new Set(['ChatBubbleSkeletons', 'StatusDot', 'ConnectionStatus', 'CloseButton', 'TextAction', 'FlowGraph', 'SurfaceCopyGroup']);
 /** Exports a person migrates: the finding sits on the import (and on a namespace member use). */
 const REMOVED: ReadonlyMap<string, { code: string; reason: string }> = new Map([
-  ['Backdrop', { code: 'REMOVED_COMPONENT', reason: 'Backdrop is gone: a tinted brand ground is a soft card or Freestyle' }],
+  ['Backdrop', { code: 'REMOVED_COMPONENT', reason: 'Backdrop is gone: a tinted brand ground is a soft card, or an own div inside a Fragment' }],
+  ['Freestyle', { code: 'REMOVED_COMPONENT', reason: 'Freestyle is gone: write the region as an own <div className> inside <Fragment reason="...">' }],
   ['RankArtwork', { code: 'REMOVED_COMPONENT', reason: 'RankArtwork is gone: move the artwork into the app as assets' }],
   ['IncludedMark', { code: 'REMOVED_COMPONENT', reason: 'IncludedMark is gone: use Icon with a check glyph' }],
   ['foldForSearch', { code: 'REMOVED_EXPORT', reason: 'foldForSearch is no longer exported from the grammar' }],

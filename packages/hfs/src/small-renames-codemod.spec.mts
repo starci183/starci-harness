@@ -135,9 +135,10 @@ test('13. FlowGraph with direction, a dynamic layout, or the moved types is repo
 });
 
 test('14. removed components and foldForSearch are reported on the import', () => {
-  const result = run('Backdrop, RankArtwork, IncludedMark, foldForSearch', 'const A = () => <Backdrop />;');
-  assert.deepEqual(codes(result), ['REMOVED_COMPONENT', 'REMOVED_COMPONENT', 'REMOVED_COMPONENT', 'REMOVED_EXPORT']);
-  assert.match(result.findings[0]?.reason ?? '', /Freestyle/);
+  const result = run('Backdrop, RankArtwork, IncludedMark, foldForSearch, Freestyle', 'const A = () => <Backdrop />;');
+  assert.deepEqual(codes(result), ['REMOVED_COMPONENT', 'REMOVED_COMPONENT', 'REMOVED_COMPONENT', 'REMOVED_EXPORT', 'REMOVED_COMPONENT']);
+  assert.match(result.findings[0]?.reason ?? '', /Fragment/);
+  assert.match(result.findings[4]?.reason ?? '', /Fragment reason/);
 });
 
 test('14. SurfaceCopyGroup becomes Stack by density; anything else is reported', () => {

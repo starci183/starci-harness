@@ -25,14 +25,14 @@ split, where that pane is hidden. `tools` sits at the top trailing edge; `footer
 form. `children` is the form or its outcome, at the same bounded measure in every state. The required `label` names
 the main landmark. An outer `WorkspaceShell` or another main landmark does not wrap it.
 
-Artwork composition is the app's asset work. A sanctioned `Freestyle` can crop and position decorative assets inside
+Artwork composition is the app's asset work. The app's own div inside a sanctioned `Fragment` can crop and position decorative assets inside
 the `artwork` slot; it owns none of the entry frame's tracks, form bounds or mobile visibility.
 
 ## Capability questions
 
 `Page` and `WorkspaceShell` own normal application chrome; `Grid` owns relations among regions. None owns a full-height
 entry task's conditional identity pane, bounded centred form, top tools and bottom support. No existing kind covers
-that job. The role is a frame, so its named slots and form children are the frame's content boundary. A `Freestyle`
+that job. The role is a frame, so its named slots and form children are the frame's content boundary. A hand-written
 entry layout would leave the region's structure to each app, contrary to LAYOUT-2. Publishing this owner removes that
 structural choice from app frames while retaining app-owned artwork and copy.
 

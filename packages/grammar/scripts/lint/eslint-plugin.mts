@@ -60,8 +60,6 @@ const COMPONENT_FILE = /[\\/]src[\\/]core[\\/](leaf|branch|composite|frame)[\\/]
  * `text-inline-only` refuses, and `Quote` (0.64.11), whose `children` are its words when they carry inline code or marks.
  */
 const INLINE_CONTENT = new Set(["Text", "Quote"])
-/** The one hole, with a stated reason (R341). */
-const CLASS_NAME_HOLE = new Set(["Freestyle"])
 /** Types of a part the component receives, not props it takes: an icon source's own props. */
 const RECEIVED = new Set(["ComponentType", "ElementType", "FunctionComponent"])
 const RECEIVED_SHAPE = new Set(["TSFunctionType", "TSConstructorType"])
@@ -82,8 +80,8 @@ const subtree = (node: Ast, found: Ast[] = []): Ast[] => {
 /**
  * The tier binding of a component's props (the ladder leaf, branch, composite, frame; `NoChildren` and `LabelChild` of `src/core/tier.ts`).
  * A frame owns a region and takes `children`. A leaf takes at most its text label (`children: string` or `LabelChild`). A branch or a
- * composite takes none (`NoChildren`), so nested JSX under it fails to compile for every caller. No component takes `className`, bar
- * `Freestyle`; a props type that passes an element's attributes through omits it. The rule reads the `<Name>Props` of the component
+ * composite takes none (`NoChildren`), so nested JSX under it fails to compile for every caller. No component takes `className`; a
+ * props type that passes an element's attributes through omits it. The rule reads the `<Name>Props` of the component
  * folder and the local types it names.
  */
 export const tierProps: Rule.RuleModule = {
@@ -129,14 +127,14 @@ export const tierProps: Rule.RuleModule = {
                     for (const node of subtree(declaration)) {
                         if (node.type !== "TSPropertySignature") continue
                         const key = nameOf(node.key)
-                        if (key === "className" && !CLASS_NAME_HOLE.has(name)) report(node, `${name} takes no className: a role prop or the structure decides the look.`)
+                        if (key === "className") report(node, `${name} takes no className: a role prop or the structure decides the look.`)
                         if (key !== "children" || tier === "frame" || INLINE_CONTENT.has(name)) continue
                         const annotation = isAst(node.typeAnnotation) && isAst(node.typeAnnotation.typeAnnotation) ? node.typeAnnotation.typeAnnotation.type : ""
                         const allowed = tier === "leaf" ? ["TSStringKeyword", "TSNeverKeyword"] : ["TSNeverKeyword"]
                         if (!allowed.includes(annotation)) report(node, tier === "leaf" ? "A leaf takes its text label as `children: string`, never a node." : `A ${tier} takes no children: name the slot for its role.`)
                     }
                 }
-                if (PASSTHROUGH.test(text) && !text.includes('"className"') && !CLASS_NAME_HOLE.has(name)) report(root, `${name}Props passes an element's attributes through: omit "className".`)
+                if (PASSTHROUGH.test(text) && !text.includes('"className"')) report(root, `${name}Props passes an element's attributes through: omit "className".`)
                 if (tier === "frame" || INLINE_CONTENT.has(name)) return
                 const labelled = tier === "leaf" && /children[?]?: string/.test(text)
                 if (!text.includes("NoChildren") && !text.includes("LabelChild") && !labelled) {

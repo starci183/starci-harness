@@ -115,22 +115,6 @@ export const AccentCorner: Story = {
   ),
 };
 
-/**
- * Freestyle: the sanctioned escape hatch. It fills its host, adds no paint of its own,
- * stamps its reason, and the app's own divs and CSS inside it are the app's.
- */
-export const Freestyle: Story = {
-  render: () => (
-    <div data-story-freestyle="true" style={{ blockSize: '16rem', inlineSize: '28rem' }}>
-      <G.Freestyle reason="story: hand-placed art">
-        <div style={{ position: 'relative', blockSize: '100%', borderRadius: '1.25rem', background: 'linear-gradient(135deg, #fde68a, #f9a8d4)' }}>
-          <div style={{ position: 'absolute', insetBlockStart: '1rem', insetInlineEnd: '1rem', inlineSize: '5.5rem', blockSize: '5.5rem', borderRadius: '9999px', background: '#ffffffaa' }} />
-        </div>
-      </G.Freestyle>
-    </div>
-  ),
-};
-
 const checkRows: readonly G.ListRowData[] = [
   { id: 'a', title: 'Email verified', state: 'affirmative' },
   { id: 'b', title: 'Payment method', description: 'Expires soon', state: 'cautionary' },
