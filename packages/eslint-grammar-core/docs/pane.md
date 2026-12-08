@@ -11,7 +11,7 @@ bottom edge that chrome owns.
 
 Every rule below is an error in `coreGrammarConfig`; none can be switched off or suppressed inline. They apply to product
 source (the route, feature, component, hook, foundation, module and transport tiers and the workspace packages); a script or
-a file no slot owns is not judged. A raw element inside a `Freestyle` subtree is the app's own and is not judged.
+a file no slot owns is not judged. Code inside a Grammar `Fragment` region is the app's own and is not judged.
 
 Children are read through `cond ? <Pane/> : null`, `cond && <Pane/>`, `items.map(() => <Pane/>)`, arrays and fragments (a
 fragment inside a `Pane` is read through; a fragment as a `PaneGrid` child is refused). null, false and `undefined` render
@@ -44,7 +44,7 @@ finding: its cell renders blank.
 
 ## `starci-grammar/pane-children`
 
-A raw element, or a Grammar component other than `PaneSection`, `PaneGrid`, `ChatFrame` (the one child of a chat pane) and `Freestyle`, placed directly in a `Pane` is a
+A raw element, or a Grammar component other than `PaneSection`, `PaneGrid`, `ChatFrame` (the one child of a chat pane), placed directly in a `Pane` is a
 finding: it skips the inset the pane publishes. A project component is allowed here and judged in its own file.
 
 **Invalid**

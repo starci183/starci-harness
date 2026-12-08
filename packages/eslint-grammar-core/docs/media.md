@@ -10,7 +10,7 @@ draws no loading or failure state, picks no rendition for the screen and carries
 The rule is an error in `coreGrammarConfig`; it cannot be switched off or suppressed inline. It applies to the files
 `no-raw-structural-element` judges: app source that composes the Grammar and any workspace package except the
 `<family>-ui` package, whose components are the renderers (the Grammar's own implementation is the one place a raw media
-element belongs). The raw elements of a `Freestyle` region are exempt. `audio` is not refused: the Grammar has no component
+element belongs). Code inside a Grammar `Fragment` region is exempt. `audio` is not refused: the Grammar has no component
 for it.
 
 ## `starci-grammar/no-raw-media`

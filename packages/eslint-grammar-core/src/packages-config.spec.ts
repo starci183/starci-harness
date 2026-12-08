@@ -68,10 +68,11 @@ test("a view of another family is refused as the family config refuses it", () =
   } finally { app.cleanup() }
 })
 
-test("a view of a package is judged by the family rules: a Freestyle region without its reason is refused", () => {
+test("a view of a package is judged by the family rules: a Fragment region without its reason is refused", () => {
   const text = [
-    "/** A view that opens a Freestyle region. */",
-    "export const View = (): React.ReactElement => <Freestyle>hand drawn</Freestyle>",
+    "import { Fragment } from \"@starci/grammar\"",
+    "/** A view that opens a Fragment region. */",
+    "export const View = (): React.ReactElement => <Fragment>hand drawn</Fragment>",
     "",
   ].join("\n")
   const app = appWith({ "src/views/View.tsx": text, "src/panels/Panel.tsx": text, "src/node/index.ts": "export const node: number = 1\n" })
@@ -79,10 +80,10 @@ test("a view of a package is judged by the family rules: a Freestyle region with
     const linter = new Linter({ cwd: app.root, configType: "flat" })
     const config = coreGrammarPackagesConfig({ hfs: app.hfs })
     const view = linter.verify(text, config, { filename: join(app.root, "packages/sdk/src/views/View.tsx") })
-    assert.ok(view.some((message) => message.ruleId === "starci-grammar/freestyle-has-reason"), view.map((message) => message.ruleId).join(", "))
+    assert.ok(view.some((message) => message.ruleId === "starci-grammar/fragment-has-reason"), view.map((message) => message.ruleId).join(", "))
     // every .tsx file of a package draws with the Grammar, whatever its folder (FE-PACKAGES-2)
     const client = linter.verify(text, config, { filename: join(app.root, "packages/sdk/src/panels/Panel.tsx") })
-    assert.ok(client.some((message) => message.ruleId === "starci-grammar/freestyle-has-reason"), client.map((message) => message.ruleId ?? message.message).join(", "))
+    assert.ok(client.some((message) => message.ruleId === "starci-grammar/fragment-has-reason"), client.map((message) => message.ruleId ?? message.message).join(", "))
     const back = linter.verify("export const node: number = 1\n", config, { filename: join(app.root, "packages/sdk/src/node/index.ts") })
     assert.match(back.map((message) => message.message).join("\n"), /No matching configuration/, "the back-end subpaths are not the family's")
   } finally { app.cleanup() }

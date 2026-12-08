@@ -18,7 +18,7 @@ import { noPaneSectionPadding, paneChildren, paneGridChildren, paneGridPage, rec
 const BLOCK = at("apps/web/src/components/blocks/Category/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
 const IMPORTS =
-  "import { ChatFrame, Freestyle, Divider, Page, Pane, PaneGrid, PaneHeader, PaneSection, SearchField, SurfaceCard } from \"@starci/grammar/core\"\n" +
+  "import { ChatFrame, Divider, Page, Pane, PaneGrid, PaneHeader, PaneSection, SearchField, SurfaceCard } from \"@starci/grammar/core\"\n" +
   "import { CategoryPane } from \"./CategoryPane\"\n"
 
 test("the law publishes four rules, each an error, each with its failure code", () => {
@@ -43,8 +43,6 @@ test("R345: a PaneGrid child is a Pane element", () => {
       { filename: BLOCK, code: IMPORTS + "export const A = () => <G.PaneGrid areas={{ base: [\"a\"] }}><G.Pane area=\"a\" /></G.PaneGrid>" },
       // a Pane inside a Pane's own nested grid is that grid's child, judged on its own
       { filename: BLOCK, code: IMPORTS + "export const A = () => <PaneGrid areas={{ base: [\"a\"] }}><Pane area=\"a\" inset=\"flush\"><PaneGrid areas={{ base: [\"b\"] }}><Pane area=\"b\" /></PaneGrid></Pane></PaneGrid>" },
-      // a Freestyle subtree is the app's own: its raw wrapper is not judged
-      { filename: BLOCK, code: IMPORTS + "export const A = () => <Freestyle reason=\"legacy canvas\"><PaneGrid areas={{ base: [\"a\"] }}><div /></PaneGrid></Freestyle>" },
       // a const that holds a Pane (or a conditional of Panes) renders that Pane: the grid places it by its area
       { filename: BLOCK, code: IMPORTS + "export const A = (p: P) => { const side = <Pane area=\"side\" />; const detail = p.open ? <Pane area=\"detail\" /> : null; return <PaneGrid areas={{ base: [\"side detail\"] }}>{side}{detail}</PaneGrid> }" },
       // another element's children are not a grid's
@@ -85,9 +83,6 @@ test("R346: a Pane holds PaneSections or one PaneGrid", () => {
       // an expression this rule cannot follow is judged where it is built
       { filename: BLOCK, code: IMPORTS + "export const A = (p: P) => <Pane area=\"a\">{p.sections}</Pane>" },
       { filename: BLOCK, code: IMPORTS + "export const A = () => <div><SearchField /></div>" },
-      // the Freestyle region is the escape hatch, with its own reason law
-      { filename: BLOCK, code: IMPORTS + "export const A = () => <Pane area=\"a\"><Freestyle reason=\"brand art\"><div /></Freestyle></Pane>" },
-      { filename: BLOCK, code: IMPORTS + "export const A = () => <Freestyle reason=\"legacy\"><Pane area=\"a\"><div /></Pane></Freestyle>" },
       { filename: SCRIPT, code: IMPORTS + "export const A = () => <Pane area=\"a\"><div /></Pane>" },
     ],
     invalid: [
@@ -99,7 +94,7 @@ test("R346: a Pane holds PaneSections or one PaneGrid", () => {
       { filename: BLOCK, code: IMPORTS + "export const A = (p: P) => <Pane area=\"list\">{p.rows.map((row) => <li key={row.id} />)}</Pane>", errors: [{ messageId: "notSection" }] },
       { filename: BLOCK, code: IMPORTS + "export const A = () => <Pane area=\"list\"><><SearchField /><PaneSection /></></Pane>", errors: [{ messageId: "notSection" }] },
       { filename: BLOCK, code: IMPORTS + "import * as G from \"@starci/grammar/core\"\nexport const A = () => <Pane area=\"list\"><G.SearchField /></Pane>", errors: [{ messageId: "notSection" }] },
-      { filename: BLOCK, code: IMPORTS + "export const A = () => <Pane area=\"list\"><Freestyle reason=\"x\"><div /></Freestyle><div /></Pane>", errors: [{ messageId: "notSection" }] },
+      { filename: BLOCK, code: IMPORTS + "export const A = () => <Pane area=\"list\"><PaneSection /><div /></Pane>", errors: [{ messageId: "notSection" }] },
     ],
   })
 })
@@ -123,7 +118,6 @@ test("R347: a PaneSection's outermost elements carry no padding or margin utilit
       { filename: BLOCK, code: IMPORTS + "export const A = () => <PaneSection><CategoryPane className=\"gap-2\" /></PaneSection>" },
       // the padding is outside any section
       { filename: BLOCK, code: IMPORTS + "export const A = () => <div className=\"px-4\"><SearchField /></div>" },
-      { filename: BLOCK, code: IMPORTS + "export const A = () => <Freestyle reason=\"legacy band\"><PaneSection><div className=\"px-4\" /></PaneSection></Freestyle>" },
       { filename: SCRIPT, code: IMPORTS + "export const A = () => <PaneSection><div className=\"px-4\" /></PaneSection>" },
     ],
     invalid: [
@@ -171,10 +165,6 @@ test("R348: a PaneGrid stands in Page chrome=\"panes\" or in a Pane, and Page ch
       { filename: BLOCK, code: IMPORTS + "export const A = (p: P) => <Page chrome={p.chrome}><PaneGrid areas={{ base: [\"a\"] }} /></Page>" },
       { filename: BLOCK, code: IMPORTS + "export const A = (p: P) => <Page {...p}><PaneGrid areas={{ base: [\"a\"] }} /></Page>" },
       { filename: BLOCK, code: IMPORTS + "export const A = () => <Page chrome=\"panes\">{<PaneGrid areas={{ base: [\"a\"] }} /> as JSX.Element}</Page>" },
-      // the Freestyle region is the app's own
-      { filename: BLOCK, code: IMPORTS + "export const A = () => <Freestyle reason=\"legacy canvas\"><Page chrome=\"panes\"><OfficeWorkspace /></Page></Freestyle>" },
-      { filename: BLOCK, code: IMPORTS + "export const A = () => <Freestyle reason=\"legacy canvas\"><SurfaceCard label=\"x\"><PaneGrid areas={{ base: [\"a\"] }} /></SurfaceCard></Freestyle>" },
-      { filename: BLOCK, code: IMPORTS + "export const A = () => <SurfaceCard label=\"x\"><Freestyle reason=\"legacy canvas\"><PaneGrid areas={{ base: [\"a\"] }} /></Freestyle></SurfaceCard>" },
     ],
     invalid: [
       // the hand-built shape: a PaneGrid inside a SurfaceCard

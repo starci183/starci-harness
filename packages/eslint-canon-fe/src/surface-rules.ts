@@ -5,7 +5,6 @@ import { typedClassStrings, typedPropertyStrings } from "./lib/typed-class-value
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { PathStep } from "./lib/bindings.ts"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "./lib/rule.ts"
-import { exemptFreestyle } from "./lib/freestyle.ts"
 import type { TypedString } from "./lib/typed-class-values.ts"
 
 /** A same-file variable definition: its declarator holds the binding pattern and the initializer. */
@@ -166,7 +165,7 @@ const stylePaint = (context: AnyContext, input: Node | null | undefined, seen = 
 }
 
 /** App classes carry layout; Grammar owns surface paint. */
-export const noAppSurfacePaint = exemptFreestyle(defineRule({
+export const noAppSurfacePaint = defineRule({
   meta: {
     type: "problem",
     docs: { description: "App composition CSS is layout-only; Grammar paints surfaces." },
@@ -216,7 +215,7 @@ export const noAppSurfacePaint = exemptFreestyle(defineRule({
       },
     }
   },
-}))
+})
 
 /** True for a plain element (`div`), as opposed to a component. */
 const rawElement = (opening: TSESTree.JSXOpeningElement): boolean => opening.name.type === "JSXIdentifier" && /^[a-z]/.test(opening.name.name)

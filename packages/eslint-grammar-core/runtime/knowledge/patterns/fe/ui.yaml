@@ -24,7 +24,7 @@ rules:
   - id: FE-UI
     title: Compose the selected Grammar
     kind: mandatory
-    hfsRules: [R93, R244, R313, R314, R315, R316, R317, R318, R319, R320, R338, R339, R340, R341, R345, R346, R347, R348, R349]
+    hfsRules: [R93, R244, R313, R314, R315, R316, R317, R318, R319, R320, R338, R339, R340, R345, R346, R347, R348, R349]
     requirement: |-
       Components compose the selected Grammar through its published entry and props; application CSS carries
       layout only (css.yaml). A missing visual capability is added to that Grammar before the app consumes it.
@@ -83,7 +83,6 @@ rules:
         - FE_MASCOT_ASSET_SLOT_MISSING
         - FE_RAW_MEDIA_ELEMENT
         - FE_RAISED_SURFACE_IN_SURFACE
-        - FE_FREESTYLE_REASON_MISSING
         - FE_PANE_GRID_CHILD_NOT_PANE
         - FE_PANE_CHILD_NOT_SECTION
         - FE_PANE_SECTION_PADDING

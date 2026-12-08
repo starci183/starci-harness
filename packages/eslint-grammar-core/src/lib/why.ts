@@ -162,11 +162,6 @@ export const why: Record<string, WhyEntry> = {
     en: "A second `isHighlight` in one render of `<file>`.",
     fix: "Keep the highlight on the one thing that matters now and give the other its plain state.",
   },
-  "freestyle-has-reason": {
-    code: "FE_FREESTYLE_REASON_MISSING",
-    en: "A `<Freestyle>` region in `<file>` has no non-empty string `reason`.",
-    fix: "Say why no Grammar component fits: `<Freestyle reason=\"sign-in brand art\">`. If a Grammar component fits, compose it instead.",
-  },
   "no-pane-section-padding": {
     code: "FE_PANE_SECTION_PADDING",
     en: "The outermost element a `PaneSection` renders in `<file>` carries a padding or margin utility, a second inset beside the one the pane publishes.",

@@ -91,7 +91,7 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | play a recording: MP4, WebM, an HLS or DASH stream | [video](video.md) |
 | draw decorative art: a hero, a marketing band, the picture of a page-level state | [illustration](illustration.md) |
 | divide a full-bleed area into flush panes with dividers, side by side and stacked (a list, a main column, an info rail), and place a pane's content at its one inset; mount a tabbed page of panes | [pane-grid](pane-grid.md) |
-| write one region by hand because no grammar component or composition fits (a last resort, with its reason) | [freestyle](freestyle.md) |
+| write one region by hand (the app's own plain div and CSS, or a library) because no grammar component or composition fits (a last resort, with its reason) | [fragment](fragment.md) |
 | move a public marketing page: a section rising into view, a loop of names, a figure counting up, a picture that follows the text | [motion](motion.md) |
 | draw a diagram: an article's Mermaid source, or nodes and edges the app holds | [diagram](diagram.md) |
 | a lesson page: a code excerpt, a question answered until right, terms in the margin, the outline of a long part | [lesson](lesson.md) |

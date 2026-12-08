@@ -4,7 +4,7 @@ import { walk } from "@starci/eslint-canon-fe/lib/ast.mjs"
 import { importOf, variableOf } from "@starci/eslint-canon-fe/lib/bindings.mjs"
 import { isProductSource } from "@starci/eslint-canon-fe/lib/scope.mjs"
 import { typedClassStrings } from "@starci/eslint-canon-fe/lib/typed-class-values.mjs"
-import { defineFamilyRules, defineRule, exemptFreestyle } from "./lib/rule-contract.ts"
+import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Context, Node } from "./lib/types.ts"
 /**
  * The pane laws (HFS R345 `FE_PANE_GRID_CHILD_NOT_PANE`, R346 `FE_PANE_CHILD_NOT_SECTION`, R347 `FE_PANE_SECTION_PADDING`, R348
@@ -26,8 +26,8 @@ import type { Context, Node } from "./lib/types.ts"
  * roots of components declared in the same file and the class strings of imported constants through the type program.
  * Auto and zero values (`mx-auto`, `p-0`) place or reset and inset nothing, so they are not padding.
  *
- * THE EXEMPTION. A raw element inside a `Freestyle` subtree is the app's own (`exemptFreestyle`); a `PaneGrid` or a `Page`
- * inside one is not judged by `pane-grid-page`.
+ * THE EXEMPTION. Code inside a Grammar `Fragment` region is the app's own and none of these laws reports it (the plugin wraps every
+ * law of this package in the Fragment exemption).
  *
  * WHERE THEY APPLY. Product source (`isProductSource`).
  */
@@ -157,7 +157,7 @@ const leavesOf = (context: Context, parent: TSESTree.JSXElement | TSESTree.JSXFr
   renderedChildren(parent.children).flatMap((child) => (child.type === "JSXText" ? [] : leavesOfChild(context, child)))
 
 /** A `PaneGrid` holds `Pane` elements and nothing else. */
-export const paneGridChildren: Rule.RuleModule = exemptFreestyle(defineRule({
+export const paneGridChildren: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
     docs: { description: "R345: a PaneGrid child is a Pane element (directly, in a conditional or in a map, or a `const` that holds one), never a wrapper component, a fragment or a variable the file cannot prove holds a Pane.", url: "knowledge/hfs/rules.yaml#R345" },
@@ -180,13 +180,13 @@ export const paneGridChildren: Rule.RuleModule = exemptFreestyle(defineRule({
       },
     }
   },
-}))
+})
 
 /** What a `Pane` child is, for the message. */
 const describePaneChild = (context: Context, element: TSESTree.JSXElement): string | null => {
   const name = element.openingElement.name
   const element_ = nameOf(name)
-  if (element_ === "PaneSection" || element_ === "PaneGrid" || element_ === "ChatFrame" || element_ === "Freestyle") return null
+  if (element_ === "PaneSection" || element_ === "PaneGrid" || element_ === "ChatFrame") return null
   if (isDomName(name)) return `The raw \`<${element_ ?? "element"}>\``
   const root = rootOf(name)
   if (root === null) return null
@@ -204,7 +204,7 @@ const paneElements = (context: Context, parent: TSESTree.JSXElement | TSESTree.J
   })
 
 /** A `Pane` holds `PaneSection`s or one nested `PaneGrid`. */
-export const paneChildren: Rule.RuleModule = exemptFreestyle(defineRule({
+export const paneChildren: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
     docs: { description: "R346: a Pane holds PaneSection elements (or one PaneGrid, or one ChatFrame), never a raw element or another Grammar component.", url: "knowledge/hfs/rules.yaml#R346" },
@@ -226,7 +226,7 @@ export const paneChildren: Rule.RuleModule = exemptFreestyle(defineRule({
       },
     }
   },
-}))
+})
 
 /** A padding or margin utility that insets: zero and auto values place or reset and are not one. */
 const INSET_UTILITY = /^-?(?:p|px|py|ps|pe|pt|pb|pl|pr|m|mx|my|ms|me|mt|mb|ml|mr)-(?!0$|auto$)\S+$/
@@ -326,7 +326,7 @@ const outermost = (context: Context, leaves: readonly Leaf[], depth: number, see
   })
 
 /** What a `PaneSection` renders carries no padding or margin utility on its outermost elements. */
-export const noPaneSectionPadding: Rule.RuleModule = exemptFreestyle(defineRule({
+export const noPaneSectionPadding: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
     docs: { description: "R347: the outermost elements a PaneSection renders carry no padding or margin utility; the section applies the pane inset.", url: "knowledge/hfs/rules.yaml#R347" },
@@ -352,7 +352,7 @@ export const noPaneSectionPadding: Rule.RuleModule = exemptFreestyle(defineRule(
       },
     }
   },
-}))
+})
 
 /** The literal text of a `chrome` attribute, or null when it is computed or absent. */
 const chromeOf = (element: TSESTree.JSXElement): { readonly known: boolean; readonly text: string | null } => {
@@ -373,7 +373,6 @@ const wrongFrame = (grid: TSESTree.JSXElement): string | null => {
   for (let current: Node | null | undefined = grid.parent; current !== undefined && current !== null; current = current.parent) {
     if (current.type !== "JSXElement") continue
     const name = nameOf(current.openingElement.name)
-    if (name === "Freestyle") return null
     if (name === "Pane" || name === "Page" || (name !== null && SURFACES.has(name))) frames.push(current)
   }
   const frame = frames[0]
@@ -387,14 +386,6 @@ const wrongFrame = (grid: TSESTree.JSXElement): string | null => {
     return chrome.text === null ? "a `Page` without `chrome=\"panes\"`" : `a \`Page chrome="${chrome.text}"\``
   }
   return `a \`${name ?? "frame"}\``
-}
-
-/** True when an element stands inside a `Freestyle` subtree. */
-const inFreestyle = (element: TSESTree.JSXElement): boolean => {
-  for (let current: Node | null | undefined = element.parent; current !== undefined && current !== null; current = current.parent) {
-    if (current.type === "JSXElement" && nameOf(current.openingElement.name) === "Freestyle") return true
-  }
-  return false
 }
 
 /** The written element an expression is, through type assertions, or null for anything else (a variable, a call, a condition). */
@@ -441,7 +432,7 @@ export const paneGridPage: Rule.RuleModule = defineRule({
           if (where !== null) context.report({ node: node.openingElement, messageId: "frame", data: { where } })
           return
         }
-        if (name !== "Page" || chromeOf(node).text !== "panes" || inFreestyle(node)) return
+        if (name !== "Page" || chromeOf(node).text !== "panes") return
         const found = panesChildProblem(node)
         if (found !== null) context.report({ node: node.openingElement, messageId: "child", data: { found } })
       },

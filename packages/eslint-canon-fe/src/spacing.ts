@@ -5,7 +5,6 @@
  * a distance the Grammar already owns.
  */
 import { classTextVisitors } from "./lib/class-text.ts"
-import { exemptFreestyle } from "./lib/freestyle.ts"
 import { defineRule, type CountingRecommended, type Rules } from "./lib/rule.ts"
 
 /** The spacing utility families: padding, margin, gap and the space-between utilities, each side and axis. */
@@ -58,7 +57,7 @@ const instead = (cls: string): string => {
 }
 
 /** No padding, margin, gap or space utility in an app class string: the relation is named, the step is the Grammar's. */
-export const noSpacingUtility = exemptFreestyle(defineRule({
+export const noSpacingUtility = defineRule({
   meta: {
     type: "suggestion",
     docs: { description: "Spacing is the Grammar's: an app names the relation through a role prop, never a spacing utility." },
@@ -73,7 +72,7 @@ export const noSpacingUtility = exemptFreestyle(defineRule({
       for (const cls of spacingUtilities(text)) context.report({ node, messageId: "utility", data: { cls, instead: instead(cls) } })
     })
   },
-}))
+})
 
 /** The rules of the spacing law. */
 export const rules = { "no-spacing-utility": noSpacingUtility } satisfies Rules

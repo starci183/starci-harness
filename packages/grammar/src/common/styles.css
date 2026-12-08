@@ -1572,18 +1572,6 @@
     .starci-core-media-frame > .starci-core-media-viewport[data-grammar-accent-corner="end-end"] { border-end-end-radius: var(--grammar-accent-corner); }
 
     /*
-     * Freestyle: the app's own region. It fills its host and adds no paint, inset or
-     * radius of its own; what is inside is the app's.
-     */
-    .starci-core-freestyle {
-        display: block;
-        box-sizing: border-box;
-        min-width: 0;
-        inline-size: 100%;
-        block-size: 100%;
-    }
-
-    /*
      * BOUNDARY-6: a card is one object, drawn the same on every ground: the surface, a 1px `--border` edge, the card radius and no
      * shadow. Only an overlay (Dialog, Drawer, Popover) casts a shadow. A card never stands inside another card, so there is one depth.
      */

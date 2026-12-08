@@ -4514,23 +4514,6 @@ rules:
     witness:
       - {path: packages/eslint-grammar-core/src/surface-depth.spec.ts, codes: [FE_RAISED_SURFACE_IN_SURFACE]}
 
-  - id: R341
-    code: "FE_FREESTYLE_REASON_MISSING"
-    law: "A Grammar Freestyle region, the one sanctioned place where an app writes its own plain elements and CSS because no Grammar component fits, names its reason: a non-empty string literal saying why. The rules that judge hand-written elements, classes, styles and generated art leave the raw elements of a Freestyle subtree alone; a Grammar component inside it is judged as before. An element with a spread attribute is not judged."
-    kinds: [lint]
-    gates: [pre-commit, settle, land, ci]
-    failureCodes: ["FE_FREESTYLE_REASON_MISSING"]
-    enforcers:
-      - {kind: eslint-grammar-core, id: freestyle-has-reason}
-    docs: [knowledge/patterns/fe/ui.yaml#FE-UI]
-    templateNa: "A template writes no Freestyle region; the app adds one only when no Grammar component fits."
-    proves:
-      - packages/eslint-grammar-core/src/freestyle.spec.ts
-    exemplifiedBy:
-      - {path: packages/eslint-grammar-core/src/freestyle.spec.ts, codes: [FE_FREESTYLE_REASON_MISSING]}
-    witness:
-      - {path: packages/eslint-grammar-core/src/freestyle.spec.ts, codes: [FE_FREESTYLE_REASON_MISSING]}
-
   - id: R342
     code: "BE_ENTITY_EXTENDS_BASE"
     law: "An @Entity class does not repeat the columns every table shares: a database-set created_at or updated_at (CreateDateColumn, UpdateDateColumn, or a Column on those names, or on createdAt / updatedAt, with insert false, update false or a default) and, beside both, the generated uuid id are inherited from AbstractEntity or UuidAbstractEntity of @modules/platform/database (BE-PERSISTENCE-3). The finding names the base to extend: UuidAbstractEntity with the uuid key, AbstractEntity without it. A table whose timestamps the application sets (a plain Column), or that lacks one of them, extends nothing and maps its own; the base file platform/database/abstract.entity.ts is exempt."
@@ -4588,7 +4571,7 @@ rules:
 
   - id: R345
     code: "FE_PANE_GRID_CHILD_NOT_PANE"
-    law: "A child of a Grammar PaneGrid is a literal Pane element, written directly or returned by a conditional (`cond ? <Pane/> : null`, `cond && <Pane/>`) or a `.map`; a wrapper component, a raw element, a fragment or a variable is refused, because PaneGrid places each child by the area of a Pane and drops the rest, leaving its cell blank. A Freestyle subtree leaves the raw elements inside it alone."
+    law: "A child of a Grammar PaneGrid is a literal Pane element, written directly or returned by a conditional (`cond ? <Pane/> : null`, `cond && <Pane/>`) or a `.map`; a wrapper component, a raw element, a fragment or a variable is refused, because PaneGrid places each child by the area of a Pane and drops the rest, leaving its cell blank. A Grammar Fragment region is not judged."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_PANE_GRID_CHILD_NOT_PANE"]
@@ -4605,7 +4588,7 @@ rules:
 
   - id: R346
     code: "FE_PANE_CHILD_NOT_SECTION"
-    law: "A Grammar Pane holds PaneSection elements, one nested PaneGrid or the one ChatFrame of a chat pane; a raw element, or a Grammar component other than PaneSection, PaneGrid, ChatFrame and Freestyle, placed directly in a Pane skips the inset the pane publishes to its bands. A project component is judged in its own file, and a Freestyle subtree leaves its raw elements alone."
+    law: "A Grammar Pane holds PaneSection elements, one nested PaneGrid or the one ChatFrame of a chat pane; a raw element, or a Grammar component other than PaneSection, PaneGrid and ChatFrame, placed directly in a Pane skips the inset the pane publishes to its bands. A project component is judged in its own file, and a Grammar Fragment region is not judged."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_PANE_CHILD_NOT_SECTION"]
@@ -4622,7 +4605,7 @@ rules:
 
   - id: R347
     code: "FE_PANE_SECTION_PADDING"
-    law: "The outermost element a Grammar PaneSection renders, and the root of a same-file component returned as its child, carries no padding or margin utility (`p-*`, `px-*`, `py-*`, `ps/pe/pt/pb/pl/pr-*`, `m-*`, `mx/my/ms/me/mt/mb/ml/mr-*`, their negative forms, or an arbitrary padding or margin property; zero and auto values place or reset and are not one), because the Pane owns the content inset and the section applies it. A Freestyle subtree leaves its raw elements alone."
+    law: "The outermost element a Grammar PaneSection renders, and the root of a same-file component returned as its child, carries no padding or margin utility (`p-*`, `px-*`, `py-*`, `ps/pe/pt/pb/pl/pr-*`, `m-*`, `mx/my/ms/me/mt/mb/ml/mr-*`, their negative forms, or an arbitrary padding or margin property; zero and auto values place or reset and are not one), because the Pane owns the content inset and the section applies it. A Grammar Fragment region is not judged."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_PANE_SECTION_PADDING"]
@@ -4639,7 +4622,7 @@ rules:
 
   - id: R348
     code: "FE_PANE_GRID_FRAME"
-    law: "A Grammar PaneGrid is the one child of `Page chrome=\"panes\"`, written there as a PaneGrid element, or stands inside a Pane; a PaneGrid drawn in a SurfaceCard of any kind or a Page of another chrome re-decides the frame and the bottom edge that Page owns, and `Page chrome=\"panes\"` holding anything but one written PaneGrid element (a wrapper element, a component that renders the grid, a fragment, a variable, a condition) throws PAGE_PANES_CHILD_NOT_PANE_GRID at run time. A grid whose frame lives in another file is judged where the frame is, and a Freestyle subtree is not judged."
+    law: "A Grammar PaneGrid is the one child of `Page chrome=\"panes\"`, written there as a PaneGrid element, or stands inside a Pane; a PaneGrid drawn in a SurfaceCard of any kind or a Page of another chrome re-decides the frame and the bottom edge that Page owns, and `Page chrome=\"panes\"` holding anything but one written PaneGrid element (a wrapper element, a component that renders the grid, a fragment, a variable, a condition) throws PAGE_PANES_CHILD_NOT_PANE_GRID at run time. A grid whose frame lives in another file is judged where the frame is, and a Grammar Fragment region is not judged."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_PANE_GRID_FRAME"]
@@ -5624,7 +5607,7 @@ rules:
 
   - id: R442
     code: "FE_RAW_MEDIA_ELEMENT"
-    law: "A picture, a video or decorative art is drawn by Grammar's Image, Video or Illustration, never by a raw img, video or picture element in app source (the family-ui package, whose components are the renderers, and a Freestyle region are exempt); a raw element reserves no ratio, loads at once and carries none of the Grammar's alt, rendition, caption, track or stream contract."
+    law: "A picture, a video or decorative art is drawn by Grammar's Image, Video or Illustration, never by a raw img, video or picture element in app source (the family-ui package, whose components are the renderers, and a Grammar Fragment region are exempt); a raw element reserves no ratio, loads at once and carries none of the Grammar's alt, rendition, caption, track or stream contract."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_RAW_MEDIA_ELEMENT"]

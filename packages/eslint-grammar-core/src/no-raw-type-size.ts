@@ -2,7 +2,7 @@ import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { classTextVisitors } from "@starci/eslint-canon-fe/lib/class-text.mjs"
 import { isProductSource } from "@starci/eslint-canon-fe/lib/scope.mjs"
-import { defineFamilyRules, defineRule, exemptFreestyle } from "./lib/rule-contract.ts"
+import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { ReaderContext } from "./lib/types.ts"
 
 /**
@@ -17,7 +17,7 @@ import type { ReaderContext } from "./lib/types.ts"
  *   - a CSS `font-size` declaration written in a string or template literal (CSS-in-JS).
  *
  * WHAT IT LEAVES ALONE. A colour utility (`text-muted`, `text-[var(--accent)]`), the role classes, the theme layer of the app
- * (`modules/brand/`, where the tokens live), Freestyle regions, Fragment regions and non-product source.
+ * (`modules/brand/`, where the tokens live), Fragment regions and non-product source.
  *
  * It is a counting rule (`COUNTING` in index.ts): reported and counted at warn until both apps have migrated, then blocking.
  * The CSS half is the stylesheet canon: `starci/token-only` refuses a `font-size` that is not a token in an app stylesheet, and
@@ -44,7 +44,7 @@ const keyName = (node: TSESTree.Property): string | null => {
 }
 
 /** No raw type size in app source: a text role (`<Text role>` or `starci-type-<role>`) carries every size. */
-export const noRawTypeSize: Rule.RuleModule = exemptFreestyle(defineRule({
+export const noRawTypeSize: Rule.RuleModule = defineRule({
   meta: {
     type: "suggestion",
     docs: { description: "TYPE-ROLES: type is a Grammar role (`<Text role>`, `starci-type-<role>`); no text-size utility, fontSize or font-size in app source." },
@@ -96,7 +96,7 @@ export const noRawTypeSize: Rule.RuleModule = exemptFreestyle(defineRule({
       },
     }
   },
-}))
+})
 
 /** The rules this law contributes to the plugin. */
 export const rules: Record<string, Rule.RuleModule> = {

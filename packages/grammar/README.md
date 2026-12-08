@@ -243,7 +243,7 @@ An architecture flowchart reads in plain Mermaid: a service's port at the end of
 
 ### Fragment
 
-`<Fragment reason="...">` is the escape hatch: a region that renders no element, only its children, like React's Fragment, where any markup, any class name and any library is allowed, because no Grammar component fits. It takes `reason` (required, for the lint and the inventory) and children, and adds no DOM node, paint or inset of its own. A file that also needs React's Fragment imports this one as `import { Fragment as GrammarFragment } from "@starci/grammar"` (the lint follows the alias; React's Fragment and `<>` open no region). The Grammar lint reports nothing inside it; every rule outside it stays. The Grammar draws no graph and imports no graph or animation library (`npm run check:libraries`; motion is the CSS transitions its tokens drive), so an app that needs `@xyflow/react` or `motion` uses it inside a `Fragment` and declares it itself. the fragment inventory script (from `@starci/eslint-grammar-core`) lists every use.
+`<Fragment reason="...">` is the escape hatch: a region that renders no element, only its children, like React's Fragment, where any markup, any class name and any library is allowed, because no Grammar component fits. It takes `reason` (required, for the lint and the inventory) and children, and adds no DOM node, paint or inset of its own. It is the Grammar's ONE escape hatch: a region of the app's own plain elements and CSS (sign-in brand art of absolutely positioned pieces) is the app's own `<div className="...">` inside `<Fragment reason="sign-in brand art">`, and that div is the box (it fills its host only when its class says so). A file that also needs React's Fragment imports this one as `import { Fragment as GrammarFragment } from "@starci/grammar"` (the lint follows the alias; React's Fragment and `<>` open no region). The Grammar lint reports nothing inside it; every rule outside it stays. The Grammar draws no graph and imports no graph or animation library (`npm run check:libraries`; motion is the CSS transitions its tokens drive), so an app that needs `@xyflow/react` or `motion` uses it inside a `Fragment` and declares it itself. the fragment inventory script (from `@starci/eslint-grammar-core`) lists every use.
 
 ```tsx
 <Fragment reason="workflow graph editor"><WorkflowCanvas nodes={nodes} edges={edges} /></Fragment>
@@ -285,7 +285,7 @@ rendered element is the folder (`tiers.grammar` of `@starci/hfs`; the machine ch
 
 `children` belongs to frames. Every other props type carries `NoChildren` (`children?: never`) or, for a leaf's text label, `LabelChild` (`children?: string`), both exported,
 so nested JSX under a leaf, branch or composite fails to compile for every caller. A node a component shows has a named prop for its role (`body`, `trigger`, `media`,
-`control`, `text`). `Text` alone keeps inline content, and `Freestyle` alone keeps `className`. `starci-grammar/tier-props` in this package's ESLint config refuses
+`control`, `text`). `Text` alone keeps inline content, and no component takes `className`. `starci-grammar/tier-props` in this package's ESLint config refuses
 a `children` or `className` that breaks the tier.
 
 ## Components

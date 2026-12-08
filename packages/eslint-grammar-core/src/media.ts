@@ -1,5 +1,5 @@
 import type { Rule } from "eslint"
-import { defineFamilyRules, defineRule, exemptFreestyle } from "./lib/rule-contract.ts"
+import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import { composesGrammar } from "./grammar-boundary.ts"
 /**
  * The media law (HFS R442 `FE_RAW_MEDIA_ELEMENT`): pictures, video and decorative art are drawn by the Grammar's `Image`,
@@ -14,7 +14,7 @@ import { composesGrammar } from "./grammar-boundary.ts"
  *
  * WHERE IT APPLIES. The files `no-raw-structural-element` judges (app source that composes the Grammar and any workspace
  * package but the `<family>-ui` package, whose components are the renderers: the Grammar's own implementation is the one
- * place a raw media element belongs). A Freestyle region's raw elements are exempt, and an element with a spread attribute is
+ * place a raw media element belongs). Code inside a Grammar `Fragment` region is exempt, and an element with a spread attribute is
  * judged like any other.
  */
 
@@ -26,7 +26,7 @@ export const MEDIA_OWNERS: Readonly<Record<string, string>> = Object.freeze({
 })
 
 /** No raw `<img>`, `<video>` or `<picture>` in app source: the Grammar's media components draw them. */
-export const noRawMedia: Rule.RuleModule = exemptFreestyle(defineRule({
+export const noRawMedia: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
     docs: { description: "R442: a picture, a video or decorative art is a Grammar Image, Video or Illustration, never a raw <img>, <video> or <picture>." },
@@ -47,7 +47,7 @@ export const noRawMedia: Rule.RuleModule = exemptFreestyle(defineRule({
       },
     }
   },
-}))
+})
 
 /** The rules this law contributes to the plugin. */
 export const rules: Record<string, Rule.RuleModule> = {

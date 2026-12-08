@@ -36,3 +36,19 @@ export const GrammarInside: Story = {
     </div>
   ),
 };
+
+/**
+ * The app's own plain region (sign-in brand art): the app writes its own `<div className=...>` inside the region, and that div is
+ * the box. Fragment adds none, so a region that must fill its host gives its div the fill itself (here `blockSize: '100%'`).
+ */
+export const OwnPlainRegion: Story = {
+  render: () => (
+    <div data-story-fragment="own-region" style={{ blockSize: '16rem', inlineSize: '28rem' }}>
+      <G.Fragment reason="story: sign-in brand art">
+        <div style={{ position: 'relative', inlineSize: '100%', blockSize: '100%', borderRadius: '1.25rem', background: 'linear-gradient(135deg, #fde68a, #f9a8d4)' }}>
+          <div style={{ position: 'absolute', insetBlockStart: '1rem', insetInlineEnd: '1rem', inlineSize: '5.5rem', blockSize: '5.5rem', borderRadius: '9999px', background: '#ffffffaa' }} />
+        </div>
+      </G.Fragment>
+    </div>
+  ),
+};

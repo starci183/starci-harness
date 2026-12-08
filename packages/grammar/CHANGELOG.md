@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.63 - 2026-12-09
+
+- Removed (owner 2026-12-09, "giữ Fragment, bỏ Freestyle"): `Freestyle`, its `.starci-core-freestyle` class and its `data-grammar-freestyle-reason` stamp. `Fragment` is the Grammar's one escape hatch: a region of the app's own plain elements and CSS is the app's own `<div className>` inside `<Fragment reason>` (story `Fragment / OwnPlainRegion`). No component takes `className` any more (`tier-props`).
+
 ## 0.64.62 - 2026-12-07
 
 - Fixed (owner 2026-12-07): a chart legend row keeps its amount and share on one line ("21 triệu", never "21" over "triệu"); only the label wraps, and the share column ends flush so the figures stand in one column.
