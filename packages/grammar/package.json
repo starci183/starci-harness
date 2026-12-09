@@ -154,7 +154,7 @@
     "@storybook/react-vite": "^10.6.0",
     "@types/d3-force": "3.0.10",
     "@types/mdast": "4.0.4",
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.6.6",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.3.0",
     "@xyflow/react": "12.11.6",
