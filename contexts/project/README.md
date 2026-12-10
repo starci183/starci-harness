@@ -83,7 +83,7 @@ goal                 what the owner asked, read against the concepts of the fold
 An app keeps the code its sides share as workspace packages at the app root, under `packages/` (root `workspaces` lists
 `packages/*`): a root package is any folder `packages/<name>/` that holds a `package.json` and a `src/`, whatever its name, and
 it is the app's own code ([hfs/slots.yaml](../hfs/slots.yaml) slot `app.packages`; the harness writes none). Once one exists,
-`starci app sync` renders the managed `build:modules` script that builds every root package, so a hand edit of it is drift.
+`starci app sync` renders the managed `build:modules` script that builds every library workspace hfs admits (`fe/packages/*` and `packages/*`, LIBRARY_WORKSPACES of `rules/monorepo.mts`), turbo ordering the dependencies first, so a hand edit of it is drift.
 A root package has no jest config of its own: the managed `be/jest.config.js` names every root package, so the back end's unit run (`npm test`, `app check --gate test`, the CI
 shards and their merged coverage proof) runs its specs and measures its logic, everything below its `src/` but its barrels, its type modules (`*.types.ts`, `*-types.ts`, types only)
 and the slots the project opts out with a reason ([lint.md](lint.md) PROJECT-LINT-3), at the bar of its coverage tier (BE-TEST-13), inside the Sonar and Codecov scope.

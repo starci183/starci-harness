@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.35 - 2026-12-10
+
+- Fixed (h-build-fe-packages, `sync/index.mts` appScripts, `rules/monorepo.mts` LIBRARY_WORKSPACES): the managed `build:modules` script builds every library workspace hfs admits, `fe/packages/*` and `packages/*`, derived from one list (LIBRARY_WORKSPACES) with turbo ordering kept (`turbo run build --filter=./fe/packages/* --filter=./packages/*`). It was `./packages/*` only, so an fe package with dist-only exports was never built by dev sync, the runner or CI, and a fresh dev sync served 503 "Can't resolve '@scope/brand'". An app that opens fe packages now renders `build:modules`, and the typecheck, lint, fe build, boot proof, Sonar and nightly steps run it first (the separate fe/packages build in the lint inputs is folded into it).
+- App follow-up: run `starci app sync --execute` after the pin bump; the root `build:modules` script changes (and appears in an app with fe packages and no root package).
+
 ## 6.17.34 - 2026-12-10
 
 - Added (h-k3s-control, owner 2026-12-10, contexts/project/edition.md "Deploy targets"): an environment may declare `runtime: k3s` with `deploy.kind: k3s` next to the Swarm `production`. Its `deploy.k3s` names the namespace, the chart (a path whose `Chart.yaml` exists), the value files below `.starcistacks/<env>/infra/k3s/`, and optionally the release, the atomic timeout, the kubeconfig, `sudo` and Kubernetes Secrets made from sealed members; `deploy.remote`, `images` and `verify.http` read as in a Swarm block, and the Swarm-only fields and `composeFiles` are refused. R294 judges it (`STACKS_DEPLOY_CONFIG_INVALID`; `STACKS_K3S_KIND_MISMATCH` when runtime and kind disagree); slot `app.starcistacks` admits `<env>/infra/k3s/**`.

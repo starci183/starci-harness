@@ -26,8 +26,16 @@ const MONO_WORKSPACE_DEP = 'HFS_MONO_WORKSPACE_DEP';
 
 /** The npm workspaces of every app, in this order. */
 export const WORKSPACES = Object.freeze(['fe/apps/*', 'fe/packages/*']);
+/** The workspace of the fe library packages (slot fe.package.*); the second entry of WORKSPACES. */
+export const FE_PACKAGES_WORKSPACE = 'fe/packages/*';
 /** The workspace of the app's own root packages (slot app.packages: packages/<name>), added after the fe ones once one is tracked. */
 export const ROOT_PACKAGES_WORKSPACE = 'packages/*';
+/**
+ * The workspaces that hold libraries, built before the apps that import them (their exports are dist-only): the fe packages and the root packages. The
+ * managed `build:modules` script and every CI step that builds the libraries derive their turbo filters from this list, so a workspace the app admits
+ * is built; an fe app workspace is no library.
+ */
+export const LIBRARY_WORKSPACES: readonly string[] = Object.freeze([FE_PACKAGES_WORKSPACE, ROOT_PACKAGES_WORKSPACE]);
 
 /** The workspaces the tracked tree `files` calls for: the fe ones when the project declares fe (`repo`, PROJECT-1; both app sides when absent), then `packages/*` when a root package tracks its package.json. */
 export const workspacesFor = (files: readonly string[], repo?: object): readonly string[] => {
