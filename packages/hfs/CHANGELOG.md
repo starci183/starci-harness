@@ -6,6 +6,10 @@ Versioned history starts at beta; earlier history is in git.
 
 - Added (h-migrate-image, owner 2026-12-10, R294 `STACKS_IMAGE_JOB_INVALID`, contexts/project/edition.md "Deploy targets"): the top-level `images.jobs` of `.starcistacks/application-stacks.yaml` lists job-only stack images, names whose `.starcistacks/images/<name>/Dockerfile` the generated `images.yml` builds and publishes to `<images.registry>/<namespace>/<name>` (ghcr.io by default) on every push, release tag included, like the db and storage images, but that no Swarm service runs: a Helm chart runs it as a pre-install/pre-upgrade Job (the `migrate` image of charts/nivo-os: db/, the pinned starci CLI and psql). No `deploy.images` entry has to name it (one may; R399 then reads it as a stack image, not a component of a missing side). R294 refuses a name that is malformed, duplicated, `db` or `storage`, an app of a declared side, or without its Dockerfile. An app that lists no job image renders the workflow it always did.
 - App follow-up: an app that adds `images.jobs` runs `starci app sync --execute` to regenerate `images.yml`.
+## 6.17.35 - 2026-12-10
+
+- Fixed (h-build-fe-packages, `sync/index.mts` appScripts, `rules/monorepo.mts` LIBRARY_WORKSPACES): the managed `build:modules` script builds every library workspace hfs admits, `fe/packages/*` and `packages/*`, derived from one list (LIBRARY_WORKSPACES) with turbo ordering kept (`turbo run build --filter=./fe/packages/* --filter=./packages/*`). It was `./packages/*` only, so an fe package with dist-only exports was never built by dev sync, the runner or CI, and a fresh dev sync served 503 "Can't resolve '@scope/brand'". An app that opens fe packages now renders `build:modules`, and the typecheck, lint, fe build, boot proof, Sonar and nightly steps run it first (the separate fe/packages build in the lint inputs is folded into it).
+- App follow-up: run `starci app sync --execute` after the pin bump; the root `build:modules` script changes (and appears in an app with fe packages and no root package).
 
 ## 6.17.34 - 2026-12-10
 

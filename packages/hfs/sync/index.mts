@@ -36,7 +36,7 @@ import { declaredSlotEnabled } from '../runtime/scripts/hfs/declaration-slots.mj
 import { DESKTOP_SIDE } from '../runtime/scripts/hfs/desktop-side.mjs';
 import { desktopVariables } from './desktop.mjs';
 import { docsVariables } from './docs-sites.mjs';
-import { feAppPackageName } from '../runtime/scripts/hfs/rules/monorepo.mjs';
+import { FE_PACKAGES_WORKSPACE, LIBRARY_WORKSPACES, ROOT_PACKAGES_WORKSPACE, feAppPackageName } from '../runtime/scripts/hfs/rules/monorepo.mjs';
 import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { declaredDefaultLocale, galleryAllowedHosts, galleryParams, galleryPort, galleryTexts } from '../runtime/scripts/hfs/gallery.mjs';
 import { DEFAULT_PORT, NODE_IMAGE, dockerfilePath } from '../runtime/scripts/hfs/rules/docker.mjs';
@@ -385,6 +385,16 @@ export const libraryPackageFolders = (app: Pick<ResolvedApp, 'nivoosPackages'>, 
 };
 
 /**
+ * The library workspaces the managed `build:modules` script builds: those of LIBRARY_WORKSPACES (the one list of the workspaces hfs admits, monorepo.mts)
+ * the app has. The fe packages (their exports are dist-only) count when the fe side opens packages; the root packages when it has a library one.
+ */
+export const libraryWorkspaces = (app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'rootPackages'>> | undefined): string[] =>
+  LIBRARY_WORKSPACES.filter(glob => glob === FE_PACKAGES_WORKSPACE ? opensPackages(app.sides.fe) : glob === ROOT_PACKAGES_WORKSPACE && libraryPackageFolders(app, source).length > 0);
+
+/** The `build:modules` command over `workspaces`: turbo builds each library after the libraries it depends on (^build), so the order of the filters is no order. */
+export const buildModulesCommand = (workspaces: readonly string[]): string => `turbo run build ${workspaces.map(glob => `--filter=./${glob}`).join(' ')}`;
+
+/**
  * The managed .prettierignore lines of the declared nivoos packages: the folder each seed document is built into (`packages/<name>/<out>/`, out defaults
  * to seed). `nivoos package build` writes it raw and `nivoos package check` needs it byte for byte, so no formatter may rewrite it.
  */
@@ -521,7 +531,7 @@ export function appScripts(app: ResolvedApp, source: Partial<Pick<AppSourceFacts
     }),
     ...fe.map(entry => line(`start:${entry.name}`, `npm run start -w ${workspace(entry)}`)),
     ...(app.optionalSlots.includes('app.browser') ? [line('test:browser', 'playwright test -c browser/playwright.config.ts')] : []),
-    ...(libraryPackageFolders(app, source).length ? [line('build:modules', 'turbo run build --filter=./packages/*')] : []),
+    ...(libraryWorkspaces(app, source).length ? [line('build:modules', buildModulesCommand(libraryWorkspaces(app, source)))] : []),
     line('docker:build', images.map(image => `npm run docker:build:${image.entry.name}`).join(' && ')),
     ...images.map(image => line(`docker:build:${image.entry.name}`, imageCommand(image))),
   ].join('\n    ');
@@ -669,7 +679,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
   const measuredPackages: PackagesCoverage = { folders: [...moduleDirs, ...business.folders], files: [...rootPackages.files, ...business.files], excludes: [...rootPackages.excludes, ...business.excludes] };
   // A package whose specs run unmeasured (the preset's `tests`): one with specs that is neither a library nor a business package.
   const specOnlyFolders = rootPackageFolders({ rootPackages: source.rootPackageSpecs ?? [] }).filter(folder => !measuredPackages.folders.includes(folder));
-  const modulesFirst = moduleDirs.length ? `${BUILD_MODULES} && ` : '';
+  const modulesFirst = moduleDirs.length > 0 || packages ? `${BUILD_MODULES} && ` : '';
   const grammarLint = scope === 'fe' ? grammarLintFor(fe.grammar) : null;
   return {
     header: HEADER(scope),
@@ -714,8 +724,8 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     ].join('\n    ') : '',
     // The be side with its tsc; every workspace with its own typecheck script through turbo (the packages are built first: ^build).
     typecheck: `${modulesFirst}${[...(withFe ? ['npm run codegen --silent'] : []), ...(withBe ? ['tsc -p be/tsconfig.json'] : []), 'turbo run typecheck'].join(' && ')}`,
-    // The typed lint reads the types the fe packages declare (their dist), so the packages are built first.
-    lintPrefix: `${modulesFirst}${packages ? 'npm run codegen --silent && turbo run build --filter=./fe/packages/* && ' : withFe ? 'npm run codegen --silent && ' : ''}`,
+    // The typed lint reads the types the fe packages declare (their dist): modulesFirst (build:modules) builds them before the generation.
+    lintPrefix: `${modulesFirst}${withFe ? 'npm run codegen --silent && ' : ''}`,
     // The unit run, the back-end build and every CI job that imports a root package find it built (build:modules precedes them); its specs run in the unit run and its shards.
     modulesFirst,
     nodeMajor: String(NODE_MAJOR),

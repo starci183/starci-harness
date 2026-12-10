@@ -49,13 +49,12 @@ test('the build command is the managed build:modules script, and its step render
   assert.equal(packagesBuildStep(true, 'x'), '      - name: build the workspace packages\n        if: x\n        run: npm run build:modules --silent');
 
   const bare = ciWorkflowCommands({ files: [] }, 'be/coverage/lcov.info', undefined, { packages: true });
-  assert.equal(bare.ciPackagesBuild, '');
-  assert.match(bare.ciLintSteps ?? '', /run: npm run codegen --silent && npx --no-install turbo run build --filter=\.\/fe\/packages\/\*\n/, 'an app without root packages lints as before');
-  assert.doesNotMatch(`${bare.ciLintSteps}${bare.sonarJob}${bare.ciBuildSteps}`, /build:modules/);
+  assert.equal(bare.ciPackagesBuild, packagesBuildStep(true), 'an app with fe packages (dist-only exports) builds them through build:modules');
+  assert.match(bare.ciLintSteps ?? '', /run: npm run build:modules --silent && npm run codegen --silent\n/);
 
   const built = ciWorkflowCommands({ files: [] }, 'be/coverage/lcov.info', { ...qualityServices({}), sonar: { token: 'SONAR_TOKEN', hostVar: 'SONAR_HOST_URL' } }, { packages: true, rootPackages: true });
   assert.equal(built.ciPackagesBuild, packagesBuildStep(true));
-  assert.match(built.ciLintSteps ?? '', /- name: build the lint inputs\n {8}run: npm run build:modules --silent && npm run codegen --silent && npx --no-install turbo run build --filter=\.\/fe\/packages\/\*\n/);
+  assert.match(built.ciLintSteps ?? '', /- name: build the lint inputs\n {8}run: npm run build:modules --silent && npm run codegen --silent\n/);
   const sonar = built.sonarJob ?? '';
   assert.ok(sonar.indexOf('build:modules') > 0 && sonar.indexOf('build:modules') < sonar.indexOf('SonarSource/sonarqube-scan-action'), 'the scan resolves the packages it imports, built');
 });
