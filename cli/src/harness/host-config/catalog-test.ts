@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { stringify } from "yaml"
 import { captureTool } from "../../shared/exec.js"
 import { Refusal } from "../../shared/errors.js"
@@ -202,7 +203,27 @@ const k3sSandbox = async (catalog: Catalog, entries: readonly CatalogEntry[], sa
                 install.by === "helm"
                     ? helmChart(config, addon).manifest.replaceAll(/\{\{secret:([a-z0-9._-]+)\}\}/g, (_match, secretName: string) => values[secretName] ?? "catalog-test")
                     : ""
-            const manifests = install.by === "manifest" ? install.manifests.map((manifest, index) => `curl -fsSL ${manifest.url} -o /tmp/m${String(index)}.yaml && echo '${manifest.sha256}  /tmp/m${String(index)}.yaml' | sha256sum -c - >/dev/null && kubectl apply --server-side --force-conflicts -f /tmp/m${String(index)}.yaml >/dev/null`) : []
+            // A manifest is fetched here and checked against its sha256 before the sandbox applies it (the k3s image has no curl).
+            let fetched = ""
+            if (install.by === "manifest") {
+                for (const manifest of install.manifests) {
+                    const text = await fetch(manifest.url).then(async (answer) => (answer.ok ? answer.text() : ""))
+                    if (createHash("sha256").update(text).digest("hex") !== manifest.sha256) {
+                        fetched = `HOST_MANIFEST_DIGEST: ${manifest.url}`
+                        break
+                    }
+                    const applied = await docker(["exec", "-i", name, "kubectl", "apply", "--server-side", "--force-conflicts", "-f", "-"], cwd, text)
+                    if (applied.exitCode !== 0) {
+                        fetched = `apply ${manifest.url}: ${tail(applied.out)}`
+                        break
+                    }
+                }
+            }
+            if (fetched !== "") {
+                results.push({ id: entryValue.id, outcome: "fail", detail: fetched })
+                continue
+            }
+            const manifests: string[] = []
             const script = [
                 "set -e",
                 `kubectl create namespace ${addon.name} --dry-run=client -o yaml | kubectl apply -f - >/dev/null`,
@@ -212,7 +233,10 @@ const k3sSandbox = async (catalog: Catalog, entries: readonly CatalogEntry[], sa
                 // The Helm controller's install job, then every workload of the namespace rolled out.
                 ...(install.by === "helm" ? [`for i in $(seq 1 120); do kubectl -n kube-system get job helm-install-${addon.name} -o jsonpath='{.status.succeeded}' 2>/dev/null | grep -q 1 && break; sleep 5; done`, `kubectl -n kube-system get job helm-install-${addon.name} -o jsonpath='{.status.succeeded}' | grep -q 1 || { kubectl -n kube-system logs job/helm-install-${addon.name} --tail 20; exit 1; }`] : []),
                 `for i in $(seq 1 60); do [ -n "$(kubectl -n ${namespace} get deploy,statefulset,daemonset -o name 2>/dev/null)" ] && break; sleep 5; done`,
-                `for w in $(kubectl -n ${namespace} get deploy,statefulset,daemonset -o name); do kubectl -n ${namespace} rollout status $w --timeout=600s >/dev/null || { kubectl -n ${namespace} get pods; exit 1; }; done`,
+                // A Deployment or DaemonSet by its rollout; a StatefulSet (OnDelete in some charts) by its ready replicas.
+                `for w in $(kubectl -n ${namespace} get deploy,daemonset -o name); do kubectl -n ${namespace} rollout status $w --timeout=600s >/dev/null || { kubectl -n ${namespace} get pods; exit 1; }; done`,
+                ...(entryValue.health.untilOwner === undefined ? [] : [`echo "deployed; ready only after the owner's ${entryValue.health.untilOwner}: $(kubectl -n ${namespace} get pods --no-headers | awk '{print $1, $3}' | tr '\n' ' ')"`, "exit 0"]),
+                `for w in $(kubectl -n ${namespace} get statefulset -o name); do ok=0; for i in $(seq 1 120); do r=$(kubectl -n ${namespace} get $w -o jsonpath='{.status.readyReplicas}/{.spec.replicas}'); [ "\${r%/*}" = "\${r#*/}" ] && [ -n "\${r%/*}" ] && { ok=1; break; }; sleep 5; done; [ $ok = 1 ] || { kubectl -n ${namespace} get pods; exit 1; }; done`,
                 `echo "ready: $(kubectl -n ${namespace} get deploy,statefulset,daemonset --no-headers 2>/dev/null | awk '{print $1}' | tr '\\n' ' ')"`,
             ].join("\n")
             const applied = await docker(["exec", "-i", name, "sh", "-s"], cwd, script, 20 * 60_000)

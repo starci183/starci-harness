@@ -220,3 +220,12 @@ void test("the install test sandbox orders requirements first and names every en
     const config = sandboxConfig(catalog, testOrder(catalog, ["otel-collector"]), "docker")
     assert.deepEqual(config.addons.filter((addon) => addon.kind === "catalog").map((addon) => addon.name), ["victoriametrics", "otel-collector"])
 })
+
+void test("a literal $ of an entry (a shell's $(cat ...)) is doubled in the stack file; the deploy's own ${SECRET_*} stays one", () => {
+    const config = hostConfig(HOST.replace("  starci-gatus:     { on: swarm, use: gatus }", "  starci-gatus:     { on: swarm, use: gatus }\n  starci-drone:     { on: swarm, use: drone }"))
+    const drone = config.addons.find((addon) => addon.name === "starci-drone") as HostConfig["addons"][number]
+    const file = catalogStack(config, drone, images.pins ?? {}).file
+    assert.match(file, /\$\$\(cat \/run\/secrets\/github-client\)/)
+    assert.doesNotMatch(file, /[^$]\$\(cat/)
+    assert.match(file, /name: \$\{SECRET_GITHUB_CLIENT\}/)
+})

@@ -60,7 +60,7 @@ entries:
         proxy: {remoteurl: https://registry-1.docker.io, ttl: 168h}
         http:
           addr: :5000
-          debug: {addr: :5001, prometheus: {enabled: true, path: /metrics}}
+          debug: {addr: ":5001", prometheus: {enabled: true, path: /metrics}}
     ui: {service: registry, port: 5000, auth: basic}
     health: {path: /v2/, note: "registry 1/1; /v2/ answers 200"}
     backup: []

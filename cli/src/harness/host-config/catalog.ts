@@ -99,7 +99,8 @@ const entry = z.strictObject({
     /** The entries a host must use beside it (an agent's server, the store a collector writes to). */
     requires: z.array(z.string().regex(ID)).optional(),
     /** How the plan and status judge it up: running replicas, ready workloads, and the HTTP path its UI answers on. */
-    health: z.strictObject({ path: z.string().regex(/^\//).optional(), note: z.string().min(1) }),
+    /** untilOwner: the owner step before its workloads turn ready (OpenBao stays sealed until `bao operator init`): deployed is enough until then. */
+    health: z.strictObject({ path: z.string().regex(/^\//).optional(), note: z.string().min(1), untilOwner: z.string().min(1).optional() }),
     /** What a backup keeps: named volumes (`volume:<name>`), paths on the host, or a database dump; empty for a stateless tool. */
     backup: z.array(z.string().min(1)),
     /** How the monitor sees it: the endpoint scraped (swarm labels, or the k3s pod annotation the agents read), the dashboard, the alerts. */

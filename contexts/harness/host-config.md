@@ -160,5 +160,9 @@ one provider, plus its row in `ADDON_PROVIDERS`.
   bouncer would need the shared edge-traefik changed, which is never done here.
 - pgbackrest waits: WAL archiving needs pgbackrest inside the postgres image.
 - Harbor replication rules, OpenBao's `operator init`, and each IDLE tool's promotion are the owner's steps.
+- An entry whose workloads turn ready only after an owner step (`health.untilOwner`, OpenBao sealed until `bao operator init`)
+  is judged deployed, not ready, until then.
+- In the install-test sandbox, oauth2-proxy fails (its issuer, the active identity provider's `starci` realm, does not exist there)
+  and OpenCost crash-loops (its Prometheus, the monitor's, is not reachable there); both need the real host's neighbours.
 - The scheduled drift check (a CI job running `starci host plan` and pushing `starci_host_drift_changes`) and the
   `images.registry` default (registry.starci.org) are not built.
