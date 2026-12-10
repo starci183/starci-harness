@@ -885,6 +885,8 @@ scheduler's command line carries one quoted path; without `--execute` it prints 
 installed with its evidence, and lists every other StarCi-named task (a disabled one as legacy) without changing it;
 `host up` starts what is down in `requires` order; `host uninstall` removes only the schedules ops/host.yaml declares.
 
+A VPS an app owns is a host file, `.starcistacks/hosts/<host>.yaml`, read by `starci host plan <host>` (read-only over SSH: the difference between the file and the host), `host apply <host> --confirm` (runs that plan; nothing undeclared on a shared host is touched, `HOST_MEMORY_FLOOR` refuses a plan that would leave the host under its floor, an owner-only input missing holds its step as `needs-seal`) and `host status <host>` (health and usage against limits per platform, addon and component, and each domain's HTTPS answer); `--dir` names the app, `--file` a host file elsewhere. Its shape, codes, providers and gaps are [contexts/harness/host-config.md](../contexts/harness/host-config.md).
+
 The host also keeps one docker compose stack, `starci`: the shared SonarQube, its public tunnel, the local npm registry and the gate and tunnel of
 the host's embedding model. Its files are one folder, [ops/host/stack/](../ops/host/stack/) (`sonar.yaml`, `tunnel.yaml`, `registry.yaml` and the
 registry's `registry.config.yaml`, `embeddings.yaml` with its `embeddings.Caddyfile` and `embeddings-tunnel.yml`), one Compose project, and each

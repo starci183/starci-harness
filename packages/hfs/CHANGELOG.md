@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.37 - 2026-12-10
+
+- Added (h-host-config, owner 2026-12-10, contexts/harness/host-config.md): slot `app.starcistacks` admits `hosts/<name>.yaml`, the host files `starci host plan|apply|status` reads; `hosts` is a reserved `.starcistacks/` folder (never an environment name) and the custody and gitignore checks skip it like `images/`.
+- App follow-up: none; an app that owns a VPS may add `.starcistacks/hosts/<host>.yaml`.
+
 ## 6.17.36 - 2026-12-10
 
 - Added (h-migrate-image, owner 2026-12-10, R294 `STACKS_IMAGE_JOB_INVALID`, contexts/project/edition.md "Deploy targets"): the top-level `images.jobs` of `.starcistacks/application-stacks.yaml` lists job-only stack images, names whose `.starcistacks/images/<name>/Dockerfile` the generated `images.yml` builds and publishes to `<images.registry>/<namespace>/<name>` (ghcr.io by default) on every push, release tag included, like the db and storage images, but that no Swarm service runs: a Helm chart runs it as a pre-install/pre-upgrade Job (the `migrate` image of charts/nivo-os: db/, the pinned starci CLI and psql). No `deploy.images` entry has to name it (one may; R399 then reads it as a stack image, not a component of a missing side). R294 refuses a name that is malformed, duplicated, `db` or `storage`, an app of a declared side, or without its Dockerfile. An app that lists no job image renders the workflow it always did.
