@@ -4,7 +4,7 @@ import { cliBootstrap, cliClientBoundary, cliCommandShape, cliOwner } from "./cl
 
 const declaration = {
     apps: [{ name: "api", kind: "api" }, { name: "cli", kind: "cli" }],
-    connections: [{ name: "primary", envPrefix: "PRIMARY_DB", owner: "api", isolation: "database" }],
+    connections: [{ name: "core", envPrefix: "CORE_DB", owner: "api", isolation: "database" }],
 }
 const tester = typedTester({ declaration })
 const CLI_MAIN = at("apps/cli/src/main.ts")
@@ -91,7 +91,7 @@ test("BE_CLI_OWNER: nest-commander only in the cli app and the cli feature root;
 const CLIENT_DECLARATION = {
     apps: [{ name: "api", kind: "api" }, { name: "cli", kind: "cli" }, { name: "relay-cli", kind: "client-cli", package: "@acme/relay", bin: "relay" }],
     kinds: ["api", "cli", "client-cli"],
-    connections: [{ name: "primary", envPrefix: "PRIMARY_DB", owner: "api", isolation: "database" }],
+    connections: [{ name: "core", envPrefix: "CORE_DB", owner: "api", isolation: "database" }],
 }
 const clientTester = typedTester({ declaration: CLIENT_DECLARATION })
 const CLIENT_MAIN = at("apps/relay-cli/src/main.ts")

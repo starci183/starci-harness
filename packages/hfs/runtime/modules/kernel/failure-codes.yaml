@@ -494,14 +494,14 @@ BE_CONFIG_OWNER:
 BE_CONNECTION_DUPLICATE:
   title: "One database reached through more than one connection or injector"
   title_vi: "Một cơ sở dữ liệu có hơn một kết nối hoặc injector"
-  meaning_vi: "Mỗi cơ sở dữ liệu vật lý chỉ có một kết nối và một injector Inject<Conn>EntityManager() khai báo một lần trong platform/database. Bộ kiểm tra thấy một injector thứ hai (ví dụ InjectCollabEntityManager bên cạnh InjectAgentOsEntityManager), một tên kết nối thứ hai trỏ vào cùng cơ sở dữ liệu, một lời gọi InjectEntityManager/getEntityManagerToken/InjectDataSource ngoài <conn>.decorators.ts, hoặc hfs.json, tệp kết nối và injector không khớp một-một. Một ngữ cảnh có thể là một schema riêng trong cơ sở dữ liệu dùng chung (isolation: schema): khi đó cấu hình phải đọc <PREFIX>_SCHEMA và hai ngữ cảnh chỉ được chung một cơ sở dữ liệu nếu schema khác nhau; ngữ cảnh isolation database không chung cơ sở dữ liệu với ai."
+  meaning_vi: "Mỗi cơ sở dữ liệu khai báo trong hfs.json databases chỉ có một tên và một injector InjectEntityManagerOf(\"<tên>\") khai báo một lần trong platform/database/database.decorators.ts. Bộ kiểm tra thấy một injector thứ hai (ví dụ InjectCollabEntityManager bên cạnh InjectEntityManagerOf), một tệp riêng cho từng cơ sở dữ liệu (<tên>.connection.ts, <tên>.decorators.ts, <tên>.config.ts), một lời gọi InjectEntityManager/getEntityManagerToken/InjectDataSource ngoài database.decorators.ts, một InjectEntityManagerOf hoặc entityManagerToken gọi với tên chưa khai báo, database.config.ts đọc biến môi trường của tiền tố lạ, hoặc hai cơ sở dữ liệu cùng URL và cùng schema trong một môi trường stack. Hai cơ sở dữ liệu chỉ được chung một máy chủ nếu schema khác nhau (<PREFIX>_DB_SCHEMA)."
   causes_vi:
     - "Một tính năng tự tạo injector hoặc kết nối riêng cho cùng cơ sở dữ liệu"
     - "Hai tệp cùng export một tên injector nhưng trỏ tới hai kết nối"
-    - "Kết nối mới chưa được khai báo trong hfs.json connections"
-    - "Cấu hình kết nối đọc biến môi trường của kết nối khác"
-    - "Hai ngữ cảnh isolation: schema cùng trỏ tới một schema (hoặc cấu hình không đọc <PREFIX>_SCHEMA)"
-  nextStep_vi: "Giữ đúng một <conn>.connection.ts, <conn>.config.ts và <conn>.decorators.ts cho mỗi mục hfs.json connections trong src/modules/platform/database/, xóa injector hoặc kết nối thừa cùng mọi tham chiếu và đổi nơi dùng sang injector duy nhất. Op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra và mục của luật trong BE-CONVENTION; không thêm ngoại lệ, không tắt luật."
+    - "Cơ sở dữ liệu mới chưa được khai báo trong hfs.json databases"
+    - "database.config.ts đọc biến môi trường không thuộc tiền tố của cơ sở dữ liệu nào đã khai báo"
+    - "Hai cơ sở dữ liệu cùng trỏ tới một URL và một schema (hoặc cấu hình không đọc <PREFIX>_DB_SCHEMA)"
+  nextStep_vi: "Khai báo mỗi cơ sở dữ liệu một lần trong hfs.json databases, giữ đúng một database.decorators.ts (InjectEntityManagerOf, entityManagerToken) và một database.config.ts trong src/modules/platform/database/, xóa injector, tệp riêng từng cơ sở dữ liệu hoặc kết nối thừa cùng mọi tham chiếu và đổi nơi dùng sang InjectEntityManagerOf(\"<tên>\"). Op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra và mục của luật trong BE-CONVENTION; không thêm ngoại lệ, không tắt luật."
   owner: op-retry
   kind: check-finding
 
@@ -543,7 +543,7 @@ BE_CONTEXT_PLATFORM_TABLES:
 BE_CONTEXT_TRANSACTION:
   title: "One transaction spans more than one context"
   title_vi: "Một giao dịch trải qua nhiều hơn một ngữ cảnh"
-  meaning_vi: "Một giao dịch chỉ được chạm kết nối của một ngữ cảnh. Bên trong callback của transaction trên EntityManager của kết nối C, bộ kiểm tra thấy dùng EntityManager của kết nối khác (nhận ra qua injector Inject<Conn>EntityManager) hoặc gọi một service của năng lực thuộc ngữ cảnh khác (service đó ghi bằng kết nối riêng của nó nên không thể cùng một giao dịch)."
+  meaning_vi: "Một giao dịch chỉ được chạm kết nối của một ngữ cảnh. Bên trong callback của transaction trên EntityManager của kết nối C, bộ kiểm tra thấy dùng EntityManager của kết nối khác (nhận ra qua InjectEntityManagerOf(\"<tên>\")) hoặc gọi một service của năng lực thuộc ngữ cảnh khác (service đó ghi bằng kết nối riêng của nó nên không thể cùng một giao dịch)."
   causes_vi:
     - "Trong giao dịch của order gọi identityService.update(...)"
     - "Giao dịch trên kết nối order dùng this.billingManager để ghi bảng của billing"
@@ -1359,7 +1359,7 @@ BE_SCHEMA_OWNER:
   title_vi: "Entity hoặc migration sai chủ"
   meaning_vi: "Entity/migration `<file>` không nằm dưới `persistence/` của capability sở hữu (hoặc sai tên)."
   causes_vi:
-    - "Vi phạm luật R35: Entity + migration nằm trong `<capability>/persistence/` của capability sở hữu bảng, có `connection.ts` khai báo hai mảng `<c>Entities` và `<c>Migrations` (không có `CONNECTION`); connection của capability là connection mà app đăng ký hai mảng đó vào `DatabaseModule.register`: đúng một connection khai trong `hfs.json` ở mọi app, và mọi `Inject<Conn>EntityManager` trong capability phải là connection ấy; tên migration `<epochMs13>-<kebab>.ts`, class `<Pascal><epochMs13>`, thuộc tính `name` bằng tên class; `index.ts` của owner export `<c>Entities` và `<c>Migrations`, app compose."
+    - "Vi phạm luật R35: Entity nằm trong `<capability>/persistence/entities/` của capability sở hữu bảng, `entities/index.ts` khai báo mảng `<c>Entities` và `platform/database/entities.ts` đặt tên nó trong danh sách `<NAME>_ENTITIES` của cơ sở dữ liệu của nó (`CORE_ENTITIES` cho cơ sở dữ liệu `core`); capability thuộc đúng một cơ sở dữ liệu khai trong `hfs.json` databases ở mọi app, và mọi `InjectEntityManagerOf(\"<tên>\")` trong capability phải là cơ sở dữ liệu ấy; `index.ts` của owner export `<c>Entities`, app compose."
   nextStep_vi: "Op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra (nợ hàng loạt có codemod của HFS); không cần ai can thiệp thêm."
   owner: op-retry
   kind: check-finding
@@ -1648,15 +1648,15 @@ BE_UNIT_SPEC_NOT_STAGED:
 BE_UNNAMED_DATA_ACCESS:
   title: "Database reached without the named shared EntityManager"
   title_vi: "Truy cập cơ sở dữ liệu không qua EntityManager dùng chung có tên"
-  meaning_vi: "Tham số hoặc thuộc tính kiểu EntityManager không mang bộ tiêm Inject<Kết nối>EntityManager của một kết nối đã khai báo trong hfs.json (tên na ná cũng không đạt), hoặc tiêm bằng thuộc tính, hoặc gọi .getRepository(...), hoặc dùng @InjectRepository / Repository<T> / TypeOrmModule.forFeature, hoặc tiêm DataSource / QueryRunner ngoài platform/database, cli (apps/cli, src/features/cli) và test world (kể cả viết kiểu DataSource làm kiểu trả về, giá trị await, token provide: hay lớp bọc trả ra kết nối); lớp nào ngoài handler ứng dụng, domain service và năng lực persistence của platform mà nhận, giữ hoặc trả EntityManager, Repository, DataSource hay QueryRunner đều là repository dù đặt tên gì (Store, Dao, Gateway, Persistence, hoặc module hàm export nhận EntityManager làm tham số đầu như authoring.statements.ts); ứng dụng đăng ký nhiều kết nối nên cách viết này trỏ vào kết nối mặc định hoặc gắn một handle vào đúng một entity, và giao dịch không đi qua được sang bảng thứ hai."
+  meaning_vi: "Tham số hoặc thuộc tính kiểu EntityManager không mang bộ tiêm InjectEntityManagerOf(\"<tên>\") của một cơ sở dữ liệu đã khai báo trong hfs.json databases (tên na ná cũng không đạt), hoặc tiêm bằng thuộc tính, hoặc gọi .getRepository(...), hoặc dùng @InjectRepository / Repository<T> / TypeOrmModule.forFeature, hoặc tiêm DataSource / QueryRunner ngoài platform/database, cli (apps/cli, src/features/cli) và test world (kể cả viết kiểu DataSource làm kiểu trả về, giá trị await, token provide: hay lớp bọc trả ra kết nối); lớp nào ngoài handler ứng dụng, domain service và năng lực persistence của platform mà nhận, giữ hoặc trả EntityManager, Repository, DataSource hay QueryRunner đều là repository dù đặt tên gì (Store, Dao, Gateway, Persistence, hoặc module hàm export nhận EntityManager làm tham số đầu như authoring.statements.ts); ứng dụng đăng ký nhiều kết nối nên cách viết này trỏ vào kết nối mặc định hoặc gắn một handle vào đúng một entity, và giao dịch không đi qua được sang bảng thứ hai."
   causes_vi:
-    - "constructor(@InjectFooEntityManager() private readonly manager: EntityManager) {} với Foo không phải kết nối khai báo"
-    - "@InjectPrimaryEntityManager() private readonly manager: EntityManager (tiêm bằng thuộc tính)"
+    - "constructor(@InjectEntityManagerOf(\"foo\") private readonly manager: EntityManager) {} với foo không phải cơ sở dữ liệu khai báo trong databases"
+    - "@InjectEntityManagerOf(\"core\") private readonly manager: EntityManager (tiêm bằng thuộc tính)"
     - "this.dataSource.getRepository(ItemEntity).find()"
     - "constructor(private readonly dataSource: DataSource) {} ngoài module database của platform"
     - "constructor(@InjectRepository(ItemEntity) private readonly repo: Repository<ItemEntity>) {}"
     - "class PostingRepository { appendPosting(manager: EntityManager, ...) {} } đặt ngoài handler và domain service (repository trá hình, kể cả khi tên không có hậu tố Repository)"
-  nextStep_vi: "Nhận EntityManager dùng chung qua tham số constructor với bộ tiêm Inject<Kết nối>EntityManager() của kết nối khai báo trong hfs.json (ví dụ InjectPrimaryEntityManager()) rồi gọi trực tiếp manager.find(Entity, ...), manager.save(Entity, ...); DataSource chỉ do module database của platform dựng; op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra."
+  nextStep_vi: "Nhận EntityManager dùng chung qua tham số constructor với bộ tiêm InjectEntityManagerOf(\"<tên cơ sở dữ liệu>\") của cơ sở dữ liệu khai báo trong hfs.json databases (ví dụ InjectEntityManagerOf(\"core\")) rồi gọi trực tiếp manager.find(Entity, ...), manager.save(Entity, ...); DataSource chỉ do module database của platform dựng; op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra."
   owner: op-retry
   kind: check-finding
 
@@ -3975,7 +3975,7 @@ HFS_DUPLICATE_CODE:
 HFS_DUPLICATE_SYMBOL:
   title: "One exported name declared in two files"
   title_vi: "Một tên xuất được khai báo ở hai tệp"
-  meaning_vi: "Một tên mà cửa vào công khai (index.ts) của một chủ sở hữu xuất ra, truy về tệp khai báo nó, cũng được một tệp sản xuất khác của repo khai báo và xuất ra (hàm, lớp, hằng, enum, kiểu, interface). Hai bản khai báo cùng tên khiến import nhầm một bản mà trình biên dịch không báo, ví dụ hai decorator cùng tên InjectPrimaryEntityManager cho hai kết nối khác nhau. Việc xuất lại (re-export) một khai báo duy nhất không phải là bản thứ hai. Không có danh sách tên được miễn."
+  meaning_vi: "Một tên mà cửa vào công khai (index.ts) của một chủ sở hữu xuất ra, truy về tệp khai báo nó, cũng được một tệp sản xuất khác của repo khai báo và xuất ra (hàm, lớp, hằng, enum, kiểu, interface). Hai bản khai báo cùng tên khiến import nhầm một bản mà trình biên dịch không báo, ví dụ hai decorator cùng tên InjectEntityManagerOf cho hai cơ sở dữ liệu khác nhau. Việc xuất lại (re-export) một khai báo duy nhất không phải là bản thứ hai. Không có danh sách tên được miễn."
   causes_vi:
     - "Hai module cùng tự viết một helper, decorator hoặc kiểu với cùng một tên thay vì dùng chung một bản"
     - "Mỗi kết nối hoặc mỗi ứng dụng chép nguyên một tệp rồi giữ nguyên tên xuất"
@@ -6877,4 +6877,100 @@ STACK_CUTOVER_PENDING:
     - "Vi phạm R450: môi trường đang chạy bản cũ và chờ chủ dự án cutover."
   nextStep_vi: "Chạy runbook cutover của môi trường; bước cuối xoá khối cutover, commit, rồi mới deploy."
   owner: owner
+  kind: verb-refusal
+
+DB_DATABASES_MISSING:
+  title: "A back end that keeps migrations declares no databases"
+  title_vi: "Back end có migration nhưng chưa khai báo databases"
+  meaning_vi: "Phía be của ứng dụng có db/ hoặc khối db trong hfs.json nhưng hfs.json không có khoá `databases`: mỗi cơ sở dữ liệu phải được gọi tên, không có cơ sở mặc định."
+  causes_vi:
+    - "Vi phạm R454: hfs.json khai báo databases theo tên, mỗi tên có schema và danh sách app dùng nó."
+    - "Ứng dụng cũ còn dùng PRIMARY_DB_* và chưa chuyển sang tên cơ sở dữ liệu."
+  nextStep_vi: "Thêm vào hfs.json: \"databases\": { \"core\": { \"schema\": \"public\", \"apps\": [\"api\"] } } và chuyển migration vào db/migrations/core/."
+  owner: op-retry
+  kind: check-finding
+
+DB_MIGRATIONS_LAYOUT:
+  title: "A migration is outside a declared database folder"
+  title_vi: "Migration nằm ngoài thư mục của cơ sở dữ liệu đã khai báo"
+  meaning_vi: "Tệp .sql dưới db/migrations hoặc db/pending không nằm trong thư mục db/migrations/<tên>/ (db/pending/<tên>/) của một cơ sở dữ liệu có trong databases của hfs.json."
+  causes_vi:
+    - "Vi phạm R454: migration của mỗi cơ sở dữ liệu nằm trong thư mục mang tên nó."
+    - "Migration còn nằm phẳng ở db/migrations/ từ trước khi có databases."
+  nextStep_vi: "Chuyển tệp vào db/migrations/<tên>/ (git mv), hoặc khai báo tên đó trong databases."
+  owner: op-retry
+  kind: check-finding
+
+DB_MIGRATIONS_MISSING:
+  title: "A declared database has no migration"
+  title_vi: "Cơ sở dữ liệu đã khai báo không có migration"
+  meaning_vi: "hfs.json khai báo một cơ sở dữ liệu trong databases nhưng db/migrations/<tên>/ không có tệp .sql nào được git theo dõi."
+  causes_vi:
+    - "Vi phạm R454: mỗi cơ sở dữ liệu đã khai báo có chuỗi migration riêng."
+    - "Tên khai báo khác tên thư mục, hoặc migration chưa được commit."
+  nextStep_vi: "Thêm migration đầu tiên bằng starci app db new --database <tên> <tên-migration>, hoặc bỏ tên khỏi databases."
+  owner: op-retry
+  kind: check-finding
+
+DB_ENV_KEY_MISSING:
+  title: "An app lacks an env key of a database it uses"
+  title_vi: "App thiếu khoá môi trường của cơ sở dữ liệu nó dùng"
+  meaning_vi: "Một app trong apps của databases.<tên> không khai báo đủ <TÊN>_DB_URL, <TÊN>_DB_SCHEMA, <TÊN>_DB_POOL_MAX, <TÊN>_DB_ACQUIRE_TIMEOUT trong môi trường của nó (application-stacks.yaml hoặc compose)."
+  causes_vi:
+    - "Vi phạm R454: mỗi app dùng cơ sở dữ liệu khai báo đủ bốn khoá."
+    - "Thêm cơ sở dữ liệu mới mà chưa thêm khoá vào môi trường của app."
+  nextStep_vi: "Khai báo bốn khoá <TÊN>_DB_URL (secret, có thể dạng _FILE), _DB_SCHEMA, _DB_POOL_MAX, _DB_ACQUIRE_TIMEOUT cho app đó ở mọi môi trường."
+  owner: op-retry
+  kind: check-finding
+
+DB_ENV_KEY_UNDOCUMENTED:
+  title: "A database env key is missing from KEYS.md"
+  title_vi: "Khoá môi trường của cơ sở dữ liệu chưa có trong KEYS.md"
+  meaning_vi: "KEYS.md của một môi trường không liệt kê một trong bốn khoá <TÊN>_DB_* của cơ sở dữ liệu đã khai báo."
+  causes_vi:
+    - "Vi phạm R454: mọi khoá môi trường được ghi trong KEYS.md của môi trường đó."
+    - "Khoá được thêm vào stack nhưng tài liệu khoá chưa cập nhật."
+  nextStep_vi: "Thêm khoá vào bảng của .starcistacks/<env>/runtime/env/KEYS.md."
+  owner: op-retry
+  kind: check-finding
+
+DB_LEGACY_PRIMARY:
+  title: "A PRIMARY_DB_* key is still declared"
+  title_vi: "Còn khoá PRIMARY_DB_*"
+  meaning_vi: "KEYS.md, application-stacks.yaml, hfs.json hoặc compose còn khoá PRIMARY_DB_*: tên cơ sở dữ liệu cố định `primary` đã bị bỏ, mỗi cơ sở dữ liệu có khoá <TÊN>_DB_* theo tên."
+  causes_vi:
+    - "Vi phạm R454: không còn khoá PRIMARY_DB_* ở bất kỳ đâu."
+    - "Ứng dụng chưa chuyển sang tên cơ sở dữ liệu theo databases."
+  nextStep_vi: "Đổi PRIMARY_DB_* thành <TÊN>_DB_* (ví dụ CORE_DB_URL) ở mọi nơi, kể cả secret và chart."
+  owner: op-retry
+  kind: check-finding
+
+DB_DATABASES_UNDECLARED:
+  title: "The app declares no databases"
+  title_vi: "App chưa khai báo databases"
+  meaning_vi: "Một động từ db (migrate, adopt, baseline, new...) cần biết cơ sở dữ liệu nào nhưng hfs.json không có databases. Không có cơ sở mặc định; không có gì thay đổi."
+  causes_vi:
+    - "Vi phạm R454: ứng dụng gọi tên mọi cơ sở dữ liệu nó dùng."
+  nextStep_vi: "Thêm \"databases\": { \"core\": { \"schema\": \"public\", \"apps\": [\"api\"] } } vào hfs.json."
+  owner: op-retry
+  kind: verb-refusal
+
+DB_DATABASE_REQUIRED:
+  title: "Several databases are declared and none is named"
+  title_vi: "Có nhiều cơ sở dữ liệu nhưng chưa chọn cái nào"
+  meaning_vi: "App khai báo nhiều cơ sở dữ liệu và động từ này chỉ chạy trên một cái; không có gì thay đổi."
+  causes_vi:
+    - "Thiếu cờ --database <tên>."
+  nextStep_vi: "Chạy lại với --database <tên>."
+  owner: op-retry
+  kind: verb-refusal
+
+DB_DATABASE_UNKNOWN:
+  title: "The named database is not declared"
+  title_vi: "Cơ sở dữ liệu được chọn chưa khai báo"
+  meaning_vi: "--database nêu một tên không có trong databases của hfs.json; không có gì thay đổi."
+  causes_vi:
+    - "Gõ sai tên, hoặc cơ sở dữ liệu chưa được khai báo."
+  nextStep_vi: "Dùng một tên có trong databases, hoặc khai báo nó trước."
+  owner: op-retry
   kind: verb-refusal

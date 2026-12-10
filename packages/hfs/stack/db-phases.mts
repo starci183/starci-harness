@@ -111,10 +111,25 @@ async function defaultDecrypt(ctx: StackContext, { archive, identity, parts }: {
 }
 
 async function defaultMigrate(ctx: StackContext, { target, execute, phase }: { target: DbTarget; execute: boolean; phase?: MigrationPhase | undefined }): Promise<MigrateResult> {
-  const { loadDatabase, migrateDatabase } = await import('../db/migrate.mjs');
+  const { loadDatabase, migrateDatabase, declaredScopes } = await import('../db/migrate.mjs');
   // The deploy's --execute is the arming of this one migration: the step runs it, it never waits for a second switch.
   const armed = Object.create(ctx, { env: { value: { ...ctx.env, STARCI_DB_ARMED: '1' } } });
-  return migrateDatabase(armed, loadDatabase(ctx.cwd), { ...target, execute, ...(phase ? { phase } : {}) });
+  // Every declared database is migrated, in declaration order, each into its own ledger; the deploy is done only when all are, and the first red one stops it.
+  const scopes = declaredScopes(ctx.cwd);
+  const names: Array<string | undefined> = scopes.length === 0 ? [undefined] : scopes.map((scope) => scope.name);
+  const results: MigrateResult[] = [];
+  for (const name of names) {
+    const result = await migrateDatabase(armed, loadDatabase(ctx.cwd, name), { ...target, execute, ...(phase ? { phase } : {}) });
+    results.push(result);
+    if (!result.ok) break;
+  }
+  if (results.length === 1) return results[0] as MigrateResult;
+  const list = (key: string): unknown[] => results.flatMap((result) => (Array.isArray(result.data?.[key]) ? result.data?.[key] as unknown[] : []));
+  return {
+    ok: results.every((result) => result.ok),
+    lines: results.flatMap((result, index) => [`== database ${names[index] ?? ''} ==`, ...(result.lines ?? [])]),
+    data: { ...Object.assign({}, ...results.map((result) => result.data ?? {})), done: results.every((result) => result.data?.done === true), pushed: list('pushed'), pushFiles: list('pushFiles') },
+  };
 }
 
 /** How long a first start waits for the database service's container to accept connections. */
@@ -136,7 +151,12 @@ async function defaultDbContainer(ctx: StackContext, config: DeployConfig, { ser
 
 /** Whether the target database is empty: no migration history table and no table in public. */
 async function defaultEmptiness(ctx: StackContext, target: PostgresTarget): Promise<Emptiness> {
-  const [row] = queryRows(ctx, target, "select to_regclass('supabase_migrations.schema_migrations') is not null as history, (select count(*)::int from pg_tables where schemaname = 'public') as public_tables", { withhold: true });
+  // The history is recorded in one ledger per declared database; the schemas the declared databases own are the ones that must hold no table.
+  const { declaredScopes } = await import('../db/migrate.mjs');
+  const scopes = declaredScopes(ctx.cwd);
+  const ledgers = scopes.map((scope) => `to_regclass('${scope.ledger.replaceAll("'", "''")}') is not null`).join(' or ') || 'false';
+  const schemas = scopes.map((scope) => `'${scope.schema.replaceAll("'", "''")}'`).join(', ') || "'public'";
+  const [row] = queryRows(ctx, target, `select (${ledgers}) as history, (select count(*)::int from pg_tables where schemaname in (${schemas})) as public_tables`, { withhold: true });
   return { empty: row?.history === false && row?.public_tables === 0, history: row?.history === true, publicTables: Number(row?.public_tables ?? -1) };
 }
 
@@ -234,7 +254,9 @@ export async function declaredDatabase(ctx: Pick<StackContext, 'cwd'>, config: P
   const root = config.repoRoot ?? ctx.cwd;
   if (typeof root !== 'string' || !readDeclaration(root).database) return null;
   const { loadDatabase } = await import('../db/migrate.mjs');
-  const decl = loadDatabase(root);
+  const { declaredScopes } = await import('../db/migrate.mjs');
+  // The where-it-runs fields (target, service) are shared by every database of the app: the first declared one carries them.
+  const decl = loadDatabase(root, declaredScopes(root)[0]?.name);
   return { decl, target: decl.target, service: decl.service };
 }
 

@@ -39,6 +39,7 @@ import { declarationShapeProblems } from './declaration-shape.mjs';
 import { declaredSidesOf, sideDeclared, type ProjectSide } from './project-sides.mjs';
 import { nivoosPackagesOf, NIVOOS_SIDE, type NivoosPackage } from './nivoos-side.mjs';
 import { DOCS_KEY, docsSitesOf, type DocsSite } from './docs-sites.mjs';
+import { DATABASES_KEY, databasesOf, type DatabaseScope } from './databases.mjs';
 import { desktopOf, type DesktopDeclaration } from './desktop-side.mjs';
 import { effectiveSlot, frozenRuleParams } from './slot-presence.mjs';
 import { fail } from './slot-errors.mjs';
@@ -118,6 +119,8 @@ export interface RepoView {
   publishes?: readonly string[];
   /** The developer documentation sites hfs.json `docs.sites` declares (app view only, R452): docs/<site>/ of each is a slot app.docs-site. */
   docsSites?: readonly DocsSite[];
+  /** The databases hfs.json `databases` declares by name (app view only, R454): db/migrations/<name>/ of each is a slot app.db.migrations. */
+  databases?: readonly DatabaseScope[];
   /** The desktop app hfs.json declares (app view only, `sides.desktop`): the Tauri shell at desktop/ that wraps a front-end app. */
   desktop?: DesktopDeclaration;
   manifestVersion: string;
@@ -279,6 +282,8 @@ function sideDeclaration(manifest: SlotManifest, declaration: Parsed, name: stri
     patterns: Object.freeze([...(s.patterns ?? [])]), kinds: Object.freeze([...(s.kinds ?? [])]),
     backing: Object.freeze([...(s.backing ?? [])]),
     connections: Object.freeze((s.connections ?? []).map(connectionView)),
+    // The databases hfs.json `databases` names (R454): the be side checks (connection-map, context-map) read the one named injector's databases from its view.
+    ...(name === 'be' ? { databases: Object.freeze(databasesOf(declaration)) } : {}),
     providers,
     reads: Object.freeze([...(s.reads ?? [])]),
     dbFunctions: Object.freeze((s.dbFunctions ?? []).map((entry: Parsed) => Object.freeze({ ...entry }))),
@@ -345,6 +350,7 @@ export function resolveRepoDeclaration(manifest: SlotManifest, declaration: Pars
     nivoosPackages: Object.freeze(nivoosPackagesOf(declaration.sides)),
     publishes: Object.freeze(Array.isArray(declaration.publishes) ? declaration.publishes.filter((entry: unknown): entry is string => typeof entry === 'string') : []),
     docsSites: Object.freeze(docsSitesOf(declaration)),
+    databases: Object.freeze(databasesOf(declaration)),
     ...desktopView(declaration.sides),
     manifestVersion: manifest.version,
   });
@@ -394,7 +400,7 @@ export function readRepoDeclaration(manifest: SlotManifest, repoRoot: string): R
 function createScopeResolver(manifest: SlotManifest, repo: RepoView): ScopeResolver {
   const profile = repo.profile;
   const slots = manifest.slots.filter((s) => s.managedOnly !== true && s.profiles.includes(profile)).map((s) => effectiveSlot(s, profile));
-  const scope: Scope = { manifest, repo, profile, slots, byId: new Map(slots.map((s): [string, Slot] => [s.id, s])), variants: slots.flatMap(variantsOf), appKind: new Map(repo.apps.map((a): [string, string] => [a.name, a.kind])), declared: new Map([[NIVOOS_SIDE, new Set((repo.nivoosPackages ?? []).map((entry) => entry.name))], [DOCS_KEY, new Set((repo.docsSites ?? []).map((site) => site.name))]]) };
+  const scope: Scope = { manifest, repo, profile, slots, byId: new Map(slots.map((s): [string, Slot] => [s.id, s])), variants: slots.flatMap(variantsOf), appKind: new Map(repo.apps.map((a): [string, string] => [a.name, a.kind])), declared: new Map([[NIVOOS_SIDE, new Set((repo.nivoosPackages ?? []).map((entry) => entry.name))], [DOCS_KEY, new Set((repo.docsSites ?? []).map((site) => site.name))], [DATABASES_KEY, new Set((repo.databases ?? []).map((database) => database.name))]]) };
   const classifyPath = (input: string): ClassifiedPath => classifyIn(scope, input);
   /** tracked | ignored | external for the slot owning `p`, or null when no slot owns it. */
   const trackingOf = (p: string): SlotTracking | null => classifyPath(p).tracking ?? null;

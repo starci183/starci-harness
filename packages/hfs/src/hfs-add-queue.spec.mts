@@ -133,9 +133,9 @@ test('add job writes the platform/jobs tick scheduler, its minute claim and its 
   assert.match(service, /callDbFunction<TickClaim>\(tx, "public\.job_tick_claim"/);
   assert.match(read(root, `${jobs}/job-tick.service.spec.ts`), /enqueues nothing when another replica already fired the tick this minute/);
   assert.match(read(root, `${jobs}/jobs.module.ts`), /ScheduleModule\.forRoot\(\)/);
-  const migrations = fs.readdirSync(path.join(root, 'db', 'migrations')).filter((file) => file.endsWith('.sql'));
-  assert.ok(migrations.some((file) => /create function public\.job_tick_claim/.test(read(root, `db/migrations/${file}`))), 'the jobs migration carries the minute claim');
-  assert.ok(migrations.some((file) => /create function public\.job_park[\s\S]*create function public\.job_resume/.test(read(root, `db/migrations/${file}`))), 'the jobs migration carries the park and the resume');
+  const migrations = fs.readdirSync(path.join(root, 'db', 'migrations', 'core')).filter((file) => file.endsWith('.sql'));
+  assert.ok(migrations.some((file) => /create function public\.job_tick_claim/.test(read(root, `db/migrations/core/${file}`))), 'the jobs migration carries the minute claim');
+  assert.ok(migrations.some((file) => /create function public\.job_park[\s\S]*create function public\.job_resume/.test(read(root, `db/migrations/core/${file}`))), 'the jobs migration carries the park and the resume');
   assert.match(read(root, `${jobs}/jobs.module.ts`), /\{ provide: FLOW_ALERTS, useExisting: options\.alerts \?\? LoggedFlowAlerts \}/);
   const after = JSON.parse(read(root, 'package.json'));
   assert.equal(after.dependencies['@nestjs/schedule'], bundledPins()['@nestjs/schedule']!.version);

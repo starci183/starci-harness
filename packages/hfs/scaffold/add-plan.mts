@@ -254,9 +254,10 @@ function appendEntries(entries: readonly TreeEntry[], context: PlanContext, plan
 
 /** Planned app migrations append after every active migration, before any generated file is written. */
 function requireMigrationOrder(repoRoot: string, planned: readonly PlannedFile[]): void {
-  const directory = path.join(repoRoot, 'db', 'migrations');
-  const migrations = [...planned].filter(file => path.dirname(file.absolute) === directory);
+  const root = path.join(repoRoot, 'db', 'migrations');
+  const migrations = [...planned].filter(file => path.dirname(path.dirname(file.absolute)) === root);
   if (migrations.length === 0) return;
+  const directory = path.dirname(migrations[0]!.absolute);
   const existing = fs.existsSync(directory) ? fs.readdirSync(directory) : [];
   let latest: string | undefined = existing.filter(name => isMigrationName(name) && migrationStamp(name.slice(0, 14)) !== null)
     .map(name => name.slice(0, 14)).sort().at(-1);

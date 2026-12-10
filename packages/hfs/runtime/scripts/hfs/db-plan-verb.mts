@@ -6,7 +6,8 @@ import { sha256 } from '../../engine/digest.mjs';
 import pg from 'libpg-query';
 import { invocationDir } from '../lib/roots.mjs';
 import { sqlStringParts, walkSqlAst as walk, sqlParser, sqlCallArgument as argument, sqlStringLiteral as literal } from '../lib/sql-ast.mjs';
-import { DbVerbError, dbOptions, dbAppRoot, dbSqlFiles, runDbPostgres, dbFailure, offendersError, type DbMainIo, type DbPorts } from './db-baseline-verb.mjs';
+import { DbVerbError, dbOptions, dbAppRoot, dbDatabase, dbSqlFiles, runDbPostgres, dbFailure, offendersError, type DbMainIo, type DbPorts } from './db-baseline-verb.mjs';
+import { databasesOf, type DatabaseScope } from './databases.mjs';
 
 await pg.loadModule();
 
@@ -29,15 +30,15 @@ export type Row = Record<string, unknown>;
 export interface Summary { expected: number; remote: number; missing: number; unexpected: number; changed: number }
 
 // Each inventory is one read-only psql query whose rows come back as JSON (db-baseline-verb.mts runDbPostgres).
-const PRESENCE_SQL = `select
-  pg_catalog.to_regclass('supabase_migrations.schema_migrations') is not null as migrations,
+const presenceSql = (database: DatabaseScope): string => `select
+  pg_catalog.to_regclass('${database.ledger.replaceAll("'", "''")}') is not null as migrations,
   pg_catalog.to_regclass('cron.job') is not null as cron,
   pg_catalog.to_regclass('pgmq.meta') is not null as queues;`;
-const INVENTORIES: Record<Kind, string> = {
-  migrations: 'select version from supabase_migrations.schema_migrations order by version;',
+const inventories = (database: DatabaseScope): Record<Kind, string> => ({
+  migrations: `select version from ${database.ledger} order by version;`,
   cron: 'select jobname as name, schedule, pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(command, \'UTF8\')), \'hex\') as "commandHash", active from cron.job order by jobid;',
   queues: 'select queue_name as name from pgmq.meta order by queue_name;',
-};
+});
 const names = (nodes: SqlNode): string => sqlStringParts(nodes).join('.');
 const OWNERSHIP_CALLS = new Set(['pgmq.create', 'pgmq.drop_queue', 'cron.schedule', 'cron.unschedule', 'cron.schedule_in_database', 'cron.alter_job']);
 
@@ -120,10 +121,15 @@ function inventoryDo(state: RepositoryState, node: SqlNode): number[] {
 /** The 1-based line of `text` at libpg_query's byte offset `location`. */
 const lineAt = (text: string, location: number): number => Buffer.from(text).subarray(0, location).toString().split('\n').length;
 
-function repositoryState(root: string): RepositoryState {
-  const migrations = dbSqlFiles(root);
-  const state: RepositoryState = { migrations: new Map(migrations.map((entry): [string, null] => [entry.stamp, null])), cron: new Map(), queues: new Map() };
-  if (state.migrations.size !== migrations.length) throw new DbVerbError('active migrations must have unique versions');
+/**
+ * What the active migrations declare. The versions are this database's own chain (its ledger); the cron jobs and the pgmq queues belong to the physical
+ * database every declared database may share, so they are inventoried over the migrations of ALL declared databases.
+ */
+function repositoryState(root: string, database: DatabaseScope, all: readonly DatabaseScope[]): RepositoryState {
+  const own = dbSqlFiles(root, database.migrationsDir);
+  const migrations = [...new Map([database, ...all].map((entry) => [entry.name, entry])).values()].flatMap((entry) => (entry === database ? own : dbSqlFiles(root, entry.migrationsDir)));
+  const state: RepositoryState = { migrations: new Map(own.map((entry): [string, null] => [entry.stamp, null])), cron: new Map(), queues: new Map() };
+  if (state.migrations.size !== own.length) throw new DbVerbError('active migrations must have unique versions');
   // Every EXECUTE of every active migration is named (file:line) before the refusal.
   const dynamic: string[] = [];
   for (const entry of migrations) {
@@ -152,13 +158,14 @@ function queryRows(root: string, sql: string, urlEnv: string, ports: DbPorts): R
   return rows as Row[];
 }
 
-function remoteState(query: InventoryQuery): Record<Kind, Row[]> {
+function remoteState(query: InventoryQuery, database: DatabaseScope): Record<Kind, Row[]> {
+  const INVENTORIES = inventories(database);
   const asRows = (sql: string): Row[] => {
     const rows: unknown = query(sql);
     if (!Array.isArray(rows) || rows.some((row) => !row || typeof row !== 'object' || Array.isArray(row))) throw new DbVerbError('the database returned an invalid inventory; database output was withheld');
     return rows as Row[];
   };
-  const rows = asRows(PRESENCE_SQL);
+  const rows = asRows(presenceSql(database));
   if (rows.length !== 1 || Object.keys(INVENTORIES).some((key) => typeof (rows[0] as Row)[key] !== 'boolean')) throw new DbVerbError('the database returned invalid inventory availability');
   // reason: every key of INVENTORIES is assigned by the loop below before the state is returned.
   const state = {} as Record<Kind, Row[]>;
@@ -192,11 +199,16 @@ export const summaryLine = (kind: Kind, item: Summary): string => `${kind}: repo
 /** True when a summary names a missing, unexpected or changed entry. */
 export const summaryDrifts = (item: Summary): boolean => item.missing > 0 || item.unexpected > 0 || item.changed > 0;
 
+/** Every database hfs.json `databases` declares, in order. */
+export function declaredDatabases(root: string): DatabaseScope[] {
+  try { return databasesOf(JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8'))); } catch { return []; }
+}
+
 /** Compares what the active migrations of `root` declare (history, cron jobs, queues) with what `query` reads from the database; read-only. A DbVerbError is a refusal. */
-export function planInventory(root: string, query: InventoryQuery): PlanInventory {
-  const expected = repositoryState(root);
-  const actual = remoteState(query);
-  const summaries = Object.fromEntries((Object.keys(INVENTORIES) as Kind[]).map((kind): [Kind, Summary] => [kind, compare(expected[kind], actual[kind], kind)])) as Record<Kind, Summary>;
+export function planInventory(root: string, query: InventoryQuery, database: DatabaseScope, all: readonly DatabaseScope[] = [database]): PlanInventory {
+  const expected = repositoryState(root, database, all);
+  const actual = remoteState(query, database);
+  const summaries = Object.fromEntries((['migrations', 'cron', 'queues'] as Kind[]).map((kind): [Kind, Summary] => [kind, compare(expected[kind], actual[kind], kind)])) as Record<Kind, Summary>;
   return { summaries, drift: Object.values(summaries).some(summaryDrifts) };
 }
 
@@ -204,7 +216,7 @@ export function planInventory(root: string, query: InventoryQuery): PlanInventor
  * The options of the read-only plan that `db baseline` demands to be clean before it dumps (the dry run of `db migrate` prints the
  * same inventory through planInventory).
  */
-export const PLAN_OPTIONS = Object.freeze(['cwd', 'db-url-env', 'json']);
+export const PLAN_OPTIONS = Object.freeze(['cwd', 'database', 'db-url-env', 'json']);
 
 /** Numeric exit codes: 0 equal, 1 drift, 2 invalid/failed (an --execute too: a plan never mutates history, queues or jobs); all IO and CLI calls are injectable. */
 export function dbPlanMain(argv: string[], { cwd = invocationDir(), stdout = (text) => process.stdout.write(text), stderr = (text) => process.stderr.write(text), ...ports }: DbMainIo = {}): number {
@@ -212,7 +224,8 @@ export function dbPlanMain(argv: string[], { cwd = invocationDir(), stdout = (te
     const opts = dbOptions(argv, PLAN_OPTIONS);
     const root = dbAppRoot(cwd, opts);
     const urlEnv = opts['db-url-env'] ?? 'DATABASE_URL';
-    const { summaries, drift } = planInventory(root, (sql) => queryRows(root, sql, urlEnv, ports));
+    const database = dbDatabase(root, opts);
+    const { summaries, drift } = planInventory(root, (sql) => queryRows(root, sql, urlEnv, ports), database, declaredDatabases(root));
     if (opts.json) stdout(`${JSON.stringify({ readOnly: true, drift, ...summaries })}\n`);
     else {
       stdout(`read-only database plan: ${drift ? 'drift detected' : 'repo and database agree'}\n`);

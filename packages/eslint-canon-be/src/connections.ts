@@ -1,15 +1,13 @@
 /**
- * The rules that hold one database = one connection = one named injector (R84), and the slots that may hold an
- * `EntityManager` (R88).
+ * The rules that hold one database = one named injector (R84), and the slots that may hold an `EntityManager` (R88).
  *
  * - `one-connection-per-database` (R84 `BE_CONNECTION_DUPLICATE`) closes the ways a second door to a database appears:
- *   `InjectEntityManager(`, `InjectDataSource(` and `getEntityManagerToken(` are called only in the
- *   `<conn>.decorators.ts` of the platform database capability, in the cli app and in the test database fixture; any
- *   exported injector of an `EntityManager` (its declared type is `TypedParameterDecorator<EntityManager>`, whatever it
- *   is called) is `Inject<Pascal(conn)>EntityManager` for a declared connection and lives in that connection's
- *   `<conn>.decorators.ts`; `TypeOrmModule.forRoot*` and `new DataSource(` live in the platform database capability and
- *   the cli app; the literal connection name is written once, in `<conn>.connection.ts`; and a `<conn>.config.ts`
- *   reads only keys that start with that connection's `envPrefix`.
+ *   `InjectEntityManager(`, `InjectDataSource(` and `getEntityManagerToken(` are called only in the platform database
+ *   capability's `database.decorators.ts`, in the cli app and in the test database fixture; any exported injector of an
+ *   `EntityManager` (its declared type is `TypedParameterDecorator<EntityManager>`, whatever it is called) is
+ *   `InjectEntityManagerOf` (it takes the database name) and lives in `database.decorators.ts`; `TypeOrmModule.forRoot*` and
+ *   `new DataSource(` live in the platform database capability and the cli app; and `database.config.ts` reads only
+ *   keys of a declared database's `envPrefix` (`<NAME>_DB_URL` and its three siblings).
  * - `em-injection-slots` (R88 `BE_TRANSPORT_SHAPE`) lets a class receive the `EntityManager` only in an application
  *   handler, a domain service and the platform capabilities that own a `persistence/` - never in transport,
  *   integrations or an app.
@@ -21,17 +19,16 @@ import ts from "typescript"
 import { hfsOf, inTestWorld } from "./lib/hfs.ts"
 import {
     baseNameOf,
-    connectionFileOf,
     connectionsOf,
+    ENTITY_MANAGER_INJECTOR,
     inDatabaseCapability,
     inCli,
     infraTypeOf,
     injectionSites,
-    injectorNameOf,
+    isDatabaseFile,
     mayHoldEntityManager,
 } from "./lib/persistence.ts"
 import { isPackageType, originsOfType, typed, typeOrigins } from "./lib/types.ts"
-import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 import type { HfsView } from "./lib/hfs.ts"
 
@@ -46,10 +43,6 @@ const mayBuildConnections = (hfs: HfsView, file: string) => inDatabaseCapability
 
 /** `new DataSource(` also in the test world (`src/tests/world`), which owns the shared test infrastructure. */
 const mayConstructDataSource = (hfs: HfsView, file: string) => mayBuildConnections(hfs, file) || inTestWorld(hfs, file)
-
-/** The connection whose name a string literal spells, or undefined. */
-const connectionNamed = (hfs: HfsView, node: Node | null | undefined) =>
-    node?.type === "Literal" && typeof node.value === "string" ? connectionsOf(hfs).find((connection) => connection.name === node.value) : undefined
 
 /** Whether a symbol is the platform composition's `TypedParameterDecorator` alias. */
 const isTypedParameterDecorator = (hfs: HfsView, checker: ts.TypeChecker, symbol: ts.Symbol): boolean => {
@@ -101,16 +94,18 @@ const isEntityManagerInjector = (context: Context, hfs: HfsView, node: Node): bo
 /** Whether a call reaches a value declared by `pkg` under one of `names`, however it was imported. */
 const callsPackage = (context: Context, node: Node, names: ReadonlySet<string>, pkg: string): boolean => typeOrigins(context, node).some((origin) => origin.module === pkg && names.has(origin.name))
 
-/** The constant a declared connection name is exported as: `reporting` gives `REPORTING_CONNECTION`. */
-const constantOf = (name: string): string => `${name.toUpperCase().replace(/-/g, "_")}_CONNECTION`
-
-/** The string an env key argument spells, or null when it is not a plain string. */
-const keyText = (node: Node | undefined) => {
-    if (node?.type === "Literal" && typeof node.value === "string") return node.value
-    if (node?.type !== "TemplateLiteral" || node.expressions.length !== 0) return null
-    const [quasi] = node.quasis
-    return quasi ? quasi.value.cooked : null
+/** Whether an env key argument is a key of a declared prefix: the literal `<PREFIX>_<NAME>`, or the template `${prefix}_<NAME>` whose prefix is computed from the database name. */
+const keyOfPrefix = (node: Node | undefined, prefixes: readonly string[]): boolean => {
+    if (node?.type === "Literal" && typeof node.value === "string") return prefixes.some((prefix) => (node.value as string).startsWith(`${prefix}_`))
+    if (node?.type !== "TemplateLiteral") return false
+    const [first, second] = node.quasis
+    if (!first) return false
+    if (node.expressions.length === 0) return prefixes.some((prefix) => (first.value.cooked ?? "").startsWith(`${prefix}_`))
+    return second !== undefined && first.value.cooked === "" && node.expressions[0]?.type === "Identifier" && (second.value.cooked ?? "").startsWith("_")
 }
+
+/** The text an env key argument spells, for the message. */
+const keyText = (node: Node | undefined): string => (node?.type === "Literal" && typeof node.value === "string" ? node.value : "<not a declared prefix literal>")
 
 /** Whether a call's receiver is an `EnvSource` instance (the reader), not the class itself. */
 const isEnvSourceReader = (context: Context, hfs: HfsView, object: Node): boolean => {
@@ -127,45 +122,33 @@ const isEnvSourceReader = (context: Context, hfs: HfsView, object: Node): boolea
 export const oneConnectionPerDatabase: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "One database = one connection = one named `Inject<Conn>EntityManager` declared once in `platform/database`." },
+        docs: { description: "One database = one named `InjectEntityManagerOf(\"<name>\")` declared once in `platform/database/database.decorators.ts`." },
         schema: [],
         messages: {
             rawInjector:
-                "`{{name}}` is called here. A connection is reached only through its own injector: `{{name}}` is written in `platform/database/<connection>.decorators.ts`, the cli app and the test database fixture, and nowhere else. Inject the shared EntityManager with `Inject<Connection>EntityManager()`.",
+                "`{{name}}` is called here. A database is reached only through `InjectEntityManagerOf(\"<name>\")`: `{{name}}` is written in `platform/database/database.decorators.ts`, the cli app and the test database fixture, and nowhere else. Inject the shared EntityManager with `InjectEntityManagerOf(\"<database>\")`.",
             injectorHome:
-                "`{{name}}` is an EntityManager injector that is not the one injector of a declared connection. The only allowed injector is `Inject<Pascal(connection)>EntityManager`, exported from `platform/database/<connection>.decorators.ts` of a connection declared in `hfs.json`. A capability- or feature-specific injector, a second injector for one database and an alias are all a second door to the same database: use the connection's own injector.",
+                "`{{name}}` is an EntityManager injector that is not `InjectEntityManagerOf` of `platform/database/database.decorators.ts`. A capability- or feature-specific injector, a second injector for one database and an alias are all a second door to the same database: use `InjectEntityManagerOf(\"<database>\")` with a database declared in `hfs.json`.",
             registration:
-                "`{{what}}` builds a connection outside the platform database capability and the cli app. A connection is registered once, in `platform/database`; the cli app builds its `DataSource` from the same `<connection>.config.ts`.",
-            literal:
-                "The connection name `{{name}}` is written as a string here. It is written once, as `export const {{constant}} = \"{{name}}\"` in `platform/database/{{name}}.connection.ts`; import that constant.",
+                "`{{what}}` builds a connection outside the platform database capability and the cli app. A connection is registered once, in `platform/database`; the cli app builds its `DataSource` from the same `parseDatabaseConfig(env, name)`.",
             envKey:
-                "`{{key}}` is read in the config of connection `{{connection}}`, whose environment keys all start with `{{prefix}}_`. A key of another prefix would point this connection at another connection's database. Read `{{prefix}}_<NAME>` only, spelled as a string literal.",
+                "`{{key}}` is read in `database.config.ts`, whose environment keys all start with the prefix of a declared database (`{{prefixes}}`, each followed by `_`). A key of another prefix would point a database at another one. Read `<PREFIX>_<NAME>` only, as a string literal or as `${prefix}_<NAME>` over the database's own prefix.",
         },
     },
     create(context) {
         const hfs = hfsOf(context)
         const filename = context.filename || context.getFilename()
-        const decoratorsFile = connectionFileOf(hfs, filename, "decorators")
-        const connectionFile = connectionFileOf(hfs, filename, "connection")
-        const configFile = connectionFileOf(hfs, filename, "config")
+        const decoratorsFile = isDatabaseFile(hfs, filename, "decorators")
+        const configFile = isDatabaseFile(hfs, filename, "config")
         const fixtureDatabase = hfs.slotOf(filename) === "be.tests.fixtures" && baseNameOf(filename) === "database.ts"
-        const mayRawInject = Boolean(decoratorsFile) || inCli(hfs, filename) || fixtureDatabase
-        const declaredNames = new Set(connectionsOf(hfs).map((connection) => injectorNameOf(connection.name)))
+        const mayRawInject = decoratorsFile || inCli(hfs, filename) || fixtureDatabase
+        const prefixes = connectionsOf(hfs).map((connection) => connection.envPrefix)
 
-        /** Reports each injector-typed value written at `node`, unless it is the declared injector of this file's own connection. */
+        /** Reports each injector-typed value written at `node`, unless it is `InjectEntityManagerOf` of `database.decorators.ts`. */
         const checkInjector = (name: string, node: Node, reportNode: Node): void => {
             if (!isEntityManagerInjector(context, hfs, node)) return
-            if (decoratorsFile && name === injectorNameOf(decoratorsFile.name)) return
+            if (decoratorsFile && name === ENTITY_MANAGER_INJECTOR) return
             context.report({ node: reportNode, messageId: "injectorHome", data: { name } })
-        }
-        /** Reports a connection-name literal inside the options object of a registration. */
-        const checkOptionsName = (options: TSESTree.CallExpressionArgument | undefined): void => {
-            if (options?.type !== "ObjectExpression") return
-            for (const property of options.properties) {
-                if (property.type !== "Property" || property.computed || property.key.type !== "Identifier" || property.key.name !== "name") continue
-                const named = connectionNamed(hfs, property.value)
-                if (named) context.report({ node: property.value, messageId: "literal", data: { name: named.name, constant: constantOf(named.name) } })
-            }
         }
         return {
             CallExpression(node) {
@@ -175,36 +158,25 @@ export const oneConnectionPerDatabase: RuleModule = {
                     if (!origin) return
                     const { name } = origin
                     if (!mayRawInject) context.report({ node, messageId: "rawInjector", data: { name } })
-                    for (const argument of node.arguments) {
-                        const named = connectionNamed(hfs, argument)
-                        if (named) context.report({ node: argument, messageId: "literal", data: { name: named.name, constant: constantOf(named.name) } })
-                    }
                     return
                 }
                 if (callee.type === "MemberExpression" && !callee.computed && callee.property.type === "Identifier" && ["forRoot", "forRootAsync"].includes(callee.property.name)
                     && isPackageType(context, callee.object, "TypeOrmModule", "@nestjs/typeorm")) {
                     if (!mayBuildConnections(hfs, filename)) context.report({ node, messageId: "registration", data: { what: `TypeOrmModule.${callee.property.name}` } })
-                    checkOptionsName(node.arguments[0])
                     return
                 }
                 if (configFile && callee.type === "MemberExpression" && isEnvSourceReader(context, hfs, callee.object)) {
-                    const key = keyText(node.arguments[0])
-                    if (key === null || !key.startsWith(`${configFile.envPrefix}_`)) {
-                        context.report({ node: node.arguments[0] ?? node, messageId: "envKey", data: { key: key ?? "<not a string literal>", connection: configFile.name, prefix: configFile.envPrefix } })
+                    if (!keyOfPrefix(node.arguments[0], prefixes)) {
+                        context.report({ node: node.arguments[0] ?? node, messageId: "envKey", data: { key: keyText(node.arguments[0]), prefixes: prefixes.join("`, `") } })
                     }
                 }
             },
             NewExpression(node) {
                 if (!isPackageType(context, node.callee, "DataSource", "typeorm")) return
                 if (!mayConstructDataSource(hfs, filename)) context.report({ node, messageId: "registration", data: { what: "new DataSource(...)" } })
-                checkOptionsName(node.arguments[0])
             },
             VariableDeclarator(node) {
                 if (node.id.type !== "Identifier") return
-                const named = connectionNamed(hfs, node.init)
-                if (named && node.init && node.id.name === constantOf(named.name) && connectionFile?.name !== named.name) {
-                    context.report({ node: node.init, messageId: "literal", data: { name: named.name, constant: node.id.name } })
-                }
                 if (node.init && FUNCTION_LIKE.has(node.init.type)) checkInjector(node.id.name, node.id, node.id)
             },
             FunctionDeclaration(node) {
@@ -212,8 +184,8 @@ export const oneConnectionPerDatabase: RuleModule = {
             },
             ExportSpecifier(node) {
                 const exported = node.exported.type === "Identifier" ? node.exported.name : node.exported.value
-                // Re-exporting a declared injector under its own name is the owner's public surface; an alias is a second injector.
-                if (declaredNames.has(exported) || (!node.parent.source && node.local.type === "Identifier" && node.local.name === exported)) return
+                // Re-exporting the injector under its own name is the owner's public surface; an alias is a second injector.
+                if (exported === ENTITY_MANAGER_INJECTOR || (!node.parent.source && node.local.type === "Identifier" && node.local.name === exported)) return
                 checkInjector(exported, node.local, node.exported)
             },
         }

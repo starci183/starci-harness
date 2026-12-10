@@ -30,7 +30,7 @@ const OUTSIDE = [
 const declaration = (edition: string, coverageTiers?: Record<string, string[]>) => ({
   hfs: 3, kind: 'app', project: 'coverage-demo', edition,
   sides: {
-    be: { apps: [{ name: 'core', kind: 'api' }, { name: 'cli', kind: 'cli' }], connections: [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'core', isolation: 'database', provider: 'postgres' }], ...(coverageTiers === undefined ? {} : { coverageTiers }) },
+    be: { apps: [{ name: 'core', kind: 'api' }, { name: 'cli', kind: 'cli' }], connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'core', isolation: 'database', provider: 'postgres' }], ...(coverageTiers === undefined ? {} : { coverageTiers }) },
     fe: { apps: [{ name: 'web', kind: 'next' }] },
   },
 });

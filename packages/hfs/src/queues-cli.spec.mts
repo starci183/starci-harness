@@ -41,8 +41,8 @@ const assertRendered = (root: string): void => {
   assert.match(read(root, 'be/src/features/cli/queues/subs/resume.cli.ts'), /this\.requests\.request\(options\?\.job\)/);
   assert.match(read(root, CLI_MODULE), /QueuesModule\.register\(\{\}\)/);
   const platform = read(root, PLATFORM);
-  assert.match(platform, /^import \{ DatabaseModule, PRIMARY_ENTITY_MANAGER \} from "@modules\/platform\/database"$/m);
-  assert.match(platform, /^ {4}JobsModule\.register\(\{ isGlobal: true, requestsOnly: true, connection: PRIMARY_ENTITY_MANAGER \}\),$/m);
+  assert.match(platform, /^import \{ DatabaseModule, entityManagerToken \} from "@modules\/platform\/database"$/m);
+  assert.match(platform, /^ {4}JobsModule\.register\(\{ isGlobal: true, requestsOnly: true, connection: entityManagerToken\("core"\) \}\),$/m);
   assert.match(platform, /^ {4}QueueModule\.register\(\{ isGlobal: true, outboxOnly: true \}\),$/m);
   assert.doesNotMatch(platform, /HTTP_ERROR_KINDS|HTTP_MESSAGES/);
 };
@@ -69,9 +69,8 @@ test('add cli renders the queues group into an app that has its jobs platform, w
     assert.ok(created.includes(file), file);
   }
   assert.match(read(root, 'be/src/features/cli/seed/seed.module.ts'), /export class SeedModule extends ConfigurableModuleClass \{\}/);
-  // The cli's wiring proof doubles the declared data source token, so no connection name leaves platform/database (R84).
-  assert.doesNotMatch(read(root, 'be/src/modules/platform/database/index.ts'), /PRIMARY_CONNECTION/);
-  assert.match(read(root, 'be/src/tests/fixtures/builders/cli.builder.ts'), /token: PRIMARY_DATA_SOURCE/);
+  // The cli's wiring proof doubles the data source of the named database, through the token function of platform/database (R84).
+  assert.match(read(root, 'be/src/tests/fixtures/builders/cli.builder.ts'), /token: dataSourceToken\("core"\)/);
   // The runners are provided with their two injected values and exported to the cli groups that run them.
   const database = read(root, 'be/src/modules/platform/database/database.module.ts');
   assert.match(database, /\{ provide: MIGRATION_COMMAND, useValue: DB_PUSH_COMMAND \},\n {16}\{ provide: SEED_ROOT, useValue: SEED_ROOT_DEFAULT \},/);
@@ -106,7 +105,7 @@ test('an app missing either half renders nothing, and a cli tree the renderer ca
   const platform = path.join(root, ...PLATFORM.split('/'));
   const cliModule = path.join(root, ...CLI_MODULE.split('/'));
   const kept = fs.readFileSync(platform, 'utf8');
-  retry(() => fs.writeFileSync(platform, kept.replace('import { DatabaseModule, PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"\n', '')), 'HFS_ADD_WIRE_INVALID');
+  retry(() => fs.writeFileSync(platform, kept.replace('import { DatabaseModule, entityManagerToken } from "@modules/platform/database"\n', '')), 'HFS_ADD_WIRE_INVALID');
   retry(() => fs.writeFileSync(platform, 'export const platformModules = () => null\n'), 'HFS_ADD_WIRE_INVALID');
   retry(() => fs.rmSync(platform), 'HFS_ADD_WIRE_MISSING');
   fs.writeFileSync(platform, kept);

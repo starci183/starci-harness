@@ -20,7 +20,7 @@ export class ReadinessService {
         @InjectRequiredProbes() private readonly required: RequiredProbesService,
     ) {}
 
-    /** Returns ready only when the primary database and every added required dependency answer within one second. */
+    /** Returns ready only when the database and every added required dependency answer within one second. */
     async probeRequired(): Promise<ReadinessReport> {
         let cancel: () => void = noCancel
         try {

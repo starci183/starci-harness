@@ -16,7 +16,7 @@ import { databaseQueuesFindings } from '../runtime/scripts/hfs/rules/database-qu
 const made: string[] = [];
 type Git = (args: string[]) => { ok: boolean; stdout: string };
 type Answer = DbResult | Record<string, unknown> | ((args: string[]) => DbResult);
-const migrations = 'db/migrations';
+const migrations = 'db/migrations/core';
 const archive = `${migrations}/archive`;
 const first = '20260101000000';
 const second = '20260102000000';
@@ -39,7 +39,7 @@ test.after(() => {
 function fixture(edition: string, contents: Record<string, string>) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-db-baseline-'));
   made.push(root);
-  write(root, { 'hfs.json': JSON.stringify({ kind: 'app', edition }), ...contents });
+  write(root, { 'hfs.json': JSON.stringify({ kind: 'app', edition, databases: { core: { schema: 'public', apps: ['api'] } } }), ...contents });
   return root;
 }
 
@@ -71,7 +71,7 @@ function io(root: string, result?: Answer) {
   const calls: string[][] = [];
   const out: string[] = [];
   const err: string[] = [];
-  const committed = Object.fromEntries([...dbSqlFiles(root), ...dbSqlFiles(root, archive)].map((entry) => [entry.file, fs.readFileSync(path.join(root, entry.file), 'utf8')]));
+  const committed = Object.fromEntries([...dbSqlFiles(root, migrations), ...dbSqlFiles(root, archive)].map((entry) => [entry.file, fs.readFileSync(path.join(root, entry.file), 'utf8')]));
   return { calls, out, err, ports: { cwd: root, git: history(committed), stdout: (text: string) => out.push(text), stderr: (text: string) => err.push(text), runPostgres: (cwd: string, op: DbOperation): DbResult => {
     const args = legacyArgs(op);
     assert.equal(cwd, root);
@@ -81,7 +81,7 @@ function io(root: string, result?: Answer) {
     const sql = args[2] as string;
     let rows: unknown[] = [];
     if (sql.includes('to_regclass')) rows = [{ migrations: true, cron: true, queues: true, vault: true }];
-    else if (sql.includes('schema_migrations')) rows = Object.keys(committed).filter((file) => !file.includes('/archive/')).map((file) => ({ version: /\/(\d{14})_/.exec(file)![1] }));
+    else if (sql.includes('starci_migrations')) rows = Object.keys(committed).filter((file) => !file.includes('/archive/')).map((file) => ({ version: /\/(\d{14})_/.exec(file)![1] }));
     return { status: 0, stdout: JSON.stringify(rows) };
   } } };
 }
@@ -103,7 +103,7 @@ function remoteInventory(root: string, overrides: Record<string, unknown> = {}) 
     const sql = args[2] as string;
     assert.ok(/^select\s/i.test(sql));
     assert.equal(/(?:decrypted_secret|\bsecret\s+from|select\s+\*)/i.test(sql), false);
-    const kind = sql.includes('to_regclass') ? 'presence' : Object.keys(state).find((key) => sql.includes(({ migrations: 'schema_migrations', cron: 'cron.job', queues: 'pgmq.meta', vault: 'vault.secrets' } as Record<string, string>)[key] ?? 'unmatched-inventory'));
+    const kind = sql.includes('to_regclass') ? 'presence' : Object.keys(state).find((key) => sql.includes(({ migrations: 'starci_migrations', cron: 'cron.job', queues: 'pgmq.meta', vault: 'vault.secrets' } as Record<string, string>)[key] ?? 'unmatched-inventory'));
     return { status: 0, stdout: JSON.stringify(state[kind as string]) };
   });
 }
@@ -235,7 +235,7 @@ for (const edition of ['lite'] as const) {
     ].join('\n') + '\n');
     assert.deepEqual(calls, []);
     const unstamped = fixture(edition, { [old]: 'select 1;', [`${archive}/prototype.sql`]: 'select 1;' });
-    assert.throws(() => dbSqlFiles(unstamped, archive), /db\/migrations\/archive\/prototype\.sql: an archived name starts with its 14-digit stamp/);
+    assert.throws(() => dbSqlFiles(unstamped, archive), /db\/migrations\/core\/archive\/prototype\.sql: an archived name starts with its 14-digit stamp/);
     const twice = fixture(edition, { [old]: 'select 1;', [retired]: 'select 1;' });
     const twiceErr: string[] = [];
     assert.equal(dbBaselineMain(['--stamp', replacement], { cwd: twice, stdout: () => {}, stderr: (text: string) => twiceErr.push(text), runPostgres: recordInto(calls) }), 2);
@@ -363,7 +363,7 @@ for (const edition of ['lite'] as const) {
     const root = fixture(edition, { ...files, 'restamp.yaml': `"${first}":\n  file: beta\n` });
     // the history names the file that stays (alpha) under the shared version: the file that moves never ran, so no repair
     const recorded = (name: string | null) => (_args: string[]) => ({ status: 0, stdout: JSON.stringify(name === null ? [] : [{ name }]) });
-    const queryOnly = (calls: string[][]) => calls.every((args: string[]) => args[0] === 'db' && args[1] === 'query' && /^select name from supabase_migrations\.schema_migrations where version = '\d{14}'$/.test(args[2] as string));
+    const queryOnly = (calls: string[][]) => calls.every((args: string[]) => args[0] === 'db' && args[1] === 'query' && /^select name from starci_migrations\."core" where version = '\d{14}'$/.test(args[2] as string));
     const preview = io(root, recorded('alpha'));
     assert.equal(dbRestampMain(['--map', 'restamp.yaml'], preview.ports), 0);
     assert.equal(queryOnly(preview.calls), true, 'the preview reads the history with one SELECT');

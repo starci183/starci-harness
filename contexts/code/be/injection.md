@@ -20,7 +20,7 @@ every consumer to one implementation.
 
 ```ts
 constructor(
-    @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+    @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
     @InjectClock() private readonly clock: Clock,
     @InjectAgentsQueue() private readonly queue: AgentsQueue,
     private readonly members: WorkspaceMembersService,
@@ -51,7 +51,7 @@ Enforced by: `injector-only`, `injector-shape`, `injection-token-exported`, `no-
 
 ## BE-INJECTION-3 A port has one injector name per capability
 
-When the capability exists its injector is `Inject<Conn>EntityManager`, `InjectAfterCommit` (platform/database),
+When the capability exists its injector is `InjectEntityManagerOf("<db>")`, `InjectAfterCommit` (platform/database),
 `InjectClock`, `InjectIds`, `InjectLogger`, `InjectHttpClient`, `InjectQueueOutbox`, `InjectJobClaims`,
 `InjectJobProcessorRegistry`, `InjectInbox`, `InjectEntityInbox` (its `EntityInbox`
 extension), `InjectRealtimeHub`, `InjectMessageCatalog`, `InjectRequestLocale`,

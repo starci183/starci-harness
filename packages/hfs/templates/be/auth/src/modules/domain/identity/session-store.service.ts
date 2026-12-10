@@ -2,7 +2,7 @@
 import { Injectable } from "@nestjs/common"
 import { LessThan, Not, type EntityManager } from "typeorm"
 import type { NewSession, RefreshTokenRecord, SessionStore, SessionTransaction } from "@modules/integrations/passport"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { IdentityRefreshTokenEntity, IdentitySessionEntity } from "./persistence/entities"
 
 const recordOf = (row: IdentityRefreshTokenEntity): RefreshTokenRecord => ({
@@ -58,7 +58,7 @@ const transactionOf = (scoped: EntityManager): SessionTransaction => ({
 @Injectable()
 /** The package's session store over the entities of its tables: one transaction per rotation, the token row locked for update. */
 export class IdentitySessionStoreService implements SessionStore {
-    constructor(@InjectPrimaryEntityManager() private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
 
     /** Runs the work in one database transaction. */
     transaction<T>(work: (tx: SessionTransaction) => Promise<T>): Promise<T> {

@@ -8,7 +8,7 @@ import pg from 'libpg-query';
 import { sqlStringParts as strings, walkSqlAst as walk, sqlParser, sqlCallArgument as argument, sqlStringLiteral as sqlLiteral } from '../../lib/sql-ast.mjs';
 import { queueSourceFacts, queueProblem as problem } from './database-queue-sources.mjs';
 import { readJson, readText } from './read.mjs';
-import { DB_PGMQ_DECLARED, isActiveMigration } from './database-constants.mjs';
+import { DB_PGMQ_DECLARED, isActiveMigration, isArchivedMigration } from './database-constants.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
 
 await pg.loadModule();
@@ -172,7 +172,7 @@ function migrationStatement(state: Parsed, node: Parsed, file: string) {
 }
 
 function migrationFacts(state: Parsed, files: string[]) {
-  for (const file of files.filter((item: Parsed) => item.endsWith('.sql') && !item.startsWith('db/migrations/archive/')).sort((left: Parsed, right: Parsed) => left.localeCompare(right))) {
+  for (const file of files.filter((item: Parsed) => item.endsWith('.sql') && !isArchivedMigration(item)).sort((left: Parsed, right: Parsed) => left.localeCompare(right))) {
     const text = readText(state.repoRoot, file);
     if (text === null) continue;
     const tree = sqlTree(text);

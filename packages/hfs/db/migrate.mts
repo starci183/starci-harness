@@ -1,19 +1,21 @@
-// migrate.mts - `starci app db migrate`: puts a self-hosted database's migration history in the state the app's repository declares,
-// idempotently. The database is the connection URL in the environment variable `--db-url-env` names (default DATABASE_URL); psql
-// applies each migration and records it in the history table in ONE transaction (db/postgres.mts).
-// The optional `database:` block of .starcistacks/application-stacks.yaml names the baseline migration, the optional second baseline (standard),
-// the held-back migrations (applied later by `db post-cutover`), the restamp pairs and the archive directory, and for a deploy where the database runs
-// (target, service) and the sealed password its first start gives the app role (appPassword). The plan, from the history:
+// migrate.mts - `starci app db migrate`: puts a self-hosted database's migration history in the state the app's repository declares, idempotently.
+// An app declares its databases BY NAME (hfs.json `databases`, R454, runtime/scripts/hfs/databases.mts): each is migrated on its own, from
+// db/migrations/<name>/, into its own ledger (starci_migrations."<name>"), through its own URL (`<NAME>_DB_URL`, or the variable `--db-url-env` names) and
+// inside its own schema. Without `--database` every declared database runs, in declaration order. psql applies each migration and records it in the ledger
+// in ONE transaction (db/postgres.mts).
+// The optional `database:` block of .starcistacks/application-stacks.yaml says where the databases run for a deploy (target, service) and the sealed password
+// their first start gives the app role (appPassword); its `databases.<name>` entries name, per database, the baseline migration, the optional second baseline
+// (standard), the held-back migrations (applied later by `db post-cutover`), the restamp pairs and the adopt history tables. The plan, from the ledger:
 //   repair    revert each restamped old version still recorded and mark its new version applied
 //   baseline  revert the archived rows, mark the baseline applied (it is NOT run) when the history predates it
 //   forward   apply every other migration in stamp order, EXCEPT the held-back ones
-// With no `database:` block every active migration is forward. When the history already is baseline + forward it prints
-// `nothing to do` and makes no mutating call.
+// With no per-database entry every active migration of the database is forward. When the history already is baseline + forward it prints
+// `nothing to do` and makes no mutating call. An app that declares no `databases` is refused (DB_DATABASES_UNDECLARED): there is no default database.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../runtime/engine/plain-object.mjs';
 import { byCodeUnit } from '../runtime/engine/by-code-unit.mjs';
-import { BOOTSTRAP_FILE, MIGRATIONS_DIR } from '../runtime/scripts/hfs/rules/database-constants.mjs';
+import { BOOTSTRAP_FILE } from '../runtime/scripts/hfs/rules/database-constants.mjs';
 
 export { BOOTSTRAP_FILE };
 import { StackError, approvalMissing, failure, refusal } from '../stack/errors.mjs';
@@ -21,7 +23,8 @@ import { readDeclaration, runVerb } from '../release/index.mjs';
 import { DbVerbError } from '../runtime/scripts/hfs/db-errors.mjs';
 import { planInventory, summaryDrifts, summaryLine } from '../runtime/scripts/hfs/db-plan-verb.mjs';
 import type { Kind, PlanInventory, Summary } from '../runtime/scripts/hfs/db-plan-verb.mjs';
-import { DEFAULT_DB_URL_ENV, HISTORY_DDL, appTableCount, dbTarget, historyVersions, markApplied, markReverted, psqlTransaction, queryRows } from './postgres.mjs';
+import { databasesOf, chooseDatabase, type DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
+import { historyDdl, schemaTableCount, dbTarget, historyVersions, markApplied, markReverted, psqlTransaction, queryRows, quoteIdent } from './postgres.mjs';
 import type { DbTarget } from './postgres.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
 
@@ -33,7 +36,9 @@ export interface PostCutover { schema?: string; functionPrefixes?: string[]; fun
 export interface RestampPair { from: string; to: string }
 /** The normalised `database:` block of .starcistacks/application-stacks.yaml. */
 export interface DatabaseDecl {
-  migrationsDir: string; archiveDir: string | null; baseline: string | null; standard: string | null;
+  /** The database this decl is for: its name, schema, environment keys, migrations folder and ledger (hfs.json `databases`). */
+  database: DatabaseScope;
+  migrationsDir: string; archiveDir: string; baseline: string | null; standard: string | null;
   heldBack: string[]; restamp: RestampPair[]; postCutover: PostCutover | null;
   /** Where the database runs: `stack` is a service of the environment's own stack (the deploy reaches it inside its container), `external` is outside it (the deploy keeps `--db-url-env`). */
   target: DatabaseTarget;
@@ -65,7 +70,6 @@ interface MigrationPlan {
   done: boolean; repairs: RestampPair[]; reverts: string[]; mark: boolean; push: string[]; bootstrap: boolean; missingFiles: string[]; unexpected: string[]; final: number;
 }
 
-const SEGMENT = /^[A-Za-z0-9._-]+$/u;
 const NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/u;
 const IDENT = /^[a-z][a-z0-9_]*$/u;
 const STAMP = /^\d{14}$/u;
@@ -78,7 +82,6 @@ type Block = Record<string, any>;
 
 const matches = (pattern: RegExp): Check => (value) => typeof value === 'string' && pattern.test(value);
 const listOf = (item: Check): Check => (value) => Array.isArray(value) && value.every((entry) => item(entry));
-const dirOk: Check = (value) => typeof value === 'string' && value.split('/').every((part) => SEGMENT.test(part) && part !== '..');
 const pairOk: Check = (value) => plain(value) && Object.keys(value as Block).length === 2 && matches(STAMP)((value as Block).from) && matches(STAMP)((value as Block).to);
 const SERVICE = /^[a-z][a-z0-9_-]*$/u;
 const LEGACY_TABLE = /^[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?$/u;
@@ -91,43 +94,71 @@ const SEALED_FIELDS = ['key', 'member'];
 const sealedOk: Check = (value) => plain(value) && Object.keys(value as Block).sort().join() === SEALED_FIELDS.join() && matches(/^[a-z][a-z0-9-]*$/u)((value as Block).member) && matches(/^[A-Z][A-Z0-9_]*$/u)((value as Block).key);
 const postOk: Check = (value) => plain(value) && Object.keys(value as Block).every((key) => POST_FIELDS.includes(key) && (POST_CHECKS[key] as Check)((value as Block)[key]));
 
-const CHECKS: Record<string, [Check, string]> = {
-  migrationsDir: [dirOk, 'must be a relative directory inside the app'],
-  archiveDir: [dirOk, 'must be a relative directory inside the app'],
+/** The fields of the `database:` block that are about where the databases run, shared by every database of the app. */
+const SHARED_CHECKS: Record<string, [Check, string]> = {
+  target: [(value) => value === 'stack' || value === 'external', 'must be stack (a service of the environment stack) or external'],
+  service: [matches(SERVICE), `must match ${SERVICE} (the stack service that runs the database)`],
+  appPassword: [sealedOk, 'must be { member, key }: the sealed member of the environment (lower-case) and the UPPER_CASE key whose value the app role gets'],
+};
+/** The fields of one database's entry (`database.databases.<name>`): its chain's baseline, held-back, restamp and adopt declarations. */
+const OWN_CHECKS: Record<string, [Check, string]> = {
   baseline: [matches(NAME), `must match ${NAME} (the name after the stamp)`],
   standard: [matches(NAME), `must match ${NAME} (the name after the stamp)`],
   heldBack: [listOf(matches(NAME)), 'must be a list of migration names'],
   restamp: [listOf(pairOk), 'must be a list of { from, to } fourteen-digit stamps'],
   postCutover: [postOk, `must use only ${POST_FIELDS.join(', ')} with valid values`],
-  target: [(value) => value === 'stack' || value === 'external', 'must be stack (a service of the environment stack) or external'],
-  service: [matches(SERVICE), `must match ${SERVICE} (the stack service that runs the database)`],
   adopt: [(value) => plain(value) && Object.keys(value as Block).every((key) => key === 'legacyHistory') && ((value as Block)['legacyHistory'] === undefined || listOf(matches(LEGACY_TABLE))((value as Block)['legacyHistory'])), 'must be { legacyHistory: [<table> or <schema.table>] }: the legacy history tables of the tool that built the database'],
-  appPassword: [sealedOk, 'must be { member, key }: the sealed member of the environment (lower-case) and the UPPER_CASE key whose value the app role gets'],
 };
 
-const DEFAULTS: Readonly<DatabaseDecl> = Object.freeze({ migrationsDir: MIGRATIONS_DIR, archiveDir: null, baseline: null, standard: null, heldBack: [], restamp: [], postCutover: null, target: 'stack', service: 'db', adopt: { legacyHistory: [] }, appPassword: null });
+const OWN_DEFAULTS = Object.freeze({ baseline: null, standard: null, heldBack: [] as string[], restamp: [] as RestampPair[], postCutover: null, adopt: { legacyHistory: [] as string[] } });
+const SHARED_DEFAULTS = Object.freeze({ target: 'stack' as DatabaseTarget, service: 'db', appPassword: null });
 
-/** Judges the `database:` block. Returns { config } or { problems }; every field is optional (`standard` needs `baseline`). */
-function normalizeDatabase(block: unknown): { config: DatabaseDecl; problems?: undefined } | { config?: undefined; problems: string[] } {
+/** Judges the shared fields and the entry of database `name` of the `database:` block. Returns { config } or { problems }; every field is optional (`standard` needs `baseline`). */
+function normalizeDatabase(block: unknown, name: string): { config: Omit<DatabaseDecl, 'database' | 'migrationsDir' | 'archiveDir'>; problems?: undefined } | { config?: undefined; problems: string[] } {
   if (!plain(block)) return { problems: ['database: must be a mapping'] };
   const fields = block as Block;
   const problems: string[] = [];
   for (const [key, value] of Object.entries(fields)) {
-    if (!Object.hasOwn(CHECKS, key)) problems.push(`database.${key}: is not a field of the database block`);
-    else if (!(CHECKS[key] as [Check, string])[0](value)) problems.push(`database.${key}: ${(CHECKS[key] as [Check, string])[1]}`);
+    if (key === 'databases') continue;
+    if (Object.hasOwn(SHARED_CHECKS, key)) { if (!(SHARED_CHECKS[key] as [Check, string])[0](value)) problems.push(`database.${key}: ${(SHARED_CHECKS[key] as [Check, string])[1]}`); }
+    else if (Object.hasOwn(OWN_CHECKS, key)) problems.push(`database.${key}: belongs to one database; move it to database.databases.${name}.${key}`);
+    else problems.push(`database.${key}: is not a field of the database block`);
   }
-  if (fields.standard !== undefined && fields.baseline === undefined) problems.push('database.standard: needs database.baseline');
+  const all = fields['databases'];
+  if (all !== undefined && !plain(all)) problems.push('database.databases: must be a mapping of database name to its entry');
+  const own = plain(all) && plain((all as Block)[name]) ? (all as Block)[name] as Block : {};
+  if (plain(all)) for (const key of Object.keys(all as Block)) if (!plain((all as Block)[key])) problems.push(`database.databases.${key}: must be a mapping`);
+  for (const [key, value] of Object.entries(own)) {
+    if (!Object.hasOwn(OWN_CHECKS, key)) problems.push(`database.databases.${name}.${key}: is not a field of a database entry`);
+    else if (!(OWN_CHECKS[key] as [Check, string])[0](value)) problems.push(`database.databases.${name}.${key}: ${(OWN_CHECKS[key] as [Check, string])[1]}`);
+  }
+  if (own['standard'] !== undefined && own['baseline'] === undefined) problems.push(`database.databases.${name}.standard: needs database.databases.${name}.baseline`);
   if (problems.length > 0) return { problems };
-  return { config: { ...DEFAULTS, ...fields, adopt: { legacyHistory: [...((fields['adopt'] as Block | undefined)?.['legacyHistory'] ?? [])] } } };
+  const shared = Object.fromEntries(Object.keys(SHARED_CHECKS).filter((key) => fields[key] !== undefined).map((key) => [key, fields[key]]));
+  const ownFields = Object.fromEntries(Object.keys(OWN_CHECKS).filter((key) => own[key] !== undefined).map((key) => [key, own[key]]));
+  return { config: { ...SHARED_DEFAULTS, ...OWN_DEFAULTS, ...shared, ...ownFields, adopt: { legacyHistory: [...((own['adopt'] as Block | undefined)?.['legacyHistory'] ?? [])] } } as Omit<DatabaseDecl, 'database' | 'migrationsDir' | 'archiveDir'> };
 }
 
-/** The normalised `database:` block of the app at `root` (all defaults when absent); an invalid block is a refusal. */
-export function loadDatabase(root: string): DatabaseDecl {
+/** The databases hfs.json declares, in order (empty when it declares none). */
+export function declaredScopes(root: string): DatabaseScope[] {
+  try { return databasesOf(JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8'))); } catch { return []; }
+}
+
+/**
+ * The normalised declaration of database `name` of the app at `root`: its hfs.json entry (the folder db/migrations/<name>/, its ledger, its schema and
+ * environment keys) and the `database:` block of .starcistacks/application-stacks.yaml. `name` may be left out only when the app declares exactly one
+ * database; an app that declares none is a refusal with the shape to add (DB_DATABASES_UNDECLARED), an invalid block is a refusal too.
+ */
+export function loadDatabase(root: string, name?: string): DatabaseDecl {
+  const choice = chooseDatabase(declaredScopes(root), name);
+  if (choice.problem) throw refusal(choice.problem.code, choice.problem.message);
+  const database = choice.database;
   const block = readDeclaration(root).database;
-  if (block === undefined) return { ...DEFAULTS };
-  const { config, problems } = normalizeDatabase(block);
+  const place = { database, migrationsDir: database.migrationsDir, archiveDir: database.archiveDir };
+  if (block === undefined) return { ...SHARED_DEFAULTS, ...OWN_DEFAULTS, ...place, adopt: { legacyHistory: [] } };
+  const { config, problems } = normalizeDatabase(block, database.name);
   if (!config) throw refusal(DATABASE_CODE, `${problems.length} problem(s) in database: ${problems.slice(0, 6).join('; ')}`);
-  return config;
+  return { ...config, ...place };
 }
 
 /* ---- the repository model */
@@ -142,7 +173,7 @@ const stampOf = (file: string): string => file.split('_')[0] as string;
 const nameOf = (file: string): string => file.slice(file.indexOf('_') + 1, -'.sql'.length);
 
 function archiveOf(root: string, decl: DatabaseDecl): ArchiveRow[] {
-  if (decl.archiveDir === null || !fs.existsSync(path.join(root, decl.archiveDir))) return [];
+  if (!fs.existsSync(path.join(root, decl.archiveDir))) return [];
   const moved = new Map(decl.restamp.map((pair) => [pair.from, pair.to]));
   return sqlNames(path.join(root, decl.archiveDir), 'the archive directory').map((file) => {
     const version = moved.get(stampOf(file)) ?? stampOf(file);
@@ -208,8 +239,8 @@ export function phaseModel(model: MigrationModel, phase: MigrationPhase): Migrat
 
 /* ---- the target */
 
-/** The database of `--db-url-env` (default DATABASE_URL). */
-export const resolveTarget = (ctx: VerbContext, options: { target?: DbTarget; urlEnv?: string | undefined } = {}): DbTarget => options.target ?? dbTarget(ctx, options.urlEnv ?? DEFAULT_DB_URL_ENV);
+/** The database a migrate reaches: the target a caller opened (a deploy's container), else the URL in `--db-url-env`, else the database's own `<NAME>_DB_URL`. */
+export const resolveTarget = (ctx: VerbContext, decl: DatabaseDecl, options: { target?: DbTarget; urlEnv?: string | undefined } = {}): DbTarget => options.target ?? dbTarget(ctx, options.urlEnv ?? decl.database.keys.url);
 
 /** True for a database on this machine's loopback (the local db service): applying to it needs no arming. */
 export const isLoopback = (url: string): boolean => ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname);
@@ -220,7 +251,7 @@ export function requireArmed(ctx: VerbContext): void {
 }
 
 /** The recorded history as a Set of versions. */
-export const listRemote = (session: MigrationSession): Set<string> => historyVersions(session.ctx, session.target);
+export const listRemote = (session: MigrationSession): Set<string> => historyVersions(session.ctx, session.target, session.model.decl.database.ledger);
 
 /* ---- the plan */
 
@@ -252,6 +283,7 @@ export function planMigration(model: MigrationModel, remote: ReadonlySet<string>
 
 function planLines(model: MigrationModel, session: MigrationSession, remote: ReadonlySet<string>, plan: MigrationPlan): string[] {
   return [
+    `database       ${model.decl.database.name} (schema ${model.decl.database.schema}, ledger ${model.decl.database.ledger})`,
     `target         ${session.target.how}`,
     `history        ${remote.size} version(s)`,
     [`repairs        ${plan.repairs.length} restamped version(s) to move`, ...plan.repairs.map((pair) => `  ${pair.from} -> ${pair.to}`)].join('\n'),
@@ -275,7 +307,9 @@ export function applyVersions(session: MigrationSession, versions: string[]): st
   const { ctx, target, model } = session;
   for (const version of versions) {
     const file = fileOf(model, version);
-    psqlTransaction(ctx, target, [{ sql: HISTORY_DDL }, { file: path.join(model.root, model.decl.migrationsDir, file) }, { sql: markApplied(version, nameOf(file)) }]);
+    const { ledger, schema } = model.decl.database;
+    // The migration runs inside the database's own schema: an unqualified name lands there, the ledger row is written in the same transaction.
+    psqlTransaction(ctx, target, [{ sql: historyDdl(ledger) }, { sql: `set local search_path to ${quoteIdent(schema)}, public` }, { file: path.join(model.root, model.decl.migrationsDir, file) }, { sql: markApplied(ledger, version, nameOf(file)) }]);
   }
   return versions;
 }
@@ -283,12 +317,13 @@ export function applyVersions(session: MigrationSession, versions: string[]): st
 function applyPlan(session: MigrationSession, plan: MigrationPlan): string[] {
   const { ctx, target, model } = session;
   if (plan.bootstrap) psqlTransaction(ctx, target, [{ file: path.join(model.root, BOOTSTRAP_FILE) }]);
+  const { ledger } = model.decl.database;
   const history = [
-    ...plan.repairs.flatMap((pair) => [markReverted(pair.from), markApplied(pair.to, nameOf(model.archive.find((item) => item.version === pair.to)?.name ?? `${pair.to}_restamped.sql`))]),
-    ...plan.reverts.map(markReverted),
-    ...(plan.mark ? [markApplied(model.baseline as string, nameOf(model.baselineFile as string))] : []),
+    ...plan.repairs.flatMap((pair) => [markReverted(ledger, pair.from), markApplied(ledger, pair.to, nameOf(model.archive.find((item) => item.version === pair.to)?.name ?? `${pair.to}_restamped.sql`))]),
+    ...plan.reverts.map((version) => markReverted(ledger, version)),
+    ...(plan.mark ? [markApplied(ledger, model.baseline as string, nameOf(model.baselineFile as string))] : []),
   ];
-  if (history.length > 0) psqlTransaction(ctx, target, [{ sql: HISTORY_DDL }, ...history.map((sql) => ({ sql }))]);
+  if (history.length > 0) psqlTransaction(ctx, target, [{ sql: historyDdl(ledger) }, ...history.map((sql) => ({ sql }))]);
   return applyVersions(session, plan.push);
 }
 
@@ -299,12 +334,12 @@ function applyPlan(session: MigrationSession, plan: MigrationPlan): string[] {
  */
 export async function migrateDatabase(ctx: VerbContext, decl: DatabaseDecl, options: { execute?: boolean; urlEnv?: string | undefined; target?: DbTarget; phase?: MigrationPhase } = {}): Promise<VerbResult> {
   const model = phaseModel(buildModel(ctx.cwd, decl), options.phase ?? 'all');
-  const session: MigrationSession = { ctx, model, target: resolveTarget(ctx, options) };
+  const session: MigrationSession = { ctx, model, target: resolveTarget(ctx, decl, options) };
   const remote = listRemote(session);
   // A database that holds app tables and no migration history was built by another tool (a restore, a TypeORM synchronize): migrate would replay the bootstrap and the baseline over them.
   if (remote.size === 0) {
-    const tables = appTableCount(ctx, session.target);
-    if (tables > 0) throw refusal('DB_MIGRATE_NOT_ADOPTED', `this database already holds a schema (${tables} table(s) in its app schemas) and its migration history is empty or missing; adopt it first (starci app db adopt)`);
+    const tables = schemaTableCount(ctx, session.target, decl.database.schema);
+    if (tables > 0) throw refusal('DB_MIGRATE_NOT_ADOPTED', `the schema ${decl.database.schema} of database ${decl.database.name} already holds ${tables} table(s) and its migration ledger is empty or missing; adopt it first (starci app db adopt --database ${decl.database.name})`);
   }
   const plan = planMigration(model, remote);
   if (plan.done) return { ok: true, lines: [`target         ${session.target.how}`, 'the history already is the baseline plus the forward migrations (held-back ones may or may not be applied). Nothing to do.'], data: dataOf(model, plan, remote, { executed: false }) };
@@ -323,16 +358,16 @@ export async function migrateDatabase(ctx: VerbContext, decl: DatabaseDecl, opti
 }
 
 /**
- * The dry run of the verb, after its own plan: the read-only inventory of the active migrations
- * against the database (migrations, pg_cron jobs, pgmq queues), counts only. The verdict keeps plan's exit codes: ok (exit 0) when the
- * repository and the database agree, not ok (exit 1) when a migration is still to apply or a cron job or queue differs, a refusal
- * (exit 2) when the migrations or the inventory cannot be read. A result that is already red stays as it is. The held-back migrations
- * are not drift for the history (migrate's `done` judges it), so only the cron and queue counts add to a finished history.
+ * The dry run of the verb, after its own plan: the read-only inventory of the active migrations of the database against its server (the ledger, pg_cron
+ * jobs, pgmq queues), counts only. The cron jobs and queues belong to the physical database, so they are read over the migrations of every declared
+ * database. The verdict keeps plan's exit codes: ok (exit 0) when the repository and the database agree, not ok (exit 1) when a migration is still to
+ * apply or a cron job or queue differs, a refusal (exit 2) when the migrations or the inventory cannot be read. A result that is already red stays as it is.
+ * The held-back migrations are not drift for the history (migrate's `done` judges it), so only the cron and queue counts add to a finished history.
  */
-function withInventory(ctx: VerbContext, target: DbTarget, result: VerbResult): VerbResult {
+function withInventory(ctx: VerbContext, target: DbTarget, decl: DatabaseDecl, result: VerbResult): VerbResult {
   if (!result.ok) return result;
   let inventory: PlanInventory;
-  try { inventory = planInventory(ctx.cwd, (sql) => queryRows(ctx, target, sql, { withhold: true })); }
+  try { inventory = planInventory(ctx.cwd, (sql) => queryRows(ctx, target, sql, { withhold: true }), decl.database, declaredScopes(ctx.cwd)); }
   catch (error) {
     // Plan's exit 2 covers every refusal and failure of the read: unreadable migrations, a psql failure, an inventory that cannot be read.
     if (error instanceof DbVerbError) throw refusal('DB_PLAN_REFUSED', error.message);
@@ -346,11 +381,12 @@ function withInventory(ctx: VerbContext, target: DbTarget, result: VerbResult): 
 }
 
 /** The flags of `starci app db migrate`; the parser refuses every other. */
-export const SPEC: FlagSpec = { boolean: ['--execute', '--json'], value: ['--db-url-env'] };
+export const SPEC: FlagSpec = { boolean: ['--execute', '--json'], value: ['--db-url-env', '--database'] };
 
 /**
- * Entry of the verb: `starci app db migrate [--execute] [--db-url-env <NAME>] [--json]`. Execute requires database arming. Without
- * --execute it is the read-only plan: exit 0 when the repository and the database agree, 1 on drift, 2 when refused.
+ * Entry of the verb: `starci app db migrate [--database <name>] [--execute] [--db-url-env <NAME>] [--json]`. One declared database with `--database`,
+ * else every declared database in declaration order, each into its own ledger. Execute requires database arming. Without --execute it is the read-only plan:
+ * exit 0 when the repository and the database agree, 1 on drift, 2 when refused.
  */
 export function dbMigrateMain(argv: string[], io: VerbIo = {}): Promise<number> {
   return runVerb({
@@ -358,9 +394,30 @@ export function dbMigrateMain(argv: string[], io: VerbIo = {}): Promise<number> 
     run: async (ctx, flags, positional) => {
       if (positional.length) throw refusal('DB_USAGE', 'migrate takes flags only');
       const execute = flags.execute === true;
-      const target = resolveTarget(ctx, { urlEnv: flags['db-url-env'] as string | undefined });
-      const result = await migrateDatabase(ctx, loadDatabase(ctx.cwd), { execute, target });
-      return execute ? result : withInventory(ctx, target, result);
+      const named = flags.database as string | undefined;
+      const declared = declaredScopes(ctx.cwd);
+      const choice = chooseDatabase(declared, named ?? (declared.length === 1 ? undefined : '*'));
+      let selected: DatabaseScope[] = declared;
+      if (named !== undefined) {
+        const one = chooseDatabase(declared, named);
+        if (one.problem) throw refusal(one.problem.code, one.problem.message);
+        selected = [one.database];
+      } else if (declared.length === 0 && choice.problem) throw refusal(choice.problem.code, choice.problem.message);
+      const results: VerbResult[] = [];
+      for (const database of selected) {
+        const decl = loadDatabase(ctx.cwd, database.name);
+        const target = resolveTarget(ctx, decl, { urlEnv: flags['db-url-env'] as string | undefined });
+        const result = await migrateDatabase(ctx, decl, { execute, target });
+        results.push(execute ? result : withInventory(ctx, target, decl, result));
+        // A red database stops the run: the next one is not touched while an earlier one needs the owner.
+        if (!result.ok) break;
+      }
+      if (results.length === 1) return results[0] as VerbResult;
+      return {
+        ok: results.every((result) => result.ok),
+        lines: results.flatMap((result, index) => [`== database ${selected[index]?.name} ==`, ...(result.lines ?? [])]),
+        data: { databases: Object.fromEntries(results.map((result, index) => [selected[index]?.name, result.data ?? {}])) },
+      };
     },
   });
 }

@@ -112,7 +112,7 @@ test('compose ports with a role sit on their slot: db base+90, mail base+91, mai
 });
 
 test('the database role is the port local.database names, whatever its name; a port a native process holds plays no compose role', () => {
-  const named = normalizeLocal({ basePort: 3100, ports: { pg: 54332, web: 3100 }, services: [{ name: 'db', wait: 'healthy' }], database: { service: 'db', port: 'pg', urlEnv: 'PRIMARY_DB_URL', password: { member: 'db', key: 'OWNER' }, adminPassword: { member: 'db', key: 'ADMIN' } }, processes: [{ name: 'web', argv: ['node', 'w.js'], port: 'web' }] }, { project: 'demo', env: 'dev' });
+  const named = normalizeLocal({ basePort: 3100, ports: { pg: 54332, web: 3100 }, services: [{ name: 'db', wait: 'healthy' }], database: { service: 'db', port: 'pg', urlEnv: 'CORE_DB_URL', password: { member: 'db', key: 'OWNER' }, adminPassword: { member: 'db', key: 'ADMIN' } }, processes: [{ name: 'web', argv: ['node', 'w.js'], port: 'web' }] }, { project: 'demo', env: 'dev' });
   assert.deepEqual(named.problems, []);
   assert.deepEqual(basePortProblems(named.config!).map((problem) => problem.at), ['ports.pg']);
   const native = normalizeLocal({ basePort: 3100, ports: { storage: 3110 }, services: [{ name: 'db', wait: 'healthy' }], processes: [{ name: 'storage', argv: ['node', 's.js'], port: 'storage' }] }, { project: 'demo', env: 'dev' });

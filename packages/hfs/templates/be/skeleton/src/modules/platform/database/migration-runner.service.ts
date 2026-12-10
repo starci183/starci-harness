@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process"
 import { Injectable } from "@nestjs/common"
 import { DatabaseError, DatabaseErrorCode } from "./errors/database.error"
-import { InjectMigrationCommand } from "./primary.decorators"
+import { InjectMigrationCommand } from "./database.decorators"
 
 /** The process a migration run starts: an executable and its arguments, never a shell line. */
 export interface MigrationCommand {

@@ -36,7 +36,7 @@ const manifests = {
   'be/package.json': { scripts: { 'contract:emit': 'starci app emit', lint: 'eslint .' } },
   'be/apps/api/src/api.env.ts': 'import { parseDatabaseConfig } from "@modules/platform/database"; export const readApiEnv = (env: EnvSource) => ({ port: env.int("PORT"), database: parseDatabaseConfig(env) });',
   'be/src/modules/platform/database/index.ts': 'export { parseDatabaseConfig } from "./database.config";',
-  'be/src/modules/platform/database/database.config.ts': 'export const parseDatabaseConfig = (source: EnvSource) => ({ url: source.secret("PRIMARY_DB_URL") });',
+  'be/src/modules/platform/database/database.config.ts': 'export const parseDatabaseConfig = (source: EnvSource) => ({ url: source.secret("CORE_DB_URL") });',
   '.starcistacks/production/KEYS.md': '| Key | Meaning |\n| --- | --- |\n| `NEXT_PUBLIC_SITE_URL` | Browser origin |',
   '.starcistacks/production/infra/swarm/stack.yaml': 'services: {}',
 };

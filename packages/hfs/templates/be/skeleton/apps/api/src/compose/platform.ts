@@ -5,7 +5,7 @@ import { ClockModule } from "@modules/platform/clock"
 import { CONFIG_ERROR_KINDS } from "@modules/platform/config"
 import { CqrsModule } from "@modules/platform/cqrs"
 import { DATABASE_ERROR_KINDS, DatabaseModule } from "@modules/platform/database"
-import { PRIMARY_ENTITIES } from "@modules/platform/database/entities"
+import { CORE_ENTITIES } from "@modules/platform/database/entities"
 import { ERRORS_MESSAGES, ErrorsModule } from "@modules/platform/errors"
 import { HTTP_SECURITY_ERROR_KINDS, HTTP_SECURITY_MESSAGES, HttpSecurityModule } from "@modules/platform/http-security"
 import { I18nModule } from "@modules/platform/i18n"
@@ -48,7 +48,6 @@ export const platformModules = (options: ApiOptions): Array<DynamicModule> => [
     }),
     DatabaseModule.register({
         isGlobal: true,
-        connections: [options.database],
-        entities: PRIMARY_ENTITIES,
+        connections: [{ ...options.database, entities: CORE_ENTITIES }],
     }),
 ]

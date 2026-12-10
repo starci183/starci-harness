@@ -6,6 +6,7 @@ import { loadTypescript } from '../../lib/package-at.mjs';
 import { walkSqlAst, sqlParser, sqlCallArgument } from '../../lib/sql-ast.mjs';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { found, readJson, readText } from './read.mjs';
+import { isArchivedMigration } from './database-constants.mjs';
 import { memoUnit } from '../rule-memo.mjs';
 import { stacksDeploymentContexts } from './stacks-runtime.mjs';
 import { recoveryComponents } from './stateful-components.mjs';
@@ -335,7 +336,7 @@ function observationsOf({ doc, repoRoot, file, sql }: { doc: Parsed; repoRoot: s
 }
 
 function recurringObservations({ doc, repoRoot, files, file, issues, links, tools }: { doc: Parsed; repoRoot: string; files: ReadonlySet<string>; file: string; issues: Parsed; links: Map<string, boolean>; tools: string }) {
-  const sql = file.startsWith('db/migrations/') && file.endsWith('.sql') && !file.startsWith('db/migrations/archive/');
+  const sql = file.startsWith('db/migrations/') && file.endsWith('.sql') && !isArchivedMigration(file);
   const sourceFile = SOURCE.test(file) && !TEST.test(file);
   if ((!sql && !sourceFile) || !publicReference(repoRoot, files, file, links)) return [];
   // The result cache keeps this per file: the bytes of the file, the manifest and the parsers decide it (contexts/project/check-cache.md).

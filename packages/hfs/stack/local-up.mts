@@ -10,7 +10,7 @@ import path from 'node:path';
 import { firstLine } from './context.mjs';
 import type { RunResult, StackContext } from './context.mjs';
 import { dbTarget } from '../db/postgres.mjs';
-import { loadDatabase } from '../db/migrate.mjs';
+import { declaredScopes, loadDatabase } from '../db/migrate.mjs';
 import { failure, refusal } from './errors.mjs';
 import type { ActionResult } from './remote.mjs';
 import { isAdvisoryRow, type LocalConfig } from './local-config.mjs';
@@ -168,19 +168,20 @@ async function adopt(ctx: StackContext, local: LocalConfig, custody: Custody, de
   const database = local.database;
   const url = databaseUrl(local, custody);
   if (!database || url === null) return 'adopt: no database declared';
-  let baseline: string | null = null;
-  try { baseline = loadDatabase(local.repoRoot).baseline; } catch { baseline = null; }
-  if (baseline === null) return 'adopt: no database.baseline declared';
+  // Adoption is per database: each declared database that names a baseline is adopted into its own ledger.
+  const adoptable = declaredScopes(local.repoRoot).filter((scope) => { try { return loadDatabase(local.repoRoot, scope.name).baseline !== null; } catch { return false; } }).map((scope) => scope.name);
+  if (adoptable.length === 0) return 'adopt: no database.baseline declared';
   const container = firstLine((await compose(ctx, local, ['ps', '-q', database.service])).stdout);
   const env = { ...ctx.env, DATABASE_URL: url, STARCI_DB_CONTAINER: container };
   const report: string[] = [];
   const keep = (text: string): void => { report.push(...String(text).split(/\r?\n/u).map((line) => line.trim()).filter(Boolean)); };
-  const run = deps.adopt ?? (async (urlEnv: string, environment: NodeJS.ProcessEnv, cwd: string, sink: string[]): Promise<number> => {
+  const run = deps.adopt ?? (async (urlEnv: string, environment: NodeJS.ProcessEnv, cwd: string, sink: string[], name?: string): Promise<number> => {
     const { main } = await import('../src/main.mjs');
-    return main(['db', 'adopt', '--db-url-env', urlEnv, '--execute', '--if-pending'], { cwd, env: environment, stdout: (text: string) => { keep(text); sink.push(...report.splice(0)); }, stderr: (text: string) => { keep(text); sink.push(...report.splice(0)); } }) as Promise<number>;
+    return main(['db', 'adopt', ...(name === undefined ? [] : ['--database', name]), '--db-url-env', urlEnv, '--execute', '--if-pending'], { cwd, env: environment, stdout: (text: string) => { keep(text); sink.push(...report.splice(0)); }, stderr: (text: string) => { keep(text); sink.push(...report.splice(0)); } }) as Promise<number>;
   });
   const lines: string[] = [];
-  const code = await run('DATABASE_URL', env, local.repoRoot, lines);
+  let code = 0;
+  for (const name of adoptable) { code = await run('DATABASE_URL', env, local.repoRoot, lines, name); if (code !== 0) break; }
   const shown = lines.map((line) => line.replaceAll(url, '[redacted]'));
   if (code !== 0) throw failure('STACK_LOCAL_ADOPT', `the database holds a schema that is not the baseline's, nothing was changed and migrate did not run:\n${shown.slice(0, 40).map((line) => `  ${line}`).join('\n')}`);
   const adopted = shown.find((line) => /^adopted:/u.test(line));

@@ -50,7 +50,7 @@ for (const edition of ['lite'] as const) {
       valid: [{ filename: controller, code: controllerImport + 'import { Public, PublicReason } from "@modules/domain/identity"; @Controller("health") export class C { @Public({ reason: PublicReason.Health }) @Get() live() { return 1; } }' }],
       invalid: [{ filename: controller, code: controllerImport + controllerBody, errors: [{ messageId: 'unjustified' }] }],
     });
-    const manager = 'import { EntityManager } from "typeorm"; class H { constructor(@InjectPrimaryEntityManager() private readonly entityManager: EntityManager) {} }';
+    const manager = 'import { EntityManager } from "typeorm"; class H { constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {} }';
     tester.run('em-injection-slots', emInjectionSlots, {
       valid: [{ filename: domain, code: manager }],
       invalid: [{ filename: resolver, code: manager, errors: [{ messageId: 'slot' }] }],

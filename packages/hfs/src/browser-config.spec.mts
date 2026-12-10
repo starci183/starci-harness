@@ -11,7 +11,7 @@ const templateText = fs.readFileSync(new URL('../templates/app/browser-config/br
 
 const appOf = (extra = {}) => ({
   hfs: 3, kind: 'app', project: 'browser-config-proof', ...extra, sides: {
-    be: { apps: [{ name: 'api', kind: 'api' }], connections: [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'api', isolation: 'database' }] },
+    be: { apps: [{ name: 'api', kind: 'api' }], connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'api', isolation: 'database' }] },
     fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] },
   },
 });

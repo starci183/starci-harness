@@ -1,6 +1,6 @@
 import { fakeInbox, fakeTransaction, mockEntityManager, recordingEventBus } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
-import { DatabaseErrorCode, PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { DatabaseErrorCode, entityManagerToken } from "@modules/platform/database"
 import { @@Provider@@DeliveryRecordedEvent } from "@modules/events/@@provider@@"
 import { EVENT_BUS } from "@modules/platform/event-bus"
 import { INBOX } from "@modules/platform/inbox"
@@ -18,7 +18,7 @@ const build = async () => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             @@Provider@@InboxService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: entityManager },
+            { provide: entityManagerToken("@@database@@"), useValue: entityManager },
             { provide: INBOX, useValue: claims },
             { provide: EVENT_BUS, useValue: events },
         ],

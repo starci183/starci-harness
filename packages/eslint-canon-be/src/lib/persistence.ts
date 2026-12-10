@@ -17,28 +17,16 @@ export interface InjectionSite {
     readonly node: Node
     readonly kind: "param" | "property"
     readonly decorators: string[]
+    /** The decorators written as calls (`@Name(args)`), with their arguments. */
+    readonly calls: ReadonlyArray<{ readonly name: string; readonly args: readonly TSESTree.CallExpressionArgument[] }>
     readonly annotation: TSESTree.TypeNode | null
 }
 
 /** The `typeorm` types a class must never receive except through the platform database capability. */
 const INFRA_TYPES = new Set(["EntityManager", "DataSource", "QueryRunner"])
 
-/**
- * PascalCase of a connection name: `reporting` gives `Reporting`.
- *
- * @param {string} name - A kebab-case connection name from `hfs.json`.
- * @returns {string} The PascalCase form.
- */
-export const pascalOf = (name: unknown): string =>
-    String(name).split(/[-_]/).filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("")
-
-/**
- * The one injector name a declared connection owns.
- *
- * @param {string} connection - A connection name.
- * @returns {string} `Inject<Pascal>EntityManager`.
- */
-export const injectorNameOf = (connection: string): string => `Inject${pascalOf(connection)}EntityManager`
+/** The one injector of an EntityManager: `InjectEntityManagerOf("<database>")`, the database named by a string literal. */
+export const ENTITY_MANAGER_INJECTOR = "InjectEntityManagerOf"
 
 /**
  * The declared connections of the repository.
@@ -47,14 +35,6 @@ export const injectorNameOf = (connection: string): string => `Inject${pascalOf(
  * @returns {Array<{ name: string, envPrefix: string }>} The `hfs.json` connections.
  */
 export const connectionsOf = (hfs: HfsView): readonly HfsConnection[] => hfs.connections ?? []
-
-/**
- * The declared injector names, in declaration order.
- *
- * @param {object} hfs - The HFS view of the repository.
- * @returns {Array<string>} One `Inject<Pascal>EntityManager` per declared connection.
- */
-export const declaredInjectorNames = (hfs: HfsView): string[] => connectionsOf(hfs).map((connection) => injectorNameOf(connection.name))
 
 /**
  * The last segment of a path.
@@ -99,21 +79,15 @@ export const isMigrationFile = (hfs: HfsView, file: string) => {
 }
 
 /**
- * The connection a `<conn>.<role>.ts` file of the database capability is about, when that connection is declared.
+ * Whether a file is `database.<role>.ts` of the platform database capability (`decorators`, `names` or `config`): the one file of
+ * that role, holding every declared database.
  *
  * @param {object} hfs - The HFS view of the repository.
  * @param {string} file - A file path.
- * @param {string} role - `decorators`, `connection` or `config`.
- * @returns {{ name: string, envPrefix: string } | null} The declared connection, or null.
+ * @param {string} role - `decorators`, `names` or `config`.
+ * @returns {boolean} True for that file.
  */
-export const connectionFileOf = (hfs: HfsView, file: string, role: string): HfsConnection | null => {
-    if (!inDatabaseCapability(hfs, file)) return null
-    const suffix = `.${role}.ts`
-    const base = baseNameOf(file)
-    if (!base.endsWith(suffix)) return null
-    const name = base.slice(0, -suffix.length)
-    return connectionsOf(hfs).find((connection) => connection.name === name) ?? null
-}
+export const isDatabaseFile = (hfs: HfsView, file: string, role: string): boolean => inDatabaseCapability(hfs, file) && baseNameOf(file) === `database.${role}.ts`
 
 /** The platform capabilities that own a `persistence/` and so may hold an `EntityManager` (a pattern capability is named by its folder). */
 const PERSISTENCE_CAPABILITIES: ReadonlyArray<string | null | undefined> = ["database", "inbox", "event-bus", "queue", "jobs", "effects", "saga", "outbox", "realtime", "http-security"]
@@ -166,11 +140,18 @@ const decoratorNamesOf = (node: { readonly decorators?: readonly TSESTree.Decora
         return expression.type === "Identifier" ? [expression.name] : []
     })
 
+/** The decorators written as calls on a node, with their arguments. */
+const decoratorCallsOf = (node: { readonly decorators?: readonly TSESTree.Decorator[] }): Array<{ name: string; args: readonly TSESTree.CallExpressionArgument[] }> =>
+    (node.decorators ?? []).flatMap((decorator) => {
+        const expression = decorator.expression
+        return expression.type === "CallExpression" && expression.callee.type === "Identifier" ? [{ name: expression.callee.name, args: expression.arguments }] : []
+    })
+
 /**
  * The visitors that find every place a class receives a value: a constructor parameter (a parameter property included)
  * or a class property. Each place is handed to `handle` with its decorators and its type annotation.
  *
- * @param {(site: { node: object, kind: "param" | "property", decorators: Array<string>, annotation: object | null }) => void} handle - Called once per site.
+ * @param {(site: { node: object, kind: "param" | "property", decorators: Array<string>, calls: Array<object>, annotation: object | null }) => void} handle - Called once per site.
  * @returns {object} The ESLint visitors.
  */
 export const injectionSites = (handle: (site: InjectionSite) => void) => ({
@@ -183,11 +164,12 @@ export const injectionSites = (handle: (site: InjectionSite) => void) => ({
                 node: param,
                 kind: "param",
                 decorators: [...decoratorNamesOf(original), ...decoratorNamesOf(param)],
+                calls: [...decoratorCallsOf(original), ...decoratorCallsOf(param)],
                 annotation: param.typeAnnotation?.typeAnnotation ?? null,
             })
         }
     },
     PropertyDefinition(node: TSESTree.PropertyDefinition): void {
-        handle({ node, kind: "property", decorators: decoratorNamesOf(node), annotation: node.typeAnnotation?.typeAnnotation ?? null })
+        handle({ node, kind: "property", decorators: decoratorNamesOf(node), calls: decoratorCallsOf(node), annotation: node.typeAnnotation?.typeAnnotation ?? null })
     },
 })

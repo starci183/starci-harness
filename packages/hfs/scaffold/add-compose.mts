@@ -7,7 +7,7 @@ import { ScaffoldError } from './service.mjs';
 export interface ModuleImport {
   readonly importLine: string;
   readonly entry: string;
-  /** Import lines of further symbols the entry's arguments use (an entry such as `InboxModule.register({ connection: PRIMARY_ENTITY_MANAGER })`). */
+  /** Import lines of further symbols the entry's arguments use (an entry such as `InboxModule.register({ connection: entityManagerToken("core") })`). */
   readonly extraImports?: readonly string[];
 }
 

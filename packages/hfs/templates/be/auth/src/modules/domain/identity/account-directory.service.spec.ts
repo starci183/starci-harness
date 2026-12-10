@@ -2,7 +2,7 @@
 import "reflect-metadata"
 import { Test } from "@nestjs/testing"
 import { mockEntityManager } from "@starci/jest-preset"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { accountByIdRow } from "@tests/fixtures/builders/identity.builder"
 import { IdentityAccountDirectoryService } from "./account-directory.service"
 
@@ -11,7 +11,7 @@ const USER_BY_ID = 'SELECT * FROM "public"."be_auth_user_by_id"($1)'
 const build = async (rows: unknown) => {
     const entityManager = mockEntityManager({ query: [USER_BY_ID, rows] })
     const moduleRef = await Test.createTestingModule({
-        providers: [IdentityAccountDirectoryService, { provide: PRIMARY_ENTITY_MANAGER, useValue: entityManager }],
+        providers: [IdentityAccountDirectoryService, { provide: CORE_ENTITY_MANAGER, useValue: entityManager }],
     }).compile()
     return { directory: moduleRef.get(IdentityAccountDirectoryService), entityManager }
 }

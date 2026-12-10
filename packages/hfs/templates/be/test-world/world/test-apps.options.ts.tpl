@@ -57,6 +57,6 @@ export const platformBase = (w: AppWiring): ReadonlyArray<DynamicModule> => [
     LoggingModule.register({ isGlobal: true }),
     DatabaseModule.register({
         isGlobal: true,
-        connections: [{ ...cliOptionsOf(w).database, entities: [], migrations: [] }],
+        connections: cliOptionsOf(w).connections.map((connection) => ({ ...connection, entities: [] })),
     }),
 ]

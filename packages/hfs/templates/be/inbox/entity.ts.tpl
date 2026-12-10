@@ -1,7 +1,7 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity({ schema: "public", name: "@@table@@" })
-/** One @@provider@@ delivery receipt, a row of public.@@table@@ from its inbox migration in db/migrations; a reactor or job consumes it after commit. */
+@Entity({ schema: "@@schema@@", name: "@@table@@" })
+/** One @@provider@@ delivery receipt, a row of @@schema@@.@@table@@ from its inbox migration in db/migrations; a reactor or job consumes it after commit. */
 export class @@Provider@@InboxEntity {
     /** The receipt id the winning claim answers. */
     @PrimaryGeneratedColumn("uuid", { name: "id" })

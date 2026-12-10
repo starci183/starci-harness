@@ -13,7 +13,7 @@ import {
     type SignInBudget,
 } from "@modules/integrations/passport"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectIds, type Ids } from "@modules/platform/ids"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { IdentityError, IdentityErrorCode } from "./errors/identity.error"
@@ -70,7 +70,7 @@ const profileKeysOf = (profile: VerifiedProfile): Record<string, string | boolea
 /** The sign-in decisions over the account doors: is this email and password right, and which account does this Google or provider profile stand for. */
 export class IdentityAuthenticatorService implements AuthAuthenticator {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectAuthPasswords() private readonly passwords: AuthPasswords,
         @InjectSignInBudget() private readonly budget: SignInBudget,
         @InjectClock() private readonly clock: Clock,

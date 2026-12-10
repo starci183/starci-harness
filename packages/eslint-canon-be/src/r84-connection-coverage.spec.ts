@@ -12,16 +12,13 @@ import { rules } from "./project-graph.ts"
 import { ruleNamed } from '../fixtures/rule-tester.ts';
 
 const DATABASE = "src/modules/platform/database"
-const PRIMARY = `${DATABASE}/primary.connection.ts`
+const DECORATORS = `${DATABASE}/database.decorators.ts`
 const BILLING = `${DATABASE}/billing.connection.ts`
 const FILES = {
-    [`${DATABASE}/index.ts`]: "export { PRIMARY_CONNECTION } from './primary.connection'; export { BILLING_CONNECTION } from './billing.connection';\n",
-    [PRIMARY]: 'export const PRIMARY_CONNECTION = "primary";\n',
-    [BILLING]: 'export const BILLING_CONNECTION = "wrong";\n',
-    [`${DATABASE}/primary.decorators.ts`]: "import { getEntityManagerToken } from '@nestjs/typeorm'; import { PRIMARY_CONNECTION } from './primary.connection'; declare function injector(token: unknown): unknown; export const InjectPrimaryEntityManager = () => injector(getEntityManagerToken(PRIMARY_CONNECTION));\n",
-    [`${DATABASE}/billing.decorators.ts`]: "import { getEntityManagerToken } from '@nestjs/typeorm'; import { BILLING_CONNECTION } from './billing.connection'; declare function injector(token: unknown): unknown; export const InjectBillingEntityManager = () => injector(getEntityManagerToken(BILLING_CONNECTION));\n",
-    [`${DATABASE}/primary.config.ts`]: "export const primaryConfig = () => ({ host: process.env.PRIMARY_HOST });\n",
-    [`${DATABASE}/billing.config.ts`]: "export const billingConfig = () => ({ host: process.env.BILLING_HOST });\n",
+    [`${DATABASE}/index.ts`]: "export { InjectEntityManagerOf } from './database.decorators';\n",
+    [DECORATORS]: "import { getEntityManagerToken } from '@nestjs/typeorm'; declare function injector(token: unknown): unknown; export const entityManagerToken = (name: string) => getEntityManagerToken(name); export const InjectEntityManagerOf = (name: string) => injector(getEntityManagerToken(name));\n",
+    [`${DATABASE}/database.config.ts`]: "export const parseDatabaseConfig = () => ({ core: process.env.CORE_DB_URL, schema: process.env.CORE_DB_SCHEMA, billing: process.env.BILLING_DB_URL });\n",
+    [BILLING]: 'export const BILLING_CONNECTION = "billing";\n',
 }
 
 for (const edition of ['lite'] as const) {
@@ -33,18 +30,18 @@ for (const edition of ['lite'] as const) {
             invalid: [{ filename: at("src/modules/domain/order/order.service.ts"), code, errors: [{ messageId: "registration" }] }],
         })
     })
-    test(`R84 accepts declared connection names and rejects a mismatched constant in ${edition}`, (t) => {
+    test(`R84 accepts the one injector of declared databases and rejects a per-database file in ${edition}`, (t) => {
         const fixture = projectFixture({
             edition,
             files: FILES,
             declaration: { connections: [
-                { name: "primary", envPrefix: "PRIMARY", owner: "core", isolation: "database" },
+                { name: "core", envPrefix: "CORE", owner: "core", isolation: "database" },
                 { name: "billing", envPrefix: "BILLING", owner: "core", isolation: "database" },
             ] },
         })
         t.after(fixture.cleanup)
         assert.doesNotThrow(() => { fixture.tester.run("connection-map", ruleNamed(rules, "connection-map"), {
-            valid: [{ filename: fixture.at(PRIMARY), code: FILES[PRIMARY] }],
+            valid: [{ filename: fixture.at(DECORATORS), code: FILES[DECORATORS] }],
             invalid: [{ filename: fixture.at(BILLING), code: FILES[BILLING], errors: [{ message: /BE_CONNECTION_DUPLICATE/ }] }],
         }) })
     })

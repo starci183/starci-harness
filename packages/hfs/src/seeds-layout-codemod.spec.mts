@@ -18,7 +18,8 @@ const DECLARATION = 'schema: starci/application-stacks@1\nenvironments:\n  dev: 
 function app(t: TestContext, files: Record<string, string>): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-seeds-layout-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  for (const [file, content] of Object.entries(files)) {
+  // The database the moved seeds are declared against is the one hfs.json names (R454).
+  for (const [file, content] of Object.entries({ 'hfs.json': JSON.stringify({ databases: { core: { schema: 'public', apps: ['api'] } } }), ...files })) {
     const target = path.join(root, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, content);
@@ -30,7 +31,7 @@ function app(t: TestContext, files: Record<string, string>): string {
 const listing = (root: string): string[] => fs.readdirSync(root, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
   .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
-  .filter((file) => file !== '.starcistacks/application-stacks.yaml')
+  .filter((file) => file !== '.starcistacks/application-stacks.yaml' && file !== 'hfs.json')
   .sort();
 
 test('seeds-layout is one of the codemods', () => {
@@ -57,7 +58,7 @@ test('a dry run reports and writes nothing; --execute moves, declares and comple
   assert.equal(done.moves.length, 2);
   assert.equal(fs.existsSync(path.join(root, 'db/seed.sql')), false);
   for (const env of [null, 'dev', 'production']) assert.deepEqual(readSeedLevel(root, env).problems, [], String(env));
-  assert.deepEqual(readSeedLevel(root, 'dev').entries.map((entry) => [entry.id, entry.path, entry.target, entry.mode]), [['primary-notes', 'sql/Primary Notes.sql', 'primary', 'upsert']]);
+  assert.deepEqual(readSeedLevel(root, 'dev').entries.map((entry) => [entry.id, entry.path, entry.target, entry.mode]), [['primary-notes', 'sql/Primary Notes.sql', 'core', 'upsert']]);
   assert.deepEqual(seedsFindings({ repoRoot: root, files: listing(root) }), []);
   const markdown = seedsLayoutMarkdown(done);
   assert.match(markdown, /## Moved[\s\S]*## Created\n\n- \.starcistacks\/seeds\/data\/\.gitkeep/u);

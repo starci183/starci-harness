@@ -43,8 +43,8 @@ test("R83: an injected manager carries the named injector of a declared connecti
   assert.doesNotThrow(() => {
       tester.run("must-inject-entity-manager", mustInjectEntityManager, {
           valid: [
-              { filename: HANDLER, code: constructorOf("@InjectPrimaryEntityManager() private readonly entityManager: EntityManager") },
-              { filename: HANDLER, code: constructorOf("@InjectPrimaryEntityManager() readonly entityManager: EntityManager") },
+              { filename: HANDLER, code: constructorOf("@InjectEntityManagerOf('core') private readonly entityManager: EntityManager") },
+              { filename: HANDLER, code: constructorOf("@InjectEntityManagerOf('core') readonly entityManager: EntityManager") },
               // not a manager
               { filename: HANDLER, code: `${TYPEORM}class S { constructor(private readonly clock: Date) {} }` },
               // not a constructor
@@ -73,7 +73,7 @@ test("R83: no property injection, no injected DataSource or QueryRunner outside 
   assert.doesNotThrow(() => {
       tester.run("named-entity-manager-only", namedEntityManagerOnly, {
           valid: [
-              { filename: HANDLER, code: constructorOf("@InjectPrimaryEntityManager() private readonly entityManager: EntityManager") },
+              { filename: HANDLER, code: constructorOf("@InjectEntityManagerOf('core') private readonly entityManager: EntityManager") },
               // the platform database capability and the cli hold the connections
               { filename: DATABASE_MODULE, code: constructorOf("private readonly dataSource: DataSource") },
               { filename: DATABASE_MODULE, code: constructorOf("private readonly runner: QueryRunner") },
@@ -93,7 +93,7 @@ test("R83: no property injection, no injected DataSource or QueryRunner outside 
               { filename: at("src/modules/domain/order/persistence/migrations/1730000000000-create-orders.ts"), code: `${TYPEORM}export const up = (runner: QueryRunner) => runner.query("select 1")` },
           ],
           invalid: [
-              { filename: HANDLER, code: `${TYPEORM}class S { @InjectPrimaryEntityManager() private readonly entityManager: EntityManager }`, errors: [{ messageId: "property" }] },
+              { filename: HANDLER, code: `${TYPEORM}class S { @InjectEntityManagerOf("core") private readonly entityManager: EntityManager }`, errors: [{ messageId: "property" }] },
               { filename: HANDLER, code: `${TYPEORM}class S { private readonly dataSource!: DataSource }`, errors: [{ messageId: "property" }] },
               { filename: HANDLER, code: constructorOf("private readonly dataSource: DataSource"), errors: [{ messageId: "infra" }] },
               { filename: SERVICE, code: constructorOf("@InjectDataSource() private readonly source: DataSource"), errors: [{ messageId: "infra" }] },
@@ -136,7 +136,7 @@ test("R83: persistence never arrives as a repository", () => {
   assert.doesNotThrow(() => {
       tester.run("no-injected-repository", noInjectedRepository, {
           valid: [
-              { filename: HANDLER, code: constructorOf("@InjectPrimaryEntityManager() private readonly entityManager: EntityManager") },
+              { filename: HANDLER, code: constructorOf("@InjectEntityManagerOf('core') private readonly entityManager: EntityManager") },
               // a class that only shares the name
               { filename: HANDLER, code: "class Repository<T> {}\nclass S { constructor(private readonly repository: Repository<string>) {} }" },
           ],

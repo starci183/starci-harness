@@ -26,7 +26,7 @@ const SCHEMA: readonly SchemaColumn[] = Object.freeze(([
 ] as [string, string, boolean, string?][]).map(([column, type, nullable, enumName = null]): SchemaColumn => ({ schema: 'public', table: 'orders', column, type, nullable, enumName, view: false })));
 
 const schemaWith = (change: (row: SchemaColumn) => SchemaColumn | null) => SCHEMA.flatMap((row) => change(row) ?? []);
-const stubbed = (columns: readonly SchemaColumn[]) => async () => ({ columns: columns as SchemaColumn[], files: ['db/bootstrap.sql', 'db/migrations/20261029000000_orders.sql'], how: 'a stubbed schema' });
+const stubbed = (columns: readonly SchemaColumn[]) => async () => ({ columns: columns as SchemaColumn[], files: ['db/bootstrap.sql', 'db/migrations/core/20261029000000_orders.sql'], how: 'a stubbed schema' });
 // reason: the verb hands the stack context a fuller shape, but the drift check reads only cwd and the injected schema seam.
 const ctxOf = (cwd: string) => ({ cwd }) as unknown as VerbContext;
 // data and lines are optional on VerbResult; a drift result always carries both.
@@ -80,7 +80,7 @@ test('a missing table is one finding, and enums match by type and name', () => {
 });
 
 test('the scratch database receives db/bootstrap.sql, then the active migrations in stamp order', () => {
-  assert.deepEqual(migrationFiles(APP), ['db/bootstrap.sql', 'db/migrations/20261029000000_orders.sql']);
+  assert.deepEqual(migrationFiles(APP), ['db/bootstrap.sql', 'db/migrations/core/20261029000000_orders.sql']);
 });
 
 test('an app without an entity list is green with nothing to compare', async (t) => {
@@ -139,10 +139,10 @@ test('the columns a table entity inherits from the entity base of platform/datab
     'tsconfig.json': `${JSON.stringify({ compilerOptions: { paths: { '@modules/*': ['./src/modules/*'] } } })}\n`,
     'src/modules/platform/database/abstract.entity.ts': fs.readFileSync(path.join(templates, 'skeleton', 'src', 'modules', 'platform', 'database', 'abstract.entity.ts'), 'utf8'),
     'src/modules/platform/database/index.ts': 'export { UuidAbstractEntity } from "./abstract.entity"\n',
-    'src/modules/platform/database/entities.ts': 'import { widgetsEntities } from "@modules/domain/widgets/persistence/entities"\n\nexport const PRIMARY_ENTITIES = [...widgetsEntities]\n',
+    'src/modules/platform/database/entities.ts': 'import { widgetsEntities } from "@modules/domain/widgets/persistence/entities"\n\nexport const CORE_ENTITIES = [...widgetsEntities]\n',
     'src/modules/domain/widgets/persistence/entities/index.ts': 'import { WidgetEntity } from "./widgets.entity"\n\nexport const widgetsEntities = [WidgetEntity]\n',
     'src/modules/domain/widgets/persistence/entities/widgets.entity.ts': fs.readFileSync(path.join(templates, 'table', 'entity.ts.tpl'), 'utf8')
-      .replaceAll('{{table}}', 'widgets').replaceAll('{{Singular}}', 'Widget'),
+      .replaceAll('{{table}}', 'widgets').replaceAll('{{schema}}', 'public').replaceAll('{{Singular}}', 'Widget'),
   };
   for (const [relative, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(be, relative)), { recursive: true });
@@ -201,14 +201,14 @@ test('a CHECK or an index of a partition is compared with the manifest both ways
 /** A temporary app root with an hfs.json declaring the engine-owned objects and, when given, its manifest. */
 function engineApp(manifest: unknown): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-drift-engine-'));
-  fs.writeFileSync(path.join(dir, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'engine', sides: { be: { apps: [], engineOwned: ENGINE }, fe: { apps: [] } } }));
+  fs.writeFileSync(path.join(dir, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'engine', databases: { core: { schema: 'public', apps: ['api'] } }, sides: { be: { apps: [], engineOwned: ENGINE }, fe: { apps: [] } } }));
   if (manifest !== undefined) {
     fs.mkdirSync(path.join(dir, '.starciwork'), { recursive: true });
     fs.writeFileSync(path.join(dir, ENGINE.manifest), typeof manifest === 'string' ? manifest : JSON.stringify(manifest));
   }
   return dir;
 }
-const engineSchema = (catalog: EngineCatalog) => async () => ({ columns: [] as SchemaColumn[], files: ['db/migrations/20261105000000_engine.sql'], how: 'a stubbed schema', catalog });
+const engineSchema = (catalog: EngineCatalog) => async () => ({ columns: [] as SchemaColumn[], files: ['db/migrations/core/20261105000000_engine.sql'], how: 'a stubbed schema', catalog });
 
 test('the verb judges an app with only engine-owned objects: green when the manifest matches, red for a partition no entity declares', async () => {
   const dir = engineApp(MANIFEST);

@@ -1,5 +1,5 @@
 import { Secret } from "@modules/platform/config"
-import { PRIMARY_DATA_SOURCE } from "@modules/platform/database"
+import { dataSourceToken } from "@modules/platform/database"
 import { ACCESS_TOKEN_VERIFIER } from "@modules/domain/identity"
 import { OWN_TOKEN_VERIFIER } from "@modules/integrations/passport"
 import { OBJECT_STORAGE } from "@modules/integrations/object-storage"
@@ -21,7 +21,7 @@ export const buildWiringProof = (): WiringProof => ({
         },
         http: {},
         database: {
-            name: "primary",
+            name: "core",
             provider: "postgres",
             url: new Secret("postgresql://app_be@127.0.0.1:5432/postgres"),
             schema: "public",
@@ -59,7 +59,7 @@ export const buildWiringProof = (): WiringProof => ({
         },
     },
     overrides: [
-        { token: PRIMARY_DATA_SOURCE, value: { manager: {} } },
+        { token: dataSourceToken("core"), value: { manager: {} } },
         { token: OBJECT_STORAGE, value: {} },
         { token: OWN_TOKEN_VERIFIER, value: () => ({ ok: false }) },
         { token: ACCESS_TOKEN_VERIFIER, value: () => ({ ok: false }) },

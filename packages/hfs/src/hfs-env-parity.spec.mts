@@ -66,13 +66,13 @@ const envFindingsOf = (root: string, files: Record<string, string>, edition: str
   tree: false,
 }).findings.filter((finding) => ENV_CODES.has(finding.code));
 
-// The reference-shaped app: PRIMARY_DB_URL required, WORKER_MANAGE_AGENTS a bool,
+// The reference-shaped app: CORE_DB_URL required, WORKER_MANAGE_AGENTS a bool,
 // WORKER_TURN_TIMEOUT an optional duration (sealed under the wrong name WORKER_TURN_TIMEOUT_MS) and
 // ENGINE_SHARED_SECRET a required string.
 const APP_CONFIG = `import type { EnvSource } from "@modules/platform/config"
 
 export const parseAppConfig = (env: EnvSource) => ({
-    url: env.secret("PRIMARY_DB_URL"),
+    url: env.secret("CORE_DB_URL"),
     manage: env.bool("WORKER_MANAGE_AGENTS"),
     timeout: env.duration("WORKER_TURN_TIMEOUT", 300_000),
     shared: env.string("ENGINE_SHARED_SECRET"),
@@ -124,15 +124,15 @@ for (const edition of ['lite'] as const) {
   test(`every env code accepts its passing fixture through checkRepo (${edition})`, (t) => {
     const files = {
       ...BASE,
-      '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'PRIMARY_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
+      '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
       '.starcistacks/dev/infra/compose/api.yaml': 'services:\n  api:\n    environment:\n      - API_PORT=3000\n      - CALENDAR_WEBHOOK_SECRET_FILE=/run/secrets/calendar\n',
-      'deploy/app.env.example': 'API_PORT=3000\nWORKER_MANAGE_AGENTS=false\nWORKER_TURN_TIMEOUT=30s\nPRIMARY_DB_URL=<database-location>\n',
+      'deploy/app.env.example': 'API_PORT=3000\nWORKER_MANAGE_AGENTS=false\nWORKER_TURN_TIMEOUT=30s\nCORE_DB_URL=<database-location>\n',
     };
     assert.deepEqual(envFindingsOf(tree(t, files), files, edition), []);
   });
 
   test(`required keys sealed in dev and production are valid (${edition})`, (t) => {
-    const member = sealedDotenv(['ENGINE_SHARED_SECRET', 'PRIMARY_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']);
+    const member = sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']);
     const files = {
       ...BASE,
       '.starcistacks/dev/secrets/app.enc': member,
@@ -143,7 +143,7 @@ for (const edition of ['lite'] as const) {
   });
 
   test(`each environment rejects a key sealed in two of its members (${edition})`, (t) => {
-    const member = sealedDotenv(['ENGINE_SHARED_SECRET', 'PRIMARY_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']);
+    const member = sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']);
     const files = {
       ...BASE,
       '.starcistacks/dev/secrets/app.enc': member,
@@ -167,7 +167,7 @@ test('env parity flags required reads neither sealed nor declared and sealed key
   const findings = parityOf(root, files);
   assert.deepEqual(
     codes(findings, ENV_REQUIRED_UNSET).map((f) => f.message.match(/required (\w+)/)![1]!).sort(byCodeUnit),
-    ['API_PORT', 'CALENDAR_WEBHOOK_SECRET', 'PRIMARY_DB_URL', 'WORKER_MANAGE_AGENTS'],
+    ['API_PORT', 'CALENDAR_WEBHOOK_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS'],
   );
   assert.deepEqual(
     codes(findings, ENV_SEALED_UNREAD).map((f) => f.message.match(/seals (\w+)/)![1]!).sort(byCodeUnit),
@@ -181,7 +181,7 @@ test('env parity flags required reads neither sealed nor declared and sealed key
 test('env parity is clean in lite when every required read is sealed or declared', (t) => {
   const files = {
     ...BASE,
-    '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'PRIMARY_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
+    '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
     '.starcistacks/application-stacks.yaml': 'schema: starci/application-stacks@1\nenvironments:\n  dev:\n    services:\n      api:\n        environment:\n          API_PORT: "3000"\n',
   };
   const root = tree(t, files);
@@ -203,9 +203,9 @@ test('env parity reports the same violations through checkRepo under both editio
 test('env parity is clean in full when the roster and the stack declare the required reads', (t) => {
   const files = {
     ...BASE,
-    '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'PRIMARY_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
+    '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
     '.starcistacks/dev/infra/compose/api.yaml': 'services:\n  api:\n    environment:\n      API_PORT: "3000"\n',
-    '.starcistacks/dev/runtime/env/KEYS.md': '# Keys\n\n| Key | Meaning |\n| --- | --- |\n| `API_PORT` | port |\n| `PRIMARY_DB_URL` | database (secret) |\n',
+    '.starcistacks/dev/runtime/env/KEYS.md': '# Keys\n\n| Key | Meaning |\n| --- | --- |\n| `API_PORT` | port |\n| `CORE_DB_URL` | database (secret) |\n',
   };
   const root = tree(t, files);
   assert.deepEqual(parityOf(root, files), []);
@@ -215,7 +215,7 @@ test('a key sealed in two members is ENV_DUPLICATE', (t) => {
   const files = {
     ...BASE,
     '.starcistacks/dev/secrets/engine.enc': sealedDotenv(['ENGINE_SHARED_SECRET']),
-    '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'PRIMARY_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
+    '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
     '.starcistacks/dev/runtime/env/KEYS.md': '| `API_PORT` | port |\n',
   };
   const root = tree(t, files);
@@ -229,7 +229,7 @@ test('a NEXT_PUBLIC_ key in custody is ENV_PUBLIC_SEALED', (t) => {
   const files = {
     ...BASE,
     '.starcistacks/dev/secrets/web.enc': sealedDotenv(['NEXT_PUBLIC_API_URL']),
-    '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'PRIMARY_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
+    '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
     '.starcistacks/dev/runtime/env/KEYS.md': '| `API_PORT` | port |\n',
   };
   const root = tree(t, files);
@@ -241,7 +241,7 @@ test('a NEXT_PUBLIC_ key in custody is ENV_PUBLIC_SEALED', (t) => {
 test('an env example key nothing reads is ENV_EXAMPLE_DRIFT', (t) => {
   const files = {
     ...BASE,
-    'deploy/app.env.example': 'API_PORT=3000\nPRIMARY_DB_URL=<postgres-url>\nQUEUE_RELAY_INTERVAL=200ms\nQUEUE_RELAY_BATCH=50\n',
+    'deploy/app.env.example': 'API_PORT=3000\nCORE_DB_URL=<postgres-url>\nQUEUE_RELAY_INTERVAL=200ms\nQUEUE_RELAY_BATCH=50\n',
   };
   const root = tree(t, files);
   const drift = codes(parityOf(root, files), ENV_EXAMPLE_DRIFT);
@@ -251,7 +251,7 @@ test('an env example key nothing reads is ENV_EXAMPLE_DRIFT', (t) => {
 test('an env example value that cannot parse is ENV_VALUE_SHAPE (a bool given as 1)', (t) => {
   const files = {
     ...BASE,
-    'deploy/app.env.example': 'API_PORT=3000\nWORKER_MANAGE_AGENTS=1\nPRIMARY_DB_URL=<postgres-url>\n',
+    'deploy/app.env.example': 'API_PORT=3000\nWORKER_MANAGE_AGENTS=1\nCORE_DB_URL=<postgres-url>\n',
   };
   const root = tree(t, files);
   const findings = shapeOf(root, files);
@@ -261,7 +261,7 @@ test('an env example value that cannot parse is ENV_VALUE_SHAPE (a bool given as
 test('an env example of concrete parseable values raises no ENV_VALUE_SHAPE', (t) => {
   const files = {
     ...BASE,
-    'deploy/app.env.example': 'API_PORT=3000\nWORKER_MANAGE_AGENTS=true\nPRIMARY_DB_URL=postgres://app:example@db:5432/app\nWORKER_TURN_TIMEOUT=30s\n',
+    'deploy/app.env.example': 'API_PORT=3000\nWORKER_MANAGE_AGENTS=true\nCORE_DB_URL=postgres://app:example@db:5432/app\nWORKER_TURN_TIMEOUT=30s\n',
   };
   const root = tree(t, files);
   assert.deepEqual(codes(shapeOf(root, files), ENV_VALUE_SHAPE), []);
@@ -288,13 +288,13 @@ function fakeSops(plain: Record<string, Record<string, string | undefined>> = {}
 }
 
 test('starci app secret verify names key and violated shape and never prints a value', async (t) => {
-  const { root, env } = app(t, { 'app.enc': sealedDotenv(['WORKER_MANAGE_AGENTS', 'API_PORT', 'PRIMARY_DB_URL']) });
+  const { root, env } = app(t, { 'app.enc': sealedDotenv(['WORKER_MANAGE_AGENTS', 'API_PORT', 'CORE_DB_URL']) });
   for (const [file, text] of Object.entries(BASE)) {
     const target = path.join(root, ...file.split('/'));
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, text);
   }
-  const sops = fakeSops({ 'app.enc': { WORKER_MANAGE_AGENTS: 'private-bad-bool-1', API_PORT: 'private-bad-port-x', PRIMARY_DB_URL: 'private-db-location' } });
+  const sops = fakeSops({ 'app.enc': { WORKER_MANAGE_AGENTS: 'private-bad-bool-1', API_PORT: 'private-bad-port-x', CORE_DB_URL: 'private-db-location' } });
   const result = await run(['verify', '--env', 'dev'], { cwd: root, env, sops });
   assert.equal(result.code, 2);
   assert.match(result.out, /ENV_VALUE_SHAPE dev\/app\.enc: WORKER_MANAGE_AGENTS is not true or false/);
@@ -303,13 +303,13 @@ test('starci app secret verify names key and violated shape and never prints a v
 });
 
 test('starci app secret verify exits clean when every sealed value parses', async (t) => {
-  const { root, env } = app(t, { 'app.enc': sealedDotenv(['WORKER_MANAGE_AGENTS', 'API_PORT', 'PRIMARY_DB_URL']) });
+  const { root, env } = app(t, { 'app.enc': sealedDotenv(['WORKER_MANAGE_AGENTS', 'API_PORT', 'CORE_DB_URL']) });
   for (const [file, text] of Object.entries(BASE)) {
     const target = path.join(root, ...file.split('/'));
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, text);
   }
-  const sops = fakeSops({ 'app.enc': { WORKER_MANAGE_AGENTS: 'true', API_PORT: '3000', PRIMARY_DB_URL: 'private-db-location' } });
+  const sops = fakeSops({ 'app.enc': { WORKER_MANAGE_AGENTS: 'true', API_PORT: '3000', CORE_DB_URL: 'private-db-location' } });
   const result = await run(['verify', '--env', 'dev'], { cwd: root, env, sops });
   assert.equal(result.code, 0);
   assert.match(result.out, /verified dev: 3 keys sealed/);
@@ -450,7 +450,7 @@ test('a seeds-<name> member that seed data references is read: an environment le
   const member = (keys: string[]) => `${keys.map((key) => `${key}: ENC[AES256_GCM,data:eA==,iv:aXY=,tag:dGc=,type:str]`).join('\n')}\nsops:\n  age:\n    - recipient: age1fake\n`;
   const files = {
     ...BASE,
-    '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'PRIMARY_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
+    '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
     '.starcistacks/application-stacks.yaml': 'schema: starci/application-stacks@1\nenvironments:\n  dev:\n    services:\n      api:\n        environment:\n          API_PORT: "3000"\n',
     '.starcistacks/production/seeds/data/owner.json': JSON.stringify({ password: { secret: 'seeds-test-owner' } }),
     '.starcistacks/seeds/data/catalogue.yaml': 'token:\n  secret: seeds-catalogue\n',

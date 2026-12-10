@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { isRecord } from "@modules/platform/primitives"
-import { InjectPrimaryEntityManager, InjectSeedRoot } from "./primary.decorators"
+import { InjectEntityManagerOf, InjectSeedRoot } from "./database.decorators"
 
 /** The folder seed paths are relative to: the app root the run starts from. */
 export const SEED_ROOT_DEFAULT = "."
@@ -36,7 +36,7 @@ const seedFilesOf = async (directory: string): Promise<ReadonlyArray<string>> =>
 /** Executes the tracked SQL seeds, the shared level and then the environment's own, through the shared least-privilege EntityManager. */
 export class SeedRunnerService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectSeedRoot() private readonly root: string,
     ) {}
 

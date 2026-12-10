@@ -117,7 +117,7 @@ async function postCutoverDatabase(ctx: VerbContext, decl: DatabaseDecl, options
   const model = buildModel(ctx.cwd, decl);
   if (model.held.length === 0) return { ok: true, lines: ['no held-back migration in the repository. Nothing to do.'], data: { held: [], done: true, executed: false } };
   if (decl.postCutover === null) throw refusal('DB_POSTCUTOVER_UNDECLARED', 'database.postCutover is not declared: the function preflight needs it (an empty mapping declares no family)');
-  const session: MigrationSession = { ctx, decl, model, target: resolveTarget(ctx, options) };
+  const session: MigrationSession = { ctx, decl, model, target: resolveTarget(ctx, decl, options) };
   const remote = listRemote(session);
   const data: Record<string, unknown> = { held: model.heldVersions, done: false, executed: false };
   if (model.heldVersions.every((version) => remote.has(version))) return { ok: true, lines: [`held-back migrations ${model.held.join(', ')} are already applied. Nothing to do.`], data: { ...data, done: true } };
@@ -133,16 +133,16 @@ async function postCutoverDatabase(ctx: VerbContext, decl: DatabaseDecl, options
 }
 
 /** The flags of `starci app db post-cutover`; the parser refuses every other. */
-export const SPEC: FlagSpec = { boolean: ['--execute', '--json', '--owner-confirms-old-app-gone'], value: ['--db-url-env', '--green-at'] };
+export const SPEC: FlagSpec = { boolean: ['--execute', '--json', '--owner-confirms-old-app-gone'], value: ['--db-url-env', '--green-at', '--database'] };
 
-/** Entry of the verb: `starci app db post-cutover [--execute] [--green-at <ISO> | --owner-confirms-old-app-gone] [--db-url-env NAME] [--json]`. */
+/** Entry of the verb: `starci app db post-cutover [--database <name>] [--execute] [--green-at <ISO> | --owner-confirms-old-app-gone] [--db-url-env NAME] [--json]`. */
 export function dbPostCutoverMain(argv: string[], io: VerbIo = {}): Promise<number> {
   return runVerb({
     label: 'starci app db post-cutover', name: 'db post-cutover', code: 'DB_USAGE', io, argv, spec: SPEC,
     run: (ctx, flags) => {
       // The two openings of the time gate are alternatives: the owner's word skips the age check, so a --green-at beside it would be ignored.
       if (flags['green-at'] !== undefined && flags['owner-confirms-old-app-gone'] === true) throw refusal('DB_USAGE', '--green-at and --owner-confirms-old-app-gone are alternative openings of the time gate: give one');
-      return postCutoverDatabase(ctx, loadDatabase(ctx.cwd), {
+      return postCutoverDatabase(ctx, loadDatabase(ctx.cwd, flags.database as string | undefined), {
         execute: flags.execute === true, urlEnv: flags['db-url-env'] as string | undefined, greenAt: flags['green-at'] as string | undefined, ownerConfirms: flags['owner-confirms-old-app-gone'] === true,
       });
     },

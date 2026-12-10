@@ -24,17 +24,35 @@ export const DB_FOREIGN_KEY_INDEX = 'DB_FOREIGN_KEY_INDEX';
 
 export const DB_DIR = 'db';
 export const MIGRATIONS_DIR = `${DB_DIR}/migrations`;
-/** The migrations retired at a baseline cutover (slot app.db.migrations.archive): never applied, never judged by L02-L08. */
-export const MIGRATIONS_ARCHIVE_DIR = `${MIGRATIONS_DIR}/archive`;
 /**
- * A destructive migration whose readers still exist, kept until it may enter the chain (slot app.db.pending): `db/pending/<kebab>.sql`, never applied
- * and never judged by the migration rules; it enters db/migrations as a `<ts14>_contract_<kebab>.sql` stamped after the newest migration.
+ * The migrations of an app live in one folder per declared database (hfs.json `databases`, R454): `db/migrations/<name>/<ts14>_<kebab>.sql`. The
+ * migrations a database retired at a baseline cutover are `db/migrations/<name>/archive/` (slot app.db.migrations.archive): never applied, never
+ * judged by L02-L08.
+ */
+export const ARCHIVE_SEGMENT = 'archive';
+/** True for a file of an archive folder: `db/migrations/<name>/archive/<file>` (or, for a tree that declares no database, `db/migrations/archive/<file>`). */
+export const isArchivedMigration = (file: string) => /^db\/migrations\/(?:[^/]+\/)?archive\/[^/]+$/.test(file);
+/** The database folder of a migration path (`db/migrations/<name>/...`), or null for a file directly in db/migrations/. */
+export const migrationDatabase = (file: string): string | null => {
+  const rest = file.startsWith(`${MIGRATIONS_DIR}/`) ? file.slice(MIGRATIONS_DIR.length + 1) : '';
+  const head = rest.includes('/') ? rest.slice(0, rest.indexOf('/')) : null;
+  return head === ARCHIVE_SEGMENT ? null : head;
+};
+/** The name of an active migration below db/migrations/: `<database>/<ts14>_<kebab>.sql` (the file itself for a flat path). */
+export const migrationName = (file: string) => (file.startsWith(`${MIGRATIONS_DIR}/`) ? file.slice(MIGRATIONS_DIR.length + 1) : file);
+/** The name an archived migration had while it was active: `db/migrations/<db>/archive/x.sql` -> `<db>/x.sql`. */
+export const archivedName = (file: string) => migrationName(file).replace(/(^|\/)archive\//, '$1');
+/** The `<ts14>_<kebab>.sql` file name of a migration name. */
+export const migrationLeaf = (name: string) => name.slice(name.lastIndexOf('/') + 1);
+/**
+ * A destructive migration whose readers still exist, kept until it may enter the chain (slot app.db.pending): `db/pending/<database>/<kebab>.sql`, never applied
+ * and never judged by the migration rules; it enters db/migrations/<database>/ as a `<ts14>_contract_<kebab>.sql` stamped after the newest migration.
  */
 export const PENDING_DIR = `${DB_DIR}/pending`;
 /** True for a pending contract file of slot app.db.pending. */
-export const isPendingMigration = (file: string) => /^db\/pending\/[a-z0-9]+(?:-[a-z0-9]+)*\.sql$/.test(file);
-/** True for a migration `starci app db migrate` applies: a path under db/migrations/ outside the archive. */
-export const isActiveMigration = (file: string) => file.startsWith(`${MIGRATIONS_DIR}/`) && !file.startsWith(`${MIGRATIONS_ARCHIVE_DIR}/`);
+export const isPendingMigration = (file: string) => /^db\/pending\/[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*\.sql$/.test(file);
+/** True for a migration `starci app db migrate` applies: a path under db/migrations/ outside an archive. */
+export const isActiveMigration = (file: string) => file.startsWith(`${MIGRATIONS_DIR}/`) && !isArchivedMigration(file);
 /** The shared SQL seed `db baseline --squash --seed-tables` writes the reference rows to, an entry of the shared seed level (R375). */
 export const SEED_FILE = '.starcistacks/seeds/sql/reference.sql';
 /** The managed pre-migration bootstrap (slot app.db.bootstrap): `starci app sync` renders it, and `db baseline --squash` owns one marked section. */

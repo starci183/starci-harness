@@ -5,8 +5,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { dbRestampMain } from '../runtime/scripts/hfs/db-restamp-verb.mjs';
 import type { DbOperation } from '../runtime/scripts/hfs/db-baseline-verb.mjs';
-import { MIGRATIONS_DIR, MIGRATIONS_ARCHIVE_DIR } from '../runtime/scripts/hfs/rules/database-constants.mjs';
 
+// The one database these proofs declare: its chain is db/migrations/core/ and its archive db/migrations/core/archive/.
+const MIGRATIONS_DIR = 'db/migrations/core';
+const MIGRATIONS_ARCHIVE_DIR = `${MIGRATIONS_DIR}/archive`;
+const DATABASES = { core: { schema: 'public', apps: ['api'] } };
 const made: string[] = [];
 const first = '20260101000000';
 const second = '20260102000000';
@@ -32,7 +35,7 @@ test.after(() => {
 function fixture(edition: string, contents: Record<string, string>, map: string) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-db-restamp-active-'));
   made.push(root);
-  const files = { 'hfs.json': JSON.stringify({ kind: 'app', edition }), 'restamp.yaml': map, ...archives, ...contents };
+  const files = { 'hfs.json': JSON.stringify({ kind: 'app', edition, databases: DATABASES }), 'restamp.yaml': map, ...archives, ...contents };
   for (const [file, text] of Object.entries(files)) {
     const target = path.join(root, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });

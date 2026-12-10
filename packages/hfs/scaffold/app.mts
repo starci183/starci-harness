@@ -202,12 +202,12 @@ export function jsonText(value: unknown): string {
 /** A package.json as Prettier prints it (notably, package workspaces stay one entry per line). */
 export const packageJsonText = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
 
-/** The apps a new app starts with: one API over the primary connection and one web app; the schema authority is db/migrations. */
+/** The apps a new app starts with: one API over the core database and one web app; the schema authority is db/migrations. */
 const STARTER_SIDES = Object.freeze({
   be: Object.freeze({
     apps: [{ name: 'api', kind: 'api' }],
     kinds: ['api'],
-    connections: [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'api', isolation: 'schema', provider: 'postgres' }],
+    connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'api', isolation: 'schema', provider: 'postgres' }],
   }),
   fe: Object.freeze({ grammar: 'core', apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] }),
 });
@@ -282,11 +282,14 @@ export function starterDeclaration(name: string, manifest?: SlotManifest): Start
 /** The app hfs.json of a new app of the sides and contract `shape` names (each side present only when declared). */
 export function starterDeclaration(name: string, manifest: SlotManifest | undefined, shape: StarterShape): StarterDeclaration<Record<string, unknown>>;
 export function starterDeclaration(name: string, manifest = loadSlotManifest(), shape: StarterShape = {}): StarterDeclaration<Record<string, unknown>> {
+  const sides = starterSides(shape);
   return {
     hfs: manifest.major,
     kind: 'app',
     project: name,
-    sides: starterSides(shape),
+    sides,
+    // The databases the back end uses, by name (R454): the starter has one, `core`, in schema public, used by the api app.
+    ...('be' in sides ? { databases: { core: { schema: 'public', apps: ['api'] } } } : {}),
   };
 }
 

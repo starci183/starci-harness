@@ -31,7 +31,7 @@ export async function exchange(token: string, options: KeycloakOptions) {
 const jwtPolicyFindings = (t: TestContext, edition: string, algorithms: string | null, shorthandIssuer = false, source: Record<string, string> = { 'src/modules/integrations/supabase/supabase.jwks.ts': verifier(algorithms, shorthandIssuer) }) => {
   const declaration: Record<string, unknown> = appDeclaration('be', {
     apps: [{ name: 'core', kind: 'api' }],
-    connections: [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'core', isolation: 'schema', provider: 'postgres' }],
+    connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'core', isolation: 'schema', provider: 'postgres' }],
   });
   declaration.edition = edition;
   const root = archFixture(t, { profile: 'be', files: {

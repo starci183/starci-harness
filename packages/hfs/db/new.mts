@@ -1,9 +1,9 @@
-// new.mts - `starci app db new <kebab-name>`: creates the next migration db/migrations/<ts14>_<kebab-name>.sql (slot app.db.migrations),
+// new.mts - `starci app db new [--database <name>] <kebab-name>`: creates the next migration db/migrations/<database>/<ts14>_<kebab-name>.sql (slot app.db.migrations),
 // stamped with the current UTC instant and strictly after every committed active migration, so DB_MIGRATION_SHAPE holds from birth.
 import fs from 'node:fs';
 import path from 'node:path';
 import { byCodeUnit } from '../runtime/engine/by-code-unit.mjs';
-import { MIGRATIONS_DIR } from '../runtime/scripts/hfs/rules/database-constants.mjs';
+import { chooseDatabase, databasesOf } from '../runtime/scripts/hfs/databases.mjs';
 import { refusal } from '../stack/errors.mjs';
 import { runVerb } from '../release/index.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
@@ -24,8 +24,13 @@ export function nextStamp(existing: readonly string[], nowMs: number): string {
 }
 
 /** Writes an empty forward-only migration named `name` and answers its app-relative path. */
-export function newMigration(ctx: VerbContext, name: unknown): VerbResult {
+export function newMigration(ctx: VerbContext, name: unknown, requested?: string): VerbResult {
   if (typeof name !== 'string' || !KEBAB.test(name)) throw refusal('DB_USAGE', 'db new takes one kebab-case name (letters, digits and single dashes)');
+  let declaration: unknown = null;
+  try { declaration = JSON.parse(fs.readFileSync(path.join(ctx.cwd, 'hfs.json'), 'utf8')); } catch { declaration = null; }
+  const choice = chooseDatabase(databasesOf(declaration), requested);
+  if (choice.problem) throw refusal(choice.problem.code, choice.problem.message);
+  const MIGRATIONS_DIR = choice.database.migrationsDir;
   const dir = path.join(ctx.cwd, MIGRATIONS_DIR);
   fs.mkdirSync(dir, { recursive: true });
   const existing = fs.readdirSync(dir).filter((file) => file.endsWith('.sql'));
@@ -37,14 +42,14 @@ export function newMigration(ctx: VerbContext, name: unknown): VerbResult {
 
 /** Entry of the verb: `starci app db new <kebab-name> [--json]`. */
 /** The flags of `starci app db new <kebab-name>`; the parser refuses every other. */
-export const SPEC: FlagSpec = { boolean: ['--json'], value: [] };
+export const SPEC: FlagSpec = { boolean: ['--json'], value: ['--database'] };
 
 export function dbNewMain(argv: string[], io: VerbIo = {}): Promise<number> {
   return runVerb({
     label: 'starci app db new', name: 'db new', code: 'DB_USAGE', io, argv, spec: SPEC,
-    run: (ctx, _flags, positional) => {
+    run: (ctx, flags, positional) => {
       if (positional.length !== 1) throw refusal('DB_USAGE', 'db new takes exactly one migration name');
-      return newMigration(ctx, positional[0]);
+      return newMigration(ctx, positional[0], flags.database as string | undefined);
     },
   });
 }

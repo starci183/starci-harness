@@ -20,7 +20,7 @@ const SERVICE = at("src/modules/domain/order/order.service.ts")
 const REPOSITORY = at("src/modules/domain/order/persistence/order.repository.ts")
 const ENTITY = at("src/modules/domain/order/persistence/entities/order.entity.ts")
 const TYPEORM = 'import { EntityManager, DataSource, Repository } from "typeorm"; declare class OrderEntity {};\n'
-const NAMED_MANAGER = TYPEORM + "class Service { constructor(@InjectPrimaryEntityManager() private readonly entityManager: EntityManager) {} }"
+const NAMED_MANAGER = TYPEORM + "class Service { constructor(@InjectEntityManagerOf('core') private readonly entityManager: EntityManager) {} }"
 const WRAPPER = TYPEORM + "export class OrderStore { constructor(private readonly manager: EntityManager) {} }"
 
 for (const edition of ['lite'] as const) {
@@ -29,7 +29,7 @@ for (const edition of ['lite'] as const) {
         ruleTester({ root: TYPED_ROOT, hfs }).run("named-entity-manager-only", namedEntityManagerOnly, {
             valid: [{ filename: HANDLER, code: NAMED_MANAGER }],
             invalid: [
-                { filename: HANDLER, code: TYPEORM + "class Service { @InjectPrimaryEntityManager() private readonly entityManager: EntityManager }", errors: [{ messageId: "property" }] },
+                { filename: HANDLER, code: TYPEORM + "class Service { @InjectEntityManagerOf('core') private readonly entityManager: EntityManager }", errors: [{ messageId: "property" }] },
                 { filename: HANDLER, code: TYPEORM + "class Service { constructor(private readonly source: DataSource) {} }", errors: [{ messageId: "infra" }] },
                 { filename: HANDLER, code: TYPEORM + "declare const manager: EntityManager; manager.getRepository(OrderEntity)", errors: [{ messageId: "getRepository" }] },
             ],

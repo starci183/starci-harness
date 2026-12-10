@@ -213,7 +213,7 @@ function readMethods(env: CanonEnv, declaration: ClassDeclaration, constructor: 
     && nodeDecorators(env.ts, parameter).some(decorator => {
       const call = env.ts.isCallExpression(decorator.expression) ? decorator.expression.expression : decorator.expression;
       const binding = env.ts.isIdentifier(call) ? env.imports.get(call.text) : null;
-      return binding?.source === '@modules/platform/database' && /^Inject.*EntityManager$/.test(binding.name);
+      return binding?.source === '@modules/platform/database' && binding.name === 'InjectEntityManagerOf';
     })).map(parameter => identifierText(env.ts, parameter.name)));
   for (const method of declaration.members) {
     if (!env.ts.isMethodDeclaration(method) || !method.body) continue;

@@ -385,6 +385,7 @@ test('an urgent deploy is an attempt of its own trigger, journals its floor refu
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, `${sha}.urgent.json`), JSON.stringify({ schema: 'starci-app-urgent-record/1', head: sha, tag: 'v1.0.0', role: 'owner', reason: 'tonight', pushed: true }));
   fs.mkdirSync(path.join(root, '.starcistacks'));
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ databases: { core: { schema: 'public', apps: ['api'] } } }));
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), 'database:\n  target: stack\n  service: db\n');
   fs.writeFileSync(path.join(root, '.sops.yaml'), `creation_rules:\n  - age: age1${'q'.repeat(58)}\n`);
   const identity = path.join(root, 'identity.txt');

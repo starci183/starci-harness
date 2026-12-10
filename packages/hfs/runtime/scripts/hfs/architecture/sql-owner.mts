@@ -16,7 +16,7 @@ import { engineKind, isEngineCapability } from '../engine-owned.mjs';
  * `<name>.sql.ts` file in a capability's `persistence/` is read with the tokenizer of sql-tokens.mts and judged against the
  * schema authority of the whole program:
  *   - it writes (INSERT INTO, UPDATE, DELETE FROM, MERGE INTO, TRUNCATE) only tables the file's own capability declares;
- *   - it reads (FROM, JOIN, USING) only tables of its own CONTEXT (the connection its capability's arrays are registered on): its own
+ *   - it reads (FROM, JOIN, USING) only tables of its own CONTEXT (the database its capability's entity lists are registered on): its own
  *     capability's, or those of a same-context capability its owner may import (the tier matrix, through `resolver.importAllowed`
  *     to the table owner's public entry); a table of another context is refused (cross-context data comes only by events);
  *   - every table it names is one of the public tables the ordered db/migrations create (the SQL migration authority);

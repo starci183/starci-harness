@@ -35,8 +35,8 @@ const world = (stacks: string) => [
   '',
 ].join('\n');
 
-const POSTGRES_LOGICAL = 'postgresql: { connections: [{ name: "primary" }], logicalReplication: true }';
-const POSTGRES_PLAIN = 'postgresql: { connections: [{ name: "primary" }] }';
+const POSTGRES_LOGICAL = 'postgresql: { connections: [{ name: "core" }], logicalReplication: true }';
+const POSTGRES_PLAIN = 'postgresql: { connections: [{ name: "core" }] }';
 
 function topology(t: TestContext, edition: string, stacks: string, { debezium = true }: { debezium?: boolean } = {}) {
   const files: FileMap = {
@@ -51,7 +51,7 @@ function topology(t: TestContext, edition: string, stacks: string, { debezium = 
 
 for (const edition of ['lite'] as const) {
   test(`world declaring debezium with logical replication and redis passes`, t => {
-    assert.deepEqual(topology(t, edition, `${POSTGRES_LOGICAL}, redis: {}, debezium: { connections: ["primary"] }`), []);
+    assert.deepEqual(topology(t, edition, `${POSTGRES_LOGICAL}, redis: {}, debezium: { connections: ["core"] }`), []);
   });
 
   test(`world declaring debezium on a Postgres without logical replication is refused`, t => {

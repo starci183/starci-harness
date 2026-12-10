@@ -275,28 +275,28 @@ const connection = (name: string, prefix: string, constant: string) => ({
 })
 const REGISTER = (literal: string, extra = "") => `import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../../../src/modules/platform/database';
-import { PRIMARY_CONNECTION } from '../../../src/modules/platform/database/primary.connection';
+import { CORE_CONNECTION } from '../../../src/modules/platform/database/core.connection';
 import { AGENTOS_CONNECTION } from '../../../src/modules/platform/database/agentos.connection';
 import { billingEntities } from '../../../src/modules/domain/billing';
 ${extra}
 @Module({ imports: [DatabaseModule.register({ connections: [${literal}] })] })
 export class AppModule {}
 `
-const PRIMARY_ENTRY = "{ name: PRIMARY_CONNECTION, entities: billingEntities }"
+const CORE_ENTRY = "{ name: CORE_CONNECTION, entities: billingEntities }"
 const SCHEMA_GOOD = {
     ...DATABASE,
-    ...connection("primary", "PRIMARY", "PRIMARY"),
+    ...connection("core", "CORE", "CORE"),
     ...connection("agentos", "AGENTOS", "AGENTOS"),
-    // the one edition (BE-PERSISTENCE-3): entities and their list, no be migration, PRIMARY_ENTITIES the one registered list
+    // the one edition (BE-PERSISTENCE-3): entities and their list, no be migration, CORE_ENTITIES the one registered list
     [`${BILLING}/index.ts`]: "export { billingEntities } from './persistence/entities/index';\n",
     [`${BILLING}/persistence/entities/index.ts`]: "import { RecordEntity } from './record.entity';\nexport const billingEntities = [RecordEntity];\n",
-    "src/modules/platform/database/entities.ts": "import { billingEntities } from '../../domain/billing';\nexport const PRIMARY_ENTITIES = [...billingEntities];\n",
-    [CORE_APP]: REGISTER(PRIMARY_ENTRY),
+    "src/modules/platform/database/entities.ts": "import { billingEntities } from '../../domain/billing';\nexport const CORE_ENTITIES = [...billingEntities];\n",
+    [CORE_APP]: REGISTER(CORE_ENTRY),
     "apps/core/src/main.ts": "void 0;\n",
     [`${BILLING}/persistence/entities/record.entity.ts`]: ENTITY("RecordEntity", "records"),
 }
 const schemaRepo = (t: TestContext, files: Readonly<Record<string, string>>) => repo(t, {
-    declaration: { connections: [{ name: "primary", envPrefix: "PRIMARY", owner: "core", isolation: "database" }, { name: "agentos", envPrefix: "AGENTOS", owner: "core", isolation: "database" }] },
+    declaration: { connections: [{ name: "core", envPrefix: "CORE", owner: "core", isolation: "database" }, { name: "agentos", envPrefix: "AGENTOS", owner: "core", isolation: "database" }] },
     apps: [{ name: "core", kind: "api" }, { name: "cli", kind: "cli" }],
     files: { ...SCHEMA_GOOD, "apps/cli/src/main.ts": "void 0;\n", ...files },
 })
@@ -326,10 +326,10 @@ test("schema-owner: entities sit in the persistence folders of the owner, a misp
 
 test("schema-owner: the same connection in two apps, through a spread options property, is fine", (t) => {
     const f = schemaRepo(t, {
-        "apps/core/src/core.options.ts": 'export interface Options { database: { name: string } }\nexport const options: Options = { database: { name: "primary" } };\n',
+        "apps/core/src/core.options.ts": 'export interface Options { database: { name: string } }\nexport const options: Options = { database: { name: "core" } };\n',
         [CORE_APP]: REGISTER("{ ...options.database, entities: billingEntities }", "import { options } from './core.options';"),
-        "apps/cli/src/main.ts": REGISTER(PRIMARY_ENTRY),
-        [`${BILLING}/record.writer.ts`]: "import { InjectPrimaryEntityManager } from '../../platform/database/primary.decorators';\nexport const write = () => InjectPrimaryEntityManager();\n",
+        "apps/cli/src/main.ts": REGISTER(CORE_ENTRY),
+        [`${BILLING}/record.writer.ts`]: "import { InjectCoreEntityManager } from '../../platform/database/core.decorators';\nexport const write = () => InjectCoreEntityManager();\n",
     })
     f.tester.run("schema-owner", ruleNamed(rules, "schema-owner"), {
         valid: ok(f, [CORE_APP, "apps/cli/src/main.ts", `${BILLING}/record.writer.ts`]),
@@ -709,11 +709,11 @@ test("background-unowned: schedulers, sagas and event handlers use context and f
 
 test("schema-owner: the table of a projection is declared by the projection entity beside its projection", (t) => {
     const PROJECTION = "src/modules/projections/summary"
-    const entry = "{ name: PRIMARY_CONNECTION, entities: [...billingEntities, ...summaryEntities] }"
+    const entry = "{ name: CORE_CONNECTION, entities: [...billingEntities, ...summaryEntities] }"
     const f = repo(t, {
         declaration: {
             patterns: ["projection"],
-            connections: [{ name: "primary", envPrefix: "PRIMARY", owner: "core", isolation: "database" }, { name: "agentos", envPrefix: "AGENTOS", owner: "core", isolation: "database" }],
+            connections: [{ name: "core", envPrefix: "CORE", owner: "core", isolation: "database" }, { name: "agentos", envPrefix: "AGENTOS", owner: "core", isolation: "database" }],
         },
         apps: [{ name: "core", kind: "api" }, { name: "cli", kind: "cli" }],
         files: {

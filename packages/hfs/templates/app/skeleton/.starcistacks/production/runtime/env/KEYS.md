@@ -6,8 +6,10 @@ This inventory declares names, consumers and mounted file paths. Scaffolding gen
 | --- | --- |
 | `PORT` | API listener |
 | `HTTP_SECURITY_ALLOWED_ORIGINS` | API origin allowlist |
-| `PRIMARY_DB_URL` | API least-privilege database connection; reads `PRIMARY_DB_URL_FILE` at `/run/secrets/primary-db-url` |
-| `PRIMARY_DB_SCHEMA` | API primary database schema |
+| `CORE_DB_URL` | API least-privilege database connection; reads `CORE_DB_URL_FILE` at `/run/secrets/core-db-url` |
+| `CORE_DB_SCHEMA` | API core database schema |
+| `CORE_DB_POOL_MAX` | API core database pool size (default 20) |
+| `CORE_DB_ACQUIRE_TIMEOUT` | API core database connection acquire timeout (default 10s) |
 | `POSTGRES_PASSWORD` | The db service's superuser password; reads `POSTGRES_PASSWORD_FILE` at `/run/secrets/db-password` |
 | `GOOGLE_CLIENT_ID` | API Google OAuth client |
 | `GOOGLE_CLIENT_SECRET` | API Google OAuth client; reads `GOOGLE_CLIENT_SECRET_FILE` at `/run/secrets/google-client-secret` |

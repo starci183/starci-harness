@@ -67,7 +67,7 @@ function scene(t: TestContext) {
   fs.writeFileSync(gate, gateScript(), { mode: 0o755 });
   const root = path.join(dir, 'app');
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), 'database:\n  target: stack\n  service: db\n');
-  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'shop', db: { appRole: 'app_be' } }));
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'shop', databases: { core: { schema: 'public', apps: ['api'] } }, db: { appRole: 'app_be' } }));
   fs.writeFileSync(path.join(root, '.sops.yaml'), `creation_rules:\n  - age: ${RECIPIENT}\n`);
   fs.writeFileSync(path.join(root, 'identity.txt'), 'stand-in identity\n');
 

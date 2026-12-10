@@ -94,7 +94,7 @@ environments:
       database:
         service: db
         port: db
-        urlEnv: PRIMARY_DB_URL
+        urlEnv: CORE_DB_URL
         password: {member: db, key: DB_OWNER_PASSWORD}
         adminPassword: {member: db, key: POSTGRES_PASSWORD}
       grants:

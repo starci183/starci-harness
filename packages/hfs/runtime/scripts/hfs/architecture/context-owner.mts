@@ -1,19 +1,19 @@
 import type { ArchitectureViolation, GraphFile } from './hfs-graph.mjs';
-import type { CheckResult, ComposedConnection, ContextModel, DeclaredConnection, HfsCheckInput, MachineKit, SlotResolver } from './context-map.mjs';
+import type { CheckResult, ComposedConnection, ContextModel, DeclaredDatabase, HfsCheckInput, MachineKit, SlotResolver } from './context-map.mjs';
 import { contextModelOf, connectionsComposedBy } from './context-map.mjs';
 import { machineKit } from './machine-ast.mjs';
 
 /**
- * R174 `context-owner` (BE_CONTEXT_OWNER). A connection of hfs.json IS a bounded context, and its `owner` is the one service app that composes it:
- *   - an api or worker app passes to the database module registration (or lists in its options) only the connections it owns (a monolith's one
- *     app owns them all);
- *   - an api or worker app imports no domain or projection capability of a context it does not own: it composes only its own contexts;
- *   - the cli app is the migration runner and composes every declared connection
- *     that holds registered tables (migrations run only through it, once per connection).
- * Which connection an app composes is read from two typed origins in its own files: the connection passed to the database module registration
- * and the connection literal that lists a capability's `<c>Entities` / `<c>Migrations`. Which context a capability belongs to is the connection
- * its arrays are registered on (context-map.mts); an import is judged by the owner graph edge and the target's slot tier, never by a path or
- * name pattern. A runner app with a registration whose connection name cannot be resolved is not judged for missing connections.
+ * R174 `context-owner` (BE_CONTEXT_OWNER). A database of hfs.json `databases` IS a bounded context, and its `apps` are the service apps that compose it:
+ *   - an api or worker app passes to the database module registration (or lists in its options) only the databases it is listed in (a monolith's
+ *     one app is listed in them all);
+ *   - an api or worker app imports no domain or projection capability of a context it is not listed in: it composes only its own contexts;
+ *   - the cli app is the migration runner and composes every declared database
+ *     that holds registered tables (migrations run only through it, once per database).
+ * Which database an app composes is read from two typed origins in its own files: the database passed to the database module registration
+ * and the connection literal that lists a capability's `<c>Entities` (its `name`, or the `<NAME>_ENTITIES` list it maps). Which context a capability
+ * belongs to is the database its entity lists are registered on (context-map.mts); an import is judged by the owner graph edge and the target's
+ * slot tier, never by a path or name pattern. A runner app with a registration whose database cannot be resolved is not judged for missing databases.
  */
 export const CONTEXT_OWNER_RULE_IDS = ['BE_CONTEXT_OWNER'];
 
@@ -44,7 +44,7 @@ interface ViolationBody {
 
 /** What the judgement of one app's composition reads and reports through. */
 interface CompositionJudgement {
-  owners: Map<string, string>;
+  owners: Map<string, readonly string[]>;
   model: ContextModel;
   kit: MachineKit;
   once: (key: string, violation: ViolationBody) => void;
@@ -74,8 +74,8 @@ const judgeComposition = (app: AppRecord, { items, unresolved }: Composition, { 
   if (SERVICE_KINDS.has(app.kind)) {
     for (const { connection, file, node } of items) {
       const owner = owners.get(connection);
-      if (owner && owner !== app.name) {
-        once(`${app.name}|${connection}`, { ...kit.at(file.rel, file.sourceFile, node), message: `App ${app.name} composes connection ${connection}, the context owned by app ${owner}; an app composes only the contexts it owns. Reach that context through the API or the events of ${owner}.`, connection, app: app.name, owner });
+      if (owner && !owner.includes(app.name)) {
+        once(`${app.name}|${connection}`, { ...kit.at(file.rel, file.sourceFile, node), message: `App ${app.name} composes database ${connection}, the context of ${owner.join(', ')} (hfs.json databases.${connection}.apps); an app composes only the contexts it is listed in. Reach that context through the API or the events of ${owner.join(', ')}.`, connection, app: app.name, owner: owner.join(', ') });
       }
     }
   } else if (RUNNER_KINDS.has(app.kind) && !unresolved) {
@@ -84,7 +84,7 @@ const judgeComposition = (app: AppRecord, { items, unresolved }: Composition, { 
     const held = new Set([...model.registered.values()].flatMap(entry => [...entry.connections.keys()]));
     for (const connection of owners.keys()) {
       if (!root || present.has(connection) || !held.has(connection) || !items.length) continue;
-      once(`${app.name}|missing|${connection}`, { ...kit.at(root.rel, root.sourceFile, root.sourceFile), message: `The ${app.kind} app ${app.name} does not compose connection ${connection}; migrations run only through it, once per connection, so it registers every declared connection that holds tables.`, connection, app: app.name });
+      once(`${app.name}|missing|${connection}`, { ...kit.at(root.rel, root.sourceFile, root.sourceFile), message: `The ${app.kind} app ${app.name} does not compose database ${connection}; migrations run only through it, once per database, so it registers every declared database that holds tables.`, connection, app: app.name });
     }
   }
   return items.length;
@@ -96,9 +96,9 @@ export function checkContextOwner(input: HfsCheckInput): CheckResult {
   const { resolver } = kit;
   const model = contextModelOf(kit, graph);
   const violations: ArchitectureViolation[] = [];
-  const connections: readonly DeclaredConnection[] = resolver.repo.connections;
+  const databases: readonly DeclaredDatabase[] = resolver.repo.databases ?? [];
   const apps: readonly AppRecord[] = resolver.repo.apps;
-  const owners = new Map<string, string>(connections.map((connection): [string, string] => [connection.name, connection.owner]));
+  const owners = new Map<string, readonly string[]>(databases.map((database): [string, readonly string[]] => [database.name, database.apps]));
   let compositions = 0;
   let imports = 0;
   const seen = new Set<string>();
@@ -120,8 +120,8 @@ export function checkContextOwner(input: HfsCheckInput): CheckResult {
     if (!context) continue;
     imports += 1;
     const owner = owners.get(context);
-    if (owner && owner !== app) {
-      once(`${edge.from}|${edge.to}`, { path: edge.from, line: edge.line, column: edge.column, message: `App ${app} imports ${graph.files.get(edge.to)?.owner?.root}, a capability of context ${context} owned by app ${owner}; an app composes only the contexts it owns, so use the API or the events of ${owner} instead.`, connection: context, app, owner });
+    if (owner && !owner.includes(app)) {
+      once(`${edge.from}|${edge.to}`, { path: edge.from, line: edge.line, column: edge.column, message: `App ${app} imports ${graph.files.get(edge.to)?.owner?.root}, a capability of context ${context} of ${owner.join(', ')}; an app composes only the contexts it is listed in, so use the API or the events of ${owner.join(', ')} instead.`, connection: context, app, owner: owner.join(', ') });
     }
   }
   return { violations, coverage: { status: 'checked', apps: apps.length, compositions, contextImports: imports } };

@@ -163,7 +163,7 @@ const provide = (token: string, value: string, head = "") => `import { mock, moc
 test("spec-infra-double-from-kit: a provider takes its value from the kit double the token calls for", () => {
     assert.doesNotThrow(() => { tester.run("spec-infra-double-from-kit", specInfraDoubleFromKit, {
         valid: [
-            { filename: SPEC, code: provide("PRIMARY_ENTITY_MANAGER", "mockEntityManager()") },
+            { filename: SPEC, code: provide("CORE_ENTITY_MANAGER", "mockEntityManager()") },
             { filename: SPEC, code: provide("InjectBillingEntityManager", "mockEntityManager({ findOne: [Order, null] })", "class Order {}") },
             { filename: SPEC, code: provide("Tokens.CLOCK", "new FakeClock(0)") },
             { filename: SPEC, code: provide("CLOCK", "clock", "const clock = new FakeClock(0)") },
@@ -187,7 +187,7 @@ test("spec-infra-double-from-kit: a provider takes its value from the kit double
             { filename: SPEC, code: provide("KEYCLOAK_ADMIN", "mock<KeycloakAdmin>()", "interface KeycloakAdmin { users(): void }") },
             { filename: SPEC, code: provide("BucketName", "'uploads'") },
             { filename: SPEC, code: provide("REGISTRY", "[mock<Step>()]", "interface Step { run(): void }") },
-            // a helper parameter typed with the kit type, or its ReturnType, is the kit double\n            { filename: SPEC, code: provide("PRIMARY_ENTITY_MANAGER", "em", "import type { MockEntityManager } from '@starci/jest-preset'"+"\nexport const build = (em: MockEntityManager) => ({ em })") },\n            { filename: SPEC, code: provide("PRIMARY_ENTITY_MANAGER", "em", "export const build = async (em: ReturnType<typeof mockEntityManager>) => em") },\n            { filename: SPEC, code: provide("CLOCK", "clock", "import type { FakeClock as Clk } from '@starci/jest-preset'\nexport const build = (clock: Clk) => clock") },\n            // the manager of a fakeTransaction, bound or inline\n            { filename: SPEC, code: provide("PRIMARY_ENTITY_MANAGER", "tx.em", "const tx = fakeTransaction(mockEntityManager())") },\n            { filename: SPEC, code: provide("PRIMARY_ENTITY_MANAGER", "fakeTransaction(mockEntityManager()).em") },\n            // the transaction runner takes fakeTransaction
+            // a helper parameter typed with the kit type, or its ReturnType, is the kit double\n            { filename: SPEC, code: provide("CORE_ENTITY_MANAGER", "em", "import type { MockEntityManager } from '@starci/jest-preset'"+"\nexport const build = (em: MockEntityManager) => ({ em })") },\n            { filename: SPEC, code: provide("CORE_ENTITY_MANAGER", "em", "export const build = async (em: ReturnType<typeof mockEntityManager>) => em") },\n            { filename: SPEC, code: provide("CLOCK", "clock", "import type { FakeClock as Clk } from '@starci/jest-preset'\nexport const build = (clock: Clk) => clock") },\n            // the manager of a fakeTransaction, bound or inline\n            { filename: SPEC, code: provide("CORE_ENTITY_MANAGER", "tx.em", "const tx = fakeTransaction(mockEntityManager())") },\n            { filename: SPEC, code: provide("CORE_ENTITY_MANAGER", "fakeTransaction(mockEntityManager()).em") },\n            // the transaction runner takes fakeTransaction
             { filename: SPEC, code: provide("TRANSACTION_RUNNER", "fakeTransaction()") },
             // a provider without useValue, and a value with no token, are not judged
             { filename: SPEC, code: 'export const p = { provide: "CLOCK", useFactory: () => 1 }' },
@@ -197,11 +197,11 @@ test("spec-infra-double-from-kit: a provider takes its value from the kit double
         ],
         invalid: [
             // entity manager: the kit double only
-            { filename: SPEC, code: provide("PRIMARY_ENTITY_MANAGER", "mock<Manager>()", "interface Manager { find(): void }"), errors: [{ messageId: "wrong" }] },
-            { filename: SPEC, code: provide("PRIMARY_ENTITY_MANAGER", "{ find: () => [] }"), errors: [{ messageId: "wrong" }] },
+            { filename: SPEC, code: provide("CORE_ENTITY_MANAGER", "mock<Manager>()", "interface Manager { find(): void }"), errors: [{ messageId: "wrong" }] },
+            { filename: SPEC, code: provide("CORE_ENTITY_MANAGER", "{ find: () => [] }"), errors: [{ messageId: "wrong" }] },
             { filename: SPEC, code: provide("EntityManager", "makeManager()", "declare function makeManager(): object"), errors: [{ messageId: "wrong" }] },
             // the right name from the wrong module is a lookalike
-            { filename: SPEC, code: 'import { mockEntityManager } from "../../../tests/fixtures/database"\nexport const p = { provide: "PRIMARY_ENTITY_MANAGER", useValue: mockEntityManager() }', errors: [{ messageId: "notKit" }] },
+            { filename: SPEC, code: 'import { mockEntityManager } from "../../../tests/fixtures/database"\nexport const p = { provide: "CORE_ENTITY_MANAGER", useValue: mockEntityManager() }', errors: [{ messageId: "notKit" }] },
             // clock, outbox, cache, lock, ids
             { filename: SPEC, code: provide("CLOCK", "{ now: () => new Date(0) }"), errors: [{ messageId: "wrong" }] },
             { filename: SPEC, code: provide("CLOCK", "mock<Clock>()", "interface Clock { now(): Date }"), errors: [{ messageId: "wrong" }] },
@@ -226,7 +226,7 @@ test("spec-infra-double-from-kit: a provider takes its value from the kit double
             // anything else is mock<T>()
             { filename: SPEC, code: provide("KEYCLOAK_ADMIN", "{ users: () => [] }"), errors: [{ messageId: "wrong" }] },
             { filename: SPEC, code: provide("KEYCLOAK_ADMIN", "mockEntityManager()"), errors: [{ messageId: "wrong" }] },
-            // a typed parameter is judged by its type: the wrong kit type for the token, or no kit type at all\n            { filename: SPEC, code: provide("CLOCK", "em", "export const build = (em: ReturnType<typeof mockEntityManager>) => em"), errors: [{ messageId: "wrong" }] },\n            { filename: SPEC, code: provide("PRIMARY_ENTITY_MANAGER", "em", "interface Loose { find(): void }\nexport const build = (em: Loose) => em"), errors: [{ messageId: "unknown" }] },\n            // a value that cannot be traced to a double
+            // a typed parameter is judged by its type: the wrong kit type for the token, or no kit type at all\n            { filename: SPEC, code: provide("CLOCK", "em", "export const build = (em: ReturnType<typeof mockEntityManager>) => em"), errors: [{ messageId: "wrong" }] },\n            { filename: SPEC, code: provide("CORE_ENTITY_MANAGER", "em", "interface Loose { find(): void }\nexport const build = (em: Loose) => em"), errors: [{ messageId: "unknown" }] },\n            // a value that cannot be traced to a double
             { filename: SPEC, code: provide("CLOCK", "harness.clock", "declare const harness: { clock: object }"), errors: [{ messageId: "unknown" }] },
         ],
     }) })

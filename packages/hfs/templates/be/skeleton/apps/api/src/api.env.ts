@@ -1,5 +1,5 @@
 import { type EnvSource, parseServerConfig } from "@modules/platform/config"
-import { parsePrimaryDatabaseConfig } from "@modules/platform/database"
+import { parseDatabaseConfig } from "@modules/platform/database"
 import { parseHttpConfig } from "@modules/platform/http"
 import { parseHttpSecurityConfig } from "@modules/platform/http-security"
 import { parseLoggingConfig } from "@modules/platform/logging"
@@ -18,7 +18,7 @@ export interface ApiEnv {
     /** What the outbound HTTP client trusts beyond Node's bundled certificate authorities. */
     readonly http: ReturnType<typeof parseHttpConfig>
     /** The least-privilege PostgreSQL connection to the app's own database. */
-    readonly database: ReturnType<typeof parsePrimaryDatabaseConfig>
+    readonly database: ReturnType<typeof parseDatabaseConfig>
     /** Google OAuth, the app's own access tokens and the refresh cookie. */
     readonly passport: ReturnType<typeof parsePassportConfig>
     /** S3-compatible object storage. */
@@ -33,7 +33,7 @@ export const readApiEnv = (env: EnvSource): ApiEnv => ({
     logging: parseLoggingConfig(env, "api"),
     httpSecurity: parseHttpSecurityConfig(env),
     http: parseHttpConfig(env),
-    database: parsePrimaryDatabaseConfig(env),
+    database: parseDatabaseConfig(env, "core"),
     passport: parsePassportConfig(env),
     objectStorage: parseObjectStorageConfig(env),
     mail: parseMailConfig(env),

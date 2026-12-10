@@ -43,7 +43,7 @@ for (const edition of ['lite'] as const) {
   test(`rendered Codecov scope keeps uncovered logic and ignores incidental imports`, () => {
     const hfs = { hfs: 3, kind: 'app', edition, project: 'codecov-scope-proof', sides: {
       be: { apps: [{ name: 'api', kind: 'api' }], connections: [
-        { name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'api', isolation: 'schema', provider: 'postgres' },
+        { name: 'core', envPrefix: 'CORE_DB', owner: 'api', isolation: 'schema', provider: 'postgres' },
       ] },
       fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] },
     } };
@@ -83,7 +83,7 @@ for (const edition of ['lite'] as const) {
   test(`rendered Codecov config holds one component per root package, held at the patch bar like the services`, () => {
     const hfs = { hfs: 3, kind: 'app', edition, project: 'codecov-packages-proof', sides: {
       be: { apps: [{ name: 'api', kind: 'api' }], connections: [
-        { name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'api', isolation: 'schema', provider: 'postgres' },
+        { name: 'core', envPrefix: 'CORE_DB', owner: 'api', isolation: 'schema', provider: 'postgres' },
       ] },
       fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] },
     } };

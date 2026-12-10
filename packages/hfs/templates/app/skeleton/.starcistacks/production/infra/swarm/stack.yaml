@@ -6,8 +6,10 @@ services:
       NODE_ENV: production
       PORT: "3001"
       HTTP_SECURITY_ALLOWED_ORIGINS: https://{{project}}.example.invalid
-      PRIMARY_DB_URL_FILE: /run/secrets/primary-db-url
-      PRIMARY_DB_SCHEMA: public
+      CORE_DB_URL_FILE: /run/secrets/core-db-url
+      CORE_DB_SCHEMA: public
+      CORE_DB_POOL_MAX: "20"
+      CORE_DB_ACQUIRE_TIMEOUT: 10s
       GOOGLE_CLIENT_ID: REPLACE_WITH_GOOGLE_OAUTH_CLIENT_ID
       GOOGLE_CLIENT_SECRET_FILE: /run/secrets/google-client-secret
       GOOGLE_CALLBACK_URL: https://api.{{project}}.example.invalid/auth/google/callback
@@ -28,8 +30,8 @@ services:
       STORAGE_ACCESS_KEY_ID_FILE: /run/secrets/storage-access-key-id
       STORAGE_SECRET_ACCESS_KEY_FILE: /run/secrets/storage-secret-access-key
     secrets:
-      - source: primary-db-url
-        target: primary-db-url
+      - source: core-db-url
+        target: core-db-url
       - source: google-client-secret
         target: google-client-secret
       - source: auth-jwt-private-key
@@ -199,9 +201,9 @@ networks:
   app:
     driver: overlay
 secrets:
-  primary-db-url:
+  core-db-url:
     external: true
-    name: "{{project}}-production-primary-db-url-v1"
+    name: "{{project}}-production-core-db-url-v1"
   db-password:
     external: true
     name: "{{project}}-production-db-password-v1"
