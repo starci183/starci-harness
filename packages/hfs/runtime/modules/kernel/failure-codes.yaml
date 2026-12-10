@@ -5370,6 +5370,16 @@ STACKS_IMAGE_JOB_INVALID:
   nextStep_vi: "Tạo .starcistacks/images/<tên>/Dockerfile (mọi FROM ghim digest) hoặc bỏ tên khỏi images.jobs; db và storage do harness quản lý, không khai ở đây."
   owner: op-retry
 
+STACKS_IMAGE_CHART_INVALID:
+  title: "The images.charts list of application-stacks.yaml is not coherent"
+  title_vi: "Danh sách images.charts trong application-stacks.yaml không nhất quán"
+  meaning_vi: "images.charts (các Helm chart mà lần chạy của tag phát hành đóng gói và đẩy lên registry) không phải danh sách {path, repository}, có trường lạ, trùng path, path không có Chart.yaml, hoặc repository không phải oci:// trên đúng host và namespace của images.registry."
+  causes_vi:
+    - "Vi phạm R294: images.charts được kiểm bằng đúng normalizeImageCharts mà starci app sync dùng để dựng job chart trong images.yml."
+    - "Repository trỏ sang registry khác: images.yml chỉ đăng nhập registry của images.registry nên helm push sẽ bị từ chối."
+  nextStep_vi: "Sửa mục thành {path: charts/<tên>, repository: oci://<host>/<namespace>/<đường dẫn>} với charts/<tên>/Chart.yaml có thật, hoặc bỏ mục khỏi images.charts."
+  owner: op-retry
+
 STACKS_IMAGES_REGISTRY_INVALID:
   title: "The images.registry block of application-stacks.yaml is not coherent"
   title_vi: "Khối images.registry trong application-stacks.yaml không nhất quán"

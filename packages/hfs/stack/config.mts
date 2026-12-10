@@ -22,7 +22,7 @@ export interface DeployRemote { host: string; releasesBase: string | null; seale
 export interface BuildArgsSealed { member: string; keys: string[] }
 export interface BuildArgsBlock { values: Record<string, string>; sealed: BuildArgsSealed | null }
 /** `runtimePublicEnv` (one image per sha): the NEXT_PUBLIC_* build values move to the service's runtime environment; absent unless declared. */
-export interface ImageEntry { app: string; buildArgs: BuildArgsBlock; runtimePublicEnv?: true }
+export interface ImageEntry { app: string; /** The name the image is published under, when it is not the app's (a variant of the app with its own build values). */ image?: string; buildArgs: BuildArgsBlock; runtimePublicEnv?: true }
 /** `optional`: an explicit `required: false`, whose member may not be sealed yet (the render then leaves the source out, `pending`). */
 export interface SecretSource { member: string; keys: string[] | null; required: boolean; fill: boolean; optional?: true }
 export interface SecretGrant { service: string; filePointers: boolean; from: SecretSource[] }
