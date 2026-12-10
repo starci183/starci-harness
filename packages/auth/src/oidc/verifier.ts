@@ -48,9 +48,9 @@ export const principalOf = (claims: JWTPayload, rules: PrincipalRules): OidcOutc
 }
 
 /**
- * The `PrincipalVerifier` of the full edition: a bearer access token of the provider, checked against the discovered issuer's JWKS
+ * The `PrincipalVerifier` of the OIDC client: a bearer access token of the provider, checked against the discovered issuer's JWKS
  * (algorithm pinned, issuer, audience, expiry), becomes the principal a guard reads. The principal has the shape of `@starci/auth`'s, with
- * the roles the issuer granted added, so guards, `@Public` and `@Credential` do not change between editions.
+ * the roles the issuer granted added, so guards, `@Public` and `@Credential` do not change with the identity source.
  */
 export class OidcPrincipalVerifier implements PrincipalVerifier {
     readonly #options: ResolvedOidcOptions

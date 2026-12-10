@@ -1,4 +1,4 @@
-// proves: BE_LITE_PROOF_LANE_MISSING, BE_PATTERN_SPEC_MISSING
+// proves: BE_PROOF_LANE_MISSING, BE_PATTERN_SPEC_MISSING
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,19 +43,19 @@ const spec = (scenarios: string[]) => scenarios.map((id, index) => {
   return `${index % 2 ? 'test' : 'it'}(${title}, () => { expect(true).toBe(true); });`;
 }).join('\n');
 const find = (fixture: Fixture, patterns: string[]) => proofLaneFindings({ ...fixture, repo: declaration(patterns) });
-const proofFindings = (result: ReturnType<typeof checkRepo>) => result.findings.filter((finding) => ['BE_LITE_PROOF_LANE_MISSING', 'BE_PATTERN_SPEC_MISSING'].includes(finding.code));
+const proofFindings = (result: ReturnType<typeof checkRepo>) => result.findings.filter((finding) => ['BE_PROOF_LANE_MISSING', 'BE_PATTERN_SPEC_MISSING'].includes(finding.code));
 
 test('BE_PATTERN_SPEC_MISSING: every declared pattern without integration specs is refused once per scenario, never twice with the lane code', (t) => {
   const fixture = tree(t, {});
   for (const pattern of Object.keys(SCENARIOS)) {
     const findings = find(fixture, [pattern]);
-    assert.deepEqual(findings.filter((finding) => finding.code === 'BE_LITE_PROOF_LANE_MISSING'), []);
+    assert.deepEqual(findings.filter((finding) => finding.code === 'BE_PROOF_LANE_MISSING'), []);
     assert.deepEqual(findings.filter((finding) => finding.code === 'BE_PATTERN_SPEC_MISSING').map((finding) => finding.scenario), ids([pattern]));
     assert.ok(findings.every((finding) => finding.level === 'error'));
   }
 });
 
-test('BE_LITE_PROOF_LANE_MISSING: integration specs proving every declared pattern scenario pass', (t) => {
+test('BE_PROOF_LANE_MISSING: integration specs proving every declared pattern scenario pass', (t) => {
   for (const pattern of Object.keys(SCENARIOS)) {
     const fixture = tree(t, { [SPEC]: spec(ids([pattern])) });
     assert.deepEqual(find(fixture, [pattern]), [], pattern);
@@ -82,7 +82,7 @@ test('BE_PATTERN_SPEC_MISSING: e2e, contract, unit and front-end specs cannot su
   ];
   const fixture = tree(t, Object.fromEntries(files.map((file) => [file, spec(ids(['queue']))])));
   const findings = find(fixture, ['queue']);
-  assert.equal(findings.filter((finding) => finding.code === 'BE_LITE_PROOF_LANE_MISSING').length, 0);
+  assert.equal(findings.filter((finding) => finding.code === 'BE_PROOF_LANE_MISSING').length, 0);
   assert.equal(findings.filter((finding) => finding.code === 'BE_PATTERN_SPEC_MISSING').length, (SCENARIOS.queue as string[]).length);
 });
 
@@ -132,14 +132,14 @@ test('BE_PATTERN_SPEC_MISSING: the manifest supplies scenario ids, including sag
   assert.ok(findings.every((finding) => finding.code === 'BE_PATTERN_SPEC_MISSING'));
 });
 
-test('BE_LITE_PROOF_LANE_MISSING: a declared pattern with no scenario to name and no integration spec is refused once', (t) => {
+test('BE_PROOF_LANE_MISSING: a declared pattern with no scenario to name and no integration spec is refused once', (t) => {
   const manifest = structuredClone(loadSlotManifest());
   manifest.ruleParams.be.patternScenarios.projection = [];
   const findings = proofLaneFindings({ ...tree(t, {}), repo: declaration(['projection']), manifest });
-  assert.deepEqual(findings.map((finding) => finding.code), ['BE_LITE_PROOF_LANE_MISSING']);
+  assert.deepEqual(findings.map((finding) => finding.code), ['BE_PROOF_LANE_MISSING']);
 });
 
-test('BE_LITE_PROOF_LANE_MISSING: no patterns, non-pattern capabilities and side passes add no findings', (t) => {
+test('BE_PROOF_LANE_MISSING: no patterns, non-pattern capabilities and side passes add no findings', (t) => {
   const fixture = tree(t, {});
   assert.deepEqual(find(fixture, []), []);
   assert.deepEqual(find(fixture, ['cqrs']), []);
@@ -152,7 +152,7 @@ test('BE_PATTERN_SPEC_MISSING: starci app check wires the proof lane', (t) => {
     const empty = tree(t, { 'hfs.json': JSON.stringify(repo) });
     const missing = proofFindings(checkRepo({ ...empty, declaration: repo, tree: false }));
     assert.deepEqual(missing.filter((finding) => finding.code === 'BE_PATTERN_SPEC_MISSING').map((finding) => finding.scenario as string).sort((a, b) => a.localeCompare(b)), ids(['projection']).sort((a, b) => a.localeCompare(b)));
-    assert.equal(missing.filter((finding) => finding.code === 'BE_LITE_PROOF_LANE_MISSING').length, 0, 'one missing proof, one finding: the scenarios name it');
+    assert.equal(missing.filter((finding) => finding.code === 'BE_PROOF_LANE_MISSING').length, 0, 'one missing proof, one finding: the scenarios name it');
     const passing = tree(t, { 'hfs.json': JSON.stringify(repo), [SPEC]: spec(ids(['projection'])) });
     assert.deepEqual(proofFindings(checkRepo({ ...passing, declaration: repo, tree: false })), []);
     const e2e = tree(t, { 'hfs.json': JSON.stringify(repo), 'be/src/tests/e2e/projection/proofs.e2e-spec.ts': spec(ids(['projection'])) });
@@ -160,10 +160,10 @@ test('BE_PATTERN_SPEC_MISSING: starci app check wires the proof lane', (t) => {
   }
 });
 
-test('R155 owns both proof codes: BE_PATTERN_SPEC_MISSING and the former R284 code BE_LITE_PROOF_LANE_MISSING', () => {
+test('R155 owns both proof codes: BE_PATTERN_SPEC_MISSING and the former R284 code BE_PROOF_LANE_MISSING', () => {
   const catalog = loadRuleCatalog();
   assert.equal(catalog.rules.find((rule) => rule.id === 'R284'), undefined);
-  assert.deepEqual(catalog.rules.filter((rule) => rule.failureCodes.includes('BE_LITE_PROOF_LANE_MISSING')).map((rule) => rule.id), ['R155']);
+  assert.deepEqual(catalog.rules.filter((rule) => rule.failureCodes.includes('BE_PROOF_LANE_MISSING')).map((rule) => rule.id), ['R155']);
   assert.deepEqual(catalog.rules.filter((rule) => rule.failureCodes.includes('BE_PATTERN_SPEC_MISSING')).map((rule) => rule.id), ['R155']);
   assert.deepEqual(catalog.rules.find((rule) => rule.id === 'R155')?.enforcers, [
     { kind: 'hfs', id: 'proof-lane', at: 'scripts/hfs/rules/proof-lane.mjs', planned: false },

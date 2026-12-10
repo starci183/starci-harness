@@ -129,7 +129,7 @@ import { RunSeedsCli } from "./subs/run.cli"
 export class SeedModule extends ConfigurableModuleClass {}
 `;
 
-function enableLiteCliDatabase(root: string): void {
+function enableCliDatabase(root: string): void {
   const relative = "be/src/modules/platform/database/database.module.ts";
   const file = path.join(root, ...relative.split("/"));
   if (!fs.existsSync(file)) {
@@ -416,7 +416,7 @@ export function ensureCliApp({ root, manifest }: { root: string, manifest: SlotM
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, body);
   }
-  enableLiteCliDatabase(root);
+  enableCliDatabase(root);
   fs.writeFileSync(nestFile, jsonText(nest));
   fs.writeFileSync(declarationFile, jsonText(declaration));
   fs.writeFileSync(packageFile, packageJsonText(packageManifest));

@@ -1,4 +1,4 @@
-// proves: LITE_DB_MIGRATION
+// proves: DB_MIGRATION_PATH
 // A lite app synced by @starci/hfs 4.10 holds no Supabase reference in its managed files:
 // the db scripts, codegen and CI name the self-hosted database through `starci app db ... --db-url-env DATABASE_URL`, and sync deletes a
 // leftover supabase/types/. The one sanctioned mention is db/bootstrap.sql, which recreates the objects migrations written for a

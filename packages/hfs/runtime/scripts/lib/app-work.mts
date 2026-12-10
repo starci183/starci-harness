@@ -1,7 +1,7 @@
 // The Work boundary for readers: an app keeps workspace identity, brand records with their authored assets, and the concept records.
 import fs from 'node:fs';
 import path from 'node:path';
-import { isLiteProductPath } from './starciwork-boundary.mjs';
+import { isProductPath } from './starciwork-boundary.mjs';
 import { foldCase } from './path-key.mjs';
 import { WORK_DIR_NAME } from './roots.mjs';
 
@@ -28,7 +28,7 @@ export function workPathAllowed(workRoot: string | null | undefined, file: strin
   if (!isAppWorkRoot(workRoot)) return true;
   const rel = path.relative(path.resolve(workRoot as string), path.resolve(file)).replaceAll('\\', '/');
   if (rel === '..' || rel.startsWith('../') || path.isAbsolute(rel)) return true;
-  return !rel || isLiteProductPath(rel, { dir });
+  return !rel || isProductPath(rel, { dir });
 }
 
 /** Every forbidden entry directly below an app Work root, including empty directories. Never read their contents. */
@@ -36,6 +36,6 @@ export function workForbiddenPaths(workRoot: string): string[] {
   if (!isAppWorkRoot(workRoot)) return [];
   let entries: fs.Dirent[];
   try { entries = fs.readdirSync(workRoot, { withFileTypes: true }); } catch { return []; }
-  return entries.filter(entry => !isLiteProductPath(entry.name, { dir: entry.isDirectory() }))
+  return entries.filter(entry => !isProductPath(entry.name, { dir: entry.isDirectory() }))
     .map(entry => path.join(workRoot, entry.name));
 }

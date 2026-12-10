@@ -10,7 +10,7 @@ export const appResendMetadata = async (): Promise<Metadata> => {
     return { title: t("title") }
 }
 
-/** The resend door of the lite sign-in, drawn as one Grammar Page (R325). */
+/** The resend door of the sign-in, drawn as one Grammar Page (R325). */
 export const AppResendPage = async (_props: Record<string, never>): Promise<ReactElement> => {
     const t = await getTranslations("app.emailAuth.resend")
     return (

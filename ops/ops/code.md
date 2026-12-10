@@ -35,7 +35,6 @@ context:
 input:
   base:
     side: the side the task writes, be (the NestJS back end), fe (the Next.js front end) harness (this harness repository itself) or package (one `@starci` package of this harness, named by the `package` input, on its package edit branch)
-    edition: the app's edition, `edition` of its hfs.json (lite or full; full when absent); harness for a harness or package task
 output:
   base:
     summary: {type: string, summary: "what you changed and why"}
@@ -45,7 +44,7 @@ checks:
   base: [check-run-green, paths-only, anchors-cited]
   behavioural: true
 ---
-Write the code of the slice and the tests that prove what it changed, in the slots the anatomy slice of your side and edition
+Write the code of the slice and the tests that prove what it changed, in the slots the anatomy slice of your side
 gives and the patterns of the topics you read. Code traces to its Work records and never redefines them: a record that is
 wrong or missing is a `mismatch`, not a guess.
 

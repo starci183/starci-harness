@@ -14,7 +14,7 @@ purpose: |
   mechanism of the HFS canon is packages/hfs/README.md section "Sonar".
 gate:
   # The server gate object every app selects (application-stacks.yaml services.sonar.qualityGate); the name is kept from the
-  # lite edition the live apps ran, so their gates stay the same object.
+  # server object the live apps already use, so their gates stay the same object.
   name: starci-quality-lite
   # A project with no new-code baseline judges the whole project as new code; a fixed
   # window keeps "new code" the recent work on main, so the server gate is passable on a healthy main.

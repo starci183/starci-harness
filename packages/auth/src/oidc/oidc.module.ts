@@ -63,7 +63,7 @@ const withProviders = (base: DynamicModule): DynamicModule => ({
 })
 
 /**
- * The OIDC client of a full app as one Nest capability: the discovery document, the provider's signing keys, the token verifier, the
+ * The OIDC client of an app as one Nest capability: the discovery document, the provider's signing keys, the token verifier, the
  * `PrincipalVerifier` guards inject and, when the registration declares a client, the authorization code flow, the server-side grants, the
  * admin API of its service account and the `OidcBroker` facade that joins them. Registered once at the api
  * root; the app parses its settings (the package reads no environment) and passes them as typed options. A registration whose options do

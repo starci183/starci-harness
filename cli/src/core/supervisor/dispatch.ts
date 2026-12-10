@@ -30,7 +30,7 @@ export const supervisorDispatchVerb = defineVerb({
         label: { kind: "string", summary: "the worker label the router and the checks go by (an op of ops/ops/; default code)" },
         repo: { kind: "string", summary: "the checkout the worker branches from and writes (default: the project's Work-root repository); a @starci package fix keeps the default and names the package with --input package=<name>" },
         allow: { kind: "list", summary: "a path the worker may write (repeat or comma-separate); default its one report file starci-worker-<id>.md" },
-        input: { kind: "list", summary: "an input of the label's op as name=value (code: side=be|fe|harness|package, edition=lite|full|harness); a check preset takes its arguments from these" },
+        input: { kind: "list", summary: "an input of the label's op as name=value (code: side=be|fe|harness|package); a check preset takes its arguments from these" },
         check: { kind: "list", summary: "a check preset of ops/checks.yaml the contract adds to checks.extend (repeat or comma-separate), e.g. tests-pass with --input command=<argv>; a package fix carries package-specs itself" },
         topic: { kind: "string", summary: "the topic in the worker's title (default the brief's first line)" },
         project: { kind: "string", summary: "any checkout or worktree of the project's repositories (default: the working directory)" },

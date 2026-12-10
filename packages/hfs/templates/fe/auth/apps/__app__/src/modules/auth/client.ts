@@ -9,7 +9,7 @@ const auth = createAuthClient({ apiOrigin: () => apiUrl() })
 const sessionOf = (user: { readonly id: string; readonly email: string } | null): AuthSession | undefined =>
     user === null ? undefined : { userId: user.id, ...(user.email === "" ? {} : { email: user.email }) }
 
-/** The lite session issuer's client: `@starci/auth/client` behind the interface every edition shares. */
+/** The session issuer's client: `@starci/auth/client` behind the `AuthClient` interface. */
 export const authClient: AuthClient = {
     session: async () => sessionOf(await auth.user()),
     accessToken: () => auth.accessToken(),

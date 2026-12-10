@@ -1,5 +1,5 @@
 /**
- * The rules of the lite identity (catalog R329 `BE_AUTH_JWT_OWN_JWKS`, R330 `BE_AUTH_REFRESH_COOKIE`; contexts/code/be/api-auth.md
+ * The rules of the app identity (catalog R329 `BE_AUTH_JWT_OWN_JWKS`, R330 `BE_AUTH_REFRESH_COOKIE`; contexts/code/be/api-auth.md
  * BE-AUTH-2 and BE-AUTH-3). Which owner may import the identity and S3 libraries at all is the infrastructure table of the slot
  * manifest (`ruleParams.be.infraOwners`, judged by `infra-import-owner`: R328 `BE_AUTH_PASSPORT_OWNER`, R331 `BE_STORAGE_OWNER`): the
  * identity libraries belong to `@starci/auth` and to no app file, and `@starci/auth` itself only to `integrations/passport`.
@@ -24,7 +24,7 @@ const WHY: Readonly<Record<string, string>> = {
     jwtVerify: "verifies a token in the app",
 }
 
-/** A lite principal comes only from the app's own token, verified by the package. */
+/** A principal comes only from the app's own token, verified by the package. */
 export const ownJwksOnly: RuleModule = {
     meta: {
         type: "problem",
@@ -88,7 +88,7 @@ export const refreshTokenCookieOnly: RuleModule = {
     },
 }
 
-/** The rules of the lite identity law, by name. */
+/** The rules of the identity law, by name. */
 export const rules = { "own-jwks-only": ownJwksOnly, "refresh-token-cookie-only": refreshTokenCookieOnly } satisfies Rules
 /** Both rules on at error. */
 export const recommended: Recommended = { "starci-be/own-jwks-only": "error", "starci-be/refresh-token-cookie-only": "error" }

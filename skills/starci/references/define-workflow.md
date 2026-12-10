@@ -61,7 +61,7 @@ Keep it outside the product repository, in the project's state folder that `cont
 schema: starci/workflow@1
 id: <lower-case-key>
 goal: <the owner's goal, enriched by the scan>
-runner: orca            # or inline; never chosen by edition
+runner: orca            # or inline
 maxParallel: 4          # orca only, optional: fewer than workflowParallel of ops/routing.yaml (the default), never more
 tasks:
   - id: <key>

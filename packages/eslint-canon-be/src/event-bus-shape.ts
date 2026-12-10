@@ -1,5 +1,5 @@
 /**
- * The lite event-bus law (catalog R336 `BE_EVENT_BUS_LITE_SHAPE`; contexts/code/be/event-bus.md BE-EVENT-BUS-6): delivery on pgmq is at
+ * The event-bus law (catalog R336 `BE_EVENT_BUS_SHAPE`; contexts/code/be/event-bus.md BE-EVENT-BUS-6): delivery on pgmq is at
  * least once and unordered, so every event carries a business dedupe key and every consumer is a static subscription.
  *
  *   - `event-dedupe-key` refuses an event class (a class of `src/modules/events/**` extending `BaseEvent`) whose `payload` type has no
@@ -9,7 +9,7 @@
  *     queue is not a `*_TOPIC_QUEUE` constant imported from `@modules/platform/event-bus` (the literal constants R258 holds to the
  *     migrations), or whose options are not an object literal of literal values.
  *
- * Both rules judge lite apps only; full's bus is Kafka (BE-EVENT-BUS-3).
+ * Both rules judge every app: the bus is pgmq.
  */
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { RuleModule, Recommended, Rules } from "./lib/rule.ts"
@@ -77,7 +77,7 @@ const payloadTypeOf = (body: TSESTree.ClassBody): TypeNode | undefined | null =>
 export const eventDedupeKey: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "A lite event class's payload type declares dedupeKey, the business key a consumer's inbox claims." },
+        docs: { description: "An event class's payload type declares dedupeKey, the business key a consumer's inbox claims." },
         schema: [],
         messages: {
             missing: "The payload of `{{name}}` has no `dedupeKey`. Add `readonly dedupeKey: string` (the business identity of the fact, such as the order id) to its payload type, or extend `EventPayload` of platform/event-bus: delivery is at least once and the consumer inbox claims (consumer, dedupeKey).",
@@ -103,7 +103,7 @@ export const eventDedupeKey: RuleModule = {
 export const eventSubscriptionStatic: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "A lite reactor subscribes with a *_TOPIC_QUEUE constant imported from platform/event-bus and literal options." },
+        docs: { description: "A reactor subscribes with a *_TOPIC_QUEUE constant imported from platform/event-bus and literal options." },
         schema: [],
         messages: {
             queue: "`subscribe` must name its queue with a `*_TOPIC_QUEUE` constant imported from `@modules/platform/event-bus`, the literal constant whose pgmq queue, dead-letter queue and topic binding a migration declares (R258); a computed or local queue name is a subscription nobody can see.",
@@ -136,7 +136,7 @@ export const eventSubscriptionStatic: RuleModule = {
     },
 }
 
-/** The rules of the lite event-bus law, by name. */
+/** The rules of the event-bus law, by name. */
 export const rules = { "event-dedupe-key": eventDedupeKey, "event-subscription-static": eventSubscriptionStatic } satisfies Rules
-/** On at error; each judges lite apps only. */
+/** On at error. */
 export const recommended: Recommended = { "starci-be/event-dedupe-key": "error", "starci-be/event-subscription-static": "error" }

@@ -52,7 +52,7 @@ rules:
     docs: [docs/architecture.md#r01]
     templateNa: "Slot ownership judges where a path sits in the tree, not what a file holds: the managed templates render files into the slots that own them, and no template exists for a path that no slot, two slots or a forbidden slot own."
     exemplifiedBy:
-      - examples/lite-app/be/src/features/webhooks/calendar/transport/http/calendar.webhook.ts
+      - examples/app/be/src/features/webhooks/calendar/transport/http/calendar.webhook.ts
     witness:
       - {path: packages/hfs/src/hfs-repository-tree-layout.spec.mjs, codes: [HFS_ROOT_ENTRY_FORBIDDEN, HFS_ROOT_MARKDOWN_FORBIDDEN, HFS_ROOT_SRC_FORBIDDEN_FE, HFS_SRC_LAYOUT_INVALID, HFS_MODULE_TIER_INVALID, HFS_WORK_IN_FE, HFS_STACKS_IN_SIDE]}
     proves:
@@ -159,7 +159,7 @@ rules:
   - id: R10
     code: "HFS_STACKS_SHAPE"
     docs: [docs/legacy-tree-rule-coverage.md#r10]
-    law: "`.starcistacks` has the edition-aware standard shape and the host Sonar owner. STACK-DEV keeps every dependency in Docker Linux containers in development (the db service among them); application processes follow their declared development profile. Production runs the app and dependencies, its db service included, on Docker Swarm. Swarm stacks have digest-pinned images, healthchecks, rollout, rollback and restart policies, versioned external secrets, ingress-only published ports and declared schedulers for replicated jobs. Recurring work is app-owned; host crontab installation is forbidden. Lite declares its db service as backing (backing.db) and runs no other backing-service component."
+    law: "`.starcistacks` has the standard shape and the host Sonar owner. STACK-DEV keeps every dependency in Docker Linux containers in development (the db service among them); application processes follow their declared development profile. Production runs the app and dependencies, its db service included, on Docker Swarm. Swarm stacks have digest-pinned images, healthchecks, rollout, rollback and restart policies, versioned external secrets, ingress-only published ports and declared schedulers for replicated jobs. Recurring work is app-owned; host crontab installation is forbidden. An app declares its db service as backing (backing.db) and runs no other backing-service component beyond those hfs.json sides.be.backing declares."
     kinds: [check, codemod]
     gates: [settle, land, ci]
     failureCodes: ["HFS_STACKS_SHAPE"]
@@ -1245,7 +1245,7 @@ rules:
   - id: R69
     code: "BE_QUERY_UNBOUNDED"
     docs: [docs/microservices.md#r69]
-    templateNa: "Lite table scaffolds contain single-row SQL lookups; application-authored many-row EntityManager reads choose their own take bounds."
+    templateNa: "Table scaffolds contain single-row SQL lookups; application-authored many-row EntityManager reads choose their own take bounds."
     proves:
       - {"path":"packages/eslint/be/legacy-sql-http-log-proof.spec.mjs","codes":["BE_QUERY_UNBOUNDED"]}
     exemplifiedBy:
@@ -1359,7 +1359,7 @@ rules:
   - id: R76
     code: "BE_JSON_PARSE_UNGUARDED"
     docs: [docs/microservices.md#r76]
-    templateNa: "Lite scaffolds do not generate an external event-envelope JSON parser; application-authored JSON.parse calls need their own same-function try block."
+    templateNa: "Scaffolds do not generate an external event-envelope JSON parser; application-authored JSON.parse calls need their own same-function try block."
     proves:
       - {"path":"packages/eslint/be/json-parse-needs-guard-proof.spec.mjs","codes":["BE_JSON_PARSE_UNGUARDED"]}
     exemplifiedBy:
@@ -1375,7 +1375,7 @@ rules:
   - id: R77
     code: "BE_QUERY_IN_LOOP"
     docs: [docs/microservices.md#r77]
-    templateNa: "Lite table scaffolds generate single-row lookups rather than application-specific batched reads; product loops and key-list reads are authored."
+    templateNa: "Table scaffolds generate single-row lookups rather than application-specific batched reads; product loops and key-list reads are authored."
     proves:
       - {"path":"packages/eslint/be/r77-no-query-in-loop.spec.mjs","codes":["BE_QUERY_IN_LOOP"]}
     exemplifiedBy:
@@ -1611,7 +1611,7 @@ rules:
       - {kind: eslint-be, id: infra-import-owner}
       - {kind: eslint-be, id: http-client-only-in-integrations}
     docs: ["docs/be-shape-coverage.md#r90"]
-    templateNa: "Lite scaffolds no raw infrastructure implementation or provider HttpClient integration; those application-specific implementations are supplied by their capability owners."
+    templateNa: "Scaffolds no raw infrastructure implementation or provider HttpClient integration; those application-specific implementations are supplied by their capability owners."
     proves: ["packages/eslint/be/r90-infra-owner-coverage.spec.mjs"]
     exemplifiedBy: ["packages/eslint/be/r90-infra-owner-coverage.spec.mjs"]
     witness: [{"path":"packages/eslint/be/r90-infra-owner-coverage.spec.mjs","codes":["BE_INFRA_OWNER"]},]
@@ -1759,7 +1759,7 @@ rules:
     enforcers:
       - {kind: machine, id: doc-language, at: scripts/hfs/architecture/doc-language.mjs}
     docs: ["docs/hfs-authored-file-boundaries.md#r96-document-language"]
-    templateNa: "Language validation judges authored document content rather than a scaffolded file role; edition-specific spec fixtures exercise English documents and localized data."
+    templateNa: "Language validation judges authored document content rather than a scaffolded file role; spec fixtures exercise English documents and localized data."
     proves: [packages/hfs/src/r94-r96-r97-coverage.spec.mjs]
     exemplifiedBy:
       - {path: packages/hfs/src/r94-r96-r97-coverage.spec.mjs, codes: [HFS_DOC_NOT_ENGLISH]}
@@ -2226,24 +2226,24 @@ rules:
       - {kind: eslint-be, id: queue-producer-shape}
   - id: R155
     code: "BE_PATTERN_SPEC_MISSING"
-    law: "Every pattern a back end declares (hfs.json sides.be.patterns) is proven on the test world: each scenario id of ruleParams.be.patternScenarios.<pattern> has a test titled `<pattern>/<scenario>: ...` (the first argument of `it(` or `test(`) in an integration spec under be/src/tests/integration; a declared pattern with a missing scenario is BE_PATTERN_SPEC_MISSING, and a back end that declares a proven pattern with no scenario to name and holds no tracked integration spec at all is BE_LITE_PROOF_LANE_MISSING (never both for one app)."
+    law: "Every pattern a back end declares (hfs.json sides.be.patterns) is proven on the test world: each scenario id of ruleParams.be.patternScenarios.<pattern> has a test titled `<pattern>/<scenario>: ...` (the first argument of `it(` or `test(`) in an integration spec under be/src/tests/integration; a declared pattern with a missing scenario is BE_PATTERN_SPEC_MISSING, and a back end that declares a proven pattern with no scenario to name and holds no tracked integration spec at all is BE_PROOF_LANE_MISSING (never both for one app)."
     kinds: [check]
     gates: [land, ci]
-    failureCodes: ["BE_PATTERN_SPEC_MISSING", "BE_LITE_PROOF_LANE_MISSING"]
+    failureCodes: ["BE_PATTERN_SPEC_MISSING", "BE_PROOF_LANE_MISSING"]
     enforcers:
       - {kind: hfs, id: proof-lane, at: scripts/hfs/rules/proof-lane.mjs}
     docs: [docs/quality-bar.md#r155]
     templateNa: "Pattern scenarios depend on application behavior and providers; no universal runnable scenario proof is scaffolded."
     proves:
-      - {path: packages/hfs/src/hfs-proof-lane.spec.mjs, codes: [BE_PATTERN_SPEC_MISSING, BE_LITE_PROOF_LANE_MISSING]}
+      - {path: packages/hfs/src/hfs-proof-lane.spec.mjs, codes: [BE_PATTERN_SPEC_MISSING, BE_PROOF_LANE_MISSING]}
     exemplifiedBy:
-      - {path: packages/hfs/src/hfs-proof-lane.spec.mjs, codes: [BE_PATTERN_SPEC_MISSING, BE_LITE_PROOF_LANE_MISSING]}
+      - {path: packages/hfs/src/hfs-proof-lane.spec.mjs, codes: [BE_PATTERN_SPEC_MISSING, BE_PROOF_LANE_MISSING]}
     witness:
-      - {path: packages/hfs/src/hfs-proof-lane.spec.mjs, codes: [BE_PATTERN_SPEC_MISSING, BE_LITE_PROOF_LANE_MISSING]}
+      - {path: packages/hfs/src/hfs-proof-lane.spec.mjs, codes: [BE_PATTERN_SPEC_MISSING, BE_PROOF_LANE_MISSING]}
   - id: R156
     code: "BE_KIND_ISOLATION"
     docs: [docs/code-pattern-enforcement.md#r156-kind-isolation]
-    templateNa: "Cross-kind imports are a negative architecture constraint; the spec supplies actual owner graphs in both editions."
+    templateNa: "Cross-kind imports are a negative architecture constraint; the spec supplies actual owner graphs."
     law: "No trigger kind imports another: a feature whose owner slot names one `trigger` (api, webhooks, realtime, saga, reactors, jobs, cli) never imports (static, dynamic, re-export or type-only) a feature of another kind; each kind imports only `modules/*` and only be/apps/* compose features. The kinds meet through the event bus: a domain service publishes `eventBus.publish(event, tx)` and the other kind consumes it. The importing and imported owners are read from the slot view (slot field `trigger`), never from a folder name; the finding replaces BE_FEATURE_IMPORTS_FEATURE when both features name different kinds."
     kinds: [lint, design]
     gates: [settle, land, ci]
@@ -2608,7 +2608,7 @@ rules:
       - {path: packages/eslint/be/webhooks-realtime-coverage.spec.mjs, codes: [BE_REALTIME_SHAPE]}
     witness:
       - {path: packages/eslint/be/webhooks-realtime-coverage.spec.mjs, codes: [BE_REALTIME_SHAPE]}
-    law: "A realtime file is the one door its role names: `<channel>.gateway.ts` holds one `@WebSocketGateway` class with `@SubscribeMessage` handlers, `<x>.subscription.ts` holds one `@Resolver` class with `@Subscription` operations and `<channel>.controller.ts` of the sse slot holds one `@Controller` class whose one route is `@Sse`, and none carries a query, a mutation, a field resolver, a plain REST route or another protocol. Both editions serve all three doors from the api process: SSE (the default door for one-way push), the socket.io gateway (two-way) and the restricted GraphQL subscription (R212)."
+    law: "A realtime file is the one door its role names: `<channel>.gateway.ts` holds one `@WebSocketGateway` class with `@SubscribeMessage` handlers, `<x>.subscription.ts` holds one `@Resolver` class with `@Subscription` operations and `<channel>.controller.ts` of the sse slot holds one `@Controller` class whose one route is `@Sse`, and none carries a query, a mutation, a field resolver, a plain REST route or another protocol. An app serves all three doors from the api process: SSE (the default door for one-way push), the socket.io gateway (two-way) and the restricted GraphQL subscription (R212)."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["BE_REALTIME_SHAPE"]
@@ -2784,28 +2784,27 @@ rules:
     witness:
       - {path: packages/hfs/src/coverage-scope-evidence.spec.mjs, codes: [HFS_COVERAGE_SCOPE_DRIFT]}
   - id: R212
-    docs: [docs/lite-edition.md#edition-validation]
-    templateNa: "starci app scaffold writes no hfs.json edition; the field is deprecated and has no managed template."
-    code: "HFS_EDITION_DEPRECATED"
-    law: "An app has ONE edition, what the live apps run. (a) The full code structure, slots, patterns and back-end unit specs. (b) No Work features catalog: `.starciwork` is optional and admits only .gitignore, workspace.yaml, brand/** and the product concepts. (c) Chat agents code directly and run the app gates before each commit; no Kernel op is required. (d) The app runs its own stack on Docker Swarm with the backing services it declares: its own PostgreSQL db service, S3-compatible storage, Passport identity, and one minimal instance of each backing service hfs.json sides.be.backing declares (Redis for the queue, Qdrant for vectors); a client library of an undeclared backing service is HFS_BACKING_UNDECLARED and a declared service no dependency consumes (and no imported back-end module src/modules/integrations/<service>/, the client an app writes over the service's own protocol) is HFS_BACKING_UNUSED. The event bus is pgmq in the db service, the queue BullMQ on the declared Redis fed by the Postgres outbox. (e) The integration and e2e test world (useTestWorld, a browser journey) is allowed and runs only on request (R12). The hfs.json `edition` field is deprecated: any value is accepted and ignored with the warning HFS_EDITION_DEPRECATED, and the field is dropped in a later train."
+    code: "HFS_STARCIWORK_FORBIDDEN"
+    docs: [contexts/project/edition.md]
+    law: "An app has ONE edition, what the live apps run. (a) The code structure, slots, patterns and back-end unit specs. (b) No Work features catalog: `.starciwork` is optional and admits only .gitignore, workspace.yaml, brand/** and the product concepts. (c) Chat agents code directly and run the app gates before each commit; no Kernel op is required. (d) The app runs its own stack on Docker Swarm with the backing services it declares: its own PostgreSQL db service, S3-compatible storage, Passport identity, and one minimal instance of each backing service hfs.json sides.be.backing declares (Redis for the queue, Qdrant for vectors); a client library of an undeclared backing service is HFS_BACKING_UNDECLARED and a declared service no dependency consumes (and no imported back-end module src/modules/integrations/<service>/, the client an app writes over the service's own protocol) is HFS_BACKING_UNUSED. The event bus is pgmq in the db service, the queue BullMQ on the declared Redis fed by the Postgres outbox. (e) The integration and e2e test world (useTestWorld, a browser journey) is allowed and runs only on request (R12)."
     kinds: [check]
     gates: [settle, land, ci]
-    failureCodes: ["HFS_EDITION_DEPRECATED", "HFS_STARCIWORK_LITE_FORBIDDEN", "HFS_BACKING_UNDECLARED", "HFS_BACKING_UNUSED"]
+    failureCodes: ["HFS_STARCIWORK_FORBIDDEN", "HFS_BACKING_UNDECLARED", "HFS_BACKING_UNUSED"]
     enforcers:
       - {kind: hfs, id: edition, at: scripts/hfs/rules/edition.mjs}
-      - {kind: hfs, id: lite-brand-work, at: scripts/hfs/path-findings.mjs}
-      - {kind: work-validate, id: lite-brand-work, at: scripts/work/validate/work-boundary-check.mjs}
-    proves: [packages/hfs/src/hfs-starciwork-lite-forbidden.spec.mjs, packages/hfs/src/hfs-backing-declared.spec.mjs]
+      - {kind: hfs, id: brand-work, at: scripts/hfs/path-findings.mjs}
+      - {kind: work-validate, id: brand-work, at: scripts/work/validate/work-boundary-check.mjs}
+    proves: [packages/hfs/src/hfs-starciwork-forbidden.spec.mjs, packages/hfs/src/hfs-backing-declared.spec.mjs]
     exemplifiedBy:
-      - packages/hfs/src/hfs-starciwork-lite-forbidden.spec.mjs
+      - packages/hfs/src/hfs-starciwork-forbidden.spec.mjs
       - packages/hfs/src/hfs-backing-declared.spec.mjs
     witness:
-      - {path: packages/hfs/src/hfs-starciwork-lite-forbidden.spec.mjs, codes: [HFS_STARCIWORK_LITE_FORBIDDEN]}
+      - {path: packages/hfs/src/hfs-starciwork-forbidden.spec.mjs, codes: [HFS_STARCIWORK_FORBIDDEN]}
       - {path: packages/hfs/src/hfs-backing-declared.spec.mjs, codes: [HFS_BACKING_UNDECLARED, HFS_BACKING_UNUSED]}
   - id: R213
     code: "DB_MIGRATION_SHAPE"
     docs: [docs/architecture.md#r213]
-    templateNa: "Full apps keep TypeORM migrations under be/; the managed db/migrations scaffold is lite's."
+    templateNa: "An app keeps TypeORM migrations under be/ and the managed db/migrations scaffold."
     law: "A migration is `db/migrations/<ts14>_<kebab>.sql`; the stamp is a valid UTC instant, active stamps are unique, and a new migration sorts strictly after the committed active migrations in HEAD. Repository history includes the archive: moving an active migration to the archive retires it from ordering, so a replacement baseline may predate archived stamps and later migrations append after the baseline. Wall-clock time, commit time and remote-branch stamps do not set the ordering boundary. A migration already on the base is immutable (a diff or an unarchived removal is a finding); a file that does not parse as PostgreSQL is a shape failure. `starci app db migrate` applies each migration in one transaction with its history row, so a top-level BEGIN, START TRANSACTION, COMMIT, END, ROLLBACK, ABORT, SAVEPOINT, RELEASE or PREPARE TRANSACTION, or a COMMIT or ROLLBACK inside a DO block, is a shape failure named by file:line; a function or procedure body is never judged. A declared one-time baseline reset (hfs.json `db.baselineReset` = `{ baseline, ruling, date, reason }`, the recorded decision for an app that keeps no data worth migrating) makes the one declared baseline file (`-- starci:baseline-reset <ruling>` header) the new base chain while it is not yet on the base branch: the removal of every older active file and of the archive is accepted (R213 immutability, R257 archive immutability); exactly one file may carry the marker, no older active file may stay, and later migrations sort after the baseline. While it is pending the baseline is the base chain concatenated: every active migration of the base follows its own `-- starci:baseline-source <ts14>_<name>.sql` line, whole and unchanged, in stamp order, beside the sources the branch brought (DB_BASELINE_SHAPE otherwise). Once the baseline is on the base branch the declaration is spent and every rule applies to it unchanged; without the declaration nothing changes."
     kinds: [check]
     gates: [settle, land, ci]
@@ -2821,7 +2820,6 @@ rules:
       - {path: packages/hfs/src/db-migration-shape.spec.mjs, codes: [DB_MIGRATION_SHAPE]}
   - id: R214
     code: "DB_RLS_REQUIRED"
-    docs: [docs/lite-edition.md#r214]
     law: "Row level security is code a parser can read: every `create table` (or `create table as`) in the app schema `public` is followed, in the same migration, by `alter table <t> enable row level security` (and `force` for a table hfs.json `db.forceRls` declares); no `DO` block or function runs dynamic SQL that builds DDL or grants; a write or `for all` policy never uses `(true)`, `to anon`/`to public` is legal only on a `for select` policy named `*_public_read`, every policy is named `<table>_<role>_<action>`, and `service_role` is never granted."
     kinds: [check, codemod]
     gates: [settle, land, ci]
@@ -2843,8 +2841,7 @@ rules:
       - {path: packages/hfs/src/db-policy-shape.spec.mjs, codes: [DB_POLICY_SHAPE]}
   - id: R215
     code: "DB_DEFINER_SAFE"
-    docs: [docs/lite-edition.md#r215]
-    templateNa: "Security-definer functions and storage buckets are app-owned SQL objects; neither edition scaffolds them."
+    templateNa: "Security-definer functions and storage buckets are app-owned SQL objects; the canon scaffolds neither."
     law: "Privileged database objects are declared safely: a `security definer` function pins `search_path` (never `from current`), lives outside the exposed schemas or is `revoke execute ... from public` in the same migration, declares a return type and interpolates parameters into dynamic SQL only through `format('%I/%L')`; a bucket inserted into `storage.buckets` declares `public = false` (true only for an id ending `_public`), `file_size_limit` and `allowed_mime_types`, and has a `storage.objects` policy naming its `bucket_id` in the same migration."
     kinds: [check]
     gates: [settle, land, ci]
@@ -2861,12 +2858,12 @@ rules:
       - {path: packages/hfs/src/db-definer-safe.spec.mjs, codes: [DB_DEFINER_SAFE]}
       - {path: packages/hfs/src/db-storage-policy.spec.mjs, codes: [DB_STORAGE_POLICY]}
   - id: R220
-    code: "HFS_LITE_SECRET_CUSTODY"
+    code: "HFS_SECRET_CUSTODY"
     docs: [docs/host-secrets.md#application-secret-rules]
     law: "An app holds no secret material in the tree: root `.env*`, `secrets.env`, `.secrets/` and an `.enc` file outside `.starcistacks/<env>/secrets` are forbidden, and `fe/` and `db/` hold no provider token, JWT or connection string with a password; the one custody is the sealed `.starcistacks/<env>/secrets/<slug>.enc`."
     kinds: [check]
     gates: [settle, land, ci]
-    failureCodes: ["HFS_LITE_SECRET_CUSTODY"]
+    failureCodes: ["HFS_SECRET_CUSTODY"]
     enforcers:
       - {kind: hfs, id: secret-custody, at: scripts/hfs/rules/secret-custody.mjs}
     proves:
@@ -2969,7 +2966,7 @@ rules:
   - id: R243
     code: "FE_SERVER_ACTION_FORBIDDEN"
     docs: [docs/code-pattern-enforcement.md#r243]
-    law: "The front end serves no API, in every app and edition: no file under `fe/` carries a `\"use server\"` directive (module or function level), and the only route handler is `app/health/live/route.ts`; reads and writes reach the back end through `modules/api` and the SWR hooks, and a webhook, cron, public API or third-party callback is a back-end feature."
+    law: "The front end serves no API, in every app: no file under `fe/` carries a `\"use server\"` directive (module or function level), and the only route handler is `app/health/live/route.ts`; reads and writes reach the back end through `modules/api` and the SWR hooks, and a webhook, cron, public API or third-party callback is a back-end feature."
     kinds: [check, lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["FE_SERVER_ACTION_FORBIDDEN", "FE_ROUTE_HANDLER_FORBIDDEN"]
@@ -3035,7 +3032,7 @@ rules:
   - id: R248
     code: "ENV_REQUIRED_UNSET"
     docs: [docs/host-secrets.md#r248]
-    law: "The environment keys a back end reads through its typed `EnvSource` (`<app>.env.ts` and the capability `*.config.ts` parse helpers, resolved by a static TypeScript walk that substitutes the literal arguments of a reader's call sites into a template key such as `${prefix}_WEBHOOK_SECRET`), the key names sealed in `.starcistacks/<env>/secrets/*.enc` and the keys the stack declares or passes (`KEYS.md`, `environment:`/`env:` entries, `runtimeSecrets`, `vars[].name`) are one set, compared by name only in both editions: a required read is sealed or declared (ENV_REQUIRED_UNSET), a sealed key is read or has a declared consumer (ENV_SEALED_UNREAD), one key lives in one member (ENV_DUPLICATE), no `NEXT_PUBLIC_*` key is sealed (ENV_PUBLIC_SEALED) and every `*.env.example` key is read (ENV_EXAMPLE_DRIFT)."
+    law: "The environment keys a back end reads through its typed `EnvSource` (`<app>.env.ts` and the capability `*.config.ts` parse helpers, resolved by a static TypeScript walk that substitutes the literal arguments of a reader's call sites into a template key such as `${prefix}_WEBHOOK_SECRET`), the key names sealed in `.starcistacks/<env>/secrets/*.enc` and the keys the stack declares or passes (`KEYS.md`, `environment:`/`env:` entries, `runtimeSecrets`, `vars[].name`) are one set, compared by name only: a required read is sealed or declared (ENV_REQUIRED_UNSET), a sealed key is read or has a declared consumer (ENV_SEALED_UNREAD), one key lives in one member (ENV_DUPLICATE), no `NEXT_PUBLIC_*` key is sealed (ENV_PUBLIC_SEALED) and every `*.env.example` key is read (ENV_EXAMPLE_DRIFT)."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["ENV_REQUIRED_UNSET", "ENV_SEALED_UNREAD", "ENV_DUPLICATE", "ENV_PUBLIC_SEALED", "ENV_EXAMPLE_DRIFT"]
@@ -3139,7 +3136,7 @@ rules:
     code: "DB_APP_ROLE"
     docs: [docs/microservices.md#r255]
     templateNa: "Application roles and table ownership are product-authored db migration content, rather than a scaffolded SQL surface."
-    law: "The declared back-end database role (app_be by default) has only the privileges it needs: role declarations refuse superuser and bypassrls, require noinherit and nobypassrls, never grant all schema or table privileges, and leave it with no grant after the last migration on schema auth, on a table or sequence in it, or by default privilege for it (accounts are reached through SECURITY DEFINER doors; a later migration that revokes a grant clears it). Tables owned by that role enable and force row level security by default; a forceRls exemption identifies the table and carries a nonempty reason. This applies to every edition that declares Supabase."
+    law: "The declared back-end database role (app_be by default) has only the privileges it needs: role declarations refuse superuser and bypassrls, require noinherit and nobypassrls, never grant all schema or table privileges, and leave it with no grant after the last migration on schema auth, on a table or sequence in it, or by default privilege for it (accounts are reached through SECURITY DEFINER doors; a later migration that revokes a grant clears it). Tables owned by that role enable and force row level security by default; a forceRls exemption identifies the table and carries a nonempty reason. This applies to every app that declares Supabase."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["DB_APP_ROLE", "DB_FORCE_RLS_DEFAULT"]
@@ -3223,14 +3220,14 @@ rules:
       - {path: packages/hfs/src/hfs-database-config.spec.mjs, codes: [DB_EXTENSION_ALLOWED, DB_MIGRATION_DESTRUCTIVE, HFS_SEED_PII, DB_VAULT_WRITE]}
   - id: R260
     code: "BE_JWT_ALG_PINNED"
-    law: "Every back-end JWT verifier pins a nonempty literal subset of ES256, RS256 and EdDSA and obtains its issuer from typed configuration. A principal is built only after verification and is bound either by an audience read from typed configuration (an OIDC verifier such as the Keycloak of full, or the app's own Passport access tokens of lite) or, where every token of the issuer shares one audience (Supabase-style), by rejecting every role other than authenticated first, in lite and full."
+    law: "Every back-end JWT verifier pins a nonempty literal subset of ES256, RS256 and EdDSA and obtains its issuer from typed configuration. A principal is built only after verification and is bound either by an audience read from typed configuration (the app's own Passport access tokens) or, where every token of the issuer shares one audience (Supabase-style), by rejecting every role other than authenticated first."
     kinds: [check, lint]
     gates: ["pre-commit","settle","land","ci"]
     failureCodes: ["BE_JWT_ALG_PINNED"]
     enforcers:
       - {kind: eslint-be, id: jwt-alg-pinned}
       - {kind: machine, id: jwt-policy, at: scripts/hfs/architecture/identity.mjs}
-    templateNa: "Full identity providers are product-owned integrations with no scaffolded JWT verifier; the own-token verifier is templated and both editions are exercised by the verifier specs."
+    templateNa: "External identity providers are product-owned integrations with no scaffolded JWT verifier; the own-token verifier is templated and exercised by the verifier specs."
     docs:
       - "docs/microservices.md#r260"
     proves:
@@ -3243,7 +3240,7 @@ rules:
       - {path: packages/hfs/src/architecture-jwt-policy.spec.mjs, codes: [BE_JWT_ALG_PINNED]}
   - id: R261
     code: "BE_CORS_ALLOWLIST"
-    law: "Every back-end API declares an exact browser origin allowlist, applies the platform/http-security response middleware, disables x-powered-by and states a nonnegative integer trust proxy hop count. Wildcard or missing CORS and blanket proxy trust are refused in lite and full."
+    law: "Every back-end API declares an exact browser origin allowlist, applies the platform/http-security response middleware, disables x-powered-by and states a nonnegative integer trust proxy hop count. Wildcard or missing CORS and blanket proxy trust are refused."
     kinds: [lint]
     gates: ["pre-commit","settle","land","ci"]
     failureCodes: ["BE_CORS_ALLOWLIST", "BE_SECURITY_HEADERS", "BE_TRUST_PROXY"]
@@ -3256,14 +3253,14 @@ rules:
     exemplifiedBy:
       - "packages/hfs/templates/be/skeleton/apps/__app__/src/main.ts"
       - "packages/hfs/templates/be/skeleton/src/modules/platform/http-security/edge-security.service.ts"
-      - "examples/lite-app/be/apps/api/src/main.ts"
+      - "examples/app/be/apps/api/src/main.ts"
     proves:
       - "packages/eslint/be/edge-hardening.spec.mjs"
     witness:
       - {"path":"packages/eslint/be/edge-hardening.spec.mjs","codes":["BE_CORS_ALLOWLIST","BE_SECURITY_HEADERS","BE_TRUST_PROXY"]}
   - id: R262
     code: "BE_READY_REAL"
-    law: "Every back-end API serves distinct live and ready health signals. Readiness probes a required dependency with a bounded failure timeout and returns unavailable on dependency failure; an alias of liveness is refused. The API Docker HEALTHCHECK reaches an existing live route and cannot be a command that always succeeds, in lite and full."
+    law: "Every back-end API serves distinct live and ready health signals. Readiness probes a required dependency with a bounded failure timeout and returns unavailable on dependency failure; an alias of liveness is refused. The API Docker HEALTHCHECK reaches an existing live route and cannot be a command that always succeeds."
     kinds: [check, lint]
     gates: ["pre-commit","settle","land","ci"]
     failureCodes: ["BE_READY_REAL", "BE_HEALTH_SIGNALS", "HFS_DOCKER_HEALTHCHECK_FAKE"]
@@ -3300,7 +3297,7 @@ rules:
     exemplifiedBy:
       - "packages/hfs/templates/be/inbox/webhook-door.ts.tpl"
       - "packages/hfs/templates/be/inbox/service.ts.tpl"
-      - "examples/lite-app/be/src/features/webhooks/calendar/transport/http/calendar.webhook.ts"
+      - "examples/app/be/src/features/webhooks/calendar/transport/http/calendar.webhook.ts"
       - {"path":"packages/eslint/be/webhook-handoff-inbox.spec.mjs","codes":["BE_WEBHOOK_INBOX_KEY"]}
     proves:
       - {"path":"packages/eslint/be/webhook-handoff-scope.spec.mjs","codes":["BE_WEBHOOK_SCOPE"]}
@@ -3320,7 +3317,7 @@ rules:
       - "docs/microservices.md#r264"
     exemplifiedBy:
       - "packages/hfs/templates/be/skeleton/src/features/api/system-health/application/check-liveness.contracts.ts"
-      - "examples/lite-app/be/src/features/api/bookings/application/create-booking.contracts.ts"
+      - "examples/app/be/src/features/api/bookings/application/create-booking.contracts.ts"
     proves:
       - {"path":"packages/eslint/be/feature-thin.spec.mjs","codes":["HFS_FEATURE_LOGIC_ROLE"]}
     witness:
@@ -3337,7 +3334,7 @@ rules:
       - "docs/microservices.md#r265"
     exemplifiedBy:
       - "packages/hfs/templates/be/skeleton/apps/api/src/compose/platform.ts"
-      - "examples/lite-app/be/apps/api/src/compose/platform.ts"
+      - "examples/app/be/apps/api/src/compose/platform.ts"
     proves:
       - {"path":"packages/eslint/be/app-composition.spec.mjs","codes":["BE_COMPOSITION_UNTYPED"]}
     witness:
@@ -3452,7 +3449,7 @@ rules:
       - {path: packages/hfs/src/hfs-release-provenance.spec.mjs}
   - id: R272
     code: "BE_APP_BOOT_PROOF_MISSING"
-    law: "Every back-end app proves its real Nest AppModule composition by compiling the dependency graph with explicit fixture options and infrastructure doubles; unresolved providers and a missing or failed proof are refused, and a provider ring is named before the compile starts (R401, BE_DI_RING). The proof worker runs within its own budget from its spawn and is retried once when it runs out; a second timeout reaches no verdict and is reported as BOOT_PROOF_TIMEOUT, a warning, never as a failed proof. The app check wiring verb uses the same proof, and the fast job of the app CI runs it (`starci app check --gate wiring`), so a provider a domain module needs and the app root does not compose never passes tsc and the unit suite to fail at boot. Full retains its existing e2e boot proof. An e2e flow (src/tests/e2e, useTestWorld({ apps }), on request only, R12) is never the boot proof: the wiring proof stays the gate."
+    law: "Every back-end app proves its real Nest AppModule composition by compiling the dependency graph with explicit fixture options and infrastructure doubles; unresolved providers and a missing or failed proof are refused, and a provider ring is named before the compile starts (R401, BE_DI_RING). The proof worker runs within its own budget from its spawn and is retried once when it runs out; a second timeout reaches no verdict and is reported as BOOT_PROOF_TIMEOUT, a warning, never as a failed proof. The app check wiring verb uses the same proof, and the fast job of the app CI runs it (`starci app check --gate wiring`), so a provider a domain module needs and the app root does not compose never passes tsc and the unit suite to fail at boot. An e2e flow (src/tests/e2e, useTestWorld({ apps }), on request only, R12) is never the boot proof: the wiring proof stays the gate."
     kinds: [check]
     gates: ["settle","land","ci"]
     failureCodes: ["BE_APP_BOOT_PROOF_MISSING", "BOOT_PROOF_TIMEOUT"]
@@ -3464,13 +3461,13 @@ rules:
       - packages/hfs/src/hfs-boot-proof.spec.mjs
     exemplifiedBy:
       - "packages/hfs/templates/be/skeleton/src/tests/fixtures/builders/api.builder.ts"
-      - "examples/lite-app/be/src/tests/fixtures/builders/api.builder.ts"
+      - "examples/app/be/src/tests/fixtures/builders/api.builder.ts"
       - packages/hfs/src/hfs-boot-proof.spec.mjs
     witness:
       - {path: packages/hfs/src/hfs-boot-proof.spec.mjs}
   - id: R273
     code: "HFS_COVERAGE_BELOW"
-    law: "An app check supplied with a coverage-from lcov report proves the coverage bar (owner 2026-11-25, BE-TEST-13): every tracked back-end logic file (a logic-role file or a file its slot declares in `logic`) in the edition's slot-derived measured scope reaches the per-file floor of lines, functions and branches, and each coverage tier (the modules hfs.json `sides.be.coverageTiers` puts in it, the default tier the rest) reaches its lines and branches bar over its files as a whole; the numbers are knowledge/sonar-gate.yaml's (`overall.coverage`), never restated. A missing source record or unavailable metric is refused. The unit runner also enforces statement coverage. Reports list the measured scope and the source files outside it, including features, cli and webhooks. A root package's type module (`<name>.types.ts`, `<name>-types.ts`), which the scope leaves out with its workbench, public face, client and barrels, holds types only: one that emits code is refused. These are test and coverage obligations: judged only while the app's test and coverage gates run; an app that declares either off (PROJECT-LINT-4) is not judged and the run reports `off (declared: <reason>)`."
+    law: "An app check supplied with a coverage-from lcov report proves the coverage bar (owner 2026-11-25, BE-TEST-13): every tracked back-end logic file (a logic-role file or a file its slot declares in `logic`) in the slot-derived measured scope reaches the per-file floor of lines, functions and branches, and each coverage tier (the modules hfs.json `sides.be.coverageTiers` puts in it, the default tier the rest) reaches its lines and branches bar over its files as a whole; the numbers are knowledge/sonar-gate.yaml's (`overall.coverage`), never restated. A missing source record or unavailable metric is refused. The unit runner also enforces statement coverage. Reports list the measured scope and the source files outside it, including features, cli and webhooks. A root package's type module (`<name>.types.ts`, `<name>-types.ts`), which the scope leaves out with its workbench, public face, client and barrels, holds types only: one that emits code is refused. These are test and coverage obligations: judged only while the app's test and coverage gates run; an app that declares either off (PROJECT-LINT-4) is not judged and the run reports `off (declared: <reason>)`."
     kinds: [check]
     gates: [ci]
     failureCodes: ["HFS_COVERAGE_BELOW"]
@@ -3482,7 +3479,7 @@ rules:
       - packages/hfs/src/hfs-coverage-below.spec.mjs
     exemplifiedBy:
       - "packages/hfs/templates/be/tool-config/jest.config.js"
-      - "examples/lite-app/be/jest.config.js"
+      - "examples/app/be/jest.config.js"
       - packages/hfs/src/hfs-coverage-below.spec.mjs
     witness:
       - {path: packages/hfs/src/hfs-coverage-below.spec.mjs}
@@ -3505,7 +3502,7 @@ rules:
       - {path: packages/hfs/src/hfs-stacks-ingress.spec.mjs}
   - id: R276
     code: "STACKS_BACKING_UNDECLARED_STORE"
-    law: "An app runs no database but its own `db` service (the PostgreSQL image its managed `.starcistacks/images/db/Dockerfile` builds, with pgvector, which holds vectors too), and no other PostgreSQL or MongoDB image; it runs Redis or Qdrant only when `hfs.json` `sides.be.backing` declares it, as one minimal instance, and a client library of an undeclared backing service is refused (R212). That a declared Redis runs durably (one service, AOF on a named volume, no eviction) and that a sidecar keeps its own storage on a declared volume is held by review, not by a check. A queue job Redis loses inside the at most one second `everysec` leaves unwritten is not lost work: every job is born from a Postgres outbox row, and the relay marks that row sent only after Redis confirms the job is in its append-only file (WAITAOF) and still holds it, so a job Redis did not persist leaves its row waiting and the relay adds it again (examples/lite-app queue-relay.service.spec.ts and bullmq-queue-transport.client.spec.ts). A sidecar keeps its own SQLite on a named persistent volume declared by its component and mounted in the rendered model, and never uses the app's declared Redis, which serves the back-end app services only; a sidecar requiring another database, that Redis included, is not allowed."
+    law: "An app runs no database but its own `db` service (the PostgreSQL image its managed `.starcistacks/images/db/Dockerfile` builds, with pgvector, which holds vectors too), and no other PostgreSQL or MongoDB image; it runs Redis or Qdrant only when `hfs.json` `sides.be.backing` declares it, as one minimal instance, and a client library of an undeclared backing service is refused (R212). That a declared Redis runs durably (one service, AOF on a named volume, no eviction) and that a sidecar keeps its own storage on a declared volume is held by review, not by a check. A queue job Redis loses inside the at most one second `everysec` leaves unwritten is not lost work: every job is born from a Postgres outbox row, and the relay marks that row sent only after Redis confirms the job is in its append-only file (WAITAOF) and still holds it, so a job Redis did not persist leaves its row waiting and the relay adds it again (examples/app queue-relay.service.spec.ts and bullmq-queue-transport.client.spec.ts). A sidecar keeps its own SQLite on a named persistent volume declared by its component and mounted in the rendered model, and never uses the app's declared Redis, which serves the back-end app services only; a sidecar requiring another database, that Redis included, is not allowed."
     kinds: [check]
     gates: ["settle","land","ci"]
     failureCodes: ["STACKS_BACKING_UNDECLARED_STORE"]
@@ -3516,15 +3513,15 @@ rules:
     proves: [packages/hfs/src/hfs-stacks-backing.spec.mjs]
     exemplifiedBy:
       - "packages/hfs/templates/app/skeleton/.starcistacks"
-      - examples/lite-app/.starcistacks
+      - examples/app/.starcistacks
       - packages/hfs/src/hfs-stacks-backing.spec.mjs
-      - examples/lite-app/be/src/modules/platform/queue/queue-relay.service.spec.ts
-      - examples/lite-app/be/src/modules/platform/queue/bullmq-queue-transport.client.spec.ts
+      - examples/app/be/src/modules/platform/queue/queue-relay.service.spec.ts
+      - examples/app/be/src/modules/platform/queue/bullmq-queue-transport.client.spec.ts
     witness:
       - {path: packages/hfs/src/hfs-stacks-backing.spec.mjs}
   - id: R277
     code: "HFS_SECRET_PLAINTEXT_FILE"
-    law: "In every edition the only custody a tracked secret may take is a sops envelope at `.starcistacks/<env>/secrets/**.enc`. A tracked plaintext secret file is refused by being: `secrets.env` or `.secret(s).env` at any depth, a non-dot `*.env` or `*.env.<profile>` holding secret keys (deploy-side dotenv included), and a plaintext member of a `secrets/` directory; a sealed `.enc` outside the one sealed home is refused too (for it is already `HFS_LITE_SECRET_CUSTODY`). One more custody is allowed (owner:sealed-package-secrets): a business package may commit `packages/<pkg>/secrets/<name>.sops.yaml` only as a valid sops document, every leaf `ENC[...]`, a `sops` block with age recipients, and those recipients equal to the ones `packages/<pkg>/.sops.yaml` names for it; plaintext in that file is `HFS_PACKAGE_SECRET_NOT_SEALED`, a missing or different recipient set is `HFS_PACKAGE_SECRET_RECIPIENT`."
+    law: "The only custody a tracked secret may take is a sops envelope at `.starcistacks/<env>/secrets/**.enc`. A tracked plaintext secret file is refused by being: `secrets.env` or `.secret(s).env` at any depth, a non-dot `*.env` or `*.env.<profile>` holding secret keys (deploy-side dotenv included), and a plaintext member of a `secrets/` directory; a sealed `.enc` outside the one sealed home is refused too (for it is already `HFS_SECRET_CUSTODY`). One more custody is allowed (owner:sealed-package-secrets): a business package may commit `packages/<pkg>/secrets/<name>.sops.yaml` only as a valid sops document, every leaf `ENC[...]`, a `sops` block with age recipients, and those recipients equal to the ones `packages/<pkg>/.sops.yaml` names for it; plaintext in that file is `HFS_PACKAGE_SECRET_NOT_SEALED`, a missing or different recipient set is `HFS_PACKAGE_SECRET_RECIPIENT`."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_SECRET_PLAINTEXT_FILE", "HFS_PACKAGE_SECRET_NOT_SEALED", "HFS_PACKAGE_SECRET_RECIPIENT"]
@@ -3755,7 +3752,7 @@ rules:
       - {path: packages/eslint/be/function-budget.spec.mjs, codes: [HFS_FUNCTION_BUDGET]}
       - {path: packages/eslint/fe/function-budget.spec.mjs, codes: [HFS_FUNCTION_BUDGET]}
       - packages/hfs/templates/be/patterns/api/graphql.resolver.ts.tpl
-      - examples/lite-app/be/src/features/api/bookings/application/create-booking.handler.ts
+      - examples/app/be/src/features/api/bookings/application/create-booking.handler.ts
     proves:
       - {path: packages/eslint/be/function-budget.spec.mjs, codes: [HFS_FUNCTION_BUDGET]}
       - {path: packages/eslint/fe/function-budget.spec.mjs, codes: [HFS_FUNCTION_BUDGET]}
@@ -3776,7 +3773,7 @@ rules:
       - {path: packages/hfs/src/hfs-feature-files.spec.mjs, codes: [HFS_FEATURE_FILE_BUDGET]}
     exemplifiedBy:
       - packages/hfs/templates/be/patterns/api
-      - examples/lite-app/be/src/features/api/bookings
+      - examples/app/be/src/features/api/bookings
       - {path: packages/hfs/src/hfs-feature-files.spec.mjs, codes: [HFS_FEATURE_FILE_BUDGET]}
     witness:
       - {path: packages/hfs/src/hfs-feature-files.spec.mjs, codes: [HFS_FEATURE_FILE_BUDGET]}
@@ -3795,7 +3792,7 @@ rules:
     exemplifiedBy:
       - packages/hfs/templates/app/ci-workflows/github/workflows/stack-deploy.yml
       - packages/hfs/templates/app/ci-workflows/github/workflows/ci.yml
-      - examples/lite-app/.github/workflows/stack-deploy.yml
+      - examples/app/.github/workflows/stack-deploy.yml
   - id: R294
     code: "STACKS_DEPLOY_CONFIG_INVALID"
     law: "In every app, every docker-swarm environment of .starcistacks/application-stacks.yaml that declares environments.<env>.deploy declares a coherent block: it is judged by the same normalizeDeploy the `starci app stack` verbs use, against the real tree. Unknown fields are refused, names, keys, volumes, hosts, URLs and commands match their patterns, the config and public environment files exist below .starcistacks/<env>/, every service names a service of the first stack source, every sealed member has a secrets/<member>.enc file (a grant source declared required: false whose member is not sealed yet is left out of the render and reported as the warning STACKS_SEALED_MEMBER_PENDING), verify entries and configs are well formed with unique config names, every postDeploy entry names a task declared under deploy.tasks, and the backup helper image is pinned by a real sha256 digest (no placeholder). Each problem is one finding at environments.<env>.<field>; an environment without a deploy block is not a finding. A k3s environment (`runtime: k3s` with `deploy.kind: k3s`, docs/edition: contexts/project/edition.md \"Deploy targets\") is judged by the same normalizeDeploy: it declares `deploy.k3s` (namespace, a chart path whose Chart.yaml exists, value files below infra/k3s/ that exist, optional release, timeoutSeconds, kubeconfig, sudo and Secrets made from sealed members) and `deploy.remote`, and none of the Swarm-only fields; runtime and deploy.kind must agree (STACKS_K3S_KIND_MISMATCH). The top-level `images.registry` (host, namespace, visibility, pushSecret and pullSecret names, mirrorGhcr; absent means ghcr.io) is judged by normalizeImagesRegistry: a registry other than ghcr.io declares a namespace and the push secret names, and ghcr.io takes no namespace (STACKS_IMAGES_REGISTRY_INVALID)."
@@ -3827,10 +3824,10 @@ rules:
     docs:
       - docs/microservices.md#r295
     exemplifiedBy:
-      - examples/lite-app/be/src/features/api/bookings/bookings.module-definition.ts
+      - examples/app/be/src/features/api/bookings/bookings.module-definition.ts
       - packages/hfs/templates/be/patterns/api/feature.module-definition.ts.tpl
       - packages/hfs/templates/be/patterns/api/graphql.module-definition.ts.tpl
-      - examples/lite-app/be/src/features/api/bookings/transport/graphql/bookings-graphql.module-definition.ts
+      - examples/app/be/src/features/api/bookings/transport/graphql/bookings-graphql.module-definition.ts
       - packages/eslint/be/module-shape.spec.mjs
     proves:
       - {path: packages/eslint/be/module-shape.spec.mjs, codes: [BE_MODULE_DEFINITION_MISSING]}
@@ -3847,7 +3844,7 @@ rules:
     docs:
       - docs/application-stacks.md#r296
     exemplifiedBy:
-      - examples/lite-app/.starcistacks/application-stacks.yaml
+      - examples/app/.starcistacks/application-stacks.yaml
       - packages/hfs/templates/app/skeleton/.starcistacks/application-stacks.yaml
       - {path: packages/hfs/src/ci-custody.spec.mjs, codes: [CI_SECRET_SEALED]}
     proves:
@@ -3865,7 +3862,7 @@ rules:
     docs:
       - docs/application-stacks.md#r297
     exemplifiedBy:
-      - examples/lite-app/.starcistacks/application-stacks.yaml
+      - examples/app/.starcistacks/application-stacks.yaml
       - packages/hfs/templates/app/skeleton/.starcistacks/application-stacks.yaml
       - {path: packages/hfs/src/ci-custody.spec.mjs, codes: [APP_SECRET_IN_CI]}
     proves:
@@ -3883,7 +3880,7 @@ rules:
     docs:
       - docs/application-stacks.md#r298
     exemplifiedBy:
-      - examples/lite-app/.starcistacks/application-stacks.yaml
+      - examples/app/.starcistacks/application-stacks.yaml
       - packages/hfs/templates/app/skeleton/.starcistacks/application-stacks.yaml
       - {path: packages/hfs/src/ci-custody.spec.mjs, codes: [CI_DECLARATION_DRIFT]}
     proves:
@@ -3892,7 +3889,7 @@ rules:
       - {path: packages/hfs/src/ci-custody.spec.mjs, codes: [CI_DECLARATION_DRIFT]}
   - id: R299
     code: "HFS_WORKFLOW_CONTEXT"
-    law: "GitHub Actions expressions use only contexts available at their workflow key. Job env cannot read runner, job, steps or env; runner-local data paths belong to step env or shell RUNNER_TEMP. Every tracked workflow is checked in both app editions."
+    law: "GitHub Actions expressions use only contexts available at their workflow key. Job env cannot read runner, job, steps or env; runner-local data paths belong to step env or shell RUNNER_TEMP. Every tracked workflow is checked."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_WORKFLOW_CONTEXT"]
@@ -3990,7 +3987,7 @@ rules:
     proves:
       - {path: packages/eslint/be/boundary-schema.spec.mjs, codes: [BE_SCHEMA_PLACE]}
     exemplifiedBy:
-      - examples/lite-app/be/src/modules/domain/calendar-inbox/calendar-delivery.schema.ts
+      - examples/app/be/src/modules/domain/calendar-inbox/calendar-delivery.schema.ts
       - {path: packages/eslint/be/boundary-schema.spec.mjs, codes: [BE_SCHEMA_PLACE]}
     witness:
       - {path: packages/eslint/be/boundary-schema.spec.mjs, codes: [BE_SCHEMA_PLACE]}
@@ -4007,7 +4004,7 @@ rules:
     proves:
       - {path: packages/eslint/be/boundary-schema.spec.mjs, codes: [BE_SCHEMA_BOUNDED]}
     exemplifiedBy:
-      - examples/lite-app/be/src/modules/domain/calendar-inbox/calendar-delivery.schema.ts
+      - examples/app/be/src/modules/domain/calendar-inbox/calendar-delivery.schema.ts
       - {path: packages/eslint/be/boundary-schema.spec.mjs, codes: [BE_SCHEMA_BOUNDED]}
     witness:
       - {path: packages/eslint/be/boundary-schema.spec.mjs, codes: [BE_SCHEMA_BOUNDED]}
@@ -4047,7 +4044,7 @@ rules:
       - {path: packages/hfs/src/hfs-text-integrity.spec.mjs, codes: [HFS_TEXT_CORRUPT]}
   - id: R312
     code: "BE_UPLOAD_BUFFERED"
-    law: "Browser uploads use direct presigned storage requests through the ObjectStorage port of integrations/object-storage, in both editions: one presigned PUT whose signature covers the exact Content-Type and Content-Length, then a head call that compares the stored object with the declaration and deletes a mismatch. Nest UploadedFile/UploadedFiles decorators, Multer upload interceptors and MulterModule, and imports of multer, express-fileupload, graphql-upload, graphql-upload-minimal, @fastify/multipart, fastify-multipart, busboy, formidable, multiparty and connect-multiparty are refused. Signing metadata supplies no byte-stream REST evidence; an actual byte-stream response remains a permitted reason under R278."
+    law: "Browser uploads use direct presigned storage requests through the ObjectStorage port of integrations/object-storage: one presigned PUT whose signature covers the exact Content-Type and Content-Length, then a head call that compares the stored object with the declaration and deletes a mismatch. Nest UploadedFile/UploadedFiles decorators, Multer upload interceptors and MulterModule, and imports of multer, express-fileupload, graphql-upload, graphql-upload-minimal, @fastify/multipart, fastify-multipart, busboy, formidable, multiparty and connect-multiparty are refused. Signing metadata supplies no byte-stream REST evidence; an actual byte-stream response remains a permitted reason under R278."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["BE_UPLOAD_BUFFERED"]
@@ -4058,11 +4055,11 @@ rules:
     proves:
       - {path: packages/eslint/be/uploads.spec.mjs, codes: [BE_UPLOAD_BUFFERED]}
     exemplifiedBy:
-      - examples/lite-app/be/src/features/api/attachments/transport/graphql/mint-attachment-upload.resolver.ts
+      - examples/app/be/src/features/api/attachments/transport/graphql/mint-attachment-upload.resolver.ts
       - {path: packages/eslint/be/uploads.spec.mjs, codes: [BE_UPLOAD_BUFFERED]}
     witness:
       - {path: packages/eslint/be/uploads.spec.mjs, codes: [BE_UPLOAD_BUFFERED]}
-    templateNa: "A storage grant is declared per integration; the canon scaffolds none, and the presigned-upload examples of both editions are the reference."
+    templateNa: "A storage grant is declared per integration; the canon scaffolds none, and the presigned-upload example app is the reference."
   - id: R313
     code: "FE_APP_SHELL_FRAME"
     law: "FE-APP-SHELL-1 gives the selected Grammar shell ownership of the fixed application frame, navbar, subnav and sidebar, with independent navigation and content scroll; StarCi requires WorkspaceShell viewport=fixed with navigation resolving visibility to wide and navigationDrawer or a compactHeader containing a left Drawer with Sidebar presentation=drawer; application layout does not recreate this frame."
@@ -4077,7 +4074,7 @@ rules:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_APP_SHELL_FRAME]}
     exemplifiedBy:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_APP_SHELL_FRAME]}
-      - examples/lite-app/fe/apps/web/src/features/layouts/WorkspaceLayout/component.tsx
+      - examples/app/fe/apps/web/src/features/layouts/WorkspaceLayout/component.tsx
     witness:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_APP_SHELL_FRAME]}
     templateNa: "The app composes its shell from product destinations and identity; the example shells provide the reference."
@@ -4096,7 +4093,7 @@ rules:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_NAVBAR_CONTROL_SIZE]}
     exemplifiedBy:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_NAVBAR_CONTROL_SIZE]}
-      - examples/lite-app/fe/apps/web/src/components/branches/Navbar/component.tsx
+      - examples/app/fe/apps/web/src/components/branches/Navbar/component.tsx
     witness:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_NAVBAR_CONTROL_SIZE]}
     templateNa: "The app composes its shell from product destinations and identity; the example shells provide the reference."
@@ -4114,7 +4111,7 @@ rules:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_NAVBAR_CLUSTER]}
     exemplifiedBy:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_NAVBAR_CLUSTER]}
-      - examples/lite-app/fe/apps/web/src/components/branches/Navbar/component.tsx
+      - examples/app/fe/apps/web/src/components/branches/Navbar/component.tsx
     witness:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_NAVBAR_CLUSTER]}
     templateNa: "The app composes its shell from product destinations and identity; the example shells provide the reference."
@@ -4132,7 +4129,7 @@ rules:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_APP_SHELL_BOTTOM_TABS]}
     exemplifiedBy:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_APP_SHELL_BOTTOM_TABS]}
-      - examples/lite-app/fe/apps/web/src/features/layouts/WorkspaceLayout/component.tsx
+      - examples/app/fe/apps/web/src/features/layouts/WorkspaceLayout/component.tsx
     witness:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_APP_SHELL_BOTTOM_TABS]}
     templateNa: "The app composes its shell from product destinations and identity; the example shells provide the reference."
@@ -4150,7 +4147,7 @@ rules:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_NAVBAR_CREATE]}
     exemplifiedBy:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_NAVBAR_CREATE]}
-      - examples/lite-app/fe/apps/web/src/components/branches/Navbar/component.tsx
+      - examples/app/fe/apps/web/src/components/branches/Navbar/component.tsx
     witness:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_NAVBAR_CREATE]}
     templateNa: "The app composes its shell from product destinations and identity; the example shells provide the reference."
@@ -4317,7 +4314,7 @@ rules:
 
   - id: R328
     code: "BE_AUTH_PASSPORT_OWNER"
-    law: "The identity libraries (@nestjs/passport, passport, passport-google-oauth20, passport-local, passport-oauth2, @nestjs/jwt, jose and bcryptjs) are the dependencies of @starci/auth, the one sign-in package of both editions, and are imported by no app file; @starci/auth and @starci/auth/server are imported only by integrations/passport (lite), @starci/auth/oidc only by integrations/keycloak (full, which also composes the issuer presets, the GitHub Actions CI attestation among them), and @starci/auth/contracts and @starci/auth/testing only by those two glues. bcrypt and every Supabase client are owned nowhere."
+    law: "The identity libraries (@nestjs/passport, passport, passport-google-oauth20, passport-local, passport-oauth2, @nestjs/jwt, jose and bcryptjs) are the dependencies of @starci/auth, the one sign-in package, and are imported by no app file; @starci/auth and @starci/auth/server are imported only by integrations/passport, @starci/auth/oidc only by the integration that composes the issuer presets (the GitHub Actions CI attestation among them), and @starci/auth/contracts and @starci/auth/testing only by those glues. bcrypt and every Supabase client are owned nowhere."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["BE_AUTH_PASSPORT_OWNER"]
@@ -4383,20 +4380,20 @@ rules:
       - {path: packages/eslint-canon-be/src/object-storage-package.spec.ts, codes: [BE_STORAGE_OWNER]}
 
   - id: R332
-    code: "LITE_DB_MIGRATION"
+    code: "DB_MIGRATION_PATH"
     law: "An app's schema lives only in db/: every schema change is one db/migrations/<ts14>_<kebab>.sql (archive db/migrations/archive/, the managed db/bootstrap.sql) applied by starci app db migrate, every other SQL file under db/ is refused, and the tree holds no supabase/ folder and no SQL file outside db/ but the sql/ entries of its seed levels (R375)."
     kinds: [check]
     gates: [settle, land, ci]
-    failureCodes: ["LITE_DB_MIGRATION"]
+    failureCodes: ["DB_MIGRATION_PATH"]
     enforcers:
-      - {kind: hfs, id: lite-db-path, at: scripts/hfs/rules/database.mjs}
+      - {kind: hfs, id: db-path, at: scripts/hfs/rules/database.mjs}
     docs: [contexts/code/be/persistence.md]
     proves:
       - packages/hfs/src/db-migration-shape.spec.mjs
     exemplifiedBy:
       - packages/hfs/templates/app/skeleton/db/migrations/__timestamp___baseline.sql
     witness:
-      - {path: packages/hfs/src/db-migration-shape.spec.mjs, codes: [LITE_DB_MIGRATION]}
+      - {path: packages/hfs/src/db-migration-shape.spec.mjs, codes: [DB_MIGRATION_PATH]}
 
   - id: R333
     code: "BE_ENTITY_SCHEMA_DRIFT"
@@ -4418,7 +4415,7 @@ rules:
 
   - id: R334
     code: "BE_PERSISTENCE_NO_RAW_SQL"
-    law: "Lite TypeScript holds no SQL text, outside the test world. A table is read and written through its TypeORM entity on an EntityManager (domain code the injected one; specs, builders, fixtures and the test world the world's `world.db.<connection>`): find, save, update, delete, upsert, a pessimistic `lock` option, `createQueryBuilder(Entity, \"alias\")` with named parameters; never a table-name builder or a Repository. Every table a migration creates has an entity. Anything else is a database function, called through `callDbFunction` of `platform/database/database.client.ts`, which names only a function that `ruleParams.be.dbFunctions` or hfs.json `sides.be.dbFunctions` lists with a reason: a function of a migration, schema-qualified (`public.job_claim`); an extension function, schema-qualified; a pg built-in of the canon's list, bare (`pg_notify`, called in pg_catalog). `database.client.ts` alone composes SQL text (the call statement and LISTEN), from parts its validator checked; `advisoryXactLock` and `notify` are `callDbFunction` calls of built-ins there. The only other `.query(` outside the world is the pass-through of a file that `ruleParams.be.sqlPassThrough` or hfs.json `sides.be.sqlPassThrough` lists with a reason, whose text is not the app's own (the tracked seed, a customer data-source read, an outside session's setup), with a plain string first argument, never a template or a `+`. The test world `src/tests/world` may hold raw SQL, as `sql`-tagged text with numbered `$n` parameters (and `<name>.sql.ts` files), only for what neither an entity nor a listed function expresses: a privilege or row-level-security probe, catalog, cron or trigger introspection, a pgmq queue table, a lock or failure probe; in the world too plain CRUD on an application table goes through its entity, an application function through `callDbFunction`, and seeded rows come from builders (R98). No `sql` template, `*.sql.ts`, `sql`/`ident` import or other `.query(` exists anywhere else."
+    law: "TypeScript holds no SQL text, outside the test world. A table is read and written through its TypeORM entity on an EntityManager (domain code the injected one; specs, builders, fixtures and the test world the world's `world.db.<connection>`): find, save, update, delete, upsert, a pessimistic `lock` option, `createQueryBuilder(Entity, \"alias\")` with named parameters; never a table-name builder or a Repository. Every table a migration creates has an entity. Anything else is a database function, called through `callDbFunction` of `platform/database/database.client.ts`, which names only a function that `ruleParams.be.dbFunctions` or hfs.json `sides.be.dbFunctions` lists with a reason: a function of a migration, schema-qualified (`public.job_claim`); an extension function, schema-qualified; a pg built-in of the canon's list, bare (`pg_notify`, called in pg_catalog). `database.client.ts` alone composes SQL text (the call statement and LISTEN), from parts its validator checked; `advisoryXactLock` and `notify` are `callDbFunction` calls of built-ins there. The only other `.query(` outside the world is the pass-through of a file that `ruleParams.be.sqlPassThrough` or hfs.json `sides.be.sqlPassThrough` lists with a reason, whose text is not the app's own (the tracked seed, a customer data-source read, an outside session's setup), with a plain string first argument, never a template or a `+`. The test world `src/tests/world` may hold raw SQL, as `sql`-tagged text with numbered `$n` parameters (and `<name>.sql.ts` files), only for what neither an entity nor a listed function expresses: a privilege or row-level-security probe, catalog, cron or trigger introspection, a pgmq queue table, a lock or failure probe; in the world too plain CRUD on an application table goes through its entity, an application function through `callDbFunction`, and seeded rows come from builders (R98). No `sql` template, `*.sql.ts`, `sql`/`ident` import or other `.query(` exists anywhere else."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["BE_PERSISTENCE_NO_RAW_SQL"]
@@ -4450,22 +4447,22 @@ rules:
       - {path: packages/eslint-canon-be/src/jobs-scheduler.spec.ts, codes: [BE_JOBS_SCHEDULER_OWNER]}
 
   - id: R336
-    code: "BE_EVENT_BUS_LITE_SHAPE"
+    code: "BE_EVENT_BUS_SHAPE"
     law: "On the event bus (pgmq, delivery at least once and unordered), every event payload type declares dedupeKey, the business key a consumer inbox claims as (consumer, dedupeKey), and a reactor subscribes with a *_TOPIC_QUEUE constant imported from platform/event-bus and literal options, so every subscription is static data. The payload type is a literal, EventPayload, or an interface or type alias of the event file that declares dedupeKey or extends EventPayload."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
-    failureCodes: ["BE_EVENT_BUS_LITE_SHAPE"]
+    failureCodes: ["BE_EVENT_BUS_SHAPE"]
     enforcers:
       - {kind: eslint-be, id: event-dedupe-key}
       - {kind: eslint-be, id: event-subscription-static}
     docs: [contexts/code/be/event-bus.md]
     proves:
-      - packages/eslint-canon-be/src/event-bus-lite.spec.ts
+      - packages/eslint-canon-be/src/event-bus-shape.spec.ts
     exemplifiedBy:
       - packages/hfs/templates/be/inbox/delivery-recorded.event.ts.tpl
-      - {path: packages/eslint-canon-be/src/event-bus-lite.spec.ts, codes: [BE_EVENT_BUS_LITE_SHAPE]}
+      - {path: packages/eslint-canon-be/src/event-bus-shape.spec.ts, codes: [BE_EVENT_BUS_SHAPE]}
     witness:
-      - {path: packages/eslint-canon-be/src/event-bus-lite.spec.ts, codes: [BE_EVENT_BUS_LITE_SHAPE]}
+      - {path: packages/eslint-canon-be/src/event-bus-shape.spec.ts, codes: [BE_EVENT_BUS_SHAPE]}
   - id: R338
     code: "FE_GENERATED_ART_OUTSIDE_FRAME"
     law: "Generated art, a .webp or .png under the public /images/ tree, renders only through Grammar's Mascot (the character size scale sm, md, lg, hero) or inside a MediaFrame; a bare Image, img or other src-taking element drawing it takes whatever box its page gives, so the same art comes out at a different size on every screen."
@@ -5320,7 +5317,7 @@ rules:
       - {path: packages/hfs/src/data-copies.spec.mjs}
   - id: R401
     code: "BE_DI_RING"
-    law: "No Nest provider of a back-end app reaches itself through its construction edges: a constructor parameter (`@Inject` included), an `@Inject` property, a `useFactory` `inject` entry and the target of a `useExisting` alias, an `@Optional` one counting when it resolves and a `forwardRef` one never (Nest defers it; R85 refuses forwardRef). The boot proof (R272) registers the real AppModule with Nest's own scanner before it compiles, resolves each edge with Nest's lookup, and refuses every elementary ring of two or more providers as BE_DI_RING, naming each provider with its module and source file and the edge that reaches the next; it then skips the compile, on which Nest refuses a ring of two and waits forever on a longer one. It runs wherever the boot proof runs: `starci app check` (the wiring step) and `starci app check --gate wiring` in the fast job of the app CI. Full proves boot through its e2e world, whose boot hangs on a ring."
+    law: "No Nest provider of a back-end app reaches itself through its construction edges: a constructor parameter (`@Inject` included), an `@Inject` property, a `useFactory` `inject` entry and the target of a `useExisting` alias, an `@Optional` one counting when it resolves and a `forwardRef` one never (Nest defers it; R85 refuses forwardRef). The boot proof (R272) registers the real AppModule with Nest's own scanner before it compiles, resolves each edge with Nest's lookup, and refuses every elementary ring of two or more providers as BE_DI_RING, naming each provider with its module and source file and the edge that reaches the next; it then skips the compile, on which Nest refuses a ring of two and waits forever on a longer one. It runs wherever the boot proof runs: `starci app check` (the wiring step) and `starci app check --gate wiring` in the fast job of the app CI."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["BE_DI_RING"]
@@ -5540,7 +5537,7 @@ rules:
       - {kind: hfs, id: nivoos-package-check, at: cache/nivoos-package-check.mjs}
     templateNa: "A new app declares no nivoos package; the rule guards the declaration, the tree and the package check once it does."
     docs:
-      - contexts/project/business-repo.md#project-business-1-a-business-is-one-repository-a-lite-app-its-nivoos-package-and-its-seed-standard
+      - contexts/project/business-repo.md#project-business-1-a-business-is-one-repository-an-app-its-nivoos-package-and-its-seed-standard
     proves:
       - packages/hfs/src/nivoos-package.spec.mjs
     witness:
@@ -5569,7 +5566,7 @@ rules:
     failureCodes: ["HFS_STATICS_FILE_KIND", "HFS_STATICS_KEY", "HFS_STATICS_FILE_SIZE"]
     enforcers:
       - {kind: hfs, id: statics-shape, at: runtime/scripts/hfs/rules/statics-shape.mjs}
-    templateNa: "A new app starts with an empty statics/ and, in lite, the storage service of the starter; the rule judges what an app adds."
+    templateNa: "A new app starts with an empty statics/ and the storage service of the starter; the rule judges what an app adds."
     docs:
       - contexts/project/statics.md#project-statics-1-the-statics-folder
     proves:
@@ -5584,7 +5581,7 @@ rules:
     failureCodes: ["HFS_STATIC_ASSET_OUTSIDE_STATICS"]
     enforcers:
       - {kind: hfs, id: statics-outside, at: runtime/scripts/hfs/rules/statics-outside.mjs}
-    templateNa: "A new app starts with an empty statics/ and, in lite, the storage service of the starter; the rule judges what an app adds."
+    templateNa: "A new app starts with an empty statics/ and the storage service of the starter; the rule judges what an app adds."
     docs:
       - contexts/project/statics.md#project-statics-3-media-lives-in-statics-never-beside-the-code
     proves:
@@ -5599,7 +5596,7 @@ rules:
     failureCodes: ["STACK_STORAGE_MISSING", "STACK_STORAGE_IMAGE_SHAPE"]
     enforcers:
       - {kind: hfs, id: storage-image, at: runtime/scripts/hfs/rules/storage-image.mjs}
-    templateNa: "A new app starts with an empty statics/ and, in lite, the storage service of the starter; the rule judges what an app adds."
+    templateNa: "A new app starts with an empty statics/ and the storage service of the starter; the rule judges what an app adds."
     docs:
       - contexts/project/statics.md#project-statics-2-the-storage-image-and-its-condition
     proves:

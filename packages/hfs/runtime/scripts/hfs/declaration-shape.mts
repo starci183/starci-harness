@@ -191,7 +191,7 @@ function depsBlockProblems(deps: Parsed): string[] {
   return bad;
 }
 
-const DECLARATION_KEYS = new Set(['hfs', 'kind', 'project', 'edition', 'db', DATABASES_KEY, 'sides', 'browser', 'observe', 'publishes', 'deps', DOCS_KEY]);
+const DECLARATION_KEYS = new Set(['hfs', 'kind', 'project', 'db', DATABASES_KEY, 'sides', 'browser', 'observe', 'publishes', 'deps', DOCS_KEY]);
 const RUNTIME_DECLARATION_KEYS = new Set(['hfs', 'kind', 'project']);
 
 function productDeclarationProblems(declaration: Parsed, profiles: Parsed): string[] {

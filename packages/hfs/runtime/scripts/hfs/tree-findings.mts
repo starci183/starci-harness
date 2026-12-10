@@ -1,5 +1,5 @@
 import { gitIgnoredPaths, readTree, treeFacts, untrackedEntries } from './tree.mjs';
-import { liteStarciworkTreeFindings } from './path-findings.mjs';
+import { starciworkTreeFindings } from './path-findings.mjs';
 import type { PathFinding } from './path-findings.mjs';
 import type { Resolver } from './slots.mjs';
 
@@ -8,7 +8,7 @@ const CHECK_CACHE_DIR = '.starcistacks/cache';
 /** The tree findings of R03: empty directories, ghost siblings, untracked entries outside an ignored slot. */
 export function treeFindings({ repoRoot, resolver, tracked = [], reportedUntracked = new Set() }: { repoRoot: string; resolver: Resolver; tracked?: string[]; reportedUntracked?: Set<string> }): PathFinding[] {
   const inIgnoredSlot = (rel: string): boolean => resolver.classifyPath(`${rel}/.probe`).tracking === 'ignored';
-  const findings = liteStarciworkTreeFindings(repoRoot, resolver, tracked);
+  const findings = starciworkTreeFindings(repoRoot, resolver, tracked);
   const walked = treeFacts(readTree(repoRoot, { isIgnored: inIgnoredSlot }));
   // a directory git ignores (the Sonar scanner's .scannerwork, an editor's cache) is a tool's, not a leftover of the repository
   const gitIgnored = gitIgnoredPaths(repoRoot, [...walked.empty.map((fact) => fact.path), ...walked.ghosts.map((fact) => fact.path)]);

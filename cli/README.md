@@ -24,17 +24,16 @@ refuses the writes (`sync --execute`, `check --fix`) with exit 2 unless `STARCI_
 ```text
 src/
   main.ts                 builds the commander program for the tree of the working directory; prints the envelope
-  registry.ts             every verb, core first, then each edition; which verbs a tree offers
+  registry.ts             every verb, core first; which verbs a tree offers
   shared/                 verb, errors, output, tree, exec, git, role, secrets, workspace
   harness/                ledger and host store, contracts, tasks, settle, router, workflow graph, seats, liveness, uat, settings, secret loader
-  core/<group>/<verb>.ts  verbs of both editions (the harness verbs among them)
-  lite/<group>/<verb>.ts  verbs of lite apps
+  core/<group>/<verb>.ts  the verbs (the harness verbs among them)
 ```
 
 ## The verb standard
 
 - **One definition.** A verb is one `defineVerb({...})` in its own file, listed in `registry.ts`: path, summary,
-  editions, effect (`read`, `local-write`, `host`, `remote`, `publish`), roles, json schema, typed flags and the
+  effect (`read`, `local-write`, `host`, `remote`, `publish`), roles, json schema, typed flags and the
   handler. Help (`starci <verb> --help`) and `starci explain` are generated from it, every flag with its help line; no
   YAML or table restates it.
 - **One flag dictionary.** A meaning has one spelling in every verb of both layers, the harness verbs and the app verbs
@@ -69,8 +68,8 @@ src/
   `stack prune` (Swarm objects) and `stack retire` (old compose projects); `stack standby` (a Swarm stack quiet, routes off, resumed by `stack resume`) and `stack down` (a dev environment); `stack volume copy` (one volume into another, for a rename: PROJECT-STACKS-18) and `stack backup` (encrypted archives); the stop verbs at five granularities (`task
   cancel`, `seat stop`, `supervisor reject`, `workflow stop`, `project park`); `secret migrate`, `recipients` and `server-key`
   (three recipient jobs); `doctor`, `host status` and `supervisor status` (three liveness views).
-- **Which verbs a tree sees.** `locateTree` reads the nearest `hfs.json`. A lite or full app sees the verbs of its
-  edition (core verbs serve both); the runtime and a folder outside any StarCi tree see every verb.
+- **Which verbs a tree sees.** `locateTree` reads the nearest `hfs.json`. An app sees every verb but the
+  runtime's own; the runtime and a folder outside any StarCi tree see every verb.
 - **Output.** With `--json` every verb prints one envelope, `{schema, ok, data}`, or
   `{schema: "starci/refusal@1", ok: false, code, message}`. Exit 0 is done, 1 is refused, red or drift (nothing moved),
   2 is bad usage (an unknown verb or flag included), 3 an effect not armed (a database mutation without its approval). A
@@ -814,7 +813,7 @@ project's Work-root repository, or any other checkout; a `@starci` package fix s
 whose contract is the brief on the label's op (default `code`; with no `--allow`, its one report file) plus its checks
 (`workerContract`): each `--check` preset of ops/checks.yaml, its arguments taken from the `--input` of the same name (a
 name no preset has is refused `CONTRACT_UNKNOWN_PRESET`), and for a package fix of a label that needs a behavioural check
-the `package-specs` check of its package, with `side=package` and `edition=harness` filled where the op declares them, so
+the `package-specs` check of its package, with `side=package` filled where the op declares it, so
 it reads the package contexts of ops/ops/code.md; a harness fix (`--input side=harness`) reads CONTRIBUTING.md, the
 branch tier and the generated section index of this file (`contexts/harness/cli-sections.md`, `contexts anatomy` keeps it
 fresh), never this whole file, and opens the sections it needs with `contexts anchor`; a contract still unfit is refused `CONTRACT_UNFIT`
@@ -942,8 +941,8 @@ for one key, one `KEY=value` line per key for several), sealing every key in one
 `secretKeys`: every `app` verb (`runHfs`) and `harness/custody.ts` hand @starci/hfs the loader's reader of it
 (`hostAgeIdentity`), read only when neither the environment nor the app's own `.claude/secret.env` selects an identity. It looks in
 this CLI's own secret.env, then in the harness home's (`harnessHomeOf` of the verb's directory: the nearest ancestor that is a
-harness checkout or whose `.claude` is one), so a CLI an app installs, which carries no secret.env, still finds the host's key. Full and lite apps keep the same custody (`.starcistacks/<env>/secrets/<member>.enc.yaml`
-under the app's `.sops.yaml`), so the verb serves both. Another shared key is one line in `secretKeys`, its entry in
+harness checkout or whose `.claude` is one), so a CLI an app installs, which carries no secret.env, still finds the host's key. An app keeps its custody in `.starcistacks/<env>/secrets/<member>.enc.yaml`
+under the app's `.sops.yaml`. Another shared key is one line in `secretKeys`, its entry in
 secret.env.example and one `set --from-host` per app.
 
 ### The owner's Telegram channel

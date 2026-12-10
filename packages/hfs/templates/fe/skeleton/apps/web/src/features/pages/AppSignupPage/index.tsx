@@ -10,7 +10,7 @@ export const appSignupMetadata = async (): Promise<Metadata> => {
     return { title: t("title") }
 }
 
-/** The signup door of the lite sign-in, drawn as one Grammar Page (R325). */
+/** The signup door of the sign-in, drawn as one Grammar Page (R325). */
 export const AppSignupPage = async (_props: Record<string, never>): Promise<ReactElement> => {
     const t = await getTranslations("app.emailAuth.signup")
     return (

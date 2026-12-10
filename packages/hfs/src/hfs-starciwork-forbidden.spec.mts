@@ -1,4 +1,4 @@
-// proves: HFS_STARCIWORK_LITE_FORBIDDEN
+// proves: HFS_STARCIWORK_FORBIDDEN
 // Neither edition admits per-feature Work documents; lite refuses them by its boundary, full judges no Work path by it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,7 +10,7 @@ import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { withoutGitLocalEnv } from '../runtime/scripts/lib/git.mjs';
 
 for (const edition of ['lite'] as const) {
-  test(`HFS_STARCIWORK_LITE_FORBIDDEN (${edition}): judge tracked and local Work leftovers`, (t) => {
+  test(`HFS_STARCIWORK_FORBIDDEN (${edition}): judge tracked and local Work leftovers`, (t) => {
     const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-work-boundary-'));
     t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
     execFileSync('git', ['-C', repoRoot, 'init', '-q'], { env: withoutGitLocalEnv(process.env), stdio: 'ignore' });
@@ -27,15 +27,15 @@ for (const edition of ['lite'] as const) {
       fs.writeFileSync(path.join(repoRoot, file), file.endsWith('.yaml') ? '{}\n' : '');
     }
     const findings = (files: string[], tree = false) => checkRepo({ repoRoot, declaration, files, tree }).findings
-      .filter((finding) => finding.code === 'HFS_STARCIWORK_LITE_FORBIDDEN');
+      .filter((finding) => finding.code === 'HFS_STARCIWORK_FORBIDDEN');
     const tracked = findings([...allowed, feature]);
     if (edition === 'lite') {
       assert.deepEqual(tracked.map(({ code, path: file, level }) => ({ code, file, level })), [{
-        code: 'HFS_STARCIWORK_LITE_FORBIDDEN', file: feature, level: 'error',
+        code: 'HFS_STARCIWORK_FORBIDDEN', file: feature, level: 'error',
       }]);
       const untracked = findings(allowed, true);
       assert.deepEqual(untracked.map(({ code, path: file }) => ({ code, file })), [{
-        code: 'HFS_STARCIWORK_LITE_FORBIDDEN', file: '.starciwork/features',
+        code: 'HFS_STARCIWORK_FORBIDDEN', file: '.starciwork/features',
       }], 'removing a leftover from the index must not hide the local forbidden tree');
     } else assert.deepEqual(tracked, [], 'the lite boundary does not judge a full app');
 

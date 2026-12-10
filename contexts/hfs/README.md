@@ -9,7 +9,7 @@ import which, and which rules judge it. It is data a machine reads; the reasons 
 | [slots.yaml](slots.yaml) | the slot manifest: editions, sides, app and trigger kinds, the tier matrix, rule parameters and every slot | the app CLI checks, the canon lint factories, the architecture machine, templates; an agent through `starci app slot` |
 | [rules.yaml](rules.yaml) | the rule catalog: id, finding code, the law in one sentence, failure codes, enforcers | gates and lint (by code), an agent resolving a cited `R<n>` |
 
-An app declares itself in `hfs.json` (kind app, its `edition` fixed at scaffold, its sides, apps, patterns,
+An app declares itself in `hfs.json` (kind app, its sides, apps, patterns,
 backing services and its grammar). `sides` holds any non-empty subset of `be`, `fe` and `packages` (`"packages": {}`,
 the root workspace packages), and `nivoos` (`{ "packages": [{ "name": "<folder of packages/>" }] }`, the business packages authored with the nivoos SDK, which implies the packages side; [project/business-repo.md](../project/business-repo.md), R436), and `desktop` (`{ "app": "<fe app>", "name": "...", "identifier": "...", "origin": "https://..." }`, the Tauri shell that wraps a front-end app at `desktop/`; [project/desktop.md](../project/desktop.md)); only a declared side's slots and checks apply ([project/README.md](../project/README.md)
 PROJECT-1, R399; owner `@starci/hfs runtime/scripts/hfs/project-sides.mts`). An app may also declare `publishes`, the workspace package folders `starci deps publish-local` puts on the local registry ([authority/packages.md](../authority/packages.md) "An app's own packages"), and `docs` (`{ "sites": [{ "name": "<site>", "stack": "nextra" | "docusaurus", "locales": ["vi", "en"], "defaultLocale": "vi" }] }`), its developer documentation sites at `docs/<site>/` ([project/docs.md](../project/docs.md), R452; owner `@starci/hfs runtime/scripts/hfs/docs-sites.mts`). An api app of be may add `contract`, `graphql` (the default) or `rest`
@@ -31,7 +31,7 @@ PROJECT-1, R399; owner `@starci/hfs runtime/scripts/hfs/project-sides.mts`). An 
 | `id` | stable dot-separated name (`<profile>.<...>`); never changes meaning inside a major |
 | `profiles` | `app`, or the sides (`be`, `fe`) the slot exists in; the path is relative to that side |
 | `path` | pattern: `<name>` binds one segment, `*`/`?` stay in a segment, `**` spans directories, `{a,b}` alternates; a trailing `/` owns the directory except what a more specific slot owns |
-| `presence` | `required`, `optional`, `opt-in` (legal only when `hfs.json` declares it), `forbidden`; `litePresence` overrides it under lite |
+| `presence` | `required`, `optional`, `opt-in` (legal only when `hfs.json` declares it), `forbidden` |
 | `tracked` | `tracked`, `ignored` (must be git-ignored) or `external` (must not exist; `goesTo` says where it lives) |
 | `tier`, `owner`, `entries` | the node in the direction matrix; whether each matching directory is an owner; extra entry files besides `index.ts` |
 | `role`, `importedBy` | the one part a file slot plays that a rule reads (`entity-registry`: the `<NAME>_ENTITIES` lists); the side-relative patterns of the only files that import it by deep path |
@@ -41,10 +41,9 @@ PROJECT-1, R399; owner `@starci/hfs runtime/scripts/hfs/project-sides.mts`). An 
 | `budget` | size budgets of the slot (lines per file, files, exports, hooks); the one owner of those numbers |
 | `declaredBy`, `exceptDeclaredBy`, `lintProfile` | the declared list (`nivoos`: `sides.nivoos.packages`; `docs`: `docs.sites`) whose names, bound to the first variable of the slot's path (`<package>`, `<site>`), are the only instances of the slot, the lists whose names (variable `<name>`) the slot leaves to a `declaredBy` slot (`app.packages`), and the lint profile the canon applies to the slot's files (`nivoos`: the SDK authoring profile) |
 | `trigger`, `pattern`, `appKind`, `exceptAppKinds`, `composedBy`, `provider` | the feature kind, the declared pattern that enables it, the app kind it describes, the app kinds whose `<app>` folders it neither owns nor requires (`repo.app-image`: a client cli has no image), the app kinds that compose it, the connection provider that enables it |
-| `managedBy`, `liteManagedBy` | the template directory the app sync renders it from; a difference is drift |
+| `managedBy` | the template directory the app sync renders it from; a difference is drift |
 | `managedWhenSides` | the sides a project must declare for sync to render the slot's managed files (PROJECT-1); absent: every project |
 | `managedOnly` | true: the slot only lists files sync renders (it needs `managedBy`); the slot that owns the path judges the file, so a rendered service keeps the rules and the tier of its folder |
-| `editions`, `lite`, `editionWhy` | the editions it exists in, the fields it carries under lite, and why lite differs |
 | `rules` | finding codes of [rules.yaml](rules.yaml) that judge the slot |
 
 ## Rule parameters (`ruleParams`)
@@ -99,7 +98,7 @@ note says what the rule protects and what to do when it fires. A rule that guard
 | R225 | the hook model | Keep pre-commit L0 only (no typecheck or test run) and let pre-push call the bundled push policy. |
 | R03 | the tree holds only declared things | Track the file under a slot, or add it to `.gitignore` through the managed block. |
 | R04 | the shared ignore list | Run `starci app sync --execute`; never edit the managed `.gitignore` block by hand. |
-| R10 | `.starcistacks` shape | Fix the stack declaration to the edition's standard; dependencies in Docker, the app on Swarm. |
+| R10 | `.starcistacks` shape | Fix the stack declaration to the app standard; dependencies in Docker, the app on Swarm. |
 | R12 | the world layers run on a local machine only | Move the integration, e2e or contract run out of the hook, the coverage run or the workflow; run it only on request, locally (`npm run test:e2e`); the release gate has no world row either. |
 | R13 | no commit skips the gate | Restore the pre-commit hook path and the CI lint step; never redirect `core.hooksPath`. |
 | R14 | one version per dependency | Align the versions or the root overrides; use npm only. |
@@ -112,7 +111,7 @@ note says what the rule protects and what to do when it fires. A rule that guard
 | R189 | image entry | Start the built entry in exec form with the port, exposure and HEALTHCHECK of the app kind. |
 | R190 | base images are pinned | Use a prior stage, the canon node base from `stack/pins.yaml`, or a digest-pinned image. |
 | R191 | no secret in an image | Remove the copied file, URL or credential-named ARG or ENV; pass secrets at run time. |
-| R220 | lite secret custody | Keep secrets only in the sealed `.starcistacks/<env>/secrets/<slug>.enc` members. |
+| R220 | secret custody | Keep secrets only in the sealed `.starcistacks/<env>/secrets/<slug>.enc` members. |
 | R249 | environment values parse | Fix the stored value so it parses as the type its `EnvSource` reader declares. |
 | R251 | deploy workflows are safe | Declare protected environments, permissions and concurrency; pin actions by commit SHA. |
 | R252 | scripts do not leak secrets | Remove plaintext secret loads and xtrace from scripts and workflows. |

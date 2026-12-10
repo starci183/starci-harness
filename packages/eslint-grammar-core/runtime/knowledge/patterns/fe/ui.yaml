@@ -89,4 +89,4 @@ rules:
         - FE_PANE_GRID_FRAME
         - FE_HAND_BUILT_PANES
       manual: []
-    relatedExamples: [full-app-shell, lite-app-shell]
+    relatedExamples: [app-shell]

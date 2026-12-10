@@ -58,7 +58,7 @@ The world runner runs the files of each kind on the workers the world published 
 (`starci test integration|e2e --workers <n>`). `@starci/test-world` provisions that many data slots and writes the workers of each kind in its state file; the runner runs
 up to `min(workers, slots)` files at once, each in a process of its own on a free slot, never two on one slot. Jest's `--maxWorkers` is not read for a world run
 (the harness sizes it for unit runs). A spec that declares `useTestWorld({ ..., exclusive: true })` (a latency budget, a soak, a load run; the runner reads the literal from
-the file, `isExclusive`) runs alone, one at a time, after the parallel files of its kind have ended. A lite app, which has no world `globalSetup`, runs its integration and
+the file, `isExclusive`) runs alone, one at a time, after the parallel files of its kind have ended. An app, which has no world `globalSetup`, runs its integration and
 e2e projects on the same cache and exclusive handling without slots, one file at a time (`cache-runner.js`, `CACHE_RUNNER`); its contract project stays on jest's stock runner.
 
 Before a file runs the runner asks the cache, and a spec file whose inputs are unchanged since its last green run is not run: jest sees a skipped
@@ -150,7 +150,7 @@ migration's database function the way `callDbFunction` does (`SELECT * FROM "pub
 
 ## `fakeQueryBuilder` and `queueQueryBuilders`
 
-The double of `createQueryBuilder(Entity, "alias")`, the builder a lite service reads with. Every chained method records
+The double of `createQueryBuilder(Entity, "alias")`, the builder a service reads with. Every chained method records
 `{ method, args }` and returns the builder; a terminal (`execute`, `getMany`, `getOne`, `getRawMany`, `getRawOne`, `getCount`,
 `getManyAndCount`) resolves the answer the spec gave it, and a function answer is called when the terminal runs.
 

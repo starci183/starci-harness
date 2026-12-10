@@ -385,7 +385,7 @@ for (const edition of ['lite'] as const) {
   });
 }
 
-test("HFS_SECRET_OUTSIDE_ENC: an off-home .enc is already HFS_LITE_SECRET_CUSTODY, so R277 stays silent", (t) => {
+test("HFS_SECRET_OUTSIDE_ENC: an off-home .enc is already HFS_SECRET_CUSTODY, so R277 stays silent", (t) => {
   const { root } = app(t);
   write(root, "x/app.enc", sealedDotenv(["TOKEN"]));
   assert.deepEqual(
@@ -405,7 +405,7 @@ for (const edition of ['lite'] as const) {
       ? sealedSecretCustodyFindings(input)
       : secretCustodyOnlyFindings(input);
     assert.deepEqual(findings.map((finding) => [finding.path, finding.code]),
-      [[nested, edition === "lite" ? "HFS_LITE_SECRET_CUSTODY" : "HFS_SECRET_OUTSIDE_ENC"]]);
+      [[nested, edition === "lite" ? "HFS_SECRET_CUSTODY" : "HFS_SECRET_OUTSIDE_ENC"]]);
   });
 
   test(`HFS_CANON_COPY_DRIFT (${edition}): packaged runtime resolves its published templates`, async (t) => {

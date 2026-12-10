@@ -3,7 +3,7 @@ import { createAuthClient } from "@starci/auth/client"
 import { apiUrl } from "@/modules/config"
 import type { AuthFailure } from "./contracts"
 
-/** The email doors of the lite back end; the full edition's identity provider owns its own sign-up and recovery flows. */
+/** The email doors of the back end's own sign-in. */
 export type EmailDoorName = "signup" | "resend" | "confirm" | "forgot" | "reset"
 
 /** The anonymous doors need no session, so they use a client of their own over the same back-end origin. */

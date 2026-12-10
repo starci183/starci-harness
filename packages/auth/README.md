@@ -1,27 +1,27 @@
 # @starci/auth
 
-The sign-in of a StarCi app, for both editions: one package, eight entries. Lite apps issue their own identity (`./server`); full apps
-verify their identity provider's tokens (`./oidc`). Every provider and issuer lives here, so a new one is one file.
+The sign-in of a StarCi app: one package, eight entries. An app issues its own identity (`./server`); `./oidc` verifies the tokens
+of an external identity provider. Every provider and issuer lives here, so a new one is one file.
 
-| entry | edition | holds |
-|---|---|---|
-| `@starci/auth/server` | lite | the NestJS module (`AuthModule.register` / `registerAsync`), the token signer and verifier (EdDSA, multi-key JWKS), rotating sessions, the sign-in budget, the refresh cookie, the passport flows, the sign-in providers (`google`, `github`, `defineProvider`) and the doors that run them, and the API-key strategy (`ApiKeyVerifier`, `issueApiKey`, `registerApiKey`) |
-| `@starci/auth/oidc` | full | `OidcModule.register` / `registerAsync` (also `createOidc` without Nest): issuer discovery, the provider's JWKS with caching and rotation, the token verifier, `OidcPrincipalVerifier`, role mapping, `OidcClient` (authorization code flow with PKCE, state and nonce), `OidcTokenClient`, `OidcAdminClient`, `OidcBroker`, and the issuer presets (`keycloakIssuer`, `googleIssuer`, `githubActionsIssuer`, `createIssuerVerifier`) |
-| `@starci/auth/client` | lite | `createAuthClient`: access token in memory, one shared refresh, signed out only on 401 or 403 |
-| `@starci/auth/client/oidc` | full | `createOidcClient`: the browser half of a public OIDC client (PKCE redirect, callback, one shared refresh, the token in memory) |
-| `@starci/auth/client/react` | lite | `AuthProvider`, `useAuthSession`, `useAuthClient`, `useWhenSignedIn`, `useCooldown` (context and hooks over the client; no visual) |
-| `@starci/auth/contracts` | both | door paths, wire codes, claim names and answer shapes both sides read, and the OIDC contract (algorithms, codes, claims, principal) |
-| `@starci/auth/testing` | both | test keys, a fake clock, in-memory stores, `testAuthOptions`, and `FakeOidcIssuer` (discovery, JWKS, token, revocation and admin endpoints, in memory or on a socket) |
-| `@starci/auth/migrations/*` | lite | the session tables (`identity-sessions.sql`, `identity-refresh-raced-successors.sql`) |
+| entry | holds |
+|---|---|
+| `@starci/auth/server` | the NestJS module (`AuthModule.register` / `registerAsync`), the token signer and verifier (EdDSA, multi-key JWKS), rotating sessions, the sign-in budget, the refresh cookie, the passport flows, the sign-in providers (`google`, `github`, `defineProvider`) and the doors that run them, and the API-key strategy (`ApiKeyVerifier`, `issueApiKey`, `registerApiKey`) |
+| `@starci/auth/oidc` | `OidcModule.register` / `registerAsync` (also `createOidc` without Nest): issuer discovery, the provider's JWKS with caching and rotation, the token verifier, `OidcPrincipalVerifier`, role mapping, `OidcClient` (authorization code flow with PKCE, state and nonce), `OidcTokenClient`, `OidcAdminClient`, `OidcBroker`, and the issuer presets (`keycloakIssuer`, `googleIssuer`, `githubActionsIssuer`, `createIssuerVerifier`) |
+| `@starci/auth/client` | `createAuthClient`: access token in memory, one shared refresh, signed out only on 401 or 403 |
+| `@starci/auth/client/oidc` | `createOidcClient`: the browser half of a public OIDC client (PKCE redirect, callback, one shared refresh, the token in memory) |
+| `@starci/auth/client/react` | `AuthProvider`, `useAuthSession`, `useAuthClient`, `useWhenSignedIn`, `useCooldown` (context and hooks over the client; no visual) |
+| `@starci/auth/contracts` | door paths, wire codes, claim names and answer shapes both sides read, and the OIDC contract (algorithms, codes, claims, principal) |
+| `@starci/auth/testing` | test keys, a fake clock, in-memory stores, `testAuthOptions`, and `FakeOidcIssuer` (discovery, JWKS, token, revocation and admin endpoints, in memory or on a socket) |
+| `@starci/auth/migrations/*` | the session tables (`identity-sessions.sql`, `identity-refresh-raced-successors.sql`) |
 
-An app reaches the package only through its glue: `integrations/passport` (lite) and `integrations/keycloak` (full) in the back end,
+An app reaches the package only through its glue: `integrations/passport` (and `integrations/keycloak` for an external provider) in the back end,
 `modules/auth/client.ts` in the front end (R328, `BE_AUTH_PASSPORT_OWNER`). The lint refuses `passport*`, `jose`, `bcryptjs`, `@nestjs/jwt`
 and every other JWT library in an app.
 
 The server throws one error class, `AuthError`; the OIDC side throws `OidcError`. Both are `DomainError`s of `@starci/common` whose
 `code` is a wire code, with the `kind` they travel as.
 
-## Lite: the back end
+## The back end: own sign-in
 
 ```ts
 AuthModule.registerAsync({
@@ -94,7 +94,7 @@ const registered = registerApiKey(await readApiKeyText(process.stdin)) // { id, 
 What the key may do (scopes, a holder's role, the workspace a call acts for, a rate) is the app's: it maps the principal's `scope`
 and judges it after `authenticate`, in its `CredentialAuthenticator` behind `@Credential({ kind: "api-key" })` (BE-AUTH-1).
 
-## Full: the back end
+## The back end: an external OIDC provider
 
 ```ts
 OidcModule.registerAsync({
@@ -135,15 +135,15 @@ A refusal names its `reason` (`audience`, `expired`, `signature`, `claims`, `pol
 | `googleIssuer({ clientId, hostedDomain?, requireVerifiedEmail? })` | Google ID tokens (`https://accounts.google.com` or `accounts.google.com`, RS256, Google's pinned key set), a verified address unless told otherwise | `GoogleIdentity`: the `GoogleProfile` with `hostedDomain` |
 | `githubActionsIssuer({ audience, repository, repositoryId?, workflows?, refs? })` | GitHub Actions OIDC tokens (`https://token.actions.githubusercontent.com`, RS256, GitHub's pinned key set); the audience is required, the repository must match (and `sub` must name it), optionally the repository id, the workflow files of `workflow_ref` and the refs | `GitHubActionsRun`: repository, workflow, workflow path, ref, sha, run id, attempt, actor, event, environment |
 
-The CI attestation of a full app (a workflow run proving which repository, workflow, ref and commit it is) composes `githubActionsIssuer`
+The CI attestation of an app (a workflow run proving which repository, workflow, ref and commit it is) composes `githubActionsIssuer`
 inside `integrations/keycloak`; there is no separate integration for it.
 
 ## Front end
 
 ```ts
 // modules/auth/client.ts: the one instance
-export const auth = createAuthClient({ apiOrigin: () => apiOrigin() }) // lite
-export const auth = createOidcClient({ issuer: () => issuer(), clientId: "web", redirectUri: () => `${origin()}/auth/callback`, postLogoutRedirectUri: () => origin() }) // full
+export const auth = createAuthClient({ apiOrigin: () => apiOrigin() })
+export const auth = createOidcClient({ issuer: () => issuer(), clientId: "web", redirectUri: () => `${origin()}/auth/callback`, postLogoutRedirectUri: () => origin() }) // against an external OIDC provider instead
 ```
 
 The OIDC client's `signIn()` redirects to the provider; the callback page calls `completeSignIn(window.location.href)`; `restore()` signs in again without a page after a reload; `accessToken()`, `renew()`, `headers()`, `subscribe`, `getSnapshot`, `watch` and `signOut()` have the shape of the session surface.

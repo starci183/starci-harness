@@ -1,8 +1,8 @@
 /**
- * Twin tests for the lite event-bus law (R336 `BE_EVENT_BUS_LITE_SHAPE`): an event payload carries a business dedupe key, and a
+ * Twin tests for the lite event-bus law (R336 `BE_EVENT_BUS_SHAPE`): an event payload carries a business dedupe key, and a
  * subscription is static data. The @starci/hfs lite templates of the receipt event and the event bus pass both rules.
  *
- *   node --test src/event-bus-lite.spec.ts
+ *   node --test src/event-bus-shape.spec.ts
  */
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
@@ -12,7 +12,7 @@ import { canonRuleTester } from "../fixtures/rule-tester.ts"
 import { appDeclaration } from "../fixtures/app.ts"
 import { at, BE_DECLARATION, TYPED_ROOT } from "../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
-import { eventDedupeKey, eventSubscriptionStatic, rules } from "./event-bus-lite.ts"
+import { eventDedupeKey, eventSubscriptionStatic, rules } from "./event-bus-shape.ts"
 
 const testerFor = (edition: "lite" | "full") => canonRuleTester({
     languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },

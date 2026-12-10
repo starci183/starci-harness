@@ -254,17 +254,17 @@ rules:
       manual:
         - Check the injected fault hits the compensation, not only the step before it.
     relatedExamples: [saga]
-# Edition lite (R212): the same ports and rules, a self-hosted Postgres adapter behind them.
+# The adapter: a self-hosted Postgres adapter behind the ports.
 adapter:
   summary: >-
-    Under lite a saga is unchanged: the orchestrator service, the versioned state behind the fenced store, steps and their
+    A saga is the orchestrator service, the versioned state behind the fenced store, steps and their
     compensations, and consumers advancing it through the inbox. Its events travel on the event bus (pgmq queues per
     consumer group).
   ports:
     - {port: saga events, adapter: "the event-bus adapter (pgmq) - see event-bus.yaml adapter"}
     - {port: saga state store, adapter: "the same table and version fence, created by a db migration"}
   proof: >-
-    The orchestrator's unit spec (<saga>.saga.service.spec.ts) as full; declaring saga requires integration specs titled
+    The orchestrator's unit spec (<saga>.saga.service.spec.ts) as a unit spec; declaring saga requires integration specs titled
     `saga/<scenario>: ...` for every declared scenario on the local db service (`npm run db:start`, R155), including each compensation path with
-    failure injection and the final state read back. The e2e world remains full-only.
+    failure injection and the final state read back.
   see: [knowledge/patterns/be/event-bus.yaml]

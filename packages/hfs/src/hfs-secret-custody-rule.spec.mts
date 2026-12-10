@@ -1,4 +1,4 @@
-// proves: HFS_LITE_SECRET_CUSTODY
+// proves: HFS_SECRET_CUSTODY
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -74,12 +74,12 @@ test('the untracked custody warning applies only to the app root, with no warnin
   assert.deepEqual(untrackedSecretFindings({ ...input, files: ['secrets.env'], repo: app('lite') }), []);
 });
 
-test('HFS_LITE_SECRET_CUSTODY: root env/custody entries and sealed files outside the starcistacks secret home are refused', t => {
+test('HFS_SECRET_CUSTODY: root env/custody entries and sealed files outside the starcistacks secret home are refused', t => {
   const files = ['.env.example', 'secrets.env', '.secrets/ci.key', 'backup.enc', '.starcistacks/dev/secrets/app.enc'];
   const root = tree(t, Object.fromEntries(files.map(file => [file, 'fixture'])));
   const findings = sealedSecretCustodyFindings({ repoRoot: root, files, repo: app('lite') });
   assert.deepEqual(findings.map(item => item.path).sort((left, right) => left.localeCompare(right)), ['.env.example', '.secrets/ci.key', 'backup.enc', 'secrets.env']);
-  assert.ok(findings.every(item => item.code === 'HFS_LITE_SECRET_CUSTODY' && item.level === 'error'));
+  assert.ok(findings.every(item => item.code === 'HFS_SECRET_CUSTODY' && item.level === 'error'));
 });
 
 test('a root .env or .secrets/ file is refused once: R06 owns the path, the custody rule adds no second finding', t => {
@@ -89,7 +89,7 @@ test('a root .env or .secrets/ file is refused once: R06 owns the path, the cust
   for (const file of files) assert.deepEqual(findings.filter(item => item.path === file).map(item => item.code), ['HFS_PLAINTEXT_SECRET'], file);
 });
 
-test('HFS_LITE_SECRET_CUSTODY: direct sealed stack members and ordinary source files pass', t => {
+test('HFS_SECRET_CUSTODY: direct sealed stack members and ordinary source files pass', t => {
   const encrypted = 'ENC[AES256_GCM,data:AA==,iv:AA==,tag:AA==,type:str]';
   const contents = {
     '.starcistacks/dev/secrets/app.enc': JSON.stringify({ data: encrypted, sops: { mac: encrypted } }),
@@ -101,7 +101,7 @@ test('HFS_LITE_SECRET_CUSTODY: direct sealed stack members and ordinary source f
   assert.deepEqual(secretFindings(input), [], 'the fixture also satisfies the generic sealed-envelope contract');
 });
 
-test('HFS_LITE_SECRET_CUSTODY: Supabase tokens, long eyJ service material and password-bearing connection strings under fe/ are refused', t => {
+test('HFS_SECRET_CUSTODY: Supabase tokens, long eyJ service material and password-bearing connection strings under fe/ are refused', t => {
   const source = [
     `export const publishable = 'sbp_${'A'.repeat(24)}'`,
     `export const secret = 'sb_secret_${'B'.repeat(24)}'`,
@@ -116,7 +116,7 @@ test('HFS_LITE_SECRET_CUSTODY: Supabase tokens, long eyJ service material and pa
   assert.ok(findings.every(item => !item.message.includes('postgresql://') && !item.message.includes('sb_secret_')), 'a finding never prints the captured value');
 });
 
-test('HFS_LITE_SECRET_CUSTODY: comments, token-family names, passwordless/env-derived URLs and lockfiles pass', t => {
+test('HFS_SECRET_CUSTODY: comments, token-family names, passwordless/env-derived URLs and lockfiles pass', t => {
   const harmless = `
 // sbp_ and sb_secret_ are provider prefixes; eyJ is a header prefix.
 export const names=['sbp_example','sb_secret_example','eyJshort'];
@@ -133,7 +133,7 @@ test('the extended scanner emits one specific L17 finding instead of duplicate R
   const root = tree(t, { [file]: `export const copied = '${jwtFixture}'\n` });
   const lite = sealedSecretFindings({ repoRoot: root, files: [file], repo: app('lite'), resolver });
   assert.equal(lite.length, 1, JSON.stringify(lite, null, 2));
-  assert.equal(lite[0]!.code, 'HFS_LITE_SECRET_CUSTODY');
+  assert.equal(lite[0]!.code, 'HFS_SECRET_CUSTODY');
   const full = secretFindings({ repoRoot: root, files: [file], resolver });
   assert.equal(full.length, 1, JSON.stringify(full, null, 2));
   assert.equal(full[0]!.code, 'HFS_PLAINTEXT_SECRET', 'full edition keeps the unchanged R06 judgement');

@@ -309,7 +309,7 @@ const ZOD_MESSAGE_SECOND = new Set<string | null>([
 /** Toast methods that receive visible feedback as their first argument; dismiss receives an id. */
 const TOAST_MESSAGE_METHODS = new Set<string | null>(["success", "error", "info", "warning", "warn", "loading", "message"])
 
-/** Literal feedback and validation messages are catalogue copy in both editions. */
+/** Literal feedback and validation messages are catalogue copy. */
 export const noCopyInCall = defineRule({
   meta: {
     type: "problem",

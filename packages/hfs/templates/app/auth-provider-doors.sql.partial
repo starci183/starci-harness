@@ -1,4 +1,4 @@
--- The provider doors of a lite app: two more account doors, for a sign-in provider other than Google (GitHub), keyed like Google's by
+-- The provider doors of an app: two more account doors, for a sign-in provider other than Google (GitHub), keyed like Google's by
 -- (provider, provider_id) in auth.identities. Same shape as the eight of auth-doors.sql.partial: SECURITY DEFINER with a pinned
 -- search_path, EXECUTE revoked from public and the browser roles and granted to app_be alone; neither door writes auth.users.
 -- The text is the canon owner of these doors (templates/app/auth-provider-doors.sql.partial): a new app's baseline includes it, and an

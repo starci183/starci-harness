@@ -31,7 +31,7 @@ const text = (value: unknown): string | null => (typeof value === "string" && va
 
 /**
  * The Google preset: ID tokens of Google sign-in (One Tap, the Identity Services button, a mobile client), RS256 against Google's pinned key
- * set, issued for the app's client id. It maps to the same profile the lite Google flow gives the authenticator, so one `signInWithGoogle`
+ * set, issued for the app's client id. It maps to the same profile the Google sign-in flow gives the authenticator, so one `signInWithGoogle`
  * serves both.
  */
 export const googleIssuer = (options: GoogleIssuerOptions): IssuerPreset<GoogleIdentity> => {

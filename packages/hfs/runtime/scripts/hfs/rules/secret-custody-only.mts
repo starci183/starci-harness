@@ -2,7 +2,7 @@
 // `.starcistacks/<env>/secrets/**.enc`. Everything else is refused:
 //   - a tracked plaintext secret file by being (`secrets.env`, a non-dot `*.env` with secret keys, a member of
 //     a `secrets/` directory, deploy-side dotenv) - HFS_SECRET_PLAINTEXT_FILE;
-//   - an `.enc` outside the sealed home is HFS_LITE_SECRET_CUSTODY (R220), never a second code here.
+//   - an `.enc` outside the sealed home is HFS_SECRET_CUSTODY (R220), never a second code here.
 // One more custody: a business package may commit its provider keys as `packages/<pkg>/secrets/<name>.sops.yaml`, but only as a valid sops
 // document: every leaf `ENC[...]`, a `sops` block with age recipients, and those recipients equal to the ones the package's own `.sops.yaml` names for
 // that path (HFS_PACKAGE_SECRET_NOT_SEALED, HFS_PACKAGE_SECRET_RECIPIENT). Plaintext, `.env` and `*.secrets.env` stay refused.
@@ -95,7 +95,7 @@ export function secretCustodyOnlyFindings({ repoRoot, files, inScope }: { repoRo
   const findings = [];
   for (const file of files.filter((f: Parsed) => !inScope || inScope(f))) {
     const posix = file.replaceAll('\\', '/');
-    // A sealed envelope outside its home is HFS_LITE_SECRET_CUSTODY (R220).
+    // A sealed envelope outside its home is HFS_SECRET_CUSTODY (R220).
     if (/\.enc(?:\.yaml)?$/.test(file)) continue;
     if (SEALED_DIR.test(posix)) continue;
     const sealedPackage = PACKAGE_SEALED.exec(posix);

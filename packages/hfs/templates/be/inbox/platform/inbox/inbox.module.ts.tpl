@@ -4,7 +4,7 @@ import { ConfigurableModuleClass, OPTIONS_TYPE } from "./inbox.module-definition
 import { PostgresInbox } from "./inbox.service"
 
 @Module({})
-/** Provides the lite Inbox port; all claims use the domain service's own transaction. */
+/** Provides the Inbox port; all claims use the domain service's own transaction. */
 export class InboxModule extends ConfigurableModuleClass {
     /** Registers the shared inbox once per app. */
     static register(options: typeof OPTIONS_TYPE): DynamicModule {

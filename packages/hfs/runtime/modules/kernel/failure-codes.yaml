@@ -290,9 +290,9 @@ BE_APPLICATION_TRANSPORT_FRAMEWORK:
   kind: check-finding
 
 BE_APP_BOOT_PROOF_MISSING:
-  title: "Lite app has no successful Nest dependency wiring proof"
-  title_vi: "Ứng dụng lite chưa chứng minh ghép nối phụ thuộc Nest thành công"
-  meaning_vi: "AppModule thật của ứng dụng lite không biên dịch được đồ thị phụ thuộc với dữ liệu mẫu và các đối tượng thay thế hạ tầng; bản full tiếp tục dùng bằng chứng e2e hiện có."
+  title: "An app has no successful Nest dependency wiring proof"
+  title_vi: "Ứng dụng chưa chứng minh ghép nối phụ thuộc Nest thành công"
+  meaning_vi: "AppModule thật của ứng dụng không biên dịch được đồ thị phụ thuộc với dữ liệu mẫu và các đối tượng thay thế hạ tầng."
   causes_vi:
     - "Thiếu provider, thiếu export của module, hoặc import vòng giữa các tệp làm kiểu tham số thành undefined (vòng provider là BE_DI_RING)"
     - "Thiếu AppModule, dữ liệu mẫu cho đăng ký động hoặc đối tượng thay thế hạ tầng"
@@ -969,10 +969,10 @@ BE_KIND_ISOLATION:
   owner: op-retry
   kind: check-finding
 
-BE_LITE_PROOF_LANE_MISSING:
-  title: "A lite back end declares a pattern without an integration proof lane"
-  title_vi: "Back end lite khai báo pattern nhưng thiếu nhánh kiểm thử integration"
-  meaning_vi: "Ứng dụng lite khai báo event-bus, queue, webhooks, realtime, fenced-job, projection, saga hoặc idempotency nhưng không có spec integration để chứng minh hành vi của pattern."
+BE_PROOF_LANE_MISSING:
+  title: "A back end declares a pattern without an integration proof lane"
+  title_vi: "Back end khai báo pattern nhưng thiếu nhánh kiểm thử integration"
+  meaning_vi: "Ứng dụng khai báo event-bus, queue, webhooks, realtime, fenced-job, projection, saga hoặc idempotency nhưng không có spec integration để chứng minh hành vi của pattern."
   causes_vi:
     - "Vi phạm luật R284: chỉ có unit spec, spec e2e hoặc contract, hoặc chưa có spec dưới src/tests/integration."
   nextStep_vi: "Thêm spec integration dưới src/tests/integration với test chạy được mang tiêu đề `<pattern>/<kịch bản>: ...` cho từng kịch bản bắt buộc của pattern đã khai báo."
@@ -1296,7 +1296,7 @@ BE_REALTIME_WRITES:
 BE_REST_DOOR_EVIDENCE:
   title: "A REST route has no route-level reason"
   title_vi: "Route REST thiếu lý do ngay tại phương thức"
-  meaning_vi: "Mỗi route REST trong cả lite và full phải chứng minh mục đích được phép của chính phương thức: probe, bắt tay xác thực, webhook đã ký, luồng byte thật hoặc bảng thao tác công khai có phiên bản. Import StreamableFile hoặc lý do ở cấp lớp không chứng minh route trả JSON."
+  meaning_vi: "Mỗi route REST phải chứng minh mục đích được phép của chính phương thức: probe, bắt tay xác thực, webhook đã ký, luồng byte thật hoặc bảng thao tác công khai có phiên bản. Import StreamableFile hoặc lý do ở cấp lớp không chứng minh route trả JSON."
   causes_vi:
     - "Controller trả JSON nhưng không có bằng chứng tại route"
     - "Một route khác hoặc import không dùng được lấy làm lý do cho cả controller"
@@ -1733,8 +1733,8 @@ BE_WEBHOOK_UNVERIFIED:
   kind: check-finding
 
 BOOT_PROOF_TIMEOUT:
-  title: "The lite boot proof's worker ran out of its budget twice and reached no verdict"
-  title_vi: "Bằng chứng khởi động lite hết thời gian hai lần, chưa có kết luận"
+  title: "The boot proof's worker ran out of its budget twice and reached no verdict"
+  title_vi: "Bằng chứng khởi động hết thời gian hai lần, chưa có kết luận"
   meaning_vi: "Tiến trình chứng minh ghép nối Nest chạy quá ngân sách thời gian riêng của nó (STARCI_BOOT_PROOF_TIMEOUT_MS, lấy từ heavy.bootProofTimeoutSeconds của ops/liveness.yaml) cả lần đầu lẫn lần thử lại. Đây không phải lỗi ghép nối: máy đang quá tải nên chưa phán được."
   causes_vi:
     - "Máy chủ đang chạy nhiều lệnh nặng cùng lúc nên trình biên dịch TypeScript của bằng chứng chạy quá chậm"
@@ -2290,7 +2290,7 @@ FE_DANGEROUS_HTML:
 FE_DIVIDER_FULL_BLEED:
   title: "Horizontal Grammar divider is inset by wrapper padding"
   title_vi: "Divider bị padding ngang của wrapper làm thụt vào"
-  meaning_vi: "Divider ngang của Grammar phải dài full và sát viền surface."
+  meaning_vi: "Divider ngang của Grammar phải dài hết chiều ngang và sát viền surface."
   causes_vi:
     - "Wrapper chứa Divider có padding ngang"
   nextStep_vi: "Chuyển padding vào các band nội dung cạnh Divider."
@@ -2984,7 +2984,7 @@ FE_STACK_CORE_MISSING:
   title_vi: "Ứng dụng front end thiếu thư viện cốt lõi"
   meaning_vi: "Ứng dụng Next phục vụ sản phẩm thiếu một thư viện tier core trong knowledge/hfs/fe-stack.yaml; công cụ dùng chung có thể đặt tại gốc ứng dụng."
   causes_vi:
-    - "Manifest của workspace sản phẩm chưa khai báo đủ thư viện cốt lõi của cùng chuẩn lite và full."
+    - "Manifest của workspace sản phẩm chưa khai báo đủ thư viện cốt lõi của cùng chuẩn."
   nextStep_vi: "Khai báo thư viện còn thiếu trong workspace sản phẩm; đặt công cụ codegen, lint, TypeScript và Tailwind tại gốc nếu dùng chung."
   owner: op-retry
   kind: check-finding
@@ -3668,20 +3668,20 @@ BE_FLOW_FAILURE_SWALLOWED:
   owner: op-retry
   kind: check-finding
 HFS_BACKING_UNDECLARED:
-  title: "A lite app uses undeclared Redis or full-only Qdrant instead of Supabase pgvector"
-  title_vi: "App lite dùng Redis chưa khai báo hoặc Qdrant chỉ thuộc full thay cho Supabase pgvector"
-  meaning_vi: "package.json có client Redis hoặc hfs.json khai pattern cần Redis (queue, fenced-job) nhưng sides.be.backing chưa khai redis, hoặc app lite dùng client Qdrant. Lite chỉ cho phép khai redis; vector nằm trong Supabase pgvector. Full giữ Qdrant khi được khai báo."
+  title: "An app uses a backing service that hfs.json sides.be.backing does not declare"
+  title_vi: "App dùng dịch vụ backing mà sides.be.backing của hfs.json chưa khai báo"
+  meaning_vi: "package.json có client Redis hoặc hfs.json khai pattern cần Redis (queue, fenced-job) nhưng sides.be.backing chưa khai redis, hoặc package.json có client Qdrant mà chưa khai qdrant. Dịch vụ backing chỉ chạy khi được khai báo; vector thường nằm ngay trong pgvector của PostgreSQL."
   causes_vi:
-    - "Thêm client Redis mà chưa khai redis, hoặc thêm client Qdrant vào lite dù có khai báo"
+    - "Thêm client Redis mà chưa khai redis, hoặc thêm client Qdrant mà chưa khai qdrant"
     - "Khai pattern queue hoặc fenced-job mà chưa khai báo redis"
-  nextStep_vi: "Khai redis cho năng lực cần nó hoặc gỡ client hay pattern; thay Qdrant bằng Supabase pgvector trong lite. Op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra; không cần ai can thiệp thêm."
+  nextStep_vi: "Khai redis cho năng lực cần nó hoặc gỡ client hay pattern; khai qdrant cho client Qdrant hoặc dùng pgvector của PostgreSQL. Op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra; không cần ai can thiệp thêm."
   owner: op-retry
   kind: check-finding
 
 HFS_BACKING_UNUSED:
-  title: "A lite app declares Redis without a consuming client"
-  title_vi: "App lite khai Redis nhưng không có client sử dụng"
-  meaning_vi: "hfs.json sides.be.backing của lite khai redis nhưng package.json không có client Redis, nên stack sẽ chạy dịch vụ không có người dùng. Lite chỉ cho phép khai redis; vector dùng Supabase pgvector."
+  title: "An app declares Redis without a consuming client"
+  title_vi: "App khai Redis nhưng không có client sử dụng"
+  meaning_vi: "hfs.json sides.be.backing khai redis nhưng package.json không có client Redis, nên stack sẽ chạy dịch vụ không có người dùng."
   causes_vi:
     - "Năng lực cần dịch vụ đã bị gỡ nhưng khai báo vẫn còn"
     - "Khai báo dịch vụ trước khi thêm thư viện client"
@@ -3781,7 +3781,7 @@ HFS_DB_DEPLOY_UNGUARDED:
   title_vi: "Triển khai cơ sở dữ liệu chấp nhận ref không phải tag"
   meaning_vi: "Mỗi đường chạy triển khai migration phải từ chối ref không phải tag phát hành trước khi tác động cơ sở dữ liệu."
   causes_vi:
-    - "Workflow db-deploy thiếu chốt kiểm tag hoặc chốt không chặn đường chạy migration theo luật R271 (app lite không còn db-deploy: migration chạy trong bước migrate của stack deploy)."
+    - "Workflow db-deploy thiếu chốt kiểm tag hoặc chốt không chặn đường chạy migration theo luật R271 (app không còn db-deploy: migration chạy trong bước migrate của stack deploy)."
   nextStep_vi: "Thêm chốt kiểm ref tag trước mỗi bước triển khai migration, rồi chứng minh ref nhánh bị từ chối."
   owner: op-retry
   kind: check-finding
@@ -3943,7 +3943,7 @@ HFS_DOC_NOT_ENGLISH:
 HFS_DOC_PATH_MISSING:
   title: "Product documentation cites a missing path"
   title_vi: "Tài liệu sản phẩm dẫn đường dẫn không còn tồn tại"
-  meaning_vi: "README, tài liệu hoặc README của stack dẫn một tệp hay thư mục mà cây sản phẩm không có, trong cả lite và full."
+  meaning_vi: "README, tài liệu hoặc README của stack dẫn một tệp hay thư mục mà cây sản phẩm không có, ."
   causes_vi:
     - "Đổi hoặc xóa đường dẫn nhưng chưa cập nhật tài liệu theo luật R270."
   nextStep_vi: "Sửa đường dẫn được dẫn hoặc khôi phục tệp đúng trong sản phẩm rồi chạy lại kiểm tra."
@@ -3995,16 +3995,6 @@ HFS_E2E_IN_AUTOMATIC_GATE:
   owner: other-op:backend.scaffold
   kind: check-finding
 
-HFS_EDITION_DEPRECATED:
-  title: "hfs.json names the deprecated edition field"
-  title_vi: "hfs.json còn trường edition đã bỏ"
-  meaning_vi: "Ứng dụng chỉ còn một ấn bản (luật R212), nên trường edition của hfs.json bị bỏ qua với mọi giá trị. Đây là cảnh báo, không chặn."
-  causes_vi:
-    - "hfs.json vẫn ghi edition (lite hoặc full) từ trước khi gộp ấn bản"
-  nextStep_vi: "Xoá trường edition khỏi hfs.json; không cần đổi gì khác."
-  owner: op-retry
-  kind: check-finding
-
 HFS_EMPTY_DIR:
   title: "No empty directory outside an `ignored` slot"
   title_vi: "Thư mục rỗng còn sót lại"
@@ -4029,7 +4019,7 @@ HFS_EVENT_CONTRACT:
 HFS_FEATURE_FILE_BUDGET:
   title: "A feature exceeds its file budget"
   title_vi: "Tính năng vượt hạn mức số tệp"
-  meaning_vi: "Một thư mục sở hữu tính năng có nhiều tệp được theo dõi hơn hạn mức ruleParams.featureFiles (250 tệp), tính cả các thư mục con. Luật áp dụng cho cả lite và full ở back end và front end."
+  meaning_vi: "Một thư mục sở hữu tính năng có nhiều tệp được theo dõi hơn hạn mức ruleParams.featureFiles (250 tệp), tính cả các thư mục con. Luật áp dụng ở back end và front end."
   causes_vi:
     - "Một tính năng gộp nhiều khả năng sản phẩm vào cùng một thư mục"
     - "Các tệp mã nguồn, kiểm thử hoặc tài liệu trong thư mục con làm tổng số tệp vượt hạn mức"
@@ -4233,7 +4223,7 @@ HFS_FORMAT_TOOL_MISSING:
 HFS_FUNCTION_BUDGET:
   title: "A function body exceeds its line budget"
   title_vi: "Thân hàm vượt hạn mức dòng"
-  meaning_vi: "Thân một hàm, phương thức hoặc hàm mũi tên của back end hoặc front end vượt hạn mức ruleParams.functionLines (80 dòng), kể cả dòng trống và chú thích. Luật áp dụng cho cả lite và full, không cho phép giữ nguyên hàm cũ quá dài."
+  meaning_vi: "Thân một hàm, phương thức hoặc hàm mũi tên của back end hoặc front end vượt hạn mức ruleParams.functionLines (80 dòng), kể cả dòng trống và chú thích. Luật áp dụng cho mọi app, không cho phép giữ nguyên hàm cũ quá dài."
   causes_vi:
     - "Một hàm gộp nhiều trách nhiệm hoặc nhiều bước xử lý vào cùng một thân hàm"
     - "Thêm mã, chú thích hoặc dòng trống làm thân hàm vượt hạn mức"
@@ -4334,12 +4324,12 @@ HFS_LINT_SUPPRESSION_FILE:
   owner: op-retry
   kind: check-finding
 
-HFS_LITE_SECRET_CUSTODY:
-  title: "Lite secret material or a forbidden custody path is present"
-  title_vi: "Bí mật hoặc đường dẫn lưu bí mật bị cấm trong edition lite"
+HFS_SECRET_CUSTODY:
+  title: "Secret material or a forbidden custody path is present"
+  title_vi: "Có bí mật hoặc đường dẫn lưu bí mật bị cấm"
   meaning_vi: "`<path>` là root `.env*`, `secrets.env`, `.secrets/`, file `.enc` ngoài `.starcistacks/<env>/secrets`, hoặc fe/supabase chứa token Supabase/JWT hay connection string có mật khẩu."
   causes_vi:
-    - "Vi phạm L17: lite có đúng một đường custody đã mã hóa và browser/Supabase tree không giữ secret literal."
+    - "Vi phạm L17: app có đúng một đường custody đã mã hóa và browser/Supabase tree không giữ secret literal."
   nextStep_vi: "Không đọc hay in giá trị. Gỡ secret khỏi cây, xoay secret nếu đã lộ, rồi niêm phong bằng sops tại `.starcistacks/<env>/secrets/<slug>.enc`."
   owner: owner
   kind: check-finding
@@ -4666,7 +4656,7 @@ HFS_PACKAGE_SECRET_RECIPIENT:
 HFS_SECRET_PLAINTEXT_FILE:
   title: "A tracked plaintext secret file is refused"
   title_vi: "Tệp bí mật dạng rõ bị track trong kho"
-  meaning_vi: "`<path>` là tệp bí mật dạng rõ được track (`secrets.env`, `*.env` không dấu chấm chứa khoá bí mật, hoặc tệp trong thư mục `secrets/`). Trong mọi edition bí mật chỉ được commit dưới dạng sops envelope tại `.starcistacks/<env>/secrets/**.enc`."
+  meaning_vi: "`<path>` là tệp bí mật dạng rõ được track (`secrets.env`, `*.env` không dấu chấm chứa khoá bí mật, hoặc tệp trong thư mục `secrets/`). Bí mật chỉ được commit dưới dạng sops envelope tại `.starcistacks/<env>/secrets/**.enc`."
   causes_vi:
     - "Vi phạm luật R277: custody duy nhất cho secret được track là `.starcistacks/<env>/secrets/**.enc`; mọi file plaintext secret đều bị từ chối."
   nextStep_vi: "Không đọc và không in giá trị. Niêm phong giá trị bằng `starci app secret set` vào `.starcistacks/<env>/secrets/<slug>.enc` rồi gỡ tệp plaintext khỏi index; xoay secret nếu nó đã lộ."
@@ -4692,7 +4682,7 @@ HFS_SEEDS_SHAPE:
     - "Một secret được đặt cạnh seed thay vì niêm phong bằng sops trong `.starcistacks/<env>/secrets/`."
     - "Vi phạm BE-PERSISTENCE-1: dữ liệu seed không bao giờ là migration, và migration là nơi duy nhất thay đổi schema."
     - "App sở hữu ý nghĩa và schema của dữ liệu, harness kiểm tra tài liệu trước khi lệnh của app nạp nó; dữ liệu thử chỉ nằm trong cấp seed của môi trường dev; giá trị bí mật của seed nằm trong custody sops của môi trường, được bước seed mở trong bộ nhớ."
-  nextStep_vi: "Khuôn: chuyển tệp vào thư mục loại của cấp seed (`starci app codemod seeds-layout` chuyển dữ liệu cũ); niêm phong secret bằng `starci app secret set --env <env>` và xoá bản rõ. Manifest: thêm hoặc sửa mục `{ id, kind, path, target, mode, after? }` trong `seeds.yaml` của cấp đó cho tệp được nêu. DDL: chuyển câu lệnh schema thành một migration (lite: `db/migrations/<ts14>_<kebab>.sql`), để seed chỉ ghi dòng dữ liệu một cách idempotent (`on conflict do nothing` hoặc upsert). Schema dữ liệu: sửa tài liệu cho khớp schema, hoặc sửa đường dẫn `schema` của mục trỏ tới schema app khai báo. Dữ liệu thử: chuyển vào `.starcistacks/dev/seeds/`, hoặc khai báo tài khoản thử duy nhất của production là một mục `kind: test-account` có `reason`; chỉ để dữ liệu ban đầu thật (gói, danh mục) ở cấp dùng chung. Tham chiếu secret: niêm phong giá trị bằng `starci app secret set --env <env>` vào member seeds-<name> của môi trường đó và tham chiếu đúng tên."
+  nextStep_vi: "Khuôn: chuyển tệp vào thư mục loại của cấp seed (`starci app codemod seeds-layout` chuyển dữ liệu cũ); niêm phong secret bằng `starci app secret set --env <env>` và xoá bản rõ. Manifest: thêm hoặc sửa mục `{ id, kind, path, target, mode, after? }` trong `seeds.yaml` của cấp đó cho tệp được nêu. DDL: chuyển câu lệnh schema thành một migration (`db/migrations/<ts14>_<kebab>.sql`), để seed chỉ ghi dòng dữ liệu một cách idempotent (`on conflict do nothing` hoặc upsert). Schema dữ liệu: sửa tài liệu cho khớp schema, hoặc sửa đường dẫn `schema` của mục trỏ tới schema app khai báo. Dữ liệu thử: chuyển vào `.starcistacks/dev/seeds/`, hoặc khai báo tài khoản thử duy nhất của production là một mục `kind: test-account` có `reason`; chỉ để dữ liệu ban đầu thật (gói, danh mục) ở cấp dùng chung. Tham chiếu secret: niêm phong giá trị bằng `starci app secret set --env <env>` vào member seeds-<name> của môi trường đó và tham chiếu đúng tên."
   owner: op-retry
   kind: check-finding
 
@@ -4812,11 +4802,11 @@ HFS_STACKS_IN_SIDE:
   kind: check-finding
 
 HFS_STACKS_SHAPE:
-  title: "`.starcistacks` violates the edition layout or Docker deployment requirements"
+  title: "`.starcistacks` violates the standard layout or Docker deployment requirements"
   title_vi: "Hình dạng hoặc runtime .starcistacks sai"
   meaning_vi: "Cây .starcistacks không khớp slot app.starcistacks, hoặc khai báo và mô hình Docker không nhất quán. Mọi dependency trong dev phải có container Docker Linux; Supabase dùng CLI cục bộ. Trong production, app và dependency dùng Swarm, trừ Supabase là dịch vụ hosted. Chỉ Supabase được khai trong backing; dependency khác phải là component Docker."
   causes_vi:
-    - "Vi phạm R10 về cây theo edition, Sonar thuộc host hoặc runtime Swarm."
+    - "Vi phạm R10 về cấu trúc cây chuẩn, Sonar thuộc host hoặc runtime Swarm."
     - "Dependency đã chọn thiếu container trong mô hình, khai platform Windows hoặc dùng backing hosted khác Supabase."
   nextStep_vi: "Sửa cây theo slot app.starcistacks và khai dependency dưới components với bằng chứng Docker Linux; giữ Supabase CLI trong dev và hosted trong production. App có thể chạy native trong profile dev đã khai báo; dependency vẫn nằm trong Docker. Op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra."
   owner: op-retry
@@ -5084,14 +5074,14 @@ STACK_DEAD_LETTER_REPEAT:
   owner: supervisor
   kind: check-finding
 
-HFS_STARCIWORK_LITE_FORBIDDEN:
-  title: "lite .starciwork holds only workspace.yaml, brand/ and the concept records"
-  title_vi: "Work của lite"
-  meaning_vi: "Trong ứng dụng edition lite, .starciwork chỉ được giữ workspace.yaml, .gitignore, brand/** (bản ghi bản vẽ, tham chiếu và tài sản thương hiệu) và các bản ghi concept (concepts/index.yaml, concepts/<name>/index.yaml). Cây này không bắt buộc khi ứng dụng chưa có bản ghi thương hiệu."
+HFS_STARCIWORK_FORBIDDEN:
+  title: ".starciwork holds only workspace.yaml, brand/ and the concept records"
+  title_vi: ".starciwork chứa nội dung ngoài phạm vi cho phép"
+  meaning_vi: "Trong ứng dụng, .starciwork chỉ được giữ workspace.yaml, .gitignore, brand/** (bản ghi bản vẽ, tham chiếu và tài sản thương hiệu) và các bản ghi concept (concepts/index.yaml, concepts/<name>/index.yaml). Cây này không bắt buộc khi ứng dụng chưa có bản ghi thương hiệu."
   causes_vi:
-    - "Ứng dụng lite còn index.yaml, shell/, features/, _resources/, uat hoặc br trong .starciwork"
-    - "Có tệp khác nằm ngoài workspace.yaml, brand/, các bản ghi concept và .gitignore trong Work của lite"
-  nextStep_vi: "Giữ nguyên workspace.yaml, brand/**, các bản ghi concept và .gitignore; xoá features/ và index.yaml (tài liệu theo từng feature đã bỏ ở cả hai edition, ngữ cảnh chung nằm trong concepts/), chuyển nội dung khác ra khỏi .starciwork, rồi chạy lại kiểm tra."
+    - "Ứng dụng còn index.yaml, shell/, features/, _resources/, uat hoặc br trong .starciwork"
+    - "Có tệp khác nằm ngoài workspace.yaml, brand/, các bản ghi concept và .gitignore trong .starciwork"
+  nextStep_vi: "Giữ nguyên workspace.yaml, brand/**, các bản ghi concept và .gitignore; xoá features/ và index.yaml (tài liệu theo từng feature đã bỏ, ngữ cảnh chung nằm trong concepts/), chuyển nội dung khác ra khỏi .starciwork, rồi chạy lại kiểm tra."
   owner: op-retry
   kind: check-finding
 
@@ -5830,8 +5820,8 @@ BE_AUTH_PASSPORT_OWNER:
   kind: check-finding
 
 BE_AUTH_JWT_OWN_JWKS:
-  title: "A lite principal is not built from the app own verified access token"
-  title_vi: "Principal của app lite không đến từ access token riêng đã xác minh"
+  title: "A principal is not built from the app own verified access token"
+  title_vi: "Principal của app không đến từ access token riêng đã xác minh"
   meaning_vi: "`<path>` gọi jwtVerify ngoài integrations/passport, xác minh với createRemoteJWKSet thay vì key set riêng (createLocalJWKSet), thiếu issuer/audience/algorithms, decode token không xác minh hoặc đọc role/membership từ request body."
   causes_vi:
     - "Vi phạm R329: principal chỉ đến từ token do chính app ký và xác minh bằng JWKS riêng."
@@ -5854,34 +5844,34 @@ BE_STORAGE_OWNER:
   title_vi: "S3 SDK bị import ngoài integrations/object-storage"
   meaning_vi: "File `<path>` import @aws-sdk/client-s3 hoặc @aws-sdk/s3-request-presigner ngoài `be.integrations.object-storage`, hoặc import minio."
   causes_vi:
-    - "Vi phạm R331: chỉ integration storage sở hữu client S3 (MinIO trong lite) và URL presigned."
+    - "Vi phạm R331: chỉ integration storage sở hữu client S3 (MinIO) và URL presigned."
   nextStep_vi: "Gọi port ObjectStorage của integrations/object-storage (presignPut, presignGet, remove); bỏ minio."
   owner: op-retry
   kind: check-finding
 
-LITE_DB_MIGRATION:
-  title: "A lite schema change lives outside db/migrations"
-  title_vi: "Thay đổi schema của app lite nằm ngoài db/migrations"
+DB_MIGRATION_PATH:
+  title: "A schema change lives outside db/migrations"
+  title_vi: "Thay đổi schema của app nằm ngoài db/migrations"
   meaning_vi: "`<path>` là tệp của thư mục supabase/, một tệp SQL ngoài db/ (trừ mục sql của các cấp seed trong `.starcistacks/`), hoặc một tệp SQL trong db/ không phải migration, archive hay bootstrap."
   causes_vi:
-    - "Vi phạm R332: schema của app lite chỉ nằm trong db/migrations/<ts14>_<kebab>.sql, archive và db/bootstrap.sql; dữ liệu seed nằm trong các cấp seed của `.starcistacks/` (R375)."
+    - "Vi phạm R332: schema của app chỉ nằm trong db/migrations/<ts14>_<kebab>.sql, archive và db/bootstrap.sql; dữ liệu seed nằm trong các cấp seed của `.starcistacks/` (R375)."
   nextStep_vi: "Chuyển migration sang db/migrations (giữ nguyên stamp), seed sang `.starcistacks/seeds/sql/` (`starci app codemod seeds-layout`), types sang db/types/; xoá supabase/."
   owner: op-retry
   kind: check-finding
 
 BE_PERSISTENCE_NO_RAW_SQL:
-  title: "Lite TypeScript runs or holds SQL text outside the test world"
-  title_vi: "TypeScript của app lite chạy hoặc chứa văn bản SQL ngoài test world"
+  title: "TypeScript runs or holds SQL text outside the test world"
+  title_vi: "TypeScript của app chạy hoặc chứa văn bản SQL ngoài test world"
   meaning_vi: "File `<path>` gọi `.query(`, dùng template `sql`, là file `*.sql.ts`, import `sql`/`ident`/`SqlText`/`SqlIdent` ngoài src/tests/world (trừ bộ soạn câu lệnh của platform/database/database.client.ts và file có tên trong ruleParams.be.sqlPassThrough hay hfs.json sides.be.sqlPassThrough), gọi callDbFunction với một hàm không có trong ruleParams.be.dbFunctions hay hfs.json sides.be.dbFunctions, hoặc trong test world viết SQL thô cho điều entity hoặc hàm đã khai báo diễn đạt được (gọi hàm, ghi bảng ứng dụng)."
   causes_vi:
-    - "Vi phạm R334: dữ liệu của app lite, kể cả spec, builder, fixture và test world, đi qua entity TypeORM trên EntityManager (find, save, update, upsert, createQueryBuilder); hàm database đi qua callDbFunction; SQL thô chỉ còn ở test world cho thăm dò (quyền, row-level security, catalog, cron, trigger, bảng pgmq, khóa/lỗi)."
+    - "Vi phạm R334: dữ liệu của app, kể cả spec, builder, fixture và test world, đi qua entity TypeORM trên EntityManager (find, save, update, upsert, createQueryBuilder); hàm database đi qua callDbFunction; SQL thô chỉ còn ở test world cho thăm dò (quyền, row-level security, catalog, cron, trigger, bảng pgmq, khóa/lỗi)."
   nextStep_vi: "Đọc/ghi bằng entity trên EntityManager hoặc createQueryBuilder với tham số có tên (trong test là world.db.<connection>); hàm database thì gọi qua callDbFunction với hàm đã khai kèm lý do; file chỉ chuyển tiếp văn bản SQL không phải của app thì khai trong hfs.json sides.be.sqlPassThrough kèm lý do; thăm dò chỉ test world mới được viết SQL thô."
   owner: op-retry
   kind: check-finding
 
-BE_EVENT_BUS_LITE_SHAPE:
-  title: "A lite event payload without dedupeKey, or a subscription that is not static"
-  title_vi: "Payload event của bản lite thiếu dedupeKey, hoặc đăng ký consumer không tĩnh"
+BE_EVENT_BUS_SHAPE:
+  title: "An event payload without dedupeKey, or a subscription that is not static"
+  title_vi: "Payload event thiếu dedupeKey, hoặc đăng ký consumer không tĩnh"
   meaning_vi: "File `<path>` khai một event (lớp kế thừa BaseEvent trong modules/events) mà kiểu payload không có `dedupeKey`, hoặc gọi `subscribe` với tên hàng đợi không phải hằng `*_TOPIC_QUEUE` import từ `@modules/platform/event-bus`, hay với options không phải object literal của giá trị literal."
   causes_vi:
     - "Vi phạm R336: event bus pgmq giao ít nhất một lần và không theo thứ tự, nên inbox của consumer claim (consumer, dedupeKey); thiếu dedupeKey thì không khử trùng được."
@@ -6497,7 +6487,7 @@ STACK_STORAGE_MISSING:
   meaning_vi: "Dự án có statics/ (ngoài .gitkeep) hoặc back end dùng storage thì phải chạy MinIO riêng ở dev và production, build từ .starcistacks/images/storage/Dockerfile."
   causes_vi:
     - "Vi phạm R440 (PROJECT-STATICS-2)."
-  nextStep_vi: "Thêm service storage vào dev compose (và deploy.images.storage cho production lite) rồi chạy starci app sync --execute."
+  nextStep_vi: "Thêm service storage vào dev compose (và deploy.images.storage cho production) rồi chạy starci app sync --execute."
   owner: op-retry
   kind: check-finding
   cutoverTolerant: true

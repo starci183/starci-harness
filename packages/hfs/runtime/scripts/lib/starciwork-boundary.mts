@@ -57,15 +57,8 @@ function walk(pattern: Pattern, p: number, parts: string[], i: number, prefix: b
 }
 const matchFile = (pattern: Pattern, parts: string[]): boolean => walk(pattern, 0, parts, 0, false);
 
-/** True when the FILE at `rel` (relative to .starciwork) is product content §5.1 admits. */
-export function isProductPath(rel: unknown): boolean {
-  const parts = segs(rel);
-  if (!parts.length || denied(parts)) return false;
-  return PRODUCT_PATTERNS.some((p) => matchFile(p, parts));
-}
-
 /** The app boundary: its optional Work tree holds .gitignore, workspace.yaml, master-plan.yaml, brand/** and the concept records only. */
-export function isLiteProductPath(rel: unknown, { dir = false }: { dir?: boolean } = {}): boolean {
+export function isProductPath(rel: unknown, { dir = false }: { dir?: boolean } = {}): boolean {
   const parts = segs(rel);
   if (parts[0] === 'concepts') return dir ? parts.length <= 2 : CONCEPT_PATTERNS.some((p) => matchFile(p, parts));
   return (!dir && parts.length === 1 && ['.gitignore', 'workspace.yaml', 'master-plan.yaml'].includes(parts[0] as string))

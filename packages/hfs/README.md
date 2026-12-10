@@ -8,7 +8,7 @@ checkout. The machine loads `typescript` from the app it checks (never its own c
 Every command runs at the app root. A side is judged with its folder as the root it was when products were split in two repositories (the "side view" of `scripts/hfs/slots.mts`): the root slots (`app.*`) are judged once, the `be.*` slots under `be/` and the `fe.*` slots under `fe/`, and nothing crosses sides except `sides.fe.reads` (the `be.contract.*` slots, the input of the front end's codegen). Every finding path is app-relative (`be/...`, `fe/...`).
 
 ```sh
-starci app scaffold <name> [--edition full|lite] [--cwd <dir>]
+starci app scaffold <name> [--cwd <dir>]
 starci app add <api|webhook|realtime|saga|job|reactor|queue|projection|cli|table|app> <name> [--fe] [--no-types] [options] [--cwd <dir>]
 starci app add connection <name> --owner <api|worker app> [--isolation database|schema] [--env-prefix <PREFIX>] [--cwd <dir>]
 starci app add <block|frame|composite|branch|leaf> <name> [--shapes a,b,c] [--read <read>] [--app <fe app>] [--cwd <dir>]
@@ -47,7 +47,7 @@ with their receipts in the database (`stack/seeds.mts`, PROJECT-STACKS-12; `app 
 the declared seed commands once, the native app processes, readiness and the origins. `prepare`, `up` and `down` are dry runs until `--execute`; `down` never removes a volume. State (process ids,
 logs, receipts) is under the state base (`STARCI_LOCAL_ROOT`), the opened custody under the private secrets directory outside the checkout.
 
-`starci app add` writes every front-end unit, in either edition, already in the shape of the harness's `contexts/code/fe`
+`starci app add` writes every front-end unit already in the shape of the harness's `contexts/code/fe`
 and `contexts/ui`, from `templates/fe/units`, with its copy in every catalog; nothing that exists is overwritten.
 
 - `block`: its connected half (one `useQuery<Read>Swr` read folded by `slotOfSwr` and `mapSlot`, its labels and the retry)
@@ -68,39 +68,37 @@ and `contexts/ui`, from `templates/fe/units`, with its copy in every catalog; no
 - `layout <segment>`: `app/[locale]/<segment>/layout.tsx` and `features/layouts/<Name>Layout`, which composes Grammar's
   `Grid kind="main-rail"`: the routed page in its primary region, `--blocks` in its rail. A frame never insets a page.
 
-## Lite edition
+## The app standard
 
-Lite is the smaller edition of the same HFS standard, not another profile or engine. The declaration sets `edition` to `lite`;
-the same slot manifest, rule catalog, lint canons, grammar, security rules and Docker rules apply, while edition fields filter
-out the test world and event machinery.
+An app has exactly one edition (R212): the same slot manifest, rule catalog, lint canons, grammar, security rules and Docker rules
+apply to every app.
 
-`starci app scaffold <name> --edition lite` creates the minimum single-api, single-Next-app product on its own PostgreSQL (`db/`,
+`starci app scaffold <name>` creates the minimum single-api, single-Next-app product on its own PostgreSQL (`db/`,
 the `db` service of its stack), its Passport identity and its S3 storage; a failed step removes the app it began instead of leaving a
 partial tree. `starci app db new|migrate|dump|post-cutover --db-url-env <NAME>` drives that database (default `DATABASE_URL`).
 
-The lite `app.starciwork` slot is optional when the app has no brand records and no concepts. When present, it holds only `.gitignore`,
+The `app.starciwork` slot is optional when the app has no brand records and no concepts. When present, it holds only `.gitignore`,
 optional `workspace.yaml` metadata, the Master Plan `master-plan.yaml` (R449), `brand/**` (the existing brand record, drawing records, references and assets) and the concepts:
 `concepts/README.md` and `concepts/<topic>.md`, and the records `concepts/index.yaml` and `concepts/<name>/index.yaml` of an app that still keeps them (R212).
-Workspace metadata supplies the project id and repo roles for app-root detection and front-end role mapping. Lite readers
+Workspace metadata supplies the project id and repo roles for app-root detection and front-end role mapping. Readers
 read workspace metadata normally and skip the shell. The scaffold writes `.gitignore` and `workspace.yaml` and retains
-`brand/` only when present. No edition's `app.starciwork` admits per-feature Work documents (`features/`) or a feature
-catalog (a root `index.yaml`); the full scaffold writes `workspace.yaml` and the concepts.
+`brand/` only when present. `app.starciwork` admits no per-feature Work documents (`features/`) and no feature
+catalog (a root `index.yaml`).
 
-The lite additions are deliberately narrow:
+The verbs are deliberately narrow:
 
 - `starci app add table <name> [--fe]` adds the migration and matching back-end capability. `--fe` also adds the table's
   api feature over GraphQL (get-<singular> query, create-<singular> mutation, the GraphQL server capability on first use) and, in
   every product Next app, one operation file per operation under `modules/api/graphql` and its `useQuery*Swr` / `useMutate*Swr`
   hook under `hooks/swr/api/graphql`; never a Server Action or a database reader.
 - `starci app add cli <group>` creates the optional cli app on first use, including its built-in migration and seed groups, then adds
-  the requested group without full-edition specs.
-- `starci app add app <name>` adds another Next app in either edition: the edition's app skeleton plus the shared app core
-  (modules/api, auth, toast, redux, the providers and the hooks), one fe structure for lite and full.
-- An `add` whose target slot is unavailable in lite stops before writing with `<verb> <noun>: full edition only`.
+  the requested group.
+- `starci app add app <name>` adds another Next app: the app skeleton plus the shared app core
+  (modules/api, auth, toast, redux, the providers and the hooks).
 
-`starci app emit` emits the enabled back-end contract snapshots; a lite app generates no database types.
+`starci app emit` emits the enabled back-end contract snapshots; an app generates no database types.
 
-`starci app db drift` holds a lite app's TypeORM entities to the schema its migrations build (R333, `BE_ENTITY_SCHEMA_DRIFT`; `db/drift.mts`).
+`starci app db drift` holds an app's TypeORM entities to the schema its migrations build (R333, `BE_ENTITY_SCHEMA_DRIFT`; `db/drift.mts`).
 It loads the entity list `be/src/modules/platform/database/entities.ts` with the app's own `typescript`, `typeorm` and `pg` (its `be/tsconfig.json`
 path aliases resolved) and builds TypeORM's metadata through a postgres `DataSource` with `synchronize` false that never connects. It applies
 `db/bootstrap.sql`, when present, and every active `db/migrations/*.sql`, each file in one transaction, to a scratch database: a throwaway
@@ -153,7 +151,7 @@ database the host can reach, where a `docker exec` into its container cannot; `S
 [--image <ref>] [--execute]` retires the whole active chain into one baseline read from a database it is applied to, for a cutover whose
 production starts on an empty database (`runtime/scripts/hfs/db-squash.mts`). The source must record exactly the active chain in its
 history, and it is only read. The verb dumps the source with its privileges (`pg_dump --schema-only --no-owner`, no `-x`) and keeps the
-app's schemas: it leaves out the extensions `--drop-extension` names (default `pg_net,pg_cron`; pgmq stays, the lite event bus), the
+app's schemas: it leaves out the extensions `--drop-extension` names (default `pg_net,pg_cron`; pgmq stays, the event bus), the
 pgmq queues `--drop-pgmq-queue` names (a name or a `*` pattern; no match drops nothing), every function or view whose body reaches a
 dropped extension's schema, an empty publication, an event trigger on a platform function, the platform's schemas and roles and the
 grants naming them, and grants to the migrating role that owns every replayed object; each is listed, and a kept object naming a left-out
@@ -178,16 +176,14 @@ applies changed and newly added bounds automatically; required fields, types and
 bounds across services and undecidable backend bounds refuse generation; snapshot checks detect changed limits.
 Emit contracts with matching HFS and CLI versions before codegen; unsupported bounds metadata refuses generation.
 
-The edition is chosen once at scaffold: a lite app stays lite and a full app stays full, and `starci app upgrade` refuses a lite app (`HFS_UPGRADE_EDITION_FIXED`). `starci app check --edition <edition>` accepts only the edition `hfs.json` declares.
-
-A new full app ships its test world (`scaffold/test-world.mts`): the `@starci/test-world` declaration under `be/src/tests/world/`
+A new app ships its test world (`scaffold/test-world.mts`): the `@starci/test-world` declaration under `be/src/tests/world/`
 (the dev stack's Postgres per connection, the api apps, the cli app's migration runner as the migrate step), an integration spec of
 readiness over the real database and one e2e spec per api app booted over the migrated database, beside the contract spec of the
-be skeleton, so `npm run test:integration`, `test:e2e` and `test:contract`, run on request only (R12), run real specs. On a full app that has no
+be skeleton, so `npm run test:integration`, `test:e2e` and `test:contract`, run on request only (R12), run real specs. On an app that has no
 `be/src/tests/world/global-setup.ts`, `starci app upgrade [--execute]` adds those files and the test devDependencies it lacks; a world
 file that exists and differs refuses (`HFS_UPGRADE_FILE_CONFLICT`) and nothing is overwritten.
 
-The brand sheet of a new app (`.starcistacks/brand/`, written once by the scaffold, never rendered by sync, both editions) carries `illustration.yaml` (the base named `illustration`) and `media.yaml`, whose `bases: { <name>: { version, text } }` start as `social-image`, `video-broll` and `presenter`, each asking for no text, letters or numbers in the pixels, with `media.md` as its explainer. R437 judges each `statics/**/*.prompt.yaml` against the base it names in `basePrompt.name` (default `illustration`): the recorded version must be the base's current one and the prompt must start with its text; a name neither file defines is `HFS_BRAND_PROMPT_INVALID`.
+The brand sheet of a new app (`.starcistacks/brand/`, written once by the scaffold, never rendered by sync) carries `illustration.yaml` (the base named `illustration`) and `media.yaml`, whose `bases: { <name>: { version, text } }` start as `social-image`, `video-broll` and `presenter`, each asking for no text, letters or numbers in the pixels, with `media.md` as its explainer. R437 judges each `statics/**/*.prompt.yaml` against the base it names in `basePrompt.name` (default `illustration`): the recorded version must be the base's current one and the prompt must start with its text; a name neither file defines is `HFS_BRAND_PROMPT_INVALID`.
 
 ## Creating a service
 
@@ -209,7 +205,7 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `HFS_SLOT_AMBIGUOUS` | error | two slots own the path equally (a manifest gap) |
 | `HFS_TRACKED_MUST_BE_IGNORED` | error | a tracked path in an `ignored` slot (build output, generated) |
 | `HFS_FORBIDDEN_PRESENT` | error | a tracked path in a forbidden / `external` slot |
-| `HFS_STARCIWORK_LITE_FORBIDDEN` | error | content outside the lite `app.starciwork` boundary: "lite .starciwork holds only workspace.yaml, brand/ and the concept records concepts/index.yaml and concepts/<name>/index.yaml (plus .gitignore)" (R212) |
+| `HFS_STARCIWORK_FORBIDDEN` | error | content outside the `app.starciwork` boundary: ".starciwork holds only workspace.yaml, brand/ and the concept records concepts/index.yaml and concepts/<name>/index.yaml (plus .gitignore)" (R212) |
 | `HFS_SLOT_REQUIRED_MISSING` | error | a file or directory a required slot, app or instance must contain |
 | `HFS_MIN_INSTANCES` | error | fewer instances of a slot than `minInstances` |
 | `HFS_CANON_PIN_DRIFT` | error | a dependency not at the exact version of `knowledge/hfs/canon-pins.yaml`, or `starci-harness` not at the version of the CLI that runs the check (`runtime/scripts/hfs/canon-pins.mts`) |
@@ -227,7 +223,7 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `HFS_CONTRACT_SNAPSHOT_DRIFT` | error | a back-end api app serving GraphQL without `be/contracts/<app>/schema.graphql` (R23); the front end reads that snapshot in place, so there is no copy to drift |
 | `HFS_MCP_TOOLS_SNAPSHOT_MISSING` | error (report-only in `--env local`) | a back end whose source (`src/**`, `apps/**`, specs aside) imports `@modelcontextprotocol/sdk/server` and that commits no `contracts/<app>/<server>@<major>.tools.json` (R302, `rules/mcp-tools`) |
 | `BE_TEST_TOPOLOGY` | error | a `*.test.*` file, a `testing/` folder, a second jest configuration or a `jest` key in `package.json` (R47; `int-spec`, `harness-spec`, the retired test folders and a per-lane test config are the machine's, under the same code); a file under `src/tests/` outside `world/` that imports `@nestjs/testing`, an AppModule, `NestFactory`, `testcontainers` or a docker client or calls `createTestingModule` or `.listen(`; an `overrideProvider`, `overrideGuard` or `overrideModule` call under `src/tests/` or in an integration, e2e or contract spec (`rules/test-infra-placement`) |
-| `BE_SPEC_WORLD_MISSING` | error | an `*.integration-spec.ts` or `*.e2e-spec.ts` that does not import `useTestWorld` from the repository's `src/tests/world/use-test-world` and call it (R47, `rules/test-infra-placement`; both editions) |
+| `BE_SPEC_WORLD_MISSING` | error | an `*.integration-spec.ts` or `*.e2e-spec.ts` that does not import `useTestWorld` from the repository's `src/tests/world/use-test-world` and call it (R47, `rules/test-infra-placement`) |
 | `BE_SPEC_PLACEMENT` | error | a `*.spec.*`, `*.test.*` or `*-spec.*` file outside the four test layers, `scripts/` and `tools/` included (R102) |
 | `HFS_REPO_LOCAL_CHECK` | error | a check-named runnable file (`check-x`, `x-check`, `x_check`, `x.check`, `checks`, `checker`) in `scripts/` or `tools/`, a file of `ext/checks/` that ext/manifest.json `checks` does not declare, an `eslint-local-rules*` file or local eslint plugin, or a script that runs such a check (R103) |
 | `HFS_NIVOOS_PACKAGE_MISSING` | error | a nivoos package hfs.json `sides.nivoos.packages` declares whose `package.json`, `tsconfig.json` or entry (default `src/<name>.package.ts`) is not tracked in `packages/<name>/` (R436) |

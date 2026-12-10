@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
-import { liteDbPathFindings } from '../runtime/scripts/hfs/rules/database.mjs';
+import { dbPathFindings } from '../runtime/scripts/hfs/rules/database.mjs';
 import { databaseConfigFindings } from '../runtime/scripts/hfs/rules/database-config.mjs';
 import { declaredEnvironments, isSeedFile, seedLiterals, seedsFindings } from '../runtime/scripts/hfs/rules/seeds.mjs';
 import { secretFileFindings } from '../runtime/scripts/hfs/rules/secrets.mjs';
@@ -212,7 +212,7 @@ test('a plaintext secret on a seed line is R06 (HFS_PLAINTEXT_SECRET), the one j
 });
 
 test('R332: the SQL of a seed level is no SQL outside db/, and db/ keeps no SQL but its migrations, the archive and the bootstrap', () => {
-  const list = liteDbPathFindings(['.starcistacks/seeds/sql/a.sql', 'db/seed.sql', 'db/bootstrap.sql', 'db/migrations/20261103000000_x.sql', 'db/migrations/archive/20250101000000_y.sql', 'scripts/fix.sql']);
+  const list = dbPathFindings(['.starcistacks/seeds/sql/a.sql', 'db/seed.sql', 'db/bootstrap.sql', 'db/migrations/20261103000000_x.sql', 'db/migrations/archive/20250101000000_y.sql', 'scripts/fix.sql']);
   assert.deepEqual(list.map((item) => item.path), ['db/seed.sql', 'scripts/fix.sql']);
   assert.match(list[0]?.message ?? '', /starci app codemod seeds-layout moves it/u);
 });

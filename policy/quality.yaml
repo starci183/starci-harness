@@ -35,7 +35,7 @@ verify:
 # A deploy that passes --ci-run <run> (the CI deploy job, contexts/project/cicd.md) is judged by the CLI on that run instead of this list: every job the
 # CI standard requires (@starci/hfs knowledge/hfs/ci-standard.yaml, not the workflow file) must have concluded success for the exact --sha, for any environment.
 requireCi: [release.cut, deploy.prod]
-# The profile of a project whose hfs.json names none: no hfs.json, an app (lite or full), the runtime itself.
+# The profile of a project whose hfs.json names none: no hfs.json, an app, the runtime itself.
 defaults:
   none: lib
   app: app
