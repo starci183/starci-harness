@@ -13,6 +13,7 @@ Versioned history starts at beta; earlier history is in git.
 - Added: `--env <dev env>` on `db adopt` and `db migrate` reaches the database of that environment's local stack the way `stack up` does (custody opened in memory, psql inside the db container, the URL never printed); `db dump --database <name>` dumps through that database's `<N>_DB_URL`. `db migrate`'s `DB_MIGRATE_NOT_ADOPTED` says when the legacy ledger still holds the history and names the per-database adopt command.
 - Changed: `starci app stack up` adopts every database hfs.json declares (`db adopt --database <name> --if-pending`, in order) before migrate, with or without a baseline; a refusal (`STACK_LOCAL_ADOPT`) names the database and `starci app db adopt --database <name> --env <env>`, and a failed migrate names `starci app db migrate --env <env>`.
 - App follow-up: none; an app whose dev database predates its named databases is adopted by its next `stack up`.
+- Fixed (h-pgvector-pin): the managed db image installs `postgresql-17-pgvector=0.8.7-1.pgdg13+2`; PGDG stopped serving `0.8.7-1.pgdg13+1`, so the image build (`db drift`, `db baseline --squash`, `stack up`) failed. App follow-up: `npx starci app sync --execute` re-renders `.starcistacks/images/db/Dockerfile` with the new pin.
 
 ## 6.17.38 - 2026-12-10
 
