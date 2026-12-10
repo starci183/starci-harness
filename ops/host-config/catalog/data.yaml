@@ -1,0 +1,150 @@
+schema: starci/host-catalog@1
+category: data
+title: Shared data services
+zone: data
+entries:
+  postgres:
+    title: PostgreSQL
+    why: "a shared development postgres for tools and trials, never an app's production database"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        postgres:
+          image: {image: postgres, pin: postgres}
+          environment: {POSTGRES_USER: starci, POSTGRES_PASSWORD_FILE: /run/secrets/password}
+          secrets: {password: /run/secrets/password}
+          volumes: ["data:/var/lib/postgresql/data"]
+          limits: {cpus: 1, memory: 512m}
+    secrets:
+      password: {generate: password}
+    health: {note: "postgres 1/1"}
+    backup: ["volume:data"]
+    monitor: {dashboard: deployments, alerts: [PostgresDown, PostgresConnectionsNearMax]}
+    idle: "on, empty until a tool is given a database"
+  valkey:
+    title: Valkey
+    why: "a shared development key-value store (the open fork of Redis)"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        valkey:
+          image: {image: valkey/valkey, pin: host-valkey}
+          command: ["valkey-server", "/run/secrets/valkey.conf"]
+          secrets: {valkey.conf: /run/secrets/valkey.conf}
+          volumes: ["data:/data"]
+          limits: {cpus: 0.5, memory: 256m}
+    secrets:
+      password: {generate: hex32}
+      valkey.conf: {template: valkey.conf}
+    files:
+      valkey.conf: |
+        requirepass {{secret:password}}
+        maxmemory 200mb
+        maxmemory-policy allkeys-lru
+        appendonly yes
+        dir /data
+    health: {note: "valkey 1/1"}
+    backup: ["volume:data"]
+    monitor: {dashboard: deployments, alerts: [RedisDown, RedisMemoryNearMax]}
+    idle: "on, empty"
+  minio:
+    title: MinIO
+    why: "a shared S3-compatible store for trials, the StarCi source-built image (upstream publishes no community image)"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        minio:
+          image: {image: ghcr.io/starci183/minio, pin: minio}
+          command: ["server", "/data", "--console-address", ":9001"]
+          environment: {MINIO_ROOT_USER_FILE: /run/secrets/root-user, MINIO_ROOT_PASSWORD_FILE: /run/secrets/root-password, MINIO_PROMETHEUS_AUTH_TYPE: public, MINIO_BROWSER_REDIRECT_URL: "https://{{host}}"}
+          secrets: {root-user: /run/secrets/root-user, root-password: /run/secrets/root-password}
+          volumes: ["data:/data"]
+          limits: {cpus: 0.5, memory: 512m}
+    secrets:
+      root-user: {generate: hex32}
+      root-password: {generate: password}
+    ui: {service: minio, port: 9001, auth: app}
+    health: {path: /minio/health/live, note: "minio 1/1"}
+    backup: ["volume:data"]
+    monitor: {scrape: {service: minio, port: 9000, path: /minio/v2/metrics/cluster}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    idle: "on, no bucket"
+  garage:
+    title: Garage
+    why: "the light geo-distributed S3 store, the alternative to MinIO"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        garage:
+          image: {image: dxflrs/garage, pin: host-garage}
+          command: ["/garage", "-c", "/run/secrets/garage.toml", "server"]
+          secrets: {garage.toml: /run/secrets/garage.toml}
+          volumes: ["meta:/var/lib/garage/meta", "data:/var/lib/garage/data"]
+          limits: {cpus: 0.5, memory: 256m}
+    secrets:
+      rpc-secret: {generate: hex32}
+      admin-token: {generate: base64-32}
+      garage.toml: {template: garage.toml}
+    files:
+      garage.toml: |
+        metadata_dir = "/var/lib/garage/meta"
+        data_dir = "/var/lib/garage/data"
+        db_engine = "sqlite"
+        replication_factor = 1
+        rpc_bind_addr = "[::]:3901"
+        rpc_secret = "{{secret:rpc-secret}}"
+        [s3_api]
+        s3_region = "garage"
+        api_bind_addr = "[::]:3900"
+        [admin]
+        api_bind_addr = "[::]:3903"
+        admin_token = "{{secret:admin-token}}"
+    postDeploy: "c=$(docker ps -qf label=com.docker.swarm.service.name={{addon}}_garage | head -1); [ -n \"$c\" ] || exit 0; id=$(docker exec \"$c\" /garage -c /run/secrets/garage.toml node id -q 2>/dev/null | cut -d@ -f1); [ -n \"$id\" ] || exit 0; docker exec \"$c\" /garage -c /run/secrets/garage.toml layout show 2>/dev/null | grep -q \"$id\" || { docker exec \"$c\" /garage -c /run/secrets/garage.toml layout assign -z dc1 -c 50G \"$id\" && docker exec \"$c\" /garage -c /run/secrets/garage.toml layout apply --version 1; }"
+    health: {note: "garage 1/1 and its one-node layout applied"}
+    backup: ["volume:meta", "volume:data"]
+    monitor: {scrape: {service: garage, port: 3903}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    idle: "on, no bucket"
+  nats:
+    title: NATS
+    why: "a shared development message bus with JetStream"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        nats:
+          image: {image: nats, pin: host-nats}
+          command: ["-js", "-sd", "/data", "-m", "8222"]
+          volumes: ["data:/data"]
+          limits: {cpus: 0.5, memory: 256m}
+    health: {path: /healthz, note: "nats 1/1 (monitoring port 8222)"}
+    backup: ["volume:data"]
+    monitor: {dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    idle: "on, no stream"
+  rabbitmq:
+    title: RabbitMQ
+    why: "a shared development AMQP broker with its management UI"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        rabbitmq:
+          image: {image: rabbitmq, pin: host-rabbitmq}
+          secrets: {defaults.conf: /etc/rabbitmq/conf.d/90-starci.conf}
+          volumes: ["data:/var/lib/rabbitmq"]
+          limits: {cpus: 0.5, memory: 512m}
+    secrets:
+      password: {generate: password}
+      defaults.conf: {template: defaults.conf}
+    files:
+      defaults.conf: |
+        default_user = starci
+        default_pass = {{secret:password}}
+        vm_memory_high_watermark.absolute = 400MiB
+    ui: {service: rabbitmq, port: 15672, auth: app}
+    health: {note: "rabbitmq 1/1"}
+    backup: ["volume:data"]
+    monitor: {scrape: {service: rabbitmq, port: 15692}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    idle: "on, no queue"

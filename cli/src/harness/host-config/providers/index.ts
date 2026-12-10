@@ -1,6 +1,7 @@
 import type { AddonProvider, PlatformProvider } from "../model.js"
 import type { AddonKind, Platform, PlatformKind } from "../schema.js"
 import { dockerPlatform, registryAddon, runnerAddon, stacksAddon } from "./docker.js"
+import { catalogAddon } from "./catalog.js"
 import { appsAddon, k3sPlatform } from "./k3s.js"
 import { libvirtPlatform, machinesAddon } from "./libvirt.js"
 import { monitorAddon, monitorAgentAddon } from "./monitor.js"
@@ -23,6 +24,7 @@ export const ADDON_PROVIDERS: Readonly<Record<AddonKind, AddonProvider>> = {
     machines: machinesAddon,
     monitor: monitorAddon,
     "monitor-agent": monitorAgentAddon,
+    catalog: catalogAddon,
 }
 
 /** The provider of one platform, typed by its kind. */

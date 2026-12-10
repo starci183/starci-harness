@@ -45,6 +45,8 @@ export interface Images {
     readonly alloy: string
     readonly nodeExporter: string
     readonly cadvisor: string
+    /** Every pin a catalog entry names, resolved by pin name (`repository:version@sha256:...`). */
+    readonly pins?: Readonly<Record<string, string>>
 }
 
 /** What every provider reads. */

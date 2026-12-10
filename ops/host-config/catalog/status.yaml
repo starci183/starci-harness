@@ -1,0 +1,29 @@
+schema: starci/host-catalog@1
+category: status
+title: Status page
+zone: status
+entries:
+  gatus:
+    title: Gatus
+    why: "the public status page: every host name the host file declares, probed each minute"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        gatus:
+          image: {image: twinproduction/gatus, pin: host-gatus}
+          environment: {GATUS_CONFIG_PATH: /config/config.yaml}
+          files: {config.yaml: /config/config.yaml}
+          limits: {cpus: 0.1, memory: 64m}
+    files:
+      config.yaml: |
+        metrics: true
+        ui: {title: "StarCi status", header: "StarCi"}
+        storage: {type: memory}
+        endpoints:
+        {{endpoints}}
+    ui: {service: gatus, port: 8080, auth: public}
+    health: {path: /health, note: "gatus 1/1"}
+    backup: []
+    monitor: {scrape: {service: gatus, port: 8080}, dashboard: deployments, alerts: [ProbeFailed]}
+    idle: "the active status page"

@@ -1,4 +1,5 @@
 import { captureTool } from "../../shared/exec.js"
+import { sealedPaths } from "./providers/catalog.js"
 import { Refusal } from "../../shared/errors.js"
 import { redactSecrets } from "../../shared/secrets.js"
 import { shellQuote } from "../vps/ssh.js"
@@ -41,7 +42,7 @@ export interface ObservedDaemon {
     readonly unit: { readonly load: string; readonly active: string; readonly memoryMax: string; readonly cpuQuota: string }
     readonly socket: boolean
     readonly reachable: boolean
-    readonly containers: readonly { readonly name: string; readonly image: string; readonly state: string; readonly cpus: number; readonly memory: number }[]
+    readonly containers: readonly { readonly name: string; readonly image: string; readonly state: string; readonly cpus: number; readonly memory: number; readonly render?: string }[]
     readonly stats: Readonly<Record<string, { readonly cpuPercent: number; readonly memoryMib: number }>>
 }
 
@@ -51,6 +52,8 @@ export interface ObservedK3s {
     readonly ingress: number | null
     readonly reached: boolean
     readonly workloads: readonly { readonly namespace: string; readonly kind: string; readonly name: string; readonly ready: number; readonly wanted: number }[]
+    /** The HelmChart objects of the cluster's Helm controller (kube-system): name, chart version and the render a catalog addon stamped. */
+    readonly charts: readonly { readonly name: string; readonly version: string; readonly render: string }[]
 }
 
 /** Everything one read of the host returns. */
@@ -85,6 +88,8 @@ export const daemonUnit = (platformName: string, platform: DockerPlatform): stri
 const pathsOf = (config: HostConfig): string[] => [
     ...config.addons.flatMap((addon) => (addon.data === undefined ? [] : [addon.data])),
     ...dockerOf(config).flatMap(([, p]) => (p.dataRoot === undefined ? [] : [p.dataRoot])),
+    // The owner's sealed inputs of catalog addons: their existence only (through sudo -n when the folder is root's), never their content.
+    ...sealedPaths(config),
 ]
 
 /** The read-only probe script of a host file. */
@@ -119,7 +124,7 @@ export const probeScript = (config: HostConfig, withStats: boolean): string => {
         lines.push(
             `echo @@daemon ${name}; systemctl show ${q(unit)} -p LoadState -p ActiveState -p MemoryMax -p CPUQuotaPerSecUSec 2>/dev/null | tr '\\n' ' '; echo; test -S ${q(p.socket)} && echo socket || echo nosocket`,
             `DOCKER_HOST=unix://${p.socket} docker info --format 'reach {{.ServerVersion}}' 2>/dev/null || echo unreach`,
-            `DOCKER_HOST=unix://${p.socket} docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.State}}' 2>/dev/null | sed 's/^/ctr\t/'`,
+            `DOCKER_HOST=unix://${p.socket} docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.State}}\t{{.Label \"starci.host-config.render\"}}' 2>/dev/null | sed 's/^/ctr\t/'`,
             `for c in $(DOCKER_HOST=unix://${p.socket} docker ps -aq 2>/dev/null); do DOCKER_HOST=unix://${p.socket} docker inspect $c --format 'cap\t{{.Name}}\t{{.HostConfig.NanoCpus}}\t{{.HostConfig.Memory}}' 2>/dev/null; done`,
         )
         if (withStats) lines.push(`DOCKER_HOST=unix://${p.socket} docker stats --no-stream --format 'stat\t{{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}' 2>/dev/null`)
@@ -127,7 +132,7 @@ export const probeScript = (config: HostConfig, withStats: boolean): string => {
     for (const [name, k] of k3sOf(config)) {
         const ip = k.vm?.ip ?? "127.0.0.1"
         lines.push(`echo @@k3s ${name}; curl -s -o /dev/null -w 'ingress %{http_code}\\n' --max-time 5 http://${ip}:${String(k.ingressPort)}/ 2>/dev/null || echo 'ingress 000'`)
-        const kubectl = "kubectl get deploy,statefulset,daemonset -A --no-headers -o custom-columns=NS:.metadata.namespace,K:.kind,N:.metadata.name,R:.status.readyReplicas,W:.status.replicas,D:.status.numberReady,DW:.status.desiredNumberScheduled"
+        const kubectl = "kubectl get deploy,statefulset,daemonset -A --no-headers -o custom-columns=NS:.metadata.namespace,K:.kind,N:.metadata.name,R:.status.readyReplicas,W:.status.replicas,D:.status.numberReady,DW:.status.desiredNumberScheduled; kubectl get helmcharts.helm.cattle.io -n kube-system --no-headers -o custom-columns=N:.metadata.name,V:.spec.version,R:.metadata.annotations.starci\.org/render 2>/dev/null | sed 's/^/chart /'"
         if (k.ssh !== undefined) {
             // The key is a file on the host, used by the host's ssh; this machine never reads it.
             lines.push(`ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new -i ${k.ssh.key.replace(/^~\//, "$HOME/")} ${q(`${k.ssh.user}@${ip}`)} ${q(`KUBECONFIG=$HOME/.kube/config ${kubectl}`)} </dev/null 2>/dev/null | sed 's/^/wl /' || echo unreached`)
@@ -136,7 +141,7 @@ export const probeScript = (config: HostConfig, withStats: boolean): string => {
         }
     }
     lines.push("echo @@paths")
-    for (const path of pathsOf(config)) lines.push(`test -e ${q(path)} && printf 'yes\\t%s\\n' ${q(path)} || printf 'no\\t%s\\n' ${q(path)}`)
+    for (const path of pathsOf(config)) lines.push(`{ test -e ${q(path)} || sudo -n test -e ${q(path)} 2>/dev/null; } && printf 'yes\\t%s\\n' ${q(path)} || printf 'no\\t%s\\n' ${q(path)}`)
     if (withStats) lines.push("echo @@stats; docker stats --no-stream --format '{{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}' 2>/dev/null")
     lines.push("echo @@end")
     return `${lines.join("\n")}\n`
@@ -224,7 +229,7 @@ export const readObserved = (stdout: string): Observed => {
             ),
             socket: body[1] === "socket",
             reachable: body.some((line) => line.startsWith("reach ")),
-            containers: containers.map(([, n = "", image = "", state = ""]) => ({ name: n, image, state, cpus: caps.get(n)?.cpus ?? 0, memory: caps.get(n)?.memory ?? 0 })),
+            containers: containers.map(([, n = "", image = "", state = "", render = ""]) => ({ name: n, image, state, cpus: caps.get(n)?.cpus ?? 0, memory: caps.get(n)?.memory ?? 0, ...(render === "" || render === "<no value>" ? {} : { render }) })),
             stats: statsOf(body.filter((line) => line.startsWith("stat\t")).map((line) => line.slice(5))),
         }
     })
@@ -234,7 +239,8 @@ export const readObserved = (stdout: string): Observed => {
             const num = (v: string | undefined): number => (v === undefined || v === "<none>" ? 0 : Number(v) || 0)
             return kind === "DaemonSet" ? { namespace, kind, name, ready: num(daemonReady), wanted: num(daemonWanted) } : { namespace, kind, name, ready: num(ready), wanted: num(wanted) }
         })
-        return { platform: key.slice("k3s ".length), ingress: ingress === null || ingress[1] === "000" ? null : Number(ingress[1]), reached: workloads.length > 0, workloads }
+        const charts = body.filter((line) => line.startsWith("wl chart ")).map((line) => line.slice("wl chart ".length).trim().split(/\s+/)).map(([name = "", version = "", render = ""]) => ({ name, version, render: render === "<none>" ? "" : render }))
+        return { platform: key.slice("k3s ".length), ingress: ingress === null || ingress[1] === "000" ? null : Number(ingress[1]), reached: workloads.length > 0, workloads: workloads.filter((workload) => workload.namespace !== "chart"), charts }
     })
     return {
         login: s.get("login")?.[0] ?? "",

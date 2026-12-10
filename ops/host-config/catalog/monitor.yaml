@@ -1,0 +1,189 @@
+schema: starci/host-catalog@1
+category: monitor
+title: Metrics, dashboards and alerts
+zone: monitor
+entries:
+  prometheus:
+    title: Prometheus
+    why: "the metrics store and the alert rules of the server's monitoring stack (the standard rule pack in ops/vps/monitor/alerts.yml)"
+    platforms: [swarm]
+    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: prometheus, image: {image: prom/prometheus, pin: prometheus}, toggle: "monitor.components.prometheus"}
+    ui: {service: prometheus, port: 9090, auth: basic}
+    health: {path: /-/ready, note: "starci-monitor_prometheus 1/1"}
+    backup: ["volume:starci-monitor_prometheus (rebuildable; victoriametrics keeps the year)"]
+    monitor: {scrape: {service: prometheus, port: 9090}, dashboard: host, alerts: [TargetDown]}
+    idle: "always on"
+  grafana:
+    title: Grafana
+    why: "the dashboards, provisioned as code per component plus the Deployments board of every catalog tool"
+    platforms: [swarm]
+    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: grafana, image: {image: grafana/grafana, pin: grafana}, toggle: "monitor.components.grafana"}
+    ui: {service: grafana, port: 3000, auth: app}
+    health: {path: /api/health, note: "starci-monitor_grafana 1/1"}
+    backup: ["volume:starci-monitor_grafana"]
+    monitor: {dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    idle: "always on"
+  alertmanager:
+    title: Alertmanager
+    why: "routes the rule pack's alerts to Zalo, Telegram and email; each route's token is sealed by the owner"
+    platforms: [swarm]
+    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: alertmanager, image: {image: prom/alertmanager, pin: alertmanager}, toggle: "monitor.components.alertmanager"}
+    ui: {service: alertmanager, port: 9093, auth: basic}
+    health: {path: /-/ready, note: "starci-monitor_alertmanager 1/1"}
+    backup: []
+    monitor: {scrape: {service: alertmanager, port: 9093}, dashboard: services, alerts: [TargetDown]}
+    idle: "always on"
+  node-exporter:
+    title: node-exporter
+    why: "the host's CPU, memory, disk and network"
+    platforms: [swarm]
+    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: node-exporter, image: {image: prom/node-exporter, pin: node-exporter}, toggle: "monitor.components.node-exporter"}
+    health: {note: "global, one task per node"}
+    backup: []
+    monitor: {dashboard: host, alerts: [HostMemoryLow, HostDiskFull, HostCpuBusy]}
+    idle: "always on"
+  cadvisor:
+    title: cAdvisor
+    why: "every container's CPU and memory against its limit, by stack and service: the budget check of the catalog"
+    platforms: [swarm]
+    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: cadvisor, image: {image: gcr.io/cadvisor/cadvisor, pin: cadvisor}, toggle: "monitor.components.cadvisor"}
+    health: {note: "global, one task per node"}
+    backup: []
+    monitor: {dashboard: services, alerts: [ServiceMemoryNearLimit, ServiceRestarting]}
+    idle: "always on"
+  blackbox-exporter:
+    title: Blackbox exporter
+    why: "HTTP and certificate probes of every declared host name: uptime and certificate expiry"
+    platforms: [swarm]
+    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: blackbox, image: {image: prom/blackbox-exporter, pin: blackbox-exporter}, toggle: "monitor.components.blackbox"}
+    health: {note: "starci-monitor_blackbox 1/1"}
+    backup: []
+    monitor: {dashboard: deployments, alerts: [ProbeFailed, CertificateExpiresSoon]}
+    idle: "always on"
+  victoriametrics:
+    title: VictoriaMetrics
+    why: "the long-term store: a year of every series, federated from Prometheus each minute, so Prometheus keeps its short retention"
+    platforms: [swarm]
+    requires: []
+    install:
+      by: stack
+      services:
+        victoriametrics:
+          image: {image: victoriametrics/victoria-metrics, pin: host-victoriametrics}
+          command: ["-retentionPeriod=1y", "-storageDataPath=/storage", "-promscrape.config=/etc/vm/scrape.yml", "-selfScrapeInterval=60s", "-memory.allowedPercent=60"]
+          files: {scrape.yml: /etc/vm/scrape.yml}
+          volumes: ["storage:/storage"]
+          limits: {cpus: 1, memory: 1g}
+    files:
+      scrape.yml: |
+        global: {scrape_interval: 60s, scrape_timeout: 50s}
+        scrape_configs:
+          - job_name: federate
+            honor_labels: true
+            metrics_path: /federate
+            params: {"match[]": ['{__name__=~".+"}']}
+            static_configs: [{targets: ["starci-monitor_prometheus:9090"]}]
+    ui: {service: victoriametrics, port: 8428, auth: basic}
+    health: {path: /health, note: "victoriametrics 1/1; /health OK"}
+    backup: ["volume:storage"]
+    monitor: {scrape: {service: victoriametrics, port: 8428}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    idle: "always on"
+  pushgateway:
+    title: Pushgateway
+    why: "where a job that ends pushes its last result: the backup, the host plan's drift, a build; the rule pack reads them"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        pushgateway:
+          image: {image: prom/pushgateway, pin: host-pushgateway}
+          command: ["--persistence.file=/data/metrics", "--persistence.interval=5m"]
+          volumes: ["data:/data"]
+          limits: {cpus: 0.1, memory: 64m}
+    ui: {service: pushgateway, port: 9091, auth: basic}
+    health: {path: /-/ready, note: "pushgateway 1/1"}
+    backup: []
+    monitor: {scrape: {service: pushgateway, port: 9091}, dashboard: deployments, alerts: [BackupLate, HostDrift, BuildFailures]}
+    idle: "always on"
+  postgres-exporter:
+    title: postgres exporter
+    why: "metrics of the shared postgres and any database given to it, in multi-target mode (/probe?target=)"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        exporter:
+          image: {image: quay.io/prometheuscommunity/postgres-exporter, pin: host-postgres-exporter}
+          command: ["--config.file=/run/secrets/exporter.yml"]
+          secrets: {exporter.yml: /run/secrets/exporter.yml}
+          limits: {cpus: 0.1, memory: 64m}
+    secrets:
+      dsn-password: {seal: "the password of a read-only monitoring role (pg_monitor) on the databases it probes", optional: true}
+      exporter.yml: {template: exporter.yml}
+    files:
+      exporter.yml: |
+        auth_modules:
+          monitor:
+            type: userpass
+            userpass: {username: starci_monitor, password: "{{secret:dsn-password}}"}
+            options: {sslmode: disable}
+    health: {note: "exporter 1/1"}
+    backup: []
+    monitor: {scrape: {service: exporter, port: 9187}, dashboard: deployments, alerts: [PostgresDown, PostgresConnectionsNearMax]}
+    idle: "no target until a database grants it pg_monitor"
+  redis-exporter:
+    title: redis exporter
+    why: "metrics of valkey and any redis given to it, in multi-target mode (/scrape?target=)"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        exporter:
+          image: {image: oliver006/redis_exporter, pin: host-redis-exporter}
+          environment: {REDIS_ADDR: ""}
+          limits: {cpus: 0.1, memory: 64m}
+    health: {note: "exporter 1/1"}
+    backup: []
+    monitor: {scrape: {service: exporter, port: 9121}, dashboard: deployments, alerts: [RedisDown, RedisMemoryNearMax]}
+    idle: "no target until one is given"
+  kube-state-metrics:
+    title: kube-state-metrics
+    why: "the state of every Kubernetes object of the ops cluster (pod restarts, ready replicas), read by the agents there"
+    platforms: [k3s]
+    install:
+      by: helm
+      repo: https://prometheus-community.github.io/helm-charts
+      chart: kube-state-metrics
+      version: 9.2.0
+      values:
+        fullnameOverride: "{{addon}}"
+        resources: {limits: {cpu: 200m, memory: 256Mi}}
+        podAnnotations: {prometheus.io/scrape: "true", prometheus.io/port: "8080"}
+    limits: {cpus: 0.2, memory: 256m}
+    health: {note: "its Deployment ready"}
+    backup: []
+    monitor: {scrape: {service: "{{addon}}", port: 8080}, dashboard: deployments, alerts: [PodRestarting]}
+    idle: "always on"
+  opencost:
+    title: OpenCost
+    why: "the cost of each namespace of the ops cluster, priced from the central Prometheus"
+    platforms: [k3s]
+    install:
+      by: helm
+      repo: https://opencost.github.io/opencost-helm-chart
+      chart: opencost
+      version: 2.5.35
+      values:
+        fullnameOverride: "{{addon}}"
+        opencost:
+          prometheus: {internal: {enabled: false}, external: {enabled: true, url: "https://prometheus.{{zone:monitor}}"}, existingSecretName: "{{addon}}-prometheus"}
+          exporter: {resources: {limits: {cpu: 500m, memory: 512Mi}}}
+          ui: {enabled: true, resources: {limits: {cpu: 100m, memory: 128Mi}}}
+    limits: {cpus: 0.6, memory: 640m}
+    secrets:
+      prometheus: {host: "/etc/starci-host/monitor-auth/password", keys: {DB_BASIC_AUTH_USERNAME: monitor, DB_BASIC_AUTH_PW: "{{value}}"}}
+    ui: {service: "{{addon}}", port: 9090, auth: basic}
+    health: {note: "its Deployment ready"}
+    backup: []
+    monitor: {scrape: {service: "{{addon}}", port: 9003}, dashboard: deployments, alerts: [PodRestarting]}
+    idle: "always on"

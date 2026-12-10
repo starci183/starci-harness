@@ -2,7 +2,7 @@ import { stringify } from "yaml"
 import { shellQuote } from "../vps/ssh.js"
 import type { ApplyStep, Change, ProviderContext } from "./model.js"
 import type { ObservedService } from "./probe.js"
-import { exposedHosts } from "./schema.js"
+import { catalogHosts, exposedHosts } from "./schema.js"
 import type { HostConfig, K3sPlatform } from "./schema.js"
 
 /**
@@ -27,6 +27,8 @@ export interface EdgeRoute {
     readonly names: readonly string[]
     /** The addon whose edge basic-auth guards these domains; undefined when open to its own login (or a public site). */
     readonly basicAuth?: string
+    /** h2c when the backend speaks HTTP/2 in the clear (an agent's gRPC door); Traefik then talks h2c through the forwarder. */
+    readonly scheme?: "h2c"
 }
 
 /** The folder on the host holding an addon's edge basic-auth (user, password, htpasswd), root only. */
@@ -34,6 +36,39 @@ export const authDir = (addon: string): string => `/etc/starci-host/${addon}-aut
 
 /** The environment variable the edge deploy reads an addon's htpasswd line from. */
 export const authVariable = (addon: string): string => `EDGE_AUTH_${addon.toUpperCase().replaceAll("-", "_")}`
+
+/** Where a catalog addon's host names land: a k3s tool at its cluster's ingress (its Ingress routes the name), an adopted service as it runs,
+ * an owner verb's service in its stack, a part of another entry in that entry's stack, a stack entry's own service. One forwarder per target. */
+const catalogRoutes = (config: HostConfig, addon: HostConfig["addons"][number]): EdgeRoute[] => {
+    const entryValue = addon.entry
+    if (entryValue === undefined) return []
+    const platform = config.platforms[addon.on]
+    const install = entryValue.install
+    const targetOf = (service: string, port: number): string => {
+        if (platform?.kind === "k3s") return `${platform.vm?.ip ?? "host.docker.internal"}:${String(platform.ingressPort)}`
+        if (addon.adopt !== undefined) return `${addon.adopt}:${String(port)}`
+        if (install.by === "owner-verb") return `${install.stack}_${install.service}:${String(port)}`
+        if (install.by === "part-of") return `${config.addons.find((other) => other.entry?.id === install.use)?.name ?? install.use}_${service}:${String(install.port)}`
+        return `${addon.name}_${service}:${String(port)}`
+    }
+    const byTarget = new Map<string, { domains: string[]; auth: string; scheme: "http" | "h2c"; door: string }>()
+    for (const host of catalogHosts(config, addon)) {
+        const target = targetOf(host.service, host.port)
+        const key = `${target}|${host.auth}|${host.scheme}`
+        const found = byTarget.get(key) ?? { domains: [], auth: host.auth, scheme: host.scheme, door: host.scheme === "h2c" ? host.host.split(".")[0] ?? "door" : "" }
+        found.domains.push(host.host)
+        byTarget.set(key, found)
+    }
+    return [...byTarget.entries()].map(([key, value]) => ({
+        service: value.door === "" ? (addon.edgeService ?? addon.name) : `${addon.name}-${value.door}`,
+        target: key.split("|")[0] ?? "",
+        owner: `${addon.name} (${entryValue.category}/${entryValue.id})`,
+        domains: value.domains,
+        names: [],
+        ...(value.auth === "basic" ? { basicAuth: addon.name } : {}),
+        ...(value.scheme === "h2c" ? { scheme: "h2c" as const } : {}),
+    }))
+}
 
 /** The forwarders the declarations ask for. */
 export const desiredRoutes = (config: HostConfig): EdgeRoute[] => {
@@ -49,6 +84,10 @@ export const desiredRoutes = (config: HostConfig): EdgeRoute[] => {
             for (const exposed of exposedHosts(addon)) {
                 routes.push({ service: `${addon.name}-${exposed.component}`, target: `${addon.stack ?? addon.name}_${exposed.component}:${String(exposed.port)}`, owner: `${addon.name}.${exposed.component}`, domains: [exposed.host], names: [], ...(exposed.auth === "basic" ? { basicAuth: addon.name } : {}) })
             }
+            continue
+        }
+        if (addon.kind === "catalog") {
+            routes.push(...catalogRoutes(config, addon))
             continue
         }
         if (addon.domains.length === 0) continue
@@ -116,6 +155,7 @@ export const renderEdge = (config: HostConfig, routes: readonly EdgeRoute[], soc
     const defined = new Set<string>()
     for (const route of routes) {
         const labels: Record<string, string> = { "traefik.enable": "true", "traefik.swarm.network": edge.network, [`traefik.http.services.${route.service}.loadbalancer.server.port`]: "8080" }
+        if (route.scheme === "h2c") labels[`traefik.http.services.${route.service}.loadbalancer.server.scheme`] = "h2c"
         const middleware = route.basicAuth === undefined ? undefined : `${route.basicAuth}-auth`
         if (middleware !== undefined && route.basicAuth !== undefined && !defined.has(middleware)) {
             labels[`traefik.http.middlewares.${middleware}.basicauth.users`] = `\${${authVariable(route.basicAuth)}}`

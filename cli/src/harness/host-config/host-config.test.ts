@@ -109,6 +109,7 @@ const observedBox = (overrides: Partial<Observed> = {}): Observed => ({
             platform: "k3s",
             ingress: 404,
             reached: true,
+            charts: [],
             workloads: [
                 { namespace: "web", kind: "Deployment", name: "web-landing", ready: 1, wanted: 1 },
                 { namespace: "web", kind: "Deployment", name: "web-admin", ready: 1, wanted: 1 },
@@ -359,7 +360,7 @@ test("the k3s agents ship with basic auth read from a mounted file, as DaemonSet
     assert.match(alloy, /password_file = "\/etc\/ship\/password"/)
     assert.match(alloy, /loki\.source\.file "pods"/)
     const docs = agentManifests(agent, "monitoring", images, alloy).split("---\n").map((doc) => parse(doc) as { kind: string; metadata: { name: string } })
-    assert.deepEqual(docs.map((doc) => `${doc.kind}/${doc.metadata.name}`), ["Namespace/monitoring", "DaemonSet/monitor-agent-node-exporter", "ConfigMap/monitor-agent-alloy", "DaemonSet/monitor-agent-alloy"])
+    assert.deepEqual(docs.map((doc) => `${doc.kind}/${doc.metadata.name}`), ["Namespace/monitoring", "DaemonSet/monitor-agent-node-exporter", "ServiceAccount/monitor-agent-alloy", "ClusterRole/monitor-agent-alloy-pods", "ClusterRoleBinding/monitor-agent-alloy-pods", "ConfigMap/monitor-agent-alloy", "DaemonSet/monitor-agent-alloy"])
 })
 
 test("apply runs nothing without --confirm and refuses under the memory floor", async () => {
