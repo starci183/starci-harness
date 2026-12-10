@@ -42,9 +42,13 @@ The parts of every field stand on the Field rule (label 8, help 4, field to fiel
 holds a field is an `md` row. Fields inside a narrow owner stay one column (RESPONSIVE-1).
 
 ## States
-The label is always visible (a placeholder never replaces it). Error lives on the field, once (FEEDBACK-1);
+The label is always visible (a placeholder never replaces it) and is plain text: the body size, the regular weight, the main
+foreground, never muted; only the help under the field is muted (`DNA-COMMON-TYPE-FIELD-LABEL`). Error lives on the field, once (FEEDBACK-1);
 standing guidance is the `description`, under the control (`DNA-COMMON-FIELD-ANATOMY-ORDER`). Exactly one focus
-ring, on the field frame. Disabled and skeleton per CTA-3. A `CopyField` adds copied (about two seconds, announced
+ring, on the field frame: an Input with an end action (a secret's reveal eye, its copy) is ONE box, its edge and ring drawn round the value
+and the actions together, never cut at the action. Each end action is the Grammar's link-look icon button inside the box (the 40 hit area,
+no ground, no border, no divider in any state; the glyph muted at rest and the foreground on hover or press; keyboard focus shows only its
+ring); `revealLabel` and `hideLabel` are its accessible names. At 40 on a phone too: the 16px value a phone needs never grows the box. Disabled and skeleton per CTA-3. A `CopyField` adds copied (about two seconds, announced
 politely) and failed (the field's error). Known field types declare autofill and input-mode hints.
 
 ## Owner split

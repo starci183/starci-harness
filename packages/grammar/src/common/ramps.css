@@ -8,7 +8,8 @@
 @layer starci-grammar-common {
     .grammar-common-root {
         /* TYPE. Sizes in rem, named by step; the leading beside a size is the rem step of the same name or a ratio. */
-        --grammar-text-2xs: 0.6875rem;
+        /* No text under 12 (0.64.64, the mobile standard): the 2xs step is the 12 floor, kept as a name for the parts that read it. */
+        --grammar-text-2xs: 0.75rem;
         --grammar-text-xs: 0.75rem;
         /* THE FINAL TYPE SCALE (owner, 2026-11-09): no 13 anywhere. `sm` is retired into the UI step (14) and kept as a name. */
         --grammar-text-sm: 0.875rem;

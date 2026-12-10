@@ -207,10 +207,10 @@ const CopyFieldControl = (props: CopyFieldProps) => {
                         data-contract="TONE-2"
                         data-copied={state === "copied" ? "true" : "false"}
                         data-grammar-copy-action="true"
-                        className="starci-core-input-reveal starci-core-input-copy"
+                        className="starci-core-field-action starci-core-input-copy"
                         onClick={() => void copy()}
                     >
-                        <Glyph aria-hidden="true" className="starci-core-input-reveal-icon" />
+                        <Glyph aria-hidden="true" className="starci-core-field-action-icon" />
                     </button>
                 </HeroInputGroup.Suffix>
             </HeroInputGroup>
