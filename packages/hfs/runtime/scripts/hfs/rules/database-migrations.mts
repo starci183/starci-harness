@@ -1,5 +1,6 @@
 // database-migrations.mts - L02 migration name, UTC ordering and base-branch immutability checks. Git reads go
 // through the runtime API call files, and specs may inject the same small runner contract used by database.mts.
+import { diff } from '../../api/git/diff.mjs';
 import { lsTree } from '../../api/git/ls-tree.mjs';
 import { mergeBase } from '../../api/git/merge-base.mjs';
 import { show } from '../../api/git/show.mjs';
@@ -36,7 +37,7 @@ export function migrationStamp(text: string) {
     && date.getUTCHours() === hour && date.getUTCMinutes() === minute && date.getUTCSeconds() === second ? stamp : null;
 }
 
-/** The three git reads L02 makes: (args, {cwd}) -> {ok, stdout}. */
+/** The git reads L02 makes (merge-base, show, ls-tree, diff): (args, {cwd}) -> {ok, stdout}. */
 export function defaultGit(args: Parsed, { cwd }: { cwd: string }) {
   const [verb, ...rest] = args;
   const env = withoutGitLocalEnv(process.env);
@@ -44,6 +45,7 @@ export function defaultGit(args: Parsed, { cwd }: { cwd: string }) {
   if (verb === 'previous-release') return previousReleaseTag(cwd, env, rest[0]);
   let call = show;
   if (verb === 'ls-tree') call = lsTree;
+  if (verb === 'diff') call = diff;
   const result = call(rest, { cwd, env, maxBuffer: 64 * 1024 * 1024 });
   return { ok: !result.error && result.status === 0, stdout: result.stdout };
 }
