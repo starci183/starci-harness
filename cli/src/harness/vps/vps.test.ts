@@ -9,7 +9,7 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
 import { loadPolicy, refusalRules } from "../policy.js"
-import { refusedKeyFindings, refusedPathHits, scanDiff } from "../../shared/secrets.js"
+import { lineFindings, refusedKeyFindings, refusedPathHits, scanDiff } from "../../shared/secrets.js"
 import { CATCH_ALL, cloudflareCall, dnsAction, ingressWith, ingressWithout, wantedRecord } from "./cloudflare.js"
 import { edgeNames } from "../../core/vps/domain.js"
 import { bootstrapPlan, deployUser, edgeBindScript, edgeRouteStep, edgeStackFile, edgeUpPlan, grantPlan, routeOf, swarmInitPlan, traefikServes, uiStackFile, uiUpPlan } from "./plan.js"
@@ -260,6 +260,16 @@ void test("the secret scan refuses a tracked server file and a password key anyw
     assert.deepEqual(refusedKeyFindings(`  "${["ssh", "Password"].join("")}": "x"`, rules), ["server-password-key"])
     assert.deepEqual(refusedKeyFindings(`${["MYSQL", "ROOT", "PASSWORD"].join("_")}=x`, rules), [])
     assert.deepEqual(refusedKeyFindings("const rootPass = 1", rules), [])
+    // A Docker secret named by a refused key holds no password when its value is a reference: a mount path or a generate declaration.
+    const dockerSecret = ["root", "password"].join("-")
+    assert.deepEqual(refusedKeyFindings(`      ${dockerSecret}: {generate: password}`, rules), [])
+    assert.deepEqual(refusedKeyFindings(`  secrets: {root-user: /run/secrets/root-user, ${dockerSecret}: /run/secrets/${dockerSecret}}`, rules), [])
+    assert.deepEqual(refusedKeyFindings(`${key}: "file:///run/secrets/vps"`, rules), [])
+    assert.deepEqual(refusedKeyFindings(`  secrets: {a: {generate: hex32}, ${dockerSecret}: hunter2hunter2}`, rules), ["server-password-key"])
+    // An assigned secret whose value is a file:// reference names the file the service reads, never the credential.
+    const secretKey = ["AUTHENTIK", "SECRET", "KEY"].join("_")
+    assert.deepEqual(lineFindings("ops/host-config/catalog/auth.yaml", `${secretKey}: "file:///run/secrets/secret-key"`), [])
+    assert.deepEqual(lineFindings("ops/host-config/catalog/auth.yaml", `${secretKey}: "q8Zr2Lw0Vt5Kp1Xn"`), ["assigned-secret"])
     const envelope = ["+++ b/x.enc.yaml", "@@ -0,0 +1,2 @@", `+${key}: ENC[AES256_GCM,data:abc,type:str]`, "+sops: {}"].join("\n")
     assert.deepEqual(
         scanDiff(envelope, [], () => `${key}: ENC[AES256_GCM,data:abc]\nsops: {}\n`, rules).map((hit) => hit.pattern),

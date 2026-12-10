@@ -135,7 +135,7 @@ export const appsAddon: AddonProvider = {
     plan: (addon, context) => {
         const subject = `addon ${addon.name} (apps on ${addon.on}, release ${addon.release ?? ""} in ${addon.namespace ?? ""})`
         const seen = observedOf(context, addon.on)
-        if (seen === undefined || !seen.reached) return { subject, action: "blocked", detail: [`the cluster of ${addon.on} was not read (declare its ssh: { user, key } so the host reaches its kubectl)`], steps: [] }
+        if (!seen?.reached) return { subject, action: "blocked", detail: [`the cluster of ${addon.on} was not read (declare its ssh: { user, key } so the host reaches its kubectl)`], steps: [] }
         const detail: string[] = []
         const missing: string[] = []
         for (const app of addon.apps ?? []) {

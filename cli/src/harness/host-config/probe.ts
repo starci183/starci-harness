@@ -124,7 +124,7 @@ export const probeScript = (config: HostConfig, withStats: boolean): string => {
         lines.push(
             `echo @@daemon ${name}; systemctl show ${q(unit)} -p LoadState -p ActiveState -p MemoryMax -p CPUQuotaPerSecUSec 2>/dev/null | tr '\\n' ' '; echo; test -S ${q(p.socket)} && echo socket || echo nosocket`,
             `DOCKER_HOST=unix://${p.socket} docker info --format 'reach {{.ServerVersion}}' 2>/dev/null || echo unreach`,
-            `DOCKER_HOST=unix://${p.socket} docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.State}}\t{{.Label \"starci.host-config.render\"}}' 2>/dev/null | sed 's/^/ctr\t/'`,
+            `DOCKER_HOST=unix://${p.socket} docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.State}}\t{{.Label "starci.host-config.render"}}' 2>/dev/null | sed 's/^/ctr\t/'`,
             `for c in $(DOCKER_HOST=unix://${p.socket} docker ps -aq 2>/dev/null); do DOCKER_HOST=unix://${p.socket} docker inspect $c --format 'cap\t{{.Name}}\t{{.HostConfig.NanoCpus}}\t{{.HostConfig.Memory}}' 2>/dev/null; done`,
         )
         if (withStats) lines.push(`DOCKER_HOST=unix://${p.socket} docker stats --no-stream --format 'stat\t{{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}' 2>/dev/null`)
@@ -132,7 +132,7 @@ export const probeScript = (config: HostConfig, withStats: boolean): string => {
     for (const [name, k] of k3sOf(config)) {
         const ip = k.vm?.ip ?? "127.0.0.1"
         lines.push(`echo @@k3s ${name}; curl -s -o /dev/null -w 'ingress %{http_code}\\n' --max-time 5 http://${ip}:${String(k.ingressPort)}/ 2>/dev/null || echo 'ingress 000'`)
-        const kubectl = "kubectl get deploy,statefulset,daemonset -A --no-headers -o custom-columns=NS:.metadata.namespace,K:.kind,N:.metadata.name,R:.status.readyReplicas,W:.status.replicas,D:.status.numberReady,DW:.status.desiredNumberScheduled; kubectl get helmcharts.helm.cattle.io -n kube-system --no-headers -o custom-columns=N:.metadata.name,V:.spec.version,R:.metadata.annotations.starci\.org/render 2>/dev/null | sed 's/^/chart /'"
+        const kubectl = "kubectl get deploy,statefulset,daemonset -A --no-headers -o custom-columns=NS:.metadata.namespace,K:.kind,N:.metadata.name,R:.status.readyReplicas,W:.status.replicas,D:.status.numberReady,DW:.status.desiredNumberScheduled; kubectl get helmcharts.helm.cattle.io -n kube-system --no-headers -o custom-columns=N:.metadata.name,V:.spec.version,'R:.metadata.annotations.starci\\.org/render' 2>/dev/null | sed 's/^/chart /'"
         if (k.ssh !== undefined) {
             // The key is a file on the host, used by the host's ssh; this machine never reads it.
             lines.push(`ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new -i ${k.ssh.key.replace(/^~\//, "$HOME/")} ${q(`${k.ssh.user}@${ip}`)} ${q(`KUBECONFIG=$HOME/.kube/config ${kubectl}`)} </dev/null 2>/dev/null | sed 's/^/wl /' || echo unreached`)

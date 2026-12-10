@@ -57,7 +57,9 @@ refusedPaths:
     glob: "ops/vps/*.enc.yaml"
 # Key names refused anywhere, a sealed envelope included (its keys are plaintext): a regex source matched against a whole key name
 # followed by `:` or `=`, any case. A server is reached by key only (contexts/harness/managed-vps.md), so a password key such as
-# VPS_PASSWORD or ROOT_PASSWORD names a credential nothing keeps.
+# VPS_PASSWORD or ROOT_PASSWORD names a credential nothing keeps. A key whose value is a reference to a secret, never the secret (a
+# `file://` URI, a mounted Docker secret's /run/secrets/<name> path, a host-config catalog `{generate: ...}` declaration), is no finding
+# here, and such a value is no `assigned-secret` either (cli/src/shared/secrets.ts SECRET_REFERENCE).
 refusedKeys:
   - name: server-password-key
     pattern: "(?:VPS|ROOT|SSH|SERVER|SUDO)[_-]?PASS(?:WORD|WD)"

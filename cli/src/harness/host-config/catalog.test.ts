@@ -71,6 +71,13 @@ addons:
   starci-gatus:     { on: swarm, use: gatus }
 `
 const hostConfig = (text = HOST): HostConfig => parseHostConfig(text, "cat-1.yaml", catalog)
+
+/** The addon `name` of `config`, failing the test when the host file does not declare it. */
+const addonOf = (config: HostConfig, name: string): HostConfig["addons"][number] => {
+    const found = config.addons.find((addon) => addon.name === name)
+    assert.ok(found, `the host file declares ${name}`)
+    return found
+}
 const refusedWith = (text: string, code: string): void => {
     assert.throws(
         () => hostConfig(text),
@@ -183,21 +190,21 @@ void test("the plan: a stack entry deploys at its render, an unsealed one is hel
     assert.match(text, /against the target 45G/)
     assert.ok(!undeclaredOf(config, observed()).some((line) => line.includes("ops")), "an adopted stack is no stranger")
     // The stack is judged by its render label: the same render running is no change.
-    const stack = catalogStack(config, config.addons.find((addon) => addon.name === "starci-dozzle")!, images.pins ?? {})
+    const stack = catalogStack(config, addonOf(config, "starci-dozzle"), images.pins ?? {})
     const running = planHost(config, observed({ services: [...observed().services, service("starci-dozzle_dozzle", { labels: { "com.docker.stack.namespace": "starci-dozzle", "starci.host-config.render": stack.render } })] }), images)
     assert.equal(running.changes.find((entry) => entry.subject.startsWith("addon starci-dozzle "))?.action, "none")
 })
 
 void test("a missing required seal exits 4 naming HOST_NEEDS_SEAL; secrets are made on the host and never rendered", () => {
     const config = hostConfig()
-    const woodpecker = config.addons.find((addon) => addon.name === "starci-woodpecker")!
+    const woodpecker = addonOf(config, "starci-woodpecker")
     const lines = secretLines(config, woodpecker, ["github-client"]).join("\n")
     assert.match(lines, /HOST_NEEDS_SEAL: starci-woodpecker\/github-client .*exit 4/)
     assert.equal(sealsOf(config, woodpecker).length, 2)
     const step = stackStep(config, woodpecker, images.pins ?? {})
     assert.match(step.script, /openssl rand -hex 32/)
     assert.doesNotMatch(step.script, /WOODPECKER_AGENT_SECRET: [a-f0-9]{16}/)
-    const argocd = config.addons.find((addon) => addon.name === "starci-argocd")!
+    const argocd = addonOf(config, "starci-argocd")
     assert.match(helmChart(config, argocd).manifest, /fullnameOverride: starci-argocd/)
 })
 
@@ -223,7 +230,7 @@ void test("the install test sandbox orders requirements first and names every en
 
 void test("a literal $ of an entry (a shell's $(cat ...)) is doubled in the stack file; the deploy's own ${SECRET_*} stays one", () => {
     const config = hostConfig(HOST.replace("  starci-gatus:     { on: swarm, use: gatus }", "  starci-gatus:     { on: swarm, use: gatus }\n  starci-drone:     { on: swarm, use: drone }"))
-    const drone = config.addons.find((addon) => addon.name === "starci-drone") as HostConfig["addons"][number]
+    const drone = addonOf(config, "starci-drone")
     const file = catalogStack(config, drone, images.pins ?? {}).file
     assert.match(file, /\$\$\(cat \/run\/secrets\/github-client\)/)
     assert.doesNotMatch(file, /[^$]\$\(cat/)

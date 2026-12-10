@@ -1,6 +1,6 @@
 import { shellQuote } from "../../vps/ssh.js"
 import { unchanged } from "../model.js"
-import type { AddonProvider, ApplyStep, Change, PlatformProvider, ProviderContext } from "../model.js"
+import type { AddonProvider, ApplyStep, Change, PlatformProvider } from "../model.js"
 import { mebibytes } from "../schema.js"
 import type { Addon, HostConfig, K3sPlatform, LibvirtPlatform, Machine } from "../schema.js"
 import { vmShellSteps } from "./k3s.js"

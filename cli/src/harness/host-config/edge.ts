@@ -242,12 +242,19 @@ export const planEdge = (context: ProviderContext): Change => {
         }
     }
     // Names that do not resolve to the host are grouped by their parent: two or more under one parent ask for one wildcard record.
-    const unresolved = routes.flatMap((route) => probeNames(route)).filter((name) => context.dns?.[name] !== undefined && context.dns[name]?.includes(config.publicIp) !== true)
+    const unresolved = routes.flatMap((route) => probeNames(route)).filter((name) => {
+        const resolved = context.dns?.[name]
+        return resolved !== undefined && !resolved.includes(config.publicIp)
+    })
     const parents = new Map<string, string[]>()
     for (const name of unresolved) parents.set(name.split(".").slice(1).join("."), [...(parents.get(name.split(".").slice(1).join(".")) ?? []), name])
     for (const [parent, names] of parents) {
         if (names.length > 1) detail.push(`DNS: ${names.join(", ")} do not resolve to ${config.publicIp}: the owner adds one record *.${parent} A ${config.publicIp}`)
-        else for (const name of names) detail.push(`DNS: ${name} resolves to ${context.dns?.[name]?.join(", ") || "nothing"}, not ${config.publicIp}: the owner adds its A record`)
+        else
+            for (const name of names) {
+                const resolved = context.dns?.[name] ?? []
+                detail.push(`DNS: ${name} resolves to ${resolved.length > 0 ? resolved.join(", ") : "nothing"}, not ${config.publicIp}: the owner adds its A record`)
+            }
     }
     if (!changed) return { subject: `edge ${edge.stack}`, action: "none", detail, steps: [] }
     const file = renderEdge(config, routes, images.socat)

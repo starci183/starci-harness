@@ -43,8 +43,16 @@ const PLACEHOLDER = /fixture|stub|fake|dummy|placeholder|example|sample|changeme
  */
 const KEY_NAME = /^[A-Z][A-Z0-9]*(?:_[A-Z][A-Z0-9]*)+$/
 
-/** A captured value that is no credential: a stand-in that says so, or a key's name. */
-const notCredential = (value: string): boolean => PLACEHOLDER.test(value) || KEY_NAME.test(value)
+/**
+ * A reference to a secret, never the secret: a `file://` URI the service reads its credential from
+ * (`AUTHENTIK_SECRET_KEY: "file:///run/secrets/secret-key"`), the path of a mounted Docker secret (`/run/secrets/db-password`), or
+ * a host-config catalog declaration the harness fills at install (`{generate: password}`, ops/host-config/catalog). It names where
+ * a credential lives or how it is made, like a key's name, and holds none.
+ */
+const SECRET_REFERENCE = /^["'`]?(?:file:\/\/\/?[^\s"'`]+|\/run\/secrets\/[\w.-]+|\{\s*generate\s*:\s*[\w-]+\s*\})/
+
+/** A captured value that is no credential: a stand-in that says so, a key's name, or a reference to a secret. */
+const notCredential = (value: string): boolean => PLACEHOLDER.test(value) || KEY_NAME.test(value) || SECRET_REFERENCE.test(value)
 
 const SECRET_WORD = "password|passwd|passphrase|secret|credentials?|token|api[_-]?key|private[_-]?key|secret[_-]?key|signing[_-]?key|service[_-]?role[_-]?key"
 
@@ -127,8 +135,18 @@ export const refusedPathHits = (files: readonly string[], rules: RefusalRules): 
 /** A key assignment whose whole name matches `pattern` (YAML, JSON, dotenv, code), any case: the name, maybe quoted, then `:` or `=`. */
 const keyAssignment = (pattern: string): RegExp => new RegExp(`(?<![A-Za-z0-9_$.-])["'\`]?(?:${pattern})["'\`]?\\s*[:=]`, "i")
 
-/** The refused key rules one line breaks, by name. */
-export const refusedKeyFindings = (text: string, rules: RefusalRules): string[] => rules.keys.filter((rule) => keyAssignment(rule.pattern).test(text)).map((rule) => rule.name)
+/**
+ * The refused key rules one line breaks, by name: each assignment of a refused key name whose value is not a reference to a secret
+ * (SECRET_REFERENCE: a `file://` URI, a mounted Docker secret's path, a `{generate: ...}` declaration). A Docker secret such as
+ * minio's `root-password: {generate: password}` names a generated service credential the harness seals, not a password someone keeps.
+ */
+export const refusedKeyFindings = (text: string, rules: RefusalRules): string[] =>
+    rules.keys
+        .filter((rule) => {
+            const assignment = new RegExp(keyAssignment(rule.pattern).source, "gi")
+            return [...text.matchAll(assignment)].some((hit) => !SECRET_REFERENCE.test(text.slice(hit.index + hit[0].length).trimStart()))
+        })
+        .map((rule) => rule.name)
 
 const HUNK_HEADER =/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/
 

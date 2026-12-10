@@ -269,6 +269,13 @@ slots:
     presence: optional
     holds: the compose files of the host stack ops/host.yaml declares in ops/host/stack (Sonar, its database, the tunnel, the local npm registry and its config), as data the host verbs run
     rule: CONTRIB-9 data is data
+  - id: ops.host-catalog
+    path:
+      - ops/host-config/README.md
+      - "ops/host-config/catalog/*.yaml"
+    presence: optional
+    holds: the addon catalog of host files, one file per category (schema starci/host-catalog@1) and its README, as data cli/src/harness/host-config/catalog.ts validates
+    rule: CONTRIB-9 data is data
   - id: ops.vps-servers
     path: "ops/vps/servers/*.yaml"
     presence: optional
@@ -368,6 +375,11 @@ slots:
     presence: required
     holds: the shared harness modules (ledgers, settling, graph, routing, seat launch, Orca) the verbs share
     rule: cli/README.md
+  - id: cli.harness-fixtures
+    path: "cli/src/harness/<group>/fixtures/*.yaml"
+    presence: optional
+    holds: test data a harness module's specs read and never compile (the sample host file the host-config specs parse)
+    rule: CONTRIB-9
   - id: cli.shared
     path: "cli/src/shared/*.ts"
     presence: required
