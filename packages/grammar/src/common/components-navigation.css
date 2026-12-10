@@ -513,6 +513,76 @@
         white-space: nowrap;
     }
 
+    /*
+     * THE BRAND SLOT IS ONE LINE (0.64.65, h-grammar-mobile-2; NIVO mobile-adoption at 375: the launch bar's "Launch" chip wrapped under the
+     * logo, and the console's workspace switcher was cut to "Cửa hàn" with no ellipsis). Whatever the app puts in the brand (a logo and a
+     * product chip in a `Cluster`, a mark beside a switcher `Button`) stands on ONE line and never wraps: the brand's own flex children and any
+     * Cluster in it are `nowrap` and may shrink. A `Button` in the brand (the workspace switcher) is the part that gives way: it shrinks to the
+     * room left, its label ends in an ellipsis and its caret (`endContent`) stays whole; the label keeps the full name as the button's
+     * accessible name, and a pointer resting on a cut label shows the whole of it (Button sets `title` on a label that overflows). A logo, a
+     * mark and a chip keep their own size.
+     */
+    .starci-core-top-bar-brand,
+    .starci-core-top-bar-brand > :where(.starci-core-cluster, div, span) {
+        flex-wrap: nowrap;
+        min-width: 0;
+    }
+
+    .starci-core-top-bar-brand :where(.starci-core-cluster) > * {
+        flex-shrink: 0;
+    }
+
+    .starci-core-top-bar-brand :where(.starci-core-cluster) > :has(.starci-core-button),
+    .starci-core-top-bar-brand :where(.starci-core-cluster) > .starci-core-button {
+        flex-shrink: 1;
+        min-width: 0;
+    }
+
+    .starci-core-top-bar-brand .starci-core-button {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        flex-shrink: 1;
+    }
+
+    .starci-core-top-bar-brand .starci-core-button > [data-grammar-button-label] {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .starci-core-top-bar-brand .starci-core-button > :not([data-grammar-button-label]) {
+        flex: none;
+    }
+
+    /* A product chip beside the logo (a `Badge`) never wraps and never shrinks: it stands whole or, on a phone, leaves (below). */
+    .starci-core-top-bar-brand [data-component="Badge"] {
+        flex: none;
+        white-space: nowrap;
+    }
+
+    /*
+     * THE PHONE BAR DEGRADES IN ORDER (0.64.65). Under 48rem, where the navigation has left the row, the brand is the part that matters most:
+     * it takes every pixel the menu trigger and the end cluster leave (`flex: 1 1 auto`), the row's gap tightens from the row gap (12) to the
+     * inline gap (8) so the switcher keeps more of its name, and under 30rem a product chip in the brand is dropped (the logo alone names the
+     * product on a phone; the chip comes back from 30rem). The actions never shrink: they are the bar's commands.
+     */
+    @media (max-width: 47.999rem) {
+        .starci-core-top-bar-main {
+            gap: var(--grammar-inline-gap);
+        }
+
+        .starci-core-top-bar-brand {
+            flex: 1 1 auto;
+        }
+    }
+
+    @media (max-width: 30rem) {
+        .starci-core-top-bar-brand [data-component="Badge"] {
+            display: none;
+        }
+    }
+
     .starci-core-top-bar-navigation {
         display: flex;
         min-width: 0;
@@ -555,10 +625,11 @@
     /*
      * THE BAR'S ICON ACTIONS ARE GHOSTS (0.64.64, owner 2026-12-10: "nút đổi ngôn ngữ là icon button ghost 40px, không vòng viền"; the rule
      * "icon actions are ghost icon buttons, never bordered circles"). An IconButton in a header bar (the TopBar's actions and custom buttons,
-     * an EntryFrame's tools) wears no ring whatever look it was given, unless it is the bar's one primary: no border, no ground at rest, the
+     * an EntryFrame's tools, and since 0.64.65 a SiteHeader's tools and its phone menu button: a landing header's language globe kept its ring
+     * because the rule reached only the TopBar) wears no ring whatever look it was given, unless it is the bar's one primary: no border, no ground at rest, the
      * neutral soft ground on hover and press, the glyph in the foreground, the 40 box and the keyboard ring kept. An app writes no variant for it.
      */
-    :is(.starci-core-top-bar-actions, .starci-core-top-bar-custom, .starci-core-entry-tools, .starci-core-entry-bar-tools) .starci-core-icon-button[data-variant="border"] {
+    :is(.starci-core-top-bar-actions, .starci-core-top-bar-custom, .starci-core-entry-tools, .starci-core-entry-bar-tools, .starci-core-site-header-tools) .starci-core-icon-button[data-variant="border"] {
         --button-bg: transparent;
         --button-bg-hover: var(--default);
         --button-bg-pressed: var(--default);
@@ -568,7 +639,7 @@
         color: var(--foreground);
     }
 
-    :is(.starci-core-top-bar-actions, .starci-core-top-bar-custom, .starci-core-entry-tools, .starci-core-entry-bar-tools) .starci-core-icon-button[data-variant="border"]:is(:hover, [data-hovered="true"], :active, [data-pressed="true"], [aria-expanded="true"]):not(:disabled, [data-disabled="true"]) {
+    :is(.starci-core-top-bar-actions, .starci-core-top-bar-custom, .starci-core-entry-tools, .starci-core-entry-bar-tools, .starci-core-site-header-tools) .starci-core-icon-button[data-variant="border"]:is(:hover, [data-hovered="true"], :active, [data-pressed="true"], [aria-expanded="true"]):not(:disabled, [data-disabled="true"]) {
         background: var(--default) !important;
     }
 
@@ -2384,6 +2455,18 @@
      * pointing down, and turns up (-180) when the section opens; the sections are split by the hairline between them, no frame around them.
      */
     .starci-core-generic-accordion-title { flex: 1 1 auto; order: 1; }
+    /*
+     * THE ACCORDION HEAD IS 40 (0.64.65, h-grammar-mobile-2; DNA-COMMON-ONE-CONTROL-SIZE). The vendor trigger is `py-4` (16 above, 16 below) round
+     * a 20 line, so a one-line head stood 52 while every other control is 40. The padding is the half of what the control size leaves round one
+     * 20 line (8 + 24 room for a 20 line or a 24 glyph = 40), so a one-line head is exactly 40 and a head that wraps grows by its lines only, with
+     * the same 8 above and below. A head that leads with a 40 row tile grows to the tile plus that breathing room, as a row does.
+     */
+    .starci-core-generic-accordion-trigger {
+        box-sizing: border-box;
+        min-block-size: var(--starci-core-control-min-size);
+        padding-block: 0.5rem;
+    }
+
     .starci-core-generic-accordion-indicator { order: 2; margin-inline-start: auto !important; transform: none; }
     /* Open reads off HeroUI's own flag on the indicator (`data-expanded`), the item's state attribute as well, whichever the vendor writes. */
     :is(.starci-core-generic-accordion-indicator[data-expanded="true"], .starci-core-generic-accordion-item[data-grammar-disclosure-state="open"] .starci-core-generic-accordion-indicator, .starci-core-generic-accordion-item[data-expanded="true"] .starci-core-generic-accordion-indicator) { transform: rotate(-180deg); }

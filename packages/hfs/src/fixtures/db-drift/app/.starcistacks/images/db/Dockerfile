@@ -8,7 +8,7 @@
 FROM postgres:17.11@sha256:31ba9c94a03ada9988f2bb493a22a75eef3a185884533e5cdbcd498ea835b08f
 ADD --checksum=sha256:67221f288f42f95c002a64df40f7d660e765e32df8ada0f2672ba915a14827f7 https://github.com/pgmq/pgmq/archive/refs/tags/v1.13.1.tar.gz /tmp/pgmq.tar.gz
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends postgresql-17-pgvector=0.8.7-1.pgdg13+1 \
+    && apt-get install -y --no-install-recommends postgresql-17-pgvector=0.8.7-1.pgdg13+2 \
     && rm -rf /var/lib/apt/lists/* \
     && tar -xzf /tmp/pgmq.tar.gz -C /tmp \
     && extension="$(pg_config --sharedir)/extension" \
