@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.38 - 2026-12-10
+
+- Fixed (h-multi-db-moves, R213/R431 landed migrations, BE-PERSISTENCE-27): a migration moved into its database's folder (`db/migrations/*.sql` -> `db/migrations/<name>/`, archive likewise) stays a landed file when git pairs it with its old path as a rename or its pre-move path `db/migrations/<file>` holds the same text at the merge-base, so its `DB_PRIMARY_KEY_SHAPE`, `DB_FOREIGN_KEY_INDEX`, `DB_FOREIGN_KEY_NAME`, destructive and dynamic DDL findings stay known items; the source lines of a moved reset baseline match their pre-move migrations the same way. A moved file whose text changed, and a new file, are judged in full.
+- Fixed (R454 `DB_ENV_KEY_MISSING`): the env keys of an app are read where its deploy reads them: besides the stack processes and compose services, the Swarm deploy block (`deploy.environment.<service>` values, settings and env files, the keys `deploy.secrets.grants` hand the service, a whole sealed member for a source without `keys`), and the helm values of a k3s environment (the chart's values.yaml under the declared value files, merged as helm merges, `services.<service>.env` and `.secretFiles[].keys`). A helm value file of an environment that declares no k3s deploy is merged over the one tracked chart whose values.yaml names one of its services. A key no source declares stays an error.
+- App follow-up: none.
+
 ## 6.17.37 - 2026-12-10
 
 - Added (h-multi-db, owner 2026-12-10, R454 `DB_DATABASES_MISSING`, `DB_MIGRATIONS_LAYOUT`, `DB_MIGRATIONS_MISSING`, `DB_ENV_KEY_MISSING`, `DB_ENV_KEY_UNDOCUMENTED`, `DB_LEGACY_PRIMARY`, BE-PERSISTENCE-27): hfs.json `databases` (`{ "<name>": { schema, apps } }`) names every database a back end connects to; there is no default database and no `primary`. Each has its migrations under `db/migrations/<name>/` (archive and `db/pending/<name>/` likewise) and, per listed app, `<N>_DB_URL`, `<N>_DB_SCHEMA`, `<N>_DB_POOL_MAX`, `<N>_DB_ACQUIRE_TIMEOUT` in its environment and in each KEYS.md. PRIMARY_DB_* is removed everywhere.

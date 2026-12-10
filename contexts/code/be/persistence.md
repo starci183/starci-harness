@@ -273,7 +273,9 @@ that constraint. A one-column foreign key is named `<referenced table singular>_
 columns are its columns, in some migration of the set. A table whose key a package or a natural key fixes (a window keyed by
 its bucket) is listed in hfs.json `db.keyExceptions` as `{ table, reason }`: its key shape and foreign
 key names are not judged, its indexes still are. A migration already on the base unchanged is the backlog: its key findings are reported
-as known items, never blocking, and every new migration is judged in full. A migration that drops, renames, changes a type or replaces a
+as known items, never blocking, and every new migration is judged in full. A migration moved into its database's folder (BE-PERSISTENCE-27)
+is the landed file it was: git pairs it with its old path as a rename, or its pre-move path `db/migrations/<file>` holds the same text on the
+base; a moved file whose text changed is judged in full. A migration that drops, renames, changes a type or replaces a
 constraint is a `*_contract_*` migration (BE-PERSISTENCE-19), and migration stamps strictly increase (R213).
 
 Why: one key shape and one naming rule let every reader and every generated query join without looking the table up, and a foreign key
@@ -293,6 +295,9 @@ An app does not have a default database. Its `hfs.json` lists every database it 
 }
 ```
 
-Each name `<N>` (upper snake) owns four environment keys in every listed app: `<N>_DB_URL` (secret), `<N>_DB_SCHEMA`, `<N>_DB_POOL_MAX` (default 20) and `<N>_DB_ACQUIRE_TIMEOUT` (default 10s), declared in `application-stacks.yaml` or compose and listed in each environment's `KEYS.md`. Migrations live in `db/migrations/<name>/` (archive `db/migrations/<name>/archive/`, pending `db/pending/<name>/`). `starci app db migrate` runs each database on its own, through its own URL, schema and ledger (`starci_migrations."<name>"`); the other db verbs take `--database <name>`. No `PRIMARY_DB_*` key remains.
+Each name `<N>` (upper snake) owns four environment keys in every listed app: `<N>_DB_URL` (secret), `<N>_DB_SCHEMA`, `<N>_DB_POOL_MAX` (default 20) and `<N>_DB_ACQUIRE_TIMEOUT` (default 10s), declared where the environment's run or deploy reads them (the local stack processes, a compose or Swarm service's environment, the Swarm
+`deploy.environment` values, settings and env files and the keys its `deploy.secrets.grants` hand the service, a helm chart's values.yaml under the
+environment's value files with `services.<service>.env` and `.secretFiles[].keys`) and listed in each environment's `KEYS.md`. Known gap: a helm value file of
+an environment that declares no `deploy.kind: k3s` names no chart, so R454 merges it over the one tracked chart whose values.yaml names one of its services. Migrations live in `db/migrations/<name>/` (archive `db/migrations/<name>/archive/`, pending `db/pending/<name>/`). `starci app db migrate` runs each database on its own, through its own URL, schema and ledger (`starci_migrations."<name>"`); the other db verbs take `--database <name>`. No `PRIMARY_DB_*` key remains.
 
 Enforced by: R454 (`DB_DATABASES_MISSING`, `DB_MIGRATIONS_LAYOUT`, `DB_MIGRATIONS_MISSING`, `DB_ENV_KEY_MISSING`, `DB_ENV_KEY_UNDOCUMENTED`, `DB_LEGACY_PRIMARY`).
