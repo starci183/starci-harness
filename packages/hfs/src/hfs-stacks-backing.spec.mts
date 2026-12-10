@@ -65,7 +65,7 @@ function fixture(): Fixture {
 
 const issuesFor = (value: Fixture, code: string) => backingIssues(value).filter(issue => issue.code === code);
 
-test('STACKS_BACKING_UNDECLARED_STORE: the app's own db component and a declared sidecar pass', () => {
+test('STACKS_BACKING_UNDECLARED_STORE: the db component and a declared sidecar pass', () => {
   assert.deepEqual(issuesFor(fixture(), 'STACKS_BACKING_UNDECLARED_STORE'), []);
 });
 
