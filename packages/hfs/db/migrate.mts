@@ -26,6 +26,8 @@ import type { Kind, PlanInventory, Summary } from '../runtime/scripts/hfs/db-pla
 import { databasesOf, chooseDatabase, type DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
 import { historyDdl, schemaTableCount, dbTarget, historyVersions, markApplied, markReverted, psqlTransaction, queryRows, quoteIdent } from './postgres.mjs';
 import type { DbTarget } from './postgres.mjs';
+import { LEGACY_LEDGER, legacyRows } from './ledger-move.mjs';
+import { localDatabaseTarget } from './local-target.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
 
 const DATABASE_CODE = 'DB_CONFIG_INVALID';
@@ -339,7 +341,11 @@ export async function migrateDatabase(ctx: VerbContext, decl: DatabaseDecl, opti
   // A database that holds app tables and no migration history was built by another tool (a restore, a TypeORM synchronize): migrate would replay the bootstrap and the baseline over them.
   if (remote.size === 0) {
     const tables = schemaTableCount(ctx, session.target, decl.database.schema);
-    if (tables > 0) throw refusal('DB_MIGRATE_NOT_ADOPTED', `the schema ${decl.database.schema} of database ${decl.database.name} already holds ${tables} table(s) and its migration ledger is empty or missing; adopt it first (starci app db adopt --database ${decl.database.name})`);
+    if (tables > 0) {
+      const legacy = legacyRows(ctx, session.target);
+      const why = legacy !== null && legacy.length > 0 ? `; the legacy ledger ${LEGACY_LEDGER} still holds ${legacy.length} row(s), which adopt moves into ${decl.database.ledger}` : '';
+      throw refusal('DB_MIGRATE_NOT_ADOPTED', `the schema ${decl.database.schema} of database ${decl.database.name} already holds ${tables} table(s) and its migration ledger is empty or missing${why}; adopt it first: starci app db adopt --database ${decl.database.name} (with the --env or --db-url-env of this run), then with --execute`);
+    }
   }
   const plan = planMigration(model, remote);
   if (plan.done) return { ok: true, lines: [`target         ${session.target.how}`, 'the history already is the baseline plus the forward migrations (held-back ones may or may not be applied). Nothing to do.'], data: dataOf(model, plan, remote, { executed: false }) };
@@ -381,11 +387,12 @@ function withInventory(ctx: VerbContext, target: DbTarget, decl: DatabaseDecl, r
 }
 
 /** The flags of `starci app db migrate`; the parser refuses every other. */
-export const SPEC: FlagSpec = { boolean: ['--execute', '--json'], value: ['--db-url-env', '--database'] };
+export const SPEC: FlagSpec = { boolean: ['--execute', '--json'], value: ['--db-url-env', '--database', '--env'] };
 
 /**
- * Entry of the verb: `starci app db migrate [--database <name>] [--execute] [--db-url-env <NAME>] [--json]`. One declared database with `--database`,
- * else every declared database in declaration order, each into its own ledger. Execute requires database arming. Without --execute it is the read-only plan:
+ * Entry of the verb: `starci app db migrate [--database <name>] [--env <dev env> | --db-url-env <NAME>] [--execute] [--json]`. One declared database with
+ * `--database`, else every declared database in declaration order, each into its own ledger. `--env` reaches the database of that environment's local
+ * stack (local-target.mts), where every declared database lives. Execute requires database arming. Without --execute it is the read-only plan:
  * exit 0 when the repository and the database agree, 1 on drift, 2 when refused.
  */
 export function dbMigrateMain(argv: string[], io: VerbIo = {}): Promise<number> {
@@ -393,6 +400,7 @@ export function dbMigrateMain(argv: string[], io: VerbIo = {}): Promise<number> 
     label: 'starci app db migrate', name: 'db migrate', code: 'DB_USAGE', io, argv, spec: SPEC,
     run: async (ctx, flags, positional) => {
       if (positional.length) throw refusal('DB_USAGE', 'migrate takes flags only');
+      if (flags.env !== undefined && flags['db-url-env'] !== undefined) throw refusal('DB_USAGE', '--env (the local stack of a dev environment) and --db-url-env (a database a variable names) are alternatives: give one');
       const execute = flags.execute === true;
       const named = flags.database as string | undefined;
       const declared = declaredScopes(ctx.cwd);
@@ -404,9 +412,10 @@ export function dbMigrateMain(argv: string[], io: VerbIo = {}): Promise<number> 
         selected = [one.database];
       } else if (declared.length === 0 && choice.problem) throw refusal(choice.problem.code, choice.problem.message);
       const results: VerbResult[] = [];
+      const local = flags.env === undefined ? undefined : await localDatabaseTarget(ctx, flags.env as string);
       for (const database of selected) {
         const decl = loadDatabase(ctx.cwd, database.name);
-        const target = resolveTarget(ctx, decl, { urlEnv: flags['db-url-env'] as string | undefined });
+        const target = local ?? resolveTarget(ctx, decl, { urlEnv: flags['db-url-env'] as string | undefined });
         const result = await migrateDatabase(ctx, decl, { execute, target });
         results.push(execute ? result : withInventory(ctx, target, decl, result));
         // A red database stops the run: the next one is not touched while an earlier one needs the owner.

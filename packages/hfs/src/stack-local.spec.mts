@@ -104,7 +104,7 @@ function host(root: string, { platform = 'linux', missing = [], decrypt, startMs
 }
 
 // `kill` is always injected: the fake spawn's pids (4242) are not this spec's processes, so no case may reach a real `process.kill` or `taskkill`.
-const deps = (extra: LocalDeps = {}): LocalDeps => ({ kill: () => undefined, portFree: async () => true, diskFreeGb: () => 100, memoryMb: () => ({ free: 8000, total: 16000 }), alive: () => false, tcpOpen: async () => true, migrate: async () => 0, ...extra });
+const deps = (extra: LocalDeps = {}): LocalDeps => ({ kill: () => undefined, portFree: async () => true, diskFreeGb: () => 100, memoryMb: () => ({ free: 8000, total: 16000 }), alive: () => false, tcpOpen: async () => true, migrate: async () => 0, adopt: async () => 0, ...extra });
 const run = (_root: string, argv: string[], h: ReturnType<typeof host>, extra: LocalDeps = {}): Promise<number> => stackMain(argv, { ...h.io, localDeps: deps(extra) });
 
 test('the local block is judged: closed fields, one port each, an own role, the app role with its password', () => {
@@ -458,7 +458,7 @@ test('up with a declared baseline starts the database service alone, adopts it, 
   assert.deepEqual(record, ['adopt DATABASE_URL true', 'migrate'], 'adopt runs before migrate');
   const steps = h.calls.map((call) => call.args.join(' '));
   assert.ok(steps.findIndex((step) => step.includes('up -d --build db')) < steps.findIndex((step) => step.includes('exec -T db')), 'the database service is up before it is provisioned');
-  assert.match(h.out.join(''), /adopt: adopted: the history holds/u);
+  assert.match(h.out.join(''), /adopt: core adopted: the history holds/u);
   const refused = host(root);
   const migrated: string[] = [];
   const stopped = await run(root, ['up', '--env', 'dev', '--execute'], refused, {
@@ -472,6 +472,38 @@ test('up with a declared baseline starts the database service alone, adopts it, 
   assert.equal(await run(root, ['up', '--env', 'dev', '--execute', '--only', 'db'], only, { migrate: async () => { throw new Error('no migrate under --only'); }, adopt: async () => { throw new Error('no adopt under --only'); } }), 0, only.err.join(''));
   assert.match(only.out.join(''), /only db: started; nothing else ran/u);
   assert.equal(only.calls.filter((call) => call.background).length, 0, 'no process starts under --only');
+});
+
+test('up adopts every database hfs.json declares, by name and before migrate, with or without a baseline; a refusal names the database and its own command', async (t) => {
+  const root = app(t);
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'demo', databases: { core: { schema: 'public', apps: ['api'] }, licensing: { schema: 'licensing', apps: ['api'] }, launch: { schema: 'launch', apps: ['api'] } } }));
+  const h = host(root);
+  const record: string[] = [];
+  const code = await run(root, ['up', '--env', 'dev', '--execute'], h, {
+    adopt: async (_urlEnv, _env, _cwd, report, name) => {
+      record.push(`adopt ${String(name)}`);
+      report.push(name === 'launch' ? 'the schema launch holds no tables: nothing to adopt (starci app db migrate --database launch builds it).' : `adopted: starci_migrations."${String(name)}" holds 2 version(s).`);
+      return 0;
+    },
+    migrate: async () => { record.push('migrate'); return 0; },
+  });
+  assert.equal(code, 0, h.err.join(''));
+  assert.deepEqual(record, ['adopt core', 'adopt licensing', 'adopt launch', 'migrate'], 'each declared database is adopted in order, then migrate runs once');
+  assert.match(h.out.join(''), /adopt: core adopted: starci_migrations."core" holds 2 version\(s\)\.; licensing adopted: [^;]+; launch the schema launch holds no tables: nothing to adopt/u);
+  const refused = host(root);
+  const after: string[] = [];
+  const stopped = await run(root, ['up', '--env', 'dev', '--execute'], refused, {
+    adopt: async (_urlEnv, _env, _cwd, report, name) => {
+      after.push(String(name));
+      if (name !== 'licensing') return 0;
+      report.push('starci app db adopt: DB_ADOPT_NO_BASELINE: the schema licensing of database licensing holds 3 table(s)');
+      return 2;
+    },
+    migrate: async () => { after.push('migrate'); return 0; },
+  });
+  assert.notEqual(stopped, 0);
+  assert.match(refused.err.join('') + refused.out.join(''), /STACK_LOCAL_ADOPT: database licensing could not be adopted[\s\S]*DB_ADOPT_NO_BASELINE[\s\S]*starci app db adopt --database licensing --env dev/u, 'the refusal names the database and the command that prints its report');
+  assert.deepEqual(after, ['core', 'licensing'], 'a refused database stops the run: launch and migrate do not run');
 });
 
 test('a service declared after: migrate starts once the database is migrated and the always runners ran, before the seed levels, so an empty database comes up in one run', async (t) => {

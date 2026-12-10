@@ -33,7 +33,7 @@ export interface LocalDeps extends HostDeps, EdgeDeps {
   peers?: (() => PeerBase[]) | undefined;
   migrate?: ((urlEnv: string, env: NodeJS.ProcessEnv, cwd: string) => Promise<number>) | undefined;
   /** `starci app db adopt` of the started database: the report lines it printed are pushed on `report`; the exit code. */
-  adopt?: ((urlEnv: string, env: NodeJS.ProcessEnv, cwd: string, report: string[]) => Promise<number>) | undefined;
+  adopt?: ((urlEnv: string, env: NodeJS.ProcessEnv, cwd: string, report: string[], name?: string) => Promise<number>) | undefined;
 }
 
 export const DEFAULT_TIMEOUT_SECONDS = 180;

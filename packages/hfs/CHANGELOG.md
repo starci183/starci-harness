@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.39 - 2026-12-10
+
+- Fixed (h-db-adopt-named, BE-PERSISTENCE-27, R454 `DB_MIGRATE_NOT_ADOPTED`): a database migrated before the app named its databases is adopted by name. `starci app db adopt --database <name>` moves the rows of that database's files (`db/migrations/<name>/` and its archive, matched by stamp, by the pre-move path or by the git rename across the move, plus its restamp sources) from the one legacy ledger `supabase_migrations.schema_migrations` into `starci_migrations."<name>"` in one transaction, leaving the other databases' rows and the legacy table as they are; a row two databases claim that its recorded name does not settle is refused `DB_ADOPT_LEDGER_AMBIGUOUS`. A schema another tool built still takes the baseline compare, which now refuses `DB_ADOPT_NO_BASELINE` only on that road and says why (no legacy ledger, or no row of the database's files). Without `--database` an app with several databases is refused `DB_DATABASE_REQUIRED`.
+- Added: `--env <dev env>` on `db adopt` and `db migrate` reaches the database of that environment's local stack the way `stack up` does (custody opened in memory, psql inside the db container, the URL never printed); `db dump --database <name>` dumps through that database's `<N>_DB_URL`. `db migrate`'s `DB_MIGRATE_NOT_ADOPTED` says when the legacy ledger still holds the history and names the per-database adopt command.
+- Changed: `starci app stack up` adopts every database hfs.json declares (`db adopt --database <name> --if-pending`, in order) before migrate, with or without a baseline; a refusal (`STACK_LOCAL_ADOPT`) names the database and `starci app db adopt --database <name> --env <env>`, and a failed migrate names `starci app db migrate --env <env>`.
+- App follow-up: none; an app whose dev database predates its named databases is adopted by its next `stack up`.
+
 ## 6.17.38 - 2026-12-10
 
 - Fixed (h-multi-db-moves, R213/R431 landed migrations, BE-PERSISTENCE-27): a migration moved into its database's folder (`db/migrations/*.sql` -> `db/migrations/<name>/`, archive likewise) stays a landed file when git pairs it with its old path as a rename or its pre-move path `db/migrations/<file>` holds the same text at the merge-base, so its `DB_PRIMARY_KEY_SHAPE`, `DB_FOREIGN_KEY_INDEX`, `DB_FOREIGN_KEY_NAME`, destructive and dynamic DDL findings stay known items; the source lines of a moved reset baseline match their pre-move migrations the same way. A moved file whose text changed, and a new file, are judged in full.
