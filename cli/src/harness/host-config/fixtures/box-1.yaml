@@ -5,24 +5,24 @@ ssh: box-1-deploy
 publicIp: 203.0.113.10
 shared: true
 memoryFloor: 15g
-edge: { on: docker, stack: control-edge }
+edge: { on: swarm, stack: control-edge }
 
 platforms:
-  docker:       { kind: docker, swarm: true }
+  swarm:        { kind: docker, swarm: true }
   docker-build: { kind: docker, swarm: false, rootless: true, socket: /run/docker-build.sock, dataRoot: /srv/docker-build, limits: { cpus: 12, memory: 24g } }
-  control:
+  k3s:
     kind: k3s
     version: v1.37.3+k3s1
     vm: { name: control-vm, cpu: 4, ram: 8Gi, disk: 300Gi, ip: 192.168.122.10 }
     ssh: { user: ops, key: ~/.ssh/control-vm }
-  virt: { kind: libvirt, uplink: eno1, bridge: virbr0 }
+  vm: { kind: libvirt, uplink: eno1, bridge: virbr0 }
 
 addons:
   apps-swarm:
-    on: docker
+    on: swarm
     stacks: [shop-production, shop-staging]
   monitor:
-    on: docker
+    on: swarm
     stack: starci-monitor
     domain: monitor.example.org
     budget: 12g
@@ -32,10 +32,10 @@ addons:
       node-exporter: { image: prom/node-exporter:v1.12.1 }
     targets: [registry, build]
   monitor-agent:
-    on: control
+    on: k3s
     shipTo: box-1/monitor
   registry:
-    on: docker
+    on: swarm
     image: zot
     domains: [registry.example.org]
     aliases: [{ domain: registry.example.vn, deprecated: true }]
@@ -53,14 +53,14 @@ addons:
     runnerLimits: { cpus: 2, memory: 4g }
     cache: 100Gi
   web:
-    on: control
+    on: k3s
     apps: [landing, admin]
     namespace: web
     release: web
     edgeService: gateway
     domains: [example.vn, admin.example.vn]
   vms:
-    on: virt
+    on: vm
     machines:
       test-1:   { cpu: 4, ram: 8Gi, disk: 80Gi, net: nivo, ip: 192.168.122.123, ssh: 2201, domains: ["*.t1.example.vn"], names: [app, api], edgeService: t1 }
       tenant-1: { domain: vm-2, cpu: 4, ram: 8Gi, disk: 80Gi, net: isolated, bridge: virbr-k1, ip: 192.168.201.10, ssh: 2202, domains: ["*.t2.example.vn"], edgeService: t2 }

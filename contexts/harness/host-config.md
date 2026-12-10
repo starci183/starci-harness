@@ -16,7 +16,7 @@ of config.yaml roles, as before.
 
 The file has two layers.
 
-**`platforms:`** are what runs things on the host, keyed by name:
+**`platforms:`** are what runs things on the host. A platform is named after its kind: `swarm`, `docker-build`, `k3s`, `k3s-ops`, `vm`. Several of one kind are numbered: `k3s-1`, `k3s-2`.
 - `kind: docker`:
   - `swarm: true|false`.
   - A second daemon declares `socket`, `dataRoot`, `rootless: true` and `limits`. It is installed as a systemd unit, `<name>.service`.

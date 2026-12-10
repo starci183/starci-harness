@@ -106,7 +106,7 @@ const observedBox = (overrides: Partial<Observed> = {}): Observed => ({
     daemons: [],
     k3s: [
         {
-            platform: "control",
+            platform: "k3s",
             ingress: 404,
             reached: true,
             workloads: [
@@ -133,13 +133,13 @@ test("the fixture parses: one platform per addon, each addon's kind read from it
     assert.equal(parsed.memoryFloor, "15g")
     const kinds = Object.fromEntries(parsed.addons.map((addon) => [addon.name, `${addon.kind}@${addon.on}`]))
     assert.deepEqual(kinds, {
-        "apps-swarm": "stacks@docker",
-        monitor: "monitor@docker",
-        "monitor-agent": "monitor-agent@control",
-        registry: "registry@docker",
+        "apps-swarm": "stacks@swarm",
+        monitor: "monitor@swarm",
+        "monitor-agent": "monitor-agent@k3s",
+        registry: "registry@swarm",
         build: "runner@docker-build",
-        web: "apps@control",
-        vms: "machines@virt",
+        web: "apps@k3s",
+        vms: "machines@vm",
     })
     assert.deepEqual(
         exposedHosts(parsed.addons.find((addon) => addon.name === "monitor") ?? parsed.addons[0]!).map((entry) => `${entry.host}:${entry.auth}`),
@@ -148,11 +148,11 @@ test("the fixture parses: one platform per addon, each addon's kind read from it
 })
 
 test("every broken shape is refused with its typed code", () => {
-    refusedWith(broken("  registry:\n    on: docker\n", "  registry:\n"), "HOST_ADDON_PLATFORM_MISSING")
-    refusedWith(broken("  registry:\n    on: docker\n", "  registry:\n    on: [docker, docker-build]\n"), "HOST_ADDON_PLATFORM_MULTIPLE")
-    refusedWith(broken("  registry:\n    on: docker\n", "  registry:\n    on: elsewhere\n"), "HOST_ADDON_PLATFORM_UNKNOWN")
-    refusedWith(broken("  build:\n    on: docker-build\n", "  build:\n    on: docker\n"), "HOST_ADDON_KIND_MISMATCH")
-    refusedWith(broken("    on: control\n    apps:", "    on: docker\n    apps:"), "HOST_ADDON_KIND_MISMATCH")
+    refusedWith(broken("  registry:\n    on: swarm\n", "  registry:\n"), "HOST_ADDON_PLATFORM_MISSING")
+    refusedWith(broken("  registry:\n    on: swarm\n", "  registry:\n    on: [swarm, docker-build]\n"), "HOST_ADDON_PLATFORM_MULTIPLE")
+    refusedWith(broken("  registry:\n    on: swarm\n", "  registry:\n    on: elsewhere\n"), "HOST_ADDON_PLATFORM_UNKNOWN")
+    refusedWith(broken("  build:\n    on: docker-build\n", "  build:\n    on: swarm\n"), "HOST_ADDON_KIND_MISMATCH")
+    refusedWith(broken("    on: k3s\n    apps:", "    on: swarm\n    apps:"), "HOST_ADDON_KIND_MISMATCH")
     refusedWith(broken("swarm: false, rootless: true", "swarm: true, rootless: true"), "HOST_SWARM_TWICE")
     refusedWith(broken("rootless: true", "rootless: false"), "HOST_DOCKER_SECOND_ROOTFUL")
     refusedWith(broken("domains: [registry.example.org]", "domains: [example.vn]"), "HOST_DOMAIN_TWICE")
@@ -200,7 +200,7 @@ test("the probe output parses into services, VMs, daemons, the cluster and the m
         "reach 29.1.0",
         "ctr\tbuild-buildkit\tmoby/buildkit:x\trunning",
         "cap\t/build-buildkit\t10000000000\t21474836480",
-        "@@k3s control",
+        "@@k3s k3s",
         "ingress 404",
         "wl web Deployment web-landing 1 1 <none> <none>",
         "wl monitoring DaemonSet a-alloy <none> <none> 1 1",
@@ -229,10 +229,10 @@ test("the plan: no change where the host matches, a move for the registry, creat
     const plan = planHost(config(), matching(), images, {})
     const actions = Object.fromEntries(plan.changes.map((change) => [change.subject.split(" (")[0] ?? "", change.action]))
     assert.deepEqual(actions, {
-        "platform docker": "none",
+        "platform swarm": "none",
         "platform docker-build": "create",
-        "platform control": "none",
-        "platform virt": "none",
+        "platform k3s": "none",
+        "platform vm": "none",
         "addon apps-swarm": "none",
         "addon monitor": "none",
         "addon monitor-agent": "create",
@@ -245,7 +245,7 @@ test("the plan: no change where the host matches, a move for the registry, creat
     const edge = plan.changes.find((change) => change.subject.startsWith("edge"))
     assert.ok(edge?.detail.some((line) => line.startsWith("registry.example.vn: served by 192.168.122.10:30080 today -> registry_zot:5000")))
     assert.ok(edge?.detail.includes("example.vn -> 192.168.122.10:30080 (web): ok"))
-    assert.deepEqual(plan.undeclared, ["swarm stack other-team", "k3s control namespace registry (zot)"])
+    assert.deepEqual(plan.undeclared, ["swarm stack other-team", "k3s k3s namespace registry (zot)"])
     assert.equal(plan.memory.reservedMib, 24 * 1024 + 2 * 1024)
     assert.match(describePlan(plan), /plan: 3 to add, 1 to change, 1 to move, 0 blocked, 7 unchanged/)
 })
@@ -278,7 +278,7 @@ test("the rules file renders SSH forwards, the Docker networks into each VM net 
         "filter INPUT -i virbr-k1 -j REJECT",
     ])
     const plan = planHost(config(), observedBox(), images, {})
-    const virt = plan.changes.find((change) => change.subject.startsWith("platform virt"))
+    const virt = plan.changes.find((change) => change.subject.startsWith("platform vm"))
     assert.equal(virt?.action, "update")
     assert.equal(virt?.steps[0]?.root, true)
 })
@@ -355,7 +355,7 @@ test("the k3s agents ship with basic auth read from a mounted file, as DaemonSet
     const parsed = config()
     const agent = parsed.addons.find((addon) => addon.name === "monitor-agent")
     assert.ok(agent !== undefined)
-    const alloy = alloyConfig({ host: "box-1/control", metrics: "https://prometheus.monitor.example.org/api/v1/write", logs: "https://loki.monitor.example.org/loki/api/v1/push", user: "monitor", k3s: true, cadvisor: false })
+    const alloy = alloyConfig({ host: "box-1/k3s", metrics: "https://prometheus.monitor.example.org/api/v1/write", logs: "https://loki.monitor.example.org/loki/api/v1/push", user: "monitor", k3s: true, cadvisor: false })
     assert.match(alloy, /password_file = "\/etc\/ship\/password"/)
     assert.match(alloy, /loki\.source\.file "pods"/)
     const docs = agentManifests(agent, "monitoring", images, alloy).split("---\n").map((doc) => parse(doc) as { kind: string; metadata: { name: string } })
@@ -379,5 +379,5 @@ test("status: per platform, addon and component, with use against limits; a comp
     assert.equal(monitor?.parts?.length, 3)
     assert.deepEqual(monitor?.parts?.find((part) => part.subject === "prometheus")?.usage, { cpuPercent: 3, memoryMib: 120 })
     assert.equal(status.red, true, "the registry and the agents are not up")
-    assert.deepEqual(undeclaredOf(parsed, seen), ["swarm stack other-team", "k3s control namespace registry (zot)"])
+    assert.deepEqual(undeclaredOf(parsed, seen), ["swarm stack other-team", "k3s k3s namespace registry (zot)"])
 })
