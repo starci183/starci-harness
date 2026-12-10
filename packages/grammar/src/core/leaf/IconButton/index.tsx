@@ -54,9 +54,11 @@ export type IconButtonProps = NoChildren & {
     readonly badgeMax?: number
     /**
      * Grammar's own parts built on the icon button (0.64.51): `row-more` is a row's "..." (`RowMore`, shown on the row's hover or focus, its glyph 16).
-     * An app never passes it: it takes `RowMore` or a `ListRow` / `Section kind="list"` row `menu`.
+     * An app never passes it: it takes `RowMore` or a `ListRow` / `Section kind="list"` row `menu`. `field-action` (0.64.64) is an action inside a
+     * field's end slot (an Input's reveal eye, its copy): the link look, the 40 hit area on the field's own edge, muted at rest and the foreground on
+     * hover or press, no ground in any state, only the keyboard focus ring. An app never passes it either: it sets `revealLabel` or `isCopyable` on `Input`.
      */
-    readonly part?: "row-more"
+    readonly part?: "row-more" | "field-action"
 } & IconButtonGlyph & (
     | {
         /**
@@ -106,7 +108,7 @@ const IconButtonFace = ({
     badgeMax = 99,
     part,
 }: IconButtonProps) => {
-    const partClass = part === "row-more" ? "starci-core-row-more" : undefined
+    const partClass = part === "row-more" ? "starci-core-row-more" : part === "field-action" ? "starci-core-field-action" : undefined
     const variant = BUTTON_VENDOR_VARIANT[look]
     // The deprecated `sm` is the one control size (0.64.49): no icon button draws under 40.
     const size = givenSize === "sm" ? "md" : givenSize

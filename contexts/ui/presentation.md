@@ -224,8 +224,8 @@ weights):
   | --- | --- | --- |
   | page title (display) | xl 18 / 600 | `Page` `header.title`, `Heading` level 1 |
   | card or section title | md 14 / 600 | a card `label`, a `Section` `title`, `Heading` levels 2 and 3 |
-  | row or table primary text, a field label, a selected name | md 14 / 500 | `<Text isStrong>`, a control's `label`, a list row name |
-  | body, table cells, buttons, links, inputs, the section action's text | md 14 / 400 | `Text`, `Button`, `Link` |
+  | row or table primary text, a selected name | md 14 / 500 | `<Text isStrong>`, a list row name |
+  | body, a field label, table cells, buttons, links, inputs, the section action's text | md 14 / 400 | `Text`, a control's `label`, `Button`, `Link` |
   | row secondary text, descriptions, captions, hints | md 14 muted | `<Text tone="muted">` (or `size="sm"`, the same step), a card head `description` |
   | big figure value (display) | figure 20 | `Text size="figure"`, the value of a figures cell |
   | meta, badges, chips, counts, timestamps | xs 12 muted | meta lines, `Badge`, `Chip` |
@@ -265,8 +265,8 @@ with no change to its JSX structure. Size text with `role`, not `Text size`.
 | `title.page` | 22 | 28 | 500 | | `<Text role="title.page">` (the Page header title keeps FONT-4 for now) |
 | `title.section` | 16 | 24 | 500 | | a `Section` title, a card or panel `label`, a pane (side panel) header title |
 | `label.item` | 14 | 20 | 500 | | a `ListRow` title, a keyValue row key |
-| `body` | 14 | 22 | 400 | | running copy |
-| `label.field` | 13 | 18 | 500 | muted | a field label, a `DataTable` column header |
+| `body` | 14 | 22 | 400 | | running copy; a field label at 14 / 20 / 400 in the foreground (plain text, never muted) |
+| `label.field` | 13 | 18 | 500 | muted | a `DataTable` column header |
 | `label.group` | 12 | 16 | 500 | muted | a stat cell's label |
 | `caption` | 12 | 16 | 400 | muted | a `ListRow` meta line, a field's helper and description text |
 | `badge` | 12 | 16 | 400 | the badge's tone | `Badge` |

@@ -35,6 +35,23 @@ list options and every other pressable control.
   (`--grammar-section-head-size`) is 40; the toolbar row (search, tabs, dropdowns, commands) is one 40 line; a pane head is the touch
   size plus its insets, so a 40 control fits.
 
+## The phone
+
+The mobile standard is the Grammar's default at a 360 and a 375 phone; an app adds no breakpoint and no prop for it
+(`packages/grammar/src/common/components-mobile.css`, stories `Mobile standard/*`):
+
+- **No page-level horizontal scroll.** Every layout primitive (`Page`, `Section`, `SurfaceCard`, `Stack`, `Cluster`, `Grid`, `Inset`,
+  `Form`, the `EntryFrame` parts, `TopBar`, `Footer`) is border-box, has no content minimum width and is never wider than its parent; a long
+  unbroken word breaks inside a card. A field's value gives way to its end actions down to 280.
+- **One control size, 40,** on a phone too: the 16px value a phone needs never grows a field past 40 (above, "One control size").
+- **The sticky header covers nothing:** under a sticky `TopBar` every element with an id keeps the band's height plus a row gap of scroll
+  margin, and the bar, the entry bar and footer and the pinned action bar keep the device's safe areas.
+- **Overlays:** a side `Drawer` is a full-screen sheet under 48rem; a popover is a bottom sheet under 30rem ([dialog-drawer](components/dialog-drawer.md)).
+- **Tables:** a `DataTable` of three or more columns is the phone list under 48rem by default (`phone`, [list-table](components/list-table.md)).
+- **Tab strips** scroll with fading edges and page controls; the last tab is reached, never clipped ([tabs](components/tabs.md)).
+- **Type:** body 14, nothing under 12 (`--grammar-text-2xs` is the 12 floor); the site's display roles step down on a phone.
+- **Main actions:** an empty or first-run state's actions stack across its width under 30rem; a hero's main action is `Button width="fill-narrow"`.
+
 ## The ramp
 
 The step names `md`, `lg`, `control` are the ones the contract's size sets use; `sm` survives only as a deprecated alias of `md`.

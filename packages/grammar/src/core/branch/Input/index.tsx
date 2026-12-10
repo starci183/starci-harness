@@ -12,10 +12,18 @@ import {
     TextField as HeroTextField,
 } from "@heroui/react"
 import type { NoChildren } from "../../tier.js"
+import { IconButton } from "../../leaf/IconButton/index.js"
+import type { IconSource } from "../../leaf/Icon/index.js"
 
 export type InputKind = "email" | "tel" | "password" | "newPassword" | "code" | "text"
 
 type InputIcon = ComponentType<{ readonly className?: string; readonly "aria-hidden"?: "true" }>
+
+/** An app's field icon as the icon button's glyph: decorative, the button's label names the action. */
+const asIconSource = (Glyph: InputIcon): IconSource => {
+    const Source = (props: { readonly className?: string }) => <Glyph aria-hidden="true" {...(props.className === undefined ? {} : { className: props.className })} />
+    return Source
+}
 
 export type InputProps = NoChildren & FieldSizeProps & {
     readonly id: string
@@ -204,29 +212,25 @@ const InputControl = ({
                         />
                         <HeroInputGroup.Suffix className="starci-core-input-actions">
                             {canReveal ? (
-                                <button
-                                    type="button"
-                                    aria-label={toggleLabel}
-                                    disabled={isDisabled}
-                                    data-contract="TONE-2"
-                                    className="starci-core-input-reveal"
-                                    onClick={() => setIsRevealed((current) => !current)}
-                                >
-                                    <ToggleIcon aria-hidden="true" className="starci-core-input-reveal-icon" />
-                                </button>
+                                <IconButton
+                                    variant="link"
+                                    part="field-action"
+                                    label={toggleLabel}
+                                    source={asIconSource(ToggleIcon)}
+                                    isDisabled={isDisabled}
+                                    isActive={isRevealed}
+                                    onPress={() => setIsRevealed((current) => !current)}
+                                />
                             ) : null}
-                            {canCopy ? (
-                                <button
-                                    type="button"
-                                    aria-label={copyName}
-                                    disabled={isDisabled}
-                                    data-contract="TONE-2"
-                                    data-copied={isCopied ? "true" : "false"}
-                                    className="starci-core-input-reveal starci-core-input-copy"
-                                    onClick={() => void copy()}
-                                >
-                                    <CopyGlyph aria-hidden="true" className="starci-core-input-reveal-icon" />
-                                </button>
+                            {canCopy && copyName !== undefined ? (
+                                <IconButton
+                                    variant="link"
+                                    part="field-action"
+                                    label={copyName}
+                                    source={asIconSource(CopyGlyph)}
+                                    isDisabled={isDisabled}
+                                    onPress={() => void copy()}
+                                />
                             ) : null}
                             <span className="starci-core-input-live" aria-live="polite">{isCopied ? copiedLabel ?? "" : ""}</span>
                         </HeroInputGroup.Suffix>

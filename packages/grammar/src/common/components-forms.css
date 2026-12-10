@@ -81,12 +81,16 @@
         gap: var(--grammar-identity-gap) !important;
     }
 
-    /* The label.field role (0.54.0): 13 / 18 / 500, muted. */
+    /*
+     * A field's label is plain text (0.64.64, owner 2026-12-10: "label mọi ô là chữ thường màu chữ chính"): the body size and the regular
+     * weight in the main foreground, in every field (Input, Select, Textarea, ComboBox, the date and number fields, `Field`). Only the
+     * help under the field (the caption role below) stays muted. A table column header keeps the label.field role (13 / 18 / 500, muted).
+     */
     .starci-core-field-label {
-        color: var(--muted);
-        font-size: var(--grammar-type-label-field-size);
-        font-weight: var(--grammar-type-label-field-weight);
-        line-height: var(--grammar-type-label-field-line);
+        color: var(--foreground);
+        font-size: var(--grammar-type-body-size);
+        font-weight: var(--grammar-type-body-weight);
+        line-height: var(--grammar-type-label-item-line);
         overflow-wrap: anywhere;
     }
 
@@ -385,7 +389,7 @@
     }
 
     .starci-core-copy-field[data-grammar-copy-state="failed"] .starci-core-input-copy {
-        color: var(--danger);
+        color: var(--danger) !important;
     }
 
     @media (forced-colors: active) {

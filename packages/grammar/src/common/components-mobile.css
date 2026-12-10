@@ -1,0 +1,129 @@
+/*
+ * THE MOBILE STANDARD (0.64.64, owner 2026-12-10: "chuẩn hóa ux ui cho mobile"; "lỗi ui gom về ui": a look bug is fixed once here and every app
+ * takes it). The defaults below hold at a 360 and a 375 phone with no prop and no app CSS. What other sheets already own is named, not restated:
+ * the one control size (styles.css "ONE CONTROL SIZE", DNA-COMMON-ONE-CONTROL-SIZE), the full-width side drawer under 48rem
+ * (components-overlays.css "drawer / bottom sheet"), the popover sheet under 30rem, the DataTable phone list (`phone`, automatic from three
+ * columns), the scrolling tab strip's fading edges and page controls (styles.css `.starci-horizontal-scroll-frame`), the site type roles' phone
+ * step (ramps.css THE SITE GROUP) and `Button width="fill-narrow"` (full width under 30rem).
+ */
+@layer starci-grammar-common {
+    /*
+     * NO PAGE-LEVEL HORIZONTAL SCROLL. Every layout primitive shrinks to its container: border-box, no minimum width of its content, never wider
+     * than its parent. Written in `:where()` (no specificity), so a component's own measure (a form measure, a reading measure) still wins and
+     * only a primitive that set nothing is held. A grid or flex child that held its content's min-content width pushed a phone page sideways.
+     */
+    :where(
+        .starci-core-page,
+        .starci-core-page-body,
+        .starci-core-page-container,
+        .starci-core-section,
+        .starci-core-surface-card,
+        .starci-core-stack,
+        .starci-core-cluster,
+        .starci-core-grid,
+        .starci-core-inset,
+        .starci-core-form,
+        .starci-core-entry-frame,
+        .starci-core-entry-task,
+        .starci-core-entry-center,
+        .starci-core-entry-form,
+        .starci-core-top-bar,
+        .starci-core-footer
+    ) {
+        box-sizing: border-box;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
+
+    /* A long unbroken word (a key, an address, a URL) breaks inside a card instead of pushing it past the edge. */
+    :where(.starci-core-surface-card, .starci-core-entry-form) {
+        overflow-wrap: anywhere;
+    }
+
+    /*
+     * ONE FIELD BOX OF 40 ON A PHONE TOO. Under 40rem the vendor sets the value at 16px (so a phone does not zoom into the field) and its padding
+     * then grew the box to 42. The single-line field is exactly the control size at every width: the padding gives way, the 16px value stays.
+     * An Input with an end action is one box (the InputGroup), so the inner input fills it and adds no height of its own.
+     */
+    .starci-core-input-control > .starci-core-input-field,
+    .starci-core-input-control .input-group {
+        box-sizing: border-box;
+        block-size: var(--starci-core-field-min-height);
+        min-block-size: var(--starci-core-field-min-height);
+        padding-block: 0;
+    }
+
+    .starci-core-input-control .input-group {
+        inline-size: 100%;
+        min-inline-size: 0;
+    }
+
+    /* The value gives way to the actions: a native input keeps a min-content of about twenty characters, which pushed a copy action past a 280 screen. */
+    .starci-core-input-control .input-group > .starci-core-input-field {
+        min-inline-size: 0;
+        flex: 1 1 0;
+        block-size: 100%;
+        min-block-size: 0;
+        padding-block: 0;
+    }
+
+    .starci-core-input-control .input-group > .starci-core-input-actions {
+        flex: none;
+    }
+
+    /*
+     * THE STICKY HEADER COVERS NOTHING. While a sticky TopBar stands at the top, an anchor jump (`#id`, a table of contents, a skip link) lands
+     * the target under the bar, not behind it: every element with an id keeps the band's height plus a row gap of scroll margin. The bar and
+     * the footer keep the device's top and bottom safe areas (a notch, the home indicator) when the page draws edge to edge.
+     */
+    .grammar-common-root:has(.starci-core-top-bar[data-grammar-top-bar-position="sticky"]) :where([id]) {
+        scroll-margin-block-start: calc(var(--starci-core-band-height) + var(--grammar-row-gap));
+    }
+
+    .starci-core-top-bar {
+        padding-block-start: env(safe-area-inset-top, 0px);
+    }
+
+    .starci-core-entry-bar,
+    .starci-core-entry-tools {
+        padding-block-start: env(safe-area-inset-top, 0px);
+    }
+
+    .starci-core-entry-footer {
+        padding-block-end: env(safe-area-inset-bottom, 0px);
+    }
+
+    .starci-core-pinned-action-bar {
+        padding-inline-start: max(var(--grammar-page-inset), env(safe-area-inset-left, 0px));
+        padding-inline-end: max(var(--grammar-page-inset), env(safe-area-inset-right, 0px));
+    }
+
+    /*
+     * FULL-WIDTH MAIN ACTIONS ON A PHONE. Under 30rem the actions of an empty or first-run state stack, the main one first, each across the
+     * notice's width: a thumb target, never a short pill floating in the middle. A page's hero takes `Button width="fill-narrow"` for the same.
+     */
+    @media (max-width: 30rem) {
+        .starci-core-notice-actions {
+            flex-direction: column;
+            align-items: stretch;
+            inline-size: 100%;
+        }
+
+        .starci-core-notice-actions > [data-component="Button"],
+        .starci-core-notice-actions > * > [data-component="Button"] {
+            inline-size: 100%;
+        }
+    }
+
+    /* A centred entry on a phone: the page inset is the row gap, so a 360 screen keeps 336 for the card, not 312. */
+    @media (max-width: 30rem) {
+        .starci-core-entry-task {
+            padding: var(--grammar-row-gap);
+        }
+
+        .starci-core-entry-center {
+            justify-content: flex-start;
+            padding-block-start: var(--grammar-section-gap);
+        }
+    }
+}
