@@ -47,7 +47,7 @@ import { RETIRED_GROUP, guardWrites, heldLines, isGuardedSource, type GuardedWri
 import { HARNESS_CHECK_COPIES, harnessCheckScriptEdits, looseCheckNotices } from './harness-checks.mjs';
 import { readDeclaredStack, stackWorkflowVariables } from './stack-images.mjs';
 import type { ImageApp } from './stack-images.mjs';
-import { DB_DOCKERFILE, DB_IMAGE_APP, MC, RETIRED_DB_DOCKERFILE, STORAGE_DOCKERFILE, STORAGE_IMAGE_APP } from '../db/image.mjs';
+import { DB_DOCKERFILE, DB_IMAGE_APP, jobImageDockerfile, MC, RETIRED_DB_DOCKERFILE, STORAGE_DOCKERFILE, STORAGE_IMAGE_APP } from '../db/image.mjs';
 import { byCodeUnit } from '../report/order.mjs';
 import { isRuntimeExampleApp } from '../runtime/scripts/lib/runtime-example.mjs';
 import { BUILD_MODULES, ciWorkflowCommands } from './ci-commands.mjs';
@@ -554,17 +554,20 @@ function imageEntries(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'ha
 }
 
 /** The apps images.yml builds (one matrix entry per declared app): name and Dockerfile, be then fe, then an app's db image. */
-export function imageApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage' | 'storageNeeded'>> | undefined, declared: readonly { app: string }[] = []): ImageApp[] {
+export function imageApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage' | 'storageNeeded'>> | undefined, declared: readonly { app: string }[] = [], jobs: readonly string[] = []): ImageApp[] {
   // An app that has statics/ or needs object storage also ships its own MinIO image (slot app.storage.image, PROJECT-STATICS-5); so does one whose
   // deploy block names the storage image (`deploy.images.<service>: {app: storage}`), so statics/ ships through the normal release, never a hand-pinned digest.
   const named = declared.some(image => image.app === STORAGE_IMAGE_APP);
   const storage = source?.storageNeeded === true || named ? [{ name: STORAGE_IMAGE_APP, file: STORAGE_DOCKERFILE }] : [];
   const db = [{ name: DB_IMAGE_APP, file: DB_DOCKERFILE }, ...storage];
-  return [...imageEntries(app, source).map(image => ({ name: image.entry.name, file: dockerfilePath(image.side, image.entry.name) })), ...db];
+  // A job-only stack image (`images.jobs`, e.g. the migrate image a Helm Job runs) is built and published like the others and is no Swarm service.
+  const jobImages = jobs.map((name): ImageApp => ({ name, file: jobImageDockerfile(name), job: true }));
+  return [...imageEntries(app, source).map(image => ({ name: image.entry.name, file: dockerfilePath(image.side, image.entry.name) })), ...db, ...jobImages];
 }
 
 /** The Dockerfile of the app a deploy image names (be first, then fe, then an app's db image); an app hfs.json does not declare cannot be built by the managed workflow. */
-function stackDockerfile(app: ResolvedApp, name: string): string {
+function stackDockerfile(app: ResolvedApp, name: string, jobs: readonly string[] = []): string {
+  if (jobs.includes(name)) return jobImageDockerfile(name);
   if (name === DB_IMAGE_APP) return DB_DOCKERFILE;
   if (name === STORAGE_IMAGE_APP) return STORAGE_DOCKERFILE;
   const side = (['be', 'fe'] as const).find(which => app.sides[which].apps.some(entry => entry.name === name));
@@ -573,9 +576,9 @@ function stackDockerfile(app: ResolvedApp, name: string): string {
 }
 
 /** The apps images.yml builds; every deploy image must name one of them (an app hfs.json does not declare cannot be built by the managed workflow). */
-function deployableApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage'>> | undefined, stack: { images: readonly { app: string }[] }): ImageApp[] {
-  for (const image of stack.images) stackDockerfile(app, image.app);
-  return imageApps(app, source, stack.images);
+function deployableApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage'>> | undefined, stack: { images: readonly { app: string }[]; jobImages?: readonly string[] }): ImageApp[] {
+  for (const image of stack.images) stackDockerfile(app, image.app, stack.jobImages);
+  return imageApps(app, source, stack.images, stack.jobImages);
 }
 
 const IMAGE_TEMPLATE: Readonly<Record<string, string>> = Object.freeze({ api: 'be/image/api', worker: 'be/image/worker', cli: 'be/image/cli', next: 'fe/image/next' });

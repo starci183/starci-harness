@@ -120,7 +120,7 @@ One verb gates and lands (PROJECT-BRANCH-2):
    `superseded` when a newer push cancelled the run, `pending` past the limit, `none`, `unreadable`) into `<lanes>/_land-status/_dev-ci/<sha>.json`
    and the `ci` of each landed lane's status. A red verdict is printed loudly in its log (`_dev-ci/<sha>.log`) and sent to the coordinator
    session `ciWatch.notifySession` names (`claude -p --resume <session>`) when one is set. It never reverts, blocks or pushes dev: a red dev
-   is fixed by a lane. The watcher stands in the repository's main checkout, never in the lane's worktree.
+   is fixed by a lane. The watcher stands in the repository's main checkout (its working folder, for `gh`) but runs the machine's CLI copy, `<lanes>/_cli-current/cli/dist/main.js`, never the install of the main checkout or of the lane's worktree: a process running from `node_modules/starci-harness` holds that folder for up to 45 minutes and a dev sync's swap of node_modules would refuse DEV_SYNC_SWAP (EPERM). A host with no `_cli-current` yet falls back to the caller's script and the start line says so.
 5. Last, once dev is pushed, the lane's worktree is removed to save disk, the branch kept, local and remote
    (`cli/src/harness/land-cleanup.ts`): the same removal as `starci lane remove` (its removal lock, links unlinked as links, a lstat-checked
    delete) behind the install janitor's in-use guard, and only when the push succeeded. The command runs inside the worktree, and Windows cannot
