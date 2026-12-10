@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { findStackDeclaration, readDeclaration, STACK_ROOT } from '../../lib/stack-declaration.mjs';
+import { imagesRegistryBlock, normalizeImagesRegistry } from '../stack-images-registry.mjs';
 import { found, readJson } from './read.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
 
@@ -69,15 +70,16 @@ const repositoryName = (image: string): string => (image.split('@')[0] ?? '').sp
 /**
  * Whether a service's image/build is the one built from its image folder, or a project-owned or variable reference: a project-owned
  * image is named `<project>` or `<project>-<name>` (as the managed images workflow publishes it, `ghcr.io/<owner>/<project>-<name>`) or
- * sits under a `<project>` namespace, whatever its registry and digest (the deploy renders it with its placeholder digest).
+ * sits under a `<project>` namespace or under the `images.registry` namespace of the app (`<host>/<namespace>/<app>`), whatever its registry and digest (the deploy renders it with its placeholder digest).
  */
-function builtFromFolder(service: Parsed, name: string, project: string): boolean {
+function builtFromFolder(service: Parsed, name: string, project: string, namespace: string | null): boolean {
   const build = service.build;
   const context = typeof build === 'string' ? build : typeof mapping(build).context === 'string' ? String(mapping(build).context) : '';
   if (context !== '' && context.replaceAll('\\', '/').includes(`images/${name}`)) return true;
   const image = typeof service.image === 'string' ? service.image : '';
   const repository = repositoryName(image);
-  return image.includes('${') || image.startsWith(`${project}/`) || image.includes(`/${project}/`) || repository === project || repository.startsWith(`${project}-`);
+  const ownNamespace = namespace !== null && (image.startsWith(`${namespace}/`) || image.includes(`/${namespace}/`));
+  return image.includes('${') || image.startsWith(`${project}/`) || image.includes(`/${project}/`) || ownNamespace || repository === project || repository.startsWith(`${project}-`);
 }
 
 /** Findings of R374 for the app root. */
@@ -86,6 +88,7 @@ export function stacksServiceImageFindings({ repoRoot, repo, isRoot }: { repoRoo
   const { doc } = findStackDeclaration(repoRoot);
   if (!doc) return [];
   const project = String(readJson(repoRoot, 'hfs.json')?.project ?? 'app');
+  const namespace = normalizeImagesRegistry(imagesRegistryBlock(doc)).registry?.namespace ?? null;
   const folders = path.join(repoRoot, STACK_ROOT, 'images');
   const withFolder = new Set(fs.existsSync(folders) ? fs.readdirSync(folders, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name) : []);
   const findings = dockerfileFindings(repoRoot);
@@ -99,7 +102,7 @@ export function stacksServiceImageFindings({ repoRoot, repo, isRoot }: { repoRoo
       const services = mapping(readDeclaration(file).doc?.services);
       findings.push(...bindFindings(display, environment, services));
       for (const [name, service] of Object.entries(services)) {
-        if (withFolder.has(name) && !builtFromFolder(mapping(service), name, project)) findings.push(found('STACKS_IMAGE_ENV_DIVERGES', display, `${environment}: service ${name} has an image folder but runs ${String(mapping(service).image)}; every environment runs the image built from .starcistacks/images/${name}/ so dev and production share one image`));
+        if (withFolder.has(name) && !builtFromFolder(mapping(service), name, project, namespace)) findings.push(found('STACKS_IMAGE_ENV_DIVERGES', display, `${environment}: service ${name} has an image folder but runs ${String(mapping(service).image)}; every environment runs the image built from .starcistacks/images/${name}/ so dev and production share one image`));
       }
     }
   }

@@ -13,6 +13,7 @@ import { buildTimeArgs } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
 import { byCodeUnit } from '../report/order.mjs';
 import { declaredBasePort, declaredGalleryHosts } from '../runtime/scripts/hfs/gallery.mjs';
 import { REMOTE_BUILDER, RUNNER_FALLBACK } from '../stack/remote-builder.mjs';
+import { DEFAULT_REGISTRY_HOST, imagePrefix, imagesRegistryBlock, normalizeImagesRegistry, type ImagesRegistry } from '../runtime/scripts/hfs/stack-images-registry.mjs';
 import { declaredRunner, GITHUB_RUNNER, runsOn as runnerRunsOn, type CiRunner } from './ci-runner.mjs';
 
 const NAME = /^[a-z][a-z0-9-]*$/u;
@@ -30,7 +31,7 @@ export interface StackImage { service: string; app: string; buildArgs: boolean; 
 /** One environment that deploys: the deploy.auto, deploy.approval and deploy.platforms keys of its deploy block, and deploy.custody when it is ci-key (absent: environment). */
 export interface DeployEnvironment { name: string; auto: boolean; approval: 'none' | 'reviewers'; platforms: string[]; custody?: 'ci-key' }
 /** What the managed workflows render from the declaration. `environments` are the deploying ones in declared order; `imageCache` is ci.imageCache. */
-export interface DeclaredStack { images: StackImage[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (PROJECT-GALLERY-1 item 4); empty when none. */ galleryHosts?: string[] }
+export interface DeclaredStack { images: StackImage[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (PROJECT-GALLERY-1 item 4); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null }
 
 /** Where the images job builds: on the hosted runner (default) or through the remote BuildKit of a managed VPS, with the runner as fallback. */
 export type ImageBuilder = 'runner' | 'remote';
@@ -39,6 +40,15 @@ const record = (value: unknown): value is Record<string, any> => value !== null 
 const hasBuildArgs = (args: unknown): boolean => record(args) && (Object.keys(record(args.values) ? args.values : {}).length > 0 || record(args.sealed));
 const PLATFORM = /^linux\/(?:amd64|arm64)$/u;
 const DEFAULT_PLATFORMS = ['linux/amd64'];
+
+/** The `docker/login-action` inputs for the image registry: the push secrets `images.registry` names, else the actor and the workflow token (ghcr.io). */
+function loginLines(registry: ImagesRegistry | null): string[] {
+  const secret = (name: string | undefined, fallback: string): string => (name === undefined ? fallback : `\${{ secrets.${name} }}`);
+  return [`registry: ${registry?.host ?? DEFAULT_REGISTRY_HOST}`, `username: ${secret(registry?.pushSecret?.username, '${{ github.actor }}')}`, `password: ${secret(registry?.pushSecret?.password, '${{ github.token }}')}`];
+}
+
+/** True when CI also pushes each image to ghcr.io (`images.registry.mirrorGhcr`, a registry other than ghcr.io). */
+const mirrorsGhcr = (registry: ImagesRegistry | null): boolean => registry !== null && registry.mirrorGhcr && registry.host !== DEFAULT_REGISTRY_HOST;
 
 /** One image per sha: an image with `runtimePublicEnv: true` builds without its NEXT_PUBLIC_* values (the deploy passes them at runtime). */
 function buildTimeFlags(entry: Declaration): { buildArgs: boolean; sealed: boolean } {
@@ -114,7 +124,7 @@ export function readDeclaredStack(root: string, { parseYaml = bundledParseYaml a
 /** Parsed declarations share the exact image, environment and pass-env projection used by sync. */
 export function declaredStack(declaration: Declaration): DeclaredStack {
   const cache = declaration?.ci?.imageCache;
-  return { images: declaredStackImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' ? 'remote' : 'runner', runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration) };
+  return { images: declaredStackImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' ? 'remote' : 'runner', runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration), registry: normalizeImagesRegistry(imagesRegistryBlock(declaration)).registry };
 }
 
 const envName = (service: string): string => `IMAGE_${service.toUpperCase().replaceAll('-', '_')}`;
@@ -195,7 +205,7 @@ function imageCacheLines(cache: 'gha' | 'registry'): string[] {
 }
 
 /** `ciKey`: the release environment is declared deploy.custody ci-key, so the sealed job binds no Environment and reads the repository's CI key. */
-interface ImageJobOptions { project: string; nodeMajor: string; environment: string; platforms: readonly string[]; cache: 'gha' | 'registry'; remote: boolean; ciKey: boolean; /** The runs-on value of every job of images.yml, which a pull request's ci.yml run calls too. */ runsOn: string }
+interface ImageJobOptions { registry: ImagesRegistry | null; project: string; nodeMajor: string; environment: string; platforms: readonly string[]; cache: 'gha' | 'registry'; remote: boolean; ciKey: boolean; /** The runs-on value of every job of images.yml, which a pull request's ci.yml run calls too. */ runsOn: string }
 
 
 /**
@@ -242,7 +252,7 @@ function remoteBuilderCleanup(): string[] {
 }
 
 /** One build job of images.yml: `image` builds with public values and no environment, `image-sealed` opens the sealed build values of the release environment. */
-function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { project, nodeMajor, environment, platforms, cache, remote, ciKey, runsOn }: ImageJobOptions): string {
+function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { registry, project, nodeMajor, environment, platforms, cache, remote, ciKey, runsOn }: ImageJobOptions): string {
   const sealed = id === 'image-sealed';
   const qemu = platforms.some(platform => platform !== 'linux/amd64');
   const head = [
@@ -268,12 +278,14 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { p
     '  shell: bash',
     '  run: |',
     '    owner="${GITHUB_REPOSITORY_OWNER,,}"',
-    `    echo "repo=ghcr.io/\${owner}/${project}-\${{ matrix.name }}" >> "$GITHUB_OUTPUT"`,
+    `    echo "repo=${imagePrefix(registry, project)}\${{ matrix.name }}" >> "$GITHUB_OUTPUT"`,
+    ...(mirrorsGhcr(registry) ? [`    echo "mirror=${imagePrefix(null, project)}\${{ matrix.name }}" >> "$GITHUB_OUTPUT"`] : []),
     ...(qemu ? [`- uses: ${SETUP_QEMU}`] : []),
     ...(remote ? [...remoteBuilderSteps(), `- uses: ${SETUP_BUILDX}`, "  if: ${{ steps.builder.outputs.remote != 'true' }}"] : [`- uses: ${SETUP_BUILDX}`]),
     `- uses: ${DOCKER_LOGIN}`,
     '  if: ${{ inputs.push }}',
-    '  with:', '    registry: ghcr.io', '    username: ${{ github.actor }}', '    password: ${{ github.token }}',
+    '  with:', ...loginLines(registry).map(line => `    ${line}`),
+    ...(mirrorsGhcr(registry) ? [`- uses: ${DOCKER_LOGIN}`, '  if: ${{ inputs.push }}', '  with:', ...loginLines(null).map(line => `    ${line}`)] : []),
     `- uses: ${SETUP_NODE}`,
     '  if: ${{ matrix.args }}',
     '  with:', `    node-version: ${nodeMajor}`, '    cache: npm',
@@ -295,7 +307,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { p
     `    platforms: ${platforms.join(',')}`,
     '    push: ${{ inputs.push && matrix.deployed }}',
     // Immutable and per commit; the release name v<version> is added below without a rebuild, so the digest the checks proved is the one that ships.
-    '    tags: ${{ steps.names.outputs.repo }}:sha-${{ github.sha }}',
+    ...(mirrorsGhcr(registry) ? ['    tags: |', '      ${{ steps.names.outputs.repo }}:sha-${{ github.sha }}', '      ${{ steps.names.outputs.mirror }}:sha-${{ github.sha }}'] : ['    tags: ${{ steps.names.outputs.repo }}:sha-${{ github.sha }}']),
     // The SBOM and the provenance are attached to the pushed digest (OCI attestations); a build that is not pushed is only a proof that the Dockerfile builds.
     '    sbom: true',
     '    provenance: mode=max',
@@ -312,7 +324,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { p
 }
 
 /** The collect job: the digests this run pushed under sha-<sha>, as the JSON the deploy takes. The images of sealed build values exist only on a release run. */
-function collectJob(plans: readonly ImagePlan[], jobs: readonly string[], project: string, runsOn: string): string {
+function collectJob(plans: readonly ImagePlan[], jobs: readonly string[], project: string, runsOn: string, registry: ImagesRegistry | null): string {
   const waits = jobs.map(job => (job === 'image' ? "needs.image.result == 'success'" : "(needs.image-sealed.result == 'success' || needs.image-sealed.result == 'skipped')"));
   const list = plans.filter(plan => plan.deployed).flatMap(plan => plan.services.map(service => `${service} ${plan.name} ${plan.sealed}`));
   return lines([
@@ -326,7 +338,7 @@ function collectJob(plans: readonly ImagePlan[], jobs: readonly string[], projec
     '  steps:',
     `    - uses: ${SETUP_BUILDX}`,
     `    - uses: ${DOCKER_LOGIN}`,
-    '      with:', '        registry: ghcr.io', '        username: ${{ github.actor }}', '        password: ${{ github.token }}',
+    '      with:', ...loginLines(registry).map(line => `        ${line}`),
     '    - name: pushed digests',
     '      id: refs',
     '      shell: bash',
@@ -337,7 +349,7 @@ function collectJob(plans: readonly ImagePlan[], jobs: readonly string[], projec
     "        refs='{}'",
     '        while read -r service app sealed; do',
     '          if [[ "$sealed" == true && "$RELEASE" != true ]]; then continue; fi',
-    `          repo="ghcr.io/\${owner}/${project}-\${app}"`,
+    `          repo="${imagePrefix(registry, project)}\${app}"`,
     "          digest=$(docker buildx imagetools inspect \"$repo:sha-$GITHUB_SHA\" --format '{{json .Manifest}}' | jq -r .digest)",
     '          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no pushed digest for the image of ${service}"; exit 1; }',
     "          refs=$(jq -c --arg service \"$service\" --arg ref \"$repo@$digest\" '. + {($service): $ref}' <<<\"$refs\")",
@@ -360,14 +372,14 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
   // The remote builder is the server's own architecture, amd64; a multi-architecture build stays on the runner with QEMU.
   const remote = stack.imageBuilder === 'remote' && platforms.every(platform => platform === 'linux/amd64');
   const ciKey = (stack.environments ?? []).some(entry => entry.name === environment && entry.custody === 'ci-key');
-  const options: ImageJobOptions = { project, nodeMajor, environment, platforms, cache: stack.imageCache ?? 'gha', remote, ciKey, runsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER, { pullRequests: true }) };
+  const options: ImageJobOptions = { registry: stack.registry ?? null, project, nodeMajor, environment, platforms, cache: stack.imageCache ?? 'gha', remote, ciKey, runsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER, { pullRequests: true }) };
   const jobs = [...(publicPlans.length ? ['image'] : []), ...(sealedPlans.length ? ['image-sealed'] : [])];
   const collect = plans.some(plan => plan.deployed) && jobs.length > 0;
   return {
     imageJobs: [
       ...(publicPlans.length ? [imageJob('image', publicPlans, options)] : []),
       ...(sealedPlans.length ? [imageJob('image-sealed', sealedPlans, options)] : []),
-      ...(collect ? [collectJob(plans, jobs, project, options.runsOn)] : []),
+      ...(collect ? [collectJob(plans, jobs, project, options.runsOn, options.registry)] : []),
     ].join('\n\n'),
     imageWorkflowOutputs: collect ? lines(['outputs:', '  refs:', '    description: JSON object, service -> repository@sha256:digest of the images this run pushed', '    value: ${{ jobs.collect.outputs.refs }}'], '    ') : '',
     // The builder secrets reach the reusable workflow by inheritance: declaring them under workflow_call.secrets would hide the release
@@ -447,6 +459,8 @@ function releaseEnvironment(environments: Record<string, string[]>): string {
  * The text blocks the managed workflows place at the end of a line or on a line of their own (empty when there is nothing to place):
  *   stackInstallAge, stackInstallAgeRollback   the install age step of the deploy job (behind the pause brake) and of the rollback job
  *   stackGuard       the first step of the deploy job when the app declares no image (it fails with the reason)
+ *   imageRegistryHost, imageRegistryUsername, imageRegistryPassword   the registry login of the deploy and rollback jobs (images.registry; ghcr.io with the actor and the workflow token when none)
+ *   imageRepoPrefix, imageRefPattern   what an image repository starts with (`<host>/<namespace>/` or `ghcr.io/${owner}/<project>-`), and that host escaped for the immutable-reference check
  *   stackImageList   the `<service> <app>` lines the image step of stack-deploy.yml reads (the registry holds sha-<sha> of each)
  *   stackImageEnv    the env entries of the deploy step: IMAGE_<SERVICE> = repository@digest, from the image step
  *   stackImageArgs   the `--image "<service>=$IMAGE_<SERVICE>" \` continuation lines of the deploy command
@@ -457,19 +471,25 @@ function releaseEnvironment(environments: Record<string, string[]>): string {
  *   stackDispatchEnvironment, stackJobEnvironment, stackPausedVariable   the custody of the environments (custodyVariables)
  * `apps` are the apps images.yml builds, each with its Dockerfile (the sync module knows the layout).
  */
-export function stackWorkflowVariables({ images = [], passEnv = [], imageEnvironments: environments = {}, environments: deploying = [], imageCache = 'gha', imageBuilder = 'runner', runner = GITHUB_RUNNER }: DeclaredStack, project: string, apps: readonly ImageApp[] = [], nodeMajor = '22'): Record<string, string> {
+export function stackWorkflowVariables({ images = [], passEnv = [], imageEnvironments: environments = {}, environments: deploying = [], imageCache = 'gha', imageBuilder = 'runner', runner = GITHUB_RUNNER, registry = null }: DeclaredStack, project: string, apps: readonly ImageApp[] = [], nodeMajor = '22'): Record<string, string> {
   const guard = images.length ? '' : block([
     '- name: require a declared image',
     '  shell: bash',
     `  run: 'echo "::error::${NO_IMAGES_MESSAGE}"; exit 1'`,
   ]);
-  const stack: DeclaredStack = { images, passEnv, imageEnvironments: environments, environments: deploying, imageCache, imageBuilder, runner };
+  const stack: DeclaredStack = { images, passEnv, imageEnvironments: environments, environments: deploying, imageCache, imageBuilder, runner, registry };
+  const [, loginUser = '', loginPassword = ''] = loginLines(registry).map(line => line.slice(line.indexOf(': ') + 2));
   const image = imageWorkflowVariables(stack, project, apps, nodeMajor, releaseEnvironment(environments));
   return {
     imageEnvironment: releaseEnvironment(environments),
     ...image,
     ...ciDeployVariables(stack, image.imagesCollected === 'true'),
     ...custodyVariables(deploying),
+    imageRegistryHost: registry?.host ?? DEFAULT_REGISTRY_HOST,
+    imageRegistryUsername: loginUser,
+    imageRegistryPassword: loginPassword,
+    imageRepoPrefix: imagePrefix(registry, project),
+    imageRefPattern: (registry?.host ?? DEFAULT_REGISTRY_HOST).replaceAll('.', String.raw`\.`),
     stackGuard: guard,
     stackInstallAge: block(installAgeSteps("${{ steps.pause.outputs.paused != 'true' }}"), ' '.repeat(6)),
     stackInstallAgeRollback: block(installAgeSteps(), ' '.repeat(6)),

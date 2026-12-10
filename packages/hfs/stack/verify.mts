@@ -13,7 +13,7 @@ import type { ActionResult } from './remote.mjs';
 import { compareWithRelease, digestOf, observedServices, stackImages } from './status.mjs';
 
 /** The record of one check. */
-interface CheckResult { name: string; ok: boolean; detail: string }
+export interface CheckResult { name: string; ok: boolean; detail: string }
 
 const RETRY_MS = 6000;
 const HTTP_TIMEOUT_MS = 8000;
@@ -23,7 +23,7 @@ function expect(condition: unknown, message: string): asserts condition {
 }
 
 /** Runs one check, retrying every 6 s up to `retrySeconds` when `retry` is set; records { name, ok, detail }. */
-async function runCheck(ctx: Pick<StackContext, 'now' | 'sleep'>, results: CheckResult[], name: string, run: () => string | Promise<string>, { retry = false, retrySeconds = 0 }: { retry?: boolean; retrySeconds?: number } = {}): Promise<void> {
+export async function runCheck(ctx: Pick<StackContext, 'now' | 'sleep'>, results: CheckResult[], name: string, run: () => string | Promise<string>, { retry = false, retrySeconds = 0 }: { retry?: boolean; retrySeconds?: number } = {}): Promise<void> {
   const deadline = ctx.now() + (retry ? retrySeconds * 1000 : 0);
   const outcome = await repeatInOrder(async (): Promise<{ ok: boolean; detail: string } | undefined> => {
     try {
@@ -45,7 +45,7 @@ function checkJson(text: string, expected: Record<string, unknown>): void {
 }
 
 /** One declared HTTP journey; throws a message when the answer is not the declared one. */
-async function probeHttp(ctx: StackContext, check: HttpCheck): Promise<string> {
+export async function probeHttp(ctx: StackContext, check: HttpCheck): Promise<string> {
   const init: RequestInit = { method: check.method, signal: AbortSignal.timeout(HTTP_TIMEOUT_MS) };
   if (check.body !== null) Object.assign(init, { body: check.body, headers: { 'content-type': 'application/json' } });
   const response = await ctx.fetch(check.url, init);
