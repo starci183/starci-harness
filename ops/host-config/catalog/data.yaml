@@ -67,6 +67,7 @@ entries:
       root-user: {generate: hex32}
       root-password: {generate: password}
     ui: {service: minio, port: 9001, auth: app}
+    sso: {mode: oidc, callback: /oauth_callback}
     health: {path: /minio/health/live, note: "minio 1/1"}
     backup: ["volume:data"]
     monitor: {scrape: {service: minio, port: 9000, path: /minio/v2/metrics/cluster}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
@@ -144,6 +145,7 @@ entries:
         default_pass = {{secret:password}}
         vm_memory_high_watermark.absolute = 400MiB
     ui: {service: rabbitmq, port: 15672, auth: app}
+    sso: {mode: oidc, callback: /js/oidc-oauth/login-callback.html}
     health: {note: "rabbitmq 1/1"}
     backup: ["volume:data"]
     monitor: {scrape: {service: rabbitmq, port: 15692}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}

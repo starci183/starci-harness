@@ -42,6 +42,8 @@ An addon with several UIs owns one zone. It sets `domain: <addon>.<zone>`, and e
 `<component>.<addon>.<zone>`. Grafana keeps its own login (`auth: app`). Every other exposed UI sits behind an edge basic-auth
 middleware whose password is generated on the host. One A record per name, or one wildcard, is the owner's DNS step; plan prints it.
 
+A host that picks Keycloak as its auth tool signs these UIs in through it instead: "Sign-in through Keycloak" below.
+
 `aliases: [{ domain, deprecated }]` are brand names routed to the addon like its domains. For example, `registry.nivo.vn` is a
 deprecated alias of `registry.starci.org`.
 
@@ -66,7 +68,8 @@ deprecated alias of `registry.starci.org`.
 `ops/host-config/catalog/<category>.yaml` (schema `starci/host-catalog@1`, loaded by `catalog.ts`) holds the tools a host can use,
 in 13 categories: manage, ci, cd, registry, git, secrets, auth, monitor, logs, backup, data, security, status. Each entry
 declares its platforms (`swarm`, `docker`, `k3s`), its install, pinned images (keys of `contexts/stack/pins.yaml`, digests only)
-or a chart version, its limits, its UI (`auth: app` for its own login, `basic` for the edge basic-auth, `public`), its health, its
+or a chart version, its limits, its UI (`auth: app` for its own login, `basic` for the edge basic-auth, `public`) and, for a UI that is not
+public, how it signs in when the host picks Keycloak (`sso`, below; the catalog refuses a UI without it), its health, its
 backup paths, its monitor wiring (scrape target, dashboard, alerts of `ops/vps/monitor/alerts.yml`), and what IDLE means for it.
 `starci host catalog list` prints it.
 
@@ -109,6 +112,37 @@ daemon), whose whole memory counts on the host. The total is printed against `bu
 `starci host catalog test --id <id> | --all` installs entries with what they require in a throwaway privileged `docker:dind`
 (swarm and docker) or `rancher/k3s` (k3s) sandbox on this machine's docker, judges them running, and removes the sandbox. It never
 touches a real host. It runs on request only, locally or by the workflow_dispatch job `.github/workflows/host-catalog.yml`.
+
+## Sign-in through Keycloak (opt-in)
+
+The catalog is shared tooling, and Keycloak is one option of it, never a requirement: nothing here applies unless the host file picks it
+(`categories.auth.active: keycloak` and an addon `use: keycloak`, which may `adopt:` a Keycloak that already runs). A host that does not pick
+it keeps every tool's own login or the edge basic-auth, and an app's own sign-in (its product login, its product realms) is never touched:
+only the catalog's tools get clients. The layer is `cli/src/harness/host-config/sso.ts`.
+
+Picked, the realm `ops` of that Keycloak holds the tools, apart from every product realm, which is never read or changed:
+
+- **Groups** `admin`, `operator`, `viewer`; each client has the roles of the same names, each group mapped to its role, and a `roles` claim.
+  **OTP** is required: configuring it is a default required action of the realm.
+- **One client per tool**, never one shared client. Each catalog entry with a UI says how it signs in (`sso:`): `oidc` (its own login, as an
+  OIDC client named as its addon, `<addon>-<component>` for a monitor component, with its `callback` as redirect URI on each of its hosts),
+  `proxy` (no login of its own: an oauth2-proxy of its own client guards its hosts through the edge's forward-auth; a monitor's components share
+  one client per `group`, `metrics` and `telemetry`), `own` (it keeps its login or basic-auth even then: a forge login, a registry API) or
+  `self` (the sign-in machinery).
+- `plan` prints the line `sso <keycloak addon> realm ops` with the issuer and every client with its redirect URIs, and `sso proxies <addon>`
+  for the proxies (the stack of the `oauth2-proxy` addon, one service per proxy client; without that addon the proxy-mode tools keep basic-auth).
+- **The owner seals the Keycloak admin once**, at `/etc/starci-host/sealed/<keycloak addon>/admin` (two lines: the user, then the password).
+  Until it exists the line is blocked, the plan says so, and the edge keeps basic-auth on the proxy-mode tools.
+- **Apply** runs kcadm inside the Keycloak container, the password handed over in the environment only: it makes the realm, the groups and
+  each client, writes each client secret straight into a root-only file `/etc/starci-host/<keycloak addon>/clients/<client>`, never printed,
+  and leaves a marker of the client set so the next plan is `no change`. A client this host made (attribute `starci.host`) whose addon left the
+  file is disabled, never deleted. Then the proxies are deployed, each with its client's secret and the guarded addon's edge htpasswd (a
+  machine sending the addon's basic credentials, a monitor agent, still passes), and the edge puts their forward-auth on the hosts with a
+  route of each proxy's `/oauth2/` callback paths.
+- The issuer is `https://<host>/realms/ops`, the host being a domain the Keycloak addon declares (an adopted Keycloak's own hostname) or else
+  its tool host.
+
+`starci host catalog test` does not cover this layer; it is proved against a throwaway Keycloak in a throwaway dind.
 
 ## Apply
 
@@ -162,7 +196,11 @@ one provider, plus its row in `ADDON_PROVIDERS`.
 - Harbor replication rules, OpenBao's `operator init`, and each IDLE tool's promotion are the owner's steps.
 - An entry whose workloads turn ready only after an owner step (`health.untilOwner`, OpenBao sealed until `bao operator init`)
   is judged deployed, not ready, until then.
-- In the install-test sandbox, oauth2-proxy fails (its issuer, the active identity provider's `starci` realm, does not exist there)
-  and OpenCost crash-loops (its Prometheus, the monitor's, is not reachable there); both need the real host's neighbours.
+- A tool with its own login (`sso.mode: oidc`) gets its client and its sealed secret, but its own OIDC settings (Grafana's generic OAuth,
+  zot's openid, Harbor's OIDC...) are not written from them yet: until its owner's step does, it keeps its local login.
+- The realm step judges by a marker on the host, not by reading the realm back: a client changed by hand in Keycloak is not seen until the
+  client set changes.
+- A monitor component's edge guard defaults to basic-auth for every component but Grafana (GlitchTip included), whatever its catalog UI says.
+- In the install-test sandbox OpenCost crash-loops (its Prometheus, the monitor's, is not reachable there); both need the real host's neighbours.
 - The scheduled drift check (a CI job running `starci host plan` and pushing `starci_host_drift_changes`) and the
   `images.registry` default (registry.starci.org) are not built.

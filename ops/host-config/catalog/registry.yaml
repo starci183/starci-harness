@@ -9,6 +9,7 @@ entries:
     platforms: [swarm]
     install: {by: provider, kind: registry}
     ui: {service: zot, port: 5000, auth: app}
+    sso: {mode: oidc, callback: /zot/auth/callback/oidc}
     health: {path: /v2/, note: "registry_zot 1/1; /v2/ answers 401 without credentials"}
     backup: ["the registry data folder (data:)"]
     monitor: {scrape: {service: zot, port: 5000}, dashboard: deployments, alerts: [RegistryFull, ServiceReplicasBelowDesired]}
@@ -35,6 +36,7 @@ entries:
     secrets:
       admin: {generate: password, key: HARBOR_ADMIN_PASSWORD}
     ui: {service: "{{addon}}", port: 80, auth: app}
+    sso: {mode: oidc, callback: /c/oidc/callback}
     health: {path: /api/v2.0/health, note: "core, portal, registry, jobservice, database and redis ready; /api/v2.0/health healthy"}
     backup: ["its database and registry volumes (velero of the ops cluster)"]
     monitor: {scrape: {service: "{{addon}}-exporter", port: 8001}, dashboard: deployments, alerts: [PodRestarting, RegistryFull]}
@@ -62,6 +64,7 @@ entries:
           addr: :5000
           debug: {addr: ":5001", prometheus: {enabled: true, path: /metrics}}
     ui: {service: registry, port: 5000, auth: basic}
+    sso: {mode: own, why: "docker clients reach its API with basic credentials; the edge basic-auth stays"}
     health: {path: /v2/, note: "registry 1/1; /v2/ answers 200"}
     backup: []
     monitor: {scrape: {service: registry, port: 5001}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
@@ -73,6 +76,7 @@ entries:
     requires: [gitea]
     install: {by: part-of, use: gitea, port: 3000}
     ui: {service: gitea, port: 3000, auth: app}
+    sso: {mode: own, why: "part of gitea, which signs in for it"}
     health: {note: "served by the gitea mirror"}
     backup: ["inside gitea's data volume"]
     monitor: {dashboard: deployments, alerts: []}
