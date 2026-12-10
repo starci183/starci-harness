@@ -4,7 +4,7 @@
 # factories, the architecture machine and templates read this file; none hardcodes a path. Field meanings and the
 # ruleParams keys are explained in hfs/README.md; the reason for a slot's shape is its pattern topic.
 schema: starci/hfs-slots@3
-version: 3.43.0
+version: 3.44.0
 presenceValues:
   - required
   - optional
@@ -1110,6 +1110,39 @@ slots:
     tests: none
     rules:
       - HFS_PLAINTEXT_SECRET
+  - id: app.dist-chart
+    profiles:
+      - app
+    path: charts/<chart>/
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    rules:
+      - HFS_PLAINTEXT_SECRET
+      - HFS_DIST_TOOL_MISSING
+      - HFS_DIST_CHECK_FAILED
+      - HFS_DIST_DRIFT
+  - id: app.dist-terraform
+    profiles:
+      - app
+    path: terraform/
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    rules:
+      - HFS_PLAINTEXT_SECRET
+      - HFS_DIST_TOOL_MISSING
+      - HFS_DIST_CHECK_FAILED
+  - id: app.dist-terraform-state
+    profiles:
+      - app
+    path: "terraform/**/{.terraform/,*.tfstate,*.tfstate.backup,*.tfvars,*.tfvars.json}"
+    presence: optional
+    tracked: ignored
+    tier: none
+    tests: none
   - id: app.ci-deploy
     profiles:
       - app

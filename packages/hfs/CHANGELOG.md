@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.33 - 2026-12-10
+
+- Added (h-distribution, owner decision 2026-12-10, R453, `cache/distribution-checks.mts`, contexts/project/edition.md "Infrastructure the project runs"): an app may carry a self-hosted distribution at its root, `charts/<chart>/` (Helm 3, slot `app.dist-chart`), `terraform/` (slot `app.dist-terraform`; plugins, state and variable files are `app.dist-terraform-state`, ignored) and `deploy/k3s/*.sh` (slot `app.deploy`, already admitted). Slots 3.44.0. The `checks` step of `starci app check` judges what the app tracks: `helm lint` and `helm template` piped to `kubeconform -strict` per chart (once per `charts/<chart>/ci/*.yaml` values file when it has some), `terraform fmt -check`, `init -backend=false` and `validate` per root module, `shellcheck` over the install scripts, and HFS_DIST_DRIFT when the env var names or images a rendered chart uses are not declared by `.starcistacks/application-stacks.yaml` and the production `KEYS.md`. HFS_DIST_CHECK_FAILED is a tool that exits non-zero; HFS_DIST_TOOL_MISSING is a tool absent from the machine, a warning naming its install command on a dev machine and an error when `CI` or `GITHUB_ACTIONS` is set. `.starcistacks/` still admits no k8s or terraform tree.
+- App follow-up: none for an app without a distribution. An app that adds one installs helm, kubeconform, terraform and shellcheck in its CI job (the managed ci.yml renders no such step yet) and ignores `terraform/**/.terraform/`, `*.tfstate` and `*.tfvars` in its .gitignore.
+
 ## 6.17.32 - 2026-12-09
 
 - Removed (owner 2026-12-09): rule R341 (`FE_FREESTYLE_REASON_MISSING`) with the Grammar's `Freestyle`; the pane and media laws name the Grammar `Fragment` region as their exemption. The small-renames codemod reports `Freestyle` as `REMOVED_COMPONENT` (write the region as an own div inside `<Fragment reason>`).

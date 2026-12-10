@@ -64,10 +64,19 @@ slot or rule is the authority, not this page.
 
 ## Infrastructure the project runs
 
-- `.starcistacks/` admits the Swarm infra tree for the production environment and the compose infra tree for the dev environment, no k8s or
-  terraform tree. Owner: slot `app.starcistacks`; R10, R276, R372. The dev environment is `docker-compose` with a `local`
+- `.starcistacks/` stays NIVO's own environments: it admits the Swarm infra tree for the production environment and the compose infra tree for the dev
+  environment, no k8s or terraform tree. Owner: slot `app.starcistacks`; R10, R276, R372. The dev environment is `docker-compose` with a `local`
   block, brought up by `starci app stack up --env dev --execute` (PROJECT-STACKS-6): the db container, the declared Redis and the other declared
   dependencies run from its compose file, the api and web natively. The `db:create`, `db:start` and `db:stop` scripts are not the way to start it.
+- A self-hosted distribution lives outside it, at the repository root (owner decision 2026-12-10, "ok cook đi"): an app MAY add `charts/<chart>/`
+  (one Helm 3 chart per app, published as an OCI artifact), `deploy/k3s/` (the one install script) and `terraform/` (the vendor's own infrastructure and
+  customer examples), with k3s as the reference runtime, so a customer runs its own copy and the vendor holds no customer data. The chart maps the env var
+  names and images `.starcistacks/application-stacks.yaml` and the production `KEYS.md` declare and invents none. `starci app check` judges what the app
+  tracks: `helm lint` and `helm template` piped to `kubeconform` per chart (a chart needing values keeps them in `charts/<chart>/ci/*.yaml`), `terraform fmt -check` and
+  `terraform validate` (`init -backend=false`) per root module, `shellcheck` over `deploy/k3s/*.sh`, and the drift of chart names and images from the
+  declarations; a tool missing from a dev machine is a warning naming its install command, in CI an error, so an app that carries a distribution installs
+  helm, kubeconform, terraform and shellcheck in its CI job. Owners: slots `app.dist-chart`, `app.deploy`, `app.dist-terraform`,
+  `app.dist-terraform-state`; R453. Not built yet: the managed `ci.yml` does not render those install steps (the app adds them).
 - The verbs are `app db new|plan|migrate|adopt|dump|post-cutover`, `app secret init --env dev`, `stack prepare|doctor|up|status|logs|down|verify` for dev, `stack deploy|verify|rollback` for production, `docker build|up|down`.
   Owner: [README.md](../../README.md) (verb groups; `starci explain` lists what is built).
 
