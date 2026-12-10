@@ -116,7 +116,7 @@ pins:
     install: registry
     side: be
     source: packages/jest-preset/package.json
-    why: 'the Jest preset of a back end: the world runner runs the integration and e2e files on the workers the app declares (`tests.<kind>.workers` of .starcistacks/application-stacks.yaml, one when absent; an exclusive spec runs alone after the parallel batch), each in its own process bound to one data slot of the test world (STARCI_TEST_WORLD_SLOT), and skips a file whose inputs (the spec and its import closure, the be source tree, the world declaration, the lockfile, the stack definition, the test-world and preset versions) are unchanged since its last green run, reporting it cached (records in .starcistacks/cache/test/<kind>/); a lite app has the same sequence and cache on cache-runner.js, and reads test-world state protocol 2 only: it pairs exactly with @starci/test-world, and any other state file is JEST_PRESET_WORLD_PAIR_MISMATCH. The unit run writes the lcov Sonar and Codecov import (services only); the integration, e2e and contract projects run every spec file in a worker process of its own (world-runner.cjs), so a process-global framework registry (@nestjs/graphql type metadata) never leaks between e2e files; it ships the unit kit (mockEntityManager, fakeTransaction, fakeQueryBuilder, queueQueryBuilders, fakeIds, FakeClock, Outcome matchers) and the recordingOutbox claim side.'
+    why: 'the Jest preset of a back end: the world runner runs the integration and e2e files on the workers the app declares (`tests.<kind>.workers` of .starcistacks/application-stacks.yaml, one when absent; an exclusive spec runs alone after the parallel batch), each in its own process bound to one data slot of the test world (STARCI_TEST_WORLD_SLOT), and skips a file whose inputs (the spec and its import closure, the be source tree, the world declaration, the lockfile, the stack definition, the test-world and preset versions) are unchanged since its last green run, reporting it cached (records in .starcistacks/cache/test/<kind>/); an app has the same sequence and cache on cache-runner.js, and reads test-world state protocol 2 only: it pairs exactly with @starci/test-world, and any other state file is JEST_PRESET_WORLD_PAIR_MISMATCH. The unit run writes the lcov Sonar and Codecov import (services only); the integration, e2e and contract projects run every spec file in a worker process of its own (world-runner.cjs), so a process-global framework registry (@nestjs/graphql type metadata) never leaks between e2e files; it ships the unit kit (mockEntityManager, fakeTransaction, fakeQueryBuilder, queueQueryBuilders, fakeIds, FakeClock, Outcome matchers) and the recordingOutbox claim side.'
   '@starci/test-world':
     version: 2.2.2
     group: starci
@@ -144,7 +144,7 @@ pins:
     install: registry
     side: both
     source: packages/auth/package.json
-    why: 'the sign-in of both editions: the lite NestJS module (EdDSA access tokens with a multi-key JWKS, passwords, pluggable sign-in providers with state and PKCE: Google, GitHub; rotating refresh sessions, the sign-in budget, the refresh cookie) at ./server, the full OIDC client of the identity provider (discovery, JWKS, verifier, Keycloak broker and admin) with the issuer presets (Keycloak, Google ID tokens, GitHub Actions OIDC) at ./oidc, the front-end clients and React bindings, the door contracts and test doubles with the fake issuer; the one importer of the identity libraries, reached by a back end only through integrations/passport (lite) and integrations/keycloak (full); @starci/jest-preset compiles it as an ESM-only dependency.'
+    why: 'the sign-in of both editions: the NestJS module (EdDSA access tokens with a multi-key JWKS, passwords, pluggable sign-in providers with state and PKCE: Google, GitHub; rotating refresh sessions, the sign-in budget, the refresh cookie) at ./server, the full OIDC client of the identity provider (discovery, JWKS, verifier, Keycloak broker and admin) with the issuer presets (Keycloak, Google ID tokens, GitHub Actions OIDC) at ./oidc, the front-end clients and React bindings, the door contracts and test doubles with the fake issuer; the one importer of the identity libraries, reached by a back end only through integrations/passport (lite) and integrations/keycloak (full); @starci/jest-preset compiles it as an ESM-only dependency.'
 
   '@starci/object-storage':
     version: 0.3.2
@@ -175,7 +175,7 @@ pins:
     source: packages/gallery/package.json
     why: 'the screenshot gallery of an app as one Vite config over the Grammar (PROJECT-GALLERY-1): the managed gallery/ is a vite.config.js that calls defineGallery from @starci/gallery/vite, a devDependency of gallery/ only (outside the workspaces); it reads gallery/pages, flows.json and the design canvas and draws each screen with its approved frame, shot, status dot, states and explanation.'
   '@starci/hfs':
-    version: 6.17.39
+    version: 6.17.40
     group: starci
     install: registry
     side: both
@@ -354,7 +354,7 @@ pins:
     version: 6.3.11
     group: framework
     side: be
-    why: 'the queue transport of both editions behind platform/queue (R212); starci app add queue|job declares it in a lite app together with its Redis, and both example apps resolve this version.'
+    why: 'the queue transport of both editions behind platform/queue (R212); starci app add queue|job declares it in an app together with its Redis, and both example apps resolve this version.'
   reflect-metadata:
     version: 0.2.2
     group: framework

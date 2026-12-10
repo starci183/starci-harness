@@ -1,4 +1,4 @@
-// proves: STACKS_LITE_SELFHOSTED_DB
+// proves: STACKS_BACKING_UNDECLARED_STORE
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -65,52 +65,52 @@ function fixture(): Fixture {
 
 const issuesFor = (value: Fixture, code: string) => backingIssues(value).filter(issue => issue.code === code);
 
-test('STACKS_LITE_SELFHOSTED_DB: managed Supabase and SQLite sidecar pass', () => {
-  assert.deepEqual(issuesFor(fixture(), 'STACKS_LITE_SELFHOSTED_DB'), []);
+test('STACKS_BACKING_UNDECLARED_STORE: the app's own db component and a declared sidecar pass', () => {
+  assert.deepEqual(issuesFor(fixture(), 'STACKS_BACKING_UNDECLARED_STORE'), []);
 });
 
-test('STACKS_LITE_SELFHOSTED_DB: Postgres and Mongo images and an undeclared Redis in inventory and rendered model fail', () => {
+test('STACKS_BACKING_UNDECLARED_STORE: Postgres and Mongo images and an undeclared Redis in inventory and rendered model fail', () => {
   for (const image of ['postgres:16.9', 'vendor/postgresql:16.9', 'redis:7.4.3', 'redis-stack-server:7.4.0', 'mongo:8.0.0', 'mongodb/mongodb-community-server:8.0.0']) {
     for (const source of ['inventory', 'rendered']) {
       const value = fixture();
       if (source === 'inventory') value.doc.components.database = { role: 'service', image: pinned(image) };
       else value.model.services.database = { image: pinned(image) };
-      const issues = issuesFor(value, 'STACKS_LITE_SELFHOSTED_DB');
+      const issues = issuesFor(value, 'STACKS_BACKING_UNDECLARED_STORE');
       assert.equal(issues.length, 1, `${source} ${image}`);
       assert.equal(issues[0]!.at, `${source === 'inventory' ? 'components' : 'services'}.database.image`);
     }
   }
 });
 
-test('STACKS_LITE_SELFHOSTED_DB: declared Redis runs; undeclared Redis and Postgres stay refused', () => {
+test('STACKS_BACKING_UNDECLARED_STORE: declared Redis runs; undeclared Redis and Postgres stay refused', () => {
   const value = fixture();
   value.repo.sides = { be: { backing: ['redis'] } };
   value.doc.components.redis = { role: 'stateful', image: REDIS_IMAGE };
   value.model.services.redis = PERSISTED_REDIS;
   value.model.volumes!['redis-data'] = {};
-  assert.deepEqual(issuesFor(value, 'STACKS_LITE_SELFHOSTED_DB'), []);
+  assert.deepEqual(issuesFor(value, 'STACKS_BACKING_UNDECLARED_STORE'), []);
   value.repo.sides!['be'].backing = [];
-  assert.deepEqual(issuesFor(value, 'STACKS_LITE_SELFHOSTED_DB').map(issue => issue.at), ['components.redis.image', 'services.redis.image']);
+  assert.deepEqual(issuesFor(value, 'STACKS_BACKING_UNDECLARED_STORE').map(issue => issue.at), ['components.redis.image', 'services.redis.image']);
   value.repo.sides!['be'].backing = ['redis'];
   value.model.services.database = { image: pinned('postgres:16.9') };
-  assert.equal(issuesFor(value, 'STACKS_LITE_SELFHOSTED_DB').length, 1);
+  assert.equal(issuesFor(value, 'STACKS_BACKING_UNDECLARED_STORE').length, 1);
 });
 
-test('STACKS_LITE_SELFHOSTED_DB: Qdrant is admitted when declared and refused when undeclared', () => {
+test('STACKS_BACKING_UNDECLARED_STORE: Qdrant is admitted when declared and refused when undeclared', () => {
   for (const [backing, expected] of [[['qdrant'], []], [[], ['components.vector.image', 'services.vector.image']]] as [string[], string[]][]) {
     const value = fixture();
     value.repo.sides = { be: { backing } };
     value.doc.components.vector = { role: 'stateful', image: pinned('qdrant/qdrant:v1.12.4') };
     value.model.services.vector = { image: pinned('qdrant/qdrant:v1.12.4') };
-    assert.deepEqual(issuesFor(value, 'STACKS_LITE_SELFHOSTED_DB').map(issue => issue.at), expected);
+    assert.deepEqual(issuesFor(value, 'STACKS_BACKING_UNDECLARED_STORE').map(issue => issue.at), expected);
   }
 });
 
-test('STACKS_LITE_SELFHOSTED_DB: image tags and application names do not masquerade as backing images', () => {
+test('STACKS_BACKING_UNDECLARED_STORE: image tags and application names do not masquerade as backing images', () => {
   const value = fixture();
   value.doc.components.api.image = pinned('app/redis-worker:1.0.0');
   value.model.services.api.image = pinned('app/api:postgres');
-  assert.deepEqual(issuesFor(value, 'STACKS_LITE_SELFHOSTED_DB'), []);
+  assert.deepEqual(issuesFor(value, 'STACKS_BACKING_UNDECLARED_STORE'), []);
 });
 
 test('R276: non-Swarm development environment retains its existing contract', () => {
@@ -140,11 +140,11 @@ function trackedFixture(value: Fixture, run: (context: FinderContext) => void) {
 }
 
 const finderMutations = [
-  { code: 'STACKS_LITE_SELFHOSTED_DB', violate(value: Fixture) { value.model.services.cache = { image: pinned('redis:7.4.3') }; } },
+  { code: 'STACKS_BACKING_UNDECLARED_STORE', violate(value: Fixture) { value.model.services.cache = { image: pinned('redis:7.4.3') }; } },
 ];
 
 for (const { code, violate } of finderMutations) {
-  test(`${code}: tracked managed backing and SQLite sidecar pass the finder`, () => {
+  test(`${code}: the db component and a declared sidecar pass the finder`, () => {
     trackedFixture(fixture(), context => {
       assert.deepEqual(stacksBackingFindings(context).filter(finding => finding.code === code), []);
     });
@@ -159,13 +159,13 @@ for (const { code, violate } of finderMutations) {
   });
 }
 
-test('R276 HFS finder reads rendered services and reports standard lite findings', () => {
+test('R276 HFS finder reads rendered services and reports standard findings', () => {
   const value = fixture();
   value.model.services.cache = { image: pinned('redis:7.4.3') };
   trackedFixture(value, context => {
     const findings = stacksBackingFindings(context);
     assert.equal(findings.length, 1);
-    assert.equal(findings[0]!.code, 'STACKS_LITE_SELFHOSTED_DB');
+    assert.equal(findings[0]!.code, 'STACKS_BACKING_UNDECLARED_STORE');
     assert.equal(findings[0]!.level, 'error');
     assert.equal(findings[0]!.path, STACK_FILE);
   });

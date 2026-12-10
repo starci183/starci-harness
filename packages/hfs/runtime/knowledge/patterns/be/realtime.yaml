@@ -286,7 +286,7 @@ rules:
       Lite (R212):
       ONE instance type, one api deployable, scales horizontally and stateless, with no sticky sessions, on its own Postgres plus
       Redis when a declared capability needs it. Vector search uses pgvector in the db service. The three doors above are served from that api (the GraphQL subscription door
-      included). A lite api with more than one replica uses the Redis hub when Redis is
+      included). An api with more than one replica uses the Redis hub when Redis is
       declared, else the Postgres hub. The example is the SSE `booking-status` channel.
 
       Full: the complete infrastructure, several services with Redis (ioredis, BullMQ), and the api may run several replicas on the Redis hub (BE-REALTIME-7). The three doors and the choice above are the same as lite; no door is full-only. The example is the

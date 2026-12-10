@@ -407,7 +407,7 @@ ruleParams:
       api: {topic: api, variable: feature, trigger: api, patterns: [], needs: [service], defaults: {action: "@name"}}
       cli: {topic: cli, variable: group, trigger: cli, patterns: [], needs: [service], wire: {file: src/features/cli/cli.module.ts, import: "./@@group@@/@@group@@.module", symbol: "@@Group@@Module"}}
     bannedSuffixes: [use-case, repository, fixture, factory, store, worker, scheduler, cron, job, listener, dto, util, utils, helper, helpers, rules, types, constants, int-spec, harness-spec, test]
-    # R212 (HFS_BACKING_UNDECLARED / HFS_BACKING_UNUSED) and R276 (STACKS_LITE_SELFHOSTED_DB): THE backing services a back
+    # R212 (HFS_BACKING_UNDECLARED / HFS_BACKING_UNUSED) and R276 (STACKS_BACKING_UNDECLARED_STORE): THE backing services a back
     # end may declare in hfs.json sides.be.backing. `clients` are the libraries that consume the service: one of them as a dependency
     # is its consumer, and none of them may be a dependency while the service is undeclared. `patterns` are the declared
     # patterns that need the service. `images` are the image repositories (the last path segment) a stack runs it from.

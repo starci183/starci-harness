@@ -157,7 +157,7 @@ files:
 adapter:
   summary: >-
     Under lite a reactor is unchanged: a thin consumer of another context's events that dispatches one command. Its deliveries
-    come from the lite event bus (its own pgmq queue per consumer group, bound to the event's topic).
+    come from the event bus (its own pgmq queue per consumer group, bound to the event's topic).
   ports:
     - {port: EventConsumer delivery, adapter: "the reactor's pgmq queue (see event-bus.yaml adapter)"}
   proof: >-

@@ -34,7 +34,7 @@ PROJECT-1, R399; owner `@starci/hfs runtime/scripts/hfs/project-sides.mts`). An 
 | `presence` | `required`, `optional`, `opt-in` (legal only when `hfs.json` declares it), `forbidden`; `litePresence` overrides it under lite |
 | `tracked` | `tracked`, `ignored` (must be git-ignored) or `external` (must not exist; `goesTo` says where it lives) |
 | `tier`, `owner`, `entries` | the node in the direction matrix; whether each matching directory is an owner; extra entry files besides `index.ts` |
-| `role`, `importedBy` | the one part a file slot plays that a rule reads (`entity-registry`: the lite `<NAME>_ENTITIES` lists); the side-relative patterns of the only files that import it by deep path |
+| `role`, `importedBy` | the one part a file slot plays that a rule reads (`entity-registry`: the `<NAME>_ENTITIES` lists); the side-relative patterns of the only files that import it by deep path |
 | `requires`, `allows`, `forbids`, `minInstances`, `requiredInstances` | what an instance must, may and must not hold |
 | `tests`, `coverage` | `unit-beside`, `e2e` or `none`; whether the logic roles of the subtree, and the files its slots declare in `logic`, are measured |
 | `logic` | on a coverage-required `unit-beside` directory slot, the files it requires or allows that carry logic without a logic-role suffix (`passport.tokens.ts`): each is measured like a logic-role file (its coverage tier and the per-file floor, BE-TEST-13), and its `<file>.spec.ts` beside it is a legitimate unit spec the slot admits unlisted; it names files, never a role |
@@ -53,7 +53,7 @@ The values a rule reads, each stated once: `common` (file and function line budg
 duplicate-block threshold), `be` (raw-library owners, the in-process event vocabulary the CQRS rule refuses, the
 spec doubles of the test kit, injected parameter names, the closed file-suffix vocabulary and banned suffixes, the
 unit, logic, value and thin roles, pattern proof scenarios, the patterns each trigger kind needs, the `app add`
-kinds, backing services, and the lite overlay), `db` (allowed Postgres extensions, the queue outbox shape). A rule
+kinds, backing services, and the overlay), `db` (allowed Postgres extensions, the queue outbox shape). A rule
 law names the parameter instead of its value.
 
 ## Rules
@@ -121,11 +121,11 @@ note says what the rule protects and what to do when it fires. A rule that guard
 | R270 | documentation is true | Correct or delete a cited path, script, verb, environment key or rule id that does not exist. |
 | R271 | release tags | Tag `v<package version>`, push images under `sha-<sha>` and retag the digest for the release name. |
 | R275 | one ingress | Declare one ingress component with a digest-pinned image and its hosts per Swarm environment. |
-| R276 | lite has no self-hosted store | Use the managed database; declare Redis only when needed, durably, on a declared volume. |
+| R276 | one database, declared backing only | Use the stack's `db` service; declare Redis or Qdrant in `sides.be.backing` before running one, durably, on a declared volume. |
 | R282 | the repository stays small | Keep assets inside the `be.assets` budget and allowlist; never track model weights or datasets. |
 | R293 | deploy tooling has one owner | Call the canon stack verbs instead of re-implementing them in scripts or workflows. |
 | R294 | deploy config is coherent | Fix the environment's deploy block until the stack verbs normalise it against the real tree. |
-| R372 | dev environment is runnable | Declare `environments.dev` as docker-compose with a `local` block the dev verbs normalise; a lite app has one. |
+| R372 | dev environment is runnable | Declare `environments.dev` as docker-compose with a `local` block the dev verbs normalise; an app has one. |
 | R389 | dev ports derive from a base port | Declare `local.basePort`; give the front end base, the api base+1, the AI gateway base+2, the other native processes up to base+79 and the compose services base+80 to base+99 (database base+90, mail base+91 and +92, storage base+93 and +94), published from `local.ports`; `starci app sync --execute` moves an existing app's (PROJECT-STACKS-10). |
 | R395 | every app carries a screenshot gallery | Run `starci app sync --execute` for `gallery/` (a Vite app on `local.basePort` + 50, pinned, its shots git-ignored); save each UI round's shots in `gallery/pages/<area>/<screen>/` (only `1440.png`, `390.png`, `explain.md`, `links.json`) and write that screen's `explain.md` (a `Vì sao`, `Luật` and `Grammar` line per region); every `page.tsx` route of the front end has a screen whose `explain.md` `route` matches it (or a reasoned exclusion in `gallery/routes.json`; a warning in `--env local`, an error in `--env prod`); an area drawn before code keeps `.starcistacks/canvas/design.json`, where only the owner approves a page and a built page records the sha256 of its 1440 and 390 shots (PROJECT-GALLERY-1, PROJECT-GALLERY-2, PROJECT-GALLERY-3, PROJECT-GALLERY-4, PROJECT-GALLERY-5, PROJECT-GALLERY-6). |
 | R437 | the brand sheet and the prompts of the AI images | `starci app scaffold` writes `.starcistacks/brand/` once (`brand.md`, `illustration.md`, `illustration.yaml`, `media.md`, `media.yaml`, `references/`; sync never overwrites it); every `statics/**/*.prompt.yaml` records the current `basePrompt.version` of the base it names (`basePrompt.name`: the `illustration` of `illustration.yaml` by default, else a base of `media.yaml`; an unknown name is HFS_BRAND_PROMPT_INVALID), a `subject` and a `prompt` that starts with the base text; a malformed sheet is an error, a stale, incomplete or sheet-less prompt file a warning in `--env local` and an error in `--env prod` (PROJECT-BRAND-1, PROJECT-BRAND-2). |
