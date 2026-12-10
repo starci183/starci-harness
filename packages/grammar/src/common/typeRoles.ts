@@ -1,6 +1,6 @@
 /**
  * The type roles: ten roles, each one size, line height and weight from `ramps.css`
- * (`--grammar-type-<role>-size|line|weight`, dots as dashes). `label.field`, `label.group` and `caption` are muted;
+ * (`--grammar-type-<role>-size|line|weight`, dots as dashes). `label.field` (a table column header), `label.group` and `caption` are muted (a field label is plain body text, 0.64.64);
  * `badge` takes its tone from the badge around it; `code` is set in the mono stack. No import.
  *
  * THE SITE GROUP: five roles for the public marketing site only, never the

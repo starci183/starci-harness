@@ -59,9 +59,12 @@
         justify-content: center;
     }
 
+    /* A flex child of the centred column: no minimum of its content's width (iOS Safari held the card's min-content and pushed it past a phone's edge). */
     .starci-core-entry-form {
+        box-sizing: border-box;
         inline-size: 100%;
-        max-inline-size: var(--grammar-entry-form-measure);
+        min-inline-size: 0;
+        max-inline-size: min(100%, var(--grammar-entry-form-measure));
     }
 
     /* Centred: one column at every width; the identity leads the bar the tools close. */

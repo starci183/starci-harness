@@ -29,6 +29,7 @@
 @import "./components-lesson.css";
 @import "./components-spacing.css";
 @import "./entry-frame.css";
+@import "./components-mobile.css";
 
 @layer starci-grammar-common {
     .grammar-common-root {
@@ -6649,41 +6650,66 @@
         align-items: center;
     }
 
-    .starci-core-input-reveal {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border: 0;
-        background: transparent;
-        color: var(--muted);
-        cursor: pointer;
-    }
-
-    /* In-field actions (reveal, copy): one group in the InputGroup suffix. */
+    /*
+     * In-field actions (0.64.64, owner 2026-12-10: "nút mắt dùng chính Button kiểu link của Grammar"): the reveal eye and the copy action are
+     * `IconButton variant="link" part="field-action"` in the InputGroup suffix, inside the field's one box. The suffix is no segment: no
+     * divider, no ground, no padding but a small end inset, so the 40 hit area sits on the field's own edge. The glyph is muted at rest and
+     * takes the foreground on hover or press (it darkens, it never dims and never paints a ground); keyboard focus shows only the ring,
+     * drawn inside the button so the field's box never clips it.
+     */
     .starci-core-input-actions {
         display: inline-flex;
         align-items: center;
-        gap: 0.25rem;
+        align-self: stretch;
+        gap: 0;
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
     }
 
-    .starci-core-input-actions .starci-core-input-reveal {
-        min-height: 1.75rem;
-        padding-inline: var(--grammar-identity-gap);
-        border-radius: var(--grammar-radius-md);
+    .starci-core-input-actions .starci-core-field-action {
+        color: var(--muted) !important;
     }
 
-    .starci-core-input-actions .starci-core-input-reveal:not(:disabled):hover {
-        color: var(--foreground);
-        background: var(--default);
+    /* CopyField's action is a native button (it carries the copy failure's description): the same 40 box, painting nothing. */
+    .starci-core-input-actions button.starci-core-field-action:not(.starci-core-icon-button) {
+        display: inline-flex;
+        inline-size: var(--starci-core-control-min-size);
+        block-size: var(--starci-core-control-min-size);
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        border-radius: var(--starci-core-pill-radius);
+        background: transparent;
+        cursor: pointer;
     }
 
-    .starci-core-input-actions .starci-core-input-reveal:focus-visible {
+    .starci-core-input-actions button.starci-core-field-action:disabled {
+        cursor: default;
+        opacity: var(--grammar-link-disabled);
+    }
+
+    .starci-core-input-actions button.starci-core-field-action:focus-visible {
         outline: 2px solid var(--focus);
-        outline-offset: 1px;
     }
 
-    .starci-core-input-copy[data-copied="true"] {
-        color: var(--success-foreground);
+    .starci-core-input-actions .starci-core-field-action:is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not(:disabled, [data-disabled="true"]) {
+        color: var(--foreground) !important;
+    }
+
+    .starci-core-input-actions .starci-core-field-action:is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not(:disabled, [data-disabled="true"]) > * {
+        opacity: 1;
+    }
+
+    .starci-core-input-actions .starci-core-field-action:is(:focus-visible, [data-focus-visible="true"]) {
+        outline-offset: -0.375rem;
+    }
+
+    .starci-core-input-actions .starci-core-field-action > :is(svg, .starci-core-icon) {
+        inline-size: 1.125rem;
+        block-size: 1.125rem;
     }
 
     .starci-core-input-live {
@@ -6695,14 +6721,32 @@
         white-space: nowrap;
     }
 
-    .starci-core-input-reveal:disabled {
-        cursor: default;
+    /*
+     * ONE BOX (0.64.64): an Input with an end action is HeroUI's InputGroup, and the group is the field box: its edge, its hover edge and its
+     * focus ring (an outline, which nothing inside can clip) are drawn on the whole group (the value and the actions), never on the inner input alone, so the ring is never cut at the
+     * eye. The inner input paints nothing of its own; the group keeps overflow visible so the ring is whole.
+     */
+    .starci-core-input-control .input-group {
+        overflow: visible;
+        background-color: var(--field-background);
     }
 
-    .starci-core-input-reveal :where(svg),
-    .starci-core-input-reveal-icon {
-        width: 1rem;
-        height: 1rem;
+    .starci-core-input-control .input-group .starci-core-input-field {
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .starci-core-input-control .input-group:focus-within:not([data-invalid="true"], [aria-invalid="true"]) {
+        border-color: var(--field-border) !important;
+        background-color: var(--field-background) !important;
+        outline: var(--starci-core-field-ring-width, var(--grammar-ring-width)) solid var(--starci-core-field-ring, var(--focus));
+        outline-offset: 0;
+    }
+
+    /* Focus on the in-field action rings the action only: the box takes no field ring while the value is not being typed. */
+    .starci-core-input-control .input-group:focus-within:not(:has(.starci-core-input-field:focus)):not([data-invalid="true"], [aria-invalid="true"]) {
+        outline: none;
     }
 
     /* --- Heading: the FONT rank each level stamps, drawn from the family's own sheet. --- */

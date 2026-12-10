@@ -24,7 +24,7 @@ const PINS: readonly { readonly selector: string; readonly holds: readonly strin
     { selector: ".starci-core-list-row-description", holds: ["font-size: var(--grammar-text-sm)"] },
     { selector: ".starci-core-list-row-meta", holds: ["font-size: var(--grammar-type-caption-size)", "line-height: var(--grammar-type-caption-line)"] },
     { selector: ".starci-core-data-table .starci-core-data-table-column", holds: ["font-size: var(--grammar-type-label-field-size)", "font-weight: var(--grammar-type-label-field-weight)", "color: var(--muted)"] },
-    { selector: ".starci-core-field-label", holds: ["font-size: var(--grammar-type-label-field-size)", "font-weight: var(--grammar-type-label-field-weight)", "color: var(--muted)"] },
+    { selector: ".starci-core-field-label", holds: ["font-size: var(--grammar-type-body-size)", "font-weight: var(--grammar-type-body-weight)", "color: var(--foreground)"] },
     { selector: ".starci-core-field-description", holds: ["font-size: var(--grammar-type-caption-size)", "color: var(--muted)"] },
     { selector: ".starci-core-description-stat-term", holds: ["font-size: var(--grammar-type-label-group-size)", "font-weight: var(--grammar-type-label-group-weight)", "color: var(--muted)"] },
     { selector: ".starci-core-description-figure", holds: ["font-size: var(--grammar-type-figure-size)", "font-weight: var(--grammar-type-figure-weight)", "line-height: var(--grammar-type-figure-line)"] },
