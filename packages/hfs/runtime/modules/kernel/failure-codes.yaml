@@ -6080,6 +6080,37 @@ HFS_NIVOOS_SPEC_MISSING:
   nextStep_vi: "Viết spec cạnh tệp được nêu (cell: <tên>.cell.spec.ts, flow: <tên>.flow.spec.ts) rồi chạy lại starci app check."
   owner: op-retry
   kind: check-finding
+HFS_DIST_TOOL_MISSING:
+  title: "A tool the self-hosted distribution is checked with is not installed"
+  title_vi: "Thiếu công cụ để kiểm tra bản phân phối tự lưu trữ"
+  meaning_vi: "App có charts/, terraform/ hoặc deploy/k3s/*.sh ở gốc (R453). starci app check chạy helm lint, helm template | kubeconform, terraform fmt/validate và shellcheck cho chúng; máy này thiếu một trong các công cụ đó nên bước tương ứng không chạy. Trên máy dev đây là cảnh báo (CI sẽ chạy), trong CI (CI hoặc GITHUB_ACTIONS) là lỗi vì một bước không chạy không thể tính là xanh."
+  causes_vi:
+    - "Máy chưa cài helm, kubeconform, terraform hoặc shellcheck."
+    - "Job CI của app chưa cài công cụ đó trước khi chạy starci app check."
+  nextStep_vi: "Cài theo lệnh thông báo nêu (ví dụ winget install Helm.Helm, brew install shellcheck), hoặc thêm bước cài vào job CI, rồi chạy lại starci app check."
+  owner: op-retry
+  kind: check-finding
+HFS_DIST_CHECK_FAILED:
+  title: "A distribution check failed"
+  title_vi: "Một kiểm tra bản phân phối tự lưu trữ bị đỏ"
+  meaning_vi: "helm lint, helm template, kubeconform, terraform fmt -check, terraform init -backend=false, terraform validate hoặc shellcheck chạy trên charts/, terraform/ hay deploy/k3s/ thoát khác 0 (R453). Thông báo nêu lệnh, mã thoát và những dòng cuối công cụ in ra."
+  causes_vi:
+    - "Chart sai cú pháp, render ra manifest sai schema Kubernetes, hoặc thiếu giá trị bắt buộc (cần tệp charts/<chart>/ci/*.yaml chứa giá trị mẫu)."
+    - "Terraform chưa định dạng (terraform fmt) hoặc cấu hình không hợp lệ."
+    - "Script cài đặt có lỗi shellcheck."
+  nextStep_vi: "Đọc các dòng cuối công cụ in ra, sửa tệp rồi chạy lại starci app check."
+  owner: op-retry
+  kind: check-finding
+HFS_DIST_DRIFT:
+  title: "A chart uses an image or an env var the stack does not declare"
+  title_vi: "Chart dùng image hoặc biến môi trường mà stack không khai báo"
+  meaning_vi: "Chart render ra container có biến môi trường hoặc image không nằm trong .starcistacks/application-stacks.yaml và .starcistacks/production/runtime/env/KEYS.md (R453). Bản tự lưu trữ chỉ ánh xạ các tên đã khai báo, không đặt tên mới."
+  causes_vi:
+    - "Chart đặt tên biến môi trường riêng thay vì dùng tên đã khai báo."
+    - "Chart dùng image mà stack không có thành phần tương ứng."
+  nextStep_vi: "Đổi chart theo tên đã khai báo, hoặc khai báo tên/thành phần đó ở .starcistacks trước rồi mới dùng trong chart."
+  owner: op-retry
+  kind: check-finding
 HFS_DOCS_SITE_UNDECLARED:
   title: "A docs site folder is not declared"
   title_vi: "Thư mục trang tài liệu chưa được khai báo"

@@ -7,7 +7,7 @@
 # catalog READ this file through scripts/hfs/slots.mts; none of them hardcodes a path.
 # Shape: modules/schemas/hfs-slots.schema.yaml. The repository side is hfs.json: modules/schemas/hfs-repo.schema.yaml.
 schema: starci/hfs-slots@3
-version: 3.43.0
+version: 3.44.0
 
 versioning:
   # MAJOR.MINOR.PATCH of this manifest. A repository pins only the MAJOR in hfs.json ("hfs": 3).
@@ -694,13 +694,45 @@ slots:
     since: 3.1.0
     profiles: [app]
     # Production delivery tooling for the app's own processes: compose files, Caddyfile, *.env.example and ops shell scripts.
-    # An app keeps its encrypted custody in app.starcistacks; R06 scans every file here.
+    # An app keeps its encrypted custody in app.starcistacks; R06 scans every file here. deploy/k3s/ holds the one install script of a
+    # self-hosted distribution (R453, owner decision 2026-12-10); its shellcheck is the distribution check.
     path: "deploy/"
     presence: optional
     tracked: tracked
     tier: none
     tests: none
     rules: [HFS_PLAINTEXT_SECRET]
+  - id: app.dist-chart
+    since: 3.44.0
+    profiles: [app]
+    # The Helm chart of a self-hosted distribution (owner decision 2026-12-10, contexts/project/edition.md "Infrastructure the project runs", R453): one chart per
+    # app at charts/<chart>/ (Chart.yaml, values.yaml, templates/), Helm 3, published as an OCI artifact. The app's own Swarm and compose environments stay in .starcistacks.
+    path: "charts/<chart>/"
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    rules: [HFS_PLAINTEXT_SECRET, HFS_DIST_TOOL_MISSING, HFS_DIST_CHECK_FAILED, HFS_DIST_DRIFT]
+  - id: app.dist-terraform
+    since: 3.44.0
+    profiles: [app]
+    # The Terraform of a self-hosted distribution (R453): the vendor's own infrastructure (terraform/<vendor>/) and the customer examples (terraform/customer/<module>/).
+    # A root module is any folder holding .tf files; `terraform fmt -check` and `terraform validate` judge each (cache/distribution-checks.mts).
+    path: "terraform/"
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    rules: [HFS_PLAINTEXT_SECRET, HFS_DIST_TOOL_MISSING, HFS_DIST_CHECK_FAILED]
+  - id: app.dist-terraform-state
+    since: 3.44.0
+    profiles: [app]
+    # What terraform writes beside its modules: provider plugins, state and variable files (they hold secrets). Never tracked.
+    path: "terraform/**/{.terraform/,*.tfstate,*.tfstate.backup,*.tfvars,*.tfvars.json}"
+    presence: optional
+    tracked: ignored
+    tier: none
+    tests: none
   - id: app.ci-deploy
     since: 3.1.0
     profiles: [app]
