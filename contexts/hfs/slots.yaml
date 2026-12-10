@@ -4085,7 +4085,7 @@ slots:
     owner: true
     requires:
       - index.ts
-    why: the session issuer's client: one @starci/auth client instance calls the app's own back-end
+    why: the session issuer's client, one @starci/auth client instance calls the app's own back-end
       auth doors and keeps the access token in its memory
     tests: none
     rules:
