@@ -1,7 +1,7 @@
 {{header}}
 name: ci
 
-# CI judges pull requests, main, release candidates and release tags, and a green release tag deploys.
+# CI judges pull requests, main, release candidates and release tags; {{ciReleaseSummary}}
 #   profile branch  a push to a branch the declaration gives a branch profile (.starcistacks/application-stacks.yaml branches): the checks, with each gate
 #                 the profile lowers in its mode (lint reports through the app check and keeps the lint ratchet blocking; a reported sonar or codecov runs
 #                 and uploads, never judged); a pull request into main always runs the full gate
@@ -9,7 +9,7 @@ name: ci
 #                 and no run of this workflow executes a pull request's code with a token that can write
 #   main          a push is refused unless its commit is on origin/dev (the pre-push hook's rule, held again here for a push that bypassed the hook); judged only when no release tag points at the pushed commit (the release push sends main and its tag together; the tag run is the release run)
 #   candidate     release/candidate-<version>: the run of a release the tag run then reuses
-#   tag v*        the release run: plan, checks and images in parallel, the verdict, then the deploy of every environment with deploy.auto
+#   tag v*        the release run: {{ciReleaseRun}}
 on:
   push:
     branches:
@@ -31,9 +31,9 @@ env:
   STARCI_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
 
 # One run per ref, and a newer commit cancels the run it supersedes (owner 2026-11-22: "nếu push commit mới thì cancel lun commit cũ"): a pull
-# request, main, dev and every profile branch, a release candidate. A release tag run is never cancelled: it carries the deploy-<env> jobs, GitHub
-# cancels a whole run (a job's own group cannot shield it), and a half-done deploy is worse than a stale run. A tag takes no new commit, so no
-# newer run of it supersedes it anyway; each deploy job also keeps its own stack-<env> group with cancel-in-progress false.
+# request, main, dev and every profile branch, a release candidate. A release tag run is never cancelled: it publishes the release (and runs the
+# deploy-<env> jobs where an environment declares deploy.auto), GitHub cancels a whole run (a job's own group cannot shield it), and a half-done publish or
+# deploy is worse than a stale run. A tag takes no new commit, so no newer run of it supersedes it anyway; each deploy job also keeps its own group with cancel-in-progress false.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
@@ -237,9 +237,6 @@ jobs:
           if [[ "$CHECKS" == true ]]; then want=success; else want=idle; fi
           for job in {{verdictJobs}}; do expect "$job" "$want"; done{{verdictIdle}}
           if [[ "$IMAGES" == true ]]; then expect images success; else expect images idle; fi{{verdictSonarCheck}}
-          # The deploy jobs run only on a release run with this verdict green; the summary says which, so a deploy that does not run is never silent.
-          if [[ "$RELEASE" != true ]]; then echo "deploy: not run, because this is not a release tag run" >> "$GITHUB_STEP_SUMMARY"
-          elif [[ "$fail" != 0 ]]; then echo "::error::deploy blocked, because the verdict failed (see the errors above)"; echo "deploy: blocked, because the verdict failed" >> "$GITHUB_STEP_SUMMARY"
-          else echo "deploy: runs (release tag run, verdict green)" >> "$GITHUB_STEP_SUMMARY"; fi
+{{verdictDeploy}}
           exit "$fail"
 {{ciDeployJobs}}

@@ -19,6 +19,7 @@ import { shellQuote, withRunner } from './remote.mjs';
 import type { ActionResult, Runner, RunnerDeps, SshOptions } from './remote.mjs';
 import { openMember, requireAgeIdentity } from './sealed.mjs';
 import { imageRepository } from '../runtime/scripts/hfs/stack-images-registry.mjs';
+import { imageNameOf } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
 import { eachInOrder } from '../runtime/scripts/lib/in-order.mjs';
 import fs from 'node:fs';
 
@@ -50,6 +51,12 @@ function k3sOf(config: DeployConfig): K3sDeploy {
   return config as K3sDeploy;
 }
 
+/** A verb that reaches the server: refused for an environment that names no server (no `deploy.remote`), whose release is rolled by hand. */
+function reachable(config: K3sDeploy, verb: string): K3sDeploy {
+  if (!config.k3s.remote) throw refusal('STACK_K3S_NO_REMOTE', `environment ${config.env} names no server (deploy.remote), so stack ${verb} does not reach it: roll the release by hand on the server with the values stack render writes, or declare deploy.remote`);
+  return config;
+}
+
 /** The image reference of every service of `deploy.images`: the `--image` given, else `<repository>:sha-<sha>` for a registry with a namespace. */
 export function imageReferences(config: DeployConfig, options: K3sOptions): Record<string, string> {
   const given = options.images ?? {};
@@ -62,7 +69,7 @@ export function imageReferences(config: DeployConfig, options: K3sOptions): Reco
       if (!isImageReference(explicit, options.allowUnpinned === true)) throw refusal('STACK_IMAGE_UNPINNED', `the image of ${service} must be a registry reference pinned by @sha256 digest`);
       refs[service] = explicit;
     } else if (config.registry.namespace && options.sourceSha) {
-      refs[service] = `${imageRepository({ registry: { host: config.registry.host, namespace: config.registry.namespace ?? null }, owner: '', project: config.project, app: entry.app })}:sha-${options.sourceSha}`;
+      refs[service] = `${imageRepository({ registry: { host: config.registry.host, namespace: config.registry.namespace ?? null }, owner: '', project: config.project, app: imageNameOf(entry) })}:sha-${options.sourceSha}`;
     } else {
       throw refusal('STACK_IMAGE_MISSING', `no image given for ${service}: pass --image ${service}=<repository@sha256:digest>${config.registry.namespace ? ' or --sha <commit>' : ''}`);
     }
@@ -212,7 +219,7 @@ const printed = (results: CheckResult[]): string[] => results.map((entry) => `${
 
 /** `stack verify`: the declared public journeys, then the release and its workloads on the server. */
 export async function verifyK3s(ctx: StackContext, config: DeployConfig, options: K3sOptions = {}, deps: RunnerDeps = {}): Promise<ActionResult> {
-  const k3s = k3sOf(config);
+  const k3s = options.skipInternal === true ? k3sOf(config) : reachable(k3sOf(config), 'verify');
   const results = options.skipInternal === true
     ? await runChecks(ctx, k3s, null, options)
     : await withRunner(ctx, config, options, deps, (run) => runChecks(ctx, k3s, run, options));
@@ -221,7 +228,7 @@ export async function verifyK3s(ctx: StackContext, config: DeployConfig, options
 
 /** `stack status`: the release, its history and the readiness of its workloads. ok is false when the release is not deployed or a workload is not ready. */
 export async function statusK3s(ctx: StackContext, config: DeployConfig, options: K3sOptions = {}, deps: RunnerDeps = {}): Promise<ActionResult> {
-  const k3s = k3sOf(config);
+  const k3s = reachable(k3sOf(config), 'status');
   const state = await withRunner(ctx, config, options, deps, (run) => readRelease(run, k3s));
   if (state.status === null) return { ok: true, lines: [`status: ${k3s.k3s.release} has no helm release in ${k3s.k3s.namespace}`], data: { release: null, history: [], workloads: [] } };
   const ready = state.workloads.every((item) => item.ready);
@@ -232,7 +239,7 @@ export async function statusK3s(ctx: StackContext, config: DeployConfig, options
 
 /** `stack deploy`: dry run unless --execute. Applies the Namespace and the Secrets, ships the chart, runs `helm upgrade --install --atomic`, then verifies. */
 export async function deployK3s(ctx: StackContext, config: DeployConfig, options: K3sOptions = {}, deps: RunnerDeps = {}): Promise<ActionResult> {
-  const k3s = k3sOf(config);
+  const k3s = reachable(k3sOf(config), 'deploy');
   checkSha(options.sourceSha);
   const refs = imageReferences(config, options);
   const generated = generatedValues(config, refs, options.sourceSha);
@@ -259,7 +266,7 @@ export async function deployK3s(ctx: StackContext, config: DeployConfig, options
 
 /** `stack rollback`: `helm rollback` to --release <revision> or the revision before the current one; dry run unless --execute. */
 export async function rollbackK3s(ctx: StackContext, config: DeployConfig, options: K3sOptions = {}, deps: RunnerDeps = {}): Promise<ActionResult> {
-  const k3s = k3sOf(config);
+  const k3s = reachable(k3sOf(config), 'rollback');
   if (options.release !== null && options.release !== undefined && !REVISION.test(options.release)) throw refusal('STACK_K3S_REVISION', '--release takes a helm revision number');
   const timeout = secondsOf(k3s, options);
   return withRunner(ctx, config, options, deps, (run): ActionResult => {

@@ -5,8 +5,9 @@
 //               `charts/<chart>/ci/*.yaml` values file when the chart has some (chart-testing's convention), else with its defaults;
 //   terraform   per root module, `terraform fmt -check`, then `terraform init -backend=false` and `terraform validate`;
 //   shell       `shellcheck` over every tracked `deploy/k3s/*.sh`;
-//   drift       the images and the env var names the rendered chart uses are a subset of what `.starcistacks/application-stacks.yaml` and the production KEYS.md declare
-//               (the contract: "map them, never invent new names").
+//   drift       the images and the env var names the rendered chart uses are a subset of what `.starcistacks/application-stacks.yaml` and the key rosters of its
+//               environments (`.starcistacks/<env>/runtime/env/KEYS.md` of every declared environment: dev, k3s and Swarm alike) declare (the contract: "map them,
+//               never invent new names"); an image is declared by a component's `image:`, a `deploy.images` entry (its published name) or `images.jobs`.
 // A tool missing from the machine is HFS_DIST_TOOL_MISSING naming the install command: a warning on a dev machine (CI judges it), an error in CI (CI or GITHUB_ACTIONS set),
 // where an unrun check would be a green nobody earned. A tool that exits non-zero is HFS_DIST_CHECK_FAILED with its exit and last lines; a name or an image outside the
 // declarations is HFS_DIST_DRIFT. Nothing is cached: a tool reads what it reads (the network for `terraform init`), and an app without a distribution runs none of it.
@@ -24,7 +25,11 @@ export const DIST_DRIFT = 'HFS_DIST_DRIFT';
 /** The most lines of a red tool's output its finding carries. */
 const TAIL_LINES = 20;
 const APPLICATION_STACKS = '.starcistacks/application-stacks.yaml';
-const PRODUCTION_KEYS = '.starcistacks/production/runtime/env/KEYS.md';
+/** The key roster of an environment: what its README and KEYS.md list for the deploy. */
+const KEYS_OF = (environment: string): string => `.starcistacks/${environment}/runtime/env/KEYS.md`;
+const ROSTERS = '.starcistacks/<env>/runtime/env/KEYS.md';
+const ENVIRONMENT_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/u;
+const IMAGE_NAME = /^[a-z][a-z0-9-]*$/u;
 
 /** The tools the family runs. */
 export type DistTool = 'helm' | 'kubeconform' | 'terraform' | 'shellcheck';
@@ -100,17 +105,40 @@ export function renderedUse(rendered: string): { env: Set<string>; images: Set<s
 /** The repository name of an image reference: the last path segment, without tag or digest. */
 export const imageName = (reference: string): string => (reference.split('@')[0] ?? '').replace(/:[^/:]*$/u, '').split('/').at(-1) ?? reference;
 
-/** The env var names the declarations hold: every upper-case name of application-stacks.yaml and of the production KEYS.md. */
+/** The parsed stack declaration, or null when it does not parse (the regex readers below still read its text). */
+// reason: parsed YAML; every field below is checked before it is read
+const parsedStacks = (stacks: string): any => { try { return parseYaml(stacks); } catch { return null; } };
+const mappingOf = (value: unknown): Record<string, unknown> => (value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {});
+
+/** The key rosters the drift reads: the KEYS.md path of every environment the declaration names (dev, k3s and Swarm alike), sorted. */
+export function rosterFiles(stacks: string): string[] {
+  return Object.keys(mappingOf(parsedStacks(stacks)?.environments)).filter((name) => ENVIRONMENT_NAME.test(name)).sort().map(KEYS_OF);
+}
+
+/** The env var names the declarations hold: every upper-case name of application-stacks.yaml and of the key rosters of its environments (joined in `keys`). */
 export function declaredNames(stacks: string, keys: string): Set<string> {
   const names = new Set<string>();
   for (const match of `${stacks}\n${keys}`.matchAll(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*\b/gu)) if (match[0].length >= 3) names.add(match[0]);
   return names;
 }
 
-/** The image names application-stacks.yaml declares (`image: <registry>/<name>:<tag>@<digest>`), by repository name. */
+/**
+ * The image names application-stacks.yaml declares, by repository name: a component's `image: <registry>/<name>:<tag>@<digest>`, the name every `deploy.images`
+ * entry publishes (its `image`, else its app) and every job image of `images.jobs`: the images the release builds and pushes.
+ */
 export function declaredImages(stacks: string): Set<string> {
   const images = new Set<string>();
   for (const match of stacks.matchAll(/^\s*image:\s*["']?([^"'\s{]+)/gmu)) images.add(imageName(match[1] as string));
+  const doc = parsedStacks(stacks);
+  for (const environment of Object.values(mappingOf(doc?.environments))) {
+    for (const entry of Object.values(mappingOf(mappingOf(mappingOf(environment)['deploy'])['images']))) {
+      const image = mappingOf(entry);
+      const name = typeof image['image'] === 'string' ? image['image'] : image['app'];
+      if (typeof name === 'string' && IMAGE_NAME.test(name)) images.add(name);
+    }
+  }
+  const jobs = mappingOf(doc?.images)['jobs'];
+  if (Array.isArray(jobs)) for (const name of jobs) if (typeof name === 'string' && IMAGE_NAME.test(name)) images.add(name);
   return images;
 }
 
@@ -122,11 +150,11 @@ export function driftOf({ chart, rendered, stacks, keys }: { chart: string; rend
   const findings: CheckFinding[] = [];
   for (const name of [...use.env].sort()) {
     if (names.has(name) || (name.endsWith('_FILE') && names.has(name.slice(0, -5)))) continue;
-    findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${chart} renders the env var ${name}, which neither ${APPLICATION_STACKS} nor ${PRODUCTION_KEYS} declares: map the chart to the declared names, or declare it there first (R453, edition.md "Infrastructure the project runs")` });
+    findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${chart} renders the env var ${name}, which neither ${APPLICATION_STACKS} nor the key roster of one of its environments (${ROSTERS}) declares: map the chart to the declared names, or declare it there first (R453, edition.md "Infrastructure the project runs")` });
   }
   if (images.size > 0) for (const image of [...use.images].sort()) {
     if (images.has(imageName(image))) continue;
-    findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${chart} renders the image ${image}, whose name ${imageName(image)} is no component image ${APPLICATION_STACKS} declares (${[...images].sort().join(', ')}): ship the images the stack declares (R453)` });
+    findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${chart} renders the image ${image}, whose name ${imageName(image)} is no image ${APPLICATION_STACKS} declares (a component, a deploy image or a job image: ${[...images].sort().join(', ')}): ship the images the stack declares (R453)` });
   }
   return findings;
 }
@@ -169,7 +197,7 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
   };
   const read = (file: string): string => { try { return fs.readFileSync(path.join(repoRoot, file), 'utf8'); } catch { return ''; } };
   const stacks = read(APPLICATION_STACKS);
-  const keys = read(PRODUCTION_KEYS);
+  const keys = rosterFiles(stacks).map(read).join('\n');
 
   for (const chart of found.charts) {
     const valuesFiles = ports.tracked.filter((file) => file.startsWith(`${chart}/ci/`) && /\.ya?ml$/u.test(file));

@@ -383,7 +383,7 @@ function slotListProblems(slot: Parsed, at: string): string[] {
   if (slot.managedOnly !== undefined && (slot.managedOnly !== true || slot.managedBy === undefined)) bad.push(`${at}: managedOnly is true and needs managedBy: the slot only lists files sync renders, and the slot owning the path judges them`);
   if (slot.managedBy !== undefined && !NAME.test(String(slot.managedBy))) bad.push(`${at}: managedBy must be a template id`);
   if (slot.managedWhenSides !== undefined && !(Array.isArray(slot.managedWhenSides) && slot.managedWhenSides.length > 0 && slot.managedWhenSides.every((side: Parsed) => ['be', 'fe', 'packages', 'desktop'].includes(side)))) bad.push(`${at}: managedWhenSides must be a non-empty list of be, fe, packages, desktop`);
-  if (slot.managedWhen !== undefined && !(Array.isArray(slot.managedWhen) && slot.managedWhen.length > 0 && slot.managedWhen.every((fact: Parsed) => fact === 'storage'))) bad.push(`${at}: managedWhen must be a non-empty list of conditions (storage)`);
+  if (slot.managedWhen !== undefined && !(Array.isArray(slot.managedWhen) && slot.managedWhen.length > 0 && slot.managedWhen.every((fact: Parsed) => fact === 'storage' || fact === 'swarm'))) bad.push(`${at}: managedWhen must be a non-empty list of conditions (storage, swarm)`);
   return bad;
 }
 

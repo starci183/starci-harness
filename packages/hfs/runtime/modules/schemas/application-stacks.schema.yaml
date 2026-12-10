@@ -213,6 +213,19 @@ properties:
         type: array
         uniqueItems: true
         items: {type: string, pattern: '^[a-z][a-z0-9-]*$'}
+      charts:
+        description: >-
+          The Helm charts a release tag run publishes: images.yml packages each `path` (a charts/<name> folder holding a Chart.yaml) with
+          `helm package --version <version> --app-version <version>` (the version of the tag, whatever Chart.yaml says), logs in with images.registry.pushSecret and
+          runs `helm push` to `repository`, an oci:// address on the host and under the namespace of images.registry. R294 judges it (STACKS_IMAGE_CHART_INVALID).
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [path, repository]
+          properties:
+            path: {type: string, pattern: '^charts/[a-z0-9][a-z0-9-]*$'}
+            repository: {type: string, pattern: '^oci://'}
   gates:
     description: >-
       Quality gates this app does not run, on every branch and in every runner (starci app check in both envs, the managed pre-commit and pre-push hooks, the release gate and the rendered
@@ -1128,6 +1141,12 @@ $defs:
     required: [app]
     properties:
       app: {$ref: '#/$defs/deployName'}
+      image:
+        description: >-
+          The name the image is published under (the last segment of its repository), when it is not the app's: one app's Dockerfile then publishes several
+          images, each with its own buildArgs (a customer build and an operator build of one admin). Never the app itself nor another image's app; the services that
+          publish one name build it alike. `starci app stack build-args --image <name>` prints its values.
+        $ref: '#/$defs/deployName'
       buildArgs:
         description: Public build values (they reach the browser by design), literals and the public keys of a sealed member.
         type: object
@@ -1346,7 +1365,8 @@ $defs:
   deployK3s:
     description: >-
       How a k3s environment is installed (contexts/project/edition.md "Deploy targets"): `helm upgrade --install --atomic` of `release` in `namespace` from the chart at `chart` (a path from the repository root) with the value files
-      `values` (below .starcistacks/<env>/infra/k3s/), over the sealed SSH remote. `secrets` are Kubernetes Secrets made from the keys of sealed members. `kubeconfig` is the file on the server (default
+      `values` (below .starcistacks/<env>/infra/k3s/), over the sealed SSH remote when the environment declares deploy.remote (without it the deploy, verify, status and rollback verbs
+      refuse and the release is rolled by hand on the server from what `stack render` writes). A k3s environment never declares deploy.auto: true. `secrets` are Kubernetes Secrets made from the keys of sealed members. `kubeconfig` is the file on the server (default
       /etc/rancher/k3s/k3s.yaml); `sudo` runs helm and kubectl through sudo.
     type: object
     additionalProperties: false

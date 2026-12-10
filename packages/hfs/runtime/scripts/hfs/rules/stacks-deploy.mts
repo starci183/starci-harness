@@ -8,7 +8,7 @@ import path from 'node:path';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { findStackDeclaration, readDeclaration, STACK_ROOT } from '../../lib/stack-declaration.mjs';
 import { normalizeDeploy, pendingOf, SEALED_MEMBER_PENDING } from '../stack-deploy-config.mjs';
-import { imageJobsBlock, imagesRegistryBlock, normalizeImageJobs, normalizeImagesRegistry, type ImagesRegistry } from '../stack-images-registry.mjs';
+import { imageChartsBlock, imageJobsBlock, imagesRegistryBlock, normalizeImageCharts, normalizeImageJobs, normalizeImagesRegistry, type ImagesRegistry } from '../stack-images-registry.mjs';
 import { found, readJson } from './read.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
 
@@ -103,12 +103,18 @@ function imageJobFindings(repoRoot: string, repo: Repo, doc: Parsed) {
   return normalizeImageJobs(imageJobsBlock(doc), { hasDockerfile, sideApps }).problems.map((problem: Parsed) => found(problem.code ?? 'STACKS_IMAGE_JOB_INVALID', DECLARATION, `${problem.at}: ${problem.message}`));
 }
 
+/** The findings of the top-level `images.charts` (STACKS_IMAGE_CHART_INVALID): each chart folder holds a Chart.yaml and is pushed to the images' registry (judged once that registry is valid). */
+function imageChartFindings(repoRoot: string, doc: Parsed, registry: ImagesRegistry | null) {
+  const hasChart = (chart: string) => fs.existsSync(path.join(repoRoot, chart, 'Chart.yaml'));
+  return normalizeImageCharts(imageChartsBlock(doc), { registry, hasChart }).problems.map((problem: Parsed) => found(problem.code ?? 'STACKS_IMAGE_CHART_INVALID', DECLARATION, `${problem.at}: ${problem.message}`));
+}
+
 /** Findings of every declared deploy block of the app root,. */
 export function stacksDeployFindings({ repoRoot, repo, isRoot }: { repoRoot: string; repo: Repo; isRoot: boolean }) {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const { doc } = findStackDeclaration(repoRoot);
   const project = String(readJson(repoRoot, 'hfs.json')?.project ?? 'app');
   const { registry: imagesRegistry, findings } = registryOf(doc);
-  return [...findings, ...imageJobFindings(repoRoot, repo, doc), ...Object.entries(mapping(mapping(doc).environments)).filter(judged)
+  return [...findings, ...imageJobFindings(repoRoot, repo, doc), ...(findings.length > 0 ? [] : imageChartFindings(repoRoot, doc, imagesRegistry)), ...Object.entries(mapping(mapping(doc).environments)).filter(judged)
     .flatMap(([environment, spec]) => environmentFindings({ repoRoot, project, environment, spec, imagesRegistry }))];
 }
