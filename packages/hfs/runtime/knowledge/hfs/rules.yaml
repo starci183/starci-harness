@@ -5738,3 +5738,18 @@ rules:
       - packages/hfs/src/docs-sites.spec.mjs
     witness:
       - {path: packages/hfs/src/docs-sites.spec.mjs}
+  - id: R453
+    code: "HFS_DIST_CHECK_FAILED"
+    law: "An app MAY carry a self-hosted distribution at its repository root (owner decision 2026-12-10), beside .starcistacks, which stays the app's own Swarm production and compose dev environments and admits no k8s or terraform tree: `charts/<chart>/` (one Helm 3 chart per app, published as an OCI artifact; slot `app.dist-chart`), `deploy/k3s/` (the one install script, `*.sh`; slot `app.deploy`) and `terraform/` (the vendor's own infrastructure and customer examples, a root module being any folder tracking .tf files; slot `app.dist-terraform`, its plugins, state and variable files `app.dist-terraform-state`, never tracked); k3s is the reference runtime. Where the app tracks any of them, `starci app check` judges them as a part of its `checks` step: each chart passes `helm lint` and `helm template` piped to `kubeconform -strict`, once per `charts/<chart>/ci/*.yaml` values file when it has some (HFS_DIST_CHECK_FAILED); each terraform root module passes `terraform fmt -check`, `terraform init -backend=false` and `terraform validate`; the install scripts pass `shellcheck`; a tool missing from the machine is HFS_DIST_TOOL_MISSING, a warning naming the install command on a dev machine and an error in CI (CI or GITHUB_ACTIONS set); and the env var names and the images a rendered chart hands its containers are declared by `.starcistacks/application-stacks.yaml` and the production `KEYS.md`, never invented (HFS_DIST_DRIFT)."
+    kinds: [check]
+    gates: [settle, land, ci]
+    failureCodes: ["HFS_DIST_CHECK_FAILED", "HFS_DIST_TOOL_MISSING", "HFS_DIST_DRIFT"]
+    enforcers:
+      - {kind: hfs, id: distribution-checks, at: cache/distribution-checks.mjs}
+    templateNa: "A new app carries no distribution; the rule judges the tree once it adds one."
+    docs:
+      - contexts/project/edition.md#infrastructure-the-project-runs
+    proves:
+      - packages/hfs/src/distribution-checks.spec.mjs
+    witness:
+      - {path: packages/hfs/src/distribution-checks.spec.mjs}

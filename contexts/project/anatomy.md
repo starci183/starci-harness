@@ -73,6 +73,8 @@ Change a slot, a rule or a pattern's front matter, then regenerate in the same c
   - `dependabot.yml` — **app.dependabot** required · R05 (hfs `managed-file-drift`), R269 (hfs `supply-chain`)
 - `.dockerignore` — **app.dockerignore** required · R05 (hfs `managed-file-drift`)
 - `deploy/` — **app.deploy** optional · R06 (hfs `plaintext-secret` `plaintext-secret-staged`)
+- `charts/<chart>/` — **app.dist-chart** optional · R06 (hfs `plaintext-secret` `plaintext-secret-staged`), R453 (hfs `distribution-checks`)
+- `terraform/` — **app.dist-terraform** optional · R06 (hfs `plaintext-secret` `plaintext-secret-staged`), R453 (hfs `distribution-checks`)
 - `browser/` — **app.browser** opt-in
   - `tsconfig.json` — **app.browser-config** opt-in · R05 (hfs `managed-file-drift`)
 - `gallery/`
@@ -114,7 +116,7 @@ Change a slot, a rule or a pattern's front matter, then regenerate in the same c
   - `bootstrap.sql` — **app.db.bootstrap** required · R05 (hfs `managed-file-drift`)
 - `statics/` — **app.statics** optional · R438 (hfs `statics-shape`)
 
-Git-ignored: `app.gallery-shots`, `app.docs-site-build`, `app.desktop-build`, `app.build-output`.
+Git-ignored: `app.dist-terraform-state`, `app.gallery-shots`, `app.docs-site-build`, `app.desktop-build`, `app.build-output`.
 Refused (forbidden or external): `app.tool-config-local`, `app.ci-e2e`, `app.ci-db`, `app.tool-cache`, `app.agent-output`, `app.worktrees`, `app.plaintext-env`.
 
 ### be/

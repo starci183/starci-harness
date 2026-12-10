@@ -34,6 +34,8 @@ lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`
   - `dependabot.yml` — **app.dependabot** required · R05, R269
 - `.dockerignore` — **app.dockerignore** required · R05
 - `deploy/` — **app.deploy** optional · R06
+- `charts/<chart>/` — **app.dist-chart** optional · R06, R453
+- `terraform/` — **app.dist-terraform** optional · R06, R453
 - `browser/` — **app.browser** opt-in
   - `tsconfig.json` — **app.browser-config** opt-in · R05
 - `gallery/`
@@ -75,7 +77,7 @@ lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`
   - `bootstrap.sql` — **app.db.bootstrap** required · R05
 - `statics/` — **app.statics** optional · R438
 
-Git-ignored: `app.gallery-shots`, `app.docs-site-build`, `app.desktop-build`, `app.build-output`.
+Git-ignored: `app.dist-terraform-state`, `app.gallery-shots`, `app.docs-site-build`, `app.desktop-build`, `app.build-output`.
 Refused (forbidden or external): `app.tool-config-local`, `app.ci-e2e`, `app.ci-db`, `app.tool-cache`, `app.agent-output`, `app.worktrees`, `app.plaintext-env`.
 
 ### be/

@@ -3203,3 +3203,13 @@ rules:
     enforcers:
       - {kind: hfs, id: docs-sites}
     covers: repo/hfs-docs-site-undeclared
+  - id: R453
+    code: HFS_DIST_CHECK_FAILED
+    law: "An app MAY carry a self-hosted distribution at its repository root (owner decision 2026-12-10), beside .starcistacks, which stays the app's own Swarm production and compose dev environments and admits no k8s or terraform tree: `charts/<chart>/` (one Helm 3 chart per app, an OCI artifact; slot `app.dist-chart`), `deploy/k3s/` (the one install script; slot `app.deploy`) and `terraform/` (slot `app.dist-terraform`; its plugins, state and variable files `app.dist-terraform-state`, never tracked); k3s is the reference runtime. Where the app tracks any of them, `starci app check` runs, in its `checks` step, helm lint and helm template piped to kubeconform per chart, terraform fmt -check and validate (init -backend=false) per root module and shellcheck over the install scripts; a missing tool is a warning naming its install command on a dev machine and an error in CI; the env var names and images a rendered chart uses are declared by .starcistacks/application-stacks.yaml and the production KEYS.md."
+    failureCodes:
+      - HFS_DIST_CHECK_FAILED
+      - HFS_DIST_TOOL_MISSING
+      - HFS_DIST_DRIFT
+    enforcers:
+      - {kind: hfs, id: distribution-checks}
+    covers: repo/hfs-dist-check-failed

@@ -1,0 +1,214 @@
+// distribution-checks.mts - the distribution step of `starci app check` (R453, contexts/project/edition.md "Infrastructure the project runs", owner decision 2026-12-10):
+// an app may carry a self-hosted distribution at its root, `charts/<chart>/` (Helm 3), `deploy/k3s/*.sh` (the install script) and `terraform/` (a root module is any folder
+// that tracks .tf files). It runs inside the `checks` step, beside the project checks (cache/project-checks.mts), wherever the hfs gate runs, and only when the app tracks one of them:
+//   chart       `helm lint <chart>` and `helm template <chart> | kubeconform -strict` (the render goes to a temp file, since the governed port has no stdin), once per
+//               `charts/<chart>/ci/*.yaml` values file when the chart has some (chart-testing's convention), else with its defaults;
+//   terraform   per root module, `terraform fmt -check`, then `terraform init -backend=false` and `terraform validate`;
+//   shell       `shellcheck` over every tracked `deploy/k3s/*.sh`;
+//   drift       the images and the env var names the rendered chart uses are a subset of what `.starcistacks/application-stacks.yaml` and the production KEYS.md declare
+//               (the contract: "map them, never invent new names").
+// A tool missing from the machine is HFS_DIST_TOOL_MISSING naming the install command: a warning on a dev machine (CI judges it), an error in CI (CI or GITHUB_ACTIONS set),
+// where an unrun check would be a green nobody earned. A tool that exits non-zero is HFS_DIST_CHECK_FAILED with its exit and last lines; a name or an image outside the
+// declarations is HFS_DIST_DRIFT. Nothing is cached: a tool reads what it reads (the network for `terraform init`), and an app without a distribution runs none of it.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { parseYaml } from '../runtime/engine/yaml.mjs';
+import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
+import type { ParityRun } from './parity-family.mjs';
+
+/** The findings of the family. */
+export const DIST_TOOL_MISSING = 'HFS_DIST_TOOL_MISSING';
+export const DIST_CHECK_FAILED = 'HFS_DIST_CHECK_FAILED';
+export const DIST_DRIFT = 'HFS_DIST_DRIFT';
+/** The most lines of a red tool's output its finding carries. */
+const TAIL_LINES = 20;
+const APPLICATION_STACKS = '.starcistacks/application-stacks.yaml';
+const PRODUCTION_KEYS = '.starcistacks/production/runtime/env/KEYS.md';
+
+/** The tools the family runs. */
+export type DistTool = 'helm' | 'kubeconform' | 'terraform' | 'shellcheck';
+
+/** The command that installs one tool, per host platform (named in the warning of a missing tool). */
+export function installCommand(tool: DistTool, platform: NodeJS.Platform): string {
+  const windows: Record<DistTool, string> = { helm: 'winget install Helm.Helm', kubeconform: 'scoop install kubeconform', terraform: 'winget install Hashicorp.Terraform', shellcheck: 'winget install koalaman.shellcheck' };
+  const mac: Record<DistTool, string> = { helm: 'brew install helm', kubeconform: 'brew install kubeconform', terraform: 'brew install hashicorp/tap/terraform', shellcheck: 'brew install shellcheck' };
+  const linux: Record<DistTool, string> = { helm: 'sudo snap install helm --classic', kubeconform: 'go install github.com/yannh/kubeconform/cmd/kubeconform@latest', terraform: 'sudo snap install terraform --classic', shellcheck: 'sudo apt-get install -y shellcheck' };
+  return (platform === 'win32' ? windows : platform === 'darwin' ? mac : linux)[tool];
+}
+
+/** True when a CI runner runs the check (an unrun tool is then an error). */
+export const inCi = (env: NodeJS.ProcessEnv): boolean => ((env['CI'] ?? '') !== '' && env['CI'] !== 'false') || env['GITHUB_ACTIONS'] === 'true';
+
+/** The default `which`: the executable on PATH (with the PATHEXT of Windows), or null. */
+export function onPath(tool: string, env: NodeJS.ProcessEnv): string | null {
+  const dirs = (env['PATH'] ?? env['Path'] ?? '').split(path.delimiter).filter((dir) => dir !== '');
+  const extensions = process.platform === 'win32' ? ['', ...(env['PATHEXT'] ?? '.EXE;.CMD;.BAT').split(';').filter((ext) => ext !== '')] : [''];
+  for (const dir of dirs) for (const ext of extensions) {
+    const file = path.join(dir, `${tool}${ext}`);
+    try { if (fs.statSync(file).isFile()) return file; } catch { /* not here */ }
+  }
+  return null;
+}
+
+/** What the family finds in the tracked tree: the chart folders, the terraform root modules and the install scripts. */
+export interface Distribution { readonly charts: readonly string[]; readonly modules: readonly string[]; readonly scripts: readonly string[] }
+
+/** The distribution of the tracked paths `tracked` (app-relative posix): a chart is a folder `charts/<x>/` with a Chart.yaml, a module a folder tracking a .tf file. */
+export function distributionOf(tracked: readonly string[]): Distribution {
+  const charts = new Set<string>();
+  const modules = new Set<string>();
+  const scripts: string[] = [];
+  for (const file of tracked) {
+    const chart = /^(charts\/[^/]+)\/Chart\.yaml$/u.exec(file);
+    if (chart !== null) charts.add(chart[1] as string);
+    if (/^terraform\/(?:.+\/)?[^/]+\.tf$/u.test(file)) modules.add(file.slice(0, file.lastIndexOf('/')));
+    if (/^deploy\/k3s\/[^/]+\.sh$/u.test(file)) scripts.push(file);
+  }
+  return { charts: [...charts].sort(), modules: [...modules].sort(), scripts: scripts.sort() };
+}
+
+/** The last TAIL_LINES non-empty lines of an output, joined. */
+const tailOf = (text: string): string => text.split(/\r?\n/u).map((line) => line.trimEnd()).filter((line) => line.trim() !== '').slice(-TAIL_LINES).join('\n');
+
+/** The names of the env vars and the images a rendered chart (multi-document YAML) hands its containers. */
+export function renderedUse(rendered: string): { env: Set<string>; images: Set<string> } {
+  const env = new Set<string>();
+  const images = new Set<string>();
+  const visit = (node: unknown): void => {
+    if (Array.isArray(node)) { for (const item of node) visit(item); return; }
+    if (node === null || typeof node !== 'object') return;
+    const record = node as Record<string, unknown>;
+    for (const key of ['containers', 'initContainers']) {
+      const list = record[key];
+      if (!Array.isArray(list)) continue;
+      for (const container of list as Record<string, unknown>[]) {
+        if (typeof container?.['image'] === 'string') images.add(container['image']);
+        if (Array.isArray(container?.['env'])) for (const entry of container['env'] as Record<string, unknown>[]) if (typeof entry?.['name'] === 'string') env.add(entry['name']);
+      }
+    }
+    for (const value of Object.values(record)) visit(value);
+  };
+  for (const document of rendered.split(/^---\s*$/mu)) {
+    let parsed: unknown;
+    try { parsed = parseYaml(document); } catch { continue; }
+    visit(parsed);
+  }
+  return { env, images };
+}
+
+/** The repository name of an image reference: the last path segment, without tag or digest. */
+export const imageName = (reference: string): string => (reference.split('@')[0] ?? '').replace(/:[^/:]*$/u, '').split('/').at(-1) ?? reference;
+
+/** The env var names the declarations hold: every upper-case name of application-stacks.yaml and of the production KEYS.md. */
+export function declaredNames(stacks: string, keys: string): Set<string> {
+  const names = new Set<string>();
+  for (const match of `${stacks}\n${keys}`.matchAll(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*\b/gu)) if (match[0].length >= 3) names.add(match[0]);
+  return names;
+}
+
+/** The image names application-stacks.yaml declares (`image: <registry>/<name>:<tag>@<digest>`), by repository name. */
+export function declaredImages(stacks: string): Set<string> {
+  const images = new Set<string>();
+  for (const match of stacks.matchAll(/^\s*image:\s*["']?([^"'\s{]+)/gmu)) images.add(imageName(match[1] as string));
+  return images;
+}
+
+/** The drift of one rendered chart: each env var name and each image outside the declarations (a `NAME_FILE` is the file form of a declared NAME). */
+export function driftOf({ chart, rendered, stacks, keys }: { chart: string; rendered: string; stacks: string; keys: string }): CheckFinding[] {
+  const use = renderedUse(rendered);
+  const names = declaredNames(stacks, keys);
+  const images = declaredImages(stacks);
+  const findings: CheckFinding[] = [];
+  for (const name of [...use.env].sort()) {
+    if (names.has(name) || (name.endsWith('_FILE') && names.has(name.slice(0, -5)))) continue;
+    findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${chart} renders the env var ${name}, which neither ${APPLICATION_STACKS} nor ${PRODUCTION_KEYS} declares: map the chart to the declared names, or declare it there first (R453, edition.md "Infrastructure the project runs")` });
+  }
+  if (images.size > 0) for (const image of [...use.images].sort()) {
+    if (images.has(imageName(image))) continue;
+    findings.push({ code: DIST_DRIFT, level: 'error', path: chart, message: `${chart} renders the image ${image}, whose name ${imageName(image)} is no component image ${APPLICATION_STACKS} declares (${[...images].sort().join(', ')}): ship the images the stack declares (R453)` });
+  }
+  return findings;
+}
+
+/** The ports the family needs: the governed run, the host's PATH and the files the drift reads. */
+export interface DistributionPorts { readonly repoRoot: string; readonly tracked: readonly string[]; readonly run: ParityRun; readonly env: NodeJS.ProcessEnv; readonly which?: (tool: string, env: NodeJS.ProcessEnv) => string | null; readonly platform?: NodeJS.Platform }
+
+/** Runs the family: its findings and one line per check. An app that tracks no distribution gets none of either. */
+export async function runDistributionChecks(ports: DistributionPorts): Promise<{ findings: CheckFinding[]; lines: string[] }> {
+  const { repoRoot, run, env } = ports;
+  const found = distributionOf(ports.tracked);
+  const findings: CheckFinding[] = [];
+  const lines: string[] = [];
+  if (found.charts.length + found.modules.length + found.scripts.length === 0) return { findings, lines };
+  const which = ports.which ?? onPath;
+  const ci = inCi(env);
+  const missing = new Set<DistTool>();
+  /** True when `tool` is on this machine; a missing one is reported once. */
+  const have = (tool: DistTool, why: string, file: string): boolean => {
+    if (which(tool, env) !== null) return true;
+    if (!missing.has(tool)) {
+      missing.add(tool);
+      findings.push({ code: DIST_TOOL_MISSING, level: ci ? 'error' : 'warning', path: file, message: `${tool} is not installed here, so ${why} was not run${ci ? ' (in CI an unrun distribution check is an error: install it in the job)' : '; CI runs it'}. Install it: ${installCommand(tool, ports.platform ?? process.platform)}` });
+    }
+    lines.push(`  distribution ${why}: not run, ${tool} is not installed`);
+    return false;
+  };
+  /** One tool command: green on exit 0, HFS_DIST_CHECK_FAILED with the exit and the last lines otherwise; the result, for a caller that reads stdout. */
+  const exec = async (label: string, cwd: string, argv: readonly string[], file: string, kind: 'build' | 'install' = 'build') => {
+    const result = await run({ kind, label: `app check distribution ${label}`, cwd, argv, env });
+    const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
+    const green = result.status === 0 && result.error === undefined;
+    if (green) lines.push(`  distribution ${label}: green`);
+    else {
+      const output = tailOf(`${result.stdout}\n${result.stderr}`);
+      findings.push({ code: DIST_CHECK_FAILED, level: 'error', path: file, message: `${argv.join(' ')} failed (${exit}) in ${path.relative(repoRoot, cwd) || '.'}${output === '' ? '' : `\n${output}`}` });
+      lines.push(`  distribution ${label}: red (${exit})`);
+    }
+    return { green, stdout: result.stdout };
+  };
+  const read = (file: string): string => { try { return fs.readFileSync(path.join(repoRoot, file), 'utf8'); } catch { return ''; } };
+  const stacks = read(APPLICATION_STACKS);
+  const keys = read(PRODUCTION_KEYS);
+
+  for (const chart of found.charts) {
+    const valuesFiles = ports.tracked.filter((file) => file.startsWith(`${chart}/ci/`) && /\.ya?ml$/u.test(file));
+    const variants: (string | null)[] = valuesFiles.length === 0 ? [null] : valuesFiles;
+    if (have('helm', `helm lint and helm template of ${chart}`, chart)) {
+      for (const values of variants) {
+        const flags = values === null ? [] : ['-f', values];
+        const label = `${chart}${values === null ? '' : ` (${path.posix.basename(values)})`}`;
+        await exec(`helm lint ${label}`, repoRoot, ['helm', 'lint', chart, ...flags], chart);
+        const rendered = await exec(`helm template ${label}`, repoRoot, ['helm', 'template', 'release', chart, ...flags], chart);
+        if (!rendered.green) continue;
+        if (have('kubeconform', `the schema check of ${label}`, chart)) {
+          const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-dist-'));
+          const manifest = path.join(folder, 'rendered.yaml');
+          try {
+            fs.writeFileSync(manifest, rendered.stdout);
+            await exec(`kubeconform ${label}`, repoRoot, ['kubeconform', '-strict', '-ignore-missing-schemas', '-summary', manifest], chart);
+          } finally { fs.rmSync(folder, { recursive: true, force: true }); }
+        }
+        if (stacks === '') lines.push(`  distribution drift ${label}: not judged, ${APPLICATION_STACKS} is missing`);
+        else {
+          const drift = driftOf({ chart, rendered: rendered.stdout, stacks, keys });
+          findings.push(...drift);
+          lines.push(`  distribution drift ${label}: ${drift.length === 0 ? 'green' : `red (${drift.length})`}`);
+        }
+      }
+    }
+  }
+
+  for (const module of found.modules) {
+    if (!have('terraform', `terraform fmt and validate of ${module}`, module)) continue;
+    const cwd = path.join(repoRoot, module);
+    await exec(`terraform fmt ${module}`, cwd, ['terraform', 'fmt', '-check', '-diff', '-no-color'], module);
+    const init = await exec(`terraform init ${module}`, cwd, ['terraform', 'init', '-backend=false', '-input=false', '-no-color'], module, 'install');
+    if (init.green) await exec(`terraform validate ${module}`, cwd, ['terraform', 'validate', '-no-color'], module);
+  }
+
+  if (found.scripts.length > 0 && have('shellcheck', `shellcheck of ${found.scripts.join(', ')}`, found.scripts[0] as string)) {
+    await exec('shellcheck deploy/k3s', repoRoot, ['shellcheck', '-x', ...found.scripts], found.scripts[0] as string);
+  }
+  return { findings, lines };
+}
