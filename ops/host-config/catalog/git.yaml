@@ -34,6 +34,7 @@ entries:
       mirror-token: {seal: "a GitHub token with read access to the repositories to mirror", optional: true}
     postDeploy: "c=$(docker ps -qf label=com.docker.swarm.service.name={{addon}}_gitea | head -1); [ -n \"$c\" ] || exit 0; [ -s {{secrets}}/admin-password ] || docker exec \"$c\" gitea admin user create --admin --username starci --email admin@{{zone}} --random-password --must-change-password=false 2>/dev/null | sed -n \"s/.*generated random password is '\\(.*\\)'.*/\\1/p\" > {{secrets}}/admin-password; chmod 600 {{secrets}}/admin-password"
     ui: {service: gitea, port: 3000, auth: app}
+    sso: {mode: oidc, callback: /user/oauth2/keycloak/callback}
     health: {path: /api/healthz, note: "gitea 1/1; /api/healthz pass"}
     backup: ["volume:data", "volume:config"]
     monitor: {scrape: {service: gitea, port: 3000}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
@@ -64,6 +65,7 @@ entries:
       secret-key: {generate: hex32}
       internal-token: {generate: base64-32}
     ui: {service: forgejo, port: 3000, auth: app}
+    sso: {mode: oidc, callback: /user/oauth2/keycloak/callback}
     health: {path: /api/healthz, note: "forgejo 1/1; /api/healthz pass"}
     backup: ["volume:data", "volume:config"]
     monitor: {scrape: {service: forgejo, port: 3000}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}

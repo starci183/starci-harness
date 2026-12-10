@@ -22,6 +22,7 @@ entries:
           volumes: ["/var/run/docker.sock:/var/run/docker.sock", "/var/lib/docker/volumes:/var/lib/docker/volumes"]
           limits: {cpus: 0.2, memory: 128m}
     ui: {service: portainer, port: 9000, auth: app}
+    sso: {mode: oidc, callback: /}
     health: {path: /api/system/status, note: "portainer 1/1 and its agent on every node; /api/system/status answers 200"}
     backup: ["volume:data"]
     monitor: {dashboard: services, alerts: [ServiceReplicasBelowDesired, ServiceRestarting]}
@@ -44,6 +45,7 @@ entries:
         resources: {limits: {cpu: "2", memory: 3Gi}, requests: {cpu: 250m, memory: 1Gi}}
     limits: {cpus: 2, memory: 3g}
     ui: {service: "{{addon}}", port: 80, auth: app}
+    sso: {mode: oidc, callback: /verify-auth}
     health: {path: /healthz, note: "the rancher Deployment ready; /healthz answers 200; its bootstrap password is made in-cluster (bootstrap-secret of cattle-system)"}
     backup: ["the rancher state is the k3s-ops etcd/sqlite (velero of the ops cluster)"]
     monitor: {scrape: {service: "{{addon}}", port: 80, path: /metrics}, dashboard: services, alerts: [PodRestarting]}
@@ -63,6 +65,7 @@ entries:
         resources: {limits: {cpu: 200m, memory: 256Mi}}
     limits: {cpus: 0.2, memory: 256m}
     ui: {service: "{{addon}}", port: 80, auth: basic}
+    sso: {mode: proxy}
     health: {note: "the headlamp Deployment ready"}
     backup: []
     monitor: {dashboard: services, alerts: [PodRestarting]}
@@ -80,6 +83,7 @@ entries:
           volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
           limits: {cpus: 0.2, memory: 128m}
     ui: {service: dozzle, port: 8080, auth: basic}
+    sso: {mode: proxy}
     health: {path: /healthcheck, note: "dozzle 1/1; /healthcheck answers 200"}
     backup: []
     monitor: {dashboard: logs, alerts: [ServiceReplicasBelowDesired]}

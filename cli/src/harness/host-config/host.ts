@@ -13,6 +13,7 @@ import type { Catalog } from "./catalog.js"
 import { categoryBudgets, reservations } from "./providers/catalog.js"
 import type { CategoryBudget } from "./providers/catalog.js"
 import { mebibytes } from "./schema.js"
+import { planSso } from "./sso.js"
 import type { HostConfig } from "./schema.js"
 
 /**
@@ -34,6 +35,7 @@ export const hostImages = (opsDir: string = locateOps(), catalog: Catalog = load
             alloy: { image: "grafana/alloy", pin: "alloy" },
             nodeExporter: { image: "prom/node-exporter", pin: "node-exporter" },
             cadvisor: { image: "gcr.io/cadvisor/cadvisor", pin: "cadvisor" },
+            oauth2Proxy: { image: "quay.io/oauth2-proxy/oauth2-proxy", pin: "host-oauth2-proxy" },
         },
         opsDir,
     ),
@@ -68,6 +70,8 @@ export const undeclaredOf = (config: HostConfig, observed: Observed): string[] =
             ...(addon.entry?.install.by === "stack" && addon.adopt === undefined ? [addon.name] : []),
             ...(addon.adopt === undefined ? [] : [addon.adopt.split("_")[0] ?? ""]),
             ...(addon.entry?.install.by === "owner-verb" ? [addon.entry.install.stack] : []),
+            // The oauth2-proxy addon's stack is rendered by the sign-in layer.
+            ...(addon.entry?.id === "oauth2-proxy" ? [addon.name] : []),
         ]),
         ...(config.edge === undefined ? [] : [config.edge.stack]),
     ])
@@ -94,6 +98,8 @@ export const planHost = (config: HostConfig, observed: Observed, images: Images,
     const changes: Change[] = [
         ...Object.entries(config.platforms).map(([name, platform]) => platformProvider(platform).plan(name, platform, context)),
         ...config.addons.map((addon) => ADDON_PROVIDERS[addon.kind].plan(addon, context)),
+        // Sign-in through Keycloak, only when the host picked it (sso.ts): the realm and its clients, then the proxies, before the edge routes to them.
+        ...planSso(context),
         planEdge(context),
     ]
     const count = (action: Change["action"]): number => changes.filter((change) => change.action === action).length

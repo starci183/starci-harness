@@ -34,6 +34,7 @@ entries:
         applicationSet: {resources: {limits: {cpu: 200m, memory: 128Mi}}}
     limits: {cpus: 2.2, memory: 2g}
     ui: {service: "{{addon}}-server", port: 80, auth: app}
+    sso: {mode: oidc, callback: /auth/callback}
     health: {path: /healthz, note: "the argocd server, repo server, application controller and redis ready; its admin password is made in-cluster (argocd-initial-admin-secret)"}
     backup: ["the Application objects of its namespace (velero of the ops cluster)"]
     monitor: {scrape: {service: "{{addon}}-application-controller", port: 8082}, dashboard: deployments, alerts: [PodRestarting, HostDrift]}

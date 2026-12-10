@@ -27,6 +27,7 @@ entries:
       admin-password: {generate: password}
       db-password: {generate: password}
     ui: {service: keycloak, port: 8080, auth: app}
+    sso: {mode: self}
     health: {path: /health/ready, note: "keycloak 1/1 (management port 9000 /health/ready)"}
     backup: ["volume:db"]
     monitor: {scrape: {service: keycloak, port: 9000}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
@@ -68,43 +69,20 @@ entries:
       secret-key: {generate: base64-32}
       db-password: {generate: password}
     ui: {service: server, port: 9000, auth: app}
+    sso: {mode: self}
     health: {path: /-/health/ready/, note: "server and worker 1/1; /-/health/ready/ answers 200; the first admin is set at /if/flow/initial-setup/ by the owner"}
     backup: ["volume:db"]
     monitor: {scrape: {service: server, port: 9300}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
     idle: "no application or provider configured: nothing signs in through it"
   oauth2-proxy:
     title: oauth2-proxy
-    why: "the forward-auth in front of the UIs without a login of their own, against the active identity provider"
+    why: "the sign-in in front of the UIs without a login of their own, one proxy per client of the realm ops, when the host picks keycloak as its auth tool"
     platforms: [swarm]
     install:
-      by: stack
-      services:
-        proxy:
-          image: {image: quay.io/oauth2-proxy/oauth2-proxy, pin: host-oauth2-proxy}
-          command: ["--config=/run/secrets/proxy.cfg"]
-          secrets: {proxy.cfg: /run/secrets/proxy.cfg}
-          limits: {cpus: 0.2, memory: 64m}
-    secrets:
-      cookie-secret: {generate: hex32}
-      client-secret: {seal: "the client secret of the confidential client oauth2-proxy in the starci realm of the active identity provider"}
-      proxy.cfg: {template: "proxy.cfg"}
-    files:
-      proxy.cfg: |
-        provider = "keycloak-oidc"
-        oidc_issuer_url = "https://{{host:keycloak}}/realms/starci"
-        client_id = "oauth2-proxy"
-        client_secret = "{{secret:client-secret}}"
-        cookie_secret = "{{secret:cookie-secret}}"
-        cookie_domains = [".{{zone}}"]
-        whitelist_domains = [".{{zone}}"]
-        email_domains = ["*"]
-        reverse_proxy = true
-        http_address = "0.0.0.0:4180"
-        metrics_address = "0.0.0.0:44180"
-        upstreams = ["static://202"]
-    ui: {service: proxy, port: 4180, auth: app}
-    health: {path: /ping, note: "proxy 1/1; /ping answers 200"}
+      by: builtin
+      note: "rendered by the sign-in layer (cli/src/harness/host-config/sso.ts): the swarm stack named as this addon runs one proxy per proxy client of the realm ops (image pin host-oauth2-proxy), each guarding its hosts by the edge's forward-auth; it deploys nothing while the host has not picked keycloak or the keycloak admin is not sealed"
+    health: {path: /ping, note: "each proxy 1/1; /ping answers 200"}
     backup: []
-    monitor: {scrape: {service: proxy, port: 44180}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
-    idle: "answers its own sign-in; no UI is routed through it until the edge guards a host with forward-auth"
+    monitor: {dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    idle: "guards nothing until the host picks keycloak (categories.auth.active) and the owner seals the keycloak admin"
     requires: [keycloak]

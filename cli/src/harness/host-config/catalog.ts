@@ -87,6 +87,19 @@ const install = z.discriminatedUnion("by", [
 ])
 export type CatalogInstall = z.infer<typeof install>
 
+/** How a tool with a UI signs people in when its host picks Keycloak as the auth tool (`categories.auth.active: keycloak`; contexts/harness/host-config.md
+ * "Sign-in through Keycloak"): `oidc` its own OIDC login against a client of its own in the realm `ops` (`callback`: the redirect path on its
+ * host), `proxy` no login of its own, so an oauth2-proxy of its own client guards it at the edge (`group`: the components of one addon that share
+ * a client), `own` it keeps its own login or the edge basic-auth even then (a forge login, a registry API docker clients reach with basic
+ * credentials), `self` it is the sign-in machinery itself. A host that does not pick Keycloak ignores it. */
+const sso = z.discriminatedUnion("mode", [
+    z.strictObject({ mode: z.literal("oidc"), callback: z.string().regex(/^\/[A-Za-z0-9._/-]*$/, "a path on the tool host") }),
+    z.strictObject({ mode: z.literal("proxy"), group: z.string().regex(ID).optional() }),
+    z.strictObject({ mode: z.literal("own"), why: z.string().min(1) }),
+    z.strictObject({ mode: z.literal("self") }),
+])
+export type CatalogSso = z.infer<typeof sso>
+
 const entry = z.strictObject({
     title: z.string().min(1),
     why: z.string().min(1),
@@ -95,6 +108,8 @@ const entry = z.strictObject({
     /** The UI or API: the service (a stack service, a container, or the Kubernetes Service of the release) and port the tool host reaches; who guards it. */
     ui: z.strictObject({ service: z.string().regex(TEMPLATED), namespace: z.string().regex(ID).optional(), port: z.number().int().min(1).max(65535), auth: z.enum(["app", "basic", "public"]) }).optional(),
     /** Further host names of the tool, `<name>.<category zone>` (an agent's gRPC door): h2c when the backend speaks HTTP/2 in the clear. */
+    /** How its UI signs in when the host picks Keycloak; every UI that is not public declares it. */
+    sso: sso.optional(),
     doors: z.array(z.strictObject({ name: z.string().regex(ID), service: z.string().regex(TEMPLATED), port: z.number().int().min(1).max(65535), scheme: z.enum(["http", "h2c"]).default("http"), auth: z.enum(["app", "basic", "public"]) })).optional(),
     /** The entries a host must use beside it (an agent's server, the store a collector writes to). */
     requires: z.array(z.string().regex(ID)).optional(),
@@ -162,6 +177,7 @@ export const loadCatalog = (opsDir?: string): Catalog => {
         categories[parsed.data.category] = { title: parsed.data.title, zone: parsed.data.zone }
         for (const [id, raw] of Object.entries(parsed.data.entries)) {
             if ((raw.install.by === "helm" || raw.install.by === "manifest") && raw.limits === undefined) throw new Refusal("HOST_CATALOG_INVALID", `${path}: ${id} installs by ${raw.install.by} and declares no limits { cpus, memory } for the budget`)
+            if (raw.ui !== undefined && raw.ui.auth !== "public" && raw.sso === undefined) throw new Refusal("HOST_CATALOG_INVALID", `${path}: ${id} has a UI (auth: ${raw.ui.auth}) and declares no sso { mode: oidc | proxy | own | self }`)
             if (entries[id] !== undefined) throw new Refusal("HOST_CATALOG_INVALID", `${path}: ${id} is declared by ${entries[id].category}.yaml too; an id is one tool`)
             entries[id] = { ...raw, id, category: parsed.data.category }
         }
