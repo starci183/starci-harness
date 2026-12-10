@@ -320,7 +320,8 @@ const runnerSteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
         steps.push({
             id: `addon.${addon.name}.buildkit`,
             summary: `run BuildKit ${buildkit.name} on ${addon.on}, capped at ${String(buildkit.cpus)} CPUs and ${String(buildkit.memoryMib)} MiB, cache kept under ${addon.cache ?? "50Gi"}`,
-            root: false,
+            // the build daemon's socket is root's (rootless daemon under its own unit), so the step runs through sudo
+            root: true,
             script: [
                 "set -euo pipefail",
                 env,
@@ -342,7 +343,7 @@ const runnerSteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
         steps.push({
             id: `addon.${addon.name}.${runner.name}`,
             summary: `register and run ${runner.name} for ${runner.repo ?? ""} (labels ${labels || "none"}), capped at ${String(runner.cpus)} CPUs and ${String(runner.memoryMib)} MiB, building through ${buildkit?.name ?? ""}`,
-            root: false,
+            root: true,
             inputs: [{ env: "RUNNER_TOKEN", from: { kind: "gh-runner-token", repo: runner.repo ?? "" } }],
             script: [
                 "set -euo pipefail",
