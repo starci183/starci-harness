@@ -6,12 +6,11 @@ import path from 'node:path';
 import { failure, refusal } from '../stack/errors.mjs';
 import { firstLine, tool } from '../stack/context.mjs';
 import { clientImageArgs } from './client-image.mjs';
+import { LEDGER_SCHEMA } from '../runtime/scripts/hfs/databases.mjs';
 import type { SpawnResult, VerbContext } from '../release/index.mjs';
 
 /** The default environment variable that names the app's database. */
 export const DEFAULT_DB_URL_ENV = 'DATABASE_URL';
-/** The history table `starci app db migrate` records applied migrations in (Supabase's layout, so a history restored from a hosted Supabase carries over; migrate creates it on an empty database). */
-export const HISTORY_TABLE = 'supabase_migrations.schema_migrations';
 
 const KEY = /^[A-Z][A-Z0-9_]*$/u;
 
@@ -164,18 +163,21 @@ export function queryRows(ctx: VerbContext, target: DbTarget, sql: string, optio
   return rows;
 }
 
+/** A SQL identifier, quoted. */
+export const quoteIdent = (name: string): string => `"${name.replaceAll('"', '""')}"`;
+
 /** A SQL string literal of `value`. */
 export const literal = (value: unknown): string => `'${String(value).replaceAll("'", "''")}'`;
 
-/** The versions the history table records; an absent table is an empty history (a database `migrate` has never touched). */
-export function historyVersions(ctx: VerbContext, target: DbTarget): Set<string> {
-  const [presence] = queryRows(ctx, target, `select pg_catalog.to_regclass(${literal(HISTORY_TABLE)}) is not null as present`);
+/** The versions the ledger of one database records (`starci_migrations."<name>"`, databases.mts); an absent table is an empty history (a database `migrate` has never touched). */
+export function historyVersions(ctx: VerbContext, target: DbTarget, ledger: string): Set<string> {
+  const [presence] = queryRows(ctx, target, `select pg_catalog.to_regclass(${literal(ledger)}) is not null as present`);
   if (presence?.present !== true) return new Set();
-  return new Set(queryRows(ctx, target, `select version from ${HISTORY_TABLE} order by version`).map((row) => String(row.version)));
+  return new Set(queryRows(ctx, target, `select version from ${ledger} order by version`).map((row) => String(row.version)));
 }
 
-/** The schemas the platform owns in an app database (the bootstrap's `auth`, `storage`, `extensions` and the migration history): never an app's own tables. */
-export const PLATFORM_SCHEMAS: readonly string[] = ['auth', 'storage', 'extensions', 'supabase_migrations'];
+/** The schemas the platform owns in an app database (the bootstrap's `auth`, `storage`, `extensions` and the migration ledgers): never an app's own tables. */
+export const PLATFORM_SCHEMAS: readonly string[] = ['auth', 'storage', 'extensions', LEDGER_SCHEMA];
 
 /** The count of the tables an app's own schemas hold (every schema but the platform's, `pg_*` and `information_schema`). */
 export const APP_TABLES_SQL = `select count(*)::int as count from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
@@ -187,11 +189,17 @@ export function appTableCount(ctx: VerbContext, target: DbTarget): number {
   return Number(row?.count ?? 0);
 }
 
-/** The statement that creates the history table when it is absent (same columns as the image's own: version, statements, name). */
-export const HISTORY_DDL = `create schema if not exists supabase_migrations; create table if not exists ${HISTORY_TABLE} (version text primary key, statements text[], name text)`;
+/** The tables that exist in one schema of `target`: what decides whether a database's own schema already holds a schema a migrate would replay over. */
+export function schemaTableCount(ctx: VerbContext, target: DbTarget, schema: string): number {
+  const [row] = queryRows(ctx, target, `select count(*)::int as count from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace where c.relkind in ('r', 'p') and n.nspname = ${literal(schema)}`, { withhold: true });
+  return Number(row?.count ?? 0);
+}
 
-/** Records `version` (named `name`) as applied. */
-export const markApplied = (version: string, name: string): string => `insert into ${HISTORY_TABLE} (version, name) values (${literal(version)}, ${literal(name)}) on conflict (version) do update set name = excluded.name`;
+/** The statement that creates the ledger of one database when it is absent (columns: version, statements, name). */
+export const historyDdl = (ledger: string): string => `create schema if not exists ${LEDGER_SCHEMA}; create table if not exists ${ledger} (version text primary key, statements text[], name text)`;
 
-/** Removes `version` from the history. */
-export const markReverted = (version: string): string => `delete from ${HISTORY_TABLE} where version = ${literal(version)}`;
+/** Records `version` (named `name`) as applied in `ledger`. */
+export const markApplied = (ledger: string, version: string, name: string): string => `insert into ${ledger} (version, name) values (${literal(version)}, ${literal(name)}) on conflict (version) do update set name = excluded.name`;
+
+/** Removes `version` from `ledger`. */
+export const markReverted = (ledger: string, version: string): string => `delete from ${ledger} where version = ${literal(version)}`;

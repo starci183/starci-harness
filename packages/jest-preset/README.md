@@ -103,7 +103,7 @@ const entityManager = mockEntityManager({ findOne: [Accrual, null] })
 const moduleRef = await Test.createTestingModule({
   providers: [
     CommissionService,
-    { provide: PRIMARY_ENTITY_MANAGER, useValue: entityManager },   // exactly the constructor dependencies
+    { provide: entityManagerToken("core"), useValue: entityManager },   // exactly the constructor dependencies
     { provide: CLOCK, useValue: clock },
   ],
 }).compile()

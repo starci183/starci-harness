@@ -3,7 +3,7 @@
  *
  *   node --test src/connections.spec.ts
  *
- * The fixture repository declares one connection, `primary` (env prefix `PRIMARY_DB`). Files are virtual paths under the
+ * The fixture repository declares one database, `core` (env prefix `CORE_DB`). Files are virtual paths under the
  * typed fixture root, so the HFS slot of each case comes from its path and the types from the stubs beside it.
  */
 import assert from "node:assert/strict"
@@ -13,9 +13,8 @@ import { at, typedTester } from "../fixtures/typed/tester.ts"
 
 const tester = typedTester()
 
-const DECORATORS = at("src/modules/platform/database/primary.decorators.ts")
-const CONNECTION = at("src/modules/platform/database/primary.connection.ts")
-const CONFIG = at("src/modules/platform/database/primary.config.ts")
+const DECORATORS = at("src/modules/platform/database/database.decorators.ts")
+const CONFIG = at("src/modules/platform/database/database.config.ts")
 const DATABASE_MODULE = at("src/modules/platform/database/database.module.ts")
 const DATABASE_INDEX = at("src/modules/platform/database/index.ts")
 const HANDLER = at("src/features/api/checkout/application/place.handler.ts")
@@ -29,43 +28,44 @@ const E2E_SPEC = at("src/tests/e2e/checkout/place-order.e2e-spec.ts")
 
 const COMPOSITION = 'import { injector, type TypedParameterDecorator } from "@modules/platform/composition/injector"\n'
 const INJECTOR = `import { getEntityManagerToken } from "@nestjs/typeorm"\nimport type { EntityManager } from "typeorm"\n${COMPOSITION}`
-const declaration = (name: string, token = "PRIMARY_CONNECTION") =>
-    `${INJECTOR}export const ${name} = (): TypedParameterDecorator<EntityManager> => injector(getEntityManagerToken(${token}))`
+const declaration = (name: string) =>
+    `${INJECTOR}export const ${name} = (database: string): TypedParameterDecorator<EntityManager> => injector(getEntityManagerToken(database))`
 
 test("every rule this law declares is exported under its published name", () => {
     for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("R84: an EntityManager injector is the one injector of a declared connection, declared in its own file", () => {
+test("R84: an EntityManager injector is InjectEntityManagerOf, declared in database.decorators.ts", () => {
   assert.doesNotThrow(() => {
       tester.run("one-connection-per-database", oneConnectionPerDatabase, {
           valid: [
-              { filename: DECORATORS, code: declaration("InjectPrimaryEntityManager") },
+              { filename: DECORATORS, code: declaration("InjectEntityManagerOf") },
               // an injector of something else is not this rule's business, wherever it is written
               { filename: OTHER, code: `${COMPOSITION}declare class Clock {}\nexport const InjectClock = (): TypedParameterDecorator<Clock> => injector(CLOCK)` },
               // re-exporting the declared injector under its own name is the owner's public surface
-              { filename: DATABASE_INDEX, code: 'export { InjectPrimaryEntityManager } from "./primary.injector"' },
+              { filename: DATABASE_INDEX, code: 'export { InjectEntityManagerOf } from "./database.decorators"' },
               // the cli and the test database fixture may build the token
-              { filename: MIGRATE, code: 'import { getEntityManagerToken } from "@nestjs/typeorm"\nconst token = getEntityManagerToken(PRIMARY_CONNECTION)' },
-              { filename: DATABASE_FIXTURE, code: 'import { getEntityManagerToken } from "@nestjs/typeorm"\nexport const token = getEntityManagerToken(PRIMARY_CONNECTION)' },
+              { filename: MIGRATE, code: 'import { getEntityManagerToken } from "@nestjs/typeorm"\nconst token = getEntityManagerToken(name)' },
+              { filename: DATABASE_FIXTURE, code: 'import { getEntityManagerToken } from "@nestjs/typeorm"\nexport const token = getEntityManagerToken(name)' },
           ],
           invalid: [
               {
                   // RED01: a capability-specific injector for a database that already has one
                   filename: at("src/modules/platform/database/collab.decorators.ts"),
-                  code: declaration("InjectCollabEntityManager", "COLLAB_CONNECTION"),
+                  code: declaration("InjectCollabEntityManager"),
                   errors: [{ messageId: "injectorHome" }, { messageId: "rawInjector" }],
               },
               {
                   // the same name declared a second time in another file
                   filename: at("src/modules/platform/jobs/jobs.decorators.ts"),
-                  code: declaration("InjectPrimaryEntityManager"),
+                  code: declaration("InjectEntityManagerOf"),
                   errors: [{ messageId: "injectorHome" }, { messageId: "rawInjector" }],
               },
               {
-                  // a second name in the connection's own file
+                  // a second name in the database decorators file
                   filename: DECORATORS,
-                  code: declaration("InjectDb"),
+                  code: `${declaration("InjectEntityManagerOf")}
+export const InjectDb = (database: string): TypedParameterDecorator<EntityManager> => injector(getEntityManagerToken(database))`,
                   errors: [{ messageId: "injectorHome" }],
               },
               {
@@ -83,12 +83,12 @@ test("R84: an EntityManager injector is the one injector of a declared connectio
               {
                   // an alias re-export is a second injector
                   filename: DATABASE_INDEX,
-                  code: 'export { InjectPrimaryEntityManager as InjectDb } from "./primary.injector"',
+                  code: 'export { InjectEntityManagerOf as InjectDb } from "./database.decorators"',
                   errors: [{ messageId: "injectorHome" }],
               },
               {
                   filename: HANDLER,
-                  code: 'import { InjectEntityManager } from "@nestjs/typeorm"\nclass H { constructor(@InjectEntityManager(PRIMARY_CONNECTION) private readonly manager: EntityManager) {} }',
+                  code: 'import { InjectEntityManager } from "@nestjs/typeorm"\nclass H { constructor(@InjectEntityManager("core") private readonly manager: EntityManager) {} }',
                   errors: [{ messageId: "rawInjector" }],
               },
               {
@@ -99,7 +99,7 @@ test("R84: an EntityManager injector is the one injector of a declared connectio
               {
                   // a renamed import is still the same function
                   filename: HANDLER,
-                  code: 'import { getEntityManagerToken as tokenOf } from "@nestjs/typeorm"\nconst token = tokenOf(PRIMARY_CONNECTION)',
+                  code: 'import { getEntityManagerToken as tokenOf } from "@nestjs/typeorm"\nconst token = tokenOf(name)',
                   errors: [{ messageId: "rawInjector" }],
               },
           ],
@@ -111,13 +111,13 @@ test("R84: a connection is registered once, in the platform database capability 
   assert.doesNotThrow(() => {
       tester.run("one-connection-per-database", oneConnectionPerDatabase, {
           valid: [
-              { filename: DATABASE_MODULE, code: 'import { TypeOrmModule } from "@nestjs/typeorm"\nconst m = TypeOrmModule.forRootAsync({ name: PRIMARY_CONNECTION })' },
-              { filename: DATABASE_MODULE, code: 'import { DataSource } from "typeorm"\nconst source = new DataSource({ name: PRIMARY_CONNECTION })' },
-              { filename: MIGRATE, code: 'import { DataSource } from "typeorm"\nconst source = new DataSource({ name: PRIMARY_CONNECTION })' },
+              { filename: DATABASE_MODULE, code: 'import { TypeOrmModule } from "@nestjs/typeorm"\nconst m = TypeOrmModule.forRootAsync({ name: "core" })' },
+              { filename: DATABASE_MODULE, code: 'import { DataSource } from "typeorm"\nconst source = new DataSource({ name: "core" })' },
+              { filename: MIGRATE, code: 'import { DataSource } from "typeorm"\nconst source = new DataSource({ name: "core" })' },
               // the test world (slot be.tests.world) builds the DataSource
-              { filename: E2E_WORLD, code: 'import { DataSource } from "typeorm"\nconst source = new DataSource({ name: PRIMARY_CONNECTION })' },
+              { filename: E2E_WORLD, code: 'import { DataSource } from "typeorm"\nconst source = new DataSource({ name: "core" })' },
               // the world's kit sub-slot is part of the same test composition root
-              { filename: at("src/tests/world/kit/source.ts"), code: 'import { DataSource } from "typeorm"\nconst source = new DataSource({ name: PRIMARY_CONNECTION })' },
+              { filename: at("src/tests/world/kit/source.ts"), code: 'import { DataSource } from "typeorm"\nconst source = new DataSource({ name: "core" })' },
               // the same words on a class that is not typeorm's
               { filename: OTHER, code: "class DataSource {}\nconst source = new DataSource()\nconst TypeOrmModule = { forRoot() {} }\nTypeOrmModule.forRoot()" },
           ],
@@ -134,31 +134,15 @@ test("R84: a connection is registered once, in the platform database capability 
   })
 })
 
-test("R84: the connection name is written once, in its connection file", () => {
-  assert.doesNotThrow(() => {
-      tester.run("one-connection-per-database", oneConnectionPerDatabase, {
-          valid: [
-              { filename: CONNECTION, code: 'export const PRIMARY_CONNECTION = "primary"' },
-              // a word that happens to equal a connection name is not a connection
-              { filename: OTHER, code: 'const variant = "primary"\nconst button = { kind: "primary" }' },
-              { filename: OTHER, code: 'export const OTHER_CONNECTION = "other"' },
-          ],
-          invalid: [
-              { filename: OTHER, code: 'export const PRIMARY_CONNECTION = "primary"', errors: [{ messageId: "literal" }] },
-              { filename: DECORATORS, code: 'import { getEntityManagerToken } from "@nestjs/typeorm"\nconst token = getEntityManagerToken("primary")', errors: [{ messageId: "literal" }] },
-              { filename: DATABASE_MODULE, code: 'import { TypeOrmModule } from "@nestjs/typeorm"\nconst m = TypeOrmModule.forRoot({ name: "primary" })', errors: [{ messageId: "literal" }] },
-              { filename: MIGRATE, code: 'import { DataSource } from "typeorm"\nconst source = new DataSource({ name: "primary" })', errors: [{ messageId: "literal" }] },
-          ],
-      })
-  })
-})
-
-test("R84: a connection config reads only keys of its own env prefix", () => {
+test("R84: the database config reads only keys of a declared database prefix", () => {
   assert.doesNotThrow(() => {
       const head = 'import { EnvSource } from "@modules/platform/config/env-source"\ndeclare const env: EnvSource\n'
       tester.run("one-connection-per-database", oneConnectionPerDatabase, {
           valid: [
-              { filename: CONFIG, code: `${head}const host = env.string("PRIMARY_DB_HOST")\nconst port = env.optional("PRIMARY_DB_PORT")` },
+              { filename: CONFIG, code: `${head}const host = env.string("CORE_DB_HOST")\nconst port = env.optional("CORE_DB_PORT")` },
+              // the key derived from the database's own prefix, `${prefix}_<NAME>`
+              { filename: CONFIG, code: `${head}declare const prefix: string
+const url = env.secret(\`\${prefix}_URL\`)` },
               // the class's own static constructor reads no key
               { filename: CONFIG, code: `${head}const source = EnvSource.of({})` },
               // not a connection config: any key
@@ -168,7 +152,7 @@ test("R84: a connection config reads only keys of its own env prefix", () => {
           ],
           invalid: [
               { filename: CONFIG, code: `${head}const host = env.string("AGENTOS_DB_HOST")`, errors: [{ messageId: "envKey" }] },
-              { filename: CONFIG, code: `${head}const host = env.optional("PRIMARY_HOST")`, errors: [{ messageId: "envKey" }] },
+              { filename: CONFIG, code: `${head}const host = env.optional("MAIN_HOST")`, errors: [{ messageId: "envKey" }] },
               { filename: CONFIG, code: `${head}declare const key: string\nconst host = env.string(key)`, errors: [{ messageId: "envKey" }] },
               { filename: CONFIG, code: `${head}const host = env.string(\`AGENTOS_\${suffix}\`)`, errors: [{ messageId: "envKey" }] },
           ],
@@ -179,7 +163,7 @@ test("R84: a connection config reads only keys of its own env prefix", () => {
 test("R88: an EntityManager is injected only in application handlers, domain services and platform persistence capabilities", () => {
   assert.doesNotThrow(() => {
       const manager = 'import { EntityManager } from "typeorm"\n'
-      const injected = `${manager}class H { constructor(@InjectPrimaryEntityManager() private readonly entityManager: EntityManager) {} }`
+      const injected = `${manager}class H { constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {} }`
       tester.run("em-injection-slots", emInjectionSlots, {
           valid: [
               { filename: HANDLER, code: injected },
@@ -210,7 +194,7 @@ test("R88: an EntityManager is injected only in application handlers, domain ser
               // a platform capability that is not a persistence capability holds none
               { filename: at("src/modules/platform/clock/clock.service.ts"), code: injected, errors: [{ messageId: "slot" }] },
               // property injection of the manager is refused in the same places
-              { filename: RESOLVER, code: `${manager}class R { @InjectPrimaryEntityManager() private readonly entityManager: EntityManager }`, errors: [{ messageId: "slot" }] },
+              { filename: RESOLVER, code: `${manager}class R { @InjectEntityManagerOf("core") private readonly entityManager: EntityManager }`, errors: [{ messageId: "slot" }] },
               // an alias of the type is the same type
               { filename: RESOLVER, code: `${manager}type Db = EntityManager\nclass R { constructor(private readonly db: Db) {} }`, errors: [{ messageId: "slot" }] },
           ],

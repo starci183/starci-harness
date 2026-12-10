@@ -5,7 +5,7 @@ import { LessThanOrEqual, MoreThan } from "typeorm"
 import { FakeClock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import type { MockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { IdentityAttemptEntity } from "./persistence/entities"
 import { IdentityRateCounterService } from "./rate-counter.service"
 
@@ -21,7 +21,7 @@ const build = async (entityManager: MockEntityManager) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             IdentityRateCounterService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: entityManager },
+            { provide: CORE_ENTITY_MANAGER, useValue: entityManager },
             { provide: CLOCK, useValue: new FakeClock(AT) },
         ],
     }).compile()

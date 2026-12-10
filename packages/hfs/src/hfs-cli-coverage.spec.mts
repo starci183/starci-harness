@@ -17,7 +17,7 @@ const API = { name: 'api', kind: 'api' };
 const CLI = { name: 'cli', kind: 'cli' };
 const COMMAND = 'be/src/features/cli/migrate/subs/run.cli.ts';
 const IMAGE = 'be/apps/cli/Dockerfile';
-const PRIMARY = [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'api', isolation: 'database' }];
+const CORE = [{ name: 'core', envPrefix: 'CORE_DB', owner: 'api', isolation: 'database' }];
 
 const CLIENT = { name: 'relay-cli', kind: 'client-cli', package: '@acme/relay', bin: 'relay' };
 const CLIENT_ROOT = ['be/src/features/client-cli/relay-cli/index.ts', 'be/src/features/client-cli/relay-cli/relay-cli.module.ts'];
@@ -72,7 +72,7 @@ for (const edition of ['lite'] as const) {
     });
 
     test(`connection-only requirements follow the actual edition slot`, () => {
-        const findings = cliFindings(input(edition, [API], [], PRIMARY));
+        const findings = cliFindings(input(edition, [API], [], CORE));
         assert.deepEqual(findings.map((finding) => finding.code), []);
     });
     test(`a client cli beside the ops cli passes with its package, its build config and its own feature root`, (t) => {

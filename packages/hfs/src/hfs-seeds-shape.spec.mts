@@ -60,14 +60,14 @@ const VALID: Record<string, string> = {
   '.starcistacks/application-stacks.yaml': DECLARATION,
   'be/schemas/module.schema.json': MODULE_SCHEMA,
   '.starcistacks/seeds/seeds.yaml': manifest([
-    '{id: plans, kind: sql, path: sql/010-plans.sql, target: primary, mode: upsert}',
+    '{id: plans, kind: sql, path: sql/010-plans.sql, target: core, mode: upsert}',
     '{id: modules, kind: data, path: data/modules, target: [npm, run, -w, be, cli, --, modules, seed], schema: be/schemas/module.schema.json, mode: upsert, after: [plans]}',
   ]),
   '.starcistacks/seeds/sql/010-plans.sql': "insert into plans (code) values ('free') on conflict do nothing;\n-- create table is a word in a comment only\n",
   '.starcistacks/seeds/data/modules/sales.json': '{"id": "sales"}\n',
   '.starcistacks/seeds/data/modules/chatbot.yaml': 'id: chatbot\n',
   '.starcistacks/seeds/files/.gitkeep': '',
-  '.starcistacks/dev/seeds/seeds.yaml': manifest(['{id: demo, kind: sql, path: sql/demo.sql, target: primary, mode: once, after: [plans]}']),
+  '.starcistacks/dev/seeds/seeds.yaml': manifest(['{id: demo, kind: sql, path: sql/demo.sql, target: core, mode: once, after: [plans]}']),
   '.starcistacks/dev/seeds/sql/demo.sql': "insert into users (email) values ('demo@example.test') on conflict do nothing;\n",
   '.starcistacks/production/seeds/seeds.yaml': manifest(['{id: logo, kind: files, path: files/brand, target: media, mode: once}']),
   '.starcistacks/production/seeds/files/brand/logo.png': 'png',
@@ -104,10 +104,10 @@ test('HFS_SEEDS_SHAPE: a level without a manifest, a missing path, an unlisted f
     '.starcistacks/application-stacks.yaml': DECLARATION,
     '.starcistacks/production/seeds/sql/plans.sql': 'select 1;\n',
     '.starcistacks/seeds/seeds.yaml': manifest([
-      '{id: a, kind: sql, path: sql/a.sql, target: primary, mode: upsert, after: [b]}',
-      '{id: b, kind: sql, path: sql/b.sql, target: primary, mode: upsert, after: [a]}',
-      '{id: c, kind: sql, path: sql/gone.sql, target: primary, mode: upsert, after: [nope]}',
-      '{id: d, kind: data, path: data/x.json, target: primary, mode: sometimes, extra: 1}',
+      '{id: a, kind: sql, path: sql/a.sql, target: core, mode: upsert, after: [b]}',
+      '{id: b, kind: sql, path: sql/b.sql, target: core, mode: upsert, after: [a]}',
+      '{id: c, kind: sql, path: sql/gone.sql, target: core, mode: upsert, after: [nope]}',
+      '{id: d, kind: data, path: data/x.json, target: core, mode: sometimes, extra: 1}',
     ]),
     '.starcistacks/seeds/sql/a.sql': 'select 1;\n',
     '.starcistacks/seeds/sql/b.sql': 'select 1;\n',
@@ -123,7 +123,7 @@ test('the manifest normaliser refuses a wrong schema, a non-list, a duplicate id
   assert.match(problems({ schema: 'x', entries: [] }), /schema: must be starci\/seeds@1/u);
   assert.match(problems({ schema: 'starci/seeds@1', entries: {} }), /entries: must be a list/u);
   assert.match(problems([]), /manifest: must be a mapping/u);
-  const entry = { id: 'a', kind: 'sql', path: 'sql/a.sql', target: 'primary', mode: 'once' };
+  const entry = { id: 'a', kind: 'sql', path: 'sql/a.sql', target: 'core', mode: 'once' };
   assert.match(problems({ schema: 'starci/seeds@1', entries: [entry, entry] }), /a is declared twice/u);
   assert.match(problems({ schema: 'starci/seeds@1', entries: [{ ...entry, kind: 'blob' }] }), /kind: must be one of sql, data, test-account, files/u);
   assert.match(problems({ schema: 'starci/seeds@1', entries: [{ ...entry, path: 'data/a.sql' }] }), /path: must be a path under sql\//u);
@@ -134,7 +134,7 @@ test('the manifest normaliser refuses a wrong schema, a non-list, a duplicate id
 
 test('the manifest normaliser takes always and a probe where they can run, and refuses them where they cannot', (t) => {
   const root = tree(t, { 'sql/a.sql': '', 'files/b.png': 'png' });
-  const sql = { id: 'a', kind: 'sql', path: 'sql/a.sql', target: 'primary', mode: 'upsert' };
+  const sql = { id: 'a', kind: 'sql', path: 'sql/a.sql', target: 'core', mode: 'upsert' };
   const files = { id: 'b', kind: 'files', path: 'files/b.png', target: 'media', mode: 'once' };
   const level = (entries: unknown[]) => normalizeSeeds({ schema: 'starci/seeds@1', entries }, root);
   const problems = (entries: unknown[]) => level(entries).problems.map((item) => `${item.at}: ${item.message}`).join('\n');
@@ -153,8 +153,8 @@ test('the manifest normaliser takes always and a probe where they can run, and r
 test('the apply order is manifest order with each entry after the ones it names, and the digest follows the content', (t) => {
   const root = tree(t, { 'sql/a.sql': '1', 'sql/b.sql': '2', 'data/m/x.json': '{}' });
   const entries = normalizeSeeds({ schema: 'starci/seeds@1', entries: [
-    { id: 'b', kind: 'sql', path: 'sql/b.sql', target: 'primary', mode: 'once', after: ['a'] },
-    { id: 'a', kind: 'sql', path: 'sql/a.sql', target: 'primary', mode: 'once', after: ['shared-one'] },
+    { id: 'b', kind: 'sql', path: 'sql/b.sql', target: 'core', mode: 'once', after: ['a'] },
+    { id: 'a', kind: 'sql', path: 'sql/a.sql', target: 'core', mode: 'once', after: ['shared-one'] },
     { id: 'm', kind: 'data', path: 'data/m', target: ['node', 'load.js'], schema: 's.json', mode: 'upsert' },
   ] }, root, new Set(['shared-one'])).entries;
   assert.deepEqual(entries.map((entry) => entry.id), ['a', 'm', 'b']);
@@ -219,7 +219,7 @@ test('R332: the SQL of a seed level is no SQL outside db/, and db/ keeps no SQL 
 
 test('addSeedEntries creates a manifest, keeps an id it already holds and writes nothing on a dry run', (t) => {
   const root = tree(t, {});
-  const entry = { id: 'reference', kind: 'sql' as const, path: 'sql/reference.sql', target: 'primary', mode: 'upsert' as const };
+  const entry = { id: 'reference', kind: 'sql' as const, path: 'sql/reference.sql', target: 'core', mode: 'upsert' as const };
   assert.deepEqual(addSeedEntries(root, null, [entry], false), ['reference']);
   assert.equal(fs.existsSync(path.join(root, '.starcistacks/seeds/seeds.yaml')), false);
   assert.deepEqual(addSeedEntries(root, 'dev', [entry]), ['reference']);

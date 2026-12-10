@@ -8,7 +8,7 @@ import { withoutGitLocalEnv } from '../../lib/git.mjs';
 import { eachInOrder, findInOrder } from '../../lib/in-order.mjs';
 import { sameText } from '../../lib/same-text.mjs';
 import { found, readJson, readText } from './read.mjs';
-import { DB_DESTRUCTIVE_RULING_UNPROVEN, DB_MIGRATION_DESTRUCTIVE, DB_MIGRATION_SHAPE, isActiveMigration, MIGRATIONS_ARCHIVE_DIR, MIGRATIONS_DIR } from './database-constants.mjs';
+import { archivedName, DB_DESTRUCTIVE_RULING_UNPROVEN, DB_MIGRATION_DESTRUCTIVE, DB_MIGRATION_SHAPE, isActiveMigration, isArchivedMigration, migrationLeaf, MIGRATIONS_DIR } from './database-constants.mjs';
 import { baselineResetFindings, migrationUnits, resetChainFiles, resetPending, resetSourceFindings } from './database-reset.mjs';
 import type { BaselineReset, MigrationUnit } from './database-reset.mjs';
 import path from 'node:path';
@@ -95,8 +95,10 @@ function localMigrationFindings(local: Parsed) {
       findings.push(found(DB_MIGRATION_SHAPE, entry.file, `${entry.file} carries ${entry.match[1]}, which is no valid UTC time; a migration stamp must name a valid UTC instant`, { stamp: entry.match[1] }));
       continue;
     }
-    if (stamps.has(stamp)) findings.push(found(DB_MIGRATION_SHAPE, entry.file, `${entry.file} shares stamp ${entry.match[1]} with ${stamps.get(stamp)}; stamps are strictly increasing`, { stamp: entry.match[1], other: stamps.get(stamp) }));
-    stamps.set(stamp, entry.file);
+    // Stamps are unique within one database's folder: two databases are two chains.
+    const key = `${entry.name.slice(0, entry.name.length - migrationLeaf(entry.name).length)}${stamp}`;
+    if (stamps.has(key)) findings.push(found(DB_MIGRATION_SHAPE, entry.file, `${entry.file} shares stamp ${entry.match[1]} with ${stamps.get(key)}; stamps are strictly increasing`, { stamp: entry.match[1], other: stamps.get(key) }));
+    stamps.set(key, entry.file);
   }
   return findings;
 }
@@ -105,8 +107,8 @@ function localMigrationFindings(local: Parsed) {
 function migrationHistory(files: string[], retired: Parsed, localNames: Parsed) {
   const prefix = `${MIGRATIONS_DIR}/`;
   const onHead = new Set(files.filter(isActiveMigration).map((file: string) => file.slice(prefix.length)));
-  const retiredNames = new Set([...retired, ...files.filter((file: string) => file.startsWith(`${MIGRATIONS_ARCHIVE_DIR}/`)).map((file: string) => file.slice(MIGRATIONS_ARCHIVE_DIR.length + 1))].filter((name) => !localNames.has(name)));
-  const stamps = [...onHead].filter((name) => !retiredNames.has(name)).map((name) => MIGRATION_NAME.exec(name)?.[1]).filter((stamp): stamp is string => Boolean(stamp)).map(migrationStamp).filter((stamp) => stamp !== null);
+  const retiredNames = new Set([...retired, ...files.filter(isArchivedMigration).map(archivedName)].filter((name) => !localNames.has(name)));
+  const stamps = [...onHead].filter((name) => !retiredNames.has(name)).map((name) => MIGRATION_NAME.exec(migrationLeaf(name))?.[1]).filter((stamp): stamp is string => Boolean(stamp)).map(migrationStamp).filter((stamp) => stamp !== null);
   return { onHead, latest: stamps.length ? Math.max(...stamps) : null };
 }
 
@@ -128,7 +130,8 @@ async function verifiedRestamps(local: Parsed, files: string[], repoRoot: string
     const [, oldStamp, newStamp] = entry.header;
     if (!entry.match || entry.match[1] !== newStamp || migrationStamp(oldStamp) === null || oldStamp === newStamp) return;
     if (claims.filter((claim: Parsed) => claim.header[1] === oldStamp).length !== 1) return;
-    const names = active.filter((name: string) => name.startsWith(`${oldStamp}_`) && name.slice(14) === entry.name.slice(14));
+    const folder = entry.name.slice(0, entry.name.length - migrationLeaf(entry.name).length);
+    const names = active.filter((name: string) => name.startsWith(`${folder}${oldStamp}_`) && migrationLeaf(name).slice(14) === migrationLeaf(entry.name).slice(14));
     if (names.length !== 1 || local.some((candidate: Parsed) => candidate.name === names[0])) return;
     const committed = await baseFileText(git, repoRoot, sha, `${prefix}${names[0]}`);
     if (committed === null || !sameText(withoutRestampHeader(readText(repoRoot, entry.file)!), withoutRestampHeader(committed))) return;
@@ -165,10 +168,10 @@ export async function migrationShapeFindings({ repoRoot, migrations, archived = 
   const prefix = `${MIGRATIONS_DIR}/`;
   const local = migrations.map((file: string) => {
     const name = file.startsWith(prefix) ? file.slice(prefix.length) : file;
-    return { file, name, match: MIGRATION_NAME.exec(name) };
+    return { file, name, match: MIGRATION_NAME.exec(migrationLeaf(name)) };
   });
   const findings = localMigrationFindings(local);
-  const retired = new Set(archived.map((file: string) => file.slice(MIGRATIONS_ARCHIVE_DIR.length + 1)));
+  const retired = new Set(archived.map(archivedName));
   const headFiles = await migrationFilesAt(git, repoRoot, 'HEAD');
   const baseSha = await baseShaOf(git, repoRoot, base);
   const baseFiles = baseSha ? await migrationFilesAt(git, repoRoot, baseSha.sha) : [];
@@ -180,7 +183,7 @@ export async function migrationShapeFindings({ repoRoot, migrations, archived = 
   // A pending reset's baseline reproduces the whole active chain of the base, each file one source, unchanged and in stamp order.
   if (pendingReset && migrations.includes(reset.baseline)) {
     const chain = new Map<string, string | null>();
-    await eachInOrder(resetChainFiles(baseFiles), async (file: string) => { chain.set(file, await baseFileText(git, repoRoot, baseSha.sha, file)); });
+    await eachInOrder(resetChainFiles(reset, baseFiles), async (file: string) => { chain.set(file, await baseFileText(git, repoRoot, baseSha.sha, file)); });
     findings.push(...resetSourceFindings({ reset, text: readText(repoRoot, reset.baseline) ?? '', chain }));
   }
   const restamps = await verifiedRestamps(local, baseSha ? baseFiles : headFiles, repoRoot, git, baseSha?.sha ?? 'HEAD');

@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common"
 import { LessThanOrEqual, MoreThan, type EntityManager } from "typeorm"
 import type { RateCounter } from "@modules/integrations/passport"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager, returnedRows, rowShape } from "@modules/platform/database"
+import { InjectEntityManagerOf, returnedRows, rowShape } from "@modules/platform/database"
 import { IdentityAttemptEntity } from "./persistence/entities"
 
 const isCountedWindow = rowShape({ hits: "number" })
@@ -12,7 +12,7 @@ const isCountedWindow = rowShape({ hits: "number" })
 /** The package's rate counter over identity_attempts: a fixed window per key, counted in one statement so every replica agrees. */
 export class IdentityRateCounterService implements RateCounter {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
     ) {}
 

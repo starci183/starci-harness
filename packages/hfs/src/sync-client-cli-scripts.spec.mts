@@ -12,7 +12,7 @@ const app = (apps: { name: string; kind: string; package?: string; bin?: string 
   kind: 'app',
   project: 'shop',
   sides: {
-    be: { apps, kinds: ['api', 'cli', 'client-cli'], connections: [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'core', isolation: 'database' }] },
+    be: { apps, kinds: ['api', 'cli', 'client-cli'], connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'core', isolation: 'database' }] },
     fe: { apps: [{ name: 'web', kind: 'next' }], grammar: 'core' },
   },
 });

@@ -10,7 +10,7 @@ import { CheckReadinessQuery } from "../../application/check-readiness.query"
 export class ReadyController {
     constructor(@InjectQueryBus() private readonly queryBus: QueryBus) {}
 
-    /** Answers 503 while the required primary database cannot serve the app. */
+    /** Answers 503 while the required database cannot serve the app. */
     @Get("ready")
     @Public({ reason: PublicReason.Health })
     ready(): Promise<ReadinessReport> {

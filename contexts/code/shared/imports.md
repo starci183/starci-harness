@@ -16,7 +16,7 @@ Why: one public entry per owner is the only way to change internals without a re
 
 ```ts
 import { InvoicesService } from "@modules/domain/invoices"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { normalizeAdjustment } from "./adjustment.policy"
 ```
 

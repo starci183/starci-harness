@@ -50,7 +50,7 @@ for (const edition of ['lite'] as const) {
         const fixture = projectFixture({
             edition,
             files,
-            rootFiles: { "db/migrations/20261023000000_tables.sql": TABLES_MIGRATION },
+            rootFiles: { "db/migrations/core/20261023000000_tables.sql": TABLES_MIGRATION },
         })
         t.after(fixture.cleanup)
         fixture.tester.run("sql-owner", ruleNamed(rules, "sql-owner"), {
@@ -104,8 +104,8 @@ const checkLiteKeys = (t: TestContext, { migrations, valid = [], validSql = [], 
         ...invalidSql.map((text, index): [string, string] => [KEY_SQL.replace("key.sql", `invalid-query-${index}.sql`), sqlRead(text)]),
     ])
     const rootFiles = {
-        ...Object.fromEntries(migrations.map((sql, index): [string, string] => [`db/migrations/20261024000${String(index).padStart(3, "0")}_keys.sql`, sql])),
-        ...(archived ? { "db/migrations/archive/20261023000000_keys.sql": archived } : {}),
+        ...Object.fromEntries(migrations.map((sql, index): [string, string] => [`db/migrations/core/20261024000${String(index).padStart(3, "0")}_keys.sql`, sql])),
+        ...(archived ? { "db/migrations/core/archive/20261023000000_keys.sql": archived } : {}),
     }
     const fixture = projectFixture({ edition: "lite", files: { ...FILES, ...validFiles, ...invalidFiles }, rootFiles })
     t.after(fixture.cleanup)

@@ -19,7 +19,7 @@ async function judge(t: TestContext, edition: string, sql: string, forceRls: str
     sides: {
       be: {
         apps: [{ name: 'api', kind: 'api' }],
-        connections: [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'api', isolation: 'schema', provider: 'postgres' }],
+        connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'api', isolation: 'schema', provider: 'postgres' }],
       },
       fe: { apps: [{ name: 'web', kind: 'next' }] },
     },
@@ -57,7 +57,7 @@ test('DB_RLS_REQUIRED judges the ordered set: a table created bare in a baseline
   const judged = async (files: Record<string, string>, forceRls: string[] = []) => {
     const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-rls-set-'));
     t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
-    fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'proof', db: { forceRls }, sides: { be: { apps: [{ name: 'api', kind: 'api' }], connections: [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'api', isolation: 'schema', provider: 'postgres' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } }));
+    fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'proof', db: { forceRls }, sides: { be: { apps: [{ name: 'api', kind: 'api' }], connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'api', isolation: 'schema', provider: 'postgres' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } }));
     fs.mkdirSync(path.join(repoRoot, 'db/migrations'), { recursive: true });
     for (const [name, sql] of Object.entries(files)) fs.writeFileSync(path.join(repoRoot, name), sql);
     return (await checkDatabase({ repoRoot, files: Object.keys(files), git: () => ({ ok: false, stdout: '' }) })).filter((finding) => finding.code === 'DB_RLS_REQUIRED');

@@ -258,7 +258,7 @@ test('every truth of the manifest names its cite, a sentence and what it allows'
   for (const group of TRUTHS.outsideTheGates) assert.ok(Object.keys(group.cite).length > 0 && group.entries.length > 0, group.id);
 });
 
-const SLOTS_TEXT = fs.readFileSync(new URL('../runtime/knowledge/hfs/slots.yaml', import.meta.url), 'utf8');
+const SLOTS_TEXT = fs.readFileSync(new URL('../runtime/knowledge/hfs/slots.yaml', import.meta.url), 'utf8').replace(/\r\n/gu, '\n');
 const RUNTIME_SLOTS = 'knowledge/hfs/runtime-slots.yaml';
 const runtimeSlots = (soft: number) => `ruleParams:\n  runtime:\n    fileLines: {soft: ${soft}, hardGrowth: true}\n`;
 const SLOTS = 'knowledge/hfs/slots.yaml';

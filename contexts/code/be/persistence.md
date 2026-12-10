@@ -45,14 +45,14 @@ them, imported from `@modules/platform/database`; a table without them (an app-s
 declares its own columns and extends nothing. A base maps no table, so it carries no `@Entity`, and the first table that
 extends it writes the file and its barrel export (`starci app add table`), never the starter. No `*.repository.ts`. There is no be migration: each capability's `persistence/entities/index.ts` exports its `<c>Entities` array (a sanctioned
 re-export), and the entity registry `platform/database/entities.ts` (slot `be.platform.database.entities`, role
-`entity-registry`) lists those arrays by name, no glob, as `PRIMARY_ENTITIES` and exports nothing else. The registry is
+`entity-registry`) lists those arrays by name, no glob, as the `<NAME>_ENTITIES` list of each database (`CORE_ENTITIES` for the database `core`) and exports nothing else. The registry is
 its own slot, not ordinary platform code: it is the one platform file that imports domain and platform capabilities, and
 each of those imports takes only that capability's `<c>Entities` from its `index.ts`. `DatabaseOptions.entities` is
 required, and the registry is imported only by the files its slot's `importedBy` names, app composition
 (`apps/<app>/src/compose/*.ts`, `app.module.ts`) and the test world (`src/tests/world/**`), from the deep path
 `@modules/platform/database/entities`: `DatabaseModule` never imports that file and the `platform/database` barrel never
 exports it, because database.module, the entity list and the capability barrels would form a cycle that fails at boot
-(`InjectPrimaryEntityManager is not a function`).
+(`InjectEntityManagerOf is not a function`).
 
 An engine-owned data model is the one exception to an entity file per table. When hfs.json `sides.be.engineOwned` declares
 `{ capability, tables, partitionsOf, views, manifest }`, that one capability owns the listed base tables (for example `records`,
@@ -141,7 +141,7 @@ Enforced by: `no-external-call-in-transaction` (R82).
 ## BE-PERSISTENCE-7 The database is reached through the named shared EntityManager
 
 A domain service (or a platform capability owning a `persistence/`) injects
-`@InjectPrimaryEntityManager() private readonly entityManager: EntityManager` and calls its entity API
+`@InjectEntityManagerOf("<db>") private readonly entityManager: EntityManager` and calls its entity API
 (BE-PERSISTENCE-4). No `getRepository`, `@InjectRepository`, `Repository<T>`, repository
 or store class, injected `DataSource` or `QueryRunner` outside `platform/database` and the cli, and no manager in a
 door, integration or app.
@@ -152,16 +152,17 @@ named connection.
 Enforced by: `must-inject-entity-manager`, `named-entity-manager-only`, `no-injected-repository`, `no-repository-class`,
 `em-injection-slots` (R83, R88).
 
-## BE-PERSISTENCE-8 One database is one connection and one injector
+## BE-PERSISTENCE-8 One database is one name and one injector
 
-`hfs.json` `sides.be.connections` lists each connection `{ name, envPrefix, owner, isolation, provider }`. Per
-connection `platform/database` holds `<conn>.connection.ts` (`<CONN>_CONNECTION`), `<conn>.config.ts`
-(`parse<Conn>DatabaseConfig`, reading only `<ENVPREFIX>_*` keys) and `<conn>.decorators.ts`
-(`Inject<Conn>EntityManager` over `<CONN>_ENTITY_MANAGER`); `DatabaseModule.register({ isGlobal: true, connections })`
-opens them at the app root. No other file declares a connection or calls the framework's injectors.
-`starci app add connection <name> --owner <app> [--isolation database|schema] [--env-prefix <PREFIX>]` declares one: the
-`hfs.json` entry, those three files and their exports, the `<PREFIX>_URL` key of every roster, the dev database and the
-production secret `<prefix>-url`; the owner app then reads the config and passes the connection to its `DatabaseModule`.
+`hfs.json` `databases` names each database `{ "<name>": { "schema", "apps" } }` (no database is called `primary`; an app that
+connects to one lists it by name). `platform/database` holds `database.type.ts` (the `DatabaseName` union of the declared
+names), `database.config.ts` (`parseDatabaseConfig(env, name)`, reading only the `<NAME>_DB_*` keys: `_URL`, `_SCHEMA`,
+`_POOL_MAX`, `_ACQUIRE_TIMEOUT`) and `database.decorators.ts` (`InjectEntityManagerOf("<name>")` over
+`entityManagerToken("<name>")`, one memoized token per name). The app root opens each database of its app with
+`DatabaseModule.register({ connections: [{ ...parseDatabaseConfig(env, "<name>"), entities: <NAME>_ENTITIES }] })`; the
+migrations of a database are `db/migrations/<name>/`. No other file declares a connection or calls the framework's injectors.
+A database is added by naming it in `databases` and in the `DatabaseName` union, with its `<NAME>_DB_*` keys in the roster of
+each app that lists it; `starci app add table|webhook --database <name>` picks it when the app declares several.
 
 Why: a second pool onto the same database, or an injector named after a feature, splits transactions and hides which
 database a service queries.
@@ -280,3 +281,18 @@ with no index turns every delete of its parent and every join into a scan.
 
 Enforced by: R431 (`DB_PRIMARY_KEY_SHAPE`, `DB_FOREIGN_KEY_NAME`, `DB_FOREIGN_KEY_INDEX`, hfs checks over the migrations of
 `db/migrations`). Known gap: the check reads the SQL migrations of `db/migrations` only, and an index a later migration drops still counts.
+
+## BE-PERSISTENCE-27 An app names its databases in hfs.json
+
+An app does not have a default database. Its `hfs.json` lists every database it connects to by name:
+
+```jsonc
+"databases": {
+  "core":      { "schema": "public",    "apps": ["api", "mcp"] },
+  "licensing": { "schema": "licensing", "apps": ["license"] }
+}
+```
+
+Each name `<N>` (upper snake) owns four environment keys in every listed app: `<N>_DB_URL` (secret), `<N>_DB_SCHEMA`, `<N>_DB_POOL_MAX` (default 20) and `<N>_DB_ACQUIRE_TIMEOUT` (default 10s), declared in `application-stacks.yaml` or compose and listed in each environment's `KEYS.md`. Migrations live in `db/migrations/<name>/` (archive `db/migrations/<name>/archive/`, pending `db/pending/<name>/`). `starci app db migrate` runs each database on its own, through its own URL, schema and ledger (`starci_migrations."<name>"`); the other db verbs take `--database <name>`. No `PRIMARY_DB_*` key remains.
+
+Enforced by: R454 (`DB_DATABASES_MISSING`, `DB_MIGRATIONS_LAYOUT`, `DB_MIGRATIONS_MISSING`, `DB_ENV_KEY_MISSING`, `DB_ENV_KEY_UNDOCUMENTED`, `DB_LEGACY_PRIMARY`).

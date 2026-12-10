@@ -24,7 +24,7 @@ every invariant in one reviewed place.
 /** The orders of a workspace: the only writer of the orders table. */
 export class OrdersService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
     ) {}
 

@@ -1,0 +1,121 @@
+// databases.mts - the databases an app declares BY NAME (contexts/code/be/persistence.md BE-PERSISTENCE-27, R454): hfs.json `databases` holds
+//   "databases": { "core": { "schema": "public", "apps": ["api", "mcp"] }, "licensing": { "schema": "licensing", "apps": ["license"] } }
+// one entry per database: its name (kebab-case), the schema it lives in and the be apps that connect to it. Nothing is hard-coded: no database is
+// called `primary`, and an app with a back end that has a database declares them all here. Per database `<N>` (the name in UPPER_SNAKE) the
+// environment holds `<N>_DB_URL`, `<N>_DB_SCHEMA`, `<N>_DB_POOL_MAX` and `<N>_DB_ACQUIRE_TIMEOUT`; its migrations are `db/migrations/<name>/`,
+// its archive `db/migrations/<name>/archive/`, its held-back contract migrations `db/pending/<name>/`, and its ledger a table of its own.
+// Pure and dependency-free: the declaration shape and the derived names that the tree rule (rules/databases.mts), the slot resolver (slots.mts),
+// the migration rules (rules/database-constants.mts) and the migrate runner (db/migrate.mts) all read.
+import { isPlainObject } from '../../engine/plain-object.mjs';
+
+/** The top-level key of hfs.json that declares the databases, and the name of the declared list the slots under `db/migrations/` read (`declaredBy`). */
+export const DATABASES_KEY = 'databases';
+/** A database name: kebab-case, the folder name of its migrations and the source of its environment prefix. */
+export const DATABASE_NAME = /^(?!archive$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
+/** A schema name of PostgreSQL as an app declares it. */
+export const DATABASE_SCHEMA = /^[a-z_][a-z0-9_]*$/u;
+/** The four environment keys of a database, as the suffixes after `<N>_DB_`. */
+export const DATABASE_KEY_SUFFIXES = Object.freeze(['URL', 'SCHEMA', 'POOL_MAX', 'ACQUIRE_TIMEOUT'] as const);
+/** The folder every database's migrations live under. */
+export const DATABASES_MIGRATIONS = 'db/migrations';
+/** The folder every database's held-back contract migrations live under. */
+export const DATABASES_PENDING = 'db/pending';
+/** The schema that holds every ledger of the migrate runner: one table per database. */
+export const LEDGER_SCHEMA = 'starci_migrations';
+
+/** One database as hfs.json declares it. */
+export interface DeclaredDatabase { readonly name: string; readonly schema: string; readonly apps: readonly string[] }
+
+/** One database with every name derived from it. */
+export interface DatabaseScope extends DeclaredDatabase {
+  /** The upper-snake name: `licensing` gives `LICENSING`. */
+  readonly prefix: string;
+  /** The environment keys: `LICENSING_DB_URL` and the three beside it. */
+  readonly keys: Readonly<{ url: string; schema: string; poolMax: string; acquireTimeout: string }>;
+  /** `db/migrations/<name>`. */
+  readonly migrationsDir: string;
+  /** `db/migrations/<name>/archive`. */
+  readonly archiveDir: string;
+  /** `db/pending/<name>`. */
+  readonly pendingDir: string;
+  /** The ledger table that records the applied migrations of this database: `starci_migrations.<name>`, quoted as SQL. */
+  readonly ledger: string;
+}
+
+/** The upper-snake prefix of a database name. */
+export const databasePrefix = (name: string): string => name.toUpperCase().replaceAll('-', '_');
+
+/** Every name derived from one declared database. */
+export function databaseScope(database: DeclaredDatabase): DatabaseScope {
+  const prefix = databasePrefix(database.name);
+  return Object.freeze({
+    ...database,
+    prefix,
+    keys: Object.freeze({ url: `${prefix}_DB_URL`, schema: `${prefix}_DB_SCHEMA`, poolMax: `${prefix}_DB_POOL_MAX`, acquireTimeout: `${prefix}_DB_ACQUIRE_TIMEOUT` }),
+    migrationsDir: `${DATABASES_MIGRATIONS}/${database.name}`,
+    archiveDir: `${DATABASES_MIGRATIONS}/${database.name}/archive`,
+    pendingDir: `${DATABASES_PENDING}/${database.name}`,
+    ledger: `${LEDGER_SCHEMA}."${database.name}"`,
+  });
+}
+
+/** The databases a parsed hfs.json declares, in declaration order, each with its derived names (empty when it declares none or declares them badly). */
+export function databasesOf(declaration: unknown): DatabaseScope[] {
+  const block = isPlainObject(declaration) ? (declaration as Record<string, unknown>)[DATABASES_KEY] : undefined;
+  if (!isPlainObject(block)) return [];
+  return Object.entries(block as Record<string, unknown>)
+    .filter(([name, entry]) => DATABASE_NAME.test(name) && isPlainObject(entry))
+    .map(([name, entry]) => {
+      const { schema, apps } = entry as { schema?: unknown; apps?: unknown };
+      return databaseScope({ name, schema: typeof schema === 'string' ? schema : '', apps: Array.isArray(apps) ? apps.filter((app): app is string => typeof app === 'string') : [] });
+    });
+}
+
+/** The four environment keys of a database, in the order the roster lists them. */
+export const databaseKeyList = (database: DatabaseScope): string[] => [database.keys.url, database.keys.schema, database.keys.poolMax, database.keys.acquireTimeout];
+
+/** True for a path under `db/migrations/<name>/` of a declared database that is not its archive. */
+export const isMigrationOf = (file: string, database: Pick<DatabaseScope, 'migrationsDir' | 'archiveDir'>): boolean => file.startsWith(`${database.migrationsDir}/`) && !file.startsWith(`${database.archiveDir}/`);
+
+/**
+ * Shape problems of hfs.json `databases`, in the words of modules/schemas/hfs-repo.schema.yaml. `beApps` are the names of the apps the be side declares:
+ * a database lists only those. `declared` is whether the be side exists; the key belongs to a project that has one.
+ */
+export function databasesShapeProblems(block: unknown, beApps: ReadonlySet<string>, beDeclared: boolean): string[] {
+  if (block === undefined) return [];
+  if (!beDeclared) return ['databases belongs to a project that declares the be side: a database is connected to by be apps'];
+  if (!isPlainObject(block) || Object.keys(block as object).length === 0) return ['databases must be a non-empty object of { "<name>": { "schema": "<schema>", "apps": ["<be app>"] } }'];
+  const bad: string[] = [];
+  const entries = Object.entries(block as Record<string, unknown>);
+  for (const [name, entry] of entries) {
+    const at = `databases.${name}`;
+    if (!DATABASE_NAME.test(name)) { bad.push(`${at}: the name must be kebab-case (it is the folder db/migrations/<name>/ and, in UPPER_SNAKE, the prefix of <NAME>_DB_URL)`); continue; }
+    if (!isPlainObject(entry) || Object.keys(entry as object).some((key) => key !== 'schema' && key !== 'apps')) { bad.push(`${at} must be { schema, apps } and nothing else`); continue; }
+    const { schema, apps } = entry as { schema?: unknown; apps?: unknown };
+    if (typeof schema !== 'string' || !DATABASE_SCHEMA.test(schema)) bad.push(`${at}.schema must be a lower-case schema name such as public or ${name.replaceAll('-', '_')}`);
+    if (!Array.isArray(apps) || apps.length === 0 || !apps.every((app) => typeof app === 'string') || new Set(apps).size !== apps.length) bad.push(`${at}.apps must be a non-empty unique list of the be apps that connect to ${name}`);
+    else for (const app of apps as string[]) if (!beApps.has(app)) bad.push(`${at}.apps names ${app}, which is not an app of sides.be.apps`);
+  }
+  const prefixes = new Map<string, string>();
+  for (const [name] of entries) {
+    const prefix = databasePrefix(name);
+    const other = prefixes.get(prefix);
+    if (other !== undefined) bad.push(`databases ${other} and ${name} share the environment prefix ${prefix}_DB_`);
+    prefixes.set(prefix, name);
+  }
+  return bad;
+}
+
+/** A database named by a verb or a generator, or the refusal that says what to fix. */
+export type DatabaseChoice = { database: DatabaseScope; problem?: undefined } | { database?: undefined; problem: { code: string; message: string } };
+
+/**
+ * The database a verb works on: the one `requested` names, or the only one the app declares when none is named. An app that declares none gets
+ * DB_DATABASES_UNDECLARED with the shape to add (there is no default database); a name the app does not declare, or none among several, get their own codes.
+ */
+export function chooseDatabase(declared: readonly DatabaseScope[], requested?: string): DatabaseChoice {
+  if (declared.length === 0) return { problem: { code: 'DB_DATABASES_UNDECLARED', message: 'hfs.json declares no `databases`: an app names every database it connects to, there is no default one; add "databases": { "core": { "schema": "public", "apps": ["api"] } } and keep its migrations in db/migrations/core/' } };
+  if (requested === undefined) return declared.length === 1 ? { database: declared[0] as DatabaseScope } : { problem: { code: 'DB_DATABASE_REQUIRED', message: `the app declares ${declared.length} databases (${declared.map((database) => database.name).join(', ')}): name one with --database <name>` } };
+  const match = declared.find((database) => database.name === requested);
+  return match === undefined ? { problem: { code: 'DB_DATABASE_UNKNOWN', message: `hfs.json \`databases\` has no database called ${requested} (declared: ${declared.map((database) => database.name).join(', ')})` } } : { database: match };
+}

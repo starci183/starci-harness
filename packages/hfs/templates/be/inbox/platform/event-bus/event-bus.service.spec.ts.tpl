@@ -1,6 +1,6 @@
 import { Test } from "@nestjs/testing"
 import { fakeTransaction, mockEntityManager } from "@starci/jest-preset"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { entityManagerToken } from "@modules/platform/database"
 import { EventBusErrorCode } from "./errors/event-bus.error"
 import { BaseEvent } from "./event-bus.contracts"
 import { EventBusService } from "./event-bus.service"
@@ -18,9 +18,9 @@ class ReceiptRecordedEvent extends BaseEvent {
 }
 
 describe("EventBusService", () => {
-    const build = async (primary = mockEntityManager({})) => {
+    const build = async (core = mockEntityManager({})) => {
         const module = await Test.createTestingModule({
-            providers: [EventBusService, { provide: PRIMARY_ENTITY_MANAGER, useValue: primary }],
+            providers: [EventBusService, { provide: entityManagerToken("core"), useValue: core }],
         }).compile()
         return module.get(EventBusService)
     }
@@ -62,19 +62,19 @@ describe("EventBusService", () => {
     })
 
     it("lists a consumer's dead letters and requeues one by its dead-letter id", async () => {
-        const primary = mockEntityManager({
+        const core = mockEntityManager({
             query: [
                 [DEAD_LETTERS, [{ msg_id: "7", message: { reason: "max-deliveries", readCount: 6, message: { eventId: "event-1" } } }]],
                 [REQUEUE, [{ event_bus_requeue: true }]],
             ],
         })
-        const subject = await build(primary)
+        const subject = await build(core)
 
         await expect(subject.deadLetters(QUEUE, 10)).resolves.toEqual([
             { id: "7", reason: "max-deliveries", readCount: 6, message: { eventId: "event-1" } },
         ])
         await expect(subject.requeue(QUEUE, "7")).resolves.toBe(true)
-        expect(primary.query).toHaveBeenCalledWith(DEAD_LETTERS, [QUEUE, 10])
-        expect(primary.query).toHaveBeenCalledWith(REQUEUE, [QUEUE, "7"])
+        expect(core.query).toHaveBeenCalledWith(DEAD_LETTERS, [QUEUE, 10])
+        expect(core.query).toHaveBeenCalledWith(REQUEUE, [QUEUE, "7"])
     })
 })

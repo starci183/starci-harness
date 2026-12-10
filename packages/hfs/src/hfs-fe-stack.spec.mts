@@ -14,7 +14,7 @@ import { byCodeUnit } from '../runtime/scripts/lib/list.mjs';
 // FE_STACK_FORBIDDEN (rules/fe-stack.mts): a front-end manifest never declares a package knowledge/hfs/fe-stack.yaml lists under a
 // concern's `forbids` (lite = full). The fe side judges every package.json it holds; the app root's one
 // package.json carries both sides, so a library the back end owns (be infraOwners, e.g. graphql-ws, moment) is not a fe finding there.
-const BE = { apps: [{ name: 'core', kind: 'api' }, { name: 'cli', kind: 'cli' }], connections: [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'core', isolation: 'database' }] };
+const BE = { apps: [{ name: 'core', kind: 'api' }, { name: 'cli', kind: 'cli' }], connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'core', isolation: 'database' }] };
 const FE: { apps: { name: string; kind: string }[]; [field: string]: unknown } = { apps: [{ name: 'web', kind: 'next' }] };
 interface AppDeclaration { hfs: number; kind: string; project: string; edition?: string; sides: { be: object; fe: Record<string, unknown> } }
 const app = (edition?: string | undefined): AppDeclaration => ({ hfs: 3, kind: 'app', project: 'demo', ...(edition ? { edition } : {}), sides: { be: BE, fe: FE } });

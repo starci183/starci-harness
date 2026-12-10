@@ -31,7 +31,7 @@ function drifted(t: TestContext): string {
   const root = fs.mkdtempSync(path.join(FIXTURES, '.run-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.cpSync(APP, root, { recursive: true });
-  const migration = path.join(root, 'db', 'migrations', '20261029000000_orders.sql');
+  const migration = path.join(root, 'db', 'migrations', 'core', '20261029000000_orders.sql');
   fs.writeFileSync(migration, fs.readFileSync(migration, 'utf8')
     .replace('total_cents bigint not null', 'total_cents text not null')
     .replace('    note text,\n', '')

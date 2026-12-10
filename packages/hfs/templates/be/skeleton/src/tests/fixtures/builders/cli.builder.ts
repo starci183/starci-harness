@@ -1,5 +1,5 @@
 import { Secret } from "@modules/platform/config"
-import { PRIMARY_DATA_SOURCE } from "@modules/platform/database"
+import { dataSourceToken } from "@modules/platform/database"
 
 /** What a wiring proof hands the compiled root: public options and the infrastructure doubles. */
 export interface WiringProof {
@@ -12,12 +12,12 @@ export const buildWiringProof = (): WiringProof => ({
     options: {
         connections: [
             {
-                name: "primary",
+                name: "core",
                 provider: "postgres",
                 url: new Secret("postgresql://app_be@127.0.0.1:5432/postgres"),
                 schema: "public",
             },
         ],
     },
-    overrides: [{ token: PRIMARY_DATA_SOURCE, value: { manager: {} } }],
+    overrides: [{ token: dataSourceToken("core"), value: { manager: {} } }],
 })

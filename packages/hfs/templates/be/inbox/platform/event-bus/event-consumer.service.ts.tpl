@@ -3,7 +3,7 @@ import type { EntityManager } from "typeorm"
 import { classifyFailure } from "@starci/nest-kit"
 import { DomainError } from "@modules/platform/errors"
 import { InjectLogger, isCorrelationId, type Logger } from "@modules/platform/logging"
-import { callDbFunction, InjectPrimaryEntityManager } from "@modules/platform/database"
+import { callDbFunction, InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectEventBusOptions } from "./event-bus.decorators"
 import {
     DEFAULT_MAX_DELIVERIES,
@@ -56,7 +56,7 @@ export class EventConsumerService implements EventConsumerRegistry, OnApplicatio
     private running = false
 
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectEventBusOptions() private readonly options: EventBusOptions,
         @InjectLogger() private readonly logger: Logger,
     ) {}

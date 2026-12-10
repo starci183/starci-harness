@@ -35,8 +35,8 @@ Enforced by: `source-names` (R89).
 ## BE-NAMING-5 Tokens, injectors and connection names have one form
 
 An injection token is `export const <THING>: unique symbol = Symbol("<tier>.<owner>.<thing>")`; its injector is
-`Inject<Thing>` (BE-INJECTION-2). A log event enum is `<Owner>LogEvent` with values `<owner>.<event>`. A connection name
-is `<CONN>_CONNECTION` in `platform/database/<conn>.connection.ts`, equal to a name in `sides.be.connections`; a queue
+`Inject<Thing>` (BE-INJECTION-2). A log event enum is `<Owner>LogEvent` with values `<owner>.<event>`. A database name
+is a member of the `DatabaseName` union in `platform/database/database.type.ts`, equal to a key of `databases` in hfs.json; a queue
 name is `<QUEUE>_QUEUE` in its `<queue>.contracts.ts`.
 
 Why: one spelling per kind of identity makes every token, event and queue findable by one search.

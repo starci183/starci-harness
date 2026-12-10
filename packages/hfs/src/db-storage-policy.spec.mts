@@ -19,7 +19,7 @@ async function judge(t: TestContext, edition: string, sql: string) {
     sides: {
       be: {
         apps: [{ name: 'api', kind: 'api' }],
-        connections: [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'api', isolation: 'schema', provider: 'postgres' }],
+        connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'api', isolation: 'schema', provider: 'postgres' }],
       },
       fe: { apps: [{ name: 'web', kind: 'next' }] },
     },

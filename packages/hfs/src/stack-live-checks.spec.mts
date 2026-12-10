@@ -23,7 +23,7 @@ const BLOCK = `
       database:
         service: db
         port: db
-        urlEnv: PRIMARY_DB_URL
+        urlEnv: CORE_DB_URL
         appRole: app_be
         password: {member: db, key: OWNER_PASSWORD}
         adminPassword: {member: db, key: ADMIN_PASSWORD}
@@ -44,12 +44,12 @@ const NOW = Date.parse('2026-11-09T12:00:00.000Z');
 function app(t: { after: (fn: () => void) => void }, { block = BLOCK, migrations = MIGRATIONS }: { block?: string; migrations?: string[] } = {}): { root: string; state: string } {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-live-checks-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'demo' }));
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] } }, databases: { core: { schema: 'public', apps: ['api'] } } }));
   fs.mkdirSync(path.join(root, '.starcistacks', 'dev', 'infra', 'compose'), { recursive: true });
   fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'infra', 'compose', 'compose.yaml'), 'services:\n  db:\n    image: postgres\n');
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nenvironments:\n  dev:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:${block}\n`);
-  fs.mkdirSync(path.join(root, 'db', 'migrations'), { recursive: true });
-  for (const name of migrations) fs.writeFileSync(path.join(root, 'db', 'migrations', name), 'select 1;\n');
+  fs.mkdirSync(path.join(root, 'db', 'migrations', 'core'), { recursive: true });
+  for (const name of migrations) fs.writeFileSync(path.join(root, 'db', 'migrations', 'core', name), 'select 1;\n');
   return { root, state: path.join(root, '.state') };
 }
 
@@ -64,7 +64,7 @@ function context(root: string, state: string, { up = true, applied = [] as strin
     const script = args.join(' ');
     if (script.includes('POSTGRES_USER')) return ok('postgres\napp\n');
     if (script.includes('to_regclass')) return ok(JSON.stringify([{ present: applied !== null }]));
-    if (script.includes('schema_migrations order by')) return ok(JSON.stringify((applied ?? []).map((version) => ({ version }))));
+    if (script.includes('starci_migrations."core" order by')) return ok(JSON.stringify((applied ?? []).map((version) => ({ version }))));
     return ok();
   }) as unknown as Spawn;
   return { calls, ctx: stackContext({ cwd: root, env: { STARCI_LOCAL_ROOT: state }, spawn, platform: 'linux', now: () => NOW }) };
@@ -80,7 +80,7 @@ test('migration files the dev database has not applied are an error naming the f
   assert.match(pending[0]?.message ?? '', /20261112002400_chat-message-agent-message\.sql/);
   assert.doesNotMatch(pending[0]?.message ?? '', /20261110000000_init\.sql/);
   assert.match(pending[0]?.message ?? '', /starci app stack up --env dev --execute/);
-  assert.equal(pending[0]?.path, 'db/migrations/20261112002400_chat-message-agent-message.sql');
+  assert.equal(pending[0]?.path, 'db/migrations/core/20261112002400_chat-message-agent-message.sql');
 });
 
 test('a database with every file applied is clean; an empty one has every file pending', async (t) => {
@@ -165,8 +165,8 @@ test('a missing api log is not judged, and an unreadable migration folder is a w
   const clean = await liveStateFindings({ ctx, repoRoot: root });
   assert.deepEqual(clean.findings, []);
   assert.ok(clean.lines.some((text) => /dead-letter-repeat not judged, no api log/.test(text)));
-  fs.rmSync(path.join(root, 'db', 'migrations'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'db', 'migrations'), 'not a folder');
+  fs.rmSync(path.join(root, 'db', 'migrations', 'core'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'db', 'migrations', 'core'), 'not a folder');
   const broken = await liveStateFindings({ ctx, repoRoot: root });
   assert.equal(broken.findings[0]?.code, PENDING_MIGRATIONS);
   assert.equal(broken.findings[0]?.level, 'warning');

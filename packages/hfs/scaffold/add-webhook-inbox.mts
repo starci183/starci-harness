@@ -1,3 +1,5 @@
+import { databaseOf, entitiesListOf } from "./migrations-dir.mjs";
+import type { DatabaseScope } from "../runtime/scripts/hfs/databases.mjs";
 import { nextMigrationStamp } from "./migration-stamp.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -173,21 +175,22 @@ const eventFiles = (root: string, provider: string, values: Readonly<Record<stri
   return { planned, patches };
 };
 
-/** The entity list (BE-PERSISTENCE-3), where the provider inbox's `<provider>InboxEntities` is spread once. */
-const PRIMARY_ENTITIES_FILE = ["be", "src", "modules", "platform", "database", "entities.ts"];
-const PRIMARY_ENTITIES = /(export const PRIMARY_ENTITIES[^=]*=\s*\[)([\s\S]*?)(\])/;
+/** The entity file (BE-PERSISTENCE-3), where the provider inbox's `<provider>InboxEntities` is spread once into the `<NAME>_ENTITIES` of its database. */
+const ENTITIES_FILE = ["be", "src", "modules", "platform", "database", "entities.ts"];
 
-/** entities.ts with the receipt entity list imported from the provider inbox barrel and spread into PRIMARY_ENTITIES. */
-const primaryEntitiesPatch = (root: string, provider: string, list: string): Patch => {
-  const file = path.join(root, ...PRIMARY_ENTITIES_FILE);
-  const relative = PRIMARY_ENTITIES_FILE.join("/");
+/** entities.ts with the receipt entity list imported from the provider inbox barrel and spread into the entity list of `database`. */
+const entitiesPatch = (root: string, provider: string, list: string, database: DatabaseScope): Patch => {
+  const file = path.join(root, ...ENTITIES_FILE);
+  const relative = ENTITIES_FILE.join("/");
+  const registry = entitiesListOf(database);
+  const ENTITIES = new RegExp(String.raw`(export const ${registry}[^=]*=\s*\[)([\s\S]*?)(\])`);
   if (!fs.existsSync(file))
-    throw new ScaffoldError("HFS_ADD_INBOX_DATABASE", `add webhook names ${list} in PRIMARY_ENTITIES of ${relative}, which is missing`);
+    throw new ScaffoldError("HFS_ADD_INBOX_DATABASE", `add webhook names ${list} in ${registry} of ${relative}, which is missing`);
   const text = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
-  if (!PRIMARY_ENTITIES.test(text))
-    throw new ScaffoldError("HFS_ADD_INBOX_DATABASE", `add webhook names ${list} in PRIMARY_ENTITIES of ${relative}, which declares no PRIMARY_ENTITIES array`);
+  if (!ENTITIES.test(text))
+    throw new ScaffoldError("HFS_ADD_INBOX_DATABASE", `add webhook names ${list} in ${registry} of ${relative}, which declares no ${registry} array`);
   if (new RegExp(String.raw`\.\.\.${list}\b`).test(text)) return { file, text };
-  const withList = text.replace(PRIMARY_ENTITIES, (_all: string, head: string, items: string, tail: string) =>
+  const withList = text.replace(ENTITIES, (_all: string, head: string, items: string, tail: string) =>
     `${head}${[...items.split(",").map((item) => item.trim()).filter(Boolean), `...${list}`].join(", ")}${tail}`);
   const lines = withList.split("\n");
   const lastImport = lines.reduce((at, line, index) => (line.startsWith("import ") ? index : at), -1);
@@ -209,6 +212,7 @@ export function addWebhookInbox({
   noun,
   provider,
   values,
+  database: requested,
   now = Date.now,
 }: {
   root: string;
@@ -216,13 +220,16 @@ export function addWebhookInbox({
   noun: string;
   provider: string;
   values: InboxValues;
+  /** The database the inbox table lands in; the only one hfs.json `databases` declares when none is named. */
+  database?: string | undefined;
   now?: () => number;
 }): string[] {
   if (noun !== "webhook") return [];
   validateProcessingOwner({ root, service: values.service!, serviceModule: values.serviceModule!, provider }); // a webhook always carries its processing service
   const Provider = pascalOf(provider);
   const table = `${snakeOf(provider)}_inbox`;
-  const migrationsDir = path.join(root, "db", "migrations");
+  const database = databaseOf(root, requested);
+  const migrationsDir = path.join(root, database.migrationsDir);
   const migrations = fs.existsSync(migrationsDir)
     ? fs.readdirSync(migrationsDir).filter((file) => MIGRATION.test(file)).sort(byCodeUnit)
     : [];
@@ -240,13 +247,17 @@ export function addWebhookInbox({
     Provider,
     providerCamel: camelOf(provider),
     providerUpper: upperOf(provider),
+    database: database.name,
+    databaseUpper: database.prefix,
+    schema: database.schema,
+    entitiesList: entitiesListOf(database),
     table,
   };
   const base = `be/src/modules/domain/${provider}-inbox`;
   const events = eventFiles(root, provider, renderValues);
   const planned: PlannedFile[] = [
     {
-      relative: `db/migrations/${stamp}_${suffix}`,
+      relative: `${database.migrationsDir}/${stamp}_${suffix}`,
       text: template("migration.sql.tpl", renderValues),
     },
     { relative: `${base}/index.ts`, text: template("index.ts.tpl", renderValues) },
@@ -309,7 +320,7 @@ export function addWebhookInbox({
     );
   const patches = [
     ...databasePatches(root),
-    primaryEntitiesPatch(root, provider, `${renderValues.providerCamel}InboxEntities`),
+    entitiesPatch(root, provider, `${renderValues.providerCamel}InboxEntities`, database),
     ...events.patches,
     eventPatternPatch(root),
   ];

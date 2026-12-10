@@ -34,6 +34,8 @@ const SPEC = at("src/modules/domain/order/order.consumer.spec.ts")
 const HANDLER = at("src/features/api/shop/application/open.handler.ts")
 /** The decorators file of the `platform/clock` owner, at its owner root. */
 const DECORATORS = at("src/modules/platform/clock/probe.decorators.ts")
+/** The decorators file of the platform database capability, where the one keyed injector lives. */
+const DATABASE_DECORATORS = at("src/modules/platform/database/database.decorators.ts")
 /** A decorators-named file one folder below the owner root. */
 const NESTED = at("src/modules/platform/clock/sub/probe.decorators.ts")
 
@@ -80,7 +82,7 @@ test("injector-only: raw injection lives only in <owner>.decorators.ts", () => {
                 // an unresolved name of the reserved set is raw
                 { filename: SERVICE, code: `export class S { constructor(@Inject(TOKEN) private readonly x: string) {} }`, errors: [{ messageId: "rawDecorator" }] },
                 // a spec file has no exemption
-                { filename: SPEC, code: `import { InjectEntityManager } from "@nestjs/typeorm"\nimport type { EntityManager } from "typeorm"\nexport class S { constructor(@InjectEntityManager("primary") private readonly em: EntityManager) {} }`, errors: [{ messageId: "rawDecorator" }] },
+                { filename: SPEC, code: `import { InjectEntityManager } from "@nestjs/typeorm"\nimport type { EntityManager } from "typeorm"\nexport class S { constructor(@InjectEntityManager("core") private readonly em: EntityManager) {} }`, errors: [{ messageId: "rawDecorator" }] },
                 { filename: SERVICE, code: `import { InjectQueue } from "@nestjs/bull"\nimport type { Queue } from "@nestjs/bull"\nexport class S { constructor(@InjectQueue("mail") private readonly queue: Queue) {} }`, errors: [{ messageId: "rawDecorator" }] },
                 // any third-party function whose name starts with Inject
                 { filename: SERVICE, code: `import { InjectS3, S3 } from "nestjs-s3"\nexport class S { constructor(@InjectS3("k") private readonly s3: S3) {} }`, errors: [{ messageId: "rawDecorator" }] },
@@ -125,6 +127,16 @@ test("injector-shape: zero-arg, typed, built with injector<T>, documented, over 
         return injector<Clock>(CLOCK)
     }`,
                 },
+                // the one keyed injector: InjectEntityManagerOf(name) of the platform database capability
+                {
+                    filename: DATABASE_DECORATORS,
+                    code: `import { injector } from "@modules/platform/composition"
+    import type { TypedParameterDecorator } from "@modules/platform/composition"
+    import type { EntityManager } from "typeorm"
+    declare const entityManagerToken: (name: string) => symbol
+    /** Injects the shared EntityManager of the named database. Parameter type: EntityManager. */
+    export const InjectEntityManagerOf = (name: string): TypedParameterDecorator<EntityManager> => injector<EntityManager>(entityManagerToken(name))`,
+                },
                 // a module provider that is a class, and one that is a unique symbol token
                 { filename: SERVICE, code: `import { OrderService } from "@modules/domain/order"\nconst T: unique symbol = Symbol("order.thing")\nexport const providers = [{ provide: OrderService, useClass: OrderService }, { provide: T, useValue: 1 }]` },
                 // a file that is not a decorators file may declare a helper that merely starts with inject
@@ -138,6 +150,15 @@ test("injector-shape: zero-arg, typed, built with injector<T>, documented, over 
     const KEYED: unique symbol = Symbol("platform.clock")
     /** Injects the Clock port. Parameter type: Clock. */
     export const InjectS3 = (key: string): TypedParameterDecorator<Clock> => injector<Clock>(KEYED)`,
+                    errors: [{ messageId: "params" }],
+                },
+                // the keyed injector is the database capability's alone: the same shape elsewhere is a keyed injector
+                {
+                    filename: DECORATORS,
+                    code: `${SHAPE_HEAD}
+    const KEYED: unique symbol = Symbol("platform.clock")
+    /** Injects the Clock port. Parameter type: Clock. */
+    export const InjectEntityManagerOf = (name: string): TypedParameterDecorator<Clock> => injector<Clock>(KEYED)`,
                     errors: [{ messageId: "params" }],
                 },
                 // name not PascalCase after Inject
@@ -387,12 +408,11 @@ test("no-string-token: a token is a class or a unique symbol", () => {
     export const providers = [{ provide: GUARD, useClass: Object }]` },
                 { filename: SERVICE, code: `import * as core from "@nestjs/core"
     export const providers = [{ provide: core.APP_GUARD, useClass: Object }]` },
-                // a connection name constant is fine
-                { filename: SERVICE, code: `import { getEntityManagerToken } from "@nestjs/typeorm"\nconst PRIMARY_CONNECTION = "primary"\nexport const token = getEntityManagerToken(PRIMARY_CONNECTION)` },
-                // the literal lives in the connection file
-                { filename: at("src/modules/platform/database/primary.connection.ts"), code: `import { getEntityManagerToken } from "@nestjs/typeorm"\nexport const PRIMARY_TOKEN = getEntityManagerToken("primary")` },
-                // an entity manager token built from the connection constant, passed to injector
-                { filename: DECORATORS, code: `import { injector } from "@modules/platform/composition"\nimport { getEntityManagerToken } from "@nestjs/typeorm"\nimport type { EntityManager } from "typeorm"\nconst PRIMARY_CONNECTION = "primary"\nexport const build = () => injector<EntityManager>(getEntityManagerToken(PRIMARY_CONNECTION))` },
+                // an entity manager token built per database name, passed to injector
+                { filename: DECORATORS, code: `import { injector } from "@modules/platform/composition"
+import type { EntityManager } from "typeorm"
+const entityManagerToken = (name: string): symbol => Symbol(name)
+export const build = (name: string) => injector<EntityManager>(entityManagerToken(name))` },
                 { filename: DECORATORS, code: `import { injector } from "@modules/platform/composition"\nimport type { Clock } from "@modules/platform/clock"\nimport { CLOCK } from "@modules/platform/clock"\nexport const build = () => injector<Clock>(CLOCK)` },
             ],
             invalid: [
@@ -407,8 +427,6 @@ test("no-string-token: a token is a class or a unique symbol", () => {
                 { filename: SERVICE, code: `export const providers = [{ provide: "X", useValue: 1 }]`, errors: [{ messageId: "string" }] },
                 { filename: SERVICE, code: `export const providers = [{ provide: \`X\`, useValue: 1 }]`, errors: [{ messageId: "string" }] },
                 { filename: DECORATORS, code: `import { injector } from "@modules/platform/composition"\nimport type { Clock } from "@modules/platform/clock"\nexport const build = () => injector<Clock>("clock")`, errors: [{ messageId: "string" }] },
-                { filename: SERVICE, code: `import { getEntityManagerToken } from "@nestjs/typeorm"\nexport const token = getEntityManagerToken("primary")`, errors: [{ messageId: "connection" }] },
-                { filename: SERVICE, code: `import { getEntityManagerToken as token } from "@nestjs/typeorm"\nexport const t = token(\`primary\`)`, errors: [{ messageId: "connection" }] },
             ],
         })
     })

@@ -10,7 +10,7 @@ import { checkDatabase } from '../runtime/scripts/hfs/rules/database.mjs';
 import { withoutGitLocalEnv } from '../runtime/scripts/lib/git.mjs';
 import { byCodeUnit } from '../runtime/scripts/lib/list.mjs';
 
-const MIGRATIONS = 'db/migrations';
+const MIGRATIONS = 'db/migrations/core';
 const MIGRATION = `${MIGRATIONS}/20260101120000_adversarial.sql`;
 const made: string[] = [];
 
@@ -25,6 +25,7 @@ function repo(contents: Record<string, string>, supabase?: unknown) {
     hfs: 3,
     kind: 'app',
     project: 'adversarial',
+    databases: { core: { schema: 'public', apps: ['api'] } },
     ...(supabase === undefined ? {} : { supabase }),
     sides: { be: { apps: [] }, fe: { apps: [] } },
   };
@@ -249,7 +250,8 @@ const migrationCases: [string, string, string[]][] = [
   ['valid leap-day UTC timestamp', `${MIGRATIONS}/20240229010203_leap.sql`, []],
   ['invalid leap-day UTC timestamp', `${MIGRATIONS}/20230229010203_bad-leap.sql`, ['DB_MIGRATION_SHAPE']],
   ['uppercase extension is not a valid migration name', `${MIGRATIONS}/20260101120000_upper.SQL`, ['DB_MIGRATION_SHAPE']],
-  ['nested migration path is not a migration name', `${MIGRATIONS}/nested/20260101120000_nested.sql`, ['DB_MIGRATION_SHAPE']],
+  // The folder a migration sits in is the tree rule's (R454, rules/databases.mts); this rule judges the leaf name only.
+  ['nested migration path with no stamp is not a migration name', `${MIGRATIONS}/nested/not-a-migration.sql`, ['DB_MIGRATION_SHAPE']],
 ];
 
 for (const [name, file, codes] of migrationCases) {

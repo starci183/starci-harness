@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectPrimaryEntityManager, requireOwnedEntity } from "@modules/platform/database"
+import { InjectEntityManagerOf, requireOwnedEntity } from "@modules/platform/database"
 import { {{Name}}Error, {{Name}}ErrorCode } from "./errors/{{name}}.error"
 import { {{Singular}}Entity } from "./persistence/entities/{{name}}.entity"
 
@@ -19,9 +19,9 @@ const createdRow = (row: {{Singular}}Entity): {{Name}}Result => {
 }
 
 @Injectable()
-/** The {{name}} rows reached only through the {{Singular}}Entity on the shared primary EntityManager. */
+/** The {{name}} rows reached only through the {{Singular}}Entity on the shared `{{database}}` EntityManager. */
 export class {{Name}}Service {
-    constructor(@InjectPrimaryEntityManager() private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("{{database}}") private readonly entityManager: EntityManager) {}
 
     /** Answers one row owned by the authenticated principal; absent and denied rows share one typed not-found result. */
     {{nameCamel}}(principalId: string, id: string): Promise<{{Name}}Result> {

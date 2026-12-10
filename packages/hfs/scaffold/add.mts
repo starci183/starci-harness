@@ -11,7 +11,7 @@
 //   starci app add reactor payment-status --event payment-settled --from payment --service PaymentStatusService=@modules/domain/order
 //   starci app add queue receipt                          modules/queues/receipt: the typed producer
 //   starci app add projection order-summary --connection order
-//   starci app add connection <name>                     refused: an app keeps its one primary connection
+//   starci app add connection <name>                     refused: databases are named in hfs.json `databases`
 //   starci app add block handoff-block --shapes prepared,sent,returned   a front-end unit in the shape-slot pattern (add-fe-unit.mts)
 //   starci app add page handoffs | overlay invite-member --kind modal | layout settings   a route page, overlay or segment layout
 //                                                         (add-fe-page.mts, add-fe-overlay.mts, add-fe-layout.mts)
@@ -21,6 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ScaffoldError, pascalOf } from './service.mjs';
+import { databaseOf } from './migrations-dir.mjs';
 import { addTable, graphqlPlatformFiles } from './add-table.mjs';
 import { addModuleImport, compositionCode, readComposeGroup, writeComposeGroup } from './add-compose.mjs';
 import { addApp } from './add-app.mjs';
@@ -46,6 +47,7 @@ import { registerDomainService, registerPackageExports } from './package-exports
 export interface AddOptions {
   readonly fe?: boolean | undefined;
   readonly app?: string | undefined;
+  readonly database?: string | undefined;
   readonly isolation?: string | undefined;
   readonly envPrefix?: string | undefined;
   readonly shapes?: string | readonly string[] | false | undefined;
@@ -108,11 +110,11 @@ const FE_OWNERS: Readonly<Record<string, (input: { repoRoot: string, name: strin
  */
 export function addKind({ repoRoot, noun, name, options = {}, now = Date.now }: { repoRoot: string, noun: string, name: string, options?: AddOptions, now?: () => number }): AddResult {
   if (noun === 'table') {
-    const result = addTable({ root: repoRoot, name, fe: options.fe === true, now });
+    const result = addTable({ root: repoRoot, name, fe: options.fe === true, ...(typeof options.database === 'string' ? { database: options.database } : {}), now });
     return { ...result, registered: { patterns: [], kinds: [] } };
   }
   if (noun === 'connection') {
-    throw new ScaffoldRefusal('add connection', `add connection ${name}: an app declares its one primary connection at scaffold and stays on it`);
+    throw new ScaffoldRefusal('add connection', `add connection ${name}: an app names every database it connects to in hfs.json \`databases\`, not through a verb`);
   }
   if (noun === 'app') {
     const result = addApp({ root: repoRoot, name });
@@ -144,7 +146,7 @@ type AddContext = ReturnType<typeof readAddContext> & ReturnType<typeof planKind
 /** The ruleParams entry of one add noun, with the registration it carries: the module it wires into and the trigger kind it adds. */
 type KindSpec = AddKindSpec & { readonly wire?: { readonly file: string, readonly symbol: string, readonly import: string }; readonly trigger?: string };
 
-function writeKind({ repoRoot, noun, name, now, manifest, repo, spec: declared, declarationFile, values, forms, beRoot, patterns, planned }: AddContext): AddResult {
+function writeKind({ repoRoot, noun, name, options, now, manifest, repo, spec: declared, declarationFile, values, forms, beRoot, patterns, planned }: AddContext): AddResult {
   const spec: KindSpec = declared;
   if (noun === 'api' || noun === 'webhook') preflightFeatureComposition({ repoRoot, repo, noun, name });
   const liteQueue = planQueue({ repoRoot, repo, noun, patterns, now });
@@ -156,7 +158,7 @@ function writeKind({ repoRoot, noun, name, now, manifest, repo, spec: declared, 
   }
   registerFeatureExports({ repoRoot, repo, noun, values, patterns });
   if (spec.wire) wire({ beRoot, wire: spec.wire, forms, noun, name });
-  const inboxCreated = addWebhookInbox({ root: repoRoot, repo, noun, provider: name, values, now });
+  const inboxCreated = addWebhookInbox({ root: repoRoot, repo, noun, provider: name, values, ...(typeof options.database === 'string' ? { database: options.database } : {}), now });
   const queueBacking = [...(liteQueue ? liteQueue.apply() : []), ...(fullQueue ? fullQueue.apply() : [])];
   const queuesCli = liteQueue && noun === 'job' ? ensureQueuesCli(repoRoot) : [];
   const platformCreated = noun === 'api' || noun === 'webhook' ? wireFeature({ repoRoot, repo, noun, name, inbox: false }) : [];
@@ -264,7 +266,7 @@ function ensureGraphqlPlatform(repoRoot: string): string[] {
 }
 
 /** The typed area members of one transport, including transactional handoff capabilities; a rest app's api door is its HTTP module. */
-function transportComposition(noun: string, name: string, inbox: boolean, rest: boolean): ComposeEntry[] {
+function transportComposition(noun: string, name: string, inbox: boolean, rest: boolean, database: string): ComposeEntry[] {
   const entries: ComposeEntry[] = [];
   if (noun === 'api' && rest) {
     const symbol = `${pascalOf(name)}HttpModule`;
@@ -278,12 +280,12 @@ function transportComposition(noun: string, name: string, inbox: boolean, rest: 
       const symbol = `${pascalOf(name)}HttpModule`;
       entries.push({ importLine: `import { ${symbol} } from "@features/webhooks/${name}"`, entry: symbol });
     }
-    // A full app's delivery inbox (add-inbox-full.mts) is registered once, over the primary connection that holds its claims table.
+    // A full app's delivery inbox (add-inbox-full.mts) is registered once, over the connection of the database that holds its claims table.
     if (inbox) {
       entries.push({
         importLine: 'import { InboxModule } from "@modules/platform/inbox"',
-        entry: 'InboxModule.register({ isGlobal: true, connection: PRIMARY_ENTITY_MANAGER })',
-        extraImports: ['import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"'],
+        entry: `InboxModule.register({ isGlobal: true, connection: entityManagerToken("${database}") })`,
+        extraImports: ['import { entityManagerToken } from "@modules/platform/database"'],
       });
     }
     {
@@ -318,7 +320,7 @@ function wireFeature({ repoRoot, repo, noun, name, inbox = false }: { repoRoot: 
   const entries = groups.get(area)!; // set above
   const rest = apiContract(repo) === 'rest';
   if (noun === 'api' && !rest) created.push(...ensureGraphqlPlatform(repoRoot));
-  entries.push(...transportComposition(noun, name, inbox, rest));
+  entries.push(...transportComposition(noun, name, inbox, rest, inbox ? databaseOf(repoRoot).name : ''));
   for (const [group, members] of groups) {
     const symbol = `${group}Modules`;
     const argument = group === 'domain' ? 'verifyAccessToken' : '';

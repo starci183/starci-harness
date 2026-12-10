@@ -27,14 +27,14 @@ Why: one reader makes every dependency on the environment visible and fails boot
 export interface ApiOptions {
     /** The HTTP listener. */
     readonly server: ReturnType<typeof parseServerConfig>
-    /** The least-privilege connection to the primary database. */
-    readonly database: ReturnType<typeof parsePrimaryDatabaseConfig>
+    /** The least-privilege connection to the `core` database. */
+    readonly database: ReturnType<typeof parseDatabaseConfig>
 }
 
 /** Parses every capability's options; a missing key stops boot naming the key. */
 export const readApiEnv = (env: EnvSource): ApiOptions => ({
     server: parseServerConfig(env),
-    database: parsePrimaryDatabaseConfig(env),
+    database: parseDatabaseConfig(env, "core"),
 })
 ```
 

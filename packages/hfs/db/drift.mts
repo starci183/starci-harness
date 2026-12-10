@@ -23,13 +23,13 @@ import { firstLine, tool } from '../stack/context.mjs';
 import { ENTITY_LIST, hasEntityList } from './entity-list.mjs';
 import { DB_DOCKERFILE, DB_IMAGE_CONTEXT } from './image.mjs';
 import { BOOTSTRAP_FILE } from '../runtime/scripts/hfs/rules/database-constants.mjs';
+import { chooseDatabase, databasesOf, type DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
 import type { EngineOwned } from '../runtime/scripts/hfs/engine-owned.mjs';
 import { engineOwnedOk } from '../runtime/scripts/hfs/engine-owned.mjs';
 
 export { BOOTSTRAP_FILE };
 
 export const DRIFT_CODE = 'BE_ENTITY_SCHEMA_DRIFT';
-export const MIGRATIONS_DIR = 'db/migrations';
 const NEEDS_DATABASE = 'DB_DRIFT_NEEDS_DATABASE';
 const KEY = /^[A-Z][A-Z0-9_]*$/u;
 const MIGRATION = /^\d{14}_[a-z0-9][a-z0-9_-]*\.sql$/u;
@@ -184,11 +184,27 @@ export interface EngineCatalog {
 const PUBLIC_RELATIONS_SQL = `select count(*)::int as "count" from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
 where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm', 'f')`;
 
-/** The SQL files the scratch database receives, in order: db/bootstrap.sql when present, then the active migrations by stamp. */
+/** The databases hfs.json declares (an app that declares none is refused: there is no default database). */
+function declaredIn(root: string): DatabaseScope[] {
+  let declaration: unknown = null;
+  try { declaration = JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')); } catch { declaration = null; }
+  const declared = databasesOf(declaration);
+  const problem = chooseDatabase(declared).problem;
+  if (declared.length === 0 && problem) throw refusal(problem.code, problem.message);
+  return declared;
+}
+
+/**
+ * The SQL files the scratch database receives, in order: db/bootstrap.sql when present, then the active migrations of each declared database (its own chain
+ * by stamp, db/migrations/<name>/, databases in declaration order). Every database's chain is replayed, each in its own schema, so the entities of every one
+ * are checked against the schema its migrations build.
+ */
 export function migrationFiles(root: string): string[] {
-  const dir = path.join(root, MIGRATIONS_DIR);
-  if (!fs.existsSync(dir)) throw refusal('DB_DRIFT_NO_MIGRATIONS', `${MIGRATIONS_DIR}/ is missing: the migrations are the schema the entities are checked against`);
-  const migrations = fs.readdirSync(dir).filter((name) => MIGRATION.test(name)).sort().map((name) => `${MIGRATIONS_DIR}/${name}`);
+  const migrations = declaredIn(root).flatMap((database) => {
+    const dir = path.join(root, database.migrationsDir);
+    if (!fs.existsSync(dir)) throw refusal('DB_DRIFT_NO_MIGRATIONS', `${database.migrationsDir}/ is missing: the migrations are the schema the entities of ${database.name} are checked against`);
+    return fs.readdirSync(dir).filter((name) => MIGRATION.test(name)).sort().map((name) => `${database.migrationsDir}/${name}`);
+  });
   return [...(fs.existsSync(path.join(root, BOOTSTRAP_FILE)) ? [BOOTSTRAP_FILE] : []), ...migrations];
 }
 
@@ -260,8 +276,11 @@ export async function migratedSchema(ctx: VerbContext, appRoot: string, { urlEnv
       const { rows: [{ count }] } = await client.query(PUBLIC_RELATIONS_SQL);
       if (count > 0) throw refusal('DB_DRIFT_TARGET_NOT_EMPTY', `the database ${urlEnv} names already holds ${count} relation(s) in public; drift migrates an empty scratch database itself`);
     }
+    const schemaOf = new Map(declaredIn(root).map((database) => [database.migrationsDir, database.schema]));
     for (const file of files) {
-      try { await client.query(fs.readFileSync(path.join(root, file), 'utf8')); }
+      // A migration is replayed inside the schema of its own database, as the migrate runner applies it.
+      const schema = schemaOf.get(path.posix.dirname(file)) ?? 'public';
+      try { await client.query(`set search_path to "${schema}", public`); await client.query(fs.readFileSync(path.join(root, file), 'utf8')); }
       catch (error) { throw failure('DB_DRIFT_MIGRATION_FAILED', `${file} does not apply to an empty database: ${scrub(firstLine((error as Error).message))}`); }
     }
     const { rows } = await client.query(SCHEMA_SQL);

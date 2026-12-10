@@ -19,7 +19,7 @@ const BLOCK = `
       database:
         service: db
         port: db
-        urlEnv: PRIMARY_DB_URL
+        urlEnv: CORE_DB_URL
         appRole: app_be
         password: {member: db, key: OWNER_PASSWORD}
         adminPassword: {member: db, key: ADMIN_PASSWORD}
@@ -45,7 +45,7 @@ function app(t: { after: (fn: () => void) => void }, { sealed = true, runtime = 
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-stack-local-'));
   // the host's state and local folders sit beside the app (host() below): they go with it
   t.after(() => { for (const folder of [root, `${root}-local`, `${root}-state`]) fs.rmSync(folder, { recursive: true, force: true }); });
-  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'demo' }));
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'demo', databases: { core: { schema: 'public', apps: ['api'] } } }));
   fs.writeFileSync(path.join(root, '.nvmrc'), '22\n');
   fs.mkdirSync(path.join(root, '.starcistacks', 'dev', 'infra', 'compose'), { recursive: true });
   fs.mkdirSync(path.join(root, '.starcistacks', 'dev', 'secrets'), { recursive: true });
@@ -265,7 +265,7 @@ test('up applies the seed levels after the migrations, in the database container
   assert.deepEqual(JSON.parse(String(loaded?.input)).documents, [{ path: 'data/modules.json', document: { id: 'sales' } }]);
   assert.equal(loaded?.env?.PORT, '3001', 'the app command gets the api process environment, its ports expanded');
   assert.ok(loaded?.env?.JWT_KEY_FILE, 'and its custody files as *_FILE pointers');
-  assert.ok(Object.keys(loaded?.env ?? {}).some((key) => key.startsWith('PRIMARY_DB_URL')), 'and the database URL the api reads');
+  assert.ok(Object.keys(loaded?.env ?? {}).some((key) => key.startsWith('CORE_DB_URL')), 'and the database URL the api reads');
   assert.equal(JSON.stringify(h.out).includes('value-of-JWT_KEY'), false, 'no opened value reaches the output');
   const dry = host(root);
   assert.equal(await run(root, ['up', '--env', 'dev'], dry), 0);
@@ -444,7 +444,7 @@ test('up with a declared baseline starts the database service alone, adopts it, 
   const withBaseline = (): string => {
     const root = app(t);
     const file = path.join(root, '.starcistacks', 'application-stacks.yaml');
-    fs.writeFileSync(file, `${fs.readFileSync(file, 'utf8').replace(/\s*$/u, '\n')}database:\n  baseline: baseline\n`);
+    fs.writeFileSync(file, `${fs.readFileSync(file, 'utf8').replace(/\s*$/u, '\n')}database:\n  databases:\n    core: {baseline: baseline}\n`);
     return root;
   };
   const root = withBaseline();
@@ -505,7 +505,7 @@ test('a service declared after: migrate starts once the database is migrated and
 });
 
 test('after is judged: migrate only, and never on the database service', () => {
-  const judged = (services: unknown[]): string => normalizeLocal({ ports: { db: 54322 }, services, database: { service: 'db', port: 'db', urlEnv: 'PRIMARY_DB_URL', password: { member: 'db', key: 'OWNER_PASSWORD' }, adminPassword: { member: 'db', key: 'ADMIN_PASSWORD' } } }, { project: 'demo', env: 'dev' }).problems.map((item) => `${item.at}: ${item.message}`).join('\n');
+  const judged = (services: unknown[]): string => normalizeLocal({ ports: { db: 54322 }, services, database: { service: 'db', port: 'db', urlEnv: 'CORE_DB_URL', password: { member: 'db', key: 'OWNER_PASSWORD' }, adminPassword: { member: 'db', key: 'ADMIN_PASSWORD' } } }, { project: 'demo', env: 'dev' }).problems.map((item) => `${item.at}: ${item.message}`).join('\n');
   assert.match(judged([{ name: 'db', wait: 'healthy' }, { name: 'cdc', wait: 'healthy', after: 'ready' }]), /services\[1\]\.after: must be migrate/u);
   assert.match(judged([{ name: 'db', wait: 'healthy', after: 'migrate' }]), /database\.service: must start before the migrations/u);
   assert.doesNotMatch(judged([{ name: 'db', wait: 'healthy' }, { name: 'cdc', wait: 'healthy', after: 'migrate' }]), /after|database\.service/u);

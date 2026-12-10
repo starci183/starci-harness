@@ -1,5 +1,6 @@
 import { Test } from "@nestjs/testing"
 import { mock } from "@starci/jest-preset"
+import { entityManagerToken } from "@modules/platform/database"
 import { LOGGER } from "@modules/platform/logging"
 import type { Logger } from "@modules/platform/logging"
 import { QUEUE_WORKER_REGISTRY } from "@modules/platform/queue"
@@ -13,7 +14,7 @@ import type { JobsOptions } from "./jobs.options"
 import type { FlowAlerts, JobClaims } from "./jobs.port"
 import { JobRunnerService } from "./job-runner.service"
 
-const options: JobsOptions = { connection: "primary", workerId: "w-1", leaseMs: 60000, build: "b-2" }
+const options: JobsOptions = { connection: entityManagerToken("core"), workerId: "w-1", leaseMs: 60000, build: "b-2" }
 const delivery: QueueDelivery = { correlationId: "request-1", id: "k-1", queue: "mail", payload: { id: "m-1" }, attempt: 1 }
 const job: ClaimedJob = { correlationId: "request-1", jobId: "j-1", kind: "mail", fencingToken: 2, currentStep: null, payload: { id: "m-1" } }
 const transient = (): Error => Object.assign(new Error("provider down"), { code: "ECONNRESET" })

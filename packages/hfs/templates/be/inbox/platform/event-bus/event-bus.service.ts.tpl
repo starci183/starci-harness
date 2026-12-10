@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { isCorrelationId } from "@modules/platform/logging"
-import { callDbFunction, InjectPrimaryEntityManager } from "@modules/platform/database"
+import { callDbFunction, InjectEntityManagerOf } from "@modules/platform/database"
 import { EventBusError, EventBusErrorCode } from "./errors/event-bus.error"
 import type { BaseEvent, DeadLetter, EventEnvelope } from "./event-bus.contracts"
 import type { EventBus } from "./event-bus.port"
@@ -20,7 +20,7 @@ interface RequeueRow {
 @Injectable()
 /** Sends a typed event once to its pgmq topic inside the publisher's transaction; no outbox and no relay stand between them. */
 export class EventBusService implements EventBus {
-    constructor(@InjectPrimaryEntityManager() private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
 
     /** The send commits or rolls back with the change; pgmq copies it into every consumer queue bound to the event's name. */
     async publish(event: BaseEvent, tx: EntityManager, correlationId: string): Promise<void> {

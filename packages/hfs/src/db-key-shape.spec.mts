@@ -17,7 +17,7 @@ import { tableSingular } from '../runtime/scripts/hfs/rules/database-keys.mjs';
 import { withLandedMigrationsKnown } from '../runtime/scripts/hfs/rules/database-landed.mjs';
 import { withoutGitLocalEnv } from '../runtime/scripts/lib/git.mjs';
 
-const FILE = 'db/migrations/20260101120000_orders.sql';
+const FILE = 'db/migrations/core/20260101120000_orders.sql';
 const KEY_CODES = new Set(['DB_PRIMARY_KEY_SHAPE', 'DB_FOREIGN_KEY_NAME', 'DB_FOREIGN_KEY_INDEX']);
 const RLS = (table: string) => `alter table public.${table} enable row level security;\nalter table public.${table} force row level security;\n`;
 const CUSTOMERS = `create table public.customers (id uuid primary key default gen_random_uuid());\n${RLS('customers')}`;
@@ -26,13 +26,13 @@ function appAt(t: TestContext, edition: string, sql: string, db: Record<string, 
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-keys-'));
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
   fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify({
-    hfs: 3, kind: 'app', project: 'proof', edition, db,
+    hfs: 3, kind: 'app', project: 'proof', edition, db, databases: { core: { schema: 'public', apps: ['api'] } },
     sides: {
-      be: { apps: [{ name: 'api', kind: 'api' }], connections: [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'api', isolation: 'schema', provider: 'postgres' }] },
+      be: { apps: [{ name: 'api', kind: 'api' }], connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'api', isolation: 'schema', provider: 'postgres' }] },
       fe: { apps: [{ name: 'web', kind: 'next' }] },
     },
   }));
-  fs.mkdirSync(path.join(repoRoot, 'db/migrations'), { recursive: true });
+  fs.mkdirSync(path.join(repoRoot, 'db/migrations/core'), { recursive: true });
   fs.writeFileSync(path.join(repoRoot, FILE), sql);
   return repoRoot;
 }
@@ -102,21 +102,21 @@ test('the key shape of a migration already on the base is the backlog: reported 
   const findings = (await checkDatabase({ repoRoot, files: [FILE] })).filter((finding) => KEY_CODES.has(finding.code));
   assert.deepEqual(withLandedMigrationsKnown(findings, { repoRoot }).map(({ code, level }) => [code, level]), [['DB_PRIMARY_KEY_SHAPE', 'info']]);
   run('checkout', '-q', '-b', 'feature');
-  const next = 'db/migrations/20260102120000_lines.sql';
+  const next = 'db/migrations/core/20260102120000_lines.sql';
   fs.writeFileSync(path.join(repoRoot, next), `create table public.lines (code text primary key);\n${RLS('lines')}`);
   const fresh = (await checkDatabase({ repoRoot, files: [FILE, next] })).filter((finding) => KEY_CODES.has(finding.code));
   assert.deepEqual(withLandedMigrationsKnown(fresh, { repoRoot }).map(({ path: file, level }) => [file, level]), [[FILE, 'info'], [next, 'error']]);
 });
 
 test('the skeleton baseline, with its sync-managed identity module, passes the key shape rules it is judged by', async (t) => {
-  const template = fs.readFileSync(new URL('../templates/app/skeleton/db/migrations/__timestamp___baseline.sql', import.meta.url), 'utf8');
+  const template = fs.readFileSync(new URL('../templates/app/skeleton/db/migrations/core/__timestamp___baseline.sql', import.meta.url), 'utf8');
   const sql = template.split('\n').filter((line) => !line.trimStart().startsWith('{{>')).join('\n');
   assert.deepEqual((await keyFindings(t, 'lite', sql)).map(({ code, table, column }) => [code, table, column]), []);
 });
 
 test('the key shape is the one the whole ordered set leaves: an old-shape baseline that a later migration reshapes is no finding, and without it is one', async (t) => {
-  const BASELINE = 'db/migrations/20260101000000_baseline.sql';
-  const CONVERGE = 'db/migrations/20260102000000_converge-key-shape.sql';
+  const BASELINE = 'db/migrations/core/20260101000000_baseline.sql';
+  const CONVERGE = 'db/migrations/core/20260102000000_converge-key-shape.sql';
   const OLD_SHAPE = `create table public.user_roles (user_id text not null, role text not null, constraint user_roles_pkey primary key (user_id, role));\n${RLS('user_roles')}`;
   const REPLACED = `alter table public.user_roles add column id uuid not null default gen_random_uuid();
 alter table public.user_roles drop constraint user_roles_pkey;
@@ -133,6 +133,6 @@ alter table public.user_roles add constraint user_roles_natural_key unique (user
   assert.deepEqual(alone.map((finding) => finding.code), ['DB_PRIMARY_KEY_SHAPE']);
   assert.match(String(alone[0]?.message), /primary key is \(user_id, role\)/u);
   const half = await judged({ [BASELINE]: OLD_SHAPE, [CONVERGE]: REPLACED.split('\n').slice(0, 2).join('\n') + '\n' });
-  assert.match(String(half[0]?.message), /it declares no primary key after every migration, last changed by db\/migrations\/20260102000000_converge-key-shape.sql:2/u, 'a key that stays wrong cites the last migration that changed it');
+  assert.match(String(half[0]?.message), /it declares no primary key after every migration, last changed by db\/migrations\/core\/20260102000000_converge-key-shape.sql:2/u, 'a key that stays wrong cites the last migration that changed it');
   assert.deepEqual((await judged({ [BASELINE]: OLD_SHAPE, [CONVERGE]: 'drop table public.user_roles;\n' })).map((finding) => finding.code), [], 'a table the set drops is judged no more');
 });

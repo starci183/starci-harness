@@ -108,7 +108,7 @@ const SEED_INTEGRATION = 'src/modules/integrations/seed/**/*.ts';
 const assertConnectRetry = (module: string) => {
   assert.match(module, /^const CONNECT_RETRY = \{ retryAttempts: 10, retryDelay: 3000 \} as const$/mu);
   const registrations = module.split('TypeOrmModule.forRoot(').slice(1);
-  assert.ok(registrations.length > 0 && registrations.every((call) => /^\{[^}]*\.\.\.CONNECT_RETRY,/u.test(call)), 'every connection takes the retry window');
+  assert.ok(registrations.length > 0 && registrations.every((call) => /^\{[^]*?\.\.\.CONNECT_RETRY,\s*\}\)/u.test(call)), 'every connection takes the retry window');
   assert.doesNotMatch(module, /retryAttempts: (?!10\b)\d+/u);
 };
 

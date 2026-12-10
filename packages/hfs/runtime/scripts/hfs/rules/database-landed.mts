@@ -42,7 +42,7 @@ function landedSources(repoRoot: string, file: string, sha: string, git: Parsed)
   const text = declaredBaselineText(baselineResetOf(readJson(repoRoot, 'hfs.json')?.db), file, readText(repoRoot, file));
   if (text === null) return [];
   return baselineSegments(text).filter((segment) => {
-    const migration = segmentMigration(segment);
+    const migration = segmentMigration(segment, file.slice(0, file.lastIndexOf('/')));
     return migration !== null && sameText(segment.text, committedText(git, repoRoot, sha, migration));
   });
 }

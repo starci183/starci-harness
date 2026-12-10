@@ -21,45 +21,41 @@ const databaseFiles = {
     [`${DATABASE}/database.module.ts`]: "import { Module } from '@nestjs/common';\n@Module({})\nexport class DatabaseModule {\n  static register(options: { connections: { name: string }[] }) { return { module: DatabaseModule, ...options }; }\n}\n",
     [`${DATABASE}/manager.ts`]: "export declare class EntityManager { transaction<T>(run: (manager: EntityManager) => Promise<T>): Promise<T>; save(entity: unknown): Promise<void> }\n",
 }
-const connectionFiles = (name: string, prefix: string) => ({
-    [`${DATABASE}/${name}.connection.ts`]: `export const ${prefix}_CONNECTION = "${name}";\n`,
-    [`${DATABASE}/${name}.decorators.ts`]: `import { getEntityManagerToken } from '@nestjs/typeorm';\nimport { ${prefix}_CONNECTION } from './${name}.connection';\ndeclare function injector(token: unknown): unknown;\nexport const Inject${pascal(name)}EntityManager = () => injector(getEntityManagerToken(${prefix}_CONNECTION));\n`,
-    [`${DATABASE}/${name}.config.ts`]: `export const ${name}Config = () => ({ host: process.env.${prefix}_HOST, port: process.env.${prefix}_PORT, name: process.env.${prefix}_NAME });\n`,
-})
+/** The one injector and the one config of the platform database capability; every declared database is reached through them. */
+const injectorFiles = {
+    [`${DATABASE}/database.decorators.ts`]: "export const entityManagerToken = (name: string): string => name;\nexport const InjectEntityManagerOf = (name: string): PropertyDecorator & ParameterDecorator => () => { void name; };\n",
+    [`${DATABASE}/database.config.ts`]: "export const parseDatabaseConfig = () => ({ url: process.env.IDENTITY_DB_URL, schema: process.env.IDENTITY_DB_SCHEMA, order: process.env.ORDER_DB_URL, billing: process.env.BILLING_DB_URL });\n",
+}
 const entity = (klass: string, table: string) => `import { Column, Entity, PrimaryColumn } from 'typeorm';\n@Entity("${table}")\nexport class ${klass} {\n  @PrimaryColumn({ name: 'id', type: 'uuid' }) id!: string;\n}\n`
 const migration = (klass: string, sqlText: string) => `import { MigrationInterface, QueryRunner } from 'typeorm';\nexport class ${klass} implements MigrationInterface {\n  name = "${klass}";\n  async up(queryRunner: QueryRunner): Promise<void> { await queryRunner.query(\`${sqlText}\`); }\n  async down(queryRunner: QueryRunner): Promise<void> { await queryRunner.query('SELECT 1'); }\n}\n`
-/** A capability with one entity, its migration and the arrays of persistence/connection.ts, exported from its index. */
-const capability = (tier: string, name: string, table: string, extraIndex = "", migrationSql = "SELECT 1") => {
+/** A capability with one entity and its `<c>Entities` list in persistence/entities/index.ts, exported from its index. */
+const capability = (tier: string, name: string, table: string, extraIndex = "") => {
     const root = `src/modules/${tier}/${name}`
     const camel = name.replace(/-(.)/g, (_, c) => c.toUpperCase())
     const klass = `${pascal(camel)}Entity`
-    const migrationClass = `Create${pascal(camel)}1790000000000`
     return {
-        [`${root}/index.ts`]: `export { ${camel}Entities, ${camel}Migrations } from './persistence/connection';\n${extraIndex}`,
-        [`${root}/persistence/connection.ts`]: `import { ${klass} } from './entities/${name}.entity';\nimport { ${migrationClass} } from './migrations/1790000000000-create-${name}';\nexport const ${camel}Entities = [${klass}];\nexport const ${camel}Migrations = [${migrationClass}];\n`,
+        [`${root}/index.ts`]: `export { ${camel}Entities } from './persistence/entities';\n${extraIndex}`,
+        [`${root}/persistence/entities/index.ts`]: `import { ${klass} } from './${name}.entity';\nexport const ${camel}Entities = [${klass}];\n`,
         [`${root}/persistence/entities/${name}.entity.ts`]: entity(klass, table),
-        [`${root}/persistence/migrations/1790000000000-create-${name}.ts`]: migration(migrationClass, migrationSql),
     }
 }
 const IDENTITY_INDEX = "export class IdentityService { lookup(): string { return 'user'; } }\n"
 const BILLING_INDEX = "export class BillingService { charge(): string { return 'record'; } }\n"
 const CART_INDEX = "export class CartService { total(): number { return 1; } }\n"
-/** The imports an entry needs: the connection constant and the arrays of every capability it lists. */
+/** The imports an entry needs: the entity lists of every capability it names. */
 const IMPORTS = {
-    IDENTITY_CONNECTION: "import { IDENTITY_CONNECTION } from '../../../src/modules/platform/database/identity.connection';\nimport { identityEntities, identityMigrations } from '../../../src/modules/domain/identity';\n",
-    ORDER_CONNECTION: "import { ORDER_CONNECTION } from '../../../src/modules/platform/database/order.connection';\nimport { orderEntities, orderMigrations } from '../../../src/modules/domain/order';\nimport { cartEntities, cartMigrations } from '../../../src/modules/domain/cart';\n",
-    BILLING_CONNECTION: "import { BILLING_CONNECTION } from '../../../src/modules/platform/database/billing.connection';\nimport { billingEntities, billingMigrations } from '../../../src/modules/domain/billing';\n",
+    identityEntities: "import { identityEntities } from '../../../src/modules/domain/identity';\n",
+    orderEntities: "import { orderEntities } from '../../../src/modules/domain/order';\nimport { cartEntities } from '../../../src/modules/domain/cart';\n",
+    billingEntities: "import { billingEntities } from '../../../src/modules/domain/billing';\n",
 }
 const registration = (entry: readonly string[]) => `import { Module } from '@nestjs/common';\nimport { DatabaseModule } from '../../../src/modules/platform/database';\n${Object.entries(IMPORTS).filter(([name]) => entry.some((text: string) => text.includes(name))).map(([, text]) => text).join("")}@Module({ imports: [DatabaseModule.register({ connections: [${entry.join(", ")}] })] })\nexport class AppModule {}\n`
-const IDENTITY_ENTRY = "{ name: IDENTITY_CONNECTION, entities: identityEntities, migrations: identityMigrations }"
-const ORDER_ENTRY = "{ name: ORDER_CONNECTION, entities: [...orderEntities, ...cartEntities], migrations: [...orderMigrations, ...cartMigrations] }"
-const BILLING_ENTRY = "{ name: BILLING_CONNECTION, entities: billingEntities, migrations: billingMigrations }"
+const IDENTITY_ENTRY = "{ name: 'identity', entities: identityEntities }"
+const ORDER_ENTRY = "{ name: 'order', entities: [...orderEntities, ...cartEntities] }"
+const BILLING_ENTRY = "{ name: 'billing', entities: billingEntities }"
 
 const BASE: Readonly<Record<string, string>> = {
     ...databaseFiles,
-    ...connectionFiles("identity", "IDENTITY"),
-    ...connectionFiles("order", "ORDER"),
-    ...connectionFiles("billing", "BILLING"),
+    ...injectorFiles,
     ...capability("domain", "identity", "users", IDENTITY_INDEX),
     ...capability("domain", "order", "orders"),
     ...capability("domain", "cart", "carts", CART_INDEX),
@@ -76,7 +72,7 @@ const CONNECTIONS = [
 ]
 const APPS = [{ name: "identity", kind: "api" }, { name: "order", kind: "api" }, { name: "billing", kind: "api" }, { name: "cli", kind: "cli" }]
 const repo = (t: TestContext, files: Readonly<Record<string, string>> = {}, options: { readonly connections?: SideDeclaration["connections"]; readonly apps?: readonly { readonly name: string; readonly kind: string }[]; readonly rootFiles?: Readonly<Record<string, string>> } = {}) => {
-    const f = projectFixture({ files: { ...BASE, ...files }, ...(options.rootFiles ? { rootFiles: options.rootFiles } : {}), declaration: { connections: options.connections ?? CONNECTIONS }, apps: options.apps ?? APPS })
+    const f = projectFixture({ files: { ...BASE, ...files }, ...(options.rootFiles ? { rootFiles: options.rootFiles } : {}), declaration: { connections: options.connections ?? CONNECTIONS, databases: Object.fromEntries((options.connections ?? CONNECTIONS).map((connection) => [connection.name, { schema: connection.name, apps: [connection.owner ?? connection.name] }])) }, apps: options.apps ?? APPS })
     t.after(f.cleanup)
     return f
 }
@@ -100,8 +96,8 @@ test("context-owner: an app composes only the contexts it owns, the cli app comp
     f.tester.run("context-owner", ruleNamed(rules, "context-owner"), {
         valid: ok(f, files, ["apps/identity/src/app.module.ts", "apps/billing/src/app.module.ts"]),
         invalid: [...bad(f, files, [
-            ["apps/order/src/app.module.ts", ["import { billingEntities", /App order imports src\/modules\/domain\/billing, a capability of context billing owned by app billing/], ["@Module", /App order composes connection billing, the context owned by app billing/]],
-            ["apps/cli/src/app.module.ts", ["import { Module }", /cli app cli does not compose connection billing/]],
+            ["apps/order/src/app.module.ts", ["import { billingEntities", /App order imports src\/modules\/domain\/billing, a capability of context billing of billing/], ["@Module", /App order composes database billing, the context of billing/]],
+            ["apps/cli/src/app.module.ts", ["import { Module }", /cli app cli does not compose database billing/]],
         ])],
     })
 })
@@ -115,8 +111,8 @@ test("context-owner: an app imports no capability of a context it does not own",
     f.tester.run("context-owner", ruleNamed(rules, "context-owner"), {
         valid: ok(f, files, ["apps/identity/src/app.module.ts", "apps/cli/src/app.module.ts"]),
         invalid: [...bad(f, files, [
-            ["apps/order/src/app.module.ts", ["import { IdentityService }", /App order imports src\/modules\/domain\/identity, a capability of context identity owned by app identity/]],
-            ["apps/billing/src/app.module.ts", ["import { cartEntities as carts }", /App billing imports src\/modules\/domain\/cart, a capability of context order owned by app order/]],
+            ["apps/order/src/app.module.ts", ["import { IdentityService }", /App order imports src\/modules\/domain\/identity, a capability of context identity of identity/]],
+            ["apps/billing/src/app.module.ts", ["import { cartEntities as carts }", /App billing imports src\/modules\/domain\/cart, a capability of context order of order/]],
         ])],
     })
 })
@@ -168,7 +164,7 @@ test("context-coupling: a migration foreign key never references a table of anot
 
 // BE_CONTEXT_TRANSACTION ----------------------------------------------------------------------------------------------------
 const MANAGER = "import type { EntityManager } from '../../platform/database/manager';\n"
-const SERVICE = (body: string) => `import { InjectOrderEntityManager } from '../../platform/database/order.decorators';\nimport { InjectBillingEntityManager } from '../../platform/database/billing.decorators';\nimport { BillingService } from '../billing';\nimport { CartService } from '../cart';\n${MANAGER}export class OrderService {\n  constructor(\n    @InjectOrderEntityManager() private readonly entityManager: EntityManager,\n    @InjectBillingEntityManager() private readonly billingManager: EntityManager,\n    private readonly billing: BillingService,\n    private readonly cart: CartService,\n  ) {}\n${body}}\n`
+const SERVICE = (body: string) => `import { InjectEntityManagerOf } from '../../platform/database/database.decorators';\nimport { BillingService } from '../billing';\nimport { CartService } from '../cart';\n${MANAGER}export class OrderService {\n  constructor(\n    @InjectEntityManagerOf('order') private readonly entityManager: EntityManager,\n    @InjectEntityManagerOf('billing') private readonly billingManager: EntityManager,\n    private readonly billing: BillingService,\n    private readonly cart: CartService,\n  ) {}\n${body}}\n`
 test("context-transaction: a transaction uses one connection and calls no other context", (t) => {
     const files = {
         [`${DOMAIN}/order/clean.service.ts`]: SERVICE("  async place() {\n    const total = this.cart.total();\n    await this.entityManager.transaction(async (manager) => { await manager.save(total); });\n    await this.billingManager.save(this.billing.charge());\n  }\n"),
@@ -190,10 +186,10 @@ test("context-transaction: a transaction uses one connection and calls no other 
 // BE_CONTEXT_PLATFORM_TABLES and the per-connection carve-out of BE_SCHEMA_OWNER ---------------------------------------------
 const BUS_INDEX = "export class EventBus { publish(event: unknown, manager: unknown): void { void event; void manager; } }\n"
 const busFiles = capability("platform", "event-bus", "event_outbox", BUS_INDEX)
-const BUS_ORDER_ENTRY = "{ name: ORDER_CONNECTION, entities: [...orderEntities, ...cartEntities, ...eventBusEntities], migrations: [...orderMigrations, ...cartMigrations, ...eventBusMigrations] }"
-const BUS_BILLING_ENTRY = "{ name: BILLING_CONNECTION, entities: [...billingEntities, ...eventBusEntities], migrations: [...billingMigrations, ...eventBusMigrations] }"
-const withBus = (entry: readonly string[]) => registration(entry).replace("@Module(", "import { eventBusEntities, eventBusMigrations } from '../../../src/modules/platform/event-bus';\n@Module(")
-const PUBLISHER = `import { InjectOrderEntityManager } from '../../platform/database/order.decorators';\nimport { InjectBillingEntityManager } from '../../platform/database/billing.decorators';\nimport { EventBus } from '../../platform/event-bus';\n${MANAGER}export class Publisher {\n  constructor(\n    @InjectOrderEntityManager() private readonly entityManager: EntityManager,\n    @InjectBillingEntityManager() private readonly billingManager: EntityManager,\n    private readonly bus: EventBus,\n  ) {}\n  async publishOrder() { await this.entityManager.transaction(async (manager) => { this.bus.publish('order.placed', manager); }); }\n  async publishBilling() { await this.billingManager.transaction(async (manager) => { this.bus.publish('record.issued', manager); }); }\n}\n`
+const BUS_ORDER_ENTRY = "{ name: 'order', entities: [...orderEntities, ...cartEntities, ...eventBusEntities] }"
+const BUS_BILLING_ENTRY = "{ name: 'billing', entities: [...billingEntities, ...eventBusEntities] }"
+const withBus = (entry: readonly string[]) => registration(entry).replace("@Module(", "import { eventBusEntities } from '../../../src/modules/platform/event-bus';\n@Module(")
+const PUBLISHER = `import { InjectEntityManagerOf } from '../../platform/database/database.decorators';\nimport { EventBus } from '../../platform/event-bus';\n${MANAGER}export class Publisher {\n  constructor(\n    @InjectEntityManagerOf('order') private readonly entityManager: EntityManager,\n    @InjectEntityManagerOf('billing') private readonly billingManager: EntityManager,\n    private readonly bus: EventBus,\n  ) {}\n  async publishOrder() { await this.entityManager.transaction(async (manager) => { this.bus.publish('order.placed', manager); }); }\n  async publishBilling() { await this.billingManager.transaction(async (manager) => { this.bus.publish('record.issued', manager); }); }\n}\n`
 test("context-platform-tables: the event-bus tables exist on every connection that publishes through it", (t) => {
     const missing = {
         ...busFiles,
@@ -220,7 +216,7 @@ test("context-platform-tables: the event-bus tables exist on every connection th
 // BE_SQL_TABLE_OWNER, tightened: a context reads and writes only its own context's tables ------------------------------------
 const SQL_FILE = (statements: readonly (readonly [string, string])[]) => `import { sql } from '../../../platform/database';\n${statements.map(([name, text]) => `export const ${name} = sql\`${text}\`;\n`).join("")}`
 // The one edition reads its tables from db/migrations (SQL authority); a capability owns the table named for it.
-const TABLES = { "db/migrations/20261105000000_tables.sql": ["identity", "order", "cart", "billing"].map((table) => `CREATE TABLE public.${table} (id uuid PRIMARY KEY);`).join("\n") + "\n" }
+const TABLES = { "db/migrations/order/20261105000000_tables.sql": ["identity", "order", "cart", "billing"].map((table) => `CREATE TABLE public.${table} (id uuid PRIMARY KEY);`).join("\n") + "\n" }
 test("sql-owner: a cross-context JOIN or read is refused, a same-context read passes", (t) => {
     const files = {
         [`${DOMAIN}/order/persistence/order.sql.ts`]: SQL_FILE([
@@ -253,6 +249,6 @@ test("context-owner: a registration literal in an app options file counts, an un
     const f = repo(t, files)
     f.tester.run("context-owner", ruleNamed(rules, "context-owner"), {
         valid: [...ok(f, files, ["apps/billing/src/billing.options.ts", "apps/cli/src/app.module.ts"])],
-        invalid: [...bad(f, files, [["apps/order/src/order.options.ts", ["import { billingEntities", /App order imports src\/modules\/domain\/billing/], ["databases = [", /App order composes connection billing, the context owned by app billing/]]])],
+        invalid: [...bad(f, files, [["apps/order/src/order.options.ts", ["import { billingEntities", /App order imports src\/modules\/domain\/billing/], ["databases = [", /App order composes database billing, the context of billing/]]])],
     })
 })

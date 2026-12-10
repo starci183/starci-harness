@@ -497,11 +497,11 @@ const composed = {
 test("a symbol name is declared once across the production source", () => {
     const files = {
         ...composed,
-        "src/modules/domain/x/index.ts": "export { InjectPrimaryEntityManager } from './x.decorators';\nexport { used } from './used';\n",
-        "src/modules/domain/x/x.decorators.ts": "export const InjectPrimaryEntityManager = () => 1;\n",
+        "src/modules/domain/x/index.ts": "export { InjectEntityManagerOf } from './x.decorators';\nexport { used } from './used';\n",
+        "src/modules/domain/x/x.decorators.ts": "export const InjectEntityManagerOf = () => 1;\n",
         "src/modules/domain/x/used.ts": "export const used = 1;\n",
-        "src/modules/domain/y/index.ts": "export { InjectPrimaryEntityManager } from './y.decorators';\n",
-        "src/modules/domain/y/y.decorators.ts": "export const InjectPrimaryEntityManager = () => 2;\n",
+        "src/modules/domain/y/index.ts": "export { InjectEntityManagerOf } from './y.decorators';\n",
+        "src/modules/domain/y/y.decorators.ts": "export const InjectEntityManagerOf = () => 2;\n",
         "src/modules/domain/r/index.ts": "export { used } from '../x';\n",
         "src/modules/domain/z/local.ts": "const used = 2;\nexport default used;\n",
         "src/modules/domain/w/local.ts": "export default 3;\n",
@@ -655,7 +655,7 @@ test("scaffold env templates declare their own fields, while an empty options ex
             "import type { EnvSource, Secret } from '../config';",
             "export interface DatabaseConnectionConfig { readonly name: string; readonly provider: 'postgres'; readonly url: Secret }",
             "export interface DatabaseConnectionOptions extends DatabaseConnectionConfig { readonly schema?: string }",
-            "export declare const parsePrimaryDatabaseConfig: (env: EnvSource) => DatabaseConnectionOptions;",
+            "export declare const parseDatabaseConfig: (env: EnvSource, name: string) => DatabaseConnectionOptions;",
         ].join("\n"),
         "src/modules/platform/http-security/index.ts": [
             "import type { EnvSource } from '../config';",

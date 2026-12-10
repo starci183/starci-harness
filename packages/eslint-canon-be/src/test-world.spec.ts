@@ -26,8 +26,8 @@ test("the law publishes its three rules", () => {
 test("R47: only src/tests/world starts infrastructure, migrates, holds a DataSource or writes process.env", () => {
     assert.doesNotThrow(() => { tester.run("tests-infra-only-in-world", testsInfraOnlyInWorld, {
         valid: [
-            { filename: E2E, code: `${MANAGER}declare const world: { db: { primary: EntityManager } }\nexport const rows = world.db.primary.find(Object)` },
-            { filename: WORLD, code: 'import { PostgreSqlContainer } from "@testcontainers/postgresql"\nimport { DataSource } from "typeorm"\nexport const db = new PostgreSqlContainer("postgres:16")\ndeclare const source: DataSource\nvoid source.runMigrations()\nprocess.env.PRIMARY_DB_HOST = "localhost"' },
+            { filename: E2E, code: `${MANAGER}declare const world: { db: { core: EntityManager } }\nexport const rows = world.db.core.find(Object)` },
+            { filename: WORLD, code: 'import { PostgreSqlContainer } from "@testcontainers/postgresql"\nimport { DataSource } from "typeorm"\nexport const db = new PostgreSqlContainer("postgres:16")\ndeclare const source: DataSource\nvoid source.runMigrations()\nprocess.env.CORE_DB_HOST = "localhost"' },
             { filename: E2E, code: "declare const settings: { synchronize(): void }\nsettings.synchronize()\nexport const port = process.env.PORT" },
         ],
         invalid: [
@@ -37,8 +37,8 @@ test("R47: only src/tests/world starts infrastructure, migrates, holds a DataSou
             { filename: FIXTURE, code: 'import { DataSource } from "typeorm"\nexport type S = DataSource', errors: [{ messageId: "infra" }] },
             { filename: INTEGRATION, code: `${MANAGER}declare const manager: EntityManager\nconst db = manager\nvoid db.synchronize()`, errors: [{ messageId: "call" }] },
             { filename: CONTRACT, code: 'import { PostgreSqlContainer } from "@testcontainers/postgresql"\nexport const db = new PostgreSqlContainer("postgres:16")', errors: [{ messageId: "infra" }, { messageId: "infra" }] },
-            { filename: E2E, code: 'process.env.PRIMARY_DB_HOST = "x"', errors: [{ messageId: "env" }] },
-            { filename: E2E, code: 'delete process.env["PRIMARY_DB_HOST"]', errors: [{ messageId: "env" }] },
+            { filename: E2E, code: 'process.env.CORE_DB_HOST = "x"', errors: [{ messageId: "env" }] },
+            { filename: E2E, code: 'delete process.env["CORE_DB_HOST"]', errors: [{ messageId: "env" }] },
             { filename: E2E, code: 'Object.assign(process.env, { A: "1" })', errors: [{ messageId: "env" }] },
             { filename: E2E, code: `import { orderMigrations } from ${LIST}\nexport const m = orderMigrations`, errors: [{ messageId: "migration" }] },
         ],

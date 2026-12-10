@@ -33,7 +33,7 @@ export const TYPED_ROOT: string = dirname(fileURLToPath(import.meta.url))
 /** The default be side of the fixture app (hfs.json sides.be). */
 export const BE_DECLARATION: SideDeclaration = Object.freeze({
     apps: [{ name: "api", kind: "api" }, { name: "cli", kind: "cli" }],
-    connections: [{ name: "primary", envPrefix: "PRIMARY_DB", owner: "api", isolation: "database" }],
+    connections: [{ name: "core", envPrefix: "CORE_DB", owner: "api", isolation: "database" }],
 })
 
 /** The HFS view of the fixture be side (`declaration` is the be side of the app). */

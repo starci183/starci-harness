@@ -15,7 +15,7 @@ const MAX_READ_BYTES = 1024 * 1024;
 export const MAX_MIGRATION_READ_BYTES = 16 * 1024 * 1024;
 
 /** True for the SQL files of the schema tree: the active migrations, the archive and the bootstrap. */
-const isMigrationSql = (rel: string): boolean => /^db[/\\](?:migrations[/\\](?:archive[/\\])?[^/\\]+|bootstrap)\.sql$/.test(rel);
+const isMigrationSql = (rel: string): boolean => /^db[/\\](?:migrations[/\\](?:[^/\\]+[/\\])?(?:archive[/\\])?[^/\\]+|bootstrap)\.sql$/.test(rel);
 
 /** The read budget of `rel`: the migration budget for the SQL of the schema tree, the generic one for everything else. */
 export const readBudgetOf = (rel: string): number => (isMigrationSql(rel) ? MAX_MIGRATION_READ_BYTES : MAX_READ_BYTES);

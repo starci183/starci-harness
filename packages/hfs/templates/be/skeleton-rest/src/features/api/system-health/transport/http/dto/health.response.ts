@@ -18,7 +18,7 @@ export class LivenessResponse {
     @ApiProperty() readonly uptimeSeconds!: number
 }
 
-/** The readiness report: the required primary database answered in time. */
+/** The readiness report: the required database answered in time. */
 export class ReadinessResponse {
     /** Whether this process can serve requests requiring the database. */
     @ApiProperty({ enum: [true] }) readonly ok!: true

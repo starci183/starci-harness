@@ -48,7 +48,7 @@ test('global options use cwd, upgrade takes no --edition, and an app it cannot g
   fs.writeFileSync(path.join(wanted, 'hfs.json'), declared);
   err = '';
   assert.equal(await main(['upgrade', '--cwd', wanted], { stderr: (text) => { err += text; } }), 2);
-  assert.match(err, /^HFS_SCAFFOLD_TEST_WORLD: the test world migrates the connections of hfs\.json, and it declares none\n$/);
+  assert.match(err, /^HFS_SCAFFOLD_TEST_WORLD: the test world migrates the databases of hfs\.json, and it declares none\n$/);
   assert.equal(fs.readFileSync(path.join(wanted, 'hfs.json'), 'utf8'), declared);
 });
 
@@ -58,9 +58,10 @@ test('upgrade adds the test world an app lacks, never overwrites one, and then r
   const declaration = {
     hfs: 3, kind: 'app', project: 'shop',
     sides: {
-      be: { apps: [{ name: 'core', kind: 'api' }, { name: 'cli', kind: 'cli' }], kinds: ['api', 'cli'], connections: [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'core', isolation: 'database' }] },
+      be: { apps: [{ name: 'core', kind: 'api' }, { name: 'cli', kind: 'cli' }], kinds: ['api', 'cli'], connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'core', isolation: 'database' }] },
       fe: { apps: [{ name: 'landing', kind: 'next' }], reads: ['be/contracts/'] },
     },
+    databases: { core: { schema: 'public', apps: ['core'] } },
   };
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify(declaration));
   const tools = ['@nestjs/testing', '@starci/jest-preset', '@starci/test-world', '@types/jest', 'jest', 'ts-jest'];
@@ -89,13 +90,14 @@ test('upgrade adds the test world an app lacks, never overwrites one, and then r
   assert.match(applied.stdout, /starci app upgrade --execute: 8 steps applied\n$/);
   const config = fs.readFileSync(path.join(root, 'be/src/tests/world/test-world.config.ts'), 'utf8');
   assert.ok(config.includes('import { AppModule as CoreApp } from "../../../apps/core/src/app.module"'));
-  assert.ok(config.includes('postgresql: { connections: [{ name: "primary" }] },'));
+  assert.ok(config.includes('postgresql: { connections: [{ name: "core" }] },'));
   assert.ok(config.includes('core: { module: CoreApp, options: coreOptionsOf, configure: applyCorrelation },'));
   assert.ok(config.includes('import { applyCorrelation } from "@modules/platform/logging"'));
   const options = fs.readFileSync(path.join(root, 'be/src/tests/world/test-apps.options.ts'), 'utf8');
-  assert.ok(options.includes('PRIMARY_DB_URL: w.db.primary.url,'));
+  assert.ok(options.includes('CORE_DB_URL: w.db.core.url,'));
+  assert.ok(options.includes('CORE_DB_SCHEMA: "public",'));
   assert.ok(options.includes('readCoreEnv(environmentOf(w, { PORT: String(w.apps.core.port) }))'));
-  assert.ok(fs.readFileSync(path.join(root, 'be/src/tests/fixtures/persistence/migrations.sql.ts'), 'utf8').includes('SELECT name FROM primary_migrations ORDER BY id LIMIT 500'));
+  assert.ok(fs.readFileSync(path.join(root, 'be/src/tests/fixtures/persistence/migrations.sql.ts'), 'utf8').includes('SELECT name FROM starci_migrations."core" ORDER BY version LIMIT 500'));
   assert.equal(fs.readFileSync(path.join(root, 'package.json'), 'utf8'), manifest);
 
   const again = await run(['upgrade', '--execute']);

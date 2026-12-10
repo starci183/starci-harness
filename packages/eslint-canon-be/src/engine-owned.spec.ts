@@ -37,7 +37,7 @@ const FILES = {
 }
 
 test("R86 lets only the declared engine capability touch engine-owned tables, partitions and views", (t: TestContext) => {
-    const fixture = projectFixture({ edition: "lite", files: FILES, rootFiles: { "db/migrations/20261105000000_engine.sql": MIGRATION }, declaration: { engineOwned } })
+    const fixture = projectFixture({ edition: "lite", files: FILES, rootFiles: { "db/migrations/core/20261105000000_engine.sql": MIGRATION }, declaration: { engineOwned } })
     t.after(fixture.cleanup)
     fixture.tester.run("sql-owner", ruleNamed(rules, "sql-owner"), {
         valid: [source(fixture, ENGINE_SQL), source(fixture, SALES_SQL)],
@@ -50,7 +50,7 @@ test("R86 lets only the declared engine capability touch engine-owned tables, pa
 })
 
 test("R86 without the declaration refuses the engine capability's own writes to records, partitions and views", (t: TestContext) => {
-    const fixture = projectFixture({ edition: "lite", files: FILES, rootFiles: { "db/migrations/20261105000000_engine.sql": MIGRATION } })
+    const fixture = projectFixture({ edition: "lite", files: FILES, rootFiles: { "db/migrations/core/20261105000000_engine.sql": MIGRATION } })
     t.after(fixture.cleanup)
     fixture.tester.run("sql-owner", ruleNamed(rules, "sql-owner"), {
         valid: [source(fixture, SALES_SQL)],
@@ -64,7 +64,7 @@ const liteFiles = (entityTable: string, owner: string) => ({
     [`src/modules/domain/${owner}/index.ts`]: `export { ${owner}Entities } from './persistence/entities/index';\n`,
     [`src/modules/domain/${owner}/persistence/entities/index.ts`]: `import { ThingEntity } from './thing.entity';\nexport const ${owner}Entities = [ThingEntity];\n`,
     [`src/modules/domain/${owner}/persistence/entities/thing.entity.ts`]: `import { Entity, PrimaryColumn } from 'typeorm';\n@Entity('${entityTable}')\nexport class ThingEntity { @PrimaryColumn({ name: 'id', type: 'uuid' }) id!: string }\n`,
-    "src/modules/platform/database/entities.ts": `import { ${owner}Entities } from '../../domain/${owner}';\nexport const PRIMARY_ENTITIES = [...${owner}Entities];\n`,
+    "src/modules/platform/database/entities.ts": `import { ${owner}Entities } from '../../domain/${owner}';\nexport const CORE_ENTITIES = [...${owner}Entities];\n`,
     "src/modules/domain/entity-engine/index.ts": "export const engine = 1;\n",
     "apps/core/src/main.ts": "void 0;\n",
     "apps/cli/src/main.ts": "void 0;\n",
@@ -73,7 +73,7 @@ const liteRepo = (t: TestContext, entityTable: string, owner: string) => {
     const fixture = projectFixture({
         edition: "lite",
         apps: [{ name: "core", kind: "api" }, { name: "cli", kind: "cli" }],
-        declaration: { connections: [{ name: "primary", envPrefix: "PRIMARY", owner: "core", isolation: "database" }], engineOwned },
+        declaration: { connections: [{ name: "core", envPrefix: "CORE", owner: "core", isolation: "database" }], engineOwned },
         files: liteFiles(entityTable, owner),
     })
     t.after(fixture.cleanup)

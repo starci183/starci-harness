@@ -21,10 +21,12 @@ export interface BaselineReset {
   reason: string;
 }
 
-const BASELINE_FILE = /^db\/migrations\/(\d{14})_[a-z0-9][a-z0-9_-]*\.sql$/;
+const BASELINE_FILE = /^db\/migrations\/(?:(?!archive\/)[a-z0-9][a-z0-9-]*\/)?(\d{14})_[a-z0-9][a-z0-9_-]*\.sql$/;
+/** The folder of a migration path: `db/migrations/<database>` (a reset replaces the chain of its baseline's folder only: each database is one chain). */
+const folderOf = (file: string) => file.slice(0, file.lastIndexOf('/'));
 const RULING = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
-/** True for an absent declaration or a well-formed one: {baseline: db/migrations/<ts14>_<name>.sql, the reset's id, date: YYYY-MM-DD, reason}. */
+/** True for an absent declaration or a well-formed one: {baseline: db/migrations/<database>/<ts14>_<name>.sql, the reset's id, date: YYYY-MM-DD, reason}. */
 export const baselineResetOk = (value: unknown): boolean => {
   if (value === undefined) return true;
   if (!isPlainObject(value)) return false;
@@ -74,9 +76,9 @@ export function baselineResetFindings({ migrations, read, reset, baseFiles }: { 
   if (!resetPending(reset, baseFiles)) return findings;
   const stamp = BASELINE_FILE.exec(reset.baseline)?.[1] ?? '';
   const onBase = new Set(baseFiles);
-  for (const file of migrations.filter((entry) => entry !== reset.baseline)) {
+  for (const file of migrations.filter((entry) => entry !== reset.baseline && folderOf(entry) === folderOf(reset.baseline))) {
     if (onBase.has(file)) findings.push(found(DB_MIGRATION_SHAPE, file, `${file} is on the base branch but stays beside the declared baseline ${reset.baseline}; the reset replaces the whole older chain, so delete it`));
-    else if ((/^db\/migrations\/(\d{14})_/.exec(file)?.[1] ?? '') <= stamp) findings.push(found(DB_MIGRATION_SHAPE, file, `${file} is stamped at or before the declared baseline ${reset.baseline}; a migration after a reset sorts after the baseline`));
+    else if ((/^db\/migrations\/(?:[^/]+\/)?(\d{14})_/.exec(file)?.[1] ?? '') <= stamp) findings.push(found(DB_MIGRATION_SHAPE, file, `${file} is stamped at or before the declared baseline ${reset.baseline}; a migration after a reset sorts after the baseline`));
   }
   return findings;
 }
@@ -84,8 +86,8 @@ export function baselineResetFindings({ migrations, read, reset, baseFiles }: { 
 /** A source line of a reset baseline: `-- starci:baseline-source <ts14>_<name>.sql`, the migration the text after it reproduces. */
 const SOURCE_MARKER = /^\s*--\s*starci:baseline-source\s+(\S+)\s*$/;
 const SOURCE_NAME = /^(\d{14})_[a-z0-9][a-z0-9_-]*\.sql$/;
-/** A migration of the chain a reset replaces: a top-level `db/migrations/<name>.sql` (the archive is retired, not a source). */
-const CHAIN_FILE = /^db\/migrations\/[^/]+\.sql$/;
+/** A migration of the chain a reset replaces: a file directly in the baseline's database folder (the archive is retired, not a source). */
+const chainFile = (reset: BaselineReset, file: string) => file.endsWith('.sql') && folderOf(file) === folderOf(reset.baseline);
 
 /** One stretch of a reset baseline: the migration name it reproduces (null before the first source line), its source line, first and last line (1-based) and text. */
 export interface BaselineSegment { source: string | null; marker: number; first: number; last: number; text: string }
@@ -106,8 +108,8 @@ export function baselineSegments(text: string): BaselineSegment[] {
   return segments;
 }
 
-/** The migration path a segment stands for: `db/migrations/<source>` for a well-formed source line, else null. */
-export const segmentMigration = (segment: BaselineSegment): string | null => (segment.source !== null && SOURCE_NAME.test(segment.source) ? `${MIGRATIONS_DIR}/${segment.source}` : null);
+/** The migration path a segment stands for: `<folder>/<source>` (the baseline's database folder) for a well-formed source line, else null. */
+export const segmentMigration = (segment: BaselineSegment, folder: string = MIGRATIONS_DIR): string | null => (segment.source !== null && SOURCE_NAME.test(segment.source) ? `${folder}/${segment.source}` : null);
 
 /** The text of a file when it is the declared baseline carrying its ruling marker, else null. */
 export const declaredBaselineText = (reset: BaselineReset | null, file: string, text: string | null): string | null => (reset !== null && file === reset.baseline && text !== null && resetMarkers(text).includes(reset.ruling) ? text : null);
@@ -124,7 +126,7 @@ export function resetSourceFindings({ reset, text, chain }: { reset: BaselineRes
   let previous = '';
   for (const segment of baselineSegments(text).filter((entry) => entry.source !== null)) {
     const at = { line: segment.marker };
-    const migration = segmentMigration(segment);
+    const migration = segmentMigration(segment, folderOf(reset.baseline));
     if (migration === null || (SOURCE_NAME.exec(segment.source!)?.[1] ?? '') >= stamp) {
       findings.push(found(DB_BASELINE_SHAPE, reset.baseline, `${reset.baseline}:${segment.marker} names the source ${segment.source}; a source line names a migration <ts14>_<name>.sql stamped before the baseline`, at));
       continue;
@@ -143,7 +145,7 @@ export function resetSourceFindings({ reset, text, chain }: { reset: BaselineRes
 }
 
 /** The active chain of the base a pending reset must reproduce, from the base's file list. */
-export const resetChainFiles = (baseFiles: readonly string[]): string[] => baseFiles.filter((file) => CHAIN_FILE.test(file));
+export const resetChainFiles = (reset: BaselineReset, baseFiles: readonly string[]): string[] => baseFiles.filter((file) => chainFile(reset, file));
 
 /** One migration as the destructive rules judge it: `file` the path its findings name, `name` the migration it stands for, its text and the line offset of that text in `file`. */
 export interface MigrationUnit { file: string; name: string; text: string; offset: number }
@@ -159,6 +161,6 @@ export function migrationUnits(repoRoot: string, migrations: readonly string[], 
     if (text === null) return [];
     const baseline = declaredBaselineText(reset, file, text);
     if (baseline === null) return [{ file, name: file, text, offset: 0 }];
-    return baselineSegments(baseline).map((segment) => ({ file, name: segmentMigration(segment) ?? file, text: segment.text, offset: segment.first - 1 }));
+    return baselineSegments(baseline).map((segment) => ({ file, name: segmentMigration(segment, folderOf(reset?.baseline ?? file)) ?? file, text: segment.text, offset: segment.first - 1 }));
   });
 }

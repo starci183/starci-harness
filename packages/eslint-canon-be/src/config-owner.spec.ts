@@ -27,7 +27,7 @@ const ENV = at("apps/api/src/api.env.ts")
 const OPTIONS = at("apps/api/src/api.options.ts")
 const GROUP = at("apps/api/src/compose/platform.ts")
 /** The lite edition's one connection, on a managed provider (a declared field the fixture's connection type does not name). */
-const PRIMARY_CONNECTION = { name: "primary", envPrefix: "PRIMARY_DB", owner: "api", isolation: "schema", provider: "postgres" }
+const CORE_CONNECTION = { name: "core", envPrefix: "CORE_DB", owner: "api", isolation: "schema", provider: "postgres" }
 
 // proves: BE_CONFIG_OWNER
 for (const edition of ['lite'] as const) {
@@ -35,7 +35,7 @@ for (const edition of ['lite'] as const) {
         const hfs = edition === "lite" ? hfsFromDeclaration({
             ...appDeclaration("be", {
                 ...BE_DECLARATION,
-                connections: [PRIMARY_CONNECTION],
+                connections: [CORE_CONNECTION],
             }),
             edition,
         }, TYPED_ROOT) : fixtureHfs()

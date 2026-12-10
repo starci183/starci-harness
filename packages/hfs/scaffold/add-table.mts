@@ -1,3 +1,5 @@
+import { databaseOf, entitiesListOf } from "./migrations-dir.mjs";
+import type { DatabaseScope } from "../runtime/scripts/hfs/databases.mjs";
 import { nextMigrationStamp } from "./migration-stamp.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -32,16 +34,10 @@ interface DeclaredApp {
   readonly kind: string;
 }
 
-/** The back-end connection a table lands on. */
-interface TableConnection {
-  readonly provider?: string;
-  readonly owner?: string;
-}
-
 /** The part of the app declaration the table verb reads. */
 interface TableRepo {
   readonly sides?: {
-    readonly be?: { readonly apps: readonly DeclaredApp[]; readonly connections?: readonly TableConnection[] };
+    readonly be?: { readonly apps: readonly DeclaredApp[] };
     readonly fe?: { readonly apps?: readonly DeclaredApp[] };
   };
 }
@@ -54,6 +50,11 @@ type TableValues = {
   Name: string;
   nameCamel: string;
   upper: string;
+  /** The database the table lands in (hfs.json `databases`): its name, its UPPER_SNAKE prefix, its schema and its `<NAME>_ENTITIES` list. */
+  database: string;
+  databaseUpper: string;
+  schema: string;
+  entitiesList: string;
   singular: string;
   Singular: string;
   singularCamel: string;
@@ -71,7 +72,7 @@ interface TableContext {
   readonly feature: string;
   readonly table: string;
   readonly repo: TableRepo;
-  readonly connection: TableConnection;
+  readonly database: DatabaseScope;
 }
 
 const NAME = /^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$/;
@@ -255,7 +256,7 @@ function wireKinds(text: string, relative: string, { kinds, specifier }: { kinds
   return `${lines.join("\n").trimEnd()}\n`;
 }
 
-/** Plans the domain and API area groups of the connection owner, keeping registrations out of app.module.ts. */
+/** Plans the domain and API area groups of the database owner, keeping registrations out of app.module.ts. */
 function tableComposition({ root, repo, owner, feature, fe, ownerRelative }: { root: string, repo: TableRepo, owner: DeclaredApp, feature: string, fe: boolean, ownerRelative: string }): ComposePatch[] {
   const domain = { importLine: `import { ${pascalOf(feature)}Module } from "@modules/domain/${feature}"`, entry: `${pascalOf(feature)}Module.register({ isGlobal: true })` };
   const groups: Array<[string, Array<{ importLine: string, entry: string }>]> = [['domain', [domain]]];
@@ -392,7 +393,7 @@ const withExport = (text: string, line: string) => {
  * Adds one db table migration and its domain capability; with `fe`, the table's api feature over GraphQL (the GraphQL
  * server capability on first use) and, in every product Next app, its operation files and SWR hooks.
  */
-function tableContext({ root, name }: { root: string, name: string }): TableContext {
+function tableContext({ root, name, database }: { root: string, name: string, database?: string | undefined }): TableContext {
   const requestedName = String(name);
   if (!NAME.test(requestedName))
     throw new ScaffoldError(
@@ -403,19 +404,12 @@ function tableContext({ root, name }: { root: string, name: string }): TableCont
   const table = snakeOf(requestedName);
   const manifest = loadSlotManifest();
   const repo = readRepoDeclaration(manifest, root);
-  const connection = repo.sides?.be?.connections?.find((candidate: TableConnection) => candidate.provider === "postgres");
-  if (!connection) {
-    throw new ScaffoldError(
-      "HFS_ADD_TABLE_PROVIDER",
-      "add table needs a back-end connection whose provider is postgres",
-    );
-  }
-
-  return { root, name, requestedName, feature, table, repo, connection };
+  // The database is named in hfs.json `databases`: the only one by default, `--database <name>` among several (R454).
+  return { root, name, requestedName, feature, table, repo, database: databaseOf(root, database) };
 }
 
-function nextMigration({ root, feature, requestedName, now }: { root: string, feature: string, requestedName: string, now: () => number }): string {
-  const migrationsDir = path.join(root, "db", "migrations");
+function nextMigration({ root, feature, requestedName, database, now }: { root: string, feature: string, requestedName: string, database: DatabaseScope, now: () => number }): string {
+  const migrationsDir = path.join(root, database.migrationsDir);
   const migrations = fs.existsSync(migrationsDir)
     ? fs
         .readdirSync(migrationsDir)
@@ -433,7 +427,7 @@ function nextMigration({ root, feature, requestedName, now }: { root: string, fe
   return stamp;
 }
 
-function tableValues({ feature, table }: { feature: string, table: string }): TableValues {
+function tableValues({ feature, table, database }: { feature: string, table: string, database: DatabaseScope }): TableValues {
   const singular = singularOf(feature);
   const values: TableValues = {
     name: feature,
@@ -442,6 +436,10 @@ function tableValues({ feature, table }: { feature: string, table: string }): Ta
     Name: pascalOf(feature),
     nameCamel: camelOf(feature),
     upper: table.toUpperCase(),
+    database: database.name,
+    databaseUpper: database.prefix,
+    schema: database.schema,
+    entitiesList: entitiesListOf(database),
     singular,
     Singular: pascalOf(singular),
     singularCamel: camelOf(singular),
@@ -460,12 +458,12 @@ function productApps(repo: TableRepo, fe: boolean): DeclaredApp[] {
   return apps;
 }
 
-function tableFiles({ root, feature, stamp, values, fe, apps }: { root: string, feature: string, stamp: string, values: TableValues, fe: boolean, apps: readonly DeclaredApp[] }): FileBody[] {
+function tableFiles({ root, database, feature, stamp, values, fe, apps }: { root: string, database: DatabaseScope, feature: string, stamp: string, values: TableValues, fe: boolean, apps: readonly DeclaredApp[] }): FileBody[] {
   const api = fe ? ".api" : "";
   const domain = `be/src/modules/domain/${feature}`;
   const planned: FileBody[] = [
     {
-      relative: `db/migrations/${stamp}_${feature}.sql`,
+      relative: `${database.migrationsDir}/${stamp}_${feature}.sql`,
       body: template("be/table/migration.sql.tpl", values),
     },
     { relative: `${domain}/index.ts`, body: template("be/table/index.ts.tpl", values) },
@@ -489,7 +487,7 @@ function tableFiles({ root, feature, stamp, values, fe, apps }: { root: string, 
   return planned;
 }
 
-function tableOwner({ root, repo, connection, name, requestedName, planned }: { root: string, repo: TableRepo, connection: TableConnection, name: string, requestedName: string, planned: readonly FileBody[] }): { owner: DeclaredApp, ownerRelative: string } {
+function tableOwner({ root, repo, database, name, requestedName, planned }: { root: string, repo: TableRepo, database: DatabaseScope, name: string, requestedName: string, planned: readonly FileBody[] }): { owner: DeclaredApp, ownerRelative: string } {
   const clash = planned
     .filter((file) => fs.existsSync(at(root, file.relative)))
     .map((file) => file.relative);
@@ -498,9 +496,10 @@ function tableOwner({ root, repo, connection, name, requestedName, planned }: { 
       "HFS_ADD_EXISTS",
       `table ${requestedName} already exists: ${clash.join(", ")}`,
     );
-  const owner = repo.sides!.be!.apps.find((app) => app.name === connection.owner && app.kind === "api");
+  // The owner is the first api app that connects to the database (hfs.json `databases.<name>.apps`).
+  const owner = database.apps.map((app) => repo.sides!.be!.apps.find((candidate) => candidate.name === app && candidate.kind === "api")).find((app) => app !== undefined);
   if (!owner)
-    throw new ScaffoldError("HFS_ADD_NO_API_OWNER", `add table needs the database connection owner ${connection.owner} to be a declared api app`);
+    throw new ScaffoldError("HFS_ADD_NO_API_OWNER", `add table needs an api app among the apps of the ${database.name} database (${database.apps.join(", ")}) to own the table`);
   const ownerRelative = `be/apps/${owner.name}/src/app.module.ts`;
   if (!fs.existsSync(at(root, ownerRelative)))
     throw new ScaffoldError("HFS_ADD_WIRE_MISSING", `add table registers ${name} in ${ownerRelative}, which does not exist`);
@@ -568,18 +567,19 @@ function wireTableFrontends({ root, feature, values, apps, edit }: { root: strin
       }
 }
 
-/** The entity list: platform/database/entities.ts names the capability's `<c>Entities` in PRIMARY_ENTITIES (BE-PERSISTENCE-3). */
-const PRIMARY_ENTITIES_FILE = "be/src/modules/platform/database/entities.ts";
-const PRIMARY_ENTITIES = /(export const PRIMARY_ENTITIES[^=]*=\s*\[)([\s\S]*?)(\])/;
+/** The entity lists: platform/database/entities.ts names the capability's `<c>Entities` in the `<NAME>_ENTITIES` of its database (BE-PERSISTENCE-3). */
+const ENTITIES_FILE = "be/src/modules/platform/database/entities.ts";
 
-/** `text` of entities.ts with `<c>Entities` imported from the capability barrel and spread into PRIMARY_ENTITIES, once. */
-function withPrimaryEntities(text: string, { feature, nameCamel }: { feature: string, nameCamel: string }): string {
+/** `text` of entities.ts with `<c>Entities` imported from the capability barrel and spread into the entity list of `database`, once. */
+function withEntities(text: string, { feature, nameCamel, database }: { feature: string, nameCamel: string, database: DatabaseScope }): string {
   const list = `${nameCamel}Entities`;
-  if (!PRIMARY_ENTITIES.test(text))
-    throw new ScaffoldError("HFS_ADD_WIRE_MISSING", `add table names ${list} in PRIMARY_ENTITIES of ${PRIMARY_ENTITIES_FILE}, which declares no PRIMARY_ENTITIES array`);
+  const registry = entitiesListOf(database);
+  const ENTITIES = new RegExp(`(export const ${registry}[^=]*=\\s*\\[)([\\s\\S]*?)(\\])`);
+  if (!ENTITIES.test(text))
+    throw new ScaffoldError("HFS_ADD_WIRE_MISSING", `add table names ${list} in ${registry} of ${ENTITIES_FILE}, which declares no ${registry} array`);
   if (new RegExp(`\\.\\.\\.${list}\\b`).test(text)) return text;
   const imported = `import { ${list} } from "@modules/domain/${feature}"\n`;
-  const withList = text.replace(PRIMARY_ENTITIES, (_all: string, head: string, items: string, tail: string) => {
+  const withList = text.replace(ENTITIES, (_all: string, head: string, items: string, tail: string) => {
     const entries = items.split(",").map((item) => item.trim()).filter(Boolean);
     return `${head}${[...entries, `...${list}`].join(", ")}${tail}`;
   });
@@ -589,9 +589,9 @@ function withPrimaryEntities(text: string, { feature, nameCamel }: { feature: st
   return lastImport >= 0 ? lines.join("\n") : `${imported}${withList}`;
 }
 
-function wireTable({ root, repo, feature, values, ownerRelative, composition, fe, apps, edit }: { root: string, repo: TableRepo, feature: string, values: TableValues, ownerRelative: string, composition: readonly ComposePatch[], fe: boolean, apps: readonly DeclaredApp[], edit: Edit }): void {
+function wireTable({ root, repo, database, feature, values, ownerRelative, composition, fe, apps, edit }: { root: string, repo: TableRepo, database: DatabaseScope, feature: string, values: TableValues, ownerRelative: string, composition: readonly ComposePatch[], fe: boolean, apps: readonly DeclaredApp[], edit: Edit }): void {
     const kindsHome = kindsHomeOf(root, ownerRelative);
-    edit(PRIMARY_ENTITIES_FILE, (text) => withPrimaryEntities(text, { feature, nameCamel: values.nameCamel }));
+    edit(ENTITIES_FILE, (text) => withEntities(text, { feature, nameCamel: values.nameCamel, database }));
     for (const patch of composition) edit(patch.relative, () => patch.text);
     edit(kindsHome, (text) => wireKinds(text, kindsHome, { kinds: `${snakeOf(feature).toUpperCase()}_ERROR_KINDS`, specifier: `@modules/domain/${feature}` }));
   tableRegistrations({ root, repo, fe, edit });
@@ -634,8 +634,8 @@ function applyTable(context: ApplyContext): void {
 }
 
 /** Adds one table through typed domain/API groups and restores every touched byte on failure. */
-export function addTable({ root, name, fe = false, now = Date.now }: { root: string, name: string, fe?: boolean, now?: () => number }): { created: string[] } {
-  const context = tableContext({ root, name });
+export function addTable({ root, name, fe = false, database, now = Date.now }: { root: string, name: string, fe?: boolean, database?: string, now?: () => number }): { created: string[] } {
+  const context = tableContext({ root, name, database });
   const stamp = nextMigration({ ...context, now });
   const values = tableValues(context);
   const apps = productApps(context.repo, fe);

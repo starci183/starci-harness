@@ -224,24 +224,24 @@ const filesSops = (seals: Seal[], byFile: Record<string, Record<string, string>>
 
 test("split --group sends keys to the owner's members, merges an identical key into an existing member with --into-existing, then removes the source", async (t) => {
   const { root, dir, env } = app(t);
-  fs.writeFileSync(path.join(dir, "api.enc.yaml"), sealedYaml(["OTP_PEPPER", "WEBHOOK_SIGNING_SECRET", "PRIMARY_DB_URL", "N8N_API_KEY"]));
+  fs.writeFileSync(path.join(dir, "api.enc.yaml"), sealedYaml(["OTP_PEPPER", "WEBHOOK_SIGNING_SECRET", "CORE_DB_URL", "N8N_API_KEY"]));
   fs.writeFileSync(path.join(dir, "n8n.enc.yaml"), sealedYaml(["N8N_API_KEY", "N8N_HOST"]));
   const seals: Seal[] = [];
   const sops = filesSops(seals, {
-    "api.enc.yaml": { OTP_PEPPER: FAKE[0], WEBHOOK_SIGNING_SECRET: FAKE[1], PRIMARY_DB_URL: FAKE[2], N8N_API_KEY: "fake-n8n" },
+    "api.enc.yaml": { OTP_PEPPER: FAKE[0], WEBHOOK_SIGNING_SECRET: FAKE[1], CORE_DB_URL: FAKE[2], N8N_API_KEY: "fake-n8n" },
     "n8n.enc.yaml": { N8N_API_KEY: "fake-n8n", N8N_HOST: "fake-host" },
   });
-  const args = ["split", "--env", "dev", "api", "--group", "OTP_PEPPER=demo", "--group", "WEBHOOK_SIGNING_SECRET=demo", "--group", "PRIMARY_DB_URL=postgres"];
+  const args = ["split", "--env", "dev", "api", "--group", "OTP_PEPPER=demo", "--group", "WEBHOOK_SIGNING_SECRET=demo", "--group", "CORE_DB_URL=postgres"];
   const refused = await run([...args, "--execute"], { cwd: root, env, sops });
   assert.match(refused.err, /dev\/n8n\.enc\.yaml already exists; split merges into it only with --into-existing/u);
   const dry = await run([...args, "--into-existing"], { cwd: root, env, sops });
-  assert.equal(dry.out, "dry run: would split dev/api.enc.yaml into dev/demo.enc.yaml (OTP_PEPPER, WEBHOOK_SIGNING_SECRET), dev/postgres.enc.yaml (PRIMARY_DB_URL), dev/n8n.enc.yaml (N8N_API_KEY) merged into the existing member; it already holds N8N_API_KEY, which must be identical; add --execute\n");
+  assert.equal(dry.out, "dry run: would split dev/api.enc.yaml into dev/demo.enc.yaml (OTP_PEPPER, WEBHOOK_SIGNING_SECRET), dev/postgres.enc.yaml (CORE_DB_URL), dev/n8n.enc.yaml (N8N_API_KEY) merged into the existing member; it already holds N8N_API_KEY, which must be identical; add --execute\n");
   assert.equal(seals.length, 0, "a dry run seals nothing");
   const done = await run([...args, "--into-existing", "--execute"], { cwd: root, env, sops });
   assert.equal(done.code, 0, done.err);
   assert.deepEqual(seals.map((seal) => [seal.file, seal.map]), [
     ["demo.enc.yaml", { OTP_PEPPER: FAKE[0], WEBHOOK_SIGNING_SECRET: FAKE[1] }],
-    ["postgres.enc.yaml", { PRIMARY_DB_URL: FAKE[2] }],
+    ["postgres.enc.yaml", { CORE_DB_URL: FAKE[2] }],
     ["n8n.enc.yaml", { N8N_API_KEY: "fake-n8n", N8N_HOST: "fake-host" }],
   ], "each target is written once, the existing one with its own keys kept");
   assert.equal(fs.existsSync(path.join(dir, "api.enc.yaml")), false, "the source goes only after every target is written");
@@ -285,10 +285,10 @@ test("--group-file reads KEY: member, and a group naming a key the member does n
 test("audit accepts a member the stack groups on purpose (every key declared in it) and still names an ungrouped mix", async (t) => {
   const { root, dir, env } = app(t);
   const entry = (key: string, member: string) => `      - {name: ${key.toLowerCase().replaceAll("_", "-")}, member: ${member}, key: ${key}, where: secrets/${member}}\n`;
-  const declared = ["PRIMARY_DB_URL", "APP_BE_DB_PASSWORD", "POSTGRES_PASSWORD"].map((key) => entry(key, "postgres")).join("");
+  const declared = ["CORE_DB_URL", "APP_BE_DB_PASSWORD", "POSTGRES_PASSWORD"].map((key) => entry(key, "postgres")).join("");
   fs.writeFileSync(path.join(root, ".starcistacks", "application-stacks.yaml"),
     `schema: starci/application-stacks@1\nenvironments:\n  dev:\n    secrets:\n${declared}${entry("OTP_PEPPER", "mixed")}`);
-  fs.writeFileSync(path.join(dir, "postgres.enc.yaml"), sealedYaml(["PRIMARY_DB_URL", "APP_BE_DB_PASSWORD", "POSTGRES_PASSWORD"]));
+  fs.writeFileSync(path.join(dir, "postgres.enc.yaml"), sealedYaml(["CORE_DB_URL", "APP_BE_DB_PASSWORD", "POSTGRES_PASSWORD"]));
   fs.writeFileSync(path.join(dir, "mixed.enc.yaml"), sealedYaml(["OTP_PEPPER", "QUEUE_REDIS_PASSWORD"]));
   const result = await run(["audit", "--env", "dev"], { cwd: root, env });
   assert.ok(!result.out.includes("dev/postgres.enc.yaml"), result.out);

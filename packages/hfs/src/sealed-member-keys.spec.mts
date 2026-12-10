@@ -13,7 +13,7 @@ const ROSTER = `# Production environment key roster
 
 | Key | Consumer |
 | --- | --- |
-| \`PRIMARY_DB_URL\` | API connection; reads \`PRIMARY_DB_URL_FILE\` at \`/run/secrets/primary-db-url\` |
+| \`CORE_DB_URL\` | API connection; reads \`CORE_DB_URL_FILE\` at \`/run/secrets/core-db-url\` |
 | \`POSTGRES_PASSWORD\` | The db service's superuser password; reads \`POSTGRES_PASSWORD_FILE\` at \`/run/secrets/db-password\` |
 | \`PORT\` | API listener |
 `;
@@ -27,7 +27,7 @@ function app(t: TestContext): string {
     'environments:',
     '  production:',
     '    secrets:',
-    '      - {name: primary-db-url, where: secrets/primary-db-url}',
+    '      - {name: core-db-url, where: secrets/core-db-url}',
     '      - {name: db-password, where: secrets/db-password}',
     '      - {name: google-client-secret, where: secrets/google-client-secret}',
     '',
@@ -38,8 +38,8 @@ function app(t: TestContext): string {
 test('a sealed member holds the keys its roster row maps to its path, the slug only when no row names it', (t) => {
   const members = declaredSealedMembers(app(t));
   assert.deepEqual(members.map((member) => [member.slug, member.keys]), [
+    ['core-db-url', ['CORE_DB_URL']],
     ['db-password', ['POSTGRES_PASSWORD']],
     ['google-client-secret', ['GOOGLE_CLIENT_SECRET']],
-    ['primary-db-url', ['PRIMARY_DB_URL']],
   ]);
 });

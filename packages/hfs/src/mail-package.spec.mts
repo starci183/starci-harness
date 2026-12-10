@@ -78,7 +78,7 @@ test('the managed sign-in slots list every file of the auth template, the five e
 });
 
 test('the email tokens are kept as digests in a table of the baseline migration, and the stacks name the mail keys', () => {
-  const sql = fs.readFileSync(path.join(APP, 'db', 'migrations', '__timestamp___baseline.sql'), 'utf8');
+  const sql = fs.readFileSync(path.join(APP, 'db', 'migrations', 'core', '__timestamp___baseline.sql'), 'utf8');
   assert.match(sql, /create table public\.identity_email_tokens \([^;]*token_hash varchar\(64\) not null/u);
   const service = fs.readFileSync(path.join(AUTH, 'src', 'modules', 'domain', 'identity', 'identity-email.service.ts'), 'utf8');
   assert.match(service, /tokenHash: digestOf\(token\)/);

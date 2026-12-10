@@ -1,18 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { machineKit, pascal, upperSnake } from './machine-ast.mjs';
-import { locateDeclaration, type ConnectionView } from '../slots.mjs';
+import { machineKit } from './machine-ast.mjs';
+import { locateDeclaration } from '../slots.mjs';
+import { type DatabaseScope } from '../databases.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import type { CallExpression, Declaration, Expression, Node, PropertyAccessExpression, Statement, TypeChecker, VariableStatement } from 'typescript';
 import type { ArchitectureConfig, TypeScriptApi } from './config.mjs';
 import type { ArchitectureViolation, CheckInput, GraphFile, HfsGraph } from './hfs-graph.mjs';
 import type { ImportBinding, MachineKit } from './machine-ast.mjs';
 
-/** One connection hfs.json declares. */
-type DeclaredConnection = ConnectionView;
+/** One database hfs.json `databases` declares (name, schema, apps, and the names derived from it). */
+type DeclaredDatabase = DatabaseScope;
 
 type Report = (rel: string, message: string, extra?: Record<string, unknown>) => void;
-type DecoratorsFile = (name: string) => string;
 
 /** What the whole-map checks share. */
 interface MapState {
@@ -20,16 +20,14 @@ interface MapState {
   graph: HfsGraph;
   kit: MachineKit;
   ts: TypeScriptApi;
-  declared: readonly DeclaredConnection[];
-  byName: Map<string, DeclaredConnection>;
+  declared: readonly DeclaredDatabase[];
+  byName: Map<string, DeclaredDatabase>;
   violations: ArchitectureViolation[];
   report: Report;
-  decoratorsFile: DecoratorsFile;
 }
 
 /** The map state plus what the per-file walk adds. */
 interface WalkState extends MapState {
-  perDecorators: Map<string, number>;
   slotIs: (file: GraphFile, id: string) => boolean;
 }
 
@@ -38,51 +36,55 @@ interface RegistrationScope {
   ts: TypeScriptApi;
   kit: MachineKit;
   checker: TypeChecker;
-  byName: Map<string, DeclaredConnection>;
+  byName: Map<string, DeclaredDatabase>;
   passed: Map<string, number>;
   root: GraphFile;
   app: { name: string };
   report: Report;
 }
 
-/** The resolved database of one connection in one stack env. */
-interface StackConnection {
-  host: string;
-  port: string;
-  database: string;
+/** The resolved database of one declared database in one stack env. */
+interface StackDatabase {
+  url: string;
+  schema: string;
   triple: string;
-  schema: string | null;
 }
 
 /**
- * R84 `connection-map` (BE_CONNECTION_DUPLICATE), folding RED01 and RED02. One physical database is one connection, one
- * `Inject<Conn>EntityManager()` injector, one config; the `hfs.json` connections, the connection files, the injectors, the
- * database module registration of every app and the env of every stack correspond one to one.
+ * R84 `connection-map` (BE_CONNECTION_DUPLICATE), folding RED01 and RED02. One database is one name, one `InjectEntityManagerOf("<name>")`
+ * injector, one config; the databases of `hfs.json`, the one injector file, the injections, the database module registration of every app
+ * and the env of every stack correspond one to one.
  *
- *   - per declared connection `<name>`: `src/modules/platform/database/<name>.connection.ts` exports
- *     `<NAME>_CONNECTION = "<name>"`, `<name>.decorators.ts` exports `Inject<Pascal>EntityManager`, `<name>.config.ts`
- *     exists and reads only `<ENVPREFIX>_*` keys;
- *   - a connection file for a name hfs.json does not declare is refused;
- *   - `getEntityManagerToken(` and `InjectEntityManager(` (from @nestjs/typeorm) resolve their argument through the
- *     checker to a connection name and may be called only in that connection's decorators file, once; the DataSource
- *     forms only in platform/database, the cli app and the test fixtures; an exported `Inject*EntityManager`
- *     anywhere else (a capability-specific injector, a duplicate) is refused;
- *   - inside one app every connection is passed to the platform/database module registration once;
- *   - a connection whose hfs.json `isolation` is `schema` reads `<PREFIX>_SCHEMA` in its config (a context is its own database or its own
- *     schema of a shared one; splitting it out later is an env change only);
- *   - in every `.starcistacks/<env>/runtime/env` two connections whose `<PREFIX>_HOST`, `<PREFIX>_PORT` and
- *     `<PREFIX>_NAME` (or `_DATABASE`, whichever the config reads) resolve to one triple are the same database, unless both are
- *     `isolation: schema` with different `<PREFIX>_SCHEMA` values (two contexts as schemas of one database).
+ *   - `src/modules/platform/database/database.decorators.ts` exports `InjectEntityManagerOf` and `entityManagerToken`, the one injector of
+ *     an entity manager and the token the database module provides it under; `database.config.ts` exists, reads `<PREFIX>_DB_SCHEMA` and
+ *     only keys of the prefix of a declared database (`<NAME>_DB_URL` and its three siblings);
+ *   - a per-database file (`<name>.connection.ts`, `<name>.decorators.ts`, `<name>.config.ts`) is the retired shape and is refused;
+ *   - `getEntityManagerToken(` and `InjectEntityManager(` (from @nestjs/typeorm) are called only in database.decorators.ts, the cli app and the
+ *     test fixtures; the DataSource forms only in platform/database, the cli app and the test fixtures; an exported
+ *     `Inject*EntityManager*` other than `InjectEntityManagerOf` of database.decorators.ts (a capability-specific injector, a duplicate) is refused;
+ *   - the argument of `InjectEntityManagerOf(` and `entityManagerToken(` is resolved through the checker to a name that hfs.json declares;
+ *   - inside one app every database is passed to the platform/database module registration once;
+ *   - in every `.starcistacks/<env>/runtime/env` two databases whose `<PREFIX>_DB_URL` (without credentials) and `<PREFIX>_DB_SCHEMA` resolve to
+ *     the same pair are one database declared twice (two databases share a server only as distinct schemas).
  */
 export const CONNECTION_RULE_IDS = ['BE_CONNECTION_DUPLICATE'];
 
 const RULE = 'BE_CONNECTION_DUPLICATE';
 export const DATABASE_DIR = 'src/modules/platform/database';
+/** The one injector file of the platform database capability. */
+export const DECORATORS_FILE = `${DATABASE_DIR}/database.decorators.ts`;
+const CONFIG_FILE = `${DATABASE_DIR}/database.config.ts`;
 const TYPEORM = '@nestjs/typeorm';
+const INJECTOR = 'InjectEntityManagerOf';
+const TOKEN = 'entityManagerToken';
 const MANAGER_CALLS = new Set(['getEntityManagerToken', 'InjectEntityManager']);
 const SOURCE_CALLS = new Set(['getDataSourceToken', 'InjectDataSource']);
 const ENV_KEY = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/u;
-const INJECTOR_NAME = /^Inject[A-Za-z0-9]*EntityManager$/u;
+const INJECTOR_NAME = /^Inject[A-Za-z0-9]*EntityManager[A-Za-z0-9]*$/u;
+const RETIRED_FILE = /^(.+)\.(connection|decorators|config)\.ts$/u;
+
+/** The databases hfs.json `databases` declares, as the be side view carries them. */
+export const declaredDatabases = (config: ArchitectureConfig): readonly DeclaredDatabase[] => config.hfs.repo.databases ?? [];
 
 const exportedInjectorName = (ts: TypeScriptApi, kit: MachineKit, node: Node): string | null => {
   const statement: Node | undefined = node.parent?.parent;
@@ -131,28 +133,15 @@ function readEnvFiles(target: string): Map<string, string> | null {
 const exportsVariable = (ts: TypeScriptApi, kit: MachineKit, item: Statement, name: string): item is VariableStatement => ts.isVariableStatement(item) && kit.isExported(item as unknown as Declaration)
   && item.declarationList.declarations.some(declaration => ts.isIdentifier(declaration.name) && declaration.name.text === name);
 
-const checkConnectionFile = (connection: DeclaredConnection, kit: MachineKit, ts: TypeScriptApi, report: Report): void => {
-  const connectionRel = `${DATABASE_DIR}/${connection.name}.connection.ts`;
-  const constant = `${upperSnake(connection.name)}_CONNECTION`;
-  const connectionFile = kit.graphFile(connectionRel);
-  if (!connectionFile) {
-    report(connectionRel, `hfs.json declares connection ${connection.name} but ${connectionRel} does not exist; declare \`export const ${constant} = "${connection.name}"\` there.`, { connection: connection.name });
-    return;
-  }
-  const checker = kit.checkerOf(connectionFile.sourceFile);
-  const statement = connectionFile.sourceFile.statements.find(item => exportsVariable(ts, kit, item, constant));
-  const initializer = statement?.declarationList.declarations.find(declaration => ts.isIdentifier(declaration.name) && declaration.name.text === constant)?.initializer;
-  if (!statement || kit.stringValue(checker, initializer) !== connection.name) {
-    report(connectionRel, `${connectionRel} must export \`${constant} = "${connection.name}"\` (the connection name declared in hfs.json).`, { connection: connection.name });
-  }
-};
+const exportsName = (ts: TypeScriptApi, kit: MachineKit, file: GraphFile | null | undefined, name: string): boolean => Boolean(file?.sourceFile.statements.some(item => exportsVariable(ts, kit, item, name)
+  || (ts.isFunctionDeclaration(item) && kit.isExported(item) && item.name?.text === name)));
 
-const checkInjectorFile = (connection: DeclaredConnection, kit: MachineKit, ts: TypeScriptApi, report: Report, decoratorsFile: DecoratorsFile): void => {
-  const decorators = kit.graphFile(decoratorsFile(connection.name));
-  const injector = `Inject${pascal(connection.name)}EntityManager`;
-  const exported = decorators?.sourceFile.statements.some(item => exportsVariable(ts, kit, item, injector)
-    || (ts.isFunctionDeclaration(item) && kit.isExported(item) && item.name?.text === injector));
-  if (!exported) report(decoratorsFile(connection.name), `Connection ${connection.name} needs ${decoratorsFile(connection.name)} exporting ${injector}, the one injector of its shared EntityManager.`, { connection: connection.name });
+/** The injector file exports the one injector and its token. */
+const checkInjectorFile = (kit: MachineKit, ts: TypeScriptApi, report: Report): void => {
+  const decorators = kit.graphFile(DECORATORS_FILE);
+  for (const name of [INJECTOR, TOKEN]) {
+    if (!exportsName(ts, kit, decorators, name)) report(DECORATORS_FILE, `The platform database capability needs ${DECORATORS_FILE} exporting ${name}${name === INJECTOR ? ', the one injector of the shared EntityManager of a named database' : ', the token the database module provides that EntityManager under'}.`);
+  }
 };
 
 const isProcessEnvAccess = (ts: TypeScriptApi, node: Node): node is PropertyAccessExpression => ts.isPropertyAccessExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'env'
@@ -164,79 +153,71 @@ const configEnvKey = (ts: TypeScriptApi, node: Node): string | null => {
   return null;
 };
 
-const checkConfigFile = (connection: DeclaredConnection, declared: readonly DeclaredConnection[], kit: MachineKit, ts: TypeScriptApi, report: Report, configRel: string, configFile: GraphFile): void => {
-  let readsSchema = false;
+const checkConfigFile = (declared: readonly DeclaredDatabase[], kit: MachineKit, ts: TypeScriptApi, report: Report): void => {
+  const configFile = kit.graphFile(CONFIG_FILE);
+  if (!configFile) {
+    report(CONFIG_FILE, `The platform database capability needs ${CONFIG_FILE}, the one place the <NAME>_DB_* keys of every declared database are read (parseDatabaseConfig).`);
+    return;
+  }
+  const prefixes = declared.map(database => `${database.prefix}_DB`);
   kit.walk(configFile.sourceFile, node => {
     const key = configEnvKey(ts, node);
     if (key === null) return true;
-    if (key === `${connection.envPrefix}_SCHEMA`) readsSchema = true;
-    const own = key.startsWith(`${connection.envPrefix}_`);
-    const foreign = declared.some(other => other !== connection && key.startsWith(`${other.envPrefix}_`));
-    if (!own || foreign) {
-      report(configRel, `${configRel} reads ${key}; the config of connection ${connection.name} reads only ${connection.envPrefix}_* keys.`, { ...kit.at(configRel, configFile.sourceFile, node), connection: connection.name });
+    if (!prefixes.some(prefix => key.startsWith(`${prefix}_`))) {
+      report(CONFIG_FILE, `${CONFIG_FILE} reads ${key}; its environment keys all start with the prefix of a declared database (${prefixes.map(prefix => `${prefix}_`).join(', ') || 'none declared'}), so a key of another prefix would point a database at another one.`, kit.at(CONFIG_FILE, configFile.sourceFile, node));
     }
     return false;
   });
-  if (connection.isolation === 'schema' && !readsSchema) report(configRel, `Connection ${connection.name} is isolated as a schema of a shared database (hfs.json isolation), so ${configRel} must read ${connection.envPrefix}_SCHEMA and hand it to the data source; splitting the context out into its own database is then an env change only.`, { connection: connection.name });
+  if (!configFile.sourceFile.text.includes('_SCHEMA')) report(CONFIG_FILE, `${CONFIG_FILE} must read <PREFIX>_DB_SCHEMA and hand it to the connection: every declared database names the schema it lives in (hfs.json databases.<name>.schema), and moving it to a server of its own is then an env change only.`);
 };
 
-const checkDeclaredConnections = (declared: readonly DeclaredConnection[], kit: MachineKit, ts: TypeScriptApi, report: Report, decoratorsFile: DecoratorsFile): void => {
-  for (const connection of declared) {
-    checkConnectionFile(connection, kit, ts, report);
-    checkInjectorFile(connection, kit, ts, report, decoratorsFile);
-    const configRel = `${DATABASE_DIR}/${connection.name}.config.ts`;
-    const configFile = kit.graphFile(configRel);
-    if (!configFile) {
-      report(configRel, `Connection ${connection.name} needs ${configRel}, the one place its ${connection.envPrefix}_* keys are read.`, { connection: connection.name });
-      continue;
-    }
-    checkConfigFile(connection, declared, kit, ts, report, configRel, configFile);
-  }
-};
-
-const reportUndeclaredDatabaseFiles = (databaseFiles: GraphFile[], byName: Map<string, DeclaredConnection>, report: Report): void => {
+/** A per-database file of the retired shape. */
+const reportRetiredFiles = (databaseFiles: GraphFile[], report: Report): void => {
   for (const file of databaseFiles) {
-    const match = /^(.+)\.(connection|decorators|config)\.ts$/u.exec(path.posix.basename(file.rel));
+    const match = RETIRED_FILE.exec(path.posix.basename(file.rel));
     const name = match?.[1];
-    if (match && name !== undefined && path.posix.dirname(file.rel) === DATABASE_DIR && !byName.has(name)) {
-      report(file.rel, `${file.rel} belongs to connection ${name}, which hfs.json does not declare; declare the database in hfs.json connections or delete the file.`, { connection: name });
+    if (match && name !== undefined && path.posix.dirname(file.rel) === DATABASE_DIR && name !== 'database') {
+      report(file.rel, `${file.rel} is a per-database file (${name}.${match[2]}.ts); a database is named in hfs.json \`databases\` and reached through the one InjectEntityManagerOf("${name}") of database.decorators.ts, configured by database.config.ts. Delete the file.`, { connection: name });
     }
   }
 };
 
-const inspectManagerToken = (file: GraphFile, checker: TypeChecker, node: CallExpression, binding: ImportBinding, state: WalkState): void => {
-  const { kit, byName, decoratorsFile, report, perDecorators } = state;
+const inspectNamedCall = (file: GraphFile, checker: TypeChecker, node: CallExpression, state: WalkState): void => {
+  const { kit, byName, report } = state;
+  const callee = state.ts.isPropertyAccessExpression(node.expression) ? node.expression.name : node.expression;
+  const target = kit.declarationsOf(checker, callee).find(declaration => kit.graphPath(declaration) === DECORATORS_FILE);
+  const called = state.ts.isIdentifier(callee) ? callee.text : null;
+  if (!target || (called !== INJECTOR && called !== TOKEN)) return;
   const value = kit.stringValue(checker, node.arguments[0]);
-  const home = value === null ? null : decoratorsFile(value);
   if (value === null || !byName.has(value)) {
-    const target = value === null ? 'a connection that cannot be resolved to a constant' : `connection ${value}, which hfs.json does not declare`;
-    report(file.rel, `${binding.name}() names ${target}; only the declared connections have an entity manager token.`, kit.at(file.rel, file.sourceFile, node));
-  } else if (file.rel !== home) {
-    report(file.rel, `${binding.name}(${value}) belongs in ${home} only; inject the shared manager with Inject${pascal(value)}EntityManager() instead of a second path to connection ${value}.`, { ...kit.at(file.rel, file.sourceFile, node), connection: value });
-  } else {
-    perDecorators.set(value, (perDecorators.get(value) ?? 0) + 1);
-    if ((perDecorators.get(value) ?? 0) > 1) report(file.rel, `${home} resolves connection ${value} more than once; one connection has one injector.`, { ...kit.at(file.rel, file.sourceFile, node), connection: value });
+    const named = value === null ? 'a database that cannot be resolved to a string' : `database ${value}, which hfs.json does not declare`;
+    report(file.rel, `${called}() names ${named}; only the declared databases (${[...byName.keys()].sort(byCodeUnit).join(', ') || 'none'}) have an entity manager.`, kit.at(file.rel, file.sourceFile, node));
   }
 };
 
 const inspectDataSourceCall = (file: GraphFile, node: Node, binding: ImportBinding, state: WalkState): void => {
   const allowed = file.rel.startsWith(`${DATABASE_DIR}/`) || state.slotIs(file, 'be.app.cli') || state.slotIs(file, 'be.cli') || state.slotIs(file, 'be.tests.fixtures');
-  if (!allowed) state.report(file.rel, `${binding.name}() reaches the DataSource outside platform/database and the cli; inject the shared EntityManager of the connection instead.`, state.kit.at(file.rel, file.sourceFile, node));
+  if (!allowed) state.report(file.rel, `${binding.name}() reaches the DataSource outside platform/database and the cli; inject the shared EntityManager with InjectEntityManagerOf("<database>") instead.`, state.kit.at(file.rel, file.sourceFile, node));
+};
+
+const inspectRawManagerCall = (file: GraphFile, node: Node, binding: ImportBinding, state: WalkState): void => {
+  const allowed = file.rel === DECORATORS_FILE || state.slotIs(file, 'be.app.cli') || state.slotIs(file, 'be.cli') || state.slotIs(file, 'be.tests.fixtures');
+  if (!allowed) state.report(file.rel, `${binding.name}() is a second door to a database; it is written in ${DECORATORS_FILE}, the cli app and the test fixtures, and nowhere else. Inject the shared manager with InjectEntityManagerOf("<database>").`, state.kit.at(file.rel, file.sourceFile, node));
 };
 
 const inspectTypeormCall = (file: GraphFile, checker: TypeChecker, node: CallExpression, state: WalkState): void => {
   const binding = state.kit.importBinding(checker, node.expression);
-  if (binding?.module === TYPEORM && MANAGER_CALLS.has(binding.name)) inspectManagerToken(file, checker, node, binding, state);
+  if (binding?.module === TYPEORM && MANAGER_CALLS.has(binding.name)) inspectRawManagerCall(file, node, binding, state);
   else if (binding?.module === TYPEORM && SOURCE_CALLS.has(binding.name)) inspectDataSourceCall(file, node, binding, state);
+  else inspectNamedCall(file, checker, node, state);
 };
 
 const inspectInjectorExport = (file: GraphFile, node: Node, state: WalkState): void => {
-  const { ts, kit, byName, decoratorsFile, report } = state;
+  const { ts, kit, report } = state;
   const exportedName = exportedInjectorName(ts, kit, node);
   if (!exportedName || !INJECTOR_NAME.test(exportedName)) return;
-  const home = [...byName.keys()].find(name => `Inject${pascal(name)}EntityManager` === exportedName);
-  if (!home || file.rel !== decoratorsFile(home)) {
-    report(file.rel, `${exportedName} is exported here, but the only injector of an entity manager is Inject<Conn>EntityManager in src/modules/platform/database/<conn>.decorators.ts, one per declared connection.`, kit.at(file.rel, file.sourceFile, node));
+  if (exportedName !== INJECTOR || file.rel !== DECORATORS_FILE) {
+    report(file.rel, `${exportedName} is exported here, but the only injector of an entity manager is ${INJECTOR}(\"<database>\") in ${DECORATORS_FILE}; a capability-specific injector or an alias is a second door to the same database.`, kit.at(file.rel, file.sourceFile, node));
   }
 };
 
@@ -247,8 +228,7 @@ const inspectManagerNode = (file: GraphFile, checker: TypeChecker, node: Node, s
 };
 
 const checkManagerCalls = (graph: HfsGraph, state: MapState): void => {
-  const perDecorators = new Map<string, number>();
-  const walkState: WalkState = { ...state, perDecorators, slotIs: (file: GraphFile, id: string) => file.slot === id };
+  const walkState: WalkState = { ...state, slotIs: (file: GraphFile, id: string) => file.slot === id };
   for (const file of graph.files.values()) {
     const checker = state.kit.checkerOf(file.sourceFile);
     state.kit.walk(file.sourceFile, node => inspectManagerNode(file, checker, node, walkState));
@@ -268,7 +248,7 @@ const isPropertyName = (ts: TypeScriptApi, node: Node): boolean => {
   return (ts.isPropertyAssignment(parent) || ts.isPropertyAccessExpression(parent)) && parent.name === node;
 };
 
-const passConnections = (argument: Node, scope: RegistrationScope): void => {
+const passDatabases = (argument: Node, scope: RegistrationScope): void => {
   const { ts, kit, checker, byName, passed, root, app, report } = scope;
   kit.walk(argument, inner => {
     if (isPropertyName(ts, inner)) return true;
@@ -276,12 +256,12 @@ const passConnections = (argument: Node, scope: RegistrationScope): void => {
     const value = kit.stringValue(checker, inner);
     if (value === null || !byName.has(value)) return true;
     passed.set(value, (passed.get(value) ?? 0) + 1);
-    if ((passed.get(value) ?? 0) > 1) report(root.rel, `App ${app.name} passes connection ${value} to the database module registration more than once; one connection is registered once per app.`, { ...kit.at(root.rel, root.sourceFile, inner), connection: value, app: app.name });
+    if ((passed.get(value) ?? 0) > 1) report(root.rel, `App ${app.name} passes database ${value} to the database module registration more than once; one database is registered once per app.`, { ...kit.at(root.rel, root.sourceFile, inner), connection: value, app: app.name });
     return false;
   });
 };
 
-const checkAppRegistrations = (config: ArchitectureConfig, kit: MachineKit, ts: TypeScriptApi, byName: Map<string, DeclaredConnection>, report: Report): number => {
+const checkAppRegistrations = (config: ArchitectureConfig, kit: MachineKit, ts: TypeScriptApi, byName: Map<string, DeclaredDatabase>, report: Report): number => {
   let registrations = 0;
   for (const app of config.apps) {
     // The root and its composition groups (compose/<area>.ts) are one composition: a connection is passed once across them.
@@ -295,7 +275,7 @@ const checkAppRegistrations = (config: ArchitectureConfig, kit: MachineKit, ts: 
         const owner = kit.declarationsOf(checker, receiver).map(kit.ownerOfDeclaration).find(Boolean);
         if (owner?.tier !== 'platform' || owner.name !== 'database') return;
         registrations += 1;
-        for (const argument of node.arguments) passConnections(argument, scope);
+        for (const argument of node.arguments) passDatabases(argument, scope);
       });
     }
   }
@@ -306,51 +286,42 @@ const listStackEnvs = (stacksRoot: string): string[] => {
   try { return fs.readdirSync(stacksRoot, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name).sort(byCodeUnit); } catch { return []; }
 };
 
-// The resolved database of one connection in one stack env, or null while its host, port or name is unset.
-const resolveStackConnection = (kit: MachineKit, connection: DeclaredConnection, values: Map<string, string>): StackConnection | null => {
-  const configFile = kit.graphFile(`${DATABASE_DIR}/${connection.name}.config.ts`);
-  const nameKey = configFile?.sourceFile.text.includes(`${connection.envPrefix}_DATABASE`) ? `${connection.envPrefix}_DATABASE` : `${connection.envPrefix}_NAME`;
-  const host = values.get(`${connection.envPrefix}_HOST`);
-  const port = values.get(`${connection.envPrefix}_PORT`);
-  const database = values.get(nameKey);
-  if (!host || !port || !database) return null;
-  const schema = connection.isolation === 'schema' ? (values.get(`${connection.envPrefix}_SCHEMA`) ?? '') : null;
-  return { host, port, database, triple: `${host.toLowerCase()}|${port}|${database}`, schema };
+// The resolved URL (without its credentials) and schema of one declared database in one stack env, or null while its URL is unset.
+const resolveStackDatabase = (database: DeclaredDatabase, values: Map<string, string>): StackDatabase | null => {
+  const raw = values.get(database.keys.url);
+  if (!raw) return null;
+  let url = raw;
+  try { const parsed = new URL(raw); parsed.username = ''; parsed.password = ''; url = parsed.toString().toLowerCase(); } catch { url = raw.toLowerCase(); }
+  const schema = values.get(database.keys.schema) ?? '';
+  return { url, schema, triple: `${url}|${schema}` };
 };
 
-// True when the env resolves at least one connection; false when it is skipped.
-const checkStackEnv = (config: ArchitectureConfig, kit: MachineKit, declared: readonly DeclaredConnection[], report: Report, stacksRoot: string, env: string): boolean => {
+// True when the env resolves at least one database; false when it is skipped.
+const checkStackEnv = (config: ArchitectureConfig, declared: readonly DeclaredDatabase[], report: Report, stacksRoot: string, env: string): boolean => {
   // Relative to the side folder the machine judges (`../.starcistacks/...` for a side): the app-relative path once the side is prefixed.
   const rel = path.relative(config.root, path.join(stacksRoot, env, 'runtime', 'env')).split(path.sep).join('/');
   const values = readEnvFiles(path.join(stacksRoot, env, 'runtime', 'env'));
   if (!values || values.size === 0) return false;
-  const seen = new Map<string, { name: string; schema: string | null }[]>(); // host|port|database -> [{name, isolation, schema}]
+  const seen = new Map<string, string>(); // url|schema -> database name
   let resolved = 0;
-  for (const connection of declared) {
-    const found = resolveStackConnection(kit, connection, values);
+  for (const database of declared) {
+    const found = resolveStackDatabase(database, values);
     if (!found) continue;
     resolved += 1;
-    const { host, port, database, triple, schema } = found;
-    const sharing = seen.get(triple) ?? [];
-    // Two contexts may share one database only as distinct, named schemas; a context that is its own database shares it with nobody.
-    const clash = sharing.find(other => schema === null || other.schema === null || other.schema === schema);
-    if (clash) {
-      const schemaDetail = schema !== null && clash.schema === schema ? `, schema ${schema || '(none)'}` : '';
-      report(rel, `Connections ${clash.name} and ${connection.name} resolve to the same database (${host}:${port}/${database}${schemaDetail}) in stack ${env}; contexts share a database only as distinct schemas (isolation schema, a different ${connection.envPrefix}_SCHEMA), otherwise one physical database is one connection.`, { connection: connection.name, env });
-    }
-    sharing.push({ name: connection.name, schema });
-    seen.set(triple, sharing);
+    const clash = seen.get(found.triple);
+    if (clash) report(rel, `Databases ${clash} and ${database.name} resolve to the same database (${found.url}, schema ${found.schema || '(none)'}) in stack ${env}; two databases share a server only as distinct schemas (a different ${database.keys.schema}), otherwise one database is declared twice.`, { connection: database.name, env });
+    else seen.set(found.triple, database.name);
   }
   return resolved > 0;
 };
 
-const checkStackConnections = (config: ArchitectureConfig, kit: MachineKit, declared: readonly DeclaredConnection[], report: Report): { stacksChecked: number; stacksSkipped: number } => {
+const checkStackDatabases = (config: ArchitectureConfig, declared: readonly DeclaredDatabase[], report: Report): { stacksChecked: number; stacksSkipped: number } => {
   let stacksChecked = 0;
   let stacksSkipped = 0;
   // .starcistacks sits at the app root: the side folder the machine judges reads its app's tree (locateDeclaration).
   const stacksRoot = path.join(locateDeclaration(config.root).appRoot, '.starcistacks');
   for (const env of listStackEnvs(stacksRoot)) {
-    if (checkStackEnv(config, kit, declared, report, stacksRoot, env)) stacksChecked += 1; else stacksSkipped += 1;
+    if (checkStackEnv(config, declared, report, stacksRoot, env)) stacksChecked += 1; else stacksSkipped += 1;
   }
   return { stacksChecked, stacksSkipped };
 };
@@ -359,17 +330,19 @@ export function checkConnectionMap(input: CheckInput) {
   const { config, graph } = input;
   const kit = machineKit(input);
   const { ts } = kit;
-  const declared: readonly DeclaredConnection[] = config.hfs.repo.connections ?? [];
-  const byName = new Map(declared.map((connection): [string, DeclaredConnection] => [connection.name, connection]));
+  const declared = declaredDatabases(config);
+  const byName = new Map(declared.map((database): [string, DeclaredDatabase] => [database.name, database]));
   const violations: ArchitectureViolation[] = [];
   const report: Report = (rel, message, extra = {}) => { violations.push({ ruleId: RULE, path: rel, message, ...extra }); };
-  const decoratorsFile: DecoratorsFile = name => `${DATABASE_DIR}/${name}.decorators.ts`;
   const databaseFiles = [...graph.files.values()].filter(file => file.rel.startsWith(`${DATABASE_DIR}/`));
-  const state: MapState = { config, graph, kit, ts, declared, byName, violations, report, decoratorsFile };
-  checkDeclaredConnections(declared, kit, ts, report, decoratorsFile);
-  reportUndeclaredDatabaseFiles(databaseFiles, byName, report);
+  const state: MapState = { config, graph, kit, ts, declared, byName, violations, report };
+  if (declared.length > 0) {
+    checkInjectorFile(kit, ts, report);
+    checkConfigFile(declared, kit, ts, report);
+  }
+  reportRetiredFiles(databaseFiles, report);
   checkManagerCalls(graph, state);
   const registrations = checkAppRegistrations(config, kit, ts, byName, report);
-  const { stacksChecked, stacksSkipped } = checkStackConnections(config, kit, declared, report);
-  return { violations, coverage: { status: 'checked', connections: declared.length, registrations, stacksChecked, stacksSkipped } };
+  const { stacksChecked, stacksSkipped } = checkStackDatabases(config, declared, report);
+  return { violations, coverage: { status: 'checked', databases: declared.length, registrations, stacksChecked, stacksSkipped } };
 }

@@ -93,11 +93,11 @@ for (const edition of ['lite'] as const) {
   });
 }
 
-test('lite dead exports count a capability <c>Entities once PRIMARY_ENTITIES names it, and the list once app composition passes it', t => {
+test('lite dead exports count a capability <c>Entities once CORE_ENTITIES names it, and the list once app composition passes it', t => {
   const files = {
-    'apps/core/src/app.module.ts': "import { PRIMARY_ENTITIES } from '../../../src/modules/platform/database/entities';\nexport const AppModule = { entities: PRIMARY_ENTITIES };\n",
+    'apps/core/src/app.module.ts': "import { CORE_ENTITIES } from '../../../src/modules/platform/database/entities';\nexport const AppModule = { entities: CORE_ENTITIES };\n",
     'apps/core/src/main.ts': "import { AppModule } from './app.module';\nvoid AppModule;\n",
-    'src/modules/platform/database/entities.ts': "import { billingEntities } from '../../domain/billing';\nexport const PRIMARY_ENTITIES = [...billingEntities];\n",
+    'src/modules/platform/database/entities.ts': "import { billingEntities } from '../../domain/billing';\nexport const CORE_ENTITIES = [...billingEntities];\n",
     'src/modules/domain/billing/index.ts': "export { billingEntities } from './persistence/entities/index';\n",
     'src/modules/domain/billing/persistence/entities/index.ts': "import { RecordEntity } from './record.entity';\nexport const billingEntities = [RecordEntity];\n",
     'src/modules/domain/billing/persistence/entities/record.entity.ts': 'export class RecordEntity { id = "" }\n',

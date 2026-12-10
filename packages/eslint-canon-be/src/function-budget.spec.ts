@@ -13,10 +13,10 @@ import { canonRuleTester } from "../fixtures/rule-tester.ts"
 /** A real declared HFS edition; the common parameter is supplied until C08 updates the manifest. */
 const fixtureHfs = (edition: "full" | "lite", max = 80) => {
     // the connection carries a provider, a field the fixture's declared connection shape does not list
-    const primary = { name: "primary", envPrefix: "PRIMARY_DB", owner: "core", isolation: "schema", provider: "postgres" }
+    const core = { name: "core", envPrefix: "CORE_DB", owner: "core", isolation: "schema", provider: "postgres" }
     const declaration = appDeclaration("be", {
         apps: [{ name: "core", kind: "api" }],
-        connections: [primary],
+        connections: [core],
     })
     const hfs = hfsFromDeclaration({ ...declaration, edition }, TYPED_ROOT)
     return { ...hfs, ruleParams: { ...hfs.ruleParams, functionLines: max } }

@@ -593,7 +593,7 @@ rules:
       - {path: packages/eslint/be/a16-r34-schema-authority.spec.mjs, codes: [BE_SCHEMA_AUTHORITY]}
   - id: R35
     code: "BE_SCHEMA_OWNER"
-    law: "Entities and migrations live in the owning capability's `persistence/`; its `<c>Entities` and `<c>Migrations` are registered under exactly one declared connection, which every `Inject<Conn>EntityManager` of the capability names (no `CONNECTION` alias); only a platform capability the manifest lists as `perConnection` (the event-bus outbox, the job table) registers on several. In lite a capability's `persistence/entities/index.ts` declares its `<c>Entities` and `platform/database/entities.ts` names it in `PRIMARY_ENTITIES`, the one list the app composition registers. The engine-owned objects of hfs.json `sides.be.engineOwned` (the base tables, the partitions of one of them and its views, built by generated migrations) need no entity per table and are mapped by the declared capability alone."
+    law: "Entities and migrations live in the owning capability's `persistence/`; its `<c>Entities` and `<c>Migrations` are registered under exactly one declared connection, which every `InjectEntityManagerOf(\"<conn>\")` of the capability names (no `CONNECTION` alias); only a platform capability the manifest lists as `perConnection` (the event-bus outbox, the job table) registers on several. In lite a capability's `persistence/entities/index.ts` declares its `<c>Entities` and `platform/database/entities.ts` names it in the `<NAME>_ENTITIES` list of its database (`CORE_ENTITIES` for the database `core` of hfs.json `databases`), the list the app composition registers on that connection. The engine-owned objects of hfs.json `sides.be.engineOwned` (the base tables, the partitions of one of them and its views, built by generated migrations) need no entity per table and are mapped by the declared capability alone."
     kinds: [lint, codemod, design]
     gates: [settle, land, ci]
     failureCodes: ["BE_SCHEMA_OWNER"]
@@ -746,7 +746,7 @@ rules:
     docs: [docs/microservices.md#required-secrets]
     proves: [{path: packages/eslint/be/secret-default-coverage.spec.mjs, codes: ["BE_SECRET_DEFAULT"]}]
     exemplifiedBy:
-      - packages/hfs/templates/be/skeleton/src/modules/platform/database/primary.config.ts
+      - packages/hfs/templates/be/skeleton/src/modules/platform/database/database.config.ts
       - {path: packages/eslint/be/secret-default-coverage.spec.mjs, codes: ["BE_SECRET_DEFAULT"]}
     witness:
       - {path: packages/eslint/be/secret-default-coverage.spec.mjs, codes: ["BE_SECRET_DEFAULT"]}
@@ -1478,7 +1478,7 @@ rules:
       - {"path":"packages/eslint/be/named-data-access-coverage.spec.mjs","codes":["BE_UNNAMED_DATA_ACCESS"]}
     witness:
       - {"path":"packages/eslint/be/named-data-access-coverage.spec.mjs","codes":["BE_UNNAMED_DATA_ACCESS"]}
-    law: "The database is reached through the shared EntityManager, injected as a constructor parameter by the `Inject<Conn>EntityManager()` of a declared connection and called directly; no bare `@InjectEntityManager()`, `getRepository`, repository, QueryBuilder or property injection; a `DataSource` or `QueryRunner` only in `platform/database`, the cli (`be/apps/cli`, `be/src/features/cli`) and the test world `be/src/tests/world`, whose `world.db.<connection>` EntityManager the specs use. No class outside an application handler, a domain service or a platform persistence capability takes, holds or returns an `EntityManager`, `Repository`, `DataSource` or `QueryRunner` (a repository under any name, a store, dao, gateway or persistence wrapper included), no exported function whose first parameter is an `EntityManager` (a statement module), and no wrapper return type, awaited value or `provide:` token hands out a connection object."
+    law: "The database is reached through the shared EntityManager, injected as a constructor parameter by `InjectEntityManagerOf(\"<database>\")` of a database declared in hfs.json `databases` and called directly; no bare `@InjectEntityManager()`, `getRepository`, repository, QueryBuilder or property injection; a `DataSource` or `QueryRunner` only in `platform/database`, the cli (`be/apps/cli`, `be/src/features/cli`) and the test world `be/src/tests/world`, whose `world.db.<database>` EntityManager the specs use. No class outside an application handler, a domain service or a platform persistence capability takes, holds or returns an `EntityManager`, `Repository`, `DataSource` or `QueryRunner` (a repository under any name, a store, dao, gateway or persistence wrapper included), no exported function whose first parameter is an `EntityManager` (a statement module), and no wrapper return type, awaited value or `provide:` token hands out a connection object."
     kinds: [lint, design]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["BE_UNNAMED_DATA_ACCESS"]
@@ -1492,7 +1492,7 @@ rules:
       - {kind: eslint-be, id: require-entity-table-name}
   - id: R84
     code: "BE_CONNECTION_DUPLICATE"
-    law: "One physical database is one connection and one `Inject<Conn>EntityManager()` injector declared once in `platform/database`; `hfs.json` connections, connection files, injectors and module registrations correspond one to one."
+    law: "One database is one name in `hfs.json` `databases` and one `InjectEntityManagerOf(\"<name>\")` injector declared once in `platform/database/database.decorators.ts`; the declared databases, the injections, the entity lists, the module registrations and the env of every stack correspond one to one."
     kinds: [lint]
     failureCodes: ["BE_CONNECTION_DUPLICATE"]
     enforcers:
@@ -1500,7 +1500,7 @@ rules:
       - {kind: eslint-be, id: connection-map}
     gates: ["pre-commit","settle","land","ci"]
     docs: ["docs/backend-boundary-proofs.md#r84"]
-    exemplifiedBy: ["packages/hfs/templates/be/skeleton/src/modules/platform/database/primary.connection.ts","packages/hfs/templates/be/skeleton/src/modules/platform/database/primary.decorators.ts",{"path":"packages/eslint/be/r84-connection-coverage.spec.mjs","codes":["BE_CONNECTION_DUPLICATE"]}]
+    exemplifiedBy: ["packages/hfs/templates/be/skeleton/src/modules/platform/database/database.type.ts","packages/hfs/templates/be/skeleton/src/modules/platform/database/database.decorators.ts",{"path":"packages/eslint/be/r84-connection-coverage.spec.mjs","codes":["BE_CONNECTION_DUPLICATE"]}]
     proves: [{"path":"packages/eslint/be/r84-connection-coverage.spec.mjs","codes":["BE_CONNECTION_DUPLICATE"]}]
     witness: [{"path":"packages/eslint/be/r84-connection-coverage.spec.mjs","codes":["BE_CONNECTION_DUPLICATE"]},]
   - id: R85
@@ -5755,3 +5755,17 @@ rules:
       - packages/hfs/src/distribution-checks.spec.mjs
     witness:
       - {path: packages/hfs/src/distribution-checks.spec.mjs}
+  - id: R454
+    code: "DB_DATABASES_MISSING"
+    law: "An app's back end names every database it connects to in hfs.json `databases` (`{ \"<name>\": { schema, apps } }`, name kebab-case, schema a PostgreSQL identifier, apps the declared be apps that use it); there is no default database and no `primary`. Each declared database keeps its migrations under `db/migrations/<name>/` (archive `db/migrations/<name>/archive/`, pending `db/pending/<name>/`), at least one tracked (DB_MIGRATIONS_LAYOUT, DB_MIGRATIONS_MISSING); every listed app declares `<N>_DB_URL`, `<N>_DB_SCHEMA`, `<N>_DB_POOL_MAX` and `<N>_DB_ACQUIRE_TIMEOUT` in its environment in application-stacks.yaml or compose (DB_ENV_KEY_MISSING) and each environment's KEYS.md lists them (DB_ENV_KEY_UNDOCUMENTED); no PRIMARY_DB_* key remains (DB_LEGACY_PRIMARY). `starci app db migrate` runs per database, each with its own URL (`<N>_DB_URL`), schema and ledger (`starci_migrations.\"<name>\"`); the db verbs take `--database <name>` and refuse an app without `databases` (DB_DATABASES_UNDECLARED), several without a name (DB_DATABASE_REQUIRED) or an unknown name (DB_DATABASE_UNKNOWN)."
+    kinds: [check]
+    gates: [settle, land, ci]
+    failureCodes: ["DB_DATABASES_MISSING", "DB_MIGRATIONS_LAYOUT", "DB_MIGRATIONS_MISSING", "DB_ENV_KEY_MISSING", "DB_ENV_KEY_UNDOCUMENTED", "DB_LEGACY_PRIMARY"]
+    enforcers:
+      - {kind: hfs, id: databases, at: runtime/scripts/hfs/rules/databases.mjs}
+    docs:
+      - contexts/code/be/persistence.md#be-persistence-27-an-app-names-its-databases-in-hfsjson
+    proves:
+      - packages/hfs/src/databases.spec.mjs
+    witness:
+      - {path: packages/hfs/src/databases.spec.mjs}

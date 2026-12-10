@@ -32,13 +32,13 @@ function app(t: TestContext): string {
   const files: Record<string, string> = {
     'be/schemas/account.schema.json': SCHEMA,
     '.starcistacks/seeds/seeds.yaml': manifest([
-      '{id: plans, kind: sql, path: sql/010-plans.sql, target: primary, mode: upsert}',
+      '{id: plans, kind: sql, path: sql/010-plans.sql, target: core, mode: upsert}',
       '{id: banner, kind: files, path: files/banner.png, target: media, mode: once}',
     ]),
     '.starcistacks/seeds/sql/010-plans.sql': "insert into plans values ('free') on conflict do nothing;\n",
     '.starcistacks/seeds/files/banner.png': 'png',
     '.starcistacks/production/seeds/seeds.yaml': manifest([
-      '{id: first-run, kind: sql, path: sql/first.sql, target: primary, mode: once, after: [plans]}',
+      '{id: first-run, kind: sql, path: sql/first.sql, target: core, mode: once, after: [plans]}',
       '{id: owner, kind: test-account, path: data/owner.json, target: [node, cli.js, accounts, seed], schema: be/schemas/account.schema.json, mode: upsert, reason: "the one test account of production"}',
     ]),
     '.starcistacks/production/seeds/sql/first.sql': 'insert into settings values (1) on conflict do nothing;\n',
@@ -223,6 +223,7 @@ test('a deploy seeds after convergence in the database container, each app comma
 
 test('the deploy runs the seed step between convergence and verification, and its dry run lists the entries', async (t) => {
   const root = app(t);
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ databases: { core: { schema: 'public', apps: ['api'] } } }));
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), 'database:\n  target: stack\n  service: db\n');
   fs.writeFileSync(path.join(root, '.sops.yaml'), `creation_rules:\n  - age: age1${'q'.repeat(58)}\n`);
   assert.equal(hasSeedEntries(root, 'production'), true);
@@ -256,7 +257,7 @@ function driftApp(t: TestContext): string {
   const files: Record<string, string> = {
     'be/schemas/graph.schema.json': JSON.stringify({ type: 'object', required: ['name'], properties: { name: { type: 'string' } } }),
     '.starcistacks/seeds/seeds.yaml': manifest([
-      '{id: plans, kind: sql, path: sql/010-plans.sql, target: primary, mode: upsert, probe: [node, cli.js, plans, probe]}',
+      '{id: plans, kind: sql, path: sql/010-plans.sql, target: core, mode: upsert, probe: [node, cli.js, plans, probe]}',
       '{id: flows, kind: data, path: data/flows.json, target: [node, cli.js, flows, seed], schema: be/schemas/graph.schema.json, mode: upsert, probe: [node, cli.js, flows, probe]}',
       '{id: graphs, kind: data, path: data/graphs.json, target: [node, cli.js, graphs, seed], schema: be/schemas/graph.schema.json, mode: always}',
     ]),

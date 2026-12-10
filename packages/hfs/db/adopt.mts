@@ -1,12 +1,12 @@
 // adopt.mts - `starci app db adopt`: takes over a database whose schema another tool built (TypeORM's synchronize, a hosted dashboard) as the
 // database the SQL migrations describe, without replaying anything on it. `db migrate` on such a database would find an empty history and run
 // db/bootstrap.sql plus the baseline migration over tables that already exist. Adoption instead
-//   1. refuses unless the history is empty (no rows in supabase_migrations.schema_migrations) and the database holds tables;
-//   2. dumps the live schema (pg_dump --schema-only --no-owner --no-acl, the platform schemas auth, storage, extensions and
-//      supabase_migrations left out) and the same dump of a scratch database that received db/bootstrap.sql and the baseline migration
+//   1. refuses unless the ledger of the database is empty (no rows in starci_migrations."<name>") and its schema holds tables;
+//   2. dumps the live schema of the database (pg_dump --schema-only --no-owner --no-acl of its own schema, the platform schemas auth, storage, extensions and
+//      starci_migrations left out) and the same dump of a scratch database that received db/bootstrap.sql and the baseline migration
 //      (a throwaway container of the app's managed db image, or --image), and REFUSES with a summary of every difference between them,
 //      object by object, comparing the dumps as entries (type, schema, name, body), never as text;
-//   3. in ONE transaction runs db/bootstrap.sql (idempotent), creates the history table (HISTORY_DDL), applies the privileges the baseline
+//   3. in ONE transaction runs db/bootstrap.sql (idempotent), creates the ledger (historyDdl), applies the privileges the baseline
 //      replay holds (GRANT and REVOKE are idempotent) and records the baseline applied (markApplied). The baseline itself never runs.
 // `starci app db migrate` then applies every forward migration after the baseline. Dry run by default; --execute applies, armed with
 // STARCI_DB_ARMED=1 unless the database is on the loopback. The psql and pg_dump it needs run from the host, else from the pinned postgres image.
@@ -17,7 +17,7 @@ import { runVerb } from '../release/index.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
 import { BOOTSTRAP_FILE, buildModel, isLoopback, loadDatabase, requireArmed, resolveTarget } from './migrate.mjs';
 import type { DatabaseDecl } from './migrate.mjs';
-import { HISTORY_DDL, HISTORY_TABLE, PLATFORM_SCHEMAS, appTableCount, historyVersions, markApplied, pgTool, psqlTransaction, queryRows } from './postgres.mjs';
+import { PLATFORM_SCHEMAS, historyDdl, schemaTableCount, historyVersions, markApplied, pgTool, psqlTransaction, queryRows } from './postgres.mjs';
 import type { DbTarget } from './postgres.mjs';
 import { buildImage, dumpEntries, entryKey, exec, firstDifference, psqlArgs, replay, scratchTarget, startScratch } from '../runtime/scripts/hfs/db-squash.mjs';
 import type { DumpEntry } from '../runtime/scripts/hfs/db-squash.mjs';
@@ -31,7 +31,7 @@ const DIFF_LIMIT = 40;
 
 /**
  * The tables the harness owns in an app database, never part of the schema an adopted database is compared with: the seed receipts (stack/seeds.mts SEED_RECEIPTS, the one name) and the
- * migration history (supabase_migrations, a schema the compare leaves out already).
+ * migration history (the starci_migrations schema, a platform schema the compare leaves out already).
  */
 const HARNESS_TABLES: readonly string[] = [SEED_RECEIPTS];
 
@@ -164,13 +164,14 @@ export async function adoptDatabase(ctx: VerbContext, decl: DatabaseDecl, option
   if (decl.standard !== null) throw refusal('DB_ADOPT_STANDARD', 'adopt takes a database with one baseline; database.standard (a second baseline) is migrated, not adopted');
   const model = buildModel(ctx.cwd, decl);
   const baselineFile = model.baselineFile as string;
-  const target = resolveTarget(ctx, options);
-  const remote = historyVersions(ctx, target);
+  const target = resolveTarget(ctx, decl, options);
+  const ledger = decl.database.ledger;
+  const remote = historyVersions(ctx, target, ledger);
   const stamp = model.baseline as string;
-  if (remote.size > 0 && options.ifPending === true) return { ok: true, lines: [`target         ${target.how}`, `${HISTORY_TABLE} already holds ${remote.size} version(s): nothing to adopt.`], data: { adopted: false, executed: false, baseline: stamp, pending: false } };
-  if (remote.has(stamp)) return { ok: true, lines: [`target         ${target.how}`, `the baseline ${stamp} is already recorded in ${HISTORY_TABLE}. Nothing to do; starci app db migrate applies the forward migrations.`], data: { adopted: false, executed: false, baseline: stamp } };
-  if (remote.size > 0) throw refusal('DB_ADOPT_HISTORY_NOT_EMPTY', `${HISTORY_TABLE} already holds ${remote.size} version(s) and none is the baseline ${stamp}: that database is migrated, not adopted (starci app db migrate, or db restamp)`);
-  const count = appTableCount(ctx, target);
+  if (remote.size > 0 && options.ifPending === true) return { ok: true, lines: [`target         ${target.how}`, `${ledger} already holds ${remote.size} version(s): nothing to adopt.`], data: { adopted: false, executed: false, baseline: stamp, pending: false } };
+  if (remote.has(stamp)) return { ok: true, lines: [`target         ${target.how}`, `the baseline ${stamp} is already recorded in ${ledger}. Nothing to do; starci app db migrate applies the forward migrations.`], data: { adopted: false, executed: false, baseline: stamp } };
+  if (remote.size > 0) throw refusal('DB_ADOPT_HISTORY_NOT_EMPTY', `${ledger} already holds ${remote.size} version(s) and none is the baseline ${stamp}: that database is migrated, not adopted (starci app db migrate, or db restamp)`);
+  const count = schemaTableCount(ctx, target, decl.database.schema);
   if (count === 0 && options.ifPending === true) return { ok: true, lines: [`target         ${target.how}`, 'the database holds no tables: nothing to adopt (starci app db migrate builds it).'], data: { adopted: false, executed: false, baseline: stamp, pending: false } };
   if (count === 0) throw refusal('DB_ADOPT_EMPTY', 'the database holds no tables: there is nothing to adopt; starci app db migrate --execute builds an empty database from bootstrap and the baseline');
   const bootstrap = path.join(ctx.cwd, BOOTSTRAP_FILE);
@@ -192,32 +193,32 @@ export async function adoptDatabase(ctx: VerbContext, decl: DatabaseDecl, option
     ...left.map((line) => `leave          ${line}`),
     `bootstrap      ${hasBootstrap ? `${BOOTSTRAP_FILE} runs (idempotent)` : 'none in this app'}`,
     `privileges     ${privileges.length} grant statement(s) of the baseline replay`,
-    `history        ${HISTORY_TABLE} is created and the baseline ${stamp} (${baselineFile.slice(15, -'.sql'.length)}) recorded applied; the baseline is not run`,
+    `history        ${ledger} is created and the baseline ${stamp} (${baselineFile.slice(15, -'.sql'.length)}) recorded applied; the baseline is not run`,
   ];
   const data = { adopted: false, executed: false, baseline: stamp, objects: live.length, privileges: privileges.length };
   if (options.execute !== true) return { ok: true, lines: [...lines, 'dry run: read-only. Nothing applied; --execute adopts.'], data };
   if (!isLoopback(target.url)) requireArmed(ctx);
   psqlTransaction(ctx, target, [
     ...(hasBootstrap ? [{ file: bootstrap }] : []),
-    { sql: HISTORY_DDL },
+    { sql: historyDdl(ledger) },
     ...privileges.map((sql) => ({ sql })),
-    { sql: markApplied(stamp, baselineFile.slice(15, -'.sql'.length)) },
+    { sql: markApplied(ledger, stamp, baselineFile.slice(15, -'.sql'.length)) },
   ]);
-  const after = historyVersions(ctx, target);
+  const after = historyVersions(ctx, target, ledger);
   if (!after.has(stamp)) throw failure('DB_ADOPT_FINAL_MISMATCH', `the history does not record the baseline ${stamp} after adoption`);
   return { ok: true, lines: [...lines, `adopted: the history holds ${[...after].join(', ')}. starci app db migrate applies the forward migrations after it.`], data: { ...data, adopted: true, executed: true } };
 }
 
 /** The flags of `starci app db adopt`; the parser refuses every other. */
-export const SPEC: FlagSpec = { boolean: ['--execute', '--json', '--if-pending'], value: ['--db-url-env', '--image'] };
+export const SPEC: FlagSpec = { boolean: ['--execute', '--json', '--if-pending'], value: ['--db-url-env', '--image', '--database'] };
 
-/** Entry of the verb: `starci app db adopt [--execute] [--if-pending] [--db-url-env <NAME>] [--image <ref>] [--json]`. */
+/** Entry of the verb: `starci app db adopt [--database <name>] [--execute] [--if-pending] [--db-url-env <NAME>] [--image <ref>] [--json]`. */
 export function dbAdoptMain(argv: string[], io: VerbIo = {}): Promise<number> {
   return runVerb({
     label: 'starci app db adopt', name: 'db adopt', code: 'DB_USAGE', io, argv, spec: SPEC,
     run: async (ctx, flags, positional) => {
       if (positional.length) throw refusal('DB_USAGE', 'adopt takes flags only');
-      return adoptDatabase(ctx, loadDatabase(ctx.cwd), { execute: flags.execute === true, urlEnv: flags['db-url-env'] as string | undefined, image: flags.image as string | undefined, ifPending: flags['if-pending'] === true });
+      return adoptDatabase(ctx, loadDatabase(ctx.cwd, flags.database as string | undefined), { execute: flags.execute === true, urlEnv: flags['db-url-env'] as string | undefined, image: flags.image as string | undefined, ifPending: flags['if-pending'] === true });
     },
   });
 }

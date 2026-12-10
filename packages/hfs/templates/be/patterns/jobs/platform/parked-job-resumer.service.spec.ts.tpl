@@ -1,5 +1,6 @@
 import { Test } from "@nestjs/testing"
 import { mock } from "@starci/jest-preset"
+import { entityManagerToken } from "@modules/platform/database"
 import { LOGGER } from "@modules/platform/logging"
 import type { Logger } from "@modules/platform/logging"
 import { QUEUE_REDELIVERY } from "@modules/platform/queue"
@@ -11,7 +12,7 @@ import type { JobsOptions } from "./jobs.options"
 import type { JobClaims } from "./jobs.port"
 import { ParkedJobResumerService } from "./parked-job-resumer.service"
 
-const options: JobsOptions = { connection: "primary", workerId: "w-1", leaseMs: 60000, build: "b-2" }
+const options: JobsOptions = { connection: entityManagerToken("core"), workerId: "w-1", leaseMs: 60000, build: "b-2" }
 const resumed = (jobId: string): ResumedJob => ({ jobId, kind: "mail", deliveryId: `k-${jobId}-r1`, payload: { id: jobId }, correlationId: `resume:${jobId}` })
 
 const build = async () => {

@@ -8,7 +8,8 @@
  *     any function whose name starts with `Inject` that a PACKAGE declares are called only in a `*.decorators.ts` at an
  *     owner root; a raw `@Inject(...)` decorator is a finding everywhere, and an injector decorates constructor
  *     parameters only (a property or method parameter is a finding).
- *   - `injector-shape`: in `*.decorators.ts` every `Inject<Thing>` is a zero-parameter function typed
+ *   - `injector-shape`: in `*.decorators.ts` every `Inject<Thing>` is a zero-parameter function (but `InjectEntityManagerOf(name)` of
+ *     `platform/database/database.decorators.ts`, keyed by a declared database name) typed
  *     `TypedParameterDecorator<T>` whose body is `injector<T>(token)`, documented with JSDoc naming `T`; an exported
  *     token is `unique symbol = Symbol("<owner>.<thing>")`; `provide:` is a class or a `unique symbol`.
  *   - `injector-type-match`: the `T` of the injector on a constructor parameter is the parameter's annotated type.
@@ -29,6 +30,7 @@ import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import { nameOrValue, paramParts, staticText } from "./lib/ast.ts"
 import { hfsOf } from "./lib/hfs.ts"
 import { normalizePath } from "./lib/path.ts"
+import { ENTITY_MANAGER_INJECTOR, isDatabaseFile } from "./lib/persistence.ts"
 import { isPackageExport, isTsNode, packageOfExport, typed, typeOrigins, type TypeOrigin } from "./lib/types.ts"
 import { type Context, type Node, type Recommended, type RuleModule, type Rules } from "./lib/rule.ts"
 import type { HfsView } from "./lib/hfs.ts"
@@ -309,8 +311,8 @@ export const injectorShape: RuleModule = {
         docs: { description: "An injector is `(): TypedParameterDecorator<T> => injector<T>(token)` with JSDoc, over a `unique symbol` token." },
         schema: [],
         messages: {
-            name: "`{{name}}` must be named `Inject` followed by a PascalCase thing (`InjectClock`, `InjectPrimaryEntityManager`).",
-            params: "`{{name}}` takes a parameter. An injector is zero-argument; a keyed variant is a separate injector (`InjectDigitalOceanS3`, `InjectMinioS3`, never `InjectS3(key)`).",
+            name: "`{{name}}` must be named `Inject` followed by a PascalCase thing (`InjectClock`, `InjectDatabaseProbe`).",
+            params: "`{{name}}` takes a parameter. An injector is zero-argument; a keyed variant is a separate injector (`InjectDigitalOceanS3`, `InjectMinioS3`, never `InjectS3(key)`); the one exception is `InjectEntityManagerOf(name)` of `platform/database/database.decorators.ts`, keyed by a declared database name.",
             returnType: "`{{name}}` must declare its return type `TypedParameterDecorator<T>` from `platform/composition`, so the lint rule can compare `T` with the parameter annotation.",
             body: "`{{name}}` must be exactly `injector<T>(token)` with the same `T` as its return type, `injector` imported from `platform/composition`.",
             jsdoc: "`{{name}}` needs a JSDoc comment that names the injected type (`Injects the Clock port. Parameter type: Clock.`).",
@@ -366,7 +368,9 @@ const checkInjector = (context: Context, hfs: HfsView, statement: TSESTree.Expor
     const data = { name }
     if (!/^Inject[A-Z][A-Za-z0-9]*$/.test(name)) context.report({ node: id, messageId: "name", data })
     const [firstParam] = fn.params
-    if (fn.params.length > 0 && firstParam) context.report({ node: firstParam, messageId: "params", data })
+    // The one keyed injector: `InjectEntityManagerOf(name)` of the platform database capability, keyed by a declared database name.
+    const keyedByDatabase = name === ENTITY_MANAGER_INJECTOR && isDatabaseFile(hfs, context.filename || context.getFilename(), "decorators") && fn.params.length === 1
+    if (fn.params.length > 0 && firstParam && !keyedByDatabase) context.report({ node: firstParam, messageId: "params", data })
     const annotation = fn.returnType?.typeAnnotation
     const wellTyped = annotation?.type === "TSTypeReference" && annotation.typeName.type === "Identifier" && annotation.typeName.name === "TypedParameterDecorator" && typeArgsOf(annotation).length === 1
     const fromComposition = wellTyped && typeOrigins(context, annotation).some((origin) => origin.name === "TypedParameterDecorator" && inComposition(hfs, origin.file))
@@ -621,7 +625,7 @@ export const noForwardRef: RuleModule = {
 
 // -- no-string-token -------------------------------------------------------------------------------
 
-const TOKEN_GETTERS = new Set(["getEntityManagerToken", "getDataSourceToken"])
+const TOKEN_GETTERS = new Set(["getEntityManagerToken", "getDataSourceToken", "entityManagerToken"])
 
 /** A token is a class or a `unique symbol`, never a string. */
 export const noStringToken: RuleModule = {
@@ -631,11 +635,9 @@ export const noStringToken: RuleModule = {
         schema: [],
         messages: {
             string: "A string is used as an injection token. Tokens are a class or `export const THING: unique symbol = Symbol(\"<owner>.<thing>\")` in the owner's `<owner>.decorators.ts`; strings collide silently.",
-            connection: "`{{name}}(\"...\")` takes a string literal. Name the connection once as a constant in `<conn>.connection.ts` and pass that constant.",
         },
     },
     create(context) {
-        const filename = context.filename || context.getFilename()
         const isString = (node: Node): boolean => {
             if (isPackageExport(context, node, "@nestjs/core")) return false
             if (node.type === "CallExpression" && TOKEN_GETTERS.has(calleeOf(context, node).name ?? "")) return false
@@ -656,8 +658,6 @@ export const noStringToken: RuleModule = {
                 const callee = calleeOf(context, node)
                 if (isRawInject(callee) || callee.name === "injector") {
                     if (isString(first)) context.report({ node: first, messageId: "string" })
-                } else if (TOKEN_GETTERS.has(callee.name ?? "") && callee.module !== null && !posix.basename(normalizePath(filename)).endsWith(".connection.ts")) {
-                    if (staticText(first) !== null || first.type === "TemplateLiteral") context.report({ node: first, messageId: "connection", data: { name: callee.name } })
                 }
             },
         }

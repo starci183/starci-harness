@@ -7,6 +7,7 @@
 // A full app gets the same persisted Redis through planFullQueue, which runs the stack renderer below with `sealed: false`: full's
 // queue config reads QUEUE_REDIS_HOST and QUEUE_REDIS_PORT and no password, so the full Redis has no sealed member and no grants; it
 // reaches the api and worker services over the internal backing network only, and the dev environment runs it from its compose file.
+import { migrationsDirOf } from './migrations-dir.mjs';
 import { nextMigrationStamp } from './migration-stamp.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -103,12 +104,13 @@ function migrationFiles({ repoRoot, beRoot, patterns, now }: { repoRoot: string,
   ];
   const sections = candidates.filter(([, pattern, , capability]) => patterns.includes(pattern) && !fs.existsSync(path.join(beRoot, 'src', 'modules', 'platform', capability, 'index.ts')));
   if (!sections.length) return [];
-  const folder = path.join(repoRoot, 'db', 'migrations');
+  const dir = migrationsDirOf(repoRoot);
+  const folder = path.join(repoRoot, dir);
   const migrations = fs.existsSync(folder) ? fs.readdirSync(folder).filter((file) => MIGRATION.test(file)).sort(byCodeUnit) : [];
   const latest = migrations.at(-1)?.slice(0, 14);
   const stamp = nextMigrationStamp(now, latest);
   const text = sections.map(([, , source]) => template(`be/patterns/${source}`)).join('\n');
-  return [{ relative: `db/migrations/${stamp}_${sections.map(([name]) => name).join('-')}.sql`, text }];
+  return [{ relative: `${dir}/${stamp}_${sections.map(([name]) => name).join('-')}.sql`, text }];
 }
 
 /** The queue imports bullmq, which loads ioredis as an optional peer and cannot connect without it. */

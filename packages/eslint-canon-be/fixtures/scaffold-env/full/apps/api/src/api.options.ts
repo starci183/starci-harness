@@ -8,6 +8,6 @@ export interface ApiOptions {
     readonly server: ServerOptions
     /** The origin allowlist and rate limits. */
     readonly httpSecurity: HttpSecurityOptions
-    /** The primary database connection. */
+    /** The core database connection. */
     readonly database: DatabaseConnectionConfig
 }

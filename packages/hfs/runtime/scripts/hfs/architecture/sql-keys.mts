@@ -258,10 +258,11 @@ function applyStatement(state: KeyState, tokens: SqlToken[]): void {
   if (word(tokens[0], 'drop')) applyTableCommand(state, tokens, dropTable);
 }
 
+/** The tracked active migrations, one folder per declared database: db/migrations/<database>/<ts14>_<name>.sql (R454); an archive folder is no active migration. */
 function activeMigrations(root: string): string[] | null {
   const listed = lsFiles(['-z', '--cached', '--exclude-standard', '--', MIGRATIONS_DIR], { dir: root, maxBuffer: 256 * 1024 * 1024 });
   if (listed.error || listed.status !== 0) return null;
-  return listed.stdout.split('\0').filter((file: string) => path.posix.dirname(file) === MIGRATIONS_DIR
+  return listed.stdout.split('\0').filter((file: string) => path.posix.dirname(path.posix.dirname(file)) === MIGRATIONS_DIR
     && isMigrationName(path.posix.basename(file)) && migrationStamp(path.posix.basename(file).slice(0, 14)) !== null).sort(byCodeUnit);
 }
 

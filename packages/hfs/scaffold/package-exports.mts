@@ -56,9 +56,8 @@ const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.
     },
     {
       file: "be/src/modules/platform/database/index.ts",
-      source: "./primary.decorators",
-      // PRIMARY_ENTITY_MANAGER: the token a generated table service's unit spec provides its EntityManager double under.
-      names: ["InjectPrimaryEntityManager", "PRIMARY_ENTITY_MANAGER"],
+      source: "./database.decorators",
+      names: ["InjectEntityManagerOf"],
     },
   ],
   // The queue and jobs capabilities state their outbox and claim statements with the sql tag and walk rows with the in-order relay
@@ -86,7 +85,7 @@ const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.
       file: "be/src/modules/platform/database/index.ts",
       source: "./database.client",
       names: ["advisoryXactLock"],
-      beforeSource: "./primary.decorators",
+      beforeSource: "./database.decorators",
     },
   ],
   webhook: [
@@ -97,10 +96,10 @@ const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.
       beforeSource: "./errors/database.error",
     },
     {
-      // PRIMARY_ENTITY_MANAGER: the token the inbox service's unit spec provides its EntityManager double under.
+      // entityManagerToken: the token function the inbox service's unit spec provides its EntityManager double under.
       file: "be/src/modules/platform/database/index.ts",
-      source: "./primary.decorators",
-      names: ["InjectPrimaryEntityManager", "PRIMARY_ENTITY_MANAGER"],
+      source: "./database.decorators",
+      names: ["InjectEntityManagerOf", "entityManagerToken"],
     },
     {
       file: "be/src/modules/platform/http-security/index.ts",
