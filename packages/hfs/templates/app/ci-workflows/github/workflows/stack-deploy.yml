@@ -136,9 +136,9 @@ jobs:
       - uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1 # v3.5.0
         if: ${{ steps.pause.outputs.paused != 'true' }}
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
+          registry: {{imageRegistryHost}}
+          username: {{imageRegistryUsername}}
+          password: {{imageRegistryPassword}}
       - name: image digests
         id: images
         if: ${{ steps.pause.outputs.paused != 'true' }}
@@ -152,11 +152,11 @@ jobs:
           while read -r service app; do
             ref=$(jq -r --arg service "$service" '.[$service] // empty' <<<"$IMAGES")
             if [[ -z "$ref" ]]; then
-              repo="ghcr.io/${owner}/{{project}}-${app}"
+              repo="{{imageRepoPrefix}}${app}"
               digest=$(docker buildx imagetools inspect "$repo:sha-$GITHUB_SHA" --format '{{json .Manifest}}' | jq -r .digest)
               ref="${repo}@${digest}"
             fi
-            [[ "$ref" =~ ^ghcr\.io/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$ ]] || { echo "::error::no immutable image for ${service}"; exit 1; }
+            [[ "$ref" =~ ^{{imageRefPattern}}/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$ ]] || { echo "::error::no immutable image for ${service}"; exit 1; }
             echo "${service}=${ref}" >> "$GITHUB_OUTPUT"
           done <<'LIST'
           {{stackImageList}}
@@ -244,9 +244,9 @@ jobs:
           version: v3.13.2{{stackInstallAgeRollback}}
       - uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1 # v3.5.0
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
+          registry: {{imageRegistryHost}}
+          username: {{imageRegistryUsername}}
+          password: {{imageRegistryPassword}}
       - name: connect to the swarm manager
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data

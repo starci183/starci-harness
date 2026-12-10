@@ -2,7 +2,7 @@
 // (docker buildx, linux/amd64, no provenance so the digest is one manifest), passing the public build values of build-args.mts, and prints
 // `--image <service>=<registry/name@sha256:digest>` lines ready for `stack deploy`. It refuses a dirty tree and a HEAD that carries no release tag
 // (the images must come from the released commit). It never reads registry credentials: pushing uses the operator's own `docker login`.
-// The image name is `<registry host>/<owner>/<project>-<app>:<full sha>`, the owner being the GitHub owner of `origin` (ghcr.io only).
+// The image name is `<registry host>/<owner>/<project>-<app>:<full sha>`, the owner being the GitHub owner of `origin` (ghcr.io), or `<host>/<namespace>/<app>:<full sha>` for the registry `images.registry` names.
 // With --builder-host <host> (or STARCI_BUILDER_HOST) the images build through the remote rootless BuildKit of that managed VPS (the buildx builder
 // `starci-remote`, driver remote, ssh://starci-build@<host>): `--load` brings each image back over the connection, `--push` goes from the builder to the
 // registry with the operator's own docker credentials forwarded per build, so nothing is stored on the server. <host> is an ssh destination this machine
@@ -21,6 +21,7 @@ import { failure, refusal } from './errors.mjs';
 import type { ActionResult } from './remote.mjs';
 import { requireAgeIdentity } from './sealed.mjs';
 import { buildTimeArgs } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+import { DEFAULT_REGISTRY_HOST, imageRepository } from '../runtime/scripts/hfs/stack-images-registry.mjs';
 import { scanImage } from './image-scan.mjs';
 import type { ImageScan } from './image-scan.mjs';
 import { REMOTE_BUILDER } from './remote-builder.mjs';
@@ -93,7 +94,7 @@ function plan(config: DeployConfig, { sha, owner }: { sha: string; owner: string
     service,
     app: entry.app,
     dockerfile: dockerfileOf(config, entry.app),
-    ref: `${config.registry.host}/${owner}/${config.project}-${entry.app}:${sha}`,
+    ref: `${imageRepository({ registry: { host: config.registry.host, namespace: config.registry.namespace ?? null }, owner, project: config.project, app: entry.app })}:${sha}`,
     hasBuildArgs: hasBuildTimeArgs(entry),
   }));
 }
@@ -204,9 +205,9 @@ async function checkVisibility(ctx: StackContext, config: DeployConfig, images: 
 /** `build`: dry run unless execute; pushing needs --push as well. */
 export async function buildImages(ctx: StackContext, config: DeployConfig, { push = false, execute = false, builderHost }: { push?: boolean; execute?: boolean; builderHost?: string | undefined } = {}): Promise<ActionResult> {
   if (Object.keys(config.images).length === 0) throw refusal('STACK_BUILD_NO_IMAGES', 'the deploy block declares no images');
-  if (config.registry.host !== 'ghcr.io') throw refusal('STACK_BUILD_REGISTRY', `build supports ghcr.io only (deploy.registry.host is ${config.registry.host})`);
+  if (config.registry.host !== DEFAULT_REGISTRY_HOST && !config.registry.namespace) throw refusal('STACK_BUILD_REGISTRY', `${config.registry.host} needs images.registry.namespace: the images are <host>/<namespace>/<app> (only ghcr.io names them <owner>/<project>-<app>)`);
   const release = checkout(ctx, config);
-  const items = plan(config, { sha: release.sha, owner: ownerOf(ctx, config) });
+  const items = plan(config, { sha: release.sha, owner: config.registry.namespace ? '' : ownerOf(ctx, config) });
   const host = builderHost ?? (ctx.env.STARCI_BUILDER_HOST || undefined);
   const endpoint = host === undefined ? null : remoteBuilderEndpoint(host);
   const lines = [`release ${release.tag} at ${release.sha.slice(0, 12)}: ${items.length} image(s), registry ${config.registry.host} (${config.registry.visibility})`, ...items.map((item) => `  ${item.service}: ${item.dockerfile} -> ${item.ref}`)];
@@ -226,7 +227,8 @@ export async function buildImages(ctx: StackContext, config: DeployConfig, { pus
     if (push) images[item.service] = `${item.ref.slice(0, item.ref.lastIndexOf(':'))}@${outcome.digest}`;
     lines.push(push ? `pushed ${item.service}: ${images[item.service]}` : `built ${item.service} (local image ${item.ref}; push it with --push to get a digest)`);
   }
-  const visibility = push ? await checkVisibility(ctx, config, images) : { ok: true, lines: [], actual: {} };
+  // The visibility probe is ghcr's (its token endpoint and package settings); another registry's access is its own (a private registry is read with a pull secret).
+  const visibility = push && config.registry.host === DEFAULT_REGISTRY_HOST ? await checkVisibility(ctx, config, images) : { ok: true, lines: [], actual: {} };
   lines.push(...visibility.lines);
   if (push) lines.push('', 'for the deploy:', `${Object.entries(images).map(([service, ref]) => `--image ${service}=${ref}`).join(' ')} --sha ${release.sha}`);
   return { ok: visibility.ok, lines, data: { tag: release.tag, sha: release.sha, images, visibility: visibility.actual } };

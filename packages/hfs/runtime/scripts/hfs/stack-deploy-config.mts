@@ -5,12 +5,13 @@ import { isPlainObject as plain } from '../../engine/plain-object.mjs';
 import { closedFields, collector, patternField, treeFile, type Collector, type StackProblem, type TreeProbe } from './stack-config-kit.mjs';
 import { list } from '../lib/list.mjs';
 import { normalizeIngress, type IngressConfig } from './stack-ingress-config.mjs';
+import { DEFAULT_REGISTRY_HOST, type ImagesRegistry, type PullSecret, type PushSecret } from './stack-images-registry.mjs';
 
 // reason: a parsed YAML block; closedFields checks its key set and every value is validated field by field.
 type Block = any;
 
 /** What the caller knows of the app tree: file presence below .starcistacks/<env>/, the stack's services and the sealed members. */
-export interface DeployProbe extends TreeProbe { services?: Set<string>; members?: Set<string> }
+export interface DeployProbe extends TreeProbe { services?: Set<string>; members?: Set<string>; /** Does a path below the repository root exist (the chart of a k3s environment); absent means unknown, not checked. */ repoExists?: (relative: string) => boolean }
 
 /** The sealed SSH roles of `deploy.remote.sealed`: the member that holds each. */
 export interface SealedRoles { ops: string; sshKey: string; knownHosts: string }
@@ -35,7 +36,8 @@ export interface BackupConfig { image: string; keepDays: number; dir: string | n
 export const NOTIFY_OUTCOMES = ['accepted', 'rolled-back', 'rollback-failed', 'failed', 'refused'] as const;
 /** `deploy.notify`: the sealed member and key that hold the webhook URL (https), and the outcomes that are announced. */
 export interface NotifyConfig { webhook: { member: string; key: string }; on: string[] }
-export interface RegistryConfig { host: string; visibility: string }
+/** The image registry of an environment: the host, the visibility, and from `images.registry` the namespace, the CI push secret names, the pull secret and the ghcr mirror. */
+export interface RegistryConfig { host: string; visibility: string; namespace?: string | undefined; pushSecret?: PushSecret | undefined; pullSecret?: PullSecret | undefined; mirrorGhcr?: true | undefined }
 /**
  * `deploy.renamedFrom`: the stack this environment's stack was renamed from (PROJECT-STACKS-18). `stack` is the old stack name, `releasesBase` its
  * release store on the manager (default /srv/<old stack>), `volumes` maps each new volume of this environment to the old volume its data is copied from.
@@ -47,8 +49,18 @@ export interface RenamedFrom { stack: string; releasesBase: string; volumes: Rec
  */
 export interface DbUpgrade { volumes: Record<string, string> }
 
+/** One Kubernetes Secret the k3s deploy makes from the keys of a sealed member (the value never leaves memory: it goes to `kubectl apply` on stdin). */
+export interface K3sSecret { name: string; member: string; keys: string[] }
+/**
+ * `deploy.k3s` (contexts/project/edition.md "Deploy targets"): where and how a k3s environment is installed. `chart` is a path from the repository root, `values` the value files
+ * below `.starcistacks/<env>/infra/k3s/`; the verbs run `helm upgrade --install --atomic` of `release` in `namespace` on the server named by `remote`.
+ */
+export interface K3sConfig { namespace: string; release: string; chart: string; values: string[]; timeoutSeconds: number; kubeconfig: string; sudo: boolean; secrets: K3sSecret[] }
+
 /** The normalised `deploy` block. */
 export interface DeployConfig {
+  /** deploy.kind: swarm (the default) or k3s (runtime: k3s, `k3s` below). */
+  kind: 'swarm' | 'k3s';
   stack: string;
   remote: RemoteConfig;
   images: Record<string, ImageEntry>;
@@ -78,6 +90,8 @@ export interface DeployConfig {
   renamedFrom?: RenamedFrom | undefined;
   /** deploy.dbUpgrade: present only when declared. */
   dbUpgrade?: DbUpgrade | undefined;
+  /** deploy.k3s: present exactly when kind is k3s. */
+  k3s?: K3sConfig | undefined;
 }
 
 /** What `normalizeDeploy` returns: the config (null when a problem was found) and every problem. */
@@ -125,7 +139,9 @@ const ARGUMENT = /^[A-Za-z0-9_@%+=:,./-]+$/u;
 const UPPER_ENV = KEY;
 
 const FIELDS = {
-  deploy: ['stack', 'remote', 'images', 'volumes', 'secrets', 'environment', 'configs', 'passEnv', 'auto', 'approval', 'custody', 'platforms', 'postDeploy', 'verify', 'jobs', 'tasks', 'backup', 'notify', 'ingress', 'registry', 'renamedFrom', 'dbUpgrade'],
+  k3s: ['namespace', 'release', 'chart', 'values', 'timeoutSeconds', 'kubeconfig', 'sudo', 'secrets'],
+  k3sSecret: ['name', 'member', 'keys'],
+  deploy: ['kind', 'k3s', 'stack', 'remote', 'images', 'volumes', 'secrets', 'environment', 'configs', 'passEnv', 'auto', 'approval', 'custody', 'platforms', 'postDeploy', 'verify', 'jobs', 'tasks', 'backup', 'notify', 'ingress', 'registry', 'renamedFrom', 'dbUpgrade'],
   remote: ['host', 'releasesBase', 'sealed', 'serverRecipient'],
   image: ['app', 'buildArgs', 'runtimePublicEnv'],
   buildArgs: ['values', 'sealed'],
@@ -197,7 +213,7 @@ function stringList(c: Collector, at: string, value: unknown, itemPattern: RegEx
  * `deploy.remote`: the ssh alias, the releases root, the sealed owner-machine session and `serverRecipient`, the public age
  * recipient of the server's own identity that `starci app secret server-key` records.
  */
-function remote(c: Collector, block: Block): RemoteConfig {
+export function remote(c: Collector, block: Block): RemoteConfig {
   const fallback: RemoteConfig = { host: 'vps', releasesBase: null, sealed: null, serverRecipient: null };
   if (block === undefined) return fallback;
   if (!closedFields(c, 'deploy.remote', block, FIELDS.remote)) return fallback;
@@ -465,14 +481,26 @@ function postDeploy(c: Collector, block: Block, declared: Record<string, TaskCon
 const REGISTRY_HOST = /^[a-z0-9][a-z0-9.-]*(?::\d{1,5})?$/u;
 const VISIBILITY = ['public', 'private'];
 
-/** The image registry: host (default ghcr.io) and the visibility the app's packages are meant to have (default public, the canon scaffold writes it and the app owns it afterwards). */
-function registry(c: Collector, block: Block): RegistryConfig {
-  const fallback: RegistryConfig = { host: 'ghcr.io', visibility: 'public' };
+/**
+ * The image registry: host and the visibility the app's packages are meant to have (default public, the canon scaffold writes it and the app owns it afterwards).
+ * The top-level `images.registry` (stack-images-registry.mts) is the app's default: its host, namespace, secrets and mirror apply unless this block names its own host;
+ * with neither, ghcr.io.
+ */
+export function registry(c: Collector, block: Block, declared: ImagesRegistry | null = null): RegistryConfig {
+  const fallback: RegistryConfig = declared === null ? { host: DEFAULT_REGISTRY_HOST, visibility: 'public' } : {
+    host: declared.host, visibility: declared.visibility,
+    ...(declared.namespace === null ? {} : { namespace: declared.namespace }),
+    ...(declared.pushSecret === null ? {} : { pushSecret: declared.pushSecret }),
+    ...(declared.pullSecret === null ? {} : { pullSecret: declared.pullSecret }),
+    ...(declared.mirrorGhcr ? { mirrorGhcr: true as const } : {}),
+  };
   if (block === undefined) return fallback;
   if (!closedFields(c, 'deploy.registry', block, FIELDS.registry)) return fallback;
   if (block.host !== undefined) patternField(c, 'deploy.registry.host', block.host, REGISTRY_HOST);
   if (block.visibility !== undefined && !VISIBILITY.includes(block.visibility)) c.problem('deploy.registry.visibility', `must be one of ${VISIBILITY.join(', ')}`);
-  return { host: block.host ?? fallback.host, visibility: block.visibility ?? fallback.visibility };
+  // An own host replaces the declared registry as a whole: its namespace and secrets belong to the host they were declared for.
+  if (block.host !== undefined && block.host !== fallback.host) return { host: block.host, visibility: block.visibility ?? 'public' };
+  return { ...fallback, visibility: block.visibility ?? fallback.visibility };
 }
 
 function backup(c: Collector, block: Block): BackupConfig | null {
@@ -553,6 +581,74 @@ function ingress(c: Collector, block: Block, probe: DeployProbe): IngressConfig 
   return result.ingress;
 }
 
+/** The deploy fields only a Swarm environment has; a k3s one declares none of them (its chart and values hold what they did). */
+const SWARM_ONLY = ['stack', 'volumes', 'secrets', 'environment', 'configs', 'passEnv', 'postDeploy', 'jobs', 'tasks', 'backup', 'notify', 'ingress', 'renamedFrom', 'dbUpgrade'];
+const DNS_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u;
+const CHART_PATH = /^[A-Za-z0-9._][A-Za-z0-9._/-]*$/u;
+const KUBECONFIG_PATH = /^\/[A-Za-z0-9._/-]+$/u;
+const DEFAULT_KUBECONFIG = '/etc/rancher/k3s/k3s.yaml';
+const DEFAULT_K3S_TIMEOUT_SECONDS = 600;
+/** The tree a k3s environment keeps its value files in, below .starcistacks/<env>/. */
+export const K3S_TREE = 'infra/k3s/';
+
+function k3sSecrets(c: Collector, block: Block, members: Set<string>): K3sSecret[] {
+  if (block === undefined) return [];
+  if (!Array.isArray(block)) { c.problem('deploy.k3s.secrets', 'must be a list of Secrets, each { name, member, keys }'); return []; }
+  const seen = new Set<string>();
+  return block.flatMap((entry: Block, index: number): K3sSecret[] => {
+    const at = `deploy.k3s.secrets[${index}]`;
+    if (!closedFields(c, at, entry, FIELDS.k3sSecret, 'deploy.k3s.secrets')) return [];
+    nameField(c, `${at}.name`, entry.name, DNS_LABEL);
+    if (typeof entry.name === 'string' && seen.has(entry.name)) c.problem(`${at}.name`, `the Secret ${entry.name} is declared twice`);
+    seen.add(String(entry.name));
+    memberRef(c, `${at}.member`, entry.member, members);
+    return [{ name: entry.name, member: entry.member, keys: stringList(c, `${at}.keys`, entry.keys, KEY, { nonEmpty: true }) }];
+  });
+}
+
+/**
+ * `deploy.k3s`: the namespace, the release (default the namespace), the chart path from the repository root (its Chart.yaml must exist), the value files under
+ * infra/k3s/ of the environment (each must exist), the atomic timeout, the kubeconfig on the server, `sudo` and the Secrets made from sealed members.
+ */
+function k3sBlock(c: Collector, block: Block, probe: DeployProbe, members: Set<string>): K3sConfig | undefined {
+  if (block === undefined) { c.problem('deploy.k3s', 'a k3s environment declares deploy.k3s: { namespace, chart, values }'); return undefined; }
+  if (!closedFields(c, 'deploy.k3s', block, FIELDS.k3s, 'deploy.k3s')) return undefined;
+  nameField(c, 'deploy.k3s.namespace', block.namespace, DNS_LABEL);
+  if (block.release !== undefined) nameField(c, 'deploy.k3s.release', block.release, DNS_LABEL);
+  if (typeof block.release === 'string' && block.release.length > 53) c.problem('deploy.k3s.release', 'helm release names are at most 53 characters');
+  if (patternField(c, 'deploy.k3s.chart', block.chart, CHART_PATH) && (String(block.chart).includes('..') || String(block.chart).endsWith('/'))) c.problem('deploy.k3s.chart', 'must be a path from the repository root without .. or a trailing /');
+  else if (typeof block.chart === 'string' && probe.repoExists && !probe.repoExists(`${block.chart}/Chart.yaml`)) c.problem('deploy.k3s.chart', `${block.chart}/Chart.yaml does not exist`);
+  const values = Array.isArray(block.values) && block.values.length > 0 ? block.values : (c.problem('deploy.k3s.values', 'must list at least one value file below infra/k3s/'), []);
+  values.forEach((file: unknown, index: number) => {
+    const at = `deploy.k3s.values[${index}]`;
+    treeFile(c, at, file, probe);
+    if (typeof file === 'string' && !file.startsWith(K3S_TREE)) c.problem(at, `must be below ${K3S_TREE} (the infra tree of a k3s environment)`);
+  });
+  if (block.timeoutSeconds !== undefined && !(Number.isInteger(block.timeoutSeconds) && block.timeoutSeconds >= 30 && block.timeoutSeconds <= 3600)) c.problem('deploy.k3s.timeoutSeconds', 'must be a whole number of seconds from 30 to 3600');
+  if (block.kubeconfig !== undefined && (!KUBECONFIG_PATH.test(String(block.kubeconfig)) || String(block.kubeconfig).includes('..'))) c.problem('deploy.k3s.kubeconfig', 'must be an absolute path without ..');
+  return {
+    namespace: block.namespace, release: block.release ?? block.namespace, chart: block.chart, values: values.filter((file: unknown): file is string => typeof file === 'string'),
+    timeoutSeconds: block.timeoutSeconds ?? DEFAULT_K3S_TIMEOUT_SECONDS, kubeconfig: block.kubeconfig ?? DEFAULT_KUBECONFIG, sudo: flag(c, 'deploy.k3s.sudo', block.sudo, false), secrets: k3sSecrets(c, block.secrets, members),
+  };
+}
+
+/** The deploy block of a k3s environment: the swarm-only fields are refused, `remote` is required, the rest is read as a Swarm block reads it. */
+function k3sDeploy(c: Collector, block: Block, probe: DeployProbe, members: Set<string>, imagesRegistry: ImagesRegistry | null): DeployConfig {
+  for (const key of SWARM_ONLY) if (block[key] !== undefined) c.problem(`deploy.${key}`, 'belongs to a docker-swarm environment: a k3s environment keeps it in its chart and values');
+  if (block.remote === undefined) c.problem('deploy.remote', 'a k3s environment names its server: { host, sealed } (the sealed member holding VPS_HOST, VPS_USER, privateKey and knownHosts)');
+  const k3s = k3sBlock(c, block.k3s, probe, members);
+  const checks = verify(c, block.verify, new Set());
+  if (checks.exec.length > 0) c.problem('deploy.verify.exec', 'runs a command inside a Swarm task; a k3s environment verifies with deploy.verify.http');
+  const out: DeployConfig = {
+    kind: 'k3s', stack: k3s?.release ?? 'k3s', remote: remote(c, block.remote), images: images(c, block.images, new Set(), members), volumes: [], secrets: { grants: [], settings: [] },
+    environment: {}, configs: [], passEnv: [], auto: flag(c, 'deploy.auto', block.auto, false), approval: choice(c, 'deploy.approval', block.approval, APPROVALS, 'none') as DeployConfig['approval'],
+    custody: custody(c, block.custody, block.approval), platforms: platforms(c, block.platforms), verify: checks, jobs: null, tasks: {}, postDeploy: [], backup: null, notify: null,
+    ingress: null, registry: registry(c, block.registry, imagesRegistry),
+  };
+  if (k3s) out.k3s = k3s;
+  return out;
+}
+
 /**
  * Validates and normalises one `deploy` block.
  *   probe.exists(rel)  does a file exist below .starcistacks/<env>/ ?
@@ -560,14 +656,21 @@ function ingress(c: Collector, block: Block, probe: DeployProbe): IngressConfig 
  *   probe.members      the sealed member slugs of .starcistacks/<env>/secrets (empty set = unknown)
  * Returns { config, problems } ; config is null when a problem was found.
  */
-export function normalizeDeploy(block: Block, { project, probe }: { project: string; probe: DeployProbe }): DeployResult {
+export function normalizeDeploy(block: Block, { project, probe, imagesRegistry = null }: { project: string; probe: DeployProbe; imagesRegistry?: ImagesRegistry | null }): DeployResult {
   const c = collector();
   if (!closedFields(c, 'deploy', block, FIELDS.deploy)) return { config: null, problems: c.problems };
+  if (block.kind !== undefined && block.kind !== 'swarm' && block.kind !== 'k3s') c.problem('deploy.kind', 'must be swarm (the default) or k3s');
   const services = probe.services ?? new Set();
   const members = probe.members ?? new Set();
+  if (block.kind === 'k3s') {
+    const k3sConfig = k3sDeploy(c, block, probe, members, imagesRegistry);
+    return { config: c.problems.length === 0 ? k3sConfig : null, problems: c.problems };
+  }
+  if (block.k3s !== undefined) c.problem('deploy.k3s', 'belongs to a k3s environment: declare deploy.kind: k3s');
   if (block.stack !== undefined) nameField(c, 'deploy.stack', block.stack);
   const tasks = tasksOf(c, block.tasks, services);
   const config: DeployConfig = {
+    kind: 'swarm',
     stack: block.stack ?? project,
     remote: remote(c, block.remote),
     images: images(c, block.images, services, members),
@@ -587,7 +690,7 @@ export function normalizeDeploy(block: Block, { project, probe }: { project: str
     backup: backup(c, block.backup),
     notify: notify(c, block.notify, members),
     ingress: ingress(c, block.ingress, probe),
-    registry: registry(c, block.registry),
+    registry: registry(c, block.registry, imagesRegistry),
   };
   if (block.stack === undefined && !NAME.test(String(project))) c.problem('deploy.stack', `the stack name ${project} must match ${NAME}`);
   const renamed = renamedFrom(c, block.renamedFrom, config.stack, config.volumes);

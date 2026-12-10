@@ -64,8 +64,9 @@ slot or rule is the authority, not this page.
 
 ## Infrastructure the project runs
 
-- `.starcistacks/` stays NIVO's own environments: it admits the Swarm infra tree for the production environment and the compose infra tree for the dev
-  environment, no k8s or terraform tree. Owner: slot `app.starcistacks`; R10, R276, R372. The dev environment is `docker-compose` with a `local`
+- `.starcistacks/` stays NIVO's own environments: it admits the Swarm infra tree for the production environment, the compose infra tree for the dev
+  environment and, for an environment that declares `deploy.kind: k3s`, the k3s infra tree `<env>/infra/k3s/` (the value files of its chart; see "Deploy targets"),
+  no root `k8s/` or terraform tree. Owner: slot `app.starcistacks`; R10, R276, R372, R294. The dev environment is `docker-compose` with a `local`
   block, brought up by `starci app stack up --env dev --execute` (PROJECT-STACKS-6): the db container, the declared Redis and the other declared
   dependencies run from its compose file, the api and web natively. The `db:create`, `db:start` and `db:stop` scripts are not the way to start it.
 - A self-hosted distribution lives outside it, at the repository root (owner decision 2026-12-10, "ok cook đi"): an app MAY add `charts/<chart>/`
@@ -77,13 +78,42 @@ slot or rule is the authority, not this page.
   declarations; a tool missing from a dev machine is a warning naming its install command, in CI an error, so an app that carries a distribution installs
   helm, kubeconform, terraform and shellcheck in its CI job. Owners: slots `app.dist-chart`, `app.deploy`, `app.dist-terraform`,
   `app.dist-terraform-state`; R453. Not built yet: the managed `ci.yml` does not render those install steps (the app adds them).
-- The verbs are `app db new|plan|migrate|adopt|dump|post-cutover`, `app secret init --env dev`, `stack prepare|doctor|up|status|logs|down|verify` for dev, `stack deploy|verify|rollback` for production, `docker build|up|down`.
+- The verbs are `app db new|plan|migrate|adopt|dump|post-cutover`, `app secret init --env dev`, `stack prepare|doctor|up|status|logs|down|verify` for dev, `stack deploy|verify|rollback` for production, `stack render|deploy|verify|status|rollback` for a k3s environment, `docker build|up|down`.
   Owner: [README.md](../../README.md) (verb groups; `starci explain` lists what is built).
 
 ## Deploy targets
 
 - The back end deploys to the Swarm stack; the database deploys through its own workflow. Owners: slots
   `app.ci-stack-deploy`, `app.ci-db`, `app.ci-images`.
+- An app may declare, next to its Swarm `production`, an environment whose `runtime` is `k3s` and whose `deploy.kind` is `k3s` (the owner's decision
+  of 2026-12-10: NIVO runs its own services, landing, admin, license and registry, on one k3s VPS as `environments.control`, and the SaaS Swarm
+  `production` stays as it is, deployable on demand). A k3s environment is a helm release, not a stack: `deploy.k3s` names the `namespace`, the
+  `release` (default the namespace), the `chart` (a path from the repository root whose `Chart.yaml` exists), the `values` files (each below
+  `.starcistacks/<env>/infra/k3s/`, each existing), the atomic `timeoutSeconds` (default 600), the `kubeconfig` on the server (default
+  `/etc/rancher/k3s/k3s.yaml`), `sudo`, and `secrets`: Kubernetes Secrets made from the keys of sealed members. `deploy.remote` names the server
+  exactly as a Swarm environment does (`sealed` holds VPS_HOST, VPS_USER, privateKey and knownHosts), and `deploy.images` and `deploy.verify.http`
+  read as they do there; the Swarm-only fields (`stack`, `volumes`, `secrets`, `environment`, `configs`, `passEnv`, `postDeploy`, `jobs`,
+  `tasks`, `backup`, `notify`, `ingress`, `renamedFrom`, `dbUpgrade`) and `composeFiles` are refused: the chart and its values hold what they held.
+  Owners: R294 (`STACKS_DEPLOY_CONFIG_INVALID`, and `STACKS_K3S_KIND_MISMATCH` when `runtime` and `deploy.kind` disagree),
+  [`stack-deploy-config.mts`](../../packages/hfs/runtime/scripts/hfs/stack-deploy-config.mts) (`normalizeDeploy`); slot `app.starcistacks`.
+- `starci app stack render|deploy|verify|status|rollback --env <k3s env>` (and `connect|disconnect` for CI) are the only verbs of a k3s environment; any
+  Swarm verb refuses it (`STACK_K3S_UNSUPPORTED`). `render` writes the helm values the deploy generates (`values.generated.json`: `images.<service>`,
+  `image.repositoryPrefix` and `image.tag`, `registry`) and names the Namespace and Secrets it would apply; `deploy` (a dry run until `--execute`)
+  applies them with `kubectl apply -f -` (the values go on stdin, never into an argument, a file or a line), ships the chart and the values as one archive
+  and runs `helm upgrade --install --atomic --wait` on the server over the sealed SSH remote the Swarm verbs use, then verifies; `verify` runs the
+  declared public journeys and checks that the release is `deployed` and every workload ready; `status` reports the release, its history and the
+  readiness of its workloads; `rollback` runs `helm rollback` to `--release <revision>` or the revision before the current one (services come back,
+  data never does). Owners: [`stack/k3s.mts`](../../packages/hfs/stack/k3s.mts), [`stack/cli.mts`](../../packages/hfs/stack/cli.mts). Not yet built: a
+  k3s environment has no release journal or backup verb, the chart's own migration jobs are its only data step, and `deploy.auto` does not yet
+  deploy it from CI (the deploy job of `stack-deploy.yml` is Swarm's); a k3s deploy runs from an owner machine or a hand-written job.
+- The images of an app come from one registry: the top-level `images.registry` of `application-stacks.yaml` (`host`, `namespace`, `visibility`,
+  `pushSecret`, `pullSecret`, `mirrorGhcr`), and ghcr.io when it is absent. With a `namespace` an image is `<host>/<namespace>/<app>` (NIVO:
+  `registry.nivo.vn/nivo/api`); on ghcr.io it stays `ghcr.io/<owner>/<project>-<app>`. `pushSecret` names the two GitHub secrets CI logs in with
+  (`username`, `password`: names only; required for a host other than ghcr.io, whose default login is the actor and the workflow token);
+  `pullSecret` names the Kubernetes Secret a k3s deploy makes for the cluster to pull with and the sealed member and keys it is made from;
+  `mirrorGhcr: true` also pushes every image to ghcr.io. The generated `images.yml` and `stack-deploy.yml` read it, so the login, the repository
+  and the immutable-reference check follow it; `stack build` names the images by it. Owners: R294 (`STACKS_IMAGES_REGISTRY_INVALID`),
+  [`stack-images-registry.mts`](../../packages/hfs/runtime/scripts/hfs/stack-images-registry.mts), slots `app.ci-images`, `app.ci-stack-deploy`.
 - A front end may be hosted without its own image; back-end images stay required. Owner: slot `repo.app-image`.
 
 ## What CI runs

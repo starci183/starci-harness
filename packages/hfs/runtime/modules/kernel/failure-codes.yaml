@@ -5360,6 +5360,27 @@ STACKS_DEPLOY_CONFIG_INVALID:
   owner: op-retry
   kind: check-finding
 
+STACKS_IMAGES_REGISTRY_INVALID:
+  title: "The images.registry block of application-stacks.yaml is not coherent"
+  title_vi: "Khối images.registry trong application-stacks.yaml không nhất quán"
+  meaning_vi: "images.registry (registry chứa image của ứng dụng) có trường lạ, host hoặc namespace sai mẫu, thiếu namespace khi host không phải ghcr.io, có namespace với ghcr.io, hoặc pushSecret, pullSecret nêu tên sai mẫu."
+  causes_vi:
+    - "Vi phạm R294: images.registry được kiểm bằng đúng normalizeImagesRegistry mà các động từ starci app stack và starci app sync dùng."
+    - "Registry khác ghcr.io được khai báo mà chưa nêu namespace nên không dựng được tên image <host>/<namespace>/<app>."
+  nextStep_vi: "Sửa trường nêu trong thông báo (images.registry.<trường>); ghcr.io không cần namespace, registry khác bắt buộc có; chỉ ghi tên secret, không ghi giá trị."
+  owner: op-retry
+  kind: check-finding
+
+STACKS_K3S_KIND_MISMATCH:
+  title: "runtime k3s and deploy.kind k3s of an environment disagree"
+  title_vi: "runtime k3s và deploy.kind k3s của một môi trường không khớp nhau"
+  meaning_vi: "Một môi trường khai báo runtime: k3s mà khối deploy không khai báo kind: k3s, hoặc khai báo deploy.kind: k3s mà runtime không phải k3s."
+  causes_vi:
+    - "Vi phạm R294: môi trường k3s khai báo cả hai (runtime: k3s và deploy.kind: k3s) để động từ starci app stack chọn đúng đường triển khai helm thay vì Swarm."
+  nextStep_vi: "Khai báo cả runtime: k3s và deploy.kind: k3s (cùng deploy.k3s) cho môi trường k3s, hoặc bỏ cả hai cho môi trường docker-swarm."
+  owner: op-retry
+  kind: check-finding
+
 STACKS_INGRESS_INVALID:
   title: "The ingress, DNS or TLS declaration of a Swarm environment is incomplete or inconsistent"
   title_vi: "Khai báo ingress, DNS hoặc TLS của môi trường Swarm thiếu hoặc không nhất quán"

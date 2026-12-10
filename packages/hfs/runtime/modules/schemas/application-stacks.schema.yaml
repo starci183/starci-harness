@@ -197,6 +197,14 @@ properties:
       integration: {$ref: '#/$defs/testWorkers'}
       e2e: {$ref: '#/$defs/testWorkers'}
   ci: {$ref: '#/$defs/ciDeclaration'}
+  images:
+    description: >-
+      The app's image settings (contexts/project/stacks.md contexts/project/edition.md "Deploy targets"). `registry` says where CI pushes the images and where the deploys pull them from;
+      absent, ghcr.io as before. R294 judges it (STACKS_IMAGES_REGISTRY_INVALID).
+    type: object
+    additionalProperties: false
+    properties:
+      registry: {$ref: '#/$defs/imagesRegistry'}
   gates:
     description: >-
       Quality gates this app does not run, on every branch and in every runner (starci app check in both envs, the managed pre-commit and pre-push hooks, the release gate and the rendered
@@ -664,7 +672,7 @@ $defs:
   environment:
     type: object
     additionalProperties: false
-    required: [status, runtime, composeFiles, components, runbook, secrets]
+    required: [status, runtime, components, runbook, secrets]
     properties:
       short:
         description: >-
@@ -698,8 +706,16 @@ $defs:
             type: array
             uniqueItems: true
             items: {type: string, pattern: '^[a-z0-9][a-z0-9._-]*(?:/[A-Za-z_][A-Za-z0-9_]*)?$'}
-      runtime: {enum: [docker-compose, docker-swarm]}
-      composeFiles: {type: array, minItems: 1, items: {type: string, minLength: 1}}
+      runtime:
+        description: >-
+          docker-compose (the dev kind), docker-swarm (the VPS delivery), or k3s (a k3s server installed by helm: contexts/project/edition.md "Deploy targets"; its deploy block declares kind: k3s
+          and k3s, its infra tree is .starcistacks/<env>/infra/k3s/ and it declares no composeFiles).
+        enum: [docker-compose, docker-swarm, k3s]
+      composeFiles:
+        description: The compose or Swarm sources of the environment, relative to .starcistacks/<env>; required for every runtime but k3s (the gate refuses an empty list there).
+        type: array
+        minItems: 1
+        items: {type: string, minLength: 1}
       renderedModel:
         description: Tracked rendered model relative to .starcistacks/<environment>, such as infra/swarm/rendered.yaml.
         type: string
@@ -979,6 +995,11 @@ $defs:
     additionalProperties: false
     properties:
       stack: {$ref: '#/$defs/deployName'}
+      kind:
+        description: swarm (default), or k3s for an environment whose runtime is k3s; then `k3s` is required and the Swarm-only fields (stack, volumes, secrets, environment, configs, passEnv, postDeploy, jobs, tasks, backup, notify, ingress, renamedFrom, dbUpgrade) are refused.
+        enum: [swarm, k3s]
+        default: swarm
+      k3s: {$ref: '#/$defs/deployK3s'}
       remote: {$ref: '#/$defs/deployRemote'}
       images:
         description: Service -> the image the deploy injects; the managed workflow builds one per entry.
@@ -1285,6 +1306,64 @@ $defs:
         uniqueItems: true
         minItems: 1
         items: {enum: [accepted, rolled-back, rollback-failed, failed, refused]}
+  imagesRegistry:
+    description: >-
+      The registry the app's images live in. `host` and `namespace` name the repository <host>/<namespace>/<app> (no namespace: ghcr.io, <host>/<owner>/<project>-<app>). `pushSecret` names the
+      two GitHub secrets CI logs in with (default: github.actor and the workflow token on ghcr.io). `pullSecret` names the Kubernetes Secret a k3s deploy makes for the cluster to pull with, and the sealed
+      member and keys it is made from. `mirrorGhcr` also pushes every image to ghcr.io. Names only, never a value.
+    type: object
+    additionalProperties: false
+    required: [host]
+    properties:
+      host: {type: string, pattern: '^[a-z0-9][a-z0-9.-]*(?::[0-9]{1,5})?$'}
+      namespace: {type: string, pattern: '^[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*$'}
+      visibility: {enum: [public, private], default: public}
+      pushSecret:
+        type: object
+        additionalProperties: false
+        required: [username, password]
+        properties:
+          username: {$ref: '#/$defs/deployKey'}
+          password: {$ref: '#/$defs/deployKey'}
+      pullSecret:
+        type: object
+        additionalProperties: false
+        required: [name, member, usernameKey, passwordKey]
+        properties:
+          name: {$ref: '#/$defs/deployName'}
+          member: {$ref: '#/$defs/deployName'}
+          usernameKey: {$ref: '#/$defs/deployKey'}
+          passwordKey: {$ref: '#/$defs/deployKey'}
+      mirrorGhcr: {type: boolean, default: false}
+  deployK3s:
+    description: >-
+      How a k3s environment is installed (contexts/project/edition.md "Deploy targets"): `helm upgrade --install --atomic` of `release` in `namespace` from the chart at `chart` (a path from the repository root) with the value files
+      `values` (below .starcistacks/<env>/infra/k3s/), over the sealed SSH remote. `secrets` are Kubernetes Secrets made from the keys of sealed members. `kubeconfig` is the file on the server (default
+      /etc/rancher/k3s/k3s.yaml); `sudo` runs helm and kubectl through sudo.
+    type: object
+    additionalProperties: false
+    required: [namespace, chart, values]
+    properties:
+      namespace: {type: string, pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$'}
+      release: {type: string, pattern: '^[a-z0-9](?:[a-z0-9-]{0,51}[a-z0-9])?$'}
+      chart: {type: string, minLength: 1}
+      values:
+        type: array
+        minItems: 1
+        items: {$ref: '#/$defs/deployTreePath'}
+      timeoutSeconds: {type: integer, minimum: 30, maximum: 3600}
+      kubeconfig: {$ref: '#/$defs/deployAbsolutePath'}
+      sudo: {type: boolean}
+      secrets:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [name, member, keys]
+          properties:
+            name: {type: string, pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$'}
+            member: {$ref: '#/$defs/deployName'}
+            keys: {$ref: '#/$defs/deployKeyList'}
   deployRegistry:
     description: >-
       The image registry and the visibility the app's packages are meant to have. The canon scaffold writes `public`; the value then belongs to the app.

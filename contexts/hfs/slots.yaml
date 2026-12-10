@@ -1517,7 +1517,7 @@ slots:
       - images/<name>/**
       - <env>/README.md
       - <env>/environment.json
-      - <env>/infra/{compose,swarm}/**
+      - <env>/infra/{compose,swarm,k3s}/**
       - <env>/infra/metadata.json
       - <env>/runtime/{config,env}/**
       - <env>/runtime/env/KEYS.md
