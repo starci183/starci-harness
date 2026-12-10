@@ -199,7 +199,8 @@ export const renderEdge = (config: HostConfig, routes: readonly EdgeRoute[], soc
             defined.add(middleware)
         }
         const router = (name: string, rule: string, extra: Record<string, string>): void => {
-            labels[`traefik.http.routers.${name}.rule`] = rule
+            // a stack file is interpolated by docker stack deploy: a literal $ (a HostRegexp anchor) is written $$
+            labels[`traefik.http.routers.${name}.rule`] = rule.replaceAll("$", "$$$$")
             labels[`traefik.http.routers.${name}.entrypoints`] = edge.entrypoint
             labels[`traefik.http.routers.${name}.service`] = route.service
             if (middleware !== undefined) labels[`traefik.http.routers.${name}.middlewares`] = middleware
