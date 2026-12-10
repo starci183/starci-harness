@@ -255,7 +255,7 @@ function trailingNewline(text: string): string {
  */
 export { DB_BASE_IMAGE };
 /** The PGDG package of pgvector at the exact version the db image installs (the one extension the image does not ship). */
-export const PGVECTOR_PACKAGE = 'postgresql-17-pgvector=0.8.7-1.pgdg13+1';
+export const PGVECTOR_PACKAGE = 'postgresql-17-pgvector=0.8.7-1.pgdg13+2';
 /**
  * The pgmq release the db image installs for the event bus: its source tarball, verified by sha256
  * when Docker adds it. PGDG does not package pgmq; it is SQL objects only, so the Dockerfile copies its control and script files.
