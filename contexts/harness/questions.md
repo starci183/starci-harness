@@ -3,8 +3,8 @@
 1. **`pattern` verbs:** their own group, or inside `app`?
 2. **Placing a feature across running workflows.** Should the Supervisor place it by a path-ownership map kept as data,
    amending only the workflows that own the touched paths, with the model deciding only what the map cannot place?
-3. **Who pushes in a lite app.** Under Orca, Debug alone merges and pushes ([authority/README.md](../authority/README.md)), and no worker,
-   Kernel or Supervisor does. How does a lite chat agent (role `agent`), which has no Debug beside it, push?
+3. **Who pushes in an app.** Under Orca, Debug alone merges and pushes ([authority/README.md](../authority/README.md)), and no worker,
+   Kernel or Supervisor does. How does a chat agent (role `agent`), which has no Debug beside it, push?
 4. **Secret scan reach.** The scan carries the provider shapes, forbidden paths and the quoted keyword assignment, not
    the unquoted dotenv form, SQL role passwords or badge-token exemptions. Add them, or accept the gap?
 5. **Replan owner gate.** When a replan drops or redoes more than a threshold, should the Kernel hold it for the
@@ -21,14 +21,8 @@
 11. **Soft-treatment text contrast.** `DNA-COMMON-TREATMENT-TEXT-CONTRAST` fails on colour alone (a text on a soft card
    in core at 4.43:1 against 4.5:1, a text in offset-pop at 1:1) and runs as a known gap. Retire the law, or name the
    colours of the soft treatment to move?
-12. **Saga and projection in lite.** The pattern topics ([saga.md](../code/be/saga.md),
-   [projections.md](../code/be/projections.md)) describe each running in lite, while `app add saga|projection` serves
-   full apps only. Do lite apps get both patterns (and their templates), or are they full-only?
 13. **Branch protection on the app check.** Should an app's `main` branch protection require the CI check run, or do
    the pre-push gate and the release's warm-cache check remain the only holds?
-14. **The e2e world in lite.** R32 (an app is proven by the e2e test world) and R47 (the e2e project of the one jest config)
-   require a world lite forbids (R212). Scope both to the full edition, or state lite's proof (the wiring check and
-   services) in their laws?
 15. **Which logic roles owe a unit spec.** R281 asks a unit spec of every declared logic role, R47 full per-file coverage of
    logic-role files, and R102 places a unit spec only beside a unit-tested subject. One rule: every logic role owes a spec,
    or it owes coverage and a spec is optional?
@@ -37,7 +31,7 @@
    `*.config.ts`. Name `*.config.ts` in R43, or move the helpers to `main.ts` and `<app>.env.ts`?
 17. **Own images: digest or version.** R164 pins a stack component image by digest or exact version. Pin the app's own
    images by digest only, as its release records already deploy them, or keep the version tag allowed?
-18. **Rules that restate one law.** R06, R220 (lite only) and R277 each say a secret exists only sealed under
+18. **Rules that restate one law.** R06, R220 and R277 each say a secret exists only sealed under
    `.starcistacks/<env>/secrets/`; R18 and R303 both forbid inline suppression; R22 and R72 both forbid a type assertion.
    Merge each set into one rule (R06, R303, R72), or keep them as separate enforcers?
 19. **A message transport inside an api feature.** The back-end patterns let an api feature keep `transport/message`, while
@@ -49,12 +43,6 @@
 21. **Finding codes with no rule.** The back-end and stack patterns name codes no rule of
    [hfs/rules.yaml](../hfs/rules.yaml) lists among its failure codes (`BE_APP_MODULE_LIST_INLINE`, `BE_REST_ROUTE_UNDECLARED`,
    `BE_WEBHOOK_INBOX_KEY` and several `DB_*`). Give each a rule, or drop it from the patterns?
-22. **Correlation ids in lite.** BE-LOGGING-4 (a correlation id on every producer, HTTP call and job) applies only to an app
-   that declares the `logging` pattern, and the lite reference declares none. Does a lite app declare `logging`, or stay
-   without correlation ids?
-23. **Lite and the message patterns.** The event-bus, reactors and services topics are written for the full edition and were
-   not verified against a lite app. Rewrite them for lite, or mark them full-only (as question 12 asks for saga and
-   projections)?
 24. **The client catalog `pick`.** R60 gives client components only the keys they `pick`, but no check implements it (the
    `i18n-catalog` check judges key parity) and the reference passes the whole catalog. Implement `pick` in the check, or
    drop it from R60's law?

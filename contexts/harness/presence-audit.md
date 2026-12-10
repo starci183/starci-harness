@@ -46,7 +46,7 @@ may switch those gates off ([project/lint.md](../project/lint.md) PROJECT-LINT-4
 | R267 | images lock, release pointers, health assertions, backup per Swarm environment | a | `rules/stacks-release.mts:68`, `:80` |
 | R268 | a jobs declaration per scheduler | a | `rules/stacks-release.mts:37` |
 | R269 | Dependabot, `npm audit`, SBOM and provenance | a | `rules/supply-chain.mts:205` |
-| R272 | the boot proof of every lite back-end app | a | `rules/boot-proof.mts:8` |
+| R272 | the boot proof of every back-end app | a | `rules/boot-proof.mts:8` |
 | R273, BE-TEST-13 | the coverage tiers and the per-file floor over the measured logic (owner 2026-11-25) | a | coverage gate, `rules/coverage-below.mts` |
 | R275 | one ingress per Swarm environment | a | `rules/stacks-ingress.mts:35` |
 | R280 | a production consumer per enum member, queue constant, error code, catalog key | a | `rules/unused-symbol.mts:14` |
@@ -55,7 +55,7 @@ may switch those gates off ([project/lint.md](../project/lint.md) PROJECT-LINT-4
 | R302, BE-AI-6 | a tool catalog for a served MCP server | a | `rules/mcp-tools.mts` (`HFS_MCP_TOOLS_SNAPSHOT_MISSING`, `HFS_MCP_TOOLS_SNAPSHOT`) |
 | R333, R35 | every entity listed in a `<NAME>_ENTITIES` list, every listed column in the migrations | a | machine `architecture/schema-owner.mts:203`, `packages/hfs/db/drift.mts` |
 | R343 | a committed check cache record per base | a | `packages/hfs/cache/trust.mts:15` (`HFS_CHECK_CACHE_MISSING`) |
-| R372 | a lite app's dev environment | a | `rules/stacks-local.mts:83` |
+| R372 | an app's dev environment | a | `rules/stacks-local.mts:83` |
 | R388, PROJECT-BRANCH-1 | `main` and `dev` | a | `dev-branch.mts:1` |
 | R393 | every migration file applied to the dev database (`--env local`) | a | `packages/hfs/stack/local-live-checks.mts:7` |
 | R395, PROJECT-GALLERY-1, PROJECT-GALLERY-2, PROJECT-GALLERY-4, PROJECT-GALLERY-5, PROJECT-GALLERY-6 | the gallery; a screen (`screen.yaml`) per `page.tsx` route of the front end | a | `rules/gallery.mts` (`HFS_APP_GALLERY_MISSING` the folder; `HFS_APP_GALLERY_ROUTE_MISSING` a route with no screen, so an empty `gallery/pages/` fails), `rules/gallery-design.mts` (the design manifest, shots and page findings; no approval finding); `localOnly`: warnings in `--env local`, errors in `--env prod` |

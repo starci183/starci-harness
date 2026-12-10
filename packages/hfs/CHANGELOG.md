@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.40 - 2026-12-11
+
+- Changed (breaking, h-no-lite, owner 2026-12-11, R276): the failure code `STACKS_LITE_SELFHOSTED_DB` is renamed `STACKS_BACKING_UNDECLARED_STORE`, with no alias for the old name. The refusals are the same: a PostgreSQL or MongoDB image beside the app's own `db` service, and a Redis or Qdrant image `hfs.json` `sides.be.backing` does not declare. R276 now says what an app runs (the `db` service built from the managed `.starcistacks/images/db/Dockerfile` with pgvector and pgmq, vectors included; Redis or Qdrant only when declared) and no longer speaks of a lite edition; the other prose of the rules, slots and patterns catalogs that named the lite edition is reworded the same way.
+- App follow-up: an app whose stack declaration, cutover record or spec names `STACKS_LITE_SELFHOSTED_DB` renames it `STACKS_BACKING_UNDECLARED_STORE`.
+
 ## 6.17.39 - 2026-12-10
 
 - Fixed (h-db-adopt-named, BE-PERSISTENCE-27, R454 `DB_MIGRATE_NOT_ADOPTED`): a database migrated before the app named its databases is adopted by name. `starci app db adopt --database <name>` moves the rows of that database's files (`db/migrations/<name>/` and its archive, matched by stamp, by the pre-move path or by the git rename across the move, plus its restamp sources) from the one legacy ledger `supabase_migrations.schema_migrations` into `starci_migrations."<name>"` in one transaction, leaving the other databases' rows and the legacy table as they are; a row two databases claim that its recorded name does not settle is refused `DB_ADOPT_LEDGER_AMBIGUOUS`. A schema another tool built still takes the baseline compare, which now refuses `DB_ADOPT_NO_BASELINE` only on that road and says why (no legacy ledger, or no row of the database's files). Without `--database` an app with several databases is refused `DB_DATABASE_REQUIRED`.

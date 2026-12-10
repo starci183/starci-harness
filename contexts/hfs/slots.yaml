@@ -1168,7 +1168,7 @@ slots:
       - app
     path: browser/
     presence: opt-in
-    goesTo: "the full edition: a lite app has no e2e world, so no browser journey"
+    goesTo: "the full edition: an app has no e2e world, so no browser journey"
     tracked: tracked
     tier: none
     tests: none
@@ -1184,7 +1184,7 @@ slots:
       - app
     path: browser/tsconfig.json
     presence: opt-in
-    goesTo: "the full edition: a lite app has no browser journey to type-check"
+    goesTo: "the full edition: an app has no browser journey to type-check"
     tracked: tracked
     tier: none
     tests: none
@@ -3353,7 +3353,7 @@ slots:
     presence: optional
     tracked: tracked
     tier: e2e
-    why: "the world of the optional integration specs of a lite app: global-setup.ts connects to the
+    why: "the world of the optional integration specs of an app: global-setup.ts connects to the
       local db service (`npm run db:start`, with the migrations applied by `npm run db:push`) and starts no container, no toxiproxy and no stack of its own; use-test-world.ts
       exports useTestWorld({ modules: [...] }) -> world.db.<connection> (the shared EntityManager)
       and world.fake.<provider> (a network-edge fake of an external SaaS). There is no world.apps
@@ -4085,7 +4085,7 @@ slots:
     owner: true
     requires:
       - index.ts
-    why: the session issuer's client; in lite one @starci/auth client instance calls the app's own back-end
+    why: the session issuer's client, one @starci/auth client instance calls the app's own back-end
       auth doors and keeps the access token in its memory
     tests: none
     rules:

@@ -1,5 +1,5 @@
 // R276: an app runs exactly its own PostgreSQL (the db component, the image its managed .starcistacks/images/db/Dockerfile builds) with pgvector, and admits only the backing services hfs.json declares.
-// (A declared Redis running as one AOF service on a named volume, and sidecar SQLite persisting on declared named volumes, stay conventions held by review.)
+// (A declared Redis running as one AOF service on a named volume, and a sidecar keeping its storage on a declared volume, stay conventions held by review.)
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { repositoryOf } from '../../lib/stack-services.mjs';
 import { loadSlotManifest } from '../slots.mjs';
@@ -31,10 +31,10 @@ function imageIssues(components: Parsed, services: Parsed, { catalog, declared }
       if (!present(entry?.image)) continue;
       const service = serviceOfImage(catalog, entry.image);
       if (DATABASE_IMAGE.test(repositoryOf(entry.image)))
-        errors.push({ code: 'STACKS_LITE_SELFHOSTED_DB', at: `${prefix}.${id}.image`,
+        errors.push({ code: 'STACKS_BACKING_UNDECLARED_STORE', at: `${prefix}.${id}.image`,
           message: 'an app runs one database, the db component of the image .starcistacks/images/db/Dockerfile builds (the official postgres image plus pgvector); no other Postgres or Mongo image' });
       else if (service !== null && !declared.has(service))
-        errors.push({ code: 'STACKS_LITE_SELFHOSTED_DB', at: `${prefix}.${id}.image`,
+        errors.push({ code: 'STACKS_BACKING_UNDECLARED_STORE', at: `${prefix}.${id}.image`,
           message: `an app runs ${service} only when hfs.json sides.be.backing declares it for the capability that needs it` });
     }
   }

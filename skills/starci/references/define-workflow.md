@@ -20,7 +20,7 @@ starci task status
 starci app info
 ```
 
-`app info` answers in a lite app only. Then read the app's `hfs.json` and its `.starciwork/` (the concept catalog
+`app info` answers in an app only. Then read the app's `hfs.json` and its `.starciwork/` (the concept catalog
 `concepts/README.md` and the concepts of the folders the goal touches) and the code the goal touches. Fold what you find into the goal and the tasks.
 
 ## 3. Draft the tasks

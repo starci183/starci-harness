@@ -441,7 +441,7 @@ rules:
     witness:
       - {path: packages/eslint/be/legacy-owner-graph.a16.spec.mjs}
     templateNa: "Tier and package direction are constraints on cross-owner import graphs; no dedicated cross-owner graph scaffold is generated."
-    law: "The tier direction matrix; a shared package never imports an app. Front-end page and layout owners may import overlay entries; every other cross-owner feature-to-feature edge is forbidden, including layout-to-page and overlay-to-overlay. Components never import overlays. The one platform-to-domain edge is the lite entity registry (be.platform.database.entities) importing a capability's `<c>Entities` alone from its `index.ts`. A component library's tiers (`tiers.grammar`: leaf, branch, composite, frame) import nothing above themselves, and its `data-tier` stamp is its folder."
+    law: "The tier direction matrix; a shared package never imports an app. Front-end page and layout owners may import overlay entries; every other cross-owner feature-to-feature edge is forbidden, including layout-to-page and overlay-to-overlay. Components never import overlays. The one platform-to-domain edge is the entity registry (be.platform.database.entities) importing a capability's `<c>Entities` alone from its `index.ts`. A component library's tiers (`tiers.grammar`: leaf, branch, composite, frame) import nothing above themselves, and its `data-tier` stamp is its folder."
     kinds: [lint, design]
     gates: [settle, land, ci]
     failureCodes: ["BE_TIER_DIRECTION", "FE_TIER_DIRECTION", "FE_GRAMMAR_TIER_DIRECTION", "FE_GRAMMAR_TIER_STAMP", "ARCH_PACKAGE_IMPORTS_APP"]
@@ -504,7 +504,7 @@ rules:
       - {path: packages/eslint/be/a16-r29-r31.spec.mjs}
   - id: R30
     code: "BE_PUBLIC_SURFACE"
-    law: "Every owner has one `index.ts`; cross-owner imports use it, except the lite entity registry, reached by deep path only from the files its slot's `importedBy` names; same-owner imports are relative and never go through it; it holds only named `export { }` lines, no `export *`, no alias re-export (`export { X as Y }`, `export const Y = X`, `export type Y = X`, `export interface Y extends X {}`: one declaration has one name), within the owner slot's `indexExports` budget (60 for domain and feature owners, 80 for `be.integrations` provider entries); cross-package imports use the package name and a declared export."
+    law: "Every owner has one `index.ts`; cross-owner imports use it, except the entity registry, reached by deep path only from the files its slot's `importedBy` names; same-owner imports are relative and never go through it; it holds only named `export { }` lines, no `export *`, no alias re-export (`export { X as Y }`, `export const Y = X`, `export type Y = X`, `export interface Y extends X {}`: one declaration has one name), within the owner slot's `indexExports` budget (60 for domain and feature owners, 80 for `be.integrations` provider entries); cross-package imports use the package name and a declared export."
     kinds: [lint, codemod]
     gates: [settle, land, ci]
     failureCodes: ["BE_PUBLIC_SURFACE", "ARCH_OWNER_EXPORT_BYPASS", "ARCH_OWNER_EXPORT_STAR", "HFS_ALIAS_REEXPORT", "ARCH_PACKAGE_EXPORT_BYPASS"]
@@ -593,7 +593,7 @@ rules:
       - {path: packages/eslint/be/a16-r34-schema-authority.spec.mjs, codes: [BE_SCHEMA_AUTHORITY]}
   - id: R35
     code: "BE_SCHEMA_OWNER"
-    law: "Entities and migrations live in the owning capability's `persistence/`; its `<c>Entities` and `<c>Migrations` are registered under exactly one declared connection, which every `InjectEntityManagerOf(\"<conn>\")` of the capability names (no `CONNECTION` alias); only a platform capability the manifest lists as `perConnection` (the event-bus outbox, the job table) registers on several. In lite a capability's `persistence/entities/index.ts` declares its `<c>Entities` and `platform/database/entities.ts` names it in the `<NAME>_ENTITIES` list of its database (`CORE_ENTITIES` for the database `core` of hfs.json `databases`), the list the app composition registers on that connection. The engine-owned objects of hfs.json `sides.be.engineOwned` (the base tables, the partitions of one of them and its views, built by generated migrations) need no entity per table and are mapped by the declared capability alone."
+    law: "Entities and migrations live in the owning capability's `persistence/`; its `<c>Entities` and `<c>Migrations` are registered under exactly one declared connection, which every `InjectEntityManagerOf(\"<conn>\")` of the capability names (no `CONNECTION` alias); only a platform capability the manifest lists as `perConnection` (the event-bus outbox, the job table) registers on several. A capability's `persistence/entities/index.ts` declares its `<c>Entities` and `platform/database/entities.ts` names it in the `<NAME>_ENTITIES` list of its database (`CORE_ENTITIES` for the database `core` of hfs.json `databases`), the list the app composition registers on that connection. The engine-owned objects of hfs.json `sides.be.engineOwned` (the base tables, the partitions of one of them and its views, built by generated migrations) need no entity per table and are mapped by the declared capability alone."
     kinds: [lint, codemod, design]
     gates: [settle, land, ci]
     failureCodes: ["BE_SCHEMA_OWNER"]
@@ -606,7 +606,7 @@ rules:
       - packages/eslint/be/a16-r32-r33-r35-project-graph.spec.mjs
     witness:
       - {path: packages/eslint/be/a16-r32-r33-r35-project-graph.spec.mjs, codes: [BE_SCHEMA_OWNER]}
-    templateNa: "The lite database scaffold contains no TypeORM entities or migrations; its optional capability persistence surface is supplied by application owners rather than scaffolded."
+    templateNa: "The database scaffold contains no TypeORM entities or migrations; its optional capability persistence surface is supplied by application owners rather than scaffolded."
 
   - id: R37
     code: "BE_ENTITY_IN_CONTRACT"
@@ -1327,7 +1327,7 @@ rules:
   - id: R74
     code: "BE_MIGRATION_REVERSIBLE"
     docs: [docs/microservices.md#r74]
-    templateNa: "Lite scaffolds database migrations as SQL files rather than TypeORM MigrationInterface classes; reversible TypeORM up/down bodies in lite are application-authored."
+    templateNa: "The scaffold writes database migrations as SQL files rather than TypeORM MigrationInterface classes; reversible TypeORM up/down bodies are application-authored."
     proves:
       - {"path":"packages/eslint/be/migration-down-reversible-proof.spec.mjs","codes":["BE_MIGRATION_REVERSIBLE"]}
     exemplifiedBy:
@@ -2863,7 +2863,7 @@ rules:
   - id: R220
     code: "HFS_LITE_SECRET_CUSTODY"
     docs: [docs/host-secrets.md#application-secret-rules]
-    law: "A lite app holds no secret material in the tree: root `.env*`, `secrets.env`, `.secrets/` and an `.enc` file outside `.starcistacks/<env>/secrets` are forbidden, and `fe/` and `db/` hold no provider token, JWT or connection string with a password; the one custody is the sealed `.starcistacks/<env>/secrets/<slug>.enc`."
+    law: "An app holds no secret material in the tree: root `.env*`, `secrets.env`, `.secrets/` and an `.enc` file outside `.starcistacks/<env>/secrets` are forbidden, and `fe/` and `db/` hold no provider token, JWT or connection string with a password; the one custody is the sealed `.starcistacks/<env>/secrets/<slug>.enc`."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_LITE_SECRET_CUSTODY"]
@@ -3068,7 +3068,7 @@ rules:
     code: "HFS_HOST_CRON"
     docs:
       - docs/application-stacks.md#r250-deploy-scan
-    law: "In lite and full apps, scheduled work belongs to the back-end queue scheduler, a platform/jobs tick (R335) that enqueues through the queue outbox or a declared replicated-job. Deployment files, scripts, workflows, compose files and Dockerfiles install no host crontab, cron.d entry, systemd timer, @reboot job or at job; a workflow does not schedule app work (the managed nightly cache verify, `cache-verify.yml`, is the one scheduled workflow). Docker compose up, down and pull run only against an explicitly dev environment. Deploy shell scripts delegate to docker, starci or the app CLI, and contain no node -e, psql, inline SQL or downloaded shell logic."
+    law: "In every app, scheduled work belongs to the back-end queue scheduler, a platform/jobs tick (R335) that enqueues through the queue outbox or a declared replicated-job. Deployment files, scripts, workflows, compose files and Dockerfiles install no host crontab, cron.d entry, systemd timer, @reboot job or at job; a workflow does not schedule app work (the managed nightly cache verify, `cache-verify.yml`, is the one scheduled workflow). Docker compose up, down and pull run only against an explicitly dev environment. Deploy shell scripts delegate to docker, starci or the app CLI, and contain no node -e, psql, inline SQL or downloaded shell logic."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_HOST_CRON", "HFS_DEPLOY_NO_LOGIC", "HFS_DEPLOY_COMPOSE_ON_VPS", "HFS_DEPLOY_SCHEDULER"]
@@ -3085,7 +3085,7 @@ rules:
     code: "HFS_DEPLOY_WORKFLOW"
     docs:
       - docs/application-stacks.md#r251-deploy-workflow
-    law: "In lite and full apps, deployment jobs declare a protected environment, explicit permissions and concurrency, materialize sealed secrets through SOPS_AGE_KEY or starci app secret materialize, and reference only the age key, the transport SSH key/known_hosts secrets and SEED_STANDARD_TOKEN (a read-only token the seed step clones a private data-set repository with on the runner, owner 2026-11-29); every job that reads secrets.SOPS_AGE_KEY, a deployment job or not, is bound to the GitHub Environment whose members it opens, so it reads that environment's server key and never a repository secret of that name. Deployment jobs never embed a dotenv blob or write a dotenv file. Every remote workflow action uses a 40-hex commit SHA (local actions are allowed and container actions require a full sha256 digest); supply-chain reports each unpinned uses reference at its source line, including disabled jobs and steps; installed tools are checksum or digest verified, or supplied by a pinned action. App workflows start only on release tags [v*], the release candidate branches release/candidate-* (required in ci.yml: starci app release push waits for that run), workflow_call or workflow_dispatch, and the managed nightly verify of the check cache (cache-verify.yml) on its schedule; ci.yml also runs on main and on pull_request to main (read-only workflow permissions, no environment bound in the file), and other branch pushes are refused. A release deploys through the reusable stack-deploy.yml: the job of ci.yml that calls it (deploy-<env>, after the verdict job) holds permissions, concurrency and with.environment, the called deploy job binds the GitHub Environment (deployment refs restricted to v* tags) and reads SOPS_AGE_KEY there, and the transport is the sealed member vps-ci opened with that key, so the CI deploy key, the host and the pinned host keys are never GitHub secrets, workflow text or log lines; STARCI_DEPLOY_PAUSED on the environment stops the automatic deploy. The secrets allowlist and the dotenv ban are judged on the deployment jobs, not on the check jobs beside them."
+    law: "In every app, deployment jobs declare a protected environment, explicit permissions and concurrency, materialize sealed secrets through SOPS_AGE_KEY or starci app secret materialize, and reference only the age key, the transport SSH key/known_hosts secrets and SEED_STANDARD_TOKEN (a read-only token the seed step clones a private data-set repository with on the runner, owner 2026-11-29); every job that reads secrets.SOPS_AGE_KEY, a deployment job or not, is bound to the GitHub Environment whose members it opens, so it reads that environment's server key and never a repository secret of that name. Deployment jobs never embed a dotenv blob or write a dotenv file. Every remote workflow action uses a 40-hex commit SHA (local actions are allowed and container actions require a full sha256 digest); supply-chain reports each unpinned uses reference at its source line, including disabled jobs and steps; installed tools are checksum or digest verified, or supplied by a pinned action. App workflows start only on release tags [v*], the release candidate branches release/candidate-* (required in ci.yml: starci app release push waits for that run), workflow_call or workflow_dispatch, and the managed nightly verify of the check cache (cache-verify.yml) on its schedule; ci.yml also runs on main and on pull_request to main (read-only workflow permissions, no environment bound in the file), and other branch pushes are refused. A release deploys through the reusable stack-deploy.yml: the job of ci.yml that calls it (deploy-<env>, after the verdict job) holds permissions, concurrency and with.environment, the called deploy job binds the GitHub Environment (deployment refs restricted to v* tags) and reads SOPS_AGE_KEY there, and the transport is the sealed member vps-ci opened with that key, so the CI deploy key, the host and the pinned host keys are never GitHub secrets, workflow text or log lines; STARCI_DEPLOY_PAUSED on the environment stops the automatic deploy. The secrets allowlist and the dotenv ban are judged on the deployment jobs, not on the check jobs beside them."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_DEPLOY_WORKFLOW", "HFS_WORKFLOW_PIN", "HFS_CI_TOOL_INSTALL", "HFS_APP_WORKFLOW_TRIGGER"]
@@ -3103,7 +3103,7 @@ rules:
     code: "HFS_SCRIPT_PLAINTEXT_LOAD"
     docs:
       - docs/application-stacks.md#r252-script-hygiene
-    law: "In lite and full apps, executable scripts and workflow commands never load plaintext secrets.env, secret.env, .env secret files or a home-directory credential file, enable shell xtrace or request --reveal. Scanners inspect source references and report paths without reading secret files or printing their values."
+    law: "In every app, executable scripts and workflow commands never load plaintext secrets.env, secret.env, .env secret files or a home-directory credential file, enable shell xtrace or request --reveal. Scanners inspect source references and report paths without reading secret files or printing their values."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_SCRIPT_PLAINTEXT_LOAD", "HFS_SCRIPT_XTRACE"]
@@ -3155,7 +3155,7 @@ rules:
     code: "DB_POLICY_TAUTOLOGY"
     docs: [docs/microservices.md#r256]
     templateNa: "Access policies, views, definers and storage policies belong to product-authored db migrations, rather than a scaffolded SQL surface."
-    law: "Exposed database objects keep their access boundaries in lite and full. Policies refuse tautological true, is-not-null and self-equality predicates; policies for every role but the application role prove a principal predicate: auth.uid, auth.jwt, the request JWT claims or a transaction setting the app declares in hfs.json db.scopeSettings, read only by policies whose roles are all declared in db.scopeRoles (NOLOGIN NOINHERIT NOBYPASSRLS, created by a migration), compared with the owning column of db.scopeColumns; a scope role is granted only to the application role (read directly or through a SQL function whose body reads it); an undeclared setting, OR true and a self comparison are refused. An exposed view or materialized view uses security_invoker or the migration set ends with access revoked from anon and authenticated. Disabling RLS or moving a table into an exposed schema preserves the R214 RLS obligation. A security definer declaration, including alter function, preserves R215 safety checks and the migration set ends with execute revoked from authenticated when exposed, in addition to R215's public and anon revocation. A storage.objects policy scopes an ownership prefix to the principal unless its bucket id ends _public."
+    law: "Exposed database objects keep their access boundaries in every app. Policies refuse tautological true, is-not-null and self-equality predicates; policies for every role but the application role prove a principal predicate: auth.uid, auth.jwt, the request JWT claims or a transaction setting the app declares in hfs.json db.scopeSettings, read only by policies whose roles are all declared in db.scopeRoles (NOLOGIN NOINHERIT NOBYPASSRLS, created by a migration), compared with the owning column of db.scopeColumns; a scope role is granted only to the application role (read directly or through a SQL function whose body reads it); an undeclared setting, OR true and a self comparison are refused. An exposed view or materialized view uses security_invoker or the migration set ends with access revoked from anon and authenticated. Disabling RLS or moving a table into an exposed schema preserves the R214 RLS obligation. A security definer declaration, including alter function, preserves R215 safety checks and the migration set ends with execute revoked from authenticated when exposed, in addition to R215's public and anon revocation. A storage.objects policy scopes an ownership prefix to the principal unless its bucket id ends _public."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["DB_POLICY_TAUTOLOGY", "DB_VIEW_UNSAFE", "DB_DEFINER_REVOKE", "DB_STORAGE_PREFIX"]
@@ -3230,7 +3230,7 @@ rules:
     enforcers:
       - {kind: eslint-be, id: jwt-alg-pinned}
       - {kind: machine, id: jwt-policy, at: scripts/hfs/architecture/identity.mjs}
-    templateNa: "Full identity providers are product-owned integrations with no scaffolded JWT verifier; the lite own-token verifier is templated and both editions are exercised by the verifier specs."
+    templateNa: "Full identity providers are product-owned integrations with no scaffolded JWT verifier; the own-token verifier is templated and both editions are exercised by the verifier specs."
     docs:
       - "docs/microservices.md#r260"
     proves:
@@ -3397,7 +3397,7 @@ rules:
       - {path: packages/hfs/src/hfs-stacks-release.spec.mjs}
   - id: R269
     code: "HFS_DEPENDABOT_MISSING"
-    law: "In lite and full apps, .github/dependabot.yml declares scheduled npm, github-actions and docker updates. Every npm entry declares a minor-and-patch version group and a security-updates group; every group explicitly restricts update-types to minor and patch, leaving majors per package, and npm entries ignore @starci/* without version or update-type restrictions. The CI workflow runs the production audit (starci app audit --omit-dev, or npm audit --omit=dev) as an enabled gate whose failure stops the job; starci app audit judges npm audit against .starcistacks/security/audit-exceptions.yaml, whose entries are owner-approved, exact (advisory, package, via), at most 14 days long and printed on every run (PROJECT-LINT-5). The images workflow generates an SBOM and provenance for release images; a disabled step, comment or label is not evidence. An app whose stack declaration switches the audit gate off (PROJECT-LINT-4) renders no audit step and is not required one."
+    law: "In every app, .github/dependabot.yml declares scheduled npm, github-actions and docker updates. Every npm entry declares a minor-and-patch version group and a security-updates group; every group explicitly restricts update-types to minor and patch, leaving majors per package, and npm entries ignore @starci/* without version or update-type restrictions. The CI workflow runs the production audit (starci app audit --omit-dev, or npm audit --omit=dev) as an enabled gate whose failure stops the job; starci app audit judges npm audit against .starcistacks/security/audit-exceptions.yaml, whose entries are owner-approved, exact (advisory, package, via), at most 14 days long and printed on every run (PROJECT-LINT-5). The images workflow generates an SBOM and provenance for release images; a disabled step, comment or label is not evidence. An app whose stack declaration switches the audit gate off (PROJECT-LINT-4) renders no audit step and is not required one."
     kinds: [check]
     gates: ["settle","land","ci"]
     failureCodes: ["HFS_DEPENDABOT_MISSING", "HFS_AUDIT_STEP_MISSING", "HFS_SBOM_MISSING", "AUDIT_HIGH", "AUDIT_EXCEPTION_INVALID", "AUDIT_EXCEPTION_EXPIRED", "AUDIT_EXCEPTION_TOO_LONG", "AUDIT_EXCEPTION_FIX_AVAILABLE", "AUDIT_EXCEPTION_UNUSED", "AUDIT_EXCEPTION_ACTIVE", "AUDIT_REPORT_UNREADABLE"]
@@ -3417,7 +3417,7 @@ rules:
       - {path: packages/hfs/src/hfs-supply-chain.spec.mjs}
   - id: R270
     code: "HFS_DOC_PATH_MISSING"
-    law: "In lite and full products, READMEs, docs and stack READMEs cite existing repository paths, npm scripts, starci app verbs and rule ids from the HFS catalog. Documentation changes with the product it describes."
+    law: "In every product, READMEs, docs and stack READMEs cite existing repository paths, npm scripts, starci app verbs and rule ids from the HFS catalog. Documentation changes with the product it describes."
     kinds: [check]
     gates: ["settle","land","ci"]
     failureCodes: ["HFS_DOC_PATH_MISSING", "HFS_DOC_COMMAND_UNKNOWN", "HFS_DOC_RULE_UNKNOWN"]
@@ -3434,7 +3434,7 @@ rules:
       - {path: packages/hfs/src/hfs-doc-fresh.spec.mjs}
   - id: R271
     code: "HFS_RELEASE_TAG_MISMATCH"
-    law: "A lite or full product release uses a v-prefixed semantic version tag equal to package.json version; images.yml pushes each image under the immutable tag sha-<github.sha> and adds the release name v<version> only as a retag of that digest on a release tag run, under a guard that rejects any other ref; and every database deployment refuses a non-tag ref before migration (a lite app migrates inside its stack deploy, which stack-deploy.yml starts only from a release tag, so its db-deploy.yml is retired and starci app sync removes it)."
+    law: "A product release uses a v-prefixed semantic version tag equal to package.json version; images.yml pushes each image under the immutable tag sha-<github.sha> and adds the release name v<version> only as a retag of that digest on a release tag run, under a guard that rejects any other ref; and every database deployment refuses a non-tag ref before migration (an app migrates inside its stack deploy, which stack-deploy.yml starts only from a release tag, so its db-deploy.yml is retired and starci app sync removes it)."
     kinds: [check]
     gates: ["settle","land","ci"]
     failureCodes: ["HFS_RELEASE_TAG_MISMATCH", "HFS_DB_DEPLOY_UNGUARDED"]
@@ -3452,7 +3452,7 @@ rules:
       - {path: packages/hfs/src/hfs-release-provenance.spec.mjs}
   - id: R272
     code: "BE_APP_BOOT_PROOF_MISSING"
-    law: "Every lite back-end app proves its real Nest AppModule composition by compiling the dependency graph with explicit fixture options and infrastructure doubles; unresolved providers and a missing or failed proof are refused, and a provider ring is named before the compile starts (R401, BE_DI_RING). The proof worker runs within its own budget from its spawn and is retried once when it runs out; a second timeout reaches no verdict and is reported as BOOT_PROOF_TIMEOUT, a warning, never as a failed proof. The app check wiring verb uses the same proof, and the fast job of the lite app CI runs it (`starci app check --gate wiring`), so a provider a domain module needs and the app root does not compose never passes tsc and the unit suite to fail at boot. Full retains its existing e2e boot proof. A lite e2e flow (src/tests/e2e, useTestWorld({ apps }), on request only, R12) is never the boot proof: the wiring proof stays the lite gate."
+    law: "Every back-end app proves its real Nest AppModule composition by compiling the dependency graph with explicit fixture options and infrastructure doubles; unresolved providers and a missing or failed proof are refused, and a provider ring is named before the compile starts (R401, BE_DI_RING). The proof worker runs within its own budget from its spawn and is retried once when it runs out; a second timeout reaches no verdict and is reported as BOOT_PROOF_TIMEOUT, a warning, never as a failed proof. The app check wiring verb uses the same proof, and the fast job of the app CI runs it (`starci app check --gate wiring`), so a provider a domain module needs and the app root does not compose never passes tsc and the unit suite to fail at boot. Full retains its existing e2e boot proof. An e2e flow (src/tests/e2e, useTestWorld({ apps }), on request only, R12) is never the boot proof: the wiring proof stays the gate."
     kinds: [check]
     gates: ["settle","land","ci"]
     failureCodes: ["BE_APP_BOOT_PROOF_MISSING", "BOOT_PROOF_TIMEOUT"]
@@ -3504,11 +3504,11 @@ rules:
     witness:
       - {path: packages/hfs/src/hfs-stacks-ingress.spec.mjs}
   - id: R276
-    code: "STACKS_LITE_SELFHOSTED_DB"
-    law: "Lite runs exactly one database, its db component of the image its managed .starcistacks/images/db/Dockerfile builds (the digest-pinned official postgres image plus pgvector) for vector search too, and no other PostgreSQL, MongoDB or Qdrant backing image, even when declared. A Redis image runs only when hfs.json sides.be.backing declares redis, as one minimal instance. Held by review, not by a check: a declared Redis runs as exactly one stack service, with AOF persistence (`appendonly yes`, `appendfsync everysec` or `always`, never `no`) on a writable named volume so queue jobs survive a restart and with no maxmemory-policy but noeviction so none is evicted. A queue job Redis loses inside the at most one second `everysec` leaves unwritten is not lost work: every job is born from a Postgres outbox row, and the relay marks that row sent only after Redis confirms the job is in its append-only file (WAITAOF) and still holds it, so a job Redis did not persist leaves its row waiting and the relay adds it again (examples/lite-app queue-relay.service.spec.ts and bullmq-queue-transport.client.spec.ts). Also held by review: a sidecar keeps its own SQLite on a named persistent volume declared by its component and mounted in the rendered model, and never uses the app's declared Redis, which serves the back-end app services only; a sidecar requiring another database, that Redis included, is not allowed. Full retains its declared backing topology."
+    code: "STACKS_BACKING_UNDECLARED_STORE"
+    law: "An app runs no database but its own `db` service (the PostgreSQL image its managed `.starcistacks/images/db/Dockerfile` builds, with pgvector, which holds vectors too), and no other PostgreSQL or MongoDB image; it runs Redis or Qdrant only when `hfs.json` `sides.be.backing` declares it, as one minimal instance, and a client library of an undeclared backing service is refused (R212). That a declared Redis runs durably (one service, AOF on a named volume, no eviction) and that a sidecar keeps its own storage on a declared volume is held by review, not by a check. A queue job Redis loses inside the at most one second `everysec` leaves unwritten is not lost work: every job is born from a Postgres outbox row, and the relay marks that row sent only after Redis confirms the job is in its append-only file (WAITAOF) and still holds it, so a job Redis did not persist leaves its row waiting and the relay adds it again (examples/lite-app queue-relay.service.spec.ts and bullmq-queue-transport.client.spec.ts). A sidecar keeps its own SQLite on a named persistent volume declared by its component and mounted in the rendered model, and never uses the app's declared Redis, which serves the back-end app services only; a sidecar requiring another database, that Redis included, is not allowed."
     kinds: [check]
     gates: ["settle","land","ci"]
-    failureCodes: ["STACKS_LITE_SELFHOSTED_DB"]
+    failureCodes: ["STACKS_BACKING_UNDECLARED_STORE"]
     enforcers:
       - {kind: hfs, id: stacks-backing, at: scripts/hfs/rules/stacks-backing.mjs}
     docs:
@@ -3524,7 +3524,7 @@ rules:
       - {path: packages/hfs/src/hfs-stacks-backing.spec.mjs}
   - id: R277
     code: "HFS_SECRET_PLAINTEXT_FILE"
-    law: "In every edition the only custody a tracked secret may take is a sops envelope at `.starcistacks/<env>/secrets/**.enc`. A tracked plaintext secret file is refused by being: `secrets.env` or `.secret(s).env` at any depth, a non-dot `*.env` or `*.env.<profile>` holding secret keys (deploy-side dotenv included), and a plaintext member of a `secrets/` directory; a sealed `.enc` outside the one sealed home is refused too (for lite it is already `HFS_LITE_SECRET_CUSTODY`). One more custody is allowed (owner:sealed-package-secrets): a business package may commit `packages/<pkg>/secrets/<name>.sops.yaml` only as a valid sops document, every leaf `ENC[...]`, a `sops` block with age recipients, and those recipients equal to the ones `packages/<pkg>/.sops.yaml` names for it; plaintext in that file is `HFS_PACKAGE_SECRET_NOT_SEALED`, a missing or different recipient set is `HFS_PACKAGE_SECRET_RECIPIENT`."
+    law: "In every edition the only custody a tracked secret may take is a sops envelope at `.starcistacks/<env>/secrets/**.enc`. A tracked plaintext secret file is refused by being: `secrets.env` or `.secret(s).env` at any depth, a non-dot `*.env` or `*.env.<profile>` holding secret keys (deploy-side dotenv included), and a plaintext member of a `secrets/` directory; a sealed `.enc` outside the one sealed home is refused too (for it is already `HFS_LITE_SECRET_CUSTODY`). One more custody is allowed (owner:sealed-package-secrets): a business package may commit `packages/<pkg>/secrets/<name>.sops.yaml` only as a valid sops document, every leaf `ENC[...]`, a `sops` block with age recipients, and those recipients equal to the ones `packages/<pkg>/.sops.yaml` names for it; plaintext in that file is `HFS_PACKAGE_SECRET_NOT_SEALED`, a missing or different recipient set is `HFS_PACKAGE_SECRET_RECIPIENT`."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_SECRET_PLAINTEXT_FILE", "HFS_PACKAGE_SECRET_NOT_SEALED", "HFS_PACKAGE_SECRET_RECIPIENT"]
@@ -3543,7 +3543,7 @@ rules:
       - {path: packages/hfs/src/hfs-secret-custody.spec.mts, codes: [HFS_PACKAGE_SECRET_NOT_SEALED, HFS_PACKAGE_SECRET_RECIPIENT]}
   - id: R278
     code: "BE_REST_DOOR_EVIDENCE"
-    law: "An api app's declared contract (hfs.json `contract`, graphql when absent) is its default door. In a back end whose api apps declare rest, a controller needs no evidence and no GraphQL door or GraphQL platform exists (BE_REST_APP_GRAPHQL). In a graphql back end, in lite and full, each REST route carries its own evidence: a probe, auth handshake, signed webhook, actual byte stream, an event stream (a text/event-stream route: an `@Sse` method of `@nestjs/common` inside the be.feature.realtime.sse slot; an `@Sse` anywhere else proves nothing), a public versioned operation served from the app's nonempty defineOperations table, or a credential-guarded route: the route or its controller carries @Credential({ kind: \"<literal>\" }) imported from the domain identity capability, which also declares the CredentialGuard class implementing CanActivate (resolved by TypeScript symbol, never by name); a local decorator of the same name, a @UseGuards of any other guard and a computed kind prove nothing. A class-level reference or an unused StreamableFile import proves no route, and a public REST route absent from the operation table is refused."
+    law: "An api app's declared contract (hfs.json `contract`, graphql when absent) is its default door. In a back end whose api apps declare rest, a controller needs no evidence and no GraphQL door or GraphQL platform exists (BE_REST_APP_GRAPHQL). In a graphql back end, each REST route carries its own evidence: a probe, auth handshake, signed webhook, actual byte stream, an event stream (a text/event-stream route: an `@Sse` method of `@nestjs/common` inside the be.feature.realtime.sse slot; an `@Sse` anywhere else proves nothing), a public versioned operation served from the app's nonempty defineOperations table, or a credential-guarded route: the route or its controller carries @Credential({ kind: \"<literal>\" }) imported from the domain identity capability, which also declares the CredentialGuard class implementing CanActivate (resolved by TypeScript symbol, never by name); a local decorator of the same name, a @UseGuards of any other guard and a computed kind prove nothing. A class-level reference or an unused StreamableFile import proves no route, and a public REST route absent from the operation table is refused."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["BE_REST_DOOR_EVIDENCE", "BE_REST_ROUTE_UNDECLARED", "BE_REST_APP_GRAPHQL"]
@@ -3688,7 +3688,7 @@ rules:
 
   - id: R288
     code: "FE_STACK_UNLISTED"
-    law: "Every direct FE workspace dependency belongs to knowledge/hfs/fe-stack.yaml or is declared in hfs.json fe.extraPackages with its name and a nonempty reason. Installed runtime dependencies carried by a listed Grammar package are not app declarations and raise no FE_STACK_UNLISTED; direct forbidden dependencies still raise FE_STACK_FORBIDDEN. Every product Next app declares the catalog's core runtime packages; codegen, lint, TypeScript and Tailwind tools may be installed once at the app root. The marketing landing app is exempt (lite and full) from core presence. A front end that selects sides.fe.grammar and declares @starci/eslint-canon-fe 9 or later also declares that family's lint package from knowledge/grammars/index.yaml, which carries its Grammar component rules. GraphQL documents, including gql templates, match the back-end contracts, and SWR keys carry fetcher identities without an opt-in declaration."
+    law: "Every direct FE workspace dependency belongs to knowledge/hfs/fe-stack.yaml or is declared in hfs.json fe.extraPackages with its name and a nonempty reason. Installed runtime dependencies carried by a listed Grammar package are not app declarations and raise no FE_STACK_UNLISTED; direct forbidden dependencies still raise FE_STACK_FORBIDDEN. Every product Next app declares the catalog's core runtime packages; codegen, lint, TypeScript and Tailwind tools may be installed once at the app root. The marketing landing app is exempt from core presence. A front end that selects sides.fe.grammar and declares @starci/eslint-canon-fe 9 or later also declares that family's lint package from knowledge/grammars/index.yaml, which carries its Grammar component rules. GraphQL documents, including gql templates, match the back-end contracts, and SWR keys carry fetcher identities without an opt-in declaration."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["FE_STACK_UNLISTED", "FE_STACK_CORE_MISSING"]
@@ -3727,7 +3727,7 @@ rules:
       - {path: packages/hfs/src/hfs-app-env-required.spec.mjs, codes: [BE_APP_ENV_REQUIRED]}
   - id: R290
     code: "BE_PUBLIC_REASON_CLOSED"
-    law: "In lite and full PublicReason has exactly Health, AuthHandshake, SignedWebhook and CatalogRead. An app-defined public reason such as ToolToken or ApiKey is refused; API-key, run-token and tool-token routes authenticate with their own credential guard (@Credential, R278) instead of extending the public vocabulary; an anonymous route without one of the four reasons still fails."
+    law: "PublicReason has exactly Health, AuthHandshake, SignedWebhook and CatalogRead. An app-defined public reason such as ToolToken or ApiKey is refused; API-key, run-token and tool-token routes authenticate with their own credential guard (@Credential, R278) instead of extending the public vocabulary; an anonymous route without one of the four reasons still fails."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["BE_PUBLIC_REASON_CLOSED"]
@@ -3743,7 +3743,7 @@ rules:
 
   - id: R291
     code: "HFS_FUNCTION_BUDGET"
-    law: "Every back-end and front-end function, method or arrow body stays within ruleParams.functionLines (80 physical lines), including comments and blank lines, in lite and full; split a larger body by responsibility. This is an absolute budget."
+    law: "Every back-end and front-end function, method or arrow body stays within ruleParams.functionLines (80 physical lines), including comments and blank lines, in every app; split a larger body by responsibility. This is an absolute budget."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["HFS_FUNCTION_BUDGET"]
@@ -3765,7 +3765,7 @@ rules:
 
   - id: R292
     code: "HFS_FEATURE_FILE_BUDGET"
-    law: "Every feature owner stays within ruleParams.featureFiles (250 tracked files), including nested files, in lite and full; split a larger feature by product capability."
+    law: "Every feature owner stays within ruleParams.featureFiles (250 tracked files), including nested files; split a larger feature by product capability."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_FEATURE_FILE_BUDGET"]
@@ -3782,7 +3782,7 @@ rules:
       - {path: packages/hfs/src/hfs-feature-files.spec.mjs, codes: [HFS_FEATURE_FILE_BUDGET]}
   - id: R293
     code: "STACK_TOOLING_REIMPLEMENTED"
-    law: "In lite and full apps, an app does not re-implement the Swarm deploy tooling the canon ships as `starci app stack <verb>`. Tracked deploy sources (files under deploy/ and scripts/, the scripts of package.json and every workflow except the managed stack-deploy.yml) never call a docker command a verb owns (docker stack deploy and config, docker secret and config create and rm, docker service ls, ps, inspect and update, docker swarm init, docker volume create, docker node ls), and deploy/ holds no render, provision, converge, verify, prune, rollback, release, backup, prepare, doctor, jobs or public script. A finding names the file and the replacing verb, never a snippet; docker stack rm, ls, ps and services, docker compose, docker run, exec, ps and logs, comments, documents and `starci app stack ...` command lines are not judged."
+    law: "In every app, an app does not re-implement the Swarm deploy tooling the canon ships as `starci app stack <verb>`. Tracked deploy sources (files under deploy/ and scripts/, the scripts of package.json and every workflow except the managed stack-deploy.yml) never call a docker command a verb owns (docker stack deploy and config, docker secret and config create and rm, docker service ls, ps, inspect and update, docker swarm init, docker volume create, docker node ls), and deploy/ holds no render, provision, converge, verify, prune, rollback, release, backup, prepare, doctor, jobs or public script. A finding names the file and the replacing verb, never a snippet; docker stack rm, ls, ps and services, docker compose, docker run, exec, ps and logs, comments, documents and `starci app stack ...` command lines are not judged."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["STACK_TOOLING_REIMPLEMENTED"]
@@ -3798,7 +3798,7 @@ rules:
       - examples/lite-app/.github/workflows/stack-deploy.yml
   - id: R294
     code: "STACKS_DEPLOY_CONFIG_INVALID"
-    law: "In lite and full apps, every docker-swarm environment of .starcistacks/application-stacks.yaml that declares environments.<env>.deploy declares a coherent block: it is judged by the same normalizeDeploy the `starci app stack` verbs use, against the real tree. Unknown fields are refused, names, keys, volumes, hosts, URLs and commands match their patterns, the config and public environment files exist below .starcistacks/<env>/, every service names a service of the first stack source, every sealed member has a secrets/<member>.enc file (a grant source declared required: false whose member is not sealed yet is left out of the render and reported as the warning STACKS_SEALED_MEMBER_PENDING), verify entries and configs are well formed with unique config names, every postDeploy entry names a task declared under deploy.tasks, and the backup helper image is pinned by a real sha256 digest (no placeholder). Each problem is one finding at environments.<env>.<field>; an environment without a deploy block is not a finding. A k3s environment (`runtime: k3s` with `deploy.kind: k3s`, docs/edition: contexts/project/edition.md \"Deploy targets\") is judged by the same normalizeDeploy: it declares `deploy.k3s` (namespace, a chart path whose Chart.yaml exists, value files below infra/k3s/ that exist, optional release, timeoutSeconds, kubeconfig, sudo and Secrets made from sealed members) and `deploy.remote`, and none of the Swarm-only fields; runtime and deploy.kind must agree (STACKS_K3S_KIND_MISMATCH). The top-level `images.registry` (host, namespace, visibility, pushSecret and pullSecret names, mirrorGhcr; absent means ghcr.io) is judged by normalizeImagesRegistry: a registry other than ghcr.io declares a namespace and the push secret names, and ghcr.io takes no namespace (STACKS_IMAGES_REGISTRY_INVALID)."
+    law: "In every app, every docker-swarm environment of .starcistacks/application-stacks.yaml that declares environments.<env>.deploy declares a coherent block: it is judged by the same normalizeDeploy the `starci app stack` verbs use, against the real tree. Unknown fields are refused, names, keys, volumes, hosts, URLs and commands match their patterns, the config and public environment files exist below .starcistacks/<env>/, every service names a service of the first stack source, every sealed member has a secrets/<member>.enc file (a grant source declared required: false whose member is not sealed yet is left out of the render and reported as the warning STACKS_SEALED_MEMBER_PENDING), verify entries and configs are well formed with unique config names, every postDeploy entry names a task declared under deploy.tasks, and the backup helper image is pinned by a real sha256 digest (no placeholder). Each problem is one finding at environments.<env>.<field>; an environment without a deploy block is not a finding. A k3s environment (`runtime: k3s` with `deploy.kind: k3s`, docs/edition: contexts/project/edition.md \"Deploy targets\") is judged by the same normalizeDeploy: it declares `deploy.k3s` (namespace, a chart path whose Chart.yaml exists, value files below infra/k3s/ that exist, optional release, timeoutSeconds, kubeconfig, sudo and Secrets made from sealed members) and `deploy.remote`, and none of the Swarm-only fields; runtime and deploy.kind must agree (STACKS_K3S_KIND_MISMATCH). The top-level `images.registry` (host, namespace, visibility, pushSecret and pullSecret names, mirrorGhcr; absent means ghcr.io) is judged by normalizeImagesRegistry: a registry other than ghcr.io declares a namespace and the push secret names, and ghcr.io takes no namespace (STACKS_IMAGES_REGISTRY_INVALID)."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["STACKS_DEPLOY_CONFIG_INVALID", "STACKS_SEALED_MEMBER_PENDING", "STACKS_IMAGES_REGISTRY_INVALID", "STACKS_K3S_KIND_MISMATCH", "STACKS_IMAGE_JOB_INVALID"]
@@ -4080,7 +4080,7 @@ rules:
       - examples/lite-app/fe/apps/web/src/features/layouts/WorkspaceLayout/component.tsx
     witness:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_APP_SHELL_FRAME]}
-    templateNa: "The app composes its shell from product destinations and identity; full and lite example shells provide the reference."
+    templateNa: "The app composes its shell from product destinations and identity; the example shells provide the reference."
   - id: R314
     code: "FE_NAVBAR_CONTROL_SIZE"
     law: "FE-APP-SHELL-2 keeps navbar controls at one common height and icons at one size per region from the selected Grammar scale; the Grammar owns their concrete values."
@@ -4099,7 +4099,7 @@ rules:
       - examples/lite-app/fe/apps/web/src/components/branches/Navbar/component.tsx
     witness:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_NAVBAR_CONTROL_SIZE]}
-    templateNa: "The app composes its shell from product destinations and identity; full and lite example shells provide the reference."
+    templateNa: "The app composes its shell from product destinations and identity; the example shells provide the reference."
   - id: R315
     code: "FE_NAVBAR_CLUSTER"
     law: "FE-APP-SHELL-3 orders the navbar controls as language, theme, notifications and account, with each control and its overlay supplied by the selected Grammar."
@@ -4117,7 +4117,7 @@ rules:
       - examples/lite-app/fe/apps/web/src/components/branches/Navbar/component.tsx
     witness:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_NAVBAR_CLUSTER]}
-    templateNa: "The app composes its shell from product destinations and identity; full and lite example shells provide the reference."
+    templateNa: "The app composes its shell from product destinations and identity; the example shells provide the reference."
   - id: R316
     code: "FE_APP_SHELL_BOTTOM_TABS"
     law: "FE-APP-SHELL-4 preserves the selected Grammar shell navigation model across viewports; an application does not replace its sidebar-derived mobile drawer with a hand-made bottom tab bar. The one bottom bar of places is the Grammar BottomNav as the compactNavigation of a WorkspaceShell (two to five places, its more place a bottom sheet); a BottomNav anywhere else is refused."
@@ -4135,7 +4135,7 @@ rules:
       - examples/lite-app/fe/apps/web/src/features/layouts/WorkspaceLayout/component.tsx
     witness:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_APP_SHELL_BOTTOM_TABS]}
-    templateNa: "The app composes its shell from product destinations and identity; full and lite example shells provide the reference."
+    templateNa: "The app composes its shell from product destinations and identity; the example shells provide the reference."
   - id: R317
     code: "FE_NAVBAR_CREATE"
     law: "FE-APP-SHELL-5 places create actions on the page that owns them and keeps them out of the global navbar."
@@ -4153,7 +4153,7 @@ rules:
       - examples/lite-app/fe/apps/web/src/components/branches/Navbar/component.tsx
     witness:
       - {path: packages/eslint/grammar-core/app-shell.spec.mjs, codes: [FE_NAVBAR_CREATE]}
-    templateNa: "The app composes its shell from product destinations and identity; full and lite example shells provide the reference."
+    templateNa: "The app composes its shell from product destinations and identity; the example shells provide the reference."
   - id: R318
     code: "FE_NESTED_VARIANT"
     law: "Apps compose Grammar with layout-only CSS; paint utilities, arbitrary paint properties and inline style paint belong to Grammar. Grammar context owns all layer-aware field variants, nested Tabs defaults and the content edge of panel lists; apps omit static field variants, do not force primary Tabs inside a painted surface, do not paint raw surfaces, and add no horizontal list-wrapper padding within the nearest painted Grammar surface. Composite member avatars for conversation and group identity are Grammar's (COLLECTION-3), BOUNDARY-1 owns Divider full-bleed composition, navigation-like single-select lists use fill without checks (COLLECTION-1), and application styles never target Grammar internal classes (ACTION-3)."
@@ -4334,7 +4334,7 @@ rules:
 
   - id: R329
     code: "BE_AUTH_JWT_OWN_JWKS"
-    law: "A lite back-end principal comes only from the app's own access token, verified by @starci/auth (EdDSA pinned, issuer and audience checked, a local key set that may hold several keys), never from a remote JWKS, a token decoded without its signature check, a jwtVerify call in the app or a body claim."
+    law: "A back-end principal comes only from the app's own access token, verified by @starci/auth (EdDSA pinned, issuer and audience checked, a local key set that may hold several keys), never from a remote JWKS, a token decoded without its signature check, a jwtVerify call in the app or a body claim."
     kinds: [check, lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["BE_AUTH_JWT_OWN_JWKS"]
@@ -4368,7 +4368,7 @@ rules:
 
   - id: R331
     code: "BE_STORAGE_OWNER"
-    law: "The S3 client libraries (@aws-sdk/client-s3 and @aws-sdk/s3-request-presigner) are the dependencies of @starci/object-storage, the ObjectStorage port over S3-compatible storage (MinIO in lite) with presigned PUT and GET, and are imported by no app file; @starci/object-storage is imported only by integrations/object-storage, its one glue; no module imports minio."
+    law: "The S3 client libraries (@aws-sdk/client-s3 and @aws-sdk/s3-request-presigner) are the dependencies of @starci/object-storage, the ObjectStorage port over S3-compatible storage (MinIO) with presigned PUT and GET, and are imported by no app file; @starci/object-storage is imported only by integrations/object-storage, its one glue; no module imports minio."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["BE_STORAGE_OWNER"]
@@ -4384,7 +4384,7 @@ rules:
 
   - id: R332
     code: "LITE_DB_MIGRATION"
-    law: "A lite app's schema lives only in db/: every schema change is one db/migrations/<ts14>_<kebab>.sql (archive db/migrations/archive/, the managed db/bootstrap.sql) applied by starci app db migrate, every other SQL file under db/ is refused, and the tree holds no supabase/ folder and no SQL file outside db/ but the sql/ entries of its seed levels (R375)."
+    law: "An app's schema lives only in db/: every schema change is one db/migrations/<ts14>_<kebab>.sql (archive db/migrations/archive/, the managed db/bootstrap.sql) applied by starci app db migrate, every other SQL file under db/ is refused, and the tree holds no supabase/ folder and no SQL file outside db/ but the sql/ entries of its seed levels (R375)."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["LITE_DB_MIGRATION"]
@@ -4451,7 +4451,7 @@ rules:
 
   - id: R336
     code: "BE_EVENT_BUS_LITE_SHAPE"
-    law: "On the lite event bus (pgmq, delivery at least once and unordered), every event payload type declares dedupeKey, the business key a consumer inbox claims as (consumer, dedupeKey), and a reactor subscribes with a *_TOPIC_QUEUE constant imported from platform/event-bus and literal options, so every subscription is static data. The payload type is a literal, EventPayload, or an interface or type alias of the event file that declares dedupeKey or extends EventPayload."
+    law: "On the event bus (pgmq, delivery at least once and unordered), every event payload type declares dedupeKey, the business key a consumer inbox claims as (consumer, dedupeKey), and a reactor subscribes with a *_TOPIC_QUEUE constant imported from platform/event-bus and literal options, so every subscription is static data. The payload type is a literal, EventPayload, or an interface or type alias of the event file that declares dedupeKey or extends EventPayload."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["BE_EVENT_BUS_LITE_SHAPE"]
@@ -4933,7 +4933,7 @@ rules:
 
   - id: R372
     code: "STACKS_LOCAL_CONFIG_INVALID"
-    law: "In lite and full apps, every docker-compose environment of .starcistacks/application-stacks.yaml declares a coherent `local` block, judged by the same normalizeLocal the dev verbs of `starci app stack` (doctor, prepare, up, status, logs, verify, down) use: closed fields, one loopback port each, compose services that exist in the compose files, an environment-owned database role (never postgres, never the app role), dev-only custody generators and loopback probes; and a lite app declares at least one such dev environment, so `starci app stack up --env dev` has something to run."
+    law: "In every app, every docker-compose environment of .starcistacks/application-stacks.yaml declares a coherent `local` block, judged by the same normalizeLocal the dev verbs of `starci app stack` (doctor, prepare, up, status, logs, verify, down) use: closed fields, one loopback port each, compose services that exist in the compose files, an environment-owned database role (never postgres, never the app role), dev-only custody generators and loopback probes; and an app declares at least one such dev environment, so `starci app stack up --env dev` has something to run."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["STACKS_LOCAL_CONFIG_INVALID"]
@@ -5320,7 +5320,7 @@ rules:
       - {path: packages/hfs/src/data-copies.spec.mjs}
   - id: R401
     code: "BE_DI_RING"
-    law: "No Nest provider of a lite back-end app reaches itself through its construction edges: a constructor parameter (`@Inject` included), an `@Inject` property, a `useFactory` `inject` entry and the target of a `useExisting` alias, an `@Optional` one counting when it resolves and a `forwardRef` one never (Nest defers it; R85 refuses forwardRef). The boot proof (R272) registers the real AppModule with Nest's own scanner before it compiles, resolves each edge with Nest's lookup, and refuses every elementary ring of two or more providers as BE_DI_RING, naming each provider with its module and source file and the edge that reaches the next; it then skips the compile, on which Nest refuses a ring of two and waits forever on a longer one. It runs wherever the boot proof runs: `starci app check` (the wiring step) and `starci app check --gate wiring` in the fast job of the lite app CI. Full proves boot through its e2e world, whose boot hangs on a ring."
+    law: "No Nest provider of a back-end app reaches itself through its construction edges: a constructor parameter (`@Inject` included), an `@Inject` property, a `useFactory` `inject` entry and the target of a `useExisting` alias, an `@Optional` one counting when it resolves and a `forwardRef` one never (Nest defers it; R85 refuses forwardRef). The boot proof (R272) registers the real AppModule with Nest's own scanner before it compiles, resolves each edge with Nest's lookup, and refuses every elementary ring of two or more providers as BE_DI_RING, naming each provider with its module and source file and the edge that reaches the next; it then skips the compile, on which Nest refuses a ring of two and waits forever on a longer one. It runs wherever the boot proof runs: `starci app check` (the wiring step) and `starci app check --gate wiring` in the fast job of the app CI. Full proves boot through its e2e world, whose boot hangs on a ring."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["BE_DI_RING"]
@@ -5593,7 +5593,7 @@ rules:
       - {path: packages/hfs/src/statics-outside.spec.mjs}
   - id: R440
     code: "STACK_STORAGE_MISSING"
-    law: "A project ships its own MinIO, in development and in production, on one condition: it has statics/ (a file other than .gitkeep) or its back end needs object storage (the @starci/object-storage dependency, a `storage` custody member or a sealed storage-* secret). With the condition and no `storage` service in a dev docker-compose environment, or no `deploy.images.storage` in a lite production, the check refuses (STACK_STORAGE_MISSING); a declared storage service with no condition is an object store nothing uses: remove it (held by review, not by a check). The service is built from the managed .starcistacks/images/storage/Dockerfile: when statics/ holds media and the dev service does not build it, or a service that builds it does not have the shape, STACK_STORAGE_IMAGE_SHAPE: it must have build.context the app root, build.dockerfile the override, image <project>-storage:local, STATICS_BUCKET, STATICS_PREFIX (kebab-case) and STATICS_PUBLIC (download or none), a healthcheck on /tmp/statics-ready and an existing statics/ folder, and the production `deploy.images.storage` is {app: storage} (STACK_STORAGE_IMAGE_SHAPE). The Dockerfile's own drift is HFS_MANAGED_FILE_DRIFT."
+    law: "A project ships its own MinIO, in development and in production, on one condition: it has statics/ (a file other than .gitkeep) or its back end needs object storage (the @starci/object-storage dependency, a `storage` custody member or a sealed storage-* secret). With the condition and no `storage` service in a dev docker-compose environment, or no `deploy.images.storage` in a production, the check refuses (STACK_STORAGE_MISSING); a declared storage service with no condition is an object store nothing uses: remove it (held by review, not by a check). The service is built from the managed .starcistacks/images/storage/Dockerfile: when statics/ holds media and the dev service does not build it, or a service that builds it does not have the shape, STACK_STORAGE_IMAGE_SHAPE: it must have build.context the app root, build.dockerfile the override, image <project>-storage:local, STATICS_BUCKET, STATICS_PREFIX (kebab-case) and STATICS_PUBLIC (download or none), a healthcheck on /tmp/statics-ready and an existing statics/ folder, and the production `deploy.images.storage` is {app: storage} (STACK_STORAGE_IMAGE_SHAPE). The Dockerfile's own drift is HFS_MANAGED_FILE_DRIFT."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["STACK_STORAGE_MISSING", "STACK_STORAGE_IMAGE_SHAPE"]

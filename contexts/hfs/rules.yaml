@@ -264,7 +264,7 @@ rules:
     covers: code/hfs-unused-export
   - id: R26
     code: BE_TIER_DIRECTION
-    law: "Imports follow the tier direction matrix: no shared package imports an app, only page and layout owners import overlays, no other cross-owner feature edge exists, and the one platform-to-domain edge is the lite entity registry (be.platform.database.entities) importing a capability's `<c>Entities` alone from its `index.ts`. A component library's tiers (`tiers.grammar`: leaf, branch, composite, frame) import nothing above themselves, and its `data-tier` stamp is its folder."
+    law: "Imports follow the tier direction matrix: no shared package imports an app, only page and layout owners import overlays, no other cross-owner feature edge exists, and the one platform-to-domain edge is the entity registry (be.platform.database.entities) importing a capability's `<c>Entities` alone from its `index.ts`. A component library's tiers (`tiers.grammar`: leaf, branch, composite, frame) import nothing above themselves, and its `data-tier` stamp is its folder."
     failureCodes:
       - BE_TIER_DIRECTION
       - FE_TIER_DIRECTION
@@ -310,7 +310,7 @@ rules:
     split: "the machine judges the feature's folder shape across files; on a source file the lint's feature-layout and application-never-imports-transport report and app check drops its own copy (LINT_ENFORCERS)."
   - id: R30
     code: BE_PUBLIC_SURFACE
-    law: Every owner exposes one `index.ts` of named re-exports within its slot's export budget; cross-owner imports go through it, except the lite entity registry, reached by deep path only from the files its slot's `importedBy` names; same-owner imports stay relative, and no alias re-export exists.
+    law: Every owner exposes one `index.ts` of named re-exports within its slot's export budget; cross-owner imports go through it, except the entity registry, reached by deep path only from the files its slot's `importedBy` names; same-owner imports stay relative, and no alias re-export exists.
     failureCodes:
       - BE_PUBLIC_SURFACE
       - ARCH_OWNER_EXPORT_BYPASS
@@ -364,7 +364,7 @@ rules:
     covers: code/be-schema-authority
   - id: R35
     code: BE_SCHEMA_OWNER
-    law: Entities and migrations live in the owning capability's `persistence/` and register under exactly one declared connection, except platform capabilities the manifest lists as `perConnection`; in lite a capability's `persistence/entities/index.ts` declares its `<c>Entities` and `platform/database/entities.ts` names it in the `<NAME>_ENTITIES` list of its database (`CORE_ENTITIES` for the database `core` of hfs.json `databases`). The engine-owned objects of hfs.json sides.be.engineOwned (the base tables, the partitions of one of them and its views, built by generated migrations) need no entity per table and are mapped by the declared capability alone.
+    law: Entities and migrations live in the owning capability's `persistence/` and register under exactly one declared connection, except platform capabilities the manifest lists as `perConnection`; a capability's `persistence/entities/index.ts` declares its `<c>Entities` and `platform/database/entities.ts` names it in the `<NAME>_ENTITIES` list of its database (`CORE_ENTITIES` for the database `core` of hfs.json `databases`). The engine-owned objects of hfs.json sides.be.engineOwned (the base tables, the partitions of one of them and its views, built by generated migrations) need no entity per table and are mapped by the declared capability alone.
     failureCodes:
       - BE_SCHEMA_OWNER
     enforcers:
@@ -1612,7 +1612,7 @@ rules:
     covers: repo/db-definer-safe
   - id: R220
     code: HFS_LITE_SECRET_CUSTODY
-    law: A lite app holds no secret material in the tree outside the sealed `.starcistacks/<env>/secrets/<slug>.enc` members.
+    law: An app holds no secret material in the tree outside the sealed `.starcistacks/<env>/secrets/<slug>.enc` members.
     failureCodes:
       - HFS_LITE_SECRET_CUSTODY
     enforcers:
@@ -1936,7 +1936,7 @@ rules:
     covers: repo/hfs-release-tag-mismatch
   - id: R272
     code: BE_APP_BOOT_PROOF_MISSING
-    law: Every lite back-end app proves its real AppModule composition by compiling the dependency graph with fixture options and infrastructure doubles, in `app check` and in the fast job of the app's CI (`starci app check --gate hfs`, whatever the wiring gate says), so a provider a domain module needs and the app root does not compose never passes tsc and the unit suite to fail at boot.
+    law: Every back-end app proves its real AppModule composition by compiling the dependency graph with fixture options and infrastructure doubles, in `app check` and in the fast job of the app's CI (`starci app check --gate hfs`, whatever the wiring gate says), so a provider a domain module needs and the app root does not compose never passes tsc and the unit suite to fail at boot.
     failureCodes:
       - BE_APP_BOOT_PROOF_MISSING
       - BOOT_PROOF_TIMEOUT
@@ -1960,13 +1960,13 @@ rules:
       - {kind: hfs, id: stacks-ingress}
     covers: repo/stacks-ingress-invalid
   - id: R276
-    code: STACKS_LITE_SELFHOSTED_DB
-    law: Lite runs no self-hosted database or vector store, and runs Redis only when declared; that a declared Redis runs durably (one service, AOF on a named volume, no eviction) and that its sidecars keep their own storage on a declared volume is held by review, not by a check.
+    code: STACKS_BACKING_UNDECLARED_STORE
+    law: "An app runs no database but its own `db` service (the PostgreSQL image its managed `.starcistacks/images/db/Dockerfile` builds, with pgvector, which holds vectors too), and no other PostgreSQL or MongoDB image; it runs Redis or Qdrant only when `hfs.json` `sides.be.backing` declares it, as one minimal instance, and a client library of an undeclared backing service is refused (R212). That a declared Redis runs durably (one service, AOF on a named volume, no eviction) and that a sidecar keeps its own storage on a declared volume is held by review, not by a check."
     failureCodes:
-      - STACKS_LITE_SELFHOSTED_DB
+      - STACKS_BACKING_UNDECLARED_STORE
     enforcers:
       - {kind: hfs, id: stacks-backing}
-    covers: repo/stacks-lite-selfhosted-db
+    covers: repo/stacks-backing-undeclared-store
   - id: R277
     code: HFS_SECRET_PLAINTEXT_FILE
     law: A tracked secret exists only as a sops envelope under `.starcistacks/<env>/secrets/`, in every edition; a business package may also commit `packages/<pkg>/secrets/<name>.sops.yaml`, only as a valid sops document (every leaf `ENC[...]`, a `sops` block with age recipients) sealed to the recipients of its own `packages/<pkg>/.sops.yaml`.
@@ -2358,7 +2358,7 @@ rules:
     covers: code/be-auth-passport-owner
   - id: R329
     code: BE_AUTH_JWT_OWN_JWKS
-    law: "A lite back-end principal comes only from the app's own access token, verified by @starci/auth (EdDSA pinned, issuer and audience checked, a local key set that may hold several keys), never from a remote JWKS, a token decoded without its signature check, a jwtVerify call in the app or a body claim."
+    law: "A back-end principal comes only from the app's own access token, verified by @starci/auth (EdDSA pinned, issuer and audience checked, a local key set that may hold several keys), never from a remote JWKS, a token decoded without its signature check, a jwtVerify call in the app or a body claim."
     failureCodes:
       - BE_AUTH_JWT_OWN_JWKS
     enforcers:
@@ -2384,7 +2384,7 @@ rules:
     covers: code/be-storage-owner
   - id: R332
     code: LITE_DB_MIGRATION
-    law: A lite app's schema lives only in `db/` (`db/migrations/<ts14>_<kebab>.sql`, its archive, the managed `db/bootstrap.sql`; any other SQL under `db/` is refused); the tree holds no `supabase/` folder and no SQL outside `db/` but the `sql/` entries of its seed levels in `.starcistacks/` (R375).
+    law: An app's schema lives only in `db/` (`db/migrations/<ts14>_<kebab>.sql`, its archive, the managed `db/bootstrap.sql`; any other SQL under `db/` is refused); the tree holds no `supabase/` folder and no SQL outside `db/` but the `sql/` entries of its seed levels in `.starcistacks/` (R375).
     failureCodes:
       - LITE_DB_MIGRATION
     enforcers:
@@ -2392,7 +2392,7 @@ rules:
     covers: repo/lite-db-migration
   - id: R333
     code: BE_ENTITY_SCHEMA_DRIFT
-    law: Every TypeORM entity column of a lite app's entity list matches the schema its `db/migrations` build; `starci app db drift` applies `db/bootstrap.sql` and every migration to an empty database and compares each column; an app that declares sides.be.engineOwned also has the partitions, views, CHECKs and indexes of the engine-owned objects compared with the engine's entity manifest, both ways.
+    law: Every TypeORM entity column of an app's entity list matches the schema its `db/migrations` build; `starci app db drift` applies `db/bootstrap.sql` and every migration to an empty database and compares each column; an app that declares sides.be.engineOwned also has the partitions, views, CHECKs and indexes of the engine-owned objects compared with the engine's entity manifest, both ways.
     failureCodes:
       - BE_ENTITY_SCHEMA_DRIFT
     enforcers:
@@ -2416,7 +2416,7 @@ rules:
     covers: code/be-jobs-scheduler-owner
   - id: R336
     code: BE_EVENT_BUS_LITE_SHAPE
-    law: "On the lite event bus (pgmq, delivery at least once and unordered), every event payload type declares dedupeKey, the business key a consumer inbox claims as (consumer, dedupeKey), and a reactor subscribes with a *_TOPIC_QUEUE constant imported from platform/event-bus and literal options, so every subscription is static data."
+    law: "On the event bus (pgmq, delivery at least once and unordered), every event payload type declares dedupeKey, the business key a consumer inbox claims as (consumer, dedupeKey), and a reactor subscribes with a *_TOPIC_QUEUE constant imported from platform/event-bus and literal options, so every subscription is static data."
     failureCodes:
       - BE_EVENT_BUS_LITE_SHAPE
     enforcers:
@@ -2664,7 +2664,7 @@ rules:
     covers: code/fe-directive-first
   - id: R372
     code: STACKS_LOCAL_CONFIG_INVALID
-    law: Every docker-compose environment declares a coherent `local` block under the dev verbs' own normalization, and a lite app declares one such dev environment, so `starci app stack up --env dev` has something to run.
+    law: Every docker-compose environment declares a coherent `local` block under the dev verbs' own normalization, and an app declares one such dev environment, so `starci app stack up --env dev` has something to run.
     failureCodes:
       - STACKS_LOCAL_CONFIG_INVALID
     enforcers:
@@ -2945,7 +2945,7 @@ rules:
     covers: repo/hfs-data-in-code
   - id: R401
     code: BE_DI_RING
-    law: No Nest provider of a lite back-end app reaches itself through its constructor, property, factory or `useExisting` injections (a `forwardRef` edge aside, which R85 refuses); the boot proof scans the real AppModule before it compiles and names every ring of two or more providers, since Nest refuses a ring of two and hangs at boot on a longer one.
+    law: No Nest provider of a back-end app reaches itself through its constructor, property, factory or `useExisting` injections (a `forwardRef` edge aside, which R85 refuses); the boot proof scans the real AppModule before it compiles and names every ring of two or more providers, since Nest refuses a ring of two and hangs at boot on a longer one.
     failureCodes:
       - BE_DI_RING
     enforcers:
@@ -3108,7 +3108,7 @@ rules:
     covers: repo/hfs-static-asset-outside-statics
   - id: R440
     code: STACK_STORAGE_MISSING
-    law: "A project ships its own MinIO, in development and in production, on one condition: it has statics/ (a file other than .gitkeep) or its back end needs object storage (the @starci/object-storage dependency, a `storage` custody member or a sealed storage-* secret). With the condition and no `storage` service in a dev docker-compose environment, or no `deploy.images.storage` in a lite production, the check refuses (STACK_STORAGE_MISSING); a declared storage service with no condition is an object store nothing uses: remove it (held by review, not by a check). The service is built from the managed .starcistacks/images/storage/Dockerfile: when statics/ holds media and the dev service does not build it, or a service that builds it does not have the shape, STACK_STORAGE_IMAGE_SHAPE: it must have build.context the app root, build.dockerfile the override, image <project>-storage:local, STATICS_BUCKET, STATICS_PREFIX (kebab-case) and STATICS_PUBLIC (download or none), a healthcheck on /tmp/statics-ready and an existing statics/ folder, and the production `deploy.images.storage` is {app: storage} (STACK_STORAGE_IMAGE_SHAPE). The Dockerfile's own drift is HFS_MANAGED_FILE_DRIFT."
+    law: "A project ships its own MinIO, in development and in production, on one condition: it has statics/ (a file other than .gitkeep) or its back end needs object storage (the @starci/object-storage dependency, a `storage` custody member or a sealed storage-* secret). With the condition and no `storage` service in a dev docker-compose environment, or no `deploy.images.storage` in a production, the check refuses (STACK_STORAGE_MISSING); a declared storage service with no condition is an object store nothing uses: remove it (held by review, not by a check). The service is built from the managed .starcistacks/images/storage/Dockerfile: when statics/ holds media and the dev service does not build it, or a service that builds it does not have the shape, STACK_STORAGE_IMAGE_SHAPE: it must have build.context the app root, build.dockerfile the override, image <project>-storage:local, STATICS_BUCKET, STATICS_PREFIX (kebab-case) and STATICS_PUBLIC (download or none), a healthcheck on /tmp/statics-ready and an existing statics/ folder, and the production `deploy.images.storage` is {app: storage} (STACK_STORAGE_IMAGE_SHAPE). The Dockerfile's own drift is HFS_MANAGED_FILE_DRIFT."
     failureCodes:
       - STACK_STORAGE_MISSING
       - STACK_STORAGE_IMAGE_SHAPE
