@@ -352,8 +352,11 @@ export const kubeHop = (k3s: K3sPlatform): ((command: string) => string) => {
     return (command) => `ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -i "$HOME"/${q(k3s.ssh?.key.slice(2) ?? "")} ${q(`${k3s.ssh?.user ?? ""}@${ip}`)} ${q(`KUBECONFIG=$HOME/.kube/config ${command}`)}`
 }
 
-/** The namespace a k3s entry's release runs in: the addon's name. */
-const namespaceOf = (addon: Addon): string => addon.name
+/** The namespace a k3s entry's release runs in: the chart's fixed namespace when the entry names one (Rancher must run in cattle-system), else the addon's name. */
+const namespaceOf = (addon: Addon): string => {
+    const install = entryOf(addon).install
+    return install.by === "helm" ? (install.namespace ?? addon.name) : addon.name
+}
 
 /** The HelmChart object of a `helm` entry; a `{{secret:x}}` in its values is filled on the target. */
 export const helmChart = (config: HostConfig, addon: Addon): { readonly manifest: string; readonly render: string } => {
