@@ -83,7 +83,7 @@ const PROVIDER_DOORS = [
     filename: at(`src/features/webhooks/${provider}/transport/http/${provider}.webhook.ts`),
     code: domainDoor({
         ctor: "private readonly proof: DeliveryProof",
-        body: `await this.proof.${method}({ connectionId: "primary", body, signature })`,
+        body: `await this.proof.${method}({ connectionId: "main", body, signature })`,
     }),
 }))
 
@@ -94,7 +94,7 @@ const DOMAIN_DOORS = [
     { filename: DOOR, code: domainDoor({ body: "await this.proof.syncOrAsync({ body, signature })\n        await this.payments.acceptNotification(body)" }) },
     { filename: DOOR, code: domainDoor({ ctor: "private readonly proof: LowercaseProof, private readonly payments: PaymentService", body: "this.proof.confirm({ body, signature })\n        await this.payments.acceptNotification(body)" }) },
     // A module declaration names the resolved method, even when the injected service import is aliased.
-    { filename: DOOR, code: door({ imports: `${MODULE_IMPORT}import { PaymentService as BillingIntake } from "@modules/domain/payment"\n`, ctor: "private readonly billing: BillingIntake", body: "await this.billing.acceptVerifiedNotification({ connectionId: 'primary', body, signature })" }) },
+    { filename: DOOR, code: door({ imports: `${MODULE_IMPORT}import { PaymentService as BillingIntake } from "@modules/domain/payment"\n`, ctor: "private readonly billing: BillingIntake", body: "await this.billing.acceptVerifiedNotification({ connectionId: 'main', body, signature })" }) },
     // An explicitly declared verifier may also precede a separate ordinary intake.
     { filename: DOOR, code: door({ imports: MODULE_IMPORT, ctor: "private readonly payments: PaymentService", body: "await this.payments.acceptVerifiedNotification({ body, signature })\n        await this.payments.acceptNotification(body)" }) },
     ...PROVIDER_DOORS,
@@ -279,7 +279,7 @@ test("webhook-verify-first: the first statement is an unconditional, completed s
             // A thenable proof must be awaited, including a return type that is only sometimes a promise.
             { filename: DOOR, code: domainDoor({ body: "this.proof.verifyDelivery({ body, signature })\n        await this.payments.acceptNotification(body)" }), errors: [{ messageId: "first" }] },
             { filename: DOOR, code: domainDoor({ body: "this.proof.syncOrAsync({ body, signature })\n        await this.payments.acceptNotification(body)" }), errors: [{ messageId: "first" }] },
-            { filename: DOOR, code: domainDoor({ ctor: "private readonly proof: DeliveryProof", body: "this.proof.acceptGammaPay({ connectionId: 'primary', body, signature })" }), errors: [{ messageId: "first" }] },
+            { filename: DOOR, code: domainDoor({ ctor: "private readonly proof: DeliveryProof", body: "this.proof.acceptGammaPay({ connectionId: 'main', body, signature })" }), errors: [{ messageId: "first" }] },
             { filename: DOOR, code: door({ imports: MODULE_IMPORT, ctor: "private readonly payments: PaymentService", body: "this.payments.acceptVerifiedNotification({ body, signature })" }), errors: [{ messageId: "first" }] },
             // a lookalike signature service of a domain owner proves nothing
             { filename: DOOR, code: LOOKALIKE, errors: [{ messageId: "first" }] },

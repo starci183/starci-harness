@@ -1,6 +1,6 @@
 import type { EnvSource } from "@modules/platform/config"
 import { parseServerConfig } from "@modules/platform/config"
-import { parsePrimaryDatabaseConfig } from "@modules/platform/database"
+import { parseDatabaseConfig } from "@modules/platform/database"
 import { parseHttpSecurityConfig } from "@modules/platform/http-security"
 import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
 
@@ -11,7 +11,7 @@ export interface ApiEnv {
     /** The origin allowlist and rate limits. */
     readonly httpSecurity: ReturnType<typeof parseHttpSecurityConfig>
     /** The least-privilege PostgreSQL connection to the app database. */
-    readonly database: ReturnType<typeof parsePrimaryDatabaseConfig>
+    readonly database: ReturnType<typeof parseDatabaseConfig>
     /** The S3-compatible object storage configuration. */
     readonly objectStorage: ReturnType<typeof parseObjectStorageConfig>
 }
@@ -20,6 +20,6 @@ export interface ApiEnv {
 export const readApiEnv = (env: EnvSource): ApiEnv => ({
     server: parseServerConfig(env),
     httpSecurity: parseHttpSecurityConfig(env),
-    database: parsePrimaryDatabaseConfig(env),
+    database: parseDatabaseConfig(env, "core"),
     objectStorage: parseObjectStorageConfig(env),
 })

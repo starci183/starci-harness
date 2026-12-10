@@ -34,7 +34,7 @@ export interface RegistrationSite {
   node: Node;
 }
 
-/** A capability's persistence arrays as registered: its name and the connections it is registered on (first site each). */
+/** A capability's entity lists as registered: its name and the databases it is registered on (first site each). */
 export interface RegisteredCapability {
   name: string;
   connections: Map<string, RegistrationSite>;
@@ -67,15 +67,17 @@ export interface RegistrationMap {
   all: RegistrationLiteral[];
 }
 
-/** A declared connection of hfs.json. */
-export interface DeclaredConnection {
+/** A database hfs.json `databases` declares by name: the bounded context its tables form, and the be apps that connect to it. */
+export interface DeclaredDatabase {
   name: string;
-  owner: string;
+  apps: readonly string[];
+  /** The upper-snake prefix of its environment keys and of its entity list: `core` gives `CORE`, so `CORE_ENTITIES`. */
+  prefix: string;
 }
 
 /** The bounded-context model of a program. */
 export interface ContextModel {
-  declared: Map<string, DeclaredConnection>;
+  declared: Map<string, DeclaredDatabase>;
   registered: Map<string, RegisteredCapability>;
   registrations: RegistrationLiteral[];
   perConnection: Set<string>;
@@ -85,7 +87,7 @@ export interface ContextModel {
   unparen: (node: Node) => Node | undefined;
 }
 
-/** A declared connection passed to the database module registration by an app's composition. */
+/** A declared database passed to the database module registration by an app's composition. */
 export interface ComposedConnection {
   connection: string;
   node: Node;
@@ -223,7 +225,8 @@ function nameOfExpression(ctx: NamingContext, checker: TypeChecker, expression: 
   return null;
 }
 
-const isCapabilityArray = (owner: PersistenceInfo | null, name: string): owner is PersistenceInfo => owner?.below.length === 1 && owner.below[0] === 'connection.ts' && [`${camel(owner.capability)}Entities`, `${camel(owner.capability)}Migrations`].includes(name);
+/** The entity list a capability declares in `persistence/entities/index.ts` (BE-PERSISTENCE-3): `<c>Entities`. */
+const isCapabilityArray = (owner: PersistenceInfo | null, name: string): owner is PersistenceInfo => owner?.below.join('/') === 'entities/index.ts' && name === `${camel(owner.capability)}Entities`;
 
 const arrayDeclarationOf = (kit: MachineKit, checker: TypeChecker, node: Node): NamedVariable | null => {
   const { ts } = kit;
@@ -232,7 +235,7 @@ const arrayDeclarationOf = (kit: MachineKit, checker: TypeChecker, node: Node): 
   return declaration && ts.isVariableDeclaration(declaration) && ts.isIdentifier(declaration.name) ? declaration as NamedVariable : null;
 };
 
-/** The capability arrays (`<c>Entities` / `<c>Migrations` of persistence/connection.ts) an expression lists. */
+/** The capability arrays (`<c>Entities` of persistence/entities/index.ts) an expression lists. */
 function arraysIn(ctx: NamingContext, checker: TypeChecker, expression: Node, out: CapabilityArray[], depth: number): void {
   const { kit } = ctx;
   const { ts } = kit;
@@ -254,10 +257,8 @@ function arraysIn(ctx: NamingContext, checker: TypeChecker, expression: Node, ou
 
 const registrationArrays = (ctx: NamingContext, checker: TypeChecker, literal: ObjectLiteralExpression): CapabilityArray[] => {
   const arrays: CapabilityArray[] = [];
-  for (const key of ['entities', 'migrations']) {
-    const property = ctx.kit.propertyOf(literal, key);
-    if (property) arraysIn(ctx, checker, ctx.kit.valueOfProperty(property), arrays, 0);
-  }
+  const property = ctx.kit.propertyOf(literal, 'entities');
+  if (property) arraysIn(ctx, checker, ctx.kit.valueOfProperty(property), arrays, 0);
   return arrays;
 };
 
@@ -274,8 +275,21 @@ const recordRegistration = (registered: Map<string, RegisteredCapability>, array
 };
 
 /**
- * Where the persistence arrays of every capability are registered: the object literals (`DatabaseModule.register` connections and the
- * migrate/cli app's) that list `<c>Entities` / `<c>Migrations` of a capability's `persistence/connection.ts` under a connection `name`.
+ * The database a registration literal maps: the one whose `<NAME>_ENTITIES` list its `entities` property names (`entities: CORE_ENTITIES` is the
+ * database `core`), for a literal whose `name` is not written in it (the options of `DatabaseModule.register` are mapped over the declared connections).
+ */
+const databaseOfEntityList = (ctx: NamingContext, literal: ObjectLiteralExpression): string | null => {
+  const { kit } = ctx;
+  const property = kit.propertyOf(literal, 'entities');
+  const value = property ? kit.valueOfProperty(property) : null;
+  const text = value && (kit.ts.isIdentifier(value) ? value.text : kit.ts.isPropertyAccessExpression(value) ? value.name.text : null);
+  const prefix = text ? /^([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*)_ENTITIES$/u.exec(text)?.[1] : undefined;
+  return prefix === undefined ? null : (kit.resolver.repo.databases ?? []).find(database => database.prefix === prefix)?.name ?? null;
+};
+
+/**
+ * Where the entity lists of every capability are registered: the object literals (`DatabaseModule.register` connections and the
+ * migrate/cli app's) that list `<c>Entities` of a capability's `persistence/entities/index.ts`, under a database `name` or its `<NAME>_ENTITIES` list.
  * The one walk BE_SCHEMA_OWNER and the bounded-context rules (R174 to R178) share, so a capability's context is decided once, by origin.
  *
  * @param {{kit: object, graph: object, persistenceOf: (rel: string) => ({root: string, capability: string, folder: string, below: string[]} | null)}} input
@@ -295,7 +309,7 @@ export function collectRegistrations({ kit, graph, persistenceOf }: Registration
       const arrays = registrationArrays(ctx, checker, node);
       if (!arrays.length) return;
       registrations += 1;
-      const connection = nameOfLiteral(ctx, checker, node, 0);
+      const connection = nameOfLiteral(ctx, checker, node, 0) ?? databaseOfEntityList(ctx, node);
       all.push({ file, node, connection });
       if (connection !== null) recordRegistration(registered, arrays, connection, { file, node });
     });
@@ -321,18 +335,19 @@ export const persistenceOfFactory = (resolver: SlotResolver) => (rel: string): P
   return { root: classified.root, capability: path.posix.basename(path.posix.dirname(classified.root)), folder: below.length > 1 ? below[0] ?? '' : '', below };
 };
 
-/** The declared connection named by a decorator whose callee is declared in src/modules/platform/database/<conn>.decorators.ts, else null. */
-const connectionOfDecorators = (kit: MachineKit, declared: Map<string, DeclaredConnection>, checker: TypeChecker, declaration: Node): string | null => {
+/** The home of the one entity manager injector and its token: `src/modules/platform/database/database.decorators.ts`. */
+export const DECORATORS_FILE = `${DATABASE_DIR}/database.decorators.ts`;
+
+/** The declared database named by a `@InjectEntityManagerOf("<name>")` decorator (declared in database.decorators.ts, its argument resolved by the checker), else null. */
+const connectionOfDecorators = (kit: MachineKit, declared: Map<string, DeclaredDatabase>, checker: TypeChecker, declaration: Node): string | null => {
   const { ts } = kit;
   const decorators: readonly Decorator[] = kit.decorators(declaration);
   for (const decorator of decorators) {
-    const callee = ts.isCallExpression(decorator.expression) ? decorator.expression.expression : decorator.expression;
-    const targets: Declaration[] = kit.declarationsOf(checker, callee);
-    for (const target of targets) {
-      const rel: string | null = kit.graphPath(target);
-      const name = rel ? [...declared.keys()].find(connection => rel === `${DATABASE_DIR}/${connection}.decorators.ts`) : null;
-      if (name) return name;
-    }
+    if (!ts.isCallExpression(decorator.expression)) continue;
+    const targets: Declaration[] = kit.declarationsOf(checker, decorator.expression.expression);
+    if (!targets.some(target => kit.graphPath(target) === DECORATORS_FILE)) continue;
+    const name = kit.stringValue(checker, decorator.expression.arguments[0]);
+    if (name !== null && declared.has(name)) return name;
   }
   return null;
 };
@@ -352,10 +367,10 @@ const transactionReceiver = (ts: TypeScriptApi, declaration: Declaration): Expre
 };
 
 /**
- * The declared connection whose entity manager `expression` is: a property or parameter injected with `Inject<Conn>EntityManager`, or the
+ * The declared database whose entity manager `expression` is: a property or parameter injected with `InjectEntityManagerOf("<name>")`, or the
  * manager parameter of the callback of a `.transaction(...)` on such a manager. Null when the origin cannot be proven (never guessed).
  */
-function connectionOfManagerIn(kit: MachineKit, declared: Map<string, DeclaredConnection>, checker: TypeChecker, expression: Node, depth = 0): string | null {
+function connectionOfManagerIn(kit: MachineKit, declared: Map<string, DeclaredDatabase>, checker: TypeChecker, expression: Node, depth = 0): string | null {
   const { ts } = kit;
   const node = unparenWhile(expression, (current: Node): current is ExpressionWrapper => isExpressionWrapper(ts, current));
   if (!node || depth > 4) return null;
@@ -372,10 +387,10 @@ function connectionOfManagerIn(kit: MachineKit, declared: Map<string, DeclaredCo
 }
 
 /**
- * The bounded-context model of a program: which context (declared connection) each capability belongs to, and which connection an expression's
- * entity manager is. A context is a connection; a capability belongs to the one declared connection its persistence arrays are registered on
- * (collectRegistrations), a platform capability named by the manifest's `perConnection` list to none (it is infrastructure on every connection).
- * Everything is decided by declarations and origins: the registration literal, the `Inject<Conn>EntityManager` decorator's home file, the
+ * The bounded-context model of a program: which context (declared database) each capability belongs to, and which database an expression's
+ * entity manager is. A context is a database; a capability belongs to the one declared database its entity lists are registered on
+ * (collectRegistrations), a platform capability named by the manifest's `perConnection` list to none (it is infrastructure on every database).
+ * Everything is decided by declarations and origins: the registration literal, the `InjectEntityManagerOf` decorator's home file and its argument, the
  * transaction callback parameter's receiver. Nothing is matched by a variable name.
  */
 const MODELS = new WeakMap<HfsGraph, ContextModel>();
@@ -385,8 +400,7 @@ export function contextModelOf(kit: MachineKit, graph: HfsGraph): ContextModel {
   if (cached) return cached;
   const { ts, resolver } = kit;
   const persistenceOf = persistenceOfFactory(resolver);
-  const connections: readonly DeclaredConnection[] = resolver.repo.connections;
-  const declared = new Map<string, DeclaredConnection>(connections.map((connection): [string, DeclaredConnection] => [connection.name, connection]));
+  const declared = new Map<string, DeclaredDatabase>((resolver.repo.databases ?? []).map((database): [string, DeclaredDatabase] => [database.name, database]));
   const { registered, all } = collectRegistrations({ kit, graph, persistenceOf });
   const perConnection = new Set<string>();
   const contextOfRoot = new Map<string, string>(); // capability root -> declared connection name (single registration only)
@@ -396,7 +410,7 @@ export function contextModelOf(kit: MachineKit, graph: HfsGraph): ContextModel {
     const [only] = names;
     if (names.length === 1 && only !== undefined) contextOfRoot.set(root, only);
   }
-  /** The declared connection a capability root belongs to, or null (no registration, several, or a per-connection platform capability). */
+  /** The declared database a capability root belongs to, or null (no registration, several, or a per-connection platform capability). */
   const contextOfCapability = (root: string): string | null => contextOfRoot.get(root) ?? null;
   /** The context of the capability owning `rel` when that capability is of a context tier (domain, projections), else null: only these are bounded contexts. */
   const contextOfFile = (rel: string): string | null => {
@@ -441,8 +455,7 @@ export function connectionsComposedBy(kit: MachineKit, app: string): { root: Gra
   const { ts } = kit;
   const files: GraphFile[] = kit.appCompositionFiles(app);
   if (!files.length) return { root: null, items: [] };
-  const connections: readonly DeclaredConnection[] = kit.resolver.repo.connections;
-  const declared = new Set<string>(connections.map(connection => connection.name));
+  const declared = new Set<string>((kit.resolver.repo.databases ?? []).map(database => database.name));
   const items: ComposedConnection[] = [];
   for (const file of files) {
     const checker: TypeChecker = kit.checkerOf(file.sourceFile);

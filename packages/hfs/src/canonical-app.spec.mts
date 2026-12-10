@@ -158,7 +158,7 @@ test('world dispatches up, down and status to the installed test-world cli, on a
 
 test('upgrade is dry by default and --execute applies', async (t) => {
   const root = temp(t, 'hfs-canonical-upgrade-');
-  const declaration = { hfs: 3, kind: 'app', project: 'shop', sides: { be: { apps: [{ name: 'core', kind: 'api' }, { name: 'cli', kind: 'cli' }], kinds: ['api', 'cli'], connections: [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'core', isolation: 'database' }] }, fe: { apps: [{ name: 'landing', kind: 'next' }], reads: ['be/contracts/'] } } };
+  const declaration = { hfs: 3, kind: 'app', project: 'shop', sides: { be: { apps: [{ name: 'core', kind: 'api' }, { name: 'cli', kind: 'cli' }], kinds: ['api', 'cli'], connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'core', isolation: 'database' }] }, fe: { apps: [{ name: 'landing', kind: 'next' }], reads: ['be/contracts/'] } }, databases: { core: { schema: 'public', apps: ['core'] } } };
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify(declaration));
   const tools = ['@nestjs/testing', '@starci/jest-preset', '@starci/test-world', '@types/jest', 'jest', 'ts-jest'];
   fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: 'shop', devDependencies: Object.fromEntries(tools.map((name) => [name, '1.0.0'])) }));

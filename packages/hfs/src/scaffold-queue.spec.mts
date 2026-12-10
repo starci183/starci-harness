@@ -16,6 +16,7 @@ const fixture = (t: TestContext, edition: string) => {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({
     kind: 'app', hfs: 3, edition,
+    databases: { core: { schema: 'public', apps: ['api'] } },
     sides: { be: { apps: [{ name: 'api', kind: 'api' }], patterns: [], connections: [], kinds: [] }, fe: { apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] } },
   }));
   return root;
@@ -28,7 +29,7 @@ test('derived pattern slots retain app-root migrations and the default back-end 
   - path: src/modules/platform/queue/queue.service.ts
     slot: stale-be-slot
 # The explicit root belongs to this entry, irrespective of field order.
-  - path: db/migrations/20261024000000_queue.sql
+  - path: db/migrations/core/20261024000000_queue.sql
     root: 'app'
     slot: stale-app-slot
   - path: src/modules/platform/queue/queue.policy.ts
@@ -82,7 +83,7 @@ test('add queue writes the BullMQ adapter and the SQL outbox migration', (t) => 
   assert.ok(result.created.includes('be/src/modules/platform/queue/bullmq-queue-transport.client.ts'));
   assert.ok(result.created.includes('be/src/modules/platform/queue/errors/queue.error.ts'));
   assert.ok(result.created.includes('be/src/modules/platform/queue/messages/queue.messages.ts'));
-  assert.ok(result.created.includes('db/migrations/20261024000000_queue-outbox.sql'));
+  assert.ok(result.created.includes('db/migrations/core/20261024000000_queue-outbox.sql'));
   assert.equal(result.created.some(file => file.endsWith('.entity.ts')), false, 'the outbox schema is SQL, never a TypeORM entity');
   assert.equal(result.created.some(file => file.startsWith('supabase/') || /pgmq/.test(file)), false);
   // The generated queue compiles: the declared Redis, its clients at their pins (one the app holds stays), the correlation helpers.

@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common"
 import type { RequiredProbe } from "./readiness.contracts"
 
 @Injectable()
-/** The required dependencies readiness probes besides the primary database: each integration that is one (the object store) adds itself at boot. */
+/** The required dependencies readiness probes besides the database: each integration that is one (the object store) adds itself at boot. */
 export class RequiredProbesService {
     readonly #probes: Array<RequiredProbe> = []
 

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { @@Provider@@DeliveryRecordedEvent } from "@modules/events/@@provider@@"
 import { InjectEventBus, type EventBus } from "@modules/platform/event-bus"
 import { InjectEntityInbox, type EntityInbox, type InboxEntityReceipt } from "@modules/platform/inbox"
@@ -21,7 +21,7 @@ interface @@Provider@@DeliveryRequest {
 /** Records each @@provider@@ delivery once. Pending rows are consumed by a separate reactor or job after commit. */
 export class @@Provider@@InboxService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("@@database@@") private readonly entityManager: EntityManager,
         @InjectEntityInbox() private readonly inbox: EntityInbox,
         @InjectEventBus() private readonly eventBus: EventBus,
     ) {}

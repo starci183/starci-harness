@@ -2,7 +2,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { Test } from "@nestjs/testing"
 import { mockEntityManager } from "@starci/jest-preset"
-import { PRIMARY_ENTITY_MANAGER, SEED_ROOT } from "./primary.decorators"
+import { entityManagerToken, SEED_ROOT } from "./database.decorators"
 import { SeedRunnerService } from "./seed-runner.service"
 
 /** A scratch app root under the ignored jest cache: the seed files are written per run, never tracked (SQL lives only in db/ and the seed levels). */
@@ -42,7 +42,7 @@ describe("SeedRunnerService", () => {
         const moduleRef = await Test.createTestingModule({
             providers: [
                 SeedRunnerService,
-                { provide: PRIMARY_ENTITY_MANAGER, useValue: entityManager },
+                { provide: entityManagerToken("core"), useValue: entityManager },
                 { provide: SEED_ROOT, useValue: "node_modules/.cache/seed-runner-spec/ordered" },
             ],
         }).compile()
@@ -57,7 +57,7 @@ describe("SeedRunnerService", () => {
         const moduleRef = await Test.createTestingModule({
             providers: [
                 SeedRunnerService,
-                { provide: PRIMARY_ENTITY_MANAGER, useValue: entityManager },
+                { provide: entityManagerToken("core"), useValue: entityManager },
                 { provide: SEED_ROOT, useValue: "node_modules/.cache/seed-runner-spec/absent" },
             ],
         }).compile()
@@ -71,7 +71,7 @@ describe("SeedRunnerService", () => {
         const moduleRef = await Test.createTestingModule({
             providers: [
                 SeedRunnerService,
-                { provide: PRIMARY_ENTITY_MANAGER, useValue: mockEntityManager() },
+                { provide: entityManagerToken("core"), useValue: mockEntityManager() },
                 { provide: SEED_ROOT, useValue: "node_modules/.cache/seed-runner-spec/blocked" },
             ],
         }).compile()

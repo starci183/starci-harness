@@ -17,7 +17,7 @@ import {
     type Mailer,
 } from "@modules/integrations/mail"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectIds, type Ids } from "@modules/platform/ids"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { IdentityError, IdentityErrorCode } from "./errors/identity.error"
@@ -47,7 +47,7 @@ const LANGUAGES: ReadonlyArray<MailLanguage> = ["vi", "en"]
  */
 export class IdentityEmailService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectAuthPasswords() private readonly passwords: AuthPasswords,
         @InjectSignInBudget() private readonly budget: SignInBudget,
         @InjectMailer() private readonly mailer: Mailer,

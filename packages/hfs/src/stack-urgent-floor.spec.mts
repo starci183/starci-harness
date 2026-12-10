@@ -33,6 +33,7 @@ function app(t: TestContext, { record = true, pushed = true, database = true, ta
   fs.mkdirSync(records, { recursive: true });
   if (record) fs.writeFileSync(path.join(records, `${SHA}.urgent.json`), JSON.stringify({ schema: 'starci-app-urgent-record/1', head: SHA, tag: 'v1.0.0', role: 'owner', reason: 'tonight', pushed }));
   fs.mkdirSync(path.join(root, '.starcistacks'));
+  if (database) fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ databases: { core: { schema: 'public', apps: ['api'] } } }));
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), database ? `database:\n  target: ${target}\n  service: postgres\n` : 'release: {}\n');
   const identity = path.join(root, 'identity.txt');
   fs.writeFileSync(identity, 'stand-in identity file; the decrypt is stubbed\n');

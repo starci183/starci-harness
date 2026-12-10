@@ -38,14 +38,14 @@ test('database.adopt.legacyHistory is a list of table names; anything else is re
   const app = (database: string) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-adopt-'));
     fs.mkdirSync(path.join(root, '.starcistacks'), { recursive: true });
-    fs.writeFileSync(path.join(root, '.starcistacks/application-stacks.yaml'), `database:\n${database}`);
-    fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'proof', sides: {} }));
+    fs.writeFileSync(path.join(root, '.starcistacks/application-stacks.yaml'), `database:\n  databases:\n    core:\n${database}`);
+    fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'proof', sides: {}, databases: { core: { schema: 'public', apps: ['api'] } } }));
     return root;
   };
-  assert.deepEqual(loadDatabase(app('  baseline: baseline\n  adopt:\n    legacyHistory: [primary_migrations, public.typeorm_metadata]\n')).adopt.legacyHistory, ['primary_migrations', 'public.typeorm_metadata']);
-  assert.deepEqual(loadDatabase(app('  baseline: baseline\n')).adopt.legacyHistory, []);
-  assert.throws(() => loadDatabase(app('  adopt:\n    legacyHistory: ["drop table x"]\n')), /adopt/u);
-  assert.throws(() => loadDatabase(app('  adopt:\n    other: 1\n')), /adopt/u);
+  assert.deepEqual(loadDatabase(app('      baseline: baseline\n      adopt:\n        legacyHistory: [primary_migrations, public.typeorm_metadata]\n')).adopt.legacyHistory, ['primary_migrations', 'public.typeorm_metadata']);
+  assert.deepEqual(loadDatabase(app('      baseline: baseline\n')).adopt.legacyHistory, []);
+  assert.throws(() => loadDatabase(app('      adopt:\n        legacyHistory: ["drop table x"]\n')), /adopt/u);
+  assert.throws(() => loadDatabase(app('      adopt:\n        other: 1\n')), /adopt/u);
 });
 
 test('a CHECK a newer server renders in another form (casts, `= ANY (ARRAY[...])`) is the same definition, and a changed allowed value is not (PG16 restored into PG17)', () => {

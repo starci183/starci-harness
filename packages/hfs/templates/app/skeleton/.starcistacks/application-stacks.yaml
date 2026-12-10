@@ -83,7 +83,7 @@ environments:
       database:
         service: db
         port: db
-        urlEnv: PRIMARY_DB_URL
+        urlEnv: CORE_DB_URL
         appRole: app_be
         password: {member: db, key: DB_OWNER_PASSWORD}
         adminPassword: {member: db, key: POSTGRES_PASSWORD}
@@ -113,7 +113,9 @@ environments:
           env:
             PORT: "${port.api}"
             HTTP_SECURITY_ALLOWED_ORIGINS: "http://localhost:${port.web}"
-            PRIMARY_DB_SCHEMA: public
+            CORE_DB_SCHEMA: public
+            CORE_DB_POOL_MAX: "20"
+            CORE_DB_ACQUIRE_TIMEOUT: 10s
             GOOGLE_CLIENT_ID: dev-local-client-id
             GOOGLE_CALLBACK_URL: "http://localhost:${port.api}/auth/google/callback"
             AUTH_JWT_ISSUER: "http://localhost:${port.api}"
@@ -225,10 +227,10 @@ environments:
         restoreProof: .starcistacks/production/infra/swarm/recovery/restore-proof.md
     # Scaffolding seals generated placeholders to this app's own recipient; set real values before use.
     secrets:
-      - name: primary-db-url
-        runtimeName: "{{project}}-production-primary-db-url-v1"
+      - name: core-db-url
+        runtimeName: "{{project}}-production-core-db-url-v1"
         version: 1
-        where: secrets/primary-db-url
+        where: secrets/core-db-url
         recipientPolicy: This app's own age recipient configured in .sops.yaml
         keyCustody: SOPS_AGE_KEY in the host's untracked .claude/secret.env
       - name: db-password
@@ -295,7 +297,7 @@ environments:
           - service: api
             filePointers: true
             from:
-              - member: primary-db-url
+              - member: core-db-url
               - member: google-client-secret
               - member: auth-jwt-private-key
               - member: storage-access-key-id

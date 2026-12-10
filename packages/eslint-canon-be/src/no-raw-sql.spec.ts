@@ -149,7 +149,7 @@ test("no-raw-sql: a *.sql.ts file and an import of the sql tag belong to the tes
 test("no-raw-sql: the test world keeps raw SQL for probes; plain CRUD and listed function calls go through entities and callDbFunction", () => {
     tester.run("no-raw-sql", noRawSql, {
         valid: [
-            { filename: SPEC, code: "declare const world: { db: { primary: { find(entity: unknown, options: unknown): Promise<unknown> } } }; declare class OrderEntity {}\nexport const list = () => world.db.primary.find(OrderEntity, { take: 5 })" },
+            { filename: SPEC, code: "declare const world: { db: { core: { find(entity: unknown, options: unknown): Promise<unknown> } } }; declare class OrderEntity {}\nexport const list = () => world.db.core.find(OrderEntity, { take: 5 })" },
             { filename: WORLD, code: "declare const manager: { query(text: string, params: unknown[]): Promise<unknown> }\nexport const ordersVisibleTo = (ownerId: string) => manager.query(\"select count(*) from orders where owner_id = $1\", [ownerId])" },
             { filename: WORLD, code: `${TAG_TYPE}export const QUEUE_DEPTH = sql\`select count(*) from pgmq.q_orders\`` },
             { filename: WORLD, code: `${TAG_TYPE}export const CAN_SELECT = sql\`SELECT has_table_privilege($1, $2, 'SELECT')\`` },
@@ -157,13 +157,13 @@ test("no-raw-sql: the test world keeps raw SQL for probes; plain CRUD and listed
             { filename: WORLD, code: `${TAG_TYPE}export const BURY = sql\`UPDATE pgmq.q_orders SET vt = now() WHERE msg_id = $1\`` },
             { filename: WORLD, code: `${TAG_TYPE}export const SECRET = sql\`SELECT secret FROM public.job_claim_log WHERE id = $1\`` },
             { filename: WORLD_SQL_FILE, code: `${TAG_TYPE}export const POLICIES = sql\`SELECT policyname FROM pg_policies WHERE tablename = $1\`` },
-            { filename: SPEC, code: `${CALL_TYPE.replace("em: unknown", "world: { db: { primary: unknown } }")}export const run = () => callDbFunction(world.db.primary, "gen_random_uuid", [])` },
+            { filename: SPEC, code: `${CALL_TYPE.replace("em: unknown", "world: { db: { core: unknown } }")}export const run = () => callDbFunction(world.db.core, "gen_random_uuid", [])` },
             { filename: SPEC, code: `${CALL_TYPE}export const run = () => callDbFunction(em, "public.job_claim", ["mail"])` },
         ],
         invalid: [
-            { filename: SPEC, code: "declare const world: { db: { primary: { query(text: string): Promise<unknown> } } }\nexport const seed = () => world.db.primary.query(\"insert into orders (id) values (1)\")", errors: [{ messageId: "query" }] },
+            { filename: SPEC, code: "declare const world: { db: { core: { query(text: string): Promise<unknown> } } }\nexport const seed = () => world.db.core.query(\"insert into orders (id) values (1)\")", errors: [{ messageId: "query" }] },
             { filename: BUILDER, code: `${TAG_TYPE}export const SEED = sql\`insert into orders (id) values (1)\``, errors: [{ messageId: "template" }] },
-            { filename: SPEC, code: `${CALL_TYPE.replace("em: unknown", "world: { db: { primary: unknown } }")}export const run = () => callDbFunction(world.db.primary, "public.drop_everything", [])`, errors: [{ messageId: "unlisted" }] },
+            { filename: SPEC, code: `${CALL_TYPE.replace("em: unknown", "world: { db: { core: unknown } }")}export const run = () => callDbFunction(world.db.core, "public.drop_everything", [])`, errors: [{ messageId: "unlisted" }] },
             { filename: WORLD, code: `${TAG_TYPE}export const CALL = sql\`SELECT public.job_claim($1, $2)\``, errors: [{ messageId: "worldCallHelper" }] },
             { filename: WORLD, code: `${TAG_TYPE}export const CALL = sql\`select * from pg_notify($1, $2) as sent;\``, errors: [{ messageId: "worldCallHelper" }] },
             { filename: WORLD_SQL_FILE, code: `${TAG_TYPE}export const CALL = sql\`SELECT to_regproc($1)\``, errors: [{ messageId: "worldCallHelper" }] },

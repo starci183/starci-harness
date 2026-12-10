@@ -58,7 +58,7 @@ function app(t: TestContext, target: 'stack' | 'external', appPassword = false) 
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, '.starcistacks'));
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `database:\n  target: ${target}\n  service: db\n${appPassword ? '  appPassword: {member: postgres, key: APP_BE_DB_PASSWORD}\n' : ''}`);
-  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'shop', db: { appRole: 'app_be' } }));
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'shop', db: { appRole: 'app_be' }, databases: { core: { schema: 'public', apps: ['api'] } } }));
   fs.writeFileSync(path.join(root, '.sops.yaml'), `creation_rules:\n  - age: ${RECIPIENT}\n`);
   return root;
 }

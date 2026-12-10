@@ -18,7 +18,7 @@ const write = (root: string, relative: string, text: string) => {
 test('the inbox scaffold installs client replay declarations and migrates its one shared inbox', async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-client-inbox-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  write(root, 'hfs.json', JSON.stringify({ kind: 'app', sides: { be: { patterns: [] } } }));
+  write(root, 'hfs.json', JSON.stringify({ kind: 'app', sides: { be: { patterns: [] } }, databases: { core: { schema: 'public', apps: ['api'] } } }));
   write(root, 'be/src/modules/domain/calendars/calendars.service.ts', 'export class CalendarsService {}\n');
   write(root, 'be/src/modules/platform/database/index.ts', 'export { DatabaseError, DatabaseErrorCode } from "./errors/database.error"\n');
   write(root, 'be/src/modules/platform/database/errors/database.error.ts', fs.readFileSync(path.join(
@@ -51,7 +51,7 @@ test('the inbox scaffold installs client replay declarations and migrates its on
   assert.match(barrel, /export type \{ EntityInbox, Inbox, InboxEntityReceipt, InboxEventId \} from "\.\/inbox\.port"/);
   assert.match(fs.readFileSync(path.join(inboxRoot, 'inbox.service.ts'), 'utf8'), /export class PostgresInbox implements Inbox, EntityInbox \{/);
   assert.equal(fs.existsSync(path.join(inboxRoot, 'effectful.decorators.ts')), false, 'a delivery-only inbox does not adopt the client command pattern');
-  // The provider intake claims through claimRow: its receipt is an entity row of the provider inbox table, listed in PRIMARY_ENTITIES.
+  // The provider intake claims through claimRow: its receipt is an entity row of the provider inbox table, listed in CORE_ENTITIES.
   const domain = path.join(root, 'be/src/modules/domain/calendar-inbox');
   const service = fs.readFileSync(path.join(domain, 'calendar-inbox.service.ts'), 'utf8');
   assert.match(service, /@InjectEntityInbox\(\) private readonly inbox: EntityInbox/);
@@ -63,7 +63,7 @@ test('the inbox scaffold installs client replay declarations and migrates its on
   assert.match(fs.readFileSync(path.join(domain, 'index.ts'), 'utf8'), /export \{ calendarInboxEntities \} from "\.\/persistence\/entities\/index"/);
   const entities = fs.readFileSync(path.join(root, 'be/src/modules/platform/database/entities.ts'), 'utf8');
   assert.match(entities, /import \{ calendarInboxEntities \} from "@modules\/domain\/calendar-inbox"/);
-  assert.match(entities, /PRIMARY_ENTITIES: ReadonlyArray<EntityClass> = \[\.\.\.httpSecurityEntities, \.\.\.identityEntities, \.\.\.calendarInboxEntities\]/);
+  assert.match(entities, /CORE_ENTITIES: ReadonlyArray<EntityClass> = \[\.\.\.httpSecurityEntities, \.\.\.identityEntities, \.\.\.calendarInboxEntities\]/);
   // No raw receipt insert remains: the claim writes the receipt.
   assert.equal(fs.existsSync(path.join(root, 'be/src/modules/platform/database/webhook-inbox.client.ts')), false);
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'be/src/modules/platform/database/index.ts'), 'utf8'), /recordWebhookDelivery/);
@@ -82,7 +82,7 @@ test('the inbox scaffold installs client replay declarations and migrates its on
 test('a second lite provider is refused while the shared inbox predates the EntityInbox port it claims through', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-entity-inbox-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  write(root, 'hfs.json', JSON.stringify({ kind: 'app', sides: { be: { patterns: [] } } }));
+  write(root, 'hfs.json', JSON.stringify({ kind: 'app', sides: { be: { patterns: [] } }, databases: { core: { schema: 'public', apps: ['api'] } } }));
   write(root, 'be/src/modules/domain/calendars/calendars.service.ts', 'export class CalendarsService {}\n');
   write(root, 'be/src/modules/platform/inbox/index.ts', 'export { INBOX, InjectInbox } from "./inbox.decorators"\n');
 

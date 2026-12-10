@@ -1,14 +1,15 @@
 export { DatabaseModule } from "./database.module"
-export { callDbFunction } from "./database.client"
+export { advisoryXactLock, callDbFunction } from "./database.client"
 export {
     DATABASE_PROBE,
     InjectDatabaseProbe,
-    InjectPrimaryEntityManager,
-    PRIMARY_ENTITY_MANAGER,
-} from "./primary.decorators"
-export { DatabaseProbeService } from "./database-probe.service"
-export type { DatabaseConnectionOptions } from "./database.options"
-export { PRIMARY_DATA_SOURCE } from "./database.port"
+    InjectEntityManagerOf,
+    entityManagerToken,
+} from "./database.decorators"
+export type { DatabaseName } from "./database.names"
+export { DatabaseProbeService, type ConnectionHealth, type ProbedConnection } from "./database-probe.service"
+export type { DatabaseConnectionOptions, DatabaseConnectionRegistration } from "./database.options"
+export { dataSourceToken } from "./database.port"
 export { DATABASE_ERROR_KINDS } from "./errors/database.error"
 export { returnedRows, rowShape } from "./returned-rows.policy"
-export { parsePrimaryDatabaseConfig } from "./primary.config"
+export { parseDatabaseConfig } from "./database.config"

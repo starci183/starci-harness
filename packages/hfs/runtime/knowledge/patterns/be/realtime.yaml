@@ -393,7 +393,7 @@ rules:
         write: |-
           The same controller. The app root binds the Postgres hub and the stack runs N replicas with no sticky routing:
           // be/apps/api/src/compose/platform.ts
-          RealtimeModule.register({ isGlobal: true, ...withConnection(options.realtime, PRIMARY_ENTITY_MANAGER, options.database.url) })
+          RealtimeModule.register({ isGlobal: true, ...withConnection(options.realtime, entityManagerToken("core"), options.database.url) })
           // stack.yaml: environment REALTIME_HUB: postgres, deploy.replicas: 2
           publish writes the realtime_events row and NOTIFYs; every replica LISTENs and writes the frame to its local streams; a
           reconnect to ANY replica sends Last-Event-ID and the hub reads the missed rows from the table. A domain service that owns the
@@ -406,7 +406,7 @@ rules:
           The same controller. REALTIME_HUB=redis binds RedisRealtimeHub: publish runs one atomic script that XADDs `<prefix>:<topic>`
           with MAXLEN ~ 64, expires the key and PUBLISHes the frame on the `<prefix>` channel; replay is XRANGE of the stream, resuming after the newest entry whose id equals the Last-Event-ID; no table and no sweep work (its
           retention tick is a no-op).
-          RealtimeModule.register({ isGlobal: true, ...withConnection(options.realtime, ORDER_ENTITY_MANAGER, options.database.url) })
+          RealtimeModule.register({ isGlobal: true, ...withConnection(options.realtime, entityManagerToken("orders"), options.database.url) })
           // REALTIME_HUB=redis, the secret REALTIME_REDIS_URL, REALTIME_REDIS_DB (and REALTIME_REDIS_PREFIX when the server is shared);
           // Redis 7 or later for the sharded socket.io adapter.
       - id: case-9

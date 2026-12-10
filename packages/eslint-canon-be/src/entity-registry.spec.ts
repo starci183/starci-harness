@@ -41,7 +41,7 @@ const bad = (f: ProjectFixture, files: Readonly<Record<string, string>>, rel: st
 
 test("BE_TIER_DIRECTION: the registry alone names a capability's <c>Entities from its index.ts", (t) => {
     const files = {
-        [REGISTRY]: "import { billingEntities } from '../../domain/billing';\nexport const PRIMARY_ENTITIES = [...billingEntities];\n",
+        [REGISTRY]: "import { billingEntities } from '../../domain/billing';\nexport const CORE_ENTITIES = [...billingEntities];\n",
         "src/modules/platform/database/other.ts": "import { billingEntities } from '../../domain/billing';\nexport const others = billingEntities;\n",
         ...AUDIT_INDEX,
         [PLATFORM_IMPORTER]: "import { BillingService } from '../../domain/billing';\nexport class AuditService { constructor(readonly billing: BillingService) {} }\n",
@@ -58,11 +58,11 @@ test("BE_TIER_DIRECTION: the registry alone names a capability's <c>Entities fro
 
 test("BE_TIER_DIRECTION: the registry importing anything but <c>Entities stays refused", (t) => {
     const cases = {
-        other: "import { BillingService } from '../../domain/billing';\nexport const PRIMARY_ENTITIES = [BillingService];\n",
-        mixed: "import { billingEntities, BillingService } from '../../domain/billing';\nexport const PRIMARY_ENTITIES = [...billingEntities, BillingService];\n",
-        namespace: "import * as billing from '../../domain/billing';\nexport const PRIMARY_ENTITIES = [...billing.billingEntities];\n",
-        reexport: "export { billingEntities } from '../../domain/billing';\nexport const PRIMARY_ENTITIES = [];\n",
-        deep: "import { billingEntities } from '../../domain/billing/persistence/entities/index';\nexport const PRIMARY_ENTITIES = [...billingEntities];\n",
+        other: "import { BillingService } from '../../domain/billing';\nexport const CORE_ENTITIES = [BillingService];\n",
+        mixed: "import { billingEntities, BillingService } from '../../domain/billing';\nexport const CORE_ENTITIES = [...billingEntities, BillingService];\n",
+        namespace: "import * as billing from '../../domain/billing';\nexport const CORE_ENTITIES = [...billing.billingEntities];\n",
+        reexport: "export { billingEntities } from '../../domain/billing';\nexport const CORE_ENTITIES = [];\n",
+        deep: "import { billingEntities } from '../../domain/billing/persistence/entities/index';\nexport const CORE_ENTITIES = [...billingEntities];\n",
     }
     for (const [name, code] of Object.entries(cases)) {
         const files = { [REGISTRY]: code }
@@ -74,10 +74,10 @@ test("BE_TIER_DIRECTION: the registry importing anything but <c>Entities stays r
     }
 })
 
-const IMPORT_REGISTRY = (from: string) => `import { PRIMARY_ENTITIES } from '${from}';\nexport const registered = PRIMARY_ENTITIES;\n`
+const IMPORT_REGISTRY = (from: string) => `import { CORE_ENTITIES } from '${from}';\nexport const registered = CORE_ENTITIES;\n`
 const importerFiles = {
     ...AUDIT_INDEX,
-    [REGISTRY]: "export const PRIMARY_ENTITIES = [];\n",
+    [REGISTRY]: "export const CORE_ENTITIES = [];\n",
     [COMPOSE]: IMPORT_REGISTRY("../../../../src/modules/platform/database/entities"),
     [APP_MODULE]: IMPORT_REGISTRY("../../../src/modules/platform/database/entities"),
     [WORLD]: IMPORT_REGISTRY("../../modules/platform/database/entities"),
@@ -98,7 +98,7 @@ test("ARCH_OWNER_EXPORT_BYPASS: app composition and the test world reach the reg
     })
 })
 
-const DEEP = "import { PRIMARY_ENTITIES } from '@modules/platform/database/entities'"
+const DEEP = "import { CORE_ENTITIES } from '@modules/platform/database/entities'"
 
 test("import-owner-entry: the deep path @modules/platform/database/entities is admitted from app composition and the test world only", () => {
     const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition: "lite" }, TYPED_ROOT) })
@@ -129,7 +129,7 @@ const CYCLE_FILES = {
     "src/modules/domain/shifts/index.ts": "export { shiftsEntities } from './persistence/entities/index';\nexport { ShiftsService } from './shifts.service';\n",
     "src/modules/domain/shifts/persistence/entities/index.ts": "export const shiftsEntities = [];\n",
     "src/modules/domain/shifts/shifts.service.ts": "import { AgentConnectionsService } from '../agent-connections';\nexport class ShiftsService { constructor(readonly connections: AgentConnectionsService) {} }\n",
-    [REGISTRY]: "import { agentConnectionsEntities } from '../../domain/agent-connections';\nimport { shiftsEntities } from '../../domain/shifts';\nexport const PRIMARY_ENTITIES = [...agentConnectionsEntities, ...shiftsEntities];\n",
+    [REGISTRY]: "import { agentConnectionsEntities } from '../../domain/agent-connections';\nimport { shiftsEntities } from '../../domain/shifts';\nexport const CORE_ENTITIES = [...agentConnectionsEntities, ...shiftsEntities];\n",
 }
 const CONNECTIONS_SERVICE = "src/modules/domain/agent-connections/agent-connections.service.ts"
 

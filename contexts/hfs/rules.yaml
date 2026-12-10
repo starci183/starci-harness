@@ -364,7 +364,7 @@ rules:
     covers: code/be-schema-authority
   - id: R35
     code: BE_SCHEMA_OWNER
-    law: Entities and migrations live in the owning capability's `persistence/` and register under exactly one declared connection, except platform capabilities the manifest lists as `perConnection`; in lite a capability's `persistence/entities/index.ts` declares its `<c>Entities` and `platform/database/entities.ts` names it in `PRIMARY_ENTITIES`. The engine-owned objects of hfs.json sides.be.engineOwned (the base tables, the partitions of one of them and its views, built by generated migrations) need no entity per table and are mapped by the declared capability alone.
+    law: Entities and migrations live in the owning capability's `persistence/` and register under exactly one declared connection, except platform capabilities the manifest lists as `perConnection`; in lite a capability's `persistence/entities/index.ts` declares its `<c>Entities` and `platform/database/entities.ts` names it in the `<NAME>_ENTITIES` list of its database (`CORE_ENTITIES` for the database `core` of hfs.json `databases`). The engine-owned objects of hfs.json sides.be.engineOwned (the base tables, the partitions of one of them and its views, built by generated migrations) need no entity per table and are mapped by the declared capability alone.
     failureCodes:
       - BE_SCHEMA_OWNER
     enforcers:
@@ -869,7 +869,7 @@ rules:
     covers: code/be-transaction-external-call
   - id: R83
     code: BE_UNNAMED_DATA_ACCESS
-    law: The database is reached only through the shared EntityManager injected by a declared connection's injector, and no repository, wrapper or other class hands out a connection object.
+    law: The database is reached only through the shared EntityManager injected by `InjectEntityManagerOf("<database>")` of a database declared in hfs.json `databases`, and no repository, wrapper or other class hands out a connection object.
     failureCodes:
       - BE_UNNAMED_DATA_ACCESS
     enforcers:
@@ -883,7 +883,7 @@ rules:
     covers: code/be-unnamed-data-access
   - id: R84
     code: BE_CONNECTION_DUPLICATE
-    law: One physical database is one connection with one injector declared once in `platform/database`, matching `hfs.json` connections one to one.
+    law: One database is one name in hfs.json `databases` with one `InjectEntityManagerOf("<name>")` injector declared once in `platform/database/database.decorators.ts`, matching the declared databases one to one.
     failureCodes:
       - BE_CONNECTION_DUPLICATE
     enforcers:

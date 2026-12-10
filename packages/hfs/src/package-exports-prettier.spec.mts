@@ -31,18 +31,19 @@ test('a registration whose names a Prettier-broken export already holds leaves t
     'export {',
     '    DATABASE_PROBE,',
     '    InjectDatabaseProbe,',
-    '    InjectPrimaryEntityManager,',
-    '    PRIMARY_ENTITY_MANAGER,',
-    '} from "./primary.decorators"',
+    '    InjectEntityManagerOf,',
+    '    VERY_LONG_NAME_OF_A_PROBE_TOKEN_FOR_WIDTH,',
+    '    entityManagerToken,',
+    '} from "./database.decorators"',
     '',
   ].join('\n');
   const result = after(app(t, barrel));
   assert.ok(result.startsWith(barrel), result);
-  assert.equal(result.match(/InjectPrimaryEntityManager/gu)?.length, 1, 'no export is repeated');
+  assert.equal(result.match(/InjectEntityManagerOf/gu)?.length, 1, 'no export is repeated');
 });
 
 test('a registration joins the statement of its source and the statement is broken once it passes the print width', (t) => {
-  const result = after(app(t, 'export { DATABASE_PROBE, InjectDatabaseProbe, VERY_LONG_NAME_OF_A_PROBE_TOKEN_FOR_WIDTH } from "./primary.decorators"\n'));
-  assert.equal(result.match(/from "\.\/primary\.decorators"/gu)?.length, 1, 'one statement per source');
-  assert.match(result, /^export \{\n {4}DATABASE_PROBE,\n {4}InjectDatabaseProbe,\n {4}InjectPrimaryEntityManager,\n {4}PRIMARY_ENTITY_MANAGER,\n {4}VERY_LONG_NAME_OF_A_PROBE_TOKEN_FOR_WIDTH,\n\} from "\.\/primary\.decorators"$/mu);
+  const result = after(app(t, 'export { DATABASE_PROBE, InjectDatabaseProbe, VERY_LONG_NAME_OF_A_PROBE_TOKEN_FOR_WIDTH } from "./database.decorators"\n'));
+  assert.equal(result.match(/from "\.\/database\.decorators"/gu)?.length, 1, 'one statement per source');
+  assert.match(result, /^export \{\n {4}DATABASE_PROBE,\n {4}InjectDatabaseProbe,\n {4}InjectEntityManagerOf,\n {4}VERY_LONG_NAME_OF_A_PROBE_TOKEN_FOR_WIDTH,\n {4}entityManagerToken,\n\} from "\.\/database\.decorators"$/mu);
 });

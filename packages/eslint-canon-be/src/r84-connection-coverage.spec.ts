@@ -12,15 +12,15 @@ import { rules } from "./project-graph.ts"
 import { ruleNamed } from '../fixtures/rule-tester.ts';
 
 const DATABASE = "src/modules/platform/database"
-const PRIMARY = `${DATABASE}/primary.connection.ts`
+const CORE = `${DATABASE}/core.connection.ts`
 const BILLING = `${DATABASE}/billing.connection.ts`
 const FILES = {
-    [`${DATABASE}/index.ts`]: "export { PRIMARY_CONNECTION } from './primary.connection'; export { BILLING_CONNECTION } from './billing.connection';\n",
-    [PRIMARY]: 'export const PRIMARY_CONNECTION = "primary";\n',
+    [`${DATABASE}/index.ts`]: "export { CORE_CONNECTION } from './core.connection'; export { BILLING_CONNECTION } from './billing.connection';\n",
+    [CORE]: 'export const CORE_CONNECTION = "core";\n',
     [BILLING]: 'export const BILLING_CONNECTION = "wrong";\n',
-    [`${DATABASE}/primary.decorators.ts`]: "import { getEntityManagerToken } from '@nestjs/typeorm'; import { PRIMARY_CONNECTION } from './primary.connection'; declare function injector(token: unknown): unknown; export const InjectPrimaryEntityManager = () => injector(getEntityManagerToken(PRIMARY_CONNECTION));\n",
+    [`${DATABASE}/core.decorators.ts`]: "import { getEntityManagerToken } from '@nestjs/typeorm'; import { CORE_CONNECTION } from './core.connection'; declare function injector(token: unknown): unknown; export const InjectCoreEntityManager = () => injector(getEntityManagerToken(CORE_CONNECTION));\n",
     [`${DATABASE}/billing.decorators.ts`]: "import { getEntityManagerToken } from '@nestjs/typeorm'; import { BILLING_CONNECTION } from './billing.connection'; declare function injector(token: unknown): unknown; export const InjectBillingEntityManager = () => injector(getEntityManagerToken(BILLING_CONNECTION));\n",
-    [`${DATABASE}/primary.config.ts`]: "export const primaryConfig = () => ({ host: process.env.PRIMARY_HOST });\n",
+    [`${DATABASE}/core.config.ts`]: "export const coreConfig = () => ({ host: process.env.CORE_HOST });\n",
     [`${DATABASE}/billing.config.ts`]: "export const billingConfig = () => ({ host: process.env.BILLING_HOST });\n",
 }
 
@@ -38,13 +38,13 @@ for (const edition of ['lite'] as const) {
             edition,
             files: FILES,
             declaration: { connections: [
-                { name: "primary", envPrefix: "PRIMARY", owner: "core", isolation: "database" },
+                { name: "core", envPrefix: "CORE", owner: "core", isolation: "database" },
                 { name: "billing", envPrefix: "BILLING", owner: "core", isolation: "database" },
             ] },
         })
         t.after(fixture.cleanup)
         assert.doesNotThrow(() => { fixture.tester.run("connection-map", ruleNamed(rules, "connection-map"), {
-            valid: [{ filename: fixture.at(PRIMARY), code: FILES[PRIMARY] }],
+            valid: [{ filename: fixture.at(CORE), code: FILES[CORE] }],
             invalid: [{ filename: fixture.at(BILLING), code: FILES[BILLING], errors: [{ message: /BE_CONNECTION_DUPLICATE/ }] }],
         }) })
     })

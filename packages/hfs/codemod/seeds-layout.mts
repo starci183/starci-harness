@@ -4,6 +4,7 @@ import { declaredEnvironments } from '../runtime/scripts/hfs/rules/seeds.mjs';
 import { SEED_FILE } from '../runtime/scripts/hfs/rules/database-constants.mjs';
 import { addSeedEntries, SEED_FOLDERS, SEEDS_KEEP, SEEDS_MANIFEST, SEEDS_SCHEMA, seedLevelDir } from '../runtime/scripts/hfs/stack-seeds-config.mjs';
 import type { SeedEntryInput } from '../runtime/scripts/hfs/stack-seeds-config.mjs';
+import { chooseDatabase, databasesOf } from '../runtime/scripts/hfs/databases.mjs';
 import { filesUnder, relativePosix, sideFolders } from './source-tree.mjs';
 
 /** One seed file the migration moves into a level's `sql/` and declares in its manifest; `drop` when the target already holds its bytes. */
@@ -17,8 +18,6 @@ export interface SeedsLayoutReport {
 
 /** The SQL seed of manifest 3.17 (slot app.db.seed): its rows are every environment's, so it moves to the shared level. */
 const LEGACY_DB_SEED = 'db/seed.sql';
-/** The id and target a moved SQL seed is declared with: the primary database, applied again whenever its content changes. */
-const SQL_TARGET = 'primary';
 /** How a source names an old seed home: the seed path, or the seeds folder of an environment read without its sql/ folder. */
 const LEGACY_REFERENCE = /db\/seed\.sql|"\.starcistacks",\s*[A-Za-z_$][\w$]*,\s*"seeds"\)/u;
 const SOURCE = /\.(?:[cm]?[jt]s|json)$/u;
@@ -61,7 +60,7 @@ function levelSkeleton(root: string, env: string | null, landed: ReadonlySet<str
 /**
  * Migrate an app's seed data into the seed levels of `.starcistacks/` (contexts/project/stacks.md PROJECT-STACKS-12):
  * `db/seed.sql` moves to the shared level's `sql/reference.sql` and each loose SQL file of `<env>/seeds/` to that level's `sql/`, each
- * declared in its level's `seeds.yaml` (target the primary database, mode upsert); every level gets its manifest and a `.gitkeep` for each
+ * declared in its level's `seeds.yaml` (target the database hfs.json `databases` declares, the only one, mode upsert); every level gets its manifest and a `.gitkeep` for each
  * kind folder that holds nothing. A target with the same bytes drops the old copy; other bytes, a loose seed that is no SQL and a source that
  * still names an old home are left for a person. A second run finds nothing to do.
  */
@@ -70,7 +69,12 @@ export function migrateSeedsLayout({ root, write = false }: { root: string; writ
   const report: SeedsLayoutReport = { schema: 'starci/seeds-layout-report@1', root, write, environments, moves: [], created: [], findings: [] };
   const landed = new Set<string>();
   const entries = new Map<string | null, SeedEntryInput[]>();
+  // A moved SQL seed is declared against the database hfs.json `databases` names (the only one), applied again whenever its content changes.
+  let declaration: unknown = null;
+  try { declaration = JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')); } catch { declaration = null; }
+  const choice = chooseDatabase(databasesOf(declaration));
   for (const { env, from, name } of legacySeeds(root, environments, report.findings)) {
+    if (choice.problem) { report.findings.push({ file: from, code: choice.problem.code, reason: choice.problem.message }); continue; }
     const to = `${seedLevelDir(env)}/sql/${name}`;
     const source = path.join(root, from);
     const target = path.join(root, to);
@@ -80,7 +84,7 @@ export function migrateSeedsLayout({ root, write = false }: { root: string; writ
     }
     const id = entryId(name);
     report.moves.push({ from, to, entry: id, action: isFile(target) ? 'drop' : 'move' });
-    entries.set(env, [...(entries.get(env) ?? []), { id, kind: 'sql', path: `sql/${name}`, target: SQL_TARGET, mode: 'upsert' }]);
+    entries.set(env, [...(entries.get(env) ?? []), { id, kind: 'sql', path: `sql/${name}`, target: choice.database.name, mode: 'upsert' }]);
     landed.add(`${seedLevelDir(env)}/sql`).add(`${seedLevelDir(env)}/${SEEDS_MANIFEST}`);
     if (!write) continue;
     if (isFile(target)) fs.rmSync(source);

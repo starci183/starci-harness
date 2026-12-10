@@ -6,8 +6,8 @@ Names only. Dev values are generated once by the owner-armed `starci app secret 
 
 | Key | Consumer |
 | --- | --- |
-| `PORT`, `HTTP_SECURITY_ALLOWED_ORIGINS`, `PRIMARY_DB_SCHEMA` | API listener, origin allowlist, primary schema (manifest `local.processes.api.env`) |
-| `PRIMARY_DB_URL` | API least-privilege connection as `app_be` with this environment's own password; composed by the stack verb, read through `PRIMARY_DB_URL_FILE` |
+| `PORT`, `HTTP_SECURITY_ALLOWED_ORIGINS`, `CORE_DB_SCHEMA`, `CORE_DB_POOL_MAX`, `CORE_DB_ACQUIRE_TIMEOUT` | API listener, origin allowlist, the core database's schema, pool size and acquire timeout (manifest `local.processes.api.env`) |
+| `CORE_DB_URL` | API least-privilege connection as `app_be` with this environment's own password; composed by the stack verb, read through `CORE_DB_URL_FILE` |
 | `POSTGRES_PASSWORD` | The db service's superuser password (member `db`) |
 | `DB_OWNER_PASSWORD` | The environment's own owner role, which runs the migrations (member `db`) |
 | `DB_APP_PASSWORD` | The password of the `app_be` role in this environment's database (member `db`) |

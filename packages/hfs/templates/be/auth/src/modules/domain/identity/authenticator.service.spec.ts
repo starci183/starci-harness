@@ -6,7 +6,7 @@ import type { MockEntityManager } from "@starci/jest-preset"
 import { PassportErrorCode } from "@modules/integrations/passport"
 import type { AuthPasswords, GoogleProfile, SignInBudget } from "@modules/integrations/passport"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { entityManagerToken } from "@modules/platform/database"
 import { IDS } from "@modules/platform/ids"
 import { LOGGER } from "@modules/platform/logging"
 import type { Logger } from "@modules/platform/logging"
@@ -59,7 +59,7 @@ const build = async (answers: Stubs, matches = true) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             IdentityAuthenticatorService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: entityManager },
+            { provide: entityManagerToken("core"), useValue: entityManager },
             { provide: IDENTITY_AUTH_PASSWORDS, useValue: passwords },
             { provide: IDENTITY_SIGN_IN_BUDGET, useValue: budget },
             { provide: CLOCK, useValue: new FakeClock(AT) },

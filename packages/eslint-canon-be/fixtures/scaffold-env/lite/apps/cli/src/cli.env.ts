@@ -1,7 +1,7 @@
 import type { EnvSource, Secret } from "@modules/platform/config"
-import { parsePrimaryDatabaseConfig } from "@modules/platform/database"
+import { parseDatabaseConfig } from "@modules/platform/database"
 
-/** The cli's primary database configuration before command composition. */
+/** The cli's core database configuration before command composition. */
 export interface CliEnv {
     /** The logical connection name declared in `hfs.json`. */
     readonly name: string
@@ -14,4 +14,4 @@ export interface CliEnv {
 }
 
 /** Reads the cli environment with no defaults; database secret readers prefer mounted files. */
-export const readCliEnv = (env: EnvSource): CliEnv => parsePrimaryDatabaseConfig(env)
+export const readCliEnv = (env: EnvSource): CliEnv => parseDatabaseConfig(env, "core")

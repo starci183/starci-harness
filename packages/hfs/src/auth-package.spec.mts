@@ -113,7 +113,7 @@ test('the sign-in glue is managed: the doors, the stores and their specs render 
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const declaration = structuredClone(APP);
   declaration.edition = 'lite';
-  declaration.sides.be.connections = [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'core', isolation: 'schema', provider: 'postgres' }];
+  declaration.sides.be.connections = [{ name: 'core', envPrefix: 'CORE_DB', owner: 'core', isolation: 'schema', provider: 'postgres' }];
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify(declaration));
   const { targets } = await renderRepo(root, { presets: PRESETS });
   writeTargets(root, targets);

@@ -1,12 +1,12 @@
-import type { DatabaseConnectionConfig } from "@modules/platform/database"
+import type { DatabaseConnectionOptions } from "@modules/platform/database"
 
 /** The parsed database configuration handed to the cli composition root. */
 export interface CliAppOptions {
-    /** The primary connection before its owners' entities and migrations are bound. */
-    readonly database: DatabaseConnectionConfig
+    /** The connections the cli opens, each before its entities are bound. */
+    readonly connections: ReadonlyArray<DatabaseConnectionOptions>
 }
 
-/** Passes the parsed primary connection to composition without adding registrations. */
-export const createCliAppOptions = (primary: DatabaseConnectionConfig): CliAppOptions => ({
-    database: primary,
+/** Passes the parsed `core` connection to composition without adding registrations. */
+export const createCliAppOptions = (core: DatabaseConnectionOptions): CliAppOptions => ({
+    connections: [core],
 })

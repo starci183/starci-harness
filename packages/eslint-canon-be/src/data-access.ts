@@ -1,13 +1,14 @@
 /**
  * The rules that hold `data-access.md` and the persistence half of the back-end convention (R82, R83).
  *
- * The database is reached one way: the shared TypeORM `EntityManager`, injected through the named injector of a declared
- * connection (`Inject<Pascal(connection)>EntityManager`), called directly. Every rule here identifies its receiver by its
+ * The database is reached one way: the shared TypeORM `EntityManager`, injected through `InjectEntityManagerOf("<database>")`
+ * with the name of a declared database as a string literal, called directly. Every rule here identifies its receiver by its
  * TypeScript type (`isPackageType(..., "typeorm")`) and every path question goes through the HFS slot view: no variable
  * name, no path regular expression, no spec exemption.
  *
- * - `must-inject-entity-manager` - a constructor parameter typed `EntityManager` carries the named injector of a declared
- *   connection. A lookalike (`InjectFooEntityManager`) or a bare `InjectEntityManager()` is not one.
+ * - `must-inject-entity-manager` - a constructor parameter typed `EntityManager` carries `InjectEntityManagerOf("<name>")`, the
+ *   name a string literal that a declared database spells. A lookalike (`InjectFooEntityManager`), a bare `InjectEntityManager()`
+ *   or a name that is not a declared database is not one.
  * - `named-entity-manager-only` - no property injection of an `EntityManager`, `DataSource` or `QueryRunner`; a
  *   `DataSource` or `QueryRunner` is injected only in the platform database capability and the cli app; no
  *   `getRepository(...)` on a manager or data source; and outside those places no type reference, awaited value,
@@ -28,7 +29,8 @@ import { nameOrValue, walk } from "./lib/ast.ts"
 import { hfsOf, inTestWorld } from "./lib/hfs.ts"
 import { resolveVariable, transactionCallback } from "./lib/transactions.ts"
 import {
-    declaredInjectorNames,
+    connectionsOf,
+    ENTITY_MANAGER_INJECTOR,
     inDatabaseCapability,
     inCli,
     implementsMigration,
@@ -44,24 +46,28 @@ const REPOSITORY_TYPES = ["Repository", "TreeRepository", "MongoRepository"]
 
 // -- R83: the injector ---------------------------------------------------------------------------------
 
-/** A constructor parameter typed `EntityManager` carries the named injector of a declared connection. */
+/** A constructor parameter typed `EntityManager` carries `InjectEntityManagerOf("<name>")` with the name of a declared database. */
 export const mustInjectEntityManager: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "An injected `EntityManager` carries the named injector of a declared connection." },
+        docs: { description: "An injected `EntityManager` carries `InjectEntityManagerOf(\"<name>\")` naming a declared database." },
         schema: [],
         messages: {
             undecorated:
-                "`EntityManager` is injected without a named injector. The type alone does not say WHICH database this is; only `{{expected}}` names a declared connection (from `hfs.json`), and a lookalike or a bare `InjectEntityManager()` names none. Inject it with the injector of the connection this class reads.",
+                "`EntityManager` is injected without `InjectEntityManagerOf(\"<name>\")`. The type alone does not say WHICH database this is; only the injector with the name of a declared database ({{declared}}) as a string literal names one, and a lookalike, a bare `InjectEntityManager()` or a name that is not declared names none. Inject it with `InjectEntityManagerOf` and the database this class reads.",
         },
     },
     create(context) {
         const hfs = hfsOf(context)
-        const expected = declaredInjectorNames(hfs)
-        return injectionSites(({ node, kind, decorators, annotation }) => {
+        const declared = new Set(connectionsOf(hfs).map((connection) => connection.name))
+        return injectionSites(({ node, kind, calls, annotation }) => {
             if (kind !== "param" || !annotation || infraTypeOf(context, annotation) !== "EntityManager") return
-            if (decorators.some((name) => expected.includes(name))) return
-            context.report({ node, messageId: "undecorated", data: { expected: expected.join("` or `") || "no injector (declare the connection in hfs.json)" } })
+            const named = calls.some((call) => {
+                const [first] = call.args
+                return call.name === ENTITY_MANAGER_INJECTOR && call.args.length === 1 && first?.type === "Literal" && typeof first.value === "string" && declared.has(first.value)
+            })
+            if (named) return
+            context.report({ node, messageId: "undecorated", data: { declared: [...declared].map((name) => `\`${name}\``).join(", ") || "none: declare the database in hfs.json" } })
         })
     },
 }

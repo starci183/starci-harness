@@ -17,7 +17,7 @@ function fixture(t: TestContext, glue: string, extra: Record<string, string> = {
   const declaration = appDeclaration('be', { apps: [{ name: 'core', kind: 'api' }] });
   const declared: Record<string, unknown> = declaration; // reason: appDeclaration types the declaration without edition and the side fields; this fixture adds them
   declared['edition'] = 'lite';
-  (declaration.sides.be as Record<string, unknown>)['connections'] = [{ name: 'primary', envPrefix: 'PRIMARY_DB', owner: 'core', isolation: 'schema', provider: 'postgres' }];
+  (declaration.sides.be as Record<string, unknown>)['connections'] = [{ name: 'core', envPrefix: 'CORE_DB', owner: 'core', isolation: 'schema', provider: 'postgres' }];
   return archFixture(t, { profile: 'be', files: {
     '../hfs.json': JSON.stringify(declaration),
     '../node_modules/jose/package.json': JSON.stringify({ name: 'jose', types: 'index.d.ts' }),

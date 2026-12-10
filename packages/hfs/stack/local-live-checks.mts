@@ -5,14 +5,14 @@
 //                                                    and either project may move, CI has no machine registry to compare (`--env prod` never asks), and the
 //                                                    command that would collide, `starci app stack up`, refuses it (STACK_LOCAL_BASE_PORT_TAKEN);
 //   pending-migrations   STACK_PENDING_MIGRATIONS    the migration files the repository holds that the dev database has not applied (the plan `starci app db migrate`
-//                                                    would run, read from supabase_migrations.schema_migrations); error, naming the files and the command that applies them;
+//                                                    would run, read from the ledger of each declared database, starci_migrations."<name>"); error, naming the files and the command that applies them;
 //   dead-letter-repeat   STACK_DEAD_LETTER_REPEAT    a queue or job that dead-lettered more than once in the last 24 hours of the api log of the environment
 //                                                    (<state base>/stack/<project>/<env>/logs/api.log); error, naming the queue, the job and the last error message.
 // All are read-only and never cached (a cache of live state is a lie). A stack that is not up is not judged: there is nothing live to read, and the check says so in one line.
 // The database is reached the way the deploy reaches its own: `docker exec` in the db container with the credentials the container holds (no custody is opened, no value is read).
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildModel, loadDatabase, planMigration } from '../db/migrate.mjs';
+import { buildModel, declaredScopes, loadDatabase, planMigration } from '../db/migrate.mjs';
 import { historyVersions, ownContainerTarget } from '../db/postgres.mjs';
 import { STACKS_DIR, STACKS_FILE, readYaml } from './config.mjs';
 import type { StackContext } from './context.mjs';
@@ -64,15 +64,19 @@ export async function pendingMigrations(ctx: StackContext, local: LocalConfig): 
   if (!database) return null;
   const container = await databaseContainer(ctx, local);
   if (container === null) return null;
-  const decl = loadDatabase(local.repoRoot);
-  const model = buildModel(local.repoRoot, decl);
   const own = ownContainerTarget(ctx, container);
   const url = new URL(own.url);
   url.pathname = `/${database.name}`;
-  const applied = historyVersions(ctx, { ...own, url: url.toString() });
-  const plan = planMigration(model, applied);
-  const files = plan.push.map((version) => model.files.find((file) => file.startsWith(`${version}_`)) ?? version);
-  return { files, directory: decl.migrationsDir };
+  // Every declared database is judged against its own ledger; the files are listed with the folder of their database.
+  const files: string[] = [];
+  for (const scope of declaredScopes(local.repoRoot)) {
+    const decl = loadDatabase(local.repoRoot, scope.name);
+    const model = buildModel(local.repoRoot, decl);
+    const applied = historyVersions(ctx, { ...own, url: url.toString() }, scope.ledger);
+    const plan = planMigration(model, applied);
+    files.push(...plan.push.map((version) => `${scope.name}/${model.files.find((file) => file.startsWith(`${version}_`)) ?? version}`));
+  }
+  return { files, directory: 'db/migrations' };
 }
 
 /** The finding for the pending files of one environment, or none. */

@@ -6,6 +6,7 @@ import path from 'node:path';
 import { addModuleImport } from './add-compose.mjs';
 import { ScaffoldError } from './service.mjs';
 import { byCodeUnit } from '../report/order.mjs';
+import { databaseOf } from './migrations-dir.mjs';
 
 const GROUP = 'be/src/features/cli/queues';
 
@@ -134,8 +135,8 @@ const FILES: ReadonlyArray<readonly [string, string]> = [
 ];
 
 /** The registrations the cli app's platform group gains: the outbox writer and the jobs capability's resume requests. */
-const PLATFORM_IMPORTS: ReadonlyArray<readonly [string, string]> = [
-  ['import { JobsModule } from "@modules/platform/jobs"', 'JobsModule.register({ isGlobal: true, requestsOnly: true, connection: PRIMARY_ENTITY_MANAGER })'],
+const platformImports = (database: string): ReadonlyArray<readonly [string, string]> => [
+  ['import { JobsModule } from "@modules/platform/jobs"', `JobsModule.register({ isGlobal: true, requestsOnly: true, connection: entityManagerToken("${database}") })`],
   ['import { QueueModule } from "@modules/platform/queue"', 'QueueModule.register({ isGlobal: true, outboxOnly: true })'],
 ];
 
@@ -147,6 +148,7 @@ function composeCliPlatform(root: string): string {
   const file = path.join(root, ...relative.split('/'));
   if (!fs.existsSync(file)) throw new ScaffoldError('HFS_ADD_WIRE_MISSING', `the queues cli group registers its capabilities in ${relative}, which does not exist`);
   let text = readText(file);
+  const PLATFORM_IMPORTS = platformImports(databaseOf(root).name);
   const closing = text.lastIndexOf('\n]');
   if (closing < 0) throw new ScaffoldError('HFS_ADD_WIRE_INVALID', `${relative} has no platformModules array`);
   const entries = PLATFORM_IMPORTS.filter(([, entry]) => !text.includes(entry)).map(([, entry]) => `    ${entry},`);
@@ -154,8 +156,8 @@ function composeCliPlatform(root: string): string {
   const database = /^import \{([^}]*)\} from "@modules\/platform\/database"$/m.exec(text);
   if (!database) throw new ScaffoldError('HFS_ADD_WIRE_INVALID', `${relative} does not import @modules/platform/database`);
   const names = database[1]!.split(',').map(name => name.trim()).filter(Boolean);
-  if (!names.includes('PRIMARY_ENTITY_MANAGER')) {
-    text = text.replace(database[0], `import { ${[...names, 'PRIMARY_ENTITY_MANAGER'].sort(byCodeUnit).join(', ')} } from "@modules/platform/database"`);
+  if (!names.includes('entityManagerToken')) {
+    text = text.replace(database[0], `import { ${[...names, 'entityManagerToken'].sort(byCodeUnit).join(', ')} } from "@modules/platform/database"`);
   }
   const lines = text.split('\n');
   for (const [importLine] of PLATFORM_IMPORTS) {

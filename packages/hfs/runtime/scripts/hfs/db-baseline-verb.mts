@@ -8,11 +8,12 @@ import { spawnSync } from 'node:child_process';
 import { migrationStamp, isMigrationName, databaseSqlTokens, databaseExecutableTokens } from './rules/database-migrations.mjs';
 import { baselineMarkers, baselineSourceFindings } from './rules/database-baseline.mjs';
 import { databaseQueueDeclarations } from './rules/database-queues.mjs';
-import { MIGRATIONS_DIR, MIGRATIONS_ARCHIVE_DIR } from './rules/database-constants.mjs';
+import { databasesOf, chooseDatabase, LEDGER_SCHEMA, type DatabaseScope } from './databases.mjs';
 import { dbPlanMain } from './db-plan-verb.mjs';
 import { DbVerbError } from './db-errors.mjs';
 import { squashBaseline, type RunPostgres } from './db-squash.mjs';
 import { clientImageArgs } from '../../../db/client-image.mjs';
+import { historyDdl } from '../../../db/postgres.mjs';
 
 await pg.loadModule();
 
@@ -22,10 +23,10 @@ export { DbVerbError };
 type SqlNode = any;
 
 /** A history change: `stamp` recorded as applied (named `name`) or reverted. */
-export interface RepairOp { kind: 'repair'; stamp: string; status: string; name?: string }
+export interface RepairOp { kind: 'repair'; ledger: string; stamp: string; status: string; name?: string }
 
 /** One database operation: a JSON rows query, a schema-only dump, or a history change. */
-export type DbOperation = { kind: 'query'; sql: string } | { kind: 'dump' } | RepairOp;
+export type DbOperation = { kind: 'query'; sql: string } | { kind: 'dump'; schema: string } | RepairOp;
 
 /** What a database port (or spawnSync) answers with. */
 export interface DbResult { ok?: boolean; status?: number | null; stdout?: unknown; error?: unknown }
@@ -40,7 +41,7 @@ export interface DbPorts {
 /** The parsed options of a db verb (dbOptions refuses every flag outside the verb's list). */
 export interface DbOptions {
   cwd?: string; stamp?: string; execute?: boolean; 'db-url-env'?: string; squash?: boolean; 'drop-extension'?: string;
-  'drop-pgmq-queue'?: string; 'seed-tables'?: string; image?: string; map?: string; json?: boolean;
+  'drop-pgmq-queue'?: string; 'seed-tables'?: string; image?: string; map?: string; json?: boolean; database?: string;
 }
 
 /** One active or archived migration file. */
@@ -71,7 +72,7 @@ interface BaselineState { roles: Map<string, string[]>; extensions: Map<string, 
 
 /** Strict shared options; unknown flags never reach the database CLI. */
 /** The options of `starci app db baseline` (dbOptions refuses every other). */
-export const BASELINE_OPTIONS = Object.freeze(['cwd', 'stamp', 'execute', 'db-url-env', 'squash', 'drop-extension', 'drop-pgmq-queue', 'seed-tables', 'image']);
+export const BASELINE_OPTIONS = Object.freeze(['cwd', 'database', 'stamp', 'execute', 'db-url-env', 'squash', 'drop-extension', 'drop-pgmq-queue', 'seed-tables', 'image']);
 /** The boolean options of the dbOptions verbs; every other option takes a value. */
 export const DB_BOOLEAN_OPTIONS = Object.freeze(['execute', 'json', 'squash']);
 
@@ -102,6 +103,15 @@ export function dbAppRoot(cwd: string, opts: DbOptions): string {
   return root;
 }
 
+/** The database a verb works on: the one `--database` names, or the only one hfs.json `databases` declares; a refusal says what to fix (there is no default database). */
+export function dbDatabase(root: string, opts: DbOptions): DatabaseScope {
+  let declaration: unknown = null;
+  try { declaration = JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')); } catch { declaration = null; }
+  const choice = chooseDatabase(databasesOf(declaration), opts.database);
+  if (choice.problem) throw new DbVerbError(`${choice.problem.code}: ${choice.problem.message}`);
+  return choice.database;
+}
+
 /** A refusal that lists every offending file with the rule it broke, one distinct `<file>: <reason>` line each. */
 export const offendersError = (heading: string, offenders: string[]): DbVerbError => new DbVerbError(`${heading}:\n${[...new Set(offenders)].map((line) => `  ${line}`).join('\n')}`);
 
@@ -115,14 +125,14 @@ const findingLine = (item: { message: string; path: string; code: string }): str
  */
 function chainProblem(directory: string, name: string): string | null {
   const match = /^(\d{14})_/.exec(name);
-  if (directory === MIGRATIONS_ARCHIVE_DIR) return match ? null : 'an archived name starts with its 14-digit stamp and an underscore (R257)';
+  if (directory.endsWith('/archive')) return match ? null : 'an archived name starts with its 14-digit stamp and an underscore (R257)';
   if (!isMigrationName(name)) return 'name is not <ts14>_<kebab>.sql (R213)';
   if (migrationStamp((match as RegExpExecArray)[1] as string) === null) return `stamp ${(match as RegExpExecArray)[1]} is no valid UTC time (R213)`;
   return null;
 }
 
 /** Immediate SQL files only, never secrets or credential files, sorted by full name; every offender is named before the refusal. */
-export function dbSqlFiles(root: string, directory: string = MIGRATIONS_DIR): SqlFile[] {
+export function dbSqlFiles(root: string, directory: string): SqlFile[] {
   const dir = path.join(root, directory);
   if (!fs.existsSync(dir)) return [];
   const sqlNames = fs.readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isFile() && entry.name.endsWith('.sql')).map((entry) => entry.name);
@@ -143,19 +153,18 @@ export function connectionOf(env: NodeJS.ProcessEnv, urlEnv: string): { url: str
   return { url: url.toString(), env: { ...env, ...(password ? { PGPASSWORD: password } : {}) } };
 }
 
-const HISTORY = 'supabase_migrations.schema_migrations';
 const sqlLiteral = (value: unknown): string => `'${String(value).replaceAll("'", "''")}'`;
 
 /** The psql and pg_dump invocation of one operation: a JSON rows query, a schema-only dump, or one history row applied or reverted. */
 export function commandOf(op: DbOperation, url: string): [string, string[]] {
   const psql = ['-X', '-q', '-v', 'ON_ERROR_STOP=1', '-d', url];
   if (op.kind === 'query') return ['psql', [...psql, '-A', '-t', '-c', `select coalesce(json_agg(row_to_json(q)), '[]'::json) from (${op.sql.replace(/;\s*$/, '')}) q`]];
-  if (op.kind === 'dump') return ['pg_dump', ['--schema-only', '--schema', 'public', '--dbname', url]];
+  if (op.kind === 'dump') return ['pg_dump', ['--schema-only', '--schema', op.schema, '--dbname', url]];
   if (op.kind === 'repair') {
     const change = op.status === 'applied'
-      ? `insert into ${HISTORY} (version, name) values (${sqlLiteral(op.stamp)}, ${sqlLiteral(op.name ?? 'baseline')}) on conflict (version) do nothing`
-      : `delete from ${HISTORY} where version = ${sqlLiteral(op.stamp)}`;
-    return ['psql', [...psql, '-1', '-c', `create schema if not exists supabase_migrations; create table if not exists ${HISTORY} (version text primary key, statements text[], name text)`, '-c', change]];
+      ? `insert into ${op.ledger} (version, name) values (${sqlLiteral(op.stamp)}, ${sqlLiteral(op.name ?? 'baseline')}) on conflict (version) do nothing`
+      : `delete from ${op.ledger} where version = ${sqlLiteral(op.stamp)}`;
+    return ['psql', [...psql, '-1', '-c', historyDdl(op.ledger), '-c', change]];
   }
   throw new DbVerbError('unsupported database command');
 }
@@ -176,17 +185,17 @@ export function runDbPostgres(root: string, op: DbOperation, ports: DbPorts = {}
 }
 
 /** A history change: `stamp` recorded as applied (named `name`) or reverted. */
-export const repairOp = (stamp: string, status: string, name?: string): RepairOp => ({ kind: 'repair', stamp, status, ...(name ? { name } : {}) });
+export const repairOp = (ledger: string, stamp: string, status: string, name?: string): RepairOp => ({ kind: 'repair', ledger, stamp, status, ...(name ? { name } : {}) });
 /** The printed form of a history change. */
 export const repairLine = (op: RepairOp): string => `history ${op.status} ${op.stamp}${op.name ? ` ${op.name}` : ''}`;
 export const dbFailure = (verb: string, error: unknown, stderr: (text: string) => unknown): number => { stderr(`starci app db ${verb}: ${error instanceof DbVerbError ? error.message : 'operation failed; database output was withheld'}\n`); return 2; };
 
-function baselinePlan(root: string, opts: DbOptions, now: () => Date): BaselinePlan {
-  const active = dbSqlFiles(root);
+function baselinePlan(root: string, opts: DbOptions, now: () => Date, database: DatabaseScope): BaselinePlan {
+  const active = dbSqlFiles(root, database.migrationsDir);
   if (!active.length) throw new DbVerbError('baseline requires an existing active migration chain');
-  const archived = dbSqlFiles(root, MIGRATIONS_ARCHIVE_DIR);
+  const archived = dbSqlFiles(root, database.archiveDir);
   const archivedNames = new Set(archived.map((entry) => entry.name));
-  const twice = active.filter((entry) => archivedNames.has(entry.name)).map((entry) => `${entry.file}: also archived as ${MIGRATIONS_ARCHIVE_DIR}/${entry.name}; a migration is active or archived, never both (R257)`);
+  const twice = active.filter((entry) => archivedNames.has(entry.name)).map((entry) => `${entry.file}: also archived as ${database.archiveDir}/${entry.name}; a migration is active or archived, never both (R257)`);
   if (twice.length) throw offendersError('baseline would overwrite an existing migration', twice);
   const chain = [...active, ...archived].sort((left, right) => left.stamp < right.stamp ? -1 : Number(left.stamp > right.stamp) || (left.name < right.name ? -1 : Number(left.name > right.name)));
   // The new version sorts after every file; the header names the last valid stamp, the boundary R257 judges.
@@ -194,12 +203,12 @@ function baselinePlan(root: string, opts: DbOptions, now: () => Date): BaselineP
   const last = chain.filter((entry) => migrationStamp(entry.stamp) !== null).at(-1)?.stamp ?? boundary.stamp;
   const stamp = opts.stamp ?? now().toISOString().replace(/\D/g, '').slice(0, 14);
   if (!/^\d{14}$/.test(stamp) || migrationStamp(stamp) === null || stamp <= boundary.stamp) throw new DbVerbError(`--stamp must be a valid UTC version after the archive boundary ${boundary.stamp} (${boundary.file})`);
-  const file = `${MIGRATIONS_DIR}/${stamp}_baseline.sql`;
+  const file = `${database.migrationsDir}/${stamp}_baseline.sql`;
   if (fs.existsSync(path.join(root, file))) throw new DbVerbError(`baseline would overwrite an existing migration: ${file}`);
   return { active, last, stamp, file };
 }
 
-const EXCLUDED_SCHEMAS = new Set<string | undefined>(['information_schema', '_analytics', '_realtime', '_supavisor', 'auth', 'etl', 'extensions', 'pgbouncer', 'realtime', 'storage', 'supabase_functions', 'supabase_migrations', 'cron', 'dbdev', 'graphql', 'graphql_public', 'net', 'pgmq', 'pgmq_public', 'pgsodium', 'pgsodium_masks', 'pgtle', 'repack', 'tiger', 'tiger_data', 'topology', 'vault']);
+const EXCLUDED_SCHEMAS = new Set<string | undefined>(['information_schema', '_analytics', '_realtime', '_supavisor', 'auth', 'etl', 'extensions', 'pgbouncer', 'realtime', 'storage', LEDGER_SCHEMA, 'supabase_functions', 'cron', 'dbdev', 'graphql', 'graphql_public', 'net', 'pgmq', 'pgmq_public', 'pgsodium', 'pgsodium_masks', 'pgtle', 'repack', 'tiger', 'tiger_data', 'topology', 'vault']);
 const ROLE_OPTIONS = new Set(['canlogin', 'inherit', 'superuser', 'createdb', 'createrole', 'isreplication', 'bypassrls', 'connectionlimit']);
 const identifier = (name: string): string => `"${name.replaceAll('"', '""')}"`;
 const literal = (value: string): string => `'${value.replaceAll("'", "''")}'`;
@@ -369,10 +378,10 @@ function metadataSql(metadata: QueueDeclarations): string {
  * The squash source holds the whole active chain: its history records every active stamp and nothing else. Only the history is read; the
  * queues and cron jobs a plan also compares are what the squash itself drops or carries from the database.
  */
-function sourceHistory(root: string, plan: BaselinePlan, ports: DbPorts, urlEnv: string): void {
+function sourceHistory(root: string, plan: BaselinePlan, ports: DbPorts, urlEnv: string, database: DatabaseScope): void {
   const rows = (sql: string): Array<{ present?: boolean; version?: unknown }> => JSON.parse(runDbPostgres(root, { kind: 'query', sql }, ports, urlEnv));
-  if (!rows("select pg_catalog.to_regclass('supabase_migrations.schema_migrations') is not null as present")[0]?.present) throw new DbVerbError(`the source records no migration history (${HISTORY}); apply its chain with starci app db migrate --execute`);
-  const recorded = new Set(rows(`select version from ${HISTORY}`).map((row) => String(row.version)));
+  if (!rows(`select pg_catalog.to_regclass('${database.ledger.replaceAll("'", "''")}') is not null as present`)[0]?.present) throw new DbVerbError(`the source records no migration history (${database.ledger}); apply its chain with starci app db migrate --execute`);
+  const recorded = new Set(rows(`select version from ${database.ledger}`).map((row) => String(row.version)));
   const active = new Set(plan.active.map((entry) => entry.stamp));
   const offenders = [...[...active].filter((stamp) => !recorded.has(stamp)).map((stamp) => `${stamp}: active, not applied to the source`), ...[...recorded].filter((stamp) => !active.has(stamp)).map((stamp) => `${stamp}: applied to the source, not in the active chain`)];
   if (offenders.length) throw offendersError('baseline --squash reads a source with exactly the active chain applied', offenders.sort());
@@ -382,10 +391,10 @@ function sourceHistory(root: string, plan: BaselinePlan, ports: DbPorts, urlEnv:
  * A baseline reads a database whose history, queues and cron jobs equal the repository's. The plan's own refusal (already free of
  * database output) is passed through as the reason; a drift names each inventory that differs, by its counts.
  */
-function cleanPlan(root: string, urlEnv: string, ports: DbPorts): void {
+function cleanPlan(root: string, urlEnv: string, ports: DbPorts, database: DatabaseScope): void {
   let out = '';
   let err = '';
-  const code = dbPlanMain(['--json', '--db-url-env', urlEnv], { ...ports, cwd: root, stdout: (text) => { out += text; }, stderr: (text) => { err += text; } });
+  const code = dbPlanMain(['--json', '--database', database.name, '--db-url-env', urlEnv], { ...ports, cwd: root, stdout: (text) => { out += text; }, stderr: (text) => { err += text; } });
   if (code === 0) return;
   const heading = 'baseline requires a clean database plan with every migration already applied';
   if (code !== 1) throw new DbVerbError(`${heading}; the plan refused: ${err.trim().replace(/^starci app db migrate: /, '')}`);
@@ -402,23 +411,24 @@ export function dbBaselineMain(argv: string[], { cwd = invocationDir(), stdout =
     if (opts.squash && !opts['db-url-env']) throw new DbVerbError('baseline --squash reads a database the whole active chain is applied to: pass --db-url-env NAME');
     const urlEnv = opts['db-url-env'] ?? 'DATABASE_URL';
     const root = dbAppRoot(cwd, opts);
-    const plan = baselinePlan(root, opts, now);
+    const database = dbDatabase(root, opts);
+    const plan = baselinePlan(root, opts, now, database);
     const files = baselineFiles(root);
     const sourceFindings = baselineSourceFindings({ repoRoot: root, files, all: files, git: ports.git, base: undefined });
     if (sourceFindings.length) throw offendersError('baseline sources and archives must match committed migration history', sourceFindings.map(findingLine));
     const archive = () => {
-      fs.mkdirSync(path.join(root, MIGRATIONS_ARCHIVE_DIR), { recursive: true });
-      for (const entry of plan.active) fs.renameSync(path.join(root, entry.file), path.join(root, MIGRATIONS_ARCHIVE_DIR, entry.name));
+      fs.mkdirSync(path.join(root, database.archiveDir), { recursive: true });
+      for (const entry of plan.active) fs.renameSync(path.join(root, entry.file), path.join(root, database.archiveDir, entry.name));
     };
     if (opts.squash) {
-      const precondition = (runPostgres: RunPostgres): void => sourceHistory(root, plan, { ...ports, runPostgres }, urlEnv);
+      const precondition = (runPostgres: RunPostgres): void => sourceHistory(root, plan, { ...ports, runPostgres }, urlEnv, database);
       return squashBaseline({ root, opts, plan, urlEnv, connection: connectionOf(ports.env ?? process.env, urlEnv), commandOf, precondition, managedSchema: excludedSchema, archive, stdout });
     }
     const metadata = baselineMetadata(root, plan, files);
-    cleanPlan(root, urlEnv, ports);
-    const schema = runDbPostgres(root, { kind: 'dump' }, ports, urlEnv);
+    cleanPlan(root, urlEnv, ports, database);
+    const schema = runDbPostgres(root, { kind: 'dump', schema: database.schema }, ports, urlEnv);
     if (!schema.trim() || baselineMarkers(schema).length || /\bvault\.(?:create_secret|update_secret)\s*\(|\bpassword\s+'[^']+'/i.test(schema)) throw new DbVerbError('schema dump is empty or contains unsupported secret/baseline statements');
-    const repairs = [...plan.active.map((entry) => repairOp(entry.stamp, 'reverted')), repairOp(plan.stamp, 'applied', 'baseline')];
+    const repairs = [...plan.active.map((entry) => repairOp(database.ledger, entry.stamp, 'reverted')), repairOp(database.ledger, plan.stamp, 'applied', 'baseline')];
     stdout(`${opts.execute ? 'apply' : 'preview'} baseline ${plan.file}; archive ${plan.active.length} migrations\n`);
     for (const op of repairs) stdout(`${repairLine(op)}\n`);
     if (!opts.execute) return 0;

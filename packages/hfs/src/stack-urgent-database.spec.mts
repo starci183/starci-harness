@@ -52,7 +52,7 @@ function app(t: TestContext, scenario: Scenario): string {
   fs.writeFileSync(path.join(records, `${SHA}.urgent.json`), JSON.stringify({ schema: 'starci-app-urgent-record/1', head: SHA, tag: 'v1.0.0', role: 'owner', reason: 'tonight', pushed: true }));
   fs.mkdirSync(path.join(root, '.starcistacks'));
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `database:\n  target: ${scenario.target ?? 'stack'}\n  service: db\n  appPassword: {member: postgres, key: APP_BE_DB_PASSWORD}\n`);
-  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'shop', db: { appRole: 'app_be' } }));
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'shop', db: { appRole: 'app_be' }, databases: { core: { schema: 'public', apps: ['api'] } } }));
   fs.writeFileSync(path.join(root, '.sops.yaml'), `creation_rules:\n  - age: ${RECIPIENT}\n`);
   if (scenario.seeds) {
     const level = path.join(root, '.starcistacks', 'production', 'seeds');

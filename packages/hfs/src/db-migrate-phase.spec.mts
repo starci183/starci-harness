@@ -12,6 +12,9 @@ import type { MigrationPhase } from '../db/migrate.mjs';
 import { stackContext } from '../stack/context.mjs';
 import type { Spawn } from '../stack/context.mjs';
 
+/** The hfs.json every app of these proofs carries: one database, `core`, with its chain in db/migrations/core/. */
+const HFS = JSON.stringify({ hfs: 3, kind: 'app', project: 'proof', databases: { core: { schema: 'public', apps: ['api'] } } });
+
 const FILES = {
   '20261101000000_orders.sql': 'create table public.orders (id bigint primary key);\n',
   '20261102000000_orders-total.sql': 'alter table public.orders add column total bigint;\n',
@@ -22,10 +25,11 @@ const FILES = {
 function world(t: TestContext, history: string[] = [], files: Record<string, string> = FILES) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-migrate-phase-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.mkdirSync(path.join(root, 'db', 'migrations'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'db', 'migrations', 'core'), { recursive: true });
   fs.mkdirSync(path.join(root, '.starcistacks'));
+  fs.writeFileSync(path.join(root, 'hfs.json'), HFS);
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), 'database:\n  target: stack\n');
-  for (const [name, sql] of Object.entries(files)) fs.writeFileSync(path.join(root, 'db', 'migrations', name), sql);
+  for (const [name, sql] of Object.entries(files)) fs.writeFileSync(path.join(root, 'db', 'migrations', 'core', name), sql);
   const versions = new Set(history);
   const applied: string[] = [];
   const spawn = ((_command: string, args: readonly string[]) => {
@@ -40,7 +44,7 @@ function world(t: TestContext, history: string[] = [], files: Record<string, str
     if (sql.includes('order by version')) return { status: 0, stdout: JSON.stringify([...versions].sort().map((version) => ({ version }))), stderr: '' };
     return { status: 0, stdout: '[]', stderr: '' };
   }) as Spawn;
-  const ctx = stackContext({ cwd: root, env: { DATABASE_URL: 'postgresql://app@127.0.0.1:5432/app' }, spawn });
+  const ctx = stackContext({ cwd: root, env: { CORE_DB_URL: 'postgresql://app@127.0.0.1:5432/app' }, spawn });
   return { ctx, root, applied, versions };
 }
 
@@ -105,8 +109,9 @@ test('database.target and database.service are judged and default to the stack d
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-database-decl-'));
   try {
     fs.mkdirSync(path.join(root, '.starcistacks'));
+    fs.writeFileSync(path.join(root, 'hfs.json'), HFS);
     const declare = (block: string) => fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), block);
-    declare('database:\n  heldBack: []\n');
+    declare('database:\n  databases:\n    core:\n      heldBack: []\n');
     assert.deepEqual([loadDatabase(root).target, loadDatabase(root).service], ['stack', 'db']);
     declare('database:\n  target: external\n  service: postgres\n');
     assert.deepEqual([loadDatabase(root).target, loadDatabase(root).service], ['external', 'postgres']);
@@ -119,9 +124,17 @@ test('database.target and database.service are judged and default to the stack d
   }
 });
 
-test('an absent db/migrations is an empty chain, never a silent refusal (an app whose schema a TypeORM runner owns)', (t) => {
+test('an absent db/migrations/core is an empty chain, never a silent refusal (an app whose schema a TypeORM runner owns)', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-migrate-absent-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(root, 'hfs.json'), HFS);
   const model = buildModel(root, loadDatabase(root));
   assert.deepEqual([model.files, model.push], [[], []]);
+});
+
+test('an app that declares no databases is refused: there is no default database', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-migrate-undeclared-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'proof' }));
+  assert.throws(() => loadDatabase(root), /DB_DATABASES_UNDECLARED/u);
 });

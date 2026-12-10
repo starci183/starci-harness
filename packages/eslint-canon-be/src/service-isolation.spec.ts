@@ -18,7 +18,7 @@ const TWO_SERVICES = {
     { name: "billing", kind: "worker" },
     { name: "cli", kind: "cli" },
   ],
-  connections: [{ name: "primary", envPrefix: "PRIMARY_DB", owner: "order", isolation: "database" }],
+  connections: [{ name: "core", envPrefix: "CORE_DB", owner: "order", isolation: "database" }],
 }
 const tester = typedTester({ declaration: TWO_SERVICES })
 

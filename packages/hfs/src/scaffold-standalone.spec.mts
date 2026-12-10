@@ -54,9 +54,9 @@ async function renderedOverride(root: string, spec: any, model: any): Promise<{ 
   const config = { ...normalized.config!, env: 'production', project: 'demo', members, services, repoRoot: root, envDir, secretsDir: path.join(envDir, 'secrets'),
     stackFile: path.join(envDir, 'infra', 'swarm', 'stack.yaml') };
   const fixtureMembers = {
-    'primary-db-url': { PRIMARY_DB_URL: 'postgresql://fixture.invalid/database' },
+    'core-db-url': { CORE_DB_URL: 'postgresql://fixture.invalid/database' },
     'postgres-password': { POSTGRES_PASSWORD: 'fixture-admin-value' },
-    'primary-db-password': { PRIMARY_DB_PASSWORD: 'fixture-app-value' },
+    'core-db-password': { CORE_DB_PASSWORD: 'fixture-app-value' },
     'db-password': { POSTGRES_PASSWORD: 'fixture-db-value' },
     'google-client-secret': { GOOGLE_CLIENT_SECRET: 'fixture-google-value' },
     'auth-jwt-private-key': { AUTH_JWT_PRIVATE_KEY: 'fixture-key-value' },

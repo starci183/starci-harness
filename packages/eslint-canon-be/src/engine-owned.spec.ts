@@ -64,7 +64,7 @@ const liteFiles = (entityTable: string, owner: string) => ({
     [`src/modules/domain/${owner}/index.ts`]: `export { ${owner}Entities } from './persistence/entities/index';\n`,
     [`src/modules/domain/${owner}/persistence/entities/index.ts`]: `import { ThingEntity } from './thing.entity';\nexport const ${owner}Entities = [ThingEntity];\n`,
     [`src/modules/domain/${owner}/persistence/entities/thing.entity.ts`]: `import { Entity, PrimaryColumn } from 'typeorm';\n@Entity('${entityTable}')\nexport class ThingEntity { @PrimaryColumn({ name: 'id', type: 'uuid' }) id!: string }\n`,
-    "src/modules/platform/database/entities.ts": `import { ${owner}Entities } from '../../domain/${owner}';\nexport const PRIMARY_ENTITIES = [...${owner}Entities];\n`,
+    "src/modules/platform/database/entities.ts": `import { ${owner}Entities } from '../../domain/${owner}';\nexport const CORE_ENTITIES = [...${owner}Entities];\n`,
     "src/modules/domain/entity-engine/index.ts": "export const engine = 1;\n",
     "apps/core/src/main.ts": "void 0;\n",
     "apps/cli/src/main.ts": "void 0;\n",
@@ -73,7 +73,7 @@ const liteRepo = (t: TestContext, entityTable: string, owner: string) => {
     const fixture = projectFixture({
         edition: "lite",
         apps: [{ name: "core", kind: "api" }, { name: "cli", kind: "cli" }],
-        declaration: { connections: [{ name: "primary", envPrefix: "PRIMARY", owner: "core", isolation: "database" }], engineOwned },
+        declaration: { connections: [{ name: "core", envPrefix: "CORE", owner: "core", isolation: "database" }], engineOwned },
         files: liteFiles(entityTable, owner),
     })
     t.after(fixture.cleanup)

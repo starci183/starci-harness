@@ -4,7 +4,7 @@
 # factories, the architecture machine and templates read this file; none hardcodes a path. Field meanings and the
 # ruleParams keys are explained in hfs/README.md; the reason for a slot's shape is its pattern topic.
 schema: starci/hfs-slots@3
-version: 3.44.0
+version: 3.45.0
 presenceValues:
   - required
   - optional
@@ -1614,7 +1614,8 @@ slots:
   - id: app.db.migrations
     profiles:
       - app
-    path: db/migrations/<stamp>_<name>.sql
+    path: db/migrations/<database>/<stamp>_<name>.sql
+    declaredBy: databases
     presence: required
     minInstances: 1
     tracked: tracked
@@ -1623,10 +1624,14 @@ slots:
     rules:
       - DB_MIGRATION_SHAPE
       - LITE_DB_MIGRATION
+      - DB_DATABASES_MISSING
+      - DB_MIGRATIONS_LAYOUT
+      - DB_MIGRATIONS_MISSING
   - id: app.db.migrations.archive
     profiles:
       - app
-    path: db/migrations/archive/
+    path: db/migrations/<database>/archive/
+    declaredBy: databases
     presence: optional
     tracked: tracked
     tier: none
@@ -1634,7 +1639,8 @@ slots:
   - id: app.db.pending
     profiles:
       - app
-    path: db/pending/<name>.sql
+    path: db/pending/<database>/<name>.sql
+    declaredBy: databases
     presence: optional
     tracked: tracked
     tier: none
@@ -2880,7 +2886,7 @@ slots:
       - src/tests/world/**
     tests: none
     coverage: none
-    why: "the entity registry (persistence.md BE-PERSISTENCE-3): it lists every capability's <c>Entities array by name, no glob, as PRIMARY_ENTITIES, the one list the primary connection maps, and exports nothing else. It is the one platform file that imports domain and platform capabilities, each import naming only that capability's <c>Entities from its index.ts (BE_TIER_DIRECTION, ARCH_OWNER_EXPORT_BYPASS); DatabaseModule and the platform/database index never import it, and only the files importedBy names (app composition and the test world) import it, by the deep path @modules/platform/database/entities (BE_PUBLIC_SURFACE), since database.module, this list and the capability indexes would otherwise form a cycle that fails at boot"
+    why: "the entity registry (persistence.md BE-PERSISTENCE-3): it lists every capability's <c>Entities array by name, no glob, in the <NAME>_ENTITIES list of each database (CORE_ENTITIES for the database core), the list the connection of that database maps, and exports nothing else. It is the one platform file that imports domain and platform capabilities, each import naming only that capability's <c>Entities from its index.ts (BE_TIER_DIRECTION, ARCH_OWNER_EXPORT_BYPASS); DatabaseModule and the platform/database index never import it, and only the files importedBy names (app composition and the test world) import it, by the deep path @modules/platform/database/entities (BE_PUBLIC_SURFACE), since database.module, this list and the capability indexes would otherwise form a cycle that fails at boot"
     rules:
       - BE_TIER_DIRECTION
       - BE_PUBLIC_SURFACE

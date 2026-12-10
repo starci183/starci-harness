@@ -8,7 +8,7 @@ import type { Mailer, MailOptions } from "@modules/integrations/mail"
 import { AuthError, digestOf } from "@modules/integrations/passport"
 import type { AuthPasswords, SignInBudget } from "@modules/integrations/passport"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { entityManagerToken } from "@modules/platform/database"
 import { IDS } from "@modules/platform/ids"
 import { LOGGER } from "@modules/platform/logging"
 import type { Logger } from "@modules/platform/logging"
@@ -60,7 +60,7 @@ const build = async (entityManager: MockEntityManager) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             IdentityEmailService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: entityManager },
+            { provide: entityManagerToken("core"), useValue: entityManager },
             { provide: IDENTITY_AUTH_PASSWORDS, useValue: passwords },
             { provide: IDENTITY_SIGN_IN_BUDGET, useValue: budget },
             { provide: MAILER, useValue: mailer },

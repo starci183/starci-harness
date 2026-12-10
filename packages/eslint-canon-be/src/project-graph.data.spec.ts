@@ -367,8 +367,8 @@ test("injection-token-exported: an Inject<Thing>() over an exported token is fin
 
 // ---------------------------------------------------------------------------------------------------------------------
 // connection-map (BE_CONNECTION_DUPLICATE)
-// Connections: agentos is clean everywhere; primary has a wrong connection constant; billing has a double injector and a config
-// reading foreign keys; collab is undeclared and reaches the entity manager by other paths; app core registers primary twice.
+// Connections: agentos is clean everywhere; core has a wrong connection constant; billing has a double injector and a config
+// reading foreign keys; collab is undeclared and reaches the entity manager by other paths; app core registers core twice.
 // ---------------------------------------------------------------------------------------------------------------------
 const DATABASE = "src/modules/platform/database"
 const databaseFiles = {
@@ -383,17 +383,17 @@ const connectionFiles = (name: string, prefix: string, constant: string) => ({
 })
 const appModule = (names: readonly string[]) => `import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../../../src/modules/platform/database';
-import { PRIMARY_CONNECTION } from '../../../src/modules/platform/database/primary.connection';
+import { CORE_CONNECTION } from '../../../src/modules/platform/database/core.connection';
 import { AGENTOS_CONNECTION } from '../../../src/modules/platform/database/agentos.connection';
 @Module({ imports: [DatabaseModule.register({ connections: [${names.join(", ")}] })] })
 export class AppModule {}
 `
 const CONNECTION_FILES = {
     ...databaseFiles,
-    ...connectionFiles("primary", "PRIMARY", "PRIMARY"),
+    ...connectionFiles("core", "CORE", "CORE"),
     ...connectionFiles("agentos", "AGENTOS", "AGENTOS"),
     ...connectionFiles("billing", "BILLING", "BILLING"),
-    [`${DATABASE}/primary.connection.ts`]: 'export const PRIMARY_CONNECTION = "main";\n',
+    [`${DATABASE}/core.connection.ts`]: 'export const CORE_CONNECTION = "main";\n',
     [`${DATABASE}/billing.decorators.ts`]: `import { getEntityManagerToken } from '@nestjs/typeorm';
 import { BILLING_CONNECTION } from './billing.connection';
 declare function injector(token: unknown): unknown;
@@ -411,16 +411,16 @@ export const second = () => InjectEntityManager('agentos');
 export const ghost = () => InjectEntityManager('nowhere');
 `,
     "src/modules/domain/collab/collab.data.ts": "import { InjectDataSource } from '@nestjs/typeorm';\nexport const source = InjectDataSource();\n",
-    "apps/core/src/app.module.ts": appModule(["{ name: PRIMARY_CONNECTION }", "{ name: AGENTOS_CONNECTION }", "{ name: AGENTOS_CONNECTION }"]),
+    "apps/core/src/app.module.ts": appModule(["{ name: CORE_CONNECTION }", "{ name: AGENTOS_CONNECTION }", "{ name: AGENTOS_CONNECTION }"]),
     // the other app registers each connection once
     "apps/worker/src/main.ts": "void 0;\n",
-    "apps/worker/src/app.module.ts": appModule(["{ name: PRIMARY_CONNECTION }", "{ name: AGENTOS_CONNECTION }"]),
+    "apps/worker/src/app.module.ts": appModule(["{ name: CORE_CONNECTION }", "{ name: AGENTOS_CONNECTION }"]),
 }
 
 test("connection-map: one connection file set per declared connection, one registration per app, one injector per connection", (t) => {
     const f = projectFixture({
         files: CONNECTION_FILES,
-        declaration: { connections: [{ name: "primary", envPrefix: "PRIMARY", owner: "core", isolation: "database" }, { name: "agentos", envPrefix: "AGENTOS", owner: "core", isolation: "database" }, { name: "billing", envPrefix: "BILLING", owner: "core", isolation: "database" }] },
+        declaration: { connections: [{ name: "core", envPrefix: "CORE", owner: "core", isolation: "database" }, { name: "agentos", envPrefix: "AGENTOS", owner: "core", isolation: "database" }, { name: "billing", envPrefix: "BILLING", owner: "core", isolation: "database" }] },
         apps: [{ name: "core", kind: "api" }, { name: "worker", kind: "worker" }, { name: "cli", kind: "cli" }],
     })
     t.after(f.cleanup)
@@ -434,8 +434,8 @@ test("connection-map: one connection file set per declared connection, one regis
             "apps/worker/src/app.module.ts",
         ]),
         invalid: [...invalid(f, CONNECTION_FILES, {
-            [`${DATABASE}/primary.connection.ts`]: [1],
-            [`${DATABASE}/primary.decorators.ts`]: [4],
+            [`${DATABASE}/core.connection.ts`]: [1],
+            [`${DATABASE}/core.decorators.ts`]: [4],
             [`${DATABASE}/billing.decorators.ts`]: [5],
             [`${DATABASE}/billing.config.ts`]: [1, 1],
             [`${DATABASE}/collab.connection.ts`]: [1],

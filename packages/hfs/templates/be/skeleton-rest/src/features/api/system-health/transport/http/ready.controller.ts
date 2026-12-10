@@ -13,7 +13,7 @@ import { ErrorResponse, ReadinessResponse } from "./dto/health.response"
 export class ReadyController {
     constructor(@InjectQueryBus() private readonly queryBus: QueryBus) {}
 
-    /** Answers 503 while the required primary database cannot serve the app. */
+    /** Answers 503 while the required database cannot serve the app. */
     @Get("ready")
     @ApiOperation({ operationId: "health.ready", security: [] })
     @ApiExtension("x-public-reason", "health")

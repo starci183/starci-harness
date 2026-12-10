@@ -25,7 +25,7 @@ const DOCKER = spawnSync('docker', ['version', '--format', '{{.Server.Version}}'
 const BOOTSTRAP = fs.readFileSync(new URL('../templates/app/db-bootstrap/db/bootstrap.sql', import.meta.url), 'utf8');
 const STAMP = '20260101000000';
 const NEXT = '20260201000000';
-const MIGRATION = `db/migrations/${STAMP}_init.sql`;
+const MIGRATION = `db/migrations/core/${STAMP}_init.sql`;
 const CHAIN = `create schema hstore_ext;
 create extension hstore with schema hstore_ext;
 create extension if not exists pg_trgm with schema extensions;
@@ -53,9 +53,9 @@ insert into public.notes (body) values ('not seeded');
 create publication app_empty;
 `;
 const WRAPPER = 'create function public.wrapper() returns int language plpgsql as $$ begin return public.uses_queue(); end $$;\n';
-const HISTORY = `create schema if not exists supabase_migrations;
-create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
-insert into supabase_migrations.schema_migrations (version, name) values ('${STAMP}', 'init');
+const HISTORY = `create schema if not exists starci_migrations;
+create table if not exists starci_migrations."core" (version text primary key, statements text[], name text);
+insert into starci_migrations."core" (version, name) values ('${STAMP}', 'init');
 `;
 
 const docker = (args: string[], input?: string | undefined) => spawnSync('docker', args, { input, encoding: 'utf8', maxBuffer: 1 << 28 });
@@ -68,7 +68,7 @@ const psql = (container: string, database: string, sql: string) => {
 function app(t: TestContext, chain: string) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-db-squash-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  for (const [file, text] of Object.entries({ 'hfs.json': JSON.stringify({ kind: 'app' }), 'db/bootstrap.sql': BOOTSTRAP, [MIGRATION]: chain })) {
+  for (const [file, text] of Object.entries({ 'hfs.json': JSON.stringify({ kind: 'app', databases: { core: { schema: 'public', apps: ['api'] } } }), 'db/bootstrap.sql': BOOTSTRAP, [MIGRATION]: chain })) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), text);
   }
@@ -142,7 +142,7 @@ test('squash previews, proves, writes four outputs that replay green, and refuse
 
   const preview = squash(root, CHAIN, source.port, 'source');
   assert.equal(preview.code, 0, preview.stderr);
-  assert.match(preview.stdout, /^preview squash baseline db\/migrations\/20260201000000_baseline\.sql; archive 1 migrations/m);
+  assert.match(preview.stdout, /^preview squash baseline db\/migrations\/core\/20260201000000_baseline\.sql; archive 1 migrations/m);
   assert.match(preview.stdout, /^excluded public\.kv_get\(h hstore_ext\.hstore, k text\) \(reaches hstore_ext\)$/m);
   assert.match(preview.stdout, /^excluded public\.uses_queue\(\) \(reaches hstore_ext\)$/m);
   assert.match(preview.stdout, /^excluded publication app_empty \(publishes no table\)$/m);
@@ -154,12 +154,12 @@ test('squash previews, proves, writes four outputs that replay green, and refuse
 
   const applied = squash(root, CHAIN, source.port, 'source', ['--execute']);
   assert.equal(applied.code, 0, applied.stderr);
-  const baseline = fs.readFileSync(path.join(root, `db/migrations/${NEXT}_baseline.sql`), 'utf8');
+  const baseline = fs.readFileSync(path.join(root, `db/migrations/core/${NEXT}_baseline.sql`), 'utf8');
   const bootstrap = fs.readFileSync(path.join(root, 'db/bootstrap.sql'), 'utf8');
   const seed = fs.readFileSync(path.join(root, '.starcistacks/seeds/sql/reference.sql'), 'utf8');
   assert.match(fs.readFileSync(path.join(root, '.starcistacks/seeds/seeds.yaml'), 'utf8'), /id: reference\n\s+kind: sql\n\s+path: sql\/reference\.sql/u);
   assert.deepEqual(baselineMarkers(baseline), [STAMP]);
-  assert.ok(fs.existsSync(path.join(root, `db/migrations/archive/${STAMP}_init.sql`)));
+  assert.ok(fs.existsSync(path.join(root, `db/migrations/core/archive/${STAMP}_init.sql`)));
   assert.equal(fs.existsSync(path.join(root, MIGRATION)), false);
   assert.match(baseline, /CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions;/);
   assert.doesNotMatch(baseline.split('\n').filter((line) => !line.startsWith('--')).join('\n'), /hstore|kv_get|uses_queue/);

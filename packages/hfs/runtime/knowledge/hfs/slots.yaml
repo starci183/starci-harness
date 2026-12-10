@@ -7,7 +7,7 @@
 # catalog READ this file through scripts/hfs/slots.mts; none of them hardcodes a path.
 # Shape: modules/schemas/hfs-slots.schema.yaml. The repository side is hfs.json: modules/schemas/hfs-repo.schema.yaml.
 schema: starci/hfs-slots@3
-version: 3.44.0
+version: 3.45.0
 
 versioning:
   # MAJOR.MINOR.PATCH of this manifest. A repository pins only the MAJOR in hfs.json ("hfs": 3).
@@ -43,7 +43,7 @@ versioning:
 #   outcomeHome true on a file slot: the one file that declares the repository's Outcome union. A repository holds exactly one such
 #               file (modules/api/outcome.ts, the api package's outcome.ts, or modules/db/outcome.ts of the app),
 #               and no other file declares an Outcome union (one-outcome-union, FE_TRANSPORT_OWNER).
-#   role        on a file slot: the one part it plays that a rule reads. entity-registry = the PRIMARY_ENTITIES list
+#   role        on a file slot: the one part it plays that a rule reads. entity-registry = the <NAME>_ENTITIES lists
 #               (be.platform.database.entities): the one platform file that imports capability <c>Entities, imported by deep path
 #               only from the files importedBy names (architecture/entity-registry.mts).
 #   importedBy  on a slot with a role: the side-relative path patterns of the only files that import its file by deep path.
@@ -1161,21 +1161,23 @@ slots:
     exemplifiedBy:
       - packages/hfs/templates/app/skeleton/db/migrations/__timestamp___baseline.sql
       - packages/hfs/src/db-migration-shape.spec.mjs
-    # The schema authority of an app: forward-only SQL migrations named <timestamp14>_<kebab-name>.sql, one file per change,
+    # The schema authority of an app: forward-only SQL migrations of one declared database (hfs.json `databases`, R454), named <timestamp14>_<kebab-name>.sql, one file per change,
     # immutable once on origin/main, applied in order by `starci app db migrate` and recorded in the history table.
-    path: "db/migrations/<stamp>_<name>.sql"
+    path: "db/migrations/<database>/<stamp>_<name>.sql"
+    declaredBy: databases
     presence: required
     minInstances: 1
     tracked: tracked
     tier: none
     tests: none
     since: 3.9.0
-    rules: [DB_MIGRATION_SHAPE, LITE_DB_MIGRATION]
+    rules: [DB_MIGRATION_SHAPE, LITE_DB_MIGRATION, DB_DATABASES_MISSING, DB_MIGRATIONS_LAYOUT, DB_MIGRATIONS_MISSING]
   - id: app.db.migrations.archive
     profiles: [app]
-    # The migrations an app retired at a baseline cutover: the live schema is dumped into ONE baseline migration, marked applied
+    # The migrations of one declared database retired at a baseline cutover: the live schema is dumped into ONE baseline migration, marked applied
     # without a re-run, and the older files move here. `starci app db migrate` never applies this folder and no migration rule judges it.
-    path: "db/migrations/archive/"
+    path: "db/migrations/<database>/archive/"
+    declaredBy: databases
     presence: optional
     tracked: tracked
     tier: none
@@ -1186,7 +1188,8 @@ slots:
     # A destructive migration whose readers still exist (project/edition.md "Resetting the chain to one baseline", step 5): one kebab-named
     # file per pending drop, never applied by `starci app db migrate` and judged by no migration rule until it enters db/migrations as a
     # `<ts14>_contract_<name>.sql` stamped after the newest migration, once the previous release no longer reads its targets (R259).
-    path: "db/pending/<name>.sql"
+    path: "db/pending/<database>/<name>.sql"
+    declaredBy: databases
     presence: optional
     tracked: tracked
     tier: none
@@ -2111,7 +2114,7 @@ slots:
     importedBy: ["apps/*/src/compose/*.ts", "apps/*/src/app.module.ts", "src/tests/world/**"]
     tests: none
     coverage: none
-    why: "the entity registry (persistence.md BE-PERSISTENCE-3): it lists every capability's <c>Entities array by name, no glob, as PRIMARY_ENTITIES, the one list the primary connection maps, and exports nothing else. It is the one platform file that imports domain and platform capabilities, each import naming only that capability's <c>Entities from its index.ts (BE_TIER_DIRECTION, ARCH_OWNER_EXPORT_BYPASS); DatabaseModule and the platform/database index never import it, and only the files importedBy names (app composition and the test world) import it, by the deep path @modules/platform/database/entities (BE_PUBLIC_SURFACE), since database.module, this list and the capability indexes would otherwise form a cycle that fails at boot"
+    why: "the entity registry (persistence.md BE-PERSISTENCE-3): it lists every capability's <c>Entities array by name, no glob, in the <NAME>_ENTITIES list of each database (CORE_ENTITIES for the database core), the list the connection of that database maps, and exports nothing else. It is the one platform file that imports domain and platform capabilities, each import naming only that capability's <c>Entities from its index.ts (BE_TIER_DIRECTION, ARCH_OWNER_EXPORT_BYPASS); DatabaseModule and the platform/database index never import it, and only the files importedBy names (app composition and the test world) import it, by the deep path @modules/platform/database/entities (BE_PUBLIC_SURFACE), since database.module, this list and the capability indexes would otherwise form a cycle that fails at boot"
     rules: [BE_TIER_DIRECTION, BE_PUBLIC_SURFACE, BE_SCHEMA_OWNER]
   - id: be.platform.logging
     since: 3.5.0

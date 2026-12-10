@@ -2,7 +2,7 @@
  * HFS check 5, one name one declaration (knowledge/hfs/rules.yaml R21 and R30, both profiles, errors in every gate):
  *   HFS_DUPLICATE_SYMBOL  a name an owner's public entry exports, resolved to the file that declares it, that another
  *                         production file of the repository also declares and exports (function, class, const, enum,
- *                         type, interface). Two `InjectPrimaryEntityManager` declarations were this. A re-export of one
+ *                         type, interface). Two `InjectEntityManagerOf` declarations were this. A re-export of one
  *                         declaration is not a second declaration. There is no allowlist of names.
  *   HFS_ALIAS_REEXPORT    `export { X as Y }`, `export { default as Y }` and `export * as ns` in production source, and an
  *                         exported `const Y = X` / `const Y = X.y` (a bare identifier or member that resolves to a function,

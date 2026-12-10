@@ -189,9 +189,10 @@ const TICK = { name: 'events-tick', schedule: '* * * * *', command: 'select 1' }
 
 function dbApp(t: TestContext, { second = `select cron.schedule('${TICK.name}', '${TICK.schedule}', '${TICK.command}');\nselect pgmq.create('events');\n` }: { second?: string } = {}) {
   const root = mkdtemp(t, 'hfs-canonical-db-');
-  fs.mkdirSync(path.join(root, 'db', 'migrations'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'db', 'migrations', `${FIRST}_init.sql`), 'create table widgets (id int);\n');
-  fs.writeFileSync(path.join(root, 'db', 'migrations', `${SECOND}_jobs.sql`), second);
+  fs.mkdirSync(path.join(root, 'db', 'migrations', 'core'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ kind: 'app', databases: { core: { schema: 'public', apps: ['api'] } } }));
+  fs.writeFileSync(path.join(root, 'db', 'migrations', 'core', `${FIRST}_init.sql`), 'create table widgets (id int);\n');
+  fs.writeFileSync(path.join(root, 'db', 'migrations', 'core', `${SECOND}_jobs.sql`), second);
   return root;
 }
 
@@ -204,12 +205,12 @@ function psqlDouble({ history, cron = [], queues = [] }: { history: string[]; cr
     const sql = args.at(-1) as string;
     const answer = (rows: unknown) => ({ status: 0, stdout: JSON.stringify(rows), stderr: '' });
     if (args.includes('-1')) {
-      for (const argument of args) for (const match of argument.matchAll(/insert into supabase_migrations\.schema_migrations \(version, name\) values \('(\d{14})'/gu)) state.history.push(match[1] as string);
+      for (const argument of args) for (const match of argument.matchAll(/insert into starci_migrations\."core" \(version, name\) values \('(\d{14})'/gu)) state.history.push(match[1] as string);
       return { status: 0, stdout: '', stderr: '' };
     }
     if (sql.includes('as present')) return answer([{ present: true }]);
     if (sql.includes('as migrations,')) return answer([{ migrations: true, cron: true, queues: true }]);
-    if (sql.includes('from supabase_migrations.schema_migrations')) return answer(state.history.map((version) => ({ version })));
+    if (sql.includes('from starci_migrations."core"')) return answer(state.history.map((version) => ({ version })));
     if (sql.includes('from cron.job')) return answer(state.cron);
     if (sql.includes('from pgmq.meta')) return answer(state.queues);
     return { status: 1, stdout: '', stderr: 'unexpected query' };
@@ -223,7 +224,7 @@ const agreeing = () => psqlDouble({
   queues: [{ name: 'events' }],
 });
 
-const migrate = (root: string, argv: string[], double: ReturnType<typeof psqlDouble>, extra: MainOptions = {}) => run(['db', ...argv], { cwd: root, env: { ...process.env, DATABASE_URL, SOURCE_URL: DATABASE_URL }, stackIo: { spawn: double.spawn }, ...extra });
+const migrate = (root: string, argv: string[], double: ReturnType<typeof psqlDouble>, extra: MainOptions = {}) => run(['db', ...argv], { cwd: root, env: { ...process.env, CORE_DB_URL: DATABASE_URL, SOURCE_URL: DATABASE_URL }, stackIo: { spawn: double.spawn }, ...extra });
 
 test('db migrate without --execute prints the plan and exits 0 when the repository and the database agree', async (t) => {
   const root = dbApp(t);
@@ -277,11 +278,11 @@ test('db migrate without --execute exits 2 when the migrations or the inventory 
   const root = dbApp(t);
   const base = agreeing();
   const broken = (command: string, args: string[]) => ((args.at(-1) as string).includes('from cron.job') ? { status: 0, stdout: 'not json', stderr: '' } : base.spawn(command, args));
-  const bad = await run(['db', 'migrate'], { cwd: root, env: { ...process.env, DATABASE_URL }, stackIo: { spawn: broken } });
+  const bad = await run(['db', 'migrate'], { cwd: root, env: { ...process.env, CORE_DB_URL: DATABASE_URL }, stackIo: { spawn: broken } });
   assert.equal(bad.code, 2);
   const noUrl = await run(['db', 'migrate'], { cwd: root, env: { PATH: process.env.PATH }, stackIo: { spawn: agreeing().spawn } });
   assert.equal(noUrl.code, 2);
-  assert.match(noUrl.err, /DATABASE_URL is not set/u);
+  assert.match(noUrl.err, /CORE_DB_URL is not set/u);
 });
 
 test('db migrate --execute applies without the inventory; db plan and --url-env are unknown', async (t) => {

@@ -4,7 +4,7 @@ import type { Response } from "express"
 import { In, LessThanOrEqual, MoreThan, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectReflector, type DoorDecorator } from "@modules/platform/composition"
-import { InjectPrimaryEntityManager, returnedRows, rowShape } from "@modules/platform/database"
+import { InjectEntityManagerOf, returnedRows, rowShape } from "@modules/platform/database"
 import { HttpSecurityError, HttpSecurityErrorCode } from "./errors/http-security.error"
 import { requestOf } from "./execution-request.mapper"
 import { InjectHttpSecurityOptions } from "./http-security.decorators"
@@ -54,7 +54,7 @@ export const RateLimit = (tier: RateTier, exceeded?: RateLimitExceeded): DoorDec
 
 @Injectable()
 /**
- * The first app guard: a fixed-window counter per caller address and tier, stamped by the Clock and kept in the primary
+ * The first app guard: a fixed-window counter per caller address and tier, stamped by the Clock and kept in the core
  * database through its entity, so every replica counts against the same window. A hit that opens a fresh window also prunes
  * a bounded batch of expired windows.
  */
@@ -63,7 +63,7 @@ export class RateLimitGuard implements CanActivate {
         @InjectReflector() private readonly reflector: Reflector,
         @InjectClock() private readonly clock: Clock,
         @InjectHttpSecurityOptions() private readonly options: HttpSecurityOptions,
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
     ) {}
 
     /**

@@ -53,7 +53,7 @@ interface FoundView {
  *     `CONNECTION` alias: its connection is the one those arrays are REGISTERED on, in the
  *     `entities` / `migrations` of a connection literal of `DatabaseModule.register` and of the cli app. The arrays are
  *     registered under exactly one connection across all apps, that connection is declared in hfs.json, and every
- *     `Inject<Conn>EntityManager()` used inside the capability is that same connection;
+ *     `InjectEntityManagerOf("<conn>")` used inside the capability is that same connection;
  *   - the capability's `index.ts` exports `<c>Entities` when it has entities and `<c>Migrations` when it has migrations
  *     (`<c>` the camelCase capability name), and no other name coming from `persistence/`;
  *   - a migration file is `<epochMs13>-<kebab-name>.ts`, holds a class `<Pascal><epochMs13>` and a `name` property equal to
@@ -65,8 +65,8 @@ interface FoundView {
  *
  * An app (persistence.md BE-PERSISTENCE-3) has entities and no be migration: the
  * capability's `persistence/entities/index.ts` declares `<c>Entities`, its `index.ts` exports that one persistence name, and
- * `platform/database/entities.ts` names it in `PRIMARY_ENTITIES`, the one list the app composition registers; there is a
- * single primary connection, so the per-connection checks do not apply.
+ * `platform/database/entities.ts` names it in the `<NAME>_ENTITIES` list of the database it belongs to (`CORE_ENTITIES` for the
+ * database `core` of hfs.json `databases`), the list the app composition registers on that connection.
  */
 export const SCHEMA_OWNER_RULE_IDS = ['BE_SCHEMA_OWNER'];
 
@@ -74,8 +74,10 @@ const RULE = 'BE_SCHEMA_OWNER';
 const PERSISTENCE_SLOT = 'be.persistence';
 const SCHEMA_FOLDERS = new Set(['entities', 'migrations']);
 const MIGRATION_FILE = /^(\d{13})-([a-z0-9]+(?:-[a-z0-9]+)*)\.ts$/u;
-/** The entity list every capability's `<c>Entities` is named in (BE-PERSISTENCE-3). */
+/** The file whose `<NAME>_ENTITIES` lists (one per declared database) every capability's `<c>Entities` is named in (BE-PERSISTENCE-3). */
 const LITE_ENTITY_LIST = `${DATABASE_DIR}/entities.ts`;
+/** The name of a database's entity list: `CORE_ENTITIES`, `LICENSING_ENTITIES`. */
+const DATABASE_ENTITY_LIST = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_ENTITIES$/u;
 const camel = (name: string): string => { const text = pascal(name); return text.charAt(0).toLowerCase() + text.slice(1); };
 
 function noteSchemaOwner(found: Found, persistence: { root: string; capability: string }, kind: 'entities' | 'migrations'): void {
@@ -172,21 +174,13 @@ function inspectSchemaFiles(input: CheckInput, kit: Kit, persistenceOf: (rel: st
 function reportRegistrationSites(registered: Registered, connections: Set<string>, resolver: Resolver, report: Report): void {
   for (const [key, { name, connections: sites }] of registered) {
     for (const [connection, site] of sites) {
-      if (!connections.has(connection)) report(site.file, site.node, `The ${name} capability is registered on connection "${connection}", which hfs.json does not declare (declared: ${[...connections].sort(byCodeUnit).join(', ') || 'none'}); the tables of a capability live on one declared connection.`, { connection, capability: name });
+      if (!connections.has(connection)) report(site.file, site.node, `The ${name} capability is registered on database "${connection}", which hfs.json databases does not declare (declared: ${[...connections].sort(byCodeUnit).join(', ') || 'none'}); the tables of a capability live on one declared database.`, { connection, capability: name });
     }
     if (sites.size > 1 && !isPerConnection(resolver, key, name)) {
       const all = [...sites.keys()].sort(byCodeUnit).join(' and ');
-      for (const [connection, site] of [...sites].slice(1)) report(site.file, site.node, `The ${name} capability's entities and migrations are registered on connections ${all}; a capability's tables live on exactly one connection, so register its arrays under one connection across every app.`, { connection, capability: name });
+      for (const [connection, site] of [...sites].slice(1)) report(site.file, site.node, `The ${name} capability's entities are registered on databases ${all}; a capability's tables live on exactly one database, so list its entities in one <NAME>_ENTITIES across every app.`, { connection, capability: name });
     }
   }
-}
-
-/** The identifiers a file of the graph declares or names, for the list checks. */
-function identifiersOf(ts: TypeScriptApi, file: GraphFile | undefined): Set<string> {
-  const names = new Set<string>();
-  const visit = (node: Node): void => { if (ts.isIdentifier(node)) names.add(node.text); ts.forEachChild(node, visit); };
-  if (file) visit(file.sourceFile);
-  return names;
 }
 
 /** The names of the variables a file's top-level variable statements declare (undefined for a destructuring pattern). */
@@ -194,12 +188,21 @@ function variableNames(ts: TypeScriptApi, file: GraphFile | undefined): Set<stri
   return new Set((file?.sourceFile.statements.filter(ts.isVariableStatement).flatMap(statement => statement.declarationList.declarations) ?? []).map(item => ts.isIdentifier(item.name) ? item.name.text : undefined));
 }
 
+/** The identifiers the initializer of each exported `<NAME>_ENTITIES` list of a file names, so a capability counts only when a database's list spreads it. */
+function entityListIdentifiers(ts: TypeScriptApi, file: GraphFile | undefined): Set<string> {
+  const names = new Set<string>();
+  const visit = (node: Node): void => { if (ts.isIdentifier(node)) names.add(node.text); ts.forEachChild(node, visit); };
+  for (const statement of file?.sourceFile.statements.filter(ts.isVariableStatement) ?? [])
+    for (const item of statement.declarationList.declarations) if (ts.isIdentifier(item.name) && DATABASE_ENTITY_LIST.test(item.name.text) && item.initializer) visit(item.initializer);
+  return names;
+}
+
 function reportLiteEntityArrays(key: string, kinds: SchemaKinds, graph: HfsGraph, ts: TypeScriptApi, plain: Plain): void {
   const wanted = `${camel(kinds.name)}Entities`;
   const listFile = `${key}/persistence/entities/index.ts`;
   const declared = variableNames(ts, graph.files.get(listFile));
   if (!declared.has(wanted)) plain(listFile, `${listFile} must export ${wanted}, the entities of the ${kinds.name} capability, the one file that lists them.`, { capability: kinds.name });
-  if (!identifiersOf(ts, graph.files.get(LITE_ENTITY_LIST)).has(wanted)) plain(LITE_ENTITY_LIST, `The ${kinds.name} capability has entities but ${LITE_ENTITY_LIST} does not name ${wanted} in PRIMARY_ENTITIES; list it there by name, the one list the app composition registers.`, { capability: kinds.name });
+  if (!entityListIdentifiers(ts, graph.files.get(LITE_ENTITY_LIST)).has(wanted)) plain(LITE_ENTITY_LIST, `The ${kinds.name} capability has entities but ${LITE_ENTITY_LIST} does not name ${wanted} in the <NAME>_ENTITIES list of its database (CORE_ENTITIES for the database core); list it there by name, the list the app composition registers on that connection.`, { capability: kinds.name });
 }
 
 
@@ -271,7 +274,7 @@ export function checkSchemaOwner(input: CheckInput) {
   const { config, graph } = input;
   const kit = machineKit(input);
   const { resolver } = kit;
-  const connections = new Set<string>(resolver.repo.connections.map((item: { name: string }) => item.name));
+  const connections = new Set<string>((resolver.repo.databases ?? []).map((item: { name: string }) => item.name));
   const violations: ArchitectureViolation[] = [];
   const report: Report = (file, node, message, extra = {}) => violations.push({ ruleId: RULE, path: file.rel, ...kit.at(file.rel, file.sourceFile, node), message, ...extra });
   const plain: Plain = (rel, message, extra = {}) => violations.push({ ruleId: RULE, path: rel, line: 1, column: 1, message, ...extra });

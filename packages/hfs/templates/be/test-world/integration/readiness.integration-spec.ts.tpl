@@ -3,7 +3,7 @@ import { httpSecurityOf } from "../../world/test-apps.options"
 import { useTestWorld } from "../../world/use-test-world"
 
 /**
- * readiness: the required-dependency probe over the real primary database of the run, no HTTP door of ours. It answers ready
+ * readiness: the required-dependency probe over the real `core` database of the run, no HTTP door of ours. It answers ready
  * while the database commits a transaction, refuses while the database is cut and answers ready again once it is back.
  */
 describe("readiness: the required database (integration)", () => {
@@ -13,7 +13,7 @@ describe("readiness: the required database (integration)", () => {
 
     const readiness = (): ReadinessService => world.resolve(ReadinessService)
 
-    it("reports ready while the real primary database commits a transaction", async () => {
+    it("reports ready while the real `core` database commits a transaction", async () => {
         await expect(readiness().probeRequired()).resolves.toEqual({ ok: true })
     })
 

@@ -2,7 +2,7 @@ import { Test } from "@nestjs/testing"
 import { mock } from "@starci/jest-preset"
 import { DatabaseErrorCode } from "./errors/database.error"
 import { dbPushCommand, type MigrationCommand, MigrationRunnerService } from "./migration-runner.service"
-import { MIGRATION_COMMAND } from "./primary.decorators"
+import { MIGRATION_COMMAND } from "./database.decorators"
 
 /** Real node processes the runner starts exactly as it starts the managed wrapper. */
 const SUCCEEDS = mock<MigrationCommand>({ command: process.execPath, args: ["-e", "process.exit(0)"] })

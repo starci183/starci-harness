@@ -14,12 +14,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { TEMPLATES_DIR } from '../sync/index.mjs';
 import { ScaffoldError, camelOf, pascalOf } from './service.mjs';
+import { LEDGER_SCHEMA, databasesOf } from '../runtime/scripts/hfs/databases.mjs';
 
-/** A connection of the be side of a full declaration. */
+/** A database of a full declaration (hfs.json `databases`): its name, its environment prefix and the be apps that connect to it. */
 interface WorldConnection {
   readonly name: string;
-  readonly envPrefix: string;
-  readonly owner?: string;
+  readonly prefix: string;
+  readonly schema: string;
+  readonly apps: readonly string[];
 }
 
 /** An app of the be side. */
@@ -30,7 +32,9 @@ interface WorldBeApp {
 
 /** The part of a resolved full declaration the test world reads. */
 export interface WorldDeclaration {
-  readonly sides: { readonly be: { readonly apps: readonly WorldBeApp[]; readonly connections?: readonly WorldConnection[] } };
+  readonly sides: { readonly be: { readonly apps: readonly WorldBeApp[] } };
+  /** hfs.json `databases`, read through databasesOf. */
+  readonly databases?: unknown;
 }
 
 /** The apps to boot and the connections to migrate. */
@@ -69,9 +73,9 @@ const migrationsConst = (connection: WorldConnection) => `${constantOf(connectio
 /** The api apps and connections of a full declaration, refused when the world has nothing to boot or migrate. */
 function worldShape(app: WorldDeclaration): WorldShape {
   const apis = app.sides.be.apps.filter((entry) => entry.kind === 'api');
-  const connections = app.sides.be.connections ?? [];
+  const connections: readonly WorldConnection[] = databasesOf(app);
   if (!apis.length) throw new ScaffoldError('HFS_SCAFFOLD_TEST_WORLD', 'the test world boots the api apps of hfs.json, and it declares none');
-  if (!connections.length) throw new ScaffoldError('HFS_SCAFFOLD_TEST_WORLD', 'the test world migrates the connections of hfs.json, and it declares none');
+  if (!connections.length) throw new ScaffoldError('HFS_SCAFFOLD_TEST_WORLD', 'the test world migrates the databases of hfs.json, and it declares none');
   if (!app.sides.be.apps.some((entry) => entry.kind === 'cli' && entry.name === 'cli')) throw new ScaffoldError('HFS_SCAFFOLD_TEST_WORLD', 'the test world migrates through the cli app (be/apps/cli), and hfs.json declares none');
   return { apis, connections };
 }
@@ -100,7 +104,7 @@ function worldOptions({ apis, connections }: WorldShape): string {
     ]).join('\n'),
     appsUnion: union(apis.map((api) => api.name)),
     connectionsUnion: union(connections.map((connection) => connection.name)),
-    environmentConnections: connections.map((connection) => `        ${connection.envPrefix}_URL: w.db${access(connection.name)}.url,`).join('\n'),
+    environmentConnections: connections.flatMap((connection) => [`        ${connection.prefix}_DB_URL: w.db${access(connection.name)}.url,`, `        ${connection.prefix}_DB_SCHEMA: ${JSON.stringify(connection.schema)},`]).join('\n'),
     appOptions,
   });
 }
@@ -109,15 +113,15 @@ function migrationsFixture({ connections }: Pick<WorldShape, 'connections'>): st
   return fill('fixtures/migrations.sql.ts.tpl', {
     migrationQueries: connections.map((connection) => [
       '',
-      `/** The migrations the run applied to the ${connection.name} connection ($none), oldest first: the ledger the cli migrate step writes. */`,
-      `export const ${migrationsConst(connection)} = sql\`SELECT name FROM ${connection.name}_migrations ORDER BY id LIMIT 500\``,
+      `/** The migrations the run applied to the ${connection.name} database ($none), oldest first: the ledger the cli migrate step writes. */`,
+      `export const ${migrationsConst(connection)} = sql\`SELECT name FROM ${LEDGER_SCHEMA}.${JSON.stringify(connection.name)} ORDER BY version LIMIT 500\``,
       '',
     ].join('\n')).join(''),
   });
 }
 
 /** The connection an api app's e2e reads back: the one it owns, else the first declared. */
-const connectionOf = (api: WorldBeApp, connections: readonly WorldConnection[]): WorldConnection => connections.find((connection) => connection.owner === api.name) ?? connections[0]!; // worldShape refuses an empty list
+const connectionOf = (api: WorldBeApp, connections: readonly WorldConnection[]): WorldConnection => connections.find((connection) => connection.apps.includes(api.name)) ?? connections[0]!; // worldShape refuses an empty list
 
 function e2eSpec(api: WorldBeApp, connections: readonly WorldConnection[]): string {
   const connection = connectionOf(api, connections);

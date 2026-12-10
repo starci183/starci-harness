@@ -23,15 +23,15 @@ const managedScripts = (repo: ResolvedApp, source: AppSourceFacts): Record<strin
 
 const CLI_OPTIONS = `import type { DatabaseConnectionOptions } from "@modules/platform/database"
 
-/** Everything the cli needs: the least-privilege PostgreSQL connection. */
+/** Everything the cli needs: the least-privilege PostgreSQL connections. */
 export interface CliAppOptions {
-    /** The connections the built-in migrate and seed groups operate on. */
+    /** The connections the built-in migrate and seed groups operate on, one per declared database. */
     readonly connections: ReadonlyArray<DatabaseConnectionOptions>
 }
 
 /** Uses the parsed connection without adding entities or TypeORM migrations. */
-export const createCliAppOptions = (primary: DatabaseConnectionOptions): CliAppOptions => ({
-    connections: [primary],
+export const createCliAppOptions = (connection: DatabaseConnectionOptions): CliAppOptions => ({
+    connections: [connection],
 })
 `;
 
@@ -143,10 +143,10 @@ function enableLiteCliDatabase(root: string): void {
   }
   if (!text.includes('import { SEED_ROOT_DEFAULT, SeedRunnerService } from "./seed-runner.service"')) {
     // The import of the entity-manager token, with or without the probe token beside it: it gains the runners' two tokens.
-    const anchor = /^import \{([^}]*\bPRIMARY_ENTITY_MANAGER\b[^}]*)\} from "\.\/primary\.decorators"$/m.exec(text);
+    const anchor = /^import \{([^}]*\bentityManagerToken\b[^}]*)\} from "\.\/database\.decorators"$/m.exec(text);
     if (!anchor) throw new ScaffoldError("HFS_ADD_CLI_DATABASE", `${relative} has an unknown import shape`);
     const names = [...new Set([...anchor[1]!.split(",").map((name) => name.trim()).filter(Boolean), "MIGRATION_COMMAND", "SEED_ROOT"])].sort(byCodeUnit);
-    text = text.replace(anchor[0], `import { ${names.join(", ")} } from "./primary.decorators"\nimport { SEED_ROOT_DEFAULT, SeedRunnerService } from "./seed-runner.service"`);
+    text = text.replace(anchor[0], `import { ${names.join(", ")} } from "./database.decorators"\nimport { SEED_ROOT_DEFAULT, SeedRunnerService } from "./seed-runner.service"`);
   }
   // The runners and the two values they are injected with: the managed migration wrapper and the app root the seed levels are read under.
   const runners = (indent: string) => [
@@ -204,7 +204,7 @@ export const InjectSeedRoot = (): TypedParameterDecorator<string> => injector<st
 `;
 
 function enableRunnerTokens(root: string): void {
-  const relative = "be/src/modules/platform/database/primary.decorators.ts";
+  const relative = "be/src/modules/platform/database/database.decorators.ts";
   const file = path.join(root, ...relative.split("/"));
   if (!fs.existsSync(file)) throw new ScaffoldError("HFS_ADD_CLI_DATABASE", `add cli needs the scaffolded ${relative}`);
   let text = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");

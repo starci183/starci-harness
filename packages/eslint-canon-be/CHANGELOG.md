@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.8 - 2026-12-10
+
+- Changed (h-multi-db, owner 2026-12-10, strict, no legacy): databases are named, none is `primary`. `must-inject-entity-manager` accepts only `InjectEntityManagerOf("<name>")` with the name a string literal that a declared database spells (it replaces `Inject<Conn>EntityManager`); `one-connection-per-database` now holds one injector, `InjectEntityManagerOf` of `platform/database/database.decorators.ts` (raw `InjectEntityManager`, `InjectDataSource` and `getEntityManagerToken` live there, in the cli and in the test database fixture), and `database.config.ts` reads only keys of a declared database prefix (`<NAME>_DB_URL` and its siblings, literal or `${prefix}_<NAME>`); `injector-shape` lets `InjectEntityManagerOf(name)` of the database capability take its one name parameter; `no-string-token` no longer asks for a `<conn>.connection.ts` constant (the `connection` message is gone). The entity registry is `<NAME>_ENTITIES` per database (`CORE_ENTITIES`); fixtures and specs use `core` and `database.decorators.ts`.
+
 ## 3.28.7 - 2026-11-27
 
 - Released (train 2026-11-27): the `no-domain-error-logged` and `catch-must-account` `loggedAndThrown` rules of h-logging-enforce, listed under 3.28.6, landed after 3.28.6 was published (npm's 3.28.6 is commit 3627d3358 and lacks them); this version carries them.

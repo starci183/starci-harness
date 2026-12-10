@@ -39,14 +39,14 @@ const SCHEMA_FILES = {
     [`${OWNER}/persistence/connection.ts`]: "import { RecordEntity } from './entities/record.entity';\nimport { CreateRecords1789800000000 } from './migrations/1789800000000-create-records';\nexport const billingEntities = [RecordEntity];\nexport const billingMigrations = [CreateRecords1789800000000];\n",
     [`${OWNER}/persistence/entities/record.entity.ts`]: ENTITY,
     [`${OWNER}/persistence/migrations/1789800000000-create-records.ts`]: MIGRATION,
-    [APP]: registration("primary"),
+    [APP]: registration("core"),
     "apps/cli/src/main.ts": "void 0;\n",
-    "apps/cli/src/app.module.ts": registration("primary"),
+    "apps/cli/src/app.module.ts": registration("core"),
 }
 const schemaRepo = (t: TestContext, edition: "full" | "lite", files: Readonly<Record<string, string>> = {}) => repo(t, {
     edition,
     apps: [{ name: "core", kind: "api" }, { name: "cli", kind: "cli" }],
-    declaration: { connections: [{ name: "primary", envPrefix: "PRIMARY", owner: "core", isolation: "database" }] },
+    declaration: { connections: [{ name: "core", envPrefix: "CORE", owner: "core", isolation: "database" }] },
     files: { ...SCHEMA_FILES, ...files },
 })
 
@@ -93,7 +93,7 @@ for (const edition of ['lite'] as const) {
 
     test(`R35 accepts owned schema and rejects misplaced entities and undeclared connections in ${edition}`, (t) => {
         const misplaced = "src/features/api/checkout/application/record.entity.ts"
-        // lite has no be migration: its owned shape is the entity list that PRIMARY_ENTITIES names (BE-PERSISTENCE-3)
+        // lite has no be migration: its owned shape is the entity list that CORE_ENTITIES names (BE-PERSISTENCE-3)
         const correct = (edition as string) === "full" ? schemaRepo(t, edition, { [misplaced]: ENTITY }) : liteRepo(t, LITE_NAMED, { [misplaced]: ENTITY })
         const unknown = schemaRepo(t, edition, { [APP]: registration("journal"), "apps/cli/src/app.module.ts": registration("journal") })
         correct.tester.run("schema-owner", ruleNamed(rules, "schema-owner"), {
@@ -113,7 +113,7 @@ for (const edition of ['lite'] as const) {
     })
 }
 
-/** The lite shape (BE-PERSISTENCE-3): entities and their list, no be migration, PRIMARY_ENTITIES the one registered list. */
+/** The lite shape (BE-PERSISTENCE-3): entities and their list, no be migration, CORE_ENTITIES the one registered list. */
 const LITE_SCHEMA_FILES = {
     "src/modules/platform/database/index.ts": "export { DatabaseModule } from './database.module';\n",
     "src/modules/platform/database/database.module.ts": "import { Module } from '@nestjs/common';\n@Module({})\nexport class DatabaseModule { static register(options: { entities: readonly unknown[] }) { return { module: DatabaseModule, ...options } } }\n",
@@ -124,23 +124,23 @@ const LITE_SCHEMA_FILES = {
     "apps/cli/src/main.ts": "void 0;\n",
 }
 const LITE_LIST = "src/modules/platform/database/entities.ts"
-const LITE_NAMED = "import { billingEntities } from '../../domain/billing';\nexport const PRIMARY_ENTITIES = [...billingEntities];\n"
+const LITE_NAMED = "import { billingEntities } from '../../domain/billing';\nexport const CORE_ENTITIES = [...billingEntities];\n"
 const liteRepo = (t: TestContext, list: string, files: Readonly<Record<string, string>> = {}) => repo(t, {
     edition: "lite",
     apps: [{ name: "core", kind: "api" }, { name: "cli", kind: "cli" }],
-    declaration: { connections: [{ name: "primary", envPrefix: "PRIMARY", owner: "core", isolation: "database" }] },
+    declaration: { connections: [{ name: "core", envPrefix: "CORE", owner: "core", isolation: "database" }] },
     files: { ...LITE_SCHEMA_FILES, [LITE_LIST]: list, ...files },
 })
 
-test("R35: a capability's entity list is persistence/entities/index.ts and PRIMARY_ENTITIES names it", (t) => {
+test("R35: a capability's entity list is persistence/entities/index.ts and CORE_ENTITIES names it", (t) => {
     const named = liteRepo(t, LITE_NAMED)
-    const missing = liteRepo(t, "export const PRIMARY_ENTITIES = [];\n")
+    const missing = liteRepo(t, "export const CORE_ENTITIES = [];\n")
     named.tester.run("schema-owner", ruleNamed(rules, "schema-owner"), {
         valid: [source(named, LITE_LIST), source(named, `${OWNER}/index.ts`), source(named, `${OWNER}/persistence/entities/index.ts`), source(named, `${OWNER}/persistence/entities/record.entity.ts`)],
         invalid: [],
     })
     missing.tester.run("schema-owner", ruleNamed(rules, "schema-owner"), {
         valid: [source(missing, `${OWNER}/persistence/entities/index.ts`)],
-        invalid: [invalid(missing, LITE_LIST, 1, /BE_SCHEMA_OWNER.*does not name billingEntities in PRIMARY_ENTITIES/)],
+        invalid: [invalid(missing, LITE_LIST, 1, /BE_SCHEMA_OWNER.*does not name billingEntities in/)],
     })
 })

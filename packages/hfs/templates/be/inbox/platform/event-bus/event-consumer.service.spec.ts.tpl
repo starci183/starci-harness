@@ -1,6 +1,6 @@
 import { Test } from "@nestjs/testing"
 import { mockEntityManager } from "@starci/jest-preset"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { entityManagerToken } from "@modules/platform/database"
 import { LOGGER } from "@modules/platform/logging"
 import { BaseEvent } from "./event-bus.contracts"
 import type { EventDelivery, ParsedEvent } from "./event-bus.contracts"
@@ -57,11 +57,11 @@ class RecordingConsumer implements EventConsumer<ReceiptRecordedEvent> {
 describe("EventConsumerService", () => {
     const logger = { info: jest.fn(), warn: jest.fn(), error: jest.fn() }
 
-    const build = async (primary: ReturnType<typeof mockEntityManager>) => {
+    const build = async (core: ReturnType<typeof mockEntityManager>) => {
         const module = await Test.createTestingModule({
             providers: [
                 EventConsumerService,
-                { provide: PRIMARY_ENTITY_MANAGER, useValue: primary },
+                { provide: entityManagerToken("core"), useValue: core },
                 { provide: MODULE_OPTIONS_TOKEN, useValue: {} },
                 { provide: LOGGER, useValue: logger },
             ],
@@ -70,13 +70,13 @@ describe("EventConsumerService", () => {
     }
 
     it("delivers a committed event once to the consumer with its inbox claim keys and archives it", async () => {
-        const primary = mockEntityManager({
+        const core = mockEntityManager({
             query: [
                 [READ, [{ msg_id: "1", read_ct: 1, message: envelope }]],
                 [ARCHIVE, [{ event_bus_archive: true }]],
             ],
         })
-        const subject = await build(primary)
+        const subject = await build(core)
         const consumer = new RecordingConsumer()
 
         await expect(subject.drain({ queue: QUEUE, consumer, maxDeliveries: 5 })).resolves.toBe(1)
@@ -84,19 +84,19 @@ describe("EventConsumerService", () => {
         expect(consumer.deliveries).toEqual([
             { correlationId: "request-1", eventId: "event-1", consumer: QUEUE, dedupeKey: "receipt-1", event: expect.any(ReceiptRecordedEvent), attempt: 1 },
         ])
-        expect(primary.query).toHaveBeenCalledWith(READ, [QUEUE, 30, 10])
-        expect(primary.query).toHaveBeenCalledWith(ARCHIVE, [QUEUE, "1"])
+        expect(core.query).toHaveBeenCalledWith(READ, [QUEUE, 30, 10])
+        expect(core.query).toHaveBeenCalledWith(ARCHIVE, [QUEUE, "1"])
     })
 
     it("leaves a delivery that failed transiently to reappear after its visibility timeout", async () => {
-        const primary = mockEntityManager({ query: [READ, [{ msg_id: "1", read_ct: 2, message: envelope }]] })
-        const subject = await build(primary)
+        const core = mockEntityManager({ query: [READ, [{ msg_id: "1", read_ct: 2, message: envelope }]] })
+        const subject = await build(core)
         const consumer = new RecordingConsumer()
         consumer.failure = Object.assign(new Error("consumer down"), { code: "ECONNRESET" })
 
         await subject.drain({ queue: QUEUE, consumer, maxDeliveries: 5 })
 
-        expect(primary.query).toHaveBeenCalledTimes(1)
+        expect(core.query).toHaveBeenCalledTimes(1)
         expect(logger.error).toHaveBeenCalled()
     })
 
@@ -105,14 +105,14 @@ describe("EventConsumerService", () => {
         ["input", Object.assign(new Error("bad row"), { failureClass: "input" })],
     ])("parks at once, under its class, a delivery whose failure a retry cannot fix: %s", async (failureClass, failure) => {
         const row = { msg_id: "1", read_ct: 1, message: envelope }
-        const primary = mockEntityManager({ query: [[READ, [row]], [BURY, [{ event_bus_bury: true }]]] })
-        const subject = await build(primary)
+        const core = mockEntityManager({ query: [[READ, [row]], [BURY, [{ event_bus_bury: true }]]] })
+        const subject = await build(core)
         const consumer = new RecordingConsumer()
         consumer.failure = failure
 
         await subject.drain({ queue: QUEUE, consumer, maxDeliveries: 5 })
 
-        expect(primary.query).toHaveBeenCalledWith(BURY, [QUEUE, "1", 1, JSON.stringify(envelope), failureClass])
+        expect(core.query).toHaveBeenCalledWith(BURY, [QUEUE, "1", 1, JSON.stringify(envelope), failureClass])
     })
 
     it.each([
@@ -121,35 +121,35 @@ describe("EventConsumerService", () => {
         ["malformed", { msg_id: "1", read_ct: 1, message: { ...envelope, payload: { dedupeKey: " ", receiptId: "receipt-1" } } }],
         ["malformed", { msg_id: "1", read_ct: 1, message: { ...envelope, metadata: { correlationId: "unsafe\nid" } } }],
     ])("moves a delivery to the consumer's dead-letter queue: %s", async (reason, row) => {
-        const primary = mockEntityManager({ query: [[READ, [row]], [BURY, [{ event_bus_bury: true }]]] })
-        const subject = await build(primary)
+        const core = mockEntityManager({ query: [[READ, [row]], [BURY, [{ event_bus_bury: true }]]] })
+        const subject = await build(core)
         const consumer = new RecordingConsumer()
 
         await subject.drain({ queue: QUEUE, consumer, maxDeliveries: 3 })
 
         expect(consumer.deliveries).toEqual([])
-        expect(primary.query).toHaveBeenCalledWith(BURY, [QUEUE, "1", row.read_ct, JSON.stringify(row.message), reason])
+        expect(core.query).toHaveBeenCalledWith(BURY, [QUEUE, "1", row.read_ct, JSON.stringify(row.message), reason])
     })
 
     it("takes the default delivery budget of a subscription that names none", async () => {
-        const primary = mockEntityManager({ query: [[READ, [{ msg_id: "1", read_ct: 6, message: envelope }]], [BURY, [{ event_bus_bury: true }]]] })
-        const subject = await build(primary)
+        const core = mockEntityManager({ query: [[READ, [{ msg_id: "1", read_ct: 6, message: envelope }]], [BURY, [{ event_bus_bury: true }]]] })
+        const subject = await build(core)
         const consumer = new RecordingConsumer()
         subject.subscribe(QUEUE, consumer)
 
         await subject.drain({ queue: QUEUE, consumer, maxDeliveries: 5 })
 
-        expect(primary.query).toHaveBeenCalledWith(BURY, [QUEUE, "1", 6, JSON.stringify(envelope), "max-deliveries"])
+        expect(core.query).toHaveBeenCalledWith(BURY, [QUEUE, "1", 6, JSON.stringify(envelope), "max-deliveries"])
     })
 
     it("delivers a redelivery again, leaving its dedupe to the consumer's inbox claim", async () => {
-        const primary = mockEntityManager({
+        const core = mockEntityManager({
             query: [
                 [READ, [{ msg_id: "1", read_ct: 2, message: envelope }]],
                 [ARCHIVE, [{ event_bus_archive: true }]],
             ],
         })
-        const subject = await build(primary)
+        const subject = await build(core)
         const consumer = new RecordingConsumer()
 
         await subject.drain({ queue: QUEUE, consumer, maxDeliveries: 5 })

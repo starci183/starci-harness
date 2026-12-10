@@ -19,6 +19,7 @@ import { explainPath } from '../runtime/scripts/hfs/check.mjs';
 import { loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import type { SlotManifest } from '../runtime/scripts/hfs/manifest-shape.mjs';
 import { byCodeUnit } from '../report/order.mjs';
+import { databasePrefix } from '../runtime/scripts/hfs/databases.mjs';
 
 export class ScaffoldError extends Error {
   readonly code: string;
@@ -31,6 +32,9 @@ export class ScaffoldError extends Error {
 }
 
 const KIT = '@starci/jest-preset';
+/** The database decorator of platform/database, which takes the database name, and the token function exported beside it. */
+const ENTITY_MANAGER_DECORATOR = 'InjectEntityManagerOf';
+const ENTITY_MANAGER_TOKEN = 'entityManagerToken';
 const CLOCK_START = '2026-01-01T00:00:00.000Z';
 const PRINT_WIDTH = 120;
 const INDENT = '    ';
@@ -40,7 +44,7 @@ const INDENT = '    ';
 const words = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').split(/[\s_-]+/).filter(Boolean);
 /** `member-profile` -> `MemberProfile`. */
 export const pascalOf = (name: string): string => words(name).map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join('');
-/** `InjectPrimaryEntityManager` -> `PRIMARY_ENTITY_MANAGER`. */
+/** `InjectClock` -> `CLOCK`. */
 const tokenNameOf = (decorator: string) => words(decorator.replace(/^Inject/, '')).map(word => word.toUpperCase()).join('_');
 export const camelOf = (name: string): string => { const pascal = pascalOf(name); return pascal.charAt(0).toLowerCase() + pascal.slice(1); };
 
@@ -60,9 +64,13 @@ interface TypeInfo {
   readonly imports: ReadonlyArray<{ readonly name: string; readonly module: string }>;
 }
 
-/** A constructor dependency: an `@Inject*()` token, or a class-typed parameter. */
+/**
+ * A constructor dependency: an `@Inject*()` token, or a class-typed parameter. `token` is the name the doubles table matches; `tokenImport` is the
+ * exported value a spec imports and `provide` the expression it provides the double under (both are `token` but for the database decorator:
+ * `@InjectEntityManagerOf("core")` is provided under `entityManagerToken("core")`).
+ */
 type ServiceDependency =
-  | { readonly kind: 'token'; readonly name: string; readonly decorator: string; readonly token: string; readonly module: string; readonly type: TypeInfo }
+  | { readonly kind: 'token'; readonly name: string; readonly decorator: string; readonly token: string; readonly tokenImport: string; readonly provide: string; readonly module: string; readonly type: TypeInfo }
   | { readonly kind: 'class'; readonly name: string; readonly className: string; readonly module: string };
 
 /** The shape of a service class: its name, constructor dependencies and public methods. */
@@ -104,12 +112,20 @@ function readServiceShape({ ts, fileName, text }: { ts: typeof TypeScript, fileN
       if (callee === 'Inject') {
         const argument = decorator.arguments[0];
         if (!argument || !ts.isIdentifier(argument) || !imported.has(argument.text)) throw new ScaffoldError('HFS_NEW_TOKEN_UNKNOWN', `${fileName}: @Inject(...) of ${name} must name a token imported from a module`);
-        dependencies.push({ kind: 'token', name, decorator: 'Inject', token: argument.text, module: imported.get(argument.text)!.module, type: typeOf(parameter.type) });
+        dependencies.push({ kind: 'token', name, decorator: 'Inject', token: argument.text, tokenImport: argument.text, provide: argument.text, module: imported.get(argument.text)!.module, type: typeOf(parameter.type) });
+        continue;
+      }
+      if (callee === ENTITY_MANAGER_DECORATOR) {
+        // The token of a named database: `InjectEntityManagerOf("core")` is provided under `entityManagerToken("core")`, exported beside the decorator.
+        const argument = decorator.arguments[0];
+        if (!imported.has(callee)) throw new ScaffoldError('HFS_NEW_TOKEN_UNKNOWN', `${fileName}: ${callee} is not imported, so the module that exports its token is unknown`);
+        if (!argument || !ts.isStringLiteralLike(argument)) throw new ScaffoldError('HFS_NEW_TOKEN_UNKNOWN', `${fileName}: ${callee} of ${name} must name its database as a string literal, ${callee}("core")`);
+        dependencies.push({ kind: 'token', name, decorator: callee, token: `${databasePrefix(argument.text)}_ENTITY_MANAGER`, tokenImport: ENTITY_MANAGER_TOKEN, provide: `${ENTITY_MANAGER_TOKEN}("${argument.text}")`, module: imported.get(callee)!.module, type: typeOf(parameter.type) });
         continue;
       }
       if (callee.startsWith('Inject')) {
         if (!imported.has(callee)) throw new ScaffoldError('HFS_NEW_TOKEN_UNKNOWN', `${fileName}: ${callee} is not imported, so the module that exports its token is unknown`);
-        dependencies.push({ kind: 'token', name, decorator: callee, token: tokenNameOf(callee), module: imported.get(callee)!.module, type: typeOf(parameter.type) });
+        dependencies.push({ kind: 'token', name, decorator: callee, token: tokenNameOf(callee), tokenImport: tokenNameOf(callee), provide: tokenNameOf(callee), module: imported.get(callee)!.module, type: typeOf(parameter.type) });
         continue;
       }
     }
@@ -205,13 +221,13 @@ function specSkeleton({ shape, serviceFile, manifest = loadSlotManifest() }: { s
     const made = emit(dependency);
     for (const name of made.uses ?? []) kit.add(name);
     if (made.clock) { needsClock = true; kit.add('FakeClock'); }
-    addImport(imports, dependency.module, dependency.token);
+    addImport(imports, dependency.module, dependency.tokenImport);
     for (const type of dependency.type.imports) if (made.uses?.includes('mock')) addImport(typeImports, type.module, type.name);
-    if (entry.double === 'FakeClock') { providers.push({ provide: dependency.token, variable: 'clock' }); continue; }
+    if (entry.double === 'FakeClock') { providers.push({ provide: dependency.provide, variable: 'clock' }); continue; }
     const variable = uniqueName(camelOf(dependency.name), taken);
     variables.push({ variable, code: made.code, note: made.note });
     if (made.note) notes.push(made.note);
-    providers.push({ provide: dependency.token, variable });
+    providers.push({ provide: dependency.provide, variable });
   }
   if (shape.dependencies.some(dependency => dependency.kind === 'token' && doubleOf(table, dependency.token).double === 'FakeClock')) needsClock = true;
 
@@ -281,16 +297,18 @@ function uniqueName(name: string, taken: Set<string>): string {
  */
 /** A parsed `--inject` entry: a token dependency or a class dependency. */
 type InjectSpec =
-  | { readonly kind: 'token'; readonly decorator: string; readonly module: string; readonly type: string; readonly parameter: string }
+  | { readonly kind: 'token'; readonly decorator: string; readonly args: string; readonly module: string; readonly type: string; readonly parameter: string }
   | { readonly kind: 'class'; readonly className: string; readonly module: string; readonly parameter: string };
 
 function parseInject(entry: string): InjectSpec {
-  const match = /^([A-Za-z][A-Za-z0-9]*)=([^:\s]+)(?::([A-Za-z][A-Za-z0-9<>, ]*))?$/.exec(entry);
-  if (!match) throw new ScaffoldError('HFS_NEW_INJECT_INVALID', `--inject ${entry}: expected InjectName=<module>:<Type> or ClassName=<module>`);
-  const [, name = '', module = '', type] = match; // the pattern always captures the first two groups
+  const match = /^([A-Za-z][A-Za-z0-9]*)(?:\("([a-z][a-z0-9-]*)"\))?=([^:\s]+)(?::([A-Za-z][A-Za-z0-9<>, ]*))?$/.exec(entry);
+  if (!match) throw new ScaffoldError('HFS_NEW_INJECT_INVALID', `--inject ${entry}: expected InjectName=<module>:<Type>, InjectEntityManagerOf("<database>")=<module>:EntityManager or ClassName=<module>`);
+  const [, name = '', database, module = '', type] = match; // the pattern always captures the first and third groups
+  if (database !== undefined && name !== ENTITY_MANAGER_DECORATOR) throw new ScaffoldError('HFS_NEW_INJECT_INVALID', `--inject ${entry}: only ${ENTITY_MANAGER_DECORATOR} takes an argument, the name of its database`);
+  if (name === ENTITY_MANAGER_DECORATOR && database === undefined) throw new ScaffoldError('HFS_NEW_INJECT_INVALID', `--inject ${entry}: ${ENTITY_MANAGER_DECORATOR} names its database: ${ENTITY_MANAGER_DECORATOR}("core")=<module>:EntityManager`);
   if (name.startsWith('Inject')) {
     if (!type) throw new ScaffoldError('HFS_NEW_INJECT_INVALID', `--inject ${entry}: a token dependency names its type after a colon (InjectCache=<module>:Cache)`);
-    return { kind: 'token', decorator: name, module, type, parameter: camelOf(type.replace(/<.*$/, '')) };
+    return { kind: 'token', decorator: name, args: database === undefined ? '' : `"${database}"`, module, type, parameter: camelOf(type.replace(/<.*$/, '')) };
   }
   if (type) throw new ScaffoldError('HFS_NEW_INJECT_INVALID', `--inject ${entry}: a class dependency takes no type`);
   return { kind: 'class', className: name, module, parameter: camelOf(name) };
@@ -315,7 +333,7 @@ function serviceSource({ name, dependencies = [] }: { name: string, dependencies
   if (dependencies.length === 0) lines.push(`export class ${className} {}`);
   else {
     lines.push(`export class ${className} {`, `${INDENT}constructor(`);
-    for (const dependency of dependencies) lines.push(dependency.kind === 'token' ? `${INDENT}${INDENT}@${dependency.decorator}() private readonly ${dependency.parameter}: ${dependency.type},` : `${INDENT}${INDENT}private readonly ${dependency.parameter}: ${dependency.className},`);
+    for (const dependency of dependencies) lines.push(dependency.kind === 'token' ? `${INDENT}${INDENT}@${dependency.decorator}(${dependency.args}) private readonly ${dependency.parameter}: ${dependency.type},` : `${INDENT}${INDENT}private readonly ${dependency.parameter}: ${dependency.className},`);
     lines.push(`${INDENT}) {}`, '}');
   }
   return `${lines.join('\n')}\n`;

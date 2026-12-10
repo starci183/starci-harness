@@ -17,8 +17,8 @@ const declaration = { hfs: manifest.major, kind: 'app', project: 'demo', sides: 
 
 const TRACKED = ['charts/nivo-os/Chart.yaml', 'charts/nivo-os/values.yaml', 'charts/nivo-os/templates/api.yaml', 'deploy/k3s/nivo-install.sh', 'terraform/nivo/main.tf', 'terraform/customer/vm-k3s/main.tf', 'terraform/customer/vm-k3s/variables.tf'];
 const STACKS = 'components:\n  api:\n    image: "nivo/api:v1@sha256:abc"\n  db:\n    image: nivo/db:v1\nenvironments:\n  production:\n    deploy:\n      environment:\n        PORT: 3000\n';
-const KEYS = '| Key | Consumer |\n| `PRIMARY_DB_URL` | API; reads `PRIMARY_DB_URL_FILE` |\n';
-const RENDERED = 'apiVersion: apps/v1\nkind: Deployment\nspec:\n  template:\n    spec:\n      containers:\n        - name: api\n          image: registry.nivo.vn/nivo/api:1.0.0\n          env:\n            - name: PORT\n              value: "3000"\n            - name: PRIMARY_DB_URL_FILE\n              value: /run/x\n---\napiVersion: v1\nkind: Service\n';
+const KEYS = '| Key | Consumer |\n| `CORE_DB_URL` | API; reads `CORE_DB_URL_FILE` |\n';
+const RENDERED = 'apiVersion: apps/v1\nkind: Deployment\nspec:\n  template:\n    spec:\n      containers:\n        - name: api\n          image: registry.nivo.vn/nivo/api:1.0.0\n          env:\n            - name: PORT\n              value: "3000"\n            - name: CORE_DB_URL_FILE\n              value: /run/x\n---\napiVersion: v1\nkind: Service\n';
 
 /** An app root holding the stack declarations the drift reads. */
 function appRoot(t: TestContext): string {
@@ -110,7 +110,7 @@ test('a tool that exits non-zero is HFS_DIST_CHECK_FAILED with its exit and last
 
 test('the drift: env var names and images of a rendered chart must be declared by application-stacks.yaml and KEYS.md', () => {
   assert.deepEqual(imageName('registry.nivo.vn/nivo/api:1.0.0@sha256:abc'), 'api');
-  assert.deepEqual([...renderedUse(RENDERED).env].sort(), ['PORT', 'PRIMARY_DB_URL_FILE']);
+  assert.deepEqual([...renderedUse(RENDERED).env].sort(), ['CORE_DB_URL_FILE', 'PORT']);
   assert.deepEqual(driftOf({ chart: 'charts/nivo-os', rendered: RENDERED, stacks: STACKS, keys: KEYS }), [], 'a declared name, the _FILE form of a declared name and a declared image');
   const drifted = RENDERED.replace('PORT', 'LISTEN_PORT').replace('nivo/api', 'nivo/proxy');
   const findings = driftOf({ chart: 'charts/nivo-os', rendered: drifted, stacks: STACKS, keys: KEYS });
