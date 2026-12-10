@@ -128,7 +128,7 @@ const matching = (overrides: Partial<Observed> = {}): Observed => {
     return { ...base, firewall: { ...base.firewall, rules: firewallRules(config(), base.bridges) } }
 }
 
-test("the fixture parses: one platform per addon, each addon's kind read from its fields", () => {
+void test("the fixture parses: one platform per addon, each addon's kind read from its fields", () => {
     const parsed = config()
     assert.equal(parsed.host, "box-1")
     assert.equal(parsed.memoryFloor, "15g")
@@ -142,13 +142,15 @@ test("the fixture parses: one platform per addon, each addon's kind read from it
         web: "apps@k3s",
         vms: "machines@vm",
     })
+    const monitor = parsed.addons.find((addon) => addon.name === "monitor")
+    assert.ok(monitor, "the fixture declares the monitor addon")
     assert.deepEqual(
-        exposedHosts(parsed.addons.find((addon) => addon.name === "monitor") ?? parsed.addons[0]!).map((entry) => `${entry.host}:${entry.auth}`),
+        exposedHosts(monitor).map((entry) => `${entry.host}:${entry.auth}`),
         ["prometheus.monitor.example.org:basic", "grafana.monitor.example.org:app"],
     )
 })
 
-test("every broken shape is refused with its typed code", () => {
+void test("every broken shape is refused with its typed code", () => {
     refusedWith(broken("  registry:\n    on: swarm\n", "  registry:\n"), "HOST_ADDON_PLATFORM_MISSING")
     refusedWith(broken("  registry:\n    on: swarm\n", "  registry:\n    on: [swarm, docker-build]\n"), "HOST_ADDON_PLATFORM_MULTIPLE")
     refusedWith(broken("  registry:\n    on: swarm\n", "  registry:\n    on: elsewhere\n"), "HOST_ADDON_PLATFORM_UNKNOWN")
@@ -168,7 +170,7 @@ test("every broken shape is refused with its typed code", () => {
     refusedWith("host: [", "HOST_CONFIG_UNREADABLE")
 })
 
-test("the probe output parses into services, VMs, daemons, the cluster and the memory", () => {
+void test("the probe output parses into services, VMs, daemons, the cluster and the memory", () => {
     const out = [
         "@@login",
         "deploy",
@@ -214,19 +216,19 @@ test("the probe output parses into services, VMs, daemons, the cluster and the m
     assert.deepEqual(seen.memory, { totalMib: 128_000, availableMib: 70_000 })
     const gateway = seen.services[0]
     assert.equal(gateway?.name, "control-edge_gateway")
-    assert.equal(gateway?.stack, "control-edge")
-    assert.deepEqual(gateway?.networks, ["edge"])
-    assert.deepEqual(gateway?.limits, { cpus: 0.5, memoryMib: 64 })
+    assert.equal(gateway.stack, "control-edge")
+    assert.deepEqual(gateway.networks, ["edge"])
+    assert.deepEqual(gateway.limits, { cpus: 0.5, memoryMib: 64 })
     assert.deepEqual(seen.vms[0], { name: "control-vm", cpus: 4, memoryMib: 8192, bridges: ["virbr0"], cpuPercent: 12.5, rssMib: 4000 })
     assert.deepEqual(seen.daemons[0]?.unit, { load: "loaded", active: "active", memoryMax: "25769803776", cpuQuota: "12s" })
-    assert.deepEqual(seen.daemons[0]?.containers[0], { name: "build-buildkit", image: "moby/buildkit:x", state: "running", cpus: 10, memory: 20480 })
+    assert.deepEqual(seen.daemons[0].containers[0], { name: "build-buildkit", image: "moby/buildkit:x", state: "running", cpus: 10, memory: 20480 })
     assert.equal(seen.k3s[0]?.ingress, 404)
-    assert.deepEqual(seen.k3s[0]?.workloads[1], { namespace: "monitoring", kind: "DaemonSet", name: "a-alloy", ready: 1, wanted: 1 })
+    assert.deepEqual(seen.k3s[0].workloads[1], { namespace: "monitoring", kind: "DaemonSet", name: "a-alloy", ready: 1, wanted: 1 })
     assert.equal(seen.firewall.readable, true)
     assert.equal(seen.paths["/srv/registry"], false)
 })
 
-test("the plan: no change where the host matches, a move for the registry, creates for the build daemon, the runner and the agents", () => {
+void test("the plan: no change where the host matches, a move for the registry, creates for the build daemon, the runner and the agents", () => {
     const plan = planHost(config(), matching(), images, {})
     const actions = Object.fromEntries(plan.changes.map((change) => [change.subject.split(" (")[0] ?? "", change.action]))
     assert.deepEqual(actions, {
@@ -251,19 +253,19 @@ test("the plan: no change where the host matches, a move for the registry, creat
     assert.match(describePlan(plan), /plan: 3 to add, 1 to change, 1 to move, 0 blocked, 7 unchanged/)
 })
 
-test("an adopted stack that is missing or differs is blocked, never redeployed", () => {
+void test("an adopted stack that is missing or differs is blocked, never redeployed", () => {
     const seen = matching()
     const plan = planHost(config(), { ...seen, stacks: seen.stacks.filter((stack) => stack !== "shop-staging") }, images, {})
     const stacks = plan.changes.find((change) => change.subject.startsWith("addon apps-swarm"))
     assert.equal(stacks?.action, "blocked")
-    assert.deepEqual(stacks?.steps, [])
+    assert.deepEqual(stacks.steps, [])
     const drifted = planHost(config(), { ...seen, services: seen.services.map((s) => (s.name === "starci-monitor_prometheus" ? { ...s, args: ["--storage.tsdb.retention.time=30d"] } : s)) }, images, {})
     const monitor = drifted.changes.find((change) => change.subject.startsWith("addon monitor "))
     assert.equal(monitor?.action, "blocked")
-    assert.ok(monitor?.detail.some((line) => line.includes("retention 30d, declared 15d")))
+    assert.ok(monitor.detail.some((line) => line.includes("retention 30d, declared 15d")))
 })
 
-test("the rules file renders SSH forwards, the Docker networks into each VM net and an isolated net's walls, in a fixed order", () => {
+void test("the rules file renders SSH forwards, the Docker networks into each VM net and an isolated net's walls, in a fixed order", () => {
     assert.deepEqual(firewallRules(config(), observedBox().bridges), [
         "nat PREROUTING -d 203.0.113.10/32 -p tcp --dport 2201 -j DNAT --to-destination 192.168.122.123:22",
         "nat PREROUTING -d 203.0.113.10/32 -p tcp --dport 2202 -j DNAT --to-destination 192.168.201.10:22",
@@ -281,14 +283,14 @@ test("the rules file renders SSH forwards, the Docker networks into each VM net 
     const plan = planHost(config(), observedBox(), images, {})
     const virt = plan.changes.find((change) => change.subject.startsWith("platform vm"))
     assert.equal(virt?.action, "update")
-    assert.equal(virt?.steps[0]?.root, true)
+    assert.equal(virt.steps[0]?.root, true)
 })
 
-test("the edge renders one forwarder per route with its routers, guarded routes read their htpasswd from the deploy's environment", () => {
+void test("the edge renders one forwarder per route with its routers, guarded routes read their htpasswd from the deploy's environment", () => {
     const parsed = config()
     const routes = desiredRoutes(parsed)
     const stack = parse(renderEdge(parsed, routes, images.socat)) as { services: Record<string, { command: string[]; deploy: { labels: Record<string, string> } }> }
-    assert.deepEqual(Object.keys(stack.services).sort(), ["gateway", "monitor-grafana", "monitor-prometheus", "registry", "t1", "t2"])
+    assert.deepEqual(Object.keys(stack.services).sort((a, b) => a.localeCompare(b)), ["gateway", "monitor-grafana", "monitor-prometheus", "registry", "t1", "t2"])
     assert.match(JSON.stringify(stack.services.registry?.deploy.labels), /Host\(`registry\.example\.org`\).*Host\(`registry\.example\.vn`\)|registry-example-vn/)
     assert.deepEqual(stack.services.registry?.command, ["TCP-LISTEN:8080,fork,reuseaddr", "TCP:registry_zot:5000"])
     const prometheus = stack.services["monitor-prometheus"]?.deploy.labels ?? {}
@@ -302,23 +304,23 @@ test("the edge renders one forwarder per route with its routers, guarded routes 
     assert.equal(servedTarget("*.t1.example.vn", served), "192.168.122.123:80")
 })
 
-test("the edge asks for one wildcard record when several names of one zone do not resolve", () => {
+void test("the edge asks for one wildcard record when several names of one zone do not resolve", () => {
     const parsed = config()
     const edge = planEdge({ config: parsed, observed: matching(), images, dns: { "prometheus.monitor.example.org": [], "grafana.monitor.example.org": ["198.51.100.1"], "example.vn": ["203.0.113.10"] } })
     assert.ok(edge.detail.some((line) => line === "DNS: prometheus.monitor.example.org, grafana.monitor.example.org do not resolve to 203.0.113.10: the owner adds one record *.monitor.example.org A 203.0.113.10"))
 })
 
-test("secrets never appear in a step: accounts and auth are made on the host, the runner token is passed by name", () => {
+void test("secrets never appear in a step: accounts and auth are made on the host, the runner token is passed by name", () => {
     const plan = planHost(config(), matching(), images, {})
     const steps = applySteps(plan)
     const runner = steps.find((step) => step.id.startsWith("addon.build.build-runner"))
     assert.deepEqual(runner?.inputs, [{ env: "RUNNER_TOKEN", from: { kind: "gh-runner-token", repo: "example/app" } }])
-    assert.match(runner?.script ?? "", /-e RUNNER_TOKEN /)
-    assert.doesNotMatch(runner?.script ?? "", /RUNNER_TOKEN=/)
+    assert.match(runner.script, /-e RUNNER_TOKEN /)
+    assert.doesNotMatch(runner.script, /RUNNER_TOKEN=/)
     const accounts = steps.find((step) => step.id === "addon.registry.accounts")
     assert.equal(accounts?.root, true)
-    assert.match(accounts?.script ?? "", /openssl rand -base64 33/)
-    assert.match(accounts?.script ?? "", /-niB .ci. < /)
+    assert.match(accounts.script, /openssl rand -base64 33/)
+    assert.match(accounts.script, /-niB .ci. < /)
     const parsed = config()
     const registry = parsed.addons.find((addon) => addon.name === "registry")
     assert.ok(registry !== undefined)
@@ -329,17 +331,16 @@ test("secrets never appear in a step: accounts and auth are made on the host, th
     ]
     assert.deepEqual(zot.http.accessControl.repositories["**"]?.policies, everywhere)
     assert.deepEqual(zot.http.accessControl.repositories["shop/**"]?.policies, [...everywhere, { users: ["shop-push"], actions: ["read", "create", "update", "delete"] }, { users: ["shop-pull"], actions: ["read"] }])
-    assert.match(accounts?.script ?? "", /-niB 'shop-pull' < /)
+    assert.match(accounts.script, /-niB 'shop-pull' < /)
     const stack = registryStack(registry, { config: parsed, observed: matching(), images })
     assert.match(stack.file, /name: \$\{HTPASSWD_SECRET\}/)
     assert.match(stack.file, new RegExp(`starci.host-config.render: ${stack.render}`))
 })
 
-test("the build daemon is rootless, capped and never a swarm; the runner builds through BuildKit with no daemon socket", () => {
+void test("the build daemon is rootless, capped and never a swarm; the runner builds through BuildKit with no daemon socket", () => {
     const parsed = config()
     const platform = parsed.platforms["docker-build"]
     assert.equal(platform?.kind, "docker")
-    if (platform?.kind !== "docker") return
     const unit = daemonUnitFile("docker-build", platform)
     assert.match(unit, /^User=docker-build$/m)
     assert.match(unit, /^ExecStart=\/usr\/bin\/dockerd-rootless\.sh --host unix:\/\/\/run\/docker-build\/docker\.sock --data-root \/srv\/docker-build /m)
@@ -352,7 +353,7 @@ test("the build daemon is rootless, capped and never a swarm; the runner builds 
     }
 })
 
-test("the k3s agents ship with basic auth read from a mounted file, as DaemonSets", () => {
+void test("the k3s agents ship with basic auth read from a mounted file, as DaemonSets", () => {
     const parsed = config()
     const agent = parsed.addons.find((addon) => addon.name === "monitor-agent")
     assert.ok(agent !== undefined)
@@ -363,7 +364,7 @@ test("the k3s agents ship with basic auth read from a mounted file, as DaemonSet
     assert.deepEqual(docs.map((doc) => `${doc.kind}/${doc.metadata.name}`), ["Namespace/monitoring", "DaemonSet/monitor-agent-node-exporter", "ServiceAccount/monitor-agent-alloy", "ClusterRole/monitor-agent-alloy-pods", "ClusterRoleBinding/monitor-agent-alloy-pods", "ConfigMap/monitor-agent-alloy", "DaemonSet/monitor-agent-alloy"])
 })
 
-test("apply runs nothing without --confirm and refuses under the memory floor", async () => {
+void test("apply runs nothing without --confirm and refuses under the memory floor", async () => {
     const parsed = config()
     const plan = planHost(parsed, matching(), images, {})
     assert.deepEqual(await applyPlan(parsed, plan, ".", false, () => undefined), [])
@@ -372,13 +373,13 @@ test("apply runs nothing without --confirm and refuses under the memory floor", 
     await assert.rejects(applyPlan(parsed, tight, ".", true, () => undefined), (error: unknown) => error instanceof Error && "code" in error && error.code === "HOST_MEMORY_FLOOR")
 })
 
-test("status: per platform, addon and component, with use against limits; a component down turns it red", () => {
+void test("status: per platform, addon and component, with use against limits; a component down turns it red", () => {
     const parsed = config()
     const seen = matching({ stats: { "starci-monitor_prometheus": { cpuPercent: 3, memoryMib: 120 } } })
     const status = statusFrom(parsed, seen, images, [{ domain: "example.vn", probe: "example.vn", owner: "web", status: 200, error: null }])
     const monitor = status.health.find((entry) => entry.subject === "addon monitor")
     assert.equal(monitor?.parts?.length, 3)
-    assert.deepEqual(monitor?.parts?.find((part) => part.subject === "prometheus")?.usage, { cpuPercent: 3, memoryMib: 120 })
+    assert.deepEqual(monitor.parts.find((part) => part.subject === "prometheus")?.usage, { cpuPercent: 3, memoryMib: 120 })
     assert.equal(status.red, true, "the registry and the agents are not up")
     assert.deepEqual(undeclaredOf(parsed, seen), ["swarm stack other-team", "k3s k3s namespace registry (zot)"])
 })

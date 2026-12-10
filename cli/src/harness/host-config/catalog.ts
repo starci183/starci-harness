@@ -169,7 +169,7 @@ export const loadCatalog = (opsDir?: string): Catalog => {
     if (!existsSync(dir)) throw new Refusal("HOST_CATALOG_INVALID", `no catalog folder ${dir}`)
     const entries: Record<string, CatalogEntry> = {}
     const categories = {} as Record<Category, { title: string; zone: string }>
-    for (const name of readdirSync(dir).filter((item) => item.endsWith(".yaml")).sort()) {
+    for (const name of readdirSync(dir).filter((item) => item.endsWith(".yaml")).sort((a, b) => a.localeCompare(b))) {
         const path = join(dir, name)
         const parsed = file.safeParse(parse(readFileSync(path, "utf8")))
         if (!parsed.success) throw new Refusal("HOST_CATALOG_INVALID", `${path}: ${z.prettifyError(parsed.error)}`)
@@ -182,7 +182,7 @@ export const loadCatalog = (opsDir?: string): Catalog => {
             entries[id] = { ...raw, id, category: parsed.data.category }
         }
     }
-    const missing = CATEGORIES.filter((category) => categories[category] === undefined)
+    const missing = CATEGORIES.filter((category) => !(category in categories))
     if (missing.length > 0) throw new Refusal("HOST_CATALOG_INVALID", `${dir} lacks the categories ${missing.join(", ")}`)
     return { dir, entries, categories }
 }

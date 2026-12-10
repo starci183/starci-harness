@@ -137,7 +137,7 @@ const machine = z.strictObject({
 /** One component of a monitoring stack: its pinned image, and what the plan judges of it. */
 const component = z.strictObject({
     /** Absent for a component the catalog knows (prometheus, tempo...): its pin of contexts/stack/pins.yaml is the declared image. */
-    image: z.string().regex(/^[a-z0-9.\/-]+:[A-Za-z0-9._-]+$/, "<repository>:<tag>").optional(),
+    image: z.string().regex(/^[a-z0-9./-]+:[A-Za-z0-9._-]+$/, "<repository>:<tag>").optional(),
     retention: z.string().regex(/^[1-9][0-9]*[hdw]$/, "a duration: 30d, 12h, 2w").optional(),
     /** Its UI or API is served at <component>.<addon domain>, always behind auth. */
     expose: z.boolean().default(false),
@@ -433,11 +433,11 @@ const crossCheck = (doc: z.infer<typeof file>, fileName: string, catalog: Catalo
             continue
         }
         const kinds = kindOf(raw, entryValue)
-        if (kinds.length !== 1) {
+        const kind = kinds.length === 1 ? kinds[0] : undefined
+        if (kind === undefined) {
             add("HOST_ADDON_KIND_UNKNOWN", at, kinds.length === 0 ? `the addon says what it is by use: <catalog id> or one of ${Object.values(KIND_FIELDS).join(", ")}` : `the addon is ${kinds.join(" and ")} at once; one addon is one function`)
             continue
         }
-        const kind = kinds[0] as AddonKind
         const foreign = (Object.keys(raw) as (keyof RawAddon)[]).filter((field) => raw[field] !== undefined && !COMMON_FIELDS.includes(field) && !FIELDS_OF[kind].includes(field) && !(field === "domains" && raw.domains.length === 0))
         if (foreign.length > 0) add("HOST_ADDON_KIND_MISMATCH", at, `${foreign.join(", ")} ${foreign.length === 1 ? "is" : "are"} no field of a ${kind} addon (${FIELDS_OF[kind].join(", ")})`)
         if (raw.on === undefined) {
@@ -471,7 +471,7 @@ const crossCheck = (doc: z.infer<typeof file>, fileName: string, catalog: Catalo
             if (raw.domains.length > 0) add("HOST_ADDON_DOMAIN_NAME", `${at}.domains`, "an addon with several UIs owns one zone (domain:) and derives <component>.<domain>; it lists no domains")
         }
         if (raw.domain !== undefined && !raw.domain.startsWith(`${addonName}.`)) add("HOST_ADDON_DOMAIN_NAME", `${at}.domain`, `an addon's zone is <addon>.<zone>: ${raw.domain} does not start with ${addonName}.`)
-        if (kind === "monitor-agent" && raw.shipTo !== undefined && raw.shipTo.split("/")[0] === doc.host) {
+        if (kind === "monitor-agent" && raw.shipTo?.split("/")[0] === doc.host) {
             const central = doc.addons[raw.shipTo.split("/")[1] ?? ""]
             if (central?.components === undefined) add("HOST_ADDON_REF_UNKNOWN", `${at}.shipTo`, `${raw.shipTo} is no monitor addon of this host`)
         }
@@ -481,9 +481,8 @@ const crossCheck = (doc: z.infer<typeof file>, fileName: string, catalog: Catalo
         if (kind === "runner" && raw.limits === undefined) add("HOST_CONFIG_INVALID", `${at}.limits`, "a runner addon is capped: limits { cpus, memory }")
         if (kind === "apps" && (raw.namespace === undefined || raw.release === undefined)) add("HOST_CONFIG_INVALID", at, "an apps addon names the namespace and the Helm release its apps run in")
         if (kind === "stacks" && raw.domains.length > 0 && raw.expose === undefined) add("HOST_CONFIG_INVALID", `${at}.expose`, "a stacks addon with domains names the <service>:<port> its domains reach")
-        const { on: _on, ...rest } = raw
         // An alias is served like a domain: the edge routes it to the addon, the duplicate check claims it.
-        addons.push({ ...rest, domains: [...raw.domains, ...(raw.aliases ?? []).map((alias) => alias.domain)], name: addonName, kind, on: raw.on, ...(entryValue === undefined ? {} : { entry: entryValue }) })
+        addons.push({ ...raw, domains: [...raw.domains, ...(raw.aliases ?? []).map((alias) => alias.domain)], name: addonName, kind, on: raw.on, ...(entryValue === undefined ? {} : { entry: entryValue }) })
     }
     const catalogProblems = checkCatalog(doc, addons, catalog)
     for (const problem of catalogProblems.problems) add(problem.code, problem.at, problem.message)

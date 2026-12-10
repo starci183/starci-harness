@@ -2109,12 +2109,13 @@ rules:
     covers: repo/stack-tooling-reimplemented
   - id: R294
     code: STACKS_DEPLOY_CONFIG_INVALID
-    law: Every Swarm or k3s environment's deploy block, and the app's images.registry block, are coherent under the stack verbs' own normalization against the real tree.
+    law: Every Swarm or k3s environment's deploy block, the app's images.registry block and its images.jobs (each job image with its Dockerfile folder, shadowing no app of a declared side) are coherent under the stack verbs' own normalization against the real tree.
     failureCodes:
       - STACKS_DEPLOY_CONFIG_INVALID
       - STACKS_SEALED_MEMBER_PENDING
       - STACKS_IMAGES_REGISTRY_INVALID
       - STACKS_K3S_KIND_MISMATCH
+      - STACKS_IMAGE_JOB_INVALID
     enforcers:
       - {kind: hfs, id: stacks-deploy}
     covers: repo/stacks-deploy-config-invalid
@@ -3215,3 +3216,16 @@ rules:
     enforcers:
       - {kind: hfs, id: distribution-checks}
     covers: repo/hfs-dist-check-failed
+  - id: R454
+    code: DB_DATABASES_MISSING
+    law: "An app's back end names every database it connects to in hfs.json `databases` (no default database, no `primary`); each declared database keeps its tracked migrations under `db/migrations/<name>/`, and every app that uses it declares its `<N>_DB_*` keys in its environments and their KEYS.md, with no PRIMARY_DB_* key left."
+    failureCodes:
+      - DB_DATABASES_MISSING
+      - DB_MIGRATIONS_LAYOUT
+      - DB_MIGRATIONS_MISSING
+      - DB_ENV_KEY_MISSING
+      - DB_ENV_KEY_UNDOCUMENTED
+      - DB_LEGACY_PRIMARY
+    enforcers:
+      - {kind: hfs, id: databases}
+    covers: repo/db-databases-missing

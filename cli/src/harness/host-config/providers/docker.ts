@@ -109,7 +109,7 @@ export const dockerPlatform: PlatformProvider<DockerPlatform> = {
         }
         const seen = daemonOf(context, name)
         const unitName = daemonUnit(name, platform)
-        if (seen === undefined || seen.unit.load !== "loaded") return { subject, action: "create", ...(platform.limits === undefined ? {} : { memoryMib: mebibytes(platform.limits.memory) }), detail: [`no unit ${unitName}: install a rootless daemon, socket ${platform.socket}, data-root ${platform.dataRoot ?? ""}`], steps: daemonSteps(name, platform) }
+        if (seen?.unit.load !== "loaded") return { subject, action: "create", ...(platform.limits === undefined ? {} : { memoryMib: mebibytes(platform.limits.memory) }), detail: [`no unit ${unitName}: install a rootless daemon, socket ${platform.socket}, data-root ${platform.dataRoot ?? ""}`], steps: daemonSteps(name, platform) }
         const detail: string[] = [`${unitName} ${seen.unit.active}, socket ${seen.socket ? "present" : "absent"}, ${seen.reachable ? "answers" : "does not answer"}`]
         const drift: string[] = []
         if (platform.limits !== undefined) {
@@ -374,7 +374,7 @@ export const runnerAddon: AddonProvider = {
         const want = runnerContainers(addon, context)
         const shared = platform?.kind === "docker" && platform.socket === undefined
         const head = shared ? ["on the host's own daemon: its jobs could reach every container of it; declare a daemon of its own (socket:) for CI"] : []
-        if (seen === undefined || !seen.reachable) return { subject, action: "create", detail: [...head, `${addon.on} is not up yet; after it: ${want.map((entry) => entry.name).join(", ")}`], steps: runnerSteps(addon, context) }
+        if (!seen?.reachable) return { subject, action: "create", detail: [...head, `${addon.on} is not up yet; after it: ${want.map((entry) => entry.name).join(", ")}`], steps: runnerSteps(addon, context) }
         const detail: string[] = [...head]
         let changed = false
         for (const entry of want) {

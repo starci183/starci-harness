@@ -264,7 +264,8 @@ export const proxiesStack = (config: HostConfig, setup: SsoSetup, image: string)
 
 /** The step of the proxies: each client's cookie secret made once, its config rendered with its sealed client secret, its addon's htpasswd made, the stack deployed. */
 const proxiesStep = (config: HostConfig, setup: SsoSetup, image: string, htpasswdImage: string): ApplyStep => {
-    const proxy = setup.proxy as Addon
+    const proxy = setup.proxy
+    if (proxy === undefined) throw new Error("the proxies step runs only for a setup with a proxy addon")
     const stack = proxiesStack(config, setup, image)
     const dir = secretsDir(proxy.name)
     const clients = setup.clients.filter((client) => client.mode === "proxy")

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto"
 import { stringify } from "yaml"
+import { byCodeUnit } from "../../contract.js"
 import { shellQuote } from "../../vps/ssh.js"
 import { categoryZone, componentEntry, entryLimits, pinsOf, servicesOf, toolHost } from "../catalog.js"
 import type { CatalogEntry, CatalogSecret, CatalogService, Category } from "../catalog.js"
@@ -81,7 +82,7 @@ export const sealedPaths = (config: HostConfig): string[] => config.addons.flatM
 /** The edge host names of every addon, for a status page: the tool hosts of catalog addons and every declared domain. */
 const endpointsOf = (config: HostConfig): string[] => {
     const hosts = [...new Set([...config.addons.flatMap((entry) => catalogHosts(config, entry).filter((host) => host.scheme === "http").map((host) => host.host)), ...config.addons.flatMap((entry) => entry.domains.filter((domain) => !domain.startsWith("*.")))])]
-    return hosts.sort().map((host) => `  - {name: ${JSON.stringify(host)}, url: ${JSON.stringify(`https://${host}/`)}, interval: 60s, conditions: ["[STATUS] < 500"]}`)
+    return hosts.sort(byCodeUnit).map((host) => `  - {name: ${JSON.stringify(host)}, url: ${JSON.stringify(`https://${host}/`)}, interval: 60s, conditions: ["[STATUS] < 500"]}`)
 }
 
 /** Fills an entry's text for this host: its names ({{host}}, {{zone}}, {{addon}}, {{server}}), another entry's ({{host:<id>}}, {{stack:<id>}}, {{zone:<category>}}). */
@@ -100,7 +101,7 @@ export const fill = (text: string, config: HostConfig, addon: Addon): string => 
         .replaceAll("{{endpoints}}", text.includes("{{endpoints}}") ? endpointsOf(config).join("\n") : "")
         .replaceAll(/\{\{host:([a-z0-9-]+)\}\}/g, (_match, id: string) => (config.catalog.entries[id] === undefined ? id : toolHost(config.catalog, config.catalog.entries[id], zone)))
         .replaceAll(/\{\{stack:([a-z0-9-]+)\}\}/g, (_match, id: string) => addonUsing(config, id)?.name ?? id)
-        .replaceAll(/\{\{zone:([a-z]+)\}\}/g, (_match, category: string) => (config.catalog.categories[category as Category] === undefined ? category : categoryZone(config.catalog, category as Category, zone)))
+        .replaceAll(/\{\{zone:([a-z]+)\}\}/g, (_match, category: string) => (Object.hasOwn(config.catalog.categories, category) ? categoryZone(config.catalog, category as Category, zone) : category))
 }
 
 /** Every string of a value filled for this host. */
@@ -145,7 +146,7 @@ const scrapeOf = (entryValue: CatalogEntry, addon: Addon): { readonly service: s
 
 /** The stack file of a `stack` entry; `${SECRET_<NAME>}` is filled on the host with each secret's hashed name. */
 export const catalogStack = (config: HostConfig, addon: Addon, images: Readonly<Record<string, string>>): { readonly file: string; readonly render: string; readonly configs: { readonly name: string; readonly content: string }[] } => {
-    const entryValue = addon.entry!
+    const entryValue = entryOf(addon)
     const services = servicesOf(entryValue)
     const edge = config.edge?.network ?? "edge"
     const monitor = monitorNetwork(config)
@@ -177,7 +178,7 @@ export const catalogStack = (config: HostConfig, addon: Addon, images: Readonly<
             if (!source.startsWith("/")) volumes.add(source)
         }
         const labels: Record<string, string> = { [RENDER]: "RENDER" }
-        if (scrape !== undefined && scrape.service === serviceName && monitor !== undefined) Object.assign(labels, { "starci.monitor.scrape": "true", "starci.monitor.port": String(scrape.port), "starci.monitor.path": scrape.path, "starci.monitor.stack": addon.name })
+        if (scrape?.service === serviceName && monitor !== undefined) Object.assign(labels, { "starci.monitor.scrape": "true", "starci.monitor.port": String(scrape.port), "starci.monitor.path": scrape.path, "starci.monitor.stack": addon.name })
         out[serviceName] = {
             image: images[entryService.image.pin] ?? `${entryService.image.image}:UNPINNED`,
             // A literal $ of the entry (a shell's $(cat ...)) is $$ in a stack file: docker stack deploy interpolates the rest.
@@ -215,7 +216,7 @@ export const catalogStack = (config: HostConfig, addon: Addon, images: Readonly<
 
 /** The script lines that make the addon's secrets on the host: generated once, sealed ones checked, templates rendered; root. */
 export const secretLines = (config: HostConfig, addon: Addon, names: readonly string[]): string[] => {
-    const entryValue = addon.entry!
+    const entryValue = entryOf(addon)
     const lines = ["umask 077", `install -d -m 0700 ${q(secretsDir(addon.name))}`]
     const needed = new Set<string>()
     const visit = (name: string): void => {
@@ -255,7 +256,7 @@ export const secretLines = (config: HostConfig, addon: Addon, names: readonly st
 
 /** The apply step of a `stack` entry: secrets and configs made, the stack deployed, the post-deploy script run. */
 export const stackStep = (config: HostConfig, addon: Addon, images: Readonly<Record<string, string>>): ApplyStep => {
-    const entryValue = addon.entry!
+    const entryValue = entryOf(addon)
     const stack = catalogStack(config, addon, images)
     const names = usedSecrets(servicesOf(entryValue))
     const script = [
@@ -278,7 +279,7 @@ export const stackStep = (config: HostConfig, addon: Addon, images: Readonly<Rec
 
 /** The containers of a `containers` entry on its daemon, with the render label each carries. */
 export const catalogContainers = (config: HostConfig, addon: Addon, images: Readonly<Record<string, string>>): { readonly name: string; readonly image: string; readonly cpus: number; readonly memoryMib: number; readonly render: string; readonly run: string }[] => {
-    const entryValue = addon.entry!
+    const entryValue = entryOf(addon)
     const platform = config.platforms[addon.on]
     const user = addon.on
     const secretHome = platform?.kind === "docker" && platform.socket !== undefined ? `/var/lib/${user}/secrets/${addon.name}` : `${secretsDir(addon.name)}/run`
@@ -306,7 +307,7 @@ export const catalogContainers = (config: HostConfig, addon: Addon, images: Read
 
 /** The apply step of a `containers` entry: its secrets copied for the daemon's user, each container recreated only when its render differs. */
 export const containersStep = (config: HostConfig, addon: Addon, images: Readonly<Record<string, string>>): ApplyStep => {
-    const entryValue = addon.entry!
+    const entryValue = entryOf(addon)
     const platform = config.platforms[addon.on]
     const socket = platform?.kind === "docker" ? (platform.socket ?? "/var/run/docker.sock") : "/var/run/docker.sock"
     const user = addon.on
@@ -333,6 +334,12 @@ export const containersStep = (config: HostConfig, addon: Addon, images: Readonl
 
 // ---------------------------------------------------------------------------------------------------------------- k3s
 
+/** The catalog entry of a catalog addon: the host file's parse resolves `use:` into it (schema.ts), so its absence is a bug, never a host's state. */
+const entryOf = (addon: Addon): CatalogEntry => {
+    if (addon.entry === undefined) throw new Error(`addon ${addon.name} carries no resolved catalog entry; the host file's parse resolves every catalog addon's use:`)
+    return addon.entry
+}
+
 const k3sOf = (config: HostConfig, name: string): K3sPlatform | undefined => {
     const platform = config.platforms[name]
     return platform?.kind === "k3s" ? platform : undefined
@@ -350,7 +357,7 @@ const namespaceOf = (addon: Addon): string => addon.name
 
 /** The HelmChart object of a `helm` entry; a `{{secret:x}}` in its values is filled on the target. */
 export const helmChart = (config: HostConfig, addon: Addon): { readonly manifest: string; readonly render: string } => {
-    const entryValue = addon.entry!
+    const entryValue = entryOf(addon)
     if (entryValue.install.by !== "helm") return { manifest: "", render: "" }
     const values = stringify(fillDeep(entryValue.install.values, config, addon), { lineWidth: 0 })
     const body = {
@@ -387,8 +394,9 @@ export const catalogIngress = (config: HostConfig, addon: Addon): string => {
 
 /** The step of a k3s entry: namespace, its Secrets from the host's files (on stdin, never printed), the chart or manifests, the Ingress. */
 const k3sStep = (config: HostConfig, addon: Addon): ApplyStep => {
-    const entryValue = addon.entry!
-    const k3s = k3sOf(config, addon.on)!
+    const entryValue = entryOf(addon)
+    const k3s = k3sOf(config, addon.on)
+    if (k3s === undefined) throw new Error(`addon ${addon.name}: ${addon.on} is not a k3s platform; the host file's parse places a k3s entry on k3s only`)
     const kube = kubeHop(k3s)
     const namespace = namespaceOf(addon)
     const secretNames = Object.entries(entryValue.secrets ?? {}).filter(([, spec]) => !("template" in spec)).map(([name]) => name)
@@ -399,8 +407,8 @@ const k3sStep = (config: HostConfig, addon: Addon): ApplyStep => {
         const spec = entryValue.secrets?.[name]
         if (spec === undefined || ("seal" in spec && spec.optional)) continue
         const path = secretPath(config, addon, name)
-        const literal = spec !== undefined && "host" in spec ? Object.entries(spec.keys ?? {}).filter(([, value]) => value !== "{{value}}") : []
-        const key = spec !== undefined && "host" in spec ? (Object.entries(spec.keys ?? {}).find(([, value]) => value === "{{value}}")?.[0] ?? "value") : ((spec as { key?: string }).key ?? "value")
+        const literal = "host" in spec ? Object.entries(spec.keys ?? {}).filter(([, value]) => value !== "{{value}}") : []
+        const key = "host" in spec ? (Object.entries(spec.keys ?? {}).find(([, value]) => value === "{{value}}")?.[0] ?? "value") : ((spec as { key?: string }).key ?? "value")
         lines.push(`sudo -n cat ${q(path)} | ${kube(`kubectl -n ${namespace} create secret generic ${addon.name}-${name} --from-file=${key}=/dev/stdin${literal.map(([k, v]) => ` --from-literal=${k}=${v}`).join("")} --dry-run=client -o yaml | kubectl apply -f -`)}`)
     }
     if (entryValue.install.by === "helm") {
@@ -438,7 +446,7 @@ const sealLines = (config: HostConfig, addon: Addon, context: ProviderContext): 
 
 /** The role line of an addon: active, idle (and what idle means), or alone in its category. */
 const roleLine = (addon: Addon): string => {
-    const entryValue = addon.entry!
+    const entryValue = entryOf(addon)
     if (addon.role === "idle") return `IDLE beside the active ${entryValue.category} tool: ${entryValue.idle}`
     if (addon.role === "active") return `ACTIVE ${entryValue.category} tool`
     return `${entryValue.category}: ${entryValue.idle}`
@@ -453,7 +461,7 @@ export const catalogAddon: AddonProvider = {
     kind: "catalog",
     plan: (addon, context) => {
         const { config } = context
-        const entryValue = addon.entry!
+        const entryValue = entryOf(addon)
         const install = entryValue.install
         const limits = entryLimits(entryValue)
         const subject = `addon ${addon.name} (${entryValue.category}/${entryValue.id} on ${addon.on})`
@@ -500,7 +508,7 @@ export const catalogAddon: AddonProvider = {
             if (!daemon?.reachable) return withSeals({ subject, action: "create", detail: [...detail, `${addon.on} is not up yet; its containers come after it`], steps: [step] })
             const stale = want.filter((container) => {
                 const have = daemon.containers.find((entry) => entry.name === container.name)
-                return have === undefined || have.state !== "running" || have.render !== container.render
+                return have?.state !== "running" || have.render !== container.render
             })
             if (stale.length === 0) return unchanged(subject, ...detail, "every container running at its render")
             return withSeals({ subject, action: stale.length === want.length ? "create" : "update", detail: [...detail, ...stale.map((container) => `${container.name}: ${daemon.containers.some((entry) => entry.name === container.name) ? "re-run" : "add"}`)], steps: [step] })
@@ -518,7 +526,7 @@ export const catalogAddon: AddonProvider = {
         if (install.by === "helm") {
             const chart = helmChart(config, addon)
             const have = seen.charts.find((entry) => entry.name === addon.name)
-            if (have !== undefined && have.render === chart.render && workloads.length > 0 && ready.length === workloads.length) return unchanged(subject, ...detail, `chart ${have.version} at render ${chart.render}, ${String(ready.length)}/${String(workloads.length)} workloads ready`)
+            if (have?.render === chart.render && workloads.length > 0 && ready.length === workloads.length) return unchanged(subject, ...detail, `chart ${have.version} at render ${chart.render}, ${String(ready.length)}/${String(workloads.length)} workloads ready`)
             const untilOwner = entryValue.health.untilOwner
             if (untilOwner !== undefined && have?.render === chart.render && workloads.length > 0) return unchanged(subject, ...detail, `chart ${have.version} at render ${chart.render}, ${String(ready.length)}/${String(workloads.length)} workloads ready: not ready until the owner's ${untilOwner}`)
             return withSeals({ subject, action: have === undefined ? "create" : "update", detail: [...detail, have === undefined ? `no HelmChart ${addon.name}: install it at render ${chart.render}` : have.render === chart.render ? `${String(ready.length)}/${String(workloads.length)} workloads ready: re-apply` : `chart ${have.version} render ${have.render} -> ${install.version} render ${chart.render}`], steps: [step] })
@@ -527,7 +535,7 @@ export const catalogAddon: AddonProvider = {
         return withSeals({ subject, action: workloads.length === 0 ? "create" : "update", detail: [...detail, workloads.length === 0 ? `nothing in ${namespace}: apply` : `${String(ready.length)}/${String(workloads.length)} ready: re-apply`], steps: [step] })
     },
     status: (addon, context): Health => {
-        const entryValue = addon.entry!
+        const entryValue = entryOf(addon)
         const install = entryValue.install
         const limits = entryLimits(entryValue)
         const declared = limits.memoryMib === 0 ? null : { cpus: limits.cpus, memory: `${String(limits.memoryMib)}m` }

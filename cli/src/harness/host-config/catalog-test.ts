@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto"
 import { stringify } from "yaml"
 import { captureTool } from "../../shared/exec.js"
+import { withHeavySlot } from "../heavy.js"
 import { Refusal } from "../../shared/errors.js"
 import { entryLimits, servicesOf } from "./catalog.js"
 import type { Catalog, CatalogEntry } from "./catalog.js"
@@ -125,7 +126,8 @@ export interface CatalogTestResult {
 }
 
 const docker = async (args: readonly string[], cwd: string, input?: string, timeoutMs = 15 * 60_000): Promise<{ readonly exitCode: number; readonly out: string }> => {
-    const run = await captureTool("docker", args, cwd, { timeoutMs, ...(input === undefined ? {} : { input }) })
+    // A sandbox run or exec is a container's work: it takes a uat slot of the host governor (harness/heavy.ts), as uat.ts does.
+    const run = await withHeavySlot("uat", `docker ${args[0] ?? ""} (catalog test sandbox)`, cwd, { timeoutMs, ...(input === undefined ? {} : { input }) }, (held) => captureTool("docker", args, cwd, held.options))
     return { exitCode: run.exitCode, out: `${run.stdout}\n${run.stderr}`.trim() }
 }
 
@@ -150,8 +152,9 @@ const dockerSandbox = async (catalog: Catalog, entries: readonly CatalogEntry[],
         const boot = ["set -e", "for i in $(seq 1 60); do docker info >/dev/null 2>&1 && break; sleep 2; done", "apk add --no-cache bash openssl coreutils >/dev/null", "docker swarm init >/dev/null 2>&1 || true", "docker network create -d overlay --attachable edge >/dev/null 2>&1 || true", "docker network create -d overlay --attachable starci-monitor >/dev/null 2>&1 || true"].join("\n")
         const booted = await docker(["exec", "-i", name, "sh", "-s"], cwd, boot)
         if (booted.exitCode !== 0) return entries.map((entryValue) => ({ id: entryValue.id, outcome: "fail", detail: `the sandbox did not boot: ${tail(booted.out)}` }))
-        for (const addon of config.addons.filter((entry) => entry.kind === "catalog")) {
-            const entryValue = addon.entry!
+        for (const addon of config.addons) {
+            const entryValue = addon.kind === "catalog" ? addon.entry : undefined
+            if (entryValue === undefined) continue
             progress(`  ${entryValue.id}: deploying in the docker sandbox`)
             const step = entryValue.install.by === "stack" ? stackStep(config, addon, pins) : containersStep(config, addon, pins)
             const script = ["set -euo pipefail", ...sealScript(config, addon), step.script].join("\n")
@@ -185,8 +188,9 @@ const k3sSandbox = async (catalog: Catalog, entries: readonly CatalogEntry[], sa
         if (started.exitCode !== 0) return entries.map((entryValue) => ({ id: entryValue.id, outcome: "fail", detail: `the sandbox did not start: ${tail(started.out)}` }))
         const booted = await docker(["exec", "-i", name, "sh", "-s"], cwd, "for i in $(seq 1 90); do kubectl get nodes 2>/dev/null | grep -q ' Ready' && kubectl -n kube-system get deploy coredns >/dev/null 2>&1 && exit 0; sleep 2; done; exit 1")
         if (booted.exitCode !== 0) return entries.map((entryValue) => ({ id: entryValue.id, outcome: "fail", detail: `the sandbox did not boot: ${tail(booted.out)}` }))
-        for (const addon of config.addons.filter((entry) => entry.kind === "catalog")) {
-            const entryValue = addon.entry!
+        for (const addon of config.addons) {
+            const entryValue = addon.kind === "catalog" ? addon.entry : undefined
+            if (entryValue === undefined) continue
             const install = entryValue.install
             progress(`  ${entryValue.id}: applying in the k3s sandbox`)
             const namespace = install.by === "manifest" ? (entryValue.ui?.namespace ?? addon.name) : addon.name
@@ -255,7 +259,11 @@ export const testCatalog = async (catalog: Catalog, ids: readonly string[], pins
     const skipped = ids.map((id) => catalog.entries[id]).filter((entryValue): entryValue is CatalogEntry => entryValue !== undefined && !testable(entryValue))
     for (const entryValue of skipped) results.push({ id: entryValue.id, outcome: "skipped", detail: `installed by ${entryValue.install.by}: nothing the catalog deploys itself` })
     const testIds = ids.filter((id) => catalog.entries[id] !== undefined && testable(catalog.entries[id]))
-    const k3sIds = testIds.filter((id) => catalog.entries[id]?.platforms.includes("k3s") === true && catalog.entries[id]?.platforms.length === 1)
+    const k3sOnly = (id: string): boolean => {
+        const platforms = catalog.entries[id]?.platforms ?? []
+        return platforms.length === 1 && platforms[0] === "k3s"
+    }
+    const k3sIds = testIds.filter(k3sOnly)
     const dockerIds = testIds.filter((id) => !k3sIds.includes(id))
     // Each docker entry in its own sandbox with its requirements: one entry's failure never hides another's.
     for (const id of dockerIds) {
@@ -263,7 +271,10 @@ export const testCatalog = async (catalog: Catalog, ids: readonly string[], pins
         const got = await dockerSandbox(catalog, order, pins, sandbox, cwd, progress)
         results.push(...got.filter((result) => result.id === id || (!wanted.has(result.id) && result.outcome === "fail")).map((result) => (result.id === id ? result : { ...result, id, detail: `its requirement ${result.id} failed: ${result.detail}` })))
     }
-    for (const id of k3sIds) results.push(...(await k3sSandbox(catalog, [catalog.entries[id]!], sandbox, cwd, progress)))
+    for (const id of k3sIds) {
+        const entryValue = catalog.entries[id]
+        if (entryValue !== undefined) results.push(...(await k3sSandbox(catalog, [entryValue], sandbox, cwd, progress)))
+    }
     return results
 }
 
