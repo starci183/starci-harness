@@ -29,6 +29,7 @@
 @import "./components-lesson.css";
 @import "./components-spacing.css";
 @import "./entry-frame.css";
+@import "./components-site-header.css";
 @import "./components-mobile.css";
 
 @layer starci-grammar-common {
@@ -870,23 +871,46 @@
             display: inline-flex;
         }
 
-        /* Without `collapse` a narrow toolbar wraps: the dropdowns take the next line at the start. */
+        /*
+         * SEARCH AND THE FILTER ON ONE ROW (0.64.65, h-grammar-mobile-2; NIVO mobile-adoption at 375: the lone "Lọc" landed on a right-aligned
+         * row of its own under the search). On a phone the search no longer takes a whole line: it grows into the room the row leaves (a floor
+         * of 8rem keeps a few words readable) and the folded filter button ("Lọc" and its count, a 40 border Button) and the view's commands
+         * stand after it on the SAME row. Only when the end is wider than the row less that floor does it wrap under the search, at the start.
+         * Tabs on the row keep a line of their own above the search, so the strip is never squeezed beside it.
+         */
         .starci-core-page-toolbar-row:has(.starci-core-page-toolbar-search) {
             flex-wrap: wrap;
         }
 
         .starci-core-page-toolbar-search {
+            min-width: min(8rem, 100%);
+            flex: 1 1 8rem;
+        }
+
+        .starci-core-page-toolbar-row:has(.starci-core-page-toolbar-search) > .starci-core-page-toolbar-tabs {
             flex-basis: 100%;
+        }
+
+        /* The search grows, so the end needs no push on the shared row; on a line of its own (it wrapped) it starts at the start, never alone at the right. */
+        .starci-core-page-toolbar-row:has(.starci-core-page-toolbar-search) > .starci-core-page-toolbar-end {
+            margin-inline-start: 0;
         }
 
         .starci-core-page-toolbar[data-grammar-toolbar-collapse="none"] .starci-core-page-toolbar-row {
             flex-wrap: wrap;
         }
 
-        .starci-core-page-toolbar[data-grammar-toolbar-collapse="none"] .starci-core-page-toolbar-end {
+        /* Without `collapse` and with no search, the dropdowns take the next line at the start, the whole width. */
+        .starci-core-page-toolbar[data-grammar-toolbar-collapse="none"] .starci-core-page-toolbar-row:not(:has(.starci-core-page-toolbar-search)) .starci-core-page-toolbar-end {
             min-width: 0;
             flex: 1 1 100%;
             margin-inline-start: 0;
+        }
+
+        /* Without `collapse` but beside a search, the dropdowns stand after it while they fit, and wrap to the start when they do not. */
+        .starci-core-page-toolbar[data-grammar-toolbar-collapse="none"] .starci-core-page-toolbar-row:has(.starci-core-page-toolbar-search) .starci-core-page-toolbar-end {
+            min-width: 0;
+            flex: 0 1 auto;
         }
 
         .starci-core-page-toolbar[data-grammar-toolbar-collapse="none"] .starci-core-page-toolbar-filters {
@@ -1947,6 +1971,50 @@
         height: 2px !important;
         margin-block-end: 0 !important;
         background: var(--starci-core-tabs-indicator, var(--grammar-accent-line, var(--accent))) !important;
+    }
+
+    /*
+     * TABS WITH PROGRESS (0.64.65, h-grammar-mobile-2): a strip of auto-advancing views (a reel). Every tab that carries a `progress` share
+     * draws a 2px line where the selected underline would lie (on the strip's line, across the tab's label box: the tab's own inline padding
+     * kept clear), the empty track (`--grammar-bar-track`, the one neutral every bar is drawn on) filled from the reading start in the
+     * strip's underline colour by the share. The fill IS the selection's mark, so the vendor's travelling indicator is not drawn on such a
+     * strip. The fill is a `scaleX` (no layout per frame) eased over the motion step so a player's ticks read as one movement; under
+     * reduced motion it steps. Right to left it grows from the right.
+     */
+    .starci-core-tabs-frame[data-grammar-tabs-progress="true"] .starci-core-tabs .tabs__indicator {
+        display: none !important;
+    }
+
+    .starci-core-tab-progress {
+        position: absolute;
+        inset-block-end: calc(-1 * var(--starci-core-tabs-line-width));
+        inset-inline: var(--starci-core-tab-padding-start, var(--grammar-inset)) var(--grammar-inset);
+        block-size: 2px;
+        overflow: hidden;
+        border-radius: var(--grammar-radius-pill);
+        background: var(--grammar-bar-track);
+        pointer-events: none;
+    }
+
+    .starci-core-tab-progress-fill {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        background: var(--starci-core-tabs-indicator, var(--grammar-accent-line, var(--accent)));
+        transform: scaleX(var(--starci-core-tab-progress, 0));
+        transform-origin: left center;
+        transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing);
+    }
+
+    [dir="rtl"] .starci-core-tab-progress-fill,
+    .starci-core-tab-progress-fill:dir(rtl) {
+        transform-origin: right center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .starci-core-tab-progress-fill {
+            transition: none;
+        }
     }
 
     /* A label edit resizes the selected tab; the indicator tracks it without the vendor width animation. */
@@ -3981,12 +4049,20 @@
         padding-inline: var(--grammar-inline-gap);
     }
 
+    /*
+     * THE LABELS FIT (0.64.65, h-grammar-mobile-2; NIVO mobile-adoption: "Khách hàng" was cut to "Khách hà..." at 375). The label is already
+     * the 12 floor (`--grammar-text-xs`, no text under 12), so the type cannot step down. The room is given back instead: the places stand
+     * flush (no gap between them, no inline padding in a place; only the current place draws a ground, so two grounds never touch), which
+     * gives a five-place bar at 375 about 72 per place, enough for a two-word Vietnamese label on one line. A label longer
+     * than its place (a 320 screen, a long word) takes a SECOND line, balanced and centred, never an ellipsis: the bar grows by one line for
+     * every place, so the glyphs stay level.
+     */
     .starci-core-bottom-nav-list {
         display: flex;
         margin: 0;
         padding: 0;
         list-style: none;
-        gap: var(--grammar-identity-gap);
+        gap: 0;
     }
 
     .starci-core-bottom-nav-place {
@@ -4043,13 +4119,18 @@
     }
 
     .starci-core-bottom-nav-label {
+        display: -webkit-box;
         max-width: 100%;
         overflow: hidden;
         font-size: var(--grammar-text-xs);
         font-weight: var(--grammar-weight-medium);
         line-height: var(--grammar-leading-xs);
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        text-align: center;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
     }
 
     .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-label {
@@ -8297,8 +8378,8 @@
 }
 
 /*
- * BackToTop (owner 2026-12-07, look B): the round 44 way back to the top, at the bottom end corner over the page. The ring round it fills in the
- * accent with the page's scroll. ONE ring (owner 2026-12-08: "1 vòng bọc lấy thôi"): the button fills the whole 44 box with no border of its own,
+ * BackToTop (owner 2026-12-07, look B): the round 40 way back to the top (the one control size since 0.64.65; it was 44), at the bottom end corner over the page. The ring round it fills in the
+ * accent with the page's scroll. ONE ring (owner 2026-12-08: "1 vòng bọc lấy thôi"): the button fills the whole 40 box with no border of its own,
  * and the ring is drawn over its edge, so the track is the button's border and the fill runs along it. It fades in once the reader is past the
  * first screen.
  */
@@ -8308,8 +8389,9 @@
         inset-block-end: max(var(--grammar-page-inset), env(safe-area-inset-bottom));
         inset-inline-end: max(var(--grammar-page-inset), env(safe-area-inset-right));
         z-index: 40;
-        inline-size: 2.75rem;
-        block-size: 2.75rem;
+        /* The one control size (DNA-COMMON-ONE-CONTROL-SIZE): the token, never a number of its own. */
+        inline-size: var(--starci-core-control-min-size);
+        block-size: var(--starci-core-control-min-size);
         opacity: 0;
         pointer-events: none;
         transition: opacity var(--starci-core-motion-duration) var(--starci-core-motion-easing);

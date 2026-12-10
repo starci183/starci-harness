@@ -239,6 +239,19 @@ const DisabledReason = ({ reason, reasonId, children }: { readonly reason: strin
     )
 }
 
+/**
+ * THE WHOLE LABEL ON HOVER WHEN IT IS CUT (0.64.65, h-grammar-mobile-2). A Button's label is one line and is never cut, except where a frame
+ * lets the button shrink (the TopBar's brand slot: the workspace switcher on a phone ends its name in an ellipsis). When a pointer rests on
+ * the label, its `title` is set to the whole label only while the label overflows its box, and removed when it fits again, so an uncut
+ * button never shows a tooltip. It reads the size once per hover, never on a resize, so no observer runs. The accessible name is the label's
+ * text either way; the `title` is for a sighted pointer reader only.
+ */
+const revealCutLabel = (event: { readonly currentTarget: HTMLSpanElement }): void => {
+    const label = event.currentTarget
+    if (label.scrollWidth > label.clientWidth + 1) label.title = label.textContent ?? ""
+    else label.removeAttribute("title")
+}
+
 const ButtonControl = (props: ButtonProps & { readonly reasonId?: string }) => (props.isLoading === true ? <HiddenSkeleton><ButtonFace {...props} /></HiddenSkeleton> : <ButtonFace {...props} />)
 
 const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
@@ -270,7 +283,7 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
     const content = (
         <>
             {isPending && !isLoading ? <HeroSpinner size="sm" color="current" aria-hidden="true" /> : startContent}
-            <span data-grammar-button-label="true" aria-busy={isPending || undefined}>{children}</span>
+            <span data-grammar-button-label="true" aria-busy={isPending || undefined} onPointerEnter={revealCutLabel}>{children}</span>
             {isPending && !isLoading ? null : endContent}
         </>
     )

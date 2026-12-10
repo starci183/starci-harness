@@ -3,7 +3,7 @@
 import { useIsLoading, withRegionInert } from "../../regionScope.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { Tabs as HeroTabs } from "@heroui/react"
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { PlainPressable } from "../../PlainPressable.js"
 import { visibleOptionIndexes } from "../../fitIndexes.js"
 import { DropdownMenu } from "../DropdownMenu/index.js"
@@ -41,6 +41,18 @@ export type TabItem = {
      * its page tabs as plain data. The selected link tab follows the current path unless `selectedKey` is given.
      */
     readonly href?: string
+    /**
+     * A progress line on this tab (0.64.65, h-grammar-mobile-2): how far the view the tab stands for has run, from `0` (nothing) to `1` (all),
+     * for a strip of AUTO-ADVANCING views (a reel of demos, a story, a carousel of cases) where each tab plays and hands over to the next.
+     * Give it on every tab of such a strip (a tab not yet played `0`, a played one `1` or `0` as the reel decides, the playing one its share):
+     * each tab then draws a thin empty track under its label and fills it from the reading start in the strip's accent; the strip's own
+     * selected underline gives way to it, since the line that fills IS the selection's mark. The app owns the clock (a player's time, a
+     * timer) and passes the share as it changes; Grammar draws it, clamped to 0..1, and moves the fill smoothly between two values except
+     * under reduced motion, where it steps. The line is decoration (`aria-hidden`); the view's own player carries its state for assistive
+     * technology. Underline (secondary) tabs only; it works in a strip that scrolls (`HorizontalScrollRegion`'s fading edges and page
+     * controls), where the selected tab is kept in view as it is anywhere.
+     */
+    readonly progress?: number
 }
 
 /**
@@ -108,10 +120,12 @@ export type SecondaryTabsProps = TabsCommon & {
 }
 
 /** One option of a primary strip: a short label, no count, no destination. */
-export type PrimaryTabItem = Omit<TabItem, "count" | "isAttention" | "href"> & {
+export type PrimaryTabItem = Omit<TabItem, "count" | "isAttention" | "href" | "progress"> & {
     readonly count?: never
     readonly isAttention?: never
     readonly href?: never
+    /** A pill switch picks a mode of the same data; it never plays, so it draws no progress line. */
+    readonly progress?: never
 }
 
 /** Two to four options. */
@@ -173,6 +187,20 @@ const useLocationPath = (enabled: boolean): readonly [string | undefined, (path:
     }, [enabled])
     return [path, setPath]
 }
+
+/** A share clamped to 0..1; a value that is not a number (NaN from a player not ready yet) counts as nothing played. */
+const clampShare = (share: number): number => (Number.isFinite(share) ? Math.min(1, Math.max(0, share)) : 0)
+
+/**
+ * One tab's progress line (0.64.65): the empty track across the tab's label box and its fill, scaled from the reading start by the share.
+ * The share rides a custom property (`--starci-core-tab-progress`) so the stylesheet owns the drawing: a `scaleX` of the fill (no layout per
+ * frame), mirrored right to left, eased between two values and stepped under reduced motion. Decoration only: `aria-hidden`.
+ */
+const TabProgress = ({ share }: { readonly share: number }) => (
+    <span className="starci-core-tab-progress" data-grammar-tab-progress="true" aria-hidden="true">
+        <span className="starci-core-tab-progress-fill" style={{ "--starci-core-tab-progress": String(clampShare(share)) } as CSSProperties} />
+    </span>
+)
 
 /** Render peer tabs through Core's selected, accessible and responsive treatment. */
 const TabsInner = (props: TabsProps) => {
@@ -273,7 +301,9 @@ const TabsInner = (props: TabsProps) => {
     const folds = !isPill && !isFilter && props.overflowLabel !== undefined
     const frameContract = inset === "page" ? "PADDING-5" : undefined
     const hasEnd = !isPill && props.end !== undefined && props.end !== null && props.end !== false
-    const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false" } as const
+    // A progress strip (0.64.65): any underline tab carries a `progress` share; the fill replaces the selected underline (the stylesheet hides the vendor indicator).
+    const hasProgress = !isPillLook && items.some((item) => item.progress !== undefined)
+    const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false", ...(hasProgress ? { "data-grammar-tabs-progress": "true" } : {}) } as const
 
     // `filter`: the tabs that do not fit fold into a "+n" menu. All tabs draw once to be measured (the widths are kept), then
     // the fit is recomputed from those widths whenever the frame resizes; the selected tab is always one of the shown.
@@ -409,6 +439,7 @@ const TabsInner = (props: TabsProps) => {
                 <span className={tabLabelClassName} style={props.labelVisibility === "always" || item.leading == null ? { display: "inline" } : undefined}>{item.label}</span>
                 {shownCount(item) === undefined ? null : <span className="starci-core-tab-count" data-grammar-tab-count="true" {...(item.isAttention === true ? { "data-grammar-attention": "true" } : {})}>{isLoading ? <SkeletonPlaceholder>{item.count}</SkeletonPlaceholder> : item.count}</span>}
             </span>
+            {hasProgress && item.progress !== undefined ? <TabProgress share={item.progress} /> : null}
             <HeroTabs.Indicator />
         </HeroTabs.Tab>
     ))
