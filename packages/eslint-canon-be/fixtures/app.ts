@@ -6,6 +6,8 @@
 /** One side of an app declaration: its apps, connections, optional slots, reads and any other declared field. */
 export interface SideDeclaration {
     readonly apps?: readonly { readonly name: string; readonly kind: string; readonly contract?: string; readonly package?: string; readonly bin?: string }[]
+    /** The databases hfs.json declares at its top level (`{ <name>: { schema, apps } }`); derived from `connections` when absent. */
+    readonly databases?: Readonly<Record<string, { readonly schema: string; readonly apps: readonly string[] }>>
     readonly connections?: readonly { readonly name: string; readonly envPrefix: string; readonly owner?: string; readonly isolation?: string }[]
     readonly [field: string]: unknown
 }
@@ -27,9 +29,18 @@ const OTHER: Readonly<Record<"be" | "fe", SideDeclaration>> = { be: { apps: [{ n
  * @param fields - Its apps, optionalSlots, connections and reads.
  * @returns The app hfs.json object.
  */
-export const appDeclaration = (side: "be" | "fe", fields: SideDeclaration): AppDeclaration => ({
-    hfs: 3,
-    kind: "app",
-    project: "fixture",
-    sides: { ...OTHER, [side]: { ...(side === "fe" ? { grammar: "core" } : {}), ...fields } },
-})
+export const appDeclaration = (side: "be" | "fe", fields: SideDeclaration): AppDeclaration => {
+    const { databases, ...sideFields } = fields
+    const apps = sideFields.apps ?? OTHER[side].apps ?? []
+    const derived = side === "be" && sideFields.connections !== undefined
+        ? Object.fromEntries(sideFields.connections.map((connection) => [connection.name, { schema: connection.name === "core" ? "public" : connection.name.replaceAll("-", "_"), apps: apps.map((app) => app.name) }]))
+        : undefined
+    const block = databases ?? derived
+    return {
+        hfs: 3,
+        kind: "app",
+        project: "fixture",
+        ...(block !== undefined && Object.keys(block).length > 0 ? { databases: block } : {}),
+        sides: { ...OTHER, [side]: { ...(side === "fe" ? { grammar: "core" } : {}), ...sideFields } },
+    }
+}

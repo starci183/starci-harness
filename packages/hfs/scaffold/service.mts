@@ -34,7 +34,6 @@ export class ScaffoldError extends Error {
 const KIT = '@starci/jest-preset';
 /** The database decorator of platform/database, which takes the database name, and the token function exported beside it. */
 const ENTITY_MANAGER_DECORATOR = 'InjectEntityManagerOf';
-const ENTITY_MANAGER_TOKEN = 'entityManagerToken';
 const CLOCK_START = '2026-01-01T00:00:00.000Z';
 const PRINT_WIDTH = 120;
 const INDENT = '    ';
@@ -67,7 +66,7 @@ interface TypeInfo {
 /**
  * A constructor dependency: an `@Inject*()` token, or a class-typed parameter. `token` is the name the doubles table matches; `tokenImport` is the
  * exported value a spec imports and `provide` the expression it provides the double under (both are `token` but for the database decorator:
- * `@InjectEntityManagerOf("core")` is provided under `entityManagerToken("core")`).
+ * `@InjectEntityManagerOf("core")` is provided under `CORE_ENTITY_MANAGER`).
  */
 type ServiceDependency =
   | { readonly kind: 'token'; readonly name: string; readonly decorator: string; readonly token: string; readonly tokenImport: string; readonly provide: string; readonly module: string; readonly type: TypeInfo }
@@ -116,11 +115,11 @@ function readServiceShape({ ts, fileName, text }: { ts: typeof TypeScript, fileN
         continue;
       }
       if (callee === ENTITY_MANAGER_DECORATOR) {
-        // The token of a named database: `InjectEntityManagerOf("core")` is provided under `entityManagerToken("core")`, exported beside the decorator.
+        // The token of a named database: `InjectEntityManagerOf("core")` is provided under `CORE_ENTITY_MANAGER`, the unique symbol exported beside the decorator.
         const argument = decorator.arguments[0];
         if (!imported.has(callee)) throw new ScaffoldError('HFS_NEW_TOKEN_UNKNOWN', `${fileName}: ${callee} is not imported, so the module that exports its token is unknown`);
         if (!argument || !ts.isStringLiteralLike(argument)) throw new ScaffoldError('HFS_NEW_TOKEN_UNKNOWN', `${fileName}: ${callee} of ${name} must name its database as a string literal, ${callee}("core")`);
-        dependencies.push({ kind: 'token', name, decorator: callee, token: `${databasePrefix(argument.text)}_ENTITY_MANAGER`, tokenImport: ENTITY_MANAGER_TOKEN, provide: `${ENTITY_MANAGER_TOKEN}("${argument.text}")`, module: imported.get(callee)!.module, type: typeOf(parameter.type) });
+        dependencies.push({ kind: 'token', name, decorator: callee, token: `${databasePrefix(argument.text)}_ENTITY_MANAGER`, tokenImport: `${databasePrefix(argument.text)}_ENTITY_MANAGER`, provide: `${databasePrefix(argument.text)}_ENTITY_MANAGER`, module: imported.get(callee)!.module, type: typeOf(parameter.type) });
         continue;
       }
       if (callee.startsWith('Inject')) {

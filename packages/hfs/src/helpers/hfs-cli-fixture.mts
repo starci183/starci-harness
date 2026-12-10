@@ -38,7 +38,7 @@ const FE_CORE_DEPENDENCIES = Object.fromEntries((FE_STACK.concerns as FeConcern[
 export const PRESETS = { sonarExclusions: jestPreset.sonarExclusions() };
 
 /** An app declaration: the be side of `be` and the fe side of `fe` (hfs.json sides.<side>). */
-export const appOf = ({ be = { apps: [{ name: 'core', kind: 'api' }] }, fe = { apps: [{ name: 'web', kind: 'next' }] }, project = 'demo' }: { be?: SideDeclaration; fe?: SideDeclaration; project?: string } = {}): AppDeclaration => ({ hfs: 3, kind: 'app', project, sides: { be: { kinds: ['api'], ...be }, fe: { grammar: 'core', ...fe } } });
+export const appOf = ({ be = { apps: [{ name: 'core', kind: 'api' }] }, fe = { apps: [{ name: 'web', kind: 'next' }] }, project = 'demo' }: { be?: SideDeclaration; fe?: SideDeclaration; project?: string } = {}): AppDeclaration => ({ hfs: 3, kind: 'app', project, databases: { core: { schema: 'public', apps: ['core'] } }, sides: { be: { kinds: ['api'], ...be }, fe: { grammar: 'core', ...fe } } });
 /** The clean app of most specs: one api app, one Next app. */
 export const APP = appOf();
 /** An app whose fe side holds two Next apps. */
@@ -210,7 +210,7 @@ export function writeCleanRepo(declaration: AppDeclaration = APP, { declare = tr
   const required = resolver.requiredPaths().paths.map((entry) => entry.path);
   for (const file of required) if (!file.endsWith('/')) put(file, requiredContent(file));
   // An app's schema authority holds at least one migration (app.db.migrations, minInstances 1).
-  put('db/migrations/20260101000000_baseline.sql', 'select 1;\n');
+  put('db/migrations/core/20260101000000_baseline.sql', 'select 1;\n');
   writeFrontend(declaration, required, writers);
   writeBackend(declaration, required, writers);
   // Both sides' tsconfig.json are the managed ones (they extend @starci/tsconfig/be.json or next.json, see installTypeScript).

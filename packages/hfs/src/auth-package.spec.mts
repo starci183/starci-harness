@@ -49,9 +49,9 @@ test('the starter depends on @starci/auth at its pin and on none of the identity
 
 test('the baseline migration of the starter holds the package\'s session tables and the account doors byte for byte, and grants app_be nothing on schema auth', (t) => {
   const root = lite(t);
-  const [baseline] = fs.readdirSync(path.join(root, 'db', 'migrations')).filter((name) => name.endsWith('_baseline.sql'));
+  const [baseline] = fs.readdirSync(path.join(root, 'db', 'migrations', 'core')).filter((name) => name.endsWith('_baseline.sql'));
   assert.ok(baseline);
-  const text = fs.readFileSync(path.join(root, 'db', 'migrations', baseline), 'utf8');
+  const text = fs.readFileSync(path.join(root, 'db', 'migrations', 'core', baseline), 'utf8');
   assert.ok(text.includes(fs.readFileSync(AUTH_SQL, 'utf8')), 'packages/auth/migrations/identity-sessions.sql is the owner of the tables');
   assert.doesNotMatch(text, /refresh_sessions/u);
   assert.ok(text.includes(fs.readFileSync(DOORS_SQL, 'utf8')), 'templates/app/auth-doors.sql.partial is the owner of the account doors');

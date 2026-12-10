@@ -13,5 +13,8 @@ export const platformModules = (options: CliAppOptions): Array<DynamicModule> =>
     IdsModule.register({ isGlobal: true }),
     LoggingModule.register({ isGlobal: true, info: "stderr" }),
     HttpModule.register({ isGlobal: true }),
-    DatabaseModule.register({ isGlobal: true, connections: options.connections.map((connection) => ({ ...connection, entities: CORE_ENTITIES })) }),
+    DatabaseModule.register({
+        isGlobal: true,
+        connections: options.connections.map((connection) => ({ ...connection, entities: CORE_ENTITIES })),
+    }),
 ]

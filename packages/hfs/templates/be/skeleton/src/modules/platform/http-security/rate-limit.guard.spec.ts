@@ -7,7 +7,7 @@ import { In, LessThanOrEqual, MoreThan } from "typeorm"
 import { FakeClock, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import type { FakeQueryBuilder, MockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
-import { entityManagerToken } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { HttpSecurityErrorCode } from "./errors/http-security.error"
 import { HTTP_SECURITY_OPTIONS } from "./http-security.decorators"
 import type { HttpSecurityOptions } from "./http-security.options"
@@ -59,7 +59,7 @@ const build = async (entityManager: MockEntityManager, tier?: RateTier, exceeded
             { provide: Reflector, useValue: reflector },
             { provide: CLOCK, useValue: new FakeClock(AT) },
             { provide: HTTP_SECURITY_OPTIONS, useValue: options },
-            { provide: entityManagerToken("core"), useValue: entityManager },
+            { provide: CORE_ENTITY_MANAGER, useValue: entityManager },
         ],
     }).compile()
     return { guard: moduleRef.get(RateLimitGuard), reflector }

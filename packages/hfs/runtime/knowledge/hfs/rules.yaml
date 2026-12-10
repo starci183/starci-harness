@@ -1500,7 +1500,7 @@ rules:
       - {kind: eslint-be, id: connection-map}
     gates: ["pre-commit","settle","land","ci"]
     docs: ["docs/backend-boundary-proofs.md#r84"]
-    exemplifiedBy: ["packages/hfs/templates/be/skeleton/src/modules/platform/database/database.names.ts","packages/hfs/templates/be/skeleton/src/modules/platform/database/database.decorators.ts",{"path":"packages/eslint/be/r84-connection-coverage.spec.mjs","codes":["BE_CONNECTION_DUPLICATE"]}]
+    exemplifiedBy: ["packages/hfs/templates/be/skeleton/src/modules/platform/database/database.type.ts","packages/hfs/templates/be/skeleton/src/modules/platform/database/database.decorators.ts",{"path":"packages/eslint/be/r84-connection-coverage.spec.mjs","codes":["BE_CONNECTION_DUPLICATE"]}]
     proves: [{"path":"packages/eslint/be/r84-connection-coverage.spec.mjs","codes":["BE_CONNECTION_DUPLICATE"]}]
     witness: [{"path":"packages/eslint/be/r84-connection-coverage.spec.mjs","codes":["BE_CONNECTION_DUPLICATE"]},]
   - id: R85

@@ -1,15 +1,19 @@
 import type { EntityManager } from "typeorm"
-import type { DatabaseName } from "./database.names"
+import type { DatabaseName } from "./database.type"
 
 /** One connection the probe checks: its name and its shared EntityManager. */
 export interface ProbedConnection {
+    /** The declared name of the database this connection reaches. */
     readonly name: DatabaseName
-    readonly entityManager: EntityManager
+    /** The shared EntityManager of that database; the probe only opens a transaction on it. */
+    readonly entityManager: Pick<EntityManager, "transaction">
 }
 
 /** The health of one connection, by name. */
 export interface ConnectionHealth {
+    /** The declared name of the database that was probed. */
     readonly name: DatabaseName
+    /** Whether a transaction on that database opened and committed. */
     readonly ok: boolean
 }
 
@@ -19,20 +23,24 @@ export class DatabaseProbeService {
 
     /** Reaches every database and fails (with the first cause) when any transaction cannot complete. */
     async probe(): Promise<void> {
-        await Promise.all(this.connections.map((connection) => connection.entityManager.transaction(() => Promise.resolve(undefined))))
+        await Promise.all(
+            this.connections.map((connection) =>
+                connection.entityManager.transaction(() => Promise.resolve(undefined)),
+            ),
+        )
     }
 
     /** Reaches every database and reports each by name; never rejects. */
-    async health(): Promise<ReadonlyArray<ConnectionHealth>> {
+    health(): Promise<ReadonlyArray<ConnectionHealth>> {
         return Promise.all(
-            this.connections.map(async ({ name, entityManager }) => {
-                try {
-                    await entityManager.transaction(() => Promise.resolve(undefined))
-                    return { name, ok: true }
-                } catch {
-                    return { name, ok: false }
-                }
-            }),
+            this.connections.map(({ name, entityManager }) =>
+                entityManager
+                    .transaction(() => Promise.resolve(undefined))
+                    .then(
+                        () => ({ name, ok: true }),
+                        () => ({ name, ok: false }),
+                    ),
+            ),
         )
     }
 }

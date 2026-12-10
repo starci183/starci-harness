@@ -1,5 +1,5 @@
 import type { Secret } from "@modules/platform/config"
-import type { DatabaseName } from "./database.names"
+import type { DatabaseName } from "./database.type"
 
 /** An entity class as TypeORM registers it. */
 export type EntityClass = new () => object

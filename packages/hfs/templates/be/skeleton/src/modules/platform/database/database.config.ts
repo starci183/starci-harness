@@ -1,6 +1,6 @@
 import type { EnvSource } from "@modules/platform/config"
 import type { DatabaseConnectionOptions } from "./database.options"
-import type { DatabaseName } from "./database.names"
+import type { DatabaseName } from "./database.type"
 
 /**
  * Reads the least-privilege PostgreSQL connection of one named database: `<N>_DB_URL`, `<N>_DB_SCHEMA`, `<N>_DB_POOL_MAX` and

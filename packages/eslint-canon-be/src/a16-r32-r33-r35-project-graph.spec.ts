@@ -95,7 +95,7 @@ for (const edition of ['lite'] as const) {
         const misplaced = "src/features/api/checkout/application/record.entity.ts"
         // lite has no be migration: its owned shape is the entity list that CORE_ENTITIES names (BE-PERSISTENCE-3)
         const correct = (edition as string) === "full" ? schemaRepo(t, edition, { [misplaced]: ENTITY }) : liteRepo(t, LITE_NAMED, { [misplaced]: ENTITY })
-        const unknown = schemaRepo(t, edition, { [APP]: registration("journal"), "apps/cli/src/app.module.ts": registration("journal") })
+        const unknown = liteRepo(t, LITE_NAMED, { [APP]: liteRegistration("journal"), "apps/cli/src/app.module.ts": liteRegistration("journal") })
         correct.tester.run("schema-owner", ruleNamed(rules, "schema-owner"), {
             valid: (edition as string) === "full"
                 ? [source(correct, APP), source(correct, `${OWNER}/index.ts`), source(correct, `${OWNER}/persistence/connection.ts`), source(correct, `${OWNER}/persistence/entities/record.entity.ts`), source(correct, `${OWNER}/persistence/migrations/1789800000000-create-records.ts`)]
@@ -107,7 +107,7 @@ for (const edition of ['lite'] as const) {
         unknown.tester.run("schema-owner", ruleNamed(rules, "schema-owner"), {
             valid: [source(unknown, `${OWNER}/persistence/entities/record.entity.ts`)],
             invalid: [
-                invalid(unknown, "apps/cli/src/app.module.ts", 4, /BE_SCHEMA_OWNER.*which hfs\.json does not declare/),
+                invalid(unknown, "apps/cli/src/app.module.ts", 4, /BE_SCHEMA_OWNER.*which hfs.json databases does not declare/),
             ],
         })
     })
@@ -123,6 +123,15 @@ const LITE_SCHEMA_FILES = {
     "apps/core/src/main.ts": "void 0;\n",
     "apps/cli/src/main.ts": "void 0;\n",
 }
+/** An app composition registering the entity list of the billing capability on the database `name`. */
+const liteRegistration = (name: string) => [
+    "import { Module } from '@nestjs/common';",
+    "import { DatabaseModule } from '../../../src/modules/platform/database';",
+    "import { billingEntities } from '../../../src/modules/domain/billing';",
+    "@Module({ imports: [DatabaseModule.register({ name: '" + name + "', entities: billingEntities })] })",
+    "export class AppModule {}",
+    "",
+].join("\n")
 const LITE_LIST = "src/modules/platform/database/entities.ts"
 const LITE_NAMED = "import { billingEntities } from '../../domain/billing';\nexport const CORE_ENTITIES = [...billingEntities];\n"
 const liteRepo = (t: TestContext, list: string, files: Readonly<Record<string, string>> = {}) => repo(t, {

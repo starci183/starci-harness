@@ -111,6 +111,28 @@ function injectorCallOf(kit: MachineKit, declaration: Declaration): CallExpressi
   return injectorCall;
 }
 
+/** `InjectEntityManagerOf` -> the thing it injects, `ENTITY_MANAGER`: the middle of an `Inject<Thing>Of("<name>")` decorator. */
+const NAMED_INJECT = /^Inject([A-Za-z0-9]+)Of$/u;
+
+/**
+ * The token of a named injector, `@InjectEntityManagerOf("core")`: the exported const `CORE_ENTITY_MANAGER` (the name in UPPER_SNAKE, then the thing)
+ * that sits beside the decorator, so a unit spec provides it under that plain identifier. Null when the decorator is not one, or the const is absent.
+ */
+function tokenOfNamedInjector(kit: MachineKit, head: DecoratorHead, declaration: Declaration): ResolvedToken | null {
+  const { ts } = kit;
+  const literal = head.call?.arguments[0];
+  const thing = NAMED_INJECT.exec(head.callee.text)?.[1];
+  if (!thing || !literal || !ts.isStringLiteralLike(literal)) return null;
+  const wanted = `${literal.text.toUpperCase().replaceAll('-', '_')}_${thing.replace(/([a-z0-9])([A-Z])/gu, '$1_$2').toUpperCase()}`;
+  let found: VariableDeclaration | null = null;
+  kit.walk(declaration.getSourceFile(), node => {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === wanted) found = node;
+    return found === null;
+  });
+  const named = found as VariableDeclaration | null;
+  return named && ts.isIdentifier(named.name) ? { kind: 'token', name: wanted, declaration: named, argument: named.name, external: false } : null;
+}
+
 /** The injector token of a custom `Inject<Thing>()` decorator, or an unresolved reason. */
 function tokenOfInjectDecorator(kit: MachineKit, checker: TypeChecker, parameter: ParameterDeclaration, decorator: Decorator): InjectToken | null {
   const { ts } = kit;
@@ -122,7 +144,7 @@ function tokenOfInjectDecorator(kit: MachineKit, checker: TypeChecker, parameter
   const injectorCall = injectorCallOf(kit, declaration);
   if (!injectorCall) return { kind: 'unresolved', reason: `${head.callee.text}() is not built with injector<T>(TOKEN)`, node: parameter, decorator: head.callee.text };
   const declarationChecker = kit.checkerOf(declaration.getSourceFile());
-  return { ...tokenOfArgument(kit, declarationChecker, injectorCall.arguments[0]), decorator: head.callee.text, decoratorDeclaration: declaration, injectorCall };
+  return { ...(tokenOfNamedInjector(kit, head, declaration) ?? tokenOfArgument(kit, declarationChecker, injectorCall.arguments[0])), decorator: head.callee.text, decoratorDeclaration: declaration, injectorCall };
 }
 
 /** The class a parameter type names, judged where the type is declared; null when it is not a class type. */

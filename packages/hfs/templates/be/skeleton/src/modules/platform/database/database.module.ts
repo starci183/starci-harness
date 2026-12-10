@@ -3,10 +3,9 @@ import { TypeOrmModule, getDataSourceToken } from "@nestjs/typeorm"
 import type { DataSource, EntityManager } from "typeorm"
 import { guardPool } from "./pool-guard.policy"
 import { DatabaseProbeService } from "./database-probe.service"
-import type { DatabaseName } from "./database.names"
 import { DATABASE_OPTIONS } from "./database.port"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./database.module-definition"
-import { DATABASE_PROBE, entityManagerToken } from "./database.decorators"
+import { DATABASE_PROBE, ENTITY_MANAGER_TOKENS } from "./database.decorators"
 
 /** The `schema` option of a connection, left out when the connection names none. */
 const schemaOption = (schema: string | undefined): Partial<Record<"schema", string>> =>
@@ -29,11 +28,10 @@ export class DatabaseModule extends ConfigurableModuleClass {
     static register(options: typeof OPTIONS_TYPE): DynamicModule {
         const base = super.register(options)
         const managers = options.connections.map((connection) => ({
-            provide: entityManagerToken(connection.name),
+            provide: ENTITY_MANAGER_TOKENS[connection.name],
             inject: [getDataSourceToken(connection.name)],
             useFactory: (source: DataSource) => {
-                const master: unknown = Reflect.get(source.driver, "master")
-                if (typeof master === "object" && master !== null && typeof Reflect.get(master, "connect") === "function") guardPool(master as Parameters<typeof guardPool>[0])
+                guardPool(Reflect.get(source.driver, "master"))
                 return source.manager
             },
         }))
@@ -43,7 +41,12 @@ export class DatabaseModule extends ConfigurableModuleClass {
                 provide: DATABASE_PROBE,
                 inject: managers.map((manager) => manager.provide),
                 useFactory: (...entityManagers: Array<EntityManager>) =>
-                    new DatabaseProbeService(names.map((name: DatabaseName, index) => ({ name, entityManager: entityManagers[index] as EntityManager }))),
+                    new DatabaseProbeService(
+                        entityManagers.flatMap((entityManager, index) => {
+                            const name = names[index]
+                            return name === undefined ? [] : [{ name, entityManager }]
+                        }),
+                    ),
             },
         ]
         return {
@@ -56,7 +59,10 @@ export class DatabaseModule extends ConfigurableModuleClass {
                         type: "postgres",
                         url: connection.url.reveal(),
                         ...schemaOption(connection.schema),
-                        extra: { max: connection.poolMax ?? DEFAULT_POOL_MAX, connectionTimeoutMillis: connection.acquireTimeoutMs ?? DEFAULT_ACQUIRE_TIMEOUT_MS },
+                        extra: {
+                            max: connection.poolMax ?? DEFAULT_POOL_MAX,
+                            connectionTimeoutMillis: connection.acquireTimeoutMs ?? DEFAULT_ACQUIRE_TIMEOUT_MS,
+                        },
                         entities: [...connection.entities],
                         synchronize: false,
                         ...CONNECT_RETRY,

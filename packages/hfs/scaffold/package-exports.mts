@@ -57,8 +57,7 @@ const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.
     {
       file: "be/src/modules/platform/database/index.ts",
       source: "./database.decorators",
-      // entityManagerToken: the token function a generated table service's unit spec provides its EntityManager double under.
-      names: ["InjectEntityManagerOf", "entityManagerToken"],
+      names: ["InjectEntityManagerOf"],
     },
   ],
   // The queue and jobs capabilities state their outbox and claim statements with the sql tag and walk rows with the in-order relay

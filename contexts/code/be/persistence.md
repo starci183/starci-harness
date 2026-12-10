@@ -155,7 +155,7 @@ Enforced by: `must-inject-entity-manager`, `named-entity-manager-only`, `no-inje
 ## BE-PERSISTENCE-8 One database is one name and one injector
 
 `hfs.json` `databases` names each database `{ "<name>": { "schema", "apps" } }` (no database is called `primary`; an app that
-connects to one lists it by name). `platform/database` holds `database.names.ts` (the `DatabaseName` union of the declared
+connects to one lists it by name). `platform/database` holds `database.type.ts` (the `DatabaseName` union of the declared
 names), `database.config.ts` (`parseDatabaseConfig(env, name)`, reading only the `<NAME>_DB_*` keys: `_URL`, `_SCHEMA`,
 `_POOL_MAX`, `_ACQUIRE_TIMEOUT`) and `database.decorators.ts` (`InjectEntityManagerOf("<name>")` over
 `entityManagerToken("<name>")`, one memoized token per name). The app root opens each database of its app with

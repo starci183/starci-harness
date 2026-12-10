@@ -33,7 +33,6 @@ test('a registration whose names a Prettier-broken export already holds leaves t
     '    InjectDatabaseProbe,',
     '    InjectEntityManagerOf,',
     '    VERY_LONG_NAME_OF_A_PROBE_TOKEN_FOR_WIDTH,',
-    '    entityManagerToken,',
     '} from "./database.decorators"',
     '',
   ].join('\n');
@@ -45,5 +44,5 @@ test('a registration whose names a Prettier-broken export already holds leaves t
 test('a registration joins the statement of its source and the statement is broken once it passes the print width', (t) => {
   const result = after(app(t, 'export { DATABASE_PROBE, InjectDatabaseProbe, VERY_LONG_NAME_OF_A_PROBE_TOKEN_FOR_WIDTH } from "./database.decorators"\n'));
   assert.equal(result.match(/from "\.\/database\.decorators"/gu)?.length, 1, 'one statement per source');
-  assert.match(result, /^export \{\n {4}DATABASE_PROBE,\n {4}InjectDatabaseProbe,\n {4}InjectEntityManagerOf,\n {4}VERY_LONG_NAME_OF_A_PROBE_TOKEN_FOR_WIDTH,\n {4}entityManagerToken,\n\} from "\.\/database\.decorators"$/mu);
+  assert.match(result, /^export \{\n {4}DATABASE_PROBE,\n {4}InjectDatabaseProbe,\n {4}InjectEntityManagerOf,\n {4}VERY_LONG_NAME_OF_A_PROBE_TOKEN_FOR_WIDTH,\n\} from "\.\/database\.decorators"$/mu);
 });

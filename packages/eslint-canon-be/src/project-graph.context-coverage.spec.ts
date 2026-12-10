@@ -31,45 +31,40 @@ const databaseFiles = {
     [`${DATABASE}/database.module.ts`]: "import { Module } from '@nestjs/common';\n@Module({})\nexport class DatabaseModule {\n  static register(options: { connections: { name: string }[] }) { return { module: DatabaseModule, ...options }; }\n}\n",
     [`${DATABASE}/manager.ts`]: "export declare class EntityManager { transaction<T>(run: (manager: EntityManager) => Promise<T>): Promise<T>; save(entity: unknown): Promise<void> }\n",
 }
-const connectionFiles = (name: string, prefix: string) => ({
-    [`${DATABASE}/${name}.connection.ts`]: `export const ${prefix}_CONNECTION = "${name}";\n`,
-    [`${DATABASE}/${name}.decorators.ts`]: `import { getEntityManagerToken } from '@nestjs/typeorm';\nimport { ${prefix}_CONNECTION } from './${name}.connection';\ndeclare function injector(token: unknown): unknown;\nexport const Inject${pascal(name)}EntityManager = () => injector(getEntityManagerToken(${prefix}_CONNECTION));\n`,
-    [`${DATABASE}/${name}.config.ts`]: `export const ${name}Config = () => ({ host: process.env.${prefix}_HOST, port: process.env.${prefix}_PORT, name: process.env.${prefix}_NAME });\n`,
-})
+/** The one injector and the one config of the platform database capability; every declared database is reached through them. */
+const injectorFiles = {
+    [`${DATABASE}/database.decorators.ts`]: "export const entityManagerToken = (name: string): string => name;\nexport const InjectEntityManagerOf = (name: string): PropertyDecorator & ParameterDecorator => () => { void name; };\n",
+    [`${DATABASE}/database.config.ts`]: "export const parseDatabaseConfig = () => ({ url: process.env.IDENTITY_DB_URL, schema: process.env.IDENTITY_DB_SCHEMA, order: process.env.ORDER_DB_URL, billing: process.env.BILLING_DB_URL });\n",
+}
 const entity = (klass: string, table: string) => `import { Column, Entity, PrimaryColumn } from 'typeorm';\n@Entity("${table}")\nexport class ${klass} {\n  @PrimaryColumn({ name: 'id', type: 'uuid' }) id!: string;\n}\n`
-const migration = (klass: string, sqlText: string) => `import { MigrationInterface, QueryRunner } from 'typeorm';\nexport class ${klass} implements MigrationInterface {\n  name = "${klass}";\n  async up(queryRunner: QueryRunner): Promise<void> { await queryRunner.query(\`${sqlText}\`); }\n  async down(queryRunner: QueryRunner): Promise<void> { await queryRunner.query('SELECT 1'); }\n}\n`
-/** A capability with one entity, its migration and the arrays of persistence/connection.ts, exported from its index. */
-const capability = (tier: string, name: string, table: string, extraIndex = "", migrationSql = "SELECT 1") => {
+/** A capability with one entity and its `<c>Entities` list in persistence/entities/index.ts, exported from its index. */
+const capability = (tier: string, name: string, table: string, extraIndex = "") => {
     const root = `src/modules/${tier}/${name}`
     const camel = name.replace(/-(.)/g, (_, c) => c.toUpperCase())
     const klass = `${pascal(camel)}Entity`
-    const migrationClass = `Create${pascal(camel)}1790000000000`
     return {
-        [`${root}/index.ts`]: `export { ${camel}Entities, ${camel}Migrations } from './persistence/connection';\n${extraIndex}`,
-        [`${root}/persistence/connection.ts`]: `import { ${klass} } from './entities/${name}.entity';\nimport { ${migrationClass} } from './migrations/1790000000000-create-${name}';\nexport const ${camel}Entities = [${klass}];\nexport const ${camel}Migrations = [${migrationClass}];\n`,
+        [`${root}/index.ts`]: `export { ${camel}Entities } from './persistence/entities';\n${extraIndex}`,
+        [`${root}/persistence/entities/index.ts`]: `import { ${klass} } from './${name}.entity';\nexport const ${camel}Entities = [${klass}];\n`,
         [`${root}/persistence/entities/${name}.entity.ts`]: entity(klass, table),
-        [`${root}/persistence/migrations/1790000000000-create-${name}.ts`]: migration(migrationClass, migrationSql),
     }
 }
 const IDENTITY_INDEX = "export class IdentityService { lookup(): string { return 'user'; } }\n"
 const BILLING_INDEX = "export class BillingService { charge(): string { return 'record'; } }\n"
 const CART_INDEX = "export class CartService { total(): number { return 1; } }\n"
-/** The imports an entry needs: the connection constant and the arrays of every capability it lists. */
+/** The imports an entry needs: the entity lists of every capability it names. */
 const IMPORTS = {
-    IDENTITY_CONNECTION: "import { IDENTITY_CONNECTION } from '../../../src/modules/platform/database/identity.connection';\nimport { identityEntities, identityMigrations } from '../../../src/modules/domain/identity';\n",
-    ORDER_CONNECTION: "import { ORDER_CONNECTION } from '../../../src/modules/platform/database/order.connection';\nimport { orderEntities, orderMigrations } from '../../../src/modules/domain/order';\nimport { cartEntities, cartMigrations } from '../../../src/modules/domain/cart';\n",
-    BILLING_CONNECTION: "import { BILLING_CONNECTION } from '../../../src/modules/platform/database/billing.connection';\nimport { billingEntities, billingMigrations } from '../../../src/modules/domain/billing';\n",
+    identityEntities: "import { identityEntities } from '../../../src/modules/domain/identity';\n",
+    orderEntities: "import { orderEntities } from '../../../src/modules/domain/order';\nimport { cartEntities } from '../../../src/modules/domain/cart';\n",
+    billingEntities: "import { billingEntities } from '../../../src/modules/domain/billing';\n",
 }
 const registration = (entry: readonly string[]) => `import { Module } from '@nestjs/common';\nimport { DatabaseModule } from '../../../src/modules/platform/database';\n${Object.entries(IMPORTS).filter(([name]) => entry.some((text: string) => text.includes(name))).map(([, text]) => text).join("")}@Module({ imports: [DatabaseModule.register({ connections: [${entry.join(", ")}] })] })\nexport class AppModule {}\n`
-const IDENTITY_ENTRY = "{ name: IDENTITY_CONNECTION, entities: identityEntities, migrations: identityMigrations }"
-const ORDER_ENTRY = "{ name: ORDER_CONNECTION, entities: [...orderEntities, ...cartEntities], migrations: [...orderMigrations, ...cartMigrations] }"
-const BILLING_ENTRY = "{ name: BILLING_CONNECTION, entities: billingEntities, migrations: billingMigrations }"
+const IDENTITY_ENTRY = "{ name: 'identity', entities: identityEntities }"
+const ORDER_ENTRY = "{ name: 'order', entities: [...orderEntities, ...cartEntities] }"
+const BILLING_ENTRY = "{ name: 'billing', entities: billingEntities }"
 
 const BASE = {
     ...databaseFiles,
-    ...connectionFiles("identity", "IDENTITY"),
-    ...connectionFiles("order", "ORDER"),
-    ...connectionFiles("billing", "BILLING"),
+    ...injectorFiles,
     ...capability("domain", "identity", "users", IDENTITY_INDEX),
     ...capability("domain", "order", "orders"),
     ...capability("domain", "cart", "carts", CART_INDEX),
@@ -86,34 +81,33 @@ const CONNECTIONS = [
 ]
 const APPS = [{ name: "identity", kind: "api" }, { name: "order", kind: "api" }, { name: "billing", kind: "api" }, { name: "cli", kind: "cli" }]
 const repo = (t: TestContext, edition: "full" | "lite", files: Readonly<Record<string, string>> = {}, options: { readonly connections?: SideDeclaration["connections"]; readonly apps?: readonly { readonly name: string; readonly kind: string }[] } = {}) => {
-    const f = projectFixture({ edition, files: { ...BASE, ...files }, declaration: { connections: options.connections ?? CONNECTIONS }, apps: options.apps ?? APPS })
+    const f = projectFixture({ edition, files: { ...BASE, ...files }, declaration: { connections: options.connections ?? CONNECTIONS, databases: Object.fromEntries((options.connections ?? CONNECTIONS).map((connection) => [connection.name, { schema: connection.name, apps: [connection.owner ?? connection.name] }])) }, apps: options.apps ?? APPS })
     t.after(f.cleanup)
     return f
 }
 
 const MANAGER = "import type { EntityManager } from '../../platform/database/manager';\n"
 const service = (body: string) => [
-    "import { InjectOrderEntityManager } from '../../platform/database/order.decorators';",
-    "import { InjectBillingEntityManager } from '../../platform/database/billing.decorators';",
+    "import { InjectEntityManagerOf } from '../../platform/database/database.decorators';",
     MANAGER,
     'export class OrderService {',
     '  constructor(',
-    '    @InjectOrderEntityManager() private readonly entityManager: EntityManager,',
-    '    @InjectBillingEntityManager() private readonly billingManager: EntityManager,',
+    "    @InjectEntityManagerOf('order') private readonly entityManager: EntityManager,",
+    "    @InjectEntityManagerOf('billing') private readonly billingManager: EntityManager,",
     '  ) {}',
     body,
     '}',
 ].join('\n')
 const busFiles = capability('platform', 'event-bus', 'event_outbox',
     'export class EventBus { publish(event: unknown, manager: unknown): void { void event; void manager; } }\n')
-const BUS_ORDER_ENTRY = '{ name: ORDER_CONNECTION, entities: [...orderEntities, ...cartEntities, ...eventBusEntities], migrations: [...orderMigrations, ...cartMigrations, ...eventBusMigrations] }'
-const withBus = (entries: readonly string[]) => registration(entries).replace('@Module(', "import { eventBusEntities, eventBusMigrations } from '../../../src/modules/platform/event-bus';\n@Module(")
+const BUS_ORDER_ENTRY = "{ name: 'order', entities: [...orderEntities, ...cartEntities, ...eventBusEntities] }"
+const withBus = (entries: readonly string[]) => registration(entries).replace('@Module(', "import { eventBusEntities } from '../../../src/modules/platform/event-bus';\n@Module(")
 const publisher = (prefix: string) => [
-    "import { Inject" + prefix + "EntityManager } from '../../platform/database/" + prefix.toLowerCase() + ".decorators';",
+    "import { InjectEntityManagerOf } from '../../platform/database/database.decorators';",
     "import { EventBus } from '../../platform/event-bus';",
     MANAGER,
     'export class Publisher {',
-    '  constructor(@Inject' + prefix + 'EntityManager() private readonly entityManager: EntityManager, private readonly bus: EventBus) {}',
+    "  constructor(@InjectEntityManagerOf('" + prefix.toLowerCase() + "') private readonly entityManager: EntityManager, private readonly bus: EventBus) {}",
     "  async publish() { await this.entityManager.transaction(async (manager) => { this.bus.publish('order.placed', manager); }); }",
     '}',
 ].join('\n')
@@ -128,8 +122,8 @@ for (const edition of ['lite'] as const) {
                 filename: f.at('apps/order/src/app.module.ts'),
                 code: files['apps/order/src/app.module.ts'],
                 errors: [
-                    { message: /App order imports src.modules.domain.billing, a capability of context billing owned by app billing/ },
-                    { message: /App order composes connection billing, the context owned by app billing/ },
+                    { message: /App order imports src.modules.domain.billing, a capability of context billing of billing/ },
+                    { message: /App order composes database billing, the context of billing/ },
                 ],
             }],
         })

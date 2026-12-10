@@ -143,7 +143,7 @@ function enableLiteCliDatabase(root: string): void {
   }
   if (!text.includes('import { SEED_ROOT_DEFAULT, SeedRunnerService } from "./seed-runner.service"')) {
     // The import of the entity-manager token, with or without the probe token beside it: it gains the runners' two tokens.
-    const anchor = /^import \{([^}]*\bentityManagerToken\b[^}]*)\} from "\.\/database\.decorators"$/m.exec(text);
+    const anchor = /^import \{([^}]*\bENTITY_MANAGER_TOKENS\b[^}]*)\} from "\.\/database\.decorators"$/m.exec(text);
     if (!anchor) throw new ScaffoldError("HFS_ADD_CLI_DATABASE", `${relative} has an unknown import shape`);
     const names = [...new Set([...anchor[1]!.split(",").map((name) => name.trim()).filter(Boolean), "MIGRATION_COMMAND", "SEED_ROOT"])].sort(byCodeUnit);
     text = text.replace(anchor[0], `import { ${names.join(", ")} } from "./database.decorators"\nimport { SEED_ROOT_DEFAULT, SeedRunnerService } from "./seed-runner.service"`);

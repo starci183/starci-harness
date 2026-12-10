@@ -37,7 +37,7 @@ const FILES = {
 }
 
 test("R86 lets only the declared engine capability touch engine-owned tables, partitions and views", (t: TestContext) => {
-    const fixture = projectFixture({ edition: "lite", files: FILES, rootFiles: { "db/migrations/20261105000000_engine.sql": MIGRATION }, declaration: { engineOwned } })
+    const fixture = projectFixture({ edition: "lite", files: FILES, rootFiles: { "db/migrations/core/20261105000000_engine.sql": MIGRATION }, declaration: { engineOwned } })
     t.after(fixture.cleanup)
     fixture.tester.run("sql-owner", ruleNamed(rules, "sql-owner"), {
         valid: [source(fixture, ENGINE_SQL), source(fixture, SALES_SQL)],
@@ -50,7 +50,7 @@ test("R86 lets only the declared engine capability touch engine-owned tables, pa
 })
 
 test("R86 without the declaration refuses the engine capability's own writes to records, partitions and views", (t: TestContext) => {
-    const fixture = projectFixture({ edition: "lite", files: FILES, rootFiles: { "db/migrations/20261105000000_engine.sql": MIGRATION } })
+    const fixture = projectFixture({ edition: "lite", files: FILES, rootFiles: { "db/migrations/core/20261105000000_engine.sql": MIGRATION } })
     t.after(fixture.cleanup)
     fixture.tester.run("sql-owner", ruleNamed(rules, "sql-owner"), {
         valid: [source(fixture, SALES_SQL)],

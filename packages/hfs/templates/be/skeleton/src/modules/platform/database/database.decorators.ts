@@ -1,19 +1,18 @@
 import { injector, type TypedParameterDecorator } from "@modules/platform/composition"
 import type { EntityManager } from "typeorm"
 import type { DatabaseProbeService } from "./database-probe.service"
-import type { DatabaseName } from "./database.names"
+import type { DatabaseName } from "./database.type"
 
-/** The memoized token of each database's shared EntityManager: one symbol per name, the same one every time. */
-const tokens = new Map<DatabaseName, symbol>()
+/** The token the database module provides the shared EntityManager of the database `core` under; a unit spec provides its double under it. */
+export const CORE_ENTITY_MANAGER: unique symbol = Symbol("platform.database.entity-manager.core")
+
+/** The token of each database's shared EntityManager: one `<NAME>_ENTITY_MANAGER` constant per declared database, the same one every time. */
+export const ENTITY_MANAGER_TOKENS: Readonly<Record<DatabaseName, typeof CORE_ENTITY_MANAGER>> = {
+    core: CORE_ENTITY_MANAGER,
+}
 
 /** The token the database module provides the shared EntityManager of the named database under. */
-export const entityManagerToken = (name: DatabaseName): symbol => {
-    const known = tokens.get(name)
-    if (known !== undefined) return known
-    const created = Symbol(`platform.database.entity-manager.${name}`)
-    tokens.set(name, created)
-    return created
-}
+export const entityManagerToken = (name: DatabaseName): symbol => ENTITY_MANAGER_TOKENS[name]
 
 /** Injects the shared EntityManager of the named database. Parameter type: EntityManager. */
 export const InjectEntityManagerOf = (name: DatabaseName): TypedParameterDecorator<EntityManager> =>

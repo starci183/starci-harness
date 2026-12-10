@@ -4,7 +4,7 @@ import { Test } from "@nestjs/testing"
 import { LessThan, Not } from "typeorm"
 import { fakeTransaction, mockEntityManager } from "@starci/jest-preset"
 import type { MockEntityManager } from "@starci/jest-preset"
-import { entityManagerToken } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { IdentityError, IdentityErrorCode } from "./errors/identity.error"
 import { IdentityRefreshTokenEntity, IdentitySessionEntity } from "./persistence/entities"
 import { IdentitySessionStoreService } from "./session-store.service"
@@ -26,7 +26,7 @@ const row = (usedAt: Date | null): IdentityRefreshTokenEntity => ({
 const build = async (entityManager: MockEntityManager = mockEntityManager()) => {
     const transaction = fakeTransaction(entityManager)
     const moduleRef = await Test.createTestingModule({
-        providers: [IdentitySessionStoreService, { provide: entityManagerToken("core"), useValue: entityManager }],
+        providers: [IdentitySessionStoreService, { provide: CORE_ENTITY_MANAGER, useValue: entityManager }],
     }).compile()
     return { subject: moduleRef.get(IdentitySessionStoreService), entityManager, transaction }
 }

@@ -1,7 +1,7 @@
 import { getDataSourceToken } from "@nestjs/typeorm"
 import { injector, type TypedParameterDecorator } from "@modules/platform/composition"
 import type { DatabaseOptions } from "./database.options"
-import type { DatabaseName } from "./database.names"
+import type { DatabaseName } from "./database.type"
 
 /** The named pool's override token for infrastructure fixtures; TypeORM tokens stay owned by this capability. */
 export const dataSourceToken = (name: DatabaseName): ReturnType<typeof getDataSourceToken> => getDataSourceToken(name)
