@@ -1,11 +1,11 @@
 // The watch of a landed dev sha's GitHub CI: the verdict of its push runs, the loop up to its limit, the verdict in the lanes' status files, and a red
 // one said loudly and sent to the coordinator session without ever touching dev. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
-import { mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { devCiFile, devCiVerdict, startDevCiWatch, watchDevCi } from "./dev-ci-watch.js"
+import { devCiFile, devCiVerdict, startDevCiWatch, watchDevCi, watcherScript } from "./dev-ci-watch.js"
 import type { CiWatchDeps, DevCiRun } from "./dev-ci-watch.js"
 import { landPaths, writeStatus } from "./lane-state.js"
 import type { LaneStatus } from "./lane-state.js"
@@ -100,4 +100,26 @@ void test("a landing starts the watch detached with the sha and its lanes, and a
     assert.match(said[0] ?? "", /watched in the background \(pid 4242/u)
     await startDevCiWatch(dir, dir, SHA, ["a"], (line) => said.push(line), () => Promise.reject(new Error("relay down")))
     assert.match(said[1] ?? "", /did not start \(relay down\)/u)
+})
+
+void test("the watcher runs the machine CLI copy, never the install of the app checkout a dev sync swaps", () => {
+    const running = join("app", "node_modules", "starci-harness", "dist", "main.js")
+    const machine = join("lanes", "_cli-current", "cli", "dist", "main.js")
+    assert.deepEqual(watcherScript("lanes", running, (file) => file === machine), { script: machine, note: undefined }, "the copy under the lanes folder wins")
+    const bare = watcherScript("lanes", running, () => false)
+    assert.equal(bare.script, running, "no copy yet: the caller's own script, said")
+    assert.match(bare.note ?? "", /no machine CLI copy at .*_cli-current.*holds that install until it ends/u)
+})
+
+void test("startDevCiWatch hands the relay the machine copy of the CLI when the lanes folder has one", async (t) => {
+    const dir = scratch(t)
+    const machine = join(dir, "_cli-current", "cli", "dist")
+    mkdirSync(machine, { recursive: true })
+    writeFileSync(join(machine, "main.js"), "")
+    const started: string[][] = []
+    await startDevCiWatch(dir, dir, SHA, ["a"], () => undefined, (argv) => {
+        started.push([...argv])
+        return Promise.resolve(1)
+    })
+    assert.equal(started[0]?.[1], join(machine, "main.js"))
 })

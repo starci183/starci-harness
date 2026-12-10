@@ -5360,6 +5360,16 @@ STACKS_DEPLOY_CONFIG_INVALID:
   owner: op-retry
   kind: check-finding
 
+STACKS_IMAGE_JOB_INVALID:
+  title: "The images.jobs list of application-stacks.yaml is not coherent"
+  title_vi: "Danh sách images.jobs trong application-stacks.yaml không nhất quán"
+  meaning_vi: "images.jobs (image chỉ chạy như job, ví dụ Job của Helm chart) không phải danh sách tên, có tên sai mẫu hoặc trùng, trùng db hoặc storage, trùng tên một app của side đã khai báo, hoặc thiếu .starcistacks/images/<tên>/Dockerfile."
+  causes_vi:
+    - "Vi phạm R294: images.jobs được kiểm bằng đúng normalizeImageJobs mà starci app sync dùng để dựng images.yml."
+    - "Tên job không có thư mục image tương ứng nên images.yml không có Dockerfile để dựng."
+  nextStep_vi: "Tạo .starcistacks/images/<tên>/Dockerfile (mọi FROM ghim digest) hoặc bỏ tên khỏi images.jobs; db và storage do harness quản lý, không khai ở đây."
+  owner: op-retry
+
 STACKS_IMAGES_REGISTRY_INVALID:
   title: "The images.registry block of application-stacks.yaml is not coherent"
   title_vi: "Khối images.registry trong application-stacks.yaml không nhất quán"

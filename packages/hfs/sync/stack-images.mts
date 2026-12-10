@@ -31,7 +31,7 @@ export interface StackImage { service: string; app: string; buildArgs: boolean; 
 /** One environment that deploys: the deploy.auto, deploy.approval and deploy.platforms keys of its deploy block, and deploy.custody when it is ci-key (absent: environment). */
 export interface DeployEnvironment { name: string; auto: boolean; approval: 'none' | 'reviewers'; platforms: string[]; custody?: 'ci-key' }
 /** What the managed workflows render from the declaration. `environments` are the deploying ones in declared order; `imageCache` is ci.imageCache. */
-export interface DeclaredStack { images: StackImage[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (PROJECT-GALLERY-1 item 4); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null }
+export interface DeclaredStack { images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (PROJECT-GALLERY-1 item 4); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null }
 
 /** Where the images job builds: on the hosted runner (default) or through the remote BuildKit of a managed VPS, with the runner as fallback. */
 export type ImageBuilder = 'runner' | 'remote';
@@ -79,6 +79,12 @@ function declaredStackImages(declaration: Declaration): StackImage[] {
   return [...byService.values()].sort((a, b) => byCodeUnit(a.service, b.service));
 }
 
+/** `images.jobs` of a parsed declaration: the names (a valid name, not db or storage) of the stack images that run as a job, sorted and unique. */
+export function declaredJobImages(declaration: Declaration): string[] {
+  const jobs = record(declaration?.images) && Array.isArray(declaration.images.jobs) ? declaration.images.jobs : [];
+  return [...new Set<string>(jobs.filter((name: unknown): name is string => typeof name === 'string' && NAME.test(name) && !['db', 'storage'].includes(name)))].sort(byCodeUnit);
+}
+
 /** The host variables (names only) the declared environments interpolate into `docker stack config`: the union of `deploy.passEnv`. */
 function declaredPassEnv(declaration: Declaration): string[] {
   const names = (Object.values(record(declaration?.environments) ? declaration.environments : {}) as Declaration[])
@@ -124,7 +130,7 @@ export function readDeclaredStack(root: string, { parseYaml = bundledParseYaml a
 /** Parsed declarations share the exact image, environment and pass-env projection used by sync. */
 export function declaredStack(declaration: Declaration): DeclaredStack {
   const cache = declaration?.ci?.imageCache;
-  return { images: declaredStackImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' ? 'remote' : 'runner', runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration), registry: normalizeImagesRegistry(imagesRegistryBlock(declaration)).registry };
+  return { images: declaredStackImages(declaration), jobImages: declaredJobImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' ? 'remote' : 'runner', runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration), registry: normalizeImagesRegistry(imagesRegistryBlock(declaration)).registry };
 }
 
 const envName = (service: string): string => `IMAGE_${service.toUpperCase().replaceAll('-', '_')}`;
@@ -171,7 +177,7 @@ export const installAgeSteps = (condition = ''): string[] => [
 const TAG_MATCHES_VERSION = 'node -e "const version=require(\'./package.json\').version;if(process.env.GITHUB_REF_NAME!==\'v\'+version)process.exit(1)"';
 
 /** An app the images workflow builds: its Dockerfile. */
-export interface ImageApp { name: string; file: string }
+export interface ImageApp { name: string; file: string; /** A job-only stack image (`images.jobs`): built and published, never a Swarm service. */ job?: boolean }
 /** What the image jobs of one app need: deployed (some deploy.images entry builds from it), args (build values), sealed (they open a sealed member). */
 interface ImagePlan extends ImageApp { deployed: boolean; args: boolean; sealed: boolean; services: string[] }
 
@@ -188,7 +194,10 @@ function imagePlans(apps: readonly ImageApp[], { images, imageEnvironments: envi
   });
 }
 
-const matrixEntries = (plans: readonly ImagePlan[]): string[] => plans.flatMap(plan => [`- name: ${plan.name}`, `  file: ${plan.file}`, `  deployed: ${plan.deployed}`, `  args: ${plan.args}`]);
+const matrixEntries = (plans: readonly ImagePlan[]): string[] => plans.flatMap(plan => [`- name: ${plan.name}`, `  file: ${plan.file}`, `  deployed: ${plan.deployed}`, `  args: ${plan.args}`, ...(plan.job === true ? ['  job: true'] : [])]);
+
+/** The expression that says an image of the matrix is pushed: a deployed one, and a job-only one when the app declares any (images.jobs). */
+const pushedExpression = (plans: readonly ImagePlan[]): string => (plans.some(plan => plan.job === true) ? '(matrix.deployed || matrix.job)' : 'matrix.deployed');
 
 /** The platforms every deploying environment needs, the union in a stable order (default linux/amd64: the VPS's architecture). */
 function platformsOf(environments: readonly DeployEnvironment[]): string[] {
@@ -305,7 +314,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { r
     '    file: ${{ matrix.file }}',
     '    build-args: ${{ steps.args.outputs.args }}',
     `    platforms: ${platforms.join(',')}`,
-    '    push: ${{ inputs.push && matrix.deployed }}',
+    `    push: \${{ inputs.push && ${pushedExpression(plans)} }}`,
     // Immutable and per commit; the release name v<version> is added below without a rebuild, so the digest the checks proved is the one that ships.
     ...(mirrorsGhcr(registry) ? ['    tags: |', '      ${{ steps.names.outputs.repo }}:sha-${{ github.sha }}', '      ${{ steps.names.outputs.mirror }}:sha-${{ github.sha }}'] : ['    tags: ${{ steps.names.outputs.repo }}:sha-${{ github.sha }}']),
     // The SBOM and the provenance are attached to the pushed digest (OCI attestations); a build that is not pushed is only a proof that the Dockerfile builds.
@@ -313,7 +322,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { r
     '    provenance: mode=max',
     ...imageCacheLines(cache).map(line => `    ${line}`),
     '- name: tag the release',
-    '  if: ${{ inputs.release && inputs.push && matrix.deployed }}',
+    `  if: \${{ inputs.release && inputs.push && ${pushedExpression(plans)} }}`,
     '  shell: bash',
     '  env:',
     '    REPO: ${{ steps.names.outputs.repo }}',

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.221 - 2026-12-10
+
+- Fixed (h-migrate-image): the detached dev-CI watcher a landing starts (`starci lane ci-watch`, up to 45 minutes) runs the machine's CLI copy, `<lanes>/_cli-current/cli/dist/main.js`, instead of the script of the process that landed. Started from `<app>/node_modules/starci-harness/dist/main.js` it held the main checkout's node_modules, and the next dev sync refused DEV_SYNC_SWAP (EPERM). A host with no `_cli-current` yet falls back to the caller's script and says so.
+
 ## 1.1.0-alpha.220 - 2026-12-09
 
 - Changed: the CLI requires @starci/hfs@6.17.32, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).

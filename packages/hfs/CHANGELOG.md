@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.36 - 2026-12-10
+
+- Added (h-migrate-image, owner 2026-12-10, R294 `STACKS_IMAGE_JOB_INVALID`, contexts/project/edition.md "Deploy targets"): the top-level `images.jobs` of `.starcistacks/application-stacks.yaml` lists job-only stack images, names whose `.starcistacks/images/<name>/Dockerfile` the generated `images.yml` builds and publishes to `<images.registry>/<namespace>/<name>` (ghcr.io by default) on every push, release tag included, like the db and storage images, but that no Swarm service runs: a Helm chart runs it as a pre-install/pre-upgrade Job (the `migrate` image of charts/nivo-os: db/, the pinned starci CLI and psql). No `deploy.images` entry has to name it (one may; R399 then reads it as a stack image, not a component of a missing side). R294 refuses a name that is malformed, duplicated, `db` or `storage`, an app of a declared side, or without its Dockerfile. An app that lists no job image renders the workflow it always did.
+- App follow-up: an app that adds `images.jobs` runs `starci app sync --execute` to regenerate `images.yml`.
+
 ## 6.17.34 - 2026-12-10
 
 - Added (h-k3s-control, owner 2026-12-10, contexts/project/edition.md "Deploy targets"): an environment may declare `runtime: k3s` with `deploy.kind: k3s` next to the Swarm `production`. Its `deploy.k3s` names the namespace, the chart (a path whose `Chart.yaml` exists), the value files below `.starcistacks/<env>/infra/k3s/`, and optionally the release, the atomic timeout, the kubeconfig, `sudo` and Kubernetes Secrets made from sealed members; `deploy.remote`, `images` and `verify.http` read as in a Swarm block, and the Swarm-only fields and `composeFiles` are refused. R294 judges it (`STACKS_DEPLOY_CONFIG_INVALID`; `STACKS_K3S_KIND_MISMATCH` when runtime and kind disagree); slot `app.starcistacks` admits `<env>/infra/k3s/**`.

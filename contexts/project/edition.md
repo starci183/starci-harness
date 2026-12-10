@@ -114,6 +114,12 @@ slot or rule is the authority, not this page.
   `mirrorGhcr: true` also pushes every image to ghcr.io. The generated `images.yml` and `stack-deploy.yml` read it, so the login, the repository
   and the immutable-reference check follow it; `stack build` names the images by it. Owners: R294 (`STACKS_IMAGES_REGISTRY_INVALID`),
   [`stack-images-registry.mts`](../../packages/hfs/runtime/scripts/hfs/stack-images-registry.mts), slots `app.ci-images`, `app.ci-stack-deploy`.
+- A stack image no Swarm service runs is a job image: the top-level `images.jobs` of `application-stacks.yaml` lists its name, its
+  `.starcistacks/images/<name>/Dockerfile` (every FROM digest-pinned, R374) holds what a Helm Job needs (the `migrate` image: `db/`, the pinned starci CLI and psql),
+  and the generated `images.yml` builds and publishes it to the registry above on every push and release tag like db and storage, without any `deploy.images`
+  entry naming it (one may: R399 reads a listed name as a stack image). R294 refuses a malformed, duplicated, `db`, `storage` or side-app name and a missing
+  Dockerfile (`STACKS_IMAGE_JOB_INVALID`). Owners: [`stack-images-registry.mts`](../../packages/hfs/runtime/scripts/hfs/stack-images-registry.mts)
+  (`normalizeImageJobs`), [`sync/stack-images.mts`](../../packages/hfs/sync/stack-images.mts), slot `app.ci-images`.
 - A front end may be hosted without its own image; back-end images stay required. Owner: slot `repo.app-image`.
 
 ## What CI runs
