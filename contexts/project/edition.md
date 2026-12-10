@@ -15,8 +15,9 @@ slot or rule is the authority, not this page.
 ## Backing services
 
 - PostgreSQL is self-hosted: the `db` service in Docker in dev and on the Swarm stack in production, migrated by
-  `starci app db migrate --db-url-env <NAME>`. Its image is the managed `.starcistacks/images/db/Dockerfile`: the Docker Official `postgres` image
-  pinned by digest plus pgvector from PGDG and pgmq from its pinned release (verified by sha256), so its extensions are
+  `starci app db migrate --db-url-env <NAME>`. Its image is the managed `.starcistacks/images/db/Dockerfile`, one `FROM` the StarCi PostgreSQL
+  `ghcr.io/starci183/postgresql` pinned by digest: the Docker Official postgres server with pgvector and pgmq built in from their pinned upstream
+  source releases (verified by sha256), so the app's build reaches no package repository and its extensions are
   pgvector, pgmq and the image's contrib set (pgcrypto, pg_trgm, unaccent, uuid-ossp, btree_gist), with no pg_cron, pg_net
   or supabase_vault; the dev container (`starci app stack up --env dev`), the drift scratch database and the release image all build
   that file. An allowed extension is created `with schema extensions`, the schema the managed `db/bootstrap.sql` creates
@@ -27,9 +28,10 @@ slot or rule is the authority, not this page.
   `storage` service built from the managed `.starcistacks/images/storage/Dockerfile` (the StarCi MinIO, plus the repo-owned `statics/`), reached through the
   package `@starci/object-storage` composed in the object-storage integration, whose bucket the api's readiness creates when it is missing. A project that meets neither condition runs no MinIO;
   production storage is never an external S3 endpoint ([statics.md](statics.md) PROJECT-STATICS-2 and -5, R440).
-  Owners: slots `app.db*` and `ruleParams.db.extensions` in [hfs/slots.yaml](../hfs/slots.yaml); the `postgres` and `minio` image pins in
-  [stack/pins.yaml](../stack/pins.yaml), `app.storage.image` and `app.statics`; the dev services and their ports in [stacks.md](stacks.md) PROJECT-STACKS-10.
-- Redis and Qdrant are the declarable backing services (`sides.be.backing`), each run durably as one minimal instance; vectors may
+  Owners: slots `app.db*` and `ruleParams.db.extensions` in [hfs/slots.yaml](../hfs/slots.yaml); the `postgresql`, `redis`, `qdrant` and `minio` image pins in
+  [stack/pins.yaml](../stack/pins.yaml) and their recipes in [images/](../../images/README.md), `app.storage.image` and `app.statics`; the dev services and their ports in [stacks.md](stacks.md) PROJECT-STACKS-10.
+- Redis and Qdrant are the declarable backing services (`sides.be.backing`), each run durably as one minimal instance of its StarCi image
+  (`ghcr.io/starci183/redis`, append-only file on and no eviction in its baked config; `ghcr.io/starci183/qdrant`, non-root); vectors may
   also use pgvector in the db service. Owners: `ruleParams.be.backing` in [hfs/slots.yaml](../hfs/slots.yaml);
   R212, R276.
 - No database but the db service, no broker, and no client library of a backing service the app does not declare
@@ -106,9 +108,19 @@ slot or rule is the authority, not this page.
   data never does). Owners: [`stack/k3s.mts`](../../packages/hfs/stack/k3s.mts), [`stack/cli.mts`](../../packages/hfs/stack/cli.mts). Not yet built: a
   k3s environment has no release journal or backup verb, the chart's own migration jobs are its only data step, and `deploy.auto` does not yet
   deploy it from CI (the deploy job of `stack-deploy.yml` is Swarm's); a k3s deploy runs from an owner machine or a hand-written job.
+- Shared images and charts are public on ghcr.io; a project's own are private on registry.starci.org. The StarCi building blocks every
+  project uses, the images `postgresql`, `redis`, `minio` and `qdrant` ([images/](../../images/README.md)) and the charts under the harness
+  `charts/` (those four plus `service` and `job`), are published by their own workflows to `ghcr.io/starci183/<name>` and
+  `oci://ghcr.io/starci183/charts/<name>` and are PUBLIC, so a customer server pulls them with no credential; their pins point there. Everything
+  one project builds (its app images, its db, storage and migrate images, its own umbrella charts) goes to `registry.starci.org/<project>/...`
+  (images `registry.starci.org/<project>/<app>`, charts `oci://registry.starci.org/<project>/charts/<chart>`), a namespace of its own with
+  its own robot accounts, and stays PRIVATE. The owner's rule, in his words: "image/chart chung lên ghcr, image/chart riêng từng dự án như
+  nivo lên registry.starci.org". A project declares it in `images.registry` (`host: registry.starci.org`, `namespace: <project>`,
+  `visibility: private`). Known gap: with `images.registry` absent the generated workflows still default to ghcr.io and R294 does not refuse
+  that; the registry.starci.org default is not built ([../harness/host-config.md](../harness/host-config.md)).
 - The images of an app come from one registry: the top-level `images.registry` of `application-stacks.yaml` (`host`, `namespace`, `visibility`,
   `pushSecret`, `pullSecret`, `mirrorGhcr`), and ghcr.io when it is absent. With a `namespace` an image is `<host>/<namespace>/<app>` (NIVO:
-  `registry.nivo.vn/nivo/api`); on ghcr.io it stays `ghcr.io/<owner>/<project>-<app>`. `pushSecret` names the two GitHub secrets CI logs in with
+  `registry.starci.org/nivo/api`); on ghcr.io it stays `ghcr.io/<owner>/<project>-<app>`. `pushSecret` names the two GitHub secrets CI logs in with
   (`username`, `password`: names only; required for a host other than ghcr.io, whose default login is the actor and the workflow token);
   `pullSecret` names the Kubernetes Secret a k3s deploy makes for the cluster to pull with and the sealed member and keys it is made from;
   `mirrorGhcr: true` also pushes every image to ghcr.io. The generated `images.yml` and `stack-deploy.yml` read it, so the login, the repository

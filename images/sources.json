@@ -15,6 +15,83 @@
       "reference": "ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.1@sha256:ec6dfba54eaa8e0d77bed9e7c6d86df90ad341f914ecfd3d613f0f811155f40f",
       "run": "https://github.com/starci183/minio/actions/runs/41173705308",
       "workflow": ".github/workflows/image.yml"
+    },
+    "upstream": {
+      "repository": "https://github.com/minio/minio",
+      "release": "RELEASE.2025-10-15T17-29-55Z",
+      "commit": "9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a"
+    }
+  },
+  "postgresql": {
+    "repository": "https://github.com/starci183/postgresql",
+    "commit": "56cf3f80e9d7ecc5894f9f5dcb3079f24ac48078",
+    "sourceDockerfile": "Dockerfile.starci",
+    "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "upstream": {
+      "image": "postgres:17.11@sha256:31ba9c94a03ada9988f2bb493a22a75eef3a185884533e5cdbcd498ea835b08f",
+      "extensions": {
+        "pgvector": {
+          "version": "0.8.7",
+          "source": "https://github.com/pgvector/pgvector/archive/refs/tags/v0.8.7.tar.gz",
+          "sha256": "cac0b10c360f05b2d521200105ba3697e773d4cd3731f5a915a7e37ebe0bea85"
+        },
+        "pgmq": {
+          "version": "1.13.1",
+          "source": "https://github.com/pgmq/pgmq/archive/refs/tags/v1.13.1.tar.gz",
+          "sha256": "67221f288f42f95c002a64df40f7d660e765e32df8ada0f2672ba915a14827f7"
+        }
+      }
+    },
+    "buildArgs": {
+      "IMAGE_VERSION": "17.11-starci.1"
+    },
+    "published": {
+      "reference": "ghcr.io/starci183/postgresql:17.11-starci.1@sha256:PGDIGEST",
+      "run": "https://github.com/starci183/postgresql/actions/runs/48669380244",
+      "workflow": ".github/workflows/image.yml"
+    }
+  },
+  "redis": {
+    "repository": "https://github.com/starci183/redis",
+    "commit": "fb5beef9bfbfaa2aa349561563b2010c82186dd8",
+    "sourceDockerfile": "Dockerfile.starci",
+    "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "upstream": {
+      "image": "redis:7.4.11@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f"
+    },
+    "buildArgs": {
+      "IMAGE_VERSION": "7.4.11-starci.1"
+    },
+    "published": {
+      "reference": "ghcr.io/starci183/redis:7.4.11-starci.1@sha256:460fc7ea370161c9d67f4cfe92d9f0c31094b0da32f1d27fffa8ad891b078958",
+      "run": "https://github.com/starci183/redis/actions/runs/48668677564",
+      "workflow": ".github/workflows/image.yml"
+    }
+  },
+  "qdrant": {
+    "repository": "https://github.com/starci183/qdrant",
+    "commit": "e2d356100ad987ee38272015ca88e2da96212d32",
+    "sourceDockerfile": "Dockerfile.starci",
+    "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "upstream": {
+      "image": "qdrant/qdrant:v1.20.3@sha256:688a2aad51c5d5321b475f797ba54d706c712988b80a20d4a56bc70b321f3649"
+    },
+    "buildArgs": {
+      "IMAGE_VERSION": "v1.20.3-starci.1"
+    },
+    "published": {
+      "reference": "ghcr.io/starci183/qdrant:v1.20.3-starci.1@sha256:781c7f861c30c672911dbbfa948bbfb2f726455699ecab2f9c1e762626b10b1a",
+      "run": "https://github.com/starci183/qdrant/actions/runs/48668692689",
+      "workflow": ".github/workflows/image.yml"
     }
   }
 }

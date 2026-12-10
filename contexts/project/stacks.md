@@ -541,8 +541,8 @@ Rules learned from running apps on developer hosts; each holds in every app.
 
 A service the app customises (wrapper scripts, plugins, configuration code) is built from the app's own image folder
 `.starcistacks/images/<name>/` whose Dockerfile starts every `FROM` at a digest-pinned base; when the harness owns a StarCi
-fork image for that service ([images/README.md](../../images/README.md), `images/sources.json`) the final stage is `FROM` that
-fork image and the app only adds its own files (held by review). No stack or compose file bind-mounts code, plugins or scripts into a service container. The line: allowed are a named
+image for that service ([images/README.md](../../images/README.md), `images/sources.json`) the final stage is `FROM` that
+image and the app only adds its own files (held by review). No stack or compose file bind-mounts code, plugins or scripts into a service container. The line: allowed are a named
 volume, a secret or config grant, a bind under the data root (`${data}` or `STACK_DATA_DIR`), the Docker socket read-only and a
 read-only plain data file (json, yaml, toml, conf, ini, properties, txt, pem, crt, csv); every other bind is refused. Dev and
 production run the same image of the service: a compose service builds from `images/<name>` and a stack service names the
@@ -1089,7 +1089,7 @@ declaration; the rest is held by review.
 ## PROJECT-STACKS-19 A Postgres major upgrade is a dump and restore into a declared new volume
 
 An app never declares its own Postgres major: the one db image (the managed `.starcistacks/images/db/Dockerfile`, `contexts/stack/pins.yaml`
-`postgres`) moves every app to the next major together, and `stack db-upgrade` carries each environment's data across. A server of a new major does not
+`postgresql`, the StarCi PostgreSQL) moves every app to the next major together, and `stack db-upgrade` carries each environment's data across. A server of a new major does not
 start on an old data directory, so the data is dumped by the old major and restored by the new one; the old volume is never written and stays the
 rollback.
 

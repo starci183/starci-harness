@@ -1,59 +1,46 @@
-# Source-built service images
+# StarCi service images
 
-The harness owns the Dockerfile of each service image it builds from a StarCi fork's source; today that is MinIO
-(`minio/`). The complete fork stays on GitHub. [sources.json](sources.json) owns, per image, the immutable source
-context, release build arguments, platforms and already-published GHCR reference. A fork's default branch is
-`starci/build`; builds use the recorded commit rather than that moving branch.
+The harness owns the recipe of every backing-service image a StarCi app or chart runs: `postgresql`, `redis`, `minio` and `qdrant`. Each
+is published PUBLIC, multi-arch (linux/amd64, linux/arm64), at `ghcr.io/starci183/<name>`, so a customer server pulls it with no
+credential ([contexts/project/edition.md](../contexts/project/edition.md): shared images and charts are public on ghcr.io, a project's own
+are private on registry.starci.org).
 
-Each Dockerfile is imported byte-for-byte from `sourceDockerfile` at that commit. Its base images, dependency
-installation, build stages, runtime files, user and entrypoint remain the published recipe. MinIO retains its upstream
-release/commit build metadata and AGPL license files. Recipe changes are made here.
+| image | built from | adds |
+|---|---|---|
+| `postgresql` | the Docker Official `postgres` image by index digest | pgvector and pgmq compiled or copied from their pinned upstream release tarballs (sha256 verified); the server, contrib set, locales and entrypoint stay the official image's, so a data directory it wrote starts as is |
+| `redis` | the Docker Official `redis` image by index digest | a baked `redis.conf`: append-only file on (fsync every second), `maxmemory-policy noeviction` |
+| `minio` | the MinIO source of the fork `starci183/minio` at its upstream release commit | nothing: unmodified AGPL code compiled from source |
+| `qdrant` | the official `qdrant/qdrant` image by index digest | the non-root user 1000 owning `/qdrant/storage` and `/qdrant/snapshots` |
 
-## Build context and command
+## Where an image is built
 
-Every `COPY` reads the pinned fork root, including its lockfiles, scripts and `.dockerignore`. The harness root and the
-individual `images/<name>/` directory are not source contexts. Passing the local Dockerfile through stdin with a remote
-Git context follows [Docker's documented form](https://docs.docker.com/build/concepts/context/#remote-context-with-dockerfile-from-stdin).
+Each image has its own public repository `https://github.com/starci183/<name>` (default branch `starci/build`) holding the recipe
+`Dockerfile.starci`, the files it copies and the `image` workflow, which builds both platforms with SBOM and provenance and pushes
+`ghcr.io/starci183/<name>:<tag>` and `latest`. A repository per image keeps the published package linked to a public repository, so
+it is public from its first push, and gives every image one recipe and one build log; the harness stays the record.
 
-For the managed build owner, these PowerShell arguments build one selected recipe (a key of `sources.json`, such as
-`minio`) into a scratch OCI archive. Start in the harness checkout. The command neither pushes a tag nor changes an
-existing image. Machine execution follows [harness rule 8](../contexts/harness/rules.md); adding a recipe does not start
-a build.
+[sources.json](sources.json) owns, per image, the recipe repository and the commit built, the upstream it starts from (image by digest,
+release tarballs by sha256), the platforms, the build arguments and the published reference with its digest and the run that pushed it.
+`images/<name>/Dockerfile` is that commit's `sourceDockerfile`, byte for byte, so a review reads the recipe here.
+`contexts/stack/pins.yaml` pins each published reference once, and `packages/hfs/src/service-images.spec.mts` holds the pins, this
+manifest and the hfs constants (`DB_BASE_IMAGE`, `REDIS_IMAGE`) equal; `dev-storage.spec.mts` does the same for MinIO's `STORAGE_IMAGE`.
 
-```powershell
-$name = 'minio'
-$images = Get-Content -Raw ./images/sources.json | ConvertFrom-Json
-$image = $images.$name
-if ($null -eq $image) { throw 'Unknown source image' }
-$output = Join-Path $env:TEMP "starci-$name-$($image.commit).oci.tar"
-$buildArgs = @('buildx', 'build', '--file', '-', '--platform', ($image.platforms -join ','),
-    '--sbom=true', '--provenance=mode=max', '--output', "type=oci,dest=$output")
-foreach ($arg in $image.buildArgs.PSObject.Properties) {
-    $buildArgs += @('--build-arg', "$($arg.Name)=$($arg.Value)")
-}
-$buildArgs += "$($image.repository).git#$($image.commit)"
-Get-Content -Raw -Encoding utf8 "./images/$name/Dockerfile" | & docker @buildArgs
-if ($LASTEXITCODE -ne 0) { throw 'Source image build failed' }
-```
+## Changing an image
 
-The context commit identifies the source, not a guarantee of byte-identical future output: the recipe still contains
-its existing package-manager and distribution refresh steps. A new build receives its own output digest.
+1. Change `Dockerfile.starci` in its repository and push to `starci/build`.
+2. Run its `image` workflow with the next tag, `<upstream version>-starci.<n>` (MinIO: `RELEASE.<date>-starci.<n>`).
+3. In a harness lane: copy the recipe to `images/<name>/Dockerfile`, record the commit, the run and the digest the run printed in
+   `sources.json`, raise the pin in `contexts/stack/pins.yaml` and the hfs constant that renders it, and bump the hfs version with an
+   app follow-up line; `starci app sync --execute` then re-renders each app.
 
-## Published provenance
+The tag is never reused: a new recipe or upstream gets a new `-starci.<n>`. `latest` is a moving alias and never the stored reference.
+Check visibility after a first push with `gh api users/starci183/packages/container/<name> --jq .visibility`.
 
-`published.run` links the successful fork workflow whose logs record `containerimage.digest` and the completed push of
-`published.reference`. MinIO's workflow passes its release arguments and builds both recorded platforms. The workflow
-also updates `latest`; that moving alias is not the stored reference.
+## How an app uses an image
 
-The recorded images already exist. Importing a recipe does not rebuild, republish, retag or select it for an app.
-Runtime adoption separately verifies the product's version, protocol, mounts and configuration against its managed
-stack before changing a pinned image. The app base-image pins remain owned by
-[contexts/stack/pins.yaml](../contexts/stack/pins.yaml).
-
-## How an app uses a fork image
-
-A service of an app that customises a forked service builds it from its own image folder
-`.starcistacks/images/<service>/Dockerfile`, whose final stage is `FROM` the fork's published reference
-(`ghcr.io/starci183/<image>:<tag>@sha256:...`) and adds only the app's own files. The app runs that one image in dev
-and production and bind-mounts no code, plugins or scripts into it
-([contexts/project/stacks.md](../contexts/project/stacks.md) PROJECT-STACKS-11, lint R374; that the final stage is the fork is held by review).
+An app's db image is the managed `.starcistacks/images/db/Dockerfile`, one `FROM` the pinned `postgresql`; its storage image is the
+managed `.starcistacks/images/storage/Dockerfile`, `FROM` the pinned `minio` plus its own statics; a declared Redis runs the pinned
+`redis`. Any other service an app customises builds from its own image folder `.starcistacks/images/<service>/Dockerfile`, whose final
+stage is `FROM` the StarCi image (`ghcr.io/starci183/<image>:<tag>@sha256:...`) and adds only the app's own files. The app runs that
+one image in dev and production and bind-mounts no code, plugins or scripts into it
+([contexts/project/stacks.md](../contexts/project/stacks.md) PROJECT-STACKS-11, lint R374; that the final stage is the StarCi image is held by review).

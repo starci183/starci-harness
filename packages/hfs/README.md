@@ -144,7 +144,7 @@ plan), the same with `--execute`, then `starci app db migrate --database <name> 
 --database <name>` dumps through that database's `<N>_DB_URL` (the whole database it lives in).
 
 The `psql` and `pg_dump` of every `starci app db` verb run from the host when it has them. A host without them (a Windows machine) runs them from
-the pinned postgres image (`DB_BASE_IMAGE`, contexts/stack/pins.yaml) through `docker run --rm` (`db/client-image.mts`): the connection URL is
+the pinned StarCi PostgreSQL image (`DB_BASE_IMAGE`, contexts/stack/pins.yaml `postgresql`) through `docker run --rm` (`db/client-image.mts`): the connection URL is
 passed in, the password only in the environment of the docker process (never an argument, a file or a log line), a `-f` file is mounted read-only, and a
 database on the host's own loopback is reached as `host.docker.internal` (or on the host network on Linux). That works for a staging or production
 database the host can reach, where a `docker exec` into its container cannot; `STARCI_DB_CONTAINER` keeps running the tools inside that container.

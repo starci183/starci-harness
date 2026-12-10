@@ -39,7 +39,10 @@ export const MC = Object.freeze({
 });
 
 /**
- * The Docker Official postgres image by digest (contexts/stack/pins.yaml images postgres): the base of the managed db image, and the image
+ * The StarCi PostgreSQL image by digest (contexts/stack/pins.yaml images postgresql, the harness images/sources.json `postgresql`): the Docker
+ * Official postgres server with pgvector and pgmq built in from pinned upstream source. It is the base of the managed db image, and the image
  * whose own psql and pg_dump the db verbs run (`docker run --rm`) on a host that has no PostgreSQL client tools.
  */
-export const DB_BASE_IMAGE = 'postgres:17.11@sha256:31ba9c94a03ada9988f2bb493a22a75eef3a185884533e5cdbcd498ea835b08f';
+export const DB_BASE_IMAGE = 'ghcr.io/starci183/postgresql:17.11-starci.1@sha256:PGDIGEST';
+/** The PostgreSQL major of DB_BASE_IMAGE: the leading number of its tag. */
+export const DB_BASE_MAJOR = Number(/:(\d+)\./u.exec(DB_BASE_IMAGE)?.[1]);
