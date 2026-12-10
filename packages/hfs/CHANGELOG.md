@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 6.18.0 - 2026-12-10
+## 6.17.33 - 2026-12-10
 
 - Added (h-k3s-control, owner 2026-12-10, contexts/project/edition.md "Deploy targets"): an environment may declare `runtime: k3s` with `deploy.kind: k3s` next to the Swarm `production`. Its `deploy.k3s` names the namespace, the chart (a path whose `Chart.yaml` exists), the value files below `.starcistacks/<env>/infra/k3s/`, and optionally the release, the atomic timeout, the kubeconfig, `sudo` and Kubernetes Secrets made from sealed members; `deploy.remote`, `images` and `verify.http` read as in a Swarm block, and the Swarm-only fields and `composeFiles` are refused. R294 judges it (`STACKS_DEPLOY_CONFIG_INVALID`; `STACKS_K3S_KIND_MISMATCH` when runtime and kind disagree); slot `app.starcistacks` admits `<env>/infra/k3s/**`.
 - Added (`stack/k3s.mts`): `starci app stack render|deploy|verify|status|rollback --env <k3s env>`, and `connect|disconnect` for CI. `deploy` (dry run until `--execute`) applies the Namespace and the Secrets with `kubectl apply -f -` on stdin, ships the chart and the values as one archive over the sealed SSH remote and runs `helm upgrade --install --atomic --wait`; `rollback` runs `helm rollback`. Any Swarm verb refuses a k3s environment (`STACK_K3S_UNSUPPORTED`). Not built yet: a release journal, a backup verb, and a CI deploy job for `deploy.auto` on a k3s environment.
