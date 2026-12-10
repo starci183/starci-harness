@@ -203,8 +203,8 @@ function sonarMergeSteps(condition: string, scopes: readonly string[]): string[]
 const STANDARD = new URL('../runtime/knowledge/hfs/ci-standard.yaml', import.meta.url);
 
 /**
- * The command that builds the app's root workspace packages (every `packages/*` workspace): the managed
- * `build:modules` script, which sync renders exactly when the app has root packages (sync/index.mts appScripts) and which the managed typecheck, lint,
+ * The command that builds the app's library workspaces (the fe packages and the root packages, LIBRARY_WORKSPACES): the managed
+ * `build:modules` script, which sync renders exactly when the app has either (sync/index.mts appScripts) and which the managed typecheck, lint,
  * test and build scripts already run first. A CI step that runs a check directly (the boot proof, the app check's lint, the Sonar analysis) reads the
  * packages' declared types from their dist, so it runs this first; an app with no root package renders no such step and no prefix.
  */
@@ -293,7 +293,9 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
   const audit = quality.audit;
   const lcovArtifact = 'coverage-lcov';
   // The root packages are built before every step that reads their types or compiles app code (BUILD_MODULES): an app without one renders as before.
-  const modulesFirst = rootPackages ? `${BUILD_MODULES} && ` : '';
+  // The libraries are the root packages and, when the fe side opens packages, the fe packages: `build:modules` builds both (sync/index.mts libraryWorkspaces).
+  const libraries = rootPackages || packages;
+  const modulesFirst = libraries ? `${BUILD_MODULES} && ` : '';
   const build = frontendBuild(source, app, modulesFirst);
   const side = '${{ matrix.side }}';
   // The lint matrix: one job per side, and one for the root packages of an app that has them (their scope runs whatever became of the sides').
@@ -301,8 +303,8 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
   const settings = ciJobSettings(declaration, source, scopes);
   // The lint reads generated fe wire types and built fe packages; a project without fe generates none (its root packages, when any, are built first).
   const lintInputs = exampleCommand(source, sideDeclared(app, 'fe')
-    ? modulesFirst + (packages ? 'npm run codegen --silent && npx --no-install turbo run build --filter=./fe/packages/*' : 'npm run codegen --silent')
-    : (rootPackages ? BUILD_MODULES : 'true'));
+    ? modulesFirst + 'npm run codegen --silent'
+    : (libraries ? BUILD_MODULES : 'true'));
   // A refused branches block renders no profile (readBranchProfiles keeps only the sound entries; the app check names the problems).
   const profiles = readBranchProfiles(declaration);
   const runsOnVariables = runnerVariables(runner);
@@ -316,7 +318,7 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
     // The istanbul JSON a shard writes beside the lcov (STARCI_COVERAGE_SHARD=1): what the coverage job merges.
     shardCoverageReport: lcovReport.split('/').slice(0, -1).concat('coverage-final.json').join('/'),
     // The fast job's boot proof compiles every app root, which imports the root packages: the step that builds them precedes it.
-    ciPackagesBuild: packagesBuildStep(rootPackages),
+    ciPackagesBuild: packagesBuildStep(libraries),
     ciBuildEnv: build.env,
     // An app without fe builds no front end, so its off build renders no fe step either.
     ciBuildSteps: off.build === undefined || build.steps === '' ? build.steps : ['      - name: build fe', `        run: ${offStep('build', off.build)}`].join('\n'),
@@ -369,7 +371,7 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
     codecovSteps: codecovSteps(lcovReport, codecov),
     verdictSonarNeed: sonar ? ', sonar' : '',
     verdictSonarCheck: sonar ? `\n          if [[ "$CHECKS" == true && ( "$FULL" == true || "$SONAR" == report ) ]]; then expect sonar success; else expect sonar idle; fi` : '',
-    sonarJob: sonarJob(sonar, lcovReport, lcovArtifact, nodeMajor, settings.timeoutSonar as string, scopes, rootPackages, runsOnVariables.ciRunsOn as string),
+    sonarJob: sonarJob(sonar, lcovReport, lcovArtifact, nodeMajor, settings.timeoutSonar as string, scopes, libraries, runsOnVariables.ciRunsOn as string),
     lcovArtifact,
   };
 }

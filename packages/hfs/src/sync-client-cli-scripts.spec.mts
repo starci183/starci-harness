@@ -47,3 +47,12 @@ test('dev:be restarts on the whole tree: transpile-only, a 1s debounce, and a wa
   const withPackages = scriptsOf(appScripts(app([CORE, OPS]), { rootPackages: ['ui-kit', 'contracts'] }));
   assert.match(withPackages['dev:be'] ?? '', /--watch src,apps,\.\.\/packages\/ui-kit\/dist,\.\.\/packages\/contracts\/dist -r /u);
 });
+
+test('build:modules builds every library workspace hfs admits (fe/packages/* and packages/*), derived from LIBRARY_WORKSPACES', () => {
+  const base = app([CORE, OPS]);
+  const withFePackages = { ...base, sides: { ...base.sides, fe: { ...base.sides.fe, optionalSlots: ['fe.package.brand'] } } } as typeof base;
+  assert.equal(scriptsOf(appScripts(base, undefined))['build:modules'], undefined, 'no library, no script');
+  assert.equal(scriptsOf(appScripts(withFePackages, undefined))['build:modules'], 'turbo run build --filter=./fe/packages/*');
+  assert.equal(scriptsOf(appScripts(base, { rootPackages: ['ui-kit'] }))['build:modules'], 'turbo run build --filter=./packages/*');
+  assert.equal(scriptsOf(appScripts(withFePackages, { rootPackages: ['ui-kit'] }))['build:modules'], 'turbo run build --filter=./fe/packages/* --filter=./packages/*');
+});

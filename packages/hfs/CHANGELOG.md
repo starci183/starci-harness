@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.35 - 2026-12-10
+
+- Fixed (h-build-fe-packages, `sync/index.mts` appScripts, `rules/monorepo.mts` LIBRARY_WORKSPACES): the managed `build:modules` script builds every library workspace hfs admits, `fe/packages/*` and `packages/*`, derived from one list (LIBRARY_WORKSPACES) with turbo ordering kept (`turbo run build --filter=./fe/packages/* --filter=./packages/*`). It was `./packages/*` only, so an fe package with dist-only exports was never built by dev sync, the runner or CI, and a fresh dev sync served 503 "Can't resolve '@scope/brand'". An app that opens fe packages now renders `build:modules`, and the typecheck, lint, fe build, boot proof, Sonar and nightly steps run it first (the separate fe/packages build in the lint inputs is folded into it).
+- App follow-up: run `starci app sync --execute` after the pin bump; the root `build:modules` script changes (and appears in an app with fe packages and no root package).
+
 ## 6.17.33 - 2026-12-10
 
 - Added (h-distribution, owner decision 2026-12-10, R453, `cache/distribution-checks.mts`, contexts/project/edition.md "Infrastructure the project runs"): an app may carry a self-hosted distribution at its root, `charts/<chart>/` (Helm 3, slot `app.dist-chart`), `terraform/` (slot `app.dist-terraform`; plugins, state and variable files are `app.dist-terraform-state`, ignored) and `deploy/k3s/*.sh` (slot `app.deploy`, already admitted). Slots 3.44.0. The `checks` step of `starci app check` judges what the app tracks: `helm lint` and `helm template` piped to `kubeconform -strict` per chart (once per `charts/<chart>/ci/*.yaml` values file when it has some), `terraform fmt -check`, `init -backend=false` and `validate` per root module, `shellcheck` over the install scripts, and HFS_DIST_DRIFT when the env var names or images a rendered chart uses are not declared by `.starcistacks/application-stacks.yaml` and the production `KEYS.md`. HFS_DIST_CHECK_FAILED is a tool that exits non-zero; HFS_DIST_TOOL_MISSING is a tool absent from the machine, a warning naming its install command on a dev machine and an error when `CI` or `GITHUB_ACTIONS` is set. `.starcistacks/` still admits no k8s or terraform tree.
