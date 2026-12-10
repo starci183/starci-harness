@@ -1,0 +1,351 @@
+/*
+ * SITE HEADER (0.64.65, h-grammar-mobile-2): the header of a public marketing site (`SiteHeader`, core/frame/SiteHeader). One row in the page
+ * measure: the brand, the entries (wide only), then the end (the ghost tools, the secondary and the primary; on a phone the short primary and
+ * the menu button). A mega menu's panel spans the window under the row and dims the page under it. The layout switches at the breakpoint the
+ * header names (`data-grammar-site-header-wide-from`: md 48rem, lg 64rem, xl 80rem): below it only the phone parts draw, from it only the
+ * wide parts. Every control is the one control size, 40 (DNA-COMMON-ONE-CONTROL-SIZE).
+ */
+@layer starci-grammar-common {
+    .starci-core-site-header {
+        position: relative;
+        z-index: var(--starci-core-top-bar-z);
+        box-sizing: border-box;
+        min-inline-size: 0;
+        border-block-end: var(--grammar-hairline) solid var(--separator);
+        /* A near-solid page ground with the content blurred through it, so a sticky header stays readable over pictures. */
+        background: color-mix(in oklab, var(--background) 85%, transparent);
+        backdrop-filter: blur(1rem) saturate(1.5);
+        color: var(--foreground);
+        padding-block-start: env(safe-area-inset-top, 0px);
+    }
+
+    .starci-core-site-header[data-grammar-site-header-position="sticky"] {
+        position: sticky;
+        inset-block-start: 0;
+    }
+
+    /* While a menu is open the header is the surface itself, so the panel and the bar read as one sheet over the dimmed page. */
+    .starci-core-site-header[data-grammar-site-header-open="true"] {
+        background: var(--surface);
+        backdrop-filter: none;
+    }
+
+    .starci-core-site-header-row {
+        position: relative;
+        box-sizing: border-box;
+        display: flex;
+        min-inline-size: 0;
+        max-inline-size: var(--starci-core-page-measure);
+        block-size: 3.5rem;
+        margin-inline: auto;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        padding-inline: max(var(--grammar-page-inset), env(safe-area-inset-left, 0px)) max(var(--grammar-page-inset), env(safe-area-inset-right, 0px));
+        transition: block-size var(--starci-core-motion-duration) var(--starci-core-motion-easing);
+    }
+
+    .starci-core-site-header-brand {
+        display: flex;
+        min-inline-size: 0;
+        flex: 0 1 auto;
+        align-items: center;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    /* The entries: one line that never wraps; each a 40 pill, its label on one line. Hidden below the header's breakpoint. */
+    .starci-core-site-header-nav {
+        display: none;
+        min-inline-size: 0;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+        flex-wrap: nowrap;
+    }
+
+    .starci-core-site-header-entry {
+        display: inline-flex;
+        box-sizing: border-box;
+        flex: none;
+        block-size: var(--starci-core-control-min-size);
+        min-block-size: var(--starci-core-control-min-size);
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+        padding: 0 var(--grammar-inset);
+        border: 0;
+        border-radius: var(--grammar-radius-pill);
+        background: transparent;
+        color: var(--foreground);
+        font: inherit;
+        white-space: nowrap;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .starci-core-site-header-entry > a {
+        display: inline-flex;
+        block-size: 100%;
+        align-items: center;
+        white-space: nowrap;
+    }
+
+    .starci-core-site-header-entry:is(:hover, [data-hovered="true"], [data-grammar-site-header-entry-open="true"]) {
+        background: var(--surface-secondary);
+    }
+
+    /* The entry of the section being read takes the accent ink. */
+    .starci-core-site-header-entry[data-grammar-current="true"],
+    .starci-core-site-header-entry[data-grammar-current="true"] > a {
+        color: var(--accent);
+    }
+
+    .starci-core-site-header-entry[data-focus-visible="true"],
+    .starci-core-site-header-entry > a:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    /* The caret ends the entry: down while closed, turned up (-180) while its menu is open; one glyph turned, never swapped. */
+    .starci-core-site-header-caret {
+        display: inline-flex;
+        flex: none;
+        color: var(--muted);
+        transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing);
+    }
+
+    .starci-core-site-header-entry[data-grammar-site-header-entry-open="true"] .starci-core-site-header-caret {
+        transform: rotate(-180deg);
+    }
+
+    /* The end: the tools, the secondary and the primary, one unit 8 apart, pushed to the row's end and never shrunk. */
+    .starci-core-site-header-end {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        margin-inline-start: auto;
+    }
+
+    .starci-core-site-header-tools {
+        display: flex;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+    }
+
+    .starci-core-site-header-wide-only {
+        display: none;
+        flex: none;
+    }
+
+    .starci-core-site-header-phone-only {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+    }
+
+    /*
+     * THE FULL LAYOUT FROM THE NAMED BREAKPOINT. The row grows to 64 (56 once scrolled, when the header shrinks), the entries show, the wide
+     * actions show and the phone parts leave. A media query per step (a custom property cannot name a breakpoint).
+     */
+    @media (min-width: 48rem) {
+        .starci-core-site-header[data-grammar-site-header-wide-from="md"] .starci-core-site-header-row { block-size: 4rem; }
+        .starci-core-site-header[data-grammar-site-header-wide-from="md"] .starci-core-site-header-nav { display: flex; }
+        .starci-core-site-header[data-grammar-site-header-wide-from="md"] .starci-core-site-header-wide-only { display: inline-flex; }
+        .starci-core-site-header[data-grammar-site-header-wide-from="md"] .starci-core-site-header-phone-only { display: none; }
+    }
+
+    @media (min-width: 64rem) {
+        .starci-core-site-header[data-grammar-site-header-wide-from="lg"] .starci-core-site-header-row { block-size: 4rem; }
+        .starci-core-site-header[data-grammar-site-header-wide-from="lg"] .starci-core-site-header-nav { display: flex; }
+        .starci-core-site-header[data-grammar-site-header-wide-from="lg"] .starci-core-site-header-wide-only { display: inline-flex; }
+        .starci-core-site-header[data-grammar-site-header-wide-from="lg"] .starci-core-site-header-phone-only { display: none; }
+    }
+
+    @media (min-width: 80rem) {
+        .starci-core-site-header[data-grammar-site-header-wide-from="xl"] .starci-core-site-header-row { block-size: 4rem; }
+        .starci-core-site-header[data-grammar-site-header-wide-from="xl"] .starci-core-site-header-nav { display: flex; }
+        .starci-core-site-header[data-grammar-site-header-wide-from="xl"] .starci-core-site-header-wide-only { display: inline-flex; }
+        .starci-core-site-header[data-grammar-site-header-wide-from="xl"] .starci-core-site-header-phone-only { display: none; }
+    }
+
+    /* Scrolled, the wide row shrinks to 56 (the phone row is 56 already). */
+    .starci-core-site-header[data-grammar-site-header-scrolled="true"] .starci-core-site-header-row {
+        block-size: 3.5rem !important;
+    }
+
+    /*
+     * THE MEGA MENU PANEL. Under the row, across the window, on the surface with the overlay shadow; its content in the page measure: the
+     * intro, the columns (a wide column spans two tracks), the featured card, and the foot (the overview link and the hint). Only in the full
+     * layout: below the breakpoint the phone sheet carries the menus, so a panel left open by a resize is not drawn.
+     */
+    .starci-core-site-header-panel {
+        position: absolute;
+        inset-inline: 0;
+        inset-block-start: 100%;
+        z-index: 1;
+        display: none;
+        max-block-size: calc(100dvh - 4rem);
+        overflow-y: auto;
+        border-block-end: var(--grammar-hairline) solid var(--separator);
+        background: var(--surface);
+        box-shadow: var(--overlay-shadow);
+    }
+
+    .starci-core-site-header-dim {
+        position: absolute;
+        inset-inline: 0;
+        inset-block-start: 100%;
+        z-index: 0;
+        display: none;
+        block-size: 100dvh;
+        background: var(--backdrop, color-mix(in oklab, var(--foreground) 30%, transparent));
+    }
+
+    @media (min-width: 48rem) {
+        .starci-core-site-header[data-grammar-site-header-wide-from="md"] :is(.starci-core-site-header-panel, .starci-core-site-header-dim) { display: block; }
+    }
+
+    @media (min-width: 64rem) {
+        .starci-core-site-header[data-grammar-site-header-wide-from="lg"] :is(.starci-core-site-header-panel, .starci-core-site-header-dim) { display: block; }
+    }
+
+    @media (min-width: 80rem) {
+        .starci-core-site-header[data-grammar-site-header-wide-from="xl"] :is(.starci-core-site-header-panel, .starci-core-site-header-dim) { display: block; }
+    }
+
+    .starci-core-site-header-panel-inner {
+        box-sizing: border-box;
+        display: flex;
+        max-inline-size: var(--starci-core-page-measure);
+        margin-inline: auto;
+        flex-direction: column;
+        gap: var(--grammar-section-gap);
+        padding: var(--grammar-section-gap) var(--grammar-page-inset);
+    }
+
+    .starci-core-site-header-panel-intro {
+        margin: 0;
+        color: var(--muted);
+    }
+
+    .starci-core-site-header-panel-columns {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--grammar-section-gap);
+    }
+
+    .starci-core-site-header-menu-column {
+        display: flex;
+        min-inline-size: 0;
+        flex-direction: column;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-site-header-menu-column[data-grammar-site-header-column="wide"] {
+        grid-column: span 2;
+    }
+
+    .starci-core-site-header-menu-heading {
+        margin: 0;
+        color: var(--muted);
+    }
+
+    .starci-core-site-header-menu-list {
+        display: grid;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        gap: var(--grammar-identity-gap);
+    }
+
+    .starci-core-site-header-menu-column[data-grammar-site-header-column="wide"] .starci-core-site-header-menu-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* One destination: the whole entry a link, a row of the glyph (or the thumbnail) and its title over one line. */
+    .starci-core-site-header-menu-link {
+        display: flex;
+        min-inline-size: 0;
+        align-items: flex-start;
+        gap: var(--grammar-row-gap);
+        padding: var(--grammar-inline-gap);
+        border-radius: var(--grammar-radius-md);
+        color: var(--foreground);
+        text-decoration: none;
+    }
+
+    .starci-core-site-header-menu-link:hover {
+        background: var(--surface-secondary);
+    }
+
+    .starci-core-site-header-menu-link:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    .starci-core-site-header-menu-glyph {
+        display: inline-flex;
+        flex: none;
+        color: var(--muted);
+    }
+
+    .starci-core-site-header-menu-media {
+        display: block;
+        flex: none;
+        inline-size: 4rem;
+        overflow: hidden;
+        border-radius: var(--grammar-radius-md);
+    }
+
+    .starci-core-site-header-menu-copy {
+        display: flex;
+        min-inline-size: 0;
+        flex-direction: column;
+        gap: var(--grammar-identity-gap);
+    }
+
+    .starci-core-site-header-menu-description {
+        color: var(--muted);
+    }
+
+    .starci-core-site-header-feature {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: var(--grammar-hairline) solid var(--border);
+        border-radius: var(--grammar-radius-md);
+        background: var(--surface);
+    }
+
+    .starci-core-site-header-feature-body {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--grammar-inline-gap);
+        padding: var(--grammar-inset);
+    }
+
+    .starci-core-site-header-feature-description {
+        color: var(--muted);
+    }
+
+    .starci-core-site-header-panel-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--grammar-row-gap);
+        padding-block-start: var(--grammar-row-gap);
+        border-block-start: var(--grammar-hairline) solid var(--separator);
+    }
+
+    .starci-core-site-header-panel-hint {
+        color: var(--muted);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .starci-core-site-header-row,
+        .starci-core-site-header-caret {
+            transition: none;
+        }
+    }
+}

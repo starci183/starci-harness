@@ -7,7 +7,7 @@ export const BOTTOM_NAV_MAX_PLACES = 5
 
 export type BottomNavItem = {
     readonly id: string
-    /** The place's name, drawn under its glyph (one line). */
+    /** The place's name, drawn under its glyph: one line, a second line when it is longer than its place (0.64.65), never an ellipsis. */
     readonly label: string
     readonly source: IconSource
     /** A count of work or news waiting there; `0` and an empty value draw nothing. */

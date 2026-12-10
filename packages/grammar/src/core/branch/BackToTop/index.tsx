@@ -17,8 +17,13 @@ export type BackToTopProps = NoChildren & {
     readonly threshold?: number
 }
 
-/** The ring's radius on its 44 box (a 2px stroke, kept inside): its circumference drives the progress. */
-const RING = 21
+/**
+ * The box is the one control size, 40 (DNA-COMMON-ONE-CONTROL-SIZE; owner 2026-12-11, h-grammar-mobile-2: the old 44 box stood taller than every
+ * other control on a phone). The svg's viewBox is the same 40, so one user unit is one css pixel.
+ */
+const BOX = 40
+/** The ring's radius on the 40 box: the 2px stroke is kept inside (40 / 2 - 1). Its circumference drives the progress. */
+const RING = BOX / 2 - 1
 const CIRCUMFERENCE = 2 * Math.PI * RING
 
 /** The page's scroll as 0 to 1 and whether it is past the threshold, read on scroll and resize (one frame at a time). */
@@ -51,7 +56,7 @@ const useScrollState = (threshold: number | undefined): { readonly progress: num
 }
 
 /**
- * The floating way back to the top of a long page (owner 2026-12-07, look B): a round 44px button at the bottom end corner, the surface fill, an
+ * The floating way back to the top of a long page (owner 2026-12-07, look B): a round 40px button (the one control size) at the bottom end corner, the surface fill, an
  * up-arrow glyph (svg), and ONE ring on its edge (owner 2026-12-08) that is its border and fills in the accent as the reader goes down the page.
  * It shows once the reader is past the first screen and fades in and out; a press scrolls to the top, smoothly unless the reader asked for less
  * motion. Hidden, it leaves the tab order and the accessibility tree. Every colour is a token, so it follows light and dark. Place it once per page.
@@ -60,12 +65,12 @@ const BackToTopInner = (props: BackToTopProps) => {
     const { progress, shown } = useScrollState(props.threshold)
     return (
         <div className="starci-core-back-to-top" data-component="BackToTop" data-shown={shown ? "true" : "false"} aria-hidden={shown ? undefined : true} inert={!shown}>
-            <svg className="starci-core-back-to-top-ring" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
-                <circle className="starci-core-back-to-top-track" cx={22} cy={22} r={RING} />
+            <svg className="starci-core-back-to-top-ring" viewBox={`0 0 ${BOX} ${BOX}`} aria-hidden="true" focusable="false">
+                <circle className="starci-core-back-to-top-track" cx={BOX / 2} cy={BOX / 2} r={RING} />
                 <circle
                     className="starci-core-back-to-top-fill"
-                    cx={22}
-                    cy={22}
+                    cx={BOX / 2}
+                    cy={BOX / 2}
                     r={RING}
                     strokeDasharray={CIRCUMFERENCE}
                     strokeDashoffset={CIRCUMFERENCE * (1 - progress)}

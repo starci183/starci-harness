@@ -72,6 +72,20 @@
     }
 
     /*
+     * SELECT IS 40 ON A PHONE TOO (0.64.65, h-grammar-mobile-2; NIVO mobile-adoption measured a 42 trigger at 375 and 390). The vendor trigger is
+     * `min-h-9 py-2` around its value, and under 40rem the value is set at 16px (no phone zoom) on a 24 line: 8 + 24 + 8 + the 1px edges = 42. The
+     * 0.64.64 fix above reached only Input. The trigger is ONE line (a single choice: the chosen label, a prefix, a glyph, the caret), so its box is
+     * exactly the control size at every width and in every appearance (`field`, `pill`, `compact`): the padding gives way, the value centres in
+     * the box (`align-items: center`, components-forms.css), and the 16px value stays. A long label is cut by the vendor's own ellipsis.
+     */
+    .starci-core-select-trigger {
+        box-sizing: border-box;
+        block-size: var(--starci-core-field-min-height);
+        min-block-size: var(--starci-core-field-min-height);
+        padding-block: 0;
+    }
+
+    /*
      * THE STICKY HEADER COVERS NOTHING. While a sticky TopBar stands at the top, an anchor jump (`#id`, a table of contents, a skip link) lands
      * the target under the bar, not behind it: every element with an id keeps the band's height plus a row gap of scroll margin. The bar and
      * the footer keep the device's top and bottom safe areas (a notch, the home indicator) when the page draws edge to edge.

@@ -177,7 +177,7 @@ roles:
     ui: ui/components/tabs.md
     renderers: [Tabs]
     vendorParity: [tabs]
-    slots: ["items: label, leading, count, href, isDisabled", panels]
+    slots: ["items: label, leading, count, href, isDisabled, progress (0..1, an auto-advancing strip's per-tab line; underline tabs only)", panels]
     variants:
       kind: { values: [views, filter], meaning: "views: switch views of a page, in the page head; filter: narrow one list (a Section's filter row, a list pane, or level 2 in a toolbar tier), the same underline with a count chip per tab, with no line of its own (its hit row the one control size, 40) only in a PageToolbar; a value of a form is a `Select` or `RadioGroup`, never a tab bar", chosenBy: app by tabs.choose.role }
       inset: { values: [page, none], chosenBy: app }
@@ -615,9 +615,9 @@ roles:
 
   - id: shell
     ui: ui/composition.md
-    renderers: [WorkspaceShell, TopBar, Sidebar, BottomNav, Page, Grid]
+    renderers: [WorkspaceShell, TopBar, Sidebar, BottomNav, Page, Grid, SiteHeader]
     vendorParity: [drawer, list-box]
-    slots: ["header: identity, navigation, actions", navigation, compactHeader, "compactNavigation: a BottomNav of two to five places, its \"more\" place a bottom Drawer of a Sidebar, flat `more.items` or grouped `more.groups` (ui/components/bottom-nav.md)", primary, floatingLayer, "Sidebar item: label, source, description, trailing, href, badge with badgeLabel, badgeMax and badgeTone (neutral default, accent, success, warning, danger)"]
+    slots: ["header: identity, navigation, actions", navigation, compactHeader, "compactNavigation: a BottomNav of two to five places, its \"more\" place a bottom Drawer of a Sidebar, flat `more.items` or grouped `more.groups` (ui/components/bottom-nav.md)", primary, floatingLayer, "Sidebar item: label, source, description, trailing, href, badge with badgeLabel, badgeMax and badgeTone (neutral default, accent, success, warning, danger)", "SiteHeader (a public site's header, 0.64.65): label, navigationLabel, brand, entries (links, or menus of columns of items with an optional feature and overview), tools (ghost icon buttons), secondary, primary with shortLabel, phoneMenu words, wideFrom md|lg|xl, position, shrinksOnScroll"]
     variants:
       viewport: { values: [fixed, flow], chosenBy: app kind (workspace or public site) }
       sidebarPresentation: { values: [rail, drawer], chosenBy: viewport width }
