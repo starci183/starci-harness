@@ -24,7 +24,7 @@ const STACKS_SLOT = 'app.starcistacks';
 const HOST_SONAR_ROOT = '.claude/ext/sonar';
 const INSIDE_SECRETS = /^[^/]+\/secrets\/[^/]+\.enc(?:\.yaml)?$/;
 /** The folders of .starcistacks/ that are no environment, each with what it holds: the one list every stack check reads. */
-export const RESERVED_STACK_FOLDERS: ReadonlyMap<string, string> = new Map([['cache', 'the committed check cache'], ['brand', 'the brand sheet the images are prompted from (PROJECT-BRAND-1)'], ['canvas', 'the design canvas drawn before code'], ['security', 'the time-boxed audit exceptions (PROJECT-LINT-5)'], ['images', 'the image folders of the services the app customises'], ['seeds', 'the shared seed level']]);
+export const RESERVED_STACK_FOLDERS: ReadonlyMap<string, string> = new Map([['cache', 'the committed check cache'], ['brand', 'the brand sheet the images are prompted from (PROJECT-BRAND-1)'], ['canvas', 'the design canvas drawn before code'], ['security', 'the time-boxed audit exceptions (PROJECT-LINT-5)'], ['images', 'the image folders of the services the app customises'], ['seeds', 'the shared seed level'], ['hosts', 'the host files of the VPSes the app runs on (starci host plan)']]);
 
 /** The anchored expressions of a slot's `allows` entries: `<name>` is one path segment, braces alternate. */
 const allowedExpressions = (allows: Parsed) => allows.flatMap((entry: Parsed) => braceVariants(entry.replace(/<[a-z][a-z0-9-]*>/g, '*'))).map((variant: Parsed) => globExpression(variant.endsWith('/') ? `${variant}**` : variant));

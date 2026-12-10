@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.222 - 2026-12-10
+
+- Added (h-host-config, owner 2026-12-10, contexts/harness/host-config.md): `starci host plan|apply|status <host>` over an app's host file `.starcistacks/hosts/<host>.yaml` (`--dir`, `--file`). Platforms (docker with swarm or a second rootless daemon as a systemd unit, k3s bare or in a VM, libvirt) and addons on exactly one platform each (stacks, monitor with components, monitor-agent, registry zot with per-app namespace robots, github runner plus BuildKit, k3s apps, VM shells), each behind one provider interface; typed `HOST_*` validation codes; a generated edge with basic-auth on exposed UIs, aliases and DNS notes. `plan` is read-only over SSH; `apply` needs `--confirm`, never touches what is undeclared on a shared host, refuses `HOST_MEMORY_FLOOR`, and holds a step whose owner-only input is missing as `needs-seal`; secrets are generated on the host and never printed. `status` reports per component with usage against limits and each domain's HTTPS answer. Without a host file `host status` is the machine status as before.
+
 ## 1.1.0-alpha.221 - 2026-12-10
 
 - Fixed (h-migrate-image): the detached dev-CI watcher a landing starts (`starci lane ci-watch`, up to 45 minutes) runs the machine's CLI copy, `<lanes>/_cli-current/cli/dist/main.js`, instead of the script of the process that landed. Started from `<app>/node_modules/starci-harness/dist/main.js` it held the main checkout's node_modules, and the next dev sync refused DEV_SYNC_SWAP (EPERM). A host with no `_cli-current` yet falls back to the caller's script and says so.

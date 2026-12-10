@@ -1515,6 +1515,7 @@ slots:
     allows:
       - application-stacks.yaml
       - images/<name>/**
+      - hosts/<name>.yaml # the host files of the VPSes the app runs on: starci host plan|apply|status (contexts/harness/host-config.md)
       - <env>/README.md
       - <env>/environment.json
       - <env>/infra/{compose,swarm,k3s}/**

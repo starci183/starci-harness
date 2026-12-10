@@ -93,6 +93,8 @@ holds the public halves only. Minting the backup key, setting or rotating a depl
 workflow belong to the follow-up `vps` lane; until a server's `backup` is filled in, R451 reports every deployed environment on it. R451 warns
 while `enforce` is false (globally and per server); the owner sets a server's `enforce: true` once its environments are resealed.
 
+What an app runs on a VPS (platforms, addons, the generated edge) is its host file, `.starcistacks/hosts/<host>.yaml`, planned and applied by `starci host plan|apply|status`: [host-config.md](host-config.md). A host file tracked in a public repository carries no real address; the real one stays in the app that owns the host.
+
 ## Keys, never passwords
 
 A server is reached by key only. `vps add` takes the login's private key at a masked prompt (or redirected stdin), or with
