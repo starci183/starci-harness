@@ -135,7 +135,7 @@ Picked, the realm `ops` of that Keycloak holds the tools, apart from every produ
   Until it exists the line is blocked, the plan says so, and the edge keeps basic-auth on the proxy-mode tools.
 - **Apply** runs kcadm inside the Keycloak container, the password handed over in the environment only: it makes the realm, the groups and
   each client, writes each client secret straight into a root-only file `/etc/starci-host/<keycloak addon>/clients/<client>`, never printed,
-  and leaves a marker of the client set so the next plan is `no change`. A client this host made (attribute `starci.host`) whose addon left the
+  and leaves a marker of the client set so the next plan is `no change`. A client this host made (its description `managed by starci host <host>`) whose addon left the
   file is disabled, never deleted. Then the proxies are deployed, each with its client's secret and the guarded addon's edge htpasswd (a
   machine sending the addon's basic credentials, a monitor agent, still passes), and the edge puts their forward-auth on the hosts with a
   route of each proxy's `/oauth2/` callback paths.
