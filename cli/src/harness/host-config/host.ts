@@ -1,0 +1,242 @@
+import { resolve4 } from "node:dns/promises"
+import { captureTool } from "../../shared/exec.js"
+import { Refusal } from "../../shared/errors.js"
+import { locateOps } from "../ops.js"
+import { resolveImages } from "../vps/policy.js"
+import { desiredRoutes, planEdge, probeNames } from "./edge.js"
+import type { ApplyStep, Change, Health, Images, ProviderContext } from "./model.js"
+import { observeHost, runOnHost } from "./probe.js"
+import type { Observed } from "./probe.js"
+import { ADDON_PROVIDERS, platformProvider } from "./providers/index.js"
+import { mebibytes } from "./schema.js"
+import type { HostConfig } from "./schema.js"
+
+/**
+ * `starci host plan|apply|status <host>` over a host file (contexts/harness/host-config.md). plan reads the host once and asks every provider
+ * for its change; apply prints that plan and, only with --confirm, runs the steps of the changes that are not `none` or `blocked`, each
+ * idempotent; status reads the host with usage and asks each domain over HTTPS. Nothing undeclared is ever removed; on a shared host it is
+ * listed and left alone.
+ */
+
+/** The pinned images every provider renders. */
+export const hostImages = (opsDir: string = locateOps()): Images =>
+    resolveImages(
+        {
+            socat: { image: "alpine/socat", pin: "socat" },
+            zot: { image: "ghcr.io/project-zot/zot-linux-amd64", pin: "zot" },
+            runner: { image: "ghcr.io/actions/actions-runner", pin: "actions-runner" },
+            buildkit: { image: "moby/buildkit", pin: "buildkit" },
+            htpasswd: { image: "httpd", pin: "httpd" },
+            alloy: { image: "grafana/alloy", pin: "alloy" },
+            nodeExporter: { image: "prom/node-exporter", pin: "node-exporter" },
+            cadvisor: { image: "gcr.io/cadvisor/cadvisor", pin: "cadvisor" },
+        },
+        opsDir,
+    )
+
+/** The whole plan: one change per platform, per addon and for the edge, and what runs on the host that no addon declares. */
+export interface HostPlan {
+    readonly host: string
+    readonly file: string
+    readonly shared: boolean
+    readonly login: string
+    readonly changes: readonly Change[]
+    readonly undeclared: readonly string[]
+    readonly summary: { readonly none: number; readonly create: number; readonly update: number; readonly move: number; readonly blocked: number }
+    /** The host's memory now, what the plan newly reserves, what would stay available, and the floor apply keeps. */
+    readonly memory: { readonly totalMib: number; readonly availableMib: number; readonly reservedMib: number; readonly afterMib: number; readonly floorMib: number }
+}
+
+/** What the host runs that no addon of the file declares: other stacks, other VMs, other k3s namespaces. Listed, never touched. */
+export const undeclaredOf = (config: HostConfig, observed: Observed): string[] => {
+    const owned = new Set<string>([...config.addons.flatMap((addon) => [...(addon.stacks ?? []), ...(addon.kind === "registry" ? [addon.name] : []), ...(addon.stack === undefined ? [] : [addon.stack]), ...(addon.kind === "monitor-agent" ? [addon.name] : [])]), ...(config.edge === undefined ? [] : [config.edge.stack])])
+    const vms = new Set<string>([
+        ...config.addons.flatMap((addon) => Object.entries(addon.machines ?? {}).map(([name, machine]) => machine.domain ?? name)),
+        ...Object.entries(config.platforms).flatMap(([name, p]) => (p.kind === "k3s" && p.vm !== undefined ? [p.vm.name ?? name] : [])),
+    ])
+    const namespaces = new Set(["kube-system", ...config.addons.flatMap((addon) => (addon.namespace === undefined ? [] : [addon.namespace]))])
+    return [
+        ...observed.stacks.filter((stack) => !owned.has(stack)).map((stack) => `swarm stack ${stack}`),
+        ...observed.vms.filter((vm) => !vms.has(vm.name)).map((vm) => `VM ${vm.name}`),
+        ...observed.k3s.flatMap((k) => [...new Set(k.workloads.filter((w) => !namespaces.has(w.namespace)).map((w) => `k3s ${k.platform} namespace ${w.namespace} (${k.workloads.filter((x) => x.namespace === w.namespace).map((x) => x.name).join(", ")})`))]),
+    ]
+}
+
+/** Every change of a host against one observation; pure. */
+export const planHost = (config: HostConfig, observed: Observed, images: Images, dns?: Readonly<Record<string, readonly string[]>>): HostPlan => {
+    const context: ProviderContext = { config, observed, images, ...(dns === undefined ? {} : { dns }) }
+    const changes: Change[] = [
+        ...Object.entries(config.platforms).map(([name, platform]) => platformProvider(platform).plan(name, platform, context)),
+        ...config.addons.map((addon) => ADDON_PROVIDERS[addon.kind].plan(addon, context)),
+        planEdge(context),
+    ]
+    const count = (action: Change["action"]): number => changes.filter((change) => change.action === action).length
+    return {
+        host: config.host,
+        file: config.file,
+        shared: config.shared,
+        login: observed.login,
+        changes,
+        undeclared: undeclaredOf(config, observed),
+        summary: { none: count("none"), create: count("create"), update: count("update"), move: count("move"), blocked: count("blocked") },
+        memory: (() => {
+            const reservedMib = changes.reduce((sum, change) => sum + (change.action === "blocked" ? 0 : (change.memoryMib ?? 0)), 0)
+            return { totalMib: observed.memory.totalMib, availableMib: observed.memory.availableMib, reservedMib, afterMib: observed.memory.availableMib - reservedMib, floorMib: mebibytes(config.memoryFloor) }
+        })(),
+    }
+}
+
+const MARK: Readonly<Record<Change["action"], string>> = { none: "  =", create: "  +", update: "  ~", move: "  >", blocked: "  !" }
+
+/** The human text of a plan: each change with its mark (= no change, + add, ~ change, > move, ! needs a hand), its evidence and its steps. */
+export const describePlan = (plan: HostPlan, verbose = false): string => {
+    const lines = [`host ${plan.host} (${plan.file}), login ${plan.login || "?"}${plan.shared ? ", shared: nothing undeclared is touched" : ""}`]
+    for (const change of plan.changes) {
+        lines.push(`${MARK[change.action]} ${change.subject}: ${change.action === "none" ? "no change" : change.action}`)
+        if (verbose || change.action !== "none") for (const line of change.detail) lines.push(`      ${line}`)
+        for (const step of change.steps) lines.push(`      step ${step.id}${step.root ? " (root)" : ""}: ${step.summary}`)
+    }
+    if (plan.undeclared.length > 0) lines.push(`  undeclared, left alone: ${plan.undeclared.join("; ")}`)
+    const s = plan.summary
+    const m = plan.memory
+    lines.push(`memory: ${String(m.availableMib)} MiB available of ${String(m.totalMib)}; the plan reserves ${String(m.reservedMib)} MiB, leaving ${String(m.afterMib)} (floor ${String(m.floorMib)})${m.afterMib < m.floorMib ? ": apply refuses (HOST_MEMORY_FLOOR)" : ""}`)
+    lines.push(`plan: ${String(s.create)} to add, ${String(s.update)} to change, ${String(s.move)} to move, ${String(s.blocked)} blocked, ${String(s.none)} unchanged`)
+    return lines.join("\n")
+}
+
+/** Reads the host and plans it. */
+/** The A records of every edge host name, as this machine resolves them (an unresolved name maps to no address). */
+export const resolveEdgeNames = async (config: HostConfig): Promise<Record<string, string[]>> => {
+    const names = [...new Set(desiredRoutes(config).flatMap((route) => probeNames(route)))]
+    const answers = await Promise.all(names.map(async (name) => [name, await resolve4(name).catch(() => [] as string[])] as const))
+    return Object.fromEntries(answers)
+}
+
+export const hostPlan = async (config: HostConfig, cwd: string, opsDir?: string): Promise<HostPlan> => {
+    const [observed, dns] = await Promise.all([observeHost(config, cwd), resolveEdgeNames(config)])
+    return planHost(config, observed, hostImages(opsDir), dns)
+}
+
+/** One step's outcome. */
+export interface StepOutcome {
+    readonly id: string
+    /** needs-seal: an input only the owner can give is missing; that step is held and the rest of the plan still runs. */
+    readonly outcome: "done" | "failed" | "skipped" | "needs-seal"
+    readonly detail: string
+}
+
+/** Reads a value a step needs on this machine (a runner registration token from GitHub), never printed. */
+/** Reads an input; undefined when only the owner can give it and it is not there (fail closed, never a crash). */
+const readInput = async (input: NonNullable<ApplyStep["inputs"]>[number], cwd: string): Promise<string | undefined> => {
+    const run = await captureTool("gh", ["api", "-X", "POST", `repos/${input.from.repo}/actions/runners/registration-token`, "--jq", ".token"], cwd, { timeoutMs: 60_000 }).catch(() => undefined)
+    const token = run?.stdout.trim() ?? ""
+    return run?.exitCode === 0 && token !== "" ? token : undefined
+}
+
+/** The owner's seal an input waits for, by name. */
+export const sealOf = (input: NonNullable<ApplyStep["inputs"]>[number]): string => `gh-runner-token ${input.from.repo} (gh auth login with admin on ${input.from.repo})`
+
+/** Runs one step on the host: root through sudo -n when it asks for it; its inputs reach it on stdin only. */
+const runStep = async (config: HostConfig, step: ApplyStep, cwd: string): Promise<StepOutcome> => {
+    const secrets: Record<string, string> = {}
+    for (const input of step.inputs ?? []) {
+        const value = await readInput(input, cwd)
+        if (value === undefined) return { id: step.id, outcome: "needs-seal", detail: `needs owner seal: ${sealOf(input)}` }
+        secrets[input.env] = value
+    }
+    const script = step.root ? `exec sudo -n bash -s <<'STARCI_ROOT'\n${step.script}\nSTARCI_ROOT` : step.script
+    // A root step's secrets would not cross sudo's environment; no root step takes one (registry accounts are made on the host).
+    if (step.root && Object.keys(secrets).length > 0) throw new Refusal("HOST_APPLY_INPUT", `${step.id} runs as root and cannot take an input on stdin`)
+    const run = await runOnHost(config, script, cwd, 30 * 60_000, secrets)
+    const tail = [run.stdout, run.stderr].join("\n").split("\n").map((line) => line.trim()).filter((line) => line !== "" && !/post-quantum|store now|openssh\.com\/pq/.test(line)).slice(-4).join(" | ")
+    return { id: step.id, outcome: run.exitCode === 0 ? "done" : "failed", detail: tail || `exit ${String(run.exitCode)}` }
+}
+
+/** The steps an apply runs, in plan order: platforms first, then addons, the edge last; a blocked change runs nothing. */
+export const applySteps = (plan: HostPlan): ApplyStep[] => plan.changes.filter((change) => change.action !== "none" && change.action !== "blocked").flatMap((change) => change.steps)
+
+/** Applies a plan: refuses without the confirm; stops at the first failed step (the rest are skipped, nothing is rolled back). */
+export const applyPlan = async (config: HostConfig, plan: HostPlan, cwd: string, confirm: boolean, progress: (line: string) => void): Promise<readonly StepOutcome[]> => {
+    if (!confirm) return []
+    if (plan.memory.afterMib < plan.memory.floorMib) throw new Refusal("HOST_MEMORY_FLOOR", `the plan reserves ${String(plan.memory.reservedMib)} MiB and would leave ${String(plan.memory.afterMib)} MiB available, under the host's floor of ${String(plan.memory.floorMib)} MiB (memoryFloor)`)
+    const outcomes: StepOutcome[] = []
+    let failed = false
+    for (const step of applySteps(plan)) {
+        if (failed) {
+            outcomes.push({ id: step.id, outcome: "skipped", detail: "an earlier step failed" })
+            continue
+        }
+        progress(`  ${step.id}: ${step.summary}`)
+        const outcome = await runStep(config, step, cwd)
+        outcomes.push(outcome)
+        failed = outcome.outcome === "failed"
+        if (outcome.outcome === "needs-seal") progress(`    ${outcome.detail}; the step is held, the rest goes on`)
+    }
+    return outcomes
+}
+
+/** One domain's HTTPS answer. */
+export interface DomainStatus {
+    readonly domain: string
+    readonly probe: string
+    readonly owner: string
+    readonly status: number | null
+    readonly error: string | null
+}
+
+/** Asks each domain once over HTTPS (a wildcard by its first certificate name, else `app.`), redirects not followed. */
+export const probeDomains = async (config: HostConfig, timeoutMs = 8000): Promise<DomainStatus[]> => {
+    const targets = desiredRoutes(config).flatMap((route) => route.domains.map((domain) => ({ domain, owner: route.owner, probe: domain.startsWith("*.") ? `${route.names[0] ?? "app"}${domain.slice(1)}` : domain })))
+    return Promise.all(
+        targets.map(async (target) => {
+            try {
+                const response = await fetch(`https://${target.probe}/`, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(timeoutMs) })
+                return { ...target, status: response.status, error: null }
+            } catch (error: unknown) {
+                const cause = error instanceof Error && error.cause instanceof Error ? error.cause.message : error instanceof Error ? error.message : String(error)
+                return { ...target, status: null, error: cause }
+            }
+        }),
+    )
+}
+
+/** The status of a host: platforms and addons with health and usage against limits, and every domain's answer. */
+export interface HostStatus {
+    readonly host: string
+    readonly health: readonly Health[]
+    readonly domains: readonly DomainStatus[]
+    readonly red: boolean
+}
+
+export const statusFrom = (config: HostConfig, observed: Observed, images: Images, domains: readonly DomainStatus[]): HostStatus => {
+    const context: ProviderContext = { config, observed, images }
+    const health: Health[] = [
+        ...Object.entries(config.platforms).map(([name, platform]) => platformProvider(platform).status(name, platform, context)),
+        ...config.addons.map((addon) => ADDON_PROVIDERS[addon.kind].status(addon, context)),
+    ]
+    const red = health.some((entry) => entry.up === false || (entry.parts ?? []).some((part) => part.up === false)) || domains.some((domain) => domain.status === null || domain.status >= 500)
+    return { host: config.host, health, domains, red }
+}
+
+export const hostStatus = async (config: HostConfig, cwd: string, opsDir?: string): Promise<HostStatus> => {
+    const [observed, domains] = await Promise.all([observeHost(config, cwd, true), probeDomains(config)])
+    return statusFrom(config, observed, hostImages(opsDir), domains)
+}
+
+const usageText = (entry: Health): string => {
+    if (entry.usage === null) return ""
+    const mem = `${String(Math.round(entry.usage.memoryMib))} MiB`
+    const cpu = `${entry.usage.cpuPercent.toFixed(1)}% CPU`
+    if (entry.limits === null) return `, ${cpu}, ${mem}`
+    return `, ${cpu} of ${String(entry.limits.cpus * 100)}%, ${mem} of ${entry.limits.memory}`
+}
+
+const mark = (entry: Health): string => (entry.up === null ? "?   " : entry.up ? "up  " : "DOWN")
+
+export const describeStatus = (status: HostStatus): string =>
+    [
+        `host ${status.host}: ${status.red ? "red" : "green"}`,
+        ...status.health.flatMap((entry) => [`  ${mark(entry)} ${entry.subject}: ${entry.detail}${usageText(entry)}`, ...(entry.parts ?? []).map((part) => `      ${mark(part)} ${part.subject}: ${part.detail}${usageText(part)}`)]),
+        ...status.domains.map((domain) => `  ${domain.status === null ? "ERR " : String(domain.status).padEnd(4)} https://${domain.probe}/ (${domain.owner})${domain.error === null ? "" : `: ${domain.error}`}`),
+    ].join("\n")
+

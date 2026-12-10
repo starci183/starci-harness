@@ -2,6 +2,7 @@ import { hostStatus, loadHost, selectServices } from "../../harness/host.js"
 import { UsageError } from "../../shared/errors.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
+import { HOST_FILE_FLAGS, hostFileStatus, isHostFile } from "./config.js"
 import { machineStatus } from "./machine.js"
 import type { MachineStatus } from "./machine.js"
 
@@ -24,16 +25,20 @@ export const describeMachine = (status: MachineStatus): string => {
 /** `starci host status [ids]`: every service of ops/host.yaml up, down or not installed, with its evidence; changes nothing. */
 export const hostStatusVerb = defineVerb({
     path: ["host", "status"],
-    summary: "report each host service of ops/host.yaml (up, down, not installed) with its evidence, and the StarCi tasks the harness does not own; with --host <name>, the services that machine's roles turn on, their gaps and the model endpoints",
+    summary: "with one argument naming a host file (.starcistacks/hosts/<host>.yaml of --dir, or --file): each platform and addon up or down with its CPU and memory against its limits, and each domain's HTTPS status; otherwise report each host service of ops/host.yaml (up, down, not installed) with its evidence, and the StarCi tasks the harness does not own; with --host <name>, the services that machine's roles turn on, their gaps and the model endpoints",
     effect: "read",
     roles: EVERYONE,
     schema: "starci/host-status@1",
     flags: {
-        ids: { kind: "rest", summary: "the services to report (default every service)" },
+        ids: { kind: "rest", summary: "the services to report (default every service), or one host name whose host file exists" },
+        ...HOST_FILE_FLAGS,
         stack: { kind: "string", summary: "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)" },
         host: { kind: "string", summary: "a machine of config.yaml: report each service its roles turn on (running, adopted, partial, missing, unsupported, unbuilt), its image drift and config drift (the files its deployer would write now against the server's, read-only) as findings, the gaps, and the endpoints of every served model in router order (`--json` data.endpoints, what the apps' ai-router reads)" },
     },
     run: async (context, flags): Promise<VerbResult<unknown>> => {
+        const [single] = flags.ids
+        if (single !== undefined && flags.ids.length === 1 && flags.host === undefined && flags.stack === undefined && isHostFile(context.cwd, single, flags)) return hostFileStatus(context.cwd, single, flags)
+        if (flags.dir !== undefined || flags.file !== undefined) throw new UsageError("--dir and --file name a host file: starci host status <host> --dir <app>")
         if (flags.host !== undefined) {
             if (flags.ids.length > 0 || flags.stack !== undefined) throw new UsageError("host status --host <name> reports the machine's role services; it takes no service ids or --stack")
             const status = await machineStatus(flags.host, context.cwd)

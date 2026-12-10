@@ -1,0 +1,66 @@
+# A host file in the shape of .starcistacks/hosts/<host>.yaml (contexts/harness/host-config.md), with documentation addresses only:
+# one swarm daemon (adopted stacks, a monitor, a registry), a rootless build daemon of its own, a k3s VM, libvirt VM shells.
+host: box-1
+ssh: box-1-deploy
+publicIp: 203.0.113.10
+shared: true
+memoryFloor: 15g
+edge: { on: docker, stack: control-edge }
+
+platforms:
+  docker:       { kind: docker, swarm: true }
+  docker-build: { kind: docker, swarm: false, rootless: true, socket: /run/docker-build.sock, dataRoot: /srv/docker-build, limits: { cpus: 12, memory: 24g } }
+  control:
+    kind: k3s
+    version: v1.37.3+k3s1
+    vm: { name: control-vm, cpu: 4, ram: 8Gi, disk: 300Gi, ip: 192.168.122.10 }
+    ssh: { user: ops, key: ~/.ssh/control-vm }
+  virt: { kind: libvirt, uplink: eno1, bridge: virbr0 }
+
+addons:
+  apps-swarm:
+    on: docker
+    stacks: [shop-production, shop-staging]
+  monitor:
+    on: docker
+    stack: starci-monitor
+    domain: monitor.example.org
+    budget: 12g
+    components:
+      prometheus:   { image: prom/prometheus:v3.15.1, retention: 15d, expose: true }
+      grafana:      { image: grafana/grafana:13.3.0, expose: true }
+      node-exporter: { image: prom/node-exporter:v1.12.1 }
+    targets: [registry, build]
+  monitor-agent:
+    on: control
+    shipTo: box-1/monitor
+  registry:
+    on: docker
+    image: zot
+    domains: [registry.example.org]
+    aliases: [{ domain: registry.example.vn, deprecated: true }]
+    data: /srv/registry
+    accounts: [ci, deploy]
+    namespaces: [shop]
+    limits: { cpus: 2, memory: 2g }
+  build:
+    on: docker-build
+    runner: github
+    repos: [example/app]
+    labels: [app-build]
+    pushTo: registry
+    limits: { cpus: 10, memory: 20g }
+    runnerLimits: { cpus: 2, memory: 4g }
+    cache: 100Gi
+  web:
+    on: control
+    apps: [landing, admin]
+    namespace: web
+    release: web
+    edgeService: gateway
+    domains: [example.vn, admin.example.vn]
+  vms:
+    on: virt
+    machines:
+      test-1:   { cpu: 4, ram: 8Gi, disk: 80Gi, net: nivo, ip: 192.168.122.123, ssh: 2201, domains: ["*.t1.example.vn"], names: [app, api], edgeService: t1 }
+      tenant-1: { domain: vm-2, cpu: 4, ram: 8Gi, disk: 80Gi, net: isolated, bridge: virbr-k1, ip: 192.168.201.10, ssh: 2202, domains: ["*.t2.example.vn"], edgeService: t2 }
