@@ -12,6 +12,9 @@ export const DB_DOCKERFILE = `${DB_IMAGE_CONTEXT}/Dockerfile`;
 /** Where the db image's Dockerfile lived before it moved into the stacks; `starci app sync --execute` removes it. */
 export const RETIRED_DB_DOCKERFILE = 'db/Dockerfile';
 
+/** The managed Dockerfile of a job-only stack image (`images.jobs` of the stack declaration), app-relative: `.starcistacks/images/<name>/Dockerfile`. */
+export const jobImageDockerfile = (name: string): string => `.starcistacks/images/${name}/Dockerfile`;
+
 // The storage image (slot app.storage.image, PROJECT-STATICS-2): the managed .starcistacks/images/storage/Dockerfile of an app that has statics/ or
 // whose back end needs object storage. Unlike the db image its build context is the APP ROOT, so statics/ is reachable; the Dockerfile-specific
 // ignore file beside it (Dockerfile.dockerignore) admits statics/ only, so no other file of the repository can enter the image.

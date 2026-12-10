@@ -76,6 +76,37 @@ const tagged = (problems: StackProblem[]): StackProblem[] => problems.map((probl
 /** The `images.registry` block of a parsed declaration, or undefined. */
 export const imagesRegistryBlock = (declaration: Block): Block => (plain(declaration?.images) ? declaration.images.registry : undefined);
 
+/** The code of a problem in `images.jobs`. */
+export const IMAGE_JOBS_CODE = 'STACKS_IMAGE_JOB_INVALID';
+/** The stack images the harness manages on their own (db, storage): never a job-only image. */
+const MANAGED_IMAGES = ['db', 'storage'];
+
+/**
+ * `images.jobs`: the job-only stack images, each built from `.starcistacks/images/<name>/Dockerfile` and published by images.yml like any other image, but run by
+ * something other than a Swarm service (a Helm Job, a one-off container), so no deploy block has to name it. `hasDockerfile(name)` says whether the folder holds the
+ * Dockerfile and `sideApps` the apps the declared sides build (a job may not shadow one); both are optional, for a caller that cannot read the tree.
+ */
+export function normalizeImageJobs(block: Block, { hasDockerfile, sideApps }: { hasDockerfile?: (name: string) => boolean; sideApps?: ReadonlySet<string> } = {}): { jobs: string[]; problems: StackProblem[] } {
+  if (block === undefined) return { jobs: [], problems: [] };
+  const c = collector();
+  const at = 'images.jobs';
+  if (!Array.isArray(block)) return { jobs: [], problems: [{ at, message: 'must be a list of image names', code: IMAGE_JOBS_CODE } as StackProblem] };
+  const jobs: string[] = [];
+  block.forEach((name: unknown, index: number) => {
+    if (!patternField(c, `${at}[${index}]`, name, NAME)) return;
+    const value = name as string;
+    if (MANAGED_IMAGES.includes(value)) c.problem(`${at}[${index}]`, `${value} is a managed stack image, not a job image`);
+    else if (sideApps?.has(value)) c.problem(`${at}[${index}]`, `${value} is an app of a declared side: a job image takes a name no app has`);
+    else if (jobs.includes(value)) c.problem(`${at}[${index}]`, `${value} is listed twice`);
+    else if (hasDockerfile !== undefined && !hasDockerfile(value)) c.problem(`${at}[${index}]`, `.starcistacks/images/${value}/Dockerfile does not exist`);
+    else jobs.push(value);
+  });
+  return { jobs, problems: c.problems.map((problem) => ({ ...problem, code: IMAGE_JOBS_CODE })) };
+}
+
+/** The `images.jobs` block of a parsed declaration, or undefined. */
+export const imageJobsBlock = (declaration: Block): Block => (plain(declaration?.images) ? declaration.images.jobs : undefined);
+
 /** What names an image: the registry the app declares (or null: ghcr.io), the GitHub owner of origin, the project and the app. */
 export interface ImageName { registry: Pick<ImagesRegistry, 'host' | 'namespace'> | null; owner: string; project: string; app: string }
 

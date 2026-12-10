@@ -10,6 +10,7 @@
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { findStackDeclaration } from '../../lib/stack-declaration.mjs';
 import { PROJECT_SIDES, sideDeclared, type ProjectSide } from '../project-sides.mjs';
+import { imageJobsBlock, normalizeImageJobs } from '../stack-images-registry.mjs';
 import { found } from './read.mjs';
 import type { Finding, Parsed, Repo } from './rule-types.mjs';
 
@@ -46,11 +47,13 @@ export function stackSideFindings(repo: Repo, doc: Parsed): Finding[] {
     if (off.length) findings.push(found('STACKS_SIDES_DRIFT', STACK_FILE, `the stack declaration states sides ${JSON.stringify(stated ?? null)}, but hfs.json declares ${PROJECT_SIDES.filter((side) => expected[side]).join(', ')}: ${off.map((side) => `${side} must be ${String(expected[side])}`).join('; ')} (PROJECT-1, PROJECT-STACKS-2)`, { sides: off }));
   }
   const apps = declaredApps(repo);
+  // A job-only stack image (`images.jobs`) is built from .starcistacks/images/<name>, not from a side, like db and storage.
+  const jobs = new Set(normalizeImageJobs(imageJobsBlock(doc)).jobs);
   for (const [environment, spec] of Object.entries(mapping(doc.environments))) {
     const images = mapping(mapping(mapping(spec).deploy).images);
     for (const [component, image] of Object.entries(images)) {
       const app = mapping(image).app === undefined ? component : String(mapping(image).app);
-      if (!apps.has(app) && !STACK_OWN_IMAGES.has(app)) findings.push(found('STACKS_COMPONENT_SIDE', STACK_FILE, `environments.${environment}.deploy.images.${component} builds the app ${app}, which no declared side declares: remove the component, or declare the side that holds the app (PROJECT-1)`, { component }));
+      if (!apps.has(app) && !STACK_OWN_IMAGES.has(app) && !jobs.has(app)) findings.push(found('STACKS_COMPONENT_SIDE', STACK_FILE, `environments.${environment}.deploy.images.${component} builds the app ${app}, which no declared side declares: remove the component, or declare the side that holds the app (PROJECT-1)`, { component }));
       else if (!sideDeclared(repo, 'fe') && mapping(image).buildArgs !== undefined) findings.push(found('STACKS_COMPONENT_SIDE', STACK_FILE, `environments.${environment}.deploy.images.${component} carries front-end build configuration (buildArgs), but the project declares no fe side (PROJECT-1)`, { component }));
     }
     const processes = Array.isArray(mapping(mapping(spec).local).processes) ? mapping(mapping(spec).local).processes as Parsed[] : [];

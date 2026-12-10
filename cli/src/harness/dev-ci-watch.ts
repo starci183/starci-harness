@@ -165,14 +165,27 @@ export const watchDevCi = async (given: CiWatchGiven, deps: CiWatchDeps = realCi
 const mainScript = (): string => join(dirname(fileURLToPath(import.meta.url)), "..", "main.js")
 
 /**
+ * The script the detached watcher runs. It lives up to `ciWatch.minutes` (45), and a process running from `<app>/node_modules/starci-harness/dist/main.js` holds that
+ * folder, so the dev sync that swaps the checkout's node_modules refused DEV_SYNC_SWAP (EPERM) for as long as the watcher lived. The watcher therefore runs the
+ * machine's own CLI copy, `<lanes>/_cli-current/cli/dist/main.js` (core/hotfix/cli-copy.ts), a folder no app's sync or lane removal ever moves; only a host that has
+ * no such copy yet runs the script of the caller, and says so.
+ */
+export const watcherScript = (dir: string, running: string = mainScript(), exists: (file: string) => boolean = existsSync): { readonly script: string; readonly note: string | undefined } => {
+    const machine = join(dir, "_cli-current", "cli", "dist", "main.js")
+    if (exists(machine)) return { script: machine, note: undefined }
+    return { script: running, note: `no machine CLI copy at ${machine}: the watcher runs ${running}, which holds that install until it ends` }
+}
+
+/**
  * Starts the watch of a landed sha detached (the relay), so the landing returns at once; its output goes to `<lanes>/_land-status/_dev-ci/<sha>.log`.
  * A failure to start is said, never thrown: the landing stands.
  */
 export const startDevCiWatch = async (root: string, dir: string, sha: string, lanes: readonly string[], say: (line: string) => void, start: typeof startRelayed = startRelayed): Promise<void> => {
     const log = join(landPaths(dir).status, "_dev-ci", `${sha}.log`)
     try {
-        const pid = await start([process.execPath, mainScript(), "lane", "ci-watch", sha, "--dir", dir, "--lanes", lanes.join(",")], root, log)
-        say(`dev CI of ${sha.slice(0, 10)}: watched in the background (pid ${String(pid)}, ${String(loadLocalSettings().ciWatch.minutes)} min limit); verdict in ${devCiFile(dir, sha)} and the lanes' status, log ${log}`)
+        const { script, note } = watcherScript(dir)
+        const pid = await start([process.execPath, script, "lane", "ci-watch", sha, "--dir", dir, "--lanes", lanes.join(",")], root, log)
+        say(`dev CI of ${sha.slice(0, 10)}: watched in the background (pid ${String(pid)}, ${String(loadLocalSettings().ciWatch.minutes)} min limit); verdict in ${devCiFile(dir, sha)} and the lanes' status, log ${log}${note === undefined ? "" : `; ${note}`}`)
     } catch (error) {
         say(`dev CI of ${sha.slice(0, 10)}: the watcher did not start (${error instanceof Error ? error.message : String(error)}); check it with gh run list --commit ${sha}`)
     }

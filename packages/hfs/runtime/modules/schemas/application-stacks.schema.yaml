@@ -205,6 +205,14 @@ properties:
     additionalProperties: false
     properties:
       registry: {$ref: '#/$defs/imagesRegistry'}
+      jobs:
+        description: >-
+          Job-only stack images: names whose `.starcistacks/images/<name>/Dockerfile` images.yml builds and publishes to the registry like any other image, but that no
+          Swarm service runs (a Helm Job, a one-off container), so no `deploy.images` entry has to name them. Not db or storage (managed), not an app of a declared side.
+          R294 judges it (STACKS_IMAGE_JOB_INVALID).
+        type: array
+        uniqueItems: true
+        items: {type: string, pattern: '^[a-z][a-z0-9-]*$'}
   gates:
     description: >-
       Quality gates this app does not run, on every branch and in every runner (starci app check in both envs, the managed pre-commit and pre-push hooks, the release gate and the rendered
