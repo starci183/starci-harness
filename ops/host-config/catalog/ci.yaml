@@ -18,6 +18,7 @@ entries:
     platforms: [swarm]
     install: {by: owner-verb, verb: "starci vps ci up", stack: starci-ci, service: jenkins, image: {image: jenkins/jenkins, pin: jenkins}, toggle: "ci.components.jenkins"}
     ui: {service: jenkins, port: 8080, auth: app}
+    sso: {mode: oidc, callback: /securityRealm/finishLogin}
     health: {path: /login, note: "starci-ci_jenkins 1/1"}
     backup: ["volume:starci-ci_jenkins-home"]
     monitor: {dashboard: services, alerts: [ServiceReplicasBelowDesired]}
@@ -47,6 +48,7 @@ entries:
       github-client: {seal: "the client id of a GitHub OAuth App whose callback is https://<host>/authorize"}
       github-secret: {seal: "the client secret of the same GitHub OAuth App"}
     ui: {service: server, port: 8000, auth: app}
+    sso: {mode: own, why: "signs in through its git forge only"}
     doors: [{name: woodpecker-grpc, service: server, port: 9000, scheme: h2c, auth: public}]
     health: {path: /healthz, note: "server 1/1; /healthz answers 200"}
     backup: ["volume:data"]
@@ -119,6 +121,7 @@ entries:
       github-client: {seal: "the client id of a GitHub OAuth App whose callback is https://<host>/login"}
       github-secret: {seal: "the client secret of the same GitHub OAuth App"}
     ui: {service: server, port: 80, auth: app}
+    sso: {mode: own, why: "signs in through its git forge only"}
     health: {path: /healthz, note: "server 1/1; /healthz answers 200"}
     backup: ["volume:data"]
     monitor: {scrape: {service: server, port: 80}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired, BuildFailures]}
@@ -157,6 +160,7 @@ entries:
         - {url: "https://github.com/tektoncd/dashboard/releases/download/v0.75.0/release.yaml", sha256: 880986d65fefeba70db52149419d2b72b7ab90983aea6a9a31c117b9643af24c}
     limits: {cpus: 1, memory: 1g}
     ui: {service: tekton-dashboard, namespace: tekton-pipelines, port: 9097, auth: basic}
+    sso: {mode: proxy}
     health: {note: "the tekton-pipelines-controller, webhook and dashboard Deployments ready"}
     backup: []
     monitor: {scrape: {service: tekton-pipelines-controller, port: 9090}, dashboard: deployments, alerts: [PodRestarting, BuildFailures]}

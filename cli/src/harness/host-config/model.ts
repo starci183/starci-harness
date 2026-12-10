@@ -45,6 +45,8 @@ export interface Images {
     readonly alloy: string
     readonly nodeExporter: string
     readonly cadvisor: string
+    /** The oauth2-proxy of each proxy client of a host's Keycloak layer (sso.ts). */
+    readonly oauth2Proxy?: string
     /** Every pin a catalog entry names, resolved by pin name (`repository:version@sha256:...`). */
     readonly pins?: Readonly<Record<string, string>>
 }

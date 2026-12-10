@@ -9,6 +9,7 @@ entries:
     platforms: [swarm]
     install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: loki, image: {image: grafana/loki, pin: loki}, toggle: "monitor.components.loki"}
     ui: {service: loki, port: 3100, auth: basic}
+    sso: {mode: proxy, group: telemetry}
     health: {path: /ready, note: "starci-monitor_loki 1/1"}
     backup: ["volume:starci-monitor_loki"]
     monitor: {scrape: {service: loki, port: 3100}, dashboard: logs, alerts: [TargetDown]}
@@ -28,6 +29,7 @@ entries:
     platforms: [swarm]
     install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: tempo, image: {image: grafana/tempo, pin: tempo}, toggle: "monitor.components.tempo"}
     ui: {service: tempo, port: 3200, auth: basic}
+    sso: {mode: proxy, group: telemetry}
     health: {path: /ready, note: "starci-monitor_tempo 1/1"}
     backup: []
     monitor: {scrape: {service: tempo, port: 3200}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
@@ -38,6 +40,7 @@ entries:
     platforms: [swarm]
     install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: pyroscope, image: {image: grafana/pyroscope, pin: pyroscope}, toggle: "monitor.components.pyroscope"}
     ui: {service: pyroscope, port: 4040, auth: basic}
+    sso: {mode: proxy, group: telemetry}
     health: {path: /ready, note: "starci-monitor_pyroscope 1/1"}
     backup: []
     monitor: {scrape: {service: pyroscope, port: 4040}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
@@ -48,6 +51,7 @@ entries:
     platforms: [swarm]
     install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: glitchtip, image: {image: glitchtip/glitchtip, pin: glitchtip}, toggle: "monitor.components.glitchtip (and glitchtip-worker, glitchtip-postgres, glitchtip-redis)"}
     ui: {service: glitchtip, port: 8000, auth: app}
+    sso: {mode: oidc, callback: /accounts/oidc/keycloak/login/callback/}
     health: {path: /_health/, note: "starci-monitor_glitchtip and its worker 1/1; mail needs the owner's SMTP (EMAIL_URL) sealed in the server file"}
     backup: ["volume:starci-monitor_glitchtip-postgres"]
     monitor: {dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}

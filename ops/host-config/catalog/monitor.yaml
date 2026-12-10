@@ -9,6 +9,7 @@ entries:
     platforms: [swarm]
     install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: prometheus, image: {image: prom/prometheus, pin: prometheus}, toggle: "monitor.components.prometheus"}
     ui: {service: prometheus, port: 9090, auth: basic}
+    sso: {mode: proxy, group: metrics}
     health: {path: /-/ready, note: "starci-monitor_prometheus 1/1"}
     backup: ["volume:starci-monitor_prometheus (rebuildable; victoriametrics keeps the year)"]
     monitor: {scrape: {service: prometheus, port: 9090}, dashboard: host, alerts: [TargetDown]}
@@ -19,6 +20,7 @@ entries:
     platforms: [swarm]
     install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: grafana, image: {image: grafana/grafana, pin: grafana}, toggle: "monitor.components.grafana"}
     ui: {service: grafana, port: 3000, auth: app}
+    sso: {mode: oidc, callback: /login/generic_oauth}
     health: {path: /api/health, note: "starci-monitor_grafana 1/1"}
     backup: ["volume:starci-monitor_grafana"]
     monitor: {dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
@@ -29,6 +31,7 @@ entries:
     platforms: [swarm]
     install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: alertmanager, image: {image: prom/alertmanager, pin: alertmanager}, toggle: "monitor.components.alertmanager"}
     ui: {service: alertmanager, port: 9093, auth: basic}
+    sso: {mode: proxy, group: metrics}
     health: {path: /-/ready, note: "starci-monitor_alertmanager 1/1"}
     backup: []
     monitor: {scrape: {service: alertmanager, port: 9093}, dashboard: services, alerts: [TargetDown]}
@@ -84,6 +87,7 @@ entries:
             params: {"match[]": ['{__name__=~".+"}']}
             static_configs: [{targets: ["starci-monitor_prometheus:9090"]}]
     ui: {service: victoriametrics, port: 8428, auth: basic}
+    sso: {mode: proxy}
     health: {path: /health, note: "victoriametrics 1/1; /health OK"}
     backup: ["volume:storage"]
     monitor: {scrape: {service: victoriametrics, port: 8428}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
@@ -101,6 +105,7 @@ entries:
           volumes: ["data:/data"]
           limits: {cpus: 0.1, memory: 64m}
     ui: {service: pushgateway, port: 9091, auth: basic}
+    sso: {mode: proxy}
     health: {path: /-/ready, note: "pushgateway 1/1"}
     backup: []
     monitor: {scrape: {service: pushgateway, port: 9091}, dashboard: deployments, alerts: [BackupLate, HostDrift, BuildFailures]}
@@ -183,6 +188,7 @@ entries:
     secrets:
       prometheus: {host: "/etc/starci-host/monitor-auth/password", keys: {DB_BASIC_AUTH_USERNAME: monitor, DB_BASIC_AUTH_PW: "{{value}}"}}
     ui: {service: "{{addon}}", port: 9090, auth: basic}
+    sso: {mode: proxy}
     health: {note: "its Deployment ready"}
     backup: []
     monitor: {scrape: {service: "{{addon}}", port: 9003}, dashboard: deployments, alerts: [PodRestarting]}

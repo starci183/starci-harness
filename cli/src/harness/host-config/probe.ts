@@ -1,5 +1,6 @@
 import { captureTool } from "../../shared/exec.js"
 import { sealedPaths } from "./providers/catalog.js"
+import { ssoPaths } from "./sso.js"
 import { Refusal } from "../../shared/errors.js"
 import { redactSecrets } from "../../shared/secrets.js"
 import { shellQuote } from "../vps/ssh.js"
@@ -90,6 +91,8 @@ const pathsOf = (config: HostConfig): string[] => [
     ...dockerOf(config).flatMap(([, p]) => (p.dataRoot === undefined ? [] : [p.dataRoot])),
     // The owner's sealed inputs of catalog addons: their existence only (through sudo -n when the folder is root's), never their content.
     ...sealedPaths(config),
+    // The Keycloak admin seal and the realm marker of a host that picked Keycloak (sso.ts): existence only.
+    ...ssoPaths(config),
 ]
 
 /** The read-only probe script of a host file. */
