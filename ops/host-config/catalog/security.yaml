@@ -1,0 +1,84 @@
+schema: starci/host-catalog@1
+category: security
+title: Security
+zone: security
+entries:
+  crowdsec:
+    title: CrowdSec
+    why: "detects brute force and scans in the host's ssh and system logs and shares the community blocklist; detection only (the shared edge is never changed to add a bouncer)"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        crowdsec:
+          image: {image: crowdsecurity/crowdsec, pin: host-crowdsec}
+          environment: {COLLECTIONS: "crowdsecurity/linux crowdsecurity/sshd", DISABLE_ONLINE_API: "false"}
+          files: {acquis.yaml: /etc/crowdsec/acquis.d/starci.yaml}
+          volumes: ["/var/log:/var/log/host:ro", "db:/var/lib/crowdsec/data", "config:/etc/crowdsec"]
+          limits: {cpus: 0.3, memory: 256m}
+    files:
+      acquis.yaml: |
+        filenames: [/var/log/host/secure, /var/log/host/auth.log, /var/log/host/messages, /var/log/host/syslog]
+        labels: {type: syslog}
+    health: {note: "crowdsec 1/1; `cscli metrics` reads the acquired lines"}
+    backup: ["volume:config"]
+    monitor: {scrape: {service: crowdsec, port: 6060}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    idle: "always on; a decision blocks nothing until a bouncer is installed on the host's firewall"
+  falco:
+    title: Falco
+    why: "runtime threat detection on the host kernel (modern eBPF): a shell in a container, a write under /etc, a sensitive file read"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        falco:
+          image: {image: falcosecurity/falco, pin: host-falco}
+          command: ["falco", "-o", "engine.kind=modern_ebpf", "-o", "metrics.enabled=true", "-o", "webserver.prometheus_metrics_enabled=true", "-o", "json_output=true"]
+          mode: global
+          capAdd: [SYS_ADMIN, SYS_RESOURCE, SYS_PTRACE, BPF, PERFMON]
+          volumes: ["/proc:/host/proc:ro", "/etc:/host/etc:ro", "/sys/kernel/tracing:/sys/kernel/tracing:ro"]
+          limits: {cpus: 0.5, memory: 512m}
+    health: {path: /healthz, note: "falco on every node (webserver :8765)"}
+    backup: []
+    monitor: {scrape: {service: falco, port: 8765}, dashboard: deployments, alerts: [FalcoCriticalEvent]}
+    idle: "always on"
+  trivy-operator:
+    title: Trivy Operator
+    why: "vulnerability and configuration reports of every workload of the ops cluster"
+    platforms: [k3s]
+    install:
+      by: helm
+      repo: https://aquasecurity.github.io/helm-charts/
+      chart: trivy-operator
+      version: 0.39.0
+      values:
+        fullnameOverride: "{{addon}}"
+        operator: {scanJobsConcurrentLimit: 2}
+        trivy: {resources: {limits: {cpu: 500m, memory: 500M}}}
+        resources: {limits: {cpu: 500m, memory: 512Mi}}
+        podAnnotations: {prometheus.io/scrape: "true", prometheus.io/port: "8080"}
+    limits: {cpus: 1, memory: 1g}
+    health: {note: "the operator Deployment ready; VulnerabilityReports appear per workload"}
+    backup: []
+    monitor: {scrape: {service: "{{addon}}", port: 8080}, dashboard: deployments, alerts: [TrivyCriticalVulnerabilities]}
+    idle: "always on"
+  kyverno:
+    title: Kyverno
+    why: "admission policies for k3s: images signed by the build runner only; installed with the policy in Audit"
+    platforms: [k3s]
+    install:
+      by: helm
+      repo: https://kyverno.github.io/kyverno/
+      chart: kyverno
+      version: 3.10.0
+      values:
+        admissionController: {replicas: 1, container: {resources: {limits: {memory: 384Mi}}}}
+        backgroundController: {resources: {limits: {memory: 128Mi}}}
+        cleanupController: {resources: {limits: {memory: 128Mi}}}
+        reportsController: {resources: {limits: {memory: 128Mi}}}
+    limits: {cpus: 1, memory: 1g}
+    health: {note: "the admission, background, cleanup and reports controllers ready"}
+    backup: []
+    monitor: {dashboard: deployments, alerts: [PodRestarting]}
+    idle: "no ClusterPolicy in Enforce: it reports and refuses nothing"
+    promote: "a ClusterPolicy verifyImages (cosign, the build runner's key) in Enforce"

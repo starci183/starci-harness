@@ -1,0 +1,86 @@
+schema: starci/host-catalog@1
+category: manage
+title: Management UIs
+zone: manage
+entries:
+  portainer:
+    title: Portainer CE
+    why: "the swarm, docker and k3s management UI: stacks, services, logs and consoles behind its own login; the LTS line the managed VPS UI runs too"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        portainer:
+          image: {image: portainer/portainer-ce, pin: portainer-ce}
+          command: ["-H", "tcp://tasks.agent:9001", "--tlsskipverify"]
+          volumes: ["data:/data"]
+          limits: {cpus: 0.5, memory: 256m}
+        agent:
+          image: {image: portainer/agent, pin: portainer-agent}
+          mode: global
+          internal: true
+          volumes: ["/var/run/docker.sock:/var/run/docker.sock", "/var/lib/docker/volumes:/var/lib/docker/volumes"]
+          limits: {cpus: 0.2, memory: 128m}
+    ui: {service: portainer, port: 9000, auth: app}
+    health: {path: /api/system/status, note: "portainer 1/1 and its agent on every node; /api/system/status answers 200"}
+    backup: ["volume:data"]
+    monitor: {dashboard: services, alerts: [ServiceReplicasBelowDesired, ServiceRestarting]}
+    idle: "the active management UI; another one beside it reads the same daemons and changes nothing by itself"
+  rancher:
+    title: Rancher
+    why: "the multi-cluster k3s manager: imports the nivo k3s cluster and the test VMs' clusters as downstream clusters"
+    platforms: [k3s]
+    install:
+      by: helm
+      repo: https://releases.rancher.com/server-charts/stable
+      chart: rancher
+      version: 2.16.0
+      values:
+        hostname: "{{host}}"
+        replicas: 1
+        tls: external
+        ingress: {enabled: false}
+        auditLog: {level: 0}
+        resources: {limits: {cpu: "2", memory: 3Gi}, requests: {cpu: 250m, memory: 1Gi}}
+    limits: {cpus: 2, memory: 3g}
+    ui: {service: "{{addon}}", port: 80, auth: app}
+    health: {path: /healthz, note: "the rancher Deployment ready; /healthz answers 200; its bootstrap password is made in-cluster (bootstrap-secret of cattle-system)"}
+    backup: ["the rancher state is the k3s-ops etcd/sqlite (velero of the ops cluster)"]
+    monitor: {scrape: {service: "{{addon}}", port: 80, path: /metrics}, dashboard: services, alerts: [PodRestarting]}
+    idle: "installed and reachable with no downstream cluster imported until it is active"
+    promote: "import each downstream cluster (nivo k3s, test VMs) from its UI; its agents then run there"
+  headlamp:
+    title: Headlamp
+    why: "a light Kubernetes UI of the ops cluster, read through a service-account token behind the edge basic-auth"
+    platforms: [k3s]
+    install:
+      by: helm
+      repo: https://kubernetes-sigs.github.io/headlamp/
+      chart: headlamp
+      version: 0.46.0
+      values:
+        fullnameOverride: "{{addon}}"
+        resources: {limits: {cpu: 200m, memory: 256Mi}}
+    limits: {cpus: 0.2, memory: 256m}
+    ui: {service: "{{addon}}", port: 80, auth: basic}
+    health: {note: "the headlamp Deployment ready"}
+    backup: []
+    monitor: {dashboard: services, alerts: [PodRestarting]}
+    idle: "a second UI over the same cluster; reads only what its token allows"
+  dozzle:
+    title: Dozzle
+    why: "live docker logs of every container of the host in a browser, read-only, behind the edge basic-auth"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        dozzle:
+          image: {image: amir20/dozzle, pin: host-dozzle}
+          environment: {DOZZLE_NO_ANALYTICS: "true", DOZZLE_ENABLE_ACTIONS: "false", DOZZLE_ENABLE_SHELL: "false"}
+          volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+          limits: {cpus: 0.2, memory: 128m}
+    ui: {service: dozzle, port: 8080, auth: basic}
+    health: {path: /healthcheck, note: "dozzle 1/1; /healthcheck answers 200"}
+    backup: []
+    monitor: {dashboard: logs, alerts: [ServiceReplicasBelowDesired]}
+    idle: "read-only logs beside the active UI; actions and shells are off"

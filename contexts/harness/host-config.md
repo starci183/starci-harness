@@ -55,6 +55,60 @@ deprecated alias of `registry.starci.org`.
 - References and names: `HOST_ADDON_REF_UNKNOWN` (`targets`, `pushTo`, `shipTo`), `HOST_ADDON_DOMAIN_NAME`.
 - Docker daemons: `HOST_SWARM_TWICE` (never two swarms on one host), `HOST_DOCKER_DEFAULT_TWICE`, `HOST_DOCKER_SECOND_ROOTFUL`.
 - Uniqueness and the edge: `HOST_DOMAIN_TWICE`, `HOST_SSH_PORT_TWICE`, `HOST_EDGE_PLATFORM`.
+- The catalog: `HOST_CATALOG_UNKNOWN` (no such entry), `HOST_CATALOG_PLATFORM` (the entry does not run there), `HOST_CATALOG_TWICE`,
+  `HOST_CATALOG_REQUIRES` (an entry it needs is not used), `HOST_CATALOG_ZONE` (a tool with a UI and no `zone:`),
+  `HOST_CATALOG_COMPONENT` (a monitor-stack tool used as an addon instead of a component), `HOST_CATEGORY_UNKNOWN`,
+  `HOST_CATEGORY_ACTIVE` (the active tool is of another category, unused, or aliases name no active tool). A catalog file that
+  does not parse is `HOST_CATALOG_INVALID`.
+
+## The addon catalog
+
+`ops/host-config/catalog/<category>.yaml` (schema `starci/host-catalog@1`, loaded by `catalog.ts`) holds the tools a host can use,
+in 13 categories: manage, ci, cd, registry, git, secrets, auth, monitor, logs, backup, data, security, status. Each entry
+declares its platforms (`swarm`, `docker`, `k3s`), its install, pinned images (keys of `contexts/stack/pins.yaml`, digests only)
+or a chart version, its limits, its UI (`auth: app` for its own login, `basic` for the edge basic-auth, `public`), its health, its
+backup paths, its monitor wiring (scrape target, dashboard, alerts of `ops/vps/monitor/alerts.yml`), and what IDLE means for it.
+`starci host catalog list` prints it.
+
+A host file uses an entry with `use: <id>` on one platform:
+
+```yaml
+zone: starci.org                 # each category is *.<category>.starci.org, each tool <tool>.<category>.starci.org
+budgetTarget: 45g
+categories:
+  registry: { active: zot, aliases: [{ domain: registry.starci.org }, { domain: registry.nivo.vn, deprecated: true }] }
+addons:
+  registry:         { on: swarm, use: zot, data: /srv/starci/registry, accounts: [ci], limits: { cpus: 2, memory: 2g } }
+  starci-harbor:    { on: k3s-ops, use: harbor }                       # IDLE beside zot
+  starci-portainer: { on: swarm, use: portainer, adopt: ops_portainer }  # already runs: judged and routed, never deployed
+```
+
+The category's `active:` tool takes its aliases; the others install IDLE (the entry's `idle:` says what that means). The logs
+category shares the monitor zone. Install kinds:
+
+- `stack`: one swarm stack named as the addon. Configs and secrets are named by their content's hash, and every service carries
+  the render's hash as a label, which is what plan compares. A service with a UI joins the edge network; every non-internal
+  service joins the monitor's network with the `starci.monitor.*` scrape labels its Prometheus discovers.
+- `containers`: capped plain containers `<addon>-<service>` on a daemon that is no swarm (the build daemon). Its secrets are copied
+  for the daemon's user.
+- `helm`: a `HelmChart` object of k3s's own Helm controller (no helm binary), release and namespace named as the addon, plus an
+  Ingress per host name on the cluster's Traefik. The k3s user-data makes Traefik a NodePort on `ingressPort` (30080), which the
+  edge forwards every k3s host name to. Plan compares the chart's version and render annotation and the namespace's workloads.
+- `manifest`: release manifests fetched on the host and applied only when their sha256 matches.
+- `provider`: a slice-1 kind (zot is the registry addon, github-runner the runner addon), reached at its tool host too.
+- `owner-verb`: deployed by another verb (`starci vps monitor up`, `starci vps ci up`) and judged here. The monitor-stack tools are
+  components of the monitor addon; a missing one names its toggle and the verb.
+- `builtin` (the harness's own practice) and `part-of` (gitea's package registry) deploy nothing.
+
+The `k3s-ops` platform is a k3s VM (8 vCPU, 24Gi, 200Gi) holding the k3s-only tools; a `monitor-agent` on it ships pod metrics
+(pods annotated `prometheus.io/scrape`) and logs to the central monitor.
+
+Plan prints a budget per category: CPU and memory limits on the host, and inside each reserving platform (a k3s VM, a capped
+daemon), whose whole memory counts on the host. The total is printed against `budgetTarget` and `memoryFloor`.
+
+`starci host catalog test --id <id> | --all` installs entries with what they require in a throwaway privileged `docker:dind`
+(swarm and docker) or `rancher/k3s` (k3s) sandbox on this machine's docker, judges them running, and removes the sandbox. It never
+touches a real host. It runs on request only, locally or by the workflow_dispatch job `.github/workflows/host-catalog.yml`.
 
 ## Apply
 
@@ -73,6 +127,12 @@ file, and each reaches swarm as a secret named by a hash. A secret is never in a
 
 An input only the owner can give fails closed. The step ends `needs-seal` with "needs owner seal: <name>", and the rest of the
 plan still runs. Today the GitHub runner registration token is minted by `gh` at apply time.
+
+A catalog entry's secrets are `{generate: password|hex32|base64-32}` (made once in `/etc/starci-host/<addon>/`, root only),
+`{seal: <what>}` (the owner writes `/etc/starci-host/sealed/<addon>/<name>`; plan prints the one-line command, and checks the
+file's existence only), `{from: <id>}` (another addon's secret), or `{template: <file>}` (a file of the entry rendered on the
+host with `{{secret:<name>}}` filled in, for images without `_FILE` variables). A missing required seal makes the step exit 4
+with `HOST_NEEDS_SEAL`, and apply reports it as `needs-seal`.
 
 ## Providers
 
@@ -95,4 +155,10 @@ one provider, plus its row in `ADDON_PROVIDERS`.
 - An agent shipping to another host's monitor is blocked: cross-host credentials are not built.
 - `starci app check` admits `hosts/<host>.yaml` but does not validate its content; `starci host plan` does.
 - The rootless prerequisites (`dockerd-rootless.sh`, `newuidmap`) are checked, not installed.
-- The UPDATE 5 to 9 catalog is not built yet. That covers `use: <catalog-id>`, categories and `active:`, the `ops` k3s platform, the CI plan/apply workflow, and `images.registry` defaulting to registry.starci.org.
+- The catalog's charts pin their own images by chart version, not by digest.
+- zot's metrics are not scraped: its `/metrics` sits behind the registry's htpasswd. The edge Traefik's metrics and a CrowdSec
+  bouncer would need the shared edge-traefik changed, which is never done here.
+- pgbackrest waits: WAL archiving needs pgbackrest inside the postgres image.
+- Harbor replication rules, OpenBao's `operator init`, and each IDLE tool's promotion are the owner's steps.
+- The scheduled drift check (a CI job running `starci host plan` and pushing `starci_host_drift_changes`) and the
+  `images.registry` default (registry.starci.org) are not built.

@@ -1,0 +1,55 @@
+name: host-catalog
+
+# The install test of the host addon catalog (ops/host-config/catalog, contexts/harness/host-config.md "The addon catalog"): each entry the
+# catalog deploys itself is installed with what it requires into a throwaway sandbox on the runner (a privileged docker:dind one-node swarm for
+# swarm and docker entries, a privileged rancher/k3s server for k3s entries, both pinned in contexts/stack/pins.yaml), judged running, and the
+# sandbox removed. Never a real host. On request only (R12: integration suites never run in CI by default): dispatch it after a catalog change.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "entries to test, space separated (empty: every entry, or the category below)"
+        required: false
+        default: ""
+      category:
+        description: "only this category when ids is empty (manage, ci, cd, registry, git, secrets, auth, monitor, logs, backup, data, security, status)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: host-catalog-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            cli/package-lock.json
+            packages/*/package-lock.json
+      - name: Install the CLI on this commit's packages
+        uses: ./.github/actions/cli-install
+      - name: Build the CLI
+        working-directory: cli
+        run: npm run build
+      - name: The catalog
+        run: node cli/dist/main.js host catalog list
+      - name: Install every chosen entry in a throwaway sandbox
+        env:
+          IDS: ${{ inputs.ids }}
+          CATEGORY: ${{ inputs.category }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ -n "$IDS" ]; then for id in $IDS; do args+=(--id "$id"); done
+          else args+=(--all); [ -n "$CATEGORY" ] && args+=(--category "$CATEGORY"); fi
+          node cli/dist/main.js host catalog test "${args[@]}"

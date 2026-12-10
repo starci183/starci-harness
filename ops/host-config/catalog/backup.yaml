@@ -1,0 +1,93 @@
+schema: starci/host-catalog@1
+category: backup
+title: Backups
+zone: backup
+entries:
+  restic:
+    title: restic
+    why: "the nightly encrypted backup of every declared backup path of the host (each used entry's volumes and folders) to the owner's bucket; its result goes to the pushgateway"
+    platforms: [swarm]
+    requires: [pushgateway]
+    install:
+      by: stack
+      services:
+        restic:
+          image: {image: restic/restic, pin: host-restic}
+          entrypoint: ["/bin/sh", "/etc/restic/run.sh"]
+          environment: {RESTIC_REPOSITORY_FILE: /run/secrets/repository, RESTIC_PASSWORD_FILE: /run/secrets/password, AWS_SHARED_CREDENTIALS_FILE: /run/secrets/aws-credentials, RESTIC_HOST: "{{server}}"}
+          secrets: {repository: /run/secrets/repository, password: /run/secrets/password, aws-credentials: /run/secrets/aws-credentials}
+          files: {run.sh: /etc/restic/run.sh}
+          volumes: ["{{backupBinds}}", "cache:/root/.cache/restic"]
+          limits: {cpus: 1, memory: 512m}
+    secrets:
+      repository: {seal: "the restic repository of the backup bucket, s3:https://<endpoint>/<bucket>/<host>", example: "s3:https://s3.example.com/starci-backup/sv-hk-1", test: "/root/.cache/restic/test-repository"}
+      password: {seal: "the restic repository password (kept by the owner too: without it nothing restores)"}
+      aws-credentials: {seal: "an AWS shared-credentials file ([default] aws_access_key_id, aws_secret_access_key) of a key limited to the bucket"}
+    files:
+      run.sh: |
+        set -u
+        restic snapshots >/dev/null 2>&1 || restic init
+        while true; do
+          start=$(date +%s)
+          if restic backup --tag starci /backup && restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune; then
+            printf 'starci_backup_last_success_timestamp_seconds %s\nstarci_backup_duration_seconds %s\n' "$(date +%s)" "$(( $(date +%s) - start ))" | wget -q -O- --post-file=/dev/stdin "http://{{stack:pushgateway}}_pushgateway:9091/metrics/job/backup/instance/{{server}}" >/dev/null 2>&1 || true
+          else
+            printf 'starci_backup_last_failure_timestamp_seconds %s\n' "$(date +%s)" | wget -q -O- --post-file=/dev/stdin "http://{{stack:pushgateway}}_pushgateway:9091/metrics/job/backup/instance/{{server}}" >/dev/null 2>&1 || true
+          fi
+          restic check --read-data-subset=1% >/dev/null 2>&1 || true
+          sleep 86400
+        done
+    health: {note: "restic 1/1; the last success under 26 hours old (BackupLate)"}
+    backup: []
+    monitor: {dashboard: deployments, alerts: [BackupLate]}
+    idle: "the active backup"
+  velero:
+    title: Velero
+    why: "the backup of the k3s ops cluster's objects and volumes to the same bucket"
+    platforms: [k3s]
+    install:
+      by: helm
+      repo: https://vmware-tanzu.github.io/helm-charts
+      chart: velero
+      version: 12.2.5
+      values:
+        fullnameOverride: "{{addon}}"
+        credentials: {useSecret: true, existingSecret: "{{addon}}-cloud"}
+        configuration:
+          backupStorageLocation: [{name: default, provider: aws, bucket: "{{secret:bucket}}", config: {region: "{{secret:region}}", s3Url: "{{secret:endpoint}}", s3ForcePathStyle: "true"}}]
+          volumeSnapshotLocation: []
+        deployNodeAgent: true
+        snapshotsEnabled: false
+        initContainers: [{name: velero-plugin-for-aws, image: "velero/velero-plugin-for-aws:v1.14.5@sha256:10e721576fcdad8b3cf2824015f8bab859d86282bb70f4492be80bec00ff5d84", volumeMounts: [{mountPath: /target, name: plugins}]}]
+        schedules: {nightly: {schedule: "0 3 * * *", template: {ttl: 720h, defaultVolumesToFsBackup: true}}}
+        resources: {limits: {cpu: 500m, memory: 512Mi}}
+        podAnnotations: {prometheus.io/scrape: "true", prometheus.io/port: "8085"}
+    limits: {cpus: 1, memory: 1g}
+    secrets:
+      cloud: {copy: aws-credentials, key: cloud}
+      aws-credentials: {seal: "an AWS shared-credentials file of a key limited to the bucket (the same file as restic's may be sealed twice)"}
+      bucket: {seal: "the bucket name"}
+      region: {seal: "the bucket's region (us-east-1 for most S3-compatible stores)"}
+      endpoint: {seal: "the S3 endpoint URL, https://<endpoint>"}
+    health: {note: "the velero Deployment and node agents ready; the backup location Available"}
+    backup: []
+    monitor: {scrape: {service: "{{addon}}", port: 8085}, dashboard: deployments, alerts: [BackupLate, PodRestarting]}
+    idle: "on: the nightly schedule of the ops cluster"
+  pgbackrest:
+    title: pgBackRest
+    why: "point-in-time backups of the shared postgres, a TLS repository server beside it"
+    platforms: [swarm]
+    requires: [postgres]
+    install:
+      by: stack
+      services:
+        pgbackrest:
+          image: {image: woblerr/pgbackrest, pin: host-pgbackrest}
+          command: ["pgbackrest", "server"]
+          environment: {BACKREST_USER: pgbackrest, BACKREST_GROUP: pgbackrest, BACKREST_TLS_SERVER: enable}
+          volumes: ["repo:/var/lib/pgbackrest"]
+          limits: {cpus: 0.5, memory: 256m}
+    health: {note: "pgbackrest 1/1 (its TLS server)"}
+    backup: ["volume:repo"]
+    monitor: {dashboard: deployments, alerts: [BackupLate]}
+    idle: "the repository server waits; WAL archiving needs pgbackrest inside the postgres image (archive_command), which the shared postgres does not carry yet"

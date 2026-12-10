@@ -3,6 +3,8 @@ import { basename, join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
+import { CATEGORIES, categoryZone, componentEntry, defaultCatalog, toolHost } from "./catalog.js"
+import type { Catalog, CatalogEntry } from "./catalog.js"
 
 /**
  * The host file of an app repository, `.starcistacks/hosts/<host>.yaml` (contexts/harness/host-config.md): one VPS, its `platforms` (the engines
@@ -30,6 +32,14 @@ export type HostConfigCode =
     | "HOST_SSH_PORT_TWICE"
     | "HOST_EDGE_PLATFORM"
     | "HOST_ADDON_DOMAIN_NAME"
+    | "HOST_CATALOG_UNKNOWN"
+    | "HOST_CATALOG_PLATFORM"
+    | "HOST_CATALOG_TWICE"
+    | "HOST_CATALOG_REQUIRES"
+    | "HOST_CATALOG_ZONE"
+    | "HOST_CATALOG_COMPONENT"
+    | "HOST_CATEGORY_UNKNOWN"
+    | "HOST_CATEGORY_ACTIVE"
 
 /** One problem: its code, where in the file (a dotted path), and what is wrong. */
 export interface HostConfigProblem {
@@ -126,7 +136,8 @@ const machine = z.strictObject({
 
 /** One component of a monitoring stack: its pinned image, and what the plan judges of it. */
 const component = z.strictObject({
-    image: z.string().regex(/^[a-z0-9.\/-]+:[A-Za-z0-9._-]+$/, "<repository>:<tag>"),
+    /** Absent for a component the catalog knows (prometheus, tempo...): its pin of contexts/stack/pins.yaml is the declared image. */
+    image: z.string().regex(/^[a-z0-9.\/-]+:[A-Za-z0-9._-]+$/, "<repository>:<tag>").optional(),
     retention: z.string().regex(/^[1-9][0-9]*[hdw]$/, "a duration: 30d, 12h, 2w").optional(),
     /** Its UI or API is served at <component>.<addon domain>, always behind auth. */
     expose: z.boolean().default(false),
@@ -139,12 +150,18 @@ const component = z.strictObject({
     limits: limits.optional(),
 })
 
+const aliases = z.array(z.strictObject({ domain: z.string().regex(DOMAIN), deprecated: z.boolean().default(false) }))
+
 /** Every addon field; which ones an addon carries decides its kind (addonKind). */
 const addon = z.strictObject({
     on: z.union([z.string(), z.array(z.string())]).optional(),
+    /** The catalog entry the addon is (ops/host-config/catalog): its install, limits, domains, auth, health, backup and monitor wiring. */
+    use: z.string().regex(/^[a-z][a-z0-9-]{0,40}$/).optional(),
+    /** A catalog addon that already runs on the host as this swarm service (`<stack>_<service>`): judged and routed, never deployed. */
+    adopt: z.string().regex(/^[a-z0-9][a-z0-9_.-]{0,120}$/).optional(),
     domains,
     /** Brand names routed to the addon like its domains (registry.nivo.vn for a shared registry); `deprecated` ones are flagged by the plan. */
-    aliases: z.array(z.strictObject({ domain: z.string().regex(DOMAIN), deprecated: z.boolean().default(false) })).optional(),
+    aliases: aliases.optional(),
     edgeService: name.optional(),
     // stacks: swarm stacks the addon adopts
     stacks: z.array(z.string().regex(/^[a-z0-9][a-z0-9_-]{0,62}$/)).optional(),
@@ -197,7 +214,13 @@ const file = z.strictObject({
     shared: z.boolean().default(true),
     /** The memory the host keeps free: apply refuses a plan whose new reservations would leave less available. */
     memoryFloor: z.string().regex(MEMORY, "a size in m or g").default("15g"),
+    /** What the host's tooling may hold in all (the catalog's categories, the capped daemons and VMs): the plan prints the budget against it. */
+    budgetTarget: z.string().regex(MEMORY, "a size in m or g").optional(),
     edge: edge.optional(),
+    /** The root of the catalog's categories: each category is `*.<category>.<zone>`, each tool `<tool>.<category>.<zone>`. */
+    zone: z.string().regex(DOMAIN, "a domain name").optional(),
+    /** Per category: its ACTIVE tool (the one its aliases route to; the others install IDLE) and its brand aliases. */
+    categories: z.record(z.string(), z.strictObject({ active: z.string().regex(/^[a-z][a-z0-9-]{0,40}$/).optional(), aliases: aliases.optional() })).optional(),
     platforms: z.record(name, platform),
     addons: z.record(name, addon),
 })
@@ -214,7 +237,7 @@ export type Component = z.infer<typeof component>
 type RawAddon = z.infer<typeof addon>
 
 /** What an addon is, read from the fields it carries. */
-export type AddonKind = "stacks" | "registry" | "runner" | "apps" | "machines" | "monitor" | "monitor-agent"
+export type AddonKind = "stacks" | "registry" | "runner" | "apps" | "machines" | "monitor" | "monitor-agent" | "catalog"
 
 /** The platform kind (and for docker, swarm or not) each addon kind runs on. */
 export const ADDON_PLATFORM: Readonly<Record<AddonKind, { readonly on: readonly { readonly kind: PlatformKind; readonly swarm?: boolean }[]; readonly what: string }>> = {
@@ -225,12 +248,13 @@ export const ADDON_PLATFORM: Readonly<Record<AddonKind, { readonly on: readonly 
     machines: { on: [{ kind: "libvirt" }], what: "VM shells (machines:)" },
     monitor: { on: [{ kind: "docker", swarm: true }], what: "a monitoring swarm stack of components (components:)" },
     "monitor-agent": { on: [{ kind: "docker", swarm: true }, { kind: "k3s" }], what: "the agents that ship to a monitor (shipTo:)" },
+    catalog: { on: [{ kind: "docker", swarm: true }, { kind: "docker", swarm: false }, { kind: "k3s" }], what: "a catalog entry (use:), on the platforms its entry lists" },
 }
 
 /** The words of a platform requirement: `docker with swarm: true`, `k3s`. */
 const wantsText = (wants: (typeof ADDON_PLATFORM)[AddonKind]): string => wants.on.map((entry) => `${entry.kind}${entry.swarm === undefined ? "" : ` with swarm: ${String(entry.swarm)}`}`).join(" or ")
 
-const KIND_FIELDS: Readonly<Record<AddonKind, keyof RawAddon>> = { registry: "image", runner: "runner", apps: "apps", machines: "machines", stacks: "stacks", monitor: "components", "monitor-agent": "shipTo" }
+const KIND_FIELDS: Readonly<Record<Exclude<AddonKind, "catalog">, keyof RawAddon>> = { registry: "image", runner: "runner", apps: "apps", machines: "machines", stacks: "stacks", monitor: "components", "monitor-agent": "shipTo" }
 const FIELDS_OF: Readonly<Record<AddonKind, readonly (keyof RawAddon)[]>> = {
     stacks: ["stacks", "expose"],
     monitor: ["stack", "domain", "components", "targets", "budget"],
@@ -239,8 +263,9 @@ const FIELDS_OF: Readonly<Record<AddonKind, readonly (keyof RawAddon)[]>> = {
     runner: ["runner", "repos", "labels", "count", "pushTo", "cache", "limits", "runnerLimits"],
     apps: ["apps", "namespace", "release"],
     machines: ["machines"],
+    catalog: ["adopt", "limits"],
 }
-const COMMON_FIELDS: readonly (keyof RawAddon)[] = ["on", "domains", "aliases", "edgeService"]
+const COMMON_FIELDS: readonly (keyof RawAddon)[] = ["on", "use", "domains", "aliases", "edgeService"]
 
 /** A registry's accounts: the declared ones, then a push and a pull robot per namespace. */
 export const registryAccounts = (addon: Pick<RawAddon, "accounts" | "namespaces">): string[] => [...(addon.accounts ?? []), ...(addon.namespaces ?? []).flatMap((ns) => [`${ns}-push`, `${ns}-pull`])]
@@ -251,6 +276,10 @@ export interface Addon extends Omit<RawAddon, "on" | "domains"> {
     readonly kind: AddonKind
     readonly on: string
     readonly domains: readonly string[]
+    /** The catalog entry of `use:`, resolved. */
+    readonly entry?: CatalogEntry
+    /** Whether it is its category's ACTIVE tool, IDLE beside it, or alone in its category (no active named): the aliases follow the active one. */
+    readonly role?: "active" | "idle" | "alone"
 }
 
 /** A validated host file. */
@@ -261,9 +290,16 @@ export interface HostConfig {
     readonly publicIp: string
     readonly shared: boolean
     readonly memoryFloor: string
+    readonly budgetTarget?: string | undefined
     readonly edge: EdgeConfig | undefined
     readonly platforms: Readonly<Record<string, Platform>>
     readonly addons: readonly Addon[]
+    /** The root of the catalog's category zones (`starci.org`). */
+    readonly zone: string | undefined
+    /** Each category's active tool and aliases, as declared. */
+    readonly categories: Readonly<Record<string, { readonly active?: string | undefined; readonly aliases?: readonly { readonly domain: string; readonly deprecated: boolean }[] | undefined }>>
+    /** The catalog the file was read against. */
+    readonly catalog: Catalog
 }
 
 /** The size in MiB of `8Gi`, `512Mi`, `1Ti`, `2g`, `512m`. */
@@ -274,11 +310,100 @@ export const mebibytes = (size: string): number => {
     return Number(match[1]) * (scale[match[2] ?? ""] ?? Number.NaN)
 }
 
-// shipTo makes an agent, whose optional components name the agents it runs; components alone make a monitor.
-const kindOf = (raw: RawAddon): AddonKind[] => (raw.shipTo !== undefined ? ["monitor-agent", ...(Object.keys(KIND_FIELDS) as AddonKind[]).filter((kind) => kind !== "monitor-agent" && kind !== "monitor" && raw[KIND_FIELDS[kind]] !== undefined)] : (Object.keys(KIND_FIELDS) as AddonKind[]).filter((kind) => raw[KIND_FIELDS[kind]] !== undefined))
+const FIELD_KINDS = Object.keys(KIND_FIELDS) as Exclude<AddonKind, "catalog">[]
+
+/** The kind a catalog entry makes: a slice-1 kind its install names (zot is a registry), else `catalog`. */
+const catalogKind = (entryValue: CatalogEntry): AddonKind => (entryValue.install.by === "provider" ? entryValue.install.kind : "catalog")
+
+// use names a catalog entry, whose kind joins the kinds its fields make (zot's registry fields make the same kind); shipTo makes an agent,
+// whose optional components name the agents it runs; components alone make a monitor.
+const kindOf = (raw: RawAddon, entryValue: CatalogEntry | undefined): AddonKind[] => {
+    const byFields: AddonKind[] = raw.shipTo !== undefined ? ["monitor-agent", ...FIELD_KINDS.filter((kind) => kind !== "monitor-agent" && kind !== "monitor" && raw[KIND_FIELDS[kind]] !== undefined)] : FIELD_KINDS.filter((kind) => raw[KIND_FIELDS[kind]] !== undefined)
+    return entryValue === undefined ? byFields : [...new Set<AddonKind>([catalogKind(entryValue), ...byFields])]
+}
+
+/** The platform names of a catalog entry's platform kinds: `swarm` is docker with swarm, `docker` docker without, `k3s` k3s. */
+const fitsCatalog = (entryValue: CatalogEntry, target: Platform): boolean => entryValue.platforms.some((p) => (p === "k3s" ? target.kind === "k3s" : target.kind === "docker" && target.swarm === (p === "swarm")))
+
+/** The categories of every entry a host uses: an addon's `use:`, and a monitor addon's components the catalog knows. */
+export const usedEntries = (addons: readonly Pick<Addon, "entry" | "components" | "name" | "stack">[], catalog: Catalog): { readonly entry: CatalogEntry; readonly addon: string; readonly component?: string }[] => [
+    ...addons.flatMap((entry) => (entry.entry === undefined ? [] : [{ entry: entry.entry, addon: entry.name }])),
+    ...addons.flatMap((entry) =>
+        Object.keys(entry.components ?? {}).flatMap((componentName) => {
+            const known = componentEntry(catalog, entry.stack ?? entry.name, componentName)
+            return known === undefined ? [] : [{ entry: known, addon: entry.name, component: componentName }]
+        }),
+    ),
+]
+
+/** The catalog rules: an id used once, its requirements used, a zone for its hosts, each category's active tool used; each catalog addon gets its role and the tool hosts it is reached at (its derived host, its category's aliases when active). */
+const checkCatalog = (doc: z.infer<typeof file>, addons: readonly Addon[], catalog: Catalog): { readonly problems: HostConfigProblem[]; readonly addons: Addon[] } => {
+    const problems: HostConfigProblem[] = []
+    const used = usedEntries(addons, catalog)
+    const byId = new Map<string, string[]>()
+    for (const item of used) byId.set(item.entry.id, [...(byId.get(item.entry.id) ?? []), item.component === undefined ? item.addon : `${item.addon}.components.${item.component}`])
+    for (const [id, owners] of byId) if (owners.length > 1) problems.push({ code: "HOST_CATALOG_TWICE", at: "addons", message: `${id} is used by ${owners.join(" and ")}; a host runs a catalog tool once` })
+    for (const item of used) {
+        for (const required of item.entry.requires ?? []) {
+            if (!byId.has(required)) problems.push({ code: "HOST_CATALOG_REQUIRES", at: `addons.${item.addon}`, message: `${item.entry.id} needs ${required} on the same host: add an addon with use: ${required}` })
+        }
+    }
+    const withHosts = addons.filter((entry) => entry.entry?.ui !== undefined || (entry.entry?.doors ?? []).length > 0)
+    if (withHosts.length > 0 && doc.zone === undefined) problems.push({ code: "HOST_CATALOG_ZONE", at: "zone", message: `${withHosts.map((entry) => entry.name).join(", ")} have UIs: name the root of the category zones (zone: starci.org), each tool is <tool>.<category>.<zone>` })
+    const categories = doc.categories ?? {}
+    for (const [category, declared] of Object.entries(categories)) {
+        if (!(CATEGORIES as readonly string[]).includes(category)) {
+            problems.push({ code: "HOST_CATEGORY_UNKNOWN", at: `categories.${category}`, message: `${category} is no category (${CATEGORIES.join(", ")})` })
+            continue
+        }
+        if (declared.active !== undefined) {
+            const activeEntry = catalog.entries[declared.active]
+            if (activeEntry?.category !== category) problems.push({ code: "HOST_CATEGORY_ACTIVE", at: `categories.${category}.active`, message: `${declared.active} is no tool of the ${category} category` })
+            else if (!byId.has(declared.active)) problems.push({ code: "HOST_CATEGORY_ACTIVE", at: `categories.${category}.active`, message: `${declared.active} is the active ${category} tool but no addon uses it` })
+        } else if ((declared.aliases ?? []).length > 0) problems.push({ code: "HOST_CATEGORY_ACTIVE", at: `categories.${category}`, message: "aliases route to the category's active tool: name it (active: <tool>)" })
+    }
+    const resolved = addons.map((entry): Addon => {
+        if (entry.entry === undefined) return entry
+        const declared = categories[entry.entry.category]
+        const role = declared?.active === undefined ? "alone" : declared.active === entry.entry.id ? "active" : "idle"
+        const aliasDomains = role === "active" ? (declared?.aliases ?? []).map((alias) => alias.domain) : []
+        // A slice-1 kind (zot) is reached at its derived tool host like at its declared domains; a generic catalog addon's hosts are derived by catalogHosts.
+        const derived = entry.kind !== "catalog" && entry.entry.ui !== undefined && doc.zone !== undefined ? [toolHost(catalog, entry.entry, doc.zone)] : []
+        return { ...entry, role, domains: [...new Set([...entry.domains, ...derived, ...(entry.kind === "catalog" ? [] : aliasDomains)])] }
+    })
+    return { problems, addons: resolved }
+}
+
+/** One host name of a catalog addon: its tool host, a door of it, or a category alias when it is active; with where it lands and who guards it. */
+export interface CatalogHost {
+    readonly host: string
+    readonly service: string
+    readonly namespace?: string
+    readonly port: number
+    readonly auth: "app" | "basic" | "public"
+    readonly scheme: "http" | "h2c"
+    readonly alias: boolean
+}
+
+/** The host names of a generic catalog addon (kind catalog); a slice-1 kind (zot) carries them in its domains instead. */
+export const catalogHosts = (config: Pick<HostConfig, "zone" | "categories" | "catalog">, addon: Pick<Addon, "kind" | "entry" | "role" | "name">): CatalogHost[] => {
+    const entryValue = addon.entry
+    if (entryValue === undefined || addon.kind !== "catalog" || config.zone === undefined) return []
+    const fill = (text: string): string => text.replaceAll("{{addon}}", addon.name)
+    const zone = categoryZone(config.catalog, entryValue.category, config.zone)
+    const hosts: CatalogHost[] = []
+    if (entryValue.ui !== undefined) {
+        const ui = entryValue.ui
+        const base = { service: fill(ui.service), ...(ui.namespace === undefined ? {} : { namespace: ui.namespace }), port: ui.port, auth: ui.auth, scheme: "http" as const }
+        hosts.push({ ...base, host: toolHost(config.catalog, entryValue, config.zone), alias: false })
+        if (addon.role === "active") for (const alias of config.categories[entryValue.category]?.aliases ?? []) hosts.push({ ...base, host: alias.domain, alias: true })
+    }
+    for (const door of entryValue.doors ?? []) hosts.push({ host: `${door.name}.${zone}`, service: fill(door.service), port: door.port, auth: door.auth, scheme: door.scheme, alias: false })
+    return hosts
+}
 
 /** The cross-field rules a schema cannot state: one platform per addon, the kind fits it, names resolve, nothing claimed twice. */
-const crossCheck = (doc: z.infer<typeof file>, fileName: string): { readonly problems: HostConfigProblem[]; readonly addons: Addon[] } => {
+const crossCheck = (doc: z.infer<typeof file>, fileName: string, catalog: Catalog): { readonly problems: HostConfigProblem[]; readonly addons: Addon[] } => {
     const problems: HostConfigProblem[] = []
     const add = (code: HostConfigCode, at: string, message: string): void => {
         problems.push({ code, at, message })
@@ -302,9 +427,14 @@ const crossCheck = (doc: z.infer<typeof file>, fileName: string): { readonly pro
     const addons: Addon[] = []
     for (const [addonName, raw] of Object.entries(doc.addons)) {
         const at = `addons.${addonName}`
-        const kinds = kindOf(raw)
+        const entryValue = raw.use === undefined ? undefined : catalog.entries[raw.use]
+        if (raw.use !== undefined && entryValue === undefined) {
+            add("HOST_CATALOG_UNKNOWN", `${at}.use`, `${raw.use} is no entry of the catalog (${catalog.dir}); \`starci host catalog\` lists them`)
+            continue
+        }
+        const kinds = kindOf(raw, entryValue)
         if (kinds.length !== 1) {
-            add("HOST_ADDON_KIND_UNKNOWN", at, kinds.length === 0 ? `the addon says what it is by one of ${Object.values(KIND_FIELDS).join(", ")}` : `the addon is ${kinds.join(" and ")} at once; one addon is one function`)
+            add("HOST_ADDON_KIND_UNKNOWN", at, kinds.length === 0 ? `the addon says what it is by use: <catalog id> or one of ${Object.values(KIND_FIELDS).join(", ")}` : `the addon is ${kinds.join(" and ")} at once; one addon is one function`)
             continue
         }
         const kind = kinds[0] as AddonKind
@@ -323,6 +453,13 @@ const crossCheck = (doc: z.infer<typeof file>, fileName: string): { readonly pro
             add("HOST_ADDON_PLATFORM_UNKNOWN", `${at}.on`, `${raw.on} is no platform of this host (${Object.keys(doc.platforms).join(", ") || "none declared"})`)
             continue
         }
+        if (entryValue !== undefined && !fitsCatalog(entryValue, target)) {
+            add("HOST_CATALOG_PLATFORM", `${at}.on`, `${entryValue.id} runs on ${entryValue.platforms.join(" or ")}; ${raw.on} is ${target.kind}${target.kind === "docker" ? ` with swarm: ${String(target.swarm)}` : ""}`)
+        }
+        if (entryValue?.install.by === "owner-verb" && Object.values(doc.addons).some((other) => other.stack === (entryValue.install as { stack: string }).stack && other.components !== undefined)) {
+            add("HOST_CATALOG_COMPONENT", `${at}.use`, `${entryValue.id} is a component of the ${(entryValue.install as { stack: string }).stack} stack this file's monitor addon adopts: list it under that addon's components instead`)
+        }
+        if (raw.adopt !== undefined && entryValue?.install.by !== "stack") add("HOST_CONFIG_INVALID", `${at}.adopt`, "only a catalog entry installed as a swarm stack can be adopted from a running service")
         const wants = ADDON_PLATFORM[kind]
         if (!wants.on.some((entry) => entry.kind === target.kind && (entry.swarm === undefined || (target.kind === "docker" && target.swarm === entry.swarm)))) {
             add("HOST_ADDON_KIND_MISMATCH", `${at}.on`, `a ${kind} addon (${wants.what}) runs on ${wantsText(wants)}; ${raw.on} is ${target.kind}${target.kind === "docker" ? ` with swarm: ${String(target.swarm)}` : ""}`)
@@ -338,6 +475,7 @@ const crossCheck = (doc: z.infer<typeof file>, fileName: string): { readonly pro
             const central = doc.addons[raw.shipTo.split("/")[1] ?? ""]
             if (central?.components === undefined) add("HOST_ADDON_REF_UNKNOWN", `${at}.shipTo`, `${raw.shipTo} is no monitor addon of this host`)
         }
+        if (kind === "registry" && raw.image === undefined && entryValue === undefined) add("HOST_ADDON_KIND_UNKNOWN", `${at}.image`, "a registry addon names its image (zot) or use: zot")
         if (kind === "registry" && (raw.data === undefined || registryAccounts(raw).length === 0)) add("HOST_CONFIG_INVALID", at, "a registry addon names its data folder and at least one account or namespace")
         if (kind === "runner" && (raw.repos === undefined || raw.repos.length === 0)) add("HOST_CONFIG_INVALID", `${at}.repos`, "a runner addon names the repositories it registers to (<owner>/<name>)")
         if (kind === "runner" && raw.limits === undefined) add("HOST_CONFIG_INVALID", `${at}.limits`, "a runner addon is capped: limits { cpus, memory }")
@@ -345,8 +483,11 @@ const crossCheck = (doc: z.infer<typeof file>, fileName: string): { readonly pro
         if (kind === "stacks" && raw.domains.length > 0 && raw.expose === undefined) add("HOST_CONFIG_INVALID", `${at}.expose`, "a stacks addon with domains names the <service>:<port> its domains reach")
         const { on: _on, ...rest } = raw
         // An alias is served like a domain: the edge routes it to the addon, the duplicate check claims it.
-        addons.push({ ...rest, domains: [...raw.domains, ...(raw.aliases ?? []).map((alias) => alias.domain)], name: addonName, kind, on: raw.on })
+        addons.push({ ...rest, domains: [...raw.domains, ...(raw.aliases ?? []).map((alias) => alias.domain)], name: addonName, kind, on: raw.on, ...(entryValue === undefined ? {} : { entry: entryValue }) })
     }
+    const catalogProblems = checkCatalog(doc, addons, catalog)
+    for (const problem of catalogProblems.problems) add(problem.code, problem.at, problem.message)
+    addons.splice(0, addons.length, ...catalogProblems.addons)
     const names = new Set(addons.map((entry) => entry.name))
     for (const entry of addons) {
         for (const ref of [...(entry.targets ?? []), ...(entry.pushTo === undefined ? [] : [entry.pushTo])]) {
@@ -357,7 +498,7 @@ const crossCheck = (doc: z.infer<typeof file>, fileName: string): { readonly pro
     const owners = new Map<string, string>()
     const ports = new Map<number, string>()
     for (const entry of addons) {
-        const claims = [...entry.domains.map((domain) => [domain, entry.name] as const), ...exposedHosts(entry).map(({ host }) => [host, entry.name] as const), ...Object.entries(entry.machines ?? {}).flatMap(([machineName, m]) => m.domains.map((domain) => [domain, `${entry.name}.${machineName}`] as const))]
+        const claims = [...entry.domains.map((domain) => [domain, entry.name] as const), ...exposedHosts(entry).map(({ host }) => [host, entry.name] as const), ...catalogHosts({ zone: doc.zone, categories: doc.categories ?? {}, catalog }, entry).map(({ host }) => [host, entry.name] as const), ...Object.entries(entry.machines ?? {}).flatMap(([machineName, m]) => m.domains.map((domain) => [domain, `${entry.name}.${machineName}`] as const))]
         for (const [domain, owner] of claims) {
             const before = owners.get(domain)
             if (before !== undefined) add("HOST_DOMAIN_TWICE", `addons.${entry.name}`, `${domain} is claimed by ${before} and ${owner}; a domain follows exactly one addon`)
@@ -385,7 +526,7 @@ export const exposedHosts = (addon: Pick<Addon, "domain" | "components">): { rea
               .map(([componentName, c]) => ({ component: componentName, host: c.host ?? `${componentName}.${addon.domain ?? ""}`, port: c.port ?? COMPONENT_PORTS[componentName] ?? 80, auth: c.auth ?? (componentName === "grafana" ? "app" : "basic") }))
 
 /** Parses and validates one host file's text; refuses with every problem at once. */
-export const parseHostConfig = (text: string, filePath: string): HostConfig => {
+export const parseHostConfig = (text: string, filePath: string, catalog: Catalog = defaultCatalog()): HostConfig => {
     let raw: unknown
     try {
         raw = parse(text)
@@ -396,21 +537,21 @@ export const parseHostConfig = (text: string, filePath: string): HostConfig => {
     if (!parsed.success) {
         throw new HostConfigError(filePath, parsed.error.issues.map((issue) => ({ code: "HOST_CONFIG_INVALID" as const, at: issue.path.join(".") || "(root)", message: issue.message })))
     }
-    const { problems, addons } = crossCheck(parsed.data, basename(filePath))
+    const { problems, addons } = crossCheck(parsed.data, basename(filePath), catalog)
     if (problems.length > 0) throw new HostConfigError(filePath, problems)
     const doc = parsed.data
-    return { file: filePath, host: doc.host, ssh: doc.ssh, publicIp: doc.publicIp, shared: doc.shared, memoryFloor: doc.memoryFloor, edge: doc.edge, platforms: doc.platforms, addons }
+    return { file: filePath, host: doc.host, ssh: doc.ssh, publicIp: doc.publicIp, shared: doc.shared, memoryFloor: doc.memoryFloor, budgetTarget: doc.budgetTarget, edge: doc.edge, platforms: doc.platforms, addons, zone: doc.zone, categories: doc.categories ?? {}, catalog }
 }
 
 /** The host file of `<app>/.starcistacks/hosts/<host>.yaml`. */
 export const hostConfigPath = (appDir: string, host: string): string => join(appDir, ".starcistacks", "hosts", `${host}.yaml`)
 
 /** Loads `<app>/.starcistacks/hosts/<host>.yaml`, or the file `--file` names. */
-export const loadHostConfig = (appDir: string, host: string, explicit?: string): HostConfig => {
+export const loadHostConfig = (appDir: string, host: string, explicit?: string, catalog?: Catalog): HostConfig => {
     if (!NAME.test(host)) throw new HostConfigError(host, [{ code: "HOST_CONFIG_INVALID", at: "(argument)", message: `${host} is no host name` }])
     const path = explicit ?? hostConfigPath(appDir, host)
     if (!existsSync(path)) throw new HostConfigError(path, [{ code: "HOST_CONFIG_MISSING", at: "(file)", message: `no host file; declare the machine in .starcistacks/hosts/${host}.yaml (contexts/harness/host-config.md)` }])
-    return parseHostConfig(readFileSync(path, "utf8"), path)
+    return parseHostConfig(readFileSync(path, "utf8"), path, catalog)
 }
 
 /** The addons running on one platform. */

@@ -8,6 +8,10 @@ import type { ApplyStep, Change, Health, Images, ProviderContext } from "./model
 import { observeHost, runOnHost } from "./probe.js"
 import type { Observed } from "./probe.js"
 import { ADDON_PROVIDERS, platformProvider } from "./providers/index.js"
+import { loadCatalog, pinsOf } from "./catalog.js"
+import type { Catalog } from "./catalog.js"
+import { categoryBudgets, reservations } from "./providers/catalog.js"
+import type { CategoryBudget } from "./providers/catalog.js"
 import { mebibytes } from "./schema.js"
 import type { HostConfig } from "./schema.js"
 
@@ -19,8 +23,8 @@ import type { HostConfig } from "./schema.js"
  */
 
 /** The pinned images every provider renders. */
-export const hostImages = (opsDir: string = locateOps()): Images =>
-    resolveImages(
+export const hostImages = (opsDir: string = locateOps(), catalog: Catalog = loadCatalog(opsDir)): Images => ({
+    ...resolveImages(
         {
             socat: { image: "alpine/socat", pin: "socat" },
             zot: { image: "ghcr.io/project-zot/zot-linux-amd64", pin: "zot" },
@@ -32,7 +36,10 @@ export const hostImages = (opsDir: string = locateOps()): Images =>
             cadvisor: { image: "gcr.io/cadvisor/cadvisor", pin: "cadvisor" },
         },
         opsDir,
-    )
+    ),
+    // Every pin a catalog entry names, keyed by the pin: a pin without a digest refuses here, before any plan.
+    pins: resolveImages(Object.fromEntries(Object.values(catalog.entries).flatMap((entryValue) => pinsOf(entryValue)).map((ref) => [ref.pin, ref])), opsDir),
+})
 
 /** The whole plan: one change per platform, per addon and for the edge, and what runs on the host that no addon declares. */
 export interface HostPlan {
@@ -45,16 +52,35 @@ export interface HostPlan {
     readonly summary: { readonly none: number; readonly create: number; readonly update: number; readonly move: number; readonly blocked: number }
     /** The host's memory now, what the plan newly reserves, what would stay available, and the floor apply keeps. */
     readonly memory: { readonly totalMib: number; readonly availableMib: number; readonly reservedMib: number; readonly afterMib: number; readonly floorMib: number }
+    /** The limits of every category the host uses, on the host and inside each k3s VM, with the VMs' own reservation and the declared target. */
+    readonly budget: { readonly categories: readonly CategoryBudget[]; readonly vmsMib: Readonly<Record<string, number>>; readonly daemons: readonly string[]; readonly hostMib: number; readonly totalMib: number; readonly targetMib: number | null }
 }
 
 /** What the host runs that no addon of the file declares: other stacks, other VMs, other k3s namespaces. Listed, never touched. */
 export const undeclaredOf = (config: HostConfig, observed: Observed): string[] => {
-    const owned = new Set<string>([...config.addons.flatMap((addon) => [...(addon.stacks ?? []), ...(addon.kind === "registry" ? [addon.name] : []), ...(addon.stack === undefined ? [] : [addon.stack]), ...(addon.kind === "monitor-agent" ? [addon.name] : [])]), ...(config.edge === undefined ? [] : [config.edge.stack])])
+    const owned = new Set<string>([
+        ...config.addons.flatMap((addon) => [
+            ...(addon.stacks ?? []),
+            ...(addon.kind === "registry" ? [addon.name] : []),
+            ...(addon.stack === undefined ? [] : [addon.stack]),
+            ...(addon.kind === "monitor-agent" ? [addon.name] : []),
+            // A catalog stack is the addon's; an adopted one or an owner verb's is judged here, so it is no stranger either.
+            ...(addon.entry?.install.by === "stack" && addon.adopt === undefined ? [addon.name] : []),
+            ...(addon.adopt === undefined ? [] : [addon.adopt.split("_")[0] ?? ""]),
+            ...(addon.entry?.install.by === "owner-verb" ? [addon.entry.install.stack] : []),
+        ]),
+        ...(config.edge === undefined ? [] : [config.edge.stack]),
+    ])
     const vms = new Set<string>([
         ...config.addons.flatMap((addon) => Object.entries(addon.machines ?? {}).map(([name, machine]) => machine.domain ?? name)),
         ...Object.entries(config.platforms).flatMap(([name, p]) => (p.kind === "k3s" && p.vm !== undefined ? [p.vm.name ?? name] : [])),
     ])
-    const namespaces = new Set(["kube-system", ...config.addons.flatMap((addon) => (addon.namespace === undefined ? [] : [addon.namespace]))])
+    const namespaces = new Set([
+        "kube-system",
+        ...config.addons.flatMap((addon) => (addon.namespace === undefined ? [] : [addon.namespace])),
+        ...config.addons.flatMap((addon) => (addon.entry === undefined || config.platforms[addon.on]?.kind !== "k3s" ? [] : [addon.name, ...(addon.entry.ui?.namespace === undefined ? [] : [addon.entry.ui.namespace])])),
+        ...config.addons.flatMap((addon) => (addon.entry?.install.by === "manifest" ? (addon.entry.install.namespaces ?? []) : [])),
+    ])
     return [
         ...observed.stacks.filter((stack) => !owned.has(stack)).map((stack) => `swarm stack ${stack}`),
         ...observed.vms.filter((vm) => !vms.has(vm.name)).map((vm) => `VM ${vm.name}`),
@@ -83,6 +109,15 @@ export const planHost = (config: HostConfig, observed: Observed, images: Images,
             const reservedMib = changes.reduce((sum, change) => sum + (change.action === "blocked" ? 0 : (change.memoryMib ?? 0)), 0)
             return { totalMib: observed.memory.totalMib, availableMib: observed.memory.availableMib, reservedMib, afterMib: observed.memory.availableMib - reservedMib, floorMib: mebibytes(config.memoryFloor) }
         })(),
+        budget: (() => {
+            const categories = categoryBudgets(config, context)
+            // Only a reserving platform that holds a catalog tool counts here (the product's own VM is not tooling).
+            const holding = new Set(categories.flatMap((row) => Object.keys(row.vm)))
+            const vmsMib = Object.fromEntries(Object.entries(reservations(config)).filter(([name]) => holding.has(name)))
+            const hostMib = categories.reduce((sum, row) => sum + row.hostMib, 0)
+            const daemons = Object.keys(vmsMib).filter((name) => config.platforms[name]?.kind === "docker")
+            return { categories, vmsMib, daemons, hostMib, totalMib: hostMib + Object.values(vmsMib).reduce((sum, mib) => sum + mib, 0), targetMib: config.budgetTarget === undefined ? null : mebibytes(config.budgetTarget) }
+        })(),
     }
 }
 
@@ -99,6 +134,21 @@ export const describePlan = (plan: HostPlan, verbose = false): string => {
     if (plan.undeclared.length > 0) lines.push(`  undeclared, left alone: ${plan.undeclared.join("; ")}`)
     const s = plan.summary
     const m = plan.memory
+    const b = plan.budget
+    if (b.categories.length > 0) {
+        const gib = (mib: number): string => `${(mib / 1024).toFixed(mib >= 10240 ? 0 : 1)}G`
+        lines.push("budget by category (limits; a k3s VM's and a capped daemon's tools count inside it, its whole memory reserved on the host):")
+        for (const row of b.categories) {
+            const vm = Object.entries(row.vm).map(([name, value]) => `${String(Math.round(value.cpus * 10) / 10)} CPU ${gib(value.mib)} in ${name}`)
+            lines.push(`  ${row.category.padEnd(9)} host ${String(Math.round(row.hostCpus * 10) / 10).padStart(5)} CPU ${gib(row.hostMib).padStart(6)}${vm.length === 0 ? "" : `; ${vm.join("; ")}`}  (${row.tools.join(", ")})`)
+        }
+        for (const [name, mib] of Object.entries(b.vmsMib)) {
+            const inside = b.categories.reduce((sum, row) => sum + (row.vm[name]?.mib ?? 0), 0)
+            const daemon = plan.budget.daemons.includes(name)
+            lines.push(`  ${name} reserves ${gib(mib)} on the host; its tools' limits are ${gib(inside)} of it${inside > mib ? (daemon ? " (they share the daemon's cap: jobs slow, the host is never short)" : " -- OVER") : ""}`)
+        }
+        lines.push(`  total ${gib(b.totalMib)} (host tools ${gib(b.hostMib)} + reserved ${gib(b.totalMib - b.hostMib)})${b.targetMib === null ? "" : ` against the target ${gib(b.targetMib)}${b.totalMib > b.targetMib ? " -- OVER" : ""}`}; the host keeps ${gib(m.floorMib)} free (memoryFloor)`)
+    }
     lines.push(`memory: ${String(m.availableMib)} MiB available of ${String(m.totalMib)}; the plan reserves ${String(m.reservedMib)} MiB, leaving ${String(m.afterMib)} (floor ${String(m.floorMib)})${m.afterMib < m.floorMib ? ": apply refuses (HOST_MEMORY_FLOOR)" : ""}`)
     lines.push(`plan: ${String(s.create)} to add, ${String(s.update)} to change, ${String(s.move)} to move, ${String(s.blocked)} blocked, ${String(s.none)} unchanged`)
     return lines.join("\n")
@@ -149,6 +199,9 @@ const runStep = async (config: HostConfig, step: ApplyStep, cwd: string): Promis
     if (step.root && Object.keys(secrets).length > 0) throw new Refusal("HOST_APPLY_INPUT", `${step.id} runs as root and cannot take an input on stdin`)
     const run = await runOnHost(config, script, cwd, 30 * 60_000, secrets)
     const tail = [run.stdout, run.stderr].join("\n").split("\n").map((line) => line.trim()).filter((line) => line !== "" && !/post-quantum|store now|openssh\.com\/pq/.test(line)).slice(-4).join(" | ")
+    // A catalog step exits 4 naming HOST_NEEDS_SEAL when an owner input is not sealed yet: held, not failed.
+    const sealLine = run.stdout.split("\n").find((line) => line.startsWith("HOST_NEEDS_SEAL: "))
+    if (run.exitCode === 4 && sealLine !== undefined) return { id: step.id, outcome: "needs-seal", detail: `needs owner seal: ${sealLine.slice("HOST_NEEDS_SEAL: ".length).trim()}` }
     return { id: step.id, outcome: run.exitCode === 0 ? "done" : "failed", detail: tail || `exit ${String(run.exitCode)}` }
 }
 

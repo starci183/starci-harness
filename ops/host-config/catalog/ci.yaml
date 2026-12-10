@@ -1,0 +1,163 @@
+schema: starci/host-catalog@1
+category: ci
+title: Continuous integration
+zone: ci
+entries:
+  github-runner:
+    title: GitHub Actions runner + BuildKit
+    why: "self-hosted runners of the app repositories on a rootless daemon of their own, building through BuildKit with no daemon socket; jobs push to the registry"
+    platforms: [docker]
+    install: {by: provider, kind: runner}
+    health: {note: "BuildKit and every runner container running on their daemon"}
+    backup: []
+    monitor: {dashboard: deployments, alerts: [RunnerDown, BuildFailures]}
+    idle: "the active CI"
+  jenkins:
+    title: Jenkins (adopted)
+    why: "the shared Jenkins of the server's CI stack, kept for the jobs that still run there; `starci vps ci up` owns it"
+    platforms: [swarm]
+    install: {by: owner-verb, verb: "starci vps ci up", stack: starci-ci, service: jenkins, image: {image: jenkins/jenkins, pin: jenkins}, toggle: "ci.components.jenkins"}
+    ui: {service: jenkins, port: 8080, auth: app}
+    health: {path: /login, note: "starci-ci_jenkins 1/1"}
+    backup: ["volume:starci-ci_jenkins-home"]
+    monitor: {dashboard: services, alerts: [ServiceReplicasBelowDesired]}
+    idle: "running with the jobs it holds; GitHub Actions builds the app images"
+  woodpecker:
+    title: Woodpecker CI server
+    why: "a light CI with pipelines in the repository; its agents run on the build daemon (woodpecker-agent)"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        server:
+          image: {image: woodpeckerci/woodpecker-server, pin: host-woodpecker-server}
+          environment:
+            WOODPECKER_HOST: "https://{{host}}"
+            WOODPECKER_OPEN: "false"
+            WOODPECKER_GITHUB: "true"
+            WOODPECKER_GITHUB_CLIENT_FILE: /run/secrets/github-client
+            WOODPECKER_GITHUB_SECRET_FILE: /run/secrets/github-secret
+            WOODPECKER_AGENT_SECRET_FILE: /run/secrets/agent-secret
+            WOODPECKER_METRICS_SERVER_ADDR: ":9001"
+          secrets: {github-client: /run/secrets/github-client, github-secret: /run/secrets/github-secret, agent-secret: /run/secrets/agent-secret}
+          volumes: ["data:/var/lib/woodpecker"]
+          limits: {cpus: 0.5, memory: 256m}
+    secrets:
+      agent-secret: {generate: hex32}
+      github-client: {seal: "the client id of a GitHub OAuth App whose callback is https://<host>/authorize"}
+      github-secret: {seal: "the client secret of the same GitHub OAuth App"}
+    ui: {service: server, port: 8000, auth: app}
+    doors: [{name: woodpecker-grpc, service: server, port: 9000, scheme: h2c, auth: public}]
+    health: {path: /healthz, note: "server 1/1; /healthz answers 200"}
+    backup: ["volume:data"]
+    monitor: {scrape: {service: server, port: 9001}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired, BuildFailures]}
+    idle: "no repository activated; pipelines run only for repositories someone enables in its UI"
+  woodpecker-agent:
+    title: Woodpecker agent
+    why: "the agent of the Woodpecker server, on the build daemon so pipelines never reach the swarm daemon"
+    platforms: [docker]
+    requires: [woodpecker]
+    install:
+      by: containers
+      services:
+        agent:
+          image: {image: woodpeckerci/woodpecker-agent, pin: host-woodpecker-agent}
+          environment:
+            WOODPECKER_SERVER: "woodpecker-grpc.{{zone:ci}}:443"
+            WOODPECKER_GRPC_SECURE: "true"
+            WOODPECKER_AGENT_SECRET_FILE: /run/secrets/agent-secret
+            WOODPECKER_MAX_WORKFLOWS: "2"
+          secrets: {agent-secret: /run/secrets/agent-secret}
+          volumes: ["{{socket}}:/var/run/docker.sock"]
+          limits: {cpus: 2, memory: 2g}
+    secrets:
+      agent-secret: {from: woodpecker}
+    health: {note: "the agent container running and connected (its server lists it)"}
+    backup: []
+    monitor: {dashboard: deployments, alerts: [RunnerDown]}
+    idle: "connected and waiting; no workflow reaches it while no repository is activated"
+  gitea-act-runner:
+    title: Gitea Actions runner
+    why: "the act runner of the gitea mirror (gitea/runner), so a workflow can be tried on the mirror without touching GitHub"
+    platforms: [docker]
+    requires: [gitea]
+    install:
+      by: containers
+      services:
+        runner:
+          image: {image: gitea/runner, pin: host-gitea-runner}
+          environment:
+            GITEA_INSTANCE_URL: "https://{{host:gitea}}"
+            GITEA_RUNNER_REGISTRATION_TOKEN_FILE: /run/secrets/registration-token
+            GITEA_RUNNER_NAME: "{{server}}-{{addon}}"
+            GITEA_RUNNER_LABELS: "starci-idle"
+          secrets: {registration-token: /run/secrets/registration-token}
+          volumes: ["data:/data", "{{socket}}:/var/run/docker.sock"]
+          limits: {cpus: 2, memory: 2g}
+    secrets:
+      registration-token: {seal: "a runner registration token of the gitea mirror", command: "ssh {{ssh}} 'docker exec $(docker ps -qf label=com.docker.swarm.service.name={{stack:gitea}}_gitea) gitea actions generate-runner-token | sudo install -D -m 0600 /dev/stdin {{sealed}}'"}
+    health: {note: "the runner container running and registered"}
+    backup: ["volume:data"]
+    monitor: {dashboard: deployments, alerts: [RunnerDown]}
+    idle: "registered with the label starci-idle only: no workflow asks for it"
+  drone:
+    title: Drone CI server
+    why: "the Drone 2.x server, kept installable for pipelines written for it; its runner is drone-runner on the build daemon"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        server:
+          image: {image: drone/drone, pin: host-drone}
+          entrypoint: ["/bin/sh", "-c", "export DRONE_GITHUB_CLIENT_ID=\"$(cat /run/secrets/github-client)\" DRONE_GITHUB_CLIENT_SECRET=\"$(cat /run/secrets/github-secret)\" DRONE_RPC_SECRET=\"$(cat /run/secrets/rpc-secret)\"; exec /bin/drone-server"]
+          environment: {DRONE_SERVER_HOST: "{{host}}", DRONE_SERVER_PROTO: https, DRONE_PROMETHEUS_ANONYMOUS_ACCESS: "true", DRONE_REGISTRATION_CLOSED: "true"}
+          secrets: {github-client: /run/secrets/github-client, github-secret: /run/secrets/github-secret, rpc-secret: /run/secrets/rpc-secret}
+          volumes: ["data:/data"]
+          limits: {cpus: 0.5, memory: 256m}
+    secrets:
+      rpc-secret: {generate: hex32}
+      github-client: {seal: "the client id of a GitHub OAuth App whose callback is https://<host>/login"}
+      github-secret: {seal: "the client secret of the same GitHub OAuth App"}
+    ui: {service: server, port: 80, auth: app}
+    health: {path: /healthz, note: "server 1/1; /healthz answers 200"}
+    backup: ["volume:data"]
+    monitor: {scrape: {service: server, port: 80}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired, BuildFailures]}
+    idle: "registration closed and no repository activated"
+  drone-runner:
+    title: Drone docker runner
+    why: "the docker runner of the Drone server, on the build daemon"
+    platforms: [docker]
+    requires: [drone]
+    install:
+      by: containers
+      services:
+        runner:
+          image: {image: drone/drone-runner-docker, pin: host-drone-runner-docker}
+          entrypoint: ["/bin/sh", "-c", "export DRONE_RPC_SECRET=\"$(cat /run/secrets/rpc-secret)\"; exec /bin/drone-runner-docker"]
+          environment: {DRONE_RPC_PROTO: https, DRONE_RPC_HOST: "{{host:drone}}", DRONE_RUNNER_CAPACITY: "2", DRONE_RUNNER_NAME: "{{server}}-{{addon}}"}
+          secrets: {rpc-secret: /run/secrets/rpc-secret}
+          volumes: ["{{socket}}:/var/run/docker.sock"]
+          limits: {cpus: 2, memory: 2g}
+    secrets:
+      rpc-secret: {from: drone}
+    health: {note: "the runner container running and polling its server"}
+    backup: []
+    monitor: {dashboard: deployments, alerts: [RunnerDown]}
+    idle: "polling a server with no activated repository"
+  tekton:
+    title: Tekton Pipelines + Dashboard
+    why: "Kubernetes-native pipelines on the ops cluster, for pipelines that run as pods beside the clusters they build for"
+    platforms: [k3s]
+    install:
+      by: manifest
+      version: "pipeline v1.19.0, dashboard v0.75.0"
+      namespaces: [tekton-pipelines, tekton-pipelines-resolvers]
+      manifests:
+        - {url: "https://github.com/tektoncd/pipeline/releases/download/v1.19.0/release.yaml", sha256: 2e82bd13e2a297208e82c5119b3a3a0249f20c9f5041b9bb9d3cde584ad5399f}
+        - {url: "https://github.com/tektoncd/dashboard/releases/download/v0.75.0/release.yaml", sha256: 880986d65fefeba70db52149419d2b72b7ab90983aea6a9a31c117b9643af24c}
+    limits: {cpus: 1, memory: 1g}
+    ui: {service: tekton-dashboard, namespace: tekton-pipelines, port: 9097, auth: basic}
+    health: {note: "the tekton-pipelines-controller, webhook and dashboard Deployments ready"}
+    backup: []
+    monitor: {scrape: {service: tekton-pipelines-controller, port: 9090}, dashboard: deployments, alerts: [PodRestarting, BuildFailures]}
+    idle: "no Pipeline or Task defined"

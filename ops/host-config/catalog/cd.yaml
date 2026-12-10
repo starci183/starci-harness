@@ -1,0 +1,60 @@
+schema: starci/host-catalog@1
+category: cd
+title: Continuous delivery
+zone: cd
+entries:
+  starci-host-apply:
+    title: starci host apply
+    why: "the harness's own delivery: `starci host plan` on a host-file change, `starci host apply` component by component on the owner's approval, from the build runner; k3s charts go through the cluster's Helm controller"
+    platforms: [docker]
+    install: {by: builtin, note: "the harness CLI on the build runner; nothing to install"}
+    health: {note: "the last plan of each host file says no change (drift is alerted)"}
+    backup: []
+    monitor: {dashboard: deployments, alerts: [HostDrift]}
+    idle: "the active delivery"
+  argocd:
+    title: Argo CD
+    why: "GitOps for the k3s clusters: the ops cluster holds it, nivo-control and the test VMs' clusters are its targets"
+    platforms: [k3s]
+    install:
+      by: helm
+      repo: https://argoproj.github.io/argo-helm
+      chart: argo-cd
+      version: 10.20.9
+      values:
+        fullnameOverride: "{{addon}}"
+        global: {domain: "{{host}}"}
+        configs: {params: {server.insecure: true}}
+        dex: {enabled: false}
+        notifications: {enabled: false}
+        redis: {resources: {limits: {cpu: 200m, memory: 128Mi}}}
+        controller: {resources: {limits: {cpu: "1", memory: 1Gi}}, podAnnotations: {prometheus.io/scrape: "true", prometheus.io/port: "8082"}}
+        server: {resources: {limits: {cpu: 300m, memory: 256Mi}}}
+        repoServer: {resources: {limits: {cpu: 500m, memory: 512Mi}}}
+        applicationSet: {resources: {limits: {cpu: 200m, memory: 128Mi}}}
+    limits: {cpus: 2.2, memory: 2g}
+    ui: {service: "{{addon}}-server", port: 80, auth: app}
+    health: {path: /healthz, note: "the argocd server, repo server, application controller and redis ready; its admin password is made in-cluster (argocd-initial-admin-secret)"}
+    backup: ["the Application objects of its namespace (velero of the ops cluster)"]
+    monitor: {scrape: {service: "{{addon}}-application-controller", port: 8082}, dashboard: deployments, alerts: [PodRestarting, HostDrift]}
+    idle: "no Application: it watches nothing until a repository path is given to it"
+    promote: "add one Application per cluster pointing at its own path of the infra repository; `starci host apply` then stops applying k3s charts there"
+  flux:
+    title: Flux
+    why: "the other GitOps engine for k3s, installed so a cluster can be handed to it with one Kustomization"
+    platforms: [k3s]
+    install:
+      by: helm
+      repo: https://fluxcd-community.github.io/helm-charts
+      chart: flux2
+      version: 2.20.0
+      values:
+        imageAutomationController: {create: false}
+        imageReflectionController: {create: false}
+        notificationController: {create: true}
+    limits: {cpus: 0.6, memory: 768m}
+    health: {note: "the source, kustomize, helm and notification controllers ready"}
+    backup: []
+    monitor: {dashboard: deployments, alerts: [PodRestarting]}
+    idle: "no GitRepository or Kustomization: it reconciles nothing"
+    promote: "add a GitRepository and a Kustomization for the cluster's path"

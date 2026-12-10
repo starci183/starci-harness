@@ -1,0 +1,79 @@
+schema: starci/host-catalog@1
+category: registry
+title: Container registries
+zone: registry
+entries:
+  zot:
+    title: zot
+    why: "the one StarCi registry: per-app namespaces with a push and a pull robot each, accounts made on the host, metrics on its own port"
+    platforms: [swarm]
+    install: {by: provider, kind: registry}
+    ui: {service: zot, port: 5000, auth: app}
+    health: {path: /v2/, note: "registry_zot 1/1; /v2/ answers 401 without credentials"}
+    backup: ["the registry data folder (data:)"]
+    monitor: {scrape: {service: zot, port: 5000}, dashboard: deployments, alerts: [RegistryFull, ServiceReplicasBelowDesired]}
+    idle: "the active registry"
+    promote: "copy every repository to the new registry (regctl image copy per namespace), reissue the robots there, then move the alias"
+  harbor:
+    title: Harbor
+    why: "the registry with a UI, scanning and replication, ready to take registry.<zone> over with one active: line"
+    platforms: [k3s]
+    install:
+      by: helm
+      repo: https://helm.goharbor.io
+      chart: harbor
+      version: 1.20.0
+      values:
+        expose: {type: clusterIP, tls: {enabled: false}, clusterIP: {name: "{{addon}}"}}
+        externalURL: "https://{{host}}"
+        existingSecretAdminPassword: "{{addon}}-admin"
+        existingSecretAdminPasswordKey: HARBOR_ADMIN_PASSWORD
+        metrics: {enabled: true}
+        trivy: {enabled: false}
+        persistence: {persistentVolumeClaim: {registry: {size: 50Gi}}}
+    limits: {cpus: 2, memory: 4g}
+    secrets:
+      admin: {generate: password, key: HARBOR_ADMIN_PASSWORD}
+    ui: {service: "{{addon}}", port: 80, auth: app}
+    health: {path: /api/v2.0/health, note: "core, portal, registry, jobservice, database and redis ready; /api/v2.0/health healthy"}
+    backup: ["its database and registry volumes (velero of the ops cluster)"]
+    monitor: {scrape: {service: "{{addon}}-exporter", port: 8001}, dashboard: deployments, alerts: [PodRestarting, RegistryFull]}
+    idle: "an empty registry with no replication rule: nothing pushes to it until it is active"
+    promote: "a pull replication rule from the active registry per namespace, the robots made in Harbor, then the alias moves"
+  distribution:
+    title: Distribution (registry)
+    why: "the reference registry, run as a pull-through mirror of Docker Hub so builds and hosts do not hit its rate limit"
+    platforms: [swarm]
+    install:
+      by: stack
+      services:
+        registry:
+          image: {image: registry, pin: host-distribution}
+          files: {config.yml: /etc/distribution/config.yml}
+          volumes: ["data:/var/lib/registry"]
+          limits: {cpus: 0.5, memory: 256m}
+    files:
+      config.yml: |
+        version: 0.1
+        log: {level: info}
+        storage: {filesystem: {rootdirectory: /var/lib/registry}, delete: {enabled: true}}
+        proxy: {remoteurl: https://registry-1.docker.io, ttl: 168h}
+        http:
+          addr: :5000
+          debug: {addr: :5001, prometheus: {enabled: true, path: /metrics}}
+    ui: {service: registry, port: 5000, auth: basic}
+    health: {path: /v2/, note: "registry 1/1; /v2/ answers 200"}
+    backup: []
+    monitor: {scrape: {service: registry, port: 5001}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    idle: "a read-only mirror: nothing is pushed to it"
+  gitea-packages:
+    title: Gitea packages
+    why: "the package registry built into the gitea mirror (OCI, npm, helm), for a package that must not leave the house"
+    platforms: [swarm]
+    requires: [gitea]
+    install: {by: part-of, use: gitea, port: 3000}
+    ui: {service: gitea, port: 3000, auth: app}
+    health: {note: "served by the gitea mirror"}
+    backup: ["inside gitea's data volume"]
+    monitor: {dashboard: deployments, alerts: []}
+    idle: "no package pushed"

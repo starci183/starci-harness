@@ -56,10 +56,26 @@ const resizeSteps = (id: string, name: string, cpu: number, ramMib: number): App
     },
 ]
 
+/** The cluster's bundled Traefik as a NodePort on ingressPort: the host's edge forwards every k3s host name there, its Ingress routes it. */
+export const traefikNodePort = (platform: K3sPlatform): string =>
+    [
+        "apiVersion: helm.cattle.io/v1",
+        "kind: HelmChartConfig",
+        "metadata: {name: traefik, namespace: kube-system}",
+        "spec:",
+        "  valuesContent: |-",
+        "    service: {type: NodePort}",
+        `    ports: {web: {nodePort: ${String(platform.ingressPort)}}}`,
+    ].join("\n")
+
 const k3sUserData = (platform: K3sPlatform): string =>
     [
         "#cloud-config",
         ...(platform.ssh === undefined ? [] : [`users:`, `  - name: ${platform.ssh.user}`, "    sudo: ALL=(ALL) NOPASSWD:ALL", "    shell: /bin/bash", "    ssh_authorized_keys:", "      - STARCI_PUBKEY"]),
+        "write_files:",
+        "  - path: /var/lib/rancher/k3s/server/manifests/traefik-config.yaml",
+        "    content: |",
+        ...traefikNodePort(platform).split("\n").map((line) => `      ${line}`),
         "runcmd:",
         `  - curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=${platform.version ?? "v1.37.3+k3s1"} sh -s - --disable servicelb --write-kubeconfig-mode 0640`,
         ...(platform.ssh === undefined ? [] : [`  - install -d -o ${platform.ssh.user} /home/${platform.ssh.user}/.kube`, `  - install -o ${platform.ssh.user} -m 0600 /etc/rancher/k3s/k3s.yaml /home/${platform.ssh.user}/.kube/config`]),

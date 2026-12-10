@@ -1,6 +1,7 @@
 import { stringify } from "yaml"
 import { shellQuote } from "../../vps/ssh.js"
 import { authDir } from "../edge.js"
+import { componentEntry, pinsOf } from "../catalog.js"
 import { unchanged } from "../model.js"
 import type { AddonProvider, ApplyStep, Health, ProviderContext } from "../model.js"
 import type { ObservedService } from "../probe.js"
@@ -23,12 +24,30 @@ const serviceOf = (context: ProviderContext, stack: string, componentName: strin
 const imageTag = (image: string): string => image.split("@")[0] ?? image
 
 /** A component's judgement: what runs against what the file says. */
-const judgeComponent = (addon: Addon, componentName: string, component: Component, service: ObservedService | undefined): { readonly ok: boolean; readonly line: string } => {
+/** The image a component declares: its own image:, else the pin of the catalog entry its stack and name are (`<repository>:<version>`). */
+const declaredImage = (addon: Addon, componentName: string, component: Component, context: ProviderContext): string | undefined => {
+    if (component.image !== undefined) return component.image
+    const known = componentEntry(context.config.catalog, addon.stack ?? addon.name, componentName)
+    const pin = known === undefined ? undefined : pinsOf(known)[0]
+    const resolved = pin === undefined ? undefined : context.images.pins?.[pin.pin]
+    return resolved === undefined ? undefined : imageTag(resolved)
+}
+
+/** What brings a blocked component to the file: its catalog toggle and the owner's verb, when the catalog knows it. */
+const ownerLine = (addon: Addon, componentName: string, context: ProviderContext): string | undefined => {
+    const known = componentEntry(context.config.catalog, addon.stack ?? addon.name, componentName)
+    if (known?.install.by !== "owner-verb") return undefined
+    const running = serviceOf(context, addon.stack ?? addon.name, componentName) !== undefined
+    return running ? `${componentName}: ${known.install.verb} ${context.config.host} brings it to the file` : `${componentName}: turn on ${known.install.toggle}, then ${known.install.verb} ${context.config.host}`
+}
+
+const judgeComponent = (addon: Addon, componentName: string, component: Component, service: ObservedService | undefined, context: ProviderContext): { readonly ok: boolean; readonly line: string } => {
+    const declared = declaredImage(addon, componentName, component, context)
     const exposed = exposedHosts(addon).find((entry) => entry.component === componentName)
     const where = exposed === undefined ? "" : `, ${exposed.host} (${{ app: "its own login", basic: "edge basic-auth", public: "public" }[exposed.auth]})`
     if (service === undefined) return { ok: false, line: `${componentName}: not running in ${addon.stack ?? ""}${where}` }
     const problems: string[] = []
-    if (imageTag(service.image) !== component.image) problems.push(`image ${imageTag(service.image)}, declared ${component.image}`)
+    if (declared !== undefined && imageTag(service.image) !== declared) problems.push(`image ${imageTag(service.image)}, declared ${declared}`)
     if (service.running < service.desired || service.desired === 0) problems.push(`${String(service.running)}/${String(service.desired)}`)
     if (component.retention !== undefined && componentName === "prometheus") {
         const arg = service.args.find((entry) => entry.startsWith("--storage.tsdb.retention.time="))
@@ -71,13 +90,14 @@ export const monitorAddon: AddonProvider = {
         const stack = addon.stack ?? addon.name
         const subject = `addon ${addon.name} (monitor stack ${stack} on ${addon.on}, adopted)`
         if (!context.observed.stacks.includes(stack)) return { subject, action: "blocked", detail: [`no stack ${stack}: a monitor is deployed by starci vps monitor up, then adopted here`], steps: [] }
-        const judged = Object.entries(addon.components ?? {}).map(([componentName, component]) => judgeComponent(addon, componentName, component, serviceOf(context, stack, componentName)))
+        const judged = Object.entries(addon.components ?? {}).map(([componentName, component]) => ({ componentName, ...judgeComponent(addon, componentName, component, serviceOf(context, stack, componentName), context) }))
         const declared = new Set(Object.keys(addon.components ?? {}).map((componentName) => `${stack}_${componentName}`))
         const extra = context.observed.services.filter((service) => service.stack === stack && !declared.has(service.name)).map((service) => service.name)
         const detail = [...judged.map((entry) => entry.line), budgetLine(addon, context), ...(extra.length === 0 ? [] : [`undeclared in the stack, left alone: ${extra.join(", ")}`]), ...(addon.targets === undefined ? [] : [`targets: ${addon.targets.join(", ")} (scraped through their agents and the stack's own config)`])]
         const budget = monitorBudget(addon, context)
         if (addon.budget !== undefined && budget.limitMib > mebibytes(addon.budget)) return { subject, action: "blocked", detail: [...detail, `the components' limits exceed the monitor budget ${addon.budget}: lower a limit or raise the budget`], steps: [] }
-        if (judged.some((entry) => !entry.ok)) return { subject, action: "blocked", detail: [...detail, "an adopted stack is never redeployed by host apply: its owner's verb (starci vps monitor up) brings it to the file"], steps: [] }
+        const owners = judged.filter((entry) => !entry.ok).flatMap((entry) => ownerLine(addon, entry.componentName, context) ?? [])
+        if (judged.some((entry) => !entry.ok)) return { subject, action: "blocked", detail: [...detail, "an adopted stack is never redeployed by host apply: its owner's verb (starci vps monitor up) brings it to the file", ...owners], steps: [] }
         return unchanged(subject, ...detail)
     },
     status: (addon, context) => {
@@ -127,6 +147,24 @@ export const alloyConfig = (input: { readonly host: string; readonly metrics?: s
     if (input.metrics !== undefined) {
         const targets = [`{"__address__" = "127.0.0.1:9100", "host" = "${input.host}"}`, ...(input.cadvisor ? [`{"__address__" = "cadvisor:8080", "host" = "${input.host}"}`] : [])]
         lines.push(`prometheus.scrape "node" {\n  targets = [${targets.join(", ")}]\n  forward_to = [prometheus.remote_write.central.receiver]\n}`, `prometheus.remote_write "central" {\n  endpoint {\n    url = "${input.metrics}"\n${auth("    ")}\n  }\n}`)
+        // On k3s: every pod of this node annotated prometheus.io/scrape=true (the catalog's charts set it), at its prometheus.io/port and path.
+        if (input.k3s) {
+            lines.push(
+                `discovery.kubernetes "pods" {\n  role = "pod"\n  selectors {\n    role  = "pod"\n    field = "spec.nodeName=" + coalesce(sys.env("NODE_NAME"), constants.hostname)\n  }\n}`,
+                [
+                    `discovery.relabel "pods" {`,
+                    `  targets = discovery.kubernetes.pods.targets`,
+                    `  rule {\n    source_labels = ["__meta_kubernetes_pod_annotation_prometheus_io_scrape"]\n    regex         = "true"\n    action        = "keep"\n  }`,
+                    `  rule {\n    source_labels = ["__meta_kubernetes_pod_ip", "__meta_kubernetes_pod_annotation_prometheus_io_port"]\n    regex         = "(.+);(\\d+)"\n    replacement   = "$1:$2"\n    target_label  = "__address__"\n  }`,
+                    `  rule {\n    source_labels = ["__meta_kubernetes_pod_annotation_prometheus_io_path"]\n    regex         = "(.+)"\n    target_label  = "__metrics_path__"\n  }`,
+                    `  rule {\n    source_labels = ["__meta_kubernetes_namespace"]\n    target_label  = "namespace"\n  }`,
+                    `  rule {\n    source_labels = ["__meta_kubernetes_pod_name"]\n    target_label  = "pod"\n  }`,
+                    `  rule {\n    target_label = "host"\n    replacement  = "${input.host}"\n  }`,
+                    `}`,
+                ].join("\n"),
+                `prometheus.scrape "pods" {\n  targets    = discovery.relabel.pods.output\n  forward_to = [prometheus.remote_write.central.receiver]\n}`,
+            )
+        }
     }
     if (input.logs !== undefined && input.k3s) {
         lines.push(
@@ -148,7 +186,7 @@ export const agentManifests = (addon: Addon, namespace: string, images: Provider
         metadata: { name: `${addon.name}-${componentName}`, namespace, labels: { "app.kubernetes.io/name": componentName, "app.kubernetes.io/part-of": addon.name } },
         spec: {
             selector: { matchLabels: { "app.kubernetes.io/name": componentName, "app.kubernetes.io/part-of": addon.name } },
-            template: { metadata: { labels: { "app.kubernetes.io/name": componentName, "app.kubernetes.io/part-of": addon.name } }, spec: { hostNetwork: true, hostPID: componentName === "node-exporter", tolerations: [{ operator: "Exists" }], containers: [container], volumes } },
+            template: { metadata: { labels: { "app.kubernetes.io/name": componentName, "app.kubernetes.io/part-of": addon.name } }, spec: { ...(componentName === "alloy" ? { serviceAccountName: `${addon.name}-alloy` } : {}), hostNetwork: true, hostPID: componentName === "node-exporter", tolerations: [{ operator: "Exists" }], containers: [container], volumes } },
         },
     })
     const limits = (componentName: string, cpu: string, memory: string): Record<string, unknown> => {
@@ -165,6 +203,12 @@ export const agentManifests = (addon: Addon, namespace: string, images: Provider
         )
     }
     if (names.includes("alloy")) {
+        // Alloy reads the pods of its node to scrape the annotated ones: a service account allowed to list and watch pods, nothing more.
+        docs.push(
+            { apiVersion: "v1", kind: "ServiceAccount", metadata: { name: `${addon.name}-alloy`, namespace } },
+            { apiVersion: "rbac.authorization.k8s.io/v1", kind: "ClusterRole", metadata: { name: `${addon.name}-alloy-pods` }, rules: [{ apiGroups: [""], resources: ["pods"], verbs: ["get", "list", "watch"] }] },
+            { apiVersion: "rbac.authorization.k8s.io/v1", kind: "ClusterRoleBinding", metadata: { name: `${addon.name}-alloy-pods` }, roleRef: { apiGroup: "rbac.authorization.k8s.io", kind: "ClusterRole", name: `${addon.name}-alloy-pods` }, subjects: [{ kind: "ServiceAccount", name: `${addon.name}-alloy`, namespace }] },
+        )
         docs.push({ apiVersion: "v1", kind: "ConfigMap", metadata: { name: `${addon.name}-alloy`, namespace }, data: { "config.alloy": config } })
         docs.push(
             daemonSet(
@@ -174,6 +218,7 @@ export const agentManifests = (addon: Addon, namespace: string, images: Provider
                     image: images.alloy,
                     args: ["run", "/etc/alloy/config.alloy", "--storage.path=/var/lib/alloy", "--server.http.listen-addr=127.0.0.1:12345"],
                     resources: limits("alloy", "500m", "512Mi"),
+                    env: [{ name: "NODE_NAME", valueFrom: { fieldRef: { fieldPath: "spec.nodeName" } } }],
                     volumeMounts: [
                         { name: "config", mountPath: "/etc/alloy" },
                         { name: "ship", mountPath: "/etc/ship", readOnly: true },

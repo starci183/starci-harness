@@ -257,7 +257,7 @@ const registrySteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
 export const registryAddon: AddonProvider = {
     kind: "registry",
     plan: (addon, context) => {
-        const subject = `addon ${addon.name} (registry ${addon.image ?? ""} on ${addon.on})`
+        const subject = `addon ${addon.name} (registry ${addon.image ?? addon.entry?.id ?? "zot"} on ${addon.on})`
         const stack = registryStack(addon, context)
         const service = context.observed.services.find((entry) => entry.name === `${addon.name}_zot`)
         if (service !== undefined) {

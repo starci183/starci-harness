@@ -67,3 +67,79 @@ groups:
         annotations:
           summary: "{{ $labels.service }} answers {{ $value | humanizePercentage }} 5xx through the edge"
           threshold: "2% 5xx for 5m"
+  # The host catalog's rule pack (ops/host-config): what a job pushes to the pushgateway when it ends (the backup, the host plan's drift, a build),
+  # the registry's disk, a license, the k3s pods of the ops cluster and its security reports. A rule whose metric nothing pushes stays silent.
+  - name: deployments
+    rules:
+      # The last successful backup of a host is over 26 hours old (restic pushes starci_backup_last_success_timestamp_seconds; velero its own).
+      - alert: BackupLate
+        expr: (time() - max by (instance) (starci_backup_last_success_timestamp_seconds) > 26 * 3600) or (time() - max by (schedule) (velero_backup_last_successful_timestamp) > 26 * 3600)
+        for: 15m
+        labels: {severity: critical}
+        annotations:
+          summary: "the last backup of {{ $labels.instance }}{{ $labels.schedule }} succeeded {{ $value | humanizeDuration }} ago"
+          threshold: "26h since the last success"
+      # The scheduled `starci host plan` of a host found changes it did not make (it pushes starci_host_drift_changes).
+      - alert: HostDrift
+        expr: max by (instance) (starci_host_drift_changes) > 0
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.instance }} differs from its host file in {{ $value }} change(s): run starci host plan"
+          threshold: "any change for 30m"
+      # A self-hosted runner of the build platform is offline (pushed by the runner check as starci_runner_online).
+      - alert: RunnerDown
+        expr: min by (instance, runner) (starci_runner_online) == 0
+        for: 10m
+        labels: {severity: critical}
+        annotations:
+          summary: "runner {{ $labels.runner }} of {{ $labels.instance }} is offline"
+          threshold: "offline for 10m"
+      # Builds fail more than they pass over the last 6 hours (pushed per build as starci_build_result_total{result}).
+      - alert: BuildFailures
+        expr: sum by (instance) (increase(starci_build_result_total{result="failure"}[6h])) > 3 and sum by (instance) (increase(starci_build_result_total{result="failure"}[6h])) > sum by (instance) (increase(starci_build_result_total{result="success"}[6h]))
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.instance }}: {{ $value }} failed builds in 6h, more than passed"
+          threshold: "over 3 failures and more failures than successes in 6h"
+      # The registry's disk is over 85% full (node-exporter of the host the registry's data folder lives on).
+      - alert: RegistryFull
+        expr: (1 - node_filesystem_avail_bytes{mountpoint=~"/srv.*|/var/lib/registry.*|/data.*"} / node_filesystem_size_bytes) > 0.85
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.mountpoint }} of {{ $labels.instance }} is {{ $value | humanizePercentage }} full"
+          threshold: "85% for 15m"
+      # A license expires within 14 days (pushed as starci_license_expiry_timestamp_seconds{product}).
+      - alert: LicenseExpiresSoon
+        expr: min by (product) (starci_license_expiry_timestamp_seconds) - time() < 14 * 86400
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "the {{ $labels.product }} license expires in {{ $value | humanizeDuration }}"
+          threshold: "14 days"
+      # A pod of a k3s cluster restarted more than 3 times in 30 minutes (kube-state-metrics).
+      - alert: PodRestarting
+        expr: increase(kube_pod_container_status_restarts_total[30m]) > 3
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }} restarted {{ $value }} times in 30m"
+          threshold: "over 3 restarts in 30m"
+      # Falco saw a critical runtime event (falco's own metrics).
+      - alert: FalcoCriticalEvent
+        expr: increase(falcosecurity_falco_rules_matches_total{priority=~"0|1|2|Emergency|Alert|Critical"}[10m]) > 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "falco rule {{ $labels.rule_name }} fired {{ $value }} time(s) on {{ $labels.instance }}"
+          threshold: "any critical event"
+      # Trivy found critical vulnerabilities in a workload of the ops cluster.
+      - alert: TrivyCriticalVulnerabilities
+        expr: sum by (namespace, resource_name) (trivy_image_vulnerabilities{severity="Critical"}) > 0
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.resource_name }} has {{ $value }} critical vulnerabilities"
+          threshold: "any critical for 1h"

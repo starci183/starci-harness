@@ -136,6 +136,8 @@ components:
       healthcheck: {test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"], interval: 30s, timeout: 5s, retries: 3, start_period: 60s}
     scrape:
       - {job_name: grafana, dns_sd_configs: [{names: ["tasks.{{stack}}_grafana"], type: A, port: 3000}]}
+    # The host catalog's board (ops/host-config): backups, drift, runners, builds, catalog stacks against their limits, k3s restarts.
+    dashboards: [grafana/dashboards/deployments.json]
   node-exporter:
     default: true
     purpose: "the host metrics (CPU, memory, disk, network, load) of every node"
