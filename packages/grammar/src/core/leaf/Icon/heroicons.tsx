@@ -39,6 +39,7 @@ export const HeroCheck = heroicon(["m4.5 12.75 6 6 9-13.5"])
 export const HeroArrowUp = heroicon(["M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18"])
 export const HeroArrowDown = heroicon(["M19.5 13.5 12 21m0 0-7.5-7.5M12 21V3"])
 export const HeroMinus = heroicon(["M5 12h14"])
+export const HeroXMark = heroicon(["M6 18 18 6M6 6l12 12"])
 
 /*
  * The outcome marks of a toast (`Toast`): Heroicons 24 outline `information-circle` (informative, neutral, unavailable) and `exclamation-triangle`

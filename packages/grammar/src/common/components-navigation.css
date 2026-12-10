@@ -552,6 +552,26 @@
         white-space: nowrap;
     }
 
+    /*
+     * THE BAR'S ICON ACTIONS ARE GHOSTS (0.64.64, owner 2026-12-10: "nút đổi ngôn ngữ là icon button ghost 40px, không vòng viền"; the rule
+     * "icon actions are ghost icon buttons, never bordered circles"). An IconButton in a header bar (the TopBar's actions and custom buttons,
+     * an EntryFrame's tools) wears no ring whatever look it was given, unless it is the bar's one primary: no border, no ground at rest, the
+     * neutral soft ground on hover and press, the glyph in the foreground, the 40 box and the keyboard ring kept. An app writes no variant for it.
+     */
+    :is(.starci-core-top-bar-actions, .starci-core-top-bar-custom, .starci-core-entry-tools, .starci-core-entry-bar-tools) .starci-core-icon-button[data-variant="border"] {
+        --button-bg: transparent;
+        --button-bg-hover: var(--default);
+        --button-bg-pressed: var(--default);
+        border-color: transparent !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: var(--foreground);
+    }
+
+    :is(.starci-core-top-bar-actions, .starci-core-top-bar-custom, .starci-core-entry-tools, .starci-core-entry-bar-tools) .starci-core-icon-button[data-variant="border"]:is(:hover, [data-hovered="true"], :active, [data-pressed="true"], [aria-expanded="true"]):not(:disabled, [data-disabled="true"]) {
+        background: var(--default) !important;
+    }
+
     .starci-core-top-bar-actions {
         display: flex;
         flex: 0 0 auto;
@@ -2582,9 +2602,17 @@
     }
 
     /* ---------- Timeline ---------- */
+    /*
+     * THE STEP PROGRESS (0.64.64, owner 2026-12-10, the approved step design): one round 20 tile per step in a 20 column, the title (label.item,
+     * 14 / 20 / 500) on the tile's centre line and one muted meta line under it (caption). A 2px connector runs from under one tile to the next:
+     * the success tone under a done step, the separator under any other. It holds at a 360 phone: the copy column shrinks and wraps, nothing
+     * reaches past the list.
+     */
     .starci-core-timeline {
+        --starci-core-timeline-tile: var(--grammar-tile-item-size);
         display: flex;
         min-width: 0;
+        max-width: 100%;
         flex-direction: column;
         margin: 0;
         padding: 0;
@@ -2595,48 +2623,100 @@
         position: relative;
         display: grid;
         min-width: 0;
-        grid-template-columns: 2.5rem minmax(0, 1fr);
-        gap: var(--grammar-row-gap);
-        padding-block-end: var(--grammar-row-gap);
+        grid-template-columns: var(--starci-core-timeline-tile) minmax(0, 1fr);
+        column-gap: var(--grammar-row-gap);
+        padding-block-end: var(--grammar-section-gap);
     }
 
-    /* The connector runs from under one 40px tile to the next, through the tile column's centre. */
+    .starci-core-timeline-item:last-child { padding-block-end: 0; }
+
     .starci-core-timeline-item:not(:last-child)::before {
         position: absolute;
-        top: 2.5rem;
-        bottom: 0;
-        inset-inline-start: calc(1.25rem - 1px);
+        top: calc(var(--starci-core-timeline-tile) + var(--grammar-identity-gap));
+        bottom: var(--grammar-identity-gap);
+        inset-inline-start: calc(var(--starci-core-timeline-tile) / 2 - 1px);
         width: 2px;
+        border-radius: var(--grammar-radius-pill);
         background: var(--separator);
         content: "";
     }
 
-    /*
-     * The marker is the round 40px status tile (0.55.0, the status-mark rule, case 1): the STATUS glyph on the state's soft plate, on every entry.
-     * It replaces the 0.48.0 dot rule (past dots neutral, colour only on the current one): the plate tone is the state, the title the subject.
-     */
+    .starci-core-timeline-item[data-grammar-mark-state="done"]:not(:last-child)::before { background: var(--success); }
+
+    /* The tile sits on the title's centre line: the 20 line of the label.item role. */
     .starci-core-timeline-marker {
         display: inline-flex;
-        width: 2.5rem;
-        height: 2.5rem;
+        inline-size: var(--starci-core-timeline-tile);
+        block-size: var(--grammar-type-label-item-line);
         align-items: center;
         justify-content: center;
-        border-radius: var(--grammar-radius-pill);
-        background: var(--surface);
     }
 
-    /* The copy's first line sits on the tile's centre: the 24px title line, 8px down in the 40px column. */
-    .starci-core-timeline-copy { padding-block-start: var(--grammar-inline-gap); }
+    /* Done and error: the soft plate and its small glyph (the IconTile item rule paints the plate in the tone's soft pair). */
+    .starci-core-timeline-marker > .starci-core-icon-tile .starci-core-status-glyph {
+        inline-size: var(--grammar-icon-item);
+        block-size: var(--grammar-icon-item);
+    }
+
+    .starci-core-timeline-marker > .starci-core-icon-tile .starci-core-status-glyph path { stroke-width: 2.5; }
+
+    .starci-core-timeline-dot {
+        display: block;
+        inline-size: 0.375rem;
+        block-size: 0.375rem;
+        border-radius: var(--grammar-radius-pill);
+        background: var(--border);
+    }
+
+    /* Waiting, skipped, not run: the grey dot alone, no plate and no ring. */
+    .starci-core-timeline-marker > .starci-core-icon-tile[data-size="item"]:is([data-grammar-mark-state="waiting"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="notRun"]) {
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    /* Running: the amber dot in the centre, a thin amber arc turning round it on a faint amber track; under reduced motion the arc stands still. */
+    .starci-core-timeline-marker > .starci-core-icon-tile[data-size="item"][data-grammar-mark-state="running"] {
+        position: relative;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        animation: none !important;
+    }
+
+    .starci-core-timeline-marker > .starci-core-icon-tile[data-size="item"][data-grammar-mark-state="running"]::before {
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        border: var(--grammar-ring-width) solid var(--warning-soft);
+        border-block-start-color: var(--warning);
+        border-radius: var(--grammar-radius-pill);
+        content: "";
+        animation: starci-core-spin var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
+    }
+
+    .starci-core-timeline-marker > .starci-core-icon-tile[data-size="item"][data-grammar-mark-state="running"] .starci-core-timeline-dot {
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        background: var(--warning);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .starci-core-timeline-marker > .starci-core-icon-tile[data-size="item"][data-grammar-mark-state="running"]::before { animation: none; }
+    }
+
+    @media (forced-colors: active) {
+        .starci-core-timeline-dot { background: CanvasText; }
+        .starci-core-timeline-item:not(:last-child)::before { background: CanvasText; }
+    }
 
     /*
-     * Attention entry: the whole row takes a tone background (the marker alone is too small to catch the eye). The
-     * row grows 0.5rem each side and gives the same back as negative margin, so the markers and the copy keep their
-     * column; the connector moves with the padding and reaches the next entry.
+     * Attention entry: the whole row takes a tone background (the marker alone is too small to catch the eye). The row grows 0.5rem each side
+     * and gives the same back as negative margin, so the markers and the copy keep their column; the connector moves with the padding.
      */
     .starci-core-timeline-item[data-grammar-attention="true"] {
         --starci-core-timeline-attention-tone: var(--warning);
         margin-inline: -0.5rem;
-        margin-block-end: 0.5rem;
+        margin-block-end: var(--grammar-inline-gap);
         padding: 0.5rem;
         border-radius: var(--grammar-radius-md);
         background: color-mix(in oklab, var(--starci-core-timeline-attention-tone) 14%, transparent);
@@ -2647,17 +2727,13 @@
     .starci-core-timeline-item[data-grammar-attention="true"][data-grammar-timeline-state="informative"] { --starci-core-timeline-attention-tone: var(--informative, var(--accent)); }
 
     .starci-core-timeline-item[data-grammar-attention="true"]:not(:last-child)::before {
-        top: 3rem;
-        bottom: -0.5rem;
-        inset-inline-start: calc(1.75rem - 1px);
+        top: calc(0.5rem + var(--starci-core-timeline-tile) + var(--grammar-identity-gap));
+        bottom: calc(var(--grammar-identity-gap) - 0.5rem - var(--grammar-inline-gap));
+        inset-inline-start: calc(0.5rem + var(--starci-core-timeline-tile) / 2 - 1px);
     }
 
-    .starci-core-timeline-item[data-grammar-attention="true"] .starci-core-timeline-marker {
-        background: transparent;
-    }
-
-    /* Loading timeline (knowledge STATE-8): static mark and connector tint, three Skeleton lines of the entry's rhythm. */
-    .starci-core-timeline-skeleton-marker > .starci-core-skeleton { inline-size: 2.5rem; block-size: 2.5rem; }
+    /* Loading timeline (knowledge STATE-8): a static 20 circle and a connector tint, the title and meta lines as Skeleton text. */
+    .starci-core-timeline-skeleton-marker > .starci-core-skeleton { inline-size: var(--starci-core-timeline-tile); block-size: var(--starci-core-timeline-tile); }
     .starci-core-timeline[data-loading="true"] .starci-core-timeline-item:not(:last-child)::before { background: color-mix(in srgb, var(--foreground) 9%, transparent); }
     .starci-core-timeline-item[data-grammar-skeleton="true"] .starci-core-timeline-title > .starci-core-skeleton-group { inline-size: 50%; }
     .starci-core-timeline-item[data-grammar-skeleton="true"] .starci-core-timeline-time > .starci-core-skeleton-group { inline-size: 25%; }
@@ -2672,19 +2748,41 @@
         gap: var(--grammar-identity-gap);
     }
 
-    /* The list title scale (the ListBox and panel row label, text-sm), not whatever size the page body inherits. */
     .starci-core-timeline-title {
         margin: 0;
         overflow-wrap: anywhere;
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-semibold);
-        line-height: var(--grammar-leading-md);
+        font-size: var(--grammar-type-label-item-size);
+        font-weight: var(--grammar-type-label-item-weight);
+        line-height: var(--grammar-type-label-item-line);
+    }
+
+    /* A step not reached yet: the title in the muted ink at the regular weight. */
+    .starci-core-timeline-item:is([data-grammar-mark-state="waiting"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="notRun"]) .starci-core-timeline-title {
+        color: var(--muted);
+        font-weight: var(--grammar-weight-regular);
+    }
+
+    /* The one meta line: time, then the detail, apart by the inline gap and a middle dot drawn by the sheet; it wraps on a phone. */
+    .starci-core-timeline-meta {
+        display: flex;
+        min-width: 0;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: var(--grammar-type-caption-size);
+        line-height: var(--grammar-type-caption-line);
+        overflow-wrap: anywhere;
+    }
+
+    .starci-core-timeline-meta > .starci-core-timeline-time + .starci-core-timeline-description::before {
+        margin-inline: var(--grammar-identity-gap);
+        content: "\00B7";
     }
 
     .starci-core-timeline-time,
     .starci-core-timeline-description {
+        min-width: 0;
         color: var(--muted);
-        font-size: var(--grammar-text-sm);
+        font-size: var(--grammar-type-caption-size);
     }
 
     /* ---------- Calendar ---------- */

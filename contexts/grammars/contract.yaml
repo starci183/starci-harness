@@ -1531,8 +1531,8 @@ mustKeep:
       owner: ui/presentation.md
     - id: DNA-COMMON-TIMELINE-STATUS-TILE
       role: list
-      law: "Every timeline entry's marker is the round 40px status tile: the bare status glyph (check, x, the small ring, spinning while running; the inline status takes circle-check, circle-x and the plain circle) on the state's soft plate, the title naming the step."
-      measure: { kind: box, select: '.starci-core-timeline-item:not([data-grammar-skeleton="true"]) .starci-core-timeline-marker > .starci-core-icon-tile', checks: [{ metric: width, op: "=", value: 40px }, { metric: height, op: "=", value: 40px }] }
+      law: "Every timeline entry's marker is ONE round 20 tile, never a ring inside a tile (owner 2026-12-10, the step-progress design): done a small check on the success soft plate, error a small x on the danger soft plate, running a small warning dot with a thin warning arc turning round it, waiting, skipped and not run a small grey dot with no plate and no ring; the 2px connector is the success tone under a done step and the separator under any other; the title names the step and one muted meta line follows it."
+      measure: { kind: box, select: '.starci-core-timeline-item:not([data-grammar-skeleton="true"]) .starci-core-timeline-marker > .starci-core-icon-tile', checks: [{ metric: width, op: "=", value: 20px }, { metric: height, op: "=", value: 20px }] }
       owner: ui/components/list-table.md
     - id: DNA-COMMON-LABEL-16
       role: list
@@ -1546,8 +1546,8 @@ mustKeep:
       owner: ui/presentation.md
     - id: DNA-COMMON-TYPE-FIELD-LABEL
       role: list
-      law: "A field label and a table column header are the label.field role, 13 / 18 / 500 muted; a field's description is the caption role, 12 / 16 / 400 muted."
-      measure: { kind: style, select: ':is(.starci-core-field-label, .starci-core-data-table .starci-core-data-table-column)', checks: [{ metric: font-size, op: "=", value: { token: --grammar-type-label-field-size } }, { metric: font-weight, op: "=", value: 500 }, { metric: color, op: "=", value: { token: --muted } }] }
+      law: "A field label is plain text, the body size 14 / 400 in the foreground (owner 2026-12-10); a table column header is the label.field role, 13 / 18 / 500 muted; a field's description is the caption role, 12 / 16 / 400 muted."
+      measure: { kind: style, select: '.starci-core-field-label', checks: [{ metric: font-size, op: "=", value: { token: --grammar-type-body-size } }, { metric: font-weight, op: "=", value: 400 }, { metric: color, op: "=", value: { token: --foreground } }] }
       owner: ui/presentation.md
     # The three type laws of nesting (owner 2026-11-28). The measures below hold a Section's lines against its title and every
     # section-level heading to one type; a card, an Accordion item, a Disclosure, the weight and sibling lines across blocks are
