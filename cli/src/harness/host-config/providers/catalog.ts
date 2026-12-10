@@ -131,6 +131,9 @@ export const backupBinds = (config: HostConfig): string[] =>
         return binds
     })
 
+/** A value written literally into a stack file: `$` doubled, so the deploy's interpolation leaves it alone. */
+const literal = (value: string): string => value.replaceAll("$", "$$$$")
+
 const secretVariable = (name: string): string => `SECRET_${name.toUpperCase().replaceAll(/[^A-Z0-9]/g, "_")}`
 
 /** The secrets a service set reads, with the rendering a template needs. */
@@ -177,9 +180,10 @@ export const catalogStack = (config: HostConfig, addon: Addon, images: Readonly<
         if (scrape !== undefined && scrape.service === serviceName && monitor !== undefined) Object.assign(labels, { "starci.monitor.scrape": "true", "starci.monitor.port": String(scrape.port), "starci.monitor.path": scrape.path, "starci.monitor.stack": addon.name })
         out[serviceName] = {
             image: images[entryService.image.pin] ?? `${entryService.image.image}:UNPINNED`,
-            ...(entryService.entrypoint === undefined ? {} : { entrypoint: entryService.entrypoint.map((part) => fill(part, config, addon)) }),
-            ...(entryService.command === undefined ? {} : { command: entryService.command.map((part) => fill(part, config, addon)) }),
-            ...(entryService.environment === undefined ? {} : { environment: Object.fromEntries(Object.entries(entryService.environment).map(([key, value]) => [key, fill(value, config, addon)])) }),
+            // A literal $ of the entry (a shell's $(cat ...)) is $$ in a stack file: docker stack deploy interpolates the rest.
+            ...(entryService.entrypoint === undefined ? {} : { entrypoint: entryService.entrypoint.map((part) => literal(fill(part, config, addon))) }),
+            ...(entryService.command === undefined ? {} : { command: entryService.command.map((part) => literal(fill(part, config, addon))) }),
+            ...(entryService.environment === undefined ? {} : { environment: Object.fromEntries(Object.entries(entryService.environment).map(([key, value]) => [key, literal(fill(value, config, addon))])) }),
             ...(entryService.user === undefined ? {} : { user: entryService.user }),
             ...(entryService.capAdd === undefined ? {} : { cap_add: entryService.capAdd }),
             ...(mounts.length === 0 ? {} : { volumes: mounts }),
@@ -515,6 +519,8 @@ export const catalogAddon: AddonProvider = {
             const chart = helmChart(config, addon)
             const have = seen.charts.find((entry) => entry.name === addon.name)
             if (have !== undefined && have.render === chart.render && workloads.length > 0 && ready.length === workloads.length) return unchanged(subject, ...detail, `chart ${have.version} at render ${chart.render}, ${String(ready.length)}/${String(workloads.length)} workloads ready`)
+            const untilOwner = entryValue.health.untilOwner
+            if (untilOwner !== undefined && have?.render === chart.render && workloads.length > 0) return unchanged(subject, ...detail, `chart ${have.version} at render ${chart.render}, ${String(ready.length)}/${String(workloads.length)} workloads ready: not ready until the owner's ${untilOwner}`)
             return withSeals({ subject, action: have === undefined ? "create" : "update", detail: [...detail, have === undefined ? `no HelmChart ${addon.name}: install it at render ${chart.render}` : have.render === chart.render ? `${String(ready.length)}/${String(workloads.length)} workloads ready: re-apply` : `chart ${have.version} render ${have.render} -> ${install.version} render ${chart.render}`], steps: [step] })
         }
         if (workloads.length > 0 && ready.length === workloads.length) return unchanged(subject, ...detail, `${String(ready.length)}/${String(workloads.length)} workloads ready in ${namespace} (the manifests' version is not read back)`)

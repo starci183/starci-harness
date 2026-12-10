@@ -83,11 +83,13 @@ entries:
       services:
         pgbackrest:
           image: {image: woblerr/pgbackrest, pin: host-pgbackrest}
-          command: ["pgbackrest", "server"]
-          environment: {BACKREST_USER: pgbackrest, BACKREST_GROUP: pgbackrest, BACKREST_TLS_SERVER: enable}
+          # The TLS repository server needs certificates and a postgres that archives to it; until then the container holds the binary and
+          # the repository volume, waiting (its `pgbackrest` is run with docker exec).
+          entrypoint: ["sleep", "infinity"]
+          environment: {BACKREST_USER: pgbackrest, BACKREST_GROUP: pgbackrest}
           volumes: ["repo:/var/lib/pgbackrest"]
           limits: {cpus: 0.5, memory: 256m}
-    health: {note: "pgbackrest 1/1 (its TLS server)"}
+    health: {note: "pgbackrest 1/1 (waiting: no TLS server yet)"}
     backup: ["volume:repo"]
     monitor: {dashboard: deployments, alerts: [BackupLate]}
-    idle: "the repository server waits; WAL archiving needs pgbackrest inside the postgres image (archive_command), which the shared postgres does not carry yet"
+    idle: "a waiting container with the binary and the repository volume, no server and no backup; WAL archiving needs pgbackrest inside the postgres image (archive_command), which the shared postgres does not carry yet"
