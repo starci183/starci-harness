@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.227 - 2026-12-11
+
+- Fixed (h-edge-dollar): the Traefik edge stack file writes a literal `$` of a router rule (a HostRegexp anchor) as `$$`, since `docker stack deploy` interpolates the file.
+
 ## 1.1.0-alpha.226 - 2026-12-10
 
 - Changed: the CLI requires @starci/hfs@6.17.38, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).

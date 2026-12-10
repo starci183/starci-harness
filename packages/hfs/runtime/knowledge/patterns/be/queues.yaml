@@ -81,7 +81,7 @@ rules:
     hfsRules: [R90, R335]
     requirement: |-
       A recurring task is a job scheduler (`upsertJobScheduler`) that the queue module declares in its `schedulers` list and
-      `platform/queue` registers at boot, or, in a lite app, a tick of `platform/jobs` (BE-JOBS-6, R335): `JOB_TICKS` of
+      `platform/queue` registers at boot, or, in an app, a tick of `platform/jobs` (BE-JOBS-6, R335): `JOB_TICKS` of
       `job-ticks.contracts.ts` lists it as data and `JobTickService` fires it on every replica, where each firing takes
       `advisoryXactLock(tx, "tick:<name>")`, claims the tick's UTC minute through `job_tick_claim` and only then writes one row of
       the tick's queue into the queue outbox, which the relay hands to BullMQ. Its job is processed by the same
@@ -95,7 +95,7 @@ rules:
         when: Expire unpaid orders every five minutes
         write: 'order-expiry.queue.ts declares scheduler { every: 5 minutes } for the expire-orders job; the processor dispatches ExpireOrdersCommand.'
       - id: case-2
-        when: A lite app sends booking reminders every fifteen minutes
+        when: An app sends booking reminders every fifteen minutes
         write: "platform/jobs declares a booking_reminder tick every fifteen minutes (BE-JOBS-6): each firing claims its slot and writes one booking_reminder row through the queue outbox; the send-reminder processor is the queue's."
     verification:
       automated:
@@ -252,13 +252,13 @@ adapter:
     Under lite the queue pattern is full's, adapter included: producers write the outbox in the caller's transaction, the relay
     adds each committed row to BullMQ with the outbox id as the job id, BullMQ workers run the processors with the queue policy's
     attempts and exponential backoff, and a job that exhausts its ladder, or fails in a way a retry cannot fix, is a dead letter parked by platform/jobs as failed_awaiting_fix and handed back by a new build, the bounded sweep or a person (BE-JOBS-7). The
-    queue needs Redis: a lite app that declares queue or fenced-job declares `backing: [redis]` in hfs.json sides.be, and its
+    queue needs Redis: an app that declares queue or fenced-job declares `backing: [redis]` in hfs.json sides.be, and its
     stack runs one Redis with AOF persistence (appendonly yes, appendfsync everysec) on a named volume. One difference from
     full's adapter: the relay marks an outbox row sent only after the transport's persist step confirms Redis wrote the job to
     its append-only file (WAITAOF) and still holds it, so a job Redis loses inside the at most one second fsync window leaves
-    its row waiting and is added again; that is why a lite queue does not lose a job. Without a declared Redis there is no queue
+    its row waiting and is added again; that is why a queue does not lose a job. Without a declared Redis there is no queue
     pattern: the work is a direct call inside the request, or a declared replicated-job running a cli command. pgmq
-    is the event bus, not a queue transport. `starci app add queue|job` writes this adapter in a lite app, with the outbox and job
+    is the event bus, not a queue transport. `starci app add queue|job` writes this adapter in an app, with the outbox and job
     tables as one db migration, the Redis declaration and the persisted Redis of every docker-swarm environment.
   ports:
     - {port: QueueOutbox (platform/queue), adapter: "the outbox row written through the caller's tx by queue_write, and the relay's queue_waiting and queue_mark_sent, functions of the queue migration in db/migrations called through callDbFunction of platform/database (R334)"}

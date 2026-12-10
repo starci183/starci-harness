@@ -59,7 +59,6 @@ export interface Flags {
   since?: string;
   timeout?: string;
   retry?: string;
-  app?: string;
   'ssh-cmd'?: string;
   'target-binding'?: string;
   'db-url-env'?: string;
@@ -87,7 +86,7 @@ export type Action = (typeof ACTIONS)[number];
 export const isAction = (value: unknown): value is Action => (ACTIONS as readonly unknown[]).includes(value);
 
 export const BOOLEAN = new Set(['--execute', '--json', '--swarm-state', '--init-swarm', '--owner-approved', '--fix-live-restore', '--skip-public', '--skip-internal', '--allow-unpinned', '--push', '--urgent', '--first-start', '--redeploy', '--data-acknowledged', '--print-authorized-keys', '--print-gate', '--adopt', '--verify', '--renamed-from']);
-export const VALUE = new Set(['--env', '--image', '--sha', '--previous', '--out', '--release', '--since', '--timeout', '--retry', '--keep', '--app', '--ssh-cmd', '--extra-compose', '--project', '--target-binding', '--db-url-env', '--backup-out', '--db-service', '--reason', '--remote', '--ci-run', '--public-key', '--from', '--to', '--old-image', '--builder-host']);
+export const VALUE = new Set(['--env', '--image', '--sha', '--previous', '--out', '--release', '--since', '--timeout', '--retry', '--keep', '--ssh-cmd', '--extra-compose', '--project', '--target-binding', '--db-url-env', '--backup-out', '--db-service', '--reason', '--remote', '--ci-run', '--public-key', '--from', '--to', '--old-image', '--builder-host']);
 export const REPEAT = new Set(['--image', '--keep', '--extra-compose', '--project']);
 /** `--ssh-cmd` replaces the configured alias for an action whose module (or the Docker transport) reaches the manager over SSH. */
 const SSH: string[] = ['--ssh-cmd'];
@@ -100,7 +99,7 @@ export const FLAGS: Readonly<Record<Action, string[]>> = Object.freeze({
   prepare: ['--execute', '--init-swarm', '--owner-approved', '--fix-live-restore', ...SSH],
   connect: ['--execute'],
   disconnect: ['--execute'],
-  'build-args': ['--app'],
+  'build-args': ['--image'],
   render: ['--image', '--sha', '--previous', '--out', '--allow-unpinned', '--extra-compose'],
   deploy: ['--image', '--sha', '--execute', '--out', '--timeout', '--retry', '--skip-public', '--target-binding', '--urgent', '--reason', '--remote', '--db-url-env', '--backup-out', '--first-start', '--db-service', '--ci-run', '--redeploy', '--adopt', ...SSH],
   converge: ['--since', '--timeout', ...SSH],
@@ -185,7 +184,10 @@ const OPTIONS: Record<Action, (input: OptionInput) => Record<string, unknown>> =
   prepare: ({ flags }) => ({ execute: flags.execute === true, initSwarm: flags['init-swarm'] === true, ownerApproved: flags['owner-approved'] === true, fixLiveRestore: flags['fix-live-restore'] === true }),
   connect: ({ flags }) => ({ execute: flags.execute === true }),
   disconnect: ({ flags }) => ({ execute: flags.execute === true }),
-  'build-args': ({ flags }) => ({ app: flags.app }),
+  'build-args': ({ flags }) => {
+    if ((flags.image ?? []).length !== 1) throw refusal('STACK_USAGE', 'stack build-args takes one --image <name>: the name an image of the deploy block is published under (its image, else its app)');
+    return { image: flags.image?.[0] };
+  },
   render: ({ flags, cwd }) => ({
     images: parseImages(flags.image), sourceSha: flags.sha, previous: flags.previous ?? null,
     out: flags.out ? path.resolve(cwd, flags.out) : null, allowUnpinned: flags['allow-unpinned'] === true,
@@ -220,10 +222,14 @@ const OPTIONS: Record<Action, (input: OptionInput) => Record<string, unknown>> =
   },
 };
 
-/** The actions a k3s environment takes, and the module function that runs each (connect and disconnect are the Swarm ones: the same sealed SSH remote). */
+/**
+ * The actions a k3s environment takes, and the module function that runs each. connect and disconnect are the Swarm ones (the same sealed SSH remote);
+ * build-args is no Swarm verb either: it prints the build values `deploy.images.<service>.buildArgs` declares, which a k3s block reads as a Swarm block does,
+ * so the generated images.yml builds the images of a k3s release environment with them.
+ */
 const K3S_MODULES: Readonly<Partial<Record<Action, [string, string]>>> = Object.freeze({
   render: ['./k3s.mjs', 'renderK3s'], deploy: ['./k3s.mjs', 'deployK3s'], verify: ['./k3s.mjs', 'verifyK3s'], status: ['./k3s.mjs', 'statusK3s'], rollback: ['./k3s.mjs', 'rollbackK3s'],
-  connect: ['./remote.mjs', 'connectCi'], disconnect: ['./remote.mjs', 'disconnectCi'],
+  connect: ['./remote.mjs', 'connectCi'], disconnect: ['./remote.mjs', 'disconnectCi'], 'build-args': ['./build-args.mjs', 'buildArgs'],
 });
 
 const MODULES: Record<Action, [string, string]> = {

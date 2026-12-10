@@ -125,8 +125,16 @@ export interface AppSourceFacts {
   stack: any; quality: any; badges: string; // reason: stack and quality come from the YAML-parsed declaration
 }
 
-/** The condition a slot's `managedWhen` names. Without source facts (a render of the declaration alone, a scaffold) the starter's storage holds. */
-const factHolds = (fact: string, source: AppSourceFacts | undefined): boolean => fact !== 'storage' || source?.storageNeeded === true;
+/**
+ * The condition a slot's `managedWhen` names: `storage` (the project needs its own object store) or `swarm` (some environment of the stack declaration runs
+ * docker-swarm, the one runtime stack-deploy.yml deploys). Without source facts (a render of the declaration alone, a scaffold) the starter's facts hold: its
+ * production is a Swarm environment.
+ */
+const factHolds = (fact: string, source: AppSourceFacts | undefined): boolean => {
+  // A stack the declaration does not decide (no declaration file, a hand-built stub) keeps the starter's Swarm workflow.
+  if (fact === 'swarm') return source?.stack?.swarm !== false;
+  return fact !== 'storage' || source?.storageNeeded === true;
+};
 
 // mode: file = whole file, block = the marked block inside a file the app also writes to, scripts = the `scripts` block of
 // package.json, section = the whole file but the one marked section a database verb owns (db/bootstrap.sql, whose squash section
@@ -576,9 +584,13 @@ function stackDockerfile(app: ResolvedApp, name: string, jobs: readonly string[]
 }
 
 /** The apps images.yml builds; every deploy image must name one of them (an app hfs.json does not declare cannot be built by the managed workflow). */
-function deployableApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage'>> | undefined, stack: { images: readonly { app: string }[]; jobImages?: readonly string[] }): ImageApp[] {
+export function deployableApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage'>> | undefined, stack: { images: readonly { app: string; image?: string }[]; jobImages?: readonly string[] }): ImageApp[] {
   for (const image of stack.images) stackDockerfile(app, image.app, stack.jobImages);
-  return imageApps(app, source, stack.images, stack.jobImages);
+  const apps = imageApps(app, source, stack.images, stack.jobImages);
+  // A variant (`deploy.images.<service>.image`, a name other than its app's) is one more matrix entry: the app's Dockerfile, built with the variant's own values.
+  const variants = stack.images.filter((image) => image.image !== undefined && image.image !== image.app && !apps.some((entry) => entry.name === image.image))
+    .map((image): ImageApp => ({ name: image.image as string, file: stackDockerfile(app, image.app, stack.jobImages) }));
+  return [...apps, ...[...new Map(variants.map((entry) => [entry.name, entry])).values()]];
 }
 
 const IMAGE_TEMPLATE: Readonly<Record<string, string>> = Object.freeze({ api: 'be/image/api', worker: 'be/image/worker', cli: 'be/image/cli', next: 'fe/image/next' });
@@ -965,11 +977,17 @@ const LITE_RETIRED_FILES: Readonly<Record<string, string>> = Object.freeze({
   '.github/workflows/db-deploy.yml': 'the stack deploy migrates the database (a verified backup, the expand migrations before the services, the contract migrations after the accept)',
   ...HARNESS_CHECK_COPIES,
 });
+/** The managed files an app keeps only while a condition holds (a `managedWhen` slot): without it sync retires them, each with the reason the dry run prints. */
+const STACK_DEPLOY_WORKFLOW = '.github/workflows/stack-deploy.yml';
+const SWARM_RETIRED_REASON = 'no environment of .starcistacks/application-stacks.yaml runs docker-swarm, the one runtime stack-deploy.yml deploys (a k3s environment is rolled by starci app stack deploy)';
 /** Why a retired file goes: a retired file's own reason, else the folder's. */
-const retiredReason = (file: string): string => RETIRED_FILES[file] ?? LITE_RETIRED_FILES[file] ?? 'an app generates no Supabase database types';
+const retiredReason = (file: string): string => (file === STACK_DEPLOY_WORKFLOW ? SWARM_RETIRED_REASON : RETIRED_FILES[file] ?? LITE_RETIRED_FILES[file] ?? 'an app generates no Supabase database types');
 
-/** The app-relative retired files, and files of the retired folders of an app, that still exist under `root`; sync --execute deletes them, the dry run reports them. */
-export function retiredFiles(root: string): string[] {
+/**
+ * The app-relative retired files, and files of the retired folders of an app, that still exist under `root`; sync --execute deletes them, the dry run reports them.
+ * `swarm` false (no docker-swarm environment declared) retires stack-deploy.yml too.
+ */
+export function retiredFiles(root: string, { swarm = true }: { swarm?: boolean } = {}): string[] {
   const found: string[] = [];
   const walk = (rel: string): void => {
     const full = path.join(root, rel);
@@ -981,6 +999,7 @@ export function retiredFiles(root: string): string[] {
   for (const file of Object.keys(RETIRED_FILES)) walk(file);
   for (const dir of LITE_RETIRED_DIRS) walk(dir);
   for (const file of Object.keys(LITE_RETIRED_FILES)) walk(file);
+  if (!swarm) walk(STACK_DEPLOY_WORKFLOW);
   return found;
 }
 
@@ -1078,7 +1097,7 @@ export async function runSync(argv: string[], { cwd = process.cwd(), out = (line
     else for (const edit of declared) out(`HFS_SYNC_DRIFT ${edit.path}: ${edit.reason}; run "npx --no-install starci app sync --execute"`);
     const notices: string[] = [];
     const { targets } = await renderRepo(root, { presets, parseYaml, notices });
-    const retired = retiredFiles(root);
+    const retired = retiredFiles(root, { swarm: readDeclaredStack(root, { parseYaml }).swarm !== false });
     if (targets.some(target => target.path === 'README.md')) for (const notice of new Set(notices)) out(notice);
     if (write) {
       const { held, unchecked } = guardWrites(root, guardedWrites(root, targets, retired), loadTs);

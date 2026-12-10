@@ -107,6 +107,47 @@ export function normalizeImageJobs(block: Block, { hasDockerfile, sideApps }: { 
 /** The `images.jobs` block of a parsed declaration, or undefined. */
 export const imageJobsBlock = (declaration: Block): Block => (plain(declaration?.images) ? declaration.images.jobs : undefined);
 
+/** The code of a problem in `images.charts`. */
+export const IMAGE_CHARTS_CODE = 'STACKS_IMAGE_CHART_INVALID';
+/** One chart the release publishes: its folder below the repository root and the OCI repository `helm push` sends it to. */
+export interface ChartPublish { path: string; repository: string }
+
+const CHART_PATH = /^charts\/[a-z0-9][a-z0-9-]*$/u;
+const OCI_REPOSITORY = /^oci:\/\/([a-z0-9][a-z0-9.-]*(?::\d{1,5})?)\/([a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*)$/u;
+const CHART_FIELDS = ['path', 'repository'];
+
+/**
+ * `images.charts`: the Helm charts a release tag run publishes beside the images (images.yml packages each one at the release version, logs in with the
+ * registry's push login and runs `helm push`). Each entry is `{ path, repository }`: `path` a folder `charts/<name>` whose `Chart.yaml` exists (`hasChart`, optional for
+ * a caller that cannot read the tree), `repository` an `oci://` repository on the host of `registry` (ghcr.io when null), so the one login of the images serves the
+ * charts too; with a namespace it lies below `<host>/<namespace>/` (a project's charts sit beside its images).
+ */
+export function normalizeImageCharts(block: Block, { registry, hasChart }: { registry: Pick<ImagesRegistry, 'host' | 'namespace'> | null; hasChart?: (path: string) => boolean }): { charts: ChartPublish[]; problems: StackProblem[] } {
+  if (block === undefined) return { charts: [], problems: [] };
+  const c = collector();
+  const at = 'images.charts';
+  if (!Array.isArray(block)) return { charts: [], problems: [{ at, message: 'must be a list of charts, each { path, repository }', code: IMAGE_CHARTS_CODE } as StackProblem] };
+  const host = registry?.host ?? DEFAULT_REGISTRY_HOST;
+  const charts: ChartPublish[] = [];
+  block.forEach((entry: Block, index: number) => {
+    const where = `${at}[${index}]`;
+    if (!closedFields(c, where, entry, CHART_FIELDS, 'images.charts[]')) return;
+    const pathOk = patternField(c, `${where}.path`, entry.path, CHART_PATH);
+    const repositoryOk = patternField(c, `${where}.repository`, entry.repository, OCI_REPOSITORY);
+    if (pathOk && charts.some((chart) => chart.path === entry.path)) { c.problem(`${where}.path`, `${entry.path} is listed twice`); return; }
+    if (pathOk && hasChart !== undefined && !hasChart(entry.path)) { c.problem(`${where}.path`, `${entry.path}/Chart.yaml does not exist`); return; }
+    if (!repositoryOk) return;
+    const [, repoHost, repoPath] = OCI_REPOSITORY.exec(entry.repository) as RegExpExecArray;
+    if (repoHost !== host) { c.problem(`${where}.repository`, `must be on ${host}, the registry the images push to (images.registry), so one login publishes both`); return; }
+    if (registry?.namespace && !`${repoPath}/`.startsWith(`${registry.namespace}/`)) { c.problem(`${where}.repository`, `must lie below oci://${host}/${registry.namespace}/, beside the project's images`); return; }
+    if (pathOk) charts.push({ path: entry.path, repository: entry.repository });
+  });
+  return { charts: c.problems.length === 0 ? charts : [], problems: c.problems.map((problem) => ({ ...problem, code: IMAGE_CHARTS_CODE })) };
+}
+
+/** The `images.charts` block of a parsed declaration, or undefined. */
+export const imageChartsBlock = (declaration: Block): Block => (plain(declaration?.images) ? declaration.images.charts : undefined);
+
 /** What names an image: the registry the app declares (or null: ghcr.io), the GitHub owner of origin, the project and the app. */
 export interface ImageName { registry: Pick<ImagesRegistry, 'host' | 'namespace'> | null; owner: string; project: string; app: string }
 

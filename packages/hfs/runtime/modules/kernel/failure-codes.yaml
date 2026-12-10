@@ -5370,6 +5370,16 @@ STACKS_IMAGE_JOB_INVALID:
   nextStep_vi: "Tạo .starcistacks/images/<tên>/Dockerfile (mọi FROM ghim digest) hoặc bỏ tên khỏi images.jobs; db và storage do harness quản lý, không khai ở đây."
   owner: op-retry
 
+STACKS_IMAGE_CHART_INVALID:
+  title: "The images.charts list of application-stacks.yaml is not coherent"
+  title_vi: "Danh sách images.charts trong application-stacks.yaml không nhất quán"
+  meaning_vi: "images.charts (các Helm chart mà lần chạy của tag phát hành đóng gói và đẩy lên registry) không phải danh sách {path, repository}, có trường lạ, trùng path, path không có Chart.yaml, hoặc repository không phải oci:// trên đúng host và namespace của images.registry."
+  causes_vi:
+    - "Vi phạm R294: images.charts được kiểm bằng đúng normalizeImageCharts mà starci app sync dùng để dựng job chart trong images.yml."
+    - "Repository trỏ sang registry khác: images.yml chỉ đăng nhập registry của images.registry nên helm push sẽ bị từ chối."
+  nextStep_vi: "Sửa mục thành {path: charts/<tên>, repository: oci://<host>/<namespace>/<đường dẫn>} với charts/<tên>/Chart.yaml có thật, hoặc bỏ mục khỏi images.charts."
+  owner: op-retry
+
 STACKS_IMAGES_REGISTRY_INVALID:
   title: "The images.registry block of application-stacks.yaml is not coherent"
   title_vi: "Khối images.registry trong application-stacks.yaml không nhất quán"
@@ -5401,14 +5411,14 @@ STACKS_INGRESS_INVALID:
   owner: op-retry
   kind: check-finding
 
-STACKS_LITE_SELFHOSTED_DB:
-  title: "A lite deployment runs PostgreSQL, MongoDB, Qdrant or undeclared Redis"
-  title_vi: "Triển khai lite chạy PostgreSQL, MongoDB, Qdrant hoặc Redis chưa khai báo"
-  meaning_vi: "Tập component hoặc mô hình triển khai của lite chứa image PostgreSQL, MongoDB hoặc Qdrant, dù có khai báo, hoặc chứa Redis chưa khai trong sides.be.backing. Lite dùng Supabase được quản lý và pgvector cho vector; full giữ Qdrant khi được khai báo."
+STACKS_BACKING_UNDECLARED_STORE:
+  title: "A deployment runs a second database or a backing service hfs.json does not declare"
+  title_vi: "Triển khai chạy cơ sở dữ liệu thứ hai hoặc dịch vụ nền hfs.json chưa khai báo"
+  meaning_vi: "Tập component hoặc mô hình triển khai chứa image PostgreSQL hoặc MongoDB ngoài dịch vụ db của chính ứng dụng (image do .starcistacks/images/db/Dockerfile dựng), hoặc chứa Redis hay Qdrant chưa khai trong sides.be.backing. Ứng dụng chỉ chạy PostgreSQL của riêng nó, dùng pgvector cho vector, và Redis hoặc Qdrant khi đã khai báo."
   causes_vi:
-    - "Vi phạm R276: topology lite thêm máy chủ dữ liệu mà chuẩn dành cho Supabase được quản lý."
-    - "Stack lite chạy Qdrant, hoặc chạy Redis khi chưa khai dịch vụ cho năng lực cần nó."
-  nextStep_vi: "Gỡ image Postgres, Mongo hoặc Qdrant; dùng Supabase pgvector cho vector và SQLite trên volume được khai báo cho sidecar. Với Redis, khai redis trong sides.be.backing cho năng lực cần nó hoặc gỡ dịch vụ khỏi stack."
+    - "Vi phạm R276: stack thêm một máy chủ dữ liệu ngoài dịch vụ db của ứng dụng."
+    - "Stack chạy Redis hoặc Qdrant khi chưa khai dịch vụ cho năng lực cần nó."
+  nextStep_vi: "Gỡ image Postgres hoặc Mongo khác; dùng pgvector trong dịch vụ db cho vector. Với Redis hoặc Qdrant, khai dịch vụ trong sides.be.backing cho năng lực cần nó hoặc gỡ nó khỏi stack."
   owner: op-retry
   kind: check-finding
   cutoverTolerant: true

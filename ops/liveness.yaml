@@ -56,7 +56,7 @@ reviveMax: 3
 # A worker seat launches only while free memory is at least seatFreeMb; otherwise its task stays queued and the hold is recorded, so
 # `workflow status` names it. When admission or seat launch has been held for more than starvedTicketMinutes without a break, `supervisor tick`
 # opens one harness-defect ticket naming the top unmanaged memory holders, once per episode. `starci host load` shows the slots, the running
-# commands, the queue with each wait and why, and who holds the memory. bootProofTimeoutSeconds is the budget of the lite boot proof's worker,
+# commands, the queue with each wait and why, and who holds the memory. bootProofTimeoutSeconds is the budget of the boot proof's worker,
 # counted from its spawn (one timeout is retried, a second is BOOT_PROOF_TIMEOUT); @starci/hfs reads it and the heap caps through the
 # environment the CLI sets (heavy.ts hfsLimitsEnv). On Windows `host load` also reads the CPU of Defender's real-time scan (MsMpEng, percent of
 # one core): at scannerCpuPercent or more it prints the owner's exclusion command and never runs it (security settings are the owner's).
