@@ -10,7 +10,7 @@ import path from 'node:path';
 import { firstLine } from './context.mjs';
 import type { RunResult, StackContext } from './context.mjs';
 import { dbTarget } from '../db/postgres.mjs';
-import { declaredScopes, loadDatabase } from '../db/migrate.mjs';
+import { declaredScopes } from '../db/migrate.mjs';
 import { failure, refusal } from './errors.mjs';
 import type { ActionResult } from './remote.mjs';
 import { isAdvisoryRow, type LocalConfig } from './local-config.mjs';
@@ -29,6 +29,10 @@ import { planTunnel, routeTunnel } from './local-tunnel.mjs';
 import { endEarlierTrees, ensureEdge, freePort, needsEdge } from './local-edge.mjs';
 
 const SAFE_PASSWORD = /^[A-Za-z0-9_-]{8,}$/u;
+/** A line break of a verb's report, either form. */
+const LINE_BREAK = /\r?\n/u;
+/** The line break the refusals of this module join their report with. */
+const EOL = '\n';
 
 /** The digest of the migration folder (names and contents): what a migrate receipt records. */
 export function migrationsDigest(repoRoot: string): string {
@@ -150,7 +154,7 @@ async function migrate(ctx: StackContext, local: LocalConfig, custody: Custody, 
   const code = await run('DATABASE_URL', env, local.repoRoot);
   if (code !== 0) {
     const coded = report.find((line) => /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/u.test(line)) ?? report[0];
-    throw failure('STACK_LOCAL_MIGRATE', `starci app db migrate exited ${code}${coded === undefined ? '' : `: ${coded.slice(0, 400).replaceAll(url, '[redacted]')}`}; run it with --db-url-env DATABASE_URL to read its full report`);
+    throw failure('STACK_LOCAL_MIGRATE', `starci app db migrate exited ${code}${coded === undefined ? '' : `: ${coded.slice(0, 400).replaceAll(url, '[redacted]')}`}; read its full report with: starci app db migrate --env ${local.env}`);
   }
   const dir = stateOf(ctx, local);
   const record = readRecord(dir);
@@ -160,32 +164,36 @@ async function migrate(ctx: StackContext, local: LocalConfig, custody: Custody, 
 }
 
 /**
- * Adopts the started database when it holds a schema another tool built and no migration history (`starci app db adopt --execute --if-pending`, in this process): the schema compare
- * against bootstrap + baseline refuses on any difference and its report (the diff) is the refusal. A fresh empty database and an already migrated one adopt nothing. Runs only for an
- * app that declares `database.baseline`; `migrate` follows and refuses (DB_MIGRATE_NOT_ADOPTED) a database this step did not take.
+ * Adopts each declared database (hfs.json `databases`, in order) that holds a schema and an empty ledger of its own, before migrate meets it
+ * (`starci app db adopt --database <name> --execute --if-pending`, in this process): a database migrated before R454 named the databases gets the
+ * rows of its files moved from the legacy ledger into its own (db/ledger-move.mts); a schema another tool built is compared with bootstrap + the
+ * database's declared baseline and refused on any difference. A fresh empty database and an already migrated one adopt nothing. A refusal stops
+ * `up` before migrate and names the per-database command that prints the whole report.
  */
 async function adopt(ctx: StackContext, local: LocalConfig, custody: Custody, deps: LocalDeps): Promise<string> {
   const database = local.database;
   const url = databaseUrl(local, custody);
   if (!database || url === null) return 'adopt: no database declared';
-  // Adoption is per database: each declared database that names a baseline is adopted into its own ledger.
-  const adoptable = declaredScopes(local.repoRoot).filter((scope) => { try { return loadDatabase(local.repoRoot, scope.name).baseline !== null; } catch { return false; } }).map((scope) => scope.name);
-  if (adoptable.length === 0) return 'adopt: no database.baseline declared';
+  const names = declaredScopes(local.repoRoot).map((scope) => scope.name);
+  if (names.length === 0) return 'adopt: no database declared in hfs.json';
   const container = firstLine((await compose(ctx, local, ['ps', '-q', database.service])).stdout);
   const env = { ...ctx.env, DATABASE_URL: url, STARCI_DB_CONTAINER: container };
   const report: string[] = [];
-  const keep = (text: string): void => { report.push(...String(text).split(/\r?\n/u).map((line) => line.trim()).filter(Boolean)); };
+  const keep = (text: string): void => { report.push(...String(text).split(LINE_BREAK).map((line) => line.trim()).filter(Boolean)); };
   const run = deps.adopt ?? (async (urlEnv: string, environment: NodeJS.ProcessEnv, cwd: string, sink: string[], name?: string): Promise<number> => {
     const { main } = await import('../src/main.mjs');
     return main(['db', 'adopt', ...(name === undefined ? [] : ['--database', name]), '--db-url-env', urlEnv, '--execute', '--if-pending'], { cwd, env: environment, stdout: (text: string) => { keep(text); sink.push(...report.splice(0)); }, stderr: (text: string) => { keep(text); sink.push(...report.splice(0)); } }) as Promise<number>;
   });
-  const lines: string[] = [];
-  let code = 0;
-  for (const name of adoptable) { code = await run('DATABASE_URL', env, local.repoRoot, lines, name); if (code !== 0) break; }
-  const shown = lines.map((line) => line.replaceAll(url, '[redacted]'));
-  if (code !== 0) throw failure('STACK_LOCAL_ADOPT', `the database holds a schema that is not the baseline's, nothing was changed and migrate did not run:\n${shown.slice(0, 40).map((line) => `  ${line}`).join('\n')}`);
-  const adopted = shown.find((line) => /^adopted:/u.test(line));
-  return adopted === undefined ? `adopt: ${shown.find((line) => /nothing to adopt|already recorded/u.test(line)) ?? 'nothing to adopt'}` : `adopt: ${adopted}`;
+  const done: string[] = [];
+  for (const name of names) {
+    const lines: string[] = [];
+    const code = await run('DATABASE_URL', env, local.repoRoot, lines, name);
+    const shown = lines.map((line) => line.replaceAll(url, '[redacted]'));
+    if (code !== 0) throw failure('STACK_LOCAL_ADOPT', [`database ${name} could not be adopted; nothing of it was changed and migrate did not run:`, ...shown.slice(0, 40).map((line) => `  ${line}`), `read its report with: starci app db adopt --database ${name} --env ${local.env}`].join(EOL));
+    const adopted = shown.find((line) => /^adopted:/u.test(line));
+    done.push(`${name} ${adopted === undefined ? (shown.find((line) => /nothing to adopt|already recorded|nothing to do/iu.test(line)) ?? 'nothing to adopt') : adopted}`);
+  }
+  return `adopt: ${done.join('; ')}`;
 }
 
 /**
@@ -343,7 +351,7 @@ function plan(local: LocalConfig, missing: string[], mode: ProcessMode): string[
     `plan custody: ${missing.length ? `missing ${missing.join(', ')}: ${missingStep(local, missing)}` : 'open the sealed dev values into host-local files'}`,
     ...local.setup.map((run) => `plan setup ${run.name}: ${run.argv.join(' ')}`),
     `plan services: compose up -d --build ${local.services.filter((service) => service.after !== 'migrate').map((service) => `${service.name} (wait ${service.wait})`).join(', ')} (a changed build input rebuilds, cached otherwise)`,
-    ...(local.database ? [`plan database: own role ${local.database.role}, database ${local.database.name}, then starci app db migrate`, ...local.databases.map((database) => `plan database (connection ${database.connection}): own role ${database.role}, database ${database.name}`)] : []),
+    ...(local.database ? [`plan database: own role ${local.database.role}, database ${local.database.name}, then starci app db adopt --if-pending of each declared database and starci app db migrate`, ...local.databases.map((database) => `plan database (connection ${database.connection}): own role ${database.role}, database ${database.name}`)] : []),
     ...local.services.filter((service) => service.after === 'migrate').map((service) => `plan service after migrate: compose up -d --build ${service.name} (wait ${service.wait})`),
     ...(local.database ? [`plan seed levels: .starcistacks/seeds, then .starcistacks/${local.env}/seeds, each entry once per content hash (receipts in ${SEED_RECEIPTS})`] : []),
     ...local.seed.map((run) => `plan seed ${run.name}: ${run.argv.join(' ')}`),

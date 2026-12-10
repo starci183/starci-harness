@@ -113,19 +113,35 @@ and 2 is no verdict: a host without Docker or without the app's packages gets `D
 green. An app with an entity list runs it as the `db-drift` row of `starci app check --release` and in the database step of its managed CI's
 build job.
 
-`database.adopt.legacyHistory: [<table>]` (in `.starcistacks/application-stacks.yaml`) names the legacy history tables of the tool that built the database; adopt leaves them, with their sequence, default, constraints and indexes, and the harness-owned seed receipts table out of the schema compare and lists them. `starci app db adopt [--db-url-env <NAME>] [--image <ref>] [--execute]` takes over a database another tool built (TypeORM's `synchronize`, a hosted
-dashboard) as the database the SQL migrations describe, where `db migrate` would find an empty history and replay `db/bootstrap.sql` and the
-baseline over existing tables (`db/adopt.mts`). The app declares its baseline as `database.baseline` in `.starcistacks/application-stacks.yaml`. The
-verb refuses unless the history table holds no row (`DB_ADOPT_HISTORY_NOT_EMPTY`; a recorded baseline is "nothing to do") and the database holds
-tables (`DB_ADOPT_EMPTY`: an empty database takes `db migrate`). It dumps the live schema (`pg_dump --schema-only --no-owner --no-acl`, the
-platform schemas `auth`, `storage`, `extensions` and `supabase_migrations` left out) and the same dump of a scratch database that received
-`db/bootstrap.sql` and the baseline (a throwaway container of the app's managed db image, or `--image`), compares them as entries (type, schema,
-name, body) and REFUSES with `DB_ADOPT_SCHEMA_DIFFERS` and a list of every difference (`-` only in the database, `+` only in the baseline, `~`
-changed). When they are equal, `--execute` runs in ONE transaction: `db/bootstrap.sql` (idempotent), the history table, the privileges the
-baseline replay holds, and the baseline recorded applied. The baseline never runs on that database. A dry run (no `--execute`) proves the
-schema and writes nothing; a database off the loopback needs `STARCI_DB_ARMED=1` for `--execute`. The sequence for an existing database:
-`starci app db adopt --db-url-env DATABASE_URL` (read the proof), `starci app db adopt --db-url-env DATABASE_URL --execute`, then
-`starci app db migrate --db-url-env DATABASE_URL --execute` for the forward migrations after the baseline.
+`starci app db adopt --database <name> [--env <dev env> | --db-url-env <NAME>] [--image <ref>] [--execute] [--if-pending]` gives one declared
+database (hfs.json `databases`, BE-PERSISTENCE-27) a history in its own ledger `starci_migrations."<name>"` when its schema holds tables and that
+ledger is empty, where `db migrate` refuses it (`DB_MIGRATE_NOT_ADOPTED`) rather than replay `db/bootstrap.sql` and the chain over existing tables
+(`db/adopt.mts`). An app that declares several databases names one (`DB_DATABASE_REQUIRED`); the connection is `<N>_DB_URL`, the variable
+`--db-url-env` names, or with `--env` the database of that dev environment's local stack (its custody opened in memory, psql inside the db
+container, `db/local-target.mts`; `db migrate` takes `--env` too). A ledger that already holds rows is "nothing to adopt". Adoption takes one of two roads:
+
+- **Ledger move.** A database migrated before the app named its databases holds its history in the one legacy ledger every database shared,
+  `supabase_migrations.schema_migrations` (`db/ledger-move.mts`). The rows of this database's files (`db/migrations/<name>/` and its archive, by
+  stamp, by the pre-move path `db/migrations/<file>` or by the source git's rename detection pairs a file with across the move, and its restamp
+  sources) are recorded in its ledger in ONE transaction; nothing runs, and the rows of the other databases and the legacy table stay. A row two
+  databases claim moves only where its recorded name is that database's file, else `DB_ADOPT_LEDGER_AMBIGUOUS`.
+- **Baseline.** A schema another tool built (TypeORM's `synchronize`, a hosted dashboard) with no legacy row of its own is compared with the
+  database's declared baseline (`database.databases.<name>.baseline` in `.starcistacks/application-stacks.yaml`; none is `DB_ADOPT_NO_BASELINE`,
+  which says why the first road did not apply). It dumps the live schema (`pg_dump --schema-only --no-owner --no-acl`, the platform schemas
+  `auth`, `storage`, `extensions` and `starci_migrations` left out) and the same dump of a scratch database that received `db/bootstrap.sql` and
+  the baseline (a throwaway container of the app's managed db image, or `--image`), compares them as entries (type, schema, name, body) and
+  REFUSES with `DB_ADOPT_SCHEMA_DIFFERS` and a list of every difference (`-` only in the database, `+` only in the baseline, `~` changed).
+  `database.databases.<name>.adopt.legacyHistory: [<table>]` names the legacy history tables of the tool that built the database; they, with their
+  sequence, default, constraints and indexes, and the harness-owned seed receipts table leave the compare and are listed. When the two are equal,
+  `--execute` runs in ONE transaction: `db/bootstrap.sql` (idempotent), the ledger, the privileges the baseline replay holds, and the baseline
+  recorded applied. The baseline never runs on that database.
+
+An empty schema is `DB_ADOPT_EMPTY` (it takes `db migrate`), green with `--if-pending`. A dry run (no `--execute`) proves the road and writes
+nothing; a database off the loopback needs `STARCI_DB_ARMED=1` for `--execute`. `starci app stack up` runs `db adopt --database <name>
+--execute --if-pending` for every declared database, in order, before it migrates, and stops with `STACK_LOCAL_ADOPT` naming the database and
+`starci app db adopt --database <name> --env <env>` when one is refused. By hand: `starci app db adopt --database <name> --env dev` (read the
+plan), the same with `--execute`, then `starci app db migrate --database <name> --env dev --execute` for what is still pending. `starci app db dump
+--database <name>` dumps through that database's `<N>_DB_URL` (the whole database it lives in).
 
 The `psql` and `pg_dump` of every `starci app db` verb run from the host when it has them. A host without them (a Windows machine) runs them from
 the pinned postgres image (`DB_BASE_IMAGE`, contexts/stack/pins.yaml) through `docker run --rm` (`db/client-image.mts`): the connection URL is
