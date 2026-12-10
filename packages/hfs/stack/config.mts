@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import { isSealedName, memberOfName } from '../runtime/scripts/lib/sealed-member.mjs';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { DEPLOY_CONFIG_CODE, NAME, normalizeDeploy, pendingOf, type DbUpgrade, type PendingSource, type RenamedFrom, type SealedRoles } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
-export type { DbUpgrade, PendingSource, RenamedFrom } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+import { DEPLOY_CONFIG_CODE, NAME, normalizeDeploy, pendingOf, type DbUpgrade, type K3sConfig, type PendingSource, type RenamedFrom, type SealedRoles } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+export type { DbUpgrade, K3sConfig, K3sSecret, PendingSource, RenamedFrom } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+import { imagesRegistryBlock, normalizeImagesRegistry, type ImagesRegistry, type PullSecret, type PushSecret } from '../runtime/scripts/hfs/stack-images-registry.mjs';
 import { refusal } from './errors.mjs';
 import type { TargetBinding } from './target-binding.mjs';
 import { monitoringOf, sidecarGrants } from './monitoring.mjs';
@@ -39,7 +40,7 @@ export interface BackupVolume { name: string; volume: string }
 export interface BackupBlock { image: string; keepDays: number; dir: string | null; volumes: BackupVolume[] }
 /** The normalised `deploy.notify` block: the sealed webhook URL and the outcomes announced. */
 export interface NotifyBlock { webhook: { member: string; key: string }; on: string[] }
-export interface RegistryBlock { host: string; visibility: string }
+export interface RegistryBlock { host: string; visibility: string; namespace?: string | undefined; pushSecret?: PushSecret | undefined; pullSecret?: PullSecret | undefined; mirrorGhcr?: true | undefined }
 
 export interface IngressLegacy { dir: string; dynamicDir: string; container: string }
 export interface IngressUpstream {
@@ -72,6 +73,10 @@ export interface IngressConfig {
 
 /** The normalised `deploy` block of one environment (stack-deploy-config.mts). */
 export interface DeployBlock {
+  /** deploy.kind: swarm (default) or k3s (contexts/project/edition.md "Deploy targets"). */
+  kind: 'swarm' | 'k3s';
+  /** deploy.k3s: present exactly when kind is k3s. */
+  k3s?: K3sConfig | undefined;
   stack: string;
   remote: DeployRemote;
   images: Record<string, ImageEntry>;
@@ -187,16 +192,22 @@ export function loadDeployConfig({ repoRoot, env }: { repoRoot: string; env: str
   const declaration = readYaml(path.join(repoRoot, STACKS_DIR, STACKS_FILE), STACKS_FILE);
   const environment = declaration?.environments?.[env];
   if (!environment) throw refusal('STACKS_DEPLOY_ENV_UNKNOWN', `${STACKS_FILE} declares no environment ${env}`);
-  if (environment.runtime !== 'docker-swarm') throw refusal('STACKS_DEPLOY_NOT_SWARM', `environment ${env} runs ${environment.runtime}; stack deploy verbs need docker-swarm`);
+  if (environment.runtime !== 'docker-swarm' && environment.runtime !== 'k3s') throw refusal('STACKS_DEPLOY_NOT_SWARM', `environment ${env} runs ${environment.runtime}; stack deploy verbs need docker-swarm or k3s`);
+  const k3s = environment.runtime === 'k3s';
   if (environment.deploy === undefined) throw refusal('STACKS_DEPLOY_UNDECLARED', `environment ${env} has no deploy block in ${STACKS_FILE}`);
   const envDir = path.join(repoRoot, STACKS_DIR, env);
-  const stackFile = path.join(envDir, String(environment.composeFiles?.[0] ?? ''));
+  // A k3s environment has no stack file: its chart and values are the source (deploy.k3s).
+  const stackFile = k3s ? '' : path.join(envDir, String(environment.composeFiles?.[0] ?? ''));
   const secretsDir = path.join(envDir, 'secrets');
-  const services = stackServices(stackFile);
+  const services = k3s ? new Set<string>() : stackServices(stackFile);
   const members = sealedMembers(secretsDir);
-  const probe = { exists: (rel: string) => fs.existsSync(path.join(envDir, rel)), services, members };
+  const probe = { exists: (rel: string) => fs.existsSync(path.join(envDir, rel)), repoExists: (rel: string) => fs.existsSync(path.join(repoRoot, rel)), services, members };
   const project = projectOf(repoRoot);
-  const { config, problems } = normalizeDeploy(environment.deploy, { project, probe });
+  const declared = normalizeImagesRegistry(imagesRegistryBlock(declaration));
+  if (declared.problems.length > 0) throw refusal(DEPLOY_CONFIG_CODE, `images.registry: ${declared.problems.slice(0, 6).map((item: { at: string; message: string }) => `${item.at}: ${item.message}`).join('; ')}`);
+  const imagesRegistry: ImagesRegistry | null = declared.registry;
+  if (k3s !== (environment.deploy?.kind === 'k3s')) throw refusal(DEPLOY_CONFIG_CODE, `environment ${env}: runtime k3s and deploy.kind k3s go together (runtime ${environment.runtime}, deploy.kind ${environment.deploy?.kind ?? 'swarm'})`);
+  const { config, problems } = normalizeDeploy(environment.deploy, { project, probe, imagesRegistry });
   if (!config) {
     const first = problems.slice(0, 6).map((item: { at: string; message: string }) => `${item.at}: ${item.message}`).join('; ');
     throw refusal(DEPLOY_CONFIG_CODE, `${problems.length} problem${problems.length === 1 ? '' : 's'} in environments.${env}.deploy: ${first}`);

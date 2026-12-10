@@ -268,7 +268,7 @@ const checkRunbook=({spec,environment,envDir,add}: {spec: Parsed; environment: u
       add('runbook-path-invalid',`environments.${environment}.runbook`,'runbook must resolve to an existing regular non-symlink file below the environment directory');
     else{
       let text='';try{text=fs.readFileSync(runbookFile,'utf8');}catch{}
-      for(const command of RUNBOOK_COMMANDS){
+      for(const command of spec.runtime==='k3s'?[]:RUNBOOK_COMMANDS){
         const rowPattern=new RegExp(String.raw`^\s*\|\s*${command}\s*\|`,'im');
         if(!rowPattern.test(text))add('runbook-command-missing',`environments.${environment}.runbook#${command}`,`runbook must document the ${command} command`);
       }
@@ -332,8 +332,9 @@ const checkSecrets=({spec,environment,envDir,root,add}: {spec: Parsed; environme
 };
 const checkEnvironmentSpec=({spec,environment,envDir,ids,root,add}: {spec: Parsed; environment: unknown; envDir: string; ids: Set<string>; root: string; add: Add}): void=>{
   if(spec.status!=='supported')add('environment-unsupported',`environments.${environment}`,'environment must be explicitly supported');
-  if(!['docker-compose','docker-swarm'].includes(spec.runtime))add('runtime-invalid',`environments.${environment}.runtime`,'runtime must be docker-compose or docker-swarm');
-  checkComposeFiles({spec,environment,envDir,root,add});
+  if(!['docker-compose','docker-swarm','k3s'].includes(spec.runtime))add('runtime-invalid',`environments.${environment}.runtime`,'runtime must be docker-compose, docker-swarm or k3s');
+  // A k3s environment keeps no compose sources: its chart and its values under infra/k3s/ are the source (R294 judges them).
+  if(spec.runtime!=='k3s')checkComposeFiles({spec,environment,envDir,root,add});
   const bindings=object(spec.components)?spec.components:{};
   for(const id of Object.keys(bindings))if(!ids.has(id))
     add('binding-component-unknown',`environments.${environment}.components.${id}`,'environment binds a component id that is absent from the top-level inventory');

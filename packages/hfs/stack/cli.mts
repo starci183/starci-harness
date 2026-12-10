@@ -2,6 +2,7 @@
 //   starci app stack <action> --env <env> [the action's FLAGS]     (only the READ_ONLY actions default --env to production)
 // Each action takes only its own flags: a flag of another action is a refusal, never ignored.
 // An environment declared `cutover: {state: pending}` refuses every deploy and an executed prepare (STACK_CUTOVER_PENDING, cutover.mts; PROJECT-STACKS-20).
+// An environment of runtime k3s (deploy.kind k3s) takes render, deploy, verify, status, rollback, connect and disconnect, handled by k3s.mts (contexts/project/edition.md "Deploy targets"); every other action refuses it.
 // Moving a stack to new runtime names (PROJECT-STACKS-18): `standby` / `resume` (standby.mts), `volume copy` / `volume verify` (volume.mts), `deploy --adopt` (adopt.mts).
 // A Postgres major upgrade (PROJECT-STACKS-19): `db-upgrade` (db-upgrade.mts; a docker-compose environment runs local-db-upgrade.mts).
 // (`starci app world <up|down|status>` is the test world's, dispatched by packages/hfs/src/main.mts; `stack status` below is the deploy's drift report.)
@@ -219,6 +220,12 @@ const OPTIONS: Record<Action, (input: OptionInput) => Record<string, unknown>> =
   },
 };
 
+/** The actions a k3s environment takes, and the module function that runs each (connect and disconnect are the Swarm ones: the same sealed SSH remote). */
+const K3S_MODULES: Readonly<Partial<Record<Action, [string, string]>>> = Object.freeze({
+  render: ['./k3s.mjs', 'renderK3s'], deploy: ['./k3s.mjs', 'deployK3s'], verify: ['./k3s.mjs', 'verifyK3s'], status: ['./k3s.mjs', 'statusK3s'], rollback: ['./k3s.mjs', 'rollbackK3s'],
+  connect: ['./remote.mjs', 'connectCi'], disconnect: ['./remote.mjs', 'disconnectCi'],
+});
+
 const MODULES: Record<Action, [string, string]> = {
   prepare: ['./prepare.mjs', 'prepareHost'],
   connect: ['./remote.mjs', 'connectCi'], disconnect: ['./remote.mjs', 'disconnectCi'],
@@ -237,9 +244,14 @@ const MODULES: Record<Action, [string, string]> = {
   'db-upgrade': ['./db-upgrade.mjs', 'runDbUpgrade'],
 };
 
-async function handlerOf(action: Action, importer: (file: string) => Promise<Record<string, unknown>>): Promise<Handler> {
-  const [file, name] = MODULES[action];
+async function handlerOf(action: Action, importer: (file: string) => Promise<Record<string, unknown>>, k3s = false): Promise<Handler> {
+  const [file, name] = k3s ? (K3S_MODULES[action] ?? refuseK3s(action)) : MODULES[action];
   return (await importer(file))[name] as Handler; // each MODULES entry names an exported action function
+}
+
+/** A Swarm action on a k3s environment: refused with the list of what a k3s environment takes. */
+function refuseK3s(action: Action): never {
+  throw refusal('STACK_K3S_UNSUPPORTED', `stack ${action} is a Swarm verb: a k3s environment takes ${Object.keys(K3S_MODULES).join(', ')}`);
 }
 
 function print(ctx: StackContext, action: Action, flags: Flags, result: ActionResult): void {
@@ -270,6 +282,8 @@ export async function stackMain(argv: string[], io: StackIo = {}): Promise<numbe
     if (binding && (flags['ssh-cmd'] || flags['skip-public'] || flags['skip-internal']))
       throw refusal('STACK_USAGE', 'the bound native consumer supports only complete deploy or verify');
     const config = bindStackTarget(ctx, loadDeployConfig({ repoRoot: ctx.cwd, env: flags.env ?? 'production' }), binding);
+    const k3s = config.kind === 'k3s';
+    if (k3s && (flags.urgent || flags.adopt || flags['first-start'] || flags.redeploy)) throw refusal('STACK_K3S_UNSUPPORTED', 'a k3s deploy takes --image, --sha and --execute: --urgent, --adopt, --first-start and --redeploy are Swarm forms');
     let options = OPTIONS[action]({ flags, positional, cwd: ctx.cwd });
     // The one-command urgent deploy releases HEAD and builds its images here, before the Docker transport reaches the server.
     let prepared: UrgentReleaseResult | null = null;
@@ -281,11 +295,11 @@ export async function stackMain(argv: string[], io: StackIo = {}): Promise<numbe
       }
       options = { ...options, images: prepared.images, sourceSha: prepared.sourceSha };
     }
-    const handler = await handlerOf(action, io.importer ?? ((file: string) => import(file)));
+    const handler = await handlerOf(action, io.importer ?? ((file: string) => import(file)), k3s);
     const sshCmd = flags['ssh-cmd'] ?? null;
     const call = (context: StackContext): Promise<ActionResult> => handler(context, config, { ...options, sshCmd });
     const toolContext = nativeToolContext(ctx, binding);
-    const ran = DOCKER_ACTIONS.has(action) ? await withDockerTransport(toolContext, config, { sshCmd }, call) : await call(toolContext);
+    const ran = DOCKER_ACTIONS.has(action) && !k3s ? await withDockerTransport(toolContext, config, { sshCmd }, call) : await call(toolContext);
     const result = prepared ? { ...ran, lines: [...prepared.lines, ...(ran.lines ?? [])] } : ran;
     print(ctx, action, flags, result);
     // A floor step of an urgent deploy that failed is a refusal with its own code (urgent-floor.mts), printed after the lines that led to it.

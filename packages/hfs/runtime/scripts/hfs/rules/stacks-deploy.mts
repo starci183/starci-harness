@@ -8,6 +8,7 @@ import path from 'node:path';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { findStackDeclaration, readDeclaration, STACK_ROOT } from '../../lib/stack-declaration.mjs';
 import { normalizeDeploy, pendingOf, SEALED_MEMBER_PENDING } from '../stack-deploy-config.mjs';
+import { imagesRegistryBlock, normalizeImagesRegistry, type ImagesRegistry } from '../stack-images-registry.mjs';
 import { found, readJson } from './read.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
 
@@ -70,20 +71,29 @@ function pendingFindings(environment: string, grants: Parsed[], spec: Parsed, me
   });
 }
 
-function environmentFindings({ repoRoot, project, environment, spec }: { repoRoot: string; project: Parsed; environment: Parsed; spec: Parsed }) {
+function environmentFindings({ repoRoot, project, environment, spec, imagesRegistry }: { repoRoot: string; project: Parsed; environment: Parsed; spec: Parsed; imagesRegistry: ImagesRegistry | null }) {
   const envDir = path.join(repoRoot, STACK_ROOT, environment);
-  const probe = probeOf(envDir, spec);
-  const { config, problems } = normalizeDeploy(spec.deploy, { project, probe });
+  const probe = { ...probeOf(envDir, spec), repoExists: (relative: string) => fs.existsSync(path.join(repoRoot, relative)) };
+  const k3s = spec.runtime === 'k3s';
+  // runtime k3s and deploy.kind k3s go together (contexts/project/edition.md "Deploy targets"): one without the other is a finding, and the block is then judged as the runtime says.
+  const kindMismatch = k3s !== (spec.deploy?.kind === 'k3s') ? [found('STACKS_K3S_KIND_MISMATCH', DECLARATION, `environments.${environment}: runtime ${spec.runtime} and deploy.kind ${spec.deploy?.kind ?? 'swarm'} must agree: a k3s environment declares both runtime: k3s and deploy.kind: k3s`)] : [];
+  const { config, problems } = normalizeDeploy(spec.deploy, { project, probe, imagesRegistry });
   return [...problems.map((problem: Parsed) => found(
     problem.code ?? 'STACKS_DEPLOY_CONFIG_INVALID',
     DECLARATION,
     `environments.${environment}.${problem.at}: ${problem.message}`,
-  )), ...pendingFindings(environment, config?.secrets.grants ?? [], spec, probe.members), ...lineEndingFindings({ repoRoot, envDir, environment })];
+  )), ...kindMismatch, ...pendingFindings(environment, config?.secrets.grants ?? [], spec, probe.members), ...lineEndingFindings({ repoRoot, envDir, environment })];
 }
 
-/** Only docker-swarm environments that declare a deploy block are judged. */
+/** Only docker-swarm and k3s environments that declare a deploy block are judged. */
 function judged([environment, spec]: Parsed) {
-  return ENV_NAME.test(environment) && plain(spec) && spec.runtime === 'docker-swarm' && spec.deploy !== undefined;
+  return ENV_NAME.test(environment) && plain(spec) && (spec.runtime === 'docker-swarm' || spec.runtime === 'k3s') && spec.deploy !== undefined;
+}
+
+/** The findings of the top-level `images.registry` (STACKS_IMAGES_REGISTRY_INVALID), and its normalised form for the environments. */
+function registryOf(doc: Parsed) {
+  const { registry, problems } = normalizeImagesRegistry(imagesRegistryBlock(doc));
+  return { registry, findings: problems.map((problem: Parsed) => found(problem.code ?? 'STACKS_IMAGES_REGISTRY_INVALID', DECLARATION, `${problem.at}: ${problem.message}`)) };
 }
 
 /** Findings of every declared deploy block of the app root,. */
@@ -91,6 +101,7 @@ export function stacksDeployFindings({ repoRoot, repo, isRoot }: { repoRoot: str
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const { doc } = findStackDeclaration(repoRoot);
   const project = String(readJson(repoRoot, 'hfs.json')?.project ?? 'app');
-  return Object.entries(mapping(mapping(doc).environments)).filter(judged)
-    .flatMap(([environment, spec]) => environmentFindings({ repoRoot, project, environment, spec }));
+  const { registry: imagesRegistry, findings } = registryOf(doc);
+  return [...findings, ...Object.entries(mapping(mapping(doc).environments)).filter(judged)
+    .flatMap(([environment, spec]) => environmentFindings({ repoRoot, project, environment, spec, imagesRegistry }))];
 }

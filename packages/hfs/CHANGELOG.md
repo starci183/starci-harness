@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.0 - 2026-12-10
+
+- Added (h-k3s-control, owner 2026-12-10, contexts/project/edition.md "Deploy targets"): an environment may declare `runtime: k3s` with `deploy.kind: k3s` next to the Swarm `production`. Its `deploy.k3s` names the namespace, the chart (a path whose `Chart.yaml` exists), the value files below `.starcistacks/<env>/infra/k3s/`, and optionally the release, the atomic timeout, the kubeconfig, `sudo` and Kubernetes Secrets made from sealed members; `deploy.remote`, `images` and `verify.http` read as in a Swarm block, and the Swarm-only fields and `composeFiles` are refused. R294 judges it (`STACKS_DEPLOY_CONFIG_INVALID`; `STACKS_K3S_KIND_MISMATCH` when runtime and kind disagree); slot `app.starcistacks` admits `<env>/infra/k3s/**`.
+- Added (`stack/k3s.mts`): `starci app stack render|deploy|verify|status|rollback --env <k3s env>`, and `connect|disconnect` for CI. `deploy` (dry run until `--execute`) applies the Namespace and the Secrets with `kubectl apply -f -` on stdin, ships the chart and the values as one archive over the sealed SSH remote and runs `helm upgrade --install --atomic --wait`; `rollback` runs `helm rollback`. Any Swarm verb refuses a k3s environment (`STACK_K3S_UNSUPPORTED`). Not built yet: a release journal, a backup verb, and a CI deploy job for `deploy.auto` on a k3s environment.
+- Added (`stack-images-registry.mts`, R294 `STACKS_IMAGES_REGISTRY_INVALID`): the top-level `images.registry` (`host`, `namespace`, `visibility`, `pushSecret`, `pullSecret`, `mirrorGhcr`) says where the images are pushed and pulled; absent, ghcr.io as before. With a namespace an image is `<host>/<namespace>/<app>`. The generated `images.yml` and `stack-deploy.yml` log in to it with the `pushSecret` GitHub secrets (the actor and the workflow token on ghcr.io) and build the repository and the immutable-reference check from it; `stack build` names and pushes by it and skips ghcr's visibility probe elsewhere.
+- App follow-up: none for an app that declares neither; an app that declares `images.registry` runs `starci app sync --execute` to regenerate its workflows and sets the two push secrets in GitHub.
+
 ## 6.17.32 - 2026-12-09
 
 - Removed (owner 2026-12-09): rule R341 (`FE_FREESTYLE_REASON_MISSING`) with the Grammar's `Freestyle`; the pane and media laws name the Grammar `Fragment` region as their exemption. The small-renames codemod reports `Freestyle` as `REMOVED_COMPONENT` (write the region as an own div inside `<Fragment reason>`).
