@@ -109,10 +109,10 @@ Change a slot, a rule or a pattern's front matter, then regenerate in the same c
   - `security/` — **app.starcistacks.security** optional · R269 (hfs `supply-chain`)
 - `.sops.yaml` — **app.sops** required
 - `db/` — **app.db** required
-  - `migrations/`
-    - `<stamp>_<name>.sql` — **app.db.migrations** required · R213 (hfs `db-migration-shape`), R332 (hfs `lite-db-path`)
+  - `migrations/<database>/`
+    - `<stamp>_<name>.sql` — **app.db.migrations** required · R213 (hfs `db-migration-shape`), R332 (hfs `lite-db-path`), DB_DATABASES_MISSING (no rule), DB_MIGRATIONS_LAYOUT (no rule), DB_MIGRATIONS_MISSING (no rule)
     - `archive/` — **app.db.migrations.archive** optional
-  - `pending/<name>.sql` — **app.db.pending** optional · R332 (hfs `lite-db-path`)
+  - `pending/<database>/<name>.sql` — **app.db.pending** optional · R332 (hfs `lite-db-path`)
   - `bootstrap.sql` — **app.db.bootstrap** required · R05 (hfs `managed-file-drift`)
 - `statics/` — **app.statics** optional · R438 (hfs `statics-shape`)
 

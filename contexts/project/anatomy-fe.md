@@ -70,10 +70,10 @@ lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`
   - `security/` — **app.starcistacks.security** optional · R269
 - `.sops.yaml` — **app.sops** required
 - `db/` — **app.db** required
-  - `migrations/`
-    - `<stamp>_<name>.sql` — **app.db.migrations** required · R213, R332
+  - `migrations/<database>/`
+    - `<stamp>_<name>.sql` — **app.db.migrations** required · R213, R332, DB_DATABASES_MISSING (no rule), DB_MIGRATIONS_LAYOUT (no rule), DB_MIGRATIONS_MISSING (no rule)
     - `archive/` — **app.db.migrations.archive** optional
-  - `pending/<name>.sql` — **app.db.pending** optional · R332
+  - `pending/<database>/<name>.sql` — **app.db.pending** optional · R332
   - `bootstrap.sql` — **app.db.bootstrap** required · R05
 - `statics/` — **app.statics** optional · R438
 
