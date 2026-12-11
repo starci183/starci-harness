@@ -11,7 +11,7 @@ entries:
       by: stack
       services:
         postgres:
-          image: {image: postgres, pin: postgres}
+          image: {image: postgres, pin: postgresql}
           environment: {POSTGRES_USER: starci, POSTGRES_PASSWORD_FILE: /run/secrets/password}
           secrets: {password: /run/secrets/password}
           volumes: ["data:/var/lib/postgresql/data"]
