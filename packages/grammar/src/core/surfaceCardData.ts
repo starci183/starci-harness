@@ -220,7 +220,7 @@ export type FigureAction = {
     readonly isDisabled?: boolean
 }
 
-/** The ink of a figure's value when the value IS a state in words (0.64.28): success "Đang bật", warning, danger; never a number's decoration. */
+/** The signal of a figure (0.64.70): success, warning or danger, drawn as a small tone dot before its label; it never tints the value. */
 export type FigureTone = "success" | "warning" | "danger"
 
 /** One key figure of a `Section kind="figures"` ribbon; its optional destination belongs to the whole figure cell. */
@@ -230,8 +230,8 @@ export type Figure = {
     readonly term: string
     readonly value: string | number
     /**
-     * The value's ink when the value is a state in words (`Text tone` alike): the tone's soft foreground (hue-800), weight unchanged, no dot and
-     * no badge. Left out, the value is the foreground. The words carry the state; the colour only repeats it.
+     * A signal on the figure (0.64.70): one small round dot in the tone's colour before the label. The value is ALWAYS the foreground, a number or
+     * words alike: a tone never tints the digits. The label and the value carry the meaning; the dot only repeats it.
      */
     readonly tone?: FigureTone
     /** Follows the value in a lighter face. */
