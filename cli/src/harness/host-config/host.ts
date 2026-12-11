@@ -5,7 +5,7 @@ import { locateOps } from "../ops.js"
 import { resolveImages } from "../vps/policy.js"
 import { desiredRoutes, planEdge, probeNames } from "./edge.js"
 import type { ApplyStep, Change, Health, Images, ProviderContext } from "./model.js"
-import { observeHost, runOnHost } from "./probe.js"
+import { observeHost, runOnHost, secretExports } from "./probe.js"
 import type { Observed } from "./probe.js"
 import { ADDON_PROVIDERS, platformProvider } from "./providers/index.js"
 import { loadCatalog, pinsOf } from "./catalog.js"
@@ -192,6 +192,9 @@ const readInput = async (input: NonNullable<ApplyStep["inputs"]>[number], cwd: s
 /** The owner's seal an input waits for, by name. */
 export const sealOf = (input: NonNullable<ApplyStep["inputs"]>[number]): string => `gh-runner-token ${input.from.repo} (gh auth login with admin on ${input.from.repo})`
 
+/** The text one step sends over ssh. A root step's inputs travel inside the heredoc sudo's bash reads (see runStep); any other step's are exported by runOnHost. */
+export const stepScript = (step: ApplyStep, secrets: Readonly<Record<string, string>>): string => (step.root ? `exec sudo -n bash -s <<'STARCI_ROOT'\n${[...secretExports(secrets), step.script].join("\n")}\nSTARCI_ROOT` : step.script)
+
 /** Runs one step on the host: root through sudo -n when it asks for it; its inputs reach it on stdin only. */
 const runStep = async (config: HostConfig, step: ApplyStep, cwd: string): Promise<StepOutcome> => {
     const secrets: Record<string, string> = {}
@@ -200,10 +203,10 @@ const runStep = async (config: HostConfig, step: ApplyStep, cwd: string): Promis
         if (value === undefined) return { id: step.id, outcome: "needs-seal", detail: `needs owner seal: ${sealOf(input)}` }
         secrets[input.env] = value
     }
-    const script = step.root ? `exec sudo -n bash -s <<'STARCI_ROOT'\n${step.script}\nSTARCI_ROOT` : step.script
-    // A root step's secrets would not cross sudo's environment; no root step takes one (registry accounts are made on the host).
-    if (step.root && Object.keys(secrets).length > 0) throw new Refusal("HOST_APPLY_INPUT", `${step.id} runs as root and cannot take an input on stdin`)
-    const run = await runOnHost(config, script, cwd, 30 * 60_000, secrets)
+    // sudo resets the environment, so a root step's inputs cannot be exported outside it: they are the first lines of the text sudo's bash reads
+    // on its stdin (ssh stdin -> quoted heredoc -> sudo -n bash -s), never an argv, a file of ours or a log; the answer is scrubbed of them.
+    const script = stepScript(step, secrets)
+    const run = await runOnHost(config, script, cwd, 30 * 60_000, secrets, !step.root)
     const tail = [run.stdout, run.stderr].join("\n").split("\n").map((line) => line.trim()).filter((line) => line !== "" && !/post-quantum|store now|openssh\.com\/pq/.test(line)).slice(-4).join(" | ")
     // A catalog step exits 4 naming HOST_NEEDS_SEAL when an owner input is not sealed yet: held, not failed.
     const sealLine = run.stdout.split("\n").find((line) => line.startsWith("HOST_NEEDS_SEAL: "))

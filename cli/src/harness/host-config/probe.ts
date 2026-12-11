@@ -282,9 +282,15 @@ export const hostSshArgv = (config: HostConfig): string[] => {
     return ["-T", "-o", "BatchMode=yes", "-o", "PasswordAuthentication=no", "-o", "ConnectTimeout=15", config.ssh, "bash -s"]
 }
 
-/** Runs one script on the host over the file's ssh login, its text on stdin; the answer is redacted once more. */
-export const runOnHost = async (config: HostConfig, script: string, cwd: string, timeoutMs: number, secrets: Readonly<Record<string, string>> = {}): Promise<{ readonly exitCode: number; readonly stdout: string; readonly stderr: string }> => {
-    const exports = Object.entries(secrets).map(([key, value]) => `export ${key}='${value.replaceAll("'", String.raw`'\''`)}'`)
+/** The `export NAME='value'` lines that hand a step its inputs (a value is single-quoted whole, so it is data to the shell, never a command). */
+export const secretExports = (secrets: Readonly<Record<string, string>>): string[] => Object.entries(secrets).map(([key, value]) => `export ${key}='${value.replaceAll("'", String.raw`'\''`)}'`)
+
+/**
+ * Runs one script on the host over the file's ssh login, its text on stdin; the answer is redacted once more.
+ * `carry: false` leaves the exports to the script itself (a root step carries them inside its own sudo stdin); the values are still scrubbed from the answer.
+ */
+export const runOnHost = async (config: HostConfig, script: string, cwd: string, timeoutMs: number, secrets: Readonly<Record<string, string>> = {}, carry = true): Promise<{ readonly exitCode: number; readonly stdout: string; readonly stderr: string }> => {
+    const exports = carry ? secretExports(secrets) : []
     const run = await captureTool("ssh", hostSshArgv(config), cwd, { input: [...exports, script].join("\n").replaceAll("\r", ""), timeoutMs })
     const scrub = (text: string): string => Object.values(secrets).reduce((out, value) => (value.length >= 6 ? out.replaceAll(value, "[redacted]") : out), redactSecrets(text))
     return { exitCode: run.exitCode, stdout: scrub(run.stdout), stderr: scrub(run.stderr) }

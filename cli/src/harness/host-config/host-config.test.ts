@@ -9,7 +9,7 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
 import { desiredRoutes, observedRoutes, planEdge, renderEdge, servedTarget } from "./edge.js"
-import { applyPlan, applySteps, describePlan, planHost, statusFrom, undeclaredOf } from "./host.js"
+import { applyPlan, applySteps, stepScript, describePlan, planHost, statusFrom, undeclaredOf } from "./host.js"
 import type { Images } from "./model.js"
 import { readObserved } from "./probe.js"
 import type { Observed, ObservedService } from "./probe.js"
@@ -425,4 +425,24 @@ void test("the rootless daemon uses the cgroupfs driver (no user session to hold
     assert.ok(platform.detail.includes("cgroup driver systemd -> cgroupfs"))
     const fixed = planHost(parsed, matching({ daemons: [{ ...daemon, cgroupDriver: "cgroupfs" }] }), images, {}).changes.find((change) => change.subject.startsWith("platform docker-build"))
     assert.equal(fixed?.action, "none")
+})
+
+void test("a root step takes its inputs inside the stdin sudo's bash reads: never an argv, never outside the sudo heredoc", () => {
+    const steps = applySteps(planHost(config(), matching(), images, {}))
+    const runner = steps.find((step) => step.id.startsWith("addon.build.build-runner"))
+    assert.ok(runner !== undefined && runner.root === true && (runner.inputs?.length ?? 0) > 0)
+    const token = "tok'en;$(touch /tmp/pwned) `x`"
+    const text = stepScript(runner, { RUNNER_TOKEN: token })
+    const [head = "", ...rest] = text.split("\n")
+    assert.equal(head, "exec sudo -n bash -s <<'STARCI_ROOT'")
+    assert.ok(!head.includes(token) && !head.includes("tok"))
+    // the export is the first line sudo's bash reads, before the step's own script, and the heredoc closes after it
+    assert.equal(rest[0], `export RUNNER_TOKEN='tok'\\''en;$(touch /tmp/pwned) \`x\`'`)
+    assert.equal(rest[1], runner.script.split("\n")[0])
+    assert.equal(rest.at(-1), "STARCI_ROOT")
+    // a step without inputs is unchanged, and a non-root step is sent as is (runOnHost exports for it)
+    const plain = steps.find((step) => step.root === true && (step.inputs?.length ?? 0) === 0)
+    assert.ok(plain !== undefined)
+    assert.equal(stepScript(plain, {}), `exec sudo -n bash -s <<'STARCI_ROOT'\n${plain.script}\nSTARCI_ROOT`)
+    assert.equal(stepScript({ ...runner, root: false }, { RUNNER_TOKEN: token }), runner.script)
 })
