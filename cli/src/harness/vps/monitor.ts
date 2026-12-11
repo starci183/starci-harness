@@ -243,6 +243,15 @@ const fillDeep = (value: unknown, tokens: Readonly<Record<string, string>>, wher
 
 const hash = (text: string): string => createHash("sha256").update(text).digest("hex").slice(0, 12)
 
+/** The longest name swarm takes for a config or a secret ("only 64 [a-zA-Z0-9-_.] characters allowed"). */
+export const SWARM_NAME_MAX = 64
+
+/**
+ * The swarm name of a config: `<base>_<hash>`, the base cut so the whole stays within SWARM_NAME_MAX (a longer one is refused by the daemon at
+ * `docker stack deploy`, as `starci_monitor_grafana_dashboards_nivo_instance_json_<hash>` was, 65 characters). The hash keeps it unique.
+ */
+export const swarmConfigName = (base: string, digest: string): string => `${base.slice(0, SWARM_NAME_MAX - digest.length - 1).replace(/[_.-]+$/, "")}_${digest}`
+
 const readText = (dir: string, rel: string): string => {
     try {
         return readFileSync(join(dir, rel), "utf8")
@@ -390,7 +399,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         return [...own, ...boards, ...code].map(([rel, mount]) => {
             const key = configKey(rel)
             const onServer = filled.find((file) => file.rel === rel)
-            configs[key] = { file: `./${rel}`, name: onServer !== undefined ? `\${${onServer.env}}` : `${self.stack.replaceAll("-", "_")}_${key}_${hash(files[rel] ?? "")}` }
+            configs[key] = { file: `./${rel}`, name: onServer !== undefined ? `\${${onServer.env}}` : swarmConfigName(`${self.stack.replaceAll("-", "_")}_${key}`, hash(files[rel] ?? "")) }
             return { source: key, target: mount, mode: 0o444 }
         })
     }

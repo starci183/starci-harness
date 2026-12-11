@@ -10,7 +10,7 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
 import { gatewayConfig, INSTANCE_ID, loadIngestApps, logsPipeline, PII_PATTERN } from "./monitor-ingest.js"
-import { loadMonitorComponents, monitorDir, monitorImages, renderMonitor, selectComponents } from "./monitor.js"
+import { loadMonitorComponents, monitorDir, monitorImages, renderMonitor, selectComponents, SWARM_NAME_MAX, swarmConfigName } from "./monitor.js"
 import { loadVpsPolicy, parseServer } from "./policy.js"
 
 const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
@@ -130,4 +130,22 @@ void test("the registry refuses a second app on the same host, a verify URL that
     }
     for (const id of ["inst-a", "A_1", "x".repeat(64)]) assert.match(id, INSTANCE_ID)
     for (const id of ["", "bad id!", "a.b", "x".repeat(65), "a/b"]) assert.doesNotMatch(id, INSTANCE_ID)
+})
+
+void test("every config of the rendered stack has a swarm name of at most 64 characters (the daemon refuses a longer one at deploy)", () => {
+    const stack = parse(render(INGEST)["stack.yml"] ?? "") as { configs: Record<string, { name: string }> }
+    for (const config of Object.values(stack.configs)) assert.ok(config.name.length <= SWARM_NAME_MAX, `${config.name} is ${String(config.name.length)} characters`)
+    assert.ok(Object.values(stack.configs).some((config) => config.name.startsWith("starci_monitor_grafana_dashboards_nivo_instance") && config.name.length === SWARM_NAME_MAX))
+    assert.equal(swarmConfigName("starci_monitor_grafana_dashboards_deployments_json", "54496cba5d22"), "starci_monitor_grafana_dashboards_deployments_json_54496cba5d22", "a name that fits is unchanged")
+})
+
+void test("the read-only gateway gets its two writable folders as swarm tmpfs mounts (swarm ignores the short tmpfs key)", () => {
+    const stack = parse(render(INGEST)["stack.yml"] ?? "") as { services: Record<string, { read_only?: boolean; tmpfs?: unknown; volumes?: unknown[] }> }
+    const gateway = stack.services.ingest
+    assert.equal(gateway?.read_only, true)
+    assert.equal(gateway.tmpfs, undefined)
+    assert.deepEqual(
+        gateway.volumes?.map((volume) => (volume as { type: string; target: string }).target),
+        ["/tmp", "/var/cache/nginx"],
+    )
 })

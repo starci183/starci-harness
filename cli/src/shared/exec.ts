@@ -81,11 +81,27 @@ interface Finished extends ToolRun {
 
 const errorCode = (error: unknown): unknown => (typeof error === "object" && error !== null && "code" in error ? error.code : undefined)
 
+/**
+ * OpenSSH's banner about a key exchange without post-quantum protection (OpenSSH 10 against an older server): three `** ` lines on stderr
+ * before anything the remote command says, never the reason a command failed.
+ */
+const SSH_PQ_NOISE = /^\*\* (?:WARNING: connection is not using a post-quantum|This session may be vulnerable|The server may need to be upgraded)/i
+
+/** The non-empty stderr lines of a tool, trimmed, without OpenSSH's post-quantum banner. */
+const stderrLines = (stderr: string): string[] =>
+    stderr
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line !== "" && !SSH_PQ_NOISE.test(line))
+
 /** The line of a tool's stderr that says what went wrong: git's `fatal:` or `error:` line, else the first that is no warning or hint. */
 export const headline = (stderr: string): string => {
-    const lines = stderr.split("\n").map((line) => line.trim()).filter((line) => line !== "")
+    const lines = stderrLines(stderr)
     return lines.find((line) => /^(?:fatal|error)\b/i.test(line)) ?? lines.find((line) => !/^(?:warning|hint)\b/i.test(line)) ?? lines[0] ?? ""
 }
+
+/** The last lines of a remote step's stderr (where `set -e` scripts and docker put the real error), joined by ` | `, without the ssh banner. */
+export const stderrTail = (stderr: string, count = 3): string => stderrLines(stderr).slice(-count).join(" | ")
 
 /** True while a process with this pid runs on this host; EPERM means it runs under another user. */
 export const pidAlive = (pid: number): boolean => {
