@@ -36,6 +36,9 @@ export interface Flags {
   'allow-unpinned'?: boolean;
   push?: boolean;
   urgent?: boolean;
+  'rollback-on-fail'?: boolean;
+  /** deploy of a k3s environment: the release tag whose images it deploys (image.tag). */
+  tag?: string;
   'first-start'?: boolean;
   redeploy?: boolean;
   'data-acknowledged'?: boolean;
@@ -85,8 +88,8 @@ export type Action = (typeof ACTIONS)[number];
 /** True when `value` names one action of `starci app stack`. */
 export const isAction = (value: unknown): value is Action => (ACTIONS as readonly unknown[]).includes(value);
 
-export const BOOLEAN = new Set(['--execute', '--json', '--swarm-state', '--init-swarm', '--owner-approved', '--fix-live-restore', '--skip-public', '--skip-internal', '--allow-unpinned', '--push', '--urgent', '--first-start', '--redeploy', '--data-acknowledged', '--print-authorized-keys', '--print-gate', '--adopt', '--verify', '--renamed-from']);
-export const VALUE = new Set(['--env', '--image', '--sha', '--previous', '--out', '--release', '--since', '--timeout', '--retry', '--keep', '--ssh-cmd', '--extra-compose', '--project', '--target-binding', '--db-url-env', '--backup-out', '--db-service', '--reason', '--remote', '--ci-run', '--public-key', '--from', '--to', '--old-image', '--builder-host']);
+export const BOOLEAN = new Set(['--execute', '--json', '--swarm-state', '--init-swarm', '--owner-approved', '--fix-live-restore', '--skip-public', '--skip-internal', '--allow-unpinned', '--push', '--urgent', '--first-start', '--redeploy', '--data-acknowledged', '--print-authorized-keys', '--print-gate', '--adopt', '--verify', '--renamed-from', '--rollback-on-fail']);
+export const VALUE = new Set(['--env', '--image', '--sha', '--previous', '--out', '--release', '--since', '--timeout', '--retry', '--keep', '--ssh-cmd', '--extra-compose', '--project', '--target-binding', '--db-url-env', '--backup-out', '--db-service', '--reason', '--remote', '--ci-run', '--public-key', '--from', '--to', '--old-image', '--builder-host', '--tag']);
 export const REPEAT = new Set(['--image', '--keep', '--extra-compose', '--project']);
 /** `--ssh-cmd` replaces the configured alias for an action whose module (or the Docker transport) reaches the manager over SSH. */
 const SSH: string[] = ['--ssh-cmd'];
@@ -101,7 +104,7 @@ export const FLAGS: Readonly<Record<Action, string[]>> = Object.freeze({
   disconnect: ['--execute'],
   'build-args': ['--image'],
   render: ['--image', '--sha', '--previous', '--out', '--allow-unpinned', '--extra-compose'],
-  deploy: ['--image', '--sha', '--execute', '--out', '--timeout', '--retry', '--skip-public', '--target-binding', '--urgent', '--reason', '--remote', '--db-url-env', '--backup-out', '--first-start', '--db-service', '--ci-run', '--redeploy', '--adopt', ...SSH],
+  deploy: ['--image', '--sha', '--tag', '--rollback-on-fail', '--execute', '--out', '--timeout', '--retry', '--skip-public', '--target-binding', '--urgent', '--reason', '--remote', '--db-url-env', '--backup-out', '--first-start', '--db-service', '--ci-run', '--redeploy', '--adopt', ...SSH],
   converge: ['--since', '--timeout', ...SSH],
   verify: ['--retry', '--skip-public', '--skip-internal', '--target-binding', ...SSH],
   rollback: ['--release', '--execute', '--timeout', '--data-acknowledged', ...SSH],
@@ -199,6 +202,7 @@ const OPTIONS: Record<Action, (input: OptionInput) => Record<string, unknown>> =
     urgent: flags.urgent === true, dbUrlEnv: flags['db-url-env'], backupOut: flags['backup-out'] ? path.resolve(cwd, flags['backup-out']) : undefined,
     firstStart: flags['first-start'] === true, dbService: flags['db-service'], reason: flags.reason, remote: flags.remote,
     ciRun: flags['ci-run'], redeploy: flags.redeploy === true, adopt: flags.adopt === true,
+    tag: flags.tag, rollbackOnFail: flags['rollback-on-fail'] === true,
   }),
   converge: ({ flags }) => ({ since: flags.since, timeoutSeconds: number(flags, 'timeout') }),
   verify: ({ flags }) => ({ retrySeconds: number(flags, 'retry'), skipPublic: flags['skip-public'] === true, skipInternal: flags['skip-internal'] === true }),
@@ -289,7 +293,8 @@ export async function stackMain(argv: string[], io: StackIo = {}): Promise<numbe
       throw refusal('STACK_USAGE', 'the bound native consumer supports only complete deploy or verify');
     const config = bindStackTarget(ctx, loadDeployConfig({ repoRoot: ctx.cwd, env: flags.env ?? 'production' }), binding);
     const k3s = config.kind === 'k3s';
-    if (k3s && (flags.urgent || flags.adopt || flags['first-start'] || flags.redeploy)) throw refusal('STACK_K3S_UNSUPPORTED', 'a k3s deploy takes --image, --sha and --execute: --urgent, --adopt, --first-start and --redeploy are Swarm forms');
+    if (k3s && (flags.urgent || flags.adopt || flags['first-start'] || flags.redeploy)) throw refusal('STACK_K3S_UNSUPPORTED', 'a k3s deploy takes --image, --sha, --tag, --rollback-on-fail and --execute: --urgent, --adopt, --first-start and --redeploy are Swarm forms');
+    if (!k3s && (flags.tag !== undefined || flags['rollback-on-fail'])) throw refusal('STACK_USAGE', '--tag and --rollback-on-fail are forms of a k3s deploy: a Swarm deploy takes its images by --image or --sha and rolls back with stack rollback');
     let options = OPTIONS[action]({ flags, positional, cwd: ctx.cwd });
     // The one-command urgent deploy releases HEAD and builds its images here, before the Docker transport reaches the server.
     let prepared: UrgentReleaseResult | null = null;

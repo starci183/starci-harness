@@ -195,7 +195,7 @@ function callerFindings(name: string, job: Parsed, doc: Parsed, refuse: Parsed) 
   const environment = record(job.with) ? job.with.environment : undefined;
   if (job.environment !== undefined) findings.push(refuse(DEPLOY, `job ${name} calls a reusable workflow, which cannot bind an environment itself; pass the name as with.environment and let the called job bind it`));
   if (!nonempty(environment)) findings.push(refuse(DEPLOY, `job ${name} must pass with.environment: the GitHub environment the called deploy job binds`));
-  if (job.uses === STACK_DEPLOY && job.secrets !== 'inherit') findings.push(refuse(DEPLOY, `job ${name} calls stack-deploy.yml without \`secrets: inherit\`: a called workflow reads only the secrets its caller passes, an Environment secret included, so its SOPS_AGE_KEY would be empty (run starci app sync)`));
+  if (DEPLOY_CALLEES.has(job.uses) && job.secrets !== 'inherit') findings.push(refuse(DEPLOY, `job ${name} calls ${String(job.uses).split('/').pop()} without \`secrets: inherit\`: a called workflow reads only the secrets its caller passes, an Environment secret included, so its SOPS_AGE_KEY would be empty (run starci app sync)`));
   if (!validPermissions(job.permissions ?? doc.permissions)) findings.push(refuse(DEPLOY, `job ${name} must declare permissions at job or workflow scope`));
   if (!validConcurrency(job.concurrency ?? doc.concurrency)) findings.push(refuse(DEPLOY, `job ${name} must declare concurrency at job or workflow scope`));
   return findings;
@@ -258,13 +258,15 @@ function unboundFindings(name: string, job: Parsed, doc: Parsed, file: string, c
 }
 
 /**
- * A deployment caller of ci.yml that hands an environment to stack-deploy.yml passes its secrets on (`secrets: inherit`). A called workflow reads only
+ * A deployment caller of ci.yml that hands an environment to stack-deploy.yml or k3s-deploy.yml passes its secrets on (`secrets: inherit`). A called workflow reads only
  * the secrets its caller passes, and that holds for an Environment secret too: without the inheritance the called job, bound to its Environment,
  * reads SOPS_AGE_KEY empty. Bound, the Environment's SOPS_AGE_KEY wins over the repository's; a ci-key environment (no Environment) reads the
  * repository's CI key the same way. Every other inheritance stays refused.
  */
 const STACK_DEPLOY = './.github/workflows/stack-deploy.yml';
-const stackDeployCaller = (job: Parsed) => job.uses === STACK_DEPLOY && job.secrets === 'inherit' && record(job.with) && nonempty(job.with.environment);
+/** The reusable deploy workflows a caller hands its secrets to: stack-deploy.yml (Swarm) and k3s-deploy.yml (k3s), each binding the Environment it is given. */
+const DEPLOY_CALLEES: ReadonlySet<unknown> = new Set([STACK_DEPLOY, './.github/workflows/k3s-deploy.yml']);
+const stackDeployCaller = (job: Parsed) => DEPLOY_CALLEES.has(job.uses) && job.secrets === 'inherit' && record(job.with) && nonempty(job.with.environment);
 
 function deploymentJobFindings(name: string, job: Parsed, doc: Parsed, refuse: Parsed, file: string, ciKey: ReadonlySet<string>) {
   if (localCall(job)) return callerFindings(name, job, doc, refuse);

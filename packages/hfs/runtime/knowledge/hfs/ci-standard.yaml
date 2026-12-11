@@ -19,7 +19,7 @@ title: The one StarCi CI standard
 #   pipeline   the jobs the workflow must hold besides those, judged through the verdict
 jobs: {required: [plan, fast, lint, test, coverage, build, verdict], pipeline: [images], optional: [db-types, sonar]}
 
-# One job per environment with deploy.auto follows the verdict: its id starts with this prefix and it calls the reusable stack-deploy.yml.
+# One job per environment with deploy.auto follows the verdict: its id starts with this prefix and it calls the reusable stack-deploy.yml (Swarm) or k3s-deploy.yml (k3s).
 deployJobPrefix: deploy-
 
 # The per-job settings the managed CI renders when .starcistacks/application-stacks.yaml ci.jobs leaves them out (ci.jobs.<job>.timeoutMinutes,
@@ -52,7 +52,7 @@ items:
     by: [R251 HFS_APP_WORKFLOW_TRIGGER]
   - id: job-shape
     title: the job shape plan / fast / lint / test / coverage / build / images / verdict / sonar and the deploy jobs
-    requires: "the managed CI holds exactly the jobs of `jobs` and one `deploy-<env>` job per environment with deploy.auto; the unit run is a step of `test`; the merge, the coverage proof and the Codecov upload are steps of `coverage`, which alone holds the OIDC id-token; the verdict needs every other job and runs always; a deploy job needs the verdict and calls the reusable stack-deploy.yml, and no other job deploys"
+    requires: "the managed CI holds exactly the jobs of `jobs` and one `deploy-<env>` job per environment with deploy.auto; the unit run is a step of `test`; the merge, the coverage proof and the Codecov upload are steps of `coverage`, which alone holds the OIDC id-token; the verdict needs every other job and runs always; a deploy job needs the verdict and calls the reusable stack-deploy.yml (a Swarm environment) or k3s-deploy.yml (a k3s environment), and no other job deploys"
     covers: [app-ci]
     check: ci-standard
   - id: pull-request-ci

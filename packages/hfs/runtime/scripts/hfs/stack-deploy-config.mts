@@ -656,14 +656,18 @@ function k3sBlock(c: Collector, block: Block, probe: DeployProbe, members: Set<s
   };
 }
 
-/** The deploy block of a k3s environment: the swarm-only fields and `auto: true` are refused, `remote` is optional, the rest is read as a Swarm block reads it. */
+/** The deploy block of a k3s environment: the swarm-only fields are refused, `auto: true` needs reviewers and a sealed remote, `remote` is otherwise optional, the rest is read as a Swarm block reads it. */
 function k3sDeploy(c: Collector, block: Block, probe: DeployProbe, members: Set<string>, imagesRegistry: ImagesRegistry | null): DeployConfig {
   for (const key of SWARM_ONLY) if (block[key] !== undefined) c.problem(`deploy.${key}`, 'belongs to a docker-swarm environment: a k3s environment keeps it in its chart and values');
   const k3s = k3sBlock(c, block.k3s, probe, members);
   const checks = verify(c, block.verify, new Set());
   if (checks.exec.length > 0) c.problem('deploy.verify.exec', 'runs a command inside a Swarm task; a k3s environment verifies with deploy.verify.http');
-  // CI deploys only Swarm environments (the managed stack-deploy.yml): a k3s release is rolled by `starci app stack deploy --env <env> --execute`.
-  if (block.auto === true) c.problem('deploy.auto', 'a k3s environment is never deployed by CI (stack-deploy.yml deploys Swarm only): declare auto: false and roll it with starci app stack deploy --env <env> --execute');
+  // CI deploys a k3s environment only from a release tag, behind the required reviewers of its GitHub Environment, over its sealed server (the managed
+  // k3s-deploy.yml, owner 2026-12-11): auto needs approval reviewers (which deploy.custody ci-key cannot have) and deploy.remote.
+  if (block.auto === true) {
+    if (block.approval !== 'reviewers') c.problem('deploy.auto', 'CI deploys a k3s environment only behind the required reviewers of its GitHub Environment: declare approval: reviewers (and set the reviewers on the Environment)');
+    if (block.remote === undefined) c.problem('deploy.auto', 'CI reaches a k3s server over SSH: declare deploy.remote (its CI transport is the sealed member vps-ci of the environment, opened with the SOPS_AGE_KEY of its GitHub Environment)');
+  }
   const out: DeployConfig = {
     kind: 'k3s', stack: k3s?.release ?? 'k3s', remote: remote(c, block.remote), images: images(c, block.images, new Set(), members), volumes: [], secrets: { grants: [], settings: [] },
     environment: {}, configs: [], passEnv: [], auto: flag(c, 'deploy.auto', block.auto, false), approval: choice(c, 'deploy.approval', block.approval, APPROVALS, 'none') as DeployConfig['approval'],

@@ -83,7 +83,10 @@ function jobShape(doc: Parsed, standard: Parsed, say: Parsed, off: GatesOff) {
 
 const needsOf = (job: Parsed) => (Array.isArray(job?.needs) ? job.needs.map(String) : typeof job?.needs === 'string' ? [job.needs] : []);
 
-/** The plan, images, verdict and deploy jobs: the verdict judges every other job and always runs, the images are the reusable images.yml, a deploy job calls stack-deploy.yml after the verdict. */
+/** The reusable workflows a deploy job of ci.yml calls: stack-deploy.yml for a Swarm environment, k3s-deploy.yml for a k3s one. */
+const DEPLOY_WORKFLOWS: ReadonlySet<string> = new Set(['./.github/workflows/stack-deploy.yml', './.github/workflows/k3s-deploy.yml']);
+
+/** The plan, images, verdict and deploy jobs: the verdict judges every other job and always runs, the images are the reusable images.yml, a deploy job calls stack-deploy.yml or k3s-deploy.yml after the verdict. */
 function pipelineShape(doc: Parsed, ids: readonly string[], deployIds: readonly string[], say: Parsed) {
   const out = [];
   const others = ids.filter((id) => id !== 'verdict' && !deployIds.includes(id));
@@ -98,7 +101,7 @@ function pipelineShape(doc: Parsed, ids: readonly string[], deployIds: readonly 
   for (const id of deployIds) {
     const job = doc.jobs[id];
     if (!needsOf(job).includes('verdict')) out.push(say('job-shape', `job ${id} deploys, so it must need the verdict job`));
-    if (job.uses !== './.github/workflows/stack-deploy.yml') out.push(say('job-shape', `job ${id} deploys through the reusable ./.github/workflows/stack-deploy.yml, never with steps of its own`));
+    if (!DEPLOY_WORKFLOWS.has(String(job.uses))) out.push(say('job-shape', `job ${id} deploys through the reusable ./.github/workflows/stack-deploy.yml (Swarm) or ./.github/workflows/k3s-deploy.yml (k3s), never with steps of its own`));
   }
   return out;
 }
