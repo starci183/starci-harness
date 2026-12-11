@@ -33,6 +33,12 @@ export const INGEST_PORT = 8080
 /** The port of ingest-metrics (vmagent) and of ingest-logs' Loki push listener (Alloy loki.source.api). */
 export const INGEST_METRICS_PORT = 8429
 export const INGEST_LOGS_PORT = 3500
+/** The Retry-After seconds of the gateway's 503 when an app's verify door answers neither 200 nor 401/403 and no cached answer is left. */
+export const VERIFY_RETRY_SECONDS = 30
+/** The oldest client timestamp Loki takes from the ingest: an install's backlog after a day-long outage still lands. */
+export const LOGS_MAX_AGE = "24h"
+/** Loki's chunk age with the ingest: out-of-order lines are taken up to half of it (30m) behind a stream's newest line. */
+export const LOGS_CHUNK_AGE = "1h"
 
 /**
  * The lines the logs pipeline drops as a safety net, case-insensitive (RE2): an e-mail address, a Bearer token, a JWT, a `key: value` secret,
@@ -132,6 +138,7 @@ export const gatewayConfig = (apps: readonly IngestApp[], stack: string, pipelin
                 `      client_max_body_size ${app.metrics.body};`,
                 `      limit_req zone=${app.id}_metrics burst=${String(app.metrics.burst)} nodelay;`,
                 "      auth_request /_verify/metrics;",
+                "      error_page 500 = @verify_down;",
                 `      auth_request_set $ingest_instance ${header};`,
                 '      proxy_set_header Authorization "";',
                 '      proxy_set_header X-Scope-OrgID "";',
@@ -145,6 +152,7 @@ export const gatewayConfig = (apps: readonly IngestApp[], stack: string, pipelin
                 `      client_max_body_size ${app.logs.body};`,
                 `      limit_req zone=${app.id}_logs burst=${String(app.logs.burst)} nodelay;`,
                 "      auth_request /_verify/logs;",
+                "      error_page 500 = @verify_down;",
                 `      auth_request_set $ingest_instance ${header};`,
                 '      proxy_set_header Authorization "";',
                 `      proxy_set_header X-Scope-OrgID ${app.id}.$ingest_id;`,
@@ -173,11 +181,18 @@ export const gatewayConfig = (apps: readonly IngestApp[], stack: string, pipelin
             `      proxy_cache_key "${app.id}|$ingest_signal|$http_authorization";`,
             "      proxy_cache_valid 200 60s;",
             "      proxy_cache_valid 401 403 10s;",
-            "      proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;",
+            // a verify door down, lost or slow: a token's last answer (an expired 200 is kept until inactive=10m) still decides its pushes
+            "      proxy_cache_use_stale error timeout updating http_404 http_429 http_500 http_502 http_503 http_504;",
             "      proxy_cache_lock on;",
             "      proxy_ignore_headers Cache-Control Expires Set-Cookie Vary;",
             "      proxy_connect_timeout 3s;",
             "      proxy_read_timeout 5s;",
+            "    }",
+            // auth_request turns a verify answer other than 2xx/401/403 (a 404, a 5xx, a timeout, a host that does not resolve) with no
+            // cached answer to fall back on into a 500: the pushes get a 503 with Retry-After instead, which vmagent, Prometheus and Alloy retry
+            "    location @verify_down {",
+            `      add_header Retry-After ${String(VERIFY_RETRY_SECONDS)} always;`,
+            '      return 503 "the verify door did not answer, retry later\\n";',
             "    }",
             "    location / { return 404; }",
             "  }",
@@ -197,6 +212,8 @@ export const logsPipeline = (apps: readonly IngestApp[], stack: string): string 
         '    listen_address = "0.0.0.0"',
         `    listen_port    = ${String(INGEST_LOGS_PORT)}`,
         "  }",
+        // the client's own line timestamps are kept (Loki judges them: lokiWithIngest's out-of-order window, old-sample and future limits)
+        "  use_incoming_timestamp = true",
         `  forward_to = [${apps.map((app) => `loki.relabel.${app.id}.receiver`).join(", ")}]`,
         "}",
     ]
@@ -246,12 +263,20 @@ export const logsPipeline = (apps: readonly IngestApp[], stack: string): string 
 /** Loki's config with the apps' streams kept for their own retention, and room for their pushes. */
 export const lokiWithIngest = (text: string, apps: readonly IngestApp[]): string => {
     const header = text.split("\n").filter((line) => line.startsWith("#")).join("\n")
-    const config = parse(text) as { limits_config?: Record<string, unknown> }
+    const config = parse(text) as { limits_config?: Record<string, unknown>; ingester?: Record<string, unknown> }
     const limits = config.limits_config ?? {}
     config.limits_config = {
         ...limits,
+        // the pushes carry their clients' own timestamps (logsPipeline use_incoming_timestamp): a line more than a day old, or more than
+        // 10 minutes ahead of the server's clock, is refused; inside a stream Loki takes out-of-order lines up to max_chunk_age/2 behind its
+        // newest line, 30 minutes, the window Prometheus keeps for the metrics (prometheus.yml out_of_order_time_window)
+        unordered_writes: true,
+        reject_old_samples: true,
+        reject_old_samples_max_age: LOGS_MAX_AGE,
+        creation_grace_period: "10m",
         retention_stream: [...((limits.retention_stream as unknown[] | undefined) ?? []), ...apps.map((app) => ({ selector: `{${app.label}=~".+"}`, priority: 1, period: app.logs.retention }))],
     }
+    config.ingester = { ...config.ingester, max_chunk_age: LOGS_CHUNK_AGE }
     return `${header}\n${stringify(config, { lineWidth: 0 })}`
 }
 
