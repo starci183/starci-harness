@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.12.4 - 2026-12-11
+
+- Changed: version only, for the lite-word removal and doc edits of h-no-lite and h-no-lite-2; no behaviour change.
+
 ## 2.12.3 - 2026-12-10
 
 - Changed (train 2026-12-10): the README example provides `entityManagerToken("core")` (h-multi-db); no code changes.

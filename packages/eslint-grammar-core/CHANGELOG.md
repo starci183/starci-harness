@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.8 - 2026-12-11
+
+- Changed: version only, for the lite-word removal and doc edits of h-no-lite and h-no-lite-2; no behaviour change.
+
 ## 0.64.7 - 2026-12-09
 
 - Removed (owner 2026-12-09, with @starci/grammar 0.64.63): `starci-grammar/freestyle-has-reason` (R341, `FE_FREESTYLE_REASON_MISSING`) and the Freestyle exemption of the pane, media, icon, token, spacing and type laws; `Fragment` (`fragment-has-reason`) is the one escape hatch and its region stays exempt from every law.
