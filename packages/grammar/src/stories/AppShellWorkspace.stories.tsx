@@ -187,3 +187,30 @@ const ChatTabShell = ({ scope }: { readonly scope: ReturnType<typeof familyScope
 export const ChatTab: Story = {
   render: (_, { globals }) => <ChatTabShell scope={familyScope(globals)} />,
 };
+
+/**
+ * THE SIDEBAR HEADER OWNS ITS TOP INSET (0.64.66). A brand mark in `header` stood flush on the rail's top edge unless the collapse toggle was used. The slot now
+ * carries the rail's 12 on top; with the toggle above it (the second rail) the toggle's own 8 stands and the two never stack, so the app that composes
+ * the toggle sees no change.
+ */
+export const SidebarHeaderInset: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div style={{ display: 'flex', gap: 24, blockSize: '22rem' }}>
+      {[false, true].map((withToggle) => (
+        <div key={String(withToggle)} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <G.Text tone="muted">{withToggle ? 'Header under the collapse toggle' : 'Header alone (no toggle)'}</G.Text>
+          <div style={{ display: 'flex', minBlockSize: 0, flex: 1 }}>
+            <G.Sidebar
+              label="Workspace"
+              groups={groups}
+              selectedKey="home"
+              header={<G.IdentityLockup title="Studio" subtitle="Owner" />}
+              {...(withToggle ? { collapseLabel: 'Collapse', expandLabel: 'Expand', toggleSource: HomeGlyph, onCollapsedChange: noop } : {})}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  ),
+};

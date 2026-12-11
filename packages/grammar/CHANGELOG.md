@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.66 - 2026-12-11
+
+- Fixed (lane h-grammar-shell-gaps, three gaps NIVO's launch app found composing `Sidebar` in `WorkspaceShell`; stories `Compositions/App shell workspace` `SidebarHeaderInset`, `Navigation & Data/Pane header` `DescriptionWrapsPhone`, `SecondaryActions`, `SecondaryActionsPhone`): the `Sidebar` `header` slot owns its top inset (12, the list's inset), so a brand mark no longer stands flush on the rail's top edge when the collapse toggle is not used; under the toggle the slot still starts at 0 (the toggle's own 8), so a rail with the toggle looks as before.
+- Fixed: a `PaneHeader` whose description wraps (375) no longer runs over the line under the head. The description breaks inside the head (a long run such as `host:port` breaks too) and the head row grows: `PaneGrid` measures the tallest `PaneHeader` of the row and writes one `--grammar-pane-head-size` on its tracks, so every head and the row's one divider stay level; nothing wraps, nothing is written.
+- Added: `PaneHeader` `secondary={{ label, items }}`, the answer to a head with more than one command. A head keeps ONE primary `Button` in `actions` (the single-Button rule stands); further text commands go to `secondary`: `border` Buttons (`danger` per item) while the head is 36rem or wider, ONE "..." icon button with the same commands in its menu below it, by the head's own width (a container query), so a side pane folds them on a desktop too. Three commands no longer pass a phone's edge. Type `PaneHeaderSecondary`.
+- No codemod needed. Apps: a head that hand-built a primary Button and a "..." `DropdownMenu` (launch's VpsConsole) moves its secondary commands to `secondary` and drops its own menu, on the pin of this version.
+
 ## 0.64.65 - 2026-12-11
 
 - Fixed (lane h-grammar-mobile-2, the eight look bugs NIVO's mobile-adoption lane measured at 375 and 390; stories `Mobile standard 2 (0.64.65)/*`): a `Select` trigger is exactly 40 on a phone in every appearance (the 16px value grew it to 42; the 0.64.64 fix reached only Input). `BackToTop` is the one control size, 40 (it was 44). A one-line `Accordion` head is 40 (the vendor `py-4` made it 52); a wrapped head grows by its lines only.

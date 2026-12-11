@@ -3772,10 +3772,18 @@
         justify-content: center;
     }
 
+    /*
+     * The header slot owns its top inset (0.64.66): the rail's own 12, the list's inset, so a brand mark never sits flush on the rail's top edge. The collapse
+     * toggle above it already ends in its 8 inset, so a header that follows the toggle starts at 0 and the two never stack.
+     */
     .starci-core-sidebar-header {
         min-width: 0;
         padding-inline: 0.75rem;
-        padding-block-end: 0.75rem;
+        padding-block: 0.75rem;
+    }
+
+    .starci-core-sidebar-toggle + .starci-core-sidebar-header {
+        padding-block-start: 0;
     }
 
     .starci-core-sidebar-list {
@@ -4640,6 +4648,9 @@
      * so the heads of a grid row share one height whether or not they hold a command. The title is the one shrinking part.
      */
     .starci-core-pane-header {
+        /* its own width decides how the secondary commands stand (0.64.66), so a side pane folds them on a desktop too */
+        container-type: inline-size;
+        inline-size: 100%;
         display: flex;
         min-width: 0;
         min-height: var(--grammar-touch-size);
@@ -4657,6 +4668,18 @@
 
     .starci-core-pane-header-actions { gap: var(--grammar-inline-gap); margin-inline-start: auto; }
 
+    /*
+     * The secondary commands (0.64.66, `secondary`): Buttons while the head is 36rem or wider, ONE "..." icon button (its menu holds the same commands) below it.
+     * The head keeps one primary action; nothing queues up past a phone's edge.
+     */
+    .starci-core-pane-header-secondary { display: inline-flex; flex: none; align-items: center; gap: var(--grammar-inline-gap); }
+    .starci-core-pane-header-secondary[data-grammar-pane-header-secondary="menu"] { display: none; }
+
+    @container (max-width: 36rem) {
+        .starci-core-pane-header-secondary[data-grammar-pane-header-secondary="buttons"] { display: none; }
+        .starci-core-pane-header-secondary[data-grammar-pane-header-secondary="menu"] { display: inline-flex; }
+    }
+
     /* The head opener of a drawer pane (`drawerOpener`): shown only where the pane's area is not arranged. */
     .starci-core-pane-header-opener {
         display: var(--starci-core-pane-opener-base, none);
@@ -4670,6 +4693,8 @@
         flex: 1 1 auto;
         flex-direction: column;
         gap: 0;
+        /* the description wraps inside the head (0.64.66): a long run (an address, host:port) breaks rather than pass the head's edge, and the head grows with its lines */
+        overflow-wrap: anywhere;
     }
 
     .starci-core-pane-header-title-line {

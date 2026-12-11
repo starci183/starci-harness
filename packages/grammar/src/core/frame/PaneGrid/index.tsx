@@ -390,10 +390,48 @@ const useHeadRowMode = () => {
             if (size === null) tracks.removeAttribute("data-grammar-head-row-size")
             else if (tracks.getAttribute("data-grammar-head-row-size") !== size) tracks.setAttribute("data-grammar-head-row-size", size)
         }
-        decide()
-        const observer = new MutationObserver(decide)
+        /*
+         * The head height grows with a head that wraps (0.64.66). Every head is `--grammar-pane-head-size` tall and the grid's one divider stands at that
+         * height, so a PaneHeader whose description wraps (a phone) crossed the line. A head is measured by its PaneHeader's own box, which stays natural
+         * inside the fixed band: its height beyond the touch minimum is what the band lacks, and the tallest head sets one size for the whole row, so
+         * the heads and the divider stay level. Written on the tracks (nested grids inherit it); removed again when nothing wraps.
+         */
+        const GROW = "--grammar-pane-head-size"
+        const grow = () => {
+            let tallest: { readonly band: HTMLElement; readonly extra: number } | null = null
+            for (const header of tracks.querySelectorAll<HTMLElement>(".starci-core-pane-header")) {
+                const band = header.parentElement
+                // only a head: the first band of a pane's stack, holding the PaneHeader as its first element
+                if (band === null || band.parentElement?.firstElementChild !== band || band.firstElementChild !== header) continue
+                const extra = header.offsetHeight - (Number.parseFloat(getComputedStyle(header).minHeight) || 0)
+                if (extra > 0.5 && (tallest === null || extra > tallest.extra)) tallest = { band, extra }
+            }
+            if (tallest === null) {
+                tracks.style.removeProperty(GROW)
+                return
+            }
+            // the base size is read with the override lifted, so the size never compounds on its own growth
+            tracks.style.removeProperty(GROW)
+            const baseSize = tallest.band.getBoundingClientRect().height
+            if (baseSize > 0) tracks.style.setProperty(GROW, `${Math.ceil(baseSize + tallest.extra)}px`)
+        }
+        const resizes = new ResizeObserver(grow)
+        const observeHeaders = () => {
+            resizes.disconnect()
+            for (const header of tracks.querySelectorAll(".starci-core-pane-header")) resizes.observe(header)
+        }
+        const refresh = () => {
+            decide()
+            observeHeaders()
+            grow()
+        }
+        refresh()
+        const observer = new MutationObserver(refresh)
         observer.observe(tracks, { childList: true, subtree: true })
-        return () => observer.disconnect()
+        return () => {
+            observer.disconnect()
+            resizes.disconnect()
+        }
     }, [])
     return ref
 }

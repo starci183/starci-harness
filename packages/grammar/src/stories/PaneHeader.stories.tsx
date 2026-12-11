@@ -129,3 +129,93 @@ export const GroupRoomHead: Story = {
         </Matrix>
     ),
 }
+
+const PHONES = {
+    phone375: { name: "Phone 375 x 812", styles: { width: "375px", height: "812px" }, type: "mobile" },
+} as const
+
+const atPhone375 = {
+    parameters: { viewport: { options: PHONES }, grammar: { bleed: true } },
+    globals: { viewport: { value: "phone375", isRotated: false } },
+} as const
+
+const detailDescription = "Khách Tấn Dũng, root, 203.113.152.10:22 (cổng quản trị qua máy chủ trung gian)"
+
+/**
+ * THE DESCRIPTION WRAPS INSIDE THE HEAD (0.64.66). In a workspace page the heads of a grid row share one height and the grid draws ONE divider under
+ * the row. A description that wraps at 375 used to run over that line; the row now grows to the tallest head, so the line stays under the text and the
+ * heads of the row stay level (the list head beside it takes the same height).
+ */
+export const DescriptionWrapsPhone: Story = {
+    name: "Description wraps inside the head (375)",
+    ...atPhone375,
+    render: () => (
+        <G.Page chrome="panes" layout="workspace" header={{ title: "Máy chủ" }}>
+            <G.PaneGrid label="Máy chủ" areas={{ base: ["detail"], medium: ["list detail"] }} columns={{ base: ["fill"], medium: ["standard", "fill"] }}>
+                <G.Pane area="list" content="full" label="Danh sách">
+                    <G.PaneSection align="center"><G.PaneHeader title="Máy chủ" description="3 máy" /></G.PaneSection>
+                    <G.PaneSection><G.Text tone="muted">Danh sách.</G.Text></G.PaneSection>
+                </G.Pane>
+                <G.Pane area="detail" content="full" label="Chi tiết">
+                    <G.PaneSection align="center">
+                        <G.PaneHeader title="vps-tan-dung-01" headingLevel={1} description={detailDescription} back={{ label: "Về danh sách", onPress: noop }} />
+                    </G.PaneSection>
+                    <G.PaneSection><G.Text tone="muted">Nội dung của máy chủ.</G.Text></G.PaneSection>
+                </G.Pane>
+            </G.PaneGrid>
+        </G.Page>
+    ),
+}
+
+const secondary = {
+    label: "Thêm thao tác",
+    items: [
+        { id: "check", label: "Kiểm tra", onPress: noop },
+        { id: "edit", label: "Sửa thông tin", onPress: noop },
+    ],
+}
+
+/**
+ * ONE PRIMARY ACTION, THE REST IN `secondary` (0.64.66). A head keeps the single-Button rule (`actions`: the primary `Button` and icon buttons).
+ * Further text commands go to `secondary`: `border` Buttons while the head is 36rem or wider, one "..." icon button with the same commands in its menu below
+ * it (the head's own width, so a side pane folds them on a desktop too). At 375 three commands no longer pass the phone's edge.
+ */
+export const SecondaryActions: Story = {
+    name: "Primary action and secondary menu",
+    render: () => (
+        <Matrix>
+            <State label="Wide head: secondary as Buttons" direction="column">
+                <G.PaneHeader title="vps-tan-dung-01" headingLevel={1} description="root, 203.113.152.10:22" secondary={secondary} actions={<G.Button variant="primary" onPress={noop}>Cài đặt</G.Button>} />
+            </State>
+            <State label="Narrow head (320): secondary folds into the menu" direction="column">
+                <div style={{ inlineSize: "20rem" }}>
+                    <G.PaneHeader title="vps-tan-dung-01" headingLevel={1} description="root, 203.113.152.10:22" secondary={secondary} actions={<G.Button variant="primary" onPress={noop}>Cài đặt</G.Button>} />
+                </div>
+            </State>
+        </Matrix>
+    ),
+}
+
+export const SecondaryActionsPhone: Story = {
+    name: "Primary action and secondary menu (375)",
+    ...atPhone375,
+    render: () => (
+        <G.Page chrome="panes" layout="workspace" header={{ title: "Máy chủ" }}>
+            <G.PaneGrid label="Máy chủ" areas={["detail"]} columns={["fill"]}>
+                <G.Pane area="detail" content="full" label="Chi tiết">
+                    <G.PaneSection align="center">
+                        <G.PaneHeader
+                            title="vps-tan-dung-01"
+                            headingLevel={1}
+                            description={detailDescription}
+                            back={{ label: "Về danh sách", onPress: noop }}
+                            secondary={secondary}
+                            actions={<G.Button variant="primary" onPress={noop}>Cài đặt</G.Button>}
+                        />
+                    </G.PaneSection>
+                    <G.PaneSection><G.Text tone="muted">Nội dung của máy chủ.</G.Text></G.PaneSection>
+                </G.Pane>
+            </G.PaneGrid>
+        </G.Page>
+    ),
+}

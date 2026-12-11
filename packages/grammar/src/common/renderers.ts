@@ -67,7 +67,7 @@ export { SegmentBar, type SegmentBarProps, type SegmentBarRow, type SegmentBarSe
 export { FunnelChart, type FunnelChartLayout, type FunnelChartLost, type FunnelChartProps, type FunnelChartStage, type FunnelChartTone } from "../core/composite/FunnelChart/index.js"
 export { Board, boardAllow, boardNeedsData, boardRefuse, type BoardColumn, type BoardDropAnswer, type BoardDropHint, type BoardEndBand, type BoardMove, type BoardMoveLabels, type BoardProps } from "../core/frame/Board/index.js"
 export { PageIntro, type PageIntroLine, type PageIntroProps } from "../core/composite/PageIntro/index.js"
-export { PaneHeader, type PaneHeaderProps } from "../core/composite/PaneHeader/index.js"
+export { PaneHeader, type PaneHeaderProps, type PaneHeaderSecondary } from "../core/composite/PaneHeader/index.js"
 export { PaneDrawerOpener, type PaneDrawerOpenerProps } from "../core/composite/PaneDrawerOpener/index.js"
 export { EmptyNotice, type EmptyNoticeIllustration, type EmptyNoticeProps, type EmptyNoticeSecondary, type EmptyNoticeStep } from "../core/composite/EmptyNotice/index.js"
 export { MessageBubble, REACTION_EMOJI, type MessageBubbleGroupPosition, type MessageBubbleProps, type MessageBubbleSide, type MessageReaction, type MessageReactionLabels } from "../core/composite/MessageBubble/index.js"
