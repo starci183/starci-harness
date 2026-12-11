@@ -42,7 +42,7 @@ const PINS: readonly { readonly selector: string; readonly holds: readonly strin
     { selector: ".starci-core-data-table .table__row .table__cell", holds: ["border-block-end: var(--grammar-seam-width) solid var(--separator)"] },
     { selector: '.starci-core-data-table-row[data-grammar-selected="true"]', holds: ["background: var(--accent-soft)"] },
     { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"]', holds: ["gap: var(--grammar-row-gap)", "border: 0", "background: transparent"] },
-    { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"] .starci-core-description-pair', holds: ["border: 0", "background: var(--grammar-soft-neutral-50)", "box-shadow: none"] },
+    { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"] .starci-core-description-pair', holds: ["border: 0", "background: var(--surface-secondary)", "color: var(--surface-secondary-foreground)", "box-shadow: none"] },
     { selector: ".starci-core-section-caption", holds: ["font-size: var(--grammar-text-xs)"] },
     { selector: ".starci-core-section-count[data-grammar-section-count]", holds: ["font-size: var(--grammar-text-xs)", "border-radius: var(--grammar-radius-pill)"] },
     { selector: ".starci-core-data-table-footer", holds: ["font-size: var(--grammar-text-xs)"] },
