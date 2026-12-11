@@ -21,14 +21,16 @@ const stack = (services: Readonly<Record<string, string>>) => ({
         "schema: starci/application-stacks@1",
         "components:",
         ...Object.entries(services).flatMap(([name, image]) => [`  ${name}:`, `    image: ${image}`, "    role: stateful"]),
+        "stacks:",
+        "  app: {summary: the app}",
         "environments:",
-        "  dev:",
+        "  dev/app:",
         "    status: supported",
         "    runtime: docker-compose",
         "    composeFiles: [infra/compose/compose.yaml]",
         "",
     ].join("\n"),
-    ".starcistacks/dev/infra/compose/compose.yaml": ["services:", ...Object.entries(services).map(([name, image]) => `  ${name}:\n    image: ${image}`), ""].join("\n"),
+    ".starcistacks/dev/app/infra/compose/compose.yaml": ["services:", ...Object.entries(services).map(([name, image]) => `  ${name}:\n    image: ${image}`), ""].join("\n"),
 })
 const fake = (name: string) => ({ [`src/tests/world/fakes/${name}/server.ts`]: EXPORT })
 
@@ -57,7 +59,7 @@ test("test-world-files: the test world holds its fixed files, fakes/, kit/ and r
         ...fake("inference"),
         ...fake("postgres"),
         // a stacks entry faking a stateful service, or a service the stack does not declare, is refused on the declaration
-        "src/tests/world/test-world.config.ts": "export const { useTestWorld, useSandbox } = defineTestWorld({ stack: '.starcistacks/dev', stacks: { inference: { fakedBy: 'inference', reason: 'Serves a GPU model; the fake speaks the same protocol.' }, postgres: { fakedBy: 'postgres', reason: 'Slow.' }, ghost: { fakedBy: 'postgres', reason: 'GPU.' } } });\n",
+        "src/tests/world/test-world.config.ts": "export const { useTestWorld, useSandbox } = defineTestWorld({ stack: '.starcistacks/dev/app', stacks: { inference: { fakedBy: 'inference', reason: 'Serves a GPU model; the fake speaks the same protocol.' }, postgres: { fakedBy: 'postgres', reason: 'Slow.' }, ghost: { fakedBy: 'postgres', reason: 'GPU.' } } });\n",
     }
     const rootFiles = stack({ postgres: "postgres:16", redis: "redis:7", keycloak: "quay.io/keycloak/keycloak:26.0", inference: "ghcr.io/acme/vllm-proxy:1.0", mailpit: "axllent/mailpit:v1.20" })
     const f = projectFixture({ files, rootFiles, declaration: { optionalSlots: [] } })
@@ -95,7 +97,7 @@ test("test-world-files: without a mail host in the stack the smtp fake stays leg
         "src/tests/world/global-setup.ts": EXPORT,
         ...fake("smtp"),
         ...fake("cache"),
-        "src/tests/world/test-world.config.ts": "export const { useTestWorld, useSandbox } = defineTestWorld({ stack: '.starcistacks/dev', stacks: { redis: {} } });\n",
+        "src/tests/world/test-world.config.ts": "export const { useTestWorld, useSandbox } = defineTestWorld({ stack: '.starcistacks/dev/app', stacks: { redis: {} } });\n",
     }
     const f = projectFixture({ files, rootFiles: stack({ postgres: "postgres:16", redis: "redis:7" }), declaration: { optionalSlots: [] } })
     t.after(f.cleanup)
@@ -749,7 +751,7 @@ test("test-world-files: the world is read in its destructured form and in its ty
     const typed = [
         "import { defineTestWorld } from '@starci/test-world'",
         "import type { TestWorldApi } from '@starci/test-world'",
-        "const world: TestWorldApi = defineTestWorld({ stack: '.starcistacks/dev', stacks: { postgresql: { connections: [] } } })",
+        "const world: TestWorldApi = defineTestWorld({ stack: '.starcistacks/dev/app', stacks: { postgresql: { connections: [] } } })",
         "/** Registers the world around a spec. */",
         "export const useTestWorld: TestWorldApi['useTestWorld'] = world.useTestWorld",
         "/** The contract layer. */",

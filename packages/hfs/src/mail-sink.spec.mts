@@ -15,9 +15,9 @@ const read = (...parts: string[]): string => fs.readFileSync(path.join(STACKS, .
 const pins = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'stack', 'pins.yaml'), 'utf8')).images;
 // The template carries the project and base port placeholders; the parsers see a project name and a base port.
 const render = (text: string): string => Object.entries(scaffoldPorts(3000)).reduce((out, [name, port]) => out.replaceAll(`{{${name}}}`, port), text.replaceAll('{{project}}', 'demo')).replaceAll('{{stackSidesNote}}', 'This project has a back end (be) and a front end (fe).').replaceAll('{{stackSides}}', '{be: true, fe: true, packages: false}');
-const compose = parseYaml(render(read('dev', 'infra', 'compose', 'compose.yaml')));
+const compose = parseYaml(render(read('dev', 'app', 'infra', 'compose', 'compose.yaml')));
 const stacks = parseYaml(render(read('application-stacks.yaml')));
-const local = normalizeLocal(stacks.environments.dev.local, { project: 'demo', env: 'dev' });
+const local = normalizeLocal(stacks.environments['dev/app'].local, { project: 'demo', env: 'dev/app' });
 
 test('the dev compose runs Mailpit as the mail service, the image the stack pins and nothing built or mounted into it', () => {
   const mail = compose.services.mail;
@@ -43,7 +43,7 @@ test('the local block starts the mail service, waits for it, declares its two po
 });
 
 test('the api of the dev environment sends to the sink: its port, a plain channel on loopback and the sender', () => {
-  const api = stacks.environments.dev.local.processes.find((process: { name: string }) => process.name === 'api');
+  const api = stacks.environments['dev/app'].local.processes.find((process: { name: string }) => process.name === 'api');
   assert.equal(api.env.MAIL_HOST, '127.0.0.1');
   assert.equal(api.env.MAIL_PORT, '${port.mail}');
   assert.equal(api.env.MAIL_SECURITY, 'none');
@@ -51,13 +51,13 @@ test('the api of the dev environment sends to the sink: its port, a plain channe
 });
 
 test('a deployed environment never sends over a plain channel', () => {
-  const production = parseYaml(render(read('production', 'infra', 'swarm', 'stack.yaml')));
+  const production = parseYaml(render(read('prod', 'app', 'infra', 'swarm', 'stack.yaml')));
   assert.equal(production.services.api.environment.MAIL_SECURITY, 'starttls');
   assert.equal(production.services.mail, undefined);
 });
 
 test('the dev runbook names the sink and where to read the mails', () => {
-  const runbook = read('dev', 'README.md');
+  const runbook = read('dev', 'app', 'README.md');
   assert.match(runbook, /Mailpit/u);
   assert.match(runbook, /\*\*Mail\.\*\*/u);
   assert.match(runbook, /base \+ 92/u);

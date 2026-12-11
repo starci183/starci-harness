@@ -22,7 +22,7 @@ afterEach(() => {
     for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
 })
 
-const COMPOSE = ".starcistacks/dev/infra/compose"
+const COMPOSE = ".starcistacks/dev/app/infra/compose"
 
 const STACK_FILES = {
     [`${COMPOSE}/postgres.yaml`]: "services:\n  postgres:\n    image: pgvector/pgvector:pg16\n",
