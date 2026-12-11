@@ -149,3 +149,28 @@ void test("the read-only gateway gets its two writable folders as swarm tmpfs mo
         ["/tmp", "/var/cache/nginx"],
     )
 })
+
+void test("a verify door that answers neither 200 nor 401/403 gives the pushes a 503 with Retry-After, unless the token's last answer is cached", () => {
+    const conf = render(INGEST)["ingest/nginx.conf"] ?? ""
+    // both push locations hand auth_request's 500 (a 404, a 5xx, a timeout of the verify door) to the 503 location
+    assert.equal((conf.match(/auth_request \/_verify\/(?:metrics|logs);\n {6}error_page 500 = @verify_down;/g) ?? []).length, 2)
+    assert.match(conf, /location @verify_down \{\n {6}add_header Retry-After 30 always;\n {6}return 503 "[^"]*";\n {4}\}/)
+    // a cached answer (an expired 200 is kept until the cache's inactive=10m) still decides while the door is lost, failing or slow
+    assert.match(conf, /proxy_cache_use_stale error timeout updating http_404 http_429 http_500 http_502 http_503 http_504;/)
+    assert.match(conf, /proxy_cache_valid 200 60s;\n {6}proxy_cache_valid 401 403 10s;\n/, "an unexpected status is never cached")
+})
+
+void test("the logs keep their clients' timestamps, and Loki takes them inside sane bounds: a day back, 10 minutes ahead, 30 minutes out of order", () => {
+    const files = render(INGEST)
+    assert.match(files["ingest/logs.alloy"] ?? "", /loki\.source\.api "ingest" \{\n(?:.*\n)*? {2}use_incoming_timestamp = true\n/)
+    const loki = parse(files["loki.yaml"] ?? "") as { limits_config: Record<string, unknown>; ingester?: Record<string, unknown> }
+    assert.equal(loki.limits_config.unordered_writes, true)
+    assert.equal(loki.limits_config.reject_old_samples, true)
+    assert.equal(loki.limits_config.reject_old_samples_max_age, "24h")
+    assert.equal(loki.limits_config.creation_grace_period, "10m")
+    assert.equal(loki.ingester?.max_chunk_age, "1h", "out-of-order lines are taken up to max_chunk_age/2 = 30m, Prometheus's window")
+    assert.match(files["prometheus.yml"] ?? "", /out_of_order_time_window: 30m/)
+    const noLogs = parse(render({ ingest: true, "ingest-metrics": true })["loki.yaml"] ?? "") as { limits_config: Record<string, unknown>; ingester?: unknown }
+    assert.equal(noLogs.limits_config.reject_old_samples_max_age, "168h", "without the logs ingest the server's own logs keep their week")
+    assert.equal(noLogs.ingester, undefined)
+})
