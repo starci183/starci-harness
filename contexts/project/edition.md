@@ -75,7 +75,9 @@ slot or rule is the authority, not this page.
   (one Helm 3 chart per app, published as an OCI artifact), `deploy/k3s/` (the one install script) and `terraform/` (the vendor's own infrastructure and
   customer examples), with k3s as the reference runtime, so a customer runs its own copy and the vendor holds no customer data. The chart maps the env var
   names and images `.starcistacks/application-stacks.yaml` and the key rosters of its environments (`.starcistacks/<env>/<stack>/runtime/env/KEYS.md`) declare and invents none. `starci app check` judges what the app
-  tracks: `helm lint` and `helm template` piped to `kubeconform` per chart (a chart needing values keeps them in `charts/<chart>/ci/*.yaml`), `terraform fmt -check` and
+  tracks: `helm lint` and `helm template` piped to `kubeconform` per chart (a chart needing values keeps them in `charts/<chart>/ci/*.yaml`; a chart that declares dependencies is judged in a
+  temporary copy after `helm dependency build` filled them from its tracked `Chart.lock`, the fetched `charts/*.tgz` staying untracked, and a failed fetch is
+  `HFS_DIST_DEPS_FAILED`, offline or a broken lock), `terraform fmt -check` and
   `terraform validate` (`init -backend=false`) per root module, `shellcheck` over `deploy/k3s/*.sh`, and the drift of chart names and images from the
   declarations; a tool missing from a dev machine is a warning naming its install command, in CI an error, so an app that carries a distribution installs
   helm, kubeconform, terraform and shellcheck in its CI job. Owners: slots `app.dist-chart`, `app.deploy`, `app.dist-terraform`,

@@ -729,7 +729,7 @@ slots:
     tracked: tracked
     tier: none
     tests: none
-    rules: [HFS_PLAINTEXT_SECRET, HFS_DIST_TOOL_MISSING, HFS_DIST_CHECK_FAILED, HFS_DIST_DRIFT]
+    rules: [HFS_PLAINTEXT_SECRET, HFS_DIST_TOOL_MISSING, HFS_DIST_CHECK_FAILED, HFS_DIST_DEPS_FAILED, HFS_DIST_DRIFT]
   - id: app.dist-terraform
     since: 3.44.0
     profiles: [app]

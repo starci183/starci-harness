@@ -6122,6 +6122,17 @@ HFS_DIST_CHECK_FAILED:
   nextStep_vi: "Đọc các dòng cuối công cụ in ra, sửa tệp rồi chạy lại starci app check."
   owner: op-retry
   kind: check-finding
+HFS_DIST_DEPS_FAILED:
+  title: "The dependencies of a chart could not be fetched"
+  title_vi: "Không lấy được các chart phụ thuộc của chart"
+  meaning_vi: "Chart ở charts/<chart>/ khai báo dependencies trong Chart.yaml (R453). Trước helm lint và helm template, starci app check chạy helm dependency build theo Chart.lock đã commit, trong một bản sao tạm của cây charts/ (không ghi vào working tree; các tệp charts/*.tgz không được commit theo quy ước). Lệnh đó thất bại nên chart không được lint và render. Thông báo phân biệt hai trường hợp: không kết nối được kho chart (offline: cảnh báo trên máy dev, lỗi trong CI) hoặc Chart.lock hỏng (lệch với Chart.yaml, hay phiên bản/chart mà kho không có: luôn là lỗi)."
+  causes_vi:
+    - "Máy không có mạng, hoặc kho chart (OCI hay https) không trả lời."
+    - "Chart.lock lệch với dependencies của Chart.yaml (sửa Chart.yaml mà chưa chạy helm dependency update)."
+    - "Chart.lock ghim một phiên bản hoặc chart mà kho không phục vụ."
+  nextStep_vi: "Offline: kiểm tra mạng hoặc kho rồi chạy lại. Lock hỏng: chạy helm dependency update charts/<chart>, commit Chart.lock mới rồi chạy lại starci app check."
+  owner: op-retry
+  kind: check-finding
 HFS_DIST_DRIFT:
   title: "A chart uses an image or an env var the stack does not declare"
   title_vi: "Chart dùng image hoặc biến môi trường mà stack không khai báo"
