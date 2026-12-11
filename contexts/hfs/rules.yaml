@@ -2115,6 +2115,7 @@ rules:
       - STACKS_IMAGES_REGISTRY_INVALID
       - STACKS_K3S_KIND_MISMATCH
       - STACKS_IMAGE_JOB_INVALID
+      - STACKS_IMAGE_CHART_INVALID
     enforcers:
       - {kind: hfs, id: stacks-deploy}
     covers: repo/stacks-deploy-config-invalid
