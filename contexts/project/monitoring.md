@@ -33,24 +33,27 @@ budget of exactly what runs.
 | component | default | purpose | memory limit | why on or off by default |
 |---|---|---|---|---|
 | socket-proxy | on | the read-only Docker API (GET only) that Prometheus, Alloy and cAdvisor use to discover containers | 32M | every discovery reads it, and only it holds the socket |
-| prometheus | on | the metrics store and the alert rules; Swarm discovery of the opted-in services, of every task Swarm wants running, and of the edge Traefik | 512M | the core; retention 15d or 4GB |
+| prometheus | on | the metrics store and the alert rules; Swarm discovery of the opted-in services, of every task Swarm wants running, and of the edge Traefik | 2048M | the core; retention 30d or 200GB (the ingest's installs' series live here too) |
 | alertmanager | on | sends each app's alerts to that app's own Telegram bot (PROJECT-MONITORING-5) | 96M | an alert nobody receives is no alert |
 | monitor-bot | on when an app has a bot ready (`alert-bots`) | the two-way Telegram bot of each app: commands, alerts with buttons, the daily report (PROJECT-MONITORING-6) | 96M | nothing to poll without a bot |
 | grafana | on | dashboards (host, stacks and services, logs) and datasources as code, behind the server's door with its own login | 256M | the one place the owner reads the server |
 | node-exporter | on, global | host metrics | 64M | the host dashboard and host alerts read it |
 | cadvisor | on, global | container metrics by stack and service | 192M | the services dashboard and service alerts read it |
-| loki | on | the log store, filesystem, the compactor deleting what is older than the retention | 512M | the logs view; retention 168h (7 days) |
+| loki | on | the log store, filesystem, the compactor deleting what is older than the retention | 1024M | the logs view; retention 168h (7 days), an ingest app's streams their own (720h) |
 | alloy | on | collects logs by stack and service; is also the OTLP receiver once Tempo is on | 256M | without it no log reaches Loki |
 | blackbox | off | HTTP, TLS and uptime probes of `monitoring.probes`, with ProbeFailed (2 minutes) and CertificateExpiresSoon (under 14 days) alerts | 48M | it probes the public names from inside the server, so it only proves the name answers; turn it on for uptime and certificate alerts |
 | tempo | off | the trace store; Alloy forwards OTLP to it | 384M | no app emits traces until it adds an OpenTelemetry SDK; retention 72h |
 | pyroscope | off | continuous profiling | 384M | needs an SDK in the app and costs memory; retention 168h |
 | consul | off | one Consul server and its UI behind the door | 128M | see "Consul" below |
 | uptime-kuma | off | a status page | 192M | blackbox and Grafana already cover the same monitoring |
+| ingest | off | the public door of customer installs' pushes: checks each Bearer token at its app's verify URL (PROJECT-MONITORING-7) | 64M | only the shared monitor whose host file routes `ingest.<monitor zone>` to it |
+| ingest-metrics | off | vmagent: the installs' remote write, the verified instance label appended, on to Prometheus's receiver (on only with it) | 256M | with the ingest |
+| ingest-logs | off | Alloy: the installs' Loki pushes, the instance label from the verified tenant, capped per instance, PII safety net | 256M | with the ingest |
 | glitchtip, glitchtip-worker, glitchtip-postgres, glitchtip-redis | off | Sentry-compatible error tracking, with its own Postgres and Redis (never an app's) | 512M + 384M + 256M + 64M = 1216M | the heaviest add-on; run it only on a server with room |
 
-**Memory budget of the defaults:** about 1.9 GB of limits (1920 MB) and 808 MB of reservations; CPU limits add up to 2.4 (the monitor bot adds
+**Memory budget of the defaults:** about 3.9 GB of limits (3968 MB) and 808 MB of reservations; CPU limits add up to 2.9 (the monitor bot adds
 96 MB, 48 MB and 0.2 on a server where an app has a bot ready). The limits are the
-most the stack can take, and it usually uses far less. With every optional component on, the limits add up to about 4.2 GB (4272 MB), reservations 1624 MB, CPU limits 4.7.
+most the stack can take, and it usually uses far less. The ingest adds 576 MB of limits, 144 MB of reservations and 1.5 CPU. With every optional component on, the limits add up to about 6.8 GB (6992 MB), reservations 1816 MB, CPU limits 6.9.
 
 ## PROJECT-MONITORING-2 An environment opts in
 
@@ -253,6 +256,47 @@ is installed. It runs read-only as uid 1000 and stops first on an update, becaus
   - The docker volume share of /disk (the socket proxy does not allow `/system/df`).
   - `/restart`.
   - The app's `monitoring.bot` opt-in: today the bot follows whether an app has a bot ready.
+
+## PROJECT-MONITORING-7 Ingest from customer installs
+
+The shared monitor also takes metrics and logs pushed by the installs of a registered app on its customers' servers. One entry of
+`ops/vps/monitor/ingest.yaml` is an app's whole registration: its public `host`, its `verify` URL, the `header` the verify answer names the
+instance in, the `label` every series and stream gets, and its caps. The code is `cli/src/harness/vps/monitor-ingest.ts`.
+
+Three components, off by default, each a toggle of the server file (`monitor.components`):
+
+- **`ingest`** (nginx, the one public door). The host file's monitor addon routes the app's host to it with `components.ingest: {expose: true}`
+  (open at the edge, `auth: public` by default: the gateway is the auth). For each push it asks the app's verify URL through `auth_request`
+  with the push's `Authorization`, plus `X-Ingest-Signal: metrics|logs` and `X-Original-URI`. A 200 naming an instance id
+  (`[A-Za-z0-9_-]{1,64}`) lets the push through; a 401 or 403 is returned to the client; a 200 without a valid id is a 403. The answer is cached
+  per token and signal (200 for 60 seconds, 401/403 for 10), and a cached 200 is still served while the verify URL is down. Each token is
+  capped in requests per second and body size per signal. The client's own Authorization, `X-Scope-OrgID` and query string never pass.
+- **`ingest-metrics`** (vmagent). It takes `POST /api/v1/write` with `extra_label=<label>=<verified id>`, queues on its volume and writes on
+  to Prometheus, whose remote-write receiver is turned on only while this component runs (`appendCommand`). A series the client sent with
+  `<label>` already carries it twice, and Prometheus refuses it as a duplicate label: a client cannot write another instance's series.
+- **`ingest-logs`** (Alloy). It takes `POST /loki/api/v1/push` with the tenant `<app>.<verified id>`, drops the client's own `<label>`, sets
+  it from the tenant, keeps only that app's tenants, caps each instance's lines per second (`logs.lines`, the rest dropped), drops a line that
+  still holds an obvious token, e-mail or phone number (the install scrubs first, on its own server; this is a safety net), and pushes to
+  Loki. Loki keeps the app's streams `logs.retention` (720h) with `retention_stream`; every other stream keeps its 168h.
+
+Metrics and logs are separate pipelines with separate caps and retention. An install turns either off on its side; the app's verify URL may
+refuse one signal of an instance (it sees `X-Ingest-Signal`) and keep the other.
+
+Per app, Grafana gets the dashboard `<app>-instance` (variable `instance`: targets and pods up, CPU, memory, disk, API latency and 5xx
+rate from the install's Traefik or `http_server_request_duration_seconds`, its logs), and Prometheus the rules `IngestInstanceSilent` (no
+`up` sample for 10 minutes), `IngestPodCrashLooping` and `IngestDiskFull` (over 85%). They carry `stack: <alertStack>` when the app names
+the stack its alert bot routes, else `ingest-<app>`, held behind the null receiver (Grafana only).
+
+The contract an install follows:
+
+| | |
+|---|---|
+| metrics | `POST https://<host>/api/v1/write`, Prometheus remote write 1.0 (snappy protobuf), body at most `metrics.body` |
+| logs | `POST https://<host>/loki/api/v1/push`, Loki push (protobuf or JSON), body at most `logs.body` |
+| auth | `Authorization: Bearer <push token>` on every request; nothing else identifies the install |
+| must send | `up` of its scrapes (the silence alert and the dashboard read it); node-exporter, kube-state-metrics and its ingress metrics for the dashboard |
+| must not send | `<label>` (a series carrying it is refused; a stream's value is replaced), any `__` label, `X-Scope-OrgID` (replaced) |
+| answers | 204/200 stored, 401/403 the verify URL's refusal, 403 a verify 200 without a valid id, 413 too large, 429 over the rate (retry later), 404 another path or host |
 
 ## Consul
 

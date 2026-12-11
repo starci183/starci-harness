@@ -12,6 +12,7 @@ import { fqdnOf, routerOf, SWARM_DNS_SEARCH } from "./plan.js"
 import type { StepSecret, VpsPlan } from "./plan.js"
 import { adminsPlaceholder, alertBotLines, alertRouting, ALERTMANAGER_CONFIG_ENV, BOT_CONFIG_ENV, BOT_WEBHOOK_PORT, chatPlaceholder, tokenEnvOf, tokenFile } from "./alerts.js"
 import type { AlertBot, FilledFile } from "./alerts.js"
+import { lokiWithIngest, renderIngest } from "./monitor-ingest.js"
 import { shellQuote } from "./ssh.js"
 
 /**
@@ -76,6 +77,8 @@ const componentSchema = z.strictObject({
     datasources: z.array(loose).optional(),
     dashboards: z.array(z.string()).optional(),
     alloy: z.string().optional(),
+    /** Flags appended to another component's service command while this one runs (ingest-metrics turns on Prometheus's remote-write receiver). */
+    appendCommand: z.record(z.string().regex(NAME), z.array(z.string().min(1))).optional(),
 })
 
 const fileSchema = z.looseObject({ schema: z.enum(["starci/vps-monitor@1", "starci/vps-ci@1"]), components: z.record(z.string().regex(NAME), componentSchema) })
@@ -110,6 +113,9 @@ export const loadMonitorComponents = (policy: VpsPolicy, opsDir: string, kind: S
     for (const [name, component] of Object.entries(parsed.data.components)) if (component.networks.includes(foreign)) throw new Refusal("OPS_INVALID", `${file}: ${name} joins the network ${foreign}, which is the ${foreign} stack's own`)
     for (const [name, component] of Object.entries(parsed.data.components))
         for (const needed of component.requires ?? []) if (parsed.data.components[needed] === undefined) throw new Refusal("OPS_INVALID", `${file}: ${name} requires ${needed}, which is no component`)
+    for (const [name, component] of Object.entries(parsed.data.components))
+        for (const other of Object.keys(component.appendCommand ?? {}))
+            if (!Array.isArray(parsed.data.components[other]?.service?.command)) throw new Refusal("OPS_INVALID", `${file}: ${name} appends to the command of ${other}, which is no component with a service command`)
     return parsed.data.components
 }
 
@@ -321,6 +327,9 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
     }
     const files: Record<string, string> = {}
     const header = `# Written by \`starci vps ${kind} up\` (ops/vps/${kind}); a later edit is overwritten.\n`
+    // The ingest of customer installs (monitor-ingest.ts): its gateway's and pipelines' files, its instance dashboards and alert rules.
+    const ingest = kind === "monitor" ? renderIngest(dir, self.stack, on) : { files: {}, dashboards: [], alerts: [], apps: [] }
+    Object.assign(files, ingest.files)
 
     // Prometheus: its own file, every component's jobs, the probe jobs with blackbox, the alerting block with Alertmanager.
     if (on("prometheus")) {
@@ -329,7 +338,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
         const assembled = { ...prometheus, ...(on("alertmanager") ? { alerting: { alertmanagers: [{ static_configs: [{ targets: [`${swarmName(self.stack, "alertmanager")}:9093`] }] }] } } : {}), scrape_configs: scrape }
         files["prometheus.yml"] = header + stringify(assembled, { lineWidth: 0 })
         const alerts = parse(readText(dir, "alerts.yml")) as { groups: unknown[] }
-        const groups = [...(fillDeep(alerts.groups, base, "alerts.yml") as unknown[]), ...selected.flatMap((name) => fillDeep(components[name]?.alerts ?? [], tokensOf(name), `components.yaml ${name}.alerts`) as unknown[])]
+        const groups = [...(fillDeep(alerts.groups, base, "alerts.yml") as unknown[]), ...selected.flatMap((name) => fillDeep(components[name]?.alerts ?? [], tokensOf(name), `components.yaml ${name}.alerts`) as unknown[]), ...ingest.alerts]
         files["alerts.yml"] = header + stringify({ groups }, { lineWidth: 0 })
     }
     // With the monitor bot on, Alertmanager's receivers are webhooks to it and the bot holds the tokens and chat ids; else the receivers are
@@ -368,6 +377,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
             files[rel] = fill(readText(dir, rel), tokensOf(name), rel)
         }
     }
+    if (on("ingest-logs") && files["loki.yaml"] !== undefined) files["loki.yaml"] = lokiWithIngest(files["loki.yaml"], ingest.apps)
 
     // The configs of the stack, each named by its content's hash, so a change is a new config and a rollback finds the old one.
     const configKey = (rel: string): string => rel.replaceAll(/[^a-z0-9]+/gi, "_").toLowerCase()
@@ -375,7 +385,7 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
     const botFiles = Object.keys(files).filter((rel) => rel.startsWith("monitor-bot/"))
     const mountsOf = (name: string): { source: string; target: string; mode: number }[] => {
         const own = Object.entries(components[name]?.configs ?? {})
-        const boards = name === "grafana" ? selected.flatMap((other) => (components[other]?.dashboards ?? []).map((board): [string, string] => [board, `/etc/grafana/dashboards/${posix.basename(board)}`])) : []
+        const boards = name === "grafana" ? [...selected.flatMap((other) => components[other]?.dashboards ?? []), ...ingest.dashboards].map((board): [string, string] => [board, `/etc/grafana/dashboards/${posix.basename(board)}`]) : []
         const code = name === "monitor-bot" ? botFiles.map((rel): [string, string] => [rel.replace(/\.tmpl$/, ""), `/app/${posix.basename(rel.replace(/\.tmpl$/, ""))}`]) : []
         return [...own, ...boards, ...code].map(([rel, mount]) => {
             const key = configKey(rel)
@@ -392,6 +402,8 @@ export const renderMonitor = (policy: VpsPolicy, dir: string, components: Readon
     for (const name of selected) {
         const component = componentOf(components, name)
         const service = fillDeep(component.service ?? {}, tokensOf(name), `components.yaml ${name}.service`) as Record<string, unknown>
+        const appended = selected.flatMap((other) => components[other]?.appendCommand?.[name] ?? [])
+        if (appended.length > 0) service.command = [...(service.command as string[]), ...appended]
         const text = JSON.stringify(service)
         if (/\$(?!\$)/.test(text.replaceAll("$$", ""))) throw new Refusal("OPS_INVALID", `components.yaml ${name}.service holds a single $; write $$ for a $ the container sees`)
         const mounted = Object.entries(component.secrets ?? {}) as [MonitorSecret, string][]

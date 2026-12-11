@@ -39,7 +39,7 @@ The file has two layers.
 addon's domains and compared by meaning: which host goes to which target, and whether it is guarded.
 
 An addon with several UIs owns one zone. It sets `domain: <addon>.<zone>`, and each `expose: true` component gets
-`<component>.<addon>.<zone>`. Grafana keeps its own login (`auth: app`). Every other exposed UI sits behind an edge basic-auth
+`<component>.<addon>.<zone>`. Grafana keeps its own login (`auth: app`). The ingest gateway (`ingest`, [project/monitoring.md](../project/monitoring.md) PROJECT-MONITORING-7) is open at the edge (`auth: public`): it checks every push's Bearer token at its app's verify URL itself, and a basic-auth in front would refuse those tokens. Every other exposed UI sits behind an edge basic-auth
 middleware whose password is generated on the host. One A record per name, or one wildcard, is the owner's DNS step; plan prints it.
 
 A host that picks Keycloak as its auth tool signs these UIs in through it instead: "Sign-in through Keycloak" below.

@@ -33,12 +33,12 @@ const render = (facts: MonitorFacts, toggles: Record<string, boolean> = {}): Rea
 interface Rule { alert: string; expr: string; for?: string }
 const rulesOf = (files: Readonly<Record<string, string>>): Rule[] => (parse(files["alerts.yml"] ?? "") as { groups: { rules: Rule[] }[] }).groups.flatMap((group) => group.rules)
 
-void test("the default stack fills every token, keeps logs 7 days and metrics 15 days, and reads the host thresholds from ops/vps.yaml health", () => {
+void test("the default stack fills every token, keeps logs 7 days and metrics 30 days, and reads the host thresholds from ops/vps.yaml health", () => {
     const files = render({ target: { kind: "server", server }, alertBots: [] })
     // a Grafana dashboard's own {{device}} legends are Grafana's, not the plan's
     for (const [rel, text] of Object.entries(files)) if (!rel.endsWith(".json")) assert.doesNotMatch(text, /\{\{[A-Za-z0-9_.-]+\}\}/, `${rel} holds an unfilled token`)
     assert.match(files["loki.yaml"] ?? "", /retention_period: 168h/)
-    assert.match(files["stack.yml"] ?? "", /--storage\.tsdb\.retention\.time=15d/)
+    assert.match(files["stack.yml"] ?? "", /--storage\.tsdb\.retention\.time=30d/)
     const rules = rulesOf(files)
     const expr = (name: string): string => rules.find((rule) => rule.alert === name)?.expr ?? ""
     assert.match(expr("HostDiskFull"), new RegExp(`\\(100 - ${String(policy.health.diskAlertPercent)}\\) / 100`))

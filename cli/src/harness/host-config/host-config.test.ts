@@ -383,3 +383,15 @@ void test("status: per platform, addon and component, with use against limits; a
     assert.equal(status.red, true, "the registry and the agents are not up")
     assert.deepEqual(undeclaredOf(parsed, seen), ["swarm stack other-team", "k3s k3s namespace registry (zot)"])
 })
+
+void test("an exposed ingest gateway is routed open at the edge to its stack's port 8080: it checks every push's token itself", () => {
+    const text = broken("      grafana:      { image: grafana/grafana:13.3.0, expose: true }\n", "      grafana:      { image: grafana/grafana:13.3.0, expose: true }\n      ingest:       { expose: true }\n")
+    const parsed = parseHostConfig(text, fixturePath)
+    const monitor = parsed.addons.find((addon) => addon.name === "monitor")
+    assert.ok(monitor !== undefined)
+    assert.ok(exposedHosts(monitor).some((entry) => entry.host === "ingest.monitor.example.org" && entry.auth === "public" && entry.port === 8080))
+    const route = desiredRoutes(parsed).find((entry) => entry.domains.includes("ingest.monitor.example.org"))
+    assert.equal(route?.target, "starci-monitor_ingest:8080")
+    assert.equal(route.basicAuth, undefined, "a basic-auth in front would refuse the installs' Bearer tokens")
+    assert.equal(route.forwardAuth, undefined)
+})

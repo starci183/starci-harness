@@ -514,7 +514,11 @@ const crossCheck = (doc: z.infer<typeof file>, fileName: string, catalog: Catalo
 }
 
 /** The ports of the monitoring components the plan knows; another component names its port. */
-export const COMPONENT_PORTS: Readonly<Record<string, number>> = { grafana: 3000, prometheus: 9090, alertmanager: 9093, loki: 3100, tempo: 3200, pyroscope: 4040, victoriametrics: 8428, gatus: 8080, glitchtip: 8000, opencost: 9090 }
+export const COMPONENT_PORTS: Readonly<Record<string, number>> = { grafana: 3000, prometheus: 9090, alertmanager: 9093, loki: 3100, tempo: 3200, pyroscope: 4040, victoriametrics: 8428, ingest: 8080, gatus: 8080, glitchtip: 8000, opencost: 9090 }
+
+/** Who guards an exposed component the file does not say: Grafana its own login, the ingest gateway itself (it checks every push's token at
+ * its app's verify URL, ops/vps/monitor/ingest.yaml; a basic-auth in front would refuse the installs' Bearer tokens), else the edge basic-auth. */
+const defaultAuth = (componentName: string): "basic" | "app" | "public" => (componentName === "grafana" ? "app" : componentName === "ingest" ? "public" : "basic")
 
 /** The derived host names of an addon's exposed components: `<component>.<domain>`, with the port and who guards it. */
 export const exposedHosts = (addon: Pick<Addon, "domain" | "components">): { readonly component: string; readonly host: string; readonly port: number; readonly auth: "basic" | "app" | "public" }[] =>
@@ -522,7 +526,7 @@ export const exposedHosts = (addon: Pick<Addon, "domain" | "components">): { rea
         ? []
         : Object.entries(addon.components ?? {})
               .filter(([, c]) => c.expose)
-              .map(([componentName, c]) => ({ component: componentName, host: c.host ?? `${componentName}.${addon.domain ?? ""}`, port: c.port ?? COMPONENT_PORTS[componentName] ?? 80, auth: c.auth ?? (componentName === "grafana" ? "app" : "basic") }))
+              .map(([componentName, c]) => ({ component: componentName, host: c.host ?? `${componentName}.${addon.domain ?? ""}`, port: c.port ?? COMPONENT_PORTS[componentName] ?? 80, auth: c.auth ?? defaultAuth(componentName) }))
 
 /** Parses and validates one host file's text; refuses with every problem at once. */
 export const parseHostConfig = (text: string, filePath: string, catalog: Catalog = defaultCatalog()): HostConfig => {
