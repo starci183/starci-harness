@@ -38,15 +38,41 @@ export function withRuleMemo<T>(memo: RuleMemo, run: () => T): T {
 
 /** The findings of per-file `rules` over `files`, from the cache when one is installed. Rules run in order, each over the files it must judge. */
 export function memoFiles(scopeRoot: string, files: readonly string[], rules: readonly FileRule[]): CheckFinding[] {
+  rulePulse();
   return active ? active.files(scopeRoot, files, rules) : rules.flatMap((rule) => rule.run([...files]));
 }
 
 /** The value of a per-file unit of a cross-file rule, from the cache when one is installed (see `RuleMemo.unit`). */
 export function memoUnit<T>(scopeRoot: string, id: string, file: string, extra: string, empty: T, compute: () => T): T {
+  rulePulse();
   return active ? active.unit(scopeRoot, id, file, extra, empty, compute) : compute();
 }
 
 /** The findings of a cross-file rule, from the cache when one is installed. */
 export function memoKeyed(scopeRoot: string, id: string, run: () => CheckFinding[]): CheckFinding[] {
+  rulePulse();
   return active ? active.keyed(scopeRoot, id, run) : run();
+}
+
+let pulseTo: (() => void) | null = null;
+let pulsedAt = 0;
+
+/**
+ * Runs `run` with `pulse` called, at most once a second, whenever a rule reports that it is still working. The structure pass is
+ * synchronous, so a timer never fires while it runs: its rules call `rulePulse` from their loops and the pass prints its progress
+ * line from `pulse`, so a slow run is visibly alive.
+ */
+export function withRulePulse<T>(pulse: () => void, run: () => T): T {
+  const before = pulseTo;
+  pulseTo = pulse;
+  try { return run(); } finally { pulseTo = before; }
+}
+
+/** A rule's "still working": cheap enough for an inner loop, a no-op with no pulse installed. */
+export function rulePulse(): void {
+  if (pulseTo === null) return;
+  const now = Date.now();
+  if (now - pulsedAt < 1000) return;
+  pulsedAt = now;
+  pulseTo();
 }

@@ -14,7 +14,7 @@ import { emitContractsAsync } from '../emit/contracts.mjs';
 import { summarize } from '../runtime/scripts/hfs/check-results.mjs';
 import { managedFindings } from '../sync/managed.mjs';
 import type { Presets } from '../sync/index.mjs';
-import { withRuleMemo } from '../runtime/scripts/hfs/rule-memo.mjs';
+import { withRuleMemo, withRulePulse } from '../runtime/scripts/hfs/rule-memo.mjs';
 import { RecordSet, hostData, portableData, scopedStep } from './records.mjs';
 import { FILE_RULES_STEP, RULE_STEP_PREFIX, UNIT_STEP_PREFIX, createStructureMemo } from './structure-memo.mjs';
 import { makeReport } from './report.mjs';
@@ -130,12 +130,18 @@ export async function runStructurePass(session: CheckSession, input: PassInput):
     },
   };
   const step = session.progress.step('hfs', 'structure', tracked.length);
-  const result = withRuleMemo(structure.memo, () => (input.hfs
+  // The pass runs synchronously, so its rules pulse from their loops and the step prints its running line (every 10 s) while they work.
+  const pulse = (): void => {
+    const counts = structure.counts;
+    step.tick(Math.min(tracked.length, counts.filesChecked + counts.filesReused), reused + counts.filesReused + counts.keyedReused + counts.unitsReused,
+      checked + counts.filesChecked + counts.keyedChecked + counts.unitsChecked);
+  };
+  const result = withRulePulse(pulse, () => withRuleMemo(structure.memo, () => (input.hfs
     ? withUnusedSymbolMemo(unusedMemo, () => withoutBootProof(() => checkRepository({ repoRoot, harness, extraFindings: extra, machine: cachedMachine })))
     : (() => {
       const slot = withUnusedSymbolMemo(unusedMemo, () => withoutBootProof(() => checkRepo({ repoRoot, harness, extraFindings: [], surface: 'check' })));
       return { ...slot, machine: { status: 'skipped', reason: '--secrets alone runs the rules, not the machine' } } as RepositoryResult;
-    })()));
+    })())));
   const filesChecked = structure.counts.filesChecked, filesReused = structure.counts.filesReused;
   const keyedChecked = structure.counts.keyedChecked + structure.counts.unitsChecked, keyedReused = structure.counts.keyedReused + structure.counts.unitsReused;
   step.tick(tracked.length, reused + filesReused + keyedReused, checked + filesChecked + keyedChecked);

@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.50 - 2026-12-11
+
+- Fixed (h-unused-symbol-memo, R280 `HFS_UNUSED_SYMBOL`): the unused-symbol value flow no longer blows up on deep generic helper layers. `valuesOf` (unused-symbol-flow.mts) and `staticStrings` (unused-symbol-values.mts) walked every path of the call graph: a parameter resolves to every call-site argument and a call to every returned expression, and the cycle check was path-local, so a node reached by many paths was resolved once per path (exponential in the depth; NIVO's `starci app check` sat at "hfs structure start" for over 25 minutes). Both are now memoized per node within the analysis state. A result is kept only when no cycle check hit while it was computed, so a kept result is the same under every path and the verdicts match the walk of every path; `staticStrings` choices cut by its depth limit are kept per remaining depth. Leaves and string choices are deduplicated.
+- Added (same lane): caps on one resolution (depth 256, 4096 leaves per node, 200000 steps per top-level call). Past a cap the node is an unknown leaf, which can only hide a catalog read, so the side's catalog-key verdicts are withheld (never reported as unused) and one line on stderr says so; enum, queue and error-code verdicts do not use the value flow and stay.
+- Added (same lane): the structure step of `starci app check` prints its running line while its synchronous rules work (`withRulePulse`/`rulePulse` in rule-memo.mts, pulsed per rule, per unit, per analysed source and every 1024 flow steps; the step's 10-second throttle applies), so a slow run is visibly alive.
+- App follow-up: none.
+
 ## 6.17.49 - 2026-12-11
 
 - Changed, breaking (h-stacks-env-stack, PROJECT-STACKS-1, owner 2026-12-11 "dev/{stackA,stackB}", "allow bản mới nhất là array thôi nhé"): `.starcistacks/` has two axes. An environment is one of `dev`, `staging`, `prod`; a stack is what runs (lower kebab, e.g. `app`, `control`, `self-hosted`); a unit is `<env>/<stack>`, which is both the key under `environments:` and the folder `.starcistacks/<env>/<stack>/`. The declaration gains a required top-level `stacks: {<stack>: {summary}}`; a unit whose stack it does not declare is refused. A stack may run in some environments only, and promotion runs only where a stack has staging and prod units. A stack folder holding only `.gitkeep` is a placeholder and needs no declaration.

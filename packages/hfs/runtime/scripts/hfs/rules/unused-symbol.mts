@@ -9,6 +9,7 @@ import { argumentBindings, callable, jsonCatalogBindings, jsonCatalogRead, stati
 import { catalogNamespace, translationBindings } from './unused-symbol-translators.mjs';
 import { applyDynamicKeysLedger } from './unused-symbol-ledger.mjs';
 import { returnedExpressions, valuesOf } from './unused-symbol-flow.mjs';
+import { rulePulse } from '../rule-memo.mjs';
 import type { Parsed, Repo, Ts } from './rule-types.mjs';
 
 export const HFS_UNUSED_SYMBOL = 'HFS_UNUSED_SYMBOL';
@@ -268,6 +269,7 @@ function collectLiteralReads(state: Parsed, node: Parsed) {
 
 function sourceReads(state: Parsed, sources: Parsed) {
   for (const source of sources.values()) {
+    rulePulse();
     const visit = (node: Parsed) => {
       const { ts } = state;
       if (ignoredRead(state, node, source)) return;
@@ -349,7 +351,11 @@ function computeUnusedSymbols({ repoRoot, files, repo = {}, isRoot = false, inSc
   for (const candidate of state.candidates) if (candidate.kind === 'error code' && state.reads.has(candidate.value)) candidate.used = true;
   const liveCodes = new Set(state.candidates.filter(candidate => candidate.kind === 'error code' && candidate.used).map(candidate => candidate.value));
   const findings = new Map();
+  // A value flow past its caps left some expression an unknown leaf, which can only hide a catalog read: withhold those verdicts.
+  const flowUnknown = (state as Parsed).flowOverflow === true;
+  if (flowUnknown) process.stderr.write(`hfs: ${HFS_UNUSED_SYMBOL} value flow in ${repoRoot} passed its caps; catalog-key verdicts withheld for this side.\n`);
   for (const candidate of state.candidates) {
+    if (flowUnknown && candidate.kind === 'catalog key') continue;
     if (candidate.used || candidate.kind === 'catalog key' && catalogRead(state, candidate, liveCodes) || !inScope(candidate.path)) continue;
     const extra = { ...candidate };
     delete extra.used;

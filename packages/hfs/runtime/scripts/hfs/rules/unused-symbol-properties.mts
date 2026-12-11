@@ -37,7 +37,12 @@ function entryProperty(state: Parsed, entry: Parsed, name: string | null,seen: P
 
 /** Fold writes in source order, with branch-local cycle detection and explicit absence. */
 export function ownerProperty(state: Parsed, owner: Parsed, name: string | null,visited: Parsed, resolve: Parsed) {
-  if ((!state.ts.isObjectLiteralExpression(owner) && !state.ts.isJsxAttributes(owner)) || visited.has(owner)) return null;
+  if (!state.ts.isObjectLiteralExpression(owner) && !state.ts.isJsxAttributes(owner)) return null;
+  if (visited.has(owner)) {
+    // The value-flow memo keeps no result computed under a path-dependent cycle hit (unused-symbol-flow.mts noteFlowCycle).
+    state.flowCycles = (state.flowCycles ?? 0) + 1;
+    return null;
+  }
   const seen = new Set([...visited, owner]);
   return owner.properties.reduce((before: Parsed, entry: Parsed) => mergeProperty(before, entryProperty(state, entry, name, seen, resolve)), ABSENT_PROPERTY);
 }

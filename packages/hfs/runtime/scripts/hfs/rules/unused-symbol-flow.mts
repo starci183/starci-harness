@@ -3,6 +3,7 @@
 import { nameText as nameOf } from '../../lib/ts-ast.mjs';
 import { unwrapCatalogExpression as unwrap } from '../../lib/ts-analysis.mjs';
 import { assignmentTarget, excludesNull, ownerProperty, propertiesOf, propertyValues, writesTarget } from './unused-symbol-properties.mjs';
+import { rulePulse } from '../rule-memo.mjs';
 import type { Parsed, Ts } from './rule-types.mjs';
 
 const ARRAY_CALLBACK = /^(?:map|flatMap|forEach|filter|find|some|every)$/u;
@@ -235,13 +236,91 @@ function typedPropertyValues(state: Parsed, node: Parsed, seen: Parsed) {
 
 const isNullish = (ts: Ts, node: Parsed) => node.kind === ts.SyntaxKind.NullKeyword || ts.isIdentifier(node) && node.text === 'undefined';
 
-/** Leaf expressions `expression` may evaluate to. A translator variable and any unresolvable expression is its own leaf. */
+/**
+ * Caps on one resolution. A deep wrapper chain or a call graph that fans out stays linear under the memo below, but a large
+ * recursive cycle is never memoized (its leaves depend on the path), so these bound it. Past any cap the node is its own unknown
+ * leaf and `state.flowOverflow` is set: an unknown leaf can only hide a read, so R280 withholds its catalog-key verdicts.
+ */
+export const FLOW_DEPTH_LIMIT = 256;
+export const FLOW_LEAF_LIMIT = 4096;
+export const FLOW_STEP_BUDGET = 200_000;
+
+/**
+ * The memo of one state: `valuesOf` leaves per node, and `staticStrings` choices per node in its strict and loose modes. Uncut
+ * choices are kept with the depth they need (valid wherever that much depth remains); choices its depth limit cut are kept per
+ * remaining depth.
+ */
+type StringMemo = { whole: Map<Parsed, { strings: string[]; need: number }>; cut: Map<Parsed, Map<number, string[]>> };
+type FlowMemo = { stamp: unknown[]; results: Map<Parsed, Parsed[]>; strings: [StringMemo, StringMemo]; depth: number; steps: number; stringDepth: number; stringSteps: number };
+const flowMemos = new WeakMap<object, FlowMemo>();
+
+/** The specs' seam: off, `valuesOf` and `staticStrings` walk every path with no memo, no dedupe and no caps, as before the memo. */
+let memoOn = true;
+export const useFlowMemo = (on: boolean) => { memoOn = on; };
+export const flowMemoOn = () => memoOn;
+
+/**
+ * The memo of a state, valid while what `valuesOf` reads stays the same: the analysed sources, the bound arguments and the
+ * translator set (bindings grow while translators are found, so a change starts a fresh memo).
+ */
+export function flowMemo(state: Parsed): FlowMemo {
+  const stamp = [state.flowSources, state.arguments, state.arguments?.size, state.translators, state.translators?.size];
+  let memo = flowMemos.get(state);
+  if (!memo || memo.stamp.some((value, index) => value !== stamp[index])) {
+    memo = { stamp, results: new Map(), strings: [{ whole: new Map(), cut: new Map() }, { whole: new Map(), cut: new Map() }], depth: 0, steps: 0, stringDepth: 0, stringSteps: 0 };
+    flowMemos.set(state, memo);
+  }
+  return memo;
+}
+
+/**
+ * A branch-local cycle check that found its node on the current path. A result computed under such a hit depends on the path
+ * (the node met again is a leaf here and expanded elsewhere), so no frame open at that moment is memoized.
+ */
+export const noteFlowCycle = (state: Parsed) => { state.flowCycles = (state.flowCycles ?? 0) + 1; };
+
+export const flowOverflow = (state: Parsed) => {
+  state.flowOverflow = true;
+  noteFlowCycle(state);
+};
+
+const overflow = (state: Parsed, node: Parsed) => {
+  flowOverflow(state);
+  return [node];
+};
+
+export const distinct = <T,>(values: T[]): T[] => values.length < 2 ? values : [...new Set(values)];
+
+/**
+ * Leaf expressions `expression` may evaluate to. A translator variable and any unresolvable expression is its own leaf.
+ * Memoized per node within a state: a result is kept only when no cycle check hit during its computation, so a kept result is the
+ * same under every path and the verdicts match the unmemoized walk, while a node reached by many paths is resolved once.
+ */
 export function valuesOf(state: Parsed, expression: Parsed, visited = new Set()): Parsed {
-  const { ts } = state;
-  const node = unwrap(ts, expression);
+  const node = unwrap(state.ts, expression);
   if (!node) return [];
-  if (visited.has(node)) return [node];
-  const seen = new Set([...visited, node]);
+  if (visited.has(node)) {
+    noteFlowCycle(state);
+    return [node];
+  }
+  if (!memoOn) return resolveNode(state, node, new Set([...visited, node]));
+  const memo = flowMemo(state);
+  const known = memo.results.get(node);
+  if (known) return known;
+  if (memo.depth === 0) memo.steps = 0;
+  if (memo.depth >= FLOW_DEPTH_LIMIT || ++memo.steps > FLOW_STEP_BUDGET) return overflow(state, node);
+  if ((memo.steps & 1023) === 0) rulePulse();
+  const cycles = state.flowCycles ?? 0;
+  memo.depth++;
+  let values: Parsed[];
+  try { values = distinct(resolveNode(state, node, new Set([...visited, node]))); } finally { memo.depth--; }
+  if (values.length > FLOW_LEAF_LIMIT) return overflow(state, node);
+  if ((state.flowCycles ?? 0) === cycles) memo.results.set(node, values);
+  return values;
+}
+
+function resolveNode(state: Parsed, node: Parsed, seen: Parsed): Parsed {
+  const { ts } = state;
   const orLeaf = (values: Parsed) => values.length ? values : [node];
   const narrowed = (values: Parsed) => orLeaf(excludesNull(state, node) ? values.filter((value: Parsed) => value.kind !== ts.SyntaxKind.NullKeyword) : values);
   if (ts.isConditionalExpression(node)) return [...valuesOf(state, node.whenTrue, seen), ...valuesOf(state, node.whenFalse, seen)];
