@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.64.67 - 2026-12-11
+## 0.64.69 - 2026-12-11
 
 - Changed (lane h-grammar-radius, owner decision 2026-12-11; story `Foundations/Radius`): the corner system is six roles and one knob. An app
   tunes only `--radius`; every corner is `--grammar-radius-round` (50%), `-pill` (999px), `-surface` (1.5 x `--radius`), `-item`
@@ -26,6 +26,9 @@ Versioned history starts at beta; earlier history is in git.
 - Apps: brand.css drops `--field-radius` and `--starci-core-card-radius` and keeps `--radius`; an app stylesheet that reads a deleted
   token (such as `var(--starci-core-surface-radius)`) drops that corner and lets the Grammar part draw its role.
   `@starci/stylelint-canon` `starci/radius-role` (its next release) refuses the old ones. No codemod.
+
+## 0.64.67 - 2026-12-11
+
 - Added (lane h-auth-admin-gaps, three gaps NIVO's staff sign-in found; stories `Forms/InputAutofillHints`, `Compositions/Page sub tabs/NoTabSelected`, `NoTabSelectedDark`, `Leaves/Button variant/GhostIconButton`): `Input` takes `autoComplete`, the browser's autofill hint, over the one its `kind` implies (`text` says `off`, `password` says `current-password`): a sign-in form names its account field `autoComplete="username"` so a password manager fills it. The `kind` still decides `type` and `inputMode`.
 - Added: a "no tab selected" state for a page outside the tab set. `Tabs` (so the page header's `tabs`, row 1) takes `selectedKey: null`: no tab draws as current (no underline, no selected ink), every tab reads `aria-selected="false"`, the first enabled tab stays the keyboard's tab stop, and choosing any tab, the first one included, navigates or calls `onSelect` as before. The `Page` body is then no `tabpanel` (no tab controls it). Omitting `selectedKey` still means "derive it from the path" for link tabs.
 - Documented (no code, no new look): the ghost icon button already exists as `IconButton variant="link"` (0.64.51, owner "icon as link": no plate, no ring and no hover ground in any state). The owner's rule "a row's more is a ghost icon button, never a bordered circle" is that look: a `ListRow` or `Section kind="list"` row `menu` draws it, and a hand-built row writes `<IconButton variant="link" glyph="more" label="..." />`. There is no `ghost` value, by the Button's four-look law. The README, `docs/button-variant-props.md` and the `IconButton` comment say so; the README no longer claims three looks.

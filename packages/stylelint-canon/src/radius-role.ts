@@ -13,7 +13,7 @@
 import valueParser from "postcss-value-parser"
 import { makeRule } from "./lib/make-rule.ts"
 
-/** The corner tokens the six roles replaced (`@starci/grammar` 0.64.67). */
+/** The corner tokens the six roles replaced (`@starci/grammar` 0.64.69). */
 export const DELETED_RADIUS_TOKENS: readonly string[] = [
   "--grammar-radius-2xs", "--grammar-radius-xs", "--grammar-radius-sm", "--grammar-radius-md", "--grammar-radius-lg", "--grammar-radius-xl",
   "--grammar-radius-card", "--grammar-button-radius", "--grammar-nav-item-radius", "--grammar-tile-row-radius", "--grammar-tile-head-radius",
