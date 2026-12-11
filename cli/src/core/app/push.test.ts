@@ -308,7 +308,7 @@ void test("a lane push whose remote head is no ancestor of the commit is refused
             return git(args)
         },
     }
-    assert.throws(() => warmAndPush(diverged, ["origin", "HEAD:lane/x"], "dev", "lane/x"), (error: unknown) => error instanceof Refusal && error.code === "LANE_PUSH_NOT_FAST_FORWARD" && /git merge -s ours origin\/lane\/x/u.test(error.message))
+    assert.throws(() => warmAndPush(diverged, ["origin", "HEAD:lane/x"], "dev", "lane/x"), (error: unknown) => error instanceof Refusal && error.code === "LANE_PUSH_NOT_FAST_FORWARD" && error.message.includes('git merge -s ours origin/lane/x'))
     assert.deepEqual(log, [], "no check, no push")
     assert.ok(asked.some((line) => line.startsWith("merge-base --is-ancestor")))
     // A push of dev is no lane push: the ancestry is never read.
