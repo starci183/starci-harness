@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-12-11
+## 0.64.67 - 2026-12-11
 
 - Changed (lane h-grammar-radius, owner decision 2026-12-11; story `Foundations/Radius`): the corner system is six roles and one knob. An app
   tunes only `--radius`; every corner is `--grammar-radius-round` (50%), `-pill` (999px), `-surface` (1.5 x `--radius`), `-item`
@@ -25,7 +25,7 @@ Versioned history starts at beta; earlier history is in git.
 - Added: `starci-grammar/no-literal` refuses a corner that is not one of the six roles (a step, `--radius` itself) and the deleted tokens.
 - Apps: brand.css drops `--field-radius` and `--starci-core-card-radius` and keeps `--radius`; an app stylesheet that reads a deleted
   token (such as `var(--starci-core-surface-radius)`) drops that corner and lets the Grammar part draw its role.
-  `@starci/stylelint-canon` 2.10.0 `starci/radius-role` refuses the old ones. No codemod.
+  `@starci/stylelint-canon` `starci/radius-role` (its next release) refuses the old ones. No codemod.
 
 ## 0.64.66 - 2026-12-11
 
