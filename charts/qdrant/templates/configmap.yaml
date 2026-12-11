@@ -1,0 +1,20 @@
+{{- /*
+Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+Modelled on bitnami/charts/bitnami/redis templates/configmap.yaml (Copyright Broadcom, Inc., Apache-2.0).
+The API key is never written here: it is passed as QDRANT__SERVICE__API_KEY from auth.existingSecret.
+*/}}
+
+{{- if (include "qdrant.createConfigmap" .) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ printf "%s-configuration" (include "common.names.fullname" .) }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+  {{- if .Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
+  {{- end }}
+data:
+  config.yaml: |-
+    {{- include "qdrant.configuration" . | nindent 4 }}
+{{- end }}

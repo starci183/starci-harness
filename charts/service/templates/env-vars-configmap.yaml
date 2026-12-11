@@ -1,0 +1,8 @@
+{{- /*
+Copyright StarCi. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+{{- if .Values.envVarsCM }}
+{{- include "service.envVarsConfigMap" (dict "context" $) }}
+{{- end }}

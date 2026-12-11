@@ -1,0 +1,36 @@
+# Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+# Built on the Bitnami `common` library chart (Copyright Broadcom, Inc., Apache-2.0); the Rancher contract is
+# rewritten from Rancher's own chart (rancher 2.16.0, Apache-2.0).
+
+annotations:
+  category: Infrastructure
+  licenses: Apache-2.0
+  images: |
+    - name: rancher
+      image: docker.io/rancher/rancher:v2.16.0
+    - name: rancher-assets
+      image: docker.io/rancher/rancher-assets:v2.16-20261126T1714Z
+    - name: mirrored-bci-micro
+      image: docker.io/rancher/mirrored-bci-micro:16.0-23.2
+apiVersion: v2
+appVersion: v2.16.0
+dependencies:
+  - name: common
+    repository: oci://registry-1.docker.io/bitnamicharts
+    tags:
+      - bitnami-common
+    version: 2.x.x
+description: Rancher (the upstream rancher/rancher image) as one replica in cattle-system with TLS external. Bitnami chart layout on the Bitnami common library, rewritten from Rancher's own chart; the bootstrap password comes only from an existing Secret.
+home: https://github.com/starci183/starci-harness/tree/dev/charts/rancher
+icon: https://raw.githubusercontent.com/rancher/ui/master/public/assets/images/logos/welcome-cow.svg
+keywords:
+  - rancher
+  - kubernetes
+  - cluster-management
+maintainers:
+  - name: starci183
+name: rancher
+sources:
+  - https://github.com/rancher/rancher
+  - https://releases.rancher.com/server-charts/stable
+version: 0.1.0

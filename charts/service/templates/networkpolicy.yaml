@@ -1,0 +1,67 @@
+{{- /*
+Copyright StarCi. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+{{- if and .Values.networkPolicy.enabled (not .Values.configOnly) }}
+{{- $np := .Values.networkPolicy }}
+kind: NetworkPolicy
+apiVersion: {{ include "common.capabilities.networkPolicy.apiVersion" . }}
+metadata:
+  name: {{ include "service.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "service.labels" (dict "context" $) | nindent 4 }}
+  {{- with include "service.annotations" (dict "context" $) }}{{ . | nindent 2 }}{{- end }}
+spec:
+  podSelector:
+    matchLabels: {{- include "service.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  {{- if $np.allowExternalEgress }}
+  egress:
+    - {}
+  {{- else }}
+  egress:
+    # Allow DNS resolution
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    {{- if $np.extraEgress }}
+    {{- include "common.tplvalues.render" (dict "value" $np.extraEgress "context" $) | nindent 4 }}
+    {{- end }}
+  {{- end }}
+  ingress:
+    - ports:
+        - port: {{ .Values.containerPorts.http }}
+        {{- range .Values.extraContainerPorts }}
+        - port: {{ .containerPort }}
+        {{- end }}
+      {{- if not $np.allowExternal }}
+      from:
+        - podSelector:
+            matchLabels: {{- include "service.selectorLabels" . | nindent 14 }}
+        {{- if $np.addExternalClientAccess }}
+        - podSelector:
+            matchLabels:
+              {{ include "service.fullname" . }}-client: "true"
+        {{- end }}
+        {{- if $np.ingressPodMatchLabels }}
+        - podSelector:
+            matchLabels: {{- include "common.tplvalues.render" (dict "value" $np.ingressPodMatchLabels "context" $) | nindent 14 }}
+        {{- end }}
+        {{- if $np.ingressNSMatchLabels }}
+        - namespaceSelector:
+            matchLabels: {{- include "common.tplvalues.render" (dict "value" $np.ingressNSMatchLabels "context" $) | nindent 14 }}
+          {{- if $np.ingressNSPodMatchLabels }}
+          podSelector:
+            matchLabels: {{- include "common.tplvalues.render" (dict "value" $np.ingressNSPodMatchLabels "context" $) | nindent 14 }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+    {{- if $np.extraIngress }}
+    {{- include "common.tplvalues.render" (dict "value" $np.extraIngress "context" $) | nindent 4 }}
+    {{- end }}
+{{- end }}

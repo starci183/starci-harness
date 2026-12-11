@@ -1,0 +1,44 @@
+{{- /*
+Copyright StarCi. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+{{- include "service.validateValues" . }}
+{{- if and .Values.autoscaling.hpa.enabled (not .Values.configOnly) }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "service.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "service.labels" (dict "context" $) | nindent 4 }}
+  {{- with include "service.annotations" (dict "context" $) }}{{ . | nindent 2 }}{{- end }}
+spec:
+  scaleTargetRef:
+    apiVersion: {{ include "common.capabilities.deployment.apiVersion" . }}
+    kind: Deployment
+    name: {{ include "service.fullname" . }}
+  minReplicas: {{ .Values.autoscaling.hpa.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.hpa.maxReplicas }}
+  {{- if or .Values.autoscaling.hpa.targetCPU .Values.autoscaling.hpa.targetMemory }}
+  metrics:
+    {{- if .Values.autoscaling.hpa.targetCPU }}
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.autoscaling.hpa.targetCPU }}
+    {{- end }}
+    {{- if .Values.autoscaling.hpa.targetMemory }}
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.autoscaling.hpa.targetMemory }}
+    {{- end }}
+  {{- end }}
+  {{- if .Values.autoscaling.hpa.behavior }}
+  behavior: {{- include "common.tplvalues.render" (dict "value" .Values.autoscaling.hpa.behavior "context" $) | nindent 4 }}
+  {{- end }}
+{{- end }}

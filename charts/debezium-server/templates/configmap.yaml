@@ -1,0 +1,20 @@
+{{- /*
+Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+application.properties for Debezium Server, mounted at /debezium/config/application.properties.
+*/}}
+
+{{- if not .Values.existingConfigmap }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "common.names.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    app.kubernetes.io/component: debezium-server
+  {{- if .Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
+  {{- end }}
+data:
+  application.properties: |
+    {{- include "debezium-server.applicationProperties" . | nindent 4 }}
+{{- end }}

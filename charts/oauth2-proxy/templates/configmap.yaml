@@ -1,0 +1,21 @@
+{{- /*
+Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+Based on bitnami/charts/bitnami/oauth2-proxy templates/configmap.yaml (Copyright Broadcom, Inc., Apache-2.0).
+The file is rendered from structured values; no secret is ever written here.
+*/}}
+
+{{- if not .Values.configuration.existingConfigmap }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ template "common.names.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    app.kubernetes.io/component: oauth2-proxy
+  {{- if .Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
+  {{- end }}
+data:
+  oauth2_proxy.cfg: |
+    {{- include "oauth2-proxy.configuration" . | nindent 4 }}
+{{- end }}

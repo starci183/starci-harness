@@ -1,0 +1,284 @@
+suite: job and cronjob
+templates:
+  - job.yaml
+  - cronjob.yaml
+release:
+  name: seed
+  namespace: nivo
+  revision: 3
+set:
+  image.registry: registry.starci.org
+  image.repository: nivo/api
+  image.tag: 1.2.3
+  command: [node, dist/seed.js]
+tests:
+  - it: renders a Job (not a CronJob) by default
+    asserts:
+      - hasDocuments:
+          count: 1
+        template: job.yaml
+      - hasDocuments:
+          count: 0
+        template: cronjob.yaml
+      - isKind:
+          of: Job
+        template: job.yaml
+
+  - it: appends the release revision to the Job name
+    template: job.yaml
+    asserts:
+      - equal:
+          path: metadata.name
+          value: seed-3
+
+  - it: keeps the plain name when appendRevision is false
+    template: job.yaml
+    set:
+      appendRevision: false
+    asserts:
+      - equal:
+          path: metadata.name
+          value: seed
+
+  - it: renders the Job spec fields
+    template: job.yaml
+    set:
+      backoffLimit: 4
+      activeDeadlineSeconds: 900
+      ttlSecondsAfterFinished: 600
+      parallelism: 2
+      completions: 4
+      restartPolicy: Never
+    asserts:
+      - isSubset:
+          path: spec
+          content:
+            backoffLimit: 4
+            activeDeadlineSeconds: 900
+            ttlSecondsAfterFinished: 600
+            parallelism: 2
+            completions: 4
+      - equal:
+          path: spec.template.spec.restartPolicy
+          value: Never
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api:1.2.3
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: [node, dist/seed.js]
+
+  - it: applies security defaults and a /tmp emptyDir
+    template: job.yaml
+    asserts:
+      - isSubset:
+          path: spec.template.spec.containers[0].securityContext
+          content:
+            runAsNonRoot: true
+            runAsUser: 1001
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+      - equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: false
+      - contains:
+          path: spec.template.spec.volumes
+          content: {name: empty-dir, emptyDir: {}}
+
+  - it: fails without image.repository
+    template: job.yaml
+    set:
+      image.repository: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "image.repository is required"
+
+  - it: fails without image.tag and image.digest
+    template: job.yaml
+    set:
+      image.tag: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "image.tag or image.digest is required"
+
+  - it: fails on an unknown mode
+    template: job.yaml
+    set:
+      mode: daemon
+    asserts:
+      - failedTemplate:
+          errorPattern: "mode must be job or cronjob"
+
+  - it: fails on an invalid restartPolicy
+    template: job.yaml
+    set:
+      restartPolicy: Always
+    asserts:
+      - failedTemplate:
+          errorPattern: "restartPolicy must be OnFailure or Never"
+
+  # ---- cronjob -------------------------------------------------------------
+  - it: renders a CronJob in cronjob mode
+    set:
+      mode: cronjob
+      cronjob.schedule: "0 2 * * *"
+      cronjob.timeZone: Asia/Ho_Chi_Minh
+      cronjob.startingDeadlineSeconds: 300
+      cronjob.suspend: true
+      backoffLimit: 1
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: job.yaml
+      - isKind:
+          of: CronJob
+        template: cronjob.yaml
+      - isAPIVersion:
+          of: batch/v1
+        template: cronjob.yaml
+      - isSubset:
+          path: spec
+          content:
+            schedule: "0 2 * * *"
+            timeZone: Asia/Ho_Chi_Minh
+            concurrencyPolicy: Forbid
+            suspend: true
+            successfulJobsHistoryLimit: 3
+            failedJobsHistoryLimit: 1
+            startingDeadlineSeconds: 300
+        template: cronjob.yaml
+      - equal:
+          path: metadata.name
+          value: seed
+        template: cronjob.yaml
+      - equal:
+          path: spec.jobTemplate.spec.backoffLimit
+          value: 1
+        template: cronjob.yaml
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].command
+          value: [node, dist/seed.js]
+        template: cronjob.yaml
+
+  - it: cronjob mode needs a schedule
+    template: cronjob.yaml
+    set:
+      mode: cronjob
+    asserts:
+      - failedTemplate:
+          errorPattern: "cronjob.schedule is required"
+
+  - it: a CronJob cannot be a hook
+    template: cronjob.yaml
+    set:
+      mode: cronjob
+      cronjob.schedule: "@daily"
+      hook.enabled: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "hook.enabled only works with mode=job"
+
+  # ---- hook ------------------------------------------------------------------
+  - it: renders hook annotations and keeps the plain name
+    template: job.yaml
+    set:
+      hook.enabled: true
+      hook.events: post-install,post-upgrade
+      hook.weight: 5
+      jobAnnotations: {owner: platform}
+    asserts:
+      - equal:
+          path: metadata.name
+          value: seed
+      - equal:
+          path: metadata.annotations
+          value:
+            helm.sh/hook: post-install,post-upgrade
+            helm.sh/hook-weight: "5"
+            helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+            owner: platform
+
+  - it: no hook annotations by default
+    template: job.yaml
+    asserts:
+      - notExists:
+          path: metadata.annotations
+
+  - it: a pre-* hook with a chart PVC fails
+    template: job.yaml
+    set:
+      hook.enabled: true
+      hook.events: pre-upgrade
+      persistence.enabled: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "set persistence.existingClaim"
+
+  # ---- env -------------------------------------------------------------------
+  - it: wires env sources and the ExternalSecret target into envFrom
+    template: job.yaml
+    set:
+      envVarsCM.A: one
+      envVarsSecret.B: dummy
+      externalSecret.enabled: true
+      externalSecret.secretStoreRef.name: vault
+      externalSecret.dataFrom: [{extract: {key: nivo/seed}}]
+      extraEnvVarsCM: shared-cm
+      envFromSecrets: [db-credentials]
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].envFrom
+          value:
+            - configMapRef: {name: seed-env}
+            - secretRef: {name: seed-env}
+            - secretRef: {name: seed-external}
+            - configMapRef: {name: shared-cm}
+            - secretRef: {name: db-credentials}
+      - exists:
+          path: spec.template.metadata.annotations["checksum/external-secret"]
+
+  - it: checksum of the env ConfigMap for A=one
+    template: job.yaml
+    set:
+      envVarsCM.A: one
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["checksum/env-configmap"]
+          value: 44ed5f874107c2c368448c98a2d26e7c30d1b9b259014c0db64cde423e40fb72
+
+  - it: checksum changes when an env value changes
+    template: job.yaml
+    set:
+      envVarsCM.A: two
+    asserts:
+      - notEqual:
+          path: spec.template.metadata.annotations["checksum/env-configmap"]
+          value: 44ed5f874107c2c368448c98a2d26e7c30d1b9b259014c0db64cde423e40fb72
+
+  # ---- persistence -------------------------------------------------------
+  - it: mounts the chart PVC
+    template: job.yaml
+    set:
+      persistence.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content: {name: data, persistentVolumeClaim: {claimName: seed-data}}
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content: {name: data, mountPath: /backup}
+
+  - it: mounts an existing claim
+    template: job.yaml
+    set:
+      persistence.enabled: true
+      persistence.existingClaim: backups
+      persistence.subPath: nivo
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content: {name: data, persistentVolumeClaim: {claimName: backups}}
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content: {name: data, mountPath: /backup, subPath: nivo}

@@ -1,0 +1,280 @@
+suite: redis statefulset
+templates:
+  - statefulset.yaml
+  - configmap.yaml
+release:
+  name: my
+  namespace: cache
+set:
+  auth.existingSecret: redis-auth
+tests:
+  - it: renders one StatefulSet with one replica by default
+    asserts:
+      - template: statefulset.yaml
+        isKind:
+          of: StatefulSet
+      - template: statefulset.yaml
+        equal:
+          path: spec.replicas
+          value: 1
+      - template: statefulset.yaml
+        equal:
+          path: metadata.name
+          value: my-redis
+      - template: statefulset.yaml
+        equal:
+          path: spec.serviceName
+          value: my-redis-headless
+      - template: statefulset.yaml
+        lengthEqual:
+          path: spec.volumeClaimTemplates
+          count: 1
+      - template: statefulset.yaml
+        exists:
+          path: spec.template.metadata.annotations["checksum/configmap"]
+  - it: fails without auth.existingSecret and never generates a password
+    set:
+      auth.existingSecret: ""
+    asserts:
+      - template: statefulset.yaml
+        failedTemplate:
+          errorPattern: "redis: auth.existingSecret is required; this chart never generates passwords"
+  - it: runs without a password only when auth is disabled
+    set:
+      auth.existingSecret: ""
+      auth.enabled: false
+    asserts:
+      - template: statefulset.yaml
+        notMatchRegex:
+          path: spec.template.spec.containers[0].args[0]
+          pattern: requirepass
+      - template: statefulset.yaml
+        notContains:
+          path: spec.template.spec.volumes
+          content:
+            name: redis-password
+          any: true
+  - it: rejects more than one replica (schema)
+    set:
+      replicaCount: 2
+    asserts:
+      - template: statefulset.yaml
+        failedTemplate: {}
+  - it: renders the image by digest
+    asserts:
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[0].image
+          value: docker.io/library/redis@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f
+  - it: renders the image by tag when the digest is cleared
+    set:
+      image.digest: ""
+    asserts:
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[0].image
+          value: docker.io/library/redis:7.4.11
+  - it: runs non-root with a read-only root filesystem
+    asserts:
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 999
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            readOnlyRootFilesystem: true
+            runAsGroup: 999
+            runAsNonRoot: true
+            runAsUser: 999
+            seLinuxOptions: {}
+            seccompProfile:
+              type: RuntimeDefault
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: false
+  - it: mounts the password file and passes it to --requirepass
+    asserts:
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REDIS_PASSWORD_FILE
+            value: /opt/starci/redis/secrets/redis-password
+      - template: statefulset.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].args[0]
+          pattern: 'REDIS_PASSWORD="\$\(cat "\$REDIS_PASSWORD_FILE"\)"'
+      - template: statefulset.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].args[0]
+          pattern: 'exec docker-entrypoint.sh redis-server /opt/starci/redis/conf/redis.conf'
+      - template: statefulset.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].args[0]
+          pattern: '--requirepass "\$\{REDIS_PASSWORD\}"'
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.volumes[?(@.name=="redis-password")].secret
+          value:
+            secretName: redis-auth
+            items:
+              - key: redis-password
+                path: redis-password
+      - template: statefulset.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].readinessProbe.exec.command[2]
+          pattern: 'REDISCLI_AUTH=.*\n.*redis-cli -h 127.0.0.1 -p 6379 ping'
+  - it: uses secretKeyRef with a custom key when password files are off
+    set:
+      auth.usePasswordFiles: false
+      auth.existingSecretPasswordKey: pass
+    asserts:
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REDIS_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: redis-auth
+                key: pass
+  - it: renders the complete redis.conf (port, dir, AOF on, everysec, noeviction)
+    asserts:
+      - template: configmap.yaml
+        matchRegex:
+          path: data["redis.conf"]
+          pattern: "(?m)^port 6379$"
+      - template: configmap.yaml
+        matchRegex:
+          path: data["redis.conf"]
+          pattern: "(?m)^dir /data$"
+      - template: configmap.yaml
+        matchRegex:
+          path: data["redis.conf"]
+          pattern: '(?m)^bind \* -::\*$'
+      - template: configmap.yaml
+        matchRegex:
+          path: data["redis.conf"]
+          pattern: "(?m)^appendonly yes$"
+      - template: configmap.yaml
+        matchRegex:
+          path: data["redis.conf"]
+          pattern: "(?m)^appendfsync everysec$"
+      - template: configmap.yaml
+        matchRegex:
+          path: data["redis.conf"]
+          pattern: "(?m)^maxmemory-policy noeviction$"
+      - template: configmap.yaml
+        notMatchRegex:
+          path: data["redis.conf"]
+          pattern: "(?m)^requirepass"
+      - template: configmap.yaml
+        matchRegex:
+          path: data["redis.conf"]
+          pattern: '(?m)^rename-command FLUSHALL ""$'
+  - it: appends user configuration after the common configuration
+    set:
+      configuration: "maxmemory 256mb"
+      disableCommands: []
+    asserts:
+      - template: configmap.yaml
+        matchRegex:
+          path: data["redis.conf"]
+          pattern: "maxmemory-policy noeviction[\\s\\S]*maxmemory 256mb"
+      - template: configmap.yaml
+        notMatchRegex:
+          path: data["redis.conf"]
+          pattern: rename-command
+  - it: uses an existing ConfigMap
+    set:
+      existingConfigmap: my-conf
+    asserts:
+      - template: configmap.yaml
+        hasDocuments:
+          count: 0
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.volumes
+          content:
+            name: config
+            configMap:
+              name: my-conf
+  - it: uses an existing claim instead of a volumeClaimTemplate
+    set:
+      persistence.existingClaim: my-claim
+    asserts:
+      - template: statefulset.yaml
+        notExists:
+          path: spec.volumeClaimTemplates
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.volumes
+          content:
+            name: redis-data
+            persistentVolumeClaim:
+              claimName: my-claim
+  - it: uses emptyDir when persistence is disabled
+    set:
+      persistence.enabled: false
+    asserts:
+      - template: statefulset.yaml
+        notExists:
+          path: spec.volumeClaimTemplates
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.volumes
+          content:
+            name: redis-data
+            emptyDir: {}
+  - it: renders the PVC size and storage class
+    set:
+      persistence.size: 2Gi
+      global.defaultStorageClass: standard
+    asserts:
+      - template: statefulset.yaml
+        equal:
+          path: spec.volumeClaimTemplates[0].spec.resources.requests.storage
+          value: 2Gi
+      - template: statefulset.yaml
+        equal:
+          path: spec.volumeClaimTemplates[0].spec.storageClassName
+          value: standard
+  - it: adds the volumePermissions init container (root chown, same image)
+    set:
+      volumePermissions.enabled: true
+    asserts:
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.initContainers[0].securityContext.runAsUser
+          value: 0
+      - template: statefulset.yaml
+        matchRegex:
+          path: spec.template.spec.initContainers[0].command[2]
+          pattern: "chown 999:999 /data"
+  - it: adds the redis_exporter sidecar pinned by digest
+    set:
+      metrics.enabled: true
+    asserts:
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[1].image
+          value: docker.io/oliver006/redis_exporter@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[1].env
+          content:
+            name: REDIS_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: redis-auth
+                key: redis-password
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[1].securityContext.runAsNonRoot
+          value: true

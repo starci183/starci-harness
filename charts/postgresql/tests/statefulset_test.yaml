@@ -1,0 +1,268 @@
+suite: postgresql statefulset
+templates:
+  - statefulset.yaml
+release:
+  name: my
+  namespace: db
+set:
+  auth.existingSecret: pg-auth
+tests:
+  - it: renders one StatefulSet with one replica by default
+    asserts:
+      - isKind:
+          of: StatefulSet
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: metadata.name
+          value: my-postgresql
+      - equal:
+          path: spec.serviceName
+          value: my-postgresql-hl
+      - lengthEqual:
+          path: spec.volumeClaimTemplates
+          count: 1
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: [postgres]
+  - it: fails without auth.existingSecret and never generates a password
+    set:
+      auth.existingSecret: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "postgresql: auth.existingSecret is required; this chart never generates passwords"
+  - it: accepts global.postgresql.auth.existingSecret
+    set:
+      auth.existingSecret: ""
+      global.postgresql.auth.existingSecret: global-auth
+    asserts:
+      - equal:
+          path: spec.template.spec.volumes[?(@.name=="postgresql-password")].secret.secretName
+          value: global-auth
+  - it: rejects more than one replica (schema)
+    set:
+      primary.replicaCount: 2
+    asserts:
+      - failedTemplate: {}
+  - it: allows scaling to zero
+    set:
+      primary.replicaCount: 0
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 0
+  - it: renders the image by digest
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/starci183/postgresql@sha256:62f5b47c4de76b05e2d792f372be1ef78bfcab9b95b0641ee110441800260927
+  - it: renders the image by tag when the digest is cleared
+    set:
+      image.digest: ""
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/starci183/postgresql:17.11-starci.1
+  - it: honours global.imageRegistry
+    set:
+      global.imageRegistry: mirror.example.com
+      global.security.allowInsecureImages: true
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: '^mirror\.example\.com/starci183/postgresql@sha256:'
+  - it: runs non-root with a read-only root filesystem
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 999
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsUser
+          value: 999
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsNonRoot
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.capabilities.drop
+          value: [ALL]
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.seccompProfile.type
+          value: RuntimeDefault
+      - equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: false
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: empty-dir
+            mountPath: /var/run/postgresql
+            subPath: run-dir
+  - it: follows the Docker Official image contract and mounts the password as a file
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: POSTGRES_USER
+            value: postgres
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: POSTGRES_PASSWORD_FILE
+            value: /opt/starci/postgresql/secrets/postgres-password
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PGDATA
+            value: /var/lib/postgresql/data/pgdata
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: data
+            mountPath: /var/lib/postgresql/data
+      - equal:
+          path: spec.template.spec.volumes[?(@.name=="postgresql-password")].secret
+          value:
+            secretName: pg-auth
+            items:
+              - key: postgres-password
+                path: postgres-password
+  - it: uses userPasswordKey and POSTGRES_DB for a custom superuser
+    set:
+      auth.username: app
+      auth.database: appdb
+      auth.secretKeys.userPasswordKey: app-pass
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: POSTGRES_PASSWORD_FILE
+            value: /opt/starci/postgresql/secrets/app-pass
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: POSTGRES_DB
+            value: appdb
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.exec.command[2]
+          value: exec pg_isready -U "app" -d "dbname=appdb" -h 127.0.0.1 -p 5432
+  - it: reads the password through secretKeyRef when password files are off
+    set:
+      auth.usePasswordFiles: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: POSTGRES_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: pg-auth
+                key: postgres-password
+      - notContains:
+          path: spec.template.spec.volumes
+          content:
+            name: postgresql-password
+          any: true
+  - it: uses an existing claim instead of a volumeClaimTemplate
+    set:
+      primary.persistence.existingClaim: my-claim
+    asserts:
+      - notExists:
+          path: spec.volumeClaimTemplates
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: data
+            persistentVolumeClaim:
+              claimName: my-claim
+  - it: uses emptyDir when persistence is disabled
+    set:
+      primary.persistence.enabled: false
+    asserts:
+      - notExists:
+          path: spec.volumeClaimTemplates
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: data
+            emptyDir: {}
+  - it: renders size, storage class and retention policy
+    set:
+      primary.persistence.size: 3Gi
+      primary.persistence.storageClass: fast
+      primary.persistentVolumeClaimRetentionPolicy.enabled: true
+      primary.persistentVolumeClaimRetentionPolicy.whenDeleted: Delete
+    asserts:
+      - equal:
+          path: spec.volumeClaimTemplates[0].spec.resources.requests.storage
+          value: 3Gi
+      - equal:
+          path: spec.volumeClaimTemplates[0].spec.storageClassName
+          value: fast
+      - equal:
+          path: spec.persistentVolumeClaimRetentionPolicy.whenDeleted
+          value: Delete
+  - it: adds the volumePermissions init container (root chown, same image)
+    set:
+      volumePermissions.enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: init-chmod-data
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.runAsUser
+          value: 0
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: ghcr.io/starci183/postgresql@sha256:62f5b47c4de76b05e2d792f372be1ef78bfcab9b95b0641ee110441800260927
+  - it: projects initdb scripts, the extensions script and secrets into /docker-entrypoint-initdb.d
+    set:
+      primary.extensions: [vector, pgmq]
+      primary.initdb.scriptsSecret: init-secret
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: custom-init-scripts
+            mountPath: /docker-entrypoint-initdb.d
+            readOnly: true
+      - equal:
+          path: spec.template.spec.volumes[?(@.name=="custom-init-scripts")].projected.sources
+          value:
+            - configMap:
+                name: my-postgresql-init-scripts
+            - secret:
+                name: init-secret
+  - it: adds the postgres_exporter sidecar pinned by digest
+    set:
+      metrics.enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[1].name
+          value: metrics
+      - equal:
+          path: spec.template.spec.containers[1].image
+          value: quay.io/prometheuscommunity/postgres-exporter@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615
+      - contains:
+          path: spec.template.spec.containers[1].env
+          content:
+            name: DATA_SOURCE_PASS_FILE
+            value: /opt/starci/postgresql/secrets/postgres-password
+      - equal:
+          path: spec.template.spec.containers[1].securityContext.runAsNonRoot
+          value: true
+  - it: diagnostic mode overrides command and drops probes
+    set:
+      diagnosticMode.enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: [sleep]
+      - notExists:
+          path: spec.template.spec.containers[0].livenessProbe

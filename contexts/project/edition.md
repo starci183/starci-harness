@@ -121,7 +121,7 @@ slot or rule is the authority, not this page.
   - **Where a shared chart lives.** Every chart more than one project uses (the backing components postgresql, redis, minio, qdrant; the
     generic `service` and `job`; the addons a host runs on k8s such as keycloak, rancher, oauth2-proxy and debezium-server) lives only in the
     harness `charts/` folder, Bitnami-style on the Bitnami `common` library, one replica, credentials from an existing Secret only and never a
-    generated password. An app repository keeps only its own charts (an umbrella such as a
+    generated password ([charts/README.md](../../charts/README.md)). An app repository keeps only its own charts (an umbrella such as a
     product's os chart), which consume the shared ones as OCI dependencies.
   - **Where it is published.** The shared images (`ghcr.io/starci183/<name>`) and charts (`oci://ghcr.io/starci183/charts/<name>`) are
     published by their own workflows and are PUBLIC, so a customer server pulls them with no credential; their pins point there. Everything

@@ -1,0 +1,406 @@
+suite: optional templates on and off
+release:
+  name: api
+  namespace: nivo
+set:
+  image.repository: nivo/api
+  image.tag: 1.2.3
+tests:
+  # ---- defaults ------------------------------------------------------------
+  - it: default objects are off
+    templates:
+      - ingress.yaml
+      - ingressroute.yaml
+      - hpa.yaml
+      - scaledobject.yaml
+      - servicemonitor.yaml
+      - externalsecret.yaml
+      - migrate-job.yaml
+      - role.yaml
+      - rolebinding.yaml
+      - env-vars-configmap.yaml
+      - env-vars-secret.yaml
+      - extra-list.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: default objects are on (service, serviceaccount, pdb, networkpolicy)
+    templates:
+      - service.yaml
+      - serviceaccount.yaml
+      - pdb.yaml
+      - networkpolicy.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+
+  - it: Service maps port http to targetPort http
+    template: service.yaml
+    asserts:
+      - equal:
+          path: spec.ports[0]
+          value: {name: http, port: 80, targetPort: http, protocol: TCP, nodePort: null}
+      - equal:
+          path: spec.selector["app.kubernetes.io/component"]
+          value: service
+
+  - it: Service NodePort uses nodePorts.http
+    template: service.yaml
+    set:
+      service.type: NodePort
+      service.nodePorts.http: 30080
+    asserts:
+      - equal:
+          path: spec.ports[0].nodePort
+          value: 30080
+
+  - it: ServiceAccount off
+    template: serviceaccount.yaml
+    set:
+      serviceAccount.create: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: PDB off
+    template: pdb.yaml
+    set:
+      pdb.create: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: PDB defaults to maxUnavailable 1, minAvailable wins when set
+    template: pdb.yaml
+    set:
+      pdb.minAvailable: 1
+    asserts:
+      - equal:
+          path: spec.minAvailable
+          value: 1
+      - notExists:
+          path: spec.maxUnavailable
+
+  # ---- network policy ------------------------------------------------------
+  - it: NetworkPolicy off
+    template: networkpolicy.yaml
+    set:
+      networkPolicy.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: NetworkPolicy allows everything by default
+    template: networkpolicy.yaml
+    asserts:
+      - equal:
+          path: spec.egress
+          value: [{}]
+      - notExists:
+          path: spec.ingress[0].from
+
+  - it: NetworkPolicy restricts ingress and egress when asked
+    template: networkpolicy.yaml
+    set:
+      networkPolicy.allowExternal: false
+      networkPolicy.allowExternalEgress: false
+      networkPolicy.extraEgress: [{to: [{ipBlock: {cidr: 10.0.0.0/8}}]}]
+      networkPolicy.ingressNSMatchLabels: {kubernetes.io/metadata.name: traefik}
+    asserts:
+      - contains:
+          path: spec.ingress[0].from
+          content:
+            podSelector: {matchLabels: {api-client: "true"}}
+      - contains:
+          path: spec.ingress[0].from
+          content:
+            namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: traefik}}
+      - contains:
+          path: spec.egress
+          content: {to: [{ipBlock: {cidr: 10.0.0.0/8}}]}
+
+  # ---- config objects ------------------------------------------------------
+  - it: ConfigMap quotes every value
+    template: env-vars-configmap.yaml
+    set:
+      envVarsCM: {PORT: 8080, DEBUG: false, NODE_ENV: production}
+    asserts:
+      - equal:
+          path: data
+          value: {PORT: "8080", DEBUG: "false", NODE_ENV: production}
+      - equal:
+          path: metadata.name
+          value: api-env
+
+  - it: Secret renders values-supplied stringData only
+    template: env-vars-secret.yaml
+    set:
+      envVarsSecret: {DUMMY_TOKEN: dummy-value}
+    asserts:
+      - isKind:
+          of: Secret
+      - equal:
+          path: stringData.DUMMY_TOKEN
+          value: dummy-value
+
+  - it: ExternalSecret renders store, target and dataFrom
+    template: externalsecret.yaml
+    set:
+      externalSecret.enabled: true
+      externalSecret.secretStoreRef.name: vault
+      externalSecret.dataFrom: [{extract: {key: nivo/api}}]
+    asserts:
+      - isKind:
+          of: ExternalSecret
+      - isAPIVersion:
+          of: external-secrets.io/v1
+      - equal:
+          path: spec.target.name
+          value: api-external
+      - equal:
+          path: spec.secretStoreRef
+          value: {name: vault, kind: ClusterSecretStore}
+
+  - it: ExternalSecret needs a store
+    template: externalsecret.yaml
+    set:
+      externalSecret.enabled: true
+      externalSecret.dataFrom: [{extract: {key: nivo/api}}]
+    asserts:
+      - failedTemplate:
+          errorPattern: "secretStoreRef.name is required"
+
+  - it: ExternalSecret needs data or dataFrom
+    template: externalsecret.yaml
+    set:
+      externalSecret.enabled: true
+      externalSecret.secretStoreRef.name: vault
+    asserts:
+      - failedTemplate:
+          errorPattern: "data or externalSecret.dataFrom is required"
+
+  # ---- ingress ---------------------------------------------------------------
+  - it: Ingress renders host, backend and TLS
+    template: ingress.yaml
+    set:
+      ingress.enabled: true
+      ingress.hostname: api.nivo.vn
+      ingress.ingressClassName: traefik
+      ingress.tls: true
+      ingress.extraHosts: [{name: api2.nivo.vn, path: /v2}]
+    asserts:
+      - isAPIVersion:
+          of: networking.k8s.io/v1
+      - equal:
+          path: spec.rules[0].host
+          value: api.nivo.vn
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service
+          value: {name: api, port: {name: http}}
+      - equal:
+          path: spec.rules[1].http.paths[0].path
+          value: /v2
+      - equal:
+          path: spec.tls[0]
+          value: {hosts: [api.nivo.vn], secretName: api.nivo.vn-tls}
+
+  - it: Ingress fails without any host
+    template: ingress.yaml
+    set:
+      ingress.enabled: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "ingress.enabled needs"
+
+  # ---- ingressroute --------------------------------------------------------
+  - it: IngressRoute builds the rule from hosts and paths
+    template: ingressroute.yaml
+    set:
+      ingressRoute.enabled: true
+      ingressRoute.hosts: [nivo.vn, www.nivo.vn]
+      ingressRoute.paths: [/api]
+      ingressRoute.middlewares: [{name: redirect-https, namespace: traefik}]
+      ingressRoute.tls.certResolver: letsencrypt
+    asserts:
+      - isAPIVersion:
+          of: traefik.io/v1alpha1
+      - isKind:
+          of: IngressRoute
+      - equal:
+          path: spec.routes[0].match
+          value: (Host(`nivo.vn`) || Host(`www.nivo.vn`)) && PathPrefix(`/api`)
+      - equal:
+          path: spec.routes[0].services[0]
+          value: {kind: Service, name: api, namespace: nivo, port: http}
+      - equal:
+          path: spec.routes[0].middlewares[0]
+          value: {name: redirect-https, namespace: traefik}
+      - equal:
+          path: spec.entryPoints
+          value: [websecure]
+      - equal:
+          path: spec.tls
+          value: {certResolver: letsencrypt}
+
+  - it: IngressRoute uses a raw match rule and a TLS secret
+    template: ingressroute.yaml
+    set:
+      ingressRoute.enabled: true
+      ingressRoute.match: Host(`mcp.nivo.vn`) && PathPrefix(`/sse`)
+      ingressRoute.tls.secretName: mcp-tls
+    asserts:
+      - equal:
+          path: spec.routes[0].match
+          value: Host(`mcp.nivo.vn`) && PathPrefix(`/sse`)
+      - equal:
+          path: spec.tls.secretName
+          value: mcp-tls
+
+  - it: IngressRoute fails without a rule
+    template: ingressroute.yaml
+    set:
+      ingressRoute.enabled: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "ingressRoute.enabled needs"
+
+  # ---- autoscaling ---------------------------------------------------------
+  - it: HPA renders autoscaling/v2 with CPU and memory targets
+    template: hpa.yaml
+    set:
+      autoscaling.hpa.enabled: true
+      autoscaling.hpa.minReplicas: 2
+      autoscaling.hpa.maxReplicas: 5
+      autoscaling.hpa.targetMemory: 70
+    asserts:
+      - isAPIVersion:
+          of: autoscaling/v2
+      - equal:
+          path: spec.scaleTargetRef
+          value: {apiVersion: apps/v1, kind: Deployment, name: api}
+      - equal:
+          path: spec.minReplicas
+          value: 2
+      - lengthEqual:
+          path: spec.metrics
+          count: 2
+
+  - it: KEDA renders the Prometheus trigger with a quoted query
+    template: scaledobject.yaml
+    set:
+      autoscaling.keda.enabled: true
+      autoscaling.keda.prometheus.query: sum(rate(http_requests_total{service="api"}[1m]))
+    asserts:
+      - isKind:
+          of: ScaledObject
+      - equal:
+          path: spec.triggers[0].metadata.query
+          value: sum(rate(http_requests_total{service="api"}[1m]))
+      - equal:
+          path: spec.triggers[0].metadata.serverAddress
+          value: http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+      - equal:
+          path: spec.triggers[0].metadata.threshold
+          value: "0.75"
+
+  - it: KEDA accepts raw triggers
+    template: scaledobject.yaml
+    set:
+      autoscaling.keda.enabled: true
+      autoscaling.keda.triggers: [{type: cpu, metricType: Utilization, metadata: {value: "60"}}]
+    asserts:
+      - equal:
+          path: spec.triggers[0].type
+          value: cpu
+
+  - it: KEDA fails without a trigger
+    template: scaledobject.yaml
+    set:
+      autoscaling.keda.enabled: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "needs a trigger"
+
+  # ---- metrics -------------------------------------------------------------
+  - it: ServiceMonitor renders port and path
+    template: servicemonitor.yaml
+    set:
+      metrics.serviceMonitor.enabled: true
+      metrics.serviceMonitor.path: /internal/metrics
+      metrics.serviceMonitor.interval: 30s
+      metrics.serviceMonitor.labels: {release: kube-prometheus-stack}
+    asserts:
+      - isAPIVersion:
+          of: monitoring.coreos.com/v1
+      - equal:
+          path: spec.endpoints[0]
+          value: {port: http, path: /internal/metrics, interval: 30s}
+      - equal:
+          path: metadata.labels.release
+          value: kube-prometheus-stack
+
+  # ---- rbac ----------------------------------------------------------------
+  - it: Role and RoleBinding bind the ServiceAccount
+    templates:
+      - role.yaml
+      - rolebinding.yaml
+    set:
+      rbac.create: true
+      rbac.rules: [{apiGroups: [""], resources: [pods], verbs: [get]}]
+    asserts:
+      - hasDocuments:
+          count: 1
+
+  - it: RoleBinding subject is the chart ServiceAccount
+    template: rolebinding.yaml
+    set:
+      rbac.create: true
+      rbac.rules: [{apiGroups: [""], resources: [pods], verbs: [get]}]
+    asserts:
+      - equal:
+          path: subjects[0]
+          value: {kind: ServiceAccount, name: api, namespace: nivo}
+
+  - it: Role without rules fails
+    template: role.yaml
+    set:
+      rbac.create: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "rbac.rules is empty"
+
+  # ---- extra -----------------------------------------------------------------
+  - it: extraDeploy renders templated objects
+    template: extra-list.yaml
+    set:
+      extraDeploy:
+        - apiVersion: v1
+          kind: ConfigMap
+          metadata: {name: "{{ .Release.Name }}-extra"}
+    asserts:
+      - equal:
+          path: metadata.name
+          value: api-extra
+
+  - it: configOnly keeps only config objects
+    templates:
+      - service.yaml
+      - serviceaccount.yaml
+      - pdb.yaml
+      - networkpolicy.yaml
+    set:
+      configOnly: true
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: configOnly still renders the env ConfigMap without an image
+    template: env-vars-configmap.yaml
+    set:
+      configOnly: true
+      image.repository: ""
+      envVarsCM.A: b
+    asserts:
+      - hasDocuments:
+          count: 1

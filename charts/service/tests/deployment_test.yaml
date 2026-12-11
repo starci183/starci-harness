@@ -1,0 +1,339 @@
+suite: deployment
+templates:
+  - deployment.yaml
+release:
+  name: api
+  namespace: nivo
+set:
+  image.registry: registry.starci.org
+  image.repository: nivo/api
+  image.tag: 1.2.3
+tests:
+  - it: renders a Deployment named after the release with the image
+    asserts:
+      - isKind:
+          of: Deployment
+      - equal:
+          path: metadata.name
+          value: api
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api:1.2.3
+      - equal:
+          path: spec.template.spec.containers[0].ports[0]
+          value: {name: http, containerPort: 8080, protocol: TCP}
+
+  - it: fails without image.repository
+    set:
+      image.repository: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "image.repository is required"
+
+  - it: fails without image.tag and image.digest
+    set:
+      image.tag: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "image.tag or image.digest is required"
+
+  - it: uses the digest when set
+    set:
+      image.digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+
+  - it: lists every downward-API env var exactly once
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.containers[0].env
+          count: 7
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: POD_NAMESPACE
+            valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+          count: 1
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: POD_NAME
+            valueFrom: {fieldRef: {fieldPath: metadata.name}}
+          count: 1
+
+  - it: drops downward-API env when podInfoEnvVars is false
+    set:
+      podInfoEnvVars: false
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].env
+
+  - it: applies Bitnami security defaults and a /tmp emptyDir
+    asserts:
+      - equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: false
+      - isSubset:
+          path: spec.template.spec.containers[0].securityContext
+          content:
+            runAsNonRoot: true
+            runAsUser: 1001
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content: {name: empty-dir, mountPath: /tmp, subPath: tmp-dir}
+      - contains:
+          path: spec.template.spec.volumes
+          content: {name: empty-dir, emptyDir: {}}
+
+  - it: mounts extra writable paths from the same emptyDir
+    set:
+      writablePaths: [/var/cache/nginx]
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content: {name: empty-dir, mountPath: /var/cache/nginx, subPath: writable-0}
+
+  - it: renders http probes on by default
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].startupProbe.httpGet
+          value: {path: /, port: http}
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet
+          value: {path: /, port: http}
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet
+          value: {path: /, port: http}
+      - notExists:
+          path: spec.template.spec.containers[0].readinessProbe.enabled
+
+  - it: custom probes override the defaults
+    set:
+      customLivenessProbe:
+        tcpSocket: {port: http}
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe
+          value: {tcpSocket: {port: http}}
+
+  - it: diagnostic mode disables probes and overrides command
+    set:
+      diagnosticMode.enabled: true
+      command: [node]
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: [sleep]
+      - notExists:
+          path: spec.template.spec.containers[0].livenessProbe
+      - notExists:
+          path: spec.template.spec.containers[0].startupProbe
+
+  - it: sets replicas without autoscaling
+    set:
+      replicaCount: 3
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 3
+
+  - it: omits replicas when HPA owns them
+    set:
+      autoscaling.hpa.enabled: true
+    asserts:
+      - notExists:
+          path: spec.replicas
+
+  - it: omits replicas when KEDA owns them
+    set:
+      autoscaling.keda.enabled: true
+      autoscaling.keda.prometheus.query: sum(rate(http_requests_total[1m]))
+    asserts:
+      - notExists:
+          path: spec.replicas
+
+  - it: fails when HPA and KEDA are both enabled
+    set:
+      autoscaling.hpa.enabled: true
+      autoscaling.keda.enabled: true
+      autoscaling.keda.prometheus.query: up
+    asserts:
+      - failedTemplate:
+          errorPattern: "mutually exclusive"
+
+  - it: keeps custom labels out of the selector
+    set:
+      commonLabels: {team: growth}
+      podLabels: {tier: backend}
+    asserts:
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: service
+            app.kubernetes.io/instance: api
+            app.kubernetes.io/component: service
+      - equal:
+          path: spec.template.metadata.labels.team
+          value: growth
+      - equal:
+          path: spec.template.metadata.labels.tier
+          value: backend
+
+  - it: labels part-of, component and version
+    set:
+      partOf: nivo
+      component: api
+    asserts:
+      - isSubset:
+          path: metadata.labels
+          content:
+            app.kubernetes.io/part-of: nivo
+            app.kubernetes.io/component: api
+            app.kubernetes.io/version: 1.2.3
+
+  - it: has no checksum annotations without chart-rendered config
+    asserts:
+      - notExists:
+          path: spec.template.metadata.annotations
+
+  - it: checksum of the env ConfigMap for LOG_LEVEL=info
+    set:
+      envVarsCM.LOG_LEVEL: info
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["checksum/env-configmap"]
+          value: 7a2d8325390e6efa6ad5dd8df37cc818e062095c031fc8213c27ef2d37e72948
+
+  - it: checksum of the env ConfigMap changes when an env value changes
+    set:
+      envVarsCM.LOG_LEVEL: debug
+    asserts:
+      - notEqual:
+          path: spec.template.metadata.annotations["checksum/env-configmap"]
+          value: 7a2d8325390e6efa6ad5dd8df37cc818e062095c031fc8213c27ef2d37e72948
+
+  - it: checksum of the env Secret changes when a secret value changes
+    set:
+      envVarsSecret.DUMMY: b
+    asserts:
+      - notEqual:
+          path: spec.template.metadata.annotations["checksum/env-secret"]
+          value: eb154e20478bf8f69b9a2b6a81f886eb8e13aca42f7b984e6742803202b16124
+      - exists:
+          path: spec.template.metadata.annotations["checksum/env-secret"]
+
+  - it: checksum of the ExternalSecret is added when enabled
+    set:
+      externalSecret.enabled: true
+      externalSecret.secretStoreRef.name: vault
+      externalSecret.dataFrom: [{extract: {key: nivo/api}}]
+    asserts:
+      - exists:
+          path: spec.template.metadata.annotations["checksum/external-secret"]
+
+  - it: wires every env source into envFrom in order
+    set:
+      envVarsCM.A: "1"
+      envVarsSecret.B: dummy
+      externalSecret.enabled: true
+      externalSecret.secretStoreRef.name: vault
+      externalSecret.dataFrom: [{extract: {key: nivo/api}}]
+      extraEnvVarsCM: shared-cm
+      extraEnvVarsSecret: shared-secret
+      envFromConfigMaps: [flags]
+      envFromSecrets: [db-credentials]
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].envFrom
+          value:
+            - configMapRef: {name: api-env}
+            - secretRef: {name: api-env}
+            - secretRef: {name: api-external}
+            - configMapRef: {name: shared-cm}
+            - secretRef: {name: shared-secret}
+            - configMapRef: {name: flags}
+            - secretRef: {name: db-credentials}
+
+  - it: externalSecret target name override is used in envFrom
+    set:
+      externalSecret.enabled: true
+      externalSecret.secretStoreRef.name: vault
+      externalSecret.data: [{secretKey: X, remoteRef: {key: k}}]
+      externalSecret.target.name: api-secrets
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].envFrom
+          content:
+            secretRef: {name: api-secrets}
+
+  - it: renders pull secrets from image and global
+    set:
+      image.pullSecrets: [registry-starci-org]
+      global.imagePullSecrets: [shared-pull]
+    asserts:
+      - contains:
+          path: spec.template.spec.imagePullSecrets
+          content: {name: shared-pull}
+      - contains:
+          path: spec.template.spec.imagePullSecrets
+          content: {name: registry-starci-org}
+
+  - it: renders scheduling and lifecycle options
+    set:
+      priorityClassName: high
+      terminationGracePeriodSeconds: 45
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app.kubernetes.io/instance: "{{ .Release.Name }}"}
+      lifecycleHooks:
+        preStop: {exec: {command: [sleep, "5"]}}
+      initContainers: [{name: wait, image: busybox}]
+      sidecars: [{name: proxy, image: envoy}]
+      updateStrategy: {type: RollingUpdate, rollingUpdate: {maxSurge: 1, maxUnavailable: 0}}
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: high
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 45
+      - equal:
+          path: spec.template.spec.topologySpreadConstraints[0].labelSelector.matchLabels["app.kubernetes.io/instance"]
+          value: api
+      - equal:
+          path: spec.template.spec.containers[0].lifecycle.preStop.exec.command
+          value: [sleep, "5"]
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: wait
+      - equal:
+          path: spec.template.spec.containers[1].name
+          value: proxy
+      - equal:
+          path: spec.strategy.rollingUpdate
+          value: {maxSurge: 1, maxUnavailable: 0}
+
+  - it: renders resources from the preset or explicit values
+    set:
+      resources:
+        requests: {cpu: 200m, memory: 256Mi}
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value: {requests: {cpu: 200m, memory: 256Mi}}
+
+  - it: renders nothing in configOnly mode
+    set:
+      configOnly: true
+    asserts:
+      - hasDocuments:
+          count: 0

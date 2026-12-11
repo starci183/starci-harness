@@ -1,0 +1,18 @@
+{{- /*
+Copyright StarCi. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+{{- if .Values.rbac.create }}
+{{- if not .Values.rbac.rules }}
+{{- fail "rbac.create is true but rbac.rules is empty: list the rules this job needs" }}
+{{- end }}
+apiVersion: {{ include "common.capabilities.rbac.apiVersion" . }}
+kind: Role
+metadata:
+  name: {{ include "job.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "job.labels" (dict "context" $) | nindent 4 }}
+  {{- with include "job.dependencyAnnotations" (dict "context" $) }}{{ . | nindent 2 }}{{- end }}
+rules: {{- include "common.tplvalues.render" (dict "value" .Values.rbac.rules "context" $) | nindent 2 }}
+{{- end }}

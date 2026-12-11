@@ -1,0 +1,48 @@
+{{- /*
+Copyright StarCi. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+{{- include "service.validateValues" . }}
+{{- if and .Values.autoscaling.keda.enabled (not .Values.configOnly) }}
+{{- if not (or .Values.autoscaling.keda.prometheus.query .Values.autoscaling.keda.triggers) }}
+{{- fail "autoscaling.keda.enabled needs a trigger: set autoscaling.keda.prometheus.query or autoscaling.keda.triggers" }}
+{{- end }}
+{{- $keda := .Values.autoscaling.keda }}
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ include "service.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "service.labels" (dict "context" $) | nindent 4 }}
+  {{- with include "service.annotations" (dict "context" $) }}{{ . | nindent 2 }}{{- end }}
+spec:
+  scaleTargetRef:
+    apiVersion: {{ include "common.capabilities.deployment.apiVersion" . }}
+    kind: Deployment
+    name: {{ include "service.fullname" . }}
+  minReplicaCount: {{ $keda.minReplicas }}
+  maxReplicaCount: {{ $keda.maxReplicas }}
+  cooldownPeriod: {{ $keda.cooldownPeriod }}
+  pollingInterval: {{ $keda.pollingInterval }}
+  {{- if $keda.fallback }}
+  fallback: {{- include "common.tplvalues.render" (dict "value" $keda.fallback "context" $) | nindent 4 }}
+  {{- end }}
+  {{- if $keda.advanced }}
+  advanced: {{- include "common.tplvalues.render" (dict "value" $keda.advanced "context" $) | nindent 4 }}
+  {{- end }}
+  triggers:
+    {{- if $keda.prometheus.query }}
+    - type: prometheus
+      {{- with $keda.prometheus.metricName }}
+      name: {{ . | quote }}
+      {{- end }}
+      metadata:
+        serverAddress: {{ printf "http://%s:%v" $keda.prometheus.serverAddress.host $keda.prometheus.serverAddress.port | quote }}
+        query: {{ $keda.prometheus.query | quote }}
+        threshold: {{ $keda.prometheus.threshold | toString | quote }}
+    {{- end }}
+    {{- if $keda.triggers }}
+    {{- include "common.tplvalues.render" (dict "value" $keda.triggers "context" $) | nindent 4 }}
+    {{- end }}
+{{- end }}

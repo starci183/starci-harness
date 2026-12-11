@@ -1,0 +1,15 @@
+# ct-style values: a one-shot Job with busybox pinned by digest; runs as 1001 with a read-only root.
+image:
+  registry: docker.io
+  repository: library/busybox
+  tag: "1.37"
+  digest: sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+component: seed
+partOf: starci-ci
+command: [sh, -c]
+args:
+  - echo "seeding $APP_NAME as $(id -u) in $POD_NAMESPACE"; echo ok > /tmp/done; cat /tmp/done
+envVarsCM:
+  APP_NAME: starci-ci
+backoffLimit: 1
+activeDeadlineSeconds: 120

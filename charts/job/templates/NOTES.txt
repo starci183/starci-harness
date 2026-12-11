@@ -1,0 +1,34 @@
+CHART NAME: {{ .Chart.Name }}
+CHART VERSION: {{ .Chart.Version }}
+APP VERSION: {{ .Chart.AppVersion }}
+{{- $ns := include "common.names.namespace" . }}
+
+{{- if eq .Values.mode "cronjob" }}
+
+CronJob {{ include "job.fullname" . }} runs "{{ .Values.cronjob.schedule }}"{{ with .Values.cronjob.timeZone }} ({{ . }}){{ end }} with image {{ include "job.image" . }}.
+{{- if .Values.cronjob.suspend }} It is SUSPENDED.{{ end }}
+
+Run it now:
+
+  kubectl create job --namespace {{ $ns }} --from=cronjob/{{ include "job.fullname" . }} {{ include "job.fullname" . }}-manual-$(date +%s)
+{{- else }}
+
+Job {{ include "job.jobName" . }} runs image {{ include "job.image" . }}
+{{- if .Values.hook.enabled }} as a helm hook ({{ .Values.hook.events }}, weight {{ .Values.hook.weight }}){{ end }}.
+
+  kubectl wait --namespace {{ $ns }} --for=condition=complete --timeout=10m job/{{ include "job.jobName" . }}
+  kubectl logs --namespace {{ $ns }} job/{{ include "job.jobName" . }}
+{{- end }}
+
+{{- if .Values.persistence.enabled }}
+
+Data volume: {{ default (printf "%s-data" (include "job.fullname" .)) .Values.persistence.existingClaim }} mounted at {{ .Values.persistence.mountPath }}
+{{- if and (not .Values.persistence.existingClaim) (eq .Values.persistence.resourcePolicy "keep") }} (kept on uninstall){{ end }}.
+{{- end }}
+
+{{- if .Values.envVarsSecret }}
+
+WARNING: envVarsSecret holds secret values in plain text in your values. Prefer envFromSecrets,
+extraEnvVarsSecret or externalSecret.
+{{- end }}
+{{- include "common.warnings.resources" (dict "sections" (list "") "context" $) }}

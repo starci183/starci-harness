@@ -1,0 +1,107 @@
+name: charts
+
+# The shared Helm charts of charts/ (charts/README.md): every push or pull request that changes one lints it with chart-testing,
+# runs its helm-unittest suites and installs it into a kind cluster with its ci/ values; a push to dev then publishes every chart
+# whose Chart.yaml version is not yet in the registry to oci://ghcr.io/starci183/charts/<name>, public. A published version is
+# never overwritten: a change raises the chart's version (ct lint refuses one that does not).
+on:
+  push:
+    branches: [dev]
+    paths: ['charts/**', '.github/workflows/charts.yml']
+  pull_request:
+    paths: ['charts/**', '.github/workflows/charts.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: charts-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  HELM_VERSION: v4.0.3
+  UNITTEST_VERSION: v1.3.0
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: helm/chart-testing-action@v2
+      - name: Changed charts
+        id: changed
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+            list="$(ls -d charts/*/Chart.yaml | xargs -n1 dirname | tr '\n' ' ')"
+          else
+            list="$(ct list-changed --config charts/ct.yaml | tr '\n' ' ')"
+          fi
+          echo "charts=$list" >> "$GITHUB_OUTPUT"
+          echo "changed: ${list:-none}"
+      - name: Lint
+        if: steps.changed.outputs.charts != ''
+        run: ct lint --config charts/ct.yaml --charts "$(echo ${{ steps.changed.outputs.charts }} | tr ' ' ',')"
+      - name: Unit tests
+        if: steps.changed.outputs.charts != ''
+        run: |
+          helm plugin install https://github.com/helm-unittest/helm-unittest --version "$UNITTEST_VERSION" --verify=false
+          for chart in ${{ steps.changed.outputs.charts }}; do
+            helm dependency build "$chart"
+            helm unittest "$chart"
+          done
+      - uses: helm/kind-action@v1
+        if: steps.changed.outputs.charts != ''
+      - name: Install into kind
+        if: steps.changed.outputs.charts != ''
+        run: |
+          # A chart whose ci/ values cannot stand alone in an empty cluster lists why in charts/README.md "Install test" and is proved by its
+          # unit tests here; every other changed chart is installed and waited on.
+          skip=" keycloak oauth2-proxy rancher debezium-server "
+          install=""
+          for chart in ${{ steps.changed.outputs.charts }}; do
+            case "$skip" in *" $(basename "$chart") "*) echo "install skipped: $chart" ;; *) install="$install,$chart" ;; esac
+          done
+          if [ -n "$install" ]; then ct install --config charts/ct.yaml --charts "${install#,}"; fi
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: Log in to ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io --username "${{ github.actor }}" --password-stdin
+      - name: Publish every chart version not yet in the registry
+        run: |
+          mkdir -p .packaged
+          for dir in charts/*/; do
+            dir="${dir%/}"
+            [ -f "$dir/Chart.yaml" ] || continue
+            name="$(basename "$dir")"
+            version="$(sed -n 's/^version: *//p' "$dir/Chart.yaml" | head -1)"
+            if helm show chart "oci://ghcr.io/starci183/charts/$name" --version "$version" >/dev/null 2>&1; then
+              echo "kept: $name $version is already published"
+              continue
+            fi
+            helm dependency build "$dir"
+            helm package "$dir" --destination .packaged
+            out="$(helm push ".packaged/$name-$version.tgz" oci://ghcr.io/starci183/charts 2>&1)"
+            echo "$out"
+            digest="$(echo "$out" | sed -n 's/^Digest: //p')"
+            echo "published oci://ghcr.io/starci183/charts/$name:$version@$digest" >> "$GITHUB_STEP_SUMMARY"
+          done

@@ -1,0 +1,1016 @@
+{
+  "title": "Chart Values",
+  "type": "object",
+  "properties": {
+    "global": {
+      "type": "object",
+      "properties": {
+        "imageRegistry": {
+          "type": "string",
+          "description": "Global Docker image registry",
+          "default": ""
+        },
+        "imagePullSecrets": {
+          "type": "array",
+          "description": "Global Docker registry secret names as an array",
+          "default": [],
+          "items": {}
+        },
+        "defaultStorageClass": {
+          "type": "string",
+          "description": "Global default StorageClass for Persistent Volume(s)",
+          "default": ""
+        },
+        "security": {
+          "type": "object",
+          "properties": {
+            "allowInsecureImages": {
+              "type": "boolean",
+              "description": "Allows skipping image verification",
+              "default": false
+            }
+          }
+        },
+        "compatibility": {
+          "type": "object",
+          "properties": {
+            "openshift": {
+              "type": "object",
+              "properties": {
+                "adaptSecurityContext": {
+                  "type": "string",
+                  "description": "Adapt the securityContext sections of the workload to make them compatible with Openshift restricted-v2 SCC: remove runAsUser, runAsGroup and fsGroup and let the platform use their allowed default IDs. Possible values: auto (apply if the detected running cluster is Openshift), force (perform the adaptation always), disabled (do not perform adaptation)",
+                  "default": "auto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "kubeVersion": {
+      "type": "string",
+      "description": "Force target Kubernetes version (using Helm capabilities if not set)",
+      "default": ""
+    },
+    "apiVersions": {
+      "type": "array",
+      "description": "Override Kubernetes API versions reported by .Capabilities",
+      "default": [],
+      "items": {}
+    },
+    "nameOverride": {
+      "type": "string",
+      "description": "String to partially override common.names.fullname",
+      "default": ""
+    },
+    "fullnameOverride": {
+      "type": "string",
+      "description": "String to fully override common.names.fullname",
+      "default": ""
+    },
+    "namespaceOverride": {
+      "type": "string",
+      "description": "String to fully override common.names.namespace",
+      "default": ""
+    },
+    "commonLabels": {
+      "type": "object",
+      "description": "Labels to add to all deployed objects",
+      "default": {}
+    },
+    "commonAnnotations": {
+      "type": "object",
+      "description": "Annotations to add to all deployed objects",
+      "default": {}
+    },
+    "clusterDomain": {
+      "type": "string",
+      "description": "Default Kubernetes cluster domain",
+      "default": "cluster.local"
+    },
+    "extraDeploy": {
+      "type": "array",
+      "description": "Array of extra objects to deploy with the release",
+      "default": [],
+      "items": {}
+    },
+    "diagnosticMode": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable diagnostic mode (all probes will be disabled and the command will be overridden)",
+          "default": false
+        },
+        "command": {
+          "type": "array",
+          "description": "Command to override all containers in the workload",
+          "default": [
+            "sleep"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "args": {
+          "type": "array",
+          "description": "Args to override all containers in the workload",
+          "default": [
+            "infinity"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "registry": {
+          "type": "string",
+          "description": "Debezium Server image registry",
+          "default": "quay.io"
+        },
+        "repository": {
+          "type": "string",
+          "description": "Debezium Server image repository",
+          "default": "debezium/server"
+        },
+        "tag": {
+          "type": "string",
+          "description": "Debezium Server image tag (immutable tags are recommended)",
+          "default": "3.7.1.Final"
+        },
+        "digest": {
+          "type": "string",
+          "description": "Debezium Server image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag",
+          "default": "sha256:58747e64da5f92301fc96dbdc56effea89a375967f23e07d9afdce1980af45fb"
+        },
+        "pullPolicy": {
+          "type": "string",
+          "description": "Debezium Server image pull policy",
+          "default": "IfNotPresent"
+        },
+        "pullSecrets": {
+          "type": "array",
+          "description": "Debezium Server image pull secrets",
+          "default": [],
+          "items": {}
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "postgresql": {
+          "type": "object",
+          "properties": {
+            "host": {
+              "type": "string",
+              "description": "PostgreSQL host (REQUIRED, `database.hostname`)",
+              "default": ""
+            },
+            "port": {
+              "type": "number",
+              "description": "PostgreSQL port (`database.port`)",
+              "default": 5432
+            },
+            "database": {
+              "type": "string",
+              "description": "Database to capture (REQUIRED, `database.dbname`)",
+              "default": ""
+            },
+            "user": {
+              "type": "string",
+              "description": "User with the REPLICATION attribute (`database.user`)",
+              "default": "postgres"
+            },
+            "existingSecret": {
+              "type": "string",
+              "description": "Existing Secret with the PostgreSQL password (REQUIRED, the chart never generates one)",
+              "default": ""
+            },
+            "existingSecretPasswordKey": {
+              "type": "string",
+              "description": "Key in `source.postgresql.existingSecret` with the password",
+              "default": "password"
+            },
+            "tableIncludeList": {
+              "type": "string",
+              "description": "Comma-separated `schema.table` regular expressions to capture (`table.include.list`), empty for all tables",
+              "default": ""
+            },
+            "slotName": {
+              "type": "string",
+              "description": "Logical replication slot name (`slot.name`)",
+              "default": "debezium"
+            },
+            "publicationName": {
+              "type": "string",
+              "description": "Publication name (`publication.name`)",
+              "default": "dbz_publication"
+            },
+            "plugin": {
+              "type": "string",
+              "description": "Logical decoding plugin (`plugin.name`)",
+              "default": "pgoutput"
+            },
+            "publicationAutocreateMode": {
+              "type": "string",
+              "description": "Publication auto-creation (`publication.autocreate.mode`): `filtered` (the include list), `all_tables`, `no_tables` or `disabled`",
+              "default": "filtered"
+            },
+            "snapshotMode": {
+              "type": "string",
+              "description": "Snapshot mode (`snapshot.mode`), e.g. `initial`, `no_data`, `when_needed`",
+              "default": "initial"
+            },
+            "topicPrefix": {
+              "type": "string",
+              "description": "Topic prefix (`topic.prefix`): change events of a table go to `<topicPrefix>.<schema>.<table>`",
+              "default": "cdc"
+            },
+            "sslMode": {
+              "type": "string",
+              "description": "SSL mode (`database.sslmode`)",
+              "default": "disable"
+            }
+          }
+        }
+      }
+    },
+    "sink": {
+      "type": "object",
+      "properties": {
+        "redis": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "Redis `host:port` (REQUIRED, `debezium.sink.redis.address`)",
+              "default": ""
+            },
+            "streamName": {
+              "type": "string",
+              "description": "One stream for every table (a RegexRouter transform renames every topic). Empty: one stream per table, named after the topic",
+              "default": ""
+            },
+            "user": {
+              "type": "string",
+              "description": "Redis ACL user (`debezium.sink.redis.user`), empty for the default user",
+              "default": ""
+            },
+            "existingSecret": {
+              "type": "string",
+              "description": "Existing Secret with the Redis password (empty: Redis without a password)",
+              "default": ""
+            },
+            "existingSecretPasswordKey": {
+              "type": "string",
+              "description": "Key in `sink.redis.existingSecret` with the password",
+              "default": "redis-password"
+            },
+            "ssl": {
+              "type": "boolean",
+              "description": "Connect to Redis with TLS (`debezium.sink.redis.ssl.enabled`)",
+              "default": false
+            },
+            "messageFormat": {
+              "type": "string",
+              "description": "Stream entry format (`debezium.sink.redis.message.format`): `compact` (one `key` and `value` field) or `extended` (adds headers)",
+              "default": "compact"
+            },
+            "memoryThresholdPercentage": {
+              "type": "number",
+              "description": "Stop writing when Redis uses more than this share of `maxmemory` (`debezium.sink.redis.memory.threshold.percentage`), 0 to disable",
+              "default": 85
+            }
+          }
+        }
+      }
+    },
+    "offsetStorage": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Offset store: `redis` or `file`",
+          "default": "redis"
+        },
+        "flushIntervalMs": {
+          "type": "number",
+          "description": "Offset flush interval in milliseconds (`offset.flush.interval.ms`)",
+          "default": 5000
+        },
+        "redis": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "description": "Redis hash holding the offsets (`offset.storage.redis.key`)",
+              "default": "metadata:debezium:offsets"
+            }
+          }
+        },
+        "persistence": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Keep /debezium/data on a PVC (false: an emptyDir, offsets lost on restart)",
+              "default": true
+            },
+            "existingClaim": {
+              "type": "string",
+              "description": "Use an existing PVC instead of the StatefulSet volume claim template",
+              "default": ""
+            },
+            "storageClass": {
+              "type": "string",
+              "description": "PVC Storage Class",
+              "default": ""
+            },
+            "accessModes": {
+              "type": "array",
+              "description": "PVC Access Modes",
+              "default": [
+                "ReadWriteOnce"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "size": {
+              "type": "string",
+              "description": "PVC Storage Request",
+              "default": "1Gi"
+            },
+            "annotations": {
+              "type": "object",
+              "description": "Annotations for the PVC",
+              "default": {}
+            }
+          }
+        }
+      }
+    },
+    "logLevel": {
+      "type": "string",
+      "description": "Root log level (`quarkus.log.level`)",
+      "default": "INFO"
+    },
+    "logJson": {
+      "type": "boolean",
+      "description": "Log in JSON (`quarkus.log.console.json`)",
+      "default": false
+    },
+    "extraProperties": {
+      "type": "object",
+      "description": "Extra application.properties entries (key: property, value: string, tpl rendered), e.g. `debezium.source.heartbeat.interval.ms: \"10000\"`",
+      "default": {}
+    },
+    "existingConfigmap": {
+      "type": "string",
+      "description": "ConfigMap with a complete `application.properties` (replaces the rendered one; passwords still come from the env)",
+      "default": ""
+    },
+    "replicaCount": {
+      "type": "integer",
+      "description": "Number of Debezium Server replicas (0 or 1: two would read the same replication slot)",
+      "default": 1,
+      "minimum": 0,
+      "maximum": 1
+    },
+    "containerPorts": {
+      "type": "object",
+      "properties": {
+        "http": {
+          "type": "number",
+          "description": "Debezium Server HTTP port (Quarkus: health at /q/health)",
+          "default": 8080
+        }
+      }
+    },
+    "extraContainerPorts": {
+      "type": "array",
+      "description": "Array of additional container ports",
+      "default": [],
+      "items": {}
+    },
+    "command": {
+      "type": "array",
+      "description": "Override default container command (useful when using custom images)",
+      "default": [],
+      "items": {}
+    },
+    "args": {
+      "type": "array",
+      "description": "Override default container args (useful when using custom images)",
+      "default": [],
+      "items": {}
+    },
+    "javaOpts": {
+      "type": "string",
+      "description": "JVM options (`JAVA_OPTS`)",
+      "default": "-XX:MaxRAMPercentage=75.0"
+    },
+    "startupProbe": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable startupProbe (GET /q/health/started)",
+          "default": true
+        },
+        "initialDelaySeconds": {
+          "type": "number",
+          "description": "Initial delay seconds for startupProbe",
+          "default": 5
+        },
+        "periodSeconds": {
+          "type": "number",
+          "description": "Period seconds for startupProbe",
+          "default": 5
+        },
+        "timeoutSeconds": {
+          "type": "number",
+          "description": "Timeout seconds for startupProbe",
+          "default": 3
+        },
+        "failureThreshold": {
+          "type": "number",
+          "description": "Failure threshold for startupProbe",
+          "default": 60
+        },
+        "successThreshold": {
+          "type": "number",
+          "description": "Success threshold for startupProbe",
+          "default": 1
+        }
+      }
+    },
+    "livenessProbe": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable livenessProbe (GET /q/health/live)",
+          "default": true
+        },
+        "initialDelaySeconds": {
+          "type": "number",
+          "description": "Initial delay seconds for livenessProbe",
+          "default": 0
+        },
+        "periodSeconds": {
+          "type": "number",
+          "description": "Period seconds for livenessProbe",
+          "default": 10
+        },
+        "timeoutSeconds": {
+          "type": "number",
+          "description": "Timeout seconds for livenessProbe",
+          "default": 3
+        },
+        "failureThreshold": {
+          "type": "number",
+          "description": "Failure threshold for livenessProbe",
+          "default": 3
+        },
+        "successThreshold": {
+          "type": "number",
+          "description": "Success threshold for livenessProbe",
+          "default": 1
+        }
+      }
+    },
+    "readinessProbe": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable readinessProbe (GET /q/health/ready)",
+          "default": true
+        },
+        "initialDelaySeconds": {
+          "type": "number",
+          "description": "Initial delay seconds for readinessProbe",
+          "default": 0
+        },
+        "periodSeconds": {
+          "type": "number",
+          "description": "Period seconds for readinessProbe",
+          "default": 10
+        },
+        "timeoutSeconds": {
+          "type": "number",
+          "description": "Timeout seconds for readinessProbe",
+          "default": 3
+        },
+        "failureThreshold": {
+          "type": "number",
+          "description": "Failure threshold for readinessProbe",
+          "default": 3
+        },
+        "successThreshold": {
+          "type": "number",
+          "description": "Success threshold for readinessProbe",
+          "default": 1
+        }
+      }
+    },
+    "customStartupProbe": {
+      "type": "object",
+      "description": "Custom startupProbe that overrides the default one",
+      "default": {}
+    },
+    "customLivenessProbe": {
+      "type": "object",
+      "description": "Custom livenessProbe that overrides the default one",
+      "default": {}
+    },
+    "customReadinessProbe": {
+      "type": "object",
+      "description": "Custom readinessProbe that overrides the default one",
+      "default": {}
+    },
+    "resourcesPreset": {
+      "type": "string",
+      "description": "Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if resources is set (resources is recommended for production).",
+      "default": "small"
+    },
+    "resources": {
+      "type": "object",
+      "description": "Set container requests and limits for different resources like CPU or memory (essential for production workloads)",
+      "default": {}
+    },
+    "podSecurityContext": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enabled pods' Security Context",
+          "default": true
+        },
+        "fsGroupChangePolicy": {
+          "type": "string",
+          "description": "Set filesystem group change policy",
+          "default": "Always"
+        },
+        "sysctls": {
+          "type": "array",
+          "description": "Set kernel settings using the sysctl interface",
+          "default": [],
+          "items": {}
+        },
+        "supplementalGroups": {
+          "type": "array",
+          "description": "Set filesystem extra groups",
+          "default": [],
+          "items": {}
+        },
+        "fsGroup": {
+          "type": "number",
+          "description": "Set pod's Security Context fsGroup (the image's files belong to group 0)",
+          "default": 185
+        }
+      }
+    },
+    "containerSecurityContext": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enabled containers' Security Context",
+          "default": true
+        },
+        "runAsUser": {
+          "type": "number",
+          "description": "Set containers' Security Context runAsUser",
+          "default": 185
+        },
+        "runAsGroup": {
+          "type": "number",
+          "description": "Set containers' Security Context runAsGroup",
+          "default": 0
+        },
+        "runAsNonRoot": {
+          "type": "boolean",
+          "description": "Set container's Security Context runAsNonRoot",
+          "default": true
+        },
+        "privileged": {
+          "type": "boolean",
+          "description": "Set container's Security Context privileged",
+          "default": false
+        },
+        "readOnlyRootFilesystem": {
+          "type": "boolean",
+          "description": "Set container's Security Context readOnlyRootFilesystem",
+          "default": true
+        },
+        "allowPrivilegeEscalation": {
+          "type": "boolean",
+          "description": "Set container's Security Context allowPrivilegeEscalation",
+          "default": false
+        },
+        "capabilities": {
+          "type": "object",
+          "properties": {
+            "drop": {
+              "type": "array",
+              "description": "List of capabilities to be dropped",
+              "default": [
+                "ALL"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "seccompProfile": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "Set container's Security Context seccomp profile",
+              "default": "RuntimeDefault"
+            }
+          }
+        }
+      }
+    },
+    "automountServiceAccountToken": {
+      "type": "boolean",
+      "description": "Mount Service Account token in pod",
+      "default": false
+    },
+    "hostAliases": {
+      "type": "array",
+      "description": "Add deployment host aliases",
+      "default": [],
+      "items": {}
+    },
+    "podLabels": {
+      "type": "object",
+      "description": "Additional pod labels",
+      "default": {}
+    },
+    "podAnnotations": {
+      "type": "object",
+      "description": "Additional pod annotations",
+      "default": {}
+    },
+    "podAffinityPreset": {
+      "type": "string",
+      "description": "Pod affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`",
+      "default": ""
+    },
+    "podAntiAffinityPreset": {
+      "type": "string",
+      "description": "Pod anti-affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`",
+      "default": "soft"
+    },
+    "nodeAffinityPreset": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Node affinity preset type. Ignored if `affinity` is set. Allowed values: `soft` or `hard`",
+          "default": ""
+        },
+        "key": {
+          "type": "string",
+          "description": "Node label key to match. Ignored if `affinity` is set.",
+          "default": ""
+        },
+        "values": {
+          "type": "array",
+          "description": "Node label values to match. Ignored if `affinity` is set.",
+          "default": [],
+          "items": {}
+        }
+      }
+    },
+    "affinity": {
+      "type": "object",
+      "description": "Affinity for pod assignment",
+      "default": {}
+    },
+    "nodeSelector": {
+      "type": "object",
+      "description": "Node labels for pod assignment",
+      "default": {}
+    },
+    "tolerations": {
+      "type": "array",
+      "description": "Tolerations for pod assignment",
+      "default": [],
+      "items": {}
+    },
+    "priorityClassName": {
+      "type": "string",
+      "description": "Priority class name",
+      "default": ""
+    },
+    "schedulerName": {
+      "type": "string",
+      "description": "Name of the k8s scheduler (other than default)",
+      "default": ""
+    },
+    "topologySpreadConstraints": {
+      "type": "array",
+      "description": "Topology Spread Constraints for pod assignment",
+      "default": [],
+      "items": {}
+    },
+    "terminationGracePeriodSeconds": {
+      "type": "number",
+      "description": "Seconds the pod needs to terminate gracefully (Debezium flushes offsets on stop)",
+      "default": 30
+    },
+    "updateStrategy": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Workload update strategy: `Recreate` for the Deployment (the old pod must release the slot first), `RollingUpdate` for the StatefulSet",
+          "default": "Recreate"
+        }
+      }
+    },
+    "extraVolumes": {
+      "type": "array",
+      "description": "Optionally specify extra list of additional volumes",
+      "default": [],
+      "items": {}
+    },
+    "extraVolumeMounts": {
+      "type": "array",
+      "description": "Optionally specify extra list of additional volumeMounts",
+      "default": [],
+      "items": {}
+    },
+    "initContainers": {
+      "type": "array",
+      "description": "Add additional init containers",
+      "default": [],
+      "items": {}
+    },
+    "sidecars": {
+      "type": "array",
+      "description": "Add additional sidecar containers",
+      "default": [],
+      "items": {}
+    },
+    "lifecycleHooks": {
+      "type": "object",
+      "description": "Lifecycle hooks for the container",
+      "default": {}
+    },
+    "extraEnvVars": {
+      "type": "array",
+      "description": "Array with extra environment variables",
+      "default": [],
+      "items": {}
+    },
+    "extraEnvVarsCM": {
+      "type": "string",
+      "description": "Name of existing ConfigMap containing extra env vars",
+      "default": ""
+    },
+    "extraEnvVarsSecret": {
+      "type": "string",
+      "description": "Name of existing Secret containing extra env vars",
+      "default": ""
+    },
+    "dnsPolicy": {
+      "type": "string",
+      "description": "DNS Policy for pod",
+      "default": ""
+    },
+    "dnsConfig": {
+      "type": "object",
+      "description": "DNS Configuration pod",
+      "default": {}
+    },
+    "pdb": {
+      "type": "object",
+      "properties": {
+        "create": {
+          "type": "boolean",
+          "description": "Enable a Pod Disruption Budget creation",
+          "default": true
+        },
+        "minAvailable": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Minimum number/percentage of pods that should remain scheduled",
+          "default": ""
+        },
+        "maxUnavailable": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Maximum number/percentage of pods that may be made unavailable. Defaults to `1` if both `pdb.minAvailable` and `pdb.maxUnavailable` are empty.",
+          "default": ""
+        }
+      }
+    },
+    "service": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Service type",
+          "default": "ClusterIP"
+        },
+        "ports": {
+          "type": "object",
+          "properties": {
+            "http": {
+              "type": "number",
+              "description": "Service HTTP port",
+              "default": 8080
+            }
+          }
+        },
+        "clusterIP": {
+          "type": "string",
+          "description": "Service Cluster IP",
+          "default": ""
+        },
+        "annotations": {
+          "type": "object",
+          "description": "Additional custom annotations for the Service",
+          "default": {}
+        },
+        "extraPorts": {
+          "type": "array",
+          "description": "Extra ports to expose",
+          "default": [],
+          "items": {}
+        }
+      }
+    },
+    "networkPolicy": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Specifies whether a NetworkPolicy should be created",
+          "default": true
+        },
+        "allowExternal": {
+          "type": "boolean",
+          "description": "Don't require client label for connections",
+          "default": true
+        },
+        "allowExternalEgress": {
+          "type": "boolean",
+          "description": "Allow the pod to access any range of port and all destinations.",
+          "default": true
+        },
+        "extraIngress": {
+          "type": "array",
+          "description": "Add extra ingress rules to the NetworkPolicy",
+          "default": "[]",
+          "items": {
+            "type": "string"
+          }
+        },
+        "extraEgress": {
+          "type": "array",
+          "description": "Add extra egress rules to the NetworkPolicy (ignored if allowExternalEgress=true)",
+          "default": "[]",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Start the JMX exporter agent and create the metrics Service",
+          "default": false
+        },
+        "containerPort": {
+          "type": "number",
+          "description": "JMX exporter port (`JMX_EXPORTER_PORT`)",
+          "default": 9404
+        },
+        "service": {
+          "type": "object",
+          "properties": {
+            "port": {
+              "type": "number",
+              "description": "Metrics service port",
+              "default": 9404
+            },
+            "annotations": {
+              "type": "object",
+              "description": "Annotations for the metrics service",
+              "default": {}
+            }
+          }
+        },
+        "serviceMonitor": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Create ServiceMonitor Resource for scraping metrics using PrometheusOperator",
+              "default": false
+            },
+            "namespace": {
+              "type": "string",
+              "description": "Namespace which Prometheus is running in",
+              "default": ""
+            },
+            "interval": {
+              "type": "string",
+              "description": "Interval at which metrics should be scraped",
+              "default": "30s"
+            },
+            "scrapeTimeout": {
+              "type": "string",
+              "description": "Specify the timeout after which the scrape is ended",
+              "default": ""
+            },
+            "labels": {
+              "type": "object",
+              "description": "Additional labels that can be used so ServiceMonitor will be discovered by Prometheus",
+              "default": {}
+            },
+            "annotations": {
+              "type": "object",
+              "description": "Additional annotations for the ServiceMonitor",
+              "default": {}
+            },
+            "selector": {
+              "type": "object",
+              "description": "Prometheus instance selector labels",
+              "default": {}
+            },
+            "relabelings": {
+              "type": "array",
+              "description": "RelabelConfigs to apply to samples before scraping",
+              "default": [],
+              "items": {}
+            },
+            "metricRelabelings": {
+              "type": "array",
+              "description": "MetricRelabelConfigs to apply to samples before ingestion",
+              "default": [],
+              "items": {}
+            },
+            "honorLabels": {
+              "type": "boolean",
+              "description": "honorLabels chooses the metric's labels on collisions with target labels",
+              "default": false
+            },
+            "jobLabel": {
+              "type": "string",
+              "description": "The name of the label on the target service to use as the job name in prometheus.",
+              "default": ""
+            }
+          }
+        }
+      }
+    },
+    "serviceAccount": {
+      "type": "object",
+      "properties": {
+        "create": {
+          "type": "boolean",
+          "description": "Specifies whether a ServiceAccount should be created",
+          "default": true
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the ServiceAccount to use.",
+          "default": ""
+        },
+        "automountServiceAccountToken": {
+          "type": "boolean",
+          "description": "Automount service account token for the server service account",
+          "default": false
+        },
+        "annotations": {
+          "type": "object",
+          "description": "Annotations for service account. Evaluated as a template. Only used if `create` is `true`.",
+          "default": {}
+        }
+      }
+    }
+  }
+}

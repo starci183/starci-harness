@@ -1,0 +1,372 @@
+# Copyright StarCi. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+## @section Global parameters
+##
+
+## @param global.imageRegistry Global Docker image registry
+## @param global.imagePullSecrets Global Docker registry secret names as an array
+## @param global.defaultStorageClass Global default StorageClass for Persistent Volume(s)
+##
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  defaultStorageClass: ""
+  compatibility:
+    openshift:
+      ## @param global.compatibility.openshift.adaptSecurityContext Adapt the securityContext sections to Openshift restricted-v2 SCC (auto, force, disabled)
+      ##
+      adaptSecurityContext: auto
+
+## @section Common parameters
+##
+
+## @param kubeVersion Override Kubernetes version
+##
+kubeVersion: ""
+## @param nameOverride String to partially override the app.kubernetes.io/name label (defaults to the chart name)
+##
+nameOverride: ""
+## @param fullnameOverride String to fully override the resource names (defaults to the release name)
+##
+fullnameOverride: ""
+## @param namespaceOverride String to fully override common.names.namespace
+##
+namespaceOverride: ""
+## @param component Value of the app.kubernetes.io/component label (e.g. seed, backup, nightly)
+##
+component: job
+## @param partOf Value of the app.kubernetes.io/part-of label: the app this job belongs to (e.g. nivo). Omitted when empty
+##
+partOf: ""
+## @param commonLabels Labels to add to all deployed objects
+##
+commonLabels: {}
+## @param commonAnnotations Annotations to add to all deployed objects
+##
+commonAnnotations: {}
+## @param extraDeploy Array of extra objects to deploy with the release (evaluated as a template)
+##
+extraDeploy: []
+
+## @section Workload parameters
+##
+
+## @param mode What to render: `job` (one run per install/upgrade, or a helm hook) or `cronjob` (scheduled)
+##
+mode: job
+
+## The job image. There is NO default: every release sets image.repository and image.tag (or image.digest).
+## @param image.registry Image registry (e.g. registry.starci.org)
+## @param image.repository Image repository (e.g. nivo/api). Required
+## @param image.tag Image tag. Required unless image.digest is set
+## @param image.digest Image digest in the way sha256:aa.... Overrides the tag
+## @param image.pullPolicy Image pull policy
+## @param image.pullSecrets Image pull secret names (e.g. registry-starci-org)
+##
+image:
+  registry: ""
+  repository: ""
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+## @param command Container command
+##
+command: []
+## @param args Container args
+##
+args: []
+## @param restartPolicy Pod restart policy: OnFailure or Never
+##
+restartPolicy: OnFailure
+## @param backoffLimit Retries before the Job is marked failed
+##
+backoffLimit: 2
+## @param activeDeadlineSeconds Max seconds a Job may run (empty for no limit)
+##
+activeDeadlineSeconds: ""
+## @param ttlSecondsAfterFinished Seconds before a finished Job is garbage collected (empty to keep it)
+##
+ttlSecondsAfterFinished: 86400
+## @param parallelism Pods running in parallel (empty for the Kubernetes default)
+##
+parallelism: ""
+## @param completions Successful pods needed (empty for the Kubernetes default)
+##
+completions: ""
+## @param appendRevision mode=job without a hook: suffix the Job name with the release revision, so an upgrade creates a new Job instead of failing on the immutable pod template
+##
+appendRevision: true
+
+## CronJob parameters (mode=cronjob)
+## @param cronjob.schedule Cron schedule. Required in cronjob mode (e.g. "0 2 * * *")
+## @param cronjob.timeZone IANA time zone of the schedule (e.g. Asia/Ho_Chi_Minh)
+## @param cronjob.concurrencyPolicy Allow, Forbid or Replace
+## @param cronjob.suspend Suspend future runs
+## @param cronjob.successfulJobsHistoryLimit Finished Jobs to keep
+## @param cronjob.failedJobsHistoryLimit Failed Jobs to keep
+## @param cronjob.startingDeadlineSeconds Seconds a missed run may still start (empty for no deadline)
+##
+cronjob:
+  schedule: ""
+  timeZone: ""
+  concurrencyPolicy: Forbid
+  suspend: false
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  startingDeadlineSeconds: ""
+
+## Helm hook (mode=job only). A seed usually runs post-install; a backup before an upgrade runs pre-upgrade.
+## When the hook is on, the chart-rendered ConfigMap, Secret, ExternalSecret, ServiceAccount, Role and RoleBinding
+## become hooks of the same events with weight - 1, so they exist before the Job even on pre-install.
+## @param hook.enabled Render the Job as a helm hook
+## @param hook.events Comma-separated hook events (e.g. post-install, pre-upgrade)
+## @param hook.weight Hook weight of the Job
+## @param hook.deletePolicy Hook delete policy
+##
+hook:
+  enabled: false
+  events: post-install
+  weight: 0
+  deletePolicy: before-hook-creation,hook-succeeded
+
+## @param extraEnvVars Array of extra environment variables (full EnvVar objects, evaluated as a template)
+##
+extraEnvVars: []
+## @param podInfoEnvVars Inject POD_NAME, POD_NAMESPACE, POD_UID and NODE_NAME from the downward API
+##
+podInfoEnvVars: true
+## @param envVarsCM Map of plain environment variables rendered into a ConfigMap and loaded with envFrom
+##
+envVarsCM: {}
+## @param envVarsSecret Map of secret environment variables rendered into a Secret. Prefer existing secrets or externalSecret
+##
+envVarsSecret: {}
+## @param extraEnvVarsCM Name of an existing ConfigMap with extra environment variables
+##
+extraEnvVarsCM: ""
+## @param extraEnvVarsSecret Name of an existing Secret with extra environment variables
+##
+extraEnvVarsSecret: ""
+## @param envFromConfigMaps List of existing ConfigMap names loaded with envFrom
+##
+envFromConfigMaps: []
+## @param envFromSecrets List of existing Secret names loaded with envFrom
+##
+envFromSecrets: []
+## @param extraEnvFrom Extra raw envFrom entries (evaluated as a template)
+##
+extraEnvFrom: []
+
+## @param resourcesPreset Set container resources according to one common preset (none, nano, micro, small, medium, large, xlarge, 2xlarge). Ignored if resources is set
+##
+resourcesPreset: "nano"
+## @param resources Set container requests and limits (essential for production workloads)
+##
+resources: {}
+## @param podSecurityContext.enabled Enable pods' Security Context
+## @param podSecurityContext.fsGroupChangePolicy Set filesystem group change policy
+## @param podSecurityContext.sysctls Set kernel settings using the sysctl interface
+## @param podSecurityContext.supplementalGroups Set filesystem extra groups
+## @param podSecurityContext.fsGroup Set pod's Security Context fsGroup
+## @param podSecurityContext.seccompProfile.type Set pod's seccomp profile
+##
+podSecurityContext:
+  enabled: true
+  fsGroupChangePolicy: OnRootMismatch
+  sysctls: []
+  supplementalGroups: []
+  fsGroup: 1001
+  seccompProfile:
+    type: RuntimeDefault
+## @param containerSecurityContext.enabled Enable containers' Security Context
+## @param containerSecurityContext.seLinuxOptions [object,nullable] Set SELinux options in container
+## @param containerSecurityContext.runAsUser Set containers' Security Context runAsUser
+## @param containerSecurityContext.runAsGroup Set containers' Security Context runAsGroup
+## @param containerSecurityContext.runAsNonRoot Set container's Security Context runAsNonRoot
+## @param containerSecurityContext.privileged Set container's Security Context privileged
+## @param containerSecurityContext.readOnlyRootFilesystem Set container's Security Context readOnlyRootFilesystem (an emptyDir is mounted at /tmp)
+## @param containerSecurityContext.allowPrivilegeEscalation Set container's Security Context allowPrivilegeEscalation
+## @param containerSecurityContext.capabilities.drop List of capabilities to be dropped
+## @param containerSecurityContext.seccompProfile.type Set container's Security Context seccomp profile
+##
+containerSecurityContext:
+  enabled: true
+  seLinuxOptions: {}
+  runAsUser: 1001
+  runAsGroup: 1001
+  runAsNonRoot: true
+  privileged: false
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: "RuntimeDefault"
+## @param tmpDir.sizeLimit Size limit of the emptyDir mounted at /tmp (empty for no limit)
+##
+tmpDir:
+  sizeLimit: ""
+## @param automountServiceAccountToken Mount the ServiceAccount token in the pod (needed when the job calls the Kubernetes API)
+##
+automountServiceAccountToken: false
+## @param hostAliases Pod host aliases
+##
+hostAliases: []
+## @param jobAnnotations Annotations for the Job or CronJob
+##
+jobAnnotations: {}
+## @param podLabels Extra labels for pods
+##
+podLabels: {}
+## @param podAnnotations Annotations for pods
+##
+podAnnotations: {}
+## @param podAffinityPreset Pod affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+##
+podAffinityPreset: ""
+## @param podAntiAffinityPreset Pod anti-affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+##
+podAntiAffinityPreset: ""
+## @param nodeAffinityPreset.type Node affinity preset type. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+## @param nodeAffinityPreset.key Node label key to match. Ignored if `affinity` is set
+## @param nodeAffinityPreset.values Node label values to match. Ignored if `affinity` is set
+##
+nodeAffinityPreset:
+  type: ""
+  key: ""
+  values: []
+## @param affinity Affinity for pod assignment (overrides the presets)
+##
+affinity: {}
+## @param nodeSelector Node labels for pod assignment
+##
+nodeSelector: {}
+## @param tolerations Tolerations for pod assignment
+##
+tolerations: []
+## @param topologySpreadConstraints Topology Spread Constraints for pod assignment
+##
+topologySpreadConstraints: []
+## @param priorityClassName Pod priority class name
+##
+priorityClassName: ""
+## @param terminationGracePeriodSeconds Seconds the pod needs to terminate gracefully
+##
+terminationGracePeriodSeconds: ""
+## @param initContainers Extra init containers (evaluated as a template)
+##
+initContainers: []
+## @param sidecars Extra sidecar containers (evaluated as a template). Prefer native sidecars (initContainers with restartPolicy Always) so the Job can complete
+##
+sidecars: []
+## @param extraVolumes Extra volumes for the pod
+##
+extraVolumes: []
+## @param extraVolumeMounts Extra volume mounts for the main container
+##
+extraVolumeMounts: []
+
+## @section Persistence parameters
+## A volume for backups or dumps. With a pre-* hook use persistence.existingClaim: a chart PVC is not created before pre-install hooks.
+##
+persistence:
+  ## @param persistence.enabled Mount a persistent volume
+  ##
+  enabled: false
+  ## @param persistence.existingClaim Use an existing PVC instead of creating one
+  ##
+  existingClaim: ""
+  ## @param persistence.storageClass PVC storage class (`-` disables dynamic provisioning)
+  ##
+  storageClass: ""
+  ## @param persistence.accessModes PVC access modes
+  ##
+  accessModes:
+    - ReadWriteOnce
+  ## @param persistence.size PVC size
+  ##
+  size: 8Gi
+  ## @param persistence.mountPath Mount path in the container
+  ##
+  mountPath: /backup
+  ## @param persistence.subPath Sub path of the volume to mount
+  ##
+  subPath: ""
+  ## @param persistence.annotations PVC annotations
+  ##
+  annotations: {}
+  ## @param persistence.selector Selector to match an existing Persistent Volume
+  ##
+  selector: {}
+  ## @param persistence.dataSource Custom PVC data source
+  ##
+  dataSource: {}
+  ## @param persistence.resourcePolicy `keep` leaves the PVC (and your backups) in place on helm uninstall; empty deletes it
+  ##
+  resourcePolicy: keep
+
+## @section Secrets parameters
+##
+
+## External Secrets Operator (external-secrets.io/v1). The target secret is loaded with envFrom.
+##
+externalSecret:
+  ## @param externalSecret.enabled Create an ExternalSecret and load its target secret into the container env
+  ##
+  enabled: false
+  ## @param externalSecret.refreshInterval How often ESO re-reads the provider
+  ##
+  refreshInterval: 1h
+  ## @param externalSecret.secretStoreRef.name SecretStore or ClusterSecretStore name. Required
+  ## @param externalSecret.secretStoreRef.kind `SecretStore` or `ClusterSecretStore`
+  ##
+  secretStoreRef:
+    name: ""
+    kind: ClusterSecretStore
+  ## @param externalSecret.target.name Target Secret name (defaults to `<fullname>-external`)
+  ## @param externalSecret.target.creationPolicy Target creation policy
+  ## @param externalSecret.target.template Target template
+  ##
+  target:
+    name: ""
+    creationPolicy: Owner
+    template: {}
+  ## @param externalSecret.data Explicit key mapping
+  ##
+  data: []
+  ## @param externalSecret.dataFrom Bulk extraction
+  ##
+  dataFrom: []
+
+## @section RBAC and network parameters
+##
+
+## @param serviceAccount.create Create a ServiceAccount for this job
+## @param serviceAccount.name ServiceAccount name (defaults to the fullname when created, `default` otherwise)
+## @param serviceAccount.annotations Annotations for the ServiceAccount
+## @param serviceAccount.automountServiceAccountToken Automount the token on the ServiceAccount
+##
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+  automountServiceAccountToken: false
+## @param rbac.create Create a Role and RoleBinding for the ServiceAccount
+## @param rbac.rules Role rules
+##
+rbac:
+  create: false
+  rules: []
+## A job listens on nothing: inbound is denied, outbound is open unless allowExternalEgress is false.
+## @param networkPolicy.enabled Create a NetworkPolicy
+## @param networkPolicy.allowExternalEgress Allow the pod to reach any destination. When false only DNS and `extraEgress` are allowed
+## @param networkPolicy.extraEgress Extra egress rules (evaluated as a template)
+## @param networkPolicy.extraIngress Extra ingress rules (evaluated as a template); none by default
+##
+networkPolicy:
+  enabled: true
+  allowExternalEgress: true
+  extraEgress: []
+  extraIngress: []

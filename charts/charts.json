@@ -1,0 +1,42 @@
+{
+  "postgresql": {
+    "reference": "oci://ghcr.io/starci183/charts/postgresql",
+    "published": []
+  },
+  "redis": {
+    "reference": "oci://ghcr.io/starci183/charts/redis",
+    "published": []
+  },
+  "minio": {
+    "reference": "oci://ghcr.io/starci183/charts/minio",
+    "published": []
+  },
+  "qdrant": {
+    "reference": "oci://ghcr.io/starci183/charts/qdrant",
+    "published": []
+  },
+  "service": {
+    "reference": "oci://ghcr.io/starci183/charts/service",
+    "published": []
+  },
+  "job": {
+    "reference": "oci://ghcr.io/starci183/charts/job",
+    "published": []
+  },
+  "keycloak": {
+    "reference": "oci://ghcr.io/starci183/charts/keycloak",
+    "published": []
+  },
+  "oauth2-proxy": {
+    "reference": "oci://ghcr.io/starci183/charts/oauth2-proxy",
+    "published": []
+  },
+  "rancher": {
+    "reference": "oci://ghcr.io/starci183/charts/rancher",
+    "published": []
+  },
+  "debezium-server": {
+    "reference": "oci://ghcr.io/starci183/charts/debezium-server",
+    "published": []
+  }
+}

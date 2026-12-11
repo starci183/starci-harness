@@ -1,0 +1,1545 @@
+{
+  "title": "Chart Values",
+  "type": "object",
+  "properties": {
+    "global": {
+      "type": "object",
+      "properties": {
+        "imageRegistry": {
+          "type": "string",
+          "description": "Global Docker image registry",
+          "default": ""
+        },
+        "imagePullSecrets": {
+          "type": "array",
+          "description": "Global Docker registry secret names as an array",
+          "default": [],
+          "items": {}
+        },
+        "defaultStorageClass": {
+          "type": "string",
+          "description": "Global default StorageClass for Persistent Volume(s)",
+          "default": ""
+        },
+        "compatibility": {
+          "type": "object",
+          "properties": {
+            "openshift": {
+              "type": "object",
+              "properties": {
+                "adaptSecurityContext": {
+                  "type": "string",
+                  "description": "Adapt the securityContext sections of the deployment to make them compatible with Openshift restricted-v2 SCC: remove runAsUser, runAsGroup and fsGroup and let the platform use their allowed default IDs. Possible values: auto (apply if the detected running cluster is Openshift), force (perform the adaptation always), disabled (do not perform adaptation)",
+                  "default": "auto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "kubeVersion": {
+      "type": "string",
+      "description": "Override Kubernetes version",
+      "default": ""
+    },
+    "nameOverride": {
+      "type": "string",
+      "description": "String to partially override the app.kubernetes.io/name label (defaults to the chart name)",
+      "default": ""
+    },
+    "fullnameOverride": {
+      "type": "string",
+      "description": "String to fully override the resource names (defaults to the release name: one release is one service)",
+      "default": ""
+    },
+    "namespaceOverride": {
+      "type": "string",
+      "description": "String to fully override common.names.namespace",
+      "default": ""
+    },
+    "component": {
+      "type": "string",
+      "description": "Value of the app.kubernetes.io/component label (e.g. api, web, mcp)",
+      "default": "service"
+    },
+    "partOf": {
+      "type": "string",
+      "description": "Value of the app.kubernetes.io/part-of label: the app this service belongs to (e.g. nivo). Omitted when empty",
+      "default": ""
+    },
+    "commonLabels": {
+      "type": "object",
+      "description": "Labels to add to all deployed objects (never added to selectors, so they can change on upgrade)",
+      "default": {}
+    },
+    "commonAnnotations": {
+      "type": "object",
+      "description": "Annotations to add to all deployed objects",
+      "default": {}
+    },
+    "extraDeploy": {
+      "type": "array",
+      "description": "Array of extra objects to deploy with the release (evaluated as a template)",
+      "default": [],
+      "items": {}
+    },
+    "configOnly": {
+      "type": "boolean",
+      "description": "Render only the env ConfigMap, the env Secret and the ExternalSecret (no workload). Useful to share config between releases",
+      "default": false
+    },
+    "diagnosticMode": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable diagnostic mode (all probes will be disabled and the command will be overridden)",
+          "default": false
+        },
+        "command": {
+          "type": "array",
+          "description": "Command to override all containers in the deployment",
+          "default": [
+            "sleep"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "args": {
+          "type": "array",
+          "description": "Args to override all containers in the deployment",
+          "default": [
+            "infinity"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "registry": {
+          "type": "string",
+          "description": "Image registry (e.g. registry.starci.org)",
+          "default": ""
+        },
+        "repository": {
+          "type": "string",
+          "description": "Image repository (e.g. nivo/api). Required",
+          "default": ""
+        },
+        "tag": {
+          "type": "string",
+          "description": "Image tag (immutable tags are recommended). Required unless image.digest is set",
+          "default": ""
+        },
+        "digest": {
+          "type": "string",
+          "description": "Image digest in the way sha256:aa.... Overrides the tag",
+          "default": ""
+        },
+        "pullPolicy": {
+          "type": "string",
+          "description": "Image pull policy",
+          "default": "IfNotPresent"
+        },
+        "pullSecrets": {
+          "type": "array",
+          "description": "Image pull secret names (e.g. registry-starci-org)",
+          "default": [],
+          "items": {}
+        }
+      }
+    },
+    "replicaCount": {
+      "type": "number",
+      "description": "Number of replicas (ignored when autoscaling.hpa or autoscaling.keda is enabled)",
+      "default": 1
+    },
+    "revisionHistoryLimit": {
+      "type": "number",
+      "description": "Number of old ReplicaSets to keep for rollback",
+      "default": 10
+    },
+    "updateStrategy": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Deployment strategy type",
+          "default": "RollingUpdate"
+        }
+      }
+    },
+    "command": {
+      "type": "array",
+      "description": "Override the container command",
+      "default": [],
+      "items": {}
+    },
+    "args": {
+      "type": "array",
+      "description": "Override the container args",
+      "default": [],
+      "items": {}
+    },
+    "podInfoEnvVars": {
+      "type": "boolean",
+      "description": "Inject POD_NAME, POD_NAMESPACE, POD_UID, POD_IP, HOST_IP, NODE_NAME and SERVICE_ACCOUNT from the downward API",
+      "default": true
+    },
+    "extraEnvVars": {
+      "type": "array",
+      "description": "Array of extra environment variables (full EnvVar objects, evaluated as a template)",
+      "default": [],
+      "items": {}
+    },
+    "envVarsCM": {
+      "type": "object",
+      "description": "Map of plain environment variables. The chart renders them into a ConfigMap and loads it with envFrom",
+      "default": {}
+    },
+    "envVarsSecret": {
+      "type": "object",
+      "description": "Map of secret environment variables rendered into a Secret. Prefer extraEnvVarsSecret, envFromSecrets or externalSecret: values here sit in plain text in your values file",
+      "default": {}
+    },
+    "extraEnvVarsCM": {
+      "type": "string",
+      "description": "Name of an existing ConfigMap with extra environment variables (evaluated as a template)",
+      "default": ""
+    },
+    "extraEnvVarsSecret": {
+      "type": "string",
+      "description": "Name of an existing Secret with extra environment variables (evaluated as a template)",
+      "default": ""
+    },
+    "envFromConfigMaps": {
+      "type": "array",
+      "description": "List of existing ConfigMap names loaded with envFrom (evaluated as templates)",
+      "default": [],
+      "items": {}
+    },
+    "envFromSecrets": {
+      "type": "array",
+      "description": "List of existing Secret names loaded with envFrom (evaluated as templates)",
+      "default": [],
+      "items": {}
+    },
+    "extraEnvFrom": {
+      "type": "array",
+      "description": "Extra raw envFrom entries (evaluated as a template)",
+      "default": [],
+      "items": {}
+    },
+    "containerPorts": {
+      "type": "object",
+      "properties": {
+        "http": {
+          "type": "number",
+          "description": "Container port named `http` (probes, Service, Ingress and IngressRoute point here)",
+          "default": 8080
+        }
+      }
+    },
+    "extraContainerPorts": {
+      "type": "array",
+      "description": "Extra container ports",
+      "default": [],
+      "items": {}
+    },
+    "startupProbe": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable startupProbe",
+          "default": true
+        },
+        "path": {
+          "type": "string",
+          "description": "HTTP path of the startupProbe",
+          "default": "/"
+        },
+        "port": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Port (name or number) of the startupProbe",
+          "default": "http"
+        },
+        "initialDelaySeconds": {
+          "type": "number",
+          "description": "Initial delay seconds for startupProbe",
+          "default": 0
+        },
+        "periodSeconds": {
+          "type": "number",
+          "description": "Period seconds for startupProbe",
+          "default": 5
+        },
+        "timeoutSeconds": {
+          "type": "number",
+          "description": "Timeout seconds for startupProbe",
+          "default": 3
+        },
+        "failureThreshold": {
+          "type": "number",
+          "description": "Failure threshold for startupProbe (period x threshold = max boot time)",
+          "default": 60
+        },
+        "successThreshold": {
+          "type": "number",
+          "description": "Success threshold for startupProbe",
+          "default": 1
+        }
+      }
+    },
+    "livenessProbe": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable livenessProbe",
+          "default": true
+        },
+        "path": {
+          "type": "string",
+          "description": "HTTP path of the livenessProbe",
+          "default": "/"
+        },
+        "port": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Port (name or number) of the livenessProbe",
+          "default": "http"
+        },
+        "initialDelaySeconds": {
+          "type": "number",
+          "description": "Initial delay seconds for livenessProbe",
+          "default": 0
+        },
+        "periodSeconds": {
+          "type": "number",
+          "description": "Period seconds for livenessProbe",
+          "default": 10
+        },
+        "timeoutSeconds": {
+          "type": "number",
+          "description": "Timeout seconds for livenessProbe",
+          "default": 5
+        },
+        "failureThreshold": {
+          "type": "number",
+          "description": "Failure threshold for livenessProbe",
+          "default": 6
+        },
+        "successThreshold": {
+          "type": "number",
+          "description": "Success threshold for livenessProbe",
+          "default": 1
+        }
+      }
+    },
+    "readinessProbe": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable readinessProbe",
+          "default": true
+        },
+        "path": {
+          "type": "string",
+          "description": "HTTP path of the readinessProbe",
+          "default": "/"
+        },
+        "port": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Port (name or number) of the readinessProbe",
+          "default": "http"
+        },
+        "initialDelaySeconds": {
+          "type": "number",
+          "description": "Initial delay seconds for readinessProbe",
+          "default": 0
+        },
+        "periodSeconds": {
+          "type": "number",
+          "description": "Period seconds for readinessProbe",
+          "default": 5
+        },
+        "timeoutSeconds": {
+          "type": "number",
+          "description": "Timeout seconds for readinessProbe",
+          "default": 3
+        },
+        "failureThreshold": {
+          "type": "number",
+          "description": "Failure threshold for readinessProbe",
+          "default": 3
+        },
+        "successThreshold": {
+          "type": "number",
+          "description": "Success threshold for readinessProbe",
+          "default": 1
+        }
+      }
+    },
+    "customStartupProbe": {
+      "type": "object",
+      "description": "Custom startupProbe that overrides the default one",
+      "default": {}
+    },
+    "customLivenessProbe": {
+      "type": "object",
+      "description": "Custom livenessProbe that overrides the default one",
+      "default": {}
+    },
+    "customReadinessProbe": {
+      "type": "object",
+      "description": "Custom readinessProbe that overrides the default one",
+      "default": {}
+    },
+    "resourcesPreset": {
+      "type": "string",
+      "description": "Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). Ignored if resources is set (resources is recommended for production)",
+      "default": "nano"
+    },
+    "resources": {
+      "type": "object",
+      "description": "Set container requests and limits for different resources like CPU or memory (essential for production workloads)",
+      "default": {}
+    },
+    "podSecurityContext": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable pods' Security Context",
+          "default": true
+        },
+        "fsGroupChangePolicy": {
+          "type": "string",
+          "description": "Set filesystem group change policy",
+          "default": "Always"
+        },
+        "sysctls": {
+          "type": "array",
+          "description": "Set kernel settings using the sysctl interface",
+          "default": [],
+          "items": {}
+        },
+        "supplementalGroups": {
+          "type": "array",
+          "description": "Set filesystem extra groups",
+          "default": [],
+          "items": {}
+        },
+        "fsGroup": {
+          "type": "number",
+          "description": "Set pod's Security Context fsGroup",
+          "default": 1001
+        },
+        "seccompProfile": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "Set pod's seccomp profile",
+              "default": "RuntimeDefault"
+            }
+          }
+        }
+      }
+    },
+    "containerSecurityContext": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable containers' Security Context",
+          "default": true
+        },
+        "runAsUser": {
+          "type": "number",
+          "description": "Set containers' Security Context runAsUser",
+          "default": 1001
+        },
+        "runAsGroup": {
+          "type": "number",
+          "description": "Set containers' Security Context runAsGroup",
+          "default": 1001
+        },
+        "runAsNonRoot": {
+          "type": "boolean",
+          "description": "Set container's Security Context runAsNonRoot",
+          "default": true
+        },
+        "privileged": {
+          "type": "boolean",
+          "description": "Set container's Security Context privileged",
+          "default": false
+        },
+        "readOnlyRootFilesystem": {
+          "type": "boolean",
+          "description": "Set container's Security Context readOnlyRootFilesystem (an emptyDir is mounted at /tmp)",
+          "default": true
+        },
+        "allowPrivilegeEscalation": {
+          "type": "boolean",
+          "description": "Set container's Security Context allowPrivilegeEscalation",
+          "default": false
+        },
+        "capabilities": {
+          "type": "object",
+          "properties": {
+            "drop": {
+              "type": "array",
+              "description": "List of capabilities to be dropped",
+              "default": [
+                "ALL"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "seccompProfile": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "Set container's Security Context seccomp profile",
+              "default": "RuntimeDefault"
+            }
+          }
+        }
+      }
+    },
+    "tmpDir": {
+      "type": "object",
+      "properties": {
+        "sizeLimit": {
+          "type": "string",
+          "description": "Size limit of the emptyDir mounted at /tmp (empty for no limit)",
+          "default": ""
+        },
+        "medium": {
+          "type": "string",
+          "description": "emptyDir medium (\"\" or Memory)",
+          "default": ""
+        }
+      }
+    },
+    "writablePaths": {
+      "type": "array",
+      "description": "Extra writable paths backed by the same emptyDir (needed by images that write outside /tmp with a read-only root, e.g. /var/cache/nginx)",
+      "default": [],
+      "items": {}
+    },
+    "automountServiceAccountToken": {
+      "type": "boolean",
+      "description": "Mount the ServiceAccount token in the pod",
+      "default": false
+    },
+    "hostAliases": {
+      "type": "array",
+      "description": "Pod host aliases",
+      "default": [],
+      "items": {}
+    },
+    "deploymentAnnotations": {
+      "type": "object",
+      "description": "Annotations for the Deployment",
+      "default": {}
+    },
+    "podLabels": {
+      "type": "object",
+      "description": "Extra labels for pods",
+      "default": {}
+    },
+    "podAnnotations": {
+      "type": "object",
+      "description": "Annotations for pods",
+      "default": {}
+    },
+    "podAffinityPreset": {
+      "type": "string",
+      "description": "Pod affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`",
+      "default": ""
+    },
+    "podAntiAffinityPreset": {
+      "type": "string",
+      "description": "Pod anti-affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`",
+      "default": "soft"
+    },
+    "nodeAffinityPreset": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Node affinity preset type. Ignored if `affinity` is set. Allowed values: `soft` or `hard`",
+          "default": ""
+        },
+        "key": {
+          "type": "string",
+          "description": "Node label key to match. Ignored if `affinity` is set",
+          "default": ""
+        },
+        "values": {
+          "type": "array",
+          "description": "Node label values to match. Ignored if `affinity` is set",
+          "default": [],
+          "items": {}
+        }
+      }
+    },
+    "affinity": {
+      "type": "object",
+      "description": "Affinity for pod assignment (overrides the presets)",
+      "default": {}
+    },
+    "nodeSelector": {
+      "type": "object",
+      "description": "Node labels for pod assignment",
+      "default": {}
+    },
+    "tolerations": {
+      "type": "array",
+      "description": "Tolerations for pod assignment",
+      "default": [],
+      "items": {}
+    },
+    "topologySpreadConstraints": {
+      "type": "array",
+      "description": "Topology Spread Constraints for pod assignment (evaluated as a template)",
+      "default": [],
+      "items": {}
+    },
+    "priorityClassName": {
+      "type": "string",
+      "description": "Pod priority class name",
+      "default": ""
+    },
+    "schedulerName": {
+      "type": "string",
+      "description": "Name of the k8s scheduler (other than default)",
+      "default": ""
+    },
+    "terminationGracePeriodSeconds": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "Seconds the pod needs to terminate gracefully",
+      "default": ""
+    },
+    "lifecycleHooks": {
+      "type": "object",
+      "description": "Lifecycle hooks for the container (e.g. a preStop sleep so the endpoint drains first)",
+      "default": {}
+    },
+    "initContainers": {
+      "type": "array",
+      "description": "Extra init containers (evaluated as a template)",
+      "default": [],
+      "items": {}
+    },
+    "sidecars": {
+      "type": "array",
+      "description": "Extra sidecar containers (evaluated as a template)",
+      "default": [],
+      "items": {}
+    },
+    "extraVolumes": {
+      "type": "array",
+      "description": "Extra volumes for the pod",
+      "default": [],
+      "items": {}
+    },
+    "extraVolumeMounts": {
+      "type": "array",
+      "description": "Extra volume mounts for the main container",
+      "default": [],
+      "items": {}
+    },
+    "service": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Service type",
+          "default": "ClusterIP"
+        },
+        "ports": {
+          "type": "object",
+          "properties": {
+            "http": {
+              "type": "number",
+              "description": "Service HTTP port (targets the container port named `http`)",
+              "default": 80
+            }
+          }
+        },
+        "nodePorts": {
+          "type": "object",
+          "properties": {
+            "http": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "description": "Node port for HTTP (NodePort or LoadBalancer only)",
+              "default": ""
+            }
+          }
+        },
+        "clusterIP": {
+          "type": "string",
+          "description": "Service Cluster IP",
+          "default": ""
+        },
+        "loadBalancerIP": {
+          "type": "string",
+          "description": "Service Load Balancer IP",
+          "default": ""
+        },
+        "loadBalancerSourceRanges": {
+          "type": "array",
+          "description": "Service Load Balancer sources",
+          "default": [],
+          "items": {}
+        },
+        "externalTrafficPolicy": {
+          "type": "string",
+          "description": "Service external traffic policy",
+          "default": "Cluster"
+        },
+        "annotations": {
+          "type": "object",
+          "description": "Additional custom annotations for the Service",
+          "default": {}
+        },
+        "extraPorts": {
+          "type": "array",
+          "description": "Extra ports to expose in the Service (normally used with `extraContainerPorts`)",
+          "default": [],
+          "items": {}
+        },
+        "sessionAffinity": {
+          "type": "string",
+          "description": "Session Affinity for the Service (None or ClientIP)",
+          "default": "None"
+        },
+        "sessionAffinityConfig": {
+          "type": "object",
+          "description": "Additional settings for the sessionAffinity",
+          "default": {}
+        }
+      }
+    },
+    "ingress": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable an Ingress for this service",
+          "default": false
+        },
+        "pathType": {
+          "type": "string",
+          "description": "Ingress path type",
+          "default": "ImplementationSpecific"
+        },
+        "apiVersion": {
+          "type": "string",
+          "description": "Force Ingress API version (automatically detected if not set)",
+          "default": ""
+        },
+        "hostname": {
+          "type": "string",
+          "description": "Default host for the ingress record (evaluated as a template)",
+          "default": ""
+        },
+        "ingressClassName": {
+          "type": "string",
+          "description": "IngressClass that will be used to implement the Ingress",
+          "default": ""
+        },
+        "path": {
+          "type": "string",
+          "description": "Default path for the ingress record",
+          "default": "/"
+        },
+        "annotations": {
+          "type": "object",
+          "description": "Additional annotations for the Ingress resource (e.g. cert-manager.io/cluster-issuer)",
+          "default": {}
+        },
+        "tls": {
+          "type": "boolean",
+          "description": "Enable TLS for `ingress.hostname` (secret from cert-manager or ingress.tlsSecretName)",
+          "default": false
+        },
+        "tlsSecretName": {
+          "type": "string",
+          "description": "TLS secret name for `ingress.hostname` (defaults to `<hostname>-tls`)",
+          "default": ""
+        },
+        "extraHosts": {
+          "type": "array",
+          "description": "An array with additional hostname(s) to be covered with the ingress record",
+          "default": [],
+          "items": {}
+        },
+        "extraPaths": {
+          "type": "array",
+          "description": "An array with additional arbitrary paths that may need to be added to the ingress under the main host",
+          "default": [],
+          "items": {}
+        },
+        "extraTls": {
+          "type": "array",
+          "description": "TLS configuration for additional hostname(s) to be covered with this ingress record",
+          "default": [],
+          "items": {}
+        },
+        "extraRules": {
+          "type": "array",
+          "description": "Additional rules to be covered with this ingress record",
+          "default": [],
+          "items": {}
+        }
+      }
+    },
+    "ingressRoute": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable a Traefik IngressRoute for this service",
+          "default": false
+        },
+        "annotations": {
+          "type": "object",
+          "description": "Additional annotations for the IngressRoute",
+          "default": {}
+        },
+        "entryPoints": {
+          "type": "array",
+          "description": "Traefik entry points",
+          "default": [
+            "websecure"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "match": {
+          "type": "string",
+          "description": "Raw Traefik rule. When empty the rule is built from `hosts` and `paths`",
+          "default": ""
+        },
+        "hosts": {
+          "type": "array",
+          "description": "Hosts for the generated rule (OR-ed, evaluated as templates)",
+          "default": [],
+          "items": {}
+        },
+        "paths": {
+          "type": "array",
+          "description": "Path prefixes for the generated rule (OR-ed). Empty matches every path",
+          "default": [],
+          "items": {}
+        },
+        "priority": {
+          "type": "number",
+          "description": "Route priority (0 lets Traefik compute it)",
+          "default": 0
+        },
+        "middlewares": {
+          "type": "array",
+          "description": "Middleware references, e.g. `[{name: redirect-https, namespace: traefik}]`",
+          "default": [],
+          "items": {}
+        },
+        "servicePort": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Service port (name or number) the route targets",
+          "default": "http"
+        },
+        "tls": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Add a tls section to the IngressRoute",
+              "default": false
+            },
+            "certResolver": {
+              "type": "string",
+              "description": "Traefik ACME cert resolver name",
+              "default": ""
+            },
+            "secretName": {
+              "type": "string",
+              "description": "Existing TLS secret name",
+              "default": ""
+            },
+            "domains": {
+              "type": "array",
+              "description": "ACME domains (`[{main: example.com, sans: [www.example.com]}]`)",
+              "default": [],
+              "items": {}
+            },
+            "options": {
+              "type": "object",
+              "description": "TLSOption reference (`{name: default, namespace: traefik}`)",
+              "default": {}
+            }
+          }
+        },
+        "extraRoutes": {
+          "type": "array",
+          "description": "Extra raw routes appended to spec.routes (evaluated as a template)",
+          "default": [],
+          "items": {}
+        }
+      }
+    },
+    "autoscaling": {
+      "type": "object",
+      "properties": {
+        "hpa": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable a HorizontalPodAutoscaler (autoscaling/v2)",
+              "default": false
+            },
+            "minReplicas": {
+              "type": "number",
+              "description": "Minimum number of replicas",
+              "default": 1
+            },
+            "maxReplicas": {
+              "type": "number",
+              "description": "Maximum number of replicas",
+              "default": 3
+            },
+            "targetCPU": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "description": "Target CPU utilization percentage",
+              "default": 80
+            },
+            "targetMemory": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "description": "Target Memory utilization percentage",
+              "default": ""
+            },
+            "behavior": {
+              "type": "object",
+              "description": "HPA scaling behavior",
+              "default": {}
+            }
+          }
+        },
+        "keda": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable a KEDA ScaledObject",
+              "default": false
+            },
+            "minReplicas": {
+              "type": "number",
+              "description": "Minimum number of replicas",
+              "default": 1
+            },
+            "maxReplicas": {
+              "type": "number",
+              "description": "Maximum number of replicas",
+              "default": 3
+            },
+            "cooldownPeriod": {
+              "type": "number",
+              "description": "Seconds to wait after the last trigger before scaling to minReplicas",
+              "default": 30
+            },
+            "pollingInterval": {
+              "type": "number",
+              "description": "Seconds between trigger checks",
+              "default": 5
+            },
+            "prometheus": {
+              "type": "object",
+              "properties": {
+                "serverAddress": {
+                  "type": "object",
+                  "properties": {
+                    "host": {
+                      "type": "string",
+                      "description": "Prometheus host (a Prometheus trigger is added when `query` is set)",
+                      "default": "prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local"
+                    },
+                    "port": {
+                      "type": "number",
+                      "description": "Prometheus port",
+                      "default": 9090
+                    }
+                  }
+                },
+                "metricName": {
+                  "type": "string",
+                  "description": "Metric name (optional label of the trigger)",
+                  "default": ""
+                },
+                "query": {
+                  "type": "string",
+                  "description": "PromQL query",
+                  "default": ""
+                },
+                "threshold": {
+                  "type": "string",
+                  "description": "Threshold value for scaling",
+                  "default": "0.75"
+                }
+              }
+            },
+            "triggers": {
+              "type": "array",
+              "description": "Extra raw KEDA triggers (evaluated as a template)",
+              "default": [],
+              "items": {}
+            },
+            "fallback": {
+              "type": "object",
+              "description": "KEDA fallback (`{failureThreshold: 3, replicas: 2}`)",
+              "default": {}
+            },
+            "advanced": {
+              "type": "object",
+              "description": "KEDA advanced section (horizontalPodAutoscalerConfig, ...)",
+              "default": {}
+            }
+          }
+        }
+      }
+    },
+    "pdb": {
+      "type": "object",
+      "properties": {
+        "create": {
+          "type": "boolean",
+          "description": "Create a PodDisruptionBudget",
+          "default": true
+        },
+        "minAvailable": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Minimum number/percentage of pods that should remain scheduled",
+          "default": ""
+        },
+        "maxUnavailable": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Maximum number/percentage of pods that may be made unavailable. Defaults to `1` if both are empty",
+          "default": ""
+        }
+      }
+    },
+    "networkPolicy": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Create a NetworkPolicy",
+          "default": true
+        },
+        "allowExternal": {
+          "type": "boolean",
+          "description": "Allow connections from anywhere to the service ports. When false only pods matching the selectors below (and pods with label `<fullname>-client: \"true\"`) may connect",
+          "default": true
+        },
+        "allowExternalEgress": {
+          "type": "boolean",
+          "description": "Allow the pod to reach any destination. When false only DNS and `extraEgress` are allowed",
+          "default": true
+        },
+        "addExternalClientAccess": {
+          "type": "boolean",
+          "description": "Allow pods with label `<fullname>-client: \"true\"` when allowExternal is false",
+          "default": true
+        },
+        "extraIngress": {
+          "type": "array",
+          "description": "Extra ingress rules (evaluated as a template)",
+          "default": [],
+          "items": {}
+        },
+        "extraEgress": {
+          "type": "array",
+          "description": "Extra egress rules (evaluated as a template)",
+          "default": [],
+          "items": {}
+        },
+        "ingressPodMatchLabels": {
+          "type": "object",
+          "description": "Labels of pods allowed to connect when allowExternal is false",
+          "default": {}
+        },
+        "ingressNSMatchLabels": {
+          "type": "object",
+          "description": "Labels of namespaces allowed to connect when allowExternal is false",
+          "default": {}
+        },
+        "ingressNSPodMatchLabels": {
+          "type": "object",
+          "description": "Pod labels inside `ingressNSMatchLabels` namespaces",
+          "default": {}
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "serviceMonitor": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Create a ServiceMonitor",
+              "default": false
+            },
+            "namespace": {
+              "type": "string",
+              "description": "Namespace for the ServiceMonitor (defaults to the release namespace)",
+              "default": ""
+            },
+            "port": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "description": "Service port name to scrape",
+              "default": "http"
+            },
+            "path": {
+              "type": "string",
+              "description": "Metrics path",
+              "default": "/metrics"
+            },
+            "interval": {
+              "type": "string",
+              "description": "Scrape interval (Prometheus default if empty)",
+              "default": ""
+            },
+            "scrapeTimeout": {
+              "type": "string",
+              "description": "Scrape timeout (Prometheus default if empty)",
+              "default": ""
+            },
+            "labels": {
+              "type": "object",
+              "description": "Extra labels (e.g. `release: kube-prometheus-stack`)",
+              "default": {}
+            },
+            "annotations": {
+              "type": "object",
+              "description": "Extra annotations",
+              "default": {}
+            },
+            "jobLabel": {
+              "type": "string",
+              "description": "Label on the Service used as the Prometheus job name",
+              "default": ""
+            },
+            "honorLabels": {
+              "type": "boolean",
+              "description": "Honor labels from the target",
+              "default": false
+            },
+            "relabelings": {
+              "type": "array",
+              "description": "RelabelConfigs before scraping",
+              "default": [],
+              "items": {}
+            },
+            "metricRelabelings": {
+              "type": "array",
+              "description": "MetricRelabelConfigs before ingestion",
+              "default": [],
+              "items": {}
+            }
+          }
+        }
+      }
+    },
+    "externalSecret": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Create an ExternalSecret and load its target secret into the container env",
+          "default": false
+        },
+        "refreshInterval": {
+          "type": "string",
+          "description": "How often ESO re-reads the provider",
+          "default": "1h"
+        },
+        "secretStoreRef": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "SecretStore or ClusterSecretStore name. Required",
+              "default": ""
+            },
+            "kind": {
+              "type": "string",
+              "description": "`SecretStore` or `ClusterSecretStore`",
+              "default": "ClusterSecretStore"
+            }
+          }
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Target Secret name (defaults to `<fullname>-external`)",
+              "default": ""
+            },
+            "creationPolicy": {
+              "type": "string",
+              "description": "Target creation policy",
+              "default": "Owner"
+            },
+            "template": {
+              "type": "object",
+              "description": "Target template (type, metadata, data)",
+              "default": {}
+            }
+          }
+        },
+        "data": {
+          "type": "array",
+          "description": "Explicit key mapping (`[{secretKey: DATABASE_URL, remoteRef: {key: nivo/api, property: database_url}}]`)",
+          "default": [],
+          "items": {}
+        },
+        "dataFrom": {
+          "type": "array",
+          "description": "Bulk extraction (`[{extract: {key: nivo/api}}]`)",
+          "default": [],
+          "items": {}
+        }
+      }
+    },
+    "migrate": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Run a migration Job as a pre-install,pre-upgrade hook",
+          "default": false
+        },
+        "image": {
+          "type": "object",
+          "properties": {
+            "registry": {
+              "type": "string",
+              "description": "Migration image registry (defaults to the service image when repository is empty)",
+              "default": ""
+            },
+            "repository": {
+              "type": "string",
+              "description": "Migration image repository (defaults to the service image)",
+              "default": ""
+            },
+            "tag": {
+              "type": "string",
+              "description": "Migration image tag",
+              "default": ""
+            },
+            "digest": {
+              "type": "string",
+              "description": "Migration image digest",
+              "default": ""
+            },
+            "pullPolicy": {
+              "type": "string",
+              "description": "Migration image pull policy (defaults to image.pullPolicy)",
+              "default": ""
+            }
+          }
+        },
+        "command": {
+          "type": "array",
+          "description": "Migration container command. Required",
+          "default": [],
+          "items": {}
+        },
+        "args": {
+          "type": "array",
+          "description": "Migration container args",
+          "default": [],
+          "items": {}
+        },
+        "extraEnvVars": {
+          "type": "array",
+          "description": "Extra env vars only for the migration container",
+          "default": [],
+          "items": {}
+        },
+        "hookWeight": {
+          "type": "number",
+          "description": "Helm hook weight of the Job (env copies run at weight - 1)",
+          "default": -5
+        },
+        "hookDeletePolicy": {
+          "type": "string",
+          "description": "Helm hook delete policy",
+          "default": "before-hook-creation,hook-succeeded"
+        },
+        "backoffLimit": {
+          "type": "number",
+          "description": "Retries before the Job is marked failed",
+          "default": 1
+        },
+        "activeDeadlineSeconds": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Max seconds the Job may run",
+          "default": 600
+        },
+        "serviceAccountName": {
+          "type": "string",
+          "description": "ServiceAccount of the Job. The chart's ServiceAccount does not exist yet on first install, so this defaults to `default`",
+          "default": ""
+        },
+        "resourcesPreset": {
+          "type": "string",
+          "description": "Resources preset of the migration container",
+          "default": "nano"
+        },
+        "resources": {
+          "type": "object",
+          "description": "Resources of the migration container",
+          "default": {}
+        },
+        "podSecurityContext": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable the Job pod Security Context",
+              "default": true
+            },
+            "fsGroupChangePolicy": {
+              "type": "string",
+              "description": "Set filesystem group change policy",
+              "default": "Always"
+            },
+            "sysctls": {
+              "type": "array",
+              "description": "Set kernel settings using the sysctl interface",
+              "default": [],
+              "items": {}
+            },
+            "supplementalGroups": {
+              "type": "array",
+              "description": "Set filesystem extra groups",
+              "default": [],
+              "items": {}
+            },
+            "fsGroup": {
+              "type": "number",
+              "description": "Set the Job pod fsGroup",
+              "default": 1001
+            },
+            "seccompProfile": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "Set the Job pod seccomp profile",
+                  "default": "RuntimeDefault"
+                }
+              }
+            }
+          }
+        },
+        "containerSecurityContext": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Enable the migration container Security Context",
+              "default": true
+            },
+            "runAsUser": {
+              "type": "number",
+              "description": "runAsUser",
+              "default": 1001
+            },
+            "runAsGroup": {
+              "type": "number",
+              "description": "runAsGroup",
+              "default": 1001
+            },
+            "runAsNonRoot": {
+              "type": "boolean",
+              "description": "runAsNonRoot",
+              "default": true
+            },
+            "privileged": {
+              "type": "boolean",
+              "description": "privileged",
+              "default": false
+            },
+            "readOnlyRootFilesystem": {
+              "type": "boolean",
+              "description": "readOnlyRootFilesystem (an emptyDir is mounted at /tmp)",
+              "default": true
+            },
+            "allowPrivilegeEscalation": {
+              "type": "boolean",
+              "description": "allowPrivilegeEscalation",
+              "default": false
+            },
+            "capabilities": {
+              "type": "object",
+              "properties": {
+                "drop": {
+                  "type": "array",
+                  "description": "Capabilities to drop",
+                  "default": [
+                    "ALL"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "seccompProfile": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "Seccomp profile",
+                  "default": "RuntimeDefault"
+                }
+              }
+            }
+          }
+        },
+        "podLabels": {
+          "type": "object",
+          "description": "Extra labels for the Job pod",
+          "default": {}
+        },
+        "podAnnotations": {
+          "type": "object",
+          "description": "Extra annotations for the Job pod",
+          "default": {}
+        },
+        "nodeSelector": {
+          "type": "object",
+          "description": "Node labels for the Job pod",
+          "default": {}
+        },
+        "tolerations": {
+          "type": "array",
+          "description": "Tolerations for the Job pod",
+          "default": [],
+          "items": {}
+        },
+        "extraVolumes": {
+          "type": "array",
+          "description": "Extra volumes for the Job pod",
+          "default": [],
+          "items": {}
+        },
+        "extraVolumeMounts": {
+          "type": "array",
+          "description": "Extra volume mounts for the migration container",
+          "default": [],
+          "items": {}
+        }
+      }
+    },
+    "serviceAccount": {
+      "type": "object",
+      "properties": {
+        "create": {
+          "type": "boolean",
+          "description": "Create a ServiceAccount for this service",
+          "default": true
+        },
+        "name": {
+          "type": "string",
+          "description": "ServiceAccount name (defaults to the fullname when created, `default` otherwise)",
+          "default": ""
+        },
+        "annotations": {
+          "type": "object",
+          "description": "Annotations for the ServiceAccount (e.g. workload identity)",
+          "default": {}
+        },
+        "automountServiceAccountToken": {
+          "type": "boolean",
+          "description": "Automount the token on the ServiceAccount",
+          "default": false
+        }
+      }
+    },
+    "rbac": {
+      "type": "object",
+      "properties": {
+        "create": {
+          "type": "boolean",
+          "description": "Create a Role and RoleBinding for the ServiceAccount",
+          "default": false
+        },
+        "rules": {
+          "type": "array",
+          "description": "Role rules",
+          "default": [],
+          "items": {}
+        }
+      }
+    }
+  }
+}

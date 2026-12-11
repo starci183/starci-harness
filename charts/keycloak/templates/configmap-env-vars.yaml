@@ -1,0 +1,50 @@
+{{- /*
+Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+Based on bitnami/charts/bitnami/keycloak templates/configmap-env-vars.yaml (Copyright Broadcom, Inc., Apache-2.0).
+Upstream KC_* options only (no BITNAMI_* / KEYCLOAK_* wrapper variables). Passwords are never written here.
+*/}}
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ printf "%s-env-vars" (include "common.names.fullname" .) }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" (dict "customLabels" .Values.commonLabels "context" .) | nindent 4 }}
+    app.kubernetes.io/component: keycloak
+    app.kubernetes.io/part-of: keycloak
+  {{- if .Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.render" (dict "value" .Values.commonAnnotations "context" .) | nindent 4 }}
+  {{- end }}
+data:
+  KC_LOG_LEVEL: {{ .Values.logging.level | quote }}
+  KC_LOG_CONSOLE_OUTPUT: {{ .Values.logging.output | quote }}
+  KC_BOOTSTRAP_ADMIN_USERNAME: {{ .Values.auth.adminUser | quote }}
+  KC_HTTP_ENABLED: "true"
+  KC_HTTP_PORT: {{ .Values.containerPorts.http | quote }}
+  KC_HTTP_MANAGEMENT_PORT: {{ .Values.containerPorts.management | quote }}
+  KC_HTTP_RELATIVE_PATH: {{ .Values.httpRelativePath | quote }}
+  {{- if .Values.proxyHeaders }}
+  KC_PROXY_HEADERS: {{ .Values.proxyHeaders | quote }}
+  {{- end }}
+  {{- $hostname := include "keycloak.hostname" . }}
+  {{- if $hostname }}
+  KC_HOSTNAME: {{ $hostname | quote }}
+  {{- end }}
+  {{- if .Values.hostnameAdmin }}
+  KC_HOSTNAME_ADMIN: {{ tpl .Values.hostnameAdmin . | quote }}
+  {{- end }}
+  KC_HOSTNAME_STRICT: {{ ternary "true" "false" (and .Values.hostnameStrict (not (empty $hostname))) | quote }}
+  KC_HEALTH_ENABLED: "true"
+  KC_METRICS_ENABLED: {{ ternary "true" "false" .Values.metrics.enabled | quote }}
+  KC_CACHE: "local"
+  KC_DB: "postgres"
+  KC_DB_URL_HOST: {{ include "keycloak.database.host" . | quote }}
+  KC_DB_URL_PORT: {{ include "keycloak.database.port" . | quote }}
+  KC_DB_URL_DATABASE: {{ include "keycloak.database.name" . | quote }}
+  KC_DB_SCHEMA: {{ include "keycloak.database.schema" . | quote }}
+  {{- if .Values.externalDatabase.extraParams }}
+  KC_DB_URL_PROPERTIES: {{ .Values.externalDatabase.extraParams | quote }}
+  {{- end }}
+  {{- if not (include "keycloak.database.secretUserKey" .) }}
+  KC_DB_USERNAME: {{ include "keycloak.database.user" . | quote }}
+  {{- end }}

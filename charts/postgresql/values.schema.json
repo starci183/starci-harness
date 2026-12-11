@@ -1,0 +1,1528 @@
+{
+    "title": "Chart Values",
+    "type": "object",
+    "properties": {
+        "global": {
+            "type": "object",
+            "properties": {
+                "imageRegistry": {
+                    "type": "string",
+                    "description": "Global Docker image registry",
+                    "default": ""
+                },
+                "imagePullSecrets": {
+                    "type": "array",
+                    "description": "Global Docker registry secret names as an array",
+                    "default": [],
+                    "items": {}
+                },
+                "defaultStorageClass": {
+                    "type": "string",
+                    "description": "Global default StorageClass for Persistent Volume(s)",
+                    "default": ""
+                },
+                "security": {
+                    "type": "object",
+                    "properties": {
+                        "allowInsecureImages": {
+                            "type": "boolean",
+                            "description": "Allows skipping image verification",
+                            "default": false
+                        }
+                    }
+                },
+                "postgresql": {
+                    "type": "object",
+                    "properties": {
+                        "fullnameOverride": {
+                            "type": "string",
+                            "description": "Full chart name (overrides `fullnameOverride`)",
+                            "default": ""
+                        },
+                        "auth": {
+                            "type": "object",
+                            "properties": {
+                                "username": {
+                                    "type": "string",
+                                    "description": "Name of the bootstrap superuser (overrides `auth.username`)",
+                                    "default": ""
+                                },
+                                "database": {
+                                    "type": "string",
+                                    "description": "Name of the database to create on first boot (overrides `auth.database`)",
+                                    "default": ""
+                                },
+                                "existingSecret": {
+                                    "type": "string",
+                                    "description": "Name of existing secret to use for PostgreSQL credentials (overrides `auth.existingSecret`)",
+                                    "default": ""
+                                },
+                                "secretKeys": {
+                                    "type": "object",
+                                    "properties": {
+                                        "adminPasswordKey": {
+                                            "type": "string",
+                                            "description": "Key in the existing secret holding the \"postgres\" superuser password (overrides `auth.secretKeys.adminPasswordKey`)",
+                                            "default": ""
+                                        },
+                                        "userPasswordKey": {
+                                            "type": "string",
+                                            "description": "Key in the existing secret holding the custom superuser password (overrides `auth.secretKeys.userPasswordKey`)",
+                                            "default": ""
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "service": {
+                            "type": "object",
+                            "properties": {
+                                "ports": {
+                                    "type": "object",
+                                    "properties": {
+                                        "postgresql": {
+                                            "type": "string",
+                                            "description": "PostgreSQL service port (overrides `primary.service.ports.postgresql`)",
+                                            "default": ""
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "compatibility": {
+                    "type": "object",
+                    "properties": {
+                        "openshift": {
+                            "type": "object",
+                            "properties": {
+                                "adaptSecurityContext": {
+                                    "type": "string",
+                                    "description": "Adapt the securityContext sections of the deployment to make them compatible with Openshift restricted-v2 SCC: remove runAsUser, runAsGroup and fsGroup and let the platform use their allowed default IDs. Possible values: auto (apply if the detected running cluster is Openshift), force (perform the adaptation always), disabled (do not perform adaptation)",
+                                    "default": "auto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "kubeVersion": {
+            "type": "string",
+            "description": "Override Kubernetes version",
+            "default": ""
+        },
+        "apiVersions": {
+            "type": "array",
+            "description": "Override Kubernetes API versions reported by .Capabilities",
+            "default": [],
+            "items": {}
+        },
+        "nameOverride": {
+            "type": "string",
+            "description": "String to partially override common.names.fullname template (will maintain the release name)",
+            "default": ""
+        },
+        "fullnameOverride": {
+            "type": "string",
+            "description": "String to fully override common.names.fullname template",
+            "default": ""
+        },
+        "namespaceOverride": {
+            "type": "string",
+            "description": "String to fully override common.names.namespace",
+            "default": ""
+        },
+        "clusterDomain": {
+            "type": "string",
+            "description": "Kubernetes Cluster Domain",
+            "default": "cluster.local"
+        },
+        "extraDeploy": {
+            "type": "array",
+            "description": "Array of extra objects to deploy with the release (evaluated as a template)",
+            "default": [],
+            "items": {}
+        },
+        "commonLabels": {
+            "type": "object",
+            "description": "Add labels to all the deployed resources",
+            "default": {}
+        },
+        "commonAnnotations": {
+            "type": "object",
+            "description": "Add annotations to all the deployed resources",
+            "default": {}
+        },
+        "diagnosticMode": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable diagnostic mode (all probes will be disabled and the command will be overridden)",
+                    "default": false
+                },
+                "command": {
+                    "type": "array",
+                    "description": "Command to override all containers in the statefulset",
+                    "default": [
+                        "sleep"
+                    ],
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "args": {
+                    "type": "array",
+                    "description": "Args to override all containers in the statefulset",
+                    "default": [
+                        "infinity"
+                    ],
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "image": {
+            "type": "object",
+            "properties": {
+                "registry": {
+                    "type": "string",
+                    "description": "PostgreSQL image registry",
+                    "default": "ghcr.io"
+                },
+                "repository": {
+                    "type": "string",
+                    "description": "PostgreSQL image repository",
+                    "default": "starci183/postgresql"
+                },
+                "tag": {
+                    "type": "string",
+                    "description": "PostgreSQL image tag (immutable tags are recommended)",
+                    "default": "17.11-starci.1"
+                },
+                "digest": {
+                    "type": "string",
+                    "description": "PostgreSQL image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag",
+                    "default": "sha256:62f5b47c4de76b05e2d792f372be1ef78bfcab9b95b0641ee110441800260927"
+                },
+                "pullPolicy": {
+                    "type": "string",
+                    "description": "PostgreSQL image pull policy",
+                    "default": "IfNotPresent"
+                },
+                "pullSecrets": {
+                    "type": "array",
+                    "description": "Specify image pull secrets",
+                    "default": [],
+                    "items": {}
+                },
+                "debug": {
+                    "type": "boolean",
+                    "description": "Specify if debug values should be set (sets `log_min_messages=debug1`)",
+                    "default": false
+                }
+            }
+        },
+        "auth": {
+            "type": "object",
+            "properties": {
+                "username": {
+                    "type": "string",
+                    "description": "Name of the bootstrap superuser (POSTGRES_USER). Empty means `postgres`",
+                    "default": ""
+                },
+                "database": {
+                    "type": "string",
+                    "description": "Name of a database to create on first boot (POSTGRES_DB). Empty means the superuser name",
+                    "default": ""
+                },
+                "existingSecret": {
+                    "type": "string",
+                    "description": "Name of the existing secret holding the superuser password (REQUIRED, the chart never generates one)",
+                    "default": ""
+                },
+                "secretKeys": {
+                    "type": "object",
+                    "properties": {
+                        "adminPasswordKey": {
+                            "type": "string",
+                            "description": "Key in `auth.existingSecret` with the password, used when `auth.username` is empty or `postgres`",
+                            "default": "postgres-password"
+                        },
+                        "userPasswordKey": {
+                            "type": "string",
+                            "description": "Key in `auth.existingSecret` with the password, used when `auth.username` is a custom name",
+                            "default": "password"
+                        }
+                    }
+                },
+                "usePasswordFiles": {
+                    "type": "boolean",
+                    "description": "Mount credentials as files (POSTGRES_PASSWORD_FILE) instead of using an environment variable",
+                    "default": true
+                }
+            }
+        },
+        "containerPorts": {
+            "type": "object",
+            "properties": {
+                "postgresql": {
+                    "type": "number",
+                    "description": "PostgreSQL container port (exported as PGPORT)",
+                    "default": 5432
+                }
+            }
+        },
+        "postgresqlDataDir": {
+            "type": "string",
+            "description": "PostgreSQL data dir (PGDATA). Must be a subdirectory of `primary.persistence.mountPath` so a fresh volume's lost+found does not break initdb",
+            "default": "/var/lib/postgresql/data/pgdata"
+        },
+        "shmVolume": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable emptyDir volume for /dev/shm for PostgreSQL pod(s)",
+                    "default": true
+                },
+                "sizeLimit": {
+                    "type": "string",
+                    "description": "Set this to enable a size limit on the shm tmpfs",
+                    "default": ""
+                }
+            }
+        },
+        "primary": {
+            "type": "object",
+            "properties": {
+                "replicaCount": {
+                    "type": "integer",
+                    "description": "Number of PostgreSQL replicas to deploy. Only 0 or 1 is supported (standalone only)",
+                    "default": 1,
+                    "enum": [
+                        0,
+                        1
+                    ]
+                },
+                "name": {
+                    "type": "string",
+                    "description": "Name of the primary database (used as component name only)",
+                    "default": "primary"
+                },
+                "configuration": {
+                    "type": "string",
+                    "description": "Full PostgreSQL configuration (replaces the initdb-generated postgresql.conf; must set `listen_addresses = '*'`)",
+                    "default": ""
+                },
+                "pgHbaConfiguration": {
+                    "type": "string",
+                    "description": "PostgreSQL client authentication configuration (passed with `-c hba_file=`)",
+                    "default": ""
+                },
+                "existingConfigmap": {
+                    "type": "string",
+                    "description": "Name of an existing ConfigMap with a `postgresql.conf` (and optionally `pg_hba.conf`, referenced from it)",
+                    "default": ""
+                },
+                "extendedConfiguration": {
+                    "type": "string",
+                    "description": "Extended PostgreSQL configuration (appended to the main or the initdb-generated configuration through `include_dir`)",
+                    "default": ""
+                },
+                "existingExtendedConfigmap": {
+                    "type": "string",
+                    "description": "Name of an existing ConfigMap with extended PostgreSQL configuration (`*.conf` keys)",
+                    "default": ""
+                },
+                "walLevel": {
+                    "type": "string",
+                    "description": "PostgreSQL wal_level (empty = server default replica). Set to logical when an app picks the cdc wake option (debezium-server reads a logical replication slot)",
+                    "default": "",
+                    "enum": [
+                        "",
+                        "minimal",
+                        "replica",
+                        "logical"
+                    ]
+                },
+                "maxReplicationSlots": {
+                    "type": [
+                        "string",
+                        "integer"
+                    ],
+                    "description": "PostgreSQL `max_replication_slots` (empty = server default 10). Only needed when logical decoding uses more slots",
+                    "default": ""
+                },
+                "maxWalSenders": {
+                    "type": [
+                        "string",
+                        "integer"
+                    ],
+                    "description": "PostgreSQL `max_wal_senders` (empty = server default 10). Only needed when logical decoding uses more senders",
+                    "default": ""
+                },
+                "extensions": {
+                    "type": "array",
+                    "description": "Extensions created with `CREATE EXTENSION IF NOT EXISTS` in `auth.database` on first boot (available: vector, pgmq, pgcrypto, pg_trgm, unaccent, uuid-ossp, btree_gist and the PostgreSQL contrib set)",
+                    "default": [],
+                    "items": {}
+                },
+                "initdb": {
+                    "type": "object",
+                    "properties": {
+                        "args": {
+                            "type": "string",
+                            "description": "PostgreSQL initdb extra arguments (POSTGRES_INITDB_ARGS)",
+                            "default": ""
+                        },
+                        "postgresqlWalDir": {
+                            "type": "string",
+                            "description": "Specify a custom location for the PostgreSQL transaction log (POSTGRES_INITDB_WALDIR)",
+                            "default": ""
+                        },
+                        "scripts": {
+                            "type": "object",
+                            "description": "Dictionary of initdb scripts (*.sh, *.sql, *.sql.gz)",
+                            "default": {}
+                        },
+                        "scriptsConfigMap": {
+                            "type": "string",
+                            "description": "ConfigMap with scripts to be run at first boot",
+                            "default": ""
+                        },
+                        "scriptsSecret": {
+                            "type": "string",
+                            "description": "Secret with scripts to be run at first boot (in case it contains sensitive information)",
+                            "default": ""
+                        }
+                    }
+                },
+                "extraEnvVars": {
+                    "type": "array",
+                    "description": "Array with extra environment variables to add to PostgreSQL Primary nodes",
+                    "default": [],
+                    "items": {}
+                },
+                "extraEnvVarsCM": {
+                    "type": "string",
+                    "description": "Name of existing ConfigMap containing extra env vars for PostgreSQL Primary nodes",
+                    "default": ""
+                },
+                "extraEnvVarsSecret": {
+                    "type": "string",
+                    "description": "Name of existing Secret containing extra env vars for PostgreSQL Primary nodes",
+                    "default": ""
+                },
+                "command": {
+                    "type": "array",
+                    "description": "Override default container command (useful when using custom images)",
+                    "default": [],
+                    "items": {}
+                },
+                "args": {
+                    "type": "array",
+                    "description": "Override default container args (useful when using custom images)",
+                    "default": [],
+                    "items": {}
+                },
+                "livenessProbe": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enable livenessProbe on PostgreSQL Primary containers",
+                            "default": true
+                        },
+                        "initialDelaySeconds": {
+                            "type": "number",
+                            "description": "Initial delay seconds for livenessProbe",
+                            "default": 30
+                        },
+                        "periodSeconds": {
+                            "type": "number",
+                            "description": "Period seconds for livenessProbe",
+                            "default": 10
+                        },
+                        "timeoutSeconds": {
+                            "type": "number",
+                            "description": "Timeout seconds for livenessProbe",
+                            "default": 5
+                        },
+                        "failureThreshold": {
+                            "type": "number",
+                            "description": "Failure threshold for livenessProbe",
+                            "default": 6
+                        },
+                        "successThreshold": {
+                            "type": "number",
+                            "description": "Success threshold for livenessProbe",
+                            "default": 1
+                        }
+                    }
+                },
+                "readinessProbe": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enable readinessProbe on PostgreSQL Primary containers",
+                            "default": true
+                        },
+                        "initialDelaySeconds": {
+                            "type": "number",
+                            "description": "Initial delay seconds for readinessProbe",
+                            "default": 5
+                        },
+                        "periodSeconds": {
+                            "type": "number",
+                            "description": "Period seconds for readinessProbe",
+                            "default": 10
+                        },
+                        "timeoutSeconds": {
+                            "type": "number",
+                            "description": "Timeout seconds for readinessProbe",
+                            "default": 5
+                        },
+                        "failureThreshold": {
+                            "type": "number",
+                            "description": "Failure threshold for readinessProbe",
+                            "default": 6
+                        },
+                        "successThreshold": {
+                            "type": "number",
+                            "description": "Success threshold for readinessProbe",
+                            "default": 1
+                        }
+                    }
+                },
+                "startupProbe": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enable startupProbe on PostgreSQL Primary containers",
+                            "default": false
+                        },
+                        "initialDelaySeconds": {
+                            "type": "number",
+                            "description": "Initial delay seconds for startupProbe",
+                            "default": 30
+                        },
+                        "periodSeconds": {
+                            "type": "number",
+                            "description": "Period seconds for startupProbe",
+                            "default": 10
+                        },
+                        "timeoutSeconds": {
+                            "type": "number",
+                            "description": "Timeout seconds for startupProbe",
+                            "default": 1
+                        },
+                        "failureThreshold": {
+                            "type": "number",
+                            "description": "Failure threshold for startupProbe",
+                            "default": 15
+                        },
+                        "successThreshold": {
+                            "type": "number",
+                            "description": "Success threshold for startupProbe",
+                            "default": 1
+                        }
+                    }
+                },
+                "customLivenessProbe": {
+                    "type": "object",
+                    "description": "Custom livenessProbe that overrides the default one",
+                    "default": {}
+                },
+                "customReadinessProbe": {
+                    "type": "object",
+                    "description": "Custom readinessProbe that overrides the default one",
+                    "default": {}
+                },
+                "customStartupProbe": {
+                    "type": "object",
+                    "description": "Custom startupProbe that overrides the default one",
+                    "default": {}
+                },
+                "lifecycleHooks": {
+                    "type": "object",
+                    "description": "for the PostgreSQL Primary container to automate configuration before or after startup",
+                    "default": {}
+                },
+                "resourcesPreset": {
+                    "type": "string",
+                    "description": "Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if primary.resources is set (primary.resources is recommended for production).",
+                    "default": "nano"
+                },
+                "resources": {
+                    "type": "object",
+                    "description": "Set container requests and limits for different resources like CPU or memory (essential for production workloads)",
+                    "default": {}
+                },
+                "podSecurityContext": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enable security context",
+                            "default": true
+                        },
+                        "fsGroupChangePolicy": {
+                            "type": "string",
+                            "description": "Set filesystem group change policy",
+                            "default": "Always"
+                        },
+                        "sysctls": {
+                            "type": "array",
+                            "description": "Set kernel settings using the sysctl interface",
+                            "default": [],
+                            "items": {}
+                        },
+                        "supplementalGroups": {
+                            "type": "array",
+                            "description": "Set filesystem extra groups",
+                            "default": [],
+                            "items": {}
+                        },
+                        "fsGroup": {
+                            "type": "number",
+                            "description": "Group ID for the pod (postgres group of the image is 999)",
+                            "default": 999
+                        },
+                        "seccompProfile": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "description": "Set PostgreSQL primary pod's Security Context seccomp profile",
+                                    "default": "RuntimeDefault"
+                                }
+                            }
+                        }
+                    }
+                },
+                "containerSecurityContext": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enabled containers' Security Context",
+                            "default": true
+                        },
+                        "runAsUser": {
+                            "type": "number",
+                            "description": "Set containers' Security Context runAsUser (postgres user of the image is 999)",
+                            "default": 999
+                        },
+                        "runAsGroup": {
+                            "type": "number",
+                            "description": "Set containers' Security Context runAsGroup",
+                            "default": 999
+                        },
+                        "runAsNonRoot": {
+                            "type": "boolean",
+                            "description": "Set container's Security Context runAsNonRoot",
+                            "default": true
+                        },
+                        "privileged": {
+                            "type": "boolean",
+                            "description": "Set container's Security Context privileged",
+                            "default": false
+                        },
+                        "readOnlyRootFilesystem": {
+                            "type": "boolean",
+                            "description": "Set container's Security Context readOnlyRootFilesystem",
+                            "default": true
+                        },
+                        "allowPrivilegeEscalation": {
+                            "type": "boolean",
+                            "description": "Set container's Security Context allowPrivilegeEscalation",
+                            "default": false
+                        },
+                        "capabilities": {
+                            "type": "object",
+                            "properties": {
+                                "drop": {
+                                    "type": "array",
+                                    "description": "List of capabilities to be dropped",
+                                    "default": [
+                                        "ALL"
+                                    ],
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        },
+                        "seccompProfile": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "description": "Set container's Security Context seccomp profile",
+                                    "default": "RuntimeDefault"
+                                }
+                            }
+                        }
+                    }
+                },
+                "automountServiceAccountToken": {
+                    "type": "boolean",
+                    "description": "Mount Service Account token in pod",
+                    "default": false
+                },
+                "hostAliases": {
+                    "type": "array",
+                    "description": "PostgreSQL primary pods host aliases",
+                    "default": [],
+                    "items": {}
+                },
+                "labels": {
+                    "type": "object",
+                    "description": "Map of labels to add to the statefulset (postgresql primary)",
+                    "default": {}
+                },
+                "annotations": {
+                    "type": "object",
+                    "description": "Annotations for PostgreSQL primary pods",
+                    "default": {}
+                },
+                "podLabels": {
+                    "type": "object",
+                    "description": "Map of labels to add to the pods (postgresql primary)",
+                    "default": {}
+                },
+                "podAnnotations": {
+                    "type": "object",
+                    "description": "Map of annotations to add to the pods (postgresql primary)",
+                    "default": {}
+                },
+                "podAffinityPreset": {
+                    "type": "string",
+                    "description": "PostgreSQL primary pod affinity preset. Ignored if `primary.affinity` is set. Allowed values: `soft` or `hard`",
+                    "default": ""
+                },
+                "podAntiAffinityPreset": {
+                    "type": "string",
+                    "description": "PostgreSQL primary pod anti-affinity preset. Ignored if `primary.affinity` is set. Allowed values: `soft` or `hard`",
+                    "default": "soft"
+                },
+                "nodeAffinityPreset": {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "type": "string",
+                            "description": "PostgreSQL primary node affinity preset type. Ignored if `primary.affinity` is set. Allowed values: `soft` or `hard`",
+                            "default": ""
+                        },
+                        "key": {
+                            "type": "string",
+                            "description": "PostgreSQL primary node label key to match Ignored if `primary.affinity` is set.",
+                            "default": ""
+                        },
+                        "values": {
+                            "type": "array",
+                            "description": "PostgreSQL primary node label values to match. Ignored if `primary.affinity` is set.",
+                            "default": [],
+                            "items": {}
+                        }
+                    }
+                },
+                "affinity": {
+                    "type": "object",
+                    "description": "Affinity for PostgreSQL primary pods assignment",
+                    "default": {}
+                },
+                "nodeSelector": {
+                    "type": "object",
+                    "description": "Node labels for PostgreSQL primary pods assignment",
+                    "default": {}
+                },
+                "tolerations": {
+                    "type": "array",
+                    "description": "Tolerations for PostgreSQL primary pods assignment",
+                    "default": [],
+                    "items": {}
+                },
+                "topologySpreadConstraints": {
+                    "type": "array",
+                    "description": "Topology Spread Constraints for pod assignment spread across your cluster among failure-domains. Evaluated as a template",
+                    "default": [],
+                    "items": {}
+                },
+                "priorityClassName": {
+                    "type": "string",
+                    "description": "Priority Class to use for each pod (postgresql primary)",
+                    "default": ""
+                },
+                "schedulerName": {
+                    "type": "string",
+                    "description": "Use an alternate scheduler, e.g. \"stork\".",
+                    "default": ""
+                },
+                "terminationGracePeriodSeconds": {
+                    "type": "string",
+                    "description": "Seconds PostgreSQL primary pod needs to terminate gracefully",
+                    "default": ""
+                },
+                "updateStrategy": {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "type": "string",
+                            "description": "PostgreSQL Primary statefulset strategy type",
+                            "default": "RollingUpdate"
+                        },
+                        "rollingUpdate": {
+                            "type": "object",
+                            "description": "PostgreSQL Primary statefulset rolling update configuration parameters",
+                            "default": {}
+                        }
+                    }
+                },
+                "extraVolumeMounts": {
+                    "type": "array",
+                    "description": "Optionally specify extra list of additional volumeMounts for the PostgreSQL Primary container(s)",
+                    "default": [],
+                    "items": {}
+                },
+                "extraVolumes": {
+                    "type": "array",
+                    "description": "Optionally specify extra list of additional volumes for the PostgreSQL Primary pod(s)",
+                    "default": [],
+                    "items": {}
+                },
+                "sidecars": {
+                    "type": "array",
+                    "description": "Add additional sidecar containers to the PostgreSQL Primary pod(s)",
+                    "default": [],
+                    "items": {}
+                },
+                "initContainers": {
+                    "type": "array",
+                    "description": "Add additional init containers to the PostgreSQL Primary pod(s)",
+                    "default": [],
+                    "items": {}
+                },
+                "pdb": {
+                    "type": "object",
+                    "properties": {
+                        "create": {
+                            "type": "boolean",
+                            "description": "Enable/disable a Pod Disruption Budget creation",
+                            "default": true
+                        },
+                        "minAvailable": {
+                            "type": "string",
+                            "description": "Minimum number/percentage of pods that should remain scheduled",
+                            "default": ""
+                        },
+                        "maxUnavailable": {
+                            "type": "string",
+                            "description": "Maximum number/percentage of pods that may be made unavailable. Defaults to `1` if both `primary.pdb.minAvailable` and `primary.pdb.maxUnavailable` are empty.",
+                            "default": ""
+                        }
+                    }
+                },
+                "extraPodSpec": {
+                    "type": "object",
+                    "description": "Optionally specify extra PodSpec for the PostgreSQL Primary pod(s)",
+                    "default": {}
+                },
+                "networkPolicy": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Specifies whether a NetworkPolicy should be created",
+                            "default": true
+                        },
+                        "allowExternal": {
+                            "type": "boolean",
+                            "description": "Don't require server label for connections",
+                            "default": true
+                        },
+                        "allowExternalEgress": {
+                            "type": "boolean",
+                            "description": "Allow the pod to access any range of port and all destinations.",
+                            "default": true
+                        },
+                        "extraIngress": {
+                            "type": "array",
+                            "description": "Add extra ingress rules to the NetworkPolicy",
+                            "default": "[]",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "extraEgress": {
+                            "type": "array",
+                            "description": "Add extra egress rules to the NetworkPolicy",
+                            "default": "[]",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "service": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enable/disable the PostgreSQL primary service",
+                            "default": true
+                        },
+                        "type": {
+                            "type": "string",
+                            "description": "Kubernetes Service type",
+                            "default": "ClusterIP"
+                        },
+                        "ports": {
+                            "type": "object",
+                            "properties": {
+                                "postgresql": {
+                                    "type": "number",
+                                    "description": "PostgreSQL service port",
+                                    "default": 5432
+                                }
+                            }
+                        },
+                        "nodePorts": {
+                            "type": "object",
+                            "properties": {
+                                "postgresql": {
+                                    "type": "string",
+                                    "description": "Node port for PostgreSQL",
+                                    "default": ""
+                                }
+                            }
+                        },
+                        "clusterIP": {
+                            "type": "string",
+                            "description": "Static clusterIP or None for headless services",
+                            "default": ""
+                        },
+                        "labels": {
+                            "type": "object",
+                            "description": "Map of labels to add to the primary service",
+                            "default": {}
+                        },
+                        "annotations": {
+                            "type": "object",
+                            "description": "Annotations for PostgreSQL primary service",
+                            "default": {}
+                        },
+                        "loadBalancerClass": {
+                            "type": "string",
+                            "description": "Load balancer class if service type is `LoadBalancer`",
+                            "default": ""
+                        },
+                        "loadBalancerIP": {
+                            "type": "string",
+                            "description": "Load balancer IP if service type is `LoadBalancer`",
+                            "default": ""
+                        },
+                        "externalTrafficPolicy": {
+                            "type": "string",
+                            "description": "Enable client source IP preservation",
+                            "default": "Cluster"
+                        },
+                        "loadBalancerSourceRanges": {
+                            "type": "array",
+                            "description": "Addresses that are allowed when service is LoadBalancer",
+                            "default": [],
+                            "items": {}
+                        },
+                        "extraPorts": {
+                            "type": "array",
+                            "description": "Extra ports to expose in the PostgreSQL primary service",
+                            "default": [],
+                            "items": {}
+                        },
+                        "sessionAffinity": {
+                            "type": "string",
+                            "description": "Session Affinity for Kubernetes service, can be \"None\" or \"ClientIP\"",
+                            "default": "None"
+                        },
+                        "sessionAffinityConfig": {
+                            "type": "object",
+                            "description": "Additional settings for the sessionAffinity",
+                            "default": {}
+                        },
+                        "headless": {
+                            "type": "object",
+                            "properties": {
+                                "annotations": {
+                                    "type": "object",
+                                    "description": "Additional custom annotations for headless PostgreSQL primary service",
+                                    "default": {}
+                                }
+                            }
+                        }
+                    }
+                },
+                "persistence": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enable PostgreSQL Primary data persistence using PVC",
+                            "default": true
+                        },
+                        "volumeName": {
+                            "type": "string",
+                            "description": "Name to assign the volume",
+                            "default": "data"
+                        },
+                        "existingClaim": {
+                            "type": "string",
+                            "description": "Name of an existing PVC to use",
+                            "default": ""
+                        },
+                        "mountPath": {
+                            "type": "string",
+                            "description": "The path the volume will be mounted at (the image's VOLUME)",
+                            "default": "/var/lib/postgresql/data"
+                        },
+                        "subPath": {
+                            "type": "string",
+                            "description": "The subdirectory of the volume to mount to",
+                            "default": ""
+                        },
+                        "storageClass": {
+                            "type": "string",
+                            "description": "PVC Storage Class for PostgreSQL Primary data volume",
+                            "default": ""
+                        },
+                        "accessModes": {
+                            "type": "array",
+                            "description": "PVC Access Mode for PostgreSQL volume",
+                            "default": [
+                                "ReadWriteOnce"
+                            ],
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "size": {
+                            "type": "string",
+                            "description": "PVC Storage Request for PostgreSQL volume",
+                            "default": "8Gi"
+                        },
+                        "annotations": {
+                            "type": "object",
+                            "description": "Annotations for the PVC",
+                            "default": {}
+                        },
+                        "labels": {
+                            "type": "object",
+                            "description": "Labels for the PVC",
+                            "default": {}
+                        },
+                        "selector": {
+                            "type": "object",
+                            "description": "Selector to match an existing Persistent Volume (this value is evaluated as a template)",
+                            "default": {}
+                        },
+                        "dataSource": {
+                            "type": "object",
+                            "description": "Custom PVC data source",
+                            "default": {}
+                        }
+                    }
+                },
+                "persistentVolumeClaimRetentionPolicy": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enable Persistent volume retention policy for Primary Statefulset",
+                            "default": false
+                        },
+                        "whenScaled": {
+                            "type": "string",
+                            "description": "Volume retention behavior when the replica count of the StatefulSet is reduced",
+                            "default": "Retain"
+                        },
+                        "whenDeleted": {
+                            "type": "string",
+                            "description": "Volume retention behavior that applies when the StatefulSet is deleted",
+                            "default": "Retain"
+                        }
+                    }
+                }
+            }
+        },
+        "volumePermissions": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable init container that changes the owner and group of the persistent volume",
+                    "default": false
+                },
+                "resourcesPreset": {
+                    "type": "string",
+                    "description": "Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if volumePermissions.resources is set (volumePermissions.resources is recommended for production).",
+                    "default": "nano"
+                },
+                "resources": {
+                    "type": "object",
+                    "description": "Set container requests and limits for different resources like CPU or memory (essential for production workloads)",
+                    "default": {}
+                },
+                "containerSecurityContext": {
+                    "type": "object",
+                    "properties": {
+                        "runAsUser": {
+                            "type": "number",
+                            "description": "User ID for the init container",
+                            "default": 0
+                        },
+                        "runAsGroup": {
+                            "type": "number",
+                            "description": "Group ID for the init container",
+                            "default": 0
+                        },
+                        "runAsNonRoot": {
+                            "type": "boolean",
+                            "description": "runAsNonRoot for the init container",
+                            "default": false
+                        },
+                        "seccompProfile": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "description": "seccompProfile.type for the init container",
+                                    "default": "RuntimeDefault"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "serviceAccount": {
+            "type": "object",
+            "properties": {
+                "create": {
+                    "type": "boolean",
+                    "description": "Enable creation of ServiceAccount for PostgreSQL pod",
+                    "default": true
+                },
+                "name": {
+                    "type": "string",
+                    "description": "The name of the ServiceAccount to use.",
+                    "default": ""
+                },
+                "automountServiceAccountToken": {
+                    "type": "boolean",
+                    "description": "Allows auto mount of ServiceAccountToken on the serviceAccount created",
+                    "default": false
+                },
+                "annotations": {
+                    "type": "object",
+                    "description": "Additional custom annotations for the ServiceAccount",
+                    "default": {}
+                }
+            }
+        },
+        "metrics": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Start a prometheus exporter sidecar (postgres_exporter)",
+                    "default": false
+                },
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "registry": {
+                            "type": "string",
+                            "description": "PostgreSQL Prometheus Exporter image registry",
+                            "default": "quay.io"
+                        },
+                        "repository": {
+                            "type": "string",
+                            "description": "PostgreSQL Prometheus Exporter image repository",
+                            "default": "prometheuscommunity/postgres-exporter"
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": "PostgreSQL Prometheus Exporter image tag (immutable tags are recommended)",
+                            "default": "v0.21.1"
+                        },
+                        "digest": {
+                            "type": "string",
+                            "description": "PostgreSQL Prometheus Exporter image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag",
+                            "default": "sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615"
+                        },
+                        "pullPolicy": {
+                            "type": "string",
+                            "description": "PostgreSQL Prometheus Exporter image pull policy",
+                            "default": "IfNotPresent"
+                        },
+                        "pullSecrets": {
+                            "type": "array",
+                            "description": "Specify image pull secrets",
+                            "default": [],
+                            "items": {}
+                        }
+                    }
+                },
+                "collectors": {
+                    "type": "object",
+                    "description": "Control enabled collectors",
+                    "default": {}
+                },
+                "customMetrics": {
+                    "type": "object",
+                    "description": "Define additional custom metrics (exporter `--extend.query-path`)",
+                    "default": {}
+                },
+                "replicationSlotMetrics": {
+                    "type": "boolean",
+                    "description": "Add the built-in `pg_slot` query (per slot: `pg_slot_retained_wal_bytes` = pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn), `pg_slot_active`) to the custom metrics",
+                    "default": true
+                },
+                "extraEnvVars": {
+                    "type": "array",
+                    "description": "Extra environment variables to add to PostgreSQL Prometheus exporter",
+                    "default": [],
+                    "items": {}
+                },
+                "containerSecurityContext": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enabled containers' Security Context",
+                            "default": true
+                        },
+                        "runAsUser": {
+                            "type": "number",
+                            "description": "Set containers' Security Context runAsUser (image user is nobody, 65534)",
+                            "default": 65534
+                        },
+                        "runAsGroup": {
+                            "type": "number",
+                            "description": "Set containers' Security Context runAsGroup",
+                            "default": 65534
+                        },
+                        "runAsNonRoot": {
+                            "type": "boolean",
+                            "description": "Set container's Security Context runAsNonRoot",
+                            "default": true
+                        },
+                        "privileged": {
+                            "type": "boolean",
+                            "description": "Set container's Security Context privileged",
+                            "default": false
+                        },
+                        "readOnlyRootFilesystem": {
+                            "type": "boolean",
+                            "description": "Set container's Security Context readOnlyRootFilesystem",
+                            "default": true
+                        },
+                        "allowPrivilegeEscalation": {
+                            "type": "boolean",
+                            "description": "Set container's Security Context allowPrivilegeEscalation",
+                            "default": false
+                        },
+                        "capabilities": {
+                            "type": "object",
+                            "properties": {
+                                "drop": {
+                                    "type": "array",
+                                    "description": "List of capabilities to be dropped",
+                                    "default": [
+                                        "ALL"
+                                    ],
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        },
+                        "seccompProfile": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "description": "Set container's Security Context seccomp profile",
+                                    "default": "RuntimeDefault"
+                                }
+                            }
+                        }
+                    }
+                },
+                "livenessProbe": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enable livenessProbe on PostgreSQL Prometheus exporter containers",
+                            "default": true
+                        },
+                        "initialDelaySeconds": {
+                            "type": "number",
+                            "description": "Initial delay seconds for livenessProbe",
+                            "default": 5
+                        },
+                        "periodSeconds": {
+                            "type": "number",
+                            "description": "Period seconds for livenessProbe",
+                            "default": 10
+                        },
+                        "timeoutSeconds": {
+                            "type": "number",
+                            "description": "Timeout seconds for livenessProbe",
+                            "default": 5
+                        },
+                        "failureThreshold": {
+                            "type": "number",
+                            "description": "Failure threshold for livenessProbe",
+                            "default": 6
+                        },
+                        "successThreshold": {
+                            "type": "number",
+                            "description": "Success threshold for livenessProbe",
+                            "default": 1
+                        }
+                    }
+                },
+                "readinessProbe": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enable readinessProbe on PostgreSQL Prometheus exporter containers",
+                            "default": true
+                        },
+                        "initialDelaySeconds": {
+                            "type": "number",
+                            "description": "Initial delay seconds for readinessProbe",
+                            "default": 5
+                        },
+                        "periodSeconds": {
+                            "type": "number",
+                            "description": "Period seconds for readinessProbe",
+                            "default": 10
+                        },
+                        "timeoutSeconds": {
+                            "type": "number",
+                            "description": "Timeout seconds for readinessProbe",
+                            "default": 5
+                        },
+                        "failureThreshold": {
+                            "type": "number",
+                            "description": "Failure threshold for readinessProbe",
+                            "default": 6
+                        },
+                        "successThreshold": {
+                            "type": "number",
+                            "description": "Success threshold for readinessProbe",
+                            "default": 1
+                        }
+                    }
+                },
+                "startupProbe": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enable startupProbe on PostgreSQL Prometheus exporter containers",
+                            "default": false
+                        },
+                        "initialDelaySeconds": {
+                            "type": "number",
+                            "description": "Initial delay seconds for startupProbe",
+                            "default": 10
+                        },
+                        "periodSeconds": {
+                            "type": "number",
+                            "description": "Period seconds for startupProbe",
+                            "default": 10
+                        },
+                        "timeoutSeconds": {
+                            "type": "number",
+                            "description": "Timeout seconds for startupProbe",
+                            "default": 1
+                        },
+                        "failureThreshold": {
+                            "type": "number",
+                            "description": "Failure threshold for startupProbe",
+                            "default": 15
+                        },
+                        "successThreshold": {
+                            "type": "number",
+                            "description": "Success threshold for startupProbe",
+                            "default": 1
+                        }
+                    }
+                },
+                "customLivenessProbe": {
+                    "type": "object",
+                    "description": "Custom livenessProbe that overrides the default one",
+                    "default": {}
+                },
+                "customReadinessProbe": {
+                    "type": "object",
+                    "description": "Custom readinessProbe that overrides the default one",
+                    "default": {}
+                },
+                "customStartupProbe": {
+                    "type": "object",
+                    "description": "Custom startupProbe that overrides the default one",
+                    "default": {}
+                },
+                "containerPorts": {
+                    "type": "object",
+                    "properties": {
+                        "metrics": {
+                            "type": "number",
+                            "description": "PostgreSQL Prometheus exporter metrics container port",
+                            "default": 9187
+                        }
+                    }
+                },
+                "resourcesPreset": {
+                    "type": "string",
+                    "description": "Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if metrics.resources is set (metrics.resources is recommended for production).",
+                    "default": "nano"
+                },
+                "resources": {
+                    "type": "object",
+                    "description": "Set container requests and limits for different resources like CPU or memory (essential for production workloads)",
+                    "default": {}
+                },
+                "service": {
+                    "type": "object",
+                    "properties": {
+                        "ports": {
+                            "type": "object",
+                            "properties": {
+                                "metrics": {
+                                    "type": "number",
+                                    "description": "PostgreSQL Prometheus Exporter service port",
+                                    "default": 9187
+                                }
+                            }
+                        },
+                        "clusterIP": {
+                            "type": "string",
+                            "description": "Static clusterIP or None for headless services",
+                            "default": ""
+                        },
+                        "sessionAffinity": {
+                            "type": "string",
+                            "description": "Control where client requests go, to the same pod or round-robin",
+                            "default": "None"
+                        }
+                    }
+                },
+                "serviceMonitor": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Create ServiceMonitor Resource for scraping metrics using Prometheus Operator",
+                            "default": false
+                        },
+                        "namespace": {
+                            "type": "string",
+                            "description": "Namespace for the ServiceMonitor Resource (defaults to the Release Namespace)",
+                            "default": ""
+                        },
+                        "interval": {
+                            "type": "string",
+                            "description": "Interval at which metrics should be scraped.",
+                            "default": ""
+                        },
+                        "scrapeTimeout": {
+                            "type": "string",
+                            "description": "Timeout after which the scrape is ended",
+                            "default": ""
+                        },
+                        "labels": {
+                            "type": "object",
+                            "description": "Additional labels that can be used so ServiceMonitor will be discovered by Prometheus",
+                            "default": {}
+                        },
+                        "selector": {
+                            "type": "object",
+                            "description": "Prometheus instance selector labels",
+                            "default": {}
+                        },
+                        "relabelings": {
+                            "type": "array",
+                            "description": "RelabelConfigs to apply to samples before scraping",
+                            "default": [],
+                            "items": {}
+                        },
+                        "metricRelabelings": {
+                            "type": "array",
+                            "description": "MetricRelabelConfigs to apply to samples before ingestion",
+                            "default": [],
+                            "items": {}
+                        },
+                        "honorLabels": {
+                            "type": "boolean",
+                            "description": "Specify honorLabels parameter to add the scrape endpoint",
+                            "default": false
+                        },
+                        "jobLabel": {
+                            "type": "string",
+                            "description": "The name of the label on the target service to use as the job name in prometheus.",
+                            "default": ""
+                        }
+                    }
+                },
+                "prometheusRule": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Create a PrometheusRule for Prometheus Operator",
+                            "default": false
+                        },
+                        "namespace": {
+                            "type": "string",
+                            "description": "Namespace for the PrometheusRule Resource (defaults to the Release Namespace)",
+                            "default": ""
+                        },
+                        "labels": {
+                            "type": "object",
+                            "description": "Additional labels that can be used so PrometheusRule will be discovered by Prometheus",
+                            "default": {}
+                        },
+                        "replicationSlotRetainedWalBytes": {
+                            "type": "number",
+                            "description": "Alert when one replication slot keeps more WAL than this many bytes (default 1Gi = 1073741824). 0 disables the alert",
+                            "default": 1073741824
+                        },
+                        "replicationSlotInactiveMinutes": {
+                            "type": "number",
+                            "description": "Alert when a replication slot has had no consumer for this many minutes. 0 disables the alert",
+                            "default": 30
+                        },
+                        "rules": {
+                            "type": "array",
+                            "description": "PrometheusRule definitions",
+                            "default": [],
+                            "items": {}
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

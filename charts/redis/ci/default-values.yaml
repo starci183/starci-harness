@@ -1,0 +1,15 @@
+# ct-style install values for kind. The test Secret is created by the release itself (dummy literal, CI only).
+auth:
+  existingSecret: redis-ci-auth
+resourcesPreset: small
+persistence:
+  size: 1Gi
+extraDeploy:
+  - apiVersion: v1
+    kind: Secret
+    metadata:
+      name: redis-ci-auth
+      namespace: "{{ include \"common.names.namespace\" . }}"
+    type: Opaque
+    stringData:
+      redis-password: ci-only-password

@@ -1,0 +1,51 @@
+suite: postgresql configuration wiring
+templates:
+  - statefulset.yaml
+  - configmap.yaml
+  - extended-configmap.yaml
+release:
+  name: my
+set:
+  auth.existingSecret: pg-auth
+tests:
+  - it: passes config_file and hba_file when configuration is provided
+    set:
+      primary.configuration: "listen_addresses = '*'"
+      primary.pgHbaConfiguration: "host all all 0.0.0.0/0 scram-sha-256"
+      primary.extendedConfiguration: "max_connections = 50"
+    asserts:
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - postgres
+            - -c
+            - config_file=/opt/starci/postgresql/conf/postgresql.conf
+            - -c
+            - hba_file=/opt/starci/postgresql/conf/pg_hba.conf
+      - template: statefulset.yaml
+        exists:
+          path: spec.template.metadata.annotations["checksum/configuration"]
+      - template: statefulset.yaml
+        exists:
+          path: spec.template.metadata.annotations["checksum/extended-configuration"]
+      - template: configmap.yaml
+        equal:
+          path: data["postgresql.conf"]
+          value: |
+            listen_addresses = '*'
+            include_dir = '/opt/starci/postgresql/conf.d'
+  - it: mounts an existing configuration ConfigMap without rendering one
+    set:
+      primary.existingConfigmap: my-pg-conf
+    asserts:
+      - template: configmap.yaml
+        hasDocuments:
+          count: 0
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.volumes
+          content:
+            name: postgresql-config
+            configMap:
+              name: my-pg-conf

@@ -1,0 +1,240 @@
+suite: qdrant statefulset
+templates:
+  - statefulset.yaml
+  - configmap.yaml
+release:
+  name: my
+  namespace: vectors
+set:
+  auth.existingSecret: qdrant-auth
+tests:
+  - it: renders one StatefulSet with one replica and one PVC template
+    asserts:
+      - template: statefulset.yaml
+        isKind:
+          of: StatefulSet
+      - template: statefulset.yaml
+        equal:
+          path: spec.replicas
+          value: 1
+      - template: statefulset.yaml
+        equal:
+          path: spec.serviceName
+          value: my-qdrant-headless
+      - template: statefulset.yaml
+        lengthEqual:
+          path: spec.volumeClaimTemplates
+          count: 1
+      - template: statefulset.yaml
+        exists:
+          path: spec.template.metadata.annotations["checksum/configmap"]
+  - it: fails without auth.existingSecret and never generates a key
+    set:
+      auth.existingSecret: ""
+    asserts:
+      - template: statefulset.yaml
+        failedTemplate:
+          errorPattern: "qdrant: auth.existingSecret is required; this chart never generates API keys"
+  - it: runs without a key only when auth is disabled
+    set:
+      auth.existingSecret: ""
+      auth.enabled: false
+    asserts:
+      - template: statefulset.yaml
+        notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: QDRANT__SERVICE__API_KEY
+          any: true
+  - it: rejects more than one replica (schema)
+    set:
+      replicaCount: 3
+    asserts:
+      - template: statefulset.yaml
+        failedTemplate: {}
+  - it: renders the image by digest
+    asserts:
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[0].image
+          value: docker.io/qdrant/qdrant@sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3
+  - it: reads the API key from the existing secret
+    asserts:
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: QDRANT__SERVICE__API_KEY
+            valueFrom:
+              secretKeyRef:
+                name: qdrant-auth
+                key: api-key
+      - template: statefulset.yaml
+        notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: QDRANT__SERVICE__READ_ONLY_API_KEY
+          any: true
+  - it: adds the read-only key with custom key names
+    set:
+      auth.existingSecretApiKeyKey: rw
+      auth.existingSecretReadOnlyApiKeyKey: ro
+    asserts:
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: QDRANT__SERVICE__READ_ONLY_API_KEY
+            valueFrom:
+              secretKeyRef:
+                name: qdrant-auth
+                key: ro
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: QDRANT__SERVICE__API_KEY
+            valueFrom:
+              secretKeyRef:
+                name: qdrant-auth
+                key: rw
+  - it: runs the entrypoint with the chart config and a writable init file
+    asserts:
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[0].command
+          value: [./entrypoint.sh]
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[0].args
+          value: [--config-path, /opt/starci/qdrant/conf/config.yaml]
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: QDRANT_INIT_FILE_PATH
+            value: /tmp/.qdrant-initialized
+  - it: probes /healthz and /readyz
+    asserts:
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet
+          value:
+            path: /healthz
+            port: http
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet
+          value:
+            path: /readyz
+            port: http
+  - it: runs as uid 1000 with a read-only root filesystem
+    asserts:
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 1000
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[0].securityContext.runAsUser
+          value: 1000
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+  - it: keeps storage and snapshots on the same PVC in two subdirectories
+    asserts:
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: data
+            mountPath: /qdrant/storage
+            subPath: storage
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: data
+            mountPath: /qdrant/snapshots
+            subPath: snapshots
+  - it: puts snapshots on an emptyDir when asked
+    set:
+      snapshots.persistence: false
+    asserts:
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: snapshots
+            mountPath: /qdrant/snapshots
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.volumes
+          content:
+            name: snapshots
+            emptyDir: {}
+  - it: uses an existing claim
+    set:
+      persistence.existingClaim: my-claim
+    asserts:
+      - template: statefulset.yaml
+        notExists:
+          path: spec.volumeClaimTemplates
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.volumes
+          content:
+            name: data
+            persistentVolumeClaim:
+              claimName: my-claim
+  - it: fixes both subdirectories with volumePermissions
+    set:
+      volumePermissions.enabled: true
+    asserts:
+      - template: statefulset.yaml
+        equal:
+          path: spec.template.spec.initContainers[0].securityContext.runAsUser
+          value: 0
+      - template: statefulset.yaml
+        matchRegex:
+          path: spec.template.spec.initContainers[0].command[2]
+          pattern: 'mkdir -p /volume/storage\n\s*mkdir -p /volume/snapshots\n\s*chown 1000:1000 /volume'
+  - it: merges configuration over commonConfiguration
+    set:
+      configuration: |
+        storage:
+          performance:
+            max_search_threads: 2
+        telemetry_disabled: false
+    asserts:
+      - template: configmap.yaml
+        matchRegex:
+          path: data["config.yaml"]
+          pattern: 'max_search_threads: 2'
+      - template: configmap.yaml
+        matchRegex:
+          path: data["config.yaml"]
+          pattern: 'storage_path: /qdrant/storage'
+      - template: configmap.yaml
+        matchRegex:
+          path: data["config.yaml"]
+          pattern: 'telemetry_disabled: false'
+      - template: configmap.yaml
+        notMatchRegex:
+          path: data["config.yaml"]
+          pattern: api_key
+  - it: uses an existing ConfigMap
+    set:
+      existingConfigmap: my-conf
+    asserts:
+      - template: configmap.yaml
+        hasDocuments:
+          count: 0
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.volumes
+          content:
+            name: config
+            configMap:
+              name: my-conf

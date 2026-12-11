@@ -1,0 +1,13 @@
+# ct-style values: the same busybox run as a suspended CronJob (install only proves the object is valid).
+mode: cronjob
+image:
+  registry: docker.io
+  repository: library/busybox
+  tag: "1.37"
+  digest: sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+component: nightly
+command: [sh, -c, "echo nightly ok"]
+cronjob:
+  schedule: "0 2 * * *"
+  timeZone: Asia/Ho_Chi_Minh
+  suspend: true

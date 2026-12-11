@@ -1,0 +1,18 @@
+# ct-style install values for kind. The test Secret is created by the release itself (dummy literal, CI only).
+auth:
+  username: app
+  database: app
+  existingSecret: postgresql-ci-auth
+primary:
+  resourcesPreset: small
+  persistence:
+    size: 1Gi
+extraDeploy:
+  - apiVersion: v1
+    kind: Secret
+    metadata:
+      name: postgresql-ci-auth
+      namespace: "{{ include \"common.names.namespace\" . }}"
+    type: Opaque
+    stringData:
+      password: ci-only-password

@@ -1,0 +1,17 @@
+# ct-style install values for kind. The test Secret is created by the release itself (dummy literals, CI only).
+auth:
+  existingSecret: qdrant-ci-auth
+  existingSecretReadOnlyApiKeyKey: read-only-api-key
+resourcesPreset: small
+persistence:
+  size: 1Gi
+extraDeploy:
+  - apiVersion: v1
+    kind: Secret
+    metadata:
+      name: qdrant-ci-auth
+      namespace: "{{ include \"common.names.namespace\" . }}"
+    type: Opaque
+    stringData:
+      api-key: ci-only-api-key
+      read-only-api-key: ci-only-read-key

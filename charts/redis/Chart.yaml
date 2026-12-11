@@ -1,0 +1,34 @@
+# Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+# Built on the Bitnami `common` library chart (Copyright Broadcom, Inc., Apache-2.0).
+
+annotations:
+  category: Database
+  licenses: Apache-2.0
+  images: |
+    - name: redis
+      image: docker.io/library/redis:7.4.11
+    - name: redis-exporter
+      image: docker.io/oliver006/redis_exporter:v1.99.0
+apiVersion: v2
+appVersion: 7.4.11
+dependencies:
+  - name: common
+    repository: oci://registry-1.docker.io/bitnamicharts
+    tags:
+      - bitnami-common
+    version: 2.x.x
+description: Redis(R) 7.4 (Docker Official image, AOF on, noeviction) as a single-instance StatefulSet. Bitnami chart layout on the Bitnami common library; the password comes only from an existing Secret.
+home: https://github.com/starci183/starci-harness/tree/dev/charts/redis
+keywords:
+  - redis
+  - keyvalue
+  - database
+  - cache
+  - queue
+maintainers:
+  - name: starci183
+name: redis
+sources:
+  - https://github.com/redis/redis
+  - https://github.com/docker-library/redis
+version: 0.1.0

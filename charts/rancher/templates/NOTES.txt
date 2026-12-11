@@ -1,0 +1,39 @@
+{{- $releaseNamespace := include "common.names.namespace" . }}
+CHART NAME: {{ .Chart.Name }}
+CHART VERSION: {{ .Chart.Version }}
+APP VERSION: {{ .Chart.AppVersion }}
+
+** Rancher may take several minutes to fully initialize **
+
+{{- if .Values.diagnosticMode.enabled }}
+The chart has been deployed in diagnostic mode. All probes have been disabled and the command has been overwritten with:
+
+  command: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.command "context" $) | nindent 4 }}
+  args: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.args "context" $) | nindent 4 }}
+
+{{- else }}
+
+Rancher Service: {{ include "common.names.fullname" . }}.{{ $releaseNamespace }}.svc.{{ .Values.clusterDomain }} (ports {{ .Values.service.ports.http }} and {{ .Values.service.ports.https }})
+TLS: {{ ternary "external (terminate TLS in front of the Service)" "Rancher self-signed" (eq .Values.tls "external") }}
+{{- if .Values.hostname }}
+Server URL (CATTLE_SERVER_URL): https://{{ tpl .Values.hostname . }}
+{{- else }}
+
+WARNING: `hostname` is empty. Rancher must have a valid hostname: set it, or set the server-url in the UI at first login.
+{{- end }}
+
+The bootstrap password is NOT managed by this chart. It is the key "{{ .Values.auth.existingSecretPasswordKey }}" of the Secret "{{ include "rancher.secretName" . }}":
+
+    kubectl get secret --namespace {{ $releaseNamespace }} {{ include "rancher.secretName" . }} -o go-template='{{ "{{" }}index .data "{{ .Values.auth.existingSecretPasswordKey }}" | base64decode{{ "}}" }}{{ "{{" }} "\n" {{ "}}" }}'
+
+{{- if .Values.hostname }}
+
+First login: https://{{ tpl .Values.hostname . }}/dashboard/?setup=<bootstrap password>
+{{- end }}
+
+Rancher installs fleet, rancher-webhook and its other system charts itself. Uninstalling this release does not remove them:
+use rancher-cleanup (https://github.com/rancher/rancher-cleanup) to remove everything Rancher created.
+{{- end }}
+{{- include "common.warnings.resources" (dict "sections" (list "" "assets" "auditLog") "context" $) }}
+{{- include "common.warnings.modifiedImages" (dict "images" (list .Values.image .Values.assets.image .Values.auditLog.image) "context" $) }}
+{{- include "common.errors.insecureImages" (dict "images" (list .Values.image .Values.assets.image .Values.auditLog.image) "context" $) }}

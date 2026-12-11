@@ -1,0 +1,58 @@
+{{- /*
+Copyright Broadcom, Inc. All Rights Reserved.
+SPDX-License-Identifier: APACHE-2.0
+Modified by StarCi: built-in replication slot alerts (retained WAL, inactive slot) on the pg_slot custom query.
+*/}}
+
+{{- if and .Values.metrics.enabled .Values.metrics.prometheusRule.enabled }}
+{{- $service := printf "%s-metrics" (include "postgresql.v1.chart.fullname" .) }}
+{{- $namespace := include "common.names.namespace" . }}
+{{- $retainedBytes := int64 .Values.metrics.prometheusRule.replicationSlotRetainedWalBytes }}
+{{- $inactiveMinutes := int64 .Values.metrics.prometheusRule.replicationSlotInactiveMinutes }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "postgresql.v1.chart.fullname" . }}
+  namespace: {{ coalesce .Values.metrics.prometheusRule.namespace (include "common.names.namespace" .) | quote }}
+  {{- $labels := include "common.tplvalues.merge" ( dict "values" ( list .Values.metrics.prometheusRule.labels .Values.commonLabels ) "context" . ) }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" $labels "context" $ ) | nindent 4 }}
+    app.kubernetes.io/component: metrics
+  {{- if .Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
+  {{- end }}
+spec:
+  {{- $slotRules := and .Values.metrics.replicationSlotMetrics (or (gt $retainedBytes 0) (gt $inactiveMinutes 0)) }}
+  {{- if not (or $slotRules .Values.metrics.prometheusRule.rules) }}
+  groups: []
+  {{- else }}
+  groups:
+    {{- if and .Values.metrics.replicationSlotMetrics (or (gt $retainedBytes 0) (gt $inactiveMinutes 0)) }}
+    - name: {{ printf "%s-replication-slots" (include "postgresql.v1.chart.fullname" .) }}
+      rules:
+        {{- if gt $retainedBytes 0 }}
+        - alert: PostgresqlReplicationSlotRetainedWal
+          expr: pg_slot_retained_wal_bytes{namespace="{{ $namespace }}", service="{{ $service }}"} > {{ $retainedBytes }}
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Replication slot {{ "{{ $labels.slot_name }}" }} retains too much WAL
+            description: Slot {{ "{{ $labels.slot_name }}" }} keeps {{ "{{ $value | humanize1024 }}" }}B of WAL (threshold {{ $retainedBytes }} bytes). Its consumer is behind or stopped; the volume fills up until it catches up or the slot is dropped.
+        {{- end }}
+        {{- if gt $inactiveMinutes 0 }}
+        - alert: PostgresqlReplicationSlotInactive
+          expr: pg_slot_active{namespace="{{ $namespace }}", service="{{ $service }}"} == 0
+          for: {{ $inactiveMinutes }}m
+          labels:
+            severity: warning
+          annotations:
+            summary: Replication slot {{ "{{ $labels.slot_name }}" }} has no consumer
+            description: Slot {{ "{{ $labels.slot_name }}" }} has been inactive for more than {{ $inactiveMinutes }} minutes and keeps WAL from its restart_lsn.
+        {{- end }}
+    {{- end }}
+    {{- if .Values.metrics.prometheusRule.rules }}
+    - name: {{ include "postgresql.v1.chart.fullname" . }}
+      rules: {{- include "common.tplvalues.render" ( dict "value" .Values.metrics.prometheusRule.rules "context" $ ) | nindent 8 }}
+    {{- end }}
+  {{- end }}
+{{- end }}

@@ -1,0 +1,33 @@
+# ct-style install values for kind. The test Secrets are created by the release itself (dummy literals, CI only).
+# Source and sink are the sibling starci charts installed with their ci values in the same namespace:
+#   helm install pg ../postgresql -f ../postgresql/ci/default-values.yaml --set primary.walLevel=logical  (user/db app)
+#   helm install cache ../redis -f ../redis/ci/default-values.yaml
+source:
+  postgresql:
+    host: pg-postgresql
+    database: app
+    user: app
+    existingSecret: debezium-ci-pg
+sink:
+  redis:
+    address: cache-redis:6379
+    existingSecret: debezium-ci-redis
+metrics:
+  enabled: true
+extraDeploy:
+  - apiVersion: v1
+    kind: Secret
+    metadata:
+      name: debezium-ci-pg
+      namespace: "{{ include \"common.names.namespace\" . }}"
+    type: Opaque
+    stringData:
+      password: ci-only-password
+  - apiVersion: v1
+    kind: Secret
+    metadata:
+      name: debezium-ci-redis
+      namespace: "{{ include \"common.names.namespace\" . }}"
+    type: Opaque
+    stringData:
+      redis-password: ci-only-password
