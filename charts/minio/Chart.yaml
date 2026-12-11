@@ -31,4 +31,4 @@ sources:
   - https://github.com/starci183/minio
   - https://github.com/starci183/mc
   - https://github.com/minio/minio
-version: 0.2.0
+version: 0.2.1

@@ -99,3 +99,9 @@ web: {image: {repository: nivo/web}}
 | `service` | `ingress.ingressClassName` and `ingress.tlsSecretName` are templates; the migration hook phases are `migrate.hookEvents` (`pre-install`, `post-install`, `pre-upgrade`, `post-upgrade`) with `migrate.hookWeight`; `networkPolicy.extraEgress` is pinned by tests as additive to the DNS rule |
 | `job` | `networkPolicy.extraEgress` is pinned by tests as additive to the DNS rule |
 | `minio` | `provisioning.buckets[].anonymous` (prefix-scoped anonymous access) and `provisioning.statics` (copy static files out of an image path and `mc mirror` them into a bucket prefix) |
+
+## What 0.2.1 changed
+
+| chart | change |
+|---|---|
+| `minio` | `metrics.prometheusAuthType` defaults to `jwt`: `/minio/v2/metrics/*` answers 403 without a bearer token, so an Ingress on the S3 port (`files.<domain>`) no longer publishes the metrics. The ServiceMonitor sends the token of `metrics.serviceMonitor.bearerTokenSecret` and fails the render when `jwt` has none |
