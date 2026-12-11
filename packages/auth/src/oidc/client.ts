@@ -77,7 +77,7 @@ export class OidcClient {
         url.search = new URLSearchParams({
             response_type: "code",
             client_id: client.clientId,
-            redirect_uri: client.callbackUri,
+            redirect_uri: this.#callbackUri(client),
             scope: client.scope ?? "openid",
             state: input.state,
             nonce: input.nonce,
@@ -103,7 +103,7 @@ export class OidcClient {
                     grant_type: "authorization_code",
                     client_id: client.clientId,
                     ...(client.clientSecret === undefined ? {} : { client_secret: revealed(client.clientSecret) }),
-                    redirect_uri: client.callbackUri,
+                    redirect_uri: this.#callbackUri(client),
                     code: input.code,
                     code_verifier: input.verifier,
                 },
@@ -126,7 +126,7 @@ export class OidcClient {
         const url = new URL(endSessionEndpoint)
         url.search = new URLSearchParams({
             client_id: client.clientId,
-            post_logout_redirect_uri: client.postLogoutUri,
+            post_logout_redirect_uri: this.#postLogoutUri(client),
             ...(input.idTokenHint === undefined ? {} : { id_token_hint: input.idTokenHint }),
             ...(input.state === undefined ? {} : { state: input.state }),
         }).toString()
@@ -137,6 +137,17 @@ export class OidcClient {
         const client = this.#options.client
         if (client === undefined) throw new OidcError(OIDC_ERROR_CODES.ConfigurationInvalid, { params: { key: "client" } })
         return client
+    }
+
+    /** The registered redirect address; a client registered for the password grant only has none, so the code flow refuses to start. */
+    #callbackUri(client: NonNullable<ResolvedOidcOptions["client"]>): string {
+        if (client.callbackUri === undefined) throw new OidcError(OIDC_ERROR_CODES.ConfigurationInvalid, { params: { key: "client.callbackUri" } })
+        return client.callbackUri
+    }
+
+    #postLogoutUri(client: NonNullable<ResolvedOidcOptions["client"]>): string {
+        if (client.postLogoutUri === undefined) throw new OidcError(OIDC_ERROR_CODES.ConfigurationInvalid, { params: { key: "client.postLogoutUri" } })
+        return client.postLogoutUri
     }
 
     async #identityOf(idToken: string, nonce: string): Promise<OidcIdentity> {

@@ -198,13 +198,13 @@ describe("FakeOidcIssuer grants and admin API", () => {
         assert.equal(answer.status, 400)
     })
 
-    it("refuses an unknown route of the admin API, a user create without credentials and a wrong method", async () => {
+    it("refuses an unknown route of the admin API, a malformed user create and a wrong method", async () => {
         const issuer = await FakeOidcIssuer.create({ clientSecret: "shh" })
         const token = await serviceToken(issuer)
         const call = (method: "GET" | "POST" | "PUT", path: string, body?: unknown): ReturnType<FakeOidcIssuer["http"]["request"]> =>
             issuer.http.request({ method, url: `${base(issuer)}${path}`, timeoutMs: 1, headers: { authorization: `Bearer ${token}` }, ...(body === undefined ? {} : { body }) })
         assert.equal((await call("GET", "/nothing")).status, 404)
-        assert.equal((await call("POST", "/users", { username: "u" })).status, 400)
+        assert.equal((await call("POST", "/users", { username: 7 })).status, 400)
         assert.equal((await call("GET", "/users/x/reset-password")).status, 404)
         assert.equal((await call("PUT", "/users/x/reset-password", { value: "long enough 1" })).status, 404)
     })

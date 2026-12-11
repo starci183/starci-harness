@@ -34,6 +34,13 @@ export type InputProps = NoChildren & FieldSizeProps & {
     /** In a `Grid kind="form"` (`FormGrid`): `full` makes the field stand alone on its own row across every column. The control itself ignores it. */
     readonly span?: "full"
     readonly kind?: InputKind
+    /**
+     * The browser's autofill hint (the HTML `autocomplete` token), over the one `kind` implies: `kind="text"` says `off` and `password` says
+     * `current-password`. A login form names its fields so a password manager fills them: `autoComplete="username"` on the account field
+     * (`kind="text"`), `autoComplete="current-password"` on the password (the `password` kind already says it), `new-password` on a new one
+     * (`newPassword`), `one-time-code` on a code. Absent, the `kind`'s own hint stands. The `kind` still decides the `type` and the `inputMode`.
+     */
+    readonly autoComplete?: string
     readonly placeholder?: string
     readonly defaultValue?: string
     readonly value?: string
@@ -109,6 +116,7 @@ const InputControl = ({
     label,
     isLabelHidden = false,
     kind: kindName = "text",
+    autoComplete,
     placeholder,
     defaultValue,
     value,
@@ -202,7 +210,7 @@ const InputControl = ({
                             id={id}
                             name={name}
                             type={isSecret && isRevealed ? "text" : kind.type}
-                            autoComplete={kind.autoComplete}
+                            autoComplete={autoComplete ?? kind.autoComplete}
                             inputMode={kind.inputMode}
                             {...(placeholder === undefined ? {} : { placeholder })}
                             className="starci-core-input-field"
@@ -240,7 +248,7 @@ const InputControl = ({
                         id={id}
                         name={name}
                         type={kind.type}
-                        autoComplete={kind.autoComplete}
+                        autoComplete={autoComplete ?? kind.autoComplete}
                         inputMode={kind.inputMode}
                         {...(placeholder === undefined ? {} : { placeholder })}
                         fullWidth
