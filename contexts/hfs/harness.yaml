@@ -217,7 +217,7 @@ slots:
     holds: per StarCi service image its recipe repository and commit, upstream image or release by digest, platforms, build arguments and published reference
     rule: CONTRIB-4; CONTRIB-9
   - id: images.dockerfile
-    path: "images/<image>/Dockerfile"
+    path: "images/<image>/{Dockerfile,README.md}"
     presence: optional
     holds: the recipe of a StarCi service image, a byte-for-byte copy of its repository's Dockerfile.starci at the recorded commit
     rule: images/README.md
