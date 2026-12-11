@@ -193,3 +193,13 @@ entries:
     backup: []
     monitor: {scrape: {service: "{{addon}}", port: 9003}, dashboard: deployments, alerts: [PodRestarting]}
     idle: "always on"
+  ingest:
+    title: Ingest gateway
+    why: "the public door where customer installs push their own metrics and logs (ops/vps/monitor/ingest.yaml): each Bearer token checked at its app's verify URL, each series and stream stored under the verified instance id; its metrics and logs pipelines are the components ingest-metrics and ingest-logs"
+    platforms: [swarm]
+    install: {by: owner-verb, verb: "starci vps monitor up", stack: starci-monitor, service: ingest, image: {image: nginx, pin: ingest-gateway}, toggle: "monitor.components.ingest (with ingest-metrics and ingest-logs)"}
+    ui: {service: ingest, port: 8080, auth: public}
+    health: {path: /healthz, note: "starci-monitor_ingest 1/1; ingest.<monitor zone> routed by the host file's monitor addon (components.ingest {expose: true, auth: public}): the gateway is the auth"}
+    backup: []
+    monitor: {dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    idle: "off until the server file turns it on"

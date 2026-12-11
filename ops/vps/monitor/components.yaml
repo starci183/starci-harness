@@ -10,7 +10,8 @@
 # {{door.secure}}, {{door.<component>.url}}, {{retention.<key>}} of the same component, {{edge.stack}} and {{health.<key>}} (ops/vps.yaml health). A `$` the container shell must see is written `$$` (stack deploy
 # interpolates the file once). `configs` maps a file of this folder to the path it is mounted at; `scrape`, `alerts`, `datasources` and
 # `alloy` add the component's own Prometheus jobs, alert groups, Grafana datasources and Alloy pipeline, and `dashboards` the Grafana
-# dashboards it feeds, when it runs. `door` is the name it answers on through the server's door (`vps domain add <id> <subdomain> --to
+# dashboards it feeds, when it runs; `appendCommand` appends flags to another running component's command (ingest-metrics turns on Prometheus's
+# remote-write receiver only while it runs). `door` is the name it answers on through the server's door (`vps domain add <id> <subdomain> --to
 # <stack>_<component>:<port>`), with its own login behind it; on the local swarm it is published on 127.0.0.1-facing `localPort` instead.
 # Every in-stack address is the full swarm name, `{{stack}}_<component>` or `tasks.{{stack}}_<component>`, never a short one: the host's search
 # domain would complete a short name the embedded DNS does not answer, and a provider wildcard there answers with the public IP. The plan
@@ -42,10 +43,12 @@ components:
     why: "the core of the stack; every other metric component feeds it"
     requires: [socket-proxy]
     image: {image: prom/prometheus, pin: prometheus}
-    resources: {memory: 512M, cpus: "0.50", reserveMemory: 256M, reserveCpus: "0.10"}
+    # 2G: the series the ingest's installs push (ops/vps/monitor/ingest.yaml) live in its head block beside the server's own.
+    resources: {memory: 2048M, cpus: "1.00", reserveMemory: 256M, reserveCpus: "0.10"}
     update: *stopFirst
     rollback: *rollbackStopFirst
-    retention: {time: 15d, size: 4GB}
+    # 30 days of every series, the server's and the installs', at most 200GB of the volume (the shared monitor's host has ~680GB free).
+    retention: {time: 30d, size: 200GB}
     networks: [internal, socket, monitor, edge]
     volumes: {prometheus-data: /prometheus}
     configs: {prometheus.yml: /etc/prometheus/prometheus.yml, alerts.yml: /etc/prometheus/alerts.yml}
@@ -226,16 +229,17 @@ components:
     purpose: "the log store: one process, filesystem storage, the compactor deleting past the retention; it takes Alloy's pushes on the internal network and the pushes of an app's logPush services (their Winston adapter) on the monitoring network"
     why: "the logs view and every opted-in stack's logs live here"
     image: {image: grafana/loki, pin: loki}
-    resources: {memory: 512M, cpus: "0.50", reserveMemory: 192M, reserveCpus: "0.10"}
+    resources: {memory: 1024M, cpus: "0.50", reserveMemory: 192M, reserveCpus: "0.10"}
     update: *stopFirst
     rollback: *rollbackStopFirst
+    # the server's own streams; an ingest app's streams keep its own retention (ops/vps/monitor/ingest.yaml logs.retention)
     retention: {hours: 168}
     networks: [internal, monitor]
     volumes: {loki-data: /loki}
     configs: {loki.yaml: /etc/loki/loki.yaml}
     service:
       command: [-config.file=/etc/loki/loki.yaml]
-      environment: {GOMEMLIMIT: 460MiB}
+      environment: {GOMEMLIMIT: 920MiB}
     scrape:
       - {job_name: loki, dns_sd_configs: [{names: ["tasks.{{stack}}_loki"], type: A, port: 3100}]}
     datasources:
@@ -259,6 +263,70 @@ components:
       environment: {GOMEMLIMIT: 230MiB}
     scrape:
       - {job_name: alloy, dns_sd_configs: [{names: ["tasks.{{stack}}_alloy"], type: A, port: 12345}]}
+  # The ingest of customer installs (ops/vps/monitor/ingest.yaml, cli/src/harness/vps/monitor-ingest.ts, contexts/project/monitoring.md
+  # "Ingest from customer installs"): one public gateway, and a metrics and a logs pipeline each its own toggle. Off by default; the server
+  # whose host file routes the apps' ingest names to `<stack>_ingest:8080` turns them on in its file (monitor.components).
+  ingest:
+    default: false
+    purpose: "the one public door of the installs' pushes: nginx asks the app's verify URL about each Bearer token (cached 60s, a stale answer kept while it is down), checks the instance id it names, caps each token's requests and body, and hands the verified id to ingest-metrics and ingest-logs; the client's own instance label, tenant and query never pass"
+    why: "off by default: on only on the shared monitor whose host file routes ingest.<monitor zone> here (components.ingest {expose: true, auth: public})"
+    image: {image: nginx, pin: ingest-gateway}
+    resources: {memory: 64M, cpus: "0.50", reserveMemory: 16M, reserveCpus: "0.05"}
+    update: *startFirst
+    rollback: *rollbackStartFirst
+    retention: {}
+    networks: [internal, edge]
+    configs: {ingest/nginx.conf: /etc/nginx/nginx.conf}
+    service:
+      command: [nginx, -g, "daemon off;"]
+      read_only: true
+      tmpfs: [/tmp, /var/cache/nginx]
+      healthcheck: {test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"], interval: 30s, timeout: 5s, retries: 3, start_period: 10s}
+  ingest-metrics:
+    default: false
+    purpose: "the metrics pipeline of the ingest: vmagent takes the gateway's Prometheus remote write with the verified instance as its extra label, queues on its volume and writes on to Prometheus's remote-write receiver, which runs only with it"
+    why: "off by default with the ingest; on with it unless the server takes no installs' metrics"
+    requires: [ingest, prometheus]
+    image: {image: victoriametrics/vmagent, pin: ingest-vmagent}
+    resources: {memory: 256M, cpus: "0.50", reserveMemory: 64M, reserveCpus: "0.05"}
+    update: *stopFirst
+    rollback: *rollbackStopFirst
+    retention: {queue: 4GB}
+    networks: [internal]
+    volumes: {ingest-metrics-data: /vmagent-data}
+    appendCommand: {prometheus: [--web.enable-remote-write-receiver]}
+    service:
+      command:
+        - -httpListenAddr=:8429
+        - -remoteWrite.url=http://{{stack}}_prometheus:9090/api/v1/write
+        - -remoteWrite.forcePromProto=true
+        - -remoteWrite.tmpDataPath=/vmagent-data
+        - -remoteWrite.maxDiskUsagePerURL={{retention.queue}}
+        - -maxLabelsPerTimeseries=60
+        - -maxLabelValueLen=1024
+        - -memory.allowedPercent=60
+        - -loggerLevel=WARN
+      healthcheck: {test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8429/health"], interval: 30s, timeout: 5s, retries: 3, start_period: 20s}
+    scrape:
+      - {job_name: ingest-metrics, dns_sd_configs: [{names: ["tasks.{{stack}}_ingest-metrics"], type: A, port: 8429}]}
+  ingest-logs:
+    default: false
+    purpose: "the logs pipeline of the ingest: Alloy takes the gateway's Loki pushes, sets each stream's instance label from the verified tenant (the client's own dropped), caps each instance's lines per second, drops a line still holding an obvious token, e-mail or phone number, and pushes to Loki, where the app's streams keep their own retention"
+    why: "off by default with the ingest; the installs ship logs only after their own scrub, and an install may turn its logs off"
+    requires: [ingest, loki]
+    image: {image: grafana/alloy, pin: alloy}
+    resources: {memory: 256M, cpus: "0.50", reserveMemory: 64M, reserveCpus: "0.05"}
+    update: *stopFirst
+    rollback: *rollbackStopFirst
+    retention: {}
+    networks: [internal]
+    volumes: {ingest-logs-data: /var/lib/alloy/data}
+    configs: {ingest/logs.alloy: /etc/alloy/config.alloy}
+    service:
+      command: [run, /etc/alloy/config.alloy, --storage.path=/var/lib/alloy/data, --server.http.listen-addr=0.0.0.0:12345, --disable-reporting]
+      environment: {GOMEMLIMIT: 230MiB}
+    scrape:
+      - {job_name: ingest-logs, dns_sd_configs: [{names: ["tasks.{{stack}}_ingest-logs"], type: A, port: 12345}]}
   blackbox:
     default: false
     purpose: "HTTP and TLS probes of each opted-in environment's ingress hosts and health URLs (`monitoring.probes`), uptime and certificate-expiry alerts"

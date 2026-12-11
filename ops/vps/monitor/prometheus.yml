@@ -11,6 +11,10 @@ global:
   evaluation_interval: 30s
   external_labels:
     server: "{{server}}"
+# The ingest's installs (ops/vps/monitor/ingest.yaml) push through a queue that replays after an outage: samples up to 30 minutes late are kept.
+storage:
+  tsdb:
+    out_of_order_time_window: 30m
 rule_files:
   - /etc/prometheus/alerts.yml
 scrape_configs:

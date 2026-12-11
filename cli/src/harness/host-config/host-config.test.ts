@@ -390,6 +390,18 @@ void test("status: per platform, addon and component, with use against limits; a
     assert.deepEqual(undeclaredOf(parsed, seen), ["swarm stack other-team", "k3s k3s namespace registry (zot)"])
 })
 
+void test("an exposed ingest gateway is routed open at the edge to its stack's port 8080: it checks every push's token itself", () => {
+    const text = broken("      grafana:      { image: grafana/grafana:13.3.0, expose: true }\n", "      grafana:      { image: grafana/grafana:13.3.0, expose: true }\n      ingest:       { expose: true }\n")
+    const parsed = parseHostConfig(text, fixturePath)
+    const monitor = parsed.addons.find((addon) => addon.name === "monitor")
+    assert.ok(monitor !== undefined)
+    assert.ok(exposedHosts(monitor).some((entry) => entry.host === "ingest.monitor.example.org" && entry.auth === "public" && entry.port === 8080))
+    const route = desiredRoutes(parsed).find((entry) => entry.domains.includes("ingest.monitor.example.org"))
+    assert.equal(route?.target, "starci-monitor_ingest:8080")
+    assert.equal(route.basicAuth, undefined, "a basic-auth in front would refuse the installs' Bearer tokens")
+    assert.equal(route.forwardAuth, undefined)
+})
+
 void test("on a daemon without per-container limits (rootless, cgroup v1) the steps pass no --cpus/--memory and compare only the image; the plan says the daemon cap holds them", () => {
     const parsed = config()
     const steps = applySteps(planHost(parsed, matching(), images, {})).filter((step) => step.id.startsWith("addon.build."))

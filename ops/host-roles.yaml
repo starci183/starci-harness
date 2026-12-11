@@ -174,7 +174,7 @@ roles:
             images:
               - {image: tecnativa/docker-socket-proxy, pin: docker-socket-proxy}
               - {image: prom/prometheus, pin: prometheus}
-            limits: {memory: 544M, cpus: "0.60"}
+            limits: {memory: 2080M, cpus: "1.10"}
             secrets: []
             network: starci-monitor
             probe: {kind: http, url: "http://starci-monitor_prometheus:9090/-/ready", status: 200, network: starci-monitor}
@@ -207,7 +207,7 @@ roles:
             images:
               - {image: grafana/loki, pin: loki}
               - {image: grafana/alloy, pin: alloy}
-            limits: {memory: 768M, cpus: "0.80"}
+            limits: {memory: 1280M, cpus: "0.80"}
             secrets: []
             network: starci-monitor
             probe: {kind: replicas}

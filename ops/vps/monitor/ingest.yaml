@@ -1,0 +1,25 @@
+# The apps whose installs push their own metrics and logs to the shared monitor, read by cli/src/harness/vps/monitor-ingest.ts when the
+# monitoring stack runs the `ingest` gateway (components.yaml ingest, ingest-metrics, ingest-logs; contexts/project/monitoring.md
+# "Ingest from customer installs"). One entry per app is its whole registration: an install of the app pushes with a Bearer token, the
+# gateway asks the app's `verify` URL whether the token is good (200 plus the instance id in `header`, else 401 or 403), and every series
+# and log line it lets through carries `label=<instance id>` from that answer alone; a value the client sent for `label` is never kept.
+#
+# Per app:
+#   host      the public name the gateway answers the app on (the host file's monitor addon routes it: components.ingest { expose, auth: public })
+#   verify    the app's verify URL (https), asked once per token and signal, its 200 kept 60s and its 401/403 10s
+#   header    the response header of the verify answer holding the instance id ([A-Za-z0-9_-], 1 to 64 characters)
+#   label     the label every series and stream gets from it
+#   alertStack  the `stack` label of the app's instance alerts, the one its alert bot routes (alertmanager.yml); absent: held, Grafana only
+#   metrics   remote write: `rate` requests per second per token, `burst`, `body` the largest request
+#   logs      Loki push: the same three, `lines` per second per instance after the gateway (Alloy's stage.limit, the rest dropped),
+#             `lineBurst`, and `retention` of the app's streams in Loki (every other stream keeps components.yaml loki.retention.hours)
+# The metrics keep Prometheus's retention (components.yaml prometheus.retention).
+schema: starci/monitor-ingest@1
+apps:
+  nivo:
+    host: ingest.monitor.starci.org
+    verify: https://license.nivo.vn/monitor/verify
+    header: X-Nivo-Instance
+    label: nivo_instance
+    metrics: {rate: 10, burst: 50, body: 4m}
+    logs: {rate: 2, burst: 10, body: 2m, lines: 500, lineBurst: 2000, retention: 720h}

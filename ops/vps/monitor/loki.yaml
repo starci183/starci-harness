@@ -27,8 +27,10 @@ schema_config:
         period: 24h
 limits_config:
   retention_period: {{retention.hours}}h
-  ingestion_rate_mb: 4
-  ingestion_burst_size_mb: 8
+  # the one tenant holds the server's own logs and the ingest's installs (each capped per instance before it: ops/vps/monitor/ingest.yaml)
+  ingestion_rate_mb: 16
+  ingestion_burst_size_mb: 32
+  max_global_streams_per_user: 20000
   max_query_series: 5000
   reject_old_samples: true
   reject_old_samples_max_age: 168h
