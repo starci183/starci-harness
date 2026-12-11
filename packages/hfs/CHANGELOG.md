@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.46 - 2026-12-11
+
+- Added (h-db-restore-size, R250 `HFS_DEPLOY_NO_LOGIC`, contexts/project/edition.md "An installer backs up, measures and restores through the migrate image"): the database verbs an installer needs without psql in its script, runnable from the `migrate` job image (`npx --no-install starci app db ...`).
+  `db size [--database <name>] [--db-url-env <NAME>] [--json]` prints the bytes of every declared database (one row per physical database). `db dump --passphrase-env <NAME> --out <dir>` writes `<project>-<stamp>.starcidb`, scrypt + AES-256-GCM in authenticated chunks with the passphrase read from that environment variable (at least 12 characters; never an argument, never printed, never passed to a child process); without the flag the age dump is unchanged. `db restore <file> --passphrase-env <NAME> [--replace] [--execute]` decrypts and verifies the dump, refuses a target that is not empty (`DB_RESTORE_NOT_EMPTY`) or not the database the dump came from (`DB_RESTORE_WRONG_TARGET`) unless `--replace`, restores each physical database in one `psql -1` transaction (a replace drops the schemas, publications and event triggers inside it) and checks every table's row count afterwards (`DB_RESTORE_VERIFY`). Dry run without `--execute`; a deployed database needs `STARCI_DB_ARMED=1`. Every run ends with a `starci-db-result {json}` line on stdout (refusals too; `--json` prints one JSON answer), exit 0 done, 1 failed, 2 refused, 3 not armed.
+- App follow-up: an installer replaces its `psql -Atc 'select pg_database_size(...)'` and its pg_dumpall/psql rollback with the three verbs above, run through `kubectl exec` into a pod of the migrate image (NIVO `deploy/k3s/nivo-install.sh`).
+
 ## 6.17.45 - 2026-12-11
 
 - Changed (train 2026-12-11 b): the canon pins name `@starci/stylelint-canon` 2.9.14, which adds `starci/radius-role` (an app tunes its corners only through `--radius`; a px, rem, em or % `border-radius`, another radius custom property and a corner token `@starci/grammar` 0.64.69 deleted are refused).

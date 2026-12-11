@@ -136,6 +136,28 @@ slot or rule is the authority, not this page.
   `database.databases.<name>.adopt.appliedThrough: <stamp>` (the last migration applied), and the first adopt records every active migration through
   that stamp without running any, guarded by the tables the chain leaves (`DB_ADOPT_HISTORY_MISMATCH` otherwise; the hfs README's `db adopt`). Every
   later run finds the ledger and adopts nothing.
+- **An installer backs up, measures and restores through the migrate image, never through psql in its script (R250 `HFS_DEPLOY_NO_LOGIC`).** The `migrate` job image already
+  holds the pinned starci CLI, `db/`, `hfs.json`, node and the PostgreSQL client (psql, pg_dump), so the three database verbs run there, from a Job or a pod of that image
+  (`kubectl exec` needs a running pod: the hook Job has exited, so use a one-off pod or a Job of the same image with the same Secret). There is no `starci-db` binary:
+  the command is `npx --no-install starci app db <verb>`, the one the image's CMD uses. The database URL comes from the variable the verb names (`--db-url-env DATABASE_URL`, as
+  migrate; without it each declared database's own `<N>_DB_URL`), `--database <name>` picks one declared database, and a deployed database needs `STARCI_DB_ARMED=1` to restore.
+  - `size`: `kubectl exec -n "$NS" "$POD" -- npx --no-install starci app db size --db-url-env DATABASE_URL --json` prints
+    `{"verb":"db size","ok":true,"databases":[{"names":["core"],"database":"nivo","bytes":123}],"totalBytes":123}` (declared names that share one connection are one row, counted once);
+    without `--json` the last line is `starci-db-result {...}` with the same fields. It replaces `psql -Atc 'select pg_database_size(...)'` of the disk-room check.
+  - `dump`: `kubectl exec -n "$NS" "$POD" -- npx --no-install starci app db dump --db-url-env DATABASE_URL --passphrase-env NIVO_BACKUP_PASSPHRASE --out /backup`
+    writes `<project>-<stamp>.starcidb` and its `.receipt.json` into `/backup` (a volume of the pod; `--out` must be outside the app folder). The passphrase is read from the
+    environment of the pod (a Secret `valueFrom`), named by `--passphrase-env`, at least 12 characters; it is never an argument, never printed, never in the file or the receipt.
+    The file is scrypt + AES-256-GCM in authenticated chunks (`db/dump-file.mts`): no age binary is needed, a wrong passphrase, a flipped bit and a truncation are all refused. It holds one pg_dump per
+    physical database (owners, privileges, extensions, data; roles stay in the cluster) and the row counts to verify. Copy it out with `kubectl cp`.
+  - `restore`: `kubectl exec -n "$NS" "$POD" -- npx --no-install starci app db restore /backup/<file>.starcidb --db-url-env DATABASE_URL --passphrase-env NIVO_BACKUP_PASSPHRASE [--replace] --execute`.
+    Without `--execute` it is a dry run: the dump is decrypted and every hash checked, each target judged, nothing changed. A target must be the database the dump came from (the same declared
+    names and the same PostgreSQL database) and must be empty (no relation anywhere, no schema but an empty `public`); otherwise it refuses `DB_RESTORE_WRONG_TARGET` or `DB_RESTORE_NOT_EMPTY`. `--replace` accepts both: inside the
+    one transaction (`psql -1`, ON_ERROR_STOP) it drops every schema, publication and event trigger, then loads the dump, so a failed load rolls the drop back and leaves the target as it was. After the commit every table's row
+    count is checked against the dump (`DB_RESTORE_VERIFY`). Stop the writers first (api, mcp scaled to zero): the check assumes nobody writes. Each physical database is its own transaction, all judged before the first is touched.
+  - Exit codes and the last line: `0` done (or the dry run is acceptable), `1` failed (`DB_DUMP_CORRUPT`, `DB_RESTORE_FAILED`, `DB_RESTORE_VERIFY`), `2` refused (`DB_PASSPHRASE_MISSING`, `DB_PASSPHRASE_WEAK`,
+    `DB_PASSPHRASE_WRONG`, `DB_DUMP_FORMAT`, `DB_DUMP_MISSING`, `DB_RESTORE_NOT_EMPTY`, `DB_RESTORE_WRONG_TARGET`), `3` not armed (`DB_NOT_ARMED`). The last stdout line of every run, a refusal included, is
+    `starci-db-result {"verb":"db restore","ok":false,"code":"DB_RESTORE_NOT_EMPTY","exit":2}` (with `--json`, one JSON answer instead); the human message is on stderr. The verbs are `stack/`-free:
+    `db/size.mts`, `db/dump-encrypted.mts`, `db/restore.mts`, `db/dump-file.mts`, specs `src/db-dump-restore.spec.mts` (a real PostgreSQL).
 - Shared images and charts are public on ghcr.io; a project's own are private on registry.starci.org. The owner's rules, in his words:
   "image/chart chung lên ghcr, image/chart riêng từng dự án như nivo lên registry.starci.org", "nằm trong charts của starci-harness cả nhé
   cả pg, redis,...", and "dùng image họ lun nếu ok. và wrap image họ lại".
