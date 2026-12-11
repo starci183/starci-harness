@@ -65,7 +65,9 @@ export const traefikNodePort = (platform: K3sPlatform): string =>
         "spec:",
         "  valuesContent: |-",
         "    service: {type: NodePort}",
-        `    ports: {web: {nodePort: ${String(platform.ingressPort)}}}`,
+        // the host's edge terminates TLS and forwards through the VM network: Traefik keeps its X-Forwarded-Proto: https, or apps that
+        // force https (Rancher) redirect to themselves forever
+        `    ports: {web: {nodePort: ${String(platform.ingressPort)}, forwardedHeaders: {trustedIPs: ["10.0.0.0/8", "172.16.0.0/12", "192.168.122.0/24"]}}}`,
     ].join("\n")
 
 const k3sUserData = (platform: K3sPlatform): string =>
@@ -77,7 +79,7 @@ const k3sUserData = (platform: K3sPlatform): string =>
         "    content: |",
         ...traefikNodePort(platform).split("\n").map((line) => `      ${line}`),
         "runcmd:",
-        `  - curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=${platform.version ?? "v1.37.3+k3s1"} sh -s - --disable servicelb --write-kubeconfig-mode 0640`,
+        `  - curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=${platform.version ?? "v1.37.3+k3s1"} sh -s - --disable servicelb --write-kubeconfig-mode 0640${platform.ssh === undefined ? "" : ` --write-kubeconfig-group ${platform.ssh.user}`}`,
         ...(platform.ssh === undefined ? [] : [`  - install -d -o ${platform.ssh.user} /home/${platform.ssh.user}/.kube`, `  - install -o ${platform.ssh.user} -m 0600 /etc/rancher/k3s/k3s.yaml /home/${platform.ssh.user}/.kube/config`]),
         "",
     ].join("\n")
