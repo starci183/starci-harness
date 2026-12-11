@@ -4649,6 +4649,8 @@
         container-type: inline-size;
         inline-size: 100%;
         display: flex;
+        /* a narrow head's primary Button takes a line of its own (0.64.70); a wide head never wraps, its copy grows from 0 */
+        flex-wrap: wrap;
         min-width: 0;
         min-height: var(--grammar-touch-size);
         align-items: center;
@@ -4672,9 +4674,33 @@
     .starci-core-pane-header-secondary { display: inline-flex; flex: none; align-items: center; gap: var(--grammar-inline-gap); }
     .starci-core-pane-header-secondary[data-grammar-pane-header-secondary="menu"] { display: none; }
 
+    .starci-core-pane-header-primary { display: inline-flex; flex: none; align-items: center; gap: var(--grammar-inline-gap); }
+
     @container (max-width: 36rem) {
         .starci-core-pane-header-secondary[data-grammar-pane-header-secondary="buttons"] { display: none; }
         .starci-core-pane-header-secondary[data-grammar-pane-header-secondary="menu"] { display: inline-flex; }
+
+        /*
+         * A narrow head (0.64.70): the primary Button leaves the title row for a line of its own under it, start-aligned, so the title and the
+         * description keep the row between the back control, the mark and the icon buttons. The commands' span dissolves so the icon buttons
+         * ("...", the drawer opener, close) stay on the title row; a head whose `actions` hold icon buttons only keeps one row.
+         */
+        .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary [data-component="Button"]) { display: contents; }
+
+        .starci-core-pane-header-primary:has([data-component="Button"]) {
+            flex-basis: 100%;
+            order: 1;
+        }
+
+        /* the title and the description are one line each, ended in an ellipsis */
+        .starci-core-pane-header-copy { overflow-wrap: normal; }
+
+        .starci-core-pane-header-copy > [data-component="Text"] {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
     }
 
     /* The head opener of a drawer pane (`drawerOpener`): shown only where the pane's area is not arranged. */
@@ -4687,7 +4713,7 @@
     .starci-core-pane-header-copy {
         display: flex;
         min-width: 0;
-        flex: 1 1 auto;
+        flex: 1 1 0%;
         flex-direction: column;
         gap: 0;
         /* the description wraps inside the head (0.64.66): a long run (an address, host:port) breaks rather than pass the head's edge, and the head grows with its lines */

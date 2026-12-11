@@ -34,7 +34,11 @@ export type PaneHeaderProps = NoChildren & {
     readonly mark?: ReactNode
     /** Settled facts beside the title: one `Badge` or `StatusDot`. */
     readonly status?: ReactNode
-    /** The pane's commands at the trailing end, never shrunk: icon buttons and at most one `Button` (the primary one). Further text commands are `secondary`, never a second `Button` here. */
+    /**
+     * The pane's commands at the trailing end, never shrunk: icon buttons and at most one `Button` (the primary one). Further text commands are `secondary`,
+     * never a second `Button` here. Where the head is narrower than 36rem (its own width) and `actions` holds that `Button`, it drops to a line of its own
+     * under the title row, start-aligned (0.64.70), so the title and the description keep the whole row; icon buttons stay on the title row.
+     */
     readonly actions?: ReactNode
     /**
      * The secondary text commands (0.64.66), before `actions`. A head is one primary action; the rest never queue up as Buttons that overflow a phone.
@@ -122,7 +126,9 @@ export const PaneHeader = ({ title, headingLevel = 2, description, mark, status,
             {actions === undefined && secondaryControls === null && openerButton === null && close === undefined ? null : (
                 <span className="starci-core-pane-header-actions" data-contract="GAP-2" aria-hidden={isLoading || undefined}>
                     {secondaryControls === null ? null : isLoading ? <SkeletonPlaceholder shape="block">{secondaryControls}</SkeletonPlaceholder> : secondaryControls}
-                    {actions === undefined ? null : isLoading ? <SkeletonPlaceholder shape="block">{actions}</SkeletonPlaceholder> : actions}
+                    {actions === undefined ? null : (
+                        <span className="starci-core-pane-header-primary">{isLoading ? <SkeletonPlaceholder shape="block">{actions}</SkeletonPlaceholder> : actions}</span>
+                    )}
                     {isLoading ? null : openerButton}
                     {close === undefined || isLoading ? null : <IconButton variant="border" label={close.label} onPress={close.onPress} />}
                 </span>

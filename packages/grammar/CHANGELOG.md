@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.70 - 2026-12-11
+
+- Fixed (lane h-pane-header-narrow, NIVO launch's VPS detail head at 375; stories `Navigation & Data/Pane header` `NarrowPrimaryPhone375`, `NarrowPrimaryPhone320`, `DescriptionWrapsPhone`): a narrow `PaneHeader` (below 36rem of its own width) no longer squeezes its title and description into a narrow column between the back control, the mark, the "..." menu and a long primary `Button`. The primary `Button` of `actions` drops to a line of its own under the title row, start-aligned; the back control, the mark, the copy and the icon buttons ("...", the drawer opener, close) keep the first row; a head whose `actions` hold icon buttons only stays one row. The title and the description are one line each there, ended in an ellipsis (a wider head still lets the description wrap, 0.64.66). The `actions` content is wrapped in `.starci-core-pane-header-primary`; the head row may wrap (its copy grows from 0, so a wide head never does).
+- No codemod needed. Apps: nothing to change; a narrow detail head takes the new layout on the pin of this version.
+
 ## 0.64.69 - 2026-12-11
 
 - Changed (lane h-grammar-radius, owner decision 2026-12-11; story `Foundations/Radius`): the corner system is six roles and one knob. An app

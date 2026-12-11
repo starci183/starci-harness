@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as G from "../common/index.js"
-import { EllipsisGlyph, Matrix, State, noop } from "./fixtures.js"
+import { EllipsisGlyph, Matrix, SettingsGlyph, State, noop } from "./fixtures.js"
 
 /*
  * The head of a pane (contexts/ui/components/pane-grid.md): the heads of a grid row share one height, the back control
@@ -131,7 +131,13 @@ export const GroupRoomHead: Story = {
 }
 
 const PHONES = {
+    phone320: { name: "Phone 320 x 640", styles: { width: "320px", height: "640px" }, type: "mobile" },
     phone375: { name: "Phone 375 x 812", styles: { width: "375px", height: "812px" }, type: "mobile" },
+} as const
+
+const atPhone320 = {
+    parameters: { viewport: { options: PHONES }, grammar: { bleed: true } },
+    globals: { viewport: { value: "phone320", isRotated: false } },
 } as const
 
 const atPhone375 = {
@@ -142,12 +148,12 @@ const atPhone375 = {
 const detailDescription = "Khách Tấn Dũng, root, 203.113.152.10:22 (cổng quản trị qua máy chủ trung gian)"
 
 /**
- * THE DESCRIPTION WRAPS INSIDE THE HEAD (0.64.66). In a workspace page the heads of a grid row share one height and the grid draws ONE divider under
- * the row. A description that wraps at 375 used to run over that line; the row now grows to the tallest head, so the line stays under the text and the
- * heads of the row stay level (the list head beside it takes the same height).
+ * ONE LINE EACH ON A PHONE (0.64.70). In a workspace page the heads of a grid row share one height and the grid draws ONE divider under the row. Below
+ * 36rem of the head's own width the title and the description are one line each, ended in an ellipsis, so a long description (an address, host:port)
+ * never stacks into a narrow column; a wider head still lets the description wrap, and the row grows to the tallest head (0.64.66).
  */
 export const DescriptionWrapsPhone: Story = {
-    name: "Description wraps inside the head (375)",
+    name: "Description on one line in a phone head (375)",
     ...atPhone375,
     render: () => (
         <G.Page chrome="panes" layout="workspace" header={{ title: "Máy chủ" }}>
@@ -218,4 +224,48 @@ export const SecondaryActionsPhone: Story = {
             </G.PaneGrid>
         </G.Page>
     ),
+}
+
+/** The detail head of a phone: back, mark, a long title and description, the "..." menu and one long primary Button. */
+const narrowPrimaryHead = (
+    <G.Page chrome="panes" layout="workspace" header={{ title: "VPS của khách" }}>
+        <G.PaneGrid label="VPS của khách" areas={{ base: ["detail"], medium: ["list detail"] }} columns={{ base: ["fill"], medium: ["standard", "fill"] }}>
+            <G.Pane area="list" content="full" label="Danh sách">
+                <G.PaneSection align="center"><G.PaneHeader title="Danh sách VPS" description="3 VPS" /></G.PaneSection>
+                <G.PaneSection><G.Text tone="muted">Danh sách.</G.Text></G.PaneSection>
+            </G.Pane>
+            <G.Pane area="detail" content="full" label="Chi tiết">
+                <G.PaneSection align="center">
+                    <G.PaneHeader
+                        title="Máy chính của cửa hàng trung tâm"
+                        headingLevel={1}
+                        description="Công ty Tấn Dũng, root@203.0.113.10:22"
+                        mark={<G.IconTile source={SettingsGlyph} tone="neutral" />}
+                        back={{ label: "Về danh sách", onPress: noop }}
+                        secondary={secondary}
+                        actions={<G.Button variant="primary" onPress={noop}>Cập nhật lên 1.4.0</G.Button>}
+                    />
+                </G.PaneSection>
+                <G.PaneSection><G.Text tone="muted">Nội dung của máy.</G.Text></G.PaneSection>
+            </G.Pane>
+        </G.PaneGrid>
+    </G.Page>
+)
+
+/**
+ * THE PRIMARY ACTION DROPS BELOW THE TITLE ROW (0.64.70). Below 36rem of the head's own width the one primary `Button` of `actions` takes a line of its
+ * own under the title row, start-aligned; the back control, the mark, the title with its description and the "..." menu keep the first row, and the
+ * title and the description are one line each, ended in an ellipsis. Before, the title and the description were squeezed into a narrow column between
+ * the back control, the mark, the menu and a long Button.
+ */
+export const NarrowPrimaryPhone375: Story = {
+    name: "Narrow head: primary below the title row (375)",
+    ...atPhone375,
+    render: () => narrowPrimaryHead,
+}
+
+export const NarrowPrimaryPhone320: Story = {
+    name: "Narrow head: primary below the title row (320)",
+    ...atPhone320,
+    render: () => narrowPrimaryHead,
 }
