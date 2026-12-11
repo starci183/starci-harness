@@ -39,7 +39,7 @@ import path from "node:path"
 import type TestRunner from "jest-runner"
 import type { Test, TestEvents, TestWatcher, UnsubscribeFn } from "jest-runner"
 import type { TestResult } from "@jest/test-result"
-import { CACHED_KINDS, CACHE_ENV, REPORT_ENV, SpecCache, isExclusive, SpecInputs, reportLine, summary, type Plan, type ReportLine } from "./world-cache"
+import { CACHED_KINDS, CACHE_ENV, REPORT_ENV, SpecCache, isExclusive, planSpecs, SpecInputs, reportLine, summary, type Plan, type ReportLine } from "./world-cache"
 
 /** The state-file protocol of `@starci/test-world` this runner speaks (test-world 1.1 and later). */
 const WORLD_STATE_VERSION = 2
@@ -206,9 +206,11 @@ class WorldRunner extends StockRunner {
     const cache = this.#cacheOf()
     const lines: ReportLine[] = []
     const queue: Item[] = []
+    // the keys of the files this invocation runs (jest filtered `tests` already), planned together so a long plan announces itself
+    const plans = planSpecs(cache, tests.map((test) => ({ path: test.path, kind: kindOf(test) })), (line) => process.stderr.write(`${line}\n`))
     for (const test of tests) {
       const kind = kindOf(test)
-      const plan = CACHED_KINDS.includes(kind) && cache.available ? cache.plan(test.path, kind) : undefined
+      const plan = plans.get(test.path)
       if (plan !== undefined && !plan.run) {
         const line: ReportLine = { spec: cache.relative(test.path), kind, outcome: "cached", ms: plan.record.ms, why: "inputs unchanged since the last green run" }
         lines.push(line)
