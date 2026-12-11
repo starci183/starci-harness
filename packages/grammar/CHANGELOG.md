@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.74 - 2026-12-11
+
+- Fixed (owner 2026-12-11, NIVO launch 1280 shot; stories `Surfaces/Section figures`): a ONE-ROW figures strip (4 figures from 40rem, 5 from 52rem) drew a horizontal top hairline over figures 2 to 4, so "Chờ cài" and its neighbours looked boxed. The one-column rule (a top line on every figure after the first) was never reset in the one-row container blocks; the 3 + 2 layout of five figures kept it on figures 2 and 3 as well. Now every layout sets the top line exactly on the figures that start a new row and resets it everywhere else: a one-row strip draws its vertical lines only and no horizontal one, a 2 x 2 stays a plus sign, 3 + 2 and 2 + 2 + 1 draw the row line across the strip's full width with the empty cell drawing nothing else. The `::after` that carries the row line over an empty cell is off (`content: none`) except in the layouts that have an empty cell.
+- No codemod needed. Apps: nothing to change.
+
 ## 0.64.73 - 2026-12-11
 
 - Fixed (0.64.72): the figures strip stayed one column at every width. A container query cannot style its own container, so the strip's grid answered no width; the grid now stands inside its own container box (`.starci-core-figure-strip`), and the columns, the inner hairlines and the shared value line apply as 0.64.72 says. No API change.

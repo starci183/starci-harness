@@ -2148,6 +2148,7 @@
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(3n+1) { padding-inline-start: 0; }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(3n) { padding-inline-end: 0; }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:not(:nth-child(3n+1)) { --starci-core-figure-line-start: inset 1px 0 0 0 var(--border); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(-n+3) { --starci-core-figure-line-top: 0 0 transparent; }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(n+4) { --starci-core-figure-line-top: inset 0 1px 0 0 var(--border); }
     }
 
@@ -2157,6 +2158,8 @@
         .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:first-child { padding-inline-start: 0; }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:last-child { padding-inline-end: 0; }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:not(:first-child) { --starci-core-figure-line-start: inset 1px 0 0 0 var(--border); }
+        /* One row: three vertical lines at most and no horizontal one; the one-column rule above must not reach here. */
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(n+1) { --starci-core-figure-line-top: 0 0 transparent; }
     }
 
     @container starci-core-description-strip (min-width: 52rem) {
@@ -2165,11 +2168,12 @@
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:first-child { padding-inline-start: 0; }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:last-child { padding-inline-end: 0; }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:not(:first-child) { --starci-core-figure-line-start: inset 1px 0 0 0 var(--border); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(n+1) { --starci-core-figure-line-top: 0 0 transparent; }
     }
 
-    /* A short last row is never stretched (its figures keep their columns and the vertical lines stay straight), but the line above it runs the strip's whole width: the last figure draws it on over the empty cell. */
+    /* A short last row is never stretched (its figures keep their columns and the vertical lines stay straight), but the line above it runs the strip's whole width: the last figure draws it on over the empty cell. Only the layouts below that have an empty cell turn it on (`content`); a one-row strip and a full 2 x 2 draw nothing here. */
     .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair:last-child:not(:nth-child(1))::after {
-        content: "";
+        content: none;
         position: absolute;
         inset-block-start: 0;
         inset-inline-start: 100%;
@@ -2179,15 +2183,15 @@
     }
 
     @container starci-core-description-strip (min-width: 18rem) and (max-width: 39.999rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:last-child:nth-child(odd)::after { inline-size: 100%; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:last-child:nth-child(odd)::after { content: ""; inline-size: 100%; }
     }
 
     @container starci-core-description-strip (min-width: 18rem) and (max-width: 29.999rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:last-child::after { inline-size: 100%; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:last-child::after { content: ""; inline-size: 100%; }
     }
 
     @container starci-core-description-strip (min-width: 30rem) and (max-width: 51.999rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:last-child::after { inline-size: 100%; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:last-child::after { content: ""; inline-size: 100%; }
     }
 
     .starci-core-description-stat-term {
