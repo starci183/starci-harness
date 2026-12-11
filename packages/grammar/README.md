@@ -632,6 +632,7 @@ its meta line starts with a decorative triangle in the success or danger colour 
 hidden words. `trendChart` takes a drawn `Sparkline` of `@starci/grammar/core/ext/recharts` under the value and meta (core never imports an ext).
 A `Figure` may carry `delta` (`FigureDelta`, `{ text, tone }`, 0.64.71): its change against the last period in signed words ("+12%", "−4%")
 drawn as a soft `Badge` chip right after the value; `tone` is `success`, `danger` or `neutral`, stated, never read from the sign.
+A `Figure` may carry `flag` (`FigureFlag`, `{ text, tone }`, 0.64.72): a soft `Badge` chip on the foot line under the value, in the app's words ("Cần cập nhật"); `tone` is `warning`, `danger`, `info` or `success`. It replaces the tone dot and the `tone` prop (removed). The figures of a strip touch and are parted by inner 1px `--border` hairlines (a plus sign on a 2 x 2); the figures of a row share their rows (subgrid), so values stand on one line.
 
 A pressable `ListRow` (`onPress` or `href`), in `Section kind="list"`, ends in a muted chevron
 (`chevron-end` glyph, mirrored in RTL); a row with its own `action`, `menu` or `control`, or none of these, draws none.

@@ -41,9 +41,9 @@ const PINS: readonly { readonly selector: string; readonly holds: readonly strin
     { selector: ".starci-core-data-table .table__column", holds: ["border-block-end: var(--grammar-seam-width) solid var(--border)"] },
     { selector: ".starci-core-data-table .table__row .table__cell", holds: ["border-block-end: var(--grammar-seam-width) solid var(--separator)"] },
     { selector: '.starci-core-data-table-row[data-grammar-selected="true"]', holds: ["background: var(--accent-soft)"] },
-    /* THE FLAT FIGURES (0.64.71, owner 2026-12-11 "A đi"): no tile, no ground, no border, no shadow; whitespace parts the figures. */
-    { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"]', holds: ["column-gap: var(--starci-core-figure-column-gap)", "row-gap: var(--grammar-inset-card)", "border: 0", "background: transparent"] },
-    { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair', holds: ["padding: 0", "border: 0", "background: transparent", "box-shadow: none"] },
+    /* THE FLAT FIGURES (0.64.72, owner 2026-12-11): no tile, no ground, no outer border; the figures touch and draw inner hairlines only. */
+    { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"]', holds: ["gap: 0", "border: 0", "background: transparent"] },
+    { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair', holds: ["border: 0", "background: transparent"] },
     { selector: ".starci-core-section-caption", holds: ["font-size: var(--grammar-text-xs)"] },
     { selector: ".starci-core-section-count[data-grammar-section-count]", holds: ["font-size: var(--grammar-text-xs)", "border-radius: var(--grammar-radius-pill)"] },
     { selector: ".starci-core-data-table-footer", holds: ["font-size: var(--grammar-text-xs)"] },
