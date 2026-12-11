@@ -682,7 +682,7 @@ export class FakeOidcIssuer {
 
     async #password(params: Readonly<Record<string, string>>): Promise<HandledResponse> {
         const held = this.#lookup(params.username ?? "")
-        if (held === undefined || held.password === undefined || params.password === undefined || held.password !== params.password) return { status: 401, body: { error: "invalid_grant", error_description: "Invalid user credentials" } }
+        if (held?.password === undefined || params.password === undefined || held.password !== params.password) return { status: 401, body: { error: "invalid_grant", error_description: "Invalid user credentials" } }
         if (held.user.enabled === false) return { status: 400, body: { error: "invalid_grant", error_description: "Account disabled" } }
         if (held.requiredActions.length > 0) return { status: 400, body: { error: "invalid_grant", error_description: "Account is not fully set up" } }
         return { status: 200, body: await this.#grant(this.#claimsOf(held.user), undefined) }

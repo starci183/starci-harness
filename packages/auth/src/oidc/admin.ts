@@ -89,7 +89,7 @@ const textsOf = (value: unknown): string[] | undefined => (Array.isArray(value) 
 /** The attributes of an answer: the names that hold a list of text. */
 const attributesOf = (raw: Readonly<Record<string, unknown>>): OidcUserAttributes =>
     Object.fromEntries(
-        Object.entries(raw).flatMap(([name, value]): Array<[string, string[]]> => {
+        Object.entries(raw).flatMap(([name, value]): [string, string[]][] => {
             const texts = textsOf(value)
             return texts === undefined ? [] : [[name, texts]]
         }),
@@ -254,12 +254,10 @@ export class OidcAdminClient {
      */
     async setAttributes(subject: string, changes: OidcAttributeChanges): Promise<void> {
         await this.#update(subject, (current) => {
-            const attributes: Record<string, unknown> = isRecord(current.attributes) ? { ...current.attributes } : {}
-            for (const [name, value] of Object.entries(changes)) {
-                if (value === null) delete attributes[name]
-                else attributes[name] = typeof value === "string" ? [value] : [...value]
-            }
-            return { ...current, attributes }
+            const held: Record<string, unknown> = isRecord(current.attributes) ? current.attributes : {}
+            const kept = Object.entries(held).filter(([name]) => changes[name] !== null)
+            const set = Object.entries(changes).flatMap(([name, value]): [string, string[]][] => (value === null ? [] : [[name, typeof value === "string" ? [value] : [...value]]]))
+            return { ...current, attributes: Object.fromEntries([...kept, ...set]) }
         })
     }
 

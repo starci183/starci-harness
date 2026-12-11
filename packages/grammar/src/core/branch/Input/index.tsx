@@ -3,7 +3,7 @@
 import { withRegionLoading } from "../../regionScope.js"
 import { FieldDescription, FieldSkeletonScope, type FieldSizeProps } from "../../leaf/Field/index.js"
 import { TablerCircleCheck, TablerCopy, TablerEye, TablerEyeOff } from "../../leaf/Icon/tabler.js"
-import { useEffect, useState, type ClipboardEvent, type ComponentProps, type ComponentType, type ReactNode } from "react"
+import { useEffect, useState, type ClipboardEvent, type ComponentType, type ReactNode } from "react"
 import {
     ErrorMessage as HeroErrorMessage,
     Input as HeroInput,
@@ -40,7 +40,7 @@ export type InputProps = NoChildren & FieldSizeProps & {
      * (`kind="text"`), `autoComplete="current-password"` on the password (the `password` kind already says it), `new-password` on a new one
      * (`newPassword`), `one-time-code` on a code. Absent, the `kind`'s own hint stands. The `kind` still decides the `type` and the `inputMode`.
      */
-    readonly autoComplete?: ComponentProps<"input">["autoComplete"]
+    readonly autoComplete?: string
     readonly placeholder?: string
     readonly defaultValue?: string
     readonly value?: string
