@@ -2,7 +2,8 @@
 import path from 'node:path';
 import { nameText } from '../../lib/ts-ast.mjs';
 import { unwrapCatalogExpression as unwrap } from '../../lib/ts-analysis.mjs';
-import { FLOW_STEP_BUDGET, callableValue, distinct, flowMemo, flowMemoOn, flowOverflow, noteFlowCycle, propertyInitializers, symbolAt, valuesOf } from './unused-symbol-flow.mjs';
+import { FLOW_STEP_BUDGET, callableValue, distinct, flowMemo, flowMemoOn, flowOverflow, propertyInitializers, symbolAt, valuesOf } from './unused-symbol-flow.mjs';
+import { hitOnPath, onPath } from './unused-symbol-path.mjs';
 import type { Parsed, Ts } from './rule-types.mjs';
 
 const JSON_CATALOG = /(?:^|\/)(?:messages|locales)\/[^/]+\.json$|\.catalog\.json$/u;
@@ -58,14 +59,14 @@ function templateStrings(state: Parsed, node: Parsed, seen: Parsed) {
 
 /**
  * Follow finite literals only; a broad string or an unbounded dynamic expression gives no evidence. Memoized per node and mode like
- * `valuesOf`: choices are kept only when no cycle check hit while they were computed, so they are the same under every path. Their
+ * `valuesOf`: choices are kept only when no cycle check inside them hit the node or an ancestor, so they are the same under every path. Their
  * one other input is the depth left before STATIC_DEPTH_LIMIT: uncut choices record the depth they need, cut ones the depth they had.
  */
 export function staticStrings(state: Parsed, expression: Parsed, visited = new Set(), strict = false): Parsed {
   const node = unwrap(state.ts, expression);
   if (!node) return [];
   if (visited.has(node)) {
-    noteFlowCycle(state);
+    hitOnPath(state, node);
     return [];
   }
   if (visited.size >= STATIC_DEPTH_LIMIT) {
@@ -89,19 +90,19 @@ export function staticStrings(state: Parsed, expression: Parsed, visited = new S
   if (flow.stringDepth === 0) flow.stringSteps = 0;
   // Past the step budget the choices are unknown, which can only hide a read: the rule withholds its catalog-key verdicts.
   if (++flow.stringSteps > FLOW_STEP_BUDGET) {
-    flowOverflow(state);
+    flowOverflow(state, node, `${FLOW_STEP_BUDGET} string steps`);
     return [];
   }
-  const cycles = state.flowCycles ?? 0;
   const cuts = state.stringDepthCuts ?? 0;
   const outerNeed = state.stringNeed ?? 0;
   state.stringNeed = 0;
   flow.stringDepth++;
-  let strings: string[];
-  try { strings = distinct(nodeStrings(state, node, visited, strict)); } finally { flow.stringDepth--; }
+  let frame: { value: string[]; stable: boolean };
+  try { frame = onPath(state, node, () => distinct(nodeStrings(state, node, visited, strict))); } finally { flow.stringDepth--; }
+  const strings = frame.value;
   const need = 1 + state.stringNeed;
   state.stringNeed = Math.max(outerNeed, need);
-  if ((state.flowCycles ?? 0) !== cycles) return strings;
+  if (!frame.stable) return strings;
   if ((state.stringDepthCuts ?? 0) === cuts) memo.whole.set(node, { strings, need });
   else {
     if (!memo.cut.has(node)) memo.cut.set(node, new Map());

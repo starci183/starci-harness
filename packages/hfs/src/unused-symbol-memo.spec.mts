@@ -11,8 +11,11 @@ import { unusedSymbolFindings } from '../runtime/scripts/hfs/rules/unused-symbol
 import { FLOW_DEPTH_LIMIT, useFlowMemo } from '../runtime/scripts/hfs/rules/unused-symbol-flow.mjs';
 import { rulePulse, withRulePulse } from '../runtime/scripts/hfs/rule-memo.mjs';
 
+let lastRoot = '';
+
 function findings(t: TestContext, sources: Record<string, string>, catalog: unknown): string[] {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-flow-memo-'));
+  lastRoot = repoRoot;
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
   const contents = { ...sources, 'fe/src/messages/en.json': JSON.stringify(catalog) };
   for (const [file, text] of Object.entries(contents)) {
@@ -70,7 +73,44 @@ test('recursive and mutually recursive wrappers give the same verdicts with and 
   assert.ok(memoized.includes('rec.unused'));
 });
 
-test('a chain deeper than the depth cap withholds catalog-key verdicts instead of reporting a key it could not follow', t => {
+/**
+ * NIVO's shape (be delivery-excerpt.policy.ts): a reader that calls itself on a member it picked by key, over a shared `jsonOf`
+ * whose parameter takes the arguments of every call site, under layers that hand the data on twice. The cycle sits under every
+ * layer; a memo that refused every frame open at a cycle hit walked it once per path and passed its step cap.
+ */
+const excerptChain = (layers: number) => [
+  'const KEYS = ["text", "message", "body"] as const;',
+  'export const jsonOf = (data: unknown): unknown => typeof data === "string" ? JSON.parse(data) : data;',
+  'const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;',
+  'export const excerptOf = (data: unknown, depth = 0): string | null => {',
+  '  const value = jsonOf(data);',
+  '  if (typeof value === "string") return value;',
+  '  if (!isObject(value)) return null;',
+  '  for (const key of KEYS) {',
+  '    const member = value[key];',
+  '    if (typeof member === "string") return member;',
+  '    if (depth === 0 && isObject(member)) { const inner = excerptOf(member, depth + 1); if (inner !== null) return inner; }',
+  '  }',
+  '  return null;',
+  '};',
+  'const t = useTranslations("ns");',
+  'export const w0 = (d: unknown) => t(excerptOf(d) ?? "fallback");',
+  ...Array.from({ length: layers - 1 }, (_, index) => `export const w${index + 1} = (d: unknown) => [w${index}(jsonOf(d)), w${index}(excerptOf(d) ?? d)];`),
+  `w${layers - 1}("read");`,
+].join('\n');
+const excerptCatalog = { ns: { read: 'Read', fallback: 'Fallback', text: 'Text', unused: 'Unused' } };
+
+test('a self-recursive reader over a widely shared helper memoizes outside its cycle: same verdicts as every path, no cap', t => {
+  const memoized = findings(t, { 'fe/src/excerpt.ts': excerptChain(4) }, excerptCatalog);
+  useFlowMemo(false);
+  try { assert.deepEqual(findings(t, { 'fe/src/excerpt.ts': excerptChain(4) }, excerptCatalog), memoized); } finally { useFlowMemo(true); }
+  const start = performance.now();
+  assert.deepEqual(findings(t, { 'fe/src/excerpt.ts': excerptChain(30) }, excerptCatalog), memoized);
+  assert.ok(performance.now() - start < 20_000, `took ${String(Math.round(performance.now() - start))} ms`);
+  assert.deepEqual(memoized, ['ns.text', 'ns.unused']);
+});
+
+test('a chain deeper than the depth cap withholds catalog-key verdicts with a warning instead of reporting a key it could not follow', t => {
   const layers = FLOW_DEPTH_LIMIT + 50;
   const source = [
     'export const l0 = (t: (key: string) => string, k: string) => t(k);',
@@ -79,8 +119,13 @@ test('a chain deeper than the depth cap withholds catalog-key verdicts instead o
     `l${layers - 1}(tr, "used");`,
     'export enum Dead { A = "a" }',
   ].join('\n');
-  // The enum is judged without value flow and stays reported; no catalog key is, neither the read one nor the dead one.
-  assert.deepEqual(findings(t, { 'fe/src/deep.ts': source }, { ns: { used: 'Used', unused: 'Unused' } }), ['Dead.A']);
+  // The enum is judged without value flow and stays reported; no catalog key is, neither the read one nor the dead one, and a
+  // warning names the cap and where it cut the walk.
+  assert.deepEqual(findings(t, { 'fe/src/deep.ts': source }, { ns: { used: 'Used', unused: 'Unused' } }), ['Dead.A', `depth ${String(FLOW_DEPTH_LIMIT)}`]);
+  const warning = unusedSymbolFindings({ repoRoot: lastRoot, files: ['fe/src/deep.ts', 'fe/src/messages/en.json'], repo: {}, ts }).find(item => item.kind === 'value flow cap');
+  assert.equal(warning?.level, 'warning');
+  assert.equal(warning?.path, 'fe/src/deep.ts');
+  assert.match(String(warning?.message), /passed its cap \(depth 256\), so this side's catalog keys are not judged/u);
 });
 
 test('the analysis pulses the structure step while it works, at most once a second, and never with no pulse installed', t => {

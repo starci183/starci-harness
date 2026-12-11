@@ -351,9 +351,14 @@ function computeUnusedSymbols({ repoRoot, files, repo = {}, isRoot = false, inSc
   for (const candidate of state.candidates) if (candidate.kind === 'error code' && state.reads.has(candidate.value)) candidate.used = true;
   const liveCodes = new Set(state.candidates.filter(candidate => candidate.kind === 'error code' && candidate.used).map(candidate => candidate.value));
   const findings = new Map();
-  // A value flow past its caps left some expression an unknown leaf, which can only hide a catalog read: withhold those verdicts.
-  const flowUnknown = (state as Parsed).flowOverflow === true;
-  if (flowUnknown) process.stderr.write(`hfs: ${HFS_UNUSED_SYMBOL} value flow in ${repoRoot} passed its caps; catalog-key verdicts withheld for this side.\n`);
+  // A value flow past its caps left some expression an unknown leaf, which can only hide a catalog read: withhold those verdicts
+  // and say so as a warning where the walk was cut, never silently.
+  const capped = (state as Parsed).flowOverflow;
+  const flowUnknown = Boolean(capped);
+  if (capped) {
+    const file = slash(path.relative(repoRoot, capped.file));
+    findings.set(`${file}:value flow`, found(HFS_UNUSED_SYMBOL, file, `${file}:${capped.line} \`${capped.text}\`: the unused-symbol value flow passed its cap (${capped.cap}), so this side's catalog keys are not judged; simplify the cycle or fan-in through this expression, or report it to the harness.`, { level: 'warning', line: capped.line, column: 1, kind: 'value flow cap', name: capped.cap }));
+  }
   for (const candidate of state.candidates) {
     if (flowUnknown && candidate.kind === 'catalog key') continue;
     if (candidate.used || candidate.kind === 'catalog key' && catalogRead(state, candidate, liveCodes) || !inScope(candidate.path)) continue;

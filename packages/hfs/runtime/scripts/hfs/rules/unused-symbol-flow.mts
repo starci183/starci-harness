@@ -4,6 +4,7 @@ import { nameText as nameOf } from '../../lib/ts-ast.mjs';
 import { unwrapCatalogExpression as unwrap } from '../../lib/ts-analysis.mjs';
 import { assignmentTarget, excludesNull, ownerProperty, propertiesOf, propertyValues, writesTarget } from './unused-symbol-properties.mjs';
 import { rulePulse } from '../rule-memo.mjs';
+import { hitOnPath, onPath, taintPath } from './unused-symbol-path.mjs';
 import type { Parsed, Ts } from './rule-types.mjs';
 
 const ARRAY_CALLBACK = /^(?:map|flatMap|forEach|filter|find|some|every)$/u;
@@ -237,9 +238,9 @@ function typedPropertyValues(state: Parsed, node: Parsed, seen: Parsed) {
 const isNullish = (ts: Ts, node: Parsed) => node.kind === ts.SyntaxKind.NullKeyword || ts.isIdentifier(node) && node.text === 'undefined';
 
 /**
- * Caps on one resolution. A deep wrapper chain or a call graph that fans out stays linear under the memo below, but a large
- * recursive cycle is never memoized (its leaves depend on the path), so these bound it. Past any cap the node is its own unknown
- * leaf and `state.flowOverflow` is set: an unknown leaf can only hide a read, so R280 withholds its catalog-key verdicts.
+ * Caps on one resolution, a backstop for pathological code: under the memo below every node outside a cycle is resolved once,
+ * and only the frames inside a cycle back to their own path are walked again. Past any cap the node is its own unknown leaf and
+ * `state.flowOverflow` names it: an unknown leaf can only hide a read, so R280 withholds the side's catalog-key verdicts and says so.
  */
 export const FLOW_DEPTH_LIMIT = 256;
 export const FLOW_LEAF_LIMIT = 4096;
@@ -274,18 +275,16 @@ export function flowMemo(state: Parsed): FlowMemo {
 }
 
 /**
- * A branch-local cycle check that found its node on the current path. A result computed under such a hit depends on the path
- * (the node met again is a leaf here and expanded elsewhere), so no frame open at that moment is memoized.
+ * A cap cut the walk short at `node`: the leaf it leaves is unknown and no open frame is memoized. The first cut is kept, so the
+ * rule can name where and which cap (unused-symbol.mts reports it as a warning).
  */
-export const noteFlowCycle = (state: Parsed) => { state.flowCycles = (state.flowCycles ?? 0) + 1; };
-
-export const flowOverflow = (state: Parsed) => {
-  state.flowOverflow = true;
-  noteFlowCycle(state);
+export const flowOverflow = (state: Parsed, node: Parsed, cap: string) => {
+  state.flowOverflow ??= { cap, file: node.getSourceFile().fileName, line: node.getSourceFile().getLineAndCharacterOfPosition(node.getStart()).line + 1, text: node.getText().replaceAll(/\s+/gu, ' ').slice(0, 80) };
+  taintPath(state);
 };
 
-const overflow = (state: Parsed, node: Parsed) => {
-  flowOverflow(state);
+const overflow = (state: Parsed, node: Parsed, cap: string) => {
+  flowOverflow(state, node, cap);
   return [node];
 };
 
@@ -293,14 +292,15 @@ export const distinct = <T,>(values: T[]): T[] => values.length < 2 ? values : [
 
 /**
  * Leaf expressions `expression` may evaluate to. A translator variable and any unresolvable expression is its own leaf.
- * Memoized per node within a state: a result is kept only when no cycle check hit during its computation, so a kept result is the
- * same under every path and the verdicts match the unmemoized walk, while a node reached by many paths is resolved once.
+ * Memoized per node within a state: a result is kept only when no cycle check inside it hit the node itself or an ancestor
+ * (unused-symbol-path.mts), so a kept result is the same under every path and the verdicts match the unmemoized walk, while a node
+ * reached by many paths is resolved once.
  */
 export function valuesOf(state: Parsed, expression: Parsed, visited = new Set()): Parsed {
   const node = unwrap(state.ts, expression);
   if (!node) return [];
   if (visited.has(node)) {
-    noteFlowCycle(state);
+    hitOnPath(state, node);
     return [node];
   }
   if (!memoOn) return resolveNode(state, node, new Set([...visited, node]));
@@ -308,15 +308,15 @@ export function valuesOf(state: Parsed, expression: Parsed, visited = new Set())
   const known = memo.results.get(node);
   if (known) return known;
   if (memo.depth === 0) memo.steps = 0;
-  if (memo.depth >= FLOW_DEPTH_LIMIT || ++memo.steps > FLOW_STEP_BUDGET) return overflow(state, node);
+  if (memo.depth >= FLOW_DEPTH_LIMIT) return overflow(state, node, `depth ${FLOW_DEPTH_LIMIT}`);
+  if (++memo.steps > FLOW_STEP_BUDGET) return overflow(state, node, `${FLOW_STEP_BUDGET} steps`);
   if ((memo.steps & 1023) === 0) rulePulse();
-  const cycles = state.flowCycles ?? 0;
   memo.depth++;
-  let values: Parsed[];
-  try { values = distinct(resolveNode(state, node, new Set([...visited, node]))); } finally { memo.depth--; }
-  if (values.length > FLOW_LEAF_LIMIT) return overflow(state, node);
-  if ((state.flowCycles ?? 0) === cycles) memo.results.set(node, values);
-  return values;
+  let frame: { value: Parsed[]; stable: boolean };
+  try { frame = onPath(state, node, () => distinct(resolveNode(state, node, new Set([...visited, node])))); } finally { memo.depth--; }
+  if (frame.value.length > FLOW_LEAF_LIMIT) return overflow(state, node, `${FLOW_LEAF_LIMIT} leaves`);
+  if (frame.stable) memo.results.set(node, frame.value);
+  return frame.value;
 }
 
 function resolveNode(state: Parsed, node: Parsed, seen: Parsed): Parsed {
