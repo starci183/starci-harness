@@ -16,6 +16,7 @@ import { declaredBasePort, declaredGalleryHosts } from '../runtime/scripts/hfs/g
 import { REMOTE_BUILDER, RUNNER_FALLBACK } from '../stack/remote-builder.mjs';
 import { DEFAULT_REGISTRY_HOST, imageChartsBlock, imagePrefix, imagesRegistryBlock, normalizeImageCharts, normalizeImagesRegistry, type ChartPublish, type ImagesRegistry } from '../runtime/scripts/hfs/stack-images-registry.mjs';
 import { declaredRunner, GITHUB_RUNNER, runsOn as runnerRunsOn, type CiRunner } from './ci-runner.mjs';
+import { isUnitId, levelOf, parseUnit, unitSlug, type StackUnit } from '../runtime/scripts/lib/stack-units.mjs';
 
 const NAME = /^[a-z][a-z0-9-]*$/u;
 const KEY = /^[A-Z][A-Z0-9_]*$/u;
@@ -97,17 +98,17 @@ function declaredPassEnv(declaration: Declaration): string[] {
   return [...new Set<string>(names)].sort(byCodeUnit);
 }
 
-/** Release builds select the sole image environment, or production when several environments deploy images. */
+/** Release builds select the sole image unit, or the first prod unit when several units deploy images (releaseEnvironment). */
 function imageEnvironments(declaration: Declaration): Record<string, string[]> {
   return Object.fromEntries(Object.entries(declaration?.environments ?? {})
-    .filter(([name, environment]) => NAME.test(name) && environmentImages(environment).length > 0)
+    .filter(([name, environment]) => isUnitId(name) && environmentImages(environment).length > 0)
     .map(([name, environment]) => [name, environmentImages(environment).map(publishedName)]));
 }
 
 /** The environments that carry a deploy block, in declared order, with the auto, approval, platforms and custody keys (defaults: manual, no reviewers, linux/amd64, environment). */
 function deployEnvironments(declaration: Declaration): DeployEnvironment[] {
   return Object.entries(record(declaration?.environments) ? declaration.environments : {})
-    .filter(([name, environment]) => NAME.test(name) && record((environment as Declaration)?.deploy))
+    .filter(([name, environment]) => isUnitId(name) && record((environment as Declaration)?.deploy))
     .map(([name, environment]) => {
       const deploy = (environment as Declaration).deploy;
       const platforms = Array.isArray(deploy.platforms) ? deploy.platforms.filter((value: unknown): value is string => typeof value === 'string' && PLATFORM.test(value)) : [];
@@ -217,10 +218,10 @@ export function dispatchGuardSteps(environments: readonly DeployEnvironment[]): 
     '    TAG: ${{ inputs.tag }}',
     '  run: |',
     '    allowed=""',
-    ...(guarded.length ? ['    case "$STACK_ENVIRONMENT" in', ...guarded.map(entry => `      ${entry.name}) allowed=" ${(entry.actors ?? []).join(' ')} " ;;`), '    esac'] : []),
+    ...(guarded.length ? ['    case "$STACK_UNIT" in', ...guarded.map(entry => `      ${entry.name}) allowed=" ${(entry.actors ?? []).join(' ')} " ;;`), '    esac'] : []),
     '    if [[ -n "$allowed" ]]; then',
-    '      [[ "$EVENT" == workflow_dispatch ]] || { echo "::error::$STACK_ENVIRONMENT deploys only by a manual run of this workflow (Actions > deploy k3s > Run workflow), never by $EVENT"; exit 1; }',
-    '      [[ "$allowed" == *" $ACTOR "* && "$allowed" == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::$STACK_ENVIRONMENT is deployed only by:$allowed- this run was started by $TRIGGERING_ACTOR"; exit 1; }',
+    '      [[ "$EVENT" == workflow_dispatch ]] || { echo "::error::$STACK_UNIT deploys only by a manual run of this workflow (Actions > deploy k3s > Run workflow), never by $EVENT"; exit 1; }',
+    '      [[ "$allowed" == *" $ACTOR "* && "$allowed" == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::$STACK_UNIT is deployed only by:$allowed- this run was started by $TRIGGERING_ACTOR"; exit 1; }',
     '    fi',
     '    if [[ "$EVENT" == workflow_dispatch ]]; then',
     '      [[ "$TAG" == v* && "$TAG" == "$GITHUB_REF_NAME" && "$GITHUB_REF" == refs/tags/* ]] || { echo "::error::run this workflow on the release tag it deploys: Use workflow from = tag $TAG (gh workflow run k3s-deploy.yml --ref <tag> -f tag=<tag> ...)"; exit 1; }',
@@ -354,7 +355,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { r
     `${id}:`,
     '  timeout-minutes: 30',
     `  runs-on: ${runsOn}`,
-    ...(sealed ? ['  if: ${{ inputs.release }}', ...(ciKey ? [] : [`  environment: ${environment}`])] : []),
+    ...(sealed ? ['  if: ${{ inputs.release }}', ...(ciKey ? [] : [`  environment: ${unitSlug(environment)}`])] : []),
     '  permissions:', '    contents: read', '    packages: write',
     '  strategy:', '    fail-fast: false', '    matrix:', '      include:',
     ...matrixEntries(plans).map(line => `        ${line}`),
@@ -586,24 +587,25 @@ function releaseTextVariables(auto: readonly DeployEnvironment[], charts: boolea
 function ciDeployVariables(stack: DeclaredStack, collected: boolean): Record<string, string> {
   const auto = autoDeployed(stack.environments ?? []);
   const jobs = auto.map((environment, index) => {
-    const before = index > 0 ? `deploy-${auto[index - 1]!.name}` : '';
+    const before = index > 0 ? `deploy-${unitSlug(auto[index - 1]!.name)}` : '';
     const previous = before ? `, ${before}` : '';
     // A skipped need skips its dependents through the whole chain, even past the verdict's always(): a gate switched off (lint, test, coverage
     // left out on purpose) silently cancelled the release deploy. So the deploy runs on its own status check and names every result it needs:
     // the verdict green (it judged the gates, the off ones included), the images pushed, the environment before it deployed.
     const results = ['verdict', ...(collected ? ['images'] : []), ...(before ? [before] : [])].map(job => ` && needs.${job}.result == 'success'`).join('');
     return lines([
-      `deploy-${environment.name}:`,
+      `deploy-${unitSlug(environment.name)}:`,
       `  needs: [plan, verdict${collected ? ', images' : ''}${previous}]`,
       `  if: \${{ !cancelled() && needs.plan.outputs.release == 'true'${results} }}`,
       '  permissions:', '    contents: read', '    packages: read', '    actions: read',
-      '  concurrency:', `    group: deploy-${environment.name}`, '    cancel-in-progress: false',
+      '  concurrency:', `    group: deploy-${unitSlug(environment.name)}`, '    cancel-in-progress: false',
       `  uses: ./.github/workflows/${isK3s(environment) ? K3S_DEPLOY_WORKFLOW : 'stack-deploy.yml'}`,
       // A called workflow reads only the secrets its caller passes, an Environment secret of its bound job included (R251 stackDeployCaller):
       // without the inheritance SOPS_AGE_KEY is empty. A bound job reads its Environment's key, a ci-key one the repository's.
       '  secrets: inherit',
       '  with:',
-      `    environment: ${environment.name}`,
+      `    environment: ${(parseUnit(environment.name) as StackUnit).env}`,
+      `    stack: ${(parseUnit(environment.name) as StackUnit).stack}`,
       '    operation: deploy',
       // A k3s release deploys the images CI tagged with the release tag (the chart's image.tag); a Swarm one the digests the images job collected.
       ...(isK3s(environment) ? [] : ['    auto: true', ...(collected ? ['    images: ${{ needs.images.outputs.refs }}'] : []), '    ci_run: ${{ needs.plan.outputs.ci_run }}']),
@@ -612,8 +614,8 @@ function ciDeployVariables(stack: DeclaredStack, collected: boolean): Record<str
   return { ciDeployJobs: jobs.length ? `\n${jobs.join('\n\n')}\n` : '' };
 }
 
-/** The repository variable that pauses the automatic deploy of a ci-key environment: STARCI_DEPLOY_PAUSED_<ENV>, the name upper-cased, - as _. */
-export const pausedVariable = (name: string): string => `STARCI_DEPLOY_PAUSED_${name.toUpperCase().replaceAll('-', '_')}`;
+/** The repository variable that pauses the automatic deploy of a ci-key unit: STARCI_DEPLOY_PAUSED_<ENV>_<STACK>, its slug upper-cased, - as _. */
+export const pausedVariable = (name: string): string => `STARCI_DEPLOY_PAUSED_${unitSlug(name).toUpperCase().replaceAll('-', '_')}`;
 
 /**
  * The custody blocks of stack-deploy.yml. With every environment in environment custody they are the text of the template as it was: the dispatch
@@ -624,26 +626,35 @@ export const pausedVariable = (name: string): string => `STARCI_DEPLOY_PAUSED_${
  *                              secret SOPS_AGE_KEY (the app's CI key)
  *   stackPausedVariable        the pause: STARCI_DEPLOY_PAUSED_<ENV> of the repository for a ci-key name ('false' when unset), else the Environment's
  */
+/** The GitHub Environment of the unit a deploy workflow runs: `<env>-<stack>` of its inputs (stack-units.mts unitSlug). */
+export const GITHUB_ENVIRONMENT = "format('{0}-{1}', inputs.environment, inputs.stack)";
+
 function custodyVariables(environments: readonly DeployEnvironment[]): Record<string, string> {
-  const ciKey = environments.filter(environment => environment.custody === 'ci-key').map(environment => environment.name);
+  const swarm = environments.filter(environment => environment.kind !== 'k3s');
+  const units = swarm.map(environment => parseUnit(environment.name) as StackUnit);
+  const choices = {
+    stackDispatchEnvironment: `choice${block(['options:', ...[...new Set(units.map(unit => unit.env))].map(env => `  - ${env}`)], ' '.repeat(8))}`,
+    stackDispatchStack: `choice${block(['options:', ...[...new Set(units.map(unit => unit.stack))].map(stack => `  - ${stack}`)], ' '.repeat(8))}`,
+  };
+  const ciKey = units.filter((_, index) => swarm[index]!.custody === 'ci-key');
   if (!ciKey.length) return {
-    stackDispatchEnvironment: 'environment',
-    stackJobEnvironment: block(['environment: ${{ inputs.environment }}'], '    '),
+    ...choices,
+    stackJobEnvironment: block([`environment: \${{ ${GITHUB_ENVIRONMENT} }}`], '    '),
     stackPausedVariable: '${{ vars.STARCI_DEPLOY_PAUSED }}',
   };
-  const unbound = ciKey.map(name => `inputs.environment != '${name}'`).join(' && ');
-  const paused = ciKey.map(name => `(inputs.environment == '${name}' && (vars.${pausedVariable(name)} || 'false'))`).join(' || ');
+  const bound = ciKey.map(unit => `${GITHUB_ENVIRONMENT} != '${unitSlug(unit.id)}'`).join(' && ');
+  const paused = ciKey.map(unit => `(${GITHUB_ENVIRONMENT} == '${unitSlug(unit.id)}' && (vars.${pausedVariable(unit.id)} || 'false'))`).join(' || ');
   return {
-    stackDispatchEnvironment: `choice${block(['options:', ...environments.map(environment => `  - ${environment.name}`)], ' '.repeat(8))}`,
-    stackJobEnvironment: block([`environment: \${{ (${unbound}) && inputs.environment || '' }}`], '    '),
+    ...choices,
+    stackJobEnvironment: block([`environment: \${{ (${bound}) && ${GITHUB_ENVIRONMENT} || '' }}`], '    '),
     stackPausedVariable: `\${{ ${paused} || vars.STARCI_DEPLOY_PAUSED }}`,
   };
 }
 
-/** The release environment: the sole image environment, or production when several deploy images. */
+/** The release unit: the sole image unit, else the first prod unit that deploys images, else the first image unit (empty when none). */
 function releaseEnvironment(environments: Record<string, string[]>): string {
   const names = Object.keys(environments);
-  return names.length > 1 ? 'production' : names[0] ?? 'production';
+  return names.length > 1 ? names.find(name => levelOf(name) === 'prod') ?? names[0] as string : names[0] ?? '';
 }
 
 /**
@@ -661,7 +672,9 @@ function releaseEnvironment(environments: Record<string, string[]>): string {
  *   imageJobs, imageWorkflowOutputs   the build and collect jobs and the output of images.yml
  *   ciImageSecrets   with ci.imageBuilder remote: `secrets: inherit` on the images call of ci.yml, so images.yml reads the builder secrets
  *   ciDeployJobs     the deploy jobs of ci.yml (one per environment with deploy.auto: stack-deploy.yml for Swarm, k3s-deploy.yml for k3s)
- *   stackDispatchEnvironment, stackJobEnvironment, stackPausedVariable   the custody of the environments (custodyVariables)
+ *   stackDispatchEnvironment, stackDispatchStack, stackJobEnvironment, stackPausedVariable   the dispatch choices and the custody of the swarm units (custodyVariables)
+ *   k3sDispatchEnvironment, k3sDispatchStack   the dispatch choices of k3s-deploy.yml (the environments and stacks of the k3s units)
+ *   k3sUnits, stackUnits   the declared units (`<env>/<stack>`, space-separated) the first step of each deploy job admits
  * `apps` are the apps images.yml builds, each with its Dockerfile (the sync module knows the layout).
  */
 export function stackWorkflowVariables({ images = [], passEnv = [], imageEnvironments: environments = {}, environments: deploying = [], imageCache = 'gha', imageBuilder = 'runner', runner = GITHUB_RUNNER, registry = null, charts = [] }: DeclaredStack, project: string, apps: readonly ImageApp[] = [], nodeMajor = '22'): Record<string, string> {
@@ -674,7 +687,7 @@ export function stackWorkflowVariables({ images = [], passEnv = [], imageEnviron
   const [, loginUser = '', loginPassword = ''] = loginLines(registry).map(line => line.slice(line.indexOf(': ') + 2));
   const image = imageWorkflowVariables(stack, project, apps, nodeMajor, releaseEnvironment(environments));
   return {
-    imageEnvironment: releaseEnvironment(environments),
+    imageEnvironment: unitSlug(releaseEnvironment(environments)),
     ...image,
     ...releaseTextVariables(autoDeployed(deploying), charts.length > 0),
     ...ciDeployVariables(stack, image.imagesCollected === 'true'),
@@ -689,6 +702,10 @@ export function stackWorkflowVariables({ images = [], passEnv = [], imageEnviron
     stackInstallAgeRollback: block(installAgeSteps(), ' '.repeat(6)),
     k3sInstallAge: block(installAgeSteps(), ' '.repeat(6)),
     k3sDispatchGuard: lines(dispatchGuardSteps(deploying), ' '.repeat(6)),
+    k3sDispatchEnvironment: `choice${block(['options:', ...[...new Set(deploying.filter(entry => entry.kind === 'k3s').map(entry => parseUnit(entry.name) as StackUnit).map(unit => unit.env))].map(env => `  - ${env}`)], ' '.repeat(8))}`,
+    k3sDispatchStack: `choice${block(['options:', ...[...new Set(deploying.filter(entry => entry.kind === 'k3s').map(entry => parseUnit(entry.name) as StackUnit).map(unit => unit.stack))].map(stack => `  - ${stack}`)], ' '.repeat(8))}`,
+    k3sUnits: deploying.filter(entry => entry.kind === 'k3s').map(entry => parseUnit(entry.name) as StackUnit).map(unit => unit.id).join(' '),
+    stackUnits: deploying.filter(entry => entry.kind !== 'k3s').map(entry => parseUnit(entry.name) as StackUnit).map(unit => unit.id).join(' '),
     stackImageList: images.map(entry => `${entry.service} ${publishedName(entry)}`).join('\n          '),
     stackImageEnv: block(images.map(entry => `${envName(entry.service)}: \${{ steps.images.outputs.${entry.service} }}`), ' '.repeat(10)),
     stackImageArgs: block(images.map(entry => `--image "${entry.service}=$${envName(entry.service)}" ${CONTINUE}`), ' '.repeat(12)),

@@ -1,13 +1,14 @@
-// config.mts - loads `environments.<env>.deploy` of .starcistacks/application-stacks.yaml for the stack verbs.
+// config.mts - loads `environments.<env>/<stack>.deploy` (one unit, stack-units.mts) of .starcistacks/application-stacks.yaml for the stack verbs.
 // The block is read and judged by the same module `starci app check` uses (runtime/scripts/hfs/stack-deploy-config.mts).
 import fs from 'node:fs';
 import { isSealedName, memberOfName } from '../runtime/scripts/lib/sealed-member.mjs';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { DEPLOY_CONFIG_CODE, NAME, normalizeDeploy, pendingOf, type DbUpgrade, type K3sConfig, type PendingSource, type RenamedFrom, type SealedRoles } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+import { DEPLOY_CONFIG_CODE, normalizeDeploy, pendingOf, type DbUpgrade, type K3sConfig, type PendingSource, type RenamedFrom, type SealedRoles } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
 export type { DbUpgrade, K3sConfig, K3sSecret, PendingSource, RenamedFrom } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
 import { imagesRegistryBlock, normalizeImagesRegistry, type ImagesRegistry, type PullSecret, type PushSecret } from '../runtime/scripts/hfs/stack-images-registry.mjs';
 import { refusal } from './errors.mjs';
+import { isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
 import type { TargetBinding } from './target-binding.mjs';
 import { monitoringOf, sidecarGrants } from './monitoring.mjs';
 import type { MonitoringOptIn } from './monitoring.mjs';
@@ -188,7 +189,7 @@ export function edgeOf(ingress: any, services: Set<string>, env: string): Shared
  * Throws StackError (exit 2) naming every problem when the block is missing or invalid.
  */
 export function loadDeployConfig({ repoRoot, env }: { repoRoot: string; env: string }): DeployConfig {
-  if (!NAME.test(String(env))) throw refusal(DEPLOY_CONFIG_CODE, `--env ${env} must match ${NAME}`);
+  if (!isUnitId(env)) throw refusal(DEPLOY_CONFIG_CODE, `--env ${env} must name a unit <env>/<stack> (<env> one of dev, staging, prod)`);
   const declaration = readYaml(path.join(repoRoot, STACKS_DIR, STACKS_FILE), STACKS_FILE);
   const environment = declaration?.environments?.[env];
   if (!environment) throw refusal('STACKS_DEPLOY_ENV_UNKNOWN', `${STACKS_FILE} declares no environment ${env}`);

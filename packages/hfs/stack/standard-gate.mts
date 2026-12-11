@@ -20,6 +20,7 @@ import { environmentLabel, repositoryName, resolveRepository } from '../runtime/
 import type { Finding } from '../runtime/scripts/hfs/rules/rule-types.mjs';
 import { readDeclaration } from '../release/index.mjs';
 import { refusal } from './errors.mjs';
+import { unitSlug } from '../runtime/scripts/lib/stack-units.mjs';
 import { launch } from './local-host.mjs';
 
 /** The receipt scope of a verified standard pin. */
@@ -44,7 +45,9 @@ export type PinVerifier = (pin: StandardPin) => PinVerdict;
 export function standardPins(repoRoot: string, env: string): StandardPin[] {
   const doc = readDeclaration(repoRoot);
   const sets: unknown[] = plain(doc.data) && Array.isArray(doc.data.sets) ? doc.data.sets : [];
-  const label = environmentLabel(doc.environments, env);
+  // The `{env}` of a destination is the unit's `short`, else its slug `<env>-<stack>` (a repository name carries no slash).
+  const declared = environmentLabel(doc.environments, env);
+  const label = declared === env ? unitSlug(env) : declared;
   return sets.flatMap((set): StandardPin[] => {
     if (!plain(set) || set.purpose !== 'seed-standard' || set.completeness !== undefined || typeof set.id !== 'string') return [];
     if (!Array.isArray(set.environments) || !set.environments.includes(env) || typeof set.commit !== 'string' || !COMMIT.test(set.commit)) return [];

@@ -18,6 +18,7 @@ import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { registerPackageExports } from './package-exports.mjs';
 import { ScaffoldError } from './service.mjs';
 import { YamlBlockEdit } from './yaml-block-edit.mjs';
+import { isUnitId, unitSlug } from '../runtime/scripts/lib/stack-units.mjs';
 import type { TreeEntry } from './add-plan.mjs';
 
 // reason: a node of a parsed YAML document (the application stacks, a Swarm model); the shape is the repository's, edited in place by YamlBlockEdit.
@@ -176,11 +177,11 @@ function declareEnvironment(edit: YamlBlockEdit, name: string, environment: Yaml
     edit.append(['environments', name], `backup:\n${backupText.replace(/\n$/, '').split('\n').map((line) => `  ${line}`).join('\n')}\n`);
     model.backup = [entry];
   }
-  const runtimeName = `${project}-${name}-${MEMBER}-v1`;
+  const runtimeName = `${project}-${unitSlug(name)}-${MEMBER}-v1`;
   const deploy = environment.deploy;
   if (Array.isArray(deploy?.volumes)) {
-    edit.append(['environments', name, 'deploy', 'volumes'], `- ${quoted(`${project}-${name}-redis-data`)}\n`);
-    model.deploy.volumes.push(`${project}-${name}-redis-data`);
+    edit.append(['environments', name, 'deploy', 'volumes'], `- ${quoted(`${project}-${unitSlug(name)}-redis-data`)}\n`);
+    model.deploy.volumes.push(`${project}-${unitSlug(name)}-redis-data`);
   }
   declareSealedMember(edit, name, environment, { consumers, runtimeName });
   return { recovery, runtimeName };
@@ -293,8 +294,8 @@ function stackPatch(file: string, relative: string, { name, project, runtimeName
   }
   edit.append(['secrets'], `${MEMBER}:\n  external: true\n  name: ${quoted(runtimeName)}\n`);
   model.secrets[MEMBER] = { external: true, name: runtimeName };
-  edit.append(['volumes'], `redis-data:\n  external: true\n  name: ${quoted(`${project}-${name}-redis-data`)}\n`);
-  model.volumes['redis-data'] = { external: true, name: `${project}-${name}-redis-data` };
+  edit.append(['volumes'], `redis-data:\n  external: true\n  name: ${quoted(`${project}-${unitSlug(name)}-redis-data`)}\n`);
+  model.volumes['redis-data'] = { external: true, name: `${project}-${unitSlug(name)}-redis-data` };
   return { file, text: edit.text() };
 }
 
@@ -380,7 +381,7 @@ function devComposePatch(file: string, relative: string): FilePatch {
  */
 function devQueuePatches(repoRoot: string, manifest: YamlNode, edit: YamlBlockEdit, { consumers }: { consumers: readonly string[] }): FilePatch[] {
   const patches: FilePatch[] = [];
-  const dev = Object.entries<YamlNode>(manifest?.environments ?? {}).filter(([, environment]) => environment?.runtime === 'docker-compose' && environment.local);
+  const dev = Object.entries<YamlNode>(manifest?.environments ?? {}).filter(([name, environment]) => isUnitId(name) && environment?.runtime === 'docker-compose' && environment.local);
   for (const [name, environment] of dev) {
     const composeRelative = `.starcistacks/${name}/${environment.composeFiles?.[0] ?? 'infra/compose/compose.yaml'}`;
     const composeFile = path.join(repoRoot, ...composeRelative.split('/'));
@@ -418,7 +419,7 @@ function stackFiles(repoRoot: string, { project, consumers }: { project: string,
   if (!fs.existsSync(manifestFile)) return { patches: [], created: [], environments: [] };
   const manifest = parseYaml(read(manifestFile));
   if (manifest?.components?.redis) return { patches: [], created: [], environments: [] };
-  const swarm = Object.entries<YamlNode>(manifest?.environments ?? {}).filter(([, environment]) => environment?.runtime === 'docker-swarm');
+  const swarm = Object.entries<YamlNode>(manifest?.environments ?? {}).filter(([name, environment]) => isUnitId(name) && environment?.runtime === 'docker-swarm');
   const edit = new YamlBlockEdit(read(manifestFile), manifestRelative);
   edit.append(['components'], redisComponent());
   edit.value.components.redis = { role: 'stateful', image: REDIS_IMAGE, compose: 'infra/swarm/stack.yaml', volumes: ['redis-data'], purpose: REDIS_PURPOSE, required: true };

@@ -4,6 +4,7 @@ import { machineKit } from './machine-ast.mjs';
 import { locateDeclaration } from '../slots.mjs';
 import { type DatabaseScope } from '../databases.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
+import { unitFolders } from '../../lib/unit-folders.mjs';
 import type { CallExpression, Declaration, Expression, Node, PropertyAccessExpression, Statement, TypeChecker, VariableStatement } from 'typescript';
 import type { ArchitectureConfig, TypeScriptApi } from './config.mjs';
 import type { ArchitectureViolation, CheckInput, GraphFile, HfsGraph } from './hfs-graph.mjs';
@@ -64,7 +65,7 @@ interface StackDatabase {
  *     `Inject*EntityManager*` other than `InjectEntityManagerOf` of database.decorators.ts (a capability-specific injector, a duplicate) is refused;
  *   - the argument of `InjectEntityManagerOf(` and `entityManagerToken(` is resolved through the checker to a name that hfs.json declares;
  *   - inside one app every database is passed to the platform/database module registration once;
- *   - in every `.starcistacks/<env>/runtime/env` two databases whose `<PREFIX>_DB_URL` (without credentials) and `<PREFIX>_DB_SCHEMA` resolve to
+ *   - in every `.starcistacks/<env>/<stack>/runtime/env` two databases whose `<PREFIX>_DB_URL` (without credentials) and `<PREFIX>_DB_SCHEMA` resolve to
  *     the same pair are one database declared twice (two databases share a server only as distinct schemas).
  */
 export const CONNECTION_RULE_IDS = ['BE_CONNECTION_DUPLICATE'];
@@ -282,9 +283,8 @@ const checkAppRegistrations = (config: ArchitectureConfig, kit: MachineKit, ts: 
   return registrations;
 };
 
-const listStackEnvs = (stacksRoot: string): string[] => {
-  try { return fs.readdirSync(stacksRoot, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name).sort(byCodeUnit); } catch { return []; }
-};
+/** The unit folders `.starcistacks/<env>/<stack>/` (scripts/lib/unit-folders.mts), sorted. */
+const listStackEnvs = (stacksRoot: string): string[] => unitFolders(stacksRoot).sort(byCodeUnit);
 
 // The resolved URL (without its credentials) and schema of one declared database in one stack env, or null while its URL is unset.
 const resolveStackDatabase = (database: DeclaredDatabase, values: Map<string, string>): StackDatabase | null => {

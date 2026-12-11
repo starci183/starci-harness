@@ -580,7 +580,7 @@ export const devSyncVerb = defineVerb({
     flags: {
         local: { kind: "list", summary: "a harness package to install from the local registry after the install (grammar, @starci/hfs@6.18.0-local.1; repeat); without it the sync uses this machine's devSync.local, and with that empty every @starci package comes from npm" },
         dir: { kind: "string", summary: "the app's dev checkout (default: the current one)" },
-        env: { kind: "string", summary: "the dev environment of the running stack (default: the local settings' devSync.env, dev)" },
+        env: { kind: "string", summary: "the dev unit of the running stack, <env>/<stack> or the bare dev when it holds one stack (default: the local settings' devSync.env, dev)" },
         "no-restart": { kind: "boolean", summary: "move the checkout and install, but leave the running stack as it is" },
         execute: { kind: "boolean", summary: "move, install and restart for real (default: a dry run that fetches and prints the plan)" },
     },

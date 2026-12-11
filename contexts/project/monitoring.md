@@ -1,7 +1,7 @@
-# Monitoring: one shared stack per server, an opt-in per environment
+# Monitoring: one shared stack per server, an opt-in per unit
 
 A managed VPS runs one harness-owned monitoring stack, `starci-monitor`, beside the app stacks, the way it runs the Swarm UI and the edge
-proxy ([harness/managed-vps.md](../harness/managed-vps.md)). An app environment opts in to it with `environments.<env>.monitoring` of its
+proxy ([harness/managed-vps.md](../harness/managed-vps.md)). An app unit opts in to it with `environments.<env>/<stack>.monitoring` of its
 `.starcistacks/application-stacks.yaml`. Without the block, an app renders and deploys exactly as it did before (PROJECT-STACKS-17 in
 [stacks.md](stacks.md)). The harness owns the components and their shape. An app owns only which of its services expose what.
 
@@ -55,11 +55,11 @@ budget of exactly what runs.
 96 MB, 48 MB and 0.2 on a server where an app has a bot ready). The limits are the
 most the stack can take, and it usually uses far less. The ingest adds 576 MB of limits, 144 MB of reservations and 1.5 CPU. With every optional component on, the limits add up to about 6.8 GB (6992 MB), reservations 1816 MB, CPU limits 6.9.
 
-## PROJECT-MONITORING-2 An environment opts in
+## PROJECT-MONITORING-2 A unit opts in
 
 ```yaml
 environments:
-  production:
+  prod/app:
     monitoring:
       metrics:                       # services that serve Prometheus metrics (path defaults to /metrics)
         - {service: api, port: 3001, path: /metrics}
@@ -147,7 +147,7 @@ A server's monitor bot is not the harness bot: it is set up per project in `.sta
 
 ```yaml
 environments:
-  production:
+  prod/app:
     monitoring:
       alerts:
         telegram:

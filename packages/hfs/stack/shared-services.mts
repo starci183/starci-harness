@@ -1,4 +1,4 @@
-// shared-services.mts - the optional shared-service opt-in of a Swarm environment (`environments.<env>.services` of .starcistacks/application-stacks.yaml,
+// shared-services.mts - the optional shared-service opt-in of a Swarm environment (`environments.<env>/<stack>.services` of .starcistacks/application-stacks.yaml,
 // contexts/project/shared-services.md): which of the server's shared services (`starci vps service up <id> --service <name>`, ops/vps/services/<name>/)
 // this stack calls. Absent, nothing here runs and the render is byte for byte what it was. Present, the render (render.mts) joins each consumer to the
 // service's external network, sets its endpoint URL, and grants the sealed key the service's gate checks. Generic: a service is a name, a network, a URL

@@ -10,7 +10,7 @@ import { STATEFUL_KINDS } from '../runtime/scripts/lib/stack-services.mjs';
 
 const STACKS = [
   'environments:',
-  '  dev:',
+  '  dev/app:',
   '    composeFiles: [compose.yaml]',
   '',
 ].join('\n');
@@ -41,7 +41,7 @@ const POSTGRES_PLAIN = 'postgresql: { connections: [{ name: "core" }] }';
 function topology(t: TestContext, stacks: string, { debezium = true }: { debezium?: boolean } = {}) {
   const files: FileMap = {
     '../.starcistacks/application-stacks.yaml': STACKS,
-    '../.starcistacks/dev/compose.yaml': compose(debezium),
+    '../.starcistacks/dev/app/compose.yaml': compose(debezium),
     'src/tests/world/test-world.config.ts': world(stacks),
     '../hfs.json': JSON.stringify({ ...appDeclaration('be', { apps: [{ name: 'core', kind: 'api' }] }) }),
   };
@@ -80,7 +80,7 @@ test('a fakes entry standing for the debezium service is refused as a fake of a 
   const source = world(full).replace('  stacks:', '  fakes: { debezium: {} }, stacks:');
   const root = archFixture(t, { files: {
     '../.starcistacks/application-stacks.yaml': STACKS,
-    '../.starcistacks/dev/compose.yaml': compose(true),
+    '../.starcistacks/dev/app/compose.yaml': compose(true),
     'src/tests/world/test-world.config.ts': source,
   } });
   const hits = findings(runArch(root), 'BE_TEST_TOPOLOGY').filter(hit => hit.message.includes('fakes debezium'));

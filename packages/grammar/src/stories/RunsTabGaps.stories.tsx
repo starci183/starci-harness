@@ -59,7 +59,7 @@ export const FigureActionAndTone: Story = {
         kind="figures"
         ariaLabel="Trạng thái luồng"
         items={[
-          { id: 'running', term: 'Trạng thái', value: 'Đang bật', tone: 'success', meta: 'Nhận sự kiện mới', action: { label: 'Tạm dừng', source: PauseGlyph, onPress: noop } },
+          { id: 'running', term: 'Trạng thái', value: 'Đang bật', meta: 'Nhận sự kiện mới', action: { label: 'Tạm dừng', source: PauseGlyph, onPress: noop } },
           { id: 'live', term: 'Đang chạy', value: 3, meta: 'Chạy 2 · Chờ bạn 1' },
           { id: 'queued', term: 'Đang chờ', value: 0 },
           { id: 'oldest', term: 'Chờ lâu nhất', value: '—' },
@@ -87,7 +87,7 @@ export const FigureActionPaused: Story = {
         kind="figures"
         ariaLabel="Đang tạm dừng"
         items={[
-          { id: 'running', term: 'Trạng thái', value: 'Đang bật', tone: 'success', action: { label: 'Tạm dừng', source: PauseGlyph, onPress: noop, isPending: true } },
+          { id: 'running', term: 'Trạng thái', value: 'Đang bật', action: { label: 'Tạm dừng', source: PauseGlyph, onPress: noop, isPending: true } },
           { id: 'live', term: 'Đang chạy', value: 1 },
         ]}
       />

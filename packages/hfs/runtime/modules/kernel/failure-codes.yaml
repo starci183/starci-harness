@@ -1551,7 +1551,7 @@ BE_TEST_TOPOLOGY:
   causes_vi:
     - "Vi phạm luật R47: một `jest.config.js` (preset `@starci/jest-preset`) với bốn project `unit`, `integration`, `e2e`, `contract`; thư mục và hậu tố spec luôn khớp nhau; `diagnostics: false` + `isolatedModules: true`; `test:integration`, `test:e2e`, `test:contract` là script npm của app (`npm run test:integration`); `src/tests/world/` là nơi duy nhất dựng hạ tầng test và chỉ chứa `global-setup.ts`, `global-teardown.ts`, `use-test-world.ts`, `fakes/` và file gốc có hậu tố vai trò (kể cả `test-world.config.ts`)."
     - "Vi phạm luật R47 (BE-TEST-12) về hạ tầng test tự chế: một tệp dưới `src/tests/` ngoài `src/tests/world/` (thường là `fixtures/`) import `@nestjs/testing`, `AppModule`/`app.module`, `NestFactory`, testcontainers hoặc docker client, gọi `createTestingModule` hoặc `.listen(`, hoặc một tệp dưới `src/tests/` hay một integration/e2e/contract spec gọi `overrideProvider`, `overrideGuard`, `overrideModule`. Hạ tầng test chỉ nằm trong `src/tests/world/` (`@starci/test-world`); `src/tests/fixtures/` chỉ giữ dữ liệu và builder, spec dựng world bằng `useTestWorld(...)` và giả chỉ ở mép mạng (`world.fake.<provider>`)."
-    - "Vi phạm luật R47 về stack thật: mọi dịch vụ khai trong `.starcistacks/<env>` (Postgres, Redis, Keycloak, mail host, k3s...) chạy THẬT trong world qua toxiproxy, world đọc dịch vụ và phiên bản image từ stack lúc chạy; `fakes/<provider>/` chỉ giả SaaS bên ngoài mà đội không vận hành. Ngoại lệ duy nhất: dịch vụ stateless cần phần cứng đặc biệt hoặc model bên ngoài (GPU inference, embedding tự host) được giả khi mục `stacks` của dịch vụ đó trong `test-world.config.ts` khai `{ fakedBy, reason }` với `reason` không rỗng; dịch vụ có trạng thái (database, cache, identity, storage, mail, queue, cdc, search hoặc có volume bền) không bao giờ được giả, và mục `fakedBy` trỏ tới dịch vụ hoặc fake (mục `fakes` hay thư mục `fakes/`) không tồn tại bị coi là cũ. `test-world.config.ts` khai world theo đúng một dạng export có tên `export const { useTestWorld, useSandbox } = defineTestWorld({...})` (`stack`, `stacks` theo từng dịch vụ, `fakes`); export default không được đọc và bị báo lỗi. World khai `stacks.debezium` (đọc thay đổi từ WAL qua Debezium Server vào Redis stream) phải khai thêm `stacks.postgresql.logicalReplication: true` và `stacks.redis`, và stack phải có dịch vụ `debezium` (image `quay.io/debezium/server`, loại `cdc`, có trạng thái, không bao giờ được giả)."
+    - "Vi phạm luật R47 về stack thật: mọi dịch vụ khai trong `.starcistacks/<env>/<stack>` (Postgres, Redis, Keycloak, mail host, k3s...) chạy THẬT trong world qua toxiproxy, world đọc dịch vụ và phiên bản image từ stack lúc chạy; `fakes/<provider>/` chỉ giả SaaS bên ngoài mà đội không vận hành. Ngoại lệ duy nhất: dịch vụ stateless cần phần cứng đặc biệt hoặc model bên ngoài (GPU inference, embedding tự host) được giả khi mục `stacks` của dịch vụ đó trong `test-world.config.ts` khai `{ fakedBy, reason }` với `reason` không rỗng; dịch vụ có trạng thái (database, cache, identity, storage, mail, queue, cdc, search hoặc có volume bền) không bao giờ được giả, và mục `fakedBy` trỏ tới dịch vụ hoặc fake (mục `fakes` hay thư mục `fakes/`) không tồn tại bị coi là cũ. `test-world.config.ts` khai world theo đúng một dạng export có tên `export const { useTestWorld, useSandbox } = defineTestWorld({...})` (`stack`, `stacks` theo từng dịch vụ, `fakes`); export default không được đọc và bị báo lỗi. World khai `stacks.debezium` (đọc thay đổi từ WAL qua Debezium Server vào Redis stream) phải khai thêm `stacks.postgresql.logicalReplication: true` và `stacks.redis`, và stack phải có dịch vụ `debezium` (image `quay.io/debezium/server`, loại `cdc`, có trạng thái, không bao giờ được giả)."
   nextStep_vi: "Op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra (nợ hàng loạt có codemod của HFS); không cần ai can thiệp thêm."
   owner: op-retry
   kind: check-finding
@@ -2031,18 +2031,18 @@ ENV_PUBLIC_SEALED:
 ENV_REQUIRED_UNSET:
   title: "A required env key is neither sealed nor declared"
   title_vi: "Khoá môi trường bắt buộc chưa được niêm phong hay khai báo"
-  meaning_vi: "Mã nguồn đọc một khoá môi trường bắt buộc qua EnvSource nhưng khoá đó không nằm trong member `.enc` nào của `.starcistacks/<env>/secrets` cũng không được stack hay `KEYS.md` khai báo."
+  meaning_vi: "Mã nguồn đọc một khoá môi trường bắt buộc qua EnvSource nhưng khoá đó không nằm trong member `.enc` nào của `.starcistacks/<env>/<stack>/secrets` cũng không được stack hay `KEYS.md` khai báo."
   causes_vi:
     - "Vi phạm luật R248: khoá mà code đọc, khoá được niêm phong và khoá stack truyền vào phải là cùng một tập; khoá bắt buộc thiếu cả chỗ niêm phong lẫn khai báo sẽ làm app không boot được."
     - "Khoá được thêm vào `<app>.env.ts` hoặc `*.config.ts` nhưng quên `starci app secret set` và quên khai báo trong `KEYS.md` hoặc stack."
-  nextStep_vi: "Niêm phong khoá bằng `starci app secret set --env <env> <slug> <KEY>` hoặc khai báo nó trong `.starcistacks/<env>/runtime/env/KEYS.md` / phần `environment:` của stack."
+  nextStep_vi: "Niêm phong khoá bằng `starci app secret set --env <env> <slug> <KEY>` hoặc khai báo nó trong `.starcistacks/<env>/<stack>/runtime/env/KEYS.md` / phần `environment:` của stack."
   owner: op-retry
   kind: check-finding
 
 ENV_SEALED_UNREAD:
   title: "A sealed key is read by nobody"
   title_vi: "Khoá niêm phong không ai đọc"
-  meaning_vi: "Một member `.enc` trong `.starcistacks/<env>/secrets` giữ một khoá mà không có EnvSource reader nào đọc và không có consumer nào được khai báo (stack hay `KEYS.md`)."
+  meaning_vi: "Một member `.enc` trong `.starcistacks/<env>/<stack>/secrets` giữ một khoá mà không có EnvSource reader nào đọc và không có consumer nào được khai báo (stack hay `KEYS.md`)."
   causes_vi:
     - "Vi phạm luật R248: khoá niêm phong thừa là custody chết — tên sai (như `WORKER_TURN_TIMEOUT_MS`), khoá cũ đã bỏ hoặc member sai."
     - "Code đổi tên khoá nhưng member niêm phong vẫn giữ tên cũ."
@@ -3237,7 +3237,7 @@ HFS_APP_GALLERY_MISSING:
   causes_vi:
     - "Vi phạm R395: mọi kho nguồn ứng dụng đều phải có gallery để lưu ảnh trước và sau mỗi vòng sửa giao diện (PROJECT-GALLERY-1)."
     - "Ứng dụng có trước quy tắc này và chưa chạy starci app sync, hoặc chưa khai báo local.basePort nên sync không biết cổng của gallery."
-  nextStep_vi: "Khai báo environments.dev.local.basePort nếu chưa có (R389), rồi chạy starci app sync --execute để tạo gallery/ và commit nó."
+  nextStep_vi: "Khai báo environments.dev/<stack>.local.basePort nếu chưa có (R389), rồi chạy starci app sync --execute để tạo gallery/ và commit nó."
   owner: op-retry
   kind: check-finding
 
@@ -4285,9 +4285,9 @@ HFS_HOST_CRON:
 HFS_IDENTITY_CUSTODY:
   title: "An identity points its secret at `secrets/identity-<slug>.enc`; UAT chooses by role"
   title_vi: "Bí mật của identity sai chỗ"
-  meaning_vi: "Identity `<id>` trỏ bí mật tới `<path>`; chỉ `.starcistacks/<env>/secrets/identity-<slug>.enc` (đường dẫn tính từ gốc app) hợp lệ; dạng `be/.starcistacks/...` bị từ chối. UAT chọn tài khoản theo role."
+  meaning_vi: "Identity `<id>` trỏ bí mật tới `<path>`; chỉ `.starcistacks/<env>/<stack>/secrets/identity-<slug>.enc` (đường dẫn tính từ gốc app) hợp lệ; dạng `be/.starcistacks/...` bị từ chối. UAT chọn tài khoản theo role."
   causes_vi:
-    - "Vi phạm luật R09: Identity record (`_resources/identities/<slug>/resource.yaml`) trỏ `custody.sealed` tới `.starcistacks/<env>/secrets/identity-<slug>.enc` ở gốc app; UAT `accounts.yaml` chọn identity theo role, không theo flow."
+    - "Vi phạm luật R09: Identity record (`_resources/identities/<slug>/resource.yaml`) trỏ `custody.sealed` tới `.starcistacks/<env>/<stack>/secrets/identity-<slug>.enc` ở gốc app; UAT `accounts.yaml` chọn identity theo role, không theo flow."
   nextStep_vi: "Op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra (nợ hàng loạt có codemod của HFS); không cần ai can thiệp thêm."
   owner: op-retry
   kind: check-finding
@@ -4327,10 +4327,10 @@ HFS_LINT_SUPPRESSION_FILE:
 HFS_SECRET_CUSTODY:
   title: "Secret material or a forbidden custody path is present"
   title_vi: "Có bí mật hoặc đường dẫn lưu bí mật bị cấm"
-  meaning_vi: "`<path>` là root `.env*`, `secrets.env`, `.secrets/`, file `.enc` ngoài `.starcistacks/<env>/secrets`, hoặc fe/supabase chứa token Supabase/JWT hay connection string có mật khẩu."
+  meaning_vi: "`<path>` là root `.env*`, `secrets.env`, `.secrets/`, file `.enc` ngoài `.starcistacks/<env>/<stack>/secrets`, hoặc fe/supabase chứa token Supabase/JWT hay connection string có mật khẩu."
   causes_vi:
     - "Vi phạm L17: app có đúng một đường custody đã mã hóa và browser/Supabase tree không giữ secret literal."
-  nextStep_vi: "Không đọc hay in giá trị. Gỡ secret khỏi cây, xoay secret nếu đã lộ, rồi niêm phong bằng sops tại `.starcistacks/<env>/secrets/<slug>.enc`."
+  nextStep_vi: "Không đọc hay in giá trị. Gỡ secret khỏi cây, xoay secret nếu đã lộ, rồi niêm phong bằng sops tại `.starcistacks/<env>/<stack>/secrets/<slug>.enc`."
   owner: owner
   kind: check-finding
 
@@ -4464,11 +4464,11 @@ HFS_PACKAGE_MANAGER_MIXED:
   kind: check-finding
 
 HFS_PLAINTEXT_SECRET:
-  title: "Secrets exist only as `.starcistacks/<env>/secrets/<slug>.enc`"
+  title: "Secrets exist only as `.starcistacks/<env>/<stack>/secrets/<slug>.enc`"
   title_vi: "Bí mật dạng rõ trong kho"
-  meaning_vi: "Tìm thấy bí mật dạng rõ ở `<path>`. Bí mật chỉ được nằm ở `.starcistacks/<env>/secrets/<slug>.enc` (sops). Không đọc, không in giá trị."
+  meaning_vi: "Tìm thấy bí mật dạng rõ ở `<path>`. Bí mật chỉ được nằm ở `.starcistacks/<env>/<stack>/secrets/<slug>.enc` (sops). Không đọc, không in giá trị."
   causes_vi:
-    - "Vi phạm luật R06: Bí mật chỉ tồn tại ở `.starcistacks/<env>/secrets/<slug>.enc`. Mọi `.env*`, `.secrets/`, `*.key\\|*.pem` plaintext, `runtime/files/*` đều bị từ chối, kể cả khi ignore."
+    - "Vi phạm luật R06: Bí mật chỉ tồn tại ở `.starcistacks/<env>/<stack>/secrets/<slug>.enc`. Mọi `.env*`, `.secrets/`, `*.key\\|*.pem` plaintext, `runtime/files/*` đều bị từ chối, kể cả khi ignore."
   nextStep_vi: "Không đọc và không in giá trị. Chủ kho mã hoá bí mật bằng sops vào .starcistacks/<môi-trường>/secrets/<slug>.enc, sau đó xoá tệp rõ; agent không tạo hay xoay khoá."
   owner: owner
   kind: check-finding
@@ -4656,10 +4656,10 @@ HFS_PACKAGE_SECRET_RECIPIENT:
 HFS_SECRET_PLAINTEXT_FILE:
   title: "A tracked plaintext secret file is refused"
   title_vi: "Tệp bí mật dạng rõ bị track trong kho"
-  meaning_vi: "`<path>` là tệp bí mật dạng rõ được track (`secrets.env`, `*.env` không dấu chấm chứa khoá bí mật, hoặc tệp trong thư mục `secrets/`). Bí mật chỉ được commit dưới dạng sops envelope tại `.starcistacks/<env>/secrets/**.enc`."
+  meaning_vi: "`<path>` là tệp bí mật dạng rõ được track (`secrets.env`, `*.env` không dấu chấm chứa khoá bí mật, hoặc tệp trong thư mục `secrets/`). Bí mật chỉ được commit dưới dạng sops envelope tại `.starcistacks/<env>/<stack>/secrets/**.enc`."
   causes_vi:
-    - "Vi phạm luật R277: custody duy nhất cho secret được track là `.starcistacks/<env>/secrets/**.enc`; mọi file plaintext secret đều bị từ chối."
-  nextStep_vi: "Không đọc và không in giá trị. Niêm phong giá trị bằng `starci app secret set` vào `.starcistacks/<env>/secrets/<slug>.enc` rồi gỡ tệp plaintext khỏi index; xoay secret nếu nó đã lộ."
+    - "Vi phạm luật R277: custody duy nhất cho secret được track là `.starcistacks/<env>/<stack>/secrets/**.enc`; mọi file plaintext secret đều bị từ chối."
+  nextStep_vi: "Không đọc và không in giá trị. Niêm phong giá trị bằng `starci app secret set` vào `.starcistacks/<env>/<stack>/secrets/<slug>.enc` rồi gỡ tệp plaintext khỏi index; xoay secret nếu nó đã lộ."
   owner: owner
   kind: check-finding
 
@@ -4676,10 +4676,10 @@ HFS_SEED_PII:
 HFS_SEEDS_SHAPE:
   title: "Seed data is misplaced or invalid"
   title_vi: "Dữ liệu seed đặt sai chỗ hoặc không hợp lệ"
-  meaning_vi: "Dữ liệu seed của ứng dụng (R375) vi phạm khuôn của nó; thông báo của lỗi nêu đúng điểm sai. (1) Khuôn: một tệp dưới `.starcistacks/seeds/` hoặc `.starcistacks/<env>/seeds/` không phải `seeds.yaml` và không nằm trong `sql/`, `data/`, `files/`; hoặc thuộc cấp seed của một môi trường không được khai báo; hoặc là custody (envelope `.enc`, khoá `.pem`/`.key`, tệp `.env`). (2) Manifest: cấp seed có tệp nhưng không có `seeds.yaml`, manifest không đọc được hoặc sai schema starci/seeds@1, một mục trỏ tới đường dẫn không tồn tại, `after` nêu id không có hoặc tạo vòng, hay một tệp trong sql/, data/, files/ không thuộc mục nào. (3) DDL: một tệp SQL của mục sql có câu lệnh CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE hoặc COMMENT: thay đổi schema hoặc quyền, việc chỉ migration được làm. (4) Schema dữ liệu: một tài liệu JSON hoặc YAML của mục data không qua được JSON schema mà mục đó nêu (`schema`, do app khai báo), hoặc schema đó không đọc được. (5) Dữ liệu thử: cấp seed dùng chung hoặc cấp của một môi trường không phải docker-compose có danh tính example.test hoặc giá trị, tên tệp bắt đầu bằng uat- hay test- ngoài mục test-account duy nhất mà môi trường đó khai báo. (6) Tham chiếu secret: một tài liệu seed có `{ \"secret\": \"<member>\" }` mà tên không có dạng seeds-<name>, hoặc môi trường của cấp đó (cấp dùng chung: mọi môi trường) không có `.starcistacks/<env>/secrets/<member>.enc.yaml`."
+  meaning_vi: "Dữ liệu seed của ứng dụng (R375) vi phạm khuôn của nó; thông báo của lỗi nêu đúng điểm sai. (1) Khuôn: một tệp dưới `.starcistacks/seeds/` hoặc `.starcistacks/<env>/<stack>/seeds/` không phải `seeds.yaml` và không nằm trong `sql/`, `data/`, `files/`; hoặc thuộc cấp seed của một môi trường không được khai báo; hoặc là custody (envelope `.enc`, khoá `.pem`/`.key`, tệp `.env`). (2) Manifest: cấp seed có tệp nhưng không có `seeds.yaml`, manifest không đọc được hoặc sai schema starci/seeds@1, một mục trỏ tới đường dẫn không tồn tại, `after` nêu id không có hoặc tạo vòng, hay một tệp trong sql/, data/, files/ không thuộc mục nào. (3) DDL: một tệp SQL của mục sql có câu lệnh CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE hoặc COMMENT: thay đổi schema hoặc quyền, việc chỉ migration được làm. (4) Schema dữ liệu: một tài liệu JSON hoặc YAML của mục data không qua được JSON schema mà mục đó nêu (`schema`, do app khai báo), hoặc schema đó không đọc được. (5) Dữ liệu thử: cấp seed dùng chung hoặc cấp của một môi trường không phải docker-compose có danh tính example.test hoặc giá trị, tên tệp bắt đầu bằng uat- hay test- ngoài mục test-account duy nhất mà môi trường đó khai báo. (6) Tham chiếu secret: một tài liệu seed có `{ \"secret\": \"<member>\" }` mà tên không có dạng seeds-<name>, hoặc môi trường của cấp đó (cấp dùng chung: mọi môi trường) không có `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml`."
   causes_vi:
     - "Vi phạm R375: dữ liệu seed chỉ nằm trong hai cấp seed của `.starcistacks/`, mỗi cấp là một manifest (`seeds.yaml`, nơi khai báo thứ tự, loại, đích và chế độ once/upsert của mọi seed) và các thư mục sql/, data/, files/."
-    - "Một secret được đặt cạnh seed thay vì niêm phong bằng sops trong `.starcistacks/<env>/secrets/`."
+    - "Một secret được đặt cạnh seed thay vì niêm phong bằng sops trong `.starcistacks/<env>/<stack>/secrets/`."
     - "Vi phạm BE-PERSISTENCE-1: dữ liệu seed không bao giờ là migration, và migration là nơi duy nhất thay đổi schema."
     - "App sở hữu ý nghĩa và schema của dữ liệu, harness kiểm tra tài liệu trước khi lệnh của app nạp nó; dữ liệu thử chỉ nằm trong cấp seed của môi trường dev; giá trị bí mật của seed nằm trong custody sops của môi trường, được bước seed mở trong bộ nhớ."
   nextStep_vi: "Khuôn: chuyển tệp vào thư mục loại của cấp seed (`starci app codemod seeds-layout` chuyển dữ liệu cũ); niêm phong secret bằng `starci app secret set --env <env>` và xoá bản rõ. Manifest: thêm hoặc sửa mục `{ id, kind, path, target, mode, after? }` trong `seeds.yaml` của cấp đó cho tệp được nêu. DDL: chuyển câu lệnh schema thành một migration (`db/migrations/<ts14>_<kebab>.sql`), để seed chỉ ghi dòng dữ liệu một cách idempotent (`on conflict do nothing` hoặc upsert). Schema dữ liệu: sửa tài liệu cho khớp schema, hoặc sửa đường dẫn `schema` của mục trỏ tới schema app khai báo. Dữ liệu thử: chuyển vào `.starcistacks/dev/seeds/`, hoặc khai báo tài khoản thử duy nhất của production là một mục `kind: test-account` có `reason`; chỉ để dữ liệu ban đầu thật (gói, danh mục) ở cấp dùng chung. Tham chiếu secret: niêm phong giá trị bằng `starci app secret set --env <env>` vào member seeds-<name> của môi trường đó và tham chiếu đúng tên."
@@ -4701,10 +4701,10 @@ HFS_SERVICE_PLACEMENT:
 HFS_SERVICE_STACK_DECLARATION:
   title: "Each service app is a service component of the stack"
   title_vi: "Ứng dụng dịch vụ chưa được khai báo trong stack"
-  meaning_vi: "Một ứng dụng api hoặc worker dưới `be/apps/<service>/` của sản phẩm nhiều dịch vụ không có thành phần `role: service` trong `.starcistacks/application-stacks.yaml`: không có thành phần cùng tên, và không có thành phần nào được `environments.<env>.deploy.images.<component>.app` gắn với ứng dụng đó."
+  meaning_vi: "Một ứng dụng api hoặc worker dưới `be/apps/<service>/` của sản phẩm nhiều dịch vụ không có thành phần `role: service` trong `.starcistacks/application-stacks.yaml`: không có thành phần cùng tên, và không có thành phần nào được `environments.<env>/<stack>.deploy.images.<component>.app` gắn với ứng dụng đó."
   causes_vi:
     - "Vi phạm luật R165: mọi dịch vụ của sản phẩm nhiều dịch vụ là một thành phần `role: service` của stack (image riêng `<repo>/<service>:<x.y.z>`, build từ Dockerfile của app)."
-  nextStep_vi: "Op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra: thêm thành phần cùng tên app (role service, image đã ghim, file compose và cổng của môi trường), hoặc gắn thành phần dịch vụ đang chạy với app qua `environments.<env>.deploy.images.<component>.app` thay vì đổi tên dịch vụ."
+  nextStep_vi: "Op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra: thêm thành phần cùng tên app (role service, image đã ghim, file compose và cổng của môi trường), hoặc gắn thành phần dịch vụ đang chạy với app qua `environments.<env>/<stack>.deploy.images.<component>.app` thay vì đổi tên dịch vụ."
   owner: op-retry
   kind: check-finding
 
@@ -5302,11 +5302,11 @@ SEALED_FILE_IN_WORK:
 STACKS_LOCAL_CONFIG_INVALID:
   title: "The dev environment declaration of an app (local block, runnable dev environment, base port layout) is not coherent"
   title_vi: "Khai báo môi trường dev của ứng dụng (khối local, môi trường dev chạy được, bố cục cổng theo cổng gốc) không nhất quán"
-  meaning_vi: "Môi trường docker-compose của ứng dụng không khai báo đúng: environments.<env>.local thiếu hoặc có trường lạ, cổng trùng, dịch vụ không có trong tệp compose, vai trò cơ sở dữ liệu dùng chung, hoặc thăm dò không nằm trên loopback; ứng dụng không có environment nào chạy docker-compose với khối local nên starci app stack up --env dev không có gì để chạy; hoặc khi đã khai báo basePort, cổng của một tiến trình native hay của một dịch vụ compose có vai trò (db = basePort + 90, mail + 91, mailui + 92, storage + 93, storage-console + 94) lệch khỏi bảng vai trò của PROJECT-STACKS-10, hay một tệp compose publish cổng host bằng số cố định thay vì \"127.0.0.1:${STACK_PORT_<NAME>}:<cổng container>\". Thông báo của finding nêu đường dẫn khóa, điều được mong đợi và điều tìm thấy."
+  meaning_vi: "Môi trường docker-compose của ứng dụng không khai báo đúng: environments.<env>/<stack>.local thiếu hoặc có trường lạ, cổng trùng, dịch vụ không có trong tệp compose, vai trò cơ sở dữ liệu dùng chung, hoặc thăm dò không nằm trên loopback; ứng dụng không có environment nào chạy docker-compose với khối local nên starci app stack up --env dev không có gì để chạy; hoặc khi đã khai báo basePort, cổng của một tiến trình native hay của một dịch vụ compose có vai trò (db = basePort + 90, mail + 91, mailui + 92, storage + 93, storage-console + 94) lệch khỏi bảng vai trò của PROJECT-STACKS-10, hay một tệp compose publish cổng host bằng số cố định thay vì \"127.0.0.1:${STACK_PORT_<NAME>}:<cổng container>\". Thông báo của finding nêu đường dẫn khóa, điều được mong đợi và điều tìm thấy."
   causes_vi:
     - "Vi phạm R372: khối local được kiểm bằng đúng normalizeLocal mà các động từ starci app stack up, down, doctor dùng; môi trường dev vẫn là Swarm hoặc chưa được khai báo."
     - "Vi phạm R389: cổng được đặt tay hoặc viết thẳng vào tệp compose thay vì suy ra từ cổng gốc, nên hai ứng dụng trên một máy có thể trùng cổng; ứng dụng được tạo trước khi bảng vai trò có phần compose; tên tiến trình không thuộc đúng vai trò nên bị xếp vào nhóm còn lại."
-  nextStep_vi: "Sửa đúng trường nêu trong thông báo: đường dẫn environments.<env>.local, khai báo environments.dev với runtime docker-compose, composeFiles và khối local, đặt lại cổng trong environments.<env>.local.ports theo bảng vai trò của basePort và đổi dòng ports của dịch vụ compose thành \"127.0.0.1:${STACK_PORT_<NAME>}:<cổng container>\" (hoặc chạy starci app sync --execute để dời db, mail, mailui về cổng suy ra), rồi chạy lại starci app check."
+  nextStep_vi: "Sửa đúng trường nêu trong thông báo: đường dẫn environments.<env>/<stack>.local, khai báo environments.dev/<stack> với runtime docker-compose, composeFiles và khối local, đặt lại cổng trong environments.<env>/<stack>.local.ports theo bảng vai trò của basePort và đổi dòng ports của dịch vụ compose thành \"127.0.0.1:${STACK_PORT_<NAME>}:<cổng container>\" (hoặc chạy starci app sync --execute để dời db, mail, mailui về cổng suy ra), rồi chạy lại starci app check."
   owner: op-retry
   kind: check-finding
 
@@ -5326,7 +5326,7 @@ STACK_LOCAL_BASE_PORT_TAKEN:
   meaning_vi: "starci app stack up --env <env> (chạy thử lẫn --execute) không khởi động gì khi dải local.basePort..basePort+99 trùng dải trăm cổng (hoặc các cổng đã khai báo) của một dự án đã đăng ký trên máy: hai stack sẽ giành cùng cổng, lần up thứ hai hỏng giữa chừng hoặc probe trả lời bằng tiến trình của dự án kia. Thông báo nêu dự án trùng, mọi dự án đã so sánh và cổng gốc trống kế tiếp."
   causes_vi:
     - "Vi phạm R389: hai dự án trên cùng máy khai cùng một trăm cổng."
-  nextStep_vi: "Đổi environments.<env>.local.basePort sang cổng gốc trống mà thông báo đề xuất (và các cổng suy ra từ nó, starci app sync --execute dời cổng compose), rồi chạy lại stack up."
+  nextStep_vi: "Đổi environments.<env>/<stack>.local.basePort sang cổng gốc trống mà thông báo đề xuất (và các cổng suy ra từ nó, starci app sync --execute dời cổng compose), rồi chạy lại stack up."
   owner: supervisor
   kind: verb-refusal
 
@@ -5336,28 +5336,28 @@ STACK_BASE_PORT_OVERLAP:
   meaning_vi: "starci app check --env local so dải local.basePort..basePort+99 của mỗi môi trường dev với các dự án đã đăng ký trên máy (cùng cách stack doctor đọc) và cảnh báo khi trùng, nêu dự án trùng và cổng gốc trống kế tiếp. Chỉ báo, không chặn: cây mã có thể đúng luật và dự án nào dời cũng được, CI không có sổ đăng ký máy (--env prod không hỏi), còn stack up là nơi chặn."
   causes_vi:
     - "Hai dự án trên cùng máy khai cùng một trăm cổng (R389)."
-  nextStep_vi: "Đổi environments.<env>.local.basePort của một trong hai dự án sang cổng gốc trống được đề xuất, rồi chạy lại starci app check."
+  nextStep_vi: "Đổi environments.<env>/<stack>.local.basePort của một trong hai dự án sang cổng gốc trống được đề xuất, rồi chạy lại starci app check."
   owner: supervisor
   kind: check-finding
 
 STACKS_BASE_PORT_UNDECLARED:
   title: "A dev environment with native processes declares no project base port"
   title_vi: "Môi trường dev có tiến trình native nhưng chưa khai báo cổng gốc dự án"
-  meaning_vi: "environments.<env>.local có tiến trình native dùng cổng nhưng không có basePort, nên cổng dev của ứng dụng không suy ra từ một cổng gốc và có thể trùng ứng dụng khác trên cùng máy. Đây là cảnh báo, không phải lỗi."
+  meaning_vi: "environments.<env>/<stack>.local có tiến trình native dùng cổng nhưng không có basePort, nên cổng dev của ứng dụng không suy ra từ một cổng gốc và có thể trùng ứng dụng khác trên cùng máy. Đây là cảnh báo, không phải lỗi."
   causes_vi:
     - "Ứng dụng có trước quy ước cổng gốc (R389) và vẫn liệt kê cổng bằng tay."
-  nextStep_vi: "Khai báo environments.<env>.local.basePort (một số nguyên, dự án sở hữu basePort đến basePort + 99) và xếp các cổng tiến trình theo bảng vai trò trong PROJECT-STACKS-10; starci app stack doctor --env <env> báo khi dải cổng trùng ứng dụng khác trên máy."
+  nextStep_vi: "Khai báo environments.<env>/<stack>.local.basePort (một số nguyên, dự án sở hữu basePort đến basePort + 99) và xếp các cổng tiến trình theo bảng vai trò trong PROJECT-STACKS-10; starci app stack doctor --env <env> báo khi dải cổng trùng ứng dụng khác trên máy."
   owner: op-retry
   kind: check-finding
 
 STACKS_DEPLOY_CONFIG_INVALID:
   title: "A deploy block of application-stacks.yaml is not coherent"
   title_vi: "Khối deploy trong application-stacks.yaml không nhất quán"
-  meaning_vi: "environments.<env>.deploy có trường lạ, tên hoặc mẫu sai, tệp cấu hình không tồn tại, dịch vụ không có trong stack, thành viên sealed không có tệp .enc, mục verify sai dạng, tên config trùng hoặc ảnh backup chưa ghim digest thật."
+  meaning_vi: "environments.<env>/<stack>.deploy có trường lạ, tên hoặc mẫu sai, tệp cấu hình không tồn tại, dịch vụ không có trong stack, thành viên sealed không có tệp .enc, mục verify sai dạng, tên config trùng hoặc ảnh backup chưa ghim digest thật."
   causes_vi:
     - "Vi phạm R294: khối deploy được kiểm bằng đúng normalizeDeploy mà các động từ starci app stack dùng, nên động từ sẽ từ chối cùng lỗi đó."
     - "Tệp, dịch vụ hoặc thành viên sealed được đổi tên hay xóa mà khối deploy chưa cập nhật."
-  nextStep_vi: "Sửa đúng trường nêu trong thông báo (environments.<env>.<đường dẫn>), rồi chạy lại starci app check; mỗi vấn đề là một phát hiện riêng."
+  nextStep_vi: "Sửa đúng trường nêu trong thông báo (environments.<env>/<stack>.<đường dẫn>), rồi chạy lại starci app check; mỗi vấn đề là một phát hiện riêng."
   owner: op-retry
   kind: check-finding
 
@@ -5467,7 +5467,7 @@ STACKS_RELEASE_UNDECLARED:
 STACKS_SEALED_MEMBER_PENDING:
   title: "A grant waits for a sealed member that is not sealed yet (report only)"
   title_vi: "Một quyền cấp khoá đang chờ member sealed chưa được niêm phong (chỉ báo)"
-  meaning_vi: "Một nguồn của deploy.secrets.grants khai báo rõ required: false, hoặc một opt-in environments.<env>.services không đặt required: true, trỏ tới member mà môi trường chưa có tệp .starcistacks/<env>/secrets/<member>.enc.yaml. Bản render bỏ nguồn đó: service chạy không có khoá cho tới khi khoá được niêm phong. Đây là cảnh báo, không chặn; nguồn không khai báo required vẫn bị từ chối bằng STACKS_DEPLOY_CONFIG_INVALID."
+  meaning_vi: "Một nguồn của deploy.secrets.grants khai báo rõ required: false, hoặc một opt-in environments.<env>/<stack>.services không đặt required: true, trỏ tới member mà môi trường chưa có tệp .starcistacks/<env>/<stack>/secrets/<member>.enc.yaml. Bản render bỏ nguồn đó: service chạy không có khoá cho tới khi khoá được niêm phong. Đây là cảnh báo, không chặn; nguồn không khai báo required vẫn bị từ chối bằng STACKS_DEPLOY_CONFIG_INVALID."
   causes_vi:
     - "Khai báo member và quyền cấp được đưa vào trước khi chủ dự án niêm phong khoá (ví dụ khoá của dịch vụ dùng chung embeddings)"
   nextStep_vi: "Niêm phong khoá: starci vps service grant <id> --service <tên> --app . --env <env> --execute (khoá của dịch vụ dùng chung) hoặc starci app secret set --env <env> <member> <KEY>; bản render sau sẽ cấp khoá cho service."
@@ -5533,7 +5533,7 @@ STACK_ADOPT_UNDECLARED:
   meaning_vi: "Lệnh triển khai được gọi với --adopt nhưng khối deploy của môi trường không khai báo renamedFrom, nên không biết dữ liệu được nhận từ stack nào."
   causes_vi:
     - "Thiếu khối deploy.renamedFrom (stack cũ, releasesBase, bảng volume mới sang cũ) trong application-stacks.yaml."
-  nextStep_vi: "Khai báo environments.<env>.deploy.renamedFrom theo PROJECT-STACKS-18 rồi chạy lại; nếu đây không phải lần đổi tên stack thì bỏ --adopt."
+  nextStep_vi: "Khai báo environments.<env>/<stack>.deploy.renamedFrom theo PROJECT-STACKS-18 rồi chạy lại; nếu đây không phải lần đổi tên stack thì bỏ --adopt."
   owner: owner
   kind: verb-refusal
 
@@ -6122,10 +6122,21 @@ HFS_DIST_CHECK_FAILED:
   nextStep_vi: "Đọc các dòng cuối công cụ in ra, sửa tệp rồi chạy lại starci app check."
   owner: op-retry
   kind: check-finding
+HFS_DIST_DEPS_FAILED:
+  title: "The dependencies of a chart could not be fetched"
+  title_vi: "Không lấy được các chart phụ thuộc của chart"
+  meaning_vi: "Chart ở charts/<chart>/ khai báo dependencies trong Chart.yaml (R453). Trước helm lint và helm template, starci app check chạy helm dependency build theo Chart.lock đã commit, trong một bản sao tạm của cây charts/ (không ghi vào working tree; các tệp charts/*.tgz không được commit theo quy ước). Lệnh đó thất bại nên chart không được lint và render. Thông báo phân biệt hai trường hợp: không kết nối được kho chart (offline: cảnh báo trên máy dev, lỗi trong CI) hoặc Chart.lock hỏng (lệch với Chart.yaml, hay phiên bản/chart mà kho không có: luôn là lỗi)."
+  causes_vi:
+    - "Máy không có mạng, hoặc kho chart (OCI hay https) không trả lời."
+    - "Chart.lock lệch với dependencies của Chart.yaml (sửa Chart.yaml mà chưa chạy helm dependency update)."
+    - "Chart.lock ghim một phiên bản hoặc chart mà kho không phục vụ."
+  nextStep_vi: "Offline: kiểm tra mạng hoặc kho rồi chạy lại. Lock hỏng: chạy helm dependency update charts/<chart>, commit Chart.lock mới rồi chạy lại starci app check."
+  owner: op-retry
+  kind: check-finding
 HFS_DIST_DRIFT:
   title: "A chart uses an image or an env var the stack does not declare"
   title_vi: "Chart dùng image hoặc biến môi trường mà stack không khai báo"
-  meaning_vi: "Chart render ra container có biến môi trường hoặc image không nằm trong .starcistacks/application-stacks.yaml và .starcistacks/production/runtime/env/KEYS.md (R453). Bản tự lưu trữ chỉ ánh xạ các tên đã khai báo, không đặt tên mới."
+  meaning_vi: "Chart render ra container có biến môi trường hoặc image không nằm trong .starcistacks/application-stacks.yaml và .starcistacks/<env>/<stack>/runtime/env/KEYS.md (R453). Bản tự lưu trữ chỉ ánh xạ các tên đã khai báo, không đặt tên mới."
   causes_vi:
     - "Chart đặt tên biến môi trường riêng thay vì dùng tên đã khai báo."
     - "Chart dùng image mà stack không có thành phần tương ứng."
@@ -6353,7 +6364,7 @@ DATA_SET_INVALID:
 DATA_COPY_NAME:
   title: "A copy repository name breaks the naming law"
   title_vi: "Tên kho bản sao sai quy ước"
-  meaning_vi: "Kho seed-standard kết thúc -seed-standard; kho seed-backup chứa {env} và kết thúc -seed-backup-<env> cho từng môi trường; <env> là tên ngắn (short) của môi trường nếu có, không thì tên môi trường."
+  meaning_vi: "Kho seed-standard kết thúc -seed-standard; kho seed-backup chứa {env} và kết thúc -seed-backup-<env> cho từng unit; <env> là tên ngắn (short) của unit nếu có, không thì slug `<env>-<stack>`."
   causes_vi:
     - "Vi phạm R427 (PROJECT-STACKS-13)."
   nextStep_vi: "Đổi tên kho theo quy ước."
@@ -6850,7 +6861,7 @@ STACK_ROLLBACK_UPGRADED_DATA:
 STACKS_SEALED_MEMBER_MISSING:
   title: "A sealed member or key the declaration names is not sealed in its environment"
   title_vi: "Member hoặc khoá niêm phong mà khai báo nêu chưa được niêm phong ở môi trường đó"
-  meaning_vi: "application-stacks.yaml nêu một member niêm phong (một mục `secrets:` với `where: secrets/<member>`, hoặc một `member` của `deploy.secrets`) mà `.starcistacks/<env>/secrets/<member>.enc.yaml` chưa có, hoặc member có rồi nhưng chưa giữ khoá được khai báo. Ứng dụng sẽ không boot được ở môi trường đó cho tới khi chủ dự án niêm phong."
+  meaning_vi: "application-stacks.yaml nêu một member niêm phong (một mục `secrets:` với `where: secrets/<member>`, hoặc một `member` của `deploy.secrets`) mà `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml` chưa có, hoặc member có rồi nhưng chưa giữ khoá được khai báo. Ứng dụng sẽ không boot được ở môi trường đó cho tới khi chủ dự án niêm phong."
   causes_vi:
     - "Vi phạm R06/R277: khoá được khai báo cho một môi trường nhưng chưa ai chạy `starci app secret set` ở đó."
     - "Code của bản mới đã vào nhánh trong khi môi trường vẫn chạy bản cũ chờ cutover: khi môi trường được khai báo `cutover: {state: pending}` (PROJECT-STACKS-20), finding này chỉ được báo, không chặn, cho riêng môi trường đó."
@@ -6862,7 +6873,7 @@ STACKS_SEALED_MEMBER_MISSING:
 HFS_CUTOVER_DECLARATION_INVALID:
   title: "An environment's cutover declaration is not sound"
   title_vi: "Khai báo cutover của một môi trường không hợp lệ"
-  meaning_vi: "`environments.<env>.cutover` của .starcistacks/application-stacks.yaml phải là `{ state: pending, reason: \"<lý do>\", until: <YYYY-MM-DD>, keep: [<member cũ giữ để rollback>] }`: state chỉ có pending, reason và until bắt buộc, until là một ngày thật, keep là danh sách tên member (`<member>` hoặc `<member>/<KEY>`) không trùng. Một khai báo bị từ chối không báo nhẹ finding nào, nhưng mọi lệnh deploy môi trường đó vẫn bị từ chối."
+  meaning_vi: "`environments.<env>/<stack>.cutover` của .starcistacks/application-stacks.yaml phải là `{ state: pending, reason: \"<lý do>\", until: <YYYY-MM-DD>, keep: [<member cũ giữ để rollback>] }`: state chỉ có pending, reason và until bắt buộc, until là một ngày thật, keep là danh sách tên member (`<member>` hoặc `<member>/<KEY>`) không trùng. Một khai báo bị từ chối không báo nhẹ finding nào, nhưng mọi lệnh deploy môi trường đó vẫn bị từ chối."
   causes_vi:
     - "Vi phạm R450: thiếu reason hoặc until, until không đúng dạng ngày, state khác pending, một field lạ, hoặc keep sai dạng."
   nextStep_vi: "Sửa khối cutover theo PROJECT-STACKS-20 rồi chạy lại starci app check; khi môi trường đã cutover xong thì xoá hẳn khối đó."
@@ -6883,7 +6894,7 @@ HFS_CUTOVER_EXPIRED:
 STACK_CUTOVER_PENDING:
   title: "The environment is pending its cutover, so nothing deploys to it"
   title_vi: "Môi trường đang chờ cutover nên không deploy được"
-  meaning_vi: "`environments.<env>.cutover` có mặt trong application-stacks.yaml (hợp lệ, hết hạn hay sai dạng đều vậy): `stack deploy` (mọi dạng: image, --ci-run, --urgent, --adopt, workflow stack-deploy.yml) và `stack prepare --execute` đều từ chối môi trường này, để không bản nửa chuyển đổi nào tới được nó. Không có gì thay đổi."
+  meaning_vi: "`environments.<env>/<stack>.cutover` có mặt trong application-stacks.yaml (hợp lệ, hết hạn hay sai dạng đều vậy): `stack deploy` (mọi dạng: image, --ci-run, --urgent, --adopt, workflow stack-deploy.yml) và `stack prepare --execute` đều từ chối môi trường này, để không bản nửa chuyển đổi nào tới được nó. Không có gì thay đổi."
   causes_vi:
     - "Vi phạm R450: môi trường đang chạy bản cũ và chờ chủ dự án cutover."
   nextStep_vi: "Chạy runbook cutover của môi trường; bước cuối xoá khối cutover, commit, rồi mới deploy."
@@ -6941,7 +6952,7 @@ DB_ENV_KEY_UNDOCUMENTED:
   causes_vi:
     - "Vi phạm R454: mọi khoá môi trường được ghi trong KEYS.md của môi trường đó."
     - "Khoá được thêm vào stack nhưng tài liệu khoá chưa cập nhật."
-  nextStep_vi: "Thêm khoá vào bảng của .starcistacks/<env>/runtime/env/KEYS.md."
+  nextStep_vi: "Thêm khoá vào bảng của .starcistacks/<env>/<stack>/runtime/env/KEYS.md."
   owner: op-retry
   kind: check-finding
 

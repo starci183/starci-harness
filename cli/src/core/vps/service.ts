@@ -33,6 +33,7 @@ import {
 import type { Keep, Measured, RunningShared, ServiceTarget, SharedService } from "../../harness/vps/services.js"
 import type { SshSession } from "../../harness/vps/ssh.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
+import { isUnitId } from "../../shared/stack-units.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbContext, VerbResult } from "../../shared/verb.js"
 import { runHfs } from "../app/hfs.js"
@@ -197,11 +198,11 @@ interface GrantFlags { readonly app?: string | undefined; readonly env?: string 
 
 /**
  * `service grant`: seals the gate's key into one app environment's member through `starci app secret set` (PROJECT-STACKS-5), the copy its opt-in
- * `environments.<env>.services.<name>` grants to its consumers. Reaches no server: the key is opened from the sealed file `up` wrote.
+ * `environments.<env>/<stack>.services.<name>` grants to its consumers. Reaches no server: the key is opened from the sealed file `up` wrote.
  */
 const grant = async (scope: Scope, flags: GrantFlags, context: VerbContext): Promise<VerbResult<VpsData>> => {
     if (flags.app === undefined || flags.env === undefined) throw new UsageError("starci vps service grant takes --app <path> and --env <env>")
-    if (!/^[a-z][a-z0-9-]*$/.test(flags.env)) throw new UsageError(`--env ${flags.env} is no environment name`)
+    if (!isUnitId(flags.env)) throw new UsageError(`--env ${flags.env} is no unit: name one as <env>/<stack> (dev, staging or prod, then the stack)`)
     const root = appRoot(flags.app)
     const member = flags.member ?? scope.service.app.member
     const key = flags.key ?? scope.service.app.key
@@ -243,7 +244,7 @@ export const vpsServiceVerb = defineVerb({
         "acknowledge-reindex": { kind: "boolean", summary: "up: accept a model variant the server file chooses instead of the pinned default, which forces every app to re-embed its index" },
         "key-from-host": { kind: "string", summary: "up: take the gate's key once from this harness secret (EMBEDDINGS_API_KEY) instead of generating it; a sealed key is never replaced" },
         app: { kind: "string", summary: "grant: the app's root folder" },
-        env: { kind: "string", summary: "grant: the app's stack environment (its .starcistacks/<env>)" },
+        env: { kind: "string", summary: "grant: the app's unit, <env>/<stack> (its .starcistacks/<env>/<stack>)" },
         member: { kind: "string", summary: "grant: the sealed member that holds the key (default the catalog's app.member, ai)" },
         key: { kind: "string", summary: "grant: the key name in that member (default the catalog's app.key, EMBEDDINGS_API_KEY)" },
         execute: EXECUTE,

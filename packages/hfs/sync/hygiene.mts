@@ -13,6 +13,7 @@
 // refuses a back-end logic file the index adds without its unit spec beside it (BE_UNIT_SPEC_NOT_STAGED,
 // scripts/hfs/rules/staged-specs.mts over the coverage scope; a constants-only file has nothing to test), naming the file. The pre-commit hook judges the staged files;
 // scripts/gates/hfs-sync.mjs judges every tracked file.
+// A merge commit (MERGE_HEAD set) is judged against the merged-in parent: what that branch brought in is its own gates' to judge, and a secret or bypass marker the commit adds against it is refused.
 //
 // Run inside a full runtime checkout — the repository under judgment is the checkout — it also reports the
 // state-root ledger finding of that checkout's scripts/housekeeping/hk-orphan-ledgers.mjs: LEDGER_ORPHAN_STATE_ROOT. Any other repository — a product repo,
@@ -74,7 +75,7 @@ export function hygieneFindings(files: readonly string[], ignored: ReadonlySet<s
     }
     if (file.startsWith(STACKS) && !file.startsWith(CACHE) && !/\.enc(?:\.yaml)?$/.test(file) && !file.endsWith('.env.example') && !file.endsWith('/secrets/.gitkeep')) {
       if (file.includes('/secrets/')) findings.push({ file, code: 'HFS_PLAINTEXT_SECRET', message: 'sits under secrets/ but is not sealed; only <slug>.enc may be tracked' });
-      else if (PLAINTEXT_NAME.test(file)) findings.push({ file, code: 'HFS_PLAINTEXT_SECRET', message: 'is a plaintext secret; seal it to .starcistacks/<env>/secrets/<slug>.enc' });
+      else if (PLAINTEXT_NAME.test(file)) findings.push({ file, code: 'HFS_PLAINTEXT_SECRET', message: 'is a plaintext secret; seal it to .starcistacks/<env>/<stack>/secrets/<slug>.enc' });
     }
   }
   return findings;
@@ -82,14 +83,27 @@ export function hygieneFindings(files: readonly string[], ignored: ReadonlySet<s
 
 const gitList = (cwd: string, args: string[]): string[] => (git(cwd, args, { maxBuffer: 64 * 1024 * 1024 }) as string).split('\0').filter(Boolean);
 
-/** Files staged for the next commit (added, copied, modified, renamed). */
-export const stagedFiles = (cwd: string): string[] => gitList(cwd, ['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z']);
+/**
+ * The merged-in parent of a merge commit in progress (the commit MERGE_HEAD names), or null when no merge is being concluded. A merge brings in
+ * the content of the branch it merges, and that content is judged by that branch's own gates; the staged guard of the merge judges what the
+ * commit changes against that parent (a conflict resolution that adds a secret or a bypass marker is such a change).
+ */
+export const mergeParentOf = (cwd: string): string | null => {
+  try {
+    return String(git(cwd, ['rev-parse', '-q', '--verify', 'MERGE_HEAD'])).trim() || null;
+  } catch {
+    return null;
+  }
+};
+
+/** Files staged for the next commit (added, copied, modified, renamed); in a merge, only those whose staged content differs from `parent`, the merged-in commit. */
+export const stagedFiles = (cwd: string, parent: string | null = null): string[] => gitList(cwd, ['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z', ...(parent === null ? [] : [parent, '--'])]);
 
 /** Every tracked file. */
 export const trackedFiles = (cwd: string): string[] => gitList(cwd, ['ls-files', '-z']);
 
-/** Files the index adds for the next commit. */
-const addedFiles = (cwd: string): string[] => gitList(cwd, ['diff', '--cached', '--name-only', '--diff-filter=A', '-z']);
+/** Files the index adds for the next commit (in a merge, the files it adds to `parent`, the merged-in commit). */
+const addedFiles = (cwd: string, parent: string | null = null): string[] => gitList(cwd, ['diff', '--cached', '--name-only', '--diff-filter=A', '-z', ...(parent === null ? [] : [parent, '--'])]);
 
 /** The new back-end logic files staged without their unit spec, at an HFS app root only (a repository without hfs.json has no slots). */
 function missingSpecFindings(cwd: string, { added = addedFiles(cwd), indexed, manifest }: { added?: string[]; indexed?: Set<string>; manifest?: unknown } = {}): HygieneFinding[] {
@@ -107,35 +121,52 @@ const MAX_STAGED_BYTES = 1024 * 1024;
 /** A record file of a data repository (R400) is read up to this size: a sealed record file outgrows the secret guard's 1 MB. */
 const MAX_DATA_BYTES = 64 * 1024 * 1024;
 
-/** The text of `file` as the index holds it (what the commit would record), or null when it is absent, binary or over `max` bytes (1 MB). */
-function stagedText(cwd: string, file: string, max = MAX_STAGED_BYTES): string | null {
+/** The text of `file` as the index holds it (what the commit would record), or as the commit `rev` holds it, or null when it is absent, binary or over `max` bytes (1 MB). */
+function stagedText(cwd: string, file: string, max = MAX_STAGED_BYTES, rev = ''): string | null {
   try {
-    const blob = git(cwd, ['show', `:${file}`], { encoding: 'buffer', maxBuffer: max * 2 });
+    const blob = git(cwd, ['show', `${rev}:${file}`], { encoding: 'buffer', maxBuffer: max * 2 });
     return blob.length > max || blob.includes(0) ? null : blob.toString('utf8');
   } catch {
     return null;
   }
 }
 
-/** The secret findings of `files` read from the index, as {file, code, message}; a file the name check already refused is not reported twice. */
-function secretGuardFindings(cwd: string, files: readonly string[], alreadyRefused: ReadonlySet<string> = new Set()): HygieneFinding[] {
-  return files.filter(file => !alreadyRefused.has(file)).flatMap((file): HygieneFinding[] => {
-    const manifestText = /(?:^|\/)README\.md$/.test(file) ? stagedText(cwd, path.posix.join(path.posix.dirname(file), '.starcistacks/application-stacks.yaml')) ?? undefined : undefined;
-    return secretFileFindings({ file, text: stagedText(cwd, file), manifestText }).map((finding: { code: string; message: string }) => ({ file, code: finding.code, message: finding.message }));
-  });
+/** Whether the commit `rev` holds `file` (a file the merged-in parent lacks has no findings of its own there, whatever its name says). */
+const existsAt = (cwd: string, file: string, rev: string): boolean => {
+  try { git(cwd, ['cat-file', '-e', `${rev}:${file}`]); return true; } catch { return false; }
+};
+
+/** A finding with its line number taken out: the same hit keeps its key when the merge moves it to another line. */
+const hitKey = (finding: HygieneFinding): string => `${finding.code} ${finding.message.startsWith(`${finding.file}:`) ? finding.message.slice(finding.file.length + 1).replace(/^\d+/, '') : finding.message}`;
+
+/** The findings of `found` that the merged-in parent does not already carry in the same file: what the merge itself adds. */
+const newAgainst = (found: HygieneFinding[], inParent: () => HygieneFinding[], parent: string | null): HygieneFinding[] => {
+  if (parent === null || found.length === 0) return found;
+  const known = new Set(inParent().map(hitKey));
+  return found.filter((finding) => !known.has(hitKey(finding)));
+};
+
+/** The secret findings of `files` read from the index (in a merge, only those the merged-in `parent` does not carry already), as {file, code, message}; a file the name check already refused is not reported twice. */
+function secretGuardFindings(cwd: string, files: readonly string[], alreadyRefused: ReadonlySet<string> = new Set(), parent: string | null = null): HygieneFinding[] {
+  const at = (file: string, rev: string): HygieneFinding[] => {
+    const manifestText = /(?:^|\/)README\.md$/.test(file) ? stagedText(cwd, path.posix.join(path.posix.dirname(file), '.starcistacks/application-stacks.yaml'), MAX_STAGED_BYTES, rev) ?? undefined : undefined;
+    return secretFileFindings({ file, text: stagedText(cwd, file, MAX_STAGED_BYTES, rev), manifestText }).map((finding: { code: string; message: string }) => ({ file, code: finding.code, message: finding.message }));
+  };
+  return files.filter(file => !alreadyRefused.has(file)).flatMap((file) => newAgainst(at(file, ''), () => parent !== null && existsAt(cwd, file, parent) ? at(file, parent) : [], parent));
 }
 
-/** The bypass markers (R303) of `files` read from the index: an inline disable, a type-check escape, a skipped test or a swallowed failure fails at the commit. */
-function bypassGuardFindings(cwd: string, files: readonly string[]): HygieneFinding[] {
+/** The bypass markers (R303) of `files` read from the index (in a merge, only those the merged-in `parent` does not carry already): an inline disable, a type-check escape, a skipped test or a swallowed failure fails at the commit. */
+function bypassGuardFindings(cwd: string, files: readonly string[], parent: string | null = null): HygieneFinding[] {
   // The jobs of the managed ci.yml the staged gate declaration idles are its render (PROJECT-LINT-4), not a bypass; the commit records that declaration.
   const declared = stagedText(cwd, `${STACK_ROOT}/application-stacks.yaml`);
   let doc: unknown = null;
   try { doc = declared === null ? null : parseYaml(declared); } catch { doc = null; }
   const idle = idleJobs(readGateDeclarations(doc).off);
-  return files.flatMap((file): HygieneFinding[] => {
-    const text = stagedText(cwd, file);
+  const at = (file: string, rev: string): HygieneFinding[] => {
+    const text = stagedText(cwd, file, MAX_STAGED_BYTES, rev);
     return text === null ? [] : productBypassHits(file, text, idle).map((hit: unknown) => ({ file, code: HFS_BYPASS_MARKER, message: bypassMessage(file, hit) }));
-  });
+  };
+  return files.flatMap((file) => newAgainst(at(file, ''), () => parent !== null && existsAt(cwd, file, parent) ? at(file, parent) : [], parent));
 }
 
 const parseJson = (text: string | null): unknown => {
@@ -190,12 +221,16 @@ function dataGuardFindings(cwd: string, files: readonly string[]): HygieneFindin
   return files.filter((file) => file.endsWith('.json')).flatMap((file) => dataInCodeFindings(file, read(file)).map(asHygiene));
 }
 
-/** Findings for `files`: the guarded trees, then the secret guard, the bypass guard and the data guard over every file. */
-export function judge(cwd: string, files: readonly string[]): { checked: number; findings: HygieneFinding[] } {
+/**
+ * Findings for `files`: the guarded trees, then the secret guard, the bypass guard and the data guard over every file. `parent` is the merged-in
+ * commit of a merge in progress: a secret or bypass marker the parent's own version of the file already carries is not the merge's finding (the
+ * merged-in branch's gates own it), so only what the commit adds against it is judged.
+ */
+export function judge(cwd: string, files: readonly string[], parent: string | null = null): { checked: number; findings: HygieneFinding[] } {
   const guarded = files.filter(GUARDED);
   const findings = hygieneFindings(guarded, ignoredAmong(cwd, guarded.filter(file => file.startsWith(WORK))));
   const refused = new Set(findings.filter(finding => finding.code === 'HFS_PLAINTEXT_SECRET').map(finding => finding.file));
-  return { checked: files.length, findings: [...findings, ...secretGuardFindings(cwd, files, refused), ...bypassGuardFindings(cwd, files), ...dataGuardFindings(cwd, files)] };
+  return { checked: files.length, findings: [...findings, ...secretGuardFindings(cwd, files, refused, parent), ...bypassGuardFindings(cwd, files, parent), ...dataGuardFindings(cwd, files)] };
 }
 
 // The scripts/housekeeping/ledger-hygiene.mjs of the checkout under judgment: the root git names for `cwd`, which carries
@@ -232,12 +267,14 @@ async function ledgerHygieneFindings(cwd = process.cwd()): Promise<HygieneFindin
 
 /** `starci app check --staged`: checks staged files (for the staged run also the new logic files without a spec) plus state-root ledger findings when reachable; returns the exit code. */
 export async function runWorkHygiene({ cwd = process.cwd(), out = (line: string): unknown => process.stdout.write(`${line}\n`), files }: { cwd?: string; out?: (line: string) => unknown; files?: string[] } = {}): Promise<number> {
-  const judged = judge(cwd, files ?? stagedFiles(cwd));
+  // A merge commit judges what it changes against the merged-in parent (MERGE_HEAD), never the content that branch brought in.
+  const parent = files ? null : mergeParentOf(cwd);
+  const judged = judge(cwd, files ?? stagedFiles(cwd, parent), parent);
   const { checked } = judged;
   // The unit-spec guard is the test gate's: an app that declares tests off (PROJECT-LINT-4) asks for no spec beside a new logic file, and says so.
   const testOff = activeProfile(cwd).declaredOff.test;
   if (!files && testOff !== undefined) out(`test: off (declared: ${testOff}); the unit-spec guard is not run`);
-  const findings = [...judged.findings, ...(files || testOff !== undefined ? [] : missingSpecFindings(cwd))];
+  const findings = [...judged.findings, ...(files || testOff !== undefined ? [] : missingSpecFindings(cwd, { added: addedFiles(cwd, parent) }))];
   const ledgerFindings = await ledgerHygieneFindings(cwd);
   const all = [...findings, ...ledgerFindings];
   for (const finding of all) out(`${finding.code} ${finding.file} ${finding.message}`);

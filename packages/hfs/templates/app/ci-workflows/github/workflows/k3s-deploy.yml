@@ -1,7 +1,7 @@
 {{header}}
-# Deploys a k3s environment of the app: a helm release on the environment's server (contexts/project/edition.md "Deploy targets"). This file only
+# Deploys a k3s unit of the app (environment dev|staging|prod and stack, `.starcistacks/<env>/<stack>`): a helm release on the unit's server (contexts/project/edition.md "Deploy targets"). This file only
 # assembles arguments: the logic lives in the verbs connect, deploy, rollback and disconnect of "starci app stack". It has two callers:
-#   ci.yml       calls it (workflow_call) once per k3s environment with deploy.auto, after a green verdict and the images job of a release tag (the images
+#   ci.yml       calls it (workflow_call) once per k3s unit with deploy.auto, after a green verdict and the images job of a release tag (the images
 #                tagged with the release tag and the charts of images.charts published at its version).
 #   by hand      Actions > deploy k3s > Run workflow, from a release tag v* whose version is the package.json version.
 # operation deploy    ships the chart and the environment's value files to the server and runs helm upgrade --install --atomic with image.tag = the
@@ -11,10 +11,11 @@
 # operation rollback  helm rollback to "revision", empty means the revision before the current one (services come back, data never does)
 # An environment that declares deploy.dispatch.actors (R294) is never called by ci.yml: only a manual run deploys it, on the tag its input "tag"
 # names, started by one of those actors; the first step of every job refuses any other event or actor before any secret is read.
-#   gh workflow run k3s-deploy.yml --ref v<version> -f environment=<env> -f operation=deploy -f tag=v<version>
-# Every job binds the GitHub Environment named by "environment" (R294): its deployment refs are restricted to the tags v*, its required reviewers (an
+#   gh workflow run k3s-deploy.yml --ref v<version> -f environment=<env> -f stack=<stack> -f operation=deploy -f tag=v<version>
+# Promotion is one image per tag: deploy staging/<stack>, verify, then prod/<stack> from the same tag (the same image sha).
+# Every job binds the GitHub Environment <env>-<stack> of its unit (R294): its deployment refs are restricted to the tags v*, its required reviewers (an
 # environment declaring approval reviewers) approve the run before any step, and it holds:
-#   secrets SOPS_AGE_KEY (a key the environment's members are sealed to): it opens the member vps-ci under .starcistacks/<env>/secrets, the CI
+#   secrets SOPS_AGE_KEY (a key the unit's members are sealed to): it opens the member vps-ci under .starcistacks/<env>/<stack>/secrets, the CI
 #           transport (VPS_SSH_KEY, VPS_KNOWN_HOSTS, VPS_HOST, VPS_USER, optional VPS_PORT)
 # Nothing else passes through CI: the cluster pulls the images with its own pull Secret, and the app's Secrets live on the cluster, made by the owner.
 # Inputs reach scripts only through env. The log of a public repository is public: no step prints a host or a path.
@@ -24,7 +25,11 @@ on:
   workflow_call:
     inputs:
       environment:
-        description: The k3s environment of .starcistacks to deploy, and the GitHub environment holding its key
+        description: The environment of the unit to deploy (dev, staging or prod)
+        required: true
+        type: string
+      stack:
+        description: The stack of the unit to deploy; the job binds the GitHub Environment <environment>-<stack>, holding its key
         required: true
         type: string
       operation:
@@ -40,9 +45,13 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: The k3s environment of .starcistacks to deploy, and the GitHub environment holding its key
+        description: The environment of the unit to deploy (dev, staging or prod)
         required: true
-        type: environment
+        type: {{k3sDispatchEnvironment}}
+      stack:
+        description: The stack of the unit to deploy; the job binds the GitHub Environment <environment>-<stack>, holding its key
+        required: true
+        type: {{k3sDispatchStack}}
       operation:
         description: Deploy the release of this tag, or roll back the release
         required: true
@@ -68,17 +77,20 @@ jobs:
   deploy:
     if: ${{ inputs.operation != 'rollback' }}
     runs-on: {{ciRunsOnTrusted}}
-    environment: ${{ inputs.environment }}
+    environment: ${{ format('{0}-{1}', inputs.environment, inputs.stack) }}
     timeout-minutes: 45
     permissions:
       contents: read
     concurrency:
-      group: k3s-${{ inputs.environment }}
+      group: k3s-${{ inputs.environment }}-${{ inputs.stack }}
       cancel-in-progress: false
     env:
-      STACK_ENVIRONMENT: ${{ inputs.environment }}
+      STACK_UNIT: ${{ inputs.environment }}/${{ inputs.stack }}
     steps:
 {{k3sDispatchGuard}}
+      - name: a declared k3s unit
+        shell: bash
+        run: '[[ " {{k3sUnits}} " == *" $STACK_UNIT "* ]] || { echo "::error::$STACK_UNIT is no k3s unit of .starcistacks/application-stacks.yaml"; exit 1; }'
       - name: require release tag
         shell: bash
         run: '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1'
@@ -98,33 +110,36 @@ jobs:
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
-        run: npx --no-install starci app stack connect --env "$STACK_ENVIRONMENT" --execute
+        run: npx --no-install starci app stack connect --env "$STACK_UNIT" --execute
       - name: deploy the release
         shell: bash
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
-        run: npx --no-install starci app stack deploy --env "$STACK_ENVIRONMENT" --tag "$GITHUB_REF_NAME" --rollback-on-fail --execute
+        run: npx --no-install starci app stack deploy --env "$STACK_UNIT" --tag "$GITHUB_REF_NAME" --rollback-on-fail --execute
       - name: disconnect from the k3s server
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data
         if: ${{ always() }}
-        run: npx --no-install starci app stack disconnect --env "$STACK_ENVIRONMENT" --execute
+        run: npx --no-install starci app stack disconnect --env "$STACK_UNIT" --execute
 
   rollback:
     if: ${{ inputs.operation == 'rollback' }}
     runs-on: {{ciRunsOnTrusted}}
-    environment: ${{ inputs.environment }}
+    environment: ${{ format('{0}-{1}', inputs.environment, inputs.stack) }}
     timeout-minutes: 30
     permissions:
       contents: read
     concurrency:
-      group: k3s-${{ inputs.environment }}
+      group: k3s-${{ inputs.environment }}-${{ inputs.stack }}
       cancel-in-progress: false
     env:
-      STACK_ENVIRONMENT: ${{ inputs.environment }}
+      STACK_UNIT: ${{ inputs.environment }}/${{ inputs.stack }}
     steps:
 {{k3sDispatchGuard}}
+      - name: a declared k3s unit
+        shell: bash
+        run: '[[ " {{k3sUnits}} " == *" $STACK_UNIT "* ]] || { echo "::error::$STACK_UNIT is no k3s unit of .starcistacks/application-stacks.yaml"; exit 1; }'
       - name: require release tag
         shell: bash
         run: '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1'
@@ -144,7 +159,7 @@ jobs:
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
-        run: npx --no-install starci app stack connect --env "$STACK_ENVIRONMENT" --execute
+        run: npx --no-install starci app stack connect --env "$STACK_UNIT" --execute
       - name: roll the release back
         shell: bash
         env:
@@ -154,9 +169,9 @@ jobs:
         run: |
           revision=()
           [ -z "$REVISION" ] || revision=(--release "$REVISION")
-          npx --no-install starci app stack rollback --env "$STACK_ENVIRONMENT" "${revision[@]}" --execute
+          npx --no-install starci app stack rollback --env "$STACK_UNIT" "${revision[@]}" --execute
       - name: disconnect from the k3s server
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data
         if: ${{ always() }}
-        run: npx --no-install starci app stack disconnect --env "$STACK_ENVIRONMENT" --execute
+        run: npx --no-install starci app stack disconnect --env "$STACK_UNIT" --execute

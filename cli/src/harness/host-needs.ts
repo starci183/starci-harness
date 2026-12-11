@@ -6,11 +6,12 @@ import { canonicalService, loadHostRoles, machineServices } from "./host-roles.j
 import type { HostRoles } from "./host-roles.js"
 import { allMachines, LOCAL, readMachines } from "./machines.js"
 import type { Machine, MachinesRead } from "./machines.js"
+import { inLevel, isUnitId } from "../shared/stack-units.js"
 import { locateOps } from "./ops.js"
 
 /**
  * The host services an app environment needs (contexts/harness/host.md "What an app needs"), declared in its
- * `.starcistacks/application-stacks.yaml` as `environments.<env>.hostServices`:
+ * `.starcistacks/application-stacks.yaml` as `environments.<env>/<stack>.hostServices`:
  *
  *   hostServices:
  *     machine: sv-hk-1                # optional; else the server its deploy.remote.serverRecipient belongs to (ops/vps/recipients.yaml), else local
@@ -55,6 +56,8 @@ export const readHostNeeds = (text: string, file: string): HostNeeds[] => {
     }
     const environments = asRecord(asRecord(raw).environments)
     return Object.entries(environments).flatMap(([env, value]) => {
+        // A key that is no unit id is the one-level layout, refused by the hfs shape rule; it is never read as an environment here.
+        if (!isUnitId(env)) return []
         const block = asRecord(value).hostServices
         if (block === undefined || block === null) return []
         const declared = asRecord(block)
@@ -134,7 +137,7 @@ const hostMachines = (): MachinesRead => {
 }
 
 /**
- * Judges the app at `cwd`: every environment that declares hostServices (or only `env`), and refuses with the first refused verdict's code naming
+ * Judges the app at `cwd`: every unit that declares hostServices (or only `env`: a unit id, or a bare environment for every unit of it), and refuses with the first refused verdict's code naming
  * every refused environment. Returns the verdicts when nothing is refused (an app that declares nothing judges nothing). config.yaml and the ops
  * catalog are read only once an environment declares something, and a host without either (a CI runner) judges nothing: `stack deploy` on a
  * runner refused HOST_STATE_NOT_FOUND before it started, for an app that declares no hostServices.
@@ -142,7 +145,7 @@ const hostMachines = (): MachinesRead => {
 export const requireHostServices = (cwd: string, env?: string, read?: MachinesRead, opsDir?: string): NeedsVerdict[] => {
     const file = stacksFileOf(cwd)
     if (file === undefined) return []
-    const declared = readHostNeeds(readFileSync(file, "utf8"), file).filter((needs) => env === undefined || needs.env === env)
+    const declared = readHostNeeds(readFileSync(file, "utf8"), file).filter((needs) => env === undefined || needs.env === env || (!isUnitId(env) && (env === "dev" || env === "staging" || env === "prod") && inLevel(needs.env, env)))
     if (declared.length === 0) return []
     const machines = read ?? hostMachines()
     if (!machines.exists) return declared.map((needs) => ({ env: needs.env, target: needs.machine ?? LOCAL, state: "unjudged", code: null, served: {}, detail: `not judged: this host has no config.yaml (${machines.file}); the machines live on the owner's host, never in the repository` }))

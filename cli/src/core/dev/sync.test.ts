@@ -38,11 +38,11 @@ void test("a change under be/ restarts the api, under fe/ the web, anything a pr
 })
 
 /** A dev compose that builds an object store from the app root, admitting statics/ only, beside a database image built from its own folder. */
-const IMAGE_STACK = "schema: starci/application-stacks@1\nenvironments:\n  dev:\n    composeFiles: [infra/compose/compose.yaml]\n"
-const IMAGE_COMPOSE = "services:\n  store:\n    build:\n      context: ../../../..\n      dockerfile: .starcistacks/images/store/Dockerfile\n    image: app-store:local\n  db:\n    build: ../../../images/db\n  cache:\n    image: redis\n"
+const IMAGE_STACK = "schema: starci/application-stacks@1\nenvironments:\n  dev/app:\n    composeFiles: [infra/compose/compose.yaml]\n"
+const IMAGE_COMPOSE = "services:\n  store:\n    build:\n      context: ../../../../..\n      dockerfile: .starcistacks/images/store/Dockerfile\n    image: app-store:local\n  db:\n    build: ../../../../images/db\n  cache:\n    image: redis\n"
 const IMAGE_FILES: Record<string, string> = {
     ".starcistacks/application-stacks.yaml": IMAGE_STACK,
-    ".starcistacks/dev/infra/compose/compose.yaml": IMAGE_COMPOSE,
+    ".starcistacks/dev/app/infra/compose/compose.yaml": IMAGE_COMPOSE,
     ".starcistacks/images/store/Dockerfile": "FROM scratch\n",
     ".starcistacks/images/store/Dockerfile.dockerignore": "# only the statics\n*\n!statics/\n",
 }

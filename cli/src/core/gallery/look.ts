@@ -3,8 +3,10 @@ import { createRequire } from "node:module"
 import { homedir } from "node:os"
 import { basename, join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
+import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal, UsageError } from "../../shared/errors.js"
+import { declaredUnits, resolveUnit, unitSlug } from "../../shared/stack-units.js"
 import { git, mainCheckout } from "../../shared/git.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { loadSlotRules, slotRoot, withSlot } from "../../harness/slots.js"
@@ -32,7 +34,7 @@ const envSchema = z.strictObject({
         /** The api path of the password sign-in, posted as JSON `{ email, password }`; its Set-Cookie headers are the session. */
         path: z.string().startsWith("/"),
         email: z.string().min(3),
-        /** Where the password is sealed: `.starcistacks/<env>/secrets/<member>.enc.yaml`, key `key`. */
+        /** Where the password is sealed: `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml`, key `key`. */
         password: z.strictObject({ member: z.string().min(1), key: z.string().min(1) }),
     }),
     /** A workspace-scoped app: `route` holds `{workspace}` and prefixes every path; `default` is the demo workspace with real data. */
@@ -306,14 +308,23 @@ const devShaOf = async (root: string): Promise<string | null> => {
     }
 }
 
-/** The evidence folder of a look: `--out`, else `<app root>/.starciwork/evidence/look/<stamp>-<env>`, which git ignores. */
+/** The unit `--env` names over the app's declaration (a bare environment resolves when it holds one stack). */
+const unitOf = (root: string, env: string): string => {
+    try {
+        return resolveUnit(declaredUnits(parse(readFileSync(join(root, ".starcistacks", "application-stacks.yaml"), "utf8"))), env)
+    } catch (error: unknown) {
+        throw new Refusal("LOOK_UNIT_UNKNOWN", error instanceof Error ? error.message : String(error))
+    }
+}
+
+/** The evidence folder of a look: `--out`, else `<app root>/.starciwork/evidence/look/<stamp>-<env>-<stack>`, which git ignores. */
 const evidenceDir = (root: string, out: string | undefined, cwd: string, env: string, at: Date): string => {
     if (out !== undefined && out !== "") return resolve(cwd, out)
     const evidence = join(root, ".starciwork", "evidence")
     mkdirSync(evidence, { recursive: true })
     const ignore = join(evidence, ".gitignore")
     if (!existsSync(ignore)) writeFileSync(ignore, "# local look evidence (starci app look): shots are never source\n*\n")
-    return join(evidence, "look", `${lookStamp(at)}-${env}`)
+    return join(evidence, "look", `${lookStamp(at)}-${unitSlug(env)}`)
 }
 
 /**
@@ -330,11 +341,11 @@ export const appLookVerb = defineVerb({
     schema: "starci/app-look@1",
     flags: {
         app: { kind: "string", summary: "the app: its hfs.json project or folder name, or its folder (default: the app around the working folder)" },
-        env: { kind: "string", summary: "the environment of gallery/look.json to look at (default dev)" },
+        env: { kind: "string", summary: "the unit (<env>/<stack>) of gallery/look.json to look at; a bare environment holding one stack names it (default dev)" },
         paths: { kind: "list", summary: "the routes the change reaches, comma-separated or repeated (/chat,/leads); prefixed by the workspace route when a workspace is chosen", required: true },
         workspace: { kind: "string", summary: "the workspace id (default: the declared demo workspace; none: paths are taken as typed)" },
         widths: { kind: "list", summary: "viewport widths, comma-separated (default 1440,390)" },
-        out: { kind: "string", summary: "the folder for the PNGs and index.json (default: <app>/.starciwork/evidence/look/<stamp>-<env>)" },
+        out: { kind: "string", summary: "the folder for the PNGs and index.json (default: <app>/.starciwork/evidence/look/<stamp>-<env>-<stack>)" },
         settle: { kind: "string", summary: "milliseconds to wait after the page settles, before the shot (default 1500)" },
         lane: { kind: "string", summary: "the lane that holds the shoot slot (default: STARCI_LANE, else the branch lane/<lane>)" },
         wait: { kind: "string", summary: "seconds to wait for a shoot slot before SLOT_BUSY (default: until one frees)" },
@@ -342,8 +353,8 @@ export const appLookVerb = defineVerb({
     },
     run: async (context, flags) => {
         const say = context.progress
-        const env = flags.env ?? "dev"
         const root = appRoot(context.cwd, flags.app)
+        const env = unitOf(root, flags.env ?? "dev")
         const configFile = join(root, ...LOOK_CONFIG.split("/"))
         const settings = lookEnvOf(existsSync(configFile) ? readFileSync(configFile, "utf8") : null, env)
         const workspace = flags.workspace === "none" ? undefined : (flags.workspace ?? settings.workspace?.default)

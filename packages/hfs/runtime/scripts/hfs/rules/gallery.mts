@@ -200,7 +200,7 @@ export function appGalleryFindings({ repoRoot, repo, isRoot, inScope = () => tru
   const findings = [];
   const missing = GALLERY_FILES.filter((file) => readText(repoRoot, at(file)) === null);
   if (missing.length > 0) {
-    const how = base === null ? 'declare environments.dev.local.basePort in .starcistacks/application-stacks.yaml (R389), then run `starci app sync --execute`' : `run \`starci app sync --execute\` (it renders the gallery on port ${port})`;
+    const how = base === null ? 'declare environments.dev/<stack>.local.basePort in .starcistacks/application-stacks.yaml (R389), then run `starci app sync --execute`' : `run \`starci app sync --execute\` (it renders the gallery on port ${port})`;
     findings.push(found('HFS_APP_GALLERY_MISSING', `${params.dir}/`, `the app has no screenshot gallery (missing ${missing.map(at).join(', ')}): every app source repository carries ${params.dir}/, a Vite app that shows ${params.pages}/<area>/<page>/ (the shots and the explain.md of each page, PROJECT-GALLERY-1, PROJECT-GALLERY-2); ${how}`));
   }
   findings.push(...explainFindings(repoRoot, params, inScope));

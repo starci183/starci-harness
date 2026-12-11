@@ -13,7 +13,7 @@ import { migrateSeedsLayout, seedsLayoutMarkdown } from '../codemod/seeds-layout
 import { seedsFindings } from '../runtime/scripts/hfs/rules/seeds.mjs';
 import { readSeedLevel } from '../runtime/scripts/hfs/stack-seeds-config.mjs';
 
-const DECLARATION = 'schema: starci/application-stacks@1\nenvironments:\n  dev: {runtime: docker-compose}\n  production: {runtime: docker-swarm}\n';
+const DECLARATION = 'schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app: {runtime: docker-compose}\n  prod/app: {runtime: docker-swarm}\n';
 
 function app(t: TestContext, files: Record<string, string>): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-seeds-layout-'));
@@ -41,15 +41,15 @@ test('seeds-layout is one of the codemods', () => {
 test('a dry run reports and writes nothing; --execute moves, declares and completes the levels; the result is green and a rerun has nothing to do', (t) => {
   const root = app(t, {
     '.starcistacks/application-stacks.yaml': DECLARATION,
-    '.starcistacks/dev/seeds/Primary Notes.sql': "insert into notes values (1) on conflict do nothing;\n",
-    '.starcistacks/dev/README.md': '# dev\n',
+    '.starcistacks/dev/app/seeds/Primary Notes.sql': "insert into notes values (1) on conflict do nothing;\n",
+    '.starcistacks/dev/app/README.md': '# dev\n',
     'db/seed.sql': "insert into plans values ('free') on conflict do nothing;\n",
   });
   const before = listing(root);
   const dry = migrateSeedsLayout({ root });
   assert.deepEqual(listing(root), before, 'a dry run writes nothing');
   assert.deepEqual(dry.moves, [
-    { from: '.starcistacks/dev/seeds/Primary Notes.sql', to: '.starcistacks/dev/seeds/sql/Primary Notes.sql', entry: 'primary-notes', action: 'move' },
+    { from: '.starcistacks/dev/app/seeds/Primary Notes.sql', to: '.starcistacks/dev/app/seeds/sql/Primary Notes.sql', entry: 'primary-notes', action: 'move' },
     { from: 'db/seed.sql', to: '.starcistacks/seeds/sql/reference.sql', entry: 'reference', action: 'move' },
   ]);
   assert.match(seedsLayoutMarkdown(dry), /2 seed file\(s\) would be moved, 8 level file\(s\) would be created, 0 left for a person/u);
@@ -57,8 +57,8 @@ test('a dry run reports and writes nothing; --execute moves, declares and comple
   const done = migrateSeedsLayout({ root, write: true });
   assert.equal(done.moves.length, 2);
   assert.equal(fs.existsSync(path.join(root, 'db/seed.sql')), false);
-  for (const env of [null, 'dev', 'production']) assert.deepEqual(readSeedLevel(root, env).problems, [], String(env));
-  assert.deepEqual(readSeedLevel(root, 'dev').entries.map((entry) => [entry.id, entry.path, entry.target, entry.mode]), [['primary-notes', 'sql/Primary Notes.sql', 'core', 'upsert']]);
+  for (const env of [null, 'dev/app', 'prod/app']) assert.deepEqual(readSeedLevel(root, env).problems, [], String(env));
+  assert.deepEqual(readSeedLevel(root, 'dev/app').entries.map((entry) => [entry.id, entry.path, entry.target, entry.mode]), [['primary-notes', 'sql/Primary Notes.sql', 'core', 'upsert']]);
   assert.deepEqual(seedsFindings({ repoRoot: root, files: listing(root) }), []);
   const markdown = seedsLayoutMarkdown(done);
   assert.match(markdown, /## Moved[\s\S]*## Created\n\n- \.starcistacks\/seeds\/data\/\.gitkeep/u);
@@ -70,25 +70,25 @@ test('a dry run reports and writes nothing; --execute moves, declares and comple
 test('a target with the same bytes drops the old copy; other bytes, a loose seed that is no SQL and an old reference are left for a person', (t) => {
   const root = app(t, {
     '.starcistacks/application-stacks.yaml': DECLARATION,
-    '.starcistacks/dev/seeds/same.sql': 'select 1;\n',
-    '.starcistacks/dev/seeds/sql/same.sql': 'select 1;\n',
-    '.starcistacks/production/seeds/other.sql': 'select 2;\n',
-    '.starcistacks/production/seeds/sql/other.sql': 'select 3;\n',
-    '.starcistacks/production/seeds/modules.json': '{}\n',
+    '.starcistacks/dev/app/seeds/same.sql': 'select 1;\n',
+    '.starcistacks/dev/app/seeds/sql/same.sql': 'select 1;\n',
+    '.starcistacks/prod/app/seeds/other.sql': 'select 2;\n',
+    '.starcistacks/prod/app/seeds/sql/other.sql': 'select 3;\n',
+    '.starcistacks/prod/app/seeds/modules.json': '{}\n',
     'be/src/modules/platform/database/seed-runner.service.ts': 'const SEED_FILE = "db/seed.sql"\n',
     'be/src/modules/platform/database/seed-connections.client.ts': 'export const seedDirectoryOf = (env: string): string => join(".starcistacks", env, "seeds")\n',
     'be/src/clean.ts': 'export const x = 1\n',
   });
   const report = migrateSeedsLayout({ root, write: true });
-  assert.deepEqual(report.moves, [{ from: '.starcistacks/dev/seeds/same.sql', to: '.starcistacks/dev/seeds/sql/same.sql', entry: 'same', action: 'drop' }]);
-  assert.equal(fs.existsSync(path.join(root, '.starcistacks/dev/seeds/same.sql')), false);
+  assert.deepEqual(report.moves, [{ from: '.starcistacks/dev/app/seeds/same.sql', to: '.starcistacks/dev/app/seeds/sql/same.sql', entry: 'same', action: 'drop' }]);
+  assert.equal(fs.existsSync(path.join(root, '.starcistacks/dev/app/seeds/same.sql')), false);
   assert.deepEqual(report.findings.map((item) => `${item.code} ${item.file}`), [
-    'SEEDS_LAYOUT_NOT_SQL .starcistacks/production/seeds/modules.json',
-    'SEEDS_LAYOUT_CONFLICT .starcistacks/production/seeds/other.sql',
+    'SEEDS_LAYOUT_NOT_SQL .starcistacks/prod/app/seeds/modules.json',
+    'SEEDS_LAYOUT_CONFLICT .starcistacks/prod/app/seeds/other.sql',
     'SEEDS_LAYOUT_REFERENCE be/src/modules/platform/database/seed-connections.client.ts:1',
     'SEEDS_LAYOUT_REFERENCE be/src/modules/platform/database/seed-runner.service.ts:1',
   ]);
-  assert.equal(fs.readFileSync(path.join(root, '.starcistacks/production/seeds/sql/other.sql'), 'utf8'), 'select 3;\n', 'a conflict keeps both copies');
+  assert.equal(fs.readFileSync(path.join(root, '.starcistacks/prod/app/seeds/sql/other.sql'), 'utf8'), 'select 3;\n', 'a conflict keeps both copies');
   assert.match(seedsLayoutMarkdown(report), /## Left for a person/u);
 });
 
@@ -107,6 +107,6 @@ test('codemodMain runs seeds-layout dry by default and exits 1 while a case is l
   assert.equal(fs.existsSync(path.join(clean, 'db/seed.sql')), true);
   assert.equal(codemodMain(['seeds-layout', '--execute', '--json'], { cwd: clean, stdout: (text) => out.push(text) }), 0);
   assert.equal(JSON.parse(out.at(-1) ?? '{}').schema, 'starci/seeds-layout-report@1');
-  const left = app(t, { '.starcistacks/application-stacks.yaml': DECLARATION, '.starcistacks/dev/seeds/x.csv': '' });
+  const left = app(t, { '.starcistacks/application-stacks.yaml': DECLARATION, '.starcistacks/dev/app/seeds/x.csv': '' });
   assert.equal(codemodMain(['seeds-layout'], { cwd: left, stdout: () => undefined }), 1);
 });

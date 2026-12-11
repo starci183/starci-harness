@@ -33,22 +33,24 @@ export const figureItems = (items: readonly Figure[], isLoading: boolean): reado
  * by whitespace only. It answers its own width, not the viewport's: one row from 40rem, 2 x 2 from 18rem (a last odd figure keeps its column),
  * one column below. A figure's `delta` is a soft chip right after the value (0.64.71).
  * A real `<dl>`: the term, then the figure and its unit, then its meta as a second `<dd>` of the same term.
- * A figure's `tone` draws a small tone dot before its label and never tints the value (0.64.70); its `action` is a round 32 `IconButton` at the end of the value line (0.64.28).
+ * A figure's `flag` is a soft chip on its foot line, under the value (0.64.72); its `action` is a round 32 `IconButton` at the end of the value line (0.64.28).
  */
 export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly items: readonly Figure[]; readonly isLoading: boolean; readonly isDisabled?: boolean }) => {
     const pending = (value: string | number) => <SkeletonPlaceholder>{value}</SkeletonPlaceholder>
     return (
+        <div className="starci-core-figure-strip">
         <dl
             className="starci-core-description-list"
             data-contract="HIERARCHY-3 TRUTH-1"
             data-grammar-description-layout="stat-strip"
             data-grammar-figure-count={items.length}
+            style={{ "--starci-core-figure-count": items.length } as CSSProperties}
             {...(isLoading ? { "aria-busy": true, "data-loading": "true" } : {})}
         >
             {items.map((item) => {
                 const follows = item.href !== undefined && !isLoading && !isDisabled && item.isDisabled !== true
                 return (
-                <div key={item.id} className="starci-core-description-pair" style={{ "--starci-core-figure-chars": String(item.value).length } as CSSProperties} data-grammar-description-pair="true" data-grammar-figure-destination={item.href === undefined ? undefined : "true"} {...(item.tone === undefined || isLoading ? {} : { "data-grammar-figure-tone": item.tone })}>
+                <div key={item.id} className="starci-core-description-pair" style={{ "--starci-core-figure-chars": String(item.value).length } as CSSProperties} data-grammar-description-pair="true" data-grammar-figure-destination={item.href === undefined ? undefined : "true"}>
                     <dt className="starci-core-description-term starci-core-description-stat-term">
                         {item.icon === undefined ? null : <IconTile source={item.icon} tone="neutral" />}
                         <span>{item.term}</span>
@@ -56,7 +58,6 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
                     <dd
                         className="starci-core-description-value starci-core-description-figure"
                         data-contract="FONT-5"
-                        {...(item.tone === undefined || isLoading ? {} : { "data-grammar-figure-tone": item.tone })}
                         {...(item.action === undefined ? {} : { "data-grammar-figure-action": "true" })}
                     >
                         <span className="starci-core-description-figure-value">{isLoading ? pending(item.value) : item.value}</span>
@@ -88,6 +89,11 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
                             </span>
                         )}
                     </dd>
+                    {item.flag === undefined || isLoading ? null : (
+                        <dd className="starci-core-description-flag" data-grammar-figure-flag={item.flag.tone}>
+                            <Badge tone={item.flag.tone}>{item.flag.text}</Badge>
+                        </dd>
+                    )}
                     {item.meta === undefined ? null : (
                         <dd className="starci-core-description-meta" data-contract="FONT-2" {...(item.trend === undefined || isLoading ? {} : { "data-grammar-trend-tone": trendTone(item) })}>
                             {item.trend === undefined || isLoading ? null : (
@@ -106,5 +112,6 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
                 )
             })}
         </dl>
+        </div>
     )
 }

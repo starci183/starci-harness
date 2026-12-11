@@ -10,7 +10,7 @@ test-results/
 .tools/
 # Generated code is rebuilt by prebuild / pretypecheck, never tracked.
 __generated__/
-# Plaintext secrets never enter the tree; the sealed form is .starcistacks/<env>/secrets/<slug>.enc.
+# Plaintext secrets never enter the tree; the sealed form is .starcistacks/<env>/<stack>/secrets/<slug>.enc.
 .env
 .env.*
 !.env.example

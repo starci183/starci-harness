@@ -55,7 +55,7 @@ export interface DatabaseDecl {
   /** The sealed custody value the first start gives the app role (hfs.json `db.appRole`, default app_be) as its password, or null when none is declared. */
   appPassword: SealedRef | null;
 }
-/** One value of an environment's sealed custody: the member under `.starcistacks/<env>/secrets` and the key inside it. */
+/** One value of an environment's sealed custody: the member under `.starcistacks/<env>/<stack>/secrets` and the key inside it. */
 export interface SealedRef { member: string; key: string }
 /** Where the database of an app runs (see DatabaseDecl.target). */
 export type DatabaseTarget = 'stack' | 'external';

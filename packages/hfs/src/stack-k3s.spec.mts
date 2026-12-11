@@ -35,8 +35,10 @@ images:
     namespace: nivo
     pushSecret: {username: REGISTRY_USERNAME, password: REGISTRY_PASSWORD}
     pullSecret: {name: nivo-registry, member: registry, usernameKey: REGISTRY_PULL_USER, passwordKey: REGISTRY_PULL_TOKEN}
+stacks:
+  control: {summary: the control plane}
 environments:
-  control:
+  prod/control:
     status: supported
     runtime: k3s
     components: {}
@@ -69,15 +71,15 @@ function tree(change: (declaration: string) => string = (text) => text): string 
   const write = (file: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); };
   write('hfs.json', JSON.stringify({ project: 'nivo' }));
   write('.starcistacks/application-stacks.yaml', change(DECLARATION));
-  write('.starcistacks/control/README.md', '# control\n');
-  write('.starcistacks/control/infra/k3s/values.yaml', 'replicas: 1\n');
-  for (const member of ['vps', 'license', 'registry']) write(`.starcistacks/control/secrets/${member}.enc.yaml`, 'sops: {}\n');
+  write('.starcistacks/prod/control/README.md', '# control\n');
+  write('.starcistacks/prod/control/infra/k3s/values.yaml', 'replicas: 1\n');
+  for (const member of ['vps', 'license', 'registry']) write(`.starcistacks/prod/control/secrets/${member}.enc.yaml`, 'sops: {}\n');
   write('charts/nivo-control/Chart.yaml', 'apiVersion: v2\nname: nivo-control\nversion: 0.1.0\n');
   write('charts/nivo-control/templates/deploy.yaml', 'kind: Deployment\n');
   return root;
 }
 
-const probeOf = (root: string) => ({ exists: (rel: string) => fs.existsSync(path.join(root, '.starcistacks/control', rel)), repoExists: (rel: string) => fs.existsSync(path.join(root, rel)), members: new Set(['vps', 'license', 'registry']) });
+const probeOf = (root: string) => ({ exists: (rel: string) => fs.existsSync(path.join(root, '.starcistacks/prod/control', rel)), repoExists: (rel: string) => fs.existsSync(path.join(root, rel)), members: new Set(['vps', 'license', 'registry']) });
 const messages = (problems: Array<{ at: string; message: string }>): string => problems.map((problem) => `${problem.at}: ${problem.message}`).join('\n');
 
 test('a k3s deploy block normalises: release defaults to the namespace, the registry comes from images.registry', () => {
@@ -166,7 +168,7 @@ function setup(change?: (declaration: string) => string) {
   };
   const sops = { decrypt: (file: string) => members[path.basename(file).replace('.enc.yaml', '')] ?? {}, updateKeys: () => {} };
   const ctx = stackContext({ cwd: root, env: {}, sops, stdout: (text) => out.push(text), stderr: (text) => out.push(text), sleep: async () => {}, fetch: (async () => new Response('ok', { status: 200 })) as typeof fetch });
-  const config = loadDeployConfig({ repoRoot: root, env: 'control' });
+  const config = loadDeployConfig({ repoRoot: root, env: 'prod/control' });
   return { root, ctx, config, out };
 }
 
@@ -342,13 +344,13 @@ test('stack verbs of a k3s environment: a Swarm verb is refused naming what it t
   const { root } = setup();
   let err = '';
   const io = { cwd: root, env: {}, stdout: () => {}, stderr: (text: string) => { err += text; } };
-  assert.equal(await stackMain(['prepare', '--env', 'control'], io), 2);
+  assert.equal(await stackMain(['prepare', '--env', 'prod/control'], io), 2);
   assert.match(err, /STACK_K3S_UNSUPPORTED: stack prepare is a Swarm verb: a k3s environment takes render, deploy, verify, status, rollback, connect, disconnect/);
   err = '';
-  assert.equal(await stackMain(['deploy', '--env', 'control', '--urgent', '--reason', 'x'], io), 2);
+  assert.equal(await stackMain(['deploy', '--env', 'prod/control', '--urgent', '--reason', 'x'], io), 2);
   assert.match(err, /STACK_K3S_UNSUPPORTED: a k3s deploy takes --image, --sha, --tag, --rollback-on-fail and --execute/);
   let printed = '';
-  const code = await stackMain(['render', '--env', 'control', '--sha', 'abcdef1', '--json'], { ...io, stdout: (text) => { printed += text; } });
+  const code = await stackMain(['render', '--env', 'prod/control', '--sha', 'abcdef1', '--json'], { ...io, stdout: (text) => { printed += text; } });
   assert.equal(code, 0);
   assert.equal(JSON.parse(printed).release, 'nivo-control');
 });

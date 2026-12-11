@@ -250,7 +250,7 @@ stands for. A new, changed or previously red file runs, and its green run is rec
   build output (the world boots modules, migrations and seeds that no import of the spec names);
 - the world declaration, `src/tests/world/**`;
 - the lockfiles of the jest root and the app root;
-- the stack definition, `.starcistacks/application-stacks.yaml` and every `.starcistacks/<env>/` but its sealed `runtime/` (so a change of `tests.workers`
+- the stack definition, `.starcistacks/application-stacks.yaml` and every `.starcistacks/<env>/<stack>/` but its sealed `runtime/` (so a change of `tests.workers`
   re-runs the files, once);
 - the versions of `@starci/test-world` and `@starci/jest-preset`, and the kind.
 

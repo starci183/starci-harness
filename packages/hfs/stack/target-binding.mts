@@ -5,6 +5,7 @@ import path from 'node:path';
 import type { DeployConfig } from './config.mjs';
 import type { StackContext } from './context.mjs';
 import { refusal } from './errors.mjs';
+import { isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
 
 /** The public binding of a native owner to its docker-swarm target. */
 export interface TargetBinding {
@@ -52,7 +53,7 @@ export function parseTargetBinding(text: unknown, kind: string): Readonly<Target
   // reason: the binding is parsed JSON from a flag; every field is checked below before use
   let binding: any;
   try { if (typeof text !== 'string' || text.length > 4096) denied(); binding = JSON.parse(text as string); } catch { denied(); }
-  if (binding?.kind !== kind || !slug(binding.environment)) denied();
+  if (binding?.kind !== kind || !isUnitId(binding.environment)) denied();
   if (kind === 'docker-swarm') {
     if (!exact(binding, ['kind', 'environment', 'stack', 'host', 'user', 'port']) || !slug(binding.stack)
       || !host(binding.host) || !label(binding.user) || binding.port !== 22) denied();

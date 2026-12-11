@@ -17,6 +17,7 @@ import { findStackDeclaration, readDeclaration, STACK_ROOT } from '../../lib/sta
 import { STATICS_DIR, storageNeed } from '../../lib/storage-need.mjs';
 import { found, readJson } from './read.mjs';
 import type { Finding, Parsed, Repo } from './rule-types.mjs';
+import { isUnitId } from '../../lib/stack-units.mjs';
 
 const STACK_FILE = `${STACK_ROOT}/application-stacks.yaml`;
 const OVERRIDE = `${STACK_ROOT}/images/storage/Dockerfile`;
@@ -88,7 +89,8 @@ export function storageImageFindings(input: {
   const hasFolder = staticsFiles.some((file) => file.startsWith(`${STATICS_DIR}/`));
   const findings: Finding[] = [];
   for (const [environment, spec] of Object.entries(stack.environments)) {
-    if (!plain(spec)) continue;
+    // A key that is no unit id is the one-level layout, refused by the shape rule (rules/stacks.mts); never judged as a unit.
+    if (!isUnitId(environment) || !plain(spec)) continue;
     const at = `environments.${environment}`;
     if (spec.runtime === 'docker-compose' && plain(spec.local)) {
       const services = compose(environment, spec);

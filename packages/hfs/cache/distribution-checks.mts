@@ -2,33 +2,40 @@
 // an app may carry a self-hosted distribution at its root, `charts/<chart>/` (Helm 3), `deploy/k3s/*.sh` (the install script) and `terraform/` (a root module is any folder
 // that tracks .tf files). It runs inside the `checks` step, beside the project checks (cache/project-checks.mts), wherever the hfs gate runs, and only when the app tracks one of them:
 //   chart       `helm lint <chart>` and `helm template <chart> | kubeconform -strict` (the render goes to a temp file, since the governed port has no stdin), once per
-//               `charts/<chart>/ci/*.yaml` values file when the chart has some (chart-testing's convention), else with its defaults;
+//               `charts/<chart>/ci/*.yaml` values file when the chart has some (chart-testing's convention), else with its defaults. A chart whose Chart.yaml
+//               declares dependencies is judged in a temporary copy of the tracked charts/ tree (so a `file://../<x>` sibling resolves and the working tree is
+//               never written): `helm dependency build` fills its charts/ from the tracked Chart.lock (the pinned versions; the fetched charts/*.tgz are
+//               untracked by convention), then lint and template run on the copy. A failed fetch is HFS_DIST_DEPS_FAILED, told apart as offline (the
+//               network or the registry did not answer: a warning on a dev machine, an error in CI, like a missing tool) or a broken lock (out of sync with
+//               Chart.yaml, a version or chart the repository does not serve: always an error), and the chart is not linted then;
 //   terraform   per root module, `terraform fmt -check`, then `terraform init -backend=false` and `terraform validate`;
 //   shell       `shellcheck` over every tracked `deploy/k3s/*.sh`;
 //   drift       the images and the env var names the rendered chart uses are a subset of what `.starcistacks/application-stacks.yaml` and the key rosters of its
-//               environments (`.starcistacks/<env>/runtime/env/KEYS.md` of every declared environment: dev, k3s and Swarm alike) declare (the contract: "map them,
+//               units (`.starcistacks/<env>/<stack>/runtime/env/KEYS.md` of every declared unit: dev, k3s and Swarm alike) declare (the contract: "map them,
 //               never invent new names"); an image is declared by a component's `image:`, a `deploy.images` entry (its published name) or `images.jobs`.
 // A tool missing from the machine is HFS_DIST_TOOL_MISSING naming the install command: a warning on a dev machine (CI judges it), an error in CI (CI or GITHUB_ACTIONS set),
 // where an unrun check would be a green nobody earned. A tool that exits non-zero is HFS_DIST_CHECK_FAILED with its exit and last lines; a name or an image outside the
-// declarations is HFS_DIST_DRIFT. Nothing is cached: a tool reads what it reads (the network for `terraform init`), and an app without a distribution runs none of it.
+// declarations is HFS_DIST_DRIFT. Nothing is cached: a tool reads what it reads (the network for `terraform init` and `helm dependency build`, whose input is the
+// tracked Chart.lock), and an app without a distribution runs none of it.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import type { ParityRun } from './parity-family.mjs';
+import { isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
 
 /** The findings of the family. */
 export const DIST_TOOL_MISSING = 'HFS_DIST_TOOL_MISSING';
 export const DIST_CHECK_FAILED = 'HFS_DIST_CHECK_FAILED';
 export const DIST_DRIFT = 'HFS_DIST_DRIFT';
+export const DIST_DEPS_FAILED = 'HFS_DIST_DEPS_FAILED';
 /** The most lines of a red tool's output its finding carries. */
 const TAIL_LINES = 20;
 const APPLICATION_STACKS = '.starcistacks/application-stacks.yaml';
-/** The key roster of an environment: what its README and KEYS.md list for the deploy. */
-const KEYS_OF = (environment: string): string => `.starcistacks/${environment}/runtime/env/KEYS.md`;
-const ROSTERS = '.starcistacks/<env>/runtime/env/KEYS.md';
-const ENVIRONMENT_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/u;
+/** The key roster of a unit (`<env>/<stack>`): what its README and KEYS.md list for the deploy. */
+const KEYS_OF = (unit: string): string => `.starcistacks/${unit}/runtime/env/KEYS.md`;
+const ROSTERS = '.starcistacks/<env>/<stack>/runtime/env/KEYS.md';
 const IMAGE_NAME = /^[a-z][a-z0-9-]*$/u;
 
 /** The tools the family runs. */
@@ -73,6 +80,19 @@ export function distributionOf(tracked: readonly string[]): Distribution {
   return { charts: [...charts].sort(), modules: [...modules].sort(), scripts: scripts.sort() };
 }
 
+/** True when a chart's Chart.yaml (its text) declares dependencies, which `helm dependency build` must fetch before the chart can be linted or rendered. */
+export function declaresDependencies(chartYaml: string): boolean {
+  let parsed: unknown;
+  try { parsed = parseYaml(chartYaml); } catch { return false; }
+  const dependencies = mappingOf(parsed)['dependencies'];
+  return Array.isArray(dependencies) && dependencies.length > 0;
+}
+
+/** What a failed `helm dependency build` printed means: the network or a registry did not answer (`offline`), or the lock cannot be built (`lock`). */
+export function dependencyFailureOf(output: string): 'offline' | 'lock' {
+  return /dial tcp|no such host|i\/o timeout|connection refused|actively refused|network is unreachable|proxyconnect|tls handshake timeout|temporary failure in name resolution|context deadline exceeded|could not resolve host|connection reset/iu.test(output) ? 'offline' : 'lock';
+}
+
 /** The last TAIL_LINES non-empty lines of an output, joined. */
 const tailOf = (text: string): string => text.split(/\r?\n/u).map((line) => line.trimEnd()).filter((line) => line.trim() !== '').slice(-TAIL_LINES).join('\n');
 
@@ -110,9 +130,9 @@ export const imageName = (reference: string): string => (reference.split('@')[0]
 const parsedStacks = (stacks: string): any => { try { return parseYaml(stacks); } catch { return null; } };
 const mappingOf = (value: unknown): Record<string, unknown> => (value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {});
 
-/** The key rosters the drift reads: the KEYS.md path of every environment the declaration names (dev, k3s and Swarm alike), sorted. */
+/** The key rosters the drift reads: the KEYS.md path of every unit the declaration names (dev, k3s and Swarm alike), sorted; a key that is no unit id is skipped. */
 export function rosterFiles(stacks: string): string[] {
-  return Object.keys(mappingOf(parsedStacks(stacks)?.environments)).filter((name) => ENVIRONMENT_NAME.test(name)).sort().map(KEYS_OF);
+  return Object.keys(mappingOf(parsedStacks(stacks)?.environments)).filter(isUnitId).sort().map(KEYS_OF);
 }
 
 /** The env var names the declarations hold: every upper-case name of application-stacks.yaml and of the key rosters of its environments (joined in `keys`). */
@@ -199,15 +219,49 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
   const stacks = read(APPLICATION_STACKS);
   const keys = rosterFiles(stacks).map(read).join('\n');
 
+  /**
+   * The folder a chart is judged from: the chart itself when it declares no dependencies, else a temporary copy of the tracked charts/ tree whose chart
+   * `helm dependency build` filled from its Chart.lock (null when that failed: HFS_DIST_DEPS_FAILED, offline or a broken lock).
+   */
+  const judgedChart = async (chart: string, scratch: string): Promise<string | null> => {
+    if (!declaresDependencies(read(`${chart}/Chart.yaml`))) return chart;
+    const copy = path.join(scratch, 'tree');
+    for (const file of ports.tracked.filter((tracked) => tracked.startsWith('charts/'))) {
+      const target = path.join(copy, file);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      try { fs.copyFileSync(path.join(repoRoot, file), target); } catch { /* a tracked file deleted in the working tree is not copied */ }
+    }
+    const folder = path.join(copy, chart);
+    const label = `helm dependency build ${chart}`;
+    const result = await run({ kind: 'install', label: `app check distribution ${label}`, cwd: folder, argv: ['helm', 'dependency', 'build', '.'], env });
+    if (result.status === 0 && result.error === undefined) { lines.push(`  distribution ${label}: green`); return folder; }
+    const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
+    const output = tailOf(`${result.stdout}\n${result.stderr}`);
+    const offline = dependencyFailureOf(`${output}\n${exit}`) === 'offline';
+    const lock = ports.tracked.includes(`${chart}/Chart.lock`) ? `${chart}/Chart.lock` : `${chart}/Chart.yaml (no Chart.lock is tracked)`;
+    findings.push({
+      code: DIST_DEPS_FAILED, level: offline && !ci ? 'warning' : 'error', path: chart,
+      message: offline
+        ? `helm dependency build of ${chart} could not reach a chart repository (${exit}), so the chart was not linted or rendered${ci ? ' (in CI an unrun distribution check is an error: give the job network access to the repositories of Chart.lock)' : '; CI runs it'}${output === '' ? '' : `\n${output}`}`
+        : `helm dependency build of ${chart} failed (${exit}): the dependencies of ${lock} cannot be built. Run \`helm dependency update ${chart}\` and commit its Chart.lock when it is out of sync with Chart.yaml, or pin a version the repository serves${output === '' ? '' : `\n${output}`}`,
+    });
+    lines.push(`  distribution ${label}: ${offline ? 'not run, offline' : `red (${exit})`}`);
+    return null;
+  };
+
   for (const chart of found.charts) {
     const valuesFiles = ports.tracked.filter((file) => file.startsWith(`${chart}/ci/`) && /\.ya?ml$/u.test(file));
     const variants: (string | null)[] = valuesFiles.length === 0 ? [null] : valuesFiles;
-    if (have('helm', `helm lint and helm template of ${chart}`, chart)) {
+    if (!have('helm', `helm lint and helm template of ${chart}`, chart)) continue;
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-chart-'));
+    try {
+      const judged = await judgedChart(chart, scratch);
+      if (judged === null) continue;
       for (const values of variants) {
-        const flags = values === null ? [] : ['-f', values];
+        const flags = values === null ? [] : ['-f', judged === chart ? values : path.join(repoRoot, values)];
         const label = `${chart}${values === null ? '' : ` (${path.posix.basename(values)})`}`;
-        await exec(`helm lint ${label}`, repoRoot, ['helm', 'lint', chart, ...flags], chart);
-        const rendered = await exec(`helm template ${label}`, repoRoot, ['helm', 'template', 'release', chart, ...flags], chart);
+        await exec(`helm lint ${label}`, repoRoot, ['helm', 'lint', judged, ...flags], chart);
+        const rendered = await exec(`helm template ${label}`, repoRoot, ['helm', 'template', 'release', judged, ...flags], chart);
         if (!rendered.green) continue;
         if (have('kubeconform', `the schema check of ${label}`, chart)) {
           const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-dist-'));
@@ -224,7 +278,7 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
           lines.push(`  distribution drift ${label}: ${drift.length === 0 ? 'green' : `red (${drift.length})`}`);
         }
       }
-    }
+    } finally { fs.rmSync(scratch, { recursive: true, force: true }); }
   }
 
   for (const module of found.modules) {

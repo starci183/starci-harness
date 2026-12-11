@@ -8,7 +8,7 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
-import { desiredRoutes, observedRoutes, planEdge, renderEdge, servedTarget } from "./edge.js"
+import { desiredRoutes, observedRoutes, planEdge, renderEdge, serviceConflicts, servedTarget } from "./edge.js"
 import { applyPlan, applySteps, stepScript, describePlan, planHost, statusFrom, undeclaredOf } from "./host.js"
 import type { Images } from "./model.js"
 import { readObserved } from "./probe.js"
@@ -482,4 +482,21 @@ void test("BuildKit runs as the plain image --privileged inside the rootless bui
     const stale = find({ ...daemon, containers: daemon.containers.map((container) => (container.name === "build-buildkit" ? { ...container, render: "000000000000" } : container)) })
     assert.equal(stale?.action, "update")
     assert.ok(stale.detail.some((line) => line.includes("run flags differ")))
+})
+
+void test("two k3s addons on one platform and one edgeService keep every domain of both routed; a shared name with another target is blocked", () => {
+    const staging = ["  web-staging:", "    on: k3s", "    apps: [landing, admin]", "    namespace: web-staging", "    release: web-staging", "    edgeService: gateway", "    domains: [staging.example.vn, admin.staging.example.vn]", ""].join("\n")
+    const text = fixtureText.replace("  vms:\n    on: vm", `${staging}  vms:\n    on: vm`)
+    assert.notEqual(text, fixtureText)
+    const parsed = parseHostConfig(text, fixturePath)
+    const stack = parse(renderEdge(parsed, desiredRoutes(parsed), images.socat)) as { services: Record<string, { command: string[]; deploy: { labels: Record<string, string> } }> }
+    const rules = Object.entries(stack.services.gateway?.deploy.labels ?? {}).filter(([key]) => key.endsWith(".rule")).map(([, rule]) => rule)
+    for (const domain of ["example.vn", "admin.example.vn", "staging.example.vn", "admin.staging.example.vn"]) assert.ok(rules.includes(`Host(\`${domain}\`)`), `${domain} is routed`)
+    assert.deepEqual(stack.services.gateway?.command, ["TCP-LISTEN:8080,fork,reuseaddr", "TCP:192.168.122.10:30080"])
+    // the same name on a different target cannot be one forwarder: the plan says so instead of dropping a route
+    const clash = [
+        { service: "gateway", target: "a:1", owner: "x", domains: ["a.example.vn"], names: [] },
+        { service: "gateway", target: "b:2", owner: "y", domains: ["b.example.vn"], names: [] },
+    ]
+    assert.equal(serviceConflicts(clash).length, 1)
 })

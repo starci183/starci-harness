@@ -13,8 +13,8 @@ const FILES: Readonly<Record<string, string>> = {
     "ordered/.starcistacks/seeds/sql/b.sql": "SELECT 2",
     "ordered/.starcistacks/seeds/sql/a.sql": "SELECT 1",
     "ordered/.starcistacks/seeds/sql/notes.txt": "not run",
-    "ordered/.starcistacks/dev/seeds/sql/c.sql": "SELECT 3",
-    "ordered/.starcistacks/dev/seeds/sql/empty.sql": "   ",
+    "ordered/.starcistacks/dev/app/seeds/sql/c.sql": "SELECT 3",
+    "ordered/.starcistacks/dev/app/seeds/sql/empty.sql": "   ",
     "blocked/.starcistacks/seeds/sql": "a file where the sql folder belongs",
 }
 
@@ -62,7 +62,7 @@ describe("SeedRunnerService", () => {
             ],
         }).compile()
 
-        await moduleRef.get(SeedRunnerService).run("production")
+        await moduleRef.get(SeedRunnerService).run("prod/app")
 
         expect(entityManager.query).not.toHaveBeenCalled()
     })

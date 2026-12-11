@@ -46,12 +46,12 @@ interface RenderedOverride {
 /** Exercise managed rendering with synthetic custody and a Docker seam; no real credentials or daemon are used. */
 // reason: `spec` and `model` are parsed YAML of the scaffolded stack; the helper reads only the fields typed below.
 async function renderedOverride(root: string, spec: any, model: any): Promise<{ override: RenderedOverride; configName: string; release: { configs: unknown } }> {
-  const envDir = path.join(root, '.starcistacks', 'production');
+  const envDir = path.join(root, '.starcistacks', 'prod', 'app');
   const services = new Set<string>(Object.keys(model.services));
   const members = new Set<string>(spec.secrets.map((member: { name: string }) => member.name));
   const normalized = normalizeDeploy(spec.deploy, { project: 'demo', probe: { exists: (relative: string) => fs.existsSync(path.join(envDir, relative)), services, members } });
   assert.deepEqual(normalized.problems, []);
-  const config = { ...normalized.config!, env: 'production', project: 'demo', members, services, repoRoot: root, envDir, secretsDir: path.join(envDir, 'secrets'),
+  const config = { ...normalized.config!, env: 'prod/app', project: 'demo', members, services, repoRoot: root, envDir, secretsDir: path.join(envDir, 'secrets'),
     stackFile: path.join(envDir, 'infra', 'swarm', 'stack.yaml') };
   const fixtureMembers = {
     'core-db-url': { CORE_DB_URL: 'postgresql://fixture.invalid/database' },
@@ -120,19 +120,19 @@ test('the starter keeps its vector backing in its db service without a Qdrant de
   assert.deepEqual(declaration.sides.be.backing ?? [], []);
   assert.ok(!Object.keys(pkg.dependencies).some((name: string) => name.startsWith('@qdrant/')));
   assert.deepEqual(stacks.backing, { db: { provider: 'postgres', component: 'db' } });
-  for (const file of ['dev/infra/compose/compose.yaml', 'production/infra/swarm/stack.yaml']) {
+  for (const file of ['dev/app/infra/compose/compose.yaml', 'prod/app/infra/swarm/stack.yaml']) {
     const model = parseYaml(read(`.starcistacks/${file}`));
     assert.ok(!Object.values<{ image: string }>(model.services).some((service) => service.image.includes('qdrant')));
   }
-  const model = parseYaml(read('.starcistacks/production/infra/swarm/stack.yaml'));
-  const { override } = await renderedOverride(root, stacks.environments.production, model);
+  const model = parseYaml(read('.starcistacks/prod/app/infra/swarm/stack.yaml'));
+  const { override } = await renderedOverride(root, stacks.environments['prod/app'], model);
   assert.equal(override.version, model.version);
   assert.deepEqual(Object.keys(override.services).sort(), ['api', 'db', 'storage', 'web']);
 });
 
 test('the scaffold leaves Compose versions to the runtime default', (t) => {
   const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, into: tempRoot(t), presets: bundledPresets(), lock: lockedOk, initGit: init });
-  const composeFiles = files.filter((file) => /^\.starcistacks\/[^/]+\/infra\/(?:swarm|compose)\/[^/]+\.ya?ml$/u.test(file));
+  const composeFiles = files.filter((file) => /^\.starcistacks\/[^/]+\/[^/]+\/infra\/(?:swarm|compose)\/[^/]+\.ya?ml$/u.test(file));
   assert.ok(composeFiles.length > 0, 'the starter has stack sources');
   for (const file of composeFiles) {
     const model = parseYaml(fs.readFileSync(path.join(root, ...file.split('/')), 'utf8'));

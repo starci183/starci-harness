@@ -37,7 +37,7 @@ command, runs the spec files it names with the specs of every changed file under
 contract run naming none, the task's own) by path, a
 live-provider spec only when named, and narrows its coverage to the changed logic files (`coverage: changed`,
 `cli/src/harness/coverage-scope.ts`). A named live-provider spec gets the keys its `useSandbox` declares from the app's
-custody (`.starcistacks/<env>` sealed members) in that run's environment only; seal a key there (`starci app secret set
+custody (`.starcistacks/<env>/<stack>` sealed members) in that run's environment only; seal a key there (`starci app secret set
 <env> <member> <KEY> --from-host <KEY>`), never in a file or the spec; declare the keys as string literals, inline or in a `const` of the spec or
 of a relative module it imports, so the harness can read them. An agent runs a live-provider spec only through the same run,
 `starci test live <spec...>` (or its contract's dry replay), never by `npm run test:e2e` or jest directly: a run outside

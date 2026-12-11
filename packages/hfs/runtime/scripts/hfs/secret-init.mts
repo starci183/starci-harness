@@ -11,6 +11,7 @@ import { runProgram } from "../api/process/run-program.mjs";
 import { claimFile } from "../api/fs/claim-file.mjs";
 import { expectedRecipients, firstRuleFor, memberProbe, policyAppOf, recipientPolicy, serverRecipientOf, type CreationRule, type RecipientPolicy } from "../lib/sops-recipients.mjs";
 import { declaredSealedMembers, materializeDeclaredPlaceholders } from "./sealed-members.mjs";
+import { declaredUnits } from "../lib/stack-units.mjs";
 import { defaultSops } from "./secret-sops.mjs";
 import {
   mainCheckout,
@@ -19,12 +20,13 @@ import {
   secretRoots,
 } from "./secret-files.mjs";
 
-const PATH_RULE = String.raw`\.starcistacks[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
+/** The app-wide rule: the members of every unit `.starcistacks/<env>/<stack>/secrets/` (scripts/lib/stack-units.mts). */
+const PATH_RULE = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
 /** The rule an earlier init wrote, which matches legacy `.enc` members only; init and recipients treat it as the app's own. */
-const LEGACY_PATH_RULE = String.raw`\.starcistacks[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc$`;
-/** The path_regex of one environment's rule: its members, current or legacy. */
+const LEGACY_PATH_RULE = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc$`;
+/** The path_regex of one unit's rule (`environment` is the unit id `<env>/<stack>`, its slash matching either separator): its members, current or legacy. */
 export const environmentRule = (environment: string): string =>
-  String.raw`\.starcistacks[/\\]` + environment + String.raw`[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
+  String.raw`\.starcistacks[/\\]` + environment.split('/').join(String.raw`[/\\]`) + String.raw`[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
 const AGE_IDENTITY_NAME = /^SOPS_AGE_KEY(?:_FILE)?$/i;
 const INITIALIZATION_PATH_RULES: readonly (string | undefined)[] = [PATH_RULE, LEGACY_PATH_RULE];
 const MANAGED_HEADER = "# Managed by starci app secret init and recipients: one rule per environment, public age recipients only.\n";
@@ -93,8 +95,8 @@ export interface PolicyRules {
 export function policyCreationRules(repoRoot: string, rules: readonly SopsRule[], policy: RecipientPolicy = recipientPolicy()): PolicyRules {
   let stackDoc: unknown = null;
   try { stackDoc = parseYaml(fs.readFileSync(path.join(repoRoot, ".starcistacks", "application-stacks.yaml"), "utf8")); } catch { stackDoc = null; }
-  const declared = stackDoc && typeof stackDoc === "object" && (stackDoc as { environments?: unknown }).environments;
-  const environments = declared && typeof declared === "object" && !Array.isArray(declared) ? Object.keys(declared).sort() : [];
+  // The units the declaration declares; a key that is no unit id is the one-level layout (refused by the shape rule) and gets no rule.
+  const environments = declaredUnits(stackDoc).sort();
   const next: SopsRule[] = [...rules];
   const result: PolicyRules = { rules: next, written: [], kept: [], skipped: [] };
   for (const environment of environments) {

@@ -308,7 +308,7 @@ function devMain(argv: readonly string[], io: DesktopIo, seam: DesktopSeam): num
   const host = HOST[io.platform ?? process.platform] ?? 'linux';
   const tools = probeToolchain(seam);
   if (tools.rustc === null || tools.cargo === null || tools.tauri === null) throw toolchainRefusal(tools, host);
-  io.stderr(`starci app desktop dev: the window loads ${declaration.devOrigin}; start the web app first (starci app stack up --env local)\n`);
+  io.stderr(`starci app desktop dev: the window loads ${declaration.devOrigin}; start the web app first (starci app stack up --env dev)\n`);
   return (seam.stream ?? defaultStream)('cargo', ['tauri', 'dev'], { cwd: path.join(root, DESKTOP_DIR), env: { ...(io.env ?? process.env) } });
 }
 

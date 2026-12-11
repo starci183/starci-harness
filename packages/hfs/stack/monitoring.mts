@@ -1,4 +1,4 @@
-// monitoring.mts - the optional monitoring opt-in of a Swarm environment (`environments.<env>.monitoring` of .starcistacks/application-stacks.yaml,
+// monitoring.mts - the optional monitoring opt-in of a Swarm environment (`environments.<env>/<stack>.monitoring` of .starcistacks/application-stacks.yaml,
 // contexts/project/monitoring.md): what the shared monitoring stack of the server scrapes, probes, keeps and receives from this stack. Absent, nothing here
 // runs and the render is byte for byte what it was. Present, the render (render.mts) adds labels, the external monitoring network, exporter sidecars and the
 // OpenTelemetry / Pyroscope endpoints from what this module returns. Generic: it names services, ports and kinds of backing service, never an app's words.

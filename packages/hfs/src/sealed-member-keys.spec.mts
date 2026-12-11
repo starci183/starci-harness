@@ -21,11 +21,11 @@ const ROSTER = `# Production environment key roster
 function app(t: TestContext): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-sealed-keys-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.mkdirSync(path.join(root, '.starcistacks', 'production', 'runtime', 'env'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.starcistacks', 'production', 'runtime', 'env', 'KEYS.md'), ROSTER);
+  fs.mkdirSync(path.join(root, '.starcistacks', 'prod', 'app', 'runtime', 'env'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.starcistacks', 'prod', 'app', 'runtime', 'env', 'KEYS.md'), ROSTER);
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), [
-    'environments:',
-    '  production:',
+    'stacks:', '  app:', '    summary: the app', 'environments:',
+    '  prod/app:',
     '    secrets:',
     '      - {name: core-db-url, where: secrets/core-db-url}',
     '      - {name: db-password, where: secrets/db-password}',

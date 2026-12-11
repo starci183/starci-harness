@@ -13,15 +13,15 @@ const LOCAL = `    local:
 `;
 const GOOD_RUNBOOK = '# dev\n\nRun `starci app stack up --env dev --execute`.\n';
 
-function app(t: { after: (fn: () => void) => void }, { environment = `  dev:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n${LOCAL}`, runbook = GOOD_RUNBOOK }: { environment?: string; runbook?: string } = {}): string {
+function app(t: { after: (fn: () => void) => void }, { environment = `  dev/app:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n${LOCAL}`, runbook = GOOD_RUNBOOK }: { environment?: string; runbook?: string } = {}): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-stacks-local-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'demo' }));
-  const dev = path.join(root, '.starcistacks', 'dev');
+  const dev = path.join(root, '.starcistacks', 'dev', 'app');
   fs.mkdirSync(path.join(dev, 'infra', 'compose'), { recursive: true });
   fs.writeFileSync(path.join(dev, 'infra', 'compose', 'compose.yaml'), 'services:\n  db:\n    image: postgres\n');
   fs.writeFileSync(path.join(dev, 'README.md'), runbook);
-  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nenvironments:\n${environment}`);
+  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n${environment}`);
   return root;
 }
 
@@ -33,17 +33,17 @@ test('R372 a coherent dev environment raises nothing', (t) => {
 });
 
 test('R372 an app without a docker-compose environment is STACKS_LOCAL_CONFIG_INVALID, and a swarm dev is not one', (t) => {
-  const swarm = app(t, { environment: '  dev:\n    status: supported\n    runtime: docker-swarm\n    composeFiles: [infra/swarm/stack.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n' });
+  const swarm = app(t, { environment: '  dev/app:\n    status: supported\n    runtime: docker-swarm\n    composeFiles: [infra/swarm/stack.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n' });
   assert.deepEqual(codes(swarm), ['STACKS_LOCAL_CONFIG_INVALID']);
 });
 
 test('R372 a docker-compose environment without a local block, or with a service the compose files lack, is STACKS_LOCAL_CONFIG_INVALID', (t) => {
-  const bare = app(t, { environment: '  dev:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n' });
+  const bare = app(t, { environment: '  dev/app:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n' });
   assert.deepEqual(codes(bare), ['STACKS_LOCAL_CONFIG_INVALID']);
-  const ghost = app(t, { environment: `  dev:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:\n      ports: {cache: 6380}\n      services: [{name: cache, wait: tcp, port: cache}]\n` });
+  const ghost = app(t, { environment: `  dev/app:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:\n      ports: {cache: 6380}\n      services: [{name: cache, wait: tcp, port: cache}]\n` });
   const findings = run(ghost);
   assert.equal(findings.length, 1);
-  assert.match(findings[0]?.message ?? '', /cache is not a service of the compose files of dev/u);
+  assert.match(findings[0]?.message ?? '', /cache is not a service of the compose files of dev\/app/u);
 });
 
 test('a grant names the keys one service reads, and an empty one is refused', () => {

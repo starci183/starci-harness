@@ -1,5 +1,5 @@
 // env-parity.mts - R248 HFS_ENV_PARITY (OPS K5/K11): the environment keys a back end reads, the
-// keys sealed under `.starcistacks/<env>/secrets/*.enc` and the keys the stack declares or passes are one set,
+// keys sealed under `.starcistacks/<env>/<stack>/secrets/*.enc` and the keys the stack declares or passes are one set,
 // compared by name only (every back-end app reads its environment only through the typed
 // `EnvSource` of `<app>.env.ts` and the capability `*.config.ts` parse helpers).
 //   R = keys the typed `EnvSource` readers consume, found by a static TypeScript walk of `*.env.ts`, `*.config.ts`
@@ -10,7 +10,7 @@
 //   S = the key names of the sealed members: a sops envelope keeps its key names cleartext, so `envelopeOf` answers
 //       them without decrypting anything.
 //   D = keys declared as public config or passed by the stack: the backticked names of
-//       `.starcistacks/<env>/runtime/env/KEYS.md`, and the `environment:`/`env:` entries, `runtimeSecrets`, `secrets`
+//       `.starcistacks/<env>/<stack>/runtime/env/KEYS.md`, and the `environment:`/`env:` entries, `runtimeSecrets`, `secrets`
 //       and `vars[].name` of every `.starcistacks` yaml. A `<KEY>_FILE` name declares `<KEY>`.
 // Findings: ENV_REQUIRED_UNSET a required read sits in neither S nor D; ENV_SEALED_UNREAD a sealed key sits in
 // neither R nor a declared consumer (a service credential, seed data that references its member, or the dev stack's own database passwords); ENV_DUPLICATE one app key in two members of one environment (the transport members, the operator's `deploy.remote.sealed` member and
@@ -27,6 +27,7 @@ import { repositoryName, identityQueryEnvironment } from '../repo-identity.mjs';
 import { serviceCredentialNames } from '../ci-declaration.mjs';
 import { memberOfName } from '../../lib/sealed-member.mjs';
 import { secretReferences, seedMemberFile } from '../stack-seeds-config.mjs';
+import { UNIT_PATH_SOURCE, UNIT_SOURCE, unitOfPath } from '../../lib/stack-units.mjs';
 import { found, readText } from './read.mjs';
 import type { Finding, Parsed, Ts } from './rule-types.mjs';
 
@@ -36,7 +37,7 @@ export const ENV_DUPLICATE = 'ENV_DUPLICATE';
 export const ENV_PUBLIC_SEALED = 'ENV_PUBLIC_SEALED';
 export const ENV_EXAMPLE_DRIFT = 'ENV_EXAMPLE_DRIFT';
 /**
- * The environment names a sealed key never starts with (`starci secret` refuses one, SECRET_TARGET_KEY): the environment of a key is its folder (`.starcistacks/<env>/secrets/`), so one name serves
+ * The environment names a sealed key never starts with (`starci secret` refuses one, SECRET_TARGET_KEY): the environment of a key is its folder (`.starcistacks/<env>/<stack>/secrets/`), so one name serves
  * every environment and each seals its own value. Matched as an exact leading token (`DEV_X`, never `DEVICE_X`).
  */
 export const ENVIRONMENT_TOKENS = Object.freeze(['DEV', 'PROD', 'PRODUCTION', 'STAGING', 'LOCAL', 'TEST']);
@@ -44,8 +45,8 @@ export const ENVIRONMENT_TOKENS = Object.freeze(['DEV', 'PROD', 'PRODUCTION', 'S
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENV_SOURCE = /(?:\.env|\.config)\.ts$/u;
 const APP_MAIN = /(?:^|\/)apps\/[^/]+\/src\/main\.ts$/u;
-const SEALED_MEMBER = /^\.starcistacks\/[^/]+\/secrets\/[^/]+\.enc(?:\.yaml)?$/u;
-const KEYS_ROSTER = /^\.starcistacks\/[^/]+\/runtime\/env\/KEYS\.md$/u;
+const SEALED_MEMBER = new RegExp(String.raw`^${UNIT_PATH_SOURCE}secrets/[^/]+\.enc(?:\.yaml)?$`, 'u');
+const KEYS_ROSTER = new RegExp(String.raw`^${UNIT_PATH_SOURCE}runtime/env/KEYS\.md$`, 'u');
 const STACK_YAML = /^\.starcistacks\/.+\.ya?ml$/u;
 const KEY_NAME = /^[A-Za-z_]\w*$/u;
 const FILE_SUFFIX = /_FILE$/u;
@@ -320,7 +321,7 @@ function declaredKeys(repoRoot: string, all: string[]) {
 function addRequiredFindings(reads: Parsed, sealed: Parsed, declared: Parsed, findings: Finding[]) {
   for (const read of reads.values()) {
     if (read.required && !sealed.has(read.key) && !declared.has(read.key)) {
-      findings.push(found(ENV_REQUIRED_UNSET, read.file, `${read.file} reads required ${read.key}, which is neither sealed under .starcistacks/<env>/secrets/*.enc nor declared by the stack or KEYS.md`));
+      findings.push(found(ENV_REQUIRED_UNSET, read.file, `${read.file} reads required ${read.key}, which is neither sealed under .starcistacks/<env>/<stack>/secrets/*.enc nor declared by the stack or KEYS.md`));
     }
   }
 }
@@ -331,7 +332,7 @@ function sealedMemberFinding(key: string, member: Parsed, reads: Parsed, declare
     return found(ENV_PUBLIC_SEALED, member, `${member} seals the public key ${key}; NEXT_PUBLIC_* values are public configuration and never enter custody`);
   }
   // An SSH_GROUP key in a transport member is read by the deploy transport itself, never by an app: no EnvSource reader exists for it.
-  if (SSH_GROUP.includes(key) && transport(String(member).split("/")[1] as string).has(memberOfName(String(member).split("/").pop() as string))) return null;
+  if (SSH_GROUP.includes(key) && transport(unitOfPath(String(member)) ?? "").has(memberOfName(String(member).split("/").pop() as string))) return null;
   // A CI_TRANSPORT_KEYS key in the CI member vps-ci is read by `stack connect` in CI, never by an app.
   if (CI_TRANSPORT_KEYS.includes(key) && memberOfName(String(member).split('/').pop() as string) === 'vps-ci') return null;
   if (!reads.has(key) && !declared.has(key) && !serviceConsumer(member, key)) {
@@ -340,15 +341,15 @@ function sealedMemberFinding(key: string, member: Parsed, reads: Parsed, declare
   return null;
 }
 
-/** A document of a seed level's data/: its environment (none for the shared level). */
-const SEED_DOCUMENT = /^\.starcistacks\/(?:([^/]+)\/)?seeds\/data\/.+\.(?:json|ya?ml)$/u;
+/** A document of a seed level's data/: its unit (`.starcistacks/<env>/<stack>/seeds/`; none for the shared level `.starcistacks/seeds/`). */
+const SEED_DOCUMENT = new RegExp(String.raw`^\.starcistacks/(?:(${UNIT_SOURCE})/)?seeds/data/.+\.(?:json|ya?ml)$`, 'u');
 
 /**
  * The sealed members seed data reads (PROJECT-STACKS-12): a `{ "secret": "seeds-<name>" }` reference in a document of an environment's level
  * reads that environment's member, one in the shared level reads the member of every environment that seals any; the seed step opens it.
  */
 function seedReadMembers(repoRoot: string, all: string[]): Set<string> {
-  const environments = [...new Set(all.flatMap((file) => /^\.starcistacks\/([^/]+)\/secrets\//u.exec(file)?.[1] ?? []))];
+  const environments = [...new Set(all.flatMap((file) => (SEALED_MEMBER.test(file) ? unitOfPath(file) ?? [] : [])))];
   const members = new Set<string>();
   for (const file of all) {
     const level = SEED_DOCUMENT.exec(file);
@@ -397,7 +398,7 @@ function addSealedFindings(sealed: Parsed, reads: Parsed, declared: Parsed, tran
 function addDuplicateFindings(key: string, members: Parsed, transport: (environment: string) => Set<string>, findings: Finding[]) {
   const firstByEnvironment = new Map();
   for (const member of members) {
-    const environment = member.split('/')[1];
+    const environment = unitOfPath(member) as string;
     const exempt = (file: string) => SSH_GROUP.includes(key) && transport(environment).has(memberOfName(file.split('/').pop()!));
     const first = firstByEnvironment.get(environment);
     if (first === undefined) {
@@ -434,7 +435,7 @@ export function envParityFindings({ repoRoot, all = [], isRoot }: { repoRoot: st
   const repository = repositoryName(repoRoot, { env: identityQueryEnvironment(process.env, serviceCredentialNames(stacks)) });
   const seedMembers = seedReadMembers(repoRoot, all);
   const serviceConsumer = (file: string, key: string): boolean => {
-    const environment = file.split('/')[1] as string, member = memberOfName(file.split('/').pop() as string);
+    const environment = unitOfPath(file) as string, member = memberOfName(file.split('/').pop() as string);
     return seedMembers.has(file) || declaredServiceKeys(stacks, repository, environment, member).includes(key) || localDatabaseKeys(stacks, environment, member).includes(key);
   };
   addRequiredFindings(reads, sealed, declared, findings);

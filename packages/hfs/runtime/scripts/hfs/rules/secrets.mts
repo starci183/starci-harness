@@ -1,4 +1,4 @@
-// secrets.mts - HFS_PLAINTEXT_SECRET (R06): secrets exist only as `.starcistacks/<env>/secrets/<slug>.enc` sops envelopes.
+// secrets.mts - HFS_PLAINTEXT_SECRET (R06): secrets exist only as `.starcistacks/<env>/<stack>/secrets/<slug>.enc` sops envelopes.
 // It judges the tracked tree with the one list of secret shapes the push scan refuses (scripts/lib/secret-patterns.mts):
 //   - a tracked file that is a secret by being (an env file, a key file, a credentials file, a plaintext member of a
 //     secrets directory), and every path a forbidden `external` slot names HFS_PLAINTEXT_SECRET for (the slot manifest);
@@ -28,7 +28,7 @@ export function untrackedSecretFindings({ repoRoot, files, repo }: { repoRoot: s
   } catch {
     return [];
   }
-  return [found(PLAINTEXT_SECRET, 'secrets.env', 'secrets.env is an untracked plaintext secret at the app root; seal it with starci app secret set --env <env> into .starcistacks/<env>/secrets/<slug>.enc and remove the plaintext file; read materialized values by *_FILE', { level: 'warning', pattern: 'untracked-secrets-env' })];
+  return [found(PLAINTEXT_SECRET, 'secrets.env', 'secrets.env is an untracked plaintext secret at the app root; seal it with starci app secret set --env <env> into .starcistacks/<env>/<stack>/secrets/<slug>.enc and remove the plaintext file; read materialized values by *_FILE', { level: 'warning', pattern: 'untracked-secrets-env' })];
 }
 
 /** The findings of a file of the committed secrets cache: it is judged by what it holds (codes, paths, positions and digests, secret-records.mts), never by the `secrets/` folder it sits in. */
@@ -46,7 +46,7 @@ function cacheRecordFindings(file: string, text: string) {
  */
 export function secretFileFindings({ file, text, manifestText }: { file: string; text: string | null; manifestText?: string | null | undefined }) {
   const being = FORBIDDEN_FILES.find((rule: Parsed) => rule.test(file));
-  if (being) return [found(PLAINTEXT_SECRET, file, `${file} is a plaintext secret by being (${being.name}); a secret is committed only as a sops envelope at .starcistacks/<env>/secrets/<slug>.enc`, { pattern: being.name })];
+  if (being) return [found(PLAINTEXT_SECRET, file, `${file} is a plaintext secret by being (${being.name}); a secret is committed only as a sops envelope at .starcistacks/<env>/<stack>/secrets/<slug>.enc`, { pattern: being.name })];
   if (text === null || text === undefined || NOT_SCANNED.test(file)) return [];
   if (SECRETS_CACHE_FILE.test(file)) return cacheRecordFindings(file, text);
   if (/\.enc(?:\.yaml)?$/.test(file)) return isSopsEnvelope(text) ? [] : [found(PLAINTEXT_SECRET, file, `${file} is named like a sealed secret but is not a sops envelope; encrypt the value with sops and commit only the envelope`, { pattern: 'sops-not-envelope' })];
@@ -55,7 +55,7 @@ export function secretFileFindings({ file, text, manifestText }: { file: string;
   for (const { line, pattern } of secretHitsInFile(file, text, typeof manifestText === 'string' ? { manifestText } : {})) {
     if (seen.has(pattern)) continue;
     seen.add(pattern);
-    findings.push(found(PLAINTEXT_SECRET, file, `${file}:${line} holds a plaintext secret (${pattern}); seal it with sops at .starcistacks/<env>/secrets/<slug>.enc and read it by *_FILE`, { line, pattern }));
+    findings.push(found(PLAINTEXT_SECRET, file, `${file}:${line} holds a plaintext secret (${pattern}); seal it with sops at .starcistacks/<env>/<stack>/secrets/<slug>.enc and read it by *_FILE`, { line, pattern }));
   }
   return findings;
 }

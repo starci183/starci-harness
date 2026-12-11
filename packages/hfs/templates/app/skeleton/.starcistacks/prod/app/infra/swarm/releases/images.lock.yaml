@@ -1,6 +1,6 @@
 # Illustrative inventory only. Replace application digests with verified published images.
 schema: starci/images-lock@1
-environment: production
+environment: prod/app
 status: pending-owner-release
 images:
   api: "{{project}}/api:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"

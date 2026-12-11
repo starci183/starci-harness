@@ -11,7 +11,6 @@
 //   HFS_SOPS_MEMBER_RECIPIENTS     a sealed member is not sealed to exactly its environment's set (a member keeps its recipients until it is sealed again).
 // Severity is data: while the policy's `enforce` (or the server's own) is false, every finding is a warning in every env, so no push is stopped
 // before the owner-approved migration; once true, a finding is an error, report-only in `--env local` (localOnly in modules/kernel/failure-codes.yaml).
-import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { envelopeOf } from '../secret-document.mjs';
 import {
@@ -19,6 +18,7 @@ import {
   enforcedFor, policyAppOf, recipientKind, recipientPolicy, ruleRecipients, serverRecipientOf,
   type CreationRule, type ExpectedRecipients, type RecipientPolicy,
 } from '../../lib/sops-recipients.mjs';
+import { declaredUnits, UNIT_PATH_SOURCE } from '../../lib/stack-units.mjs';
 import { found, readText } from './read.mjs';
 import type { Finding, Repo } from './rule-types.mjs';
 
@@ -29,7 +29,8 @@ export const SOPS_MEMBER_RECIPIENTS = 'HFS_SOPS_MEMBER_RECIPIENTS';
 
 const SOPS_FILE = '.sops.yaml';
 const STACK_FILE = '.starcistacks/application-stacks.yaml';
-const MEMBER = /^\.starcistacks\/([a-z0-9][a-z0-9-]*)\/secrets\/[^/]+\.enc(?:\.yaml)?$/u;
+/** A sealed member of a unit, `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml`, capturing the unit id. */
+const MEMBER = new RegExp(String.raw`^${UNIT_PATH_SOURCE}secrets/[^/]+\.enc(?:\.yaml)?$`, 'u');
 const short = (recipient: string): string => `${recipient.slice(0, 12)}…`;
 
 /** What each recipient that does not belong in `env`'s set is, in words. */
@@ -59,8 +60,7 @@ function fixOf(policy: RecipientPolicy, expected: ExpectedRecipients, actual: re
 
 /** The environments to judge: the ones the stack declares and every one that tracks a sealed member. */
 function environmentsOf(stackDoc: unknown, members: readonly string[]): string[] {
-  const environments = plain(stackDoc) ? (stackDoc as Record<string, unknown>).environments : null;
-  const declared = plain(environments) ? Object.keys(environments as Record<string, unknown>) : [];
+  const declared = declaredUnits(stackDoc);
   const sealed = members.map((file) => MEMBER.exec(file)?.[1]).filter((env): env is string => env !== undefined);
   return [...new Set([...declared, ...sealed])].sort();
 }

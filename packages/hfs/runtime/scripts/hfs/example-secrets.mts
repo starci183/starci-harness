@@ -20,6 +20,7 @@ import { resolveRealTool } from '../api/process/resolve-real-tool.mjs';
 import { type AppIdentity, generateAppIdentity } from './secret-bootstrap-crypto.mjs';
 import { declaredSealedMembers, materializeDeclaredPlaceholders } from './sealed-members.mjs';
 import type { SecretSops } from './secret-sops.mjs';
+import { unitFolders } from '../lib/unit-folders.mjs';
 
 /** The sops seam placeholders are sealed through: only `seal` is needed. */
 type SealingSops = Pick<SecretSops, 'seal'>;
@@ -32,16 +33,16 @@ interface ProgramResult {
 }
 
 const SKIPPED = new Set(['.git', '.claude', '.secrets', '.aws', '.codex', '.agents', 'node_modules', '.next', '.turbo', 'dist', 'coverage']);
-const PATH_RULE = String.raw`\.starcistacks[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
+/** The members of every unit `.starcistacks/<env>/<stack>/secrets/` (scripts/lib/stack-units.mts). */
+const PATH_RULE = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
 
 function writePublicRecipient(repoRoot: string, recipient: string): void {
   fs.writeFileSync(path.join(repoRoot, '.sops.yaml'), stringifyYaml({
     creation_rules: [{ path_regex: PATH_RULE, age: recipient }],
   }));
   const stacks = path.join(repoRoot, '.starcistacks');
-  for (const entry of fs.readdirSync(stacks, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const file = path.join(stacks, entry.name, 'backup.recipient');
+  for (const unit of unitFolders(stacks)) {
+    const file = path.join(stacks, unit, 'backup.recipient');
     if (fs.existsSync(file)) fs.writeFileSync(file, `${recipient}\n`);
   }
 }

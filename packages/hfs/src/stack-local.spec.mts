@@ -47,13 +47,13 @@ function app(t: { after: (fn: () => void) => void }, { sealed = true, runtime = 
   t.after(() => { for (const folder of [root, `${root}-local`, `${root}-state`]) fs.rmSync(folder, { recursive: true, force: true }); });
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'demo', databases: { core: { schema: 'public', apps: ['api'] } } }));
   fs.writeFileSync(path.join(root, '.nvmrc'), '22\n');
-  fs.mkdirSync(path.join(root, '.starcistacks', 'dev', 'infra', 'compose'), { recursive: true });
-  fs.mkdirSync(path.join(root, '.starcistacks', 'dev', 'secrets'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'infra', 'compose', 'compose.yaml'), 'services:\n  db:\n    image: postgres\n');
-  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nenvironments:\n  dev:\n    status: supported\n    runtime: ${runtime}\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:${block}\n`);
+  fs.mkdirSync(path.join(root, '.starcistacks', 'dev', 'app', 'infra', 'compose'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.starcistacks', 'dev', 'app', 'secrets'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'app', 'infra', 'compose', 'compose.yaml'), 'services:\n  db:\n    image: postgres\n');
+  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app:\n    status: supported\n    runtime: ${runtime}\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:${block}\n`);
   if (sealed) {
-    fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'secrets', 'db.enc.yaml'), MEMBER(['ADMIN_PASSWORD', 'OWNER_PASSWORD', 'APP_PASSWORD', ...extraKeys]));
-    fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'secrets', 'auth.enc.yaml'), MEMBER(['JWT_KEY', 'JWT_PUBLIC']));
+    fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'app', 'secrets', 'db.enc.yaml'), MEMBER(['ADMIN_PASSWORD', 'OWNER_PASSWORD', 'APP_PASSWORD', ...extraKeys]));
+    fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'app', 'secrets', 'auth.enc.yaml'), MEMBER(['JWT_KEY', 'JWT_PUBLIC']));
   }
   return root;
 }
@@ -129,7 +129,7 @@ test('doctor prints the owner-run install step per OS for each missing prerequis
   const root = app(t);
   for (const [platform, step] of [['win32', 'winget install Docker.DockerDesktop'], ['darwin', 'brew install --cask docker'], ['linux', 'sudo apt install docker.io']] as const) {
     const h = host(root, { platform, missing: ['docker', 'sops', 'age'] });
-    assert.equal(await run(root, ['doctor', '--env', 'dev'], h), 1, platform);
+    assert.equal(await run(root, ['doctor', '--env', 'dev/app'], h), 1, platform);
     const text = h.out.join('');
     assert.match(text, /FAIL {2}docker: docker not found on PATH/u);
     assert.ok(text.includes(`owner step: ${step}`), `${platform}: ${text}`);
@@ -144,7 +144,7 @@ test('doctor refuses an old Node, a held port (naming the holder), low disk and 
   const root = app(t);
   fs.writeFileSync(path.join(root, '.nvmrc'), '24\n');
   const h = host(root);
-  const code = await run(root, ['doctor', '--env', 'dev'], h, { portFree: async (port) => port !== 3001, diskFreeGb: () => 2, memoryMb: () => ({ free: 100, total: 1000 }) });
+  const code = await run(root, ['doctor', '--env', 'dev/app'], h, { portFree: async (port) => port !== 3001, diskFreeGb: () => 2, memoryMb: () => ({ free: 100, total: 1000 }) });
   assert.equal(code, 1);
   const text = h.out.join('');
   assert.match(text, /FAIL {2}node: node 22\.15\.0 found, 24 or newer wanted/u);
@@ -158,26 +158,26 @@ test('doctor reports the base port: the role table of the native ports and an ov
   const manifest = path.join(root, '.starcistacks', 'application-stacks.yaml');
   fs.writeFileSync(manifest, fs.readFileSync(manifest, 'utf8').replace('    local:\n', '    local:\n      basePort: 3000\n').replace('db: 54322', 'db: 3090'));
   const clear = host(root);
-  assert.equal(await run(root, ['doctor', '--env', 'dev'], clear, { peers: () => [{ project: 'neighbour', repoRoot: 'D:/apps/neighbour', basePort: 3100 }] }), 0);
+  assert.equal(await run(root, ['doctor', '--env', 'dev/app'], clear, { peers: () => [{ project: 'neighbour', repoRoot: 'D:/apps/neighbour', basePort: 3100 }] }), 0);
   assert.match(clear.out.join(''), /ok {4}base port: 3000 \(3000\.\.3099\)/u);
   assert.match(clear.out.join(''), /ok {4}port range: 3000\.\.3099 overlaps no other project; compared neighbour 3100\.\.3199 \(D:\/apps\/neighbour\)/u);
   const clash = host(root);
-  assert.equal(await run(root, ['doctor', '--env', 'dev'], clash, { peers: () => [{ project: 'neighbour', repoRoot: 'D:/apps/neighbour', basePort: 3050 }] }), 1);
+  assert.equal(await run(root, ['doctor', '--env', 'dev/app'], clash, { peers: () => [{ project: 'neighbour', repoRoot: 'D:/apps/neighbour', basePort: 3050 }] }), 1);
   assert.match(clash.out.join(''), /FAIL {2}port range: 3000\.\.3099 overlaps neighbour 3050\.\.3149 \(D:\/apps\/neighbour\)/u);
   fs.writeFileSync(manifest, fs.readFileSync(manifest, 'utf8').replace('basePort: 3000', 'basePort: 3010'));
   const off = host(root);
-  assert.equal(await run(root, ['doctor', '--env', 'dev'], off, { peers: () => [] }), 1);
+  assert.equal(await run(root, ['doctor', '--env', 'dev/app'], off, { peers: () => [] }), 1);
   assert.match(off.out.join(''), /FAIL {2}base port: processes\.api is the api: basePort \+ 1 = 3011, not 3001/u);
 });
 
 test('up is a dry run without --execute and refuses a machine that fails the table before any effect', async (t) => {
   const root = app(t);
   const dry = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev'], dry), 0);
+  assert.equal(await run(root, ['up', '--env', 'dev/app'], dry), 0);
   assert.match(dry.out.join(''), /dry run: nothing was started/u);
   assert.equal(dry.calls.filter((call) => call.command === 'docker' && call.args.includes('up')).length, 0);
   const bare = host(root, { missing: ['docker'] });
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], bare), 2);
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], bare), 2);
   assert.match(bare.err.join(''), /STACK_LOCAL_HOST/u);
   assert.equal(bare.calls.filter((call) => call.args.includes('up') || call.args.includes('ci')).length, 0);
 });
@@ -186,7 +186,7 @@ test('up --execute runs the steps in order, hands custody over as files, and a s
   const root = app(t);
   const h = host(root);
   const record: string[] = [];
-  const first = await run(root, ['up', '--env', 'dev', '--execute'], h, { migrate: async (name, env) => { record.push(`migrate ${name} ${String(env.DATABASE_URL).startsWith('postgresql://demo_dev:')}`); return 0; } });
+  const first = await run(root, ['up', '--env', 'dev/app', '--execute'], h, { migrate: async (name, env) => { record.push(`migrate ${name} ${String(env.DATABASE_URL).startsWith('postgresql://demo_dev_app:')}`); return 0; } });
   assert.equal(first, 0, h.err.join(''));
   const steps = h.calls.map((call) => `${call.command} ${call.args.filter((arg) => !arg.includes(path.sep)).join(' ')}`);
   const index = (needle: string): number => steps.findIndex((step) => step.includes(needle));
@@ -195,7 +195,7 @@ test('up --execute runs the steps in order, hands custody over as files, and a s
   assert.ok(index('up -d --build db') > 0 && index('exec -T db') > index('up -d --build db'), 'the database role is provisioned after the service is up');
   assert.deepEqual(record, ['migrate DATABASE_URL true']);
   const sql = h.calls.filter((call) => call.args.includes('exec')).map((call) => String(call.input));
-  assert.match(sql[0] as string, /CREATE ROLE "demo_dev" LOGIN SUPERUSER PASSWORD/u);
+  assert.match(sql[0] as string, /CREATE ROLE "demo_dev_app" LOGIN SUPERUSER PASSWORD/u);
   assert.match(sql[1] as string, /ALTER ROLE "app_be" LOGIN PASSWORD/u);
   assert.ok(h.calls.every((call) => !call.args.some((arg) => arg.includes('value-of-'))), 'no value is ever an argument');
   const started = h.calls.find((call) => call.background);
@@ -204,12 +204,12 @@ test('up --execute runs the steps in order, hands custody over as files, and a s
   assert.match(h.out.join(''), /origin api: http:\/\/localhost:3001/u);
   assert.match(h.out.join(''), /seed owner: done/u);
   const again = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], again, { alive: () => true }), 0, again.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], again, { alive: () => true }), 0, again.err.join(''));
   assert.equal(again.calls.filter((call) => call.background).length, 0, 'a running process is kept');
   assert.match(again.out.join(''), /seed owner: already done/u);
   volumeCreatedAt.at = '2026-02-02 00:00:00 +0000 UTC';
   const wiped = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], wiped, { alive: () => true }), 0, wiped.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], wiped, { alive: () => true }), 0, wiped.err.join(''));
   assert.match(wiped.out.join(''), /seed owner: done/u, 'new volumes run the seed commands again: a state file that outlived the data is no receipt');
   volumeCreatedAt.at = '2026-01-01 00:00:00 +0000 UTC';
 });
@@ -217,28 +217,28 @@ test('up --execute runs the steps in order, hands custody over as files, and a s
 test('a recorded pid that another process now holds is discarded, not trusted: up starts fresh, down never kills it', async (t) => {
   const root = app(t);
   const first = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], first), 0, first.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], first), 0, first.err.join(''));
   const started = first.calls.find((call) => call.background);
   assert.ok(started);
   const recordedCommand = [started.command, ...started.args].join(' ');
   // the pid is alive again after a reboot, but it is another program
   const reused = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], reused, { alive: () => true, commandLine: () => 'C:/Windows/System32/svchost.exe -k netsvcs' }), 0, reused.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], reused, { alive: () => true, commandLine: () => 'C:/Windows/System32/svchost.exe -k netsvcs' }), 0, reused.err.join(''));
   assert.match(reused.out.join(''), /process api: discarded a stale record: pid [0-9]+ is alive but runs another command/u);
   assert.equal(reused.calls.filter((call) => call.background).length, 1, 'the api is started fresh');
   // the pid alive with the recorded command line is ours and kept
   const ours = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], ours, { alive: () => true, commandLine: () => recordedCommand }), 0, ours.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], ours, { alive: () => true, commandLine: () => recordedCommand }), 0, ours.err.join(''));
   assert.equal(ours.calls.filter((call) => call.background).length, 0, 'the same command on a listening port is kept');
   // the right command but nothing listening long after it started: the environment's own tree whose server died, stopped and started fresh
   const quiet = host(root, { startMs: 3_600_000 });
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], quiet, { alive: () => true, commandLine: () => recordedCommand, tcpOpen: async () => false }), 0, quiet.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], quiet, { alive: () => true, commandLine: () => recordedCommand, tcpOpen: async () => false }), 0, quiet.err.join(''));
   assert.match(quiet.out.join(''), /process api: stopped its previous tree \(pid [0-9]+\): pid [0-9]+ still runs the recorded command but nothing listens on its port/u);
   assert.equal(quiet.calls.filter((call) => call.background).length, 1, 'the api is started fresh');
   // down leaves a stranger alone
   const killed: number[] = [];
   const down = host(root);
-  assert.equal(await run(root, ['down', '--env', 'dev', '--execute'], down, { alive: () => true, commandLine: () => 'notepad.exe', kill: (pid) => killed.push(pid) }), 0, down.err.join(''));
+  assert.equal(await run(root, ['down', '--env', 'dev/app', '--execute'], down, { alive: () => true, commandLine: () => 'notepad.exe', kill: (pid) => killed.push(pid) }), 0, down.err.join(''));
   assert.deepEqual(killed, [], 'a process that is not ours is never ended');
   assert.match(down.out.join(''), /left running: pid [0-9]+ is alive but runs another command/u);
 });
@@ -255,12 +255,12 @@ test('up applies the seed levels after the migrations, in the database container
     fs.writeFileSync(path.join(root, file), text);
   }
   const h = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], h), 0, h.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], h), 0, h.err.join(''));
   assert.match(h.out.join(''), /seed shared\/plans: applied \(sql, upsert, 1 file\)/u);
   const steps = h.calls.map((call) => call.args.join(' '));
   const copied = steps.findIndex((step) => step.startsWith('cp ') && step.includes('010-plans.sql cid1:'));
   assert.ok(copied > 0 && steps.slice(0, copied).some((step) => step.includes('create table if not exists public.starci_seed_receipts')), 'the receipts table first, then the seed file in the database container');
-  assert.ok(steps.some((step) => step.includes('postgresql://demo_dev')), 'the owner role of the environment');
+  assert.ok(steps.some((step) => step.includes('postgresql://demo_dev_app')), 'the owner role of the environment');
   const loaded = h.calls.find((call) => call.command === 'node' && call.args.includes('modules'));
   assert.deepEqual(JSON.parse(String(loaded?.input)).documents, [{ path: 'data/modules.json', document: { id: 'sales' } }]);
   assert.equal(loaded?.env?.PORT, '3001', 'the app command gets the api process environment, its ports expanded');
@@ -268,18 +268,18 @@ test('up applies the seed levels after the migrations, in the database container
   assert.ok(Object.keys(loaded?.env ?? {}).some((key) => key.startsWith('CORE_DB_URL')), 'and the database URL the api reads');
   assert.equal(JSON.stringify(h.out).includes('value-of-JWT_KEY'), false, 'no opened value reaches the output');
   const dry = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev'], dry), 0);
-  assert.match(dry.out.join(''), /plan seed levels: \.starcistacks\/seeds, then \.starcistacks\/dev\/seeds/u);
+  assert.equal(await run(root, ['up', '--env', 'dev/app'], dry), 0);
+  assert.match(dry.out.join(''), /plan seed levels: \.starcistacks\/seeds, then \.starcistacks\/dev\/app\/seeds/u);
 });
 
 test('a missing value is refused with the owner step, and a machine without the identity with the way to obtain it, never a replacement', async (t) => {
   const bare = app(t, { sealed: false });
   const a = host(bare);
-  assert.equal(await run(bare, ['up', '--env', 'dev', '--execute'], a), 2);
-  assert.match(a.err.join(''), /STACK_LOCAL_CUSTODY_MISSING: .*starci app secret init --env dev --execute/u);
+  assert.equal(await run(bare, ['up', '--env', 'dev/app', '--execute'], a), 2);
+  assert.match(a.err.join(''), /STACK_LOCAL_CUSTODY_MISSING: .*starci app secret init --env dev\/app --execute/u);
   const sealed = app(t);
   const b = host(sealed, { decrypt: () => { throw new Error('no identity: this machine holds none of age1fake'); } });
-  assert.equal(await run(sealed, ['up', '--env', 'dev', '--execute'], b), 2);
+  assert.equal(await run(sealed, ['up', '--env', 'dev/app', '--execute'], b), 2);
   assert.match(b.err.join(''), /STACK_LOCAL_IDENTITY_MISSING: .*obtained from the owner.*a replacement is never generated/u);
   assert.equal(b.calls.filter((call) => call.args.includes('up')).length, 0);
 });
@@ -287,31 +287,31 @@ test('a missing value is refused with the owner step, and a machine without the 
 test('down ends the processes and stops the project but never removes a volume', async (t) => {
   const root = app(t);
   const h = host(root);
-  await run(root, ['up', '--env', 'dev', '--execute'], h);
+  await run(root, ['up', '--env', 'dev/app', '--execute'], h);
   const killed: number[] = [];
   const stop = host(root);
-  assert.equal(await run(root, ['down', '--env', 'dev', '--execute'], stop, { alive: () => true, kill: (pid) => killed.push(pid) }), 0, stop.err.join(''));
+  assert.equal(await run(root, ['down', '--env', 'dev/app', '--execute'], stop, { alive: () => true, kill: (pid) => killed.push(pid) }), 0, stop.err.join(''));
   assert.deepEqual(killed, [4242]);
   const down = stop.calls.find((call) => call.args.includes('down'));
   assert.ok(down);
   assert.ok(!down.args.includes('-v') && !down.args.includes('--volumes') && !down.args.includes('--rmi'));
-  assert.ok(down.args.includes('demo-dev'), 'only its own compose project');
+  assert.ok(down.args.includes('demo-dev-app'), 'only its own compose project');
 });
 
 test('status and verify read desired against running, logs are bounded and redacted', async (t) => {
   const root = app(t);
   const h = host(root);
-  await run(root, ['up', '--env', 'dev', '--execute'], h);
+  await run(root, ['up', '--env', 'dev/app', '--execute'], h);
   const up = host(root);
-  assert.equal(await run(root, ['status', '--env', 'dev'], up, { alive: () => true }), 0, up.out.join(''));
+  assert.equal(await run(root, ['status', '--env', 'dev/app'], up, { alive: () => true }), 0, up.out.join(''));
   assert.match(up.out.join(''), /migrations: receipt \w+ is (current|stale)/u);
   const gone = host(root);
-  assert.equal(await run(root, ['verify', '--env', 'dev'], gone, { alive: () => false }), 1);
+  assert.equal(await run(root, ['verify', '--env', 'dev/app'], gone, { alive: () => false }), 1);
   assert.match(gone.out.join(''), /api not running/u);
   const verified = host(root);
-  assert.equal(await run(root, ['verify', '--env', 'dev'], verified, { alive: () => true }), 0);
+  assert.equal(await run(root, ['verify', '--env', 'dev/app'], verified, { alive: () => true }), 0);
   const noService = host(root);
-  assert.equal(await run(root, ['logs', '--env', 'dev'], noService), 2);
+  assert.equal(await run(root, ['logs', '--env', 'dev/app'], noService), 2);
   assert.match(noService.err.join(''), /STACK_LOCAL_LOGS_SERVICE/u);
   assert.equal(redact('DB_PASSWORD=hunter2 token: abc Authorization: Bearer xyz ok=1'), 'DB_PASSWORD=[redacted] token: [redacted] Authorization: Bearer [redacted] ok=1');
 });
@@ -319,7 +319,7 @@ test('status and verify read desired against running, logs are bounded and redac
 test('a swarm environment keeps the swarm verbs and refuses the dev-only ones', async (t) => {
   const root = app(t, { runtime: 'docker-swarm' });
   const h = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], h), 2);
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], h), 2);
   assert.match(h.err.join(''), /STACK_LOCAL_NOT_DEV/u);
 });
 
@@ -328,18 +328,18 @@ test('secret init --env creates dev values once, never for a swarm environment, 
   const sealedWrites: Array<{ file: string; keys: string[] }> = [];
   const sops = { seal: ({ plaintext, filenameOverride }: { plaintext: string; filenameOverride: string }) => { sealedWrites.push({ file: path.basename(filenameOverride), keys: [...plaintext.matchAll(/^([A-Z_]+):/gmu)].map((m) => m[1] as string) }); return MEMBER([...plaintext.matchAll(/^([A-Z_]+):/gmu)].map((m) => m[1] as string)); }, decrypt: () => ({}) } as never;
   const out: string[] = [];
-  assert.equal(seedDevCustody(root, 'dev', { execute: false, sops: () => sops, stdout: (text) => out.push(text) }), 0);
+  assert.equal(seedDevCustody(root, 'dev/app', { execute: false, sops: () => sops, stdout: (text) => out.push(text) }), 0);
   assert.equal(sealedWrites.length, 0, 'a dry run writes nothing');
-  assert.equal(seedDevCustody(root, 'dev', { execute: true, sops: () => sops, stdout: (text) => out.push(text) }), 0);
+  assert.equal(seedDevCustody(root, 'dev/app', { execute: true, sops: () => sops, stdout: (text) => out.push(text) }), 0);
   assert.deepEqual(sealedWrites.map((item) => item.file).sort(), ['auth.enc.yaml', 'db.enc.yaml']);
   assert.deepEqual(sealedWrites.find((item) => item.file === 'auth.enc.yaml')?.keys, ['JWT_KEY', 'JWT_PUBLIC']);
   const second: string[] = [];
   const before = sealedWrites.length;
-  seedDevCustody(root, 'dev', { execute: true, sops: () => sops, stdout: (text) => second.push(text) });
+  seedDevCustody(root, 'dev/app', { execute: true, sops: () => sops, stdout: (text) => second.push(text) });
   assert.equal(sealedWrites.length, before, 'a sealed value is kept');
-  assert.match(second.join(''), /kept dev\/db ADMIN_PASSWORD \(already sealed, never replaced\)/u);
+  assert.match(second.join(''), /kept dev\/app\/db ADMIN_PASSWORD \(already sealed, never replaced\)/u);
   const swarm = app(t, { runtime: 'docker-swarm' });
-  assert.throws(() => seedDevCustody(swarm, 'dev', { execute: true, sops: () => sops, stdout: () => {} }), /only a docker-compose dev environment gets generated values/u);
+  assert.throws(() => seedDevCustody(swarm, 'dev/app', { execute: true, sops: () => sops, stdout: () => {} }), /only a docker-compose dev environment gets generated values/u);
 });
 
 const WITH_CONNECTION = `${BLOCK.replace('port: api, files: [JWT_KEY]', 'port: api, files: [JWT_KEY, LEDGER_DB_URL]')}
@@ -350,9 +350,9 @@ test('the databases list is judged: it needs the database block, own role and UR
   const ports = { db: 54322 };
   const services = [{ name: 'db', wait: 'healthy' }];
   const base = { service: 'db', port: 'db', urlEnv: 'URL', password: { member: 'db', key: 'A' }, adminPassword: { member: 'db', key: 'B' } };
-  const good = normalizeLocal({ ports, services, database: base, databases: [{ connection: 'ledger-books', urlEnv: 'LEDGER_URL', password: { member: 'db', key: 'C' } }] }, { project: 'demo', env: 'dev' });
+  const good = normalizeLocal({ ports, services, database: base, databases: [{ connection: 'ledger-books', urlEnv: 'LEDGER_URL', password: { member: 'db', key: 'C' } }] }, { project: 'demo', env: 'dev/app' });
   assert.deepEqual(good.problems, []);
-  assert.deepEqual(good.config?.databases.map((database) => [database.connection, database.role, database.name, database.service, database.adminPassword.key]), [['ledger-books', 'demo_dev_ledger_books', 'demo_dev_ledger_books', 'db', 'B']]);
+  assert.deepEqual(good.config?.databases.map((database) => [database.connection, database.role, database.name, database.service, database.adminPassword.key]), [['ledger-books', 'demo_dev_app_ledger_books', 'demo_dev_app_ledger_books', 'db', 'B']]);
   const alone = normalizeLocal({ ports, services, databases: [{ connection: 'ledger', urlEnv: 'LEDGER_URL', password: { member: 'db', key: 'C' } }] }, { project: 'demo', env: 'dev' });
   assert.match(alone.problems.map((item) => `${item.at}: ${item.message}`).join('\n'), /databases: needs the `database` block/u);
   const bad = normalizeLocal({
@@ -373,16 +373,16 @@ test('the databases list is judged: it needs the database block, own role and UR
 test('up provisions the role and database of each further connection and hands only its owner process the URL file', async (t) => {
   const root = app(t, { block: WITH_CONNECTION, extraKeys: ['LEDGER_PASSWORD'] });
   const h = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], h), 0, h.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], h), 0, h.err.join(''));
   const sql = h.calls.filter((call) => call.args.includes('exec')).map((call) => String(call.input));
-  assert.match(sql[0] as string, /CREATE ROLE "demo_dev" LOGIN SUPERUSER PASSWORD/u);
-  assert.match(sql[1] as string, /CREATE ROLE "demo_dev_ledger" LOGIN SUPERUSER PASSWORD/u);
-  assert.match(sql[1] as string, /CREATE DATABASE "demo_dev_ledger" OWNER "demo_dev_ledger"/u);
-  assert.match(h.out.join(''), /database: role demo_dev and database demo_dev ready.*; database: role demo_dev_ledger and database demo_dev_ledger ready.*\(connection ledger\)/u);
+  assert.match(sql[0] as string, /CREATE ROLE "demo_dev_app" LOGIN SUPERUSER PASSWORD/u);
+  assert.match(sql[1] as string, /CREATE ROLE "demo_dev_app_ledger" LOGIN SUPERUSER PASSWORD/u);
+  assert.match(sql[1] as string, /CREATE DATABASE "demo_dev_app_ledger" OWNER "demo_dev_app_ledger"/u);
+  assert.match(h.out.join(''), /database: role demo_dev_app and database demo_dev_app ready.*; database: role demo_dev_app_ledger and database demo_dev_app_ledger ready.*\(connection ledger\)/u);
   const api = h.calls.find((call) => call.background);
   const file = (api?.env as NodeJS.ProcessEnv).LEDGER_DB_URL_FILE;
   assert.ok(file, 'the owner process reads the connection URL through <KEY>_FILE');
-  assert.match(fs.readFileSync(file as string, 'utf8'), /^postgresql:\/\/demo_dev_ledger:[^@]+@127\.0\.0\.1:54322\/demo_dev_ledger$/u);
+  assert.match(fs.readFileSync(file as string, 'utf8'), /^postgresql:\/\/demo_dev_app_ledger:[^@]+@127\.0\.0\.1:54322\/demo_dev_app_ledger$/u);
   const seed = h.calls.find((call) => !call.background && call.env && 'JWT_KEY_FILE' in call.env);
   assert.equal(seed?.env && 'LEDGER_DB_URL_FILE' in seed.env, false, 'a run that does not list the key never gets the connection URL');
 });
@@ -390,11 +390,11 @@ test('up provisions the role and database of each further connection and hands o
 test('a process that lists DATABASE_OWNER_URL in files gets the owner connection as a file, and no other run does', async (t) => {
   const root = app(t, { block: BLOCK.replace('port: api, files: [JWT_KEY]', 'port: api, files: [JWT_KEY, DATABASE_OWNER_URL]') });
   const h = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], h), 0, h.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], h), 0, h.err.join(''));
   const api = h.calls.find((call) => call.background);
   const file = (api?.env as NodeJS.ProcessEnv).DATABASE_OWNER_URL_FILE;
   assert.ok(file, 'the listing process reads the owner connection through DATABASE_OWNER_URL_FILE');
-  assert.match(fs.readFileSync(file as string, 'utf8'), /^postgresql:\/\/demo_dev:[^@]+@127\.0\.0\.1:\d+\/demo_dev$/u);
+  assert.match(fs.readFileSync(file as string, 'utf8'), /^postgresql:\/\/demo_dev_app:[^@]+@127\.0\.0\.1:\d+\/demo_dev_app$/u);
   const seed = h.calls.find((call) => !call.background && call.env && 'JWT_KEY_FILE' in call.env);
   assert.equal(seed?.env && 'DATABASE_OWNER_URL_FILE' in seed.env, false, 'a run that does not list the key never gets the owner connection');
 });
@@ -402,10 +402,10 @@ test('a process that lists DATABASE_OWNER_URL in files gets the owner connection
 test('an always seed command runs on every up (a TypeORM migration runner); a once command keeps its volume receipt', async (t) => {
   const root = app(t, { block: BLOCK.replace('seed: [{name: owner, argv: [node, seed.mjs], files: [JWT_KEY]}]', 'seed: [{name: owner, argv: [node, seed.mjs], files: [JWT_KEY]}, {name: migrate-typeorm, argv: [node, typeorm.mjs], mode: always}]') });
   const first = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], first), 0, first.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], first), 0, first.err.join(''));
   assert.match(first.out.join(''), /seed migrate-typeorm: done \(always\)/u);
   const again = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], again, { alive: () => true }), 0, again.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], again, { alive: () => true }), 0, again.err.join(''));
   assert.match(again.out.join(''), /seed owner: already done/u);
   assert.match(again.out.join(''), /seed migrate-typeorm: done \(always\)/u, 'a new migration reaches an existing stack');
   assert.ok(again.calls.some((call) => call.args.includes('typeorm.mjs')), 'the runner ran again');
@@ -421,7 +421,7 @@ test('the seed mode is judged: once or always', () => {
 test('a failed db migrate names its coded refusal instead of a bare exit', async (t) => {
   const root = app(t);
   const h = host(root);
-  const code = await run(root, ['up', '--env', 'dev', '--execute'], h, { migrate: async () => 2 });
+  const code = await run(root, ['up', '--env', 'dev/app', '--execute'], h, { migrate: async () => 2 });
   assert.notEqual(code, 0);
   assert.match(h.err.join('') + h.out.join(''), /STACK_LOCAL_MIGRATE/u);
 });
@@ -432,7 +432,7 @@ test('the always seed commands run right after db migrate, before the seed level
   fs.writeFileSync(path.join(root, '.starcistacks/seeds/seeds.yaml'), 'schema: starci/seeds@1\nentries:\n  - {id: plans, kind: sql, path: sql/010-plans.sql, target: primary, mode: upsert}\n');
   fs.writeFileSync(path.join(root, '.starcistacks/seeds/sql/010-plans.sql'), "insert into plans values ('free') on conflict do nothing;\n");
   const h = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], h), 0, h.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], h), 0, h.err.join(''));
   const steps = h.calls.map((call) => call.args.join(' '));
   const runner = steps.findIndex((step) => step.includes('typeorm.mjs'));
   const level = steps.findIndex((step) => step.includes('create table if not exists public.starci_seed_receipts'));
@@ -450,8 +450,8 @@ test('up with a declared baseline starts the database service alone, adopts it, 
   const root = withBaseline();
   const h = host(root);
   const record: string[] = [];
-  const code = await run(root, ['up', '--env', 'dev', '--execute'], h, {
-    adopt: async (name, env, _cwd, report) => { record.push(`adopt ${name} ${String(env.DATABASE_URL).startsWith('postgresql://demo_dev:')}`); report.push('adopted: the history holds 20260101000000.'); return 0; },
+  const code = await run(root, ['up', '--env', 'dev/app', '--execute'], h, {
+    adopt: async (name, env, _cwd, report) => { record.push(`adopt ${name} ${String(env.DATABASE_URL).startsWith('postgresql://demo_dev_app:')}`); report.push('adopted: the history holds 20260101000000.'); return 0; },
     migrate: async () => { record.push('migrate'); return 0; },
   });
   assert.equal(code, 0, h.err.join(''));
@@ -461,7 +461,7 @@ test('up with a declared baseline starts the database service alone, adopts it, 
   assert.match(h.out.join(''), /adopt: core adopted: the history holds/u);
   const refused = host(root);
   const migrated: string[] = [];
-  const stopped = await run(root, ['up', '--env', 'dev', '--execute'], refused, {
+  const stopped = await run(root, ['up', '--env', 'dev/app', '--execute'], refused, {
     adopt: async (_name, _env, _cwd, report) => { report.push('starci app db adopt: DB_ADOPT_SCHEMA_DIFFERS: the database schema is not the baseline', '  + TABLE public users: in the baseline, not in the database'); return 2; },
     migrate: async () => { migrated.push('migrate'); return 0; },
   });
@@ -469,7 +469,7 @@ test('up with a declared baseline starts the database service alone, adopts it, 
   assert.match(refused.err.join('') + refused.out.join(''), /STACK_LOCAL_ADOPT[\s\S]*DB_ADOPT_SCHEMA_DIFFERS[\s\S]*TABLE public users/u, 'the refusal carries the diff');
   assert.deepEqual(migrated, [], 'migrate did not run');
   const only = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute', '--only', 'db'], only, { migrate: async () => { throw new Error('no migrate under --only'); }, adopt: async () => { throw new Error('no adopt under --only'); } }), 0, only.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute', '--only', 'db'], only, { migrate: async () => { throw new Error('no migrate under --only'); }, adopt: async () => { throw new Error('no adopt under --only'); } }), 0, only.err.join(''));
   assert.match(only.out.join(''), /only db: started; nothing else ran/u);
   assert.equal(only.calls.filter((call) => call.background).length, 0, 'no process starts under --only');
 });
@@ -479,7 +479,7 @@ test('up adopts every database hfs.json declares, by name and before migrate, wi
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'demo', databases: { core: { schema: 'public', apps: ['api'] }, licensing: { schema: 'licensing', apps: ['api'] }, launch: { schema: 'launch', apps: ['api'] } } }));
   const h = host(root);
   const record: string[] = [];
-  const code = await run(root, ['up', '--env', 'dev', '--execute'], h, {
+  const code = await run(root, ['up', '--env', 'dev/app', '--execute'], h, {
     adopt: async (_urlEnv, _env, _cwd, report, name) => {
       record.push(`adopt ${String(name)}`);
       report.push(name === 'launch' ? 'the schema launch holds no tables: nothing to adopt (starci app db migrate --database launch builds it).' : `adopted: starci_migrations."${String(name)}" holds 2 version(s).`);
@@ -492,7 +492,7 @@ test('up adopts every database hfs.json declares, by name and before migrate, wi
   assert.match(h.out.join(''), /adopt: core adopted: starci_migrations."core" holds 2 version\(s\)\.; licensing adopted: [^;]+; launch the schema launch holds no tables: nothing to adopt/u);
   const refused = host(root);
   const after: string[] = [];
-  const stopped = await run(root, ['up', '--env', 'dev', '--execute'], refused, {
+  const stopped = await run(root, ['up', '--env', 'dev/app', '--execute'], refused, {
     adopt: async (_urlEnv, _env, _cwd, report, name) => {
       after.push(String(name));
       if (name !== 'licensing') return 0;
@@ -515,13 +515,13 @@ test('a service declared after: migrate starts once the database is migrated and
   fs.writeFileSync(path.join(root, '.starcistacks/seeds/seeds.yaml'), 'schema: starci/seeds@1\nentries:\n  - {id: plans, kind: sql, path: sql/010-plans.sql, target: primary, mode: upsert}\n');
   fs.writeFileSync(path.join(root, '.starcistacks/seeds/sql/010-plans.sql'), "insert into plans values ('free') on conflict do nothing;\n");
   const dry = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev'], dry), 0, dry.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app'], dry), 0, dry.err.join(''));
   const plan = dry.out.join('');
   assert.match(plan, /plan services: compose up -d --build db \(wait healthy\), mail \(wait healthy\) /u, 'the early services leave the after-migrate one out');
   assert.ok(plan.indexOf('then starci app db migrate') < plan.indexOf('plan service after migrate: compose up -d --build cdc'), 'the plan names it after the migrate');
   const h = host(root);
   let migrated = -1;
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], h, { migrate: async () => { migrated = h.calls.length; return 0; } }), 0, h.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], h, { migrate: async () => { migrated = h.calls.length; return 0; } }), 0, h.err.join(''));
   const steps = h.calls.map((call) => call.args.join(' '));
   const mail = steps.findIndex((step) => step.endsWith('up -d --build mail'));
   const runner = steps.findIndex((step) => step.includes('typeorm.mjs'));
@@ -532,7 +532,7 @@ test('a service declared after: migrate starts once the database is migrated and
   assert.ok(steps.some((step) => step.includes('inspect') && step.includes('cdc')) || /service cdc/u.test(h.out.join('')), 'its health is waited for');
   // An already migrated database runs the same order: the migrate is a no-op and the service starts after it.
   const again = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], again), 0, again.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], again), 0, again.err.join(''));
   assert.ok(again.calls.some((call) => call.args.join(' ').endsWith('up -d --build cdc')));
 });
 
@@ -565,11 +565,11 @@ test('the built mode of a process is judged: serve needs its argv, its build an 
 test('up builds and serves the built artifact by default; the watcher runs only with --watch', async (t) => {
   const root = app(t, { block: SERVED });
   const served = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev'], served), 0, served.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app'], served), 0, served.err.join(''));
   assert.match(served.out.join(''), /plan build api: npm run build:be/u);
   assert.match(served.out.join(''), /plan process api \(serve\): node dist\/api\.js/u);
   const up = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], up), 0, up.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], up), 0, up.err.join(''));
   const build = up.calls.findIndex((call) => call.args.includes('build:be'));
   const start = up.calls.findIndex((call) => call.background);
   assert.ok(build >= 0 && build < start, 'the build runs before the built api starts');
@@ -580,7 +580,7 @@ test('up builds and serves the built artifact by default; the watcher runs only 
   assert.equal(up.calls[start]?.env?.STARCI_SERVE_SLOT, 'a', 'and so does the start, which reads the same output');
   const watchRoot = app(t, { block: SERVED });
   const watched = host(watchRoot);
-  assert.equal(await run(watchRoot, ['up', '--env', 'dev', '--execute', '--watch'], watched), 0, watched.err.join(''));
+  assert.equal(await run(watchRoot, ['up', '--env', 'dev/app', '--execute', '--watch'], watched), 0, watched.err.join(''));
   assert.equal(watched.calls.some((call) => call.args.includes('build:be')), false, '--watch builds nothing');
   assert.ok(watched.calls.find((call) => call.background)?.args.includes('--watch'));
 });
@@ -588,22 +588,22 @@ test('up builds and serves the built artifact by default; the watcher runs only 
 test('restart rebuilds and restarts only the named processes, waits for their health, and leaves compose, volumes and the tunnel alone', async (t) => {
   const root = app(t, { block: SERVED });
   const first = host(root);
-  assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'api', '--execute'], first), 2, 'a stack that is not up is refused');
+  assert.equal(await run(root, ['restart', '--env', 'dev/app', '--process', 'api', '--execute'], first), 2, 'a stack that is not up is refused');
   assert.match(first.err.join(''), /STACK_LOCAL_NOT_UP/u);
   const up = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], up), 0, up.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], up), 0, up.err.join(''));
   const started = up.calls.find((call) => call.background);
   const recorded = started ? [started.command, ...started.args].join(' ') : '';
   const dry = host(root);
-  assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'api'], dry), 0, dry.err.join(''));
+  assert.equal(await run(root, ['restart', '--env', 'dev/app', '--process', 'api'], dry), 0, dry.err.join(''));
   assert.match(dry.out.join(''), /plan build api[\s\S]*plan stop api \(pid 4242\)[\s\S]*plan wait api: http:\/\/localhost:\$\{port\.api\}\/health\/live[\s\S]*dry run/u);
   assert.equal(dry.calls.some((call) => call.background), false);
   const unknown = host(root);
-  assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'worker', '--execute'], unknown), 2);
-  assert.match(unknown.err.join(''), /--process names no process of dev: worker \(declared: api\)/u);
+  assert.equal(await run(root, ['restart', '--env', 'dev/app', '--process', 'worker', '--execute'], unknown), 2);
+  assert.match(unknown.err.join(''), /--process names no process of dev\/app: worker \(declared: api\)/u);
   const killed: Array<{ pid: number; calls: number }> = [];
   const again = host(root);
-  assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'api', '--execute'], again, { alive: () => true, commandLine: () => recorded, kill: (pid) => killed.push({ pid, calls: again.calls.length }) }), 0, again.err.join(''));
+  assert.equal(await run(root, ['restart', '--env', 'dev/app', '--process', 'api', '--execute'], again, { alive: () => true, commandLine: () => recorded, kill: (pid) => killed.push({ pid, calls: again.calls.length }) }), 0, again.err.join(''));
   assert.deepEqual(killed.map((kill) => kill.pid), [4242], 'the running api is ended');
   const rebuilt = again.calls.findIndex((call) => call.args.includes('build:be'));
   assert.ok(rebuilt >= 0, 'the api is rebuilt');
@@ -616,14 +616,14 @@ test('restart rebuilds and restarts only the named processes, waits for their he
   assert.match(again.out.join(''), /kept up: the compose services, their volumes, the custody files and the dev tunnel/u);
   const sick = host(root);
   sick.io.fetch = (async () => ({ status: 503, text: async () => '' })) as unknown as typeof fetch;
-  assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'api', '--execute', '--timeout', '2'], sick, { alive: () => false }), 1);
-  assert.match(sick.out.join(''), /FAIL {2}ready api[\s\S]*api is not healthy 2 s after its start; read its log with: starci app stack logs --env dev --service api/u);
+  assert.equal(await run(root, ['restart', '--env', 'dev/app', '--process', 'api', '--execute', '--timeout', '2'], sick, { alive: () => false }), 1);
+  assert.match(sick.out.join(''), /FAIL {2}ready api[\s\S]*api is not healthy 2 s after its start; read its log with: starci app stack logs --env dev\/app --service api/u);
 });
 
 test('a restart counts the readiness wait of a process from its start: a build queued for a heavy-command slot past the budget is no failed restart', async (t) => {
   const root = app(t, { block: SERVED });
   const up = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], up), 0, up.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], up), 0, up.err.join(''));
   const started = up.calls.find((call) => call.background);
   const recorded = started ? [started.command, ...started.args].join(' ') : '';
   const queued = host(root);
@@ -632,7 +632,7 @@ test('a restart counts the readiness wait of a process from its start: a build q
   // the started api answers 503 while it warms up, then 200
   let probes = 0;
   queued.io.fetch = (async () => { probes += 1; return { status: probes <= 2 ? 503 : 200, text: async () => '' }; }) as unknown as typeof fetch;
-  assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'api', '--execute', '--timeout', '3'], queued, { alive: () => true, commandLine: () => recorded, kill: () => undefined }), 0, queued.out.join('') + queued.err.join(''));
+  assert.equal(await run(root, ['restart', '--env', 'dev/app', '--process', 'api', '--execute', '--timeout', '3'], queued, { alive: () => true, commandLine: () => recorded, kill: () => undefined }), 0, queued.out.join('') + queued.err.join(''));
   assert.match(queued.out.join(''), /ok {4}ready api: http:\/\/localhost:3001\/health\/live answered 200/u);
   assert.doesNotMatch(queued.out.join(''), /FAIL|is not healthy/u);
   assert.equal(probes, 3, 'the probe ran from the start of the process, through its warm-up');
@@ -650,20 +650,20 @@ test('a restarted process is waited for over each tunnel hostname that routes it
 test('a restart whose tunnel hostname does not answer (a route with no DNS record yet) stays green and says WARN; a failed loopback probe still fails it', async (t) => {
   const root = app(t, { block: SERVED });
   const up = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], up), 0, up.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], up), 0, up.err.join(''));
   const stacks = path.join(root, '.starcistacks', 'application-stacks.yaml');
   fs.writeFileSync(stacks, fs.readFileSync(stacks, 'utf8').replace(SERVED, SERVED.replace('      ready:', '      tunnel: {name: t, routes: [{name: api, host: api.dev.example.com, port: api}]}\n      ready:')));
   const started = up.calls.find((call) => call.background);
   const recorded = started ? [started.command, ...started.args].join(' ') : '';
   const routeless = host(root);
   routeless.io.fetch = (async (url: string) => ({ status: String(url).startsWith('https://') ? 404 : 200, text: async () => '' })) as unknown as typeof fetch;
-  assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'api', '--execute', '--timeout', '2'], routeless, { alive: () => true, commandLine: () => recorded, kill: () => undefined }), 0, routeless.err.join(''));
+  assert.equal(await run(root, ['restart', '--env', 'dev/app', '--process', 'api', '--execute', '--timeout', '2'], routeless, { alive: () => true, commandLine: () => recorded, kill: () => undefined }), 0, routeless.err.join(''));
   assert.match(routeless.out.join(''), /ok {4}ready api: http:\/\/localhost:3001\/health\/live answered 200/u);
   assert.match(routeless.out.join(''), /WARN {2}ready api-tunnel: https:\/\/api\.dev\.example\.com\/health\/live answered 404, 200 expected/u);
   assert.doesNotMatch(routeless.out.join(''), /is not healthy/u);
   const sick = host(root);
   sick.io.fetch = (async () => ({ status: 503, text: async () => '' })) as unknown as typeof fetch;
-  assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'api', '--execute', '--timeout', '2'], sick, { alive: () => true, commandLine: () => recorded, kill: () => undefined }), 1);
+  assert.equal(await run(root, ['restart', '--env', 'dev/app', '--process', 'api', '--execute', '--timeout', '2'], sick, { alive: () => true, commandLine: () => recorded, kill: () => undefined }), 1);
   assert.match(sick.out.join(''), /FAIL {2}ready api: [\s\S]*api is not healthy/u);
 });
 
@@ -676,13 +676,13 @@ const TUNNELED = EDGED.replace('      ready:', '      tunnel: {name: t, routes: 
 test('the owner never gets a half-built web: a web the tunnel publishes restarts behind its edge on a backend port, and the edge outlives the restart', async (t) => {
   const root = app(t, { block: EDGED });
   const up = host(root);
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], up), 0, up.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], up), 0, up.err.join(''));
   const stacks = path.join(root, '.starcistacks', 'application-stacks.yaml');
   fs.writeFileSync(stacks, fs.readFileSync(stacks, 'utf8').replace(EDGED, TUNNELED));
   const configs: Array<{ listen: number; probePath: string; marker: string | null }> = [];
   const edgeDeps = { freePort: async () => 4567, processTable: () => [], startEdge: async (config: { listen: number; probePath: string; marker: string | null }) => { configs.push(config); return { pid: 777, command: 'node edge-server.mjs' }; } };
   const restart = host(root);
-  assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'web', '--execute'], restart, { ...edgeDeps, alive: () => false }), 0, restart.err.join(''));
+  assert.equal(await run(root, ['restart', '--env', 'dev/app', '--process', 'web', '--execute'], restart, { ...edgeDeps, alive: () => false }), 0, restart.err.join(''));
   const web = restart.calls.find((call) => call.background);
   assert.ok(web?.args.includes('4567') && !web.args.includes('3000'), 'the web listens on the backend port, the declared one is the edge one');
   assert.deepEqual(configs.map((config) => [config.listen, config.probePath, config.marker]), [[3000, '/', null]], 'the edge holds the declared port and probes the health path (no Grammar in this app, so no CSS rule is asked for)');
@@ -690,7 +690,7 @@ test('the owner never gets a half-built web: a web the tunnel publishes restarts
   assert.match(restart.out.join(''), /process web: started \(pid 4242, watch, behind its edge on backend port 4567\)/u);
   assert.match(restart.out.join(''), /ok {4}ready web-tunnel: https:\/\/app\.dev\.example\.com\/ answered 200/u);
   const again = host(root);
-  assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'web', '--execute'], again, { ...edgeDeps, freePort: async () => 4568, alive: () => true, kill: () => undefined, commandLine: (pid) => (pid === 777 ? 'node edge-server.mjs' : 'npx next dev --port 4567') }), 0, again.err.join(''));
+  assert.equal(await run(root, ['restart', '--env', 'dev/app', '--process', 'web', '--execute'], again, { ...edgeDeps, freePort: async () => 4568, alive: () => true, kill: () => undefined, commandLine: (pid) => (pid === 777 ? 'node edge-server.mjs' : 'npx next dev --port 4567') }), 0, again.err.join(''));
   assert.equal(configs.length, 1, 'a running edge of the same script is kept: the restart only points it at the new backend');
   assert.match(again.out.join(''), /behind its edge on backend port 4568/u);
   // the web died behind its edge: up starts it again, and the edge on the declared port is no second copy
@@ -701,11 +701,11 @@ test('the owner never gets a half-built web: a web the tunnel publishes restarts
   fs.writeFileSync(path.join(cloudflared, 'cert.pem'), 'cert\n');
   fs.writeFileSync(path.join(cloudflared, 't.yml'), 'tunnel: 00000000-0000-0000-0000-000000000000\ncredentials-file: x.json\ningress:\n  - hostname: app.dev.example.com\n    service: http://127.0.0.1:3000\n  - service: http_status:404\n');
   revive.io.env.CLOUDFLARED_HOME = cloudflared;
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], revive, { ...edgeDeps, freePort: async () => 4569, alive: (pid) => pid === 777, commandLine: () => 'node edge-server.mjs', portHolder: (port) => (port === 3000 ? { pid: 777, command: 'node edge-server.mjs' } : null) }), 0, revive.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], revive, { ...edgeDeps, freePort: async () => 4569, alive: (pid) => pid === 777, commandLine: () => 'node edge-server.mjs', portHolder: (port) => (port === 3000 ? { pid: 777, command: 'node edge-server.mjs' } : null) }), 0, revive.err.join(''));
   assert.match(revive.out.join(''), /process web: started \(pid 4242, watch, behind its edge on backend port 4569\)/u);
   const killed: number[] = [];
   const down = host(root);
-  assert.equal(await run(root, ['down', '--env', 'dev', '--execute'], down, { alive: () => true, commandLine: (pid) => (pid === 777 ? 'node edge-server.mjs' : 'npx next dev --port 4568'), kill: (pid) => killed.push(pid) }), 0, down.err.join(''));
+  assert.equal(await run(root, ['down', '--env', 'dev/app', '--execute'], down, { alive: () => true, commandLine: (pid) => (pid === 777 ? 'node edge-server.mjs' : 'npx next dev --port 4568'), kill: (pid) => killed.push(pid) }), 0, down.err.join(''));
   assert.ok(killed.includes(777), 'stack down ends the edge');
 });
 
@@ -723,7 +723,7 @@ test('a served web behind its edge is rebuilt beside the running one: the old co
   const edgeDeps = { processTable: () => [], startEdge: async () => ({ pid: 777, command: 'node edge-server.mjs' }) };
   const up = host(root);
   up.io.env.CLOUDFLARED_HOME = cloudflared;
-  assert.equal(await run(root, ['up', '--env', 'dev', '--execute'], up, { ...edgeDeps, freePort: async () => 4567 }), 0, up.err.join(''));
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], up, { ...edgeDeps, freePort: async () => 4567 }), 0, up.err.join(''));
   assert.match(up.out.join(''), /process web: built \(slot a\), started \(pid 4242, built artifact, behind its edge on backend port 4567\)/u);
   const state = path.join(root, '..', `${path.basename(root)}-state`);
   const edgeDir = fs.readdirSync(path.join(state, 'stack'), { recursive: true, withFileTypes: true }).find((entry) => entry.isDirectory() && entry.name === 'edge');
@@ -731,13 +731,13 @@ test('a served web behind its edge is rebuilt beside the running one: the old co
   const edgeFolder = path.join(edgeDir.parentPath, edgeDir.name);
   const owned = (pid: number): string => (pid === 777 ? 'node edge-server.mjs' : 'npx next start --port 4567');
   const dry = host(root);
-  assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'web'], dry, { ...edgeDeps, alive: () => true, commandLine: owned }), 0, dry.err.join(''));
+  assert.equal(await run(root, ['restart', '--env', 'dev/app', '--process', 'web'], dry, { ...edgeDeps, alive: () => true, commandLine: owned }), 0, dry.err.join(''));
   assert.match(dry.out.join(''), /plan build web: npx next build[\s\S]*plan stop web \(pid 4242\) once its edge serves the new copy/u);
   // the edge passed the new copy: the old one ends after the start
   fs.writeFileSync(path.join(edgeFolder, 'web.status.json'), JSON.stringify({ listening: true, backend: 4568, serving: 4568, live: true, detail: '/ answered 200', title: 'demo', at: 'now' }));
   const killed: Array<{ pid: number; calls: number }> = [];
   const swap = host(root);
-  assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'web', '--execute'], swap, { ...edgeDeps, freePort: async () => 4568, alive: () => true, commandLine: owned, kill: (pid) => killed.push({ pid, calls: swap.calls.length }) }), 0, swap.err.join(''));
+  assert.equal(await run(root, ['restart', '--env', 'dev/app', '--process', 'web', '--execute'], swap, { ...edgeDeps, freePort: async () => 4568, alive: () => true, commandLine: owned, kill: (pid) => killed.push({ pid, calls: swap.calls.length }) }), 0, swap.err.join(''));
   const build = swap.calls.findIndex((call) => call.args.includes('build'));
   const start = swap.calls.findIndex((call) => call.background);
   assert.ok(build >= 0 && build < start, 'the build runs first');
@@ -749,7 +749,7 @@ test('a served web behind its edge is rebuilt beside the running one: the old co
   // the next copy never passes: it ends, the edge points back at the running one, and the restart fails
   const failed: number[] = [];
   const stuck = host(root);
-  assert.equal(await run(root, ['restart', '--env', 'dev', '--process', 'web', '--execute', '--timeout', '3'], stuck, { ...edgeDeps, freePort: async () => 4569, alive: () => true, commandLine: (pid) => (pid === 777 ? 'node edge-server.mjs' : 'npx next start --port 4568'), kill: (pid) => failed.push(pid) }), 1, stuck.err.join(''));
+  assert.equal(await run(root, ['restart', '--env', 'dev/app', '--process', 'web', '--execute', '--timeout', '3'], stuck, { ...edgeDeps, freePort: async () => 4569, alive: () => true, commandLine: (pid) => (pid === 777 ? 'node edge-server.mjs' : 'npx next start --port 4568'), kill: (pid) => failed.push(pid) }), 1, stuck.err.join(''));
   assert.deepEqual(failed, [4242], 'only the new copy is ended (its pid, as the fake spawn gives every start)');
   assert.match(stuck.out.join(''), /FAIL {2}edge web: the new copy on backend port 4569 never passed[\s\S]*keeps serving on backend port 4568/u);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(edgeFolder, 'web.backend.json'), 'utf8')), { port: 4568 }, 'the edge is pointed back');

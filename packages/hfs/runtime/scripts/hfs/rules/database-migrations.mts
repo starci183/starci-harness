@@ -9,7 +9,8 @@ import { withoutGitLocalEnv } from '../../lib/git.mjs';
 import { eachInOrder, findInOrder } from '../../lib/in-order.mjs';
 import { sameText } from '../../lib/same-text.mjs';
 import { found, readJson, readText } from './read.mjs';
-import { archivedName, DB_DESTRUCTIVE_RULING_UNPROVEN, DB_MIGRATION_DESTRUCTIVE, DB_MIGRATION_SHAPE, isActiveMigration, isArchivedMigration, migrationLeaf, MIGRATIONS_DIR } from './database-constants.mjs';
+import { archivedName, DB_DESTRUCTIVE_RULING_UNPROVEN, DB_MIGRATION_DESTRUCTIVE, DB_MIGRATION_SHAPE, isActiveMigration, isArchivedMigration, migrationDatabase, migrationLeaf, MIGRATIONS_DIR } from './database-constants.mjs';
+import { databasesOf } from '../databases.mjs';
 import { baselineResetFindings, migrationUnits, resetChainFiles, resetPending, resetSourceFindings } from './database-reset.mjs';
 import type { BaselineReset, MigrationUnit } from './database-reset.mjs';
 import path from 'node:path';
@@ -319,7 +320,7 @@ function nameAt(tokens: Parsed, index: number) {
   const parts = [first];
   let next = index + 1;
   while (tokens[next]?.v === '.' && sqlName(tokens[next + 1]) !== null) { parts.push(sqlName(tokens[next + 1])); next += 2; }
-  return { name: parts.join('.'), leaf: parts.at(-1), next };
+  return { name: parts.join('.'), leaf: parts.at(-1), qualifier: parts.length > 1 ? parts.at(-2) : null, next };
 }
 
 const skipWords = (tokens: Parsed, index: number, words: string[]) => {
@@ -354,11 +355,11 @@ function columnAlterObject(tokens: Parsed, index: number, table: Parsed, line: s
   const defaultSet = tokens.some((token: Parsed, at: Parsed) => sqlWord(token, 'alter') && sqlName(tokens[at + 1 + Number(sqlWord(tokens[at + 1], 'column'))]) === column.leaf
     && sqlWord(tokens[at + 2 + Number(sqlWord(tokens[at + 1], 'column'))], 'set') && sqlWord(tokens[at + 3 + Number(sqlWord(tokens[at + 1], 'column'))], 'default'));
   if (!type && !(notNull && !defaultSet)) return null;
-  return { name: `${table.name}.${column.name}`, leaf: column.leaf, table: table.leaf, kind: 'column', alters: true, line };
+  return { name: `${table.name}.${column.name}`, leaf: column.leaf, table: table.leaf, qualifier: table.qualifier, kind: 'column', alters: true, line };
 }
 
 function alteredColumn(table: Parsed, column: Parsed, line: Parsed) {
-  return { name: `${table.name}.${column.name}`, leaf: column.leaf, table: table.leaf, kind: 'column', line };
+  return { name: `${table.name}.${column.name}`, leaf: column.leaf, table: table.leaf, qualifier: table.qualifier, kind: 'column', line };
 }
 
 function tableActionObject(body: Parsed, index: number, table: Parsed, line: string) {
@@ -448,26 +449,81 @@ function globalConstraintNames(statement: Parsed) {
 
 const ENTITY_DECORATORS = new Set(['Entity', 'Table', 'ViewEntity']);
 
-/** Adds the table names a class decorator `@Entity(...)`, `@Table(...)` or `@ViewEntity(...)` spells to `tables`; true when such a decorator spells none. */
-function noteEntityTables(ts: Ts, decorator: Parsed, tables: Set<string>) {
+/**
+ * The schemas the destructive check resolves table names in (hfs.json `databases`, R454): the declared schemas, the schema of each database's
+ * migrations folder (`db/migrations/<name>/`, the default of an unqualified name in its SQL), and the schema an entity that names none lives in,
+ * known only when the app declares exactly one database. An app that declares none resolves no schema: every name then matches by its leaf.
+ */
+export interface SchemaContext { readonly declared: ReadonlySet<string>; readonly byDatabase: ReadonlyMap<string, string>; readonly entityDefault: string | null }
+
+/** The schema context of an app root, from its hfs.json. */
+export function schemaContext(repoRoot: string): SchemaContext {
+  const databases = databasesOf(readJson(repoRoot, 'hfs.json')).filter((database) => database.schema !== '');
+  return {
+    declared: new Set(databases.map((database) => database.schema)),
+    byDatabase: new Map(databases.map((database) => [database.name, database.schema])),
+    entityDefault: databases.length === 1 ? databases[0]!.schema : null,
+  };
+}
+
+/** The tables of an entity, by leaf: the schemas each is mapped in (null: a schema the check cannot tell, which matches any). */
+type EntityTables = Map<string, Set<string | null>>;
+
+/** The text of a property name an object literal spells literally, or null. */
+const propertyKey = (ts: Ts, name: Parsed): string | null => (name && (ts.isIdentifier(name) || ts.isStringLiteralLike(name)) ? name.text : null);
+
+/**
+ * Adds the table a class decorator `@Entity(...)`, `@Table(...)` or `@ViewEntity(...)` maps to `tables`: its name (the string argument, or the
+ * `name`/`tableName` option; `schema.table` qualifies it) in its schema (the qualifier, else the `schema` option, else the context's entity default).
+ * True when such a decorator spells no table name.
+ */
+function noteEntityTables(ts: Ts, decorator: Parsed, tables: EntityTables, context: SchemaContext) {
   const call = decorator.expression;
   const callee = ts.isCallExpression(call) ? call.expression : call;
   if (!ts.isIdentifier(callee) || !ENTITY_DECORATORS.has(callee.text)) return false;
-  const before = tables.size;
-  const collect = (node: Parsed) => {
-    if (ts.isStringLiteralLike(node)) for (const part of [node.text, node.text.split('.').at(-1)!]) tables.add(part);
-    ts.forEachChild(node, collect);
-  };
-  if (ts.isCallExpression(call)) for (const argument of call.arguments) collect(argument);
-  return tables.size === before;
+  let name: string | null = null;
+  let schema: string | null = null;
+  for (const argument of ts.isCallExpression(call) ? call.arguments : []) {
+    if (ts.isStringLiteralLike(argument)) name ??= argument.text;
+    if (!ts.isObjectLiteralExpression(argument)) continue;
+    for (const property of argument.properties) {
+      if (!ts.isPropertyAssignment(property) || !ts.isStringLiteralLike(property.initializer)) continue;
+      const key = propertyKey(ts, property.name);
+      if (key === 'name' || key === 'tableName') name ??= property.initializer.text;
+      if (key === 'schema') schema = property.initializer.text;
+    }
+  }
+  if (name === null) return true;
+  const parts = name.split('.');
+  const leaf = parts.at(-1)!;
+  const resolved = parts.length > 1 ? parts.at(-2)! : schema ?? context.entityDefault;
+  tables.set(leaf, new Set([...(tables.get(leaf) ?? []), resolved]));
+  return false;
 }
 
-function sourceNameScopes(ts: Ts, text: string, file: string) {
+/**
+ * The table names one SQL statement spells: `qualified`, each leaf a declared schema qualifies (`launch.deployments`), by its schemas, and
+ * `bare`, every name no declared schema qualifies (unqualified, or behind an alias), which the search path resolves and so matches any schema.
+ */
+function statementTableNames(statement: Parsed[], declared: ReadonlySet<string>) {
+  const qualified = new Map<string, Set<string>>();
+  const bare = new Set<string>();
+  statement.forEach((token, index) => {
+    const name = sqlName(token);
+    if (name === null) return;
+    const owner = statement[index - 1]?.v === '.' ? sqlName(statement[index - 2]) : null;
+    if (owner !== null && declared.has(owner)) qualified.set(name, new Set([...(qualified.get(name) ?? []), owner]));
+    else bare.add(name);
+  });
+  return { qualified, bare };
+}
+
+function sourceNameScopes(ts: Ts, text: string, file: string, context: SchemaContext) {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const checker = lexicalChecker(ts, source);
   const scopes: Parsed[] = [];
   const entityNames = /\.entity\.[cm]?tsx?$/.test(file) ? new Set() : null;
-  const entityTables = new Set<string>();
+  const entityTables: EntityTables = new Map();
   let implicitTable = false;
   const addSql = (sql: Parsed) => {
     for (const statement of databaseSqlStatements(databaseSqlTokens(sql))) {
@@ -476,7 +532,7 @@ function sourceNameScopes(ts: Ts, text: string, file: string) {
       else {
         const constraints = new Set(statement.flatMap((token, index) =>
           sqlWord(token, 'constraint') && sqlName(statement[index + 1]) !== null ? [statement[index + 1].v] : []));
-        scopes.push({ names, constraints, globalConstraints: globalConstraintNames(statement) });
+        scopes.push({ names, ...statementTableNames(statement, context.declared), constraints, globalConstraints: globalConstraintNames(statement) });
       }
     }
   };
@@ -484,27 +540,41 @@ function sourceNameScopes(ts: Ts, text: string, file: string) {
     const sql = sourceSqlText(ts, node, checker);
     if (sql !== null) addSql(sql);
     if (entityNames && ts.isIdentifier(node)) entityNames.add(node.text);
-    if (entityNames && ts.isDecorator(node)) implicitTable = noteEntityTables(ts, node, entityTables) || implicitTable;
+    if (entityNames && ts.isDecorator(node)) implicitTable = noteEntityTables(ts, node, entityTables, context) || implicitTable;
     ts.forEachChild(node, visit);
   };
   visit(source);
-  // An entity names its table by the string of its @Entity/@Table decorator; a column property of the same word (`queue`) is no table reference.
+  // An entity names its table by its @Entity/@Table decorator, in the schema the decorator says; a column property of the same word (`queue`) is no table reference.
   // An entity that names none (or has no such decorator) keeps the conservative identifier match.
   const tables = entityTables.size > 0 && !implicitTable ? entityTables : undefined;
   return entityNames ? [{ names: entityNames, tables, constraints: entityNames, globalConstraints: new Set() }] : scopes;
 }
 
 /**
- * Whether a be/src source references a destroyed object. A column (`<schema>.<table>.<column>`) is referenced only by a source that
- * names both its table and the column in one SQL statement or entity, so separate queries cannot supply each other's names.
- * SQL constraints require explicit constraint names, while entities retain their table/decorator association.
- * Other object kinds match their leaf name conservatively.
+ * True when a reference scope names the table `leaf` of `schema` (null: a schema the check cannot tell). An entity matches by the tables its
+ * decorator maps; a SQL statement by a name a declared schema qualifies, or by an unqualified one; any other scope by the leaf alone.
  */
-const referencesObject = (scopes: Parsed, object: Parsed) => scopes.some(({ names, tables, constraints, globalConstraints }: { names: Set<string>; tables?: Set<string>; constraints: Parsed; globalConstraints: Parsed }) =>
-  (object.kind === 'constraint' && globalConstraints.has(object.leaf))
-  || (object.kind === 'table' && tables !== undefined ? tables.has(object.leaf)
-    : (object.kind === 'constraint' ? constraints : names).has(object.leaf)
-      && (!['column', 'constraint'].includes(object.kind) || !object.table || (tables ?? names).has(object.table))));
+function scopeNamesTable(scope: Parsed, leaf: string, schema: string | null): boolean {
+  if (scope.tables !== undefined) {
+    const schemas: Set<string | null> | undefined = scope.tables.get(leaf);
+    return schemas !== undefined && (schema === null || schemas.has(null) || schemas.has(schema));
+  }
+  if (scope.qualified === undefined || schema === null) return scope.names.has(leaf);
+  return scope.bare.has(leaf) || (scope.qualified.get(leaf)?.has(schema) ?? false);
+}
+
+/**
+ * Whether a be/src source references a destroyed object. A table is compared by its schema-qualified name: the object's schema is its qualifier,
+ * else the schema of the database whose folder holds the migration; a source's, the qualifier or entity option, else unknown (any schema).
+ * A column (`<schema>.<table>.<column>`) is referenced only by a source that names both its table and the column in one SQL statement or entity,
+ * so separate queries cannot supply each other's names. SQL constraints require explicit constraint names, while entities retain their
+ * table/decorator association. Other object kinds match their leaf name conservatively.
+ */
+const referencesObject = (scopes: Parsed, object: Parsed) => scopes.some((scope: Parsed) =>
+  (object.kind === 'constraint' && scope.globalConstraints.has(object.leaf))
+  || (object.kind === 'table' ? scopeNamesTable(scope, object.leaf, object.schema ?? null)
+    : (object.kind === 'constraint' ? scope.constraints : scope.names).has(object.leaf)
+      && (!['column', 'constraint'].includes(object.kind) || !object.table || scopeNamesTable(scope, object.table, object.schema ?? null))));
 
 function destructiveObjectFinding(unit: MigrationUnit, object: Parsed, contract: Parsed, references: Parsed, replacement?: { creator: string; lost: ReadonlySet<string> }) {
   const file = unit.file;
@@ -570,9 +640,9 @@ function replacesMarkers(text: string): string[] {
 
 const COLUMN_STOPS = new Set(['constraint', 'primary', 'foreign', 'unique', 'check', 'exclude', 'like']);
 
-/** The tables a statement creates, each with the column names its definition lists (`{ leaf, columns }`). */
-function createdTables(statement: Parsed): Array<{ leaf: string; columns: string[] }> {
-  const out: Array<{ leaf: string; columns: string[] }> = [];
+/** The tables a statement creates, each with its schema qualifier (null when unqualified) and the column names its definition lists. */
+function createdTables(statement: Parsed): Array<{ leaf: string; qualifier: string | null; columns: string[] }> {
+  const out: Array<{ leaf: string; qualifier: string | null; columns: string[] }> = [];
   for (let index = 0; index < statement.length - 1; index += 1) {
     if (!sqlWord(statement[index], 'create')) continue;
     const at = skipWords(statement, index + 1, ['temp', 'temporary', 'unlogged']);
@@ -593,7 +663,7 @@ function createdTables(statement: Parsed): Array<{ leaf: string; columns: string
         if (name !== null && !(token.t === 'word' && COLUMN_STOPS.has(name))) columns.push(name);
       }
     }
-    out.push({ leaf: table.leaf as string, columns });
+    out.push({ leaf: table.leaf as string, qualifier: (table.qualifier as string | null) ?? null, columns });
   }
   return out;
 }
@@ -613,22 +683,31 @@ function tableColumns(texts: readonly string[], leaf: string): Set<string> {
 /** A table replacement: the dropped table's leaf, the migration that creates it anew, and the columns the old shape had that the new one lacks. */
 interface Replacement { creator: string; lost: ReadonlySet<string> }
 
+/** The schema a name of a migration's SQL lives in: its qualifier, else the declared schema of the database whose folder holds the migration (null when neither tells). */
+const unitSchema = (unit: MigrationUnit, qualifier: string | null | undefined, context: SchemaContext): string | null =>
+  qualifier ?? context.byDatabase.get(migrationDatabase(unit.file) ?? '') ?? null;
+
+/** True when two schemas may be the same table's: equal, or one of them unknown. */
+const sameSchema = (one: string | null, other: string | null) => one === null || other === null || one === other;
+
 /**
- * The replacements of the active chain: a drop of table X in a migration followed, in a LATER migration of the ordered set, by a
- * `create table X` under the marker `-- replaces: X`. The marker is explicit; a marker with no earlier drop, no create, or a create that
- * does not sort after the drop is reported by `replacementProblems`.
+ * The replacements of the active chain: a drop of table X in a migration followed, in a LATER migration of the same database (its folder
+ * db/migrations/<name>/) by a `create table X` of the same schema under the marker `-- replaces: X`. The marker is explicit; a marker with
+ * no earlier drop in its database, no create, or a create that does not sort after the drop is a problem.
  */
-function replacementsOf(units: readonly MigrationUnit[]): { byDrop: Map<string, Map<string, Replacement>>; problems: Array<{ file: string; message: string }> } {
+function replacementsOf(units: readonly MigrationUnit[], context: SchemaContext): { byDrop: Map<string, Map<string, Replacement>>; problems: Array<{ file: string; message: string }> } {
   const byDrop = new Map<string, Map<string, Replacement>>();
   const problems: Array<{ file: string; message: string }> = [];
   units.forEach((unit, index) => {
     const creator = unit.name;
+    const earlierUnits = units.slice(0, index).filter((earlier) => migrationDatabase(earlier.file) === migrationDatabase(unit.file));
     for (const leaf of replacesMarkers(unit.text)) {
-      const creates = (databaseSqlStatements(databaseExecutableTokens(unit.text)) as Parsed[]).some((statement) => createdTables(statement).some((created) => created.leaf === leaf));
-      if (!creates) { problems.push({ file: unit.file, message: `${creator} says it replaces ${leaf} but creates no table ${leaf}` }); continue; }
-      const dropper = units.slice(0, index).filter((earlier) => migrationDestructiveObjects(earlier.text).some((object: Parsed) => object.kind === 'table' && object.leaf === leaf));
-      if (!dropper.length) { problems.push({ file: unit.file, message: `${creator} says it replaces ${leaf}, but no earlier migration drops ${leaf}: a replacement is a drop followed by a later create` }); continue; }
-      const old = tableColumns(units.slice(0, index).map((earlier) => earlier.text), leaf);
+      const schemas = (databaseSqlStatements(databaseExecutableTokens(unit.text)) as Parsed[]).flatMap((statement) => createdTables(statement).filter((created) => created.leaf === leaf).map((created) => unitSchema(unit, created.qualifier, context)));
+      if (!schemas.length) { problems.push({ file: unit.file, message: `${creator} says it replaces ${leaf} but creates no table ${leaf}` }); continue; }
+      const dropper = earlierUnits.filter((earlier) => migrationDestructiveObjects(earlier.text).some((object: Parsed) => object.kind === 'table' && object.leaf === leaf
+        && schemas.some((schema) => sameSchema(schema, unitSchema(earlier, object.qualifier, context)))));
+      if (!dropper.length) { problems.push({ file: unit.file, message: `${creator} says it replaces ${leaf}, but no earlier migration of its database drops ${leaf}: a replacement is a drop followed by a later create` }); continue; }
+      const old = tableColumns(earlierUnits.map((earlier) => earlier.text), leaf);
       const fresh = tableColumns([unit.text], leaf);
       const lost = new Set([...old].filter((column) => !fresh.has(column)));
       for (const { name } of dropper) byDrop.set(name, new Map([...(byDrop.get(name) ?? []), [leaf, { creator, lost }]]));
@@ -637,8 +716,9 @@ function replacementsOf(units: readonly MigrationUnit[]): { byDrop: Map<string, 
   return { byDrop, problems };
 }
 
-/** The destructive objects of one unit, each at its line in the unit's file. */
-const unitDestructiveObjects = (unit: MigrationUnit) => migrationDestructiveObjects(unit.text).map((object: Parsed) => ({ ...object, line: object.line + unit.offset }));
+/** The destructive objects of one unit, each at its line in the unit's file and in the schema it lives in (`schema`, null when unknown). */
+const unitDestructiveObjects = (unit: MigrationUnit, context: SchemaContext) => migrationDestructiveObjects(unit.text)
+  .map((object: Parsed) => ({ ...object, schema: unitSchema(unit, object.qualifier, context), line: object.line + unit.offset }));
 
 /** Where a finding points: `<file>:<line>`, and the migration a reset baseline's source reproduces when the unit is one. */
 const unitAt = (unit: MigrationUnit, line: number) => (unit.name === unit.file ? `${unit.file}:${line}` : `${unit.file}:${line} (source ${unit.name.slice(MIGRATIONS_DIR.length + 1)})`);
@@ -666,10 +746,10 @@ function ruledObjectFinding(unit: MigrationUnit, object: Parsed, references: Par
 }
 
 /** The destructive findings of one unit: a contract unit (by the migration it stands for) is judged by its references, any other by its rulings or as a blocker. */
-function destructiveUnitFindings(unit: MigrationUnit, references: Parsed, ruled: ReadonlySet<string> = new Set(), replaced: Map<string, Replacement> = new Map()) {
+function destructiveUnitFindings(unit: MigrationUnit, references: Parsed, context: SchemaContext, ruled: ReadonlySet<string> = new Set(), replaced: Map<string, Replacement> = new Map()) {
   const contract = CONTRACT_MIGRATION.test(unit.name);
   const seen = new Set();
-  const objects = unitDestructiveObjects(unit);
+  const objects = unitDestructiveObjects(unit, context);
   const findings = objects.flatMap((object) => {
     const key = `${object.line}:${object.kind}:${object.name}`;
     if (seen.has(key)) return [];
@@ -712,14 +792,15 @@ export async function contractReleaseFindings({ repoRoot, migrations, git }: { r
   if (!sources.length) return [];
   const ts = loadTypescript(repoRoot, HERE);
   if (!ts) return [found(DB_MIGRATION_DESTRUCTIVE, 'hfs.json', 'the contract-release check requires the TypeScript parser to read the be/src references of the previous release')];
+  const context = schemaContext(repoRoot);
   const references: Parsed[] = [];
   await eachInOrder(sources, async (file: string) => {
-    references.push({ file, scopes: sourceNameScopes(ts, await baseFileText(git, repoRoot, release, file) ?? '', file) });
+    references.push({ file, scopes: sourceNameScopes(ts, await baseFileText(git, repoRoot, release, file) ?? '', file, context) });
   });
   return fresh.flatMap((unit): Parsed[] => {
     // a listed migration is judged here for its listed objects only: its other objects are refused at HEAD already
     const ruled = CONTRACT_MIGRATION.test(unit.name) ? undefined : rulings.get(unit.name);
-    return unitDestructiveObjects(unit).filter((object: Parsed) => ruled === undefined || ruled.has(object.name)).flatMap((object: Parsed) => {
+    return unitDestructiveObjects(unit, context).filter((object: Parsed) => ruled === undefined || ruled.has(object.name)).flatMap((object: Parsed) => {
       const reference = references.find(({ scopes }: { scopes: Parsed }) => referencesObject(scopes, object));
       return reference ? [found(ruled === undefined ? DB_MIGRATION_DESTRUCTIVE : DB_DESTRUCTIVE_RULING_UNPROVEN, unit.file, `${unitAt(unit, object.line)} destroys ${object.name}, which the previous release ${release} still references in ${reference.file}; the contract migration runs right after the accept while that release is the rollback target: ship the code change in one release and this contract migration in the next`,
         { line: object.line, object: object.name, release, reference: reference.file })] : [];
@@ -735,12 +816,13 @@ export function destructiveMigrationFindings({ repoRoot, migrations, files }: { 
   const sources = files.filter((file: string) => BE_SQL_SOURCE.test(file));
   const ts = sources.length ? loadTypescript(repoRoot, HERE) : null;
   if (sources.length && !ts) return [found(DB_MIGRATION_DESTRUCTIVE, 'hfs.json', 'destructive migration checks require the TypeScript parser to read be/src references')];
-  const references = ts ? sources.map((file: string) => ({ file, scopes: sourceNameScopes(ts, readText(repoRoot, file) ?? '', file) })) : [];
+  const context = schemaContext(repoRoot);
+  const references = ts ? sources.map((file: string) => ({ file, scopes: sourceNameScopes(ts, readText(repoRoot, file) ?? '', file, context) })) : [];
   const rulings = destructiveRulings(repoRoot);
   const units = migrationUnits(repoRoot, [...migrations].sort(), (file) => readText(repoRoot, file));
-  const replacements = replacementsOf(units);
+  const replacements = replacementsOf(units, context);
   const findings: Parsed[] = [...replacements.problems.map((problem) => found(DB_MIGRATION_DESTRUCTIVE, problem.file, problem.message, {})),
-    ...units.flatMap((unit) => destructiveUnitFindings(unit, references, rulings.get(unit.name), replacements.byDrop.get(unit.name)))];
+    ...units.flatMap((unit) => destructiveUnitFindings(unit, references, context, rulings.get(unit.name), replacements.byDrop.get(unit.name)))];
   for (const migration of rulings.keys()) {
     if (!units.some((unit) => unit.name === migration)) findings.push(found(DB_DESTRUCTIVE_RULING_UNPROVEN, 'hfs.json', `hfs.json db.destructiveRulings names ${migration}, which is no active migration; an entry names the exact file it covers`, { migration }));
   }

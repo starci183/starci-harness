@@ -78,11 +78,13 @@
 //   starci app ci secret set <NAME> [--from-custody] [--env E | --dependabot] [--repo owner/name] [--execute]  stdin or the explicit service custody binding; dry until --execute.
 //   starci app ci var set <NAME> [--env E] [--value v] [--execute] | var sync [--execute] | verify [--json] | local [--execute]
 //                                            declared GitHub CI custody; verify compares names, scopes and public values; local prints the CI plan, --execute runs it.
-//   starci app db new <name> | baseline | restamp --map <restamp.yaml> | migrate | adopt [--image <ref>] | post-cutover | dump | drift   [--database <name>] [--db-url-env <NAME>]
+//   starci app db new <name> | baseline | restamp --map <restamp.yaml> | migrate | adopt [--image <ref>] | post-cutover | dump | size | restore <file> | drift   [--database <name>] [--db-url-env <NAME>]
 //                                            adopt takes over a database another tool built: it refuses unless the live schema equals bootstrap + baseline, then runs the bootstrap, creates the history table and
 //                                            records the baseline applied (dry run by default, --execute applies); the psql and pg_dump of every db verb run from the pinned postgres image when the host has none.
 //                                            baseline and restamp preview and mutate only with --execute; migrate without --execute prints the plan and compares
 //                                            the database with the repo (exit 0 agree, 1 drift, 2 refused).
+//                                            size prints the bytes of every declared database as json; dump --passphrase-env <NAME> writes one encrypted file the passphrase of that variable opens;
+//                                            restore <file> --passphrase-env <NAME> [--replace] [--execute] puts it back into the same databases, one transaction each (db/restore.mts).
 //   starci app add <api|webhook|realtime|saga|job|reactor|queue|projection> <name> [--event <event> --from <service> --service <Class>=<module>] [--owner <service> --failed <event> --done <event>] [--connection <name>] [--cwd <dir>]
 //                                            exactly that kind's file tree, generated FROM the files: tree of its pattern topic (knowledge/patterns/be) with the
 //                                            one template body of each entry (templates/be/patterns), plus the platform capabilities it needs when they are missing;
@@ -171,6 +173,8 @@ import { RELEASE_CHECK_FLAG, RELEASE_FLAGS, releaseCheckMain, releaseMain } from
 import { SPEC as DB_MIGRATE_FLAGS, dbMigrateMain } from '../db/migrate.mjs';
 import { SPEC as DB_POST_CUTOVER_FLAGS, dbPostCutoverMain } from '../db/post-cutover.mjs';
 import { SPEC as DB_DUMP_FLAGS, dbDumpMain } from '../db/dump.mjs';
+import { SPEC as DB_SIZE_FLAGS, dbSizeMain } from '../db/size.mjs';
+import { SPEC as DB_RESTORE_FLAGS, dbRestoreMain } from '../db/restore.mjs';
 import { DATA_USAGE, dataMain } from '../data/cli.mjs';
 import { SPEC as DB_NEW_FLAGS, dbNewMain } from '../db/new.mjs';
 import { SPEC as DB_DRIFT_FLAGS, dbDriftMain } from '../db/drift.mjs';
@@ -184,6 +188,9 @@ import { USAGE as COVERAGE_USAGE } from '../coverage/cli.mjs';
 import { USAGE as AUDIT_USAGE } from '../audit/cli.mjs';
 import { SYNC_USAGE } from '../sync/cli.mjs';
 import { CODEMODS, codemodMain } from '../codemod/main.mjs';
+import { MigrateRefusal, stacksMain } from '../stack/units-migrate.mjs';
+import { declaredUnits, legacyEnvironmentKeys, legacyLayoutError, resolveUnit } from '../runtime/scripts/lib/stack-units.mjs';
+import { findStackDeclaration } from '../runtime/scripts/lib/stack-declaration.mjs';
 import type { VerbIo } from '../release/index.mjs';
 import type { GhSpawn } from '../ci/github.mjs';
 import type { Prompt } from '../runtime/scripts/hfs/secret-prompt.mjs';
@@ -237,8 +244,8 @@ type UsageForm = ParsedVerb['forms'][number];
 /** An argument the parser refuses (an unknown flag, a missing value, a form a verb does not take): the one error `main` follows with the usage. */
 export class UsageError extends Error {}
 
-export const VERBS = Object.freeze(['scaffold', 'add', 'sync', 'check', 'upgrade', 'stack', 'world', 'desktop', 'release', 'slot', 'emit', 'secret', 'ci', 'db', 'data', 'coverage', 'audit', 'uiaudit', 'codemod']);
-const DATABASE_VERBS = new Map<string | undefined, (argv: string[], io: VerbIo) => Promise<number> | number>([['baseline', dbBaselineMain], ['restamp', dbRestampMain],['migrate', dbMigrateMain], ['post-cutover', dbPostCutoverMain], ['dump', dbDumpMain], ['new', dbNewMain], ['drift', dbDriftMain], ['adopt', dbAdoptMain]]);
+export const VERBS = Object.freeze(['scaffold', 'add', 'sync', 'check', 'upgrade', 'stack', 'stacks', 'world', 'desktop', 'release', 'slot', 'emit', 'secret', 'ci', 'db', 'data', 'coverage', 'audit', 'uiaudit', 'codemod']);
+const DATABASE_VERBS = new Map<string | undefined, (argv: string[], io: VerbIo) => Promise<number> | number>([['baseline', dbBaselineMain], ['restamp', dbRestampMain],['migrate', dbMigrateMain], ['post-cutover', dbPostCutoverMain], ['dump', dbDumpMain], ['size', dbSizeMain], ['restore', dbRestoreMain], ['new', dbNewMain], ['drift', dbDriftMain], ['adopt', dbAdoptMain]]);
 
 /**
  * The verbs parsed here, each with the only flags it takes ({ boolean, value, list }); a flag of another verb is refused, never ignored.
@@ -292,7 +299,7 @@ const specUsage = ({ boolean = [], value = [], list = [], retired = [] }: FlagTa
 ];
 /** A dbOptions list (bare names) as a spec; --cwd is the global flag. */
 const dbSpec = (names: readonly string[]): FlagTable => ({ boolean: names.filter((name) => DB_BOOLEAN_OPTIONS.includes(name)).map((name) => `--${name}`), value: names.filter((name) => name !== 'cwd' && !DB_BOOLEAN_OPTIONS.includes(name)).map((name) => `--${name}`) });
-const DATABASE_USAGE: [string, string, FlagTable][] = [['new', '<kebab-name>', DB_NEW_FLAGS], ['baseline', '', dbSpec(BASELINE_OPTIONS)], ['restamp', '', dbSpec(RESTAMP_OPTIONS)],['migrate', '', DB_MIGRATE_FLAGS], ['post-cutover', '', DB_POST_CUTOVER_FLAGS], ['dump', '', DB_DUMP_FLAGS], ['drift', '', DB_DRIFT_FLAGS], ['adopt', '', DB_ADOPT_FLAGS]];
+const DATABASE_USAGE: [string, string, FlagTable][] = [['new', '<kebab-name>', DB_NEW_FLAGS], ['baseline', '', dbSpec(BASELINE_OPTIONS)], ['restamp', '', dbSpec(RESTAMP_OPTIONS)],['migrate', '', DB_MIGRATE_FLAGS], ['post-cutover', '', DB_POST_CUTOVER_FLAGS], ['dump', '', DB_DUMP_FLAGS], ['size', '', DB_SIZE_FLAGS], ['restore', '<file>', DB_RESTORE_FLAGS], ['drift', '', DB_DRIFT_FLAGS], ['adopt', '', DB_ADOPT_FLAGS]];
 
 /** The usage of each verb, from the tables its parser refuses every other flag with (codemod and upgrade keep hand-parsed arguments, held by main.spec.mjs). */
 const VERB_USAGE: Record<string, string[]> = {
@@ -516,7 +523,7 @@ async function installedStackMain(cwd: string): Promise<(argv: string[], io: { c
 function databaseMain(argv: string[], io: VerbIo): Promise<number> | number {
   const [verb, ...rest] = argv;
   const dispatch = DATABASE_VERBS.get(verb);
-  if (!dispatch) throw new UsageError('starci app db takes new, baseline, restamp, migrate, adopt, post-cutover, dump or drift');
+  if (!dispatch) throw new UsageError('starci app db takes new, baseline, restamp, migrate, adopt, post-cutover, dump, size, restore or drift');
   requireSides(io.cwd ?? process.cwd(), ['be'], `starci app db ${String(verb)}`);
   return dispatch(rest, io);
 }
@@ -1101,10 +1108,41 @@ async function worldAppMain(argv: string[], { cwd, stackMain, stdout: out, stder
   return run(argv, { cwd, out, err }) as Promise<number>;
 }
 
-const DIRECT_VERBS = new Map<string, (argv: string[], io: AppIo) => Promise<number> | number>([['ci', async (argv: string[], io: AppIo) => (await import('../ci/cli.mjs')).ciMain(argv, io)], ['secret', secretMain], ['db', databaseMain], ['data', dataMain], ['upgrade', upgradeAppMain], ['stack', stackAppMain], ['world', worldAppMain], ['desktop', (argv: string[], io: AppIo) => desktopMain(argv, io)], ['release', releaseMain], ['coverage', async (argv: string[], io: AppIo) => (await import('../coverage/cli.mjs')).coverageMain(argv, io)], ['audit', async (argv: string[], io: AppIo) => (await import('../audit/cli.mjs')).auditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['uiaudit', async (argv: string[], io: AppIo) => (await import('../uiaudit/cli.mjs')).uiauditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['codemod', codemodMain]]);
+const DIRECT_VERBS = new Map<string, (argv: string[], io: AppIo) => Promise<number> | number>([['ci', async (argv: string[], io: AppIo) => (await import('../ci/cli.mjs')).ciMain(argv, io)], ['secret', secretMain], ['db', databaseMain], ['data', dataMain], ['upgrade', upgradeAppMain], ['stack', stackAppMain], ['world', worldAppMain], ['desktop', (argv: string[], io: AppIo) => desktopMain(argv, io)], ['release', releaseMain], ['coverage', async (argv: string[], io: AppIo) => (await import('../coverage/cli.mjs')).coverageMain(argv, io)], ['audit', async (argv: string[], io: AppIo) => (await import('../audit/cli.mjs')).auditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['uiaudit', async (argv: string[], io: AppIo) => (await import('../uiaudit/cli.mjs')).uiauditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['codemod', codemodMain], ['stacks', (argv: string[], io: AppIo) => stacksMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })]]);
 
-function dispatchMain(verb: string, argv: string[], io: AppIo): Promise<number> | number {
+/** The verbs whose `--env` names a unit of the stack declaration (`<env>/<stack>`, or a bare environment holding one stack). */
+const UNIT_VERBS: ReadonlySet<string> = new Set(['stack', 'secret', 'db', 'data', 'ci']);
+
+/** The app root of `cwd`: the nearest folder holding hfs.json, else `cwd`. */
+function findAppRoot(cwd: string): string {
+  for (let dir = path.resolve(cwd); ; dir = path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, 'hfs.json'))) return dir;
+    if (path.dirname(dir) === dir) return cwd;
+  }
+}
+
+/**
+ * The arguments of a unit verb with its `--env` resolved to a unit id (stack-units.mts resolveUnit): a bare `prod` names the app's one prod stack,
+ * several refuse STACKS_UNIT_AMBIGUOUS. An app still on the one-level layout is refused STACKS_LEGACY_LAYOUT before any verb reads it, naming
+ * `starci app stacks migrate`; nothing reads the old layout. An app without a declaration is left to the verb.
+ */
+export function unitArgv(verb: string, argv: readonly string[], cwd: string): string[] {
+  if (!UNIT_VERBS.has(verb)) return [...argv];
+  const declaration = findStackDeclaration(findAppRoot(cwd));
+  if (!declaration.doc) return [...argv];
+  const legacy = legacyEnvironmentKeys(declaration.doc);
+  if (legacy.length) throw legacyLayoutError(`environments.${legacy.join(', environments.')} of .starcistacks/application-stacks.yaml`);
+  const units = declaredUnits(declaration.doc);
+  return argv.map((arg, index) => {
+    if (arg.startsWith('--env=')) return `--env=${resolveUnit(units, arg.slice('--env='.length))}`;
+    return argv[index - 1] === '--env' && !arg.startsWith('--') ? resolveUnit(units, arg) : arg;
+  });
+}
+
+function dispatchMain(verb: string, givenArgv: string[], io: AppIo): Promise<number> | number {
+  const argv = unitArgv(verb, givenArgv, io.cwd);
   if (verb === 'sync') return syncMain([verb, ...argv], io);
+
   // `check --release` is the release check (formerly `release gate`): its own flags, parsed by the release verb.
   if (verb === 'check' && argv.includes(RELEASE_CHECK_FLAG)) return releaseCheckMain(argv.filter((arg) => arg !== RELEASE_CHECK_FLAG), io);
   const direct = DIRECT_VERBS.get(verb);
@@ -1117,6 +1155,8 @@ function errorMessage(error: unknown): string {
   if (error instanceof ScaffoldRefusal || error instanceof UpgradeError || error instanceof HfsSlotsError || error instanceof SyncError) return `${(error as Error).message}\n`;
   if (error instanceof ScaffoldError || error instanceof SideRefusal || error instanceof DesktopRefusal) return `${(error as { code: string }).code}: ${(error as Error).message}\n`;
   if (error instanceof UsageError) return `starci app: ${error.message}\n${USAGE}`;
+  if (error instanceof MigrateRefusal) return `starci app: ${error.code}: ${error.message}
+`;
   return `starci app: ${(error as Error).message}\n`;
 }
 

@@ -30,11 +30,11 @@ const webImage = (optIn: boolean, extra: Record<string, string> = {}) => ({
   ...(optIn ? { runtimePublicEnv: true } : {}),
 });
 
-/** A declaration that deploys web (sealed public values) and api in staging and production. */
+/** A declaration that deploys web (sealed public values) and api in staging/app and prod/app. */
 const declaration = (optIn: boolean) => ({
   environments: {
-    staging: { deploy: { auto: true, images: { api: { app: 'core' }, web: webImage(optIn) } } },
-    production: { deploy: { auto: true, images: { api: { app: 'core' }, web: webImage(optIn) } } },
+    'staging/app': { deploy: { auto: true, images: { api: { app: 'core' }, web: webImage(optIn) } } },
+    'prod/app': { deploy: { auto: true, images: { api: { app: 'core' }, web: webImage(optIn) } } },
   },
 });
 
@@ -70,11 +70,11 @@ test('the split: the build keeps the other keys, the runtime takes the NEXT_PUBL
 test('images.yml without the opt-in: the public values are build arguments, and the sealed ones bind the release environment', () => {
   const images = imagesWorkflow(false);
   assert.deepEqual(Object.keys(images.jobs), ['image', 'image-sealed', 'collect']);
-  assert.equal(images.jobs['image-sealed'].environment, 'production');
+  assert.equal(images.jobs['image-sealed'].environment, 'prod-app');
   const web = images.jobs['image-sealed'].strategy.matrix.include.find((entry: Doc) => entry.name === 'web');
   assert.equal(web.args, true);
   const step = images.jobs['image-sealed'].steps.find((item: Doc) => item.id === 'args');
-  assert.match(step.run, /starci app stack build-args --env production --image "\$IMAGE_NAME"/u);
+  assert.match(step.run, /starci app stack build-args --env prod\/app --image "\$IMAGE_NAME"/u);
 });
 
 test('images.yml with the opt-in: one image per sha, no build values, no environment, no secret', () => {

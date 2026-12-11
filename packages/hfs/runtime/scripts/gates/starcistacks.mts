@@ -46,6 +46,8 @@ import { serviceBindings } from '../hfs/ci-declaration.mjs';
 import { checkSecretForm, kindOf, type AddFinding, type ServiceCredential, type ServiceStack, type StackServiceEntry } from './starcistacks-form.mjs';
 import { SERVICE_CATALOG, catalogOf, checkServiceForm, checkCiDeclaration, checkQualityService, type Ambiguous, type ParsedDocument, type QualityServiceContext } from './starcistacks-ci.mjs';
 import { applicationStackFindings } from './starcistacks-runtime.mjs';
+import { unitOfPath } from '../lib/stack-units.mjs';
+import { unitFolders } from '../lib/unit-folders.mjs';
 export { DECLARATION, STACK_ROOT, findStackDeclaration };
 const RESULT_SCHEMA = 'starci/starcistacks-check@1';
 const DECLARATION_SCHEMA = 'starci/application-stacks@1';
@@ -359,15 +361,17 @@ const checkTrackedCustody = ({ repo, root, add }: RootCheck): void => {
   const tracked = git(lsFiles, repo, ['--', root]);
   if (tracked?.status !== 0) return;
   for (const file of tracked.stdout.split(/\r?\n/).filter(Boolean)) {
+    // A unit's custody lies at `.starcistacks/<env>/<stack>/{runtime,secrets,infra}/` (scripts/lib/stack-units.mts); a path of no unit is none.
+    if (unitOfPath(slash(file)) === null) continue;
     const parts = slash(file).split('/');
-    const custodyArea = parts.length > 3 && (parts[2] === 'runtime' || parts[2] === 'secrets');
+    const custodyArea = parts.length > 4 && (parts[3] === 'runtime' || parts[3] === 'secrets');
     const base = parts.at(-1) ?? '';
     // infra/** is tracked source, but a value file inside it (.env*, *.env, *.key, *.pem, *.tfvars)
     // is plaintext custody (inc-5360513a96b3: infra/compose/.env.generated was trackable).
-    const infraValue = parts.length > 3 && parts[2] === 'infra' && isInfrastructureValueFile(base) && !base.endsWith('.enc') && !base.endsWith('.example');
-    // An app's sealed member is `<env>/secrets/<member>.enc.yaml` (contexts/project/stacks.md PROJECT-STACKS-5, scripts/lib/sealed-member.mts);
+    const infraValue = parts.length > 4 && parts[3] === 'infra' && isInfrastructureValueFile(base) && !base.endsWith('.enc') && !base.endsWith('.example');
+    // An app's sealed member is `<env>/<stack>/secrets/<member>.enc.yaml` (contexts/project/stacks.md PROJECT-STACKS-5, scripts/lib/sealed-member.mts);
     // runtime custody keeps `<name>.<fmt>.enc`.
-    const appMember = parts.length === 4 && parts[2] === 'secrets' && base.endsWith('.enc.yaml');
+    const appMember = parts.length === 5 && parts[3] === 'secrets' && base.endsWith('.enc.yaml');
     if ((custodyArea && !base.endsWith('.enc') && !appMember && !['KEYS.md', '.gitkeep'].includes(base)) || infraValue)
       add('refuse', 'STACKS_PLAINTEXT_TRACKED', file, /\.enc\.(?:ya?ml|json|env)$/u.test(base)
         ? `${base} is named the wrong way round: a custody file is <name>.<fmt>.enc (rename it to ${base.replace(/\.enc\.(ya?ml|json|env)$/u, '.$1.enc')}) and every read states the format (scripts/api/sops/exec-env.mjs)`
@@ -394,7 +398,7 @@ const checkIgnoreRules = ({ repo, root, add }: RootCheck): void => {
       .filter((rel) => git(checkIgnore, repo, ['-q', '--no-index', '--', rel])?.status === 1);
     if (open.length) add('refuse', 'STACKS_GITIGNORE_VALUE_OPEN', '.gitignore',
       `the ignore rules leave plaintext value files under ${root}/${env.name}/infra trackable (${open.join(', ')}); deny them after the infra re-includes and re-include *.enc last (modules/schemas/stacks-layout.yaml custody.gitignoreRules)`);
-    // The environment runbook is part of the layout contract (stacks-layout.yaml shape.runbook);
+    // The unit runbook is part of the layout contract (stacks-layout.yaml shape.runbook);
     // rules that hide it strand it on one machine.
     const runbook = `${root}/${env.name}/README.md`;
     if (git(checkIgnore, repo, ['-q', '--no-index', '--', runbook])?.status === 0)
@@ -402,8 +406,9 @@ const checkIgnoreRules = ({ repo, root, add }: RootCheck): void => {
   }
 };
 // Custody layout (modules/schemas/stacks-layout.yaml custody, the product repositories' secrets-guard).
-// The images folder holds the managed db image of an app (slot app.db.image) and hosts/ the host files (starci host plan); neither is custody or an environment.
-const envDirs = (repo: string, root: string): fs.Dirent[] => fs.readdirSync(path.join(repo, root), { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== 'images' && entry.name !== 'hosts');
+// A unit folder is `.starcistacks/<env>/<stack>/` with <env> one of dev, staging, prod (scripts/lib/stack-units.mts); every other top folder (images, hosts,
+// cache, seeds, ...) is no custody of a unit. `name` is the unit id `<env>/<stack>`.
+const envDirs = (repo: string, root: string): { name: string }[] => unitFolders(path.join(repo, root)).map((name) => ({ name }));
 const checkCustodyLayout = ({ repo, own, add }: { repo: string; own: Declaration; add: AddFinding }): void => {
   if (!own.rooted) return;
   const root = STACK_ROOT;

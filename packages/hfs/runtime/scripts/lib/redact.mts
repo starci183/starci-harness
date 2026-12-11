@@ -17,6 +17,7 @@ import { parseYaml } from '../../engine/yaml.mjs';
 import { altOf } from './source-phrases.mjs';
 import { trimEdgeChar } from './normalize.mjs';
 import { redactResolvedSecrets } from '../../engine/secrets.mjs';
+import { unitFolders } from './unit-folders.mjs';
 
 const REDACTION_VERSION = 'v1';
 export const MARK = '[redacted]';
@@ -56,7 +57,7 @@ export const SECRET_KEY = new RegExp([
 ].join(''), 'i');
 
 // ------------------------------------------------------------------------------ declared stack secrets
-// A product repo's .starcistacks/<stack>/stack.yaml `secrets:` block names each secret and the runtime file
+// A product repo's .starcistacks/<env>/<stack>/stack.yaml `secrets:` block names each secret and the runtime file
 // that holds its value. Values are refreshed from their declared inputs; values never leave the filter.
 const STACK_DIRS = ['.starcistacks'];
 const secretValues = new Set<string>();
@@ -65,8 +66,8 @@ const envName = (name: unknown): string => trimEdgeChar(String(name).replace(/[^
 const readSafe = (file: string): string | null => { try { return fs.readFileSync(file, 'utf8'); } catch { return null; } };
 const listSafe = (dir: string): fs.Dirent[] => { try { return fs.readdirSync(dir, { withFileTypes: true }); } catch { return []; } };
 
-function learnStackDirectory(root: string, stackDir: string, entry: fs.Dirent): void {
-  const dir = path.join(root, stackDir, entry.name);
+function learnStackDirectory(root: string, stackDir: string, unit: string): void {
+  const dir = path.join(root, stackDir, unit);
   const text = readSafe(path.join(dir, 'stack.yaml'));
   let doc: { secrets?: unknown } | null = null;
   try { doc = text ? parseYaml(text) : null; } catch { doc = null; }
@@ -90,10 +91,8 @@ export function learnStackSecrets(repoRoot: unknown): void {
   if (typeof repoRoot !== 'string' || !repoRoot) return;
   const root = path.resolve(repoRoot);
   for (const stackDir of STACK_DIRS) {
-    for (const entry of listSafe(path.join(root, stackDir))) {
-      if (!entry.isDirectory()) continue;
-      learnStackDirectory(root, stackDir, entry);
-    }
+    // Each unit folder `.starcistacks/<env>/<stack>/` (scripts/lib/unit-folders.mts).
+    for (const unit of unitFolders(path.join(root, stackDir))) learnStackDirectory(root, stackDir, unit);
   }
 }
 

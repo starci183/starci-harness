@@ -22,9 +22,11 @@ import { bundledPresets } from '../sync/index.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
 const DECLARATION = `schema: starci/application-stacks@1
+stacks:
+  app: {summary: the app}
 environments:
-  dev: {runtime: docker-compose}
-  production: {runtime: docker-swarm}
+  dev/app: {runtime: docker-compose}
+  prod/app: {runtime: docker-swarm}
 services:
   sonar:
     provider: sonarqube
@@ -67,17 +69,17 @@ const VALID: Record<string, string> = {
   '.starcistacks/seeds/data/modules/sales.json': '{"id": "sales"}\n',
   '.starcistacks/seeds/data/modules/chatbot.yaml': 'id: chatbot\n',
   '.starcistacks/seeds/files/.gitkeep': '',
-  '.starcistacks/dev/seeds/seeds.yaml': manifest(['{id: demo, kind: sql, path: sql/demo.sql, target: core, mode: once, after: [plans]}']),
-  '.starcistacks/dev/seeds/sql/demo.sql': "insert into users (email) values ('demo@example.test') on conflict do nothing;\n",
-  '.starcistacks/production/seeds/seeds.yaml': manifest(['{id: logo, kind: files, path: files/brand, target: media, mode: once}']),
-  '.starcistacks/production/seeds/files/brand/logo.png': 'png',
+  '.starcistacks/dev/app/seeds/seeds.yaml': manifest(['{id: demo, kind: sql, path: sql/demo.sql, target: core, mode: once, after: [plans]}']),
+  '.starcistacks/dev/app/seeds/sql/demo.sql': "insert into users (email) values ('demo@example.test') on conflict do nothing;\n",
+  '.starcistacks/prod/app/seeds/seeds.yaml': manifest(['{id: logo, kind: files, path: files/brand, target: media, mode: once}']),
+  '.starcistacks/prod/app/seeds/files/brand/logo.png': 'png',
 };
 
 test('a seed file is a file of a seed level but its placeholders, and the environments come with their runtime', (t) => {
   assert.equal(isSeedFile('.starcistacks/seeds/sql/010-plans.sql'), true);
-  assert.equal(isSeedFile('.starcistacks/dev/seeds/data/.gitkeep'), false);
+  assert.equal(isSeedFile('.starcistacks/dev/app/seeds/data/.gitkeep'), false);
   assert.equal(isSeedFile('db/seed.sql'), false);
-  assert.deepEqual([...(declaredEnvironments(tree(t, { '.starcistacks/application-stacks.yaml': DECLARATION })) ?? [])], [['dev', 'docker-compose'], ['production', 'docker-swarm']]);
+  assert.deepEqual([...(declaredEnvironments(tree(t, { '.starcistacks/application-stacks.yaml': DECLARATION })) ?? [])], [['dev/app', 'docker-compose'], ['prod/app', 'docker-swarm']]);
   assert.equal(declaredEnvironments(tree(t, {})), null);
   assert.equal(declaredEnvironments(tree(t, { '.starcistacks/application-stacks.yaml': 'environments: [dev]\n' })), null);
 });
@@ -90,19 +92,19 @@ test('R375 accepts the three levels with their manifests, and judges nothing wit
 test('HFS_SEEDS_SHAPE: a loose seed, a level of an undeclared environment and custody in a level', (t) => {
   const list = judge(t, {
     '.starcistacks/application-stacks.yaml': DECLARATION,
-    '.starcistacks/dev/seeds/old.sql': 'select 1;\n',
-    '.starcistacks/staging/seeds/seeds.yaml': EMPTY,
+    '.starcistacks/dev/app/seeds/old.sql': 'select 1;\n',
+    '.starcistacks/staging/app/seeds/seeds.yaml': EMPTY,
     '.starcistacks/seeds/data/ai.enc.yaml': 'sops: {}\n',
     '.starcistacks/seeds/files/tls.pem': 'x\n',
   });
-  assert.deepEqual(codes(list), ['HFS_SEEDS_SHAPE .starcistacks/dev/seeds/old.sql', 'HFS_SEEDS_SHAPE .starcistacks/seeds/data/ai.enc.yaml', 'HFS_SEEDS_SHAPE .starcistacks/seeds/files/tls.pem', 'HFS_SEEDS_SHAPE .starcistacks/staging/seeds/seeds.yaml']);
+  assert.deepEqual(codes(list), ['HFS_SEEDS_SHAPE .starcistacks/dev/app/seeds/old.sql', 'HFS_SEEDS_SHAPE .starcistacks/seeds/data/ai.enc.yaml', 'HFS_SEEDS_SHAPE .starcistacks/seeds/files/tls.pem', 'HFS_SEEDS_SHAPE .starcistacks/staging/app/seeds/seeds.yaml']);
   assert.match(list.find((item) => item.path.endsWith('old.sql'))?.message ?? '', /starci app codemod seeds-layout/u);
 });
 
 test('HFS_SEEDS_SHAPE: a level without a manifest, a missing path, an unlisted file, an unknown after, a cycle and a bad field', (t) => {
   const list = judge(t, {
     '.starcistacks/application-stacks.yaml': DECLARATION,
-    '.starcistacks/production/seeds/sql/plans.sql': 'select 1;\n',
+    '.starcistacks/prod/app/seeds/sql/plans.sql': 'select 1;\n',
     '.starcistacks/seeds/seeds.yaml': manifest([
       '{id: a, kind: sql, path: sql/a.sql, target: core, mode: upsert, after: [b]}',
       '{id: b, kind: sql, path: sql/b.sql, target: core, mode: upsert, after: [a]}',
@@ -114,7 +116,7 @@ test('HFS_SEEDS_SHAPE: a level without a manifest, a missing path, an unlisted f
     '.starcistacks/seeds/sql/unlisted.sql': 'select 1;\n',
   });
   const messages = list.filter((item) => item.code === 'HFS_SEEDS_SHAPE').map((item) => item.message).join('\n');
-  for (const expected of [/production\/seeds holds seed files but no seeds\.yaml/u, /sql\/gone\.sql does not exist in the level/u, /unlisted\.sql is listed by no entry/u, /nope is no entry of this level or the shared level/u, /form a cycle/u, /\.mode: must be one of once, upsert/u, /\.extra: is not a field of the seed entry block/u, /\.target: must be the argv list/u, /\.path: data\/x\.json does not exist/u, /\.schema: must name the JSON schema/u]) assert.match(messages, expected);
+  for (const expected of [/prod\/app\/seeds holds seed files but no seeds\.yaml/u, /sql\/gone\.sql does not exist in the level/u, /unlisted\.sql is listed by no entry/u, /nope is no entry of this level or the shared level/u, /form a cycle/u, /\.mode: must be one of once, upsert/u, /\.extra: is not a field of the seed entry block/u, /\.target: must be the argv list/u, /\.path: data\/x\.json does not exist/u, /\.schema: must name the JSON schema/u]) assert.match(messages, expected);
 });
 
 test('the manifest normaliser refuses a wrong schema, a non-list, a duplicate id, an unknown kind, a path outside its kind and a schema on a sql entry', (t) => {
@@ -184,23 +186,23 @@ test('HFS_SEEDS_SHAPE: test markers in the shared level or a production level, n
   const list = judge(t, {
     ...VALID,
     '.starcistacks/seeds/sql/010-plans.sql': "insert into users (email) values ('owner@example.test');\n",
-    '.starcistacks/production/seeds/seeds.yaml': manifest(['{id: logo, kind: files, path: files/brand, target: media, mode: once}', '{id: ws, kind: data, path: data/ws.json, target: [node, ws.js], schema: be/schemas/module.schema.json, mode: once}']),
-    '.starcistacks/production/seeds/files/brand/test-logo.png': 'png',
-    '.starcistacks/production/seeds/data/ws.json': '{"id": "uat-workspace"}\n',
+    '.starcistacks/prod/app/seeds/seeds.yaml': manifest(['{id: logo, kind: files, path: files/brand, target: media, mode: once}', '{id: ws, kind: data, path: data/ws.json, target: [node, ws.js], schema: be/schemas/module.schema.json, mode: once}']),
+    '.starcistacks/prod/app/seeds/files/brand/test-logo.png': 'png',
+    '.starcistacks/prod/app/seeds/data/ws.json': '{"id": "uat-workspace"}\n',
   });
-  assert.deepEqual(codes(list), ['HFS_SEEDS_SHAPE .starcistacks/production/seeds/data/ws.json', 'HFS_SEEDS_SHAPE .starcistacks/production/seeds/files/brand/test-logo.png', 'HFS_SEEDS_SHAPE .starcistacks/seeds/sql/010-plans.sql']);
+  assert.deepEqual(codes(list), ['HFS_SEEDS_SHAPE .starcistacks/prod/app/seeds/data/ws.json', 'HFS_SEEDS_SHAPE .starcistacks/prod/app/seeds/files/brand/test-logo.png', 'HFS_SEEDS_SHAPE .starcistacks/seeds/sql/010-plans.sql']);
 });
 
 test('HFS_SEED_PII scans the SQL and the JSON and YAML data of the levels, and seed literals skip a document that does not parse', (t) => {
   const files = {
     'hfs.json': JSON.stringify({ hfs: 3, kind: 'app' }),
     '.starcistacks/seeds/sql/owners.sql': "insert into owners values ('owner@real.invalid');\n",
-    '.starcistacks/dev/seeds/data/people.json': '{\n  "people": [\n    {"mail": "demo@example.test"},\n    {"mail": "someone@real.invalid"}\n  ]\n}\n',
-    '.starcistacks/dev/seeds/data/people.yaml': 'mail: other@real.invalid\n',
-    '.starcistacks/dev/seeds/files/notes.txt': 'someone@real.invalid',
+    '.starcistacks/dev/app/seeds/data/people.json': '{\n  "people": [\n    {"mail": "demo@example.test"},\n    {"mail": "someone@real.invalid"}\n  ]\n}\n',
+    '.starcistacks/dev/app/seeds/data/people.yaml': 'mail: other@real.invalid\n',
+    '.starcistacks/dev/app/seeds/files/notes.txt': 'someone@real.invalid',
   };
   const list = databaseConfigFindings({ repoRoot: tree(t, files), files: Object.keys(files), all: Object.keys(files), repo: {}, isRoot: true });
-  assert.deepEqual(list.map((item) => `${item.code} ${item.path}:${String(item.line)}`), ['HFS_SEED_PII .starcistacks/seeds/sql/owners.sql:1', 'HFS_SEED_PII .starcistacks/dev/seeds/data/people.json:4', 'HFS_SEED_PII .starcistacks/dev/seeds/data/people.yaml:1']);
+  assert.deepEqual(list.map((item) => `${item.code} ${item.path}:${String(item.line)}`), ['HFS_SEED_PII .starcistacks/seeds/sql/owners.sql:1', 'HFS_SEED_PII .starcistacks/dev/app/seeds/data/people.json:4', 'HFS_SEED_PII .starcistacks/dev/app/seeds/data/people.yaml:1']);
   assert.deepEqual(seedLiterals('x.json', '{ not'), []);
 });
 
@@ -222,19 +224,19 @@ test('addSeedEntries creates a manifest, keeps an id it already holds and writes
   const entry = { id: 'reference', kind: 'sql' as const, path: 'sql/reference.sql', target: 'core', mode: 'upsert' as const };
   assert.deepEqual(addSeedEntries(root, null, [entry], false), ['reference']);
   assert.equal(fs.existsSync(path.join(root, '.starcistacks/seeds/seeds.yaml')), false);
-  assert.deepEqual(addSeedEntries(root, 'dev', [entry]), ['reference']);
-  assert.deepEqual(addSeedEntries(root, 'dev', [entry, { ...entry, id: 'more' }]), ['more']);
-  assert.match(fs.readFileSync(path.join(root, '.starcistacks/dev/seeds/seeds.yaml'), 'utf8'), /^schema: starci\/seeds@1\nentries:\n {2}- id: reference[\s\S]*- id: more/u);
+  assert.deepEqual(addSeedEntries(root, 'dev/app', [entry]), ['reference']);
+  assert.deepEqual(addSeedEntries(root, 'dev/app', [entry, { ...entry, id: 'more' }]), ['more']);
+  assert.match(fs.readFileSync(path.join(root, '.starcistacks/dev/app/seeds/seeds.yaml'), 'utf8'), /^schema: starci\/seeds@1\nentries:\n {2}- id: reference[\s\S]*- id: more/u);
 });
 
 test(`starci app check places the seed levels in app.starcistacks and reports R375 through the app root`, (t) => {
-  const files = { ...VALID, '.starcistacks/dev/environment.json': '{}', '.starcistacks/dev/seeds/old.sql': 'select 1;\n' };
+  const files = { ...VALID, '.starcistacks/dev/app/environment.json': '{}', '.starcistacks/dev/app/seeds/old.sql': 'select 1;\n' };
   const root = tree(t, files);
   const declaration = { hfs: 3, kind: 'app', project: 'fixture', sides: { be: { apps: [{ name: 'core', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
   const report = checkRepo({ repoRoot: root, declaration, files: Object.keys(files), tree: false });
   // The fixture's production environment declares no Swarm sources; that runtime finding is R10's own and not judged here.
   const relevant = report.findings.filter((item) => item.code.startsWith('HFS_SEED') || (item.code === 'HFS_STACKS_SHAPE' && item.path !== '.starcistacks/application-stacks.yaml'));
-  assert.deepEqual(codes(relevant), ['HFS_SEEDS_SHAPE .starcistacks/dev/seeds/old.sql', 'HFS_STACKS_SHAPE .starcistacks/dev/seeds/old.sql']);
+  assert.deepEqual(codes(relevant), ['HFS_SEEDS_SHAPE .starcistacks/dev/app/seeds/old.sql', 'HFS_STACKS_SHAPE .starcistacks/dev/app/seeds/old.sql']);
 });
 
 test(`app.starcistacks places a customised service's image folder .starcistacks/images/<name>/; a file beside the folders is still outside the shape`, (t) => {
@@ -266,13 +268,13 @@ const ACCOUNT_SCHEMA = JSON.stringify({
 /** Production's one test account: its login and its connector credentials are references to sealed members of production. */
 const ACCOUNT: Record<string, string> = {
   'be/schemas/account.schema.json': ACCOUNT_SCHEMA,
-  '.starcistacks/production/seeds/seeds.yaml': manifest([
+  '.starcistacks/prod/app/seeds/seeds.yaml': manifest([
     '{id: logo, kind: files, path: files/brand, target: media, mode: once}',
     '{id: demo-account, kind: test-account, path: data/demo-account.json, target: [npm, run, -w, be, cli, --, accounts, seed], schema: be/schemas/account.schema.json, mode: upsert, reason: "the one account the owner signs in with to test the connectors on production"}',
   ]),
-  '.starcistacks/production/seeds/data/demo-account.json': JSON.stringify({ email: 'owner-test@example.test', password: { secret: 'seeds-test-owner' }, chatChannel: { secret: 'seeds-test-chat' } }),
-  '.starcistacks/production/secrets/seeds-test-owner.enc.yaml': sealedMember(['value']),
-  '.starcistacks/production/secrets/seeds-test-chat.enc.yaml': sealedMember(['APP_ID', 'SECRET']),
+  '.starcistacks/prod/app/seeds/data/demo-account.json': JSON.stringify({ email: 'owner-test@example.test', password: { secret: 'seeds-test-owner' }, chatChannel: { secret: 'seeds-test-chat' } }),
+  '.starcistacks/prod/app/secrets/seeds-test-owner.enc.yaml': sealedMember(['value']),
+  '.starcistacks/prod/app/secrets/seeds-test-chat.enc.yaml': sealedMember(['APP_ID', 'SECRET']),
 };
 
 test('a production level declares one test account: its test identity and its sealed references are no finding', (t) => {
@@ -282,25 +284,25 @@ test('a production level declares one test account: its test identity and its se
 test('HFS_SEEDS_SHAPE: a reference to no seeds-<name> member, or to a member the environment does not seal; the shared level needs every environment', (t) => {
   const list = judge(t, {
     ...VALID, ...ACCOUNT,
-    '.starcistacks/production/seeds/data/demo-account.json': JSON.stringify({ email: 'a@example.test', password: { secret: 'owner-password' }, chatChannel: { secret: 'seeds-test-gone' } }),
+    '.starcistacks/prod/app/seeds/data/demo-account.json': JSON.stringify({ email: 'a@example.test', password: { secret: 'owner-password' }, chatChannel: { secret: 'seeds-test-gone' } }),
     '.starcistacks/seeds/data/modules/sales.json': JSON.stringify({ id: 'sales', key: { secret: 'seeds-catalogue' } }),
-    '.starcistacks/dev/secrets/seeds-catalogue.enc.yaml': sealedMember(['TOKEN']),
+    '.starcistacks/dev/app/secrets/seeds-catalogue.enc.yaml': sealedMember(['TOKEN']),
   });
   assert.deepEqual(list.map((item) => `${item.code} ${item.message}`).filter((line) => line.startsWith('HFS_SEEDS_SHAPE') && / references /u.test(line)).map((line) => line.replace(/^.*? references /u, '')).sort(), [
-    'seeds-catalogue, which .starcistacks/production/secrets/seeds-catalogue.enc.yaml does not hold; seal it with starci app secret set --env production',
-    'seeds-test-gone, which .starcistacks/production/secrets/seeds-test-gone.enc.yaml does not hold; seal it with starci app secret set --env production',
+    'seeds-catalogue, which .starcistacks/prod/app/secrets/seeds-catalogue.enc.yaml does not hold; seal it with starci app secret set --env prod/app',
+    'seeds-test-gone, which .starcistacks/prod/app/secrets/seeds-test-gone.enc.yaml does not hold; seal it with starci app secret set --env prod/app',
     'the secret owner-password; a seed references a sealed member named seeds-<name> of its environment',
   ]);
 });
 
 test('a secret reference reads as its sealed keys for the schema, so a document off its schema still fails and a member without keys is empty', (t) => {
-  const off = judge(t, { ...VALID, ...ACCOUNT, '.starcistacks/production/secrets/seeds-test-owner.enc.yaml': '{ not json' });
-  assert.deepEqual(codes(off), ['HFS_SEEDS_SHAPE .starcistacks/production/seeds/data/demo-account.json']);
+  const off = judge(t, { ...VALID, ...ACCOUNT, '.starcistacks/prod/app/secrets/seeds-test-owner.enc.yaml': '{ not json' });
+  assert.deepEqual(codes(off), ['HFS_SEEDS_SHAPE .starcistacks/prod/app/seeds/data/demo-account.json']);
 });
 
 test('the test account is no free pass: a marker in another production entry stays refused, and the shared level and a second account are refused', (t) => {
-  const elsewhere = judge(t, { ...VALID, ...ACCOUNT, '.starcistacks/production/seeds/files/brand/test-banner.png': 'png' });
-  assert.deepEqual(codes(elsewhere), ['HFS_SEEDS_SHAPE .starcistacks/production/seeds/files/brand/test-banner.png']);
+  const elsewhere = judge(t, { ...VALID, ...ACCOUNT, '.starcistacks/prod/app/seeds/files/brand/test-banner.png': 'png' });
+  assert.deepEqual(codes(elsewhere), ['HFS_SEEDS_SHAPE .starcistacks/prod/app/seeds/files/brand/test-banner.png']);
   const twice = normalizeSeeds({ schema: 'starci/seeds@1', entries: [
     { id: 'a', kind: 'test-account', path: 'data/a.json', target: ['x'], schema: 's.json', mode: 'once', reason: 'one' },
     { id: 'b', kind: 'test-account', path: 'data/b.json', target: ['x'], schema: 's.json', mode: 'once' },

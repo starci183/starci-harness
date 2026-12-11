@@ -9,7 +9,7 @@ description: >-
   deployment declarations; optional schema fields preserve compatibility with older inventories.
 type: object
 additionalProperties: false
-required: [schema, components, environments, k8s]
+required: [schema, components, stacks, environments, k8s]
 properties:
   schema: {type: string, minLength: 1}
   sides:
@@ -175,9 +175,28 @@ properties:
       properties:
         provider: {const: postgres}
         component: {type: string, minLength: 1}
-  environments:
+  stacks:
+    description: >-
+      The stacks of the app: what runs (control, self-hosted, saas, app), each declared once with what it runs. A stack may run in some environments
+      only (a dev-only self-hosted, a control in dev, staging and prod): each environments entry names one (environment, stack) pair. A folder
+      .starcistacks/<env>/<stack>/ holding only .gitkeep is a planned stack and needs no declaration (contexts/project/stacks.md PROJECT-STACKS-1).
     type: object
     minProperties: 1
+    propertyNames: {pattern: '^(?!(?:infra|runtime|secrets|seeds)$)[a-z][a-z0-9-]*$'}
+    additionalProperties:
+      type: object
+      additionalProperties: false
+      required: [summary]
+      properties:
+        summary: {type: string, minLength: 1}
+  environments:
+    description: >-
+      The deployable units, keyed <env>/<stack>: <env> is the safety level, exactly dev, staging or prod; <stack> is a key of stacks. The key is
+      the unit's folder below .starcistacks/ (its infra, runtime, secrets, seeds, README.md and environment.json). A key of one level (the layout
+      before stacks) is refused with STACKS_LEGACY_LAYOUT: starci app stacks migrate moves it.
+    type: object
+    minProperties: 1
+    propertyNames: {pattern: '^(?:dev|staging|prod)/(?!(?:infra|runtime|secrets|seeds)$)[a-z][a-z0-9-]*$'}
     additionalProperties: {$ref: '#/$defs/environment'}
   k8s:
     type: object
@@ -699,8 +718,8 @@ $defs:
     properties:
       short:
         description: >-
-          The environment's short name, the `<env>` of its seed-backup repository `<name>-seed-backup-<env>` (PROJECT-STACKS-13) and what `{env}` in
-          a repository template becomes: lowercase kebab, at most 12 characters, unique across the environments. Absent, the environment's name is used.
+          The unit's short name, the `<env>` of its seed-backup repository `<name>-seed-backup-<env>` (PROJECT-STACKS-13) and what `{env}` in
+          a repository template becomes: lowercase kebab, at most 12 characters, unique across the units. Absent, the unit's slug <env>-<stack> is used.
         type: string
         maxLength: 12
         pattern: '^[a-z][a-z0-9-]*$'
@@ -732,10 +751,10 @@ $defs:
       runtime:
         description: >-
           docker-compose (the dev kind), docker-swarm (the VPS delivery), or k3s (a k3s server installed by helm: contexts/project/edition.md "Deploy targets"; its deploy block declares kind: k3s
-          and k3s, its infra tree is .starcistacks/<env>/infra/k3s/ and it declares no composeFiles).
+          and k3s, its infra tree is .starcistacks/<env>/<stack>/infra/k3s/ and it declares no composeFiles).
         enum: [docker-compose, docker-swarm, k3s]
       composeFiles:
-        description: The compose or Swarm sources of the environment, relative to .starcistacks/<env>; required for every runtime but k3s (the gate refuses an empty list there).
+        description: The compose or Swarm sources of the environment, relative to .starcistacks/<env>/<stack>; required for every runtime but k3s (the gate refuses an empty list there).
         type: array
         minItems: 1
         items: {type: string, minLength: 1}
@@ -1384,7 +1403,7 @@ $defs:
   deployK3s:
     description: >-
       How a k3s environment is installed (contexts/project/edition.md "Deploy targets"): `helm upgrade --install --atomic` of `release` in `namespace` from the chart at `chart` (a path from the repository root) with the value files
-      `values` (below .starcistacks/<env>/infra/k3s/), over the sealed SSH remote when the environment declares deploy.remote (without it the deploy, verify, status and rollback verbs
+      `values` (below .starcistacks/<env>/<stack>/infra/k3s/), over the sealed SSH remote when the environment declares deploy.remote (without it the deploy, verify, status and rollback verbs
       refuse and the release is rolled by hand on the server from what `stack render` writes). With deploy.auto: true (deploy.remote required, custody environment) a release tag's CI deploys it through k3s-deploy.yml inside its GitHub Environment (deployment refs v* tags; with approval reviewers, once a reviewer approves; without, the gate is who pushes the tag). `secrets` are Kubernetes Secrets made from the keys of sealed members. `kubeconfig` is the file on the server (default
       /etc/rancher/k3s/k3s.yaml); `sudo` runs helm and kubectl through sudo.
     type: object

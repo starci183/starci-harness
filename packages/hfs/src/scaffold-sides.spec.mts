@@ -85,12 +85,12 @@ test('--without fe --contract rest: a be+packages project whose api app is rest,
   assert.match(stackText, /^# This project has no front end \(fe\): sides are declared in hfs\.json\.\nsides: \{be: true, fe: false, packages: true\}$/mu);
   const stack = parseYaml(stackText);
   assert.equal(stack.components.web, undefined);
-  assert.equal(stack.environments.production.deploy.images.web, undefined);
-  assert.deepEqual(stack.environments.dev.local.processes.map((process: { name: string }) => process.name), ['api']);
-  assert.deepEqual(stack.environments.dev.local.setup.map((step: { name: string }) => step.name), ['install'], 'no codegen step: its script exists only with fe');
+  assert.equal(stack.environments['prod/app'].deploy.images.web, undefined);
+  assert.deepEqual(stack.environments['dev/app'].local.processes.map((process: { name: string }) => process.name), ['api']);
+  assert.deepEqual(stack.environments['dev/app'].local.setup.map((step: { name: string }) => step.name), ['install'], 'no codegen step: its script exists only with fe');
   assert.match(stack.components.api.purpose, /REST API/u);
-  assert.equal(parseYaml(read(root, '.starcistacks/production/infra/swarm/stack.yaml')).services.web, undefined);
-  assert.doesNotMatch(read(root, '.starcistacks/production/infra/swarm/Caddyfile'), /reverse_proxy web:/u);
+  assert.equal(parseYaml(read(root, '.starcistacks/prod/app/infra/swarm/stack.yaml')).services.web, undefined);
+  assert.doesNotMatch(read(root, '.starcistacks/prod/app/infra/swarm/Caddyfile'), /reverse_proxy web:/u);
   assert.doesNotMatch(read(root, 'README.md'), /`fe\//u);
   assert.equal(fs.existsSync(path.join(root, 'eslint.config.mjs')) && /eslint-canon-fe/u.test(read(root, 'eslint.config.mjs')), false, 'the packages lint config imports no fe canon');
   // A scaffold in a temporary folder (no install, no host custody) raises the same environment findings as a default starter, and nothing else.

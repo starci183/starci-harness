@@ -12,10 +12,11 @@ import { LEVEL_FLAG, memoStore, runFastCheck, treeMemoKey } from "./fast-check.j
 import type { FastPorts } from "./fast-check.js"
 import { passFor } from "../hotfix/pass.js"
 import { applyHfsEnv, argSet, argValue, FORWARDED, runHfs } from "./hfs.js"
+import { isProdEnv } from "../../shared/stack-units.js"
 import { runRelease } from "./release.js"
 
 /**
- * The host services the app's environments declare (`environments.<env>.hostServices`, contexts/harness/host.md "What an app needs"), judged
+ * The host services the app's environments declare (`environments.<env>/<stack>.hostServices`, contexts/harness/host.md "What an app needs"), judged
  * against this host's config.yaml before a production-mode check or a deploy: HOST_SERVICE_MISSING, HOST_ROLE_MISSING or HOST_MACHINE_UNKNOWN
  * refuses; a host with no config.yaml (a CI runner) says it did not judge.
  */
@@ -73,7 +74,7 @@ export const appCheckVerb = defineVerb({
         // --release is the release check (formerly `app release gate`): every release row, the L4 record and the tag; @starci/hfs owns its flags.
         if (argSet(flags.args, "release")) return await runRelease(context, "check", flags.args)
         const env = argValue(flags.args, "env") ?? "local"
-        if (env === "prod") judgeHostServices(context)
+        if (isProdEnv(env)) judgeHostServices(context)
         // The check records itself with its launchers, so the reaper (harness/runs.ts) stops it once its caller is gone.
         const run = await recordCheck(context.cwd)
         try {

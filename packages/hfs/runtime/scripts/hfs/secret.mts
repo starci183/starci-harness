@@ -260,8 +260,8 @@ function declarationLine(environment: string, { declared, byHand, tooling }: { d
   return "";
 }
 
-/** The app root of a sealed member: `<root>/.starcistacks/<env>/secrets/<slug>.enc`. */
-const appRootOf = (file: string): string => path.resolve(path.dirname(file), "..", "..", "..");
+/** The app root of a sealed member: `<root>/.starcistacks/<env>/<stack>/secrets/<slug>.enc`. */
+const appRootOf = (file: string): string => path.resolve(path.dirname(file), "..", "..", "..", "..");
 
 /**
  * The success line of set: the member and its keys and, for a member this set created, the age identity a later set needs to

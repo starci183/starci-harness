@@ -4,6 +4,7 @@ import type { VerbContext } from "../../shared/verb.js"
 import { findCiRunGreen, requireCiGreen, requireCiRunGreen } from "../check/ci.js"
 import { callerRole } from "../../shared/role.js"
 import { asRefusal, Refusal } from "../../shared/errors.js"
+import { isProdEnv } from "../../shared/stack-units.js"
 import { judgeHostServices } from "./check.js"
 import { argSet, argValue, FORWARDED, leadingOperands, runHfs, withoutArg } from "./hfs.js"
 
@@ -82,11 +83,11 @@ export const appStackVerb = defineVerb({
         const deploy = leadingOperands(args)[0] === "deploy"
         const ciRun = argValue(args, "ci-run")
         // The host services the environment needs (hostServices) exist on its machines before anything deploys (HOST_SERVICE_MISSING).
-        if (deploy) judgeHostServices(context, argValue(args, "env") ?? "production")
+        if (deploy) judgeHostServices(context, argValue(args, "env") ?? "prod")
         let forwarded: readonly string[] = args
         if (withoutArg(args, "ci-run").length !== args.length) {
             forwarded = await judgeNamedRun(context, args, deploy, sha, ciRun)
-        } else if (deploy && argSet(args, "execute") && (argValue(args, "env") ?? "production") === "production" && sha !== undefined) {
+        } else if (deploy && argSet(args, "execute") && isProdEnv(argValue(args, "env") ?? "prod") && sha !== undefined) {
             await judgeProductionCi(context, args, sha)
         }
         return runHfs(context, "stack", forwarded, true, undefined, { role: callerRole() ?? "owner" })

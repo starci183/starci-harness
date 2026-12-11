@@ -1,5 +1,5 @@
 // seeds.mts - R375, the seed data of an app (contexts/project/stacks.md PROJECT-STACKS-12). It lives in two levels of `.starcistacks/`, the
-// shared `seeds/` and `<env>/seeds/` of an environment the stack declaration names, each a manifest (`seeds.yaml`, stack-seeds-config.mts) and
+// shared `seeds/` and `<env>/<stack>/seeds/` of a unit the stack declaration names, each a manifest (`seeds.yaml`, stack-seeds-config.mts) and
 // the folders `sql/`, `data/` and `files/`:
 //   HFS_SEEDS_SHAPE  the one code of R375. Its message names which of these it is:
 //     - a seed file outside those folders, a level of an undeclared environment, custody (a sealed member, a key) in a level;
@@ -9,7 +9,7 @@
 //     - a test marker (an example.test identity, a uat- or test- prefix) in a level a production environment applies (the
 //       shared level and the level of every environment that is not docker-compose), outside its one test-account entry;
 //     - a document's secret reference `{ "secret": "<member>" }` to a name that is no seeds-<name>, or to a member the
-//       environment does not seal (`.starcistacks/<env>/secrets/<member>.enc.yaml`; the shared level: every environment).
+//       environment does not seal (`.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml`; the shared level: every environment).
 // A plaintext secret on any seed line is R06's and a real identity R259's (HFS_SEED_PII). A finding names the file and line, never a value.
 import path from 'node:path';
 import { parseYaml } from '../../../engine/yaml.mjs';
@@ -19,6 +19,7 @@ import { databaseExecutableTokens, databaseSqlStatements, databaseSqlTokens } fr
 import { envelopeOf } from '../secret-document.mjs';
 import { entryFiles, isDocumentEntry, readSeedLevel, resolveSecrets, SEED_SECRET_MEMBER, secretReferences, seedDocuments, seedMemberFile, SEEDS_DIR, SEEDS_KEEP, SEEDS_MANIFEST } from '../stack-seeds-config.mjs';
 import type { SeedEntry, SeedLevel } from '../stack-seeds-config.mjs';
+import { isUnitId } from '../../lib/stack-units.mjs';
 import { found, readText } from './read.mjs';
 import type { Finding, Parsed } from './rule-types.mjs';
 
@@ -26,8 +27,8 @@ export const HFS_SEEDS_SHAPE = 'HFS_SEEDS_SHAPE';
 /** What a secret's value reads as where no value is opened: the schema check and the dry run. */
 const SEALED = '[sealed]';
 
-/** A seed file: `.starcistacks/seeds/<rest>` or `.starcistacks/<env>/seeds/<rest>`, captured as [level folder, rest]. */
-const SEED_PATH = /^(\.starcistacks\/(?:[^/]+\/)?seeds)\/(.+)$/u;
+/** A seed file: `.starcistacks/seeds/<rest>` (the shared level) or `.starcistacks/<env>/<stack>/seeds/<rest>` (a unit's), captured as [level folder, rest]. */
+const SEED_PATH = /^(\.starcistacks\/(?:[^/]+\/[^/]+\/)?seeds)\/(.+)$/u;
 /** Where a file of a level may sit: the manifest, or under one of the kind folders. */
 const LEVEL_FILE = /^(?:seeds\.yaml|(?:sql|data|files)\/.+)$/u;
 /** Custody by its shape: a sealed member, a key or certificate, an env file. */
@@ -47,7 +48,8 @@ export const isSeedFile = (file: string): boolean => SEED_PATH.test(file) && !fi
 export function declaredEnvironments(repoRoot: string): Map<string, string> | null {
   const environments = findStackDeclaration(repoRoot).doc?.environments;
   if (environments === null || typeof environments !== 'object' || Array.isArray(environments)) return null;
-  return new Map(Object.entries(environments as Record<string, Parsed>).map(([name, entry]) => [name, String(entry?.runtime ?? '')]));
+  // A key that is no unit id is the one-level layout, refused by the shape rule (rules/stacks.mts); it names no seed level.
+  return new Map(Object.entries(environments as Record<string, Parsed>).filter(([name]) => isUnitId(name)).map(([name, entry]) => [name, String(entry?.runtime ?? '')]));
 }
 
 /** The literals of a seed document or SQL file, each with its line: SQL strings and bodies, or every string value of a JSON or YAML document. */
@@ -75,9 +77,9 @@ function schemaStatements(text: string): Array<{ line: number; word: string }> {
 /** Where one seed file sits: the shape finding of a file outside the kind folders, of an undeclared environment's level, or of custody. */
 function shapeFinding(file: string, environments: Map<string, string> | null): Finding | null {
   const [, level = '', rest = ''] = SEED_PATH.exec(file) ?? [];
-  const env = level.split('/')[1];
-  if (CUSTODY.test(file)) return found(HFS_SEEDS_SHAPE, file, `${file} is custody, not seed data; a secret is sealed with sops at .starcistacks/<env>/secrets/<slug>.enc.yaml and read by *_FILE`);
-  if (env !== SEEDS_DIR && environments !== null && !environments.has(String(env))) return found(HFS_SEEDS_SHAPE, file, `${file} is in the seed level of ${String(env)}, which is no environment of .starcistacks/application-stacks.yaml`);
+  const env = level.split('/').slice(1, -1).join('/') || SEEDS_DIR;
+  if (CUSTODY.test(file)) return found(HFS_SEEDS_SHAPE, file, `${file} is custody, not seed data; a secret is sealed with sops at .starcistacks/<env>/<stack>/secrets/<slug>.enc.yaml and read by *_FILE`);
+  if (env !== SEEDS_DIR && environments !== null && !environments.has(String(env))) return found(HFS_SEEDS_SHAPE, file, `${file} is in the seed level of ${String(env)}, which is no unit (<env>/<stack>) of .starcistacks/application-stacks.yaml`);
   if (!LEVEL_FILE.test(rest)) return found(HFS_SEEDS_SHAPE, file, `${file} is no part of a seed level (${SEEDS_MANIFEST}, sql/, data/, files/); starci app codemod seeds-layout moves a loose seed into it`);
   return null;
 }

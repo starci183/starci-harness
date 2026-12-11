@@ -8,12 +8,12 @@ import { InjectEntityManagerOf, InjectSeedRoot } from "./database.decorators"
 /** The folder seed paths are relative to: the app root the run starts from. */
 export const SEED_ROOT_DEFAULT = "."
 
-/** The stack environment whose seed runs when `--env` is not given. */
-export const DEFAULT_SEED_ENV = "dev"
+/** The stack unit (`<env>/<stack>`) whose seed runs when `--env` is not given: the dev unit of a single-stack app. */
+export const DEFAULT_SEED_ENV = "dev/app"
 
 /**
  * The SQL seed folder of a seed level under `root`: the shared level every environment runs first
- * (`.starcistacks/seeds/sql`) when no environment is named, else the environment's own (`.starcistacks/<env>/seeds/sql`).
+ * (`.starcistacks/seeds/sql`) when no environment is named, else the unit's own (`.starcistacks/<env>/<stack>/seeds/sql`, `env` the unit id).
  */
 const seedDirectoryOf = (root: string, env?: string): string =>
     env === undefined ? join(root, ".starcistacks", "seeds", "sql") : join(root, ".starcistacks", env, "seeds", "sql")

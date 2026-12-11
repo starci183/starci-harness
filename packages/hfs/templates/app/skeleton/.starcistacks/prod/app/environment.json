@@ -1,5 +1,5 @@
 {
-  "environment": "production",
+  "environment": "prod/app",
   "provider": "postgres",
   "project": "{{project}}",
   "runtime": "docker-swarm"

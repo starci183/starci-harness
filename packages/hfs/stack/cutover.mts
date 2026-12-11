@@ -1,5 +1,5 @@
 // cutover.mts - the deploy guard of an environment pending its cutover (contexts/project/stacks.md PROJECT-STACKS-20). While
-// `environments.<env>.cutover` is in .starcistacks/application-stacks.yaml (sound, expired or malformed alike), `stack deploy` in every form
+// `environments.<env>/<stack>.cutover` is in .starcistacks/application-stacks.yaml (sound, expired or malformed alike), `stack deploy` in every form
 // (the image form, `--ci-run` from the managed stack-deploy.yml, the one-command `--urgent`, `--adopt`) and `stack prepare --execute` refuse that
 // environment with STACK_CUTOVER_PENDING before anything is read from the server, so nothing half-migrated can reach it. The cutover runbook
 // removes the block as its last step; only then does the environment deploy again. Rollback, which redeploys a release the environment already

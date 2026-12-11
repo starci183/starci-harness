@@ -110,10 +110,10 @@ void test("swarm init is a manager's alone; the UI stack publishes no port and r
 })
 
 void test("a grant names one project the server allows and one deploy user per project and environment", () => {
-    assert.equal(deployUser(policy, "example-app", "production"), "deploy-example-app-production")
-    assert.throws(() => deployUser(policy, "a-very-long-project-name-indeed", "production"), /longer than 32/)
-    assert.throws(() => grantPlan(policy, example, "other-app", "production"), /add other-app/)
-    const plan = grantPlan(policy, example, "example-app", "production")
+    assert.equal(deployUser(policy, "example-app", "prod/control"), "deploy-example-app-prod-control")
+    assert.throws(() => deployUser(policy, "a-very-long-project-name-indeed", "prod/control"), /longer than 32/)
+    assert.throws(() => grantPlan(policy, example, "other-app", "prod/control"), /add other-app/)
+    const plan = grantPlan(policy, example, "example-app", "prod/control")
     const user = plan.steps.at(0)
     assert.ok(user !== undefined)
     assert.deepEqual(user.secrets, ["DEPLOY_PUBLIC_KEY"])

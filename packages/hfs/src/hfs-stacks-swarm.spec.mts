@@ -23,7 +23,7 @@ const pinned = (image: string) => `${image}@sha256:${'a'.repeat(64)}`;
 
 function fixture(t: TestContext) {
   const value = swarmFixture(t);
-  const spec = value.manifest.environments.production;
+  const spec = value.manifest.environments['prod/app'];
   value.manifest.components.ingress.image = pinned('traefik:v3.6');
   value.model.services.ingress.image = value.manifest.components.ingress.image;
   value.model.services.ingress.ports = [{ published: 443, target: 443, mode: 'ingress' }];
@@ -37,8 +37,8 @@ function fixture(t: TestContext) {
   return value;
 }
 
-const inputFor = (value: SwarmFixture) => ({ doc: value.manifest, spec: value.manifest.environments.production,
-  model: value.model, environment: 'production', repo: value.declaration, repoRoot: value.root, files: [...value.files] });
+const inputFor = (value: SwarmFixture) => ({ doc: value.manifest, spec: value.manifest.environments['prod/app'],
+  model: value.model, environment: 'prod/app', repo: value.declaration, repoRoot: value.root, files: [...value.files] });
 /** One finding code carries several detections; a detection is named CODE/part and told apart by its message. */
 const PARTS: Record<string, (message: string) => boolean> = {
   placement: message => message.includes('placement constraints'),
@@ -63,9 +63,9 @@ const cases = [
   { code: 'STACKS_SECRET_UNVERSIONED', violate(value: SwarmFixture) { value.model.secrets['database-url'].name = 'swarm-app-database-url'; } },
   { code: 'STACKS_SECRET_ENV_LITERAL', violate(value: SwarmFixture) { value.model.services.api.environment = { API_TOKEN: 'synthetic-fixture-value' }; } },
   { code: 'STACKS_PORT_PUBLISHED', violate(value: SwarmFixture) { value.model.services.api.ports = ['3000:3000']; } },
-  { code: 'STACKS_INGRESS_INVALID/dns', violate(value: SwarmFixture) { delete value.manifest.environments.production.dns; } },
+  { code: 'STACKS_INGRESS_INVALID/dns', violate(value: SwarmFixture) { delete value.manifest.environments['prod/app'].dns; } },
   { code: 'STACKS_INGRESS_INVALID/host', violate(value: SwarmFixture) { delete value.model.services.api.deploy.labels; } },
-  { code: 'STACKS_INGRESS_INVALID/tls', violate(value: SwarmFixture) { delete value.manifest.environments.production.tls; } },
+  { code: 'STACKS_INGRESS_INVALID/tls', violate(value: SwarmFixture) { delete value.manifest.environments['prod/app'].tls; } },
   { code: 'STACKS_SERVICE_POLICY_MISSING/placement', violate(value: SwarmFixture) { value.model.services.api.volumes = ['data:/data']; } },
   { code: 'STACKS_SERVICE_POLICY_MISSING/healthcheck', violate(value: SwarmFixture) { delete value.model.services.api.healthcheck; } },
   { code: 'STACKS_SERVICE_POLICY_MISSING/update', violate(value: SwarmFixture) { delete value.model.services.api.deploy.update_config; } },
@@ -108,7 +108,7 @@ test(`STACKS_SECRET_NOT_EXTERNAL@embedded sources, undeclared grants and absent 
 });
 
 test(`STACKS_SECRET_UNVERSIONED@declared version must match the immutable runtime name`, t => {
-  const value = fixture(t), declaration = value.manifest.environments.production.secrets[0];
+  const value = fixture(t), declaration = value.manifest.environments['prod/app'].secrets[0];
   for (const version of [undefined, 0, -1, '1.5', 2]) {
     declaration.version = version;
     assert.ok(issuesFor(value, 'STACKS_SECRET_UNVERSIONED').length > 0);
@@ -118,7 +118,7 @@ test(`STACKS_SECRET_UNVERSIONED@declared version must match the immutable runtim
   assert.ok(issuesFor(value, 'STACKS_SECRET_UNVERSIONED').length > 0);
   declaration.runtimeName = 'swarm-app-database-url-v1';
   assert.deepEqual(issuesFor(value, 'STACKS_SECRET_UNVERSIONED'), []);
-  value.manifest.environments.production.secrets = [];
+  value.manifest.environments['prod/app'].secrets = [];
   assert.ok(issuesFor(value, 'STACKS_SECRET_UNVERSIONED').length > 0);
 });
 
@@ -177,7 +177,7 @@ test(`STACKS_PORT_PUBLISHED@the ingress may publish 80/443 in host mode, once pi
 });
 
 test(`STACKS_INGRESS_INVALID/dns@each rendered route needs its own owner and receipt`, t => {
-  const value = fixture(t), spec = value.manifest.environments.production;
+  const value = fixture(t), spec = value.manifest.environments['prod/app'];
   value.model.services.api.deploy.labels[ROUTE] = 'Host(`app.example.test`, `admin.example.test`)';
   spec.ingress.hosts.push('admin.example.test');
   assert.ok(issuesFor(value, 'STACKS_INGRESS_INVALID/dns').length > 0);
@@ -207,7 +207,7 @@ test(`STACKS_INGRESS_INVALID/host@labels must bind declared hosts using the sele
 });
 
 test(`STACKS_INGRESS_INVALID/tls@issuance receipt and owner are both required`, t => {
-  const value = fixture(t), spec = value.manifest.environments.production;
+  const value = fixture(t), spec = value.manifest.environments['prod/app'];
   for (const tls of [{ owner: 'operator' }, { receipt: 'docs/tls.md' }, { owner: '', receipt: 'docs/tls.md' }]) {
     spec.tls = tls;
     assert.ok(issuesFor(value, 'STACKS_INGRESS_INVALID/tls').length > 0);
@@ -260,8 +260,8 @@ test(`STACKS_SERVICE_POLICY_MISSING/update@update, rollback and restart contract
 });
 
 test('R266 tracked finder uses renderedModel and returns standard findings', t => {
-  const value = fixture(t), renderedFile = '.starcistacks/production/infra/swarm/rendered.json';
-  value.manifest.environments.production.renderedModel = 'infra/swarm/rendered.json';
+  const value = fixture(t), renderedFile = '.starcistacks/prod/app/infra/swarm/rendered.json';
+  value.manifest.environments['prod/app'].renderedModel = 'infra/swarm/rendered.json';
   value.write();
   value.put(renderedFile, JSON.stringify(value.model));
   assert.deepEqual(stacksSwarmFindings(finderContext(value)), []);
@@ -298,7 +298,7 @@ test('R266 Caddy routes require a tracked config or matching docker-proxy labels
   delete value.model.services.api.deploy.labels;
   ingress.configs = [{ source: 'routes', target: '/etc/caddy/Caddyfile' }];
   value.model.configs = { routes: { file: './Caddyfile' } };
-  const config = '.starcistacks/production/infra/swarm/Caddyfile';
+  const config = '.starcistacks/prod/app/infra/swarm/Caddyfile';
   value.put(config, 'app.example.test {\n  reverse_proxy api:3000\n}\n');
   assert.deepEqual(swarmHardeningIssues(inputFor(value)), []);
   value.files.delete(config);
@@ -313,13 +313,13 @@ test('R266 config reads reject secret paths, parent traversal and symlinks', t =
   ingress.image = pinned('caddy:2.10.2');
   delete value.model.services.api.deploy.labels;
   ingress.configs = ['routes'];
-  const config = '.starcistacks/production/infra/swarm/Caddyfile';
+  const config = '.starcistacks/prod/app/infra/swarm/Caddyfile';
   value.put(config, 'app.example.test {\n  reverse_proxy api:3000\n}\n');
   for (const file of ['../../secrets/routes.enc', '../../../../routes', path.join(value.root, config)]) {
     value.model.configs = { routes: { file } };
     assert.ok(issuesFor(value, 'STACKS_INGRESS_INVALID/host').length > 0);
   }
-  const alias = '.starcistacks/production/infra/swarm/Caddy-alias';
+  const alias = '.starcistacks/prod/app/infra/swarm/Caddy-alias';
   try {
     fs.symlinkSync(path.join(value.root, config), path.join(value.root, alias));
   } catch (error) {
@@ -333,7 +333,7 @@ test('R266 config reads reject secret paths, parent traversal and symlinks', t =
 
 test(`STACKS_INGRESS_INVALID/host@an external shared ingress routes the declared hosts itself, but DNS, TLS and ports stay judged`, t => {
   const value = fixture(t);
-  const spec = value.manifest.environments.production;
+  const spec = value.manifest.environments['prod/app'];
   delete value.manifest.components.ingress;
   delete value.model.services.ingress;
   delete spec.components?.ingress;
@@ -355,7 +355,7 @@ test(`STACKS_INGRESS_INVALID/host@an external shared ingress routes the declared
 
 // A shared edge-traefik (ingress.kind: shared-edge): hosts are declared once, in ingress.routes; the stack file names none, its deploy renders the labels.
 test(`STACKS_INGRESS_INVALID/host@a shared edge declares its hosts once in routes, and a hostname written in the stack file is a finding`, t => {
-  const value = fixture(t), spec = value.manifest.environments.production;
+  const value = fixture(t), spec = value.manifest.environments['prod/app'];
   delete value.manifest.components.ingress;
   delete value.model.services.ingress;
   delete spec.components?.ingress;

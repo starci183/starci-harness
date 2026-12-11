@@ -10,12 +10,13 @@
 //       never loaded by a bring-up;
 //     - `completeness` is not `ext:<id>` of a check ext/manifest.json declares.
 //   DATA_COPY_NAME      a git repository (its last path segment, without .git) that does not end -seed-standard for a standard, or for a
-//                       backup does not carry {env} and end -seed-backup-<env> for each of the set's environments (<env> = the environment's declared `short`,
-//                       else its name; a `short` that is not lowercase kebab of at most 12 characters, or two environments with one label).
+//                       backup does not carry {env} and end -seed-backup-<env> for each of the set's environments (<env> = the unit's declared `short`,
+//                       else its slug <env>-<stack>; a `short` that is not lowercase kebab of at most 12 characters, or two environments with one label).
 //                       It stays its own code because the CLI refuses the same law with it (cli/src/core/data/standard.ts).
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { findStackDeclaration } from '../../lib/stack-declaration.mjs';
+import { isUnitId, UNIT_SOURCE, unitSlug } from '../../lib/stack-units.mjs';
 import { found, readJson, readText } from './read.mjs';
 import type { Finding, Parsed, Repo } from './rule-types.mjs';
 
@@ -37,10 +38,10 @@ export const repositoryName = (repository: string): string => repository.replace
 /** The `short` an environment declares: lowercase kebab, at most 12 characters. */
 const SHORT_NAME = /^[a-z][a-z0-9-]{0,11}$/u;
 
-/** The `<env>` of an environment's backup repository: its declared `short`, else its name (PROJECT-STACKS-13). */
+/** The `<env>` of a unit's backup repository: its declared `short`, else its slug `<env>-<stack>` (a repository name carries no slash; PROJECT-STACKS-13). */
 export function environmentLabel(environments: unknown, env: string): string {
   const declared = plain(environments) && plain(environments[env]) ? environments[env].short : undefined;
-  return typeof declared === 'string' && declared !== '' ? declared : env;
+  return typeof declared === 'string' && declared !== '' ? declared : unitSlug(env);
 }
 
 /** The repository of a destination for one environment: `{env}` becomes the environment's label (short name, else name). */
@@ -50,7 +51,7 @@ export const resolveRepository = (template: string, label: string): string => te
 function nameProblems(purpose: string, repository: string, environments: readonly string[], labelOf: (env: string) => string): string[] {
   const name = repositoryName(repository);
   if (purpose === 'seed-standard') return name.endsWith('-seed-standard') ? [] : [`the repository ${name} of a seed-standard must end -seed-standard`];
-  if (!name.includes('{env}')) return [`the repository ${name} of a seed-backup must carry {env}: one repository per environment, ending -seed-backup-<env> (the environment's short name, else its name)`];
+  if (!name.includes('{env}')) return [`the repository ${name} of a seed-backup must carry {env}: one repository per environment, ending -seed-backup-<env> (the unit's short name, else its slug <env>-<stack>)`];
   return environments.filter((env) => !resolveRepository(name, labelOf(env)).endsWith(`-seed-backup-${labelOf(env)}`)).map((env) => `the repository ${resolveRepository(name, labelOf(env))} of the seed-backup for ${env} must end -seed-backup-${labelOf(env)}`);
 }
 
@@ -58,7 +59,7 @@ function nameProblems(purpose: string, repository: string, environments: readonl
 function shortProblems(environments: Record<string, Parsed>): string[] {
   const problems: string[] = [];
   const owners = new Map<string, string>();
-  for (const env of Object.keys(environments)) {
+  for (const env of Object.keys(environments).filter(isUnitId)) {
     const entry = environments[env];
     if (plain(entry) && entry.short !== undefined && !(typeof entry.short === 'string' && SHORT_NAME.test(entry.short))) problems.push(`environments.${env}.short ${JSON.stringify(entry.short)} must be lowercase kebab of at most 12 characters`);
     const label = environmentLabel(environments, env);
@@ -76,7 +77,7 @@ export function dataSetFindings(doc: Parsed, extensionChecks: ReadonlySet<string
   const findings: Finding[] = [];
   const at = (code: string, where: string, message: string, extra: Record<string, unknown> = {}) => findings.push(found(code, STACK_FILE, `data.${where}: ${message} (PROJECT-STACKS-14)`, extra));
   const stores = new Set(list(data.stores).flatMap((store: Parsed) => (plain(store) && present(store.id) ? [store.id] : [])));
-  const environments = new Set(Object.keys(mapping(doc.environments)));
+  const environments = new Set(Object.keys(mapping(doc.environments)).filter(isUnitId));
   const ids = new Set<string>();
   for (const problem of shortProblems(mapping(doc.environments))) at('DATA_COPY_NAME', 'environments', problem);
   list(data.sets).forEach((set: Parsed, index: number) => {
@@ -117,7 +118,8 @@ export function dataSetFindings(doc: Parsed, extensionChecks: ReadonlySet<string
   return findings;
 }
 
-const SEED_LEVELS = /^\.starcistacks\/(?:seeds|[^/]+\/seeds)\/seeds\.ya?ml$/u;
+/** The manifest of a seed level: the shared `.starcistacks/seeds/` or a unit's `.starcistacks/<env>/<stack>/seeds/`. */
+const SEED_LEVELS = new RegExp(String.raw`^\.starcistacks/(?:seeds|${UNIT_SOURCE}/seeds)/seeds\.ya?ml$`, 'u');
 const BACKUP_REPOSITORY = /-seed-backup/u;
 
 /** DATA_SET_INVALID over the seed manifests of every level: `all` the tracked tree, `source` a tracked file's text. */

@@ -139,7 +139,7 @@ export const vpsMonitorVerb = defineVerb({
         local: { kind: "boolean", summary: "the swarm of this machine (Docker Desktop) instead of a server: the same components, doors on localhost, no alert sent" },
         with: { kind: "list", summary: "a component to turn on for this run, beside the server file's monitor.components (repeat)" },
         without: { kind: "list", summary: "a component to turn off for this run (repeat)" },
-        app: { kind: "list", summary: "an app checkout whose alert bots (environments.<env>.monitoring.alerts) this server's Alertmanager reads, beside the checkouts registered with this harness (repeat)" },
+        app: { kind: "list", summary: "an app checkout whose alert bots (environments.<env>/<stack>.monitoring.alerts) this server's Alertmanager reads, beside the checkouts registered with this harness (repeat)" },
         execute: EXECUTE,
     },
     run: async (context, flags): Promise<VerbResult<VpsData>> => {

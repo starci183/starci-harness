@@ -2,7 +2,7 @@
 
 Every StarCi app gets one delivery pipeline in its `.github/`, rendered by `starci app sync` from the `@starci/hfs`
 templates: a release push builds the release's images and pushes them to the registry the app declares, and once every
-required check of that commit is green it deploys them to the app's Docker Swarm environments, verifies the release and
+required check of that commit is green it deploys them to the app's units (`<env>/<stack>`: a Docker Swarm stack or a k3s release; [stacks.md](stacks.md) PROJECT-STACKS-1), verifies the release and
 rolls it back by itself when the verification fails. It builds on the committed check cache of [check-cache.md](check-cache.md) and
 on the Swarm verbs of `starci app stack`, and it changes neither: it adds the order they run in.
 
@@ -27,7 +27,7 @@ checkout and no lock: prod work never moves the dev checkout, and a dev batch ne
 | harness packages | local first: every harness change goes to the local registry at once (`starci deps publish-local --execute` in the harness); the app adopts it on dev at once (`deps install-local` in a lane, `devSync.local` on the dev checkout); a lane never waits for npm | npm, published once per release train for prod only (`release push`, CI publish); the cut pins npm versions ONCE: `deps install-local --restore`, then each local pin bumped to its npm version |
 | local pins | committed on `dev` and lane branches when `hfs.json` declares `deps.devAllowsLocalRegistry` (the default for an app on local-first dev) (`deps check` accepts the local-registry codes there, [authority/packages.md](../authority/packages.md) "Dev-only local pins") | refused: `release push`, `release cut`, `app release`, a prod deploy and a push of main hold npm versions |
 | checks | the lane's own fast gate, and a fast re-check (codegen, typecheck) when dev moved before it landed | the full checks, docker images built, `app check --env prod`, staging, the tag, CI (below) |
-| runs on | the app's main dev checkout and its dev stack (`starci app stack up --env dev`), exposed through the dev tunnel (Cloudflare, PROJECT-STACKS-15) | staging, then prod (Docker Swarm, below) |
+| runs on | the app's main dev checkout and its dev stack (`starci app stack up --env dev/<stack>`), exposed through the dev tunnel (Cloudflare, PROJECT-STACKS-15) | `staging/<stack>`, then `prod/<stack>` (Docker Swarm or k3s, "Promotion" below) |
 | moves by | `starci dev sync --execute`: by its debounced runner after a landing (`dev sync-runner`), or by hand | `starci release cut --from <sha> --execute`, then the tag's CI and deploy |
 
 **`starci dev sync [--local <pkg>]... [--dir <checkout>] [--env <env>] [--no-restart] --execute`** brings an app's main dev checkout
@@ -183,7 +183,7 @@ every app checkout of `devSync.repos` for its sync ([branches.md](branches.md) P
 `afterLand` (default `true` in a `repos` entry, `false` at the top level) lets a landing mark `checkout` (default: the repository's main checkout);
 landings inside `debounceSeconds` of each other give one sync after the last. `local` keeps those packages on the local registry across syncs;
 empty restores the registry versions. `processes` names the stack processes of each side; a sync restarts the processes the app declares
-(`environments.<env>.local.processes` of its application-stacks.yaml, each by the side its `cwd` is under, `core/dev/declared.ts`) whenever the
+(`environments.<env>/<stack>.local.processes` of its application-stacks.yaml, each by the side its `cwd` is under, `core/dev/declared.ts`) whenever the
 setting names one the app does not declare, so the default `api`/`web` never reaches an app whose processes are `core`, `app`, `landing`. A sync
 that is refused or fails is written to the runner's status with its reason, and the next landing (or `--request`) tries again.
 
@@ -215,10 +215,10 @@ on the release tag; the tag run is the release run, and the pipeline keys every 
 | push of `main` with no tag (only when the hook was bypassed) | the plan refuses a commit that is not on `origin/dev` (PROJECT-BRANCH-1); then diff-only against the first parent, the full gate | none | none |
 | push of a branch with a branch profile (`dev`, [lint.md](lint.md) PROJECT-LINT-2) | the checks under the profile: a reported lint lists its findings and fails only on `LINT_RATCHET_RAISED`; a reported Sonar analysis and Codecov upload run, and no quality gate judges them | none | none |
 | push of `release/candidate-<version>` (apps with `release.requireCi: true`) | the release checks, diff-only against the cache at its merge-base with `main` | built and pushed under `sha-<sha>` | none; the candidate verdict is reused by the tag run |
-| push of tag `v<version>` | the release checks, diff-only against the cache at its merge-base with `main` (check-cache.md "Trust"), or reused from a green candidate run of the same sha | built once, pushed with SBOM and provenance | every environment with `deploy.auto: true`, in declared order, after every required job is green |
-| push of tag `v<version>` whose annotation carries `Starci-Urgent:` | the release checks: this run is the back-fill | built and pushed | skipped when the environment's accepted release already has this sha (the urgent deploy did it); otherwise as a normal tag |
+| push of tag `v<version>` | the release checks, diff-only against the cache at its merge-base with `main` (check-cache.md "Trust"), or reused from a green candidate run of the same sha | built once, pushed with SBOM and provenance | every unit with `deploy.auto: true`, in declared order, after every required job is green |
+| push of tag `v<version>` whose annotation carries `Starci-Urgent:` | the release checks: this run is the back-fill | built and pushed | skipped when the unit's accepted release already has this sha (the urgent deploy did it); otherwise as a normal tag |
 | schedule (nightly, `main`) and `workflow_dispatch` of `cache-verify.yml` on any branch | one job per family, each `app check --fresh --gate <family>`: the family recomputed, red when the committed records differ; red makes the release check (`app check --release`) run fresh instead of reusing the cache, a green run for the release's sha clears it | none | none |
-| `workflow_dispatch` of `stack-deploy.yml` | none; it requires a tag whose CI run is green (or an urgent annotation) | reused by digest from that run | `deploy`, `redeploy` or `rollback` of one environment |
+| `workflow_dispatch` of `stack-deploy.yml` | none; it requires a tag whose CI run is green (or an urgent annotation) | reused by digest from that run | `deploy`, `redeploy` or `rollback` of one unit (inputs `environment`: dev, staging or prod, and `stack`) |
 
 `pull_request` is a new trigger for app workflows (R251 admits only tags, candidate branches, `main` and the
 branches with a branch profile for `ci.yml`, and dispatch); a pull request targets `main` alone, so it always runs the full gate. It runs with read-only permissions, no environment and no secret; a fork's or Dependabot's run
@@ -251,8 +251,8 @@ publishes, because a half-done deploy or publish is worse than a stale run: a re
 GitHub cancels a whole run (a job's own group cannot shield it from the workflow's), so a tag run is never cancelled; a tag
 takes no new commit, so no newer run supersedes it anyway. `stack-deploy.yml`,
 `desktop-release.yml` and the harness's `publish.yml` keep `cancel-in-progress: false`. `images.yml` has no trigger of its
-own and is cancelled with the `ci.yml` run that calls it. Each deploy job has its own group `deploy-<app>-<env>`,
-`cancel-in-progress: false`: at most one deploy runs per environment, and a newer waiting release replaces an older
+own and is cancelled with the `ci.yml` run that calls it. Each deploy job has its own group `deploy-<app>-<env>-<stack>`,
+`cancel-in-progress: false`: at most one deploy runs per unit, and a newer waiting release replaces an older
 waiting one, which is the behaviour a deploy wants (the latest green release wins; [concurrency]). The Actions group
 does not cover the owner's urgent deploy from his machine, so the deploy verb also takes a lock on the manager (below).
 
@@ -385,8 +385,8 @@ with the job's `GITHUB_TOKEN` and `packages: write`):
   without it fails the job by name; on the hosted image the runner's own builder stays;
 - the job's outputs are `<service>=<repo>@sha256:<digest>` per image, the only form the deploy accepts.
 
-**One image per sha, configured at runtime.** The digest a release record names is the same in staging and production; only the
-environment differs. The rule, the `runtimePublicEnv` declaration and the browser read are [stacks.md](stacks.md) PROJECT-STACKS-22.
+**One image per sha, configured at runtime.** The digest a release record names is the same in `staging/<stack>` and `prod/<stack>`; only the
+unit differs. The rule, the `runtimePublicEnv` declaration and the browser read are [stacks.md](stacks.md) PROJECT-STACKS-22.
 
 Pushing before the checks are green is deliberate (the owner's order: build, push, all pass, deploy): an image under
 `sha-<sha>` is immutable and inert until a release record names it. On a pull request the images build with
@@ -395,9 +395,10 @@ Pushing before the checks are green is deliberate (the owner's order: build, pus
 **Verdict.** One job, `verdict`, needs every check job and the images and fails unless each required job succeeded or
 `plan` reused a green run. It is the single check name branch protection requires and the only job a deploy needs.
 
-**Deploy.** One `deploy-<env>` job per environment with `deploy.auto`, `needs: verdict`, calling the reusable `stack-deploy.yml`
-(`workflow_call`, which also keeps its `workflow_dispatch` for the owner's manual operations) with `with.environment`. A job that calls a reusable
-workflow cannot bind a GitHub Environment, so the called job binds it (restricted to `v*` tags), reads that environment's `SOPS_AGE_KEY` and
+**Deploy.** One `deploy-<env>-<stack>` job per unit with `deploy.auto`, `needs: verdict`, calling the reusable `stack-deploy.yml`
+(`workflow_call`, which also keeps its `workflow_dispatch` for the owner's manual operations) with the inputs `environment` (`dev`, `staging` or `prod`) and `stack`;
+a k3s unit calls `k3s-deploy.yml` with the same two inputs, and its control gate holds: `workflow_dispatch` only, one actor, `v*` tags ([edition.md](edition.md) "Deploy targets"). A job that calls a reusable
+workflow cannot bind a GitHub Environment, so the called job binds the unit's GitHub Environment `<env>-<stack>` (restricted to `v*` tags), reads that environment's `SOPS_AGE_KEY` and
 opens the transport; R251 judges both halves. The deployment record sets no environment URL. The job assembles arguments only; the verb does the work:
 
 ```text
@@ -412,7 +413,7 @@ the API with the job's token and accepts only when every job the CI standard req
 idled job that is in the run may not be red. A gate declared on stays required (missing or red blocks), and the floor stays
 required whatever the declaration says: `plan`, `fast`, `build`, `verdict` (the harness's own gates hfs, secrets and db are never
 switchable), and every job of `images` (the reusable workflow that pushes the digests: one skipped, red or missing refuses). The run's own
-conclusion is never read, nor the `deploy-<env>` jobs and the `rollback`: they come after the verdict, so a failed auto-deploy turns the run red
+conclusion is never read, nor the `deploy-<env>-<stack>` jobs and the `rollback`: they come after the verdict, so a failed auto-deploy turns the run red
 without saying anything about the commit, and a manual `stack deploy --ci-run <that run>` that repairs it is accepted. An empty `--ci-run` names
 no run: the CLI lists the `ci.yml` runs of the sha, judges each the same way and forwards the newest accepted one; a production deploy without
 `--ci-run` whose `requireCi` reading is red falls back to the same search. The verb then runs
@@ -450,7 +451,7 @@ such input, so that case runs from the owner's machine.
 
 **Notification.** The deploy job writes the outcome to the run's summary (release id, digests, each phase with its
 verdict and time, rollback) and uploads `release.json` as an artifact. GitHub's own notification of a failed run reaches
-the pusher. `deploy.notify` is per environment: `notify: {webhook: {member, key}, on?: [...]}` names a key of a sealed member holding an https
+the pusher. `deploy.notify` is per unit: `notify: {webhook: {member, key}, on?: [...]}` names a key of a sealed member holding an https
 URL, and is off unless declared. After the journal closes it sends one JSON message (`text`, `content` and the facts as fields: outcome,
 environment, stack, commit, tag, release, attempt, CI run URL, failure code) for `accepted`, `rolled-back`, `rollback-failed` and `failed` by
 default (`refused` only when listed). A failing webhook is a line of the result, never a failed deploy, and the URL is never printed.
@@ -463,6 +464,16 @@ A red run is a red CI for the harness, which opens the fix (authority/ci.md).
 single-host volume, exactly as the stacks declare today. Blue/green is not adopted: Swarm has no native traffic switch,
 and on a single VPS it doubles memory for the whole stack; `start-first` already gives an overlap with no dropped
 requests for stateless services, and the stack rollback is the fast way back.
+
+## Promotion
+
+A release is one image per tag, promoted unit by unit: `staging/<stack>` deploys first, `starci app stack verify` and the declared journeys
+judge it, and only then `prod/<stack>` deploys **the same image sha**, never a rebuild. Promotion holds per stack: `control` goes
+staging then prod on its own, and a stack that exists in some environments only (a dev-only `self-hosted`) is deployed where it is declared and is
+never promoted past them. Where a stack has no `staging` unit the step is skipped, not replaced by another stack's. The GitHub Environment
+of a unit is `<env>-<stack>`; the order, the pause (`STARCI_DEPLOY_PAUSED`) and the verdict gate are the ones of "The pipeline graph", per
+unit. The reasons: a build that differs between staging and prod proves nothing about prod
+([stacks.md](stacks.md) PROJECT-STACKS-22), and a stack is promoted alone because its units are the blast radius of one deploy.
 
 ## Database migrations
 
@@ -510,10 +521,10 @@ several databases, and the owner confirms it holds no data to keep; the next dep
 
 ## Secrets and access
 
-- **Server key.** Each environment's server identity is the `SOPS_AGE_KEY` of its GitHub Environment (PROJECT-STACKS-5);
-  only jobs bound to that environment read it. The images and check jobs read no secret beyond the Sonar token.
-- **Transport.** The CI transport lives in one place, the sealed member of the environment
-  `.starcistacks/<env>/secrets/vps-ci.enc.yaml` (`VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER`), opened with the server
+- **Server key.** Each unit's server identity is the `SOPS_AGE_KEY` of its GitHub Environment `<env>-<stack>` (PROJECT-STACKS-5);
+  only jobs bound to that Environment read it. A GitHub Environment is named by the slug of its unit, and renaming one drops its secrets: they are set again by name (`starci app stacks migrate` lists them). The images and check jobs read no secret beyond the Sonar token.
+- **Transport.** The CI transport lives in one place, the sealed member of the unit
+  `.starcistacks/<env>/<stack>/secrets/vps-ci.enc.yaml` (`VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER`), opened with the server
   key the job already holds; GitHub keeps only `SOPS_AGE_KEY`, and the pinned host keys are reviewed in git. It is a key of its
   own and a member of its own, never the operator's `deploy.remote.sealed` member (`vps`) and never the owner's ops key: the two
   are separate SSH identities by design, and one member would hand the CI key the owner's. Both carry the SSH group keys
@@ -548,10 +559,10 @@ several databases, and the owner confirms it holds no data to keep; the next dep
 - **Nothing is printed.** Every value reaches a step through `env:`, members are materialized into a private temporary
   directory removed on exit, post-deploy and verify output carries names and counts only; the existing R251, R296 to
   R298 checks keep holding.
-- **GitHub Environments.** Each deployed environment restricts its deployment refs to tags `v*`. Required reviewers are
+- **GitHub Environments.** Each deployed unit (`<env>-<stack>`) restricts its deployment refs to tags `v*`. Required reviewers are
   not part of the default: the deploy follows the green pipeline, and on the Free, Pro and Team plans
   a private repository cannot have required reviewers or a wait timer at all ([environments]). An environment variable
-  `STARCI_DEPLOY_PAUSED=true` stops automatic deploys of that environment without a code change, and the dispatch still
+  `STARCI_DEPLOY_PAUSED=true` stops automatic deploys of that unit without a code change, and the dispatch still
   works; an app that wants a human gate sets `deploy.approval: reviewers` and the environment's reviewers.
 
 ## Gates

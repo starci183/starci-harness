@@ -27,8 +27,8 @@ const LABELS = '["self-hosted","linux","x64","starci"]';
 const STACK: DeclaredStack = {
   images: [{ service: 'api', app: 'core', buildArgs: false, sealed: false }, { service: 'web', app: 'web', buildArgs: true, sealed: true }],
   passEnv: [],
-  imageEnvironments: { production: ['core', 'web'] },
-  environments: [{ name: 'production', auto: true, approval: 'none', platforms: ['linux/amd64'] }],
+  imageEnvironments: { 'prod/app': ['core', 'web'] },
+  environments: [{ name: 'prod/app', auto: true, approval: 'none', platforms: ['linux/amd64'] }],
   imageCache: 'gha',
 };
 

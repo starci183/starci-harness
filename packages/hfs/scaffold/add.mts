@@ -42,6 +42,7 @@ import { jsonText, packageJsonText, peerDependencies } from './app.mjs';
 import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { byCodeUnit } from '../report/order.mjs';
 import { registerDomainService, registerPackageExports } from './package-exports.mjs';
+import { ENVIRONMENT_LEVELS, isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
 
 /** The options any noun reads; each noun takes the ones it needs. */
 export interface AddOptions {
@@ -351,9 +352,10 @@ function webhookRosterPatches(repoRoot: string, provider: string): TextPatch[] {
   if (!fs.existsSync(stacks)) return [];
   const key = formsOf({ provider }).providerUpper + '_WEBHOOK_SECRET';
   const patches: TextPatch[] = [];
-  for (const entry of fs.readdirSync(stacks, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const file = path.join(stacks, entry.name, 'runtime', 'env', 'KEYS.md');
+  // The key roster of each unit `.starcistacks/<env>/<stack>/runtime/env/KEYS.md` (stack-units.mts).
+  const units = ENVIRONMENT_LEVELS.flatMap((level) => { try { return fs.readdirSync(path.join(stacks, level), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => `${level}/${entry.name}`); } catch { return []; } }).filter(isUnitId);
+  for (const unit of units) {
+    const file = path.join(stacks, ...unit.split('/'), 'runtime', 'env', 'KEYS.md');
     if (!fs.existsSync(file)) continue;
     const before = fs.readFileSync(file, 'utf8');
     if (before.includes('\x60' + key + '\x60')) continue;

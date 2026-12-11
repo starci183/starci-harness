@@ -12,6 +12,7 @@ import { FAILURE_CODES_FILE } from './check.mjs';
 import { memberOfName, SEALED_NAME } from '../lib/sealed-member.mjs';
 import { DECLARATION, STACK_ROOT } from '../lib/stack-declaration.mjs';
 import { pendingCutovers, type CutoverDeclaration, type CutoverRead } from '../lib/stack-cutover.mjs';
+import { UNIT_SOURCE, unitOfPath } from '../lib/stack-units.mjs';
 
 export const CUTOVER_DECLARATION_INVALID = 'HFS_CUTOVER_DECLARATION_INVALID';
 export const CUTOVER_EXPIRED = 'HFS_CUTOVER_EXPIRED';
@@ -34,19 +35,18 @@ export function cutoverTolerantCodes(root: string = skillRoot): ReadonlyMap<stri
 /** A finding as the cutover reads it. */
 export interface CutoverFinding { code?: string | null | undefined; level?: string | undefined; path?: unknown; message?: unknown; key?: unknown; environment?: unknown; report?: boolean | undefined; cutover?: string | undefined }
 
-const ENV_FOLDER = new RegExp(`^${STACK_ROOT.replace('.', '\\.')}/([^/]+)/`, 'u');
-const NAMED_ENV = /environments\.([a-z][a-z0-9-]*)[.:[]/gu;
+const NAMED_ENV = new RegExp(String.raw`environments\.(${UNIT_SOURCE})[.:[]`, 'gu');
 
 /**
- * The stack environment a finding is about, or null: its own `environment` field; else the environment folder of its path
- * (`.starcistacks/<env>/...`); else, for a finding on the declaration file, the one environment its message names (`environments.<env>.`).
+ * The unit a finding is about, or null: its own `environment` field; else the unit folder of its path
+ * (`.starcistacks/<env>/<stack>/...`); else, for a finding on the declaration file, the one unit its message names (`environments.<env>/<stack>.`).
  * A finding that names no environment, or several, is about none and is never tolerated.
  */
 export function findingEnvironment(finding: CutoverFinding, environments: ReadonlySet<string>): string | null {
   if (typeof finding.environment === 'string') return environments.has(finding.environment) ? finding.environment : null;
   const file = typeof finding.path === 'string' ? finding.path.replace(/\\/g, '/') : '';
-  const folder = ENV_FOLDER.exec(file)?.[1];
-  if (folder !== undefined) return environments.has(folder) ? folder : null;
+  const folder = unitOfPath(file);
+  if (folder !== null) return environments.has(folder) ? folder : null;
   if (file !== DECLARED) return null;
   const named = new Set([...String(finding.message ?? '').matchAll(NAMED_ENV)].map((match) => match[1] as string));
   if (named.size !== 1) return null;

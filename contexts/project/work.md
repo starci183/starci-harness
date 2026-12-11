@@ -78,7 +78,7 @@ Every app keeps them, as Markdown with no schema, in `.starciwork/concepts/`:
 | `Related:` | links to the concepts it reads |
 
 - **Read first.** Before a requirement, a design, a contract, a plan or code of the product is written or changed, its author reads
-  `.starcistacks/application-stacks.yaml` whole and the `.starcistacks/<env>/README.md` of each environment the work touches, then
+  `.starcistacks/application-stacks.yaml` whole and the `.starcistacks/<env>/<stack>/README.md` of each unit the work touches, then
   `concepts/README.md`, the `conventions` concept and the concept of every folder the work touches, and only then the code; a Kernel
   names them in the contract's `context.extend`, and a task that contradicts a declaration stops and asks the owner.
 - **Only what persists.** A concept holds no history, decision log, progress, status or file path: those go stale with every commit

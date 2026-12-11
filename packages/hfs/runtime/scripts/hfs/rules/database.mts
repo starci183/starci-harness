@@ -49,7 +49,7 @@ export function dbPathFindings(files: string[]) {
     }
     if (!file.endsWith('.sql') || isSeedFile(file)) continue;
     if (!file.startsWith(`${DB_DIR}/`)) findings.push(found(DB_MIGRATION_PATH, file, `${file} is SQL outside ${DB_DIR}/; a schema change is one ${MIGRATIONS_DIR}/<ts14>_<kebab>.sql`, {}));
-    else if (!isActiveMigration(file) && !isArchivedMigration(file) && file !== BOOTSTRAP_FILE && !isPendingMigration(file)) findings.push(found(DB_MIGRATION_PATH, file, `${file} is SQL under ${DB_DIR}/ that is no migration, archive, bootstrap or pending contract file (db/pending/<database>/<kebab>.sql); seed data is an entry of a seed level, .starcistacks/seeds/sql/ or .starcistacks/<env>/seeds/sql/ (starci app codemod seeds-layout moves it)`, {}));
+    else if (!isActiveMigration(file) && !isArchivedMigration(file) && file !== BOOTSTRAP_FILE && !isPendingMigration(file)) findings.push(found(DB_MIGRATION_PATH, file, `${file} is SQL under ${DB_DIR}/ that is no migration, archive, bootstrap or pending contract file (db/pending/<database>/<kebab>.sql); seed data is an entry of a seed level, .starcistacks/seeds/sql/ or .starcistacks/<env>/<stack>/seeds/sql/ (starci app codemod seeds-layout moves it)`, {}));
   }
   return findings;
 }

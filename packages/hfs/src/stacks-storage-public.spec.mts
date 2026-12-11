@@ -23,12 +23,12 @@ const local = (): Json => ({
 const stack = (mutate: (block: Json) => void = () => undefined, data: Json = undefined): Json => {
   const block = local();
   mutate(block);
-  return { environments: { dev: { runtime: 'docker-compose', local: block }, production: { runtime: 'docker-swarm' } }, ...(data === undefined ? {} : { data }) };
+  return { environments: { 'dev/app': { runtime: 'docker-compose', local: block }, 'prod/app': { runtime: 'docker-swarm' } }, ...(data === undefined ? {} : { data }) };
 };
 
 test('the smallest example is green; production and an environment with no store are not judged', () => {
   assert.deepEqual(codes(stack()), []);
-  assert.deepEqual(codes({ environments: { dev: { runtime: 'docker-compose', local: { ...local(), services: [{ name: 'db', wait: 'healthy' }] } } } }), []);
+  assert.deepEqual(codes({ environments: { 'dev/app': { runtime: 'docker-compose', local: { ...local(), services: [{ name: 'db', wait: 'healthy' }] } } } }), []);
   assert.deepEqual(codes({}), []);
 });
 

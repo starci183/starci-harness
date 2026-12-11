@@ -6,6 +6,7 @@ import type { ProjectSide } from '../runtime/scripts/hfs/project-sides.mjs';
 export { stackSidesVars } from '../sync/declared-sides.mjs';
 import type { ContractKind } from '../runtime/scripts/hfs/contract-kind.mjs';
 import { YamlBlockEdit, type YamlDocument, type YamlStep } from './yaml-block-edit.mjs';
+import { UNIT_PATH_SOURCE } from '../runtime/scripts/lib/stack-units.mjs';
 
 /** The app-relative stack declaration the app skeleton writes. */
 export const STACK_DECLARATION_FILE = '.starcistacks/application-stacks.yaml';
@@ -143,8 +144,8 @@ export function filesForSides<T extends SidesFile>(files: readonly T[], { projec
   return caddy.map((file) => {
     if (file.path === STACK_DECLARATION_FILE) return { ...file, content: stackForSides(file.content, { sides, contract, feApps, hosts }) };
     if (withFe) return file;
-    if (/^\.starcistacks\/[^/]+\/infra\/swarm\/stack\.yaml$/u.test(file.path)) return { ...file, content: withoutFeKeys(file.content, file.path, 'services', feApps) };
-    if (/^\.starcistacks\/[^/]+\/infra\/swarm\/releases\/images\.lock\.yaml$/u.test(file.path)) return { ...file, content: withoutFeKeys(file.content, file.path, 'images', feApps) };
+    if (new RegExp(String.raw`^${UNIT_PATH_SOURCE}infra/swarm/stack\.yaml$`, 'u').test(file.path)) return { ...file, content: withoutFeKeys(file.content, file.path, 'services', feApps) };
+    if (new RegExp(String.raw`^${UNIT_PATH_SOURCE}infra/swarm/releases/images\.lock\.yaml$`, 'u').test(file.path)) return { ...file, content: withoutFeKeys(file.content, file.path, 'images', feApps) };
     if (file.path === 'README.md') return { ...file, content: sidesReadme({ project, sides, contract, api }) };
     // The codegen generates the front end's wire types: without fe the operational scripts folder starts empty (slot app.scripts).
     if (file.path === 'scripts/codegen.mjs') return { ...file, path: 'scripts/.gitkeep', content: '' };

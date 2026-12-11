@@ -16,6 +16,8 @@ import {
 import { type SecretSops, defaultSops } from "./secret-sops.mjs";
 import { SecretError } from "./secret-errors.mjs";
 import type { ServiceBinding } from "./ci-declaration.mjs";
+import { isUnitId } from "../lib/stack-units.mjs";
+import { unitFolders } from "../lib/unit-folders.mjs";
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/u;
 
@@ -26,28 +28,22 @@ export function secretsDirectory(
 ): string {
   const stacks = path.join(repoRoot, ".starcistacks");
   if (env) {
-    if (!/^[a-z0-9][a-z0-9-]*$/u.test(env))
-      throw new SecretError(`--env ${env} is not an environment name`);
+    if (!isUnitId(env))
+      throw new SecretError(`--env ${env} is not a unit <env>/<stack> (env one of dev, staging, prod)`);
     return path.join(stacks, env, "secrets");
   }
   if (!fs.existsSync(stacks))
     throw new SecretError(
       "this app has no .starcistacks; run starci app secret at the app root, or pass --cwd",
     );
-  const withSecrets = fs
-    .readdirSync(stacks, { withFileTypes: true })
-    .filter(
-      (entry) =>
-        entry.isDirectory() &&
-        fs.existsSync(path.join(stacks, entry.name, "secrets")),
-    )
-    .map((entry) => entry.name);
+  // The unit folders `.starcistacks/<env>/<stack>/` that hold a secrets folder (scripts/lib/unit-folders.mts).
+  const withSecrets = unitFolders(stacks).filter((unit) => fs.existsSync(path.join(stacks, unit, "secrets")));
   if (withSecrets.length === 1)
     return path.join(stacks, withSecrets[0] as string, "secrets");
   throw new SecretError(
     withSecrets.length === 0
-      ? "no environment of .starcistacks has a secrets folder; pass --env to create the first secret"
-      : `more than one environment has secrets (${withSecrets.join(", ")}); pass --env`,
+      ? "no unit of .starcistacks has a secrets folder; pass --env <env>/<stack> to create the first secret"
+      : `more than one unit has secrets (${withSecrets.join(", ")}); pass --env <env>/<stack>`,
   );
 }
 

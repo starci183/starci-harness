@@ -31,6 +31,11 @@
         "version": "0.2.0",
         "digest": "sha256:0ecd9e6850e2b7c60d20b3e7910795b3fe794bd1fb4a7910cc5809e557ee7af4",
         "run": "https://github.com/starci183/starci-harness/actions/runs/48706061276"
+      },
+      {
+        "version": "0.2.1",
+        "digest": "sha256:b539c23ad256b7a801233f4421332b838474e5d62897c85a90a8da2c5de4125c",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/48764506568"
       }
     ]
   },

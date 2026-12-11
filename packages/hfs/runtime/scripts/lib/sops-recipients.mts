@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
 import { parseYaml } from '../../engine/yaml.mjs';
+import { levelOf } from './stack-units.mjs';
 
 /** The shipped policy file. */
 export const RECIPIENT_POLICY_FILE = new URL('../../knowledge/hfs/sops-recipients.yaml', import.meta.url);
@@ -87,8 +88,8 @@ export function recipientPolicy(): RecipientPolicy {
   return cached;
 }
 
-/** The tokens of `env`'s set. */
-export const tokensOf = (policy: RecipientPolicy, env: string): RecipientToken[] => policy.environments[env] ?? policy.otherwise;
+/** The tokens of unit `env`'s set: the policy is keyed by level (dev, staging, prod), so a unit `<env>/<stack>` takes its level's set. */
+export const tokensOf = (policy: RecipientPolicy, env: string): RecipientToken[] => { const level = levelOf(env); return (level === null ? undefined : policy.environments[level]) ?? policy.otherwise; };
 
 /** True when `env`'s set is the harness recipient alone: a dev environment, which this machine opens with the harness key. */
 export const isHarnessEnvironment = (policy: RecipientPolicy, env: string): boolean => {
@@ -122,7 +123,7 @@ export interface ExpectedRecipients {
   unresolved: string[];
 }
 
-/** The deploy server recipient `env` records (`environments.<env>.deploy.remote.serverRecipient`), or null. */
+/** The deploy server recipient unit `env` records (`environments.<env>/<stack>.deploy.remote.serverRecipient`), or null. */
 export function serverRecipientOf(stackDoc: unknown, env: string): string | null {
   const environments = plain(stackDoc) ? (stackDoc as Record<string, unknown>).environments : null;
   const spec = plain(environments) ? (environments as Record<string, unknown>)[env] : null;
@@ -178,10 +179,10 @@ export function ruleMatches(rule: CreationRule, file: string): boolean {
 /** The index of the first rule sops uses for `file`, or -1. */
 export const firstRuleFor = (rules: readonly CreationRule[], file: string): number => rules.findIndex((rule) => ruleMatches(rule, file));
 
-/** The path of a member of `env`, the probe a rule is matched against. */
+/** The path of a member of unit `env` (`<env>/<stack>`), the probe a rule is matched against. */
 export const memberProbe = (env: string): string => `.starcistacks/${env}/secrets/member.enc.yaml`;
-/** An environment name no app declares: a rule that matches its member reaches every environment without a rule of its own. */
-export const UNDECLARED_PROBE_ENV = 'an-undeclared-environment';
+/** A unit no app declares: a rule that matches its member reaches every unit without a rule of its own. */
+export const UNDECLARED_PROBE_ENV = 'an-undeclared-environment/an-undeclared-stack';
 
 /** The sorted, de-duplicated copy of a recipient list, for comparing sets. */
 export const recipientSet = (values: readonly string[]): string[] => [...new Set(values)].sort();

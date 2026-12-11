@@ -37,13 +37,13 @@ function app(t: TestContext): string {
     ]),
     '.starcistacks/seeds/sql/010-plans.sql': "insert into plans values ('free') on conflict do nothing;\n",
     '.starcistacks/seeds/files/banner.png': 'png',
-    '.starcistacks/production/seeds/seeds.yaml': manifest([
+    '.starcistacks/prod/app/seeds/seeds.yaml': manifest([
       '{id: first-run, kind: sql, path: sql/first.sql, target: core, mode: once, after: [plans]}',
       '{id: owner, kind: test-account, path: data/owner.json, target: [node, cli.js, accounts, seed], schema: be/schemas/account.schema.json, mode: upsert, reason: "the one test account of production"}',
     ]),
-    '.starcistacks/production/seeds/sql/first.sql': 'insert into settings values (1) on conflict do nothing;\n',
-    '.starcistacks/production/seeds/data/owner.json': JSON.stringify({ email: 'owner-test@example.test', password: { secret: 'seeds-test-owner' } }),
-    '.starcistacks/production/secrets/seeds-test-owner.enc.yaml': sealedMember(['value']),
+    '.starcistacks/prod/app/seeds/sql/first.sql': 'insert into settings values (1) on conflict do nothing;\n',
+    '.starcistacks/prod/app/seeds/data/owner.json': JSON.stringify({ email: 'owner-test@example.test', password: { secret: 'seeds-test-owner' } }),
+    '.starcistacks/prod/app/secrets/seeds-test-owner.enc.yaml': sealedMember(['value']),
   };
   for (const [file, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -88,7 +88,7 @@ function step(root: string, db: ReturnType<typeof database>, secrets: Map<string
     sops: { decrypt: (file: string) => secrets.get(path.basename(file, '.enc.yaml')) ?? assert.fail(`no fixture for ${file}`) },
   } as unknown as StackContext;
   const target: DbTarget = { how: 'url', url: 'postgresql://owner@127.0.0.1:5432/app', env: {}, secrets: [] };
-  const input: SeedStepInput = { ctx, repoRoot: root, env: 'production', target, execute, command: (argv, text) => { inputs.push({ argv, input: text }); return run?.(argv) ?? { status: exit, stdout: '', stderr: exit ? 'leaked?' : '' }; } };
+  const input: SeedStepInput = { ctx, repoRoot: root, env: 'prod/app', target, execute, command: (argv, text) => { inputs.push({ argv, input: text }); return run?.(argv) ?? { status: exit, stdout: '', stderr: exit ? 'leaked?' : '' }; } };
   return { input, inputs };
 }
 
@@ -100,8 +100,8 @@ test('a dry run plans every entry from the receipts it reads and writes nothing,
   assert.deepEqual(result.lines, [
     'plan seed shared/plans: apply (sql, upsert)',
     'seed shared/banner: validated, not uploaded (files: the harness has no object-storage client; the app uploads them to media)',
-    'plan seed production/first-run: apply (sql, once)',
-    'plan seed production/owner: apply (test-account, upsert, secrets seeds-test-owner)',
+    'plan seed prod/app/first-run: apply (sql, once)',
+    'plan seed prod/app/owner: apply (test-account, upsert, secrets seeds-test-owner)',
   ]);
   assert.deepEqual([db.state.present, db.state.files, inputs], [false, [], []]);
 });
@@ -116,14 +116,14 @@ test('armed, it applies the shared level then the environment\'s with a receipt 
   assert.deepEqual(result.lines, [
     'seed shared/plans: applied (sql, upsert, 1 file)',
     'seed shared/banner: validated, not uploaded (files: the harness has no object-storage client; the app uploads them to media)',
-    'seed production/first-run: applied (sql, once, 1 file)',
-    'seed production/owner: applied (test-account, upsert, secrets seeds-test-owner)',
+    'seed prod/app/first-run: applied (sql, once, 1 file)',
+    'seed prod/app/owner: applied (test-account, upsert, secrets seeds-test-owner)',
   ]);
   assert.deepEqual(db.state.files, ['010-plans.sql', 'first.sql']);
-  assert.deepEqual(db.state.rows.map((row) => `${row.scope}/${row.id}`), ['shared/plans', 'production/first-run', 'production/owner']);
+  assert.deepEqual(db.state.rows.map((row) => `${row.scope}/${row.id}`), ['shared/plans', 'prod/app/first-run', 'prod/app/owner']);
   const [call] = first.inputs;
   assert.deepEqual(call?.argv, ['node', 'cli.js', 'accounts', 'seed']);
-  assert.deepEqual(JSON.parse(call?.input ?? '{}'), { env: 'production', scope: 'production', entry: 'owner', kind: 'test-account', documents: [{ path: 'data/owner.json', document: { email: 'owner-test@example.test', password: { value: password } } }] });
+  assert.deepEqual(JSON.parse(call?.input ?? '{}'), { env: 'prod/app', scope: 'prod/app', entry: 'owner', kind: 'test-account', documents: [{ path: 'data/owner.json', document: { email: 'owner-test@example.test', password: { value: password } } }] });
   const visible = JSON.stringify([result, db.state.rows, first.inputs.map((item) => item.argv)]);
   assert.equal(visible.includes(password), false, 'the opened value is in no line, receipt or argv');
   assert.match(db.state.rows.find((row) => row.id === 'owner')?.secrets ?? '', /^seeds-test-owner:[0-9a-f]{16}$/u);
@@ -132,11 +132,11 @@ test('armed, it applies the shared level then the environment\'s with a receipt 
   assert.deepEqual((await seedStep(again.input)).lines, [
     'seed shared/plans: unchanged (upsert)',
     'seed shared/banner: validated, not uploaded (files: the harness has no object-storage client; the app uploads them to media)',
-    'seed production/first-run: kept (once, applied before)',
-    'seed production/owner: unchanged (upsert)',
+    'seed prod/app/first-run: kept (once, applied before)',
+    'seed prod/app/owner: unchanged (upsert)',
   ]);
   assert.deepEqual([db.state.files.length, again.inputs.length], [2, 0], 'nothing ran twice');
-  assert.deepEqual((await seedStep(step(root, db, secrets, { execute: false }).input)).lines.filter((line) => line.startsWith('plan')), ['plan seed production/owner: apply when a referenced secret changed (test-account, upsert, secrets seeds-test-owner)']);
+  assert.deepEqual((await seedStep(step(root, db, secrets, { execute: false }).input)).lines.filter((line) => line.startsWith('plan')), ['plan seed prod/app/owner: apply when a referenced secret changed (test-account, upsert, secrets seeds-test-owner)']);
 });
 
 test('an upsert reruns on a changed file or a rotated secret; a once entry never reruns', async (t) => {
@@ -145,14 +145,14 @@ test('an upsert reruns on a changed file or a rotated secret; a once entry never
   const secrets = new Map([['seeds-test-owner', { value: throwaway() }]]);
   await seedStep(step(root, db, secrets).input);
   fs.writeFileSync(path.join(root, '.starcistacks/seeds/sql/010-plans.sql'), "insert into plans values ('pro') on conflict do nothing;\n");
-  fs.writeFileSync(path.join(root, '.starcistacks/production/seeds/sql/first.sql'), 'insert into settings values (2) on conflict do nothing;\n');
+  fs.writeFileSync(path.join(root, '.starcistacks/prod/app/seeds/sql/first.sql'), 'insert into settings values (2) on conflict do nothing;\n');
   secrets.set('seeds-test-owner', { value: throwaway() });
   const rotated = step(root, db, secrets);
   const lines = (await seedStep(rotated.input)).lines;
   assert.deepEqual(lines.filter((line) => !line.includes('banner')), [
     'seed shared/plans: applied (sql, upsert, 1 file)',
-    'seed production/first-run: kept (once, applied before)',
-    'seed production/owner: applied (test-account, upsert, secrets seeds-test-owner)',
+    'seed prod/app/first-run: kept (once, applied before)',
+    'seed prod/app/owner: applied (test-account, upsert, secrets seeds-test-owner)',
   ]);
   assert.equal(rotated.inputs.length, 1);
 });
@@ -165,13 +165,13 @@ test('a failing SQL file or app command writes no receipt and names no output; a
   assert.equal(db.state.rows.length, 0);
   db.state.fail = '';
   const failing = step(root, db, new Map([['seeds-test-owner', { value: throwaway() }]]), { exit: 3 });
-  await assert.rejects(async () => seedStep(failing.input), (error: Error) => /production\/owner: node cli\.js accounts seed exited 3; its output is withheld/u.test(error.message) && !error.message.includes('leaked'));
+  await assert.rejects(async () => seedStep(failing.input), (error: Error) => /prod\/app\/owner: node cli\.js accounts seed exited 3; its output is withheld/u.test(error.message) && !error.message.includes('leaked'));
   assert.equal(db.state.rows.some((row) => row.id === 'owner'), false);
-  fs.rmSync(path.join(root, '.starcistacks/production/secrets/seeds-test-owner.enc.yaml'));
+  fs.rmSync(path.join(root, '.starcistacks/prod/app/secrets/seeds-test-owner.enc.yaml'));
   await assert.rejects(async () => seedStep(step(root, database(), new Map(), { execute: false }).input), /seeds-test-owner\.enc\.yaml is not sealed/u);
-  fs.writeFileSync(path.join(root, '.starcistacks/production/seeds/data/owner.json'), JSON.stringify({ name: 'no email' }));
+  fs.writeFileSync(path.join(root, '.starcistacks/prod/app/seeds/data/owner.json'), JSON.stringify({ name: 'no email' }));
   await assert.rejects(async () => seedStep(step(root, database(), new Map()).input), /owner: data\/owner\.json does not validate against be\/schemas\/account\.schema\.json/u);
-  fs.writeFileSync(path.join(root, '.starcistacks/production/seeds/data/owner.json'), '{ not json');
+  fs.writeFileSync(path.join(root, '.starcistacks/prod/app/seeds/data/owner.json'), '{ not json');
   await assert.rejects(async () => seedStep(step(root, database(), new Map()).input), /owner: data\/owner\.json does not parse/u);
   fs.writeFileSync(path.join(root, '.starcistacks/seeds/seeds.yaml'), 'schema: nope\n');
   await assert.rejects(async () => seedStep(step(root, database(), new Map()).input), /STACK_SEED_MANIFEST|seeds\.yaml schema: must be starci\/seeds@1/u);
@@ -188,7 +188,7 @@ test('an app without seed entries says so and creates no table; the receipts tab
 
 /** A deploy config of `root` whose jobs run in the `api` service. */
 // reason: the seed step reads only these fields of a normalised DeployConfig.
-const deployConfig = (root: string, jobs = true): DeployConfig => ({ stack: 'shop', env: 'production', repoRoot: root, ...(jobs ? { jobs: { service: 'api', command: ['node', 'jobs.js'] } } : {}) }) as unknown as DeployConfig;
+const deployConfig = (root: string, jobs = true): DeployConfig => ({ stack: 'shop', env: 'prod/app', repoRoot: root, ...(jobs ? { jobs: { service: 'api', command: ['node', 'jobs.js'] } } : {}) }) as unknown as DeployConfig;
 
 test('a deploy seeds after convergence in the database container, each app command in a running task of the jobs service', async (t) => {
   const root = app(t);
@@ -226,8 +226,8 @@ test('the deploy runs the seed step between convergence and verification, and it
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ databases: { core: { schema: 'public', apps: ['api'] } } }));
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), 'database:\n  target: stack\n  service: db\n');
   fs.writeFileSync(path.join(root, '.sops.yaml'), `creation_rules:\n  - age: age1${'q'.repeat(58)}\n`);
-  assert.equal(hasSeedEntries(root, 'production'), true);
-  assert.match(seedPlanLine(root, 'production'), /each entry unless its receipt in public\.starci_seed_receipts holds: shared\/plans \(sql, upsert\), shared\/banner \(files, once\), production\/first-run \(sql, once\), production\/owner \(test-account, upsert\)/u);
+  assert.equal(hasSeedEntries(root, 'prod/app'), true);
+  assert.match(seedPlanLine(root, 'prod/app'), /each entry unless its receipt in public\.starci_seed_receipts holds: shared\/plans \(sql, upsert\), shared\/banner \(files, once\), prod\/app\/first-run \(sql, once\), prod\/app\/owner \(test-account, upsert\)/u);
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-seed-deploy-'));
   t.after(() => fs.rmSync(out, { recursive: true, force: true }));
   const order: string[] = [];
@@ -242,7 +242,7 @@ test('the deploy runs the seed step between convergence and verification, and it
   } as unknown as Partial<DeployDeps>;
   // reason: the deploy reads only these members of the context.
   const ctx = { env: {}, cwd: root, now: () => 1000, spawn: () => ({ status: 0, stdout: '', stderr: '' }) } as unknown as StackContext;
-  const config = { stack: 'shop', project: 'shop', env: 'production', repoRoot: root, remote: { serverRecipient: null }, backup: null, ingress: null, tasks: {}, postDeploy: [], services: new Set(['api', 'db']) } as unknown as DeployConfig;
+  const config = { stack: 'shop', project: 'shop', env: 'prod/app', repoRoot: root, remote: { serverRecipient: null }, backup: null, ingress: null, tasks: {}, postDeploy: [], services: new Set(['api', 'db']) } as unknown as DeployConfig;
   const dry = await deployRelease(ctx, config, { sourceSha: 'f'.repeat(40), out }, deps);
   assert.match(dry.lines.join('\n'), /seed after convergence, each entry unless its receipt/u);
   const result = await deployRelease(ctx, config, { sourceSha: 'f'.repeat(40), execute: true, out }, deps);
@@ -299,7 +299,7 @@ test('a probe that exits non-zero runs an upsert entry again though its hash is 
   const drifted = step(root, db, new Map(), { run: driftCommands(1, 'restored') });
   assert.deepEqual((await seedStep(drifted.input)).lines, ['seed shared/plans: applied (sql, upsert, the probe found drift, 1 file)', 'seed shared/flows: restored (data, upsert, the probe found drift)', 'seed shared/graphs: restored (data, always)']);
   const [plansProbe, flowsProbe, flowsSeed] = drifted.inputs;
-  assert.deepEqual(JSON.parse(plansProbe?.input ?? '{}'), { env: 'production', scope: 'shared', entry: 'plans', kind: 'sql' });
+  assert.deepEqual(JSON.parse(plansProbe?.input ?? '{}'), { env: 'prod/app', scope: 'shared', entry: 'plans', kind: 'sql' });
   assert.equal(flowsProbe?.input, flowsSeed?.input, 'the probe reads what the loader reads');
   assert.deepEqual(db.state.files, ['010-plans.sql', '010-plans.sql']);
   const dry = step(root, db, new Map(), { execute: false });
@@ -335,7 +335,7 @@ test('a failing app command prints the error-only, redacted tail of its output: 
   });
   const failing = step(root, db, new Map([['seeds-test-owner', { value: opened }]]), { run: output });
   await assert.rejects(async () => seedStep(failing.input), (error: Error) => {
-    assert.match(error.message, /production\/owner: .* exited 1; its output is withheld \(it held the opened secrets\)\nerror lines of its output \(secret values masked\):\n/u);
+    assert.match(error.message, /prod\/app\/owner: .* exited 1; its output is withheld \(it held the opened secrets\)\nerror lines of its output \(secret values masked\):\n/u);
     assert.match(error.message, /Error: Nest can't resolve dependencies of the PackageStaticsService/u);
     assert.match(error.message, /at Injector\.lookupComponentInParentModules/u);
     for (const leaked of [opened, 'hunter2', 'NODE_ENV=', 'DATABASE_URL', 'seeding']) assert.equal(error.message.includes(leaked), false, leaked);

@@ -540,7 +540,7 @@ export const monitorUpPlan = (policy: VpsPolicy, target: MonitorTarget, render: 
         notes: [
             ...render.doors.map((door) => (target.kind === "local" ? `${door.component} answers on ${door.url}` : `${door.component} answers on ${door.url} once \`starci vps domain add ${target.server.id} ${door.url.replace(/^https:\/\//, "").split(".")[0] ?? ""} --to ${door.target} --execute\` opened its door; put a Cloudflare Access application in front of it as for the UI`)),
             `memory budget: ${budget.rows.map((row) => `${row.component} ${String(row.memoryMb)}M`).join(", ")}; total limits ${String(budget.memoryMb)} MB (reservations ${String(budget.reserveMb)} MB)`,
-            ...(kind === "ci" ? [] : ["an app environment opts in with `environments.<env>.monitoring` of its .starcistacks/application-stacks.yaml (contexts/project/monitoring.md)"]),
+            ...(kind === "ci" ? [] : ["an app environment opts in with `environments.<env>/<stack>.monitoring` of its .starcistacks/application-stacks.yaml (contexts/project/monitoring.md)"]),
         ],
     }
 }
