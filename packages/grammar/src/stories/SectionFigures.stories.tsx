@@ -62,11 +62,12 @@ export const TrendAndSparkline: Story = {
 };
 
 /**
- * THE FLAT FIGURES (0.64.71, owner 2026-12-11 "A đi"). No tile, no ground, no border, no shadow and no line: a muted label over a foreground value,
- * the figures parted by whitespace only. A toned figure keeps its digits in the foreground and draws one small dot in the tone's colour before its label.
+ * THE FLAT FIGURES WITH INNER HAIRLINES (0.64.72, owner 2026-12-11, "kiểu có divider mỏng giữa các ribbon"). No tile, no ground and no outer border: a muted
+ * label over a foreground value, a 1px hairline between the figures (inner lines only). A figure that needs the reader carries a soft `flag` chip under its value
+ * (no tone dot any more); the label and the digits stay neutral.
  */
-export const ToneDotNeverInk: Story = {
-  name: 'Flat: tone is a dot, never the digits (0.64.71)',
+export const FlagChipUnderValue: Story = {
+  name: 'Flat: a flag is a chip under the value, never a dot (0.64.72)',
   render: () => (
     <Matrix maxWidth={960}>
       <State label="Live, waiting, behind (warning), silent (danger)" direction="column">
@@ -76,8 +77,8 @@ export const ToneDotNeverInk: Story = {
           items={[
             { id: 'live', term: 'Running', value: 2 },
             { id: 'waiting', term: 'Waiting to install', value: 1 },
-            { id: 'behind', term: 'Behind 1.4.0', value: 1, tone: 'warning' },
-            { id: 'silent', term: 'License silent over 24 hours', value: 1, tone: 'danger' },
+            { id: 'behind', term: 'Behind 1.4.0', value: 1, flag: { text: 'Update needed', tone: 'warning' } },
+            { id: 'silent', term: 'License silent over 24 hours', value: 1, flag: { text: 'Check now', tone: 'danger' } },
           ]}
         />
       </State>
@@ -103,12 +104,22 @@ export const DeltaChip: Story = {
   ),
 };
 
-/** On a phone (375): 2 x 2 with a row gap, no cards; three figures keep two columns and the last odd one keeps its column. */
+/** A long label next to a short one, and a flag on one of them (0.64.72): the values must share one line. */
+const longLabelFigures: readonly G.Figure[] = [
+  { id: 'running', term: 'Running', value: 2 },
+  { id: 'waiting', term: 'Waiting to install', value: 1 },
+  { id: 'behind', term: 'Behind 1.4.0', value: 1, flag: { text: 'Update needed', tone: 'warning' } },
+  { id: 'silent', term: 'License connection lost for over 24 hours', value: 1, flag: { text: 'Check now', tone: 'danger' } },
+];
+
+/** On a phone (375): 2 x 2 split by one vertical and one horizontal hairline (a plus sign), no cards; three figures keep two columns and the last odd one keeps its column. */
 export const DeltaChipPhone: Story = {
-  name: 'Flat on a phone, 2 x 2 (0.64.71)',
+  name: 'Flat on a phone, 2 x 2 (0.64.72)',
   render: () => (
     <Matrix maxWidth={343}>
       <State label="Four figures, 2 x 2" direction="column"><G.Section kind="figures" ariaLabel="This month" items={deltaFigures} /></State>
+      <State label="A long label beside a short one: both values stand on one line (subgrid), the flags on one foot line" direction="column"><G.Section kind="figures" ariaLabel="Deployments" items={longLabelFigures} /></State>
+      <State label="Five figures, 2 + 2 + 1: the last keeps column 1, the line above it runs the full width" direction="column"><G.Section kind="figures" ariaLabel="Deployments" items={[...longLabelFigures, { id: 'five', term: 'Paused', value: 0 }]} /></State>
       <State label="Three figures, the last keeps its column" direction="column"><G.Section kind="figures" ariaLabel="This month" items={deltaFigures.slice(0, 3)} /></State>
     </Matrix>
   ),

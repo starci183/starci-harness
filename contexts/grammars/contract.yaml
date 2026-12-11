@@ -1491,8 +1491,8 @@ mustKeep:
       owner: ui/components/list-table.md
     - id: DNA-COMMON-FIGURES-FLAT
       role: section
-      law: "Key figures are flat (owner 2026-12-11, \"A đi\"): a figure of a Section kind=figures stands on no ground, no border and no shadow, and no line runs between figures; whitespace parts them. Only a delta chip paints a soft ramp."
-      measure: { kind: style, select: '.starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair:not([data-grammar-figure-destination="true"])', checks: [{ metric: background-color, op: "=", value: "rgba(0, 0, 0, 0)" }, { metric: border-top-width, op: "=", value: 0px }, { metric: border-left-width, op: "=", value: 0px }, { metric: box-shadow, op: "=", value: "none" }] }
+      law: "Key figures are flat (owner 2026-12-11, \"A đi\"): a figure of a Section kind=figures stands on no ground, no tile, no outer border and no drop shadow; the only lines are inner 1px hairlines between figures (a vertical one between two figures of a row, a horizontal one between two rows), none on the strip outer edge. Only a delta or flag chip paints a soft ramp."
+      measure: { kind: style, select: '.starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair:not([data-grammar-figure-destination="true"])', checks: [{ metric: background-color, op: "=", value: "rgba(0, 0, 0, 0)" }, { metric: border-top-width, op: "=", value: 0px }, { metric: border-left-width, op: "=", value: 0px }] }
       owner: ui/components/list-table.md
     - id: DNA-COMMON-LINK-HEAD-HIT-44
       role: link

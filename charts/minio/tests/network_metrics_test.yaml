@@ -48,12 +48,42 @@ tests:
       - equal:
           path: metadata.name
           value: my-minio-headless
-  - it: scrapes the native metrics paths with a ServiceMonitor
+  - it: never serves the metrics publicly by default (jwt auth)
+    template: statefulset.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MINIO_PROMETHEUS_AUTH_TYPE
+            value: jwt
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MINIO_PROMETHEUS_AUTH_TYPE
+            value: public
+  - it: rejects an unknown Prometheus auth type
+    template: statefulset.yaml
+    set:
+      metrics.prometheusAuthType: none
+    asserts:
+      - failedTemplate: {}
+  - it: scrapes the native metrics paths with a ServiceMonitor that carries the bearer token
     template: servicemonitor.yaml
     set:
       metrics.enabled: true
       metrics.serviceMonitor.enabled: true
+      metrics.serviceMonitor.bearerTokenSecret.name: minio-prom-token
     asserts:
+      - equal:
+          path: spec.endpoints[0].authorization
+          value:
+            type: Bearer
+            credentials:
+              name: minio-prom-token
+              key: token
+      - equal:
+          path: spec.endpoints[1].authorization.credentials.name
+          value: minio-prom-token
       - equal:
           path: spec.endpoints[0].path
           value: /minio/v2/metrics/cluster
@@ -63,6 +93,26 @@ tests:
       - equal:
           path: spec.endpoints[0].port
           value: tcp-api
+  - it: refuses a ServiceMonitor with jwt auth and no bearer token Secret
+    template: servicemonitor.yaml
+    set:
+      metrics.enabled: true
+      metrics.serviceMonitor.enabled: true
+    asserts:
+      - failedTemplate:
+          errorPattern: bearerTokenSecret.name is required
+  - it: scrapes without a token when the metrics are public (in-cluster only)
+    template: servicemonitor.yaml
+    set:
+      metrics.enabled: true
+      metrics.serviceMonitor.enabled: true
+      metrics.prometheusAuthType: public
+    asserts:
+      - notExists:
+          path: spec.endpoints[0].authorization
+      - equal:
+          path: spec.endpoints[0].path
+          value: /minio/v2/metrics/cluster
   - it: renders no ServiceMonitor by default
     template: servicemonitor.yaml
     asserts:
