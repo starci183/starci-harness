@@ -9,8 +9,11 @@
 #                     rolls the upgrade back by --atomic), then the release and every workload must be ready and every deploy.verify.http journey
 #                     green; a check that fails after the upgrade runs helm rollback to the revision before it (--rollback-on-fail)
 # operation rollback  helm rollback to "revision", empty means the revision before the current one (services come back, data never does)
-# Every job binds the GitHub Environment named by "environment" (R294: a k3s environment CI deploys declares approval reviewers): its required reviewers
-# approve the run before any step, its deployment refs are restricted to the tags v*, and it holds:
+# An environment that declares deploy.dispatch.actors (R294) is never called by ci.yml: only a manual run deploys it, on the tag its input "tag"
+# names, started by one of those actors; the first step of every job refuses any other event or actor before any secret is read.
+#   gh workflow run k3s-deploy.yml --ref v<version> -f environment=<env> -f operation=deploy -f tag=v<version>
+# Every job binds the GitHub Environment named by "environment" (R294): its deployment refs are restricted to the tags v*, its required reviewers (an
+# environment declaring approval reviewers) approve the run before any step, and it holds:
 #   secrets SOPS_AGE_KEY (a key the environment's members are sealed to): it opens the member vps-ci under .starcistacks/<env>/secrets, the CI
 #           transport (VPS_SSH_KEY, VPS_KNOWN_HOSTS, VPS_HOST, VPS_USER, optional VPS_PORT)
 # Nothing else passes through CI: the cluster pulls the images with its own pull Secret, and the app's Secrets live on the cluster, made by the owner.
@@ -53,6 +56,10 @@ on:
         required: false
         type: string
         default: ""
+      tag:
+        description: The release tag v<version> to deploy; run the workflow on that same tag (Use workflow from)
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -71,6 +78,7 @@ jobs:
     env:
       STACK_ENVIRONMENT: ${{ inputs.environment }}
     steps:
+{{k3sDispatchGuard}}
       - name: require release tag
         shell: bash
         run: '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1'
@@ -116,6 +124,7 @@ jobs:
     env:
       STACK_ENVIRONMENT: ${{ inputs.environment }}
     steps:
+{{k3sDispatchGuard}}
       - name: require release tag
         shell: bash
         run: '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1'

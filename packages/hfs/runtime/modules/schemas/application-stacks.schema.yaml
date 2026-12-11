@@ -479,8 +479,10 @@ $defs:
           Where the images job builds: runner (default, the GitHub-hosted runner's own builder) or remote (the rootless BuildKit of a managed VPS,
           reached over ssh with the repository secrets STARCI_BUILDER_SSH_KEY, STARCI_BUILDER_HOST and STARCI_BUILDER_KNOWN_HOSTS that
           `starci vps build-key add` sets; when they are absent or the builder does not answer, the job builds on the runner). A build for
-          another architecture than linux/amd64 stays on the runner.
-        enum: [runner, remote]
+          another architecture than linux/amd64 stays on the runner. buildkit-host (owner 2026-12-11): with ci.runner self-hosted or variable,
+          the images job builds through the BuildKit daemon the app's own runner names in its environment variable BUILDKIT_HOST
+          (`docker buildx create --driver remote`), with no fallback: a runner without it fails the job by name; on the hosted image it is the runner's builder.
+        enum: [runner, remote, buildkit-host]
         default: runner
       runner:
         description: >-
@@ -1048,9 +1050,24 @@ $defs:
         description: >-
           true: every release tag whose CI is green deploys to this environment by itself, in the order the environments are declared (the owner's yes, given once by this setting).
           The variable STARCI_DEPLOY_PAUSED=true on the GitHub Environment stops it without a code change. Default false (a manual dispatch deploys).
-          A k3s environment deploys through k3s-deploy.yml and takes auto only with approval reviewers and deploy.remote (R294): a reviewer of its GitHub
+          A k3s environment deploys through k3s-deploy.yml and takes auto only inside its GitHub Environment (custody environment, never ci-key) and with
+          deploy.remote (R294); with approval reviewers a reviewer of its GitHub
           Environment approves each release tag deploy.
         type: boolean
+      dispatch:
+        description: >-
+          A k3s environment only (R294; owner 2026-12-11 "Chỉ bạn được bấm"): CI deploys it ONLY by a manual run of k3s-deploy.yml dispatched on a
+          release tag (input `tag` = that tag) by one of `actors` (GitHub logins); the first step of every job refuses another event, actor
+          (github.actor and github.triggering_actor) or tag before any secret is read. A tag push still builds and pushes the images and charts and
+          deploys nothing. An alternative to auto; needs deploy.remote and custody environment.
+        type: object
+        additionalProperties: false
+        required: [actors]
+        properties:
+          actors:
+            type: array
+            minItems: 1
+            items: {type: string, pattern: '^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$'}
         default: false
       approval:
         description: >-
@@ -1368,7 +1385,7 @@ $defs:
     description: >-
       How a k3s environment is installed (contexts/project/edition.md "Deploy targets"): `helm upgrade --install --atomic` of `release` in `namespace` from the chart at `chart` (a path from the repository root) with the value files
       `values` (below .starcistacks/<env>/infra/k3s/), over the sealed SSH remote when the environment declares deploy.remote (without it the deploy, verify, status and rollback verbs
-      refuse and the release is rolled by hand on the server from what `stack render` writes). With deploy.auto: true (approval reviewers and deploy.remote required) a release tag's CI deploys it through k3s-deploy.yml once a reviewer of its GitHub Environment approves. `secrets` are Kubernetes Secrets made from the keys of sealed members. `kubeconfig` is the file on the server (default
+      refuse and the release is rolled by hand on the server from what `stack render` writes). With deploy.auto: true (deploy.remote required, custody environment) a release tag's CI deploys it through k3s-deploy.yml inside its GitHub Environment (deployment refs v* tags; with approval reviewers, once a reviewer approves; without, the gate is who pushes the tag). `secrets` are Kubernetes Secrets made from the keys of sealed members. `kubeconfig` is the file on the server (default
       /etc/rancher/k3s/k3s.yaml); `sudo` runs helm and kubectl through sudo.
     type: object
     additionalProperties: false

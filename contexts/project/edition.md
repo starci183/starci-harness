@@ -95,8 +95,12 @@ slot or rule is the authority, not this page.
   `/etc/rancher/k3s/k3s.yaml`), `sudo`, and `secrets`: Kubernetes Secrets made from the keys of sealed members. `deploy.remote` is optional: declared, it names the server
   exactly as a Swarm environment does (`sealed` holds VPS_HOST, VPS_USER, privateKey and knownHosts); left out, the release is rolled by hand on the
   server and the verbs that reach a server refuse (`STACK_K3S_NO_REMOTE`). `deploy.auto: true` (owner 2026-12-11: "ci cd phải tuân thủ chứ?") makes CI
-  deploy it from a release tag, and R294 admits it only with `approval: reviewers` (the reviewers set on the GitHub Environment of that name) and
-  `deploy.remote`: see "A k3s release from CI" below.
+  deploy it from a release tag inside the GitHub Environment of that name (its deployment refs the tags `v*`), and R294 admits it only with
+  `deploy.remote` and custody `environment` (never `ci-key`, which binds no Environment). `approval: reviewers` adds the Environment's required reviewers;
+  `approval: none` (owner 2026-12-11: GitHub Free refuses required reviewers on a private repository) leaves the gate to who pushes the tag: see
+  "A k3s release from CI" below. `deploy.dispatch: {actors: [<login>...]}` instead (owner 2026-12-11 "Chỉ bạn được bấm") makes CI deploy it only by a
+  manual run of k3s-deploy.yml on a release tag (input `tag`) started by one of those GitHub logins: no ci.yml job deploys it, a tag push only builds
+  and pushes, and the first step of each job refuses another event, actor or tag; R294 judges it as it judges auto.
   `deploy.images` and `deploy.verify.http` read as they do there; the Swarm-only fields (`stack`, `volumes`, `secrets`, `environment`, `configs`, `passEnv`, `postDeploy`, `jobs`,
   `tasks`, `backup`, `notify`, `ingress`, `renamedFrom`, `dbUpgrade`) and `composeFiles` are refused: the chart and its values hold what they held.
   Owners: R294 (`STACKS_DEPLOY_CONFIG_INVALID`, and `STACKS_K3S_KIND_MISMATCH` when `runtime` and `deploy.kind` disagree),
@@ -115,7 +119,7 @@ slot or rule is the authority, not this page.
 - **A k3s release from CI.** A k3s environment with `deploy.auto: true` deploys ONLY from a release tag `v*` on main (owner 2026-12-11). ci.yml gets a
   `deploy-<env>` job after the green verdict and the images job (its images tagged `v<version>`, its charts published at that version); it calls the
   managed reusable `.github/workflows/k3s-deploy.yml` (slot `app.ci-k3s-deploy`, rendered while some k3s environment declares `deploy.auto`), whose jobs
-  bind the GitHub Environment of the environment's name: its required reviewers approve the run before any step, its deployment refs are the tags `v*`,
+  bind the GitHub Environment of the environment's name: its deployment refs are the tags `v*`, its required reviewers (approval reviewers) approve the run before any step,
   and its one secret `SOPS_AGE_KEY` opens the sealed member `vps-ci` (the CI transport: `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER`, optional
   `VPS_PORT`). The deploy job runs `stack connect`, then `stack deploy --tag <tag> --rollback-on-fail --execute`: the chart and the value files are shipped
   to the server and `helm upgrade --install --atomic --wait` runs with `image.tag` = the tag (the chart's pre-upgrade hooks, its migrations, run inside
