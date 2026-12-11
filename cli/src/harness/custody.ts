@@ -4,6 +4,7 @@ import type { DatabaseSync } from "node:sqlite"
 import type * as ts from "typescript"
 import { Refusal } from "../shared/errors.js"
 import { evidenceTail } from "../shared/output.js"
+import { ENVIRONMENT_LEVELS } from "../shared/stack-units.js"
 import { VERIFY_INFRA } from "./clean-verify.js"
 import { inTransaction } from "./ledger.js"
 import { hostAgeIdentity } from "./secret-env.js"
@@ -17,7 +18,7 @@ import { projectOf } from "./work.js"
 /**
  * Custody into a live suite: when a task's own spec is an opt-in live suite (`useSandbox`, harness/coverage-scope.ts) whose world
  * declares the keys it needs (`keys: ["OPENROUTER_API_KEY"]`, or a `const` holding them), the harness reads those keys from the
- * app's custody, the sealed members of `.starcistacks/<env>/secrets`, with the same @starci/hfs code `starci app secret
+ * app's custody, the sealed members of `.starcistacks/<env>/<stack>/secrets`, with the same @starci/hfs code `starci app secret
  * materialize` decrypts with, and hands them to that one test run's child environment: a command check's run, or a worker's own
  * through `starci test live` (core/test/live.ts); a worker's report of a run custody stopped is judged by the harness's own run
  * (CUSTODY_RECHECK). Never a file, an argument, a log line or
@@ -46,7 +47,7 @@ export const CUSTODY_CODES: ReadonlySet<string> = new Set([CUSTODY_KEY_MISSING, 
 /** The module a custody block the harness owns is filed against (its ticket's fingerprint, harness/tickets.ts). */
 const CUSTODY_MODULE = "cli/src/harness/custody.ts"
 
-/** The environment a test world boots from (`@starci/test-world`'s default stack, `.starcistacks/dev`), whose custody a live suite reads first. */
+/** The environment a test world boots from (`@starci/test-world`'s default stack, a unit `.starcistacks/dev/<stack>`), whose custody a live suite reads first. */
 export const TEST_ENVIRONMENT = "dev"
 
 /** The function a live spec's world is declared by; only its option objects' `keys` are custody names. */
@@ -234,12 +235,22 @@ const mainCheckout = (root: string): string => {
     return main !== undefined && existsSync(main) ? main : root
 }
 
-/** The environment whose custody a test run reads: `dev` when it has sealed members, else the one environment that has any. */
+/** The unit ids (`<env>/<stack>`) of a work tree that hold a `secrets` folder, in folder order: the stack folders of each environment folder. */
+const unitsWithSecrets = (stacks: string): string[] =>
+    ENVIRONMENT_LEVELS.flatMap((level) => {
+        const folder = join(stacks, level)
+        if (!existsSync(folder)) return []
+        return readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory() && existsSync(join(folder, entry.name, "secrets"))).map((entry) => `${level}/${entry.name}`)
+    })
+
+/** The unit whose custody a test run reads: the first dev unit that has sealed members, else the one unit that has any; `dev` (no unit: nothing sealed) when there is none. */
 const custodyEnvironment = (tree: string): string => {
     const stacks = join(tree, ".starcistacks")
-    if (existsSync(join(stacks, TEST_ENVIRONMENT, "secrets")) || !existsSync(stacks)) return TEST_ENVIRONMENT
-    const withSecrets = readdirSync(stacks, { withFileTypes: true }).filter((entry) => entry.isDirectory() && existsSync(join(stacks, entry.name, "secrets")))
-    return withSecrets.length === 1 && withSecrets[0] !== undefined ? withSecrets[0].name : TEST_ENVIRONMENT
+    if (!existsSync(stacks)) return TEST_ENVIRONMENT
+    const withSecrets = unitsWithSecrets(stacks)
+    const dev = withSecrets.find((unit) => unit.startsWith(`${TEST_ENVIRONMENT}/`))
+    if (dev !== undefined) return dev
+    return withSecrets.length === 1 && withSecrets[0] !== undefined ? withSecrets[0] : TEST_ENVIRONMENT
 }
 
 /**

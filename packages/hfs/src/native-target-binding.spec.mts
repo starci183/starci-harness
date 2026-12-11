@@ -12,7 +12,7 @@ import { withDockerTransport } from '../stack/docker-transport.mjs';
 import { stackMain } from '../stack/cli.mjs';
 import { parseTargetBinding, bindStackTarget, assertBoundCustody } from '../stack/target-binding.mjs';
 
-const STACK = { kind: 'docker-swarm', environment: 'staging', stack: 'fixture', host: 'host.example', user: 'ops', port: 22 };
+const STACK = { kind: 'docker-swarm', environment: 'staging/app', stack: 'fixture', host: 'host.example', user: 'ops', port: 22 };
 
 // reason: the tests inject partial contexts, configs and IO that carry only the fields the code under test reads.
 const asContext = (value: object) => value as unknown as StackContext;
@@ -46,7 +46,7 @@ test('a bound private Docker session pins the accepted SSH port and closes its o
     spawn: (file: string, args: string[], options: SpawnCall['options']) => { calls.push({ file, args, options }); return { status: 0, stdout: '', stderr: '' }; },
     sops: { decrypt: (file: string) => (file.includes('ops.') ? { VPS_HOST: STACK.host, VPS_USER: STACK.user } : file.includes('key.') ? { privateKey: 'synthetic PRIVATE KEY' } : { knownHosts: 'host.example ssh-ed25519 synthetic' }) },
   };
-  const config = bindStackTarget(ctx, asConfig({ repoRoot: f.root, env: 'staging', stack: 'fixture', secretsDir,
+  const config = bindStackTarget(ctx, asConfig({ repoRoot: f.root, env: 'staging/app', stack: 'fixture', secretsDir,
     remote: { sealed: { ops: 'ops', sshKey: 'key', knownHosts: 'known' } }, verify: { http: [] } }), STACK);
   let temporaryHome = '';
   await withDockerTransport(asContext(ctx), config, {}, async bound => {
@@ -69,7 +69,7 @@ test('a sealed member VPS_PORT reaches the docker transport with the key and kno
     spawn: (file: string, args: string[], options: SpawnCall['options']) => { calls.push({ file, args, options }); return { status: 0, stdout: '', stderr: '' }; },
     sops: { decrypt: (file: string) => (file.includes('ops.') ? { VPS_HOST: STACK.host, VPS_USER: STACK.user, VPS_PORT: '9999' } : file.includes('key.') ? { privateKey: 'synthetic PRIVATE KEY' } : { knownHosts: 'host.example ssh-ed25519 synthetic' }) },
   };
-  const config = asConfig({ repoRoot: f.root, env: 'staging', stack: 'fixture', secretsDir, remote: { sealed: { ops: 'ops', sshKey: 'key', knownHosts: 'known' } }, verify: { http: [] } });
+  const config = asConfig({ repoRoot: f.root, env: 'staging/app', stack: 'fixture', secretsDir, remote: { sealed: { ops: 'ops', sshKey: 'key', knownHosts: 'known' } }, verify: { http: [] } });
   await withDockerTransport(asContext(ctx), config, {}, async bound => {
     bound.spawn('docker', ['info']);
     const ssh = calls.find(call => call.file === 'ssh' && call.args.includes('-MNf'));
@@ -85,12 +85,12 @@ test('a sealed member VPS_PORT reaches the docker transport with the key and kno
 test('only a bound stack tool boundary removes AGE aliases while preserving lazy custody and explicit tool options', async t => {
   const f = files(t);
   f.write('hfs.json', JSON.stringify({ kind: 'app', project: 'fixture' }));
-  f.write('.starcistacks/staging/stack.yml', 'services: {}\n');
-  f.write('.starcistacks/application-stacks.yaml', JSON.stringify({ environments: { staging: {
+  f.write('.starcistacks/staging/app/stack.yml', 'services: {}\n');
+  f.write('.starcistacks/application-stacks.yaml', JSON.stringify({ stacks: { app: { summary: 'the app' } }, environments: { 'staging/app': {
     runtime: 'docker-swarm', composeFiles: ['stack.yml'], deploy: { stack: 'fixture',
       remote: { sealed: 'vps' } },
   } } }));
-  f.write('.starcistacks/staging/secrets/vps.enc.yaml', 'synthetic envelope');
+  f.write('.starcistacks/staging/app/secrets/vps.enc.yaml', 'synthetic envelope');
   const inherited = { sops_age_key: 'synthetic-age', SOPS_AGE_KEY_FILE: 'synthetic-key-file', HOME: f.root, PATH: '' };
   const calls: SpawnCall[] = [];
   let custodyReads = 0;
@@ -109,7 +109,7 @@ test('only a bound stack tool boundary removes AGE aliases while preserving lazy
         env: { SoPs_AgE_KeY: 'synthetic-explicit-age', PUBLIC_VALUE: 'kept' } });
       return { ok: true, lines: [], data: {} };
     } }) };
-  assert.equal(await stackMain(['verify', '--env', 'staging', '--target-binding', JSON.stringify(STACK)], asIo(io)), 0);
+  assert.equal(await stackMain(['verify', '--env', 'staging/app', '--target-binding', JSON.stringify(STACK)], asIo(io)), 0);
   assert.ok(custodyReads > 0);
   assert.ok(calls.some(call => call.file === 'ssh' && call.args.includes('exit')));
   assert.ok(calls.every(call => !Object.keys(call.options.env).some(key => /^SOPS_/i.test(key))));
@@ -119,12 +119,12 @@ test('only a bound stack tool boundary removes AGE aliases while preserving lazy
   assert.equal(explicit.env.PUBLIC_VALUE, 'kept');
   assert.equal(inherited.sops_age_key, 'synthetic-age');
   calls.length = 0;
-  assert.equal(await stackMain(['verify', '--env', 'staging'], asIo(io)), 0);
+  assert.equal(await stackMain(['verify', '--env', 'staging/app'], asIo(io)), 0);
   assert.ok(calls.some(call => call.options.env?.sops_age_key === 'synthetic-age'));
 });
 
 test('a native stack binding refuses ambient Docker routing and preserves explicitly selected native verification', t => {
-  const f = files(t), config = { repoRoot: f.root, env: 'staging', stack: 'fixture', secretsDir: f.root,
+  const f = files(t), config = { repoRoot: f.root, env: 'staging/app', stack: 'fixture', secretsDir: f.root,
     remote: { sealed: { ops: 'ops', sshKey: 'key', knownHosts: 'known' } }, verify: { http: [] } };
   for (const name of ['ops', 'key', 'known']) f.write(`${name}.enc`, 'synthetic');
   assert.throws(() => bindStackTarget({ env: { DOCKER_HOST: 'ssh://other.example' } }, asConfig(config), STACK));

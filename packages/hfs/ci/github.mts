@@ -1,8 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import type { SpawnSyncOptions, SpawnSyncReturns } from 'node:child_process';
 import type { ValidCiDeclaration, ValidCiEntry } from '../runtime/scripts/hfs/ci-declaration.mjs';
+import { unitSlug } from '../runtime/scripts/lib/stack-units.mjs';
 
-/** The scope options of a `starci app ci` command: one environment, or the Dependabot store, or (neither) the repository. */
+/** The scope options of a `starci app ci` command: one unit (`env`, its id `<env>/<stack>`), or the Dependabot store, or (neither) the repository. */
 export interface CiScope { env?: string | undefined; dependabot?: boolean | undefined }
 
 /** The parsed options of a `starci app ci` command: the scope plus `--repo`, `--value` and `--execute`/`--json`. */
@@ -61,11 +62,12 @@ export function github({ cwd, spawn = spawnSync as unknown as GhSpawn, env = pro
   return { run, json, repository };
 }
 
-/** Repository, environment and Dependabot stores are distinct even when their names coincide. */
+/** Repository, environment and Dependabot stores are distinct even when their names coincide. A unit's store is its GitHub Environment `<env>-<stack>` (unitSlug). */
 export function scopeArgs(options: CiScope): string[] {
-  return options.dependabot ? ['--app', 'dependabot'] : options.env ? ['--env', options.env] : [];
+  return options.dependabot ? ['--app', 'dependabot'] : options.env ? ['--env', unitSlug(options.env)] : [];
 }
 
+/** The store a scope names in a report line: `environment:<env>-<stack>` (the GitHub Environment), `dependabot` or `repository`. */
 export function scopeName(options: CiScope): string {
-  return options.dependabot ? 'dependabot' : options.env ? `environment:${options.env}` : 'repository';
+  return options.dependabot ? 'dependabot' : options.env ? `environment:${unitSlug(options.env)}` : 'repository';
 }

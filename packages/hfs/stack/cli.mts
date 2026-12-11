@@ -1,5 +1,5 @@
 // cli.mts - `starci app stack <action>` for the Swarm deploy tooling: flags, dry run versus --execute, dispatch, text and --json output.
-//   starci app stack <action> --env <env> [the action's FLAGS]     (only the READ_ONLY actions default --env to production)
+//   starci app stack <action> --env <env>/<stack> [the action's FLAGS]     (only the READ_ONLY actions default --env to the one prod unit, resolveUnit 'prod')
 // Each action takes only its own flags: a flag of another action is a refusal, never ignored.
 // An environment declared `cutover: {state: pending}` refuses every deploy and an executed prepare (STACK_CUTOVER_PENDING, cutover.mts; PROJECT-STACKS-20).
 // An environment of runtime k3s (deploy.kind k3s) takes render, deploy, verify, status, rollback, connect and disconnect, handled by k3s.mts (contexts/project/edition.md "Deploy targets"); every other action refuses it.
@@ -10,7 +10,8 @@
 import path from 'node:path';
 import { stackContext } from './context.mjs';
 import type { SpawnOptions, StackContext, StackIo } from './context.mjs';
-import { loadDeployConfig } from './config.mjs';
+import { loadDeployConfig, readYaml, STACKS_DIR, STACKS_FILE } from './config.mjs';
+import { declaredUnits, resolveUnit } from '../runtime/scripts/lib/stack-units.mjs';
 import type { DeployConfig } from './config.mjs';
 import { withDockerTransport } from './docker-transport.mjs';
 import { StackError, EXIT, refusal } from './errors.mjs';
@@ -127,7 +128,7 @@ export const FLAGS: Readonly<Record<Action, string[]>> = Object.freeze({
 /** The operands of the actions that take any, as the usage prints them. */
 export const OPERANDS: Readonly<Partial<Record<Action, string>>> = Object.freeze({ jobs: '<action> [<arg>...]', task: '<name> [<arg>...]', ingress: '<action> [<arg>...]', volume: '<copy|verify>' });
 
-/** The read-only actions, whose `--env` defaults to production. Every action with an effect names its environment, so none reaches production by omission. */
+/** The read-only actions, whose `--env` defaults to the one prod unit (resolveUnit 'prod'). Every action with an effect names its unit, so none reaches prod by omission. */
 export const READ_ONLY: readonly string[] = Object.freeze(['build-args', 'render', 'verify', 'status', 'ci-key']);
 
 /** Splits argv into { flags, positional }; an unknown flag, a flag of another action or a flag without its value is a refusal. */
@@ -275,6 +276,12 @@ function nativeToolContext(ctx: StackContext, binding: Readonly<TargetBinding> |
     { ...options, env: nativeToolEnvironment(options.env ?? ctx.env) }) } });
 }
 
+/** The unit a READ_ONLY action reads without --env: the one stack of prod (STACKS_UNIT_AMBIGUOUS when prod holds several). */
+const defaultUnit = (repoRoot: string): string => {
+  const units = declaredUnits(readYaml(path.join(repoRoot, STACKS_DIR, STACKS_FILE), STACKS_FILE));
+  try { return resolveUnit(units, 'prod'); } catch (error) { throw refusal(String((error as { code?: unknown }).code ?? 'STACK_USAGE'), (error as Error).message.replace(/^[A-Z_]+: /u, '')); }
+};
+
 /** Runs one action; returns the exit code. `io.importer` lets a spec load fake action modules. */
 export async function stackMain(argv: string[], io: StackIo = {}): Promise<number> {
   const ctx = stackContext(io);
@@ -286,12 +293,12 @@ export async function stackMain(argv: string[], io: StackIo = {}): Promise<numbe
     if (!isAction(action)) throw refusal('STACK_USAGE', `starci app stack takes ${[...ACTIONS, 'doctor', 'up', 'restart', 'down', 'logs'].join(', ')}`);
     if (isLocalShared(action) && argv.includes('--env') && isLocalEnvironment(ctx.cwd, String(argv[argv.indexOf('--env') + 1]))) return await runLocal(ctx, action, argv.slice(1), io.localDeps);
     const { flags, positional } = parseFlags(action, argv.slice(1));
-    if (flags.env === undefined && !READ_ONLY.includes(action)) throw refusal('STACK_USAGE', `stack ${action} has an effect: name its environment with --env <env> (only ${READ_ONLY.join(', ')} default to production)`);
+    if (flags.env === undefined && !READ_ONLY.includes(action)) throw refusal('STACK_USAGE', `stack ${action} has an effect: name its environment with --env <env> (only ${READ_ONLY.join(', ')} default to the one prod unit)`);
     if (action === 'deploy') checkDeployForm(flags);
     const binding = parseTargetBinding(flags['target-binding'], 'docker-swarm');
     if (binding && (flags['ssh-cmd'] || flags['skip-public'] || flags['skip-internal']))
       throw refusal('STACK_USAGE', 'the bound native consumer supports only complete deploy or verify');
-    const config = bindStackTarget(ctx, loadDeployConfig({ repoRoot: ctx.cwd, env: flags.env ?? 'production' }), binding);
+    const config = bindStackTarget(ctx, loadDeployConfig({ repoRoot: ctx.cwd, env: flags.env ?? defaultUnit(ctx.cwd) }), binding);
     const k3s = config.kind === 'k3s';
     if (k3s && (flags.urgent || flags.adopt || flags['first-start'] || flags.redeploy)) throw refusal('STACK_K3S_UNSUPPORTED', 'a k3s deploy takes --image, --sha, --tag, --rollback-on-fail and --execute: --urgent, --adopt, --first-start and --redeploy are Swarm forms');
     if (!k3s && (flags.tag !== undefined || flags['rollback-on-fail'])) throw refusal('STACK_USAGE', '--tag and --rollback-on-fail are forms of a k3s deploy: a Swarm deploy takes its images by --image or --sha and rolls back with stack rollback');

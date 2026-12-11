@@ -47,7 +47,7 @@ Commands:
   down      stop the shared containers; refused while leases exist unless --force
 
 Options:
-  --stack <dir>            stack definition directory (default .starcistacks/dev)
+  --stack <dir>            stack definition directory (default .starcistacks/dev/app, the dev unit of the stack app)
   --services <a,b,...>     services to keep warm: ${INFRA_SERVICES.join(", ")} (default: every one the stack definition has)
   --k3d                    up: also warm the k3d cluster and registry
   --force                  down: stop everything even while leases exist
@@ -59,7 +59,7 @@ Options:
 /** Parses the arguments after the binary name. `help` answers the usage request. */
 export const parseArguments = (argv: ReadonlyArray<string>): CliOptions | CliUsageError | "help" => {
     let command: CliOptions["command"] | undefined
-    let stack = ".starcistacks/dev"
+    let stack = ".starcistacks/dev/app"
     let services: InfraName[] | undefined
     let k3d = false
     let force = false

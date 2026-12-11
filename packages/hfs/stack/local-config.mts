@@ -1,4 +1,4 @@
-// local-config.mts - loads `environments.<env>.local` of .starcistacks/application-stacks.yaml for the dev verbs of `starci app stack`.
+// local-config.mts - loads `environments.<env>/<stack>.local` (a unit id) of .starcistacks/application-stacks.yaml for the dev verbs of `starci app stack`.
 // The block is read and judged by the module `starci app check` uses (runtime/scripts/hfs/stack-local-config.mts).
 import fs from 'node:fs';
 import path from 'node:path';

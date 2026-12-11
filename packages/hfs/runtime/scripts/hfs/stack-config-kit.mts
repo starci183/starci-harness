@@ -33,7 +33,7 @@ export function patternField(c: Collector, at: string, value: unknown, pattern: 
   return true;
 }
 
-/** A path inside .starcistacks/<env>/ : relative, forward slashes, no `..`, and present in the tree. */
+/** A path inside .starcistacks/<env>/<stack>/ : relative, forward slashes, no `..`, and present in the tree. */
 export function treeFile(c: Collector, at: string, value: unknown, probe: TreeProbe): void {
   if (typeof value !== 'string' || value === '' || path.posix.isAbsolute(value) || value.includes(BACKSLASH) || path.posix.normalize(value).split('/').includes('..')) {
     c.problem(at, 'must be a relative path inside the environment directory');

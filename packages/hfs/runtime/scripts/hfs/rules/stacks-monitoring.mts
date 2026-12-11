@@ -1,4 +1,4 @@
-// The optional monitoring opt-in of a Swarm environment (`environments.<env>.monitoring`, contexts/project/monitoring.md): every service it names
+// The optional monitoring opt-in of a Swarm environment (`environments.<env>/<stack>.monitoring`, contexts/project/monitoring.md): every service it names
 // (metrics, exporters, traces, profiles) is a service of the rendered model, a scraped service is named once, probes are at most 10 http(s) URLs,
 // and a docker-compose environment declares none (the shared monitoring stack runs beside a Swarm stack). The schema holds the field shapes; the
 // stack render (stack/monitoring.mts `monitoringOf`) refuses the same problems at deploy time, with the sealed members it can see.

@@ -3,10 +3,11 @@ import path from 'node:path';
 import { parseYaml } from '../../engine/yaml.mjs';
 import { words } from './dockerfile.mjs';
 import { asList } from './list.mjs';
+import { declaredUnits, resolveUnit } from './stack-units.mjs';
 
 /**
  * The services of a repository's own stack definition, read from `.starcistacks/application-stacks.yaml` and the compose
- * files of one environment (`environments.<env>.composeFiles`, `include:` followed). The R47 `test-world-files` machine check
+ * files of one unit (`environments.<env>/<stack>.composeFiles`, `include:` followed). The R47 `test-world-files` machine check
  * reads the stack through it: it refuses a fake of a service the stack declares, and a `fakedBy` of a stateful one. Nothing
  * here names a product: the stack declares its services, this reads them.
  *
@@ -17,6 +18,7 @@ import { asList } from './list.mjs';
  */
 export const STACKS_DIRECTORY = '.starcistacks';
 const STACKS_FILE = 'application-stacks.yaml';
+/** The environment a test world runs by default: the dev level, resolved to its one stack (scripts/lib/stack-units.mts resolveUnit). */
 export const DEFAULT_ENVIRONMENT = 'dev';
 
 /** Test-only value the `*_FILE` secret variables of a compose service become (the file variable is replaced by the plain variable of the same name). Never a real secret: the test stack listens on loopback only. */
@@ -176,7 +178,8 @@ const composeServices = (file: string, seen: Set<string> = new Set()): ComposeSe
 };
 
 /**
- * The stack of `environment`, or null when the repository declares none. `{ environment, directory, services, proxy }`:
+ * The stack of `environment` (a unit id `<env>/<stack>`, or a bare environment that resolves to its one stack), or null when the repository
+ * declares none or the name resolves to no unit. `{ environment, directory, services, proxy }`:
  * `services` are the services the environment declares (`name`, `image`, `repository`, `tag`, `role`, `kind`, `aliases`,
  * `probe`, `command`, `environment`, `ports`, `mounts`, `persistent`, `runs`), `proxy` the toxiproxy service or null.
  */
@@ -184,9 +187,11 @@ export function readStack({ root, environment = DEFAULT_ENVIRONMENT }: { root: s
   const stacksFile = path.join(root, STACKS_DIRECTORY, STACKS_FILE);
   if (!fs.existsSync(stacksFile)) return null;
   const declaration = readYaml(stacksFile);
-  const env = declaration.environments?.[environment];
+  let unit: string;
+  try { unit = resolveUnit(declaredUnits(declaration), environment); } catch { return null; }
+  const env = declaration.environments?.[unit];
   if (!env) return null;
-  const directory = path.join(root, STACKS_DIRECTORY, environment);
+  const directory = path.join(root, STACKS_DIRECTORY, unit);
   const components = declaration.components ?? {};
   const declared = new Map<string, { definition: YamlDocument; directory: string }>();
   for (const composeFile of asList<string>(env.composeFiles)) {
@@ -220,7 +225,7 @@ export function readStack({ root, environment = DEFAULT_ENVIRONMENT }: { root: s
     });
   }
   const proxy = services.find(service => service.kind === 'proxy') ?? null;
-  return { environment, directory, services, proxy };
+  return { environment: unit, directory, services, proxy };
 }
 
 /** The names a fake of `service` could hide behind: its own name, its image repository and the aliases of a well-known image. */

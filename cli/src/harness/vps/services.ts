@@ -366,7 +366,7 @@ export const serviceUpPlan = (service: SharedService, target: ServiceTarget, ren
             `memory budget: ${budget.rows.map((row) => `${row.component} ${String(row.memoryMb)}M`).join(", ")}; total limits ${String(budget.memoryMb)} MB (reservations ${String(budget.reserveMb)} MB); it holds about ${String(budget.needs.memoryMb)} MB once it serves and takes ${String(budget.needs.diskMb)} MB of disk`,
             ...(model === null ? [] : [`the model is ${model.variant.name}, ${model.variant.quantization}, ${String(model.variant.dimensions)} dimensions, manifest sha256 ${model.variant.digest}; the model service refuses to serve any other`]),
             ...(model?.reindex == null ? [] : [`FINDING (reindex acknowledged): ${model.variant.name} is not the catalog default; ${model.reindex}`]),
-            `apps call ${service.app.url} on the network ${service.network} with \`Authorization: Bearer <${service.app.key}>\`; an environment opts in with \`environments.<env>.services.${service.name}\` and gets its copy of the key with \`starci vps service grant ${name === "local" ? "--local" : name} --service ${service.name} --app <path> --env <env> --execute\``,
+            `apps call ${service.app.url} on the network ${service.network} with \`Authorization: Bearer <${service.app.key}>\`; an environment opts in with \`environments.<env>/<stack>.services.${service.name}\` and gets its copy of the key with \`starci vps service grant ${name === "local" ? "--local" : name} --service ${service.name} --app <path> --env <env> --execute\``,
         ],
     }
 }

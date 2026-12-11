@@ -7,6 +7,7 @@ import { parseYaml } from '../../../engine/yaml.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { found, readText } from './read.mjs';
 import type { Parsed, Repo, Ts } from './rule-types.mjs';
+import { isUnitId } from '../../lib/stack-units.mjs';
 
 export const FE_PUBLIC_BUILD_ARG_MISSING = 'FE_PUBLIC_BUILD_ARG_MISSING';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -125,7 +126,7 @@ function appFindings(context: Parsed, app: Parsed, environments: Parsed, ts: Ts)
   if (!files.includes(file)) return [];
   const defaults = dockerDefaults(readText(repoRoot, file) ?? '');
   const required = requiredNames(repoRoot, files, app, ts).filter(name => !defaults.has(name));
-  const missing = Object.entries(environments).flatMap(([environment, entry]) => {
+  const missing = Object.entries(environments).filter(([environment]) => isUnitId(environment)).flatMap(([environment, entry]) => {
     const names = missingForEnvironment(entry, app, required);
     return names.length ? [{ environment, names }] : [];
   });

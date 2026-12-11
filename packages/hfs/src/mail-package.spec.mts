@@ -82,7 +82,7 @@ test('the email tokens are kept as digests in a table of the baseline migration,
   assert.match(sql, /create table public\.identity_email_tokens \([^;]*token_hash varchar\(64\) not null/u);
   const service = fs.readFileSync(path.join(AUTH, 'src', 'modules', 'domain', 'identity', 'identity-email.service.ts'), 'utf8');
   assert.match(service, /tokenHash: digestOf\(token\)/);
-  for (const keys of ['dev', 'production']) {
+  for (const keys of ['dev/app', 'prod/app']) {
     const text = fs.readFileSync(path.join(APP, '.starcistacks', keys, 'runtime', 'env', 'KEYS.md'), 'utf8');
     for (const key of ['MAIL_HOST', 'MAIL_PORT', 'MAIL_SECURITY', 'MAIL_FROM', 'MAIL_FROM_NAME']) assert.ok(text.includes(key), `${keys} ${key}`);
   }

@@ -1,6 +1,6 @@
-// stacks-deploy.mts - R294: `environments.<env>.deploy` in .starcistacks/application-stacks.yaml is coherent.
+// stacks-deploy.mts - R294: `environments.<env>/<stack>.deploy` in .starcistacks/application-stacks.yaml is coherent.
 // The block is judged by the same `normalizeDeploy` the `starci app stack` verbs use (scripts/hfs/stack-deploy-config.mts), against a
-// probe of the real tree: the files below .starcistacks/<env>/, the services of the first composeFiles entry and the sealed members.
+// probe of the real tree: the files below .starcistacks/<env>/<stack>/, the services of the first composeFiles entry and the sealed members.
 // One finding per problem; an environment without a deploy block is not a finding.
 import fs from 'node:fs';
 import { isSealedName, memberOfName } from '../../lib/sealed-member.mjs';
@@ -11,9 +11,11 @@ import { normalizeDeploy, pendingOf, SEALED_MEMBER_PENDING } from '../stack-depl
 import { imageChartsBlock, imageJobsBlock, imagesRegistryBlock, normalizeImageCharts, normalizeImageJobs, normalizeImagesRegistry, type ImagesRegistry } from '../stack-images-registry.mjs';
 import { found, readJson } from './read.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
+import { UNIT_ID } from '../../lib/stack-units.mjs';
 
 const DECLARATION = `${STACK_ROOT}/application-stacks.yaml`;
-const ENV_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+/** An environments key judged here: a unit id `<env>/<stack>` (a key that is no unit id is the one-level layout, refused by the shape rule). */
+const ENV_NAME = UNIT_ID;
 const mapping = (value: Parsed) => (plain(value) ? value : {});
 
 /** Service names of the first composeFiles entry; an unreadable stack source means unknown services (empty set). */

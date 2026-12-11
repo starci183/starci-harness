@@ -179,18 +179,18 @@ takes a config.yaml machine as a managed server.
 
 ### What an app needs
 
-An app environment declares the host services it needs in its `.starcistacks/application-stacks.yaml`, beside its shared-service opt-in:
+An app unit declares the host services it needs in its `.starcistacks/application-stacks.yaml`, beside its shared-service opt-in:
 
 ```yaml
 environments:
-  production:
+  prod/app:
     hostServices:
       # machine: sv-hk-1          # default: the server its deploy.remote.serverRecipient belongs to (ops/vps/recipients.yaml), else local
       needs:
         starci.embed: [local, sv-hk-1]   # the owner's PC first, the VPS as fallback; [] is the landing machine alone
 ```
 
-`starci app check --env prod` (every environment that declares it) and `starci app stack deploy` (its environment) judge it against this
+`starci app check --env prod` (every unit that declares it) and `starci app stack deploy` (its unit) judge it against this
 host's config.yaml: `HOST_SERVICE_MISSING` when no machine of a need's list hosts the service (an approved deploy refusal), `HOST_ROLE_MISSING`
 when the server it lands on lacks `app-host`, `HOST_MACHINE_UNKNOWN` when config.yaml does not know it. A host with no config.yaml (a CI
 runner) says the judgement was skipped: the machines are the owner host's, never the repository's. The schema is

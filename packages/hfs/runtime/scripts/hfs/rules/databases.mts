@@ -17,6 +17,7 @@
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { isPlainObject } from '../../../engine/plain-object.mjs';
 import { DATABASES_MIGRATIONS, DATABASES_PENDING, databaseKeyList, type DatabaseScope } from '../databases.mjs';
+import { UNIT_PATH_SOURCE } from '../../lib/stack-units.mjs';
 import { found, readJson, readText } from './read.mjs';
 import type { Finding, Parsed, Repo } from './rule-types.mjs';
 
@@ -29,7 +30,8 @@ export const DB_LEGACY_PRIMARY = 'DB_LEGACY_PRIMARY';
 
 const RULE = 'contexts/code/be/persistence.md BE-PERSISTENCE-27';
 const STACKS = '.starcistacks/application-stacks.yaml';
-const ROSTER = /^\.starcistacks\/([^/]+)\/runtime\/env\/KEYS\.md$/u;
+/** The KEYS.md roster of a unit, `.starcistacks/<env>/<stack>/runtime/env/KEYS.md`, capturing the unit id. */
+const ROSTER = new RegExp(String.raw`^${UNIT_PATH_SOURCE}runtime/env/KEYS\.md$`, 'u');
 const ROSTER_KEY = /`([A-Za-z_]\w*)`/gu;
 const LEGACY = /\bPRIMARY_DB_[A-Z_]+/u;
 /** A line of an env file the deploy reads (`KEY=value`), as stack/render.mts reads it. */
@@ -121,7 +123,7 @@ function charts(repoRoot: string, files: readonly string[]): Array<{ chart: stri
 const helmValues = (chartValues: Parsed, layers: readonly Parsed[]): Parsed => layers.reduce((merged, layer) => helmMerge(merged, layer), isPlainObject(chartValues) ? chartValues : {});
 
 /**
- * The keys of every service of environment `env` that a yaml under .starcistacks/<env>/infra/ declares, by service name: a compose or swarm service's
+ * The keys of every service of environment `env` that a yaml under .starcistacks/<env>/<stack>/infra/ declares, by service name: a compose or swarm service's
  * `environment`, and a helm value file's `services` merged over its chart's defaults (helmServiceKeys). A k3s environment (`deploy.kind: k3s`) reads its
  * declared chart and `deploy.k3s.values` as the deploy does. Known gap: a helm value file of an environment that declares no k3s deploy names no chart,
  * so it is merged over the one tracked chart whose values.yaml names one of its services, and over none when no chart or several do.
@@ -162,7 +164,7 @@ function sealedKeys(repoRoot: string, files: readonly string[], env: string, mem
 }
 
 /**
- * The keys the Swarm deploy of environment `env` (`environments.<env>.deploy`, R294, what `starci app stack render` writes into the override) hands each
+ * The keys the Swarm deploy of environment `env` (`environments.<env>/<stack>.deploy`, R294, what `starci app stack render` writes into the override) hands each
  * service, by service and by the app its image is built from: `deploy.environment.<service>` values, setting names and the keys of its env files, and the
  * keys of each `deploy.secrets.grants` source (a source without `keys` grants its whole sealed member).
  */

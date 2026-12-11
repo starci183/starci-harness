@@ -12,7 +12,7 @@ import { releaseBackupIssues, scheduleIssues, stacksReleaseFindings } from '../r
 import type { Parsed } from '../runtime/scripts/hfs/rules/rule-types.mjs';
 
 const DECLARATION = '.starcistacks/application-stacks.yaml';
-const STACK = '.starcistacks/production/infra/swarm/stack.yaml';
+const STACK = '.starcistacks/prod/app/infra/swarm/stack.yaml';
 const COMMAND = 'node be/dist/apps/cli/main.js report';
 const CRON = '0 3 * * *';
 const PINNED = 'app/api@sha256:' + 'a'.repeat(64);
@@ -59,10 +59,10 @@ function withFixture(run: (value: Fixture) => void) {
       unused: { role: 'stateful' },
     },
     backing: { db: { provider: 'postgres', component: 'db' } },
-    environments: { production: spec },
+    stacks: { app: { summary: 'the app' } }, environments: { 'prod/app': spec },
   };
   const model = { services: { api: { image: PINNED }, automation: { volumes: ['automation-data:/data'] } }, volumes: { 'automation-data': {} } };
-  const value = { repoRoot, files: [], repo: { profile: 'app' }, doc, spec, model, environment: 'production' };
+  const value = { repoRoot, files: [], repo: { profile: 'app' }, doc, spec, model, environment: 'prod/app' };
   try {
     for (const file of [release.imagesLock, release.pointer, release.previous, ...backup.map(entry => entry.restoreProof)])
       writeTracked(value, file, 'Public release or successful isolated restore evidence.');
@@ -187,7 +187,7 @@ test('BACKUP_PROOF_MISSING: absent, untracked and unsafe proof references fail',
   const windowsRestore = path.win32.resolve('C:', os.tmpdir(), 'restore.md').replaceAll(path.win32.sep, '/');
   const references = [undefined, '', 'missing.md', '../restore.md', '/restore.md', windowsRestore,
     'evidence/../restore.md', 'evidence//restore.md', 'evidence/./restore.md',
-    '.starcistacks/production/secrets/proof.enc', '.claude/proof.md', '.env', 'evidence/private.key',
+    '.starcistacks/prod/app/secrets/proof.enc', '.claude/proof.md', '.env', 'evidence/private.key',
     ['evidence', 'restore.md'].join(String.fromCodePoint(92))];
   for (const reference of references) withFixture((value: Fixture) => {
     value.spec.backup[0].restoreProof = reference;
@@ -242,7 +242,7 @@ test('STACKS_MODEL_UNAVAILABLE: missing, malformed, incomplete or unsafe rendere
     const findings = findCode(value, 'STACKS_MODEL_UNAVAILABLE');
     assert.equal(findings.length, 1);
     assert.equal(findings[0]!.level, 'error');
-    assert.ok(findings[0]!.path.startsWith('.starcistacks/production/'));
+    assert.ok(findings[0]!.path.startsWith('.starcistacks/prod/app/'));
   });
 });
 
@@ -250,7 +250,7 @@ test('STACKS_MODEL_UNAVAILABLE: explicit rendered model binds multiple source fi
   withFixture((value: Fixture) => {
     value.spec.composeFiles.push('infra/swarm/override.yaml');
     value.spec.renderedModel = 'infra/swarm/rendered.json';
-    writeTracked(value, '.starcistacks/production/infra/swarm/rendered.json', JSON.stringify(value.model));
+    writeTracked(value, '.starcistacks/prod/app/infra/swarm/rendered.json', JSON.stringify(value.model));
     saveDeclaration(value);
     assert.deepEqual(findCode(value, 'STACKS_MODEL_UNAVAILABLE'), []);
   });

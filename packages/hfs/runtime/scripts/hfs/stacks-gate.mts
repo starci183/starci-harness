@@ -10,6 +10,7 @@ import { envelopeOf } from './secret-document.mjs';
 import { creationRulesOf, expectedRecipients, firstRuleFor, memberProbe, policyAppOf, recipientPolicy, serverRecipientOf } from '../lib/sops-recipients.mjs';
 import { isInside, walkFiles } from '../lib/walk.mjs';
 import { RESERVED_STACK_FOLDERS } from './rules/stacks.mjs';
+import { declaredUnits, ENVIRONMENT_LEVELS, isUnitId, LEGACY_LAYOUT, UNIT_ENTRIES, legacyEnvironmentKeys, legacyLayoutMessage } from '../lib/stack-units.mjs';
 import { composeIncludePaths, swarmInventoryIssues, swarmModelIssues } from '../lib/swarm-stack.mjs';
 import { swarmHardeningIssues } from './rules/stacks-swarm.mjs';
 import { ingressIssues } from './rules/stacks-ingress.mjs';
@@ -101,6 +102,7 @@ function validateSchema(value: Parsed): SchemaIssue[]{
   const checkObject=(node: Parsed,shape: Parsed,at: string): void=>{
     if(shape.minProperties&&Object.keys(node).length<shape.minProperties)errors.push({path:at,message:'object has too few properties'});
     for(const key of shape.required??[])if(!Object.hasOwn(node,key))errors.push({path:at,message:`missing ${key}`});
+    if(shape.propertyNames?.pattern)for(const key of Object.keys(node))if(!new RegExp(shape.propertyNames.pattern,'u').test(key))errors.push({path:`${at}/${key}`,message:'key pattern mismatch'});
     for(const [key,child] of Object.entries(node)){
       if(Object.hasOwn(shape.properties??{},key))check(child,shape.properties[key],`${at}/${key}`);
       else if(shape.additionalProperties===false)errors.push({path:`${at}/${key}`,message:'unknown field'});
@@ -224,16 +226,32 @@ const loadInputs=({manifestFile,deploymentModelFile,errors,add}: {manifestFile: 
   if(!object(input.model))input.model={};
   return input;
 };
+/** A placeholder stack folder: it holds only `.gitkeep` (a stack planned in this environment, nothing declared yet); never a finding. */
+const placeholderDirectory=(dir: string): boolean=>{
+  let entries: fs.Dirent[]=[];try{entries=fs.readdirSync(dir,{withFileTypes:true});}catch{return false;}
+  return entries.length>0&&entries.every(entry=>entry.isFile()&&!entry.isSymbolicLink()&&entry.name==='.gitkeep');
+};
+// The tree is two levels (stack-units.mts): .starcistacks/<env>/<stack>/ with <env> one of dev, staging, prod. Any other folder that is no reserved one is the
+// one-level layout of before and is refused naming the migration verb; a stack folder no unit declares is undeclared unless it is a placeholder.
 const checkStackEntry=(entry: fs.Dirent,environmentNames: Set<string>,add: Add,{stacksRoot}: {stacksRoot: string}): void=>{
   if(!entry.isDirectory()||entry.isSymbolicLink())return;
   if(entry.name==='tmp'){add('STACKS_SCRATCH_IN_CANONICAL',`${STACKS_DIR}/tmp`,'scratch belongs in the OS temp directory, not a tracked .starcistacks/tmp');return;}
   if(entry.name==='k8s')return;
   if(RESERVED_STACK_FOLDERS.has(entry.name))return; // the check cache, the service image folders and the shared seed level (rules/stacks.mts): reserved, never an environment
-  if(custodyDirectory(path.join(stacksRoot,entry.name)))return;
-  if(!environmentNames.has(entry.name))add('STACKS_UNDECLARED_ENVIRONMENT',`${STACKS_DIR}/${entry.name}`,`${entry.name} is not an environment the declaration admits; either the declaration admits it or it is not an environment`);
+  const levelDir=path.join(stacksRoot,entry.name);
+  if(!(ENVIRONMENT_LEVELS as readonly string[]).includes(entry.name)){add(LEGACY_LAYOUT,`${STACKS_DIR}/${entry.name}`,legacyLayoutMessage(`${STACKS_DIR}/${entry.name}/`));return;}
+  let stacks: fs.Dirent[]=[];try{stacks=fs.readdirSync(levelDir,{withFileTypes:true});}catch{}
+  for(const stack of stacks){
+    const at=`${STACKS_DIR}/${entry.name}/${stack.name}`;
+    if(UNIT_ENTRIES.has(stack.name)){add(LEGACY_LAYOUT,at,legacyLayoutMessage(at));continue;}
+    if(!stack.isDirectory()||stack.isSymbolicLink()){add('STACKS_UNDECLARED_ENVIRONMENT',at,`${at} is no stack folder; .starcistacks/${entry.name}/ holds stack folders only`);continue;}
+    const unit=`${entry.name}/${stack.name}`,full=path.join(levelDir,stack.name);
+    if(environmentNames.has(unit)||placeholderDirectory(full)||custodyDirectory(full))continue;
+    add('STACKS_UNDECLARED_ENVIRONMENT',at,`${unit} is not a unit the declaration admits (environments.${unit}); declare it, keep only a .gitkeep there while it is planned, or remove the folder`);
+  }
 };
 const checkDeclaredEnvironmentDirs=(stacksRoot: string,environmentNames: Set<string>,add: Add): void=>{
-  for(const name of environmentNames)if(!directory(path.join(stacksRoot,name)))add('environment-directory-missing',`${STACKS_DIR}/${name}`,`declared environment ${name} has no directory`);
+  for(const name of environmentNames)if(isUnitId(name)&&!directory(path.join(stacksRoot,name)))add('environment-directory-missing',`${STACKS_DIR}/${name}`,`declared unit ${name} has no directory`);
 };
 const checkStacksTree=({stacksRoot,manifest,environmentNames,add}: {stacksRoot: string; manifest: Parsed; environmentNames: Set<string>; add: Add}): void=>{
   if(!directory(stacksRoot))return;
@@ -392,6 +410,9 @@ const componentIdsOf=(manifest: Parsed,add: Add): Set<string>=>{
 const environmentMapOf=(manifest: Parsed,add: Add): {environments: Record<string,Parsed>; environmentNames: Set<string>}=>{
   const environments=object(manifest.environments)?manifest.environments:{},environmentNames=new Set(Object.keys(environments));
   if(!environmentNames.size)add('environments-empty','environments','declare at least one supported environment');
+  for(const key of legacyEnvironmentKeys(manifest))add(LEGACY_LAYOUT,`environments.${key}`,legacyLayoutMessage(`environments.${key}`));
+  const stacks=object(manifest.stacks)?manifest.stacks:{};
+  for(const unit of declaredUnits(manifest)){const stack=unit.split('/')[1] as string;if(!Object.hasOwn(stacks,stack))add('STACKS_UNDECLARED_STACK',`environments.${unit}`,`${unit} runs the stack ${stack}, which stacks: does not declare; declare stacks.${stack} (what it runs)`);}
   return {environments,environmentNames};
 };
 const checkKubernetesDeclaration=(manifest: Parsed,add: Add): void=>{

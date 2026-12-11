@@ -45,9 +45,9 @@ function app(t: { after: (fn: () => void) => void }, { block = BLOCK, migrations
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-live-checks-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] } }, databases: { core: { schema: 'public', apps: ['api'] } } }));
-  fs.mkdirSync(path.join(root, '.starcistacks', 'dev', 'infra', 'compose'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'infra', 'compose', 'compose.yaml'), 'services:\n  db:\n    image: postgres\n');
-  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nenvironments:\n  dev:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:${block}\n`);
+  fs.mkdirSync(path.join(root, '.starcistacks', 'dev', 'app', 'infra', 'compose'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'app', 'infra', 'compose', 'compose.yaml'), 'services:\n  db:\n    image: postgres\n');
+  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:${block}\n`);
   fs.mkdirSync(path.join(root, 'db', 'migrations', 'core'), { recursive: true });
   for (const name of migrations) fs.writeFileSync(path.join(root, 'db', 'migrations', 'core', name), 'select 1;\n');
   return { root, state: path.join(root, '.state') };
@@ -79,7 +79,7 @@ test('migration files the dev database has not applied are an error naming the f
   assert.equal(pending[0]?.level, 'error');
   assert.match(pending[0]?.message ?? '', /20261112002400_chat-message-agent-message\.sql/);
   assert.doesNotMatch(pending[0]?.message ?? '', /20261110000000_init\.sql/);
-  assert.match(pending[0]?.message ?? '', /starci app stack up --env dev --execute/);
+  assert.match(pending[0]?.message ?? '', /starci app stack up --env dev\/app --execute/);
   assert.equal(pending[0]?.path, 'db/migrations/core/20261112002400_chat-message-agent-message.sql');
 });
 
@@ -115,7 +115,7 @@ const sweep = (at: string, message = 'new row for relation "job_outbox" violates
 
 function writeLog(root: string, state: string, text: string): void {
   const { ctx } = context(root, state);
-  const local = loadLocalConfig({ repoRoot: root, env: 'dev' });
+  const local = loadLocalConfig({ repoRoot: root, env: 'dev/app' });
   const file = logFile(stateOf(ctx, local), 'api');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, text);
@@ -140,7 +140,7 @@ test('a queue and job that dead-lettered more than once in 24 hours is an error 
   assert.match(repeats[0]?.message ?? '', /queue parked_jobs_sweep, job parked-jobs\.sweep dead-lettered 3 times in the last 24 hours/);
   assert.match(repeats[0]?.message ?? '', /job_outbox_dedupe_key_check/);
   assert.doesNotMatch(repeats[0]?.message ?? '', /an earlier message|once only|older than the window/);
-  assert.equal(repeats[0]?.path, 'state/stack/demo-dev/dev/logs/api.log');
+  assert.equal(repeats[0]?.path, 'state/stack/demo-dev-app/dev/app/logs/api.log');
 });
 
 test('the event bus dead letter is read by consumer and event, and a single dead letter is clean', () => {

@@ -1,12 +1,12 @@
 // secret-custody-only.mts - R277: the only custody a tracked secret may take is a sops envelope at
-// `.starcistacks/<env>/secrets/**.enc`. Everything else is refused:
+// `.starcistacks/<env>/<stack>/secrets/**.enc`. Everything else is refused:
 //   - a tracked plaintext secret file by being (`secrets.env`, a non-dot `*.env` with secret keys, a member of
 //     a `secrets/` directory, deploy-side dotenv) - HFS_SECRET_PLAINTEXT_FILE;
 //   - an `.enc` outside the sealed home is HFS_SECRET_CUSTODY (R220), never a second code here.
 // One more custody: a business package may commit its provider keys as `packages/<pkg>/secrets/<name>.sops.yaml`, but only as a valid sops
 // document: every leaf `ENC[...]`, a `sops` block with age recipients, and those recipients equal to the ones the package's own `.sops.yaml` names for
 // that path (HFS_PACKAGE_SECRET_NOT_SEALED, HFS_PACKAGE_SECRET_RECIPIENT). Plaintext, `.env` and `*.secrets.env` stay refused.
-// Dotfile `.env*`, `.secrets/` and `.starcistacks/<env>/secrets/` plaintext are already refused by R06's
+// Dotfile `.env*`, `.secrets/` and `.starcistacks/<env>/<stack>/secrets/` plaintext are already refused by R06's
 // FORBIDDEN_FILES; this rule refuses the names R06's path list does not name. A finding never carries a value.
 import path from 'node:path';
 import { parseYaml } from '../../../engine/yaml.mjs';
@@ -14,6 +14,7 @@ import { secretHits, secretNameLike } from '../../lib/secret-patterns.mjs';
 import { isSopsEnvelope } from '../../lib/sops-envelope.mjs';
 import { found, readText } from './read.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
+import { UNIT_PATH_SOURCE } from '../../lib/stack-units.mjs';
 
 const PLAINTEXT_FILE = 'HFS_SECRET_PLAINTEXT_FILE';
 const PACKAGE_NOT_SEALED = 'HFS_PACKAGE_SECRET_NOT_SEALED';
@@ -24,12 +25,12 @@ const SECRET_ENV = /(?:^|\/)\.?secrets?\.env$/i;
 // A non-dot `<name>.env` or `<name>.env.<profile>` tracked file (deploy/prod.env, config.env.local); the
 // documented example/template suffixes are shareable forms, not custody.
 const ENV_FILE = /(?:^|\/)[^/.][^/]*\.env(?:\.(?!example|sample|template)[^/]*)?$/i;
-// A plaintext secret store: `secrets/<name>.yaml` and friends - except under `.starcistacks/<env>/secrets/`,
+// A plaintext secret store: `secrets/<name>.yaml` and friends - except under `.starcistacks/<env>/<stack>/secrets/`,
 // which R06 already judges, and the sealed `.enc` members, which are custody.
 const SECRETS_DIR = /(?:^|\/)secrets\/[^/]+\.(?:ya?ml|env|json|conf|cfg|ini|toml|txt|properties)$/i;
 // `packages/<pkg>/secrets/<name>.sops.yaml` (or .yml): the one sealed package-secret file shape.
 const PACKAGE_SEALED = /^packages\/([^/]+)\/secrets\/[^/]+\.sops\.ya?ml$/i;
-const SEALED_DIR = /^\.starcistacks\/[^/]+\/secrets\//;
+const SEALED_DIR = new RegExp(`^${UNIT_PATH_SOURCE}secrets/`, 'u');
 
 const KEY_LINE = /^\s*(?:export\s+)?([A-Za-z_$][\w$]*)\s*=/;
 const hasSecretKeys = (file: string, text: string) =>
@@ -105,19 +106,19 @@ export function secretCustodyOnlyFindings({ repoRoot, files, inScope }: { repoRo
     }
     if (SECRET_ENV.test(posix)) {
       findings.push(found(PLAINTEXT_FILE, file,
-        `${file} is a tracked plaintext secrets dotenv; seal secrets with starci app secret set --env <env> into .starcistacks/<env>/secrets/<slug>.enc - never commit the plaintext`));
+        `${file} is a tracked plaintext secrets dotenv; seal secrets with starci app secret set --env <env> into .starcistacks/<env>/<stack>/secrets/<slug>.enc - never commit the plaintext`));
       continue;
     }
     if (SECRETS_DIR.test(posix)) {
       findings.push(found(PLAINTEXT_FILE, file,
-        `${file} is a tracked plaintext file inside a secrets/ directory; seal secrets with sops into .starcistacks/<env>/secrets/<slug>.enc - never commit the plaintext`));
+        `${file} is a tracked plaintext file inside a secrets/ directory; seal secrets with sops into .starcistacks/<env>/<stack>/secrets/<slug>.enc - never commit the plaintext`));
       continue;
     }
     if (!ENV_FILE.test(posix)) continue;
     const text = readText(repoRoot, file);
     if (text === null || !hasSecretKeys(file, text)) continue;
     findings.push(found(PLAINTEXT_FILE, file,
-      `${file} is a tracked dotenv file holding secret keys; seal secrets with sops into .starcistacks/<env>/secrets/<slug>.enc - never commit the plaintext`));
+      `${file} is a tracked dotenv file holding secret keys; seal secrets with sops into .starcistacks/<env>/<stack>/secrets/<slug>.enc - never commit the plaintext`));
   }
   return findings;
 }

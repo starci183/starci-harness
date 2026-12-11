@@ -7,6 +7,7 @@ import { inventoryDir, loadVpsPolicy, locateFleetOps, parseServer } from "../../
 import { deployUser, grantPlan, revokePlan } from "../../harness/vps/plan.js"
 import { ownerStore, requireKey, SERVER_KEYS } from "../../harness/vps/sealed.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
+import { isUnitId } from "../../shared/stack-units.js"
 import { headline } from "../../shared/exec.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
@@ -132,17 +133,17 @@ const appOf = (path: string): { readonly root: string; readonly project: string 
 
 const APP_AND_ENV = {
     app: { kind: "string", summary: "the app's root folder (its name is the project the server's file must allow)", required: true },
-    env: { kind: "string", summary: "the app's stack environment the access is for (its .starcistacks/<env>)", required: true },
+    env: { kind: "string", summary: "the app's unit the access is for, <env>/<stack> (its .starcistacks/<env>/<stack>)", required: true },
 } as const
 
 /**
  * `starci vps grant <id> --app <path> --env <env> [--execute]`: a deploy user of that project and environment on the server, with a
- * key made here, sealed into the app's `.starcistacks/<env>/secrets/vps.enc.yaml` through `starci app secret set` (PROJECT-STACKS-5:
+ * key made here, sealed into the app's `.starcistacks/<env>/<stack>/secrets/vps.enc.yaml` through `starci app secret set` (PROJECT-STACKS-5:
  * VPS_HOST, VPS_USER, privateKey, knownHosts). A second grant replaces the key.
  */
 export const vpsGrantVerb = defineVerb({
     path: ["vps", "grant"],
-    summary: "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/secrets/vps.enc.yaml through `app secret set` (PROJECT-STACKS-5); a grant again rotates the key; a dry run until --execute",
+    summary: "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (PROJECT-STACKS-5); a grant again rotates the key; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-grant@1",
@@ -150,7 +151,7 @@ export const vpsGrantVerb = defineVerb({
     run: async (context, flags): Promise<VerbResult<VpsData>> => {
         const scope = scopeOf(flags.id)
         const app = appOf(flags.app)
-        if (!/^[a-z][a-z0-9-]*$/.test(flags.env)) throw new UsageError(`--env ${flags.env} is no environment name`)
+        if (!isUnitId(flags.env)) throw new UsageError(`--env ${flags.env} is no unit: name one as <env>/<stack> (dev, staging or prod, then the stack)`)
         const plan = grantPlan(scope.policy, scope.server, app.project, flags.env)
         if (!flags.execute) return planResult(plan, undefined)
         const store = await ownerStore()
@@ -182,6 +183,7 @@ export const vpsRevokeVerb = defineVerb({
     run: async (context, flags): Promise<VerbResult<VpsData>> => {
         const scope = scopeOf(flags.id)
         const project = basename(resolve(flags.app)).toLowerCase()
+        if (!isUnitId(flags.env)) throw new UsageError(`--env ${flags.env} is no unit: name one as <env>/<stack> (dev, staging or prod, then the stack)`)
         const plan = revokePlan(scope.policy, scope.server, project, flags.env)
         if (!flags.execute) return planResult(plan, undefined)
         return planResult(plan, await runPlan(scope.policy, scope.server, await ownerStore(), plan, {}, context.progress))

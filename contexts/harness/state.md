@@ -13,7 +13,7 @@
   `STARCI_LOCAL_ROOT` replaces the whole state base and `STARCI_PROJECTS_ROOT` only `projects/`; under `npx`, whose
   package folder is a cache, `STARCI_LOCAL_ROOT` is what keeps the ledgers.
 - **App stack state** (`@starci/hfs`: a dev environment's processes, logs, receipts and bind-mounted data under
-  `stack/<project>/<env>/`, its `machine.sqlite` and blob store) lives under the same kind of base, owned by `starciLocalRoot`
+  `stack/<project>/<env>/<stack>/`, its `machine.sqlite` and blob store) lives under the same kind of base, owned by `starciLocalRoot`
   in `packages/hfs/runtime/engine/runtime-root.mts`: `STARCI_LOCAL_ROOT`, else a checkout's `.runtime/`, else, for a copy an
   install placed below a `node_modules` folder, the per-user base `installedStateBase`
   (`$XDG_STATE_HOME`, else `~/.local/state`, then `starci-harness/state`, on Windows too). Never inside a package, so

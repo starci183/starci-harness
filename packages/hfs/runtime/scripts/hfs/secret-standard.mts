@@ -17,6 +17,8 @@ import type { SecretSops } from "./secret-sops.mjs";
 import { serviceMemberPath, serviceCredentialNames } from "./ci-declaration.mjs";
 import { repositoryName, identityQueryEnvironment } from "./repo-identity.mjs";
 import { list } from "../lib/list.mjs";
+import { declaredUnits, levelOf } from "../lib/stack-units.mjs";
+import { unitFolders } from "../lib/unit-folders.mjs";
 
 /** One entry of an environment's `secrets:` in application-stacks.yaml. */
 export interface SecretsEntry {
@@ -161,10 +163,7 @@ export function auditSecrets(repoRoot: string, environment: string | null = null
   const root = path.join(repoRoot, ".starcistacks");
   const environments = environment
     ? [environment]
-    : (fs.existsSync(root) ? fs.readdirSync(root, { withFileTypes: true }) : [])
-        .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(root, entry.name, "secrets")))
-        .map((entry) => entry.name)
-        .sort();
+    : unitFolders(root).filter((unit) => fs.existsSync(path.join(root, unit, "secrets")));
   const findings: AuditFinding[] = [];
   const repository = repositoryName(repoRoot, { env: identityQueryEnvironment(process.env, serviceCredentialNames(stacks)) });
   for (const reference of declaredServiceReferences(stacks, repository).filter((item) => !environment || item.environment === environment)) {
@@ -224,7 +223,7 @@ function childLine(lines: string[], block: Block, key: string): number {
   if (first === undefined) return -1;
   const indent = indentOf(first);
   for (let at = block.from; at < block.to; at += 1)
-    if (meaningful(lines[at] as string) && indentOf(lines[at] as string) === indent && (lines[at] as string).trimStart().startsWith(`${key}:`)) return at;
+    if (meaningful(lines[at] as string) && indentOf(lines[at] as string) === indent && [`${key}:`, `"${key}":`, `'${key}':`].some((head) => (lines[at] as string).trimStart().startsWith(head))) return at;
   return -1;
 }
 
@@ -251,7 +250,7 @@ export interface ToolingOutcome { bound: string[]; remedy: string }
 
 /**
  * A tooling member (sonar.enc.yaml: the analysis token a CI job reads) is a credential of a service, not a secret the app reads at runtime, so it never
- * becomes an `environments.<env>.secrets` entry (CI custody refuses a runtime-granted CI secret, APP_SECRET_IN_CI). Its binding is the service's
+ * becomes an `environments.<env>/<stack>.secrets` entry (CI custody refuses a runtime-granted CI secret, APP_SECRET_IN_CI). Its binding is the service's
  * `credentials` entry (custody names the sealed file) and the `ci.secrets` entry that reads it. A missing binding of the shape the template renders
  * (`credentials: []`) is written; any other shape returns the exact binding to add by hand.
  */
@@ -298,7 +297,7 @@ function bindTooling(file: string, text: string, document: StacksDocument, repos
 export interface ToolingMember { environment: string; member: string; service: string; outcome: ToolingOutcome; runtimeEntries: string[] }
 
 /**
- * The tooling members of the app (a sealed `.starcistacks/<env>/secrets/<member>.enc.yaml` that a service of application-stacks.yaml owns): each is bound
+ * The tooling members of the app (a sealed `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml` that a service of application-stacks.yaml owns): each is bound
  * to its service when `write` and the binding is missing in the shape the template renders. The runtime `secrets:` entries an earlier `secret set` declared for
  * the member are named, not removed: the owner deletes them (CI custody refuses the token while one stands).
  */
@@ -309,7 +308,7 @@ export function bindToolingMembers(repoRoot: string, write: boolean): ToolingMem
   const document: StacksDocument = parseYaml(text) ?? {}; // reason: parsed YAML boundary, read from disk
   const repository = repositoryName(repoRoot, { env: identityQueryEnvironment(process.env, serviceCredentialNames(document)) });
   const found: ToolingMember[] = [];
-  for (const environment of Object.keys(document.environments ?? {})) {
+  for (const environment of declaredUnits(document)) {
     const directory = path.join(repoRoot, ".starcistacks", environment, "secrets");
     if (!fs.existsSync(directory)) continue;
     for (const name of fs.readdirSync(directory).filter((entry) => entry.endsWith(MEMBER_SUFFIX)).sort()) {
@@ -425,7 +424,7 @@ export function recordServerRecipient(repoRoot: string, environment: string, rec
 
 /**
  * The RECIPIENT_DRIFT of an environment's rule against its deploy server: a rule that does not name the recorded
- * `deploy.remote.serverRecipient` together with another recipient (the owner key), or a production swarm deploy with a remote
+ * `deploy.remote.serverRecipient` together with another recipient (the owner key), or a prod swarm deploy with a remote
  * and no server recipient recorded. Null when the rule holds.
  */
 function serverRecipientDrift(repoRoot: string, env: string, spec: EnvironmentSpec | undefined): string | null {
@@ -433,8 +432,8 @@ function serverRecipientDrift(repoRoot: string, env: string, spec: EnvironmentSp
   if (!remote || typeof remote !== "object") return null;
   const server = remote.serverRecipient;
   if (server === undefined)
-    return env === "production" && spec.runtime === "docker-swarm"
-      ? `records no deploy server recipient; production is sealed to the server key and the owner key: starci app secret server-key --env ${env} --execute`
+    return levelOf(env) === "prod" && spec.runtime === "docker-swarm"
+      ? `records no deploy server recipient; a prod unit is sealed to the server key and the owner key: starci app secret server-key --env ${env} --execute`
       : null;
   const rule = recipientsFor(repoRoot, path.join(repoRoot, ".starcistacks", env, "secrets", `member${MEMBER_SUFFIX}`));
   if (!rule.includes(server)) return `its rule names ${keyList(rule) || "no recipient"}, not the deploy server recipient ${server}; run starci app secret server-key --env ${env} --execute`;

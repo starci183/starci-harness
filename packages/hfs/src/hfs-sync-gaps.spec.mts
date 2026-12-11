@@ -83,7 +83,7 @@ test('sync --execute exits non-zero and prints the command when npm cannot resol
 test('the starter carries statics/, the seed levels, and the managed storage image', (t) => {
   const root = starter(t);
   assert.ok(fs.existsSync(at(root, 'statics', '.gitkeep')), 'statics/ is tracked from the first commit');
-  for (const level of ['.starcistacks/seeds', '.starcistacks/dev/seeds', '.starcistacks/production/seeds']) {
+  for (const level of ['.starcistacks/seeds', '.starcistacks/dev/app/seeds', '.starcistacks/prod/app/seeds']) {
     assert.ok(fs.existsSync(at(root, ...level.split('/'), 'seeds.yaml')), `${level}/seeds.yaml`);
     for (const folder of ['sql', 'data', 'files']) assert.ok(fs.readdirSync(at(root, ...level.split('/'), folder)).length > 0, `${level}/${folder} is tracked (a .gitkeep or the demo seed)`);
   }
@@ -101,7 +101,7 @@ test('isAdvisoryRow marks the gallery rows and nothing else', () => {
 });
 
 test('stack up: a failing gallery install is listed and the other setup commands still run; without the collector, and for any other command, it still stops', async (t) => {
-  const local = loadLocalConfig({ repoRoot: starter(t), env: 'dev' });
+  const local = loadLocalConfig({ repoRoot: starter(t), env: 'dev/app' });
   const ran: string[] = [];
   const spawn = ((_command: string, _args: string[], options: { cwd: string }) => {
     ran.push(path.basename(options.cwd));
@@ -119,7 +119,7 @@ test('stack up: a failing gallery install is listed and the other setup commands
 });
 
 test('stack up: a gallery that does not answer is reported by name and listed, while a failing non-gallery readiness row stops up', async (t) => {
-  const local = loadLocalConfig({ repoRoot: starter(t), env: 'dev' });
+  const local = loadLocalConfig({ repoRoot: starter(t), env: 'dev/app' });
   let clock = 0;
   const answers = (down: readonly string[]): StackIo['fetch'] => ((url: string) => {
     const name = local.ready.find((row) => url === row.url.replaceAll(/\$\{port\.([a-z][a-z0-9-]*)\}/gu, (_whole, port: string) => String(local.ports[port])))?.name ?? '';
@@ -137,7 +137,7 @@ test('stack up: a gallery that does not answer is reported by name and listed, w
 });
 
 test('stack up: the readiness window opens when the wait starts, so time up spent before it (a heavy-slot queue, the migrate) never shortens it', async (t) => {
-  const local = loadLocalConfig({ repoRoot: starter(t), env: 'dev' });
+  const local = loadLocalConfig({ repoRoot: starter(t), env: 'dev/app' });
   // A dev sync on a busy host: compose up queued for a heavy slot and the migrate ran past the 180 s timeout before the api was spawned;
   // the api then needed about 40 s to boot and up refused STACK_LOCAL_READY on its first probe though the api was healthy.
   const upStarted = 0;

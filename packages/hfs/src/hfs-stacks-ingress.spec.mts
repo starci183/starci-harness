@@ -7,7 +7,7 @@ import os from 'node:os';
 import { ingressIssues, stacksIngressFindings } from '../runtime/scripts/hfs/rules/stacks-ingress.mjs';
 
 const DECLARATION = '.starcistacks/application-stacks.yaml';
-const STACK_FILE = '.starcistacks/production/infra/swarm/stack.yaml';
+const STACK_FILE = '.starcistacks/prod/app/infra/swarm/stack.yaml';
 const pinned = (image: string) => `${image}@sha256:${'a'.repeat(64)}`;
 
 interface Component { role?: string; image: string }
@@ -29,10 +29,10 @@ function fixture(image = 'traefik:v3.6'): Fixture {
   };
   const doc = {
     components: { edge: { role: 'ingress', image: pinned(image) }, api: { role: 'service', image: pinned('app/api:1.0.0') } },
-    environments: { production: spec },
+    stacks: { app: { summary: 'the app' } }, environments: { 'prod/app': spec },
   };
   const model = { services: { edge: { image: pinned(image) }, api: { image: pinned('app/api:1.0.0') } } };
-  return { doc, spec, model, environment: 'production', repo: {} };
+  return { doc, spec, model, environment: 'prod/app', repo: {} };
 }
 
 /** One finding code carries several detections; a detection is named CODE/part and told apart by its message. */

@@ -20,13 +20,13 @@ async function stack(t: TestContext, argv: string[]) {
 test('a flag of another action is refused with the action named, never ignored', async (t) => {
   for (const argv of [
     ['build-args', '--execute'],
-    ['verify', '--env', 'production', '--execute'],
+    ['verify', '--env', 'prod/app', '--execute'],
     ['render', '--ssh-cmd', 'ssh x'],
-    ['connect', '--env', 'production', '--ssh-cmd', 'ssh x'],
-    ['converge', '--env', 'production', '--release', '0123456789abcdef'],
-    ['backup', '--env', 'production', '--urgent'],
-    ['rollback', '--env', 'production', '--reason', 'why'],
-    ['prepare', '--env', 'production', '--target-binding', '{}'],
+    ['connect', '--env', 'prod/app', '--ssh-cmd', 'ssh x'],
+    ['converge', '--env', 'prod/app', '--release', '0123456789abcdef'],
+    ['backup', '--env', 'prod/app', '--urgent'],
+    ['rollback', '--env', 'prod/app', '--reason', 'why'],
+    ['prepare', '--env', 'prod/app', '--target-binding', '{}'],
   ]) {
     const run = await stack(t, argv);
     assert.equal(run.code, 2, argv.join(' '));
@@ -36,11 +36,11 @@ test('a flag of another action is refused with the action named, never ignored',
 });
 
 test('an unknown flag and a value flag followed by a flag are refused', async (t) => {
-  assert.match((await stack(t, ['deploy', '--env', 'production', '--bogus'])).err, /STACK_USAGE: unknown flag --bogus/);
+  assert.match((await stack(t, ['deploy', '--env', 'prod/app', '--bogus'])).err, /STACK_USAGE: unknown flag --bogus/);
   assert.match((await stack(t, ['deploy', '--env', '--execute'])).err, /STACK_USAGE: --env needs a value/);
 });
 
-test('every action with an effect names its environment; the read-only actions default to production', async (t) => {
+test('every action with an effect names its environment; the read-only actions default to the one prod unit', async (t) => {
   for (const action of ACTIONS.filter((name) => !READ_ONLY.includes(name))) {
     const run = await stack(t, [action]);
     assert.equal(run.code, 2, action);
@@ -49,20 +49,20 @@ test('every action with an effect names its environment; the read-only actions d
   for (const action of READ_ONLY) {
     const run = await stack(t, [action]);
     assert.equal(run.code, 2, action);
-    assert.doesNotMatch(run.err, /STACK_USAGE/, `${action} reads the production environment of the (empty) app`);
+    assert.doesNotMatch(run.err, /STACK_USAGE/, `${action} reads the prod unit of the (empty) app`);
   }
 });
 
 test('--reason and --remote belong to the one-command urgent deploy, never beside --image or --sha', async (t) => {
   for (const argv of [
-    ['deploy', '--env', 'production', '--urgent', '--reason', 'hotfix', '--sha', 'abcdef1'],
-    ['deploy', '--env', 'production', '--urgent', '--remote', 'origin', '--image', 'api=ghcr.io/o/api@sha256:00'],
+    ['deploy', '--env', 'prod/app', '--urgent', '--reason', 'hotfix', '--sha', 'abcdef1'],
+    ['deploy', '--env', 'prod/app', '--urgent', '--remote', 'origin', '--image', 'api=ghcr.io/o/api@sha256:00'],
   ]) {
     const run = await stack(t, argv);
     assert.equal(run.code, 2, argv.join(' '));
     assert.match(run.err, /STACK_USAGE: --reason and --remote belong to the one-command urgent deploy without --image and --sha/, argv.join(' '));
   }
-  assert.match((await stack(t, ['deploy', '--env', 'production', '--reason', 'hotfix'])).err, /--reason and --remote release HEAD in the one-command urgent deploy: add --urgent/);
+  assert.match((await stack(t, ['deploy', '--env', 'prod/app', '--reason', 'hotfix'])).err, /--reason and --remote release HEAD in the one-command urgent deploy: add --urgent/);
 });
 
 test('the flag table covers every action', () => {

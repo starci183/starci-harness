@@ -2,6 +2,7 @@ import { Refusal } from "../../shared/errors.js"
 import type { DesiredFile } from "./drift.js"
 import { forServer } from "./policy.js"
 import type { ManagedServer, VpsPins, VpsPolicy } from "./policy.js"
+import { unitSlug } from "../../shared/stack-units.js"
 import { shellQuote } from "./ssh.js"
 
 /**
@@ -385,7 +386,7 @@ ${writeIfChanged(UI_STACK_FILE, uiStackFile(policy, pins), "600", `docker stack 
 
 /** The deploy user of a project and environment on a server. */
 export const deployUser = (policy: VpsPolicy, project: string, environment: string): string => {
-    const name = `${policy.grant.userPrefix}${project}-${environment}`.toLowerCase().replaceAll(/[^a-z0-9-]/g, "-")
+    const name = `${policy.grant.userPrefix}${project}-${unitSlug(environment)}`.toLowerCase().replaceAll(/[^a-z0-9-]/g, "-")
     if (name.length > 32) throw new Refusal("VPS_GRANT_NAME", `the deploy user ${name} is longer than 32 characters; shorten the project or environment name`)
     return name
 }

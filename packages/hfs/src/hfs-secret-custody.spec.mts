@@ -298,16 +298,16 @@ test(`HFS_SECRET_PLAINTEXT_FILE: every plaintext secret-file form is refused`, (
 
 test(`HFS_SECRET_PLAINTEXT_FILE: sealed custody, examples and config-only env files pass`, (t) => {
   const { root } = app(t);
-  write(root, ".starcistacks/dev/secrets/app.enc", sealedDotenv(["TOKEN"]));
+  write(root, ".starcistacks/dev/app/secrets/app.enc", sealedDotenv(["TOKEN"]));
   write(root, "deploy/prod.env.example", "DB_PASSWORD=replace-me\n");
   write(root, "deploy/prod.env", "PORT=3000\nPASSWORD_MIN_LENGTH=16\n");
-  write(root, ".starcistacks/dev/secrets/app.yaml", "token: x\n");
+  write(root, ".starcistacks/dev/app/secrets/app.yaml", "token: x\n");
   write(root, "docs/readme.md");
   const files = [
-    ".starcistacks/dev/secrets/app.enc",
+    ".starcistacks/dev/app/secrets/app.enc",
     "deploy/prod.env.example",
     "deploy/prod.env",
-    ".starcistacks/dev/secrets/app.yaml",
+    ".starcistacks/dev/app/secrets/app.yaml",
     "docs/readme.md",
   ];
   assert.deepEqual(
@@ -392,8 +392,8 @@ test("HFS_SECRET_OUTSIDE_ENC: an off-home .enc is already HFS_SECRET_CUSTODY, so
 
 test(`sealed custody: nested envelopes are refused and direct members pass`, (t) => {
   const { root } = app(t);
-  const nested = ".starcistacks/dev/secrets/nested/app.enc";
-  const direct = ".starcistacks/dev/secrets/app.enc";
+  const nested = ".starcistacks/dev/app/secrets/nested/app.enc";
+  const direct = ".starcistacks/dev/app/secrets/app.enc";
   for (const file of [nested, direct]) write(root, file, sealedDotenv(["TOKEN"]));
   const input = ctx(root, [nested, direct]);
   const findings = sealedSecretCustodyFindings(input);
@@ -491,7 +491,7 @@ test("SOPS_AGE_KEY of .claude/secret.env reaches the sops child env only, and wi
   fs.mkdirSync(path.dirname(keys), { recursive: true });
   fs.writeFileSync(keys, `${OTHER_KEY}\n`, { mode: 0o600 });
   const calls: Call[] = [];
-  const result = await run(["get", "--env", "dev", "app", "TOKEN", "--to-file"], {
+  const result = await run(["get", "--env", "dev/app", "app", "TOKEN", "--to-file"], {
     cwd: root,
     env,
     tools: selectedTools(calls),
@@ -511,7 +511,7 @@ test("an explicit environment SOPS_AGE_KEY is not displaced by secret.env", asyn
   write(dir, "app.enc", sealedDotenv(["TOKEN"]));
   env.SOPS_AGE_KEY = OTHER_KEY;
   const calls: Call[] = [];
-  const result = await run(["get", "--env", "dev", "app", "TOKEN", "--to-file"], {
+  const result = await run(["get", "--env", "dev/app", "app", "TOKEN", "--to-file"], {
     cwd: root,
     env,
     tools: selectedTools(calls),
@@ -532,7 +532,7 @@ test("the CLI loads .claude/secret.env itself before considering legacy keys.txt
   const calls: Call[] = [];
   const tools = selectedTools(calls);
   delete tools.secretEnv;
-  const result = await run(["get", "--env", "dev", "app", "TOKEN", "--to-file"], {
+  const result = await run(["get", "--env", "dev/app", "app", "TOKEN", "--to-file"], {
     cwd: root, env, tools,
   });
   assert.equal(result.code, 0, "the real local credential loader resolves the identity");
@@ -551,7 +551,7 @@ test("an empty SOPS_AGE_KEY in secret.env refuses instead of falling back to key
   fs.writeFileSync(keys, `${OTHER_KEY}\n`, { mode: 0o600 });
   const calls: Call[] = [];
   const tools = { ...selectedTools(calls), secretEnv: () => ({ SOPS_AGE_KEY: "" }) };
-  const result = await run(["get", "--env", "dev", "app", "TOKEN", "--to-file"], {
+  const result = await run(["get", "--env", "dev/app", "app", "TOKEN", "--to-file"], {
     cwd: root,
     env,
     tools,

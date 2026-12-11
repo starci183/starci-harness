@@ -1,7 +1,7 @@
 {{header}}
-# Deploys the app's Docker Swarm stack. This file only assembles arguments: the logic lives in the verbs connect, deploy, rollback and disconnect
+# Deploys a Docker Swarm unit of the app (environment dev|staging|prod and stack, `.starcistacks/<env>/<stack>`). This file only assembles arguments: the logic lives in the verbs connect, deploy, rollback and disconnect
 # of "starci app stack". It has two callers:
-#   ci.yml       calls it (workflow_call) once per environment with deploy.auto, after the verdict job, with the digests of the images that run
+#   ci.yml       calls it (workflow_call) once per unit with deploy.auto, after the verdict job, with the digests of the images that run
 #                pushed and the CI run that proves the commit. A green release tag deploys by itself.
 #   by hand      Actions > deploy stack > Run workflow, from a release tag v* whose version is the package.json version.
 # operation deploy    deploys the release of the tag: the immutable digests of its images (the run's, or the registry's sha-<sha> tags when
@@ -9,18 +9,18 @@
 #                     and the contract migrations; a failure redeploys the previous accepted release
 # operation redeploy  the same, although the accepted release already runs this commit
 # operation rollback  redeploys a stored release; "release" is 16 lowercase hex characters, empty means the previous accepted release
-# The environment's deploy.custody says where the key is.
-# custody environment (default): the environment names a GitHub environment whose deployment refs are restricted to the tags v* and that holds:
+# The unit's deploy.custody says where the key is. Promotion is one image per tag: staging/<stack>, verify, then prod/<stack> with the same digests.
+# custody environment (default): the unit binds the GitHub Environment <env>-<stack>, whose deployment refs are restricted to the tags v* and that holds:
 #   vars    STARCI_DEPLOY_PAUSED (true stops the automatic deploy of that environment without a code change; a manual run still works), and a
 #           variable named in deploy.passEnv when the stack interpolates one
 #   secrets SOPS_AGE_KEY (a key the environment's members are sealed to; the jobs are bound to the environment, so they read it and never a
 #           repository secret of that name)
 # custody ci-key (a private repository on a plan without Environments): the dispatch offers the declared environments as a choice, the jobs
 #   bind no Environment for that name and read the repository secret SOPS_AGE_KEY, the app's own CI key (a recipient of the environment, never
-#   the server key); the pause is the repository variable STARCI_DEPLOY_PAUSED_<ENV>. Any workflow on any ref can read a repository secret, so
+#   the server key); the pause is the repository variable STARCI_DEPLOY_PAUSED_<ENV>_<STACK>. Any workflow on any ref can read a repository secret, so
 #   the guard is the workflow allow-list, the release-tag steps below (a v* tag that is the package version) and R251, which allows the unbound
 #   read only here: the exposure the tag deploy already has with that key, and weaker than an Environment's deployment-ref policy.
-# The transport is sealed: the CI deploy key, the pinned host keys and the host are the member vps-ci under .starcistacks/<env>/secrets, opened with
+# The transport is sealed: the CI deploy key, the pinned host keys and the host are the member vps-ci under .starcistacks/<env>/<stack>/secrets, opened with
 # the server identity (a key of its own, never the owner's, authorised on the manager with a forced command). Nothing else is a secret: the images
 # are read with the workflow token. Inputs reach scripts only through env. The log of a public repository is public: no step prints a host or a path.
 name: deploy stack
@@ -29,7 +29,11 @@ on:
   workflow_call:
     inputs:
       environment:
-        description: The environment of .starcistacks to deploy; under deploy.custody environment, the GitHub environment holding its key
+        description: The environment of the unit to deploy (dev, staging or prod)
+        required: true
+        type: string
+      stack:
+        description: The stack of the unit to deploy; under deploy.custody environment the job binds the GitHub Environment <environment>-<stack>, holding its key
         required: true
         type: string
       operation:
@@ -60,9 +64,13 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: The environment of .starcistacks to deploy; under deploy.custody environment, the GitHub environment holding its key
+        description: The environment of the unit to deploy (dev, staging or prod)
         required: true
         type: {{stackDispatchEnvironment}}
+      stack:
+        description: The stack of the unit to deploy; under deploy.custody environment the job binds the GitHub Environment <environment>-<stack>, holding its key
+        required: true
+        type: {{stackDispatchStack}}
       operation:
         description: Deploy the release of this tag, deploy it again, or roll back to a stored release
         required: true
@@ -91,11 +99,14 @@ jobs:
       packages: read
       actions: read
     concurrency:
-      group: stack-${{ inputs.environment }}
+      group: stack-${{ inputs.environment }}-${{ inputs.stack }}
       cancel-in-progress: false
     env:
-      STACK_ENVIRONMENT: ${{ inputs.environment }}
+      STACK_UNIT: ${{ inputs.environment }}/${{ inputs.stack }}
     steps:{{stackGuard}}
+      - name: a declared swarm unit
+        shell: bash
+        run: '[[ " {{stackUnits}} " == *" $STACK_UNIT "* ]] || { echo "::error::$STACK_UNIT is no swarm unit of .starcistacks/application-stacks.yaml"; exit 1; }'
       - name: require release tag
         shell: bash
         run: '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1'
@@ -182,7 +193,7 @@ jobs:
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
-        run: npx --no-install starci app stack connect --env "$STACK_ENVIRONMENT" --execute
+        run: npx --no-install starci app stack connect --env "$STACK_UNIT" --execute
       - name: deploy the release
         if: ${{ steps.pause.outputs.paused != 'true' }}
         shell: bash
@@ -206,13 +217,13 @@ jobs:
           fi
           again=()
           [[ "$OPERATION" != redeploy ]] || again=(--redeploy)
-          npx --no-install starci app stack deploy --env "$STACK_ENVIRONMENT" \{{stackImageArgs}}
+          npx --no-install starci app stack deploy --env "$STACK_UNIT" \{{stackImageArgs}}
             --sha "$GITHUB_SHA" --ci-run "$CI_RUN" "${again[@]}" --execute
       - name: disconnect from the swarm manager
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data
         if: ${{ always() && steps.pause.outputs.paused != 'true' }}
-        run: npx --no-install starci app stack disconnect --env "$STACK_ENVIRONMENT" --execute
+        run: npx --no-install starci app stack disconnect --env "$STACK_UNIT" --execute
 
   rollback:
     if: ${{ inputs.operation == 'rollback' }}
@@ -222,11 +233,14 @@ jobs:
       contents: read
       packages: read
     concurrency:
-      group: stack-${{ inputs.environment }}
+      group: stack-${{ inputs.environment }}-${{ inputs.stack }}
       cancel-in-progress: false
     env:
-      STACK_ENVIRONMENT: ${{ inputs.environment }}
+      STACK_UNIT: ${{ inputs.environment }}/${{ inputs.stack }}
     steps:
+      - name: a declared swarm unit
+        shell: bash
+        run: '[[ " {{stackUnits}} " == *" $STACK_UNIT "* ]] || { echo "::error::$STACK_UNIT is no swarm unit of .starcistacks/application-stacks.yaml"; exit 1; }'
       - name: require release tag
         shell: bash
         run: '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1'
@@ -251,7 +265,7 @@ jobs:
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
-        run: npx --no-install starci app stack connect --env "$STACK_ENVIRONMENT" --execute
+        run: npx --no-install starci app stack connect --env "$STACK_UNIT" --execute
       - name: redeploy the stored release
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data
@@ -261,9 +275,9 @@ jobs:
         run: |
           release=()
           [ -z "$RELEASE" ] || release=(--release "$RELEASE")
-          npx --no-install starci app stack rollback --env "$STACK_ENVIRONMENT" "${release[@]}" --execute
+          npx --no-install starci app stack rollback --env "$STACK_UNIT" "${release[@]}" --execute
       - name: disconnect from the swarm manager
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data
         if: ${{ always() }}
-        run: npx --no-install starci app stack disconnect --env "$STACK_ENVIRONMENT" --execute
+        run: npx --no-install starci app stack disconnect --env "$STACK_UNIT" --execute

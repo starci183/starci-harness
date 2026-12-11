@@ -26,8 +26,11 @@ const ENC = "ENC[AES256_GCM,data:AA==,iv:AA==,tag:AA==,type:str]";
 const member = `API_KEY: ${ENC}\nsops:\n  age:\n    - recipient: ${OWNER}\n      enc: |\n        -----BEGIN AGE ENCRYPTED FILE-----\n        YWdl\n        -----END AGE ENCRYPTED FILE-----\n  mac: ${ENC}\n  version: 3.13.2\n`;
 
 const stacks = (remote: boolean) => [
+  "stacks:",
+  "  app:",
+  "    summary: the app",
   "environments:",
-  "  production:",
+  "  prod/app:",
   "    runtime: docker-swarm",
   "    composeFiles: [stack.yml]",
   "    deploy:",
@@ -38,10 +41,10 @@ const stacks = (remote: boolean) => [
 
 /** An app with a production swarm deploy (with or without a remote), one member and a production rule naming the owner key. */
 async function productionApp(t: TestContext, { remote = true }: { remote?: boolean } = {}) {
-  const fixture = app(t, { "app.enc.yaml": member }, "production");
+  const fixture = app(t, { "app.enc.yaml": member }, "prod/app");
   fs.writeFileSync(path.join(fixture.root, ".starcistacks", "application-stacks.yaml"), stacks(remote));
-  fs.writeFileSync(path.join(fixture.root, ".starcistacks", "production", "stack.yml"), "services:\n  api:\n    image: x\n");
-  assert.equal(await secretMain(["recipients", "--env", "production", "--add", OWNER, "--execute"], { cwd: fixture.root, env: fixture.env, stdout: () => {}, stderr: () => {} }), 0);
+  fs.writeFileSync(path.join(fixture.root, ".starcistacks", "prod", "app", "stack.yml"), "services:\n  api:\n    image: x\n");
+  assert.equal(await secretMain(["recipients", "--env", "prod/app", "--add", OWNER, "--execute"], { cwd: fixture.root, env: fixture.env, stdout: () => {}, stderr: () => {} }), 0);
   return fixture;
 }
 
@@ -97,10 +100,10 @@ async function serverKey(fixture: Fixture, argv: string[], { server, sops = fake
 
 const ruleOf = (fixture: Fixture) => {
   const config = parseYaml(fs.readFileSync(path.join(fixture.root, ".sops.yaml"), "utf8"));
-  return config.creation_rules.find((rule: { path_regex?: unknown }) => String(rule.path_regex).includes("production")).age.split(",");
+  return config.creation_rules.find((rule: { path_regex?: unknown }) => String(rule.path_regex).includes("prod")).age.split(",");
 };
 const recorded = (fixture: Fixture) =>
-  parseYaml(fs.readFileSync(path.join(fixture.root, ".starcistacks", "application-stacks.yaml"), "utf8")).environments.production.deploy.remote.serverRecipient;
+  parseYaml(fs.readFileSync(path.join(fixture.root, ".starcistacks", "application-stacks.yaml"), "utf8")).environments["prod/app"].deploy.remote.serverRecipient;
 
 /** Every script sent to the server writes its stdout only through `age-keygen -y` (as "$k", its root-resolved path); age-keygen -o goes to /dev/null. */
 function onlyPublicReadBack(calls: Call[]) {
@@ -119,7 +122,7 @@ function onlyPublicReadBack(calls: Call[]) {
 test("server-key makes the identity on the server, reads back only its public key, and seals production to it and the owner key", async (t) => {
   const fixture = await productionApp(t);
   const server = fakeServer();
-  const result = await serverKey(fixture, ["production", "--execute"], { server });
+  const result = await serverKey(fixture, ["prod/app", "--execute"], { server });
   assert.equal(result.code, 0, result.err);
   assert.equal(server.state.identity, SERVER);
   onlyPublicReadBack(server.state.calls);
@@ -134,9 +137,9 @@ test("server-key makes the identity on the server, reads back only its public ke
 test("server-key is idempotent: a second run keeps the server's identity and changes no recipient", async (t) => {
   const fixture = await productionApp(t);
   const server = fakeServer();
-  assert.equal((await serverKey(fixture, ["production", "--execute"], { server })).code, 0);
+  assert.equal((await serverKey(fixture, ["prod/app", "--execute"], { server })).code, 0);
   const stacksText = fs.readFileSync(path.join(fixture.root, ".starcistacks", "application-stacks.yaml"), "utf8");
-  const again = await serverKey(fixture, ["production", "--execute"], { server });
+  const again = await serverKey(fixture, ["prod/app", "--execute"], { server });
   assert.equal(again.code, 0, again.err);
   assert.match(again.out, /kept \/root\/\.config\/sops\/age\/keys\.txt/u);
   assert.equal(server.state.identity, SERVER);
@@ -149,7 +152,7 @@ test("server-key is a dry run by default: no identity is made and nothing local 
   const fixture = await productionApp(t);
   const server = fakeServer();
   const before = fs.readFileSync(path.join(fixture.root, ".sops.yaml"), "utf8");
-  const result = await serverKey(fixture, ["production"], { server });
+  const result = await serverKey(fixture, ["prod/app"], { server });
   assert.equal(result.code, 0, result.err);
   assert.equal(server.state.identity, null);
   assert.match(result.out, /dry run: would create/u);
@@ -160,9 +163,9 @@ test("server-key is a dry run by default: no identity is made and nothing local 
 test("server-key refuses an environment whose deploy declares no remote, before any ssh", async (t) => {
   const fixture = await productionApp(t, { remote: false });
   const server = fakeServer();
-  const result = await serverKey(fixture, ["production", "--execute"], { server });
+  const result = await serverKey(fixture, ["prod/app", "--execute"], { server });
   assert.equal(result.code, 2);
-  assert.match(result.err, /STACK_SERVER_KEY_NO_REMOTE: environments\.production\.deploy\.remote/u);
+  assert.match(result.err, /STACK_SERVER_KEY_NO_REMOTE: environments\.prod\/app\.deploy\.remote/u);
   assert.deepEqual(server.state.calls, []);
 });
 
@@ -192,10 +195,10 @@ function securePathServer() {
 test("server-key finds age-keygen as root where sudo's secure_path leaves /usr/local/bin out, checking it the way it calls it", async (t) => {
   const fixture = await productionApp(t);
   const server = securePathServer();
-  const dry = await serverKey(fixture, ["production"], { server });
+  const dry = await serverKey(fixture, ["prod/app"], { server });
   assert.equal(dry.code, 0, dry.err);
   assert.match(dry.out, /dry run: would create/u);
-  const result = await serverKey(fixture, ["production", "--execute"], { server });
+  const result = await serverKey(fixture, ["prod/app", "--execute"], { server });
   assert.equal(result.code, 0, result.err);
   assert.equal(server.state.identity, SERVER);
   assert.deepEqual(ruleOf(fixture), [OWNER, SERVER]);
@@ -205,7 +208,7 @@ test("server-key finds age-keygen as root where sudo's secure_path leaves /usr/l
 test("server-key refuses with the exact install commands when age-keygen is missing and cannot be installed", async (t) => {
   const fixture = await productionApp(t);
   const server = fakeServer({ tool: false });
-  const result = await serverKey(fixture, ["production", "--execute"], { server });
+  const result = await serverKey(fixture, ["prod/app", "--execute"], { server });
   assert.equal(result.code, 2);
   assert.match(result.err, /STACK_SERVER_KEY_NO_AGE: .*sudo -n apt-get install -y age/u);
   assert.equal(server.state.identity, null);
@@ -214,8 +217,8 @@ test("server-key refuses with the exact install commands when age-keygen is miss
 test("server-key --rotate stages a new identity, seals to it, swaps it in keeping the old one dated, then drops the old recipient", async (t) => {
   const fixture = await productionApp(t);
   const server = fakeServer();
-  assert.equal((await serverKey(fixture, ["production", "--execute"], { server })).code, 0);
-  const result = await serverKey(fixture, ["production", "--rotate", "--execute"], { server });
+  assert.equal((await serverKey(fixture, ["prod/app", "--execute"], { server })).code, 0);
+  const result = await serverKey(fixture, ["prod/app", "--rotate", "--execute"], { server });
   assert.equal(result.code, 0, result.err);
   onlyPublicReadBack(server.state.calls);
   assert.equal(server.state.identity, NEXT);
@@ -229,26 +232,26 @@ test("server-key --rotate stages a new identity, seals to it, swaps it in keepin
 
 test("server-key --rotate refuses when the server holds no identity", async (t) => {
   const fixture = await productionApp(t);
-  const result = await serverKey(fixture, ["production", "--rotate", "--execute"], { server: fakeServer() });
+  const result = await serverKey(fixture, ["prod/app", "--rotate", "--execute"], { server: fakeServer() });
   assert.equal(result.code, 2);
   assert.match(result.err, /STACK_SERVER_KEY_NONE/u);
 });
 
 test("audit holds production to the server key plus the owner key (RECIPIENT_DRIFT)", async (t) => {
   const fixture = await productionApp(t);
-  const missing = auditSecrets(fixture.root, "production").filter((finding) => finding.code === "RECIPIENT_DRIFT");
+  const missing = auditSecrets(fixture.root, "prod/app").filter((finding) => finding.code === "RECIPIENT_DRIFT");
   assert.match(missing[0]?.detail as string, /records no deploy server recipient/u);
-  assert.equal((await serverKey(fixture, ["production", "--execute"], { server: fakeServer() })).code, 0);
-  assert.deepEqual(auditSecrets(fixture.root, "production").filter((finding) => finding.member === ".sops.yaml"), []);
-  assert.equal(await secretMain(["recipients", "--env", "production", "--remove", OWNER, "--execute"], { cwd: fixture.root, env: fixture.env, stdout: () => {}, stderr: () => {} }), 0);
-  const ownerless = auditSecrets(fixture.root, "production").filter((finding) => finding.member === ".sops.yaml");
+  assert.equal((await serverKey(fixture, ["prod/app", "--execute"], { server: fakeServer() })).code, 0);
+  assert.deepEqual(auditSecrets(fixture.root, "prod/app").filter((finding) => finding.member === ".sops.yaml"), []);
+  assert.equal(await secretMain(["recipients", "--env", "prod/app", "--remove", OWNER, "--execute"], { cwd: fixture.root, env: fixture.env, stdout: () => {}, stderr: () => {} }), 0);
+  const ownerless = auditSecrets(fixture.root, "prod/app").filter((finding) => finding.member === ".sops.yaml");
   assert.match(ownerless[0]?.detail as string, /names only the deploy server recipient/u);
 });
 
 test("server-key --backup is refused: the server key is never copied into a repository, and nothing is asked of the server", async (t) => {
   const fixture = await productionApp(t);
   const server = fakeServer({ identity: SERVER });
-  for (const argv of [["production", "--backup", "github", "--execute"], ["production", "--backup", "github"], ["production", "--backup", "anywhere"]]) {
+  for (const argv of [["prod/app", "--backup", "github", "--execute"], ["prod/app", "--backup", "github"], ["prod/app", "--backup", "anywhere"]]) {
     const result = await serverKey(fixture, argv, { server });
     assert.equal(result.code, 2, argv.join(" "));
     assert.match(result.err, /starci app secret: --backup is refused: the server key is never copied into a repository; its break-glass backup lives only in the harness repository's break-glass environment/u);

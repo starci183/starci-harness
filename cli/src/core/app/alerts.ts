@@ -9,6 +9,7 @@ import { hostAgeIdentity } from "../../harness/secret-env.js"
 import { promptHidden } from "../../harness/vps/local.js"
 import { ALERT_BOT_KEYS, fieldAt, ownerUsernameOf, projectOf, sealedKeyNames } from "../../harness/vps/alerts.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
+import { declaredUnits, resolveUnit } from "../../shared/stack-units.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbContext, VerbResult } from "../../shared/verb.js"
 import { runHfs } from "./hfs.js"
@@ -45,7 +46,16 @@ export const appRootOf = (cwd: string): string => {
     }
 }
 
-/** The alert member file of one environment, refused when the environment declares none. */
+/** The unit `--env` names over the app's declaration: a unit id as it is, a bare environment holding one stack resolved; refused when unknown or ambiguous. */
+const unitOf = (root: string, env: string): string => {
+    try {
+        return resolveUnit(declaredUnits(parse(readFileSync(join(root, ".starcistacks", "application-stacks.yaml"), "utf8"))), env)
+    } catch (error: unknown) {
+        throw new Refusal("ALERTS_ENV_UNKNOWN", error instanceof Error ? error.message : String(error))
+    }
+}
+
+/** The alert member file of one unit (`<env>/<stack>`), refused when the environment declares none. */
 export const alertMemberFile = (root: string, env: string): string => {
     // The declaration is parsed YAML, read leniently; HFS_STACKS_SHAPE owns its shape. An env name is a single key, never dotted.
     const environments: unknown = fieldAt(parse(readFileSync(join(root, ".starcistacks", "application-stacks.yaml"), "utf8")), "environments")
@@ -216,7 +226,7 @@ export const appAlertsVerb = defineVerb({
     schema: "starci/app-alerts@1",
     flags: {
         action: { kind: "string", summary: "setup, or discover-chat (legacy)", required: true, positional: true },
-        env: { kind: "string", summary: "the environment whose alert bot it is", required: true },
+        env: { kind: "string", summary: "the unit (<env>/<stack>, or a bare environment holding one stack) whose alert bot it is", required: true },
         owner: { kind: "string", summary: "setup: the owner's Telegram username (@name); kept from the config when omitted" },
         member: { kind: "string", summary: "setup: the sealed member of the token (default: the declared one, else alerts)" },
         token: { kind: "boolean", summary: "setup: ask and seal the token again even when the member holds one" },
@@ -226,33 +236,34 @@ export const appAlertsVerb = defineVerb({
         if (flags.action === "setup") return runSetup(context, flags)
         if (flags.action !== "discover-chat") throw new UsageError(`starci app alerts takes setup or discover-chat; ${flags.action} is not it`)
         const root = appRootOf(context.cwd)
-        const found = await discoverAlertChat(root, flags.env, flags.chat, { ...(await appStore(root)), fetcher: fetch, config: loadTelegram() })
-        return { data: { file: found.file, chat: { id: found.chat, name: found.name } }, message: `alerts: the chat ${found.name} is sealed as ${ALERT_BOT_KEYS.chat} in ${found.file}; the next vps monitor up routes ${flags.env}'s alerts to it` }
+        const found = await discoverAlertChat(root, unitOf(root, flags.env), flags.chat, { ...(await appStore(root)), fetcher: fetch, config: loadTelegram() })
+        return { data: { file: found.file, chat: { id: found.chat, name: found.name } }, message: `alerts: the chat ${found.name} is sealed as ${ALERT_BOT_KEYS.chat} in ${found.file}; the next vps monitor up routes ${unitOf(root, flags.env)}'s alerts to it` }
     },
 })
 
 /** `app alerts setup`: the prompt is the masked one of `vps` (a redirected stdin gives the token), the seal is `app secret set` with the token as its stdin. */
 const runSetup = async (context: VerbContext, flags: { readonly env: string; readonly owner?: string | undefined; readonly member?: string | undefined; readonly token: boolean }): Promise<VerbResult<unknown>> => {
     const root = appRootOf(context.cwd)
+    const unit = unitOf(root, flags.env)
     const store = await appStore(root)
-    const setup = await setupAlerts(root, flags.env, { ...(flags.owner === undefined ? {} : { owner: flags.owner }), ...(flags.member === undefined ? {} : { member: flags.member }), token: flags.token }, {
+    const setup = await setupAlerts(root, unit, { ...(flags.owner === undefined ? {} : { owner: flags.owner }), ...(flags.member === undefined ? {} : { member: flags.member }), token: flags.token }, {
         prompt: (label) => promptHidden(label, false),
         sealToken: async (member, token) => {
-            const sealed = await runHfs({ ...context, cwd: root }, "secret", ["set", "--env", flags.env, member, ALERT_BOT_KEYS.token], false, () => token)
-            if ((sealed.exitCode ?? 0) !== 0) throw new Refusal("ALERTS_TOKEN_NOT_SEALED", `starci app secret set --env ${flags.env} ${member} ${ALERT_BOT_KEYS.token} failed; nothing else was changed`)
+            const sealed = await runHfs({ ...context, cwd: root }, "secret", ["set", "--env", unit, member, ALERT_BOT_KEYS.token], false, () => token)
+            if ((sealed.exitCode ?? 0) !== 0) throw new Refusal("ALERTS_TOKEN_NOT_SEALED", `starci app secret set --env ${unit} ${member} ${ALERT_BOT_KEYS.token} failed; nothing else was changed`)
         },
         open: store.open,
         fetcher: fetch,
         config: loadTelegram(),
     })
     const project = projectOf(root) ?? root
-    const start = startLine(setup, project, flags.env)
+    const start = startLine(setup, project, unit)
     const done = [
-        setup.configChanged ? `environments.${flags.env}.monitoring.alerts.telegram is {member: ${setup.member}, owner: "${setup.owner}"}` : `environments.${flags.env}.monitoring.alerts.telegram already names ${setup.owner}`,
+        setup.configChanged ? `environments.${unit}.monitoring.alerts.telegram is {member: ${setup.member}, owner: "${setup.owner}"}` : `environments.${unit}.monitoring.alerts.telegram already names ${setup.owner}`,
         setup.tokenSealed ? `${ALERT_BOT_KEYS.token} is sealed into ${setup.member}` : `${setup.member} already holds ${ALERT_BOT_KEYS.token}`,
     ]
     return {
-        data: { env: flags.env, member: setup.member, owner: setup.owner, bot: setup.bot, tokenSealed: setup.tokenSealed, configChanged: setup.configChanged },
-        message: `alerts: ${done.join("; ")}.\n${start}\nThe next vps monitor up routes ${flags.env}'s alerts to the server's monitor bot, which connects the chat when ${setup.owner} writes to the bot and posts the alerts that waited.`,
+        data: { env: unit, member: setup.member, owner: setup.owner, bot: setup.bot, tokenSealed: setup.tokenSealed, configChanged: setup.configChanged },
+        message: `alerts: ${done.join("; ")}.\n${start}\nThe next vps monitor up routes ${unit}'s alerts to the server's monitor bot, which connects the chat when ${setup.owner} writes to the bot and posts the alerts that waited.`,
     }
 }

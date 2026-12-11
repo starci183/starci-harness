@@ -88,9 +88,9 @@ const appAt = (root: string, project: string, env: string, keys: readonly string
     writeFileSync(join(dir, ".starcistacks", "application-stacks.yaml"), `environments:
   ${env}:
     deploy:
-      stack: ${project}-${env}
+      stack: ${project}-${env.replace("/", "-")}
       remote: {serverRecipient: ${SERVER}}${monitoring}
-  other:
+  dev/other:
     deploy: {remote: {serverRecipient: age1elsewhere}}
 `)
     if (keys !== null) writeFileSync(join(dir, ".starcistacks", env, "secrets", "alerts.enc.yaml"), sealedMember(keys))
@@ -102,29 +102,29 @@ void test("each app's ready bot is found from its sealed member's key names; the
     t.after(() => {
         rmSync(root, { recursive: true, force: true })
     })
-    const ready = appAt(root, "nivo", "production", ["ALERTS_TELEGRAM_BOT_TOKEN", "ALERTS_TELEGRAM_CHAT_ID"])
-    const noChat = appAt(root, "next", "production", ["ALERTS_TELEGRAM_BOT_TOKEN"])
-    const owned = appAt(root, "shop", "production", ["ALERTS_TELEGRAM_BOT_TOKEN"], "@StarCi183")
-    const none = appAt(root, "plain", "staging", null)
+    const ready = appAt(root, "nivo", "prod/app", ["ALERTS_TELEGRAM_BOT_TOKEN", "ALERTS_TELEGRAM_CHAT_ID"])
+    const noChat = appAt(root, "next", "prod/app", ["ALERTS_TELEGRAM_BOT_TOKEN"])
+    const owned = appAt(root, "shop", "prod/app", ["ALERTS_TELEGRAM_BOT_TOKEN"], "@StarCi183")
+    const none = appAt(root, "plain", "staging/app", null)
     const found = appAlertBots(ready, SERVER)
-    assert.deepEqual(found.bots.map((bot) => [bot.project, bot.env, bot.stack, bot.chat, bot.owner]), [["nivo", "production", "nivo-production", true, null]], "a legacy member names its chat")
+    assert.deepEqual(found.bots.map((bot) => [bot.project, bot.env, bot.stack, bot.chat, bot.owner]), [["nivo", "prod/app", "nivo-prod-app", true, null]], "a legacy member names its chat")
     assert.equal(found.envs, 1, "an environment on another server is not this one's")
     assert.deepEqual(appAlertBots(owned, SERVER).bots.map((bot) => [bot.chat, bot.owner]), [[false, "starci183"]], "an owner username is ready with no chat id, lower-cased")
     const alerts = serverAlerts(["nivo", "next", "shop", "plain", "ghost"], [ready, noChat, owned, none], SERVER)
     assert.equal(alerts.bots.length, 2)
     const line = heldLine(alerts) ?? ""
     assert.match(line, /alerts are held/)
-    assert.match(line, /next\/production names no owner \(environments\.production\.monitoring\.alerts\.telegram\.owner: "@<username>"; starci app alerts setup --env production\)/)
+    assert.match(line, /next\/prod\/app names no owner \(environments\.prod\/app\.monitoring\.alerts\.telegram\.owner: "@<username>"; starci app alerts setup --env prod\/app\)/)
     const noBot = routableAlerts(alerts, false)
     assert.deepEqual(noBot.bots.map((bot) => bot.project), ["nivo"], "without the monitor bot an owner username cannot be routed")
-    assert.match(heldLine(noBot) ?? "", /shop\/production: its owner @starci183 is connected by the monitor bot, which is off on this server/)
+    assert.match(heldLine(noBot) ?? "", /shop\/prod\/app: its owner @starci183 is connected by the monitor bot, which is off on this server/)
     assert.equal(routableAlerts(alerts, true), alerts)
-    assert.match(line, /plain\/staging declares no alert bot/)
+    assert.match(line, /plain\/staging\/app declares no alert bot/)
     assert.match(line, /ghost: no checkout of it is known here/)
     assert.equal(heldLine(serverAlerts([], [], SERVER)), null)
 })
 
-const bot = (project: string, env: string, admins = false, owner: string | null = null): AlertBot => ({ project, env, stack: `${project}-${env}`, file: `${project}.enc.yaml`, sealed: sealedMember(owner === null ? ["ALERTS_TELEGRAM_BOT_TOKEN", "ALERTS_TELEGRAM_CHAT_ID"] : ["ALERTS_TELEGRAM_BOT_TOKEN"]), admins, chat: owner === null, owner })
+const bot = (project: string, env: string, admins = false, owner: string | null = null): AlertBot => ({ project, env, stack: `${project}-${env.replace("/", "-")}`, file: `${project}.enc.yaml`, sealed: sealedMember(owner === null ? ["ALERTS_TELEGRAM_BOT_TOKEN", "ALERTS_TELEGRAM_CHAT_ID"] : ["ALERTS_TELEGRAM_BOT_TOKEN"]), admins, chat: owner === null, owner })
 
 void test("with no app bot ready every alert goes to the null receiver, no token is mounted and nothing is opened", () => {
     const files = render({ target: { kind: "server", server }, alertBots: [] })
@@ -137,15 +137,15 @@ void test("with no app bot ready every alert goes to the null receiver, no token
 })
 
 void test("an app's alerts go to its own bot, a host alert to one bot of every app once, and the server opens the members", () => {
-    const bots = [bot("nivo", "staging"), bot("nivo", "production"), bot("next", "production")]
+    const bots = [bot("nivo", "staging/app"), bot("nivo", "prod/app"), bot("next", "prod/app")]
     const files = render({ target: { kind: "server", server }, alertBots: bots }, { "monitor-bot": false })
     assert.equal(files["alertmanager.yml"], undefined, "the chat ids are filled on the server")
     const manager = parse(files["alertmanager.yml.tmpl"] ?? "") as { route: { receiver: string; routes: { matchers: string[]; receiver: string; continue?: boolean }[] }; receivers: { name: string; telegram_configs?: { bot_token_file: string; chat_id: string }[] }[] }
     assert.equal(manager.route.receiver, "held")
     const host = manager.route.routes.filter((route) => route.matchers[0] === 'stack=""')
-    assert.deepEqual(host.map((route) => [route.receiver, route.continue]), [["nivo-staging", true], ["next-production", true]], "one bot per app, each once")
-    assert.deepEqual(manager.route.routes.filter((route) => route.matchers[0] !== 'stack=""').map((route) => [route.matchers[0], route.receiver]), [['stack="nivo-staging"', "nivo-staging"], ['stack="nivo-production"', "nivo-production"], ['stack="next-production"', "next-production"]])
-    assert.deepEqual(manager.receivers.find((receiver) => receiver.name === "next-production")?.telegram_configs?.[0], { bot_token_file: "/run/secrets/alerts_2", chat_id: chatPlaceholder(2), send_resolved: true })
+    assert.deepEqual(host.map((route) => [route.receiver, route.continue]), [["nivo-staging-app", true], ["next-prod-app", true]], "one bot per app, each once")
+    assert.deepEqual(manager.route.routes.filter((route) => route.matchers[0] !== 'stack=""').map((route) => [route.matchers[0], route.receiver]), [['stack="nivo-staging-app"', "nivo-staging-app"], ['stack="nivo-prod-app"', "nivo-prod-app"], ['stack="next-prod-app"', "next-prod-app"]])
+    assert.deepEqual(manager.receivers.find((receiver) => receiver.name === "next-prod-app")?.telegram_configs?.[0], { bot_token_file: "/run/secrets/alerts_2", chat_id: chatPlaceholder(2), send_resolved: true })
     const stack = parse(files["stack.yml"] ?? "") as { services: Record<string, { secrets?: { source: string }[] }>; secrets: Record<string, { name: string }>; configs: Record<string, { name: string }> }
     assert.deepEqual(stack.services.alertmanager?.secrets?.map((secret) => secret.source), ["alerts_0", "alerts_1", "alerts_2"])
     assert.equal(stack.secrets.alerts_1?.name, "${STARCI_MON_ALERTS_1}")
@@ -204,12 +204,12 @@ void test("the monitor bot runs by default only where an app has a bot ready; Al
     assert.equal(selectComponents(components, {}, false).includes("monitor-bot"), false, "no bot ready: nothing to poll")
     assert.equal(selectComponents(components, {}, true).includes("monitor-bot"), true)
     assert.equal(selectComponents(components, { "monitor-bot": false }, true).includes("monitor-bot"), false, "the server file turns it off")
-    const bots = [bot("nivo", "staging"), bot("nivo", "production", true), bot("next", "production")]
+    const bots = [bot("nivo", "staging/app"), bot("nivo", "prod/app", true), bot("next", "prod/app")]
     const files = render({ target: { kind: "server", server }, alertBots: bots })
     const manager = parse(files["alertmanager.yml"] ?? "") as { route: { routes: { matchers: string[]; receiver: string; continue?: boolean }[] }; receivers: { name: string; webhook_configs?: { url: string; send_resolved: boolean }[]; telegram_configs?: unknown }[] }
     assert.equal(files["alertmanager.yml.tmpl"], undefined, "Alertmanager holds no chat id: the bot does")
-    assert.deepEqual(manager.route.routes.filter((route) => route.matchers[0] === 'stack=""').map((route) => [route.receiver, route.continue]), [["nivo-staging", true], ["next-production", true]], "the routing of PROJECT-MONITORING-5 is the same")
-    assert.deepEqual(manager.receivers.find((receiver) => receiver.name === "next-production")?.webhook_configs, [{ url: `http://${policy.monitor.stack}_monitor-bot:9095/alert/2`, send_resolved: true, max_alerts: 20 }])
+    assert.deepEqual(manager.route.routes.filter((route) => route.matchers[0] === 'stack=""').map((route) => [route.receiver, route.continue]), [["nivo-staging-app", true], ["next-prod-app", true]], "the routing of PROJECT-MONITORING-5 is the same")
+    assert.deepEqual(manager.receivers.find((receiver) => receiver.name === "next-prod-app")?.webhook_configs, [{ url: `http://${policy.monitor.stack}_monitor-bot:9095/alert/2`, send_resolved: true, max_alerts: 20 }])
     assert.equal(manager.receivers.some((receiver) => receiver.telegram_configs !== undefined), false)
     const config = files["monitor-bot/config.json.tmpl"] ?? ""
     assert.match(config, /"chat": __STARCI_ALERTS_CHAT_1__,/, "the chat id is a number once the server fills it")
@@ -244,7 +244,7 @@ void test("the monitor bot runs by default only where an app has a bot ready; Al
 })
 
 void test("a bot with only its owner username: the config carries the owner, its chat is null on the server, and the bot keeps what it learns on a volume", () => {
-    const bots = [bot("nivo", "staging", false, "starci183"), bot("next", "production")]
+    const bots = [bot("nivo", "staging/app", false, "starci183"), bot("next", "prod/app")]
     const files = render({ target: { kind: "server", server }, alertBots: bots })
     const config = files["monitor-bot/config.json.tmpl"] ?? ""
     assert.match(config, /"chat": __STARCI_ALERTS_CHAT_0__,\s*"owner": "starci183",/)

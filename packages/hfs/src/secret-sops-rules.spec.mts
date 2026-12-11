@@ -12,9 +12,9 @@ import { defaultSops } from '../runtime/scripts/hfs/secret-sops.mjs';
 import { app } from './helpers/hfs-secret-fixture.mjs';
 
 const RECIPIENT = `age1${'q'.repeat(58)}`;
-const ENC_ONLY = String.raw`\.starcistacks[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc$`;
-const CURRENT = String.raw`\.starcistacks[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
-const MEMBER = '.starcistacks/dev/secrets/sonar.enc.yaml';
+const ENC_ONLY = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc$`;
+const CURRENT = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
+const MEMBER = '.starcistacks/dev/app/secrets/sonar.enc.yaml';
 
 const rules = (...regexes: Array<string | null>): string => `creation_rules:\n${regexes.map((regex) => `  - ${regex === null ? '' : `path_regex: '${regex}'\n    `}age: ${RECIPIENT}`).join('\n')}\n`;
 
@@ -41,7 +41,7 @@ test('1. sops finds a rule by the file name as written: the `.enc$` rule does no
   const fixture = app(t, {});
   fs.writeFileSync(path.join(fixture.root, '.sops.yaml'), rules(ENC_ONLY));
   assert.equal(sopsFindsRule(fixture.root, path.join(fixture.root, MEMBER)), false);
-  assert.equal(sopsFindsRule(fixture.root, path.join(fixture.root, '.starcistacks/dev/secrets/sonar.enc')), true);
+  assert.equal(sopsFindsRule(fixture.root, path.join(fixture.root, '.starcistacks/dev/app/secrets/sonar.enc')), true);
   fs.writeFileSync(path.join(fixture.root, '.sops.yaml'), rules(CURRENT));
   assert.equal(sopsFindsRule(fixture.root, path.join(fixture.root, MEMBER)), true);
   fs.writeFileSync(path.join(fixture.root, '.sops.yaml'), rules(null));
@@ -57,7 +57,7 @@ test('2. a new member the rules do not reach is refused before sops runs, naming
   const sops = sopsOf(fixture.root, fixture.env, programs);
   const before = programs.length;
   assert.throws(() => seal(sops, fixture.root), (error: Error) => /SECRET_SOPS_RULE_MISSING/.test(error.message)
-    && error.message.includes(MEMBER) && /starci app secret init --env dev/.test(error.message) && !/exit 1/.test(error.message));
+    && error.message.includes(MEMBER) && /starci app secret init --env dev\/app/.test(error.message) && !/exit 1/.test(error.message));
   assert.equal(programs.length, before, 'sops was not asked to seal');
 });
 

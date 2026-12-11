@@ -1,4 +1,4 @@
-// stack-ingress-config.mts - the reader of `environments.<env>.deploy.ingress`: the SHARED host ingress (80/443) of the VPS. The ingress is
+// stack-ingress-config.mts - the reader of `environments.<env>/<stack>.deploy.ingress`: the SHARED host ingress (80/443) of the VPS. The ingress is
 // its own swarm stack (`name`) owning the attachable overlay and the host-mode ports; the app stack consumes it. External (non-swarm, plain
 // docker compose) tenants are reached over the overlay by a UNIQUE alias, or by a host address (`hostAddress`).
 // Pure given the block and a probe of the app tree. `normalizeDeploy` (stack-deploy-config.mts) hooks it in as `config.ingress`;
@@ -235,7 +235,7 @@ function takeover(c: Collector, block: Block): IngressTakeover | null {
 
 /**
  * Validates and normalises one `deploy.ingress` block (undefined -> { ingress: null, problems: [] }).
- *   probe.exists(rel)  does a file exist below .starcistacks/<env>/ ?
+ *   probe.exists(rel)  does a file exist below .starcistacks/<env>/<stack>/ ?
  * Returns { ingress, problems }; ingress is null when a problem was found.
  */
 export function normalizeIngress(block: Block, { probe }: { probe: TreeProbe }): IngressResult {

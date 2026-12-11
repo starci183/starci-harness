@@ -128,7 +128,7 @@ export interface AppSourceFacts {
 /**
  * The condition a slot's `managedWhen` names: `storage` (the project needs its own object store), `swarm` (some environment of the stack declaration runs
  * docker-swarm, the one runtime stack-deploy.yml deploys) or `k3s-ci` (some k3s environment declares deploy.auto, which k3s-deploy.yml deploys). Without source facts (a render of the declaration alone, a scaffold) the starter's facts hold: its
- * production is a Swarm environment.
+ * prod/app is a Swarm unit.
  */
 const factHolds = (fact: string, source: AppSourceFacts | undefined): boolean => {
   // A stack the declaration does not decide (no declaration file, a hand-built stub) keeps the starter's Swarm workflow.

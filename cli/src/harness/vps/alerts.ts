@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
 import { openMachine } from "../ledger.js"
+import { isUnitId, unitSlug } from "../../shared/stack-units.js"
 import { shellQuote } from "./ssh.js"
 
 /**
@@ -87,6 +88,8 @@ export const appAlertBots = (root: string, serverRecipient: string | null): { re
     const lacking: string[] = []
     let envs = 0
     for (const [env, value] of Object.entries(environments)) {
+        // A key that is no unit id is the one-level layout, refused by the hfs shape rule; it is never read as an environment here.
+        if (!isUnitId(env)) continue
         const recipient = fieldAt(value, "deploy.remote.serverRecipient")
         if (serverRecipient === null || recipient !== serverRecipient) continue
         envs += 1
@@ -113,7 +116,7 @@ export const appAlertBots = (root: string, serverRecipient: string | null): { re
             continue
         }
         const stack = fieldAt(value, "deploy.stack")
-        bots.push({ project, env, stack: typeof stack === "string" && stack !== "" ? stack : `${project}-${env}`, file: memberFile, sealed, admins: keys.includes(ALERT_BOT_ADMINS_KEY), chat, owner })
+        bots.push({ project, env, stack: typeof stack === "string" && stack !== "" ? stack : `${project}-${unitSlug(env)}`, file: memberFile, sealed, admins: keys.includes(ALERT_BOT_ADMINS_KEY), chat, owner })
     }
     return { bots, lacking, envs }
 }

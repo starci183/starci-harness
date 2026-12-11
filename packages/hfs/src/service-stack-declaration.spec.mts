@@ -29,8 +29,8 @@ test('R165: a role service component mapped to the app by deploy.images.<compone
     '  shop-api: {role: service}',
     '  shop-mcp: {role: service}',
     'environments:',
-    '  dev: {}',
-    '  prod:',
+    '  dev/app: {}',
+    '  prod/app:',
     '    deploy:',
     '      images:',
     '        shop-api: {app: api}',
@@ -48,7 +48,7 @@ test('R165: an app with no component of its name and none mapped to it is a find
 });
 
 test('R165: a mapped component whose role is not service is a finding naming the component', (t) => {
-  const yaml = 'components:\n  api: {role: service}\n  shop-mcp: {role: dependency}\nenvironments:\n  prod:\n    deploy:\n      images:\n        shop-mcp: {app: mcp}\n';
+  const yaml = 'components:\n  api: {role: service}\n  shop-mcp: {role: dependency}\nenvironments:\n  prod/app:\n    deploy:\n      images:\n        shop-mcp: {app: mcp}\n';
   const findings = r165(t, yaml);
   assert.equal(findings.length, 1);
   assert.match(findings[0]!.message, /components\.shop-mcp .*must be `role: service`, not `dependency`/);

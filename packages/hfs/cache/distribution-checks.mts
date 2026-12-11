@@ -11,7 +11,7 @@
 //   terraform   per root module, `terraform fmt -check`, then `terraform init -backend=false` and `terraform validate`;
 //   shell       `shellcheck` over every tracked `deploy/k3s/*.sh`;
 //   drift       the images and the env var names the rendered chart uses are a subset of what `.starcistacks/application-stacks.yaml` and the key rosters of its
-//               environments (`.starcistacks/<env>/runtime/env/KEYS.md` of every declared environment: dev, k3s and Swarm alike) declare (the contract: "map them,
+//               units (`.starcistacks/<env>/<stack>/runtime/env/KEYS.md` of every declared unit: dev, k3s and Swarm alike) declare (the contract: "map them,
 //               never invent new names"); an image is declared by a component's `image:`, a `deploy.images` entry (its published name) or `images.jobs`.
 // A tool missing from the machine is HFS_DIST_TOOL_MISSING naming the install command: a warning on a dev machine (CI judges it), an error in CI (CI or GITHUB_ACTIONS set),
 // where an unrun check would be a green nobody earned. A tool that exits non-zero is HFS_DIST_CHECK_FAILED with its exit and last lines; a name or an image outside the
@@ -23,6 +23,7 @@ import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import type { ParityRun } from './parity-family.mjs';
+import { isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
 
 /** The findings of the family. */
 export const DIST_TOOL_MISSING = 'HFS_DIST_TOOL_MISSING';
@@ -32,10 +33,9 @@ export const DIST_DEPS_FAILED = 'HFS_DIST_DEPS_FAILED';
 /** The most lines of a red tool's output its finding carries. */
 const TAIL_LINES = 20;
 const APPLICATION_STACKS = '.starcistacks/application-stacks.yaml';
-/** The key roster of an environment: what its README and KEYS.md list for the deploy. */
-const KEYS_OF = (environment: string): string => `.starcistacks/${environment}/runtime/env/KEYS.md`;
-const ROSTERS = '.starcistacks/<env>/runtime/env/KEYS.md';
-const ENVIRONMENT_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/u;
+/** The key roster of a unit (`<env>/<stack>`): what its README and KEYS.md list for the deploy. */
+const KEYS_OF = (unit: string): string => `.starcistacks/${unit}/runtime/env/KEYS.md`;
+const ROSTERS = '.starcistacks/<env>/<stack>/runtime/env/KEYS.md';
 const IMAGE_NAME = /^[a-z][a-z0-9-]*$/u;
 
 /** The tools the family runs. */
@@ -130,9 +130,9 @@ export const imageName = (reference: string): string => (reference.split('@')[0]
 const parsedStacks = (stacks: string): any => { try { return parseYaml(stacks); } catch { return null; } };
 const mappingOf = (value: unknown): Record<string, unknown> => (value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {});
 
-/** The key rosters the drift reads: the KEYS.md path of every environment the declaration names (dev, k3s and Swarm alike), sorted. */
+/** The key rosters the drift reads: the KEYS.md path of every unit the declaration names (dev, k3s and Swarm alike), sorted; a key that is no unit id is skipped. */
 export function rosterFiles(stacks: string): string[] {
-  return Object.keys(mappingOf(parsedStacks(stacks)?.environments)).filter((name) => ENVIRONMENT_NAME.test(name)).sort().map(KEYS_OF);
+  return Object.keys(mappingOf(parsedStacks(stacks)?.environments)).filter(isUnitId).sort().map(KEYS_OF);
 }
 
 /** The env var names the declarations hold: every upper-case name of application-stacks.yaml and of the key rosters of its environments (joined in `keys`). */

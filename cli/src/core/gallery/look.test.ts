@@ -6,7 +6,7 @@ import { appLookVerb, lookEnvOf, lookIndex, lookPlan, lookStamp, sessionCookies,
 const declared = {
     schema: "starci/app-look@1",
     envs: {
-        dev: {
+        "dev/app": {
             web: "https://app-dev.example.org",
             api: "http://localhost:3501",
             signIn: { path: "/auth/login", email: "owner@seed.example.test", password: { member: "seed", key: "SEED_MEMBER_PASSWORD" } },
@@ -22,13 +22,13 @@ void test("the verb is starci app look with the flags its usage names", () => {
 })
 
 void test("an environment is read from gallery/look.json; a missing file, environment or field is refused by code", () => {
-    const settings = lookEnvOf(JSON.stringify(declared), "dev")
+    const settings = lookEnvOf(JSON.stringify(declared), "dev/app")
     assert.equal(settings.web, "https://app-dev.example.org")
     assert.equal(settings.signIn.password.key, "SEED_MEMBER_PASSWORD")
-    assert.throws(() => lookEnvOf(null, "dev"), /LOOK_NOT_DECLARED|gallery\/look\.json is missing/u)
-    assert.throws(() => lookEnvOf(JSON.stringify(declared), "prod"), /declares no environment prod \(it declares dev\)/u)
-    assert.throws(() => lookEnvOf("{", "dev"), /is not JSON/u)
-    assert.throws(() => lookEnvOf(JSON.stringify({ ...declared, envs: { dev: { ...declared.envs.dev, password: "x" } } }), "dev"), /envs\.dev/u)
+    assert.throws(() => lookEnvOf(null, "dev/app"), /LOOK_NOT_DECLARED|gallery\/look\.json is missing/u)
+    assert.throws(() => lookEnvOf(JSON.stringify(declared), "prod"), /declares no environment prod \(it declares dev\/app\)/u)
+    assert.throws(() => lookEnvOf("{", "dev/app"), /is not JSON/u)
+    assert.throws(() => lookEnvOf(JSON.stringify({ ...declared, envs: { "dev/app": { ...declared.envs["dev/app"], password: "x" } } }), "dev/app"), /envs\.dev\/app/u)
 })
 
 void test("widths default to 1440 and 390 and take comma-separated or repeated values", () => {
@@ -38,7 +38,7 @@ void test("widths default to 1440 and 390 and take comma-separated or repeated v
 })
 
 void test("every route is shot at every width, under the workspace route unless already full", () => {
-    const settings = lookEnvOf(JSON.stringify(declared), "dev")
+    const settings = lookEnvOf(JSON.stringify(declared), "dev/app")
     const plan = lookPlan(settings, ["/chat", "/workspaces/other/leads", "/"], [1440, 390], "ws-demo")
     assert.deepEqual(plan.map((shot) => [shot.url, shot.width, shot.file]), [
         ["https://app-dev.example.org/workspaces/ws-demo/chat", 1440, "chat-1440.png"],

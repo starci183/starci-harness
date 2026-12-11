@@ -1,5 +1,6 @@
 // declaration.mts - the `data:` member of .starcistacks/application-stacks.yaml as `starci app data` reads it (PROJECT-STACKS-13, PROJECT-STACKS-14):
-// the stores with the argv of the app command that serves each, the seed-backup sets, and the label (`short` name, else name) of each environment.
+// the stores with the argv of the app command that serves each, the seed-backup sets, and the label of each unit (its `short` name, else its slug
+// `<env>-<stack>`: a repository name carries no slash).
 // R426 and R427 judge the declaration; this reads what they accepted and refuses what a verb cannot act on.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,6 +8,7 @@ import { isPlainObject as plain } from '../runtime/engine/plain-object.mjs';
 import { environmentLabel, repositoryName, resolveRepository } from '../runtime/scripts/hfs/rules/data-sets.mjs';
 import { readDeclaration } from '../release/index.mjs';
 import { refusal } from '../stack/errors.mjs';
+import { declaredUnits, unitSlug } from '../runtime/scripts/lib/stack-units.mjs';
 
 /** The age, in minutes, a backup may have and still protect a target from a sync (PROJECT-STACKS-6, the reset rule). */
 export const DEFAULT_MAX_AGE_MINUTES = 1440;
@@ -21,13 +23,16 @@ export interface DeclaredSet { id: string; purpose: string; stores: readonly str
 export interface DataDeclaration {
   /** The project `hfs.json` names. */
   project: string;
-  /** Every environment's name and the label its backup repository carries. */
+  /** Every unit's id (`<env>/<stack>`) and the label its backup repository carries. */
   environments: ReadonlyMap<string, string>;
   stores: readonly DeclaredStore[];
   sets: readonly DeclaredSet[];
 }
 
 const words = (value: unknown): string[] => (Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string' && item !== '') : []);
+
+/** The label of a unit: its declared `short`, else its slug `<env>-<stack>`. */
+const unitLabel = (environments: unknown, env: string): string => { const label = environmentLabel(environments, env); return label === env ? unitSlug(env) : label; };
 
 /** The declaration of the app at `root`; no `data:` member, no environment or an unreadable hfs.json is a refusal. */
 export function loadDataDeclaration(root: string): DataDeclaration {
@@ -36,7 +41,7 @@ export function loadDataDeclaration(root: string): DataDeclaration {
   let project: string;
   try { project = String((JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')) as { project?: unknown }).project ?? ''); } catch { project = ''; }
   if (project === '') throw refusal('DATA_DECLARATION_MISSING', 'hfs.json names no project');
-  const environments = new Map<string, string>(Object.keys(plain(doc.environments) ? doc.environments : {}).map((env) => [env, environmentLabel(doc.environments, env)]));
+  const environments = new Map<string, string>(declaredUnits(doc).map((env) => [env, unitLabel(doc.environments, env)]));
   const stores = (Array.isArray(data.stores) ? data.stores : []).flatMap((store: unknown): DeclaredStore[] => {
     if (!plain(store) || typeof store.id !== 'string') return [];
     const command = plain(store.adapter) && Array.isArray(store.adapter.command) ? words(store.adapter.command) : null;
@@ -62,7 +67,7 @@ export function requireEnvironment(declaration: DataDeclaration, name: string): 
 
 /** The first git destination of a set resolved for one environment: its repository (`{env}` replaced by the label) and name; null when the set names no git destination. */
 export function gitDestination(declaration: DataDeclaration, set: DeclaredSet, env: string): { repository: string; name: string } | null {
-  const label = declaration.environments.get(env) ?? env;
+  const label = declaration.environments.get(env) ?? unitSlug(env);
   for (const destination of set.to) {
     if (destination.driver !== 'git' || destination.repository === null) continue;
     const repository = resolveRepository(destination.repository, label);

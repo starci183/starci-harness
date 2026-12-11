@@ -20,10 +20,10 @@ const ENCRYPTED = 'ENC[AES256_GCM,data:AA==,iv:AA==,tag:AA==,type:str]';
 const envelope = (keys: string[]) => [...keys.map((key) => `${key}: ${ENCRYPTED}`), 'sops:', '  age:', `    - recipient: age1${'q'.repeat(58)}`,
   '      enc: |', '        -----BEGIN AGE ENCRYPTED FILE-----', '        YWdl', '        -----END AGE ENCRYPTED FILE-----', `  mac: ${ENCRYPTED}`, '  version: 3.13.2', ''].join('\n');
 const VALUE = 'synthetic-project-analysis-value';
-const MEMBER = '.starcistacks/dev/secrets/sonar.enc.yaml';
+const MEMBER = '.starcistacks/dev/app/secrets/sonar.enc.yaml';
 const CREDENTIAL = { id: 'analysis', project: 'org:project-a', key: 'PROJECT_ANALYSIS_TOKEN', custody: { repository: 'project-a', path: MEMBER } };
 const document = () => ({
-  environments: { dev: { runtime: 'docker-compose', secrets: [] } },
+  stacks: { app: { summary: 'the app' } }, environments: { 'dev/app': { runtime: 'docker-compose', secrets: [] } },
   ci: { github: { repository: 'owner/project-a' }, secrets: [{ name: 'SONAR_TOKEN', scope: 'repository' }], vars: [] },
   services: { sonar: { provider: 'sonarqube', mode: 'hosted', auth: 'token', host: { public: 'https://quality.example.invalid' },
     projects: [{ repository: 'project-b', key: 'org:project-b' }, { repository: 'project-a', key: 'org:project-a' }],
@@ -52,17 +52,17 @@ test('wrong repository, project, undeclared environment, admin identity, mismatc
   const changes = [
     (doc: ReturnType<typeof document>) => { doc.services.sonar.credentials[0]!.custody.repository = 'project-b'; },
     (doc: ReturnType<typeof document>) => { doc.services.sonar.credentials[0]!.project = 'not-a-project'; },
-    (doc: ReturnType<typeof document>) => { doc.services.sonar.credentials[0]!.custody.path = '.starcistacks/unknown/secrets/sonar.enc.yaml'; },
-    (doc: ReturnType<typeof document>) => { doc.services.sonar.credentials[0]!.custody.path = '.starcistacks/dev/secrets/other.enc.yaml'; },
+    (doc: ReturnType<typeof document>) => { doc.services.sonar.credentials[0]!.custody.path = '.starcistacks/unknown/app/secrets/sonar.enc.yaml'; },
+    (doc: ReturnType<typeof document>) => { doc.services.sonar.credentials[0]!.custody.path = '.starcistacks/dev/app/secrets/other.enc.yaml'; },
     (doc: ReturnType<typeof document>) => { doc.services.sonar.credentials[0]!.id = 'admin'; doc.services.sonar.ci.secrets[0]!.credential = 'admin'; },
     (doc: ReturnType<typeof document>) => { doc.services.sonar.ci.token = 'OTHER_TOKEN'; },
   ];
   for (const change of changes) { const doc = document(); change(doc); assert.equal(serviceBindings(doc, 'project-a').bindings.length, 0); assert.ok(serviceBindings(doc, 'project-a').problems.length); }
-  const runtime = { ...document(), environments: { dev: { deploy: { secrets: { grants: [{ service: 'api', from: [{ member: 'sonar', keys: ['PROJECT_ANALYSIS_TOKEN'] }] }] } } } } };
+  const runtime = { ...document(), stacks: { app: { summary: 'the app' } }, environments: { 'dev/app': { deploy: { secrets: { grants: [{ service: 'api', from: [{ member: 'sonar', keys: ['PROJECT_ANALYSIS_TOKEN'] }] }] } } } } };
   assert.equal(serviceBindings(runtime, 'project-a').bindings.length, 0);
-  const compose = { ...document(), environments: { dev: { runtime: 'docker-compose', secrets: [{ name: 'sonar-token', member: 'sonar', key: 'PROJECT_ANALYSIS_TOKEN', where: 'secrets/sonar' }] } } };
+  const compose = { ...document(), stacks: { app: { summary: 'the app' } }, environments: { 'dev/app': { runtime: 'docker-compose', secrets: [{ name: 'sonar-token', member: 'sonar', key: 'PROJECT_ANALYSIS_TOKEN', where: 'secrets/sonar' }] } } };
   assert.equal(serviceBindings(compose, 'project-a').bindings.length, 0);
-  const whole = { ...document(), environments: { dev: { secrets: [{ name: 'sonar', member: 'sonar' }] } } };
+  const whole = { ...document(), stacks: { app: { summary: 'the app' } }, environments: { 'dev/app': { secrets: [{ name: 'sonar', member: 'sonar' }] } } };
   assert.equal(serviceBindings(whole, 'project-a').bindings.length, 0);
   const operator = document();
   operator.services.sonar.credentials.push({ ...structuredClone(CREDENTIAL), id: 'admin-login', key: 'SONAR_PASSWORD' });
@@ -102,9 +102,9 @@ test('missing, ambiguous, wrong-project or unopenable custody fails without read
   assert.equal(await ciMain(argv, { ...options, stdin: () => { reads += 1; return VALUE; } }), 2);
   assert.equal(reads, 0); assert.equal(contacts, 0);
   doc.services.sonar.credentials[0]!.custody.repository = 'project-a'; write();
-  fs.writeFileSync(path.join(root, '.starcistacks/dev/secrets/sonar.enc'), 'synthetic legacy duplicate');
+  fs.writeFileSync(path.join(root, '.starcistacks/dev/app/secrets/sonar.enc'), 'synthetic legacy duplicate');
   assert.equal(await ciMain(argv.slice(0, -1), options), 2);
-  fs.unlinkSync(path.join(root, '.starcistacks/dev/secrets/sonar.enc'));
+  fs.unlinkSync(path.join(root, '.starcistacks/dev/app/secrets/sonar.enc'));
   fs.writeFileSync(path.join(root, MEMBER), envelope(['OTHER_KEY']));
   assert.equal(await ciMain(argv.slice(0, -1), options), 2, 'a known missing key refuses without a decrypt');
   fs.unlinkSync(path.join(root, MEMBER));
@@ -133,7 +133,7 @@ test('private endpoint CI renders an explicitly linked secret copy and never nee
   const base = document();
   const doc = { ...base, ci: { ...base.ci, secrets: [...base.ci.secrets, { name: 'PRIVATE_SONAR_HOST', scope: 'repository' }] },
     services: { sonar: { ...base.services.sonar, host: { fromCredential: 'endpoint' },
-      credentials: [...base.services.sonar.credentials, { id: 'endpoint', project: 'org:project-a', key: 'PRIVATE_SONAR_URL', custody: { repository: 'project-a', path: '.starcistacks/dev/secrets/sonar-profile.enc.yaml' } }],
+      credentials: [...base.services.sonar.credentials, { id: 'endpoint', project: 'org:project-a', key: 'PRIVATE_SONAR_URL', custody: { repository: 'project-a', path: '.starcistacks/dev/app/secrets/sonar-profile.enc.yaml' } }],
       ci: { ...base.services.sonar.ci, hostVar: 'PRIVATE_SONAR_HOST', secrets: [...base.services.sonar.ci.secrets, { name: 'PRIVATE_SONAR_HOST', credential: 'endpoint' }] } } } };
   assert.deepEqual(serviceBindings(doc, 'project-a').problems, []);
   assert.ok(serviceCredentialNames(doc).includes('PRIVATE_SONAR_HOST'));
@@ -180,7 +180,7 @@ test('native identity Git children receive no age identity or declared service c
 test('exact tooling custody is declared without a runtime grant; same-named app custody remains refused', (t) => {
   const { root, doc, write } = fixture(t);
   const before = fs.readFileSync(path.join(root, '.starcistacks/application-stacks.yaml'), 'utf8');
-  assert.deepEqual(declareKeys(root, 'dev', 'sonar', ['PROJECT_ANALYSIS_TOKEN']), { declared: [], byHand: [] });
+  assert.deepEqual(declareKeys(root, 'dev/app', 'sonar', ['PROJECT_ANALYSIS_TOKEN']), { declared: [], byHand: [] });
   assert.equal(fs.readFileSync(path.join(root, '.starcistacks/application-stacks.yaml'), 'utf8'), before);
   assert.equal(auditSecrets(root).some((finding) => finding.code === 'UNDECLARED_KEY'), false);
   const binding = serviceBindings(doc, 'project-a').bindings[0]!;
@@ -189,7 +189,7 @@ test('exact tooling custody is declared without a runtime grant; same-named app 
   fs.writeFileSync(path.join(root, '.github/workflows/ci.yml'), 'env:\n  SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}\n');
   const run = () => ciCustodyFindings({ repoRoot: root, repo: { kind: 'app' }, isRoot: true });
   assert.deepEqual(run(), []);
-  fs.writeFileSync(path.join(root, '.starcistacks/dev/secrets/runtime.enc.yaml'), envelope(['SONAR_TOKEN']));
+  fs.writeFileSync(path.join(root, '.starcistacks/dev/app/secrets/runtime.enc.yaml'), envelope(['SONAR_TOKEN']));
   assert.ok(run().some((finding) => finding.code === 'CI_SECRET_SEALED'));
   doc.services.sonar.credentials[0]!.project = 'org:project-b'; write();
   assert.equal(serviceBindings(doc, 'project-a').bindings.length, 0);

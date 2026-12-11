@@ -10,6 +10,7 @@
 //                                                    (<state base>/stack/<project>/<env>/logs/api.log); error, naming the queue, the job and the last error message.
 // All are read-only and never cached (a cache of live state is a lie). A stack that is not up is not judged: there is nothing live to read, and the check says so in one line.
 // The database is reached the way the deploy reaches its own: `docker exec` in the db container with the credentials the container holds (no custody is opened, no value is read).
+import { declaredUnits } from '../runtime/scripts/lib/stack-units.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildModel, declaredScopes, loadDatabase, planMigration } from '../db/migrate.mjs';
@@ -41,11 +42,11 @@ export interface LiveFinding { code: string; level: 'error' | 'warning'; path: s
 /** What the live checks answer: the findings and one line per check that ran or was skipped. */
 export interface LiveResult { findings: LiveFinding[]; lines: string[] }
 
-/** The docker-compose environments of the app that declare a database, by name. */
+/** The docker-compose units of the app (ids `<env>/<stack>`) that declare a database. */
 export function liveEnvironments(repoRoot: string): string[] {
   let declaration: { environments?: Record<string, { runtime?: unknown }> } | undefined;
   try { declaration = readYaml(path.join(repoRoot, STACKS_DIR, STACKS_FILE), STACKS_FILE); } catch { return []; }
-  return Object.keys(declaration?.environments ?? {}).filter((env) => isLocalEnvironment(repoRoot, env));
+  return declaredUnits(declaration).filter((env) => isLocalEnvironment(repoRoot, env));
 }
 
 /** The running container of the database service, or null when the stack is not up. */

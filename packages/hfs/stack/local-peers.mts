@@ -15,6 +15,7 @@ import path from 'node:path';
 import { machineFileFor, TEST_REGISTRY_ENV } from '../runtime/engine/db/machine.mjs';
 import { LOCAL_ROOT_ENV } from '../runtime/engine/runtime-root.mjs';
 import { BASE_PORT_SPAN, basePortProblems, overlapsReserved, rangesOverlap, RESERVED_PORTS } from '../runtime/scripts/hfs/stack-base-port.mjs';
+import { declaredUnits, levelOf } from '../runtime/scripts/lib/stack-units.mjs';
 import { readYaml, STACKS_DIR, STACKS_FILE } from './config.mjs';
 import type { StackContext } from './context.mjs';
 import type { LocalConfig } from './local-config.mjs';
@@ -70,13 +71,19 @@ function checkoutsOf(root: string): string[] {
   return [...new Set([path.resolve(root), ...worktrees])];
 }
 
-/** What one checkout declares for environment `env`: its project, its base, the ports it declares. */
+/**
+ * What one checkout declares at the environment of unit `env` (its level, dev for a local stack): its project, the first base its units of that
+ * level declare, and the ports they declare. Its stacks may be named otherwise than ours (dev/control beside our dev/app): the level decides.
+ */
 function declarationOf(checkout: string, env: string): { project: string; basePort: number | null; ports: number[] } {
   const project = String(JSON.parse(fs.readFileSync(path.join(checkout, 'hfs.json'), 'utf8')).project);
   const declaration = readYaml(path.join(checkout, STACKS_DIR, STACKS_FILE), STACKS_FILE);
-  const local = declaration?.environments?.[env]?.local ?? {};
-  const ports = Object.values(local.ports ?? {}).filter((port): port is number => Number.isInteger(port));
-  return { project, basePort: Number.isInteger(local.basePort) ? Number(local.basePort) : null, ports };
+  const level = levelOf(env);
+  // reason: parsed YAML; every field below is checked before it is read
+  const locals: any[] = declaredUnits(declaration).filter((unit) => levelOf(unit) === level).map((unit) => declaration.environments[unit]?.local ?? {});
+  const ports = [...new Set(locals.flatMap((local) => Object.values(local.ports ?? {}).filter((port): port is number => Number.isInteger(port))))];
+  const base = locals.find((local) => Number.isInteger(local.basePort))?.basePort;
+  return { project, basePort: base === undefined ? null : Number(base), ports };
 }
 
 /**
@@ -160,11 +167,11 @@ export const peersOf = (ctx: Pick<StackContext, 'env'>, local: Pick<LocalConfig,
 /** The doctor rows of the base port: the role table, then the overlap with every other project of the machine, naming each one compared. */
 export function basePortRows(local: LocalConfig, found: MachinePeers): Prerequisite[] {
   const base = local.basePort;
-  if (base === null) return [{ id: 'base port', ok: true, detail: 'not declared: declare environments.<env>.local.basePort so the ports follow the role table (R389)', fix: null }];
+  if (base === null) return [{ id: 'base port', ok: true, detail: 'not declared: declare environments.<env>/<stack>.local.basePort so the ports follow the role table (R389)', fix: null }];
   const problems = basePortProblems(local);
   const rows: Prerequisite[] = [problems.length === 0
     ? { id: 'base port', ok: true, detail: `${base} (${base}..${base + BASE_PORT_SPAN - 1}): the native process and compose ports follow the role table`, fix: null }
-    : { id: 'base port', ok: false, detail: problems.map((problem) => `${problem.at} ${problem.message}`).join('; '), fix: 'set the ports of environments.<env>.local.ports to the role table of PROJECT-STACKS-10 (front end base, api base+1, AI gateway base+2, further processes up to base+79, the compose services from base+80), or run starci app sync --execute' }];
+    : { id: 'base port', ok: false, detail: problems.map((problem) => `${problem.at} ${problem.message}`).join('; '), fix: 'set the ports of environments.<env>/<stack>.local.ports to the role table of PROJECT-STACKS-10 (front end base, api base+1, AI gateway base+2, further processes up to base+79, the compose services from base+80), or run starci app sync --execute' }];
   if (overlapsReserved(base)) rows.push({ id: 'port range reserved', ok: false, detail: `${base}..${base + BASE_PORT_SPAN - 1} overlaps ${RESERVED_PORTS.from}..${RESERVED_PORTS.to}, reserved for the shared UI-lane next dev preview`, fix: `change local.basePort so the range stays clear of ${RESERVED_PORTS.from}..${RESERVED_PORTS.to}` });
   const overlap = baseOverlap(base, found);
   rows.push({ id: 'port range', ok: overlap.clashes.length === 0, detail: overlapLine(overlap), fix: overlap.fix });

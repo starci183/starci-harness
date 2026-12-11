@@ -9,6 +9,7 @@ import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { DECLARATION, STACK_ROOT } from '../../lib/stack-declaration.mjs';
 import { found, readText } from './read.mjs';
 import type { Finding, Parsed } from './rule-types.mjs';
+import { isUnitId } from '../../lib/stack-units.mjs';
 
 export const BE_LOGGER_REQUIRED = 'BE_LOGGER_REQUIRED';
 const STACKS = `${STACK_ROOT}/${DECLARATION}`;
@@ -19,7 +20,7 @@ const TRANSPORT_IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimpo
 /** The environments that declare a non-empty `monitoring.logPush`, in declaration order. */
 function pushingEnvironments(doc: Parsed): string[] {
   const environments = plain(doc?.environments) ? doc.environments : {};
-  return Object.entries<Parsed>(environments).filter(([, spec]) => Array.isArray(spec?.monitoring?.logPush) && spec.monitoring.logPush.length > 0).map(([name]) => name);
+  return Object.entries<Parsed>(environments).filter(([name, spec]) => isUnitId(name) && Array.isArray(spec?.monitoring?.logPush) && spec.monitoring.logPush.length > 0).map(([name]) => name);
 }
 
 /** R40 findings of an app root: `all` is every tracked path of the app, app-relative. */

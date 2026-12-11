@@ -24,10 +24,10 @@ function judge(t: TestContext, invalid: boolean) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const files = {
     '.starcistacks/application-stacks.yaml': invalid ? declarationText.replace('owner: host', 'owner: repository') : declarationText,
-    '.starcistacks/dev/environment.json': '{}',
+    '.starcistacks/dev/app/environment.json': '{}',
     // the sealed member `app secret set` writes, and a legacy dotenv member
-    '.starcistacks/dev/secrets/ai.enc.yaml': 'sops: {}\n',
-    '.starcistacks/dev/secrets/legacy.enc': 'sops_version=3\n',
+    '.starcistacks/dev/app/secrets/ai.enc.yaml': 'sops: {}\n',
+    '.starcistacks/dev/app/secrets/legacy.enc': 'sops_version=3\n',
     ...(invalid ? { '.starcistacks/DESIGN.md': '# misplaced design' } : {}),
   };
   for (const [file, content] of Object.entries(files)) {

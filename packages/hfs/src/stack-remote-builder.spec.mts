@@ -33,8 +33,8 @@ const environment = (name: string, platforms = ['linux/amd64']) => ({ name, auto
 const STACK: DeclaredStack = {
   images: [{ service: 'api', app: 'core', buildArgs: false, sealed: false }, { service: 'web', app: 'web', buildArgs: true, sealed: true }],
   passEnv: [],
-  imageEnvironments: { production: ['core', 'web'] },
-  environments: [environment('production')],
+  imageEnvironments: { 'prod/app': ['core', 'web'] },
+  environments: [environment('prod/app')],
   imageCache: 'gha',
 };
 
@@ -108,7 +108,7 @@ test('actionlint accepts the pipeline with the remote builder when the machine h
 });
 
 test('a multi-architecture build stays on the runner even when the remote builder is declared (the builder is the server\'s amd64)', () => {
-  const workflows = rendered({ ...STACK, imageBuilder: 'remote', environments: [environment('production', ['linux/amd64', 'linux/arm64'])] });
+  const workflows = rendered({ ...STACK, imageBuilder: 'remote', environments: [environment('prod/app', ['linux/amd64', 'linux/arm64'])] });
   assert.doesNotMatch(workflows['images']!, /STARCI_BUILDER|starci-remote/u);
   assert.doesNotMatch(workflows['ci']!, /STARCI_BUILDER/u);
 });

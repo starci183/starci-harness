@@ -52,7 +52,7 @@ These hold for every role and every task. A rule with a gate names it; the other
    harness.
 10. **Read the repository's declarations, then its concepts, before its code.** Before any change in a repository, read
    that repository's `.starcistacks/application-stacks.yaml` whole (the gates it declares off and their reasons, its components,
-   environments, ports, tunnel, secret members and backing services) and the `.starcistacks/<env>/README.md` of every environment the
+   environments, ports, tunnel, secret members and backing services) and the `.starcistacks/<env>/<stack>/README.md` of every unit the
    task touches ([contexts/project/stacks.md](../project/stacks.md)); then its `.starciwork/concepts`: `concepts/README.md` first, the
    `conventions` concept, then the concept of every folder the task touches, and only then the code
    ([contexts/project/work.md](../project/work.md) PROJECT-WORK-7). A task that contradicts a declaration (it needs a gate the app

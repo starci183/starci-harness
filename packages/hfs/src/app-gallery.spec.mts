@@ -132,7 +132,7 @@ test('an app that declares no basePort cannot get a gallery port: the gate asks 
   fs.writeFileSync(stack, read(root, '.starcistacks/application-stacks.yaml').replace(/^\s+basePort: \d+\n/mu, ''));
   assert.equal(declaredBasePort(parseYaml(read(root, '.starcistacks/application-stacks.yaml'))), null);
   fs.rmSync(at(root, 'gallery'), { recursive: true });
-  assert.match(findings(root)[0]?.message ?? '', /declare environments\.dev\.local\.basePort/u);
+  assert.match(findings(root)[0]?.message ?? '', /declare environments\.dev\/<stack>\.local\.basePort/u);
 });
 
 test('only an app root is judged', (t) => {
@@ -166,7 +166,7 @@ test('app sync adds the gallery to an existing app, restores a hand edit, and a 
 test('the dev stack starts the gallery on base + 50 next to web and api, with its install, a readiness row and an origin', (t) => {
   const root = starter(t);
   const base = scaffoldBasePort('demo');
-  const local = loadLocalConfig({ repoRoot: root, env: 'dev' });
+  const local = loadLocalConfig({ repoRoot: root, env: 'dev/app' });
   const gallery = local.processes.find((run) => run.name === 'gallery');
   assert.deepEqual(local.processes.map((run) => run.name), ['api', 'web', 'gallery']);
   assert.equal(local.ports['gallery'], base + 50);
@@ -193,9 +193,9 @@ const declareGalleryHost = (root: string, host: string): void => {
 };
 
 test('the declared gallery hosts are the hosts of the routes named gallery, sorted; none is []', () => {
-  const doc = parseYaml('environments:\n  dev:\n    runtime: docker-compose\n    local:\n      basePort: 3100\n      tunnel:\n        name: t\n        routes:\n          - {name: web, host: web.example.org, port: web}\n          - {name: gallery, host: b-gallery.example.org, port: gallery}\n  prod:\n    runtime: swarm\n');
+  const doc = parseYaml('environments:\n  dev/app:\n    runtime: docker-compose\n    local:\n      basePort: 3100\n      tunnel:\n        name: t\n        routes:\n          - {name: web, host: web.example.org, port: web}\n          - {name: gallery, host: b-gallery.example.org, port: gallery}\n  prod/app:\n    runtime: swarm\n');
   assert.deepEqual(declaredGalleryHosts(doc), ['b-gallery.example.org']);
-  assert.deepEqual(declaredGalleryHosts({ environments: { dev: { runtime: 'docker-compose', local: { basePort: 3100 } } } }), []);
+  assert.deepEqual(declaredGalleryHosts({ environments: { 'dev/app': { runtime: 'docker-compose', local: { basePort: 3100 } } } }), []);
   assert.deepEqual(declaredGalleryHosts(null), []);
   assert.equal(galleryAllowedHosts([]), '[]');
   assert.equal(galleryAllowedHosts(['a.example.org']), '["a.example.org"]');
@@ -213,11 +213,11 @@ test(`a app that declares a gallery tunnel host gets it in server.allowedHosts a
   assert.equal(await run('--execute'), 0);
   assert.match(read(root, 'gallery/vite.config.js'), /allowedHosts: \["demo-gallery-dev\.example\.org"\]/u);
   assert.equal(await run(), 0, 'a second run changes nothing');
-  const local = loadLocalConfig({ repoRoot: root, env: 'dev' });
+  const local = loadLocalConfig({ repoRoot: root, env: 'dev/app' });
   assert.deepEqual(local.tunnel?.routes, [{ name: 'gallery', host: 'demo-gallery-dev.example.org', port: 'gallery' }]);
   assert.equal(local.ports['gallery'], galleryPort(local.basePort, PARAMS), 'the route reaches the derived gallery port');
   fs.rmSync(at(root, 'gallery'), { recursive: true });
-  assert.throws(() => loadLocalConfig({ repoRoot: root, env: 'dev' }), /STACK_LOCAL_TUNNEL_GALLERY|serves no gallery/u, 'a gallery route with no gallery is refused');
+  assert.throws(() => loadLocalConfig({ repoRoot: root, env: 'dev/app' }), /STACK_LOCAL_TUNNEL_GALLERY|serves no gallery/u, 'a gallery route with no gallery is refused');
 });
 
 test('the gallery route names the gallery port and needs a base port; any other route still names a declared port', () => {

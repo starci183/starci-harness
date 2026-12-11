@@ -1,6 +1,6 @@
 # Production environment key roster
 
-This inventory declares names, consumers and mounted file paths. Scaffolding generates the six declared encrypted members with placeholder values encrypted to this app's own age recipient. Replace their values through `starci app secret set --env production` after owner provisioning and before creating external secrets. The runtime template tracks no ciphertext; its specs generate members with ephemeral identities in disposable copies. Scaffolding supplies no deployment credential or successful deployment.
+This inventory declares names, consumers and mounted file paths. Scaffolding generates the six declared encrypted members with placeholder values encrypted to this app's own age recipient. Replace their values through `starci app secret set --env prod/app` after owner provisioning and before creating external secrets. The runtime template tracks no ciphertext; its specs generate members with ephemeral identities in disposable copies. Scaffolding supplies no deployment credential or successful deployment.
 
 | Key | Consumer |
 | --- | --- |
@@ -37,4 +37,4 @@ This inventory declares names, consumers and mounted file paths. Scaffolding gen
 | `NEXT_PUBLIC_STATICS_URL` | Front-end public base of the repo-owned statics: `https://storage.<host>/<bucket>/statics` (the `storage` service built from `.starcistacks/images/storage/Dockerfile`, PROJECT-STATICS-5) |
 | `STATICS_BUCKET`, `STATICS_PREFIX`, `STATICS_PUBLIC` | The `storage` service: the bucket, the prefix its entrypoint loads `statics/` into, and whether that prefix alone is publicly readable (`download` or `none`) |
 
-Public front-end configuration is supplied at build time and stays outside sealed custody. Set real values in the six `.starcistacks/production/secrets/*.enc` members at the declared paths; their versioned external secrets are `{{project}}-production-<member>-v1`. The database deploy workflow reads `DATABASE_URL` from the sealed `database-url` member of its environment; it never enters an API container.
+Public front-end configuration is supplied at build time and stays outside sealed custody. Set real values in the six `.starcistacks/prod/app/secrets/*.enc` members at the declared paths; their versioned external secrets are `{{project}}-prod-app-<member>-v1`. The database deploy workflow reads `DATABASE_URL` from the sealed `database-url` member of its environment; it never enters an API container.

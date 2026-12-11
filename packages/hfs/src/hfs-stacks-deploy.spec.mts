@@ -60,7 +60,7 @@ interface Model { hfs: any; declaration: any; stack: any; extra: Record<string, 
 function app(change: (model: Model) => void = () => {}) {
   const model: Model = {
     hfs: { hfs: 3, kind: 'app', project: 'shop' },
-    declaration: { environments: { production: { runtime: 'docker-swarm', composeFiles: ['infra/swarm/stack.yaml'], deploy: validDeploy() } } },
+    declaration: { stacks: { app: { summary: 'the app' } }, environments: { 'prod/app': { runtime: 'docker-swarm', composeFiles: ['infra/swarm/stack.yaml'], deploy: validDeploy() } } },
     stack: { services: { api: { image: 'app/api' }, web: { image: 'app/web' }, worker: { image: 'app/worker' } } },
     extra: { 'infra/swarm/routes.yml': 'routes: []\n', 'infra/swarm/api-public.env': 'PORT=1\n' },
     members: ['api', 'web', 'stack'],
@@ -75,14 +75,14 @@ function app(change: (model: Model) => void = () => {}) {
   };
   if (model.hfs) write('hfs.json', model.hfs);
   if (model.declaration) write(DECLARATION, model.declaration);
-  if (model.stack) write('.starcistacks/production/infra/swarm/stack.yaml', model.stack);
-  for (const [relative, content] of Object.entries(model.extra)) write(`.starcistacks/production/${relative}`, content);
-  for (const member of model.members) write(`.starcistacks/production/secrets/${member}.enc`, 'sealed');
+  if (model.stack) write('.starcistacks/prod/app/infra/swarm/stack.yaml', model.stack);
+  for (const [relative, content] of Object.entries(model.extra)) write(`.starcistacks/prod/app/${relative}`, content);
+  for (const member of model.members) write(`.starcistacks/prod/app/secrets/${member}.enc`, 'sealed');
   const files = [DECLARATION];
   return { repoRoot, files, all: files, repo: { kind: 'app' }, isRoot: true };
 }
 
-const production = (model: Model) => model.declaration.environments.production;
+const production = (model: Model) => model.declaration.environments['prod/app'];
 const deployOf = (model: Model) => production(model).deploy;
 const byText = (a: string, b: string) => a.localeCompare(b);
 const messages = (findings: { message: string }[]) => findings.map((finding) => finding.message);
@@ -90,27 +90,27 @@ const messages = (findings: { message: string }[]) => findings.map((finding) => 
 // A sealed member the environment has not sealed is STACKS_SEALED_MEMBER_MISSING (the code a pending cutover reports, PROJECT-STACKS-20).
 const MEMBER_MISSING = 'STACKS_SEALED_MEMBER_MISSING';
 const PROBLEMS: [string, (m: Model) => void, string, string?][] = [
-  ['a postDeploy entry that names no declared task', (m) => { deployOf(m).tasks = { sync: { service: 'api', command: ['node', 'dist/cli.js', 'sync'] } }; deployOf(m).postDeploy = ['sync', 'nope']; }, 'environments.production.deploy.postDeploy[1]: must name a task declared under deploy.tasks'],
-  ['a task timeout that is not whole seconds from 1 to 3600', (m) => { deployOf(m).tasks = { sync: { service: 'api', command: ['node', 'dist/cli.js', 'sync'], timeoutSeconds: 7200 } }; }, 'environments.production.deploy.tasks.sync.timeoutSeconds: must be a whole number of seconds'],
-  ['an unknown field', (m) => { deployOf(m).extra = 1; }, 'environments.production.deploy.extra: is not a field of the deploy block'],
-  ['a stack name that breaks its pattern', (m) => { deployOf(m).stack = 'Bad_Name'; }, 'environments.production.deploy.stack: must match'],
-  ['a volume that breaks its pattern', (m) => { deployOf(m).volumes = ['-bad']; }, 'environments.production.deploy.volumes[0]: must match'],
-  ['a config file that is missing', (m) => { deployOf(m).configs[0].file = 'infra/swarm/none.yml'; }, 'environments.production.deploy.configs[0].file: infra/swarm/none.yml does not exist'],
-  ['a public env file that is missing', (m) => { deployOf(m).environment.api.files = ['infra/swarm/gone.env']; }, 'environments.production.deploy.environment.api.files[0]'],
+  ['a postDeploy entry that names no declared task', (m) => { deployOf(m).tasks = { sync: { service: 'api', command: ['node', 'dist/cli.js', 'sync'] } }; deployOf(m).postDeploy = ['sync', 'nope']; }, 'environments.prod/app.deploy.postDeploy[1]: must name a task declared under deploy.tasks'],
+  ['a task timeout that is not whole seconds from 1 to 3600', (m) => { deployOf(m).tasks = { sync: { service: 'api', command: ['node', 'dist/cli.js', 'sync'], timeoutSeconds: 7200 } }; }, 'environments.prod/app.deploy.tasks.sync.timeoutSeconds: must be a whole number of seconds'],
+  ['an unknown field', (m) => { deployOf(m).extra = 1; }, 'environments.prod/app.deploy.extra: is not a field of the deploy block'],
+  ['a stack name that breaks its pattern', (m) => { deployOf(m).stack = 'Bad_Name'; }, 'environments.prod/app.deploy.stack: must match'],
+  ['a volume that breaks its pattern', (m) => { deployOf(m).volumes = ['-bad']; }, 'environments.prod/app.deploy.volumes[0]: must match'],
+  ['a config file that is missing', (m) => { deployOf(m).configs[0].file = 'infra/swarm/none.yml'; }, 'environments.prod/app.deploy.configs[0].file: infra/swarm/none.yml does not exist'],
+  ['a public env file that is missing', (m) => { deployOf(m).environment.api.files = ['infra/swarm/gone.env']; }, 'environments.prod/app.deploy.environment.api.files[0]'],
   ['a config path that leaves the environment directory', (m) => { deployOf(m).configs[0].file = '../secrets/api.enc'; }, 'must be a relative path inside the environment directory'],
-  ['an image for a service the stack does not run', (m) => { deployOf(m).images.ghost = { app: 'ghost' }; }, 'environments.production.deploy.images.ghost: ghost is not a service of the stack source'],
-  ['a grant for an unknown service', (m) => { deployOf(m).secrets.grants[1].service = 'ghost'; }, 'environments.production.deploy.secrets.grants[1].service: ghost is not a service'],
-  ['a verify exec check on an unknown service', (m) => { deployOf(m).verify.exec[0].service = 'ghost'; }, 'environments.production.deploy.verify.exec[0].service: ghost is not a service'],
-  ['a sealed member without a secrets file', (m) => { deployOf(m).secrets.grants[0].from[0].member = 'missing'; }, 'sealed member missing has no .starcistacks/<env>/secrets/missing.enc', MEMBER_MISSING],
+  ['an image for a service the stack does not run', (m) => { deployOf(m).images.ghost = { app: 'ghost' }; }, 'environments.prod/app.deploy.images.ghost: ghost is not a service of the stack source'],
+  ['a grant for an unknown service', (m) => { deployOf(m).secrets.grants[1].service = 'ghost'; }, 'environments.prod/app.deploy.secrets.grants[1].service: ghost is not a service'],
+  ['a verify exec check on an unknown service', (m) => { deployOf(m).verify.exec[0].service = 'ghost'; }, 'environments.prod/app.deploy.verify.exec[0].service: ghost is not a service'],
+  ['a sealed member without a secrets file', (m) => { deployOf(m).secrets.grants[0].from[0].member = 'missing'; }, 'sealed member missing has no .starcistacks/<env>/<stack>/secrets/missing.enc', MEMBER_MISSING],
   ['a build argument from an unknown sealed member', (m) => { deployOf(m).images.web.buildArgs.sealed.member = 'nowhere'; }, 'sealed member nowhere has no', MEMBER_MISSING],
-  ['an all-zero placeholder backup image', (m) => { deployOf(m).backup.image = `alpine:3.21@sha256:${'0'.repeat(64)}`; }, 'environments.production.deploy.backup.image: must be a digest-pinned image reference'],
-  ['an unpinned backup image', (m) => { deployOf(m).backup.image = 'alpine:3.21'; }, 'environments.production.deploy.backup.image'],
-  ['a duplicate config name', (m) => { deployOf(m).configs.push({ ...deployOf(m).configs[0], env: 'SHOP_CFG_OTHER' }); }, 'environments.production.deploy.configs: config name routes is declared twice'],
-  ['a verify entry with a bad url', (m) => { deployOf(m).verify.http[0].url = 'ftp://example.com'; }, 'environments.production.deploy.verify.http[0].url: must be an http(s) URL'],
-  ['a verify entry with a bad status', (m) => { deployOf(m).verify.http[0].status = 99; }, 'environments.production.deploy.verify.http[0].status'],
-  ['a verify exec check with a bad pattern', (m) => { deployOf(m).verify.exec[0].stdout = '('; }, 'environments.production.deploy.verify.exec[0].stdout: must be a valid regular expression'],
-  ['a settings key two settings entries name', (m) => { deployOf(m).secrets.settings = [{ member: 'stack', keys: ['JOBS_STALE'] }, { member: 'api', keys: ['JOBS_STALE'] }]; }, 'environments.production.deploy.secrets.settings[1].keys: JOBS_STALE is named by another settings entry'],
-  ['a settings list entry from an unknown sealed member', (m) => { deployOf(m).secrets.settings = [{ member: 'stack', keys: ['JOBS_STALE'] }, { member: 'nowhere', keys: ['N8N_HOST'] }]; }, 'environments.production.deploy.secrets.settings[1].member: sealed member nowhere has no', MEMBER_MISSING],
+  ['an all-zero placeholder backup image', (m) => { deployOf(m).backup.image = `alpine:3.21@sha256:${'0'.repeat(64)}`; }, 'environments.prod/app.deploy.backup.image: must be a digest-pinned image reference'],
+  ['an unpinned backup image', (m) => { deployOf(m).backup.image = 'alpine:3.21'; }, 'environments.prod/app.deploy.backup.image'],
+  ['a duplicate config name', (m) => { deployOf(m).configs.push({ ...deployOf(m).configs[0], env: 'SHOP_CFG_OTHER' }); }, 'environments.prod/app.deploy.configs: config name routes is declared twice'],
+  ['a verify entry with a bad url', (m) => { deployOf(m).verify.http[0].url = 'ftp://example.com'; }, 'environments.prod/app.deploy.verify.http[0].url: must be an http(s) URL'],
+  ['a verify entry with a bad status', (m) => { deployOf(m).verify.http[0].status = 99; }, 'environments.prod/app.deploy.verify.http[0].status'],
+  ['a verify exec check with a bad pattern', (m) => { deployOf(m).verify.exec[0].stdout = '('; }, 'environments.prod/app.deploy.verify.exec[0].stdout: must be a valid regular expression'],
+  ['a settings key two settings entries name', (m) => { deployOf(m).secrets.settings = [{ member: 'stack', keys: ['JOBS_STALE'] }, { member: 'api', keys: ['JOBS_STALE'] }]; }, 'environments.prod/app.deploy.secrets.settings[1].keys: JOBS_STALE is named by another settings entry'],
+  ['a settings list entry from an unknown sealed member', (m) => { deployOf(m).secrets.settings = [{ member: 'stack', keys: ['JOBS_STALE'] }, { member: 'nowhere', keys: ['N8N_HOST'] }]; }, 'environments.prod/app.deploy.secrets.settings[1].member: sealed member nowhere has no', MEMBER_MISSING],
 ];
 
 test(`${CODE}: accepts a valid deploy block`, () => {
@@ -140,7 +140,7 @@ test(`${CODE}: reports one finding per problem`, () => {
     deployOf(m).backup.image = 'alpine:3.21';
   }));
   assert.deepEqual(messages(findings).map((message) => message.split(':')[0]!).sort(byText), [
-    'environments.production.deploy.backup.image', 'environments.production.deploy.extra', 'environments.production.deploy.volumes[0]',
+    'environments.prod/app.deploy.backup.image', 'environments.prod/app.deploy.extra', 'environments.prod/app.deploy.volumes[0]',
   ]);
   assert.ok(findings.every((finding) => finding.code === CODE));
 });
@@ -155,13 +155,13 @@ test(`${CODE}: flags a shell script with CRLF line endings, once per file, and l
   }));
   assert.equal(findings.length, 1);
   assert.equal(findings[0]!.code, CODE);
-  assert.equal(findings[0]!.path, '.starcistacks/production/infra/swarm/worker/entrypoint.sh');
+  assert.equal(findings[0]!.path, '.starcistacks/prod/app/infra/swarm/worker/entrypoint.sh');
   assert.match(findings[0]!.message, /CRLF line endings.*\*\.sh text eol=lf/u);
 });
 
 test(`${CODE}: a deploy block whose environment directory is absent has no line-ending finding`, () => {
   const model = app();
-  fs.rmSync(path.join(model.repoRoot, '.starcistacks', 'production'), { recursive: true, force: true });
+  fs.rmSync(path.join(model.repoRoot, '.starcistacks', 'prod', 'app'), { recursive: true, force: true });
   assert.ok(stacksDeployFindings(model).every((finding) => finding.path === DECLARATION));
 });
 
@@ -169,7 +169,7 @@ test(`${CODE}: accepts an environment without a deploy block and a non-swarm env
   const withoutBlock = app((m) => { delete production(m).deploy; });
   assert.deepEqual(stacksDeployFindings(withoutBlock), []);
   const compose = app((m) => {
-    m.declaration.environments.local = { runtime: 'docker-compose', deploy: { unknown: true } };
+    m.declaration.environments['dev/app'] = { runtime: 'docker-compose', deploy: { unknown: true } };
     m.declaration.environments['bad env'] = { runtime: 'docker-swarm', deploy: { unknown: true } };
     m.declaration.environments.notes = 'text';
   });
@@ -178,11 +178,11 @@ test(`${CODE}: accepts an environment without a deploy block and a non-swarm env
 
 test(`${CODE}: judges every swarm environment under its own name`, () => {
   const findings = stacksDeployFindings(app((m) => {
-    m.declaration.environments.staging = { runtime: 'docker-swarm', composeFiles: ['infra/swarm/stack.yaml'], deploy: { stack: 'shop', bogus: true } };
+    m.declaration.environments['staging/app'] = { runtime: 'docker-swarm', composeFiles: ['infra/swarm/stack.yaml'], deploy: { stack: 'shop', bogus: true } };
     deployOf(m).extra = 1;
   }));
   assert.deepEqual(messages(findings).map((message) => message.split(':')[0]!).sort(byText), [
-    'environments.production.deploy.extra', 'environments.staging.deploy.bogus',
+    'environments.prod/app.deploy.extra', 'environments.staging/app.deploy.bogus',
   ]);
 });
 
@@ -215,7 +215,7 @@ test(`${CODE}: a missing declaration, a missing hfs.json and a non-mapping decla
   const noProject = app((m) => { m.hfs = null; delete deployOf(m).stack; });
   assert.deepEqual(stacksDeployFindings(noProject), []);
   const badProject = app((m) => { m.hfs = { project: 'Bad_Project' }; delete deployOf(m).stack; });
-  assert.deepEqual(messages(stacksDeployFindings(badProject)), ['environments.production.deploy.stack: the stack name Bad_Project must match /^[a-z][a-z0-9-]*$/u']);
+  assert.deepEqual(messages(stacksDeployFindings(badProject)), ['environments.prod/app.deploy.stack: the stack name Bad_Project must match /^[a-z][a-z0-9-]*$/u']);
 });
 
 test(`${CODE}: only an app root is judged`, () => {
@@ -233,7 +233,7 @@ test(`${CODE}: only an app root is judged`, () => {
 test(`${CODE}: the app check wires the finder, reports the declaration path and ships the catalog explanation`, () => {
   const context = app((m) => { deployOf(m).extra = 1; });
   const wired = a15Findings(context).filter((finding) => finding.code === CODE);
-  assert.deepEqual(messages(wired), ['environments.production.deploy.extra: is not a field of the deploy block']);
+  assert.deepEqual(messages(wired), ['environments.prod/app.deploy.extra: is not a field of the deploy block']);
   const declaration = {
     hfs: 3, kind: 'app', project: 'shop', sides: { be: { apps: [{ name: 'core', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } },
   };

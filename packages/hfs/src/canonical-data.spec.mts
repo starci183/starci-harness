@@ -17,7 +17,7 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 const OWNER = `age1${'q'.repeat(58)}`;
 const SERVER = `age1${'s'.repeat(58)}`;
 const ENC = 'ENC[AES256_GCM,data:AA==,iv:AA==,tag:AA==,type:str]';
-const APP_WIDE = String.raw`\.starcistacks[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc$`;
+const APP_WIDE = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc$`;
 const SECRET_VALUE = 'fake-secret-value-not-to-print';
 
 /** Runs main and collects both streams. */
@@ -36,13 +36,13 @@ const MEMBER = `K1: ${ENC}\nK2: ${ENC}\nsops:\n  age:\n    - recipient: ${OWNER}
 
 test('every secret action but init names its environment with --env; a positional environment fails as an operand error, never as the slug', async (t) => {
   const { root, env } = app(t, { 'gateway.enc.yaml': MEMBER });
-  const unset = await run(['secret', 'unset', '--env', 'dev', 'gateway', 'K1'], { cwd: root, env });
+  const unset = await run(['secret', 'unset', '--env', 'dev/app', 'gateway', 'K1'], { cwd: root, env });
   assert.equal(unset.code, 0, unset.err);
-  assert.equal(unset.out, 'dry run: would unset K1 from dev/gateway (1 key remain); add --execute\n');
-  const listed = await run(['secret', 'list', '--env', 'dev'], { cwd: root, env });
+  assert.equal(unset.out, 'dry run: would unset K1 from dev/app/gateway (1 key remain); add --execute\n');
+  const listed = await run(['secret', 'list', '--env', 'dev/app'], { cwd: root, env });
   assert.equal(listed.code, 0, listed.err);
   assert.match(listed.out, /K1/u);
-  const audit = await run(['secret', 'audit', '--env', 'dev'], { cwd: root, env });
+  const audit = await run(['secret', 'audit', '--env', 'dev/app'], { cwd: root, env });
   assert.notEqual(audit.code, 2, audit.err);
   assert.equal((await run(['secret', 'audit'], { cwd: root, env })).code, audit.code, 'audit takes --env optionally');
   for (const action of ['set', 'get', 'unset', 'rename', 'remove', 'materialize', 'list', 'verify', 'recipients', 'migrate', 'split', 'server-key']) {
@@ -56,7 +56,7 @@ test('every secret action but init names its environment with --env; a positiona
     assert.match(old.err, /usage: starci app secret/u, argv.join(' '));
   }
   // init takes --env only for a docker-compose dev environment (secret-dev-init.mts); an app with no such environment is refused.
-  const init = await run(['secret', 'init', '--env', 'dev'], { cwd: root, env });
+  const init = await run(['secret', 'init', '--env', 'dev/app'], { cwd: root, env });
   assert.equal(init.code, 2);
   assert.match(init.err, /secret init --env dev/u);
 });
@@ -66,20 +66,20 @@ test('secret recipients --add/--remove are dry until --execute: the dry run says
   const file = path.join(root, '.sops.yaml');
   fs.writeFileSync(file, `creation_rules:\n  - path_regex: '${APP_WIDE}'\n    age: ${OWNER}\n`);
   const before = fs.readFileSync(file, 'utf8');
-  const dry = await run(['secret', 'recipients', '--env', 'production', '--add', SERVER], { cwd: root, env });
+  const dry = await run(['secret', 'recipients', '--env', 'prod/app', '--add', SERVER], { cwd: root, env });
   assert.equal(dry.code, 0, dry.err);
-  assert.equal(dry.out, `dry run: would set the production recipients of .sops.yaml to ${OWNER}, ${SERVER} (now ${OWNER}); add --execute\n`);
+  assert.equal(dry.out, `dry run: would set the prod/app recipients of .sops.yaml to ${OWNER}, ${SERVER} (now ${OWNER}); add --execute\n`);
   assert.equal(fs.readFileSync(file, 'utf8'), before, 'the dry run leaves .sops.yaml byte for byte');
-  const dryRemove = await run(['secret', 'recipients', '--env', 'production', '--add', SERVER, '--remove', OWNER], { cwd: root, env });
+  const dryRemove = await run(['secret', 'recipients', '--env', 'prod/app', '--add', SERVER, '--remove', OWNER], { cwd: root, env });
   assert.equal(dryRemove.code, 0, dryRemove.err);
   assert.equal(fs.readFileSync(file, 'utf8'), before);
-  const refused = await run(['secret', 'recipients', '--env', 'production', '--remove', 'age1xxx'], { cwd: root, env });
+  const refused = await run(['secret', 'recipients', '--env', 'prod/app', '--remove', 'age1xxx'], { cwd: root, env });
   assert.equal(refused.code, 2, 'a refusal stays a refusal in the dry run');
-  assert.equal((await run(['secret', 'recipients', '--env', 'production'], { cwd: root, env })).out, `production: ${OWNER}\n`);
-  const executed = await run(['secret', 'recipients', '--env', 'production', '--add', SERVER, '--execute'], { cwd: root, env });
+  assert.equal((await run(['secret', 'recipients', '--env', 'prod/app'], { cwd: root, env })).out, `prod/app: ${OWNER}\n`);
+  const executed = await run(['secret', 'recipients', '--env', 'prod/app', '--add', SERVER, '--execute'], { cwd: root, env });
   assert.equal(executed.code, 0, executed.err);
   assert.equal(parseYaml(fs.readFileSync(file, 'utf8')).creation_rules[0].age, `${OWNER},${SERVER}`);
-  assert.equal((await run(['secret', 'recipients', '--env', 'production', '--execute'], { cwd: root, env })).code, 2, '--execute alone has nothing to execute');
+  assert.equal((await run(['secret', 'recipients', '--env', 'prod/app', '--execute'], { cwd: root, env })).code, 2, '--execute alone has nothing to execute');
 });
 
 // ---- ci
@@ -88,14 +88,14 @@ const CI_DECLARATION = `ci:
   secrets:
     - name: DEPLOY_TOKEN
       scope: environment
-      environment: production
+      environment: prod/app
   vars:
     - name: PUBLIC_HOST
       scope: repository
       value: https://example.invalid
     - name: VPS_USER
       scope: environment
-      environment: production
+      environment: prod/app
       ownerValue: true
 `;
 
@@ -115,19 +115,19 @@ test('ci secret set is dry until --execute: it names what it would set, reads no
   const { root, calls, tools } = ciApp(t);
   let reads = 0;
   const stdin = () => { reads += 1; return `${SECRET_VALUE}\n`; };
-  const argv = ['ci', 'secret', 'set', 'DEPLOY_TOKEN', '--env', 'production', '--repo', 'example/app'];
+  const argv = ['ci', 'secret', 'set', 'DEPLOY_TOKEN', '--env', 'prod/app', '--repo', 'example/app'];
   const dry = await run(argv, { cwd: root, tools, stdin, env: {} });
   assert.equal(dry.code, 0, dry.err);
-  assert.equal(dry.out, 'dry run: would set secret DEPLOY_TOKEN (environment:production) from the value on stdin; add --execute\n');
+  assert.equal(dry.out, 'dry run: would set secret DEPLOY_TOKEN (environment:prod-app) from the value on stdin; add --execute\n');
   assert.equal(reads, 0);
   assert.deepEqual(calls, []);
-  const refused = await run(['ci', 'secret', 'set', 'UNDECLARED', '--env', 'production'], { cwd: root, tools, stdin, env: {} });
+  const refused = await run(['ci', 'secret', 'set', 'UNDECLARED', '--env', 'prod/app'], { cwd: root, tools, stdin, env: {} });
   assert.equal(refused.code, 2, 'the dry run still judges the declaration');
   assert.match(refused.err, /^CI_NAME_UNDECLARED/u);
   const executed = await run([...argv, '--execute'], { cwd: root, tools, stdin, env: {} });
   assert.equal(executed.code, 0, executed.err);
-  assert.equal(executed.out, 'set secret DEPLOY_TOKEN (environment:production)\n');
-  assert.deepEqual(calls, [{ command: 'gh', args: ['secret', 'set', 'DEPLOY_TOKEN', '--env', 'production', '--repo', 'example/app'], input: SECRET_VALUE }]);
+  assert.equal(executed.out, 'set secret DEPLOY_TOKEN (environment:prod-app)\n');
+  assert.deepEqual(calls, [{ command: 'gh', args: ['secret', 'set', 'DEPLOY_TOKEN', '--env', 'prod-app', '--repo', 'example/app'], input: SECRET_VALUE }]);
   for (const text of [dry.out, dry.err, executed.out, executed.err]) assert.ok(!text.includes(SECRET_VALUE));
 });
 
@@ -138,22 +138,22 @@ test('ci var set is dry until --execute: public and owner-supplied variables are
   const dryPublic = await run(['ci', 'var', 'set', 'PUBLIC_HOST', '--repo', 'example/app'], { cwd: root, tools, stdin, env: {} });
   assert.equal(dryPublic.code, 0, dryPublic.err);
   assert.equal(dryPublic.out, 'dry run: would set variable PUBLIC_HOST (repository); add --execute\n');
-  const dryOwner = await run(['ci', 'var', 'set', 'VPS_USER', '--env', 'production', '--repo', 'example/app'], { cwd: root, tools, stdin, env: {} });
+  const dryOwner = await run(['ci', 'var', 'set', 'VPS_USER', '--env', 'prod/app', '--repo', 'example/app'], { cwd: root, tools, stdin, env: {} });
   assert.equal(dryOwner.code, 0, dryOwner.err);
-  assert.equal(dryOwner.out, 'dry run: would set variable VPS_USER (environment:production) from the value on stdin; add --execute\n');
+  assert.equal(dryOwner.out, 'dry run: would set variable VPS_USER (environment:prod-app) from the value on stdin; add --execute\n');
   const drift = await run(['ci', 'var', 'set', 'PUBLIC_HOST', '--value', 'https://other.invalid'], { cwd: root, tools, stdin, env: {} });
   assert.equal(drift.code, 2, 'a value that differs from the manifest is refused in the dry run too');
   assert.match(drift.err, /^CI_VAR_DRIFT/u);
-  const argvOwner = await run(['ci', 'var', 'set', 'VPS_USER', '--env', 'production', '--value', 'x'], { cwd: root, tools, stdin, env: {} });
+  const argvOwner = await run(['ci', 'var', 'set', 'VPS_USER', '--env', 'prod/app', '--value', 'x'], { cwd: root, tools, stdin, env: {} });
   assert.equal(argvOwner.code, 2);
   assert.match(argvOwner.err, /^CI_VALUE_ARGV/u);
   assert.equal(reads, 0);
   assert.deepEqual(calls, [] as typeof calls);
   assert.equal((await run(['ci', 'var', 'set', 'PUBLIC_HOST', '--repo', 'example/app', '--execute'], { cwd: root, tools, stdin, env: {} })).code, 0);
-  assert.equal((await run(['ci', 'var', 'set', 'VPS_USER', '--env', 'production', '--repo', 'example/app', '--execute'], { cwd: root, tools, stdin, env: {} })).code, 0);
+  assert.equal((await run(['ci', 'var', 'set', 'VPS_USER', '--env', 'prod/app', '--repo', 'example/app', '--execute'], { cwd: root, tools, stdin, env: {} })).code, 0);
   assert.deepEqual(calls.map((call) => call.args), [
     ['variable', 'set', 'PUBLIC_HOST', '--body', 'https://example.invalid', '--repo', 'example/app'],
-    ['variable', 'set', 'VPS_USER', '--body', SECRET_VALUE, '--env', 'production', '--repo', 'example/app'],
+    ['variable', 'set', 'VPS_USER', '--body', SECRET_VALUE, '--env', 'prod-app', '--repo', 'example/app'],
   ]);
   assert.equal(reads, 1);
 });

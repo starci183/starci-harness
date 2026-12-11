@@ -45,7 +45,7 @@ src/
   | machine output | `--json`; `--format` only where a second, non-JSON format exists (the codemod's markdown report) |
   | seconds to wait | `--timeout <s>`. Every duration is in seconds; `--wait <s>` is only a block-until loop, `--retry <s>` a retry interval |
   | an exact commit | `--sha <sha>`; `--base <ref>` is a comparison base, `--ref <name>` a ref name |
-  | an environment of `.starcistacks` | `--env <env>`, required by every effect verb |
+  | a unit `<env>/<stack>` of `.starcistacks` (environment dev, staging or prod; a bare environment when it holds one stack) | `--env <env>/<stack>`, required by every effect verb |
   | the variable holding a database URL | `--db-url-env <NAME>` |
   | the app or checkout folder | `--cwd <dir>`; `--project <name\|key>` is a registered project |
   | an output path | `--out <path>`; `--backup-out` is a deploy's second output |
@@ -452,7 +452,7 @@ A command check whose scoped jest run holds an opt-in live suite (a spec calling
 `useSandbox<Client>(...)`, named by the task's command or its own changed spec), and a worker's own run of one through `starci test live <spec...> [--run
 <suite>]` (`core/test/live.ts`, made by the same `prepareSuite` of `harness/run-checks.ts` under a heavy-command slot,
 the worker seeing only key names), reads the keys the suite's world declares from the app's
-custody, the sealed members of `.starcistacks/<env>/secrets` (`dev`, else the one environment that has secrets) in the
+custody, the sealed members of `.starcistacks/<env>/<stack>/secrets` (the one `dev` unit, else the one unit that has secrets) in the
 checkout the run executes (a wave's branch head, a verify's candidate, the worker's worktree), so a member sealed on a
 workflow's branch is found before it reaches main, opened with the @starci/hfs code `app secret materialize` decrypts with
 and the age identity found from the app's main checkout in the order of PROJECT-STACKS-5, and
@@ -941,7 +941,7 @@ for one key, one `KEY=value` line per key for several), sealing every key in one
 `secretKeys`: every `app` verb (`runHfs`) and `harness/custody.ts` hand @starci/hfs the loader's reader of it
 (`hostAgeIdentity`), read only when neither the environment nor the app's own `.claude/secret.env` selects an identity. It looks in
 this CLI's own secret.env, then in the harness home's (`harnessHomeOf` of the verb's directory: the nearest ancestor that is a
-harness checkout or whose `.claude` is one), so a CLI an app installs, which carries no secret.env, still finds the host's key. An app keeps its custody in `.starcistacks/<env>/secrets/<member>.enc.yaml`
+harness checkout or whose `.claude` is one), so a CLI an app installs, which carries no secret.env, still finds the host's key. An app keeps its custody in `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml`
 under the app's `.sops.yaml`. Another shared key is one line in `secretKeys`, its entry in
 secret.env.example and one `set --from-host` per app.
 

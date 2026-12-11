@@ -857,7 +857,7 @@ ruleParams:
     # R334: the only `.query(` outside platform/database's composer and the test world is the pass-through of a file listed here
     # (or in hfs.json sides.be.sqlPassThrough), whose SQL text is not the app's own. Paths are relative to the side folder.
     sqlPassThrough:
-      - {file: src/modules/platform/database/seed-runner.service.ts, reason: "the tracked seed files' text, run as it is (the sql/ entries of .starcistacks/seeds/, then of .starcistacks/<env>/seeds/); the app writes no SQL there"}
+      - {file: src/modules/platform/database/seed-runner.service.ts, reason: "the tracked seed files' text, run as it is (the sql/ entries of .starcistacks/seeds/, then of .starcistacks/<env>/<stack>/seeds/); the app writes no SQL there"}
     schemaAuthority: sql
 slots:
   - id: app.declaration
@@ -1516,21 +1516,23 @@ slots:
       - application-stacks.yaml
       - images/<name>/**
       - hosts/<name>.yaml # the host files of the VPSes the app runs on: starci host plan|apply|status (contexts/harness/host-config.md)
-      - <env>/README.md
-      - <env>/environment.json
-      - <env>/infra/{compose,swarm,k3s}/**
-      - <env>/infra/metadata.json
-      - <env>/runtime/{config,env}/**
-      - <env>/runtime/env/KEYS.md
-      - "<env>/secrets/<slug>.{enc.yaml,enc}"
-      - <env>/secrets/.gitkeep
+      - <env>/<stack>/.gitkeep # a stack folder holding only .gitkeep is a planned placeholder
+      - <env>/<stack>/README.md
+      - <env>/<stack>/environment.json
+      - <env>/<stack>/infra/{compose,swarm,k3s}/**
+      - <env>/<stack>/infra/metadata.json
+      - <env>/<stack>/runtime/{config,env}/**
+      - <env>/<stack>/runtime/env/KEYS.md
+      - "<env>/<stack>/secrets/<slug>.{enc.yaml,enc}"
+      - <env>/<stack>/secrets/.gitkeep
       - seeds/seeds.yaml
       - seeds/{sql,data,files}/**
-      - <env>/seeds/seeds.yaml
-      - <env>/seeds/{sql,data,files}/**
+      - <env>/<stack>/seeds/seeds.yaml
+      - <env>/<stack>/seeds/{sql,data,files}/**
     forbids:
-      - <env>/runtime/files/**
-      - "**/*.enc outside <env>/secrets/"
+      - <env>/<stack>/runtime/files/**
+      - "**/*.enc outside <env>/<stack>/secrets/"
+      - "<env>/{infra,runtime,secrets,seeds,README.md,environment.json} and any other <name>/ (the one-level layout: starci app stacks migrate)"
       - DESIGN.md
       - deployment.json
       - k8s/ at root
@@ -1600,8 +1602,8 @@ slots:
     tracked: external
     tier: none
     tests: none
-    goesTo: .starcistacks/<env>/secrets/<slug>.enc.yaml (at the app root); decrypted values only in memory or
-      under %LOCALAPPDATA%/StarCi/secrets/<project>/<env>/ via *_FILE
+    goesTo: .starcistacks/<env>/<stack>/secrets/<slug>.enc.yaml (at the app root); decrypted values only in memory or
+      under %LOCALAPPDATA%/StarCi/secrets/<project>/<env>/<stack>/ via *_FILE
     rules:
       - HFS_PLAINTEXT_SECRET
   - id: app.db
@@ -1988,8 +1990,8 @@ slots:
     tracked: external
     tier: none
     tests: none
-    goesTo: .starcistacks/<env>/secrets/<slug>.enc.yaml (at the app root); decrypted values only in memory or
-      under %LOCALAPPDATA%/StarCi/secrets/<project>/<env>/ via *_FILE
+    goesTo: .starcistacks/<env>/<stack>/secrets/<slug>.enc.yaml (at the app root); decrypted values only in memory or
+      under %LOCALAPPDATA%/StarCi/secrets/<project>/<env>/<stack>/ via *_FILE
     rules:
       - HFS_PLAINTEXT_SECRET
   - id: be.root-e2e

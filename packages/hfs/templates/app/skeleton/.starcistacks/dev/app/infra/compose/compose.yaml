@@ -1,5 +1,5 @@
-# The dev environment's dependencies, run by `starci app stack up --env dev --execute` (PROJECT-STACKS-3, PROJECT-STACKS-6).
-# Host ports come from environments.dev.local.ports through STACK_PORT_<NAME>, which derive from the project base port (R389, PROJECT-STACKS-10);
+# The dev environment's dependencies, run by `starci app stack up --env dev/app --execute` (PROJECT-STACKS-3, PROJECT-STACKS-6).
+# Host ports come from the local.ports of the dev/app environment through STACK_PORT_<NAME>, which derive from the project base port (R389, PROJECT-STACKS-10);
 # every credential is read from a file through the least grant of its service (STACK_GRANT_<NAME>, a directory holding only that service's
 # keys), never from the environment. Every port publishes on loopback only.
 # `mail` is the dev mail sink (Mailpit, an unmodified upstream image pinned by digest in contexts/stack/pins.yaml): the api sends the
@@ -8,11 +8,11 @@
 # plus the statics/ folder, which its entrypoint loads into the bucket; PROJECT-STATICS-2):
 # its root credentials are the dev `storage` member's keys, the same keys the api signs with, and the api creates its bucket on its first
 # readiness probe. The api and web run natively against these containers.
-name: {{project}}-dev
+name: {{project}}-dev-app
 services:
   db:
     build:
-      context: ../../../images/db
+      context: ../../../../images/db
     image: {{project}}-db:local
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_PASSWORD
@@ -46,13 +46,13 @@ services:
     restart: unless-stopped
   storage:
     build:
-      context: ../../../..
+      context: ../../../../..
       dockerfile: .starcistacks/images/storage/Dockerfile
     image: {{project}}-storage:local
     environment:
       MINIO_ROOT_USER_FILE: /run/secrets/STORAGE_ACCESS_KEY_ID
       MINIO_ROOT_PASSWORD_FILE: /run/secrets/STORAGE_SECRET_ACCESS_KEY
-      STATICS_BUCKET: {{project}}-dev
+      STATICS_BUCKET: {{project}}-dev-app
       STATICS_PREFIX: statics
       STATICS_PUBLIC: download
     ports:

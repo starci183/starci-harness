@@ -10,7 +10,7 @@
 // an https link), `appliesTo` (app-relative globs: the paths it judges; a rule reaches a package by naming its paths) and exactly one engine:
 //   hfs    '<file>'                                  a file of ext/hfs/; `starci app check` runs it over the tracked files `appliesTo` matches
 //   lint   { tool: 'eslint', file: '<file>' }        a file of ext/lint/; loaded for the files `appliesTo` matches in the config that owns them
-// Every secret target is { id, why, root, environments: {<env>: <file>}, recipients, under?, depth? }: a sealed file outside the stack's members that
+// Every secret target is { id, why, root, environments: {<env>/<stack>: <file>}, recipients, under?, depth? }: a sealed file outside the stack's members that
 // `starci app secret set|unset|list --env <env> --ext <id>` writes (PROJECT-STACKS-5, R429); the harness resolves it here and knows nothing of its content.
 // Every check is { id, run, why, reads?, refs? }: a kebab-case id, `run` a file `ext/checks/<name>.mjs`, what it guards, and optionally what it reads (tracked files or folders) and the git revisions `<ref>:<path>` it compares the tree with, which scope and cache its verdict (cache/project-checks.mts runs it).
 // An extension only adds: a rule or manifest with any other key (an `off`, `overrides` or `disable`), a code the harness already reports, an id or a
@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { braceVariants, globExpression } from './glob.mjs';
+import { UNIT_ID } from './stack-units.mjs';
 
 /** The folder of a project's extension, at the app root. */
 export const PROJECT_EXT_DIR = 'ext';
@@ -61,7 +62,7 @@ export interface ExtRule {
 export interface ExtCheck { readonly id: string; readonly run: string; readonly why: string; readonly reads?: readonly string[]; readonly refs?: readonly string[] }
 /**
  * A sealed file a project keeps outside the stack's members (a package's seed standard holds its credentials in one per environment): `root` is the
- * checkout folder (app-relative, `..` allowed: a sibling checkout), `environments` maps a stack environment to the file below `root`, `recipients` is the
+ * checkout folder (app-relative, `..` allowed: a sibling checkout), `environments` maps a unit `<env>/<stack>` to the file below `root`, `recipients` is the
  * `.sops.yaml` below `root` whose creation rule says who the file is sealed to, `under` the mapping path the keys live below (default: the top level),
  * `depth` how many `/`-joined segments a key has below it (default 1: a flat KEY).
  */
@@ -72,7 +73,8 @@ export interface ProjectExt { present: boolean; rules: ExtRule[]; checks: ExtChe
 const MANIFEST_KEYS = new Set(['schema', 'api', 'rules', 'checks', 'packages', 'secretTargets']);
 const TARGET_KEYS = new Set(['id', 'why', 'root', 'environments', 'recipients', 'under', 'depth']);
 const TARGET_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.enc\.ya?ml$/u;
-const TARGET_ENV = /^[a-z0-9][a-z0-9-]*$/u;
+/** A target's environment key: a unit id `<env>/<stack>` of the stack declaration (scripts/lib/stack-units.mts). */
+const TARGET_ENV = UNIT_ID;
 const TARGET_SEGMENT = /^[A-Za-z0-9_-]+$/u;
 const RULE_KEYS = new Set(['id', 'code', 'severity', 'doc', 'appliesTo', 'hfs', 'lint']);
 /** A project check's id (kebab-case) and its file: a `.mjs` file of ext/checks/ (R402). */
@@ -255,7 +257,7 @@ function judgeSecretTargets(declared: unknown): { targets: SecretTarget[]; probl
     const names = Object.entries(entry['environments']);
     if (names.length === 0) problems.push(`${label}: environments names at least one stack environment`);
     for (const [env, file] of names) {
-      if (!TARGET_ENV.test(env)) problems.push(`${label}: ${env} is not an environment name`);
+      if (!TARGET_ENV.test(env)) problems.push(`${label}: ${env} is not a unit id <env>/<stack> (env one of dev, staging, prod)`);
       else if (typeof file !== 'string' || !TARGET_FILE.test(file)) problems.push(`${label}: the file of ${env} is a *.enc.yaml name in the root (${String(file)})`);
       else if (Object.values(environments).includes(file)) problems.push(`${label}: ${file} serves two environments; each environment seals its own file`);
       else environments[env] = file;

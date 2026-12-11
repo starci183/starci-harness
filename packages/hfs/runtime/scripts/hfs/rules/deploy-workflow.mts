@@ -13,6 +13,7 @@ import { isPlainObject as record } from '../../../engine/plain-object.mjs';
 import { workflowEventOptions } from '../../lib/workflow-events.mjs';
 import { findStackDeclaration, readBranchProfiles } from '../../lib/stack-declaration.mjs';
 import type { Parsed } from './rule-types.mjs';
+import { isUnitId, unitSlug } from '../../lib/stack-units.mjs';
 
 const DEPLOY = 'HFS_DEPLOY_WORKFLOW';
 const TOOL = 'HFS_CI_TOOL_INSTALL';
@@ -201,12 +202,13 @@ function callerFindings(name: string, job: Parsed, doc: Parsed, refuse: Parsed) 
   return findings;
 }
 
-/** The binding stack-deploy.yml renders when an environment is declared ci-key: the name itself, or '' (no Environment) for each ci-key name it lists. */
-const CI_KEY_BINDING = /^\$\{\{\s*\(\s*(inputs\.environment != '[a-z][a-z0-9-]*'(?:\s*&&\s*inputs\.environment != '[a-z][a-z0-9-]*')*)\s*\)\s*&&\s*inputs\.environment\s*\|\|\s*''\s*\}\}$/;
+/** The binding stack-deploy.yml renders when a unit is declared ci-key: its GitHub Environment `<env>-<stack>`, or '' (no Environment) for each ci-key slug it lists. */
+const UNIT_ENVIRONMENT = String.raw`format\('\{0\}-\{1\}',\s*inputs\.environment,\s*inputs\.stack\)`;
+const CI_KEY_BINDING = new RegExp(String.raw`^\$\{\{\s*\(\s*(${UNIT_ENVIRONMENT} != '[a-z][a-z0-9-]*'(?:\s*&&\s*${UNIT_ENVIRONMENT} != '[a-z][a-z0-9-]*')*)\s*\)\s*&&\s*${UNIT_ENVIRONMENT}\s*\|\|\s*''\s*\}\}$`);
 /** The names a job leaves without an environment through that binding, or null when its binding is not that one. */
 function unboundNames(environment: Parsed): string[] | null {
   const match = typeof environment === 'string' ? environment.trim().match(CI_KEY_BINDING) : null;
-  return match ? [...match[1]!.matchAll(/'([a-z][a-z0-9-]*)'/g)].map((name) => name[1]!) : null;
+  return match ? [...match[1]!.matchAll(/!= '([a-z][a-z0-9-]*)'/g)].map((name) => name[1]!) : null;
 }
 const isStackDeploy = (file: string) => /(^|\/)stack-deploy\.ya?ml$/.test(file);
 const isImages = (file: string) => /(^|\/)images\.ya?ml$/.test(file);
@@ -238,7 +240,7 @@ function unboundOf(name: string, job: Parsed, file: string): { names: string[]; 
   const bound = unboundNames(job.environment);
   if (bound) return { names: bound, allowed: isStackDeploy(file), where: 'only stack-deploy.yml may leave a name unbound' };
   if (job.environment !== undefined || name !== SEALED_IMAGE_JOB || !isImages(file)) return null;
-  const names: string[] = [...new Set<string>(scripts(job).flatMap((script: string) => [...script.matchAll(/--env\s+([a-z][a-z0-9-]*)/g)].map((match) => match[1]!)))];
+  const names: string[] = [...new Set<string>(scripts(job).flatMap((script: string) => [...script.matchAll(/--env\s+([a-z][a-z0-9/-]*)/g)].map((match) => match[1]!)))];
   return names.length ? { names, allowed: true, where: '' } : null;
 }
 /**
@@ -367,8 +369,11 @@ export function deployWorkflowFindings(ctx: Parsed) {
   return appWorkflowFindings(ctx, (workflow: { path: string; text: string }) => perWorkflow(workflow, profiles, ciKeyEnvironments(declaration)));
 }
 
-/** The environments the stack declaration gives deploy.custody ci-key. */
+/**
+ * The units the stack declaration gives deploy.custody ci-key, each by its id `<env>/<stack>` and by its slug `<env>-<stack>` (its GitHub Environment
+ * name, which a workflow binding carries); a key that is no unit id is the one-level layout, refused by the shape rule, and grants nothing.
+ */
 function ciKeyEnvironments(declaration: Parsed): ReadonlySet<string> {
-  const environments = record(declaration) && record(declaration.environments) ? Object.entries<Parsed>(declaration.environments) : [];
-  return new Set(environments.filter(([, environment]) => record(environment) && record(environment.deploy) && environment.deploy.custody === 'ci-key').map(([name]) => name));
+  const environments = record(declaration) && record(declaration.environments) ? Object.entries<Parsed>(declaration.environments).filter(([name]) => isUnitId(name)) : [];
+  return new Set(environments.filter(([, environment]) => record(environment) && record(environment.deploy) && environment.deploy.custody === 'ci-key').flatMap(([name]) => [name, unitSlug(name)]));
 }

@@ -49,7 +49,7 @@ test('R399 the tree: a declared side tracks files, a tracked side folder is decl
 test('R399 the stack: its sides equal hfs.json, and no component runs a side the project lacks', () => {
   const rest = declare({ be: BE, packages: {} });
   const sides = { be: true, fe: false, packages: true };
-  const env = (images: Json, processes: Json[] = []) => ({ dev: { local: { processes } }, production: { deploy: { images } } });
+  const env = (images: Json, processes: Json[] = []) => ({ 'dev/app': { local: { processes } }, 'prod/app': { deploy: { images } } });
   assert.deepEqual(stackSideFindings(rest, { sides, environments: env({ api: { app: 'api' }, db: { app: 'db' } }, [{ name: 'api', cwd: 'be', argv: ['npx'] }]) }), []);
   const absent = stackSideFindings(rest, { environments: {} });
   assert.deepEqual(absent.map((finding) => [finding.code, finding.level]), [['STACKS_SIDES_UNDECLARED', 'warning']]);

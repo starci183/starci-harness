@@ -27,17 +27,17 @@ function testKey(dir: string, name: string) {
 }
 
 test("server-key wraps a real member to the server recipient with sops updatekeys, and the server key alone opens it", { skip: !sops || !keygen ? "sops or age-keygen is not installed" : false }, async (t) => {
-  const fixture = app(t, {}, "production");
+  const fixture = app(t, {}, "prod/app");
   const keys = path.join(path.dirname(fixture.root), "test-keys");
   fs.mkdirSync(keys);
   const owner = testKey(keys, "owner");
   const server = testKey(keys, "server");
-  fs.writeFileSync(path.join(fixture.root, ".starcistacks", "application-stacks.yaml"), "environments:\n  production:\n    runtime: docker-swarm\n    composeFiles: [stack.yml]\n    deploy:\n      remote:\n        host: vps\n");
-  fs.writeFileSync(path.join(fixture.root, ".starcistacks", "production", "stack.yml"), "services:\n  api:\n    image: x\n");
+  fs.writeFileSync(path.join(fixture.root, ".starcistacks", "application-stacks.yaml"), "stacks:\n  app:\n    summary: the app\nenvironments:\n  prod/app:\n    runtime: docker-swarm\n    composeFiles: [stack.yml]\n    deploy:\n      remote:\n        host: vps\n");
+  fs.writeFileSync(path.join(fixture.root, ".starcistacks", "prod", "app", "stack.yml"), "services:\n  api:\n    image: x\n");
   const env = { ...fixture.env, SOPS_AGE_KEY: owner.secret };
   const quiet = { cwd: fixture.root, env, stdout: () => {}, stderr: () => {}, tools: { secretEnv: () => ({}) } };
-  assert.equal(await secretMain(["recipients", "--env", "production", "--add", owner.recipient, "--execute"], quiet), 0);
-  assert.equal(await secretMain(["set", "--env", "production", "app", "API_KEY"], { ...quiet, stdin: () => VALUE }), 0);
+  assert.equal(await secretMain(["recipients", "--env", "prod/app", "--add", owner.recipient, "--execute"], quiet), 0);
+  assert.equal(await secretMain(["set", "--env", "prod/app", "app", "API_KEY"], { ...quiet, stdin: () => VALUE }), 0);
   const file = path.join(fixture.dir, "app.enc.yaml");
   assert.deepEqual(envelopeOf(fs.readFileSync(file, "utf8")).recipients, [owner.recipient]);
 
@@ -48,7 +48,7 @@ test("server-key wraps a real member to the server recipient with sops updatekey
   }, { cleanup: () => {}, notes: [] });
   const out: string[] = [];
   const err: string[] = [];
-  const code = await secretMain(["server-key", "--env", "production", "--execute"], { ...quiet, stdout: (text: string) => out.push(text), stderr: (text: string) => err.push(text), serverKeyIo: { deps: { ssh } } });
+  const code = await secretMain(["server-key", "--env", "prod/app", "--execute"], { ...quiet, stdout: (text: string) => out.push(text), stderr: (text: string) => err.push(text), serverKeyIo: { deps: { ssh } } });
   assert.equal(code, 0, err.join(""));
   assert.doesNotMatch(out.join("") + err.join(""), new RegExp(`${VALUE}|AGE-SECRET-KEY`, "u"));
   assert.deepEqual(envelopeOf(fs.readFileSync(file, "utf8")).recipients.sort(), [owner.recipient, server.recipient].sort());

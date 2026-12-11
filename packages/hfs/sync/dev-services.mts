@@ -15,6 +15,7 @@ import { COMPOSE_ROLES, composePort, type ComposeRole } from '../runtime/scripts
 import type { DeclarationEdit } from './declared-sides.mjs';
 import { STORAGE_DOCKERFILE, storageLocalImage } from '../db/image.mjs';
 import { staticsFilesOnDisk, storageNeed } from '../runtime/scripts/lib/storage-need.mjs';
+import { isUnitId, unitSlug } from '../runtime/scripts/lib/stack-units.mjs';
 
 const STACK_FILE = '.starcistacks/application-stacks.yaml';
 const NAME = /^[a-z][a-z0-9-]*$/u;
@@ -71,7 +72,7 @@ function storageService(keys: { id: string; secret: string }, project: string, b
   return [
     '  storage:',
     '    build:',
-    '      context: ../../../..',
+    '      context: ../../../../..',
     `      dockerfile: ${STORAGE_DOCKERFILE}`,
     `    image: ${storageLocalImage(project)}`,
     '    environment:',
@@ -117,11 +118,12 @@ function composeWithStorage(text: string, keys: { id: string; secret: string }, 
   return `${lines.join(newline)}${newline}`;
 }
 
-/** The project name of the app: hfs.json, else the compose project name (`<project>-<environment>`). */
+/** The project name of the app: hfs.json, else the compose project name (`<project>-<env>-<stack>`, the unit's slug). */
 function projectOf(read: (relative: string) => string | null, environment: string, compose: string | null): string {
   try { const name = (JSON.parse(read('hfs.json') ?? 'null') as { project?: unknown } | null)?.project; if (typeof name === 'string' && NAME.test(name)) return name; } catch { /* the compose name decides */ }
   const named = /^name:\s*(\S+)\s*$/mu.exec(compose ?? '')?.[1] ?? 'app';
-  return named.endsWith(`-${environment}`) ? named.slice(0, -environment.length - 1) : named;
+  const slug = unitSlug(environment);
+  return named.endsWith(`-${slug}`) ? named.slice(0, -slug.length - 1) : named;
 }
 
 /**
@@ -143,7 +145,7 @@ export function composeWithStorageImage(text: string, project: string, bucket: s
   const test = lines.findIndex((line, i) => i > block.at && i < block.end && /^ {6}test:/u.test(line));
   if (imageAt < 0 || !environment || !tail || test < 0 || !OBJECT_STORE.test((lines[imageAt] ?? '').replace(/^\s*image:\s*/u, '').split('@')[0] ?? '')) return null;
   const edits: Array<{ at: number; remove: number; lines: string[] }> = [
-    { at: imageAt, remove: 1, lines: ['    build:', '      context: ../../../..', `      dockerfile: ${STORAGE_DOCKERFILE}`, `    image: ${storageLocalImage(project)}`] },
+    { at: imageAt, remove: 1, lines: ['    build:', '      context: ../../../../..', `      dockerfile: ${STORAGE_DOCKERFILE}`, `    image: ${storageLocalImage(project)}`] },
     { at: tail.insertAt, remove: 0, lines: [`${tail.indent}STATICS_BUCKET: ${bucket}`, `${tail.indent}STATICS_PREFIX: statics`, `${tail.indent}STATICS_PUBLIC: download`] },
     { at: test, remove: 1, lines: [`      test: ${STORAGE_HEALTHCHECK}`] },
   ];
@@ -180,7 +182,7 @@ export function devServicesUpgrade(root: string, read: (relative: string) => str
   const reasons: string[] = [];
   for (const [environment, spec] of Object.entries(environments)) {
     const top = child(lines, 0, lines.length, 0, 'environments');
-    if (!NAME.test(environment) || !plain(spec) || spec.runtime !== 'docker-compose' || !plain(spec.local)) continue;
+    if (!isUnitId(environment) || !plain(spec) || spec.runtime !== 'docker-compose' || !plain(spec.local)) continue;
     const local = spec.local;
     const at = `${STACK_FILE} environments.${environment}.local`;
     if (!Number.isInteger(local.basePort)) { out.notices.push(`notice: ${at} declares no basePort: its compose ports are not derived and no dev service is added; declare the project base port, then run starci app sync --execute again (R389, PROJECT-STACKS-10)`); continue; }
@@ -212,7 +214,7 @@ export function devServicesUpgrade(root: string, read: (relative: string) => str
     if (needed) for (const composeFile of files) {
       const composePath = path.posix.join('.starcistacks', environment, composeFile.split(path.sep).join('/'));
       const current = read(composePath);
-      const converged = current === null ? null : composeWithStorageImage(current, projectName, `${projectName}-${environment}`);
+      const converged = current === null ? null : composeWithStorageImage(current, projectName, `${projectName}-${unitSlug(environment)}`);
       if (converged !== null) out.edits.push({ path: composePath, reason: `the dev environment ${environment} builds its storage service from ${STORAGE_DOCKERFILE}, which loads statics/ into the bucket (PROJECT-STATICS-2)`, content: converged });
     }
     if (Object.hasOwn(ports, 'storage')) continue;
@@ -245,7 +247,7 @@ export function devServicesUpgrade(root: string, read: (relative: string) => str
     }
     for (const insert of inserts.sort((a, b) => b.at - a.at)) lines.splice(insert.at, 0, ...insert.lines);
     const composePath = path.posix.join('.starcistacks', environment, composeFile.split(path.sep).join('/'));
-    out.edits.push({ path: composePath, reason: `the dev environment ${environment} gains the storage service, the object store the starter runs (PROJECT-STACKS-10)`, content: composeWithStorage(compose, keys, projectOf(read, environment, compose), `${projectOf(read, environment, compose)}-${environment}`) });
+    out.edits.push({ path: composePath, reason: `the dev environment ${environment} gains the storage service, the object store the starter runs (PROJECT-STACKS-10)`, content: composeWithStorage(compose, keys, projectOf(read, environment, compose), `${projectOf(read, environment, compose)}-${unitSlug(environment)}`) });
     reasons.push(`${environment} gains the storage service on storage ${api}, storage-console ${console}`);
   }
   if (reasons.length > 0) out.edits.unshift({ path: STACK_FILE, reason: `the dev ports follow the role table of the base port (R389): ${reasons.join('; ')}`, content: lines.join(newline) });

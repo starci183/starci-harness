@@ -1,10 +1,17 @@
 # Stacks: how an app runs
 
-`.starcistacks/` at the app root is the one place an app says how it runs: which environments exist, what each one
-starts, how traffic enters, where its secrets are sealed, what its CI and quality services read, and how an operator
-brings it up and down. The harness owns the **shape** (what may exist, what every environment must declare, the
-operations and their safety rules); the project owns the **values** (its components, images, ports, hosts, secret
-names and runbook commands).
+`.starcistacks/` at the app root is the one place an app says how it runs: which stacks exist in which environments,
+what each one starts, how traffic enters, where its secrets are sealed, what its CI and quality services read, and how
+an operator brings it up and down. The harness owns the **shape** (what may exist, what every unit must declare, the
+operations and their safety rules); the project owns the **values** (its stacks, components, images, ports, hosts,
+secret names and runbook commands).
+
+Two axes name everything below. An **environment** is exactly `dev`, `staging` or `prod`: the safety level, which says how
+much a mistake costs and which recipients may open the secrets. A **stack** is what runs in it: an app's own name for a
+deployable whole (`control`, `self-hosted`, `app`). A deployable **unit** is one pair, written `<env>/<stack>` (`prod/control`,
+`dev/self-hosted`); it is the key of `environments` in `application-stacks.yaml`, its folder `.starcistacks/<env>/<stack>/`, and
+what every verb's `--env` takes. Where this file says "an environment" of a runbook, a manifest block or a verb, it means
+a unit; only a rule that names the level says `dev`, `staging` or `prod`.
 
 The exact tree (required, allowed and forbidden paths) is the slot `app.starcistacks` in
 [hfs/slots.yaml](../hfs/slots.yaml); the laws are R10 `HFS_STACKS_SHAPE` and the `STACKS_*` rules in
@@ -12,14 +19,49 @@ The exact tree (required, allowed and forbidden paths) is the slot `app.starcist
 rules no slot can express, each under its id; every one without a named rule is held by review. What the app
 runs is in [edition.md](edition.md).
 
-## PROJECT-STACKS-1 One root per app
+## PROJECT-STACKS-1 One root per app, laid out as environment then stack
 
 `.starcistacks/` lives only at the app root, the repository that owns `.starciwork`, and covers every side the app
 declares ([README.md](README.md) PROJECT-1). A side repository or a side folder carries none (`HFS_STACKS_IN_SIDE`), so a front end that ships
 from its own repository finds its stack, and its CI credentials, in the app root's custody.
 
-Why: one root keeps one manifest, one custody and one runbook per environment; two roots drift, and nobody can say
-which one deployed.
+Below it the layout is `.starcistacks/<env>/<stack>/`, `<env>` one of `dev`, `staging`, `prod` and `<stack>` a name the app
+declares under `stacks:`:
+
+```
+.starcistacks/
+  application-stacks.yaml
+  dev/{control,self-hosted}/        staging/{control}/        prod/{control}/
+  <env>/<stack>/{infra,runtime,secrets,seeds,README.md,environment.json}
+```
+
+- `.starcistacks/<env>/` holds stack folders only: `infra`, `runtime`, `secrets`, `seeds` or a file directly under an
+  environment is the one-level layout and is refused (`STACKS_LEGACY_LAYOUT`, `HFS_STACKS_SHAPE`), naming
+  `starci app stacks migrate`. Nothing reads the old layout, and no shim keeps it working.
+- A stack may exist in some environments only: a stack `self-hosted` (the edition a customer installs, run in dev to test it) has `dev/self-hosted` and nothing in
+  staging or prod, while `control` runs in all three.
+- A stack folder holding only `.gitkeep` is a planned placeholder: it needs no declaration and is never a finding; it becomes a
+  unit when `environments.<env>/<stack>` declares it.
+- The reserved folders stay beside the environments: `cache`, `brand`, `canvas`, `security`, `images`, `hosts` and the
+  shared `seeds` level (PROJECT-STACKS-12). None of them is an environment or a stack.
+- The GitHub Environment of a unit is `<env>-<stack>` (`prod-control`); names that cannot hold a slash (a CI job, a
+  Docker stack suffix, a variable suffix, a copy-repository label) use that slug. Renaming a GitHub Environment drops
+  its secrets: they are set again by name, which is why the migration lists them.
+
+Owner's words: "tên không make sense / tách thành dev/{stackA,stackB} staging/{stackA,stackB,...} prod/{stackA,stackB,..} /
+stackA, stackB có thể là control, saas,... hiểu ý k"; "ý là dev có thêm mvp nữa hiểu k? để test mvp hiểu ý k? là stack đó á /
+dev có mvp, control"; "allow bản mới nhất là array thôi nhé".
+
+**Moving an app from the one-level layout.** `starci app stacks migrate` is a dry run until `--execute`. `--map
+<old>=<env>/<stack>` (repeatable) names where each old environment goes (`--map production=prod/control`),
+`--placeholder <stack>` makes `.gitkeep` placeholders for stacks not built yet. `--execute` moves the folders with
+`git mv`, rewrites `application-stacks.yaml` (`stacks:` and unit keys), the `.sops.yaml` path rules and every reference
+to the old paths, keeps sealed files byte-identical and never decrypts them, and lists, by name only, the GitHub
+Environment secrets each renamed environment must get again.
+
+Why: one root keeps one manifest, one custody and one runbook per unit; two roots drift, and nobody can say
+which one deployed. Two axes keep a safety level from being confused with a product: `prod` is the same promise for
+every stack, and a new stack (a saas, a test MVP) is a folder, not a new environment name.
 
 ## PROJECT-STACKS-2 The manifest declares everything the app runs and reads
 
@@ -33,9 +75,12 @@ against:
   `STACKS_SIDES_UNDECLARED`; owner: `@starci/hfs` `runtime/scripts/hfs/rules/project-sides.mts`).
 - `components`: every process and dependency the app needs, each with its role and purpose, so a reader can tell a
   durable store from a rebuildable cache without opening a compose file.
-- `environments`: per environment, its runtime (`docker-compose` or `docker-swarm`), the infra files it reads, the
-  components it runs, its runbook and its secrets. A component absent from an environment's map does not run there.
-- `secrets`: per environment, each member's `name`, `where` (environment-relative), `recipientPolicy` and
+- `stacks`: the stacks of the app, `<stack>: {summary}`, one plain sentence each. A stack is declared once and runs in
+  the environments whose units name it.
+- `environments`: per unit, keyed `<env>/<stack>` (`dev/self-hosted`, `prod/control`), its runtime (`docker-compose`, `docker-swarm`
+  or `k3s`), the infra files it reads, the components it runs, its runbook and its secrets. A component absent from a unit's
+  map does not run there.
+- `secrets`: per unit, each member's `name`, `where` (unit-relative), `recipientPolicy` and
   `keyCustody`; names only, never a value.
 - `data`: the stores that must be kept, the stateful components that are rebuilt instead, and the data sets copied from them,
   each a `seed-standard` or a `seed-backup` with its destinations (PROJECT-STACKS-13, PROJECT-STACKS-14; R426, R427).
@@ -47,25 +92,25 @@ against:
 - `branches`: the branch profile of each branch that lowers a polish gate, `dev` only ([lint.md](lint.md) PROJECT-LINT-2).
 - remote application APIs the app consumes, each with its owner (PROJECT-STACKS-9).
 
-A directory under `.starcistacks/` that is not a declared environment is a defect, and so is a compose file no
-environment reaches.
+A stack folder under `.starcistacks/<env>/` that is neither a declared unit nor a `.gitkeep` placeholder is a defect, and so
+is a compose file no unit reaches.
 
-## PROJECT-STACKS-3 Two kinds of environment, each with its runbook
+## PROJECT-STACKS-3 Two kinds of unit, each with its runbook
 
-Two kinds, named by the project:
+Two kinds, by where the unit runs:
 
-- **dev** (conventionally `dev`): every dependency runs in Docker Linux containers on the developer host, rendered
-  from the environment's compose files; application processes may run natively against them. Non-secret
-  configuration lives under `<env>/runtime/{config,env}/`, its seed data in its seed level `<env>/seeds/` (PROJECT-STACKS-12).
-- **vps** (conventionally `vps`): the app and its dependencies run on a Docker Swarm stack rendered from
-  `<env>/infra/swarm/`. Images are immutable and pinned (BE-SERVICES-2 in [code/be/services.md](../code/be/services.md);
+- **dev** (the units of the `dev` environment): every dependency runs in Docker Linux containers on the developer host, rendered
+  from the unit's compose files; application processes may run natively against them. Non-secret
+  configuration lives under `<env>/<stack>/runtime/{config,env}/`, its seed data in its seed level `<env>/<stack>/seeds/` (PROJECT-STACKS-12).
+- **deployed** (the units of `staging` and `prod`): the app and its dependencies run on a Docker Swarm stack rendered from
+  `<env>/<stack>/infra/swarm/`, or on k3s from `<env>/<stack>/infra/k3s/` ([edition.md](edition.md) "Deploy targets"). Images are immutable and pinned (BE-SERVICES-2 in [code/be/services.md](../code/be/services.md);
   base images in [stack/pins.yaml](../stack/pins.yaml) `images`), secrets are versioned external Swarm secrets, and
   every service declares healthcheck, placement and rollout (R266, R267, R294).
 
 Beside the environments, `images/<name>/` holds the image folder of each service the app customises (PROJECT-STACKS-11),
 a db image is the managed `images/db/Dockerfile` among them (slot `app.db.image`). `images/` is no environment and holds no custody.
 
-Each environment has its own `README.md`, the runbook: the operations of PROJECT-STACKS-6 with the project's real
+Each unit has its own `README.md`, the runbook: the operations of PROJECT-STACKS-6 with the project's real
 commands, the components it binds, its secret custody and its data custody (which volumes are authoritative, which are
 rebuildable).
 
@@ -87,12 +132,12 @@ retry and overlap; a healthy scheduler container is no proof that the job finish
 
 ## PROJECT-STACKS-4 One declared ingress publishes, and only in the open it must
 
-One declared ingress component per environment is the only thing that publishes a port (R266, R275); every other
+One declared ingress component per unit is the only thing that publishes a port (R266, R275); every other
 service sits on internal networks. The checker keys on the component's role and its published ports, never on the
 image, so any digest-pinned supported reverse proxy serves.
 
 - dev: the ingress publishes on loopback only, `127.0.0.1:<port>:<port>`, never `0.0.0.0` and never a bare port.
-- vps: the ingress publishes 80 and 443 only, in ingress mode or in host mode. Ingress mode goes through the Swarm routing mesh,
+- deployed (staging, prod): the ingress publishes 80 and 443 only, in ingress mode or in host mode. Ingress mode goes through the Swarm routing mesh,
   which rewrites the client source IP, so every client reaches the app as one address and a per-IP rate limit becomes one site-wide
   bucket; host mode keeps the real client IP for per-IP limits behind the single proxy hop. Host mode publishes on every node the
   ingress runs on, so a host-mode ingress is global mode or pinned by a placement constraint (`STACKS_PORT_PUBLISHED`); no other
@@ -122,7 +167,7 @@ image, so any digest-pinned supported reverse proxy serves.
 
 - **Sealed only, one member per provider.** A secret exists in the tree only as a SOPS envelope; a member holds the keys
   of one provider or service (the owner's group: an app's own keys, the keys one service reads),
-  `<env>/secrets/<provider>.enc.yaml`, sops YAML whose values come back byte for byte (a multi-line key, a trailing
+  `<env>/<stack>/secrets/<provider>.enc.yaml`, sops YAML whose values come back byte for byte (a multi-line key, a trailing
   newline), committed (R06, R277; the names are `scripts/lib/sealed-member.mjs` of @starci/hfs).
   A member is `<provider>.enc.yaml` only. Nothing else under `.starcistacks/` is ciphertext.
   A business package keeps its provider keys the same way: `packages/<pkg>/secrets/<name>.sops.yaml`, committed only as a valid sops
@@ -138,17 +183,17 @@ image, so any digest-pinned supported reverse proxy serves.
   instead (PROJECT-STACKS-8); `set` keeps it out of runtime secret declarations and binds a quality-service member (`sonar.enc.yaml`) to its service, the
   `credentials` entry and the `ci.secrets` entry the template shows, or prints the exact binding when the file's shape is not the template's.
   The audit recognizes both consumers.
-- **One shared dev key, one key per server; one rule per environment** (R451). Every member is sealed
-  to exactly the public recipients of its environment's rule in the app's `.sops.yaml`, one rule per environment and no catch-all
+- **One shared dev key, one key per server; one rule per unit** (R451). Every member is sealed
+  to exactly the public recipients of its unit's rule in the app's `.sops.yaml` (path rule `\.starcistacks[/\]<env>[/\]<stack>[/\]secrets[/\][^/\]+\.enc(?:\.yaml)?$`), one rule per unit and no catch-all
   (`HFS_SOPS_CATCH_ALL`). The recipients are data: `ops/vps/recipients.yaml` of the harness repository (public halves only, shipped to
   @starci/hfs as `knowledge/hfs/sops-recipients.yaml`) names the harness recipient, each managed VPS's server and backup recipient, and
-  each environment's set.
+  each environment level's set: a unit's set is the one of its `<env>` level, whatever its stack.
   - **dev** holds the harness recipient alone, the public half of `SOPS_AGE_KEY` in the harness secret.env (`age173qf…`). Every app
     made from the harness shares it; there is no app-only identity, and `starci app secret init` and the scaffold mint none and write
     nothing into the app's `.claude/secret.env`. A freshly scaffolded app gets the dev rule only: its production has no server yet, so it
     gets no rule and no sealed placeholders, R451 reports `HFS_SOPS_RECIPIENT_UNDECLARED` for it as a warning (it never fails `--env prod`
     before the app has a server while `enforce` is false), and its absent production members are not each `STACKS_SEALED_MEMBER_MISSING`.
-  - **staging and production** hold the key of the VPS the environment deploys to (`deploy.remote.serverRecipient`) plus that server's
+  - **staging and prod** hold the key of the VPS the unit deploys to (`deploy.remote.serverRecipient`) plus that server's
     ONE backup recipient, and never the harness key. The backup is a dedicated age key per VPS whose private half exists only in a GitHub
     Environment secret of the harness repository (break-glass), not a copy of the server key: rotating the server key leaves the backup as
     it is, and losing the server does not lose the backup. The dev machine holds the public halves only: it seals a deployed member to
@@ -200,7 +245,7 @@ image, so any digest-pinned supported reverse proxy serves.
   is never copied into a repository: `--backup` is refused, and its break-glass backup lives only in the harness repository's
   break-glass environment. An app's CI opens the members with its own CI key, a recipient of the environment whose private half
   is that repository's Actions secret SOPS_AGE_KEY, which may only be the CI key, never the server key or the owner key. The deploy's owner-machine transport opens `deploy.remote.sealed`, one member
-  (`sealed: vps`, `.starcistacks/<env>/secrets/vps.enc.yaml`) holding `VPS_HOST`, `VPS_USER`, an optional `VPS_PORT` (the SSH port, default 22; the transport passes `-p`, `-i` and `UserKnownHostsFile` explicitly, so a non-default port and the pinned key work on Windows, Git Bash and Linux CI alike), the PEM private key under
+  (`sealed: vps`, `.starcistacks/<env>/<stack>/secrets/vps.enc.yaml`) holding `VPS_HOST`, `VPS_USER`, an optional `VPS_PORT` (the SSH port, default 22; the transport passes `-p`, `-i` and `UserKnownHostsFile` explicitly, so a non-default port and the pinned key work on Windows, Git Bash and Linux CI alike), the PEM private key under
   `privateKey` and the pinned known_hosts under `knownHosts` (`SEALED_SSH_KEYS`, @starci/hfs `stack/remote.mjs`). A member per
   role is refused; `starci app secret migrate --env <env> <member> --to vps --into-existing` folds each into `vps`. `stack deploy` opens the members where it runs (the owner machine with the owner key, or CI with the bound
   environment's server key) and hands each value to a Swarm secret over the deploy transport; a decrypt on the server reads
@@ -234,7 +279,7 @@ image, so any digest-pinned supported reverse proxy serves.
   "secretTargets": [{
     "id": "blocks-core", "why": "Credentials of the blocks-core seed standard, sealed per environment.",
     "root": "../../Repositories/blocks-core-seed-standard",
-    "environments": {"dev": "secrets.dev.enc.yaml", "production": "secrets.prod.enc.yaml"},
+    "environments": {"dev/app": "secrets.dev.enc.yaml", "prod/app": "secrets.prod.enc.yaml"},
     "recipients": ".sops.yaml", "under": ["accounts"], "depth": 2
   }]
   ```
@@ -245,7 +290,7 @@ image, so any digest-pinned supported reverse proxy serves.
      recipients.
   2. `starci app sync --execute` renders the `.gitignore` block that tracks `secrets/*.enc.yaml`.
   3. `starci app secret recipients --env dev --add <the harness recipient> --execute` puts the harness key on dev, and an app-only
-     recipient leaves with `--remove <age1...> --execute` (R451 names both); `starci app secret server-key --env production --execute`
+     recipient leaves with `--remove <age1...> --execute` (R451 names both); `starci app secret server-key --env prod/app --execute`
      makes the server key, and each deployed environment moves to its server key plus the server's backup as the next bullet says; CI deploys
      with the app's own CI key (PROJECT-STACKS-7), never the server key.
   4. `starci app secret migrate --env <env> <member> [--to <provider>] [--into-existing]`, then the same with `--execute`, moves
@@ -273,7 +318,7 @@ image, so any digest-pinned supported reverse proxy serves.
   Logs keep tokens, prompts and decrypted values out.
 - **Dev values are created once, by the owner's yes.** `starci app secret init --env <dev env> [--execute]` creates the dev-only values the
   environment's `local.custody` declares (hex, base64, password, uuid, RSA or EC key pairs), seals them like any member, declares their keys and
-  keeps every value that is already sealed; it refuses a vps or production environment and a half-present pair. `up` and `prepare` open the
+  keeps every value that is already sealed; it refuses a staging or prod unit and a half-present pair. `up` and `prepare` open the
   members into private files outside the checkout; a machine that holds no identity the members are sealed to is refused with the owner step to
   obtain it.
 - **Refuse, never regenerate.** Missing ciphertext or a missing or wrong identity refuses `prepare`; a failed decrypt
@@ -302,7 +347,7 @@ processes, waits for readiness and prints the origins. An agent never runs Docke
 run its `build` (the governor's build class, with the process's non-secret env and no custody file) and then its `serve.argv`, the built
 artifact (`next start`, `node dist/...`), so code merged on dev is never hot-reloaded half written. The process's own `argv` (`next dev`,
 `ts-node-dev`) runs only with `--watch`, the explicit opt-in for live coding; a process without `serve` runs its `argv` either way, so a
-dev environment that should run built declares `serve` on each process (NIVO: `next build` then `next start` for the web, `npm run build:be`
+dev environment that should run built declares `serve` on each process (a Next web: `next build` then `next start` for the web, `npm run build:be`
 then `node dist/...` for the api and its doors). The build and the start get `STARCI_SERVE_SLOT` (`a` or `b`, recorded per process): each
 build goes into the slot the running copy does not use, and a build that would overwrite the running output reads it to build elsewhere (a
 Next web: `distDir: .next/serve-${STARCI_SERVE_SLOT}`, since `next build` empties its `distDir`). `starci app stack restart --env <env>
@@ -388,12 +433,12 @@ never reaches CI; sealed tooling classification requires the exact service, proj
 binding (R296, R297). Every workflow reference is declared and every required declaration read (R298).
 The decryption identity CI holds is a key the environment's members are sealed to, never the owner key, and the server key
 never leaves the server (PROJECT-STACKS-5). Every job that reads SOPS_AGE_KEY is bound to the
-environment whose members it opens (`environment: <env>`), so it reads that environment's key, injected into that job
+GitHub Environment of the unit whose members it opens (`environment: <env>-<stack>`), so it reads that unit's key, injected into that job
 alone and gone when it ends; a job that only builds or checks needs no key (R251, R252).
 
 **CI-key custody.** A private repository on a plan without Environments (GitHub Free) cannot bind one, so
-`environments.<env>.deploy.custody: ci-key` (default `environment`) renders stack-deploy.yml with a dispatch choice of the
-declared environments and no binding for that name: its jobs read the repository secret SOPS_AGE_KEY, the app's own CI key
+`environments.<env>/<stack>.deploy.custody: ci-key` (default `environment`) renders stack-deploy.yml with a dispatch choice of the
+declared units and no binding for that name: its jobs read the repository secret SOPS_AGE_KEY, the app's own CI key
 (a recipient of the environment, never the server key), and the pause is the repository variable
 `STARCI_DEPLOY_PAUSED_<ENV>` (the name upper-cased, `-` as `_`). Any workflow on any ref can read a repository secret, so
 the guard is the workflow allow-list, the job's release-tag steps (a `v*` tag that is the package version, a dispatch
@@ -416,7 +461,7 @@ its thresholds are `sonar-new-code` in [policy/quality.yaml](../../policy/qualit
 The connection profile lives in this product's manifest: provider, mode, project keys and public local/hosted URLs.
 A private URL is `host.fromCredential`, referencing a sealed URL key; username and password each have a credential
 reference with their actual `key` and `custody: { repository, path }`. The path names the actual
-`.starcistacks/<declared-env>/secrets/<provider>.enc.yaml` member, sealed to that environment's recipients; no plaintext
+`.starcistacks/<env>/<stack>/secrets/<provider>.enc.yaml` member, sealed to that environment's recipients; no plaintext
 twin is declared. Required product Sonar analysis uses exactly `sonar.enc.yaml` in that environment's secrets folder;
 an absent member or a reference to another basename fails. Local and cloud connections use the same profile shape. Operator/admin login credentials occupy a
 separate authority member from the project's analysis token. A scanner and its CI copy select the analysis credential
@@ -479,7 +524,7 @@ Rules learned from running apps on developer hosts; each holds in every app.
   the table before any effect. On a fresh clone `up --execute` then needs nothing but the identity: the owner obtains the age identity of the
   environment into the harness secret.env, or, when the app has no dev values yet, arms `secret init --env dev --execute` once.
 - **One base port per app: every dev host port, native or compose, derives from it.** The host ports of every app's dev environment derive
-  from one project base port, `environments.<env>.local.basePort`, so two apps run side by side on one machine (R389). The app owns `basePort`
+  from one project base port, `environments.<env>/<stack>.local.basePort`, so two apps run side by side on one machine (R389). The app owns `basePort`
   to `basePort + 99`: the native processes (a process with a `port`; its role is its name) below base + 80, the compose services (a port of
   `local.ports` no native process holds; its role is the port's name) from base + 80, by the role table:
 
@@ -530,7 +575,7 @@ Rules learned from running apps on developer hosts; each holds in every app.
     `.starcistacks/application-stacks.yaml`) with the history the database recorded (`supabase_migrations.schema_migrations`), through the plan `starci app db migrate` would run, reaching
     the database by `docker exec` in its container with the credentials it holds (no custody is opened). Every unapplied file is named, with the command that applies them,
     `starci app stack up --env <env> --execute`. A file that exists in the repository but not in the database passes every static check and fails at run time.
-  - `dead-letter-repeat` (`STACK_DEAD_LETTER_REPEAT`, error, R394) reads the last 24 hours of the environment's API log (`state/stack/<project>/<env>/logs/api.log` under the state base;
+  - `dead-letter-repeat` (`STACK_DEAD_LETTER_REPEAT`, error, R394) reads the last 24 hours of the environment's API log (`state/stack/<project>/<env>/<stack>/logs/api.log` under the state base;
     the last 64 MB of it) and fails on every queue or job that has more than one `queue.delivery.dead-lettered` or `event-bus.delivery.dead` line, naming the queue, the job and the last
     error message. A job that dead-letters again and again is a defect no retry fixes (BE-RESILIENCE-2).
   A database that cannot be read is a warning of the same code, never silence. The authority is `stack/local-live-checks.mjs` of `@starci/hfs`.
@@ -561,9 +606,9 @@ Enforced by: R374 (`stacks-service-images`: `STACKS_CODE_BIND_MOUNT`, `STACKS_IM
 The data an app seeds lives in two levels of `.starcistacks/`, tracked, one structure at each level:
 
 - `.starcistacks/seeds/`, the shared level, applied in every environment and first: plans, the first-party catalogue, module definitions.
-- `.starcistacks/<env>/seeds/`, applied in that environment only, after the shared level: synthetic accounts, sample workspaces and demo
-  data in the dev environment, a production's initial configuration in its own; the business's own records never, they live in the data
-  copies (PROJECT-STACKS-13). `<env>` is an environment name `application-stacks.yaml` declares,
+- `.starcistacks/<env>/<stack>/seeds/`, applied in that unit only, after the shared level: synthetic accounts, sample workspaces and demo
+  data in a dev unit, a prod unit's initial configuration in its own; the business's own records never, they live in the data
+  copies (PROJECT-STACKS-13). `<env>/<stack>` is a unit `application-stacks.yaml` declares,
   exactly as declared; `seeds` and `cache` are no environment names.
 
 Each level is a manifest, `seeds.yaml` (schema `starci/seeds@1`), and the folders `sql/`, `data/` and `files/`. The manifest lists every file
@@ -584,9 +629,9 @@ of those folders, one entry each `{ id, kind, path, target, mode, after?, schema
   with `after` respected.
 
 A seed never holds a secret. A document names one as a reference, `{ "secret": "seeds-<name>" }`, to a member sealed for that environment
-at `.starcistacks/<env>/secrets/seeds-<name>.enc.yaml` with the environment's own recipients (PROJECT-STACKS-5); the shared level's
+at `.starcistacks/<env>/<stack>/secrets/seeds-<name>.enc.yaml` with the environment's own recipients (PROJECT-STACKS-5); the shared level's
 references need the member in every environment. The test account's login password is such a member too: the seed sets it, nobody types
-it. Identities are synthetic (`HFS_SEED_PII`), and a level a production environment applies (the shared level, and the level of every
+it. Identities are synthetic (`HFS_SEED_PII`), and a level a prod unit applies (the shared level, and the level of every
 environment that is not docker-compose) holds no test data (no example.test identity, no uat- or test- prefix) but in its one
 test-account entry.
 
@@ -623,14 +668,14 @@ and one driver and differ only in who writes them, when they are read and their 
 | kind | what it is | written by | read by | sealed | repository |
 |---|---|---|---|---|---|
 | `seed-standard` | how an environment is born: curated reference and foundation data | a person (reviewed, committed, pinned by commit) | the bring-up's seed step, ONCE (PROJECT-STACKS-12 receipts) | never: plain, readable, diffable | `<name>-seed-standard` |
-| `seed-backup` | the snapshot of what one environment has become | only that environment's scheduled backup job | only an explicit `starci app data sync` into the SAME environment; never a bring-up | always, to that environment's recipients | `<name>-seed-backup-<env>` (`<env>` = the environment's short name, else its name) |
+| `seed-backup` | the snapshot of what one environment has become | only that environment's scheduled backup job | only an explicit `starci app data sync` into the SAME environment; never a bring-up | always, to that environment's recipients | `<name>-seed-backup-<label>` (`<label>` = the unit's short name, else its slug `<env>-<stack>`) |
 
-**The naming law.** A copy repository is `<name>-seed-standard` or `<name>-seed-backup-<env>`, private, where `<name>` is the
-project `hfs.json` names or a name the project's own extension defines, and `<env>` the label of an environment `application-stacks.yaml` declares:
-the `short` the environment declares (lowercase kebab, at most 12 characters, unique across the environments), else its name; `{env}` in a repository
-template becomes that label (an environment `production` with `short: prod` keeps `<name>-seed-backup-prod`). The names stay literal: the harness
-never shortens or renames one. The suffix states the kind and the manifest's `purpose` agrees with it. One environment's backup is one repository: its readers are the
-holders of that environment's identity, a host of another environment never clones it, and the cap is per environment.
+**The naming law.** A copy repository is `<name>-seed-standard` or `<name>-seed-backup-<label>`, private, where `<name>` is the
+project `hfs.json` names or a name the project's own extension defines, and `<label>` the label of a unit `application-stacks.yaml` declares:
+the `short` the unit declares (lowercase kebab, at most 12 characters, unique across the units), else its slug `<env>-<stack>`; `{env}` in a repository
+template becomes that label (a unit `prod/control` with `short: prod` keeps `<name>-seed-backup-prod`). The names stay literal: the harness
+never shortens or renames one. The suffix states the kind and the manifest's `purpose` agrees with it. One unit's backup is one repository: its readers are the
+holders of that unit's identity, a host of another unit never clones it, and the cap is per unit.
 
 **A standard is loaded once and keeps relations.** The seed step applies a `seed-standard` the first time an environment is brought up
 and records a receipt (data set, pinned commit, manifest digest, time) in `public.starci_seed_receipts`; every later bring-up skips the
@@ -766,7 +811,7 @@ data:
     - {id: database, kind: database, level: logical, component: db, adapter: {module: be/src/modules/integrations/seed/database.adapter.ts, command: [npx, shop, data, database]}}
     - {id: storage, kind: storage, level: logical, component: minio, adapter: {module: be/src/modules/integrations/seed/storage.adapter.ts, command: [npx, shop, data, storage]}}
   sets:
-    - {id: lessons, purpose: seed-standard, stores: [database, storage], environments: [dev, production], to: [{driver: git, repository: https://github.com/example/shop-seed-standard}], commit: <A>}
+    - {id: lessons, purpose: seed-standard, stores: [database, storage], environments: [dev/app, prod/app], to: [{driver: git, repository: https://github.com/example/shop-seed-standard}], commit: <A>}
 ```
 
 ```
@@ -853,20 +898,20 @@ data:
     - id: shop-standard
       purpose: seed-standard
       stores: [database]
-      environments: [dev, production]
+      environments: [dev/app, prod/app]
       to: [{driver: git, repository: https://github.com/example/shop-seed-standard}]
       commit: 0123456789abcdef0123456789abcdef01234567
     - id: shop-backup
       purpose: seed-backup
       stores: [database, storage]
-      environments: [dev, production]
+      environments: [dev/app, prod/app]
       everyMinutes: 1440
       maxAgeMinutes: 1440
       to: [{driver: git, repository: https://github.com/example/shop-seed-backup-{env}}]
 ```
 
 `commit` and `force` belong to a `seed-standard` only, `everyMinutes` and `maxAgeMinutes` to a `seed-backup` only; `{env}` in a backup's repository is
-replaced by each environment's label (its declared `environments.<env>.short`, else its name), and the result ends `-seed-backup-<env>`. A store's adapter `module` is the source file of the class that
+replaced by each unit's label (its declared `environments.<env>/<stack>.short`, else its slug `<env>-<stack>`), and the result ends `-seed-backup-<label>`. A store's adapter `module` is the source file of the class that
 implements `StoreAdapter`, or of the factory whose declared return type is `StoreAdapter` (a package store such as `postgresStore`). In a back end
 `@starci/seed` is imported only by its one integration, `be/src/modules/integrations/seed/` (slot `be.integrations.seed`,
 [code/be/infra.md](../code/be/infra.md) BE-INFRA-1), and every store adapter is registered by a module composed into an app, so it is
@@ -887,7 +932,7 @@ A dev environment runs an S3 object store (MinIO) so an app can keep files and i
 provider that fetches an image (a channel that downloads the picture it is sent) and by a person on another machine, so it must not name the machine
 it was written on. Like every public host (PROJECT-STACKS-4 "Hosts are declared once"), its host is declared once, here under `local.tunnel` for dev and under `ingress.routes` for a shared edge, and no stack or config file repeats it. The rule has four parts; each project that runs an object store in a dev environment that publishes anything follows all four.
 
-- **One route, the S3 port only.** The store is declared in `environments.<env>.local.services[]` with `kind: object-store` (its `port` is its S3
+- **One route, the S3 port only.** The store is declared in `environments.<env>/<stack>.local.services[]` with `kind: object-store` (its `port` is its S3
   API port; an optional `console` names its admin console port) or is the `component` of a `data.stores[]` of kind `storage`. The dev tunnel that
   already publishes the app (the locally managed named tunnel of the machine, PROJECT-STACKS-10 "Through the ingress") gets one more public host,
   declared once under `local.tunnel`: `{name: <tunnel>, routes: [{name, host, port}]}` where `port` names a declared port. The route to the store
@@ -975,7 +1020,7 @@ Enforced by: `STACK_SEED_COMMAND` and `STACK_SEED_DOOR_REFUSED` carry the tail; 
 
 ## PROJECT-STACKS-17 Monitoring is the server's, opted into per environment
 
-A Swarm environment that wants metrics, logs, probes, traces or profiles declares `environments.<env>.monitoring`. It never runs its own
+A Swarm environment that wants metrics, logs, probes, traces or profiles declares `environments.<env>/<stack>.monitoring`. It never runs its own
 Prometheus or Grafana: the server's one shared monitoring stack (`starci vps monitor up`, its components toggled in
 `ops/vps/monitor/components.yaml`) scrapes and keeps what the block names. An environment without the block renders byte for byte as before.
 The block's fields, the labels and sidecars the render adds, the doors and secrets, and why Consul is not part of it are in
@@ -983,7 +1028,7 @@ The block's fields, the labels and sidecars the render adds, the doors and secre
 
 ## PROJECT-STACKS-21 Shared services are the server's, opted into per environment
 
-A Swarm environment that calls a service the server shares (the embeddings server first) declares `environments.<env>.services`. It never
+A Swarm environment that calls a service the server shares (the embeddings server first) declares `environments.<env>/<stack>.services`. It never
 runs its own copy: the server's one stack of that service (`starci vps service up <id> --service <name>`, ops/vps/services/<name>/) serves
 every opted-in environment, and the render joins each consumer to the service's network, sets its URL and grants the sealed key the service's
 gate checks. An environment without the block renders byte for byte as before. A grant source declared `required: false`, and an opt-in not
@@ -994,13 +1039,13 @@ can land before the owner seals the key. The block, the catalog, the key's custo
 ## PROJECT-STACKS-22 One web image per sha; its public config is read at runtime
 
 A front end is built once per commit,
-and the same digest goes from staging to production; only its environment differs. Next.js inlines every `process.env.NEXT_PUBLIC_*` read at
+and the same digest goes from `staging/<stack>` to `prod/<stack>` ([cicd.md](cicd.md) "Promotion"); only its unit differs. Next.js inlines every `process.env.NEXT_PUBLIC_*` read at
 build time, so a public URL passed as a build argument ties the image to the environment it was built for. An image entry opts out of that
 with `runtimePublicEnv: true`:
 
 ```yaml
 environments:
-  production:
+  prod/app:
     deploy:
       images:
         web:
@@ -1159,16 +1204,16 @@ Enforced by: the refusals above (stack/db-upgrade.mts, stack/db-upgrade-core.mts
 and `HFS_STACKS_SHAPE` for `deploy.dbUpgrade`, `STACKS_LOCAL_CONFIG` for `local.dbUpgrade`; the pair and the comparison are held by
 `packages/hfs/src/stack-db-upgrade.spec.mts`; the rest by review.
 
-## PROJECT-STACKS-20 An environment pending its cutover: reported, never deployed
+## PROJECT-STACKS-20 A unit pending its cutover: reported, never deployed
 
-An app that moves to its next shape lands the new code on its branch before each environment is cut over: dev runs the new shape, while staging
-and production still run the previous release and wait for the owner. Those environments lack the sealed members of the new shape (the owner
+An app that moves to its next shape lands the new code on its branch before each unit is cut over: dev runs the new shape, while staging
+and prod still run the previous release and wait for the owner. Those units lack the sealed members of the new shape (the owner
 creates them in the cutover) and keep the old ones for rollback, so a check of the new code against them is red for a reason no code change can
-fix. The environment declares that state, once, under its own entry:
+fix. The unit declares that state, once, under its own entry:
 
 ```yaml
 environments:
-  production:
+  prod/app:
     status: supported
     runtime: docker-swarm
     cutover:
@@ -1183,7 +1228,7 @@ unsound declaration tolerates nothing.
 
 - **The check reports, for that environment alone.** `starci app check` (in `--env local` and `--env prod` alike) reports, instead of blocking, the
   findings of the codes `modules/kernel/failure-codes.yaml` marks `cutoverTolerant` whose environment is the pending one: a finding's environment is
-  its `.starcistacks/<env>/` folder, or the one `environments.<env>.` its message names on the declaration file. `cutoverTolerant: true` codes are
+  its `.starcistacks/<env>/<stack>/` folder, or the one `environments.<env>/<stack>.` its message names on the declaration file. `cutoverTolerant: true` codes are
   the not-yet-cut-over shape: a declared sealed member or key not sealed yet (`STACKS_SEALED_MEMBER_MISSING`) and the rendered stack of the old shape
   (`STACKS_BACKING_UNDECLARED_STORE`, `STACK_STORAGE_MISSING`, `STACKS_IMAGE_ENV_DIVERGES`). A `cutoverTolerant: kept` code
   (`ENV_SEALED_UNREAD`) is reported only for a member, or one key of a member, that `keep` names. Every other finding, of every environment, still

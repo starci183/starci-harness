@@ -24,7 +24,7 @@ function app(t: { after: (fn: () => void) => void }, { compose = 'services:\n  d
   const root = mkdtemp(t as never, 'hfs-stacks-images-');
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'demo' }));
   const stacks = path.join(root, '.starcistacks');
-  for (const [environment, file, text] of [['dev', 'infra/compose/compose.yaml', compose], ['production', 'infra/swarm/stack.yaml', swarm]] as const) {
+  for (const [environment, file, text] of [['dev/app', 'infra/compose/compose.yaml', compose], ['prod/app', 'infra/swarm/stack.yaml', swarm]] as const) {
     fs.mkdirSync(path.dirname(path.join(stacks, environment, file)), { recursive: true });
     fs.writeFileSync(path.join(stacks, environment, file), text);
   }
@@ -32,7 +32,7 @@ function app(t: { after: (fn: () => void) => void }, { compose = 'services:\n  d
     fs.mkdirSync(path.join(stacks, 'images', dockerfile.name), { recursive: true });
     fs.writeFileSync(path.join(stacks, 'images', dockerfile.name, 'Dockerfile'), dockerfile.text);
   }
-  fs.writeFileSync(path.join(stacks, 'application-stacks.yaml'), `schema: starci/application-stacks@1\nenvironments:\n  dev:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n  production:\n    status: supported\n    runtime: docker-swarm\n    composeFiles: [infra/swarm/stack.yaml]\n`);
+  fs.writeFileSync(path.join(stacks, 'application-stacks.yaml'), `schema: starci/application-stacks@1\nstacks:\n  app: { summary: the app }\nenvironments:\n  dev/app:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n  prod/app:\n    status: supported\n    runtime: docker-swarm\n    composeFiles: [infra/swarm/stack.yaml]\n`);
   return root;
 }
 

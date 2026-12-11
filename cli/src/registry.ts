@@ -22,6 +22,7 @@ import { appAddVerb } from "./core/app/add.js"
 import { appCheckVerb } from "./core/app/check.js"
 import { appCiVerb } from "./core/app/ci.js"
 import { appCodemodVerb } from "./core/app/codemod.js"
+import { appStacksVerb } from "./core/app/stacks.js"
 import { appAuditVerb } from "./core/app/audit.js"
 import { auditCycleVerb, auditRunVerb, auditStatusVerb } from "./core/app/ui-audit.js"
 import { appCoverageVerb } from "./core/app/coverage.js"
@@ -188,6 +189,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     appCheckVerb,
     appCiVerb,
     appCodemodVerb,
+    appStacksVerb,
     appCoverageVerb,
     appAuditVerb,
     auditRunVerb,

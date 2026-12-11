@@ -18,9 +18,9 @@ const DRIFT_FAILURE = 'CI_DECLARATION_DRIFT';
 const workflow = (reads: string) => `name: ci\non: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n        env:\n          A: \${{ ${reads} }}\n`;
 const sealedMember = (keys: string[]) => keys.map((key) => `${key}=ENC[AES256_GCM,data:abc,type:str]`).join('\n') + '\nsops_version=3.9.0\n';
 const GRANT = { service: 'api', from: [{ member: 'api', keys: ['DB_PASSWORD'] }] };
-const declaration = (ci: object, extra: object = {}) => ({ ci, environments: { production: { deploy: { secrets: { grants: [GRANT] } } } }, ...extra });
+const declaration = (ci: object, extra: object = {}) => ({ ci, stacks: { app: { summary: 'the app' } }, environments: { 'prod/app': { deploy: { secrets: { grants: [GRANT] } } } }, ...extra });
 // The declaration is written as flow-style YAML (JSON is a YAML subset), so no hand indentation is needed.
-const tree = (t: TestContext, { doc, workflows = {}, sealed = { 'production/secrets/api.enc': ['DB_PASSWORD'] } }: { doc: object; workflows?: Record<string, string>; sealed?: Record<string, string[]> }) => {
+const tree = (t: TestContext, { doc, workflows = {}, sealed = { 'prod/app/secrets/api.enc': ['DB_PASSWORD'] } }: { doc: object; workflows?: Record<string, string>; sealed?: Record<string, string[]> }) => {
   const root = mkdtemp(t, 'hfs-ci-custody-');
   const put = (file: string, content: string) => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), content); };
   put('.starcistacks/application-stacks.yaml', JSON.stringify(doc, null, 2) + '\n');
@@ -41,7 +41,7 @@ test(`${SEALED_FAILURE} violation - a CI secret that is also a sealed member key
   const doc = declaration({ secrets: [{ name: 'DB_PASSWORD', scope: 'repository' }], vars: [] });
   const found = run(tree(t, { doc, workflows: { 'ci.yml': workflow('secrets.DB_PASSWORD') } }));
   assert.ok(codes(found).includes(SEALED_FAILURE));
-  assert.ok(found.find((finding) => finding.code === SEALED_FAILURE).path.endsWith('production/secrets/api.enc'));
+  assert.ok(found.find((finding) => finding.code === SEALED_FAILURE).path.endsWith('prod/app/secrets/api.enc'));
 });
 
 test(`${SEALED_FAILURE} valid - a CI secret whose name is not a sealed key passes`, (t) => {
@@ -57,7 +57,7 @@ test(`${RUNTIME_FAILURE} violation - a granted sealed key declared as a CI var i
 
 test(`${RUNTIME_FAILURE} passing - a sealed key the grant does not select may share a CI name`, (t) => {
   const doc = declaration({ secrets: [], vars: [{ name: 'OTHER_KEY', scope: 'repository', value: 'x', optional: true }] });
-  const found = run(tree(t, { doc, sealed: { 'production/secrets/api.enc': ['DB_PASSWORD', 'OTHER_KEY'] } }));
+  const found = run(tree(t, { doc, sealed: { 'prod/app/secrets/api.enc': ['DB_PASSWORD', 'OTHER_KEY'] } }));
   assert.ok(!codes(found).includes(RUNTIME_FAILURE));
 });
 

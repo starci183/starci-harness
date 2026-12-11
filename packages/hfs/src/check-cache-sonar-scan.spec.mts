@@ -29,14 +29,16 @@ const DECLARATION = `services:
         key: SONAR_TOKEN
         custody:
           repository: product
-          path: .starcistacks/dev/secrets/sonar.enc.yaml
+          path: .starcistacks/dev/app/secrets/sonar.enc.yaml
     ci:
       token: SONAR_TOKEN
       secrets:
         - name: SONAR_TOKEN
           credential: analysis
+stacks:
+  app: {summary: the app}
 environments:
-  dev: {}
+  dev/app: {}
 `;
 
 const app = (t: TestContext, { properties = 'sonar.projectKey=product:key\nsonar.javascript.lcov.reportPaths=be/coverage/lcov.info\n', declaration = DECLARATION }: { properties?: string | null; declaration?: string | null } = {}) => {
@@ -45,9 +47,9 @@ const app = (t: TestContext, { properties = 'sonar.projectKey=product:key\nsonar
   fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: 'product', version: '1.0.0' }));
   if (properties !== null) fs.writeFileSync(path.join(root, 'sonar-project.properties'), properties);
   if (declaration !== null) {
-    fs.mkdirSync(path.join(root, '.starcistacks/dev/secrets'), { recursive: true });
+    fs.mkdirSync(path.join(root, '.starcistacks/dev/app/secrets'), { recursive: true });
     fs.writeFileSync(path.join(root, '.starcistacks/application-stacks.yaml'), declaration);
-    fs.writeFileSync(path.join(root, '.starcistacks/dev/secrets/sonar.enc.yaml'), 'SONAR_TOKEN: ENC[AES256_GCM,data:AA==,iv:AA==,tag:AA==,type:str]\nsops:\n  version: 3.13.2\n');
+    fs.writeFileSync(path.join(root, '.starcistacks/dev/app/secrets/sonar.enc.yaml'), 'SONAR_TOKEN: ENC[AES256_GCM,data:AA==,iv:AA==,tag:AA==,type:str]\nsops:\n  version: 3.13.2\n');
   }
   return root;
 };
@@ -114,7 +116,7 @@ test('an app with no sonar-project.properties or no Sonar service is an info lin
   const none = await scan(t, app(t, { properties: null }), state, scanner('.', [])).result;
   assert.deepEqual(none.findings, []);
   assert.match(none.lines.join('\n'), /not run, the app has no sonar-project\.properties/u);
-  const undeclared = await scan(t, app(t, { declaration: 'environments:\n  dev: {}\n' }), state, scanner('.', [])).result;
+  const undeclared = await scan(t, app(t, { declaration: 'stacks:\n  app: {summary: the app}\nenvironments:\n  dev/app: {}\n' }), state, scanner('.', [])).result;
   assert.deepEqual(undeclared.findings, []);
   assert.match(undeclared.lines.join('\n'), /declares no Sonar service/u);
   assert.deepEqual(state.log, [], 'no server is asked');

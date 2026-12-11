@@ -1,8 +1,8 @@
-# Shared services: one stack per server, an opt-in per environment
+# Shared services: one stack per server, an opt-in per unit
 
 A managed VPS can run opt-in shared services beside the app stacks, the way it runs the monitoring stack
 ([monitoring.md](monitoring.md)): one harness-owned stack per service per server, deployed by the owner, never by an app's deploy user.
-An app environment opts in with `environments.<env>.services` of its `.starcistacks/application-stacks.yaml`. Without the block, an app
+An app unit opts in with `environments.<env>/<stack>.services` of its `.starcistacks/application-stacks.yaml`. Without the block, an app
 renders and deploys exactly as it did before (PROJECT-STACKS-21 in [stacks.md](stacks.md)). The first service is the embeddings server.
 
 ## PROJECT-SHARED-SERVICES-1 A catalog entry per service, every component a toggle
@@ -101,11 +101,11 @@ The catalog declares `needs: {memory: 7G, disk: 13G}` for the 8b variant (Ollama
   (`<stack>-embeddings-api-key-v<hash>`). Declare the key in the environment's `secrets:` as the grant prints.
 - Never printed: no plan, output or argv holds the value.
 
-## PROJECT-SHARED-SERVICES-4 An environment opts in
+## PROJECT-SHARED-SERVICES-4 A unit opts in
 
 ```yaml
 environments:
-  production:
+  prod/app:
     services:
       embeddings:
         member: ai                     # the sealed member that holds the key (vps service grant seals it)

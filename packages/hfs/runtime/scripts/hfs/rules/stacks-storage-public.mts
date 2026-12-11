@@ -1,5 +1,5 @@
 // stacks-storage-public.mts - R428: an object store a dev environment runs publishes its S3 API port only, never its admin console (contexts/project/stacks.md PROJECT-STACKS-15),
-// over `environments.<env>.local` of .starcistacks/application-stacks.yaml:
+// over `environments.<env>/<stack>.local` of .starcistacks/application-stacks.yaml:
 //   STORAGE_PUBLIC_ROUTE_CONSOLE   a dev environment runs an object store (a service of `kind: object-store`, or the `component` of a `data.stores[]` of kind storage) and a
 //                                  `tunnel.routes[]` entry reaches the store's declared admin `console` port (the S3 API port is the only one published).
 // Production is not judged here: its ingress is R275's.
@@ -9,6 +9,7 @@ import type { LocalBlock, LocalService } from '../stack-local-config.mjs';
 import { findStackDeclaration } from '../../lib/stack-declaration.mjs';
 import { found } from './read.mjs';
 import type { Finding, Parsed, Repo } from './rule-types.mjs';
+import { isUnitId } from '../../lib/stack-units.mjs';
 
 const STACK_FILE = '.starcistacks/application-stacks.yaml';
 
@@ -25,7 +26,7 @@ export function storagePublicFindings(doc: Parsed): Finding[] {
   const data = plain(doc.data) ? doc.data : {};
   const storageComponents = new Set(list(data.stores).flatMap((store: Parsed) => (plain(store) && store.kind === 'storage' && typeof store.component === 'string' ? [store.component] : [])));
   const findings: Finding[] = [];
-  for (const [env, environment] of Object.entries(doc.environments as Record<string, Parsed>)) {
+  for (const [env, environment] of Object.entries(doc.environments as Record<string, Parsed>).filter(([name]) => isUnitId(name))) {
     if (!plain(environment) || environment.runtime !== 'docker-compose' || environment.local === undefined) continue;
     const { config: local } = normalizeLocal(environment.local, { project: 'app', env });
     if (local === null) continue;
