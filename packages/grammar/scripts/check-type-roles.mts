@@ -41,8 +41,9 @@ const PINS: readonly { readonly selector: string; readonly holds: readonly strin
     { selector: ".starci-core-data-table .table__column", holds: ["border-block-end: var(--grammar-seam-width) solid var(--border)"] },
     { selector: ".starci-core-data-table .table__row .table__cell", holds: ["border-block-end: var(--grammar-seam-width) solid var(--separator)"] },
     { selector: '.starci-core-data-table-row[data-grammar-selected="true"]', holds: ["background: var(--accent-soft)"] },
-    { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"]', holds: ["gap: var(--grammar-row-gap)", "border: 0", "background: transparent"] },
-    { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"] .starci-core-description-pair', holds: ["border: 0", "background: var(--surface-secondary)", "color: var(--surface-secondary-foreground)", "box-shadow: none"] },
+    /* THE FLAT FIGURES (0.64.71, owner 2026-12-11 "A đi"): no tile, no ground, no border, no shadow; whitespace parts the figures. */
+    { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"]', holds: ["column-gap: var(--starci-core-figure-column-gap)", "row-gap: var(--grammar-inset-card)", "border: 0", "background: transparent"] },
+    { selector: '.starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair', holds: ["padding: 0", "border: 0", "background: transparent", "box-shadow: none"] },
     { selector: ".starci-core-section-caption", holds: ["font-size: var(--grammar-text-xs)"] },
     { selector: ".starci-core-section-count[data-grammar-section-count]", holds: ["font-size: var(--grammar-text-xs)", "border-radius: var(--grammar-radius-pill)"] },
     { selector: ".starci-core-data-table-footer", holds: ["font-size: var(--grammar-text-xs)"] },
@@ -116,9 +117,9 @@ for (const match of all.matchAll(/\.starci-core-tabs[^{]*\.tabs__tab[^{]*\{[^}]*
 if (!/--grammar-page-inset:\s*0.75rem;/.test(all)) problems.push("styles.css: the phone page inset must be 0.75rem (12)")
 if (!/@media \(min-width: 48rem\) \{\s*\.grammar-common-root \{\s*--grammar-page-inset: 1\.5rem;/.test(all)) problems.push("styles.css: the tablet page inset must be 1.5rem (24) from 48rem")
 if (!/@media \(min-width: 80rem\) \{\s*\.grammar-common-root \{\s*--grammar-page-inset: 2rem;/.test(all)) problems.push("styles.css: the desktop page inset must be 2rem (32) from 80rem")
-/* THE FIGURE TILES (five): 2 columns on a phone, 3 from 30rem, one row from 52rem of the strip's own width, 12 apart; the label clamps to two lines. */
-for (const needle of ['[data-grammar-figure-count="5"][data-grammar-figures-placement="tiles"] .starci-core-description-pair', "flex-basis: calc(50% - var(--grammar-row-gap) / 2)", "@container starci-core-description-strip (min-width: 30rem)", "flex-basis: calc((100% - 2 * var(--grammar-row-gap)) / 3)", "@container starci-core-description-strip (min-width: 52rem)", "-webkit-line-clamp: 2"]) {
-    if (!all.includes(needle)) problems.push(`components-navigation.css: the five figure tiles lost \`${needle}\``)
+/* THE FLAT FIGURES (five): 2 columns on a phone, 3 from 30rem, one row from 52rem of the strip's own width; the label clamps to two lines. */
+for (const needle of ['[data-grammar-figure-count="5"] .starci-core-description-pair', "flex-basis: calc(50% - var(--starci-core-figure-column-gap) / 2)", "@container starci-core-description-strip (min-width: 30rem)", "flex-basis: calc((100% - 2 * var(--starci-core-figure-column-gap)) / 3)", "@container starci-core-description-strip (min-width: 52rem)", "-webkit-line-clamp: 2"]) {
+    if (!all.includes(needle)) problems.push(`components-navigation.css: the five flat figures lost \`${needle}\``)
 }
 for (const pin of PINS) {
     const bodies = bodiesOf(pin.selector)

@@ -2067,6 +2067,8 @@
         flex-flow: row wrap;
         column-gap: var(--starci-core-figure-column-gap);
         row-gap: var(--grammar-inset-card);
+        border: 0;
+        background: transparent;
         container: starci-core-description-strip / inline-size;
     }
 
@@ -2080,6 +2082,9 @@
         align-items: flex-start;
         gap: 0.25rem;
         padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
     }
 
     .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-figure-value {
