@@ -52,9 +52,8 @@ sticky under the app bar on the solid surface while only the body scrolls under 
   sheet (`Drawer placement="bottom"`). The tier is closed by ONE hairline, the band's bottom border. A label before row 2 (`lead`) sits on the SAME
   row, left of the tabs, split by a short vertical divider, never stacked above them; a label that repeats the active view's name is dropped, it
   stays only when it adds information ("Phiên bản 3").
-- **The scroll edge.** A band with no tab row and no toolbar draws no bottom line at rest: its hairline shows ONLY once content has scrolled under
-  it (`PageHeaderScrollEdge`, the band's client part, writes `data-grammar-page-header-scrolled`), so no line stands over nothing and nothing
-  half-cut shows inside or above the band.
+- **The divider.** A band with no tab row and no toolbar closes on the same bottom hairline, always drawn (owner 2026-12-11, "page header phải có
+  divider"): the title, description and commands are parted from the content by one line that runs to the region's end edge.
 - **No level 3.** A third choice is a dropdown in row 2's `end`. Two full-width underline rows are never stacked.
 
 The rhythm, held by `src/common/styles.css` (`.starci-core-page-header*`, `.starci-core-page-toolbar*`):

@@ -639,7 +639,7 @@ roles:
       toolbar: { values: [none, row 2 of the tabs tuple, the toolbar slot], chosenBy: app from tabs.choose.placement:toolbar }
       measure: { values: [reading, product, full], chosenBy: app, equals: the header's content measure }
     sizes: none; controls in the header actions keep the ramp, a tab bar lands on md
-    states: [ready, skeleton (passed to the header band), "scrolled (content under the sticky band: its bottom edge shows; data-grammar-page-header-scrolled)"]
+    states: [ready, skeleton (passed to the header band)]
     grammarMayChange: [the header band's paint, separator paint and weight, title weight]
     dna: [DNA-COMMON-PAGE-HEADER-FIRST, DNA-COMMON-PAGE-BODY-EDGES, DNA-COMMON-PAGE-BODY-GAP, DNA-COMMON-PAGE-BODY-CLIP, DNA-COMMON-PAGE-BLEED-BODY, DNA-COMMON-PAGE-PANES-FLUSH, DNA-COMMON-PAGE-HEADER-BAND, DNA-COMMON-PAGE-HEADER-INSET, DNA-COMMON-PAGE-HEADER-ONE-H1, DNA-COMMON-PAGE-HEADER-SEPARATOR, DNA-COMMON-PAGE-HEADER-TABS-ON-SEPARATOR, DNA-CORE-PAGE-HEADER-HAIRLINE, DNA-OFFSET-POP-PAGE-HEADER-INK-RULE, DNA-COMMON-PAGE-FILL-GROWS]
     lint: [starci-grammar/pane-grid-page]
@@ -2074,7 +2074,7 @@ mustKeep:
       owner: ui/components/page-header.md; ui/presentation.md FONT-4
     - id: DNA-COMMON-PAGE-HEADER-SEPARATOR
       role: page
-      law: "The band ends in its own bottom border, which runs the band's full width at its bottom edge; no Divider is drawn beside it. The border is drawn when it is row 1's baseline or the toolbar tier's one closing hairline; a band with no tab row and no toolbar draws it only while content has scrolled under it (data-grammar-page-header-scrolled), transparent at rest."
+      law: "The band ends in its own bottom border, which runs the band's full width at its bottom edge; no Divider is drawn beside it. The border is always drawn: row 1's baseline, the toolbar tier's one closing hairline, or, in a band with no tab row and no toolbar, the divider between the header and the content (owner 2026-12-11)."
       measure: { kind: count, scope: '[data-component="PageHeader"]', select: '[data-component="Divider"]', op: "=", value: 0 }
       owner: ui/components/page-header.md
     - id: DNA-COMMON-PAGE-HEADER-TABS-ON-SEPARATOR
@@ -2202,10 +2202,10 @@ mustKeep:
   core:
     - id: DNA-CORE-PAGE-HEADER-HAIRLINE
       role: page
-      law: The page header's bottom border, where it shows (row 1's baseline, the toolbar tier's closing hairline, or content scrolled under the band), is a 1px hairline in the separator token.
+      law: The page header's bottom border, always drawn (row 1's baseline, the toolbar tier's closing hairline, or the divider under a band with neither), is a 1px hairline in the separator token.
       measure:
         kind: style
-        select: '[data-component="PageHeader"]:is([data-grammar-page-header-tabs="true"], [data-grammar-page-header-toolbar="true"], [data-grammar-page-header-scrolled="true"])'
+        select: '[data-component="PageHeader"]'
         checks: [{ metric: border-bottom-width, op: "=", value: 1px }, { metric: border-bottom-color, op: "=", value: { token: --separator } }]
       owner: ui/components/page-header.md
     - id: DNA-CORE-EDGE-TOP
@@ -2274,10 +2274,10 @@ mustKeep:
   offset-pop:
     - id: DNA-OFFSET-POP-PAGE-HEADER-INK-RULE
       role: page
-      law: The page header closes on the ink rule at the outline width, the rule under the TopBar, where its bottom edge shows (row 1's baseline, the toolbar tier's closing hairline, or content scrolled under the band).
+      law: The page header closes on the ink rule at the outline width, the rule under the TopBar, always drawn (row 1's baseline, the toolbar tier's closing hairline, or the divider under a band with neither).
       measure:
         kind: style
-        select: '[data-component="PageHeader"]:is([data-grammar-page-header-tabs="true"], [data-grammar-page-header-toolbar="true"], [data-grammar-page-header-scrolled="true"])'
+        select: '[data-component="PageHeader"]'
         checks: [{ metric: border-bottom-width, op: "=", value: { token: --offset-pop-outline-width } }, { metric: border-bottom-color, op: "=", value: { token: --foreground } }]
       owner: ui/components/page-header.md; grammars/offset-pop.md
     - id: DNA-OFFSET-POP-STICKER

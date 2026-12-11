@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.67 - 2026-12-11
+
+- Changed (owner 2026-12-11, "với cái page header phải có divider chứ?"; lane h-page-header-divider): the `PageHeader` band ALWAYS closes on its bottom hairline, at rest, with no tabs and no toolbar too, so the title, description and commands are parted from the content by one line that runs the region's full width to its end edge. It replaces the 2026-12-02 rule "no tabs and no toolbar: no line at rest". No prop turns it off. The scroll-only edge is gone: `PageHeaderScrollEdge` and `data-grammar-page-header-scrolled` are removed (nothing else read them). `contexts/grammars/contract.yaml` DNA-COMMON-PAGE-HEADER-SEPARATOR, DNA-CORE-PAGE-HEADER-HAIRLINE and DNA-OFFSET-POP-PAGE-HEADER-INK-RULE now select every band.
+- No codemod needed. Apps: nothing to change; an app that drew its own line under a page header drops it on the pin of this version.
+
 ## 0.64.66 - 2026-12-11
 
 - Fixed (lane h-grammar-shell-gaps, three gaps NIVO's launch app found composing `Sidebar` in `WorkspaceShell`; stories `Compositions/App shell workspace` `SidebarHeaderInset`, `Navigation & Data/Pane header` `DescriptionWrapsPhone`, `SecondaryActions`, `SecondaryActionsPhone`): the `Sidebar` `header` slot owns its top inset (12, the list's inset), so a brand mark no longer stands flush on the rail's top edge when the collapse toggle is not used; under the toggle the slot still starts at 0 (the toggle's own 8), so a rail with the toggle looks as before.
