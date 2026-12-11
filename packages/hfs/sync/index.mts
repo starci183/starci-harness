@@ -47,7 +47,7 @@ import { RETIRED_GROUP, guardWrites, heldLines, isGuardedSource, type GuardedWri
 import { HARNESS_CHECK_COPIES, harnessCheckScriptEdits, looseCheckNotices } from './harness-checks.mjs';
 import { readDeclaredStack, stackWorkflowVariables } from './stack-images.mjs';
 import type { ImageApp } from './stack-images.mjs';
-import { DB_DOCKERFILE, DB_IMAGE_APP, jobImageDockerfile, MC, RETIRED_DB_DOCKERFILE, STORAGE_DOCKERFILE, STORAGE_IMAGE_APP } from '../db/image.mjs';
+import { DB_DOCKERFILE, DB_IMAGE_APP, jobImageDockerfile, MC_IMAGE, RETIRED_DB_DOCKERFILE, STORAGE_DOCKERFILE, STORAGE_IMAGE_APP } from '../db/image.mjs';
 import { byCodeUnit } from '../report/order.mjs';
 import { isRuntimeExampleApp } from '../runtime/scripts/lib/runtime-example.mjs';
 import { BUILD_MODULES, ciWorkflowCommands } from './ci-commands.mjs';
@@ -258,25 +258,17 @@ function trailingNewline(text: string): string {
 }
 
 /**
- * The base image of an app's managed .starcistacks/images/db/Dockerfile (contexts/stack/pins.yaml images postgres): the
- * Docker Official postgres image by digest, to which the Dockerfile adds PGVECTOR_PACKAGE from PGDG and the PGMQ release.
+ * The image an app's managed .starcistacks/images/db/Dockerfile is FROM (contexts/stack/pins.yaml images postgresql): the StarCi PostgreSQL
+ * by digest, which already holds pgvector, pgmq and the contrib set, so the app's build adds nothing and reaches no package repository.
  */
 export { DB_BASE_IMAGE };
-/** The PGDG package of pgvector at the exact version the db image installs (the one extension the image does not ship). */
-export const PGVECTOR_PACKAGE = 'postgresql-17-pgvector=0.8.7-1.pgdg13+2';
-/**
- * The pgmq release the db image installs for the event bus: its source tarball, verified by sha256
- * when Docker adds it. PGDG does not package pgmq; it is SQL objects only, so the Dockerfile copies its control and script files.
- */
-export const PGMQ = Object.freeze({
-  version: '1.13.1',
-  source: 'https://github.com/pgmq/pgmq/archive/refs/tags/v1.13.1.tar.gz',
-  sha256: '67221f288f42f95c002a64df40f7d660e765e32df8ada0f2672ba915a14827f7',
-});
 /** The local tag the development db container and the drift scratch database run, built from the app's .starcistacks/images/db/Dockerfile. */
 export const dbLocalImage = (project: string): string => `${project}-db:local`;
-/** The digest-pinned image of an app's declared Redis, in every environment that runs it (R212). */
-export const REDIS_IMAGE = 'redis:7@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f';
+/**
+ * The digest-pinned image of an app's declared Redis, in every environment that runs it (R212): the Docker Official redis as is (contexts/stack/pins.yaml
+ * images redis); the app's stack runs it with `--appendonly yes`.
+ */
+export const REDIS_IMAGE = 'redis:7.4.11@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f';
 
 const redisDevText = (project: string): string => render(readBundled('app/package-scripts/redis-dev.json'), { project, redisImage: REDIS_IMAGE });
 
@@ -714,16 +706,9 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     // An app's own database runs in development as one container of the image its .starcistacks/images/db/Dockerfile builds.
     dbImage: dbLocalImage(app.project),
     dbBaseImage: DB_BASE_IMAGE,
-    // The managed .starcistacks/images/storage/Dockerfile (slot app.storage.image): the pinned MinIO and the mc compiled from its pinned source tag.
+    // The managed .starcistacks/images/storage/Dockerfile (slot app.storage.image): the pinned MinIO and the StarCi mc client copied from its pinned image.
     minioImage: STORAGE_IMAGE,
-    mcBuildImage: MC.buildImage,
-    mcSource: MC.source,
-    mcSha256: MC.sha256,
-    mcTag: MC.tag,
-    pgvectorPackage: PGVECTOR_PACKAGE,
-    pgmqVersion: PGMQ.version,
-    pgmqSource: PGMQ.source,
-    pgmqSha256: PGMQ.sha256,
+    mcImage: MC_IMAGE,
     // An app's declared Redis (sides.be.backing, R212) runs in development as one container of its pinned image.
     backingScripts: (app.sides.be.backing ?? []).includes('redis') ? redisDevText(app.project) : '',
     // turbo builds every fe app workspace; ^build (turbo.json) builds the packages each app imports first, and caches both. A project without fe

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.6 - 2026-12-11
+
+- Changed: version only, for the lite-word removal and doc edits of h-no-lite and h-no-lite-2; no behaviour change.
+
 ## 9.22.5 - 2026-12-10
 
 - Changed (train 2026-12-10): the typed fixture app names its lite connection `core` (h-multi-db); no rule changes.
