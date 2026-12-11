@@ -17,7 +17,7 @@ dependencies:
     tags:
       - bitnami-common
     version: 2.x.x
-description: MinIO(R) S3-compatible object storage as a single-instance StatefulSet, with an optional mc provisioning Job for buckets, policies and users. Bitnami chart layout on the Bitnami common library; root credentials come only from an existing Secret.
+description: MinIO(R) S3-compatible object storage as a single-instance StatefulSet, with an optional mc provisioning Job for buckets, prefix-scoped anonymous access, policies, users and static files uploaded from an image path. Bitnami chart layout on the Bitnami common library; root credentials come only from an existing Secret.
 home: https://github.com/starci183/starci-harness/tree/dev/charts/minio
 keywords:
   - minio
@@ -31,4 +31,4 @@ sources:
   - https://github.com/starci183/minio
   - https://github.com/starci183/mc
   - https://github.com/minio/minio
-version: 0.1.0
+version: 0.2.0

@@ -8,6 +8,7 @@
 
 ## @param global.imageRegistry Global Docker image registry
 ## @param global.imagePullSecrets Global Docker registry secret names as an array
+## @param global.image.tag Tag every release of this chart uses when its own `image.tag` is empty. An umbrella sets it once for all its releases (and a subchart cannot read the parent's `.Chart.AppVersion`, so this is the supported way to pass it down)
 ## @param global.defaultStorageClass Global default StorageClass for Persistent Volume(s)
 ##
 global:
@@ -17,6 +18,10 @@ global:
   ##   - registry-starci-org
   ##
   imagePullSecrets: []
+  ## e.g. an umbrella chart: global.image.tag: "1.4.2", or the release flag --set global.image.tag=$(appVersion)
+  ##
+  image:
+    tag: ""
   defaultStorageClass: ""
   ## Compatibility adaptations for Kubernetes platforms
   ##
@@ -79,11 +84,11 @@ diagnosticMode:
 ## @section Image parameters
 ##
 
-## The service image. There is NO default: every release must set image.repository and image.tag (or image.digest).
+## The service image. There is NO default: every release must set image.repository and image.tag, global.image.tag or image.digest.
 ## StarCi project images live at registry.starci.org/<project>/<app> (private), so set image.pullSecrets or global.imagePullSecrets.
 ## @param image.registry Image registry (e.g. registry.starci.org)
 ## @param image.repository Image repository (e.g. nivo/api). Required
-## @param image.tag Image tag (immutable tags are recommended). Required unless image.digest is set
+## @param image.tag Image tag (immutable tags are recommended), evaluated as a template; empty falls back to `global.image.tag`. One of image.tag, global.image.tag or image.digest is required
 ## @param image.digest Image digest in the way sha256:aa.... Overrides the tag
 ## @param image.pullPolicy Image pull policy
 ## @param image.pullSecrets Image pull secret names (e.g. registry-starci-org)
@@ -409,7 +414,7 @@ ingress:
   ## @param ingress.hostname Default host for the ingress record (evaluated as a template)
   ##
   hostname: ""
-  ## @param ingress.ingressClassName IngressClass that will be used to implement the Ingress
+  ## @param ingress.ingressClassName IngressClass that will be used to implement the Ingress (evaluated as a template)
   ##
   ingressClassName: ""
   ## @param ingress.path Default path for the ingress record
@@ -421,7 +426,7 @@ ingress:
   ## @param ingress.tls Enable TLS for `ingress.hostname` (secret from cert-manager or ingress.tlsSecretName)
   ##
   tls: false
-  ## @param ingress.tlsSecretName TLS secret name for `ingress.hostname` (defaults to `<hostname>-tls`)
+  ## @param ingress.tlsSecretName TLS secret name for `ingress.hostname` (defaults to `<hostname>-tls`; evaluated as a template)
   ##
   tlsSecretName: ""
   ## @param ingress.extraHosts An array with additional hostname(s) to be covered with the ingress record
@@ -654,12 +659,12 @@ externalSecret:
 ## are created as earlier hooks, so the Job also works on the very first install.
 ##
 migrate:
-  ## @param migrate.enabled Run a migration Job as a pre-install,pre-upgrade hook
+  ## @param migrate.enabled Run a migration Job as a Helm hook (phases in `migrate.hookEvents`)
   ##
   enabled: false
   ## @param migrate.image.registry Migration image registry (defaults to the service image when repository is empty)
   ## @param migrate.image.repository Migration image repository (defaults to the service image)
-  ## @param migrate.image.tag Migration image tag
+  ## @param migrate.image.tag Migration image tag (evaluated as a template; empty falls back to `global.image.tag`)
   ## @param migrate.image.digest Migration image digest
   ## @param migrate.image.pullPolicy Migration image pull policy (defaults to image.pullPolicy)
   ##
@@ -678,7 +683,13 @@ migrate:
   ## @param migrate.extraEnvVars Extra env vars only for the migration container
   ##
   extraEnvVars: []
-  ## @param migrate.hookWeight Helm hook weight of the Job (env copies run at weight - 1)
+  ## @param migrate.hookEvents Helm hook phases the migration Job runs in (pre-install, post-install, pre-upgrade, post-upgrade). The env copies it reads run in the same phases
+  ## pre-* runs before the release's objects are applied (a schema the new pods need); post-* runs after them (a data backfill, a seed that calls the service)
+  ##
+  hookEvents:
+    - pre-install
+    - pre-upgrade
+  ## @param migrate.hookWeight Helm hook weight of the Job (lower runs first; the env copies run at weight - 1)
   ##
   hookWeight: -5
   ## @param migrate.hookDeletePolicy Helm hook delete policy

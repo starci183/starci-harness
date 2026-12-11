@@ -28,13 +28,13 @@ helm install api oci://ghcr.io/starci183/charts/service -f values-api.yaml
 | PodDisruptionBudget | `pdb.create` (default on) |
 | NetworkPolicy | `networkPolicy.enabled` (default on) |
 | ServiceMonitor | `metrics.serviceMonitor.enabled` |
-| Migration Job (helm hook `pre-install,pre-upgrade`) and hook copies of the env ConfigMap, Secret and ExternalSecret | `migrate.enabled` |
+| Migration Job (helm hook, phases in `migrate.hookEvents`, default `pre-install,pre-upgrade`) and hook copies of the env ConfigMap, Secret and ExternalSecret | `migrate.enabled` |
 | Anything in `extraDeploy` | always |
 
 Rules the chart enforces:
 
-- **No default image.** `image.repository` and `image.tag` (or `image.digest`) are required; the
-  render fails with a clear message otherwise. StarCi images live at
+- **No default image.** `image.repository` and one of `image.tag`, `global.image.tag` or `image.digest` are
+  required; the render fails with a clear message otherwise. StarCi images live at
   `registry.starci.org/<project>/<app>` (private): set `image.pullSecrets` or `global.imagePullSecrets`.
 - **No generated secrets.** The chart never creates a password, key or token. Secret values come
   from existing Secrets (`extraEnvVarsSecret`, `envFromSecrets`), from External Secrets, or, last
@@ -45,6 +45,41 @@ Rules the chart enforces:
 - **Pods restart when env changes**: `checksum/env-configmap`, `checksum/env-secret` and
   `checksum/external-secret` hash the rendered data (not the chart version).
 - Resource names default to the **release name** (`api`, not `api-service`).
+- **`networkPolicy.extraEgress` adds to the default list.** With `allowExternalEgress: false` the egress is the DNS rule
+  first, then every rule of `extraEgress`; it never replaces the DNS rule. (With `allowExternalEgress: true`, the default,
+  egress is open and `extraEgress` has nothing to add.)
+- **`ingress.ingressClassName` and `ingress.tlsSecretName` are templates**, like `ingress.hostname`.
+
+## The migration hook phase
+
+`migrate.hookEvents` lists the Helm hook phases of the migration Job: `pre-install`, `post-install`, `pre-upgrade`,
+`post-upgrade` (default `[pre-install, pre-upgrade]`). `migrate.hookWeight` orders it among other hooks (lower runs
+first). The ConfigMap, Secret and ExternalSecret the Job reads are rendered as extra hooks in the same phases at
+`hookWeight - 1`. Use a `pre-*` phase for a schema the new pods need before they start; use a `post-*` phase for a
+backfill or a seed that talks to the service.
+
+## Passing the app version down from an umbrella
+
+A subchart cannot read its parent's `.Chart.AppVersion`: inside `{{ .Chart.AppVersion }}` of a subchart's values the
+chart is the subchart itself. The supported way down is `global.image.tag`, which every release of this chart reads when
+its own `image.tag` is empty:
+
+```yaml
+# umbrella values.yaml: one tag for every release of the app (set it from CI: --set global.image.tag=$APP_VERSION)
+global:
+  image:
+    tag: 1.4.2
+api:                       # alias of this chart
+  image: {repository: nivo/api}
+worker:                    # another alias, same tag
+  image: {repository: nivo/worker}
+```
+
+`image.tag` is also evaluated as a template, so a release can compose its tag from a global value
+(`tag: "v{{ .Values.global.image.tag }}"`) or from any other global (`global.appVersion`). Precedence: `image.digest`
+(pins the image, the tag is ignored), then `image.tag`, then `global.image.tag`. With none of them the render fails;
+the chart never falls back to its own `appVersion`, which is not the app's.
+
 
 ## Example: an API with an Ingress and migrations
 
@@ -121,6 +156,7 @@ externalSecret:
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | `global.imageRegistry`                                | Global Docker image registry                                                                                                                                                                                                                                                                                                                                        | `""`   |
 | `global.imagePullSecrets`                             | Global Docker registry secret names as an array                                                                                                                                                                                                                                                                                                                     | `[]`   |
+| `global.image.tag`                                    | Tag every release of this chart uses when its own `image.tag` is empty. An umbrella sets it once for all its releases (and a subchart cannot read the parent's `.Chart.AppVersion`, so this is the supported way to pass it down)                                                                                                                                   | `""`   |
 | `global.defaultStorageClass`                          | Global default StorageClass for Persistent Volume(s)                                                                                                                                                                                                                                                                                                                | `""`   |
 | `global.compatibility.openshift.adaptSecurityContext` | Adapt the securityContext sections of the deployment to make them compatible with Openshift restricted-v2 SCC: remove runAsUser, runAsGroup and fsGroup and let the platform use their allowed default IDs. Possible values: auto (apply if the detected running cluster is Openshift), force (perform the adaptation always), disabled (do not perform adaptation) | `auto` |
 
@@ -144,14 +180,14 @@ externalSecret:
 
 ### Image parameters
 
-| Name                | Description                                                                     | Value          |
-| ------------------- | ------------------------------------------------------------------------------- | -------------- |
-| `image.registry`    | Image registry (e.g. registry.starci.org)                                       | `""`           |
-| `image.repository`  | Image repository (e.g. nivo/api). Required                                      | `""`           |
-| `image.tag`         | Image tag (immutable tags are recommended). Required unless image.digest is set | `""`           |
-| `image.digest`      | Image digest in the way sha256:aa.... Overrides the tag                         | `""`           |
-| `image.pullPolicy`  | Image pull policy                                                               | `IfNotPresent` |
-| `image.pullSecrets` | Image pull secret names (e.g. registry-starci-org)                              | `[]`           |
+| Name                | Description                                                                                                                                                                 | Value          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `image.registry`    | Image registry (e.g. registry.starci.org)                                                                                                                                   | `""`           |
+| `image.repository`  | Image repository (e.g. nivo/api). Required                                                                                                                                  | `""`           |
+| `image.tag`         | Image tag (immutable tags are recommended), evaluated as a template; empty falls back to `global.image.tag`. One of image.tag, global.image.tag or image.digest is required | `""`           |
+| `image.digest`      | Image digest in the way sha256:aa.... Overrides the tag                                                                                                                     | `""`           |
+| `image.pullPolicy`  | Image pull policy                                                                                                                                                           | `IfNotPresent` |
+| `image.pullSecrets` | Image pull secret names (e.g. registry-starci-org)                                                                                                                          | `[]`           |
 
 ### Deployment parameters
 
@@ -264,11 +300,11 @@ externalSecret:
 | `ingress.pathType`                 | Ingress path type                                                                                     | `ImplementationSpecific` |
 | `ingress.apiVersion`               | Force Ingress API version (automatically detected if not set)                                         | `""`                     |
 | `ingress.hostname`                 | Default host for the ingress record (evaluated as a template)                                         | `""`                     |
-| `ingress.ingressClassName`         | IngressClass that will be used to implement the Ingress                                               | `""`                     |
+| `ingress.ingressClassName`         | IngressClass that will be used to implement the Ingress (evaluated as a template)                     | `""`                     |
 | `ingress.path`                     | Default path for the ingress record                                                                   | `/`                      |
 | `ingress.annotations`              | Additional annotations for the Ingress resource (e.g. cert-manager.io/cluster-issuer)                 | `{}`                     |
 | `ingress.tls`                      | Enable TLS for `ingress.hostname` (secret from cert-manager or ingress.tlsSecretName)                 | `false`                  |
-| `ingress.tlsSecretName`            | TLS secret name for `ingress.hostname` (defaults to `<hostname>-tls`)                                 | `""`                     |
+| `ingress.tlsSecretName`            | TLS secret name for `ingress.hostname` (defaults to `<hostname>-tls`; evaluated as a template)        | `""`                     |
 | `ingress.extraHosts`               | An array with additional hostname(s) to be covered with the ingress record                            | `[]`                     |
 | `ingress.extraPaths`               | An array with additional arbitrary paths that may need to be added to the ingress under the main host | `[]`                     |
 | `ingress.extraTls`                 | TLS configuration for additional hostname(s) to be covered with this ingress record                   | `[]`                     |
@@ -363,46 +399,47 @@ externalSecret:
 
 ### Migration Job parameters
 
-| Name                                                        | Description                                                                                                              | Value                                 |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
-| `migrate.enabled`                                           | Run a migration Job as a pre-install,pre-upgrade hook                                                                    | `false`                               |
-| `migrate.image.registry`                                    | Migration image registry (defaults to the service image when repository is empty)                                        | `""`                                  |
-| `migrate.image.repository`                                  | Migration image repository (defaults to the service image)                                                               | `""`                                  |
-| `migrate.image.tag`                                         | Migration image tag                                                                                                      | `""`                                  |
-| `migrate.image.digest`                                      | Migration image digest                                                                                                   | `""`                                  |
-| `migrate.image.pullPolicy`                                  | Migration image pull policy (defaults to image.pullPolicy)                                                               | `""`                                  |
-| `migrate.command`                                           | Migration container command. Required                                                                                    | `[]`                                  |
-| `migrate.args`                                              | Migration container args                                                                                                 | `[]`                                  |
-| `migrate.extraEnvVars`                                      | Extra env vars only for the migration container                                                                          | `[]`                                  |
-| `migrate.hookWeight`                                        | Helm hook weight of the Job (env copies run at weight - 1)                                                               | `-5`                                  |
-| `migrate.hookDeletePolicy`                                  | Helm hook delete policy                                                                                                  | `before-hook-creation,hook-succeeded` |
-| `migrate.backoffLimit`                                      | Retries before the Job is marked failed                                                                                  | `1`                                   |
-| `migrate.activeDeadlineSeconds`                             | Max seconds the Job may run                                                                                              | `600`                                 |
-| `migrate.serviceAccountName`                                | ServiceAccount of the Job. The chart's ServiceAccount does not exist yet on first install, so this defaults to `default` | `""`                                  |
-| `migrate.resourcesPreset`                                   | Resources preset of the migration container                                                                              | `nano`                                |
-| `migrate.resources`                                         | Resources of the migration container                                                                                     | `{}`                                  |
-| `migrate.podSecurityContext.enabled`                        | Enable the Job pod Security Context                                                                                      | `true`                                |
-| `migrate.podSecurityContext.fsGroupChangePolicy`            | Set filesystem group change policy                                                                                       | `Always`                              |
-| `migrate.podSecurityContext.sysctls`                        | Set kernel settings using the sysctl interface                                                                           | `[]`                                  |
-| `migrate.podSecurityContext.supplementalGroups`             | Set filesystem extra groups                                                                                              | `[]`                                  |
-| `migrate.podSecurityContext.fsGroup`                        | Set the Job pod fsGroup                                                                                                  | `1001`                                |
-| `migrate.podSecurityContext.seccompProfile.type`            | Set the Job pod seccomp profile                                                                                          | `RuntimeDefault`                      |
-| `migrate.containerSecurityContext.enabled`                  | Enable the migration container Security Context                                                                          | `true`                                |
-| `migrate.containerSecurityContext.seLinuxOptions`           | SELinux options                                                                                                          | `{}`                                  |
-| `migrate.containerSecurityContext.runAsUser`                | runAsUser                                                                                                                | `1001`                                |
-| `migrate.containerSecurityContext.runAsGroup`               | runAsGroup                                                                                                               | `1001`                                |
-| `migrate.containerSecurityContext.runAsNonRoot`             | runAsNonRoot                                                                                                             | `true`                                |
-| `migrate.containerSecurityContext.privileged`               | privileged                                                                                                               | `false`                               |
-| `migrate.containerSecurityContext.readOnlyRootFilesystem`   | readOnlyRootFilesystem (an emptyDir is mounted at /tmp)                                                                  | `true`                                |
-| `migrate.containerSecurityContext.allowPrivilegeEscalation` | allowPrivilegeEscalation                                                                                                 | `false`                               |
-| `migrate.containerSecurityContext.capabilities.drop`        | Capabilities to drop                                                                                                     | `["ALL"]`                             |
-| `migrate.containerSecurityContext.seccompProfile.type`      | Seccomp profile                                                                                                          | `RuntimeDefault`                      |
-| `migrate.podLabels`                                         | Extra labels for the Job pod                                                                                             | `{}`                                  |
-| `migrate.podAnnotations`                                    | Extra annotations for the Job pod                                                                                        | `{}`                                  |
-| `migrate.nodeSelector`                                      | Node labels for the Job pod                                                                                              | `{}`                                  |
-| `migrate.tolerations`                                       | Tolerations for the Job pod                                                                                              | `[]`                                  |
-| `migrate.extraVolumes`                                      | Extra volumes for the Job pod                                                                                            | `[]`                                  |
-| `migrate.extraVolumeMounts`                                 | Extra volume mounts for the migration container                                                                          | `[]`                                  |
+| Name                                                        | Description                                                                                                                                       | Value                                 |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `migrate.enabled`                                           | Run a migration Job as a Helm hook (phases in `migrate.hookEvents`)                                                                               | `false`                               |
+| `migrate.image.registry`                                    | Migration image registry (defaults to the service image when repository is empty)                                                                 | `""`                                  |
+| `migrate.image.repository`                                  | Migration image repository (defaults to the service image)                                                                                        | `""`                                  |
+| `migrate.image.tag`                                         | Migration image tag (evaluated as a template; empty falls back to `global.image.tag`)                                                             | `""`                                  |
+| `migrate.image.digest`                                      | Migration image digest                                                                                                                            | `""`                                  |
+| `migrate.image.pullPolicy`                                  | Migration image pull policy (defaults to image.pullPolicy)                                                                                        | `""`                                  |
+| `migrate.command`                                           | Migration container command. Required                                                                                                             | `[]`                                  |
+| `migrate.args`                                              | Migration container args                                                                                                                          | `[]`                                  |
+| `migrate.extraEnvVars`                                      | Extra env vars only for the migration container                                                                                                   | `[]`                                  |
+| `migrate.hookEvents`                                        | Helm hook phases the migration Job runs in (pre-install, post-install, pre-upgrade, post-upgrade). The env copies it reads run in the same phases | `["pre-install","pre-upgrade"]`       |
+| `migrate.hookWeight`                                        | Helm hook weight of the Job (lower runs first; the env copies run at weight - 1)                                                                  | `-5`                                  |
+| `migrate.hookDeletePolicy`                                  | Helm hook delete policy                                                                                                                           | `before-hook-creation,hook-succeeded` |
+| `migrate.backoffLimit`                                      | Retries before the Job is marked failed                                                                                                           | `1`                                   |
+| `migrate.activeDeadlineSeconds`                             | Max seconds the Job may run                                                                                                                       | `600`                                 |
+| `migrate.serviceAccountName`                                | ServiceAccount of the Job. The chart's ServiceAccount does not exist yet on first install, so this defaults to `default`                          | `""`                                  |
+| `migrate.resourcesPreset`                                   | Resources preset of the migration container                                                                                                       | `nano`                                |
+| `migrate.resources`                                         | Resources of the migration container                                                                                                              | `{}`                                  |
+| `migrate.podSecurityContext.enabled`                        | Enable the Job pod Security Context                                                                                                               | `true`                                |
+| `migrate.podSecurityContext.fsGroupChangePolicy`            | Set filesystem group change policy                                                                                                                | `Always`                              |
+| `migrate.podSecurityContext.sysctls`                        | Set kernel settings using the sysctl interface                                                                                                    | `[]`                                  |
+| `migrate.podSecurityContext.supplementalGroups`             | Set filesystem extra groups                                                                                                                       | `[]`                                  |
+| `migrate.podSecurityContext.fsGroup`                        | Set the Job pod fsGroup                                                                                                                           | `1001`                                |
+| `migrate.podSecurityContext.seccompProfile.type`            | Set the Job pod seccomp profile                                                                                                                   | `RuntimeDefault`                      |
+| `migrate.containerSecurityContext.enabled`                  | Enable the migration container Security Context                                                                                                   | `true`                                |
+| `migrate.containerSecurityContext.seLinuxOptions`           | SELinux options                                                                                                                                   | `{}`                                  |
+| `migrate.containerSecurityContext.runAsUser`                | runAsUser                                                                                                                                         | `1001`                                |
+| `migrate.containerSecurityContext.runAsGroup`               | runAsGroup                                                                                                                                        | `1001`                                |
+| `migrate.containerSecurityContext.runAsNonRoot`             | runAsNonRoot                                                                                                                                      | `true`                                |
+| `migrate.containerSecurityContext.privileged`               | privileged                                                                                                                                        | `false`                               |
+| `migrate.containerSecurityContext.readOnlyRootFilesystem`   | readOnlyRootFilesystem (an emptyDir is mounted at /tmp)                                                                                           | `true`                                |
+| `migrate.containerSecurityContext.allowPrivilegeEscalation` | allowPrivilegeEscalation                                                                                                                          | `false`                               |
+| `migrate.containerSecurityContext.capabilities.drop`        | Capabilities to drop                                                                                                                              | `["ALL"]`                             |
+| `migrate.containerSecurityContext.seccompProfile.type`      | Seccomp profile                                                                                                                                   | `RuntimeDefault`                      |
+| `migrate.podLabels`                                         | Extra labels for the Job pod                                                                                                                      | `{}`                                  |
+| `migrate.podAnnotations`                                    | Extra annotations for the Job pod                                                                                                                 | `{}`                                  |
+| `migrate.nodeSelector`                                      | Node labels for the Job pod                                                                                                                       | `{}`                                  |
+| `migrate.tolerations`                                       | Tolerations for the Job pod                                                                                                                       | `[]`                                  |
+| `migrate.extraVolumes`                                      | Extra volumes for the Job pod                                                                                                                     | `[]`                                  |
+| `migrate.extraVolumeMounts`                                 | Extra volume mounts for the migration container                                                                                                   | `[]`                                  |
 
 ### RBAC parameters
 

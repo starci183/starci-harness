@@ -66,6 +66,9 @@ tests:
           path: spec.egress
           count: 2
       - equal:
+          path: spec.egress[0].ports
+          value: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
+      - equal:
           path: spec.egress[1].ports[0].port
           value: 5432
 

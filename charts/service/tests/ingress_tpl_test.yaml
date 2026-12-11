@@ -1,0 +1,52 @@
+suite: ingress values are templates
+templates:
+  - ingress.yaml
+release:
+  name: api
+  namespace: nivo
+set:
+  image.repository: nivo/api
+  image.tag: 1.2.3
+  ingress.enabled: true
+  ingress.hostname: api.example.com
+tests:
+  - it: renders ingressClassName as a template
+    set:
+      global.ingressClass: traefik
+      ingress.ingressClassName: "{{ .Values.global.ingressClass }}"
+    asserts:
+      - equal:
+          path: spec.ingressClassName
+          value: traefik
+
+  - it: renders a plain ingressClassName unchanged and omits an empty one
+    set:
+      ingress.ingressClassName: nginx
+    asserts:
+      - equal:
+          path: spec.ingressClassName
+          value: nginx
+
+  - it: omits ingressClassName when it is empty
+    asserts:
+      - notExists:
+          path: spec.ingressClassName
+
+  - it: renders tlsSecretName as a template
+    set:
+      ingress.tls: true
+      ingress.tlsSecretName: "{{ .Release.Name }}-cert"
+    asserts:
+      - equal:
+          path: spec.tls[0]
+          value:
+            hosts: [api.example.com]
+            secretName: api-cert
+
+  - it: defaults the TLS secret to <hostname>-tls
+    set:
+      ingress.tls: true
+    asserts:
+      - equal:
+          path: spec.tls[0].secretName
+          value: api.example.com-tls

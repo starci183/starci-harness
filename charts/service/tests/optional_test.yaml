@@ -120,6 +120,25 @@ tests:
           path: spec.egress
           content: {to: [{ipBlock: {cidr: 10.0.0.0/8}}]}
 
+  - it: NetworkPolicy extraEgress adds to the DNS rule, never replaces it
+    template: networkpolicy.yaml
+    set:
+      networkPolicy.allowExternalEgress: false
+      networkPolicy.extraEgress:
+        - to: [{ipBlock: {cidr: 10.0.0.0/8}}]
+          ports: [{port: 5432}]
+        - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: cache}}}]
+    asserts:
+      - lengthEqual:
+          path: spec.egress
+          count: 3
+      - equal:
+          path: spec.egress[0].ports
+          value: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
+      - equal:
+          path: spec.egress[1].ports[0].port
+          value: 5432
+
   # ---- config objects ------------------------------------------------------
   - it: ConfigMap quotes every value
     template: env-vars-configmap.yaml

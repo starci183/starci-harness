@@ -19,6 +19,10 @@ global:
   ##   - myRegistryKeySecretName
   ##
   imagePullSecrets: []
+  ## @param global.image.tag Tag a `provisioning.statics` image uses when its own `image.tag` is empty (the app version an umbrella chart hands to every image of the app). Never applied to the MinIO(R) or mc images
+  ##
+  image:
+    tag: ""
   defaultStorageClass: ""
   ## Security parameters
   ##
@@ -769,7 +773,7 @@ provisioning:
   ##     setPolicies: false
   ##
   groups: []
-  ## @param provisioning.buckets MinIO&reg; buckets, region, versioning, object lock, anonymous policy, lifecycle, quota and tags provisioning
+  ## @param provisioning.buckets MinIO&reg; buckets, region, versioning, object lock, anonymous policy (whole bucket or per prefix), lifecycle, quota and tags provisioning
   ## e.g.
   ## buckets:
   ##   - name: uploads
@@ -778,8 +782,13 @@ provisioning:
   ##     versioning: Versioned
   ##     # Object lock (implies versioning); only at creation time
   ##     withLock: false
-  ##     # Anonymous access policy: none | download | upload | public. Omit to leave it unchanged
+  ##     # Anonymous access policy of the WHOLE bucket: none | download | upload | public. Omit to leave it unchanged
   ##     policy: none
+  ##     # Anonymous access of one key prefix only (`mc anonymous set <access> alias/bucket/<prefix>/`): the policy covers
+  ##     # `<prefix>/*`, never a sibling like `<prefix>-x`. access: none | download | upload | public
+  ##     anonymous:
+  ##       - prefix: public/
+  ##         access: download
   ##     lifecycle:
   ##       - id: TmpPrefix7dRetention
   ##         prefix: tmp/
@@ -794,6 +803,26 @@ provisioning:
   ##       key1: value1
   ##
   buckets: []
+  ## @param provisioning.statics Static files to upload from an image path (init container copies `path` out of the image, then `mc mirror --overwrite` uploads it to `bucket/prefix`). Runs after the buckets exist, on every install and upgrade
+  ## Each entry: name (DNS label), bucket (declared in `buckets`), prefix (optional key prefix; required with `remove`), path (absolute directory in the image),
+  ## image {registry, repository, tag, digest, pullPolicy, pullSecrets} (tag is a template, empty falls back to global.image.tag), remove (delete objects under the prefix that the image no longer has),
+  ## cacheControl (Cache-Control metadata of every uploaded object), command (replaces `cp -R <path>/. /statics/<name>` for an image without `cp`; it must write the files to /statics/<name>)
+  ## The image runs as the provisioning user (10001) with a read-only root, so the files must be readable by it
+  ## e.g.
+  ## statics:
+  ##   - name: web
+  ##     bucket: public-assets
+  ##     prefix: web/
+  ##     path: /app/dist
+  ##     cacheControl: public, max-age=31536000, immutable
+  ##     remove: true
+  ##     image:
+  ##       registry: registry.starci.org
+  ##       repository: nivo/web
+  ##       tag: "{{ .Values.global.image.tag }}"
+  ##       pullSecrets: [registry-starci-org]
+  ##
+  statics: []
   ## @param provisioning.config MinIO&reg; config provisioning (`mc admin config set`, followed by a server restart)
   ## e.g.
   ## config:

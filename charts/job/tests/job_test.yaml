@@ -100,7 +100,7 @@ tests:
       image.tag: ""
     asserts:
       - failedTemplate:
-          errorPattern: "image.tag or image.digest is required"
+          errorPattern: "image.tag, global.image.tag or image.digest is required"
 
   - it: fails on an unknown mode
     template: job.yaml

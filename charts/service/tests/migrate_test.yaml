@@ -132,3 +132,47 @@ tests:
     asserts:
       - hasDocuments:
           count: 0
+
+  - it: runs in the phases of migrate.hookEvents and carries them to the env copies
+    set:
+      migrate.hookEvents: [post-install, pre-upgrade]
+      envVarsCM: {LOG_LEVEL: info}
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: post-install,pre-upgrade
+        documentIndex: 1
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: post-install,pre-upgrade
+        documentIndex: 0
+      - equal:
+          path: metadata.annotations["helm.sh/hook-weight"]
+          value: "-6"
+        documentIndex: 0
+
+  - it: runs after install only when asked, with its own weight
+    set:
+      migrate.hookEvents: [post-install]
+      migrate.hookWeight: 10
+    asserts:
+      - equal:
+          path: metadata.annotations
+          value:
+            helm.sh/hook: post-install
+            helm.sh/hook-weight: "10"
+            helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+
+  - it: refuses a phase that is not a migration phase
+    set:
+      migrate.hookEvents: [pre-delete]
+    asserts:
+      - failedTemplate:
+          errorPattern: "is not a hook phase for a migration"
+
+  - it: refuses an empty phase list
+    set:
+      migrate.hookEvents: []
+    asserts:
+      - failedTemplate:
+          errorPattern: "must name at least one hook phase"

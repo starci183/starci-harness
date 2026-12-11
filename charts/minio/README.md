@@ -23,6 +23,8 @@ Differences from the Bitnami chart:
 - **Image contract.** The container runs `minio server <persistence.mountPath> --address :9000 --console-address :9001` as uid 10001 with a read-only root filesystem. The embedded console is switched with `console.enabled` (`MINIO_BROWSER`) and exposed as `tcp-console` on the same Service.
 - **Credentials.** Root user and password are read from `auth.existingSecret` (keys `root-user` / `root-password`) and given to MinIO as `MINIO_ROOT_USER_FILE` / `MINIO_ROOT_PASSWORD_FILE` (default) or `secretKeyRef` env.
 - **Provisioning Job.** Same values as Bitnami (`policies`, `groups`, `buckets` with `region`, `versioning`, `withLock`, `lifecycle`, `quota`, `tags`, plus `config` and `extraCommands`), rewritten in POSIX `sh` for the `mc` image. Additions: `buckets[].policy` (`mc anonymous set none|download|upload|public`) and `waitTimeout` (the Job waits with `mc ready` instead of a `wait-for-port` init container). `provisioning.users` (plain passwords in values) is removed: users come only from `provisioning.usersExistingSecrets`. The server is restarted only when `provisioning.config` is set. `versioning` defaults to `Unchanged` (Bitnami: `Suspended`).
+- **Prefix-scoped anonymous access.** `buckets[].anonymous` is a list of `{prefix, access}` (`none|download|upload|public`): `mc anonymous set <access> <alias>/<bucket>/<prefix>/`. The prefix is normalised to end in `/`, so the policy covers `<prefix>/*` and never a sibling such as `<prefix>-x`. `buckets[].policy` stays the whole-bucket switch.
+- **Statics from an image path.** `provisioning.statics` uploads the static files an app image carries (a built web app, docs): an init container of the app's own image copies `path` into a shared emptyDir (`cp -R <path>/. /statics/<name>`, or the entry's `command` for an image without `cp`), then the Job runs `mc mirror --overwrite` to `<bucket>/<prefix>`. It runs after the buckets and policies on every install and upgrade; `remove: true` also deletes objects under the prefix the image no longer has (a prefix is then required); `cacheControl` sets the `Cache-Control` of every object. The image tag is a template and falls back to `global.image.tag`, so an umbrella passes the app version once (see below). The init container runs as uid 10001 with a read-only root, so the copied files must be readable by it.
 - **Metrics** are native: `MINIO_PROMETHEUS_AUTH_TYPE=public` by default and the ServiceMonitor scrapes `/minio/v2/metrics/cluster` and `/minio/v2/metrics/node` on `tcp-api`. No exporter sidecar.
 - **volumePermissions** reuses the MinIO image (busybox `chown`) and runs as root; disabled by default.
 
@@ -44,6 +46,34 @@ minio: auth.existingSecret is required; this chart never generates passwords.
 
 Provisioned users come from existing Secrets too (`provisioning.usersExistingSecrets`): every key of every Secret is one file with `username=`, `password=`, `disabled=`, `policies=` and `setPolicies=` lines.
 
+## Example: a public statics bucket
+
+```yaml
+# umbrella values.yaml
+global:
+  image:
+    tag: 1.4.2            # the app version, handed to every image of the app
+minio:
+  auth: {existingSecret: nivo-minio}
+  provisioning:
+    enabled: true
+    buckets:
+      - name: site
+        anonymous:
+          - {prefix: web/, access: download}   # only site/web/* is public
+    statics:
+      - name: web
+        bucket: site
+        prefix: web
+        path: /app/out
+        remove: true
+        cacheControl: public, max-age=31536000, immutable
+        image:
+          registry: registry.starci.org
+          repository: nivo/web
+          pullSecrets: [registry-starci-org]   # tag: empty = global.image.tag
+```
+
 ## Parameters
 
 ### Global parameters
@@ -53,6 +83,7 @@ Provisioned users come from existing Secrets too (`provisioning.usersExistingSec
 | `global.imageRegistry`                                | Global Docker image registry                                                                                                                                                                                                                                                                                                                                        | `""`    |
 | `global.imagePullSecrets`                             | Global Docker registry secret names as an array                                                                                                                                                                                                                                                                                                                     | `[]`    |
 | `global.defaultStorageClass`                          | Global default StorageClass for Persistent Volume(s)                                                                                                                                                                                                                                                                                                                | `""`    |
+| `global.image.tag`                                    | Tag a `provisioning.statics` image uses when its own `image.tag` is empty (the app version an umbrella chart hands to every image of the app). Never applied to the MinIO(R) or mc images                                                                                                                                                                           | `""`    |
 | `global.security.allowInsecureImages`                 | Allows skipping image verification                                                                                                                                                                                                                                                                                                                                  | `false` |
 | `global.compatibility.openshift.adaptSecurityContext` | Adapt the securityContext sections of the deployment to make them compatible with Openshift restricted-v2 SCC: remove runAsUser, runAsGroup and fsGroup and let the platform use their allowed default IDs. Possible values: auto (apply if the detected running cluster is Openshift), force (perform the adaptation always), disabled (do not perform adaptation) | `auto`  |
 
@@ -283,7 +314,8 @@ Provisioned users come from existing Secrets too (`provisioning.usersExistingSec
 | `provisioning.policies`                                          | MinIO&reg; policies provisioning (policy documents only, no secrets)                                                                                                                                                                        | `[]`                                                                      |
 | `provisioning.usersExistingSecrets`                              | Existing secrets holding the MinIO&reg; users to provision (the chart never takes passwords in values)                                                                                                                                      | `[]`                                                                      |
 | `provisioning.groups`                                            | MinIO&reg; groups provisioning                                                                                                                                                                                                              | `[]`                                                                      |
-| `provisioning.buckets`                                           | MinIO&reg; buckets, region, versioning, object lock, anonymous policy, lifecycle, quota and tags provisioning                                                                                                                               | `[]`                                                                      |
+| `provisioning.buckets`                                           | MinIO&reg; buckets, region, versioning, object lock, anonymous policy (whole bucket or per prefix), lifecycle, quota and tags provisioning                                                                                                  | `[]`                                                                      |
+| `provisioning.statics`                                           | Static files to upload from an image path (init container copies `path` out of the image, then `mc mirror --overwrite` uploads it to `bucket/prefix`). Runs after the buckets exist, on every install and upgrade                           | `[]`                                                                      |
 | `provisioning.config`                                            | MinIO&reg; config provisioning (`mc admin config set`, followed by a server restart)                                                                                                                                                        | `[]`                                                                      |
 | `provisioning.podSecurityContext.enabled`                        | Enable pod Security Context                                                                                                                                                                                                                 | `true`                                                                    |
 | `provisioning.podSecurityContext.fsGroupChangePolicy`            | Set filesystem group change policy                                                                                                                                                                                                          | `Always`                                                                  |

@@ -3,6 +3,8 @@ Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
 Based on bitnami/charts/bitnami/minio templates/provisioning/job.yaml (Copyright Broadcom, Inc., Apache-2.0).
 Rewritten for the StarCi mc image (Alpine busybox `sh`, no bash): POSIX shell only, no wait-for-port
 init container, no server restart unless `provisioning.config` is set, users only from existing Secrets.
+StarCi additions: prefix-scoped anonymous policies (`buckets[].anonymous`) and `provisioning.statics`, which copies static
+files out of an app image (init containers, an emptyDir) and uploads them with `mc mirror`.
 */}}
 
 {{- if .Values.provisioning.enabled }}
@@ -53,6 +55,32 @@ spec:
       {{- end }}
       serviceAccountName: {{ template "minio.serviceAccountName" . }}
       automountServiceAccountToken: false
+      {{- if .Values.provisioning.statics }}
+      initContainers:
+        {{- range $s := .Values.provisioning.statics }}
+        # Copies the static files out of the app's own image into the shared emptyDir; the mc container uploads them.
+        - name: {{ printf "statics-%s" $s.name }}
+          image: {{ include "minio.statics.image" (dict "image" $s.image "context" $) }}
+          imagePullPolicy: {{ default "IfNotPresent" $s.image.pullPolicy | quote }}
+          {{- if $.Values.provisioning.containerSecurityContext.enabled }}
+          securityContext: {{- include "common.compatibility.renderSecurityContext" (dict "secContext" $.Values.provisioning.containerSecurityContext "context" $) | nindent 12 }}
+          {{- end }}
+          {{- if $s.command }}
+          command: {{- include "common.tplvalues.render" (dict "value" $s.command "context" $) | nindent 12 }}
+          {{- else }}
+          command: ["cp", "-R", {{ printf "%s/." (trimSuffix "/" $s.path) | quote }}, {{ printf "/statics/%s" $s.name | quote }}]
+          {{- end }}
+          {{- if $.Values.provisioning.resources }}
+          resources: {{- toYaml $.Values.provisioning.resources | nindent 12 }}
+          {{- else if ne $.Values.provisioning.resourcesPreset "none" }}
+          resources: {{- include "common.resources.preset" (dict "type" $.Values.provisioning.resourcesPreset) | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: statics
+              mountPath: {{ printf "/statics/%s" $s.name | quote }}
+              subPath: {{ $s.name | quote }}
+        {{- end }}
+      {{- end }}
       containers:
         - name: provisioning
           image: {{ include "minio.provisioning.image" . }}
@@ -197,6 +225,9 @@ spec:
               {{- if $bucket.policy }}
               mc anonymous set {{ $bucket.policy }} {{ $target }}
               {{- end }}
+              {{- range $rule := $bucket.anonymous }}
+              mc anonymous set {{ $rule.access }} {{ printf "%s/%s" $target (include "minio.prefix" $rule.prefix) }}
+              {{- end }}
               {{- if $bucket.tags }}
               {{- $tags := list }}
               {{- range $name, $value := $bucket.tags }}
@@ -204,6 +235,11 @@ spec:
               {{- end }}
               mc tag set {{ $target }} {{ join "&" $tags | quote }}
               {{- end }}
+              {{- end }}
+
+              {{- range $s := .Values.provisioning.statics }}
+              {{- $dest := printf "%s/%s/%s" $minioAlias $s.bucket (include "minio.prefix" $s.prefix) }}
+              mc mirror --overwrite{{ if $s.remove }} --remove{{ end }}{{ with $s.cacheControl }} --attr {{ printf "Cache-Control=%s" . | quote }}{{ end }} {{ printf "/statics/%s/" $s.name }} {{ $dest }}
               {{- end }}
 
               {{- range .Values.provisioning.extraCommands }}
@@ -258,6 +294,11 @@ spec:
               mountPath: /opt/starci/minio/users/{{ $idx }}/
               readOnly: true
             {{- end }}
+            {{- if .Values.provisioning.statics }}
+            - name: statics
+              mountPath: /statics
+              readOnly: true
+            {{- end }}
             {{- if .Values.provisioning.extraVolumeMounts }}
             {{- include "common.tplvalues.render" (dict "value" .Values.provisioning.extraVolumeMounts "context" .) | nindent 12 }}
             {{- end }}
@@ -270,6 +311,10 @@ spec:
       volumes:
         - name: empty-dir
           emptyDir: {}
+        {{- if .Values.provisioning.statics }}
+        - name: statics
+          emptyDir: {}
+        {{- end }}
         - name: minio-provisioning
           configMap:
             name: {{ $fullname }}

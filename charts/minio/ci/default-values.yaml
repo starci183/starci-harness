@@ -8,6 +8,19 @@ provisioning:
   enabled: true
   usersExistingSecrets:
     - minio-ci-users
+  # Static files from an image path: busybox writes one file through `command` (the default `cp -R` is proved by the unit tests).
+  statics:
+    - name: web
+      bucket: site
+      prefix: web
+      cacheControl: public, max-age=60
+      remove: true
+      path: /statics-ci
+      command: [sh, -c, "echo ok > /statics/web/index.html"]
+      image:
+        registry: docker.io
+        repository: library/busybox
+        tag: "1.37.0"
   policies:
     - name: uploads-rw
       statements:
@@ -31,6 +44,10 @@ provisioning:
       policy: download
       tags:
         team: ci
+    - name: site
+      anonymous:
+        - prefix: web/
+          access: download
     - name: audit
       withLock: true
 extraDeploy:

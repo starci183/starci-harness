@@ -1,0 +1,60 @@
+suite: image tag from the parent
+templates:
+  - job.yaml
+  - cronjob.yaml
+release:
+  name: seed
+  namespace: nivo
+set:
+  image.registry: registry.starci.org
+  image.repository: nivo/api
+  command: [node, dist/seed.js]
+tests:
+  - it: renders image.tag as a template, so a parent can hand its own value down
+    template: job.yaml
+    set:
+      global.appVersion: 4.5.6
+      image.tag: "v{{ .Values.global.appVersion }}"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api:v4.5.6
+      - equal:
+          path: metadata.labels["app.kubernetes.io/version"]
+          value: v4.5.6
+
+  - it: falls back to global.image.tag when image.tag is empty
+    template: job.yaml
+    set:
+      global.image.tag: 7.8.9
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api:7.8.9
+
+  - it: image.tag wins over global.image.tag
+    template: job.yaml
+    set:
+      global.image.tag: 7.8.9
+      image.tag: 1.0.0
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api:1.0.0
+
+  - it: a CronJob takes the global tag too
+    template: cronjob.yaml
+    set:
+      mode: cronjob
+      cronjob.schedule: "0 3 * * *"
+      global.image.tag: 7.8.9
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api:7.8.9
+
+  - it: fails when no tag, global tag or digest is set
+    template: job.yaml
+    asserts:
+      - failedTemplate:
+          errorPattern: "image.tag, global.image.tag or image.digest is required"

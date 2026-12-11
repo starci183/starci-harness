@@ -16,6 +16,16 @@
           "default": [],
           "items": {}
         },
+        "image": {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "string",
+              "description": "Tag every release of this chart uses when its own `image.tag` is empty. An umbrella sets it once for all its releases (and a subchart cannot read the parent's `.Chart.AppVersion`, so this is the supported way to pass it down)",
+              "default": ""
+            }
+          }
+        },
         "defaultStorageClass": {
           "type": "string",
           "description": "Global default StorageClass for Persistent Volume(s)",
@@ -104,7 +114,7 @@
         },
         "tag": {
           "type": "string",
-          "description": "Image tag. Required unless image.digest is set",
+          "description": "Image tag, evaluated as a template; empty falls back to `global.image.tag`. One of image.tag, global.image.tag or image.digest is required",
           "default": ""
         },
         "digest": {
