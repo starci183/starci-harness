@@ -5,6 +5,11 @@ Modified by StarCi: no TLS.
 */}}
 
 {{- if and .Values.metrics.enabled .Values.metrics.serviceMonitor.enabled }}
+{{- /* With jwt auth (the default) the scrape must carry the bearer token; without one every scrape would be a silent 403. */ -}}
+{{- $token := .Values.metrics.serviceMonitor.bearerTokenSecret | default dict }}
+{{- if and (eq .Values.metrics.prometheusAuthType "jwt") (not $token.name) }}
+{{- fail "minio: metrics.serviceMonitor.bearerTokenSecret.name is required when metrics.prometheusAuthType is jwt (create the token with `mc admin prometheus generate`), or set metrics.prometheusAuthType to public for a cluster-internal-only Service" }}
+{{- end }}
 apiVersion: {{ default "monitoring.coreos.com/v1" .Values.metrics.serviceMonitor.apiVersion }}
 kind: ServiceMonitor
 metadata:
@@ -22,6 +27,13 @@ spec:
     {{- range (.Values.metrics.serviceMonitor.paths | uniq) }}
     - port: tcp-api
       path: {{ . }}
+      {{- if and (eq $.Values.metrics.prometheusAuthType "jwt") $token.name }}
+      authorization:
+        type: Bearer
+        credentials:
+          name: {{ $token.name | quote }}
+          key: {{ default "token" $token.key | quote }}
+      {{- end }}
       {{- if $.Values.metrics.serviceMonitor.interval }}
       interval: {{ $.Values.metrics.serviceMonitor.interval }}
       {{- end }}
