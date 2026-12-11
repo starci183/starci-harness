@@ -2253,6 +2253,16 @@
         padding: var(--grammar-inset-card);
         background: var(--grammar-soft-neutral-50);
         box-shadow: none;
+        /* A tile never passes the strip's edge: a value wider than the tile (a long word) ends in an ellipsis inside it. */
+        min-width: min(calc(var(--starci-core-figure-size) * var(--starci-core-figure-digit) * var(--starci-core-figure-chars) + 2 * var(--grammar-inset-card)), 100%);
+        overflow: hidden;
+    }
+
+    .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"] .starci-core-description-figure-value {
+        display: block;
+        max-inline-size: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     @container starci-core-description-strip (min-width: 18rem) {
