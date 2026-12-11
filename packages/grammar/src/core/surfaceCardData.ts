@@ -220,8 +220,15 @@ export type FigureAction = {
     readonly isDisabled?: boolean
 }
 
-/** The signal of a figure (0.64.70): success, warning or danger, drawn as a small tone dot before its label; it never tints the value. */
-export type FigureTone = "success" | "warning" | "danger"
+/**
+ * A flag on a figure (0.64.72, owner 2026-12-11: no dot, a chip under the value): a short soft chip in the figure's foot, in the app's words, saying what to do
+ * ("Cần cập nhật", "Kiểm tra ngay"). `tone` is stated (the Grammar `Badge` soft pair). The app passes it only when the figure needs the reader's attention
+ * (a count above zero); the label and the value stay neutral.
+ */
+export type FigureFlag = {
+    readonly text: string
+    readonly tone: "warning" | "danger" | "info" | "success"
+}
 
 /**
  * A figure's change against its last period (0.64.71, owner 2026-12-11 "A đi"): signed words such as "+12%" or "−4%" in a soft chip right after the
@@ -239,11 +246,8 @@ export type Figure = {
     /** What the figure measures. */
     readonly term: string
     readonly value: string | number
-    /**
-     * A signal on the figure (0.64.70): one small round dot in the tone's colour before the label. The value is ALWAYS the foreground, a number or
-     * words alike: a tone never tints the digits. The label and the value carry the meaning; the dot only repeats it.
-     */
-    readonly tone?: FigureTone
+    /** A soft chip under the value, on the figure's foot line (`FigureFlag`). Not drawn while loading. The value is ALWAYS the foreground: a flag never tints the digits. */
+    readonly flag?: FigureFlag
     /** Follows the value in a lighter face. */
     readonly unit?: string | number
     /** The change against the last period, a soft chip right after the value and its unit (`FigureDelta`). Not drawn while loading. */

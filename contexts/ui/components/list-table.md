@@ -29,7 +29,7 @@ there is no `onFollow`. Its commands and menu remain separate targets beside the
 A pressable row (`ListRow`, a `Section kind="list"` row or a `Board` item, with `onPress` or `href` and no own `action`, `menu` or `control`) ends in a muted decorative `chevron-end` (mirrored in RTL), after its fact and badges; a row that is not pressable, or that has its own action, menu or control, draws none.
 
 Key figures are `Section kind="figures"`, the flat figures, wherever they stand: a muted label over a foreground value, an optional
-soft delta chip after it, no tile, no ground and no line, whitespace between (`DNA-COMMON-FIGURES-FLAT`; [contract](../../grammars/contract.md#section)
+soft delta chip after it and an optional soft flag chip under it, no tile, no ground and no outer border, only thin inner hairlines between figures (`DNA-COMMON-FIGURES-FLAT`; [contract](../../grammars/contract.md#section)
 Section owns its look). A strip already under a heading uses `ariaLabel` and adds no visible heading; a strip that owns its
 heading uses `title`.
 
