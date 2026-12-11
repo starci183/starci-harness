@@ -280,7 +280,8 @@ components:
     service:
       command: [nginx, -g, "daemon off;"]
       read_only: true
-      tmpfs: [/tmp, /var/cache/nginx]
+      # swarm ignores the short `tmpfs:` key; the long volume syntax mounts the two folders nginx writes in a read-only container
+      volumes: [{type: tmpfs, target: /tmp, tmpfs: {size: 67108864}}, {type: tmpfs, target: /var/cache/nginx, tmpfs: {size: 67108864}}]
       healthcheck: {test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"], interval: 30s, timeout: 5s, retries: 3, start_period: 10s}
   ingest-metrics:
     default: false

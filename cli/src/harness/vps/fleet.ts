@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
-import { headline } from "../../shared/exec.js"
+import { headline, stderrTail } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { inventoryDir, loadInventory } from "./policy.js"
 import type { ManagedServer, VpsPolicy } from "./policy.js"
@@ -66,7 +66,10 @@ export interface StepOutcome {
 
 const outcomeOf = (entry: PlanStep, run: ToolRun): StepOutcome => {
     if (run.timedOut) return { id: entry.id, outcome: "failed", detail: "timed out" }
-    if (run.exitCode !== 0) return { id: entry.id, outcome: "failed", detail: headline(run.stderr) || `exit ${String(run.exitCode)}` }
+    if (run.exitCode !== 0) {
+        const tail = stderrTail(run.stderr)
+        return { id: entry.id, outcome: "failed", detail: tail === "" ? `exit ${String(run.exitCode)}` : `exit ${String(run.exitCode)}: ${tail}` }
+    }
     const last = run.stdout.trim().split(/\r?\n/).at(-1) ?? ""
     return { id: entry.id, outcome: last === "changed" ? "changed" : "unchanged", detail: last === "changed" || last === "unchanged" ? "" : last }
 }
