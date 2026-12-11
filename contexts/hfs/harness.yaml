@@ -205,21 +205,21 @@ slots:
     holds: the harness check cache, one green verdict per CI node (a package, cli, app) and step under its content key, written by `starci check` and committed by `lane gate --push`; reused by the lane gate, the full gate and CI's plan, proved nightly by cache-verify.yml
     rule: contexts/harness/check-cache.md
 
-  # --- service images built from fork source
+  # --- StarCi service images, each built in its own starci183 repository
   - id: images.readme
     path: images/README.md
     presence: optional
-    holds: how the canonical source-build recipes consume their pinned fork contexts and where their existing publication receipts live
+    holds: which StarCi service images exist, where each is built, how one is changed and how an app uses it
     rule: CONTRIB-4; images/README.md
   - id: images.sources
     path: images/sources.json
     presence: optional
-    holds: the source commits, release build arguments, platforms and published provenance of the source-built service images
+    holds: per StarCi service image its recipe repository and commit, upstream image or release by digest, platforms, build arguments and published reference
     rule: CONTRIB-4; CONTRIB-9
   - id: images.dockerfile
     path: "images/<image>/Dockerfile"
     presence: optional
-    holds: the canonical Dockerfile that builds a service image from its pinned fork source context
+    holds: the recipe of a StarCi service image, a byte-for-byte copy of its repository's Dockerfile.starci at the recorded commit
     rule: images/README.md
 
   # --- knowledge: only in contexts/

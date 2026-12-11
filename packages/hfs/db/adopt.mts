@@ -30,7 +30,7 @@ import type { DbTarget } from './postgres.mjs';
 import { buildImage, dumpEntries, entryKey, exec, firstDifference, psqlArgs, replay, scratchTarget, startScratch } from '../runtime/scripts/hfs/db-squash.mjs';
 import type { DumpEntry } from '../runtime/scripts/hfs/db-squash.mjs';
 import { DbVerbError } from '../runtime/scripts/hfs/db-errors.mjs';
-import { DB_BASE_IMAGE, DB_DOCKERFILE } from './image.mjs';
+import { DB_BASE_IMAGE, DB_BASE_MAJOR, DB_DOCKERFILE } from './image.mjs';
 import { PREVIOUS_MAJOR_IMAGES } from '../stack/db-upgrade-core.mjs';
 import { SEED_RECEIPTS } from '../stack/seeds.mjs';
 
@@ -88,7 +88,7 @@ const majorOf = (ctx: VerbContext, target: DbTarget): number => Math.floor(Numbe
 
 /** The pinned postgres image of a major (contexts/stack/pins.yaml: the managed db image's base and the previous majors db-upgrade uses), or null when none is pinned. */
 export function pinnedImageOf(major: number): string | null {
-  if (Number(/^postgres:(\d+)/u.exec(DB_BASE_IMAGE)?.[1]) === major) return DB_BASE_IMAGE;
+  if (DB_BASE_MAJOR === major) return DB_BASE_IMAGE;
   return PREVIOUS_MAJOR_IMAGES[String(major)]?.debian ?? null;
 }
 
