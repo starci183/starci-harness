@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.73 - 2026-12-11
+
+- Fixed (0.64.72): the figures strip stayed one column at every width. A container query cannot style its own container, so the strip's grid answered no width; the grid now stands inside its own container box (`.starci-core-figure-strip`), and the columns, the inner hairlines and the shared value line apply as 0.64.72 says. No API change.
+
 ## 0.64.72 - 2026-12-11
 
 - Fixed (owner 2026-12-11, figures ribbon, 2 x 2 phone): the figures of one row share their rows through a CSS subgrid (label, value, flag, meta, trend), so a label that wraps to two lines no longer pushes its value a line lower than the figure beside it; labels stay top-aligned and the values (and flag chips) of a row stand on one line. The strip is a grid with fixed columns: one row from 40rem (five figures from 52rem), 3 + 2 from 30rem for five, 2 x 2 (2 + 2 + 1 for five) from 18rem, one column below. A short last row keeps its columns and is never stretched (the rule where a last odd figure grew across its row is deleted).

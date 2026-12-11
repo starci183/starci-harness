@@ -38,6 +38,7 @@ export const figureItems = (items: readonly Figure[], isLoading: boolean): reado
 export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly items: readonly Figure[]; readonly isLoading: boolean; readonly isDisabled?: boolean }) => {
     const pending = (value: string | number) => <SkeletonPlaceholder>{value}</SkeletonPlaceholder>
     return (
+        <div className="starci-core-figure-strip">
         <dl
             className="starci-core-description-list"
             data-contract="HIERARCHY-3 TRUTH-1"
@@ -111,5 +112,6 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
                 )
             })}
         </dl>
+        </div>
     )
 }
