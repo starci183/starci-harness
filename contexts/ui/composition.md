@@ -254,7 +254,7 @@ A collection is never in a card: it stands flat in a `Section`, which carries it
 | rows of peers | `Section kind="list"` (COLLECTION-1) |
 | records compared across columns | `Section`, its `filter` row, a flat `DataTable` and the `DataTable footer` pager ([components/list-table.md](components/list-table.md) `list-table.choose.role:table`) |
 | facts of a page or a region | `Section` + `DescriptionList isDivided`; the facts of ONE object stay a `DescriptionList` in that object's card body |
-| key figures | `Section kind="figures"`, the ribbon ([../grammars/contract.md](../grammars/contract.md#section)) |
+| key figures | `Section kind="figures"`, the figure tiles ([../grammars/contract.md](../grammars/contract.md#section)) |
 | disclosures | `Section` + `DisclosureList` |
 | a choice of one or several options | `RadioGroup` or `CheckboxGroup` (options with a `description`) in a `Section` or `Form`; a row with an end control is a `Section kind="list"` row's `control` |
 
@@ -374,7 +374,7 @@ to 1279, phone below 768. Type keeps its roles at every tier (the ten type roles
 
 | Piece | Desktop | Tablet | Phone |
 | --- | --- | --- | --- |
-| Report page (A): key figures | the ribbon answers its own width, not the tier ([../grammars/contract.md](../grammars/contract.md#section) Section) | the same | the same |
+| Report page (A): key figures | the figure tiles answer their own width, not the tier ([../grammars/contract.md](../grammars/contract.md#section) Section) | the same | the same |
 | Report page (A): sibling equal cards | side by side | stacked | stacked |
 | Report page (A): DataTable | table | table | a row list: the primary column is the title, the other columns merge into the description line (`priority="low"` columns fold under `collapseBelow`) |
 | Report page (A): tab strips | one line | one line | scroll horizontally |
@@ -401,7 +401,7 @@ inline build.
 Each lead figure is the largest text in its cell, at the leading-value rank in the default tone; its label is
 smaller and muted; its unit is lighter than the value; figures compared across cells or updated in place use
 tabular numerals (`Text tabular`). A figure never takes a status colour. A row of key figures is a `Section
-kind="figures"`, the ribbon, at most `budgets.ribbonCells` cells, never a card and never a painted slab.
+kind="figures"`, the figure tiles (soft neutral, no border, 12 apart), at most `budgets.ribbonCells` cells, never a bordered card.
 Type counts: `type.region`, `type.view`. Proof: TASTE-6.
 
 ### DISCIPLINE-3 One signature moment per page

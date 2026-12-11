@@ -5,7 +5,6 @@ import { PageToolbar, toolbarOfRow, type PageToolbarProps, type TabRows } from "
 import { TabsLineHost } from "../../zoneContext.js"
 import { PageContainerPart, type PageContainerProps } from "../PageContainer/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
-import { PageHeaderScrollEdge } from "./ScrollEdge.js"
 
 /** The trail above the page heading: the `Breadcrumbs` the header draws in its first row. */
 export type PageHeaderBreadcrumbs = {
@@ -106,8 +105,8 @@ const slot = (content: ReactNode, isLoading: boolean, shape: "text" | "block" = 
  *   text keeps the content edge), always drawn;
  * - row 2 or a `toolbar`: row 1 stands on the tab row's own full-width edge; the toolbar tier follows, its compact tabs drawing no line of their
  *   own, and the band's bottom edge under it is its ONE closing hairline, always drawn;
- * - no tabs and no toolbar: no line at rest. The band's bottom hairline shows ONLY once content has scrolled under the band
- *   (`PageHeaderScrollEdge` writes `data-grammar-page-header-scrolled`), so nothing half-cut shows above or inside it.
+ * - no tabs and no toolbar: the band's bottom border is the divider between the header and the content, always drawn, edge to edge of the
+ *   region (owner 2026-12-11).
  *
  * The band's content sits in a `PageContainer` of the page's measure, so its edges are the content's edges by construction. Place the header first in
  * the primary region, outside the page's `PageContainer`; it is a plain `div`, never `<header>`, because the page banner belongs to the app bar.
@@ -150,7 +149,6 @@ export const PageHeader = ({
             {...(breadcrumbs === "root" ? { "data-grammar-page-root": "true" } : {})}
             {...(isLoading ? { "data-grammar-skeleton": "true", "data-loading": "true", "aria-busy": true } : {})}
         >
-            <PageHeaderScrollEdge />
             <PageContainerPart className="starci-core-page-header-body" data-contract="GAP-3 PADDING-5" measure={measure}>
                 {breadcrumbs === undefined || breadcrumbs === "root" ? null : (
                     <Breadcrumbs

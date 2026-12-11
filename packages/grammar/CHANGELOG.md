@@ -26,6 +26,11 @@ Versioned history starts at beta; earlier history is in git.
 - Apps: brand.css drops `--field-radius` and `--starci-core-card-radius` and keeps `--radius`; an app stylesheet that reads a deleted
   token (such as `var(--starci-core-surface-radius)`) drops that corner and lets the Grammar part draw its role.
   `@starci/stylelint-canon` `starci/radius-role` (its next release) refuses the old ones. No codemod.
+## 0.64.68 - 2026-12-11
+
+- Changed (owner 2026-12-11, "với cái page header phải có divider chứ?"; lane h-page-header-divider): the `PageHeader` band ALWAYS closes on its bottom hairline, at rest, with no tabs and no toolbar too, so the title, description and commands are parted from the content by one line that runs the region's full width to its end edge. It replaces the 2026-12-02 rule "no tabs and no toolbar: no line at rest". No prop turns it off. The scroll-only edge is gone: `PageHeaderScrollEdge` and `data-grammar-page-header-scrolled` are removed (nothing else read them). `contexts/grammars/contract.yaml` DNA-COMMON-PAGE-HEADER-SEPARATOR, DNA-CORE-PAGE-HEADER-HAIRLINE and DNA-OFFSET-POP-PAGE-HEADER-INK-RULE now select every band.
+- Changed (owner 2026-12-11, "C đi trò", NIVO launch's stats ribbon): `Section kind="figures"` is now the figure TILES, not the bordered ribbon. Each figure is its own tile on the soft neutral ground (`--grammar-soft-neutral-50`) at the control radius (12), with no border, no shadow and no line between tiles, 12 apart (`--grammar-row-gap`); the strip's top and bottom hairlines and the vertical dividers are gone. The strip still answers its own width: one row from 40rem, 2 x 2 from 18rem (a phone), one column below; five tiles take one row from 52rem, 3 + 2 from 30rem, 2 + 2 + 1 below. `data-grammar-figures-placement` reads `tiles` (was `ribbon`). The contract (contexts/grammars/contract.md Section) and the ui pages follow.
+- No codemod needed. Apps: nothing to change; an app that drew its own line under a page header, or its own border round the figures, drops it on the pin of this version.
 
 ## 0.64.67 - 2026-12-11
 

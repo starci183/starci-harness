@@ -6,7 +6,7 @@ import { Matrix, State, noop } from './fixtures.js';
 
 /**
  * A collection stands flat in a `Section`: the head (title, count, fact, one action), the filter row (`Tabs kind="filter"`, a `SearchField`, `Select`s), the body (a flat
- * `DataTable`, a list, a figures ribbon) and the pager in the table's `footer`. No card holds a collection. The stories measure the parts in their order and in every state.
+ * `DataTable`, a list, the figure tiles) and the pager in the table's `footer`. No card holds a collection. The stories measure the parts in their order and in every state.
  */
 const meta: Meta = { title: 'Surfaces/Section filter table' };
 export default meta;
@@ -86,7 +86,7 @@ export const TableWithFilter: Story = {
   },
 };
 
-/** A figures ribbon over a list: the strip ends before the rows begin. */
+/** The figure tiles over a list: the strip ends before the rows begin. */
 export const FiguresAndList: Story = {
   render: () => (
     <div style={{ maxWidth: 720 }}>
@@ -106,7 +106,7 @@ const figureCells = (count: number): readonly G.Figure[] =>
     { id: 'd', term: 'Owners', value: 1 },
   ].slice(0, count);
 
-/** The ribbon: one row at 40rem and over, 2 x 2 wrapped, an odd last cell growing across its row. */
+/** The figure tiles: one row at 40rem and over, 2 x 2 wrapped, an odd last cell growing across its row. */
 export const FiguresFullBleed: Story = {
   render: () => (
     <Matrix>
@@ -138,7 +138,7 @@ export const FiguresFullBleed: Story = {
 };
 
 /**
- * The five-figure ribbon at the three tiers, answering the strip's own width: 390 (a phone) is 2 + 2 + 1 with the odd last cell across its row; 700 (a tablet) is 3 + 2,
+ * The five figure tiles at the three tiers, answering the strip's own width: 390 (a phone) is 2 + 2 + 1 with the odd last cell across its row; 700 (a tablet) is 3 + 2,
  * two balanced rows; 1000 (a desktop) is one row. Labels keep one or two lines, never a word per line, and the value stays 20 and the meta 12.
  */
 export const FiguresRibbonFive: Story = {
