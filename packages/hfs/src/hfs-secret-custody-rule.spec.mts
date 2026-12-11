@@ -21,8 +21,8 @@ const tree = (t: TestContext, files: Record<string, string>) => {
   return root;
 };
 
-const app = (edition: string) => ({ profile: 'app', edition });
-const fe = (edition: string) => ({ profile: 'fe', edition });
+const app = () => ({ profile: 'app' });
+const fe = () => ({ profile: 'fe' });
 const resolver = { classifyPath: () => ({ status: 'owned' }), slot: () => null };
 const jwtFixture = `${Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url')}.${Buffer.from(JSON.stringify({ role: 'service_role', exp: 4102444800 })).toString('base64url')}.${'C'.repeat(43)}`;
 const fullApp = { hfs: 3, kind: 'app', project: 'fixture', sides: { be: { apps: [{ name: 'core', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
@@ -67,17 +67,17 @@ test('R06 keeps a tracked secrets.env an error by path even when its content is 
 test('the untracked custody warning applies only to the app root, with no warning for an absent file or nested secrets.env', t => {
   const root = tree(t, { 'be/secrets.env': '' });
   const input = { repoRoot: root, files: [] };
-  assert.deepEqual(untrackedSecretFindings({ ...input, repo: app('lite') }), []);
+  assert.deepEqual(untrackedSecretFindings({ ...input, repo: app() }), []);
   fs.writeFileSync(path.join(root, 'secrets.env'), '');
-  assert.deepEqual(untrackedSecretFindings({ ...input, repo: fe('lite') }), []);
+  assert.deepEqual(untrackedSecretFindings({ ...input, repo: fe() }), []);
   assert.deepEqual(untrackedSecretFindings({ ...input, repo: { profile: 'be' } }), []);
-  assert.deepEqual(untrackedSecretFindings({ ...input, files: ['secrets.env'], repo: app('lite') }), []);
+  assert.deepEqual(untrackedSecretFindings({ ...input, files: ['secrets.env'], repo: app() }), []);
 });
 
 test('HFS_SECRET_CUSTODY: root env/custody entries and sealed files outside the starcistacks secret home are refused', t => {
   const files = ['.env.example', 'secrets.env', '.secrets/ci.key', 'backup.enc', '.starcistacks/dev/secrets/app.enc'];
   const root = tree(t, Object.fromEntries(files.map(file => [file, 'fixture'])));
-  const findings = sealedSecretCustodyFindings({ repoRoot: root, files, repo: app('lite') });
+  const findings = sealedSecretCustodyFindings({ repoRoot: root, files, repo: app() });
   assert.deepEqual(findings.map(item => item.path).sort((left, right) => left.localeCompare(right)), ['.env.example', '.secrets/ci.key', 'backup.enc', 'secrets.env']);
   assert.ok(findings.every(item => item.code === 'HFS_SECRET_CUSTODY' && item.level === 'error'));
 });
@@ -85,7 +85,7 @@ test('HFS_SECRET_CUSTODY: root env/custody entries and sealed files outside the 
 test('a root .env or .secrets/ file is refused once: R06 owns the path, the custody rule adds no second finding', t => {
   const files = ['.env', '.secrets/ci.key'];
   const root = tree(t, Object.fromEntries(files.map(file => [file, 'fixture'])));
-  const findings = sealedSecretFindings({ repoRoot: root, files, repo: app('lite'), resolver });
+  const findings = sealedSecretFindings({ repoRoot: root, files, repo: app(), resolver });
   for (const file of files) assert.deepEqual(findings.filter(item => item.path === file).map(item => item.code), ['HFS_PLAINTEXT_SECRET'], file);
 });
 
@@ -96,7 +96,7 @@ test('HFS_SECRET_CUSTODY: direct sealed stack members and ordinary source files 
     'be/apps/api/src/main.ts': 'export const port = 3000;\n',
   };
   const root = tree(t, contents);
-  const input = { repoRoot: root, files: Object.keys(contents), repo: app('lite'), resolver };
+  const input = { repoRoot: root, files: Object.keys(contents), repo: app(), resolver };
   assert.deepEqual(sealedSecretCustodyFindings(input), []);
   assert.deepEqual(secretFindings(input), [], 'the fixture also satisfies the generic sealed-envelope contract');
 });
@@ -109,7 +109,7 @@ test('HFS_SECRET_CUSTODY: Supabase tokens, long eyJ service material and passwor
     `export const database = 'postgresql://app:${'p'.repeat(12)}@db.invalid/product'`,
   ].join('\n');
   const root = tree(t, { 'apps/web/src/modules/config/generated.ts': source });
-  const findings = sealedSecretCustodyFindings({ repoRoot: root, files: ['apps/web/src/modules/config/generated.ts'], repo: fe('lite') });
+  const findings = sealedSecretCustodyFindings({ repoRoot: root, files: ['apps/web/src/modules/config/generated.ts'], repo: fe() });
   assert.deepEqual(findings.map(item => item.pattern as string).sort((left, right) => left.localeCompare(right)), [
     'password-connection-string', 'signed-jwt', 'supabase-personal-access-token', 'supabase-secret-token',
   ]);
@@ -125,16 +125,13 @@ export const injected='postgresql://app:\${DATABASE_PASSWORD}@db.invalid/product
 `;
   const files = ['apps/web/src/modules/config/index.ts', 'package-lock.json'];
   const root = tree(t, { [files[0]!]: harmless, [files[1]!]: `{"note":"sbp_${'Z'.repeat(30)}"}` });
-  assert.deepEqual(sealedSecretCustodyFindings({ repoRoot: root, files, repo: fe('lite') }), []);
+  assert.deepEqual(sealedSecretCustodyFindings({ repoRoot: root, files, repo: fe() }), []);
 });
 
-test('the extended scanner emits one specific L17 finding instead of duplicate R06/L17 findings for a complete JWT in lite', t => {
+test('the extended scanner emits one specific L17 finding instead of duplicate R06/L17 findings for a complete JWT', t => {
   const file = 'db/config.ts';
   const root = tree(t, { [file]: `export const copied = '${jwtFixture}'\n` });
-  const lite = sealedSecretFindings({ repoRoot: root, files: [file], repo: app('lite'), resolver });
-  assert.equal(lite.length, 1, JSON.stringify(lite, null, 2));
-  assert.equal(lite[0]!.code, 'HFS_SECRET_CUSTODY');
-  const full = secretFindings({ repoRoot: root, files: [file], resolver });
-  assert.equal(full.length, 1, JSON.stringify(full, null, 2));
-  assert.equal(full[0]!.code, 'HFS_PLAINTEXT_SECRET', 'full edition keeps the unchanged R06 judgement');
+  const found = sealedSecretFindings({ repoRoot: root, files: [file], repo: app(), resolver });
+  assert.equal(found.length, 1, JSON.stringify(found, null, 2));
+  assert.equal(found[0]!.code, 'HFS_SECRET_CUSTODY');
 });

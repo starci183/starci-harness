@@ -23,25 +23,23 @@ const lockedOk = (root: string): LockResult => {
   return { ok: true };
 };
 
-/** Scaffolds a starter of `edition` into a temporary folder and answers the stack and image findings its own check raises. */
-function starterFindings(t: TestContext, edition: string): { root: string; codes: string[] } {
+/** Scaffolds a starter into a temporary folder and answers the stack and image findings its own check raises. */
+function starterFindings(t: TestContext): { root: string; codes: string[] } {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-scaffold-check-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, into, edition, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init });
   const codes = checkRepo({ repoRoot: root, harness: HARNESS, files }).findings.map((finding) => finding.code).filter((code) => JUDGED.test(code));
   return { root, codes };
 }
 
-for (const edition of ['lite'] as const) {
-  test(`a fresh ${edition} starter raises no stack or image finding of its own check`, (t) => {
-    const { root, codes } = starterFindings(t, edition);
-    assert.deepEqual(codes, []);
-    assert.match(fs.readFileSync(path.join(root, '.starcistacks', 'dev', 'README.md'), 'utf8'), /starci app stack up --env dev --execute/u);
-  });
-}
+test(`a fresh starter raises no stack or image finding of its own check`, (t) => {
+  const { root, codes } = starterFindings(t);
+  assert.deepEqual(codes, []);
+  assert.match(fs.readFileSync(path.join(root, '.starcistacks', 'dev', 'README.md'), 'utf8'), /starci app stack up --env dev --execute/u);
+});
 
 test("the starter's Next images copy no be/contracts while its back end emits no contract", (t) => {
-  const { root } = starterFindings(t, 'lite');
+  const { root } = starterFindings(t);
   assert.equal(fs.existsSync(path.join(root, 'be', 'contracts')), false);
   assert.deepEqual(fs.readdirSync(path.join(root, 'fe', 'apps')), ['web']);
   for (const app of fs.readdirSync(path.join(root, 'fe', 'apps'))) {

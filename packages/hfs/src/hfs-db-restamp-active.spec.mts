@@ -32,10 +32,10 @@ test.after(() => {
   }
 });
 
-function fixture(edition: string, contents: Record<string, string>, map: string) {
+function fixture(contents: Record<string, string>, map: string) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-db-restamp-active-'));
   made.push(root);
-  const files = { 'hfs.json': JSON.stringify({ kind: 'app', edition, databases: DATABASES }), 'restamp.yaml': map, ...archives, ...contents };
+  const files = { 'hfs.json': JSON.stringify({ kind: 'app', databases: DATABASES }), 'restamp.yaml': map, ...archives, ...contents };
   for (const [file, text] of Object.entries(files)) {
     const target = path.join(root, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -66,73 +66,71 @@ function snapshot(root: string) {
     .map((file) => [file.replaceAll('\\', '/'), fs.readFileSync(path.join(root, file))]));
 }
 
-for (const edition of ['lite'] as const) {
-  test(`app db restamp ${edition}: legacy archives stay untouched while only mapped active migrations preview and apply`, () => {
-    const active = { [start]: 'select 10;\n', [follow]: 'select 20;\n', [unchanged]: 'select 30;\n' };
-    const root = fixture(edition, active, `"${first}": "${next}"\n"${second}": "${last}"\n`);
+test(`app db restamp: legacy archives stay untouched while only mapped active migrations preview and apply`, () => {
+  const active = { [start]: 'select 10;\n', [follow]: 'select 20;\n', [unchanged]: 'select 30;\n' };
+  const root = fixture(active, `"${first}": "${next}"\n"${second}": "${last}"\n`);
+  const before = snapshot(root);
+  const archived = snapshot(path.join(root, MIGRATIONS_ARCHIVE_DIR));
+  const preview = io(root);
+  assert.equal(dbRestampMain(['--map', 'restamp.yaml'], preview.ports), 0, preview.err.join(''));
+  assert.deepEqual(preview.err, []);
+  assert.deepEqual(preview.calls, []);
+  assert.deepEqual(preview.out.slice(0, 3), [
+    'preview restamp 2 migrations\n',
+    `${start} -> ${MIGRATIONS_DIR}/${next}_start.sql\n`,
+    `${follow} -> ${MIGRATIONS_DIR}/${last}_follow.sql\n`,
+  ]);
+  assert.equal(preview.out.filter((line) => line.includes(' -> ')).length, 2);
+  assert.deepEqual(snapshot(root), before);
+
+  const apply = io(root);
+  assert.equal(dbRestampMain(['--map', 'restamp.yaml', '--execute'], apply.ports), 0, apply.err.join(''));
+  assert.deepEqual(apply.calls, [
+    ['migration', 'repair', first, '--status', 'reverted'],
+    ['migration', 'repair', next, '--status', 'applied'],
+    ['migration', 'repair', second, '--status', 'reverted'],
+    ['migration', 'repair', last, '--status', 'applied'],
+  ]);
+  const expected = { ...before };
+  delete expected[start];
+  delete expected[follow];
+  expected[`${MIGRATIONS_DIR}/${next}_start.sql`] = Buffer.from(`-- starci:restamp ${first} ${next}\n${active[start]}`);
+  expected[`${MIGRATIONS_DIR}/${last}_follow.sql`] = Buffer.from(`-- starci:restamp ${second} ${last}\n${active[follow]}`);
+  assert.deepEqual(snapshot(root), expected);
+  assert.deepEqual(snapshot(path.join(root, MIGRATIONS_ARCHIVE_DIR)), archived);
+});
+
+test(`app db restamp: archived versions do not reserve the next free active version`, () => {
+  const keep = `${MIGRATIONS_DIR}/${first}_alpha.sql`;
+  const move = `${MIGRATIONS_DIR}/${first}_beta.sql`;
+  const free = '20260101000001';
+  const root = fixture({
+    [keep]: 'select 10;\n', [move]: 'select 20;\n',
+    [`${MIGRATIONS_ARCHIVE_DIR}/${free}_retired.sql`]: 'select 30;\n',
+  }, `"${first}":\n  file: beta\n  applied: false\n`);
+  const archived = snapshot(path.join(root, MIGRATIONS_ARCHIVE_DIR));
+  const apply = io(root);
+  assert.equal(dbRestampMain(['--map', 'restamp.yaml', '--execute'], apply.ports), 0, apply.err.join(''));
+  assert.deepEqual(apply.calls, []);
+  assert.deepEqual(apply.out, ['apply restamp 1 migrations\n', `${move} -> ${MIGRATIONS_DIR}/${free}_beta.sql\n`]);
+  assert.equal(fs.existsSync(path.join(root, move)), false);
+  assert.equal(fs.readFileSync(path.join(root, MIGRATIONS_DIR, `${free}_beta.sql`), 'utf8'), `-- starci:restamp ${first} ${free}\nselect 20;\n`);
+  assert.equal(fs.readFileSync(path.join(root, keep), 'utf8'), 'select 10;\n');
+  assert.deepEqual(snapshot(path.join(root, MIGRATIONS_ARCHIVE_DIR)), archived);
+});
+
+test(`app db restamp: missing or invalid active stamps and malformed active names still refuse before effects`, () => {
+  for (const name of ['legacy-name.sql', '20260230000000_invalid.sql', `${second}_bad_name.sql`]) {
+    const root = fixture({ [start]: 'select 10;\n', [`${MIGRATIONS_DIR}/${name}`]: 'select 20;\n' }, `"${first}": "${next}"\n`);
     const before = snapshot(root);
-    const archived = snapshot(path.join(root, MIGRATIONS_ARCHIVE_DIR));
-    const preview = io(root);
-    assert.equal(dbRestampMain(['--map', 'restamp.yaml'], preview.ports), 0, preview.err.join(''));
-    assert.deepEqual(preview.err, []);
-    assert.deepEqual(preview.calls, []);
-    assert.deepEqual(preview.out.slice(0, 3), [
-      'preview restamp 2 migrations\n',
-      `${start} -> ${MIGRATIONS_DIR}/${next}_start.sql\n`,
-      `${follow} -> ${MIGRATIONS_DIR}/${last}_follow.sql\n`,
-    ]);
-    assert.equal(preview.out.filter((line) => line.includes(' -> ')).length, 2);
-    assert.deepEqual(snapshot(root), before);
-
-    const apply = io(root);
-    assert.equal(dbRestampMain(['--map', 'restamp.yaml', '--execute'], apply.ports), 0, apply.err.join(''));
-    assert.deepEqual(apply.calls, [
-      ['migration', 'repair', first, '--status', 'reverted'],
-      ['migration', 'repair', next, '--status', 'applied'],
-      ['migration', 'repair', second, '--status', 'reverted'],
-      ['migration', 'repair', last, '--status', 'applied'],
-    ]);
-    const expected = { ...before };
-    delete expected[start];
-    delete expected[follow];
-    expected[`${MIGRATIONS_DIR}/${next}_start.sql`] = Buffer.from(`-- starci:restamp ${first} ${next}\n${active[start]}`);
-    expected[`${MIGRATIONS_DIR}/${last}_follow.sql`] = Buffer.from(`-- starci:restamp ${second} ${last}\n${active[follow]}`);
-    assert.deepEqual(snapshot(root), expected);
-    assert.deepEqual(snapshot(path.join(root, MIGRATIONS_ARCHIVE_DIR)), archived);
-  });
-
-  test(`app db restamp ${edition}: archived versions do not reserve the next free active version`, () => {
-    const keep = `${MIGRATIONS_DIR}/${first}_alpha.sql`;
-    const move = `${MIGRATIONS_DIR}/${first}_beta.sql`;
-    const free = '20260101000001';
-    const root = fixture(edition, {
-      [keep]: 'select 10;\n', [move]: 'select 20;\n',
-      [`${MIGRATIONS_ARCHIVE_DIR}/${free}_retired.sql`]: 'select 30;\n',
-    }, `"${first}":\n  file: beta\n  applied: false\n`);
-    const archived = snapshot(path.join(root, MIGRATIONS_ARCHIVE_DIR));
-    const apply = io(root);
-    assert.equal(dbRestampMain(['--map', 'restamp.yaml', '--execute'], apply.ports), 0, apply.err.join(''));
-    assert.deepEqual(apply.calls, []);
-    assert.deepEqual(apply.out, ['apply restamp 1 migrations\n', `${move} -> ${MIGRATIONS_DIR}/${free}_beta.sql\n`]);
-    assert.equal(fs.existsSync(path.join(root, move)), false);
-    assert.equal(fs.readFileSync(path.join(root, MIGRATIONS_DIR, `${free}_beta.sql`), 'utf8'), `-- starci:restamp ${first} ${free}\nselect 20;\n`);
-    assert.equal(fs.readFileSync(path.join(root, keep), 'utf8'), 'select 10;\n');
-    assert.deepEqual(snapshot(path.join(root, MIGRATIONS_ARCHIVE_DIR)), archived);
-  });
-
-  test(`app db restamp ${edition}: missing or invalid active stamps and malformed active names still refuse before effects`, () => {
-    for (const name of ['legacy-name.sql', '20260230000000_invalid.sql', `${second}_bad_name.sql`]) {
-      const root = fixture(edition, { [start]: 'select 10;\n', [`${MIGRATIONS_DIR}/${name}`]: 'select 20;\n' }, `"${first}": "${next}"\n`);
-      const before = snapshot(root);
-      for (const flags of [[], ['--execute']]) {
-        const refused = io(root);
-        assert.equal(dbRestampMain(['--map', 'restamp.yaml', ...flags], refused.ports), 2, name);
-        assert.ok(refused.err.join('').includes(`migration filenames break their chain rules:\n  ${MIGRATIONS_DIR}/${name}: `), name);
-        assert.match(refused.err.join(''), /\(R213\)\n$/);
-        assert.deepEqual(refused.out, []);
-        assert.deepEqual(refused.calls, []);
-        assert.deepEqual(snapshot(root), before);
-      }
+    for (const flags of [[], ['--execute']]) {
+      const refused = io(root);
+      assert.equal(dbRestampMain(['--map', 'restamp.yaml', ...flags], refused.ports), 2, name);
+      assert.ok(refused.err.join('').includes(`migration filenames break their chain rules:\n  ${MIGRATIONS_DIR}/${name}: `), name);
+      assert.match(refused.err.join(''), /\(R213\)\n$/);
+      assert.deepEqual(refused.out, []);
+      assert.deepEqual(refused.calls, []);
+      assert.deepEqual(snapshot(root), before);
     }
-  });
-}
+  }
+});

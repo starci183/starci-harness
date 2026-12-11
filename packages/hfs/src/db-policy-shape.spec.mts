@@ -11,12 +11,11 @@ import { checkDatabase } from '../runtime/scripts/hfs/rules/database.mjs';
 const FILE = 'db/migrations/20260101120000_items.sql';
 const TABLE = 'create table public.items (id uuid primary key, owner_id uuid not null);\nalter table public.items enable row level security;\n';
 
-async function judge(t: TestContext, edition: string, policy: string) {
+async function judge(t: TestContext, policy: string) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-policy-'));
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
   fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify({
-    hfs: 3, kind: 'app', project: 'proof', edition,
-    sides: {
+    hfs: 3, kind: 'app', project: 'proof', sides: {
       be: {
         apps: [{ name: 'api', kind: 'api' }],
         connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'api', isolation: 'schema', provider: 'postgres' }],
@@ -29,17 +28,15 @@ async function judge(t: TestContext, edition: string, policy: string) {
   return checkDatabase({ repoRoot, files: [FILE], git: () => ({ ok: false, stdout: '' }) });
 }
 
-for (const edition of ['lite'] as const) {
-  test(`DB_POLICY_SHAPE@${edition} rejects a write policy with WITH CHECK true`, async (t) => {
-    const findings = await judge(t, edition, 'create policy items_app_be_insert on public.items for insert to app_be with check (true);');
-    assert.deepEqual(findings.map(({ code }) => code), ['DB_POLICY_SHAPE']);
-    assert.equal(findings[0]!.path, FILE);
-    assert.equal(findings[0]!.policy, 'items_app_be_insert');
-    assert.match(findings[0]!.message, /WITH CHECK \(true\)/);
-  });
+test(`DB_POLICY_SHAPE@ rejects a write policy with WITH CHECK true`, async (t) => {
+  const findings = await judge(t, 'create policy items_app_be_insert on public.items for insert to app_be with check (true);');
+  assert.deepEqual(findings.map(({ code }) => code), ['DB_POLICY_SHAPE']);
+  assert.equal(findings[0]!.path, FILE);
+  assert.equal(findings[0]!.policy, 'items_app_be_insert');
+  assert.match(findings[0]!.message, /WITH CHECK \(true\)/);
+});
 
-  test(`DB_POLICY_SHAPE@${edition} accepts a named write policy with an ownership predicate`, async (t) => {
-    const policy = 'create policy items_app_be_insert on public.items for insert to app_be with check (owner_id = auth.uid());';
-    assert.deepEqual(await judge(t, edition, policy), []);
-  });
-}
+test(`DB_POLICY_SHAPE@ accepts a named write policy with an ownership predicate`, async (t) => {
+  const policy = 'create policy items_app_be_insert on public.items for insert to app_be with check (owner_id = auth.uid());';
+  assert.deepEqual(await judge(t, policy), []);
+});

@@ -11,26 +11,23 @@ import { depFindings } from '../runtime/scripts/hfs/rules/deps.mjs';
 const CODE = 'HFS_DEP_VERSION_SKEW';
 const WORKSPACE = 'fe/packages/ui/package.json';
 
-for (const edition of ['lite'] as const) {
-  test(`${CODE}@${edition}: reject a conflicting dependency and accept the aligned version`, (t) => {
-    const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-direct-deps-'));
-    t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
-    const files = ['package.json', WORKSPACE];
-    fs.mkdirSync(path.dirname(path.join(repoRoot, WORKSPACE)), { recursive: true });
-    const declaration = {
-      hfs: 3, kind: 'app', project: 'proof', edition,
-      sides: {
-        be: { apps: [{ name: 'api', kind: 'api' }] },
-        fe: { apps: [{ name: 'web', kind: 'next' }], optionalSlots: ['fe.package.ui'] },
-      },
-    };
-    fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify(declaration));
-    const { repo } = openHfs({ repoRoot });
-    fs.writeFileSync(path.join(repoRoot, 'package.json'), JSON.stringify({ private: true, workspaces: ['fe/packages/*'], dependencies: { 'left-pad': '1.3.0' } }));
-    fs.writeFileSync(path.join(repoRoot, WORKSPACE), JSON.stringify({ name: '@proof/ui', dependencies: { 'left-pad': '1.0.0' } }));
-    const args = { repoRoot, files, repo }; // not an object literal: depFindings reads only repoRoot and files
-    assert.equal(depFindings(args)[0]!.code, CODE);
-    fs.writeFileSync(path.join(repoRoot, WORKSPACE), JSON.stringify({ name: '@proof/ui', dependencies: { 'left-pad': '1.3.0' } }));
-    assert.deepEqual(depFindings(args), []);
-  });
-}
+test(`${CODE}@reject a conflicting dependency and accept the aligned version`, (t) => {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-direct-deps-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const files = ['package.json', WORKSPACE];
+  fs.mkdirSync(path.dirname(path.join(repoRoot, WORKSPACE)), { recursive: true });
+  const declaration = {
+    hfs: 3, kind: 'app', project: 'proof', sides: {
+      be: { apps: [{ name: 'api', kind: 'api' }] },
+      fe: { apps: [{ name: 'web', kind: 'next' }], optionalSlots: ['fe.package.ui'] },
+    },
+  };
+  fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify(declaration));
+  const { repo } = openHfs({ repoRoot });
+  fs.writeFileSync(path.join(repoRoot, 'package.json'), JSON.stringify({ private: true, workspaces: ['fe/packages/*'], dependencies: { 'left-pad': '1.3.0' } }));
+  fs.writeFileSync(path.join(repoRoot, WORKSPACE), JSON.stringify({ name: '@proof/ui', dependencies: { 'left-pad': '1.0.0' } }));
+  const args = { repoRoot, files, repo }; // not an object literal: depFindings reads only repoRoot and files
+  assert.equal(depFindings(args)[0]!.code, CODE);
+  fs.writeFileSync(path.join(repoRoot, WORKSPACE), JSON.stringify({ name: '@proof/ui', dependencies: { 'left-pad': '1.3.0' } }));
+  assert.deepEqual(depFindings(args), []);
+});

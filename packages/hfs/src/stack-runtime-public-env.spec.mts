@@ -40,7 +40,7 @@ const declaration = (optIn: boolean) => ({
 
 function imagesWorkflow(optIn: boolean): Doc {
   const source = { files: [], read: () => '', stack: declaredStack(declaration(optIn)), hasImage: () => true } as unknown as AppSource;
-  const targets = renderTargets({ ...structuredClone(APP), edition: 'lite' }, PRESETS, { source });
+  const targets = renderTargets({ ...structuredClone(APP) }, PRESETS, { source });
   const text = targets.find((target) => target.path === '.github/workflows/images.yml')?.content;
   assert.ok(text, 'images.yml is rendered');
   return parseWorkflow(text);

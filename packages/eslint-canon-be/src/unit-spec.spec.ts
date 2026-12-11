@@ -242,8 +242,8 @@ test("the token table is the manifest's, not the rule's", () => {
     assert.equal(fallback.double, "mock")
 })
 
-for (const edition of ['lite'] as const) test(`spec-infra-double-from-kit: ${edition} real sibling function subjects are values and collaborators still require kit doubles`, () => {
-    const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
+test(`spec-infra-double-from-kit: real sibling function subjects are values and collaborators still require kit doubles`, () => {
+    const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
     const settings = { starci: { hfs } }
     const filename = at("src/modules/domain/order/function-subject.mapper.spec.ts")
     const functions = 'import { doubled, total as sum } from "./function-subject.mapper"\n'
@@ -395,132 +395,130 @@ const LOGIC_SPECS = [
     { role: "client", path: "src/modules/integrations/mail/mail.client.spec.ts", stem: "mail.client" },
 ]
 
-for (const edition of ['lite'] as const) {
-    const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-    const settings = { starci: { hfs } }
-    for (const { role, path, stem } of LOGIC_SPECS) {
-        test(`R281 ${edition}: ${role} specs use the same Nest construction, provider and double rules`, () => {
-            const filename = at(path)
-            const head = `import { Test } from "@nestjs/testing"\nimport { Subject } from "./${stem}"\n`
-            const built = `${head}it("returns the exact result", async () => {\nconst moduleRef = await Test.createTestingModule({ providers: [Subject] }).compile()\nconst subject = moduleRef.get(Subject)\nexpect(subject.run()).toEqual({ accepted: true })\n})`
-            assert.doesNotThrow(() => { tester.run("spec-builds-with-testing-module", specBuildsWithTestingModule, {
-                valid: [{ filename, settings, code: built }],
-                invalid: [
-                    { filename, settings, code: `${head}const subject = new Subject()`, errors: [{ messageId: "noModule" }] },
-                    { filename, settings, code: `${head}Test.createTestingModule({ providers: [Subject] })`, errors: [{ messageId: "noCompile" }] },
-                    { filename, settings, code: `${head}await Test.createTestingModule({ providers: [Subject] }).compile()`, errors: [{ messageId: "noGet" }] },
-                ],
-            }) })
-            assert.doesNotThrow(() => { tester.run("spec-no-new-subject", specNoNewSubject, {
-                valid: [
-                    { filename, settings, code: built },
-                    { filename, settings, code: `${head}class Row {}\nexport const row = new Row()` },
-                ],
-                invalid: [
-                    { filename, settings, code: `${head}export const subject = new Subject()`, errors: [{ messageId: "construct" }] },
-                    { filename, settings, code: `import * as subject from "./${stem}.js"\nnew subject.Subject()`, errors: [{ messageId: "construct" }] },
-                ],
-            }) })
-            assert.doesNotThrow(() => { tester.run("spec-module-definition-only-providers", specModuleDefinitionOnlyProviders, {
-                valid: [{ filename, settings, code: built }],
-                invalid: [
-                    { filename, settings, code: `${head}Test.createTestingModule({ imports: [Subject], providers: [] })`, errors: [{ messageId: "imports" }] },
-                    { filename, settings, code: `${head}Test.createTestingModule({ providers: [Subject] }).overrideProvider("PORT")`, errors: [{ messageId: "override" }] },
-                ],
-            }) })
-            assert.doesNotThrow(() => { tester.run("spec-no-module-mock", specNoModuleMock, {
-                valid: [{ filename, settings, code: 'import { jest } from "@jest/globals"\njest.fn()' }],
-                invalid: [
-                    { filename, settings, code: `import { jest } from "@jest/globals"\njest.mock("./${stem}")`, errors: [{ messageId: "moduleMock" }] },
-                    { filename, settings, code: 'import { jest } from "@jest/globals"\njest.doMock("openai")', errors: [{ messageId: "moduleMock" }] },
-                ],
-            }) })
-            assert.doesNotThrow(() => { tester.run("spec-infra-double-from-kit", specInfraDoubleFromKit, {
-                valid: [{ filename, settings, code: provide("CLOCK", "new FakeClock(0)") }],
-                invalid: [{ filename, settings, code: provide("CLOCK", "{ now: () => new Date(0) }"), errors: [{ messageId: "wrong" }] }],
-            }) })
-            assert.doesNotThrow(() => { tester.run("spec-exact-values", specExactValues, {
-                valid: [{ filename, settings, code: 'expect(saved).toEqual({ id: "order-1" })' }],
-                invalid: [{ filename, settings, code: "expect(saved).toEqual({ id: expect.any(String) })", errors: [{ messageId: "loose" }] }],
-            }) })
-        })
-    }
-    test(`R281 ${edition}: presence-only assertions are refused and a behavior assertion passes`, () => {
-        assert.doesNotThrow(() => { tester.run("spec-behavior-assertion", specBehaviorAssertion, {
-            valid: [
-                { filename: SPEC, settings, code: 'expect(subject).toBeDefined()\nexpect(subject.run()).toEqual({ accepted: true })' },
-                { filename: SPEC, settings, code: "await expect(subject.run()).rejects.toThrow('invalid')" },
-                { filename: SPEC, settings, code: "expect(subject.run()).toBeNull()" },
-                { filename: SPEC, settings, code: "expect(subject.run()).toBeFalsy()" },
-                { filename: SPEC, settings, code: "const expect = (value: object) => ({ toBeDefined: () => value })\nexpect(subject).toBeDefined()" },
-                { filename: HANDLER_SPEC, settings, code: "expect(subject).toBeDefined()" },
-                { filename: E2E, settings, code: "expect(subject).toBeDefined()" },
-                { filename: SERVICE, settings, code: "expect(subject).toBeDefined()" },
-                ...LOGIC_SPECS.map(({ path }) => ({ filename: at(path), settings, code: 'expect(subject.run()).toEqual({ accepted: true })' })),
-            ],
-            invalid: [
-                { filename: SPEC, settings, code: "expect(subject).toBeDefined()", errors: [{ messageId: "presenceOnly" }] },
-                { filename: SPEC, settings, code: "expect(subject).toBeDefined()\nexpect(subject).toBeTruthy()", errors: [{ messageId: "presenceOnly" }] },
-                { filename: SPEC, settings, code: "expect(subject).not.toBeDefined()", errors: [{ messageId: "presenceOnly" }] },
-                { filename: SPEC, settings, code: "await expect(subject.run()).resolves.toBeDefined()", errors: [{ messageId: "presenceOnly" }] },
-                { filename: SPEC, settings, code: 'import { expect as check } from "@jest/globals"\ncheck(subject).toBeDefined()', errors: [{ messageId: "presenceOnly" }] },
-                { filename: SPEC, settings, code: 'import * as globals from "@jest/globals"\nglobals.expect(subject).toBeDefined()', errors: [{ messageId: "presenceOnly" }] },
-                { filename: SPEC, settings, code: "it('x', () => subject.run())", errors: [{ messageId: "zeroAssertions" }] },
-                ...LOGIC_SPECS.map(({ path }) => ({ filename: at(path), settings, code: "expect(subject).toBeDefined()", errors: [{ messageId: "presenceOnly" }] })),
-            ],
-        }) })
-    })
-    test(`R281 ${edition}: every logic role refuses a test with zero assertions even beside an asserted test`, () => {
-        const logicRoles = hfs.ruleParams.logicRoles
-        assert.ok(logicRoles !== undefined, "the manifest declares the logic roles")
-        const filenames = [SPEC, at("src/features/cli/migrate/subs/run.cli.spec.ts"), ...logicRoles.map((role) => at(`src/modules/platform/checks/subject.${role}.spec.ts`))]
-        assert.doesNotThrow(() => { tester.run("spec-behavior-assertion", specBehaviorAssertion, {
-            valid: filenames.map((filename) => ({ filename, settings, code: 'it("returns a result", () => expect(subject.run()).toEqual({ accepted: true }))\ntest("rejects invalid input", async () => { await expect(subject.run("invalid")).rejects.toThrow("invalid") })' })),
-            invalid: filenames.map((filename) => ({ filename, settings, code: 'it("runs without assertions", () => { subject.run() })\ntest("returns a result", () => expect(subject.run()).toEqual({ accepted: true }))', errors: [{ messageId: "zeroAssertions" }] })),
-        }) })
-    })
-    test(`R281 ${edition}: each Jest it/test callback must assert, including aliases and parameterized tests`, () => {
-        assert.doesNotThrow(() => { tester.run("spec-behavior-assertion", specBehaviorAssertion, {
-            valid: [
-                { filename: SPEC, settings, code: 'it("returns a result", function () { expect(subject.run()).toEqual({ accepted: true }) })' },
-                { filename: SPEC, settings, code: 'test.only("returns a result", () => expect(subject.run()).toEqual({ accepted: true }))' },
-                { filename: SPEC, settings, code: 'test.each([1, 2])("doubles %s", value => expect(subject.run(value)).toBe(value * 2))' },
-                { filename: SPEC, settings, code: 'test.concurrent.each([1, 2])("doubles %s", value => expect(subject.run(value)).toBe(value * 2))' },
-                { filename: SPEC, settings, code: 'test.each`value\n${1}`("doubles", ({ value }) => expect(subject.run(value)).toBe(value * 2))' },
-                { filename: SPEC, settings, code: 'import { it as verify, expect as check } from "@jest/globals"\nverify("returns a result", () => check(subject.run()).toEqual({ accepted: true }))' },
-                { filename: SPEC, settings, code: 'import * as globals from "@jest/globals"\nglobals.test("returns a result", () => globals.expect(subject.run()).toEqual({ accepted: true }))' },
-                { filename: SPEC, settings, code: 'const checkResult = () => expect(subject.run()).toEqual({ accepted: true })\nit("returns a result", checkResult)' },
-                { filename: SPEC, settings, code: 'function checkResult() { expect(subject.run()).toEqual({ accepted: true }) }\nit("returns a result", () => checkResult())' },
-                { filename: SPEC, settings, code: 'it("checks each result", () => { [1, 2].forEach(value => expect(subject.run(value)).toBe(value * 2)) })' },
-                { filename: SPEC, settings, code: 'function checkResult() { checkResult(); expect(subject.run()).toEqual({ accepted: true }) }\nit("returns a result", () => checkResult())' },
-                { filename: SPEC, settings, code: 'it.todo("future behavior")\ntest.skip("pending behavior")' },
-                { filename: SPEC, settings, code: 'const it = (name: string, callback: () => void) => callback()\nit("local callback", () => subject.run())' },
-                { filename: SPEC, settings, code: 'import { test } from "./custom-runner"\ntest("local callback", () => subject.run())' },
-                { filename: HANDLER_SPEC, settings, code: 'it("thin handler", () => subject.run())' },
-                { filename: E2E, settings, code: 'it("e2e flow", () => subject.run())' },
-                { filename: at("src/tests/integration/checkout/checkout.integration-spec.ts"), settings, code: 'test("integration flow", () => subject.run())' },
-                { filename: at("src/tests/contract/checkout/checkout.contract-spec.ts"), settings, code: 'test("contract flow", () => subject.run())' },
-                { filename: SERVICE, settings, code: 'test("production callback", () => subject.run())' },
-            ],
-            invalid: [
-                { filename: SPEC, settings, code: 'test("zero assertions", () => subject.run())', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'it.only("zero assertions", function () { subject.run() })', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'it.skip("zero assertions", () => {})', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'test.concurrent("zero assertions", async () => { await subject.run() })', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'test.each([1, 2])("zero assertions %s", value => subject.run(value))', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'test.each`value\n${1}`("zero assertions", ({ value }) => subject.run(value))', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'import { test as verify } from "@jest/globals"\nverify("zero assertions", () => subject.run())', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'import * as globals from "@jest/globals"\nglobals.it.only("zero assertions", () => subject.run())', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'const run = () => subject.run()\nit("zero assertions", run)', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'function run() { subject.run() }\nit("zero assertions", run)', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'it("zero assertions", () => { expect.assertions(1); expect.hasAssertions(); expect(subject.run()) })', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'expect(subject.run()).toEqual({ accepted: true })\nit("zero assertions", () => subject.run())', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'beforeEach(() => expect(subject.run()).toEqual({ accepted: true }))\nit("zero assertions", () => subject.run())', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'const expect = (value: unknown) => ({ toEqual: () => value })\nit("zero assertions", () => expect(subject.run()).toEqual())', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'it("zero assertions", () => { const unused = () => expect(subject.run()).toEqual({ accepted: true }) })', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'it("zero assertions", () => { it("nested assertions", () => expect(subject.run()).toEqual({ accepted: true })) })', errors: [{ messageId: "zeroAssertions" }] },
-                { filename: SPEC, settings, code: 'function run() { run() }\nit("zero assertions", () => run())', errors: [{ messageId: "zeroAssertions" }] },
-            ],
-        }) })
-    })
-}
+const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+  const settings = { starci: { hfs } }
+  for (const { role, path, stem } of LOGIC_SPECS) {
+      test(`R281: ${role} specs use the same Nest construction, provider and double rules`, () => {
+          const filename = at(path)
+          const head = `import { Test } from "@nestjs/testing"\nimport { Subject } from "./${stem}"\n`
+          const built = `${head}it("returns the exact result", async () => {\nconst moduleRef = await Test.createTestingModule({ providers: [Subject] }).compile()\nconst subject = moduleRef.get(Subject)\nexpect(subject.run()).toEqual({ accepted: true })\n})`
+          assert.doesNotThrow(() => { tester.run("spec-builds-with-testing-module", specBuildsWithTestingModule, {
+              valid: [{ filename, settings, code: built }],
+              invalid: [
+                  { filename, settings, code: `${head}const subject = new Subject()`, errors: [{ messageId: "noModule" }] },
+                  { filename, settings, code: `${head}Test.createTestingModule({ providers: [Subject] })`, errors: [{ messageId: "noCompile" }] },
+                  { filename, settings, code: `${head}await Test.createTestingModule({ providers: [Subject] }).compile()`, errors: [{ messageId: "noGet" }] },
+              ],
+          }) })
+          assert.doesNotThrow(() => { tester.run("spec-no-new-subject", specNoNewSubject, {
+              valid: [
+                  { filename, settings, code: built },
+                  { filename, settings, code: `${head}class Row {}\nexport const row = new Row()` },
+              ],
+              invalid: [
+                  { filename, settings, code: `${head}export const subject = new Subject()`, errors: [{ messageId: "construct" }] },
+                  { filename, settings, code: `import * as subject from "./${stem}.js"\nnew subject.Subject()`, errors: [{ messageId: "construct" }] },
+              ],
+          }) })
+          assert.doesNotThrow(() => { tester.run("spec-module-definition-only-providers", specModuleDefinitionOnlyProviders, {
+              valid: [{ filename, settings, code: built }],
+              invalid: [
+                  { filename, settings, code: `${head}Test.createTestingModule({ imports: [Subject], providers: [] })`, errors: [{ messageId: "imports" }] },
+                  { filename, settings, code: `${head}Test.createTestingModule({ providers: [Subject] }).overrideProvider("PORT")`, errors: [{ messageId: "override" }] },
+              ],
+          }) })
+          assert.doesNotThrow(() => { tester.run("spec-no-module-mock", specNoModuleMock, {
+              valid: [{ filename, settings, code: 'import { jest } from "@jest/globals"\njest.fn()' }],
+              invalid: [
+                  { filename, settings, code: `import { jest } from "@jest/globals"\njest.mock("./${stem}")`, errors: [{ messageId: "moduleMock" }] },
+                  { filename, settings, code: 'import { jest } from "@jest/globals"\njest.doMock("openai")', errors: [{ messageId: "moduleMock" }] },
+              ],
+          }) })
+          assert.doesNotThrow(() => { tester.run("spec-infra-double-from-kit", specInfraDoubleFromKit, {
+              valid: [{ filename, settings, code: provide("CLOCK", "new FakeClock(0)") }],
+              invalid: [{ filename, settings, code: provide("CLOCK", "{ now: () => new Date(0) }"), errors: [{ messageId: "wrong" }] }],
+          }) })
+          assert.doesNotThrow(() => { tester.run("spec-exact-values", specExactValues, {
+              valid: [{ filename, settings, code: 'expect(saved).toEqual({ id: "order-1" })' }],
+              invalid: [{ filename, settings, code: "expect(saved).toEqual({ id: expect.any(String) })", errors: [{ messageId: "loose" }] }],
+          }) })
+      })
+  }
+  test(`R281: presence-only assertions are refused and a behavior assertion passes`, () => {
+      assert.doesNotThrow(() => { tester.run("spec-behavior-assertion", specBehaviorAssertion, {
+          valid: [
+              { filename: SPEC, settings, code: 'expect(subject).toBeDefined()\nexpect(subject.run()).toEqual({ accepted: true })' },
+              { filename: SPEC, settings, code: "await expect(subject.run()).rejects.toThrow('invalid')" },
+              { filename: SPEC, settings, code: "expect(subject.run()).toBeNull()" },
+              { filename: SPEC, settings, code: "expect(subject.run()).toBeFalsy()" },
+              { filename: SPEC, settings, code: "const expect = (value: object) => ({ toBeDefined: () => value })\nexpect(subject).toBeDefined()" },
+              { filename: HANDLER_SPEC, settings, code: "expect(subject).toBeDefined()" },
+              { filename: E2E, settings, code: "expect(subject).toBeDefined()" },
+              { filename: SERVICE, settings, code: "expect(subject).toBeDefined()" },
+              ...LOGIC_SPECS.map(({ path }) => ({ filename: at(path), settings, code: 'expect(subject.run()).toEqual({ accepted: true })' })),
+          ],
+          invalid: [
+              { filename: SPEC, settings, code: "expect(subject).toBeDefined()", errors: [{ messageId: "presenceOnly" }] },
+              { filename: SPEC, settings, code: "expect(subject).toBeDefined()\nexpect(subject).toBeTruthy()", errors: [{ messageId: "presenceOnly" }] },
+              { filename: SPEC, settings, code: "expect(subject).not.toBeDefined()", errors: [{ messageId: "presenceOnly" }] },
+              { filename: SPEC, settings, code: "await expect(subject.run()).resolves.toBeDefined()", errors: [{ messageId: "presenceOnly" }] },
+              { filename: SPEC, settings, code: 'import { expect as check } from "@jest/globals"\ncheck(subject).toBeDefined()', errors: [{ messageId: "presenceOnly" }] },
+              { filename: SPEC, settings, code: 'import * as globals from "@jest/globals"\nglobals.expect(subject).toBeDefined()', errors: [{ messageId: "presenceOnly" }] },
+              { filename: SPEC, settings, code: "it('x', () => subject.run())", errors: [{ messageId: "zeroAssertions" }] },
+              ...LOGIC_SPECS.map(({ path }) => ({ filename: at(path), settings, code: "expect(subject).toBeDefined()", errors: [{ messageId: "presenceOnly" }] })),
+          ],
+      }) })
+  })
+  test(`R281: every logic role refuses a test with zero assertions even beside an asserted test`, () => {
+      const logicRoles = hfs.ruleParams.logicRoles
+      assert.ok(logicRoles !== undefined, "the manifest declares the logic roles")
+      const filenames = [SPEC, at("src/features/cli/migrate/subs/run.cli.spec.ts"), ...logicRoles.map((role) => at(`src/modules/platform/checks/subject.${role}.spec.ts`))]
+      assert.doesNotThrow(() => { tester.run("spec-behavior-assertion", specBehaviorAssertion, {
+          valid: filenames.map((filename) => ({ filename, settings, code: 'it("returns a result", () => expect(subject.run()).toEqual({ accepted: true }))\ntest("rejects invalid input", async () => { await expect(subject.run("invalid")).rejects.toThrow("invalid") })' })),
+          invalid: filenames.map((filename) => ({ filename, settings, code: 'it("runs without assertions", () => { subject.run() })\ntest("returns a result", () => expect(subject.run()).toEqual({ accepted: true }))', errors: [{ messageId: "zeroAssertions" }] })),
+      }) })
+  })
+  test(`R281: each Jest it/test callback must assert, including aliases and parameterized tests`, () => {
+      assert.doesNotThrow(() => { tester.run("spec-behavior-assertion", specBehaviorAssertion, {
+          valid: [
+              { filename: SPEC, settings, code: 'it("returns a result", function () { expect(subject.run()).toEqual({ accepted: true }) })' },
+              { filename: SPEC, settings, code: 'test.only("returns a result", () => expect(subject.run()).toEqual({ accepted: true }))' },
+              { filename: SPEC, settings, code: 'test.each([1, 2])("doubles %s", value => expect(subject.run(value)).toBe(value * 2))' },
+              { filename: SPEC, settings, code: 'test.concurrent.each([1, 2])("doubles %s", value => expect(subject.run(value)).toBe(value * 2))' },
+              { filename: SPEC, settings, code: 'test.each`value\n${1}`("doubles", ({ value }) => expect(subject.run(value)).toBe(value * 2))' },
+              { filename: SPEC, settings, code: 'import { it as verify, expect as check } from "@jest/globals"\nverify("returns a result", () => check(subject.run()).toEqual({ accepted: true }))' },
+              { filename: SPEC, settings, code: 'import * as globals from "@jest/globals"\nglobals.test("returns a result", () => globals.expect(subject.run()).toEqual({ accepted: true }))' },
+              { filename: SPEC, settings, code: 'const checkResult = () => expect(subject.run()).toEqual({ accepted: true })\nit("returns a result", checkResult)' },
+              { filename: SPEC, settings, code: 'function checkResult() { expect(subject.run()).toEqual({ accepted: true }) }\nit("returns a result", () => checkResult())' },
+              { filename: SPEC, settings, code: 'it("checks each result", () => { [1, 2].forEach(value => expect(subject.run(value)).toBe(value * 2)) })' },
+              { filename: SPEC, settings, code: 'function checkResult() { checkResult(); expect(subject.run()).toEqual({ accepted: true }) }\nit("returns a result", () => checkResult())' },
+              { filename: SPEC, settings, code: 'it.todo("future behavior")\ntest.skip("pending behavior")' },
+              { filename: SPEC, settings, code: 'const it = (name: string, callback: () => void) => callback()\nit("local callback", () => subject.run())' },
+              { filename: SPEC, settings, code: 'import { test } from "./custom-runner"\ntest("local callback", () => subject.run())' },
+              { filename: HANDLER_SPEC, settings, code: 'it("thin handler", () => subject.run())' },
+              { filename: E2E, settings, code: 'it("e2e flow", () => subject.run())' },
+              { filename: at("src/tests/integration/checkout/checkout.integration-spec.ts"), settings, code: 'test("integration flow", () => subject.run())' },
+              { filename: at("src/tests/contract/checkout/checkout.contract-spec.ts"), settings, code: 'test("contract flow", () => subject.run())' },
+              { filename: SERVICE, settings, code: 'test("production callback", () => subject.run())' },
+          ],
+          invalid: [
+              { filename: SPEC, settings, code: 'test("zero assertions", () => subject.run())', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'it.only("zero assertions", function () { subject.run() })', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'it.skip("zero assertions", () => {})', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'test.concurrent("zero assertions", async () => { await subject.run() })', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'test.each([1, 2])("zero assertions %s", value => subject.run(value))', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'test.each`value\n${1}`("zero assertions", ({ value }) => subject.run(value))', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'import { test as verify } from "@jest/globals"\nverify("zero assertions", () => subject.run())', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'import * as globals from "@jest/globals"\nglobals.it.only("zero assertions", () => subject.run())', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'const run = () => subject.run()\nit("zero assertions", run)', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'function run() { subject.run() }\nit("zero assertions", run)', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'it("zero assertions", () => { expect.assertions(1); expect.hasAssertions(); expect(subject.run()) })', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'expect(subject.run()).toEqual({ accepted: true })\nit("zero assertions", () => subject.run())', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'beforeEach(() => expect(subject.run()).toEqual({ accepted: true }))\nit("zero assertions", () => subject.run())', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'const expect = (value: unknown) => ({ toEqual: () => value })\nit("zero assertions", () => expect(subject.run()).toEqual())', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'it("zero assertions", () => { const unused = () => expect(subject.run()).toEqual({ accepted: true }) })', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'it("zero assertions", () => { it("nested assertions", () => expect(subject.run()).toEqual({ accepted: true })) })', errors: [{ messageId: "zeroAssertions" }] },
+              { filename: SPEC, settings, code: 'function run() { run() }\nit("zero assertions", () => run())', errors: [{ messageId: "zeroAssertions" }] },
+          ],
+      }) })
+  })

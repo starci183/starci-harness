@@ -28,12 +28,12 @@ export async function exchange(token: string, options: KeycloakOptions) {
   return { subject: payload.sub };
 }`;
 
-const jwtPolicyFindings = (t: TestContext, edition: string, algorithms: string | null, shorthandIssuer = false, source: Record<string, string> = { 'src/modules/integrations/supabase/supabase.jwks.ts': verifier(algorithms, shorthandIssuer) }) => {
+const jwtPolicyFindings = (t: TestContext, algorithms: string | null, shorthandIssuer = false, source: Record<string, string> = { 'src/modules/integrations/supabase/supabase.jwks.ts': verifier(algorithms, shorthandIssuer) }) => {
   const declaration: Record<string, unknown> = appDeclaration('be', {
     apps: [{ name: 'core', kind: 'api' }],
     connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'core', isolation: 'schema', provider: 'postgres' }],
   });
-  declaration.edition = edition;
+  
   const root = archFixture(t, { profile: 'be', files: {
     '../hfs.json': JSON.stringify(declaration),
     '../node_modules/jose/package.json': JSON.stringify({ name: 'jose', version: '1.0.0', types: 'index.d.ts' }),
@@ -46,28 +46,26 @@ const jwtPolicyFindings = (t: TestContext, edition: string, algorithms: string |
   return checkJwtPolicy({ config, context, graph }).violations.filter((finding) => finding.ruleId === 'BE_JWT_ALG_PINNED');
 };
 
-for (const edition of ['lite'] as const) {
-  test(`R260 BE_JWT_ALG_PINNED accepts the literal asymmetric algorithm allowlist (${edition})`, (t) => {
-    assert.deepEqual(jwtPolicyFindings(t, edition, "['ES256', 'RS256', 'EdDSA']"), []);
-  });
+test(`R260 BE_JWT_ALG_PINNED accepts the literal asymmetric algorithm allowlist`, (t) => {
+  assert.deepEqual(jwtPolicyFindings(t, "['ES256', 'RS256', 'EdDSA']"), []);
+});
 
-  test(`R260 BE_JWT_ALG_PINNED traces a shorthand issuer property to the typed configuration (${edition})`, (t) => {
-    assert.deepEqual(jwtPolicyFindings(t, edition, "['ES256']", true), []);
-  });
+test(`R260 BE_JWT_ALG_PINNED traces a shorthand issuer property to the typed configuration`, (t) => {
+  assert.deepEqual(jwtPolicyFindings(t, "['ES256']", true), []);
+});
 
-  test(`R260 BE_JWT_ALG_PINNED rejects a shared-secret algorithm (${edition})`, (t) => {
-    const findings = jwtPolicyFindings(t, edition, "['HS256']");
-    assert.equal(findings.length, 1);
-    assert.equal(findings[0]!.ruleId, 'BE_JWT_ALG_PINNED');
-  });
+test(`R260 BE_JWT_ALG_PINNED rejects a shared-secret algorithm`, (t) => {
+  const findings = jwtPolicyFindings(t, "['HS256']");
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0]!.ruleId, 'BE_JWT_ALG_PINNED');
+});
 
-  test(`R260 BE_JWT_ALG_PINNED admits a role-free OIDC verifier whose audience is typed configuration (${edition})`, (t) => {
-    assert.deepEqual(jwtPolicyFindings(t, edition, null, false, { 'src/modules/integrations/keycloak/keycloak.client.ts': oidcVerifier('options.clientId') }), []);
-  });
+test(`R260 BE_JWT_ALG_PINNED admits a role-free OIDC verifier whose audience is typed configuration`, (t) => {
+  assert.deepEqual(jwtPolicyFindings(t, null, false, { 'src/modules/integrations/keycloak/keycloak.client.ts': oidcVerifier('options.clientId') }), []);
+});
 
-  test(`R260 BE_JWT_ALG_PINNED rejects a role-free OIDC verifier with a literal audience (${edition})`, (t) => {
-    const findings = jwtPolicyFindings(t, edition, null, false, { 'src/modules/integrations/keycloak/keycloak.client.ts': oidcVerifier("'authenticated'") });
-    assert.equal(findings.length, 1);
-    assert.match(findings[0]!.message, /audience must derive from typed configuration/);
-  });
-}
+test(`R260 BE_JWT_ALG_PINNED rejects a role-free OIDC verifier with a literal audience`, (t) => {
+  const findings = jwtPolicyFindings(t, null, false, { 'src/modules/integrations/keycloak/keycloak.client.ts': oidcVerifier("'authenticated'") });
+  assert.equal(findings.length, 1);
+  assert.match(findings[0]!.message, /audience must derive from typed configuration/);
+});

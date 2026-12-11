@@ -287,7 +287,7 @@ const SCHEMA_GOOD = {
     ...DATABASE,
     ...connection("core", "CORE", "CORE"),
     ...connection("agentos", "AGENTOS", "AGENTOS"),
-    // the one edition (BE-PERSISTENCE-3): entities and their list, no be migration, CORE_ENTITIES the one registered list
+    // the owned shape (BE-PERSISTENCE-3): entities and their list, no be migration, CORE_ENTITIES the one registered list
     [`${BILLING}/index.ts`]: "export { billingEntities } from './persistence/entities/index';\n",
     [`${BILLING}/persistence/entities/index.ts`]: "import { RecordEntity } from './record.entity';\nexport const billingEntities = [RecordEntity];\n",
     "src/modules/platform/database/entities.ts": "import { billingEntities } from '../../domain/billing';\nexport const CORE_ENTITIES = [...billingEntities];\n",

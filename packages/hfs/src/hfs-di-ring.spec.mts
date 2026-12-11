@@ -181,6 +181,6 @@ test('BE_DI_RING: the content finder of app check reports the ring, and full is 
   const context = app(t, seven('BankFeedTriggerService'));
   const beRoot = path.join(context.repoRoot, 'be');
   const files = context.files.filter((file) => file.startsWith('be/')).map((file) => file.slice('be/'.length));
-  const lite = { kind: 'be', apps: [{ name: 'api', kind: 'api' }] };
-  assert.deepEqual(bootProofFindings({ repoRoot: beRoot, files, repo: lite as never, isRoot: false }).map((finding: { code: string }) => finding.code), [DI_RING_CODE]);
+  const repo = { kind: 'be', apps: [{ name: 'api', kind: 'api' }] };
+  assert.deepEqual(bootProofFindings({ repoRoot: beRoot, files, repo: repo as never, isRoot: false }).map((finding: { code: string }) => finding.code), [DI_RING_CODE]);
 });

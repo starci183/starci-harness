@@ -63,7 +63,7 @@ test("the config is one ignore block and one typed rule block over every source,
     assert.deepEqual(linterOptions, { noInlineConfig: true, reportUnusedDisableDirectives: "error" })
     const published = block.plugins?.["starci-be"]
     assert.equal(published?.meta, plugin.meta)
-    assert.deepEqual(Object.keys(published?.rules ?? {}).sort(), Object.keys(plugin.rules).sort(), "the edition view keeps every rule name")
+    assert.deepEqual(Object.keys(published?.rules ?? {}).sort(), Object.keys(plugin.rules).sort(), "the view keeps every rule name")
     assert.ok(block.plugins?.["@typescript-eslint"]?.rules, "the borrowed rules have their plugin")
     for (const [name, setting] of Object.entries(rules)) assert.equal(levelOf(setting), canonLevel(name), `${name} is not at its canon level`)
     for (const name of Object.keys(STYLE)) assert.equal(levelOf(rules[name] ?? "off"), "warn", `${name} is a style rule, at warn`)

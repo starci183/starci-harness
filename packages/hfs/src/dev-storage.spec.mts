@@ -1,4 +1,4 @@
-// The dev object store of the starters and the compose ports of the base port (R389, PROJECT-STACKS-10): both editions' dev compose build the `storage` service from
+// The dev object store of the starters and the compose ports of the base port (R389, PROJECT-STACKS-10): the starter's dev compose builds the `storage` service from
 // the managed storage image (PROJECT-STATICS-2), which starts from the StarCi MinIO pinned once in contexts/stack/pins.yaml and held equal to the harness images/sources.json; every host port of the
 // rendered starters follows the role table; and `starci app sync` brings an existing app to that shape (sync/dev-services.mts), touching nothing else.
 import test from 'node:test';
@@ -24,7 +24,7 @@ const starter = (skeleton: string, compose: string, base = 3000) => {
   const read = (...parts: string[]): string => render(fs.readFileSync(path.join(TEMPLATES, skeleton, '.starcistacks', ...parts), 'utf8'), base);
   return { stacks: parseYaml(read('application-stacks.yaml')), compose: parseYaml(read('dev', 'infra', 'compose', compose)) };
 };
-const STARTERS = [['lite', 'skeleton', 'compose.yaml']] as const;
+const STARTERS = [['skeleton', 'compose.yaml']] as const;
 
 test('one MinIO reference: the pin is the published StarCi build of images/sources.json, and the managed storage image starts from it', () => {
   const reference = `ghcr.io/starci183/minio:${String(pins.minio.version)}`;
@@ -33,11 +33,11 @@ test('one MinIO reference: the pin is the published StarCi build of images/sourc
   assert.equal(STORAGE_IMAGE, reference);
   const dockerfile = fs.readFileSync(path.join(TEMPLATES, 'storage-image', 'starcistacks', 'images', 'storage', 'Dockerfile'), 'utf8');
   assert.match(dockerfile, /^FROM \{\{minioImage\}\}$/mu);
-  for (const [edition, skeleton, compose] of STARTERS) assert.equal(starter(skeleton, compose).compose.services.storage.image, `demo-storage:local`, edition);
+  for (const [skeleton, compose] of STARTERS) assert.equal(starter(skeleton, compose).compose.services.storage.image, `demo-storage:local`);
 });
 
-for (const [edition, skeleton, compose] of STARTERS) {
-  test(`the ${edition} starter runs the storage service from the storage member's keys, on loopback, waited on its health`, () => {
+for (const [skeleton, compose] of STARTERS) {
+  test(`the starter runs the storage service from the storage member's keys, on loopback, waited on its health`, () => {
     const { stacks, compose: file } = starter(skeleton, compose);
     const storage = file.services.storage;
     assert.deepEqual(storage.ports, ['127.0.0.1:${STACK_PORT_STORAGE}:9000', '127.0.0.1:${STACK_PORT_STORAGE_CONSOLE}:9001']);
@@ -54,8 +54,8 @@ for (const [edition, skeleton, compose] of STARTERS) {
     assert.ok(config?.ready.some((probe) => probe.name === 'storage-live' && probe.url.endsWith(':${port.storage}/minio/health/live')));
   });
 
-  test(`every host port of the ${edition} starter follows the role table and no compose port is a literal`, () => {
-    const { stacks, compose: file } = starter(skeleton, compose, edition === 'lite' ? 4300 : 3000);
+  test(`every host port of the starter follows the role table and no compose port is a literal`, () => {
+    const { stacks, compose: file } = starter(skeleton, compose, 4300);
     const { config } = normalizeLocal(stacks.environments.dev.local, { project: 'demo', env: 'dev' });
     assert.ok(config);
     assert.deepEqual(basePortProblems(config), []);
@@ -73,7 +73,7 @@ test('the api reaches the storage service on its derived port: no 9000, which th
   assert.ok(!JSON.stringify(stacks.environments.dev.local).includes(':9000'));
 });
 
-// An app the lite starter wrote before the compose roles: db 54322, Mailpit on 1025 and 8025, no object store, the api pointed at 9000.
+// An app the starter wrote before the compose roles: db 54322, Mailpit on 1025 and 8025, no object store, the api pointed at 9000.
 const OLD_STACKS = `schema: starci/application-stacks@1
 environments:
   dev:

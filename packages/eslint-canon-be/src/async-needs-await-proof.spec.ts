@@ -6,21 +6,19 @@ import { appDeclaration } from '../fixtures/app.ts';
 import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from '../fixtures/typed/tester.ts';
 import { hfsFromDeclaration } from './lib/hfs.ts';
 
-for (const edition of ['lite'] as const) {
-  test(`Async await valid and invalid cases in ${edition}`, () => {
-    const hfs = hfsFromDeclaration({ ...appDeclaration('be', BE_DECLARATION), edition }, TYPED_ROOT);
-    const filename = at('src/modules/domain/plan/plan.service.ts');
-    ruleTester({ root: TYPED_ROOT, hfs }).run('async-needs-await', asyncNeedsAwait, {
-      valid: [
-        { filename, code: 'async function load(): Promise<number> { return await Promise.resolve(1); }' },
-        { filename, code: 'function load(): number { return 1; }' },
-        { filename, code: 'class Port extends Base { async load(): Promise<number> { return 1; } }' },
-      ],
-      invalid: [
-        { filename, code: 'async function load(): Promise<number> { return 1; }', errors: [{ messageId: 'noAwait' }] },
-        { filename, code: 'const load = async (): Promise<number> => 1;', errors: [{ messageId: 'noAwait' }] },
-        { filename, code: 'async function load(): Promise<number> { const nested = async () => await Promise.resolve(1); return 1; }', errors: [{ messageId: 'noAwait' }] },
-      ],
-    });
+test(`Async await valid and invalid cases`, () => {
+  const hfs = hfsFromDeclaration({ ...appDeclaration('be', BE_DECLARATION) }, TYPED_ROOT);
+  const filename = at('src/modules/domain/plan/plan.service.ts');
+  ruleTester({ root: TYPED_ROOT, hfs }).run('async-needs-await', asyncNeedsAwait, {
+    valid: [
+      { filename, code: 'async function load(): Promise<number> { return await Promise.resolve(1); }' },
+      { filename, code: 'function load(): number { return 1; }' },
+      { filename, code: 'class Port extends Base { async load(): Promise<number> { return 1; } }' },
+    ],
+    invalid: [
+      { filename, code: 'async function load(): Promise<number> { return 1; }', errors: [{ messageId: 'noAwait' }] },
+      { filename, code: 'const load = async (): Promise<number> => 1;', errors: [{ messageId: 'noAwait' }] },
+      { filename, code: 'async function load(): Promise<number> { const nested = async () => await Promise.resolve(1); return 1; }', errors: [{ messageId: 'noAwait' }] },
+    ],
   });
-}
+});

@@ -172,7 +172,7 @@ test("a file a file slot names by its path keeps its name: the entity registry i
         "src/modules/platform/database/entities.ts",
         "src/modules/platform/database/database.module.ts",
         "src/modules/platform/database/helpers.ts",
-    ], { edition: "lite" })
+    ])
     s.tester.run("source-suffix", ruleNamed(rules, "source-suffix"), {
         valid: [s.good("src/modules/platform/database/entities.ts"), s.good("src/modules/platform/database/database.module.ts")],
         invalid: [s.bad("src/modules/platform/database/helpers.ts")],

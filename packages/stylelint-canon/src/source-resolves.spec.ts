@@ -46,13 +46,13 @@ test("skips inline sources", async (t) => {
   assert.deepEqual(await rule('@source inline("underline");', file), [])
 })
 
-test("FE_STYLE_SOURCE_UNRESOLVED lite passing: existing application and package source paths resolve", async (t) => {
+test("FE_STYLE_SOURCE_UNRESOLVED passing: existing application and package source paths resolve", async (t) => {
   const file = app(t)
   assert.deepEqual(await findings('@source "../components";', file), [])
   assert.deepEqual(await findings('@source "../../node_modules/@starci/grammar";', file), [])
 })
 
-test("FE_STYLE_SOURCE_UNRESOLVED lite violating: missing application and package source paths are refused", async (t) => {
+test("FE_STYLE_SOURCE_UNRESOLVED violating: missing application and package source paths are refused", async (t) => {
   const file = app(t)
   const found = await findings('@source "../missing/**/*.tsx"; @source "../../node_modules/@starci/missing";', file)
   assert.deepEqual(found.map((item) => item.code), ["FE_STYLE_SOURCE_UNRESOLVED", "FE_STYLE_SOURCE_UNRESOLVED"])

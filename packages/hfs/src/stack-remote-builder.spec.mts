@@ -40,7 +40,7 @@ const STACK: DeclaredStack = {
 
 function rendered(stack: DeclaredStack): Record<string, string> {
   const source = { files: [], read: () => '', stack, hasImage: () => true } as unknown as AppSource;
-  const targets = renderTargets({ ...structuredClone(APP), edition: 'lite' }, PRESETS, { source });
+  const targets = renderTargets({ ...structuredClone(APP) }, PRESETS, { source });
   return Object.fromEntries(targets.filter((target) => target.path.startsWith('.github/workflows/')).map((target) => [path.basename(target.path, '.yml'), target.content]));
 }
 
@@ -90,7 +90,7 @@ test('with ci.imageBuilder remote every image job tries the remote builder first
   const text = workflows['images']!;
   assert.doesNotMatch(text, /continue-on-error|\|\| true/u);
   const root = '/repo';
-  const ctx = { repoRoot: root, files: ['.github/workflows/images.yml', '.github/workflows/ci.yml'], repo: { kind: 'app', edition: 'lite' }, isRoot: true, read: (file: string) => workflows[path.basename(file, '.yml')] ?? null };
+  const ctx = { repoRoot: root, files: ['.github/workflows/images.yml', '.github/workflows/ci.yml'], repo: { kind: 'app' }, isRoot: true, read: (file: string) => workflows[path.basename(file, '.yml')] ?? null };
   assert.deepEqual(workflowContextsFindings(ctx), []);
   assert.deepEqual(supplyChainFindings(ctx).filter((finding) => finding.code === 'HFS_WORKFLOW_PIN'), []);
 });

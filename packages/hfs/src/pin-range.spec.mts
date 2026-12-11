@@ -36,18 +36,16 @@ const PINS: CanonPins = {
   '@starci/eslint-canon-fe': { version: '9.14.3', group: 'starci', side: 'fe' },
 };
 
-for (const edition of ['lite'] as const) {
-  test(`HFS_CANON_PIN_DRIFT@${edition}: R15 accepts a Grammar pin inside its range and refuses one outside it, while a canon stays exact`, (t) => {
-    const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-pin-range-'));
-    t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
-    const drift = (grammar: string, canon: string) => {
-      fs.writeFileSync(path.join(repoRoot, 'package.json'), JSON.stringify({ private: true, dependencies: { '@starci/grammar': grammar }, devDependencies: { '@starci/eslint-canon-fe': canon } }));
-      return pinFindings({ repoRoot, files: ['package.json'], profile: 'app', pins: PINS }).map((finding) => [finding.dependency, finding.pinned, finding.declared]);
-    };
-    assert.deepEqual(drift('0.21.38', '9.14.3'), [], 'exact at the floor');
-    assert.deepEqual(drift('0.21.40', '9.14.3'), [], 'a Grammar patch inside the range needs no other pin');
-    assert.deepEqual(drift('0.22.0', '9.14.3'), [['@starci/grammar', '~0.21.38', '0.22.0']], 'the next minor is drift');
-    assert.deepEqual(drift('0.21.39-beta.1', '9.14.3'), [['@starci/grammar', '~0.21.38', '0.21.39-beta.1']], 'a pre-release is drift');
-    assert.deepEqual(drift('0.21.38', '9.14.4'), [['@starci/eslint-canon-fe', '9.14.3', '9.14.4']], 'a canon stays exact');
-  });
-}
+test(`HFS_CANON_PIN_DRIFT@R15 accepts a Grammar pin inside its range and refuses one outside it, while a canon stays exact`, (t) => {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-pin-range-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const drift = (grammar: string, canon: string) => {
+    fs.writeFileSync(path.join(repoRoot, 'package.json'), JSON.stringify({ private: true, dependencies: { '@starci/grammar': grammar }, devDependencies: { '@starci/eslint-canon-fe': canon } }));
+    return pinFindings({ repoRoot, files: ['package.json'], profile: 'app', pins: PINS }).map((finding) => [finding.dependency, finding.pinned, finding.declared]);
+  };
+  assert.deepEqual(drift('0.21.38', '9.14.3'), [], 'exact at the floor');
+  assert.deepEqual(drift('0.21.40', '9.14.3'), [], 'a Grammar patch inside the range needs no other pin');
+  assert.deepEqual(drift('0.22.0', '9.14.3'), [['@starci/grammar', '~0.21.38', '0.22.0']], 'the next minor is drift');
+  assert.deepEqual(drift('0.21.39-beta.1', '9.14.3'), [['@starci/grammar', '~0.21.38', '0.21.39-beta.1']], 'a pre-release is drift');
+  assert.deepEqual(drift('0.21.38', '9.14.4'), [['@starci/eslint-canon-fe', '9.14.3', '9.14.4']], 'a canon stays exact');
+});

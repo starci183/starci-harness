@@ -6,19 +6,17 @@ import { appDeclaration } from '../fixtures/app.ts';
 import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from '../fixtures/typed/tester.ts';
 import { hfsFromDeclaration } from './lib/hfs.ts';
 
-for (const edition of ['lite'] as const) {
-  test(`Handler return types valid and invalid cases in ${edition}`, () => {
-    const hfs = hfsFromDeclaration({ ...appDeclaration('be', BE_DECLARATION), edition }, TYPED_ROOT);
-    const filename = at('src/modules/domain/plan/plan.service.ts');
-    ruleTester({ root: TYPED_ROOT, hfs }).run('explicit-handler-return-type', explicitHandlerReturnType, {
-      valid: [
-        { filename, code: 'export class PlanResolver { @Query() plan(): string { return "ready"; } }' },
-        { filename, code: '@Injectable() export class PlanService { load(): number { return 1; } private helper() { return 1; } }' },
-      ],
-      invalid: [
-        { filename, code: 'export class PlanResolver { @Query() plan() { return "ready"; } }', errors: [{ messageId: 'handler' }] },
-        { filename, code: '@Injectable() export class PlanService { load() { return 1; } }', errors: [{ messageId: 'publicMethod' }] },
-      ],
-    });
+test(`Handler return types valid and invalid cases`, () => {
+  const hfs = hfsFromDeclaration({ ...appDeclaration('be', BE_DECLARATION) }, TYPED_ROOT);
+  const filename = at('src/modules/domain/plan/plan.service.ts');
+  ruleTester({ root: TYPED_ROOT, hfs }).run('explicit-handler-return-type', explicitHandlerReturnType, {
+    valid: [
+      { filename, code: 'export class PlanResolver { @Query() plan(): string { return "ready"; } }' },
+      { filename, code: '@Injectable() export class PlanService { load(): number { return 1; } private helper() { return 1; } }' },
+    ],
+    invalid: [
+      { filename, code: 'export class PlanResolver { @Query() plan() { return "ready"; } }', errors: [{ messageId: 'handler' }] },
+      { filename, code: '@Injectable() export class PlanService { load() { return 1; } }', errors: [{ messageId: 'publicMethod' }] },
+    ],
   });
-}
+});

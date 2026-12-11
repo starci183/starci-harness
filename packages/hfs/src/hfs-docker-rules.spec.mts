@@ -23,7 +23,7 @@ const MIXED = appOf({
 type Declaration = Parameters<typeof dockerRulesRepoOf>[0];
 type Mutate = (dir: string) => void;
 type Result = ReturnType<typeof checked>;
-// A front-end Dockerfile is authored (the one edition builds an fe image only for an app that has one), so the clean app writes the template of each fe app first.
+// A front-end Dockerfile is authored (the app builds an fe image only for an app that has one), so the clean app writes the template of each fe app first.
 const withFrontImages = (declaration: Declaration, mutate?: Mutate): Mutate => (dir) => {
   const files = imageFiles(validateHfs(declaration), { hasImage: () => true }).filter((file) => file.path.startsWith('fe/'));
   for (const file of files) { fs.mkdirSync(path.dirname(path.join(dir, file.path)), { recursive: true }); fs.writeFileSync(path.join(dir, file.path), file.content); }

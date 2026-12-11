@@ -14,7 +14,7 @@ interface FeConcern { tier: string; packages: string[] }
 const jestPreset: { sonarExclusions(): string } = createRequire(import.meta.url)('../../../jest-preset/dist/index.js');
 interface AppEntry { name: string; kind: string; signIn?: boolean }
 interface SideDeclaration { apps: AppEntry[]; [field: string]: unknown }
-/** An hfs.json app declaration; a spec may add fields (edition, kinds) beside the sides. */
+/** An hfs.json app declaration; a spec may add fields (kinds) beside the sides. */
 export interface AppDeclaration {
   hfs: number;
   kind: string;
@@ -200,7 +200,7 @@ export function writeCleanRepo(declaration: AppDeclaration = APP, { declare = tr
   const { put, write } = writers;
   writeManifests(dir, declaration, put);
   writeTargets(dir, renderTargets(declaration, PRESETS));
-  // A lite app's auth client is a managed file of the web app; the entry the scaffold writes beside it is app-owned.
+  // An app's auth client is a managed file of the web app; the entry the scaffold writes beside it is app-owned.
   const authDir = 'fe/apps/web/src/modules/auth';
   if (fs.existsSync(path.join(dir, authDir, 'client.ts')) && !fs.existsSync(path.join(dir, authDir, 'index.ts'))) put(`${authDir}/index.ts`, 'export {};\n');
   put('.starcistacks/application-stacks.yaml', STACKS_DECLARATION);

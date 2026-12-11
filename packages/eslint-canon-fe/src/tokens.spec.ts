@@ -35,18 +35,16 @@ test("TOKEN-4: an arbitrary value escapes the vocabulary even when it matches it
   }))
 })
 
-for (const edition of ['lite'] as const) {
-  test(`FE_STYLE_TOKEN_ONLY ${edition}: accepts named tokens and refuses arbitrary lengths and colours`, () => {
-    const hfs = fixtureHfs(undefined, { lite: edition === "lite" })
-    const settings = { starci: { hfs } }
-    tester.run("no-arbitrary-value", noArbitraryValue, {
-      valid: [
-        { filename: LEAF, settings, code: 'const classes = "gap-4 p-6 text-muted"' },
-      ],
-      invalid: [
-        { filename: LEAF, settings, code: 'const classes = "gap-[13px]"', errors: [{ messageId: "length" }] },
-        { filename: LEAF, settings, code: 'const classes = "text-[#ff0000]"', errors: [{ messageId: "colour" }] },
-      ],
-    })
+test(`FE_STYLE_TOKEN_ONLY: accepts named tokens and refuses arbitrary lengths and colours`, () => {
+  const hfs = fixtureHfs(undefined)
+  const settings = { starci: { hfs } }
+  tester.run("no-arbitrary-value", noArbitraryValue, {
+    valid: [
+      { filename: LEAF, settings, code: 'const classes = "gap-4 p-6 text-muted"' },
+    ],
+    invalid: [
+      { filename: LEAF, settings, code: 'const classes = "gap-[13px]"', errors: [{ messageId: "length" }] },
+      { filename: LEAF, settings, code: 'const classes = "text-[#ff0000]"', errors: [{ messageId: "colour" }] },
+    ],
   })
-}
+})

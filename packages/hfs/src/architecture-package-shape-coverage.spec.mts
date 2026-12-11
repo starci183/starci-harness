@@ -14,8 +14,8 @@ const built = {
   exports: { '.': { types: './dist/index.d.ts', default: './dist/index.js' }, './css': './dist/app.css' },
 };
 
-function packageInput(t: TestContext, edition: string, manifest: object) {
-  const root = tempSide(t, `a16-package-shape-${edition}-`, 'fe');
+function packageInput(t: TestContext, manifest: object) {
+  const root = tempSide(t, `a16-package-shape--`, 'fe');
   writeFiles(root, {
     'packages/shared/package.json': JSON.stringify(manifest),
     'packages/shared/src/index.ts': 'export const shared = 1;\n',
@@ -30,34 +30,32 @@ function packageInput(t: TestContext, edition: string, manifest: object) {
     },
   };
   // reason: the checker reads only config.root and graph.resolver.ownerOf/slot; a full ArchitectureConfig and HfsGraph would need a real TypeScript context.
-  return { config: { root, edition }, graph: { resolver } } as unknown as Parameters<typeof checkPackageShape>[0];
+  return { config: { root }, graph: { resolver } } as unknown as Parameters<typeof checkPackageShape>[0];
 }
 
-for (const edition of ['lite'] as const) {
-  test(`valid package builds to dist with explicit exports`, t => {
-    const report = checkPackageShape(packageInput(t, edition, built));
-    assert.deepEqual(report.violations, []);
-    assert.equal(report.coverage.packages, 1);
-  });
+test(`valid package builds to dist with explicit exports`, t => {
+  const report = checkPackageShape(packageInput(t, built));
+  assert.deepEqual(report.violations, []);
+  assert.equal(report.coverage.packages, 1);
+});
 
-  test(`invalid package without a build emits FE_PACKAGE_SHAPE`, t => {
-    const report = checkPackageShape(packageInput(t, edition, { ...built, scripts: {} }));
-    assert.deepEqual(report.violations.map(item => item.ruleId), ['FE_PACKAGE_SHAPE']);
-    assert.match(report.violations[0]!.message, /no scripts.build/);
-  });
+test(`invalid package without a build emits FE_PACKAGE_SHAPE`, t => {
+  const report = checkPackageShape(packageInput(t, { ...built, scripts: {} }));
+  assert.deepEqual(report.violations.map(item => item.ruleId), ['FE_PACKAGE_SHAPE']);
+  assert.match(report.violations[0]!.message, /no scripts.build/);
+});
 
-  test(`invalid package without exports emits FE_PACKAGE_SHAPE`, t => {
-    const report = checkPackageShape(packageInput(t, edition, { scripts: built.scripts }));
-    assert.deepEqual(report.violations.map(item => item.ruleId), ['FE_PACKAGE_SHAPE']);
-    assert.match(report.violations[0]!.message, /declares no exports map/);
-  });
+test(`invalid package without exports emits FE_PACKAGE_SHAPE`, t => {
+  const report = checkPackageShape(packageInput(t, { scripts: built.scripts }));
+  assert.deepEqual(report.violations.map(item => item.ruleId), ['FE_PACKAGE_SHAPE']);
+  assert.match(report.violations[0]!.message, /declares no exports map/);
+});
 
-  test(`invalid package source targets and wildcard exports emit FE_PACKAGE_SHAPE`, t => {
-    const report = checkPackageShape(packageInput(t, edition, {
-      ...built,
-      main: './src/index.ts',
-      exports: { '.': './src/index.ts', './*': './dist/*.js' },
-    }));
-    assert.deepEqual(report.violations.map(item => item.ruleId), ['FE_PACKAGE_SHAPE', 'FE_PACKAGE_SHAPE', 'FE_PACKAGE_SHAPE']);
-  });
-}
+test(`invalid package source targets and wildcard exports emit FE_PACKAGE_SHAPE`, t => {
+  const report = checkPackageShape(packageInput(t, {
+    ...built,
+    main: './src/index.ts',
+    exports: { '.': './src/index.ts', './*': './dist/*.js' },
+  }));
+  assert.deepEqual(report.violations.map(item => item.ruleId), ['FE_PACKAGE_SHAPE', 'FE_PACKAGE_SHAPE', 'FE_PACKAGE_SHAPE']);
+});

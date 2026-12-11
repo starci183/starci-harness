@@ -29,7 +29,7 @@ const declaration = (patterns: string[]) => ({
   },
 });
 const tree = (t: TestContext, files: Record<string, string>) => {
-  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-lite-proof-'));
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-'));
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
   for (const [file, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(repoRoot, file)), { recursive: true });

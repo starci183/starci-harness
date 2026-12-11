@@ -19,26 +19,23 @@ const invalidCode = validCode.replace("useTitle", "useMissing").replace("t('titl
 const i18nKeys = rules["i18n-keys"]
 if (!i18nKeys) throw new Error("project-graph publishes no i18n-keys rule")
 
-for (const edition of ['lite'] as const) {
-    test(`${edition} FE_I18N_KEYS accepts catalog keys and rejects a missing literal key`, (t) => {
-        const fixture = projectFixture({
-            profile: "fe",
-            edition,
-            files: {
-                "apps/web/src/modules/i18n/messages/en.json": JSON.stringify({ home: { title: "Home" } }),
-                "apps/web/src/modules/i18n/messages/vi.json": JSON.stringify({ home: { title: "Trang chu" } }),
-                [GOOD]: validCode,
-                [BAD]: invalidCode,
-            },
-        })
-        t.after(fixture.cleanup)
-        canonTester(fixture.tester).run("i18n-keys", i18nKeys, {
-            valid: [{ filename: fixture.at(GOOD), code: validCode }],
-            invalid: [{
-                filename: fixture.at(BAD),
-                code: invalidCode,
-                errors: [{ messageId: "finding", line: 4 }],
-            }],
-        })
-    })
-}
+test(`FE_I18N_KEYS accepts catalog keys and rejects a missing literal key`, (t) => {
+      const fixture = projectFixture({
+          profile: "fe",
+          files: {
+              "apps/web/src/modules/i18n/messages/en.json": JSON.stringify({ home: { title: "Home" } }),
+              "apps/web/src/modules/i18n/messages/vi.json": JSON.stringify({ home: { title: "Trang chu" } }),
+              [GOOD]: validCode,
+              [BAD]: invalidCode,
+          },
+      })
+      t.after(fixture.cleanup)
+      canonTester(fixture.tester).run("i18n-keys", i18nKeys, {
+          valid: [{ filename: fixture.at(GOOD), code: validCode }],
+          invalid: [{
+              filename: fixture.at(BAD),
+              code: invalidCode,
+              errors: [{ messageId: "finding", line: 4 }],
+          }],
+      })
+  })

@@ -15,40 +15,38 @@ const HOOK = at("apps/web/src/hooks/project/useProject.ts")
 const SHARED = at("apps/web/src/hooks/project/project.shared.ts")
 const react = (code: string): string => `import { useState } from "react"\n${code}`
 
-for (const edition of ['lite'] as const) {
-  test(`R56: canonical theme hooks preserve import identity (${edition})`, () => {
-  assert.doesNotThrow(() => {
-    const filename = at("apps/web/src/hooks/theme/useGrammarTheme.ts")
-    const settings = { starci: { hfs: fixtureHfs(undefined, { lite: edition === "lite" }) } }
-    const entry = (code: string) => ({ filename, code, settings })
-    const refused = (code: string) => ({ ...entry(code), errors: [{ messageId: "fake" }] })
-    tester.run("hooks-folder-holds-hooks-only", hooksFolderHoldsHooksOnly, {
-      valid: [
-        entry('import { useTheme } from "next-themes"; export const useGrammarTheme = () => useTheme()'),
-        entry('import { useTheme as theme } from "next-themes"; export const useGrammarTheme = () => theme()'),
-        entry('import * as Themes from "next-themes"; export const useGrammarTheme = () => Themes.useTheme()'),
-        entry('import * as Themes from "next-themes"; const { useTheme: theme } = Themes; export const useGrammarTheme = () => theme()'),
-        entry('import { useTheme } from "next-themes"; const theme = useTheme; export const useGrammarTheme = () => theme()'),
-        entry('import * as Themes from "next-themes"; export const useGrammarTheme = () => Themes["useTheme"]()'),
-      ],
-      invalid: [
-        refused('const useTheme = () => "dark"; export const useGrammarTheme = () => useTheme()'),
-        refused('import { useTheme } from "another-theme"; export const useGrammarTheme = () => useTheme()'),
-        refused('import { useTheme } from "next-themes/private"; export const useGrammarTheme = () => useTheme()'),
-        refused('import { useFake } from "next-themes"; export const useGrammarTheme = () => useFake()'),
-        refused('import type { useTheme } from "next-themes"; export const useGrammarTheme = () => useTheme()'),
-        refused('import { useTheme } from "next-themes"; export const useGrammarTheme = (useTheme) => useTheme()'),
-        refused('import * as Themes from "next-themes"; export const useGrammarTheme = (Themes) => Themes.useTheme()'),
-        refused('import { useTheme } from "next-themes"; let theme = useTheme; theme = () => "dark"; export const useGrammarTheme = () => theme()'),
-        refused('import Themes from "next-themes"; export const useGrammarTheme = () => Themes.useTheme()'),
-        refused('const Themes = { useTheme: () => "dark" }; export const useGrammarTheme = () => Themes.useTheme()'),
-        refused('import { useTheme } from "next-themes"; export const useGrammarTheme = () => { const unused = () => useTheme(); return "dark" }'),
-      ],
-    })
-  
+test(`R56: canonical theme hooks preserve import identity`, () => {
+assert.doesNotThrow(() => {
+  const filename = at("apps/web/src/hooks/theme/useGrammarTheme.ts")
+  const settings = { starci: { hfs: fixtureHfs(undefined) } }
+  const entry = (code: string) => ({ filename, code, settings })
+  const refused = (code: string) => ({ ...entry(code), errors: [{ messageId: "fake" }] })
+  tester.run("hooks-folder-holds-hooks-only", hooksFolderHoldsHooksOnly, {
+    valid: [
+      entry('import { useTheme } from "next-themes"; export const useGrammarTheme = () => useTheme()'),
+      entry('import { useTheme as theme } from "next-themes"; export const useGrammarTheme = () => theme()'),
+      entry('import * as Themes from "next-themes"; export const useGrammarTheme = () => Themes.useTheme()'),
+      entry('import * as Themes from "next-themes"; const { useTheme: theme } = Themes; export const useGrammarTheme = () => theme()'),
+      entry('import { useTheme } from "next-themes"; const theme = useTheme; export const useGrammarTheme = () => theme()'),
+      entry('import * as Themes from "next-themes"; export const useGrammarTheme = () => Themes["useTheme"]()'),
+    ],
+    invalid: [
+      refused('const useTheme = () => "dark"; export const useGrammarTheme = () => useTheme()'),
+      refused('import { useTheme } from "another-theme"; export const useGrammarTheme = () => useTheme()'),
+      refused('import { useTheme } from "next-themes/private"; export const useGrammarTheme = () => useTheme()'),
+      refused('import { useFake } from "next-themes"; export const useGrammarTheme = () => useFake()'),
+      refused('import type { useTheme } from "next-themes"; export const useGrammarTheme = () => useTheme()'),
+      refused('import { useTheme } from "next-themes"; export const useGrammarTheme = (useTheme) => useTheme()'),
+      refused('import * as Themes from "next-themes"; export const useGrammarTheme = (Themes) => Themes.useTheme()'),
+      refused('import { useTheme } from "next-themes"; let theme = useTheme; theme = () => "dark"; export const useGrammarTheme = () => theme()'),
+      refused('import Themes from "next-themes"; export const useGrammarTheme = () => Themes.useTheme()'),
+      refused('const Themes = { useTheme: () => "dark" }; export const useGrammarTheme = () => Themes.useTheme()'),
+      refused('import { useTheme } from "next-themes"; export const useGrammarTheme = () => { const unused = () => useTheme(); return "dark" }'),
+    ],
   })
+
 })
-}
+})
 
 test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule?.meta && rule.create, `${name} is not a rule`)
@@ -152,65 +150,63 @@ test("FE-HOOKS-2: each hooks family holds the files its slot names, one hook per
   })
 })
 
-for (const edition of ['lite'] as const) {
-  test(`R56: zero-hook, default-export and fake use* files are refused (${edition})`, () => {
-  assert.doesNotThrow(() => {
-    const settings = { starci: { hfs: fixtureHfs(undefined, { lite: edition === "lite" }) } }
-    const entry = (code: string, filename = HOOK) => ({ filename, code, settings })
-    const refused = (code: string, messageId: string, filename = HOOK) => ({ ...entry(code, filename), errors: [{ messageId }] })
-    tester.run("hooks-folder-holds-hooks-only", hooksFolderHoldsHooksOnly, {
-      valid: [
-        entry(react("export const useProject = () => useState(1)")),
-        entry(react("export function useProject() { return useState(1) }")),
-        entry("import { useState as state } from 'react'; const project = () => state(1); export { project as useProject }"),
-        entry("import { useState } from 'react'; const state = useState; export const useProject = () => state(1)"),
-        entry("import React from 'react'; export const useProject = () => React.useState(1)"),
-        entry("import * as React from 'react'; const hooks = React; export const useProject = () => hooks['useState'](1)"),
-        entry("import * as React from 'react'; const { useState: state } = React; export const useProject = () => state(1)"),
-        entry("import { use } from 'react'; export const useProject = () => use(Promise.resolve(1))"),
-        entry(react("type useProjectType = number; export type { useProjectType }; export const useProject = () => useState(1)")),
-        entry(react("type useProjectType = number; export { type useProjectType }; export const useProject = () => useState(1)")),
-        entry("import request from 'swr'; export const QUERY_PROJECT_SWR_KEY = 'project'; export const useQueryProjectSwr = () => request(QUERY_PROJECT_SWR_KEY)", at("apps/web/src/hooks/swr/api/graphql/queries/useQueryProjectSwr.ts")),
-        entry("import { default as request } from 'swr'; export const useProject = () => request('project')"),
-        entry("import * as SWR from 'swr'; export const useProject = () => SWR.default('project')"),
-        entry("import * as SWR from 'swr'; const { default: request } = SWR; export const useProject = () => request('project')"),
-        entry("import { useSWRConfig as config } from 'swr'; export const useProject = () => config()"),
-        entry("import request from 'swr/immutable'; export const useProject = () => request('project')"),
-        entry("import request from 'swr/infinite'; export const useProject = () => request(() => 'project')"),
-        entry("import request from 'swr/mutation'; export const useProject = () => request('project', () => 1)"),
-      ],
-      invalid: [
-        refused("const privateHelper = () => 1", "missing"),
-        refused("export const QUERY_PROJECT_SWR_KEY = 'project'", "missing"),
-        refused("export type useProject = number", "missing"),
-        refused("export default async function readProject() { return 1 }", "defaultExport"),
-        refused(react("export default function useProject() { return useState(1) }"), "defaultExport"),
-        refused(react("export const useProject = () => useState(1); export default useProject"), "defaultExport"),
-        refused(react("const useProject = () => useState(1); export { useProject as default }"), "defaultExport"),
-        refused("export const useProject = () => 1", "fake"),
-        refused("export const useProject = 1", "fake"),
-        refused("const useState = () => 1; export const useProject = () => useState()", "fake"),
-        refused("import { useState } from './helpers'; export const useProject = () => useState(1)", "fake"),
-        refused("import { useFake } from 'react'; export const useProject = () => useFake()", "fake"),
-        refused("import useFake from 'swr/helpers'; export const useProject = () => useFake()", "fake"),
-        refused("import { useSWR } from 'swr'; export const useProject = () => useSWR('project')", "fake"),
-        refused("import * as SWR from 'swr'; export const useProject = () => SWR.useSWR('project')", "fake"),
-        refused("import type { useState } from 'react'; export const useProject = () => useState(1)", "fake"),
-        refused("import { type useState } from 'react'; export const useProject = () => useState(1)", "fake"),
-        refused(react("export const useProject = (useState) => useState(1)"), "fake"),
-        refused("import React from 'react'; export const useProject = (React) => React.useState(1)", "fake"),
-        refused(react("const state = useState; export const useProject = (state) => state(1)"), "fake"),
-        refused(react("let state = useState; state = () => 1; export const useProject = () => state(1)"), "fake"),
-        refused(react("useState(1); export const useProject = () => 1"), "fake"),
-        refused(react("export const useProject = () => { const unused = () => useState(1); return 1 }"), "fake"),
-        refused(react("export const useProject = () => { function unused() { return useState(1) }; return 1 }"), "fake"),
-        refused("import { useState as useProject } from 'react'; export { useProject }", "fake"),
-        refused("export { useState as useProject } from 'react'", "fake"),
-        refused("const React = { useState: () => 1 }; export const useProject = () => React.useState()", "fake"),
-        refused("import React from 'react'; const method = 'useState'; export const useProject = () => React[method](1)", "fake"),
-      ],
-    })
-  
+test(`R56: zero-hook, default-export and fake use* files are refused`, () => {
+assert.doesNotThrow(() => {
+  const settings = { starci: { hfs: fixtureHfs(undefined) } }
+  const entry = (code: string, filename = HOOK) => ({ filename, code, settings })
+  const refused = (code: string, messageId: string, filename = HOOK) => ({ ...entry(code, filename), errors: [{ messageId }] })
+  tester.run("hooks-folder-holds-hooks-only", hooksFolderHoldsHooksOnly, {
+    valid: [
+      entry(react("export const useProject = () => useState(1)")),
+      entry(react("export function useProject() { return useState(1) }")),
+      entry("import { useState as state } from 'react'; const project = () => state(1); export { project as useProject }"),
+      entry("import { useState } from 'react'; const state = useState; export const useProject = () => state(1)"),
+      entry("import React from 'react'; export const useProject = () => React.useState(1)"),
+      entry("import * as React from 'react'; const hooks = React; export const useProject = () => hooks['useState'](1)"),
+      entry("import * as React from 'react'; const { useState: state } = React; export const useProject = () => state(1)"),
+      entry("import { use } from 'react'; export const useProject = () => use(Promise.resolve(1))"),
+      entry(react("type useProjectType = number; export type { useProjectType }; export const useProject = () => useState(1)")),
+      entry(react("type useProjectType = number; export { type useProjectType }; export const useProject = () => useState(1)")),
+      entry("import request from 'swr'; export const QUERY_PROJECT_SWR_KEY = 'project'; export const useQueryProjectSwr = () => request(QUERY_PROJECT_SWR_KEY)", at("apps/web/src/hooks/swr/api/graphql/queries/useQueryProjectSwr.ts")),
+      entry("import { default as request } from 'swr'; export const useProject = () => request('project')"),
+      entry("import * as SWR from 'swr'; export const useProject = () => SWR.default('project')"),
+      entry("import * as SWR from 'swr'; const { default: request } = SWR; export const useProject = () => request('project')"),
+      entry("import { useSWRConfig as config } from 'swr'; export const useProject = () => config()"),
+      entry("import request from 'swr/immutable'; export const useProject = () => request('project')"),
+      entry("import request from 'swr/infinite'; export const useProject = () => request(() => 'project')"),
+      entry("import request from 'swr/mutation'; export const useProject = () => request('project', () => 1)"),
+    ],
+    invalid: [
+      refused("const privateHelper = () => 1", "missing"),
+      refused("export const QUERY_PROJECT_SWR_KEY = 'project'", "missing"),
+      refused("export type useProject = number", "missing"),
+      refused("export default async function readProject() { return 1 }", "defaultExport"),
+      refused(react("export default function useProject() { return useState(1) }"), "defaultExport"),
+      refused(react("export const useProject = () => useState(1); export default useProject"), "defaultExport"),
+      refused(react("const useProject = () => useState(1); export { useProject as default }"), "defaultExport"),
+      refused("export const useProject = () => 1", "fake"),
+      refused("export const useProject = 1", "fake"),
+      refused("const useState = () => 1; export const useProject = () => useState()", "fake"),
+      refused("import { useState } from './helpers'; export const useProject = () => useState(1)", "fake"),
+      refused("import { useFake } from 'react'; export const useProject = () => useFake()", "fake"),
+      refused("import useFake from 'swr/helpers'; export const useProject = () => useFake()", "fake"),
+      refused("import { useSWR } from 'swr'; export const useProject = () => useSWR('project')", "fake"),
+      refused("import * as SWR from 'swr'; export const useProject = () => SWR.useSWR('project')", "fake"),
+      refused("import type { useState } from 'react'; export const useProject = () => useState(1)", "fake"),
+      refused("import { type useState } from 'react'; export const useProject = () => useState(1)", "fake"),
+      refused(react("export const useProject = (useState) => useState(1)"), "fake"),
+      refused("import React from 'react'; export const useProject = (React) => React.useState(1)", "fake"),
+      refused(react("const state = useState; export const useProject = (state) => state(1)"), "fake"),
+      refused(react("let state = useState; state = () => 1; export const useProject = () => state(1)"), "fake"),
+      refused(react("useState(1); export const useProject = () => 1"), "fake"),
+      refused(react("export const useProject = () => { const unused = () => useState(1); return 1 }"), "fake"),
+      refused(react("export const useProject = () => { function unused() { return useState(1) }; return 1 }"), "fake"),
+      refused("import { useState as useProject } from 'react'; export { useProject }", "fake"),
+      refused("export { useState as useProject } from 'react'", "fake"),
+      refused("const React = { useState: () => 1 }; export const useProject = () => React.useState()", "fake"),
+      refused("import React from 'react'; const method = 'useState'; export const useProject = () => React[method](1)", "fake"),
+    ],
   })
+
 })
-}
+})

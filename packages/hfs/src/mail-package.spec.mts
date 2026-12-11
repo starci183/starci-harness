@@ -1,5 +1,5 @@
 // The mail package (R90 BE_INFRA_OWNER): @starci/mail is the only owner of nodemailer, and the pins the package
-// depends on stay the stack's own. The lite starter composes it in integrations/mail alone and imports nodemailer nowhere.
+// depends on stay the stack's own. The starter composes it in integrations/mail alone and imports nodemailer nowhere.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -102,7 +102,7 @@ test('the links of the mails open pages that exist: the routes are the paths the
   assert.match(fs.readFileSync(path.join(WEB, 'modules', 'i18n', 'routing.ts'), 'utf8'), /"as-needed"/u);
 });
 
-test('the email doors have copy in both languages and stay off the AuthClient interface the full edition satisfies', () => {
+test('the email doors have copy in both languages and stay off the AuthClient interface', () => {
   const en = JSON.parse(fs.readFileSync(path.join(WEB, 'modules', 'i18n', 'messages', 'en.json'), 'utf8')); // reason: parsed catalog
   const vi = JSON.parse(fs.readFileSync(path.join(WEB, 'modules', 'i18n', 'messages', 'vi.json'), 'utf8')); // reason: parsed catalog
   const keys = (value: unknown, prefix = ''): string[] => (typeof value === 'object' && value !== null ? Object.entries(value).flatMap(([name, inner]) => keys(inner, `${prefix}${name}.`)) : [prefix]);

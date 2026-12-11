@@ -4,7 +4,7 @@ import { describe, it } from "node:test"
 import { Injectable, Module } from "@nestjs/common"
 import type { DynamicModule } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
-import type { PrincipalVerifier as LitePrincipalVerifier } from "../server/index.ts"
+import type { PrincipalVerifier as ServerPrincipalVerifier } from "../server/index.ts"
 import { OIDC_ERROR_CODES } from "../contracts/oidc.ts"
 import { FakeOidcIssuer } from "../testing/index.ts"
 import type { OidcBroker } from "./broker.ts"
@@ -21,8 +21,8 @@ describe("OidcModule", () => {
     it("registers the verifier, the keys, the discovery and the code flow client from options known now", async () => {
         const issuer = await FakeOidcIssuer.create()
         const moduleRef = await Test.createTestingModule({ imports: [OidcModule.register(issuer.options({ callbackUri: CALLBACK }))] }).compile()
-        const lite: LitePrincipalVerifier = moduleRef.get<OidcPrincipalVerifier>(OIDC_PRINCIPAL_VERIFIER)
-        const outcome = await lite.verify(await issuer.mintAccessToken({ sub: "u-1" }))
+        const server: ServerPrincipalVerifier = moduleRef.get<OidcPrincipalVerifier>(OIDC_PRINCIPAL_VERIFIER)
+        const outcome = await server.verify(await issuer.mintAccessToken({ sub: "u-1" }))
         assert.equal(outcome.kind, "ok")
         assert.ok(moduleRef.get<OidcClient | null>(OIDC_CLIENT))
         for (const token of [OIDC_DISCOVERY, OIDC_KEYS, OIDC_TOKEN_VERIFIER, OIDC_TOKEN_CLIENT, OIDC_ADMIN_CLIENT]) assert.ok(moduleRef.get(token))

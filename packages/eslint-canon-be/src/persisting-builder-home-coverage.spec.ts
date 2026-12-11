@@ -13,28 +13,26 @@ const WORLD = at("src/tests/world/seed.ts")
 const DB_IMPORT = "import { EntityManager, QueryRunner } from 'typeorm'\n"
 const PERSIST_ORDER = `${DB_IMPORT}export const orderBuilder = (db: EntityManager) => ({ build: async () => db.save({ id: 1 }) })`
 
-for (const edition of ['lite'] as const) {
-    test(`R98 accepts persistent builders in their home and rejects misplaced exports in ${edition}`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        assert.equal(hfs.slotOf(BUILDER), "be.tests.fixtures.builders")
-        ruleTester({ root: TYPED_ROOT, hfs }).run("persisting-builder-in-builders-slot", persistingBuilderInBuildersSlot, {
-            valid: [
-                { filename: BUILDER, code: PERSIST_ORDER },
-                { filename: WORLD, code: `${DB_IMPORT}export const countOrders = (db: EntityManager) => db.query("SELECT count(*) FROM orders")` },
-                // a raw INSERT into a table no entity maps is a probe of the world (no-raw-sql admits raw SQL only there)
-                { filename: WORLD, code: `${DB_IMPORT}export const probeStorage = (runner: QueryRunner) => runner.query("INSERT INTO storage.objects (name) VALUES ('a')")` },
-                { filename: FIXTURES, code: `${DB_IMPORT}declare const db: EntityManager\nconst warm = () => db.save({ id: 1 })\nwarm()\nexport const fixtureId = 1` },
-                { filename: WORLD, code: "declare const cache: { save(value: number): void }\nexport const remember = () => cache.save(1)" },
-            ],
-            invalid: [
-                { filename: FIXTURES, code: PERSIST_ORDER, errors: [{ messageId: "misplaced" }] },
-                // a raw INSERT into a table an entity maps still arranges data, even in the world (the app's program holds its entities)
-                { filename: WORLD, code: `${DB_IMPORT}import type { OrderEntity } from "@modules/domain/order/persistence/entities/order.entity"
+test(`R98 accepts persistent builders in their home and rejects misplaced exports`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      assert.equal(hfs.slotOf(BUILDER), "be.tests.fixtures.builders")
+      ruleTester({ root: TYPED_ROOT, hfs }).run("persisting-builder-in-builders-slot", persistingBuilderInBuildersSlot, {
+          valid: [
+              { filename: BUILDER, code: PERSIST_ORDER },
+              { filename: WORLD, code: `${DB_IMPORT}export const countOrders = (db: EntityManager) => db.query("SELECT count(*) FROM orders")` },
+              // a raw INSERT into a table no entity maps is a probe of the world (no-raw-sql admits raw SQL only there)
+              { filename: WORLD, code: `${DB_IMPORT}export const probeStorage = (runner: QueryRunner) => runner.query("INSERT INTO storage.objects (name) VALUES ('a')")` },
+              { filename: FIXTURES, code: `${DB_IMPORT}declare const db: EntityManager\nconst warm = () => db.save({ id: 1 })\nwarm()\nexport const fixtureId = 1` },
+              { filename: WORLD, code: "declare const cache: { save(value: number): void }\nexport const remember = () => cache.save(1)" },
+          ],
+          invalid: [
+              { filename: FIXTURES, code: PERSIST_ORDER, errors: [{ messageId: "misplaced" }] },
+              // a raw INSERT into a table an entity maps still arranges data, even in the world (the app's program holds its entities)
+              { filename: WORLD, code: `${DB_IMPORT}import type { OrderEntity } from "@modules/domain/order/persistence/entities/order.entity"
 export type Seeded = OrderEntity
 export const seedOrders = (runner: QueryRunner) => runner.query("INSERT INTO orders (id) VALUES (1)")`, errors: [{ messageId: "misplaced" }] },
-                { filename: FIXTURES, code: `${DB_IMPORT}const write = (db: EntityManager) => db.upsert(Object, {}, ["id"])\nexport const arrange = (db: EntityManager) => write(db)`, errors: [{ messageId: "misplaced" }] },
-                { filename: WORLD, code: `${DB_IMPORT}const seed = (db: EntityManager) => db.save({ id: 1 })\nexport { seed }`, errors: [{ messageId: "misplaced" }] },
-            ],
-        })
-    })
-}
+              { filename: FIXTURES, code: `${DB_IMPORT}const write = (db: EntityManager) => db.upsert(Object, {}, ["id"])\nexport const arrange = (db: EntityManager) => write(db)`, errors: [{ messageId: "misplaced" }] },
+              { filename: WORLD, code: `${DB_IMPORT}const seed = (db: EntityManager) => db.save({ id: 1 })\nexport { seed }`, errors: [{ messageId: "misplaced" }] },
+          ],
+      })
+  })

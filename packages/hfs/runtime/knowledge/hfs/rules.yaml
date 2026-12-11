@@ -2910,14 +2910,14 @@ rules:
     docs: [docs/quality-bar.md#r235]
     templateNa: "These syntax restrictions apply across authored expressions and imports rather than a dedicated scaffolded HFS surface; RuleTester source fixtures demonstrate the passing and violating forms."
     proves:
-      - packages/eslint/be/sonar-parity-editions.spec.mjs
-      - packages/eslint/fe/sonar-parity-editions.spec.mjs
+      - packages/eslint-canon-be/src/sonar-parity-smells.spec.ts
+      - packages/eslint-canon-fe/src/sonar-parity-smells.spec.ts
     exemplifiedBy:
-      - packages/eslint/be/sonar-parity-editions.spec.mjs
-      - packages/eslint/fe/sonar-parity-editions.spec.mjs
+      - packages/eslint-canon-be/src/sonar-parity-smells.spec.ts
+      - packages/eslint-canon-fe/src/sonar-parity-smells.spec.ts
     witness:
-      - {path: packages/eslint/be/sonar-parity-editions.spec.mjs}
-      - {path: packages/eslint/fe/sonar-parity-editions.spec.mjs}
+      - {path: packages/eslint-canon-be/src/sonar-parity-smells.spec.ts}
+      - {path: packages/eslint-canon-fe/src/sonar-parity-smells.spec.ts}
     law: "Code carries none of the smells SonarCloud measures that a lint rule can decide: no `await` inside a loop (S9382; an endless loop is spared), no `charCodeAt`/`fromCharCode` (S7758), no string that only escapes backslashes (S7780; a Next `matcher` is spared, it is read statically), no nested conditional expression, in a branch, a test, an argument or a template (S3358), no `void` on anything but a call (S3735), no unused import (S1128), no import that is only handed on instead of `export ... from` (S7763), no prop of a component's props type the component never reads (S6767, front end), no `<video>` or `<audio>` without a captions track unless muted (S4084, front end), no module imported twice, a value and a type from one module being one `import { value, type Type }` (S3863; `--fix` merges them), no fragment around nothing or one child (S6749), no component declared inside a component (S6478), no `children` passed as a prop (S6748; a connected block passes its slot under another prop name to the pure component), a `useState` result destructured into a value and a setter named after it (S6754), a native element instead of its ARIA role (S6819), no bidirectional control character in any file (text:S6389), and,  through typescript-eslint with type information, no deprecated API (S1874), no object turned into text (S6551) and no `async` function that never awaits and returns no promise (S7503). No function takes more than seven parameters (S107), except the constructor of an injectable class, whose parameters are its injected dependencies. Every other rule of the Sonar way TypeScript profile with an ESLint equivalent that reports what the server reports on the same source (scripts/lib/sonar-way.mjs: eslint-plugin-sonarjs' Sonar way set and the core and unicorn rules it builds on) is on at error in both canons (S7785, top-level await, runs in the front end only: a back end compiles to CommonJS); a port that disagrees with the server is fixed in the source it reports, never left out. The files a unit or an end-to-end spec names are outside the scan of the product source, so outside these rules, and run the test-scoped rules of the profile instead (sonarjs rules whose scope is Tests, such as S5906, S8754, S9073), except for the line-break rule: no raw U+2028, U+2029 or U+0085 in any file, which the scanner counts as a line break and the language does not (the scan aborts with \"Line n is out of range\"); the finding names the escape to write."
     kinds: [lint, codemod]
     gates: [pre-commit, settle, land, ci]
@@ -4323,7 +4323,7 @@ rules:
     docs: [contexts/code/be/api-auth.md]
     proves:
       - packages/eslint-canon-be/src/auth-passport.spec.ts
-      - packages/eslint-canon-be/src/auth-full-owner.spec.ts
+      - packages/eslint-canon-be/src/auth-owner.spec.ts
     exemplifiedBy:
       - packages/hfs/templates/be/skeleton/src/modules/integrations/passport/passport.tokens.ts
     witness:

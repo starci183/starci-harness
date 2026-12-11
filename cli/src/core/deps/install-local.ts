@@ -12,7 +12,7 @@ import { installFlags, latestLocal, PORT, registryAnswers, registryUrl, registry
 import { npmCopy } from "./npm-copy.js"
 import { appNpm, assertNpm, manifestFiles, packageName, readManifest, workingPins } from "./packages.js"
 
-/** The file an app's install of local packages is recorded in: the untracked tool cache of this checkout (slot `app.tool-cache`, beside the check journal), since the pins it changed are this checkout's files and a lite app holds no `.starciwork`. */
+/** The file an app's install of local packages is recorded in: the untracked tool cache of this checkout (slot `app.tool-cache`, beside the check journal), since the pins it changed are this checkout's files and an app holds no `.starciwork` there. */
 export const installRecordFile = (root: string): string => join(toolCacheDir(root), "install-local.json")
 
 const recordSchema = z.object({

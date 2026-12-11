@@ -1,9 +1,9 @@
 /**
- * The lite event bus templates of @starci/hfs (templates/be/inbox/platform/event-bus) against the lite persistence law (R334
+ * The event bus templates of @starci/hfs (templates/be/inbox/platform/event-bus) against the persistence law (R334
  * `BE_PERSISTENCE_NO_RAW_SQL`): every database call of the pgmq bus goes through `callDbFunction` to a function the canon lists
  * and no outbox write is listed.
  *
- *   node --test src/lite-event-bus-template.spec.ts
+ *   node --test src/event-bus-template.spec.ts
  */
 import { readFileSync } from "node:fs"
 import test from "node:test"

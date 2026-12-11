@@ -32,20 +32,8 @@ const PRODUCT_PATTERNS: readonly Pattern[] = Object.freeze([
 // The concept records of a product (the catalog and one record per concept), the same.
 const CONCEPT_PATTERNS: readonly Pattern[] = PRODUCT_PATTERNS.filter((pattern) => pattern[0] === 'concepts');
 
-// Agent output that is refused even where a pattern above would admit it: draw rounds, stray report copies,
-// evidence bundles, evidence/ captures and UAT runs anywhere, temp JSON.
-const DENY_SEGMENT = /^(draw-loop|evidence|runs|kernel-evidence|kernel-strays|kernel-approvals)$/;
-const DENY_FILE = /^(report.*\.json|.*\.tmp\.json)$/;
-
 const segs = (rel: unknown): string[] => String(rel ?? '').replaceAll('\\', '/').split('/').filter((s) => s && s !== '.');
 const fits = (matcher: string | RegExp, seg: string): boolean => (typeof matcher === 'string' ? matcher === seg : matcher.test(seg));
-
-function denied(parts: string[], { dir = false }: { dir?: boolean } = {}): boolean {
-  // The last segment of a file path is a file name: `evidence.yaml` is a record file, never an evidence/ bundle.
-  const dirs = dir ? parts : parts.slice(0, -1);
-  if (dirs.some((s) => DENY_SEGMENT.test(s))) return true;
-  return !dir && parts.length > 0 && DENY_FILE.test(parts.at(-1) as string);
-}
 
 // Match parts[i..] against pattern[p..]. `prefix`: parts is a directory, true when some file under it could match.
 function walk(pattern: Pattern, p: number, parts: string[], i: number, prefix: boolean): boolean {

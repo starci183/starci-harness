@@ -383,30 +383,28 @@ test('CI: a push to dev runs the reduced CI (sonar and codecov report, lint thro
   assert.deepEqual([none['pushProfileBranches'], none['planBranchProfiles']], ['', '']);
   const refused = ciWorkflowCommands({ files: [], read: read(declaration('branches:\n  main:\n    gates:\n      lint: report\n')) });
   assert.deepEqual([refused['pushProfileBranches'], refused['planBranchProfiles']], ['', ''], 'a refused profile renders nothing');
-  for (const edition of ['lite'] as const) {
-    const source = { files: [], read: read(declaration(DEV)), quality: { ...qualityServices({}), sonar: { token: 'SONAR_TOKEN', hostVar: 'SONAR_HOST_URL' } }, stack: { images: [], passEnv: [], imageEnvironments: {}, environments: [], imageCache: 'gha' }, hasImage: () => true } as unknown as NonNullable<NonNullable<Parameters<typeof renderTargets>[2]>['source']>;
-    const text = renderTargets({ ...structuredClone(APP), edition }, PRESETS, { source }).find((target) => target.path === '.github/workflows/ci.yml')?.content ?? '';
-    const ci: Doc = parseWorkflow(text);
-    assert.deepEqual(ci.on.push.branches, ['main', 'release/candidate-*', 'dev'], `a push to dev starts CI`);
-    assert.deepEqual(ci.on.pull_request, { branches: ['main'] }, 'a pull request targets main alone, so it runs the full gate');
-    const plan = ci.jobs.plan.steps.find((step: Doc) => step.id === 'plan').run as string;
-    assert.match(plan, /"dev"\) sonar=report codecov=blocking/u);
-    assert.match(plan, /echo "sonar=\$sonar"; echo "codecov=\$codecov";/u);
-    assert.equal(ci.jobs.sonar.if, "${{ needs.plan.outputs.full == 'true' || needs.plan.outputs.sonar == 'report' }}");
-    assert.equal(ci.jobs.sonar.steps.find((step: Doc) => String(step.uses).startsWith('SonarSource/sonarqube-quality-gate-action@')).if, "${{ !cancelled() && needs.plan.outputs.full == 'true' }}", 'only a full run judges the quality gate');
-    assert.match(ci.jobs.verdict.steps[0].run, /if \[\[ "\$CHECKS" == true && \( "\$FULL" == true \|\| "\$SONAR" == report \) \]\]; then expect sonar success; else expect sonar idle; fi/u);
-    assert.match(ci.jobs.lint.steps.find((step: Doc) => /app check --gate lint/u.test(String(step.run))).run, /npx --no-install starci app check --gate lint --side \$\{\{ matrix\.side \}\}/u, 'the lint job takes the profile itself');
-    // R251 takes the push of a profile branch only while the declaration gives it a profile.
-    const root = mkdtemp(t, 'starci-branch-ci-');
-    fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
-    fs.mkdirSync(path.join(root, '.starcistacks'));
-    fs.writeFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), text);
-    const triggers = (): Doc[] => deployWorkflowFindings({ repoRoot: root, files: ['.github/workflows/ci.yml'], repo: { kind: 'app', edition }, isRoot: true }).filter((finding: Doc) => finding.code === 'HFS_APP_WORKFLOW_TRIGGER');
-    fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), declaration(DEV));
-    assert.deepEqual(triggers(), [], `dev has a profile`);
-    fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), declaration(''));
-    assert.match(triggers()[0]?.message ?? '', /ci\.yml may also name main and the branches with a branch profile \(none declared\)/u);
-  }
+  const source = { files: [], read: read(declaration(DEV)), quality: { ...qualityServices({}), sonar: { token: 'SONAR_TOKEN', hostVar: 'SONAR_HOST_URL' } }, stack: { images: [], passEnv: [], imageEnvironments: {}, environments: [], imageCache: 'gha' }, hasImage: () => true } as unknown as NonNullable<NonNullable<Parameters<typeof renderTargets>[2]>['source']>;
+  const text = renderTargets({ ...structuredClone(APP) }, PRESETS, { source }).find((target) => target.path === '.github/workflows/ci.yml')?.content ?? '';
+  const ci: Doc = parseWorkflow(text);
+  assert.deepEqual(ci.on.push.branches, ['main', 'release/candidate-*', 'dev'], `a push to dev starts CI`);
+  assert.deepEqual(ci.on.pull_request, { branches: ['main'] }, 'a pull request targets main alone, so it runs the full gate');
+  const plan = ci.jobs.plan.steps.find((step: Doc) => step.id === 'plan').run as string;
+  assert.match(plan, /"dev"\) sonar=report codecov=blocking/u);
+  assert.match(plan, /echo "sonar=\$sonar"; echo "codecov=\$codecov";/u);
+  assert.equal(ci.jobs.sonar.if, "${{ needs.plan.outputs.full == 'true' || needs.plan.outputs.sonar == 'report' }}");
+  assert.equal(ci.jobs.sonar.steps.find((step: Doc) => String(step.uses).startsWith('SonarSource/sonarqube-quality-gate-action@')).if, "${{ !cancelled() && needs.plan.outputs.full == 'true' }}", 'only a full run judges the quality gate');
+  assert.match(ci.jobs.verdict.steps[0].run, /if \[\[ "\$CHECKS" == true && \( "\$FULL" == true \|\| "\$SONAR" == report \) \]\]; then expect sonar success; else expect sonar idle; fi/u);
+  assert.match(ci.jobs.lint.steps.find((step: Doc) => /app check --gate lint/u.test(String(step.run))).run, /npx --no-install starci app check --gate lint --side \$\{\{ matrix\.side \}\}/u, 'the lint job takes the profile itself');
+  // R251 takes the push of a profile branch only while the declaration gives it a profile.
+  const root = mkdtemp(t, 'starci-branch-ci-');
+  fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.starcistacks'));
+  fs.writeFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), text);
+  const triggers = (): Doc[] => deployWorkflowFindings({ repoRoot: root, files: ['.github/workflows/ci.yml'], repo: { kind: 'app' }, isRoot: true }).filter((finding: Doc) => finding.code === 'HFS_APP_WORKFLOW_TRIGGER');
+  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), declaration(DEV));
+  assert.deepEqual(triggers(), [], `dev has a profile`);
+  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), declaration(''));
+  assert.match(triggers()[0]?.message ?? '', /ci\.yml may also name main and the branches with a branch profile \(none declared\)/u);
 });
 
 test('CI: a push to a branch a pattern covers runs the reduced plan; the plan matches the pattern as a case glob after the named branches', () => {

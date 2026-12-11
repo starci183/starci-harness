@@ -215,7 +215,7 @@ test("context-platform-tables: the event-bus tables exist on every connection th
 
 // BE_SQL_TABLE_OWNER, tightened: a context reads and writes only its own context's tables ------------------------------------
 const SQL_FILE = (statements: readonly (readonly [string, string])[]) => `import { sql } from '../../../platform/database';\n${statements.map(([name, text]) => `export const ${name} = sql\`${text}\`;\n`).join("")}`
-// The one edition reads its tables from db/migrations (SQL authority); a capability owns the table named for it.
+// The app reads its tables from db/migrations (SQL authority); a capability owns the table named for it.
 const TABLES = { "db/migrations/order/20261105000000_tables.sql": ["identity", "order", "cart", "billing"].map((table) => `CREATE TABLE public.${table} (id uuid PRIMARY KEY);`).join("\n") + "\n" }
 test("sql-owner: a cross-context JOIN or read is refused, a same-context read passes", (t) => {
     const files = {

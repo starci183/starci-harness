@@ -254,7 +254,7 @@ describe("refresh: one refresh, ahead of expiry, and sign-out only when the prov
         assert.deepEqual(await world.client.user(), { id: "user-1", email: "a@example.test" })
     })
 
-    it("keeps the session across several refreshes, each presenting the refresh token the previous one rotated in", async () => {
+    it("keeps the session across several refreshes, each presenting the refresh token the previous one rotated", async () => {
         const world = await setup()
         await signedIn(world)
         await world.client.renew()

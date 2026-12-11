@@ -35,11 +35,11 @@ const sealedDotenv = (keys: string[]) => {
   return `${entries}\nsops_age__list_0__map_recipient=${RECIPIENT}\nsops_mac=${ENC}\n`;
 };
 
-const declaration = (edition: string) => ({
+const declaration = () => ({
   hfs: 3,
   kind: 'app',
-  project: `parity-${edition}`,
-  ...(edition === 'lite' ? {} : {}),
+  project: `parity-`,
+  ...({}),
   sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } },
 });
 
@@ -58,9 +58,9 @@ const shapeOf = (root: string, files: Record<string, string>) => envValueShapeFi
 const codes = <T extends { code: string }>(findings: T[], code: string) => findings.filter((finding) => finding.code === code);
 const ENV_CODES = new Set([ENV_REQUIRED_UNSET, ENV_SEALED_UNREAD, ENV_DUPLICATE, ENV_PUBLIC_SEALED, ENV_EXAMPLE_DRIFT, ENV_VALUE_SHAPE]);
 
-const envFindingsOf = (root: string, files: Record<string, string>, edition: string) => checkRepo({
+const envFindingsOf = (root: string, files: Record<string, string>) => checkRepo({
   repoRoot: root,
-  declaration: declaration(edition),
+  declaration: declaration(),
   manifest,
   files: Object.keys(files),
   tree: false,
@@ -104,62 +104,60 @@ const APP_MEMBERS = {
   '.starcistacks/dev/secrets/engine.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'WORKER_TURN_TIMEOUT_MS', 'STALE_API_TOKEN', 'LEGACY_SMTP_PASSWORD']),
 };
 
-for (const edition of ['lite'] as const) {
-  test(`every env code rejects its violating fixture through checkRepo (${edition})`, (t) => {
-    const files = {
-      ...BASE,
-      ...APP_MEMBERS,
-      '.starcistacks/dev/secrets/duplicate.enc': sealedDotenv(['ENGINE_SHARED_SECRET']),
-      '.starcistacks/dev/secrets/web.enc': sealedDotenv(['NEXT_PUBLIC_API_URL']),
-      '.starcistacks/dev/secrets/named.enc': sealedDotenv(['DEV_MAIL_TOKEN']),
-      'deploy/app.env.example': 'WORKER_MANAGE_AGENTS=1\nQUEUE_RELAY_INTERVAL=200ms\n',
-    };
-    const findings = envFindingsOf(tree(t, files), files, edition);
-    for (const code of ENV_CODES) {
-      assert.ok(findings.some((finding) => finding.code === code), `must report ${code}`);
-    }
-    assert.ok(findings.every((finding) => finding.level === 'error'));
-  });
+test(`every env code rejects its violating fixture through checkRepo`, (t) => {
+  const files = {
+    ...BASE,
+    ...APP_MEMBERS,
+    '.starcistacks/dev/secrets/duplicate.enc': sealedDotenv(['ENGINE_SHARED_SECRET']),
+    '.starcistacks/dev/secrets/web.enc': sealedDotenv(['NEXT_PUBLIC_API_URL']),
+    '.starcistacks/dev/secrets/named.enc': sealedDotenv(['DEV_MAIL_TOKEN']),
+    'deploy/app.env.example': 'WORKER_MANAGE_AGENTS=1\nQUEUE_RELAY_INTERVAL=200ms\n',
+  };
+  const findings = envFindingsOf(tree(t, files), files);
+  for (const code of ENV_CODES) {
+    assert.ok(findings.some((finding) => finding.code === code), `must report ${code}`);
+  }
+  assert.ok(findings.every((finding) => finding.level === 'error'));
+});
 
-  test(`every env code accepts its passing fixture through checkRepo (${edition})`, (t) => {
-    const files = {
-      ...BASE,
-      '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
-      '.starcistacks/dev/infra/compose/api.yaml': 'services:\n  api:\n    environment:\n      - API_PORT=3000\n      - CALENDAR_WEBHOOK_SECRET_FILE=/run/secrets/calendar\n',
-      'deploy/app.env.example': 'API_PORT=3000\nWORKER_MANAGE_AGENTS=false\nWORKER_TURN_TIMEOUT=30s\nCORE_DB_URL=<database-location>\n',
-    };
-    assert.deepEqual(envFindingsOf(tree(t, files), files, edition), []);
-  });
+test(`every env code accepts its passing fixture through checkRepo`, (t) => {
+  const files = {
+    ...BASE,
+    '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
+    '.starcistacks/dev/infra/compose/api.yaml': 'services:\n  api:\n    environment:\n      - API_PORT=3000\n      - CALENDAR_WEBHOOK_SECRET_FILE=/run/secrets/calendar\n',
+    'deploy/app.env.example': 'API_PORT=3000\nWORKER_MANAGE_AGENTS=false\nWORKER_TURN_TIMEOUT=30s\nCORE_DB_URL=<database-location>\n',
+  };
+  assert.deepEqual(envFindingsOf(tree(t, files), files), []);
+});
 
-  test(`required keys sealed in dev and production are valid (${edition})`, (t) => {
-    const member = sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']);
-    const files = {
-      ...BASE,
-      '.starcistacks/dev/secrets/app.enc': member,
-      '.starcistacks/production/secrets/app.enc': member,
-      '.starcistacks/dev/runtime/env/KEYS.md': '| `API_PORT` | port |\n',
-    };
-    assert.deepEqual(envFindingsOf(tree(t, files), files, edition), []);
-  });
+test(`required keys sealed in dev and production are valid`, (t) => {
+  const member = sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']);
+  const files = {
+    ...BASE,
+    '.starcistacks/dev/secrets/app.enc': member,
+    '.starcistacks/production/secrets/app.enc': member,
+    '.starcistacks/dev/runtime/env/KEYS.md': '| `API_PORT` | port |\n',
+  };
+  assert.deepEqual(envFindingsOf(tree(t, files), files), []);
+});
 
-  test(`each environment rejects a key sealed in two of its members (${edition})`, (t) => {
-    const member = sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']);
-    const files = {
-      ...BASE,
-      '.starcistacks/dev/secrets/app.enc': member,
-      '.starcistacks/dev/secrets/engine.enc': sealedDotenv(['ENGINE_SHARED_SECRET']),
-      '.starcistacks/production/secrets/app.enc': member,
-      '.starcistacks/production/secrets/engine.enc': sealedDotenv(['ENGINE_SHARED_SECRET']),
-      '.starcistacks/dev/runtime/env/KEYS.md': '| `API_PORT` | port |\n',
-    };
-    const findings = envFindingsOf(tree(t, files), files, edition);
-    assert.ok(findings.every((finding) => finding.code === ENV_DUPLICATE));
-    assert.deepEqual(findings.map((finding) => finding.path), [
-      '.starcistacks/dev/secrets/engine.enc',
-      '.starcistacks/production/secrets/engine.enc',
-    ]);
-  });
-}
+test(`each environment rejects a key sealed in two of its members`, (t) => {
+  const member = sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']);
+  const files = {
+    ...BASE,
+    '.starcistacks/dev/secrets/app.enc': member,
+    '.starcistacks/dev/secrets/engine.enc': sealedDotenv(['ENGINE_SHARED_SECRET']),
+    '.starcistacks/production/secrets/app.enc': member,
+    '.starcistacks/production/secrets/engine.enc': sealedDotenv(['ENGINE_SHARED_SECRET']),
+    '.starcistacks/dev/runtime/env/KEYS.md': '| `API_PORT` | port |\n',
+  };
+  const findings = envFindingsOf(tree(t, files), files);
+  assert.ok(findings.every((finding) => finding.code === ENV_DUPLICATE));
+  assert.deepEqual(findings.map((finding) => finding.path), [
+    '.starcistacks/dev/secrets/engine.enc',
+    '.starcistacks/production/secrets/engine.enc',
+  ]);
+});
 
 test('env parity flags required reads neither sealed nor declared and sealed keys nobody reads', (t) => {
   const files = { ...BASE, ...APP_MEMBERS };
@@ -178,7 +176,7 @@ test('env parity flags required reads neither sealed nor declared and sealed key
   assert.deepEqual(codes(findings, ENV_EXAMPLE_DRIFT), []);
 });
 
-test('env parity is clean in lite when every required read is sealed or declared', (t) => {
+test('env parity is clean when every required read is sealed or declared', (t) => {
   const files = {
     ...BASE,
     '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
@@ -186,29 +184,16 @@ test('env parity is clean in lite when every required read is sealed or declared
   };
   const root = tree(t, files);
   assert.deepEqual(parityOf(root, files), []);
-  const judged = checkRepo({ repoRoot: root, declaration: declaration('lite'), manifest, files: Object.keys(files), tree: false }).findings;
+  const judged = checkRepo({ repoRoot: root, declaration: declaration(), manifest, files: Object.keys(files), tree: false }).findings;
   assert.deepEqual(judged.filter((finding) => ENV_CODES.has(finding.code)), []);
 });
 
-test('env parity reports the same violations through checkRepo under both editions', (t) => {
+test('env parity reports the same violations through checkRepo', (t) => {
   const files = { ...BASE, ...APP_MEMBERS };
-  for (const edition of ['lite'] as const) {
-    const root = tree(t, files);
-    const findings = checkRepo({ repoRoot: root, declaration: declaration(edition), manifest, files: Object.keys(files), tree: false }).findings;
-    assert.ok(findings.some((finding) => finding.code === ENV_REQUIRED_UNSET), `judges ENV_REQUIRED_UNSET`);
-    assert.ok(findings.some((finding) => finding.code === ENV_SEALED_UNREAD), `judges ENV_SEALED_UNREAD`);
-  }
-});
-
-test('env parity is clean in full when the roster and the stack declare the required reads', (t) => {
-  const files = {
-    ...BASE,
-    '.starcistacks/dev/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
-    '.starcistacks/dev/infra/compose/api.yaml': 'services:\n  api:\n    environment:\n      API_PORT: "3000"\n',
-    '.starcistacks/dev/runtime/env/KEYS.md': '# Keys\n\n| Key | Meaning |\n| --- | --- |\n| `API_PORT` | port |\n| `CORE_DB_URL` | database (secret) |\n',
-  };
   const root = tree(t, files);
-  assert.deepEqual(parityOf(root, files), []);
+  const findings = checkRepo({ repoRoot: root, declaration: declaration(), manifest, files: Object.keys(files), tree: false }).findings;
+  assert.ok(findings.some((finding) => finding.code === ENV_REQUIRED_UNSET), `judges ENV_REQUIRED_UNSET`);
+  assert.ok(findings.some((finding) => finding.code === ENV_SEALED_UNREAD), `judges ENV_SEALED_UNREAD`);
 });
 
 test('a key sealed in two members is ENV_DUPLICATE', (t) => {
@@ -399,52 +384,50 @@ const transportFiles = (extra: Record<string, string>) => ({
   ...extra,
 });
 
-for (const edition of ['lite'] as const) {
-  test(`the SSH group keys in the sealed operator member and vps-ci are not ENV_DUPLICATE (${edition})`, (t) => {
-    const files = transportFiles({});
-    assert.deepEqual(codes(envFindingsOf(tree(t, files), files, edition), ENV_DUPLICATE), []);
-  });
+test(`the SSH group keys in the sealed operator member and vps-ci are not ENV_DUPLICATE`, (t) => {
+  const files = transportFiles({});
+  assert.deepEqual(codes(envFindingsOf(tree(t, files), files), ENV_DUPLICATE), []);
+});
 
-  test(`an app key in vps and vps-ci, or an SSH group key in a third member, stays ENV_DUPLICATE (${edition})`, (t) => {
-    const appKey = transportFiles({
-      '.starcistacks/production/secrets/vps.enc': sealedDotenv([...TRANSPORT, 'privateKey', 'knownHosts', 'ENGINE_SHARED_SECRET']),
-      '.starcistacks/production/secrets/vps-ci.enc': sealedDotenv([...TRANSPORT, 'VPS_SSH_KEY', 'VPS_KNOWN_HOSTS', 'ENGINE_SHARED_SECRET']),
-    });
-    const appDuplicates = codes(envFindingsOf(tree(t, appKey), appKey, edition), ENV_DUPLICATE);
-    assert.equal(appDuplicates.length, 1);
-    assert.match(String(appDuplicates[0]!.message), /ENGINE_SHARED_SECRET/u);
-    for (const third of ['app', 'zzz']) {
-      const files = transportFiles({ [`.starcistacks/production/secrets/${third}.enc`]: sealedDotenv(['VPS_HOST']) });
-      const duplicates = codes(envFindingsOf(tree(t, files), files, edition), ENV_DUPLICATE);
-      assert.ok(duplicates.length >= 1 && duplicates.every((finding) => /VPS_HOST/u.test(String(finding.message))), `${third}`);
-    }
+test(`an app key in vps and vps-ci, or an SSH group key in a third member, stays ENV_DUPLICATE`, (t) => {
+  const appKey = transportFiles({
+    '.starcistacks/production/secrets/vps.enc': sealedDotenv([...TRANSPORT, 'privateKey', 'knownHosts', 'ENGINE_SHARED_SECRET']),
+    '.starcistacks/production/secrets/vps-ci.enc': sealedDotenv([...TRANSPORT, 'VPS_SSH_KEY', 'VPS_KNOWN_HOSTS', 'ENGINE_SHARED_SECRET']),
   });
+  const appDuplicates = codes(envFindingsOf(tree(t, appKey), appKey), ENV_DUPLICATE);
+  assert.equal(appDuplicates.length, 1);
+  assert.match(String(appDuplicates[0]!.message), /ENGINE_SHARED_SECRET/u);
+  for (const third of ['app', 'zzz']) {
+    const files = transportFiles({ [`.starcistacks/production/secrets/${third}.enc`]: sealedDotenv(['VPS_HOST']) });
+    const duplicates = codes(envFindingsOf(tree(t, files), files), ENV_DUPLICATE);
+    assert.ok(duplicates.length >= 1 && duplicates.every((finding) => /VPS_HOST/u.test(String(finding.message))), `${third}`);
+  }
+});
 
-  test(`an SSH transport key (VPS_PORT) in a transport member is not ENV_SEALED_UNREAD, in a third member it is (${edition})`, (t) => {
-    const files = transportFiles({
-      '.starcistacks/production/secrets/vps.enc': sealedDotenv([...TRANSPORT, 'VPS_PORT', 'privateKey', 'knownHosts']),
-      '.starcistacks/production/secrets/vps-ci.enc': sealedDotenv([...TRANSPORT, 'VPS_PORT', 'VPS_SSH_KEY', 'VPS_KNOWN_HOSTS']),
-    });
-    assert.ok(codes(envFindingsOf(tree(t, files), files, edition), ENV_SEALED_UNREAD).every((finding) => !/VPS_PORT/u.test(String(finding.message))));
-    const third = transportFiles({ '.starcistacks/production/secrets/zzz.enc': sealedDotenv(['VPS_PORT']) });
-    assert.ok(codes(envFindingsOf(tree(t, third), third, edition), ENV_SEALED_UNREAD).some((finding) => /VPS_PORT/u.test(String(finding.message))));
+test(`an SSH transport key (VPS_PORT) in a transport member is not ENV_SEALED_UNREAD, in a third member it is`, (t) => {
+  const files = transportFiles({
+    '.starcistacks/production/secrets/vps.enc': sealedDotenv([...TRANSPORT, 'VPS_PORT', 'privateKey', 'knownHosts']),
+    '.starcistacks/production/secrets/vps-ci.enc': sealedDotenv([...TRANSPORT, 'VPS_PORT', 'VPS_SSH_KEY', 'VPS_KNOWN_HOSTS']),
   });
+  assert.ok(codes(envFindingsOf(tree(t, files), files), ENV_SEALED_UNREAD).every((finding) => !/VPS_PORT/u.test(String(finding.message))));
+  const third = transportFiles({ '.starcistacks/production/secrets/zzz.enc': sealedDotenv(['VPS_PORT']) });
+  assert.ok(codes(envFindingsOf(tree(t, third), third), ENV_SEALED_UNREAD).some((finding) => /VPS_PORT/u.test(String(finding.message))));
+});
 
-  test(`the CI transport keys (VPS_SSH_KEY, VPS_KNOWN_HOSTS, VPS_GATE) in vps-ci are read by stack connect, not ENV_SEALED_UNREAD; anywhere else they are (${edition})`, (t) => {
-    const files = transportFiles({ '.starcistacks/production/secrets/vps-ci.enc': sealedDotenv([...TRANSPORT, 'VPS_PORT', 'VPS_SSH_KEY', 'VPS_KNOWN_HOSTS', 'VPS_GATE']) });
-    assert.deepEqual(codes(envFindingsOf(tree(t, files), files, edition), ENV_SEALED_UNREAD).map((finding) => String(finding.message)).filter((message) => /VPS_SSH_KEY|VPS_KNOWN_HOSTS|VPS_GATE/u.test(message)), []);
-    const elsewhere = transportFiles({ '.starcistacks/production/secrets/zzz.enc': sealedDotenv(['VPS_SSH_KEY', 'VPS_GATE']) });
-    const unread = codes(envFindingsOf(tree(t, elsewhere), elsewhere, edition), ENV_SEALED_UNREAD).map((finding) => String(finding.message));
-    assert.ok(unread.some((message) => /zzz\.enc seals VPS_SSH_KEY/u.test(message)) && unread.some((message) => /zzz\.enc seals VPS_GATE/u.test(message)), unread.join(' | '));
-  });
+test(`the CI transport keys (VPS_SSH_KEY, VPS_KNOWN_HOSTS, VPS_GATE) in vps-ci are read by stack connect, not ENV_SEALED_UNREAD; anywhere else they are`, (t) => {
+  const files = transportFiles({ '.starcistacks/production/secrets/vps-ci.enc': sealedDotenv([...TRANSPORT, 'VPS_PORT', 'VPS_SSH_KEY', 'VPS_KNOWN_HOSTS', 'VPS_GATE']) });
+  assert.deepEqual(codes(envFindingsOf(tree(t, files), files), ENV_SEALED_UNREAD).map((finding) => String(finding.message)).filter((message) => /VPS_SSH_KEY|VPS_KNOWN_HOSTS|VPS_GATE/u.test(message)), []);
+  const elsewhere = transportFiles({ '.starcistacks/production/secrets/zzz.enc': sealedDotenv(['VPS_SSH_KEY', 'VPS_GATE']) });
+  const unread = codes(envFindingsOf(tree(t, elsewhere), elsewhere), ENV_SEALED_UNREAD).map((finding) => String(finding.message));
+  assert.ok(unread.some((message) => /zzz\.enc seals VPS_SSH_KEY/u.test(message)) && unread.some((message) => /zzz\.enc seals VPS_GATE/u.test(message)), unread.join(' | '));
+});
 
-  test(`the exemption belongs to the member deploy.remote.sealed names, in its own environment (${edition})`, (t) => {
-    const otherName = transportFiles({ '.starcistacks/application-stacks.yaml': STACKS_VPS.replace('sealed: vps', 'sealed: ops') });
-    assert.equal(codes(envFindingsOf(tree(t, otherName), otherName, edition), ENV_DUPLICATE).length, 2);
-    const otherEnvironment = transportFiles({ '.starcistacks/application-stacks.yaml': STACKS_VPS.replace('production', 'staging') });
-    assert.equal(codes(envFindingsOf(tree(t, otherEnvironment), otherEnvironment, edition), ENV_DUPLICATE).length, 2);
-  });
-}
+test(`the exemption belongs to the member deploy.remote.sealed names, in its own environment`, (t) => {
+  const otherName = transportFiles({ '.starcistacks/application-stacks.yaml': STACKS_VPS.replace('sealed: vps', 'sealed: ops') });
+  assert.equal(codes(envFindingsOf(tree(t, otherName), otherName), ENV_DUPLICATE).length, 2);
+  const otherEnvironment = transportFiles({ '.starcistacks/application-stacks.yaml': STACKS_VPS.replace('production', 'staging') });
+  assert.equal(codes(envFindingsOf(tree(t, otherEnvironment), otherEnvironment), ENV_DUPLICATE).length, 2);
+});
 
 test('a seeds-<name> member that seed data references is read: an environment level reads its own, the shared level every environment\'s', (t) => {
   const member = (keys: string[]) => `${keys.map((key) => `${key}: ENC[AES256_GCM,data:eA==,iv:aXY=,tag:dGc=,type:str]`).join('\n')}\nsops:\n  age:\n    - recipient: age1fake\n`;
@@ -464,26 +447,22 @@ test('a seeds-<name> member that seed data references is read: an environment le
   assert.deepEqual(codes(findings, ENV_SEALED_UNREAD).map((finding) => finding.path), ['.starcistacks/dev/secrets/seeds-test-owner.enc.yaml'], 'production\'s account member is read there only');
 });
 
-for (const edition of ['lite'] as const) {
-  test(`a sealed key the dev stack's own database declaration reads is consumed; the same key listed only in custody is still ENV_SEALED_UNREAD (${edition})`, (t) => {
-    const member = '.starcistacks/dev/secrets/db.enc';
-    const stacks = (local: string): string => `schema: starci/application-stacks@1\nenvironments:\n  dev:\n    local:\n${local}`;
-    const database = '      database:\n        password: { member: db, key: DB_OWNER_PASSWORD }\n        adminPassword: { member: db, key: DB_ADMIN_PASSWORD }\n';
-    const sealedUnread = (files: Record<string, string>): string[] => {
-      const root = tree(t, files);
-      const messages = edition === 'lite'
-        ? codes(parityOf(root, files), ENV_SEALED_UNREAD).map((finding) => finding.message)
-        : codes(envFindingsOf(root, { ...files, 'hfs.json': JSON.stringify(declaration(edition)) }, edition), ENV_SEALED_UNREAD).map((finding) => String(finding.message));
-      return messages.map((message) => message.match(/seals (\w+)/)![1]!).sort(byCodeUnit);
-    };
-    const sealed = { [member]: sealedDotenv(['DB_OWNER_PASSWORD', 'DB_ADMIN_PASSWORD', 'DB_NOBODY_READS']) };
-    assert.deepEqual(sealedUnread({ ...sealed, '.starcistacks/application-stacks.yaml': stacks(database) }), ['DB_NOBODY_READS'], 'stack up reads the two database passwords; a third key of the member is still unread');
-    assert.deepEqual(sealedUnread({ ...sealed, '.starcistacks/application-stacks.yaml': stacks('      custody:\n        - { member: db, key: DB_OWNER_PASSWORD }\n        - { member: db, key: DB_ADMIN_PASSWORD }\n') }),
-      ['DB_ADMIN_PASSWORD', 'DB_NOBODY_READS', 'DB_OWNER_PASSWORD'], 'custody says how a key is held, never who reads it');
-    assert.deepEqual(sealedUnread({ ...sealed, '.starcistacks/application-stacks.yaml': stacks(database.replaceAll('member: db', 'member: other')) }),
-      ['DB_ADMIN_PASSWORD', 'DB_NOBODY_READS', 'DB_OWNER_PASSWORD'], 'the declaration names another member: this member\'s keys are unread');
-    assert.deepEqual(sealedUnread({ ...sealed, '.starcistacks/application-stacks.yaml': stacks(database).replace('  dev:', '  staging:') }),
-      ['DB_ADMIN_PASSWORD', 'DB_NOBODY_READS', 'DB_OWNER_PASSWORD'], 'another environment\'s declaration reads another environment\'s member');
-  });
-}
+test(`a sealed key the dev stack's own database declaration reads is consumed; the same key listed only in custody is still ENV_SEALED_UNREAD`, (t) => {
+  const member = '.starcistacks/dev/secrets/db.enc';
+  const stacks = (local: string): string => `schema: starci/application-stacks@1\nenvironments:\n  dev:\n    local:\n${local}`;
+  const database = '      database:\n        password: { member: db, key: DB_OWNER_PASSWORD }\n        adminPassword: { member: db, key: DB_ADMIN_PASSWORD }\n';
+  const sealedUnread = (files: Record<string, string>): string[] => {
+    const root = tree(t, files);
+    const messages = codes(parityOf(root, files), ENV_SEALED_UNREAD).map((finding) => finding.message);
+    return messages.map((message) => message.match(/seals (\w+)/)![1]!).sort(byCodeUnit);
+  };
+  const sealed = { [member]: sealedDotenv(['DB_OWNER_PASSWORD', 'DB_ADMIN_PASSWORD', 'DB_NOBODY_READS']) };
+  assert.deepEqual(sealedUnread({ ...sealed, '.starcistacks/application-stacks.yaml': stacks(database) }), ['DB_NOBODY_READS'], 'stack up reads the two database passwords; a third key of the member is still unread');
+  assert.deepEqual(sealedUnread({ ...sealed, '.starcistacks/application-stacks.yaml': stacks('      custody:\n        - { member: db, key: DB_OWNER_PASSWORD }\n        - { member: db, key: DB_ADMIN_PASSWORD }\n') }),
+    ['DB_ADMIN_PASSWORD', 'DB_NOBODY_READS', 'DB_OWNER_PASSWORD'], 'custody says how a key is held, never who reads it');
+  assert.deepEqual(sealedUnread({ ...sealed, '.starcistacks/application-stacks.yaml': stacks(database.replaceAll('member: db', 'member: other')) }),
+    ['DB_ADMIN_PASSWORD', 'DB_NOBODY_READS', 'DB_OWNER_PASSWORD'], 'the declaration names another member: this member\'s keys are unread');
+  assert.deepEqual(sealedUnread({ ...sealed, '.starcistacks/application-stacks.yaml': stacks(database).replace('  dev:', '  staging:') }),
+    ['DB_ADMIN_PASSWORD', 'DB_NOBODY_READS', 'DB_OWNER_PASSWORD'], 'another environment\'s declaration reads another environment\'s member');
+});
 

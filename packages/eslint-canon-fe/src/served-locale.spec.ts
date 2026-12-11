@@ -16,7 +16,7 @@
 // proves: FE_TRANSPORT_OWNER
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, fixtureHfs, LITE_FE_DECLARATION, slotTester } from "../fixtures/typed/tester.ts"
+import { at, fixtureHfs, WEB_FE_DECLARATION, slotTester } from "../fixtures/typed/tester.ts"
 import { LOCALE_HEADER, rules } from "./served-locale.ts"
 import type { Rule, Rules } from "./lib/rule.ts"
 
@@ -189,125 +189,123 @@ export default headers`,
   ],
 })
 
-for (const edition of ['lite'] as const) {
-  const hfs = edition === "lite" ? fixtureHfs(LITE_FE_DECLARATION, { lite: true }) : fixtureHfs()
-  const inEdition = <T extends object>(fixture: T) => ({ ...fixture, settings: { starci: { hfs } } })
-  tester.run(`locale-header-belongs-to-the-link (${edition})`, named(rules, "locale-header-belongs-to-the-link"), {
-    valid: [
-      {
-        filename: LOCALE_LINK,
-        code: `const headers = { "Accept-Language": locale }`,
-      },
-      {
-        filename: LOCALE_LINK,
-        code: `const headers = { ["accept-language"]: locale }`,
-      },
-      {
-        filename: LOCALE_LINK,
-        code: `const headers = new Headers([["ACCEPT-LANGUAGE", locale]])`,
-      },
-      {
-        filename: HOOK,
-        code: `const headers = new Headers([["authorization", token]])`,
-      },
-      {
-        filename: HOOK,
-        code: `const entries = new Map([["x-trace", locale], ["Accept-Language", locale]])`,
-      },
-      {
-        filename: HOOK,
-        code: `class Headers { constructor(entries) {} }
+const hfs = fixtureHfs(WEB_FE_DECLARATION)
+const inEdition = <T extends object>(fixture: T) => ({ ...fixture, settings: { starci: { hfs } } })
+tester.run(`locale-header-belongs-to-the-link`, named(rules, "locale-header-belongs-to-the-link"), {
+  valid: [
+    {
+      filename: LOCALE_LINK,
+      code: `const headers = { "Accept-Language": locale }`,
+    },
+    {
+      filename: LOCALE_LINK,
+      code: `const headers = { ["accept-language"]: locale }`,
+    },
+    {
+      filename: LOCALE_LINK,
+      code: `const headers = new Headers([["ACCEPT-LANGUAGE", locale]])`,
+    },
+    {
+      filename: HOOK,
+      code: `const headers = new Headers([["authorization", token]])`,
+    },
+    {
+      filename: HOOK,
+      code: `const entries = new Map([["x-trace", locale], ["Accept-Language", locale]])`,
+    },
+    {
+      filename: HOOK,
+      code: `class Headers { constructor(entries) {} }
 const headers = new Headers([["x-trace", locale], ["Accept-Language", locale]])`,
-      },
-      {
-        filename: HOOK,
-        code: `const globalThis = { Headers: class { constructor(entries) {} } }
+    },
+    {
+      filename: HOOK,
+      code: `const globalThis = { Headers: class { constructor(entries) {} } }
 const headers = new globalThis.Headers([["x-trace", locale]])`,
-      },
-      {
-        filename: HOOK,
-        code: `const headers = { authorization: token }`,
-      },
-      {
-        filename: LOCALE_LINK,
-        code: `const headers = new Headers()
+    },
+    {
+      filename: HOOK,
+      code: `const headers = { authorization: token }`,
+    },
+    {
+      filename: LOCALE_LINK,
+      code: `const headers = new Headers()
 headers["Accept-Language"] = locale
 headers.set("Accept-Language", locale)
 headers.append(\`accept-language\`, locale)`,
-      },
-      {
-        // Reading either header is not writing it.
-        filename: HOOK,
-        code: `const headers = new Headers()
+    },
+    {
+      // Reading either header is not writing it.
+      filename: HOOK,
+      code: `const headers = new Headers()
 const locale = headers["Accept-Language"]
 const traceId = headers.get("x-trace")`,
-      },
-      {
-        // A map's setters are not header writers, even if their keys name headers.
-        filename: HOOK,
-        code: `const entries = new Map()
+    },
+    {
+      // A map's setters are not header writers, even if their keys name headers.
+      filename: HOOK,
+      code: `const entries = new Map()
 entries.set("x-trace", locale)
 const list = { append: (key, value) => value }
 list.append("Accept-Language", locale)`,
-      },
-      {
-        // A local constructor named Headers is not the browser's Headers.
-        filename: HOOK,
-        code: `class Headers { set(key, value) { return value } }
+    },
+    {
+      // A local constructor named Headers is not the browser's Headers.
+      filename: HOOK,
+      code: `class Headers { set(key, value) { return value } }
 const headers = new Headers()
 headers.set("Accept-Language", locale)`,
-      },
-      {
-        filename: HOOK,
-        code: `const request = { headers: new Map() }
+    },
+    {
+      filename: HOOK,
+      code: `const request = { headers: new Map() }
 request.headers.set("x-trace", locale)`,
-      },
-      {
-        // The initializer cannot establish a receiver after its binding has been reassigned.
-        filename: HOOK,
-        code: `let headers: any = new Headers()
+    },
+    {
+      // The initializer cannot establish a receiver after its binding has been reassigned.
+      filename: HOOK,
+      code: `let headers: any = new Headers()
 headers = new Map()
 headers.set("x-trace", locale)
 headers.append("Accept-Language", locale)`,
-      },
-    ].map(inEdition),
-    invalid: [
-      {
-        filename: HOOK,
-        code: `const headers = new window.Headers([[\`accept-language\`, locale]])`,
-        errors: [{ messageId: "elsewhere" }],
-      },
-      {
-        filename: HOOK,
-        code: `const headers = new Headers([["Accept-Language", locale]])`,
-        errors: [{ messageId: "elsewhere" }],
-      },
-      {
-        filename: HOOK,
-        code: `const headers = { ["accept-language"]: locale }`,
-        errors: [{ messageId: "elsewhere" }],
-      },
-      {
-        filename: HOOK,
-        code: `headers["Accept-Language"] = locale`,
-        errors: [{ messageId: "elsewhere" }],
-      },
-      {
-        filename: HOOK,
-        code: `new Headers().append(\`Accept-Language\`, locale)`,
-        errors: [{ messageId: "elsewhere" }],
-      },
-      {
-        filename: HOOK,
-        code: `function attach(headers: Headers) { headers.set("Accept-Language", locale) }`,
-        errors: [{ messageId: "elsewhere" }],
-      },
-      {
-        filename: HOOK,
-        code: `const request = new Request(url)
+    },
+  ].map(inEdition),
+  invalid: [
+    {
+      filename: HOOK,
+      code: `const headers = new window.Headers([[\`accept-language\`, locale]])`,
+      errors: [{ messageId: "elsewhere" }],
+    },
+    {
+      filename: HOOK,
+      code: `const headers = new Headers([["Accept-Language", locale]])`,
+      errors: [{ messageId: "elsewhere" }],
+    },
+    {
+      filename: HOOK,
+      code: `const headers = { ["accept-language"]: locale }`,
+      errors: [{ messageId: "elsewhere" }],
+    },
+    {
+      filename: HOOK,
+      code: `headers["Accept-Language"] = locale`,
+      errors: [{ messageId: "elsewhere" }],
+    },
+    {
+      filename: HOOK,
+      code: `new Headers().append(\`Accept-Language\`, locale)`,
+      errors: [{ messageId: "elsewhere" }],
+    },
+    {
+      filename: HOOK,
+      code: `function attach(headers: Headers) { headers.set("Accept-Language", locale) }`,
+      errors: [{ messageId: "elsewhere" }],
+    },
+    {
+      filename: HOOK,
+      code: `const request = new Request(url)
 request.headers.set("Accept-Language", locale)`,
-        errors: [{ messageId: "elsewhere" }],
-      },
-    ].map(inEdition),
-  })
-}
+      errors: [{ messageId: "elsewhere" }],
+    },
+  ].map(inEdition),
+})
