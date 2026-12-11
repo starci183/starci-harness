@@ -30,7 +30,7 @@ export const hostImages = (opsDir: string = locateOps(), catalog: Catalog = load
             socat: { image: "alpine/socat", pin: "socat" },
             zot: { image: "ghcr.io/project-zot/zot-linux-amd64", pin: "zot" },
             runner: { image: "ghcr.io/actions/actions-runner", pin: "actions-runner" },
-            buildkit: { image: "moby/buildkit", pin: "buildkit" },
+            buildkit: { image: "moby/buildkit", pin: "host-buildkit" },
             htpasswd: { image: "httpd", pin: "httpd" },
             alloy: { image: "grafana/alloy", pin: "alloy" },
             nodeExporter: { image: "prom/node-exporter", pin: "node-exporter" },

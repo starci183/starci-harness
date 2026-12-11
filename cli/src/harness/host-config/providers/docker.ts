@@ -295,12 +295,21 @@ export const registryAddon: AddonProvider = {
 
 const runnerSlug = (repo: string): string => repo.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-").replaceAll(/^-|-$/g, "")
 
+/**
+ * The `docker run` of the BuildKit container. The image is the plain (rootful-in-container) moby/buildkit, run `--privileged`: the build daemon is itself a
+ * rootless docker, so that is root of a user namespace, never root of the host, and it is the isolation boundary. The rootless image cannot start here: its
+ * rootlesskit asks newuidmap for a nested user namespace the rootless daemon does not allow ("write to uid_map failed: Operation not permitted"), and without
+ * it a build step cannot mount (BuildKit's rootless-in-Docker notes). `$caps` is set by the step (empty where the daemon holds no per-container limits).
+ */
+export const buildkitRun = (addon: Addon, context: ProviderContext): string =>
+    `docker run -d --name ${q(`${addon.name}-buildkit`)} --restart unless-stopped $caps --privileged -v ${q(`${addon.name}-buildkit-run`)}:/run/buildkit -v ${q(`${addon.name}-buildkit-cache`)}:/var/lib/buildkit ${q(context.images.buildkit)} --addr unix:///run/buildkit/buildkitd.sock --oci-worker-gc --oci-worker-gc-keepstorage ${String(mebibytes(addon.cache ?? "50Gi"))} >/dev/null`
+
 /** The containers of a runner addon on its daemon: one BuildKit and `count` runners per repository, each with its caps. */
-export const runnerContainers = (addon: Addon, context: ProviderContext): { readonly name: string; readonly image: string; readonly cpus: number; readonly memoryMib: number; readonly repo?: string }[] => {
+export const runnerContainers = (addon: Addon, context: ProviderContext): { readonly name: string; readonly image: string; readonly cpus: number; readonly memoryMib: number; readonly repo?: string; readonly render?: string }[] => {
     const limits: Limits = addon.limits ?? { cpus: 4, memory: "8g" }
     const per: Limits = addon.runnerLimits ?? { cpus: 2, memory: "4g" }
     const runners = (addon.repos ?? []).flatMap((repo) => Array.from({ length: addon.count ?? 1 }, (_, index) => ({ name: `${addon.name}-runner-${runnerSlug(repo)}-${String(index + 1)}`, image: context.images.runner, cpus: per.cpus, memoryMib: mebibytes(per.memory), repo })))
-    return [{ name: `${addon.name}-buildkit`, image: context.images.buildkit, cpus: limits.cpus, memoryMib: mebibytes(limits.memory) }, ...runners]
+    return [{ name: `${addon.name}-buildkit`, image: context.images.buildkit, cpus: limits.cpus, memoryMib: mebibytes(limits.memory), render: sha12(buildkitRun(addon, context)) }, ...runners]
 }
 
 const runnerSteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
@@ -308,7 +317,6 @@ const runnerSteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
     const socket = platform?.kind === "docker" ? (platform.socket ?? "/var/run/docker.sock") : "/var/run/docker.sock"
     const [buildkit, ...runners] = runnerContainers(addon, context)
     const registry = context.config.addons.find((entry) => entry.name === addon.pushTo)
-    const keep = String(mebibytes(addon.cache ?? "50Gi"))
     const env = `export DOCKER_HOST=unix://${socket}`
     // Whether the daemon can hold a per-container limit is read when the step runs: rootless docker on cgroup v1 (or without cgroup v2
     // delegation) refuses --cpus/--memory ("NanoCPUs can not be set"), and its systemd unit already caps the whole daemon.
@@ -321,9 +329,11 @@ const runnerSteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
     ].join("\n")
     // A container is recreated only when its image or caps differ from the render; otherwise it is started when stopped and left alone.
     // Where the daemon holds no per-container limits, only the image is compared and no limit flag is passed ($caps stays empty).
-    const ensure = (name: string, image: string, cpus: number, memoryMib: number, run: string): string =>
+    const ensure = (name: string, image: string, cpus: number, memoryMib: number, run: string, render?: string): string =>
         [
             `if [ "$limited" = 1 ]; then caps="--cpus ${String(cpus)} --memory ${String(memoryMib)}m"; want=${q(`${image} ${String(cpus * 1e9)} ${String(memoryMib * 1048576)}`)}; fmt='{{.Config.Image}} {{.HostConfig.NanoCpus}} {{.HostConfig.Memory}}'; else caps=""; want=${q(image)}; fmt='{{.Config.Image}}'; fi`,
+            // A container whose run flags are part of its identity (BuildKit) carries a label of them: a changed render replaces it.
+            ...(render === undefined ? [] : [`want="$want "${q(render)}; fmt="$fmt "'{{index .Config.Labels "starci.host-config.render"}}'`]),
             `have=$(docker inspect ${q(name)} --format "$fmt" 2>/dev/null || true)`,
             `if [ "$have" != "$want" ]; then docker rm -f ${q(name)} >/dev/null 2>&1 || true; ${run}; echo "${name} changed"; else docker start ${q(name)} >/dev/null; echo "${name} unchanged"; fi`,
         ].join("\n")
@@ -345,7 +355,8 @@ const runnerSteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
                     buildkit.image,
                     buildkit.cpus,
                     buildkit.memoryMib,
-                    `docker run -d --name ${q(buildkit.name)} --restart unless-stopped $caps --security-opt seccomp=unconfined --security-opt apparmor=unconfined -v ${q(`${addon.name}-buildkit-run`)}:/run/user/1000/buildkit -v ${q(`${addon.name}-buildkit-cache`)}:/home/user/.local/share/buildkit ${q(buildkit.image)} --addr unix:///run/user/1000/buildkit/buildkitd.sock --oci-worker-no-process-sandbox --oci-worker-gc --oci-worker-gc-keepstorage ${keep} >/dev/null`,
+                    buildkitRun(addon, context).replace("docker run -d ", `docker run -d --label starci.host-config.render=${buildkit.render ?? ""} `),
+                    buildkit.render,
                 ),
             ].join("\n"),
         })
@@ -400,9 +411,9 @@ export const runnerAddon: AddonProvider = {
             if (have === undefined) {
                 changed = true
                 detail.push(`${entry.name}: add (${String(entry.cpus)} CPUs, ${String(entry.memoryMib)} MiB)`)
-            } else if (have.image !== entry.image || (perContainer && (Math.abs(have.cpus - entry.cpus) > 0.001 || Math.abs(have.memory - entry.memoryMib) > 1)) || have.state !== "running") {
+            } else if (have.image !== entry.image || (entry.render !== undefined && have.render !== entry.render) || (perContainer && (Math.abs(have.cpus - entry.cpus) > 0.001 || Math.abs(have.memory - entry.memoryMib) > 1)) || have.state !== "running") {
                 changed = true
-                detail.push(`${entry.name}: ${have.state}, ${have.image === entry.image ? "" : "image differs, "}${perContainer ? `caps ${String(have.cpus)}/${String(Math.round(have.memory))} MiB -> ${String(entry.cpus)}/${String(entry.memoryMib)} MiB` : "no per-container caps on this daemon"}`)
+                detail.push(`${entry.name}: ${have.state}, ${have.image === entry.image ? "" : "image differs, "}${entry.render !== undefined && have.render !== entry.render ? "run flags differ, " : ""}${perContainer ? `caps ${String(have.cpus)}/${String(Math.round(have.memory))} MiB -> ${String(entry.cpus)}/${String(entry.memoryMib)} MiB` : "no per-container caps on this daemon"}`)
             } else detail.push(`${entry.name}: running`)
         }
         const total = want.reduce((sum, entry) => ({ cpus: sum.cpus + entry.cpus, memoryMib: sum.memoryMib + entry.memoryMib }), { cpus: 0, memoryMib: 0 })
