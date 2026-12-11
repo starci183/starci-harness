@@ -6,13 +6,13 @@ import { systemClock } from "./primitives.ts"
 
 /** One outbound request of the provider protocol. */
 export interface OidcHttpRequest {
-    readonly method: "GET" | "POST" | "PUT"
+    readonly method: "GET" | "POST" | "PUT" | "DELETE"
     readonly url: string
     /** The deadline of this request, in milliseconds. */
     readonly timeoutMs: number
     /** A form-encoded body (`application/x-www-form-urlencoded`) for a POST. */
     readonly form?: Readonly<Record<string, string>>
-    /** A JSON body (`application/json`) for a POST or a PUT; use either `body` or `form`, not both. The provider's admin API takes JSON. */
+    /** A JSON body (`application/json`) for a POST, a PUT or a DELETE; use either `body` or `form`, not both. The provider's admin API takes JSON. */
     readonly body?: unknown
     /** Extra request headers (`authorization` of the admin API). */
     readonly headers?: Readonly<Record<string, string>>
@@ -57,18 +57,39 @@ export interface OidcJwksOptions {
     readonly maxKeys?: number | undefined
 }
 
-/** The registered client of the authorization code flow. Absent for an API that only verifies bearer tokens. */
+/**
+ * The registered client: the confidential client of the password grant and the refresh and revocation calls, and the client of the authorization
+ * code flow. Absent for an API that only verifies bearer tokens.
+ */
 export interface OidcClientRegistration {
     /** The client id; the audience of the ID token. */
     readonly clientId: string
     /** The client secret of a confidential client, revealed only for the token request. Absent for a public client. */
     readonly clientSecret?: SecretInput | undefined
-    /** The exact registered redirect address. */
-    readonly callbackUri: string
-    /** The exact registered address the provider returns to after logout. */
-    readonly postLogoutUri: string
+    /**
+     * The exact registered redirect address of the authorization code flow. A client that uses only the password grant, a refresh or a revocation
+     * leaves it out; the code flow (`authorization`, `exchange`) then throws a `ConfigurationInvalid` error naming `client.callbackUri`.
+     */
+    readonly callbackUri?: string | undefined
+    /**
+     * The exact registered address the provider returns to after logout. A client that does not build a logout address leaves it out; `logout`
+     * then throws a `ConfigurationInvalid` error naming `client.postLogoutUri`.
+     */
+    readonly postLogoutUri?: string | undefined
     /** The requested scope (`openid`). */
     readonly scope?: string | undefined
+}
+
+/**
+ * The service account of the admin API: a confidential client of its own, kept apart from the sign-in client, whose service account holds the
+ * realm-management roles the calls need (`view-users`, `manage-users`, `query-users`, and `view-realm` for the role calls). It is spoken to with
+ * the client credentials grant only.
+ */
+export interface OidcAdminRegistration {
+    /** The client id of the service-account client. */
+    readonly clientId: string
+    /** Its secret, revealed only for the token request. */
+    readonly clientSecret: SecretInput
 }
 
 /** Everything the package needs, typed and parsed by the app (the package reads no environment). */
@@ -81,8 +102,13 @@ export interface OidcOptions {
     readonly algorithms?: readonly OidcAlgorithm[] | undefined
     /** When set, an access token's `azp` claim must equal it. */
     readonly authorizedParty?: string | undefined
-    /** The authorization code flow client; needed to build an authorization address, exchange a code or build a logout address. */
+    /** The registered client; needed for the password grant, a refresh, a revocation, and (with its addresses) the authorization code flow. */
     readonly client?: OidcClientRegistration | undefined
+    /**
+     * The service account of the admin API (`OidcAdminClient`). When absent the admin API speaks as `client`'s own service account, which then needs
+     * the realm-management roles; give a separate confidential client here so the sign-in client holds none.
+     */
+    readonly admin?: OidcAdminRegistration | undefined
     /** Which roles become the principal's roles (the realm roles). */
     readonly roles?: OidcRoleMapping | undefined
     /** The deadline of every provider request, in milliseconds (10000). */
@@ -93,8 +119,17 @@ export interface OidcOptions {
     readonly discoveryTtlMs?: number | undefined
     /** The JWKS cache. */
     readonly jwks?: OidcJwksOptions | undefined
-    /** Admit `http:` addresses. Only for a provider on a developer machine or a test double; never in a deployment. */
+    /**
+     * Admit `http:` addresses, for a provider that is never reached over the Internet: one on a developer machine (`localhost`, `127.0.0.0/8`, `[::1]`,
+     * `*.localhost`), a test double, or a cluster-internal service (`<service>.<namespace>.svc`, `*.svc.cluster.local`). Every other host is still
+     * refused, whatever this says: a provider on another name is admitted only through `insecureHttpHosts`. Never for a provider on the Internet.
+     */
     readonly allowInsecureHttp?: boolean | undefined
+    /**
+     * Host names (no scheme, no port; `keycloak`, `keycloak.auth`) that `allowInsecureHttp` admits besides the loopback and cluster names, the explicit
+     * opt-in for a short in-cluster name or a compose service name. Only with `allowInsecureHttp: true`; each entry must be a bare host name.
+     */
+    readonly insecureHttpHosts?: readonly string[] | undefined
     /** The outbound HTTP port (the platform `fetch` when absent). */
     readonly http?: OidcHttp | undefined
     /** The clock (system time when absent). */
@@ -108,6 +143,7 @@ export interface ResolvedOidcOptions {
     readonly algorithms: readonly OidcAlgorithm[]
     readonly authorizedParty: string | undefined
     readonly client: OidcClientRegistration | undefined
+    readonly admin: OidcAdminRegistration | undefined
     readonly realmRoles: boolean
     readonly roleClients: readonly string[]
     readonly roleClaims: readonly string[]
@@ -119,6 +155,7 @@ export interface ResolvedOidcOptions {
     readonly jwksStaleMs: number
     readonly jwksMaxKeys: number
     readonly allowInsecureHttp: boolean
+    readonly insecureHttpHosts: readonly string[]
     readonly http: OidcHttp
     readonly clock: OidcClock
 }
@@ -128,11 +165,35 @@ const HOUR_MS = 3_600_000
 
 const invalid = (key: string): OidcError => new OidcError(OIDC_ERROR_CODES.ConfigurationInvalid, { params: { key } })
 
-/** True when the address is an absolute, credential-free URL on the scheme the registration admits (https; http only when allowed). */
-export const isAdmissibleUrl = (value: string, insecure: boolean): boolean => {
+const LOOPBACK_V4 = /^127(?:\.\d{1,3}){3}$/u
+const HOST_NAME = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/u
+
+/** The host of a URL as a comparable name: lower case, without a trailing dot. */
+const hostOf = (url: URL): string => url.hostname.toLowerCase().replace(/\.$/u, "")
+
+/** True for a name that can only be this machine: `localhost`, a `127.x.x.x` address, `[::1]`, `*.localhost`. */
+const isLoopbackHost = (host: string): boolean => host === "localhost" || host.endsWith(".localhost") || host === "[::1]" || LOOPBACK_V4.test(host)
+
+/** True for a cluster-internal service name: `<service>.<namespace>.svc` or anything under `.svc.cluster.local`. */
+const isClusterHost = (host: string): boolean => host.endsWith(".svc") || host.endsWith(".svc.cluster.local")
+
+/**
+ * True when `http:` may be used to reach this host once the registration allows insecure http: a loopback name, a cluster-internal service
+ * name, or a name the registration lists in `insecureHttpHosts`. The guard that keeps `allowInsecureHttp` from reaching the Internet.
+ */
+export const isInsecureHostAdmitted = (host: string, extra: readonly string[] = []): boolean => {
+    const name = host.toLowerCase().replace(/\.$/u, "")
+    return isLoopbackHost(name) || isClusterHost(name) || extra.includes(name)
+}
+
+/**
+ * True when the address is an absolute, credential-free URL on the scheme the registration admits: https, or http only when `insecure` is set
+ * and the host is one `isInsecureHostAdmitted` admits (a developer machine, a cluster-internal service, or a listed name).
+ */
+export const isAdmissibleUrl = (value: string, insecure: boolean, insecureHosts: readonly string[] = []): boolean => {
     if (!URL.canParse(value)) return false
     const url = new URL(value)
-    const scheme = url.protocol === "https:" || (insecure && url.protocol === "http:")
+    const scheme = url.protocol === "https:" || (insecure && url.protocol === "http:" && isInsecureHostAdmitted(hostOf(url), insecureHosts))
     return scheme && url.username === "" && url.password === "" && url.hash === ""
 }
 
@@ -161,12 +222,25 @@ const algorithmsOf = (algorithms: readonly OidcAlgorithm[] | undefined): readonl
     return list
 }
 
-const checkClient = (client: OidcClientRegistration, insecure: boolean): void => {
+const checkClient = (client: OidcClientRegistration, insecure: boolean, hosts: readonly string[]): void => {
     if (client.clientId === "") throw invalid("client.clientId")
     for (const key of ["callbackUri", "postLogoutUri"] as const) {
         const value = client[key]
-        if (!isAdmissibleUrl(value, insecure) || new URL(value).search !== "") throw invalid(`client.${key}`)
+        if (value === undefined) continue
+        if (!isAdmissibleUrl(value, insecure, hosts) || new URL(value).search !== "") throw invalid(`client.${key}`)
     }
+}
+
+const checkAdmin = (admin: OidcAdminRegistration): void => {
+    if (admin.clientId === "") throw invalid("admin.clientId")
+}
+
+/** The listed opt-in hosts, each a bare lower-case host name; a list without `allowInsecureHttp` is a mistake, not a silent no-op. */
+const insecureHostsOf = (hosts: readonly string[] | undefined, insecure: boolean): readonly string[] => {
+    if (hosts === undefined || hosts.length === 0) return []
+    const names = hosts.map((host) => host.toLowerCase())
+    if (!insecure || names.some((host) => !HOST_NAME.test(host))) throw invalid("insecureHttpHosts")
+    return names
 }
 
 /** The platform `fetch` as the outbound port: JSON answers are parsed, the request's deadline aborts it. */
@@ -194,8 +268,10 @@ export const fetchHttp: OidcHttp = {
 /** Validates the registration and applies the defaults. A key that does not meet the contract throws a `ConfigurationInvalid` error naming it. */
 export const resolveOptions = (options: OidcOptions): ResolvedOidcOptions => {
     const insecure = options.allowInsecureHttp ?? false
-    if (!isAdmissibleUrl(options.issuer, insecure) || new URL(options.issuer).search !== "") throw invalid("issuer")
-    if (options.client !== undefined) checkClient(options.client, insecure)
+    const hosts = insecureHostsOf(options.insecureHttpHosts, insecure)
+    if (!isAdmissibleUrl(options.issuer, insecure, hosts) || new URL(options.issuer).search !== "") throw invalid("issuer")
+    if (options.client !== undefined) checkClient(options.client, insecure, hosts)
+    if (options.admin !== undefined) checkAdmin(options.admin)
     const jwks = options.jwks
     return {
         issuer: options.issuer,
@@ -203,6 +279,7 @@ export const resolveOptions = (options: OidcOptions): ResolvedOidcOptions => {
         algorithms: algorithmsOf(options.algorithms),
         authorizedParty: options.authorizedParty,
         client: options.client,
+        admin: options.admin,
         realmRoles: options.roles?.realm ?? true,
         roleClients: options.roles?.clients ?? [],
         roleClaims: options.roles?.claims ?? [],
@@ -214,6 +291,7 @@ export const resolveOptions = (options: OidcOptions): ResolvedOidcOptions => {
         jwksStaleMs: positive(jwks?.staleTtlMs, 24 * HOUR_MS, "jwks.staleTtlMs"),
         jwksMaxKeys: positive(jwks?.maxKeys, 100, "jwks.maxKeys"),
         allowInsecureHttp: insecure,
+        insecureHttpHosts: hosts,
         http: options.http ?? fetchHttp,
         clock: options.clock ?? systemClock,
     }

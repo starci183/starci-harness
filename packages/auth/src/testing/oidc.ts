@@ -71,6 +71,13 @@ export interface FakeOidcIssuerOptions {
     readonly identityProviders?: readonly string[] | undefined
     /** Whether the discovery document advertises a `revocation_endpoint` (true); false makes a client fall back to the end-session endpoint. */
     readonly revocation?: boolean | undefined
+    /**
+     * A confidential client of its own for the admin API (client credentials only, as a service account with the realm-management roles): the token
+     * endpoint then answers `client_credentials` to it, and `options()` carries it as `admin`. Absent, the one client above is the service account too.
+     */
+    readonly adminClient?: { readonly clientId: string; readonly clientSecret: string } | undefined
+    /** The realm roles the realm defines besides the ones its seeded accounts hold; a role the realm does not define cannot be granted. */
+    readonly realmRoles?: readonly string[] | undefined
     /** The shortest password the realm's policy admits (8); a shorter one is refused as Keycloak refuses it. */
     readonly minPasswordLength?: number | undefined
 }
@@ -86,6 +93,10 @@ export interface FakeUser {
     readonly roles?: readonly string[] | undefined
     /** False makes the password grant refuse the account (true). */
     readonly enabled?: boolean | undefined
+    /** The attributes of the account, as the admin API lists them. */
+    readonly attributes?: Readonly<Record<string, readonly string[]>> | undefined
+    /** The creation instant the admin API answers (the clock's now when seeded). */
+    readonly createdAt?: Date | undefined
 }
 
 /** A seeded account as the issuer holds it: its id is set. */
@@ -109,8 +120,10 @@ interface PendingCode {
 }
 
 interface HeldUser {
-    readonly user: FakeSeededUser
-    password: string
+    user: FakeSeededUser
+    password: string | undefined
+    /** The actions the account owes at its next interactive sign-in: a temporary password adds `UPDATE_PASSWORD`, which refuses the password grant. */
+    requiredActions: string[]
 }
 
 /** What one request carries beyond its method and path, as the issuer's endpoints read it. */
@@ -187,6 +200,8 @@ export class FakeOidcIssuer {
     readonly #providers: readonly string[] | undefined
     readonly #revocation: boolean
     readonly #minPassword: number
+    readonly #adminClient: { readonly clientId: string; readonly clientSecret: string } | undefined
+    readonly #realmRoles: Set<string>
     readonly #users = new Map<string, HeldUser>()
     readonly #adminTokens = new Map<string, number>()
     readonly #hints: string[] = []
@@ -209,6 +224,8 @@ export class FakeOidcIssuer {
         this.#providers = options.identityProviders
         this.#revocation = options.revocation ?? true
         this.#minPassword = options.minPasswordLength ?? 8
+        this.#adminClient = options.adminClient
+        this.#realmRoles = new Set(options.realmRoles ?? [])
         this.#issuer = issuer
     }
 
@@ -265,10 +282,11 @@ export class FakeOidcIssuer {
     }
 
     /** Adds an account the password grant admits (by username or email) and the admin API lists. Answers it with its id. */
-    seedUser(user: FakeUser & { readonly password: string }): FakeSeededUser {
+    seedUser(user: FakeUser & { readonly password?: string | undefined }): FakeSeededUser {
         const { password, ...rest } = user
-        const seeded: FakeSeededUser = { ...rest, id: user.id ?? randomUUID() }
-        this.#users.set(seeded.id, { user: seeded, password })
+        const seeded: FakeSeededUser = { ...rest, id: user.id ?? randomUUID(), createdAt: user.createdAt ?? this.#clock.now() }
+        for (const role of seeded.roles ?? []) this.#realmRoles.add(role)
+        this.#users.set(seeded.id, { user: seeded, password, requiredActions: [] })
         return seeded
     }
 
@@ -306,6 +324,7 @@ export class FakeOidcIssuer {
             http: this.http,
             clock: this.#clock,
             allowInsecureHttp: this.#issuer.startsWith("http:"),
+            ...(this.#adminClient === undefined ? {} : { admin: { clientId: this.#adminClient.clientId, clientSecret: this.#adminClient.clientSecret } }),
             ...(callbackUri === undefined
                 ? {}
                 : {
@@ -515,45 +534,139 @@ export class FakeOidcIssuer {
         const body = isObject(inbound.body) ? inbound.body : {}
         if (rest === "/users" && inbound.method === "POST") return this.#createUser(body)
         if (rest === "/users" && inbound.method === "GET") return this.#listUsers(inbound.query)
-        const match = /^\/users\/([^/]+)\/(reset-password|logout)$/u.exec(rest)
-        if (match === null || (match[2] === "reset-password") !== (inbound.method === "PUT")) return { status: 404, body: { error: "not_found" } }
+        const role = /^\/roles\/([^/]+)(\/users)?$/u.exec(rest)
+        if (role !== null && inbound.method === "GET") return this.#roleCall(decodeURIComponent(role[1] ?? ""), role[2] !== undefined, inbound.query)
+        const match = /^\/users\/([^/]+)(?:\/(reset-password|logout|role-mappings\/realm))?$/u.exec(rest)
+        if (match === null) return { status: 404, body: { error: "not_found" } }
         const held = this.#users.get(decodeURIComponent(match[1] ?? ""))
         if (held === undefined) return { status: 404, body: { error: "User not found" } }
-        if (match[2] === "logout") {
+        const action = match[2]
+        if (action === undefined) return this.#userCall(held, inbound.method, body)
+        if (action === "role-mappings/realm") return this.#roleMappings(held, inbound.method, inbound.body)
+        if ((action === "reset-password") !== (inbound.method === "PUT")) return { status: 404, body: { error: "not_found" } }
+        if (action === "logout") {
             for (const [token, refresh] of this.#refreshTokens) if ((refresh.claims.sub ?? "user-1") === held.user.id) this.#refreshTokens.delete(token)
             return { status: 204, body: undefined }
         }
         const refused = this.#policy(body.value)
         if (refused !== undefined) return refused
         held.password = String(body.value)
+        held.requiredActions = body.temporary === true ? ["UPDATE_PASSWORD"] : []
         return { status: 204, body: undefined }
+    }
+
+    /** One account as the admin API represents it. */
+    #representation(held: HeldUser): Readonly<Record<string, unknown>> {
+        const { user } = held
+        return {
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            firstName: user.name,
+            enabled: user.enabled ?? true,
+            attributes: user.attributes ?? {},
+            requiredActions: held.requiredActions,
+            createdTimestamp: (user.createdAt ?? this.#clock.now()).getTime(),
+        }
+    }
+
+    #roleRepresentation(name: string): Readonly<Record<string, unknown>> {
+        return { id: `role-${name}`, name }
+    }
+
+    /** `GET /roles/{name}` and `GET /roles/{name}/users`. */
+    #roleCall(name: string, users: boolean, query: URLSearchParams): HandledResponse {
+        if (!this.#realmRoles.has(name)) return { status: 404, body: { error: "Could not find role" } }
+        if (!users) return { status: 200, body: this.#roleRepresentation(name) }
+        const holders = [...this.#users.values()].filter(({ user }) => user.roles?.includes(name) === true)
+        return { status: 200, body: this.#window(holders, query).map((held) => this.#representation(held)) }
+    }
+
+    #window<T>(list: readonly T[], query: URLSearchParams): T[] {
+        const first = Number(query.get("first") ?? 0)
+        const max = Number(query.get("max") ?? 100)
+        return list.slice(first, first + max)
+    }
+
+    /** `GET` and `PUT /users/{id}`: the update replaces what it is given, as the provider's does. */
+    #userCall(held: HeldUser, method: string, body: Readonly<Record<string, unknown>>): HandledResponse {
+        if (method === "GET") return { status: 200, body: this.#representation(held) }
+        if (method !== "PUT") return { status: 404, body: { error: "not_found" } }
+        const attributes = isObject(body.attributes) ? (Object.fromEntries(Object.entries(body.attributes).map(([name, value]) => [name, Array.isArray(value) ? value.map(String) : []])) as Record<string, string[]>) : held.user.attributes
+        held.user = {
+            ...held.user,
+            enabled: typeof body.enabled === "boolean" ? body.enabled : held.user.enabled,
+            email: typeof body.email === "string" ? body.email : held.user.email,
+            name: typeof body.firstName === "string" ? body.firstName : held.user.name,
+            attributes,
+        }
+        return { status: 204, body: undefined }
+    }
+
+    /** `GET`, `POST` and `DELETE /users/{id}/role-mappings/realm`. */
+    #roleMappings(held: HeldUser, method: string, body: unknown): HandledResponse {
+        const roles = held.user.roles ?? []
+        if (method === "GET") return { status: 200, body: roles.map((name) => this.#roleRepresentation(name)) }
+        const named = Array.isArray(body) ? (body as unknown[]).flatMap((entry) => (isObject(entry) && typeof entry.name === "string" ? [entry.name] : [])) : []
+        if (method === "POST") {
+            if (named.some((name) => !this.#realmRoles.has(name))) return { status: 404, body: { error: "Could not find role" } }
+            held.user = { ...held.user, roles: [...new Set([...roles, ...named])] }
+            return { status: 204, body: undefined }
+        }
+        if (method === "DELETE") {
+            held.user = { ...held.user, roles: roles.filter((name) => !named.includes(name)) }
+            return { status: 204, body: undefined }
+        }
+        return { status: 404, body: { error: "not_found" } }
     }
 
     #createUser(body: Readonly<Record<string, unknown>>): HandledResponse {
         const credential = Array.isArray(body.credentials) ? (body.credentials[0] as unknown) : undefined
-        if (typeof body.username !== "string" || typeof body.email !== "string" || !isObject(credential)) return { status: 400, body: { error: "invalid_request" } }
-        if (this.#lookup(body.username) !== undefined || this.#lookup(body.email) !== undefined) return { status: 409, body: { errorMessage: "User exists with same username or email" } }
-        const refused = this.#policy(credential.value)
-        if (refused !== undefined) return refused
-        const user = this.seedUser({ username: body.username, email: body.email, password: String(credential.value) })
+        const email = typeof body.email === "string" ? body.email : undefined
+        if (typeof body.username !== "string" || (body.email !== undefined && email === undefined) || (credential !== undefined && !isObject(credential))) return { status: 400, body: { error: "invalid_request" } }
+        if (this.#lookup(body.username) !== undefined || (email !== undefined && this.#lookup(email) !== undefined)) return { status: 409, body: { errorMessage: "User exists with same username or email" } }
+        const password = isObject(credential) ? credential.value : undefined
+        if (isObject(credential)) {
+            const refused = this.#policy(password)
+            if (refused !== undefined) return refused
+        }
+        const attributes = isObject(body.attributes) ? (Object.fromEntries(Object.entries(body.attributes).map(([name, value]) => [name, Array.isArray(value) ? value.map(String) : []])) as Record<string, string[]>) : undefined
+        const user = this.seedUser({
+            username: body.username,
+            ...(email === undefined ? {} : { email }),
+            ...(typeof body.firstName === "string" ? { name: body.firstName } : {}),
+            ...(typeof body.enabled === "boolean" ? { enabled: body.enabled } : {}),
+            ...(attributes === undefined ? {} : { attributes }),
+            ...(typeof password === "string" ? { password } : {}),
+        })
         return { status: 201, body: undefined, location: `${new URL(this.#issuer).origin}${this.#adminBase()}/users/${user.id}` }
     }
 
     #listUsers(query: URLSearchParams): HandledResponse {
         const email = query.get("email")
         const username = query.get("username")
-        const found = [...this.#users.values()]
-            .map(({ user }) => user)
-            .filter((user) => (email === null || user.email?.toLowerCase() === email.toLowerCase()) && (username === null || user.username.toLowerCase() === username.toLowerCase()))
-        return { status: 200, body: found.map((user) => ({ id: user.id, username: user.username, email: user.email, enabled: user.enabled ?? true })) }
+        const search = query.get("search")?.toLowerCase()
+        const found = [...this.#users.values()].filter(
+            ({ user }) =>
+                (email === null || user.email?.toLowerCase() === email.toLowerCase()) &&
+                (username === null || user.username.toLowerCase() === username.toLowerCase()) &&
+                (search === undefined || [user.username, user.email, user.name].some((field) => field?.toLowerCase().includes(search) === true)),
+        )
+        return { status: 200, body: this.#window(found, query).map((held) => this.#representation(held)) }
     }
 
     async #token(params: Readonly<Record<string, string>>): Promise<HandledResponse> {
+        const admin = this.#adminClient
+        if (admin !== undefined && params.client_id === admin.clientId) {
+            // the service-account client: client credentials and nothing else
+            if (params.client_secret !== admin.clientSecret) return { status: 401, body: { error: "invalid_client" } }
+            return params.grant_type === "client_credentials" ? this.#serviceAccount(admin.clientId) : { status: 400, body: { error: "unauthorized_client" } }
+        }
         if (params.client_id !== this.clientId || (this.#secret !== undefined && params.client_secret !== this.#secret)) return { status: 401, body: { error: "invalid_client" } }
         if (params.grant_type === "authorization_code") return this.#exchangeCode(params)
         if (params.grant_type === "refresh_token") return this.#refresh(params.refresh_token)
         if (params.grant_type === "password") return this.#password(params)
-        if (params.grant_type === "client_credentials") return this.#serviceAccount()
+        if (params.grant_type === "client_credentials") return this.#serviceAccount(this.clientId)
         return { status: 400, body: { error: "unsupported_grant_type" } }
     }
 
@@ -569,14 +682,15 @@ export class FakeOidcIssuer {
 
     async #password(params: Readonly<Record<string, string>>): Promise<HandledResponse> {
         const held = this.#lookup(params.username ?? "")
-        if (held === undefined || params.password === undefined || held.password !== params.password) return { status: 401, body: { error: "invalid_grant", error_description: "Invalid user credentials" } }
+        if (held?.password === undefined || params.password === undefined || held.password !== params.password) return { status: 401, body: { error: "invalid_grant", error_description: "Invalid user credentials" } }
         if (held.user.enabled === false) return { status: 400, body: { error: "invalid_grant", error_description: "Account disabled" } }
+        if (held.requiredActions.length > 0) return { status: 400, body: { error: "invalid_grant", error_description: "Account is not fully set up" } }
         return { status: 200, body: await this.#grant(this.#claimsOf(held.user), undefined) }
     }
 
-    async #serviceAccount(): Promise<HandledResponse> {
-        if (this.#secret === undefined) return { status: 400, body: { error: "unauthorized_client" } }
-        const name = `service-account-${this.clientId}`
+    async #serviceAccount(clientId: string): Promise<HandledResponse> {
+        if (clientId === this.clientId && this.#secret === undefined) return { status: 400, body: { error: "unauthorized_client" } }
+        const name = `service-account-${clientId}`
         const token = await this.mintAccessToken({ sub: name, username: name })
         this.#adminTokens.set(token, this.#clock.now().getTime() + this.#accessTtl * SECOND_MS)
         return { status: 200, body: { token_type: "Bearer", access_token: token, expires_in: this.#accessTtl } }

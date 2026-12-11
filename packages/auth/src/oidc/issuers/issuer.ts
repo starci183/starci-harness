@@ -67,8 +67,10 @@ export interface IssuerVerifierOptions {
     readonly clockToleranceSeconds?: number | undefined
     /** The key set cache. */
     readonly jwks?: OidcJwksOptions | undefined
-    /** Admit `http:` addresses: only for a test double on a developer machine. */
+    /** Admit `http:` addresses, only for a developer machine, a test double or a cluster-internal name (`OidcOptions.allowInsecureHttp`). */
     readonly allowInsecureHttp?: boolean | undefined
+    /** The extra host names `allowInsecureHttp` admits (`OidcOptions.insecureHttpHosts`). */
+    readonly insecureHttpHosts?: readonly string[] | undefined
 }
 
 /** A verifier of one issuer's tokens. */
@@ -88,7 +90,7 @@ const refuse = (reason: OidcRefusalReason, claim?: string): OidcOutcome<never> =
 const keySourceOf = (preset: IssuerPreset<unknown>, options: ResolvedOidcOptions): OidcKeySource => {
     if (preset.keys.kind === "discovery") return new OidcDiscovery(options)
     const uri = preset.keys.uri
-    if (!isAdmissibleUrl(uri, options.allowInsecureHttp)) throw new OidcError(OIDC_ERROR_CODES.ConfigurationInvalid, { params: { key: "keys.uri" } })
+    if (!isAdmissibleUrl(uri, options.allowInsecureHttp, options.insecureHttpHosts)) throw new OidcError(OIDC_ERROR_CODES.ConfigurationInvalid, { params: { key: "keys.uri" } })
     return { get: () => Promise.resolve({ jwksUri: uri }) }
 }
 

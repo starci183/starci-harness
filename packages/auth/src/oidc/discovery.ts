@@ -28,7 +28,7 @@ const rejected = (): OidcError => new OidcError(OIDC_ERROR_CODES.Rejected)
  * fragment: a discovery document cannot send the client secret or the browser to another host.
  */
 const endpointOf = (value: unknown, options: ResolvedOidcOptions): string => {
-    if (typeof value !== "string" || !isAdmissibleUrl(value, options.allowInsecureHttp)) throw rejected()
+    if (typeof value !== "string" || !isAdmissibleUrl(value, options.allowInsecureHttp, options.insecureHttpHosts)) throw rejected()
     if (new URL(value).origin !== new URL(options.issuer).origin) throw rejected()
     return value
 }
