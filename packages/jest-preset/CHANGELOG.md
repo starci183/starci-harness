@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.12.5 - 2026-12-11
+
+- Fixed (h-world-cache-plan): the result-cache plan no longer re-resolves shared imports for every spec. One run shares a module resolution cache per tsconfig, reads and resolves each file's imports once, and memoises each spec's closure; the file hashes were already memoised. Keys are unchanged. `planSpecs` plans exactly the files jest will run in the invocation and says "planning N specs..." when a plan is long (8 or more).
+
 ## 2.12.4 - 2026-12-11
 
 - Changed: version only, for the lite-word removal and doc edits of h-no-lite and h-no-lite-2; no behaviour change.

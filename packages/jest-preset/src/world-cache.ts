@@ -32,6 +32,12 @@ import type TypeScript from "typescript"
 
 type Ts = typeof TypeScript
 
+/**
+ * How one import specifier is resolved: the seam `SpecInputs` takes so a test can count the resolver's calls. The default is
+ * `ts.resolveModuleName` with the run's module resolution cache for those options.
+ */
+export type ModuleResolver = (specifier: string, containingFile: string, options: TypeScript.CompilerOptions, cache: TypeScript.ModuleResolutionCache) => TypeScript.ResolvedModuleFull | undefined
+
 /** This package and its version, the preset part of a key. */
 export const PRESET_ID: string = (() => {
   // dist/ sits one level below the package root that holds package.json
@@ -172,9 +178,15 @@ export class SpecInputs {
   readonly #preset: string
   readonly #hashes = new Map<string, string>()
   readonly #options = new Map<string, TypeScript.CompilerOptions>()
+  readonly #resolution = new Map<TypeScript.CompilerOptions, TypeScript.ModuleResolutionCache>()
+  readonly #resolver: ModuleResolver | undefined
+  /** The local files each file imports directly, resolved once per run: a shared import is read and resolved once, not once per spec. */
+  readonly #imports = new Map<string, readonly string[]>()
+  readonly #closures = new Map<string, readonly string[]>()
   #shared: Omit<Parts, "spec" | "closure"> | undefined
 
-  constructor(root: string, preset: string = PRESET_ID, ts: Ts | null = loadTypescript(root)) {
+  constructor(root: string, preset: string = PRESET_ID, ts: Ts | null = loadTypescript(root), resolver?: ModuleResolver) {
+    this.#resolver = resolver
     this.#root = path.resolve(root)
     this.#preset = preset
     this.#ts = ts
@@ -245,32 +257,60 @@ export class SpecInputs {
     }
   }
 
+  /** The module resolution cache of one set of compiler options, shared by every spec of the run. */
+  #resolutionFor(options: TypeScript.CompilerOptions): TypeScript.ModuleResolutionCache {
+    const known = this.#resolution.get(options)
+    if (known !== undefined) return known
+    const ts = this.#ts as Ts
+    const created = ts.createModuleResolutionCache(this.#root, (name) => (ts.sys.useCaseSensitiveFileNames ? name : name.toLowerCase()), options)
+    this.#resolution.set(options, created)
+    return created
+  }
+
+  /** The local files `file` imports directly (never a package in `node_modules`), in import order; read and resolved once per run. */
+  #importsOf(file: string): readonly string[] {
+    const known = this.#imports.get(file)
+    if (known !== undefined) return known
+    const ts = this.#ts as Ts
+    const found: string[] = []
+    let text: string | undefined
+    try {
+      text = SCRIPT.test(file) ? fs.readFileSync(file, "utf8") : undefined
+    } catch {
+      text = undefined
+    }
+    if (text !== undefined) {
+      const options = this.#optionsFor(path.dirname(file))
+      const cache = this.#resolutionFor(options)
+      for (const imported of ts.preProcessFile(text, true, true).importedFiles) {
+        const resolved = this.#resolver === undefined ? ts.resolveModuleName(imported.fileName, file, options, ts.sys, cache).resolvedModule : this.#resolver(imported.fileName, file, options, cache)
+        if (resolved === undefined || resolved.isExternalLibraryImport === true) continue
+        const target = path.resolve(resolved.resolvedFileName)
+        if (!target.split(path.sep).includes("node_modules")) found.push(target)
+      }
+    }
+    this.#imports.set(file, found)
+    return found
+  }
+
   /** The local files a spec reaches through its imports, resolved through the nearest tsconfig, the spec itself not among them. */
   closureOf(spec: string): string[] {
-    const ts = this.#ts
-    if (ts === null) return []
+    if (this.#ts === null) return []
+    const known = this.#closures.get(spec)
+    if (known !== undefined) return [...known]
     const seen = new Set<string>([spec])
     const queue = [spec]
     for (let file = queue.shift(); file !== undefined; file = queue.shift()) {
-      if (!SCRIPT.test(file)) continue
-      let text: string
-      try {
-        text = fs.readFileSync(file, "utf8")
-      } catch {
-        continue
-      }
-      const options = this.#optionsFor(path.dirname(file))
-      for (const imported of ts.preProcessFile(text, true, true).importedFiles) {
-        const resolved = ts.resolveModuleName(imported.fileName, file, options, ts.sys).resolvedModule
-        if (resolved === undefined || resolved.isExternalLibraryImport === true) continue
-        const target = path.resolve(resolved.resolvedFileName)
-        if (target.split(path.sep).includes("node_modules") || seen.has(target)) continue
+      for (const target of this.#importsOf(file)) {
+        if (seen.has(target)) continue
         seen.add(target)
         queue.push(target)
       }
     }
     seen.delete(spec)
-    return [...seen].sort()
+    const closure = [...seen].sort()
+    this.#closures.set(spec, closure)
+    return [...closure]
   }
 
   /** The key of a spec and the digests behind it. */
@@ -405,6 +445,19 @@ export class SpecCache {
   }
 }
 
+/** Specs planned at once before a run says it is planning: a short plan is quiet. */
+const PLAN_NOTICE_FROM = 8
+
+/**
+ * The plans of exactly the given spec files, in order: the files jest will run in this invocation (its own filtering already applied), never every
+ * spec of the kind. A long plan says so first, through `say`.
+ */
+export function planSpecs(cache: SpecCache, specs: readonly { readonly path: string; readonly kind: string }[], say: (line: string) => void = () => undefined): Map<string, Plan> {
+  const cached = specs.filter((spec) => CACHED_KINDS.includes(spec.kind) && cache.available)
+  if (cached.length >= PLAN_NOTICE_FROM) say(`planning ${cached.length} specs...`)
+  return new Map(cached.map((spec) => [spec.path, cache.plan(spec.path, spec.kind)]))
+}
+
 /** The spec files of a kind below a jest root, absolute and sorted: every `<name>.<kind>-spec.ts` below `src/tests/<kind>/`, the files the project of that name matches. */
 export function listSpecs(root: string, kind: string): string[] {
   return filesBelow(path.join(root, "src", "tests", kind), (relative) => relative.endsWith(`.${kind}-spec.ts`), (name) => SKIPPED_DIRS.has(name))
@@ -428,9 +481,10 @@ export function preflight(root: string, kind: string): Preflight {
   const cache = new SpecCache(new SpecInputs(root), { full: false, named: false, partial: false })
   const specs = CACHED_KINDS.includes(kind) && cache.available ? listSpecs(root, kind) : []
   const lines: ReportLine[] = []
+  const plans = planSpecs(cache, specs.map((spec) => ({ path: spec, kind })), (line) => process.stderr.write(`${line}\n`))
   for (const spec of specs) {
-    const plan = cache.plan(spec, kind)
-    if (!plan.run) lines.push({ spec: cache.relative(spec), kind, outcome: "cached", ms: plan.record.ms, why: "inputs unchanged since the last green run" })
+    const plan = plans.get(spec)
+    if (plan !== undefined && !plan.run) lines.push({ spec: cache.relative(spec), kind, outcome: "cached", ms: plan.record.ms, why: "inputs unchanged since the last green run" })
   }
   return { specs: specs.length, cached: lines.length, allCached: specs.length > 0 && lines.length === specs.length, lines }
 }
