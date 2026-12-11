@@ -66,7 +66,11 @@ entries:
     secrets:
       root-user: {generate: hex32}
       root-password: {generate: password}
-    ui: {service: minio, port: 9001, auth: app}
+    # the tool host (and the category's brand alias, minio.starci.org) is the S3 API: clients (Terraform state, backups) sign every request
+    # themselves, so the edge adds no login in front of it; the web console is its own door behind the app's login
+    ui: {service: minio, port: 9000, auth: public}
+    doors:
+      - {name: minio-console, service: minio, port: 9001, auth: app}
     sso: {mode: oidc, callback: /oauth_callback}
     health: {path: /minio/health/live, note: "minio 1/1"}
     backup: ["volume:data"]
