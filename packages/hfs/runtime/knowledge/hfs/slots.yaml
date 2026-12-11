@@ -76,7 +76,8 @@ versioning:
 #               the managed file list lives here and nowhere in code. A difference is HFS_MANAGED_FILE_DRIFT (a
 #               back end's tsconfig.json: HFS_TS_STRICT when a flag or an option was added).
 #   managedWhen the conditions of the project under which sync renders the managed files (storage: the project has statics/ or its back end needs object storage,
-#               scripts/lib/storage-need.mts); a file already present is judged either way. Absent: always.
+#               scripts/lib/storage-need.mts; swarm: some environment of the stack declaration runs docker-swarm, and without one sync retires the file); a file
+#               already present is judged either way. Absent: always.
 #   managedOnly true: the slot only lists files sync renders (needs managedBy); the path is judged by the slot that owns it, so the rendered
 #               file keeps the rules and the tier of its folder (a sign-in service is a domain service)
 #   renders     false: the slot holds modules that cannot change what a screen renders (data-fetching hooks, transport, a client of a service, the
@@ -407,7 +408,7 @@ ruleParams:
       api: {topic: api, variable: feature, trigger: api, patterns: [], needs: [service], defaults: {action: "@name"}}
       cli: {topic: cli, variable: group, trigger: cli, patterns: [], needs: [service], wire: {file: src/features/cli/cli.module.ts, import: "./@@group@@/@@group@@.module", symbol: "@@Group@@Module"}}
     bannedSuffixes: [use-case, repository, fixture, factory, store, worker, scheduler, cron, job, listener, dto, util, utils, helper, helpers, rules, types, constants, int-spec, harness-spec, test]
-    # R212 (HFS_BACKING_UNDECLARED / HFS_BACKING_UNUSED) and R276 (STACKS_LITE_SELFHOSTED_DB): THE backing services a back
+    # R212 (HFS_BACKING_UNDECLARED / HFS_BACKING_UNUSED) and R276 (STACKS_BACKING_UNDECLARED_STORE): THE backing services a back
     # end may declare in hfs.json sides.be.backing. `clients` are the libraries that consume the service: one of them as a dependency
     # is its consumer, and none of them may be a dependency while the service is undeclared. `patterns` are the declared
     # patterns that need the service. `images` are the image repositories (the last path segment) a stack runs it from.
@@ -660,13 +661,15 @@ slots:
   - id: app.ci-stack-deploy
     since: 3.3.0
     profiles: [app]
-    # The Swarm stack deploy workflow: reusable (ci.yml calls it after the verdict for every environment with deploy.auto) and workflow_dispatch for the owner's manual operations; a thin file that calls `starci app stack`, rendered by starci app sync.
+    # The Swarm stack deploy workflow: reusable (ci.yml calls it after the verdict for every environment with deploy.auto) and workflow_dispatch for the owner's manual operations; a thin file that calls `starci app stack`, rendered by starci app sync
+    # only while some environment runs docker-swarm (managedWhen: swarm); without one, sync retires it (a k3s environment is rolled by starci app stack deploy, never by CI).
     path: ".github/workflows/stack-deploy.yml"
     presence: optional
     tracked: tracked
     tier: none
     tests: none
     managedBy: ci-workflows
+    managedWhen: [swarm]
     rules: [HFS_MANAGED_FILE_DRIFT]
   - id: app.ci-cache-verify
     since: 3.20.0

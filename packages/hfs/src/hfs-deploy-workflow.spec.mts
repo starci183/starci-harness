@@ -128,7 +128,7 @@ for (const edition of ['lite'] as const) {
 
   test(`HFS_DEPLOY_WORKFLOW ${edition}: a job that reads SOPS_AGE_KEY is bound to its environment, deployment job or not`, (t) => {
     const build = (job: Doc, extra: Doc = {}) => ({ name: 'images', on, permissions: { contents: 'read' }, ...extra, jobs: { image: { 'runs-on': 'ubuntu-latest', ...job } } });
-    const step = { env: { SOPS_AGE_KEY: reference('SOPS_AGE_KEY') }, run: 'npx --no-install starci app stack build-args --env production --app api' };
+    const step = { env: { SOPS_AGE_KEY: reference('SOPS_AGE_KEY') }, run: 'npx --no-install starci app stack build-args --env production --image api' };
     const file = '.github/workflows/images.yml';
     const unbound = run(t, edition, build({ steps: [step] }), file);
     assert.equal(hasCode(unbound, 'HFS_DEPLOY_WORKFLOW'), true, 'a build job opening sealed build arguments without an environment');

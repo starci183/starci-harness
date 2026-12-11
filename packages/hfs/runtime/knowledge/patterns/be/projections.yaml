@@ -180,7 +180,7 @@ adapter:
   summary: >-
     Under lite a projection is unchanged in behaviour (only it writes its table, recompute is idempotent and replayable, readers
     use get*); its table is a db migration mapped by a projection entity under persistence/entities/ (named in the <NAME>_ENTITIES list of its database,
-    CORE_ENTITIES for core, in platform/database/entities.ts) and read and written through the EntityManager, never raw SQL (R334), and it is kept current by a reactor on the lite event bus or by a job on the queue (BullMQ on
+    CORE_ENTITIES for core, in platform/database/entities.ts) and read and written through the EntityManager, never raw SQL (R334), and it is kept current by a reactor on the event bus or by a job on the queue (BullMQ on
     the declared Redis).
   ports:
     - {port: read model table, adapter: "a db migration plus its entity under persistence/entities/ and the capability's persistence/entities/index.ts list; no <name>.sql.ts or <name>.rows.ts"}

@@ -74,7 +74,7 @@ test('images.yml without the opt-in: the public values are build arguments, and 
   const web = images.jobs['image-sealed'].strategy.matrix.include.find((entry: Doc) => entry.name === 'web');
   assert.equal(web.args, true);
   const step = images.jobs['image-sealed'].steps.find((item: Doc) => item.id === 'args');
-  assert.match(step.run, /starci app stack build-args --env production --app "\$IMAGE_APP"/u);
+  assert.match(step.run, /starci app stack build-args --env production --image "\$IMAGE_NAME"/u);
 });
 
 test('images.yml with the opt-in: one image per sha, no build values, no environment, no secret', () => {
@@ -93,9 +93,9 @@ test('stack build-args with the opt-in prints no NEXT_PUBLIC_* key and opens no 
   // reason: buildArgs reads only env and the sops seam of the context, and the images of the config.
   const ctx = { env: {}, sops } as unknown as StackContext;
   const config = { images: { web: { ...webImage(true, { SENTRY_RELEASE: 'r1' }) } }, secretsDir: '/nowhere' } as unknown as DeployConfig;
-  const result = await buildArgs(ctx, config, { app: 'web' });
+  const result = await buildArgs(ctx, config, { image: 'web' });
   assert.deepEqual(result.lines, ['SENTRY_RELEASE=r1']);
-  const legacy = await buildArgs(ctx, { ...config, images: { web: { app: 'web', buildArgs: { values: PUBLIC_VALUES, sealed: null } } } } as unknown as DeployConfig, { app: 'web' });
+  const legacy = await buildArgs(ctx, { ...config, images: { web: { app: 'web', buildArgs: { values: PUBLIC_VALUES, sealed: null } } } } as unknown as DeployConfig, { image: 'web' });
   assert.deepEqual(legacy.lines, ['NEXT_PUBLIC_API_URL=https://api.example.com', 'NEXT_PUBLIC_SITE_URL=https://example.com']);
 });
 

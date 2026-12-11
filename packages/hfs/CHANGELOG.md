@@ -2,12 +2,26 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 6.17.40 - 2026-12-11
+## 6.17.42 - 2026-12-11
 
 - Changed (h-base-images-charts): the managed `.starcistacks/images/db/Dockerfile` is one `FROM ghcr.io/starci183/postgresql:17.11-starci.1@sha256:...`, the StarCi PostgreSQL: the same Docker Official postgres 17.11 server with pgvector 0.8.7 and pgmq 1.13.1 built in from their pinned upstream source (sha256 verified). The app's db build no longer runs apt or downloads anything, so PGDG dropping a package build can no longer break `db drift`, `db baseline --squash` or `stack up`. `PGVECTOR_PACKAGE` and `PGMQ` are removed; `DB_BASE_IMAGE` is the new reference and `DB_BASE_MAJOR` its major. The db verbs' `docker run --rm` psql and pg_dump use it too.
 - Changed: the managed `.starcistacks/images/storage/Dockerfile` copies `mc` from `ghcr.io/starci183/mc:RELEASE.2025-08-13T08-35-41Z-starci.1@sha256:...` (`MC_IMAGE`, the same mc release built once from source) instead of compiling it in every app build; `MC` is removed.
 - Changed: `REDIS_IMAGE` names its version, `redis:7.4.11@sha256:c6eabf…`, the same digest as before (contexts/stack/pins.yaml `redis`).
 - App follow-up: `npx starci app sync --execute` re-renders `.starcistacks/images/db/Dockerfile` and `.starcistacks/images/storage/Dockerfile`; the data directory needs nothing (same server build and locales). An app whose stack or compose names `redis:7@sha256:c6eabf…` runs the same image and needs no change.
+## 6.17.41 - 2026-12-11
+
+- Added (h-k3s-release, R294 `STACKS_IMAGE_CHART_INVALID`): a release tag publishes the app's Helm charts. The top-level `images.charts` of application-stacks.yaml lists `{path: charts/<name>, repository: oci://<host>/<namespace>/...}`; images.yml gets a `chart` job after the images that packages each chart at the tag version (`helm package --version <v> --app-version <v>`, Chart.yaml's own version is not read), logs in with `images.registry.pushSecret` and runs `helm push` (azure/setup-helm pinned, helm v4.3.3, checksum required). R294 refuses a path without Chart.yaml, a duplicate, an unknown field, and a repository off the registry's host or namespace.
+- Added (R294): one app may publish several images. A `deploy.images` entry takes `image: <name>` (default its app): images.yml builds the app's Dockerfile once per published name with that entry's build values, and the repository is `<host>/<namespace>/<name>`. R294 refuses an `image` equal to its own app or another image's app, and two services publishing one name with different build values.
+- Changed (breaking): `starci app stack build-args` takes `--image <name>` (the published name) instead of `--app`, and works for a k3s environment; the generated build step passes `--image "$IMAGE_NAME"`. An unknown name is `STACK_IMAGE_UNKNOWN`.
+- Changed (breaking, R294): a k3s environment's `deploy.remote` is optional; without it `stack deploy|verify|status|rollback` refuse (`STACK_K3S_NO_REMOTE`) and `render`/`build-args` work. `deploy.auto: true` on a k3s environment is refused: CI deploys Swarm environments only.
+- Changed: `.github/workflows/stack-deploy.yml` is rendered only while some environment runs docker-swarm (slot `app.ci-stack-deploy`, `managedWhen: [swarm]`); without one `starci app sync --execute` retires it, so its secrets (SOPS_AGE_KEY, SEED_STANDARD_TOKEN) are no longer read. ci.yml's header and verdict say what a release tag does as rendered (images tagged, charts published, deploys only for Swarm `deploy.auto` environments), and ci.yml hands its secrets to images.yml (`secrets: inherit`) whenever a push login is declared, so the registry login reaches the reusable workflow.
+- Fixed: CI custody (R296-R298) reads the `images.registry.pushSecret` names as declared CI secrets (no `CI_DECLARATION_DRIFT`), and the secret scan no longer reads a SCREAMING_SNAKE key name assigned in `.starcistacks/application-stacks.yaml` as a plaintext secret. R453 drift reads the KEYS.md of every declared environment instead of production's only, and counts the published names of `deploy.images` and `images.jobs` as declared images. The managed .gitignore admits `.starcistacks/*/infra/k3s/**` (was `k8s`).
+- App follow-up: an app that calls `stack build-args --app` by hand switches to `--image`; every app runs `npx starci app sync --execute` (a k3s-only app loses stack-deploy.yml). NIVO: drop `deploy.remote` from `control`, add `images.charts` for nivo-os, declare `admin` (saas) and `admin-control` (`image: admin-control`) images.
+
+## 6.17.40 - 2026-12-11
+
+- Changed (breaking, h-no-lite, owner 2026-12-11, R276): the failure code `STACKS_LITE_SELFHOSTED_DB` is renamed `STACKS_BACKING_UNDECLARED_STORE`, with no alias for the old name. The refusals are the same: a PostgreSQL or MongoDB image beside the app's own `db` service, and a Redis or Qdrant image `hfs.json` `sides.be.backing` does not declare. R276 now says what an app runs (the `db` service built from the managed `.starcistacks/images/db/Dockerfile` with pgvector and pgmq, vectors included; Redis or Qdrant only when declared) and no longer speaks of a lite edition; the other prose of the rules, slots and patterns catalogs that named the lite edition is reworded the same way.
+- App follow-up: an app whose stack declaration, cutover record or spec names `STACKS_LITE_SELFHOSTED_DB` renames it `STACKS_BACKING_UNDECLARED_STORE`.
 
 ## 6.17.39 - 2026-12-10
 
