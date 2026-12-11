@@ -2,6 +2,18 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.9.0 - 2026-12-11
+
+- Added: a service-account admin client apart from the sign-in client. `OidcOptions.admin` (`{ clientId, clientSecret }`) is a confidential client with the realm-management roles, spoken to with the client credentials grant; without it the admin API still speaks as `client`'s own service account.
+- Added: the admin operations an app had hand-rolled: `listUsers`, `getUser`, `findUserByUsername`, `findUsersByRealmRole`, `realmRolesOf`, `addRealmRoles`, `removeRealmRoles`, `setEnabled`, `setAttributes` (merges, `null` removes), `setTemporaryPassword` (`temporary: true`), beside `createUser`, `findUserByEmail`, `resetPassword` and `logoutAll`. `OidcHttpRequest.method` gains `DELETE`.
+- Added: `OIDC_ERROR_CODES.NotFound` (`OIDC_NOT_FOUND`, kind `not-found`) for an account or realm role the provider does not have.
+- Changed: `createUser` needs no email (`OidcNewUser.email` is optional) and no password; it takes `name`, `attributes` and `enabled`.
+- Changed: `resetPassword` and `logoutAll` throw `NotFound` (not `Rejected`) for an account the realm lacks.
+- Changed: `OidcClientRegistration.callbackUri` and `postLogoutUri` are optional, so a client that only uses the password grant, a refresh or a revocation names neither; the code flow and `logout` throw `ConfigurationInvalid` (`client.callbackUri`, `client.postLogoutUri`) when asked without one. An address that is given is still validated.
+- Changed: `allowInsecureHttp` is documented and guarded for cluster-internal issuers. `http:` is admitted only for loopback names, `*.svc`, `*.svc.cluster.local` and the host names a new `insecureHttpHosts` option lists (which needs `allowInsecureHttp`); any other `http:` host is `ConfigurationInvalid` (`issuer`, or `insecureHttpHosts` for a bad list). `createIssuerVerifier` takes `insecureHttpHosts` too; `isInsecureHostAdmitted` is exported.
+- Testing: `FakeOidcIssuer` serves the new admin endpoints (user list, read and update, realm roles and role mappings, attributes, temporary passwords that owe `UPDATE_PASSWORD` and so refuse the password grant), takes `adminClient` and `realmRoles`, and carries `admin` in `options()`.
+- Specs: `src/oidc/admin-service.spec.ts` (every new call, the separate service account, accounts without an email, a password-only client), `src/oidc/options.spec.ts` (the host guard, `insecureHttpHosts`, optional addresses, `admin`).
+
 ## 0.8.1 - 2026-12-11
 
 - Changed: the README no longer calls the server or its interfaces "lite" (h-no-lite); no code change.

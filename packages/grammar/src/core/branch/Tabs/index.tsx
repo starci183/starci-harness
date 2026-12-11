@@ -3,7 +3,7 @@
 import { useIsLoading, withRegionInert } from "../../regionScope.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { Tabs as HeroTabs } from "@heroui/react"
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react"
 import { PlainPressable } from "../../PlainPressable.js"
 import { visibleOptionIndexes } from "../../fitIndexes.js"
 import { DropdownMenu } from "../DropdownMenu/index.js"
@@ -66,8 +66,16 @@ export type TabItem = {
  */
 type TabsCommon = NoChildren & {
     readonly label: string
-    /** The selected tab. Required for controlled tabs; link tabs derive it from the current path when it is omitted. */
-    readonly selectedKey?: string
+    /**
+     * The selected tab. Required for controlled tabs; link tabs derive it from the current path when it is omitted.
+     *
+     * `null` is "no tab selected": the page stands OUTSIDE this tab set (a profile page whose header shows the section's tabs, a detail page under none of
+     * them). Nothing draws as current: no underline, no selected ink, no `aria-selected` (every tab reads `false`) and no line-tab path match. The strip
+     * stays a working strip: the first enabled tab remains the keyboard's tab stop, and choosing any tab, the first one too, navigates or calls
+     * `onSelect` as usual. Give `null` on purpose (a link tab strip derives its selection from the path only when `selectedKey` is omitted); in the page
+     * header it is `tabs.selectedKey: null`, row 1 only (a filter row narrows a view, so it always has one).
+     */
+    readonly selectedKey?: string | null
     readonly onSelect?: (key: string) => void
     /**
      * The panel each tab controls (`aria-controls`): a function from the tab key to the id of its panel, or one id when a single
@@ -229,8 +237,15 @@ const TabsInner = (props: TabsProps) => {
     const isLinkTabs = items.some((item) => item.href !== undefined)
     const [locationPath, setLocationPath] = useLocationPath(isLinkTabs && props.selectedKey === undefined)
     // A path no link tab owns falls back to the first tab, so link tabs stay controlled from their first render.
-    const selectedKey = props.selectedKey
-        ?? (isLinkTabs && locationPath !== undefined ? tabKeyFromPath(items, locationPath, window.location.href) ?? items[0]?.id : undefined)
+    // `null` (no tab selected): the vendor keeps the first enabled tab as its selection, so the strip has its tab stop and its roving focus, and the
+    // DOM says otherwise below (nothing selected, nothing drawn as current).
+    const none = props.selectedKey === null
+    const vendorNoneKey = none ? (items.find((item) => item.isDisabled !== true) ?? items[0])?.id : undefined
+    const selectedKey = none
+        ? vendorNoneKey
+        : props.selectedKey ?? (isLinkTabs && locationPath !== undefined ? tabKeyFromPath(items, locationPath, window.location.href) ?? items[0]?.id : undefined)
+    // The tab the page is on: nothing when no tab is selected.
+    const currentKey = none ? undefined : selectedKey
     // A press travels the underline (the vendor animates it from the old tab); any other change of the selected key (a route, data arriving, a reset) puts it under the tab at once.
     const pressedUntil = useRef(0)
     const select = (key: string) => {
@@ -274,6 +289,57 @@ const TabsInner = (props: TabsProps) => {
         }
     }, [isClientReady, items, props.panelId, selectedKey])
 
+    // No tab selected (`selectedKey: null`): the vendor still holds its first enabled tab as selected, so the DOM is made to say what the page says: every
+    // tab `aria-selected="false"` and without the vendor's `data-selected` (which every selected look of the stylesheet reads). The vendor writes those
+    // attributes only when its own value changes, so a mutation watch keeps them off. Leaving `null` writes the truth back from the selected key once
+    // (a layout effect runs after the vendor's own commit), since the vendor may think the tab is selected already and write nothing.
+    const wasNone = useRef(false)
+    useLayoutEffect(() => {
+        const frame = frameRef.current
+        if (!isClientReady || frame === null) return
+        const tabsOf = () => Array.from(frame.querySelectorAll<HTMLElement>("[role='tab']"))
+        if (!none) {
+            if (wasNone.current) {
+                for (const tab of tabsOf()) {
+                    const chosen = tab.querySelector<HTMLElement>("[data-grammar-tab-id]")?.dataset.grammarTabId === selectedKey
+                    tab.setAttribute("aria-selected", chosen ? "true" : "false")
+                    if (chosen) tab.setAttribute("data-selected", "true")
+                    else tab.removeAttribute("data-selected")
+                }
+            }
+            wasNone.current = false
+            return
+        }
+        wasNone.current = true
+        const unselect = () => {
+            for (const tab of tabsOf()) {
+                if (tab.getAttribute("aria-selected") !== "false") tab.setAttribute("aria-selected", "false")
+                if (tab.hasAttribute("data-selected")) tab.removeAttribute("data-selected")
+                // The vendor points its selected tab at a panel of its own, which a page body is not: with no panel named, nothing is controlled.
+                if (props.panelId === undefined && tab.hasAttribute("aria-controls")) tab.removeAttribute("aria-controls")
+            }
+        }
+        const observer = new MutationObserver(unselect)
+        observer.observe(frame, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected", "data-selected"] })
+        unselect()
+        return () => observer.disconnect()
+    }, [isClientReady, none, selectedKey, items, props.panelId])
+    // The vendor selection is the first tab when nothing is selected, and a press on a tab that is already selected is no change for it: the press of
+    // that one tab is read here (capture, before the vendor stops the event), pointer and keyboard, so the strip answers it like any other.
+    const activateVendorNone = (event: SyntheticEvent<HTMLElement>) => {
+        if (!none || vendorNoneKey === undefined) return
+        if (event.type === "keydown") {
+            const key = (event as KeyboardEvent<HTMLElement>).key
+            if (key !== "Enter" && key !== " ") return
+        }
+        const tab = (event.target as HTMLElement).closest<HTMLElement>("[role='tab']")
+        if (tab === null || tab.querySelector<HTMLElement>("[data-grammar-tab-id]")?.dataset.grammarTabId !== vendorNoneKey) return
+        // A link tab's own anchor opens its route on a click and on Enter; the keyboard path of a plain tab is read here.
+        if (event.type === "keydown" && tab.tagName === "A") return
+        if (event.type === "keydown") event.preventDefault()
+        select(vendorNoneKey)
+    }
+
     // The vendor indicator fills its tab and animates width. A label edit resizes the selected tab, so the
     // indicator follows at once: the frame disables that width transition for the commit that changed a label.
     const labelSignature = items.map((item) => `${item.id}|${item.label}`).join(", ")
@@ -303,7 +369,7 @@ const TabsInner = (props: TabsProps) => {
     const hasEnd = !isPill && props.end !== undefined && props.end !== null && props.end !== false
     // A progress strip (0.64.65): any underline tab carries a `progress` share; the fill replaces the selected underline (the stylesheet hides the vendor indicator).
     const hasProgress = !isPillLook && items.some((item) => item.progress !== undefined)
-    const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false", ...(hasProgress ? { "data-grammar-tabs-progress": "true" } : {}) } as const
+    const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false", ...(hasProgress ? { "data-grammar-tabs-progress": "true" } : {}), ...(none ? { "data-grammar-tabs-none": "true" } : {}) } as const
 
     // `filter`: the tabs that do not fit fold into a "+n" menu. All tabs draw once to be measured (the widths are kept), then
     // the fit is recomputed from those widths whenever the frame resizes; the selected tab is always one of the shown.
@@ -314,7 +380,7 @@ const TabsInner = (props: TabsProps) => {
     const gap = useRef(0)
     const fitSignature = folds ? items.map((item) => `${item.id}|${item.label}|${item.count ?? ""}`).join("\u0000") : ""
     const renderAll = folds && fittedFor !== fitSignature
-    const selectedIndex = items.findIndex((item) => item.id === selectedKey)
+    const selectedIndex = items.findIndex((item) => item.id === currentKey)
     const MORE_WIDTH = 64
     const fit = () => {
         const frame = frameRef.current
@@ -444,7 +510,7 @@ const TabsInner = (props: TabsProps) => {
         </HeroTabs.Tab>
     ))
 
-    return <div ref={frameRef} className={tabsFrameClassName} data-contract={frameContract} {...frameData} data-grammar-tabs-client="ready" data-grammar-tab-labels={props.labelVisibility ?? "responsive"} {...(renderAll ? { "data-grammar-tabs-measuring-fit": "true" } : {})}>
+    return <div ref={frameRef} className={tabsFrameClassName} data-contract={frameContract} {...frameData} data-grammar-tabs-client="ready" data-grammar-tab-labels={props.labelVisibility ?? "responsive"} {...(renderAll ? { "data-grammar-tabs-measuring-fit": "true" } : {})} {...(none ? { onClickCapture: activateVendorNone, onKeyDownCapture: activateVendorNone } : {})}>
         <HeroTabs
             variant={isPillLook ? "primary" : "secondary"}
             {...(selectedKey === undefined ? {} : { selectedKey })}
@@ -469,7 +535,7 @@ const TabsInner = (props: TabsProps) => {
             </HeroTabs.List>
         </HeroTabs>
         {foldedItems.length === 0 ? null : (
-            <span className="starci-core-tabs-more" {...(foldedItems.some((item) => item.id === selectedKey) ? { "data-grammar-tabs-more-selected": "true" } : {})}>
+            <span className="starci-core-tabs-more" {...(foldedItems.some((item) => item.id === currentKey) ? { "data-grammar-tabs-more-selected": "true" } : {})}>
                 <DropdownMenu
                     placement="bottom end"
                     entries={[{ kind: "section", id: "folded-tabs", items: foldedItems.map((item) => ({ id: item.id, label: labelOf(item), onAction: () => select(item.id) })) }]}

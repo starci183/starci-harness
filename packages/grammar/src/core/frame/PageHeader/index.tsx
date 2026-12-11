@@ -27,6 +27,9 @@ export type PageHeaderTabs = Omit<SecondaryTabsProps, "appearance" | "inset">
  * page and stands flush on the header's line; row 2 narrows the view row 1 shows, as compact filter tabs on the toolbar tier (its `lead`, its `end`
  * controls, its chips and "Xoá lọc", its phone sheet). The header draws both, so they stick together, share the inset and close on ONE hairline; the
  * active view only supplies row 2's data. `toolbar` is the same tier for filters that are not tabs, only when there is no row 2.
+ *
+ * A page that shares the header but is none of its tabs (a profile page under a section's header, a detail page) gives row 1 `selectedKey: null`
+ * (0.64.67): the strip stays and works, no tab is selected (no underline, no `aria-selected`), and the page body is no tab's panel.
  */
 type PageHeaderTabRows =
     | { readonly tabs?: undefined; readonly subTabs?: never; readonly toolbar?: ReactNode }

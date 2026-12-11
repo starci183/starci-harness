@@ -11,7 +11,7 @@ import type { NoChildren } from "../../tier.js"
 /**
  * The plate an icon-only action wears is one of the Button's four looks (owner, 2026-11-22; `link` 2026-12-02 "icon as link"), from `variant`:
  * `border` (the default) the outline plate, for an icon action that stands as a control (a close, a glyph action beside a card title, a toolbar);
- * `link` paints nothing (clear at rest, dimmed on hover, accent when `isActive`), only in a tight spot (a row's "...", an explorer head's upload, attach in a composer);
+ * `link` is the GHOST icon button (0.64.51, owner "icon as link"; the vendor ghost, repainted): it paints nothing in any state (clear at rest, no ring, no hover ground, dimmed on hover, accent when `isActive`), only in a tight spot (a row's "...", an explorer head's upload, attach in a composer). There is no `ghost` value: the owner's rule "a row's more is a ghost icon button, never a bordered circle" is `variant="link"`, which `RowMore` and a `ListRow` or `Section kind="list"` row `menu` already use;
  * `primary` the solid accent plate (one per view); `danger` the destructive one. With neither `source` nor `glyph` it draws the close glyph.
  */
 type IconButtonGlyph =
