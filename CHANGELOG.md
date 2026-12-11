@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.230 - 2026-12-11
+
+- Changed: the CLI requires @starci/hfs@6.17.50, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 ## 1.1.0-alpha.229 - 2026-12-11
 
 - Changed: the CLI requires @starci/hfs@6.17.45, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
