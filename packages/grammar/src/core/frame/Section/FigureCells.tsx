@@ -31,7 +31,7 @@ export const figureItems = (items: readonly Figure[], isLoading: boolean): reado
  * figures, each its own tile on the soft neutral ground at the control radius, no border and no line between them, 12 apart. It answers its own
  * width, not the viewport's: one row from 40rem, 2 x 2 from 18rem, one column below.
  * A real `<dl>`: the term, then the figure and its unit, then its meta as a second `<dd>` of the same term.
- * A figure's `tone` inks its value (a state in words, "Đang bật"); its `action` is a round 32 `IconButton` at the end of the value line (0.64.28).
+ * A figure's `tone` draws a small tone dot before its label and never tints the value (0.64.70); its `action` is a round 32 `IconButton` at the end of the value line (0.64.28).
  */
 export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly items: readonly Figure[]; readonly isLoading: boolean; readonly isDisabled?: boolean }) => {
     const pending = (value: string | number) => <SkeletonPlaceholder>{value}</SkeletonPlaceholder>
@@ -48,7 +48,7 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
             {items.map((item) => {
                 const follows = item.href !== undefined && !isLoading && !isDisabled && item.isDisabled !== true
                 return (
-                <div key={item.id} className="starci-core-description-pair" style={{ "--starci-core-figure-chars": String(item.value).length } as CSSProperties} data-grammar-description-pair="true" data-grammar-figure-destination={item.href === undefined ? undefined : "true"}>
+                <div key={item.id} className="starci-core-description-pair" style={{ "--starci-core-figure-chars": String(item.value).length } as CSSProperties} data-grammar-description-pair="true" data-grammar-figure-destination={item.href === undefined ? undefined : "true"} {...(item.tone === undefined || isLoading ? {} : { "data-grammar-figure-tone": item.tone })}>
                     <dt className="starci-core-description-term starci-core-description-stat-term">
                         {item.icon === undefined ? null : <IconTile source={item.icon} tone="neutral" />}
                         <span>{item.term}</span>

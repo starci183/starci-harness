@@ -8,5 +8,6 @@ export default {
     rules: {
         "starci-grammar/no-literal": true,
         "starci-grammar/spacing-scale": true,
+        "starci-grammar/soft-ground": true,
     },
 }

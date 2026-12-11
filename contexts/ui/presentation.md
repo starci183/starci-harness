@@ -398,6 +398,13 @@ A surface and its foreground always travel as a pair. Prefer the earliest that w
 
 Soft faces are translucent, so contrast is measured on the composed pixels, never on the token.
 
+**Soft ramps are for marks.** The `--grammar-soft-<hue>-<step>` ramps (the tone-soft pairs) paint chips, badges, tone dots and tone marks
+only, never a ground: a surface, card, tile, figure, pane, panel or any large area takes the app palette's semantic surface tokens
+(SURFACE-1 to SURFACE-3: `--surface`, `--surface-secondary`, `--default`) with their foreground pair, the label `--muted`, a figure's value
+`--foreground`. A tone never tints a figure's digits; a figure that signals carries a small tone dot or chip beside its label. Why: the
+soft ramps carry a hue (the neutral one is warm), while an app's palette neutrals may carry none, so a soft ground tints a whole region
+off the palette. Enforced by `starci-grammar/soft-ground` (`@starci/grammar scripts/lint/stylelint-plugin.mts`) on the Grammar's own sheets.
+
 **One white ground (full white).** Every page, pane, rail, card well and chat thread stands on one white ground:
 the page token `--background` is the surface token `--surface` (`owner: @starci/grammar src/core/theme.css`,
 `src/offset-pop/theme.css`), and dark mode keeps one dark ground the same way. Regions are told apart by hairline dividers

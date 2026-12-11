@@ -2145,10 +2145,21 @@
         white-space: nowrap;
     }
 
-    /* A figure whose value is a state in words (`Figure tone`, 0.64.28): the value in the tone's soft foreground (hue-800), no dot, no badge. */
-    .starci-core-description-figure[data-grammar-figure-tone="success"] .starci-core-description-figure-value { color: var(--success-soft-foreground); }
-    .starci-core-description-figure[data-grammar-figure-tone="warning"] .starci-core-description-figure-value { color: var(--warning-soft-foreground); }
-    .starci-core-description-figure[data-grammar-figure-tone="danger"] .starci-core-description-figure-value { color: var(--danger-soft-foreground); }
+    /*
+     * A figure that signals (`Figure tone`, 0.64.70): a tone NEVER tints the value; the number stays in --foreground. The signal is one small round dot
+     * in the tone's colour before the label (the pair carries `data-grammar-figure-tone`), the size of a StatusDot.
+     */
+    .starci-core-description-pair[data-grammar-figure-tone] .starci-core-description-stat-term::before {
+        content: "";
+        flex: none;
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border-radius: var(--grammar-radius-round);
+    }
+
+    .starci-core-description-pair[data-grammar-figure-tone="success"] .starci-core-description-stat-term::before { background: var(--success); }
+    .starci-core-description-pair[data-grammar-figure-tone="warning"] .starci-core-description-stat-term::before { background: var(--warning); }
+    .starci-core-description-pair[data-grammar-figure-tone="danger"] .starci-core-description-stat-term::before { background: var(--danger); }
 
     /*
      * A figure's own command (`Figure action`, 0.64.28): the value line runs the cell's width and centres its parts, so the round 32 button stands at
@@ -2233,7 +2244,8 @@
 
     /*
      * THE FIGURE TILES (owner 2026-12-11, "C đi trò"): the one look of a strip of figures, wherever it stands (the page, a pane, a drawer). Each
-     * figure is its own tile on the soft neutral ground (`--grammar-soft-neutral-50`), at the control radius (12), with NO border, no shadow and no
+     * figure is its own tile on the app palette's secondary surface (`--surface-secondary`, its words `--surface-secondary-foreground`, the label
+     * `--muted`, the value `--foreground`; 0.64.70: never a soft chip ramp, which tinted it beige), at the surface radius (12), with NO border, no shadow and no
      * line between the tiles: the tiles stand 12 apart (`--grammar-row-gap`) and the strip itself draws nothing, so no hairline runs above, under or
      * between them. Each tile keeps the card inset (16). The strip answers its own width: one row from 40rem, 2 x 2 from 18rem, one column below,
      * a last odd tile growing across its row. Five tiles: one row from 52rem, 3 + 2 from 30rem, 2 + 2 + 1 below.
@@ -2251,7 +2263,8 @@
         border: 0;
         border-radius: var(--grammar-radius-surface);
         padding: var(--grammar-inset-card);
-        background: var(--grammar-soft-neutral-50);
+        background: var(--surface-secondary);
+        color: var(--surface-secondary-foreground);
         box-shadow: none;
         /* A tile never passes the strip's edge: a value wider than the tile (a long word) ends in an ellipsis inside it. */
         min-width: min(calc(var(--starci-core-figure-size) * var(--starci-core-figure-digit) * var(--starci-core-figure-chars) + 2 * var(--grammar-inset-card)), 100%);

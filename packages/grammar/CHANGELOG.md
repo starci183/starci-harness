@@ -2,6 +2,15 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.70 - 2026-12-11
+
+- Fixed (lane h-pane-header-narrow, NIVO launch's VPS detail head at 375; stories `Navigation & Data/Pane header` `NarrowPrimaryPhone375`, `NarrowPrimaryPhone320`, `DescriptionWrapsPhone`): a narrow `PaneHeader` (below 36rem of its own width) no longer squeezes its title and description into a narrow column between the back control, the mark, the "..." menu and a long primary `Button`. The primary `Button` of `actions` drops to a line of its own under the title row, start-aligned; the back control, the mark, the copy and the icon buttons ("...", the drawer opener, close) keep the first row; a head whose `actions` hold icon buttons only stays one row. The title and the description are one line each there, ended in an ellipsis (a wider head still lets the description wrap, 0.64.66). The `actions` content is wrapped in `.starci-core-pane-header-primary`; the head row may wrap (its copy grows from 0, so a wide head never does).
+- Fixed (owner 2026-12-11, "MÀU NÀY MÀU GÌ PHẢI LÀ MÀU BACKGROUND HAY FOREGROUND CHỨ"): the figure tiles (`Section kind="figures"`) stood on `--grammar-soft-neutral-50`, a warm beige from the chip ramp, off a palette whose neutrals carry no hue. Each tile now stands on the palette's `--surface-secondary` with `--surface-secondary-foreground`; the label is `--muted`, the value `--foreground`; dark mode follows the tokens.
+- Changed: a figure's `tone` never tints its value (the digits were drawn in the tone's soft foreground, a brown "1" for warning). The value is always `--foreground`; a toned figure draws one small round dot in the tone's colour (`--success`, `--warning`, `--danger`) before its label. The pair carries `data-grammar-figure-tone`.
+- Added: `starci-grammar/soft-ground`, a stylelint rule of the Grammar's own sheets that refuses a `--grammar-soft-*` ramp as the background of a surface, card, tile, figure, pane, panel or other ground part; contexts/ui/presentation.md "Soft ramps are for marks" states the rule. The figure tile was the only such ground in the Grammar.
+- Changed (NIVO launch review: the figure tiles hugged the page header's line, 8 under it): under a standard `PageHeader` band with no tabs and no toolbar, which closes on its hairline since 0.64.68, the body now starts one tab line step (16, `--grammar-tab-line-gap`) under the line, the same as under a band with tabs; it was 8. A band with a toolbar keeps 8 under its line.
+- No codemod needed. Apps: nothing to change; a narrow detail head and the figure tiles take the new look on the pin of this version.
+
 ## 0.64.69 - 2026-12-11
 
 - Changed (lane h-grammar-radius, owner decision 2026-12-11; story `Foundations/Radius`): the corner system is six roles and one knob. An app

@@ -2105,7 +2105,7 @@ mustKeep:
       owner: ui/components/page-header.md
     - id: DNA-COMMON-PAGE-BODY-GAP
       role: page
-      law: "The page owns its rhythm, the region step between the body's sections; where the body starts follows the header rhythm (owner 2026-12-02): 16 under the level-1 tab line, 8 under a band with no tabs (24 from the header to the content), 8 under the toolbar tier's closing hairline (ui/components/page-header.md \"The sticky header and its tiers\")."
+      law: "The page owns its rhythm, the region step between the body's sections; where the body starts follows the header rhythm (owner 2026-12-02): 16 under the level-1 tab line, 16 under the closing hairline of a band with no tabs and no toolbar, 8 under the toolbar tier's closing hairline (ui/components/page-header.md \"The sticky header and its tiers\")."
       measure:
         kind: style
         select: ':is([data-component="Page"], [data-component="Page"] > [data-grammar-page-body])'

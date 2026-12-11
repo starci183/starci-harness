@@ -60,3 +60,28 @@ export const TrendAndSparkline: Story = {
     </Matrix>
   ),
 };
+
+/**
+ * THE TILE IS THE PALETTE'S SECONDARY SURFACE, THE VALUE IS THE FOREGROUND (0.64.70). Each tile stands on `--surface-secondary` (never a soft chip ramp,
+ * which drew a warm beige); the label is `--muted` and every value `--foreground`. A toned figure keeps its digits in the foreground and draws one small
+ * dot in the tone's colour before its label.
+ */
+export const ToneDotNeverInk: Story = {
+  name: 'Tone is a dot, never the digits (0.64.70)',
+  render: () => (
+    <Matrix maxWidth={960}>
+      <State label="Live, waiting, behind (warning), silent (danger)" direction="column">
+        <G.Section
+          kind="figures"
+          ariaLabel="Deployments"
+          items={[
+            { id: 'live', term: 'Running', value: 2 },
+            { id: 'waiting', term: 'Waiting to install', value: 1 },
+            { id: 'behind', term: 'Behind 1.4.0', value: 1, tone: 'warning' },
+            { id: 'silent', term: 'License silent over 24 hours', value: 1, tone: 'danger' },
+          ]}
+        />
+      </State>
+    </Matrix>
+  ),
+};

@@ -531,8 +531,10 @@ region's are one flat wrapping row: the filter tabs, the search and its selects 
 step the tabs and the search take a line each and the compact selects share the next at their content width. A region the page title already names supplies `ariaLabel` in place of `title`, as a headless list or strip does.
 
 `kind="figures"` is the one look of key figures, the figure tiles, wherever it stands (the page, a pane, a drawer; owner 2026-12-11):
-each figure its own tile on the soft neutral ground (`--grammar-soft-neutral-50`) at the control radius (12), with no border, no shadow
-and no line between the tiles, 12 apart (`--grammar-row-gap`); the strip itself draws no hairline. A cell's inset and
+each figure its own tile on the secondary surface (`--surface-secondary`, SURFACE-3 of [ui/presentation](../ui/presentation.md); never a
+`--grammar-soft-*` ramp, "Soft ramps are for marks") at the surface radius (12), with no border, no shadow and no line between the tiles,
+12 apart (`--grammar-row-gap`); the strip itself draws no hairline. The label is `--muted` and the value always `--foreground`: a figure's
+`tone` never tints the value, it draws one small dot in the tone's colour before the label. A cell's inset and
 type are [ui/presentation](../ui/presentation.md) `space.choose.component` and FONT-5, and a cell may be a native destination.
 The strip answers its own width (container query, no script): one row from 40rem, 2 x 2 from 18rem, one column below, a last odd
 cell spanning its row; five cells take one row from 52rem, 3 + 2 from 30rem and 2 + 2 + 1 below. The strip stands in its own

@@ -1,6 +1,6 @@
 /**
  * The Stylelint rules of the grammar's own stylesheets (`stylelint.config.mjs`). The package publishes CSS an app
- * cannot restyle, so a literal in it reaches every app: 2px and 6px once shipped to npm. Two rules close the door.
+ * cannot restyle, so a literal in it reaches every app: 2px and 6px once shipped to npm. Three rules close the door.
  *
  *   starci-grammar/no-literal    a component rule holds no hardcoded colour, radius, type size, shadow geometry, motion
  *                                 or opacity, and no `var()` fallback that is a literal. It reads a token or a ramp. A corner
@@ -8,6 +8,8 @@
  *   starci-grammar/spacing-scale a padding, margin, gap or inset is on the scale 0 4 8 12 24 32 (src/common/spacing.ts), never
  *                                 fluid; 16 is written once, as the value of `--grammar-inset-card`, the judgement
  *                                 `@starci/stylelint-canon` `starci/spacing-scale` makes of these same sheets.
+ *   starci-grammar/soft-ground   a surface, card, tile, figure, pane or other large ground never takes a `--grammar-soft-*` ramp as its
+ *                                 background: those ramps are for chips, badges and tone marks; a ground reads a semantic surface token.
  *
  * A custom property declaration is a token definition: it may hold a literal (the ramps in `src/common/ramps.css`, a
  * family's `theme.css`), and only its `var()` fallbacks are judged. Colour keywords belong to `forced-colors` alone.
@@ -242,5 +244,34 @@ const spacingScaleBase = (primary: unknown) => (root: Root, result: PostcssResul
 }
 const spacingScale = createPlugin(spacingRuleName, Object.assign(spacingScaleBase, { ruleName: spacingRuleName, messages: spacingMessages }))
 
-export const plugins: readonly Plugin[] = [noLiteral, spacingScale]
+/*
+ * THE SOFT RAMPS ARE FOR MARKS (0.64.70): `--grammar-soft-<hue>-<step>` is the chip, badge and tone-mark ramp, a hued tint. A surface, a card, a tile, a
+ * figure, a pane or any large ground is painted from the app's semantic surface tokens (`--surface`, `--surface-secondary`, `--surface-tertiary`,
+ * `--default`), whose neutrals carry the brand palette's hue (none for a chroma-0 palette); a soft ramp there tints a whole region off the palette.
+ */
+const softGroundRuleName = "starci-grammar/soft-ground"
+const softGroundMessages = utils.ruleMessages(softGroundRuleName, {
+    ground: (selector: string, token: string) =>
+        `"${selector}" paints a large ground with the chip ramp ${token}: a surface, card, tile, figure or pane takes a semantic surface token (--surface-secondary, --surface-tertiary, --default); the soft ramps are for chips, badges and tone marks only`,
+})
+const BACKGROUND_PROPERTY = /^background(?:-color|-image)?$/
+const SOFT_RAMP = /--grammar-soft-[a-z]+-\d+/
+/** The parts that are grounds, not marks: surfaces, cards, tiles, figures, panes, panels, sheets, the description pairs and strips. */
+const GROUND_PART = /(?:surface|card|tile|figure|pane|panel|sheet|description-pair|strip|section|page|frame|drawer|dialog|popover)(?![\w-]*(?:chip|badge|dot|mark|icon|glyph))/
+
+const softGroundBase = (primary: unknown) => (root: Root, result: PostcssResult): void => {
+    if (!utils.validateOptions(result, softGroundRuleName, { actual: primary, possible: [true] })) return
+    root.walkDecls((decl) => {
+        if (!BACKGROUND_PROPERTY.test(decl.prop.toLowerCase())) return
+        const token = SOFT_RAMP.exec(decl.value)?.[0]
+        if (token === undefined) return
+        const parent = decl.parent
+        const selector = parent !== undefined && parent.type === "rule" ? (parent as unknown as { readonly selector: string }).selector : ""
+        if (!GROUND_PART.test(selector)) return
+        utils.report({ result, ruleName: softGroundRuleName, message: softGroundMessages.ground(selector.replace(/\s+/g, " ").slice(0, 120), token), node: decl, word: token })
+    })
+}
+const softGround = createPlugin(softGroundRuleName, Object.assign(softGroundBase, { ruleName: softGroundRuleName, messages: softGroundMessages }))
+
+export const plugins: readonly Plugin[] = [noLiteral, spacingScale, softGround]
 export default plugins
