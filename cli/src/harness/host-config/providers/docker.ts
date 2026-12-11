@@ -221,6 +221,138 @@ export const registryStack = (addon: Addon, context: ProviderContext): { readonl
     return { file: draft.replace("RENDER", render), config, configName, render }
 }
 
+// ---------------------------------------------------------------------------------------------------------------- pull mirror (zot, bearer-only)
+
+/** Where a pull mirror's zot reads the token service's certificate and its sync credentials. */
+const MIRROR_CERT = "/etc/zot/registry-token.crt"
+const MIRROR_CREDENTIALS = "/run/secrets/sync-credentials"
+
+/** The registry host a pull mirror syncs from over TLS (mirror.upstream, a domain of its source). Not the source's swarm name: `<stack>_zot`
+ * has an underscore, which no image reference admits (regclient's host grammar), so zot's sync could not parse it. */
+export const mirrorUpstream = (addon: Addon): string => addon.mirror?.upstream ?? ""
+
+/** A pull mirror's zot config: Bearer auth only (the token service's certificate, its issuer and service; a token's access claim is its only
+ * grant, so there is no account and no accessControl), and the sync extension copying the prefixes from the source registry on demand and every poll. */
+export const mirrorConfig = (addon: Addon): string => {
+    const bearer = addon.bearer
+    const mirror = addon.mirror
+    if (bearer === undefined || mirror === undefined) throw new Error(`${addon.name} is no pull mirror`)
+    return `${JSON.stringify(
+        {
+            distSpecVersion: "1.1.1",
+            storage: { rootDirectory: "/var/lib/registry", gc: true, dedupe: true },
+            http: {
+                address: "0.0.0.0",
+                port: "5000",
+                auth: { bearer: { realm: bearer.realm, service: bearer.service, cert: MIRROR_CERT, issuer: bearer.issuer } },
+            },
+            log: { level: "info" },
+            extensions: {
+                sync: {
+                    enable: true,
+                    credentialsFile: MIRROR_CREDENTIALS,
+                    registries: [{ urls: [`https://${mirrorUpstream(addon)}`], onDemand: true, pollInterval: mirror.poll, tlsVerify: true, content: mirror.prefixes.map((prefix) => ({ prefix })) }],
+                },
+            },
+        },
+        null,
+        2,
+    )}\n`
+}
+
+/** A pull mirror's stack file; `${SYNC_SECRET}` is filled on the host by `docker stack deploy` from the secret the credentials step made there. */
+export const mirrorStack = (addon: Addon, context: ProviderContext): { readonly file: string; readonly config: string; readonly configName: string; readonly render: string } => {
+    const config = mirrorConfig(addon)
+    const configName = `${addon.name}_config_${sha12(config)}`
+    const network = context.config.edge?.network ?? "edge"
+    const limits: Limits = addon.limits ?? { cpus: 2, memory: "2g" }
+    const body = {
+        version: "3.8",
+        services: {
+            zot: {
+                image: context.images.zot,
+                configs: [{ source: "zot_config", target: "/etc/zot/config.json" }],
+                secrets: [{ source: "sync_credentials", target: "sync-credentials" }],
+                volumes: [
+                    { type: "bind", source: addon.data ?? "", target: "/var/lib/registry" },
+                    { type: "bind", source: addon.bearer?.cert ?? "", target: MIRROR_CERT, read_only: true },
+                ],
+                networks: [network],
+                deploy: { replicas: 1, resources: { limits: { cpus: String(limits.cpus), memory: `${String(mebibytes(limits.memory))}M` } }, restart_policy: { condition: "any" }, labels: { "starci.host-config.render": "RENDER" } },
+            },
+        },
+        configs: { zot_config: { external: true, name: configName } },
+        secrets: { sync_credentials: { external: true, name: "${SYNC_SECRET}" } },
+        networks: { [network]: { external: true } },
+    }
+    const draft = stringify(body, { lineWidth: 0 })
+    const render = sha12(draft)
+    return { file: draft.replace("RENDER", render), config, configName, render }
+}
+
+const mirrorSteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
+    const stack = mirrorStack(addon, context)
+    const mirror = addon.mirror
+    const from = context.config.addons.find((entry) => entry.name === mirror?.from)
+    if (mirror === undefined || from === undefined) throw new Error(`${addon.name} is no pull mirror`)
+    const own = accountsDir(addon)
+    const password = `${accountsDir(from)}/${mirror.account}`
+    const upstream = mirrorUpstream(addon)
+    const cacheMib = mebibytes(addon.cache ?? "1Gi")
+    const credentials = [
+        "set -euo pipefail",
+        `[ -s ${q(addon.bearer?.cert ?? "")} ] || { echo ${q(`no token certificate at ${addon.bearer?.cert ?? ""}: put the token service's public certificate there first`)} >&2; exit 1; }`,
+        `[ -s ${q(password)} ] || { echo ${q(`no password file ${password}: apply ${from.name} first (it makes ${mirror.account})`)} >&2; exit 1; }`,
+        `install -d -m 0755 ${q(addon.data ?? "")}`,
+        `install -d -m 0700 ${q(own)}`,
+        // The cache must fit: zot has no size cap of its own, so the disk under the data folder must hold the declared cache when it is made.
+        `used=$(du -sm ${q(addon.data ?? "")} | cut -f1)`,
+        `avail=$(df -Pm ${q(addon.data ?? "")} | awk 'NR==2 {print $4}')`,
+        `[ $((avail + used)) -ge ${String(cacheMib)} ] || { echo "the disk under ${addon.data ?? ""} has $((avail + used)) MiB for a ${addon.cache ?? ""} cache" >&2; exit 1; }`,
+        "umask 077",
+        // The robot's password is read into the shell and written by printf (a builtin): never printed, never in an argv. Robot passwords are
+        // openssl base64 with / + = removed, so they need no JSON escaping.
+        `pw=$(cat ${q(password)})`,
+        `printf '{"%s":{"username":"%s","password":"%s"}}\\n' ${q(upstream)} ${q(mirror.account)} "$pw" > ${q(`${own}/sync-credentials.json`)}`,
+        "unset pw",
+        `name=${q(`${addon.name}_sync_`)}$(sha256sum ${q(`${own}/sync-credentials.json`)} | cut -c1-12)`,
+        `docker secret inspect "$name" >/dev/null 2>&1 || docker secret create "$name" - < ${q(`${own}/sync-credentials.json`)} >/dev/null`,
+        `printf '%s\\n' "$name" > ${q(`${own}/secret-name`)}`,
+        "echo sync credentials ready",
+    ].join("\n")
+    const deploy = [
+        "set -euo pipefail",
+        `docker config inspect ${q(stack.configName)} >/dev/null 2>&1 || docker config create ${q(stack.configName)} - >/dev/null <<'STARCI_ZOT'`,
+        stack.config.trimEnd(),
+        "STARCI_ZOT",
+        `export SYNC_SECRET=$(cat ${q(`${own}/secret-name`)})`,
+        `docker stack deploy -c - ${q(addon.name)} <<'STARCI_STACK'`,
+        stack.file.trimEnd(),
+        "STARCI_STACK",
+    ].join("\n")
+    return [
+        { id: `addon.${addon.name}.credentials`, summary: `make the sync credentials of ${mirror.account} (read from ${from.name}'s root-only account file on the host) into a swarm secret; check the token certificate and the ${addon.cache ?? ""} cache fit`, root: true, script: credentials },
+        { id: `addon.${addon.name}.deploy`, summary: `deploy the swarm stack ${addon.name} (zot pull mirror, bearer-only, data ${addon.data ?? ""}, capped at ${String(addon.limits?.cpus ?? 2)} CPUs and ${addon.limits?.memory ?? "2g"})`, root: true, script: deploy },
+    ]
+}
+
+const mirrorPlan: AddonProvider["plan"] = (addon, context) => {
+    const subject = `addon ${addon.name} (pull mirror of ${addon.mirror?.from ?? ""} on ${addon.on})`
+    const stack = mirrorStack(addon, context)
+    const service = context.observed.services.find((entry) => entry.name === `${addon.name}_zot`)
+    if (service !== undefined) {
+        const render = service.labels["starci.host-config.render"]
+        if (render === stack.render && service.running >= 1) return unchanged(subject, `stack ${addon.name} at render ${render}, ${String(service.running)}/${String(service.desired)}`)
+        return { subject, action: "update", detail: [render === stack.render ? `${service.name} is ${String(service.running)}/${String(service.desired)}` : `render ${render ?? "(none)"} -> ${stack.render}`], steps: mirrorSteps(addon, context) }
+    }
+    const detail = [
+        `no stack ${addon.name}: deploy zot ${context.images.zot.split("@")[0] ?? ""}, data ${addon.data ?? ""}${context.observed.paths[addon.data ?? ""] === true ? " (exists)" : " (to create)"}, cache ${addon.cache ?? ""}`,
+        `bearer only: tokens of ${addon.bearer?.realm ?? ""} (iss ${addon.bearer?.issuer ?? ""}, aud ${addon.bearer?.service ?? ""}) verified with ${addon.bearer?.cert ?? ""} (mounted read-only); no account, no basic auth`,
+        `sync ${addon.mirror?.prefixes.join(", ") ?? ""} from https://${mirrorUpstream(addon)} as ${addon.mirror?.account ?? ""}, on demand and every ${addon.mirror?.poll ?? ""}`,
+    ]
+    return { subject, action: "create", memoryMib: mebibytes(addon.limits?.memory ?? "2g"), detail, steps: mirrorSteps(addon, context) }
+}
+
 const registrySteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
     const stack = registryStack(addon, context)
     const accounts = accountsDir(addon)
@@ -259,6 +391,7 @@ const registrySteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
 export const registryAddon: AddonProvider = {
     kind: "registry",
     plan: (addon, context) => {
+        if (addon.mirror !== undefined) return mirrorPlan(addon, context)
         const subject = `addon ${addon.name} (registry ${addon.image ?? addon.entry?.id ?? "zot"} on ${addon.on})`
         const stack = registryStack(addon, context)
         const service = context.observed.services.find((entry) => entry.name === `${addon.name}_zot`)
