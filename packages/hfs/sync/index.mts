@@ -126,13 +126,15 @@ export interface AppSourceFacts {
 }
 
 /**
- * The condition a slot's `managedWhen` names: `storage` (the project needs its own object store) or `swarm` (some environment of the stack declaration runs
- * docker-swarm, the one runtime stack-deploy.yml deploys). Without source facts (a render of the declaration alone, a scaffold) the starter's facts hold: its
+ * The condition a slot's `managedWhen` names: `storage` (the project needs its own object store), `swarm` (some environment of the stack declaration runs
+ * docker-swarm, the one runtime stack-deploy.yml deploys) or `k3s-ci` (some k3s environment declares deploy.auto, which k3s-deploy.yml deploys). Without source facts (a render of the declaration alone, a scaffold) the starter's facts hold: its
  * production is a Swarm environment.
  */
 const factHolds = (fact: string, source: AppSourceFacts | undefined): boolean => {
   // A stack the declaration does not decide (no declaration file, a hand-built stub) keeps the starter's Swarm workflow.
   if (fact === 'swarm') return source?.stack?.swarm !== false;
+  // k3s-ci: some k3s environment declares deploy.auto (the one condition under which k3s-deploy.yml is rendered); the starter declares none.
+  if (fact === 'k3s-ci') return source?.stack?.k3sCi === true;
   return fact !== 'storage' || source?.storageNeeded === true;
 };
 
@@ -964,15 +966,17 @@ const APP_RETIRED_FILES: Readonly<Record<string, string>> = Object.freeze({
 });
 /** The managed files an app keeps only while a condition holds (a `managedWhen` slot): without it sync retires them, each with the reason the dry run prints. */
 const STACK_DEPLOY_WORKFLOW = '.github/workflows/stack-deploy.yml';
-const SWARM_RETIRED_REASON = 'no environment of .starcistacks/application-stacks.yaml runs docker-swarm, the one runtime stack-deploy.yml deploys (a k3s environment is rolled by starci app stack deploy)';
+const SWARM_RETIRED_REASON = 'no environment of .starcistacks/application-stacks.yaml runs docker-swarm, the one runtime stack-deploy.yml deploys (a k3s environment deploys through k3s-deploy.yml)';
+const K3S_DEPLOY_WORKFLOW_PATH = '.github/workflows/k3s-deploy.yml';
+const K3S_RETIRED_REASON = 'no k3s environment of .starcistacks/application-stacks.yaml declares deploy.auto, the one deploy k3s-deploy.yml runs (it is rolled by starci app stack deploy)';
 /** Why a retired file goes: a retired file's own reason, else the folder's. */
-const retiredReason = (file: string): string => (file === STACK_DEPLOY_WORKFLOW ? SWARM_RETIRED_REASON : RETIRED_FILES[file] ?? APP_RETIRED_FILES[file] ?? 'an app generates no Supabase database types');
+const retiredReason = (file: string): string => (file === STACK_DEPLOY_WORKFLOW ? SWARM_RETIRED_REASON : file === K3S_DEPLOY_WORKFLOW_PATH ? K3S_RETIRED_REASON : RETIRED_FILES[file] ?? APP_RETIRED_FILES[file] ?? 'an app generates no Supabase database types');
 
 /**
  * The app-relative retired files, and files of the retired folders of an app, that still exist under `root`; sync --execute deletes them, the dry run reports them.
- * `swarm` false (no docker-swarm environment declared) retires stack-deploy.yml too.
+ * `swarm` false (no docker-swarm environment declared) retires stack-deploy.yml too, and `k3sCi` false (no k3s environment with deploy.auto) k3s-deploy.yml.
  */
-export function retiredFiles(root: string, { swarm = true }: { swarm?: boolean } = {}): string[] {
+export function retiredFiles(root: string, { swarm = true, k3sCi = false }: { swarm?: boolean; k3sCi?: boolean } = {}): string[] {
   const found: string[] = [];
   const walk = (rel: string): void => {
     const full = path.join(root, rel);
@@ -985,6 +989,7 @@ export function retiredFiles(root: string, { swarm = true }: { swarm?: boolean }
   for (const dir of RETIRED_DIRS) walk(dir);
   for (const file of Object.keys(APP_RETIRED_FILES)) walk(file);
   if (!swarm) walk(STACK_DEPLOY_WORKFLOW);
+  if (!k3sCi) walk(K3S_DEPLOY_WORKFLOW_PATH);
   return found;
 }
 
@@ -1082,7 +1087,8 @@ export async function runSync(argv: string[], { cwd = process.cwd(), out = (line
     else for (const edit of declared) out(`HFS_SYNC_DRIFT ${edit.path}: ${edit.reason}; run "npx --no-install starci app sync --execute"`);
     const notices: string[] = [];
     const { targets } = await renderRepo(root, { presets, parseYaml, notices });
-    const retired = retiredFiles(root, { swarm: readDeclaredStack(root, { parseYaml }).swarm !== false });
+    const stackFacts = readDeclaredStack(root, { parseYaml });
+    const retired = retiredFiles(root, { swarm: stackFacts.swarm !== false, k3sCi: stackFacts.k3sCi === true });
     if (targets.some(target => target.path === 'README.md')) for (const notice of new Set(notices)) out(notice);
     if (write) {
       const { held, unchecked } = guardWrites(root, guardedWrites(root, targets, retired), loadTs);

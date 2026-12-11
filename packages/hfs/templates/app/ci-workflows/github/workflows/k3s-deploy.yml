@@ -1,0 +1,153 @@
+{{header}}
+# Deploys a k3s environment of the app: a helm release on the environment's server (contexts/project/edition.md "Deploy targets"). This file only
+# assembles arguments: the logic lives in the verbs connect, deploy, rollback and disconnect of "starci app stack". It has two callers:
+#   ci.yml       calls it (workflow_call) once per k3s environment with deploy.auto, after a green verdict and the images job of a release tag (the images
+#                tagged with the release tag and the charts of images.charts published at its version).
+#   by hand      Actions > deploy k3s > Run workflow, from a release tag v* whose version is the package.json version.
+# operation deploy    ships the chart and the environment's value files to the server and runs helm upgrade --install --atomic with image.tag = the
+#                     release tag (the chart's own pre-upgrade hooks, its migrations, run inside it; a failed hook or a workload that never gets ready
+#                     rolls the upgrade back by --atomic), then the release and every workload must be ready and every deploy.verify.http journey
+#                     green; a check that fails after the upgrade runs helm rollback to the revision before it (--rollback-on-fail)
+# operation rollback  helm rollback to "revision", empty means the revision before the current one (services come back, data never does)
+# Every job binds the GitHub Environment named by "environment" (R294: a k3s environment CI deploys declares approval reviewers): its required reviewers
+# approve the run before any step, its deployment refs are restricted to the tags v*, and it holds:
+#   secrets SOPS_AGE_KEY (a key the environment's members are sealed to): it opens the member vps-ci under .starcistacks/<env>/secrets, the CI
+#           transport (VPS_SSH_KEY, VPS_KNOWN_HOSTS, VPS_HOST, VPS_USER, optional VPS_PORT)
+# Nothing else passes through CI: the cluster pulls the images with its own pull Secret, and the app's Secrets live on the cluster, made by the owner.
+# Inputs reach scripts only through env. The log of a public repository is public: no step prints a host or a path.
+name: deploy k3s
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: The k3s environment of .starcistacks to deploy, and the GitHub environment holding its key
+        required: true
+        type: string
+      operation:
+        description: deploy or rollback
+        required: false
+        type: string
+        default: deploy
+      revision:
+        description: "Rollback only: the helm revision to roll back to; empty means the revision before the current one"
+        required: false
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: The k3s environment of .starcistacks to deploy, and the GitHub environment holding its key
+        required: true
+        type: environment
+      operation:
+        description: Deploy the release of this tag, or roll back the release
+        required: true
+        type: choice
+        default: deploy
+        options:
+          - deploy
+          - rollback
+      revision:
+        description: "Rollback only: the helm revision to roll back to; empty means the revision before the current one"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: ${{ inputs.operation != 'rollback' }}
+    runs-on: {{ciRunsOnTrusted}}
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    concurrency:
+      group: k3s-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      STACK_ENVIRONMENT: ${{ inputs.environment }}
+    steps:
+      - name: require release tag
+        shell: bash
+        run: '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: release tag matches package version
+        run: node -e "const version=require('./package.json').version;if(process.env.GITHUB_REF_NAME!=='v'+version)process.exit(1)"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: {{nodeMajor}}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: install SOPS
+        uses: mdgreenwald/mozilla-sops-action@bb2d96a13ef438ad122e5827a57ebd75d6ff118d # v2.1.0
+        with:
+          version: v3.13.2{{k3sInstallAge}}
+      - name: connect to the k3s server
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: npx --no-install starci app stack connect --env "$STACK_ENVIRONMENT" --execute
+      - name: deploy the release
+        shell: bash
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: npx --no-install starci app stack deploy --env "$STACK_ENVIRONMENT" --tag "$GITHUB_REF_NAME" --rollback-on-fail --execute
+      - name: disconnect from the k3s server
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+        if: ${{ always() }}
+        run: npx --no-install starci app stack disconnect --env "$STACK_ENVIRONMENT" --execute
+
+  rollback:
+    if: ${{ inputs.operation == 'rollback' }}
+    runs-on: {{ciRunsOnTrusted}}
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    concurrency:
+      group: k3s-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      STACK_ENVIRONMENT: ${{ inputs.environment }}
+    steps:
+      - name: require release tag
+        shell: bash
+        run: '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: release tag matches package version
+        run: node -e "const version=require('./package.json').version;if(process.env.GITHUB_REF_NAME!=='v'+version)process.exit(1)"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: {{nodeMajor}}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: install SOPS
+        uses: mdgreenwald/mozilla-sops-action@bb2d96a13ef438ad122e5827a57ebd75d6ff118d # v2.1.0
+        with:
+          version: v3.13.2{{k3sInstallAge}}
+      - name: connect to the k3s server
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: npx --no-install starci app stack connect --env "$STACK_ENVIRONMENT" --execute
+      - name: roll the release back
+        shell: bash
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          revision=()
+          [ -z "$REVISION" ] || revision=(--release "$REVISION")
+          npx --no-install starci app stack rollback --env "$STACK_ENVIRONMENT" "${revision[@]}" --execute
+      - name: disconnect from the k3s server
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+        if: ${{ always() }}
+        run: npx --no-install starci app stack disconnect --env "$STACK_ENVIRONMENT" --execute

@@ -132,9 +132,50 @@ test('a k3s environment without a server renders, and refuses the verbs that wou
   await assert.rejects(deployK3s(ctx, config, { sourceSha: SHA }), /STACK_K3S_NO_REMOTE|names no server/);
 });
 
-test('R294 refuses deploy.auto on a k3s environment: CI deploys Swarm environments only', (t) => {
-  const root = tree(t, (text) => text.replace('      auto: false\n', '      auto: true\n'));
-  assert.ok(findings(root).some((finding) => /never deployed by CI/.test(finding.message)));
+/** The control environment CI deploys: auto, approval reviewers and a server. */
+const ciDeployed = (text: string): string => text.replace('      auto: false\n', '      auto: true\n      approval: reviewers\n      remote: {host: nivo-control, sealed: vps}\n');
+
+test('R294 admits deploy.auto on a k3s environment only behind required reviewers and with a server to reach', (t) => {
+  const bare = findings(tree(t, (text) => text.replace('      auto: false\n', '      auto: true\n'))).map((finding) => finding.message).join('\n');
+  assert.match(bare, /declare approval: reviewers/);
+  assert.match(bare, /declare deploy\.remote/);
+  const ciKey = findings(tree(t, (text) => ciDeployed(text).replace('      approval: reviewers\n', '      approval: reviewers\n      custody: ci-key\n'))).map((finding) => finding.message).join('\n');
+  assert.match(ciKey, /ci-key binds no GitHub Environment/);
+  assert.deepEqual(findings(tree(t, ciDeployed)).map((finding) => finding.message), []);
+});
+
+test('a k3s environment with deploy.auto: ci.yml calls k3s-deploy.yml after the verdict and the images, and sync renders k3s-deploy.yml only then', (t) => {
+  const stack = readDeclaredStack(tree(t, ciDeployed));
+  assert.equal(stack.k3sCi, true);
+  assert.equal(stack.swarm, false);
+  const variables = stackWorkflowVariables(stack, 'nivo', [{ name: 'admin', file: 'fe/apps/admin/Dockerfile' }, { name: 'admin-control', file: 'fe/apps/admin/Dockerfile' }], '22');
+  const job = variables.ciDeployJobs ?? '';
+  assert.match(job, /deploy-control:\n\s+needs: \[plan, verdict, images\]/);
+  assert.match(job, /needs\.plan\.outputs\.release == 'true' && needs\.verdict\.result == 'success' && needs\.images\.result == 'success'/);
+  assert.match(job, /uses: \.\/\.github\/workflows\/k3s-deploy\.yml\n\s+secrets: inherit\n\s+with:\n\s+environment: control\n\s+operation: deploy\n/);
+  assert.doesNotMatch(job, /stack-deploy\.yml|ci_run|images: \$/);
+  assert.match(variables.ciReleaseSummary ?? '', /a green verdict deploys control \(a k3s environment once a reviewer of its GitHub Environment approves\)/);
+  assert.match(variables.verdictDeploy ?? '', /deploy: runs \(release tag run, verdict green\): control/);
+  assert.match(variables.k3sInstallAge ?? '', /- name: install age/);
+  assert.equal(readDeclaredStack(tree(t)).k3sCi, false);
+  const root = tree(t);
+  fs.mkdirSync(path.join(root, '.github/workflows'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.github/workflows/k3s-deploy.yml'), 'name: deploy k3s\n');
+  assert.ok(retiredFiles(root, { swarm: false, k3sCi: false }).includes('.github/workflows/k3s-deploy.yml'));
+  assert.ok(!retiredFiles(root, { swarm: false, k3sCi: true }).includes('.github/workflows/k3s-deploy.yml'));
+});
+
+test('k3s-deploy.yml binds the Environment in every job, guards the release tag before any secret, and deploys by --tag with --rollback-on-fail', () => {
+  const template = fs.readFileSync(new URL('../templates/app/ci-workflows/github/workflows/k3s-deploy.yml', import.meta.url), 'utf8');
+  assert.equal((template.match(/environment: \$\{\{ inputs\.environment \}\}/g) ?? []).length, 2);
+  assert.match(template, /starci app stack deploy --env "\$STACK_ENVIRONMENT" --tag "\$GITHUB_REF_NAME" --rollback-on-fail --execute/);
+  assert.match(template, /starci app stack rollback --env "\$STACK_ENVIRONMENT" "\$\{revision\[@\]\}" --execute/);
+  for (const job of template.split(/\n  (?=deploy:|rollback:)/).slice(1)) {
+    assert.ok(job.indexOf('refs/tags/v*') < job.indexOf('secrets.SOPS_AGE_KEY'), 'the release-tag guard runs before the key is read');
+    assert.ok(job.indexOf("process.env.GITHUB_REF_NAME!=='v'+version") < job.indexOf('secrets.SOPS_AGE_KEY'));
+  }
+  const code = template.split(String.fromCharCode(10)).filter((line) => !line.startsWith('#')).join(String.fromCharCode(10));
+  assert.doesNotMatch(code, /docker |helm (?:upgrade|rollback|install)|kubectl /, 'the logic lives in the verbs');
 });
 
 test('STACKS_IMAGE_CHART_INVALID: images.charts names a chart folder with a Chart.yaml and a repository under the registry', () => {

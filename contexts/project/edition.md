@@ -94,7 +94,9 @@ slot or rule is the authority, not this page.
   `.starcistacks/<env>/infra/k3s/`, each existing), the atomic `timeoutSeconds` (default 600), the `kubeconfig` on the server (default
   `/etc/rancher/k3s/k3s.yaml`), `sudo`, and `secrets`: Kubernetes Secrets made from the keys of sealed members. `deploy.remote` is optional: declared, it names the server
   exactly as a Swarm environment does (`sealed` holds VPS_HOST, VPS_USER, privateKey and knownHosts); left out, the release is rolled by hand on the
-  server and the verbs that reach a server refuse (`STACK_K3S_NO_REMOTE`). `deploy.auto: true` is refused: CI deploys Swarm environments only.
+  server and the verbs that reach a server refuse (`STACK_K3S_NO_REMOTE`). `deploy.auto: true` (owner 2026-12-11: "ci cd phải tuân thủ chứ?") makes CI
+  deploy it from a release tag, and R294 admits it only with `approval: reviewers` (the reviewers set on the GitHub Environment of that name) and
+  `deploy.remote`: see "A k3s release from CI" below.
   `deploy.images` and `deploy.verify.http` read as they do there; the Swarm-only fields (`stack`, `volumes`, `secrets`, `environment`, `configs`, `passEnv`, `postDeploy`, `jobs`,
   `tasks`, `backup`, `notify`, `ingress`, `renamedFrom`, `dbUpgrade`) and `composeFiles` are refused: the chart and its values hold what they held.
   Owners: R294 (`STACKS_DEPLOY_CONFIG_INVALID`, and `STACKS_K3S_KIND_MISMATCH` when `runtime` and `deploy.kind` disagree),
@@ -108,8 +110,28 @@ slot or rule is the authority, not this page.
   readiness of its workloads; `rollback` runs `helm rollback` to `--release <revision>` or the revision before the current one (services come back,
   data never does). Owners: [`stack/k3s.mts`](../../packages/hfs/stack/k3s.mts), [`stack/cli.mts`](../../packages/hfs/stack/cli.mts). `build-args`
   prints the public build values of one published image (`--image <name>`), the step images.yml builds with, for a k3s release environment as for a Swarm
-  one. Not yet built: a k3s environment has no release journal or backup verb, and the chart's own migration jobs are its only data step. By design CI
-  never deploys a k3s environment: a k3s release is rolled from a release tag by `stack deploy --execute` or by hand on the server.
+  one. Not yet built: a k3s environment has no release journal or backup verb, and the chart's own migration jobs are its only data step. Without
+  `deploy.auto` a k3s release is rolled from a release tag by `stack deploy --tag v<version> --execute` or by hand on the server.
+- **A k3s release from CI.** A k3s environment with `deploy.auto: true` deploys ONLY from a release tag `v*` on main (owner 2026-12-11). ci.yml gets a
+  `deploy-<env>` job after the green verdict and the images job (its images tagged `v<version>`, its charts published at that version); it calls the
+  managed reusable `.github/workflows/k3s-deploy.yml` (slot `app.ci-k3s-deploy`, rendered while some k3s environment declares `deploy.auto`), whose jobs
+  bind the GitHub Environment of the environment's name: its required reviewers approve the run before any step, its deployment refs are the tags `v*`,
+  and its one secret `SOPS_AGE_KEY` opens the sealed member `vps-ci` (the CI transport: `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER`, optional
+  `VPS_PORT`). The deploy job runs `stack connect`, then `stack deploy --tag <tag> --rollback-on-fail --execute`: the chart and the value files are shipped
+  to the server and `helm upgrade --install --atomic --wait` runs with `image.tag` = the tag (the chart's pre-upgrade hooks, its migrations, run inside
+  it; a failed hook or a workload that never gets ready is rolled back by `--atomic`), then the release must be `deployed`, every Deployment and
+  StatefulSet ready and every `deploy.verify.http` journey green; a check that fails after the upgrade runs `helm rollback` to the revision before it.
+  A dispatch of k3s-deploy.yml from a release tag deploys or rolls back by hand. Nothing else passes through CI: the cluster pulls with its own pull
+  Secret and the app's Secrets are made on the cluster by the owner (a `deploy.k3s.secrets` entry would open more members with the same key, so an
+  environment that keeps its Secrets owner-made declares none). The runner must reach `VPS_HOST:VPS_PORT` over SSH (ci.runner decides where the jobs
+  run). Owners: R294, R251 (`HFS_DEPLOY_WORKFLOW`), ci-standard (`deploy-` jobs call stack-deploy.yml or k3s-deploy.yml),
+  [`stack/k3s.mts`](../../packages/hfs/stack/k3s.mts), [`sync/stack-images.mts`](../../packages/hfs/sync/stack-images.mts).
+- **A chart's migration Job adopts a hand-built database.** A chart's migration hook runs the `migrate` job image (`images.jobs`): `starci app db adopt
+  --database <name> --db-url-env <N>_DB_URL --if-pending --execute`, then `starci app db migrate --database <name> --db-url-env <N>_DB_URL --execute`, with
+  `STARCI_DB_ARMED=1`. A database whose chain was applied by hand (psql) has tables and no ledger; it declares
+  `database.databases.<name>.adopt.appliedThrough: <stamp>` (the last migration applied), and the first adopt records every active migration through
+  that stamp without running any, guarded by the tables the chain leaves (`DB_ADOPT_HISTORY_MISMATCH` otherwise; the hfs README's `db adopt`). Every
+  later run finds the ledger and adopts nothing.
 - Shared images and charts are public on ghcr.io; a project's own are private on registry.starci.org. The owner's rules, in his words:
   "image/chart chung lên ghcr, image/chart riêng từng dự án như nivo lên registry.starci.org", "nằm trong charts của starci-harness cả nhé
   cả pg, redis,...", and "dùng image họ lun nếu ok. và wrap image họ lại".
@@ -158,7 +180,8 @@ slot or rule is the authority, not this page.
   (`normalizeImageCharts`), slot `app.ci-images`.
 - `stack-deploy.yml` is rendered only while some environment runs docker-swarm (slot `app.ci-stack-deploy`, `managedWhen: [swarm]`); an app whose
   environments are all k3s has none, and `starci app sync --execute` retires a stale copy. ci.yml's header and verdict say what a release tag does as
-  rendered: images tagged, charts published, and a deploy only for a Swarm environment with `deploy.auto`.
+  rendered: images tagged, charts published, and a deploy for each environment with `deploy.auto` (a Swarm one through stack-deploy.yml, a k3s one
+  through k3s-deploy.yml, after a reviewer approves).
 - A front end may be hosted without its own image; back-end images stay required. Owner: slot `repo.app-image`.
 
 ## What CI runs

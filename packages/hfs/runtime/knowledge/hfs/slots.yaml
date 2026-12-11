@@ -662,7 +662,7 @@ slots:
     since: 3.3.0
     profiles: [app]
     # The Swarm stack deploy workflow: reusable (ci.yml calls it after the verdict for every environment with deploy.auto) and workflow_dispatch for the owner's manual operations; a thin file that calls `starci app stack`, rendered by starci app sync
-    # only while some environment runs docker-swarm (managedWhen: swarm); without one, sync retires it (a k3s environment is rolled by starci app stack deploy, never by CI).
+    # only while some environment runs docker-swarm (managedWhen: swarm); without one, sync retires it (a k3s environment deploys through k3s-deploy.yml, slot app.ci-k3s-deploy).
     path: ".github/workflows/stack-deploy.yml"
     presence: optional
     tracked: tracked
@@ -670,6 +670,20 @@ slots:
     tests: none
     managedBy: ci-workflows
     managedWhen: [swarm]
+    rules: [HFS_MANAGED_FILE_DRIFT]
+  - id: app.ci-k3s-deploy
+    since: 6.17.44
+    profiles: [app]
+    # The k3s deploy workflow: reusable (ci.yml calls it on a release tag after a green verdict and the images job, for every k3s environment with deploy.auto)
+    # and workflow_dispatch for the owner's manual deploy and rollback; a thin file that calls `starci app stack`, every job bound to the GitHub Environment whose
+    # required reviewers approve it (R294). Rendered by starci app sync only while some k3s environment declares deploy.auto (managedWhen: k3s-ci); without one, sync retires it.
+    path: ".github/workflows/k3s-deploy.yml"
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    managedBy: ci-workflows
+    managedWhen: [k3s-ci]
     rules: [HFS_MANAGED_FILE_DRIFT]
   - id: app.ci-cache-verify
     since: 3.20.0
