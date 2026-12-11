@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.40 - 2026-12-11
+
+- Changed (h-base-images-charts): the managed `.starcistacks/images/db/Dockerfile` is one `FROM ghcr.io/starci183/postgresql:17.11-starci.1@sha256:...`, the StarCi PostgreSQL: the same Docker Official postgres 17.11 server with pgvector 0.8.7 and pgmq 1.13.1 built in from their pinned upstream source (sha256 verified). The app's db build no longer runs apt or downloads anything, so PGDG dropping a package build can no longer break `db drift`, `db baseline --squash` or `stack up`. `PGVECTOR_PACKAGE` and `PGMQ` are removed; `DB_BASE_IMAGE` is the new reference and `DB_BASE_MAJOR` its major. The db verbs' `docker run --rm` psql and pg_dump use it too.
+- Changed: the managed `.starcistacks/images/storage/Dockerfile` copies `mc` from `ghcr.io/starci183/mc:RELEASE.2025-08-13T08-35-41Z-starci.1@sha256:...` (`MC_IMAGE`, the same mc release built once from source) instead of compiling it in every app build; `MC` is removed.
+- Changed: `REDIS_IMAGE` names its version, `redis:7.4.11@sha256:c6eabf…`, the same digest as before (contexts/stack/pins.yaml `redis`).
+- App follow-up: `npx starci app sync --execute` re-renders `.starcistacks/images/db/Dockerfile` and `.starcistacks/images/storage/Dockerfile`; the data directory needs nothing (same server build and locales). An app whose stack or compose names `redis:7@sha256:c6eabf…` runs the same image and needs no change.
+
 ## 6.17.39 - 2026-12-10
 
 - Fixed (h-db-adopt-named, BE-PERSISTENCE-27, R454 `DB_MIGRATE_NOT_ADOPTED`): a database migrated before the app named its databases is adopted by name. `starci app db adopt --database <name>` moves the rows of that database's files (`db/migrations/<name>/` and its archive, matched by stamp, by the pre-move path or by the git rename across the move, plus its restamp sources) from the one legacy ledger `supabase_migrations.schema_migrations` into `starci_migrations."<name>"` in one transaction, leaving the other databases' rows and the legacy table as they are; a row two databases claim that its recorded name does not settle is refused `DB_ADOPT_LEDGER_AMBIGUOUS`. A schema another tool built still takes the baseline compare, which now refuses `DB_ADOPT_NO_BASELINE` only on that road and says why (no legacy ledger, or no row of the database's files). Without `--database` an app with several databases is refused `DB_DATABASE_REQUIRED`.

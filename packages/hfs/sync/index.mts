@@ -47,7 +47,7 @@ import { RETIRED_GROUP, guardWrites, heldLines, isGuardedSource, type GuardedWri
 import { HARNESS_CHECK_COPIES, harnessCheckScriptEdits, looseCheckNotices } from './harness-checks.mjs';
 import { readDeclaredStack, stackWorkflowVariables } from './stack-images.mjs';
 import type { ImageApp } from './stack-images.mjs';
-import { DB_DOCKERFILE, DB_IMAGE_APP, jobImageDockerfile, MC, RETIRED_DB_DOCKERFILE, STORAGE_DOCKERFILE, STORAGE_IMAGE_APP } from '../db/image.mjs';
+import { DB_DOCKERFILE, DB_IMAGE_APP, jobImageDockerfile, MC_IMAGE, RETIRED_DB_DOCKERFILE, STORAGE_DOCKERFILE, STORAGE_IMAGE_APP } from '../db/image.mjs';
 import { byCodeUnit } from '../report/order.mjs';
 import { isRuntimeExampleApp } from '../runtime/scripts/lib/runtime-example.mjs';
 import { BUILD_MODULES, ciWorkflowCommands } from './ci-commands.mjs';
@@ -257,10 +257,10 @@ export { DB_BASE_IMAGE };
 /** The local tag the development db container and the drift scratch database run, built from the app's .starcistacks/images/db/Dockerfile. */
 export const dbLocalImage = (project: string): string => `${project}-db:local`;
 /**
- * The digest-pinned image of an app's declared Redis, in every environment that runs it (R212): the StarCi Redis (contexts/stack/pins.yaml images
- * redis, the harness images/sources.json `redis`), whose baked config keeps the append-only file on and evicts nothing.
+ * The digest-pinned image of an app's declared Redis, in every environment that runs it (R212): the Docker Official redis as is (contexts/stack/pins.yaml
+ * images redis); the app's stack runs it with `--appendonly yes`.
  */
-export const REDIS_IMAGE = 'ghcr.io/starci183/redis:7.4.11-starci.1@sha256:460fc7ea370161c9d67f4cfe92d9f0c31094b0da32f1d27fffa8ad891b078958';
+export const REDIS_IMAGE = 'redis:7.4.11@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f';
 
 const redisDevText = (project: string): string => render(readBundled('app/package-scripts/redis-dev.json'), { project, redisImage: REDIS_IMAGE });
 
@@ -694,12 +694,9 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     // An app's own database runs in development as one container of the image its .starcistacks/images/db/Dockerfile builds.
     dbImage: dbLocalImage(app.project),
     dbBaseImage: DB_BASE_IMAGE,
-    // The managed .starcistacks/images/storage/Dockerfile (slot app.storage.image): the pinned MinIO and the mc compiled from its pinned source tag.
+    // The managed .starcistacks/images/storage/Dockerfile (slot app.storage.image): the pinned MinIO and the StarCi mc client copied from its pinned image.
     minioImage: STORAGE_IMAGE,
-    mcBuildImage: MC.buildImage,
-    mcSource: MC.source,
-    mcSha256: MC.sha256,
-    mcTag: MC.tag,
+    mcImage: MC_IMAGE,
     // An app's declared Redis (sides.be.backing, R212) runs in development as one container of its pinned image.
     backingScripts: (app.sides.be.backing ?? []).includes('redis') ? redisDevText(app.project) : '',
     // turbo builds every fe app workspace; ^build (turbo.json) builds the packages each app imports first, and caches both. A project without fe

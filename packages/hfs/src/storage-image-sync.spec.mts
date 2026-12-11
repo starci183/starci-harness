@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import type { AppSourceFacts } from '../sync/index.mjs';
 import { bundledPresets, imageApps, renderTargets, upgradeEdits, validateHfs } from '../sync/index.mjs';
-import { MC } from '../db/image.mjs';
+import { MC_IMAGE } from '../db/image.mjs';
 import { STORAGE_IMAGE } from '../sync/dev-services.mjs';
 import { starterDeclaration } from '../scaffold/app.mjs';
 
@@ -18,13 +18,12 @@ const source = (storageNeeded?: boolean): AppSourceFacts => ({ files: [], read: 
 const rendered = (_edition: 'lite' | 'full', storageNeeded?: boolean): Map<string, string> => new Map(renderTargets(starterDeclaration('demo', undefined), bundledPresets(), { source: source(storageNeeded) }).map((target) => [target.path, String(target.content)]));
 
 for (const edition of ['lite'] as const) {
-  test(`the storage image is rendered from the pinned MinIO and a source-built mc, with a dockerignore that admits statics/ only`, () => {
+  test(`the storage image is rendered from the pinned MinIO and the pinned StarCi mc, with a dockerignore that admits statics/ only`, () => {
     const files = rendered(edition, true);
     const dockerfile = files.get(DOCKERFILE) as string;
     assert.ok(dockerfile, 'a project that needs storage gets the storage image');
     assert.ok(dockerfile.includes(`FROM ${STORAGE_IMAGE}\n`), 'the final stage is the pinned MinIO');
-    assert.ok(dockerfile.includes(`FROM ${MC.buildImage} AS mc\n`), 'mc is compiled in a builder stage of the Dockerfile');
-    assert.ok(dockerfile.includes(`ADD --checksum=sha256:${MC.sha256} ${MC.source} /tmp/mc.tar.gz`), 'the mc source is verified by sha256');
+    assert.ok(dockerfile.includes(`COPY --from=${MC_IMAGE} /usr/bin/mc /usr/bin/mc\n`), 'mc comes from the pinned StarCi mc image');
     assert.match(dockerfile, /^COPY --chown=minio:minio statics\/ \/statics\/$/mu);
     assert.match(dockerfile, /mc mirror --overwrite --quiet \/statics /u);
     assert.doesNotMatch(dockerfile, /^\s*mc mirror.*--remove/mu, 'the entrypoint never deletes');
