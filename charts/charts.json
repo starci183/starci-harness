@@ -1,42 +1,102 @@
 {
   "postgresql": {
     "reference": "oci://ghcr.io/starci183/charts/postgresql",
-    "published": []
+    "published": [
+      {
+        "version": "0.1.0",
+        "digest": "sha256:cb2d735a6692dc92f701f25af9a87f7f857c009f20149fca17d9b7502faaa2c6",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/48692875820"
+      }
+    ]
   },
   "redis": {
     "reference": "oci://ghcr.io/starci183/charts/redis",
-    "published": []
+    "published": [
+      {
+        "version": "0.1.0",
+        "digest": "sha256:249a12f65e99b93afb841b630aabb5b6826d5cfb340f15d244f2fb93ea3a1837",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/48692875820"
+      }
+    ]
   },
   "minio": {
     "reference": "oci://ghcr.io/starci183/charts/minio",
-    "published": []
+    "published": [
+      {
+        "version": "0.1.0",
+        "digest": "sha256:985c382138fc0622ef38e9d99792c2dbc9753f4bf8e22a90a3a975fa35294a5b",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/48692875820"
+      }
+    ]
   },
   "qdrant": {
     "reference": "oci://ghcr.io/starci183/charts/qdrant",
-    "published": []
+    "published": [
+      {
+        "version": "0.1.0",
+        "digest": "sha256:ab696a289beb79eec703f2feb8d3cb802bb6c58161dcaa371ede494b2ea52332",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/48692875820"
+      }
+    ]
   },
   "service": {
     "reference": "oci://ghcr.io/starci183/charts/service",
-    "published": []
+    "published": [
+      {
+        "version": "0.1.0",
+        "digest": "sha256:8a9b28bffd41e4a9b017e1f0399471792683978da19253a8e08a62dd1c3319e1",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/48692875820"
+      }
+    ]
   },
   "job": {
     "reference": "oci://ghcr.io/starci183/charts/job",
-    "published": []
+    "published": [
+      {
+        "version": "0.1.0",
+        "digest": "sha256:3a382923e829a139ed2a33bfb7f1164fcaf4a1b78e01185a5aba829b9405dbfc",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/48692875820"
+      }
+    ]
   },
   "keycloak": {
     "reference": "oci://ghcr.io/starci183/charts/keycloak",
-    "published": []
+    "published": [
+      {
+        "version": "0.1.0",
+        "digest": "sha256:1a9771aa9c64e0576165acc724702e9ea67dc55eda0b7aaeba66a51b1bd05d18",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/48692875820"
+      }
+    ]
   },
   "oauth2-proxy": {
     "reference": "oci://ghcr.io/starci183/charts/oauth2-proxy",
-    "published": []
+    "published": [
+      {
+        "version": "0.1.0",
+        "digest": "sha256:193ff9d161bd11403cc91b834be34b7d0326dbfb62c731b46bfa589579dd3e5e",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/48692875820"
+      }
+    ]
   },
   "rancher": {
     "reference": "oci://ghcr.io/starci183/charts/rancher",
-    "published": []
+    "published": [
+      {
+        "version": "0.1.0",
+        "digest": "sha256:c567d389f44f6d7321eb742afdad2f2b49799b6fad0c3d08a649b1ce78e85325",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/48692875820"
+      }
+    ]
   },
   "debezium-server": {
     "reference": "oci://ghcr.io/starci183/charts/debezium-server",
-    "published": []
+    "published": [
+      {
+        "version": "0.1.0",
+        "digest": "sha256:dd91e0408d59baf9d665b6083e1f35a900c093ff92a2d3d57235217205db5169",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/48692875820"
+      }
+    ]
   }
 }
