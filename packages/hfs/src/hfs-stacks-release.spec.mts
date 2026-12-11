@@ -345,6 +345,52 @@ test('HFS_SCHEDULE_UNDECLARED: app scheduler and Nest decorator observations mat
   });
 });
 
+const QUEUE_FILE = 'be/src/modules/queues/door-event-scan/door-event-scan.contracts.ts';
+const QUEUE_IMPORT = "import type { QueueSchedulerDefinition } from '../../platform/queue/queue.contracts';\n";
+
+test('HFS_SCHEDULE_UNDECLARED: a keyed scheduler of the queue pattern with a static key and interval is declared by its source', () => {
+  const sources = [
+    "export const DOOR_EVENT_SCAN_SCHEDULER: QueueSchedulerDefinition = { queue: 'door-event-scan', job: 'scan', id: 'door-event-scan', everyMs: 5000, payload: {} } as const;",
+    "const EVERY = 15_000; export const POLL: QueueSchedulerDefinition = { queue: 'provider-poll', job: 'poll', id: 'provider-poll:every', everyMs: EVERY };",
+    "export const SWEEP = { queue: 'workflows', job: 'sweep', id: 'workflows:delivery-sweep', everyMs: 30_000 } satisfies QueueSchedulerDefinition;",
+    "export const compose = (workers: { addScheduler(value: object): void }) => workers.addScheduler({ queue: 'q', job: 'j', id: 'q:j', everyMs: 30_000 });",
+    "export const options = { schedulers: [{ queue: 'q', job: 'j', id: 'q:j', everyMs: 30_000 }] };",
+  ];
+  for (const text of sources) withFixture((value: Fixture) => {
+    writeTracked(value, QUEUE_FILE, QUEUE_IMPORT + text);
+    assert.deepEqual(scheduleIssues(value), [], text);
+  });
+});
+
+test('HFS_SCHEDULE_UNDECLARED: a queue scheduler whose key or interval is not statically readable is still a finding', () => {
+  const sources = [
+    "export const S: QueueSchedulerDefinition = { queue: 'q', job: 'j', id: makeId(), everyMs: 5000 };",
+    "export const S: QueueSchedulerDefinition = { queue: 'q', job: 'j', id: 'q:j', everyMs: readInterval() };",
+    "export const S: QueueSchedulerDefinition = { queue: 'q', job: 'j', id: `q:${name}`, everyMs: 5000 };",
+    "export const S: QueueSchedulerDefinition = { queue: 'q', job: 'j', id: 'q:j', everyMs: 0 };",
+    "export const compose = (workers: { addScheduler(value: object): void }, id: string) => workers.addScheduler({ queue: 'q', job: 'j', id, everyMs: 5000 });",
+    "export const options = { schedulers: [{ queue: 'q', job: 'j', id: 'q:j', everyMs: Number(process.env.EVERY) }] };",
+  ];
+  for (const text of sources) withFixture((value: Fixture) => {
+    writeTracked(value, QUEUE_FILE, QUEUE_IMPORT + text);
+    assert.ok(scheduleIssues(value).length > 0, text);
+  });
+});
+
+test('HFS_SCHEDULE_UNDECLARED: a raw timer or an id and interval object outside the queue pattern is still a finding, beside a pattern scheduler', () => {
+  const pattern = "export const S: QueueSchedulerDefinition = { queue: 'q', job: 'j', id: 'q:j', everyMs: 5000 };\n";
+  const outside = [
+    'export const start = () => setInterval(() => undefined, 5000);',
+    "export const loose = { id: 'q:j', everyMs: 5000 };",
+    "export const queueLess: Other = { queue: 'q', job: 'j', id: 'q:j', everyMs: 5000 };",
+    "import { Interval } from '@nestjs/schedule'; class Jobs { @Interval(5000) tick() {} }",
+  ];
+  for (const text of outside) withFixture((value: Fixture) => {
+    writeTracked(value, QUEUE_FILE, QUEUE_IMPORT + pattern + text);
+    assert.deepEqual(scheduleIssues(value).map(issue => issue.at.split(':')[0]), [QUEUE_FILE], text);
+  });
+});
+
 test('HFS_SCHEDULE_UNDECLARED: pg_cron migrations and app SQL match declared jobs', () => {
   const schedules = [
     { file: 'db/migrations/202610150001_report.sql', text: "SELECT cron.schedule('report', '0 3 * * *', 'select 1');" },

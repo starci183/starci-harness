@@ -52,6 +52,10 @@ BullMQ job scheduler keyed by that row, written with the row and removed with it
 through the same processor as any enqueued job. No cron decorator outside the tick scheduler, no `setInterval` and no
 host crontab.
 
+R268 reads a keyed scheduler of this pattern as declared by its source: a `QueueSchedulerDefinition` (or an `addScheduler(...)` argument or `schedulers`
+element) with `queue`, `job`, a literal `id` and a literal positive `everyMs` needs no `jobs.<id>` entry, which is for an external cron command. A key or
+interval the rule cannot read statically, or a raw timer, is still a finding.
+
 Why: one minute claim in the database or one Redis scheduler fires once for the whole deployment, where cron in a
 replicated process fires once per replica. A tick walks every row each minute, and a keyed scheduler wakes only what
 is due.

@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.51 - 2026-12-12
+
+- Fixed (h-queue-scheduler-declared, R268 `HFS_SCHEDULE_UNDECLARED`): a scheduler of the queue pattern is declared by its own source and no longer demands a `jobs.<id>` CLI entry (that shape is for external cron). Recognised: an object with `queue`, `job`, a literal nonempty `id` and a literal positive `everyMs`, typed `QueueSchedulerDefinition` (annotation, `as`, `satisfies`), passed to `addScheduler(...)` or listed in a `schedulers` option. A dynamic key or interval, a bare `{id, everyMs}` outside the pattern, a raw `setInterval` and `@Cron`/`@Interval` stay findings, and the external-cron path is unchanged.
+- App follow-up: none; NIVO's door-event-scan, provider-poll, provider-health-usage and delivery-sweep findings disappear.
+
 ## 6.17.50 - 2026-12-11
 
 - Fixed (h-unused-symbol-memo, R280 `HFS_UNUSED_SYMBOL`): the unused-symbol value flow no longer blows up on deep generic helper layers. `valuesOf` (unused-symbol-flow.mts) and `staticStrings` (unused-symbol-values.mts) walked every path of the call graph: a parameter resolves to every call-site argument and a call to every returned expression, and the cycle check was path-local, so a node reached by many paths was resolved once per path (exponential in the depth; NIVO's `starci app check` sat at "hfs structure start" for over 25 minutes). Both are now memoized per node within the analysis state. The open path keeps Tarjan's lowlink (unused-symbol-path.mts, shared with `ownerProperty`'s owner literals): a frame is kept when no cycle check inside it hit the frame itself or an ancestor, since only such a hit makes its leaves depend on the path, so a kept result is the same under every path and the verdicts match the walk of every path. A cycle wholly inside a frame's walk (NIVO's self-recursive `excerptOf` over a `jsonOf` shared by the whole backend) no longer stops the frames around it from being kept. `staticStrings` choices cut by its depth limit are kept per remaining depth. Leaves and string choices are deduplicated. On NIVO the analysis takes 25 s for be and 15 s for fe.
@@ -31,7 +36,6 @@ Versioned history starts at beta; earlier history is in git.
 
 - Fixed (h-merge-staged-check, from the NIVO dev-green-2 incident): the staged guard of `starci app check --staged` (the pre-commit hook) judges a MERGE commit (MERGE_HEAD set) against the merged-in parent instead of against HEAD. A file whose staged content equals the parent's is not judged, and in a file that differs from it a plaintext secret (HFS_PLAINTEXT_SECRET) or bypass marker (HFS_BYPASS_MARKER) the parent's own version already carries (same code and text, any line) is not the merge's finding: it is on the merged-in branch, where that branch's gates own it. Before, a lane merging `dev` was refused for findings it did not write and re-applied its diff on a fresh dev. A conflict resolution that adds a secret or a marker, a second marker in a file the parent already marks, and a normal commit are judged as before. The new-logic-file-without-spec guard reads the files the merge adds to the parent too.
 - App follow-up: none; the pre-commit hook calls `starci app check --staged` from the installed package.
-
 ## 6.17.45 - 2026-12-11
 
 - Changed (train 2026-12-11 b): the canon pins name `@starci/stylelint-canon` 2.9.14, which adds `starci/radius-role` (an app tunes its corners only through `--radius`; a px, rem, em or % `border-radius`, another radius custom property and a corner token `@starci/grammar` 0.64.69 deleted are refused).

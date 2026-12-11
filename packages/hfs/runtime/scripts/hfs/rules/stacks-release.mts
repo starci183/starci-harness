@@ -146,7 +146,7 @@ function property(node: Parsed, name: string) {
   node = unwrap(node);
   if (!node || !ts.isObjectLiteralExpression(node)) return null;
   const entry = node.properties.find((item: Parsed) => item.name?.getText().replaceAll('"', '').replaceAll("'", '') === name);
-  return entry?.initializer ?? null;
+  return entry?.initializer ?? (entry && ts.isShorthandPropertyAssignment(entry) ? entry.name : null);
 }
 
 function sourceBindings(source: Parsed) {
@@ -180,10 +180,44 @@ function callObservation(node: Parsed, facts: Parsed) {
     cadence: literal(property(node.arguments[1], 'pattern') ?? property(node.arguments[1], 'every'), facts.bindings), node };
 }
 
+const QUEUE_SCHEDULER_TYPE = 'QueueSchedulerDefinition';
+
+/** True when a type node, an `as`/`satisfies` target or an annotation names the queue pattern's scheduler type. */
+const namesSchedulerType = (type: Parsed) => Boolean(type) && ts.isTypeReferenceNode(type) && type.typeName.getText().split('.').at(-1) === QUEUE_SCHEDULER_TYPE;
+
+/**
+ * Whether an object literal sits where the queue pattern takes a scheduler: typed `QueueSchedulerDefinition` (annotation, `as`, `satisfies`), the argument of
+ * `addScheduler(...)`, or an element of a `schedulers` option. Only these positions declare an in-process scheduler; a bare `{id, everyMs}` elsewhere does not.
+ */
+function inSchedulerPosition(node: Parsed) {
+  let at = node;
+  while (at.parent && (ts.isParenthesizedExpression(at.parent) || ts.isAsExpression(at.parent) || ts.isSatisfiesExpression(at.parent))) {
+    if (namesSchedulerType(at.parent.type)) return true;
+    at = at.parent;
+  }
+  const parent = at.parent;
+  if (!parent) return false;
+  if (ts.isVariableDeclaration(parent)) return namesSchedulerType(parent.type);
+  if (ts.isCallExpression(parent)) return parent.expression.getText().split('.').at(-1) === 'addScheduler' && parent.arguments.includes(at);
+  const list = ts.isArrayLiteralExpression(parent) ? parent.parent : null;
+  return Boolean(list) && ts.isPropertyAssignment(list) && list.name.getText() === 'schedulers';
+}
+
+/**
+ * A scheduler of the queue pattern is declared by its own source: a keyed definition (`queue`, `job`, a literal nonempty `id`, a literal positive
+ * `everyMs`) in a pattern position. A key or interval that cannot be read statically declares nothing, so it stays an observation the manifest must match.
+ */
+function queuePatternScheduler(node: Parsed, facts: Parsed) {
+  if (!property(node, 'queue') || !property(node, 'job') || !inSchedulerPosition(node)) return false;
+  const id = literal(property(node, 'id'), facts.bindings), everyMs = literal(property(node, 'everyMs'), facts.bindings);
+  return present(id) && everyMs !== null && Number.isFinite(Number(everyMs)) && Number(everyMs) > 0;
+}
+
 function objectObservation(node: Parsed, facts: Parsed) {
   if (!ts.isObjectLiteralExpression(node)) return null;
   const id = property(node, 'id'), cadence = property(node, 'everyMs') ?? property(node, 'pattern');
   if (!id || !cadence) return null;
+  if (queuePatternScheduler(node, facts)) return null;
   return { id: literal(id, facts.bindings), cadence: literal(cadence, facts.bindings), node };
 }
 

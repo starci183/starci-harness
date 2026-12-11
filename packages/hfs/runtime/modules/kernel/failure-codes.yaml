@@ -4609,7 +4609,7 @@ HFS_SCHEDULE_UNDECLARED:
   meaning_vi: "Component có lịch hoặc replicated-job trong mô hình chưa có entry jobs khớp với schedule và lệnh gọi action có tên của CLI ứng dụng."
   causes_vi:
     - "Vi phạm R268: lịch chỉ nằm trong cấu hình triển khai hoặc gọi lệnh ngoài quyền sở hữu CLI của ứng dụng."
-  nextStep_vi: "Khai báo jobs.<id> với schedule, command của back end CLI và component khi cần; giữ lập lịch trong ứng dụng hoặc replicated-job được khai báo."
+  nextStep_vi: "Khai báo jobs.<id> với schedule, command của back end CLI và component khi cần; giữ lập lịch trong ứng dụng hoặc replicated-job được khai báo. Scheduler của mẫu queue (QueueSchedulerDefinition có id và everyMs đọc được tĩnh, đăng ký qua addScheduler hoặc tùy chọn schedulers) tự khai báo, không cần jobs.<id>."
   owner: op-retry
   kind: check-finding
 
