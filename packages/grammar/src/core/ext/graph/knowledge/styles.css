@@ -118,7 +118,7 @@
 
 .starci-knowledge-bubble[data-kind="document"] {
     background: var(--starci-knowledge-wash);
-    border-radius: var(--grammar-radius-sm);
+    border-radius: var(--grammar-radius-chip);
 }
 
 .starci-knowledge-bubble[data-kind="fact"] {
@@ -209,7 +209,7 @@
     padding: 0;
     background: transparent;
     border: 0;
-    border-radius: var(--grammar-radius-sm);
+    border-radius: var(--grammar-radius-chip);
 }
 
 .starci-knowledge-name[data-placed="true"] .starci-knowledge-name-text {
@@ -233,7 +233,7 @@
     box-sizing: border-box;
     background: color-mix(in oklab, var(--starci-knowledge-ink) 7%, transparent);
     border: 1px solid color-mix(in oklab, var(--starci-knowledge-ink) 40%, transparent);
-    border-radius: var(--grammar-radius-card);
+    border-radius: var(--grammar-radius-surface);
 }
 
 .starci-knowledge-region[data-tone="danger"] {
@@ -319,7 +319,7 @@
 
 .starci-knowledge-swatch[data-kind="document"] {
     background: var(--starci-knowledge-wash);
-    border-radius: var(--grammar-radius-xs);
+    border-radius: var(--grammar-radius-chip);
 }
 
 .starci-knowledge-swatch[data-kind="fact"] {

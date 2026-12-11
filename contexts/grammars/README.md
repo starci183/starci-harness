@@ -125,7 +125,7 @@ name and may set nothing and take a family's default. Choice `theme.choose.owner
 | palette | every colour role of the contract `tokens.colour`, light and dark | the app, else the family's default | `:root`, `.light`, `.dark` in the app's CSS, else `@starci/grammar/<family>/theme.css` (optional, first layer) |
 | mode | light or dark | the app | `.dark` on `html`; `GrammarRoot` sets none |
 | status pair | `x`, `x-foreground` of each tone; its soft pair `x-soft`, `x-soft-foreground`, `x-soft-hover` | the tone: the app, else the family; the soft pair: Common, never an app or a family | the soft pair is derived from `x` by `src/common/tones-soft.css` (a solid ground at the tone's lightest stop, words at its darkest readable stop, neutral a warm grey, mirrored in dark, declared `!important` so an app's own soft lines never decide it); read by name (`tone.choose.pair` in [presentation](../ui/presentation.md#type)) |
-| radius and field radius | `--radius`, `--field-radius` | the app, else the family | corner roles derive from them by `calc` |
+| radius | `--radius` (the one corner knob) | the app, else the family | the six corner roles of Common (`--grammar-radius-*`, and HeroUI's `--field-radius` as the surface role) derive from it by `calc`; an app sets no other corner |
 | type family | `--font-sans`, `--font-mono` | the app | sizes, weights and tracking are Common's ramp (`src/common/ramps.css`) |
 | motion, opacity, scrollbar | `--disabled-opacity`, `--tooltip-delay`, `--skeleton-animation`, `--scrollbar*` | the app, else HeroUI's | honoured by the grammar; durations are a Common token |
 | spacing, control height, target, rhythm | `--grammar-*` | Common | never an app's and never a family's |

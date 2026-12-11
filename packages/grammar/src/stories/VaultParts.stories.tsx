@@ -16,7 +16,7 @@ export default meta;
 type Story = StoryObj;
 
 const Frame = ({ children, height = '24rem', width = '18rem' }: { readonly children: React.ReactNode; readonly height?: string; readonly width?: string }) => (
-  <div style={{ height, width, border: '1px solid var(--separator)', borderRadius: 'var(--grammar-radius-md)', overflow: 'auto' }}>{children}</div>
+  <div style={{ height, width, border: '1px solid var(--separator)', borderRadius: 'var(--grammar-radius-surface)', overflow: 'auto' }}>{children}</div>
 );
 
 export const Ribbon: Story = {

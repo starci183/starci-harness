@@ -350,7 +350,7 @@ guidance:
       Do not add app-level borders, blur shadows, gradients or a second accent colour to family
       renderers; do not restyle the palette per screen. Adapt the family only through the HeroUI tokens of
       the app's theme (in place of `theme.css`), `--offset-pop-shadow-ink` and the Grammar theme hooks
-      (`src/common/theme-hooks.json`, such as `--starci-core-card-radius`).
+      (`src/common/theme-hooks.json`, such as `--starci-core-field-ring`); corners only through `--radius`.
     rationale: |
       The outline, the hard offset and the one pink are the family; an extra layer turns stickers into
       a different, noisier family and breaks the dark and forced-colours mappings.

@@ -47,9 +47,8 @@
     --warning-soft-foreground: color-mix(in oklab, var(--warning) 50%, var(--foreground));
     --danger-soft: color-mix(in oklab, var(--danger) 14%, var(--surface));
     --danger-soft-foreground: color-mix(in oklab, var(--danger) 50%, var(--foreground));
-    --grammar-radius-sm: calc(var(--radius) / 2);
-    --grammar-radius-md: var(--radius);
-    --grammar-radius-lg: calc(var(--radius) * 4 / 3);
+    --grammar-radius-surface: calc(var(--radius) * 1.5);
+    --grammar-radius-item: var(--radius);
     --grammar-type-label-item-size: 0.875rem;
     --grammar-type-label-item-line: 1.25rem;
     --grammar-type-label-item-weight: 500;
@@ -97,7 +96,7 @@ body {
     min-block-size: 22rem;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
     overflow: hidden;
 }
 
@@ -106,6 +105,6 @@ body {
     padding: 0.5rem;
     overflow: auto;
     background: var(--surface-secondary);
-    border-radius: var(--grammar-radius-md);
+    border-radius: var(--grammar-radius-item);
     font-size: 0.75rem;
 }

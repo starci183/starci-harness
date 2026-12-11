@@ -383,7 +383,7 @@ export const RadioGroupGroupedCard: Story = {
   ),
 };
 
-/** Every field frame shares one corner (`--field-radius`) and one focus look (the field ring, the edge and fill unchanged): tab through them. */
+/** Every field frame shares one corner (the surface role, `--grammar-radius-surface`) and one focus look (the field ring, the edge and fill unchanged): tab through them. */
 export const FieldsOneCornerOneRing: Story = {
   render: () => (
     <Matrix maxWidth={formColumn}>

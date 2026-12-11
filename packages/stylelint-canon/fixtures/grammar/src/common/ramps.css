@@ -110,30 +110,17 @@
         --grammar-tracking-wide: 0.04em;
         --grammar-tracking-wider: 0.08em;
 
-        /*
-         * CORNERS. Steps of the app's `--radius` (HeroUI's token), so a theme that rounds its controls rounds the grammar's
-         * parts with it. md is the control, lg the surface; xl is HeroUI's field radius.
-         */
-        --grammar-radius-2xs: calc(var(--radius) / 6);
-        --grammar-radius-xs: calc(var(--radius) / 3);
-        --grammar-radius-sm: calc(var(--radius) / 2);
-        --grammar-radius-md: var(--radius);
-        --grammar-radius-lg: calc(var(--radius) * 4 / 3);
-        --grammar-radius-xl: calc(var(--radius) * 3 / 2);
-        --grammar-radius-pill: 999px;
+        /* CORNERS: the six roles of the one knob `--radius` (packages/grammar src/common/ramps.css). */
         --grammar-radius-round: 50%;
-        /* The corner of a Button and of its loading skeleton: a pill in Core, the family control radius in Offset Pop (--grammar-button-radius in styles.css of the family). */
-        --grammar-button-radius: var(--grammar-radius-pill);
-        --starci-core-control-radius: var(--grammar-radius-md);
-        /* The radius of every card surface (SurfaceCard of every kind, Board and its columns, the block surfaces): HeroUI's own Card radius, 24px at --radius 0.5rem.
-           A theme tightens it through the theme hook `--starci-core-card-radius` on its root (0.41.0; a hook, because this token is declared on the grammar root and
-           an app's `:root` value of it never reached the cards); every card rule reads only this token. */
-        --grammar-radius-card: min(32px, var(--radius-3xl));
-        --starci-core-surface-radius: var(--starci-core-card-radius, var(--grammar-radius-card));
+        --grammar-radius-pill: 999px;
+        --grammar-radius-surface: calc(var(--radius) * 1.5);
+        --grammar-radius-item: var(--radius);
+        --grammar-radius-overlay: calc(var(--radius) * 2);
+        --grammar-radius-chip: 0.375rem;
+        --field-radius: var(--grammar-radius-surface);
         --grammar-link-arrow-travel: 0.1875rem;
         /* How far an inline link's resting underline sits below its text: clear of the descenders, at any inherited size. */
         --grammar-link-underline-offset: 0.2em;
-        --starci-core-pill-radius: var(--grammar-radius-pill);
 
         /* STROKES. A hairline, a fine line and the focus ring. HeroUI's `--border-width` stays the border of its own parts. */
         --grammar-hairline: 1px;

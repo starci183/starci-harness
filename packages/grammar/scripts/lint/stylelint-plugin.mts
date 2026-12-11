@@ -3,7 +3,8 @@
  * cannot restyle, so a literal in it reaches every app: 2px and 6px once shipped to npm. Two rules close the door.
  *
  *   starci-grammar/no-literal    a component rule holds no hardcoded colour, radius, type size, shadow geometry, motion
- *                                 or opacity, and no `var()` fallback that is a literal. It reads a token or a ramp.
+ *                                 or opacity, and no `var()` fallback that is a literal. It reads a token or a ramp. A corner
+ *                                 names one of the six roles of ramps.css "CORNERS"; a deleted corner token is never declared or read.
  *   starci-grammar/spacing-scale a padding, margin, gap or inset is on the scale 0 4 8 12 24 32 (src/common/spacing.ts), never
  *                                 fluid; 16 is written once, as the value of `--grammar-inset-card`, the judgement
  *                                 `@starci/stylelint-canon` `starci/spacing-scale` makes of these same sheets.
@@ -50,6 +51,19 @@ const FALLBACK_KEYWORDS = new Set([
 
 const COLOR_PROPERTY = /^(?:color|background(?:-color|-image)?|border(?:-[a-z]+)*|outline(?:-color)?|fill|stroke|caret-color|accent-color|text-decoration(?:-color)?|column-rule(?:-color)?|box-shadow|text-shadow|mask(?:-image)?|-webkit-mask(?:-image)?)$/
 const RADIUS_PROPERTY = /^border(?:-(?:start|end)-(?:start|end))?-radius$|^border-(?:top|bottom)-(?:left|right)-radius$/
+/**
+ * THE SIX CORNER ROLES (src/common/ramps.css "CORNERS"). A corner names one of them; besides them a corner may read only what a role keeps
+ * as is: HeroUI ProgressBar's bar radii, the Offset Pop family's own corners, the chat bubble's run and the Common accent corner.
+ */
+const RADIUS_ROLES: ReadonlySet<string> = new Set(["round", "pill", "surface", "item", "overlay", "chip"].map((role) => `--grammar-radius-${role}`))
+const RADIUS_KEPT = /^--(?:grammar-bar-radius-(?:sm|md|lg)|offset-pop-[\w-]*radius[\w-]*|grammar-bubble-(?:radius|tail)|grammar-accent-corner)$/
+/** The corner tokens the six roles replaced: never declared, never read. An app tunes only `--radius`. */
+export const DELETED_RADIUS_TOKENS: readonly string[] = [
+    "--grammar-radius-2xs", "--grammar-radius-xs", "--grammar-radius-sm", "--grammar-radius-md", "--grammar-radius-lg", "--grammar-radius-xl",
+    "--grammar-radius-card", "--grammar-button-radius", "--grammar-nav-item-radius", "--grammar-tile-row-radius", "--grammar-tile-head-radius",
+    "--starci-core-control-radius", "--starci-core-pill-radius", "--starci-core-surface-radius", "--starci-core-card-radius",
+]
+const DELETED_RADIUS: ReadonlySet<string> = new Set(DELETED_RADIUS_TOKENS)
 const SHADOW_PROPERTY = /^(?:box-shadow|text-shadow)$/
 const TRANSFORM_PROPERTY = /^(?:transform|translate|scale|rotate|offset-distance)$/
 const MOTION_PROPERTY = /^(?:transition|animation)(?:-[a-z]+)*$/
@@ -138,6 +152,15 @@ const noLiteralBase = (primary: unknown) => (root: Root, result: PostcssResult):
             utils.report({ result, ruleName: literalRuleName, message: literalMessages.fallback(token, fallback), node: decl, word })
         })
         const prop = decl.prop.toLowerCase()
+        if (DELETED_RADIUS.has(prop)) say(decl, decl.prop, `the deleted corner token \`${decl.prop}\``, "A corner is one of the six roles of src/common/ramps.css \"CORNERS\".")
+        valueParser(decl.value).walk((node) => {
+            if (node.type !== "function" || node.value.toLowerCase() !== "var") return
+            const token = node.nodes[0]?.value ?? ""
+            if (DELETED_RADIUS.has(token)) say(decl, token, `the deleted corner token \`${token}\``, "A corner is one of the six roles of src/common/ramps.css \"CORNERS\".")
+            else if (RADIUS_PROPERTY.test(prop) && !RADIUS_ROLES.has(token) && !RADIUS_KEPT.test(token)) {
+                say(decl, token, `a corner that is not a role (\`${token}\`)`, "A corner names one of the six roles (--grammar-radius-round, -pill, -surface, -item, -overlay, -chip), never a step or --radius itself.")
+            }
+        })
         if (prop.startsWith("--")) return
         const forced = inForcedColors(decl)
         const colored = COLOR_PROPERTY.test(prop)

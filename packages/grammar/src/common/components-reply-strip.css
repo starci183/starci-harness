@@ -19,7 +19,7 @@
         padding-inline: var(--grammar-inline-gap);
         border: 0;
         border-inline-start: var(--grammar-reply-edge) solid var(--starci-core-reply-strip-edge);
-        border-radius: var(--starci-core-control-radius);
+        border-radius: var(--grammar-radius-item);
         background: var(--surface-secondary);
         color: var(--foreground);
         font: inherit;

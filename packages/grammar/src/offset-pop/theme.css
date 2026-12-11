@@ -44,7 +44,6 @@
         --field-placeholder: var(--muted);
         --field-border: var(--border);
         --radius: 1rem;
-        --field-radius: 1rem;
         --offset-pop-shadow-ink: #1c1524;
         --surface-shadow: 0.25rem 0.5rem 0 var(--offset-pop-shadow-ink);
         /* The Terminal console: an ink panel with canvas text and a yellow title. */

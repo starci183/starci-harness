@@ -39,7 +39,7 @@
 
     .starci-core-segment-legend { display: flex; flex-wrap: wrap; gap: var(--grammar-inline-gap) var(--grammar-inset); margin: 0; padding: 0; list-style: none; }
     .starci-core-segment-legend-item { display: inline-flex; align-items: start; gap: var(--grammar-identity-gap); color: var(--muted); font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
-    .starci-core-segment-dot { flex: none; inline-size: 0.5rem; block-size: 0.5rem; margin-block-start: calc((1lh - 0.5rem) / 2); border-radius: var(--grammar-radius-pill); background: var(--accent); }
+    .starci-core-segment-dot { flex: none; inline-size: 0.5rem; block-size: 0.5rem; margin-block-start: calc((1lh - 0.5rem) / 2); border-radius: var(--grammar-radius-round); background: var(--accent); }
 
     :is(.starci-core-segment, .starci-core-segment-dot)[data-grammar-tone="success"] { background: var(--success); }
     :is(.starci-core-segment, .starci-core-segment-dot)[data-grammar-tone="info"] { background: var(--info); }

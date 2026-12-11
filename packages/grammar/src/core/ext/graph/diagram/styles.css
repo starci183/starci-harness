@@ -55,7 +55,7 @@
     padding: var(--grammar-inset);
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
 }
 
 .starci-graph-diagram-loading > .starci-core-skeleton {
@@ -142,7 +142,7 @@
     text-align: center;
     background: var(--starci-graph-diagram-fill);
     border: var(--grammar-hairline) solid var(--starci-graph-diagram-edge);
-    border-radius: var(--grammar-radius-md);
+    border-radius: var(--grammar-radius-surface);
 }
 
 .starci-graph-diagram-words {
@@ -153,7 +153,7 @@
 }
 
 .starci-graph-diagram-node[data-shape="round"] {
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
 }
 
 .starci-graph-diagram-node:is([data-shape="stadium"], [data-shape="note"]) {
@@ -247,7 +247,7 @@
     block-size: var(--starci-graph-diagram-chip-size);
     color: var(--starci-graph-diagram-ink, var(--foreground));
     background: var(--starci-graph-diagram-chip-fill);
-    border-radius: var(--grammar-radius-sm);
+    border-radius: var(--grammar-radius-chip);
 }
 
 /* Outside a diagram (a tech stack row, a list's line) the logo chip is round like every mark that rides a line (owner 2026-11-28: "logo… tròn"). */
@@ -285,7 +285,7 @@
     line-height: var(--grammar-type-caption-line);
     white-space: nowrap;
     background: var(--starci-graph-diagram-chip-fill);
-    border-radius: var(--grammar-radius-pill);
+    border-radius: var(--grammar-radius-round);
 }
 
 /* A state diagram's marks: the start a foreground dot, the end a dot in a ring, a fork or join a bar. */
@@ -304,7 +304,7 @@
 }
 
 .starci-graph-diagram-node[data-shape="bar"] {
-    border-radius: var(--grammar-radius-2xs);
+    border-radius: var(--grammar-radius-chip);
 }
 
 /* A parallel's fork or join: the bar spans its branches, its words (a fork's "Song song") stand just above its left end, inside its span (right of an upright bar). */
@@ -338,7 +338,7 @@
     box-sizing: border-box;
     background: var(--starci-graph-diagram-fill);
     border: var(--grammar-hairline) solid var(--starci-graph-diagram-edge);
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
 }
 
 /* A repeating container (foreach): the dashes mean "repeats", so the frame is the muted line, not the quiet separator. */
@@ -464,7 +464,7 @@
     list-style: none;
     background: var(--surface);
     border: var(--grammar-hairline) solid var(--separator);
-    border-radius: var(--grammar-radius-md);
+    border-radius: var(--grammar-radius-surface);
 }
 
 /* The canvas is the container the legend chip reads: on a narrow canvas (a phone) its two kinds stack, so it stays clear of the zoom buttons. */
@@ -506,7 +506,7 @@
     block-size: 14px;
     box-sizing: border-box;
     border: 1.5px solid var(--accent);
-    border-radius: var(--grammar-radius-sm);
+    border-radius: var(--grammar-radius-item);
 }
 
 /*
@@ -712,7 +712,7 @@
     box-sizing: border-box;
     background: color-mix(in oklab, var(--surface-secondary) 70%, transparent);
     border: var(--grammar-hairline) solid var(--separator);
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
 }
 
 .starci-graph-diagram-field-head {
@@ -732,7 +732,7 @@
     font-weight: var(--grammar-weight-medium);
     background: var(--surface);
     border: var(--grammar-hairline) solid var(--separator);
-    border-radius: var(--grammar-radius-xs);
+    border-radius: var(--grammar-radius-chip);
 }
 
 .starci-graph-diagram-field-label {
@@ -835,7 +835,7 @@
 }
 
 .starci-graph-diagram-node[data-kind="service"] {
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
 }
 
 .starci-graph-diagram-node[data-kind="cache"] {

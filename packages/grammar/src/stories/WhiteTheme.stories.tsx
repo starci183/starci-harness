@@ -5,7 +5,7 @@ import * as G from '../common/index.js';
 /**
  * THE WHITE-THEME FIXES (0.41.0). One page that shows every part the white-theme reshoot named: the page head sharing the body's start edge
  * (MEASURE-8), an inline link (HeroUI's own: the foreground, no underline at rest), a list section (flat with its rows on the title's edge, the one look of 0.43.0, no
- * hook), the catalog toolbar as a flat `Section filter` row, the measures' empty track (`--starci-core-track`), the card radius hook and a
+ * hook), the catalog toolbar as a flat `Section filter` row, the measures' empty track (`--starci-core-track`) and a
  * disabled commit with its reason. `Defaults` sets no hook; `White` sets the hooks on the root, as an app's brand.css sets them on `:root`.
  */
 const meta: Meta = {
@@ -64,7 +64,7 @@ const Body = () => (
     </G.Section>
     <G.SurfaceCard label="Plan" kind="body">
       <G.Stack gap="row">
-        <G.Text>A card: its radius follows the card radius hook.</G.Text>
+        <G.Text>A card: its corner is the surface role.</G.Text>
         <div data-story-disabled="true"><G.Button variant="primary" isDisabled disabledReason="Pick a plan first." onPress={noop}>Continue</G.Button></div>
       </G.Stack>
     </G.SurfaceCard>
@@ -84,11 +84,10 @@ export const Defaults: Story = {
 
 const WHITE_HOOKS = {
   '--surface-shadow': 'none',
-  '--starci-core-card-radius': '0.75rem',
   '--starci-core-tabs-indicator': 'var(--foreground)',
 } as CSSProperties;
 
-/** The white-theme hooks on the root: tighter cards and the default track; lists are flat with no hook. */
+/** The white-theme hooks on the root: no card shadow and the foreground tab indicator; lists are flat with no hook. */
 export const White: Story = {
   parameters: { grammar: { bleed: true, rootStyle: WHITE_HOOKS } },
   render: () => <PageView />,

@@ -14,7 +14,7 @@
         flex-direction: column;
         overflow: hidden;
         border: var(--grammar-border-edge);
-        border-radius: var(--grammar-radius-lg);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface);
         color: var(--foreground);
         /* Shiki's css-variables theme: the colour of each token kind, from the code palette (the markdown ext maps the same set on .starci-md). */
@@ -60,7 +60,7 @@
         margin-inline-start: calc(-1 * var(--grammar-inline-gap));
         padding: 0 var(--grammar-inline-gap);
         border: 0;
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-item);
         background: transparent;
         color: inherit;
         cursor: pointer;
@@ -170,7 +170,7 @@
         gap: var(--grammar-row-gap);
         padding: var(--grammar-inset-card) var(--grammar-inset-card);
         border: var(--grammar-border-edge);
-        border-radius: var(--grammar-radius-lg);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface);
         color: var(--foreground);
         cursor: pointer;
@@ -189,7 +189,7 @@
         block-size: var(--grammar-graded-key-size);
         place-items: center;
         border: var(--grammar-border-edge);
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
         color: var(--muted);
         font-size: var(--grammar-type-label-field-size);
         font-weight: var(--grammar-weight-medium);
@@ -316,7 +316,7 @@
     @container starci-core-sidenotes (min-width: 52rem) {
         .starci-core-sidenote-inline { display: none; }
     }
-    .starci-core-sidenote-anchor:focus-visible { border-radius: var(--grammar-radius-2xs); outline: var(--grammar-ring-width) solid var(--focus); outline-offset: var(--grammar-ring-width); }
+    .starci-core-sidenote-anchor:focus-visible { border-radius: var(--grammar-radius-chip); outline: var(--grammar-ring-width) solid var(--focus); outline-offset: var(--grammar-ring-width); }
 
     /* ---------------------------------------------------------------- TableOfContents */
     /* A sticky outline: its heading in the group label role, then its sections on a quiet rail; the one in view in the foreground on the rail. */
@@ -371,7 +371,7 @@
         gap: var(--grammar-inline-gap);
         padding: var(--grammar-inline-gap) var(--grammar-row-gap);
         border: var(--grammar-border-edge);
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
         background: var(--background);
         color: var(--foreground);
         cursor: pointer;

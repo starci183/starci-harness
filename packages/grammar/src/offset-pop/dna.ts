@@ -108,9 +108,6 @@ export const OFFSET_POP_DNA = Object.freeze({
     geometry: Object.freeze({
         pageMeasure: "80rem",
         readingMeasure: "72ch",
-        surfaceRadius: "1.5rem",
-        controlRadius: "1rem",
-        pillRadius: "999px",
     }),
     rhythm: Object.freeze({
         inlineGap: "0.5rem",

@@ -18,6 +18,7 @@ import { spacingScale } from "./spacing-scale.ts"
 import { globalsShape } from "./globals-shape.ts"
 import { noApplyRaw } from "./no-apply-raw.ts"
 import { noImportant } from "./no-important.ts"
+import { radiusRole } from "./radius-role.ts"
 import { noInlineLintConfig } from "./no-inline-lint-config.ts"
 import { noGrammarPrivateToken } from "./no-grammar-private-token.ts"
 import { noTokenRedefinition } from "./no-token-redefinition.ts"
@@ -39,6 +40,7 @@ export const rules = {
   "raw-brand-value": rawBrandValue,
   "no-apply-raw": noApplyRaw,
   "no-important": noImportant,
+  "radius-role": radiusRole,
   "globals-shape": globalsShape,
   "no-token-redefinition": noTokenRedefinition,
   "no-grammar-private-token": noGrammarPrivateToken,

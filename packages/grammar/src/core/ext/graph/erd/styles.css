@@ -15,7 +15,7 @@
     min-block-size: 0;
     border: 0;
     box-shadow: none;
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
     background: var(--surface);
     color: var(--foreground);
     cursor: pointer;
@@ -68,7 +68,7 @@
 .starci-erd-file-open:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
-    border-radius: var(--grammar-radius-sm);
+    border-radius: var(--grammar-radius-item);
 }
 
 .starci-erd-file {
@@ -112,7 +112,7 @@
     block-size: 32px;
     margin-inline: -0.5rem;
     padding-inline: 0.5rem;
-    border-radius: var(--grammar-radius-sm);
+    border-radius: var(--grammar-radius-item);
     font-size: var(--grammar-type-caption-size);
     line-height: var(--grammar-type-caption-line);
 }

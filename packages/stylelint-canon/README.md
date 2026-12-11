@@ -33,6 +33,7 @@ Colour values exist only in `modules/brand/brand.css`, on HeroUI's tokens, which
 | `starci/raw-brand-value` | A hex, colour function or `px` length in any stylesheet except `brand.css`. |
 | `starci/no-apply-raw` | `@apply` of an arbitrary value (`bg-[#fff]`, `w-[12px]`) that is not a token reference (`bg-[var(--accent)]`, `bg-(--accent)`). |
 | `starci/no-important` | `!important` in a declaration, and `!` on an `@apply` utility. |
+| `starci/radius-role` | A corner of the app's own, in every stylesheet `brand.css` included: a `border-*-radius` length other than 0 (px, rem, em, %), a custom property with `radius` in its name other than `--radius` (`--field-radius`, a `--radius-*` step, a Grammar radius token), and a read of a corner token the Grammar's six corner roles replaced. An app tunes corners only through `--radius`. |
 | `starci/globals-shape` | In `globals.css`: anything but `@import`, `@source` and `:root`/`.dark`/`[data-theme]`/`@theme` blocks of alias tokens (`var()` values only). |
 | `starci/no-token-redefinition` | A grammar token declared (or `@property`-registered) anywhere but `brand.css`, CSS modules included. Local custom properties are fine. |
 | `starci/no-grammar-private-token` | A private token of the grammar (`--grammar-*`, `--starci-core-*`, `--offset-pop-*`) read with `var()` or written, in any app stylesheet. |

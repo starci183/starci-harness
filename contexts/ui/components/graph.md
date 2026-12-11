@@ -554,7 +554,7 @@ node, and an edge into or out of a container or on a named side port keeps ELK's
 
 ## Look
 
-A card is 280 wide (a card with a column of ports down its end side, 376), radius `--grammar-radius-lg`, a 1.5px border in its state tone. The `icon` is the round 40px tile at its left, on a plate in the soft pair of the state's tone. The label is the Grammar item label role (14 / 500), the description the caption role (12, muted). A selected node has one 2px border in its tone and a soft tint, never a second ring. Every drawn pixel is a hit area: the edges have no wider invisible path, the handles are neither seen nor hit.
+A card is 280 wide (a card with a column of ports down its end side, 376), radius `--grammar-radius-surface`, a 1.5px border in its state tone. The `icon` is the round 40px tile at its left, on a plate in the soft pair of the state's tone. The label is the Grammar item label role (14 / 500), the description the caption role (12, muted). A selected node has one 2px border in its tone and a soft tint, never a second ring. Every drawn pixel is a hit area: the edges have no wider invisible path, the handles are neither seen nor hit.
 
 ## Layout and helpers
 
@@ -588,7 +588,7 @@ is the app's (`labels`). Rules and parts: [vault](vault.md).
 `KnowledgeGraph` (0.64.46) replaces `GraphView` as a vault's graph, on the xyflow canvas the step graphs use (`.starci-graph`: frame, dot grid,
 zoom buttons, overview map). The SERVER lays it out and keeps boxes apart; each node is a custom node drawn exactly at its box (`nodes` of
 `id`, `kind`, `label`, `x`, `y` (centre), `width`, `height`, `isCurrent`, `tags`, `path`, `tone`), by the box rule of [vault](vault.md). A note
-is a card (surface, hairline border, md radius; a round 20 file IconTile, the title at text-sm on one line cut with an ellipsis, whole in a
+is a card (surface, hairline border, the surface corner; a round 20 file IconTile, the title at text-sm on one line cut with an ellipsis, whole in a
 Tooltip), a record a soft success chip, a file a neutral soft chip; the open note the accent ring, a failed one the danger soft pair, a colour
 group its soft pair. Edges are floating 1.5px lines in `--separator-tertiary` from border to border (`knowledgeEdgeLine`), no label, an arrow
 only with `showArrows`; hovering a node dims every node and edge that is not it or a direct neighbour. Pan and zoom, the zoom buttons

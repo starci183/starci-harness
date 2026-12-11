@@ -16,7 +16,7 @@
     block-size: 14rem;
     min-block-size: 0;
     border: var(--grammar-hairline) solid var(--separator);
-    border-radius: var(--grammar-radius-md);
+    border-radius: var(--grammar-radius-surface);
 }
 
 .starci-graph-view-canvas {
@@ -144,7 +144,7 @@
     min-block-size: 0;
     overflow: auto;
     border: var(--grammar-hairline) solid var(--border);
-    border-radius: var(--grammar-radius-md);
+    border-radius: var(--grammar-radius-surface);
     background: var(--surface);
     box-shadow: var(--grammar-shadow-popover);
 }

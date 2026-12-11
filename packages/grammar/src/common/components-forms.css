@@ -156,7 +156,7 @@
         min-width: 0;
         min-height: var(--starci-core-field-min-height);
         border: var(--field-border-width) solid var(--field-border);
-        border-radius: var(--field-radius);
+        border-radius: var(--grammar-radius-surface);
         padding: 0.5rem 0.75rem;
         box-sizing: border-box;
         background: var(--field-background);
@@ -241,17 +241,17 @@
         inline-size: var(--grammar-skeleton-line-m);
         block-size: var(--starci-core-skeleton-line);
         margin-block: calc((1lh - var(--starci-core-skeleton-line)) / 2);
-        border-radius: var(--grammar-radius-sm);
+        border-radius: var(--grammar-radius-item);
     }
 
     .starci-core-field-skeleton-bone[data-part="line"][data-length="s"] { inline-size: var(--grammar-skeleton-line-s); }
     .starci-core-field-skeleton-bone[data-part="line"][data-length="l"] { inline-size: var(--grammar-skeleton-line-l); }
 
     .starci-core-field-skeleton-bone:is([data-part="field"], [data-part="area"], [data-part="slider"], [data-part="zone"]) { inline-size: 100%; }
-    .starci-core-field-skeleton-bone[data-part="field"] { block-size: var(--starci-core-field-min-height); border-radius: var(--field-radius); }
-    .starci-core-field-skeleton-bone[data-part="area"] { block-size: var(--grammar-skeleton-area-height); border-radius: var(--field-radius); }
+    .starci-core-field-skeleton-bone[data-part="field"] { block-size: var(--starci-core-field-min-height); border-radius: var(--grammar-radius-surface); }
+    .starci-core-field-skeleton-bone[data-part="area"] { block-size: var(--grammar-skeleton-area-height); border-radius: var(--grammar-radius-surface); }
     .starci-core-field-skeleton-bone[data-part="slider"] { block-size: var(--grammar-skeleton-track-height); border-radius: var(--grammar-radius-pill); }
-    .starci-core-field-skeleton-bone[data-part="zone"] { block-size: var(--grammar-skeleton-zone-height); border-radius: var(--grammar-radius-md); }
+    .starci-core-field-skeleton-bone[data-part="zone"] { block-size: var(--grammar-skeleton-zone-height); border-radius: var(--grammar-radius-surface); }
 
     .starci-core-field-skeleton-bone[data-part="switch-compact"] {
         inline-size: var(--grammar-switch-compact-width);
@@ -268,7 +268,7 @@
     .starci-core-field-skeleton-bone[data-part="check"] {
         inline-size: var(--grammar-skeleton-check-size);
         block-size: var(--grammar-skeleton-check-size);
-        border-radius: var(--grammar-radius-sm);
+        border-radius: var(--grammar-radius-chip);
     }
 
     .starci-core-field-skeleton-bone[data-part="pill"] {
@@ -280,7 +280,7 @@
     .starci-core-field-skeleton-bone[data-part="mark"] {
         inline-size: var(--grammar-skeleton-mark-size);
         block-size: var(--grammar-skeleton-mark-size);
-        border-radius: var(--grammar-radius-sm);
+        border-radius: var(--grammar-radius-chip);
     }
 
     .starci-core-combo-box-group,
@@ -324,7 +324,7 @@
     }
 
     /*
-     * ONE CORNER (0.64.24). Every field frame takes `--field-radius`: the box of Input and Textarea (the vendor's), and the frame of
+     * ONE CORNER (0.64.24). Every field frame takes the surface role (`--grammar-radius-surface`, which HeroUI's `--field-radius` also reads): the box of Input and Textarea (the vendor's), and the frame of
      * Select, SearchField, NumberField, the date fields, CopyField and ComboBox, stated here so no frame depends on the vendor's.
      * The ComboBox group had no corner of its own (the vendor's `combo-box__input-group` draws none) and its input inherited it, so
      * the picker stood square beside rounded fields.
@@ -335,7 +335,7 @@
     .starci-core-date-group,
     .starci-core-copy-field-group,
     .starci-core-select-trigger {
-        border-radius: var(--field-radius);
+        border-radius: var(--grammar-radius-surface);
     }
 
     /*
@@ -703,7 +703,7 @@
         align-self: stretch;
         gap: 0;
         border: var(--grammar-border-edge);
-        border-radius: var(--grammar-radius-lg);
+        border-radius: var(--grammar-radius-surface);
         background: transparent;
         overflow: clip;
     }
@@ -1041,7 +1041,7 @@
         align-items: center;
         justify-content: center;
         border: 2px dashed var(--border);
-        border-radius: var(--field-radius);
+        border-radius: var(--grammar-radius-surface);
         padding: var(--grammar-inset-open);
         background: var(--field-background);
         color: var(--muted);
@@ -1186,7 +1186,7 @@
         inline-size: 100%;
         min-inline-size: 0;
         min-block-size: var(--starci-core-field-min-height);
-        border-radius: var(--field-radius);
+        border-radius: var(--grammar-radius-surface);
     }
 
     .starci-core-color-prefix {
@@ -1195,7 +1195,7 @@
 
     .starci-core-color-trigger {
         align-self: stretch;
-        border-radius: var(--grammar-radius-sm);
+        border-radius: var(--grammar-radius-item);
     }
 
     .starci-core-color-input {

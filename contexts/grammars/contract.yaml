@@ -43,9 +43,9 @@ tokens:
            field-background, field-foreground, field-placeholder, field-border, field-shadow]
   motion: [--grammar-motion-ease-out, --grammar-motion-ease-in-out, --grammar-motion-duration-base, --grammar-motion-duration-reveal, --grammar-motion-duration-count, --grammar-motion-stagger, --grammar-motion-distance-reveal, --grammar-motion-distance-step, --grammar-loop-marquee, --grammar-loop-marquee-compact, --grammar-story-pin-top, --grammar-story-height]   # 0.47.3 marketing motion: durations, easing and distances of Reveal, Marquee, CountUp and StickyStory; Common's ramps, a family overrides a step on its own root
   extension: [info, info-foreground]              # the one pair HeroUI lacks: each read falls back to accent, a family's theme.css sets both, an app may; no gate needs it set
-  shape: [radius, field-radius]                   # every vendor corner derives from these
-  corner: [--grammar-radius-tiny, --grammar-radius-compact, --grammar-radius-control, --grammar-radius-surface,
-           --grammar-radius-hero, --grammar-radius-pill]   # roles an app names; the grammar sets them from its base radius
+  shape: [radius]                                 # the one corner knob an app tunes; HeroUI's field-radius is the surface role, set by Common
+  corner: [--grammar-radius-round, --grammar-radius-pill, --grammar-radius-surface, --grammar-radius-item,
+           --grammar-radius-overlay, --grammar-radius-chip]   # the six corner roles of Common's ramps.css; every component corner is one of them
   elevation: [shadow-surface]
   type: [font-sans]                               # body family; sizes and ranks are Common's
   ownedByCommon:                                  # a grammar never sets these
@@ -69,7 +69,7 @@ dna:
                  success, successForeground, warning, warningForeground, danger, dangerForeground,
                  info, infoForeground, accentText, accentSoft]
       themes: [light, dark]
-    geometry: [pageMeasure, readingMeasure, tinyRadius, compactRadius, controlRadius, surfaceRadius, heroRadius, pillRadius]
+    geometry: [pageMeasure, readingMeasure]   # corners are Common's six roles (tokens.corner), never a family's geometry
     elevation: { surface: string, surfaceLayers: { top: string, nested: string } }
     motion: [duration, easing]
   optionalGroups: true                            # a grammar may add named groups (offset-pop: offset)
@@ -118,7 +118,7 @@ roles:
       isHighlight: { values: [false, true], chosenBy: "app: the one card on a page that waits on the reader now (tone danger or warning), the neutral edge and a travelling streak" }
     sizes: none
     states: [neutral, pending, PresentationState]
-    grammarMayChange: [surface paint, edge, radius via surfaceRadius, the label's paint]
+    grammarMayChange: [surface paint, edge, the label's paint]
     dna: [DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE, DNA-COMMON-CARD-LABEL-ABOVE, DNA-COMMON-CARD-LABEL-HEADING, DNA-COMMON-DIVIDER-FULL-BLEED, DNA-CORE-EDGE-TOP, DNA-CORE-CARD-LABEL-OUTSIDE, DNA-OFFSET-POP-STICKER, DNA-OFFSET-POP-CARD-LABEL-OUTSIDE, DNA-COMMON-TILE-BYLINE, DNA-COMMON-TILE-FIGURE-START, DNA-COMMON-TILE-FIGURE-BEFORE-ACTION, DNA-COMMON-TILE-GROUND-ACCENT, DNA-COMMON-TILE-GROUND-SUCCESS, DNA-COMMON-TILE-GROUND-WARNING, DNA-COMMON-TILE-GROUND-DANGER, DNA-COMMON-GRID-TILE-FLOOR, DNA-COMMON-TILE-BLEED-TOP, DNA-COMMON-TILE-BLEED-START, DNA-COMMON-TILE-BLEED-END, DNA-COMMON-ENTITY-SUMMARY-THREE-FIGURES, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-SCREEN-OWNER-REVIEWED, DNA-COMMON-CARD-TONE-BORDER, DNA-COMMON-ONE-HIGHLIGHT-CARD]
     lint: [starci-grammar/no-raised-surface-in-surface, starci-grammar/card-is-object]
 
@@ -135,7 +135,7 @@ roles:
     buttonVariant: buttonVariant
     sizes: { steps: [md, lg], default: md, deprecated: { sm: renders as md }, bar: control }
     states: [rest, hover, pressed, focus-visible, disabled, pending, skeleton]
-    grammarMayChange: [paint per variant through tokens, corner via radius, press motion]
+    grammarMayChange: [paint per variant through tokens, press motion]
     dna: [DNA-COMMON-LOADING-REGION-INERT, DNA-COMMON-LOADING-SAME-BOX, DNA-COMMON-CONTROL-MD, DNA-COMMON-ONE-CONTROL-SIZE, DNA-COMMON-CONTROL-LG, DNA-COMMON-CONTROL-FILL, DNA-COMMON-ICON-BUTTON-SQUARE, DNA-COMMON-TARGET-FINE, DNA-COMMON-PENDING-KEEPS-BOX, DNA-COMMON-SKELETON-CORNER, DNA-COMMON-DISABLED-REASON, DNA-COMMON-ONE-ACCENT-FILL, DNA-COMMON-ONE-ACCENT-FILL-PER-STATE, DNA-COMMON-ONE-PRIMARY-PER-REGION, DNA-CORE-BUTTON-PILL, DNA-OFFSET-POP-BUTTON-STICKER, DNA-OFFSET-POP-INK-ON-PINK, DNA-OFFSET-POP-PRESS-TRAVEL, DNA-CORE-BUTTON-BORDER-OUTLINE, DNA-COMMON-BUTTON-GROUND-CONTRAST]
 
   - id: link
@@ -224,7 +224,7 @@ roles:
       formColumns: { values: [1, 2], meaning: { 2: Grid kind=form rows of two once its own width holds them }, chosenBy: app }
     sizes: { steps: [md], default: md }
     states: [rest, focus-visible, invalid, disabled, read-only, skeleton]
-    grammarMayChange: [fill, border, focus treatment, corner via field-radius]
+    grammarMayChange: [fill, border, focus treatment]
     dna: [DNA-COMMON-FIELD-MD, DNA-COMMON-FIELD-ONE-LOOK, DNA-COMMON-FIELD-NAME-IS-LABEL, DNA-COMMON-FIELD-ERROR-DESCRIBES, DNA-COMMON-FIELD-ONE-RING, DNA-COMMON-FIELD-ANATOMY-ORDER, DNA-COMMON-FIELD-ROW-CONTROL-LINE, DNA-COMMON-CHOICE-RING, DNA-COMMON-ONE-CONTROL-SIZE, DNA-COMMON-COMPOSER-ONE-LINE]
 
   - id: select
@@ -1018,11 +1018,6 @@ mustKeep:
       law: A pending button keeps its box and its accessible name and refuses a second press.
       measure: { kind: interaction, select: '[data-component="Button"]', act: [state pending], then: { metric: [width, height, name], op: "=", value: { before: true } } }
       owner: contract roles.button; CTA-3
-    - id: DNA-COMMON-SKELETON-CORNER
-      role: button
-      law: "A button skeleton takes the corner of the button it stands for: the family's button corner (--grammar-button-radius: a pill in Core, the control radius --radius in Offset Pop), not HeroUI's 24px."
-      measure: { kind: style, select: '[data-component="Button"][data-loading="true"]', metric: radius, op: "=", value: { token: --grammar-button-radius } }
-      owner: grammars/core.md; grammars/offset-pop.md
     - id: DNA-COMMON-LOADING-REGION-INERT
       role: button
       law: "Inside a loading region nothing can be focused or pressed: every control draws inert, static chrome keeps its words, data is geometry, and the region carries the one aria-busy."
@@ -1590,7 +1585,7 @@ mustKeep:
       owner: ui/components/command-palette.md
     - id: DNA-COMMON-LIST-ROW-DIFF
       role: list
-      law: "A diff row (ListRowData.diff) is a rounded block at the control / nested-region corner (RADIUS-5) in its tone's soft pair (added success, removed danger, changed warning), 12 padding on every side, a small gap (8) and no hairline between two diff blocks; its monospace gutter mark (+ added, − removed, ~ changed, in the tone's ink) stands in a column of its own a row gap (12) from the copy, on the title's line; its label (diffLabel) is visible 12 text in the tone's ink over the title, read once, never colour alone; a removed title is struck through and its label is not; a changed row's from, the arrow icon, to is the 12 muted line; the loading block is the same box."
+      law: "A diff row (ListRowData.diff) is a rounded block at the item corner (RADIUS-4, a row inside a surface) in its tone's soft pair (added success, removed danger, changed warning), 12 padding on every side, a small gap (8) and no hairline between two diff blocks; its monospace gutter mark (+ added, − removed, ~ changed, in the tone's ink) stands in a column of its own a row gap (12) from the copy, on the title's line; its label (diffLabel) is visible 12 text in the tone's ink over the title, read once, never colour alone; a removed title is struck through and its label is not; a changed row's from, the arrow icon, to is the 12 muted line; the loading block is the same box."
       measure: { kind: style, select: '[data-component="ListRow"][data-grammar-diff="added"]', metric: background-color, op: "=", value: { token: --success-soft } }
       owner: ui/components/list-table.md
       followUp: "Offset Pop diff row paints no tint (transparent) where Core paints success at 15%"
@@ -2033,8 +2028,18 @@ mustKeep:
     - id: DNA-COMMON-ICON-TILE-ROUND
       role: avatar
       law: "Every IconTile is round, identity tiles and status marks alike."
-      measure: { kind: style, select: '.starci-core-icon-tile', metric: border-radius, op: "=", value: { token: --grammar-radius-pill } }
+      measure: { kind: style, select: '.starci-core-icon-tile', metric: border-radius, op: "=", value: { token: --grammar-radius-round } }
       owner: ui/components/identity-mark.md
+    - id: DNA-COMMON-FIELD-SURFACE-CORNER
+      role: input
+      law: "Every field frame and every Select trigger, a filter's included and whatever its look, is at the surface role: a choice is never a pill."
+      measure: { kind: style, select: ':is(.starci-core-select-trigger, .starci-core-search-field-group, .starci-core-combo-box-group, .starci-core-date-group, .starci-core-copy-field-group)', metric: radius, op: "=", value: { token: --grammar-radius-surface } }
+      owner: ui/presentation.md; ui/components/field.md
+    - id: DNA-COMMON-RADIUS-NESTED
+      role: menu
+      law: "An option inside a panel is at the item role and never rounder than the panel that holds it (inner = outer less the padding)."
+      measure: { kind: relation, select: ':is(.popover, .dropdown__popover, .select__popover, .combo-box__popover, .starci-core-popover) :is(.list-box-item, .menu-item)', metric: radius, op: "<=", ref: { within: ':is(.popover, .dropdown__popover, .select__popover, .combo-box__popover, .starci-core-popover)', select: self, metric: radius } }
+      owner: ui/presentation.md
     - id: DNA-COMMON-AGENT-NAME-CHIP-CAPTION
       role: avatar
       law: "The \"AI\" Chip after an agent's name is SMALL: the caption size, 12/16 in a 16px box, never the 24px Badge pill, standing on the name's baseline."
@@ -2236,7 +2241,7 @@ mustKeep:
       followUp: G-20
     - id: DNA-CORE-BUTTON-PILL
       role: button
-      law: Every button and its skeleton is a pill, its corner at least half its height.
+      law: Every button and its skeleton is a pill (the pill role), its corner at least half its height.
       measure: { kind: style, select: ':is([data-component="Button"],[data-component="IconButton"])', metric: radius, op: ">=", value: { self: height, times: 0.5 } }
       owner: grammars/core.md
     - id: DNA-CORE-BUTTON-BORDER-OUTLINE

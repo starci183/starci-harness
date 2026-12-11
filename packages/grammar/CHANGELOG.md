@@ -2,6 +2,30 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.69 - 2026-12-11
+
+- Changed (lane h-grammar-radius, owner decision 2026-12-11; story `Foundations/Radius`): the corner system is six roles and one knob. An app
+  tunes only `--radius`; every corner is `--grammar-radius-round` (50%), `-pill` (999px), `-surface` (1.5 x `--radius`), `-item`
+  (1 x), `-overlay` (2 x) or `-chip` (6px). At NIVO's `--radius` 8px: surface 12, item 8, overlay 16. HeroUI's `--field-radius` is
+  the surface role, set on the Grammar root.
+- Removed (no aliases): `--grammar-radius-2xs`, `-xs`, `-sm`, `-md`, `-lg`, `-xl`, `--grammar-radius-card`, `--grammar-button-radius`,
+  `--grammar-nav-item-radius`, `--grammar-tile-row-radius`, `--grammar-tile-head-radius`, `--starci-core-control-radius`,
+  `--starci-core-pill-radius`, `--starci-core-surface-radius` and the theme hook `--starci-core-card-radius`. The DNA geometry drops
+  `surfaceRadius`, `controlRadius` and `pillRadius`. The DNA law `DNA-COMMON-SKELETON-CORNER` folds into `DNA-CORE-BUTTON-PILL`;
+  added `DNA-COMMON-FIELD-SURFACE-CORNER` and `DNA-COMMON-RADIUS-NESTED`.
+- Changed, app-visible: every card, Board column, Alert, Toast, code block, media frame and framed notice is at the surface corner (12 at
+  8px; it was HeroUI's card radius, 24, or the app's `--starci-core-card-radius`); every Popover, Menu, Select, ComboBox and date picker
+  panel and the tooltip are at the surface corner (were 24); every option and menu row is at the item corner (8; were HeroUI's 16);
+  Dialog and the command palette at the overlay corner (16; were 24), the bottom Drawer and the phone sheet's top corners too; Select
+  `appearance="pill"` and `"compact"` triggers are at the surface corner like a field (were pills), so a filter beside a SearchField
+  shares its corner; IconButton, the row "...", status dots, the number tiles and timeline dots are round; inline code (Code and the
+  Markdown one), Kbd and the Checkbox box are at the chip corner (6); the collapsed sidebar's items are at the item corner (were round).
+- Changed: Core's default theme sets `--radius: 0.5rem` (was 0.75rem) and no `--field-radius`; Offset Pop's theme sets no `--field-radius`;
+  Offset Pop binds the surface role to its card radius and keeps its control, xs and md corners.
+- Added: `starci-grammar/no-literal` refuses a corner that is not one of the six roles (a step, `--radius` itself) and the deleted tokens.
+- Apps: brand.css drops `--field-radius` and `--starci-core-card-radius` and keeps `--radius`; an app stylesheet that reads a deleted
+  token (such as `var(--starci-core-surface-radius)`) drops that corner and lets the Grammar part draw its role.
+  `@starci/stylelint-canon` `starci/radius-role` (its next release) refuses the old ones. No codemod.
 ## 0.64.68 - 2026-12-11
 
 - Changed (owner 2026-12-11, "với cái page header phải có divider chứ?"; lane h-page-header-divider): the `PageHeader` band ALWAYS closes on its bottom hairline, at rest, with no tabs and no toolbar too, so the title, description and commands are parted from the content by one line that runs the region's full width to its end edge. It replaces the 2026-12-02 rule "no tabs and no toolbar: no line at rest". No prop turns it off. The scroll-only edge is gone: `PageHeaderScrollEdge` and `data-grammar-page-header-scrolled` are removed (nothing else read them). `contexts/grammars/contract.yaml` DNA-COMMON-PAGE-HEADER-SEPARATOR, DNA-CORE-PAGE-HEADER-HAIRLINE and DNA-OFFSET-POP-PAGE-HEADER-INK-RULE now select every band.

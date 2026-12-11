@@ -43,8 +43,7 @@
         --field-foreground: var(--foreground);
         --field-placeholder: var(--muted);
         --field-border: transparent;
-        --radius: 0.75rem;
-        --field-radius: 0.75rem;
+        --radius: 0.5rem;
         --surface-shadow: 0 8px 28px oklch(21.03% 0.0059 354.13 / 0.07);
         /* The Terminal console: dark in both themes. */
         --terminal-background: oklch(20% 0.01 286);

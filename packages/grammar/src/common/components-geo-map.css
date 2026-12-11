@@ -13,7 +13,7 @@
         block-size: var(--starci-core-geomap-height);
         min-width: 0;
         border: var(--grammar-hairline) solid var(--separator);
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface-secondary);
         cursor: grab;
         touch-action: none;
@@ -114,7 +114,7 @@
         padding: var(--grammar-identity-gap) var(--grammar-inline-gap);
         overflow: visible;
         clip-path: none;
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface);
         color: var(--foreground);
         outline: 2px solid var(--focus);

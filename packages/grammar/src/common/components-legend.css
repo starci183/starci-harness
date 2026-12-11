@@ -31,14 +31,14 @@
         inline-size: 1rem;
         block-size: 0.75rem;
         border: 0.125rem solid var(--muted);
-        border-radius: var(--grammar-radius-sm);
+        border-radius: var(--grammar-radius-chip);
         background: var(--default);
     }
 
     .starci-core-legend-mark[data-grammar-form="milestone"] {
         inline-size: 0.75rem;
         transform: rotate(45deg) scale(0.85);
-        border-radius: var(--grammar-radius-sm);
+        border-radius: var(--grammar-radius-chip);
     }
 
     .starci-core-legend-mark[data-grammar-tone="accent"] { border-color: var(--accent); background: var(--accent-soft); }

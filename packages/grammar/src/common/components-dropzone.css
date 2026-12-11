@@ -21,7 +21,7 @@
         justify-content: center;
         gap: var(--grammar-inline-gap);
         border: var(--grammar-hairline) dashed var(--border);
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
         padding: var(--grammar-inset-open);
         background: var(--surface);
         box-shadow: none;
@@ -83,7 +83,7 @@
         padding: 0;
         list-style: none;
         border: var(--grammar-hairline) solid var(--separator);
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface);
     }
 

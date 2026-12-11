@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## Unreleased (lane h-grammar-radius, 2026-12-11)
+
+- Added `starci/radius-role`: an app tunes its corners only through `--radius`. It refuses a px, rem, em or % `border-radius`, any other
+  radius custom property (`--field-radius` included) and a read of the corner tokens `@starci/grammar` 0.64.69 deleted, in every stylesheet.
+- Changed: the vocabulary follows the Grammar's six corner roles; `--starci-core-card-radius` is no longer a theme hook and
+  `--radius-3xl` no longer a vendor token the Grammar reads.
+
 ## 2.9.13 - 2026-12-09
 
 - Changed (train 2026-12-09): the Grammar fixtures drop the Freestyle region styles (Fragment is the only escape hatch); no rule changes.

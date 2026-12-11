@@ -124,7 +124,7 @@ export const CHART_TOOLTIP_STYLE: CSSProperties = {
     background: "var(--surface)",
     color: "var(--foreground)",
     border: "var(--grammar-hairline) solid var(--separator)",
-    borderRadius: "var(--grammar-radius-md)",
+    borderRadius: "var(--grammar-radius-surface)",
     padding: "var(--grammar-inline-gap) var(--grammar-inset)",
     boxShadow: "none",
     ...CHART_TEXT_STYLE,
