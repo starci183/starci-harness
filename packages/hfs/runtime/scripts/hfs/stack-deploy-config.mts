@@ -18,7 +18,14 @@ export interface SealedRoles { ops: string; sshKey: string; knownHosts: string }
 export interface RemoteConfig { host: string; releasesBase: string | null; sealed: SealedRoles | null; serverRecipient: string | null }
 export interface ImageBuildArgs { values: Record<string, string>; sealed: { member: string; keys: string[] } | null }
 /** `runtimePublicEnv`: set (only) by an explicit `runtimePublicEnv: true`, so an image that does not opt in normalises exactly as before. */
-export interface ImageEntry { app: string; buildArgs: ImageBuildArgs; runtimePublicEnv?: true }
+/**
+ * One image of `deploy.images`: the `app` whose Dockerfile builds it and, optionally, the `image` name it is published under (default the app), so one app can
+ * publish several images with different build values (NIVO's `admin` for customers and `admin-control` for its own control environment).
+ */
+export interface ImageEntry { app: string; image?: string; buildArgs: ImageBuildArgs; runtimePublicEnv?: true }
+
+/** The repository name an image of `deploy.images` is published under: its `image`, else its app. */
+export const imageNameOf = (entry: { app: string; image?: string | undefined }): string => entry.image ?? entry.app;
 /** One sealed source of a grant; `optional` is set only for an explicit `required: false`, whose member may not be sealed yet (PROJECT-STACKS-5). */
 export interface SourceEntry { member: string; keys: string[] | null; required: boolean; fill: boolean; optional?: true }
 export interface GrantEntry { service: string; filePointers: boolean; from: SourceEntry[] }
@@ -55,7 +62,12 @@ export interface K3sSecret { name: string; member: string; keys: string[] }
  * `deploy.k3s` (contexts/project/edition.md "Deploy targets"): where and how a k3s environment is installed. `chart` is a path from the repository root, `values` the value files
  * below `.starcistacks/<env>/infra/k3s/`; the verbs run `helm upgrade --install --atomic` of `release` in `namespace` on the server named by `remote`.
  */
-export interface K3sConfig { namespace: string; release: string; chart: string; values: string[]; timeoutSeconds: number; kubeconfig: string; sudo: boolean; secrets: K3sSecret[] }
+export interface K3sConfig {
+  namespace: string; release: string; chart: string; values: string[]; timeoutSeconds: number; kubeconfig: string; sudo: boolean; secrets: K3sSecret[];
+  /** The environment names its server in `deploy.remote`: only then do the verbs that reach the server (deploy, verify, status, rollback) run; without it the
+   *  release is rolled by hand on the server from what `stack render` writes. */
+  remote: boolean;
+}
 
 /** The normalised `deploy` block. */
 export interface DeployConfig {
@@ -143,7 +155,7 @@ const FIELDS = {
   k3sSecret: ['name', 'member', 'keys'],
   deploy: ['kind', 'k3s', 'stack', 'remote', 'images', 'volumes', 'secrets', 'environment', 'configs', 'passEnv', 'auto', 'approval', 'custody', 'platforms', 'postDeploy', 'verify', 'jobs', 'tasks', 'backup', 'notify', 'ingress', 'registry', 'renamedFrom', 'dbUpgrade'],
   remote: ['host', 'releasesBase', 'sealed', 'serverRecipient'],
-  image: ['app', 'buildArgs', 'runtimePublicEnv'],
+  image: ['app', 'image', 'buildArgs', 'runtimePublicEnv'],
   buildArgs: ['values', 'sealed'],
   secrets: ['grants', 'settings'],
   grant: ['service', 'filePointers', 'from'],
@@ -295,8 +307,19 @@ function images(c: Collector, block: Block, services: Set<string>, members: Set<
     if (services.size > 0 && !services.has(service)) c.problem(at, `${service} is not a service of the stack source`);
     if (!closedFields(c, at, entry, FIELDS.image)) continue;
     nameField(c, `${at}.app`, entry.app);
+    if (entry.image !== undefined && nameField(c, `${at}.image`, entry.image) && entry.image === entry.app) c.problem(`${at}.image`, `names the app itself: leave image out (an image is published under its app's name by default)`);
     const runtimePublic = flag(c, `${at}.runtimePublicEnv`, entry.runtimePublicEnv, false);
-    out[service] = { app: entry.app, buildArgs: imageBuildArgs(c, `${at}.buildArgs`, entry.buildArgs, members), ...(runtimePublic ? { runtimePublicEnv: true as const } : {}) };
+    out[service] = { app: entry.app, ...(typeof entry.image === 'string' ? { image: entry.image } : {}), buildArgs: imageBuildArgs(c, `${at}.buildArgs`, entry.buildArgs, members), ...(runtimePublic ? { runtimePublicEnv: true as const } : {}) };
+  }
+  // One published name is one build: two services of the same name must build it the same way, and a variant's name is no other image's app.
+  const byName = new Map<string, [string, ImageEntry]>();
+  const apps = new Set(Object.values(out).map((entry) => entry.app));
+  for (const [service, entry] of Object.entries(out)) {
+    const name = imageNameOf(entry);
+    if (entry.image !== undefined && apps.has(entry.image)) c.problem(`deploy.images.${service}.image`, `${entry.image} is the app of another image: a variant takes a name no app has`);
+    const first = byName.get(name);
+    if (first === undefined) byName.set(name, [service, entry]);
+    else if (first[1].app !== entry.app || JSON.stringify(buildTimeArgs(first[1])) !== JSON.stringify(buildTimeArgs(entry))) c.problem(`deploy.images.${service}`, `publishes the image ${name} as ${first[0]} does, built differently: give one of them its own image name`);
   }
   return out;
 }
@@ -629,23 +652,25 @@ function k3sBlock(c: Collector, block: Block, probe: DeployProbe, members: Set<s
   return {
     namespace: block.namespace, release: block.release ?? block.namespace, chart: block.chart, values: values.filter((file: unknown): file is string => typeof file === 'string'),
     timeoutSeconds: block.timeoutSeconds ?? DEFAULT_K3S_TIMEOUT_SECONDS, kubeconfig: block.kubeconfig ?? DEFAULT_KUBECONFIG, sudo: flag(c, 'deploy.k3s.sudo', block.sudo, false), secrets: k3sSecrets(c, block.secrets, members),
+    remote: false,
   };
 }
 
-/** The deploy block of a k3s environment: the swarm-only fields are refused, `remote` is required, the rest is read as a Swarm block reads it. */
+/** The deploy block of a k3s environment: the swarm-only fields and `auto: true` are refused, `remote` is optional, the rest is read as a Swarm block reads it. */
 function k3sDeploy(c: Collector, block: Block, probe: DeployProbe, members: Set<string>, imagesRegistry: ImagesRegistry | null): DeployConfig {
   for (const key of SWARM_ONLY) if (block[key] !== undefined) c.problem(`deploy.${key}`, 'belongs to a docker-swarm environment: a k3s environment keeps it in its chart and values');
-  if (block.remote === undefined) c.problem('deploy.remote', 'a k3s environment names its server: { host, sealed } (the sealed member holding VPS_HOST, VPS_USER, privateKey and knownHosts)');
   const k3s = k3sBlock(c, block.k3s, probe, members);
   const checks = verify(c, block.verify, new Set());
   if (checks.exec.length > 0) c.problem('deploy.verify.exec', 'runs a command inside a Swarm task; a k3s environment verifies with deploy.verify.http');
+  // CI deploys only Swarm environments (the managed stack-deploy.yml): a k3s release is rolled by `starci app stack deploy --env <env> --execute`.
+  if (block.auto === true) c.problem('deploy.auto', 'a k3s environment is never deployed by CI (stack-deploy.yml deploys Swarm only): declare auto: false and roll it with starci app stack deploy --env <env> --execute');
   const out: DeployConfig = {
     kind: 'k3s', stack: k3s?.release ?? 'k3s', remote: remote(c, block.remote), images: images(c, block.images, new Set(), members), volumes: [], secrets: { grants: [], settings: [] },
     environment: {}, configs: [], passEnv: [], auto: flag(c, 'deploy.auto', block.auto, false), approval: choice(c, 'deploy.approval', block.approval, APPROVALS, 'none') as DeployConfig['approval'],
     custody: custody(c, block.custody, block.approval), platforms: platforms(c, block.platforms), verify: checks, jobs: null, tasks: {}, postDeploy: [], backup: null, notify: null,
     ingress: null, registry: registry(c, block.registry, imagesRegistry),
   };
-  if (k3s) out.k3s = k3s;
+  if (k3s) out.k3s = { ...k3s, remote: block.remote !== undefined };
   return out;
 }
 

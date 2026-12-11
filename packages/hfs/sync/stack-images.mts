@@ -1,10 +1,11 @@
-// The Swarm deploy images an app declares, as the managed stack-deploy.yml workflow needs them.
+// The images and charts an app declares, as the managed images.yml, ci.yml and stack-deploy.yml workflows need them.
 //
-// The workflow builds one image per `deploy.images` entry of .starcistacks/application-stacks.yaml and hands the pinned references to
-// `starci app stack deploy`. Sync renders that list into the workflow, so it reads the declaration here: the union over the declared
-// environments of `environments.<env>.deploy.images` (service -> { app, buildArgs }). Only names and the presence of build arguments are
-// read; the real validation of the block is stack-deploy-config.mts (`starci app check`, rule R294). Everything this module returns is
-// pure text assembled from names that match the strict patterns below, so no free text reaches the rendered workflow.
+// images.yml builds one image per `deploy.images` entry of .starcistacks/application-stacks.yaml (and per job image) and, on a release tag, publishes the
+// charts `images.charts` lists; stack-deploy.yml, rendered only for an app with a docker-swarm environment, hands the pinned references to `starci app stack
+// deploy`. Sync renders those lists into the workflows, so it reads the declaration here: the union over the declared environments of
+// `environments.<env>.deploy.images` (service -> { app, buildArgs }). Only names and the presence of build arguments are read; the real validation of the
+// block is stack-deploy-config.mts and stack-images-registry.mts (`starci app check`, rule R294). Everything this module returns is pure text assembled from
+// names that match the strict patterns below, so no free text reaches the rendered workflow.
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseYaml as bundledParseYaml } from '../runtime/engine/yaml.mjs';
@@ -13,7 +14,7 @@ import { buildTimeArgs } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
 import { byCodeUnit } from '../report/order.mjs';
 import { declaredBasePort, declaredGalleryHosts } from '../runtime/scripts/hfs/gallery.mjs';
 import { REMOTE_BUILDER, RUNNER_FALLBACK } from '../stack/remote-builder.mjs';
-import { DEFAULT_REGISTRY_HOST, imagePrefix, imagesRegistryBlock, normalizeImagesRegistry, type ImagesRegistry } from '../runtime/scripts/hfs/stack-images-registry.mjs';
+import { DEFAULT_REGISTRY_HOST, imageChartsBlock, imagePrefix, imagesRegistryBlock, normalizeImageCharts, normalizeImagesRegistry, type ChartPublish, type ImagesRegistry } from '../runtime/scripts/hfs/stack-images-registry.mjs';
 import { declaredRunner, GITHUB_RUNNER, runsOn as runnerRunsOn, type CiRunner } from './ci-runner.mjs';
 
 const NAME = /^[a-z][a-z0-9-]*$/u;
@@ -26,12 +27,14 @@ const NO_IMAGES_MESSAGE = 'no image is declared: declare environments.<env>.depl
 type Declaration = any;
 type ParseYaml = (text: string) => Declaration;
 
-/** One image of the declaration: the service, its app, whether it carries build arguments and whether those open a sealed member. */
-export interface StackImage { service: string; app: string; buildArgs: boolean; sealed?: boolean }
-/** One environment that deploys: the deploy.auto, deploy.approval and deploy.platforms keys of its deploy block, and deploy.custody when it is ci-key (absent: environment). */
-export interface DeployEnvironment { name: string; auto: boolean; approval: 'none' | 'reviewers'; platforms: string[]; custody?: 'ci-key' }
+/** One image of the declaration: the service, its app, the name it is published under (`image`, else the app), whether it carries build arguments and whether those open a sealed member. */
+export interface StackImage { service: string; app: string; /** Absent: the app's name. */ image?: string; buildArgs: boolean; sealed?: boolean }
+/** The name a declared image is published under. */
+const publishedName = (image: StackImage): string => image.image ?? image.app;
+/** One environment that deploys: its deploy.kind (swarm or k3s), the deploy.auto, deploy.approval and deploy.platforms keys of its deploy block, and deploy.custody when it is ci-key (absent: environment). */
+export interface DeployEnvironment { name: string; /** Absent: swarm. */ kind?: 'swarm' | 'k3s'; auto: boolean; approval: 'none' | 'reviewers'; platforms: string[]; custody?: 'ci-key' }
 /** What the managed workflows render from the declaration. `environments` are the deploying ones in declared order; `imageCache` is ci.imageCache. */
-export interface DeclaredStack { images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (PROJECT-GALLERY-1 item 4); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null }
+export interface DeclaredStack { images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (PROJECT-GALLERY-1 item 4); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null; /** `images.charts`: the Helm charts a release tag run publishes (an invalid list publishes none; R294 judges it). */ charts?: ChartPublish[]; /** Some environment runs docker-swarm: only then is stack-deploy.yml rendered. */ swarm?: boolean }
 
 /** Where the images job builds: on the hosted runner (default) or through the remote BuildKit of a managed VPS, with the runner as fallback. */
 export type ImageBuilder = 'runner' | 'remote';
@@ -61,7 +64,7 @@ function environmentImages(environment: Declaration): StackImage[] {
   if (!record(images)) return [];
   return Object.entries(images)
     .filter(([service, entry]) => NAME.test(service) && record(entry) && NAME.test(String(entry.app)))
-    .map(([service, entry]) => ({ service, app: entry.app, ...buildTimeFlags(entry) }));
+    .map(([service, entry]) => ({ service, app: entry.app, image: typeof entry.image === 'string' && NAME.test(entry.image) ? entry.image : entry.app, ...buildTimeFlags(entry) }));
 }
 
 /**
@@ -97,7 +100,7 @@ function declaredPassEnv(declaration: Declaration): string[] {
 function imageEnvironments(declaration: Declaration): Record<string, string[]> {
   return Object.fromEntries(Object.entries(declaration?.environments ?? {})
     .filter(([name, environment]) => NAME.test(name) && environmentImages(environment).length > 0)
-    .map(([name, environment]) => [name, environmentImages(environment).map(image => image.app)]));
+    .map(([name, environment]) => [name, environmentImages(environment).map(publishedName)]));
 }
 
 /** The environments that carry a deploy block, in declared order, with the auto, approval, platforms and custody keys (defaults: manual, no reviewers, linux/amd64, environment). */
@@ -107,8 +110,17 @@ function deployEnvironments(declaration: Declaration): DeployEnvironment[] {
     .map(([name, environment]) => {
       const deploy = (environment as Declaration).deploy;
       const platforms = Array.isArray(deploy.platforms) ? deploy.platforms.filter((value: unknown): value is string => typeof value === 'string' && PLATFORM.test(value)) : [];
-      return { name, auto: deploy.auto === true, approval: deploy.approval === 'reviewers' ? 'reviewers' : 'none', platforms: platforms.length ? platforms : DEFAULT_PLATFORMS, ...(deploy.custody === 'ci-key' ? { custody: 'ci-key' } : {}) } as DeployEnvironment;
+      return { name, ...(deploy.kind === 'k3s' ? { kind: 'k3s' } : {}), auto: deploy.auto === true, approval: deploy.approval === 'reviewers' ? 'reviewers' : 'none', platforms: platforms.length ? platforms : DEFAULT_PLATFORMS, ...(deploy.custody === 'ci-key' ? { custody: 'ci-key' } : {}) } as DeployEnvironment;
     });
+}
+
+/**
+ * True when some environment of the declaration runs docker-swarm (its runtime, or a deploy block of the default kind swarm): the one condition under which the
+ * app has a stack-deploy.yml.
+ */
+export function declaresSwarm(declaration: Declaration): boolean {
+  const runtimes = Object.values(record(declaration?.environments) ? declaration.environments : {}).some((environment) => (environment as Declaration)?.runtime === 'docker-swarm');
+  return runtimes || deployEnvironments(declaration).some((environment) => environment.kind !== 'k3s');
 }
 
 /**
@@ -130,7 +142,8 @@ export function readDeclaredStack(root: string, { parseYaml = bundledParseYaml a
 /** Parsed declarations share the exact image, environment and pass-env projection used by sync. */
 export function declaredStack(declaration: Declaration): DeclaredStack {
   const cache = declaration?.ci?.imageCache;
-  return { images: declaredStackImages(declaration), jobImages: declaredJobImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' ? 'remote' : 'runner', runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration), registry: normalizeImagesRegistry(imagesRegistryBlock(declaration)).registry };
+  const registry = normalizeImagesRegistry(imagesRegistryBlock(declaration)).registry;
+  return { swarm: declaresSwarm(declaration), charts: normalizeImageCharts(imageChartsBlock(declaration), { registry }).charts, images: declaredStackImages(declaration), jobImages: declaredJobImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' ? 'remote' : 'runner', runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration), registry };
 }
 
 const envName = (service: string): string => `IMAGE_${service.toUpperCase().replaceAll('-', '_')}`;
@@ -146,6 +159,9 @@ const SETUP_QEMU = 'docker/setup-qemu-action@29109295f81e9208d7d86ff1c6c12d28338
 const DOCKER_LOGIN = 'docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1 # v3.5.0';
 const BUILD_PUSH = 'docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2';
 const INSTALL_SOPS = 'mdgreenwald/mozilla-sops-action@bb2d96a13ef438ad122e5827a57ebd75d6ff118d # v2.1.0';
+const SETUP_HELM = 'azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0';
+/** The helm release the chart job installs (the action verifies its published checksum: checksum-policy required). */
+export const HELM_VERSION = 'v4.3.3';
 /** The age release the workflows install (the `starci` secret verbs refuse to run without `age` and `age-keygen` on PATH, R251 judges the step). */
 export const AGE_VERSION = 'v1.2.1';
 /** sha256 of age-v1.2.1-linux-amd64.tar.gz: age publishes no checksum file, so this is the digest of two independent downloads of the release asset. */
@@ -188,7 +204,7 @@ interface ImagePlan extends ImageApp { deployed: boolean; args: boolean; sealed:
 function imagePlans(apps: readonly ImageApp[], { images, imageEnvironments: environments = {} }: DeclaredStack): ImagePlan[] {
   const selected = new Set(environments[releaseEnvironment(environments)] ?? []);
   return apps.map((app) => {
-    const own = images.filter(image => image.app === app.name);
+    const own = images.filter(image => publishedName(image) === app.name);
     const args = selected.has(app.name) && own.some(image => image.buildArgs);
     return { ...app, deployed: own.length > 0, args, sealed: args && own.some(image => image.sealed === true), services: own.map(image => image.service) };
   });
@@ -306,8 +322,8 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { r
     '  if: ${{ matrix.args }}',
     '  env:',
     ...(sealed ? ['    SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}'] : []),
-    '    IMAGE_APP: ${{ matrix.name }}',
-    `  run: npx --no-install starci app stack build-args --env ${environment} --app "$IMAGE_APP"`,
+    '    IMAGE_NAME: ${{ matrix.name }}',
+    `  run: npx --no-install starci app stack build-args --env ${environment} --image "$IMAGE_NAME"`,
     `- uses: ${BUILD_PUSH}`,
     '  with:',
     '    context: .',
@@ -370,6 +386,59 @@ function collectJob(plans: readonly ImagePlan[], jobs: readonly string[], projec
 }
 
 /**
+ * The chart job of images.yml: on a release tag run, once every image job is green (so the images the chart names are tagged v<version>), each chart of
+ * `images.charts` is packaged with version and appVersion set to the release version (the tag v<version>, which the release step proved equals package.json's
+ * version; the version committed in Chart.yaml is not read), the job logs in to the images' registry with the same login as the image push and `helm push`es it.
+ */
+function chartJob(charts: readonly ChartPublish[], imageJobs: readonly string[], registry: ImagesRegistry | null, runsOn: string): string {
+  const waits = imageJobs.map(job => (job === 'image' ? "needs.image.result == 'success'" : "(needs.image-sealed.result == 'success' || needs.image-sealed.result == 'skipped')"));
+  const [host = '', user = '', password = ''] = loginLines(registry).map(line => line.slice(line.indexOf(': ') + 2));
+  return lines([
+    'chart:',
+    ...(imageJobs.length ? [`  needs: [${imageJobs.join(', ')}]`] : []),
+    `  if: \${{ !cancelled() && inputs.release && inputs.push${waits.map(wait => ` && ${wait}`).join('')} }}`,
+    '  timeout-minutes: 10',
+    `  runs-on: ${runsOn}`,
+    '  permissions:', '    contents: read', '    packages: write',
+    '  strategy:', '    fail-fast: false', '    matrix:', '      include:',
+    ...charts.flatMap(chart => [`        - path: ${chart.path}`, `          repository: ${chart.repository}`]),
+    '  steps:',
+    `    - uses: ${CHECKOUT}`,
+    '    - name: release tag matches package version',
+    '      shell: bash',
+    '      run: |',
+    '        [[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1',
+    `        ${TAG_MATCHES_VERSION}`,
+    `    - uses: ${SETUP_HELM}`,
+    '      with:', `        version: ${HELM_VERSION}`, '        checksum-policy: required',
+    '    - name: package the chart at the release version',
+    '      id: package',
+    '      shell: bash',
+    '      env:', '        CHART: ${{ matrix.path }}',
+    '      run: |',
+    '        set -euo pipefail',
+    '        version="${GITHUB_REF_NAME#v}"',
+    '        dest="$RUNNER_TEMP/chart"',
+    '        mkdir -p "$dest"',
+    '        helm package "$CHART" --version "$version" --app-version "$version" --destination "$dest"',
+    '        files=("$dest"/*.tgz)',
+    '        [[ ${#files[@]} == 1 && -f "${files[0]}" ]] || { echo "::error::helm package wrote no single archive for $CHART"; exit 1; }',
+    '        echo "file=${files[0]}" >> "$GITHUB_OUTPUT"',
+    '    - name: push the chart',
+    '      shell: bash',
+    '      env:',
+    `        REGISTRY_USER: ${user}`,
+    `        REGISTRY_PASSWORD: ${password}`,
+    '        REPOSITORY: ${{ matrix.repository }}',
+    '        FILE: ${{ steps.package.outputs.file }}',
+    '      run: |',
+    '        set -euo pipefail',
+    `        printf '%s' "$REGISTRY_PASSWORD" | helm registry login ${host} --username "$REGISTRY_USER" --password-stdin`,
+    '        helm push "$FILE" "$REPOSITORY"',
+  ], '  ');
+}
+
+/**
  * The text blocks of images.yml, the reusable workflow ci.yml calls. imageJobs holds the build jobs (public values; sealed values bound to the
  * release environment, release runs only) and the collect job when an image is deployed; imageWorkflowOutputs the `refs` output of the call.
  */
@@ -384,24 +453,56 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
   const options: ImageJobOptions = { registry: stack.registry ?? null, project, nodeMajor, environment, platforms, cache: stack.imageCache ?? 'gha', remote, ciKey, runsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER, { pullRequests: true }) };
   const jobs = [...(publicPlans.length ? ['image'] : []), ...(sealedPlans.length ? ['image-sealed'] : [])];
   const collect = plans.some(plan => plan.deployed) && jobs.length > 0;
+  const charts = stack.charts ?? [];
+  // The push login of a registry other than ghcr.io is two repository secrets (images.registry.pushSecret): a called workflow reads them only by inheritance.
+  const pushLogin = (options.registry?.pushSecret ?? null) !== null && (jobs.length > 0 || charts.length > 0);
   return {
     imageJobs: [
       ...(publicPlans.length ? [imageJob('image', publicPlans, options)] : []),
       ...(sealedPlans.length ? [imageJob('image-sealed', sealedPlans, options)] : []),
       ...(collect ? [collectJob(plans, jobs, project, options.runsOn, options.registry)] : []),
+      ...(charts.length ? [chartJob(charts, jobs, options.registry, options.runsOn)] : []),
     ].join('\n\n'),
     imageWorkflowOutputs: collect ? lines(['outputs:', '  refs:', '    description: JSON object, service -> repository@sha256:digest of the images this run pushed', '    value: ${{ jobs.collect.outputs.refs }}'], '    ') : '',
-    // The builder secrets reach the reusable workflow by inheritance: declaring them under workflow_call.secrets would hide the release
-    // environment's own SOPS_AGE_KEY from the sealed job's expressions. A ci-key release environment's sealed job reads the repository's
+    // The builder secrets and the registry's push login reach the reusable workflow by inheritance: declaring them under workflow_call.secrets would
+    // hide the release environment's own SOPS_AGE_KEY from the sealed job's expressions. A ci-key release environment's sealed job reads the repository's
     // SOPS_AGE_KEY, and a sealed job bound to its Environment that Environment's SOPS_AGE_KEY: a called workflow sees either only by inheritance.
-    ciImageSecrets: (remote && jobs.length > 0) || sealedPlans.length > 0 ? block(['secrets: inherit'], '    ') : '',
+    ciImageSecrets: (remote && jobs.length > 0) || sealedPlans.length > 0 || pushLogin ? block(['secrets: inherit'], '    ') : '',
     imagesCollected: collect ? 'true' : '',
   };
 }
 
-/** The deploy jobs of ci.yml: one call of the reusable stack-deploy.yml per environment with deploy.auto, in declared order, each after the one before it. */
+/** The environments CI deploys: the Swarm ones with deploy.auto, in declared order (R294 refuses auto on a k3s environment; stack-deploy.yml is Swarm's). */
+const autoDeployed = (environments: readonly DeployEnvironment[]): DeployEnvironment[] => environments.filter(environment => environment.auto && (environment.kind ?? 'swarm') === 'swarm');
+
+const VERDICT_INDENT = ' '.repeat(10);
+/**
+ * The text of ci.yml that says what a release tag run does, from what is rendered: the images retagged v<version>, the charts when `images.charts` lists some,
+ * the deploy jobs when an environment declares deploy.auto. `ciReleaseSummary` closes the header's first line, `ciReleaseRun` the `tag v*` line, and
+ * `verdictDeploy` the verdict's summary lines (with no deploy job the run says that it deploys nothing, never that a deploy runs).
+ */
+function releaseTextVariables(auto: readonly DeployEnvironment[], charts: boolean): Record<string, string> {
+  const names = auto.map(environment => environment.name).join(', ');
+  const published = `the images are tagged v<version>${charts ? ' and the Helm charts of images.charts are published at that version' : ''}`;
+  const verdictDeploy = auto.length ? [
+    '# The deploy jobs run only on a release run with this verdict green; the summary says which, so a deploy that does not run is never silent.',
+    'if [[ "$RELEASE" != true ]]; then echo "deploy: not run, because this is not a release tag run" >> "$GITHUB_STEP_SUMMARY"',
+    'elif [[ "$fail" != 0 ]]; then echo "::error::deploy blocked, because the verdict failed (see the errors above)"; echo "deploy: blocked, because the verdict failed" >> "$GITHUB_STEP_SUMMARY"',
+    `else echo "deploy: runs (release tag run, verdict green): ${names}" >> "$GITHUB_STEP_SUMMARY"; fi`,
+  ] : [
+    '# No environment declares deploy.auto, so no run of this workflow deploys; the summary says so, so a missing deploy is never mistaken for a skipped one.',
+    'echo "deploy: none, no environment declares deploy.auto (a k3s environment is rolled by starci app stack deploy)" >> "$GITHUB_STEP_SUMMARY"',
+  ];
+  return {
+    ciReleaseSummary: auto.length ? `on a release tag ${published}, and a green verdict deploys ${names}.` : `on a release tag ${published}; nothing deploys from CI (no environment declares deploy.auto).`,
+    ciReleaseRun: `plan, checks and images in parallel (${published}), the verdict${auto.length ? `, then the deploy of ${names}` : ''}`,
+    verdictDeploy: lines(verdictDeploy, VERDICT_INDENT),
+  };
+}
+
+/** The deploy jobs of ci.yml: one call of the reusable stack-deploy.yml per Swarm environment with deploy.auto, in declared order, each after the one before it. */
 function ciDeployVariables(stack: DeclaredStack, collected: boolean): Record<string, string> {
-  const auto = (stack.environments ?? []).filter(environment => environment.auto);
+  const auto = autoDeployed(stack.environments ?? []);
   const jobs = auto.map((environment, index) => {
     const before = index > 0 ? `deploy-${auto[index - 1]!.name}` : '';
     const previous = before ? `, ${before}` : '';
@@ -480,18 +581,19 @@ function releaseEnvironment(environments: Record<string, string[]>): string {
  *   stackDispatchEnvironment, stackJobEnvironment, stackPausedVariable   the custody of the environments (custodyVariables)
  * `apps` are the apps images.yml builds, each with its Dockerfile (the sync module knows the layout).
  */
-export function stackWorkflowVariables({ images = [], passEnv = [], imageEnvironments: environments = {}, environments: deploying = [], imageCache = 'gha', imageBuilder = 'runner', runner = GITHUB_RUNNER, registry = null }: DeclaredStack, project: string, apps: readonly ImageApp[] = [], nodeMajor = '22'): Record<string, string> {
+export function stackWorkflowVariables({ images = [], passEnv = [], imageEnvironments: environments = {}, environments: deploying = [], imageCache = 'gha', imageBuilder = 'runner', runner = GITHUB_RUNNER, registry = null, charts = [] }: DeclaredStack, project: string, apps: readonly ImageApp[] = [], nodeMajor = '22'): Record<string, string> {
   const guard = images.length ? '' : block([
     '- name: require a declared image',
     '  shell: bash',
     `  run: 'echo "::error::${NO_IMAGES_MESSAGE}"; exit 1'`,
   ]);
-  const stack: DeclaredStack = { images, passEnv, imageEnvironments: environments, environments: deploying, imageCache, imageBuilder, runner, registry };
+  const stack: DeclaredStack = { images, passEnv, imageEnvironments: environments, environments: deploying, imageCache, imageBuilder, runner, registry, charts };
   const [, loginUser = '', loginPassword = ''] = loginLines(registry).map(line => line.slice(line.indexOf(': ') + 2));
   const image = imageWorkflowVariables(stack, project, apps, nodeMajor, releaseEnvironment(environments));
   return {
     imageEnvironment: releaseEnvironment(environments),
     ...image,
+    ...releaseTextVariables(autoDeployed(deploying), charts.length > 0),
     ...ciDeployVariables(stack, image.imagesCollected === 'true'),
     ...custodyVariables(deploying),
     imageRegistryHost: registry?.host ?? DEFAULT_REGISTRY_HOST,
@@ -502,7 +604,7 @@ export function stackWorkflowVariables({ images = [], passEnv = [], imageEnviron
     stackGuard: guard,
     stackInstallAge: block(installAgeSteps("${{ steps.pause.outputs.paused != 'true' }}"), ' '.repeat(6)),
     stackInstallAgeRollback: block(installAgeSteps(), ' '.repeat(6)),
-    stackImageList: images.map(entry => `${entry.service} ${entry.app}`).join('\n          '),
+    stackImageList: images.map(entry => `${entry.service} ${publishedName(entry)}`).join('\n          '),
     stackImageEnv: block(images.map(entry => `${envName(entry.service)}: \${{ steps.images.outputs.${entry.service} }}`), ' '.repeat(10)),
     stackImageArgs: block(images.map(entry => `--image "${entry.service}=$${envName(entry.service)}" ${CONTINUE}`), ' '.repeat(12)),
     stackPassEnv: block(passEnv.map(name => `${name}: \${{ vars.${name} }}`), ' '.repeat(10)),

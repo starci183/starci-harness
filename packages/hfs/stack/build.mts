@@ -20,14 +20,14 @@ import type { RunResult, StackContext } from './context.mjs';
 import { failure, refusal } from './errors.mjs';
 import type { ActionResult } from './remote.mjs';
 import { requireAgeIdentity } from './sealed.mjs';
-import { buildTimeArgs } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+import { buildTimeArgs, imageNameOf } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
 import { DEFAULT_REGISTRY_HOST, imageRepository } from '../runtime/scripts/hfs/stack-images-registry.mjs';
 import { scanImage } from './image-scan.mjs';
 import type { ImageScan } from './image-scan.mjs';
 import { REMOTE_BUILDER } from './remote-builder.mjs';
 
 /** One image to build. */
-interface PlanItem { service: string; app: string; dockerfile: string; ref: string; hasBuildArgs: boolean }
+interface PlanItem { service: string; app: string; /** The published name (the app's, or the variant's own `image`). */ image: string; dockerfile: string; ref: string; hasBuildArgs: boolean }
 /** The build values of one image as `[KEY, value]` pairs. */
 type BuildArgPairs = [string, string][];
 /** The outcome of building (and maybe pushing) one image. */
@@ -80,9 +80,9 @@ export function dockerfileOf(config: DeployConfig, app: string): string {
   return found[0] as string;
 }
 
-async function argsOf(ctx: StackContext, config: DeployConfig, app: string, hasBuildArgs: boolean): Promise<BuildArgPairs> {
+async function argsOf(ctx: StackContext, config: DeployConfig, image: string, hasBuildArgs: boolean): Promise<BuildArgPairs> {
   if (!hasBuildArgs) return [];
-  const result = await buildArgs(ctx, config, { app });
+  const result = await buildArgs(ctx, config, { image });
   return result.lines.map((line) => BUILD_ARG.exec(line)).filter((match): match is RegExpExecArray => match !== null).map((match): [string, string] => [match[1] as string, match[2] as string]);
 }
 
@@ -93,8 +93,9 @@ function plan(config: DeployConfig, { sha, owner }: { sha: string; owner: string
   return Object.entries(config.images).map(([service, entry]) => ({
     service,
     app: entry.app,
+    image: imageNameOf(entry),
     dockerfile: dockerfileOf(config, entry.app),
-    ref: `${imageRepository({ registry: { host: config.registry.host, namespace: config.registry.namespace ?? null }, owner, project: config.project, app: entry.app })}:${sha}`,
+    ref: `${imageRepository({ registry: { host: config.registry.host, namespace: config.registry.namespace ?? null }, owner, project: config.project, app: imageNameOf(entry) })}:${sha}`,
     hasBuildArgs: hasBuildTimeArgs(entry),
   }));
 }
@@ -220,7 +221,7 @@ export async function buildImages(ctx: StackContext, config: DeployConfig, { pus
   const builder = endpoint ? ensureRemoteBuilder(ctx, config, endpoint) : null;
   const images: Record<string, string> = {};
   for (const item of items) {
-    const outcome = processImage(ctx, config, item, await argsOf(ctx, config, item.app, item.hasBuildArgs), { push, builder });
+    const outcome = processImage(ctx, config, item, await argsOf(ctx, config, item.image, item.hasBuildArgs), { push, builder });
     lines.push(...outcome.lines);
     if (!outcome.ok) return { ok: false, lines, data: { tag: release.tag, images } };
     if (push && !outcome.digest) return { ok: false, lines: [...lines, `${item.service} was pushed but docker reported no digest`], data: { tag: release.tag, images } };

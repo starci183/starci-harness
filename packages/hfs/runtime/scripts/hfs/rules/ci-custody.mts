@@ -4,6 +4,7 @@ import { list } from '../../lib/list.mjs';
 import { findStackDeclaration, readGateDeclarations, STACK_ROOT, type ProfileGate } from '../../lib/stack-declaration.mjs';
 import { readCiDeclaration, sealedKeyNames, workflowReferences, ciNamesOfServices, serviceBindings, boundSealedKey, runtimeGranted, serviceCredentialNames, type ServiceBinding } from '../ci-declaration.mjs';
 import { repositoryName, identityQueryEnvironment } from '../repo-identity.mjs';
+import { imagesRegistryBlock, normalizeImagesRegistry } from '../stack-images-registry.mjs';
 import { found } from './read.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
 
@@ -41,10 +42,20 @@ function runtimeFindings(doc: Parsed, ci: Parsed, sealed: Parsed) {
     .map((entry: Parsed) => found('APP_SECRET_IN_CI', entry.file, `${entry.key} is selected by an app runtime declaration or deploy grant in ${entry.env}; keep it sealed and drop it from ci`));
 }
 
+/**
+ * The repository secrets `images.registry.pushSecret` names: the login the managed images.yml pushes images and charts with. That block is their declaration
+ * (names only, R294 judges it), so a workflow read of them is declared, never CI_DECLARATION_DRIFT; an invalid block declares none.
+ */
+const pushSecretNames = (doc: Parsed): string[] => {
+  const push = normalizeImagesRegistry(imagesRegistryBlock(doc)).registry?.pushSecret;
+  return push ? [push.username, push.password] : [];
+};
+
 /** Workflow reads are class-sensitive; an absent ci block signals the missing declaration once per name. */
 function workflowFindings(doc: Parsed, declared: Parsed, references: Parsed) {
   const hasCi = doc.ci !== undefined;
-  const allowed = new Set([...declared.map(({ kind, name }: { kind: string; name: string }) => identity(kind, name)), ...MANAGED_VARIABLES.map((name) => identity('vars', name))]);
+  const allowed = new Set([...declared.map(({ kind, name }: { kind: string; name: string }) => identity(kind, name)), ...MANAGED_VARIABLES.map((name) => identity('vars', name)),
+    ...pushSecretNames(doc).map((name) => identity('secrets', name))]);
   const findings = [], seen = new Set();
   for (const { file, kind, name } of references) {
     if (allowed.has(identity(kind, name))) continue;

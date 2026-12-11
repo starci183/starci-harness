@@ -36,6 +36,7 @@ entries:
       repo: https://releases.rancher.com/server-charts/stable
       chart: rancher
       version: 2.16.0
+      namespace: cattle-system   # Rancher's own extension API (imperative-api-extension) is served only from cattle-system
       values:
         hostname: "{{host}}"
         replicas: 1

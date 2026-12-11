@@ -73,7 +73,7 @@ const install = z.discriminatedUnion("by", [
     /** Plain capped containers `<addon>-<name>` of a docker daemon that is no swarm (CI agents that need a daemon of their own). */
     z.strictObject({ by: z.literal("containers"), services: z.record(z.string().regex(ID), service) }),
     /** A Helm chart installed by k3s's own Helm controller (a HelmChart object): no helm binary, judged by the chart version and render. */
-    z.strictObject({ by: z.literal("helm"), repo: z.url(), chart: z.string().regex(ID), version: z.string().regex(/^v?[0-9]+\.[0-9]+\.[0-9]+$/), values: z.record(z.string(), z.unknown()).default({}) }),
+    z.strictObject({ by: z.literal("helm"), repo: z.url(), chart: z.string().regex(ID), version: z.string().regex(/^v?[0-9]+\.[0-9]+\.[0-9]+$/), values: z.record(z.string(), z.unknown()).default({}), /** The namespace the release must run in when the chart fixes one (Rancher: cattle-system); default the addon's name. */ namespace: z.string().regex(ID).optional() }),
     /** Release manifests applied with kubectl, each checked against its sha256 on the target before it is applied. */
     z.strictObject({ by: z.literal("manifest"), version: z.string(), /** The namespaces its manifests make (judged as its own, never as strangers). */ namespaces: z.array(z.string().regex(ID)).optional(), manifests: z.array(z.strictObject({ url: z.url(), sha256: z.string().regex(/^[0-9a-f]{64}$/) })).min(1) }),
     /** One of the host-file kinds of slice 1 (the zot registry, the GitHub runner plus BuildKit): the addon carries that kind's fields. */
