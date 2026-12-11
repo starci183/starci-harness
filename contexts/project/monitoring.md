@@ -269,7 +269,9 @@ Three components, off by default, each a toggle of the server file (`monitor.com
   (open at the edge, `auth: public` by default: the gateway is the auth). For each push it asks the app's verify URL through `auth_request`
   with the push's `Authorization`, plus `X-Ingest-Signal: metrics|logs` and `X-Original-URI`. A 200 naming an instance id
   (`[A-Za-z0-9_-]{1,64}`) lets the push through; a 401 or 403 is returned to the client; a 200 without a valid id is a 403. The answer is cached
-  per token and signal (200 for 60 seconds, 401/403 for 10), and a cached 200 is still served while the verify URL is down. Each token is
+  per token and signal (200 for 60 seconds, 401/403 for 10). Any other verify answer (a 404, a 5xx, a timeout, a host that does not resolve)
+  falls back on the token's last answer, an expired 200 included while it stays in the cache (10 minutes unused), and with none the push gets a
+  503 with `Retry-After: 30`, never a 500: the clients back off and retry. Each token is
   capped in requests per second and body size per signal. The client's own Authorization, `X-Scope-OrgID` and query string never pass.
 - **`ingest-metrics`** (vmagent). It takes `POST /api/v1/write` with `extra_label=<label>=<verified id>`, queues on its volume and writes on
   to Prometheus, whose remote-write receiver is turned on only while this component runs (`appendCommand`). A series the client sent with
@@ -277,7 +279,11 @@ Three components, off by default, each a toggle of the server file (`monitor.com
 - **`ingest-logs`** (Alloy). It takes `POST /loki/api/v1/push` with the tenant `<app>.<verified id>`, drops the client's own `<label>`, sets
   it from the tenant, keeps only that app's tenants, caps each instance's lines per second (`logs.lines`, the rest dropped), drops a line that
   still holds an obvious token, e-mail or phone number (the install scrubs first, on its own server; this is a safety net), and pushes to
-  Loki. Loki keeps the app's streams `logs.retention` (720h) with `retention_stream`; every other stream keeps its 168h.
+  Loki. Loki keeps the app's streams `logs.retention` (720h) with `retention_stream`; every other stream keeps its 168h. A line keeps the
+  timestamp its client gave it (`use_incoming_timestamp`), inside Loki's bounds while the logs ingest runs: at most 24 hours old
+  (`reject_old_samples_max_age`), at most 10 minutes ahead (`creation_grace_period`), and at most 30 minutes behind its stream's newest line
+  (`unordered_writes`, `ingester.max_chunk_age: 1h`; the window Prometheus keeps for metrics, `out_of_order_time_window: 30m`). A line
+  outside them is refused and the rest of the push stored.
 
 Metrics and logs are separate pipelines with separate caps and retention. An install turns either off on its side; the app's verify URL may
 refuse one signal of an instance (it sees `X-Ingest-Signal`) and keep the other.
@@ -296,7 +302,8 @@ The contract an install follows:
 | auth | `Authorization: Bearer <push token>` on every request; nothing else identifies the install |
 | must send | `up` of its scrapes (the silence alert and the dashboard read it); node-exporter, kube-state-metrics and its ingress metrics for the dashboard |
 | must not send | `<label>` (a series carrying it is refused; a stream's value is replaced), any `__` label, `X-Scope-OrgID` (replaced) |
-| answers | 204/200 stored, 401/403 the verify URL's refusal, 403 a verify 200 without a valid id, 413 too large, 429 over the rate (retry later), 404 another path or host |
+| timestamps | the client's own: a log line at most 24h old, 10m ahead, 30m behind its stream's newest line; a sample at most 30m out of order |
+| answers | 204/200 stored, 401/403 the verify URL's refusal, 403 a verify 200 without a valid id, 413 too large, 429 over the rate (retry later), 503 with `Retry-After` the verify URL unreachable or answering otherwise (retry later), 404 another path or host |
 
 ## Consul
 
