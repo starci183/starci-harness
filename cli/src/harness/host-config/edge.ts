@@ -186,8 +186,12 @@ export const renderEdge = (config: HostConfig, routes: readonly EdgeRoute[], soc
     if (edge === undefined) return ""
     const services: Record<string, unknown> = {}
     const defined = new Set<string>()
+    // Routes that share a service name (two addons on one `edgeService`) are ONE forwarder carrying all their routers; keying the service by
+    // name alone let the later route replace the earlier, and the edge then served only the last addon's domains.
+    const labelsOf = new Map<string, Record<string, string>>()
     for (const route of routes) {
-        const labels: Record<string, string> = { "traefik.enable": "true", "traefik.swarm.network": edge.network, [`traefik.http.services.${route.service}.loadbalancer.server.port`]: "8080" }
+        const labels = labelsOf.get(route.service) ?? { "traefik.enable": "true", "traefik.swarm.network": edge.network, [`traefik.http.services.${route.service}.loadbalancer.server.port`]: "8080" }
+        labelsOf.set(route.service, labels)
         if (route.scheme === "h2c") labels[`traefik.http.services.${route.service}.loadbalancer.server.scheme`] = "h2c"
         const middleware = route.forwardAuth?.middleware ?? (route.basicAuth === undefined ? undefined : `${route.basicAuth}-auth`)
         if (middleware !== undefined && !defined.has(middleware)) {
@@ -217,14 +221,28 @@ export const renderEdge = (config: HostConfig, routes: readonly EdgeRoute[], soc
                 router(`${route.service}-${slug(domain)}`, `Host(\`${domain}\`)`, { "tls.certresolver": edge.certresolver })
             }
         }
+        if (services[route.service] !== undefined) continue
         services[route.service] = {
             image: socatImage,
             command: ["TCP-LISTEN:8080,fork,reuseaddr", `TCP:${route.target}`],
             networks: [edge.network],
-            deploy: { replicas: 1, labels, resources: { limits: { cpus: "0.5", memory: "64M" } }, restart_policy: { condition: "any" } },
+            deploy: { replicas: 1, labels: labelsOf.get(route.service), resources: { limits: { cpus: "0.5", memory: "64M" } }, restart_policy: { condition: "any" } },
         }
     }
     return stringify({ version: "3.8", services, networks: { [edge.network]: { external: true } } }, { lineWidth: 0 })
+}
+
+/** Forwarder names that two routes share while forwarding to different targets (or schemes): one socat has one target, so those cannot be merged. */
+export const serviceConflicts = (routes: readonly EdgeRoute[]): string[] => {
+    const first = new Map<string, EdgeRoute>()
+    const out: string[] = []
+    for (const route of routes) {
+        const other = first.get(route.service)
+        if (other === undefined) first.set(route.service, route)
+        else if (other.target !== route.target || (other.scheme ?? "") !== (route.scheme ?? ""))
+            out.push(`edge service "${route.service}" is shared by ${other.owner} (-> ${other.target}) and ${route.owner} (-> ${route.target}): one forwarder has one target, give one of them its own edgeService`)
+    }
+    return out
 }
 
 /** The step that makes an addon's edge basic-auth on the host once: a user named as the addon, a password in a root-only file, its htpasswd line. */
@@ -251,6 +269,8 @@ export const planEdge = (context: ProviderContext): Change => {
         return { subject: "edge", action: wanted.length === 0 ? "none" : "blocked", detail: wanted.length === 0 ? ["no domain declared, no edge"] : [`${String(wanted.length)} domain(s) declared but the host file has no edge: { on, stack }`], steps: [] }
     }
     const edge = config.edge
+    const conflicts = serviceConflicts(routes)
+    if (conflicts.length > 0) return { subject: `edge ${edge.stack}`, action: "blocked", detail: conflicts, steps: [] }
     const seen = observedRoutes(observed.services, edge.stack)
     const detail: string[] = []
     let changed = false
@@ -326,6 +346,6 @@ export const planEdge = (context: ProviderContext): Change => {
         file.trimEnd(),
         "STARCI_EDGE",
     ].join("\n")
-    const steps: ApplyStep[] = [...guarded.map((addon) => authStep(addon, images.htpasswd)), { id: "edge.deploy", summary: `deploy the generated edge stack ${edge.stack} (${String(routes.length)} forwarders)`, root: guarded.length > 0, script }]
+    const steps: ApplyStep[] = [...guarded.map((addon) => authStep(addon, images.htpasswd)), { id: "edge.deploy", summary: `deploy the generated edge stack ${edge.stack} (${String(new Set(routes.map((route) => route.service)).size)} forwarders)`, root: guarded.length > 0, script }]
     return { subject: `edge ${edge.stack}`, action: observed.stacks.includes(edge.stack) ? "update" : "create", detail, steps }
 }
