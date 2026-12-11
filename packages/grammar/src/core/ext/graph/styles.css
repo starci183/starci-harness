@@ -94,7 +94,7 @@
     background: var(--surface);
     color: var(--foreground);
     border: 1.5px solid var(--starci-graph-tone);
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
 }
 
 .starci-graph-node {
@@ -241,7 +241,7 @@
     overflow: hidden;
     inline-size: 1rem;
     block-size: 1rem;
-    border-radius: var(--grammar-radius-pill);
+    border-radius: var(--grammar-radius-round);
 }
 
 .starci-graph-agent-avatar > * {
@@ -394,7 +394,7 @@
     box-sizing: border-box;
     position: relative;
     color: var(--foreground);
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
 }
 
 .starci-graph-container {
@@ -527,7 +527,7 @@
     inline-size: 2rem;
     block-size: 2rem;
     border: 2px solid var(--foreground);
-    border-radius: var(--grammar-radius-pill);
+    border-radius: var(--grammar-radius-round);
     background: radial-gradient(circle, var(--foreground) 0 0.625rem, var(--surface) 0.625rem);
 }
 
@@ -542,7 +542,7 @@
 }
 
 .starci-graph-node[data-shape="rect"] {
-    border-radius: var(--grammar-radius-2xs);
+    border-radius: var(--grammar-radius-chip);
 }
 
 .starci-graph-node:is([data-shape="hexagon"], [data-shape="call"]) {
@@ -711,7 +711,7 @@
     translate: 0 -50%;
     background: var(--surface);
     border: calc(var(--grammar-hairline) * 2) solid var(--starci-step-card-row-tone);
-    border-radius: var(--grammar-radius-pill);
+    border-radius: var(--grammar-radius-round);
     pointer-events: none;
 }
 

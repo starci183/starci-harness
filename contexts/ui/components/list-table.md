@@ -37,7 +37,9 @@ A section's `filter`, a list's or a region's, is ONE flat row in the order given
 `Select`s, the controls on one bottom edge at the inline gap. The tabs hug their labels, the search grows into what is left (never under
 12rem), each select keeps its own width; a peer that no longer fits wraps to the next line. Below 48rem of the row's own width the tabs and
 the search each take a full line, and the selects follow by their look: a `compact` or `pill` select keeps its content width and shares a
-wrapping line with the next one, a `field` select takes a full line. A filter row's selects are `compact`. The row lays the peers out itself,
+wrapping line with the next one, a `field` select takes a full line. A filter row's selects are `compact`. Every select of the row, whatever
+its look, has the search field's corner (the surface role, RADIUS-3 of [presentation](../presentation.md#radius)): a filter is a choice, not a
+button, so it is never a pill. A table has no radius (RADIUS-8). The row lays the peers out itself,
 so an app wraps them in no `Cluster` or `Grid` and gives them no width. The `filter` row is where a `Tabs kind="filter"` stands in a page
 or pane body (lint `starci-grammar/tabs-in-well` passes it there). Story `Surfaces/Section filter row (0.43.1)` (one row wide
 and the narrow step, compact and field selects).
@@ -88,7 +90,7 @@ the inherited size; distinct from the inline `↗` Link), an info `IconButton` o
 refuses any other `Button` (a commit, `size="lg"`, an icon) in the head action and more than one command.
 
 ## Version diff rows
-A row of a version diff sets `ListRowData.diff` (`"added"`, `"removed"`, `"changed"`). Each diff row is a rounded block (the control / nested-region corner) in the
+A row of a version diff sets `ListRowData.diff` (`"added"`, `"removed"`, `"changed"`). Each diff row is a rounded block (the item corner, RADIUS-4) in the
 tone's soft pair (success, danger, warning; the danger pair here is the diff tone, not a call to action) with 12 padding on every side, a small gap from the next diff block
 and no hairline. Its monospace gutter mark (`+`, `−`, `~`, in the tone's ink) stands in a column of its own beside the copy, and its label (`diffLabel`, the app's word:
 "Đang dùng" over the removed value, "Sau khi duyệt" over the added one) is visible 12 text in the tone's ink over the title, read once. A removed title is struck through,

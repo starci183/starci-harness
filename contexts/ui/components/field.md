@@ -27,9 +27,11 @@ coloured or thicker edge (`DNA-COMMON-RADIO-ROW-SELECTED-QUIET`). An option's `r
 stands under its description while the option is selected, on the label's edge, a field in it filling the row; an unselected row stays
 compact. Why: the options read as one decision, and a coloured plate per option reads as several cards competing for the eye.
 
-Every field frame (Input, Textarea, Select, ComboBox, SearchField, NumberField, the date and time fields, CopyField) has one corner,
-`--field-radius`, and one focus look: the field ring (`--starci-core-field-ring`) round the frame, its edge and fill unchanged
-(owner: `@starci/grammar src/common/components-forms.css` "ONE CORNER", "ONE FOCUS LOOK").
+Every field frame (Input, Textarea, Select, ComboBox, SearchField, NumberField, the date and time fields, CopyField, and every filter
+dropdown trigger, whatever its look) has one corner, the surface role (`--grammar-radius-surface`, RADIUS-3 of
+[presentation](../presentation.md#radius); HeroUI's `--field-radius` reads it), and one focus look: the field ring (`--starci-core-field-ring`) round the frame, its edge and fill unchanged
+(owner: `@starci/grammar src/common/components-forms.css` "ONE CORNER", "ONE FOCUS LOOK"). A field is a choice, never an action: it is
+never drawn as a pill, so a filter Select beside a SearchField shares its corner. The options of its list are items (RADIUS-4).
 
 A hand-made `Text` or `span` placed before a control as its label is spaced by whoever placed it, so the
 rhythm below does not hold; the lint refuses it.

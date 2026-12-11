@@ -296,7 +296,7 @@
         gap: var(--grammar-inline-gap);
         padding: 0.25rem;
         border: 0;
-        border-radius: var(--radius);
+        border-radius: var(--grammar-radius-item);
         background: transparent;
         color: inherit;
         font: inherit;
@@ -330,7 +330,7 @@
         flex: 0 0 auto;
         align-items: center;
         justify-content: center;
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
         font-size: var(--grammar-text-md);
         font-weight: var(--grammar-weight-semibold);
         font-variant-numeric: tabular-nums;
@@ -703,7 +703,7 @@
         inset-inline-end: var(--grammar-identity-gap);
         inline-size: var(--grammar-inline-gap);
         block-size: var(--grammar-inline-gap);
-        border-radius: var(--starci-core-pill-radius);
+        border-radius: var(--grammar-radius-round);
         background: var(--accent);
         box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface);
         pointer-events: none;
@@ -1049,7 +1049,7 @@
         padding: 0 !important;
         gap: 0 !important;
         border: 0 !important;
-        border-radius: var(--grammar-radius-md) !important;
+        border-radius: var(--grammar-radius-item) !important;
         box-shadow: none !important;
         background: transparent !important;
         --button-bg: transparent;
@@ -1063,7 +1063,7 @@
     }
 
     [data-component="PlainPressable"][data-grammar-pressable-shape="circle"] {
-        border-radius: var(--grammar-radius-pill) !important;
+        border-radius: var(--grammar-radius-round) !important;
     }
 
     /*
@@ -1137,7 +1137,7 @@
         display: inline-block;
         max-inline-size: 100%;
         vertical-align: top;
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
     }
 
     [data-component="Spotlight"][data-grammar-spotlight-block="true"] {
@@ -1210,7 +1210,7 @@
         align-items: center;
         justify-content: center;
         padding: var(--grammar-ring-width);
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
         background: var(--surface);
         pointer-events: none;
     }
@@ -1893,7 +1893,7 @@
         align-items: center;
         justify-content: center;
         border: 1.5px solid var(--border);
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
         color: transparent;
         pointer-events: none;
     }
@@ -1949,7 +1949,7 @@
         gap: 0.25rem;
         border: 1px solid var(--separator);
         border-inline-start: 4px solid var(--starci-drag-item-leading, var(--separator));
-        border-radius: var(--radius);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface);
         padding: 0.25rem 0.5rem;
     }
@@ -2509,7 +2509,7 @@
         min-width: 0;
         max-width: 100%;
         overflow: hidden;
-        border-radius: var(--radius);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface-secondary, transparent);
     }
 
@@ -2658,7 +2658,7 @@
     .starci-core-rating-item:has(.starci-core-rating-input:focus-visible) {
         outline: 2px solid var(--focus);
         outline-offset: -2px;
-        border-radius: var(--radius);
+        border-radius: var(--grammar-radius-chip);
     }
 
     .starci-core-rating-glyph,
@@ -2747,7 +2747,7 @@
         display: block;
         inline-size: 0.375rem;
         block-size: 0.375rem;
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
         background: var(--border);
     }
 
@@ -2772,7 +2772,7 @@
         box-sizing: border-box;
         border: var(--grammar-ring-width) solid var(--warning-soft);
         border-block-start-color: var(--warning);
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
         content: "";
         animation: starci-core-spin var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
     }
@@ -2801,7 +2801,7 @@
         margin-inline: -0.5rem;
         margin-block-end: var(--grammar-inline-gap);
         padding: 0.5rem;
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-item);
         background: color-mix(in oklab, var(--starci-core-timeline-attention-tone) 14%, transparent);
     }
 
@@ -2939,7 +2939,7 @@
         /* A transparent border inside the box keeps neighbouring geometry cells apart without changing the cell's box. */
         border: 0.125rem solid transparent;
         background-clip: padding-box;
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-item);
         animation: none;
         pointer-events: none;
     }
@@ -3010,7 +3010,7 @@
         margin: 0;
         overflow-x: auto;
         padding: var(--grammar-inline-gap);
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-item);
         background: var(--surface-secondary);
         color: var(--muted);
         font-family: var(--font-mono);

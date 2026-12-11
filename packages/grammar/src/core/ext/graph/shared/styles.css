@@ -27,7 +27,7 @@
     overflow: hidden;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
 }
 
 /* A card on the panel is the surface and its border: no shadow, in any mode. */
@@ -238,7 +238,7 @@
 .starci-graph .starci-graph-minimap {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--grammar-radius-md);
+    border-radius: var(--grammar-radius-surface);
     overflow: hidden;
     --xy-minimap-mask-background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
 }
@@ -279,7 +279,7 @@
     block-size: 0.875rem;
     background: var(--starci-graph-tile-soft);
     border: 1px solid var(--starci-graph-tile-ink);
-    border-radius: var(--grammar-radius-2xs);
+    border-radius: var(--grammar-radius-chip);
 }
 
 .starci-graph-legend-kind[data-shape="diamond"] {
@@ -291,7 +291,7 @@
     inline-size: 1.125rem;
     block-size: 0.75rem;
     border: 1.5px dashed var(--muted);
-    border-radius: var(--grammar-radius-xs);
+    border-radius: var(--grammar-radius-chip);
 }
 
 
@@ -330,7 +330,7 @@
     padding-inline: 0.75rem;
     background: var(--surface);
     border: 1.5px solid var(--border);
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
 }
 
 .starci-graph-skeleton-lines {
@@ -793,7 +793,7 @@
     color: var(--foreground);
     background: var(--surface);
     border: var(--grammar-border-edge);
-    border-radius: var(--grammar-radius-sm);
+    border-radius: var(--grammar-radius-surface);
 }
 
 .starci-graph-wire-legend-item {

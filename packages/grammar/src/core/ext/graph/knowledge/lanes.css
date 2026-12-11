@@ -28,7 +28,7 @@
     overflow-x: auto;
     background: var(--surface);
     border: var(--starci-knowledge-lanes-line);
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
 }
 
 /*
@@ -251,7 +251,7 @@
     padding: var(--grammar-inset);
     background: var(--surface);
     border: var(--starci-knowledge-lanes-line);
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
 }
 
 .starci-knowledge-lanes-list {
@@ -275,7 +275,7 @@
     padding: var(--grammar-row-gap) var(--grammar-inset);
     background: var(--surface);
     border: var(--starci-knowledge-lanes-line);
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
     box-shadow: var(--grammar-shadow-popover);
 }
 
@@ -345,7 +345,7 @@
     gap: var(--grammar-row-gap);
     padding: var(--grammar-inset);
     border: var(--starci-knowledge-lanes-line);
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
 }
 
 .starci-knowledge-lanes-skeleton-row {

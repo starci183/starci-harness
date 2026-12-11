@@ -1,7 +1,7 @@
 /*
  * The catalog of canonical UI rule ids, by family. It changes in the same commit as the rule families it counts.
  * References, scale rows, cases and closed addresses contribute no additional rules.
- * 32 families, 170 rules.
+ * 32 families, 172 rules.
  */
 
 /** The number of declared rule ids in each family, never expanded into addresses. */
@@ -30,7 +30,7 @@ export const RULE_FAMILY_COUNTS = Object.freeze({
     "MOTION": 4,
     "OVERFLOW": 5,
     "PADDING": 10,
-    "RADIUS": 6,
+    "RADIUS": 8,
     "RESPONSIVE": 4,
     "STATE": 7,
     "SURFACE": 6,
@@ -186,12 +186,14 @@ export const CANONICAL_RULE_IDS: ReadonlyArray<string> = Object.freeze([
     "PADDING-8",
     "PADDING-9",
     // RADIUS
+    "RADIUS-1",
     "RADIUS-2",
+    "RADIUS-3",
     "RADIUS-4",
     "RADIUS-5",
     "RADIUS-6",
     "RADIUS-7",
-    "RADIUS-9",
+    "RADIUS-8",
     // RESPONSIVE
     "RESPONSIVE-1",
     "RESPONSIVE-2",

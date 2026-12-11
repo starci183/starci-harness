@@ -151,7 +151,7 @@ type MessageBubbleFailed = {
 
 export type MessageBubbleProps = NoChildren & (MessageBubbleMessage | MessageBubbleSkeleton | MessageBubbleSkeletonThread | MessageBubbleFailed)
 
-const SKELETON_CONTRACT = "SURFACE-3 SURFACE-4 RADIUS-6 STATE-8"
+const SKELETON_CONTRACT = "SURFACE-3 SURFACE-4 RADIUS-3 STATE-8"
 const THREAD_LINES = [2, 1, 3] as const
 
 const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: MessageBubbleSide, readonly hasAvatar: boolean, readonly lines?: number }) => (
@@ -228,7 +228,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
             className="starci-core-message-bubble"
             data-component="MessageBubble"
             data-tier="composite"
-            data-contract="SURFACE-3 SURFACE-4 RADIUS-6"
+            data-contract="SURFACE-3 SURFACE-4 RADIUS-3"
             data-grammar-bubble-side={side}
             data-grammar-bubble-highlight={isHighlight ? "true" : "false"}
             data-grammar-bubble-footer={footer == null ? "false" : "true"}
@@ -291,7 +291,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
  * `VerticalScrollRegion`); this owns the anatomy of a single message: avatar column, author line, the bubble face and its
  * actions. Faces follow DNA-COMMON-CHAT-SURFACES: incoming is the flat surface pair (edge line, no shadow) on the thread's `--background`, outgoing the brand
  * fill (the accent pair; inline content inherits its foreground); the corner on
- * the author's side tightens to point at the avatar (RADIUS-6). With `isLoading` it draws inert geometry instead, one bubble or a
+ * the author's side tightens to point at the avatar (RADIUS-3). With `isLoading` it draws inert geometry instead, one bubble or a
  * whole loading thread; with `error` the failure.
  */
 const MessageBubbleInner = (props: MessageBubbleProps) => {
@@ -316,7 +316,7 @@ const MessageBubbleInner = (props: MessageBubbleProps) => {
  * `VerticalScrollRegion`); this owns the anatomy of a single message: avatar column, author line, the bubble face and its
  * actions. Faces follow DNA-COMMON-CHAT-SURFACES: incoming is the flat surface pair (edge line, no shadow) on the thread's `--background`, outgoing the brand
  * fill (the accent pair; inline content inherits its foreground); the corner on
- * the author's side tightens to point at the avatar (RADIUS-6). With `isLoading` it draws inert geometry instead, one bubble or a
+ * the author's side tightens to point at the avatar (RADIUS-3). With `isLoading` it draws inert geometry instead, one bubble or a
  * whole loading thread; with `error` the failure.
  */
 export const MessageBubble = withRegionLoading(MessageBubbleInner)

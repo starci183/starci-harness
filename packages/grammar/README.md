@@ -157,7 +157,7 @@ tokens the family root sets once, so no renderer needs a rule of its own:
 | `--grammar-border-edge` | the 2px ink outline | a code block, a GradedChoice answer and its key, the other party's message |
 | `--grammar-shadow-popover` | the hard offset | a popover, the reaction picker, a lifted Board card |
 | `--grammar-shadow-lift` | the small hard offset | the pane drawer trigger |
-| `--starci-core-surface-radius` | the family card radius | SurfaceCard, Board columns and cards, a framed EmptyNotice |
+| `--grammar-radius-surface` | the family card radius (1.5 x `--radius`, 1.25 x below 40rem) | every card, field, panel and media frame at the surface corner role |
 
 `components-content.css` covers the renderers that draw their own edge. Board cards wear the outline
 and the small offset, and the press collapses it. Progress, ProportionBar, SegmentBar and FunnelChart
@@ -166,7 +166,7 @@ stickers. SchemaForm marks, the agent's proposal and ConflictCard sides are outl
 `SurfaceCard emphasis="accent"` throws its offset in pink, because it is the chosen card. Every row seam (a
 list row, a disclosure item, a note, schema or schedule row, a DataTable row and its mobile list, a description pair, an
 upload or media row, an interval row) is one 2px ink line: the family root sets Common's `--grammar-seam-width` to
-`--offset-pop-outline-width`, and Core leaves it the 1px hairline. An app sets the `--starci-core-card-radius` hook to change the card radius;
+`--offset-pop-outline-width`, and Core leaves it the 1px hairline. An app changes corners only through `--radius`;
 it never restyles a renderer.
 
 ## Client-side navigation
@@ -934,13 +934,27 @@ person uses Avatar. The default `layout="row"` keeps the overlapping member row 
   skip it. Offset Pop's signature is geometry (outline width, the hard offset, radii) and `--offset-pop-shadow-ink`, the
   colour of the offset, which reads `--foreground` when unset. That every part follows an app's tokens is read in its code and its
   stories (light and dark), never asserted and never shot.
-- **App-overridable Grammar tokens.** Two defaults live in Grammar's base layer (`src/common/ramps.css`), so an app's brand CSS can
-  override them on its root and Grammar's CSS follows; Grammar reads only the token, never a literal value.
-  `--starci-core-surface-radius` is the radius of every card surface (SurfaceCard of every kind, Board and its columns, the block
-  surfaces): HeroUI's own Card radius, `min(32px, var(--radius-3xl))`, 24px at `--radius: 0.5rem`. `--grammar-content-max` (80rem) is
+- **Corners: six roles, one knob.** An app tunes its corners only through HeroUI's `--radius` (NIVO: `0.5rem`); every corner of
+  the Grammar is one of six roles of `src/common/ramps.css` "CORNERS", derived from it. At `--radius` 8px:
+
+  | role | token | value | used for |
+  |---|---|---|---|
+  | round | `--grammar-radius-round` | 50% | Avatar, IconTile, IconButton (the row "..." included), the number tiles, status dots |
+  | pill | `--grammar-radius-pill` | 999px | every Button variant and size, the Switch track and thumb, suggestion pills, the Button skeleton |
+  | surface | `--grammar-radius-surface` | 1.5 x = 12 | every value input or choice (Input, SearchField, Select and every filter trigger, ComboBox, the date fields and pickers, Textarea, CopyField, NumberField) and every surface (Card of every kind, the stat card, Board columns, Popover, Menu and dropdown panels, Alert, Toast, a code block, Image and media, Dropzone) |
+  | item | `--grammar-radius-item` | 1 x = 8 | a row inside a surface: sidebar nav items, menu, list box and select options, a row's hover or selected fill, skeleton lines |
+  | overlay | `--grammar-radius-overlay` | 2 x = 16 | Dialog, Drawer and the phone bottom sheet (its inner corners), the command palette |
+  | chip | `--grammar-radius-chip` | 6px, fixed | Chip and Badge, Kbd, inline code, Checkbox |
+
+  HeroUI's `--field-radius` is the surface role, set on the Grammar root, so a field and a card share a corner and a filter Select is never
+  a pill. An inner corner is the outer one less the padding between them and never larger (a 12 panel with 4 padding holds 8 options).
+  The data bars keep HeroUI ProgressBar's bar radii, a table has no radius, and Offset Pop keeps its own control and sticker corners.
+  An app writes no other corner: `@starci/stylelint-canon` `starci/radius-role` refuses a px or rem `border-radius`, `--field-radius`
+  and the deleted tokens; the Grammar's own `starci-grammar/no-literal` refuses any corner that is not a role. Story `Foundations/Radius`.
+- **App-overridable Grammar tokens.** `--grammar-content-max` (80rem), in Grammar's base layer (`src/common/ramps.css`), is
   the widest the content of a page or a workspace's main column grows; it is centered with the existing inline padding, so a wide
-  screen never stretches the blocks (the page background, the header band and the aside stay full width). An app sets HeroUI's
-  `--radius` and `--field-radius` and leaves these two alone unless its brand needs another card radius or measure.
+  screen never stretches the blocks (the page background, the header band and the aside stay full width). An app's brand CSS may
+  override it on its root and Grammar's CSS follows.
 - **Theme hooks.** `@starci/grammar/theme-hooks.json` (`src/common/theme-hooks.json`) lists the optional custom properties an app's
   theme layer may set on `:root` and its dark blocks beside HeroUI's tokens: each hook's name, its fallback (the look an app that
   sets none keeps), the part it paints and what it means. The Grammar never declares a hook (a declaration on the grammar root

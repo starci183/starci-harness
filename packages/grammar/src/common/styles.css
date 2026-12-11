@@ -91,7 +91,6 @@
         --grammar-nav-item-action-margin-block: calc(-1 * var(--grammar-nav-item-padding-block));
         --grammar-nav-item-padding-inline: var(--grammar-inset-nested);
         --grammar-nav-item-gap: var(--grammar-inline-gap);
-        --grammar-nav-item-radius: var(--grammar-radius-md);
         --grammar-nav-item-icon: var(--grammar-icon-control);
         --grammar-nav-item-text: var(--grammar-text-md);
         --grammar-nav-item-line: var(--grammar-leading-md);
@@ -1123,7 +1122,7 @@
         min-width: 0;
         overflow: hidden;
         border: 1px solid var(--border);
-        border-radius: var(--starci-core-surface-radius);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface-secondary);
     }
 
@@ -1298,7 +1297,7 @@
         justify-content: space-between;
         gap: 0.5rem;
         border: var(--field-border-width) solid var(--field-border);
-        border-radius: var(--field-radius);
+        border-radius: var(--grammar-radius-surface);
         padding-inline: 0.75rem;
         background: var(--field-background);
         color: var(--field-foreground);
@@ -1373,7 +1372,7 @@
     .starci-core-pressable-field-shortcut {
         flex-shrink: 0;
         border: 1px solid var(--border);
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-chip);
         padding: 0.25rem;
         background: var(--surface-secondary);
         color: var(--muted);
@@ -1585,7 +1584,7 @@
         position: relative;
         min-width: 0;
         overflow: hidden;
-        border-radius: var(--starci-core-surface-radius);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface);
         color: var(--surface-foreground);
     }
@@ -2073,7 +2072,7 @@
      * what one line is taller than it, so it stands at the centre of the first line however many lines follow.
      */
     .starci-core-proportion-item { display: inline-flex; align-items: start; gap: var(--grammar-identity-gap); font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
-    .starci-core-proportion-dot { flex: none; inline-size: 0.5rem; block-size: 0.5rem; margin-block-start: calc((1lh - 0.5rem) / 2); border-radius: var(--grammar-radius-pill); background: var(--accent); }
+    .starci-core-proportion-dot { flex: none; inline-size: 0.5rem; block-size: 0.5rem; margin-block-start: calc((1lh - 0.5rem) / 2); border-radius: var(--grammar-radius-round); background: var(--accent); }
     .starci-core-proportion-label { color: var(--muted); }
     .starci-core-proportion-value { color: var(--foreground); font-weight: var(--grammar-weight-medium); font-variant-numeric: tabular-nums; }
     :is(.starci-core-proportion-segment, .starci-core-proportion-dot)[data-grammar-tone="success"] { background: var(--success); }
@@ -2342,7 +2341,7 @@
 
     /*
      * LIST-ROW-DIFF (0.37.28, owner drawing "Compare versions"; a block since 0.55.0, owner: "đã hình vuông rồi dấu + còn sát cạnh"): a diff row is a ROUNDED block
-     * in its tone's soft pair (added success, removed danger, changed warning), at the control / nested-region corner (RADIUS-5, a band inside a surface) with 12
+     * in its tone's soft pair (added success, removed danger, changed warning), at the item corner (RADIUS-4, a row inside a surface) with 12
      * padding on every side (`--grammar-inset`), and consecutive diff blocks stand a small gap (8) apart with no hairline between them. The gutter mark (+, −, ~)
      * is monospace in the pair's ink, one width, in a column of its own a row gap (12) from the copy, on the title's line. `diffLabel` is a visible 12 label in
      * the pair's ink over the title; a removed row's title is struck through, its label is not. A changed row's "from", arrow icon, "to" is the 12 muted line.
@@ -2356,7 +2355,7 @@
         --starci-core-row-inset: var(--grammar-inset);
         /* The mark's column stands a row gap (12) from the copy at every width, the narrow (compact) row included. */
         column-gap: var(--grammar-row-gap);
-        border-radius: var(--starci-core-control-radius);
+        border-radius: var(--grammar-radius-item);
     }
     /* The change line holds the arrow icon (20), so its loading line is as tall: the loading block is the loaded block's box. */
     .starci-core-list-row[data-grammar-diff-skeleton] .starci-core-list-row-change { min-block-size: var(--grammar-icon-control); }
@@ -2475,7 +2474,7 @@
         width: 0.5rem;
         height: 0.5rem;
         margin-block-start: calc((var(--grammar-leading-md) - 0.5rem) / 2);
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
         background: var(--accent);
     }
 
@@ -2609,7 +2608,7 @@
     /* A row whose leading mark is a tile (a provider logo) draws its skeleton as the tile: a rounded square, not a circle. */
     .starci-core-list-row-skeleton-tile { display: block; inline-size: 2.5rem; block-size: 2.5rem; }
     .starci-core-list-row[data-grammar-skeleton="true"] .starci-core-list-row-leading[data-grammar-leading-size="sm"] .starci-core-list-row-skeleton-tile { inline-size: 2rem; block-size: 2rem; }
-    .starci-core-list-row-skeleton-tile > .starci-core-skeleton { inline-size: 100%; block-size: 100%; aspect-ratio: auto; border-radius: var(--grammar-radius-md); }
+    .starci-core-list-row-skeleton-tile > .starci-core-skeleton { inline-size: 100%; block-size: 100%; aspect-ratio: auto; border-radius: var(--grammar-radius-round); }
     .starci-core-list-row-control { display: inline-flex; min-width: 0; align-items: center; }
     /* A Progress in a row control (0.37.21): an intrinsic bar of 7rem that still shrinks in a narrow row, never a collapsed dot. */
     .starci-core-list-row-control > [data-component="Progress"] { flex: 0 1 var(--grammar-row-progress-width); inline-size: var(--grammar-row-progress-width); min-inline-size: 3rem; max-inline-size: 100%; }
@@ -2782,7 +2781,7 @@
         inline-size: var(--grammar-tile-item-size);
         block-size: var(--grammar-tile-item-size);
         place-items: center;
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
         font-size: var(--grammar-text-md);
         font-weight: var(--grammar-weight-semibold);
         font-variant-numeric: tabular-nums;
@@ -3059,7 +3058,7 @@
         display: inline;
         padding: 0 var(--grammar-identity-gap);
         border: 1px solid var(--grammar-code-border);
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-chip);
         background: var(--grammar-code-bg);
         color: var(--grammar-code-fg);
         font-family: var(--font-mono);
@@ -3076,7 +3075,7 @@
         padding: var(--grammar-inset);
         overflow-x: auto;
         border: 1px solid var(--grammar-code-border);
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
         background: var(--grammar-code-bg);
         color: var(--grammar-code-fg);
         overscroll-behavior-inline: contain;
@@ -3175,7 +3174,7 @@
         min-width: 0;
         overflow-x: auto;
         border: 1px solid var(--grammar-code-border);
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-item);
         background: var(--grammar-code-bg);
         overscroll-behavior-inline: contain;
     }
@@ -3211,7 +3210,7 @@
     .starci-core-markdown-table-frame {
         min-width: 0;
         border: 1px solid var(--border);
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
         background: var(--code-surface, color-mix(in oklab, var(--foreground) 4%, var(--background)));
         box-shadow: none;
     }
@@ -3848,7 +3847,7 @@
         align-items: center;
         gap: var(--grammar-nav-item-gap) !important;
         padding-inline: var(--grammar-nav-item-padding-inline) !important;
-        border-radius: var(--grammar-nav-item-radius) !important;
+        border-radius: var(--grammar-radius-item) !important;
         color: var(--foreground);
         cursor: pointer;
         outline: none;
@@ -3859,7 +3858,7 @@
         height: var(--starci-core-control-min-size);
         justify-content: center !important;
         gap: 0 !important;
-        border-radius: var(--starci-core-pill-radius) !important;
+        border-radius: var(--grammar-radius-item) !important;
     }
 
     .starci-core-sidebar-item[data-hovered="true"] {
@@ -3984,7 +3983,7 @@
     [data-grammar-menu-rows="nav"] [data-grammar-menu-item] {
         min-block-size: var(--grammar-nav-item-height);
         gap: var(--grammar-nav-item-gap);
-        border-radius: var(--grammar-nav-item-radius);
+        border-radius: var(--grammar-radius-item);
         font-size: var(--grammar-nav-item-text);
         line-height: var(--grammar-nav-item-line);
     }
@@ -4014,7 +4013,7 @@
         justify-content: center;
         margin-inline-start: auto;
         padding-inline: 0.25rem;
-        border-radius: var(--starci-core-pill-radius);
+        border-radius: var(--grammar-radius-pill);
         background: var(--starci-core-nav-badge-ground);
         color: var(--starci-core-nav-badge-ink);
         font-size: var(--grammar-text-2xs);
@@ -4091,7 +4090,7 @@
         gap: var(--grammar-identity-gap);
         padding: 0;
         border: 0;
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-item);
         background: none;
         color: var(--muted);
         font: inherit;
@@ -4844,7 +4843,7 @@
         justify-content: center;
         padding-inline: 0.75rem;
         border: 1px solid var(--separator);
-        border-radius: var(--starci-core-control-radius);
+        border-radius: var(--grammar-radius-pill);
         background: var(--surface);
         color: var(--foreground);
         font-size: var(--grammar-text-md);
@@ -5144,7 +5143,7 @@
         flex-direction: column;
         gap: var(--grammar-row-gap);
         padding: var(--grammar-inline-gap);
-        border-radius: var(--starci-core-surface-radius);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface-secondary);
     }
     .starci-core-board-column-head { display: flex; align-items: center; gap: var(--grammar-inline-gap); padding-inline: var(--grammar-inline-gap); }
@@ -5171,7 +5170,7 @@
     .starci-core-board-cards > .starci-core-list-row {
         --starci-core-row-inset: var(--grammar-card-padding-block) var(--grammar-card-padding-inline);
         border: 1px solid var(--border);
-        border-radius: var(--starci-core-surface-radius);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface);
         color: var(--surface-foreground);
         overflow: clip;
@@ -5180,16 +5179,16 @@
     .starci-core-board-empty { padding: var(--grammar-inline-gap); color: var(--muted); }
 
     /* The column a dragged card would land in. */
-    .starci-core-board-column[data-grammar-drop="true"] { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: var(--starci-core-surface-radius); }
+    .starci-core-board-column[data-grammar-drop="true"] { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: var(--grammar-radius-surface); }
     /*
      * A column that refuses the dragged card (`BoardColumn.canDrop`, 0.46.2): the same dashed outline in the danger token (a drop place that says no), the `not-allowed` pointer, and its
      * reason written under the head in the danger soft pair, so the colour is never the only cue. The note stays a few seconds after the card sprang back.
      */
-    .starci-core-board-column[data-grammar-drop="refused"] { outline: 2px dashed var(--danger); outline-offset: 2px; border-radius: var(--starci-core-surface-radius); cursor: not-allowed; }
+    .starci-core-board-column[data-grammar-drop="refused"] { outline: 2px dashed var(--danger); outline-offset: 2px; border-radius: var(--grammar-radius-surface); cursor: not-allowed; }
     .starci-core-board-refusal {
         margin: 0;
         padding: var(--grammar-inline-gap);
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-item);
         background: var(--danger-soft);
         color: var(--danger-soft-foreground);
         font-size: var(--grammar-text-xs);
@@ -5253,7 +5252,7 @@
         min-block-size: var(--grammar-nav-item-height) !important;
         box-sizing: border-box;
         gap: var(--grammar-nav-item-gap) !important;
-        border-radius: var(--grammar-nav-item-radius) !important;
+        border-radius: var(--grammar-radius-item) !important;
         font-size: var(--grammar-nav-item-text);
         line-height: var(--grammar-nav-item-line);
     }
@@ -5318,7 +5317,7 @@
         gap: var(--grammar-identity-gap);
         padding: var(--grammar-inline-gap);
         border: 1.5px dashed var(--accent);
-        border-radius: var(--starci-core-surface-radius);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface);
         text-align: center;
         list-style: none;
@@ -5326,7 +5325,7 @@
     .starci-core-board-slot-title { color: var(--accent); font-size: var(--grammar-text-sm); font-weight: var(--grammar-weight-medium); line-height: var(--grammar-leading-sm); }
     .starci-core-board-slot-detail { color: var(--muted); font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
     .starci-core-board-column[data-grammar-drop="true"],
-    .starci-core-board-column[data-grammar-drop="ask"] { background: color-mix(in oklab, var(--accent) 8%, var(--surface-secondary)); outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--starci-core-surface-radius); }
+    .starci-core-board-column[data-grammar-drop="ask"] { background: color-mix(in oklab, var(--accent) 8%, var(--surface-secondary)); outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--grammar-radius-surface); }
     /* A keyboard or screen-reader drag focuses the place it would drop on; a place with no drop state of its own (its own stage) still shows where the focus is. */
     .starci-core-board-column:focus-visible:not([data-grammar-drop]),
     .starci-core-board-band:focus-visible:not([data-grammar-drop]) { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -5340,7 +5339,7 @@
         margin-block-start: var(--grammar-row-gap);
         padding: var(--grammar-inline-gap);
         border: 1.5px dashed var(--border);
-        border-radius: var(--starci-core-surface-radius);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface);
         color: var(--muted);
         font-size: var(--grammar-text-sm);
@@ -5425,7 +5424,7 @@
         margin-block-end: var(--grammar-identity-gap);
         padding: var(--grammar-identity-gap) var(--grammar-inline-gap);
         border: 0;
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-item);
         background: var(--surface-secondary);
         color: var(--foreground);
         text-align: start;
@@ -5549,9 +5548,9 @@
      * Select appearance="pill": the trigger is a pill (a picker in a page head), the field tone, no shadow. 0.40.0: the plate hook (THE PLATE HOOK)
      * paints its fill: `--starci-core-plate` (default `--surface-secondary`); its edge stays the field border.
      */
-    .starci-core-select[data-grammar-select-appearance="pill"] .starci-core-select-trigger { border-radius: var(--grammar-radius-pill); background: var(--starci-core-plate, var(--surface-secondary)); box-shadow: none; }
+    .starci-core-select[data-grammar-select-appearance="pill"] .starci-core-select-trigger { border-radius: var(--grammar-radius-surface); background: var(--starci-core-plate, var(--surface-secondary)); box-shadow: none; }
     /* Select appearance="compact": the pill with no prefix room, for a toolbar, a pane head or a card zone, at the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE; 0.64.49 folds the toolbar hotfix in: never 32 anywhere). */
-    .starci-core-select[data-grammar-select-appearance="compact"] .starci-core-select-trigger { min-block-size: var(--starci-core-field-min-height); block-size: var(--starci-core-field-min-height); border-radius: var(--grammar-radius-pill); background: var(--starci-core-plate, var(--surface-secondary)); box-shadow: none; padding-block: 0; }
+    .starci-core-select[data-grammar-select-appearance="compact"] .starci-core-select-trigger { min-block-size: var(--starci-core-field-min-height); block-size: var(--starci-core-field-min-height); border-radius: var(--grammar-radius-surface); background: var(--starci-core-plate, var(--surface-secondary)); box-shadow: none; padding-block: 0; }
     /*
      * A pill sizes to its content (0.42.0), in a Cluster, a Stack or a page head alike: the vendor's `fullWidth` stretched the root and the trigger to the row,
      * so a pill in a Cluster stood full width. It takes its value's width, never under 8rem nor over 20rem (nor the row), and cuts a longer value with an
@@ -5596,7 +5595,7 @@
     /* An empty notice on the page itself (not inside a surface) is content: one --surface card at the surface radius, never bare text on the tinted page. */
     .starci-core-empty-notice:not([data-grammar-error-layout]):not(.starci-core-surface .starci-core-empty-notice) {
         border: 0;
-        border-radius: var(--starci-core-surface-radius);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface);
     }
 
@@ -5628,7 +5627,7 @@
         align-items: flex-start;
         gap: var(--grammar-row-gap);
         padding: var(--grammar-inset-nested);
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
         background: var(--danger-soft);
         color: var(--danger-soft-foreground);
         text-align: start;
@@ -5892,7 +5891,7 @@
      * the vendor Button's radius, so the ring follows the button's shape instead of drawing a square round a pill.
      */
     .starci-core-tooltip-disabled-trigger:has(> [data-component="Button"]) {
-        border-radius: calc(var(--grammar-radius-md) * 3);
+        border-radius: var(--grammar-radius-pill);
     }
 
     .starci-core-tooltip-disabled-trigger:has(> [data-component="Button"][data-width="fill"]) {
@@ -6101,7 +6100,7 @@
     .starci-core-icon-skeleton {
         display: inline-block;
         flex: none;
-        border-radius: var(--starci-core-pill-radius) !important;
+        border-radius: var(--grammar-radius-round) !important;
     }
 
     /* --- Icon button: a HeroUI `Button` worn as a circle. --- */
@@ -6262,7 +6261,7 @@
     }
 
     .starci-core-icon-button {
-        border-radius: var(--starci-core-pill-radius) !important;
+        border-radius: var(--grammar-radius-round) !important;
     }
 
     /* The round button's glyph (or its pending spinner) sits on the exact centre at 32, 40 and 48, like a tile's: a block glyph with no baseline offset (0.64.28). */
@@ -6284,7 +6283,7 @@
         --button-fg: var(--muted);
         border-style: dashed;
         border-color: var(--border);
-        border-radius: var(--starci-core-pill-radius);
+        border-radius: var(--grammar-radius-pill);
         font-weight: var(--grammar-weight-regular);
         block-size: var(--starci-core-control-min-size);
         min-block-size: var(--starci-core-control-min-size);
@@ -6330,7 +6329,7 @@
         align-items: center;
         justify-content: center;
         padding-inline: 0.25rem;
-        border-radius: var(--starci-core-pill-radius);
+        border-radius: var(--grammar-radius-pill);
         background: var(--accent);
         color: var(--accent-foreground);
         box-shadow: 0 0 0 var(--grammar-ring-width) var(--background);
@@ -6343,7 +6342,7 @@
 
     /* The tile of an empty state is the head tile, 48 with a 24 glyph (the icon table, ramps.css), whatever size it was given. */
     .starci-core-empty-notice > .starci-core-icon-tile {
-        border-radius: var(--grammar-tile-head-radius);
+        border-radius: var(--grammar-radius-round);
         width: var(--grammar-tile-head-size);
         height: var(--grammar-tile-head-size);
     }
@@ -6371,7 +6370,7 @@
         overflow: hidden;
         width: var(--grammar-tile-row-size);
         height: var(--grammar-tile-row-size);
-        border-radius: var(--grammar-tile-row-radius);
+        border-radius: var(--grammar-radius-round);
         line-height: var(--grammar-leading-none);
     }
 
@@ -6384,7 +6383,7 @@
     .starci-core-icon-tile[data-size="head"] {
         width: var(--grammar-tile-head-size);
         height: var(--grammar-tile-head-size);
-        border-radius: var(--grammar-tile-head-radius);
+        border-radius: var(--grammar-radius-round);
     }
 
     .starci-core-icon-tile[data-size="head"] .starci-core-icon {
@@ -6408,7 +6407,7 @@
     .starci-core-icon-tile[data-size="head"] .starci-core-icon-tile-step { font-size: var(--grammar-icon-head); line-height: var(--grammar-icon-head); }
 
     .starci-core-icon-tile[data-grammar-mark="status"] {
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
     }
 
     /*
@@ -6421,7 +6420,7 @@
     .starci-core-icon-tile[data-size="item"] {
         width: var(--grammar-tile-item-size);
         height: var(--grammar-tile-item-size);
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
         vertical-align: middle;
     }
 
@@ -6460,7 +6459,7 @@
     .starci-core-icon-tile > .starci-core-icon-tile-image {
         inline-size: calc(100% - 2 * var(--grammar-ring-width));
         block-size: calc(100% - 2 * var(--grammar-ring-width));
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
         object-fit: cover;
     }
 
@@ -6525,7 +6524,7 @@
     .starci-core-icon-tile[data-grammar-activity] {
         position: relative;
         overflow: visible;
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
     }
 
     .starci-core-icon-tile[data-grammar-motion="pulse"] {
@@ -6787,7 +6786,7 @@
         justify-content: center;
         padding: 0;
         border: 0;
-        border-radius: var(--starci-core-pill-radius);
+        border-radius: var(--grammar-radius-pill);
         background: transparent;
         cursor: pointer;
     }
@@ -7008,7 +7007,7 @@
         display: inline-block;
         max-inline-size: 100%;
         vertical-align: top;
-        border-radius: var(--radius);
+        border-radius: var(--grammar-radius-item);
     }
 
     .starci-core-text[data-overflow="clamp-2"] > .starci-core-text-skeleton { max-block-size: 2lh; }
@@ -7076,7 +7075,7 @@
     }
 
     .starci-core-text-action[data-appearance="choice"] {
-        border-radius: var(--starci-core-pill-radius);
+        border-radius: var(--grammar-radius-pill);
         padding: 0.25rem 0.5rem;
         color: var(--foreground);
         font-weight: var(--grammar-weight-medium);
@@ -7092,14 +7091,14 @@
      * so 44px fits with headroom and `--starci-core-band-height` is untouched.
      */
     .starci-core-text-action[data-appearance="route"] {
-        border-radius: var(--starci-core-pill-radius);
+        border-radius: var(--grammar-radius-pill);
         padding: 0.5rem 0.75rem;
         min-block-size: var(--starci-core-control-min-size);
         color: var(--muted);
     }
 
     .starci-core-text-action[data-appearance="section"] {
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-item);
         padding: 0.5rem 0.75rem;
         color: var(--foreground);
     }
@@ -7153,7 +7152,7 @@
         user-select: none;
     }
 
-    .starci-core-text-action-resting { border-radius: var(--radius); }
+    .starci-core-text-action-resting { border-radius: var(--grammar-radius-item); }
     .starci-core-text-action-placeholder { display: contents; visibility: hidden; }
 
     /*
@@ -7326,7 +7325,7 @@
         height: var(--starci-core-status-dot-size);
         flex: none;
         box-sizing: border-box;
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
         background: var(--starci-core-status-dot-color);
         /* The tone's light stop: the tone eased toward the surface. */
         --starci-core-status-dot-light: color-mix(in oklab, var(--starci-core-status-dot-color) 40%, var(--surface));
@@ -7367,7 +7366,7 @@
         align-items: center;
         justify-content: center;
         padding: 0.25rem;
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
     }
 
     /* The echo is a ring outside the dot (a box-shadow, no fill), so the dot keeps its full tone under it. */
@@ -7452,7 +7451,7 @@
     /* Code: inline code on a soft plate, the size of the line around it. */
     .starci-core-code {
         padding: 0.125em 0.375em;
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-chip);
         background: var(--default);
         color: var(--foreground);
         font-family: var(--font-mono);
@@ -7470,7 +7469,7 @@
         min-width: 0;
         flex-direction: column;
         overflow: hidden;
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
         background: var(--terminal-background, var(--foreground));
         color: var(--terminal-foreground, var(--background));
     }
@@ -7599,7 +7598,7 @@
         min-width: 0;
         max-width: 100%;
         padding: 0.5rem 0.75rem;
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface);
         color: var(--surface-foreground);
         font-size: var(--grammar-text-md);
@@ -7884,7 +7883,7 @@
             transform: translateY(-50%);
             padding: var(--grammar-identity-gap);
             border: 1px solid var(--border);
-            border-radius: var(--grammar-radius-md);
+            border-radius: var(--grammar-radius-surface);
             background: var(--surface);
             box-shadow: var(--surface-shadow);
             pointer-events: none;
@@ -7955,7 +7954,7 @@
             gap: var(--grammar-identity-gap);
             padding: var(--grammar-identity-gap);
             border: 1px solid var(--separator);
-            border-radius: var(--grammar-radius-md);
+            border-radius: var(--grammar-radius-surface);
             background: var(--surface);
             box-shadow: var(--surface-shadow);
         }
@@ -8009,7 +8008,7 @@
         flex-direction: column;
         gap: var(--grammar-identity-gap);
         padding: var(--grammar-inset-nested);
-        border-radius: var(--starci-core-control-radius);
+        border-radius: var(--grammar-radius-item);
         background: var(--surface-secondary);
         color: var(--foreground);
     }
@@ -8189,7 +8188,7 @@
         overflow-y: auto;
         list-style: none;
         border: 1px solid var(--border);
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
         background: var(--overlay);
         color: var(--overlay-foreground);
         box-shadow: var(--overlay-shadow);
@@ -8207,7 +8206,7 @@
         flex-direction: column;
         gap: var(--grammar-identity-gap);
         padding: 0.5rem 0.75rem;
-        border-radius: var(--radius);
+        border-radius: var(--grammar-radius-item);
         cursor: pointer;
     }
 

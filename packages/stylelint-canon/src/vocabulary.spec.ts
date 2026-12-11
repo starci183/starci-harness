@@ -29,7 +29,7 @@ test("the generated vocabulary equals what the grammar CSS declares and reads", 
 
 test("the four family namespaces and the semantic layer are grammar tokens", () => {
   assert.deepEqual(FAMILY_PREFIXES, ["--grammar-", "--starci-core-", "--offset-pop-"])
-  for (const name of ["--grammar-inline-gap", "--starci-core-anything", "--offset-pop-shadow", "--accent", "--surface", "--radius-3xl", "--font-mono", "--font-sans"]) {
+  for (const name of ["--grammar-inline-gap", "--starci-core-anything", "--offset-pop-shadow", "--accent", "--surface", "--radius", "--font-mono", "--font-sans"]) {
     assert.ok(isGrammarToken(name), name)
   }
 })
@@ -49,7 +49,10 @@ test("every status tone has a solid pair and a soft pair in the vocabulary, info
   assert.equal(isGrammarToken("--info-softer"), false)
 })
 
-test("the grammar declares no HeroUI theme token on its root: the app sets them", () => {
+/** The one HeroUI token Common binds on its root: the field corner IS the surface corner role (ramps.css "CORNERS"); an app tunes only `--radius`. */
+const COMMON_BOUND = new Set(["--field-radius"])
+
+test("the grammar declares no HeroUI theme token on its root but the field corner it binds to a role: the app sets them", () => {
   const hero = new Set(extractHeroTokens(fs.readFileSync(heroVariables, "utf8")))
   for (const name of ["--accent", "--background", "--surface", "--foreground", "--muted", "--border", "--scrollbar", "--radius"]) assert.ok(hero.has(name), `${name} is a HeroUI token`)
   const ROOT = /^\.grammar-common-root(?:\[[^\]]*\])*$/
@@ -64,7 +67,7 @@ test("the grammar declares no HeroUI theme token on its root: the app sets them"
       }
       if (forced) return
       rule.each((child) => {
-        if (child.type === "decl" && hero.has(child.prop)) found.push(`${file}: ${rule.selector} { ${child.prop} }`)
+        if (child.type === "decl" && hero.has(child.prop) && !COMMON_BOUND.has(child.prop)) found.push(`${file}: ${rule.selector} { ${child.prop} }`)
       })
     })
   }

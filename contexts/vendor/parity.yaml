@@ -73,7 +73,7 @@ components:
     customMayChange: []
   - id: input
     keep: [variants primary (on the canvas) and secondary (inside a surface), 16px text on touch]
-    customMayChange: [fill, border, focus treatment, corner via field-radius]
+    customMayChange: [fill, border, focus treatment, corner as the surface role (field-radius reads --grammar-radius-surface)]
   - id: input-group
     keep: [Prefix and Suffix parts, inner corners squared beside them]
     customMayChange: [fill, border]

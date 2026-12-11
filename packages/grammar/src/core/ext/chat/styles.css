@@ -117,7 +117,7 @@
         min-inline-size: 0;
         padding-inline: var(--grammar-inset);
         border: var(--grammar-hairline) solid var(--border);
-        border-radius: var(--grammar-radius-card);
+        border-radius: var(--grammar-radius-surface);
     }
 
     .starci-ai-chat-tool-body {
@@ -170,7 +170,7 @@
         gap: var(--grammar-identity-gap);
         padding: var(--grammar-identity-gap);
         border: var(--grammar-hairline) solid var(--border);
-        border-radius: var(--grammar-radius-card);
+        border-radius: var(--grammar-radius-surface);
         background: var(--field-background);
     }
 

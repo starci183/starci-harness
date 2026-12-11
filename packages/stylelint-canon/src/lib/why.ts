@@ -38,6 +38,11 @@ export const why: Record<string, Why> = {
     en: "`!important` in `<file>` (`<what>`). It wins the priority fight by making the next one unwinnable, and lets a grammar override survive a rebrand.",
     fix: "Drop `!important`; fix the cascade order (grammar's layers already decide who wins).",
   },
+  "radius-role": {
+    code: "FE_STYLE_TOKEN_ONLY",
+    en: "`<file>` sets a corner of its own (`<what>`): a px or rem border-radius, a radius property other than `--radius`, or a corner token the Grammar's six roles replaced. Every corner is a Grammar role derived from the one knob `--radius`.",
+    fix: "Delete the corner; set only `--radius` in `modules/brand/brand.css` and let the Grammar part draw its role.",
+  },
   "globals-shape": {
     code: "FE_STYLE_TOKEN_ONLY",
     en: "`globals.css` (`<file>`) contains `<what>`. The global stylesheet holds only `@import`, `@source` and token declaration blocks.",

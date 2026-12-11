@@ -276,7 +276,7 @@
     padding-inline: 0.5rem;
     background: var(--surface);
     border: var(--starci-step-line-width) solid var(--starci-step-line);
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
     cursor: pointer;
 }
 
@@ -407,7 +407,7 @@
     color: var(--muted);
     background: transparent;
     border: var(--grammar-hairline) solid transparent;
-    border-radius: var(--grammar-radius-md);
+    border-radius: var(--grammar-radius-item);
     cursor: pointer;
 }
 
@@ -490,7 +490,7 @@
     padding: 0.5rem;
     background: var(--surface);
     border: var(--starci-step-line-width) solid var(--starci-step-line);
-    border-radius: var(--grammar-radius-lg);
+    border-radius: var(--grammar-radius-surface);
     cursor: pointer;
 }
 
@@ -537,7 +537,7 @@
     color: var(--foreground);
     background: var(--surface);
     border: var(--grammar-hairline) solid var(--border);
-    border-radius: var(--grammar-radius-sm);
+    border-radius: var(--grammar-radius-pill);
     cursor: pointer;
 }
 
@@ -593,7 +593,7 @@
     min-block-size: 0;
     background: var(--surface);
     border: calc(var(--grammar-hairline) * 2) solid var(--border);
-    border-radius: var(--grammar-radius-pill);
+    border-radius: var(--grammar-radius-round);
     opacity: 0;
     pointer-events: none;
 }

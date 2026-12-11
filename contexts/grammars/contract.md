@@ -61,11 +61,10 @@ heights are Common tokens (`--grammar-control-height-*`).
 **Drawn height and target are two facts** ([ui/scale](../ui/scale.md#drawn-height-and-target-size-are-two-facts)):
 the box is the ramp, and a control is pressed where it is drawn: no invisible hit area extends it on a coarse pointer (Button md 40, sm 32). On a fine pointer the hit area meets its floor (`DNA-COMMON-TARGET-FINE`). The floors are Common tokens (`--grammar-target-*`).
 
-**Corners are roles.** HeroUI derives every corner from `radius` and `field-radius`, and a Button's corner is
-three times `radius`, so whether a Button is a pill follows from the grammar's radius, never from a per-button
-choice. The grammar publishes the corner roles an app may name (`tiny`, `compact`, `control`, `surface`, `hero`,
-`pill`) as `--grammar-radius-*`, each set from its base radius; an app never writes a literal corner, which would
-freeze one grammar's value into every grammar. One corner may stand out: a MediaFrame names it in
+**Corners are roles.** Every corner is one of six roles of Common (`round`, `pill`, `surface`, `item`, `overlay`, `chip`,
+contract `tokens.corner`, `--grammar-radius-*`), derived from the one knob `radius`; HeroUI's `field-radius` is the surface role, set by
+Common, so a field and a card share a corner ([ui/presentation](../ui/presentation.md#radius) RADIUS-1 to RADIUS-8). An app tunes only
+`radius` and never writes a literal corner or a Grammar radius token, which would freeze one grammar's value into every grammar. One corner may stand out: a MediaFrame names it in
 `accentCorner` (a logical corner, `start-start` to `end-end`), drawn at the Common accent radius
 `--grammar-accent-corner` while the others keep the family's radius; an app never rounds one
 corner itself.

@@ -86,7 +86,7 @@
 
     /* ---------------------------------------------------------------- highlights: a Grammar soft pair per tone */
     .starci-md-highlight {
-        border-radius: var(--grammar-radius-xs);
+        border-radius: var(--grammar-radius-chip);
         box-decoration-break: clone;
         -webkit-box-decoration-break: clone;
     }
@@ -123,7 +123,7 @@
         overflow-x: auto;
         padding: var(--grammar-inset-card);
         border: 1px solid var(--border);
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface);
         text-align: center;
     }

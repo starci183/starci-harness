@@ -114,7 +114,9 @@ so in its own content (the field's error or description, an `Alert`), not throug
 `Controls/Button disabled reason on touch (0.43.1)`.
 
 ## Owner split
-- **Grammar owns:** how the four looks draw (the vendor mapping), sizes and their values, the pill shape, pending anatomy,
+- **Grammar owns:** how the four looks draw (the vendor mapping), sizes and their values, the shape (every Button variant and size, a
+  suggestion pill and the Button skeleton at the pill role; an IconButton, the row "..." included, at the round role: RADIUS-2 and RADIUS-1 of
+  [presentation](../presentation.md#radius)), pending anatomy,
   the destination/command split by `href`.
 - **Knowledge decides:** the role, the variant and the width (the tables above), group order.
 - **App author decides:** the label, the handler or `href`, the disabled reason, and which one action is the primary.

@@ -2,6 +2,31 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-11
+
+- Changed (lane h-grammar-radius, owner decision 2026-12-11; story `Foundations/Radius`): the corner system is six roles and one knob. An app
+  tunes only `--radius`; every corner is `--grammar-radius-round` (50%), `-pill` (999px), `-surface` (1.5 x `--radius`), `-item`
+  (1 x), `-overlay` (2 x) or `-chip` (6px). At NIVO's `--radius` 8px: surface 12, item 8, overlay 16. HeroUI's `--field-radius` is
+  the surface role, set on the Grammar root.
+- Removed (no aliases): `--grammar-radius-2xs`, `-xs`, `-sm`, `-md`, `-lg`, `-xl`, `--grammar-radius-card`, `--grammar-button-radius`,
+  `--grammar-nav-item-radius`, `--grammar-tile-row-radius`, `--grammar-tile-head-radius`, `--starci-core-control-radius`,
+  `--starci-core-pill-radius`, `--starci-core-surface-radius` and the theme hook `--starci-core-card-radius`. The DNA geometry drops
+  `surfaceRadius`, `controlRadius` and `pillRadius`. The DNA law `DNA-COMMON-SKELETON-CORNER` folds into `DNA-CORE-BUTTON-PILL`;
+  added `DNA-COMMON-FIELD-SURFACE-CORNER` and `DNA-COMMON-RADIUS-NESTED`.
+- Changed, app-visible: every card, Board column, Alert, Toast, code block, media frame and framed notice is at the surface corner (12 at
+  8px; it was HeroUI's card radius, 24, or the app's `--starci-core-card-radius`); every Popover, Menu, Select, ComboBox and date picker
+  panel and the tooltip are at the surface corner (were 24); every option and menu row is at the item corner (8; were HeroUI's 16);
+  Dialog and the command palette at the overlay corner (16; were 24), the bottom Drawer and the phone sheet's top corners too; Select
+  `appearance="pill"` and `"compact"` triggers are at the surface corner like a field (were pills), so a filter beside a SearchField
+  shares its corner; IconButton, the row "...", status dots, the number tiles and timeline dots are round; inline code (Code and the
+  Markdown one), Kbd and the Checkbox box are at the chip corner (6); the collapsed sidebar's items are at the item corner (were round).
+- Changed: Core's default theme sets `--radius: 0.5rem` (was 0.75rem) and no `--field-radius`; Offset Pop's theme sets no `--field-radius`;
+  Offset Pop binds the surface role to its card radius and keeps its control, xs and md corners.
+- Added: `starci-grammar/no-literal` refuses a corner that is not one of the six roles (a step, `--radius` itself) and the deleted tokens.
+- Apps: brand.css drops `--field-radius` and `--starci-core-card-radius` and keeps `--radius`; an app stylesheet that reads a deleted
+  token (such as `var(--starci-core-surface-radius)`) drops that corner and lets the Grammar part draw its role.
+  `@starci/stylelint-canon` 2.10.0 `starci/radius-role` refuses the old ones. No codemod.
+
 ## 0.64.66 - 2026-12-11
 
 - Fixed (lane h-grammar-shell-gaps, three gaps NIVO's launch app found composing `Sidebar` in `WorkspaceShell`; stories `Compositions/App shell workspace` `SidebarHeaderInset`, `Navigation & Data/Pane header` `DescriptionWrapsPhone`, `SecondaryActions`, `SecondaryActionsPhone`): the `Sidebar` `header` slot owns its top inset (12, the list's inset), so a brand mark no longer stands flush on the rail's top edge when the collapse toggle is not used; under the toggle the slot still starts at 0 (the toggle's own 8), so a rail with the toggle looks as before.

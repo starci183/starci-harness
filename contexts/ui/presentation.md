@@ -408,7 +408,7 @@ to carry the structure.
 
 **The board column lane (owner 2026-12-02).** Every column of a `Board`, in every grammar, stands on SURFACE-3, the neutral recessed ground
 `--surface-secondary` (Core: its soft gray; Offset Pop: the surface eased toward the ink, never its pink), at the card radius of the
-radius scale (`--starci-core-surface-radius`), inset by the inline step (8), with its title and count chip (white, so it stays visible on
+surface role (`--grammar-radius-surface`, RADIUS-3), inset by the inline step (8), with its title and count chip (white, so it stays visible on
 the gray) above its cards. The cards stand on it white with their own 1px edge (BOUNDARY-6), so each stage reads as one lane and the
 columns are told apart by the ground and by the section-step gap (`DNA-COMMON-BOARD-ONE-WIDTH` keeps them one width). Why the lane is
 not a card: the ground is recessed, with no edge and no shadow, so it is not a raised surface and a card on it breaks neither
@@ -437,22 +437,24 @@ the background alike; the app never passes a field variant (the prop types have 
 Elevation is the family's (contract: the card's edge).
 
 ### Radius
-A corner follows the **level** of the box, and the ramp moves as one body when a grammar changes its base radius.
-The app names a role, never a literal.
+Six corner roles and one knob. An app tunes only HeroUI's `--radius` in its brand.css; every corner of the Grammar is one of six
+roles, derived from it (owner: `@starci/grammar src/common/ramps.css` "CORNERS"). The values below are at `--radius` 8px.
 
-| Id | Role | Box |
-| --- | --- | --- |
-| RADIUS-2 | tiny | a swatch, a skeleton line |
-| RADIUS-4 | compact | a compact mark, an `sm` box, a small notice inside a surface |
-| RADIUS-5 | control / nested region | a field, an `md` box, a band, notice or bordered group inside a surface, an identity tile |
-| RADIUS-6 | surface | a card or panel standing as its own surface |
-| RADIUS-7 | hero | a page-opening hero band |
-| RADIUS-9 | pill / circle | buttons, chips, badges, tags, region-tab pills, avatars, dots |
+| Id | Role | Token | At 8 | Box |
+| --- | --- | --- | --- | --- |
+| RADIUS-1 | round | `--grammar-radius-round` | 50% | Avatar, IconTile, IconButton (the row "..." ghost button included), the number tiles, status dots |
+| RADIUS-2 | pill | `--grammar-radius-pill` | 999px | an action: every Button variant and size, the Switch track and thumb, a suggestion pill, the Button skeleton |
+| RADIUS-3 | surface | `--grammar-radius-surface` | 1.5 x radius = 12 | every value input or choice (Input, SearchField, Select trigger, ComboBox, the date fields and pickers, Textarea, CopyField, NumberField, every filter dropdown trigger) and every surface (Card of every kind, the stat card, a Board column, Popover, Menu and dropdown panels, Alert and Banner, Toast, a code block, Image and media, Dropzone) |
+| RADIUS-4 | item | `--grammar-radius-item` | 1 x radius = 8 | a row inside a surface: a sidebar nav item, a menu, list box or select option, a row's hover or selected fill, a skeleton line |
+| RADIUS-5 | overlay | `--grammar-radius-overlay` | 2 x radius = 16 | the Dialog, the Drawer and the phone bottom sheet (its inner corners), the command palette |
+| RADIUS-6 | chip | `--grammar-radius-chip` | 6px, fixed | Chip and Badge, Kbd, inline code, Checkbox |
+| RADIUS-7 | nesting | | | an inner corner is the outer corner less the padding between them, and never larger than the outer one: a 12 panel with 4 padding holds 8 options |
+| RADIUS-8 | kept | | | the data bars (Meter, Progress, Funnel, Donut) keep HeroUI ProgressBar's bar radii; a table has no radius; the Offset Pop family keeps its own control and sticker corners and binds the surface role to its card radius |
 
-- **Nesting law:** an inner box's corner is at most its container's. A pill is its own shape, not a box.
-- **Size coupling:** a box's corner stays a similar share of its height, so a smaller box takes a smaller role;
-  a corner of half the height or more is a pill. See [scale.md](scale.md).
-- **One family per view:** corners resolve to one set of roles. Proof: TASTE-7.
+- **A filter is a choice, never a button:** a filter dropdown trigger beside a search field is a Select at the surface role, not a pill.
+- **One knob:** an app writes `--radius` and nothing else about corners: no literal `border-radius` in px or rem, no Grammar radius token and no
+  `--field-radius` (`@starci/stylelint-canon` `starci/radius-role`). In the Grammar a corner names a role
+  (`starci-grammar/no-literal`, which also refuses a step, `--radius` itself or a deleted radius token).
 - A rounded surface that paints or lays out children also clips them.
 
 ## Room

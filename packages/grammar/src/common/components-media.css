@@ -75,7 +75,7 @@
         display: block;
         max-inline-size: 100%;
         max-block-size: calc(100dvh - 2 * var(--grammar-overlay-inset));
-        border-radius: var(--radius);
+        border-radius: var(--grammar-radius-surface);
         object-fit: contain;
     }
 
@@ -93,7 +93,7 @@
         min-width: 0;
         max-width: 100%;
         overflow: hidden;
-        border-radius: var(--radius);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface-secondary, transparent);
         aspect-ratio: 16 / 9;
     }
@@ -146,7 +146,7 @@
         min-width: 0;
         max-width: 100%;
         overflow: hidden;
-        border-radius: var(--radius);
+        border-radius: var(--grammar-radius-surface);
         background: transparent;
         aspect-ratio: 4 / 3;
     }
@@ -309,7 +309,7 @@
         display: block;
         overflow: hidden;
         aspect-ratio: 1;
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface-secondary, transparent);
     }
 
@@ -367,7 +367,7 @@
     .starci-core-media-grid-open:focus-visible {
         outline: var(--grammar-ring-width) solid var(--focus);
         outline-offset: var(--grammar-ring-width);
-        border-radius: var(--grammar-radius-sm);
+        border-radius: var(--grammar-radius-surface);
     }
 
     .starci-core-media-grid-source,

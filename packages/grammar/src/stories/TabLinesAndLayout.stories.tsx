@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Component, Suspense, createElement, lazy, useState, type ReactNode } from 'react';
 import * as G from '../common/index.js';
-import { Matrix, State, noop } from './fixtures.js';
+import { Matrix, State, familyScope, noop } from './fixtures.js';
 
 /**
  * Measures that do not belong to one component: the one line under any tab strip, the two tab appearances, the card radius token, the content maximum of a workspace
@@ -101,11 +101,11 @@ export const TabsAppearances1920: Story = appearanceStory(WIDE);
 export const TabsAppearances390: Story = appearanceStory(PHONE);
 
 /**
- * The card radius is Grammar's default token `--starci-core-surface-radius` (HeroUI's Card radius, `min(32px, var(--radius-3xl))`), and an
- * app's brand CSS may override it: a scoped wrapper that sets the token proves every card kind and the board columns follow it.
+ * Every card corner is the surface role (`--grammar-radius-surface`, 1.5 x `--radius`), so the app's one knob `--radius` moves every card kind and
+ * the board columns together: the default beside a Grammar root whose `--radius` is 0.25rem.
  */
 export const SurfaceRadiusToken: Story = {
-  render: () => {
+  render: (_, { globals }) => {
     const cards = (
       <Matrix maxWidth={560}>
         <G.SurfaceCard label="Body">
@@ -120,7 +120,7 @@ export const SurfaceRadiusToken: Story = {
     return (
       <Matrix>
         <div data-story-radius="default">{cards}</div>
-        <div data-story-radius="override" style={{ '--starci-core-surface-radius': '6px' } as React.CSSProperties}>{cards}</div>
+        <G.GrammarRoot data-story-radius="override" {...familyScope(globals)} style={{ '--radius': '0.25rem' } as React.CSSProperties}>{cards}</G.GrammarRoot>
       </Matrix>
     );
   },

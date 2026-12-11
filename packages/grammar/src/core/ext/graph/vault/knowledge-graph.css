@@ -36,7 +36,7 @@
     overflow: hidden;
     padding-inline: var(--grammar-inline-gap);
     border: var(--grammar-hairline) solid var(--starci-knowledge-graph-edge);
-    border-radius: var(--grammar-radius-md);
+    border-radius: var(--grammar-radius-surface);
     background: var(--starci-knowledge-graph-ground);
     color: var(--starci-knowledge-graph-ink);
     font-size: var(--grammar-text-sm);

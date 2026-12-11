@@ -463,6 +463,39 @@
     }
 
     /*
+     * THE CORNERS OF THE FLOATING PARTS (ramps.css "CORNERS"). The vendor rounds every panel at its card radius and every option at its 2xl;
+     * the Grammar gives each its role: a popover, a menu, a Select, ComboBox or DatePicker list and a tooltip are surfaces; the Dialog, the side
+     * and bottom Drawer and the command palette are overlays; an option or a menu row inside one of them is an item; a Kbd and a Checkbox are
+     * chips. A side drawer keeps its square edge against the viewport, a bottom sheet rounds only its top corners.
+     */
+    :is(.popover, .dropdown__popover, .select__popover, .combo-box__popover, .date-picker__popover, .date-range-picker__popover, .tooltip, .starci-core-popover) {
+        border-radius: var(--grammar-radius-surface);
+    }
+
+    :is(.modal__dialog, .starci-core-dialog):not(.modal__dialog--full) {
+        border-radius: var(--grammar-radius-overlay);
+    }
+
+    .drawer__dialog[data-placement="bottom"] {
+        border-start-start-radius: var(--grammar-radius-overlay);
+        border-start-end-radius: var(--grammar-radius-overlay);
+    }
+
+    .drawer__dialog[data-placement="top"] {
+        border-end-start-radius: var(--grammar-radius-overlay);
+        border-end-end-radius: var(--grammar-radius-overlay);
+    }
+
+    :is(.list-box-item, .menu-item, .starci-core-list-box-item, [data-grammar-menu-item]) {
+        border-radius: var(--grammar-radius-item);
+    }
+
+    :is(.kbd, .starci-core-kbd, .checkbox__control),
+    .checkbox__control::before {
+        border-radius: var(--grammar-radius-chip);
+    }
+
+    /*
      * A phone (at most 30rem, 480px): the popover is a sheet (0.48.0). It leaves its trigger and stands on the bottom edge at the full width, its top corners rounded,
      * at most 85% of the screen tall, over a scrim that dims the page (a spread shadow of the foreground at 40%, the modal backdrop's tone). A press on the scrim
      * is outside the panel, so it closes, as before. The arrow has no trigger to point at and is not drawn.
@@ -476,7 +509,7 @@
             max-width: 100% !important;
             max-height: 85dvh !important;
             border-width: 1px 0 0;
-            border-radius: var(--starci-core-surface-radius) var(--starci-core-surface-radius) 0 0 !important;
+            border-radius: var(--grammar-radius-overlay) var(--grammar-radius-overlay) 0 0 !important;
             padding-block-end: env(safe-area-inset-bottom);
             box-shadow: var(--grammar-shadow-scrim) !important;
             transform: none !important;
@@ -650,7 +683,7 @@
         grid-template-columns: auto minmax(0, 1fr) auto auto;
         align-items: center;
         border: 1px solid var(--border);
-        border-radius: var(--starci-core-surface-radius);
+        border-radius: var(--grammar-radius-surface);
         background: var(--surface);
         color: var(--surface-foreground);
         box-shadow: var(--surface-shadow);
@@ -732,7 +765,7 @@
     /*
      * One look, the tone's soft pair, like a big chip (owner 2026-11-22: "alert nói rõ là icon 24 soft-foreground trên nền soft thôi mà?"): the row is
      * `--<tone>-soft` at full strength and its glyph, title and description are all `--<tone>-soft-foreground`, in every tone; no tile, no plate, no
-     * shadow, no border, radius 12 (`--grammar-radius-md`), 12 by 16 inset and a 12 gap. The glyph is the original Heroicons 24 outline mark at its
+     * shadow, no border, the surface corner (`--grammar-radius-surface`), 12 by 16 inset and a 12 gap. The glyph is the original Heroicons 24 outline mark at its
      * native size and stroke, pulled up 2px onto the centre of the 20px title line; pending's spinner is 24px too. The copy is the label.item role:
      * the title 14/20 at 500, the description 14/20 at 400. The tone maps informative -> info (0.55.0, blue), neutral, pending and unavailable ->
      * default, affirmative -> success, cautionary -> warning, negative -> danger, accent -> accent. Its buttons take the banner's tone (0.55.1,
@@ -744,7 +777,7 @@
         min-width: 0;
         flex-wrap: wrap;
         border: 0;
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
         background: var(--starci-core-alert-soft);
         box-shadow: none;
         color: var(--starci-core-alert-ink);
@@ -810,7 +843,7 @@
 
     /* A loading Alert (skeleton parity): the glyph keeps its place as a round Skeleton tint. */
     .starci-core-alert[data-loading="true"] .starci-core-alert-indicator {
-        border-radius: var(--grammar-radius-pill);
+        border-radius: var(--grammar-radius-round);
         background: color-mix(in oklab, var(--surface-tertiary) 70%, transparent);
     }
 
@@ -1024,8 +1057,8 @@
 
     .starci-core-skeleton-placeholder > * { visibility: hidden; }
     .starci-core-skeleton-placeholder[data-shape="block"] { display: inline-flex; }
-    .starci-core-skeleton-placeholder[data-shape="circle"] { display: inline-flex; border-radius: var(--grammar-radius-pill); }
-    .starci-core-skeleton[data-shape="circle"] { border-radius: var(--grammar-radius-pill); }
+    .starci-core-skeleton-placeholder[data-shape="circle"] { display: inline-flex; border-radius: var(--grammar-radius-round); }
+    .starci-core-skeleton[data-shape="circle"] { border-radius: var(--grammar-radius-round); }
     /*
      * The box shapes (0.52.2): HeroUI's Skeleton with the same fill and shimmer as every skeleton, no border or ring, sized to the box it stands for.
      * `box` and `field` take the caller's width (`--starci-core-skeleton-width`, default the full width); `box` its height and `data-radius`.
@@ -1045,7 +1078,7 @@
     .starci-core-skeleton[data-shape="field"] {
         inline-size: var(--starci-core-skeleton-width);
         block-size: var(--starci-core-field-min-height);
-        border-radius: var(--grammar-radius-md);
+        border-radius: var(--grammar-radius-surface);
     }
 
     .starci-core-skeleton[data-shape="button"] {
@@ -1068,7 +1101,7 @@
     }
 
     .starci-core-skeleton[data-radius="none"] { border-radius: 0; }
-    .starci-core-skeleton[data-radius="md"] { border-radius: var(--grammar-radius-md); }
+    .starci-core-skeleton[data-radius="md"] { border-radius: var(--grammar-radius-item); }
     .starci-core-skeleton[data-radius="full"] { border-radius: var(--grammar-radius-pill); }
 
     /*
@@ -1123,7 +1156,7 @@
     [data-grammar-content-loading="true"] :is(.starci-core-text, [data-component="Heading"], .starci-core-section-title-text, .starci-core-label, .starci-core-field-label, .starci-core-section-count) {
         inline-size: fit-content;
         max-inline-size: 100%;
-        border-radius: var(--grammar-radius-sm);
+        border-radius: var(--grammar-radius-item);
         background-color: color-mix(in oklab, var(--surface-tertiary) 70%, transparent);
         color: transparent !important;
         user-select: none;
@@ -1136,7 +1169,7 @@
 
     /* A button skeleton takes the corner of the button it stands for: the vendor's own, which the shimmer class would otherwise replace with its small corner. */
     .starci-core-button[data-loading="true"] {
-        border-radius: calc(var(--radius) * 3);
+        border-radius: var(--grammar-radius-pill);
     }
 
     .starci-core-skeleton[data-grammar-skeleton-line="last"] {

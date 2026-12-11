@@ -40,7 +40,7 @@ const tabs: ReadonlyArray<G.TabItem> = [
 
 /** What a console paints with the accent: a primary button, the current tab, an accent chip, a selected switch. */
 const Sample = ({ name }: { readonly name: string }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--grammar-row-gap)', padding: 'var(--grammar-inset)', background: 'var(--surface)', color: 'var(--foreground)', borderRadius: 'var(--grammar-radius-md)', border: 'var(--grammar-hairline) solid var(--border)' }}>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--grammar-row-gap)', padding: 'var(--grammar-inset)', background: 'var(--surface)', color: 'var(--foreground)', borderRadius: 'var(--grammar-radius-surface)', border: 'var(--grammar-hairline) solid var(--border)' }}>
     <G.Tabs label={`${name} views`} kind="views" inset="none" selectedKey="orders" onSelect={() => undefined} items={tabs} />
     <div style={{ display: 'flex', gap: 'var(--grammar-inline-gap)', alignItems: 'center', flexWrap: 'wrap' }}>
       <G.Button variant="primary">Save brand</G.Button>
