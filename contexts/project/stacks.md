@@ -83,6 +83,8 @@ component that runs a named back-end CLI action on a cron `schedule`, started by
 component. Never a host crontab, systemd timer or deploy-script loop (R250, R268). The command owns its completion,
 retry and overlap; a healthy scheduler container is no proof that the job finished.
 
+**Deploy and install scripts hold no database logic.** An installer shell script (a k3s or Swarm install, an upgrade, a rollback) only delegates (R250 `HFS_DEPLOY_NO_LOGIC`): a size check, a backup and a restore of the database are `starci app db size|dump|restore` run from the `migrate` job image, not `psql`, `pg_dump` or `pg_dumpall` in the script. The exact invocations, flags, exit codes and result line are in [edition.md](edition.md) "An installer backs up, measures and restores through the migrate image".
+
 ## PROJECT-STACKS-4 One declared ingress publishes, and only in the open it must
 
 One declared ingress component per environment is the only thing that publishes a port (R266, R275); every other
