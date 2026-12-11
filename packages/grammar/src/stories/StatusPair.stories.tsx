@@ -87,7 +87,7 @@ export const SurfaceCardFooter: Story = {
   ),
 };
 
-/** A figures ribbon above a Meter, in light and dark. */
+/** The figure tiles above a Meter, in light and dark. */
 export const FiguresStripWithMeter: Story = {
   render: (_, { globals }) => (
     <Matrix maxWidth={720}>

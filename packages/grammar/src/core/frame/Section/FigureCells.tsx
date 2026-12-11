@@ -27,9 +27,9 @@ export const figureItems = (items: readonly Figure[], isLoading: boolean): reado
     isLoading && items.length === 0 ? PLACEHOLDER_FIGURES : items
 
 /**
- * The strip a `Section kind="figures"` holds, drawn as a ribbon wherever it stands (the page, a pane, a drawer): two to five key figures as
- * touching cells, a `--border` hairline on its top and bottom edges, vertical hairlines between the cells, open ends, no radius and no
- * fill. It answers its own width, not the viewport's: one row from 40rem, 2 x 2 from 18rem, one column below.
+ * The strip a `Section kind="figures"` holds, drawn as tiles wherever it stands (the page, a pane, a drawer; owner 2026-12-11): two to five key
+ * figures, each its own tile on the soft neutral ground at the control radius, no border and no line between them, 12 apart. It answers its own
+ * width, not the viewport's: one row from 40rem, 2 x 2 from 18rem, one column below.
  * A real `<dl>`: the term, then the figure and its unit, then its meta as a second `<dd>` of the same term.
  * A figure's `tone` inks its value (a state in words, "Đang bật"); its `action` is a round 32 `IconButton` at the end of the value line (0.64.28).
  */
@@ -40,8 +40,8 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
             className="starci-core-description-list"
             data-contract="HIERARCHY-3 TRUTH-1"
             data-grammar-description-layout="stat-strip"
-            data-grammar-description-divided="true"
-            data-grammar-figures-placement="ribbon"
+            data-grammar-description-divided="false"
+            data-grammar-figures-placement="tiles"
             data-grammar-figure-count={items.length}
             {...(isLoading ? { "aria-busy": true, "data-loading": "true" } : {})}
         >

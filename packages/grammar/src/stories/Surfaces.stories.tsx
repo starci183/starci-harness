@@ -388,7 +388,7 @@ const stripFigures: readonly G.Figure[] = [
   { id: 'conversations', icon: BookGlyph, term: 'Conversations · 7 days', value: '1,596', unit: 'conversations', meta: 'Across 2 modules' },
 ];
 
-/** `Section kind="figures"`: two to four key figures as a ribbon, divided by hairlines; the section holds nothing else. */
+/** `Section kind="figures"`: two to four key figures as soft-grey tiles, no border and no line between them; the section holds nothing else. */
 export const SectionFiguresRibbon: Story = {
   name: 'Section kind figures',
   render: () => (
