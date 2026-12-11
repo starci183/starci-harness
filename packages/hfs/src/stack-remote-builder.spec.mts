@@ -182,6 +182,9 @@ test('with ci.imageBuilder buildkit-host every image job on the own runner build
     assert.equal(steps[hosted].if, `\${{ !(${OWN}) }}`, `${id}: the runner's builder only on the hosted image (a pull request run)`);
     assert.equal(steps[cleanup].if, `\${{ always() && ${OWN} }}`);
     assert.match(steps[builder].run, /BUILDKIT_HOST is not set/);
+    assert.doesNotMatch(`${steps[builder].run}
+${steps[cleanup].run}`, /\|\| true/, 'no swallowed failure (HFS_BYPASS_MARKER)');
+    assert.match(steps[cleanup].run, /^if docker buildx inspect starci-buildkit-host >\/dev\/null 2>&1; then docker buildx rm starci-buildkit-host; fi$/);
     assert.match(steps[builder].run, /docker buildx create --name starci-buildkit-host --driver remote --use "\$BUILDKIT_HOST"/);
   }
   const hostedOnly = parseWorkflow(rendered({ ...STACK, imageBuilder: 'buildkit-host' })['images']!) as Doc;
