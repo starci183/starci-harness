@@ -188,7 +188,7 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
  * drawer, a pane): plain rows on the surface, divided by hairlines, aligned with the section title, with no frame, fill, radius or
  * shadow. Typed `items`, an optional `layout`, an optional `filter` and a required `empty` state; its title owns the list heading and
  * accessible name.
- * `kind="figures"` is the one strip of key figures: a ribbon between two hairlines wherever it stands, never a card; a required `ariaLabel`
+ * `kind="figures"` is the one strip of key figures: separate soft-grey tiles with no border and no line between them, wherever it stands, never a bordered card; a required `ariaLabel`
  * keeps an already-headed strip headless, while `title` gives a strip its own visible heading. Those forms cannot be mixed.
  * A table is never a card either: a `Section` (its head, its `filter`) over a flat `DataTable` whose `footer` holds the pager.
  */

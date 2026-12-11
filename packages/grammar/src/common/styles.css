@@ -543,9 +543,9 @@
      *
      * THE LINES: one line per edge, never two full-width underline rows. Row 1 alone stands on the band's bottom border, its baseline, edge
      * to edge of the region. With row 2 (or a `toolbar`) row 1 stands on the tab row's own full-width edge, the toolbar's compact tabs draw no
-     * line, and the band's bottom border is the tier's ONE closing hairline. A band with no tabs and no toolbar keeps its bottom edge
-     * transparent at rest and shows it ONLY once content has scrolled under the sticky band (`data-grammar-page-header-scrolled`, written by
-     * the band's scroll edge), so the band never shows a hairline over nothing and nothing half-cut shows inside or above it.
+     * line, and the band's bottom border is the tier's ONE closing hairline. A band with no tabs and no toolbar closes on the same hairline,
+     * always drawn (owner 2026-12-11, "page header phải có divider"): the title, description and commands are parted from the content by
+     * one line that runs the region's full width, to its end edge.
      */
     /*
      * THE HEADER STACKS UNDER THE APP BAR (owner 2026-12-02): the band is its own stacking context (`isolation`), so nothing inside it (an action's
@@ -559,19 +559,9 @@
         min-width: 0;
         flex-direction: column;
         margin-block-end: var(--grammar-region-gap);
-        border-block-end: var(--starci-core-tabs-line-width) solid transparent;
+        border-block-end: var(--starci-core-tabs-line-width) solid var(--separator);
         background: var(--surface);
         color: var(--surface-foreground);
-    }
-
-    /* The band's bottom edge shows when it is the row-1 tab baseline or the toolbar tier's one closing hairline, and otherwise once content has scrolled under the band. */
-    .starci-core-page-header:is([data-grammar-page-header-tabs="true"], [data-grammar-page-header-toolbar="true"], [data-grammar-page-header-scrolled="true"]) {
-        border-block-end-color: var(--separator);
-    }
-
-    /* The scroll edge is a hidden probe: it draws nothing and takes no gap. */
-    .starci-core-page-header-edge {
-        display: none;
     }
 
     .starci-core-page-header-body {

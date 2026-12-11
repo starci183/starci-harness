@@ -95,7 +95,7 @@ the same inset, and the drawer header's inline padding is the pane inset, so the
 In a workspace page (`Page layout="workspace"`) the grid and its side panes ALWAYS span the full width: the aside is flush to the end edge. Only the CONTENT of a main pane that holds cards (a pink well with cards,
 `Pane content="cards"`, the default for a pane on the canvas) is capped at `--grammar-content-max` (80rem) and centred INSIDE that pane; the pane and its pink ground fill the whole track. A pane that holds an editor is `content="full"`: never capped, full-bleed (a surface pane is full by default).
 A pane that IS one chat is `content="chat"` and holds one `ChatFrame`: full-bleed, and the whole frame stands on the one white ground wherever it stands, with no `surface` ([message-bubble.md](message-bubble.md) "The chat frame").
-A list in the white aside is a flat `Section kind="list"` (BOUNDARY-7), a table the flat `DataTable` of `list-table.choose.role:table` and figures the ribbon, never a floating card; the Section head rules apply there.
+A list in the white aside is a flat `Section kind="list"` (BOUNDARY-7), a table the flat `DataTable` of `list-table.choose.role:table` and figures the figure tiles, never a floating card; the Section head rules apply there.
 
 ## Scroll law
 The sidebar and the page header band (breadcrumbs, title, tabs, sub-tabs) never scroll away: the band and the trail are sticky. Layout A (report): the page body scrolls as one block under the band. Layout B (workspace): the page

@@ -2232,41 +2232,65 @@
     }
 
     /*
-     * FIVE CELLS (the figures ribbon, responsive law). Answering the strip's own width: below 30rem (a phone) two
-     * columns, the odd last cell spanning its row (2 + 2 + 1); from 30rem to 52rem (a tablet) three columns, 3 + 2 (two balanced rows, the
-     * second row's two cells share it; 2 + 2 + 1 would make three rows and a lone cell); from 52rem (a desktop) one row. Cells divide by the
-     * edge lines above: a vertical line between the cells of a row, a horizontal one between rows, none doubled and none on the outer edge.
+     * THE FIGURE TILES (owner 2026-12-11, "C đi trò"): the one look of a strip of figures, wherever it stands (the page, a pane, a drawer). Each
+     * figure is its own tile on the soft neutral ground (`--grammar-soft-neutral-50`), at the control radius (12), with NO border, no shadow and no
+     * line between the tiles: the tiles stand 12 apart (`--grammar-row-gap`) and the strip itself draws nothing, so no hairline runs above, under or
+     * between them. Each tile keeps the card inset (16). The strip answers its own width: one row from 40rem, 2 x 2 from 18rem, one column below,
+     * a last odd tile growing across its row. Five tiles: one row from 52rem, 3 + 2 from 30rem, 2 + 2 + 1 below.
      */
-    .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"][data-grammar-figures-placement] .starci-core-description-pair { flex-basis: 50%; }
-
-    @container starci-core-description-strip (min-width: 30rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"][data-grammar-figures-placement] .starci-core-description-pair {
-            flex-basis: calc(100% / 3);
-        }
-    }
-
-    @container starci-core-description-strip (min-width: 52rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"][data-grammar-figures-placement] .starci-core-description-pair {
-            flex-basis: 0;
-        }
-    }
-
-    /*
-     * THE RIBBON: the one look of a strip of figures, wherever it stands (the page, a pane, a drawer). A `--border` hairline on the top and
-     * bottom edges only, open ends (no line on the start or end edge), no radius, no fill, no shadow. The cells divide by the same `--border`
-     * line: the strip clips the cells' edge lines to its padding box, so each vertical divider runs the full cell height and meets both
-     * hairlines, and a wrapped row (2 + 2 + 1, 3 + 2) is divided from the next by the same horizontal line.
-     */
-    .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="ribbon"] {
-        border-block: 1px solid var(--border);
-        border-inline: 0;
+    .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"] {
+        gap: var(--grammar-row-gap);
+        overflow: visible;
+        border: 0;
         border-radius: 0;
         background: transparent;
         box-shadow: none;
     }
 
-    .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="ribbon"] .starci-core-description-pair {
-        --starci-core-strip-line-color: var(--border);
+    .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"] .starci-core-description-pair {
+        border: 0;
+        border-radius: var(--grammar-radius-md);
+        padding: var(--grammar-inset-card);
+        background: var(--grammar-soft-neutral-50);
+        box-shadow: none;
+        /* A tile never passes the strip's edge: a value wider than the tile (a long word) ends in an ellipsis inside it. */
+        min-width: min(calc(var(--starci-core-figure-size) * var(--starci-core-figure-digit) * var(--starci-core-figure-chars) + 2 * var(--grammar-inset-card)), 100%);
+        overflow: hidden;
+    }
+
+    .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"] .starci-core-description-figure-value {
+        display: block;
+        max-inline-size: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    @container starci-core-description-strip (min-width: 18rem) {
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"] .starci-core-description-pair {
+            flex-basis: calc(50% - var(--grammar-row-gap) / 2);
+        }
+    }
+
+    @container starci-core-description-strip (min-width: 40rem) {
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"] .starci-core-description-pair {
+            flex-basis: 0;
+        }
+    }
+
+    .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"][data-grammar-figures-placement="tiles"] .starci-core-description-pair {
+        flex-basis: calc(50% - var(--grammar-row-gap) / 2);
+    }
+
+    @container starci-core-description-strip (min-width: 30rem) {
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"][data-grammar-figures-placement="tiles"] .starci-core-description-pair {
+            flex-basis: calc((100% - 2 * var(--grammar-row-gap)) / 3);
+        }
+    }
+
+    @container starci-core-description-strip (min-width: 52rem) {
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"][data-grammar-figures-placement="tiles"] .starci-core-description-pair {
+            flex-basis: 0;
+        }
     }
 
     /* ---------- ListBox ---------- */
