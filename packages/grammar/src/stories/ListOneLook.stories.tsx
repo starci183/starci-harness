@@ -51,7 +51,7 @@ const Page = () => (
   </G.Page>
 );
 
-/** A titled list, a key-value list under the figure tiles and a Board: flat rows, hairlines, rows on the title's edge; Board items stay cards. */
+/** A titled list, a key-value list under the flat figures and a Board: flat rows, hairlines, rows on the title's edge; Board items stay cards. */
 export const ListAndBoard: Story = {
   render: () => <Page />,
 };

@@ -62,12 +62,11 @@ export const TrendAndSparkline: Story = {
 };
 
 /**
- * THE TILE IS THE PALETTE'S SECONDARY SURFACE, THE VALUE IS THE FOREGROUND (0.64.70). Each tile stands on `--surface-secondary` (never a soft chip ramp,
- * which drew a warm beige); the label is `--muted` and every value `--foreground`. A toned figure keeps its digits in the foreground and draws one small
- * dot in the tone's colour before its label.
+ * THE FLAT FIGURES (0.64.71, owner 2026-12-11 "A đi"). No tile, no ground, no border, no shadow and no line: a muted label over a foreground value,
+ * the figures parted by whitespace only. A toned figure keeps its digits in the foreground and draws one small dot in the tone's colour before its label.
  */
 export const ToneDotNeverInk: Story = {
-  name: 'Tone is a dot, never the digits (0.64.70)',
+  name: 'Flat: tone is a dot, never the digits (0.64.71)',
   render: () => (
     <Matrix maxWidth={960}>
       <State label="Live, waiting, behind (warning), silent (danger)" direction="column">
@@ -82,6 +81,35 @@ export const ToneDotNeverInk: Story = {
           ]}
         />
       </State>
+    </Matrix>
+  ),
+};
+
+const deltaFigures: readonly G.Figure[] = [
+  { id: 'revenue', term: 'Revenue', value: '₫48.2M', delta: { text: '+12%', tone: 'success' } },
+  { id: 'orders', term: 'New orders', value: 312, delta: { text: '−4%', tone: 'danger' } },
+  { id: 'returning', term: 'Returning customers', value: 41, unit: '%', delta: { text: '0%', tone: 'neutral' } },
+  { id: 'refunds', term: 'Refunds', value: 3 },
+];
+
+/** `Figure.delta` (0.64.71): the signed change in a soft chip right after the value (the Badge, the soft success, danger or neutral pair); the digits stay the foreground. */
+export const DeltaChip: Story = {
+  name: 'Flat with delta chips (0.64.71)',
+  render: () => (
+    <Matrix maxWidth={960}>
+      <State label="Up (success), down (danger), no change (neutral), no delta" direction="column"><G.Section kind="figures" title="This month" items={deltaFigures} /></State>
+      <State label="Loading: the chips are not drawn, the figures keep their place" direction="column"><G.Section kind="figures" title="This month" items={deltaFigures} isLoading /></State>
+    </Matrix>
+  ),
+};
+
+/** On a phone (375): 2 x 2 with a row gap, no cards; three figures keep two columns and the last odd one keeps its column. */
+export const DeltaChipPhone: Story = {
+  name: 'Flat on a phone, 2 x 2 (0.64.71)',
+  render: () => (
+    <Matrix maxWidth={343}>
+      <State label="Four figures, 2 x 2" direction="column"><G.Section kind="figures" ariaLabel="This month" items={deltaFigures} /></State>
+      <State label="Three figures, the last keeps its column" direction="column"><G.Section kind="figures" ariaLabel="This month" items={deltaFigures.slice(0, 3)} /></State>
     </Matrix>
   ),
 };

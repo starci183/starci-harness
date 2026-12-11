@@ -530,14 +530,15 @@ A region (`kind="region"`, the default) holds children under an optional `filter
 region's are one flat wrapping row: the filter tabs, the search and its selects share a line on one bottom edge; below the narrow
 step the tabs and the search take a line each and the compact selects share the next at their content width. A region the page title already names supplies `ariaLabel` in place of `title`, as a headless list or strip does.
 
-`kind="figures"` is the one look of key figures, the figure tiles, wherever it stands (the page, a pane, a drawer; owner 2026-12-11):
-each figure its own tile on the secondary surface (`--surface-secondary`, SURFACE-3 of [ui/presentation](../ui/presentation.md); never a
-`--grammar-soft-*` ramp, "Soft ramps are for marks") at the surface radius (12), with no border, no shadow and no line between the tiles,
-12 apart (`--grammar-row-gap`); the strip itself draws no hairline. The label is `--muted` and the value always `--foreground`: a figure's
-`tone` never tints the value, it draws one small dot in the tone's colour before the label. A cell's inset and
-type are [ui/presentation](../ui/presentation.md) `space.choose.component` and FONT-5, and a cell may be a native destination.
-The strip answers its own width (container query, no script): one row from 40rem, 2 x 2 from 18rem, one column below, a last odd
-cell spanning its row; five cells take one row from 52rem, 3 + 2 from 30rem and 2 + 2 + 1 below. The strip stands in its own
+`kind="figures"` is the one look of key figures, FLAT, wherever it stands (the page, a pane, a drawer; owner 2026-12-11, "A đi",
+`DNA-COMMON-FIGURES-FLAT`): no tile, no ground, no border, no shadow and no line between the figures or around the strip; whitespace parts
+them (a column gap of 32, a row gap of 16). Each figure is a small `--muted` label over a large `--foreground` value in tabular numerals:
+a figure's `tone` never tints the value, it draws one small dot in the tone's colour before the label. A figure's `delta` (signed words
+and a stated tone: `success`, `danger` or `neutral`) is a soft chip right after the value, the Grammar `Badge`: chips are the only place
+a soft ramp paints ([ui/presentation](../ui/presentation.md) "Soft ramps are for marks"). A figure's type is
+[ui/presentation](../ui/presentation.md) FONT-5, and a figure may be a native destination.
+The strip answers its own width (container query, no script): one row from 40rem, 2 x 2 from 18rem (a phone), one column below; a last
+odd figure keeps its column; five figures take one row from 52rem, 3 + 2 from 30rem and 2 + 2 + 1 below. The strip stands in its own
 `Section`, above the section it summarises. Loading uses the same known cells or the shared default three-cell shape; error
 replaces the strip. A strip that owns its visible heading supplies `title`. An already-headed strip supplies required
 `ariaLabel` and adds no heading; the compiler rejects mixing the forms or supplying head controls to a headless strip.

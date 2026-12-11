@@ -401,7 +401,7 @@ Soft faces are translucent, so contrast is measured on the composed pixels, neve
 **Soft ramps are for marks.** The `--grammar-soft-<hue>-<step>` ramps (the tone-soft pairs) paint chips, badges, tone dots and tone marks
 only, never a ground: a surface, card, tile, figure, pane, panel or any large area takes the app palette's semantic surface tokens
 (SURFACE-1 to SURFACE-3: `--surface`, `--surface-secondary`, `--default`) with their foreground pair, the label `--muted`, a figure's value
-`--foreground`. A tone never tints a figure's digits; a figure that signals carries a small tone dot or chip beside its label. Why: the
+`--foreground`. A tone never tints a figure's digits; a figure that signals carries a small tone dot before its label, and its change a soft delta chip after its value; the figures themselves stand on no ground (flat, `DNA-COMMON-FIGURES-FLAT`). Why: the
 soft ramps carry a hue (the neutral one is warm), while an app's palette neutrals may carry none, so a soft ground tints a whole region
 off the palette. Enforced by `starci-grammar/soft-ground` (`@starci/grammar scripts/lint/stylelint-plugin.mts`) on the Grammar's own sheets.
 
@@ -451,7 +451,7 @@ roles, derived from it (owner: `@starci/grammar src/common/ramps.css` "CORNERS")
 | --- | --- | --- | --- | --- |
 | RADIUS-1 | round | `--grammar-radius-round` | 50% | Avatar, IconTile, IconButton (the row "..." ghost button included), the number tiles, status dots |
 | RADIUS-2 | pill | `--grammar-radius-pill` | 999px | an action: every Button variant and size, the Switch track and thumb, a suggestion pill, the Button skeleton |
-| RADIUS-3 | surface | `--grammar-radius-surface` | 1.5 x radius = 12 | every value input or choice (Input, SearchField, Select trigger, ComboBox, the date fields and pickers, Textarea, CopyField, NumberField, every filter dropdown trigger) and every surface (Card of every kind, the stat card, a Board column, Popover, Menu and dropdown panels, Alert and Banner, Toast, a code block, Image and media, Dropzone) |
+| RADIUS-3 | surface | `--grammar-radius-surface` | 1.5 x radius = 12 | every value input or choice (Input, SearchField, Select trigger, ComboBox, the date fields and pickers, Textarea, CopyField, NumberField, every filter dropdown trigger) and every surface (Card of every kind, a Board column, Popover, Menu and dropdown panels, Alert and Banner, Toast, a code block, Image and media, Dropzone) |
 | RADIUS-4 | item | `--grammar-radius-item` | 1 x radius = 8 | a row inside a surface: a sidebar nav item, a menu, list box or select option, a row's hover or selected fill, a skeleton line |
 | RADIUS-5 | overlay | `--grammar-radius-overlay` | 2 x radius = 16 | the Dialog, the Drawer and the phone bottom sheet (its inner corners), the command palette |
 | RADIUS-6 | chip | `--grammar-radius-chip` | 6px, fixed | Chip and Badge, Kbd, inline code, Checkbox |

@@ -630,11 +630,13 @@ complete step with a check; `SurfaceCard emphasis="accent"` rings the one card i
 A `Figure` may carry `trend` (`"up" | "down" | "flat"`, with `trendSense` `"higher-is-better"` by default, and `trendLabel` for the words):
 its meta line starts with a decorative triangle in the success or danger colour (a dash for `flat`) and says the direction in
 hidden words. `trendChart` takes a drawn `Sparkline` of `@starci/grammar/core/ext/recharts` under the value and meta (core never imports an ext).
+A `Figure` may carry `delta` (`FigureDelta`, `{ text, tone }`, 0.64.71): its change against the last period in signed words ("+12%", "−4%")
+drawn as a soft `Badge` chip right after the value; `tone` is `success`, `danger` or `neutral`, stated, never read from the sign.
 
 A pressable `ListRow` (`onPress` or `href`), in `Section kind="list"`, ends in a muted chevron
 (`chevron-end` glyph, mirrored in RTL); a row with its own `action`, `menu` or `control`, or none of these, draws none.
 
-`Section kind="figures"` is the one strip of key figures, the ribbon, wherever it stands. Supply `title` when it owns a heading or `ariaLabel` when an existing parent owns
+`Section kind="figures"` is the one strip of key figures, flat (no tile, no ground, no border, no line; whitespace parts the figures), wherever it stands. Supply `title` when it owns a heading or `ariaLabel` when an existing parent owns
 that heading. The headless form has no head controls. Media tiles use `TilePoster` (image or localized absence),
 plain `facts`, one or up to three badges and typed overflow commands; a whole-card action excludes inner controls.
 `IconButton.isPending` has the same native busy and duplicate-activation semantics as Button.
@@ -769,7 +771,7 @@ as siblings of one role and height (figure cells, short equal cards), never a ca
 dividers, used when the page has a persistent selection or navigation column; its side panes run at full height on the same
 ground, never cards, and the main pane may hold cards that follow the report law. One page, one frame type. `Page layout="report" | "workspace"` declares it (a mismatch with `chrome` throws). **The responsive law:** Grammar owns
 the breakpoints (desktop from 1280, tablet 768 to 1279, phone below 768); the page inset is 32 / 24 / 12 and the card gap 24 / 12 (the owner asked for 16 on a phone; the spacing scale has no 16 yet) and the
-content at most 1280 wide, type stays 14 / 12. A report keeps its figures ribbon in one row on a desktop, 3 columns on a tablet (five cells are 3 + 2) and 2 columns on a phone (an odd last cell spans its row: 2 + 2 + 1), and stacks equal cards below 1280; a
+content at most 1280 wide, type stays 14 / 12. A report keeps its flat figures in one row on a desktop, 3 columns on a tablet (five cells are 3 + 2) and 2 columns on a phone (an odd last figure keeps its column: 2 + 2 + 1), and stacks equal cards below 1280; a
 workspace shows the aside as a Drawer on a tablet and one pane at a time on a phone. A graph an app draws itself (inside a Fragment region, with any library) is the app's to adapt to a phone.
 
 **No scrollbars (OVERFLOW-6).** Grammar never shows scrollbars. Every scroll area Grammar draws (pane and `PaneSection scroll`, Drawer and Dialog bodies,
@@ -945,7 +947,7 @@ person uses Avatar. The default `layout="row"` keeps the overlapping member row 
   |---|---|---|---|
   | round | `--grammar-radius-round` | 50% | Avatar, IconTile, IconButton (the row "..." included), the number tiles, status dots |
   | pill | `--grammar-radius-pill` | 999px | every Button variant and size, the Switch track and thumb, suggestion pills, the Button skeleton |
-  | surface | `--grammar-radius-surface` | 1.5 x = 12 | every value input or choice (Input, SearchField, Select and every filter trigger, ComboBox, the date fields and pickers, Textarea, CopyField, NumberField) and every surface (Card of every kind, the stat card, Board columns, Popover, Menu and dropdown panels, Alert, Toast, a code block, Image and media, Dropzone) |
+  | surface | `--grammar-radius-surface` | 1.5 x = 12 | every value input or choice (Input, SearchField, Select and every filter trigger, ComboBox, the date fields and pickers, Textarea, CopyField, NumberField) and every surface (Card of every kind, Board columns, Popover, Menu and dropdown panels, Alert, Toast, a code block, Image and media, Dropzone) |
   | item | `--grammar-radius-item` | 1 x = 8 | a row inside a surface: sidebar nav items, menu, list box and select options, a row's hover or selected fill, skeleton lines |
   | overlay | `--grammar-radius-overlay` | 2 x = 16 | Dialog, Drawer and the phone bottom sheet (its inner corners), the command palette |
   | chip | `--grammar-radius-chip` | 6px, fixed | Chip and Badge, Kbd, inline code, Checkbox |

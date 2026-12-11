@@ -129,7 +129,7 @@
          *   round    a circle: Avatar, IconTile, IconButton (the row "..." included), the number tiles, the status dots.
          *   pill     an action: every Button variant and size, the Switch track and thumb, a suggestion pill, the Button skeleton.
          *   surface  a value input or choice (Input, SearchField, Select and every filter trigger, ComboBox, the date fields and pickers, Textarea,
-         *            CopyField, NumberField) and every surface (Card of every kind, a stat card, a Board column, Popover, Menu and dropdown
+         *            CopyField, NumberField) and every surface (Card of every kind, a Board column, Popover, Menu and dropdown
          *            panels, Alert and Banner, Toast, a code block, Image and media, Dropzone).
          *   item     a row INSIDE a surface: a sidebar nav item, a menu, list box or select option, a row's hover or selected fill, a skeleton line.
          *   overlay  the Dialog, the Drawer and the phone bottom sheet (its inner corners), the command palette.

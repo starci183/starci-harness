@@ -4,6 +4,7 @@ import { Link as HeroLink } from "@heroui/react"
 import type { CSSProperties } from "react"
 import type { Figure } from "../../surfaceCardData.js"
 import { Icon } from "../../leaf/Icon/index.js"
+import { Badge } from "../../leaf/Badge/index.js"
 import { HeroArrowDown, HeroArrowUp, HeroMinus } from "../../leaf/Icon/heroicons.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
@@ -27,9 +28,10 @@ export const figureItems = (items: readonly Figure[], isLoading: boolean): reado
     isLoading && items.length === 0 ? PLACEHOLDER_FIGURES : items
 
 /**
- * The strip a `Section kind="figures"` holds, drawn as tiles wherever it stands (the page, a pane, a drawer; owner 2026-12-11): two to five key
- * figures, each its own tile on the soft neutral ground at the control radius, no border and no line between them, 12 apart. It answers its own
- * width, not the viewport's: one row from 40rem, 2 x 2 from 18rem, one column below.
+ * The strip a `Section kind="figures"` holds, FLAT wherever it stands (the page, a pane, a drawer; owner 2026-12-11, "A đi"): two to five key
+ * figures, each a muted label over a large foreground value, with no tile, no ground, no border, no shadow and no line: the figures are parted
+ * by whitespace only. It answers its own width, not the viewport's: one row from 40rem, 2 x 2 from 18rem (a last odd figure keeps its column),
+ * one column below. A figure's `delta` is a soft chip right after the value (0.64.71).
  * A real `<dl>`: the term, then the figure and its unit, then its meta as a second `<dd>` of the same term.
  * A figure's `tone` draws a small tone dot before its label and never tints the value (0.64.70); its `action` is a round 32 `IconButton` at the end of the value line (0.64.28).
  */
@@ -40,8 +42,6 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
             className="starci-core-description-list"
             data-contract="HIERARCHY-3 TRUTH-1"
             data-grammar-description-layout="stat-strip"
-            data-grammar-description-divided="false"
-            data-grammar-figures-placement="tiles"
             data-grammar-figure-count={items.length}
             {...(isLoading ? { "aria-busy": true, "data-loading": "true" } : {})}
         >
@@ -61,6 +61,11 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
                     >
                         <span className="starci-core-description-figure-value">{isLoading ? pending(item.value) : item.value}</span>
                         {item.unit === undefined ? null : <span className="starci-core-description-unit">{item.unit}</span>}
+                        {item.delta === undefined || isLoading ? null : (
+                            <span className="starci-core-description-figure-delta" data-grammar-figure-delta={item.delta.tone}>
+                                <Badge tone={item.delta.tone}>{item.delta.text}</Badge>
+                            </span>
+                        )}
                         {!follows || item.href === undefined ? null : (
                             <HeroLink
                                 aria-label={`${item.term}: ${String(item.value)}${item.unit === undefined ? "" : ` ${String(item.unit)}`}`}

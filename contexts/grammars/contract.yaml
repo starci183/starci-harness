@@ -654,7 +654,7 @@ roles:
     sizes: none
     states: [ready, loading (isLoading), error (the error slot), empty (kind list: required)]
     grammarMayChange: [heading weight]
-    dna: [DNA-COMMON-HEADING-TITLE-SCALE, DNA-COMMON-FIGURE-LINK-CUE]
+    dna: [DNA-COMMON-HEADING-TITLE-SCALE, DNA-COMMON-FIGURE-LINK-CUE, DNA-COMMON-FIGURES-FLAT]
     lint: [starci-fe/no-heading-above-card]
 
   - id: diagram
@@ -1488,6 +1488,11 @@ mustKeep:
       role: section
       law: "A figure that is a link draws no chevron or arrow: the whole cell is the one press target, shown by the pointer cursor and the row hover surface."
       measure: { kind: count, scope: '.starci-core-description-pair[data-grammar-figure-destination="true"]:has(.starci-core-figure-link)', select: '[data-grammar-figure-cue="true"]', op: "=", value: 0 }
+      owner: ui/components/list-table.md
+    - id: DNA-COMMON-FIGURES-FLAT
+      role: section
+      law: "Key figures are flat (owner 2026-12-11, \"A đi\"): a figure of a Section kind=figures stands on no ground, no border and no shadow, and no line runs between figures; whitespace parts them. Only a delta chip paints a soft ramp."
+      measure: { kind: style, select: '.starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair:not([data-grammar-figure-destination="true"])', checks: [{ metric: background-color, op: "=", value: "rgba(0, 0, 0, 0)" }, { metric: border-top-width, op: "=", value: 0px }, { metric: border-left-width, op: "=", value: 0px }, { metric: box-shadow, op: "=", value: "none" }] }
       owner: ui/components/list-table.md
     - id: DNA-COMMON-LINK-HEAD-HIT-44
       role: link

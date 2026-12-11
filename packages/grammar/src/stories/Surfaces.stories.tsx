@@ -388,7 +388,7 @@ const stripFigures: readonly G.Figure[] = [
   { id: 'conversations', icon: BookGlyph, term: 'Conversations · 7 days', value: '1,596', unit: 'conversations', meta: 'Across 2 modules' },
 ];
 
-/** `Section kind="figures"`: two to four key figures as soft-grey tiles, no border and no line between them; the section holds nothing else. */
+/** `Section kind="figures"`: two to four key figures, flat: no tile, no ground, no border and no line, parted by whitespace; the section holds nothing else. */
 export const SectionFiguresRibbon: Story = {
   name: 'Section kind figures',
   render: () => (
@@ -396,7 +396,7 @@ export const SectionFiguresRibbon: Story = {
       <State label="Four figures with a title" direction="column">
         <G.Section kind="figures" title="Usage" items={stripFigures} />
       </State>
-      <State label="Three figures, headless (an odd last cell spans its row when narrow)" direction="column">
+      <State label="Three figures, headless (an odd last figure keeps its column when narrow)" direction="column">
         <G.Section kind="figures" ariaLabel="Usage" items={stripFigures.slice(0, 3)} />
       </State>
       {([

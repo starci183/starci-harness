@@ -956,7 +956,7 @@
     /*
      * The header rhythm sets where the body starts (owner 2026-12-02). A band with no tabs and no toolbar closes on its hairline (0.64.68), so the body
      * starts one tab line step (16) under that line, as under a band with tabs (0.64.70: it started 8 under it, and a first block with no heading of
-     * its own, the figure tiles, hugged the line); a band with a toolbar tier holds 8 under the toolbar, then its closing hairline, and the list starts
+     * its own, the figures, hugged the line); a band with a toolbar tier holds 8 under the toolbar, then its closing hairline, and the list starts
      * 8 under that line. Neither leaves a dead band of page body above the content.
      */
     .starci-core-page[data-grammar-page-chrome="standard"] > .starci-core-page-header[data-grammar-page-header-tabs="false"][data-grammar-page-header-toolbar="false"] + .starci-core-page-body {
