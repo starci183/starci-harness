@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.46 - 2026-12-11
+
+- Fixed (h-merge-staged-check, from the NIVO dev-green-2 incident): the staged guard of `starci app check --staged` (the pre-commit hook) judges a MERGE commit (MERGE_HEAD set) against the merged-in parent instead of against HEAD. A file whose staged content equals the parent's is not judged, and in a file that differs from it a plaintext secret (HFS_PLAINTEXT_SECRET) or bypass marker (HFS_BYPASS_MARKER) the parent's own version already carries (same code and text, any line) is not the merge's finding: it is on the merged-in branch, where that branch's gates own it. Before, a lane merging `dev` was refused for findings it did not write and re-applied its diff on a fresh dev. A conflict resolution that adds a secret or a marker, a second marker in a file the parent already marks, and a normal commit are judged as before. The new-logic-file-without-spec guard reads the files the merge adds to the parent too.
+- App follow-up: none; the pre-commit hook calls `starci app check --staged` from the installed package.
+
 ## 6.17.45 - 2026-12-11
 
 - Changed (train 2026-12-11 b): the canon pins name `@starci/stylelint-canon` 2.9.14, which adds `starci/radius-role` (an app tunes its corners only through `--radius`; a px, rem, em or % `border-radius`, another radius custom property and a corner token `@starci/grammar` 0.64.69 deleted are refused).
