@@ -2148,7 +2148,7 @@
     }
 
     @container starci-core-description-strip (min-width: 40rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) { grid-template-columns: repeat(var(--starci-core-figure-count, 4), minmax(0, 1fr)); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) { grid-template-columns: repeat(var(--starci-core-figure-count), minmax(0, 1fr)); }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair { padding-inline: var(--starci-core-figure-pad-inline); }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:first-child { padding-inline-start: 0; }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:last-child { padding-inline-end: 0; }
@@ -2156,7 +2156,7 @@
     }
 
     @container starci-core-description-strip (min-width: 52rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] { grid-template-columns: repeat(var(--starci-core-figure-count, 4), minmax(0, 1fr)); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] { grid-template-columns: repeat(var(--starci-core-figure-count), minmax(0, 1fr)); }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair { padding-inline: var(--starci-core-figure-pad-inline); }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:first-child { padding-inline-start: 0; }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:last-child { padding-inline-end: 0; }

@@ -118,7 +118,7 @@ if (!/--grammar-page-inset:\s*0.75rem;/.test(all)) problems.push("styles.css: th
 if (!/@media \(min-width: 48rem\) \{\s*\.grammar-common-root \{\s*--grammar-page-inset: 1\.5rem;/.test(all)) problems.push("styles.css: the tablet page inset must be 1.5rem (24) from 48rem")
 if (!/@media \(min-width: 80rem\) \{\s*\.grammar-common-root \{\s*--grammar-page-inset: 2rem;/.test(all)) problems.push("styles.css: the desktop page inset must be 2rem (32) from 80rem")
 /* THE FLAT FIGURES (five): 2 columns on a phone, 3 from 30rem, one row from 52rem of the strip's own width; the label clamps to two lines. */
-for (const needle of ['[data-grammar-figure-count="5"] .starci-core-description-pair', "flex-basis: calc(50% - var(--starci-core-figure-column-gap) / 2)", "@container starci-core-description-strip (min-width: 30rem)", "flex-basis: calc((100% - 2 * var(--starci-core-figure-column-gap)) / 3)", "@container starci-core-description-strip (min-width: 52rem)", "-webkit-line-clamp: 2"]) {
+for (const needle of ['[data-grammar-figure-count="5"] .starci-core-description-pair', "grid-template-columns: repeat(2, minmax(0, 1fr))", "@container starci-core-description-strip (min-width: 30rem)", "grid-template-columns: repeat(3, minmax(0, 1fr))", "@container starci-core-description-strip (min-width: 52rem)", "grid-template-rows: subgrid", "-webkit-line-clamp: 2"]) {
     if (!all.includes(needle)) problems.push(`components-navigation.css: the five flat figures lost \`${needle}\``)
 }
 for (const pin of PINS) {
