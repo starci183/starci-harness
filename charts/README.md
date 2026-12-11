@@ -8,9 +8,9 @@ product), which depend on these by OCI ([contexts/project/edition.md](../context
 |---|---|---|
 | `postgresql` | PostgreSQL 17, one StatefulSet | `ghcr.io/starci183/postgresql` (wrap: pgvector, pgmq) |
 | `redis` | Redis 7.4, append-only file on, no eviction | `docker.io/library/redis` as is |
-| `minio` | MinIO object storage, default buckets by a provisioning job | `ghcr.io/starci183/minio`, `ghcr.io/starci183/mc` (source) |
+| `minio` | MinIO object storage; an optional provisioning job makes buckets, prefix-scoped anonymous access and policies, and uploads static files from an app image path | `ghcr.io/starci183/minio`, `ghcr.io/starci183/mc` (source) |
 | `qdrant` | Qdrant vector database | `docker.io/qdrant/qdrant` (`-unprivileged`) as is |
-| `service` | one coding service of an app (api, web, mcp, admin, ...): Deployment, Service, Ingress or Traefik IngressRoute, HPA or KEDA, PDB, NetworkPolicy, ServiceMonitor, ExternalSecret, a pre-install/pre-upgrade migrate Job | the app's own, set per release |
+| `service` | one coding service of an app (api, web, mcp, admin, ...): Deployment, Service, Ingress or Traefik IngressRoute, HPA or KEDA, PDB, NetworkPolicy, ServiceMonitor, ExternalSecret, a migrate Job (hook phases configurable) | the app's own, set per release |
 | `job` | a Job or CronJob (seed, backup, nightly runs), optionally a Helm hook | the app's own, set per release |
 | `keycloak` | Keycloak on an external PostgreSQL | `quay.io/keycloak/keycloak` as is |
 | `oauth2-proxy` | OAuth2 Proxy, cookie sessions | `quay.io/oauth2-proxy/oauth2-proxy` as is |
@@ -70,5 +70,32 @@ An umbrella takes them as dependencies:
 ```yaml
 dependencies:
   - {name: postgresql, version: 0.1.0, repository: oci://ghcr.io/starci183/charts}
-  - {name: service, alias: api, version: 0.1.0, repository: oci://ghcr.io/starci183/charts}
+  - {name: service, alias: api, version: 0.2.0, repository: oci://ghcr.io/starci183/charts}
 ```
+
+## Passing the app version down from an umbrella
+
+A subchart cannot read its parent's `.Chart.AppVersion` (inside the subchart, `.Chart` is the subchart). The supported way is one
+global: `service`, `job` and the statics images of `minio` take `global.image.tag` when their own `image.tag` is empty, and `image.tag`
+is itself a template, so `tag: "v{{ .Values.global.image.tag }}"` works too. The order is `image.digest`, then `image.tag`, then
+`global.image.tag`; with none of them the render fails (a shared chart never guesses a version from its own `appVersion`). The umbrella
+sets it once, from its own appVersion at release time (`--set global.image.tag=$APP_VERSION`), or in its values:
+
+```yaml
+global:
+  image:
+    tag: 1.4.2
+api: {image: {repository: nivo/api}}
+web: {image: {repository: nivo/web}}
+```
+
+`global.image.tag` never reaches an upstream image the chart wraps (`minio`, `mc`, PostgreSQL): those keep their own pinned tags.
+
+## What 0.2.0 changed
+
+| chart | change |
+|---|---|
+| `service`, `job` | `image.tag` is evaluated as a template and falls back to `global.image.tag` (labels, migration image and CronJob included) |
+| `service` | `ingress.ingressClassName` and `ingress.tlsSecretName` are templates; the migration hook phases are `migrate.hookEvents` (`pre-install`, `post-install`, `pre-upgrade`, `post-upgrade`) with `migrate.hookWeight`; `networkPolicy.extraEgress` is pinned by tests as additive to the DNS rule |
+| `job` | `networkPolicy.extraEgress` is pinned by tests as additive to the DNS rule |
+| `minio` | `provisioning.buckets[].anonymous` (prefix-scoped anonymous access) and `provisioning.statics` (copy static files out of an image path and `mc mirror` them into a bucket prefix) |

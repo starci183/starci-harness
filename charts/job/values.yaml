@@ -6,11 +6,16 @@
 
 ## @param global.imageRegistry Global Docker image registry
 ## @param global.imagePullSecrets Global Docker registry secret names as an array
+## @param global.image.tag Tag every release of this chart uses when its own `image.tag` is empty. An umbrella sets it once for all its releases (and a subchart cannot read the parent's `.Chart.AppVersion`, so this is the supported way to pass it down)
 ## @param global.defaultStorageClass Global default StorageClass for Persistent Volume(s)
 ##
 global:
   imageRegistry: ""
   imagePullSecrets: []
+  ## e.g. an umbrella chart: global.image.tag: "1.4.2", or the release flag --set global.image.tag=$(appVersion)
+  ##
+  image:
+    tag: ""
   defaultStorageClass: ""
   compatibility:
     openshift:
@@ -56,10 +61,10 @@ extraDeploy: []
 ##
 mode: job
 
-## The job image. There is NO default: every release sets image.repository and image.tag (or image.digest).
+## The job image. There is NO default: every release sets image.repository and image.tag, global.image.tag or image.digest.
 ## @param image.registry Image registry (e.g. registry.starci.org)
 ## @param image.repository Image repository (e.g. nivo/api). Required
-## @param image.tag Image tag. Required unless image.digest is set
+## @param image.tag Image tag, evaluated as a template; empty falls back to `global.image.tag`. One of image.tag, global.image.tag or image.digest is required
 ## @param image.digest Image digest in the way sha256:aa.... Overrides the tag
 ## @param image.pullPolicy Image pull policy
 ## @param image.pullSecrets Image pull secret names (e.g. registry-starci-org)

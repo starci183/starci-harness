@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 apiVersion: v2
 name: job
-version: 0.1.0
+version: 0.2.0
 appVersion: "1.0.0"
 description: >-
   One generic chart for the batch work of a StarCi app: seeds, backups and nightly runs. Renders a

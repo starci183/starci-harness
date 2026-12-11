@@ -16,6 +16,16 @@
                     "default": [],
                     "items": {}
                 },
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "tag": {
+                            "type": "string",
+                            "description": "Tag a `provisioning.statics` image uses when its own `image.tag` is empty (the app version an umbrella chart hands to every image of the app). Never applied to the MinIO(R) or mc images",
+                            "default": ""
+                        }
+                    }
+                },
                 "defaultStorageClass": {
                     "type": "string",
                     "description": "Global default StorageClass for Persistent Volume(s)",
@@ -1159,7 +1169,13 @@
                 },
                 "buckets": {
                     "type": "array",
-                    "description": "MinIO&reg; buckets, region, versioning, object lock, anonymous policy, lifecycle, quota and tags provisioning",
+                    "description": "MinIO(R) buckets, region, versioning, object lock, anonymous policy (whole bucket or per prefix), lifecycle, quota and tags provisioning",
+                    "default": [],
+                    "items": {}
+                },
+                "statics": {
+                    "type": "array",
+                    "description": "Static files to upload from an image path (init container copies `path` out of the image, then `mc mirror --overwrite` uploads it to `bucket/prefix`). Runs after the buckets exist, on every install and upgrade",
                     "default": [],
                     "items": {}
                 },

@@ -1,0 +1,109 @@
+suite: image tag from the parent
+templates:
+  - deployment.yaml
+  - migrate-job.yaml
+release:
+  name: api
+  namespace: nivo
+set:
+  image.registry: registry.starci.org
+  image.repository: nivo/api
+tests:
+  - it: renders image.tag as a template, so a parent can hand its own value down
+    set:
+      global.appVersion: 4.5.6
+      image.tag: "v{{ .Values.global.appVersion }}"
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api:v4.5.6
+      - equal:
+          path: metadata.labels["app.kubernetes.io/version"]
+          value: v4.5.6
+
+  - it: falls back to global.image.tag when image.tag is empty
+    set:
+      global.image.tag: 7.8.9
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api:7.8.9
+      - equal:
+          path: metadata.labels["app.kubernetes.io/version"]
+          value: 7.8.9
+
+  - it: image.tag wins over global.image.tag
+    set:
+      global.image.tag: 7.8.9
+      image.tag: 1.0.0
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api:1.0.0
+
+  - it: global.imageRegistry still overrides the registry with the global tag
+    set:
+      global.imageRegistry: mirror.example.com
+      global.image.tag: 7.8.9
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: mirror.example.com/nivo/api:7.8.9
+
+  - it: the digest still wins over every tag
+    set:
+      global.image.tag: 7.8.9
+      image.digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+
+  - it: fails when no tag, global tag or digest is set (the chart never guesses a version)
+    template: deployment.yaml
+    asserts:
+      - failedTemplate:
+          errorPattern: "image.tag, global.image.tag or image.digest is required"
+
+  - it: the migration Job takes the same tag and renders its own tag as a template
+    set:
+      global.image.tag: 7.8.9
+      migrate.enabled: true
+      migrate.command: [node, dist/migrate.js]
+    template: migrate-job.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api:7.8.9
+
+  - it: a separate migration image renders its tag as a template and falls back to the global tag
+    set:
+      global.image.tag: 7.8.9
+      migrate.enabled: true
+      migrate.command: [node, dist/migrate.js]
+      migrate.image.registry: registry.starci.org
+      migrate.image.repository: nivo/api-migrate
+      migrate.image.tag: "m-{{ .Values.global.image.tag }}"
+    template: migrate-job.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api-migrate:m-7.8.9
+
+  - it: a separate migration image without its own tag uses the global tag
+    set:
+      global.image.tag: 7.8.9
+      migrate.enabled: true
+      migrate.command: [node, dist/migrate.js]
+      migrate.image.registry: registry.starci.org
+      migrate.image.repository: nivo/api-migrate
+    template: migrate-job.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api-migrate:7.8.9

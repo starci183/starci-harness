@@ -26,13 +26,35 @@ helm install nivo-seed oci://ghcr.io/starci183/charts/job -f values-seed.yaml
 
 Rules the chart enforces:
 
-- **No default image**: `image.repository` and `image.tag` (or `image.digest`) are required.
+- **No default image**: `image.repository` and one of `image.tag`, `global.image.tag` or `image.digest` are required.
 - **No generated secrets**: the chart never creates a password, key or token.
 - **Hooks see their config**: with `hook.enabled`, the chart-rendered ConfigMap, Secret,
   ExternalSecret, ServiceAccount, Role and RoleBinding become hooks of the same events at
   `hook.weight - 1`, so a `pre-install` job already has its env and identity.
 - A `pre-*` hook cannot use the chart PVC (it does not exist yet): the render fails and asks for
   `persistence.existingClaim`. A CronJob cannot be a hook. `restartPolicy` must be `OnFailure` or `Never`.
+
+## Passing the app version down from an umbrella
+
+A subchart cannot read its parent's `.Chart.AppVersion`: inside `{{ .Chart.AppVersion }}` of a subchart's values the
+chart is the subchart itself. The supported way down is `global.image.tag`, which every release of this chart reads when
+its own `image.tag` is empty:
+
+```yaml
+# umbrella values.yaml: one tag for every release of the app (set it from CI: --set global.image.tag=$APP_VERSION)
+global:
+  image:
+    tag: 1.4.2
+api:                       # alias of this chart
+  image: {repository: nivo/api}
+worker:                    # another alias, same tag
+  image: {repository: nivo/worker}
+```
+
+`image.tag` is also evaluated as a template, so a release can compose its tag from a global value
+(`tag: "v{{ .Values.global.image.tag }}"`) or from any other global (`global.appVersion`). Precedence: `image.digest`
+(pins the image, the tag is ignored), then `image.tag`, then `global.image.tag`. With none of them the render fails;
+the chart never falls back to its own `appVersion`, which is not the app's.
 
 ## Example: a post-install seed
 
@@ -91,12 +113,13 @@ networkPolicy:
 
 ### Global parameters
 
-| Name                                                  | Description                                                                               | Value  |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------ |
-| `global.imageRegistry`                                | Global Docker image registry                                                              | `""`   |
-| `global.imagePullSecrets`                             | Global Docker registry secret names as an array                                           | `[]`   |
-| `global.defaultStorageClass`                          | Global default StorageClass for Persistent Volume(s)                                      | `""`   |
-| `global.compatibility.openshift.adaptSecurityContext` | Adapt the securityContext sections to Openshift restricted-v2 SCC (auto, force, disabled) | `auto` |
+| Name                                                  | Description                                                                                                                                                                                                                       | Value  |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `global.imageRegistry`                                | Global Docker image registry                                                                                                                                                                                                      | `""`   |
+| `global.imagePullSecrets`                             | Global Docker registry secret names as an array                                                                                                                                                                                   | `[]`   |
+| `global.image.tag`                                    | Tag every release of this chart uses when its own `image.tag` is empty. An umbrella sets it once for all its releases (and a subchart cannot read the parent's `.Chart.AppVersion`, so this is the supported way to pass it down) | `""`   |
+| `global.defaultStorageClass`                          | Global default StorageClass for Persistent Volume(s)                                                                                                                                                                              | `""`   |
+| `global.compatibility.openshift.adaptSecurityContext` | Adapt the securityContext sections to Openshift restricted-v2 SCC (auto, force, disabled)                                                                                                                                         | `auto` |
 
 ### Common parameters
 
@@ -119,7 +142,7 @@ networkPolicy:
 | `mode`                                              | What to render: `job` (one run per install/upgrade, or a helm hook) or `cronjob` (scheduled)                                                             | `job`                                 |
 | `image.registry`                                    | Image registry (e.g. registry.starci.org)                                                                                                                | `""`                                  |
 | `image.repository`                                  | Image repository (e.g. nivo/api). Required                                                                                                               | `""`                                  |
-| `image.tag`                                         | Image tag. Required unless image.digest is set                                                                                                           | `""`                                  |
+| `image.tag`                                         | Image tag, evaluated as a template; empty falls back to `global.image.tag`. One of image.tag, global.image.tag or image.digest is required               | `""`                                  |
 | `image.digest`                                      | Image digest in the way sha256:aa.... Overrides the tag                                                                                                  | `""`                                  |
 | `image.pullPolicy`                                  | Image pull policy                                                                                                                                        | `IfNotPresent`                        |
 | `image.pullSecrets`                                 | Image pull secret names (e.g. registry-starci-org)                                                                                                       | `[]`                                  |

@@ -2,9 +2,10 @@
 Copyright StarCi. All Rights Reserved.
 SPDX-License-Identifier: Apache-2.0
 
-Migration Job, run as a pre-install,pre-upgrade hook. Hook hooks run before the
-release's regular objects exist, so the chart-rendered ConfigMap, Secret and
-ExternalSecret are copied as earlier hooks (weight - 1) under a "-migrate" name.
+Migration Job, run as a Helm hook in the phases of migrate.hookEvents (default pre-install,pre-upgrade;
+pre-install, post-install, pre-upgrade and post-upgrade are allowed) at migrate.hookWeight. A pre-install hook
+runs before the release's regular objects exist, so the chart-rendered ConfigMap, Secret and ExternalSecret are
+copied as earlier hooks (weight - 1, the same phases) under a "-migrate" name; the Job always reads the copies.
 */}}
 
 {{- include "service.validateValues" . }}
@@ -14,7 +15,8 @@ ExternalSecret are copied as earlier hooks (weight - 1) under a "-migrate" name.
 {{- end }}
 {{- include "service.validateImage" . }}
 {{- $m := .Values.migrate }}
-{{- $hookCopy := dict "events" "pre-install,pre-upgrade" "weight" (sub (int $m.hookWeight) 1) "deletePolicy" $m.hookDeletePolicy }}
+{{- $events := include "service.migrate.hookEvents" . }}
+{{- $hookCopy := dict "events" $events "weight" (sub (int $m.hookWeight) 1) "deletePolicy" $m.hookDeletePolicy }}
 {{- $copy := dict "context" $ "suffix" "-migrate" "hook" $hookCopy }}
 {{- if .Values.envVarsCM }}
 {{ include "service.envVarsConfigMap" $copy }}
@@ -35,7 +37,7 @@ metadata:
   name: {{ printf "%s-migrate" (include "service.fullname" .) | trunc 63 | trimSuffix "-" }}
   namespace: {{ include "common.names.namespace" . | quote }}
   labels: {{- include "service.labels" (dict "extra" (dict "app.kubernetes.io/component" "migrate") "context" $) | nindent 4 }}
-  {{- $hookAnn := dict "helm.sh/hook" "pre-install,pre-upgrade" "helm.sh/hook-weight" (toString $m.hookWeight) "helm.sh/hook-delete-policy" $m.hookDeletePolicy }}
+  {{- $hookAnn := dict "helm.sh/hook" $events "helm.sh/hook-weight" (toString $m.hookWeight) "helm.sh/hook-delete-policy" $m.hookDeletePolicy }}
   {{- with include "service.annotations" (dict "extra" $hookAnn "context" $) }}{{ . | nindent 2 }}{{- end }}
 spec:
   backoffLimit: {{ $m.backoffLimit }}

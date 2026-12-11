@@ -20,13 +20,36 @@ Component label value.
 {{- end -}}
 
 {{/*
+Resolved image tag: the image's own tag rendered as a template (so a parent can pass
+"{{ .Values.global.image.tag }}" down), else global.image.tag. Empty when neither is set.
+Params: image (an image values block), context (the root context).
+*/}}
+{{- define "service.imageTag" -}}
+{{- $ctx := .context -}}
+{{- $tag := tpl (toString (default "" .image.tag)) $ctx -}}
+{{- if not $tag -}}
+{{- $tag = tpl (toString (default "" (dig "image" "tag" "" $ctx.Values.global))) $ctx -}}
+{{- end -}}
+{{- $tag -}}
+{{- end -}}
+
+{{/*
+Image values block with the tag resolved ("service.imageTag"), as YAML for common.images.image.
+Params: image, context.
+*/}}
+{{- define "service.imageRootOf" -}}
+{{- toYaml (set (deepCopy .image) "tag" (include "service.imageTag" .)) -}}
+{{- end -}}
+
+{{/*
 Version label: the image tag when set, else the short digest, else the chart appVersion.
 */}}
 {{- define "service.version" -}}
 {{- $root := .root -}}
 {{- $image := .image -}}
-{{- if $image.tag -}}
-{{- include "common.labels.value" $image.tag -}}
+{{- $tag := include "service.imageTag" (dict "image" $image "context" $root) -}}
+{{- if $tag -}}
+{{- include "common.labels.value" $tag -}}
 {{- else if $image.digest -}}
 {{- include "common.labels.value" (trimPrefix "sha256:" $image.digest | trunc 12) -}}
 {{- else -}}
@@ -79,8 +102,8 @@ default image: every service sets its own.
 {{- if not $image.repository -}}
 {{- fail "image.repository is required: set the service image, e.g. --set image.registry=registry.starci.org --set image.repository=<project>/<app> --set image.tag=<version>" -}}
 {{- end -}}
-{{- if and (not $image.tag) (not $image.digest) -}}
-{{- fail (printf "image.tag or image.digest is required for %s (the chart never guesses a version)" $image.repository) -}}
+{{- if and (not (include "service.imageTag" (dict "image" $image "context" .))) (not $image.digest) -}}
+{{- fail (printf "image.tag, global.image.tag or image.digest is required for %s (the chart never guesses a version)" $image.repository) -}}
 {{- end -}}
 {{- end -}}
 
@@ -88,7 +111,8 @@ default image: every service sets its own.
 Main image reference.
 */}}
 {{- define "service.image" -}}
-{{- include "common.images.image" (dict "imageRoot" .Values.image "global" .Values.global) -}}
+{{- $root := include "service.imageRootOf" (dict "image" .Values.image "context" .) | fromYaml -}}
+{{- include "common.images.image" (dict "imageRoot" $root "global" .Values.global) -}}
 {{- end -}}
 
 {{/*
@@ -97,13 +121,31 @@ Migration image: its own when migrate.image.repository is set, else the service 
 {{- define "service.migrate.imageRoot" -}}
 {{- if .Values.migrate.image.repository -}}
 {{- $m := .Values.migrate.image -}}
-{{- if and (not $m.tag) (not $m.digest) -}}
-{{- fail "migrate.image.tag or migrate.image.digest is required when migrate.image.repository is set" -}}
+{{- if and (not (include "service.imageTag" (dict "image" $m "context" .))) (not $m.digest) -}}
+{{- fail "migrate.image.tag, global.image.tag or migrate.image.digest is required when migrate.image.repository is set" -}}
 {{- end -}}
-{{- toYaml $m -}}
+{{- include "service.imageRootOf" (dict "image" $m "context" .) -}}
 {{- else -}}
-{{- toYaml .Values.image -}}
+{{- include "service.imageRootOf" (dict "image" .Values.image "context" .) -}}
 {{- end -}}
+{{- end -}}
+
+{{/*
+Helm hook events of the migration Job, comma separated, from the migrate.hookEvents list.
+*/}}
+{{- define "service.migrate.hookEvents" -}}
+{{- $events := list -}}
+{{- range .Values.migrate.hookEvents -}}
+{{- $event := trim (toString .) -}}
+{{- if not (has $event (list "pre-install" "post-install" "pre-upgrade" "post-upgrade")) -}}
+{{- fail (printf "migrate.hookEvents: %q is not a hook phase for a migration (use pre-install, post-install, pre-upgrade or post-upgrade)" $event) -}}
+{{- end -}}
+{{- $events = append $events $event -}}
+{{- end -}}
+{{- if not $events -}}
+{{- fail "migrate.hookEvents must name at least one hook phase" -}}
+{{- end -}}
+{{- join "," (uniq $events) -}}
 {{- end -}}
 
 {{- define "service.migrate.image" -}}

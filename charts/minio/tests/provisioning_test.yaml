@@ -178,3 +178,190 @@ tests:
           value:
             app.kubernetes.io/component: provisioning
             app.kubernetes.io/part-of: minio
+
+  # ---- prefix-scoped anonymous access ---------------------------------------
+  - it: sets anonymous access on a key prefix only, covering <prefix>/* and never a sibling
+    set:
+      provisioning.enabled: true
+      provisioning.buckets:
+        - name: assets
+          policy: none
+          anonymous:
+            - prefix: public
+              access: download
+            - prefix: /uploads/tmp/*
+              access: upload
+            - prefix: old/
+              access: none
+    asserts:
+      - template: provisioning/job.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: 'mc anonymous set none provisioning/assets\n\s*mc anonymous set download provisioning/assets/public/\n\s*mc anonymous set upload provisioning/assets/uploads/tmp/\n\s*mc anonymous set none provisioning/assets/old/\n'
+  - it: refuses an anonymous rule without a prefix or with an unknown access
+    set:
+      provisioning.enabled: true
+      provisioning.buckets:
+        - name: assets
+          anonymous:
+            - access: download
+            - prefix: public/
+              access: everyone
+    asserts:
+      - template: provisioning/job.yaml
+        failedTemplate:
+          errorPattern: "anonymous\\[0\\].prefix is required"
+      - template: provisioning/job.yaml
+        failedTemplate:
+          errorPattern: "anonymous\\[1\\].access must be none, download, upload or public"
+
+  # ---- statics from an image path -------------------------------------------
+  - it: copies a static path out of the app image and mirrors it under the bucket prefix
+    set:
+      provisioning.enabled: true
+      global.image.tag: 4.5.6
+      provisioning.buckets:
+        - name: assets
+          anonymous:
+            - prefix: web/
+              access: download
+      provisioning.statics:
+        - name: web
+          bucket: assets
+          prefix: web
+          path: /app/dist/
+          cacheControl: public, max-age=31536000
+          remove: true
+          image:
+            registry: registry.starci.org
+            repository: nivo/web
+            pullSecrets: [registry-starci-org]
+    asserts:
+      - template: provisioning/job.yaml
+        equal:
+          path: spec.template.spec.initContainers[0].name
+          value: statics-web
+      - template: provisioning/job.yaml
+        equal:
+          path: spec.template.spec.initContainers[0].image
+          value: registry.starci.org/nivo/web:4.5.6
+      - template: provisioning/job.yaml
+        equal:
+          path: spec.template.spec.initContainers[0].command
+          value: [cp, -R, /app/dist/., /statics/web]
+      - template: provisioning/job.yaml
+        equal:
+          path: spec.template.spec.initContainers[0].volumeMounts[0]
+          value: {name: statics, mountPath: /statics/web, subPath: web}
+      - template: provisioning/job.yaml
+        equal:
+          path: spec.template.spec.initContainers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - template: provisioning/job.yaml
+        contains:
+          path: spec.template.spec.volumes
+          content: {name: statics, emptyDir: {}}
+      - template: provisioning/job.yaml
+        contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content: {name: statics, mountPath: /statics, readOnly: true}
+      - template: provisioning/job.yaml
+        contains:
+          path: spec.template.spec.imagePullSecrets
+          content: {name: registry-starci-org}
+      - template: provisioning/job.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: 'mc anonymous set download provisioning/assets/web/\n(.|\n)*mc mirror --overwrite --remove --attr "Cache-Control=public, max-age=31536000" /statics/web/ provisioning/assets/web/\n'
+  - it: renders the statics image tag as a template and lets its own tag win over the global one
+    set:
+      provisioning.enabled: true
+      global.image.tag: 4.5.6
+      provisioning.buckets: [{name: assets}]
+      provisioning.statics:
+        - name: web
+          bucket: assets
+          path: /app/dist
+          image: {repository: nivo/web, tag: "web-{{ .Values.global.image.tag }}"}
+        - name: docs
+          bucket: assets
+          prefix: docs
+          path: /docs
+          image: {repository: nivo/docs, tag: 1.0.0}
+    asserts:
+      - template: provisioning/job.yaml
+        equal:
+          path: spec.template.spec.initContainers[0].image
+          value: nivo/web:web-4.5.6
+      - template: provisioning/job.yaml
+        equal:
+          path: spec.template.spec.initContainers[1].image
+          value: nivo/docs:1.0.0
+      - template: provisioning/job.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: 'mc mirror --overwrite /statics/web/ provisioning/assets/\n\s*mc mirror --overwrite /statics/docs/ provisioning/assets/docs/\n'
+  - it: runs a custom command for an image without cp
+    set:
+      provisioning.enabled: true
+      provisioning.buckets: [{name: assets}]
+      provisioning.statics:
+        - name: web
+          bucket: assets
+          path: /app/dist
+          command: [/app/export, --to, /statics/web]
+          image: {repository: nivo/web, digest: "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}
+    asserts:
+      - template: provisioning/job.yaml
+        equal:
+          path: spec.template.spec.initContainers[0].command
+          value: [/app/export, --to, /statics/web]
+      - template: provisioning/job.yaml
+        equal:
+          path: spec.template.spec.initContainers[0].image
+          value: nivo/web@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  - it: has no init container, statics volume or mirror without statics
+    set:
+      provisioning.enabled: true
+      provisioning.buckets: [{name: assets}]
+    asserts:
+      - template: provisioning/job.yaml
+        notExists:
+          path: spec.template.spec.initContainers
+      - template: provisioning/job.yaml
+        notMatchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: 'mc mirror'
+  - it: refuses an incomplete or unsafe statics entry
+    set:
+      provisioning.enabled: true
+      provisioning.buckets: [{name: assets}]
+      provisioning.statics:
+        - name: Web_1
+          bucket: missing
+          path: app/dist
+          remove: true
+          image: {tag: 1.0.0}
+        - name: web
+          bucket: assets
+          path: /app/dist
+          image: {repository: nivo/web}
+    asserts:
+      - template: provisioning/job.yaml
+        failedTemplate:
+          errorPattern: "statics\\[0\\].name must be a lowercase DNS label"
+      - template: provisioning/job.yaml
+        failedTemplate:
+          errorPattern: "statics\\[0\\].bucket \"missing\" must be declared in provisioning.buckets"
+      - template: provisioning/job.yaml
+        failedTemplate:
+          errorPattern: "statics\\[0\\].image.repository is required"
+      - template: provisioning/job.yaml
+        failedTemplate:
+          errorPattern: "statics\\[0\\].path must be an absolute path"
+      - template: provisioning/job.yaml
+        failedTemplate:
+          errorPattern: "statics\\[0\\].remove needs a prefix"
+      - template: provisioning/job.yaml
+        failedTemplate:
+          errorPattern: "statics\\[1\\].image.tag, global.image.tag or image.digest is required"

@@ -26,10 +26,23 @@ creates a new Job instead of failing on the immutable pod template.
 {{- default "job" .Values.component -}}
 {{- end -}}
 
+{{/*
+Resolved image tag: image.tag rendered as a template (so a parent can pass "{{ .Values.global.image.tag }}"
+down), else global.image.tag. Empty when neither is set.
+*/}}
+{{- define "job.imageTag" -}}
+{{- $tag := tpl (toString (default "" .Values.image.tag)) . -}}
+{{- if not $tag -}}
+{{- $tag = tpl (toString (default "" (dig "image" "tag" "" .Values.global))) . -}}
+{{- end -}}
+{{- $tag -}}
+{{- end -}}
+
 {{- define "job.version" -}}
 {{- $image := .Values.image -}}
-{{- if $image.tag -}}
-{{- include "common.labels.value" $image.tag -}}
+{{- $tag := include "job.imageTag" . -}}
+{{- if $tag -}}
+{{- include "common.labels.value" $tag -}}
 {{- else if $image.digest -}}
 {{- include "common.labels.value" (trimPrefix "sha256:" $image.digest | trunc 12) -}}
 {{- else -}}
@@ -106,8 +119,8 @@ Validate values.
 {{- if not .Values.image.repository -}}
 {{- fail "image.repository is required: set the job image, e.g. --set image.registry=registry.starci.org --set image.repository=<project>/<app> --set image.tag=<version>" -}}
 {{- end -}}
-{{- if and (not .Values.image.tag) (not .Values.image.digest) -}}
-{{- fail (printf "image.tag or image.digest is required for %s (the chart never guesses a version)" .Values.image.repository) -}}
+{{- if and (not (include "job.imageTag" .)) (not .Values.image.digest) -}}
+{{- fail (printf "image.tag, global.image.tag or image.digest is required for %s (the chart never guesses a version)" .Values.image.repository) -}}
 {{- end -}}
 {{- if not (has .Values.restartPolicy (list "OnFailure" "Never")) -}}
 {{- fail (printf "restartPolicy must be OnFailure or Never, got %q" (toString .Values.restartPolicy)) -}}
@@ -118,7 +131,8 @@ Validate values.
 {{- end -}}
 
 {{- define "job.image" -}}
-{{- include "common.images.image" (dict "imageRoot" .Values.image "global" .Values.global) -}}
+{{- $root := set (deepCopy .Values.image) "tag" (include "job.imageTag" .) -}}
+{{- include "common.images.image" (dict "imageRoot" $root "global" .Values.global) -}}
 {{- end -}}
 
 {{- define "job.serviceAccountName" -}}

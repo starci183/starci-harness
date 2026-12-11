@@ -17,7 +17,7 @@ metadata:
   {{- with include "service.annotations" (dict "extra" .Values.ingress.annotations "context" $) }}{{ . | nindent 2 }}{{- end }}
 spec:
   {{- if .Values.ingress.ingressClassName }}
-  ingressClassName: {{ .Values.ingress.ingressClassName | quote }}
+  ingressClassName: {{ include "common.tplvalues.render" (dict "value" .Values.ingress.ingressClassName "context" $) | quote }}
   {{- end }}
   rules:
     {{- if .Values.ingress.hostname }}
@@ -47,7 +47,7 @@ spec:
     {{- if and .Values.ingress.tls .Values.ingress.hostname }}
     - hosts:
         - {{ tpl .Values.ingress.hostname . | quote }}
-      secretName: {{ default (printf "%s-tls" (tpl .Values.ingress.hostname .)) .Values.ingress.tlsSecretName }}
+      secretName: {{ default (printf "%s-tls" (tpl .Values.ingress.hostname .)) (tpl .Values.ingress.tlsSecretName .) | quote }}
     {{- end }}
     {{- if .Values.ingress.extraTls }}
     {{- include "common.tplvalues.render" (dict "value" .Values.ingress.extraTls "context" $) | nindent 4 }}

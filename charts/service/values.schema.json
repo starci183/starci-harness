@@ -16,6 +16,16 @@
           "default": [],
           "items": {}
         },
+        "image": {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "string",
+              "description": "Tag every release of this chart uses when its own `image.tag` is empty. An umbrella sets it once for all its releases (and a subchart cannot read the parent's `.Chart.AppVersion`, so this is the supported way to pass it down)",
+              "default": ""
+            }
+          }
+        },
         "defaultStorageClass": {
           "type": "string",
           "description": "Global default StorageClass for Persistent Volume(s)",
@@ -134,7 +144,7 @@
         },
         "tag": {
           "type": "string",
-          "description": "Image tag (immutable tags are recommended). Required unless image.digest is set",
+          "description": "Image tag (immutable tags are recommended), evaluated as a template; empty falls back to `global.image.tag`. One of image.tag, global.image.tag or image.digest is required",
           "default": ""
         },
         "digest": {
@@ -775,7 +785,7 @@
         },
         "ingressClassName": {
           "type": "string",
-          "description": "IngressClass that will be used to implement the Ingress",
+          "description": "IngressClass that will be used to implement the Ingress (evaluated as a template)",
           "default": ""
         },
         "path": {
@@ -795,7 +805,7 @@
         },
         "tlsSecretName": {
           "type": "string",
-          "description": "TLS secret name for `ingress.hostname` (defaults to `<hostname>-tls`)",
+          "description": "TLS secret name for `ingress.hostname` (defaults to `<hostname>-tls`; evaluated as a template)",
           "default": ""
         },
         "extraHosts": {
@@ -1269,7 +1279,7 @@
       "properties": {
         "enabled": {
           "type": "boolean",
-          "description": "Run a migration Job as a pre-install,pre-upgrade hook",
+          "description": "Run a migration Job as a Helm hook (phases in `migrate.hookEvents`)",
           "default": false
         },
         "image": {
@@ -1287,7 +1297,7 @@
             },
             "tag": {
               "type": "string",
-              "description": "Migration image tag",
+              "description": "Migration image tag (evaluated as a template; empty falls back to `global.image.tag`)",
               "default": ""
             },
             "digest": {
@@ -1320,9 +1330,20 @@
           "default": [],
           "items": {}
         },
+        "hookEvents": {
+          "type": "array",
+          "description": "Helm hook phases the migration Job runs in (pre-install, post-install, pre-upgrade, post-upgrade). The env copies it reads run in the same phases",
+          "default": [
+            "pre-install",
+            "pre-upgrade"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
         "hookWeight": {
           "type": "number",
-          "description": "Helm hook weight of the Job (env copies run at weight - 1)",
+          "description": "Helm hook weight of the Job (lower runs first; the env copies run at weight - 1)",
           "default": -5
         },
         "hookDeletePolicy": {
