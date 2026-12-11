@@ -8,7 +8,7 @@ export type EnvironmentLevel = (typeof ENVIRONMENT_LEVELS)[number]
 const UNIT_ID = /^(?:dev|staging|prod)\/(?!(?:infra|runtime|secrets|seeds)$)[a-z][a-z0-9-]*$/u
 
 /** True when `value` is a unit id `<env>/<stack>`. */
-export const isUnitId = (value: unknown): value is string => typeof value === "string" && UNIT_ID.test(value)
+export const isUnitId = (value: unknown): value is `${string}/${string}` => typeof value === "string" && UNIT_ID.test(value)
 
 /** The environment (first segment) of a unit id, or null. */
 export const levelOf = (id: unknown): EnvironmentLevel | null => (isUnitId(id) ? (id.split("/")[0] as EnvironmentLevel) : null)
@@ -30,7 +30,8 @@ export const resolveUnit = (units: readonly string[], name: string): string => {
     if (isUnitId(name)) return name
     if ((ENVIRONMENT_LEVELS as readonly string[]).includes(name)) {
         const inLevel = units.filter((unit) => unit.startsWith(`${name}/`))
-        if (inLevel.length === 1) return inLevel[0] as string
+        const only = inLevel.at(0)
+        if (only !== undefined && inLevel.length === 1) return only
         if (inLevel.length > 1) throw Object.assign(new Error(`STACKS_UNIT_AMBIGUOUS: ${name} holds the stacks ${inLevel.join(", ")}; name one as --env ${name}/<stack>`), { code: "STACKS_UNIT_AMBIGUOUS" })
     }
     throw Object.assign(new Error(`STACKS_UNIT_UNKNOWN: ${name} is no unit of the declaration (${units.join(", ") || "none declared"}); name one as --env <env>/<stack>`), { code: "STACKS_UNIT_UNKNOWN" })
