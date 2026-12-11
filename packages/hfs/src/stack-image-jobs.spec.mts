@@ -14,7 +14,7 @@ const DECLARATION = { images: { jobs: ['migrate'] }, environments: { production:
 const manifest = loadSlotManifest();
 // reason: hfs.json declarations are JSON trees the assertions build and judge.
 type Json = any;
-const declare = (sides: Json) => resolveRepoDeclaration(manifest, { hfs: manifest.major, kind: 'app', project: 'demo', edition: 'lite', sides });
+const declare = (sides: Json) => resolveRepoDeclaration(manifest, { hfs: manifest.major, kind: 'app', project: 'demo', sides });
 const app: Json = declare({ be: { apps: [{ name: 'api', kind: 'api', contract: 'rest' }], kinds: ['api'] } });
 
 test('images.jobs is read as a sorted, valid list; db, storage and a malformed name are not jobs', () => {

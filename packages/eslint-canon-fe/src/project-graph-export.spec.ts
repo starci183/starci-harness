@@ -11,7 +11,7 @@ import { projectGraph, projectGraphSnapshot, rules } from "./project-graph.ts"
 const ts: object = createRequire(import.meta.url)("typescript")
 
 test("projectGraph answers the project-graph findings of a front end by side-relative path, under the rules' own names", (t) => {
-  const fixture = projectFixture({ profile: "fe", edition: "full", files: { "apps/web/src/lib/orphan.ts": "export const orphan = 1\n" } })
+  const fixture = projectFixture({ profile: "fe", files: { "apps/web/src/lib/orphan.ts": "export const orphan = 1\n" } })
   t.after(fixture.cleanup)
   const graph = projectGraph({ repoRoot: fixture.root, injectedTypeScript: ts })
   assert.ok(graph.files > 0)
@@ -25,7 +25,7 @@ test("projectGraph answers the project-graph findings of a front end by side-rel
 })
 
 test("projectGraphSnapshot hands out the graph this process built, equal to a fresh projectGraph, and builds nothing again", (t) => {
-  const fixture = projectFixture({ profile: "fe", edition: "full", files: { "apps/web/src/lib/orphan.ts": "export const orphan = 1\n" } })
+  const fixture = projectFixture({ profile: "fe", files: { "apps/web/src/lib/orphan.ts": "export const orphan = 1\n" } })
   t.after(fixture.cleanup)
   const built = projectGraph({ repoRoot: fixture.root, injectedTypeScript: ts })
   assert.deepEqual(projectGraphSnapshot({ repoRoot: fixture.root }), built)

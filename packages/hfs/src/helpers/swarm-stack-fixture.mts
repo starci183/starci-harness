@@ -36,11 +36,11 @@ export const swarmService = (image = `registry.example.org/app@sha256:${'a'.repe
 const RUNBOOK = ['# Swarm runbook', '', '| command | purpose |', '|---|---|',
   ...['prepare', 'doctor', 'up', 'status', 'logs', 'down', 'verification'].map(command => `| ${command} | Release operation |`), ''].join('\n');
 
-export function swarmFixture(t: Pick<TestContext, 'after'>, edition = 'lite'): SwarmFixture {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-lite-swarm-'));
+export function swarmFixture(t: Pick<TestContext, 'after'>): SwarmFixture {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-swarm-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const files = new Set<string>(), stackFile = '.starcistacks/production/infra/swarm/stack.yaml';
-  const declaration: Doc = { hfs: 3, kind: 'app', edition, project: 'swarm-app',
+  const declaration: Doc = { hfs: 3, kind: 'app', project: 'swarm-app',
     sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
   const manifest: Doc = { schema: 'starci/application-stacks@1',
     components: { api: { role: 'service', image: swarmService().image, compose: 'infra/swarm/stack.yaml' },

@@ -196,7 +196,7 @@ describe("AuthClient events and snapshots", () => {
         ])
     })
 
-    it("answers INITIAL_SESSION with null when the first refresh finds nobody signed in", async () => {
+    it("answers INITIAL_SESSION with null when the first refresh finds nobody signed", async () => {
         const { events, listen } = harness(() => ({ status: 401 }))
         listen()
         await new Promise((resolve) => setTimeout(resolve, 5))

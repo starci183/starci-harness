@@ -1979,7 +1979,7 @@ export const CATALOG = {
             {
               "name": "input",
               "type": "list",
-              "summary": "an input of the label's op as name=value (code: side=be|fe|harness|package, edition=lite|full|harness); a check preset takes its arguments from these"
+              "summary": "an input of the label's op as name=value (code: side=be|fe|harness|package); a check preset takes its arguments from these"
             },
             {
               "name": "check",

@@ -34,11 +34,10 @@
 //   BE_LOGGER_REQUIRED            (R40, rules/log-push.mts) an environment declares monitoring.logPush but be/src/modules/platform/logging imports no winston-loki
 //   FE_STACK_FORBIDDEN            (rules/fe-stack.mts) a front-end manifest (the fe side's, or the app root's minus the back end's own libraries)
 //                                 declares a package knowledge/hfs/fe-stack.yaml forbids
-//   HFS_LITE_SECRET_CUSTODY       (R220, rules/secret-custody.mts) secret material or a forbidden custody path, beside the one R06 scan
-//   HFS_EDITION_DEPRECATED        (R212, rules/edition.mts) a warning: hfs.json still names the ignored `edition` field
+//   HFS_SECRET_CUSTODY       (R220, rules/secret-custody.mts) secret material or a forbidden custody path, beside the one R06 scan
 //   HFS_BACKING_UNDECLARED, HFS_BACKING_UNUSED (R212, rules/edition.mts) a client library or a pattern of a backing
 //                                 service hfs.json sides.be.backing does not declare, or a declared service no dependency consumes
-//   DB_MIGRATION_SHAPE ... LITE_DB_MIGRATION, DB_PRIMARY_KEY_SHAPE, DB_FOREIGN_KEY_NAME, DB_FOREIGN_KEY_INDEX (R213-R215, R332, R431, rules/database.mts, async: passed in as extraFindings) the db/ migrations, policies, definer functions and buckets; generated types
+//   DB_MIGRATION_SHAPE ... DB_MIGRATION_PATH, DB_PRIMARY_KEY_SHAPE, DB_FOREIGN_KEY_NAME, DB_FOREIGN_KEY_INDEX (R213-R215, R332, R431, rules/database.mts, async: passed in as extraFindings) the db/ migrations, policies, definer functions and buckets; generated types
 //   BE_SPEC_PLACEMENT             (R102, rules/spec-placement.mts) a spec or test file outside the four test layers, scripts/ and tools/ included
 //   HFS_REPO_LOCAL_CHECK          (R103, rules/repo-local-checks.mts) a local eslint rule or plugin, a check-named script outside ext/checks/, an undeclared project check
 //   HFS_LINT_SUPPRESSION_FILE     (R104, rules/lint-suppression.mts) an eslint suppressions file, script or option
@@ -126,8 +125,8 @@ export const CHECK_CODES = Object.freeze([
   'HFS_MANAGED_FILE_DRIFT', 'HFS_TOOL_CONFIG_LOCAL', 'HFS_RULE_OFF_WITHOUT_REPLACEMENT', 'HFS_TS_STRICT',
   'HFS_PLAINTEXT_SECRET', 'HFS_STACKS_SHAPE', 'HFS_BRANCH_PROFILE_INVALID', 'HFS_GATE_DECLARATION_INVALID', 'HFS_CUTOVER_DECLARATION_INVALID', 'HFS_CUTOVER_EXPIRED', 'LINT_RATCHET_RAISED', 'LINT_NEW_CODE_FINDING', 'COVERAGE_NEW_CODE_BELOW', 'HFS_DEV_BRANCH_MISSING', 'STACK_PENDING_MIGRATIONS', 'STACK_DEAD_LETTER_REPEAT', 'STACK_BASE_PORT_OVERLAP', 'HFS_SEEDS_SHAPE', 'HFS_CI_MISSING_CANON', 'HFS_DEP_VERSION_SKEW', 'HFS_CONTRACT_SNAPSHOT_DRIFT', 'HFS_MCP_TOOLS_SNAPSHOT', 'HFS_MCP_TOOLS_SNAPSHOT_MISSING',
   'BE_TEST_TOPOLOGY', 'BE_SPEC_PLACEMENT', 'HFS_REPO_LOCAL_CHECK', 'HFS_PROJECT_CHECK_FAILED', 'HFS_DIST_TOOL_MISSING', 'HFS_DIST_CHECK_FAILED', 'HFS_DIST_DRIFT', 'HFS_LINT_SUPPRESSION_FILE', 'HFS_BYPASS_MARKER', 'FE_GRAPHQL_CONTRACT', 'FE_NO_TESTS', 'HFS_MONO_WORKSPACES', 'HFS_MONO_FE_WORKSPACE', 'HFS_MONO_NEST_PROJECTS', 'HFS_MONO_WORKSPACE_DEP', 'BE_CLI_REQUIRED', 'BE_CLI_COMMAND_SHAPE', 'FE_WIRE_GENERATED', 'FE_I18N_PLACEMENT', 'FE_I18N_CATALOG', 'FE_I18N_LOCALE_MISSING', 'HFS_SERVICE_PLACEMENT', 'HFS_IMAGE_UNPINNED', 'HFS_SERVICE_STACK_DECLARATION', 'HFS_EVENT_CONTRACT', 'BE_EVENT_CLASS_CONTRACT', 'BE_PATTERN_SPEC_MISSING', 'BE_CONTRACT_BREAKING', 'BE_KIND_DECLARATION', 'BE_KIND_EMPTY', 'HFS_DOCKER_BUILD_CONTEXT', 'HFS_DOCKER_STAGES', 'HFS_DOCKER_ENTRY', 'HFS_DOCKER_BASE_PIN', 'HFS_DOCKER_SECRETS',
-  'FE_STACK_FORBIDDEN', 'HFS_EDITION_DEPRECATED', 'HFS_BACKING_UNDECLARED', 'HFS_BACKING_UNUSED', 'HFS_LITE_SECRET_CUSTODY', 'HFS_STARCIWORK_LITE_FORBIDDEN',
-  'DB_MIGRATION_SHAPE', 'DB_RLS_REQUIRED', 'DB_DYNAMIC_DDL', 'DB_POLICY_SHAPE', 'DB_DEFINER_SAFE', 'DB_STORAGE_POLICY', 'LITE_DB_MIGRATION',
+  'FE_STACK_FORBIDDEN', 'HFS_BACKING_UNDECLARED', 'HFS_BACKING_UNUSED', 'HFS_SECRET_CUSTODY', 'HFS_STARCIWORK_FORBIDDEN',
+  'DB_MIGRATION_SHAPE', 'DB_RLS_REQUIRED', 'DB_DYNAMIC_DDL', 'DB_POLICY_SHAPE', 'DB_DEFINER_SAFE', 'DB_STORAGE_POLICY', 'DB_MIGRATION_PATH',
   'HFS_DOCKER_HEALTHCHECK_FAKE', 'DB_APP_ROLE', 'DB_FORCE_RLS_DEFAULT', 'DB_PRIMARY_KEY_SHAPE', 'DB_FOREIGN_KEY_NAME', 'DB_FOREIGN_KEY_INDEX', 'BE_FAILURE_CLASS_BY_TEXT', 'HFS_CONCEPT_CONVENTIONS_MISSING', 'HFS_CONCEPT_UNCATALOGUED',
   'DB_POLICY_TAUTOLOGY', 'DB_VIEW_UNSAFE', 'DB_STORAGE_PREFIX', 'DB_DEFINER_REVOKE',
   'HFS_GITIGNORE_BLOCK_DRIFT', 'HFS_SONAR_CONFIG', 'HFS_COVERAGE_SCOPE_DRIFT', 'HFS_FORMAT', 'HFS_CHECK_CACHE_FORGED', 'HFS_CHECK_CACHE_STALE', 'HFS_CHECK_CACHE_MISSING', 'HFS_CHECK_CACHE_UNWARMED', 'HFS_CHECK_CACHE_UNPORTABLE', 'HFS_CHECK_CACHE_VERIFY_LOCKED',

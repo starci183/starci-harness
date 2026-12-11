@@ -20,41 +20,39 @@ export const PLAN_ERROR_KINDS: Record<PlanErrorCode, ErrorKind> = { [PlanErrorCo
 export class PlanError extends DomainError<PlanErrorCode> {}
 `;
 
-for (const edition of ['lite'] as const) {
-    test(`${edition}: valid owner error family and invalid placement, thrown value and family shape`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration('be', BE_DECLARATION), edition }, TYPED_ROOT);
-        const tester = ruleTester({ root: TYPED_ROOT, hfs });
-        tester.run('error-home', errorHome, {
-            valid: [{ filename: home, code: `${head}export class PlanError extends DomainError<PlanErrorCode> {}` }],
-            invalid: [
-                { filename: service, code: `${head}export class PlanError extends DomainError<PlanErrorCode> {}`, errors: [{ messageId: 'place' }] },
-                { filename: home, code: 'export class PlanError extends Error {}', errors: [{ messageId: 'mustExtendDomainError' }] },
-            ],
-        });
-        tester.run('throw-domain-error', throwDomainError, {
-            valid: [{ filename: service, code: `${head}class PlanError extends DomainError<PlanErrorCode> {}\nfunction run() { throw new PlanError({ code: PlanErrorCode.Missing }); }` }],
-            invalid: [{ filename: service, code: 'function run() { throw new Error("internal details"); }', errors: [{ messageId: 'bareError' }] }],
-        });
-        tester.run('error-family-shape', errorFamilyShape, {
-            valid: [{ filename: home, code: family }],
-            invalid: [{ filename: home, code: family.replace('"PLAN_MISSING"', '"OTHER_MISSING"'), errors: [{ messageId: 'memberValue' }] }],
-        });
-    });
+test(`valid owner error family and invalid placement, thrown value and family shape`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration('be', BE_DECLARATION) }, TYPED_ROOT);
+      const tester = ruleTester({ root: TYPED_ROOT, hfs });
+      tester.run('error-home', errorHome, {
+          valid: [{ filename: home, code: `${head}export class PlanError extends DomainError<PlanErrorCode> {}` }],
+          invalid: [
+              { filename: service, code: `${head}export class PlanError extends DomainError<PlanErrorCode> {}`, errors: [{ messageId: 'place' }] },
+              { filename: home, code: 'export class PlanError extends Error {}', errors: [{ messageId: 'mustExtendDomainError' }] },
+          ],
+      });
+      tester.run('throw-domain-error', throwDomainError, {
+          valid: [{ filename: service, code: `${head}class PlanError extends DomainError<PlanErrorCode> {}\nfunction run() { throw new PlanError({ code: PlanErrorCode.Missing }); }` }],
+          invalid: [{ filename: service, code: 'function run() { throw new Error("internal details"); }', errors: [{ messageId: 'bareError' }] }],
+      });
+      tester.run('error-family-shape', errorFamilyShape, {
+          valid: [{ filename: home, code: family }],
+          invalid: [{ filename: home, code: family.replace('"PLAN_MISSING"', '"OTHER_MISSING"'), errors: [{ messageId: 'memberValue' }] }],
+      });
+  });
 
-    test(`${edition}: valid unique capability error codes and invalid duplicated code`, (t) => {
-      assert.doesNotThrow(() => {
-          const files = {
-              'src/modules/domain/purchase/index.ts': 'export const purchase = 1;\n',
-              'src/modules/domain/purchase/errors/purchase.error.ts': 'export enum PurchaseErrorCode { Missing = "PURCHASE_MISSING" }\n',
-              'src/modules/domain/plan/index.ts': 'export const plan = 1;\n',
-              'src/modules/domain/plan/errors/plan.error.ts': 'export enum PlanErrorCode { Missing = "PLAN_MISSING", Again = "PLAN_MISSING" }\n',
-          };
-          const f = projectFixture({ edition, files });
-          t.after(f.cleanup);
-          f.tester.run('error-code-unique', ruleNamed(rules, 'error-code-unique'), {
-              valid: [{ filename: f.at('src/modules/domain/purchase/errors/purchase.error.ts'), code: files['src/modules/domain/purchase/errors/purchase.error.ts'] }],
-              invalid: [{ filename: f.at('src/modules/domain/plan/errors/plan.error.ts'), code: files['src/modules/domain/plan/errors/plan.error.ts'], errors: [{ messageId: 'finding' }] }],
-          });
-      })
-    });
-}
+  test(`valid unique capability error codes and invalid duplicated code`, (t) => {
+    assert.doesNotThrow(() => {
+        const files = {
+            'src/modules/domain/purchase/index.ts': 'export const purchase = 1;\n',
+            'src/modules/domain/purchase/errors/purchase.error.ts': 'export enum PurchaseErrorCode { Missing = "PURCHASE_MISSING" }\n',
+            'src/modules/domain/plan/index.ts': 'export const plan = 1;\n',
+            'src/modules/domain/plan/errors/plan.error.ts': 'export enum PlanErrorCode { Missing = "PLAN_MISSING", Again = "PLAN_MISSING" }\n',
+        };
+        const f = projectFixture({ files });
+        t.after(f.cleanup);
+        f.tester.run('error-code-unique', ruleNamed(rules, 'error-code-unique'), {
+            valid: [{ filename: f.at('src/modules/domain/purchase/errors/purchase.error.ts'), code: files['src/modules/domain/purchase/errors/purchase.error.ts'] }],
+            invalid: [{ filename: f.at('src/modules/domain/plan/errors/plan.error.ts'), code: files['src/modules/domain/plan/errors/plan.error.ts'], errors: [{ messageId: 'finding' }] }],
+        });
+    })
+  });

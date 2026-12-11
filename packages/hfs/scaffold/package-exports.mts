@@ -12,7 +12,7 @@ interface Registration {
   readonly beforeSource?: string;
 }
 
-/** The correlation helpers the queue platform imports in either edition: the worker runs each job under the correlation id its envelope carries, which the outbox and the transport check. */
+/** The correlation helpers the queue platform imports: the worker runs each job under the correlation id its envelope carries, which the outbox and the transport check. */
 const QUEUE_CORRELATION: readonly Registration[] = [
   { file: "be/src/modules/platform/logging/index.ts", source: "./correlation.policy", names: ["isCorrelationId"] },
   { file: "be/src/modules/platform/logging/index.ts", source: "./correlation.port", names: ["CorrelationRunner"], type: true },
@@ -20,7 +20,7 @@ const QUEUE_CORRELATION: readonly Registration[] = [
 ]
 
 const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.freeze({
-  // The entity base a generated table entity extends (BE-PERSISTENCE-3), in either edition; AbstractEntity stays file-local until an
+  // The entity base a generated table entity extends (BE-PERSISTENCE-3),; AbstractEntity stays file-local until an
   // app's own composite-key entity imports it.
   "entity-base": [
     {
@@ -77,8 +77,6 @@ const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.
     },
     ...QUEUE_CORRELATION,
   ],
-  // A full app's queue platform imports the same correlation helpers; its primitives and database barrels already export the rest.
-  "queue-full": QUEUE_CORRELATION,
   // The jobs capability (add job, the fenced-job pattern): its tick takes a transaction-scoped lock before it claims the minute (R335).
   jobs: [
     {
@@ -133,28 +131,6 @@ const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.
       file: "be/src/modules/platform/logging/index.ts",
       source: "./correlation.policy",
       names: ["isCorrelationId"],
-    },
-  ],
-  "webhook-full": [
-    {
-      file: "be/src/modules/platform/http-security/index.ts",
-      source: "./http-security.config",
-      names: ["parseWebhookProviderConfig"],
-    },
-    {
-      file: "be/src/modules/platform/http-security/index.ts",
-      source: "./http-security.decorators",
-      names: ["InjectWebhookSignature"],
-    },
-    {
-      file: "be/src/modules/platform/http-security/index.ts",
-      source: "./rate-limit.guard",
-      names: ["RateLimit", "RateTier"],
-    },
-    {
-      file: "be/src/modules/platform/http-security/index.ts",
-      source: "./webhook-signature.service",
-      names: ["WebhookSignatureService"],
     },
   ],
   // The GraphQL server capability (be/src/modules/platform/graphql, written by the first GraphQL feature): the errors service and
@@ -275,7 +251,7 @@ export function packageExportEdits({ root, generator }: { root: string, generato
   return edits
 }
 
-/** Adds only the barrel exports first consumed by one generator; full webhooks share the same optional platform API. */
+/** Adds only the barrel exports first consumed by one generator. */
 export function registerPackageExports({ root, generator }: { root: string, generator: string }): string[] {
   const edits = packageExportEdits({ root, generator })
   for (const edit of edits) fs.writeFileSync(path.join(root, ...edit.relative.split("/")), edit.after)

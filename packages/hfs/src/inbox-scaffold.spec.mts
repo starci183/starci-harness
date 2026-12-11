@@ -79,7 +79,7 @@ test('the inbox scaffold installs client replay declarations and migrates its on
   assert.deepEqual(policies.map((policy: Parsed) => policy.cmd_name).sort(), ['delete', 'insert', 'select', 'update']);
 });
 
-test('a second lite provider is refused while the shared inbox predates the EntityInbox port it claims through', (t) => {
+test('a second provider is refused while the shared inbox predates the EntityInbox port it claims through', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-entity-inbox-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   write(root, 'hfs.json', JSON.stringify({ kind: 'app', sides: { be: { patterns: [] } }, databases: { core: { schema: 'public', apps: ['api'] } } }));

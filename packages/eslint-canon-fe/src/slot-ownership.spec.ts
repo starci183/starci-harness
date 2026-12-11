@@ -5,7 +5,7 @@
 // proves: HFS_SLOT_NOT_ENABLED
 // proves: HFS_SLOT_NOT_ENABLED
 /**
- * RuleTester proofs of the registered front-end rule `slot-undeclared` (R01) for the three codes it reports, in lite and in full: a TypeScript
+ * RuleTester proofs of the registered front-end rule `slot-undeclared` (R01) for the three codes it reports: a TypeScript
  * file is owned by exactly one enabled slot of the repository.
  *
  *   HFS_SLOT_UNDECLARED   no slot owns the path
@@ -72,46 +72,44 @@ const finding = (code: string, sentence: string): RuleTester.TestCaseError => ({
 const at = (f: ReturnType<typeof projectFixture>, rel: string) => ({ filename: f.at(rel), code: EXPORT })
 const fe = (input: Omit<NonNullable<Parameters<typeof projectFixture>[0]>, "profile">) => projectFixture({ profile: "fe", ...input })
 
-for (const edition of ['lite'] as const) {
-    test(`${edition}: a TypeScript file of a front end that no slot owns is HFS_SLOT_UNDECLARED, one a slot owns is not`, (t) => {
-        const stray = "apps/web/src/x.ts"
-        const f = fe({ edition, files: { [stray]: EXPORT, [OWNED]: EXPORT } })
-        t.after(f.cleanup)
-        canonTester(f.tester).run("slot-undeclared", ruleOf("slot-undeclared"), {
-            valid: [at(f, OWNED)],
-            invalid: [{ ...at(f, stray), errors: [finding("HFS_SLOT_UNDECLARED", `${stray} matches no slot; nearest slot fe.route (apps/<app>/src/app/), matched apps/web/src then expected app`)] }],
-        })
-    })
+test(`a TypeScript file of a front end that no slot owns is HFS_SLOT_UNDECLARED, one a slot owns is not`, (t) => {
+      const stray = "apps/web/src/x.ts"
+      const f = fe({ files: { [stray]: EXPORT, [OWNED]: EXPORT } })
+      t.after(f.cleanup)
+      canonTester(f.tester).run("slot-undeclared", ruleOf("slot-undeclared"), {
+          valid: [at(f, OWNED)],
+          invalid: [{ ...at(f, stray), errors: [finding("HFS_SLOT_UNDECLARED", `${stray} matches no slot; nearest slot fe.route (apps/<app>/src/app/), matched apps/web/src then expected app`)] }],
+      })
+  })
 
-    test(`${edition}: a TypeScript file of an opt-in front-end slot nobody declared is HFS_SLOT_NOT_ENABLED, once the slot is declared it is not`, (t) => {
-        const shared = "packages/shared/index.ts"
-        const rejected = fe({ edition, files: { [shared]: EXPORT, [OWNED]: EXPORT } })
-        t.after(rejected.cleanup)
-        canonTester(rejected.tester).run("slot-undeclared", ruleOf("slot-undeclared"), {
-            valid: [at(rejected, OWNED)],
-            invalid: [{ ...at(rejected, shared), errors: [finding("HFS_SLOT_NOT_ENABLED", `${shared} belongs to repo.packages, an opt-in slot hfs.json neither lists in optionalSlots nor implies through an app kind`)] }],
-        })
-        const accepted = fe({ edition, files: { [shared]: EXPORT, [OWNED]: EXPORT }, declaration: { optionalSlots: ["repo.packages"] } })
-        t.after(accepted.cleanup)
-        canonTester(accepted.tester).run("slot-undeclared", ruleOf("slot-undeclared"), {
-            valid: [at(accepted, shared)],
-            invalid: [],
-        })
-    })
+  test(`a TypeScript file of an opt-in front-end slot nobody declared is HFS_SLOT_NOT_ENABLED, once the slot is declared it is not`, (t) => {
+      const shared = "packages/shared/index.ts"
+      const rejected = fe({ files: { [shared]: EXPORT, [OWNED]: EXPORT } })
+      t.after(rejected.cleanup)
+      canonTester(rejected.tester).run("slot-undeclared", ruleOf("slot-undeclared"), {
+          valid: [at(rejected, OWNED)],
+          invalid: [{ ...at(rejected, shared), errors: [finding("HFS_SLOT_NOT_ENABLED", `${shared} belongs to repo.packages, an opt-in slot hfs.json neither lists in optionalSlots nor implies through an app kind`)] }],
+      })
+      const accepted = fe({ files: { [shared]: EXPORT, [OWNED]: EXPORT }, declaration: { optionalSlots: ["repo.packages"] } })
+      t.after(accepted.cleanup)
+      canonTester(accepted.tester).run("slot-undeclared", ruleOf("slot-undeclared"), {
+          valid: [at(accepted, shared)],
+          invalid: [],
+      })
+  })
 
-    test(`${edition}: a TypeScript file of a front end that two slots own equally is HFS_SLOT_AMBIGUOUS, the shipped manifest does not own it at all`, (t) => {
-        const twin = "apps/web/src/twin/one/a.ts"
-        const gap = fe({ edition, files: { [twin]: EXPORT, [OWNED]: EXPORT }, manifestText: twinManifest() })
-        t.after(gap.cleanup)
-        canonTester(gap.tester).run("slot-undeclared", ruleOf("slot-undeclared"), {
-            valid: [at(gap, OWNED)],
-            invalid: [{ ...at(gap, twin), errors: [finding("HFS_SLOT_AMBIGUOUS", `${twin} is owned equally by fe.twin.left, fe.twin.right`)] }],
-        })
-        const shipped = fe({ edition, files: { [twin]: EXPORT, [OWNED]: EXPORT } })
-        t.after(shipped.cleanup)
-        canonTester(shipped.tester).run("slot-undeclared", ruleOf("slot-undeclared"), {
-            valid: [at(shipped, OWNED)],
-            invalid: [{ ...at(shipped, twin), errors: [finding("HFS_SLOT_UNDECLARED", `${twin} matches no slot; nearest slot fe.hooks.zustand (apps/<app>/src/hooks/zustand/<store>/), matched apps/web/src then expected hooks`)] }],
-        })
-    })
-}
+  test(`a TypeScript file of a front end that two slots own equally is HFS_SLOT_AMBIGUOUS, the shipped manifest does not own it at all`, (t) => {
+      const twin = "apps/web/src/twin/one/a.ts"
+      const gap = fe({ files: { [twin]: EXPORT, [OWNED]: EXPORT }, manifestText: twinManifest() })
+      t.after(gap.cleanup)
+      canonTester(gap.tester).run("slot-undeclared", ruleOf("slot-undeclared"), {
+          valid: [at(gap, OWNED)],
+          invalid: [{ ...at(gap, twin), errors: [finding("HFS_SLOT_AMBIGUOUS", `${twin} is owned equally by fe.twin.left, fe.twin.right`)] }],
+      })
+      const shipped = fe({ files: { [twin]: EXPORT, [OWNED]: EXPORT } })
+      t.after(shipped.cleanup)
+      canonTester(shipped.tester).run("slot-undeclared", ruleOf("slot-undeclared"), {
+          valid: [at(shipped, OWNED)],
+          invalid: [{ ...at(shipped, twin), errors: [finding("HFS_SLOT_UNDECLARED", `${twin} matches no slot; nearest slot fe.hooks.zustand (apps/<app>/src/hooks/zustand/<store>/), matched apps/web/src then expected hooks`)] }],
+      })
+  })

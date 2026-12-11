@@ -12,12 +12,12 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 
 const FILE = '.github/workflows/ci.yml';
 const SHA = 'a'.repeat(40);
-const declaration = (edition: string) => ({ hfs: 3, kind: 'app', edition, project: 'no-world', sides: {
+const declaration = () => ({ hfs: 3, kind: 'app', project: 'no-world', sides: {
   be: { apps: [{ name: 'api', kind: 'api' }] },
   fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] },
 } });
-const rendered = (edition: string, file: string) => renderTargets(declaration(edition), { sonarExclusions: '' }).find((item) => item.path === file)?.content;
-const worldFindings = (doc: unknown, _edition: string) => ciStandardFindings({ doc, file: FILE, scope: 'app-ci' }).filter((finding) => finding.item === 'no-world-layers');
+const rendered = (file: string) => renderTargets(declaration(), { sonarExclusions: '' }).find((item) => item.path === file)?.content;
+const worldFindings = (doc: unknown) => ciStandardFindings({ doc, file: FILE, scope: 'app-ci' }).filter((finding) => finding.item === 'no-world-layers');
 const workflowRunning = (run: string) => ({
   name: 'ci',
   on: { push: { branches: ['main'] } },
@@ -48,36 +48,34 @@ const CLEAN_COMMANDS = [
   'npm run lint',
 ];
 
-for (const edition of ['lite'] as const) {
-  for (const command of WORLD_COMMANDS) {
-    test(`a workflow step running \`${command.replaceAll('\n', ' ; ')}\` is refused (no-world-layers)`, () => {
-      const findings = worldFindings(workflowRunning(command), edition);
-      assert.equal(findings.length, 1, command);
-      assert.match(findings[0]!.message, /CI_STANDARD .*\[no-world-layers\].*only on request/u);
-    });
-  }
-
-  for (const command of CLEAN_COMMANDS) {
-    test(`a workflow step running \`${command.replaceAll('\n', ' ; ')}\` passes (no-world-layers)`, () => {
-      assert.deepEqual(worldFindings(workflowRunning(command), edition), []);
-    });
-  }
-
-  test(`the managed ci.yml, the hooks and the scripts they call run no integration or e2e`, () => {
-    const text = rendered(edition, FILE);
-    assert.ok(text, 'the managed CI is rendered');
-    assert.deepEqual(worldFindings(parseYaml(text), edition), []);
-    assert.doesNotMatch(text, /test:(?:e2e|integration|contract)|--selectProjects[ =]+(?:e2e|integration|contract)|e2e-spec|integration-spec/u, 'the rendered CI names no world layer');
-    for (const hook of ['.husky/pre-commit', '.husky/pre-push']) {
-      const hookText = rendered(edition, hook);
-      if (hookText === undefined) continue;
-      assert.doesNotMatch(hookText, /test:(?:e2e|integration|contract)|--selectProjects[ =]+(?:e2e|integration|contract)|typecheck:tests/u, `${hook} runs no world layer`);
-    }
-  });
-
-  test(`no managed workflow other than ci.yml runs a world layer`, () => {
-    for (const target of renderTargets(declaration(edition), { sonarExclusions: '' }).filter((item) => /^\.github\/workflows\/.+\.ya?ml$/u.test(item.path))) {
-      assert.doesNotMatch(String(target.content), /test:(?:e2e|integration|contract)|--selectProjects[ =]+(?:e2e|integration|contract)/u, target.path);
-    }
+for (const command of WORLD_COMMANDS) {
+  test(`a workflow step running \`${command.replaceAll('\n', ' ; ')}\` is refused (no-world-layers)`, () => {
+    const findings = worldFindings(workflowRunning(command));
+    assert.equal(findings.length, 1, command);
+    assert.match(findings[0]!.message, /CI_STANDARD .*\[no-world-layers\].*only on request/u);
   });
 }
+
+for (const command of CLEAN_COMMANDS) {
+  test(`a workflow step running \`${command.replaceAll('\n', ' ; ')}\` passes (no-world-layers)`, () => {
+    assert.deepEqual(worldFindings(workflowRunning(command)), []);
+  });
+}
+
+test(`the managed ci.yml, the hooks and the scripts they call run no integration or e2e`, () => {
+  const text = rendered(FILE);
+  assert.ok(text, 'the managed CI is rendered');
+  assert.deepEqual(worldFindings(parseYaml(text)), []);
+  assert.doesNotMatch(text, /test:(?:e2e|integration|contract)|--selectProjects[ =]+(?:e2e|integration|contract)|e2e-spec|integration-spec/u, 'the rendered CI names no world layer');
+  for (const hook of ['.husky/pre-commit', '.husky/pre-push']) {
+    const hookText = rendered(hook);
+    if (hookText === undefined) continue;
+    assert.doesNotMatch(hookText, /test:(?:e2e|integration|contract)|--selectProjects[ =]+(?:e2e|integration|contract)|typecheck:tests/u, `${hook} runs no world layer`);
+  }
+});
+
+test(`no managed workflow other than ci.yml runs a world layer`, () => {
+  for (const target of renderTargets(declaration(), { sonarExclusions: '' }).filter((item) => /^\.github\/workflows\/.+\.ya?ml$/u.test(item.path))) {
+    assert.doesNotMatch(String(target.content), /test:(?:e2e|integration|contract)|--selectProjects[ =]+(?:e2e|integration|contract)/u, target.path);
+  }
+});

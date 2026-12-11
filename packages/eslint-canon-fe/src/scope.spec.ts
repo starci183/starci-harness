@@ -9,10 +9,10 @@ import { contextAt } from "../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
 import { classifyImport } from "./lib/scope.ts"
 
-const setup = (t: TestContext, edition: "lite" | "full") => {
+const setup = (t: TestContext) => {
   const root = mkdtempSync(join(tmpdir(), "fe-import-owner-"))
   t.after(() => rmSync(root, { recursive: true, force: true }))
-  const declaration = { ...appDeclaration("fe", { apps: [{ name: "web", kind: "next" }] }), edition }
+  const declaration = { ...appDeclaration("fe", { apps: [{ name: "web", kind: "next" }] }) }
   const hfs = hfsFromDeclaration(declaration, root)
   const context = contextAt(join(root, "apps/web/src/app/[locale]/page.tsx"), hfs)
   const write = (file: string) => {
@@ -23,31 +23,29 @@ const setup = (t: TestContext, edition: "lite" | "full") => {
   return { context, write }
 }
 
-for (const edition of ['lite'] as const) {
-  test(`${edition} classifies an existing public auth barrel instead of a hypothetical module file`, (t) => {
-    const { context, write } = setup(t, edition)
-    write("modules/auth/index.ts")
-    assert.equal(classifyImport(context, "@/modules/auth")?.slot, "fe.modules.auth")
-    assert.equal(classifyImport(context, "../../modules/auth")?.slot, "fe.modules.auth")
-    assert.equal(classifyImport(context, "@/modules/auth/index.ts")?.slot, "fe.modules.auth")
-  })
+test(`classifies an existing public auth barrel instead of a hypothetical module file`, (t) => {
+  const { context, write } = setup(t)
+  write("modules/auth/index.ts")
+  assert.equal(classifyImport(context, "@/modules/auth")?.slot, "fe.modules.auth")
+  assert.equal(classifyImport(context, "../../modules/auth")?.slot, "fe.modules.auth")
+  assert.equal(classifyImport(context, "@/modules/auth/index.ts")?.slot, "fe.modules.auth")
+})
 
-  test(`${edition} preserves explicit files and file-before-directory resolution`, (t) => {
-    const { context, write } = setup(t, edition)
-    write("modules/auth.ts")
-    write("modules/auth/index.ts")
-    write("modules/auth/recovery.tsx")
-    assert.equal(classifyImport(context, "@/modules/auth")?.slot, "fe.modules")
-    assert.equal(classifyImport(context, "@/modules/auth.ts")?.slot, "fe.modules")
-    assert.equal(classifyImport(context, "@/modules/auth/recovery.tsx")?.slot, "fe.modules.auth")
-    assert.equal(classifyImport(context, "@/modules/auth/recovery")?.slot, "fe.modules.auth")
-  })
+test(`preserves explicit files and file-before-directory resolution`, (t) => {
+  const { context, write } = setup(t)
+  write("modules/auth.ts")
+  write("modules/auth/index.ts")
+  write("modules/auth/recovery.tsx")
+  assert.equal(classifyImport(context, "@/modules/auth")?.slot, "fe.modules")
+  assert.equal(classifyImport(context, "@/modules/auth.ts")?.slot, "fe.modules")
+  assert.equal(classifyImport(context, "@/modules/auth/recovery.tsx")?.slot, "fe.modules.auth")
+  assert.equal(classifyImport(context, "@/modules/auth/recovery")?.slot, "fe.modules.auth")
+})
 
-  test(`${edition} keeps wrong-owner isolation and existing virtual input classification`, (t) => {
-    const { context, write } = setup(t, edition)
-    write("modules/config/index.ts")
-    assert.equal(classifyImport(context, "@/modules/config")?.slot, "fe.modules.config")
-    assert.equal(classifyImport(context, "@/modules/auth/server")?.slot, "fe.modules.auth")
-    assert.equal(classifyImport(context, "next/server"), null)
-  })
-}
+test(`keeps wrong-owner isolation and existing virtual input classification`, (t) => {
+  const { context, write } = setup(t)
+  write("modules/config/index.ts")
+  assert.equal(classifyImport(context, "@/modules/config")?.slot, "fe.modules.config")
+  assert.equal(classifyImport(context, "@/modules/auth/server")?.slot, "fe.modules.auth")
+  assert.equal(classifyImport(context, "next/server"), null)
+})

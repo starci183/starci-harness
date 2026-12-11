@@ -10,7 +10,7 @@ import { localizeErrorsPlugin } from "./localize-errors.mapper"
 
 @Module({})
 /**
- * The one code-first Apollo server of the api app, the same in both editions: the schema from the resolvers the feature
+ * The one code-first Apollo server of the api app: the schema from the resolvers the feature
  * transports provide, the shared error formatter, a depth limit and the localize plugin. The schema snapshot is
  * `npm run contract:emit` (contracts/<app>/schema.graphql), never written at boot.
  */

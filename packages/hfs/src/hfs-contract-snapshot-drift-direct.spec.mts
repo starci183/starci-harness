@@ -12,13 +12,12 @@ import { contractFindings } from '../runtime/scripts/hfs/rules/contract.mjs';
 const SNAPSHOT = 'contracts/api/schema.graphql';
 const TRANSPORT = 'src/features/api/orders/transport/graphql/orders-graphql.module.ts';
 
-function contractInput(t: TestContext, edition: string, withSnapshot: boolean) {
+function contractInput(t: TestContext, withSnapshot: boolean) {
   const appRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-direct-contract-'));
   t.after(() => fs.rmSync(appRoot, { recursive: true, force: true }));
   const repoRoot = path.join(appRoot, 'be');
   fs.writeFileSync(path.join(appRoot, 'hfs.json'), JSON.stringify({
-    hfs: 3, kind: 'app', project: 'proof', edition,
-    sides: {
+    hfs: 3, kind: 'app', project: 'proof', sides: {
       be: { apps: [{ name: 'api', kind: 'api' }], optionalSlots: ['be.contract.graphql'] },
       fe: { apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] },
     },
@@ -37,15 +36,13 @@ function contractInput(t: TestContext, edition: string, withSnapshot: boolean) {
   return { repoRoot, files: contents.map(([file]) => file), repo: resolver.repo, resolver };
 }
 
-for (const edition of ['lite'] as const) {
-  test(`invalid: a GraphQL app missing its committed snapshot is refused`, t => {
-    const input = contractInput(t, edition, false);
-    assert.deepEqual(contractFindings(input).map(item => item.code), ['HFS_CONTRACT_SNAPSHOT_DRIFT']);
-  });
+test(`invalid: a GraphQL app missing its committed snapshot is refused`, t => {
+  const input = contractInput(t, false);
+  assert.deepEqual(contractFindings(input).map(item => item.code), ['HFS_CONTRACT_SNAPSHOT_DRIFT']);
+});
 
-  test(`valid: a GraphQL app with its committed snapshot passes`, t => {
-    const input = contractInput(t, edition, true);
-    assert.deepEqual(contractFindings(input), []);
-    assert.equal(contractFindings(input).some(item => item.code === 'HFS_CONTRACT_SNAPSHOT_DRIFT'), false);
-  });
-}
+test(`valid: a GraphQL app with its committed snapshot passes`, t => {
+  const input = contractInput(t, true);
+  assert.deepEqual(contractFindings(input), []);
+  assert.equal(contractFindings(input).some(item => item.code === 'HFS_CONTRACT_SNAPSHOT_DRIFT'), false);
+});

@@ -145,7 +145,7 @@ function bundledFeStack(): FeStack {
 }
 
 /**
- * The marketing fe app of the full starter: it calls no back end, so the shared app core (`apps/__app__/`) is not written into
+ * The marketing fe app of the starter: it calls no back end, so the shared app core (`apps/__app__/`) is not written into
  * it and the repository keeps one transport client folder (FE_TRANSPORT_OWNER).
  */
 const MARKETING_FE_APPS = Object.freeze(new Set(['landing']));
@@ -760,7 +760,7 @@ export function settleScaffoldBranches(root: string, name: string, git: Scaffold
   return { committed: true, branch: 'dev', detail: '' };
 }
 
-export function scaffoldApp({ name, into, presets, harness, sides = ['be', 'fe'], contract = 'graphql', registryVisibility = 'public', basePort = scaffoldBasePort(name), manifest = loadSlotManifest(), pins = canonPins({ harness }), lock = npmLock, initGit = gitInit, now = () => new Date() }: { name: string, into: string, presets: Presets | null | undefined, harness: { version?: string | undefined } | undefined, edition?: string, sides?: readonly ProjectSide[], contract?: ContractKind, registryVisibility?: string, /** The dev environment's base (scaffoldBase); the name's base when absent. */ basePort?: number, manifest?: SlotManifest, pins?: Pins, lock?: (root: string) => LockResult, initGit?: InitGit, now?: () => Date }): { root: string, files: string[] } {
+export function scaffoldApp({ name, into, presets, harness, sides = ['be', 'fe'], contract = 'graphql', registryVisibility = 'public', basePort = scaffoldBasePort(name), manifest = loadSlotManifest(), pins = canonPins({ harness }), lock = npmLock, initGit = gitInit, now = () => new Date() }: { name: string, into: string, presets: Presets | null | undefined, harness: { version?: string | undefined } | undefined, sides?: readonly ProjectSide[], contract?: ContractKind, registryVisibility?: string, /** The dev environment's base (scaffoldBase); the name's base when absent. */ basePort?: number, manifest?: SlotManifest, pins?: Pins, lock?: (root: string) => LockResult, initGit?: InitGit, now?: () => Date }): { root: string, files: string[] } {
   if (!NAME.test(String(name))) throw new ScaffoldError('HFS_SCAFFOLD_NAME_INVALID', `the app name ${name} must be kebab-case (a project name: ${NAME})`);
   const root = path.resolve(into, name);
   const existing = fs.lstatSync(root, { throwIfNoEntry: false });

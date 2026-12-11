@@ -1,4 +1,4 @@
-# The front-end stack of every app, both editions: for each concern the ONE library, its home (slot ids of
+# The front-end stack of every app: for each concern the ONE library, its home (slot ids of
 # hfs/slots.yaml), the pattern rule that teaches its use when there is a decision beyond the choice, and the
 # alternatives a front end never depends on. Versions are stack/pins.yaml only. `core` packages are installed by every
 # scaffold; `opt` packages when a feature needs the concern. The lint rule fe-stack-import (R244) refuses `forbids`;
@@ -95,7 +95,7 @@ concerns:
     home: [fe.modules.auth]
     pattern: FE-AUTH
     forbids: ['@supabase/supabase-js', '@supabase/ssr', '@supabase/auth-js', jose, jwt-decode, next-auth, '@auth/core', keycloak-js, oidc-client-ts]
-    why: the session issuer's client of the app (lite - one @starci/auth client over the app's own back-end auth doors; full - one @starci/auth/client/oidc client, or the app's own door client when its back end holds the session); identity only, never data.
+    why: the session issuer's client of the app (one @starci/auth client over the app's own back-end auth doors); identity only, never data.
   - id: i18n
     tier: core
     packages: [next-intl, '@starci/next-i18n']

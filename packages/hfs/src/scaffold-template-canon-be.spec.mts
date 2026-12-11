@@ -1,8 +1,8 @@
-// scaffold-template-canon-be.spec.mts - the skeleton's platform capabilities, code and specs, the lite sign-in (identity and passport), its
+// scaffold-template-canon-be.spec.mts - the skeleton's platform capabilities, code and specs, the sign-in (identity and passport), its
 // specs included, and the store adapters of integrations/seed (the data standard, R426) pass the back-end canon they ship with, its borrowed typescript-eslint, stylistic and Sonar way rules included (shippedCanon), and so do the entity base of platform/database and the table entity that extends it, which
-// the first `starci app add table` writes in either edition (persistence.md BE-PERSISTENCE-3).
+// the first `starci app add table` writes (persistence.md BE-PERSISTENCE-3).
 // An app copies a platform capability byte-identical, so a skeleton file the canon refuses is a finding every app inherits
-// and cannot fix. Each edition is scaffolded into a temp folder and every file under its src/modules/platform is linted, typed, with the
+// and cannot fix. The starter is scaffolded into a temp folder and every file under its src/modules/platform is linted, typed, with the
 // starci-be rules of @starci/eslint-canon-be (the sibling package's built entry, typed by its declarations: the factory the rendered
 // be/eslint.config.mjs calls). The parser reads a tsconfig that extends the app's own and adds only where this package's installs live, so the
 // rules judge the real types of Nest, undici, node and the kit; the kit is copied to node_modules/@starci/jest-preset,
@@ -85,12 +85,12 @@ const installSeed = (root: string) => {
   for (const part of ['package.json', 'dist']) fs.cpSync(path.join(SEED, part), path.join(root, 'node_modules', '@starci', 'seed', part), { recursive: true });
 };
 
-/** The sign-in package, built, where a lite app installs it (its dependencies resolve from the package's own installs). */
+/** The sign-in package, built, where an app installs it (its dependencies resolve from the package's own installs). */
 const installAuth = (root: string) => {
   for (const part of ['package.json', 'dist']) fs.cpSync(path.join(AUTH, part), path.join(root, 'node_modules', '@starci', 'auth', part), { recursive: true });
 };
 
-/** The mail package, built, where a lite app installs it (the email doors send through its Mailer). */
+/** The mail package, built, where an app installs it (the email doors send through its Mailer). */
 const installMail = (root: string) => {
   for (const part of ['package.json', 'dist']) fs.cpSync(path.join(MAIL, part), path.join(root, 'node_modules', '@starci', 'mail', part), { recursive: true });
 };
@@ -112,7 +112,7 @@ const assertConnectRetry = (module: string) => {
   assert.doesNotMatch(module, /retryAttempts: (?!10\b)\d+/u);
 };
 
-/** Adds one table the way `starci app add table` does; a full app's starter connection names no provider, so it is declared postgres. */
+/** Adds one table the way `starci app add table` does; the starter connection names no provider, so it is declared postgres. */
 const addTable = (root: string) => {
   const file = path.join(root, 'hfs.json');
   const hfs = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -121,44 +121,41 @@ const addTable = (root: string) => {
   addKind({ repoRoot: root, noun: 'table', name: 'widgets' });
 };
 
-for (const edition of ['lite'] as const) {
-  test(`the ${edition} skeleton's platform capabilities pass the starci-be canon`, { timeout: 300_000 }, async (t) => {
-    const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-template-canon-be-'), harness: { version: '1.1.0-alpha.3' }, edition,
-      presets: bundledPresets(), lock: lockedOk, initGit: init });
-    assert.equal(fs.existsSync(path.join(root, 'be', ENTITY_BASE)), false, 'a starter carries no entity base: no starter table extends it (R25)');
-    assertConnectRetry(fs.readFileSync(path.join(root, 'be', 'src/modules/platform/database/database.module.ts'), 'utf8'));
-    addTable(root);
-    gitAdd(installTypeScript(root));
-    installKit(root);
-    installNestKit(root);
-    installCommon(root);
-    installSeed(root);
-    if (edition === 'lite') { installAuth(root); installMail(root); }
-    const be = path.join(root, 'be');
-    const project = lintProject(be);
-    // reason: the canon answers typescript-eslint's FlatConfig blocks; they are eslint's flat config, but under exactOptionalPropertyTypes its
-    // LanguageOptions lacks the index signature eslint's own type declares, so the one boundary is named here.
-    const config = shippedCanon(await starciBeConfig({ hfs: loadHfs(pathToFileURL(path.join(be, 'eslint.config.mjs')).href) }) as Linter.Config[]);
-    assert.ok(config.some((block) => Object.keys(block.rules ?? {}).includes('starci-be/http-needs-timeout')), 'the canon rules are on');
-    assert.ok(config.some((block) => Object.keys(block.rules ?? {}).includes('@typescript-eslint/array-type')), 'the borrowed rules are on');
-    const eslint = new ESLint({ cwd: be, overrideConfigFile: true, errorOnUnmatchedPattern: false, overrideConfig: [
-      ...config, { files: ['**/*.ts'], languageOptions: { parserOptions: { projectService: false, project, tsconfigRootDir: be } } },
-    ] });
-    // lite also lints the specs beside the logic files be.integrations.passport declares (`logic`): unit specs held to the canon form.
-    const passportSpecs = edition === 'lite' ? ['kit'].map((part) => `src/modules/integrations/passport/passport.${part}.spec.ts`) : [];
-    const signIn = edition === 'lite' ? ['src/modules/domain/identity/**/*.ts', 'src/modules/integrations/passport/{index,passport.config,passport.decorators,passport.kit,passport.kit.spec,passport.options,passport.module,passport.module-definition}.ts', 'src/modules/integrations/passport/errors/*.ts', 'src/tests/fixtures/builders/identity.builder.ts'] : [];
-    const results = await eslint.lintFiles(['src/modules/platform/**/*.ts', SEED_INTEGRATION, TABLE_ENTITY, ...passportSpecs, ...signIn]);
-    const linted = results.map((result) => path.relative(be, result.filePath).split(path.sep).join('/'));
-    assert.ok(linted.includes('src/modules/platform/http/fetch-http-client.client.ts'), 'the client is linted');
-    assert.ok(linted.includes('src/modules/platform/http/fetch-http-client.client.spec.ts'), 'its spec is linted');
-    assert.ok(linted.includes('src/modules/integrations/seed/database.adapter.ts') && linted.includes('src/modules/integrations/seed/seed.module.ts'), 'the store adapter and the module that composes it are linted');
-    for (const spec of passportSpecs) assert.ok(linted.includes(spec), `${spec} is linted`);
-    assert.ok(linted.includes(ENTITY_BASE) && linted.includes(TABLE_ENTITY), 'the entity base and the table entity extending it are linted');
-    const entity = fs.readFileSync(path.join(be, TABLE_ENTITY), 'utf8');
-    assert.match(entity, /extends UuidAbstractEntity \{/u);
-    assert.doesNotMatch(entity, /name: "(?:id|created_at|updated_at)"/u, 'the table entity inherits id and its timestamps');
-    assert.match(fs.readFileSync(path.join(be, 'src/modules/platform/database/index.ts'), 'utf8'), /^export \{ UuidAbstractEntity \} from "\.\/abstract\.entity"$/mu);
-    const findings = results.flatMap((result) => result.messages.map((message) => `${path.relative(be, result.filePath).split(path.sep).join('/')}:${message.line} ${message.ruleId ?? 'parse'} ${message.message}`));
-    assert.deepEqual(findings, []);
-  });
-}
+test(`the skeleton's platform capabilities pass the starci-be canon`, { timeout: 300_000 }, async (t) => {
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-template-canon-be-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  assert.equal(fs.existsSync(path.join(root, 'be', ENTITY_BASE)), false, 'a starter carries no entity base: no starter table extends it (R25)');
+  assertConnectRetry(fs.readFileSync(path.join(root, 'be', 'src/modules/platform/database/database.module.ts'), 'utf8'));
+  addTable(root);
+  gitAdd(installTypeScript(root));
+  installKit(root);
+  installNestKit(root);
+  installCommon(root);
+  installSeed(root);
+  installAuth(root); installMail(root);
+  const be = path.join(root, 'be');
+  const project = lintProject(be);
+  // reason: the canon answers typescript-eslint's FlatConfig blocks; they are eslint's flat config, but under exactOptionalPropertyTypes its
+  // LanguageOptions lacks the index signature eslint's own type declares, so the one boundary is named here.
+  const config = shippedCanon(await starciBeConfig({ hfs: loadHfs(pathToFileURL(path.join(be, 'eslint.config.mjs')).href) }) as Linter.Config[]);
+  assert.ok(config.some((block) => Object.keys(block.rules ?? {}).includes('starci-be/http-needs-timeout')), 'the canon rules are on');
+  assert.ok(config.some((block) => Object.keys(block.rules ?? {}).includes('@typescript-eslint/array-type')), 'the borrowed rules are on');
+  const eslint = new ESLint({ cwd: be, overrideConfigFile: true, errorOnUnmatchedPattern: false, overrideConfig: [
+    ...config, { files: ['**/*.ts'], languageOptions: { parserOptions: { projectService: false, project, tsconfigRootDir: be } } },
+  ] });
+  // the lint also covers the specs beside the logic files be.integrations.passport declares (`logic`): unit specs held to the canon form.
+  const passportSpecs = ['kit'].map((part) => `src/modules/integrations/passport/passport.${part}.spec.ts`);
+  const signIn = ['src/modules/domain/identity/**/*.ts', 'src/modules/integrations/passport/{index,passport.config,passport.decorators,passport.kit,passport.kit.spec,passport.options,passport.module,passport.module-definition}.ts', 'src/modules/integrations/passport/errors/*.ts', 'src/tests/fixtures/builders/identity.builder.ts'];
+  const results = await eslint.lintFiles(['src/modules/platform/**/*.ts', SEED_INTEGRATION, TABLE_ENTITY, ...passportSpecs, ...signIn]);
+  const linted = results.map((result) => path.relative(be, result.filePath).split(path.sep).join('/'));
+  assert.ok(linted.includes('src/modules/platform/http/fetch-http-client.client.ts'), 'the client is linted');
+  assert.ok(linted.includes('src/modules/platform/http/fetch-http-client.client.spec.ts'), 'its spec is linted');
+  assert.ok(linted.includes('src/modules/integrations/seed/database.adapter.ts') && linted.includes('src/modules/integrations/seed/seed.module.ts'), 'the store adapter and the module that composes it are linted');
+  for (const spec of passportSpecs) assert.ok(linted.includes(spec), `${spec} is linted`);
+  assert.ok(linted.includes(ENTITY_BASE) && linted.includes(TABLE_ENTITY), 'the entity base and the table entity extending it are linted');
+  const entity = fs.readFileSync(path.join(be, TABLE_ENTITY), 'utf8');
+  assert.match(entity, /extends UuidAbstractEntity \{/u);
+  assert.doesNotMatch(entity, /name: "(?:id|created_at|updated_at)"/u, 'the table entity inherits id and its timestamps');
+  assert.match(fs.readFileSync(path.join(be, 'src/modules/platform/database/index.ts'), 'utf8'), /^export \{ UuidAbstractEntity \} from "\.\/abstract\.entity"$/mu);
+  const findings = results.flatMap((result) => result.messages.map((message) => `${path.relative(be, result.filePath).split(path.sep).join('/')}:${message.line} ${message.ruleId ?? 'parse'} ${message.message}`));
+  assert.deepEqual(findings, []);
+});

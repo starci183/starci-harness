@@ -107,7 +107,7 @@ rules:
     covers: repo/hfs-plaintext-secret
   - id: R10
     code: HFS_STACKS_SHAPE
-    law: "`.starcistacks` has the edition-aware standard shape: dependencies run in Docker in development and the app runs on hardened Swarm stacks in production, with recurring work app-owned."
+    law: "`.starcistacks` has the standard shape: dependencies run in Docker in development and the app runs on hardened Swarm stacks in production, with recurring work app-owned."
     failureCodes:
       - HFS_STACKS_SHAPE
     enforcers:
@@ -1308,7 +1308,7 @@ rules:
     law: Every pattern a back end declares has an integration test titled `<pattern>/<scenario>` for each scenario of `ruleParams.be.patternScenarios`; a declared pattern with no scenario to name still needs an integration spec to exist.
     failureCodes:
       - BE_PATTERN_SPEC_MISSING
-      - BE_LITE_PROOF_LANE_MISSING
+      - BE_PROOF_LANE_MISSING
     enforcers:
       - {kind: hfs, id: proof-lane}
     covers: repo/be-pattern-spec-missing
@@ -1493,7 +1493,7 @@ rules:
     covers: code/be-webhook-unverified
   - id: R184
     code: BE_REALTIME_SHAPE
-    law: A realtime file is the one door its role names (gateway, subscription or SSE controller), and all three doors are served from the api process in both editions.
+    law: A realtime file is the one door its role names (gateway, subscription or SSE controller), and all three doors are served from the api process.
     failureCodes:
       - BE_REALTIME_SHAPE
     enforcers:
@@ -1572,17 +1572,16 @@ rules:
       - {kind: hfs, id: coverage-scope-drift}
     covers: repo/hfs-coverage-scope-drift
   - id: R212
-    code: HFS_EDITION_DEPRECATED
-    law: "An app has ONE edition, what the live apps run. (a) The full code structure, slots, patterns and back-end unit specs. (b) No Work features catalog: `.starciwork` is optional and admits only .gitignore, workspace.yaml, brand/** and the product concepts. (c) Chat agents code directly and run the app gates before each commit; no Kernel op is required. (d) The app runs its own stack on Docker Swarm with the backing services it declares: its own PostgreSQL db service, S3-compatible storage, Passport identity, and one minimal instance of each backing service hfs.json sides.be.backing declares (Redis for the queue, Qdrant for vectors); a client library of an undeclared backing service is HFS_BACKING_UNDECLARED and a declared service no dependency consumes (and no imported back-end module src/modules/integrations/<service>/, the client an app writes over the service's own protocol) is HFS_BACKING_UNUSED. The event bus is pgmq in the db service, the queue BullMQ on the declared Redis fed by the Postgres outbox. (e) The integration and e2e test world (useTestWorld, a browser journey) is allowed and runs only on request (R12). The hfs.json `edition` field is deprecated: any value is accepted and ignored with the warning HFS_EDITION_DEPRECATED, and the field is dropped in a later train."
+    code: HFS_STARCIWORK_FORBIDDEN
+    law: "An app has ONE edition, what the live apps run. (a) The code structure, slots, patterns and back-end unit specs. (b) No Work features catalog: `.starciwork` is optional and admits only .gitignore, workspace.yaml, brand/** and the product concepts. (c) Chat agents code directly and run the app gates before each commit; no Kernel op is required. (d) The app runs its own stack on Docker Swarm with the backing services it declares: its own PostgreSQL db service, S3-compatible storage, Passport identity, and one minimal instance of each backing service hfs.json sides.be.backing declares (Redis for the queue, Qdrant for vectors); a client library of an undeclared backing service is HFS_BACKING_UNDECLARED and a declared service no dependency consumes (and no imported back-end module src/modules/integrations/<service>/, the client an app writes over the service's own protocol) is HFS_BACKING_UNUSED. The event bus is pgmq in the db service, the queue BullMQ on the declared Redis fed by the Postgres outbox. (e) The integration and e2e test world (useTestWorld, a browser journey) is allowed and runs only on request (R12)."
     failureCodes:
-      - HFS_EDITION_DEPRECATED
-      - HFS_STARCIWORK_LITE_FORBIDDEN
+      - HFS_STARCIWORK_FORBIDDEN
       - HFS_BACKING_UNDECLARED
       - HFS_BACKING_UNUSED
     enforcers:
       - {kind: hfs, id: edition}
-      - {kind: hfs, id: lite-brand-work}
-    covers: repo/hfs-edition-deprecated
+      - {kind: hfs, id: brand-work}
+    covers: repo/hfs-starciwork-forbidden
   - id: R213
     code: DB_MIGRATION_SHAPE
     law: "A migration is `db/migrations/<ts14>_<kebab>.sql` with a valid unique stamp sorting after the committed active migrations, parses as PostgreSQL, carries no transaction control (it is applied in one transaction with its history row), and is immutable once on the base. A declared one-time baseline reset (hfs.json `db.baselineReset` = `{ baseline, ruling, date, reason }`, declared by an app that keeps no data worth migrating) makes the one declared baseline file (`-- starci:baseline-reset <ruling>` header) the new base chain while it is not yet on the base branch: the removal of every older active file and of the archive is accepted (R213 immutability, R257 archive immutability); exactly one file may carry the marker, no older active file may stay, and later migrations sort after the baseline. While it is pending the baseline is the base chain concatenated: every active migration of the base follows its own `-- starci:baseline-source <ts14>_<name>.sql` line, whole and unchanged, in stamp order, beside the sources the branch brought (DB_BASELINE_SHAPE otherwise). Once the baseline is on the base branch the declaration is spent and every rule applies to it unchanged; without the declaration nothing changes."
@@ -1611,13 +1610,13 @@ rules:
       - {kind: hfs, id: db-privileged-objects}
     covers: repo/db-definer-safe
   - id: R220
-    code: HFS_LITE_SECRET_CUSTODY
+    code: HFS_SECRET_CUSTODY
     law: An app holds no secret material in the tree outside the sealed `.starcistacks/<env>/secrets/<slug>.enc` members.
     failureCodes:
-      - HFS_LITE_SECRET_CUSTODY
+      - HFS_SECRET_CUSTODY
     enforcers:
       - {kind: hfs, id: secret-custody}
-    covers: repo/hfs-lite-secret-custody
+    covers: repo/hfs-secret-custody
   - id: R235
     code: SCAN_SMELL
     law: Code carries none of the Sonar way smells a lint rule can decide, each on at error in both canons (a leftover `TODO` marker comment among them, written as the upper-case word or as `todo:` and `todo(`; the noun in prose or a name is no marker), outside the files specs name (the specs run the test-scoped rules of the profile), and no raw U+2028, U+2029, U+0085 or bidirectional control character in any file, which the scanner counts as a line break and the language does not (the scan aborts with "Line n is out of range"); the finding names the escape to write.
@@ -1969,7 +1968,7 @@ rules:
     covers: repo/stacks-backing-undeclared-store
   - id: R277
     code: HFS_SECRET_PLAINTEXT_FILE
-    law: A tracked secret exists only as a sops envelope under `.starcistacks/<env>/secrets/`, in every edition; a business package may also commit `packages/<pkg>/secrets/<name>.sops.yaml`, only as a valid sops document (every leaf `ENC[...]`, a `sops` block with age recipients) sealed to the recipients of its own `packages/<pkg>/.sops.yaml`.
+    law: A tracked secret exists only as a sops envelope under `.starcistacks/<env>/secrets/`; a business package may also commit `packages/<pkg>/secrets/<name>.sops.yaml`, only as a valid sops document (every leaf `ENC[...]`, a `sops` block with age recipients) sealed to the recipients of its own `packages/<pkg>/.sops.yaml`.
     failureCodes:
       - HFS_SECRET_PLAINTEXT_FILE
       - HFS_PACKAGE_SECRET_NOT_SEALED
@@ -2351,7 +2350,7 @@ rules:
     covers: code/be-ai-gateway-client
   - id: R328
     code: BE_AUTH_PASSPORT_OWNER
-    law: "The identity libraries (@nestjs/passport, passport, passport-google-oauth20, passport-local, passport-oauth2, @nestjs/jwt, jose and bcryptjs) are the dependencies of @starci/auth, the one sign-in package of both editions, and are imported by no app file; @starci/auth and @starci/auth/server are imported only by integrations/passport (lite), @starci/auth/oidc only by integrations/keycloak (full, which also composes the issuer presets, the GitHub Actions CI attestation among them), @starci/auth/contracts and @starci/auth/testing only by those two glues. bcrypt and every Supabase client are owned nowhere."
+    law: "The identity libraries (@nestjs/passport, passport, passport-google-oauth20, passport-local, passport-oauth2, @nestjs/jwt, jose and bcryptjs) are the dependencies of @starci/auth, the one sign-in package, and are imported by no app file; @starci/auth and @starci/auth/server are imported only by integrations/passport, @starci/auth/oidc only by the integration that composes the issuer presets (the GitHub Actions CI attestation among them), @starci/auth/contracts and @starci/auth/testing only by those glues. bcrypt and every Supabase client are owned nowhere."
     failureCodes:
       - BE_AUTH_PASSPORT_OWNER
     enforcers:
@@ -2384,13 +2383,13 @@ rules:
       - {kind: eslint-be, id: infra-import-owner}
     covers: code/be-storage-owner
   - id: R332
-    code: LITE_DB_MIGRATION
+    code: DB_MIGRATION_PATH
     law: An app's schema lives only in `db/` (`db/migrations/<ts14>_<kebab>.sql`, its archive, the managed `db/bootstrap.sql`; any other SQL under `db/` is refused); the tree holds no `supabase/` folder and no SQL outside `db/` but the `sql/` entries of its seed levels in `.starcistacks/` (R375).
     failureCodes:
-      - LITE_DB_MIGRATION
+      - DB_MIGRATION_PATH
     enforcers:
-      - {kind: hfs, id: lite-db-path}
-    covers: repo/lite-db-migration
+      - {kind: hfs, id: db-path}
+    covers: repo/db-migration-path
   - id: R333
     code: BE_ENTITY_SCHEMA_DRIFT
     law: Every TypeORM entity column of an app's entity list matches the schema its `db/migrations` build; `starci app db drift` applies `db/bootstrap.sql` and every migration to an empty database and compares each column; an app that declares sides.be.engineOwned also has the partitions, views, CHECKs and indexes of the engine-owned objects compared with the engine's entity manifest, both ways.
@@ -2401,7 +2400,7 @@ rules:
     covers: repo/be-entity-schema-drift
   - id: R334
     code: BE_PERSISTENCE_NO_RAW_SQL
-    law: "Lite TypeScript holds no SQL text, outside the test world. A table is read and written through its TypeORM entity on an EntityManager (domain code the injected one; specs, builders, fixtures and the test world the world's `world.db.<connection>`): find, save, update, delete, upsert, a pessimistic `lock` option, `createQueryBuilder(Entity, \"alias\")` with named parameters; never a table-name builder or a Repository. Every table a migration creates has an entity. Anything else is a database function, called through `callDbFunction` of `platform/database/database.client.ts`, which names only a function that `ruleParams.be.dbFunctions` or hfs.json `sides.be.dbFunctions` lists with a reason: a function of a migration, schema-qualified (`public.job_claim`); an extension function, schema-qualified; a pg built-in of the canon's list, bare (`pg_notify`, called in pg_catalog). `database.client.ts` alone composes SQL text (the call statement and LISTEN), from parts its validator checked; `advisoryXactLock` and `notify` are `callDbFunction` calls of built-ins there. The only other `.query(` outside the world is the pass-through of a file that `ruleParams.be.sqlPassThrough` or hfs.json `sides.be.sqlPassThrough` lists with a reason, whose text is not the app's own (the tracked seed, a customer data-source read, an outside session's setup), with a plain string first argument, never a template or a `+`. The test world `src/tests/world` may hold raw SQL, as `sql`-tagged text with numbered `$n` parameters (and `<name>.sql.ts` files), only for what neither an entity nor a listed function expresses: a privilege or row-level-security probe, catalog, cron or trigger introspection, a pgmq queue table, a lock or failure probe; in the world too plain CRUD on an application table goes through its entity, an application function through `callDbFunction`, and seeded rows come from builders (R98). No `sql` template, `*.sql.ts`, `sql`/`ident` import or other `.query(` exists anywhere else."
+    law: "TypeScript holds no SQL text, outside the test world. A table is read and written through its TypeORM entity on an EntityManager (domain code the injected one; specs, builders, fixtures and the test world the world's `world.db.<connection>`): find, save, update, delete, upsert, a pessimistic `lock` option, `createQueryBuilder(Entity, \"alias\")` with named parameters; never a table-name builder or a Repository. Every table a migration creates has an entity. Anything else is a database function, called through `callDbFunction` of `platform/database/database.client.ts`, which names only a function that `ruleParams.be.dbFunctions` or hfs.json `sides.be.dbFunctions` lists with a reason: a function of a migration, schema-qualified (`public.job_claim`); an extension function, schema-qualified; a pg built-in of the canon's list, bare (`pg_notify`, called in pg_catalog). `database.client.ts` alone composes SQL text (the call statement and LISTEN), from parts its validator checked; `advisoryXactLock` and `notify` are `callDbFunction` calls of built-ins there. The only other `.query(` outside the world is the pass-through of a file that `ruleParams.be.sqlPassThrough` or hfs.json `sides.be.sqlPassThrough` lists with a reason, whose text is not the app's own (the tracked seed, a customer data-source read, an outside session's setup), with a plain string first argument, never a template or a `+`. The test world `src/tests/world` may hold raw SQL, as `sql`-tagged text with numbered `$n` parameters (and `<name>.sql.ts` files), only for what neither an entity nor a listed function expresses: a privilege or row-level-security probe, catalog, cron or trigger introspection, a pgmq queue table, a lock or failure probe; in the world too plain CRUD on an application table goes through its entity, an application function through `callDbFunction`, and seeded rows come from builders (R98). No `sql` template, `*.sql.ts`, `sql`/`ident` import or other `.query(` exists anywhere else."
     failureCodes:
       - BE_PERSISTENCE_NO_RAW_SQL
     enforcers:
@@ -2416,14 +2415,14 @@ rules:
       - {kind: eslint-be, id: jobs-scheduler-owner}
     covers: code/be-jobs-scheduler-owner
   - id: R336
-    code: BE_EVENT_BUS_LITE_SHAPE
+    code: BE_EVENT_BUS_SHAPE
     law: "On the event bus (pgmq, delivery at least once and unordered), every event payload type declares dedupeKey, the business key a consumer inbox claims as (consumer, dedupeKey), and a reactor subscribes with a *_TOPIC_QUEUE constant imported from platform/event-bus and literal options, so every subscription is static data."
     failureCodes:
-      - BE_EVENT_BUS_LITE_SHAPE
+      - BE_EVENT_BUS_SHAPE
     enforcers:
       - {kind: eslint-be, id: event-dedupe-key}
       - {kind: eslint-be, id: event-subscription-static}
-    covers: code/be-event-bus-lite-shape
+    covers: code/be-event-bus-shape
   - id: R338
     code: FE_GENERATED_ART_OUTSIDE_FRAME
     law: Generated art, a .webp or .png under the public /images/ tree, renders only through Grammar's Mascot (the character size scale sm, md, lg, hero) or inside a MediaFrame; a bare Image, img or other src-taking element drawing it takes whatever box its page gives.

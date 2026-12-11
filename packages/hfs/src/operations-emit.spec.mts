@@ -1,4 +1,4 @@
-// BE-OPERATIONS-1: runtime schemas are the single source of operation wire bounds, for lite and full alike.
+// BE-OPERATIONS-1: runtime schemas are the single source of operation wire bounds.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

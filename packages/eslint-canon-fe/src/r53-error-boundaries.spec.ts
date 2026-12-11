@@ -35,7 +35,7 @@ interface BoundaryFixture {
   readonly hfs: OpenedHfs;
 }
 
-function boundaryFixture(t: TestContext, edition: 'lite' | 'full'): BoundaryFixture {
+function boundaryFixture(t: TestContext): BoundaryFixture {
   const parent = fs.realpathSync(os.tmpdir());
   const root = fs.mkdtempSync(path.join(parent, 'starci-r53-'));
   t.after(() => {
@@ -45,12 +45,9 @@ function boundaryFixture(t: TestContext, edition: 'lite' | 'full'): BoundaryFixt
   });
   for (const boundary of BOUNDARIES) put(root, boundary);
   put(root, 'apps/web/src/app/[locale]/layout.tsx');
-  const connections = edition === 'lite'
-    ? [{ name: 'core', envPrefix: 'CORE_DB', owner: 'core', isolation: 'schema', provider: 'postgres' }]
-    : [];
+  const connections = [{ name: 'core', envPrefix: 'CORE_DB', owner: 'core', isolation: 'schema', provider: 'postgres' }];
   const declaration = {
-    hfs: 3, kind: 'app', project: 'r53-fixture', edition,
-    sides: {
+    hfs: 3, kind: 'app', project: 'r53-fixture', sides: {
       be: { apps: [{ name: 'core', kind: 'api' }], connections },
       fe: { apps: [{ name: 'web', kind: 'next' }] },
     },
@@ -64,47 +61,45 @@ function boundaryFindings(fixture: BoundaryFixture) {
     .filter((finding) => finding.ruleId === 'FE_ERROR_BOUNDARY_MISSING');
 }
 
-for (const edition of ['lite'] as const) {
-  test(`${edition} accepts complete boundaries and rejects each missing error or loading boundary`, (t) => {
-    const fixture = boundaryFixture(t, edition);
+test(`accepts complete boundaries and rejects each missing error or loading boundary`, (t) => {
+  const fixture = boundaryFixture(t);
+  assert.deepEqual(boundaryFindings(fixture), []);
+  for (const boundary of BOUNDARIES) {
+    fs.rmSync(path.join(fixture.root, boundary));
+    assert.deepEqual(boundaryFindings(fixture).map((finding) => finding.ruleId), ['FE_ERROR_BOUNDARY_MISSING']);
+    assert.deepEqual(boundaryFindings(fixture).map((finding) => finding.path), [boundary]);
+    put(fixture.root, boundary);
     assert.deepEqual(boundaryFindings(fixture), []);
-    for (const boundary of BOUNDARIES) {
-      fs.rmSync(path.join(fixture.root, boundary));
-      assert.deepEqual(boundaryFindings(fixture).map((finding) => finding.ruleId), ['FE_ERROR_BOUNDARY_MISSING']);
-      assert.deepEqual(boundaryFindings(fixture).map((finding) => finding.path), [boundary]);
-      put(fixture.root, boundary);
-      assert.deepEqual(boundaryFindings(fixture), []);
-    }
-  });
+  }
+});
 
-  test(`${edition} accepts the loading and error boundaries held by a route group directly under [locale]`, (t) => {
-    const fixture = boundaryFixture(t, edition);
-    for (const name of ['loading', 'error']) {
-      const plain = `apps/web/src/app/[locale]/${name}.tsx`;
-      fs.rmSync(path.join(fixture.root, plain));
-      assert.deepEqual(boundaryFindings(fixture).map((finding) => finding.path), [plain]);
-      put(fixture.root, `apps/web/src/app/[locale]/(pages)/${name}.tsx`);
-      assert.deepEqual(boundaryFindings(fixture), []);
-    }
-    fs.rmSync(path.join(fixture.root, 'apps/web/src/app/[locale]/(pages)/loading.tsx'));
-    put(fixture.root, 'apps/web/src/app/[locale]/(.)photo/loading.tsx');
-    assert.deepEqual(boundaryFindings(fixture).map((finding) => finding.path), ['apps/web/src/app/[locale]/loading.tsx']);
-  });
+test(`accepts the loading and error boundaries held by a route group directly under [locale]`, (t) => {
+  const fixture = boundaryFixture(t);
+  for (const name of ['loading', 'error']) {
+    const plain = `apps/web/src/app/[locale]/${name}.tsx`;
+    fs.rmSync(path.join(fixture.root, plain));
+    assert.deepEqual(boundaryFindings(fixture).map((finding) => finding.path), [plain]);
+    put(fixture.root, `apps/web/src/app/[locale]/(pages)/${name}.tsx`);
+    assert.deepEqual(boundaryFindings(fixture), []);
+  }
+  fs.rmSync(path.join(fixture.root, 'apps/web/src/app/[locale]/(pages)/loading.tsx'));
+  put(fixture.root, 'apps/web/src/app/[locale]/(.)photo/loading.tsx');
+  assert.deepEqual(boundaryFindings(fixture).map((finding) => finding.path), ['apps/web/src/app/[locale]/loading.tsx']);
+});
 
-  test(`${edition} accepts visible Suspense fallbacks and rejects null or absent loading states`, () => {
-    const tester = canonTester(new RuleTester({
-      languageOptions: { parser, ecmaVersion: 2022, sourceType: 'module', parserOptions: { ecmaFeatures: { jsx: true } } },
-    }));
-    assert.doesNotThrow(() => tester.run('no-null-suspense-fallback', noNullSuspenseFallback, {
-      valid: [
-        { code: 'const Pending = () => <Suspense fallback={<Skeleton />}><Content /></Suspense>' },
-        { code: 'const Pending = () => <React.Suspense fallback={<Skeleton />}><Content /></React.Suspense>' },
-      ],
-      invalid: [
-        { code: 'const Pending = () => <Suspense fallback={null}><Content /></Suspense>', errors: [{ messageId: 'nullFallback' }] },
-        { code: 'const Pending = () => <Suspense><Content /></Suspense>', errors: [{ messageId: 'nullFallback' }] },
-        { code: 'const Pending = () => <Suspense fallback={undefined}><Content /></Suspense>', errors: [{ messageId: 'nullFallback' }] },
-      ],
-    }));
-  });
-}
+test(`accepts visible Suspense fallbacks and rejects null or absent loading states`, () => {
+  const tester = canonTester(new RuleTester({
+    languageOptions: { parser, ecmaVersion: 2022, sourceType: 'module', parserOptions: { ecmaFeatures: { jsx: true } } },
+  }));
+  assert.doesNotThrow(() => tester.run('no-null-suspense-fallback', noNullSuspenseFallback, {
+    valid: [
+      { code: 'const Pending = () => <Suspense fallback={<Skeleton />}><Content /></Suspense>' },
+      { code: 'const Pending = () => <React.Suspense fallback={<Skeleton />}><Content /></React.Suspense>' },
+    ],
+    invalid: [
+      { code: 'const Pending = () => <Suspense fallback={null}><Content /></Suspense>', errors: [{ messageId: 'nullFallback' }] },
+      { code: 'const Pending = () => <Suspense><Content /></Suspense>', errors: [{ messageId: 'nullFallback' }] },
+      { code: 'const Pending = () => <Suspense fallback={undefined}><Content /></Suspense>', errors: [{ messageId: 'nullFallback' }] },
+    ],
+  }));
+});

@@ -4,32 +4,29 @@ import { fileURLToPath } from 'node:url';
 import { loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { declaredHfsView } from '../runtime/scripts/hfs/view.mjs';
 
-const declaration = (edition: string, side: string, pattern: string) => ({
-  hfs: 3, kind: 'app', project: 'demo', edition,
-  sides: {
+const declaration = (side: string, pattern: string) => ({
+  hfs: 3, kind: 'app', project: 'demo', sides: {
     be: { apps: [{ name: 'api', kind: 'api' }], patterns: side === 'be' ? [pattern] : [] },
     fe: { apps: [{ name: 'web', kind: 'next' }], patterns: side === 'fe' ? [pattern] : [] },
   },
 });
 
-for (const edition of ['lite'] as const) {
-  test(`exposes declared proof patterns as immutable lint metadata`, () => {
-    const view = declaredHfsView({
-      runtimeRoot: fileURLToPath(new URL('../runtime/', import.meta.url)),
-      declaration: declaration(edition, 'be', 'idempotency'),
-      repoRoot: process.cwd(), side: 'be',
-    });
-    assert.deepEqual(view.patterns, ['idempotency']);
-    assert.throws(() => (view.patterns as string[]).push('projection'), TypeError); // reason: the readonly type is what the test proves is also frozen at run time
+test(`exposes declared proof patterns as immutable lint metadata`, () => {
+  const view = declaredHfsView({
+    runtimeRoot: fileURLToPath(new URL('../runtime/', import.meta.url)),
+    declaration: declaration('be', 'idempotency'),
+    repoRoot: process.cwd(), side: 'be',
   });
+  assert.deepEqual(view.patterns, ['idempotency']);
+  assert.throws(() => (view.patterns as string[]).push('projection'), TypeError); // reason: the readonly type is what the test proves is also frozen at run time
+});
 
-  test(`admits a cross-cutting pattern owned by the backend proof catalog`, () => {
-    assert.doesNotThrow(() => resolveRepoDeclaration(loadSlotManifest(), declaration(edition, 'be', 'idempotency')));
-  });
+test(`admits a cross-cutting pattern owned by the backend proof catalog`, () => {
+  assert.doesNotThrow(() => resolveRepoDeclaration(loadSlotManifest(), declaration('be', 'idempotency')));
+});
 
-  test(`still refuses unknown patterns and a backend proof pattern on the frontend`, () => {
-    for (const [side, pattern] of [['be', 'no-such-pattern'], ['fe', 'idempotency']] as const) {
-      assert.throws(() => resolveRepoDeclaration(loadSlotManifest(), declaration(edition, side, pattern)), /HFS_DECLARATION_INVALID/);
-    }
-  });
-}
+test(`still refuses unknown patterns and a backend proof pattern on the frontend`, () => {
+  for (const [side, pattern] of [['be', 'no-such-pattern'], ['fe', 'idempotency']] as const) {
+    assert.throws(() => resolveRepoDeclaration(loadSlotManifest(), declaration(side, pattern)), /HFS_DECLARATION_INVALID/);
+  }
+});

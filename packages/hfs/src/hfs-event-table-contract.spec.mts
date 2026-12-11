@@ -16,7 +16,7 @@ const clean = {
   [SNAPSHOT]: JSON.stringify({ schema: 'starci/event-contract@1', service: 'core', events }),
 };
 
-function check(edition: string, override: Record<string, string | null> = {}) {
+function check(override: Record<string, string | null> = {}) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-event-table-'));
   const sources = Object.entries({ ...clean, ...override }).filter(([, text]) => text !== null);
   try {
@@ -25,37 +25,35 @@ function check(edition: string, override: Record<string, string | null> = {}) {
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, text);
     }
-    return serviceFindings({ repoRoot, files: sources.map(([file]) => file), repo: { edition } })
+    return serviceFindings({ repoRoot, files: sources.map(([file]) => file), repo: {} })
       .filter((finding) => finding.code === 'HFS_EVENT_CONTRACT');
   } finally {
     fs.rmSync(repoRoot, { recursive: true, force: true });
   }
 }
 
-for (const edition of ['lite'] as const) {
-  test(`HFS_EVENT_CONTRACT passes matching literal tables and snapshot`, () => {
-    assert.deepEqual(check(edition), []);
-  });
-  test(`HFS_EVENT_CONTRACT refuses missing, stale and invalid snapshots`, () => {
-    for (const snapshot of [null, '{}', '{broken']) {
-      assert.ok(check(edition, { [SNAPSHOT]: snapshot }).some((finding) => finding.code === 'HFS_EVENT_CONTRACT'));
-    }
-  });
-  test(`HFS_EVENT_CONTRACT refuses unknown providers, events and versions`, () => {
-    for (const table of ['{ missing: { "order.placed": 1 } }', '{ core: { "order.unknown": 1 } }', '{ core: { "order.placed": 99 } }']) {
-      assert.ok(check(edition, { [CONSUMER]: `export const CONSUMES = ${table} as const;` }).some((finding) => finding.code === 'HFS_EVENT_CONTRACT'));
-    }
-  });
-  test(`HFS_EVENT_CONTRACT refuses nonliteral tables and unknown compensation`, () => {
-    for (const file of [PROVIDER, CONSUMER]) {
-      const name = file === PROVIDER ? 'EVENTS' : 'CONSUMES';
-      assert.ok(check(edition, { [file]: `export const ${name} = dynamic();` }).some((finding) => finding.code === 'HFS_EVENT_CONTRACT'));
-    }
-    const compensating = { 'order.cancelled': { version: 1, payload: {}, compensates: 'order.unknown' } };
-    assert.ok(check(edition, {
-      [PROVIDER]: `export const EVENTS = ${JSON.stringify(compensating)} as const;`,
-      [SNAPSHOT]: JSON.stringify({ schema: 'starci/event-contract@1', service: 'core', events: compensating }),
-      [CONSUMER]: null,
-    }).some((finding) => finding.code === 'HFS_EVENT_CONTRACT'));
-  });
-}
+test(`HFS_EVENT_CONTRACT passes matching literal tables and snapshot`, () => {
+  assert.deepEqual(check(), []);
+});
+test(`HFS_EVENT_CONTRACT refuses missing, stale and invalid snapshots`, () => {
+  for (const snapshot of [null, '{}', '{broken']) {
+    assert.ok(check({ [SNAPSHOT]: snapshot }).some((finding) => finding.code === 'HFS_EVENT_CONTRACT'));
+  }
+});
+test(`HFS_EVENT_CONTRACT refuses unknown providers, events and versions`, () => {
+  for (const table of ['{ missing: { "order.placed": 1 } }', '{ core: { "order.unknown": 1 } }', '{ core: { "order.placed": 99 } }']) {
+    assert.ok(check({ [CONSUMER]: `export const CONSUMES = ${table} as const;` }).some((finding) => finding.code === 'HFS_EVENT_CONTRACT'));
+  }
+});
+test(`HFS_EVENT_CONTRACT refuses nonliteral tables and unknown compensation`, () => {
+  for (const file of [PROVIDER, CONSUMER]) {
+    const name = file === PROVIDER ? 'EVENTS' : 'CONSUMES';
+    assert.ok(check({ [file]: `export const ${name} = dynamic();` }).some((finding) => finding.code === 'HFS_EVENT_CONTRACT'));
+  }
+  const compensating = { 'order.cancelled': { version: 1, payload: {}, compensates: 'order.unknown' } };
+  assert.ok(check({
+    [PROVIDER]: `export const EVENTS = ${JSON.stringify(compensating)} as const;`,
+    [SNAPSHOT]: JSON.stringify({ schema: 'starci/event-contract@1', service: 'core', events: compensating }),
+    [CONSUMER]: null,
+  }).some((finding) => finding.code === 'HFS_EVENT_CONTRACT'));
+});

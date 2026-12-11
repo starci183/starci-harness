@@ -27,7 +27,7 @@ import { bundledPresets } from '../sync/index.mjs';
 import { nativeTestNode } from './fixtures/heavy-node.mts';
 
 const PORTABLE = { parts: [{ name: 'hfs', sha256: 'h1' }], portable: true, localReasons: [] };
-const declaration = { hfs: 3, kind: 'app', project: 'demo', edition: 'full', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }] } } };
+const declaration = { hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }] } } };
 const WEB_TSCONFIG = { compilerOptions: { strict: true, target: 'es2022', module: 'esnext', moduleResolution: 'bundler', types: [], noEmit: true }, include: ['next-env.d.ts', 'src/**/*.ts', '.next/types/**/*.ts'] };
 const FILES: Readonly<Record<string, string>> = {
   'hfs.json': JSON.stringify(declaration),

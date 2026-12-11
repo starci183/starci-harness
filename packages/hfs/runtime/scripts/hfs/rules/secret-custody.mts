@@ -6,7 +6,7 @@ import { secretFindings } from './secrets.mjs';
 import { found, readText } from './read.mjs';
 import type { Finding, Parsed, Repo } from './rule-types.mjs';
 
-const LITE_SECRET_CUSTODY = 'HFS_LITE_SECRET_CUSTODY';
+const SECRET_CUSTODY = 'HFS_SECRET_CUSTODY';
 
 const LOCKFILE = /(^|\/)package-lock\.json$/u;
 const ROOT_ENV = /^\.env(?:\..*)?$/iu;
@@ -14,7 +14,7 @@ const SECRETS_ENV = /^secrets\.env$/iu;
 const SECRETS_DIRECTORY = /^\.secrets(?:\/|$)/iu;
 const SEALED_HOME = /^\.starcistacks\/[^/]+\/secrets\/[^/]+\.enc(?:\.yaml)?$/iu;
 
-const LITE_SECRET_PATTERNS = Object.freeze([
+const SECRET_PATTERNS = Object.freeze([
   { name: 'supabase-personal-access-token', re: /\bsbp_[A-Za-z0-9_-]{20,}\b/u },
   { name: 'supabase-publishable-key', re: /\bsb_publishable_[A-Za-z0-9_-]{20,}\b/u },
   { name: 'supabase-secret-token', re: /\bsb_secret_[A-Za-z0-9_-]{20,}\b/u },
@@ -39,8 +39,8 @@ const validJwt = (candidate: Parsed) => {
   return typeof decodedHeader?.alg === 'string' && decodedHeader.alg.toLowerCase() !== 'none' && decodedPayload !== null;
 };
 
-const liteSecretPatterns = (line: string) => {
-  const names = LITE_SECRET_PATTERNS.filter(pattern => pattern.re.test(line)).map(pattern => pattern.name);
+const secretPatterns = (line: string) => {
+  const names = SECRET_PATTERNS.filter(pattern => pattern.re.test(line)).map(pattern => pattern.name);
   if ([...line.matchAll(JWT_CANDIDATE)].some(match => validJwt(match[0]))) names.push('signed-jwt');
   return names;
 };
@@ -50,14 +50,14 @@ const inSecretFreeTree = (repo: Repo, file: string) => repo.profile === 'fe' || 
 function custodyPathFinding(file: string, repo: Repo, findings: Finding[]) {
   if (repo.profile === 'app') {
     if (ROOT_ENV.test(file) || SECRETS_ENV.test(file) || SECRETS_DIRECTORY.test(file)) {
-      findings.push(found(LITE_SECRET_CUSTODY, file, `${file} is forbidden at the app root; an app keeps no .env*, secrets.env or .secrets/ custody path.`, { pattern: 'lite-forbidden-entry' }));
+      findings.push(found(SECRET_CUSTODY, file, `${file} is forbidden at the app root; an app keeps no .env*, secrets.env or .secrets/ custody path.`, { pattern: 'forbidden-entry' }));
       return true;
     }
     if (/\.enc(?:\.yaml)?$/iu.test(file) && !SEALED_HOME.test(file)) {
-      findings.push(found(LITE_SECRET_CUSTODY, file, `${file} is a sealed file outside .starcistacks/<env>/secrets/; an app has exactly one encrypted custody path.`, { pattern: 'sealed-file-home' }));
+      findings.push(found(SECRET_CUSTODY, file, `${file} is a sealed file outside .starcistacks/<env>/secrets/; an app has exactly one encrypted custody path.`, { pattern: 'sealed-file-home' }));
     }
   } else if (/\.enc(?:\.yaml)?$/iu.test(file)) {
-    findings.push(found(LITE_SECRET_CUSTODY, file, `${file} is a sealed file inside a side tree; an app keeps *.enc only at the app root under .starcistacks/<env>/secrets/.`, { pattern: 'sealed-file-home' }));
+    findings.push(found(SECRET_CUSTODY, file, `${file} is a sealed file inside a side tree; an app keeps *.enc only at the app root under .starcistacks/<env>/secrets/.`, { pattern: 'sealed-file-home' }));
   }
   return false;
 }
@@ -69,10 +69,10 @@ function providerSecretFindings(repoRoot: string, file: string, repo: Repo, find
   const seen = new Set();
   const lines = text.split(/\r?\n/u);
   for (const [index, line] of lines.entries()) {
-    for (const pattern of liteSecretPatterns(line)) {
+    for (const pattern of secretPatterns(line)) {
       if (seen.has(pattern)) continue;
       seen.add(pattern);
-      findings.push(found(LITE_SECRET_CUSTODY, file, `${file}:${index + 1} holds a provider-shaped secret (${pattern}); an app keeps no secret literal under fe/ or db/.`, { line: index + 1, pattern }));
+      findings.push(found(SECRET_CUSTODY, file, `${file}:${index + 1} holds a provider-shaped secret (${pattern}); an app keeps no secret literal under fe/ or db/.`, { line: index + 1, pattern }));
     }
   }
 }
@@ -91,11 +91,11 @@ export function sealedSecretCustodyFindings({ repoRoot, files, repo }: { repoRoo
  * Drop-in extension of secretFindings for scripts/hfs/check.mts. When an L17 finding identifies the same file/line as
  * the generic R06 scanner (a complete JWT, for example), the specific code wins so one physical issue is emitted once. A forbidden
  * custody path at the app root that R06 already refuses by its path (a root .env, secrets.env or .secrets/ file) stays R06's
- * HFS_PLAINTEXT_SECRET alone, never also HFS_LITE_SECRET_CUSTODY.
+ * HFS_PLAINTEXT_SECRET alone, never also HFS_SECRET_CUSTODY.
  */
 export function sealedSecretFindings(input: Parsed) {
   const ordinary = secretFindings(input);
   const refusedByPath = new Set(ordinary.map(item => item.path));
-  const custody = sealedSecretCustodyFindings(input).filter(item => !(item.pattern === 'lite-forbidden-entry' && refusedByPath.has(item.path)));
+  const custody = sealedSecretCustodyFindings(input).filter(item => !(item.pattern === 'forbidden-entry' && refusedByPath.has(item.path)));
   return [...ordinary.filter(item => !((item.pattern === 'jwt' || item.pattern === 'password-connection-string') && inSecretFreeTree(input.repo, item.path))), ...custody];
 }

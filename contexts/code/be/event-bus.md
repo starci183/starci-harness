@@ -60,7 +60,7 @@ nothing is sent for a rollback, a failing consumer is retried then buried, and a
 
 Why: delivery behaviour is invisible to a linter; a run against the real db service is the only proof.
 
-Enforced by: R155 BE_PATTERN_SPEC_MISSING (and BE_LITE_PROOF_LANE_MISSING when no integration spec exists).
+Enforced by: R155 BE_PATTERN_SPEC_MISSING (and BE_PROOF_LANE_MISSING when no integration spec exists).
 
 ## BE-EVENT-BUS-6 Fan out on pgmq topics, dedupe on a business key and park poison per consumer
 
@@ -86,4 +86,4 @@ Enforced by: R155 BE_PATTERN_SPEC_MISSING (and BE_LITE_PROOF_LANE_MISSING when n
 Why: pgmq gives each consumer its own cursor and dead letter without a relay; a business key survives the replays a message id does
 not; a poison message parked per consumer blocks no other consumer.
 
-Enforced by: R258 DB_PGMQ_DECLARED, R336 BE_EVENT_BUS_LITE_SHAPE, R80 BE_INBOX_DEDUPE_MISSING.
+Enforced by: R258 DB_PGMQ_DECLARED, R336 BE_EVENT_BUS_SHAPE, R80 BE_INBOX_DEDUPE_MISSING.

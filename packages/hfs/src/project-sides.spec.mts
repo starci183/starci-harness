@@ -16,7 +16,7 @@ type Json = any;
 const manifest = loadSlotManifest();
 const BE = { apps: [{ name: 'api', kind: 'api', contract: 'rest' }], kinds: ['api'] };
 const FE = { apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] };
-const declare = (sides: Json, edition = 'lite') => resolveRepoDeclaration(manifest, { hfs: manifest.major, kind: 'app', project: 'demo', edition, sides });
+const declare = (sides: Json) => resolveRepoDeclaration(manifest, { hfs: manifest.major, kind: 'app', project: 'demo', sides });
 const refused = (sides: Json, words: RegExp) => assert.throws(() => declare(sides), (error: unknown) => error instanceof HfsSlotsError && error.code === 'HFS_DECLARATION_INVALID' && words.test(error.message));
 
 test('sides: any non-empty subset of be, fe and packages resolves; an empty set, an unknown side and a non-empty packages are refused', () => {
@@ -41,7 +41,7 @@ test('R399 the tree: a declared side tracks files, a tracked side folder is decl
   assert.match(missing[0]!.message, /declares the packages side, but no file is tracked under packages\//);
   const undeclared = sideFolderFindings(rest, ['hfs.json', 'be/apps/api/src/main.ts', 'packages/sdk/package.json', 'fe/apps/web/package.json']);
   assert.deepEqual(undeclared.map((finding) => [finding.code, finding.path]), [['HFS_SIDE_UNDECLARED', 'fe/']]);
-  const legacy = sideFolderFindings(declare({ be: BE, fe: FE }, 'full'), ['be/a.ts', 'fe/b.ts', 'packages/sdk/package.json']);
+  const legacy = sideFolderFindings(declare({ be: BE, fe: FE }), ['be/a.ts', 'fe/b.ts', 'packages/sdk/package.json']);
   assert.deepEqual(legacy.map((finding) => finding.code), ['HFS_SIDE_UNDECLARED'], 'a root package of an app that does not declare packages is reported');
   assert.match(legacy[0]!.message, /"packages": \{\}/);
 });

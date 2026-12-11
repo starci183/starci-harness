@@ -30,7 +30,7 @@ const BRAND = ':root, .light, .dark {\n  --accent: #0d9488;\n}\n';
 const EMPTY = 'import { EmptyNotice } from "@starci/grammar/common"\nexport const Notice = () => <EmptyNotice scope="page" message="m" media={{ illustration: { staticsKey: "illustrations/errors/not-found.webp" } }} actionLabel="Home" actionHref="/" />\n';
 const route = (name: string, from: string): string => `import { ${name} } from "${from}"\nexport default () => <${name} />\n`;
 
-/** The lite web app of the template: one globals, one brand, shared composites, one route group with its own boundaries. */
+/** The web app of the template: one globals, one brand, shared composites, one route group with its own boundaries. */
 const APP: Record<string, string> = {
   'apps/web/src/app/globals.css': GLOBALS,
   'apps/web/src/modules/brand/brand.css': BRAND,

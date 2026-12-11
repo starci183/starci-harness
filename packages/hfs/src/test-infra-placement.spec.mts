@@ -1,7 +1,7 @@
 // proves: BE_TEST_TOPOLOGY
 // proves: BE_SPEC_WORLD_MISSING
 // R47 / BE-TEST-12: test infrastructure lives only in src/tests/world/, no test overrides a provider, and every integration or
-// e2e spec gets its world from useTestWorld of src/tests/world/use-test-world. Lite carries e2e flows too (useTestWorld({ apps })).
+// e2e spec gets its world from useTestWorld of src/tests/world/use-test-world. Apps carry e2e flows too (useTestWorld({ apps })).
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -53,53 +53,51 @@ const HOMEMADE: Files = {
   'src/tests/integration/chat/chat.integration-spec.ts': "import { bootWorld } from '../../fixtures/e2e/world';\nit('boots', async () => { await bootWorld(); });\n",
 };
 
-for (const edition of ['lite'] as const) {
-  test(`BE_TEST_TOPOLOGY (${edition}): infrastructure outside src/tests/world/ and a provider override are refused`, (t) => {
-    const hits = run(repoWith(t, HOMEMADE));
-    const topology = hits.filter((hit) => hit.code === 'BE_TEST_TOPOLOGY' && hit.path === 'src/tests/fixtures/e2e/world.ts');
-    const messages = topology.map((hit) => hit.message);
-    for (const needle of ['imports @nestjs/testing', 'imports an app module', 'calls createTestingModule', 'calls .listen(', 'overrideProvider(...)']) {
-      assert.ok(messages.some((message) => message.includes(needle)), `expected a finding for ${needle}`);
-    }
-    assert.ok(topology.every((hit) => hit.level === 'error'));
-  });
+test(`BE_TEST_TOPOLOGY: infrastructure outside src/tests/world/ and a provider override are refused`, (t) => {
+  const hits = run(repoWith(t, HOMEMADE));
+  const topology = hits.filter((hit) => hit.code === 'BE_TEST_TOPOLOGY' && hit.path === 'src/tests/fixtures/e2e/world.ts');
+  const messages = topology.map((hit) => hit.message);
+  for (const needle of ['imports @nestjs/testing', 'imports an app module', 'calls createTestingModule', 'calls .listen(', 'overrideProvider(...)']) {
+    assert.ok(messages.some((message) => message.includes(needle)), `expected a finding for ${needle}`);
+  }
+  assert.ok(topology.every((hit) => hit.level === 'error'));
+});
 
-  test(`BE_SPEC_WORLD_MISSING (${edition}): an integration spec that boots its own world is refused`, (t) => {
-    const hits = run(repoWith(t, HOMEMADE)).filter((hit) => hit.code === 'BE_SPEC_WORLD_MISSING');
-    assert.deepEqual(hits.map((hit) => hit.path), ['src/tests/integration/chat/chat.integration-spec.ts']);
-  });
+test(`BE_SPEC_WORLD_MISSING: an integration spec that boots its own world is refused`, (t) => {
+  const hits = run(repoWith(t, HOMEMADE)).filter((hit) => hit.code === 'BE_SPEC_WORLD_MISSING');
+  assert.deepEqual(hits.map((hit) => hit.path), ['src/tests/integration/chat/chat.integration-spec.ts']);
+});
 
-  test(`BE_TEST_TOPOLOGY and BE_SPEC_WORLD_MISSING (${edition}): the world itself, builders and specs on useTestWorld pass`, (t) => {
-    const root = repoWith(t, {
-      'src/tests/world/test-world.config.ts': "import { Test } from '@nestjs/testing';\nexport const useTestWorld = () => Test; export const useSandbox = () => null;\n",
-      'src/tests/world/use-test-world.ts': WORLD_ENTRY,
-      'src/tests/fixtures/builders/order.builder.ts': 'export const orderOf = () => ({ id: "order-1" });\n',
-      'src/tests/integration/chat/chat.integration-spec.ts': WORLD_SPEC,
-      'src/tests/e2e/deploy/deploy.e2e-spec.ts': E2E_SPEC,
-      'src/tests/contract/gateway/payment.contract-spec.ts': 'export {};\n',
-    });
-    assert.deepEqual(run(root), []);
+test(`BE_TEST_TOPOLOGY and BE_SPEC_WORLD_MISSING: the world itself, builders and specs on useTestWorld pass`, (t) => {
+  const root = repoWith(t, {
+    'src/tests/world/test-world.config.ts': "import { Test } from '@nestjs/testing';\nexport const useTestWorld = () => Test; export const useSandbox = () => null;\n",
+    'src/tests/world/use-test-world.ts': WORLD_ENTRY,
+    'src/tests/fixtures/builders/order.builder.ts': 'export const orderOf = () => ({ id: "order-1" });\n',
+    'src/tests/integration/chat/chat.integration-spec.ts': WORLD_SPEC,
+    'src/tests/e2e/deploy/deploy.e2e-spec.ts': E2E_SPEC,
+    'src/tests/contract/gateway/payment.contract-spec.ts': 'export {};\n',
   });
+  assert.deepEqual(run(root), []);
+});
 
-  test(`BE_SPEC_WORLD_MISSING (${edition}): an e2e spec and a spec that imports useTestWorld from elsewhere are refused; a spec that never calls it too`, (t) => {
-    const root = repoWith(t, {
-      'src/tests/world/use-test-world.ts': WORLD_ENTRY,
-      'src/tests/helpers/use-test-world.ts': 'export const useTestWorld = () => null;\n',
-      'src/tests/e2e/deploy/deploy.e2e-spec.ts': "import { useTestWorld } from '../../helpers/use-test-world';\nconst world = useTestWorld({ apps: {} });\n",
-      'src/tests/integration/chat/chat.integration-spec.ts': "import { useTestWorld } from '../../world/use-test-world';\nit('never boots', () => { expect(useTestWorld).toBeDefined(); });\n",
-    });
-    assert.deepEqual(run(root).filter((hit) => hit.code === 'BE_SPEC_WORLD_MISSING').map((hit) => hit.path), ['src/tests/e2e/deploy/deploy.e2e-spec.ts', 'src/tests/integration/chat/chat.integration-spec.ts']);
+test(`BE_SPEC_WORLD_MISSING: an e2e spec and a spec that imports useTestWorld from elsewhere are refused; a spec that never calls it too`, (t) => {
+  const root = repoWith(t, {
+    'src/tests/world/use-test-world.ts': WORLD_ENTRY,
+    'src/tests/helpers/use-test-world.ts': 'export const useTestWorld = () => null;\n',
+    'src/tests/e2e/deploy/deploy.e2e-spec.ts': "import { useTestWorld } from '../../helpers/use-test-world';\nconst world = useTestWorld({ apps: {} });\n",
+    'src/tests/integration/chat/chat.integration-spec.ts': "import { useTestWorld } from '../../world/use-test-world';\nit('never boots', () => { expect(useTestWorld).toBeDefined(); });\n",
   });
+  assert.deepEqual(run(root).filter((hit) => hit.code === 'BE_SPEC_WORLD_MISSING').map((hit) => hit.path), ['src/tests/e2e/deploy/deploy.e2e-spec.ts', 'src/tests/integration/chat/chat.integration-spec.ts']);
+});
 
-  test(`BE_TEST_TOPOLOGY (${edition}): override calls in a non-unit spec outside src/tests are refused, a unit spec is left to R48`, (t) => {
-    const root = repoWith(t, {
-      'src/tests/world/use-test-world.ts': WORLD_ENTRY,
-      'src/modules/domain/orders/orders.service.spec.ts': "import { Test } from '@nestjs/testing';\nTest.createTestingModule({}).overrideGuard('g');\n",
-      'src/modules/domain/orders/orders.contract-spec.ts': "declare const b: { overrideModule(x: string): void };\nb.overrideModule('m');\n",
-    });
-    assert.deepEqual(run(root).map((hit) => [hit.path, hit.code]), [['src/modules/domain/orders/orders.contract-spec.ts', 'BE_TEST_TOPOLOGY']]);
+test(`BE_TEST_TOPOLOGY: override calls in a non-unit spec outside src/tests are refused, a unit spec is left to R48`, (t) => {
+  const root = repoWith(t, {
+    'src/tests/world/use-test-world.ts': WORLD_ENTRY,
+    'src/modules/domain/orders/orders.service.spec.ts': "import { Test } from '@nestjs/testing';\nTest.createTestingModule({}).overrideGuard('g');\n",
+    'src/modules/domain/orders/orders.contract-spec.ts': "declare const b: { overrideModule(x: string): void };\nb.overrideModule('m');\n",
   });
-}
+  assert.deepEqual(run(root).map((hit) => [hit.path, hit.code]), [['src/modules/domain/orders/orders.contract-spec.ts', 'BE_TEST_TOPOLOGY']]);
+});
 
 test('a monorepo side prefix resolves the world entry of its own side', (t) => {
   const root = repoWith(t, {
@@ -110,7 +108,7 @@ test('a monorepo side prefix resolves the world entry of its own side', (t) => {
   assert.deepEqual(testInfraPlacementFindings({ repoRoot: root, files: walk(root).filter((file) => file !== 'tsconfig.json') }), []);
 });
 
-test('lite accepts an e2e flow and a test:e2e script, and the check reports the homemade world through the app check', (t) => {
+test('an app accepts an e2e flow and a test:e2e script, and the check reports the homemade world through the app check', (t) => {
   const root = repoWith(t, {
     ...HOMEMADE,
     'src/tests/e2e/deploy/deploy.e2e-spec.ts': E2E_SPEC,

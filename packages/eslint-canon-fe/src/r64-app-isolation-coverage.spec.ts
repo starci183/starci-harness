@@ -36,18 +36,16 @@ const codeOf = (rel: string): string => {
     return code
 }
 
-for (const edition of ['lite'] as const) {
-    test(`FE_APP_ISOLATION ${edition}: invalid cross-app imports and valid same-app imports`, (t) => {
-        const fixture = projectFixture({ profile: "fe", edition, apps: APPS, files: FILES })
-        t.after(fixture.cleanup)
-        const at = (rel: string) => ({ filename: fixture.at(rel), code: codeOf(rel) })
-        const invalid = (name: string) => ({
-            ...at(`${WEB}${name}/index.tsx`),
-            errors: [{ message: /\[FE_APP_ISOLATION\].*app web imports app admin/, line: 1 }],
-        })
-        canonTester(fixture.tester).run("app-isolation", ruleOf("app-isolation"), {
-            valid: [at(`${WEB}Local/index.tsx`), at(LOCAL), at(ADMIN)],
-            invalid: [invalid("Static"), invalid("Typed"), invalid("Reexport"), invalid("Dynamic")],
-        })
-    })
-}
+test(`FE_APP_ISOLATION: invalid cross-app imports and valid same-app imports`, (t) => {
+      const fixture = projectFixture({ profile: "fe", apps: APPS, files: FILES })
+      t.after(fixture.cleanup)
+      const at = (rel: string) => ({ filename: fixture.at(rel), code: codeOf(rel) })
+      const invalid = (name: string) => ({
+          ...at(`${WEB}${name}/index.tsx`),
+          errors: [{ message: /\[FE_APP_ISOLATION\].*app web imports app admin/, line: 1 }],
+      })
+      canonTester(fixture.tester).run("app-isolation", ruleOf("app-isolation"), {
+          valid: [at(`${WEB}Local/index.tsx`), at(LOCAL), at(ADMIN)],
+          invalid: [invalid("Static"), invalid("Typed"), invalid("Reexport"), invalid("Dynamic")],
+      })
+  })

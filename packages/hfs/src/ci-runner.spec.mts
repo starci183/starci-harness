@@ -35,7 +35,7 @@ const STACK: DeclaredStack = {
 function rendered(runner?: CiRunner): Record<string, string> {
   const stack = runner ? { ...STACK, runner } : STACK;
   const source = { files: [], read: () => '', stack, hasImage: () => true } as unknown as AppSource;
-  const targets = renderTargets({ ...structuredClone(APP), edition: 'lite' }, PRESETS, { source });
+  const targets = renderTargets({ ...structuredClone(APP) }, PRESETS, { source });
   return Object.fromEntries(targets.filter((target) => target.path.startsWith('.github/workflows/')).map((target) => [path.basename(target.path, '.yml'), target.content]));
 }
 
@@ -99,7 +99,7 @@ test('the rendered expressions use only contexts runs-on admits (R299) and the m
   for (const runner of runners) {
     const own = rendered(runner);
     const files = WORKFLOWS.map((name) => `.github/workflows/${name}.yml`);
-    const ctx = { repoRoot: '/repo', files, repo: { kind: 'app', edition: 'lite' }, isRoot: true, read: (file: string) => own[path.basename(file, '.yml')] ?? null };
+    const ctx = { repoRoot: '/repo', files, repo: { kind: 'app' }, isRoot: true, read: (file: string) => own[path.basename(file, '.yml')] ?? null };
     assert.deepEqual(workflowContextsFindings(ctx), []);
   }
   const root = mkdtemp(t, 'hfs-ci-runner-');
@@ -107,7 +107,7 @@ test('the rendered expressions use only contexts runs-on admits (R299) and the m
   const line = runsOnLines(rendered({ use: 'variable', labels: ['starci'] })['cache-verify']!)[0]!;
   put('.starcistacks/application-stacks.yaml', JSON.stringify({ ci: { runner: { use: 'variable' }, secrets: [], vars: [] } }) + '\n');
   put('.github/workflows/cache-verify.yml', ['name: cache-verify', 'on: workflow_dispatch', 'jobs:', '  verify:', `    ${line}`, '    steps:', '      - run: echo', ''].join('\n'));
-  assert.deepEqual(ciCustodyFindings({ repoRoot: root, repo: { kind: 'app', edition: 'lite' }, isRoot: true }), []);
+  assert.deepEqual(ciCustodyFindings({ repoRoot: root, repo: { kind: 'app' }, isRoot: true }), []);
 });
 
 test('the declaration projects ci.runner: github unless it says self-hosted or variable, labels cleaned, a public repository always hosted', () => {
@@ -126,10 +126,10 @@ test('the declaration projects ci.runner: github unless it says self-hosted or v
 
 test('the stacks schema accepts a sound ci.runner and refuses a wrong one', (t) => {
   const errors = (runner: unknown) => {
-    const fixture = swarmFixture(t, 'lite');
+    const fixture = swarmFixture(t);
     fixture.manifest.ci = { ...(fixture.manifest.ci ?? {}), runner };
     fixture.write();
-    return checkApplicationStacks({ repoRoot: fixture.root, environment: 'production', deploymentModelFile: fixture.modelFile, repo: { edition: 'lite' } }).errors
+    return checkApplicationStacks({ repoRoot: fixture.root, environment: 'production', deploymentModelFile: fixture.modelFile, repo: {} }).errors
       .filter((item: { path: string }) => item.path.includes('runner'));
   };
   for (const sound of [{ use: 'github' }, { use: 'self-hosted' }, { use: 'variable', labels: ['starci', 'box-1'] }]) assert.deepEqual(errors(sound), [], JSON.stringify(sound));

@@ -84,7 +84,7 @@ export class SyncError extends Error {
 
 /** A side of the app (be or fe) as the resolved hfs.json declares it. */
 export type AppSide = RepoView;
-/** The app declaration hfs.json resolves to (resolveRepoDeclaration): the project, the edition, the optional slots and both sides. */
+/** The app declaration hfs.json resolves to (resolveRepoDeclaration): the project, the optional slots and both sides. */
 export type ResolvedApp = AppRepo;
 /** A slot of the slot manifest (knowledge/hfs/slots.yaml). */
 type ManifestSlot = Slot;
@@ -283,7 +283,7 @@ const redisDevText = (project: string): string => render(readBundled('app/packag
 /** The development scripts of an app's declared Redis (create once, then start and stop it), as a scripts object. */
 export const redisDevScripts = (project: string): Record<string, string> => JSON.parse(`{${redisDevText(project).trim().replace(/,$/, '')}}`);
 
-/** What the app's sync reads from the jest preset it installs for its be side: the Sonar exclusions ({ sonarExclusions }); both editions install it (a back end keeps full's unit run, R212). */
+/** What the app's sync reads from the jest preset it installs for its be side: the Sonar exclusions ({ sonarExclusions }); every app installs it (R212). */
 export async function loadPresets(root: string): Promise<Presets> {
   const name = '@starci/jest-preset';
   const require = createRequire(path.join(root, 'package.json'));
@@ -409,7 +409,7 @@ export const buildModulesCommand = (workspaces: readonly string[]): string => `t
 export const nivoosSeedIgnore = (app: Pick<ResolvedApp, 'nivoosPackages'>): string[] =>
   (app.nivoosPackages ?? []).map(entry => `packages/${entry.name}/${path.posix.normalize(entry.out).replace(/^(?:\.\/)+/, '').replace(/\/+$/, '')}/`);
 
-/** The i18n routing files an app declares its languages in: the product i18n package of a full app, then each web app's i18n module (FE-I18N-1). */
+/** The i18n routing files an app declares its languages in: the product i18n package of an app, then each web app's i18n module (FE-I18N-1). */
 function routingFiles(root: string): string[] {
   const names = (dir: string): string[] => { try { return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name).sort(byCodeUnit); } catch { return []; } };
   return [
@@ -524,7 +524,7 @@ export function appScripts(app: ResolvedApp, source: Partial<Pick<AppSourceFacts
   const watch = (entry: AppEntry): string => `cd be && ts-node-dev --respawn --transpile-only --debounce 1000 --watch ${watched} -r tsconfig-paths/register apps/${entry.name}/src/main.ts`;
   const built = (entry: AppEntry): string => `node be/dist/apps/${entry.name}/src/main.js`;
   const workspace = (entry: AppEntry): string => feAppPackageName(app.project, entry.name);
-  // Both editions generate before they run: the fe's GraphQL wire types, and under the database types check.
+  // Generate before running: the fe's GraphQL wire types, and under the database types check.
   const dev = (entry: AppEntry): string => `npm run codegen --silent && turbo run dev --filter=${workspace(entry)}`;
   const images = imageEntries(app, source);
   const imageCommand = ({ side, entry }: ImageEntry): string => `docker build -f ${dockerfilePath(side, entry.name)} -t ${app.project}/${entry.name}:dev .`;
@@ -534,7 +534,7 @@ export function appScripts(app: ResolvedApp, source: Partial<Pick<AppSourceFacts
     ...be.flatMap(entry => {
       if (entry.kind === CLIENT_CLI_KIND) return [line(`build:${entry.name}`, `cd be && tsc -p apps/${entry.name}/tsconfig.build.json && tsc-alias -p apps/${entry.name}/tsconfig.build.json`)];
       if (entry.kind !== 'cli') return [line(`start:${entry.name}`, built(entry))];
-      // The one edition migrates with SQL (the db:* scripts, starci app db migrate): the TypeORM `migrate` script of the ops cli is no longer rendered.
+      // The app migrates with SQL (the db:* scripts, starci app db migrate): the TypeORM `migrate` script of the ops cli is no longer rendered.
       return [line('cli', built(entry))];
     }),
     ...fe.map(entry => line(`start:${entry.name}`, `npm run start -w ${workspace(entry)}`)),
@@ -754,7 +754,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     lcovReport: LCOV_REPORT,
     cpdExclusions: SONAR_CPD_EXCLUSIONS.join(','),
     ...ciWorkflowCommands(source, LCOV_REPORT, quality, { app, packages, rootPackages: moduleDirs.length > 0, runner: stack.runner }),
-    // The coverage scope is the same in both editions: measures exactly what full measures (R212).
+    // The coverage scope measures exactly the source the unit run measures (R212).
     jestCoverage: scope === 'be' ? jestCoverageSource(jestCoverage(manifest, providers), bar.file) : '',
     jestPackages: scope === 'be' ? jestPackagesSource(measuredPackages, specOnlyFolders) : '',
     coverageExclusions: scope === APP_SCOPE ? [...sonarCoverageExclusions(manifest, providers), ...rootPackages.excludes].join(',') : '',
@@ -962,15 +962,15 @@ export async function renderRepo(root: string, { presets, parseYaml, notices, ma
 }
 
 /** The folders an app's sync retires: the generated Supabase row types nothing reads any more. */
-const LITE_RETIRED_DIRS = Object.freeze(['supabase/types']);
-/** The files the sync of an app of either edition retires, each with the reason the dry run prints. */
+const RETIRED_DIRS = Object.freeze(['supabase/types']);
+/** The files the sync of an app retires, each with the reason the dry run prints. */
 const RETIRED_FILES: Readonly<Record<string, string>> = Object.freeze({
   '.github/workflows/e2e.yml': 'no workflow runs a world layer (R12): the e2e specs run only on request, on the local machine (npm run test:e2e)',
   // PROJECT-GALLERY-1: since hfs 6.13.33 the managed gallery/ is a thin config over @starci/gallery; the three files an earlier render wrote under gallery/src go.
   ...Object.fromEntries(['main.js', 'explain.js', 'style.css'].map(name => [`gallery/src/${name}`, 'the gallery app is the published @starci/gallery since hfs 6.13.33; gallery/ holds only its config (vite.config.js, package.json, index.html, README.md)'])),
 });
-/** The files an app's sync retires beside those of every edition, each with the reason the dry run prints. */
-const LITE_RETIRED_FILES: Readonly<Record<string, string>> = Object.freeze({
+/** The files an app's sync retires beside those above, each with the reason the dry run prints. */
+const APP_RETIRED_FILES: Readonly<Record<string, string>> = Object.freeze({
   [RETIRED_DB_DOCKERFILE]: `the db image moved to ${DB_DOCKERFILE}`,
   'be/src/modules/domain/identity/persistence/entities/auth-user.entity.ts': 'the sign-in reaches accounts through the account doors (be/src/modules/domain/identity/persistence/account-doors.port.ts); the application role holds no grant on schema auth',
   'be/src/modules/domain/identity/persistence/entities/auth-identity.entity.ts': 'the sign-in reaches accounts through the account doors (be/src/modules/domain/identity/persistence/account-doors.port.ts); the application role holds no grant on schema auth',
@@ -981,7 +981,7 @@ const LITE_RETIRED_FILES: Readonly<Record<string, string>> = Object.freeze({
 const STACK_DEPLOY_WORKFLOW = '.github/workflows/stack-deploy.yml';
 const SWARM_RETIRED_REASON = 'no environment of .starcistacks/application-stacks.yaml runs docker-swarm, the one runtime stack-deploy.yml deploys (a k3s environment is rolled by starci app stack deploy)';
 /** Why a retired file goes: a retired file's own reason, else the folder's. */
-const retiredReason = (file: string): string => (file === STACK_DEPLOY_WORKFLOW ? SWARM_RETIRED_REASON : RETIRED_FILES[file] ?? LITE_RETIRED_FILES[file] ?? 'an app generates no Supabase database types');
+const retiredReason = (file: string): string => (file === STACK_DEPLOY_WORKFLOW ? SWARM_RETIRED_REASON : RETIRED_FILES[file] ?? APP_RETIRED_FILES[file] ?? 'an app generates no Supabase database types');
 
 /**
  * The app-relative retired files, and files of the retired folders of an app, that still exist under `root`; sync --execute deletes them, the dry run reports them.
@@ -997,8 +997,8 @@ export function retiredFiles(root: string, { swarm = true }: { swarm?: boolean }
     else found.push(rel);
   };
   for (const file of Object.keys(RETIRED_FILES)) walk(file);
-  for (const dir of LITE_RETIRED_DIRS) walk(dir);
-  for (const file of Object.keys(LITE_RETIRED_FILES)) walk(file);
+  for (const dir of RETIRED_DIRS) walk(dir);
+  for (const file of Object.keys(APP_RETIRED_FILES)) walk(file);
   if (!swarm) walk(STACK_DEPLOY_WORKFLOW);
   return found;
 }
@@ -1109,7 +1109,7 @@ export async function runSync(argv: string[], { cwd = process.cwd(), out = (line
       for (const file of removed) { fs.rmSync(path.join(root, file)); out(`removed ${file} (retired)`); }
       // The folder a retired file leaves empty goes too (gallery/src): git keeps no empty folder, and an empty one is a stray path in the tree.
       for (const dir of new Set(removed.map(file => path.posix.dirname(file)))) if (dir !== '.' && fs.existsSync(path.join(root, dir)) && !fs.readdirSync(path.join(root, dir)).length) fs.rmdirSync(path.join(root, dir));
-      for (const dir of LITE_RETIRED_DIRS) if (removed.length && fs.existsSync(path.join(root, dir)) && !fs.readdirSync(path.join(root, dir)).length) fs.rmdirSync(path.join(root, dir));
+      for (const dir of RETIRED_DIRS) if (removed.length && fs.existsSync(path.join(root, dir)) && !fs.readdirSync(path.join(root, dir)).length) fs.rmdirSync(path.join(root, dir));
       // A managed sub-package whose package.json the render changed keeps no stale lockfile: npm resolves it again (the lockfile beside it is judged, not created).
       let lockFailed = 0;
       for (const item of nestedLockDrift(root, targets.map(target => target.path))) {

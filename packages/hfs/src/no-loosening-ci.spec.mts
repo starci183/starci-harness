@@ -13,36 +13,34 @@ import type { VerbContext } from '../release/index.mjs';
 
 const ESCAPE_HATCHES = [/continue-on-error/, /fail_ci_if_error:\s*false/, /--passWithNoTests/, /--coverageThreshold/, /\|\|\s*true/, /SONAR_TOKEN\s*!=/];
 
-const declaration = (edition: string) => ({ hfs: 3, kind: 'app', edition, project: 'no-loosening', sides: {
+const declaration = () => ({ hfs: 3, kind: 'app', project: 'no-loosening', sides: {
   be: { apps: [{ name: 'api', kind: 'api' }] },
   fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] },
 } });
 const source = { files: [], read: () => '', hasImage: () => true, quality: { ...qualityServices({}), sonar: { token: 'SONAR_TOKEN', hostVar: 'SONAR_HOST_URL' } } } as never;
-const rendered = (edition: string, file: string) => renderTargets(declaration(edition), { sonarExclusions: '' }, { source }).find((item) => item.path === file)?.content;
+const rendered = (file: string) => renderTargets(declaration(), { sonarExclusions: '' }, { source }).find((item) => item.path === file)?.content;
 
-for (const edition of ['lite'] as const) {
-  test(`managed CI renders no escape hatch and its Sonar token check fails the job`, () => {
-    const text = rendered(edition, '.github/workflows/ci.yml');
-    assert.ok(text, 'the managed CI is rendered');
-    for (const pattern of ESCAPE_HATCHES) assert.doesNotMatch(text, pattern, String(pattern));
-    const doc = parseYaml(text);
-    const token = doc.jobs.sonar.steps.find((step: { name: string }) => step.name === 'Sonar token');
-    assert.match(token.run, /-z "\$SONAR_TOKEN"/u, 'a missing token is checked');
-    assert.match(token.run, /exit 1/u, 'and refused');
-    const upload = doc.jobs.coverage.steps.find((step: { name: string }) => step.name === 'coverage upload');
-    assert.equal(upload.with.fail_ci_if_error, true);
-    assert.deepEqual(ciStandardFindings({ doc, file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
-  });
+test(`managed CI renders no escape hatch and its Sonar token check fails the job`, () => {
+  const text = rendered('.github/workflows/ci.yml');
+  assert.ok(text, 'the managed CI is rendered');
+  for (const pattern of ESCAPE_HATCHES) assert.doesNotMatch(text, pattern, String(pattern));
+  const doc = parseYaml(text);
+  const token = doc.jobs.sonar.steps.find((step: { name: string }) => step.name === 'Sonar token');
+  assert.match(token.run, /-z "\$SONAR_TOKEN"/u, 'a missing token is checked');
+  assert.match(token.run, /exit 1/u, 'and refused');
+  const upload = doc.jobs.coverage.steps.find((step: { name: string }) => step.name === 'coverage upload');
+  assert.equal(upload.with.fail_ci_if_error, true);
+  assert.deepEqual(ciStandardFindings({ doc, file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
+});
 
-  test(`hooks and package scripts render no escape hatch`, () => {
-    const pushHook = rendered(edition, '.husky/pre-push');
-    assert.ok(pushHook);
-    assert.doesNotMatch(pushHook, /\|\|\s*true/);
-    const scripts = rendered(edition, 'package.json');
-    assert.ok((scripts as string).length > 0);
-    assert.doesNotMatch(scripts as string, /--passWithNoTests|--coverageThreshold|test:affected/u);
-  });
-}
+test(`hooks and package scripts render no escape hatch`, () => {
+  const pushHook = rendered('.husky/pre-push');
+  assert.ok(pushHook);
+  assert.doesNotMatch(pushHook, /\|\|\s*true/);
+  const scripts = rendered('package.json');
+  assert.ok((scripts as string).length > 0);
+  assert.doesNotMatch(scripts as string, /--passWithNoTests|--coverageThreshold|test:affected/u);
+});
 
 test('an optional setting no longer exists: Sonar and Codecov normalize without it', () => {
   const quality = qualityServices({ services: { sonar: { provider: 'sonarqube', optional: true, host: { public: 'https://sonar.example.invalid' } }, codecov: { optional: true } } });
@@ -120,19 +118,19 @@ test('requireCi does not change the local gate: every CI row runs whether or not
 });
 
 test('the local gate has a row for every npm script step of the managed CI', () => {
-  const doc = parseYaml(rendered('lite', '.github/workflows/ci.yml') as string);
+  const doc = parseYaml(rendered('.github/workflows/ci.yml') as string);
   const rows = new Set(configOf({}, SCRIPTS).gates.map((gate) => gate.command.join(' ')));
   const scriptSteps = Object.entries(doc.jobs).filter(([id]) => id !== 'sonar')
     .flatMap(([, job]) => (job as { steps?: { run?: unknown }[] }).steps ?? []).map((step) => step.run).filter((run): run is string => typeof run === 'string')
     .map((run) => /^npm run ([a-z:]+)/u.exec(run)?.[1]).filter(Boolean);
-  assert.ok(scriptSteps.length >= 4, 'the lite CI runs npm scripts');
+  assert.ok(scriptSteps.length >= 4, 'the CI runs npm scripts');
   for (const script of new Set(scriptSteps.filter((name) => name !== 'codegen' && name !== 'lint:fix'))) assert.ok(rows.has(`npm run ${script}`), `the gate has a row for npm run ${script}`);
 });
 
-test('no app, lite or full, has a test world row in its default gate: integration, e2e and contract run on request only (R12)', () => {
-  const { 'test:e2e': removed, 'test:contract': alsoRemoved, ...lite } = SCRIPTS;
+test('no app has a test world row in its default gate: integration, e2e and contract run on request only (R12)', () => {
+  const { 'test:e2e': removed, 'test:contract': alsoRemoved, ...withoutWorld } = SCRIPTS;
   assert.equal(typeof removed + typeof alsoRemoved, 'stringstring');
-  for (const scripts of [SCRIPTS, lite]) {
+  for (const scripts of [SCRIPTS, withoutWorld]) {
     const names = configOf({}, scripts).gates.map((gate) => gate.name);
     assert.equal(names.some((name) => /^test-(integration|e2e|contract)$/u.test(name)), false);
   }

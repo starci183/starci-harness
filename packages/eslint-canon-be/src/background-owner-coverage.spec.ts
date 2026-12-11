@@ -16,17 +16,15 @@ const files = {
     [orphan]: "export class OrphanConsumer {}\n",
 }
 
-for (const edition of ['lite'] as const) {
-    test(`R46 ${edition}: composed consumers pass and unowned consumers are refused`, (t) => {
-        const fixture = projectFixture({ edition, files })
-        t.after(fixture.cleanup)
-        fixture.tester.run("background-unowned", ruleNamed(rules, "background-unowned"), {
-            valid: [{ filename: fixture.at(owned), code: fs.readFileSync(fixture.at(owned), "utf8") }],
-            invalid: [{
-                filename: fixture.at(orphan),
-                code: fs.readFileSync(fixture.at(orphan), "utf8"),
-                errors: [{ line: 1, message: /BE_BACKGROUND_UNOWNED.*is a consumer that no service app composes/ }],
-            }],
-        })
-    })
-}
+test(`R46: composed consumers pass and unowned consumers are refused`, (t) => {
+      const fixture = projectFixture({ files })
+      t.after(fixture.cleanup)
+      fixture.tester.run("background-unowned", ruleNamed(rules, "background-unowned"), {
+          valid: [{ filename: fixture.at(owned), code: fs.readFileSync(fixture.at(owned), "utf8") }],
+          invalid: [{
+              filename: fixture.at(orphan),
+              code: fs.readFileSync(fixture.at(orphan), "utf8"),
+              errors: [{ line: 1, message: /BE_BACKGROUND_UNOWNED.*is a consumer that no service app composes/ }],
+          }],
+      })
+  })

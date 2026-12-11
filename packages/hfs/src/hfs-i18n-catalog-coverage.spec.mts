@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { frontendFindings } from '../runtime/scripts/hfs/rules/frontend-tree.mjs';
 
-function catalogFixture(t: TestContext, edition: string, english: object) {
+function catalogFixture(t: TestContext, english: object) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-i18n-catalog-'));
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
   const messages = 'apps/web/src/modules/i18n/messages/';
@@ -21,21 +21,19 @@ function catalogFixture(t: TestContext, edition: string, english: object) {
   return {
     repoRoot,
     files: ['apps/web/src/proxy.ts', `${messages}vi.json`, `${messages}en.json`],
-    repo: { edition, apps: [{ name: 'web', kind: 'next' }] },
+    repo: { apps: [{ name: 'web', kind: 'next' }] },
   };
 }
 
-for (const edition of ['lite'] as const) {
-  test(`catalog parity rejects a missing nested translation key`, (t) => {
-    const result = frontendFindings(catalogFixture(t, edition, { home: { title: 'Home' } }));
-    const findings = result.filter((finding) => finding.code === 'FE_I18N_CATALOG');
-    assert.equal(findings.length, 1);
-    assert.equal(findings[0]!.path, 'apps/web/src/modules/i18n/messages/en.json');
-    assert.deepEqual(findings[0]!.missing, ['home.action']);
-  });
+test(`catalog parity rejects a missing nested translation key`, (t) => {
+  const result = frontendFindings(catalogFixture(t, { home: { title: 'Home' } }));
+  const findings = result.filter((finding) => finding.code === 'FE_I18N_CATALOG');
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0]!.path, 'apps/web/src/modules/i18n/messages/en.json');
+  assert.deepEqual(findings[0]!.missing, ['home.action']);
+});
 
-  test(`catalog parity accepts translated values with identical nested keys`, (t) => {
-    const result = frontendFindings(catalogFixture(t, edition, { home: { title: 'Home', action: 'Open' } }));
-    assert.deepEqual(result.filter((finding) => finding.code === 'FE_I18N_CATALOG'), []);
-  });
-}
+test(`catalog parity accepts translated values with identical nested keys`, (t) => {
+  const result = frontendFindings(catalogFixture(t, { home: { title: 'Home', action: 'Open' } }));
+  assert.deepEqual(result.filter((finding) => finding.code === 'FE_I18N_CATALOG'), []);
+});

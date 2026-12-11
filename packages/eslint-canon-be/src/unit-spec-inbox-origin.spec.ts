@@ -15,8 +15,8 @@ import { ClientInboxRetentionService, ClientInboxRetentionService as Retention }
 import { ClientInboxRetentionQueue } from "@modules/queues/inbox-retention/inbox-retention.queue"
 `
 
-for (const edition of ['lite'] as const) test(`spec-infra-double-from-kit: ${edition} distinguishes Inbox from domain services and queue producers by origin`, () => {
-    const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
+test(`spec-infra-double-from-kit: distinguishes Inbox from domain services and queue producers by origin`, () => {
+    const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
     ruleTester({ root: TYPED_ROOT, hfs }).run("spec-infra-double-from-kit", specInfraDoubleFromKit, {
         valid: [
             { filename: SPEC, code: `${HEAD}const p = { provide: ClientInboxRetentionService, useValue: mock<ClientInboxRetentionService>() }` },

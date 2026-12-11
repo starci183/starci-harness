@@ -75,7 +75,7 @@ const PERSISTENCE_SLOT = 'be.persistence';
 const SCHEMA_FOLDERS = new Set(['entities', 'migrations']);
 const MIGRATION_FILE = /^(\d{13})-([a-z0-9]+(?:-[a-z0-9]+)*)\.ts$/u;
 /** The file whose `<NAME>_ENTITIES` lists (one per declared database) every capability's `<c>Entities` is named in (BE-PERSISTENCE-3). */
-const LITE_ENTITY_LIST = `${DATABASE_DIR}/entities.ts`;
+const ENTITY_LIST = `${DATABASE_DIR}/entities.ts`;
 /** The name of a database's entity list: `CORE_ENTITIES`, `LICENSING_ENTITIES`. */
 const DATABASE_ENTITY_LIST = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_ENTITIES$/u;
 const camel = (name: string): string => { const text = pascal(name); return text.charAt(0).toLowerCase() + text.slice(1); };
@@ -197,19 +197,19 @@ function entityListIdentifiers(ts: TypeScriptApi, file: GraphFile | undefined): 
   return names;
 }
 
-function reportLiteEntityArrays(key: string, kinds: SchemaKinds, graph: HfsGraph, ts: TypeScriptApi, plain: Plain): void {
+function reportEntityArrays(key: string, kinds: SchemaKinds, graph: HfsGraph, ts: TypeScriptApi, plain: Plain): void {
   const wanted = `${camel(kinds.name)}Entities`;
   const listFile = `${key}/persistence/entities/index.ts`;
   const declared = variableNames(ts, graph.files.get(listFile));
   if (!declared.has(wanted)) plain(listFile, `${listFile} must export ${wanted}, the entities of the ${kinds.name} capability, the one file that lists them.`, { capability: kinds.name });
-  if (!entityListIdentifiers(ts, graph.files.get(LITE_ENTITY_LIST)).has(wanted)) plain(LITE_ENTITY_LIST, `The ${kinds.name} capability has entities but ${LITE_ENTITY_LIST} does not name ${wanted} in the <NAME>_ENTITIES list of its database (CORE_ENTITIES for the database core); list it there by name, the list the app composition registers on that connection.`, { capability: kinds.name });
+  if (!entityListIdentifiers(ts, graph.files.get(ENTITY_LIST)).has(wanted)) plain(ENTITY_LIST, `The ${kinds.name} capability has entities but ${ENTITY_LIST} does not name ${wanted} in the <NAME>_ENTITIES list of its database (CORE_ENTITIES for the database core); list it there by name, the list the app composition registers on that connection.`, { capability: kinds.name });
 }
 
 
 
 
 function reportFoundCapability(input: CheckInput, kit: Kit, key: string, kinds: SchemaKinds, view: FoundView): void {
-  reportLiteEntityArrays(key, kinds, input.graph, kit.ts, view.plain);
+  reportEntityArrays(key, kinds, input.graph, kit.ts, view.plain);
 }
 
 function reportFoundCapabilities(input: CheckInput, kit: Kit, found: Found, registered: Registered, connections: Set<string>, plain: Plain, report: Report): void {

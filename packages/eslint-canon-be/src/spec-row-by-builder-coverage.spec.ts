@@ -133,48 +133,46 @@ orderOf(first); orderOf(second)`,
     },
 ]
 
-for (const edition of ['lite'] as const) {
-    test(`R99 proves the immutable kit factory behind direct overrides in ${edition}`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        ruleTester({ root: TYPED_ROOT, hfs }).run("spec-no-repeated-row-literal", specNoRepeatedRowLiteral, {
-            valid: genuineBuilderOverrides,
-            invalid: unprovenBuilderOverrides,
-        })
-    })
+test(`R99 proves the immutable kit factory behind direct overrides`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      ruleTester({ root: TYPED_ROOT, hfs }).run("spec-no-repeated-row-literal", specNoRepeatedRowLiteral, {
+          valid: genuineBuilderOverrides,
+          invalid: unprovenBuilderOverrides,
+      })
+  })
 
-    test(`R99 accepts builder calls and reads and rejects direct database writes in ${edition}`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        ruleTester({ root: TYPED_ROOT, hfs }).run("spec-no-raw-insert", specNoRawInsert, {
-            valid: [
-                { filename: INTEGRATION, code: `${DB_IMPORT}declare const db: EntityManager\ndeclare const orderBuilder: (manager: EntityManager) => { build(): Promise<object> }\nasync function arrange() { await orderBuilder(db).build(); await db.query("SELECT * FROM orders") }` },
-                { filename: UNIT, code: "declare const cache: { save(value: number): void }\ncache.save(1)" },
-            ],
-            invalid: [
-                { filename: UNIT, code: `${DB_IMPORT}declare const db: EntityManager\ndb.save({ id: 1 })`, errors: [{ messageId: "write" }] },
-                { filename: INTEGRATION, code: `${DB_IMPORT}declare const db: EntityManager\nclass Order {}\ndb.insert(Order, {}); db.upsert(Order, {}, ["id"]); db.update(Order, {}, {}); db.delete(Order, {}); db.remove({ id: 1 })`, errors: [{ messageId: "write" }, { messageId: "write" }, { messageId: "write" }, { messageId: "write" }, { messageId: "write" }] },
-                { filename: INTEGRATION, code: `${DB_IMPORT}declare const source: DataSource\nsource.manager.save({ id: 1 })`, errors: [{ messageId: "write" }] },
-                { filename: INTEGRATION, code: `${DB_IMPORT}declare const runner: QueryRunner\nrunner.query("INSERT INTO orders (id) VALUES (1)"); runner.query("UPDATE orders SET status = 'paid'"); runner.query("DELETE FROM orders")`, errors: [{ messageId: "sql" }, { messageId: "sql" }, { messageId: "sql" }] },
-            ],
-        })
-    })
+  test(`R99 accepts builder calls and reads and rejects direct database writes`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      ruleTester({ root: TYPED_ROOT, hfs }).run("spec-no-raw-insert", specNoRawInsert, {
+          valid: [
+              { filename: INTEGRATION, code: `${DB_IMPORT}declare const db: EntityManager\ndeclare const orderBuilder: (manager: EntityManager) => { build(): Promise<object> }\nasync function arrange() { await orderBuilder(db).build(); await db.query("SELECT * FROM orders") }` },
+              { filename: UNIT, code: "declare const cache: { save(value: number): void }\ncache.save(1)" },
+          ],
+          invalid: [
+              { filename: UNIT, code: `${DB_IMPORT}declare const db: EntityManager\ndb.save({ id: 1 })`, errors: [{ messageId: "write" }] },
+              { filename: INTEGRATION, code: `${DB_IMPORT}declare const db: EntityManager\nclass Order {}\ndb.insert(Order, {}); db.upsert(Order, {}, ["id"]); db.update(Order, {}, {}); db.delete(Order, {}); db.remove({ id: 1 })`, errors: [{ messageId: "write" }, { messageId: "write" }, { messageId: "write" }, { messageId: "write" }, { messageId: "write" }] },
+              { filename: INTEGRATION, code: `${DB_IMPORT}declare const source: DataSource\nsource.manager.save({ id: 1 })`, errors: [{ messageId: "write" }] },
+              { filename: INTEGRATION, code: `${DB_IMPORT}declare const runner: QueryRunner\nrunner.query("INSERT INTO orders (id) VALUES (1)"); runner.query("UPDATE orders SET status = 'paid'"); runner.query("DELETE FROM orders")`, errors: [{ messageId: "sql" }, { messageId: "sql" }, { messageId: "sql" }] },
+          ],
+      })
+  })
 
-    test(`R99 accepts builder-derived rows and rejects repeated entity literals in ${edition}`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        ruleTester({ root: TYPED_ROOT, hfs }).run("spec-no-repeated-row-literal", specNoRepeatedRowLiteral, {
-            valid: [
-                { filename: INTEGRATION, code: `${ENTITY}declare const orderRow: () => Order\nconst first: Order = { ...orderRow(), status: "new" }\nconst second: Order = { ...orderRow(), status: "paid" }\nexport { first, second }` },
-                { filename: UNIT, code: `${ENTITY}const first: Order = { id: 1, status: "new" }\nexport { first }` },
-                { filename: UNIT, code: `${ENTITY}const first: Plain = { id: 1 }\nconst second: Plain = { id: 2 }\nexport { first, second }` },
-                // Query contracts mention an entity but describe selectors, not arranged rows.
-                { filename: INTEGRATION, code: `${ENTITY}${DB_IMPORT}declare const db: EntityManager\nasync function read() { await db.count(Order, { where: { id: 1 } }); await db.count(Order, { where: { id: 2 } }); await db.findOne(Order, { where: { id: 1 } }); await db.find(Order, { where: [{ id: 1 }, { id: 2 }], order: { id: "ASC" } }); await db.findBy(Order, { id: 2 }) }` },
-                { filename: UNIT, code: `${ENTITY}import type { FindOptionsWhere as Where, FindManyOptions } from "typeorm"\ntype Selector<T> = Where<T>\nconst a: Selector<Order> = { id: 1 }\nconst b: Selector<Order> = { id: 2 }\nconst c: FindManyOptions<Order> = { where: { id: 3 } }\nexport { a, b, c }` },
-            ],
-            invalid: [
-                { filename: INTEGRATION, code: `${ENTITY}const first: Order = { id: 1, status: "new" }\nconst second: Order = { id: 2, status: "paid" }\nexport { first, second }`, errors: [{ messageId: "repeated" }] },
-                { filename: UNIT, code: `${ENTITY}declare const arrange: (row: Partial<Order>) => void\narrange({ id: 1 })\narrange({ id: 2 })`, errors: [{ messageId: "repeated" }] },
-                // A local row alias with the same spelling as an ORM selector gains no exemption.
-                { filename: UNIT, code: `${ENTITY}type FindOptionsWhere<T> = Partial<T>\ndeclare const arrange: (row: FindOptionsWhere<Order>) => void\narrange({ id: 1 })\narrange({ id: 2 })`, errors: [{ messageId: "repeated" }] },
-            ],
-        })
-    })
-}
+  test(`R99 accepts builder-derived rows and rejects repeated entity literals`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      ruleTester({ root: TYPED_ROOT, hfs }).run("spec-no-repeated-row-literal", specNoRepeatedRowLiteral, {
+          valid: [
+              { filename: INTEGRATION, code: `${ENTITY}declare const orderRow: () => Order\nconst first: Order = { ...orderRow(), status: "new" }\nconst second: Order = { ...orderRow(), status: "paid" }\nexport { first, second }` },
+              { filename: UNIT, code: `${ENTITY}const first: Order = { id: 1, status: "new" }\nexport { first }` },
+              { filename: UNIT, code: `${ENTITY}const first: Plain = { id: 1 }\nconst second: Plain = { id: 2 }\nexport { first, second }` },
+              // Query contracts mention an entity but describe selectors, not arranged rows.
+              { filename: INTEGRATION, code: `${ENTITY}${DB_IMPORT}declare const db: EntityManager\nasync function read() { await db.count(Order, { where: { id: 1 } }); await db.count(Order, { where: { id: 2 } }); await db.findOne(Order, { where: { id: 1 } }); await db.find(Order, { where: [{ id: 1 }, { id: 2 }], order: { id: "ASC" } }); await db.findBy(Order, { id: 2 }) }` },
+              { filename: UNIT, code: `${ENTITY}import type { FindOptionsWhere as Where, FindManyOptions } from "typeorm"\ntype Selector<T> = Where<T>\nconst a: Selector<Order> = { id: 1 }\nconst b: Selector<Order> = { id: 2 }\nconst c: FindManyOptions<Order> = { where: { id: 3 } }\nexport { a, b, c }` },
+          ],
+          invalid: [
+              { filename: INTEGRATION, code: `${ENTITY}const first: Order = { id: 1, status: "new" }\nconst second: Order = { id: 2, status: "paid" }\nexport { first, second }`, errors: [{ messageId: "repeated" }] },
+              { filename: UNIT, code: `${ENTITY}declare const arrange: (row: Partial<Order>) => void\narrange({ id: 1 })\narrange({ id: 2 })`, errors: [{ messageId: "repeated" }] },
+              // A local row alias with the same spelling as an ORM selector gains no exemption.
+              { filename: UNIT, code: `${ENTITY}type FindOptionsWhere<T> = Partial<T>\ndeclare const arrange: (row: FindOptionsWhere<Order>) => void\narrange({ id: 1 })\narrange({ id: 2 })`, errors: [{ messageId: "repeated" }] },
+          ],
+      })
+  })

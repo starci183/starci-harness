@@ -51,7 +51,7 @@ test("a render writes the standard layout through the git driver, plaintext, wit
     assert.deepEqual(manifest.source, { project: "shop", environment: STANDARD_ENVIRONMENT })
 })
 
-test("the same content renders the same bytes, whatever order convert answered in", async () => {
+test("the same content renders the same bytes, whatever order convert answered", async () => {
     const first = fresh("first")
     const second = fresh("second")
     await renderStandard(content(entries), first)

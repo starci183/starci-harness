@@ -99,18 +99,16 @@ test('HFS_BYPASS_MARKER: a relaxed gate configuration of an app is the same code
   assert.ok(found.every((finding) => finding.code === 'HFS_BYPASS_MARKER'));
 });
 
-for (const edition of ['lite'] as const) {
-  test(`HFS_BYPASS_MARKER ${edition}: the tree rule and the staged guard refuse an inline disable in a front-end script the lint does not read`, (t) => {
-    const root = stagedRepo(t, { 'fe/scripts/bad.mjs': `export const bad = 1;\n${form('eslint-disable line')}` });
-    assert.equal(bypassMarkerFindings({ repoRoot: root, files: ['fe/scripts/bad.mjs'] })[0]!.code, 'HFS_BYPASS_MARKER');
-    assert.equal(hygieneJudge(root, ['fe/scripts/bad.mjs']).findings[0]!.code, 'HFS_BYPASS_MARKER');
-  });
-  test(`HFS_BYPASS_MARKER ${edition}: the tree rule and the staged guard accept a clean front end`, (t) => {
-    const root = stagedRepo(t, { 'fe/src/ok.ts': 'export const ok = 1;\n' });
-    assert.deepEqual(bypassMarkerFindings({ repoRoot: root, files: ['fe/src/ok.ts'] }), []);
-    assert.deepEqual(hygieneJudge(root, ['fe/src/ok.ts']).findings, []);
-  });
-}
+test(`HFS_BYPASS_MARKER: the tree rule and the staged guard refuse an inline disable in a front-end script the lint does not read`, (t) => {
+  const root = stagedRepo(t, { 'fe/scripts/bad.mjs': `export const bad = 1;\n${form('eslint-disable line')}` });
+  assert.equal(bypassMarkerFindings({ repoRoot: root, files: ['fe/scripts/bad.mjs'] })[0]!.code, 'HFS_BYPASS_MARKER');
+  assert.equal(hygieneJudge(root, ['fe/scripts/bad.mjs']).findings[0]!.code, 'HFS_BYPASS_MARKER');
+});
+test(`HFS_BYPASS_MARKER: the tree rule and the staged guard accept a clean front end`, (t) => {
+  const root = stagedRepo(t, { 'fe/src/ok.ts': 'export const ok = 1;\n' });
+  assert.deepEqual(bypassMarkerFindings({ repoRoot: root, files: ['fe/src/ok.ts'] }), []);
+  assert.deepEqual(hygieneJudge(root, ['fe/src/ok.ts']).findings, []);
+});
 
 test('the pre-commit hook ends on every failing step: the stylelint step cannot be skipped', () => {
   const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-commit', import.meta.url), 'utf8');

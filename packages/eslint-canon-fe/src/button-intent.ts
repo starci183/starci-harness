@@ -284,7 +284,7 @@ const noCommitInCollectionItem = defineRule({
   },
 })
 
-/** Every primary law is universal across Grammar families and app editions. */
+/** Every primary law is universal across Grammar families and apps. */
 export const rules = {
   "single-commit-per-render": singleCommitPerRender,
   "no-commit-in-collection-item": noCommitInCollectionItem,

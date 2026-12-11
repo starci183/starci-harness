@@ -31,8 +31,7 @@ test("the UI rules are registered universally at error", () => {
   }
 });
 
-for (const edition of ['lite'] as const)
-  test(`ACTION-3 ${edition}: application selectors cannot restyle Grammar internals`, () => {
+test(`ACTION-3: application selectors cannot restyle Grammar internals`, () => {
     assert.doesNotThrow(() => slotTester().run(
       "no-grammar-internal-selector",
       noGrammarInternalSelector,

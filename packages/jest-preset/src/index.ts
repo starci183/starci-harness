@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync } from "node:fs"
 import { dirname, extname, join, resolve } from "node:path"
 import type { Config } from "jest"
 
@@ -152,8 +152,7 @@ function transform(tsconfig: string | Record<string, unknown>): Record<string, [
 /**
  * The runtime dependencies of a back end that ship ECMAScript modules only: jest's CommonJS runtime cannot load them, so their
  * files are compiled to CommonJS like the repository's own (ts-jest with `allowJs`) instead of being skipped as node_modules.
- * `jose` is the Supabase access-token verifier of every lite back end (be.integrations.supabase); a lite app keeps full's unit
- * run (R212), so a spec that imports its guard must load it. `@starci/ai-router`
+ * `jose` is the Supabase access-token verifier of a back end (be.integrations.supabase), so a spec that imports its guard must load it. `@starci/ai-router`
  * is the AI pool module, `@starci/auth` the sign-in a back end composes in its passport or keycloak integration, `@starci/object-storage` the storage module it registers in its AppModule, `@starci/mail` the mailer of its mail integration, `@starci/nest-kit` the module
  * definition of every module, `@starci/common` the coded error base every package error and every capability error derives from and `@starci/seed` the data standard's ports and git driver, so a spec that builds the AppModule or throws an error must load them.
  */
@@ -246,30 +245,19 @@ const underTests = (folder: string): string => String.raw`[\\/]src[\\/]tests[\\/
  * run their spec files on the data slots of the test world the app declares (`tests: { integration: { workers: n }, e2e: { workers: n } }` of `.starcistacks/application-stacks.yaml`, one file at a time when absent), each in a process of its own
  * (`world-runner.js`; a slot's data is reset when a file boots, so no two files ever share a slot); a spec that declares `exclusive: true` in its `useTestWorld` call runs alone after the parallel files.
  * The integration and e2e files go through the result cache (world-cache.ts): a file whose inputs are unchanged since its last green run is skipped and reported cached.
- * A declared lite app runs its existing integration, e2e and contract specs without a world: integration and e2e one file at a time on the same cache (`cache-runner.js`), contract on jest's stock runner. The unit project alone has a `setupFilesAfterEnv` (the Outcome matchers).
+ * An app without a world runs its existing integration, e2e and contract specs without a world: integration and e2e one file at a time on the same cache (`cache-runner.js`), contract on jest's stock runner. The unit project alone has a `setupFilesAfterEnv` (the Outcome matchers).
  * Coverage is collected from the logic roles of the measured roots only (`coverage` option), with the rendered per-file floor (`coverage.perFile`) on lines, branches,
  * functions and statements: the `test` script runs the unit project with `--coverage`, fails below it and writes `coverage/lcov.info` for Sonar. It uses v8: istanbul instruments the helpers TypeScript emits (`__decorate`, `__param`, `__awaiter`, interop wrappers)
  * as thousands of branches no spec can cover, while v8 measures the real source.
  */
 /** The runner of the integration, e2e and contract projects (`world-runner.js`): every spec file in a worker process of its own. */
 const WORLD_RUNNER: string = require.resolve("./world-runner.js")
-/** The runner of the integration and e2e projects of an app without a world globalSetup (lite): the same sequence and result cache, no data slots. */
+/** The runner of the integration and e2e projects of an app without a world globalSetup: the same sequence and result cache, no data slots. */
 const CACHE_RUNNER: string = require.resolve("./cache-runner.js")
 
 /** True when the repository at `root` has the test world's global setup (`src/tests/world/global-setup.ts`). */
 function hasTestWorld(root: string): boolean {
   return existsSync(join(root, "src", "tests", "world", "global-setup.ts"))
-}
-
-/** The managed config runs in `be/`, one level below the app's edition declaration. */
-function isLiteApp(root: string): boolean {
-  try {
-    const file = join(root, "..", "hfs.json")
-    const declaration: unknown = JSON.parse(readFileSync(file, "utf8"))
-    return typeof declaration === "object" && declaration !== null && "edition" in declaration && declaration.edition === "lite"
-  } catch {
-    return false
-  }
 }
 
 /** Every alternative a `{a,b}` pattern spells, braces expanded left to right. */
@@ -423,7 +411,7 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
     displayName,
     // A glob without the root's absolute path: jest's roots (src, apps) already bound the search, and a root path that holds a dot-named folder (a checkout under `.claude`) turns its backslash separator into a glob escape on Windows, so a path-prefixed pattern would match no file.
     testMatch: [`**/src/tests/${displayName}/**/*.${suffix}.ts`],
-    // Full's world gives every spec file its own process and data slot; lite needs neither its runner nor its hooks.
+    // A world gives every spec file its own process and data slot; an app without one needs neither its runner nor its hooks.
     ...(runner === undefined ? {} : { runner }),
     ...(world ? {
       runner: WORLD_RUNNER,
@@ -432,7 +420,7 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
     } : {}),
   })
   const testProjects = world ? [suite("integration", "integration-spec"), suite("e2e", "e2e-spec"), suite("contract", "contract-spec")] : []
-  if (!world && isLiteApp(root)) {
+  if (!world) {
     for (const name of ["integration", "e2e", "contract"]) {
       const suffix = `${name}-spec`
       // integration and e2e run in sequence with the result cache (world-cache.ts); contract specs run live, on jest's stock runner
@@ -474,8 +462,8 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
       // The root packages are unit specs too, in a second project named unit, so every `--selectProjects unit` (the test script, the CI shards, the check
       // cache) runs them. Its rootDir is the app root because jest keeps the v8 coverage of the files below a project's rootDir only.
       ...packageUnitProjects(root, packages, shared, unitRuntime),
-      // Jest validates every project's world hooks even under --selectProjects unit. An unfinished full scaffold
-      // keeps only unit; a lite app's present integration/contract lanes need no test world.
+      // Jest validates every project's world hooks even under --selectProjects unit. An unfinished scaffold
+      // keeps only unit; an app's present integration/contract lanes need no test world.
       ...testProjects,
     ],
   }

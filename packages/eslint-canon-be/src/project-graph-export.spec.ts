@@ -17,7 +17,7 @@ test("projectGraph answers the findings a project-graph rule reports, by side-re
         "src/modules/domain/plan/index.ts": "export const plan = 1;\n",
         "src/modules/domain/plan/errors/plan.error.ts": 'export enum PlanErrorCode { Missing = "PLAN_MISSING", Again = "PLAN_MISSING" }\n',
     }
-    const fixture = projectFixture({ edition: "full", files })
+    const fixture = projectFixture({ files })
     t.after(fixture.cleanup)
     const graph = projectGraph({ repoRoot: fixture.root, injectedTypeScript: ts })
     assert.ok(graph.files > 0)
@@ -33,7 +33,6 @@ test("projectGraph answers the findings a project-graph rule reports, by side-re
 
 test("projectGraphSnapshot hands out the graph this process built, equal to a fresh projectGraph, and builds nothing again", (t) => {
     const fixture = projectFixture({
-        edition: "full",
         files: {
             "src/modules/domain/plan/index.ts": "export const plan = 1;\n",
             "src/modules/domain/plan/errors/plan.error.ts": 'export enum PlanErrorCode { Missing = "PLAN_MISSING", Again = "PLAN_MISSING" }\n',

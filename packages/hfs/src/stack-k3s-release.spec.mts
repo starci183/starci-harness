@@ -112,7 +112,7 @@ test('an image variant is published under its own name, and two services that pu
 test('images.yml builds one matrix entry per published name from the app\'s Dockerfile, each with its own build values', () => {
   const manifest = loadSlotManifest();
   // reason: hfs.json declarations are JSON trees; sync reads the resolved app.
-  const app = resolveRepoDeclaration(manifest, { hfs: manifest.major, kind: 'app', project: 'nivo', edition: 'lite', sides: { fe: { apps: [{ name: 'admin', kind: 'next' }] } } }) as Parameters<typeof deployableApps>[0];
+  const app = resolveRepoDeclaration(manifest, { hfs: manifest.major, kind: 'app', project: 'nivo', sides: { fe: { apps: [{ name: 'admin', kind: 'next' }] } } }) as Parameters<typeof deployableApps>[0];
   const stack = declaredStack({ environments: { control: { runtime: 'k3s', deploy: { kind: 'k3s', images: { admin: { app: 'admin', buildArgs: { values: { A: '1' } } }, 'admin-control': { app: 'admin', image: 'admin-control', buildArgs: { values: { A: '2' } } } } } } } });
   const apps = deployableApps(app, { hasImage: () => true }, stack);
   const admins = apps.filter((entry) => entry.name.startsWith('admin'));
@@ -194,7 +194,7 @@ test('the push login names of images.registry are declared to CI custody and are
   const reads = 'name: images\non: workflow_call\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n        env:\n          A: ${{ secrets.NIVO_REGISTRY_PUSH_TOKEN }}\n          B: ${{ secrets.NIVO_REGISTRY_PUSH_USER }}\n';
   fs.mkdirSync(path.join(root, '.github/workflows'), { recursive: true });
   fs.writeFileSync(path.join(root, '.github/workflows/images.yml'), reads);
-  const drift = ciCustodyFindings({ repoRoot: root, repo: { kind: 'app', edition: 'lite' }, isRoot: true } as Parameters<typeof ciCustodyFindings>[0])
+  const drift = ciCustodyFindings({ repoRoot: root, repo: { kind: 'app' }, isRoot: true } as Parameters<typeof ciCustodyFindings>[0])
     .filter((finding: { code: string; message: string }) => finding.code === 'CI_DECLARATION_DRIFT' && /NIVO_REGISTRY_PUSH/.test(finding.message));
   assert.deepEqual(drift, []);
   const line = '    pushSecret: {username: NIVO_REGISTRY_PUSH_USER, password: NIVO_REGISTRY_PUSH_TOKEN}\n';

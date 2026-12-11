@@ -30,15 +30,15 @@ const lockedOk = (root: string): LockResult => {
   return { ok: true };
 };
 
-/** A fresh starter of `edition` in a temporary folder; its app root. */
-function starter(t: TestContext, edition: string): string {
+/** A fresh starter in a temporary folder; its app root. */
+function starter(t: TestContext): string {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  return scaffoldApp({ name: 'demo', harness: HARNESS, into, edition, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
+  return scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
 }
 const at = (root: string, ...parts: string[]): string => path.join(root, ...parts);
 const read = (root: string, file: string): string => fs.readFileSync(at(root, ...file.split('/')), 'utf8');
-const findings = (root: string, all: string[] = [], edition = 'lite') => appGalleryFindings({ repoRoot: root, repo: { kind: 'app', edition } as never, isRoot: true, all });
+const findings = (root: string, all: string[] = []) => appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all });
 
 test('the manifest carries the gallery values once: the folder, the dev script, the +50 offset, a pinned vite, and the slots that own the files', () => {
   assert.deepEqual({ ...PARAMS }, { dir: 'gallery', devScript: 'dev', portOffset: 50, vite: '6.3.5', pages: 'gallery/pages', ignoredShots: 'pages/**/*.png' });
@@ -60,24 +60,22 @@ test('the rule is wired: its codes ship with the check and its finder runs', () 
   assert.ok(FINDERS.includes(appGalleryFindings));
 });
 
-for (const edition of ['lite'] as const) {
-  test(`a ${edition} scaffold writes the gallery on base + 50, pinned, with its shots ignored, and the gate is green`, (t) => {
-    const root = starter(t, edition);
-    for (const file of GALLERY_FILES) assert.ok(fs.existsSync(at(root, 'gallery', ...file.split('/'))), file);
-    const base = edition === 'lite' ? scaffoldBasePort('demo') : 3000;
-    const pkg = JSON.parse(read(root, 'gallery/package.json'));
-    assert.equal(pkg.name, 'demo-gallery');
-    assert.equal(pkg.scripts.dev, `vite --port ${base + 50} --strictPort`);
-    assert.equal(pkg.devDependencies.vite, PARAMS.vite);
-    assert.match(read(root, 'gallery/index.html'), /<title>Th\u01b0 vi\u1ec7n \u1ea3nh demo<\/title>/u, 'the starter default locale is vi');
-    assert.match(read(root, 'gallery/README.md'), new RegExp(`http://localhost:${base + 50}`, 'u'));
-    assert.match(read(root, '.gitignore'), /^gallery\/pages\/\*\*\/\*\.png$/mu);
-    assert.deepEqual(findings(root, [], edition), []);
-  });
-}
+test(`a scaffold writes the gallery on base + 50, pinned, with its shots ignored, and the gate is green`, (t) => {
+  const root = starter(t);
+  for (const file of GALLERY_FILES) assert.ok(fs.existsSync(at(root, 'gallery', ...file.split('/'))), file);
+  const base = scaffoldBasePort('demo');
+  const pkg = JSON.parse(read(root, 'gallery/package.json'));
+  assert.equal(pkg.name, 'demo-gallery');
+  assert.equal(pkg.scripts.dev, `vite --port ${base + 50} --strictPort`);
+  assert.equal(pkg.devDependencies.vite, PARAMS.vite);
+  assert.match(read(root, 'gallery/index.html'), /<title>Th\u01b0 vi\u1ec7n \u1ea3nh demo<\/title>/u, 'the starter default locale is vi');
+  assert.match(read(root, 'gallery/README.md'), new RegExp(`http://localhost:${base + 50}`, 'u'));
+  assert.match(read(root, '.gitignore'), /^gallery\/pages\/\*\*\/\*\.png$/mu);
+  assert.deepEqual(findings(root, []), []);
+});
 
 test('the shipped gallery is a thin config over @starci/gallery: one vite.config.js, no page code, the package pinned like the other harness packages', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   const config = read(root, 'gallery/vite.config.js');
   assert.match(config, /import \{ defineGallery \} from "@starci\/gallery\/vite"/u);
   assert.match(config, /app: "demo"/u);
@@ -91,12 +89,12 @@ test('the shipped gallery is a thin config over @starci/gallery: one vite.config
 });
 
 test('the thin gallery is the one truth: sync retires the managed src files an earlier hfs wrote, and neither the gallery rule nor a sync write demands gallery/src (PROJECT-GALLERY-1)', async (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   const old = ['main.js', 'explain.js', 'style.css'];
   const retired = old.map((name) => `gallery/src/${name}`);
   fs.mkdirSync(at(root, 'gallery', 'src'));
   for (const name of old) fs.writeFileSync(at(root, 'gallery', 'src', name), '// written by an hfs before 6.13.33\n');
-  assert.deepEqual(retiredFiles(root), retired, 'every edition retires them');
+  assert.deepEqual(retiredFiles(root), retired, 'the starter retires them');
   assert.deepEqual(retiredFiles(root), retired);
   assert.deepEqual(findings(root), [], 'the rule never judges gallery/src, present or not');
   const lines: string[] = [];
@@ -110,7 +108,7 @@ test('the thin gallery is the one truth: sync retires the managed src files an e
 });
 
 test('no gallery at all is HFS_APP_GALLERY_MISSING and names the sync that writes it', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   fs.rmSync(at(root, 'gallery'), { recursive: true });
   const [missing, ...rest] = findings(root);
   assert.equal(missing?.code, 'HFS_APP_GALLERY_MISSING');
@@ -121,7 +119,7 @@ test('no gallery at all is HFS_APP_GALLERY_MISSING and names the sync that write
 });
 
 test('one missing managed file is named', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   fs.rmSync(at(root, 'gallery', 'vite.config.js'));
   const [missing] = findings(root);
   assert.equal(missing?.code, 'HFS_APP_GALLERY_MISSING');
@@ -129,7 +127,7 @@ test('one missing managed file is named', (t) => {
 });
 
 test('an app that declares no basePort cannot get a gallery port: the gate asks for the base, never guesses', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   const stack = at(root, '.starcistacks', 'application-stacks.yaml');
   fs.writeFileSync(stack, read(root, '.starcistacks/application-stacks.yaml').replace(/^\s+basePort: \d+\n/mu, ''));
   assert.equal(declaredBasePort(parseYaml(read(root, '.starcistacks/application-stacks.yaml'))), null);
@@ -137,15 +135,15 @@ test('an app that declares no basePort cannot get a gallery port: the gate asks 
   assert.match(findings(root)[0]?.message ?? '', /declare environments\.dev\.local\.basePort/u);
 });
 
-test('only an app root of an edition is judged', (t) => {
-  const root = starter(t, 'lite');
+test('only an app root is judged', (t) => {
+  const root = starter(t);
   fs.rmSync(at(root, 'gallery'), { recursive: true });
   assert.deepEqual(appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: false }), []);
   assert.deepEqual(appGalleryFindings({ repoRoot: root, repo: { kind: 'be' } as never, isRoot: true }), []);
 });
 
 test('app sync adds the gallery to an existing app, restores a hand edit, and a second run changes nothing', async (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   const gallery = at(root, 'gallery');
   const before = read(root, 'gallery/package.json');
   fs.rmSync(gallery, { recursive: true });
@@ -166,7 +164,7 @@ test('app sync adds the gallery to an existing app, restores a hand edit, and a 
 });
 
 test('the dev stack starts the gallery on base + 50 next to web and api, with its install, a readiness row and an origin', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   const base = scaffoldBasePort('demo');
   const local = loadLocalConfig({ repoRoot: root, env: 'dev' });
   const gallery = local.processes.find((run) => run.name === 'gallery');
@@ -203,26 +201,24 @@ test('the declared gallery hosts are the hosts of the routes named gallery, sort
   assert.equal(galleryAllowedHosts(['a.example.org']), '["a.example.org"]');
 });
 
-for (const edition of ['lite'] as const) {
-  test(`a ${edition} app that declares a gallery tunnel host gets it in server.allowedHosts and a bind the tunnel reaches, and the stack routes it to the gallery port`, async (t) => {
-    const root = starter(t, edition);
-    const out = (): void => {};
-    const run = async (...args: string[]): Promise<number> => runSync([...args, '--cwd', root], { cwd: root, out, presets: bundledPresets() });
-    assert.match(read(root, 'gallery/vite.config.js'), /127\.0\.0\.1/u, 'the config says why the bind is the IPv4 loopback, which defineGallery sets (packages/gallery vite.spec.ts)');
-    assert.match(read(root, 'gallery/vite.config.js'), /allowedHosts: \[\]/u, 'no declared host, no extra host');
-    assert.doesNotMatch(read(root, 'gallery/vite.config.js'), /\{\{/u);
-    declareGalleryHost(root, 'demo-gallery-dev.example.org');
-    assert.equal(await run(), 1, 'a declared host the config does not carry is drift');
-    assert.equal(await run('--execute'), 0);
-    assert.match(read(root, 'gallery/vite.config.js'), /allowedHosts: \["demo-gallery-dev\.example\.org"\]/u);
-    assert.equal(await run(), 0, 'a second run changes nothing');
-    const local = loadLocalConfig({ repoRoot: root, env: 'dev' });
-    assert.deepEqual(local.tunnel?.routes, [{ name: 'gallery', host: 'demo-gallery-dev.example.org', port: 'gallery' }]);
-    assert.equal(local.ports['gallery'], galleryPort(local.basePort, PARAMS), 'the route reaches the derived gallery port');
-    fs.rmSync(at(root, 'gallery'), { recursive: true });
-    assert.throws(() => loadLocalConfig({ repoRoot: root, env: 'dev' }), /STACK_LOCAL_TUNNEL_GALLERY|serves no gallery/u, 'a gallery route with no gallery is refused');
-  });
-}
+test(`a app that declares a gallery tunnel host gets it in server.allowedHosts and a bind the tunnel reaches, and the stack routes it to the gallery port`, async (t) => {
+  const root = starter(t);
+  const out = (): void => {};
+  const run = async (...args: string[]): Promise<number> => runSync([...args, '--cwd', root], { cwd: root, out, presets: bundledPresets() });
+  assert.match(read(root, 'gallery/vite.config.js'), /127\.0\.0\.1/u, 'the config says why the bind is the IPv4 loopback, which defineGallery sets (packages/gallery vite.spec.ts)');
+  assert.match(read(root, 'gallery/vite.config.js'), /allowedHosts: \[\]/u, 'no declared host, no extra host');
+  assert.doesNotMatch(read(root, 'gallery/vite.config.js'), /\{\{/u);
+  declareGalleryHost(root, 'demo-gallery-dev.example.org');
+  assert.equal(await run(), 1, 'a declared host the config does not carry is drift');
+  assert.equal(await run('--execute'), 0);
+  assert.match(read(root, 'gallery/vite.config.js'), /allowedHosts: \["demo-gallery-dev\.example\.org"\]/u);
+  assert.equal(await run(), 0, 'a second run changes nothing');
+  const local = loadLocalConfig({ repoRoot: root, env: 'dev' });
+  assert.deepEqual(local.tunnel?.routes, [{ name: 'gallery', host: 'demo-gallery-dev.example.org', port: 'gallery' }]);
+  assert.equal(local.ports['gallery'], galleryPort(local.basePort, PARAMS), 'the route reaches the derived gallery port');
+  fs.rmSync(at(root, 'gallery'), { recursive: true });
+  assert.throws(() => loadLocalConfig({ repoRoot: root, env: 'dev' }), /STACK_LOCAL_TUNNEL_GALLERY|serves no gallery/u, 'a gallery route with no gallery is refused');
+});
 
 test('the gallery route names the gallery port and needs a base port; any other route still names a declared port', () => {
   const base = { basePort: 3100, ports: { db: 54322, web: 3100 }, services: [{ name: 'db', wait: 'healthy' }], processes: [{ name: 'web', argv: ['node', 'x.js'], port: 'web' }] };
@@ -234,7 +230,7 @@ test('the gallery route names the gallery port and needs a base port; any other 
 });
 
 test('the gallery process joins only an app that has a gallery and a base port, and never replaces one the app declares', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   const raw = { basePort: 3100, ports: { db: 54322, web: 3100 }, services: [{ name: 'db', wait: 'healthy' }], processes: [{ name: 'web', argv: ['node', 'x.js'], port: 'web' }] };
   const parsed = normalizeLocal(raw, { project: 'demo', env: 'dev' }).config!;
   assert.deepEqual(withGallery(parsed, root).processes.map((run) => run.name), ['web', 'gallery']);
@@ -249,21 +245,19 @@ test('the gallery process joins only an app that has a gallery and a base port, 
   assert.equal(withGallery(parsed, root), parsed, 'no gallery folder, no process');
 });
 
-for (const edition of ['lite'] as const) {
-  test(`the whole check of a fresh ${edition} starter finds nothing wrong with the gallery folder: no placement, doc-path, slot or drift finding`, (t) => {
-    const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-check-'));
-    t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-    const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, into, edition, presets: bundledPresets(), lock: lockedOk, initGit: init });
-    assert.ok(files.includes('gallery/package.json'));
-    const mine = checkRepo({ repoRoot: root, harness: HARNESS, files }).findings.filter((finding) => /^gallery(?:\/|$)/u.test(finding.path ?? '') || /GALLERY/u.test(finding.code));
-    assert.deepEqual(mine.map((finding) => `${finding.code} ${finding.path}`), []);
-  });
-}
+test(`the whole check of a fresh starter finds nothing wrong with the gallery folder: no placement, doc-path, slot or drift finding`, (t) => {
+  const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-check-'));
+  t.after(() => fs.rmSync(into, { recursive: true, force: true }));
+  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  assert.ok(files.includes('gallery/package.json'));
+  const mine = checkRepo({ repoRoot: root, harness: HARNESS, files }).findings.filter((finding) => /^gallery(?:\/|$)/u.test(finding.path ?? '') || /GALLERY/u.test(finding.code));
+  assert.deepEqual(mine.map((finding) => `${finding.code} ${finding.path}`), []);
+});
 
 // The gallery's words follow the app's default locale (its i18n routing source): vi renders Vietnamese, en renders English, en is the fallback.
-const ROUTING = { lite: 'fe/apps/web/src/modules/i18n/routing.ts', full: 'fe/packages/demo-i18n/src/routing.ts' } as const;
-const setDefaultLocale = (root: string, edition: 'lite' | 'full', locale: string): void => {
-  const file = at(root, ...ROUTING[edition].split('/'));
+const ROUTING = 'fe/apps/web/src/modules/i18n/routing.ts';
+const setDefaultLocale = (root: string, locale: string): void => {
+  const file = at(root, ...ROUTING.split('/'));
   fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/(DEFAULT_LOCALE[^=\n]*= )"[a-z]+"/u, `$1"${locale}"`));
 };
 
@@ -281,34 +275,32 @@ test('the gallery language is the default locale of the app: vi and en have a ta
   assert.notEqual(galleryTexts('vi', 'demo', 3050)['galleryTitle'], galleryTexts('en', 'demo', 3050)['galleryTitle']);
 });
 
-for (const edition of ['lite'] as const) {
-  test(`a ${edition} app whose default locale is vi gets a Vietnamese gallery, one whose is en an English one, and sync switches between them`, async (t) => {
-    const root = starter(t, edition);
-    const out = (): void => {};
-    const run = async (...args: string[]): Promise<number> => runSync([...args, '--cwd', root], { cwd: root, out, presets: bundledPresets() });
-    // the scaffold default is vi
-    assert.equal(read(root, 'gallery/index.html').includes('<html lang="vi">'), true);
-    assert.match(read(root, 'gallery/index.html'), /<title>Th\u01b0 vi\u1ec7n \u1ea3nh demo<\/title>/u);
-    assert.match(read(root, 'gallery/vite.config.js'), /locale: "vi"/u, "the app words are the package's, chosen by this locale");
-    assert.match(read(root, 'gallery/README.md'), /^# Th\u01b0 vi\u1ec7n \u1ea3nh demo$/mu);
-    assert.match(read(root, 'gallery/README.md'), /http:\/\/localhost:\d+ \(c\u1ed5ng g\u1ed1c/u);
-    assert.doesNotMatch(read(root, 'gallery/README.md'), /\{\w+\}|\{\{/u);
-    assert.equal(await run(), 0, 'the vi gallery is in sync with the vi app');
-    // the app moves to en: the managed vi files drift per locale and sync renders the English ones
-    setDefaultLocale(root, edition, 'en');
-    assert.equal(await run(), 1, 'a vi gallery under an en app is drift');
-    assert.equal(await run('--execute'), 0);
-    assert.equal(read(root, 'gallery/index.html').includes('<html lang="en">'), true);
-    assert.match(read(root, 'gallery/index.html'), /<title>demo gallery<\/title>/u);
-    assert.match(read(root, 'gallery/vite.config.js'), /locale: "en"/u);
-    assert.match(read(root, 'gallery/README.md'), /^# demo gallery$/mu);
-    assert.equal(await run(), 0);
-    // a locale without a table falls back to en
-    setDefaultLocale(root, edition, 'fr');
-    assert.equal(await run(), 0, 'fr has no table, so the English gallery stays in sync');
-    assert.deepEqual(findings(root, [], edition), []);
-  });
-}
+test(`a app whose default locale is vi gets a Vietnamese gallery, one whose is en an English one, and sync switches between them`, async (t) => {
+  const root = starter(t);
+  const out = (): void => {};
+  const run = async (...args: string[]): Promise<number> => runSync([...args, '--cwd', root], { cwd: root, out, presets: bundledPresets() });
+  // the scaffold default is vi
+  assert.equal(read(root, 'gallery/index.html').includes('<html lang="vi">'), true);
+  assert.match(read(root, 'gallery/index.html'), /<title>Th\u01b0 vi\u1ec7n \u1ea3nh demo<\/title>/u);
+  assert.match(read(root, 'gallery/vite.config.js'), /locale: "vi"/u, "the app words are the package's, chosen by this locale");
+  assert.match(read(root, 'gallery/README.md'), /^# Th\u01b0 vi\u1ec7n \u1ea3nh demo$/mu);
+  assert.match(read(root, 'gallery/README.md'), /http:\/\/localhost:\d+ \(c\u1ed5ng g\u1ed1c/u);
+  assert.doesNotMatch(read(root, 'gallery/README.md'), /\{\w+\}|\{\{/u);
+  assert.equal(await run(), 0, 'the vi gallery is in sync with the vi app');
+  // the app moves to en: the managed vi files drift per locale and sync renders the English ones
+  setDefaultLocale(root, 'en');
+  assert.equal(await run(), 1, 'a vi gallery under an en app is drift');
+  assert.equal(await run('--execute'), 0);
+  assert.equal(read(root, 'gallery/index.html').includes('<html lang="en">'), true);
+  assert.match(read(root, 'gallery/index.html'), /<title>demo gallery<\/title>/u);
+  assert.match(read(root, 'gallery/vite.config.js'), /locale: "en"/u);
+  assert.match(read(root, 'gallery/README.md'), /^# demo gallery$/mu);
+  assert.equal(await run(), 0);
+  // a locale without a table falls back to en
+  setDefaultLocale(root, 'fr');
+  assert.equal(await run(), 0, 'fr has no table, so the English gallery stays in sync');
+  assert.deepEqual(findings(root, []), []);
+});
 
 // ---- the explanation of every page (PROJECT-GALLERY-2) ----
 
@@ -375,7 +367,7 @@ test('the gallery package reads explain.md, links and flows as the gate does: bo
 });
 
 test('a screen folder with shots and no explain.md is HFS_APP_GALLERY_EXPLAIN_MISSING, in the work tree where the shots are', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   page(root, 'inbox', 'today', ['1440.png', '390.png'], null);
   page(root, 'inbox', 'empty-folder', [], null);
   const [finding, ...rest] = findings(root);
@@ -387,11 +379,10 @@ test('a screen folder with shots and no explain.md is HFS_APP_GALLERY_EXPLAIN_MI
   assert.deepEqual(galleryScreens(root, PARAMS).screens.filter((screen) => screen.area === 'inbox'), [{ area: 'inbox', screen: 'empty-folder', shots: 0, stray: [] }, { area: 'inbox', screen: 'today', shots: 2, stray: [] }]);
   page(root, 'inbox', 'today', [], EXPLAIN_OK);
   assert.deepEqual(findings(root), []);
-  assert.deepEqual(findings(root, [], 'full'), []);
 });
 
 test('a front matter that lacks title, route or area, or names another area than its folder, is a warning', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   const body = '## Header\nVì sao: because\nGrammar: `Page`\n';
   page(root, 'inbox', 'today', ['1440.png'], `---\ntitle: T\n---\n${body}`);
   const [finding, ...rest] = findings(root);
@@ -405,27 +396,25 @@ test('a front matter that lacks title, route or area, or names another area than
 });
 
 test('the explanation is judged from the tracked explain.md even when CI has no shots, and a scoped run skips pages outside its scope', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   page(root, 'inbox', 'today', [], '---\ntitle: T\n---\n## Header\nVì sao: because\nGrammar: `Page`\n');
   assert.deepEqual(codes(findings(root)), ['HFS_APP_GALLERY_FRONT_MATTER']);
   const scoped = appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, inScope: (file) => !file.includes('/inbox/') });
   assert.deepEqual(scoped, []);
 });
 
-for (const edition of ['lite'] as const) {
-  test(`a ${edition} starter's whole check has no placement or doc finding for gallery pages with an explanation`, (t) => {
-    const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-pages-'));
-    t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-    const { root, files: scaffolded } = scaffoldApp({ name: 'demo', harness: HARNESS, into, edition, presets: bundledPresets(), lock: lockedOk, initGit: init });
-    page(root, 'inbox', 'today', ['1440.png', '390.png'], EXPLAIN_OK);
-    const files = ['gallery/pages/inbox/today/explain.md'];
-    const mine = checkRepo({ repoRoot: root, harness: HARNESS, files: [...scaffolded, ...files] }).findings.filter((finding) => /^gallery(?:\/|$)/u.test(finding.path ?? '') || /GALLERY/u.test(finding.code));
-    assert.deepEqual(mine.map((finding) => `${finding.code} ${finding.path}`), []);
-  });
-}
+test(`a starter's whole check has no placement or doc finding for gallery pages with an explanation`, (t) => {
+  const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-pages-'));
+  t.after(() => fs.rmSync(into, { recursive: true, force: true }));
+  const { root, files: scaffolded } = scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  page(root, 'inbox', 'today', ['1440.png', '390.png'], EXPLAIN_OK);
+  const files = ['gallery/pages/inbox/today/explain.md'];
+  const mine = checkRepo({ repoRoot: root, harness: HARNESS, files: [...scaffolded, ...files] }).findings.filter((finding) => /^gallery(?:\/|$)/u.test(finding.path ?? '') || /GALLERY/u.test(finding.code));
+  assert.deepEqual(mine.map((finding) => `${finding.code} ${finding.path}`), []);
+});
 
 test('a screen folder holds only the two widths, explain.md and links.json: a variant name, a before folder or any other file is HFS_APP_GALLERY_SCREEN_FILE', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   page(root, 'inbox', 'today', ['1440.png', '1440-open.png', 'sales-1440.png', 'before/1440.png', 'notes.txt', 'sub/390.png', '1920.png'], EXPLAIN_OK);
   const [finding, ...rest] = findings(root);
   assert.equal(finding?.code, 'HFS_APP_GALLERY_SCREEN_FILE');
@@ -445,7 +434,7 @@ test('a screen folder holds only the two widths, explain.md and links.json: a va
 });
 
 test('a file straight in pages/ or in an area folder is outside a screen folder; dot files are ignored', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   page(root, 'inbox', 'today', ['1440.png'], EXPLAIN_OK);
   fs.writeFileSync(at(root, 'gallery', 'pages', 'README.md'), 'x');
   fs.writeFileSync(at(root, 'gallery', 'pages', 'inbox', '1440.png'), 'png');
@@ -455,7 +444,7 @@ test('a file straight in pages/ or in an area folder is outside a screen folder;
 });
 
 test('links.json and flows.json name existing screen folders; a malformed or dangling one is HFS_APP_GALLERY_LINKS', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   const today = page(root, 'inbox', 'today', ['1440.png'], EXPLAIN_OK);
   page(root, 'inbox', 'detail', ['1440.png'], EXPLAIN_OK);
   fs.writeFileSync(at(today, 'links.json'), JSON.stringify([{ to: 'inbox/detail', x: 0.1, y: 0.1, w: 0.2, h: 0.1 }]));

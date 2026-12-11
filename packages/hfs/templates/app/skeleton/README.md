@@ -1,10 +1,10 @@
 # {{project}}
 
-One StarCi lite app: a Nest API in `be/`, one Next web app in `fe/`, and its own PostgreSQL with SQL migrations in `db/` as the schema authority.
+One StarCi app: a Nest API in `be/`, one Next web app in `fe/`, and its own PostgreSQL with SQL migrations in `db/` as the schema authority.
 
 ## Overview
 
-The starter keeps one deployable API and one web app, with the same code structure as a full app: the web app calls the API over GraphQL (`fe/apps/web/src/modules/api`, SWR hooks under `fe/apps/web/src/hooks/swr`) and signs in only through the API's own auth doors (`fe/apps/web/src/modules/auth`, which holds the access token in memory while the refresh token stays in an httpOnly cookie); every data read and write goes through the API, which verifies the access token against its own keys.
+The starter keeps one deployable API and one web app, with the same code structure as every StarCi app: the web app calls the API over GraphQL (`fe/apps/web/src/modules/api`, SWR hooks under `fe/apps/web/src/hooks/swr`) and signs in only through the API's own auth doors (`fe/apps/web/src/modules/auth`, which holds the access token in memory while the refresh token stays in an httpOnly cookie); every data read and write goes through the API, which verifies the access token against its own keys.
 
 ## Stack
 
@@ -51,5 +51,5 @@ Create a forward-only migration with `npm run db:new -- <kebab-name>` (it lands 
 ## Work
 
 Brand records live in `.starciwork/brand/`. `.starciwork/workspace.yaml` supplies the project id and repo roles so Work tools
-can locate the app root and map brand records to the front end. The product's concepts live in `.starciwork/concepts/`. Lite permits this metadata without brand records; the tree
+can locate the app root and map brand records to the front end. The product's concepts live in `.starciwork/concepts/`. The app permits this metadata without brand records; the tree
 is required only when brand records or concepts exist, and workspace metadata remains optional.

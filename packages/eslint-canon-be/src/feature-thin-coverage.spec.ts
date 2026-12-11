@@ -23,12 +23,10 @@ export class PlaceOrderHandler {
     }
 }`
 
-for (const edition of ['lite'] as const) {
-    test(`feature-thin accepts delegation and rejects a business branch in ${edition}`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        ruleTester({ root: TYPED_ROOT, hfs }).run("feature-thin", featureThin, {
-            valid: [{ filename, code: passing }],
-            invalid: [{ filename, code: violating, errors: [{ messageId: "branch" }, { messageId: "many" }] }],
-        })
-    })
-}
+test(`feature-thin accepts delegation and rejects a business branch`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      ruleTester({ root: TYPED_ROOT, hfs }).run("feature-thin", featureThin, {
+          valid: [{ filename, code: passing }],
+          invalid: [{ filename, code: violating, errors: [{ messageId: "branch" }, { messageId: "many" }] }],
+      })
+  })

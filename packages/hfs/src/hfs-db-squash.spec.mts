@@ -1,4 +1,4 @@
-// `starci app db baseline --squash` end to end. A source database (a scratch postgres:17-alpine container) carries a lite app's bootstrap and
+// `starci app db baseline --squash` end to end. A source database (a scratch postgres:17-alpine container) carries an app's bootstrap and
 // active chain: an extension to drop (hstore, in its own schema) with two functions reaching it, a kept extension (pg_trgm), an app role
 // with a role-level search_path, schema grants on the bootstrap's extensions schema, in-schema and database-wide default privileges, and
 // reference rows in two tables tied by a foreign key. The source publishes its port on 127.0.0.1 only, as the app's dev database does, so

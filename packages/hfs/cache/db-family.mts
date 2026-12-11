@@ -44,7 +44,7 @@ export async function runDbFamily(session: CheckSession, { repoRoot, tracked, ba
   // An older harness committed the record: it is dropped from the committed folder (and read once as the findings known before).
   const committed = session.records(DB_FOLDER);
   const previous = records.hasStep('db-rules') ? records.findings('db-rules') : new RecordSet(committed).findings('db-rules');
-  // hfs.json carries the edition and the db block (its db.destructiveRulings entries included), which the rules read.
+  // hfs.json carries the db block (its db.destructiveRulings entries included), which the rules read.
   const inputs = session.index.paths.filter(isDbInput);
   const key = keyOfPaths(session.index, inputs, { 'base-inputs': baseInputs(repoRoot, base ?? dbMergeBase(repoRoot)) });
   const step = session.progress.step('db', 'rules', inputs.length);
