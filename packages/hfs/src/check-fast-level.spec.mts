@@ -5,6 +5,7 @@
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -111,6 +112,23 @@ test('the pre-push hook runs the fast level once for a push of dev or a lane bra
     assert.doesNotMatch(run.stdout, /app check level dev/u, lines.map((line) => line[2]).join(' '));
     if (run.status === 0) assert.match(run.stdout, /app check judged branch: .*level full/u);
   }
+});
+
+test('the pre-push hook runs no check and exits 0 when git hands it no refs (a push git rejects itself), never falling through to the full level', (t) => {
+  const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-push', import.meta.url), 'utf8').split('\n').slice(1).join('\n');
+  const repo = repository(t, hook);
+  for (const input of ['', '\n', ' \n\n']) {
+    const run = spawnSync('sh', [repo.hook], { cwd: repo.root, input, encoding: 'utf8', windowsHide: true, timeout: 60000 });
+    assert.equal(run.error, undefined, run.error?.message);
+    assert.equal(run.status, 0, run.stderr);
+    assert.doesNotMatch(run.stdout, /app check/u, `no check runs for the input ${JSON.stringify(input)}`);
+    assert.doesNotMatch(run.stderr, /HFS_CHECK_CACHE_UNWARMED/u);
+  }
+  const none = push(repo, []);
+  assert.equal(none.status, 0, none.stderr);
+  assert.doesNotMatch(none.stdout, /app check/u);
+  const real = push(repo, [ref('refs/heads/lane/x', repo.head, ZERO)]);
+  assert.match(real.stdout, /app check level dev/u, 'a push that carries a ref is still judged');
 });
 
 test('the release gate (app release, release cut and release push judge through it or the main hook) runs the full level', () => {

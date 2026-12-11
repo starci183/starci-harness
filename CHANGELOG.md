@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.228 - 2026-12-11
+
+- Fixed (h-prepush-nonff, root cause): a lane push git rejects as non-fast-forward no longer costs a 15 to 20 minute full gate that ends "push red" without saying why. `lane gate --push` and `app push` read the remote `lane/<lane>` first and refuse `LANE_PUSH_NOT_FAST_FORWARD` (English and Vietnamese, with `git merge -s ours origin/lane/<lane>` or a new lane name as the fix, never a force) when it is not an ancestor of the commit pushed; `app push` reads a git rejection (`! [rejected]`) as git's own refusal, prints its text and starts no warm round. App follow-up: `npx starci app sync --execute` to pick up the hook of @starci/hfs 6.17.43.
+
 ## 1.1.0-alpha.227 - 2026-12-11
 
 - Fixed (h-edge-dollar): the Traefik edge stack file writes a literal `$` of a router rule (a HostRegexp anchor) as `$$`, since `docker stack deploy` interpolates the file.

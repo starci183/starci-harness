@@ -2,7 +2,8 @@
 // the release's warm step (`warmReleaseCut`) runs the same round on dev's tip and lands the cache commit on dev under the dev lock.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { porcelainPath, pushesHead, UNWARMED_CODE, warmAndPush, warmReleaseCut, type PushPorts, type PushRun, type ReleaseWarmPorts } from "./push.js"
+import { Refusal } from "../../shared/errors.js"
+import { gitRejection, porcelainPath, pushesHead, UNWARMED_CODE, warmAndPush, warmReleaseCut, type PushPorts, type PushRun, type ReleaseWarmPorts } from "./push.js"
 
 interface Script {
     /** What each check run prints and whether it leaves cache files dirty, in order. */
@@ -254,4 +255,64 @@ void test("dev moving while the cache warmed, a red check or work outside the ca
     await assert.rejects(warmReleaseCut(dirty.ports), (error: { code?: string }) => error.code === "RELEASE_CACHE_WARM")
     assert.deepEqual(dirty.log, [])
     for (const run of [moved, red, dirty]) assert.equal(run.log.some((line) => line.startsWith("push")), false)
+})
+
+const REJECTED = [
+    "To remote.git",
+    " ! [rejected]        HEAD -> lane/x (non-fast-forward)",
+    "error: failed to push some refs to 'remote.git'",
+    "hint: Updates were rejected because the tip of your current branch is behind",
+].join("\n")
+
+void test("gitRejection reads git's own rejection, and only that", () => {
+    assert.match(gitRejection(REJECTED) ?? "", /non-fast-forward/u)
+    assert.match(gitRejection(REJECTED) ?? "", /nothing was warmed or pushed/u)
+    assert.equal(gitRejection("error: failed to push some refs\nHFS_CHECK_CACHE_UNWARMED: the hook said no"), undefined, "a hook refusal is no git rejection")
+    assert.equal(gitRejection(""), undefined)
+})
+
+void test("a push git rejects is surfaced as git said it: no warm round, no check", () => {
+    const { ports, log } = harness({ checks: [{ exitCode: 0, findings: [] }], pushes: [{ exitCode: 1, stdout: REJECTED }] })
+    const outcome = warmAndPush(ports, ["origin", "HEAD:lane/x"], "dev", "lane/x")
+    assert.equal(outcome.pushed, false)
+    assert.equal(outcome.exitCode, 1)
+    assert.match(outcome.refusal ?? "", /non-fast-forward/u)
+    assert.deepEqual(log, ["push origin HEAD:lane/x"], "one push, no check, no cache commit")
+})
+
+void test("a rejection text that also names the unwarmed code is still a rejection, never a warm round", () => {
+    const { ports, log } = harness({ checks: [{ exitCode: 0, findings: [] }], pushes: [{ exitCode: 1, stdout: `${REJECTED}\n${UNWARMED_CODE}` }] })
+    const outcome = warmAndPush(ports, ["origin", "HEAD:lane/x"], "dev", "lane/x")
+    assert.equal(outcome.pushed, false)
+    assert.deepEqual(log, ["push origin HEAD:lane/x"])
+})
+
+void test("a full-level push git rejects after the warm round says so", () => {
+    const { ports } = harness({ checks: [{ exitCode: 0, findings: [] }], pushes: [{ exitCode: 1, stdout: REJECTED }] })
+    const outcome = warmAndPush(ports, ["origin", "feature"], "full", "feature")
+    assert.equal(outcome.pushed, false)
+    assert.match(outcome.refusal ?? "", /non-fast-forward/u)
+})
+
+void test("a lane push whose remote head is no ancestor of the commit is refused before any check or push", () => {
+    const { ports, log } = harness({ checks: [{ exitCode: 0, findings: [] }] })
+    const git = ports.git
+    const asked: string[] = []
+    const diverged: PushPorts = {
+        ...ports,
+        git: (args) => {
+            asked.push(args.join(" "))
+            if (args[0] === "ls-remote") return { exitCode: 0, stdout: `${"a".repeat(40)}\trefs/heads/lane/x\n` }
+            if (args[0] === "cat-file") return { exitCode: 0, stdout: "" }
+            if (args[0] === "merge-base") return { exitCode: 1, stdout: "" }
+            return git(args)
+        },
+    }
+    assert.throws(() => warmAndPush(diverged, ["origin", "HEAD:lane/x"], "dev", "lane/x"), (error: unknown) => error instanceof Refusal && error.code === "LANE_PUSH_NOT_FAST_FORWARD" && /git merge -s ours origin\/lane\/x/u.test(error.message))
+    assert.deepEqual(log, [], "no check, no push")
+    assert.ok(asked.some((line) => line.startsWith("merge-base --is-ancestor")))
+    // A push of dev is no lane push: the ancestry is never read.
+    asked.length = 0
+    warmAndPush(diverged, ["origin", "HEAD:dev"], "dev", "dev")
+    assert.equal(asked.some((line) => line.startsWith("ls-remote")), false)
 })

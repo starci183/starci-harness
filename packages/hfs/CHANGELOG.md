@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.43 - 2026-12-11
+
+- Fixed (h-prepush-nonff): the managed `.husky/pre-push` exits 0 without running a check when git hands it no refs. Git sends the hook no refs for a push it rejects itself (non-fast-forward), and the hook's level loop used to end at `seen=none` and fall through to the full level, which ran the whole repository's full-level debt and ended "push red" without ever naming the rejection; git now reports its own rejection. An empty input never selects a level. New failure code `LANE_PUSH_NOT_FAST_FORWARD` (the CLI's refusal of a lane push whose remote branch is no ancestor).
+- App follow-up: `npx starci app sync --execute` re-renders `.husky/pre-push`.
+
 ## 6.17.42 - 2026-12-11
 
 - Changed: the bundled canon pins follow the patch bumps of eslint-canon-be 3.28.9, jest-preset 2.12.4, nest-kit 0.2.4 and object-storage 0.3.3.

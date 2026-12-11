@@ -7,6 +7,7 @@ import { appRootOf } from "../../harness/memory-plan.js"
 import { levelOfTarget, pushTargetOfArgs } from "./fast-check.js"
 import type { CheckLevel } from "./fast-check.js"
 import { integrationRefs } from "../deps/dev-local.js"
+import { assertLaneFastForward } from "../../harness/lane-fast-forward.js"
 
 /** The committed cache folder of an app. */
 /** The committed check cache folder, without its trailing slash (shared/git.ts CHECK_CACHE_DIR owns the path). */
@@ -70,6 +71,17 @@ const blocking = (stdout: string): Finding[] | null => {
     } catch {
         return null
     }
+}
+
+/**
+ * What git itself said when it rejected a push (a `! [rejected] ... (non-fast-forward)` line, `error: failed to push some refs`, its `hint:` lines), or undefined
+ * when the output holds no rejection. A push git rejects is never an unwarmed cache: the verb surfaces git's own words and runs nothing more.
+ */
+export const gitRejection = (output: string): string | undefined => {
+    const lines = output.split(/\r?\n/u).map((line) => line.trim())
+    if (!lines.some((line) => /^!\s+\[(?:remote )?rejected\]/u.test(line))) return undefined
+    const said = lines.filter((line) => /rejected|failed to push|^hint:/u.test(line)).join(" | ")
+    return `git rejected the push, nothing was warmed or pushed: ${said.slice(0, 700)}`
 }
 
 /**
@@ -147,6 +159,8 @@ export const warmAndPush = (ports: PushPorts, pushArgs: readonly string[], level
         ports.say(refusal)
         return { pushed: false, exitCode: 2, commits, runs: 0, refusal }
     }
+    // A lane push git would reject as non-fast-forward never reaches a check: refused up front, with the way to fix it (LANE_PUSH_NOT_FAST_FORWARD).
+    assertLaneFastForward(ports.git, pushArgs, current)
     // A landing on dev (every ref dev or a lane branch): the pre-push hook runs the fast level ONCE (app check --level dev), which needs no warm cache, so the verb tries the push with no check of its own.
     // When the hook instead ran its full gate (a pinned hook, a push it judged as main) and refused the commit for lacking the records that run wrote, the push is no landing the fast level can
     // settle: the records are in the tree now, so the verb falls into the same round a full push takes (check, commit the records, push) and the lane's commit carries them. Only a push of HEAD can
@@ -154,7 +168,13 @@ export const warmAndPush = (ports: PushPorts, pushArgs: readonly string[], level
     if (level === "dev") {
         ports.say("app push: a landing on dev: the pre-push hook runs app check --level dev once; no warm-up run, the full gate runs at the main cut")
         const first = ports.push(pushArgs)
-        if (first.exitCode === 0 || !first.stdout.includes(UNWARMED_CODE)) return { pushed: first.exitCode === 0, exitCode: first.exitCode, commits, runs: 0 }
+        if (first.exitCode === 0) return { pushed: true, exitCode: 0, commits, runs: 0 }
+        const rejected = gitRejection(first.stdout)
+        if (rejected !== undefined) {
+            ports.say(`app push: ${rejected}`)
+            return { pushed: false, exitCode: first.exitCode, commits, runs: 0, refusal: rejected }
+        }
+        if (!first.stdout.includes(UNWARMED_CODE)) return { pushed: false, exitCode: first.exitCode, commits, runs: 0 }
         if (!pushesHead(pushArgs, current)) {
             const refusal = `the pre-push hook refused the cache as unwarmed (${UNWARMED_CODE}) and the push does not send the checked-out commit, so a cache commit cannot ride with it: push from the lane (lane gate --push), then land`
             ports.say(`app push: ${refusal}`)
@@ -166,7 +186,8 @@ export const warmAndPush = (ports: PushPorts, pushArgs: readonly string[], level
     if (warm.refusal !== undefined) return { pushed: false, exitCode: warm.exitCode, commits, runs: warm.runs, refusal: warm.refusal }
     ports.say(commits.length === 0 ? "app push: the committed cache is warm; pushing" : `app push: ${String(commits.length)} cache commit(s) made; pushing`)
     const pushed = ports.push(pushArgs)
-    return { pushed: pushed.exitCode === 0, exitCode: pushed.exitCode, commits, runs: warm.runs }
+    const rejected = pushed.exitCode === 0 ? undefined : gitRejection(pushed.stdout)
+    return { pushed: pushed.exitCode === 0, exitCode: pushed.exitCode, commits, runs: warm.runs, ...(rejected === undefined ? {} : { refusal: rejected }) }
 }
 
 /** What the release's warm step touches beyond a push: the repository's dev lock, held around the push of the cache commit to dev. */
