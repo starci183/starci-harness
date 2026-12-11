@@ -7,6 +7,7 @@ import { canonical, loadArchitectureConfig } from './config.mjs';
 import { sameOrUnder } from '../../lib/path-key.mjs';
 import { buildTypeScriptContext, relativePath } from './typescript.mjs';
 import { withTypeScriptProgramRun } from '../typescript-programs.mjs';
+import { rulePulse } from '../rule-memo.mjs';
 import { checkBackend } from './backend.mjs';
 import { checkBackendContracts, PUBLIC_CONTRACT_RULE_ID, READONLY_BOUNDARY_RULE_ID } from './contracts.mjs';
 import { checkFrontend } from './frontend.mjs';
@@ -334,10 +335,13 @@ function runBackendChecks(config: ArchitectureConfig, context: TypeContext, path
   // composition graph even when the caller asks for findings in only one path.
   const registrationContext = paths.length && config.backend.moduleRegistration
     ? buildTypeScriptContext(config, injectedTypeScript) : context;
+  rulePulse();
   const registration = checkModuleRegistration(config, registrationContext);
   violations.push(...registration.violations);
+  rulePulse();
   const sourceShape = checkBackendSourceShape(config, context);
   violations.push(...sourceShape.violations);
+  rulePulse();
   const contracts = checkBackendContracts(config, context);
   violations.push(...contracts.violations);
   return { moduleRegistration: registration.coverage, backendSourceShape: sourceShape.coverage, backendContractTypeForm: contracts.coverage };
@@ -372,6 +376,7 @@ function runHfsMachine(config: ArchitectureConfig, context: TypeContext, paths: 
   if (graph.profile === 'fe') for (const [name, [check]] of Object.entries(FRONTEND_MACHINE)) runs[name] = () => check(input);
   if (fast) { delete runs.deadExports; delete runs.clones; delete runs.symbols; }
   for (const [name, run] of Object.entries(runs)) {
+    rulePulse();
     const result = run();
     violations.push(...result.violations.map(violation => ({ ...violation, check: name })));
     hfsChecks[name] = result.coverage;
@@ -460,12 +465,15 @@ function checkArchitectureOnce({ repositoryRoot, injectedTypeScript, paths = [],
     return invalidConfigurationResult(repositoryRoot, error as CaughtError);
   }
   const hfs = checkHfs(config);
+  // The machine runs inside the synchronous structure step: each phase pulses it, so its progress line keeps printing (rule-memo.mts).
+  rulePulse();
   let context: TypeContext;
   try {
     context = buildTypeScriptContext(config, injectedTypeScript, paths);
   } catch (error) {
     return compilerFailureResult(config, hfs, error as CaughtError);
   }
+  rulePulse();
   const violations: ReportedViolation[] = [...hfs.violations];
   const configUnread = checkConfigUnread({ context });
   violations.push(...configUnread.violations);
@@ -474,12 +482,14 @@ function checkArchitectureOnce({ repositoryRoot, injectedTypeScript, paths = [],
   let backendContractTypeForm: ContractCoverage = { publicContracts: { status: 'not-applicable' }, readonlyBoundaries: { status: 'not-applicable' } };
   let frontendDataLifecycle: Coverage = { status: 'not-applicable' };
   if (context.program) violations.push(...checkOwners(config, context));
+  rulePulse();
   if (context.program && config.kinds.includes('backend')) {
     const backend = runBackendChecks(config, context, paths, injectedTypeScript, violations);
     moduleRegistration = backend.moduleRegistration;
     backendSourceShape = backend.backendSourceShape;
     backendContractTypeForm = backend.backendContractTypeForm;
   }
+  rulePulse();
   let frontendChecked = config.kinds.includes('frontend');
   if (context.program && config.kinds.includes('frontend')) {
     // A broken authored input (the framework-pinned root list in knowledge) is an error, never a
@@ -488,6 +498,7 @@ function checkArchitectureOnce({ repositoryRoot, injectedTypeScript, paths = [],
     frontendChecked = frontend.frontendChecked;
     frontendDataLifecycle = frontend.frontendDataLifecycle;
   }
+  rulePulse();
   const hfsChecks = runHfsMachine(config, context, paths, injectedTypeScript, base, fast, violations);
   const { errors, scopedViolations } = scopeFindings({ config, context, violations, paths, surface });
   const sourceFiles = new Set(context.files.map(file => canonical(file.fileName)));

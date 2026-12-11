@@ -1,6 +1,7 @@
 // Ordered object and JSX property provenance for R280; unknown writers remain barriers.
 import { nameText } from '../../lib/ts-ast.mjs';
 import { unwrapCatalogExpression as unwrap } from '../../lib/ts-analysis.mjs';
+import { hitOnPath, onPath } from './unused-symbol-path.mjs';
 import type { Parsed, Ts } from './rule-types.mjs';
 
 const ABSENT_PROPERTY = { values: [], missing: true };
@@ -37,9 +38,14 @@ function entryProperty(state: Parsed, entry: Parsed, name: string | null,seen: P
 
 /** Fold writes in source order, with branch-local cycle detection and explicit absence. */
 export function ownerProperty(state: Parsed, owner: Parsed, name: string | null,visited: Parsed, resolve: Parsed) {
-  if ((!state.ts.isObjectLiteralExpression(owner) && !state.ts.isJsxAttributes(owner)) || visited.has(owner)) return null;
+  if (!state.ts.isObjectLiteralExpression(owner) && !state.ts.isJsxAttributes(owner)) return null;
+  if (visited.has(owner)) {
+    hitOnPath(state, owner);
+    return null;
+  }
   const seen = new Set([...visited, owner]);
-  return owner.properties.reduce((before: Parsed, entry: Parsed) => mergeProperty(before, entryProperty(state, entry, name, seen, resolve)), ABSENT_PROPERTY);
+  // The owner is open on the value-flow path while its entries resolve, so the memo sees a cycle back to it (unused-symbol-path.mts).
+  return onPath(state, owner, () => owner.properties.reduce((before: Parsed, entry: Parsed) => mergeProperty(before, entryProperty(state, entry, name, seen, resolve)), ABSENT_PROPERTY)).value;
 }
 
 /** The expression bound to name in a known object literal or a JSX attribute list. */
