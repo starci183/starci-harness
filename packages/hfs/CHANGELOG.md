@@ -4,6 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 6.17.41 - 2026-12-11
 
+- Changed: the bundled canon pin of `@starci/auth` is 0.8.1 (README only).
 - Added (h-k3s-release, R294 `STACKS_IMAGE_CHART_INVALID`): a release tag publishes the app's Helm charts. The top-level `images.charts` of application-stacks.yaml lists `{path: charts/<name>, repository: oci://<host>/<namespace>/...}`; images.yml gets a `chart` job after the images that packages each chart at the tag version (`helm package --version <v> --app-version <v>`, Chart.yaml's own version is not read), logs in with `images.registry.pushSecret` and runs `helm push` (azure/setup-helm pinned, helm v4.3.3, checksum required). R294 refuses a path without Chart.yaml, a duplicate, an unknown field, and a repository off the registry's host or namespace.
 - Added (R294): one app may publish several images. A `deploy.images` entry takes `image: <name>` (default its app): images.yml builds the app's Dockerfile once per published name with that entry's build values, and the repository is `<host>/<namespace>/<name>`. R294 refuses an `image` equal to its own app or another image's app, and two services publishing one name with different build values.
 - Changed (breaking): `starci app stack build-args` takes `--image <name>` (the published name) instead of `--app`, and works for a k3s environment; the generated build step passes `--image "$IMAGE_NAME"`. An unknown name is `STACK_IMAGE_UNKNOWN`.
