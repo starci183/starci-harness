@@ -2,12 +2,13 @@
 // proves: HFS_DIST_TOOL_MISSING
 // proves: HFS_DIST_CHECK_FAILED
 // proves: HFS_DIST_DRIFT
+// proves: HFS_DIST_DEPS_FAILED
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DIST_CHECK_FAILED, DIST_DRIFT, DIST_TOOL_MISSING, distributionOf, driftOf, imageName, inCi, installCommand, renderedUse, runDistributionChecks } from '../cache/distribution-checks.mjs';
+import { declaresDependencies, dependencyFailureOf, DIST_CHECK_FAILED, DIST_DEPS_FAILED, DIST_DRIFT, DIST_TOOL_MISSING, distributionOf, driftOf, imageName, inCi, installCommand, renderedUse, runDistributionChecks } from '../cache/distribution-checks.mjs';
 import type { ParityRun } from '../cache/parity-family.mjs';
 import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
@@ -123,4 +124,114 @@ test('the drift reaches the step: a rendered chart with an undeclared name is a 
   const { run } = fakeRun((argv) => ({ status: 0, stdout: argv[1] === 'template' ? RENDERED.replace('PORT', 'LISTEN_PORT') : '' }));
   const result = await runDistributionChecks({ repoRoot: appRoot(t), tracked: ['charts/nivo-os/Chart.yaml'], run, env: {}, which: () => '/bin/tool' });
   assert.deepEqual(result.findings.map((finding) => finding.code), [DIST_DRIFT]);
+});
+
+// ---- a chart with dependencies (NIVO's charts/nivo-os: an umbrella over OCI and https charts, a tracked Chart.lock, the fetched charts/*.tgz untracked)
+
+const UMBRELLA = 'apiVersion: v2\nname: nivo-os\nversion: 0.0.21\ndependencies:\n  - {name: postgresql, version: 0.1.0, repository: "oci://ghcr.io/starci183/charts"}\n  - {name: service, alias: api, version: 0.2.0, repository: "oci://ghcr.io/starci183/charts"}\n  - {name: alloy, version: 1.16.1, repository: "https://grafana.github.io/helm-charts"}\n';
+const LOCK = 'dependencies:\n- name: postgresql\n  repository: oci://ghcr.io/starci183/charts\n  version: 0.1.0\ndigest: sha256:abc\n';
+const UMBRELLA_TRACKED = ['charts/nivo-os/Chart.yaml', 'charts/nivo-os/Chart.lock', 'charts/nivo-os/values.yaml', 'charts/nivo-os/ci/cdc-values.yaml', 'charts/nivo-os/ci/test-values.yaml', 'charts/nivo-os/templates/api.yaml'];
+
+/** An app root holding the umbrella chart's tracked files (and no charts/nivo-os/charts/ folder, as a fresh checkout has none). */
+function umbrellaRoot(t: TestContext): string {
+  const root = appRoot(t);
+  for (const file of UMBRELLA_TRACKED) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), file.endsWith('Chart.yaml') ? UMBRELLA : file.endsWith('Chart.lock') ? LOCK : 'x: 1\n');
+  }
+  return root;
+}
+
+/** A governed port like fakeRun that also records the folder each command ran in and whether the chart copy existed there at that moment. */
+function recordingRun(answer: (argv: readonly string[]) => { status: number; stdout?: string; stderr?: string }) {
+  const asked: { argv: string[]; cwd: string; lock: boolean }[] = [];
+  const run: ParityRun = async ({ argv, cwd }) => {
+    asked.push({ argv: [...argv], cwd, lock: fs.existsSync(path.join(cwd, 'Chart.lock')) });
+    const { status, stdout = '', stderr = '' } = answer(argv);
+    return { status, stdout, stderr };
+  };
+  return { run, asked };
+}
+
+test('a chart is known to need its dependencies by the dependencies its Chart.yaml declares', () => {
+  assert.equal(declaresDependencies(UMBRELLA), true);
+  assert.equal(declaresDependencies('apiVersion: v2\nname: x\nversion: 1.0.0\n'), false);
+  assert.equal(declaresDependencies('apiVersion: v2\nname: x\ndependencies: []\n'), false);
+  assert.equal(declaresDependencies(': not yaml : ['), false);
+});
+
+test('a failed dependency build is told apart: a network that did not answer is offline, anything else a broken lock', () => {
+  assert.equal(dependencyFailureOf('Error: could not download oci://ghcr.io/starci183/charts/postgresql: Get "https://ghcr.io/v2/...": dial tcp: lookup ghcr.io: no such host'), 'offline');
+  assert.equal(dependencyFailureOf('proxyconnect tcp: dial tcp 127.0.0.1:9: connectex: No connection could be made because the target machine actively refused it.'), 'offline');
+  assert.equal(dependencyFailureOf('Error: the lock file (Chart.lock) is out of sync with the dependencies file (Chart.yaml). Please update the dependencies'), 'lock');
+  assert.equal(dependencyFailureOf('Error: chart "minio" version "0.2.9" not found in oci://ghcr.io/starci183/charts repository'), 'lock');
+});
+
+test('a chart with a Chart.lock and no charts/ folder: helm dependency build runs in a temporary copy first, then lint and template judge the copy; the working tree is never written', async (t) => {
+  const root = umbrellaRoot(t);
+  const { run, asked } = recordingRun((argv) => ({ status: 0, stdout: argv[1] === 'template' ? RENDERED : '' }));
+  const result = await runDistributionChecks({ repoRoot: root, tracked: UMBRELLA_TRACKED, run, env: {}, which: () => '/bin/tool' });
+  assert.deepEqual(result.findings, []);
+  const build = asked[0];
+  assert.deepEqual(build?.argv, ['helm', 'dependency', 'build', '.'], 'the dependencies are built before anything else');
+  assert.ok(build !== undefined && !path.resolve(build.cwd).startsWith(path.resolve(root)), 'in a copy outside the app root');
+  assert.equal(build?.lock, true, 'the copy carries the tracked Chart.lock, so the pinned versions are fetched');
+  assert.equal(path.basename(build?.cwd ?? ''), 'nivo-os');
+  const helm = asked.slice(1).filter((entry) => entry.argv[0] === 'helm');
+  assert.deepEqual(helm.map((entry) => entry.argv[1]), ['lint', 'template', 'lint', 'template'], 'once per ci values file');
+  for (const entry of helm) {
+    const chartArg = entry.argv[1] === 'lint' ? entry.argv[2] : entry.argv[3];
+    assert.equal(chartArg, build?.cwd, 'lint and template read the copy whose charts/ the build filled');
+    const values = entry.argv[entry.argv.indexOf('-f') + 1] ?? '';
+    assert.ok(path.isAbsolute(values) && values.startsWith(path.join(root, 'charts', 'nivo-os', 'ci')), `the values file is the tracked one: ${values}`);
+  }
+  assert.ok(result.lines.includes('  distribution helm dependency build charts/nivo-os: green'));
+  assert.equal(fs.existsSync(path.join(root, 'charts/nivo-os/charts')), false, 'the app tree gains no charts/ folder');
+  assert.equal(fs.existsSync(build?.cwd ?? ''), false, 'the copy is removed afterwards');
+});
+
+test('a chart without dependencies is judged in place, with no dependency build', async (t) => {
+  const { run, asked } = fakeRun((argv) => ({ status: 0, stdout: argv[1] === 'template' ? RENDERED : '' }));
+  await runDistributionChecks({ repoRoot: appRoot(t), tracked: ['charts/x/Chart.yaml'], run, env: {}, which: () => '/bin/tool' });
+  assert.ok(!asked.some((argv) => argv[1] === 'dependency'));
+  assert.deepEqual(asked.filter((argv) => argv[0] === 'helm').map((argv) => argv.slice(0, 3).join(' ')), ['helm lint charts/x', 'helm template release']);
+});
+
+test('an offline dependency build is HFS_DIST_DEPS_FAILED, a warning on a dev machine and an error in CI, and the chart is not linted', async (t) => {
+  const offline = { status: 1, stderr: 'Error: could not download oci://ghcr.io/starci183/charts/postgresql: dial tcp: lookup ghcr.io: no such host' };
+  const dev = recordingRun((argv) => (argv[1] === 'dependency' ? offline : { status: 0 }));
+  const local = await runDistributionChecks({ repoRoot: umbrellaRoot(t), tracked: UMBRELLA_TRACKED, run: dev.run, env: {}, which: () => '/bin/tool' });
+  assert.deepEqual(local.findings.map((finding) => [finding.code, finding.level]), [[DIST_DEPS_FAILED, 'warning']]);
+  assert.match(local.findings[0]?.message ?? '', /could not reach a chart repository/u);
+  assert.match(local.findings[0]?.message ?? '', /no such host/u);
+  assert.deepEqual(dev.asked.map((entry) => entry.argv[1]), ['dependency'], 'no lint or template of a chart whose dependencies are missing');
+  const inCiRun = recordingRun((argv) => (argv[1] === 'dependency' ? offline : { status: 0 }));
+  const ci = await runDistributionChecks({ repoRoot: umbrellaRoot(t), tracked: UMBRELLA_TRACKED, run: inCiRun.run, env: { CI: 'true' }, which: () => '/bin/tool' });
+  assert.deepEqual(ci.findings.map((finding) => [finding.code, finding.level]), [[DIST_DEPS_FAILED, 'error']]);
+});
+
+test('a broken lock is HFS_DIST_DEPS_FAILED, an error on every machine, naming the lock and the fix', async (t) => {
+  const { run } = recordingRun((argv) => (argv[1] === 'dependency' ? { status: 1, stderr: 'Error: the lock file (Chart.lock) is out of sync with the dependencies file (Chart.yaml). Please update the dependencies' } : { status: 0 }));
+  const result = await runDistributionChecks({ repoRoot: umbrellaRoot(t), tracked: UMBRELLA_TRACKED, run, env: {}, which: () => '/bin/tool' });
+  assert.deepEqual(result.findings.map((finding) => [finding.code, finding.level]), [[DIST_DEPS_FAILED, 'error']]);
+  assert.match(result.findings[0]?.message ?? '', /charts\/nivo-os\/Chart\.lock cannot be built/u);
+  assert.match(result.findings[0]?.message ?? '', /helm dependency update charts\/nivo-os/u);
+  assert.ok(result.lines.some((line) => line.includes('helm dependency build charts/nivo-os: red')));
+});
+
+test('a local file:// dependency resolves in the copy: the sibling chart of the tracked charts/ tree is copied beside it', async (t) => {
+  const root = umbrellaRoot(t);
+  const tracked = [...UMBRELLA_TRACKED, 'charts/common/Chart.yaml', 'charts/common/templates/_helpers.tpl'];
+  for (const file of tracked.slice(UMBRELLA_TRACKED.length)) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), 'apiVersion: v2\nname: common\nversion: 0.1.0\n');
+  }
+  let sibling = false;
+  const { run } = recordingRun(() => ({ status: 0 }));
+  const seeing: ParityRun = async (request) => {
+    if (request.argv[1] === 'dependency') sibling = fs.existsSync(path.join(request.cwd, '..', 'common', 'Chart.yaml'));
+    return run(request);
+  };
+  await runDistributionChecks({ repoRoot: root, tracked, run: seeing, env: {}, which: () => '/bin/tool' });
+  assert.equal(sibling, true);
 });
