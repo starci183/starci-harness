@@ -1,0 +1,54 @@
+{{- $releaseNamespace := include "common.names.namespace" . }}
+CHART NAME: {{ .Chart.Name }}
+CHART VERSION: {{ .Chart.Version }}
+APP VERSION: {{ .Chart.AppVersion }}
+
+** Please be patient while the chart is being deployed **
+
+{{- if .Values.diagnosticMode.enabled }}
+The chart has been deployed in diagnostic mode. All probes have been disabled and the command has been overwritten with:
+
+  command: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.command "context" $) | nindent 4 }}
+  args: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.args "context" $) | nindent 4 }}
+
+Get the list of pods by executing:
+
+  kubectl get pods --namespace {{ $releaseNamespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
+
+Access the pod you want to debug by executing
+
+  kubectl exec --namespace {{ $releaseNamespace }} -ti <NAME OF THE POD> -- bash
+
+{{- else }}
+
+Redis(R) can be accessed on the following DNS name from within your cluster:
+
+    {{ include "common.names.fullname" . }}.{{ $releaseNamespace }}.svc.{{ .Values.clusterDomain }}  (port {{ .Values.service.ports.redis }})
+
+Persistence: AOF {{ ternary "is" "is NOT" (contains "appendonly yes" .Values.commonConfiguration) }} enabled by commonConfiguration; data lives in {{ .Values.persistence.path }}{{ if not .Values.persistence.enabled }} on an emptyDir (lost on restart){{ end }}.
+
+{{- if .Values.auth.enabled }}
+
+Credentials are NOT managed by this chart. The password is the key "{{ include "redis.secretPasswordKey" . }}" of the Secret "{{ include "redis.secretName" . }}":
+
+    export REDIS_PASSWORD=$(kubectl get secret --namespace {{ $releaseNamespace }} {{ include "redis.secretName" . }} -o jsonpath="{.data.{{ include "redis.secretPasswordKey" . }}}" | base64 -d)
+{{- end }}
+
+To connect to your Redis(R) server:
+
+    kubectl run --namespace {{ $releaseNamespace }} redis-client --restart='Never' {{ if .Values.auth.enabled }}--env REDISCLI_AUTH=$REDIS_PASSWORD {{ end }}--image {{ include "redis.image" . }} --command -- sleep infinity
+    kubectl exec --tty -i redis-client --namespace {{ $releaseNamespace }} -- redis-cli -h {{ include "common.names.fullname" . }} -p {{ .Values.service.ports.redis }}
+
+{{- if contains "ClusterIP" .Values.service.type }}
+
+To connect from outside the cluster:
+
+    kubectl port-forward --namespace {{ $releaseNamespace }} svc/{{ include "common.names.fullname" . }} {{ .Values.service.ports.redis }}:{{ .Values.service.ports.redis }} &
+    {{ if .Values.auth.enabled }}REDISCLI_AUTH="$REDIS_PASSWORD" {{ end }}redis-cli -h 127.0.0.1 -p {{ .Values.service.ports.redis }}
+{{- end }}
+{{- end }}
+
+{{- include "redis.validateValues" . }}
+{{- include "common.warnings.resources" (dict "sections" (list "metrics" "" "volumePermissions") "context" $) }}
+{{- include "common.warnings.modifiedImages" (dict "images" (list .Values.image .Values.metrics.image) "context" $) }}
+{{- include "common.errors.insecureImages" (dict "images" (list .Values.image .Values.metrics.image) "context" $) }}

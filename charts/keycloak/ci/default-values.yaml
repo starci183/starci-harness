@@ -1,0 +1,34 @@
+# ct-style install values for kind. The test Secrets are created by the release itself (dummy literals, CI only).
+# The database is the sibling starci postgresql chart installed as release "pg" with its own ci values
+# (user app, database app, Secret postgresql-ci-auth key password).
+auth:
+  existingSecret: keycloak-ci-auth
+externalDatabase:
+  host: pg-postgresql
+  user: app
+  database: app
+  existingSecret: keycloak-ci-db
+  existingSecretPasswordKey: password
+resourcesPreset: medium
+realmImport:
+  enabled: true
+  realms:
+    ci.json: |
+      {"realm": "ci", "enabled": true}
+extraDeploy:
+  - apiVersion: v1
+    kind: Secret
+    metadata:
+      name: keycloak-ci-auth
+      namespace: "{{ include \"common.names.namespace\" . }}"
+    type: Opaque
+    stringData:
+      admin-password: ci-only-password
+  - apiVersion: v1
+    kind: Secret
+    metadata:
+      name: keycloak-ci-db
+      namespace: "{{ include \"common.names.namespace\" . }}"
+    type: Opaque
+    stringData:
+      password: ci-only-password

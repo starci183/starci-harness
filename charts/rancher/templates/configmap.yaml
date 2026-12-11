@@ -1,0 +1,25 @@
+{{- /*
+Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+Rewritten from Rancher's chart 2.16.0 templates/configMap.yaml (Apache-2.0). Rancher reads the ConfigMap
+"rancher-config" in its namespace by name for the charts it installs itself (rancher-webhook, fleet).
+*/}}
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rancher-config
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    app.kubernetes.io/component: rancher
+    app.kubernetes.io/part-of: rancher
+  {{- if .Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
+  {{- end }}
+data:
+  priorityClassName: {{ .Values.priorityClass.name | quote }}
+  {{- if .Values.webhook }}
+  rancher-webhook: {{ ternary .Values.webhook (toYaml .Values.webhook) (kindIs "string" .Values.webhook) | quote }}
+  {{- end }}
+  {{- if .Values.fleet }}
+  fleet: {{ ternary .Values.fleet (toYaml .Values.fleet) (kindIs "string" .Values.fleet) | quote }}
+  {{- end }}

@@ -1,0 +1,63 @@
+{{- /*
+Copyright StarCi. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+{{- if and .Values.ingressRoute.enabled (not .Values.configOnly) }}
+{{- if not (or .Values.ingressRoute.match .Values.ingressRoute.hosts .Values.ingressRoute.extraRoutes) }}
+{{- fail "ingressRoute.enabled needs ingressRoute.match, ingressRoute.hosts or ingressRoute.extraRoutes" }}
+{{- end }}
+{{- $r := .Values.ingressRoute }}
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ include "service.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "service.labels" (dict "context" $) | nindent 4 }}
+  {{- with include "service.annotations" (dict "extra" $r.annotations "context" $) }}{{ . | nindent 2 }}{{- end }}
+spec:
+  {{- if $r.entryPoints }}
+  entryPoints: {{- toYaml $r.entryPoints | nindent 4 }}
+  {{- end }}
+  routes:
+    {{- if or $r.match $r.hosts }}
+    - kind: Rule
+      match: {{ include "service.ingressRoute.match" . | quote }}
+      {{- if $r.priority }}
+      priority: {{ $r.priority }}
+      {{- end }}
+      {{- if $r.middlewares }}
+      middlewares:
+        {{- range $r.middlewares }}
+        - name: {{ tpl .name $ }}
+          {{- if .namespace }}
+          namespace: {{ tpl .namespace $ }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+      services:
+        - kind: Service
+          name: {{ include "service.fullname" . }}
+          namespace: {{ include "common.names.namespace" . | quote }}
+          port: {{ $r.servicePort }}
+    {{- end }}
+    {{- if $r.extraRoutes }}
+    {{- include "common.tplvalues.render" (dict "value" $r.extraRoutes "context" $) | nindent 4 }}
+    {{- end }}
+  {{- if or $r.tls.enabled $r.tls.certResolver $r.tls.secretName }}
+  tls:
+    {{- if $r.tls.certResolver }}
+    certResolver: {{ $r.tls.certResolver }}
+    {{- end }}
+    {{- if $r.tls.secretName }}
+    secretName: {{ tpl $r.tls.secretName $ }}
+    {{- end }}
+    {{- if $r.tls.domains }}
+    domains: {{- include "common.tplvalues.render" (dict "value" $r.tls.domains "context" $) | nindent 6 }}
+    {{- end }}
+    {{- if $r.tls.options }}
+    options: {{- include "common.tplvalues.render" (dict "value" $r.tls.options "context" $) | nindent 6 }}
+    {{- end }}
+    {{- if not (or $r.tls.certResolver $r.tls.secretName $r.tls.domains $r.tls.options) }} {}{{ end }}
+  {{- end }}
+{{- end }}

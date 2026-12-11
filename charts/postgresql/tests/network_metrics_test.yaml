@@ -1,0 +1,121 @@
+suite: postgresql network and metrics
+release:
+  name: my
+  namespace: db
+set:
+  auth.existingSecret: pg-auth
+tests:
+  - it: creates a NetworkPolicy by default that allows any egress
+    template: networkpolicy.yaml
+    asserts:
+      - isKind:
+          of: NetworkPolicy
+      - equal:
+          path: spec.egress
+          value: [{}]
+      - equal:
+          path: spec.ingress[0].ports
+          value:
+            - port: 5432
+  - it: restricts ingress and egress when asked
+    template: networkpolicy.yaml
+    set:
+      primary.networkPolicy.allowExternal: false
+      primary.networkPolicy.allowExternalEgress: false
+      metrics.enabled: true
+    asserts:
+      - contains:
+          path: spec.ingress[0].from
+          content:
+            podSelector:
+              matchLabels:
+                my-postgresql-client: "true"
+      - equal:
+          path: spec.egress
+          value:
+            - ports:
+                - port: 53
+                  protocol: UDP
+                - port: 53
+                  protocol: TCP
+      - contains:
+          path: spec.ingress[0].ports
+          content:
+            port: 9187
+  - it: renders no NetworkPolicy when disabled
+    template: networkpolicy.yaml
+    set:
+      primary.networkPolicy.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: renders the metrics Service and ServiceMonitor
+    templates:
+      - metrics-svc.yaml
+      - servicemonitor.yaml
+    set:
+      metrics.enabled: true
+      metrics.serviceMonitor.enabled: true
+      metrics.serviceMonitor.interval: 30s
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.ports[0].port
+          value: 9187
+        template: metrics-svc.yaml
+      - isKind:
+          of: ServiceMonitor
+        template: servicemonitor.yaml
+      - equal:
+          path: spec.endpoints[0]
+          value:
+            port: http-metrics
+            interval: 30s
+        template: servicemonitor.yaml
+  - it: renders a PrometheusRule
+    template: prometheusrule.yaml
+    set:
+      metrics.enabled: true
+      metrics.prometheusRule.enabled: true
+      metrics.prometheusRule.rules:
+        - alert: PostgresqlDown
+          expr: pg_up == 0
+    asserts:
+      - isKind:
+          of: PrometheusRule
+      - equal:
+          path: spec.groups[1].rules[0].alert
+          value: PostgresqlDown
+  - it: renders services, pdb and service account
+    templates:
+      - svc.yaml
+      - svc-headless.yaml
+      - pdb.yaml
+      - serviceaccount.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.clusterIP
+          value: None
+        template: svc-headless.yaml
+      - equal:
+          path: spec.maxUnavailable
+          value: 1
+        template: pdb.yaml
+      - equal:
+          path: automountServiceAccountToken
+          value: false
+        template: serviceaccount.yaml
+  - it: deploys extraDeploy objects
+    template: extra-list.yaml
+    set:
+      extraDeploy:
+        - apiVersion: v1
+          kind: ConfigMap
+          metadata:
+            name: extra
+    asserts:
+      - isKind:
+          of: ConfigMap

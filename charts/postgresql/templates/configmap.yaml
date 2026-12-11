@@ -1,0 +1,35 @@
+{{- /*
+Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+Based on bitnami/charts/bitnami/postgresql templates/primary/configmap.yaml (Copyright Broadcom, Inc., Apache-2.0).
+postgresql.conf is passed to the server with `-c config_file=`:
+  - primary.configuration set: it IS the configuration (full replacement of the initdb-generated file)
+  - otherwise: it includes the initdb-generated $PGDATA/postgresql.conf
+  - primary.extendedConfiguration / existingExtendedConfigmap: appended with include_dir
+*/}}
+
+{{- if (include "postgresql.v1.primary.createConfigmap" .) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ printf "%s-configuration" (include "postgresql.v1.primary.fullname" .) }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    app.kubernetes.io/component: primary
+  {{- if .Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
+  {{- end }}
+data:
+  postgresql.conf: |
+    {{- if .Values.primary.configuration }}
+    {{- include "common.tplvalues.render" ( dict "value" .Values.primary.configuration "context" $ ) | nindent 4 }}
+    {{- else }}
+    include_if_exists = '{{ .Values.postgresqlDataDir }}/postgresql.conf'
+    {{- end }}
+    {{- if or .Values.primary.extendedConfiguration .Values.primary.existingExtendedConfigmap }}
+    include_dir = '{{ include "postgresql.v1.extendedConfDir" . }}'
+    {{- end }}
+  {{- if .Values.primary.pgHbaConfiguration }}
+  pg_hba.conf: |
+    {{- include "common.tplvalues.render" ( dict "value" .Values.primary.pgHbaConfiguration "context" $ ) | nindent 4 }}
+  {{- end }}
+{{- end }}

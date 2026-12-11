@@ -1,0 +1,32 @@
+# Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+# Built on the Bitnami `common` library chart (Copyright Broadcom, Inc., Apache-2.0).
+
+annotations:
+  category: Database
+  licenses: Apache-2.0
+  images: |
+    - name: debezium-server
+      image: quay.io/debezium/server:3.7.1.Final
+apiVersion: v2
+appVersion: 3.7.1.Final
+dependencies:
+  - name: common
+    repository: oci://registry-1.docker.io/bitnamicharts
+    tags:
+      - bitnami-common
+    version: 2.x.x
+description: Debezium Server (the upstream quay.io/debezium/server image) streaming PostgreSQL changes into Redis streams, one instance per replication slot. Bitnami chart layout on the Bitnami common library; passwords come only from existing Secrets.
+home: https://github.com/starci183/starci-harness/tree/dev/charts/debezium-server
+keywords:
+  - debezium
+  - cdc
+  - change-data-capture
+  - postgresql
+  - redis
+maintainers:
+  - name: starci183
+name: debezium-server
+sources:
+  - https://github.com/debezium/debezium-server
+  - https://github.com/debezium/container-images
+version: 0.1.0

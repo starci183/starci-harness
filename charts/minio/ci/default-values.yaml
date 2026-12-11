@@ -1,0 +1,57 @@
+# ct-style install values for kind. The test Secrets are created by the release itself (dummy literals, CI only).
+auth:
+  existingSecret: minio-ci-auth
+resourcesPreset: small
+persistence:
+  size: 1Gi
+provisioning:
+  enabled: true
+  usersExistingSecrets:
+    - minio-ci-users
+  policies:
+    - name: uploads-rw
+      statements:
+        - effect: Allow
+          actions: ["s3:GetBucketLocation", "s3:ListBucket"]
+          resources: ["arn:aws:s3:::uploads"]
+        - effect: Allow
+          actions: ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+          resources: ["arn:aws:s3:::uploads/*"]
+  buckets:
+    - name: uploads
+      region: us-east-1
+      versioning: Versioned
+      policy: none
+      lifecycle:
+        - id: TmpPrefix7dRetention
+          prefix: tmp/
+          expiry:
+            days: 7
+    - name: public-assets
+      policy: download
+      tags:
+        team: ci
+    - name: audit
+      withLock: true
+extraDeploy:
+  - apiVersion: v1
+    kind: Secret
+    metadata:
+      name: minio-ci-auth
+      namespace: "{{ include \"common.names.namespace\" . }}"
+    type: Opaque
+    stringData:
+      root-user: ci-admin
+      root-password: ci-only-password
+  - apiVersion: v1
+    kind: Secret
+    metadata:
+      name: minio-ci-users
+      namespace: "{{ include \"common.names.namespace\" . }}"
+    type: Opaque
+    stringData:
+      app: |
+        username=ci-app
+        password=ci-only-password
+        policies=uploads-rw
+        setPolicies=true

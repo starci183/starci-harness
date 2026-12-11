@@ -1,0 +1,38 @@
+{{- /*
+Copyright StarCi. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+{{- include "job.validateValues" . }}
+{{- if eq .Values.mode "cronjob" }}
+{{- $c := .Values.cronjob }}
+{{- if not $c.schedule }}
+{{- fail "cronjob.schedule is required when mode is cronjob (e.g. \"0 2 * * *\")" }}
+{{- end }}
+{{- if .Values.hook.enabled }}
+{{- fail "hook.enabled only works with mode=job: a CronJob cannot be a helm hook" }}
+{{- end }}
+apiVersion: {{ include "common.capabilities.cronjob.apiVersion" . }}
+kind: CronJob
+metadata:
+  name: {{ include "job.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "job.labels" (dict "context" $) | nindent 4 }}
+  {{- with include "job.annotations" (dict "extra" .Values.jobAnnotations "context" $) }}{{ . | nindent 2 }}{{- end }}
+spec:
+  schedule: {{ $c.schedule | quote }}
+  {{- if $c.timeZone }}
+  timeZone: {{ $c.timeZone | quote }}
+  {{- end }}
+  concurrencyPolicy: {{ $c.concurrencyPolicy }}
+  suspend: {{ $c.suspend }}
+  successfulJobsHistoryLimit: {{ $c.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ $c.failedJobsHistoryLimit }}
+  {{- if $c.startingDeadlineSeconds }}
+  startingDeadlineSeconds: {{ $c.startingDeadlineSeconds }}
+  {{- end }}
+  jobTemplate:
+    metadata:
+      labels: {{- include "job.labels" (dict "context" $) | nindent 8 }}
+    spec: {{- include "job.jobSpec" . | nindent 6 }}
+{{- end }}

@@ -1,0 +1,162 @@
+suite: postgresql wal level and replication slot monitoring
+templates:
+  - statefulset.yaml
+  - configmap.yaml
+  - extended-configmap.yaml
+  - metrics-configmap.yaml
+  - prometheusrule.yaml
+release:
+  name: my
+  namespace: db
+set:
+  auth.existingSecret: pg-auth
+tests:
+  - it: keeps the server default wal_level and slot limits unless asked
+    asserts:
+      - template: statefulset.yaml
+        notContains:
+          path: spec.template.spec.containers[0].args
+          content: wal_level=logical
+      - template: statefulset.yaml
+        notMatchRegex:
+          path: spec.template.spec.containers[0].args[0]
+          pattern: wal_level
+  - it: switches to logical replication with -c flags
+    set:
+      primary.walLevel: logical
+      primary.maxReplicationSlots: 20
+      primary.maxWalSenders: 20
+    asserts:
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[0].args
+          content: wal_level=logical
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[0].args
+          content: max_replication_slots=20
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[0].args
+          content: max_wal_senders=20
+  - it: ships the pg_slot query to the exporter when metrics are on
+    set:
+      metrics.enabled: true
+    asserts:
+      - template: metrics-configmap.yaml
+        equal:
+          path: metadata.name
+          value: my-postgresql-metrics
+      - template: metrics-configmap.yaml
+        matchRegex:
+          path: data["custom-metrics.yaml"]
+          pattern: 'pg_wal_lsn_diff\([\s\S]*restart_lsn\) *, *0\) AS retained_wal_bytes'
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[1].args
+          content: --extend.query-path=/conf/custom-metrics.yaml
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.containers[1].volumeMounts
+          content:
+            name: custom-metrics
+            mountPath: /conf
+            readOnly: true
+      - template: statefulset.yaml
+        contains:
+          path: spec.template.spec.volumes
+          content:
+            name: custom-metrics
+            configMap:
+              name: my-postgresql-metrics
+  - it: merges user customMetrics with the built-in query
+    set:
+      metrics.enabled: true
+      metrics.customMetrics:
+        pg_database:
+          query: "SELECT 1 AS one"
+          metrics:
+            - one:
+                usage: GAUGE
+    asserts:
+      - template: metrics-configmap.yaml
+        matchRegex:
+          path: data["custom-metrics.yaml"]
+          pattern: '(?m)^pg_database:'
+      - template: metrics-configmap.yaml
+        matchRegex:
+          path: data["custom-metrics.yaml"]
+          pattern: '(?m)^pg_slot:'
+  - it: runs no custom queries when the slot query is off and none are given
+    set:
+      metrics.enabled: true
+      metrics.replicationSlotMetrics: false
+    asserts:
+      - template: metrics-configmap.yaml
+        hasDocuments:
+          count: 0
+      - template: statefulset.yaml
+        notContains:
+          path: spec.template.spec.containers[1].args
+          content: --extend.query-path=/conf/custom-metrics.yaml
+  - it: renders no PrometheusRule by default (as Bitnami)
+    set:
+      metrics.enabled: true
+    asserts:
+      - template: prometheusrule.yaml
+        hasDocuments:
+          count: 0
+  - it: alerts on retained WAL and inactive slots
+    set:
+      metrics.enabled: true
+      metrics.prometheusRule.enabled: true
+    asserts:
+      - template: prometheusrule.yaml
+        equal:
+          path: spec.groups[0].name
+          value: my-postgresql-replication-slots
+      - template: prometheusrule.yaml
+        equal:
+          path: spec.groups[0].rules[0].alert
+          value: PostgresqlReplicationSlotRetainedWal
+      - template: prometheusrule.yaml
+        equal:
+          path: spec.groups[0].rules[0].expr
+          value: pg_slot_retained_wal_bytes{namespace="db", service="my-postgresql-metrics"} > 1073741824
+      - template: prometheusrule.yaml
+        equal:
+          path: spec.groups[0].rules[1].alert
+          value: PostgresqlReplicationSlotInactive
+      - template: prometheusrule.yaml
+        equal:
+          path: spec.groups[0].rules[1].expr
+          value: pg_slot_active{namespace="db", service="my-postgresql-metrics"} == 0
+      - template: prometheusrule.yaml
+        equal:
+          path: spec.groups[0].rules[1].for
+          value: 30m
+  - it: takes the thresholds from values
+    set:
+      metrics.enabled: true
+      metrics.prometheusRule.enabled: true
+      metrics.prometheusRule.replicationSlotRetainedWalBytes: 5368709120
+      metrics.prometheusRule.replicationSlotInactiveMinutes: 0
+    asserts:
+      - template: prometheusrule.yaml
+        equal:
+          path: spec.groups[0].rules[0].expr
+          value: pg_slot_retained_wal_bytes{namespace="db", service="my-postgresql-metrics"} > 5368709120
+      - template: prometheusrule.yaml
+        lengthEqual:
+          path: spec.groups[0].rules
+          count: 1
+  - it: drops the slot alerts when the slot query is off
+    set:
+      metrics.enabled: true
+      metrics.prometheusRule.enabled: true
+      metrics.replicationSlotMetrics: false
+    asserts:
+      - template: prometheusrule.yaml
+        equal:
+          path: spec.groups
+          value: []

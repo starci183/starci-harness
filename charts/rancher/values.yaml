@@ -1,0 +1,552 @@
+# Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+# Rancher in the Bitnami chart layout (bitnami/charts conventions, Copyright Broadcom, Inc., Apache-2.0), rewritten from
+# Rancher's own chart (releases.rancher.com/server-charts/stable rancher 2.16.0, Apache-2.0). One replica, TLS external,
+# the upstream rancher/rancher image pinned by digest. The namespace must be cattle-system.
+
+## @section Global parameters
+## Global Docker image parameters
+## Please, note that this will override the image parameters, including dependencies, configured to use the global value
+## Current available global Docker image parameters: imageRegistry, imagePullSecrets and storageClass
+##
+
+## @param global.imageRegistry Global Docker image registry
+## @param global.imagePullSecrets Global Docker registry secret names as an array
+## @param global.defaultStorageClass Global default StorageClass for Persistent Volume(s)
+##
+global:
+  imageRegistry: ""
+  ## E.g.
+  ## imagePullSecrets:
+  ##   - myRegistryKeySecretName
+  ##
+  imagePullSecrets: []
+  defaultStorageClass: ""
+  ## Security parameters
+  ##
+  security:
+    ## @param global.security.allowInsecureImages Allows skipping image verification
+    ##
+    allowInsecureImages: false
+  ## Compatibility adaptations for Kubernetes platforms
+  ##
+  compatibility:
+    ## Compatibility adaptations for Openshift
+    ##
+    openshift:
+      ## @param global.compatibility.openshift.adaptSecurityContext Adapt the securityContext sections of the deployment to make them compatible with Openshift restricted-v2 SCC: remove runAsUser, runAsGroup and fsGroup and let the platform use their allowed default IDs. Possible values: auto (apply if the detected running cluster is Openshift), force (perform the adaptation always), disabled (do not perform adaptation)
+      ##
+      adaptSecurityContext: auto
+## @section Common parameters
+##
+
+## @param kubeVersion Force target Kubernetes version (using Helm capabilities if not set)
+##
+kubeVersion: ""
+## @param apiVersions Override Kubernetes API versions reported by .Capabilities
+##
+apiVersions: []
+## @param nameOverride String to partially override common.names.fullname
+##
+nameOverride: ""
+## @param fullnameOverride String to fully override common.names.fullname
+##
+fullnameOverride: ""
+## @param namespaceOverride String to fully override common.names.namespace
+##
+namespaceOverride: ""
+## @param commonLabels Labels to add to all deployed objects
+##
+commonLabels: {}
+## @param commonAnnotations Annotations to add to all deployed objects
+##
+commonAnnotations: {}
+## @param clusterDomain Default Kubernetes cluster domain
+##
+clusterDomain: cluster.local
+## @param extraDeploy Array of extra objects to deploy with the release
+##
+extraDeploy: []
+## Enable diagnostic mode in the deployment
+##
+diagnosticMode:
+  ## @param diagnosticMode.enabled Enable diagnostic mode (all probes will be disabled and the command will be overridden)
+  ##
+  enabled: false
+  ## @param diagnosticMode.command Command to override all containers in the deployment
+  ##
+  command:
+    - sleep
+  ## @param diagnosticMode.args Args to override all containers in the deployment
+  ##
+  args:
+    - infinity
+## @section Rancher Image parameters
+##
+
+## Upstream Rancher image (rancher/rancher: rancher-server plus the embedded k3s used only outside Kubernetes), used as is
+## ref: https://hub.docker.com/r/rancher/rancher
+## @param image.registry Rancher image registry
+## @param image.repository Rancher image repository
+## @param image.tag Rancher image tag (immutable tags are recommended)
+## @param image.digest Rancher image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag
+## @param image.pullPolicy Rancher image pull policy
+## @param image.pullSecrets Rancher image pull secrets
+##
+image:
+  registry: docker.io
+  repository: rancher/rancher
+  tag: v2.16.0
+  digest: sha256:d47e1121e97c14b2b5fdada72e53d0b5384faed2d19f370b2e20685b899b0627
+  ## Specify a imagePullPolicy
+  ## ref: https://kubernetes.io/docs/concepts/containers/images/#pre-pulled-images
+  ##
+  pullPolicy: IfNotPresent
+  ## Optionally specify an array of imagePullSecrets.
+  ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+  ##
+  pullSecrets: []
+## Rancher chart assets (the upstream chart's `rancher-charts-copy` init container): copies the Rancher charts catalog
+## for this release into /var/lib/rancher-data/local-catalogs/v2 so Rancher does not clone it from Git at start
+##
+assets:
+  ## @param assets.enabled Run the `rancher-charts-copy` init container and set CATTLE_CHARTS_IMAGE
+  ##
+  enabled: true
+  ## @param assets.image.registry Rancher assets image registry
+  ## @param assets.image.repository Rancher assets image repository
+  ## @param assets.image.tag Rancher assets image tag (the one Rancher's 2.16.0 chart pins)
+  ## @param assets.image.digest Rancher assets image digest in the way sha256:aa....
+  ## @param assets.image.pullPolicy Rancher assets image pull policy
+  ## @param assets.image.pullSecrets Rancher assets image pull secrets
+  ##
+  image:
+    registry: docker.io
+    repository: rancher/rancher-assets
+    tag: v2.16-20261126T1714Z
+    digest: sha256:f9921347734bbd46cd118a80f545b2438486767f941d9661d4a6fd49ca4ea750
+    pullPolicy: IfNotPresent
+    pullSecrets: []
+  ## @param assets.resourcesPreset Set init container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if resources is set.
+  ##
+  resourcesPreset: "none"
+  ## @param assets.resources Set init container requests and limits for different resources like CPU or memory
+  ##
+  resources: {}
+## @section Rancher parameters
+##
+
+## Bootstrap administrator password
+## This chart NEVER generates or stores passwords. Rancher's own convention is a Secret named `bootstrap-secret` with the
+## key `bootstrapPassword` in cattle-system: create it, and the chart reads it into CATTLE_BOOTSTRAP_PASSWORD.
+## @param auth.existingSecret Existing Secret with the bootstrap password (REQUIRED, the chart never generates one; Rancher's convention is `bootstrap-secret`)
+## @param auth.existingSecretPasswordKey Key in `auth.existingSecret` with the bootstrap password
+##
+auth:
+  existingSecret: ""
+  existingSecretPasswordKey: bootstrapPassword
+## @param hostname Public host name of Rancher; sets CATTLE_SERVER_URL to `https://<hostname>` and the ingress host
+##
+hostname: ""
+## @param tls Where TLS ends: `external` (a load balancer or proxy in front; `--no-cacerts`) or `rancher` (Rancher's self-signed certificates, CA certs kept)
+##
+tls: external
+## @param privateCA Rancher is served with a certificate from a private CA: mount the existing Secret `tls-ca` (key `cacerts.pem`) and keep CA certs
+##
+privateCA: false
+## @param additionalTrustedCAs Mount the existing Secret `tls-ca-additional` (key `ca-additional.pem`) as extra trusted CAs
+##
+additionalTrustedCAs: false
+## @param addLocal Manage the local cluster (`--add-local`)
+##
+addLocal: "true"
+## @param debug Rancher debug logs (`--debug`)
+##
+debug: false
+## @param features Feature flags (CATTLE_FEATURES), e.g. `fleet=false`
+##
+features: ""
+## @param noDefaultAdmin Do not create the default admin user (CATTLE_NO_DEFAULT_ADMIN)
+##
+noDefaultAdmin: false
+## @param agentTLSMode Agent TLS mode (CATTLE_AGENT_TLS_MODE): `strict` or `system-store`, empty for the Rancher default
+##
+agentTLSMode: ""
+## @param systemDefaultRegistry Private registry for every Rancher system image (CATTLE_SYSTEM_DEFAULT_REGISTRY)
+##
+systemDefaultRegistry: ""
+## @param useBundledSystemChart Use the charts packaged with Rancher instead of the Git catalog (CATTLE_SYSTEM_CATALOG=bundled)
+##
+useBundledSystemChart: false
+## @param proxy HTTP(S) proxy for Rancher (HTTP_PROXY, HTTPS_PROXY)
+##
+proxy: ""
+## @param noProxy Comma-separated hosts and CIDRs that bypass the proxy (NO_PROXY)
+##
+noProxy: 127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.svc,.cluster.local
+## @param webhook Values Rancher passes to the rancher-webhook chart it installs itself (YAML string, rendered into the `rancher-config` ConfigMap)
+##
+webhook: ""
+## @param fleet Values Rancher passes to the fleet chart it installs itself (YAML string, rendered into the `rancher-config` ConfigMap)
+##
+fleet: ""
+## API audit log
+## ref: https://ranchermanager.docs.rancher.com/how-to-guides/advanced-user-guides/enable-api-audit-log
+##
+auditLog:
+  ## @param auditLog.enabled Write the API audit log to /var/log/auditlog
+  ##
+  enabled: false
+  ## @param auditLog.level Audit level (AUDIT_LEVEL): 0 off, 1 metadata, 2 request, 3 request and response
+  ##
+  level: 0
+  ## @param auditLog.destination `sidecar` (tail the log in a container, for log collectors) or `hostPath`
+  ##
+  destination: sidecar
+  ## @param auditLog.hostPath Host directory with `auditLog.destination=hostPath`
+  ##
+  hostPath: /var/log/rancher/audit/
+  ## @param auditLog.maxAge Days to keep old audit log files (AUDIT_LOG_MAXAGE)
+  ##
+  maxAge: 1
+  ## @param auditLog.maxBackup Number of old audit log files to keep (AUDIT_LOG_MAXBACKUP)
+  ##
+  maxBackup: 1
+  ## @param auditLog.maxSize Audit log file size in megabytes before rotation (AUDIT_LOG_MAXSIZE)
+  ##
+  maxSize: 100
+  ## @param auditLog.image.registry Audit log sidecar image registry
+  ## @param auditLog.image.repository Audit log sidecar image repository
+  ## @param auditLog.image.tag Audit log sidecar image tag
+  ## @param auditLog.image.digest Audit log sidecar image digest
+  ## @param auditLog.image.pullPolicy Audit log sidecar image pull policy
+  ## @param auditLog.image.pullSecrets Audit log sidecar image pull secrets
+  ##
+  image:
+    registry: docker.io
+    repository: rancher/mirrored-bci-micro
+    tag: 16.0-23.2
+    digest: sha256:9d3a6aae794a1dd50feb1a315dfe3054ce43ce12ea154d1fc098930af84128ae
+    pullPolicy: IfNotPresent
+    pullSecrets: []
+  ## @param auditLog.resourcesPreset Audit log sidecar resources preset
+  ##
+  resourcesPreset: "nano"
+  ## @param auditLog.resources Audit log sidecar requests and limits
+  ##
+  resources: {}
+## @param command Override default container command (useful when using custom images)
+##
+command: []
+## @param args Override default container args
+##
+args: []
+## @param extraArgs Extra args appended to the Rancher container args
+##
+extraArgs: []
+## @param extraEnvVars Array with extra environment variables to add to the Rancher container
+##
+extraEnvVars: []
+## @param extraEnvVarsCM Name of existing ConfigMap containing extra env vars
+##
+extraEnvVarsCM: ""
+## @param extraEnvVarsSecret Name of existing Secret containing extra env vars
+##
+extraEnvVarsSecret: ""
+## @section Rancher deployment parameters
+##
+
+## @param replicaCount Number of Rancher replicas (0 or 1)
+##
+replicaCount: 1
+## @param containerPorts.http Rancher HTTP port (`--http-listen-port`)
+## @param containerPorts.https Rancher HTTPS port (`--https-listen-port`)
+## @param containerPorts.httpsInternal Rancher internal HTTPS port (imperative API, the `-internal` Service)
+## @param containerPorts.peer Rancher peer port
+##
+containerPorts:
+  http: 80
+  https: 443
+  httpsInternal: 444
+  peer: 6666
+## @param extraContainerPorts Array of additional container ports
+##
+extraContainerPorts: []
+## @param startupProbe.enabled Enable startupProbe (GET /healthz)
+## @param startupProbe.initialDelaySeconds Initial delay seconds for startupProbe
+## @param startupProbe.periodSeconds Period seconds for startupProbe
+## @param startupProbe.timeoutSeconds Timeout seconds for startupProbe
+## @param startupProbe.failureThreshold Failure threshold for startupProbe
+## @param startupProbe.successThreshold Success threshold for startupProbe
+##
+startupProbe:
+  enabled: true
+  initialDelaySeconds: 0
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 30
+  successThreshold: 1
+## @param livenessProbe.enabled Enable livenessProbe (GET /healthz)
+## @param livenessProbe.initialDelaySeconds Initial delay seconds for livenessProbe
+## @param livenessProbe.periodSeconds Period seconds for livenessProbe
+## @param livenessProbe.timeoutSeconds Timeout seconds for livenessProbe
+## @param livenessProbe.failureThreshold Failure threshold for livenessProbe
+## @param livenessProbe.successThreshold Success threshold for livenessProbe
+##
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 0
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 5
+  successThreshold: 1
+## @param readinessProbe.enabled Enable readinessProbe (GET /healthz)
+## @param readinessProbe.initialDelaySeconds Initial delay seconds for readinessProbe
+## @param readinessProbe.periodSeconds Period seconds for readinessProbe
+## @param readinessProbe.timeoutSeconds Timeout seconds for readinessProbe
+## @param readinessProbe.failureThreshold Failure threshold for readinessProbe
+## @param readinessProbe.successThreshold Success threshold for readinessProbe
+##
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 0
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 5
+  successThreshold: 1
+## @param customStartupProbe Custom startupProbe that overrides the default one
+##
+customStartupProbe: {}
+## @param customLivenessProbe Custom livenessProbe that overrides the default one
+##
+customLivenessProbe: {}
+## @param customReadinessProbe Custom readinessProbe that overrides the default one
+##
+customReadinessProbe: {}
+## @param resourcesPreset Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if resources is set.
+##
+resourcesPreset: "none"
+## @param resources [object] Rancher requests and limits (the harness host catalog values)
+##
+resources:
+  requests:
+    cpu: 250m
+    memory: 1Gi
+  limits:
+    cpu: "2"
+    memory: 3Gi
+## Pod Security Context. Rancher runs as root (it writes /var/lib/rancher and installs charts with its own helm),
+## so the chart sets no runAsUser and no read-only root filesystem.
+## @param podSecurityContext.enabled Enabled Rancher pods' Security Context
+## @param podSecurityContext.fsGroupChangePolicy Set filesystem group change policy
+## @param podSecurityContext.sysctls Set kernel settings using the sysctl interface
+## @param podSecurityContext.supplementalGroups Set filesystem extra groups
+##
+podSecurityContext:
+  enabled: false
+  fsGroupChangePolicy: Always
+  sysctls: []
+  supplementalGroups: []
+## @param containerSecurityContext.enabled Enabled containers' Security Context
+## @param containerSecurityContext.seLinuxOptions [object,nullable] Set SELinux options in container
+## @param containerSecurityContext.privileged Set container's Security Context privileged
+## @param containerSecurityContext.allowPrivilegeEscalation Set container's Security Context allowPrivilegeEscalation
+## @param containerSecurityContext.seccompProfile.type Set container's Security Context seccomp profile
+##
+containerSecurityContext:
+  enabled: true
+  seLinuxOptions: {}
+  privileged: false
+  allowPrivilegeEscalation: false
+  seccompProfile:
+    type: "RuntimeDefault"
+## @param hostNetwork Run Rancher on the host network
+##
+hostNetwork: false
+## @param hostAliases Deployment pod host aliases
+##
+hostAliases: []
+## @param podLabels Extra labels for Rancher pods (the pods always carry `app: <fullname>`, which Rancher's imperative API Service selects)
+##
+podLabels: {}
+## @param podAnnotations Annotations for Rancher pods
+##
+podAnnotations: {}
+## @param podAffinityPreset Pod affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+##
+podAffinityPreset: ""
+## @param podAntiAffinityPreset Pod anti-affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+##
+podAntiAffinityPreset: soft
+## Node affinity preset (Rancher's chart always excludes Windows nodes; the chart adds `kubernetes.io/os NotIn [windows]` when `affinity` is not set)
+##
+nodeAffinityPreset:
+  ## @param nodeAffinityPreset.type Node affinity preset type. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+  ##
+  type: ""
+  ## @param nodeAffinityPreset.key Node label key to match. Ignored if `affinity` is set.
+  ##
+  key: ""
+  ## @param nodeAffinityPreset.values Node label values to match. Ignored if `affinity` is set.
+  ##
+  values: []
+## @param affinity Affinity for pod assignment
+##
+affinity: {}
+## @param nodeSelector Node labels for pod assignment
+##
+nodeSelector: {}
+## @param tolerations [array] Tolerations for pod assignment (default: Rancher's `cattle.io/os=linux` toleration)
+##
+tolerations:
+  - key: cattle.io/os
+    value: linux
+    effect: NoSchedule
+    operator: Equal
+## @param topologySpreadConstraints Topology Spread Constraints for pod assignment
+##
+topologySpreadConstraints: []
+## @param schedulerName Name of the k8s scheduler (other than default)
+##
+schedulerName: ""
+## @param terminationGracePeriodSeconds Seconds Rancher pod needs to terminate gracefully
+##
+terminationGracePeriodSeconds: ""
+## @param updateStrategy.type Rancher deployment strategy type
+## @param updateStrategy.rollingUpdate [object] Rancher deployment rolling update parameters (Rancher's chart: maxSurge 1, maxUnavailable 0 with one replica)
+##
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+## @param extraVolumes Optionally specify extra list of additional volumes
+##
+extraVolumes: []
+## @param extraVolumeMounts Optionally specify extra list of additional volumeMounts
+##
+extraVolumeMounts: []
+## @param initContainers Add additional init containers
+##
+initContainers: []
+## @param sidecars Add additional sidecar containers
+##
+sidecars: []
+## @param lifecycleHooks Lifecycle hooks for the Rancher container
+##
+lifecycleHooks: {}
+## @param dnsConfig DNS Configuration pod
+##
+dnsConfig: {}
+## PriorityClass
+##
+priorityClass:
+  ## @param priorityClass.create Create the `rancher-critical` PriorityClass, as Rancher's chart does
+  ##
+  create: true
+  ## @param priorityClass.name PriorityClass of the Rancher pod (also written to the `rancher-config` ConfigMap for the components Rancher installs)
+  ##
+  name: rancher-critical
+  ## @param priorityClass.value PriorityClass value
+  ##
+  value: 1000000000
+## @param pdb.create Enable a Pod Disruption Budget creation
+## @param pdb.minAvailable Minimum number/percentage of pods that should remain scheduled
+## @param pdb.maxUnavailable Maximum number/percentage of pods that may be made unavailable. Defaults to `1` if both `pdb.minAvailable` and `pdb.maxUnavailable` are empty.
+##
+pdb:
+  create: false
+  minAvailable: ""
+  maxUnavailable: ""
+## @section Traffic Exposure Parameters
+##
+
+## Rancher Service (ports 80 and 443) and the `-internal` Service (443 to the internal port 444)
+##
+service:
+  ## @param service.type Rancher service type
+  ##
+  type: ClusterIP
+  ## @param service.ports.http Rancher service HTTP port
+  ## @param service.ports.https Rancher service HTTPS port
+  ##
+  ports:
+    http: 80
+    https: 443
+  ## @param service.disableHTTP Do not expose the HTTP port
+  ##
+  disableHTTP: false
+  ## @param service.annotations Additional custom annotations for the Rancher service
+  ##
+  annotations: {}
+  ## @param service.loadBalancerIP Load balancer IP when `service.type` is LoadBalancer
+  ##
+  loadBalancerIP: ""
+  ## @param service.loadBalancerSourceRanges Addresses allowed when `service.type` is LoadBalancer
+  ##
+  loadBalancerSourceRanges: []
+  ## @param service.externalTrafficPolicy External traffic policy
+  ##
+  externalTrafficPolicy: Cluster
+## Ingress (disabled: with TLS external the proxy in front of the Service ends TLS)
+##
+ingress:
+  ## @param ingress.enabled Enable the ingress record for Rancher (host `hostname`)
+  ##
+  enabled: false
+  ## @param ingress.ingressClassName IngressClass that will be be used to implement the Ingress
+  ##
+  ingressClassName: ""
+  ## @param ingress.pathType Ingress path type
+  ##
+  pathType: ImplementationSpecific
+  ## @param ingress.path Ingress path
+  ##
+  path: /
+  ## @param ingress.annotations Additional annotations for the Ingress resource (cert-manager, proxy timeouts)
+  ##
+  annotations: {}
+  ## @param ingress.labels Additional labels for the Ingress resource
+  ##
+  labels: {}
+  ## @param ingress.tls Add a TLS block for `hostname` with the Secret `ingress.secretName` (from cert-manager or created by you; never by the chart)
+  ##
+  tls: false
+  ## @param ingress.secretName TLS Secret name (Rancher's chart default)
+  ##
+  secretName: tls-rancher-ingress
+  ## @param ingress.extraTls Extra TLS entries
+  ##
+  extraTls: []
+  ## @param ingress.extraRules Additional rules
+  ##
+  extraRules: []
+## @param networkPolicy.enabled Create a NetworkPolicy (off by default: Rancher talks to every cluster it manages)
+## @param networkPolicy.allowExternal Don't require client label for connections
+## @param networkPolicy.allowExternalEgress Allow the pod to access any destination
+## @param networkPolicy.extraIngress [array] Add extra ingress rules to the NetworkPolicy
+## @param networkPolicy.extraEgress [array] Add extra egress rules to the NetworkPolicy
+##
+networkPolicy:
+  enabled: false
+  allowExternal: true
+  allowExternalEgress: true
+  extraIngress: []
+  extraEgress: []
+## @section RBAC parameters
+## Rancher needs cluster-admin on the cluster it runs in, as Rancher's chart grants.
+##
+
+serviceAccount:
+  ## @param serviceAccount.create Create the Rancher ServiceAccount
+  ##
+  create: true
+  ## @param serviceAccount.name ServiceAccount name (empty: the fullname)
+  ##
+  name: ""
+  ## @param serviceAccount.annotations Annotations for the ServiceAccount
+  ##
+  annotations: {}
+rbac:
+  ## @param rbac.create Create the ClusterRoleBinding of the ServiceAccount to `cluster-admin`
+  ##
+  create: true

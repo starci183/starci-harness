@@ -1,0 +1,36 @@
+{{- $releaseNamespace := include "common.names.namespace" . }}
+CHART NAME: {{ .Chart.Name }}
+CHART VERSION: {{ .Chart.Version }}
+APP VERSION: {{ .Chart.AppVersion }}
+
+** Please be patient while the chart is being deployed **
+
+{{- if .Values.diagnosticMode.enabled }}
+The chart has been deployed in diagnostic mode. All probes have been disabled and the command has been overwritten with:
+
+  command: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.command "context" $) | nindent 4 }}
+  args: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.args "context" $) | nindent 4 }}
+
+{{- else }}
+
+OAuth2 Proxy can be accessed on the following DNS name from within your cluster:
+
+    {{ include "common.names.fullname" . }}.{{ $releaseNamespace }}.svc.{{ .Values.clusterDomain }} (port {{ .Values.service.port }})
+
+Provider: {{ .Values.configuration.provider }}{{ if .Values.configuration.oidcIssuerUrl }} ({{ tpl .Values.configuration.oidcIssuerUrl . }}){{ end }}
+Sessions: {{ .Values.sessionStorage.type }}{{ if eq .Values.sessionStorage.type "redis" }} at {{ tpl .Values.sessionStorage.redis.connectionUrl . }} (external){{ end }}
+
+For nginx-ingress auth_request, annotate the protected Ingress with:
+
+    nginx.ingress.kubernetes.io/auth-url: "http://{{ include "common.names.fullname" . }}.{{ $releaseNamespace }}.svc.{{ .Values.clusterDomain }}/oauth2/auth"
+    nginx.ingress.kubernetes.io/auth-signin: "https://$host/oauth2/start?rd=$escaped_request_uri"
+
+Credentials are NOT managed by this chart: client ID, client secret and cookie secret are the keys "{{ .Values.auth.clientIDKey }}", "{{ .Values.auth.clientSecretKey }}" and "{{ .Values.auth.cookieSecretKey }}" of the Secret "{{ include "oauth2-proxy.secretName" . }}".
+{{- if .Values.metrics.enabled }}
+
+Metrics: http://{{ printf "%s-metrics" (include "common.names.fullname" .) | trunc 63 | trimSuffix "-" }}.{{ $releaseNamespace }}.svc.{{ .Values.clusterDomain }}:{{ .Values.metrics.service.port }}/metrics
+{{- end }}
+{{- end }}
+{{- include "common.warnings.resources" (dict "sections" (list "") "context" $) }}
+{{- include "common.warnings.modifiedImages" (dict "images" (list .Values.image) "context" $) }}
+{{- include "common.errors.insecureImages" (dict "images" (list .Values.image) "context" $) }}

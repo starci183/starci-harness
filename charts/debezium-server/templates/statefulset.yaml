@@ -1,0 +1,49 @@
+{{- /*
+Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+StatefulSet when offsets live in a file (/debezium/data/offsets.dat) on a PersistentVolumeClaim.
+*/}}
+
+{{- if include "debezium-server.isStatefulSet" . }}
+apiVersion: {{ include "common.capabilities.statefulset.apiVersion" . }}
+kind: StatefulSet
+metadata:
+  name: {{ include "common.names.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    app.kubernetes.io/component: debezium-server
+  {{- if .Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
+  {{- end }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  serviceName: {{ include "common.names.fullname" . }}
+  podManagementPolicy: OrderedReady
+  updateStrategy:
+    type: RollingUpdate
+  {{- $podLabels := include "common.tplvalues.merge" ( dict "values" ( list .Values.podLabels .Values.commonLabels ) "context" . ) }}
+  selector:
+    matchLabels: {{- include "common.labels.matchLabels" ( dict "customLabels" $podLabels "context" $ ) | nindent 6 }}
+      app.kubernetes.io/component: debezium-server
+  template: {{- include "debezium-server.podTemplate" . | nindent 4 }}
+  {{- if and .Values.offsetStorage.persistence.enabled (not .Values.offsetStorage.persistence.existingClaim) }}
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+        {{- if .Values.offsetStorage.persistence.annotations }}
+        annotations: {{- include "common.tplvalues.render" (dict "value" .Values.offsetStorage.persistence.annotations "context" $) | nindent 10 }}
+        {{- end }}
+        labels: {{- include "common.labels.matchLabels" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 10 }}
+          app.kubernetes.io/component: debezium-server
+      spec:
+        accessModes:
+        {{- range .Values.offsetStorage.persistence.accessModes }}
+          - {{ . | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.offsetStorage.persistence.size | quote }}
+        {{- include "common.storage.class" (dict "persistence" .Values.offsetStorage.persistence "global" .Values.global) | nindent 8 }}
+  {{- end }}
+{{- end }}

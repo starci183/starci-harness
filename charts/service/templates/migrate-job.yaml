@@ -1,0 +1,112 @@
+{{- /*
+Copyright StarCi. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0
+
+Migration Job, run as a pre-install,pre-upgrade hook. Hook hooks run before the
+release's regular objects exist, so the chart-rendered ConfigMap, Secret and
+ExternalSecret are copied as earlier hooks (weight - 1) under a "-migrate" name.
+*/}}
+
+{{- include "service.validateValues" . }}
+{{- if and .Values.migrate.enabled (not .Values.configOnly) }}
+{{- if not (or .Values.migrate.command .Values.migrate.args) }}
+{{- fail "migrate.enabled needs migrate.command (or migrate.args): the service's own entrypoint would start the server, not migrate" }}
+{{- end }}
+{{- include "service.validateImage" . }}
+{{- $m := .Values.migrate }}
+{{- $hookCopy := dict "events" "pre-install,pre-upgrade" "weight" (sub (int $m.hookWeight) 1) "deletePolicy" $m.hookDeletePolicy }}
+{{- $copy := dict "context" $ "suffix" "-migrate" "hook" $hookCopy }}
+{{- if .Values.envVarsCM }}
+{{ include "service.envVarsConfigMap" $copy }}
+---
+{{- end }}
+{{- if .Values.envVarsSecret }}
+{{ include "service.envVarsSecret" $copy }}
+---
+{{- end }}
+{{- if .Values.externalSecret.enabled }}
+{{ include "service.externalSecret" $copy }}
+---
+{{- end }}
+{{- $imageRoot := include "service.migrate.imageRoot" . | fromYaml }}
+apiVersion: {{ include "common.capabilities.job.apiVersion" . }}
+kind: Job
+metadata:
+  name: {{ printf "%s-migrate" (include "service.fullname" .) | trunc 63 | trimSuffix "-" }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "service.labels" (dict "extra" (dict "app.kubernetes.io/component" "migrate") "context" $) | nindent 4 }}
+  {{- $hookAnn := dict "helm.sh/hook" "pre-install,pre-upgrade" "helm.sh/hook-weight" (toString $m.hookWeight) "helm.sh/hook-delete-policy" $m.hookDeletePolicy }}
+  {{- with include "service.annotations" (dict "extra" $hookAnn "context" $) }}{{ . | nindent 2 }}{{- end }}
+spec:
+  backoffLimit: {{ $m.backoffLimit }}
+  {{- if $m.activeDeadlineSeconds }}
+  activeDeadlineSeconds: {{ $m.activeDeadlineSeconds }}
+  {{- end }}
+  template:
+    metadata:
+      labels: {{- include "service.labels" (dict "extra" (merge (dict "app.kubernetes.io/component" "migrate") $m.podLabels) "context" $) | nindent 8 }}
+      {{- if $m.podAnnotations }}
+      annotations: {{- include "common.tplvalues.render" (dict "value" $m.podAnnotations "context" $) | nindent 8 }}
+      {{- end }}
+    spec:
+      restartPolicy: Never
+      {{- include "common.images.renderPullSecrets" (dict "images" (list .Values.image $imageRoot) "context" $) | nindent 6 }}
+      serviceAccountName: {{ default "default" $m.serviceAccountName }}
+      automountServiceAccountToken: false
+      {{- if $m.nodeSelector }}
+      nodeSelector: {{- include "common.tplvalues.render" (dict "value" $m.nodeSelector "context" $) | nindent 8 }}
+      {{- end }}
+      {{- if $m.tolerations }}
+      tolerations: {{- include "common.tplvalues.render" (dict "value" $m.tolerations "context" $) | nindent 8 }}
+      {{- end }}
+      {{- if $m.podSecurityContext.enabled }}
+      securityContext: {{- include "common.compatibility.renderSecurityContext" (dict "secContext" $m.podSecurityContext "context" $) | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: migrate
+          image: {{ include "service.migrate.image" . }}
+          imagePullPolicy: {{ default .Values.image.pullPolicy $m.image.pullPolicy | quote }}
+          {{- if $m.containerSecurityContext.enabled }}
+          securityContext: {{- include "common.compatibility.renderSecurityContext" (dict "secContext" $m.containerSecurityContext "context" $) | nindent 12 }}
+          {{- end }}
+          {{- if $m.command }}
+          command: {{- include "common.tplvalues.render" (dict "value" $m.command "context" $) | nindent 12 }}
+          {{- end }}
+          {{- if $m.args }}
+          args: {{- include "common.tplvalues.render" (dict "value" $m.args "context" $) | nindent 12 }}
+          {{- end }}
+          {{- if or .Values.podInfoEnvVars .Values.extraEnvVars $m.extraEnvVars }}
+          env:
+            {{- if .Values.podInfoEnvVars }}
+            {{- include "service.podInfoEnv" . | nindent 12 }}
+            {{- end }}
+            {{- if .Values.extraEnvVars }}
+            {{- include "common.tplvalues.render" (dict "value" .Values.extraEnvVars "context" $) | nindent 12 }}
+            {{- end }}
+            {{- if $m.extraEnvVars }}
+            {{- include "common.tplvalues.render" (dict "value" $m.extraEnvVars "context" $) | nindent 12 }}
+            {{- end }}
+          {{- end }}
+          {{- $envFrom := include "service.envFrom" (dict "context" $ "suffix" "-migrate") }}
+          {{- if $envFrom }}
+          envFrom: {{- $envFrom | trim | nindent 12 }}
+          {{- end }}
+          {{- if $m.resources }}
+          resources: {{- toYaml $m.resources | nindent 12 }}
+          {{- else if ne $m.resourcesPreset "none" }}
+          resources: {{- include "common.resources.preset" (dict "type" $m.resourcesPreset) | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: empty-dir
+              mountPath: /tmp
+              subPath: tmp-dir
+            {{- if $m.extraVolumeMounts }}
+            {{- include "common.tplvalues.render" (dict "value" $m.extraVolumeMounts "context" $) | nindent 12 }}
+            {{- end }}
+      volumes:
+        - name: empty-dir
+          emptyDir: {}
+        {{- if $m.extraVolumes }}
+        {{- include "common.tplvalues.render" (dict "value" $m.extraVolumes "context" $) | nindent 8 }}
+        {{- end }}
+{{- end }}

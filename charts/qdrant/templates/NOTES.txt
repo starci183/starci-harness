@@ -1,0 +1,49 @@
+{{- $releaseNamespace := include "common.names.namespace" . }}
+CHART NAME: {{ .Chart.Name }}
+CHART VERSION: {{ .Chart.Version }}
+APP VERSION: {{ .Chart.AppVersion }}
+
+** Please be patient while the chart is being deployed **
+
+{{- if .Values.diagnosticMode.enabled }}
+The chart has been deployed in diagnostic mode. All probes have been disabled and the command has been overwritten with:
+
+  command: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.command "context" $) | nindent 4 }}
+  args: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.args "context" $) | nindent 4 }}
+
+Get the list of pods by executing:
+
+  kubectl get pods --namespace {{ $releaseNamespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
+
+Access the pod you want to debug by executing
+
+  kubectl exec --namespace {{ $releaseNamespace }} -ti <NAME OF THE POD> -- bash
+
+{{- else }}
+
+Qdrant can be accessed on the following DNS name from within your cluster:
+
+    {{ include "common.names.fullname" . }}.{{ $releaseNamespace }}.svc.{{ .Values.clusterDomain }}  (HTTP port {{ .Values.service.ports.http }}, gRPC port {{ .Values.service.ports.grpc }})
+
+Storage: {{ .Values.persistence.path }}{{ if .Values.persistence.enabled }} on a PVC{{ else }} on an emptyDir (lost on restart){{ end }}; snapshots: {{ .Values.snapshots.path }}{{ if and .Values.persistence.enabled .Values.snapshots.persistence }} on the same PVC{{ else }} on an emptyDir{{ end }}.
+
+{{- if .Values.auth.enabled }}
+
+The API key is NOT managed by this chart. It is the key "{{ include "qdrant.secretApiKeyKey" . }}" of the Secret "{{ include "qdrant.secretName" . }}":
+
+    export QDRANT_API_KEY=$(kubectl get secret --namespace {{ $releaseNamespace }} {{ include "qdrant.secretName" . }} -o jsonpath="{.data.{{ include "qdrant.secretApiKeyKey" . }}}" | base64 -d)
+{{- else }}
+
+WARNING: auth.enabled=false, every client in reach of the Service can read and change all collections.
+{{- end }}
+
+To connect from outside the cluster:
+
+    kubectl port-forward --namespace {{ $releaseNamespace }} svc/{{ include "common.names.fullname" . }} {{ .Values.service.ports.http }}:{{ .Values.service.ports.http }} &
+    curl {{ if .Values.auth.enabled }}-H "api-key: $QDRANT_API_KEY" {{ end }}http://127.0.0.1:{{ .Values.service.ports.http }}/collections
+{{- end }}
+
+{{- include "qdrant.validateValues" . }}
+{{- include "common.warnings.resources" (dict "sections" (list "" "volumePermissions") "context" $) }}
+{{- include "common.warnings.modifiedImages" (dict "images" (list .Values.image) "context" $) }}
+{{- include "common.errors.insecureImages" (dict "images" (list .Values.image) "context" $) }}

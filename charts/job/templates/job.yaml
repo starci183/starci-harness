@@ -1,0 +1,17 @@
+{{- /*
+Copyright StarCi. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+{{- include "job.validateValues" . }}
+{{- if eq .Values.mode "job" }}
+apiVersion: {{ include "common.capabilities.job.apiVersion" . }}
+kind: Job
+metadata:
+  name: {{ include "job.jobName" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "job.labels" (dict "context" $) | nindent 4 }}
+  {{- $ann := merge (include "job.hookAnnotations" . | fromYaml) .Values.jobAnnotations }}
+  {{- with include "job.annotations" (dict "extra" $ann "context" $) }}{{ . | nindent 2 }}{{- end }}
+spec: {{- include "job.jobSpec" . | nindent 2 }}
+{{- end }}

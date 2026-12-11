@@ -1,0 +1,351 @@
+{{- /*
+Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+Rewritten from Rancher's chart 2.16.0 templates/deployment.yaml (Apache-2.0) in the Bitnami layout.
+*/}}
+
+{{- include "rancher.validateValues" . }}
+apiVersion: {{ include "common.capabilities.deployment.apiVersion" . }}
+kind: Deployment
+metadata:
+  name: {{ include "common.names.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    app.kubernetes.io/component: rancher
+    app: {{ include "common.names.fullname" . }}
+  {{- if .Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
+  {{- end }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  {{- if .Values.updateStrategy }}
+  strategy: {{- toYaml .Values.updateStrategy | nindent 4 }}
+  {{- end }}
+  {{- $podLabels := include "common.tplvalues.merge" ( dict "values" ( list .Values.podLabels .Values.commonLabels ) "context" . ) }}
+  selector:
+    matchLabels: {{- include "common.labels.matchLabels" ( dict "customLabels" $podLabels "context" $ ) | nindent 6 }}
+      app.kubernetes.io/component: rancher
+  template:
+    metadata:
+      annotations:
+        checksum/rancher-config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- if .Values.podAnnotations }}
+        {{- include "common.tplvalues.render" (dict "value" .Values.podAnnotations "context" $) | nindent 8 }}
+        {{- end }}
+      labels: {{- include "common.labels.standard" ( dict "customLabels" $podLabels "context" $ ) | nindent 8 }}
+        app.kubernetes.io/component: rancher
+        {{- /* Rancher's imperative API Service selects app=<IMPERATIVE_API_APP_SELECTOR> */}}
+        app: {{ include "common.names.fullname" . }}
+        release: {{ .Release.Name }}
+    spec:
+      serviceAccountName: {{ template "rancher.serviceAccountName" . }}
+      {{- include "rancher.imagePullSecrets" . | nindent 6 }}
+      automountServiceAccountToken: true
+      {{- if .Values.priorityClass.name }}
+      priorityClassName: {{ .Values.priorityClass.name | quote }}
+      {{- end }}
+      {{- if .Values.hostAliases }}
+      hostAliases: {{- include "common.tplvalues.render" (dict "value" .Values.hostAliases "context" $) | nindent 8 }}
+      {{- end }}
+      {{- if .Values.affinity }}
+      affinity: {{- include "common.tplvalues.render" ( dict "value" .Values.affinity "context" $) | nindent 8 }}
+      {{- else }}
+      affinity:
+        podAffinity: {{- include "common.affinities.pods" (dict "type" .Values.podAffinityPreset "component" "rancher" "customLabels" $podLabels "context" $) | nindent 10 }}
+        podAntiAffinity: {{- include "common.affinities.pods" (dict "type" .Values.podAntiAffinityPreset "component" "rancher" "customLabels" $podLabels "context" $) | nindent 10 }}
+        nodeAffinity:
+          {{- with (include "common.affinities.nodes" (dict "type" .Values.nodeAffinityPreset.type "key" .Values.nodeAffinityPreset.key "values" .Values.nodeAffinityPreset.values) | fromYaml) }}
+          {{- with .preferredDuringSchedulingIgnoredDuringExecution }}
+          preferredDuringSchedulingIgnoredDuringExecution: {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- end }}
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/os
+                    operator: NotIn
+                    values:
+                      - windows
+                  {{- if and (eq .Values.nodeAffinityPreset.type "hard") .Values.nodeAffinityPreset.key }}
+                  - key: {{ .Values.nodeAffinityPreset.key }}
+                    operator: In
+                    values: {{- toYaml .Values.nodeAffinityPreset.values | nindent 22 }}
+                  {{- end }}
+      {{- end }}
+      {{- if .Values.nodeSelector }}
+      nodeSelector: {{- include "common.tplvalues.render" ( dict "value" .Values.nodeSelector "context" $) | nindent 8 }}
+      {{- end }}
+      {{- if .Values.tolerations }}
+      tolerations: {{- include "common.tplvalues.render" (dict "value" .Values.tolerations "context" .) | nindent 8 }}
+      {{- end }}
+      {{- if .Values.topologySpreadConstraints }}
+      topologySpreadConstraints: {{- include "common.tplvalues.render" (dict "value" .Values.topologySpreadConstraints "context" .) | nindent 8 }}
+      {{- end }}
+      {{- if .Values.schedulerName }}
+      schedulerName: {{ .Values.schedulerName }}
+      {{- end }}
+      {{- if .Values.podSecurityContext.enabled }}
+      securityContext: {{- include "common.compatibility.renderSecurityContext" (dict "secContext" (omit .Values.podSecurityContext "enabled") "context" $) | nindent 8 }}
+      {{- end }}
+      {{- if .Values.hostNetwork }}
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      {{- end }}
+      {{- if .Values.dnsConfig }}
+      dnsConfig: {{- include "common.tplvalues.render" (dict "value" .Values.dnsConfig "context" $) | nindent 8 }}
+      {{- end }}
+      {{- if .Values.terminationGracePeriodSeconds }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      {{- end }}
+      {{- if or .Values.assets.enabled .Values.initContainers }}
+      initContainers:
+        {{- if .Values.assets.enabled }}
+        - name: rancher-charts-copy
+          image: {{ include "rancher.assets.image" . }}
+          imagePullPolicy: {{ .Values.assets.image.pullPolicy }}
+          {{- if .Values.assets.resources }}
+          resources: {{- toYaml .Values.assets.resources | nindent 12 }}
+          {{- else if ne .Values.assets.resourcesPreset "none" }}
+          resources: {{- include "common.resources.preset" (dict "type" .Values.assets.resourcesPreset) | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: rancher-charts
+              mountPath: /charts
+        {{- end }}
+        {{- if .Values.initContainers }}
+        {{- include "common.tplvalues.render" (dict "value" .Values.initContainers "context" $) | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      containers:
+        - name: rancher
+          image: {{ include "rancher.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- if and .Values.lifecycleHooks (not .Values.diagnosticMode.enabled) }}
+          lifecycle: {{- include "common.tplvalues.render" (dict "value" .Values.lifecycleHooks "context" $) | nindent 12 }}
+          {{- end }}
+          {{- if .Values.containerSecurityContext.enabled }}
+          securityContext: {{- include "common.compatibility.renderSecurityContext" (dict "secContext" .Values.containerSecurityContext "context" $) | nindent 12 }}
+          {{- end }}
+          {{- if .Values.diagnosticMode.enabled }}
+          command: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.command "context" $) | nindent 12 }}
+          args: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.args "context" $) | nindent 12 }}
+          {{- else }}
+          {{- if .Values.command }}
+          command: {{- include "common.tplvalues.render" (dict "value" .Values.command "context" $) | nindent 12 }}
+          {{- end }}
+          {{- if .Values.args }}
+          args: {{- include "common.tplvalues.render" (dict "value" .Values.args "context" $) | nindent 12 }}
+          {{- else }}
+          args:
+            {{- if .Values.debug }}
+            - --debug
+            {{- end }}
+            {{- if not (include "rancher.keepCACerts" .) }}
+            - --no-cacerts
+            {{- end }}
+            - --http-listen-port={{ .Values.containerPorts.http }}
+            - --https-listen-port={{ .Values.containerPorts.https }}
+            - --add-local={{ .Values.addLocal }}
+            {{- if .Values.extraArgs }}
+            {{- include "common.tplvalues.render" (dict "value" .Values.extraArgs "context" $) | nindent 12 }}
+            {{- end }}
+          {{- end }}
+          {{- end }}
+          env:
+            - name: CATTLE_NAMESPACE
+              value: {{ include "common.names.namespace" . | quote }}
+            - name: CATTLE_PEER_SERVICE
+              value: {{ include "common.names.fullname" . | quote }}
+            - name: CATTLE_BOOTSTRAP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "rancher.secretName" . }}
+                  key: {{ .Values.auth.existingSecretPasswordKey }}
+            {{- if .Values.hostname }}
+            - name: CATTLE_SERVER_URL
+              value: {{ printf "https://%s" (tpl .Values.hostname .) | quote }}
+            {{- end }}
+            {{- if .Values.features }}
+            - name: CATTLE_FEATURES
+              value: {{ .Values.features | quote }}
+            {{- end }}
+            {{- if .Values.noDefaultAdmin }}
+            - name: CATTLE_NO_DEFAULT_ADMIN
+              value: "true"
+            {{- end }}
+            {{- if .Values.auditLog.enabled }}
+            - name: AUDIT_LOG_ENABLED
+              value: "true"
+            - name: AUDIT_LEVEL
+              value: {{ .Values.auditLog.level | quote }}
+            - name: AUDIT_LOG_MAXAGE
+              value: {{ .Values.auditLog.maxAge | quote }}
+            - name: AUDIT_LOG_MAXBACKUP
+              value: {{ .Values.auditLog.maxBackup | quote }}
+            - name: AUDIT_LOG_MAXSIZE
+              value: {{ .Values.auditLog.maxSize | quote }}
+            {{- end }}
+            {{- if .Values.proxy }}
+            - name: HTTP_PROXY
+              value: {{ .Values.proxy | quote }}
+            - name: HTTPS_PROXY
+              value: {{ .Values.proxy | quote }}
+            - name: NO_PROXY
+              value: {{ .Values.noProxy | quote }}
+            {{- end }}
+            {{- if .Values.systemDefaultRegistry }}
+            - name: CATTLE_SYSTEM_DEFAULT_REGISTRY
+              value: {{ .Values.systemDefaultRegistry | quote }}
+            {{- end }}
+            {{- if .Values.useBundledSystemChart }}
+            - name: CATTLE_SYSTEM_CATALOG
+              value: bundled
+            {{- end }}
+            {{- if .Values.agentTLSMode }}
+            - name: CATTLE_AGENT_TLS_MODE
+              value: {{ .Values.agentTLSMode | quote }}
+            {{- end }}
+            - name: IMPERATIVE_API_DIRECT
+              value: "true"
+            - name: IMPERATIVE_API_APP_SELECTOR
+              value: {{ include "common.names.fullname" . | quote }}
+            {{- if .Values.assets.enabled }}
+            - name: CATTLE_CHARTS_IMAGE
+              value: {{ include "rancher.assets.imageRef" . | quote }}
+            {{- end }}
+            {{- if .Values.extraEnvVars }}
+            {{- include "common.tplvalues.render" (dict "value" .Values.extraEnvVars "context" $) | nindent 12 }}
+            {{- end }}
+          {{- if or .Values.extraEnvVarsCM .Values.extraEnvVarsSecret }}
+          envFrom:
+            {{- if .Values.extraEnvVarsCM }}
+            - configMapRef:
+                name: {{ include "common.tplvalues.render" (dict "value" .Values.extraEnvVarsCM "context" $) }}
+            {{- end }}
+            {{- if .Values.extraEnvVarsSecret }}
+            - secretRef:
+                name: {{ include "common.tplvalues.render" (dict "value" .Values.extraEnvVarsSecret "context" $) }}
+            {{- end }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.containerPorts.http }}
+              protocol: TCP
+            - name: https
+              containerPort: {{ .Values.containerPorts.https }}
+              protocol: TCP
+            - name: https-internal
+              containerPort: {{ .Values.containerPorts.httpsInternal }}
+              protocol: TCP
+            - name: peer
+              containerPort: {{ .Values.containerPorts.peer }}
+              protocol: TCP
+            {{- if .Values.extraContainerPorts }}
+            {{- include "common.tplvalues.render" (dict "value" .Values.extraContainerPorts "context" $) | nindent 12 }}
+            {{- end }}
+          {{- if .Values.resources }}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          {{- else if ne .Values.resourcesPreset "none" }}
+          resources: {{- include "common.resources.preset" (dict "type" .Values.resourcesPreset) | nindent 12 }}
+          {{- end }}
+          {{- if not .Values.diagnosticMode.enabled }}
+          {{- if .Values.customStartupProbe }}
+          startupProbe: {{- include "common.tplvalues.render" (dict "value" .Values.customStartupProbe "context" $) | nindent 12 }}
+          {{- else if .Values.startupProbe.enabled }}
+          startupProbe: {{- omit .Values.startupProbe "enabled" | toYaml | nindent 12 }}
+            httpGet:
+              path: /healthz
+              port: http
+          {{- end }}
+          {{- if .Values.customLivenessProbe }}
+          livenessProbe: {{- include "common.tplvalues.render" (dict "value" .Values.customLivenessProbe "context" $) | nindent 12 }}
+          {{- else if .Values.livenessProbe.enabled }}
+          livenessProbe: {{- omit .Values.livenessProbe "enabled" | toYaml | nindent 12 }}
+            httpGet:
+              path: /healthz
+              port: http
+          {{- end }}
+          {{- if .Values.customReadinessProbe }}
+          readinessProbe: {{- include "common.tplvalues.render" (dict "value" .Values.customReadinessProbe "context" $) | nindent 12 }}
+          {{- else if .Values.readinessProbe.enabled }}
+          readinessProbe: {{- omit .Values.readinessProbe "enabled" | toYaml | nindent 12 }}
+            httpGet:
+              path: /healthz
+              port: http
+          {{- end }}
+          {{- end }}
+          volumeMounts:
+            {{- if .Values.assets.enabled }}
+            - name: rancher-charts
+              mountPath: /var/lib/rancher-data/local-catalogs/v2
+            {{- end }}
+            {{- if .Values.additionalTrustedCAs }}
+            - name: tls-ca-additional-volume
+              mountPath: /etc/pki/trust/anchors/ca-additional.pem
+              subPath: ca-additional.pem
+              readOnly: true
+            - name: tls-ca-additional-volume
+              mountPath: /etc/rancher/ssl/ca-additional.pem
+              subPath: ca-additional.pem
+              readOnly: true
+            {{- end }}
+            {{- if .Values.privateCA }}
+            - name: tls-ca-volume
+              mountPath: /etc/rancher/ssl/cacerts.pem
+              subPath: cacerts.pem
+              readOnly: true
+            {{- end }}
+            {{- if .Values.auditLog.enabled }}
+            - name: audit-log
+              mountPath: /var/log/auditlog
+            {{- end }}
+            {{- if .Values.extraVolumeMounts }}
+            {{- include "common.tplvalues.render" (dict "value" .Values.extraVolumeMounts "context" $) | nindent 12 }}
+            {{- end }}
+        {{- if and .Values.auditLog.enabled (eq .Values.auditLog.destination "sidecar") }}
+        - name: rancher-audit-log
+          image: {{ include "rancher.auditLog.image" . }}
+          imagePullPolicy: {{ .Values.auditLog.image.pullPolicy }}
+          command: ["tail"]
+          args: ["-F", "/var/log/auditlog/rancher-api-audit.log"]
+          {{- if .Values.auditLog.resources }}
+          resources: {{- toYaml .Values.auditLog.resources | nindent 12 }}
+          {{- else if ne .Values.auditLog.resourcesPreset "none" }}
+          resources: {{- include "common.resources.preset" (dict "type" .Values.auditLog.resourcesPreset) | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: audit-log
+              mountPath: /var/log/auditlog
+        {{- end }}
+        {{- if .Values.sidecars }}
+        {{- include "common.tplvalues.render" ( dict "value" .Values.sidecars "context" $) | nindent 8 }}
+        {{- end }}
+      volumes:
+        {{- if .Values.assets.enabled }}
+        - name: rancher-charts
+          emptyDir: {}
+        {{- end }}
+        {{- if .Values.additionalTrustedCAs }}
+        - name: tls-ca-additional-volume
+          secret:
+            defaultMode: 0400
+            secretName: tls-ca-additional
+        {{- end }}
+        {{- if .Values.privateCA }}
+        - name: tls-ca-volume
+          secret:
+            defaultMode: 0400
+            secretName: tls-ca
+        {{- end }}
+        {{- if .Values.auditLog.enabled }}
+        - name: audit-log
+          {{- if eq .Values.auditLog.destination "hostPath" }}
+          hostPath:
+            path: {{ .Values.auditLog.hostPath }}
+            type: DirectoryOrCreate
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- end }}
+        {{- if .Values.extraVolumes }}
+        {{- include "common.tplvalues.render" (dict "value" .Values.extraVolumes "context" $) | nindent 8 }}
+        {{- end }}

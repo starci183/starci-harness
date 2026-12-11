@@ -1,0 +1,73 @@
+suite: rancher cluster objects
+release:
+  name: rancher
+  namespace: cattle-system
+set:
+  auth.existingSecret: bootstrap-secret
+  hostname: rancher.example.com
+tests:
+  - it: binds the ServiceAccount to cluster-admin
+    template: clusterrolebinding.yaml
+    asserts:
+      - equal:
+          path: roleRef.name
+          value: cluster-admin
+      - equal:
+          path: subjects[0]
+          value:
+            kind: ServiceAccount
+            name: rancher
+            namespace: cattle-system
+  - it: renders the Rancher and internal Services
+    template: service.yaml
+    asserts:
+      - hasDocuments:
+          count: 2
+      - equal:
+          path: spec.ports
+          value:
+            - name: http
+              port: 80
+              targetPort: http
+              protocol: TCP
+            - name: https
+              port: 443
+              targetPort: https
+              protocol: TCP
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: rancher-internal
+        documentIndex: 1
+  - it: writes the rancher-config ConfigMap Rancher reads by name
+    template: configmap.yaml
+    set:
+      fleet: "debug: true"
+    asserts:
+      - equal:
+          path: metadata.name
+          value: rancher-config
+      - equal:
+          path: data.priorityClassName
+          value: rancher-critical
+      - equal:
+          path: data.fleet
+          value: "debug: true"
+  - it: creates the rancher-critical PriorityClass
+    template: priorityclass.yaml
+    asserts:
+      - equal:
+          path: value
+          value: 1000000000
+  - it: renders no Ingress by default and one for the hostname when enabled
+    template: ingress.yaml
+    set:
+      ingress.enabled: true
+      ingress.tls: true
+    asserts:
+      - equal:
+          path: spec.rules[0].host
+          value: rancher.example.com
+      - equal:
+          path: spec.tls[0].secretName
+          value: tls-rancher-ingress

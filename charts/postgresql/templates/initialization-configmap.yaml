@@ -1,0 +1,29 @@
+{{- /*
+Copyright Broadcom, Inc. All Rights Reserved.
+SPDX-License-Identifier: APACHE-2.0
+Modified by StarCi: also renders primary.extensions as 00-starci-extensions.sql; projected into
+/docker-entrypoint-initdb.d of the Docker Official image (runs once, on an empty PGDATA, in POSTGRES_DB).
+*/}}
+
+{{- if (include "postgresql.v1.initdb.createConfigmap" .) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "postgresql.v1.initdb.scriptsCM" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    app.kubernetes.io/component: primary
+  {{- if .Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
+  {{- end }}
+data:
+  {{- if .Values.primary.extensions }}
+  00-starci-extensions.sql: |
+    {{- range .Values.primary.extensions }}
+    CREATE EXTENSION IF NOT EXISTS {{ . | quote }};
+    {{- end }}
+  {{- end }}
+  {{- if and .Values.primary.initdb.scripts (not .Values.primary.initdb.scriptsConfigMap) }}
+  {{- include "common.tplvalues.render" (dict "value" .Values.primary.initdb.scripts "context" .) | nindent 2 }}
+  {{- end }}
+{{- end }}

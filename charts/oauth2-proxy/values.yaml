@@ -1,0 +1,628 @@
+# Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+# Layout and conventions follow bitnami/charts/bitnami/oauth2-proxy (Copyright Broadcom, Inc., Apache-2.0).
+# Single instance (replicaCount 0 or 1), the upstream quay.io/oauth2-proxy/oauth2-proxy image used as is,
+# cookie sessions by default and never a bundled Redis.
+
+## @section Global parameters
+## Global Docker image parameters
+## Please, note that this will override the image parameters, including dependencies, configured to use the global value
+## Current available global Docker image parameters: imageRegistry, imagePullSecrets and storageClass
+##
+
+## @param global.imageRegistry Global Docker image registry
+## @param global.imagePullSecrets Global Docker registry secret names as an array
+## @param global.defaultStorageClass Global default StorageClass for Persistent Volume(s)
+##
+global:
+  imageRegistry: ""
+  ## E.g.
+  ## imagePullSecrets:
+  ##   - myRegistryKeySecretName
+  ##
+  imagePullSecrets: []
+  defaultStorageClass: ""
+  ## Security parameters
+  ##
+  security:
+    ## @param global.security.allowInsecureImages Allows skipping image verification
+    ##
+    allowInsecureImages: false
+  ## Compatibility adaptations for Kubernetes platforms
+  ##
+  compatibility:
+    ## Compatibility adaptations for Openshift
+    ##
+    openshift:
+      ## @param global.compatibility.openshift.adaptSecurityContext Adapt the securityContext sections of the deployment to make them compatible with Openshift restricted-v2 SCC: remove runAsUser, runAsGroup and fsGroup and let the platform use their allowed default IDs. Possible values: auto (apply if the detected running cluster is Openshift), force (perform the adaptation always), disabled (do not perform adaptation)
+      ##
+      adaptSecurityContext: auto
+## @section Common parameters
+##
+
+## @param kubeVersion Force target Kubernetes version (using Helm capabilities if not set)
+##
+kubeVersion: ""
+## @param apiVersions Override Kubernetes API versions reported by .Capabilities
+##
+apiVersions: []
+## @param nameOverride String to partially override common.names.fullname
+##
+nameOverride: ""
+## @param fullnameOverride String to fully override common.names.fullname
+##
+fullnameOverride: ""
+## @param namespaceOverride String to fully override common.names.namespace
+##
+namespaceOverride: ""
+## @param commonLabels Labels to add to all deployed objects
+##
+commonLabels: {}
+## @param commonAnnotations Annotations to add to all deployed objects
+##
+commonAnnotations: {}
+## @param clusterDomain Default Kubernetes cluster domain
+##
+clusterDomain: cluster.local
+## @param extraDeploy Array of extra objects to deploy with the release
+##
+extraDeploy: []
+## Enable diagnostic mode in the deployment
+##
+diagnosticMode:
+  ## @param diagnosticMode.enabled Enable diagnostic mode (all probes will be disabled and the command will be overridden)
+  ##
+  enabled: false
+  ## @param diagnosticMode.command Command to override all containers in the deployment
+  ##
+  command:
+    - sleep
+  ## @param diagnosticMode.args Args to override all containers in the deployment
+  ##
+  args:
+    - infinity
+## @section OAuth2 Proxy Image parameters
+##
+
+## Upstream OAuth2 Proxy image, used as is (distroless, uid 65532, entrypoint /bin/oauth2-proxy)
+## ref: https://quay.io/repository/oauth2-proxy/oauth2-proxy
+## @param image.registry OAuth2 Proxy image registry
+## @param image.repository OAuth2 Proxy image repository
+## @param image.tag OAuth2 Proxy image tag (immutable tags are recommended)
+## @param image.digest OAuth2 Proxy image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag
+## @param image.pullPolicy OAuth2 Proxy image pull policy
+## @param image.pullSecrets OAuth2 Proxy image pull secrets
+##
+image:
+  registry: quay.io
+  repository: oauth2-proxy/oauth2-proxy
+  tag: v7.15.6
+  digest: sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
+  ## Specify a imagePullPolicy
+  ## ref: https://kubernetes.io/docs/concepts/containers/images/#pre-pulled-images
+  ##
+  pullPolicy: IfNotPresent
+  ## Optionally specify an array of imagePullSecrets.
+  ## Secrets must be manually created in the namespace.
+  ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+  ## e.g:
+  ## pullSecrets:
+  ##   - myRegistryKeySecretName
+  ##
+  pullSecrets: []
+## @section OAuth2 Proxy credentials
+## This chart NEVER generates or stores the client secret or the cookie secret: all three come from `auth.existingSecret`.
+## The cookie secret must be 16, 24 or 32 bytes (e.g. `openssl rand -base64 32 | head -c 32`).
+##
+auth:
+  ## @param auth.existingSecret Existing Secret with the OAuth client ID, client secret and cookie secret (REQUIRED, the chart never generates one)
+  ##
+  existingSecret: ""
+  ## @param auth.clientIDKey Key in `auth.existingSecret` with the OAuth client ID
+  ##
+  clientIDKey: client-id
+  ## @param auth.clientSecretKey Key in `auth.existingSecret` with the OAuth client secret
+  ##
+  clientSecretKey: client-secret
+  ## @param auth.cookieSecretKey Key in `auth.existingSecret` with the cookie secret
+  ##
+  cookieSecretKey: cookie-secret
+## @section OAuth2 Proxy configuration parameters
+## The chart renders oauth2_proxy.cfg (TOML) from these values into a ConfigMap, like Bitnami's `configuration.content`.
+## ref: https://oauth2-proxy.github.io/oauth2-proxy/configuration/overview
+##
+configuration:
+  ## @param configuration.provider OAuth provider (`provider`), e.g. `oidc`, `keycloak-oidc`, `github`, `google`
+  ##
+  provider: oidc
+  ## @param configuration.providerDisplayName Provider name shown on the sign-in page (`provider_display_name`)
+  ##
+  providerDisplayName: ""
+  ## @param configuration.oidcIssuerUrl OpenID Connect issuer URL (`oidc_issuer_url`), required by the oidc providers
+  ##
+  oidcIssuerUrl: ""
+  ## @param configuration.redirectUrl OAuth redirect URL (`redirect_url`), e.g. https://app.example.com/oauth2/callback
+  ##
+  redirectUrl: ""
+  ## @param configuration.scope OAuth scope (`scope`), empty for the provider default
+  ##
+  scope: ""
+  ## @param configuration.emailDomains Authenticate emails with these domains (`email_domains`), `*` for any
+  ##
+  emailDomains:
+    - "*"
+  ## @param configuration.upstreams Upstreams to proxy to (`upstreams`), e.g. `http://my-app:8080/` or `static://202` for auth-request only
+  ##
+  upstreams:
+    - static://202
+  ## @param configuration.whiteList Allowed domains for redirection after authentication (`whitelist_domains`). Prefix a domain with a . or a *. to allow subdomains
+  ##
+  whiteList: []
+  ## @param configuration.cookieName Cookie name (`cookie_name`)
+  ##
+  cookieName: _oauth2_proxy
+  ## @param configuration.cookieDomains Cookie domains (`cookie_domains`)
+  ##
+  cookieDomains: []
+  ## @param configuration.cookieSecure Set the secure (HTTPS only) cookie flag (`cookie_secure`)
+  ##
+  cookieSecure: true
+  ## @param configuration.cookieExpire Cookie lifetime (`cookie_expire`)
+  ##
+  cookieExpire: 168h0m0s
+  ## @param configuration.cookieRefresh Refresh the session after this duration (`cookie_refresh`), `0` to disable
+  ##
+  cookieRefresh: "0"
+  ## @param configuration.reverseProxy Trust X-Forwarded-* headers from the ingress (`reverse_proxy`)
+  ##
+  reverseProxy: true
+  ## @param configuration.skipProviderButton Skip the sign-in page and go straight to the provider (`skip_provider_button`)
+  ##
+  skipProviderButton: false
+  ## @param configuration.setXauthrequest Set X-Auth-Request-* response headers, for nginx auth_request (`set_xauthrequest`)
+  ##
+  setXauthrequest: true
+  ## @param configuration.passAccessToken Pass the OAuth access token to the upstream (`pass_access_token`)
+  ##
+  passAccessToken: false
+  ## @param configuration.content [string] Extra oauth2_proxy.cfg lines appended after the rendered settings (tpl rendered)
+  ##
+  content: ""
+  ## @param configuration.existingConfigmap ConfigMap with a complete `oauth2_proxy.cfg` (replaces the rendered one)
+  ##
+  existingConfigmap: ""
+## Session storage
+## ref: https://oauth2-proxy.github.io/oauth2-proxy/configuration/session_storage
+##
+sessionStorage:
+  ## @param sessionStorage.type Session store: `cookie` (default, stateless) or `redis` (an external Redis only, never a bundled one)
+  ##
+  type: cookie
+  redis:
+    ## @param sessionStorage.redis.connectionUrl External Redis URL (`redis_connection_url`), e.g. `redis://redis-master:6379/0` (REQUIRED with `sessionStorage.type=redis`)
+    ##
+    connectionUrl: ""
+    ## @param sessionStorage.redis.existingSecret Existing Secret with the Redis password (empty: Redis without a password)
+    ##
+    existingSecret: ""
+    ## @param sessionStorage.redis.existingSecretPasswordKey Key in `sessionStorage.redis.existingSecret` with the Redis password
+    ##
+    existingSecretPasswordKey: redis-password
+## @section OAuth2 Proxy deployment parameters
+##
+
+## @param containerPort OAuth2 Proxy port number
+##
+containerPort: 4180
+## @param extraContainerPorts Array of additional container ports for the OAuth2 Proxy container
+##
+extraContainerPorts: []
+## @param replicaCount Number of OAuth2 Proxy replicas to deploy (0 or 1)
+##
+replicaCount: 1
+## @param command Override default container command (useful when using custom images)
+##
+command: []
+## @param args Override default container args (useful when using custom images)
+##
+args: []
+## @param extraArgs Extra args appended to the default command
+## e.g:
+## extraArgs:
+##   - --skip-auth-preflight=true
+##
+extraArgs: []
+## Configure extra options for OAuth2 Proxy containers' startup, liveness and readiness probes
+## ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/#configure-probes
+## @param startupProbe.enabled Enable startupProbe on OAuth2 Proxy nodes
+## @param startupProbe.initialDelaySeconds Initial delay seconds for startupProbe
+## @param startupProbe.periodSeconds Period seconds for startupProbe
+## @param startupProbe.timeoutSeconds Timeout seconds for startupProbe
+## @param startupProbe.failureThreshold Failure threshold for startupProbe
+## @param startupProbe.successThreshold Success threshold for startupProbe
+##
+startupProbe:
+  enabled: false
+  initialDelaySeconds: 0
+  periodSeconds: 10
+  timeoutSeconds: 1
+  failureThreshold: 5
+  successThreshold: 1
+## @param livenessProbe.enabled Enable livenessProbe on OAuth2 Proxy nodes (GET /ping)
+## @param livenessProbe.initialDelaySeconds Initial delay seconds for livenessProbe
+## @param livenessProbe.periodSeconds Period seconds for livenessProbe
+## @param livenessProbe.timeoutSeconds Timeout seconds for livenessProbe
+## @param livenessProbe.failureThreshold Failure threshold for livenessProbe
+## @param livenessProbe.successThreshold Success threshold for livenessProbe
+##
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 0
+  periodSeconds: 10
+  timeoutSeconds: 1
+  failureThreshold: 5
+  successThreshold: 1
+## @param readinessProbe.enabled Enable readinessProbe on OAuth2 Proxy nodes (GET /ready, which also checks the Redis session store)
+## @param readinessProbe.initialDelaySeconds Initial delay seconds for readinessProbe
+## @param readinessProbe.periodSeconds Period seconds for readinessProbe
+## @param readinessProbe.timeoutSeconds Timeout seconds for readinessProbe
+## @param readinessProbe.failureThreshold Failure threshold for readinessProbe
+## @param readinessProbe.successThreshold Success threshold for readinessProbe
+##
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 0
+  periodSeconds: 10
+  timeoutSeconds: 1
+  failureThreshold: 5
+  successThreshold: 1
+## @param customStartupProbe Custom startupProbe that overrides the default one
+##
+customStartupProbe: {}
+## @param customLivenessProbe Custom livenessProbe that overrides the default one
+##
+customLivenessProbe: {}
+## @param customReadinessProbe Custom readinessProbe that overrides the default one
+##
+customReadinessProbe: {}
+## OAuth2 Proxy resource requests and limits
+## ref: https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/
+## @param resourcesPreset Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if resources is set (resources is recommended for production).
+## More information: https://github.com/bitnami/charts/blob/main/bitnami/common/templates/_resources.tpl#L15
+##
+resourcesPreset: "nano"
+## @param resources Set container requests and limits for different resources like CPU or memory (essential for production workloads)
+##
+resources: {}
+## Limits the number of pods of the replicated application that are down simultaneously from voluntary disruptions
+## ref: https://kubernetes.io/docs/concepts/workloads/pods/disruptions
+## @param pdb.create Enable a Pod Disruption Budget creation
+## @param pdb.minAvailable Minimum number/percentage of pods that should remain scheduled
+## @param pdb.maxUnavailable Maximum number/percentage of pods that may be made unavailable. Defaults to `1` if both `pdb.minAvailable` and `pdb.maxUnavailable` are empty.
+##
+pdb:
+  create: true
+  minAvailable: ""
+  maxUnavailable: ""
+## Configure Pods Security Context
+## ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-pod
+## @param podSecurityContext.enabled Enabled OAuth2 Proxy pods' Security Context
+## @param podSecurityContext.fsGroupChangePolicy Set filesystem group change policy
+## @param podSecurityContext.sysctls Set kernel settings using the sysctl interface
+## @param podSecurityContext.supplementalGroups Set filesystem extra groups
+## @param podSecurityContext.fsGroup Set OAuth2 Proxy pod's Security Context fsGroup
+##
+podSecurityContext:
+  enabled: true
+  fsGroupChangePolicy: Always
+  sysctls: []
+  supplementalGroups: []
+  fsGroup: 65532
+## Configure Container Security Context (the upstream image runs as uid 65532 "nonroot")
+## ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-container
+## @param containerSecurityContext.enabled Enabled containers' Security Context
+## @param containerSecurityContext.seLinuxOptions [object,nullable] Set SELinux options in container
+## @param containerSecurityContext.runAsUser Set containers' Security Context runAsUser
+## @param containerSecurityContext.runAsGroup Set containers' Security Context runAsGroup
+## @param containerSecurityContext.runAsNonRoot Set container's Security Context runAsNonRoot
+## @param containerSecurityContext.privileged Set container's Security Context privileged
+## @param containerSecurityContext.readOnlyRootFilesystem Set container's Security Context readOnlyRootFilesystem
+## @param containerSecurityContext.allowPrivilegeEscalation Set container's Security Context allowPrivilegeEscalation
+## @param containerSecurityContext.capabilities.drop List of capabilities to be dropped
+## @param containerSecurityContext.seccompProfile.type Set container's Security Context seccomp profile
+##
+containerSecurityContext:
+  enabled: true
+  seLinuxOptions: {}
+  runAsUser: 65532
+  runAsGroup: 65532
+  runAsNonRoot: true
+  privileged: false
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: "RuntimeDefault"
+## @param automountServiceAccountToken Mount Service Account token in pod
+##
+automountServiceAccountToken: false
+## @param hostAliases Add deployment host aliases
+## https://kubernetes.io/docs/concepts/services-networking/add-entries-to-pod-etc-hosts-with-host-aliases/
+##
+hostAliases: []
+## @param podLabels Additional pod labels
+## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+##
+podLabels: {}
+## @param podAnnotations Additional pod annotations
+## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
+##
+podAnnotations: {}
+## @param podAffinityPreset Pod affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#inter-pod-affinity-and-anti-affinity
+##
+podAffinityPreset: ""
+## @param podAntiAffinityPreset Pod anti-affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+##
+podAntiAffinityPreset: soft
+## Node affinity preset
+## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#node-affinity
+##
+nodeAffinityPreset:
+  ## @param nodeAffinityPreset.type Node affinity preset type. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+  ##
+  type: ""
+  ## @param nodeAffinityPreset.key Node label key to match. Ignored if `affinity` is set.
+  ##
+  key: ""
+  ## @param nodeAffinityPreset.values Node label values to match. Ignored if `affinity` is set.
+  ##
+  values: []
+## @param affinity Affinity for pod assignment
+## ref: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#affinity-and-anti-affinity
+##
+affinity: {}
+## @param nodeSelector Node labels for pod assignment
+## ref: https://kubernetes.io/docs/user-guide/node-selection/
+##
+nodeSelector: {}
+## @param tolerations Tolerations for pod assignment
+## ref: https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/
+##
+tolerations: []
+## @param priorityClassName Priority class name
+## ref: https://kubernetes.io/docs/concepts/configuration/pod-priority-preemption/#priorityclass
+##
+priorityClassName: ""
+## @param schedulerName Name of the k8s scheduler (other than default)
+## ref: https://kubernetes.io/docs/tasks/administer-cluster/configure-multiple-schedulers/
+##
+schedulerName: ""
+## @param topologySpreadConstraints Topology Spread Constraints for pod assignment
+## https://kubernetes.io/docs/concepts/workloads/pods/pod-topology-spread-constraints/
+##
+topologySpreadConstraints: []
+## @param updateStrategy.type OAuth2 Proxy deployment strategy type
+## @param updateStrategy.rollingUpdate [object,nullable] OAuth2 Proxy deployment rolling update configuration parameters
+## ref: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy
+##
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate: {}
+## @param extraVolumes Optionally specify extra list of additional volumes for the OAuth2 Proxy pod(s)
+##
+extraVolumes: []
+## @param extraVolumeMounts Optionally specify extra list of additional volumeMounts for the OAuth2 Proxy container(s)
+##
+extraVolumeMounts: []
+## @param initContainers Add additional init containers to the OAuth2 Proxy pod(s)
+##
+initContainers: []
+## @param sidecars Add additional sidecar containers to the OAuth2 Proxy pod(s)
+##
+sidecars: []
+## @param lifecycleHooks for the OAuth2 Proxy container(s) to automate configuration before or after startup
+##
+lifecycleHooks: {}
+## @param extraEnvVars Array with extra environment variables to add to the OAuth2 Proxy container
+## e.g:
+## extraEnvVars:
+##   - name: OAUTH2_PROXY_SKIP_PROVIDER_BUTTON
+##     value: "true"
+##
+extraEnvVars: []
+## @param extraEnvVarsCM Name of existing ConfigMap containing extra env vars
+##
+extraEnvVarsCM: ""
+## @param extraEnvVarsSecret Name of existing Secret containing extra env vars
+##
+extraEnvVarsSecret: ""
+## @param dnsPolicy DNS Policy for pod
+##
+dnsPolicy: ""
+## @param dnsConfig DNS Configuration pod
+##
+dnsConfig: {}
+## @section Traffic Exposure Parameters
+##
+
+## OAuth2 Proxy Service parameters
+##
+service:
+  ## @param service.type OAuth2 Proxy service type
+  ##
+  type: ClusterIP
+  ## @param service.port OAuth2 Proxy service HTTP port
+  ##
+  port: 80
+  ## @param service.nodePorts.http Node port for HTTP
+  ##
+  nodePorts:
+    http: ""
+  ## @param service.clusterIP OAuth2 Proxy service Cluster IP
+  ##
+  clusterIP: ""
+  ## @param service.loadBalancerIP OAuth2 Proxy service Load Balancer IP
+  ##
+  loadBalancerIP: ""
+  ## @param service.loadBalancerSourceRanges OAuth2 Proxy service Load Balancer sources
+  ##
+  loadBalancerSourceRanges: []
+  ## @param service.externalTrafficPolicy OAuth2 Proxy service external traffic policy
+  ##
+  externalTrafficPolicy: Cluster
+  ## @param service.extraPorts Extra ports to expose (normally used with the `sidecar` value)
+  ##
+  extraPorts: []
+  ## @param service.annotations Additional custom annotations for OAuth2 Proxy service
+  ##
+  annotations: {}
+  ## @param service.sessionAffinity Session Affinity for Kubernetes service, can be "None" or "ClientIP"
+  ##
+  sessionAffinity: None
+  ## @param service.sessionAffinityConfig Additional settings for the sessionAffinity
+  ##
+  sessionAffinityConfig: {}
+## Network Policies
+## Ref: https://kubernetes.io/docs/concepts/services-networking/network-policies/
+##
+networkPolicy:
+  ## @param networkPolicy.enabled Specifies whether a NetworkPolicy should be created
+  ##
+  enabled: true
+  ## @param networkPolicy.allowExternal Don't require server label for connections
+  ##
+  allowExternal: true
+  ## @param networkPolicy.allowExternalEgress Allow the pod to access any range of port and all destinations.
+  ##
+  allowExternalEgress: true
+  ## @param networkPolicy.extraIngress [array] Add extra ingress rules to the NetworkPolicy
+  ##
+  extraIngress: []
+  ## @param networkPolicy.extraEgress [array] Add extra egress rules to the NetworkPolicy (ignored if allowExternalEgress=true)
+  ##
+  extraEgress: []
+  ## @param networkPolicy.ingressNSMatchLabels [object] Labels to match to allow traffic from other namespaces
+  ## @param networkPolicy.ingressNSPodMatchLabels [object] Pod labels to match to allow traffic from other namespaces
+  ##
+  ingressNSMatchLabels: {}
+  ingressNSPodMatchLabels: {}
+## Configure the ingress resource that allows you to access the OAuth2 Proxy installation
+## ref: https://kubernetes.io/docs/concepts/services-networking/ingress/
+##
+ingress:
+  ## @param ingress.enabled Enable ingress record generation for OAuth2 Proxy
+  ##
+  enabled: false
+  ## @param ingress.pathType Ingress path type
+  ##
+  pathType: ImplementationSpecific
+  ## @param ingress.apiVersion Force Ingress API version (automatically detected if not set)
+  ##
+  apiVersion: ""
+  ## @param ingress.ingressClassName IngressClass that will be be used to implement the Ingress (Kubernetes 1.18+)
+  ##
+  ingressClassName: ""
+  ## @param ingress.hostname Default host for the ingress record
+  ##
+  hostname: oauth2-proxy.local
+  ## @param ingress.path Default path for the ingress record
+  ##
+  path: /oauth2
+  ## @param ingress.annotations Additional annotations for the Ingress resource. To enable certificate autogeneration, place here your cert-manager annotations.
+  ##
+  annotations: {}
+  ## @param ingress.labels Additional labels for the Ingress resource.
+  ##
+  labels: {}
+  ## @param ingress.tls Enable TLS configuration for the host defined at `ingress.hostname` parameter (the certificate Secret `<hostname>-tls` comes from cert-manager or `ingress.existingSecretName`; the chart never creates one)
+  ##
+  tls: false
+  ## @param ingress.existingSecretName Existing TLS Secret for `ingress.hostname` (empty: `<hostname>-tls`)
+  ##
+  existingSecretName: ""
+  ## @param ingress.extraHosts An array with additional hostname(s) to be covered with the ingress record
+  ##
+  extraHosts: []
+  ## @param ingress.extraPaths An array with additional arbitrary paths that may need to be added to the ingress under the main host
+  ##
+  extraPaths: []
+  ## @param ingress.extraTls TLS configuration for additional hostname(s) to be covered with this ingress record
+  ##
+  extraTls: []
+  ## @param ingress.extraRules Additional rules to be covered with this ingress record
+  ##
+  extraRules: []
+## @section Metrics parameters
+##
+
+## OAuth2 Proxy serves Prometheus metrics on its own address (`--metrics-address`, /metrics)
+##
+metrics:
+  ## @param metrics.enabled Serve Prometheus metrics on `metrics.containerPort` and create the metrics Service
+  ##
+  enabled: false
+  ## @param metrics.containerPort Metrics port number (`--metrics-address`)
+  ##
+  containerPort: 44180
+  ## @param metrics.service.port Metrics service port
+  ## @param metrics.service.annotations Annotations for the metrics service
+  ##
+  service:
+    port: 44180
+    annotations: {}
+  ## Prometheus Operator ServiceMonitor configuration
+  ##
+  serviceMonitor:
+    ## @param metrics.serviceMonitor.enabled Create ServiceMonitor Resource for scraping metrics using PrometheusOperator
+    ##
+    enabled: false
+    ## @param metrics.serviceMonitor.namespace Namespace which Prometheus is running in
+    ##
+    namespace: ""
+    ## @param metrics.serviceMonitor.interval Interval at which metrics should be scraped
+    ##
+    interval: 30s
+    ## @param metrics.serviceMonitor.scrapeTimeout Specify the timeout after which the scrape is ended
+    ##
+    scrapeTimeout: ""
+    ## @param metrics.serviceMonitor.labels Additional labels that can be used so ServiceMonitor will be discovered by Prometheus
+    ##
+    labels: {}
+    ## @param metrics.serviceMonitor.annotations Additional annotations for the ServiceMonitor
+    ##
+    annotations: {}
+    ## @param metrics.serviceMonitor.selector Prometheus instance selector labels
+    ##
+    selector: {}
+    ## @param metrics.serviceMonitor.relabelings RelabelConfigs to apply to samples before scraping
+    ##
+    relabelings: []
+    ## @param metrics.serviceMonitor.metricRelabelings MetricRelabelConfigs to apply to samples before ingestion
+    ##
+    metricRelabelings: []
+    ## @param metrics.serviceMonitor.honorLabels honorLabels chooses the metric's labels on collisions with target labels
+    ##
+    honorLabels: false
+    ## @param metrics.serviceMonitor.jobLabel The name of the label on the target service to use as the job name in prometheus.
+    ##
+    jobLabel: ""
+## @section Other Parameters
+##
+
+## ServiceAccount configuration
+##
+serviceAccount:
+  ## @param serviceAccount.create Specifies whether a ServiceAccount should be created
+  ##
+  create: true
+  ## @param serviceAccount.name The name of the ServiceAccount to use.
+  ## If not set and create is true, a name is generated using the common.names.fullname template
+  ##
+  name: ""
+  ## @param serviceAccount.automountServiceAccountToken Automount service account token for the server service account
+  ##
+  automountServiceAccountToken: false
+  ## @param serviceAccount.annotations Annotations for service account. Evaluated as a template. Only used if `create` is `true`.
+  ##
+  annotations: {}

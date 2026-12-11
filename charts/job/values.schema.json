@@ -1,0 +1,743 @@
+{
+  "title": "Chart Values",
+  "type": "object",
+  "properties": {
+    "global": {
+      "type": "object",
+      "properties": {
+        "imageRegistry": {
+          "type": "string",
+          "description": "Global Docker image registry",
+          "default": ""
+        },
+        "imagePullSecrets": {
+          "type": "array",
+          "description": "Global Docker registry secret names as an array",
+          "default": [],
+          "items": {}
+        },
+        "defaultStorageClass": {
+          "type": "string",
+          "description": "Global default StorageClass for Persistent Volume(s)",
+          "default": ""
+        },
+        "compatibility": {
+          "type": "object",
+          "properties": {
+            "openshift": {
+              "type": "object",
+              "properties": {
+                "adaptSecurityContext": {
+                  "type": "string",
+                  "description": "Adapt the securityContext sections to Openshift restricted-v2 SCC (auto, force, disabled)",
+                  "default": "auto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "kubeVersion": {
+      "type": "string",
+      "description": "Override Kubernetes version",
+      "default": ""
+    },
+    "nameOverride": {
+      "type": "string",
+      "description": "String to partially override the app.kubernetes.io/name label (defaults to the chart name)",
+      "default": ""
+    },
+    "fullnameOverride": {
+      "type": "string",
+      "description": "String to fully override the resource names (defaults to the release name)",
+      "default": ""
+    },
+    "namespaceOverride": {
+      "type": "string",
+      "description": "String to fully override common.names.namespace",
+      "default": ""
+    },
+    "component": {
+      "type": "string",
+      "description": "Value of the app.kubernetes.io/component label (e.g. seed, backup, nightly)",
+      "default": "job"
+    },
+    "partOf": {
+      "type": "string",
+      "description": "Value of the app.kubernetes.io/part-of label: the app this job belongs to (e.g. nivo). Omitted when empty",
+      "default": ""
+    },
+    "commonLabels": {
+      "type": "object",
+      "description": "Labels to add to all deployed objects",
+      "default": {}
+    },
+    "commonAnnotations": {
+      "type": "object",
+      "description": "Annotations to add to all deployed objects",
+      "default": {}
+    },
+    "extraDeploy": {
+      "type": "array",
+      "description": "Array of extra objects to deploy with the release (evaluated as a template)",
+      "default": [],
+      "items": {}
+    },
+    "mode": {
+      "type": "string",
+      "description": "What to render: `job` (one run per install/upgrade, or a helm hook) or `cronjob` (scheduled)",
+      "default": "job"
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "registry": {
+          "type": "string",
+          "description": "Image registry (e.g. registry.starci.org)",
+          "default": ""
+        },
+        "repository": {
+          "type": "string",
+          "description": "Image repository (e.g. nivo/api). Required",
+          "default": ""
+        },
+        "tag": {
+          "type": "string",
+          "description": "Image tag. Required unless image.digest is set",
+          "default": ""
+        },
+        "digest": {
+          "type": "string",
+          "description": "Image digest in the way sha256:aa.... Overrides the tag",
+          "default": ""
+        },
+        "pullPolicy": {
+          "type": "string",
+          "description": "Image pull policy",
+          "default": "IfNotPresent"
+        },
+        "pullSecrets": {
+          "type": "array",
+          "description": "Image pull secret names (e.g. registry-starci-org)",
+          "default": [],
+          "items": {}
+        }
+      }
+    },
+    "command": {
+      "type": "array",
+      "description": "Container command",
+      "default": [],
+      "items": {}
+    },
+    "args": {
+      "type": "array",
+      "description": "Container args",
+      "default": [],
+      "items": {}
+    },
+    "restartPolicy": {
+      "type": "string",
+      "description": "Pod restart policy: OnFailure or Never",
+      "default": "OnFailure"
+    },
+    "backoffLimit": {
+      "type": "number",
+      "description": "Retries before the Job is marked failed",
+      "default": 2
+    },
+    "activeDeadlineSeconds": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "Max seconds a Job may run (empty for no limit)",
+      "default": ""
+    },
+    "ttlSecondsAfterFinished": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "Seconds before a finished Job is garbage collected (empty to keep it)",
+      "default": 86400
+    },
+    "parallelism": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "Pods running in parallel (empty for the Kubernetes default)",
+      "default": ""
+    },
+    "completions": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "Successful pods needed (empty for the Kubernetes default)",
+      "default": ""
+    },
+    "appendRevision": {
+      "type": "boolean",
+      "description": "mode=job without a hook: suffix the Job name with the release revision, so an upgrade creates a new Job instead of failing on the immutable pod template",
+      "default": true
+    },
+    "cronjob": {
+      "type": "object",
+      "properties": {
+        "schedule": {
+          "type": "string",
+          "description": "Cron schedule. Required in cronjob mode (e.g. \"0 2 * * *\")",
+          "default": ""
+        },
+        "timeZone": {
+          "type": "string",
+          "description": "IANA time zone of the schedule (e.g. Asia/Ho_Chi_Minh)",
+          "default": ""
+        },
+        "concurrencyPolicy": {
+          "type": "string",
+          "description": "Allow, Forbid or Replace",
+          "default": "Forbid"
+        },
+        "suspend": {
+          "type": "boolean",
+          "description": "Suspend future runs",
+          "default": false
+        },
+        "successfulJobsHistoryLimit": {
+          "type": "number",
+          "description": "Finished Jobs to keep",
+          "default": 3
+        },
+        "failedJobsHistoryLimit": {
+          "type": "number",
+          "description": "Failed Jobs to keep",
+          "default": 1
+        },
+        "startingDeadlineSeconds": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Seconds a missed run may still start (empty for no deadline)",
+          "default": ""
+        }
+      }
+    },
+    "hook": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Render the Job as a helm hook",
+          "default": false
+        },
+        "events": {
+          "type": "string",
+          "description": "Comma-separated hook events (e.g. post-install, pre-upgrade)",
+          "default": "post-install"
+        },
+        "weight": {
+          "type": "number",
+          "description": "Hook weight of the Job",
+          "default": 0
+        },
+        "deletePolicy": {
+          "type": "string",
+          "description": "Hook delete policy",
+          "default": "before-hook-creation,hook-succeeded"
+        }
+      }
+    },
+    "extraEnvVars": {
+      "type": "array",
+      "description": "Array of extra environment variables (full EnvVar objects, evaluated as a template)",
+      "default": [],
+      "items": {}
+    },
+    "podInfoEnvVars": {
+      "type": "boolean",
+      "description": "Inject POD_NAME, POD_NAMESPACE, POD_UID and NODE_NAME from the downward API",
+      "default": true
+    },
+    "envVarsCM": {
+      "type": "object",
+      "description": "Map of plain environment variables rendered into a ConfigMap and loaded with envFrom",
+      "default": {}
+    },
+    "envVarsSecret": {
+      "type": "object",
+      "description": "Map of secret environment variables rendered into a Secret. Prefer existing secrets or externalSecret",
+      "default": {}
+    },
+    "extraEnvVarsCM": {
+      "type": "string",
+      "description": "Name of an existing ConfigMap with extra environment variables",
+      "default": ""
+    },
+    "extraEnvVarsSecret": {
+      "type": "string",
+      "description": "Name of an existing Secret with extra environment variables",
+      "default": ""
+    },
+    "envFromConfigMaps": {
+      "type": "array",
+      "description": "List of existing ConfigMap names loaded with envFrom",
+      "default": [],
+      "items": {}
+    },
+    "envFromSecrets": {
+      "type": "array",
+      "description": "List of existing Secret names loaded with envFrom",
+      "default": [],
+      "items": {}
+    },
+    "extraEnvFrom": {
+      "type": "array",
+      "description": "Extra raw envFrom entries (evaluated as a template)",
+      "default": [],
+      "items": {}
+    },
+    "resourcesPreset": {
+      "type": "string",
+      "description": "Set container resources according to one common preset (none, nano, micro, small, medium, large, xlarge, 2xlarge). Ignored if resources is set",
+      "default": "nano"
+    },
+    "resources": {
+      "type": "object",
+      "description": "Set container requests and limits (essential for production workloads)",
+      "default": {}
+    },
+    "podSecurityContext": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable pods' Security Context",
+          "default": true
+        },
+        "fsGroupChangePolicy": {
+          "type": "string",
+          "description": "Set filesystem group change policy",
+          "default": "OnRootMismatch"
+        },
+        "sysctls": {
+          "type": "array",
+          "description": "Set kernel settings using the sysctl interface",
+          "default": [],
+          "items": {}
+        },
+        "supplementalGroups": {
+          "type": "array",
+          "description": "Set filesystem extra groups",
+          "default": [],
+          "items": {}
+        },
+        "fsGroup": {
+          "type": "number",
+          "description": "Set pod's Security Context fsGroup",
+          "default": 1001
+        },
+        "seccompProfile": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "Set pod's seccomp profile",
+              "default": "RuntimeDefault"
+            }
+          }
+        }
+      }
+    },
+    "containerSecurityContext": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable containers' Security Context",
+          "default": true
+        },
+        "runAsUser": {
+          "type": "number",
+          "description": "Set containers' Security Context runAsUser",
+          "default": 1001
+        },
+        "runAsGroup": {
+          "type": "number",
+          "description": "Set containers' Security Context runAsGroup",
+          "default": 1001
+        },
+        "runAsNonRoot": {
+          "type": "boolean",
+          "description": "Set container's Security Context runAsNonRoot",
+          "default": true
+        },
+        "privileged": {
+          "type": "boolean",
+          "description": "Set container's Security Context privileged",
+          "default": false
+        },
+        "readOnlyRootFilesystem": {
+          "type": "boolean",
+          "description": "Set container's Security Context readOnlyRootFilesystem (an emptyDir is mounted at /tmp)",
+          "default": true
+        },
+        "allowPrivilegeEscalation": {
+          "type": "boolean",
+          "description": "Set container's Security Context allowPrivilegeEscalation",
+          "default": false
+        },
+        "capabilities": {
+          "type": "object",
+          "properties": {
+            "drop": {
+              "type": "array",
+              "description": "List of capabilities to be dropped",
+              "default": [
+                "ALL"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "seccompProfile": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "Set container's Security Context seccomp profile",
+              "default": "RuntimeDefault"
+            }
+          }
+        }
+      }
+    },
+    "tmpDir": {
+      "type": "object",
+      "properties": {
+        "sizeLimit": {
+          "type": "string",
+          "description": "Size limit of the emptyDir mounted at /tmp (empty for no limit)",
+          "default": ""
+        }
+      }
+    },
+    "automountServiceAccountToken": {
+      "type": "boolean",
+      "description": "Mount the ServiceAccount token in the pod (needed when the job calls the Kubernetes API)",
+      "default": false
+    },
+    "hostAliases": {
+      "type": "array",
+      "description": "Pod host aliases",
+      "default": [],
+      "items": {}
+    },
+    "jobAnnotations": {
+      "type": "object",
+      "description": "Annotations for the Job or CronJob",
+      "default": {}
+    },
+    "podLabels": {
+      "type": "object",
+      "description": "Extra labels for pods",
+      "default": {}
+    },
+    "podAnnotations": {
+      "type": "object",
+      "description": "Annotations for pods",
+      "default": {}
+    },
+    "podAffinityPreset": {
+      "type": "string",
+      "description": "Pod affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`",
+      "default": ""
+    },
+    "podAntiAffinityPreset": {
+      "type": "string",
+      "description": "Pod anti-affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`",
+      "default": ""
+    },
+    "nodeAffinityPreset": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Node affinity preset type. Ignored if `affinity` is set. Allowed values: `soft` or `hard`",
+          "default": ""
+        },
+        "key": {
+          "type": "string",
+          "description": "Node label key to match. Ignored if `affinity` is set",
+          "default": ""
+        },
+        "values": {
+          "type": "array",
+          "description": "Node label values to match. Ignored if `affinity` is set",
+          "default": [],
+          "items": {}
+        }
+      }
+    },
+    "affinity": {
+      "type": "object",
+      "description": "Affinity for pod assignment (overrides the presets)",
+      "default": {}
+    },
+    "nodeSelector": {
+      "type": "object",
+      "description": "Node labels for pod assignment",
+      "default": {}
+    },
+    "tolerations": {
+      "type": "array",
+      "description": "Tolerations for pod assignment",
+      "default": [],
+      "items": {}
+    },
+    "topologySpreadConstraints": {
+      "type": "array",
+      "description": "Topology Spread Constraints for pod assignment",
+      "default": [],
+      "items": {}
+    },
+    "priorityClassName": {
+      "type": "string",
+      "description": "Pod priority class name",
+      "default": ""
+    },
+    "terminationGracePeriodSeconds": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "Seconds the pod needs to terminate gracefully",
+      "default": ""
+    },
+    "initContainers": {
+      "type": "array",
+      "description": "Extra init containers (evaluated as a template)",
+      "default": [],
+      "items": {}
+    },
+    "sidecars": {
+      "type": "array",
+      "description": "Extra sidecar containers (evaluated as a template). Prefer native sidecars (initContainers with restartPolicy Always) so the Job can complete",
+      "default": [],
+      "items": {}
+    },
+    "extraVolumes": {
+      "type": "array",
+      "description": "Extra volumes for the pod",
+      "default": [],
+      "items": {}
+    },
+    "extraVolumeMounts": {
+      "type": "array",
+      "description": "Extra volume mounts for the main container",
+      "default": [],
+      "items": {}
+    },
+    "persistence": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Mount a persistent volume",
+          "default": false
+        },
+        "existingClaim": {
+          "type": "string",
+          "description": "Use an existing PVC instead of creating one",
+          "default": ""
+        },
+        "storageClass": {
+          "type": "string",
+          "description": "PVC storage class (`-` disables dynamic provisioning)",
+          "default": ""
+        },
+        "accessModes": {
+          "type": "array",
+          "description": "PVC access modes",
+          "default": [
+            "ReadWriteOnce"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "size": {
+          "type": "string",
+          "description": "PVC size",
+          "default": "8Gi"
+        },
+        "mountPath": {
+          "type": "string",
+          "description": "Mount path in the container",
+          "default": "/backup"
+        },
+        "subPath": {
+          "type": "string",
+          "description": "Sub path of the volume to mount",
+          "default": ""
+        },
+        "annotations": {
+          "type": "object",
+          "description": "PVC annotations",
+          "default": {}
+        },
+        "selector": {
+          "type": "object",
+          "description": "Selector to match an existing Persistent Volume",
+          "default": {}
+        },
+        "dataSource": {
+          "type": "object",
+          "description": "Custom PVC data source",
+          "default": {}
+        },
+        "resourcePolicy": {
+          "type": "string",
+          "description": "`keep` leaves the PVC (and your backups) in place on helm uninstall; empty deletes it",
+          "default": "keep"
+        }
+      }
+    },
+    "externalSecret": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Create an ExternalSecret and load its target secret into the container env",
+          "default": false
+        },
+        "refreshInterval": {
+          "type": "string",
+          "description": "How often ESO re-reads the provider",
+          "default": "1h"
+        },
+        "secretStoreRef": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "SecretStore or ClusterSecretStore name. Required",
+              "default": ""
+            },
+            "kind": {
+              "type": "string",
+              "description": "`SecretStore` or `ClusterSecretStore`",
+              "default": "ClusterSecretStore"
+            }
+          }
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Target Secret name (defaults to `<fullname>-external`)",
+              "default": ""
+            },
+            "creationPolicy": {
+              "type": "string",
+              "description": "Target creation policy",
+              "default": "Owner"
+            },
+            "template": {
+              "type": "object",
+              "description": "Target template",
+              "default": {}
+            }
+          }
+        },
+        "data": {
+          "type": "array",
+          "description": "Explicit key mapping",
+          "default": [],
+          "items": {}
+        },
+        "dataFrom": {
+          "type": "array",
+          "description": "Bulk extraction",
+          "default": [],
+          "items": {}
+        }
+      }
+    },
+    "serviceAccount": {
+      "type": "object",
+      "properties": {
+        "create": {
+          "type": "boolean",
+          "description": "Create a ServiceAccount for this job",
+          "default": true
+        },
+        "name": {
+          "type": "string",
+          "description": "ServiceAccount name (defaults to the fullname when created, `default` otherwise)",
+          "default": ""
+        },
+        "annotations": {
+          "type": "object",
+          "description": "Annotations for the ServiceAccount",
+          "default": {}
+        },
+        "automountServiceAccountToken": {
+          "type": "boolean",
+          "description": "Automount the token on the ServiceAccount",
+          "default": false
+        }
+      }
+    },
+    "rbac": {
+      "type": "object",
+      "properties": {
+        "create": {
+          "type": "boolean",
+          "description": "Create a Role and RoleBinding for the ServiceAccount",
+          "default": false
+        },
+        "rules": {
+          "type": "array",
+          "description": "Role rules",
+          "default": [],
+          "items": {}
+        }
+      }
+    },
+    "networkPolicy": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Create a NetworkPolicy",
+          "default": true
+        },
+        "allowExternalEgress": {
+          "type": "boolean",
+          "description": "Allow the pod to reach any destination. When false only DNS and `extraEgress` are allowed",
+          "default": true
+        },
+        "extraEgress": {
+          "type": "array",
+          "description": "Extra egress rules (evaluated as a template)",
+          "default": [],
+          "items": {}
+        },
+        "extraIngress": {
+          "type": "array",
+          "description": "Extra ingress rules (evaluated as a template); none by default",
+          "default": [],
+          "items": {}
+        }
+      }
+    }
+  }
+}

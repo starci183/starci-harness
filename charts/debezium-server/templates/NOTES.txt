@@ -1,0 +1,36 @@
+{{- $releaseNamespace := include "common.names.namespace" . }}
+CHART NAME: {{ .Chart.Name }}
+CHART VERSION: {{ .Chart.Version }}
+APP VERSION: {{ .Chart.AppVersion }}
+
+** Please be patient while the chart is being deployed **
+
+{{- if .Values.diagnosticMode.enabled }}
+The chart has been deployed in diagnostic mode. All probes have been disabled and the command has been overwritten with:
+
+  command: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.command "context" $) | nindent 4 }}
+  args: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.args "context" $) | nindent 4 }}
+
+{{- else }}
+
+Debezium Server reads the logical replication slot "{{ .Values.source.postgresql.slotName }}" (publication "{{ .Values.source.postgresql.publicationName }}", plugin {{ .Values.source.postgresql.plugin }})
+of {{ tpl .Values.source.postgresql.host . }}:{{ .Values.source.postgresql.port }}/{{ tpl .Values.source.postgresql.database . }} and writes change events to Redis at {{ tpl .Values.sink.redis.address . }}.
+
+Streams: {{ if .Values.sink.redis.streamName }}every table goes to "{{ tpl .Values.sink.redis.streamName . }}"{{ else }}one per table, "{{ .Values.source.postgresql.topicPrefix }}.<schema>.<table>"{{ end }}
+Offsets: {{ if eq .Values.offsetStorage.type "redis" }}Redis hash "{{ .Values.offsetStorage.redis.key }}" (Deployment){{ else }}/debezium/data/offsets.dat{{ if .Values.offsetStorage.persistence.enabled }} on a PVC{{ else }} on an emptyDir (lost on restart){{ end }} (StatefulSet){{ end }}
+
+The server needs wal_level=logical (starci postgresql chart: primary.walLevel=logical). The slot survives uninstall:
+drop it when the cdc wake option is turned off, or PostgreSQL keeps WAL for it forever:
+
+    SELECT pg_drop_replication_slot('{{ .Values.source.postgresql.slotName }}');
+
+Health:
+
+    kubectl port-forward --namespace {{ $releaseNamespace }} svc/{{ include "common.names.fullname" . }} {{ .Values.service.ports.http }}:{{ .Values.service.ports.http }}
+    curl http://127.0.0.1:{{ .Values.service.ports.http }}/q/health
+
+Credentials are NOT managed by this chart: the PostgreSQL password is the key "{{ .Values.source.postgresql.existingSecretPasswordKey }}" of the Secret "{{ include "debezium-server.source.secretName" . }}"{{ if include "debezium-server.sink.secretName" . }}, the Redis password the key "{{ .Values.sink.redis.existingSecretPasswordKey }}" of the Secret "{{ include "debezium-server.sink.secretName" . }}"{{ end }}.
+{{- end }}
+{{- include "common.warnings.resources" (dict "sections" (list "") "context" $) }}
+{{- include "common.warnings.modifiedImages" (dict "images" (list .Values.image) "context" $) }}
+{{- include "common.errors.insecureImages" (dict "images" (list .Values.image) "context" $) }}

@@ -1,0 +1,16 @@
+{{- /*
+Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+Rewritten from Rancher's chart 2.16.0 templates/priorityClass.yaml (Apache-2.0).
+*/}}
+
+{{- if .Values.priorityClass.create }}
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: {{ .Values.priorityClass.name }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    app.kubernetes.io/component: rancher
+value: {{ int64 .Values.priorityClass.value }}
+globalDefault: false
+description: "Priority class used by pods critical to rancher's functionality."
+{{- end }}

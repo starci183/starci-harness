@@ -1,0 +1,62 @@
+suite: postgresql configmaps
+release:
+  name: my
+set:
+  auth.existingSecret: pg-auth
+tests:
+  - it: renders no configuration or initdb ConfigMap by default
+    templates:
+      - configmap.yaml
+      - extended-configmap.yaml
+      - initialization-configmap.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: renders the extensions initdb script
+    template: initialization-configmap.yaml
+    set:
+      primary.extensions: [vector, pgmq, uuid-ossp]
+      primary.initdb.scripts:
+        10-app.sql: "CREATE TABLE t (id int);"
+    asserts:
+      - isKind:
+          of: ConfigMap
+      - equal:
+          path: metadata.name
+          value: my-postgresql-init-scripts
+      - equal:
+          path: data["00-starci-extensions.sql"]
+          value: |
+            CREATE EXTENSION IF NOT EXISTS "vector";
+            CREATE EXTENSION IF NOT EXISTS "pgmq";
+            CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+      - equal:
+          path: data["10-app.sql"]
+          value: "CREATE TABLE t (id int);"
+  - it: skips inline scripts when scriptsConfigMap is set
+    template: initialization-configmap.yaml
+    set:
+      primary.initdb.scripts:
+        10-app.sql: "SELECT 1;"
+      primary.initdb.scriptsConfigMap: other
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: includes the initdb configuration and the extended directory
+    template: configmap.yaml
+    set:
+      primary.extendedConfiguration: "max_connections = 50"
+    asserts:
+      - equal:
+          path: data["postgresql.conf"]
+          value: |
+            include_if_exists = '/var/lib/postgresql/data/pgdata/postgresql.conf'
+            include_dir = '/opt/starci/postgresql/conf.d'
+  - it: renders the extended configuration
+    template: extended-configmap.yaml
+    set:
+      primary.extendedConfiguration: "max_connections = 50"
+    asserts:
+      - equal:
+          path: data["override.conf"]
+          value: "max_connections = 50"

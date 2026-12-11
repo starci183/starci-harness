@@ -1,0 +1,777 @@
+# Copyright StarCi. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+## @section Global parameters
+## Global Docker image parameters
+## Please, note that this will override the image parameters configured to use the global value
+##
+
+## @param global.imageRegistry Global Docker image registry
+## @param global.imagePullSecrets Global Docker registry secret names as an array
+## @param global.defaultStorageClass Global default StorageClass for Persistent Volume(s)
+##
+global:
+  imageRegistry: ""
+  ## e.g.
+  ## imagePullSecrets:
+  ##   - registry-starci-org
+  ##
+  imagePullSecrets: []
+  defaultStorageClass: ""
+  ## Compatibility adaptations for Kubernetes platforms
+  ##
+  compatibility:
+    ## Compatibility adaptations for Openshift
+    ##
+    openshift:
+      ## @param global.compatibility.openshift.adaptSecurityContext Adapt the securityContext sections of the deployment to make them compatible with Openshift restricted-v2 SCC: remove runAsUser, runAsGroup and fsGroup and let the platform use their allowed default IDs. Possible values: auto (apply if the detected running cluster is Openshift), force (perform the adaptation always), disabled (do not perform adaptation)
+      ##
+      adaptSecurityContext: auto
+
+## @section Common parameters
+##
+
+## @param kubeVersion Override Kubernetes version
+##
+kubeVersion: ""
+## @param nameOverride String to partially override the app.kubernetes.io/name label (defaults to the chart name)
+##
+nameOverride: ""
+## @param fullnameOverride String to fully override the resource names (defaults to the release name: one release is one service)
+##
+fullnameOverride: ""
+## @param namespaceOverride String to fully override common.names.namespace
+##
+namespaceOverride: ""
+## @param component Value of the app.kubernetes.io/component label (e.g. api, web, mcp)
+##
+component: service
+## @param partOf Value of the app.kubernetes.io/part-of label: the app this service belongs to (e.g. nivo). Omitted when empty
+##
+partOf: ""
+## @param commonLabels Labels to add to all deployed objects (never added to selectors, so they can change on upgrade)
+##
+commonLabels: {}
+## @param commonAnnotations Annotations to add to all deployed objects
+##
+commonAnnotations: {}
+## @param extraDeploy Array of extra objects to deploy with the release (evaluated as a template)
+##
+extraDeploy: []
+## @param configOnly Render only the env ConfigMap, the env Secret and the ExternalSecret (no workload). Useful to share config between releases
+##
+configOnly: false
+## Enable diagnostic mode in the deployment
+##
+diagnosticMode:
+  ## @param diagnosticMode.enabled Enable diagnostic mode (all probes will be disabled and the command will be overridden)
+  ##
+  enabled: false
+  ## @param diagnosticMode.command Command to override all containers in the deployment
+  ##
+  command:
+    - sleep
+  ## @param diagnosticMode.args Args to override all containers in the deployment
+  ##
+  args:
+    - infinity
+
+## @section Image parameters
+##
+
+## The service image. There is NO default: every release must set image.repository and image.tag (or image.digest).
+## StarCi project images live at registry.starci.org/<project>/<app> (private), so set image.pullSecrets or global.imagePullSecrets.
+## @param image.registry Image registry (e.g. registry.starci.org)
+## @param image.repository Image repository (e.g. nivo/api). Required
+## @param image.tag Image tag (immutable tags are recommended). Required unless image.digest is set
+## @param image.digest Image digest in the way sha256:aa.... Overrides the tag
+## @param image.pullPolicy Image pull policy
+## @param image.pullSecrets Image pull secret names (e.g. registry-starci-org)
+##
+image:
+  registry: ""
+  repository: ""
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+
+## @section Deployment parameters
+##
+
+## @param replicaCount Number of replicas (ignored when autoscaling.hpa or autoscaling.keda is enabled)
+##
+replicaCount: 1
+## @param revisionHistoryLimit Number of old ReplicaSets to keep for rollback
+##
+revisionHistoryLimit: 10
+## @param updateStrategy.type Deployment strategy type
+## @param updateStrategy.rollingUpdate [object] Rolling update parameters (maxSurge, maxUnavailable)
+##
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate: {}
+## @param command Override the container command
+##
+command: []
+## @param args Override the container args
+##
+args: []
+## @param podInfoEnvVars Inject POD_NAME, POD_NAMESPACE, POD_UID, POD_IP, HOST_IP, NODE_NAME and SERVICE_ACCOUNT from the downward API
+##
+podInfoEnvVars: true
+## @param extraEnvVars Array of extra environment variables (full EnvVar objects, evaluated as a template)
+## e.g:
+## extraEnvVars:
+##   - name: LOG_LEVEL
+##     value: info
+##
+extraEnvVars: []
+## @param envVarsCM Map of plain environment variables. The chart renders them into a ConfigMap and loads it with envFrom
+## e.g:
+## envVarsCM:
+##   NODE_ENV: production
+##   PORT: 8080
+##
+envVarsCM: {}
+## @param envVarsSecret Map of secret environment variables rendered into a Secret. Prefer extraEnvVarsSecret, envFromSecrets or externalSecret: values here sit in plain text in your values file
+##
+envVarsSecret: {}
+## @param extraEnvVarsCM Name of an existing ConfigMap with extra environment variables (evaluated as a template)
+##
+extraEnvVarsCM: ""
+## @param extraEnvVarsSecret Name of an existing Secret with extra environment variables (evaluated as a template)
+##
+extraEnvVarsSecret: ""
+## @param envFromConfigMaps List of existing ConfigMap names loaded with envFrom (evaluated as templates)
+##
+envFromConfigMaps: []
+## @param envFromSecrets List of existing Secret names loaded with envFrom (evaluated as templates)
+##
+envFromSecrets: []
+## @param extraEnvFrom Extra raw envFrom entries (evaluated as a template)
+##
+extraEnvFrom: []
+## @param containerPorts.http Container port named `http` (probes, Service, Ingress and IngressRoute point here)
+##
+containerPorts:
+  http: 8080
+## @param extraContainerPorts Extra container ports
+## e.g:
+## extraContainerPorts:
+##   - name: health
+##     containerPort: 8081
+##
+extraContainerPorts: []
+## Configure probes. Each probe calls `httpGet` on `path` and `port` (a container port name or number)
+## ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/#configure-probes
+## @param startupProbe.enabled Enable startupProbe
+## @param startupProbe.path HTTP path of the startupProbe
+## @param startupProbe.port Port (name or number) of the startupProbe
+## @param startupProbe.initialDelaySeconds Initial delay seconds for startupProbe
+## @param startupProbe.periodSeconds Period seconds for startupProbe
+## @param startupProbe.timeoutSeconds Timeout seconds for startupProbe
+## @param startupProbe.failureThreshold Failure threshold for startupProbe (period x threshold = max boot time)
+## @param startupProbe.successThreshold Success threshold for startupProbe
+##
+startupProbe:
+  enabled: true
+  path: /
+  port: http
+  initialDelaySeconds: 0
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 60
+  successThreshold: 1
+## @param livenessProbe.enabled Enable livenessProbe
+## @param livenessProbe.path HTTP path of the livenessProbe
+## @param livenessProbe.port Port (name or number) of the livenessProbe
+## @param livenessProbe.initialDelaySeconds Initial delay seconds for livenessProbe
+## @param livenessProbe.periodSeconds Period seconds for livenessProbe
+## @param livenessProbe.timeoutSeconds Timeout seconds for livenessProbe
+## @param livenessProbe.failureThreshold Failure threshold for livenessProbe
+## @param livenessProbe.successThreshold Success threshold for livenessProbe
+##
+livenessProbe:
+  enabled: true
+  path: /
+  port: http
+  initialDelaySeconds: 0
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+  successThreshold: 1
+## @param readinessProbe.enabled Enable readinessProbe
+## @param readinessProbe.path HTTP path of the readinessProbe
+## @param readinessProbe.port Port (name or number) of the readinessProbe
+## @param readinessProbe.initialDelaySeconds Initial delay seconds for readinessProbe
+## @param readinessProbe.periodSeconds Period seconds for readinessProbe
+## @param readinessProbe.timeoutSeconds Timeout seconds for readinessProbe
+## @param readinessProbe.failureThreshold Failure threshold for readinessProbe
+## @param readinessProbe.successThreshold Success threshold for readinessProbe
+##
+readinessProbe:
+  enabled: true
+  path: /
+  port: http
+  initialDelaySeconds: 0
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+  successThreshold: 1
+## @param customStartupProbe Custom startupProbe that overrides the default one
+##
+customStartupProbe: {}
+## @param customLivenessProbe Custom livenessProbe that overrides the default one
+##
+customLivenessProbe: {}
+## @param customReadinessProbe Custom readinessProbe that overrides the default one
+##
+customReadinessProbe: {}
+## @param resourcesPreset Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). Ignored if resources is set (resources is recommended for production)
+##
+resourcesPreset: "nano"
+## @param resources Set container requests and limits for different resources like CPU or memory (essential for production workloads)
+##
+resources: {}
+## Pod Security Context
+## ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-pod
+## @param podSecurityContext.enabled Enable pods' Security Context
+## @param podSecurityContext.fsGroupChangePolicy Set filesystem group change policy
+## @param podSecurityContext.sysctls Set kernel settings using the sysctl interface
+## @param podSecurityContext.supplementalGroups Set filesystem extra groups
+## @param podSecurityContext.fsGroup Set pod's Security Context fsGroup
+## @param podSecurityContext.seccompProfile.type Set pod's seccomp profile
+##
+podSecurityContext:
+  enabled: true
+  fsGroupChangePolicy: Always
+  sysctls: []
+  supplementalGroups: []
+  fsGroup: 1001
+  seccompProfile:
+    type: RuntimeDefault
+## Container Security Context
+## ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-container
+## @param containerSecurityContext.enabled Enable containers' Security Context
+## @param containerSecurityContext.seLinuxOptions [object,nullable] Set SELinux options in container
+## @param containerSecurityContext.runAsUser Set containers' Security Context runAsUser
+## @param containerSecurityContext.runAsGroup Set containers' Security Context runAsGroup
+## @param containerSecurityContext.runAsNonRoot Set container's Security Context runAsNonRoot
+## @param containerSecurityContext.privileged Set container's Security Context privileged
+## @param containerSecurityContext.readOnlyRootFilesystem Set container's Security Context readOnlyRootFilesystem (an emptyDir is mounted at /tmp)
+## @param containerSecurityContext.allowPrivilegeEscalation Set container's Security Context allowPrivilegeEscalation
+## @param containerSecurityContext.capabilities.drop List of capabilities to be dropped
+## @param containerSecurityContext.seccompProfile.type Set container's Security Context seccomp profile
+##
+containerSecurityContext:
+  enabled: true
+  seLinuxOptions: {}
+  runAsUser: 1001
+  runAsGroup: 1001
+  runAsNonRoot: true
+  privileged: false
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: "RuntimeDefault"
+## @param tmpDir.sizeLimit Size limit of the emptyDir mounted at /tmp (empty for no limit)
+## @param tmpDir.medium emptyDir medium ("" or Memory)
+##
+tmpDir:
+  sizeLimit: ""
+  medium: ""
+## @param writablePaths Extra writable paths backed by the same emptyDir (needed by images that write outside /tmp with a read-only root, e.g. /var/cache/nginx)
+##
+writablePaths: []
+## @param automountServiceAccountToken Mount the ServiceAccount token in the pod
+##
+automountServiceAccountToken: false
+## @param hostAliases Pod host aliases
+##
+hostAliases: []
+## @param deploymentAnnotations Annotations for the Deployment
+##
+deploymentAnnotations: {}
+## @param podLabels Extra labels for pods
+##
+podLabels: {}
+## @param podAnnotations Annotations for pods
+##
+podAnnotations: {}
+## @param podAffinityPreset Pod affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+##
+podAffinityPreset: ""
+## @param podAntiAffinityPreset Pod anti-affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+##
+podAntiAffinityPreset: soft
+## Node affinity preset
+## @param nodeAffinityPreset.type Node affinity preset type. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+## @param nodeAffinityPreset.key Node label key to match. Ignored if `affinity` is set
+## @param nodeAffinityPreset.values Node label values to match. Ignored if `affinity` is set
+##
+nodeAffinityPreset:
+  type: ""
+  key: ""
+  values: []
+## @param affinity Affinity for pod assignment (overrides the presets)
+##
+affinity: {}
+## @param nodeSelector Node labels for pod assignment
+##
+nodeSelector: {}
+## @param tolerations Tolerations for pod assignment
+##
+tolerations: []
+## @param topologySpreadConstraints Topology Spread Constraints for pod assignment (evaluated as a template)
+##
+topologySpreadConstraints: []
+## @param priorityClassName Pod priority class name
+##
+priorityClassName: ""
+## @param schedulerName Name of the k8s scheduler (other than default)
+##
+schedulerName: ""
+## @param terminationGracePeriodSeconds Seconds the pod needs to terminate gracefully
+##
+terminationGracePeriodSeconds: ""
+## @param lifecycleHooks Lifecycle hooks for the container (e.g. a preStop sleep so the endpoint drains first)
+##
+lifecycleHooks: {}
+## @param initContainers Extra init containers (evaluated as a template)
+##
+initContainers: []
+## @param sidecars Extra sidecar containers (evaluated as a template)
+##
+sidecars: []
+## @param extraVolumes Extra volumes for the pod
+##
+extraVolumes: []
+## @param extraVolumeMounts Extra volume mounts for the main container
+##
+extraVolumeMounts: []
+
+## @section Traffic exposure parameters
+##
+
+service:
+  ## @param service.type Service type
+  ##
+  type: ClusterIP
+  ## @param service.ports.http Service HTTP port (targets the container port named `http`)
+  ##
+  ports:
+    http: 80
+  ## @param service.nodePorts.http Node port for HTTP (NodePort or LoadBalancer only)
+  ##
+  nodePorts:
+    http: ""
+  ## @param service.clusterIP Service Cluster IP
+  ##
+  clusterIP: ""
+  ## @param service.loadBalancerIP Service Load Balancer IP
+  ##
+  loadBalancerIP: ""
+  ## @param service.loadBalancerSourceRanges Service Load Balancer sources
+  ##
+  loadBalancerSourceRanges: []
+  ## @param service.externalTrafficPolicy Service external traffic policy
+  ##
+  externalTrafficPolicy: Cluster
+  ## @param service.annotations Additional custom annotations for the Service
+  ##
+  annotations: {}
+  ## @param service.extraPorts Extra ports to expose in the Service (normally used with `extraContainerPorts`)
+  ##
+  extraPorts: []
+  ## @param service.sessionAffinity Session Affinity for the Service (None or ClientIP)
+  ##
+  sessionAffinity: None
+  ## @param service.sessionAffinityConfig Additional settings for the sessionAffinity
+  ##
+  sessionAffinityConfig: {}
+
+## Kubernetes Ingress (networking.k8s.io/v1). TLS secrets are never generated by this chart:
+## use cert-manager annotations or a pre-created secret (ingress.tlsSecretName).
+##
+ingress:
+  ## @param ingress.enabled Enable an Ingress for this service
+  ##
+  enabled: false
+  ## @param ingress.pathType Ingress path type
+  ##
+  pathType: ImplementationSpecific
+  ## @param ingress.apiVersion Force Ingress API version (automatically detected if not set)
+  ##
+  apiVersion: ""
+  ## @param ingress.hostname Default host for the ingress record (evaluated as a template)
+  ##
+  hostname: ""
+  ## @param ingress.ingressClassName IngressClass that will be used to implement the Ingress
+  ##
+  ingressClassName: ""
+  ## @param ingress.path Default path for the ingress record
+  ##
+  path: /
+  ## @param ingress.annotations Additional annotations for the Ingress resource (e.g. cert-manager.io/cluster-issuer)
+  ##
+  annotations: {}
+  ## @param ingress.tls Enable TLS for `ingress.hostname` (secret from cert-manager or ingress.tlsSecretName)
+  ##
+  tls: false
+  ## @param ingress.tlsSecretName TLS secret name for `ingress.hostname` (defaults to `<hostname>-tls`)
+  ##
+  tlsSecretName: ""
+  ## @param ingress.extraHosts An array with additional hostname(s) to be covered with the ingress record
+  ## e.g:
+  ## extraHosts:
+  ##   - name: api.example.com
+  ##     path: /
+  ##
+  extraHosts: []
+  ## @param ingress.extraPaths An array with additional arbitrary paths that may need to be added to the ingress under the main host
+  ##
+  extraPaths: []
+  ## @param ingress.extraTls TLS configuration for additional hostname(s) to be covered with this ingress record
+  ##
+  extraTls: []
+  ## @param ingress.extraRules Additional rules to be covered with this ingress record
+  ##
+  extraRules: []
+
+## Traefik IngressRoute (traefik.io/v1alpha1)
+## ref: https://doc.traefik.io/traefik/routing/providers/kubernetes-crd/
+##
+ingressRoute:
+  ## @param ingressRoute.enabled Enable a Traefik IngressRoute for this service
+  ##
+  enabled: false
+  ## @param ingressRoute.annotations Additional annotations for the IngressRoute
+  ##
+  annotations: {}
+  ## @param ingressRoute.entryPoints Traefik entry points
+  ##
+  entryPoints:
+    - websecure
+  ## @param ingressRoute.match Raw Traefik rule. When empty the rule is built from `hosts` and `paths`
+  ##
+  match: ""
+  ## @param ingressRoute.hosts Hosts for the generated rule (OR-ed, evaluated as templates)
+  ##
+  hosts: []
+  ## @param ingressRoute.paths Path prefixes for the generated rule (OR-ed). Empty matches every path
+  ##
+  paths: []
+  ## @param ingressRoute.priority Route priority (0 lets Traefik compute it)
+  ##
+  priority: 0
+  ## @param ingressRoute.middlewares Middleware references, e.g. `[{name: redirect-https, namespace: traefik}]`
+  ##
+  middlewares: []
+  ## @param ingressRoute.servicePort Service port (name or number) the route targets
+  ##
+  servicePort: http
+  ## @param ingressRoute.tls.enabled Add a tls section to the IngressRoute
+  ## @param ingressRoute.tls.certResolver Traefik ACME cert resolver name
+  ## @param ingressRoute.tls.secretName Existing TLS secret name
+  ## @param ingressRoute.tls.domains ACME domains (`[{main: example.com, sans: [www.example.com]}]`)
+  ## @param ingressRoute.tls.options TLSOption reference (`{name: default, namespace: traefik}`)
+  ##
+  tls:
+    enabled: false
+    certResolver: ""
+    secretName: ""
+    domains: []
+    options: {}
+  ## @param ingressRoute.extraRoutes Extra raw routes appended to spec.routes (evaluated as a template)
+  ##
+  extraRoutes: []
+
+## @section Autoscaling parameters
+## HPA and KEDA are mutually exclusive: the chart fails if both are enabled.
+##
+autoscaling:
+  ## @param autoscaling.hpa.enabled Enable a HorizontalPodAutoscaler (autoscaling/v2)
+  ## @param autoscaling.hpa.minReplicas Minimum number of replicas
+  ## @param autoscaling.hpa.maxReplicas Maximum number of replicas
+  ## @param autoscaling.hpa.targetCPU Target CPU utilization percentage
+  ## @param autoscaling.hpa.targetMemory Target Memory utilization percentage
+  ## @param autoscaling.hpa.behavior HPA scaling behavior
+  ##
+  hpa:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPU: 80
+    targetMemory: ""
+    behavior: {}
+  ## KEDA ScaledObject (keda.sh/v1alpha1), with kani's Prometheus trigger fields
+  ## @param autoscaling.keda.enabled Enable a KEDA ScaledObject
+  ## @param autoscaling.keda.minReplicas Minimum number of replicas
+  ## @param autoscaling.keda.maxReplicas Maximum number of replicas
+  ## @param autoscaling.keda.cooldownPeriod Seconds to wait after the last trigger before scaling to minReplicas
+  ## @param autoscaling.keda.pollingInterval Seconds between trigger checks
+  ## @param autoscaling.keda.prometheus.serverAddress.host Prometheus host (a Prometheus trigger is added when `query` is set)
+  ## @param autoscaling.keda.prometheus.serverAddress.port Prometheus port
+  ## @param autoscaling.keda.prometheus.metricName Metric name (optional label of the trigger)
+  ## @param autoscaling.keda.prometheus.query PromQL query
+  ## @param autoscaling.keda.prometheus.threshold Threshold value for scaling
+  ## @param autoscaling.keda.triggers Extra raw KEDA triggers (evaluated as a template)
+  ## @param autoscaling.keda.fallback KEDA fallback (`{failureThreshold: 3, replicas: 2}`)
+  ## @param autoscaling.keda.advanced KEDA advanced section (horizontalPodAutoscalerConfig, ...)
+  ##
+  keda:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 3
+    cooldownPeriod: 30
+    pollingInterval: 5
+    prometheus:
+      serverAddress:
+        host: prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local
+        port: 9090
+      metricName: ""
+      query: ""
+      threshold: "0.75"
+    triggers: []
+    fallback: {}
+    advanced: {}
+
+## @section Availability and network policy parameters
+##
+
+## Pod Disruption Budget
+## @param pdb.create Create a PodDisruptionBudget
+## @param pdb.minAvailable Minimum number/percentage of pods that should remain scheduled
+## @param pdb.maxUnavailable Maximum number/percentage of pods that may be made unavailable. Defaults to `1` if both are empty
+##
+pdb:
+  create: true
+  minAvailable: ""
+  maxUnavailable: ""
+
+## Network Policy
+## ref: https://kubernetes.io/docs/concepts/services-networking/network-policies/
+##
+networkPolicy:
+  ## @param networkPolicy.enabled Create a NetworkPolicy
+  ##
+  enabled: true
+  ## @param networkPolicy.allowExternal Allow connections from anywhere to the service ports. When false only pods matching the selectors below (and pods with label `<fullname>-client: "true"`) may connect
+  ##
+  allowExternal: true
+  ## @param networkPolicy.allowExternalEgress Allow the pod to reach any destination. When false only DNS and `extraEgress` are allowed
+  ##
+  allowExternalEgress: true
+  ## @param networkPolicy.addExternalClientAccess Allow pods with label `<fullname>-client: "true"` when allowExternal is false
+  ##
+  addExternalClientAccess: true
+  ## @param networkPolicy.extraIngress Extra ingress rules (evaluated as a template)
+  ##
+  extraIngress: []
+  ## @param networkPolicy.extraEgress Extra egress rules (evaluated as a template)
+  ##
+  extraEgress: []
+  ## @param networkPolicy.ingressPodMatchLabels Labels of pods allowed to connect when allowExternal is false
+  ## @param networkPolicy.ingressNSMatchLabels Labels of namespaces allowed to connect when allowExternal is false
+  ## @param networkPolicy.ingressNSPodMatchLabels Pod labels inside `ingressNSMatchLabels` namespaces
+  ##
+  ingressPodMatchLabels: {}
+  ingressNSMatchLabels: {}
+  ingressNSPodMatchLabels: {}
+
+## @section Metrics parameters
+##
+
+metrics:
+  ## Prometheus Operator ServiceMonitor (monitoring.coreos.com/v1)
+  ## @param metrics.serviceMonitor.enabled Create a ServiceMonitor
+  ## @param metrics.serviceMonitor.namespace Namespace for the ServiceMonitor (defaults to the release namespace)
+  ## @param metrics.serviceMonitor.port Service port name to scrape
+  ## @param metrics.serviceMonitor.path Metrics path
+  ## @param metrics.serviceMonitor.interval Scrape interval (Prometheus default if empty)
+  ## @param metrics.serviceMonitor.scrapeTimeout Scrape timeout (Prometheus default if empty)
+  ## @param metrics.serviceMonitor.labels Extra labels (e.g. `release: kube-prometheus-stack`)
+  ## @param metrics.serviceMonitor.annotations Extra annotations
+  ## @param metrics.serviceMonitor.jobLabel Label on the Service used as the Prometheus job name
+  ## @param metrics.serviceMonitor.honorLabels Honor labels from the target
+  ## @param metrics.serviceMonitor.relabelings RelabelConfigs before scraping
+  ## @param metrics.serviceMonitor.metricRelabelings MetricRelabelConfigs before ingestion
+  ##
+  serviceMonitor:
+    enabled: false
+    namespace: ""
+    port: http
+    path: /metrics
+    interval: ""
+    scrapeTimeout: ""
+    labels: {}
+    annotations: {}
+    jobLabel: ""
+    honorLabels: false
+    relabelings: []
+    metricRelabelings: []
+
+## @section Secrets parameters
+##
+
+## External Secrets Operator (external-secrets.io/v1). The target secret is loaded with envFrom.
+## ref: https://external-secrets.io/latest/api/externalsecret/
+##
+externalSecret:
+  ## @param externalSecret.enabled Create an ExternalSecret and load its target secret into the container env
+  ##
+  enabled: false
+  ## @param externalSecret.refreshInterval How often ESO re-reads the provider
+  ##
+  refreshInterval: 1h
+  ## @param externalSecret.secretStoreRef.name SecretStore or ClusterSecretStore name. Required
+  ## @param externalSecret.secretStoreRef.kind `SecretStore` or `ClusterSecretStore`
+  ##
+  secretStoreRef:
+    name: ""
+    kind: ClusterSecretStore
+  ## @param externalSecret.target.name Target Secret name (defaults to `<fullname>-external`)
+  ## @param externalSecret.target.creationPolicy Target creation policy
+  ## @param externalSecret.target.template Target template (type, metadata, data)
+  ##
+  target:
+    name: ""
+    creationPolicy: Owner
+    template: {}
+  ## @param externalSecret.data Explicit key mapping (`[{secretKey: DATABASE_URL, remoteRef: {key: nivo/api, property: database_url}}]`)
+  ##
+  data: []
+  ## @param externalSecret.dataFrom Bulk extraction (`[{extract: {key: nivo/api}}]`)
+  ##
+  dataFrom: []
+
+## @section Migration Job parameters
+## A Job run as a helm hook (pre-install, pre-upgrade) before the Deployment rolls out.
+## It loads the same env sources as the service. Copies of the chart-rendered ConfigMap, Secret and ExternalSecret
+## are created as earlier hooks, so the Job also works on the very first install.
+##
+migrate:
+  ## @param migrate.enabled Run a migration Job as a pre-install,pre-upgrade hook
+  ##
+  enabled: false
+  ## @param migrate.image.registry Migration image registry (defaults to the service image when repository is empty)
+  ## @param migrate.image.repository Migration image repository (defaults to the service image)
+  ## @param migrate.image.tag Migration image tag
+  ## @param migrate.image.digest Migration image digest
+  ## @param migrate.image.pullPolicy Migration image pull policy (defaults to image.pullPolicy)
+  ##
+  image:
+    registry: ""
+    repository: ""
+    tag: ""
+    digest: ""
+    pullPolicy: ""
+  ## @param migrate.command Migration container command. Required
+  ##
+  command: []
+  ## @param migrate.args Migration container args
+  ##
+  args: []
+  ## @param migrate.extraEnvVars Extra env vars only for the migration container
+  ##
+  extraEnvVars: []
+  ## @param migrate.hookWeight Helm hook weight of the Job (env copies run at weight - 1)
+  ##
+  hookWeight: -5
+  ## @param migrate.hookDeletePolicy Helm hook delete policy
+  ##
+  hookDeletePolicy: before-hook-creation,hook-succeeded
+  ## @param migrate.backoffLimit Retries before the Job is marked failed
+  ##
+  backoffLimit: 1
+  ## @param migrate.activeDeadlineSeconds Max seconds the Job may run
+  ##
+  activeDeadlineSeconds: 600
+  ## @param migrate.serviceAccountName ServiceAccount of the Job. The chart's ServiceAccount does not exist yet on first install, so this defaults to `default`
+  ##
+  serviceAccountName: ""
+  ## @param migrate.resourcesPreset Resources preset of the migration container
+  ## @param migrate.resources Resources of the migration container
+  ##
+  resourcesPreset: "nano"
+  resources: {}
+  ## @param migrate.podSecurityContext.enabled Enable the Job pod Security Context
+  ## @param migrate.podSecurityContext.fsGroupChangePolicy Set filesystem group change policy
+  ## @param migrate.podSecurityContext.sysctls Set kernel settings using the sysctl interface
+  ## @param migrate.podSecurityContext.supplementalGroups Set filesystem extra groups
+  ## @param migrate.podSecurityContext.fsGroup Set the Job pod fsGroup
+  ## @param migrate.podSecurityContext.seccompProfile.type Set the Job pod seccomp profile
+  ##
+  podSecurityContext:
+    enabled: true
+    fsGroupChangePolicy: Always
+    sysctls: []
+    supplementalGroups: []
+    fsGroup: 1001
+    seccompProfile:
+      type: RuntimeDefault
+  ## @param migrate.containerSecurityContext.enabled Enable the migration container Security Context
+  ## @param migrate.containerSecurityContext.seLinuxOptions [object,nullable] SELinux options
+  ## @param migrate.containerSecurityContext.runAsUser runAsUser
+  ## @param migrate.containerSecurityContext.runAsGroup runAsGroup
+  ## @param migrate.containerSecurityContext.runAsNonRoot runAsNonRoot
+  ## @param migrate.containerSecurityContext.privileged privileged
+  ## @param migrate.containerSecurityContext.readOnlyRootFilesystem readOnlyRootFilesystem (an emptyDir is mounted at /tmp)
+  ## @param migrate.containerSecurityContext.allowPrivilegeEscalation allowPrivilegeEscalation
+  ## @param migrate.containerSecurityContext.capabilities.drop Capabilities to drop
+  ## @param migrate.containerSecurityContext.seccompProfile.type Seccomp profile
+  ##
+  containerSecurityContext:
+    enabled: true
+    seLinuxOptions: {}
+    runAsUser: 1001
+    runAsGroup: 1001
+    runAsNonRoot: true
+    privileged: false
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
+    seccompProfile:
+      type: "RuntimeDefault"
+  ## @param migrate.podLabels Extra labels for the Job pod
+  ## @param migrate.podAnnotations Extra annotations for the Job pod
+  ## @param migrate.nodeSelector Node labels for the Job pod
+  ## @param migrate.tolerations Tolerations for the Job pod
+  ## @param migrate.extraVolumes Extra volumes for the Job pod
+  ## @param migrate.extraVolumeMounts Extra volume mounts for the migration container
+  ##
+  podLabels: {}
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  extraVolumes: []
+  extraVolumeMounts: []
+
+## @section RBAC parameters
+##
+
+## @param serviceAccount.create Create a ServiceAccount for this service
+## @param serviceAccount.name ServiceAccount name (defaults to the fullname when created, `default` otherwise)
+## @param serviceAccount.annotations Annotations for the ServiceAccount (e.g. workload identity)
+## @param serviceAccount.automountServiceAccountToken Automount the token on the ServiceAccount
+##
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+  automountServiceAccountToken: false
+## @param rbac.create Create a Role and RoleBinding for the ServiceAccount
+## @param rbac.rules Role rules
+## e.g:
+## rules:
+##   - apiGroups: [""]
+##     resources: ["pods"]
+##     verbs: ["get", "list", "watch"]
+##
+rbac:
+  create: false
+  rules: []

@@ -1,0 +1,31 @@
+# Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+# Built on the Bitnami `common` library chart (Copyright Broadcom, Inc., Apache-2.0).
+
+annotations:
+  category: Database
+  licenses: Apache-2.0
+  images: |
+    - name: qdrant
+      image: docker.io/qdrant/qdrant:v1.20.3-unprivileged
+apiVersion: v2
+appVersion: 1.20.3
+dependencies:
+  - name: common
+    repository: oci://registry-1.docker.io/bitnamicharts
+    tags:
+      - bitnami-common
+    version: 2.x.x
+description: Qdrant vector database as a single-instance StatefulSet. Bitnami chart layout on the Bitnami common library; the API key comes only from an existing Secret.
+home: https://github.com/starci183/starci-harness/tree/dev/charts/qdrant
+keywords:
+  - qdrant
+  - vector
+  - database
+  - search
+  - embeddings
+maintainers:
+  - name: starci183
+name: qdrant
+sources:
+  - https://github.com/qdrant/qdrant
+version: 0.1.0

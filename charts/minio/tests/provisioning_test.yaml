@@ -1,0 +1,180 @@
+suite: minio provisioning
+templates:
+  - provisioning/job.yaml
+  - provisioning/configmap.yaml
+  - provisioning/networkpolicy.yaml
+release:
+  name: my
+  namespace: storage
+set:
+  auth.existingSecret: minio-auth
+tests:
+  - it: renders nothing when provisioning is disabled
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: renders a post-install/post-upgrade hook Job with the mc image
+    set:
+      provisioning.enabled: true
+    asserts:
+      - template: provisioning/job.yaml
+        isKind:
+          of: Job
+      - template: provisioning/job.yaml
+        equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: post-install,post-upgrade
+      - template: provisioning/job.yaml
+        equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/starci183/mc@sha256:0f52b070a01a1b78554fc58133b9b9f6c25befec0b41c47ebf9d650372011b61
+      - template: provisioning/job.yaml
+        equal:
+          path: spec.template.spec.containers[0].command[0]
+          value: /bin/sh
+      - template: provisioning/job.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MINIO_URL
+            value: http://my-minio:9000
+      - template: provisioning/job.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MC_CONFIG_DIR
+            value: /tmp/.mc
+      - template: provisioning/job.yaml
+        equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - template: provisioning/job.yaml
+        notMatchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: "admin service restart"
+  - it: creates buckets with region, versioning, lock, anonymous policy and tags
+    set:
+      provisioning.enabled: true
+      provisioning.buckets:
+        - name: uploads
+          region: us-east-1
+          versioning: Versioned
+          policy: none
+        - name: public-assets
+          policy: download
+          tags:
+            team: web
+        - name: audit
+          withLock: true
+          versioning: Suspended
+        - name: logs
+          versioning: false
+    asserts:
+      - template: provisioning/job.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: 'mc mb provisioning/uploads --ignore-existing --region=us-east-1\n\s*mc version enable provisioning/uploads\n\s*mc anonymous set none provisioning/uploads'
+      - template: provisioning/job.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: 'mc anonymous set download provisioning/public-assets\n\s*mc tag set provisioning/public-assets "team=web"'
+      - template: provisioning/job.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: 'mc mb provisioning/audit --ignore-existing --with-lock\n'
+      - template: provisioning/job.yaml
+        notMatchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: 'mc version suspend provisioning/audit'
+      - template: provisioning/job.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: 'mc version suspend provisioning/logs'
+  - it: rejects an unknown bucket anonymous policy
+    set:
+      provisioning.enabled: true
+      provisioning.buckets:
+        - name: uploads
+          policy: everyone
+    asserts:
+      - template: provisioning/job.yaml
+        failedTemplate:
+          errorPattern: "policy must be none, download, upload or public"
+  - it: writes lifecycle and policy documents to the ConfigMap
+    set:
+      provisioning.enabled: true
+      provisioning.buckets:
+        - name: uploads
+          lifecycle:
+            - id: tmp
+              prefix: tmp/
+              expiry:
+                days: 7
+      provisioning.policies:
+        - name: uploads-rw
+          statements:
+            - effect: Allow
+              actions: ["s3:GetObject"]
+              resources: ["arn:aws:s3:::uploads/*"]
+    asserts:
+      - template: provisioning/configmap.yaml
+        matchRegex:
+          path: data["bucket-uploads.json"]
+          pattern: '"Days": 7'
+      - template: provisioning/configmap.yaml
+        matchRegex:
+          path: data["policy-uploads-rw.json"]
+          pattern: '"Action": \["s3:GetObject"\]'
+      - template: provisioning/job.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: 'mc admin policy create provisioning uploads-rw /etc/ilm/policy-uploads-rw.json'
+      - template: provisioning/job.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: 'mc ilm import provisioning/uploads < /etc/ilm/bucket-uploads.json'
+  - it: provisions users only from existing secrets
+    set:
+      provisioning.enabled: true
+      provisioning.usersExistingSecrets: [users-a, users-b]
+    asserts:
+      - template: provisioning/job.yaml
+        contains:
+          path: spec.template.spec.volumes
+          content:
+            name: users-secret-1
+            secret:
+              secretName: users-b
+      - template: provisioning/job.yaml
+        contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: users-secret-0
+            mountPath: /opt/starci/minio/users/0/
+            readOnly: true
+      - template: provisioning/job.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: 'for user_file in /opt/starci/minio/users/\*/\*; do'
+  - it: restarts the server only when config is provisioned
+    set:
+      provisioning.enabled: true
+      provisioning.config:
+        - name: region
+          options:
+            name: eu-west-1
+    asserts:
+      - template: provisioning/job.yaml
+        matchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: 'mc admin config set provisioning region name=eu-west-1\n\s*mc admin service restart provisioning --wait --json'
+  - it: renders the provisioning NetworkPolicy
+    set:
+      provisioning.enabled: true
+    asserts:
+      - template: provisioning/networkpolicy.yaml
+        equal:
+          path: spec.podSelector.matchLabels
+          value:
+            app.kubernetes.io/component: provisioning
+            app.kubernetes.io/part-of: minio

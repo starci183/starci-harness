@@ -217,10 +217,27 @@ slots:
     holds: per StarCi service image its recipe repository and commit, upstream image or release by digest, platforms, build arguments and published reference
     rule: CONTRIB-4; CONTRIB-9
   - id: images.dockerfile
-    path: "images/<image>/Dockerfile"
+    path: "images/<image>/{Dockerfile,README.md}"
     presence: optional
-    holds: the recipe of a StarCi service image, a byte-for-byte copy of its repository's Dockerfile.starci at the recorded commit
+    holds: the recipe of a StarCi service image, a byte-for-byte copy of its repository's Dockerfile.starci at the recorded commit, and the one line saying its kind (wrap or source) and why
     rule: images/README.md
+
+  # --- the shared Helm charts, published public at oci://ghcr.io/starci183/charts/<chart>
+  - id: charts.readme
+    path: charts/README.md
+    presence: optional
+    holds: which shared charts exist, the rules every chart holds (Bitnami common, one replica, existing secrets only), how they are tested and published
+    rule: charts/README.md; contexts/project/edition.md
+  - id: charts.config
+    path: "charts/{charts.json,ct.yaml}"
+    presence: optional
+    holds: the record of every published chart version by digest, and the chart-testing settings charts.yml lints with
+    rule: charts/README.md
+  - id: charts.chart
+    path: "charts/<chart>/"
+    presence: optional
+    holds: one Bitnami-style shared chart (Chart.yaml, Chart.lock, values.yaml, values.schema.json, README.md, .helmignore, templates/, ci/, tests/)
+    rule: charts/README.md
 
   # --- knowledge: only in contexts/
   - id: contexts.load-order

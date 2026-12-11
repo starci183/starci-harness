@@ -1,0 +1,203 @@
+suite: optional templates on and off
+release:
+  name: seed
+  namespace: nivo
+set:
+  image.repository: nivo/api
+  image.tag: 1.2.3
+tests:
+  - it: default objects are off
+    templates:
+      - env-vars-configmap.yaml
+      - env-vars-secret.yaml
+      - externalsecret.yaml
+      - role.yaml
+      - rolebinding.yaml
+      - pvc.yaml
+      - extra-list.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: ServiceAccount and NetworkPolicy are on by default
+    templates:
+      - serviceaccount.yaml
+      - networkpolicy.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+
+  - it: ServiceAccount and NetworkPolicy can be turned off
+    templates:
+      - serviceaccount.yaml
+      - networkpolicy.yaml
+    set:
+      serviceAccount.create: false
+      networkPolicy.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: NetworkPolicy denies ingress and allows egress by default
+    template: networkpolicy.yaml
+    asserts:
+      - equal:
+          path: spec.ingress
+          value: []
+      - equal:
+          path: spec.egress
+          value: [{}]
+      - equal:
+          path: spec.podSelector.matchLabels
+          value:
+            app.kubernetes.io/name: job
+            app.kubernetes.io/instance: seed
+            app.kubernetes.io/component: job
+
+  - it: NetworkPolicy restricts egress to DNS plus extraEgress
+    template: networkpolicy.yaml
+    set:
+      networkPolicy.allowExternalEgress: false
+      networkPolicy.extraEgress:
+        - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: databases}}}]
+          ports: [{port: 5432}]
+    asserts:
+      - lengthEqual:
+          path: spec.egress
+          count: 2
+      - equal:
+          path: spec.egress[1].ports[0].port
+          value: 5432
+
+  - it: ConfigMap and Secret render values as strings
+    templates:
+      - env-vars-configmap.yaml
+      - env-vars-secret.yaml
+    set:
+      envVarsCM: {BATCH: 500, DRY_RUN: false}
+      envVarsSecret: {DUMMY_TOKEN: dummy-value}
+    asserts:
+      - equal:
+          path: data
+          value: {BATCH: "500", DRY_RUN: "false"}
+        template: env-vars-configmap.yaml
+      - equal:
+          path: stringData
+          value: {DUMMY_TOKEN: dummy-value}
+        template: env-vars-secret.yaml
+
+  - it: ExternalSecret renders and validates
+    template: externalsecret.yaml
+    set:
+      externalSecret.enabled: true
+      externalSecret.secretStoreRef.name: vault
+      externalSecret.data: [{secretKey: DATABASE_URL, remoteRef: {key: nivo/api, property: database_url}}]
+    asserts:
+      - isAPIVersion:
+          of: external-secrets.io/v1
+      - equal:
+          path: spec.target.name
+          value: seed-external
+      - equal:
+          path: spec.data[0].secretKey
+          value: DATABASE_URL
+
+  - it: ExternalSecret without a store fails
+    template: externalsecret.yaml
+    set:
+      externalSecret.enabled: true
+      externalSecret.data: [{secretKey: X, remoteRef: {key: k}}]
+    asserts:
+      - failedTemplate:
+          errorPattern: "secretStoreRef.name is required"
+
+  - it: hook mode turns dependencies into earlier hooks
+    templates:
+      - env-vars-configmap.yaml
+      - env-vars-secret.yaml
+      - externalsecret.yaml
+      - serviceaccount.yaml
+      - role.yaml
+      - rolebinding.yaml
+    set:
+      hook.enabled: true
+      hook.events: pre-install
+      hook.weight: 0
+      envVarsCM.A: b
+      envVarsSecret.B: dummy
+      externalSecret.enabled: true
+      externalSecret.secretStoreRef.name: vault
+      externalSecret.dataFrom: [{extract: {key: nivo/seed}}]
+      rbac.create: true
+      rbac.rules: [{apiGroups: [""], resources: [pods], verbs: [list]}]
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-install
+      - equal:
+          path: metadata.annotations["helm.sh/hook-weight"]
+          value: "-1"
+      - equal:
+          path: metadata.annotations["helm.sh/hook-delete-policy"]
+          value: before-hook-creation,hook-succeeded
+
+  - it: no hook annotations on dependencies without a hook
+    templates:
+      - env-vars-configmap.yaml
+      - serviceaccount.yaml
+    set:
+      envVarsCM.A: b
+    asserts:
+      - notExists:
+          path: metadata.annotations
+
+  - it: Role without rules fails
+    template: role.yaml
+    set:
+      rbac.create: true
+    asserts:
+      - failedTemplate:
+          errorPattern: "rbac.rules is empty"
+
+  - it: PVC is kept on uninstall and sized
+    template: pvc.yaml
+    set:
+      persistence.enabled: true
+      persistence.size: 20Gi
+      persistence.storageClass: local-path
+    asserts:
+      - isKind:
+          of: PersistentVolumeClaim
+      - equal:
+          path: metadata.name
+          value: seed-data
+      - equal:
+          path: metadata.annotations["helm.sh/resource-policy"]
+          value: keep
+      - equal:
+          path: spec.resources.requests.storage
+          value: 20Gi
+      - equal:
+          path: spec.storageClassName
+          value: local-path
+
+  - it: PVC is not created for an existing claim
+    template: pvc.yaml
+    set:
+      persistence.enabled: true
+      persistence.existingClaim: backups
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: extraDeploy renders templated objects
+    template: extra-list.yaml
+    set:
+      extraDeploy:
+        - apiVersion: v1
+          kind: ConfigMap
+          metadata: {name: "{{ .Release.Name }}-extra"}
+    asserts:
+      - equal:
+          path: metadata.name
+          value: seed-extra

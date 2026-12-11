@@ -1,0 +1,42 @@
+{{- /*
+Copyright StarCi. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+{{- if and .Values.metrics.serviceMonitor.enabled (not .Values.configOnly) }}
+{{- $sm := .Values.metrics.serviceMonitor }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "service.fullname" . }}
+  namespace: {{ default (include "common.names.namespace" .) $sm.namespace | quote }}
+  labels: {{- include "service.labels" (dict "extra" $sm.labels "context" $) | nindent 4 }}
+  {{- with include "service.annotations" (dict "extra" $sm.annotations "context" $) }}{{ . | nindent 2 }}{{- end }}
+spec:
+  {{- if $sm.jobLabel }}
+  jobLabel: {{ $sm.jobLabel }}
+  {{- end }}
+  endpoints:
+    - port: {{ $sm.port }}
+      path: {{ $sm.path }}
+      {{- if $sm.interval }}
+      interval: {{ $sm.interval }}
+      {{- end }}
+      {{- if $sm.scrapeTimeout }}
+      scrapeTimeout: {{ $sm.scrapeTimeout }}
+      {{- end }}
+      {{- if $sm.honorLabels }}
+      honorLabels: {{ $sm.honorLabels }}
+      {{- end }}
+      {{- if $sm.relabelings }}
+      relabelings: {{- toYaml $sm.relabelings | nindent 8 }}
+      {{- end }}
+      {{- if $sm.metricRelabelings }}
+      metricRelabelings: {{- toYaml $sm.metricRelabelings | nindent 8 }}
+      {{- end }}
+  namespaceSelector:
+    matchNames:
+      - {{ include "common.names.namespace" . | quote }}
+  selector:
+    matchLabels: {{- include "service.selectorLabels" . | nindent 6 }}
+{{- end }}

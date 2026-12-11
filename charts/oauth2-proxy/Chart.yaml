@@ -1,0 +1,32 @@
+# Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+# Built on the Bitnami `common` library chart (Copyright Broadcom, Inc., Apache-2.0).
+
+annotations:
+  category: Infrastructure
+  licenses: Apache-2.0
+  images: |
+    - name: oauth2-proxy
+      image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+apiVersion: v2
+appVersion: 7.15.6
+dependencies:
+  - name: common
+    repository: oci://registry-1.docker.io/bitnamicharts
+    tags:
+      - bitnami-common
+    version: 2.x.x
+description: OAuth2 Proxy (the upstream quay.io/oauth2-proxy/oauth2-proxy image) as a single-instance Deployment with cookie sessions. Bitnami chart layout on the Bitnami common library; the client and cookie secrets come only from an existing Secret.
+home: https://github.com/starci183/starci-harness/tree/dev/charts/oauth2-proxy
+keywords:
+  - oauth2-proxy
+  - oauth2
+  - oidc
+  - authentication
+  - reverse-proxy
+maintainers:
+  - name: starci183
+name: oauth2-proxy
+sources:
+  - https://github.com/oauth2-proxy/oauth2-proxy
+  - https://github.com/bitnami/charts/tree/main/bitnami/oauth2-proxy
+version: 0.1.0

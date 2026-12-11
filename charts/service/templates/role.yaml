@@ -1,0 +1,18 @@
+{{- /*
+Copyright StarCi. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+{{- if and .Values.rbac.create (not .Values.configOnly) }}
+{{- if not .Values.rbac.rules }}
+{{- fail "rbac.create is true but rbac.rules is empty: list the rules this service needs" }}
+{{- end }}
+apiVersion: {{ include "common.capabilities.rbac.apiVersion" . }}
+kind: Role
+metadata:
+  name: {{ include "service.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "service.labels" (dict "context" $) | nindent 4 }}
+  {{- with include "service.annotations" (dict "context" $) }}{{ . | nindent 2 }}{{- end }}
+rules: {{- include "common.tplvalues.render" (dict "value" .Values.rbac.rules "context" $) | nindent 2 }}
+{{- end }}

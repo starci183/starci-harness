@@ -1,0 +1,10 @@
+# chart-testing (ct) settings of the harness charts/ folder: charts.yml runs `ct lint` over every changed chart against dev.
+chart-dirs:
+  - charts
+target-branch: dev
+remote: origin
+validate-maintainers: false
+check-version-increment: true
+chart-repos:
+  - bitnami=https://charts.bitnami.com/bitnami
+helm-extra-args: --timeout 600s

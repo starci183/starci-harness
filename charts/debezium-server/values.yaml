@@ -1,0 +1,578 @@
+# Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+# There is no Bitnami Debezium Server chart: the layout and conventions follow the Bitnami charts
+# (bitnami/charts, Copyright Broadcom, Inc., Apache-2.0). One Debezium Server reads one PostgreSQL logical
+# replication slot and writes change events to Redis streams. replicaCount is 0 or 1: two would fight for the slot.
+
+## @section Global parameters
+## Global Docker image parameters
+## Please, note that this will override the image parameters, including dependencies, configured to use the global value
+## Current available global Docker image parameters: imageRegistry, imagePullSecrets and storageClass
+##
+
+## @param global.imageRegistry Global Docker image registry
+## @param global.imagePullSecrets Global Docker registry secret names as an array
+## @param global.defaultStorageClass Global default StorageClass for Persistent Volume(s)
+##
+global:
+  imageRegistry: ""
+  ## E.g.
+  ## imagePullSecrets:
+  ##   - myRegistryKeySecretName
+  ##
+  imagePullSecrets: []
+  defaultStorageClass: ""
+  ## Security parameters
+  ##
+  security:
+    ## @param global.security.allowInsecureImages Allows skipping image verification
+    ##
+    allowInsecureImages: false
+  ## Compatibility adaptations for Kubernetes platforms
+  ##
+  compatibility:
+    ## Compatibility adaptations for Openshift
+    ##
+    openshift:
+      ## @param global.compatibility.openshift.adaptSecurityContext Adapt the securityContext sections of the workload to make them compatible with Openshift restricted-v2 SCC: remove runAsUser, runAsGroup and fsGroup and let the platform use their allowed default IDs. Possible values: auto (apply if the detected running cluster is Openshift), force (perform the adaptation always), disabled (do not perform adaptation)
+      ##
+      adaptSecurityContext: auto
+## @section Common parameters
+##
+
+## @param kubeVersion Force target Kubernetes version (using Helm capabilities if not set)
+##
+kubeVersion: ""
+## @param apiVersions Override Kubernetes API versions reported by .Capabilities
+##
+apiVersions: []
+## @param nameOverride String to partially override common.names.fullname
+##
+nameOverride: ""
+## @param fullnameOverride String to fully override common.names.fullname
+##
+fullnameOverride: ""
+## @param namespaceOverride String to fully override common.names.namespace
+##
+namespaceOverride: ""
+## @param commonLabels Labels to add to all deployed objects
+##
+commonLabels: {}
+## @param commonAnnotations Annotations to add to all deployed objects
+##
+commonAnnotations: {}
+## @param clusterDomain Default Kubernetes cluster domain
+##
+clusterDomain: cluster.local
+## @param extraDeploy Array of extra objects to deploy with the release
+##
+extraDeploy: []
+## Enable diagnostic mode in the workload
+##
+diagnosticMode:
+  ## @param diagnosticMode.enabled Enable diagnostic mode (all probes will be disabled and the command will be overridden)
+  ##
+  enabled: false
+  ## @param diagnosticMode.command Command to override all containers in the workload
+  ##
+  command:
+    - sleep
+  ## @param diagnosticMode.args Args to override all containers in the workload
+  ##
+  args:
+    - infinity
+## @section Debezium Server Image parameters
+##
+
+## Upstream Debezium Server image, used as is (uid 185 "jboss", gid 0, /debezium/run.sh)
+## ref: https://quay.io/repository/debezium/server
+## @param image.registry Debezium Server image registry
+## @param image.repository Debezium Server image repository
+## @param image.tag Debezium Server image tag (immutable tags are recommended)
+## @param image.digest Debezium Server image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag
+## @param image.pullPolicy Debezium Server image pull policy
+## @param image.pullSecrets Debezium Server image pull secrets
+##
+image:
+  registry: quay.io
+  repository: debezium/server
+  tag: 3.7.1.Final
+  digest: sha256:58747e64da5f92301fc96dbdc56effea89a375967f23e07d9afdce1980af45fb
+  ## Specify a imagePullPolicy
+  ## ref: https://kubernetes.io/docs/concepts/containers/images/#pre-pulled-images
+  ##
+  pullPolicy: IfNotPresent
+  ## Optionally specify an array of imagePullSecrets.
+  ## Secrets must be manually created in the namespace.
+  ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+  ##
+  pullSecrets: []
+## @section Source: PostgreSQL connector
+## The connector reads a logical replication slot: the server needs `wal_level=logical` (starci postgresql chart:
+## `primary.walLevel: logical`) and the user needs the REPLICATION attribute (and table ownership or superuser for
+## publication auto-creation).
+## ref: https://debezium.io/documentation/reference/stable/connectors/postgresql.html
+##
+source:
+  postgresql:
+    ## @param source.postgresql.host PostgreSQL host (REQUIRED, `database.hostname`)
+    ##
+    host: ""
+    ## @param source.postgresql.port PostgreSQL port (`database.port`)
+    ##
+    port: 5432
+    ## @param source.postgresql.database Database to capture (REQUIRED, `database.dbname`)
+    ##
+    database: ""
+    ## @param source.postgresql.user User with the REPLICATION attribute (`database.user`)
+    ##
+    user: postgres
+    ## @param source.postgresql.existingSecret Existing Secret with the PostgreSQL password (REQUIRED, the chart never generates one)
+    ##
+    existingSecret: ""
+    ## @param source.postgresql.existingSecretPasswordKey Key in `source.postgresql.existingSecret` with the password
+    ##
+    existingSecretPasswordKey: password
+    ## @param source.postgresql.tableIncludeList Comma-separated `schema.table` regular expressions to capture (`table.include.list`), empty for all tables
+    ##
+    tableIncludeList: ""
+    ## @param source.postgresql.slotName Logical replication slot name (`slot.name`)
+    ##
+    slotName: debezium
+    ## @param source.postgresql.publicationName Publication name (`publication.name`)
+    ##
+    publicationName: dbz_publication
+    ## @param source.postgresql.plugin Logical decoding plugin (`plugin.name`)
+    ##
+    plugin: pgoutput
+    ## @param source.postgresql.publicationAutocreateMode Publication auto-creation (`publication.autocreate.mode`): `filtered` (the include list), `all_tables`, `no_tables` or `disabled`
+    ##
+    publicationAutocreateMode: filtered
+    ## @param source.postgresql.snapshotMode Snapshot mode (`snapshot.mode`), e.g. `initial`, `no_data`, `when_needed`
+    ##
+    snapshotMode: initial
+    ## @param source.postgresql.topicPrefix Topic prefix (`topic.prefix`): change events of a table go to `<topicPrefix>.<schema>.<table>`
+    ##
+    topicPrefix: cdc
+    ## @param source.postgresql.sslMode SSL mode (`database.sslmode`)
+    ##
+    sslMode: disable
+## @section Sink: Redis streams
+## Every change event is an XADD to a Redis stream named after its topic (`<topicPrefix>.<schema>.<table>`),
+## or to `sink.redis.streamName` for all tables.
+## ref: https://debezium.io/documentation/reference/stable/operations/debezium-server.html#_redis_stream
+##
+sink:
+  redis:
+    ## @param sink.redis.address Redis `host:port` (REQUIRED, `debezium.sink.redis.address`)
+    ##
+    address: ""
+    ## @param sink.redis.streamName One stream for every table (a RegexRouter transform renames every topic). Empty: one stream per table, named after the topic
+    ##
+    streamName: ""
+    ## @param sink.redis.user Redis ACL user (`debezium.sink.redis.user`), empty for the default user
+    ##
+    user: ""
+    ## @param sink.redis.existingSecret Existing Secret with the Redis password (empty: Redis without a password)
+    ##
+    existingSecret: ""
+    ## @param sink.redis.existingSecretPasswordKey Key in `sink.redis.existingSecret` with the password
+    ##
+    existingSecretPasswordKey: redis-password
+    ## @param sink.redis.ssl Connect to Redis with TLS (`debezium.sink.redis.ssl.enabled`)
+    ##
+    ssl: false
+    ## @param sink.redis.messageFormat Stream entry format (`debezium.sink.redis.message.format`): `compact` (one `key` and `value` field) or `extended` (adds headers)
+    ##
+    messageFormat: compact
+    ## @param sink.redis.memoryThresholdPercentage Stop writing when Redis uses more than this share of `maxmemory` (`debezium.sink.redis.memory.threshold.percentage`), 0 to disable
+    ##
+    memoryThresholdPercentage: 85
+## @section Offset storage
+## Where Debezium records how far it has read. `redis` (default) keeps offsets in a Redis hash beside the streams
+## (io.debezium.storage.redis.offset.RedisOffsetBackingStore, same connection as the sink): the pod stays stateless,
+## a Deployment is enough, and offsets and events live and die together. `file` keeps them in
+## /debezium/data/offsets.dat on a PersistentVolumeClaim (org.apache.kafka.connect.storage.FileOffsetBackingStore) and
+## turns the workload into a StatefulSet. The PostgreSQL connector needs no schema history.
+##
+offsetStorage:
+  ## @param offsetStorage.type Offset store: `redis` or `file`
+  ##
+  type: redis
+  ## @param offsetStorage.flushIntervalMs Offset flush interval in milliseconds (`offset.flush.interval.ms`)
+  ##
+  flushIntervalMs: 5000
+  ## @param offsetStorage.redis.key Redis hash holding the offsets (`offset.storage.redis.key`)
+  ##
+  redis:
+    key: metadata:debezium:offsets
+  ## Offset file persistence (offsetStorage.type=file)
+  ##
+  persistence:
+    ## @param offsetStorage.persistence.enabled Keep /debezium/data on a PVC (false: an emptyDir, offsets lost on restart)
+    ##
+    enabled: true
+    ## @param offsetStorage.persistence.existingClaim Use an existing PVC instead of the StatefulSet volume claim template
+    ##
+    existingClaim: ""
+    ## @param offsetStorage.persistence.storageClass PVC Storage Class
+    ##
+    storageClass: ""
+    ## @param offsetStorage.persistence.accessModes PVC Access Modes
+    ##
+    accessModes:
+      - ReadWriteOnce
+    ## @param offsetStorage.persistence.size PVC Storage Request
+    ##
+    size: 1Gi
+    ## @param offsetStorage.persistence.annotations Annotations for the PVC
+    ##
+    annotations: {}
+## @section Debezium Server configuration parameters
+##
+
+## @param logLevel Root log level (`quarkus.log.level`)
+##
+logLevel: INFO
+## @param logJson Log in JSON (`quarkus.log.console.json`)
+##
+logJson: false
+## @param extraProperties Extra application.properties entries (key: property, value: string, tpl rendered), e.g. `debezium.source.heartbeat.interval.ms: "10000"`
+##
+extraProperties: {}
+## @param existingConfigmap ConfigMap with a complete `application.properties` (replaces the rendered one; passwords still come from the env)
+##
+existingConfigmap: ""
+## @section Debezium Server workload parameters
+##
+
+## @param replicaCount Number of Debezium Server replicas (0 or 1: two would read the same replication slot)
+##
+replicaCount: 1
+## @param containerPorts.http Debezium Server HTTP port (Quarkus: health at /q/health)
+##
+containerPorts:
+  http: 8080
+## @param extraContainerPorts Array of additional container ports
+##
+extraContainerPorts: []
+## @param command Override default container command (useful when using custom images)
+##
+command: []
+## @param args Override default container args (useful when using custom images)
+##
+args: []
+## @param javaOpts JVM options (`JAVA_OPTS`)
+##
+javaOpts: "-XX:MaxRAMPercentage=75.0"
+## Configure extra options for the containers' probes
+## ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/#configure-probes
+## @param startupProbe.enabled Enable startupProbe (GET /q/health/started)
+## @param startupProbe.initialDelaySeconds Initial delay seconds for startupProbe
+## @param startupProbe.periodSeconds Period seconds for startupProbe
+## @param startupProbe.timeoutSeconds Timeout seconds for startupProbe
+## @param startupProbe.failureThreshold Failure threshold for startupProbe
+## @param startupProbe.successThreshold Success threshold for startupProbe
+##
+startupProbe:
+  enabled: true
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 60
+  successThreshold: 1
+## @param livenessProbe.enabled Enable livenessProbe (GET /q/health/live)
+## @param livenessProbe.initialDelaySeconds Initial delay seconds for livenessProbe
+## @param livenessProbe.periodSeconds Period seconds for livenessProbe
+## @param livenessProbe.timeoutSeconds Timeout seconds for livenessProbe
+## @param livenessProbe.failureThreshold Failure threshold for livenessProbe
+## @param livenessProbe.successThreshold Success threshold for livenessProbe
+##
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 0
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+  successThreshold: 1
+## @param readinessProbe.enabled Enable readinessProbe (GET /q/health/ready)
+## @param readinessProbe.initialDelaySeconds Initial delay seconds for readinessProbe
+## @param readinessProbe.periodSeconds Period seconds for readinessProbe
+## @param readinessProbe.timeoutSeconds Timeout seconds for readinessProbe
+## @param readinessProbe.failureThreshold Failure threshold for readinessProbe
+## @param readinessProbe.successThreshold Success threshold for readinessProbe
+##
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 0
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+  successThreshold: 1
+## @param customStartupProbe Custom startupProbe that overrides the default one
+##
+customStartupProbe: {}
+## @param customLivenessProbe Custom livenessProbe that overrides the default one
+##
+customLivenessProbe: {}
+## @param customReadinessProbe Custom readinessProbe that overrides the default one
+##
+customReadinessProbe: {}
+## Resource requests and limits
+## ref: https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/
+## @param resourcesPreset Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if resources is set (resources is recommended for production).
+## More information: https://github.com/bitnami/charts/blob/main/bitnami/common/templates/_resources.tpl#L15
+##
+resourcesPreset: "small"
+## @param resources Set container requests and limits for different resources like CPU or memory (essential for production workloads)
+##
+resources: {}
+## Configure Pods Security Context
+## @param podSecurityContext.enabled Enabled pods' Security Context
+## @param podSecurityContext.fsGroupChangePolicy Set filesystem group change policy
+## @param podSecurityContext.sysctls Set kernel settings using the sysctl interface
+## @param podSecurityContext.supplementalGroups Set filesystem extra groups
+## @param podSecurityContext.fsGroup Set pod's Security Context fsGroup (the image's files belong to group 0)
+##
+podSecurityContext:
+  enabled: true
+  fsGroupChangePolicy: Always
+  sysctls: []
+  supplementalGroups: []
+  fsGroup: 185
+## Configure Container Security Context (the upstream image runs as uid 185 "jboss", group 0)
+## @param containerSecurityContext.enabled Enabled containers' Security Context
+## @param containerSecurityContext.seLinuxOptions [object,nullable] Set SELinux options in container
+## @param containerSecurityContext.runAsUser Set containers' Security Context runAsUser
+## @param containerSecurityContext.runAsGroup Set containers' Security Context runAsGroup
+## @param containerSecurityContext.runAsNonRoot Set container's Security Context runAsNonRoot
+## @param containerSecurityContext.privileged Set container's Security Context privileged
+## @param containerSecurityContext.readOnlyRootFilesystem Set container's Security Context readOnlyRootFilesystem
+## @param containerSecurityContext.allowPrivilegeEscalation Set container's Security Context allowPrivilegeEscalation
+## @param containerSecurityContext.capabilities.drop List of capabilities to be dropped
+## @param containerSecurityContext.seccompProfile.type Set container's Security Context seccomp profile
+##
+containerSecurityContext:
+  enabled: true
+  seLinuxOptions: {}
+  runAsUser: 185
+  runAsGroup: 0
+  runAsNonRoot: true
+  privileged: false
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: "RuntimeDefault"
+## @param automountServiceAccountToken Mount Service Account token in pod
+##
+automountServiceAccountToken: false
+## @param hostAliases Add deployment host aliases
+##
+hostAliases: []
+## @param podLabels Additional pod labels
+##
+podLabels: {}
+## @param podAnnotations Additional pod annotations
+##
+podAnnotations: {}
+## @param podAffinityPreset Pod affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+##
+podAffinityPreset: ""
+## @param podAntiAffinityPreset Pod anti-affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+##
+podAntiAffinityPreset: soft
+## Node affinity preset
+##
+nodeAffinityPreset:
+  ## @param nodeAffinityPreset.type Node affinity preset type. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+  ##
+  type: ""
+  ## @param nodeAffinityPreset.key Node label key to match. Ignored if `affinity` is set.
+  ##
+  key: ""
+  ## @param nodeAffinityPreset.values Node label values to match. Ignored if `affinity` is set.
+  ##
+  values: []
+## @param affinity Affinity for pod assignment
+##
+affinity: {}
+## @param nodeSelector Node labels for pod assignment
+##
+nodeSelector: {}
+## @param tolerations Tolerations for pod assignment
+##
+tolerations: []
+## @param priorityClassName Priority class name
+##
+priorityClassName: ""
+## @param schedulerName Name of the k8s scheduler (other than default)
+##
+schedulerName: ""
+## @param topologySpreadConstraints Topology Spread Constraints for pod assignment
+##
+topologySpreadConstraints: []
+## @param terminationGracePeriodSeconds Seconds the pod needs to terminate gracefully (Debezium flushes offsets on stop)
+##
+terminationGracePeriodSeconds: 30
+## @param updateStrategy.type Workload update strategy: `Recreate` for the Deployment (the old pod must release the slot first), `RollingUpdate` for the StatefulSet
+## @param updateStrategy.rollingUpdate [object,nullable] Rolling update parameters
+##
+updateStrategy:
+  type: Recreate
+  rollingUpdate: {}
+## @param extraVolumes Optionally specify extra list of additional volumes
+##
+extraVolumes: []
+## @param extraVolumeMounts Optionally specify extra list of additional volumeMounts
+##
+extraVolumeMounts: []
+## @param initContainers Add additional init containers
+##
+initContainers: []
+## @param sidecars Add additional sidecar containers
+##
+sidecars: []
+## @param lifecycleHooks Lifecycle hooks for the container
+##
+lifecycleHooks: {}
+## @param extraEnvVars Array with extra environment variables
+##
+extraEnvVars: []
+## @param extraEnvVarsCM Name of existing ConfigMap containing extra env vars
+##
+extraEnvVarsCM: ""
+## @param extraEnvVarsSecret Name of existing Secret containing extra env vars
+##
+extraEnvVarsSecret: ""
+## @param dnsPolicy DNS Policy for pod
+##
+dnsPolicy: ""
+## @param dnsConfig DNS Configuration pod
+##
+dnsConfig: {}
+## @param pdb.create Enable a Pod Disruption Budget creation
+## @param pdb.minAvailable Minimum number/percentage of pods that should remain scheduled
+## @param pdb.maxUnavailable Maximum number/percentage of pods that may be made unavailable. Defaults to `1` if both `pdb.minAvailable` and `pdb.maxUnavailable` are empty.
+##
+pdb:
+  create: true
+  minAvailable: ""
+  maxUnavailable: ""
+## @section Traffic Exposure Parameters
+##
+
+## Service for the Quarkus HTTP port (health; Debezium Server has no inbound data path)
+##
+service:
+  ## @param service.type Service type
+  ##
+  type: ClusterIP
+  ## @param service.ports.http Service HTTP port
+  ##
+  ports:
+    http: 8080
+  ## @param service.clusterIP Service Cluster IP
+  ##
+  clusterIP: ""
+  ## @param service.annotations Additional custom annotations for the Service
+  ##
+  annotations: {}
+  ## @param service.extraPorts Extra ports to expose
+  ##
+  extraPorts: []
+## Network Policies
+##
+networkPolicy:
+  ## @param networkPolicy.enabled Specifies whether a NetworkPolicy should be created
+  ##
+  enabled: true
+  ## @param networkPolicy.allowExternal Don't require client label for connections
+  ##
+  allowExternal: true
+  ## @param networkPolicy.allowExternalEgress Allow the pod to access any range of port and all destinations.
+  ##
+  allowExternalEgress: true
+  ## @param networkPolicy.extraIngress [array] Add extra ingress rules to the NetworkPolicy
+  ##
+  extraIngress: []
+  ## @param networkPolicy.extraEgress [array] Add extra egress rules to the NetworkPolicy (ignored if allowExternalEgress=true)
+  ##
+  extraEgress: []
+  ## @param networkPolicy.ingressNSMatchLabels [object] Labels to match to allow traffic from other namespaces
+  ## @param networkPolicy.ingressNSPodMatchLabels [object] Pod labels to match to allow traffic from other namespaces
+  ##
+  ingressNSMatchLabels: {}
+  ingressNSPodMatchLabels: {}
+## @section Metrics parameters
+##
+
+## The image ships the Prometheus JMX exporter agent (lib_metrics, config/metrics.yml); JMX_EXPORTER_PORT turns it on
+##
+metrics:
+  ## @param metrics.enabled Start the JMX exporter agent and create the metrics Service
+  ##
+  enabled: false
+  ## @param metrics.containerPort JMX exporter port (`JMX_EXPORTER_PORT`)
+  ##
+  containerPort: 9404
+  ## @param metrics.service.port Metrics service port
+  ## @param metrics.service.annotations Annotations for the metrics service
+  ##
+  service:
+    port: 9404
+    annotations: {}
+  ## Prometheus Operator ServiceMonitor configuration
+  ##
+  serviceMonitor:
+    ## @param metrics.serviceMonitor.enabled Create ServiceMonitor Resource for scraping metrics using PrometheusOperator
+    ##
+    enabled: false
+    ## @param metrics.serviceMonitor.namespace Namespace which Prometheus is running in
+    ##
+    namespace: ""
+    ## @param metrics.serviceMonitor.interval Interval at which metrics should be scraped
+    ##
+    interval: 30s
+    ## @param metrics.serviceMonitor.scrapeTimeout Specify the timeout after which the scrape is ended
+    ##
+    scrapeTimeout: ""
+    ## @param metrics.serviceMonitor.labels Additional labels that can be used so ServiceMonitor will be discovered by Prometheus
+    ##
+    labels: {}
+    ## @param metrics.serviceMonitor.annotations Additional annotations for the ServiceMonitor
+    ##
+    annotations: {}
+    ## @param metrics.serviceMonitor.selector Prometheus instance selector labels
+    ##
+    selector: {}
+    ## @param metrics.serviceMonitor.relabelings RelabelConfigs to apply to samples before scraping
+    ##
+    relabelings: []
+    ## @param metrics.serviceMonitor.metricRelabelings MetricRelabelConfigs to apply to samples before ingestion
+    ##
+    metricRelabelings: []
+    ## @param metrics.serviceMonitor.honorLabels honorLabels chooses the metric's labels on collisions with target labels
+    ##
+    honorLabels: false
+    ## @param metrics.serviceMonitor.jobLabel The name of the label on the target service to use as the job name in prometheus.
+    ##
+    jobLabel: ""
+## @section Other Parameters
+##
+
+## ServiceAccount configuration
+##
+serviceAccount:
+  ## @param serviceAccount.create Specifies whether a ServiceAccount should be created
+  ##
+  create: true
+  ## @param serviceAccount.name The name of the ServiceAccount to use.
+  ##
+  name: ""
+  ## @param serviceAccount.automountServiceAccountToken Automount service account token for the server service account
+  ##
+  automountServiceAccountToken: false
+  ## @param serviceAccount.annotations Annotations for service account. Evaluated as a template. Only used if `create` is `true`.
+  ##
+  annotations: {}

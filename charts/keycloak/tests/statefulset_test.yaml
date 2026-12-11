@@ -1,0 +1,189 @@
+suite: keycloak statefulset
+release:
+  name: my
+  namespace: iam
+set:
+  auth.existingSecret: kc-admin
+  externalDatabase.host: pg-postgresql
+  externalDatabase.existingSecret: kc-db
+templates:
+  - statefulset.yaml
+  - configmap-env-vars.yaml
+  - realm-configmap.yaml
+tests:
+  - it: fails without auth.existingSecret, never generating a password
+    template: statefulset.yaml
+    set:
+      auth.existingSecret: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "keycloak: auth.existingSecret is required; this chart never generates passwords"
+  - it: fails without the external database
+    template: statefulset.yaml
+    set:
+      externalDatabase.host: ""
+      externalDatabase.existingSecret: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "keycloak: externalDatabase.host is required"
+  - it: runs the upstream image pinned by digest with kc.sh start
+    template: statefulset.yaml
+    asserts:
+      - isKind:
+          of: StatefulSet
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: quay.io/keycloak/keycloak@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: [/opt/keycloak/bin/kc.sh]
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: [start]
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsUser
+          value: 1000
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+  - it: reads both passwords from the existing secrets
+    template: statefulset.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: KC_BOOTSTRAP_ADMIN_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: kc-admin
+                key: admin-password
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: KC_DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: kc-db
+                key: db-password
+  - it: probes the management port health endpoints
+    template: statefulset.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet
+          value:
+            path: /health/ready
+            port: management
+            scheme: HTTP
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.path
+          value: /health/live
+      - contains:
+          path: spec.template.spec.containers[0].ports
+          content:
+            name: management
+            containerPort: 9000
+            protocol: TCP
+  - it: seeds the writable directories for a read-only root filesystem
+    template: statefulset.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: prepare-write-dirs
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: empty-dir
+            mountPath: /opt/keycloak/lib/quarkus
+            subPath: app-quarkus-dir
+  - it: renders the upstream KC_* configuration
+    template: configmap-env-vars.yaml
+    asserts:
+      - equal:
+          path: data.KC_DB
+          value: postgres
+      - equal:
+          path: data.KC_DB_URL_HOST
+          value: pg-postgresql
+      - equal:
+          path: data.KC_DB_URL_PORT
+          value: "5432"
+      - equal:
+          path: data.KC_DB_USERNAME
+          value: keycloak
+      - equal:
+          path: data.KC_PROXY_HEADERS
+          value: xforwarded
+      - equal:
+          path: data.KC_HEALTH_ENABLED
+          value: "true"
+      - equal:
+          path: data.KC_HOSTNAME_STRICT
+          value: "false"
+      - notExists:
+          path: data.KC_DB_PASSWORD
+  - it: derives KC_HOSTNAME from the ingress
+    template: configmap-env-vars.yaml
+    set:
+      ingress.enabled: true
+      ingress.hostname: sso.example.com
+      ingress.tls: true
+    asserts:
+      - equal:
+          path: data.KC_HOSTNAME
+          value: https://sso.example.com
+      - equal:
+          path: data.KC_HOSTNAME_STRICT
+          value: "true"
+  - it: takes the database user from the secret when a user key is set
+    template: statefulset.yaml
+    set:
+      externalDatabase.existingSecretUserKey: db-user
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: KC_DB_USERNAME
+            valueFrom:
+              secretKeyRef:
+                name: kc-db
+                key: db-user
+  - it: imports realms from a chart ConfigMap
+    set:
+      realmImport.enabled: true
+      realmImport.realms:
+        demo.json: '{"realm": "demo"}'
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --import-realm
+        template: statefulset.yaml
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: realms
+            mountPath: /opt/keycloak/data/import
+            readOnly: true
+        template: statefulset.yaml
+      - equal:
+          path: data["demo.json"]
+          value: |
+            {"realm": "demo"}
+        template: realm-configmap.yaml
+  - it: uses an existing realm ConfigMap without rendering one
+    set:
+      realmImport.enabled: true
+      realmImport.existingConfigmap: my-realms
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: realm-configmap.yaml
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: realms
+            configMap:
+              name: my-realms
+        template: statefulset.yaml

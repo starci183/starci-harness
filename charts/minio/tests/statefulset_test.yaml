@@ -1,0 +1,149 @@
+suite: minio statefulset
+templates:
+  - statefulset.yaml
+release:
+  name: my
+  namespace: storage
+set:
+  auth.existingSecret: minio-auth
+tests:
+  - it: renders one StatefulSet with one replica and one PVC template
+    asserts:
+      - isKind:
+          of: StatefulSet
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: spec.serviceName
+          value: my-minio-headless
+      - lengthEqual:
+          path: spec.volumeClaimTemplates
+          count: 1
+      - equal:
+          path: spec.volumeClaimTemplates[0].metadata.name
+          value: data
+  - it: fails without auth.existingSecret and never generates a password
+    set:
+      auth.existingSecret: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "minio: auth.existingSecret is required; this chart never generates passwords"
+  - it: rejects more than one replica (schema)
+    set:
+      replicaCount: 4
+    asserts:
+      - failedTemplate: {}
+  - it: renders the image by digest
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/starci183/minio@sha256:ec6dfba54eaa8e0d77bed9e7c6d86df90ad341f914ecfd3d613f0f811155f40f
+  - it: runs minio server on the data mount with the console address
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].command
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: [server, /data, --address, ":9000", --console-address, ":9001"]
+      - equal:
+          path: spec.template.spec.containers[0].ports
+          value:
+            - name: api
+              containerPort: 9000
+            - name: console
+              containerPort: 9001
+  - it: reads the root credentials as files from the existing secret
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MINIO_ROOT_USER_FILE
+            value: /opt/starci/minio/secrets/root-user
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MINIO_ROOT_PASSWORD_FILE
+            value: /opt/starci/minio/secrets/root-password
+      - equal:
+          path: spec.template.spec.volumes[?(@.name=="minio-credentials")].secret.secretName
+          value: minio-auth
+  - it: uses secretKeyRef with custom keys when password files are off
+    set:
+      auth.usePasswordFiles: false
+      auth.rootUserSecretKey: user
+      auth.rootPasswordSecretKey: pass
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MINIO_ROOT_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: minio-auth
+                key: pass
+      - notContains:
+          path: spec.template.spec.volumes
+          content:
+            name: minio-credentials
+          any: true
+  - it: probes the MinIO health endpoints
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet
+          value:
+            path: /minio/health/live
+            port: api
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet
+          value:
+            path: /minio/health/ready
+            port: api
+  - it: runs as uid 10001 with a read-only root filesystem
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 10001
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsUser
+          value: 10001
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: empty-dir
+            mountPath: /tmp
+            subPath: tmp-dir
+  - it: turns the console off
+    set:
+      console.enabled: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MINIO_BROWSER
+            value: "off"
+  - it: uses an existing claim
+    set:
+      persistence.existingClaim: my-claim
+    asserts:
+      - notExists:
+          path: spec.volumeClaimTemplates
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: data
+            persistentVolumeClaim:
+              claimName: my-claim
+  - it: adds the volumePermissions init container
+    set:
+      volumePermissions.enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext.runAsUser
+          value: 0
+      - matchRegex:
+          path: spec.template.spec.initContainers[0].command[2]
+          pattern: "chown 10001:10001 /data"

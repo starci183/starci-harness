@@ -1,0 +1,23 @@
+# ct-style install values for kind. The test Secret is created by the release itself (dummy literals, CI only).
+# The issuer is the sibling keycloak chart installed with its ci values as release "kc" (realm "ci") in the same namespace;
+# oauth2-proxy fetches its discovery document at start, so the pod only becomes Ready when the issuer answers.
+auth:
+  existingSecret: oauth2-proxy-ci-auth
+configuration:
+  provider: oidc
+  oidcIssuerUrl: http://kc-keycloak/realms/ci
+  redirectUrl: http://oauth2-proxy.local/oauth2/callback
+  cookieSecure: false
+metrics:
+  enabled: true
+extraDeploy:
+  - apiVersion: v1
+    kind: Secret
+    metadata:
+      name: oauth2-proxy-ci-auth
+      namespace: "{{ include \"common.names.namespace\" . }}"
+    type: Opaque
+    stringData:
+      client-id: ci-client
+      client-secret: ci-only-client-secret
+      cookie-secret: ci-only-cookie-secret-32-bytes!!

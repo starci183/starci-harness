@@ -1,0 +1,43 @@
+suite: debezium-server network and metrics
+release:
+  name: my
+  namespace: cdc
+set:
+  source.postgresql.host: pg-postgresql
+  source.postgresql.database: app
+  source.postgresql.existingSecret: pg-auth
+  sink.redis.address: redis:6380
+tests:
+  - it: allows egress to PostgreSQL and Redis when external egress is off
+    template: networkpolicy.yaml
+    set:
+      networkPolicy.allowExternalEgress: false
+    asserts:
+      - contains:
+          path: spec.egress
+          content:
+            ports:
+              - port: 5432
+              - port: 6380
+  - it: renders the metrics Service and ServiceMonitor
+    templates:
+      - metrics-service.yaml
+      - servicemonitor.yaml
+    set:
+      metrics.enabled: true
+      metrics.serviceMonitor.enabled: true
+    asserts:
+      - equal:
+          path: spec.ports[0].port
+          value: 9404
+        template: metrics-service.yaml
+      - equal:
+          path: spec.endpoints[0].port
+          value: http-metrics
+        template: servicemonitor.yaml
+  - it: exposes the health port
+    template: service.yaml
+    asserts:
+      - equal:
+          path: spec.ports[0].port
+          value: 8080

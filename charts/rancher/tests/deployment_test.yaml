@@ -1,0 +1,123 @@
+suite: rancher deployment
+release:
+  name: rancher
+  namespace: cattle-system
+set:
+  auth.existingSecret: bootstrap-secret
+  hostname: rancher.example.com
+templates:
+  - deployment.yaml
+  - configmap.yaml
+tests:
+  - it: fails without auth.existingSecret, never generating a password
+    template: deployment.yaml
+    set:
+      auth.existingSecret: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "rancher: auth.existingSecret is required; this chart never generates passwords"
+  - it: fails outside cattle-system
+    template: deployment.yaml
+    release:
+      namespace: default
+    asserts:
+      - failedTemplate:
+          errorPattern: 'Rancher must be installed in the namespace "cattle-system"'
+  - it: runs rancher/rancher by digest with TLS external args
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: docker.io/rancher/rancher@sha256:d47e1121e97c14b2b5fdada72e53d0b5384faed2d19f370b2e20685b899b0627
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - --no-cacerts
+            - --http-listen-port=80
+            - --https-listen-port=443
+            - --add-local=true
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: rancher-critical
+      - equal:
+          path: spec.template.metadata.labels.app
+          value: rancher
+  - it: keeps the CA certs with Rancher self-signed TLS
+    template: deployment.yaml
+    set:
+      tls: rancher
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --no-cacerts
+  - it: wires the bootstrap password, server URL and peer env
+    template: deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CATTLE_BOOTSTRAP_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: bootstrap-secret
+                key: bootstrapPassword
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CATTLE_SERVER_URL
+            value: https://rancher.example.com
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CATTLE_NAMESPACE
+            value: cattle-system
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CATTLE_PEER_SERVICE
+            value: rancher
+  - it: copies the chart assets with the pinned rancher-assets image
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].image
+          value: docker.io/rancher/rancher-assets@sha256:f9921347734bbd46cd118a80f545b2438486767f941d9661d4a6fd49ca4ea750
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: rancher-charts
+            mountPath: /var/lib/rancher-data/local-catalogs/v2
+  - it: probes /healthz and applies the harness resources
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet
+          value:
+            path: /healthz
+            port: http
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 3Gi
+  - it: adds the audit log env and sidecar when enabled
+    template: deployment.yaml
+    set:
+      auditLog.enabled: true
+      auditLog.level: 1
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AUDIT_LEVEL
+            value: "1"
+      - equal:
+          path: spec.template.spec.containers[1].name
+          value: rancher-audit-log

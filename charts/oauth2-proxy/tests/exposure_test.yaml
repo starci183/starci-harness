@@ -1,0 +1,58 @@
+suite: oauth2-proxy exposure and metrics
+release:
+  name: my
+  namespace: edge
+set:
+  auth.existingSecret: o2p-auth
+  configuration.oidcIssuerUrl: https://sso.example.com/realms/main
+tests:
+  - it: renders the metrics Service and ServiceMonitor
+    templates:
+      - metrics-service.yaml
+      - servicemonitor.yaml
+    set:
+      metrics.enabled: true
+      metrics.serviceMonitor.enabled: true
+    asserts:
+      - equal:
+          path: spec.ports[0].port
+          value: 44180
+        template: metrics-service.yaml
+      - equal:
+          path: spec.endpoints[0].port
+          value: http-metrics
+        template: servicemonitor.yaml
+      - equal:
+          path: spec.endpoints[0].path
+          value: /metrics
+        template: servicemonitor.yaml
+  - it: renders no metrics objects by default
+    templates:
+      - metrics-service.yaml
+      - servicemonitor.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: routes /oauth2 on the ingress host
+    template: ingress.yaml
+    set:
+      ingress.enabled: true
+      ingress.hostname: app.example.com
+      ingress.tls: true
+    asserts:
+      - equal:
+          path: spec.rules[0].http.paths[0].path
+          value: /oauth2
+      - equal:
+          path: spec.tls[0].secretName
+          value: app.example.com-tls
+  - it: opens the metrics port in the NetworkPolicy
+    template: networkpolicy.yaml
+    set:
+      metrics.enabled: true
+    asserts:
+      - contains:
+          path: spec.ingress
+          content:
+            ports:
+              - port: 44180

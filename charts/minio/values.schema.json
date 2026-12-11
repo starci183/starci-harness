@@ -1,0 +1,1328 @@
+{
+    "title": "Chart Values",
+    "type": "object",
+    "properties": {
+        "global": {
+            "type": "object",
+            "properties": {
+                "imageRegistry": {
+                    "type": "string",
+                    "description": "Global Docker image registry",
+                    "default": ""
+                },
+                "imagePullSecrets": {
+                    "type": "array",
+                    "description": "Global Docker registry secret names as an array",
+                    "default": [],
+                    "items": {}
+                },
+                "defaultStorageClass": {
+                    "type": "string",
+                    "description": "Global default StorageClass for Persistent Volume(s)",
+                    "default": ""
+                },
+                "security": {
+                    "type": "object",
+                    "properties": {
+                        "allowInsecureImages": {
+                            "type": "boolean",
+                            "description": "Allows skipping image verification",
+                            "default": false
+                        }
+                    }
+                },
+                "compatibility": {
+                    "type": "object",
+                    "properties": {
+                        "openshift": {
+                            "type": "object",
+                            "properties": {
+                                "adaptSecurityContext": {
+                                    "type": "string",
+                                    "description": "Adapt the securityContext sections of the deployment to make them compatible with Openshift restricted-v2 SCC: remove runAsUser, runAsGroup and fsGroup and let the platform use their allowed default IDs. Possible values: auto (apply if the detected running cluster is Openshift), force (perform the adaptation always), disabled (do not perform adaptation)",
+                                    "default": "auto"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "nameOverride": {
+            "type": "string",
+            "description": "String to partially override common.names.fullname template (will maintain the release name)",
+            "default": ""
+        },
+        "namespaceOverride": {
+            "type": "string",
+            "description": "String to fully override common.names.namespace",
+            "default": ""
+        },
+        "fullnameOverride": {
+            "type": "string",
+            "description": "String to fully override common.names.fullname template",
+            "default": ""
+        },
+        "commonLabels": {
+            "type": "object",
+            "description": "Labels to add to all deployed objects",
+            "default": {}
+        },
+        "commonAnnotations": {
+            "type": "object",
+            "description": "Annotations to add to all deployed objects",
+            "default": {}
+        },
+        "kubeVersion": {
+            "type": "string",
+            "description": "Force target Kubernetes version (using Helm capabilities if not set)",
+            "default": ""
+        },
+        "apiVersions": {
+            "type": "array",
+            "description": "Override Kubernetes API versions reported by .Capabilities",
+            "default": [],
+            "items": {}
+        },
+        "clusterDomain": {
+            "type": "string",
+            "description": "Default Kubernetes cluster domain",
+            "default": "cluster.local"
+        },
+        "extraDeploy": {
+            "type": "array",
+            "description": "Array of extra objects to deploy with the release",
+            "default": [],
+            "items": {}
+        },
+        "diagnosticMode": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable diagnostic mode (all probes will be disabled and the command will be overridden)",
+                    "default": false
+                },
+                "command": {
+                    "type": "array",
+                    "description": "Command to override all containers in the statefulset",
+                    "default": [
+                        "sleep"
+                    ],
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "args": {
+                    "type": "array",
+                    "description": "Args to override all containers in the statefulset",
+                    "default": [
+                        "infinity"
+                    ],
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "image": {
+            "type": "object",
+            "properties": {
+                "registry": {
+                    "type": "string",
+                    "description": "MinIO&reg; image registry",
+                    "default": "ghcr.io"
+                },
+                "repository": {
+                    "type": "string",
+                    "description": "MinIO&reg; image repository",
+                    "default": "starci183/minio"
+                },
+                "tag": {
+                    "type": "string",
+                    "description": "MinIO&reg; image tag (immutable tags are recommended)",
+                    "default": "RELEASE.2025-10-15T17-29-55Z-starci.1"
+                },
+                "digest": {
+                    "type": "string",
+                    "description": "MinIO&reg; image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag",
+                    "default": "sha256:ec6dfba54eaa8e0d77bed9e7c6d86df90ad341f914ecfd3d613f0f811155f40f"
+                },
+                "pullPolicy": {
+                    "type": "string",
+                    "description": "Image pull policy",
+                    "default": "IfNotPresent"
+                },
+                "pullSecrets": {
+                    "type": "array",
+                    "description": "Specify docker-registry secret names as an array",
+                    "default": [],
+                    "items": {}
+                },
+                "debug": {
+                    "type": "boolean",
+                    "description": "Unused by this image (kept for Bitnami values compatibility)",
+                    "default": false
+                }
+            }
+        },
+        "auth": {
+            "type": "object",
+            "properties": {
+                "existingSecret": {
+                    "type": "string",
+                    "description": "Existing secret with the root credentials (REQUIRED, the chart never generates one)",
+                    "default": ""
+                },
+                "rootUserSecretKey": {
+                    "type": "string",
+                    "description": "Key where the MINIO_ROOT_USER username is being stored inside the existing secret `auth.existingSecret`",
+                    "default": "root-user"
+                },
+                "rootPasswordSecretKey": {
+                    "type": "string",
+                    "description": "Key where the MINIO_ROOT_PASSWORD password is being stored inside the existing secret `auth.existingSecret`",
+                    "default": "root-password"
+                },
+                "usePasswordFiles": {
+                    "type": "boolean",
+                    "description": "Mount credentials as files (MINIO_ROOT_USER_FILE / MINIO_ROOT_PASSWORD_FILE) instead of using environment variables",
+                    "default": true
+                }
+            }
+        },
+        "console": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable the embedded MinIO&reg; Console (`MINIO_BROWSER`)",
+                    "default": true
+                }
+            }
+        },
+        "extraEnvVars": {
+            "type": "array",
+            "description": "Extra environment variables to be set on MinIO&reg; container",
+            "default": [],
+            "items": {}
+        },
+        "extraEnvVarsCM": {
+            "type": "string",
+            "description": "ConfigMap with extra environment variables",
+            "default": ""
+        },
+        "extraEnvVarsSecret": {
+            "type": "string",
+            "description": "Secret with extra environment variables",
+            "default": ""
+        },
+        "command": {
+            "type": "array",
+            "description": "Default container command (useful when using custom images). Use array form",
+            "default": [],
+            "items": {}
+        },
+        "args": {
+            "type": "array",
+            "description": "Default container args (useful when using custom images). Use array form",
+            "default": [],
+            "items": {}
+        },
+        "replicaCount": {
+            "type": "integer",
+            "description": "Number of MinIO&reg; pods. Only 0 or 1 is supported (standalone only)",
+            "default": 1,
+            "enum": [
+                0,
+                1
+            ]
+        },
+        "schedulerName": {
+            "type": "string",
+            "description": "Specifies the schedulerName, if it's nil uses kube-scheduler",
+            "default": ""
+        },
+        "terminationGracePeriodSeconds": {
+            "type": "string",
+            "description": "In seconds, time the given to the MinIO pod needs to terminate gracefully",
+            "default": ""
+        },
+        "updateStrategy": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "description": "MinIO&reg; statefulset update strategy type",
+                    "default": "RollingUpdate"
+                }
+            }
+        },
+        "automountServiceAccountToken": {
+            "type": "boolean",
+            "description": "Mount Service Account token in pod",
+            "default": false
+        },
+        "hostAliases": {
+            "type": "array",
+            "description": "MinIO&reg; pod host aliases",
+            "default": [],
+            "items": {}
+        },
+        "containerPorts": {
+            "type": "object",
+            "properties": {
+                "api": {
+                    "type": "number",
+                    "description": "MinIO&reg; container port to open for MinIO&reg; API",
+                    "default": 9000
+                },
+                "console": {
+                    "type": "number",
+                    "description": "MinIO&reg; container port to open for MinIO&reg; Console",
+                    "default": 9001
+                }
+            }
+        },
+        "podSecurityContext": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable pod Security Context",
+                    "default": true
+                },
+                "sysctls": {
+                    "type": "array",
+                    "description": "Set kernel settings using the sysctl interface",
+                    "default": [],
+                    "items": {}
+                },
+                "supplementalGroups": {
+                    "type": "array",
+                    "description": "Set filesystem extra groups",
+                    "default": [],
+                    "items": {}
+                },
+                "fsGroup": {
+                    "type": "number",
+                    "description": "Group ID for the container (minio group of the image is 10001)",
+                    "default": 10001
+                },
+                "fsGroupChangePolicy": {
+                    "type": "string",
+                    "description": "When K8s should preform chown on attached volumes",
+                    "default": "OnRootMismatch"
+                },
+                "seccompProfile": {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "type": "string",
+                            "description": "Set pod's Security Context seccomp profile",
+                            "default": "RuntimeDefault"
+                        }
+                    }
+                }
+            }
+        },
+        "containerSecurityContext": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enabled containers' Security Context",
+                    "default": true
+                },
+                "runAsUser": {
+                    "type": "number",
+                    "description": "Set containers' Security Context runAsUser (minio user of the image is 10001)",
+                    "default": 10001
+                },
+                "runAsGroup": {
+                    "type": "number",
+                    "description": "Set containers' Security Context runAsGroup",
+                    "default": 10001
+                },
+                "runAsNonRoot": {
+                    "type": "boolean",
+                    "description": "Set container's Security Context runAsNonRoot",
+                    "default": true
+                },
+                "privileged": {
+                    "type": "boolean",
+                    "description": "Set container's Security Context privileged",
+                    "default": false
+                },
+                "readOnlyRootFilesystem": {
+                    "type": "boolean",
+                    "description": "Set container's Security Context readOnlyRootFilesystem",
+                    "default": true
+                },
+                "allowPrivilegeEscalation": {
+                    "type": "boolean",
+                    "description": "Set container's Security Context allowPrivilegeEscalation",
+                    "default": false
+                },
+                "capabilities": {
+                    "type": "object",
+                    "properties": {
+                        "drop": {
+                            "type": "array",
+                            "description": "List of capabilities to be dropped",
+                            "default": [
+                                "ALL"
+                            ],
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "seccompProfile": {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "type": "string",
+                            "description": "Set container's Security Context seccomp profile",
+                            "default": "RuntimeDefault"
+                        }
+                    }
+                }
+            }
+        },
+        "podLabels": {
+            "type": "object",
+            "description": "Extra labels for MinIO&reg; pods",
+            "default": {}
+        },
+        "podAnnotations": {
+            "type": "object",
+            "description": "Annotations for MinIO&reg; pods",
+            "default": {}
+        },
+        "podAffinityPreset": {
+            "type": "string",
+            "description": "Pod affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`",
+            "default": ""
+        },
+        "podAntiAffinityPreset": {
+            "type": "string",
+            "description": "Pod anti-affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`",
+            "default": "soft"
+        },
+        "nodeAffinityPreset": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "description": "Node affinity preset type. Ignored if `affinity` is set. Allowed values: `soft` or `hard`",
+                    "default": ""
+                },
+                "key": {
+                    "type": "string",
+                    "description": "Node label key to match. Ignored if `affinity` is set.",
+                    "default": ""
+                },
+                "values": {
+                    "type": "array",
+                    "description": "Node label values to match. Ignored if `affinity` is set.",
+                    "default": [],
+                    "items": {}
+                }
+            }
+        },
+        "affinity": {
+            "type": "object",
+            "description": "Affinity for pod assignment. Evaluated as a template.",
+            "default": {}
+        },
+        "nodeSelector": {
+            "type": "object",
+            "description": "Node labels for pod assignment. Evaluated as a template.",
+            "default": {}
+        },
+        "tolerations": {
+            "type": "array",
+            "description": "Tolerations for pod assignment. Evaluated as a template.",
+            "default": [],
+            "items": {}
+        },
+        "topologySpreadConstraints": {
+            "type": "array",
+            "description": "Topology Spread Constraints for MinIO&reg; pods assignment spread across your cluster among failure-domains",
+            "default": [],
+            "items": {}
+        },
+        "priorityClassName": {
+            "type": "string",
+            "description": "MinIO&reg; pods' priorityClassName",
+            "default": ""
+        },
+        "runtimeClassName": {
+            "type": "string",
+            "description": "Name of the runtime class to be used by MinIO&reg; pods'",
+            "default": ""
+        },
+        "resourcesPreset": {
+            "type": "string",
+            "description": "Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if resources is set (resources is recommended for production).",
+            "default": "micro"
+        },
+        "resources": {
+            "type": "object",
+            "description": "Set container requests and limits for different resources like CPU or memory (essential for production workloads)",
+            "default": {}
+        },
+        "livenessProbe": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable livenessProbe (GET /minio/health/live)",
+                    "default": true
+                },
+                "initialDelaySeconds": {
+                    "type": "number",
+                    "description": "Initial delay seconds for livenessProbe",
+                    "default": 5
+                },
+                "periodSeconds": {
+                    "type": "number",
+                    "description": "Period seconds for livenessProbe",
+                    "default": 5
+                },
+                "timeoutSeconds": {
+                    "type": "number",
+                    "description": "Timeout seconds for livenessProbe",
+                    "default": 5
+                },
+                "failureThreshold": {
+                    "type": "number",
+                    "description": "Failure threshold for livenessProbe",
+                    "default": 5
+                },
+                "successThreshold": {
+                    "type": "number",
+                    "description": "Success threshold for livenessProbe",
+                    "default": 1
+                }
+            }
+        },
+        "readinessProbe": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable readinessProbe (GET /minio/health/ready)",
+                    "default": true
+                },
+                "initialDelaySeconds": {
+                    "type": "number",
+                    "description": "Initial delay seconds for readinessProbe",
+                    "default": 5
+                },
+                "periodSeconds": {
+                    "type": "number",
+                    "description": "Period seconds for readinessProbe",
+                    "default": 5
+                },
+                "timeoutSeconds": {
+                    "type": "number",
+                    "description": "Timeout seconds for readinessProbe",
+                    "default": 1
+                },
+                "failureThreshold": {
+                    "type": "number",
+                    "description": "Failure threshold for readinessProbe",
+                    "default": 5
+                },
+                "successThreshold": {
+                    "type": "number",
+                    "description": "Success threshold for readinessProbe",
+                    "default": 1
+                }
+            }
+        },
+        "startupProbe": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable startupProbe",
+                    "default": false
+                },
+                "initialDelaySeconds": {
+                    "type": "number",
+                    "description": "Initial delay seconds for startupProbe",
+                    "default": 0
+                },
+                "periodSeconds": {
+                    "type": "number",
+                    "description": "Period seconds for startupProbe",
+                    "default": 10
+                },
+                "timeoutSeconds": {
+                    "type": "number",
+                    "description": "Timeout seconds for startupProbe",
+                    "default": 5
+                },
+                "failureThreshold": {
+                    "type": "number",
+                    "description": "Failure threshold for startupProbe",
+                    "default": 60
+                },
+                "successThreshold": {
+                    "type": "number",
+                    "description": "Success threshold for startupProbe",
+                    "default": 1
+                }
+            }
+        },
+        "customLivenessProbe": {
+            "type": "object",
+            "description": "Override default liveness probe",
+            "default": {}
+        },
+        "customReadinessProbe": {
+            "type": "object",
+            "description": "Override default readiness probe",
+            "default": {}
+        },
+        "customStartupProbe": {
+            "type": "object",
+            "description": "Override default startup probe",
+            "default": {}
+        },
+        "lifecycleHooks": {
+            "type": "object",
+            "description": "for the MinIO&reg container(s) to automate configuration before or after startup",
+            "default": {}
+        },
+        "extraVolumes": {
+            "type": "array",
+            "description": "Optionally specify extra list of additional volumes for MinIO&reg; pods",
+            "default": [],
+            "items": {}
+        },
+        "extraVolumeMounts": {
+            "type": "array",
+            "description": "Optionally specify extra list of additional volumeMounts for MinIO&reg; container(s)",
+            "default": [],
+            "items": {}
+        },
+        "initContainers": {
+            "type": "array",
+            "description": "Add additional init containers to the MinIO&reg; pods",
+            "default": [],
+            "items": {}
+        },
+        "sidecars": {
+            "type": "array",
+            "description": "Add additional sidecar containers to the MinIO&reg; pods",
+            "default": [],
+            "items": {}
+        },
+        "pdb": {
+            "type": "object",
+            "properties": {
+                "create": {
+                    "type": "boolean",
+                    "description": "Enable/disable a Pod Disruption Budget creation",
+                    "default": true
+                },
+                "minAvailable": {
+                    "type": "string",
+                    "description": "Minimum number/percentage of pods that must still be available after the eviction",
+                    "default": ""
+                },
+                "maxUnavailable": {
+                    "type": "string",
+                    "description": "Maximum number/percentage of pods that may be made unavailable after the eviction. Defaults to `1` if both `pdb.minAvailable` and `pdb.maxUnavailable` are empty.",
+                    "default": ""
+                }
+            }
+        },
+        "volumePermissions": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable init container that changes the owner/group of the PV mount point to `runAsUser:fsGroup`",
+                    "default": false
+                },
+                "resourcesPreset": {
+                    "type": "string",
+                    "description": "Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if volumePermissions.resources is set (volumePermissions.resources is recommended for production).",
+                    "default": "nano"
+                },
+                "resources": {
+                    "type": "object",
+                    "description": "Set container requests and limits for different resources like CPU or memory (essential for production workloads)",
+                    "default": {}
+                },
+                "containerSecurityContext": {
+                    "type": "object",
+                    "properties": {
+                        "runAsUser": {
+                            "type": "number",
+                            "description": "Set init container's Security Context runAsUser",
+                            "default": 0
+                        }
+                    }
+                }
+            }
+        },
+        "service": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "description": "MinIO&reg; service type",
+                    "default": "ClusterIP"
+                },
+                "ports": {
+                    "type": "object",
+                    "properties": {
+                        "api": {
+                            "type": "number",
+                            "description": "MinIO&reg; API service port",
+                            "default": 9000
+                        },
+                        "console": {
+                            "type": "number",
+                            "description": "MinIO&reg; Console service port",
+                            "default": 9001
+                        }
+                    }
+                },
+                "nodePorts": {
+                    "type": "object",
+                    "properties": {
+                        "api": {
+                            "type": "string",
+                            "description": "Specify the MinIO&reg API nodePort value for the LoadBalancer and NodePort service types",
+                            "default": ""
+                        },
+                        "console": {
+                            "type": "string",
+                            "description": "Specify the MinIO&reg Console nodePort value for the LoadBalancer and NodePort service types",
+                            "default": ""
+                        }
+                    }
+                },
+                "clusterIP": {
+                    "type": "string",
+                    "description": "Service Cluster IP",
+                    "default": ""
+                },
+                "loadBalancerIP": {
+                    "type": "string",
+                    "description": "loadBalancerIP if service type is `LoadBalancer` (optional, cloud specific)",
+                    "default": ""
+                },
+                "loadBalancerClass": {
+                    "type": "string",
+                    "description": "Load balancer class if service type is `LoadBalancer`",
+                    "default": ""
+                },
+                "loadBalancerSourceRanges": {
+                    "type": "array",
+                    "description": "Addresses that are allowed when service is LoadBalancer",
+                    "default": [],
+                    "items": {}
+                },
+                "externalTrafficPolicy": {
+                    "type": "string",
+                    "description": "Enable client source IP preservation",
+                    "default": "Cluster"
+                },
+                "extraPorts": {
+                    "type": "array",
+                    "description": "Extra ports to expose in the service (normally used with the `sidecar` value)",
+                    "default": [],
+                    "items": {}
+                },
+                "annotations": {
+                    "type": "object",
+                    "description": "Annotations for MinIO&reg; service",
+                    "default": {}
+                },
+                "sessionAffinity": {
+                    "type": "string",
+                    "description": "Session Affinity for Kubernetes service, can be \"None\" or \"ClientIP\"",
+                    "default": "None"
+                },
+                "sessionAffinityConfig": {
+                    "type": "object",
+                    "description": "Additional settings for the sessionAffinity",
+                    "default": {}
+                },
+                "headless": {
+                    "type": "object",
+                    "properties": {
+                        "annotations": {
+                            "type": "object",
+                            "description": "Annotations for the headless service",
+                            "default": {}
+                        }
+                    }
+                }
+            }
+        },
+        "networkPolicy": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable creation of NetworkPolicy resources",
+                    "default": true
+                },
+                "allowExternal": {
+                    "type": "boolean",
+                    "description": "The Policy model to apply",
+                    "default": true
+                },
+                "allowExternalEgress": {
+                    "type": "boolean",
+                    "description": "Allow the pod to access any range of port and all destinations.",
+                    "default": true
+                },
+                "addExternalClientAccess": {
+                    "type": "boolean",
+                    "description": "Allow access from pods with client label set to \"true\". Ignored if `networkPolicy.allowExternal` is true.",
+                    "default": true
+                },
+                "extraIngress": {
+                    "type": "array",
+                    "description": "Add extra ingress rules to the NetworkPolicy",
+                    "default": "[]",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "extraEgress": {
+                    "type": "array",
+                    "description": "Add extra egress rules to the NetworkPolicy",
+                    "default": "[]",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "persistence": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable MinIO&reg; data persistence using PVC. If false, use emptyDir",
+                    "default": true
+                },
+                "storageClass": {
+                    "type": "string",
+                    "description": "PVC Storage Class for MinIO&reg; data volume",
+                    "default": ""
+                },
+                "mountPath": {
+                    "type": "string",
+                    "description": "Data volume mount path (served by `minio server <mountPath>`)",
+                    "default": "/data"
+                },
+                "subPath": {
+                    "type": "string",
+                    "description": "The subdirectory of the volume to mount to",
+                    "default": ""
+                },
+                "accessModes": {
+                    "type": "array",
+                    "description": "PVC Access Modes for MinIO&reg; data volume",
+                    "default": [
+                        "ReadWriteOnce"
+                    ],
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "size": {
+                    "type": "string",
+                    "description": "PVC Storage Request for MinIO&reg; data volume",
+                    "default": "8Gi"
+                },
+                "annotations": {
+                    "type": "object",
+                    "description": "Annotations for the PVC",
+                    "default": {}
+                },
+                "labels": {
+                    "type": "object",
+                    "description": "Labels for the PVC",
+                    "default": {}
+                },
+                "existingClaim": {
+                    "type": "string",
+                    "description": "Name of an existing PVC to use",
+                    "default": ""
+                },
+                "selector": {
+                    "type": "object",
+                    "description": "Selector to match an existing Persistent Volume for MinIO&reg; data PVC",
+                    "default": {}
+                },
+                "dataSource": {
+                    "type": "object",
+                    "description": "Custom PVC data source",
+                    "default": {}
+                }
+            }
+        },
+        "persistentVolumeClaimRetentionPolicy": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable Persistent volume retention policy for the Statefulset",
+                    "default": false
+                },
+                "whenScaled": {
+                    "type": "string",
+                    "description": "Volume retention behavior when the replica count of the StatefulSet is reduced",
+                    "default": "Retain"
+                },
+                "whenDeleted": {
+                    "type": "string",
+                    "description": "Volume retention behavior that applies when the StatefulSet is deleted",
+                    "default": "Retain"
+                }
+            }
+        },
+        "serviceAccount": {
+            "type": "object",
+            "properties": {
+                "create": {
+                    "type": "boolean",
+                    "description": "Enable the creation of a ServiceAccount for MinIO&reg; pods",
+                    "default": true
+                },
+                "name": {
+                    "type": "string",
+                    "description": "Name of the created ServiceAccount",
+                    "default": ""
+                },
+                "automountServiceAccountToken": {
+                    "type": "boolean",
+                    "description": "Enable/disable auto mounting of the service account token",
+                    "default": false
+                },
+                "annotations": {
+                    "type": "object",
+                    "description": "Custom annotations for MinIO&reg; ServiceAccount",
+                    "default": {}
+                }
+            }
+        },
+        "metrics": {
+            "type": "object",
+            "properties": {
+                "prometheusAuthType": {
+                    "type": "string",
+                    "description": "Authentication mode for Prometheus (`jwt` or `public`)",
+                    "default": "public"
+                },
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable the export of Prometheus metrics (adds scrape annotations to the service)",
+                    "default": false
+                },
+                "serviceMonitor": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "If the operator is installed in your cluster, set to true to create a Service Monitor Entry",
+                            "default": false
+                        },
+                        "namespace": {
+                            "type": "string",
+                            "description": "Namespace which Prometheus is running in",
+                            "default": ""
+                        },
+                        "labels": {
+                            "type": "object",
+                            "description": "Extra labels for the ServiceMonitor",
+                            "default": {}
+                        },
+                        "jobLabel": {
+                            "type": "string",
+                            "description": "The name of the label on the target service to use as the job name in Prometheus",
+                            "default": ""
+                        },
+                        "paths": {
+                            "type": "array",
+                            "description": "HTTP paths to scrape for metrics",
+                            "default": [
+                                "/minio/v2/metrics/cluster",
+                                "/minio/v2/metrics/node"
+                            ],
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "interval": {
+                            "type": "string",
+                            "description": "Interval at which metrics should be scraped",
+                            "default": "30s"
+                        },
+                        "scrapeTimeout": {
+                            "type": "string",
+                            "description": "Specify the timeout after which the scrape is ended",
+                            "default": ""
+                        },
+                        "metricRelabelings": {
+                            "type": "array",
+                            "description": "MetricRelabelConfigs to apply to samples before ingestion",
+                            "default": [],
+                            "items": {}
+                        },
+                        "relabelings": {
+                            "type": "array",
+                            "description": "Metrics relabelings to add to the scrape endpoint, applied before scraping",
+                            "default": [],
+                            "items": {}
+                        },
+                        "honorLabels": {
+                            "type": "boolean",
+                            "description": "Specify honorLabels parameter to add the scrape endpoint",
+                            "default": false
+                        },
+                        "selector": {
+                            "type": "object",
+                            "description": "Prometheus instance selector labels",
+                            "default": {}
+                        }
+                    }
+                },
+                "prometheusRule": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Create a Prometheus Operator PrometheusRule (also requires `metrics.enabled` to be `true` and `metrics.prometheusRule.rules`)",
+                            "default": false
+                        },
+                        "namespace": {
+                            "type": "string",
+                            "description": "Namespace for the PrometheusRule Resource (defaults to the Release Namespace)",
+                            "default": ""
+                        },
+                        "additionalLabels": {
+                            "type": "object",
+                            "description": "Additional labels that can be used so PrometheusRule will be discovered by Prometheus",
+                            "default": {}
+                        },
+                        "rules": {
+                            "type": "array",
+                            "description": "Prometheus Rule definitions",
+                            "default": [],
+                            "items": {}
+                        }
+                    }
+                }
+            }
+        },
+        "provisioning": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Enable MinIO&reg; provisioning Job (helm post-install/post-upgrade hook running `mc`)",
+                    "default": false
+                },
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "registry": {
+                            "type": "string",
+                            "description": "MinIO&reg; Client image registry",
+                            "default": "ghcr.io"
+                        },
+                        "repository": {
+                            "type": "string",
+                            "description": "MinIO&reg; Client image repository",
+                            "default": "starci183/mc"
+                        },
+                        "tag": {
+                            "type": "string",
+                            "description": "MinIO&reg; Client image tag (immutable tags are recommended)",
+                            "default": "RELEASE.2025-08-13T08-35-41Z-starci.1"
+                        },
+                        "digest": {
+                            "type": "string",
+                            "description": "MinIO&reg; Client image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag",
+                            "default": "sha256:0f52b070a01a1b78554fc58133b9b9f6c25befec0b41c47ebf9d650372011b61"
+                        },
+                        "pullPolicy": {
+                            "type": "string",
+                            "description": "MinIO&reg; Client image pull policy",
+                            "default": "IfNotPresent"
+                        },
+                        "pullSecrets": {
+                            "type": "array",
+                            "description": "MinIO&reg; Client image pull secrets",
+                            "default": [],
+                            "items": {}
+                        }
+                    }
+                },
+                "waitTimeout": {
+                    "type": "number",
+                    "description": "Seconds to wait for MinIO&reg; to answer before provisioning fails",
+                    "default": 300
+                },
+                "schedulerName": {
+                    "type": "string",
+                    "description": "Name of the k8s scheduler (other than default) for MinIO&reg; provisioning",
+                    "default": ""
+                },
+                "nodeSelector": {
+                    "type": "object",
+                    "description": "Node labels for pod assignment. Evaluated as a template.",
+                    "default": {}
+                },
+                "podLabels": {
+                    "type": "object",
+                    "description": "Extra labels for provisioning pods",
+                    "default": {}
+                },
+                "podAnnotations": {
+                    "type": "object",
+                    "description": "Provisioning Pod annotations.",
+                    "default": {}
+                },
+                "command": {
+                    "type": "array",
+                    "description": "Default provisioning container command (useful when using custom images). Use array form",
+                    "default": [],
+                    "items": {}
+                },
+                "args": {
+                    "type": "array",
+                    "description": "Default provisioning container args (useful when using custom images). Use array form",
+                    "default": [],
+                    "items": {}
+                },
+                "extraCommands": {
+                    "type": "array",
+                    "description": "Optionally specify extra list of additional shell commands for MinIO&reg; provisioning pod (the `provisioning` mc alias is set)",
+                    "default": [],
+                    "items": {}
+                },
+                "extraVolumes": {
+                    "type": "array",
+                    "description": "Optionally specify extra list of additional volumes for MinIO&reg; provisioning pod",
+                    "default": [],
+                    "items": {}
+                },
+                "extraVolumeMounts": {
+                    "type": "array",
+                    "description": "Optionally specify extra list of additional volumeMounts for MinIO&reg; provisioning container",
+                    "default": [],
+                    "items": {}
+                },
+                "resourcesPreset": {
+                    "type": "string",
+                    "description": "Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if provisioning.resources is set (provisioning.resources is recommended for production).",
+                    "default": "nano"
+                },
+                "resources": {
+                    "type": "object",
+                    "description": "Set container requests and limits for different resources like CPU or memory (essential for production workloads)",
+                    "default": {}
+                },
+                "policies": {
+                    "type": "array",
+                    "description": "MinIO&reg; policies provisioning (policy documents only, no secrets)",
+                    "default": [],
+                    "items": {}
+                },
+                "usersExistingSecrets": {
+                    "type": "array",
+                    "description": "Existing secrets holding the MinIO&reg; users to provision (the chart never takes passwords in values)",
+                    "default": [],
+                    "items": {}
+                },
+                "groups": {
+                    "type": "array",
+                    "description": "MinIO&reg; groups provisioning",
+                    "default": [],
+                    "items": {}
+                },
+                "buckets": {
+                    "type": "array",
+                    "description": "MinIO&reg; buckets, region, versioning, object lock, anonymous policy, lifecycle, quota and tags provisioning",
+                    "default": [],
+                    "items": {}
+                },
+                "config": {
+                    "type": "array",
+                    "description": "MinIO&reg; config provisioning (`mc admin config set`, followed by a server restart)",
+                    "default": [],
+                    "items": {}
+                },
+                "podSecurityContext": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enable pod Security Context",
+                            "default": true
+                        },
+                        "fsGroupChangePolicy": {
+                            "type": "string",
+                            "description": "Set filesystem group change policy",
+                            "default": "Always"
+                        },
+                        "sysctls": {
+                            "type": "array",
+                            "description": "Set kernel settings using the sysctl interface",
+                            "default": [],
+                            "items": {}
+                        },
+                        "supplementalGroups": {
+                            "type": "array",
+                            "description": "Set filesystem extra groups",
+                            "default": [],
+                            "items": {}
+                        },
+                        "fsGroup": {
+                            "type": "number",
+                            "description": "Group ID for the container",
+                            "default": 10001
+                        },
+                        "seccompProfile": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "description": "Set pod's Security Context seccomp profile",
+                                    "default": "RuntimeDefault"
+                                }
+                            }
+                        }
+                    }
+                },
+                "containerSecurityContext": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enabled containers' Security Context",
+                            "default": true
+                        },
+                        "runAsUser": {
+                            "type": "number",
+                            "description": "Set containers' Security Context runAsUser (mc user of the image is 10001)",
+                            "default": 10001
+                        },
+                        "runAsGroup": {
+                            "type": "number",
+                            "description": "Set containers' Security Context runAsGroup",
+                            "default": 10001
+                        },
+                        "runAsNonRoot": {
+                            "type": "boolean",
+                            "description": "Set container's Security Context runAsNonRoot",
+                            "default": true
+                        },
+                        "privileged": {
+                            "type": "boolean",
+                            "description": "Set container's Security Context privileged",
+                            "default": false
+                        },
+                        "readOnlyRootFilesystem": {
+                            "type": "boolean",
+                            "description": "Set container's Security Context readOnlyRootFilesystem",
+                            "default": true
+                        },
+                        "allowPrivilegeEscalation": {
+                            "type": "boolean",
+                            "description": "Set container's Security Context allowPrivilegeEscalation",
+                            "default": false
+                        },
+                        "capabilities": {
+                            "type": "object",
+                            "properties": {
+                                "drop": {
+                                    "type": "array",
+                                    "description": "List of capabilities to be dropped",
+                                    "default": [
+                                        "ALL"
+                                    ],
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        },
+                        "seccompProfile": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "description": "Set container's Security Context seccomp profile",
+                                    "default": "RuntimeDefault"
+                                }
+                            }
+                        }
+                    }
+                },
+                "cleanupAfterFinished": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enables Cleanup for Finished Jobs",
+                            "default": false
+                        },
+                        "seconds": {
+                            "type": "number",
+                            "description": "Sets the value of ttlSecondsAfterFinished",
+                            "default": 600
+                        }
+                    }
+                },
+                "networkPolicy": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "description": "Enable creation of NetworkPolicy resources",
+                            "default": true
+                        },
+                        "allowExternalEgress": {
+                            "type": "boolean",
+                            "description": "Allow the pod to access any range of port and all destinations.",
+                            "default": true
+                        },
+                        "extraIngress": {
+                            "type": "array",
+                            "description": "Add extra ingress rules to the NetworkPolicy",
+                            "default": "[]",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "extraEgress": {
+                            "type": "array",
+                            "description": "Add extra egress rules to the NetworkPolicy",
+                            "default": "[]",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

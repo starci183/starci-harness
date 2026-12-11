@@ -1,0 +1,72 @@
+CHART NAME: {{ .Chart.Name }}
+CHART VERSION: {{ .Chart.Version }}
+APP VERSION: {{ .Chart.AppVersion }}
+{{- $fullname := include "service.fullname" . }}
+{{- $ns := include "common.names.namespace" . }}
+
+{{- if .Values.configOnly }}
+
+configOnly is set: only the env ConfigMap, Secret and ExternalSecret were rendered for {{ $fullname }}.
+{{- else }}
+
+Service {{ $fullname }} ({{ include "service.component" . }}{{ with .Values.partOf }}, part of {{ . }}{{ end }}) is deploying
+with image {{ include "service.image" . }}.
+
+  kubectl rollout status --namespace {{ $ns }} deployment/{{ $fullname }}
+
+{{- if .Values.diagnosticMode.enabled }}
+
+Diagnostic mode is on: probes are off and the container only sleeps. Get a shell with:
+
+  kubectl exec --namespace {{ $ns }} -it deploy/{{ $fullname }} -- sh
+{{- end }}
+
+{{- if .Values.ingress.enabled }}
+
+Ingress:
+{{- if .Values.ingress.hostname }}
+  {{ ternary "https" "http" .Values.ingress.tls }}://{{ tpl .Values.ingress.hostname . }}{{ .Values.ingress.path }}
+{{- end }}
+{{- range .Values.ingress.extraHosts }}
+  http(s)://{{ tpl .name $ }}{{ default "/" .path }}
+{{- end }}
+{{- end }}
+
+{{- if .Values.ingressRoute.enabled }}
+
+Traefik IngressRoute rule: {{ include "service.ingressRoute.match" . }}
+{{- end }}
+
+{{- if contains "NodePort" .Values.service.type }}
+
+  export NODE_PORT=$(kubectl get --namespace {{ $ns }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ $fullname }})
+  export NODE_IP=$(kubectl get nodes -o jsonpath="{.items[0].status.addresses[0].address}")
+  echo "Service URL: http://$NODE_IP:$NODE_PORT/"
+{{- else if contains "LoadBalancer" .Values.service.type }}
+
+  kubectl get svc --namespace {{ $ns }} -w {{ $fullname }}
+{{- else }}
+
+Reach it from your machine:
+
+  kubectl port-forward --namespace {{ $ns }} svc/{{ $fullname }} 8080:{{ .Values.service.ports.http }}
+  echo "Service URL: http://127.0.0.1:8080/"
+{{- end }}
+
+{{- if .Values.migrate.enabled }}
+
+A migration Job ({{ $fullname }}-migrate) runs before every install and upgrade. If it fails the release fails;
+read its logs with: kubectl logs --namespace {{ $ns }} job/{{ $fullname }}-migrate
+{{- end }}
+{{- end }}
+
+{{- if .Values.envVarsSecret }}
+
+WARNING: envVarsSecret holds secret values in plain text in your values. Prefer envFromSecrets,
+extraEnvVarsSecret or externalSecret.
+{{- end }}
+{{- if and (not .Values.image.digest) (or (eq (toString .Values.image.tag) "latest") (eq (toString .Values.image.tag) "dev")) }}
+
+WARNING: image tag "{{ .Values.image.tag }}" is mutable. Pin a version or a digest so rollbacks are real.
+{{- end }}
+{{- include "common.warnings.resources" (dict "sections" (list "" "migrate") "context" $) }}

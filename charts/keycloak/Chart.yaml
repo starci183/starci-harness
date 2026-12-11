@@ -1,0 +1,33 @@
+# Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+# Built on the Bitnami `common` library chart (Copyright Broadcom, Inc., Apache-2.0).
+
+annotations:
+  category: DeveloperTools
+  licenses: Apache-2.0
+  images: |
+    - name: keycloak
+      image: quay.io/keycloak/keycloak:26.8.2
+apiVersion: v2
+appVersion: 26.8.2
+dependencies:
+  - name: common
+    repository: oci://registry-1.docker.io/bitnamicharts
+    tags:
+      - bitnami-common
+    version: 2.x.x
+description: Keycloak (the upstream quay.io/keycloak/keycloak image) as a single-instance StatefulSet on an external PostgreSQL. Bitnami chart layout on the Bitnami common library; credentials come only from existing Secrets.
+home: https://github.com/starci183/starci-harness/tree/dev/charts/keycloak
+icon: https://www.keycloak.org/resources/images/icon.svg
+keywords:
+  - keycloak
+  - access-management
+  - identity
+  - oidc
+  - sso
+maintainers:
+  - name: starci183
+name: keycloak
+sources:
+  - https://github.com/keycloak/keycloak
+  - https://github.com/bitnami/charts/tree/main/bitnami/keycloak
+version: 0.1.0

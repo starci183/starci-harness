@@ -1,0 +1,134 @@
+suite: migrate hook
+templates:
+  - migrate-job.yaml
+release:
+  name: api
+  namespace: nivo
+set:
+  image.registry: registry.starci.org
+  image.repository: nivo/api
+  image.tag: 1.2.3
+  migrate.enabled: true
+  migrate.command: [node, dist/migrate.js]
+tests:
+  - it: renders a Job with pre-install,pre-upgrade hook annotations
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: Job
+      - equal:
+          path: metadata.name
+          value: api-migrate
+      - equal:
+          path: metadata.annotations
+          value:
+            helm.sh/hook: pre-install,pre-upgrade
+            helm.sh/hook-weight: "-5"
+            helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+
+  - it: defaults to the service image and its own command
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api:1.2.3
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: [node, dist/migrate.js]
+      - equal:
+          path: spec.template.spec.restartPolicy
+          value: Never
+      - equal:
+          path: spec.backoffLimit
+          value: 1
+      - equal:
+          path: spec.activeDeadlineSeconds
+          value: 600
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: default
+      - isSubset:
+          path: spec.template.spec.containers[0].securityContext
+          content: {runAsNonRoot: true, readOnlyRootFilesystem: true}
+
+  - it: uses its own image when set
+    set:
+      migrate.image.registry: registry.starci.org
+      migrate.image.repository: nivo/api-migrate
+      migrate.image.tag: 1.2.3
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.starci.org/nivo/api-migrate:1.2.3
+
+  - it: copies chart-rendered env objects as earlier hooks
+    set:
+      envVarsCM.NODE_ENV: production
+      envVarsSecret.DUMMY: dummy
+      externalSecret.enabled: true
+      externalSecret.secretStoreRef.name: vault
+      externalSecret.dataFrom: [{extract: {key: nivo/api}}]
+      envFromSecrets: [db-credentials]
+    asserts:
+      - hasDocuments:
+          count: 4
+      - equal:
+          path: metadata.annotations["helm.sh/hook-weight"]
+          value: "-6"
+        documentSelector:
+          path: kind
+          value: ConfigMap
+      - equal:
+          path: metadata.name
+          value: api-env-migrate
+        documentSelector:
+          path: kind
+          value: Secret
+      - equal:
+          path: spec.target.name
+          value: api-external-migrate
+        documentSelector:
+          path: kind
+          value: ExternalSecret
+      - equal:
+          path: spec.template.spec.containers[0].envFrom
+          value:
+            - configMapRef: {name: api-env-migrate}
+            - secretRef: {name: api-env-migrate}
+            - secretRef: {name: api-external-migrate}
+            - secretRef: {name: db-credentials}
+        documentSelector:
+          path: kind
+          value: Job
+
+  - it: custom hook weight shifts the copies too
+    set:
+      migrate.hookWeight: 3
+      envVarsCM.A: b
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook-weight"]
+          value: "2"
+        documentSelector:
+          path: kind
+          value: ConfigMap
+      - equal:
+          path: metadata.annotations["helm.sh/hook-weight"]
+          value: "3"
+        documentSelector:
+          path: kind
+          value: Job
+
+  - it: fails without a command
+    set:
+      migrate.command: []
+    asserts:
+      - failedTemplate:
+          errorPattern: "migrate.enabled needs migrate.command"
+
+  - it: is off by default
+    set:
+      migrate.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0

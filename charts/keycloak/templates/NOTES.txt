@@ -1,0 +1,54 @@
+{{- $releaseNamespace := include "common.names.namespace" . }}
+CHART NAME: {{ .Chart.Name }}
+CHART VERSION: {{ .Chart.Version }}
+APP VERSION: {{ .Chart.AppVersion }}
+
+** Please be patient while the chart is being deployed **
+
+{{- if .Values.diagnosticMode.enabled }}
+The chart has been deployed in diagnostic mode. All probes have been disabled and the command has been overwritten with:
+
+  command: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.command "context" $) | nindent 4 }}
+  args: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.args "context" $) | nindent 4 }}
+
+Get the list of pods by executing:
+
+  kubectl get pods --namespace {{ $releaseNamespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
+
+{{- else }}
+
+Keycloak can be accessed through the following DNS name from within your cluster:
+
+    {{ include "common.names.fullname" . }}.{{ $releaseNamespace }}.svc.{{ .Values.clusterDomain }} (port {{ .Values.service.ports.http }})
+
+{{- $hostname := include "keycloak.hostname" . }}
+{{- if $hostname }}
+
+Public URL (KC_HOSTNAME): {{ $hostname }}
+{{- end }}
+{{- if .Values.ingress.enabled }}
+
+Ingress host: {{ tpl .Values.ingress.hostname . }}
+{{- else }}
+
+To access Keycloak from outside the cluster execute the following commands:
+
+    kubectl port-forward --namespace {{ $releaseNamespace }} svc/{{ include "common.names.fullname" . }} 8080:{{ .Values.service.ports.http }}
+    echo "Keycloak URL: http://127.0.0.1:8080{{ trimSuffix "/" .Values.httpRelativePath }}/"
+{{- end }}
+
+Database: PostgreSQL at {{ include "keycloak.database.host" . }}:{{ include "keycloak.database.port" . }}/{{ include "keycloak.database.name" . }} (external; this chart never bundles one).
+
+Credentials are NOT managed by this chart. The bootstrap administrator "{{ .Values.auth.adminUser }}" uses the key "{{ include "keycloak.secretKey" . }}" of the Secret "{{ include "keycloak.secretName" . }}":
+
+    kubectl get secret --namespace {{ $releaseNamespace }} {{ include "keycloak.secretName" . }} -o jsonpath="{.data.{{ include "keycloak.secretKey" . }}}" | base64 -d
+
+The bootstrap administrator is temporary by design: create a permanent administrator and remove it.
+{{- if .Values.metrics.enabled }}
+
+Metrics: http://{{ printf "%s-metrics" (include "common.names.fullname" .) }}.{{ $releaseNamespace }}.svc.{{ .Values.clusterDomain }}:{{ .Values.metrics.service.ports.metrics }}{{ trimSuffix "/" .Values.httpRelativePath }}/metrics
+{{- end }}
+{{- end }}
+{{- include "common.warnings.resources" (dict "sections" (list "" "defaultInitContainers.prepareWriteDirs") "context" $) }}
+{{- include "common.warnings.modifiedImages" (dict "images" (list .Values.image) "context" $) }}
+{{- include "common.errors.insecureImages" (dict "images" (list .Values.image) "context" $) }}

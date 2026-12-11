@@ -1,0 +1,73 @@
+suite: keycloak exposure, network and metrics
+release:
+  name: my
+  namespace: iam
+set:
+  auth.existingSecret: kc-admin
+  externalDatabase.host: pg-postgresql
+  externalDatabase.existingSecret: kc-db
+tests:
+  - it: exposes HTTP on port 80
+    template: service.yaml
+    asserts:
+      - equal:
+          path: spec.ports[0]
+          value:
+            name: http
+            port: 80
+            protocol: TCP
+            targetPort: http
+            nodePort: null
+  - it: renders the ingress with the cert-manager style TLS secret name
+    template: ingress.yaml
+    set:
+      ingress.enabled: true
+      ingress.hostname: sso.example.com
+      ingress.tls: true
+    asserts:
+      - equal:
+          path: spec.rules[0].host
+          value: sso.example.com
+      - equal:
+          path: spec.tls[0].secretName
+          value: sso.example.com-tls
+  - it: opens only the database port egress when external egress is off
+    template: networkpolicy.yaml
+    set:
+      networkPolicy.allowExternalEgress: false
+    asserts:
+      - contains:
+          path: spec.egress
+          content:
+            ports:
+              - port: 5432
+  - it: renders the metrics Service and ServiceMonitor
+    templates:
+      - metrics-service.yaml
+      - servicemonitor.yaml
+    set:
+      metrics.enabled: true
+      metrics.serviceMonitor.enabled: true
+    asserts:
+      - equal:
+          path: spec.ports[0].targetPort
+          value: management
+        template: metrics-service.yaml
+      - equal:
+          path: spec.endpoints[0].path
+          value: /metrics
+        template: servicemonitor.yaml
+  - it: renders no metrics objects by default
+    templates:
+      - metrics-service.yaml
+      - servicemonitor.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: renders no PodDisruptionBudget at zero replicas
+    template: pdb.yaml
+    set:
+      replicaCount: 0
+    asserts:
+      - hasDocuments:
+          count: 0

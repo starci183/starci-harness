@@ -1,0 +1,42 @@
+{{- /*
+Copyright StarCi. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+{{- if .Values.networkPolicy.enabled }}
+{{- $np := .Values.networkPolicy }}
+kind: NetworkPolicy
+apiVersion: {{ include "common.capabilities.networkPolicy.apiVersion" . }}
+metadata:
+  name: {{ include "job.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "job.labels" (dict "context" $) | nindent 4 }}
+  {{- with include "job.annotations" (dict "context" $) }}{{ . | nindent 2 }}{{- end }}
+spec:
+  podSelector:
+    matchLabels: {{- include "job.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  {{- if $np.allowExternalEgress }}
+  egress:
+    - {}
+  {{- else }}
+  egress:
+    # Allow DNS resolution
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    {{- if $np.extraEgress }}
+    {{- include "common.tplvalues.render" (dict "value" $np.extraEgress "context" $) | nindent 4 }}
+    {{- end }}
+  {{- end }}
+  {{- if $np.extraIngress }}
+  ingress: {{- include "common.tplvalues.render" (dict "value" $np.extraIngress "context" $) | nindent 4 }}
+  {{- else }}
+  # A job listens on nothing: deny all inbound traffic.
+  ingress: []
+  {{- end }}
+{{- end }}

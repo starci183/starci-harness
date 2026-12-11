@@ -1,0 +1,36 @@
+# Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+# Built on the Bitnami `common` library chart (Copyright Broadcom, Inc., Apache-2.0).
+
+annotations:
+  category: Database
+  licenses: Apache-2.0
+  images: |
+    - name: postgresql
+      image: ghcr.io/starci183/postgresql:17.11-starci.1
+    - name: postgres-exporter
+      image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1
+apiVersion: v2
+appVersion: "17.11"
+dependencies:
+  - name: common
+    repository: oci://registry-1.docker.io/bitnamicharts
+    tags:
+      - bitnami-common
+    version: 2.x.x
+description: PostgreSQL 17 (Docker Official image + pgvector + pgmq) as a single-instance StatefulSet. Bitnami chart layout on the Bitnami common library; credentials come only from an existing Secret.
+home: https://github.com/starci183/starci-harness/tree/dev/charts/postgresql
+keywords:
+  - postgresql
+  - postgres
+  - database
+  - sql
+  - pgvector
+  - pgmq
+maintainers:
+  - name: starci183
+name: postgresql
+sources:
+  - https://github.com/starci183/postgresql
+  - https://github.com/postgres/postgres
+  - https://github.com/docker-library/postgres
+version: 0.1.0

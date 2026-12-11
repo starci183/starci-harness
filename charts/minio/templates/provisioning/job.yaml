@@ -1,0 +1,294 @@
+{{- /*
+Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+Based on bitnami/charts/bitnami/minio templates/provisioning/job.yaml (Copyright Broadcom, Inc., Apache-2.0).
+Rewritten for the StarCi mc image (Alpine busybox `sh`, no bash): POSIX shell only, no wait-for-port
+init container, no server restart unless `provisioning.config` is set, users only from existing Secrets.
+*/}}
+
+{{- if .Values.provisioning.enabled }}
+{{- include "minio.validateValues" . }}
+{{- $fullname := printf "%s-provisioning" (include "common.names.fullname" .) }}
+{{- $minioAlias := "provisioning" }}
+{{- $secretsDir := include "minio.secretsDir" . }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $fullname }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" (dict "customLabels" .Values.commonLabels "context" .) | nindent 4 }}
+    app.kubernetes.io/component: provisioning
+    app.kubernetes.io/part-of: minio
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+    {{- if .Values.commonAnnotations }}
+    {{- include "common.tplvalues.render" (dict "value" .Values.commonAnnotations "context" .) | nindent 4 }}
+    {{- end }}
+spec:
+  {{- if .Values.provisioning.cleanupAfterFinished.enabled }}
+  ttlSecondsAfterFinished: {{ .Values.provisioning.cleanupAfterFinished.seconds }}
+  {{- end }}
+  parallelism: 1
+  backoffLimit: 3
+  template:
+    metadata:
+      {{- $podLabels := include "common.tplvalues.merge" (dict "values" (list .Values.provisioning.podLabels .Values.commonLabels) "context" .) }}
+      labels: {{- include "common.labels.standard" (dict "customLabels" $podLabels "context" .) | nindent 8 }}
+        app.kubernetes.io/component: provisioning
+        app.kubernetes.io/part-of: minio
+      annotations:
+        checksum/provisioning: {{ include (print $.Template.BasePath "/provisioning/configmap.yaml") . | sha256sum }}
+        {{- if .Values.provisioning.podAnnotations }}
+        {{- include "common.tplvalues.render" (dict "value" .Values.provisioning.podAnnotations "context" .) | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- include "minio.imagePullSecrets" . | nindent 6 }}
+      {{- if .Values.provisioning.schedulerName }}
+      schedulerName: {{ .Values.provisioning.schedulerName }}
+      {{- end }}
+      restartPolicy: OnFailure
+      terminationGracePeriodSeconds: 0
+      {{- if .Values.provisioning.podSecurityContext.enabled }}
+      securityContext: {{- include "common.compatibility.renderSecurityContext" (dict "secContext" .Values.provisioning.podSecurityContext "context" .) | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ template "minio.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      containers:
+        - name: provisioning
+          image: {{ include "minio.provisioning.image" . }}
+          imagePullPolicy: {{ .Values.provisioning.image.pullPolicy | quote }}
+          {{- if .Values.provisioning.containerSecurityContext.enabled }}
+          securityContext: {{- include "common.compatibility.renderSecurityContext" (dict "secContext" .Values.provisioning.containerSecurityContext "context" .) | nindent 12 }}
+          {{- end }}
+          {{- if .Values.provisioning.command }}
+          command: {{- include "common.tplvalues.render" (dict "value" .Values.provisioning.command "context" .) | nindent 12 }}
+          {{- else }}
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              echo "Start MinIO(R) provisioning"
+              {{- if .Values.auth.usePasswordFiles }}
+              MINIO_ROOT_USER="$(cat "$MINIO_ROOT_USER_FILE")"
+              MINIO_ROOT_PASSWORD="$(cat "$MINIO_ROOT_PASSWORD_FILE")"
+              {{- end }}
+              : "${MINIO_ROOT_USER:?the root user from auth.existingSecret is empty}"
+              : "${MINIO_ROOT_PASSWORD:?the root password from auth.existingSecret is empty}"
+
+              # Wait until the server answers (replaces Bitnami's wait-for-port init container)
+              wait_for_minio() {
+                deadline=$(( $(date +%s) + {{ int .Values.provisioning.waitTimeout }} ))
+                until mc alias set {{ $minioAlias }} "$MINIO_URL" "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null 2>&1 \
+                  && mc ready {{ $minioAlias }} >/dev/null 2>&1; do
+                  if [ "$(date +%s)" -ge "$deadline" ]; then
+                    echo "MinIO(R) at $MINIO_URL did not answer within {{ int .Values.provisioning.waitTimeout }}s" >&2
+                    return 1
+                  fi
+                  sleep 2
+                done
+              }
+
+              # $1 user|group, $2 name: print the attached policies, comma separated
+              current_policies() {
+                mc admin "$1" info {{ $minioAlias }} "$2" | sed -n -e 's/^Policy[^:]*: *\(.*\)$/\1/p'
+              }
+
+              # $1 user|group, $2 name, $3 policy
+              attach_policy() {
+                case ",$(current_policies "$1" "$2")," in
+                  *",$3,"*) ;;
+                  *) mc admin policy attach {{ $minioAlias }} "$3" "--$1=$2" ;;
+                esac
+              }
+
+              # $1 user|group, $2 name, $3 desired policies (comma separated)
+              detach_dangling_policies() {
+                for current in $(current_policies "$1" "$2" | tr ',' ' '); do
+                  case ",$3," in
+                    *",$current,"*) ;;
+                    *) mc admin policy detach {{ $minioAlias }} "$current" "--$1=$2" ;;
+                  esac
+                done
+              }
+
+              # One user per file: username=, password=, disabled=, policies=, setPolicies=
+              add_user_from_file() {
+                username="$(sed -n 's/^username=//p' "$1")"
+                password="$(sed -n 's/^password=//p' "$1")"
+                disabled="$(sed -n 's/^disabled=//p' "$1")"
+                policies="$(sed -n 's/^policies=//p' "$1")"
+                set_policies="$(sed -n 's/^setPolicies=//p' "$1")"
+                if [ -z "$username" ] || [ -z "$password" ]; then
+                  echo "Skipping $1: username= and password= are required" >&2
+                  return 1
+                fi
+                mc admin user add {{ $minioAlias }} "$username" "$password" >/dev/null
+                echo "User $username added or updated"
+                for policy in $(echo "$policies" | tr ',' ' '); do
+                  attach_policy user "$username" "$policy"
+                done
+                if [ "$set_policies" = "true" ]; then
+                  detach_dangling_policies user "$username" "$policies"
+                fi
+                case "$(echo "$disabled" | tr '[:upper:]' '[:lower:]')" in
+                  true) mc admin user disable {{ $minioAlias }} "$username" ;;
+                  *) mc admin user enable {{ $minioAlias }} "$username" ;;
+                esac
+              }
+
+              wait_for_minio
+              echo "MinIO(R) is available. Executing provisioning commands"
+
+              {{- if .Values.provisioning.config }}
+              {{- range $config := .Values.provisioning.config }}
+              {{- $options := list }}
+              {{- range $name, $value := $config.options }}
+              {{- $options = (printf "%s=%s" $name $value) | append $options }}
+              {{- end }}
+              mc admin config set {{ $minioAlias }} {{ $config.name }} {{ join " " $options }}
+              {{- end }}
+              mc admin service restart {{ $minioAlias }} --wait --json
+              sleep 5
+              wait_for_minio
+              {{- end }}
+
+              {{- range $policy := .Values.provisioning.policies }}
+              mc admin policy create {{ $minioAlias }} {{ $policy.name }} /etc/ilm/policy-{{ $policy.name }}.json
+              {{- end }}
+
+              {{- if .Values.provisioning.usersExistingSecrets }}
+              for user_file in /opt/starci/minio/users/*/*; do
+                [ -f "$user_file" ] || continue
+                add_user_from_file "$user_file"
+              done
+              {{- end }}
+
+              {{- range $group := .Values.provisioning.groups }}
+              mc admin group add {{ $minioAlias }} {{ $group.name }} {{ join " " $group.members }}
+              {{- range $policy := $group.policies }}
+              attach_policy group {{ $group.name }} {{ $policy }}
+              {{- end }}
+              {{- if $group.setPolicies }}
+              detach_dangling_policies group {{ $group.name }} "{{ join "," $group.policies }}"
+              {{- end }}
+              mc admin group {{ ternary "disable" "enable" (and (not (empty $group.disabled)) $group.disabled) }} {{ $minioAlias }} {{ $group.name }}
+              {{- end }}
+
+              {{- range $bucket := .Values.provisioning.buckets }}
+              {{- $target := printf "%s/%s" $minioAlias $bucket.name }}
+              mc mb {{ $target }} --ignore-existing{{ if $bucket.region }} --region={{ $bucket.region }}{{ end }}{{ if $bucket.withLock }} --with-lock{{ end }}
+              {{- if $bucket.lifecycle }}
+              mc ilm import {{ $target }} < /etc/ilm/bucket-{{ $bucket.name }}.json
+              {{- end }}
+              {{- with $bucket.quota }}
+              mc quota {{ eq .type "hard" | ternary "set" .type }} {{ $target }}{{ if .size }} --size {{ .size }}{{ end }}
+              {{- end }}
+              {{- if not $bucket.withLock }}
+              {{- $versioning := toString (default "Unchanged" $bucket.versioning) }}
+              {{- if kindIs "bool" $bucket.versioning }}
+              {{- $versioning = ternary "Versioned" "Suspended" $bucket.versioning }}
+              {{- end }}
+              {{- if eq $versioning "Versioned" }}
+              mc version enable {{ $target }}
+              {{- else if eq $versioning "Suspended" }}
+              mc version suspend {{ $target }}
+              {{- end }}
+              {{- end }}
+              {{- if $bucket.policy }}
+              mc anonymous set {{ $bucket.policy }} {{ $target }}
+              {{- end }}
+              {{- if $bucket.tags }}
+              {{- $tags := list }}
+              {{- range $name, $value := $bucket.tags }}
+              {{- $tags = (printf "%s=%s" $name $value) | append $tags }}
+              {{- end }}
+              mc tag set {{ $target }} {{ join "&" $tags | quote }}
+              {{- end }}
+              {{- end }}
+
+              {{- range .Values.provisioning.extraCommands }}
+              {{ . }}
+              {{- end }}
+
+              echo "End MinIO(R) provisioning"
+          {{- end }}
+          {{- if .Values.provisioning.args }}
+          args: {{- include "common.tplvalues.render" (dict "value" .Values.provisioning.args "context" .) | nindent 12 }}
+          {{- end }}
+          env:
+            - name: MINIO_URL
+              value: {{ printf "http://%s:%d" (include "common.names.fullname" .) (.Values.service.ports.api | int) | quote }}
+            - name: MC_CONFIG_DIR
+              value: /tmp/.mc
+            {{- if .Values.auth.usePasswordFiles }}
+            - name: MINIO_ROOT_USER_FILE
+              value: {{ printf "%s/%s" $secretsDir (include "minio.rootUserKey" .) | quote }}
+            - name: MINIO_ROOT_PASSWORD_FILE
+              value: {{ printf "%s/%s" $secretsDir (include "minio.rootPasswordKey" .) | quote }}
+            {{- else }}
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "minio.secretName" . }}
+                  key: {{ include "minio.rootUserKey" . }}
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "minio.secretName" . }}
+                  key: {{ include "minio.rootPasswordKey" . }}
+            {{- end }}
+          {{- if .Values.provisioning.resources }}
+          resources: {{- toYaml .Values.provisioning.resources | nindent 12 }}
+          {{- else if ne .Values.provisioning.resourcesPreset "none" }}
+          resources: {{- include "common.resources.preset" (dict "type" .Values.provisioning.resourcesPreset) | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: empty-dir
+              mountPath: /tmp
+              subPath: tmp-dir
+            - name: minio-provisioning
+              mountPath: /etc/ilm
+            {{- if .Values.auth.usePasswordFiles }}
+            - name: minio-credentials
+              mountPath: {{ $secretsDir }}
+              readOnly: true
+            {{- end }}
+            {{- range $idx, $_ := .Values.provisioning.usersExistingSecrets }}
+            - name: {{ printf "users-secret-%d" $idx }}
+              mountPath: /opt/starci/minio/users/{{ $idx }}/
+              readOnly: true
+            {{- end }}
+            {{- if .Values.provisioning.extraVolumeMounts }}
+            {{- include "common.tplvalues.render" (dict "value" .Values.provisioning.extraVolumeMounts "context" .) | nindent 12 }}
+            {{- end }}
+      {{- if .Values.tolerations }}
+      tolerations: {{- include "common.tplvalues.render" (dict "value" .Values.tolerations "context" .) | nindent 8 }}
+      {{- end }}
+      {{- if .Values.provisioning.nodeSelector }}
+      nodeSelector: {{- include "common.tplvalues.render" (dict "value" .Values.provisioning.nodeSelector "context" .) | nindent 8 }}
+      {{- end }}
+      volumes:
+        - name: empty-dir
+          emptyDir: {}
+        - name: minio-provisioning
+          configMap:
+            name: {{ $fullname }}
+        {{- if .Values.auth.usePasswordFiles }}
+        - name: minio-credentials
+          secret:
+            secretName: {{ include "minio.secretName" . }}
+            items:
+              - key: {{ include "minio.rootUserKey" . }}
+                path: {{ include "minio.rootUserKey" . }}
+              - key: {{ include "minio.rootPasswordKey" . }}
+                path: {{ include "minio.rootPasswordKey" . }}
+        {{- end }}
+        {{- range $idx, $userSecret := .Values.provisioning.usersExistingSecrets }}
+        - name: {{ printf "users-secret-%d" $idx }}
+          secret:
+            secretName: {{ $userSecret }}
+        {{- end }}
+        {{- if .Values.provisioning.extraVolumes }}
+        {{- include "common.tplvalues.render" (dict "value" .Values.provisioning.extraVolumes "context" .) | nindent 8 }}
+        {{- end }}
+{{- end }}

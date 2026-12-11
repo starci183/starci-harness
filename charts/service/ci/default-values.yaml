@@ -1,0 +1,21 @@
+# ct-style values: installs in kind with a public image pinned by digest.
+# traefik/whoami v1.11 is a static binary: runs as 1001 with a read-only root, serves /health.
+image:
+  registry: docker.io
+  repository: traefik/whoami
+  tag: v1.11
+  digest: sha256:200689790a0a0ea48ca45992e0450bc26ccab5307375b41c84dfc4f2475937ab
+args:
+  - --port
+  - "8080"
+component: whoami
+partOf: starci-ci
+envVarsCM:
+  LOG_LEVEL: info
+  PORT: 8080
+startupProbe:
+  path: /health
+livenessProbe:
+  path: /health
+readinessProbe:
+  path: /health

@@ -1,0 +1,15 @@
+{{- /*
+Copyright StarCi. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+{{- if .Values.envVarsCM }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "job.envVarsName" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "job.labels" (dict "context" $) | nindent 4 }}
+  {{- with include "job.dependencyAnnotations" (dict "context" $) }}{{ . | nindent 2 }}{{- end }}
+data: {{- include "job.envVarsCM.data" . | trim | nindent 2 }}
+{{- end }}

@@ -1,0 +1,158 @@
+suite: debezium-server workload and configuration
+release:
+  name: my
+  namespace: cdc
+set:
+  source.postgresql.host: pg-postgresql
+  source.postgresql.database: app
+  source.postgresql.existingSecret: pg-auth
+  sink.redis.address: redis:6379
+templates:
+  - deployment.yaml
+  - statefulset.yaml
+  - configmap.yaml
+tests:
+  - it: fails without the PostgreSQL secret, never generating a password
+    template: deployment.yaml
+    set:
+      source.postgresql.existingSecret: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "debezium-server: source.postgresql.existingSecret is required; this chart never generates passwords"
+  - it: fails without a Redis address
+    template: deployment.yaml
+    set:
+      sink.redis.address: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "sink.redis.address is required"
+  - it: renders a Recreate Deployment of the pinned upstream image with redis offsets
+    asserts:
+      - isKind:
+          of: Deployment
+        template: deployment.yaml
+      - hasDocuments:
+          count: 0
+        template: statefulset.yaml
+      - equal:
+          path: spec.strategy.type
+          value: Recreate
+        template: deployment.yaml
+      - equal:
+          path: spec.replicas
+          value: 1
+        template: deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: quay.io/debezium/server@sha256:58747e64da5f92301fc96dbdc56effea89a375967f23e07d9afdce1980af45fb
+        template: deployment.yaml
+  - it: mounts application.properties where run.sh reads it and probes Quarkus health
+    template: deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: configuration
+            mountPath: /debezium/config/application.properties
+            subPath: application.properties
+            readOnly: true
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet
+          value:
+            path: /q/health/ready
+            port: http
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.path
+          value: /q/health/live
+      - exists:
+          path: spec.template.metadata.annotations["checksum/configmap"]
+  - it: injects passwords only from existing secrets
+    template: deployment.yaml
+    set:
+      sink.redis.existingSecret: redis-auth
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DEBEZIUM_SOURCE_DATABASE_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: pg-auth
+                key: password
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DEBEZIUM_SINK_REDIS_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: redis-auth
+                key: redis-password
+  - it: writes no password into application.properties, only env references
+    template: configmap.yaml
+    set:
+      sink.redis.existingSecret: redis-auth
+    asserts:
+      - matchRegex:
+          path: data["application.properties"]
+          pattern: 'debezium.source.database.password=\$\{DEBEZIUM_SOURCE_DATABASE_PASSWORD\}'
+      - matchRegex:
+          path: data["application.properties"]
+          pattern: 'debezium.sink.redis.password=\$\{DEBEZIUM_SINK_REDIS_PASSWORD\}'
+      - matchRegex:
+          path: data["application.properties"]
+          pattern: 'debezium.source.offset.storage=io.debezium.storage.redis.offset.RedisOffsetBackingStore'
+      - matchRegex:
+          path: data["application.properties"]
+          pattern: 'debezium.source.plugin.name=pgoutput'
+  - it: omits the Redis password lines without a Redis secret
+    template: configmap.yaml
+    asserts:
+      - notMatchRegex:
+          path: data["application.properties"]
+          pattern: 'redis.password'
+  - it: routes every table to one stream when streamName is set
+    template: configmap.yaml
+    set:
+      sink.redis.streamName: app.changes
+      source.postgresql.tableIncludeList: public.orders
+    asserts:
+      - matchRegex:
+          path: data["application.properties"]
+          pattern: 'debezium.transforms.stream.replacement=app.changes'
+      - matchRegex:
+          path: data["application.properties"]
+          pattern: 'debezium.source.table.include.list=public.orders'
+  - it: switches to a StatefulSet with a PVC for file offsets
+    set:
+      offsetStorage.type: file
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: deployment.yaml
+      - isKind:
+          of: StatefulSet
+        template: statefulset.yaml
+      - equal:
+          path: spec.volumeClaimTemplates[0].spec.resources.requests.storage
+          value: 1Gi
+        template: statefulset.yaml
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: data
+            mountPath: /debezium/data
+        template: statefulset.yaml
+      - matchRegex:
+          path: data["application.properties"]
+          pattern: 'debezium.source.offset.storage.file.filename=/debezium/data/offsets.dat'
+        template: configmap.yaml
+  - it: attaches the JMX exporter when metrics are on
+    template: deployment.yaml
+    set:
+      metrics.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: JMX_EXPORTER_PORT
+            value: "9404"

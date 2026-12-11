@@ -1,0 +1,142 @@
+suite: oauth2-proxy deployment and configuration
+release:
+  name: my
+  namespace: edge
+set:
+  auth.existingSecret: o2p-auth
+  configuration.oidcIssuerUrl: https://sso.example.com/realms/main
+templates:
+  - deployment.yaml
+  - configmap.yaml
+tests:
+  - it: fails without auth.existingSecret, never generating a secret
+    template: deployment.yaml
+    set:
+      auth.existingSecret: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "oauth2-proxy: auth.existingSecret is required; this chart never generates passwords"
+  - it: fails for the oidc provider without an issuer
+    template: deployment.yaml
+    set:
+      configuration.oidcIssuerUrl: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "configuration.oidcIssuerUrl"
+  - it: fails for redis sessions without an external address
+    template: deployment.yaml
+    set:
+      sessionStorage.type: redis
+    asserts:
+      - failedTemplate:
+          errorPattern: "never bundles one"
+  - it: runs the upstream image pinned by digest with the rendered config
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: quay.io/oauth2-proxy/oauth2-proxy@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - --http-address=0.0.0.0:4180
+            - --config=/etc/oauth2-proxy/oauth2_proxy.cfg
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.runAsUser
+          value: 65532
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.path
+          value: /ready
+  - it: reads the three credentials from the existing secret
+    template: deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OAUTH2_PROXY_CLIENT_ID
+            valueFrom:
+              secretKeyRef:
+                name: o2p-auth
+                key: client-id
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OAUTH2_PROXY_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: o2p-auth
+                key: client-secret
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OAUTH2_PROXY_COOKIE_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: o2p-auth
+                key: cookie-secret
+  - it: renders cookie sessions and the provider settings
+    template: configmap.yaml
+    asserts:
+      - matchRegex:
+          path: data["oauth2_proxy.cfg"]
+          pattern: 'session_store_type = "cookie"'
+      - matchRegex:
+          path: data["oauth2_proxy.cfg"]
+          pattern: 'oidc_issuer_url = "https://sso.example.com/realms/main"'
+      - matchRegex:
+          path: data["oauth2_proxy.cfg"]
+          pattern: 'email_domains = \["\*"\]'
+      - notMatchRegex:
+          path: data["oauth2_proxy.cfg"]
+          pattern: secret
+  - it: uses an external Redis with a password from an existing secret
+    set:
+      sessionStorage.type: redis
+      sessionStorage.redis.connectionUrl: redis://redis:6379/0
+      sessionStorage.redis.existingSecret: redis-auth
+    asserts:
+      - matchRegex:
+          path: data["oauth2_proxy.cfg"]
+          pattern: 'redis_connection_url = "redis://redis:6379/0"'
+        template: configmap.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OAUTH2_PROXY_REDIS_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: redis-auth
+                key: redis-password
+        template: deployment.yaml
+  - it: serves metrics on 44180 when enabled
+    template: deployment.yaml
+    set:
+      metrics.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --metrics-address=0.0.0.0:44180
+      - contains:
+          path: spec.template.spec.containers[0].ports
+          content:
+            containerPort: 44180
+            name: metrics
+            protocol: TCP
+  - it: mounts an existing ConfigMap instead of rendering one
+    set:
+      configuration.existingConfigmap: my-cfg
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: configmap.yaml
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: configuration
+            configMap:
+              defaultMode: 420
+              name: my-cfg
+        template: deployment.yaml
