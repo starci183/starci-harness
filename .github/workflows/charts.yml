@@ -40,16 +40,27 @@ jobs:
       - name: Changed charts
         id: changed
         run: |
-          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+          # A push compares with the tree before it (a land moves dev itself, so dev is no base for it); a pull request compares
+          # with dev. ct lint judges each chart's version increment against the same base.
+          since=""
+          if [ "${{ github.event_name }}" = push ]; then since="${{ github.event.before }}"; fi
+          if [ "${{ github.event_name }}" = workflow_dispatch ] || [ "$since" = 0000000000000000000000000000000000000000 ]; then
+            since=""
             list="$(ls -d charts/*/Chart.yaml | xargs -n1 dirname | tr '\n' ' ')"
           else
-            list="$(ct list-changed --config charts/ct.yaml | tr '\n' ' ')"
+            list="$(ct list-changed --config charts/ct.yaml ${since:+--since "$since"} | tr '\n' ' ')"
           fi
           echo "charts=$list" >> "$GITHUB_OUTPUT"
+          echo "since=$since" >> "$GITHUB_OUTPUT"
           echo "changed: ${list:-none}"
       - name: Lint
         if: steps.changed.outputs.charts != ''
-        run: ct lint --config charts/ct.yaml --charts "$(echo ${{ steps.changed.outputs.charts }} | tr ' ' ',')"
+        run: |
+          since="${{ steps.changed.outputs.since }}"
+          # A manual run lints every chart as it stands: it has no base to judge a version increment against.
+          increment=true; if [ "${{ github.event_name }}" = workflow_dispatch ]; then increment=false; fi
+          ct lint --config charts/ct.yaml --check-version-increment="$increment" ${since:+--since "$since"} \
+            --charts "$(echo ${{ steps.changed.outputs.charts }} | tr ' ' ',')"
       - name: Unit tests
         if: steps.changed.outputs.charts != ''
         run: |
