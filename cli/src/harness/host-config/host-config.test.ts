@@ -444,7 +444,7 @@ void test("the rootless daemon uses the cgroupfs driver (no user session to hold
 void test("a root step takes its inputs inside the stdin sudo's bash reads: never an argv, never outside the sudo heredoc", () => {
     const steps = applySteps(planHost(config(), matching(), images, {}))
     const runner = steps.find((step) => step.id.startsWith("addon.build.build-runner"))
-    assert.ok(runner !== undefined && runner.root === true && (runner.inputs?.length ?? 0) > 0)
+    assert.ok(runner !== undefined && runner.root && (runner.inputs?.length ?? 0) > 0)
     const token = "tok'en;$(touch /tmp/pwned) `x`"
     const text = stepScript(runner, { RUNNER_TOKEN: token })
     const [head = "", ...rest] = text.split("\n")
@@ -455,7 +455,7 @@ void test("a root step takes its inputs inside the stdin sudo's bash reads: neve
     assert.equal(rest[1], runner.script.split("\n")[0])
     assert.equal(rest.at(-1), "STARCI_ROOT")
     // a step without inputs is unchanged, and a non-root step is sent as is (runOnHost exports for it)
-    const plain = steps.find((step) => step.root === true && (step.inputs?.length ?? 0) === 0)
+    const plain = steps.find((step) => step.root && (step.inputs?.length ?? 0) === 0)
     assert.ok(plain !== undefined)
     assert.equal(stepScript(plain, {}), `exec sudo -n bash -s <<'STARCI_ROOT'\n${plain.script}\nSTARCI_ROOT`)
     assert.equal(stepScript({ ...runner, root: false }, { RUNNER_TOKEN: token }), runner.script)
