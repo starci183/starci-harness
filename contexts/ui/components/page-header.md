@@ -63,7 +63,7 @@ The rhythm, held by `src/common/styles.css` (`.starci-core-page-header*`, `.star
 | row 1 | top 16, the title and description, 12, the tabs on the line (0), the body 16 under the line |
 | row 1 and row 2 (or a toolbar) | top 16, the title and description, 12, the tabs on the line (0), 8, the toolbar tier, 8, the closing hairline, 8, the list |
 | toolbar, no row 1 | top 16, the title and description, 12, the toolbar tier, 8, the closing hairline, 8, the list |
-| no tabs | top 16, the title and description, 16, the band's edge (shown once scrolled), 8, the content (24 from the header to the content) |
+| no tabs | top 16, the title and description, 16, the band's closing hairline, 16, the content |
 
 Above the tabs there is only the header's own rhythm, never a section gap or a page-body margin. Tabs written in the page body instead of the header
 leave a dead band above them (NIVO `/threads` rendered `data-grammar-page-header-tabs="false"` with its filter tabs in the body); the fix is
