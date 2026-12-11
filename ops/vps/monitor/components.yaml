@@ -358,7 +358,7 @@ components:
     default: false
     purpose: "the PostgreSQL of GlitchTip alone (never an app's database), its password generated and sealed in the server file"
     why: "off with GlitchTip; turn it on together with glitchtip, glitchtip-worker and glitchtip-redis"
-    image: {image: postgres, pin: postgres}
+    image: {image: postgres, pin: postgresql}
     resources: {memory: 256M, cpus: "0.30", reserveMemory: 96M, reserveCpus: "0.05"}
     update: *stopFirst
     rollback: *rollbackStopFirst
