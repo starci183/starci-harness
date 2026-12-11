@@ -325,7 +325,7 @@ function buildkitHostSteps(): string[] {
     '  run: |',
     '    set -euo pipefail',
     '    [[ -n "${BUILDKIT_HOST:-}" ]] || { echo "::error::ci.imageBuilder buildkit-host: BUILDKIT_HOST is not set in the environment of this runner"; exit 1; }',
-    `    docker buildx rm ${BUILDKIT_HOST_BUILDER} >/dev/null 2>&1 || true`,
+    `    if docker buildx inspect ${BUILDKIT_HOST_BUILDER} >/dev/null 2>&1; then docker buildx rm ${BUILDKIT_HOST_BUILDER}; fi`,
     `    docker buildx create --name ${BUILDKIT_HOST_BUILDER} --driver remote --use "$BUILDKIT_HOST" >/dev/null`,
     `    docker buildx inspect --bootstrap ${BUILDKIT_HOST_BUILDER} >/dev/null`,
   ];
@@ -333,7 +333,7 @@ function buildkitHostSteps(): string[] {
 
 /** The last step of a buildkit-host build: the builder entry goes (the daemon stays), whatever the build did. */
 function buildkitHostCleanup(): string[] {
-  return ['- name: remove the builder entry', `  if: \${{ always() && ${OWN_RUNNER} }}`, '  shell: bash', `  run: docker buildx rm ${BUILDKIT_HOST_BUILDER} >/dev/null 2>&1 || true`];
+  return ['- name: remove the builder entry', `  if: \${{ always() && ${OWN_RUNNER} }}`, '  shell: bash', `  run: if docker buildx inspect ${BUILDKIT_HOST_BUILDER} >/dev/null 2>&1; then docker buildx rm ${BUILDKIT_HOST_BUILDER}; fi`];
 }
 
 /** The last step when the remote builder was tried: the builder and the key go, whatever the build did. */
