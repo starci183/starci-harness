@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.43 - 2026-12-11
+
+- Fixed (h-prepush-nonff): the managed `.husky/pre-push` exits 0 without running a check when git hands it no refs. Git sends the hook no refs for a push it rejects itself (non-fast-forward), and the hook's level loop used to end at `seen=none` and fall through to the full level, which ran the whole repository's full-level debt and ended "push red" without ever naming the rejection; git now reports its own rejection. An empty input never selects a level. New failure code `LANE_PUSH_NOT_FAST_FORWARD` (the CLI's refusal of a lane push whose remote branch is no ancestor).
+- App follow-up: `npx starci app sync --execute` re-renders `.husky/pre-push`.
+
 ## 6.17.42 - 2026-12-11
 
 - Changed (h-base-images-charts): the managed `.starcistacks/images/db/Dockerfile` is one `FROM ghcr.io/starci183/postgresql:17.11-starci.1@sha256:...`, the StarCi PostgreSQL: the same Docker Official postgres 17.11 server with pgvector 0.8.7 and pgmq 1.13.1 built in from their pinned upstream source (sha256 verified). The app's db build no longer runs apt or downloads anything, so PGDG dropping a package build can no longer break `db drift`, `db baseline --squash` or `stack up`. `PGVECTOR_PACKAGE` and `PGMQ` are removed; `DB_BASE_IMAGE` is the new reference and `DB_BASE_MAJOR` its major. The db verbs' `docker run --rm` psql and pg_dump use it too.

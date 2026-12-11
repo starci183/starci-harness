@@ -23,6 +23,7 @@ import { diskWarningLines } from "../../harness/disk-warning.js"
 import { commitCacheRecords, commitGenerated } from "../../harness/lane-generated.js"
 import { findingLines } from "../release/gate.js"
 import { noticesOf } from "../release/grammar-proof.js"
+import { assertLaneFastForward } from "../../harness/lane-fast-forward.js"
 import { cleanupLanded } from "../../harness/land-cleanup.js"
 import type { LandCleanup } from "../../harness/land-cleanup.js"
 
@@ -230,6 +231,8 @@ export const laneGateVerb = defineVerb({
         if (into !== "dev") say(`land branch: ${into} (${flags.into === undefined ? "landInto of the local settings" : "--into"}); dev moves to it only by starci dev promote`)
         const ref = flags.ref ?? `origin/${into}`
         const merged = merging ? await mergeRef(root, ref, say) : null
+        // A push of the lane branch that git would reject as non-fast-forward is refused here, before an install or a check is spent on it (LANE_PUSH_NOT_FAST_FORWARD).
+        if (flags.push) assertLaneFastForward((args) => { const run = captureGitSync(args, root); return { exitCode: run.exitCode, stdout: run.stdout } }, ["origin", `HEAD:${branch}`], branch)
         // The commit the gate judged the lane on: --land re-checks only when the land branch moved past it.
         const gatedBase = merged === null ? undefined : (await gitOut(root, ["rev-parse", ref])).out
         const land = async (green: boolean): Promise<LaneLanded | null> => (flags.land && green ? landLane({ root, lane, branch, profile: profileName, dir: lanesDir(flags.dir), gatedBase, into, say }) : null)

@@ -47,7 +47,9 @@ itself has the same two lines under its own rule (PROJECT-BRANCH-3). This file o
    the whole gate never runs twice, and the records the re-check wrote are committed with the lane the same way. When dev did not move, nothing is re-checked.
 3. The lane is squashed into ONE commit on `dev`: the lane's merged tree with `origin/dev` as its parent, its message naming the lane with its
    branch and sha and carrying one `Landed-lane: <lane> <sha>` trailer. It is pushed as a fast-forward of `dev` (an app's through `app push`, the
-   harness's with `git push`), never forced; the lock is released whatever happens.
+   harness's with `git push`), never forced; the lock is released whatever happens. The push of the lane branch before it (`lane gate --push`, `app push`) refuses
+   `LANE_PUSH_NOT_FAST_FORWARD` up front when the remote `lane/<lane>` is not an ancestor of the commit pushed, which is the state a follow-up commit on top of a
+   squashed landing leaves; the refusal names the fix (`git merge -s ours origin/lane/<lane>`, or a new lane name), never a force.
 4. A conflict with the newest dev refuses `LANE_LAND_CONFLICT` with its files and lands nothing: the lane merges `origin/dev`, resolves, commits
    and runs the verb again. A red re-check refuses `LANE_LAND_RED`, a failed push `LANE_LAND_PUSH`, both landing nothing.
 5. The lane's status (`<lanes>/_land-status/<lane>.json`, `starci lane status`) reads `landed` with `sha`, the dev commit, and `migrations`, the

@@ -105,7 +105,10 @@ One verb gates and lands (PROJECT-BRANCH-2):
    under a `gate` slot the app's own `app push origin HEAD:lane/<lane>`, whose pre-push hook runs the fast level once. Without `--push`
    it runs `app check --env prod --level dev` only and reports the findings. A new `lane gate` of the same lane first cancels the lane's
    running gate: its process tree is killed, its slot released, and the new gate prints `superseded by <sha>`. A merge conflict refuses
-   `LANE_GATE_CONFLICT` with its files: resolve, commit, run it again.
+   `LANE_GATE_CONFLICT` with its files: resolve, commit, run it again. With `--push`, right after the merge and before any install or check, the verb reads
+   the remote `lane/<lane>`: when it exists and is not an ancestor of `HEAD`, git would reject the push as non-fast-forward (it does so before the hook runs, so the
+   hook receives no refs), and the verb refuses `LANE_PUSH_NOT_FAST_FORWARD` with nothing checked or pushed. The fix keeps the tree: `git merge -s ours origin/lane/<lane>`
+   (commit if git asks) and run the gate again, or continue under a new lane name; a force-push is never the fix (`cli/src/harness/lane-fast-forward.ts`, also run by `app push`).
 2. Green and pushed, `--land` lands the lane at once as ONE squashed commit on `dev`, under the repository's dev lock, the check cache records
    the gate wrote committed with the lane first, re-checked only when dev moved since the gate, never forced: the rule, its refusals (`LANE_LAND_CONFLICT`, `LANE_LAND_RED`, `LANE_LAND_PUSH`) and its enforcer are
    [project/branches.md](../project/branches.md) PROJECT-BRANCH-2, stated there once.

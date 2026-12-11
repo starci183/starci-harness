@@ -5042,6 +5042,17 @@ BRANCH_MAIN_NOT_CHECKED_OUT:
   owner: supervisor
   kind: verb-refusal
 
+LANE_PUSH_NOT_FAST_FORWARD:
+  title: "The remote lane branch is not an ancestor of the commit pushed to it"
+  title_vi: "Nhánh lane trên remote không nằm trong lịch sử của commit sắp đẩy"
+  meaning_vi: "`starci lane gate --push` hoặc `starci app push` đã từ chối trước khi chạy kiểm tra: nhánh `lane/<lane>` đang có trên remote không phải tổ tiên của commit sắp đẩy, nên git sẽ từ chối lần đẩy là non-fast-forward (git báo từ chối trước khi gọi hook pre-push, hook nhận đầu vào rỗng). Chưa chạy kiểm tra nào và chưa đẩy gì."
+  causes_vi:
+    - "Đã commit tiếp trên nhánh lane sau khi lần land (squash) thay lịch sử của lane, nên đầu lane cũ trên remote không còn nằm trong lịch sử."
+    - "Hai worktree cùng đẩy một tên lane, hoặc lịch sử lane đã được viết lại ở máy."
+  nextStep_vi: "Giữ nguyên cây và nối lịch sử: `git merge -s ours origin/lane/<lane>` (commit nếu git yêu cầu) rồi chạy lại `starci lane gate --push --land`; hoặc làm tiếp dưới tên lane mới (worktree mới trên `lane/<lane>-2`). Không bao giờ force-push."
+  owner: supervisor
+  kind: verb-refusal
+
 HFS_DEV_BRANCH_MISSING:
   title: "An app repository has no dev branch"
   title_vi: "Repository của app không có nhánh dev"

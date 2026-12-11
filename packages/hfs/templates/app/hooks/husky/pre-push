@@ -14,6 +14,11 @@
 # and a tree the lane gate already judged green is not judged again); main, a release tag and any other branch run the FULL level (`--level full`), every gate once.
 set -e
 refs=$(cat)
+# Git hands the hook only the refs it is about to send: a push it rejects itself (non-fast-forward, a stale ref) reaches the hook with NO refs. There is nothing to judge then, and no level to guess:
+# exit 0 runs no check, and git reports its own rejection. An empty input never falls through to the full level.
+if [ -z "$(printf '%s' "$refs" | tr -d '[:space:]')" ]; then
+  exit 0
+fi
 printf '%s\n' "$refs" | STARCI_PUSH_REMOTE="$1" node --input-type=module -e "import { main } from '@starci/hfs/runtime/scripts/guards/release-push-gate.mjs'; process.exit(await main());"
 case "$refs" in
   *" refs/heads/main "*|*" refs/tags/v"*) STARCI_JUDGED_BRANCH=main; export STARCI_JUDGED_BRANCH ;;
