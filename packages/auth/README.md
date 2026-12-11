@@ -119,9 +119,51 @@ Every provider request goes through the `OidcHttp` port, so the app's bounded HT
 | the token type | an ID token or a refresh token presented as a bearer is refused (`typ` must be `Bearer`) |
 | the roles | `realm_access.roles`, `resource_access.<client>.roles` of the mapped clients and the mapped flat claims; a claim of the wrong shape or past 128 roles refuses the token |
 
-`verify` answers `{ kind: "ok", value: OidcPrincipal }` or `{ kind: "refused", code: "PASSPORT_ACCESS_TOKEN_INVALID", detail: { reason } }` (the code the verifier refuses with; the reason is for the log). A provider that cannot be asked and has nothing cached throws an `OidcError` of kind `unavailable`, which the app maps to a 503, never a 401. Endpoints a discovery document advertises are trusted only on the issuer's origin, over https, without credentials; `http:` is admitted only with `allowInsecureHttp` (a developer machine or a test double).
+`verify` answers `{ kind: "ok", value: OidcPrincipal }` or `{ kind: "refused", code: "PASSPORT_ACCESS_TOKEN_INVALID", detail: { reason } }` (the code the verifier refuses with; the reason is for the log). A provider that cannot be asked and has nothing cached throws an `OidcError` of kind `unavailable`, which the app maps to a 503, never a 401. Endpoints a discovery document advertises are trusted only on the issuer's origin, over https, without credentials; `http:` is admitted only with `allowInsecureHttp`, and then only for a host that cannot be the Internet (see "Insecure http: developer machines and cluster-internal issuers").
 
 `OidcBroker` (token `OIDC_BROKER`) is the one facade an app that keeps Keycloak behind its back end binds its identity port to: `passwordGrant`, `refresh`, `revoke`, `socialAuthorizationUrl` (`kc_idp_hint`), `exchangeSocialCode`, `createUser`, `findUserByEmail`, `resetPassword`, `logoutAll` (the realm admin API as the client's service account).
+
+### Password-grant clients, the admin API and cluster-internal issuers
+
+An API-only app (staff sign in with a username and a password the back end posts; nobody sees a Keycloak page) registers three things.
+
+**A client that only uses the password grant** names no `callbackUri` and no `postLogoutUri`: `client: { clientId, clientSecret }`. The authorization code flow (`authorization`, `exchange`) and `logout` then throw a `ConfigurationInvalid` error naming the missing key, so the mistake is loud; an address that is given is still checked.
+
+**A service account for the admin API**, kept apart from the sign-in client so the sign-in client holds no realm-management role: `admin: { clientId, clientSecret }`, a confidential client whose service account has the realm-management roles the calls need (`view-users`, `query-users`, `manage-users`; `view-realm` for the role calls). `OidcAdminClient` (`createOidc(...).admin`, token `OIDC_ADMIN_CLIENT`) takes its token with the client credentials grant, caches it until it is about to expire and renews a token the provider turns away once. Without `admin` it speaks as `client`'s own service account, as before.
+
+| call | does |
+|---|---|
+| `createUser({ username, email?, name?, password?, attributes?, enabled? })` | creates an account; no email is needed, no password leaves it without a credential; a taken username or email is `EmailRegistered` |
+| `listUsers({ first?, max?, search? })`, `getUser(subject)` | a window of accounts (100 by default, 1000 at most), one account or `null` |
+| `findUserByUsername(username)`, `findUserByEmail(email)` | an exact match, case-insensitive, or `null` |
+| `findUsersByRealmRole(role, { first?, max? })` | the accounts that hold the role directly; a role the realm lacks is `NotFound` |
+| `realmRolesOf(subject)`, `addRealmRoles(subject, roles)`, `removeRealmRoles(subject, roles)` | the realm roles an account holds; adding skips the ones it holds, removing ignores the ones it lacks |
+| `setEnabled(subject, enabled)` | locks or unlocks an account (a locked account's sign-in and refresh are refused) |
+| `setAttributes(subject, changes)` | sets attributes by name and keeps the others (the provider's update replaces them whole, so the account is read and written back); `null` removes one |
+| `setTemporaryPassword(subject, password)`, `resetPassword(subject, password)` | a temporary password (`temporary: true`: the provider asks the account to replace it, the `UPDATE_PASSWORD` required action) and a permanent one |
+| `logoutAll(subject)` | ends every session of the account |
+
+An account or a role a call names that the realm does not have is a `NotFound` error (kind `not-found`); a request the service account may not make is `Rejected`. A password grant is refused while the account owes a required action, so an app that signs in with the password grant alone and wants a "change your password first" state keeps it in an attribute (`setAttributes`) and sets the first password with `resetPassword`; `setTemporaryPassword` is for a realm whose people also sign in through the provider's own pages.
+
+#### Insecure http: developer machines and cluster-internal issuers
+
+An issuer inside a cluster has no ingress and no certificate: `http://keycloak.<namespace>.svc:8080/realms/<realm>`. That is a supported deployment, not only a developer convenience, but `allowInsecureHttp: true` is not a switch for any `http:` address. It admits `http:` (for the issuer, the registered addresses and every address the discovery document advertises) only for a host that is never the Internet:
+
+- a cluster service name: `*.svc` and `*.svc.cluster.local` (`keycloak.nivo-control-auth.svc`);
+- a developer machine: `localhost`, `*.localhost`, `127.0.0.0/8` and `[::1]`;
+- a name the app lists itself in `insecureHttpHosts` (a bare host name, no scheme or port: a compose service `keycloak`, a short in-cluster name), which needs `allowInsecureHttp: true` too.
+
+Any other `http:` host (`http://idp.example.com`, a private IP address, a name that merely ends in `svc`) is refused at registration as `ConfigurationInvalid` naming `issuer`. Set `allowInsecureHttp` from the issuer you configured (`issuer.startsWith("http:")`), never from an environment switch that could reach a public issuer. `createIssuerVerifier` takes the same two options.
+
+```ts
+createOidc({
+    issuer: "http://keycloak.nivo-control-auth.svc:8080/realms/nivo-control",
+    audience: "nivo-control-be",
+    allowInsecureHttp: true, // cluster DNS: admitted because the host ends in .svc
+    client: { clientId: "nivo-control-be", clientSecret }, // the password grant only: no callback address
+    admin: { clientId: "nivo-control-admin", clientSecret: adminSecret }, // the service account with the realm-management roles
+})
+```
 
 ### Issuer presets
 

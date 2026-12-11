@@ -31,6 +31,24 @@ const choiceOptions: ReadonlyArray<G.ChoiceOption> = [
 
 const formColumn = 420;
 
+/**
+ * `autoComplete` (0.64.67): the autofill hint a login form names so a password manager fills it. A `kind="text"` field says `off` by default, so the
+ * account field takes `autoComplete="username"`; the `password` kind already says `current-password`, `newPassword` says `new-password`.
+ */
+export const InputAutofillHints: Story = {
+  render: () => (
+    <Matrix maxWidth={formColumn}>
+      <State label="Sign-in form" direction="column">
+        <G.Input id="login-username" name="username" label="Username" autoComplete="username" />
+        <G.Input id="login-password" name="password" label="Password" kind="password" autoComplete="current-password" revealLabel="Show password" hideLabel="Hide password" />
+      </State>
+      <State label="New password" direction="column">
+        <G.Input id="login-new" name="newPassword" label="New password" kind="newPassword" revealLabel="Show password" hideLabel="Hide password" />
+      </State>
+    </Matrix>
+  ),
+};
+
 export const Input: Story = {
   render: () => (
     <Matrix maxWidth={formColumn}>

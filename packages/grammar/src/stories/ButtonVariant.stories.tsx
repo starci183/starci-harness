@@ -80,3 +80,23 @@ export const DestinationAndStates: Story = {
     ),
 }
 
+
+/**
+ * The ghost icon button is `variant="link"` (owner 2026-12-02, "icon as link"): no plate, no ring and no hover ground in any state, the glyph dimmed on
+ * hover and the accent when `isActive`. A row's "..." is this button (a `ListRow` or `Section kind="list"` row `menu` draws it with the row's reveal), never a bordered circle.
+ */
+export const GhostIconButton: Story = {
+    render: () => (
+        <Matrix>
+            <State label="variant=link: the ghost, beside the border plate it is not">
+                <G.IconButton variant="link" source={BellGlyph} label="Notifications" />
+                <G.IconButton variant="link" source={BellGlyph} label="Notifications on" isActive />
+                <G.IconButton variant="link" source={BellGlyph} label="Notifications off" isDisabled />
+                <G.IconButton variant="border" source={BellGlyph} label="Notifications bordered" />
+            </State>
+            <State label="A row's more, in a hand-built row">
+                <G.IconButton variant="link" glyph="more" label="More actions: Price list" />
+            </State>
+        </Matrix>
+    ),
+}

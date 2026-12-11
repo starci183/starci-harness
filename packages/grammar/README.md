@@ -32,11 +32,15 @@ its root from one place.
 
 ### Button variant
 
-`Button` and `IconButton` have three looks, one prop:
-`variant` is `primary` (solid, the ONE main action of a card or region), `border` (an outline, every secondary action; the default) or
-`danger` (a destructive action: delete, disconnect, stop for good). Grammar draws them with HeroUI's `primary`, `outline` and `danger`
-(`BUTTON_VENDOR_VARIANT`); there is no intent, step, placement, ghost, tertiary, secondary or soft-danger look, and a Button looks the
-same in a row, a bar or a dialog. `tone` (`accent`, `info`, `success`, `warning`) is only the colour of a `primary` (a toned notice's action);
+`Button` and `IconButton` have four looks, one prop:
+`variant` is `primary` (solid, the ONE main action of a card or region), `border` (an outline, every secondary action; the default),
+`danger` (a destructive action: delete, disconnect, stop for good) or `link` (paints nothing in any state, for a tight spot). Grammar draws them
+with HeroUI's `primary`, `outline`, `danger` and `ghost` (`BUTTON_VENDOR_VARIANT`); there is no intent, step, placement, tertiary, secondary or
+soft-danger look, and a Button looks the same in a row, a bar or a dialog.
+
+**The ghost icon button is `IconButton variant="link"`**, not a separate `ghost` value (owner 2026-12-02, "icon as link"): the rule "a row's more is a ghost
+icon button, never a bordered circle" is a `ListRow` or `Section kind="list"` row `menu` (it draws the row's "..." as that look with the row's reveal), and `variant="link"` for any other
+glyph action in a tight spot (a hand-built row's "...", a field's reveal eye, an explorer head's upload, attach in a composer). `tone` (`accent`, `info`, `success`, `warning`) is only the colour of a `primary` (a toned notice's action);
 the types refuse it on `border` and `danger`. A text link is a `Link`, never a Button. The [button props catalog](docs/button-variant-props.md)
 lists the published values.
 

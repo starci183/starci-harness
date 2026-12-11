@@ -181,6 +181,31 @@ const addon = z.strictObject({
     accounts: z.array(z.string().regex(/^[a-z][a-z0-9-]{0,31}$/)).optional(),
     /** Per-app namespaces of a shared registry: <app>/** is pushed by the robot <app>-push and pulled by <app>-pull, nothing else. */
     namespaces: z.array(z.string().regex(/^[a-z][a-z0-9-]{0,25}$/)).optional(),
+    /** A bearer-only pull mirror: zot verifies an outside token service's JWTs (Docker token authentication) and holds no account; it goes with mirror:. */
+    bearer: z
+        .strictObject({
+            /** The token endpoint clients are sent to by the 401 challenge. */
+            realm: z.string().regex(/^https:\/\/[a-z0-9.-]+(?::[0-9]{1,5})?(?:\/[A-Za-z0-9._~/-]*)?$/, "an https URL of the token service"),
+            /** The service the challenge names and the audience a token must carry. */
+            service: z.string().regex(DOMAIN, "a domain name"),
+            /** The only iss a token may carry. */
+            issuer: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9.:/_-]{0,200}$/, "the token issuer"),
+            /** The token service's public certificate (or bare public key) on the host, mounted read-only. */
+            cert: z.string().regex(ABS_PATH),
+        })
+        .optional(),
+    /** What a pull mirror serves: zot's sync extension copies <prefix> from a registry addon of this host, on demand and every poll, with one of its accounts. */
+    mirror: z
+        .strictObject({
+            from: name,
+            /** The host name of `from` the sync reaches over TLS (base.registry.starci.org): one of its domains. Its swarm name has an
+             * underscore, which no image reference admits, so zot's sync could not parse it. */
+            upstream: z.string().regex(DOMAIN, "a domain name"),
+            account: z.string().regex(/^[a-z][a-z0-9-]{0,31}$/),
+            prefixes: z.array(z.string().regex(/^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*\/\*\*$/, "a repository prefix ending in /** (nivo/**)")).min(1),
+            poll: z.string().regex(/^[1-9][0-9]*[smh]$/, "a duration: 5m, 30s, 1h").default("5m"),
+        })
+        .optional(),
     // runner
     runner: z.enum(["github"]).optional(),
     repos: z.array(z.string().regex(REPO, "<owner>/<name>")).optional(),
@@ -259,7 +284,7 @@ const FIELDS_OF: Readonly<Record<AddonKind, readonly (keyof RawAddon)[]>> = {
     stacks: ["stacks", "expose"],
     monitor: ["stack", "domain", "components", "targets", "budget"],
     "monitor-agent": ["shipTo", "components", "namespace"],
-    registry: ["image", "data", "accounts", "namespaces", "limits", "expose"],
+    registry: ["image", "data", "accounts", "namespaces", "limits", "expose", "bearer", "mirror", "cache"],
     runner: ["runner", "repos", "labels", "count", "pushTo", "cache", "limits", "runnerLimits"],
     apps: ["apps", "namespace", "release"],
     machines: ["machines"],
@@ -476,7 +501,21 @@ const crossCheck = (doc: z.infer<typeof file>, fileName: string, catalog: Catalo
             if (central?.components === undefined) add("HOST_ADDON_REF_UNKNOWN", `${at}.shipTo`, `${raw.shipTo} is no monitor addon of this host`)
         }
         if (kind === "registry" && raw.image === undefined && entryValue === undefined) add("HOST_ADDON_KIND_UNKNOWN", `${at}.image`, "a registry addon names its image (zot) or use: zot")
-        if (kind === "registry" && (raw.data === undefined || registryAccounts(raw).length === 0)) add("HOST_CONFIG_INVALID", at, "a registry addon names its data folder and at least one account or namespace")
+        if (kind === "registry" && raw.mirror === undefined && (raw.data === undefined || registryAccounts(raw).length === 0)) add("HOST_CONFIG_INVALID", at, "a registry addon names its data folder and at least one account or namespace")
+        if (kind === "registry" && (raw.bearer === undefined) !== (raw.mirror === undefined)) add("HOST_CONFIG_INVALID", at, "a pull mirror is bearer-only: bearer: and mirror: go together")
+        if (kind === "registry" && raw.mirror === undefined && raw.cache !== undefined) add("HOST_ADDON_KIND_MISMATCH", `${at}.cache`, "cache is the disk a pull mirror (mirror:) may fill; a registry of its own has none")
+        if (kind === "registry" && raw.mirror !== undefined) {
+            if (registryAccounts(raw).length > 0) add("HOST_CONFIG_INVALID", at, "a pull mirror holds no account: its clients bring the bearer token's grants (drop accounts: and namespaces:)")
+            if (raw.data === undefined || raw.cache === undefined) add("HOST_CONFIG_INVALID", at, "a pull mirror names its own data folder and the disk it may fill (data:, cache:)")
+            const from = doc.addons[raw.mirror.from]
+            if (from === undefined || (from.image === undefined && from.use !== "zot") || from.mirror !== undefined) add("HOST_ADDON_REF_UNKNOWN", `${at}.mirror.from`, `${raw.mirror.from} is no registry addon of its own on this host`)
+            else {
+                if (!registryAccounts(from).includes(raw.mirror.account)) add("HOST_ADDON_REF_UNKNOWN", `${at}.mirror.account`, `${raw.mirror.account} is no account of ${raw.mirror.from} (${registryAccounts(from).join(", ")})`)
+                if (from.on !== raw.on) add("HOST_CONFIG_INVALID", `${at}.on`, `a pull mirror reaches ${raw.mirror.from} over the swarm network: it runs on ${String(from.on)} too`)
+                const theirs = from.data ?? ""
+                if (raw.data !== undefined && (raw.data === theirs || raw.data.startsWith(`${theirs}/`) || raw.data === `${theirs}.accounts` || theirs.startsWith(`${raw.data}/`))) add("HOST_CONFIG_INVALID", `${at}.data`, `a pull mirror keeps its own storage: ${raw.data} overlaps ${raw.mirror.from}'s ${theirs}`)
+            }
+        }
         if (kind === "runner" && (raw.repos === undefined || raw.repos.length === 0)) add("HOST_CONFIG_INVALID", `${at}.repos`, "a runner addon names the repositories it registers to (<owner>/<name>)")
         if (kind === "runner" && raw.limits === undefined) add("HOST_CONFIG_INVALID", `${at}.limits`, "a runner addon is capped: limits { cpus, memory }")
         if (kind === "apps" && (raw.namespace === undefined || raw.release === undefined)) add("HOST_CONFIG_INVALID", at, "an apps addon names the namespace and the Helm release its apps run in")
@@ -492,6 +531,9 @@ const crossCheck = (doc: z.infer<typeof file>, fileName: string, catalog: Catalo
         for (const ref of [...(entry.targets ?? []), ...(entry.pushTo === undefined ? [] : [entry.pushTo])]) {
             if (!names.has(ref)) add("HOST_ADDON_REF_UNKNOWN", `addons.${entry.name}`, `${ref} is no addon of this host`)
         }
+        const source = entry.mirror === undefined ? undefined : addons.find((other) => other.name === entry.mirror?.from)
+        if (entry.mirror !== undefined && source !== undefined && !source.domains.includes(entry.mirror.upstream)) add("HOST_ADDON_REF_UNKNOWN", `addons.${entry.name}.mirror.upstream`, `${entry.mirror.upstream} is no domain of ${source.name} (${source.domains.join(", ")})`)
+        if (entry.pushTo !== undefined && addons.find((other) => other.name === entry.pushTo)?.mirror !== undefined) add("HOST_ADDON_REF_UNKNOWN", `addons.${entry.name}.pushTo`, `${entry.pushTo} is a pull mirror; nothing pushes to it`)
         if (entry.pushTo !== undefined && addons.find((other) => other.name === entry.pushTo)?.kind !== "registry") add("HOST_ADDON_REF_UNKNOWN", `addons.${entry.name}.pushTo`, `${entry.pushTo} is no registry addon`)
     }
     const owners = new Map<string, string>()

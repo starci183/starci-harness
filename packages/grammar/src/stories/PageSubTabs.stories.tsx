@@ -42,3 +42,20 @@ export const OneRow: Story = { render: () => <Demo rows={1} /> };
 /** Two rows: the views on their line, the region filter compact on the toolbar tier with its command at the end, one closing hairline. */
 export const TwoRows: Story = { render: () => <Demo rows={2} /> };
 export const TwoRowsDark: Story = { globals: { grammarTheme: 'dark' }, render: () => <Demo rows={2} /> };
+
+/**
+ * A page outside the tab set (0.64.67): `selectedKey: null` on row 1. The page (a profile) shares the section's header and shows its tabs, but is none
+ * of them: no tab is selected (no underline, none `aria-selected`), the strip still works, and choosing a tab selects it.
+ */
+const OutsideDemo = () => {
+  const [tab, setTab] = useState<string | null>(null);
+  const views: G.ViewTabsRow = { label: 'Workspace views', items: pageTabs, selectedKey: tab, onSelect: setTab };
+  return (
+    <G.Page header={{ title: tab === null ? 'Your profile' : 'Workspace', description: tab === null ? 'A page outside the tabs.' : 'Channels by region.', tabs: [views] }}>
+      <G.Text>{tab === null ? 'No tab is selected.' : `${pageTabs.find((item) => item.id === tab)?.label} is selected.`}</G.Text>
+    </G.Page>
+  );
+};
+
+export const NoTabSelected: Story = { render: () => <OutsideDemo /> };
+export const NoTabSelectedDark: Story = { globals: { grammarTheme: 'dark' }, render: () => <OutsideDemo /> };
