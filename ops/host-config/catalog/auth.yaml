@@ -17,7 +17,7 @@ entries:
           secrets: {admin-password: /run/secrets/admin-password, db-password: /run/secrets/db-password}
           limits: {cpus: 1, memory: 1g}
         db:
-          image: {image: postgres, pin: postgres}
+          image: {image: postgres, pin: postgresql}
           environment: {POSTGRES_DB: keycloak, POSTGRES_USER: keycloak, POSTGRES_PASSWORD_FILE: /run/secrets/db-password}
           secrets: {db-password: /run/secrets/db-password}
           volumes: ["db:/var/lib/postgresql/data"]
@@ -59,7 +59,7 @@ entries:
           internal: true
           limits: {cpus: 0.5, memory: 512m}
         db:
-          image: {image: postgres, pin: postgres}
+          image: {image: postgres, pin: postgresql}
           environment: {POSTGRES_DB: authentik, POSTGRES_USER: authentik, POSTGRES_PASSWORD_FILE: /run/secrets/db-password}
           secrets: {db-password: /run/secrets/db-password}
           volumes: ["db:/var/lib/postgresql/data"]
