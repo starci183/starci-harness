@@ -354,7 +354,8 @@ void test("the build daemon is rootless, capped and never a swarm; the runner bu
     const steps = applySteps(planHost(parsed, matching(), images, {}))
     for (const step of steps.filter((s) => s.id.startsWith("addon.build."))) {
         assert.match(step.script, /^export DOCKER_HOST=unix:\/\/\/run\/docker-build\.sock$/m)
-        assert.doesNotMatch(step.script, /docker\.sock:|--privileged/)
+        // only BuildKit is privileged, and only inside the rootless build daemon; a runner never is and never holds a daemon socket
+        assert.doesNotMatch(step.script, step.id === "addon.build.buildkit" ? /docker\.sock:/ : /docker\.sock:|--privileged/)
     }
 })
 
@@ -404,8 +405,9 @@ void test("on a daemon without per-container limits (rootless, cgroup v1) the st
         assert.match(step.script, /else caps=""; want='[^ ']+'; fmt='\{\{\.Config\.Image\}\}'; fi/)
         assert.match(step.script, /if \[ "\$limited" = 1 \]; then caps="--cpus \d+ --memory \d+m"; want=.*NanoCpus/)
     }
+    const buildkitRender = /starci\.host-config\.render=([0-9a-f]{12})/.exec(steps.find((step) => step.id === "addon.build.buildkit")?.script ?? "")?.[1] ?? ""
     const daemon = { platform: "docker-build", unit: { load: "loaded", active: "active", memoryMax: "25769803776", cpuQuota: "12s" }, socket: true, reachable: true, cgroup: "1", cgroupDriver: "cgroupfs", perContainerLimits: false, stats: {}, containers: [
-        { name: "build-buildkit", image: images.buildkit, state: "running", cpus: 0, memory: 0 },
+        { name: "build-buildkit", image: images.buildkit, state: "running", cpus: 0, memory: 0, render: buildkitRender },
         { name: "build-runner-example-app-1", image: images.runner, state: "running", cpus: 0, memory: 0 },
     ] }
     const quiet = planHost(parsed, matching({ daemons: [daemon] }), images, {}).changes.find((change) => change.subject.startsWith("addon build"))
@@ -445,4 +447,27 @@ void test("a root step takes its inputs inside the stdin sudo's bash reads: neve
     assert.ok(plain !== undefined)
     assert.equal(stepScript(plain, {}), `exec sudo -n bash -s <<'STARCI_ROOT'\n${plain.script}\nSTARCI_ROOT`)
     assert.equal(stepScript({ ...runner, root: false }, { RUNNER_TOKEN: token }), runner.script)
+})
+
+void test("BuildKit runs as the plain image --privileged inside the rootless build daemon and is replaced when its flags or image differ", () => {
+    const parsed = config()
+    const step = applySteps(planHost(parsed, matching(), images, {})).find((entry) => entry.id === "addon.build.buildkit")
+    assert.ok(step !== undefined)
+    // the rootless variant's nested user namespace (newuidmap) and its sandbox flag are gone; it is privileged only inside the rootless daemon
+    assert.match(step.script, /docker run -d --label starci\.host-config\.render=[0-9a-f]{12} --name 'build-buildkit' .* --privileged -v 'build-buildkit-run':\/run\/buildkit -v 'build-buildkit-cache':\/var\/lib\/buildkit /)
+    assert.match(step.script, /--addr unix:\/\/\/run\/buildkit\/buildkitd\.sock --oci-worker-gc /)
+    assert.doesNotMatch(step.script, /oci-worker-no-process-sandbox|\/run\/user\/1000|seccomp=unconfined/)
+    // the label of the run flags is part of the container's identity: the script recreates it when the label differs
+    assert.match(step.script, /fmt="\$fmt "'\{\{index \.Config\.Labels "starci\.host-config\.render"\}\}'/)
+    // the plan sees the same: a running container with another render (or none) is an update, its own render is quiet
+    const render = /starci\.host-config\.render=([0-9a-f]{12})/.exec(step.script)?.[1] ?? ""
+    const daemon = { platform: "docker-build", unit: { load: "loaded", active: "active", memoryMax: "25769803776", cpuQuota: "12s" }, socket: true, reachable: true, cgroup: "2", cgroupDriver: "cgroupfs", perContainerLimits: false, stats: {}, containers: [
+        { name: "build-buildkit", image: images.buildkit, state: "running", cpus: 0, memory: 0, render },
+        { name: "build-runner-example-app-1", image: images.runner, state: "running", cpus: 0, memory: 0 },
+    ] as { name: string; image: string; state: string; cpus: number; memory: number; render?: string }[] }
+    const find = (d: typeof daemon) => planHost(parsed, matching({ daemons: [d] }), images, {}).changes.find((change) => change.subject.startsWith("addon build"))
+    assert.equal(find(daemon)?.action, "none")
+    const stale = find({ ...daemon, containers: daemon.containers.map((container) => (container.name === "build-buildkit" ? { ...container, render: "000000000000" } : container)) })
+    assert.equal(stale?.action, "update")
+    assert.ok(stale.detail.some((line) => line.includes("run flags differ")))
 })
