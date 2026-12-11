@@ -1,6 +1,7 @@
 // k3s.mts - the `starci app stack` verbs of a k3s environment (runtime k3s, deploy.kind k3s; contexts/project/edition.md "Deploy targets"):
 //   render    the helm values of a release (values.generated.json) and the Secrets, by name; no server is reached
-//   deploy    ships the chart and the values over the sealed SSH remote and runs `helm upgrade --install --atomic` there; dry run unless --execute
+//   deploy    ships the chart and the values over the sealed SSH remote and runs `helm upgrade --install --atomic` there; dry run unless --execute.
+//             --tag v<version> deploys the images of a release tag (image.tag); --rollback-on-fail rolls the release back when a check fails after the upgrade
 //   verify    the declared public HTTP journeys, and the release and its workloads on the server
 //   status    the helm release (status, revision, history) and the readiness of its workloads, read-only
 //   rollback  `helm rollback` to the previous revision or --release <revision>; dry run unless --execute
@@ -30,6 +31,10 @@ export const GENERATED_VALUES = 'values.generated.json';
 export interface K3sOptions extends SshOptions {
   images?: Record<string, string> | undefined;
   sourceSha?: string | undefined;
+  /** A release tag (v<version>): every image is `<repository>:<tag>` and the chart's image.tag is the tag (the images CI tagged on that release). */
+  tag?: string | undefined;
+  /** deploy: when a check fails after the upgrade, `helm rollback` to the revision that ran before it (CI's tag deploy sets it). */
+  rollbackOnFail?: boolean | undefined;
   out?: string | null | undefined;
   allowUnpinned?: boolean | undefined;
   execute?: boolean | undefined;
@@ -44,6 +49,8 @@ export interface K3sOptions extends SshOptions {
 type K3sDeploy = DeployConfig & { k3s: K3sConfig };
 
 const SOURCE_SHA = /^[0-9a-f]{7,64}$/u;
+/** A release tag: v<major>.<minor>.<patch>, an optional pre-release or build suffix (the tag ci.yml's release run checks against package.json). */
+const RELEASE_TAG = /^v[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$/u;
 const REVISION = /^[1-9][0-9]{0,8}$/u;
 
 function k3sOf(config: DeployConfig): K3sDeploy {
@@ -57,9 +64,13 @@ function reachable(config: K3sDeploy, verb: string): K3sDeploy {
   return config;
 }
 
-/** The image reference of every service of `deploy.images`: the `--image` given, else `<repository>:sha-<sha>` for a registry with a namespace. */
+/** The image tag a deploy names: the release tag when given, else sha-<sha>, else none. */
+const tagOf = (options: K3sOptions): string | undefined => options.tag ?? (options.sourceSha ? `sha-${options.sourceSha}` : undefined);
+
+/** The image reference of every service of `deploy.images`: the `--image` given, else `<repository>:<tag>` (the release tag, or sha-<sha>) for a registry with a namespace. */
 export function imageReferences(config: DeployConfig, options: K3sOptions): Record<string, string> {
   const given = options.images ?? {};
+  const tag = tagOf(options);
   const unknown = Object.keys(given).filter((service) => !Object.hasOwn(config.images, service));
   if (unknown.length > 0) throw refusal('STACK_IMAGE_UNKNOWN', `${unknown.join(', ')} is not an image of the deploy block`);
   const refs: Record<string, string> = {};
@@ -68,19 +79,20 @@ export function imageReferences(config: DeployConfig, options: K3sOptions): Reco
     if (explicit !== undefined) {
       if (!isImageReference(explicit, options.allowUnpinned === true)) throw refusal('STACK_IMAGE_UNPINNED', `the image of ${service} must be a registry reference pinned by @sha256 digest`);
       refs[service] = explicit;
-    } else if (config.registry.namespace && options.sourceSha) {
-      refs[service] = `${imageRepository({ registry: { host: config.registry.host, namespace: config.registry.namespace ?? null }, owner: '', project: config.project, app: imageNameOf(entry) })}:sha-${options.sourceSha}`;
+    } else if (config.registry.namespace && tag !== undefined) {
+      refs[service] = `${imageRepository({ registry: { host: config.registry.host, namespace: config.registry.namespace ?? null }, owner: '', project: config.project, app: imageNameOf(entry) })}:${tag}`;
     } else {
-      throw refusal('STACK_IMAGE_MISSING', `no image given for ${service}: pass --image ${service}=<repository@sha256:digest>${config.registry.namespace ? ' or --sha <commit>' : ''}`);
+      throw refusal('STACK_IMAGE_MISSING', `no image given for ${service}: pass --image ${service}=<repository@sha256:digest>${config.registry.namespace ? ', --tag v<version> or --sha <commit>' : ''}`);
     }
   }
   return refs;
 }
 
 /** The helm values this tool generates: the registry and the image of each service (a chart reads `images.<service>`, or `image.repositoryPrefix` and `image.tag`). */
-export function generatedValues(config: DeployConfig, refs: Record<string, string>, sourceSha: string | undefined): Record<string, unknown> {
+export function generatedValues(config: DeployConfig, refs: Record<string, string>, options: Pick<K3sOptions, 'sourceSha' | 'tag'>): Record<string, unknown> {
   const values: Record<string, unknown> = { images: refs };
-  if (config.registry.namespace) values.image = { repositoryPrefix: `${config.registry.host}/${config.registry.namespace}`, ...(sourceSha ? { tag: `sha-${sourceSha}` } : {}) };
+  const tag = tagOf(options);
+  if (config.registry.namespace) values.image = { repositoryPrefix: `${config.registry.host}/${config.registry.namespace}`, ...(tag ? { tag } : {}) };
   values.registry = { host: config.registry.host, ...(config.registry.pullSecret ? { pullSecretName: config.registry.pullSecret.name } : {}) };
   return values;
 }
@@ -151,16 +163,18 @@ export function installScript(k3s: K3sConfig, timeoutSeconds: number): string {
 
 const secondsOf = (config: K3sDeploy, options: K3sOptions): number => options.timeoutSeconds ?? config.k3s.timeoutSeconds;
 
-function checkSha(sourceSha: string | undefined): void {
-  if (sourceSha !== undefined && !SOURCE_SHA.test(sourceSha)) throw refusal('STACK_SOURCE_SHA_INVALID', 'sourceSha must be 7 to 64 lowercase hex characters');
+function checkSha(options: K3sOptions): void {
+  if (options.sourceSha !== undefined && !SOURCE_SHA.test(options.sourceSha)) throw refusal('STACK_SOURCE_SHA_INVALID', 'sourceSha must be 7 to 64 lowercase hex characters');
+  if (options.tag !== undefined && !RELEASE_TAG.test(options.tag)) throw refusal('STACK_RELEASE_TAG_INVALID', `--tag takes a release tag v<major>.<minor>.<patch>, not ${JSON.stringify(options.tag)}`);
+  if (options.tag !== undefined && options.sourceSha !== undefined) throw refusal('STACK_USAGE', '--tag and --sha both name the images: give one');
 }
 
 /** `stack render`: the generated helm values and the objects the deploy applies, by name. Writes `values.generated.json` into --out when given. */
 export async function renderK3s(ctx: StackContext, config: DeployConfig, options: K3sOptions = {}): Promise<ActionResult> {
   const k3s = k3sOf(config);
-  checkSha(options.sourceSha);
+  checkSha(options);
   const refs = imageReferences(config, options);
-  const generated = generatedValues(config, refs, options.sourceSha);
+  const generated = generatedValues(config, refs, options);
   const planned = manifests(ctx, k3s, { open: false });
   const lines = [`render: ${k3s.k3s.release} in namespace ${k3s.k3s.namespace} from ${k3s.k3s.chart}`, ...k3s.k3s.values.map((file) => `values: ${file}`), `values: ${GENERATED_VALUES} (generated)`,
     ...Object.entries(refs).map(([service, ref]) => `image: ${service} ${ref}`), ...planned.map((item) => `apply: ${item.kind} ${item.name}`)];
@@ -240,9 +254,9 @@ export async function statusK3s(ctx: StackContext, config: DeployConfig, options
 /** `stack deploy`: dry run unless --execute. Applies the Namespace and the Secrets, ships the chart, runs `helm upgrade --install --atomic`, then verifies. */
 export async function deployK3s(ctx: StackContext, config: DeployConfig, options: K3sOptions = {}, deps: RunnerDeps = {}): Promise<ActionResult> {
   const k3s = reachable(k3sOf(config), 'deploy');
-  checkSha(options.sourceSha);
+  checkSha(options);
   const refs = imageReferences(config, options);
-  const generated = generatedValues(config, refs, options.sourceSha);
+  const generated = generatedValues(config, refs, options);
   const files = archive(k3s, generated);
   const timeout = secondsOf(k3s, options);
   const plan = [`deploy: helm upgrade --install --atomic ${k3s.k3s.release} (${k3s.k3s.chart}) in ${k3s.k3s.namespace}, timeout ${timeout}s`, ...Object.entries(refs).map(([service, ref]) => `image: ${service} ${ref}`),
@@ -260,8 +274,27 @@ export async function deployK3s(ctx: StackContext, config: DeployConfig, options
     if (installed.status !== 0) return { ok: false, lines: [...notes, ...plan, `FAIL  helm upgrade --install --atomic ${k3s.k3s.release}: ${said(installed)}`, 'the release was rolled back by --atomic'], data: { ...data, deployed: false } };
     const checks = await runChecks(ctx, k3s, run, options);
     const ok = checks.every((entry) => entry.ok);
-    return { ok, lines: [...notes, ...plan, `deployed ${k3s.k3s.release}`, ...printed(checks), ...(ok ? [] : [`a check failed: roll back with starci app stack rollback --env ${config.env} --execute`])], data: { ...data, deployed: true, checks: checks.map(({ name, ok: passed }) => ({ name, ok: passed })) } };
+    const done = { ...data, deployed: true, checks: checks.map(({ name, ok: passed }) => ({ name, ok: passed })) };
+    if (ok) return { ok, lines: [...notes, ...plan, `deployed ${k3s.k3s.release}`, ...printed(checks)], data: done };
+    if (options.rollbackOnFail !== true) return { ok, lines: [...notes, ...plan, `deployed ${k3s.k3s.release}`, ...printed(checks), `a check failed: roll back with starci app stack rollback --env ${config.env} --execute`], data: done };
+    const back = rollBackAfterFailedCheck(run, k3s, timeout);
+    return { ok: false, lines: [...notes, ...plan, `deployed ${k3s.k3s.release}`, ...printed(checks), ...back.lines], data: { ...done, rolledBack: back.rolledBack, ...(back.to === null ? {} : { rolledBackTo: back.to }) } };
   });
+}
+
+/**
+ * `deploy --rollback-on-fail`: a check failed after `helm upgrade` succeeded, so the release is rolled back to the revision that ran before it (the
+ * highest revision below the current one). A first install has none: nothing is rolled back and the release stays for the owner to read.
+ */
+function rollBackAfterFailedCheck(run: Runner, config: K3sDeploy, timeout: number): { rolledBack: boolean; to: number | null; lines: string[] } {
+  const { k3s } = config;
+  const state = readRelease(run, config);
+  const current = state.revision;
+  const previous = current === null ? undefined : state.history.map((row) => row.revision).filter((revision) => revision < current).sort((a, b) => b - a)[0];
+  if (current === null || previous === undefined) return { rolledBack: false, to: null, lines: [`a check failed and ${k3s.release} has no revision before ${current ?? 'this one'}: nothing to roll back to (a first install stays for the owner to read)`] };
+  const rolled = run(`${prefixOf(k3s)}helm rollback ${shellQuote(k3s.release)} ${shellQuote(String(previous))} --namespace ${shellQuote(k3s.namespace)} --wait --timeout ${timeout}s`);
+  if (rolled.status !== 0) return { rolledBack: false, to: previous, lines: [`FAIL  helm rollback ${k3s.release} ${previous} after a failed check: ${said(rolled)}`] };
+  return { rolledBack: true, to: previous, lines: [`a check failed: rolled back ${k3s.release} to revision ${previous} (from ${current}); services are restored, data never is`] };
 }
 
 /** `stack rollback`: `helm rollback` to --release <revision> or the revision before the current one; dry run unless --execute. */

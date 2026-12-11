@@ -150,7 +150,7 @@ properties:
     description: Release gates of the app (the rows of starci app check --release, and starci app release push); packages/hfs/release/gate.mjs is the authority for the fields.
     type: object
   database:
-    description: 'Database cutover data (starci app db migrate, adopt and post-cutover; adopt: optional mapping with only legacyHistory, a list of the legacy history tables db adopt leaves out of its schema compare); packages/hfs/db/migrate.mjs is the authority for the fields. reset: optional mapping with only backupMaxAgeHours (finite positive number; default 24 hours).'
+    description: 'Database cutover data (starci app db migrate, adopt and post-cutover; adopt: optional mapping with legacyHistory, a list of the legacy history tables db adopt leaves out of its schema compare, and appliedThrough, the 14-digit stamp of the last migration applied by hand to a database without a ledger, which db adopt records with every migration before it without running any); packages/hfs/db/migrate.mjs is the authority for the fields. reset: optional mapping with only backupMaxAgeHours (finite positive number; default 24 hours).'
     type: object
   jobs:
     description: Application-owned schedules, bound to their back-end CLI commands.
@@ -1048,6 +1048,8 @@ $defs:
         description: >-
           true: every release tag whose CI is green deploys to this environment by itself, in the order the environments are declared (the owner's yes, given once by this setting).
           The variable STARCI_DEPLOY_PAUSED=true on the GitHub Environment stops it without a code change. Default false (a manual dispatch deploys).
+          A k3s environment deploys through k3s-deploy.yml and takes auto only with approval reviewers and deploy.remote (R294): a reviewer of its GitHub
+          Environment approves each release tag deploy.
         type: boolean
         default: false
       approval:
@@ -1366,7 +1368,7 @@ $defs:
     description: >-
       How a k3s environment is installed (contexts/project/edition.md "Deploy targets"): `helm upgrade --install --atomic` of `release` in `namespace` from the chart at `chart` (a path from the repository root) with the value files
       `values` (below .starcistacks/<env>/infra/k3s/), over the sealed SSH remote when the environment declares deploy.remote (without it the deploy, verify, status and rollback verbs
-      refuse and the release is rolled by hand on the server from what `stack render` writes). A k3s environment never declares deploy.auto: true. `secrets` are Kubernetes Secrets made from the keys of sealed members. `kubeconfig` is the file on the server (default
+      refuse and the release is rolled by hand on the server from what `stack render` writes). With deploy.auto: true (approval reviewers and deploy.remote required) a release tag's CI deploys it through k3s-deploy.yml once a reviewer of its GitHub Environment approves. `secrets` are Kubernetes Secrets made from the keys of sealed members. `kubeconfig` is the file on the server (default
       /etc/rancher/k3s/k3s.yaml); `sudo` runs helm and kubectl through sudo.
     type: object
     additionalProperties: false

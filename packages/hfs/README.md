@@ -116,7 +116,7 @@ database (hfs.json `databases`, BE-PERSISTENCE-27) a history in its own ledger `
 ledger is empty, where `db migrate` refuses it (`DB_MIGRATE_NOT_ADOPTED`) rather than replay `db/bootstrap.sql` and the chain over existing tables
 (`db/adopt.mts`). An app that declares several databases names one (`DB_DATABASE_REQUIRED`); the connection is `<N>_DB_URL`, the variable
 `--db-url-env` names, or with `--env` the database of that dev environment's local stack (its custody opened in memory, psql inside the db
-container, `db/local-target.mts`; `db migrate` takes `--env` too). A ledger that already holds rows is "nothing to adopt". Adoption takes one of two roads:
+container, `db/local-target.mts`; `db migrate` takes `--env` too). A ledger that already holds rows is "nothing to adopt". Adoption takes one of three roads:
 
 - **Ledger move.** A database migrated before the app named its databases holds its history in the one legacy ledger every database shared,
   `supabase_migrations.schema_migrations` (`db/ledger-move.mts`). The rows of this database's files (`db/migrations/<name>/` and its archive, by
@@ -133,6 +133,14 @@ container, `db/local-target.mts`; `db migrate` takes `--env` too). A ledger that
   sequence, default, constraints and indexes, and the harness-owned seed receipts table leave the compare and are listed. When the two are equal,
   `--execute` runs in ONE transaction: `db/bootstrap.sql` (idempotent), the ledger, the privileges the baseline replay holds, and the baseline
   recorded applied. The baseline never runs on that database.
+
+- **Declared history.** A chain applied by hand (psql) to a database that has no ledger declares `database.databases.<name>.adopt.appliedThrough:
+  <ts14>`, the stamp of the last migration applied; this road is taken before the baseline compare whenever it is declared. Every active migration of
+  the database through that stamp is recorded in its ledger in ONE transaction; none runs and no bootstrap runs. It needs no scratch database, so it runs
+  from a Kubernetes Job (a chart's migration hook). The guard reads the tables the chain leaves (`create table`, `drop table` and `alter table .. rename
+  to`, comments left out): every table the recorded migrations leave must exist, none they drop or rename may remain, and none that only a later
+  migration creates may exist yet; anything else is `DB_ADOPT_HISTORY_MISMATCH`, which says whether to declare an earlier or a later stamp, and records
+  nothing. A stamp that names no active migration is `DB_ADOPT_THROUGH_UNKNOWN`. `db migrate` then applies the migrations after the stamp.
 
 An empty schema is `DB_ADOPT_EMPTY` (it takes `db migrate`), green with `--if-pending`. A dry run (no `--execute`) proves the road and writes
 nothing; a database off the loopback needs `STARCI_DB_ARMED=1` for `--execute`. `starci app stack up` runs `db adopt --database <name>

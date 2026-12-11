@@ -1,6 +1,6 @@
 // adopt.mts - `starci app db adopt --database <name>`: gives one declared database (hfs.json `databases`, R454) a history in its own ledger
 // (starci_migrations."<name>") when it holds a schema and an empty ledger, without replaying anything on it. `db migrate` refuses such a database
-// (DB_MIGRATE_NOT_ADOPTED): it would replay db/bootstrap.sql and the chain over tables that already exist. Adoption takes one of two roads:
+// (DB_MIGRATE_NOT_ADOPTED): it would replay db/bootstrap.sql and the chain over tables that already exist. Adoption takes one of three roads:
 //   ledger move  the database was migrated before R454 named the databases: its history sits in the one legacy ledger every database shared
 //                (supabase_migrations.schema_migrations, ledger-move.mts). The rows of the files of this database (by stamp, pre-move path or git
 //                rename across the move) are recorded in its own ledger, in ONE transaction; nothing runs and the legacy table is left as it is.
@@ -11,6 +11,9 @@
 //        name, body), never as text;
 //     2. in ONE transaction runs db/bootstrap.sql (idempotent), creates the ledger (historyDdl), applies the privileges the baseline replay
 //        holds (GRANT and REVOKE are idempotent) and records the baseline applied (markApplied). The baseline itself never runs.
+//   declared history  the chain was applied by hand (psql) and never recorded: `database.databases.<name>.adopt.appliedThrough` names the last
+//                applied migration; every active migration through it is recorded in ONE transaction, none runs, guarded by the tables the chain leaves
+//                (adoptDeclaredHistory). It needs no scratch database, so it runs from a Kubernetes Job (a chart's pre-upgrade migration hook).
 // `starci app db migrate --database <name>` then applies what is still pending. An app that declares several databases names one (DB_DATABASE_REQUIRED).
 // The database is the one `--db-url-env` names (default `<N>_DB_URL`), or with `--env <dev env>` the database of that environment's local stack
 // (local-target.mts). Dry run by default; --execute applies, armed with STARCI_DB_ARMED=1 unless the database is on the loopback. The psql and
@@ -163,6 +166,93 @@ function compared(ctx: VerbContext, target: DbTarget, root: string, files: Array
   return fallback as Compared;
 }
 
+/** A table a migration names: `[schema.]name`, unquoted and lower-cased, with the database's schema when it names none. */
+const TABLE_NAME = String.raw`((?:"?[A-Za-z_][\w$]*"?\.)?"?[A-Za-z_][\w$]*"?)`;
+const CREATE_TABLE = new RegExp(String.raw`\bcreate\s+(?:unlogged\s+)?table\s+(?:if\s+not\s+exists\s+)?${TABLE_NAME}`, 'giu');
+const DROP_TABLE = new RegExp(String.raw`\bdrop\s+table\s+(?:if\s+exists\s+)?${TABLE_NAME}`, 'giu');
+const RENAME_TABLE = new RegExp(String.raw`\balter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?${TABLE_NAME}\s+rename\s+to\s+"?([A-Za-z_][\w$]*)"?`, 'giu');
+const qualified = (raw: string, schema: string): string => {
+  const parts = raw.replaceAll('"', '').toLowerCase().split('.');
+  return parts.length === 2 ? `${parts[0]}.${parts[1]}` : `${schema}.${parts[0]}`;
+};
+/** SQL without its comments, so a commented-out statement names no table. */
+const withoutComments = (sql: string): string => sql.replaceAll(/\/\*[\s\S]*?\*\//gu, ' ').replaceAll(/--[^\n]*/gu, ' ');
+
+/**
+ * The tables the chain up to and including `files` leaves, in order: each `create table` adds one, each `drop table` and `alter table .. rename to`
+ * takes it away (a rename adds the new name). A statement inside a DO block or a function body is read the same: the guard is textual, held by review.
+ */
+export function tablesAfter(files: ReadonlyArray<{ sql: string }>, schema: string): Set<string> {
+  const tables = new Set<string>();
+  for (const { sql } of files) {
+    const text = withoutComments(sql);
+    const events: Array<{ at: number; apply: () => void }> = [];
+    for (const match of text.matchAll(CREATE_TABLE)) events.push({ at: match.index, apply: () => tables.add(qualified(match[1] as string, schema)) });
+    for (const match of text.matchAll(DROP_TABLE)) events.push({ at: match.index, apply: () => tables.delete(qualified(match[1] as string, schema)) });
+    for (const match of text.matchAll(RENAME_TABLE)) events.push({ at: match.index, apply: () => {
+      const from = qualified(match[1] as string, schema);
+      tables.delete(from);
+      tables.add(`${from.split('.')[0] as string}.${(match[2] as string).toLowerCase()}`);
+    } });
+    for (const event of events.sort((a, b) => a.at - b.at)) event.apply();
+  }
+  return tables;
+}
+
+/**
+ * What the declared history claims and what the database holds, as three lists: the tables the recorded files leave that the database lacks, the
+ * tables only the files after the stamp create that the database already holds (a stamp declared too early), and the tables a recorded file created
+ * and a recorded file dropped or renamed that the database still holds (a stamp declared too late). All empty: the claim holds.
+ */
+export function historyDifferences(recorded: ReadonlyArray<{ sql: string }>, later: ReadonlyArray<{ sql: string }>, live: ReadonlySet<string>, schema: string): { missing: string[]; early: string[]; lingering: string[] } {
+  const expected = tablesAfter(recorded, schema);
+  // Every table the recorded files had at some point: what each prefix of them leaves.
+  const ever = new Set<string>();
+  for (let end = 1; end <= recorded.length; end++) for (const table of tablesAfter(recorded.slice(0, end), schema)) ever.add(table);
+  const afterAll = tablesAfter([...recorded, ...later], schema);
+  const missing = [...expected].filter((table) => !live.has(table)).sort();
+  const early = [...afterAll].filter((table) => !expected.has(table) && !ever.has(table) && live.has(table)).sort();
+  const lingering = [...ever].filter((table) => !expected.has(table) && live.has(table)).sort();
+  return { missing, early, lingering };
+}
+
+/**
+ * The declared-history road (`database.databases.<name>.adopt.appliedThrough`): a chain applied by hand (psql) to a database that has no ledger. Every
+ * active migration whose stamp is at most the declared one is recorded applied, in ONE transaction, and none runs; `db migrate` then applies the rest.
+ * The guard needs no scratch database (it runs where no container can start, a Kubernetes Job): every table the recorded files leave must exist in the
+ * database, none they drop or rename may remain, and no table only a later file creates may exist yet; anything else refuses (DB_ADOPT_HISTORY_MISMATCH)
+ * and records nothing.
+ */
+function adoptDeclaredHistory(ctx: VerbContext, decl: DatabaseDecl, model: MigrationModel, target: DbTarget, options: AdoptOptions): VerbResult {
+  const { ledger, name, schema } = decl.database;
+  const through = decl.adopt.appliedThrough as string;
+  const active = [...model.files].sort();
+  if (!active.some((file) => file.startsWith(`${through}_`))) throw refusal('DB_ADOPT_THROUGH_UNKNOWN', `database.databases.${name}.adopt.appliedThrough ${through} names no migration of ${decl.migrationsDir}/ (its active files: ${active.map((file) => file.slice(0, 14)).join(', ') || 'none'})`);
+  const read = (file: string): { file: string; sql: string } => ({ file, sql: fs.readFileSync(path.join(ctx.cwd, decl.migrationsDir, file), 'utf8') });
+  const recorded = active.filter((file) => file.slice(0, 14) <= through).map(read);
+  const later = active.filter((file) => file.slice(0, 14) > through).map(read);
+  const live = new Set(queryRows(ctx, target, `select n.nspname || '.' || c.relname as name from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace where c.relkind in ('r', 'p') and n.nspname not like 'pg\\_%' and n.nspname <> 'information_schema'`, { withhold: true }).map((row) => String(row.name)));
+  const { missing, early, lingering } = historyDifferences(recorded, later, live, schema);
+  if (missing.length > 0 || early.length > 0 || lingering.length > 0) {
+    throw refusal('DB_ADOPT_HISTORY_MISMATCH', `the database is not the chain of ${name} applied through ${through}:${missing.length ? ` the recorded migrations leave ${missing.join(', ')}, which the database lacks (declare an earlier appliedThrough);` : ''}${lingering.length ? ` a recorded migration drops or renames ${lingering.join(', ')}, which the database still holds (declare an earlier appliedThrough);` : ''}${early.length ? ` only a migration after ${through} creates ${early.join(', ')}, which the database already holds (declare a later appliedThrough);` : ''} nothing recorded.`);
+  }
+  const lines = [
+    ...headOf(decl, target),
+    `proof          every table the ${recorded.length} migration(s) through ${through} leave exists, none they drop or rename remains, and none only a later migration creates (database.databases.${name}.adopt.appliedThrough)`,
+    `history        ${ledger} is created and ${recorded.length} migration(s) recorded applied; none runs, no bootstrap runs:`,
+    ...recorded.map(({ file }) => `  ${file}`),
+    `pending        ${later.length === 0 ? 'none' : `${later.length} migration(s) after ${through}, applied by starci app db migrate --database ${name}`}`,
+  ];
+  const data = { adopted: false, executed: false, road: 'declared-history', through, recorded: recorded.map(({ file }) => file.slice(0, 14)), pending: later.map(({ file }) => file.slice(0, 14)) };
+  if (options.execute !== true) return { ok: true, lines: [...lines, 'dry run: read-only. Nothing applied; --execute records the history.'], data };
+  if (!isLoopback(target.url)) requireArmed(ctx);
+  psqlTransaction(ctx, target, [{ sql: historyDdl(ledger) }, ...recorded.map(({ file }) => ({ sql: markApplied(ledger, file.slice(0, 14), file.slice(15, -'.sql'.length)) }))]);
+  const after = historyVersions(ctx, target, ledger);
+  const absent = recorded.map(({ file }) => file.slice(0, 14)).filter((version) => !after.has(version));
+  if (absent.length > 0) throw failure('DB_ADOPT_FINAL_MISMATCH', `${ledger} lacks ${absent.join(', ')} after the adoption`);
+  return { ok: true, lines: [...lines, `adopted: ${ledger} holds ${after.size} version(s). starci app db migrate --database ${name} applies what is still pending.`], data: { ...data, adopted: true, executed: true } };
+}
+
 /** The options of one adoption: --execute, the target (or the variable that names it), the scratch image of the compare, and --if-pending (the stack's own call). */
 export interface AdoptOptions { execute?: boolean; urlEnv?: string | undefined; image?: string | undefined; ifPending?: boolean; target?: DbTarget }
 
@@ -220,7 +310,8 @@ export async function adoptDatabase(ctx: VerbContext, decl: DatabaseDecl, option
   if (count === 0 && options.ifPending === true) return { ok: true, lines: [...headOf(decl, target), `the schema ${schema} holds no tables: nothing to adopt (starci app db migrate --database ${name} builds it).`], data: { adopted: false, executed: false, baseline: stamp, pending: false } };
   if (count === 0) throw refusal('DB_ADOPT_EMPTY', `the schema ${schema} of database ${name} holds no tables: there is nothing to adopt; starci app db migrate --database ${name} --execute builds it from bootstrap and its migrations`);
   const legacyWhy = legacy === null ? `there is no legacy ledger ${LEGACY_LEDGER}` : `no row of the legacy ledger ${LEGACY_LEDGER} is a migration of ${decl.migrationsDir}/`;
-  if (stamp === null) throw refusal('DB_ADOPT_NO_BASELINE', `the schema ${schema} of database ${name} holds ${count} table(s), ${ledger} is empty and ${legacyWhy}: adopt proves the schema equals a baseline and marks it applied, so declare it as database.databases.${name}.baseline in .starcistacks/application-stacks.yaml`);
+  if (decl.adopt.appliedThrough !== null) return adoptDeclaredHistory(ctx, decl, model, target, options);
+  if (stamp === null) throw refusal('DB_ADOPT_NO_BASELINE', `the schema ${schema} of database ${name} holds ${count} table(s), ${ledger} is empty and ${legacyWhy}: adopt proves the schema equals a baseline and marks it applied, so declare it as database.databases.${name}.baseline in .starcistacks/application-stacks.yaml (or, for a chain applied by hand, database.databases.${name}.adopt.appliedThrough: <stamp of the last applied migration>)`);
   if (decl.standard !== null) throw refusal('DB_ADOPT_STANDARD', `adopt takes a database with one baseline; database.databases.${name}.standard (a second baseline) is migrated, not adopted`);
   const baselineFile = model.baselineFile as string;
   const bootstrap = path.join(ctx.cwd, BOOTSTRAP_FILE);

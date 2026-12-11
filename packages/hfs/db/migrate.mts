@@ -46,8 +46,12 @@ export interface DatabaseDecl {
   target: DatabaseTarget;
   /** The stack service of a `stack` database. */
   service: string;
-  /** `db adopt`: the legacy history tables of the tool that built the database (a TypeORM `migrations` table), left as they are by the compare. */
-  adopt: { legacyHistory: string[] };
+  /**
+   * `db adopt`: the legacy history tables of the tool that built the database (a TypeORM `migrations` table), left as they are by the compare; and
+   * `appliedThrough`, the stamp of the last migration of the chain that was applied by hand (psql) to a database whose ledger is empty, so adopt records
+   * every active migration up to it without running any (the declared-history road), or null.
+   */
+  adopt: { legacyHistory: string[]; appliedThrough: string | null };
   /** The sealed custody value the first start gives the app role (hfs.json `db.appRole`, default app_be) as its password, or null when none is declared. */
   appPassword: SealedRef | null;
 }
@@ -109,10 +113,12 @@ const OWN_CHECKS: Record<string, [Check, string]> = {
   heldBack: [listOf(matches(NAME)), 'must be a list of migration names'],
   restamp: [listOf(pairOk), 'must be a list of { from, to } fourteen-digit stamps'],
   postCutover: [postOk, `must use only ${POST_FIELDS.join(', ')} with valid values`],
-  adopt: [(value) => plain(value) && Object.keys(value as Block).every((key) => key === 'legacyHistory') && ((value as Block)['legacyHistory'] === undefined || listOf(matches(LEGACY_TABLE))((value as Block)['legacyHistory'])), 'must be { legacyHistory: [<table> or <schema.table>] }: the legacy history tables of the tool that built the database'],
+  adopt: [(value) => plain(value) && Object.keys(value as Block).every((key) => key === 'legacyHistory' || key === 'appliedThrough') && ((value as Block)['legacyHistory'] === undefined || listOf(matches(LEGACY_TABLE))((value as Block)['legacyHistory'])) && ((value as Block)['appliedThrough'] === undefined || matches(STAMP)(String((value as Block)['appliedThrough']))), 'must be { legacyHistory: [<table> or <schema.table>], appliedThrough: <14-digit stamp> }: the legacy history tables of the tool that built the database, and the last migration applied by hand to a database without a ledger'],
 };
 
-const OWN_DEFAULTS = Object.freeze({ baseline: null, standard: null, heldBack: [] as string[], restamp: [] as RestampPair[], postCutover: null, adopt: { legacyHistory: [] as string[] } });
+const OWN_DEFAULTS = Object.freeze({ baseline: null, standard: null, heldBack: [] as string[], restamp: [] as RestampPair[], postCutover: null, adopt: { legacyHistory: [] as string[], appliedThrough: null } });
+/** The adopt entry of a database as the verbs read it: YAML may give the stamp as a number, so it is read back as its fourteen digits. */
+const adoptOf = (block: Block | undefined): DatabaseDecl['adopt'] => ({ legacyHistory: [...(block?.['legacyHistory'] ?? [])], appliedThrough: block?.['appliedThrough'] === undefined ? null : String(block['appliedThrough']) });
 const SHARED_DEFAULTS = Object.freeze({ target: 'stack' as DatabaseTarget, service: 'db', appPassword: null });
 
 /** Judges the shared fields and the entry of database `name` of the `database:` block. Returns { config } or { problems }; every field is optional (`standard` needs `baseline`). */
@@ -138,7 +144,7 @@ function normalizeDatabase(block: unknown, name: string): { config: Omit<Databas
   if (problems.length > 0) return { problems };
   const shared = Object.fromEntries(Object.keys(SHARED_CHECKS).filter((key) => fields[key] !== undefined).map((key) => [key, fields[key]]));
   const ownFields = Object.fromEntries(Object.keys(OWN_CHECKS).filter((key) => own[key] !== undefined).map((key) => [key, own[key]]));
-  return { config: { ...SHARED_DEFAULTS, ...OWN_DEFAULTS, ...shared, ...ownFields, adopt: { legacyHistory: [...((own['adopt'] as Block | undefined)?.['legacyHistory'] ?? [])] } } as Omit<DatabaseDecl, 'database' | 'migrationsDir' | 'archiveDir'> };
+  return { config: { ...SHARED_DEFAULTS, ...OWN_DEFAULTS, ...shared, ...ownFields, adopt: adoptOf(own['adopt'] as Block | undefined) } as Omit<DatabaseDecl, 'database' | 'migrationsDir' | 'archiveDir'> };
 }
 
 /** The databases hfs.json declares, in order (empty when it declares none). */
@@ -157,7 +163,7 @@ export function loadDatabase(root: string, name?: string): DatabaseDecl {
   const database = choice.database;
   const block = readDeclaration(root).database;
   const place = { database, migrationsDir: database.migrationsDir, archiveDir: database.archiveDir };
-  if (block === undefined) return { ...SHARED_DEFAULTS, ...OWN_DEFAULTS, ...place, adopt: { legacyHistory: [] } };
+  if (block === undefined) return { ...SHARED_DEFAULTS, ...OWN_DEFAULTS, ...place, adopt: adoptOf(undefined) };
   const { config, problems } = normalizeDatabase(block, database.name);
   if (!config) throw refusal(DATABASE_CODE, `${problems.length} problem(s) in database: ${problems.slice(0, 6).join('; ')}`);
   return { ...config, ...place };

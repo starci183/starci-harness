@@ -34,7 +34,7 @@ const publishedName = (image: StackImage): string => image.image ?? image.app;
 /** One environment that deploys: its deploy.kind (swarm or k3s), the deploy.auto, deploy.approval and deploy.platforms keys of its deploy block, and deploy.custody when it is ci-key (absent: environment). */
 export interface DeployEnvironment { name: string; /** Absent: swarm. */ kind?: 'swarm' | 'k3s'; auto: boolean; approval: 'none' | 'reviewers'; platforms: string[]; custody?: 'ci-key' }
 /** What the managed workflows render from the declaration. `environments` are the deploying ones in declared order; `imageCache` is ci.imageCache. */
-export interface DeclaredStack { images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (PROJECT-GALLERY-1 item 4); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null; /** `images.charts`: the Helm charts a release tag run publishes (an invalid list publishes none; R294 judges it). */ charts?: ChartPublish[]; /** Some environment runs docker-swarm: only then is stack-deploy.yml rendered. */ swarm?: boolean }
+export interface DeclaredStack { images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (PROJECT-GALLERY-1 item 4); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null; /** `images.charts`: the Helm charts a release tag run publishes (an invalid list publishes none; R294 judges it). */ charts?: ChartPublish[]; /** Some environment runs docker-swarm: only then is stack-deploy.yml rendered. */ swarm?: boolean; /** Some k3s environment declares deploy.auto: only then is k3s-deploy.yml rendered. */ k3sCi?: boolean }
 
 /** Where the images job builds: on the hosted runner (default) or through the remote BuildKit of a managed VPS, with the runner as fallback. */
 export type ImageBuilder = 'runner' | 'remote';
@@ -123,6 +123,11 @@ export function declaresSwarm(declaration: Declaration): boolean {
   return runtimes || deployEnvironments(declaration).some((environment) => environment.kind !== 'k3s');
 }
 
+/** True when some k3s environment declares deploy.auto (CI deploys it from a release tag): the one condition under which the app has a k3s-deploy.yml. */
+export function declaresK3sCi(declaration: Declaration): boolean {
+  return deployEnvironments(declaration).some((environment) => environment.kind === 'k3s' && environment.auto);
+}
+
 /**
  * What the managed workflows render from the declaration at `root`: { images, passEnv, imageEnvironments } (empty when the app has no
  * declaration, no deploy block or a declaration that does not parse; `starci app check` judges those). `parseYaml(text)` is injected.
@@ -143,7 +148,7 @@ export function readDeclaredStack(root: string, { parseYaml = bundledParseYaml a
 export function declaredStack(declaration: Declaration): DeclaredStack {
   const cache = declaration?.ci?.imageCache;
   const registry = normalizeImagesRegistry(imagesRegistryBlock(declaration)).registry;
-  return { swarm: declaresSwarm(declaration), charts: normalizeImageCharts(imageChartsBlock(declaration), { registry }).charts, images: declaredStackImages(declaration), jobImages: declaredJobImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' ? 'remote' : 'runner', runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration), registry };
+  return { swarm: declaresSwarm(declaration), k3sCi: declaresK3sCi(declaration), charts: normalizeImageCharts(imageChartsBlock(declaration), { registry }).charts, images: declaredStackImages(declaration), jobImages: declaredJobImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' ? 'remote' : 'runner', runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration), registry };
 }
 
 const envName = (service: string): string => `IMAGE_${service.toUpperCase().replaceAll('-', '_')}`;
@@ -189,6 +194,9 @@ export const installAgeSteps = (condition = ''): string[] => [
   '    "$RUNNER_TEMP/age-bin/age-keygen" --version',
   '    echo "$RUNNER_TEMP/age-bin" >> "$GITHUB_PATH"',
 ];
+
+/** The reusable workflow that deploys a k3s environment from a release tag (slot app.ci-k3s-deploy, rendered while some k3s environment declares deploy.auto). */
+export const K3S_DEPLOY_WORKFLOW = 'k3s-deploy.yml';
 
 const TAG_MATCHES_VERSION = 'node -e "const version=require(\'./package.json\').version;if(process.env.GITHUB_REF_NAME!==\'v\'+version)process.exit(1)"';
 
@@ -472,8 +480,12 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
   };
 }
 
-/** The environments CI deploys: the Swarm ones with deploy.auto, in declared order (R294 refuses auto on a k3s environment; stack-deploy.yml is Swarm's). */
-const autoDeployed = (environments: readonly DeployEnvironment[]): DeployEnvironment[] => environments.filter(environment => environment.auto && (environment.kind ?? 'swarm') === 'swarm');
+/**
+ * The environments CI deploys from a release tag: every one with deploy.auto, in declared order. A Swarm one through stack-deploy.yml, a k3s one through
+ * k3s-deploy.yml (R294 admits auto on a k3s environment only with approval reviewers and a sealed remote).
+ */
+const autoDeployed = (environments: readonly DeployEnvironment[]): DeployEnvironment[] => environments.filter(environment => environment.auto);
+const isK3s = (environment: DeployEnvironment): boolean => environment.kind === 'k3s';
 
 const VERDICT_INDENT = ' '.repeat(10);
 /**
@@ -491,16 +503,19 @@ function releaseTextVariables(auto: readonly DeployEnvironment[], charts: boolea
     `else echo "deploy: runs (release tag run, verdict green): ${names}" >> "$GITHUB_STEP_SUMMARY"; fi`,
   ] : [
     '# No environment declares deploy.auto, so no run of this workflow deploys; the summary says so, so a missing deploy is never mistaken for a skipped one.',
-    'echo "deploy: none, no environment declares deploy.auto (a k3s environment is rolled by starci app stack deploy)" >> "$GITHUB_STEP_SUMMARY"',
+    'echo "deploy: none, no environment declares deploy.auto (it is rolled by starci app stack deploy)" >> "$GITHUB_STEP_SUMMARY"',
   ];
   return {
-    ciReleaseSummary: auto.length ? `on a release tag ${published}, and a green verdict deploys ${names}.` : `on a release tag ${published}; nothing deploys from CI (no environment declares deploy.auto).`,
+    ciReleaseSummary: auto.length ? `on a release tag ${published}, and a green verdict deploys ${names}${auto.some(isK3s) ? ` (a k3s environment once a reviewer of its GitHub Environment approves)` : ''}.` : `on a release tag ${published}; nothing deploys from CI (no environment declares deploy.auto).`,
     ciReleaseRun: `plan, checks and images in parallel (${published}), the verdict${auto.length ? `, then the deploy of ${names}` : ''}`,
     verdictDeploy: lines(verdictDeploy, VERDICT_INDENT),
   };
 }
 
-/** The deploy jobs of ci.yml: one call of the reusable stack-deploy.yml per Swarm environment with deploy.auto, in declared order, each after the one before it. */
+/**
+ * The deploy jobs of ci.yml: one call per environment with deploy.auto, in declared order, each after the one before it: the reusable stack-deploy.yml
+ * for a Swarm environment, k3s-deploy.yml for a k3s one (its job binds the GitHub Environment, whose required reviewers approve it before any step runs).
+ */
 function ciDeployVariables(stack: DeclaredStack, collected: boolean): Record<string, string> {
   const auto = autoDeployed(stack.environments ?? []);
   const jobs = auto.map((environment, index) => {
@@ -516,16 +531,15 @@ function ciDeployVariables(stack: DeclaredStack, collected: boolean): Record<str
       `  if: \${{ !cancelled() && needs.plan.outputs.release == 'true'${results} }}`,
       '  permissions:', '    contents: read', '    packages: read', '    actions: read',
       '  concurrency:', `    group: deploy-${environment.name}`, '    cancel-in-progress: false',
-      '  uses: ./.github/workflows/stack-deploy.yml',
+      `  uses: ./.github/workflows/${isK3s(environment) ? K3S_DEPLOY_WORKFLOW : 'stack-deploy.yml'}`,
       // A called workflow reads only the secrets its caller passes, an Environment secret of its bound job included (R251 stackDeployCaller):
       // without the inheritance SOPS_AGE_KEY is empty. A bound job reads its Environment's key, a ci-key one the repository's.
       '  secrets: inherit',
       '  with:',
       `    environment: ${environment.name}`,
       '    operation: deploy',
-      '    auto: true',
-      ...(collected ? ['    images: ${{ needs.images.outputs.refs }}'] : []),
-      '    ci_run: ${{ needs.plan.outputs.ci_run }}',
+      // A k3s release deploys the images CI tagged with the release tag (the chart's image.tag); a Swarm one the digests the images job collected.
+      ...(isK3s(environment) ? [] : ['    auto: true', ...(collected ? ['    images: ${{ needs.images.outputs.refs }}'] : []), '    ci_run: ${{ needs.plan.outputs.ci_run }}']),
     ], '  ');
   });
   return { ciDeployJobs: jobs.length ? `\n${jobs.join('\n\n')}\n` : '' };
@@ -568,6 +582,7 @@ function releaseEnvironment(environments: Record<string, string[]>): string {
 /**
  * The text blocks the managed workflows place at the end of a line or on a line of their own (empty when there is nothing to place):
  *   stackInstallAge, stackInstallAgeRollback   the install age step of the deploy job (behind the pause brake) and of the rollback job
+ *   k3sInstallAge    the install age step of the deploy and rollback jobs of k3s-deploy.yml
  *   stackGuard       the first step of the deploy job when the app declares no image (it fails with the reason)
  *   imageRegistryHost, imageRegistryUsername, imageRegistryPassword   the registry login of the deploy and rollback jobs (images.registry; ghcr.io with the actor and the workflow token when none)
  *   imageRepoPrefix, imageRefPattern   what an image repository starts with (`<host>/<namespace>/` or `ghcr.io/${owner}/<project>-`), and that host escaped for the immutable-reference check
@@ -577,7 +592,7 @@ function releaseEnvironment(environments: Record<string, string[]>): string {
  *   stackPassEnv     the env entries of the deploy step for the declared host variables (vars.<NAME>)
  *   imageJobs, imageWorkflowOutputs   the build and collect jobs and the output of images.yml
  *   ciImageSecrets   with ci.imageBuilder remote: `secrets: inherit` on the images call of ci.yml, so images.yml reads the builder secrets
- *   ciDeployJobs     the deploy jobs of ci.yml (one per environment with deploy.auto)
+ *   ciDeployJobs     the deploy jobs of ci.yml (one per environment with deploy.auto: stack-deploy.yml for Swarm, k3s-deploy.yml for k3s)
  *   stackDispatchEnvironment, stackJobEnvironment, stackPausedVariable   the custody of the environments (custodyVariables)
  * `apps` are the apps images.yml builds, each with its Dockerfile (the sync module knows the layout).
  */
@@ -604,6 +619,7 @@ export function stackWorkflowVariables({ images = [], passEnv = [], imageEnviron
     stackGuard: guard,
     stackInstallAge: block(installAgeSteps("${{ steps.pause.outputs.paused != 'true' }}"), ' '.repeat(6)),
     stackInstallAgeRollback: block(installAgeSteps(), ' '.repeat(6)),
+    k3sInstallAge: block(installAgeSteps(), ' '.repeat(6)),
     stackImageList: images.map(entry => `${entry.service} ${publishedName(entry)}`).join('\n          '),
     stackImageEnv: block(images.map(entry => `${envName(entry.service)}: \${{ steps.images.outputs.${entry.service} }}`), ' '.repeat(10)),
     stackImageArgs: block(images.map(entry => `--image "${entry.service}=$${envName(entry.service)}" ${CONTINUE}`), ' '.repeat(12)),

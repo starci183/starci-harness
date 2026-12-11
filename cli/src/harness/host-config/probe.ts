@@ -43,6 +43,12 @@ export interface ObservedDaemon {
     readonly unit: { readonly load: string; readonly active: string; readonly memoryMax: string; readonly cpuQuota: string }
     readonly socket: boolean
     readonly reachable: boolean
+    /** The daemon's cgroup version (`1` or `2`) as `docker info` reports it; empty when unknown. Rootless on `1` holds no per-container limits. */
+    readonly cgroup: string
+    /** The cgroup driver (`systemd` or `cgroupfs`) `docker info` reports; a rootless daemon with no user session needs `cgroupfs`. */
+    readonly cgroupDriver: string
+    /** False when the daemon cannot set per-container CPU and memory limits (cgroup v1, or no delegated controllers: `docker info` warns "No cpu cfs quota support"). */
+    readonly perContainerLimits: boolean
     readonly containers: readonly { readonly name: string; readonly image: string; readonly state: string; readonly cpus: number; readonly memory: number; readonly render?: string }[]
     readonly stats: Readonly<Record<string, { readonly cpuPercent: number; readonly memoryMib: number }>>
 }
@@ -127,6 +133,8 @@ export const probeScript = (config: HostConfig, withStats: boolean): string => {
         lines.push(
             `echo @@daemon ${name}; systemctl show ${q(unit)} -p LoadState -p ActiveState -p MemoryMax -p CPUQuotaPerSecUSec 2>/dev/null | tr '\\n' ' '; echo; test -S ${q(p.socket)} && echo socket || echo nosocket`,
             `DOCKER_HOST=unix://${p.socket} docker info --format 'reach {{.ServerVersion}}' 2>/dev/null || echo unreach`,
+            `DOCKER_HOST=unix://${p.socket} docker info --format 'cgroup {{.CgroupVersion}} {{.CgroupDriver}}' 2>/dev/null || true`,
+            `DOCKER_HOST=unix://${p.socket} docker info 2>&1 | grep -q 'No cpu cfs quota support' && echo nolimits || true`,
             `DOCKER_HOST=unix://${p.socket} docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.State}}\t{{.Label "starci.host-config.render"}}' 2>/dev/null | sed 's/^/ctr\t/'`,
             `for c in $(DOCKER_HOST=unix://${p.socket} docker ps -aq 2>/dev/null); do DOCKER_HOST=unix://${p.socket} docker inspect $c --format 'cap\t{{.Name}}\t{{.HostConfig.NanoCpus}}\t{{.HostConfig.Memory}}' 2>/dev/null; done`,
         )
@@ -232,6 +240,9 @@ export const readObserved = (stdout: string): Observed => {
             ),
             socket: body[1] === "socket",
             reachable: body.some((line) => line.startsWith("reach ")),
+            cgroup: (body.find((line) => line.startsWith("cgroup "))?.slice(7).trim() ?? "").split(" ")[0] ?? "",
+            cgroupDriver: (body.find((line) => line.startsWith("cgroup "))?.slice(7).trim() ?? "").split(" ")[1] ?? "",
+            perContainerLimits: !body.includes("nolimits") && (body.find((line) => line.startsWith("cgroup "))?.slice(7).trim() ?? "").split(" ")[0] !== "1",
             containers: containers.map(([, n = "", image = "", state = "", render = ""]) => ({ name: n, image, state, cpus: caps.get(n)?.cpus ?? 0, memory: caps.get(n)?.memory ?? 0, ...(render === "" || render === "<no value>" ? {} : { render }) })),
             stats: statsOf(body.filter((line) => line.startsWith("stat\t")).map((line) => line.slice(5))),
         }
@@ -271,9 +282,15 @@ export const hostSshArgv = (config: HostConfig): string[] => {
     return ["-T", "-o", "BatchMode=yes", "-o", "PasswordAuthentication=no", "-o", "ConnectTimeout=15", config.ssh, "bash -s"]
 }
 
-/** Runs one script on the host over the file's ssh login, its text on stdin; the answer is redacted once more. */
-export const runOnHost = async (config: HostConfig, script: string, cwd: string, timeoutMs: number, secrets: Readonly<Record<string, string>> = {}): Promise<{ readonly exitCode: number; readonly stdout: string; readonly stderr: string }> => {
-    const exports = Object.entries(secrets).map(([key, value]) => `export ${key}='${value.replaceAll("'", String.raw`'\''`)}'`)
+/** The `export NAME='value'` lines that hand a step its inputs (a value is single-quoted whole, so it is data to the shell, never a command). */
+export const secretExports = (secrets: Readonly<Record<string, string>>): string[] => Object.entries(secrets).map(([key, value]) => `export ${key}='${value.replaceAll("'", String.raw`'\''`)}'`)
+
+/**
+ * Runs one script on the host over the file's ssh login, its text on stdin; the answer is redacted once more.
+ * `carry: false` leaves the exports to the script itself (a root step carries them inside its own sudo stdin); the values are still scrubbed from the answer.
+ */
+export const runOnHost = async (config: HostConfig, script: string, cwd: string, timeoutMs: number, secrets: Readonly<Record<string, string>> = {}, carry = true): Promise<{ readonly exitCode: number; readonly stdout: string; readonly stderr: string }> => {
+    const exports = carry ? secretExports(secrets) : []
     const run = await captureTool("ssh", hostSshArgv(config), cwd, { input: [...exports, script].join("\n").replaceAll("\r", ""), timeoutMs })
     const scrub = (text: string): string => Object.values(secrets).reduce((out, value) => (value.length >= 6 ? out.replaceAll(value, "[redacted]") : out), redactSecrets(text))
     return { exitCode: run.exitCode, stdout: scrub(run.stdout), stderr: scrub(run.stderr) }

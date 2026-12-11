@@ -216,7 +216,7 @@ test('an explicit --image must be pinned by digest, a service without one needs 
   assert.throws(() => imageReferences(config, { sourceSha: 'abcdef1', images: { nope: 'x' } }), /not an image of the deploy block/);
   const pinned = `registry.nivo.vn/nivo/landing@sha256:${'b'.repeat(64)}`;
   assert.equal(imageReferences(config, { sourceSha: 'abcdef1', images: { landing: pinned } }).landing, pinned);
-  assert.deepEqual(generatedValues(config, { landing: pinned, license: pinned }, undefined).images, { landing: pinned, license: pinned });
+  assert.deepEqual(generatedValues(config, { landing: pinned, license: pinned }, {}).images, { landing: pinned, license: pinned });
 });
 
 test('deploy is a dry run until --execute and reaches no server', async () => {
@@ -256,6 +256,40 @@ test('a helm failure is a failed deploy that names the atomic rollback and runs 
   assert.match(result.lines.join('\n'), /timed out waiting/);
   assert.match(result.lines.join('\n'), /rolled back by --atomic/);
   assert.equal(calls.length, 2);
+});
+
+test('deploy --tag names every image by the release tag and sets the chart\'s image.tag; a bad tag, or a tag with --sha, is refused', async () => {
+  const { ctx, config } = setup();
+  assert.equal(imageReferences(config, { tag: 'v0.2.0' }).landing, 'registry.nivo.vn/nivo/landing:v0.2.0');
+  assert.deepEqual(generatedValues(config, {}, { tag: 'v0.2.0' }).image, { repositoryPrefix: 'registry.nivo.vn/nivo', tag: 'v0.2.0' });
+  const { calls, deps } = fakeRunner();
+  const result = await deployK3s(ctx, config, { tag: 'v0.2.0', execute: true, retrySeconds: 0 }, deps);
+  assert.equal(result.ok, true, result.lines.join('\n'));
+  const values = gunzipSync(Buffer.from(calls[1]!.input as string, 'base64')).toString('latin1');
+  assert.match(values, /"tag": "v0\.2\.0"/);
+  await assert.rejects(deployK3s(ctx, config, { tag: 'latest' }, deps), /STACK_RELEASE_TAG_INVALID|release tag/);
+  await assert.rejects(deployK3s(ctx, config, { tag: 'v0.2.0', sourceSha: 'abcdef1' }, deps), /give one/);
+});
+
+test('deploy --rollback-on-fail rolls back to the revision before the upgrade when a check fails after it, and leaves a first install alone', async () => {
+  const { ctx, config } = setup();
+  const down = (command: string) => (command.includes('kubectl get') ? { status: 0, stdout: JSON.stringify({ items: [{ metadata: { name: 'landing' }, spec: { replicas: 1 }, status: { readyReplicas: 0 } }] }) } : undefined);
+  const plain = fakeRunner(down);
+  const told = await deployK3s(ctx, config, { tag: 'v0.2.0', execute: true, retrySeconds: 0 }, plain.deps);
+  assert.equal(told.ok, false);
+  assert.match(told.lines.join('\n'), /roll back with starci app stack rollback/);
+  assert.equal(plain.calls.some((call) => call.command.includes('helm rollback')), false);
+  const rolled = fakeRunner(down);
+  const result = await deployK3s(ctx, config, { tag: 'v0.2.0', execute: true, retrySeconds: 0, rollbackOnFail: true }, rolled.deps);
+  assert.equal(result.ok, false);
+  assert.match(rolled.calls.at(-1)!.command, /helm rollback 'nivo-control' '2' --namespace 'nivo-control' --wait --timeout 600s$/);
+  assert.match(result.lines.join('\n'), /rolled back nivo-control to revision 2 \(from 3\)/);
+  assert.equal((result.data as { rolledBack?: boolean }).rolledBack, true);
+  const first = fakeRunner((command) => down(command) ?? (command.includes('helm history') ? { status: 0, stdout: JSON.stringify([{ revision: 1, status: 'deployed', chart: 'nivo-control-0.1.0' }]) } : command.includes('helm status') ? { status: 0, stdout: JSON.stringify({ version: 1, info: { status: 'deployed' } }) } : undefined));
+  const lone = await deployK3s(ctx, config, { tag: 'v0.2.0', execute: true, retrySeconds: 0, rollbackOnFail: true }, first.deps);
+  assert.equal(lone.ok, false);
+  assert.equal(first.calls.some((call) => call.command.includes('helm rollback')), false);
+  assert.match(lone.lines.join('\n'), /nothing to roll back to/);
 });
 
 test('installScript removes its private directory whatever helm did, and builds chart dependencies only when a lock exists', () => {
@@ -312,7 +346,7 @@ test('stack verbs of a k3s environment: a Swarm verb is refused naming what it t
   assert.match(err, /STACK_K3S_UNSUPPORTED: stack prepare is a Swarm verb: a k3s environment takes render, deploy, verify, status, rollback, connect, disconnect/);
   err = '';
   assert.equal(await stackMain(['deploy', '--env', 'control', '--urgent', '--reason', 'x'], io), 2);
-  assert.match(err, /STACK_K3S_UNSUPPORTED: a k3s deploy takes --image, --sha and --execute/);
+  assert.match(err, /STACK_K3S_UNSUPPORTED: a k3s deploy takes --image, --sha, --tag, --rollback-on-fail and --execute/);
   let printed = '';
   const code = await stackMain(['render', '--env', 'control', '--sha', 'abcdef1', '--json'], { ...io, stdout: (text) => { printed += text; } });
   assert.equal(code, 0);

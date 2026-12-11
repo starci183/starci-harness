@@ -9,7 +9,7 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
 import { desiredRoutes, observedRoutes, planEdge, renderEdge, servedTarget } from "./edge.js"
-import { applyPlan, applySteps, describePlan, planHost, statusFrom, undeclaredOf } from "./host.js"
+import { applyPlan, applySteps, stepScript, describePlan, planHost, statusFrom, undeclaredOf } from "./host.js"
 import type { Images } from "./model.js"
 import { readObserved } from "./probe.js"
 import type { Observed, ObservedService } from "./probe.js"
@@ -17,7 +17,7 @@ import { daemonUnitFile, registryStack, zotConfig } from "./providers/docker.js"
 import { firewallRules } from "./providers/libvirt.js"
 import { agentManifests, alloyConfig } from "./providers/monitor.js"
 import { exposedHosts, HostConfigError, parseHostConfig } from "./schema.js"
-import type { HostConfig } from "./schema.js"
+import type { DockerPlatform, HostConfig } from "./schema.js"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const fixturePath = join(here, "..", "..", "..", "src", "harness", "host-config", "fixtures", "box-1.yaml")
@@ -201,6 +201,8 @@ void test("the probe output parses into services, VMs, daemons, the cluster and 
         "LoadState=loaded ActiveState=active MemoryMax=25769803776 CPUQuotaPerSecUSec=12s ",
         "socket",
         "reach 29.1.0",
+        "cgroup 2 systemd",
+        "nolimits",
         "ctr\tbuild-buildkit\tmoby/buildkit:x\trunning",
         "cap\t/build-buildkit\t10000000000\t21474836480",
         "@@k3s k3s",
@@ -222,6 +224,9 @@ void test("the probe output parses into services, VMs, daemons, the cluster and 
     assert.deepEqual(seen.vms[0], { name: "control-vm", cpus: 4, memoryMib: 8192, bridges: ["virbr0"], cpuPercent: 12.5, rssMib: 4000 })
     assert.deepEqual(seen.daemons[0]?.unit, { load: "loaded", active: "active", memoryMax: "25769803776", cpuQuota: "12s" })
     assert.deepEqual(seen.daemons[0].containers[0], { name: "build-buildkit", image: "moby/buildkit:x", state: "running", cpus: 10, memory: 20480 })
+    assert.equal(seen.daemons[0].cgroup, "2")
+    assert.equal(seen.daemons[0].cgroupDriver, "systemd")
+    assert.equal(seen.daemons[0].perContainerLimits, false)
     assert.equal(seen.k3s[0]?.ingress, 404)
     assert.deepEqual(seen.k3s[0].workloads[1], { namespace: "monitoring", kind: "DaemonSet", name: "a-alloy", ready: 1, wanted: 1 })
     assert.equal(seen.firewall.readable, true)
@@ -394,4 +399,62 @@ void test("an exposed ingest gateway is routed open at the edge to its stack's p
     assert.equal(route?.target, "starci-monitor_ingest:8080")
     assert.equal(route.basicAuth, undefined, "a basic-auth in front would refuse the installs' Bearer tokens")
     assert.equal(route.forwardAuth, undefined)
+})
+
+void test("on a daemon without per-container limits (rootless, cgroup v1) the steps pass no --cpus/--memory and compare only the image; the plan says the daemon cap holds them", () => {
+    const parsed = config()
+    const steps = applySteps(planHost(parsed, matching(), images, {})).filter((step) => step.id.startsWith("addon.build."))
+    assert.ok(steps.length >= 2)
+    for (const step of steps) {
+        // the limit flags only ever come from the run-time probe, never as literals
+        assert.doesNotMatch(step.script.replace(/caps="--cpus \d+ --memory \d+m"/, ""), /--cpus|--memory/)
+        assert.match(step.script, /\$caps/)
+        assert.match(step.script, /docker info --format '\{\{\.CgroupVersion\}\}'/)
+        assert.match(step.script, /if \[ "\$cg" != 2 \]; then limited=0/)
+        assert.match(step.script, /per-container limits skipped: .*the daemon-level cap holds them/)
+        // limited: image + caps compared; not limited: image only
+        assert.match(step.script, /else caps=""; want='[^ ']+'; fmt='\{\{\.Config\.Image\}\}'; fi/)
+        assert.match(step.script, /if \[ "\$limited" = 1 \]; then caps="--cpus \d+ --memory \d+m"; want=.*NanoCpus/)
+    }
+    const daemon = { platform: "docker-build", unit: { load: "loaded", active: "active", memoryMax: "25769803776", cpuQuota: "12s" }, socket: true, reachable: true, cgroup: "1", cgroupDriver: "cgroupfs", perContainerLimits: false, stats: {}, containers: [
+        { name: "build-buildkit", image: images.buildkit, state: "running", cpus: 0, memory: 0 },
+        { name: "build-runner-example-app-1", image: images.runner, state: "running", cpus: 0, memory: 0 },
+    ] }
+    const quiet = planHost(parsed, matching({ daemons: [daemon] }), images, {}).changes.find((change) => change.subject.startsWith("addon build"))
+    assert.equal(quiet?.action, "none", JSON.stringify(quiet?.detail))
+    assert.ok(quiet.detail.some((line) => /cannot set per-container.*daemon-level cap holds them/.test(line)))
+    // on cgroup v2 the same zeros are drift
+    const loud = planHost(parsed, matching({ daemons: [{ ...daemon, cgroup: "2", perContainerLimits: true }] }), images, {}).changes.find((change) => change.subject.startsWith("addon build"))
+    assert.equal(loud?.action, "update")
+})
+
+void test("the rootless daemon uses the cgroupfs driver (no user session to hold container cgroups) and a systemd-driver daemon is drift", () => {
+    const parsed = config()
+    assert.match(daemonUnitFile("docker-build", parsed.platforms["docker-build"] as DockerPlatform), /^ExecStart=.* --exec-opt native.cgroupdriver=cgroupfs$/m)
+    const daemon = { platform: "docker-build", unit: { load: "loaded", active: "active", memoryMax: "25769803776", cpuQuota: "12s" }, socket: true, reachable: true, cgroup: "2", cgroupDriver: "systemd", perContainerLimits: false, stats: {}, containers: [] }
+    const platform = planHost(parsed, matching({ daemons: [daemon] }), images, {}).changes.find((change) => change.subject.startsWith("platform docker-build"))
+    assert.equal(platform?.action, "update")
+    assert.ok(platform.detail.includes("cgroup driver systemd -> cgroupfs"))
+    const fixed = planHost(parsed, matching({ daemons: [{ ...daemon, cgroupDriver: "cgroupfs" }] }), images, {}).changes.find((change) => change.subject.startsWith("platform docker-build"))
+    assert.equal(fixed?.action, "none")
+})
+
+void test("a root step takes its inputs inside the stdin sudo's bash reads: never an argv, never outside the sudo heredoc", () => {
+    const steps = applySteps(planHost(config(), matching(), images, {}))
+    const runner = steps.find((step) => step.id.startsWith("addon.build.build-runner"))
+    assert.ok(runner !== undefined && runner.root === true && (runner.inputs?.length ?? 0) > 0)
+    const token = "tok'en;$(touch /tmp/pwned) `x`"
+    const text = stepScript(runner, { RUNNER_TOKEN: token })
+    const [head = "", ...rest] = text.split("\n")
+    assert.equal(head, "exec sudo -n bash -s <<'STARCI_ROOT'")
+    assert.ok(!head.includes(token) && !head.includes("tok"))
+    // the export is the first line sudo's bash reads, before the step's own script, and the heredoc closes after it
+    assert.equal(rest[0], `export RUNNER_TOKEN='tok'\\''en;$(touch /tmp/pwned) \`x\`'`)
+    assert.equal(rest[1], runner.script.split("\n")[0])
+    assert.equal(rest.at(-1), "STARCI_ROOT")
+    // a step without inputs is unchanged, and a non-root step is sent as is (runOnHost exports for it)
+    const plain = steps.find((step) => step.root === true && (step.inputs?.length ?? 0) === 0)
+    assert.ok(plain !== undefined)
+    assert.equal(stepScript(plain, {}), `exec sudo -n bash -s <<'STARCI_ROOT'\n${plain.script}\nSTARCI_ROOT`)
+    assert.equal(stepScript({ ...runner, root: false }, { RUNNER_TOKEN: token }), runner.script)
 })

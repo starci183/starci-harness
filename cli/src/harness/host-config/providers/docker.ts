@@ -49,7 +49,7 @@ export const daemonUnitFile = (name: string, platform: DockerPlatform): string =
         "Environment=PATH=/usr/bin:/usr/sbin:/bin:/sbin",
         `RuntimeDirectory=${name}`,
         "RuntimeDirectoryMode=0700",
-        `ExecStart=/usr/bin/dockerd-rootless.sh --host unix://${runtime}/docker.sock --data-root ${platform.dataRoot ?? `/srv/${name}`} --exec-root ${runtime}/exec`,
+        `ExecStart=/usr/bin/dockerd-rootless.sh --host unix://${runtime}/docker.sock --data-root ${platform.dataRoot ?? `/srv/${name}`} --exec-root ${runtime}/exec --exec-opt native.cgroupdriver=cgroupfs`,
         "Delegate=yes",
         "KillMode=mixed",
         "Restart=always",
@@ -118,6 +118,8 @@ export const dockerPlatform: PlatformProvider<DockerPlatform> = {
             if (seen.unit.memoryMax !== wantMem) drift.push(`MemoryMax ${seen.unit.memoryMax} -> ${wantMem}`)
             if (seen.unit.cpuQuota !== wantCpu) drift.push(`CPUQuota ${seen.unit.cpuQuota} -> ${wantCpu}`)
         }
+        // Rootless with no login session has no user.slice for the systemd driver to put a container in ("user-N.slice/cgroup.controllers: no such file"); the unit is delegated its own cgroup, so the cgroupfs driver is used.
+        if (seen.reachable && seen.cgroupDriver !== "" && seen.cgroupDriver !== "cgroupfs") drift.push(`cgroup driver ${seen.cgroupDriver} -> cgroupfs`)
         if (seen.unit.active !== "active" || !seen.socket || !seen.reachable || drift.length > 0) return { subject, action: "update", detail: [...detail, ...drift], steps: daemonSteps(name, platform) }
         return unchanged(subject, ...detail)
     },
@@ -308,11 +310,21 @@ const runnerSteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
     const registry = context.config.addons.find((entry) => entry.name === addon.pushTo)
     const keep = String(mebibytes(addon.cache ?? "50Gi"))
     const env = `export DOCKER_HOST=unix://${socket}`
+    // Whether the daemon can hold a per-container limit is read when the step runs: rootless docker on cgroup v1 (or without cgroup v2
+    // delegation) refuses --cpus/--memory ("NanoCPUs can not be set"), and its systemd unit already caps the whole daemon.
+    const probe = [
+        "limited=1",
+        `cg=$(docker info --format '{{.CgroupVersion}}' 2>/dev/null || echo 1)`,
+        `rootless=$(docker info --format '{{.SecurityOptions}}' 2>/dev/null | grep -c rootless || true)`,
+        `if [ "$cg" != 2 ]; then limited=0; elif [ "$rootless" != 0 ] && docker info 2>&1 | grep -qiE 'no (cpu|memory) limit'; then limited=0; fi`,
+        `if [ "$limited" = 0 ]; then echo "per-container limits skipped: this daemon cannot set them (cgroup v$cg, rootless=$rootless); the daemon-level cap holds them"; fi`,
+    ].join("\n")
     // A container is recreated only when its image or caps differ from the render; otherwise it is started when stopped and left alone.
+    // Where the daemon holds no per-container limits, only the image is compared and no limit flag is passed ($caps stays empty).
     const ensure = (name: string, image: string, cpus: number, memoryMib: number, run: string): string =>
         [
-            `want=${q(`${image} ${String(cpus * 1e9)} ${String(memoryMib * 1048576)}`)}`,
-            `have=$(docker inspect ${q(name)} --format '{{.Config.Image}} {{.HostConfig.NanoCpus}} {{.HostConfig.Memory}}' 2>/dev/null || true)`,
+            `if [ "$limited" = 1 ]; then caps="--cpus ${String(cpus)} --memory ${String(memoryMib)}m"; want=${q(`${image} ${String(cpus * 1e9)} ${String(memoryMib * 1048576)}`)}; fmt='{{.Config.Image}} {{.HostConfig.NanoCpus}} {{.HostConfig.Memory}}'; else caps=""; want=${q(image)}; fmt='{{.Config.Image}}'; fi`,
+            `have=$(docker inspect ${q(name)} --format "$fmt" 2>/dev/null || true)`,
             `if [ "$have" != "$want" ]; then docker rm -f ${q(name)} >/dev/null 2>&1 || true; ${run}; echo "${name} changed"; else docker start ${q(name)} >/dev/null; echo "${name} unchanged"; fi`,
         ].join("\n")
     const steps: ApplyStep[] = []
@@ -325,6 +337,7 @@ const runnerSteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
             script: [
                 "set -euo pipefail",
                 env,
+                probe,
                 `docker volume create ${q(`${addon.name}-buildkit-run`)} >/dev/null`,
                 `docker volume create ${q(`${addon.name}-buildkit-cache`)} >/dev/null`,
                 ensure(
@@ -332,7 +345,7 @@ const runnerSteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
                     buildkit.image,
                     buildkit.cpus,
                     buildkit.memoryMib,
-                    `docker run -d --name ${q(buildkit.name)} --restart unless-stopped --cpus ${String(buildkit.cpus)} --memory ${String(buildkit.memoryMib)}m --security-opt seccomp=unconfined --security-opt apparmor=unconfined -v ${q(`${addon.name}-buildkit-run`)}:/run/user/1000/buildkit -v ${q(`${addon.name}-buildkit-cache`)}:/home/user/.local/share/buildkit ${q(buildkit.image)} --addr unix:///run/user/1000/buildkit/buildkitd.sock --oci-worker-no-process-sandbox --oci-worker-gc --oci-worker-gc-keepstorage ${keep} >/dev/null`,
+                    `docker run -d --name ${q(buildkit.name)} --restart unless-stopped $caps --security-opt seccomp=unconfined --security-opt apparmor=unconfined -v ${q(`${addon.name}-buildkit-run`)}:/run/user/1000/buildkit -v ${q(`${addon.name}-buildkit-cache`)}:/home/user/.local/share/buildkit ${q(buildkit.image)} --addr unix:///run/user/1000/buildkit/buildkitd.sock --oci-worker-no-process-sandbox --oci-worker-gc --oci-worker-gc-keepstorage ${keep} >/dev/null`,
                 ),
             ].join("\n"),
         })
@@ -348,6 +361,7 @@ const runnerSteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
             script: [
                 "set -euo pipefail",
                 env,
+                probe,
                 `docker volume create ${q(state)} >/dev/null`,
                 // Registered once: the token is read from this script's environment by name (-e RUNNER_TOKEN), never written in an argv.
                 `if ! docker run --rm -v ${q(state)}:/state --entrypoint sh ${q(runner.image)} -c 'test -s /state/.runner' >/dev/null 2>&1; then`,
@@ -358,7 +372,7 @@ const runnerSteps = (addon: Addon, context: ProviderContext): ApplyStep[] => {
                     runner.image,
                     runner.cpus,
                     runner.memoryMib,
-                    `docker run -d --name ${q(runner.name)} --restart unless-stopped --user 0 -e RUNNER_ALLOW_RUNASROOT=1 -e BUILDKIT_HOST=unix:///run/buildkit/buildkitd.sock${registry === undefined ? "" : ` -e STARCI_REGISTRY=${q(registry.domains[0] ?? "")}`} --cpus ${String(runner.cpus)} --memory ${String(runner.memoryMib)}m -v ${q(state)}:/state -v ${q(`${addon.name}-buildkit-run`)}:/run/buildkit --entrypoint bash ${q(runner.image)} -c ${q("cd /home/runner && cp -a /state/.runner /state/.credentials /state/.credentials_rsaparams . && exec ./run.sh")} >/dev/null`,
+                    `docker run -d --name ${q(runner.name)} --restart unless-stopped --user 0 -e RUNNER_ALLOW_RUNASROOT=1 -e BUILDKIT_HOST=unix:///run/buildkit/buildkitd.sock${registry === undefined ? "" : ` -e STARCI_REGISTRY=${q(registry.domains[0] ?? "")}`} $caps -v ${q(state)}:/state -v ${q(`${addon.name}-buildkit-run`)}:/run/buildkit --entrypoint bash ${q(runner.image)} -c ${q("cd /home/runner && cp -a /state/.runner /state/.credentials /state/.credentials_rsaparams . && exec ./run.sh")} >/dev/null`,
                 ),
             ].join("\n"),
         })
@@ -377,15 +391,18 @@ export const runnerAddon: AddonProvider = {
         const head = shared ? ["on the host's own daemon: its jobs could reach every container of it; declare a daemon of its own (socket:) for CI"] : []
         if (!seen?.reachable) return { subject, action: "create", detail: [...head, `${addon.on} is not up yet; after it: ${want.map((entry) => entry.name).join(", ")}`], steps: runnerSteps(addon, context) }
         const detail: string[] = [...head]
+        // Rootless docker on cgroup v1 holds no per-container limits: the daemon-level cap holds them, so caps are not compared.
+        const perContainer = seen.perContainerLimits
+        if (!perContainer) detail.push(`${addon.on} cannot set per-container CPU and memory limits (cgroup v${seen.cgroup === "" ? "?" : seen.cgroup}, no delegated controllers): the daemon-level cap holds them`)
         let changed = false
         for (const entry of want) {
             const have = seen.containers.find((container) => container.name === entry.name)
             if (have === undefined) {
                 changed = true
                 detail.push(`${entry.name}: add (${String(entry.cpus)} CPUs, ${String(entry.memoryMib)} MiB)`)
-            } else if (have.image !== entry.image || Math.abs(have.cpus - entry.cpus) > 0.001 || Math.abs(have.memory - entry.memoryMib) > 1 || have.state !== "running") {
+            } else if (have.image !== entry.image || (perContainer && (Math.abs(have.cpus - entry.cpus) > 0.001 || Math.abs(have.memory - entry.memoryMib) > 1)) || have.state !== "running") {
                 changed = true
-                detail.push(`${entry.name}: ${have.state}, ${have.image === entry.image ? "" : "image differs, "}caps ${String(have.cpus)}/${String(Math.round(have.memory))} MiB -> ${String(entry.cpus)}/${String(entry.memoryMib)} MiB`)
+                detail.push(`${entry.name}: ${have.state}, ${have.image === entry.image ? "" : "image differs, "}${perContainer ? `caps ${String(have.cpus)}/${String(Math.round(have.memory))} MiB -> ${String(entry.cpus)}/${String(entry.memoryMib)} MiB` : "no per-container caps on this daemon"}`)
             } else detail.push(`${entry.name}: running`)
         }
         const total = want.reduce((sum, entry) => ({ cpus: sum.cpus + entry.cpus, memoryMib: sum.memoryMib + entry.memoryMib }), { cpus: 0, memoryMib: 0 })
