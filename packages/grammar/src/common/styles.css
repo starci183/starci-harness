@@ -1975,6 +1975,14 @@
         display: none !important;
     }
 
+    /*
+     * NO TAB SELECTED (0.64.67, `selectedKey: null`): a page outside the tab set. The Tabs component takes `data-selected` and `aria-selected` off every tab
+     * (so no selected ink or weight reads), and the vendor's underline, which it still draws under the tab it holds as selected, is not drawn.
+     */
+    .starci-core-tabs-frame[data-grammar-tabs-none="true"] .starci-core-tabs .tabs__indicator {
+        display: none !important;
+    }
+
     .starci-core-tab-progress {
         position: absolute;
         inset-block-end: calc(-1 * var(--starci-core-tabs-line-width));

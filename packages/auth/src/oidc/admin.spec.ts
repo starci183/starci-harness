@@ -91,12 +91,12 @@ describe("OidcAdminClient resetPassword and logoutAll", () => {
         assert.equal(issuer.passwordMatches("mai", "old password"), false)
     })
 
-    it("throws PasswordInvalid for a refused password and Rejected for an unknown account", async () => {
+    it("throws PasswordInvalid for a refused password and NotFound for an unknown account", async () => {
         const { issuer, admin } = await setup()
         const user = issuer.seedUser({ username: "mai", password: "old password" })
         await assert.rejects(admin.resetPassword(user.id, "short"), thrown(OIDC_ERROR_CODES.PasswordInvalid))
-        await assert.rejects(admin.resetPassword("ghost", "long enough 1"), thrown(OIDC_ERROR_CODES.Rejected))
-        await assert.rejects(admin.logoutAll("ghost"), thrown(OIDC_ERROR_CODES.Rejected))
+        await assert.rejects(admin.resetPassword("ghost", "long enough 1"), thrown(OIDC_ERROR_CODES.NotFound))
+        await assert.rejects(admin.logoutAll("ghost"), thrown(OIDC_ERROR_CODES.NotFound))
     })
 
     it("ends every session of the account", async () => {

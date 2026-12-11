@@ -146,7 +146,8 @@ export const Page = (props: PageProps) => {
     const headerBand = header !== undefined && isBand(chrome, header) ? header : undefined
     // Page tabs switch the page's main area, so the body is the one panel each row controls, named by row 1; an app that passes its own `panelId` on row 1 owns its panels.
     const views = headerBand?.tabs === undefined ? undefined : isTabTuple(headerBand.tabs) ? headerBand.tabs[0] : headerBand.tabs
-    const ownsPanel = views !== undefined && views.panelId === undefined
+    // A page outside the tab set (`selectedKey: null`) is no tab's panel: its body is no `tabpanel`, so no tab controls it.
+    const ownsPanel = views !== undefined && views.panelId === undefined && views.selectedKey !== null
     const panel = ownsPanel ? { id: PAGE_PANEL_ID, role: "tabpanel", "aria-label": views.label } : {}
     const trail = header !== undefined && !isBand(chrome, header) ? header.breadcrumbs : undefined
     return (

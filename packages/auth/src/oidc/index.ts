@@ -1,5 +1,5 @@
 export { OidcAdminClient, adminBaseOf } from "./admin.ts"
-export type { OidcCreatedUser, OidcFoundUser, OidcNewUser } from "./admin.ts"
+export type { OidcAdminUser, OidcAttributeChanges, OidcCreatedUser, OidcFoundUser, OidcNewUser, OidcUserAttributes, OidcUserPage } from "./admin.ts"
 export { OidcBroker } from "./broker.ts"
 export type { OidcBrokerSession, OidcSocialCallback, OidcSocialRequest } from "./broker.ts"
 export { OidcClient } from "./client.ts"
@@ -16,8 +16,9 @@ export type { OidcModuleExtras, OidcRegisterAsyncOptions, OidcRegisterOptions } 
 export { createOidc } from "./oidc.ts"
 export type { Oidc } from "./oidc.ts"
 export { OIDC_ADMIN_CLIENT, OIDC_BROKER, OIDC_CLIENT, OIDC_DISCOVERY, OIDC_KEYS, OIDC_PRINCIPAL_VERIFIER, OIDC_REGISTRATION, OIDC_TOKEN_CLIENT, OIDC_TOKEN_VERIFIER } from "./oidc.tokens.ts"
-export { fetchHttp, isAdmissibleUrl, resolveOptions } from "./options.ts"
+export { fetchHttp, isAdmissibleUrl, isInsecureHostAdmitted, resolveOptions } from "./options.ts"
 export type {
+    OidcAdminRegistration,
     OidcClientRegistration,
     OidcHttp,
     OidcHttpRequest,
