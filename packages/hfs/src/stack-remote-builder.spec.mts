@@ -163,3 +163,28 @@ test('an unreachable remote builder is a refusal that names the endpoint; nothin
   assert.throws(() => ensureRemoteBuilder(refusedCreate.ctx, config, endpoint), (error: { code?: string }) => error.code === 'STACK_BUILD_REMOTE_UNREACHABLE');
   assert.ok(!unreachable.calls.some((call) => call.args[1] === 'build'));
 });
+
+test('with ci.imageBuilder buildkit-host every image job on the own runner builds through BUILDKIT_HOST, with no fallback and no secret; a hosted run keeps its builder', () => {
+  const own = { ...STACK, imageBuilder: 'buildkit-host' as const, runner: { use: 'self-hosted' as const, labels: ['nivo-build'] } };
+  const workflows = rendered(own);
+  const images: Doc = parseWorkflow(workflows['images']!);
+  assert.doesNotMatch(workflows['images']!, /STARCI_BUILDER/u);
+  const OWN = "runner.environment != 'github-hosted'";
+  for (const id of ['image', 'image-sealed']) {
+    assert.match(images.jobs[id]['runs-on'], /fromJSON\('\["self-hosted","linux","x64","nivo-build"\]'\)/);
+    const steps: Doc[] = images.jobs[id].steps;
+    const builder = stepIndex(steps, (step) => step.name === 'builder of the runner (BUILDKIT_HOST)');
+    const hosted = stepIndex(steps, (step) => String(step.uses).startsWith('docker/setup-buildx-action@'));
+    const build = stepIndex(steps, (step) => String(step.uses).startsWith('docker/build-push-action@'));
+    const cleanup = stepIndex(steps, (step) => step.name === 'remove the builder entry');
+    assert.ok(builder >= 0 && builder < hosted && hosted < build && build < cleanup && cleanup === steps.length - 1, `${id}: builder, hosted builder, build, cleanup in order`);
+    assert.equal(steps[builder].if, `\${{ ${OWN} }}`);
+    assert.equal(steps[hosted].if, `\${{ !(${OWN}) }}`, `${id}: the runner's builder only on the hosted image (a pull request run)`);
+    assert.equal(steps[cleanup].if, `\${{ always() && ${OWN} }}`);
+    assert.match(steps[builder].run, /BUILDKIT_HOST is not set/);
+    assert.match(steps[builder].run, /docker buildx create --name starci-buildkit-host --driver remote --use "\$BUILDKIT_HOST"/);
+  }
+  const hostedOnly = parseWorkflow(rendered({ ...STACK, imageBuilder: 'buildkit-host' })['images']!) as Doc;
+  assert.equal(hostedOnly.jobs.image.steps.some((step: Doc) => step.name === 'builder of the runner (BUILDKIT_HOST)'), false, 'the hosted image keeps its own builder');
+  assert.equal(declaredStack({ ci: { imageBuilder: 'buildkit-host' } }).imageBuilder, 'buildkit-host');
+});

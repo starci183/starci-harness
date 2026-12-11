@@ -32,12 +32,13 @@ export interface StackImage { service: string; app: string; /** Absent: the app'
 /** The name a declared image is published under. */
 const publishedName = (image: StackImage): string => image.image ?? image.app;
 /** One environment that deploys: its deploy.kind (swarm or k3s), the deploy.auto, deploy.approval and deploy.platforms keys of its deploy block, and deploy.custody when it is ci-key (absent: environment). */
-export interface DeployEnvironment { name: string; /** Absent: swarm. */ kind?: 'swarm' | 'k3s'; auto: boolean; approval: 'none' | 'reviewers'; platforms: string[]; custody?: 'ci-key' }
+export interface DeployEnvironment { name: string; /** Absent: swarm. */ kind?: 'swarm' | 'k3s'; auto: boolean; /** deploy.dispatch.actors of a k3s environment: only a manual run of k3s-deploy.yml by one of them deploys it. */ actors?: string[]; approval: 'none' | 'reviewers'; platforms: string[]; custody?: 'ci-key' }
 /** What the managed workflows render from the declaration. `environments` are the deploying ones in declared order; `imageCache` is ci.imageCache. */
 export interface DeclaredStack { images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (PROJECT-GALLERY-1 item 4); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null; /** `images.charts`: the Helm charts a release tag run publishes (an invalid list publishes none; R294 judges it). */ charts?: ChartPublish[]; /** Some environment runs docker-swarm: only then is stack-deploy.yml rendered. */ swarm?: boolean; /** Some k3s environment declares deploy.auto: only then is k3s-deploy.yml rendered. */ k3sCi?: boolean }
 
 /** Where the images job builds: on the hosted runner (default) or through the remote BuildKit of a managed VPS, with the runner as fallback. */
-export type ImageBuilder = 'runner' | 'remote';
+/** `runner`: the runner's own builder; `remote`: a managed VPS's BuildKit over ssh; `buildkit-host`: the BuildKit the app's own runner names in BUILDKIT_HOST. */
+export type ImageBuilder = 'runner' | 'remote' | 'buildkit-host';
 
 const record = (value: unknown): value is Record<string, any> => value !== null && typeof value === 'object' && !Array.isArray(value); // reason: a YAML mapping
 const hasBuildArgs = (args: unknown): boolean => record(args) && (Object.keys(record(args.values) ? args.values : {}).length > 0 || record(args.sealed));
@@ -110,7 +111,8 @@ function deployEnvironments(declaration: Declaration): DeployEnvironment[] {
     .map(([name, environment]) => {
       const deploy = (environment as Declaration).deploy;
       const platforms = Array.isArray(deploy.platforms) ? deploy.platforms.filter((value: unknown): value is string => typeof value === 'string' && PLATFORM.test(value)) : [];
-      return { name, ...(deploy.kind === 'k3s' ? { kind: 'k3s' } : {}), auto: deploy.auto === true, approval: deploy.approval === 'reviewers' ? 'reviewers' : 'none', platforms: platforms.length ? platforms : DEFAULT_PLATFORMS, ...(deploy.custody === 'ci-key' ? { custody: 'ci-key' } : {}) } as DeployEnvironment;
+      const actors = deploy.kind === 'k3s' && Array.isArray(deploy.dispatch?.actors) ? deploy.dispatch.actors.filter((actor: unknown): actor is string => typeof actor === 'string' && GITHUB_LOGIN.test(actor)) : [];
+      return { name, ...(deploy.kind === 'k3s' ? { kind: 'k3s' } : {}), auto: deploy.auto === true, ...(actors.length ? { actors } : {}), approval: deploy.approval === 'reviewers' ? 'reviewers' : 'none', platforms: platforms.length ? platforms : DEFAULT_PLATFORMS, ...(deploy.custody === 'ci-key' ? { custody: 'ci-key' } : {}) } as DeployEnvironment;
     });
 }
 
@@ -125,7 +127,7 @@ export function declaresSwarm(declaration: Declaration): boolean {
 
 /** True when some k3s environment declares deploy.auto (CI deploys it from a release tag): the one condition under which the app has a k3s-deploy.yml. */
 export function declaresK3sCi(declaration: Declaration): boolean {
-  return deployEnvironments(declaration).some((environment) => environment.kind === 'k3s' && environment.auto);
+  return deployEnvironments(declaration).some((environment) => environment.kind === 'k3s' && (environment.auto || (environment.actors ?? []).length > 0));
 }
 
 /**
@@ -148,7 +150,7 @@ export function readDeclaredStack(root: string, { parseYaml = bundledParseYaml a
 export function declaredStack(declaration: Declaration): DeclaredStack {
   const cache = declaration?.ci?.imageCache;
   const registry = normalizeImagesRegistry(imagesRegistryBlock(declaration)).registry;
-  return { swarm: declaresSwarm(declaration), k3sCi: declaresK3sCi(declaration), charts: normalizeImageCharts(imageChartsBlock(declaration), { registry }).charts, images: declaredStackImages(declaration), jobImages: declaredJobImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' ? 'remote' : 'runner', runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration), registry };
+  return { swarm: declaresSwarm(declaration), k3sCi: declaresK3sCi(declaration), charts: normalizeImageCharts(imageChartsBlock(declaration), { registry }).charts, images: declaredStackImages(declaration), jobImages: declaredJobImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' || declaration?.ci?.imageBuilder === 'buildkit-host' ? declaration.ci.imageBuilder : 'runner', runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration), registry };
 }
 
 const envName = (service: string): string => `IMAGE_${service.toUpperCase().replaceAll('-', '_')}`;
@@ -195,6 +197,37 @@ export const installAgeSteps = (condition = ''): string[] => [
   '    echo "$RUNNER_TEMP/age-bin" >> "$GITHUB_PATH"',
 ];
 
+/** A GitHub login: what `github.actor` holds (deploy.dispatch.actors). */
+const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/u;
+
+/**
+ * The first step of every job of k3s-deploy.yml (owner 2026-12-11 "Chỉ bạn được bấm"): an environment that declares deploy.dispatch.actors deploys
+ * only by a manual run (workflow_dispatch) that one of them started and that runs on the tag its input `tag` names; any other event or actor fails the
+ * job before any secret is read. A run of an environment without actors (deploy.auto, called by ci.yml) passes, as does its manual run on a tag.
+ */
+export function dispatchGuardSteps(environments: readonly DeployEnvironment[]): string[] {
+  const guarded = environments.filter(entry => entry.kind === 'k3s' && (entry.actors ?? []).length > 0);
+  return [
+    '- name: started by an allowed actor, on the tag it deploys',
+    '  shell: bash',
+    '  env:',
+    '    ACTOR: ${{ github.actor }}',
+    '    TRIGGERING_ACTOR: ${{ github.triggering_actor }}',
+    '    EVENT: ${{ github.event_name }}',
+    '    TAG: ${{ inputs.tag }}',
+    '  run: |',
+    '    allowed=""',
+    ...(guarded.length ? ['    case "$STACK_ENVIRONMENT" in', ...guarded.map(entry => `      ${entry.name}) allowed=" ${(entry.actors ?? []).join(' ')} " ;;`), '    esac'] : []),
+    '    if [[ -n "$allowed" ]]; then',
+    '      [[ "$EVENT" == workflow_dispatch ]] || { echo "::error::$STACK_ENVIRONMENT deploys only by a manual run of this workflow (Actions > deploy k3s > Run workflow), never by $EVENT"; exit 1; }',
+    '      [[ "$allowed" == *" $ACTOR "* && "$allowed" == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::$STACK_ENVIRONMENT is deployed only by:$allowed- this run was started by $TRIGGERING_ACTOR"; exit 1; }',
+    '    fi',
+    '    if [[ "$EVENT" == workflow_dispatch ]]; then',
+    '      [[ "$TAG" == v* && "$TAG" == "$GITHUB_REF_NAME" && "$GITHUB_REF" == refs/tags/* ]] || { echo "::error::run this workflow on the release tag it deploys: Use workflow from = tag $TAG (gh workflow run k3s-deploy.yml --ref <tag> -f tag=<tag> ...)"; exit 1; }',
+    '    fi',
+  ];
+}
+
 /** The reusable workflow that deploys a k3s environment from a release tag (slot app.ci-k3s-deploy, rendered while some k3s environment declares deploy.auto). */
 export const K3S_DEPLOY_WORKFLOW = 'k3s-deploy.yml';
 
@@ -238,7 +271,7 @@ function imageCacheLines(cache: 'gha' | 'registry'): string[] {
 }
 
 /** `ciKey`: the release environment is declared deploy.custody ci-key, so the sealed job binds no Environment and reads the repository's CI key. */
-interface ImageJobOptions { registry: ImagesRegistry | null; project: string; nodeMajor: string; environment: string; platforms: readonly string[]; cache: 'gha' | 'registry'; remote: boolean; ciKey: boolean; /** The runs-on value of every job of images.yml, which a pull request's ci.yml run calls too. */ runsOn: string }
+interface ImageJobOptions { registry: ImagesRegistry | null; project: string; nodeMajor: string; environment: string; platforms: readonly string[]; cache: 'gha' | 'registry'; remote: boolean; /** ci.imageBuilder buildkit-host on the app's own runner. */ buildkitHost: boolean; ciKey: boolean; /** The runs-on value of every job of images.yml, which a pull request's ci.yml run calls too. */ runsOn: string }
 
 
 /**
@@ -274,6 +307,35 @@ function remoteBuilderSteps(): string[] {
   ];
 }
 
+/** The BuildKit daemon the app's own runner names in its environment (ci.imageBuilder buildkit-host); no fallback: an own runner without it fails the job. */
+/** True on the app's own runner: a pull_request run (and a `variable` runner switched off) lands on the hosted image, which keeps its own builder. */
+const OWN_RUNNER = "runner.environment != 'github-hosted'";
+export const BUILDKIT_HOST_BUILDER = 'starci-buildkit-host';
+
+/**
+ * The step that builds through the BuildKit of the runner's own host (ci.imageBuilder buildkit-host, owner 2026-12-11: the self-hosted runner sets
+ * BUILDKIT_HOST in its service environment): `docker buildx create --driver remote` on that address. The address is the runner's, never a secret or
+ * workflow text, and nothing prints it. A runner without BUILDKIT_HOST fails the job by name.
+ */
+function buildkitHostSteps(): string[] {
+  return [
+    '- name: builder of the runner (BUILDKIT_HOST)',
+    `  if: \${{ ${OWN_RUNNER} }}`,
+    '  shell: bash',
+    '  run: |',
+    '    set -euo pipefail',
+    '    [[ -n "${BUILDKIT_HOST:-}" ]] || { echo "::error::ci.imageBuilder buildkit-host: BUILDKIT_HOST is not set in the environment of this runner"; exit 1; }',
+    `    docker buildx rm ${BUILDKIT_HOST_BUILDER} >/dev/null 2>&1 || true`,
+    `    docker buildx create --name ${BUILDKIT_HOST_BUILDER} --driver remote --use "$BUILDKIT_HOST" >/dev/null`,
+    `    docker buildx inspect --bootstrap ${BUILDKIT_HOST_BUILDER} >/dev/null`,
+  ];
+}
+
+/** The last step of a buildkit-host build: the builder entry goes (the daemon stays), whatever the build did. */
+function buildkitHostCleanup(): string[] {
+  return ['- name: remove the builder entry', `  if: \${{ always() && ${OWN_RUNNER} }}`, '  shell: bash', `  run: docker buildx rm ${BUILDKIT_HOST_BUILDER} >/dev/null 2>&1 || true`];
+}
+
 /** The last step when the remote builder was tried: the builder and the key go, whatever the build did. */
 function remoteBuilderCleanup(): string[] {
   return [
@@ -285,7 +347,7 @@ function remoteBuilderCleanup(): string[] {
 }
 
 /** One build job of images.yml: `image` builds with public values and no environment, `image-sealed` opens the sealed build values of the release environment. */
-function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { registry, project, nodeMajor, environment, platforms, cache, remote, ciKey, runsOn }: ImageJobOptions): string {
+function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { registry, project, nodeMajor, environment, platforms, cache, remote, buildkitHost, ciKey, runsOn }: ImageJobOptions): string {
   const sealed = id === 'image-sealed';
   const qemu = platforms.some(platform => platform !== 'linux/amd64');
   const head = [
@@ -314,7 +376,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { r
     `    echo "repo=${imagePrefix(registry, project)}\${{ matrix.name }}" >> "$GITHUB_OUTPUT"`,
     ...(mirrorsGhcr(registry) ? [`    echo "mirror=${imagePrefix(null, project)}\${{ matrix.name }}" >> "$GITHUB_OUTPUT"`] : []),
     ...(qemu ? [`- uses: ${SETUP_QEMU}`] : []),
-    ...(remote ? [...remoteBuilderSteps(), `- uses: ${SETUP_BUILDX}`, "  if: ${{ steps.builder.outputs.remote != 'true' }}"] : [`- uses: ${SETUP_BUILDX}`]),
+    ...(buildkitHost ? [...buildkitHostSteps(), `- uses: ${SETUP_BUILDX}`, `  if: \${{ !(${OWN_RUNNER}) }}`] : remote ? [...remoteBuilderSteps(), `- uses: ${SETUP_BUILDX}`, "  if: ${{ steps.builder.outputs.remote != 'true' }}"] : [`- uses: ${SETUP_BUILDX}`]),
     `- uses: ${DOCKER_LOGIN}`,
     '  if: ${{ inputs.push }}',
     '  with:', ...loginLines(registry).map(line => `    ${line}`),
@@ -352,6 +414,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { r
     '    REPO: ${{ steps.names.outputs.repo }}',
     '  run: docker buildx imagetools create --tag "$REPO:$GITHUB_REF_NAME" "$REPO:sha-$GITHUB_SHA"',
     ...(remote ? remoteBuilderCleanup() : []),
+    ...(buildkitHost ? buildkitHostCleanup() : []),
   ];
   return lines([...head, ...steps.map(step => `    ${step}`)], '  ');
 }
@@ -428,6 +491,8 @@ function chartJob(charts: readonly ChartPublish[], imageJobs: readonly string[],
     '        version="${GITHUB_REF_NAME#v}"',
     '        dest="$RUNNER_TEMP/chart"',
     '        mkdir -p "$dest"',
+    // A chart with dependencies (an umbrella: its Chart.lock pins them, its charts/*.tgz are not committed) gets them first, exactly as locked.
+    '        if [[ -f "$CHART/Chart.lock" ]]; then helm dependency build "$CHART"; fi',
     '        helm package "$CHART" --version "$version" --app-version "$version" --destination "$dest"',
     '        files=("$dest"/*.tgz)',
     '        [[ ${#files[@]} == 1 && -f "${files[0]}" ]] || { echo "::error::helm package wrote no single archive for $CHART"; exit 1; }',
@@ -457,8 +522,10 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
   const platforms = platformsOf(stack.environments ?? []);
   // The remote builder is the server's own architecture, amd64; a multi-architecture build stays on the runner with QEMU.
   const remote = stack.imageBuilder === 'remote' && platforms.every(platform => platform === 'linux/amd64');
+  // The runner's own BuildKit only on the app's own runner, which alone can set BUILDKIT_HOST; on the hosted image the runner's builder stays.
+  const buildkitHost = stack.imageBuilder === 'buildkit-host' && (stack.runner ?? GITHUB_RUNNER).use !== 'github';
   const ciKey = (stack.environments ?? []).some(entry => entry.name === environment && entry.custody === 'ci-key');
-  const options: ImageJobOptions = { registry: stack.registry ?? null, project, nodeMajor, environment, platforms, cache: stack.imageCache ?? 'gha', remote, ciKey, runsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER, { pullRequests: true }) };
+  const options: ImageJobOptions = { registry: stack.registry ?? null, project, nodeMajor, environment, platforms, cache: stack.imageCache ?? 'gha', remote, buildkitHost, ciKey, runsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER, { pullRequests: true }) };
   const jobs = [...(publicPlans.length ? ['image'] : []), ...(sealedPlans.length ? ['image-sealed'] : [])];
   const collect = plans.some(plan => plan.deployed) && jobs.length > 0;
   const charts = stack.charts ?? [];
@@ -482,7 +549,7 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
 
 /**
  * The environments CI deploys from a release tag: every one with deploy.auto, in declared order. A Swarm one through stack-deploy.yml, a k3s one through
- * k3s-deploy.yml (R294 admits auto on a k3s environment only with approval reviewers and a sealed remote).
+ * k3s-deploy.yml (R294 admits auto on a k3s environment only inside its GitHub Environment and with a sealed remote).
  */
 const autoDeployed = (environments: readonly DeployEnvironment[]): DeployEnvironment[] => environments.filter(environment => environment.auto);
 const isK3s = (environment: DeployEnvironment): boolean => environment.kind === 'k3s';
@@ -506,7 +573,7 @@ function releaseTextVariables(auto: readonly DeployEnvironment[], charts: boolea
     'echo "deploy: none, no environment declares deploy.auto (it is rolled by starci app stack deploy)" >> "$GITHUB_STEP_SUMMARY"',
   ];
   return {
-    ciReleaseSummary: auto.length ? `on a release tag ${published}, and a green verdict deploys ${names}${auto.some(isK3s) ? ` (a k3s environment once a reviewer of its GitHub Environment approves)` : ''}.` : `on a release tag ${published}; nothing deploys from CI (no environment declares deploy.auto).`,
+    ciReleaseSummary: auto.length ? `on a release tag ${published}, and a green verdict deploys ${names}${auto.some(entry => isK3s(entry) && entry.approval === 'reviewers') ? ' (a k3s environment with approval reviewers once a reviewer of its GitHub Environment approves)' : ''}.` : `on a release tag ${published}; nothing deploys from CI (no environment declares deploy.auto).`,
     ciReleaseRun: `plan, checks and images in parallel (${published}), the verdict${auto.length ? `, then the deploy of ${names}` : ''}`,
     verdictDeploy: lines(verdictDeploy, VERDICT_INDENT),
   };
@@ -514,7 +581,7 @@ function releaseTextVariables(auto: readonly DeployEnvironment[], charts: boolea
 
 /**
  * The deploy jobs of ci.yml: one call per environment with deploy.auto, in declared order, each after the one before it: the reusable stack-deploy.yml
- * for a Swarm environment, k3s-deploy.yml for a k3s one (its job binds the GitHub Environment, whose required reviewers approve it before any step runs).
+ * for a Swarm environment, k3s-deploy.yml for a k3s one (its job binds the GitHub Environment: its v* tag rule, and its required reviewers when declared, hold it before any step runs).
  */
 function ciDeployVariables(stack: DeclaredStack, collected: boolean): Record<string, string> {
   const auto = autoDeployed(stack.environments ?? []);
@@ -583,6 +650,7 @@ function releaseEnvironment(environments: Record<string, string[]>): string {
  * The text blocks the managed workflows place at the end of a line or on a line of their own (empty when there is nothing to place):
  *   stackInstallAge, stackInstallAgeRollback   the install age step of the deploy job (behind the pause brake) and of the rollback job
  *   k3sInstallAge    the install age step of the deploy and rollback jobs of k3s-deploy.yml
+ *   k3sDispatchGuard the first step of every job of k3s-deploy.yml: the actor and tag guard of deploy.dispatch environments
  *   stackGuard       the first step of the deploy job when the app declares no image (it fails with the reason)
  *   imageRegistryHost, imageRegistryUsername, imageRegistryPassword   the registry login of the deploy and rollback jobs (images.registry; ghcr.io with the actor and the workflow token when none)
  *   imageRepoPrefix, imageRefPattern   what an image repository starts with (`<host>/<namespace>/` or `ghcr.io/${owner}/<project>-`), and that host escaped for the immutable-reference check
@@ -620,6 +688,7 @@ export function stackWorkflowVariables({ images = [], passEnv = [], imageEnviron
     stackInstallAge: block(installAgeSteps("${{ steps.pause.outputs.paused != 'true' }}"), ' '.repeat(6)),
     stackInstallAgeRollback: block(installAgeSteps(), ' '.repeat(6)),
     k3sInstallAge: block(installAgeSteps(), ' '.repeat(6)),
+    k3sDispatchGuard: lines(dispatchGuardSteps(deploying), ' '.repeat(6)),
     stackImageList: images.map(entry => `${entry.service} ${publishedName(entry)}`).join('\n          '),
     stackImageEnv: block(images.map(entry => `${envName(entry.service)}: \${{ steps.images.outputs.${entry.service} }}`), ' '.repeat(10)),
     stackImageArgs: block(images.map(entry => `--image "${entry.service}=$${envName(entry.service)}" ${CONTINUE}`), ' '.repeat(12)),

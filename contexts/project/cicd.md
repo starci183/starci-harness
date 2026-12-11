@@ -380,6 +380,9 @@ with the job's `GITHUB_TOKEN` and `packages: write`):
 - the builder is the hosted runner's own, unless the manifest says `ci.imageBuilder: remote`: then each image job first tries the
   rootless BuildKit of a managed VPS over ssh with the repository secrets `starci vps build-key add` sets, and builds on the runner
   when they are absent or it does not answer within 60 s ([harness/managed-vps.md](../harness/managed-vps.md#remote-buildkit));
+  `ci.imageBuilder: buildkit-host` (an app on its own runner, `ci.runner` self-hosted or variable; owner 2026-12-11) builds through the BuildKit
+  daemon the runner names in its environment variable `BUILDKIT_HOST` (`docker buildx create --driver remote`), with no fallback: a runner
+  without it fails the job by name; on the hosted image the runner's own builder stays;
 - the job's outputs are `<service>=<repo>@sha256:<digest>` per image, the only form the deploy accepts.
 
 **One image per sha, configured at runtime.** The digest a release record names is the same in staging and production; only the

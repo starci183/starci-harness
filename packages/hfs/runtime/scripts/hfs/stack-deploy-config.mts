@@ -153,7 +153,7 @@ const UPPER_ENV = KEY;
 const FIELDS = {
   k3s: ['namespace', 'release', 'chart', 'values', 'timeoutSeconds', 'kubeconfig', 'sudo', 'secrets'],
   k3sSecret: ['name', 'member', 'keys'],
-  deploy: ['kind', 'k3s', 'stack', 'remote', 'images', 'volumes', 'secrets', 'environment', 'configs', 'passEnv', 'auto', 'approval', 'custody', 'platforms', 'postDeploy', 'verify', 'jobs', 'tasks', 'backup', 'notify', 'ingress', 'registry', 'renamedFrom', 'dbUpgrade'],
+  deploy: ['kind', 'k3s', 'stack', 'remote', 'images', 'volumes', 'secrets', 'environment', 'configs', 'passEnv', 'auto', 'dispatch', 'approval', 'custody', 'platforms', 'postDeploy', 'verify', 'jobs', 'tasks', 'backup', 'notify', 'ingress', 'registry', 'renamedFrom', 'dbUpgrade'],
   remote: ['host', 'releasesBase', 'sealed', 'serverRecipient'],
   image: ['app', 'image', 'buildArgs', 'runtimePublicEnv'],
   buildArgs: ['values', 'sealed'],
@@ -657,15 +657,35 @@ function k3sBlock(c: Collector, block: Block, probe: DeployProbe, members: Set<s
 }
 
 /** The deploy block of a k3s environment: the swarm-only fields are refused, `auto: true` needs reviewers and a sealed remote, `remote` is otherwise optional, the rest is read as a Swarm block reads it. */
+/** A GitHub login: what `github.actor` holds. */
+const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/u;
+
+/**
+ * `deploy.dispatch: {actors: [<login>...]}` of a k3s environment (owner 2026-12-11 "Chỉ bạn được bấm"): CI deploys it ONLY by a manual run of
+ * k3s-deploy.yml, dispatched on a release tag by one of `actors` (its first step refuses any other `github.actor` or `github.triggering_actor`),
+ * never on a tag push. Like deploy.auto it needs the Environment (custody environment) and deploy.remote; the two are alternatives.
+ */
+function dispatchBlock(c: Collector, block: Block): void {
+  const value = block.dispatch;
+  if (!plain(value) || Object.keys(value as Block).some((key) => key !== 'actors')) { c.problem('deploy.dispatch', 'must be {actors: [<GitHub login>...]}'); return; }
+  const actors = (value as Block)['actors'];
+  if (!Array.isArray(actors) || actors.length === 0 || actors.some((actor) => typeof actor !== 'string' || !GITHUB_LOGIN.test(actor))) c.problem('deploy.dispatch.actors', 'must list one or more GitHub logins: the accounts allowed to start the deploy');
+  if (block.auto === true) c.problem('deploy.dispatch', 'deploy.auto (every green release tag deploys) and deploy.dispatch (only a manual run of the listed actors deploys) are alternatives: give one');
+  if (block.custody === 'ci-key') c.problem('deploy.dispatch', 'a manual CI deploy runs inside the GitHub Environment (deployment refs restricted to the tags v*): deploy.custody ci-key binds none; use custody environment');
+  if (block.remote === undefined) c.problem('deploy.dispatch', 'CI reaches a k3s server over SSH: declare deploy.remote (its CI transport is the sealed member vps-ci of the environment)');
+}
+
 function k3sDeploy(c: Collector, block: Block, probe: DeployProbe, members: Set<string>, imagesRegistry: ImagesRegistry | null): DeployConfig {
   for (const key of SWARM_ONLY) if (block[key] !== undefined) c.problem(`deploy.${key}`, 'belongs to a docker-swarm environment: a k3s environment keeps it in its chart and values');
   const k3s = k3sBlock(c, block.k3s, probe, members);
   const checks = verify(c, block.verify, new Set());
   if (checks.exec.length > 0) c.problem('deploy.verify.exec', 'runs a command inside a Swarm task; a k3s environment verifies with deploy.verify.http');
-  // CI deploys a k3s environment only from a release tag, behind the required reviewers of its GitHub Environment, over its sealed server (the managed
-  // k3s-deploy.yml, owner 2026-12-11): auto needs approval reviewers (which deploy.custody ci-key cannot have) and deploy.remote.
+  // CI deploys a k3s environment only from a release tag, inside its GitHub Environment (deployment refs v* tags; required reviewers when approval
+  // reviewers, which GitHub Free refuses on a private repository: owner 2026-12-11, the gate is then who pushes the tag), over its sealed server (the
+  // managed k3s-deploy.yml): auto needs the Environment (deploy.custody environment, never ci-key) and deploy.remote.
+  if (block.dispatch !== undefined) dispatchBlock(c, block);
   if (block.auto === true) {
-    if (block.approval !== 'reviewers') c.problem('deploy.auto', 'CI deploys a k3s environment only behind the required reviewers of its GitHub Environment: declare approval: reviewers (and set the reviewers on the Environment)');
+    if (block.custody === 'ci-key') c.problem('deploy.auto', 'CI deploys a k3s environment only inside its GitHub Environment (deployment refs restricted to the tags v*): deploy.custody ci-key binds none; use custody environment');
     if (block.remote === undefined) c.problem('deploy.auto', 'CI reaches a k3s server over SSH: declare deploy.remote (its CI transport is the sealed member vps-ci of the environment, opened with the SOPS_AGE_KEY of its GitHub Environment)');
   }
   const out: DeployConfig = {
@@ -696,6 +716,7 @@ export function normalizeDeploy(block: Block, { project, probe, imagesRegistry =
     return { config: c.problems.length === 0 ? k3sConfig : null, problems: c.problems };
   }
   if (block.k3s !== undefined) c.problem('deploy.k3s', 'belongs to a k3s environment: declare deploy.kind: k3s');
+  if (block.dispatch !== undefined) c.problem('deploy.dispatch', 'belongs to a k3s environment (k3s-deploy.yml); a Swarm environment deploys by stack-deploy.yml');
   if (block.stack !== undefined) nameField(c, 'deploy.stack', block.stack);
   const tasks = tasksOf(c, block.tasks, services);
   const config: DeployConfig = {

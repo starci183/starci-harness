@@ -132,16 +132,24 @@ test('a k3s environment without a server renders, and refuses the verbs that wou
   await assert.rejects(deployK3s(ctx, config, { sourceSha: SHA }), /STACK_K3S_NO_REMOTE|names no server/);
 });
 
-/** The control environment CI deploys: auto, approval reviewers and a server. */
+/** The control environment CI deploys: auto, approval reviewers and a server (approval none is admitted too: the tag rule of the Environment gates it). */
 const ciDeployed = (text: string): string => text.replace('      auto: false\n', '      auto: true\n      approval: reviewers\n      remote: {host: nivo-control, sealed: vps}\n');
 
-test('R294 admits deploy.auto on a k3s environment only behind required reviewers and with a server to reach', (t) => {
-  const bare = findings(tree(t, (text) => text.replace('      auto: false\n', '      auto: true\n'))).map((finding) => finding.message).join('\n');
-  assert.match(bare, /declare approval: reviewers/);
+test('R294 admits deploy.auto on a k3s environment inside its GitHub Environment, with or without required reviewers, and with a server to reach', (t) => {
+  const NL = String.fromCharCode(10);
+  const bare = findings(tree(t, (text) => text.replace(`      auto: false${NL}`, `      auto: true${NL}`))).map((finding) => finding.message).join(NL);
+  assert.doesNotMatch(bare, /approval/);
   assert.match(bare, /declare deploy\.remote/);
-  const ciKey = findings(tree(t, (text) => ciDeployed(text).replace('      approval: reviewers\n', '      approval: reviewers\n      custody: ci-key\n'))).map((finding) => finding.message).join('\n');
-  assert.match(ciKey, /ci-key binds no GitHub Environment/);
+  const noReviewers = (text: string): string => ciDeployed(text).replace(`      approval: reviewers${NL}`, '');
+  assert.deepEqual(findings(tree(t, noReviewers)).map((finding) => finding.message), []);
+  const ciKey = findings(tree(t, (text) => noReviewers(text).replace(`      auto: true${NL}`, `      auto: true${NL}      custody: ci-key${NL}`))).map((finding) => finding.message).join(NL);
+  assert.match(ciKey, /deploy\.custody ci-key binds none; use custody environment/);
+  const ciKeyReviewers = findings(tree(t, (text) => ciDeployed(text).replace(`      approval: reviewers${NL}`, `      approval: reviewers${NL}      custody: ci-key${NL}`))).map((finding) => finding.message).join(NL);
+  assert.match(ciKeyReviewers, /ci-key binds no GitHub Environment/);
   assert.deepEqual(findings(tree(t, ciDeployed)).map((finding) => finding.message), []);
+  const summary = stackWorkflowVariables(readDeclaredStack(tree(t, noReviewers)), 'nivo', [], '22').ciReleaseSummary ?? '';
+  assert.match(summary, /a green verdict deploys control\./);
+  assert.doesNotMatch(summary, /reviewer/);
 });
 
 test('a k3s environment with deploy.auto: ci.yml calls k3s-deploy.yml after the verdict and the images, and sync renders k3s-deploy.yml only then', (t) => {
@@ -154,7 +162,7 @@ test('a k3s environment with deploy.auto: ci.yml calls k3s-deploy.yml after the 
   assert.match(job, /needs\.plan\.outputs\.release == 'true' && needs\.verdict\.result == 'success' && needs\.images\.result == 'success'/);
   assert.match(job, /uses: \.\/\.github\/workflows\/k3s-deploy\.yml\n\s+secrets: inherit\n\s+with:\n\s+environment: control\n\s+operation: deploy\n/);
   assert.doesNotMatch(job, /stack-deploy\.yml|ci_run|images: \$/);
-  assert.match(variables.ciReleaseSummary ?? '', /a green verdict deploys control \(a k3s environment once a reviewer of its GitHub Environment approves\)/);
+  assert.match(variables.ciReleaseSummary ?? '', /a green verdict deploys control \(a k3s environment with approval reviewers once a reviewer of its GitHub Environment approves\)/);
   assert.match(variables.verdictDeploy ?? '', /deploy: runs \(release tag run, verdict green\): control/);
   assert.match(variables.k3sInstallAge ?? '', /- name: install age/);
   assert.equal(readDeclaredStack(tree(t)).k3sCi, false);
@@ -203,6 +211,7 @@ test('a release tag run packages each chart at the tag version and pushes it wit
   assert.match(jobs, /azure\/setup-helm@[0-9a-f]{40} # v5\.1\.0/);
   assert.match(jobs, /checksum-policy: required/);
   assert.match(jobs, /helm package "\$CHART" --version "\$version" --app-version "\$version"/);
+  assert.match(jobs, /if \[\[ -f "\$CHART\/Chart\.lock" \]\]; then helm dependency build "\$CHART"; fi\n\s+helm package/, 'an umbrella chart gets its locked dependencies before it is packaged');
   assert.match(jobs, /REGISTRY_USER: \$\{\{ secrets\.NIVO_REGISTRY_PUSH_USER \}\}/);
   assert.match(jobs, /helm registry login registry\.nivo\.vn --username "\$REGISTRY_USER" --password-stdin/);
   assert.match(jobs, /helm push "\$FILE" "\$REPOSITORY"/);
@@ -242,4 +251,30 @@ test('the push login names of images.registry are declared to CI custody and are
   assert.deepEqual(secretHits('.starcistacks/application-stacks.yaml', line), []);
   assert.deepEqual(secretHits('infra/other.yaml', line), ['assigned-secret'], 'only the stack declaration names its secrets');
   assert.ok(secretHits('.starcistacks/application-stacks.yaml', '    password: "s3cr3t-Value-9x7q2"\n').includes('assigned-secret'), 'a value that is no key name is still a secret');
+});
+
+test('deploy.dispatch: a k3s environment only a manual run of its listed actors deploys; R294 judges it, ci.yml calls nothing, k3s-deploy.yml guards actor and tag first', (t) => {
+  const NL = String.fromCharCode(10);
+  const dispatched = (text: string): string => text.replace(`      auto: false${NL}`, `      dispatch: {actors: [starci183]}${NL}      remote: {host: nivo-control, sealed: vps}${NL}`);
+  assert.deepEqual(findings(tree(t, dispatched)).map((finding) => finding.message), []);
+  const problems = (edit: (text: string) => string): string => findings(tree(t, edit)).map((finding) => finding.message).join(NL);
+  assert.match(problems((text) => dispatched(text).replace('[starci183]', '[]')), /must list one or more GitHub logins/);
+  assert.match(problems((text) => dispatched(text).replace('[starci183]', '["-bad login"]')), /must list one or more GitHub logins/);
+  assert.match(problems((text) => dispatched(text).replace(`      remote: {host: nivo-control, sealed: vps}${NL}`, '')), /deploy\.dispatch: CI reaches a k3s server over SSH/);
+  assert.match(problems((text) => dispatched(text).replace(`      dispatch:`, `      auto: true${NL}      dispatch:`)), /are alternatives: give one/);
+  assert.match(problems((text) => dispatched(text).replace(`      dispatch:`, `      custody: ci-key${NL}      dispatch:`)), /deploy\.dispatch: a manual CI deploy runs inside the GitHub Environment/);
+  const stack = readDeclaredStack(tree(t, dispatched));
+  assert.equal(stack.k3sCi, true, 'k3s-deploy.yml is rendered');
+  const variables = stackWorkflowVariables(stack, 'nivo', [], '22');
+  assert.doesNotMatch(variables.ciDeployJobs ?? '', /deploy-control/, 'a tag push never deploys it');
+  const guard = variables.k3sDispatchGuard ?? '';
+  assert.match(guard, /^ {6}- name: started by an allowed actor, on the tag it deploys/);
+  assert.match(guard, /control\) allowed=" starci183 " ;;/);
+  assert.match(guard, /TRIGGERING_ACTOR: \$\{\{ github\.triggering_actor \}\}/);
+  assert.match(guard, /\[\[ "\$EVENT" == workflow_dispatch \]\] \|\| \{ echo "::error::/);
+  assert.match(guard, /"\$TAG" == "\$GITHUB_REF_NAME" && "\$GITHUB_REF" == refs\/tags\/\*/);
+  const template = fs.readFileSync(new URL('../templates/app/ci-workflows/github/workflows/k3s-deploy.yml', import.meta.url), 'utf8');
+  for (const job of template.split(/\n  (?=deploy:|rollback:)/).slice(1)) assert.match(job, /steps:\n\{\{k3sDispatchGuard\}\}\n/, 'the guard is the first step of every job');
+  assert.match(template, /      tag:\n        description: The release tag v<version> to deploy/);
+  assert.equal(declaredStack({ environments: { control: { deploy: { kind: 'k3s', dispatch: { actors: ['starci183'] } } } } }).environments?.[0]?.actors?.[0], 'starci183');
 });

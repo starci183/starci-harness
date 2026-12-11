@@ -676,7 +676,7 @@ slots:
     profiles: [app]
     # The k3s deploy workflow: reusable (ci.yml calls it on a release tag after a green verdict and the images job, for every k3s environment with deploy.auto)
     # and workflow_dispatch for the owner's manual deploy and rollback; a thin file that calls `starci app stack`, every job bound to the GitHub Environment whose
-    # required reviewers approve it (R294). Rendered by starci app sync only while some k3s environment declares deploy.auto (managedWhen: k3s-ci); without one, sync retires it.
+    # tag rule (v*) and, with approval reviewers, its required reviewers hold it (R294). Rendered by starci app sync only while some k3s environment declares deploy.auto (managedWhen: k3s-ci); without one, sync retires it.
     path: ".github/workflows/k3s-deploy.yml"
     presence: optional
     tracked: tracked
