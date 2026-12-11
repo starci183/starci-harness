@@ -936,8 +936,12 @@
             "properties": {
                 "prometheusAuthType": {
                     "type": "string",
-                    "description": "Authentication mode for Prometheus (`jwt` or `public`)",
-                    "default": "public"
+                    "description": "Authentication mode for Prometheus (`jwt` or `public`). `jwt` (the default) makes /minio/v2/metrics/* answer 403 to a caller without a bearer token, so an Ingress that publishes the S3 port never publishes the metrics; `public` serves them to anyone who can reach the port",
+                    "enum": [
+                        "jwt",
+                        "public"
+                    ],
+                    "default": "jwt"
                 },
                 "enabled": {
                     "type": "boolean",
@@ -966,6 +970,21 @@
                             "type": "string",
                             "description": "The name of the label on the target service to use as the job name in Prometheus",
                             "default": ""
+                        },
+                        "bearerTokenSecret": {
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "type": "string",
+                                    "description": "Secret holding the Prometheus bearer token (`mc admin prometheus generate`); required when `metrics.prometheusAuthType` is `jwt`",
+                                    "default": ""
+                                },
+                                "key": {
+                                    "type": "string",
+                                    "description": "Key of that token inside the Secret",
+                                    "default": "token"
+                                }
+                            }
                         },
                         "paths": {
                             "type": "array",

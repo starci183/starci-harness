@@ -596,9 +596,9 @@ serviceAccount:
 ## MinIO exposes Prometheus metrics natively on the API port (no exporter sidecar)
 ##
 metrics:
-  ## @param metrics.prometheusAuthType Authentication mode for Prometheus (`jwt` or `public`)
+  ## @param metrics.prometheusAuthType Authentication mode for Prometheus (`jwt` or `public`). `jwt` (the default) makes /minio/v2/metrics/* answer 403 to a caller without a bearer token, so an Ingress that publishes the S3 port never publishes the metrics; `public` serves them to anyone who can reach the port
   ##
-  prometheusAuthType: public
+  prometheusAuthType: jwt
   ## @param metrics.enabled Enable the export of Prometheus metrics (adds scrape annotations to the service)
   ##
   enabled: false
@@ -617,6 +617,12 @@ metrics:
     ## @param metrics.serviceMonitor.jobLabel The name of the label on the target service to use as the job name in Prometheus
     ##
     jobLabel: ""
+    ## @param metrics.serviceMonitor.bearerTokenSecret.name Secret holding the Prometheus bearer token (`mc admin prometheus generate`); required when `metrics.prometheusAuthType` is `jwt`
+    ## @param metrics.serviceMonitor.bearerTokenSecret.key Key of that token inside the Secret
+    ##
+    bearerTokenSecret:
+      name: ""
+      key: token
     ## @param metrics.serviceMonitor.paths HTTP paths to scrape for metrics
     ##
     paths:

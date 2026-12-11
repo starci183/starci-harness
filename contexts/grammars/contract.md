@@ -531,9 +531,11 @@ region's are one flat wrapping row: the filter tabs, the search and its selects 
 step the tabs and the search take a line each and the compact selects share the next at their content width. A region the page title already names supplies `ariaLabel` in place of `title`, as a headless list or strip does.
 
 `kind="figures"` is the one look of key figures, FLAT, wherever it stands (the page, a pane, a drawer; owner 2026-12-11, "A đi",
-`DNA-COMMON-FIGURES-FLAT`): no tile, no ground, no border, no shadow and no line between the figures or around the strip; whitespace parts
-them (a column gap of 32, a row gap of 16). Each figure is a small `--muted` label over a large `--foreground` value in tabular numerals:
-a figure's `tone` never tints the value, it draws one small dot in the tone's colour before the label. A figure's `delta` (signed words
+`DNA-COMMON-FIGURES-FLAT`): no tile, no ground, no outer border and no drop shadow; the figures touch and are parted by inner 1px `--border`
+hairlines only (a vertical one between two figures of a row, a horizontal one between rows, a plus sign on a phone 2 x 2, none on the strip's edge),
+each figure padded 18 from a vertical line and 12 from a horizontal one; the figures of a row share their rows through a subgrid (label, value, flag,
+meta, trend), so values stand on one line even when a label wraps, and a short last row keeps its columns, never stretched. Each figure is a small `--muted` label over a large `--foreground` value in tabular numerals:
+a figure's `flag` (`{ text, tone }`, tone warning, danger, info or success; the app passes it only when the figure needs the reader) is a soft chip on the foot line under the value, saying what to do; it never tints the value, and there is no tone dot. A figure's `delta` (signed words
 and a stated tone: `success`, `danger` or `neutral`) is a soft chip right after the value, the Grammar `Badge`: chips are the only place
 a soft ramp paints ([ui/presentation](../ui/presentation.md) "Soft ramps are for marks"). A figure's type is
 [ui/presentation](../ui/presentation.md) FONT-5, and a figure may be a native destination.
