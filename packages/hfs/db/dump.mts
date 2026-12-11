@@ -1,5 +1,5 @@
 // dump.mts - `starci app db dump`: a full backup of the database --db-url-env names (pg_dumpall roles, pg_dump schema and data),
-// encrypted outside Git; every plaintext part is removed even when a tool fails. `--database <name>` names the connection of one declared
+// encrypted outside Git (age recipients of .sops.yaml; or, with --passphrase-env <NAME>, one passphrase-encrypted file that `db restore` reads back, db/dump-encrypted.mts); every plaintext part is removed even when a tool fails. `--database <name>` names the connection of one declared
 // database (hfs.json `databases`, R454: its `<N>_DB_URL`); the dump is still of that whole database, every schema in it, so without either flag
 // the dump of DATABASE_URL holds every declared database that lives there.
 import fs from 'node:fs';
@@ -9,6 +9,8 @@ import type { FlagSpec, VerbContext, VerbIo } from '../release/index.mjs';
 import { failure, refusal } from '../stack/errors.mjs';
 import type { BackupSession } from './backup-receipt.mjs';
 import { loadDatabase } from './migrate.mjs';
+import { withFailureResult } from './targets.mjs';
+import { dumpEncrypted } from './dump-encrypted.mjs';
 import { RECEIPT_SCHEMA, outsideRepository, backupSession, backupRecipients, backupTool, encryptFile, queryRows, sha256, runPgTool } from './backup-receipt.mjs';
 
 /** Counts every ordinary table with quoted identifiers, every schema but the catalogs (auth included). */
@@ -75,13 +77,15 @@ export function dumpDatabase(ctx: VerbContext, options: { urlEnv?: string | unde
 }
 
 /** The flags of `starci app db dump`; the parser refuses every other. */
-export const SPEC: FlagSpec = { boolean: ['--schema-only', '--json'], value: ['--db-url-env', '--out', '--database'] };
+export const SPEC: FlagSpec = { boolean: ['--schema-only', '--json'], value: ['--db-url-env', '--out', '--database', '--passphrase-env'] };
 
 export function dbDumpMain(argv: string[], io: VerbIo = {}): Promise<number> {
   return runVerb({ label: 'starci app db dump', name: 'db dump', code: 'DB_USAGE', io, argv,
     spec: SPEC,
     run: (ctx, flags, positional) => {
       if (positional.length) throw refusal('DB_USAGE', 'dump takes flags only');
+      // --passphrase-env: one file the passphrase of that environment variable opens (db/dump-encrypted.mts), read back by `db restore`; without it the age dump below.
+      if (flags['passphrase-env'] !== undefined) return withFailureResult(ctx, 'db dump', flags.json === true, () => dumpEncrypted(ctx, { passphraseEnv: flags['passphrase-env'] as string, out: flags.out as string | undefined, database: flags.database as string | undefined, urlEnv: flags['db-url-env'] as string | undefined, schemaOnly: flags['schema-only'] as boolean | undefined }));
       if (flags.database !== undefined && flags['db-url-env'] !== undefined) throw refusal('DB_USAGE', '--database (its <N>_DB_URL) and --db-url-env both name the connection: give one');
       const urlEnv = flags.database === undefined ? flags['db-url-env'] as string | undefined : loadDatabase(ctx.cwd, flags.database as string).database.keys.url;
       return dumpDatabase(ctx, { urlEnv, out: flags.out as string | undefined, schemaOnly: flags['schema-only'] as boolean | undefined });

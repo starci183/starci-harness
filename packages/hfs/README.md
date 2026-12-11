@@ -76,6 +76,7 @@ apply to every app.
 `starci app scaffold <name>` creates the minimum single-api, single-Next-app product on its own PostgreSQL (`db/`,
 the `db` service of its stack), its Passport identity and its S3 storage; a failed step removes the app it began instead of leaving a
 partial tree. `starci app db new|migrate|dump|post-cutover --db-url-env <NAME>` drives that database (default `DATABASE_URL`).
+`starci app db size` prints the bytes of every declared database as json; `db dump --passphrase-env <NAME>` writes one encrypted file that passphrase opens, and `db restore <file> --passphrase-env <NAME> [--replace] [--execute]` puts it back into the same databases, one transaction each (all three run from the migrate image: contexts/project/edition.md "An installer backs up, measures and restores through the migrate image").
 
 The `app.starciwork` slot is optional when the app has no brand records and no concepts. When present, it holds only `.gitignore`,
 optional `workspace.yaml` metadata, the Master Plan `master-plan.yaml` (R449), `brand/**` (the existing brand record, drawing records, references and assets) and the concepts:
