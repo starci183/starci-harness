@@ -1,20 +1,12 @@
 # syntax=docker/dockerfile:1.7
 # Managed by starci app sync (slot app.storage.image); do not edit: run "npx starci app sync --execute".
 # The image of the storage service of an app that has statics/ or whose back end needs object storage (PROJECT-STATICS-2): the pinned StarCi
-# MinIO, plus an `mc` client compiled from its pinned source tag (the base image ships none; it can move to a starci183/mc fork image later),
-# plus the repo-owned statics/ folder. MinIO stores objects in its own format, so the statics are written through the S3 API by this entrypoint
-# once the server is up, never copied into /data. The build context is the app root; Dockerfile.dockerignore beside this file admits statics/
+# MinIO, plus the `mc` client copied from the pinned StarCi mc image (the MinIO image ships none), plus the repo-owned statics/ folder.
+# MinIO stores objects in its own format, so the statics are written through the S3 API by this entrypoint once the server is up, never
+# copied into /data. The build context is the app root; Dockerfile.dockerignore beside this file admits statics/
 # only, so nothing else of the repository (no secret) enters the image. The dev stack and the production stack both build this one file.
-FROM {{mcBuildImage}} AS mc
-ADD --checksum=sha256:{{mcSha256}} {{mcSource}} /tmp/mc.tar.gz
-RUN mkdir /src \
-    && tar -xzf /tmp/mc.tar.gz -C /src --strip-components=1 \
-    && cd /src \
-    && CGO_ENABLED=0 GOFLAGS=-mod=readonly go build -trimpath -o /out/mc \
-       -ldflags "-s -w -X github.com/minio/mc/cmd.ReleaseTag={{mcTag}}" .
-
 FROM {{minioImage}}
-COPY --from=mc /out/mc /usr/bin/mc
+COPY --from={{mcImage}} /usr/bin/mc /usr/bin/mc
 COPY --chown=minio:minio statics/ /statics/
 COPY --chmod=0755 <<'SCRIPT' /usr/local/bin/starci-storage
 #!/bin/sh

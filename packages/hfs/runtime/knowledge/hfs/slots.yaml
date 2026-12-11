@@ -185,7 +185,7 @@ ruleParams:
   db:
     # R259: btree_gist supplies UUID equality for the booking interval exclusion constraint.
     # R259: the extensions the db image carries: the official postgres image's contrib set and pgvector
-    # from PGDG; unaccent serves Vietnamese-content search functions; pgmq is the event bus, installed
+    # built into the StarCi PostgreSQL; unaccent serves Vietnamese-content search functions; pgmq is the event bus, installed
     # from its pinned release. No pg_cron, pg_net or supabase_vault.
     extensions: [pgcrypto, pg_trgm, vector, uuid-ossp, unaccent, btree_gist, pgmq]
   common:
@@ -1202,7 +1202,7 @@ slots:
   - id: app.db.image
     profiles: [app]
     # The managed image of the db service (templates/app/db-image): FROM
-    # the digest-pinned official postgres image plus postgresql-17-pgvector from PGDG and the sha256-verified pgmq release. It lives with
+    # the digest-pinned StarCi PostgreSQL (ghcr.io/starci183/postgresql: the official postgres image plus pgvector and pgmq). It lives with
     # the stacks; the stack's db service, the local db container, the scratch database of `starci app db drift` and the squash replay
     # all build it.
     path: ".starcistacks/images/db/Dockerfile"

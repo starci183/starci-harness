@@ -40,9 +40,8 @@ both read it, so what sync renders and what the check demands never differ.
 The store is built from the managed `.starcistacks/images/storage/Dockerfile` (slot `app.storage.image`, rendered by `starci app sync` from
 `templates/app/storage-image/`, held by `HFS_MANAGED_FILE_DRIFT`; the file beside it, `Dockerfile.dockerignore`, is managed the same way). The image:
 
-- starts from the pinned StarCi MinIO (`contexts/stack/pins.yaml` `minio`) and adds an `mc` client **compiled in a builder stage of the same Dockerfile**
-  from a pinned source tag (`ADD --checksum` on the source tarball, a Go image pinned by digest). The base image ships no S3 client. The recipe can
-  move to a `starci183/mc` fork image published like the MinIO one (`images/sources.json`) without any change to an app.
+- starts from the pinned StarCi MinIO (`contexts/stack/pins.yaml` `minio`) and copies the `mc` client from the pinned StarCi `mc` image
+  (`contexts/stack/pins.yaml` `mc`, `images/sources.json` `mc`, built once from its pinned source release). The base image ships no S3 client.
 - copies `statics/` to `/statics` and, in its entrypoint, starts MinIO and then loads the folder **through the S3 API**: it creates the bucket when
   missing, runs `mc mirror --overwrite` with no `--remove` into `<bucket>/<prefix>` (adding and overwriting only), sets a download policy on that prefix
   and on nothing else (`mc anonymous set download`), and marks `/tmp/statics-ready`. The mirror is skipped when the bucket already holds this image's
