@@ -8,8 +8,10 @@ import { setSecretValues } from './secret-store.mjs';
 import { memberFile } from '../lib/sealed-member.mjs';
 import { sealBootstrapValues } from './secret-bootstrap-crypto.mjs';
 import type { SecretSops } from './secret-sops.mjs';
+import { isUnitId } from '../lib/stack-units.mjs';
+import { unitFolders } from '../lib/unit-folders.mjs';
 
-/** A sealed member a declaration names: the environment, the file slug and the environment keys it holds. */
+/** A sealed member a declaration names: the unit (`<env>/<stack>`), the file slug and the environment keys it holds. */
 export interface SealedMember {
   env: string;
   slug: string;
@@ -19,7 +21,6 @@ export interface SealedMember {
 // reason: a declaration is parsed YAML/JSON from disk (a slug string, or {where | name, keys?})
 type ParsedDocument = any;
 
-const ENVIRONMENT = /^[a-z0-9][a-z0-9-]*$/u;
 const MEMBER = /^secrets\/([a-z0-9][a-z0-9-]*)(?:\.enc(?:\.yaml)?)?$/u;
 const KEY = /^[A-Z][A-Z0-9_]*$/u;
 
@@ -33,8 +34,8 @@ function memberOf(environment: string, declaration: ParsedDocument): SealedMembe
   const entry = typeof declaration === 'string' ? { where: declaration } : declaration;
   const location = entry?.where ?? (entry?.name && `secrets/${entry.name}`);
   const match = MEMBER.exec(location ?? '');
-  if (!ENVIRONMENT.test(environment) || !match)
-    throw new Error('sealed member declarations must use .starcistacks/<environment>/secrets/<slug>');
+  if (!isUnitId(environment) || !match)
+    throw new Error('sealed member declarations must use .starcistacks/<env>/<stack>/secrets/<slug>');
   return { env: environment, slug: match[1] as string, keys: entry.keys };
 }
 
@@ -62,10 +63,10 @@ function descriptorMembers(repoRoot: string): SealedMember[] {
   const stacks = path.join(repoRoot, '.starcistacks');
   const members: SealedMember[] = [];
   if (!fs.existsSync(stacks)) return [];
-  for (const entry of fs.readdirSync(stacks, { withFileTypes: true })) {
-    if (!entry.isDirectory() || !ENVIRONMENT.test(entry.name)) continue;
-    const descriptor = readDocument(path.join(stacks, entry.name, 'environment.json'), 'json');
-    for (const declaration of descriptor.secrets ?? []) members.push(memberOf(entry.name, declaration));
+  // Each unit folder `.starcistacks/<env>/<stack>/` may carry its environment.json (scripts/lib/unit-folders.mts).
+  for (const unit of unitFolders(stacks)) {
+    const descriptor = readDocument(path.join(stacks, unit, 'environment.json'), 'json');
+    for (const declaration of descriptor.secrets ?? []) members.push(memberOf(unit, declaration));
   }
   return members;
 }
@@ -75,6 +76,8 @@ export function declaredSealedMembers(repoRoot: string): SealedMember[] {
   const manifest = readDocument(path.join(repoRoot, '.starcistacks', 'application-stacks.yaml'), 'yaml');
   const declarations = descriptorMembers(repoRoot);
   for (const [environment, model] of Object.entries(manifest?.environments ?? {}) as Array<[string, ParsedDocument]>) {
+    // A key that is no unit id is the one-level layout, refused by the shape rule (rules/stacks.mts); it declares no member here.
+    if (!isUnitId(environment)) continue;
     for (const declaration of model?.secrets ?? []) declarations.push(memberOf(environment, declaration));
   }
   const members = new Map<string, SealedMember>();

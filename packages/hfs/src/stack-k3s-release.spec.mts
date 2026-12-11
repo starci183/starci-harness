@@ -30,8 +30,10 @@ images:
     namespace: nivo
     pushSecret: {username: NIVO_REGISTRY_PUSH_USER, password: NIVO_REGISTRY_PUSH_TOKEN}
   charts:
-${CHARTS}environments:
-  control:
+${CHARTS}stacks:
+  control: {summary: the control plane}
+environments:
+  prod/control:
     status: supported
     runtime: k3s
     components: {}
@@ -63,8 +65,8 @@ function tree(t: TestContext, change: (declaration: string) => string = (text) =
   const write = (file: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); };
   write('hfs.json', JSON.stringify({ project: 'nivo' }));
   write('.starcistacks/application-stacks.yaml', change(DECLARATION));
-  write('.starcistacks/control/README.md', '# control\n');
-  write('.starcistacks/control/infra/k3s/values.yaml', 'replicas: 1\n');
+  write('.starcistacks/prod/control/README.md', '# control\n');
+  write('.starcistacks/prod/control/infra/k3s/values.yaml', 'replicas: 1\n');
   write('charts/nivo-control/Chart.yaml', 'apiVersion: v2\nname: nivo-control\nversion: 0.1.0\n');
   write('charts/nivo-control/templates/a.yaml', 'kind: ConfigMap\n');
   write('charts/nivo-os/Chart.yaml', 'apiVersion: v2\nname: nivo-os\nversion: 0.1.0\n');
@@ -83,23 +85,23 @@ test('R294 passes a k3s environment with no server, two images of one app and a 
 test('stack build-args reads a k3s environment and takes the published image name: the variant prints its own values', async (t) => {
   const root = tree(t);
   const saas = io(root);
-  assert.equal(await stackMain(['build-args', '--env', 'control', '--image', 'admin'], saas.io), 0, saas.out.stderr);
+  assert.equal(await stackMain(['build-args', '--env', 'prod/control', '--image', 'admin'], saas.io), 0, saas.out.stderr);
   assert.equal(saas.out.stdout, 'NEXT_PUBLIC_ADMIN_MODE=saas\n');
   const control = io(root);
-  assert.equal(await stackMain(['build-args', '--env', 'control', '--image', 'admin-control'], control.io), 0, control.out.stderr);
+  assert.equal(await stackMain(['build-args', '--env', 'prod/control', '--image', 'admin-control'], control.io), 0, control.out.stderr);
   assert.match(control.out.stdout, /NEXT_PUBLIC_ADMIN_MODE=control\n/);
   assert.match(control.out.stdout, /NEXT_PUBLIC_LICENSE_URL=https:\/\/license\.nivo\.vn\n/);
   const unknown = io(root);
-  assert.equal(await stackMain(['build-args', '--env', 'control', '--image', 'web'], unknown.io), 2);
+  assert.equal(await stackMain(['build-args', '--env', 'prod/control', '--image', 'web'], unknown.io), 2);
   assert.match(unknown.out.stderr, /STACK_IMAGE_UNKNOWN/);
   const usage = io(root);
-  assert.equal(await stackMain(['build-args', '--env', 'control'], usage.io), 2);
+  assert.equal(await stackMain(['build-args', '--env', 'prod/control'], usage.io), 2);
   assert.match(usage.out.stderr, /STACK_USAGE: stack build-args takes one --image/);
 });
 
 test('an image variant is published under its own name, and two services that publish one name must build it alike', (t) => {
   const root = tree(t);
-  const config = loadDeployConfig({ repoRoot: root, env: 'control' });
+  const config = loadDeployConfig({ repoRoot: root, env: 'prod/control' });
   const refs = imageReferences(config, { sourceSha: SHA });
   assert.equal(refs['admin'], `registry.nivo.vn/nivo/admin:sha-${SHA}`);
   assert.equal(refs['admin-control'], `registry.nivo.vn/nivo/admin-control:sha-${SHA}`);
@@ -113,20 +115,20 @@ test('images.yml builds one matrix entry per published name from the app\'s Dock
   const manifest = loadSlotManifest();
   // reason: hfs.json declarations are JSON trees; sync reads the resolved app.
   const app = resolveRepoDeclaration(manifest, { hfs: manifest.major, kind: 'app', project: 'nivo', sides: { fe: { apps: [{ name: 'admin', kind: 'next' }] } } }) as Parameters<typeof deployableApps>[0];
-  const stack = declaredStack({ environments: { control: { runtime: 'k3s', deploy: { kind: 'k3s', images: { admin: { app: 'admin', buildArgs: { values: { A: '1' } } }, 'admin-control': { app: 'admin', image: 'admin-control', buildArgs: { values: { A: '2' } } } } } } } });
+  const stack = declaredStack({ environments: { 'prod/control': { runtime: 'k3s', deploy: { kind: 'k3s', images: { admin: { app: 'admin', buildArgs: { values: { A: '1' } } }, 'admin-control': { app: 'admin', image: 'admin-control', buildArgs: { values: { A: '2' } } } } } } } });
   const apps = deployableApps(app, { hasImage: () => true }, stack);
   const admins = apps.filter((entry) => entry.name.startsWith('admin'));
   assert.deepEqual(admins.map((entry) => entry.name), ['admin', 'admin-control']);
   assert.equal(admins[0]!.file, admins[1]!.file, 'both build from the admin Dockerfile');
   const workflow = stackWorkflowVariables(stack, 'nivo', apps, '22').imageJobs ?? '';
   assert.match(workflow, /- name: admin-control\n\s+file: fe\/apps\/admin\/Dockerfile\n\s+deployed: true\n\s+args: true/);
-  assert.match(workflow, /starci app stack build-args --env control --image "\$IMAGE_NAME"/);
+  assert.match(workflow, /starci app stack build-args --env prod\/control --image "\$IMAGE_NAME"/);
 });
 
 test('a k3s environment without a server renders, and refuses the verbs that would reach a server', async (t) => {
   const root = tree(t);
   const ctx = stackContext({ cwd: root, env: {}, stdout: () => {}, stderr: () => {} });
-  const config = loadDeployConfig({ repoRoot: root, env: 'control' });
+  const config = loadDeployConfig({ repoRoot: root, env: 'prod/control' });
   assert.equal(config.k3s?.remote, false);
   assert.equal((await renderK3s(ctx, config, { sourceSha: SHA })).ok, true);
   await assert.rejects(deployK3s(ctx, config, { sourceSha: SHA }), /STACK_K3S_NO_REMOTE|names no server/);
@@ -148,7 +150,7 @@ test('R294 admits deploy.auto on a k3s environment inside its GitHub Environment
   assert.match(ciKeyReviewers, /ci-key binds no GitHub Environment/);
   assert.deepEqual(findings(tree(t, ciDeployed)).map((finding) => finding.message), []);
   const summary = stackWorkflowVariables(readDeclaredStack(tree(t, noReviewers)), 'nivo', [], '22').ciReleaseSummary ?? '';
-  assert.match(summary, /a green verdict deploys control\./);
+  assert.match(summary, /a green verdict deploys prod\/control\./);
   assert.doesNotMatch(summary, /reviewer/);
 });
 
@@ -158,12 +160,12 @@ test('a k3s environment with deploy.auto: ci.yml calls k3s-deploy.yml after the 
   assert.equal(stack.swarm, false);
   const variables = stackWorkflowVariables(stack, 'nivo', [{ name: 'admin', file: 'fe/apps/admin/Dockerfile' }, { name: 'admin-control', file: 'fe/apps/admin/Dockerfile' }], '22');
   const job = variables.ciDeployJobs ?? '';
-  assert.match(job, /deploy-control:\n\s+needs: \[plan, verdict, images\]/);
+  assert.match(job, /deploy-prod-control:\n\s+needs: \[plan, verdict, images\]/);
   assert.match(job, /needs\.plan\.outputs\.release == 'true' && needs\.verdict\.result == 'success' && needs\.images\.result == 'success'/);
-  assert.match(job, /uses: \.\/\.github\/workflows\/k3s-deploy\.yml\n\s+secrets: inherit\n\s+with:\n\s+environment: control\n\s+operation: deploy\n/);
+  assert.match(job, /uses: \.\/\.github\/workflows\/k3s-deploy\.yml\n\s+secrets: inherit\n\s+with:\n\s+environment: prod\n\s+stack: control\n\s+operation: deploy\n/);
   assert.doesNotMatch(job, /stack-deploy\.yml|ci_run|images: \$/);
-  assert.match(variables.ciReleaseSummary ?? '', /a green verdict deploys control \(a k3s environment with approval reviewers once a reviewer of its GitHub Environment approves\)/);
-  assert.match(variables.verdictDeploy ?? '', /deploy: runs \(release tag run, verdict green\): control/);
+  assert.match(variables.ciReleaseSummary ?? '', /a green verdict deploys prod\/control \(a k3s environment with approval reviewers once a reviewer of its GitHub Environment approves\)/);
+  assert.match(variables.verdictDeploy ?? '', /deploy: runs \(release tag run, verdict green\): prod\/control/);
   assert.match(variables.k3sInstallAge ?? '', /- name: install age/);
   assert.equal(readDeclaredStack(tree(t)).k3sCi, false);
   const root = tree(t);
@@ -175,9 +177,9 @@ test('a k3s environment with deploy.auto: ci.yml calls k3s-deploy.yml after the 
 
 test('k3s-deploy.yml binds the Environment in every job, guards the release tag before any secret, and deploys by --tag with --rollback-on-fail', () => {
   const template = fs.readFileSync(new URL('../templates/app/ci-workflows/github/workflows/k3s-deploy.yml', import.meta.url), 'utf8');
-  assert.equal((template.match(/environment: \$\{\{ inputs\.environment \}\}/g) ?? []).length, 2);
-  assert.match(template, /starci app stack deploy --env "\$STACK_ENVIRONMENT" --tag "\$GITHUB_REF_NAME" --rollback-on-fail --execute/);
-  assert.match(template, /starci app stack rollback --env "\$STACK_ENVIRONMENT" "\$\{revision\[@\]\}" --execute/);
+  assert.equal((template.match(/environment: \$\{\{ format\('\{0\}-\{1\}', inputs\.environment, inputs\.stack\) \}\}/g) ?? []).length, 2, 'every job binds the GitHub Environment <env>-<stack>');
+  assert.match(template, /starci app stack deploy --env "\$STACK_UNIT" --tag "\$GITHUB_REF_NAME" --rollback-on-fail --execute/);
+  assert.match(template, /starci app stack rollback --env "\$STACK_UNIT" "\$\{revision\[@\]\}" --execute/);
   for (const job of template.split(/\n  (?=deploy:|rollback:)/).slice(1)) {
     assert.ok(job.indexOf('refs/tags/v*') < job.indexOf('secrets.SOPS_AGE_KEY'), 'the release-tag guard runs before the key is read');
     assert.ok(job.indexOf("process.env.GITHUB_REF_NAME!=='v'+version") < job.indexOf('secrets.SOPS_AGE_KEY'));
@@ -222,8 +224,8 @@ test('a release tag run packages each chart at the tag version and pushes it wit
 });
 
 test('stack-deploy.yml is rendered only while a Swarm environment exists; without one sync retires it', (t) => {
-  assert.equal(declaredStack({ environments: { control: { runtime: 'k3s' } } }).swarm, false);
-  assert.equal(declaredStack({ environments: { production: { runtime: 'docker-swarm' }, control: { runtime: 'k3s' } } }).swarm, true);
+  assert.equal(declaredStack({ environments: { 'prod/control': { runtime: 'k3s' } } }).swarm, false);
+  assert.equal(declaredStack({ environments: { 'prod/app': { runtime: 'docker-swarm' }, 'prod/control': { runtime: 'k3s' } } }).swarm, true);
   const root = tree(t);
   fs.mkdirSync(path.join(root, '.github/workflows'), { recursive: true });
   fs.writeFileSync(path.join(root, '.github/workflows/stack-deploy.yml'), 'name: stack deploy\n');
@@ -233,8 +235,8 @@ test('stack-deploy.yml is rendered only while a Swarm environment exists; withou
 });
 
 test('R453 reads the key roster of every declared environment, and the images of deploy blocks and images.jobs', () => {
-  const stacks = DECLARATION.replace('environments:\n', 'environments:\n  dev:\n    runtime: compose\n') + 'images_note: x\n';
-  assert.deepEqual(rosterFiles(stacks), ['.starcistacks/control/runtime/env/KEYS.md', '.starcistacks/dev/runtime/env/KEYS.md']);
+  const stacks = DECLARATION.replace('environments:\n', 'environments:\n  dev/app:\n    runtime: compose\n') + 'images_note: x\n';
+  assert.deepEqual(rosterFiles(stacks), ['.starcistacks/dev/app/runtime/env/KEYS.md', '.starcistacks/prod/control/runtime/env/KEYS.md']);
   const withJobs = DECLARATION.replace('  charts:\n', '  jobs: [migrate]\n  charts:\n');
   assert.deepEqual([...declaredImages(withJobs)].sort(), ['admin', 'admin-control', 'migrate']);
 });
@@ -266,15 +268,15 @@ test('deploy.dispatch: a k3s environment only a manual run of its listed actors 
   const stack = readDeclaredStack(tree(t, dispatched));
   assert.equal(stack.k3sCi, true, 'k3s-deploy.yml is rendered');
   const variables = stackWorkflowVariables(stack, 'nivo', [], '22');
-  assert.doesNotMatch(variables.ciDeployJobs ?? '', /deploy-control/, 'a tag push never deploys it');
+  assert.doesNotMatch(variables.ciDeployJobs ?? '', /deploy-prod-control/, 'a tag push never deploys it');
   const guard = variables.k3sDispatchGuard ?? '';
   assert.match(guard, /^ {6}- name: started by an allowed actor, on the tag it deploys/);
-  assert.match(guard, /control\) allowed=" starci183 " ;;/);
+  assert.match(guard, /prod\/control\) allowed=" starci183 " ;;/);
   assert.match(guard, /TRIGGERING_ACTOR: \$\{\{ github\.triggering_actor \}\}/);
   assert.match(guard, /\[\[ "\$EVENT" == workflow_dispatch \]\] \|\| \{ echo "::error::/);
   assert.match(guard, /"\$TAG" == "\$GITHUB_REF_NAME" && "\$GITHUB_REF" == refs\/tags\/\*/);
   const template = fs.readFileSync(new URL('../templates/app/ci-workflows/github/workflows/k3s-deploy.yml', import.meta.url), 'utf8');
   for (const job of template.split(/\n  (?=deploy:|rollback:)/).slice(1)) assert.match(job, /steps:\n\{\{k3sDispatchGuard\}\}\n/, 'the guard is the first step of every job');
   assert.match(template, /      tag:\n        description: The release tag v<version> to deploy/);
-  assert.equal(declaredStack({ environments: { control: { deploy: { kind: 'k3s', dispatch: { actors: ['starci183'] } } } } }).environments?.[0]?.actors?.[0], 'starci183');
+  assert.equal(declaredStack({ environments: { 'prod/control': { deploy: { kind: 'k3s', dispatch: { actors: ['starci183'] } } } } }).environments?.[0]?.actors?.[0], 'starci183');
 });

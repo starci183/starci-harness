@@ -6,7 +6,7 @@ import type { CiOptions, Gh, StdinSource } from '../ci/github.mjs';
 import type { ValidCiDeclaration } from '../runtime/scripts/hfs/ci-declaration.mjs';
 import { readCiDeclaration } from '../runtime/scripts/hfs/ci-declaration.mjs';
 
-const owner = { name: 'VPS_USER', scope: 'environment', environment: 'production', ownerValue: true };
+const owner = { name: 'VPS_USER', scope: 'environment', environment: 'prod/app', ownerValue: true };
 const literal = { name: 'PUBLIC_HOST', scope: 'repository', value: 'https://example.invalid' };
 const declarationOf = (...vars: unknown[]) => readCiDeclaration({ ci: { vars } });
 
@@ -26,7 +26,7 @@ test('sync skips owner values and executes the remaining public plan', () => {
   const context = harness(declarationOf(owner, literal), { execute: true });
   assert.equal(syncVariables(context), 0);
   assert.deepEqual(context.calls, [[['variable', 'set', 'PUBLIC_HOST', '--body', literal.value, '--repo', 'example/app']]]);
-  assert.match(context.output[0] as string, /^skip variable VPS_USER \(environment:production\): owner-supplied value; the owner runs starci app ci var set VPS_USER \[--env ENV\] --execute with the value on stdin\n$/);
+  assert.match(context.output[0] as string, /^skip variable VPS_USER \(environment:prod-app\): owner-supplied value; the owner runs starci app ci var set VPS_USER \[--env ENV\] --execute with the value on stdin\n$/);
   assert.equal(context.output[1], 'set variable PUBLIC_HOST (repository)\n');
 });
 
@@ -43,24 +43,24 @@ test('dry sync stays offline and owner-only execution does not look up GitHub', 
 });
 
 test('owner set reads async stdin once and passes the body without echoing it', async () => {
-  const context = harness(declarationOf(owner), { env: 'production', execute: true });
+  const context = harness(declarationOf(owner), { env: 'prod/app', execute: true });
   let reads = 0;
   const body = 'synthetic-owner-input';
   assert.equal(await setVariable({ ...context, name: owner.name, stdin: async () => { reads += 1; return `${body}\r\n`; } }), 0);
   assert.equal(reads, 1);
-  assert.deepEqual(context.calls, [[['variable', 'set', owner.name, '--body', body, '--env', 'production', '--repo', 'example/app']]]);
-  assert.equal(context.output.join(''), 'set variable VPS_USER (environment:production)\n');
+  assert.deepEqual(context.calls, [[['variable', 'set', owner.name, '--body', body, '--env', 'prod-app', '--repo', 'example/app']]]);
+  assert.equal(context.output.join(''), 'set variable VPS_USER (environment:prod-app)\n');
   assert.ok(!context.output.join('').includes(body));
 });
 
 test('owner set refuses argv and empty input before GitHub access', async () => {
-  const context = harness(declarationOf(owner), { env: 'production', value: 'synthetic-argv', execute: true });
+  const context = harness(declarationOf(owner), { env: 'prod/app', value: 'synthetic-argv', execute: true });
   let reads = 0;
   await assert.rejects(setVariable({ ...context, name: owner.name, stdin: () => { reads += 1; return 'unused'; } }), { code: 'CI_VALUE_ARGV', message: 'CI_VALUE_ARGV: an owner-supplied variable takes its value on stdin' });
   assert.equal(reads, 0);
   // reason: null is a deliberately malformed stdin source the verb must refuse as empty.
   for (const stdin of ['', '\n', '\r\n', null] as unknown as StdinSource[]) {
-    await assert.rejects(setVariable({ ...context, options: { env: 'production', execute: true }, name: owner.name, stdin }), { code: 'CI_VALUE_EMPTY' });
+    await assert.rejects(setVariable({ ...context, options: { env: 'prod/app', execute: true }, name: owner.name, stdin }), { code: 'CI_VALUE_EMPTY' });
   }
   assert.deepEqual(context.calls, []);
   assert.deepEqual(context.lookups, []);
@@ -68,7 +68,7 @@ test('owner set refuses argv and empty input before GitHub access', async () => 
 });
 
 test('owner input strips only one newline and literal vars retain argv agreement', async () => {
-  const context = harness(declarationOf(owner), { env: 'production', execute: true });
+  const context = harness(declarationOf(owner), { env: 'prod/app', execute: true });
   await setVariable({ ...context, name: owner.name, stdin: 'synthetic\n\n' });
   assert.equal((context.calls[0] as Parameters<Gh['run']>)[0][4], 'synthetic\n');
   const publicContext = harness(declarationOf(literal), { value: literal.value, execute: true });
@@ -92,11 +92,11 @@ test('declarations normalize ownerValue and refuse both or neither source', () =
 
 test('verification checks owner variable presence without comparing its body', () => {
   const context = harness(declarationOf(owner));
-  context.gh.json = (args: string[]) => args[0] === 'variable' && args.includes('production') ? [{ name: owner.name, value: 'synthetic-live-value' }] : [];
+  context.gh.json = (args: string[]) => args[0] === 'variable' && args.includes('prod-app') ? [{ name: owner.name, value: 'synthetic-live-value' }] : [];
   assert.equal(verifyCi({ ...context, sealed: [] }), 0);
   assert.equal(context.output.join(''), 'CI verification passed\n');
   context.gh.json = () => [];
   context.output.length = 0;
   assert.equal(verifyCi({ ...context, sealed: [] }), 1);
-  assert.equal(context.output.join(''), 'CI_VAR_MISSING: VPS_USER (environment:production)\n');
+  assert.equal(context.output.join(''), 'CI_VAR_MISSING: VPS_USER (environment:prod-app)\n');
 });

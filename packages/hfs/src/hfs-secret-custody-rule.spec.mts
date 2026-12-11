@@ -75,7 +75,7 @@ test('the untracked custody warning applies only to the app root, with no warnin
 });
 
 test('HFS_SECRET_CUSTODY: root env/custody entries and sealed files outside the starcistacks secret home are refused', t => {
-  const files = ['.env.example', 'secrets.env', '.secrets/ci.key', 'backup.enc', '.starcistacks/dev/secrets/app.enc'];
+  const files = ['.env.example', 'secrets.env', '.secrets/ci.key', 'backup.enc', '.starcistacks/dev/app/secrets/app.enc'];
   const root = tree(t, Object.fromEntries(files.map(file => [file, 'fixture'])));
   const findings = sealedSecretCustodyFindings({ repoRoot: root, files, repo: app() });
   assert.deepEqual(findings.map(item => item.path).sort((left, right) => left.localeCompare(right)), ['.env.example', '.secrets/ci.key', 'backup.enc', 'secrets.env']);
@@ -92,7 +92,7 @@ test('a root .env or .secrets/ file is refused once: R06 owns the path, the cust
 test('HFS_SECRET_CUSTODY: direct sealed stack members and ordinary source files pass', t => {
   const encrypted = 'ENC[AES256_GCM,data:AA==,iv:AA==,tag:AA==,type:str]';
   const contents = {
-    '.starcistacks/dev/secrets/app.enc': JSON.stringify({ data: encrypted, sops: { mac: encrypted } }),
+    '.starcistacks/dev/app/secrets/app.enc': JSON.stringify({ data: encrypted, sops: { mac: encrypted } }),
     'be/apps/api/src/main.ts': 'export const port = 3000;\n',
   };
   const root = tree(t, contents);

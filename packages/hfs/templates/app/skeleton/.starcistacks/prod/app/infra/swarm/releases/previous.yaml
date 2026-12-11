@@ -1,5 +1,5 @@
 schema: starci/release-pointer@1
-environment: production
+environment: prod/app
 status: no-previous-release
 release: null
 verification: null

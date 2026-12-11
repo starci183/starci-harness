@@ -3,6 +3,7 @@ import { allowsFile } from '../allows.mjs';
 import { locateDeclaration } from '../slots.mjs';
 import { DEFAULT_ENVIRONMENT, STACKS_DIRECTORY, STATEFUL_KINDS, namesOfService, readStack } from '../../lib/stack-services.mjs';
 import { unwrapEach } from './ast-walks.mjs';
+import { isUnitId } from '../../lib/stack-units.mjs';
 import { hasAnyFlag, nameText, sourceLocation } from '../../lib/ts-ast.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import type { StackReport, StackService } from '../../lib/stack-services.mjs';
@@ -52,7 +53,7 @@ type FakeProviders = Map<string, string>;
 
 /**
  * R47 `test-world-files` (BE_TEST_TOPOLOGY). Judgements over the test world, read through slots, the repository's own
- * stack definition (`.starcistacks/<env>`, scripts/lib/stack-services.mts) and the world's declaration
+ * stack definition (`.starcistacks/<env>/<stack>`, scripts/lib/stack-services.mts) and the world's declaration
  * (`test-world.config.ts`, read in the shape @starci/test-world defines), never through a path or a name list:
  *
  * 1. Files. `src/tests/world/` is the only test infrastructure location, and it holds only what its slot `allows`
@@ -76,8 +77,8 @@ type FakeProviders = Map<string, string>;
  *    declares it faked: `stacks: { "<stack service>": { fakedBy: "<fake>", reason: "<non-empty>" } }`. A stack service of a
  *    stateful kind (database, cache, identity, storage, mail, queue, cdc, search) or with a persistent volume is never accepted, and
  *    an entry that names a stack service or a fake (a `fakes` entry or a `fakes/` folder) that does not exist, or has no
- *    reason, is refused as stale or empty. The declaration's `stack` (`".starcistacks/<env>"`) names the stack environment the
- *    world runs (default `dev`); the machine reads the literal object of the declaration through the TypeScript AST and
+ *    reason, is refused as stale or empty. The declaration's `stack` (`".starcistacks/<env>/<stack>"`) names the unit the
+ *    world runs (default `dev`, resolved to the one stack of dev); the machine reads the literal object of the declaration through the TypeScript AST and
  *    nothing else of it.
  */
 export const TEST_WORLD_FILES_RULE_IDS = ['BE_TEST_TOPOLOGY'];
@@ -133,12 +134,17 @@ function exportsWorld(ts: TypeScriptApi, sourceFile: SourceFile): boolean {
   return exported.has('useTestWorld') && exported.has('useSandbox');
 }
 
-/** `stack` as the environment it names: the last segment of `".starcistacks/<env>"`; null when absent or not a literal. */
+/**
+ * `stack` as the unit it names: the last two segments of `".starcistacks/<env>/<stack>"` when they are a unit id, else the last segment (a bare
+ * environment, which readStack resolves to its one stack); null when absent or not a literal.
+ */
 function environmentOf(ts: TypeScriptApi, literal: ObjectLiteralExpression | null): string | null {
   const node = literal ? propertyOf(ts, literal, 'stack') : null;
   const value = node ? unwrap(ts, node) : null;
   if (!value || !ts.isStringLiteralLike(value)) return null;
-  return value.text.split(/[\\/]+/u).filter(Boolean).findLast(Boolean) ?? null;
+  const segments = value.text.split(/[\\/]+/u).filter(Boolean);
+  const unit = segments.slice(-2).join('/');
+  return isUnitId(unit) ? unit : segments.at(-1) ?? null;
 }
 
 /** The keys of the declaration's `fakes` object literal, with their positions. */

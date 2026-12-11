@@ -65,12 +65,12 @@ test('native release sends selected Sonar credentials only to its scanner and ke
   const services = {audit: {mode: 'disabled'}, sonar: {provider: 'sonarqube', mode: 'hosted', optional: false,
     host: {public: 'https://quality.example.invalid'}, auth: 'token',
     projects: [{repository: 'other-product', key: 'other:key'}, {repository: 'product', key: 'product:key'}],
-    credentials: [{id: 'analysis', project: 'product:key', key: 'SONAR_TOKEN', custody: {repository: 'product', path: '.starcistacks/dev/secrets/sonar.enc.yaml'}}],
+    credentials: [{id: 'analysis', project: 'product:key', key: 'SONAR_TOKEN', custody: {repository: 'product', path: '.starcistacks/dev/app/secrets/sonar.enc.yaml'}}],
     ci: {token: 'SONAR_APP_TOKEN', secrets: [{name: 'SONAR_APP_TOKEN', credential: 'analysis'}]}}};
   fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({name: 'product'}));
-  fs.mkdirSync(path.join(root, '.starcistacks/dev/secrets'), {recursive: true});
-  fs.writeFileSync(path.join(root, '.starcistacks/dev/secrets/sonar.enc.yaml'), 'SONAR_TOKEN: ENC[AES256_GCM,data:AA==,iv:AA==,tag:AA==,type:str]\nsops:\n  version: 3.13.2\n');
-  const declaration = {services, environments: {dev: {}}};
+  fs.mkdirSync(path.join(root, '.starcistacks/dev/app/secrets'), {recursive: true});
+  fs.writeFileSync(path.join(root, '.starcistacks/dev/app/secrets/sonar.enc.yaml'), 'SONAR_TOKEN: ENC[AES256_GCM,data:AA==,iv:AA==,tag:AA==,type:str]\nsops:\n  version: 3.13.2\n');
+  const declaration = {services, stacks: {app: {summary: 'the app'}}, environments: {'dev/app': {}}};
   const normalized = normalizeRelease({gates: [
     {name: 'build', command: ['build-probe'], env: {SONAR_TOKEN: 'attempted-reintroduction', SONAR_APP_TOKEN: 'attempted-reintroduction'}},
     {name: 'lint', command: ['lint-probe']},
@@ -205,7 +205,7 @@ test('native push dry-run isolates service and age identities from its children 
   fs.mkdirSync(path.join(root, '.starcistacks'));
   fs.writeFileSync(path.join(root, '.starcistacks/application-stacks.yaml'), JSON.stringify({ services: { sonar: {
     mode: 'hosted', provider: 'sonarqube', host: { public: 'https://quality.example.invalid' }, ci: { token: 'PROJECT_ANALYSIS_TOKEN' },
-    credentials: [{ id: 'operator-password', key: 'SONAR_PASSWORD', custody: { repository: 'product', path: '.starcistacks/dev/secrets/sonar-operator.enc.yaml' } }],
+    credentials: [{ id: 'operator-password', key: 'SONAR_PASSWORD', custody: { repository: 'product', path: '.starcistacks/dev/app/secrets/sonar-operator.enc.yaml' } }],
   } } }));
   const children: NodeJS.ProcessEnv[] = [];
   const spawn = (_command: string, args: string[], options: SpawnOptions = {}) => {

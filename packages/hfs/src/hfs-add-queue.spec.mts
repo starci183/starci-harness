@@ -58,7 +58,7 @@ test('add queue on a Redis an earlier capability declared still adds bullmq and 
   assert.equal(after.dependencies.ioredis, '5.4.1');
   assert.deepEqual(JSON.parse(read(root, 'hfs.json')).sides.be.backing, ['redis']);
   assert.equal(yamlOf(root, '.starcistacks/application-stacks.yaml').components.redis.role, 'stateful');
-  assert.match(yamlOf(root, '.starcistacks/production/infra/swarm/stack.yaml').services.redis.command.join(' '), /--appendonly yes/);
+  assert.match(yamlOf(root, '.starcistacks/prod/app/infra/swarm/stack.yaml').services.redis.command.join(' '), /--appendonly yes/);
 });
 
 test('add queue wires every service that runs the queue, a worker as well as the api', (t) => {
@@ -66,7 +66,7 @@ test('add queue wires every service that runs the queue, a worker as well as the
   const declaration = JSON.parse(read(root, 'hfs.json'));
   declaration.sides.be.apps.push({ name: 'worker', kind: 'worker' });
   fs.writeFileSync(path.join(root, 'hfs.json'), `${JSON.stringify(declaration, null, 2)}\n`);
-  const production = '.starcistacks/production/infra/swarm/stack.yaml';
+  const production = '.starcistacks/prod/app/infra/swarm/stack.yaml';
   const worker = '  worker:\n    image: "demo/worker:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"\n    networks: [app]\n';
   fs.writeFileSync(path.join(root, ...production.split('/')), read(root, production).replace(/\nnetworks:\n/, `\n${worker}networks:\n`));
 
@@ -79,24 +79,24 @@ test('add queue wires every service that runs the queue, a worker as well as the
     assert.equal(stack.services[service].environment.QUEUE_REDIS_PASSWORD_FILE, '/run/secrets/redis-password');
     assert.deepEqual(stack.services[service].secrets.at(-1), { source: 'redis-password', target: 'redis-password' });
   }
-  const grants = yamlOf(root, '.starcistacks/application-stacks.yaml').environments.production.deploy.secrets.grants;
+  const grants = yamlOf(root, '.starcistacks/application-stacks.yaml').environments['prod/app'].deploy.secrets.grants;
   assert.deepEqual(grants.find((grant: { service: string }) => grant.service === 'worker'), { service: 'worker', from: [{ member: 'redis-password' }] });
   assert.ok(grants.find((grant: { service: string }) => grant.service === 'api').from.some((entry: { member: string }) => entry.member === 'redis-password'));
-  const dev = yamlOf(root, '.starcistacks/application-stacks.yaml').environments.dev;
+  const dev = yamlOf(root, '.starcistacks/application-stacks.yaml').environments['dev/app'];
   assert.equal(dev.local.ports.redis, 56379, 'the dev environment runs the declared Redis on its own loopback port');
   assert.ok(dev.local.services.some((service: { name: string }) => service.name === 'redis'));
   assert.equal(dev.local.processes.find((run: { name: string }) => run.name === 'api').env.QUEUE_REDIS_PORT, '${port.redis}');
-  assert.equal(yamlOf(root, '.starcistacks/dev/infra/compose/compose.yaml').services.redis.ports[0], '127.0.0.1:${STACK_PORT_REDIS}:6379');
-  assert.equal(yamlOf(root, '.starcistacks/dev/infra/compose/compose.yaml').volumes['redis-data'] !== undefined, true);
+  assert.equal(yamlOf(root, '.starcistacks/dev/app/infra/compose/compose.yaml').services.redis.ports[0], '127.0.0.1:${STACK_PORT_REDIS}:6379');
+  assert.equal(yamlOf(root, '.starcistacks/dev/app/infra/compose/compose.yaml').volumes['redis-data'] !== undefined, true);
 });
 
 test('add queue refuses a stack with no service of an api or worker app before writing anything', (t) => {
   const root = liteApp(t);
-  const production = '.starcistacks/production/infra/swarm/stack.yaml';
+  const production = '.starcistacks/prod/app/infra/swarm/stack.yaml';
   fs.writeFileSync(path.join(root, ...production.split('/')), read(root, production).replace(/^ {2}api:$/m, '  backend:'));
   const hfs = read(root, 'hfs.json');
   assert.throws(() => addKind({ repoRoot: root, noun: 'queue', name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 }),
-    (error: CodedError) => error.code === 'HFS_ADD_STACK_SHAPE' && /production\/infra\/swarm\/stack\.yaml has no service of a back-end api or worker app \(api\)/.test(error.message));
+    (error: CodedError) => error.code === 'HFS_ADD_STACK_SHAPE' && /prod\/app\/infra\/swarm\/stack\.yaml has no service of a back-end api or worker app \(api\)/.test(error.message));
   assert.equal(read(root, 'hfs.json'), hfs);
 });
 

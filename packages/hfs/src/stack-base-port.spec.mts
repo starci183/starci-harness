@@ -34,7 +34,7 @@ function block(processes: Record<string, number>, { basePort, containers = { cac
     services: [{ name: 'db', wait: 'healthy' }],
     processes: Object.keys(processes).map((name) => ({ name, argv: ['node', `${name}.js`], port: name })),
   };
-  return normalizeLocal(raw, { project: 'demo', env: 'dev' });
+  return normalizeLocal(raw, { project: 'demo', env: 'dev/app' });
 }
 const problems = (processes: Record<string, number>, basePort: number): string[] => {
   const { config, problems: parse } = block(processes, { basePort });
@@ -47,7 +47,7 @@ test('the base port parses: absent is null, a whole port with room for base+99 i
   assert.equal(block({ web: 3000 }, { basePort: 3000 }).config?.basePort, 3000);
   assert.equal(block({ web: 65436 }, { basePort: 65436 }).config?.basePort, 65436);
   for (const bad of [3000.5, '3000', 80, 1023, 65437, 70000, -1, null]) {
-    const parsed = normalizeLocal({ basePort: bad, ports: { db: 54322 }, services: [{ name: 'db', wait: 'healthy' }] }, { project: 'demo', env: 'dev' });
+    const parsed = normalizeLocal({ basePort: bad, ports: { db: 54322 }, services: [{ name: 'db', wait: 'healthy' }] }, { project: 'demo', env: 'dev/app' });
     assert.match(parsed.problems.map((item) => `${item.at}: ${item.message}`).join('|'), /basePort: must be a whole port from 1024 to 65436/u, String(bad));
   }
 });
@@ -112,10 +112,10 @@ test('compose ports with a role sit on their slot: db base+90, mail base+91, mai
 });
 
 test('the database role is the port local.database names, whatever its name; a port a native process holds plays no compose role', () => {
-  const named = normalizeLocal({ basePort: 3100, ports: { pg: 54332, web: 3100 }, services: [{ name: 'db', wait: 'healthy' }], database: { service: 'db', port: 'pg', urlEnv: 'CORE_DB_URL', password: { member: 'db', key: 'OWNER' }, adminPassword: { member: 'db', key: 'ADMIN' } }, processes: [{ name: 'web', argv: ['node', 'w.js'], port: 'web' }] }, { project: 'demo', env: 'dev' });
+  const named = normalizeLocal({ basePort: 3100, ports: { pg: 54332, web: 3100 }, services: [{ name: 'db', wait: 'healthy' }], database: { service: 'db', port: 'pg', urlEnv: 'CORE_DB_URL', password: { member: 'db', key: 'OWNER' }, adminPassword: { member: 'db', key: 'ADMIN' } }, processes: [{ name: 'web', argv: ['node', 'w.js'], port: 'web' }] }, { project: 'demo', env: 'dev/app' });
   assert.deepEqual(named.problems, []);
   assert.deepEqual(basePortProblems(named.config!).map((problem) => problem.at), ['ports.pg']);
-  const native = normalizeLocal({ basePort: 3100, ports: { storage: 3110 }, services: [{ name: 'db', wait: 'healthy' }], processes: [{ name: 'storage', argv: ['node', 's.js'], port: 'storage' }] }, { project: 'demo', env: 'dev' });
+  const native = normalizeLocal({ basePort: 3100, ports: { storage: 3110 }, services: [{ name: 'db', wait: 'healthy' }], processes: [{ name: 'storage', argv: ['node', 's.js'], port: 'storage' }] }, { project: 'demo', env: 'dev/app' });
   assert.deepEqual(basePortProblems(native.config!), [], 'a native process named storage is a further native process');
 });
 
@@ -138,7 +138,7 @@ test('other compose ports and processes without a port are exempt, and an app wi
   assert.deepEqual(basePortProblems(withContainers.config!), []);
   assert.deepEqual(basePortProblems(block({ web: 3100 }, { containers: { db: 54322, mail: 1025 } }).config!), []);
   assert.deepEqual(basePortProblems(block({ web: 9999 }).config!), []);
-  const portless = normalizeLocal({ basePort: 3100, ports: { web: 3100 }, services: [{ name: 'db', wait: 'started' }], processes: [{ name: 'web', argv: ['node', 'w.js'] }, { name: 'worker', argv: ['node', 'x.js'] }] }, { project: 'demo', env: 'dev' });
+  const portless = normalizeLocal({ basePort: 3100, ports: { web: 3100 }, services: [{ name: 'db', wait: 'started' }], processes: [{ name: 'web', argv: ['node', 'w.js'] }, { name: 'worker', argv: ['node', 'x.js'] }] }, { project: 'demo', env: 'dev/app' });
   assert.deepEqual(basePortProblems(portless.config!), []);
 });
 
@@ -149,17 +149,17 @@ test('the role of a process is its name', () => {
   assert.equal(rangesOverlap(3100, 3000), false);
 });
 
-const COMPOSE_ENV = (local: string): string => `  dev:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:\n${local}`;
+const COMPOSE_ENV = (local: string): string => `  dev/app:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:\n${local}`;
 
 function app(t: { after: (fn: () => void) => void }, local: string, project = 'demo'): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-base-port-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project }));
-  const dev = path.join(root, '.starcistacks', 'dev');
+  const dev = path.join(root, '.starcistacks', 'dev', 'app');
   fs.mkdirSync(path.join(dev, 'infra', 'compose'), { recursive: true });
   fs.writeFileSync(path.join(dev, 'infra', 'compose', 'compose.yaml'), 'services:\n  db:\n    image: postgres\n');
   fs.writeFileSync(path.join(dev, 'README.md'), '# dev\n\nRun `starci app stack up --env dev --execute`.\n');
-  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nenvironments:\n${COMPOSE_ENV(local)}`);
+  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n${COMPOSE_ENV(local)}`);
   return root;
 }
 const findings = (root: string) => stacksLocalFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true });
@@ -169,11 +169,11 @@ test('R389 a layout that follows the role table raises nothing; one off it is ST
   assert.deepEqual(findings(app(t, processesBlock('web: 3100, api: 3101, gateway: 3102, mcp: 3103, landing: 3104', ['web', 'api', 'gateway', 'mcp', 'landing'], '      basePort: 3100\n'))), []);
   const off = findings(app(t, processesBlock('web: 3100, api: 3102', ['web', 'api'], '      basePort: 3100\n')));
   assert.deepEqual(off.map((finding) => [finding.code, finding.level]), [['STACKS_LOCAL_CONFIG_INVALID', 'error']]);
-  assert.match(off[0]?.message ?? '', /environments\.dev\.local\.processes\.api: is the api: basePort \+ 1 = 3101, not 3102 \(basePort 3100/u);
+  assert.match(off[0]?.message ?? '', /environments\.dev\/app\.local\.processes\.api: is the api: basePort \+ 1 = 3101, not 3102 \(basePort 3100/u);
 });
 
 test('R389 pass and fail fixtures of the compose ports: on their slots and published from local.ports raises nothing; off a slot, or a literal publish, is STACKS_LOCAL_CONFIG_INVALID', (t) => {
-  const compose = (root: string, text: string): void => fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'infra', 'compose', 'compose.yaml'), text);
+  const compose = (root: string, text: string): void => fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'app', 'infra', 'compose', 'compose.yaml'), text);
   const lawful = app(t, '      basePort: 3100\n      ports: {web: 3100, mail: 3191, mailui: 3192, storage: 3193, storage-console: 3194}\n      services: [{name: db, wait: healthy}]\n      processes:\n        - {name: web, argv: [node, web.js], port: web}\n');
   compose(lawful, 'services:\n  db:\n    image: postgres\n  storage:\n    image: minio\n    ports:\n      - "127.0.0.1:${STACK_PORT_STORAGE}:9000"\n');
   assert.deepEqual(findings(lawful), []);
@@ -181,9 +181,9 @@ test('R389 pass and fail fixtures of the compose ports: on their slots and publi
   compose(fixed, 'services:\n  db:\n    image: postgres\n  edge:\n    image: caddy\n    ports:\n      - "127.0.0.1:3080:3080"\n');
   const found = findings(fixed);
   assert.deepEqual(found.map((finding) => [finding.code, finding.level]), [['STACKS_LOCAL_CONFIG_INVALID', 'error'], ['STACKS_LOCAL_CONFIG_INVALID', 'error'], ['STACKS_LOCAL_CONFIG_INVALID', 'error']]);
-  assert.match(found[0]?.message ?? '', /environments\.dev\.local\.ports\.mail: is the mail compose port: basePort \+ 91 = 3191, not 1025 \(basePort 3100/u);
+  assert.match(found[0]?.message ?? '', /environments\.dev\/app\.local\.ports\.mail: is the mail compose port: basePort \+ 91 = 3191, not 1025 \(basePort 3100/u);
   assert.match(found[2]?.message ?? '', /services\.edge\.ports publishes "127\.0\.0\.1:3080:3080", a literal host port the base port cannot move/u);
-  assert.equal(found[2]?.path, '.starcistacks/dev/infra/compose/compose.yaml');
+  assert.equal(found[2]?.path, '.starcistacks/dev/app/infra/compose/compose.yaml');
   const unbased = app(t, '      ports: {mail: 1025}\n      services: [{name: db, wait: healthy}]\n');
   compose(unbased, 'services:\n  db:\n    image: postgres\n    ports:\n      - "127.0.0.1:5432:5432"\n');
   assert.deepEqual(findings(unbased), [], 'no base declared: nothing to derive from');
@@ -192,7 +192,7 @@ test('R389 pass and fail fixtures of the compose ports: on their slots and publi
 test('R389 an app with native processes on ports and no basePort gets STACKS_BASE_PORT_UNDECLARED as a warning, never an error', (t) => {
   const missing = findings(app(t, processesBlock('web: 3000, api: 3001', ['web', 'api'])));
   assert.deepEqual(missing.map((finding) => [finding.code, finding.level]), [['STACKS_BASE_PORT_UNDECLARED', 'warning']]);
-  assert.match(missing[0]?.message ?? '', /environments\.dev\.local\.basePort is not declared/u);
+  assert.match(missing[0]?.message ?? '', /environments\.dev\/app\.local\.basePort is not declared/u);
   const containersOnly = findings(app(t, '      ports: {db: 54322}\n      services: [{name: db, wait: healthy}]\n'));
   assert.deepEqual(containersOnly, [], 'nothing native to place: nothing to ask for');
 });
@@ -205,7 +205,7 @@ test('R389 a malformed basePort is the local-block finding STACKS_LOCAL_CONFIG_I
 const BASE_APP = (base: number | null): string => `${base === null ? '' : `      basePort: ${base}\n`}      ports: {cache: 56379, web: ${base ?? 3000}}\n      services: [{name: db, wait: healthy}]\n      processes:\n        - {name: web, argv: [node, web.js], port: web}\n`;
 
 function localOf(root: string, basePort: number | null, ports: Record<string, number> = { web: basePort ?? 3000 }): LocalConfig {
-  const { config } = normalizeLocal({ ...(basePort === null ? {} : { basePort }), ports: { cache: 56379, ...ports }, services: [{ name: 'db', wait: 'healthy' }], processes: Object.keys(ports).map((name) => ({ name, argv: ['node', 'x.js'], port: name })) }, { project: 'demo', env: 'dev' });
+  const { config } = normalizeLocal({ ...(basePort === null ? {} : { basePort }), ports: { cache: 56379, ...ports }, services: [{ name: 'db', wait: 'healthy' }], processes: Object.keys(ports).map((name) => ({ name, argv: ['node', 'x.js'], port: name })) }, { project: 'demo', env: 'dev/app' });
   return { ...config!, env: 'dev', appProject: 'demo', repoRoot: root, envDir: root, composeFiles: [], secretsDir: root };
 }
 
@@ -259,7 +259,7 @@ test('machinePeers reads every registered project from the fake machine store, w
   const neighbourLane = `${neighbour}-lane`;
   t.after(() => fs.rmSync(neighbourLane, { recursive: true, force: true }));
   git(neighbour, 'worktree', 'add', '-q', '-b', 'lane', neighbourLane);
-  fs.writeFileSync(path.join(neighbourLane, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nenvironments:\n${COMPOSE_ENV(BASE_APP(3100))}`);
+  fs.writeFileSync(path.join(neighbourLane, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n${COMPOSE_ENV(BASE_APP(3100))}`);
   const legacy = app(t, BASE_APP(null), 'legacy');
   const retired = app(t, BASE_APP(3500), 'gone');
   const missing = path.join(registry, 'no-such-checkout');
@@ -269,13 +269,13 @@ test('machinePeers reads every registered project from the fake machine store, w
     m.setLedgerState('ledger-4', 'retired', { reason: 'spec' });
   }, { file, env });
   assert.deepEqual(machineRegistries(env, own), [path.resolve(file)], 'STARCI_LOCAL_ROOT pins one store: the harness home is not read');
-  const result = machinePeers({ env }, { repoRoot: own, appProject: 'demo', env: 'dev' });
+  const result = machinePeers({ env }, { repoRoot: own, appProject: 'demo', env: 'dev/app' });
   assert.deepEqual(Object.fromEntries(result.peers.map((peer) => [peer.project, [peer.basePort, peer.ports]])), { neighbour: [3100, []], legacy: [null, [56379, 3000]] });
   assert.deepEqual(result.unread.map((entry) => [entry.repoRoot, entry.why]), [[path.resolve(missing), 'the checkout no longer exists']]);
   assert.deepEqual(result.registries, [path.resolve(file)]);
   const staging = machinePeers({ env }, { repoRoot: own, appProject: 'demo', env: 'staging' });
   assert.deepEqual(staging.peers.map((peer) => [peer.basePort, peer.ports]), [[null, []], [null, []]], 'another environment name declares neither base nor ports');
-  assert.deepEqual(machinePeers({ env: { STARCI_LOCAL_ROOT: path.join(registry, 'empty') } as NodeJS.ProcessEnv }, { repoRoot: own, appProject: 'demo', env: 'dev' }), { peers: [], unread: [], registries: [] }, 'no registry: no peers, no failure');
+  assert.deepEqual(machinePeers({ env: { STARCI_LOCAL_ROOT: path.join(registry, 'empty') } as NodeJS.ProcessEnv }, { repoRoot: own, appProject: 'demo', env: 'dev/app' }), { peers: [], unread: [], registries: [] }, 'no registry: no peers, no failure');
 });
 
 test('the harness home of an app is the nearest ancestor that is a harness checkout or holds one as .claude', (t) => {
@@ -350,12 +350,12 @@ test('app check --env local reports an overlap with another registered project a
   const ctx = stackContext({ cwd: clashing, env });
   const judged = await liveStateFindings({ ctx, repoRoot: clashing });
   assert.deepEqual(judged.findings.map((finding) => [finding.code, finding.level, finding.path]), [['STACK_BASE_PORT_OVERLAP', 'warning', '.starcistacks/application-stacks.yaml']]);
-  assert.match(judged.findings[0]?.message ?? '', /^environments\.dev\.local\.basePort: 3000\.\.3099 overlaps neighbour 3000\.\.3099 \(.+\); compared neighbour .*each project owns its own hundred: change local\.basePort to 3100, the next free base, .*starci app stack up --env dev refuses to start on it \(STACK_LOCAL_BASE_PORT_TAKEN\)$/u);
-  assert.match(judged.lines.join('\n'), /^ {2}machine dev: base-port-overlap 1 project\(s\) \(3000\.\.3099 overlaps neighbour/mu);
+  assert.match(judged.findings[0]?.message ?? '', /^environments\.dev\/app\.local\.basePort: 3000\.\.3099 overlaps neighbour 3000\.\.3099 \(.+\); compared neighbour .*each project owns its own hundred: change local\.basePort to 3100, the next free base, .*starci app stack up --env dev\/app refuses to start on it \(STACK_LOCAL_BASE_PORT_TAKEN\)$/u);
+  assert.match(judged.lines.join('\n'), /^ {2}machine dev\/app: base-port-overlap 1 project\(s\) \(3000\.\.3099 overlaps neighbour/mu);
   const apart = app(t, BASE_APP(3100));
   const clear = await liveStateFindings({ ctx: stackContext({ cwd: apart, env: registryOf(t, [other, apart]) }), repoRoot: apart });
   assert.deepEqual(clear.findings, []);
-  assert.match(clear.lines.join('\n'), /machine dev: base-port-overlap none \(3100\.\.3199 overlaps no other project; compared neighbour 3000\.\.3099/u);
+  assert.match(clear.lines.join('\n'), /machine dev\/app: base-port-overlap none \(3100\.\.3199 overlaps no other project; compared neighbour 3000\.\.3099/u);
   const unbased = app(t, BASE_APP(null));
   assert.deepEqual(await liveStateFindings({ ctx: stackContext({ cwd: unbased, env: registryOf(t, [other, unbased]) }), repoRoot: unbased }), { findings: [], lines: [] }, 'no base declared: R389 asks for one, nothing to compare');
   assert.equal(failureCatalog().STACK_BASE_PORT_OVERLAP?.kind, 'check-finding');
@@ -365,13 +365,13 @@ test('stack up refuses STACK_LOCAL_BASE_PORT_TAKEN before anything starts, dry r
   const other = app(t, BASE_APP(3000), 'neighbour');
   const clashing = app(t, BASE_APP(3000));
   const env = registryOf(t, [other, clashing]);
-  const local = { ...loadLocalConfig({ repoRoot: clashing, env: 'dev' }) };
+  const local = { ...loadLocalConfig({ repoRoot: clashing, env: 'dev/app' }) };
   const started: string[] = [];
   const ctx = stackContext({ cwd: clashing, env, spawn: ((command: string) => { started.push(command); return { status: 0, stdout: '', stderr: '' }; }) as unknown as StackIo['spawn'] });
   for (const execute of [false, true]) {
     await assert.rejects(upLocal(ctx, local, { execute }), (error: { code?: string; message?: string }) => {
       assert.equal(error.code, 'STACK_LOCAL_BASE_PORT_TAKEN');
-      assert.match(error.message ?? '', /^STACK_LOCAL_BASE_PORT_TAKEN: dev: 3000\.\.3099 overlaps neighbour 3000\.\.3099 \(.+\); compared neighbour .*; nothing was started: each project owns its own hundred: change local\.basePort to 3100, the next free base, and the ports that derive from it/u);
+      assert.match(error.message ?? '', /^STACK_LOCAL_BASE_PORT_TAKEN: dev\/app: 3000\.\.3099 overlaps neighbour 3000\.\.3099 \(.+\); compared neighbour .*; nothing was started: each project owns its own hundred: change local\.basePort to 3100, the next free base, and the ports that derive from it/u);
       return true;
     });
   }

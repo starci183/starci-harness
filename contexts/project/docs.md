@@ -81,7 +81,7 @@ MDX component, a Docusaurus broken link) is found by the site's own `npm run bui
 A page states what the code does now, read from the sources it documents: the packages' code and READMEs, each command line's README
 and `--help`, the `starci explain` of a verb, and the repository's `.starciwork/concepts` for its terms and rules; never from memory
 or from another product's documentation. A change to a documented package, command or concept changes its page, in both locales, in
-the same commit. A page names a secret by its key or its custody (`.starcistacks/<env>/secrets/<slug>.enc`), never by its value; the
+the same commit. A page names a secret by its key or its custody (`.starcistacks/<env>/<stack>/secrets/<slug>.enc`), never by its value; the
 plaintext-secret rule (R06) and the push scan read every tracked file of a site as they read the rest of the tree. Site pages are
 documentation to R270: a path, an npm script, a `starci` verb or a rule id a page cites exists (`HFS_DOC_PATH_MISSING`,
 `HFS_DOC_COMMAND_UNKNOWN`, `HFS_DOC_RULE_UNKNOWN`), so a page links another page by its site route (`/en/...`, a leading slash) or, in

@@ -77,7 +77,7 @@ const run = async (argv: ReadonlyArray<string>, status: StackStatus, cwd?: strin
 
 describe("parseArguments", () => {
     test("parses options and defaults", () => {
-        assert.deepEqual(parseArguments(["up"]), { command: "up", stack: ".starcistacks/dev", services: undefined, k3d: false, force: false, json: false, cwd: undefined })
+        assert.deepEqual(parseArguments(["up"]), { command: "up", stack: ".starcistacks/dev/app", services: undefined, k3d: false, force: false, json: false, cwd: undefined })
         assert.deepEqual(parseArguments(["up", "--stack", "s/x", "--services", "redis,postgresql", "--k3d", "--cwd=/r"]), {
             command: "up",
             stack: "s/x",

@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
+import { unitOrUndefined } from "../../shared/stack-units.js"
 import type { DevSyncSettings } from "../../harness/local-settings.js"
 
 /**
- * The native processes a dev environment of an app declares (`environments.<env>.local.processes` of its .starcistacks/application-stacks.yaml), with
+ * The native processes a dev environment of an app declares (`environments.<env>/<stack>.local.processes` of its .starcistacks/application-stacks.yaml), with
  * the side each runs (its `cwd` under be/ or fe/) and the port it listens on (a name of `local.ports`, or a number). A sync restarts the processes the
  * app declares, never names the harness assumed: one app's are `api` and `web`, another's `core`, `app`, `landing`.
  */
@@ -16,7 +17,7 @@ export interface DeclaredProcess {
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value)
 
-/** The processes the checkout's `env` declares, or undefined when the declaration cannot be read or declares none. */
+/** The processes the checkout's `env` (a unit id, or a bare environment holding one stack) declares, or undefined when the declaration cannot be read or declares none. */
 export const declaredProcesses = (root: string, env: string): DeclaredProcess[] | undefined => {
     let doc: unknown
     try {
@@ -30,7 +31,8 @@ export const declaredProcesses = (root: string, env: string): DeclaredProcess[] 
 /** `declaredProcesses` over a parsed declaration. Pure. */
 export const declaredOf = (doc: unknown, env: string): DeclaredProcess[] | undefined => {
     const environments = isRecord(doc) ? doc.environments : undefined
-    const local = isRecord(environments) && isRecord(environments[env]) ? environments[env].local : undefined
+    const unit = unitOrUndefined(doc, env)
+    const local = isRecord(environments) && unit !== undefined && isRecord(environments[unit]) ? environments[unit].local : undefined
     if (!isRecord(local) || !Array.isArray(local.processes)) return undefined
     const ports = isRecord(local.ports) ? local.ports : {}
     const found: DeclaredProcess[] = []
@@ -88,7 +90,7 @@ export const admittedPaths = (ignore: string): string[] | undefined => {
 }
 
 /**
- * The paths each image the `env` compose builds is made from (`environments.<env>.composeFiles` of the declaration, each under `.starcistacks/<env>/`):
+ * The paths each image the `env` compose builds is made from (`environments.<env>/<stack>.composeFiles` of the declaration, each under `.starcistacks/<env>/<stack>/`):
  * for every service with a `build`, its Dockerfile (relative to its context), the `<Dockerfile>.dockerignore` beside it or the context's `.dockerignore`,
  * and the context narrowed by an allowlist ignore file, else the whole context. `read` gives a file of the app by its relative path (undefined when
  * absent). Empty when the declaration or a compose file cannot be read. A change to one of these paths reaches the running stack only through `app stack
@@ -102,11 +104,12 @@ export const declaredImageInputs = (read: (path: string) => string | undefined, 
         return []
     }
     const environments = isRecord(doc) ? doc.environments : undefined
-    const environment = isRecord(environments) ? environments[env] : undefined
+    const unit = unitOrUndefined(doc, env)
+    const environment = isRecord(environments) && unit !== undefined ? environments[unit] : undefined
     const composeFiles = isRecord(environment) && Array.isArray(environment.composeFiles) ? environment.composeFiles.filter((one): one is string => typeof one === "string") : []
     const found: ImageInput[] = []
     for (const composeFile of composeFiles) {
-        const file = normalized(".starcistacks", env, composeFile)
+        const file = normalized(".starcistacks", unit ?? env, composeFile)
         if (file === undefined) continue
         let compose: unknown
         try {

@@ -3,6 +3,7 @@ import type { Dirent } from 'node:fs';
 import { isSealedName, memberOfName } from '../lib/sealed-member.mjs';
 import { list } from '../lib/list.mjs';
 import { parseYaml } from '../../engine/yaml.mjs';
+import { ENVIRONMENT_LEVELS, isUnitId, STACK_NAME, UNIT_SOURCE } from '../lib/stack-units.mjs';
 
 // reason: a parsed YAML declaration document; its shape is validated field by field below.
 type ParsedDoc = any;
@@ -65,10 +66,12 @@ export function runtimeGranted(doc: ParsedDoc, environment: string, member: stri
     && list<ParsedDoc>(grant.from).some((source) => source?.member === member && (source.keys === undefined || list(source.keys).includes(key))));
 }
 
-/** Read an actual member path, without guessing a plaintext twin. */
+const MEMBER_PATH = new RegExp(String.raw`^\.starcistacks/(${UNIT_SOURCE})/secrets/([a-z][a-z0-9-]*)\.enc(?:\.yaml)?$`, 'u');
+
+/** Read an actual member path (`.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml`; `environment` is the unit id), without guessing a plaintext twin. */
 export function serviceMemberPath(value: unknown): { environment: string; member: string; path: string } | null {
   if (typeof value !== 'string') return null;
-  const match = /^\.starcistacks\/([a-z][a-z0-9-]*)\/secrets\/([a-z][a-z0-9-]*)\.enc(?:\.yaml)?$/u.exec(value);
+  const match = MEMBER_PATH.exec(value);
   return match ? { environment: match[1] as string, member: match[2] as string, path: value } : null;
 }
 
@@ -158,7 +161,7 @@ export function readCiDeclaration(doc: ParsedDoc): CiDeclaration {
     if (typeof name !== 'string' || !/^[A-Z][A-Z0-9_]*$/.test(name) || name.startsWith('GITHUB_')) invalid(`${where}.name`, 'use an uppercase CI name outside the reserved GITHUB_ namespace');
     const scope: unknown = dependabot ? 'repository' : item?.scope;
     if (!['repository', 'environment'].includes(scope as string)) invalid(`${where}.scope`, 'scope must be repository or environment');
-    if (scope === 'environment' && (typeof item?.environment !== 'string' || !/^[a-z][a-z0-9-]*$/.test(item.environment))) invalid(`${where}.environment`, 'environment scope requires an environment name');
+    if (scope === 'environment' && (typeof item?.environment !== 'string' || !isUnitId(item.environment))) invalid(`${where}.environment`, 'environment scope requires a unit <env>/<stack> (its GitHub Environment is <env>-<stack>)');
     if ((dependabot || scope !== 'environment') && item && Object.hasOwn(item, 'environment')) invalid(`${where}.environment`, 'only environment scope may name an environment');
     if (variable) variableProblems(item, where, invalid);
     return { name, scope, environment: item?.environment ?? null, purpose: item?.purpose ?? null,
@@ -208,7 +211,9 @@ function entries(dir: string, fs: CiFsSeam): Dirent[] {
 /** Read only encrypted envelope key names, never decrypting or returning any sealed value. */
 export function sealedKeyNames(root: string, { fs }: { fs: CiFsSeam }): Array<{ env: string; member: string; key: string; file: string }> {
   const out: Array<{ env: string; member: string; key: string; file: string }> = [], base = path.join(root, '.starcistacks');
-  for (const env of entries(base, fs).filter((entry) => entry.isDirectory())) {
+  // A unit folder is `.starcistacks/<env>/<stack>/` (scripts/lib/stack-units.mts); `env` below is its unit id.
+  const units = ENVIRONMENT_LEVELS.flatMap((level) => entries(path.join(base, level), fs).filter((entry) => entry.isDirectory() && STACK_NAME.test(entry.name)).map((entry) => `${level}/${entry.name}`));
+  for (const env of units.map((name) => ({ name }))) {
     for (const member of entries(path.join(base, env.name, 'secrets'), fs).filter((entry) => entry.isFile() && isSealedName(entry.name))) {
       const file = `.starcistacks/${env.name}/secrets/${member.name}`;
       const source = fs.readFileSync(path.join(root, file), 'utf8');

@@ -15,9 +15,11 @@ import { CUTOVER_EXPIRED, CUTOVER_DECLARATION_INVALID, cutoverDeclarationFinding
 
 const TODAY = '2026-11-20';
 const pending = (until: string, extra = ''): string => `schema: starci/application-stacks@1
+stacks:
+  app: {summary: the app}
 environments:
-  dev: {status: supported, runtime: docker-compose}
-  production:
+  dev/app: {status: supported, runtime: docker-compose}
+  prod/app:
     status: supported
     runtime: docker-swarm
     cutover:
@@ -43,11 +45,11 @@ async function stack(cwd: string, argv: string[]) {
 
 const SHA = 'a'.repeat(40);
 const DEPLOYS: string[][] = [
-  ['deploy', '--env', 'production', '--image', 'api=ghcr.io/o/api@sha256:00', '--sha', SHA],
-  ['deploy', '--env', 'production', '--image', 'api=ghcr.io/o/api@sha256:00', '--sha', SHA, '--ci-run', '123', '--execute'],
-  ['deploy', '--env', 'production', '--urgent', '--reason', 'hotfix', '--execute'],
-  ['deploy', '--env', 'production', '--adopt', '--image', 'api=ghcr.io/o/api@sha256:00', '--sha', SHA, '--execute'],
-  ['prepare', '--env', 'production', '--execute'],
+  ['deploy', '--env', 'prod/app', '--image', 'api=ghcr.io/o/api@sha256:00', '--sha', SHA],
+  ['deploy', '--env', 'prod/app', '--image', 'api=ghcr.io/o/api@sha256:00', '--sha', SHA, '--ci-run', '123', '--execute'],
+  ['deploy', '--env', 'prod/app', '--urgent', '--reason', 'hotfix', '--execute'],
+  ['deploy', '--env', 'prod/app', '--adopt', '--image', 'api=ghcr.io/o/api@sha256:00', '--sha', SHA, '--execute'],
+  ['prepare', '--env', 'prod/app', '--execute'],
 ];
 
 test('every deploy form and an executed prepare refuse an environment pending its cutover, before anything loads', async (t) => {
@@ -56,25 +58,25 @@ test('every deploy form and an executed prepare refuse an environment pending it
     for (const argv of DEPLOYS) {
       const run = await stack(cwd, argv);
       assert.equal(run.code, 2, argv.join(' '));
-      assert.match(run.err, /^starci app stack: STACK_CUTOVER_PENDING: stack (deploy|prepare) --env production: /u, argv.join(' '));
-      assert.match(run.err, /removes environments\.production\.cutover/u);
+      assert.match(run.err, /^starci app stack: STACK_CUTOVER_PENDING: stack (deploy|prepare) --env prod\/app: /u, argv.join(' '));
+      assert.match(run.err, /removes environments\.prod\/app\.cutover/u);
     }
   }
 });
 
 test('a dry-run prepare, the read-only verbs and another environment are not refused by the cutover', async (t) => {
   const cwd = app(t, pending('2099-12-31'));
-  for (const argv of [['prepare', '--env', 'production'], ['render', '--env', 'production'], ['deploy', '--env', 'staging', '--image', 'api=ghcr.io/o/api@sha256:00', '--sha', SHA]]) {
+  for (const argv of [['prepare', '--env', 'prod/app'], ['render', '--env', 'prod/app'], ['deploy', '--env', 'staging/app', '--image', 'api=ghcr.io/o/api@sha256:00', '--sha', SHA]]) {
     assert.doesNotMatch((await stack(cwd, argv)).err, /STACK_CUTOVER_PENDING/u, argv.join(' '));
   }
 });
 
 test('a past until is HFS_CUTOVER_EXPIRED and tolerates nothing; a sound pending declaration tolerates its own environment only', () => {
-  const unread = { code: 'ENV_SEALED_UNREAD', level: 'error', path: '.starcistacks/production/secrets/identity-provider.enc.yaml', key: 'OLD_SECRET', message: 'unread' };
-  const missing = { code: 'STACKS_SEALED_MEMBER_MISSING', level: 'error', path: '.starcistacks/application-stacks.yaml', message: '.starcistacks/application-stacks.yaml: environments.production.secrets[0].keys: the member at secrets/auth holds no AUTH_KEY' };
-  const other = { code: 'HFS_FORMAT', level: 'error', path: '.starcistacks/production/README.md', message: 'not formatted' };
-  const devMissing = { ...missing, message: missing.message.replace('production', 'dev') };
-  const unkept = { ...unread, path: '.starcistacks/production/secrets/db.enc.yaml', key: 'NEW_UNREAD' };
+  const unread = { code: 'ENV_SEALED_UNREAD', level: 'error', path: '.starcistacks/prod/app/secrets/identity-provider.enc.yaml', key: 'OLD_SECRET', message: 'unread' };
+  const missing = { code: 'STACKS_SEALED_MEMBER_MISSING', level: 'error', path: '.starcistacks/application-stacks.yaml', message: '.starcistacks/application-stacks.yaml: environments.prod/app.secrets[0].keys: the member at secrets/auth holds no AUTH_KEY' };
+  const other = { code: 'HFS_FORMAT', level: 'error', path: '.starcistacks/prod/app/README.md', message: 'not formatted' };
+  const devMissing = { ...missing, message: missing.message.replace('prod/app', 'dev/app') };
+  const unkept = { ...unread, path: '.starcistacks/prod/app/secrets/db.enc.yaml', key: 'NEW_UNREAD' };
   const keptKey = { ...unkept, key: 'OLD_DB_PASSWORD' };
 
   const expired = readCutoverDeclarations(parse(pending('2026-11-19')), TODAY);
@@ -84,13 +86,13 @@ test('a past until is HFS_CUTOVER_EXPIRED and tolerates nothing; a sound pending
   const today = readCutoverDeclarations(parse(pending(TODAY)), TODAY);
   assert.deepEqual(cutoverDeclarationFindings(today, TODAY), [], 'the declaration holds through its until day');
   const judged = judgedForCutover<CutoverFinding>([unread, missing, other, devMissing, unkept, keptKey], today);
-  assert.deepEqual(judged.map((finding) => finding.cutover ?? null), ['production', 'production', null, null, null, 'production']);
+  assert.deepEqual(judged.map((finding) => finding.cutover ?? null), ['prod/app', 'prod/app', null, null, null, 'prod/app']);
 
   for (const broken of [pending('2026-13-01'), pending('2099-12-31').replace('state: pending', 'state: done'), pending('2099-12-31', '\n      extra: 1')]) {
     const read = readCutoverDeclarations(parse(broken), TODAY);
     assert.deepEqual([...new Set(cutoverDeclarationFindings(read, TODAY).map((finding) => finding.code))], [CUTOVER_DECLARATION_INVALID]);
     assert.ok(judgedForCutover<CutoverFinding>([missing], read).every((finding) => finding.report === undefined), 'an unsound declaration tolerates nothing');
-    assert.deepEqual(read.present, ['production'], 'an unsound declaration still refuses the deploy');
+    assert.deepEqual(read.present, ['prod/app'], 'an unsound declaration still refuses the deploy');
   }
 });
 

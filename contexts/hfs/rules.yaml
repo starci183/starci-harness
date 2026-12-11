@@ -98,7 +98,7 @@ rules:
     covers: repo/hfs-managed-file-drift
   - id: R06
     code: HFS_PLAINTEXT_SECRET
-    law: Secrets exist only as sealed `.starcistacks/<env>/secrets/<slug>.enc` members, and the committed check cache holds codes, paths, positions and digests, never a message that could carry one.
+    law: Secrets exist only as sealed `.starcistacks/<env>/<stack>/secrets/<slug>.enc` members, and the committed check cache holds codes, paths, positions and digests, never a message that could carry one.
     failureCodes:
       - HFS_PLAINTEXT_SECRET
     enforcers:
@@ -107,7 +107,7 @@ rules:
     covers: repo/hfs-plaintext-secret
   - id: R10
     code: HFS_STACKS_SHAPE
-    law: "`.starcistacks` has the standard shape: dependencies run in Docker in development and the app runs on hardened Swarm stacks in production, with recurring work app-owned."
+    law: "`.starcistacks` has the standard shape (`.starcistacks/<env>/<stack>/` with `<env>` one of dev, staging, prod and `<stack>` what runs, declared as `stacks:` and `environments.<env>/<stack>`; the one-level layout is refused, STACKS_LEGACY_LAYOUT, `starci app stacks migrate`): dependencies run in Docker in development and the app runs on hardened Swarm stacks in production, with recurring work app-owned."
     failureCodes:
       - HFS_STACKS_SHAPE
     enforcers:
@@ -1611,7 +1611,7 @@ rules:
     covers: repo/db-definer-safe
   - id: R220
     code: HFS_SECRET_CUSTODY
-    law: An app holds no secret material in the tree outside the sealed `.starcistacks/<env>/secrets/<slug>.enc` members.
+    law: An app holds no secret material in the tree outside the sealed `.starcistacks/<env>/<stack>/secrets/<slug>.enc` members.
     failureCodes:
       - HFS_SECRET_CUSTODY
     enforcers:
@@ -1968,7 +1968,7 @@ rules:
     covers: repo/stacks-backing-undeclared-store
   - id: R277
     code: HFS_SECRET_PLAINTEXT_FILE
-    law: A tracked secret exists only as a sops envelope under `.starcistacks/<env>/secrets/`; a business package may also commit `packages/<pkg>/secrets/<name>.sops.yaml`, only as a valid sops document (every leaf `ENC[...]`, a `sops` block with age recipients) sealed to the recipients of its own `packages/<pkg>/.sops.yaml`.
+    law: A tracked secret exists only as a sops envelope under `.starcistacks/<env>/<stack>/secrets/`; a business package may also commit `packages/<pkg>/secrets/<name>.sops.yaml`, only as a valid sops document (every leaf `ENC[...]`, a `sops` block with age recipients) sealed to the recipients of its own `packages/<pkg>/.sops.yaml`.
     failureCodes:
       - HFS_SECRET_PLAINTEXT_FILE
       - HFS_PACKAGE_SECRET_NOT_SEALED
@@ -2682,7 +2682,7 @@ rules:
     covers: repo/stacks-code-bind-mount
   - id: R375
     code: HFS_SEEDS_SHAPE
-    law: Seed data lives only in the seed levels of `.starcistacks/`, where `seeds/` is applied in every environment first and `<env>/seeds/` in the one environment the stack declaration names `<env>`; each level is a `seeds.yaml` manifest (schema starci/seeds@1) whose entries list every file of its `sql/`, `data/` and `files/` folders; a seed is never a migration (no statement that creates, alters, drops, truncates, grants, revokes or comments on an object), never custody, a data document validates against the schema its entry names, a level a production environment applies holds no test data but the one test account an environment declares (a test-account entry with its reason), and a document names a secret only as a reference to a sealed seeds-<name> member of its environment.
+    law: Seed data lives only in the seed levels of `.starcistacks/`, where `seeds/` is applied in every environment first and `<env>/<stack>/seeds/` in the one unit `<env>/<stack>` the stack declaration names; each level is a `seeds.yaml` manifest (schema starci/seeds@1) whose entries list every file of its `sql/`, `data/` and `files/` folders; a seed is never a migration (no statement that creates, alters, drops, truncates, grants, revokes or comments on an object), never custody, a data document validates against the schema its entry names, a level a prod unit applies holds no test data but the one test account an environment declares (a test-account entry with its reason), and a document names a secret only as a reference to a sealed seeds-<name> member of its environment.
     failureCodes:
       - HFS_SEEDS_SHAPE
     enforcers:
@@ -2936,7 +2936,7 @@ rules:
     covers: repo/hfs-side-undeclared
   - id: R400
     code: HFS_DATA_IN_CODE
-    law: "Data lives in git only in a seed copy repository, `<name>-seed-standard` (plain, pinned by commit, read once by the bring-up) or `<name>-seed-backup-<env>` (one environment, always sealed, read only by an explicit sync): a copy repository has no hfs.json and a root manifest.json of schema `starci/data-manifest@1` whose purpose agrees with its format name; a code project tracks no copy document (a data manifest, the data/ blobs/ index/ tree next to one, a sops binary-mode envelope: HFS_DATA_IN_CODE) and never depends on a copy repository (package dependency, workspace, submodule, tsconfig path); the commit hook refuses in a copy repository an unsealed backup file, a sealed file in a standard, a manifest that disagrees with the tracked data files or its format name, a data file over 4 MiB and a snapshot over 500 MiB, which needs the s3 driver."
+    law: "Data lives in git only in a seed copy repository, `<name>-seed-standard` (plain, pinned by commit, read once by the bring-up) or `<name>-seed-backup-<label>` (one unit, always sealed, read only by an explicit sync): a copy repository has no hfs.json and a root manifest.json of schema `starci/data-manifest@1` whose purpose agrees with its format name; a code project tracks no copy document (a data manifest, the data/ blobs/ index/ tree next to one, a sops binary-mode envelope: HFS_DATA_IN_CODE) and never depends on a copy repository (package dependency, workspace, submodule, tsconfig path); the commit hook refuses in a copy repository an unsealed backup file, a sealed file in a standard, a manifest that disagrees with the tracked data files or its format name, a data file over 4 MiB and a snapshot over 500 MiB, which needs the s3 driver."
     failureCodes:
       - HFS_DATA_IN_CODE
       - HFS_DATA_COPY_INVALID
@@ -2985,7 +2985,7 @@ rules:
     covers: repo/data-store-invalid
   - id: R427
     code: DATA_SET_INVALID
-    law: "Every `data.sets[]` entry of the stack declaration has a purpose seed-standard or seed-backup, declared stores and declared environments, a destination whose driver is git or s3, a git repository named `<name>-seed-standard` for a standard and, with `{env}`, `<name>-seed-backup-<env>` for a backup, where `<env>` is the environment's declared `short` name (lowercase kebab, at most 12 characters, unique across the environments), else its name (DATA_COPY_NAME); a standard is pinned by a 40-hex `commit`, `force` and `commit` belong to a standard and `everyMinutes` and `maxAgeMinutes` to a backup; `completeness` is `ext:<id>` of a check of ext/manifest.json; no seeds.yaml entry of any level, nor document it names, mentions a -seed-backup repository."
+    law: "Every `data.sets[]` entry of the stack declaration has a purpose seed-standard or seed-backup, declared stores and declared environments, a destination whose driver is git or s3, a git repository named `<name>-seed-standard` for a standard and, with `{env}`, `<name>-seed-backup-<label>` for a backup, where `<label>` is the unit's declared `short` name (lowercase kebab, at most 12 characters, unique across the units), else its slug `<env>-<stack>` (DATA_COPY_NAME); a standard is pinned by a 40-hex `commit`, `force` and `commit` belong to a standard and `everyMinutes` and `maxAgeMinutes` to a backup; `completeness` is `ext:<id>` of a check of ext/manifest.json; no seeds.yaml entry of any level, nor document it names, mentions a -seed-backup repository."
     failureCodes:
       - DATA_SET_INVALID
       - DATA_COPY_NAME

@@ -11,7 +11,7 @@ const DEFAULTS = { be: ["api"], fe: ["web"] }
 
 const NEXT = {
     environments: {
-        dev: {
+        "dev/next": {
             local: {
                 ports: { core: 3201, app: 3200, landing: 3202 },
                 processes: [
@@ -39,6 +39,8 @@ void test("an app that declares core, app, landing and gallery restarts those, b
     assert.deepEqual(processesOfApp({ be: ["core"], fe: ["app"] }, declared), { be: ["core"], fe: ["app"] }, "a deliberate choice of declared names is kept")
     assert.deepEqual(processesOfApp(DEFAULTS, undefined), DEFAULTS, "no declaration: the settings")
     assert.equal(declaredOf(NEXT, "prod"), undefined)
+    assert.deepEqual(declaredOf(NEXT, "dev/next"), declared, "the unit id names it as the bare dev does")
+    assert.equal(declaredOf({ environments: { "dev/next": NEXT.environments["dev/next"], "dev/self-hosted": {} } }, "dev"), undefined, "a bare dev holding two stacks names none: the verb that resolves it refuses")
 })
 
 void test("a stray is a dev server or a declared port's listener of the checkout that is neither recorded, a recorded process's child, nor an edge", () => {

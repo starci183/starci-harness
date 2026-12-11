@@ -358,7 +358,7 @@ const stacks = (environments: Record<string, unknown>): string => JSON.stringify
 void test("an app's hostServices are judged by config.yaml: served by an ordered list, refused HOST_SERVICE_MISSING when none hosts it", (t) => {
     const dir = withState(t)
     const empty: MachinesRead = readMachines()
-    const needs = readHostNeeds(stacks({ production: { hostServices: { needs: { embed: ["local", "sv-a"] } }, deploy: { remote: { serverRecipient: "age1dypvrqkgumsr0e37d5ejenzs6gnczfqwwtegusat35t5sy7ne57sfn3kd8" } } }, dev: {} }), "f")
+    const needs = readHostNeeds(stacks({ "prod/app": { hostServices: { needs: { embed: ["local", "sv-a"] } }, deploy: { remote: { serverRecipient: "age1dypvrqkgumsr0e37d5ejenzs6gnczfqwwtegusat35t5sy7ne57sfn3kd8" } } }, "dev/app": {} }), "f")
     assert.equal(needs.length, 1)
     const production = needs[0]
     if (production === undefined) throw new Error("no production")
@@ -378,14 +378,14 @@ void test("an app's hostServices are judged by config.yaml: served by an ordered
     assert.equal(judgeNeeds(catalog, readMachines(), production, "sv-z").code, "HOST_MACHINE_UNKNOWN")
     registerMachine({ name: "sv-c", host: "203.0.113.9", user: "u", roles: "starci" }, opsDir)
     assert.equal(judgeNeeds(catalog, readMachines(), production, "sv-c").code, "HOST_ROLE_MISSING")
-    assert.throws(() => readHostNeeds(stacks({ production: { hostServices: { need: {} } } }), "f"), { code: "HOST_NEEDS_INVALID" })
+    assert.throws(() => readHostNeeds(stacks({ "prod/app": { hostServices: { need: {} } } }), "f"), { code: "HOST_NEEDS_INVALID" })
     const app = join(dir, "app")
     mkdirSync(join(app, ".starcistacks"), { recursive: true })
-    writeFileSync(join(app, ".starcistacks", "application-stacks.yaml"), stacks({ production: { hostServices: { machine: "sv-a", needs: { "starci.embed": [] } } } }))
-    assert.throws(() => requireHostServices(app, "production", readMachines(), opsDir), { code: "HOST_SERVICE_MISSING" })
-    assert.deepEqual(requireHostServices(app, "staging", readMachines(), opsDir), [], "an environment that declares nothing judges nothing")
+    writeFileSync(join(app, ".starcistacks", "application-stacks.yaml"), stacks({ "prod/app": { hostServices: { machine: "sv-a", needs: { "starci.embed": [] } } } }))
+    assert.throws(() => requireHostServices(app, "prod/app", readMachines(), opsDir), { code: "HOST_SERVICE_MISSING" })
+    assert.deepEqual(requireHostServices(app, "staging/app", readMachines(), opsDir), [], "an environment that declares nothing judges nothing")
     // A host with no config.yaml (a CI runner) judges nothing and refuses nothing.
-    assert.deepEqual(requireHostServices(app, "production", { file: "none", exists: false, doc: { schema: "starci/machines@1", machines: {} } }, opsDir).map((verdict) => verdict.state), ["unjudged"])
+    assert.deepEqual(requireHostServices(app, "prod/app", { file: "none", exists: false, doc: { schema: "starci/machines@1", machines: {} } }, opsDir).map((verdict) => verdict.state), ["unjudged"])
 })
 
 void test("requireHostServices reads no host state for an app that declares no hostServices: a CI runner without a harness home deploys (HOST_STATE_NOT_FOUND)", (t) => {
@@ -394,7 +394,7 @@ void test("requireHostServices reads no host state for an app that declares no h
         rmSync(dir, { recursive: true, force: true })
     })
     mkdirSync(join(dir, ".starcistacks"), { recursive: true })
-    writeFileSync(join(dir, ".starcistacks", "application-stacks.yaml"), stacks({ production: { deploy: {} } }))
+    writeFileSync(join(dir, ".starcistacks", "application-stacks.yaml"), stacks({ "prod/app": { deploy: {} } }))
     const saved = { local: process.env.STARCI_LOCAL_ROOT, ops: process.env.STARCI_OPS_DIR }
     // Inside node_modules is never a harness home, so machinesBase refuses HOST_STATE_NOT_FOUND here, as on a runner.
     process.env.STARCI_LOCAL_ROOT = join(dir, "node_modules", "state")
@@ -405,9 +405,9 @@ void test("requireHostServices reads no host state for an app that declares no h
         else process.env.STARCI_OPS_DIR = saved.ops
     })
     assert.throws(() => readMachines(), { code: "HOST_STATE_NOT_FOUND" }, "the runner's state")
-    assert.deepEqual(requireHostServices(dir, "production"), [], "nothing declared, nothing read")
-    writeFileSync(join(dir, ".starcistacks", "application-stacks.yaml"), stacks({ production: { hostServices: { machine: "sv-a", needs: { "starci.embed": [] } } } }))
-    assert.deepEqual(requireHostServices(dir, "production").map((verdict) => verdict.state), ["unjudged"], "declared, yet unjudgeable on a host with no harness home")
+    assert.deepEqual(requireHostServices(dir, "prod/app"), [], "nothing declared, nothing read")
+    writeFileSync(join(dir, ".starcistacks", "application-stacks.yaml"), stacks({ "prod/app": { hostServices: { machine: "sv-a", needs: { "starci.embed": [] } } } }))
+    assert.deepEqual(requireHostServices(dir, "prod/app").map((verdict) => verdict.state), ["unjudged"], "declared, yet unjudgeable on a host with no harness home")
 })
 
 void test("the remote catalog of monitor services covers the default monitoring components exactly once, and no optional one", () => {

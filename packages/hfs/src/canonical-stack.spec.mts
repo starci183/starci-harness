@@ -18,8 +18,8 @@ function app(t: TestContext) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const write = (name: string, value: string) => { const file = path.join(root, name); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, value); };
   write('hfs.json', JSON.stringify({ kind: 'app', project: 'fixture' }));
-  write('.starcistacks/staging/stack.yml', 'services: {}\n');
-  write('.starcistacks/application-stacks.yaml', JSON.stringify({ environments: { staging: { runtime: 'docker-swarm', composeFiles: ['stack.yml'], deploy: { stack: 'fixture' } } } }));
+  write('.starcistacks/staging/app/stack.yml', 'services: {}\n');
+  write('.starcistacks/application-stacks.yaml', JSON.stringify({ stacks: { app: { summary: 'the app' } }, environments: { 'staging/app': { runtime: 'docker-swarm', composeFiles: ['stack.yml'], deploy: { stack: 'fixture' } } } }));
   return root;
 }
 
@@ -37,17 +37,17 @@ async function stack(t: TestContext, argv: string[]) {
 
 test('--sha is the commit flag of stack render and deploy', async (t) => {
   assert.deepEqual(ACTIONS.filter((action) => FLAGS[action].includes('--sha')), ['render', 'deploy']);
-  const answer = await stack(t, ['render', '--env', 'staging', '--sha', 'abcdef1']);
+  const answer = await stack(t, ['render', '--env', 'staging/app', '--sha', 'abcdef1']);
   assert.equal(answer.code, 0, answer.err);
   assert.equal(answer.seen[0]!.options.sourceSha, 'abcdef1');
 });
 
 test('--source-sha is an unknown flag, and --reason/--remote still refuse beside --sha', async (t) => {
   for (const action of ACTIONS) assert.ok(!FLAGS[action].includes('--source-sha'), action);
-  const old = await stack(t, ['render', '--env', 'staging', '--source-sha', 'abcdef1']);
+  const old = await stack(t, ['render', '--env', 'staging/app', '--source-sha', 'abcdef1']);
   assert.equal(old.code, 2);
   assert.match(old.err, /STACK_USAGE: unknown flag --source-sha/);
-  const beside = await stack(t, ['deploy', '--env', 'staging', '--urgent', '--reason', 'hotfix', '--sha', 'abcdef1']);
+  const beside = await stack(t, ['deploy', '--env', 'staging/app', '--urgent', '--reason', 'hotfix', '--sha', 'abcdef1']);
   assert.equal(beside.code, 2);
   assert.match(beside.err, /STACK_USAGE: --reason and --remote belong to the one-command urgent deploy without --image and --sha/);
 });
@@ -58,19 +58,19 @@ test('every stack effect names its environment; prepare is one, doctor is a dev 
   assert.equal(bare.code, 2);
   assert.match(bare.err, /STACK_USAGE: stack prepare has an effect: name its environment with --env <env>/);
   assert.ok(!(ACTIONS as readonly string[]).includes('doctor')); // widened: 'doctor' is a dev action (stack/local-cli.mts), not a swarm Action
-  const gone = await stack(t, ['doctor', '--env', 'staging']);
+  const gone = await stack(t, ['doctor', '--env', 'staging/app']);
   assert.equal(gone.code, 2);
-  assert.match(gone.err, /STACK_LOCAL_NOT_DEV: environment staging runs docker-swarm/);
+  assert.match(gone.err, /STACK_LOCAL_NOT_DEV: environment staging\/app runs docker-swarm/);
   assert.deepEqual(gone.seen, []);
   const noEnv = await stack(t, ['up']);
   assert.match(noEnv.err, /STACK_USAGE: stack up names its environment with --env <env>/);
 });
 
 test('prepare without --execute reaches the action as a dry run', async (t) => {
-  const dry = await stack(t, ['prepare', '--env', 'staging']);
+  const dry = await stack(t, ['prepare', '--env', 'staging/app']);
   assert.equal(dry.code, 0, dry.err);
   assert.equal(dry.seen[0]!.options.execute, false);
-  const real = await stack(t, ['prepare', '--env', 'staging', '--execute']);
+  const real = await stack(t, ['prepare', '--env', 'staging/app', '--execute']);
   assert.equal(real.seen[0]!.options.execute, true);
 });
 

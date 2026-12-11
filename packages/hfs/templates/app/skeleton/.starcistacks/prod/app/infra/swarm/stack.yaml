@@ -26,7 +26,7 @@ services:
       MAIL_FROM_NAME: {{project}}
       STORAGE_ENDPOINT: https://storage.{{project}}.example.invalid
       STORAGE_REGION: us-east-1
-      STORAGE_BUCKET: {{project}}-production
+      STORAGE_BUCKET: {{project}}-prod-app
       STORAGE_ACCESS_KEY_ID_FILE: /run/secrets/storage-access-key-id
       STORAGE_SECRET_ACCESS_KEY_FILE: /run/secrets/storage-secret-access-key
     secrets:
@@ -50,7 +50,7 @@ services:
     deploy:
       replicas: 1
       placement:
-        constraints: ["node.labels.{{project}} == production"]
+        constraints: ["node.labels.{{project}} == prod-app"]
       update_config:
         parallelism: 1
         order: start-first
@@ -80,7 +80,7 @@ services:
     deploy:
       replicas: 1
       placement:
-        constraints: ["node.labels.{{project}} == production"]
+        constraints: ["node.labels.{{project}} == prod-app"]
       update_config:
         parallelism: 1
         order: start-first
@@ -113,7 +113,7 @@ services:
     deploy:
       replicas: 1
       placement:
-        constraints: ["node.labels.{{project}} == production"]
+        constraints: ["node.labels.{{project}} == prod-app"]
       update_config:
         parallelism: 1
         order: stop-first
@@ -131,7 +131,7 @@ services:
     environment:
       MINIO_ROOT_USER_FILE: /run/secrets/storage-access-key-id
       MINIO_ROOT_PASSWORD_FILE: /run/secrets/storage-secret-access-key
-      STATICS_BUCKET: {{project}}-production
+      STATICS_BUCKET: {{project}}-prod-app
       STATICS_PREFIX: statics
       STATICS_PUBLIC: download
     secrets:
@@ -151,7 +151,7 @@ services:
     deploy:
       replicas: 1
       placement:
-        constraints: ["node.labels.{{project}} == production"]
+        constraints: ["node.labels.{{project}} == prod-app"]
       update_config:
         parallelism: 1
         order: stop-first
@@ -184,7 +184,7 @@ services:
     deploy:
       replicas: 1
       placement:
-        constraints: ["node.labels.{{project}} == production"]
+        constraints: ["node.labels.{{project}} == prod-app"]
       update_config:
         parallelism: 1
         order: stop-first
@@ -203,35 +203,35 @@ networks:
 secrets:
   core-db-url:
     external: true
-    name: "{{project}}-production-core-db-url-v1"
+    name: "{{project}}-prod-app-core-db-url-v1"
   db-password:
     external: true
-    name: "{{project}}-production-db-password-v1"
+    name: "{{project}}-prod-app-db-password-v1"
   google-client-secret:
     external: true
-    name: "{{project}}-production-google-client-secret-v1"
+    name: "{{project}}-prod-app-google-client-secret-v1"
   auth-jwt-private-key:
     external: true
-    name: "{{project}}-production-auth-jwt-private-key-v1"
+    name: "{{project}}-prod-app-auth-jwt-private-key-v1"
   storage-access-key-id:
     external: true
-    name: "{{project}}-production-storage-access-key-id-v1"
+    name: "{{project}}-prod-app-storage-access-key-id-v1"
   storage-secret-access-key:
     external: true
-    name: "{{project}}-production-storage-secret-access-key-v1"
+    name: "{{project}}-prod-app-storage-secret-access-key-v1"
 configs:
   ingress-config:
     file: ./Caddyfile
 volumes:
   db-data:
     external: true
-    name: "{{project}}-production-db-data"
+    name: "{{project}}-prod-app-db-data"
   storage-data:
     external: true
-    name: "{{project}}-production-storage-data"
+    name: "{{project}}-prod-app-storage-data"
   ingress-data:
     external: true
-    name: "{{project}}-production-ingress-data"
+    name: "{{project}}-prod-app-ingress-data"
   ingress-config-data:
     external: true
-    name: "{{project}}-production-ingress-config-data"
+    name: "{{project}}-prod-app-ingress-config-data"

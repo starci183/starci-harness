@@ -1,7 +1,7 @@
 # Environment key roster (dev)
 
-Names only. Dev values are generated once by the owner-armed `starci app secret init --env dev --execute`, sealed in
-`.starcistacks/dev/secrets/<member>.enc.yaml` and opened by `starci app stack up --env dev --execute` into private files outside the repository
+Names only. Dev values are generated once by the owner-armed `starci app secret init --env dev/app --execute`, sealed in
+`.starcistacks/dev/app/secrets/<member>.enc.yaml` and opened by `starci app stack up --env dev/app --execute` into private files outside the repository
 (`<KEY>_FILE`, which the back end reads first). The public front-end configuration is supplied by the manifest's `local.processes` environment.
 
 | Key | Consumer |

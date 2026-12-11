@@ -13,6 +13,7 @@ import { PROJECT_SIDES, sideDeclared, type ProjectSide } from '../project-sides.
 import { imageJobsBlock, normalizeImageJobs } from '../stack-images-registry.mjs';
 import { found } from './read.mjs';
 import type { Finding, Parsed, Repo } from './rule-types.mjs';
+import { isUnitId } from '../../lib/stack-units.mjs';
 
 const STACK_FILE = '.starcistacks/application-stacks.yaml';
 /** The image an app builds from .starcistacks/images/db, not from a side. */
@@ -49,7 +50,7 @@ export function stackSideFindings(repo: Repo, doc: Parsed): Finding[] {
   const apps = declaredApps(repo);
   // A job-only stack image (`images.jobs`) is built from .starcistacks/images/<name>, not from a side, like db and storage.
   const jobs = new Set(normalizeImageJobs(imageJobsBlock(doc)).jobs);
-  for (const [environment, spec] of Object.entries(mapping(doc.environments))) {
+  for (const [environment, spec] of Object.entries(mapping(doc.environments)).filter(([name]) => isUnitId(name))) {
     const images = mapping(mapping(mapping(spec).deploy).images);
     for (const [component, image] of Object.entries(images)) {
       const app = mapping(image).app === undefined ? component : String(mapping(image).app);

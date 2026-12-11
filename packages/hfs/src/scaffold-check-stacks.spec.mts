@@ -35,7 +35,7 @@ function starterFindings(t: TestContext): { root: string; codes: string[] } {
 test(`a fresh starter raises no stack or image finding of its own check`, (t) => {
   const { root, codes } = starterFindings(t);
   assert.deepEqual(codes, []);
-  assert.match(fs.readFileSync(path.join(root, '.starcistacks', 'dev', 'README.md'), 'utf8'), /starci app stack up --env dev --execute/u);
+  assert.match(fs.readFileSync(path.join(root, '.starcistacks', 'dev', 'app', 'README.md'), 'utf8'), /starci app stack up --env dev\/app --execute/u);
 });
 
 test("the starter's Next images copy no be/contracts while its back end emits no contract", (t) => {

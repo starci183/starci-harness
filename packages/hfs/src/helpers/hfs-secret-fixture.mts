@@ -14,7 +14,7 @@ type SecretRunOptions = Omit<SecretMainPorts, "stdout" | "stderr">;
 
 const machineRootRestorations = new WeakSet<object>();
 
-export function app(t: Pick<TestContext, "after">, files: Record<string, string> = {}, environment = "dev") {
+export function app(t: Pick<TestContext, "after">, files: Record<string, string> = {}, environment = "dev/app") {
   const machine = mkdtemp(t, "hfs-secret-");
   const root = path.join(machine, "app");
   fs.mkdirSync(root);

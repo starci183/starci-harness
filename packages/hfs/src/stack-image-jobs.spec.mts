@@ -10,7 +10,7 @@ import { imageApps } from '../sync/index.mjs';
 import { loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 
 const MIGRATE = '.starcistacks/images/migrate/Dockerfile';
-const DECLARATION = { images: { jobs: ['migrate'] }, environments: { production: { deploy: { images: { api: { app: 'api' } } } } } };
+const DECLARATION = { images: { jobs: ['migrate'] }, stacks: { app: { summary: 'the app' } }, environments: { 'prod/app': { deploy: { images: { api: { app: 'api' } } } } } };
 const manifest = loadSlotManifest();
 // reason: hfs.json declarations are JSON trees the assertions build and judge.
 type Json = any;
@@ -54,7 +54,7 @@ test('an app that declares no job image renders the workflow it always did', () 
 });
 
 test('R399: a job image named by a deploy block is a stack image, not a component of a missing side', () => {
-  const doc = { sides: { be: true, fe: false, packages: false }, images: { jobs: ['migrate'] }, environments: { production: { deploy: { images: { migrate: { app: 'migrate' } } } } } };
+  const doc = { sides: { be: true, fe: false, packages: false }, images: { jobs: ['migrate'] }, stacks: { app: { summary: 'the app' } }, environments: { 'prod/app': { deploy: { images: { migrate: { app: 'migrate' } } } } } };
   assert.deepEqual(stackSideFindings(app, doc).map((finding) => finding.code), []);
   const undeclared = { ...doc, images: {} };
   assert.deepEqual(stackSideFindings(app, undeclared).map((finding) => finding.code), ['STACKS_COMPONENT_SIDE']);

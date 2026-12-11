@@ -1,4 +1,4 @@
-// stack-deploy-config.mts - the ONE reader of `environments.<env>.deploy` in .starcistacks/application-stacks.yaml (R294).
+// stack-deploy-config.mts - the ONE reader of `environments.<env>/<stack>.deploy` in .starcistacks/application-stacks.yaml (R294).
 // `starci app stack ...` (packages/hfs/stack) normalises the block through it and `starci app check` (rules/stacks-deploy.mts)
 // judges the same block through it, so the verbs and the rule can never disagree. Pure given the block and a probe of the app tree.
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
@@ -6,11 +6,12 @@ import { closedFields, collector, patternField, treeFile, type Collector, type S
 import { list } from '../lib/list.mjs';
 import { normalizeIngress, type IngressConfig } from './stack-ingress-config.mjs';
 import { DEFAULT_REGISTRY_HOST, type ImagesRegistry, type PullSecret, type PushSecret } from './stack-images-registry.mjs';
+import { isUnitId } from '../lib/stack-units.mjs';
 
 // reason: a parsed YAML block; closedFields checks its key set and every value is validated field by field.
 type Block = any;
 
-/** What the caller knows of the app tree: file presence below .starcistacks/<env>/, the stack's services and the sealed members. */
+/** What the caller knows of the app tree: file presence below .starcistacks/<env>/<stack>/, the stack's services and the sealed members. */
 export interface DeployProbe extends TreeProbe { services?: Set<string>; members?: Set<string>; /** Does a path below the repository root exist (the chart of a k3s environment); absent means unknown, not checked. */ repoExists?: (relative: string) => boolean }
 
 /** The sealed SSH roles of `deploy.remote.sealed`: the member that holds each. */
@@ -60,7 +61,7 @@ export interface DbUpgrade { volumes: Record<string, string> }
 export interface K3sSecret { name: string; member: string; keys: string[] }
 /**
  * `deploy.k3s` (contexts/project/edition.md "Deploy targets"): where and how a k3s environment is installed. `chart` is a path from the repository root, `values` the value files
- * below `.starcistacks/<env>/infra/k3s/`; the verbs run `helm upgrade --install --atomic` of `release` in `namespace` on the server named by `remote`.
+ * below `.starcistacks/<env>/<stack>/infra/k3s/`; the verbs run `helm upgrade --install --atomic` of `release` in `namespace` on the server named by `remote`.
  */
 export interface K3sConfig {
   namespace: string; release: string; chart: string; values: string[]; timeoutSeconds: number; kubeconfig: string; sudo: boolean; secrets: K3sSecret[];
@@ -294,7 +295,7 @@ export function runtimePublicArgs(entry: ImageArgsSource): ImageBuildArgs {
 function memberRef(c: Collector, at: string, member: unknown, members: Set<string>): void {
   if (!nameField(c, at, member)) return;
   // A member the declaration names but the environment has not sealed yet is a finding of its own, so a pending cutover (PROJECT-STACKS-20) can report it.
-  if (members.size > 0 && !members.has(member as string)) c.problem(at, `sealed member ${member} has no .starcistacks/<env>/secrets/${member}.enc`, SEALED_MEMBER_MISSING);
+  if (members.size > 0 && !members.has(member as string)) c.problem(at, `sealed member ${member} has no .starcistacks/<env>/<stack>/secrets/${member}.enc`, SEALED_MEMBER_MISSING);
 }
 
 function images(c: Collector, block: Block, services: Set<string>, members: Set<string>): Record<string, ImageEntry> {
@@ -611,7 +612,7 @@ const CHART_PATH = /^[A-Za-z0-9._][A-Za-z0-9._/-]*$/u;
 const KUBECONFIG_PATH = /^\/[A-Za-z0-9._/-]+$/u;
 const DEFAULT_KUBECONFIG = '/etc/rancher/k3s/k3s.yaml';
 const DEFAULT_K3S_TIMEOUT_SECONDS = 600;
-/** The tree a k3s environment keeps its value files in, below .starcistacks/<env>/. */
+/** The tree a k3s environment keeps its value files in, below .starcistacks/<env>/<stack>/. */
 export const K3S_TREE = 'infra/k3s/';
 
 function k3sSecrets(c: Collector, block: Block, members: Set<string>): K3sSecret[] {
@@ -700,9 +701,9 @@ function k3sDeploy(c: Collector, block: Block, probe: DeployProbe, members: Set<
 
 /**
  * Validates and normalises one `deploy` block.
- *   probe.exists(rel)  does a file exist below .starcistacks/<env>/ ?
+ *   probe.exists(rel)  does a file exist below .starcistacks/<env>/<stack>/ ?
  *   probe.services     the service names of the committed stack source (empty set = unknown, service references are not checked)
- *   probe.members      the sealed member slugs of .starcistacks/<env>/secrets (empty set = unknown)
+ *   probe.members      the sealed member slugs of .starcistacks/<env>/<stack>/secrets (empty set = unknown)
  * Returns { config, problems } ; config is null when a problem was found.
  */
 export function normalizeDeploy(block: Block, { project, probe, imagesRegistry = null }: { project: string; probe: DeployProbe; imagesRegistry?: ImagesRegistry | null }): DeployResult {
@@ -751,13 +752,14 @@ export function normalizeDeploy(block: Block, { project, probe, imagesRegistry =
 }
 
 /**
- * The component-to-app ties a stack declaration states: every `environments.<env>.deploy.images.<service>` entry with a string
+ * The component-to-app ties a stack declaration states: every `environments.<env>/<stack>.deploy.images.<service>` entry with a string
  * `app`, as `[{ environment, service, app }]`. Read without validating the rest of the block (R294 judges that), so a defect
  * elsewhere in a deploy block never hides the tie R165 reads.
  */
 export function deployImageApps(doc: Block): DeployImageTie[] {
   const ties: DeployImageTie[] = [];
   for (const [environment, spec] of Object.entries(plain(doc?.environments) ? doc.environments : {}) as Array<[string, Block]>) {
+    if (!isUnitId(environment)) continue; // the one-level layout, refused by the shape rule
     const block = plain(spec) && plain(spec.deploy) && plain(spec.deploy.images) ? spec.deploy.images : {};
     for (const [service, entry] of Object.entries(block) as Array<[string, Block]>) if (plain(entry) && typeof entry.app === 'string') ties.push({ environment, service, app: entry.app });
   }

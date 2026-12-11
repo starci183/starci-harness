@@ -1,5 +1,5 @@
 // stack-cutover.mts - the one reader of an environment's `cutover` declaration (.starcistacks/application-stacks.yaml
-// `environments.<env>.cutover`, contexts/project/stacks.md PROJECT-STACKS-20). An app that lands the code of its next shape before an
+// `environments.<env>/<stack>.cutover`, contexts/project/stacks.md PROJECT-STACKS-20). An app that lands the code of its next shape before an
 // environment is cut over declares that environment `cutover: {state: pending, reason, until, keep?}`: `starci app check` then reports, for
 // that environment alone, the findings the not-yet-cut-over state causes (the codes the failure-code catalog marks `cutoverTolerant`), and
 // every deploying verb refuses the environment (STACK_CUTOVER_PENDING) until the cutover runbook removes the declaration. This file imports
@@ -8,6 +8,7 @@ import path from 'node:path';
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
 import { DECLARATION, readDeclaration, STACK_ROOT, text, type ProfileProblem } from './stack-declaration.mjs';
 import { isFile } from './fs-kind.mjs';
+import { isUnitId } from './stack-units.mjs';
 
 /** The states a cutover declaration may name: only `pending` (a cut-over environment carries no declaration). */
 export const CUTOVER_STATES = Object.freeze(['pending'] as const);
@@ -70,7 +71,8 @@ export function readCutoverDeclarations(doc: unknown, today: string = todayOf())
   if (!plain(environments)) return result;
   const problem = (at: string, message: string): void => { result.problems.push({ at, message }); };
   for (const [env, spec] of Object.entries(environments)) {
-    if (!plain(spec) || !Object.hasOwn(spec, 'cutover')) continue;
+    // A key that is no unit id is the one-level layout, refused by the shape rule; it declares no cutover here.
+    if (!isUnitId(env) || !plain(spec) || !Object.hasOwn(spec, 'cutover')) continue;
     result.present.push(env);
     const one = readOne(env, spec['cutover'], today, problem);
     if (one !== null) result.declared[env] = one;

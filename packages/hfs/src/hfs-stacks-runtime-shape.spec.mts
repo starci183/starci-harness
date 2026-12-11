@@ -23,7 +23,7 @@ test(`${code}: accepts pinned Swarm runtime through the app and stack gates`, t 
   const fixture = swarmFixture(t);
   assert.deepEqual(stacksRuntimeFindings(runtimeInput(fixture)), []);
   assert.deepEqual(applicationStackFindings(fixture.root), []);
-  assert.deepEqual(checkApplicationStacks({ repoRoot: fixture.root, environment: 'production',
+  assert.deepEqual(checkApplicationStacks({ repoRoot: fixture.root, environment: 'prod/app',
     deploymentModelFile: fixture.modelFile, repo: {} }).errors.filter(item => item.code === code), []);
   assert.deepEqual(trackedStacksGateFindings(runtimeContext(fixture)).filter(item => item.code === code), []);
   assert.deepEqual(checkStarciStacks(fixture.root).findings.filter(item => item.code === code), []);
@@ -35,7 +35,7 @@ test(`${code}: rejects an unpinned Swarm image through the app and stack gates`,
   fixture.write();
   assert.ok(stacksRuntimeFindings(runtimeInput(fixture)).some(item => item.code === code));
   assert.ok(applicationStackFindings(fixture.root).some(item => item.code === code));
-  assert.ok(checkApplicationStacks({ repoRoot: fixture.root, environment: 'production',
+  assert.ok(checkApplicationStacks({ repoRoot: fixture.root, environment: 'prod/app',
     deploymentModelFile: fixture.modelFile, repo: {} }).errors.some(item => item.code === code));
   assert.ok(trackedStacksGateFindings(runtimeContext(fixture)).some(item => item.code === code));
   assert.ok(checkStarciStacks(fixture.root).findings.some(item => item.code === code));
@@ -48,26 +48,26 @@ function developmentFixture(t: TestContext, runtime: string) {
   const image = `registry.example.org/dependency@sha256:${'c'.repeat(64)}`;
   fixture.manifest.components.dependency = { role: 'stateful', image };
   fixture.model.services.dependency = swarmService(image);
-  const spec = structuredClone(fixture.manifest.environments.production);
+  const spec = structuredClone(fixture.manifest.environments['prod/app']);
   spec.runtime = runtime;
   spec.composeFiles = [stackFile];
   spec.secrets = [];
   if (runtime === 'docker-compose') spec.local = {};
   spec.components = { api: {}, ingress: {}, dependency: {} };
-  fixture.manifest.environments.dev = spec;
-  fixture.put('.starcistacks/dev/README.md', ['| command | purpose |', '|---|---|',
+  fixture.manifest.environments['dev/app'] = spec;
+  fixture.put('.starcistacks/dev/app/README.md', ['| command | purpose |', '|---|---|',
     ...['prepare', 'doctor', 'up', 'status', 'logs', 'down', 'verification'].map(command => `| ${command} | Development lifecycle |`)].join('\n'));
   fixture.write = () => {
     write();
     fixture.put(fixture.stackFile, JSON.stringify(productionModel));
-    fixture.put(`.starcistacks/dev/${stackFile}`, JSON.stringify(fixture.model));
+    fixture.put(`.starcistacks/dev/app/${stackFile}`, JSON.stringify(fixture.model));
   };
   fixture.write();
   return fixture;
 }
 
 function dependencyFindings(fixture: SwarmFixture) {
-  return checkApplicationStacks({ repoRoot: fixture.root, environment: 'dev',
+  return checkApplicationStacks({ repoRoot: fixture.root, environment: 'dev/app',
     deploymentModelFile: fixture.modelFile, repo: {} }).errors
     .filter(item => item.code === code && item.path.startsWith('services.dependency'));
 }
@@ -112,7 +112,7 @@ test('STACK-DEV: a native application can be outside the dependency Docker model
   const fixture = developmentFixture(t, 'docker-compose');
   delete fixture.model.services.api;
   fixture.write();
-  const errors = checkApplicationStacks({ repoRoot: fixture.root, environment: 'dev',
+  const errors = checkApplicationStacks({ repoRoot: fixture.root, environment: 'dev/app',
     deploymentModelFile: fixture.modelFile, repo: {} }).errors;
   assert.deepEqual(errors.filter(item => item.code === code), []);
 });
@@ -127,7 +127,7 @@ test('STACK-DEV: explicit app identities keep custom application roles outside t
   ]) {
     fixture.manifest.components.api = component;
     fixture.write();
-    const errors = checkApplicationStacks({ repoRoot: fixture.root, environment: 'dev',
+    const errors = checkApplicationStacks({ repoRoot: fixture.root, environment: 'dev/app',
       deploymentModelFile: fixture.modelFile, repo }).errors;
     assert.deepEqual(errors.filter(item => item.code === code), []);
   }
@@ -138,7 +138,7 @@ test('STACK-DEV: an unknown app reference cannot hide a selected dependency', t 
   fixture.manifest.components.dependency = { role: 'service', app: 'undeclared-app' };
   delete fixture.model.services.dependency;
   fixture.write();
-  const errors = checkApplicationStacks({ repoRoot: fixture.root, environment: 'dev',
+  const errors = checkApplicationStacks({ repoRoot: fixture.root, environment: 'dev/app',
     deploymentModelFile: fixture.modelFile }).errors;
   assert.ok(errors.some(item => item.code === code && item.path === 'components.dependency.app'));
 });
@@ -147,7 +147,7 @@ test('STACK-DEV: malformed HFS declaration cannot silently remove application id
   const fixture = developmentFixture(t, 'docker-compose');
   for (const declaration of ['{ invalid JSON', 'null', '[]']) {
     fixture.put('hfs.json', declaration);
-    const errors = checkApplicationStacks({ repoRoot: fixture.root, environment: 'dev',
+    const errors = checkApplicationStacks({ repoRoot: fixture.root, environment: 'dev/app',
       deploymentModelFile: fixture.modelFile }).errors;
     assert.ok(errors.some(item => item.code === code && item.path === 'hfs.json'));
   }
@@ -164,30 +164,30 @@ test('STACK-DEV Compose: a dependency may declare a Docker build instead of an i
 
 test(`STACK-DEV: a host runtime cannot replace the Docker dependency runtime`, t => {
   const fixture = developmentFixture(t, 'native');
-  const errors = checkApplicationStacks({ repoRoot: fixture.root, environment: 'dev',
+  const errors = checkApplicationStacks({ repoRoot: fixture.root, environment: 'dev/app',
     deploymentModelFile: fixture.modelFile, repo: {} }).errors;
-  assert.ok(errors.some(item => item.code === 'runtime-invalid' && item.path === 'environments.dev.runtime'));
+  assert.ok(errors.some(item => item.code === 'runtime-invalid' && item.path === 'environments.dev/app.runtime'));
 });
 
 test(`STACK-DEV: a hosted non-Supabase backing cannot replace Docker in dev or production`, t => {
   const fixture = developmentFixture(t, 'docker-swarm');
   fixture.manifest.backing.primary = { provider: 'external-postgres', managed: true };
   fixture.write();
-  for (const environment of ['dev', 'production']) {
+  for (const environment of ['dev/app', 'prod/app']) {
     const errors = checkApplicationStacks({ repoRoot: fixture.root, environment,
       deploymentModelFile: fixture.modelFile, repo: {} }).errors;
     assert.ok(errors.some(item => item.code === 'schema-shape-invalid' && item.path === '$/backing/primary/provider'));
   }
 });
 
-test(`${code}: the shared seed level, the service image folders and the check cache are reserved folders, never environments; another folder still is one`, t => {
+test(`${code}: the shared seed level, the service image folders and the check cache are reserved folders, never units; another stack folder still is one`, t => {
   const fixture = swarmFixture(t);
   fixture.put('.starcistacks/seeds/seeds.yaml', 'schema: starci/seeds@1\nentries: []\n');
   fixture.put('.starcistacks/cache/fingerprint.jsonl', '');
   fixture.put('.starcistacks/images/worker/Dockerfile', 'FROM scratch\n');
-  const undeclared = () => checkApplicationStacks({ repoRoot: fixture.root, environment: 'production', deploymentModelFile: fixture.modelFile, repo: {} }).errors
-    .filter(item => /is not an environment the declaration admits/u.test(item.message));
+  const undeclared = () => checkApplicationStacks({ repoRoot: fixture.root, environment: 'prod/app', deploymentModelFile: fixture.modelFile, repo: {} }).errors
+    .filter(item => /is not a unit the declaration admits/u.test(item.message));
   assert.deepEqual(undeclared(), []);
-  fixture.put('.starcistacks/staging/README.md', '# staging\n');
-  assert.deepEqual(undeclared().map(item => item.path), ['.starcistacks/staging']);
+  fixture.put('.starcistacks/staging/other/README.md', '# staging other\n');
+  assert.deepEqual(undeclared().map(item => item.path), ['.starcistacks/staging/other']);
 });

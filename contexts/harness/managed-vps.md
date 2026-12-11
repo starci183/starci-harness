@@ -66,10 +66,10 @@ is handled by hand; the harness automates nothing around a panel.
 | layer | lives in | holds | who uses it |
 |---|---|---|---|
 | the managed fleet | the harness: `ops/vps.yaml` (tracked policy) and `ops/vps/servers/` (gitignored inventory) | each server's host, port, OS, provider, panel, swarm role, allowed projects; its root or ops key and pinned host keys, sealed | the owner, through `starci vps` |
-| a project's deploy access | the app: `.starcistacks/<env>/secrets/vps.enc.yaml` ([PROJECT-STACKS-5](../project/stacks.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated)) | `VPS_HOST`, `VPS_USER`, `privateKey`, `knownHosts` of one deploy user | the app's `stack deploy`, from the owner machine or CI |
+| a project's deploy access | the app: `.starcistacks/<env>/<stack>/secrets/vps.enc.yaml` ([PROJECT-STACKS-5](../project/stacks.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated)) | `VPS_HOST`, `VPS_USER`, `privateKey`, `knownHosts` of one deploy user | the app's `stack deploy`, from the owner machine or CI |
 
 The two never mix. Root (and the ops user, who has passwordless sudo) belongs to the fleet layer only and never leaves the
-owner's sealed inventory. A project gets a deploy user of its own per environment (`deploy-<project>-<env>`, the docker group, no
+owner's sealed inventory. A project gets a deploy user of its own per unit (`deploy-<project>-<env>-<stack>`, the docker group, no
 sudo, no password), made by `starci vps grant`, and loses it by `starci vps revoke`. A project can deploy; it cannot administer
 the server, and one project's key never opens another's user.
 
@@ -226,7 +226,7 @@ would need a Docker socket.
   a container of the host.
 - **Capped.** Every process of the user (the runners, its Docker, each job container) runs in its slice `user-<uid>.slice`, capped at
   `count x repos x memoryPerJob` (MemoryMax, MemoryHigh at 90%) and `cpusPerJob` each (CPUQuota), with CPU and IO weights under the
-  apps'. Beside an environment's stack (the role `app-host`, or any swarm stack not named `starci-*`) the caps stay within `maxShareBesideApps`
+  apps'. Beside a unit's stack (the role `app-host`, or any swarm stack not named `starci-*`) the caps stay within `maxShareBesideApps`
   (half) of the box's memory and CPUs; on a box of its own, within the box less `keepMemory`. A count whose memory does not fit is refused
   before any change, naming the count that does; the CPUs are held within the share, which makes jobs slower, never fail. cgroup delegation
   (`user@<uid>.service.d`) lets the rootless Docker set a job container's own limits.

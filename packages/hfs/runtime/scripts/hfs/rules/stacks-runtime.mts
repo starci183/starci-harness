@@ -6,6 +6,7 @@ import { deploymentFindings } from '../../lib/deployment-findings.mjs';
 import { findStackDeclaration, readDeclaration } from '../../lib/stack-declaration.mjs';
 import { isInside } from '../../lib/walk.mjs';
 import { composeIncludePaths, swarmInventoryIssues, swarmModelIssues } from '../../lib/swarm-stack.mjs';
+import { isUnitId, UNIT_PATH_SOURCE, unitOfPath } from '../../lib/stack-units.mjs';
 import { found, readText } from './read.mjs';
 import type { Finding, Parsed } from './rule-types.mjs';
 
@@ -14,6 +15,10 @@ const DECLARATION = '.starcistacks/application-stacks.yaml';
 const HOST_CRON_PATH = /^(?:\.github\/workflows|deploy|scripts|\.starcistacks)\//;
 const HOST_CRON = /\bcrontab\s+(?:-l\b|-(?=\s|[;|&)]|$))|(?:\/etc\/)?\bcron\.d(?:\/|\b)|@reboot\b/i;
 const mapping = (value: Parsed) => plain(value) ? value : {};
+/** The units of `environments:` (keys `<env>/<stack>`); a key that is no unit id is the one-level layout, refused by the shape rule, and judged by nothing here. */
+const unitMapping = (value: Parsed) => Object.fromEntries(Object.entries<Parsed>(mapping(value)).filter(([key]) => isUnitId(key)));
+/** A Swarm source of a unit, `.starcistacks/<env>/<stack>/infra/swarm/...`, capturing the unit id. */
+const SWARM_SOURCE = new RegExp(`^${UNIT_PATH_SOURCE}infra/swarm/`, 'u');
 const issueFinding = (file: string, issue: Parsed) => found(CODE, file, `${file}: ${issue.at}: ${issue.message}`);
 
 /** The app's tracked automation sources; locations are reported without returning any source text. */
@@ -81,9 +86,9 @@ function loadSwarmModel({ repoRoot, environment, spec, files, findings }: { repo
 
 function swarmDeploymentFiles(repoRoot: string, files: string[]) {
   return files.filter((file: string) => {
-    const environment = /^\.starcistacks\/([^/]+)\/infra\/swarm\//.exec(file)?.[1];
+    const environment = SWARM_SOURCE.exec(file)?.[1];
     if (!environment || /\.enc(?:\.yaml)?$/.test(file)) return false;
-    const target = safeStackFile(repoRoot, path.resolve(repoRoot, '.starcistacks', environment), file.split('/').slice(2).join('/'));
+    const target = safeStackFile(repoRoot, path.resolve(repoRoot, '.starcistacks', environment), file.split('/').slice(3).join('/'));
     if (!target) return true;
     const parsed = readDeclaration(target);
     return path.basename(file) === 'stack.yaml' || plain(parsed.doc?.services) || Array.isArray(parsed.doc?.include);
@@ -107,7 +112,7 @@ function deliveryEnvironmentFindings({ doc, environments, deployments }: { doc: 
 
 function undeclaredSwarmFindings(deployments: Parsed, environments: Parsed, sources: Parsed) {
   return deployments.filter((file: string) => !sources.has(file)).map((file: string) => {
-    const environment = file.split('/')[1]!, spec = environments[environment];
+    const environment = unitOfPath(file) as string, spec = environments[environment];
     const reason = spec?.runtime === 'docker-swarm' ? 'is not declared or reachable from composeFiles' : 'has no declared docker-swarm environment';
     return found(CODE, file, `${file}: Swarm deployment ${reason}`);
   });
@@ -115,7 +120,7 @@ function undeclaredSwarmFindings(deployments: Parsed, environments: Parsed, sour
 
 /** Declared Swarm sources: a docker-swarm delivery declares its db backing, each model is judged, and no deployment goes undeclared. */
 export function stacksRuntimeFindings({ repoRoot, files, doc }: { repoRoot: string; files: string[]; doc: Parsed }) {
-  const findings = [], components = mapping(doc?.components), environments = mapping(doc?.environments);
+  const findings = [], components = mapping(doc?.components), environments = unitMapping(doc?.environments);
   const deployments = swarmDeploymentFiles(repoRoot, files), sources = new Set();
   findings.push(...swarmInventoryIssues({ components }).map((issue: Parsed) => issueFinding(DECLARATION, issue)));
   findings.push(...deliveryEnvironmentFindings({ doc, environments, deployments }));
@@ -157,7 +162,7 @@ export function stacksDeploymentContexts(context: Parsed = {}) {
   if (!safeStackFile(context.repoRoot, path.resolve(context.repoRoot, '.starcistacks'), 'application-stacks.yaml')) return empty;
   const doc = findStackDeclaration(context.repoRoot).doc;
   if (!doc) return empty;
-  const deployments = Object.entries<Parsed>(mapping(doc.environments))
+  const deployments = Object.entries<Parsed>(unitMapping(doc.environments))
     .filter(([, spec]) => spec?.runtime === 'docker-swarm')
     .map(([environment, spec]) => renderedDeployment({ repoRoot: context.repoRoot, environment, spec, files }));
   return { doc, deployments, files };

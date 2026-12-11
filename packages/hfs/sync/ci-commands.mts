@@ -7,6 +7,7 @@ import { idleJobs, isBranchPattern, readBranchProfiles, readGateDeclarations, ty
 import { sideDeclared } from '../runtime/scripts/hfs/project-sides.mjs';
 import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
 import { GITHUB_RUNNER, runnerVariables, type CiRunner } from './ci-runner.mjs';
+import { levelOf } from '../runtime/scripts/lib/stack-units.mjs';
 
 // reason: the stack declaration and its quality services are YAML parsed from disk; each field is read where the CI text needs it
 type Declaration = any;
@@ -166,9 +167,12 @@ function imageBuildEnv(image: Declaration, gates: Declaration[]): string {
 function frontendBuild(source: CiSource | undefined, app: { sides: { fe: { apps: readonly { name: string }[] } } } | undefined, modulesFirst: string): { env: string; steps: string } {
   const declaration = buildDeclaration(source);
   const environments = Object.keys(source?.stack?.imageEnvironments ?? {});
-  const environment = (environments.length > 1 ? 'production' : environments[0]) as string;
-  const images = Object.values(declaration.environments?.[environment]?.deploy?.images ?? {}) as Declaration[];
-  const frontend = images.filter(image => app?.sides.fe.apps.some(entry => entry.name === image.app));
+  const frontendOf = (unit: string | undefined): Declaration[] => (Object.values(declaration.environments?.[unit ?? '']?.deploy?.images ?? {}) as Declaration[])
+    .filter(image => app?.sides.fe.apps.some(entry => entry.name === image.app));
+  // The release unit: the sole image unit; among several, the prod units first (prod/app before prod/control), the first that builds a front end.
+  // Rendering never refuses here: an app with two prod stacks (prod/app and prod/control) still renders, the stack that ships the front end wins.
+  const ordered = [...environments.filter(unit => levelOf(unit) === 'prod'), ...environments.filter(unit => levelOf(unit) !== 'prod')];
+  const frontend = frontendOf(ordered.find(unit => frontendOf(unit).length > 0) ?? ordered[0]);
   const gates = declaration.release?.gates ?? [];
   const singleEnv = imageBuildEnv(frontend[0], gates);
   // A project without fe (PROJECT-1) builds no front end.

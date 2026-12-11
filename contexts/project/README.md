@@ -106,7 +106,7 @@ project-graph rules judge the side folders and not the packages. A package autho
 
 Every task in an app reads, before its own row and before any code: the app's `.starcistacks/application-stacks.yaml` WHOLE (the gates
 it declares off with their reasons, its components, environments, ports, tunnel, secret members and backing services), the
-`.starcistacks/<env>/README.md` of each environment it touches, then `.starciwork/concepts/README.md`, the `conventions` concept and the
+`.starcistacks/<env>/<stack>/README.md` of each unit it touches, then `.starciwork/concepts/README.md`, the `conventions` concept and the
 concept of every folder it touches. A task that contradicts a declaration stops and asks the owner ([harness/rules.md](../harness/rules.md)
 rule 10).
 

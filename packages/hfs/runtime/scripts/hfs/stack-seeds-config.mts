@@ -1,13 +1,13 @@
 // stack-seeds-config.mts - reads and judges a seed level's manifest (`seeds.yaml`, schema starci/seeds@1), the declaration of the data an app
 // seeds (contexts/project/stacks.md PROJECT-STACKS-12). A level is `.starcistacks/seeds/` (shared, every environment, first) or
-// `.starcistacks/<env>/seeds/` (that environment only); each holds the manifest and the folders `sql/`, `data/` and `files/`. One entry is
+// `.starcistacks/<env>/<stack>/seeds/` (that unit only); each holds the manifest and the folders `sql/`, `data/` and `files/`. One entry is
 // `{ id, kind, path, target, mode, after?, schema?, reason?, probe? }`: a `sql` entry is idempotent DML the harness runs on the database `target`
 // names, a `data` entry is a document (or a folder of them) an app command (`target`, an argv list) loads after it validates against the JSON
 // schema `schema` names, a `test-account` entry is the one data entry of an environment's level that declares a test account (with its
 // `reason`), a `files` entry is assets for the bucket `target` names. How an entry learns that its target drifted is its `mode`: `once` never
 // runs again, `upsert` runs again when its content hash changes or when its `probe` (an app command, an argv list) exits non-zero, and
 // `always` runs on every stack up for an idempotent, cheap command. A document names a secret as `{ "secret": "seeds-<name>" }`, a sealed
-// member of the environment (`.starcistacks/<env>/secrets/seeds-<name>.enc.yaml`) the seed step opens in memory, never a value. The same
+// member of the environment (`.starcistacks/<env>/<stack>/secrets/seeds-<name>.enc.yaml`) the seed step opens in memory, never a value. The same
 // normaliser serves `starci app check` (R375) and the seed step of the stack verbs, so a manifest the check passes is one the step applies.
 import crypto from 'node:crypto';
 import fs from 'node:fs';

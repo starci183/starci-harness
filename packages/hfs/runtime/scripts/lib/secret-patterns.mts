@@ -1,4 +1,5 @@
 import { parseYaml } from '../../engine/yaml.mjs';
+import { UNIT_PATH_SOURCE } from './stack-units.mjs';
 
 // secret-patterns.mts — the one list of secret shapes the runtime refuses to carry: the push secret scan
 // (scripts/supervisor/push-mains.mjs scanDiff) refuses an outgoing range that adds one, and the typed-log
@@ -10,13 +11,16 @@ export interface ForbiddenFile { name: string; test: (file: string) => boolean }
 /** A value shape the runtime refuses to carry: its rule name, the pattern, and the exemptions of the keyword heuristic. */
 export interface SecretPattern { name: string; re: RegExp; sourceCode?: RegExp; placeholder?: RegExp; skipFile?: RegExp; skipSqlComments?: boolean }
 
+/** The secrets folder of a unit, `.starcistacks/<env>/<stack>/secrets/`, at the repository root or below one (scripts/lib/stack-units.mts). */
+const UNIT_SECRETS = new RegExp(String.raw`(?:^|/)${UNIT_PATH_SOURCE}secrets/`, 'iu');
+
 export const FORBIDDEN_FILES: ForbiddenFile[] = [
   { name: 'env-file', test: (f) => /(^|\/)\.env(\.[^/]*)?$/i.test(f) && !/\.env\.(example|sample|template)$/i.test(f) },
   { name: 'secrets-dir', test: (f) => /(^|\/)\.secrets\//i.test(f) },
   { name: 'private-key-file', test: (f) => /\.(pem|key|p12|pfx)$/i.test(f) || /(^|\/)id_(rsa|ed25519|ecdsa)$/i.test(f) },
-  // .starcistacks/<stack>/secrets/ commits sops twins only: a plaintext
+  // .starcistacks/<env>/<stack>/secrets/ commits sops twins only: a plaintext
   // credential there - a test password included - is git-ignored by the product repo and never pushed.
-  { name: 'starcistacks-secret-plaintext', test: (f) => /(^|\/)\.starcistacks\/[^/]+\/secrets\//i.test(f) && !/(\.enc|\.enc\.yaml|\/\.gitkeep|\/KEYS\.md)$/i.test(f) },
+  { name: 'starcistacks-secret-plaintext', test: (f) => UNIT_SECRETS.test(f) && !/(\.enc|\.enc\.yaml|\/\.gitkeep|\/KEYS\.md)$/i.test(f) },
   { name: 'credentials-json', test: (f) => /(^|\/)(credentials|service-account|client_secret)[^/]*\.json$/i.test(f) },
 ];
 // `word` in any case (name checks are case-aware by construction, not by flag).

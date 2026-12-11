@@ -14,9 +14,11 @@ import { basePortProblems, literalPublishes, nativeProcesses } from '../stack-ba
 import { normalizeLocal } from '../stack-local-config.mjs';
 import { found, readJson } from './read.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
+import { UNIT_ID } from '../../lib/stack-units.mjs';
 
 const DECLARATION = `${STACK_ROOT}/application-stacks.yaml`;
-const ENV_NAME = /^[a-z0-9][a-z0-9-]*$/u;
+/** An environments key judged here: a unit id `<env>/<stack>` (a key that is no unit id is the one-level layout, refused by the shape rule). */
+const ENV_NAME = UNIT_ID;
 const mapping = (value: Parsed) => (plain(value) ? value : {});
 
 /** The services of each compose file of the environment, keyed by the file's environment-relative path. */

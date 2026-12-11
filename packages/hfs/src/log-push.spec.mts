@@ -11,8 +11,8 @@ import { logPushFindings } from '../runtime/scripts/hfs/rules/log-push.mjs';
 const STACKS = '.starcistacks/application-stacks.yaml';
 const TRANSPORT = 'be/src/modules/platform/logging/loki.transport.ts';
 const ADAPTER = 'be/src/modules/platform/logging/json-logger.service.ts';
-const PUSHING = 'environments:\n  production:\n    runtime: docker-swarm\n    monitoring:\n      logPush: [api]\n';
-const COLLECTED = 'environments:\n  production:\n    runtime: docker-swarm\n    monitoring:\n      logs: true\n';
+const PUSHING = 'environments:\n  prod/app:\n    runtime: docker-swarm\n    monitoring:\n      logPush: [api]\n';
+const COLLECTED = 'environments:\n  prod/app:\n    runtime: docker-swarm\n    monitoring:\n      logs: true\n';
 
 function tree(t: TestContext, files: Record<string, string>) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-r40-'));
@@ -30,7 +30,7 @@ test('a pushing environment with the Loki transport in platform/logging passes',
 
 test('an app whose environments only collect stdout needs no transport', (t) => {
   assert.deepEqual(logPushFindings(tree(t, { [STACKS]: COLLECTED, [ADAPTER]: 'export {}\n' })), []);
-  assert.deepEqual(logPushFindings(tree(t, { [STACKS]: 'environments:\n  production:\n    monitoring:\n      logPush: []\n', [ADAPTER]: 'export {}\n' })), []);
+  assert.deepEqual(logPushFindings(tree(t, { [STACKS]: 'environments:\n  prod/app:\n    monitoring:\n      logPush: []\n', [ADAPTER]: 'export {}\n' })), []);
   assert.deepEqual(logPushFindings(tree(t, { [ADAPTER]: 'export {}\n' })), []);
 });
 
@@ -39,7 +39,7 @@ test('a pushing environment without the transport is refused, and a spec that na
   assert.equal(findings.length, 1);
   assert.equal(findings[0]?.code, 'BE_LOGGER_REQUIRED');
   assert.equal(findings[0]?.path, 'be/src/modules/platform/logging/');
-  assert.match(findings[0]?.message ?? '', /logPush of production/u);
+  assert.match(findings[0]?.message ?? '', /logPush of prod\/app/u);
 });
 
 test('the transport imported outside platform/logging does not count', (t) => {

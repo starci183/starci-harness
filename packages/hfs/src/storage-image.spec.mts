@@ -11,18 +11,18 @@ import { storageNeed } from '../runtime/scripts/lib/storage-need.mjs';
 // reason: stack declarations and compose services are YAML-shaped trees the assertions build and judge.
 type Json = any;
 const OVERRIDE = '.starcistacks/images/storage/Dockerfile';
-const DIR = '.starcistacks/dev/infra/compose';
+const DIR = '.starcistacks/dev/app/infra/compose';
 
 const goodService = (): Json => ({
-  build: { context: '../../../..', dockerfile: OVERRIDE },
+  build: { context: '../../../../..', dockerfile: OVERRIDE },
   image: 'demo-storage:local',
   environment: { STATICS_BUCKET: 'demo-dev', STATICS_PREFIX: 'statics', STATICS_PUBLIC: 'download' },
   healthcheck: { test: ['CMD-SHELL', 'test -f /tmp/statics-ready && wget -q -O /dev/null http://127.0.0.1:9000/minio/health/live'] },
 });
 const stack = (custody: Json[] = [{ member: 'storage', key: 'STORAGE_ACCESS_KEY_ID' }], production: Json = undefined): Json => ({
   environments: {
-    dev: { runtime: 'docker-compose', composeFiles: ['infra/compose/compose.yaml'], local: { services: [{ name: 'db' }, { name: 'storage' }], custody } },
-    ...(production === undefined ? {} : { production: { runtime: 'docker-swarm', deploy: production } }),
+    'dev/app': { runtime: 'docker-compose', composeFiles: ['infra/compose/compose.yaml'], local: { services: [{ name: 'db' }, { name: 'storage' }], custody } },
+    ...(production === undefined ? {} : { 'prod/app': { runtime: 'docker-swarm', deploy: production } }),
   },
 });
 const judge = (options: { stack?: Json; packageJson?: Json; staticsFiles?: string[]; service?: Json | null }): string[] => storageImageFindings({
@@ -36,8 +36,8 @@ test('the condition: statics/ besides the starter, the storage package, a storag
   assert.deepEqual(storageNeed({ staticsFiles: ['statics/art/a.png'] }), { statics: true, backend: false, needed: true });
   assert.equal(storageNeed({ packageJson: { dependencies: { '@starci/object-storage': '1.0.0' } } }).backend, true);
   assert.equal(storageNeed({ stack: stack() }).backend, true);
-  assert.equal(storageNeed({ stack: { environments: { production: { secrets: [{ name: 'storage-secret-access-key' }] } } } }).backend, true);
-  assert.equal(storageNeed({ stack: { environments: { dev: { local: { custody: [{ member: 'db' }] } } } } }).needed, false);
+  assert.equal(storageNeed({ stack: { environments: { 'prod/app': { secrets: [{ name: 'storage-secret-access-key' }] } } } }).backend, true);
+  assert.equal(storageNeed({ stack: { environments: { 'dev/app': { local: { custody: [{ member: 'db' }] } } } } }).needed, false);
 });
 
 {
@@ -46,7 +46,7 @@ test('the condition: statics/ besides the starter, the storage package, a storag
   });
 
   test(`STACK_STORAGE_MISSING is a project that needs storage and declares no storage service`, () => {
-    const bare: Json = { environments: { dev: { runtime: 'docker-compose', composeFiles: ['infra/compose/compose.yaml'], local: { services: [{ name: 'db' }] } } } };
+    const bare: Json = { environments: { 'dev/app': { runtime: 'docker-compose', composeFiles: ['infra/compose/compose.yaml'], local: { services: [{ name: 'db' }] } } } };
     assert.deepEqual(judge({ stack: bare, staticsFiles: ['statics/art/a.png'], service: null }), ['STACK_STORAGE_MISSING:error']);
     assert.deepEqual(judge({ stack: bare, packageJson: { dependencies: { '@starci/object-storage': '1' } }, service: null }), ['STACK_STORAGE_MISSING:error']);
     assert.deepEqual(judge({ stack: bare, service: null }), []);

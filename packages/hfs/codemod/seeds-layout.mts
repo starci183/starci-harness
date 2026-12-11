@@ -6,6 +6,7 @@ import { addSeedEntries, SEED_FOLDERS, SEEDS_KEEP, SEEDS_MANIFEST, SEEDS_SCHEMA,
 import type { SeedEntryInput } from '../runtime/scripts/hfs/stack-seeds-config.mjs';
 import { chooseDatabase, databasesOf } from '../runtime/scripts/hfs/databases.mjs';
 import { filesUnder, relativePosix, sideFolders } from './source-tree.mjs';
+import { isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
 
 /** One seed file the migration moves into a level's `sql/` and declares in its manifest; `drop` when the target already holds its bytes. */
 export interface SeedsLayoutMove { from: string; to: string; entry: string; action: 'move' | 'drop' }
@@ -26,7 +27,7 @@ const isFile = (target: string): boolean => fs.statSync(target, { throwIfNoEntry
 const isFolder = (target: string): boolean => fs.statSync(target, { throwIfNoEntry: false })?.isDirectory() === true;
 const entryId = (name: string): string => name.replace(/\.sql$/u, '').toLowerCase().replaceAll(/[^a-z0-9]+/gu, '-').replaceAll(/^-+|-+$/gu, '');
 
-/** The loose seed files of each declared environment's level (directly in `<env>/seeds/`) and the `db/seed.sql`, with where each goes. */
+/** The loose seed files of each declared unit's level (directly in `<env>/<stack>/seeds/`) and the `db/seed.sql`, with where each goes. */
 function legacySeeds(root: string, environments: string[], findings: SeedsLayoutFinding[]): Array<{ env: string | null; from: string; name: string }> {
   const loose = environments.flatMap((env) => {
     const level = path.join(root, seedLevelDir(env));
@@ -45,7 +46,7 @@ function legacySeeds(root: string, environments: string[], findings: SeedsLayout
 function referenceFindings(root: string): SeedsLayoutFinding[] {
   return sideFolders(root).flatMap((side) => filesUnder(side, SOURCE)).flatMap((file) => {
     const line = fs.readFileSync(file, 'utf8').split('\n').findIndex((text) => LEGACY_REFERENCE.test(text));
-    return line === -1 ? [] : [{ file: `${relativePosix(root, file)}:${line + 1}`, code: 'SEEDS_LAYOUT_REFERENCE', reason: 'names the old seed home; read the sql/ folder of .starcistacks/seeds/ and then of .starcistacks/<env>/seeds/ (the scaffold\'s seed runner is the model)' }];
+    return line === -1 ? [] : [{ file: `${relativePosix(root, file)}:${line + 1}`, code: 'SEEDS_LAYOUT_REFERENCE', reason: 'names the old seed home; read the sql/ folder of .starcistacks/seeds/ and then of .starcistacks/<env>/<stack>/seeds/ (the scaffold\'s seed runner is the model)' }];
   });
 }
 
@@ -59,13 +60,14 @@ function levelSkeleton(root: string, env: string | null, landed: ReadonlySet<str
 
 /**
  * Migrate an app's seed data into the seed levels of `.starcistacks/` (contexts/project/stacks.md PROJECT-STACKS-12):
- * `db/seed.sql` moves to the shared level's `sql/reference.sql` and each loose SQL file of `<env>/seeds/` to that level's `sql/`, each
+ * `db/seed.sql` moves to the shared level's `sql/reference.sql` and each loose SQL file of `<env>/<stack>/seeds/` to that level's `sql/`, each
  * declared in its level's `seeds.yaml` (target the database hfs.json `databases` declares, the only one, mode upsert); every level gets its manifest and a `.gitkeep` for each
  * kind folder that holds nothing. A target with the same bytes drops the old copy; other bytes, a loose seed that is no SQL and a source that
  * still names an old home are left for a person. A second run finds nothing to do.
  */
 export function migrateSeedsLayout({ root, write = false }: { root: string; write?: boolean }): SeedsLayoutReport {
-  const environments = [...(declaredEnvironments(root)?.keys() ?? [])];
+  // The levels of the declared units (`<env>/<stack>`); a key that is no unit id is the one-level layout, refused elsewhere, never read here.
+  const environments = [...(declaredEnvironments(root)?.keys() ?? [])].filter(isUnitId);
   const report: SeedsLayoutReport = { schema: 'starci/seeds-layout-report@1', root, write, environments, moves: [], created: [], findings: [] };
   const landed = new Set<string>();
   const entries = new Map<string | null, SeedEntryInput[]>();

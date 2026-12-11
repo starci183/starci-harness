@@ -98,7 +98,7 @@ note says what the rule protects and what to do when it fires. A rule that guard
 | R225 | the hook model | Keep pre-commit L0 only (no typecheck or test run) and let pre-push call the bundled push policy. |
 | R03 | the tree holds only declared things | Track the file under a slot, or add it to `.gitignore` through the managed block. |
 | R04 | the shared ignore list | Run `starci app sync --execute`; never edit the managed `.gitignore` block by hand. |
-| R10 | `.starcistacks` shape | Fix the stack declaration to the app standard; dependencies in Docker, the app on Swarm. |
+| R10 | `.starcistacks` shape | Fix the stack declaration to the app standard (`.starcistacks/<env>/<stack>/`, `environments.<env>/<stack>`; the one-level layout moves with `starci app stacks migrate`); dependencies in Docker, the app on Swarm. |
 | R12 | the world layers run on a local machine only | Move the integration, e2e or contract run out of the hook, the coverage run or the workflow; run it only on request, locally (`npm run test:e2e`); the release gate has no world row either. |
 | R13 | no commit skips the gate | Restore the pre-commit hook path and the CI lint step; never redirect `core.hooksPath`. |
 | R14 | one version per dependency | Align the versions or the root overrides; use npm only. |
@@ -111,7 +111,7 @@ note says what the rule protects and what to do when it fires. A rule that guard
 | R189 | image entry | Start the built entry in exec form with the port, exposure and HEALTHCHECK of the app kind. |
 | R190 | base images are pinned | Use a prior stage, the canon node base from `stack/pins.yaml`, or a digest-pinned image. |
 | R191 | no secret in an image | Remove the copied file, URL or credential-named ARG or ENV; pass secrets at run time. |
-| R220 | secret custody | Keep secrets only in the sealed `.starcistacks/<env>/secrets/<slug>.enc` members. |
+| R220 | secret custody | Keep secrets only in the sealed `.starcistacks/<env>/<stack>/secrets/<slug>.enc` members. |
 | R249 | environment values parse | Fix the stored value so it parses as the type its `EnvSource` reader declares. |
 | R251 | deploy workflows are safe | Declare protected environments, permissions and concurrency; pin actions by commit SHA. |
 | R252 | scripts do not leak secrets | Remove plaintext secret loads and xtrace from scripts and workflows. |
@@ -124,7 +124,7 @@ note says what the rule protects and what to do when it fires. A rule that guard
 | R282 | the repository stays small | Keep assets inside the `be.assets` budget and allowlist; never track model weights or datasets. |
 | R293 | deploy tooling has one owner | Call the canon stack verbs instead of re-implementing them in scripts or workflows. |
 | R294 | deploy config is coherent | Fix the environment's deploy block until the stack verbs normalise it against the real tree. |
-| R372 | dev environment is runnable | Declare `environments.dev` as docker-compose with a `local` block the dev verbs normalise; an app has one. |
+| R372 | dev environment is runnable | Declare a `dev/<stack>` unit of `environments` as docker-compose with a `local` block the dev verbs normalise; an app has one. |
 | R389 | dev ports derive from a base port | Declare `local.basePort`; give the front end base, the api base+1, the AI gateway base+2, the other native processes up to base+79 and the compose services base+80 to base+99 (database base+90, mail base+91 and +92, storage base+93 and +94), published from `local.ports`; `starci app sync --execute` moves an existing app's (PROJECT-STACKS-10). |
 | R395 | every app carries a screenshot gallery | Run `starci app sync --execute` for `gallery/` (a Vite app on `local.basePort` + 50, pinned, its shots git-ignored); save each UI round's shots in `gallery/pages/<area>/<screen>/` (only `1440.png`, `390.png`, `explain.md`, `links.json`) and write that screen's `explain.md` (a `Vì sao`, `Luật` and `Grammar` line per region); every `page.tsx` route of the front end has a screen whose `explain.md` `route` matches it (or a reasoned exclusion in `gallery/routes.json`; a warning in `--env local`, an error in `--env prod`); an area drawn before code keeps `.starcistacks/canvas/design.json`, where only the owner approves a page and a built page records the sha256 of its 1440 and 390 shots (PROJECT-GALLERY-1, PROJECT-GALLERY-2, PROJECT-GALLERY-3, PROJECT-GALLERY-4, PROJECT-GALLERY-5, PROJECT-GALLERY-6). |
 | R437 | the brand sheet and the prompts of the AI images | `starci app scaffold` writes `.starcistacks/brand/` once (`brand.md`, `illustration.md`, `illustration.yaml`, `media.md`, `media.yaml`, `references/`; sync never overwrites it); every `statics/**/*.prompt.yaml` records the current `basePrompt.version` of the base it names (`basePrompt.name`: the `illustration` of `illustration.yaml` by default, else a base of `media.yaml`; an unknown name is HFS_BRAND_PROMPT_INVALID), a `subject` and a `prompt` that starts with the base text; a malformed sheet is an error, a stale, incomplete or sheet-less prompt file a warning in `--env local` and an error in `--env prod` (PROJECT-BRAND-1, PROJECT-BRAND-2). |

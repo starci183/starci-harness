@@ -14,6 +14,8 @@ import { resolveRealTool } from "../api/process/resolve-real-tool.mjs";
 import { runProgram } from "../api/process/run-program.mjs";
 import { selectedAgeRecipient } from "../api/sops/selected-age-recipient.mjs";
 import { isHarnessEnvironment, recipientPolicy, type RecipientPolicy } from "../lib/sops-recipients.mjs";
+import { STACK_NAME } from "../lib/stack-units.mjs";
+import { unitFolders } from "../lib/unit-folders.mjs";
 import { envelopeOf } from "./secret-document.mjs";
 import { mainCheckout } from "./secret-files.mjs";
 import type { AgeHost, SecretToolOverrides } from "./secret-init.mjs";
@@ -26,7 +28,8 @@ export interface IdentityCandidate {
 
 const INLINE = /^SOPS_AGE_KEY$/iu;
 const FILE_SELECTION = /^SOPS_AGE_KEY_FILE$/iu;
-const MEMBER = /\.starcistacks[/\\]([a-z0-9][a-z0-9-]*)[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$/u;
+/** A sealed member of a unit, `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml` with either separator, capturing the environment and the stack. */
+const MEMBER = /\.starcistacks[/\\](dev|staging|prod)[/\\]([a-z][a-z0-9-]*)[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$/u;
 const prefix = (recipient: string): string => `${recipient.slice(0, 12)}…`;
 
 /** The public recipient of one inline identity, derived without the value leaving this process; null when it cannot be derived. */
@@ -71,8 +74,11 @@ export function identityCandidates(
   return candidates;
 }
 
-/** The environment of a member path, when it is one. */
-export const memberEnvironment = (file: string): string | null => MEMBER.exec(file)?.[1] ?? null;
+/** The unit (`<env>/<stack>`) of a member path, when it is one. */
+export const memberEnvironment = (file: string): string | null => {
+  const match = MEMBER.exec(file);
+  return match && STACK_NAME.test(match[2] as string) ? `${match[1]}/${match[2]}` : null;
+};
 
 /**
  * The refusal text for `file` when the identity the lookup takes is not one it is sealed to, or null when the guard has nothing to say: the file
@@ -113,7 +119,7 @@ export function identityGuardFindings(
 ): IdentityGuardFinding[] {
   const stacks = path.join(repoRoot, ".starcistacks");
   let environments: string[] = [];
-  try { environments = fs.readdirSync(stacks, { withFileTypes: true }).filter((entry) => entry.isDirectory() && isHarnessEnvironment(policy, entry.name)).map((entry) => entry.name).sort(); } catch { return []; }
+  try { environments = unitFolders(stacks).filter((unit) => isHarnessEnvironment(policy, unit)); } catch { return []; }
   const findings: IdentityGuardFinding[] = [];
   let candidates: IdentityCandidate[] | undefined;
   for (const environment of environments) {

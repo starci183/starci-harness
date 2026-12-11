@@ -32,7 +32,7 @@
 17. **Own images: digest or version.** R164 pins a stack component image by digest or exact version. Pin the app's own
    images by digest only, as its release records already deploy them, or keep the version tag allowed?
 18. **Rules that restate one law.** R06, R220 and R277 each say a secret exists only sealed under
-   `.starcistacks/<env>/secrets/`; R18 and R303 both forbid inline suppression; R22 and R72 both forbid a type assertion.
+   `.starcistacks/<env>/<stack>/secrets/`; R18 and R303 both forbid inline suppression; R22 and R72 both forbid a type assertion.
    Merge each set into one rule (R06, R303, R72), or keep them as separate enforcers?
 19. **A message transport inside an api feature.** The back-end patterns let an api feature keep `transport/message`, while
    a reactor owns every consumer of another context's events. Keep the api allowance, or move every consumer into a

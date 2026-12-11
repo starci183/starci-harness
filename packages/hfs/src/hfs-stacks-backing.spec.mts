@@ -28,7 +28,7 @@ interface Service {
 interface Fixture {
   doc: {
     components: { api: Component; automation: Component; [name: string]: Component | undefined };
-    environments: { production: object };
+    environments: { 'prod/app': object };
     backing: object;
   };
   spec: { runtime: string; composeFiles: string[]; components: object };
@@ -41,7 +41,7 @@ interface Fixture {
 }
 
 const DECLARATION = '.starcistacks/application-stacks.yaml';
-const STACK_FILE = '.starcistacks/production/infra/swarm/stack.yaml';
+const STACK_FILE = '.starcistacks/prod/app/infra/swarm/stack.yaml';
 const SQLITE_DATA_DIR = path.posix.join(path.posix.sep, 'home', 'node', '.n8n');
 const pinned = (image: string) => `${image}@sha256:${'b'.repeat(64)}`;
 const REDIS_IMAGE = pinned('redis:7.4.3');
@@ -54,13 +54,13 @@ function fixture(): Fixture {
       api: { role: 'service', app: 'api', image: pinned('app/api:1.0.0') },
       automation: { role: 'sidecar', stateful: true, image: pinned('n8nio/n8n:1.64.3'), database: { provider: 'sqlite', volume: 'automation-data' }, volumes: ['automation-data'] },
     },
-    environments: { production: spec }, backing: { db: { provider: 'postgres', component: 'db' } },
+    stacks: { app: { summary: 'the app' } }, environments: { 'prod/app': spec }, backing: { db: { provider: 'postgres', component: 'db' } },
   };
   const model = {
     services: { api: { image: pinned('app/api:1.0.0') }, automation: { image: pinned('n8nio/n8n:1.64.3'), volumes: [`automation-data:${SQLITE_DATA_DIR}`] } },
     volumes: { 'automation-data': {} },
   };
-  return { doc, spec, model, environment: 'production', repo: {} };
+  return { doc, spec, model, environment: 'prod/app', repo: {} };
 }
 
 const issuesFor = (value: Fixture, code: string) => backingIssues(value).filter(issue => issue.code === code);

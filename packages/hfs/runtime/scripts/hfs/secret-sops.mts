@@ -10,6 +10,7 @@ import type { SopsResult } from "../api/sops/lib.mjs";
 import { updateKeys as sopsUpdateKeys } from "../api/sops/update-keys.mjs";
 import { isLegacyName } from "../lib/sealed-member.mjs";
 import { invocationDir } from "../lib/roots.mjs";
+import { unitOfPath } from "../lib/stack-units.mjs";
 import { envelopeOf } from "./secret-document.mjs";
 import { identityCandidates, identityMismatch as guardedMismatch, memberEnvironment, type IdentityCandidate } from "./secret-identity-guard.mjs";
 import {
@@ -139,7 +140,7 @@ function identityMissing(
 /** The refusal for a member no creation rule of `.sops.yaml` reaches, naming the path and the way to the per-environment rules. */
 function unruledMessage(repoRoot: string, file: string): string {
   const relative = path.relative(repoRoot, file).split(path.sep).join("/");
-  const environment = /^\.starcistacks\/([^/]+)\//.exec(relative)?.[1] ?? "<env>";
+  const environment = unitOfPath(relative) ?? "<env>/<stack>";
   return `SECRET_SOPS_RULE_MISSING: no creation rule of .sops.yaml matches ${relative} (a rule that ends in .enc$ does not match .enc.yaml), so sops cannot seal it; run starci app secret init --env ${environment}, which writes the per-environment rules`;
 }
 

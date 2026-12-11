@@ -99,8 +99,8 @@ test(`HFS_SEED_PII rejects personal email and phone literals and accepts synthet
 });
 
 test(`the SQL seeds of every seed level are scanned for PII`, () => {
-  has(findings({ '.starcistacks/dev/seeds/sql/demo.sql': "insert into fixtures values ('demo@real.invalid');" }), 'HFS_SEED_PII');
-  assert.deepEqual(findings({ '.starcistacks/dev/seeds/sql/demo.sql': "insert into fixtures values ('demo@example.test');" }), []);
+  has(findings({ '.starcistacks/dev/app/seeds/sql/demo.sql': "insert into fixtures values ('demo@real.invalid');" }), 'HFS_SEED_PII');
+  assert.deepEqual(findings({ '.starcistacks/dev/app/seeds/sql/demo.sql': "insert into fixtures values ('demo@example.test');" }), []);
 });
 
 const destructiveCases = [

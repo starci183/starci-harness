@@ -1,4 +1,4 @@
-// The optional shared-service opt-in of a Swarm environment (`environments.<env>.services`, contexts/project/shared-services.md): every consumer it names is a
+// The optional shared-service opt-in of a Swarm environment (`environments.<env>/<stack>.services`, contexts/project/shared-services.md): every consumer it names is a
 // service of the rendered model, and a docker-compose environment declares none (the shared services run beside a Swarm stack on the server). The schema
 // holds the field shapes; the stack render (stack/shared-services.mts `sharedServicesOf`) refuses the same problems at deploy time, with the sealed members
 // it can see. A member not sealed yet is the report-only STACKS_SEALED_MEMBER_PENDING of rules/stacks-deploy.mts, never a finding here.

@@ -57,7 +57,7 @@ import { DEFAULT_SEED_ENV, SeedRunnerService } from "@modules/platform/database"
 
 /** The options of \`cli seed run\`. */
 export interface SeedRunOptions {
-    /** The stack environment whose \`.starcistacks/<env>/seeds/sql\` runs after \`.starcistacks/seeds/sql\`. */
+    /** The stack unit (\`<env>/<stack>\`) whose \`.starcistacks/<env>/<stack>/seeds/sql\` runs after \`.starcistacks/seeds/sql\`. */
     readonly env?: string
 }
 
@@ -102,9 +102,9 @@ describe("RunSeedsCli", () => {
     it("delegates the seed run of the named environment to the seed runner once", async () => {
         const { command, seeds } = await build()
 
-        await expect(command.run([], { env: "production" })).resolves.toBeUndefined()
+        await expect(command.run([], { env: "prod/app" })).resolves.toBeUndefined()
 
-        expect(seeds.run).toHaveBeenCalledWith("production")
+        expect(seeds.run).toHaveBeenCalledWith("prod/app")
         expect(seeds.run).toHaveBeenCalledTimes(1)
     })
 
@@ -114,7 +114,7 @@ describe("RunSeedsCli", () => {
         await command.run([])
 
         expect(seeds.run).toHaveBeenCalledWith(undefined)
-        expect(command.parseEnv("production")).toBe("production")
+        expect(command.parseEnv("prod/app")).toBe("prod/app")
     })
 })
 `;

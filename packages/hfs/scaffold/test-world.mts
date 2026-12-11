@@ -4,7 +4,7 @@
 // An app has integration, e2e and contract scripts (the managed test:* scripts) that run on request only (R12), and the jest preset gives those
 // projects only to an app that has be/src/tests/world/global-setup.ts. The scaffold writes these files into every new app,
 // and `starci app upgrade` adds the missing ones to an existing app (never overwriting a file the app already has):
-//   - world/: the declaration (stack .starcistacks/dev, Postgres per connection, the api apps, the cli app's migration runner as
+//   - world/: the declaration (stack .starcistacks/dev/app, Postgres per connection, the api apps, the cli app's migration runner as
 //     the migrate step, a platform base for modules worlds), its spec entry and the library's global setup and teardown;
 //   - integration/readiness/: the readiness probe over the real database, ready, refused while the database is cut, ready again;
 //   - e2e/system-health/<app>-serves-once-migrated: each api app booted over the migrated database and called over HTTP;

@@ -115,7 +115,7 @@ function postImageReader(cwd: string, to: string): EncText {
 
 /** The one fix a refused plaintext test credential gets: the product
  *  repository's own .starcistacks + sops convention, or a value generated per run. */
-const TEST_SECRET_HINT = `move it to .starcistacks/<stack>/secrets/test/<name> and encrypt it with the repository's own command (${setCommand('<name>', '<stack>')}; commit only the .enc, read it with testSecret() from scripts/uat/test-secret.mjs) or generate it per run; never a plaintext literal`;
+const TEST_SECRET_HINT = `move it to .starcistacks/<env>/<stack>/secrets/test/<name> and encrypt it with the repository's own command (${setCommand('<name>', '<env>/<stack>')}; commit only the .enc, read it with testSecret() from scripts/uat/test-secret.mjs) or generate it per run; never a plaintext literal`;
 export const scanHint = (findings: Array<{ pattern: string }> = []): string | null => (findings.some((f) => f.pattern === 'assigned-secret') ? TEST_SECRET_HINT : null);
 
 /** Scan the range `from..to` of `cwd`: {ok, findings, files}. The diff is written to a temp file and read

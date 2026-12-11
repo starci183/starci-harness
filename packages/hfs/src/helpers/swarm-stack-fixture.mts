@@ -39,14 +39,15 @@ const RUNBOOK = ['# Swarm runbook', '', '| command | purpose |', '|---|---|',
 export function swarmFixture(t: Pick<TestContext, 'after'>): SwarmFixture {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-swarm-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const files = new Set<string>(), stackFile = '.starcistacks/production/infra/swarm/stack.yaml';
+  const files = new Set<string>(), stackFile = '.starcistacks/prod/app/infra/swarm/stack.yaml';
   const declaration: Doc = { hfs: 3, kind: 'app', project: 'swarm-app',
     sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
   const manifest: Doc = { schema: 'starci/application-stacks@1',
     components: { api: { role: 'service', image: swarmService().image, compose: 'infra/swarm/stack.yaml' },
       ingress: { role: 'ingress', image: `caddy:2@sha256:${'b'.repeat(64)}`, compose: 'infra/swarm/stack.yaml' } },
     backing: { db: { provider: 'postgres', component: 'db' } },
-    environments: { production: { status: 'supported', runtime: 'docker-swarm', composeFiles: ['infra/swarm/stack.yaml'],
+    stacks: { app: { summary: 'the app' } },
+    environments: { 'prod/app': { status: 'supported', runtime: 'docker-swarm', composeFiles: ['infra/swarm/stack.yaml'],
       components: { api: { replicas: 2 }, ingress: {} }, runbook: 'README.md',
       secrets: [{ name: 'database-url', runtimeName: 'swarm-app-database-url-v1', version: 1,
         where: 'secrets/database-url', recipientPolicy: 'policy:owner-age', keyCustody: 'custody:owner-password-manager' }],
@@ -77,13 +78,13 @@ export function swarmFixture(t: Pick<TestContext, 'after'>): SwarmFixture {
     put(stackFile, stringifyYaml(model));
     fs.writeFileSync(path.join(root, 'rendered.json'), JSON.stringify(model));
   };
-  put('.gitignore', '.starcistacks/**\n!.starcistacks/**/\n!.starcistacks/*/README.md\n!.starcistacks/**/*.enc\n');
-  put('.starcistacks/production/README.md', RUNBOOK);
-  put('.starcistacks/production/environment.json', '{}\n');
-  put('.starcistacks/production/secrets/.gitkeep', '');
+  put('.gitignore', '.starcistacks/**\n!.starcistacks/**/\n!.starcistacks/*/*/README.md\n!.starcistacks/**/*.enc\n');
+  put('.starcistacks/prod/app/README.md', RUNBOOK);
+  put('.starcistacks/prod/app/environment.json', '{}\n');
+  put('.starcistacks/prod/app/secrets/.gitkeep', '');
   const encrypted = 'ENC[AES256_GCM,data:YWJj,iv:ZGVm,tag:Z2hp,type:str]';
-  put('.starcistacks/production/secrets/database-url.enc', JSON.stringify({ data: encrypted, sops: { mac: encrypted, age: [] } }));
-  put('.starcistacks/production/infra/swarm/Caddyfile', 'app.example.test {\n  reverse_proxy api:3000\n}\n');
+  put('.starcistacks/prod/app/secrets/database-url.enc', JSON.stringify({ data: encrypted, sops: { mac: encrypted, age: [] } }));
+  put('.starcistacks/prod/app/infra/swarm/Caddyfile', 'app.example.test {\n  reverse_proxy api:3000\n}\n');
   for (const record of ['images.lock', 'current.json', 'previous.json', 'db-restore.md', 'dns.md', 'tls.md'])
     put(`evidence/${record}`, 'Public fixture evidence for the declared release and recovery contract.\n');
   write();
@@ -96,8 +97,8 @@ export function addScheduledJob(fixture: Pick<SwarmFixture, 'manifest' | 'model'
   manifest.components.cron = { role: 'scheduler', image: `crazymax/swarm-cronjob@sha256:${'c'.repeat(64)}`, compose: 'infra/swarm/stack.yaml' };
   manifest.components.report = { role: 'job', mode: 'replicated-job', scheduler: 'cron', schedule: '0 3 * * *',
     image: swarmService().image, compose: 'infra/swarm/stack.yaml' };
-  manifest.environments.production.components.cron = {};
-  manifest.environments.production.components.report = {};
+  manifest.environments['prod/app'].components.cron = {};
+  manifest.environments['prod/app'].components.report = {};
   manifest.jobs = { report: { component: 'report', schedule: '0 3 * * *', command: 'node dist/apps/cli/main.js report' } };
   model.services.cron = swarmService(manifest.components.cron.image);
   model.services.report = swarmService();

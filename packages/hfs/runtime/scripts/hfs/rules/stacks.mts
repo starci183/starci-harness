@@ -14,6 +14,7 @@
 import { braceVariants, globExpression } from '../../lib/glob.mjs';
 import { declaredStack, findStackDeclaration, readBranchProfiles, readGateDeclarations, STACK_ROOT, text } from '../../lib/stack-declaration.mjs';
 import { found } from './read.mjs';
+import { declaredUnits, ENVIRONMENT_LEVELS, legacyEnvironmentKeys, legacyLayoutMessage, legacyPathOf, UNIT_SOURCE } from '../../lib/stack-units.mjs';
 import { hostCrontabFindings, stacksRuntimeFindings } from './stacks-runtime.mjs';
 import type { Parsed, Resolver } from './rule-types.mjs';
 
@@ -22,25 +23,31 @@ export const BRANCH_PROFILE_INVALID = 'HFS_BRANCH_PROFILE_INVALID';
 export const GATE_DECLARATION_INVALID = 'HFS_GATE_DECLARATION_INVALID';
 const STACKS_SLOT = 'app.starcistacks';
 const HOST_SONAR_ROOT = '.claude/ext/sonar';
-const INSIDE_SECRETS = /^[^/]+\/secrets\/[^/]+\.enc(?:\.yaml)?$/;
+const INSIDE_SECRETS = new RegExp(String.raw`^${UNIT_SOURCE}/secrets/[^/]+\.enc(?:\.yaml)?$`, 'u');
 /** The folders of .starcistacks/ that are no environment, each with what it holds: the one list every stack check reads. */
 export const RESERVED_STACK_FOLDERS: ReadonlyMap<string, string> = new Map([['cache', 'the committed check cache'], ['brand', 'the brand sheet the images are prompted from (PROJECT-BRAND-1)'], ['canvas', 'the design canvas drawn before code'], ['security', 'the time-boxed audit exceptions (PROJECT-LINT-5)'], ['images', 'the image folders of the services the app customises'], ['seeds', 'the shared seed level'], ['hosts', 'the host files of the VPSes the app runs on (starci host plan)']]);
 
 /** The anchored expressions of a slot's `allows` entries: `<name>` is one path segment, braces alternate. */
-const allowedExpressions = (allows: Parsed) => allows.flatMap((entry: Parsed) => braceVariants(entry.replace(/<[a-z][a-z0-9-]*>/g, '*'))).map((variant: Parsed) => globExpression(variant.endsWith('/') ? `${variant}**` : variant));
+/** `<env>` is one of the environments (dev, staging, prod); every other `<name>` is one segment. */
+const allowedExpressions = (allows: Parsed) => allows.flatMap((entry: Parsed) => braceVariants(entry.replaceAll('<env>', `{${ENVIRONMENT_LEVELS.join(',')}}`).replace(/<[a-z][a-z0-9-]*>/g, '*'))).map((variant: Parsed) => globExpression(variant.endsWith('/') ? `${variant}**` : variant));
 
 const shapeFinding = (file: string, message: string, extra?: Parsed) => found(STACKS_SHAPE, file, message, extra);
 
 function treeFindings(files: string[], allowed: Parsed, prefix: string) {
   const findings = [];
+  // A folder that is neither reserved nor an environment is the one-level layout of before (.starcistacks/<env>/): one finding per folder, naming the verb.
+  const legacy = new Set<string>();
   // `cache` and `canvas` are reserved, each its own slot and never an environment: .starcistacks/cache/ is the committed check cache (slot app.starcistacks.cache), written by
   // the CLI; .starcistacks/canvas/ is the design canvas (slot app.starcistacks.canvas, PROJECT-GALLERY-6), written by the /claude-design lanes; .starcistacks/brand/ is the brand
   // sheet the images are prompted from (slot app.starcistacks.brand, PROJECT-BRAND-1), scaffolded once and edited by the app.
   for (const file of files.filter((f: Parsed) => f.startsWith(prefix) && !f.startsWith(`${prefix}cache/`) && !f.startsWith(`${prefix}brand/`) && !f.startsWith(`${prefix}canvas/`) && !f.startsWith(`${prefix}security/`))) {
     const rel = file.slice(prefix.length);
-    if (/\.enc(?:\.yaml)?$/.test(rel) && !INSIDE_SECRETS.test(rel)) findings.push(shapeFinding(file, `${file} is a sealed secret outside <env>/secrets/<slug>.enc.yaml; move it to .starcistacks/<env>/secrets/`));
-    else if (!allowed.some((expression: Parsed) => expression.test(rel))) findings.push(shapeFinding(file, `${file} is not part of the standard .starcistacks shape (application-stacks.yaml, images/<name>/ and <env>/{README.md, environment.json, infra, runtime/{config,env}, secrets/<slug>.enc.yaml}, and the seed levels seeds/ and <env>/seeds/ with their seeds.yaml, sql/, data/ and files/); move or delete it`));
+    const old = legacyPathOf(file, RESERVED_STACK_FOLDERS);
+    if (old !== null) { legacy.add(old); continue; }
+    if (/\.enc(?:\.yaml)?$/.test(rel) && !INSIDE_SECRETS.test(rel)) findings.push(shapeFinding(file, `${file} is a sealed secret outside <env>/<stack>/secrets/<slug>.enc.yaml; move it to .starcistacks/<env>/<stack>/secrets/`));
+    else if (!allowed.some((expression: Parsed) => expression.test(rel))) findings.push(shapeFinding(file, `${file} is not part of the standard .starcistacks shape (application-stacks.yaml, images/<name>/ and <env>/<stack>/{README.md, environment.json, infra, runtime/{config,env}, secrets/<slug>.enc.yaml} with <env> one of dev, staging, prod, and the seed levels seeds/ and <env>/<stack>/seeds/ with their seeds.yaml, sql/, data/ and files/); move or delete it`));
   }
+  for (const old of legacy) findings.push(shapeFinding(old, legacyLayoutMessage(old)));
   return findings;
 }
 
@@ -53,6 +60,12 @@ function declarationFindings(files: string[], prefix: string, declaration: Parse
     if (environments !== null && typeof environments === 'object' && Object.hasOwn(environments, name)) findings.push(shapeFinding(declared, `${declared} declares an environment named ${name}; the name is reserved for ${holds} (.starcistacks/${name}/)`));
   }
   if (declaration.error) return [shapeFinding(declared, `${declared} cannot be read: ${declaration.error}`)];
+  for (const key of legacyEnvironmentKeys(declaration.doc)) findings.push(shapeFinding(declared, `${declared} ${legacyLayoutMessage(`environments.${key}`)}`));
+  const stacks = declaration.doc?.stacks;
+  for (const unit of declaredUnits(declaration.doc)) {
+    const stack = unit.split('/')[1] as string;
+    if (stacks === null || typeof stacks !== 'object' || !Object.hasOwn(stacks, stack)) findings.push(shapeFinding(declared, `${declared} environments.${unit} runs the stack ${stack}, which stacks: does not declare; declare stacks.${stack} with what it runs`));
+  }
   for (const problem of readBranchProfiles(declaration.doc).problems) findings.push(found(BRANCH_PROFILE_INVALID, declared, `${declared} ${problem.at}: ${problem.message}`));
   for (const problem of readGateDeclarations(declaration.doc).problems) findings.push(found(GATE_DECLARATION_INVALID, declared, `${declared} ${problem.at}: ${problem.message}`));
   const services = declaration.doc?.services;
