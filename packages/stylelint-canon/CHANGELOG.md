@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## Unreleased (lane h-grammar-radius, 2026-12-11)
+## 2.9.14 - 2026-12-11
 
 - Added `starci/radius-role`: an app tunes its corners only through `--radius`. It refuses a px, rem, em or % `border-radius`, any other
   radius custom property (`--field-radius` included) and a read of the corner tokens `@starci/grammar` 0.64.69 deleted, in every stylesheet.

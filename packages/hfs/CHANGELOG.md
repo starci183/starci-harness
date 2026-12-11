@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.45 - 2026-12-11
+
+- Changed (train 2026-12-11 b): the canon pins name `@starci/stylelint-canon` 2.9.14, which adds `starci/radius-role` (an app tunes its corners only through `--radius`; a px, rem, em or % `border-radius`, another radius custom property and a corner token `@starci/grammar` 0.64.69 deleted are refused).
+- App follow-up: `npx starci app sync --execute` renders the 2.9.14 pin; a stylesheet the new rule refuses drops its own corner and lets the Grammar part draw its role (`@starci/grammar` 0.64.69 notes).
+
 ## 6.17.44 - 2026-12-11
 
 - Added (h-k3s-ci-deploy, R294, R251, owner 2026-12-11 "ci cd phải tuân thủ chứ?"): a k3s environment may declare `deploy.auto: true` and CI deploys it from a release tag `v*`, behind the required reviewers of its GitHub Environment. R294 admits it only with `approval: reviewers` and `deploy.remote` (STACKS_DEPLOY_CONFIG_INVALID otherwise). ci.yml gets a `deploy-<env>` job after the verdict and the images job that calls the new managed reusable `.github/workflows/k3s-deploy.yml` (slot `app.ci-k3s-deploy`, `managedWhen: [k3s-ci]`; sync retires it when no k3s environment declares auto): its jobs bind the Environment, open the sealed `vps-ci` transport with `SOPS_AGE_KEY`, and run `stack connect`, `stack deploy --tag <tag> --rollback-on-fail --execute` and `stack disconnect`; a dispatch deploys or rolls back by hand. ci-standard and R251 accept a `deploy-` job that calls k3s-deploy.yml.
