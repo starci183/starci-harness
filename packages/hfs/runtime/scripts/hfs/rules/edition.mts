@@ -1,6 +1,4 @@
-// edition.mts - R212, the one app edition. It reports what no slot path can state:
-//   - HFS_EDITION_DEPRECATED, a warning: hfs.json still names `edition`. Any value is accepted and ignored (there is one edition,
-//     what the live apps run); the field is dropped in a later train, so the finding asks for its removal and never blocks;
+// edition.mts - R212, the one app shape. It reports what no slot path can state:
 //   - a backing service that is not declared or not used: a client library of a service of ruleParams.be.backing (bullmq for
 //     redis) or a declared pattern that needs one (queue) while hfs.json sides.be.backing does not declare it is
 //     HFS_BACKING_UNDECLARED, and a declared service no dependency of the app consumes is HFS_BACKING_UNUSED. A declared service is also
@@ -15,7 +13,6 @@ import { found, readJson, readText } from './read.mjs';
 import { DEPENDENCY_SECTIONS } from './fe-no-tests.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
 
-export const HFS_EDITION_DEPRECATED = 'HFS_EDITION_DEPRECATED';
 export const HFS_BACKING_UNDECLARED = 'HFS_BACKING_UNDECLARED';
 export const HFS_BACKING_UNUSED = 'HFS_BACKING_UNUSED';
 
@@ -68,13 +65,6 @@ function integrationImported({ repoRoot, files, service, beFolder }: { repoRoot:
     && specifiers(file).some((specifier) => lands(specifier, file, 0, new Set())));
 }
 
-/** The warning of a declaration that still names the deprecated `edition` field. */
-function deprecationFindings(repoRoot: string) {
-  const declaration = readJson(repoRoot, 'hfs.json');
-  if (!isPlainObject(declaration) || declaration.kind !== 'app' || declaration.edition === undefined) return [];
-  return [found(HFS_EDITION_DEPRECATED, 'hfs.json', `hfs.json names edition ${JSON.stringify(declaration.edition)}: an app has one edition (R212), so the field is ignored; remove it, a later train drops it`, { edition: declaration.edition, level: 'warning' })];
-}
-
 function dependencyFindings(rel: string, pkg: Parsed, { catalog, declared }: { catalog: Parsed; declared: Parsed }) {
   const findings = [];
   for (const section of DEPENDENCY_SECTIONS) {
@@ -118,7 +108,6 @@ export function editionFindings({ repoRoot, files, all = files, repo, manifest, 
   else if (withDeclaration && repo.profile === 'be') beView = repo;
   const catalog = backingCatalog(manifest);
   const findings = [
-    ...(withDeclaration && repo.profile === 'app' ? deprecationFindings(repoRoot) : []),
     ...(beView ? backingFindings({ repoRoot, beView, catalog, files: all, beFolder: repo.profile === 'app' ? 'be' : '' }) : []),
   ];
   const declared = new Set((repo.profile === 'app' ? repo.sides?.be?.backing : repo.backing) ?? []);

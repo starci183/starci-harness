@@ -12,7 +12,7 @@ const CONTRACT = 'be/contracts/shop/schema.graphql';
 const DOCUMENT = 'fe/apps/web/src/modules/api/graphql/product.graphql';
 const SCHEMA = 'type Query { product(id: ID!): Product! }\ntype Product { id: ID!, name: String! }\n';
 
-function check(t: TestContext, edition: string, document: string) {
+function check(t: TestContext, document: string) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-document-coverage-'));
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
   const entries = { [CONTRACT]: SCHEMA, [DOCUMENT]: document };
@@ -22,26 +22,24 @@ function check(t: TestContext, edition: string, document: string) {
     fs.writeFileSync(target, text);
   }
   // reason: the rule's declared context has no `repo`, yet the spec feeds it the edition it is proven in; a variable (not a literal) carries it.
-  const context = { repoRoot, files: Object.keys(entries), repo: { edition } };
+  const context = { repoRoot, files: Object.keys(entries), repo: {} };
   return feContractFindings(context);
 }
 
-for (const edition of ['lite'] as const) {
-  test(`FE_GRAPHQL_CONTRACT (${edition}): a document selecting an undeclared field is refused`, (t) => {
-    const findings = check(t, edition, 'query Product($id: ID!) { product(id: $id) { id price } }');
-    assert.deepEqual(findings.map(({ code, path: file, operation, service }) => [code, file, operation, service]), [
-      ['FE_GRAPHQL_CONTRACT', DOCUMENT, 'Product', 'shop'],
-    ]);
-    assert.match(findings[0]!.message, /price is not a field of Product/);
-  });
+test(`FE_GRAPHQL_CONTRACT: a document selecting an undeclared field is refused`, (t) => {
+  const findings = check(t, 'query Product($id: ID!) { product(id: $id) { id price } }');
+  assert.deepEqual(findings.map(({ code, path: file, operation, service }) => [code, file, operation, service]), [
+    ['FE_GRAPHQL_CONTRACT', DOCUMENT, 'Product', 'shop'],
+  ]);
+  assert.match(findings[0]!.message, /price is not a field of Product/);
+});
 
-  test(`FE_GRAPHQL_CONTRACT (${edition}): a document omitting a required argument is refused`, (t) => {
-    const findings = check(t, edition, 'query Product { product { id name } }');
-    assert.deepEqual(findings.map(({ code }) => code), ['FE_GRAPHQL_CONTRACT']);
-    assert.match(findings[0]!.message, /omits id/);
-  });
+test(`FE_GRAPHQL_CONTRACT: a document omitting a required argument is refused`, (t) => {
+  const findings = check(t, 'query Product { product { id name } }');
+  assert.deepEqual(findings.map(({ code }) => code), ['FE_GRAPHQL_CONTRACT']);
+  assert.match(findings[0]!.message, /omits id/);
+});
 
-  test(`FE_GRAPHQL_CONTRACT (${edition}): a document matching its serving contract passes`, (t) => {
-    assert.deepEqual(check(t, edition, 'query Product($id: ID!) { product(id: $id) { id name } }'), []);
-  });
-}
+test(`FE_GRAPHQL_CONTRACT: a document matching its serving contract passes`, (t) => {
+  assert.deepEqual(check(t, 'query Product($id: ID!) { product(id: $id) { id name } }'), []);
+});

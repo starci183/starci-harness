@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import type { AuthClient } from "../client/index.ts"
-import type { AuthPrincipal, PrincipalVerifier as LitePrincipalVerifier } from "../server/index.ts"
+import type { AuthPrincipal, PrincipalVerifier as ServerPrincipalVerifier } from "../server/index.ts"
 import type { OidcAuthClient } from "../client/oidc/index.ts"
 import { createOidcClient } from "../client/oidc/index.ts"
 import type { OidcClientOutcome, OidcPrincipal, PrincipalVerifier } from "../contracts/oidc.ts"
@@ -11,13 +11,13 @@ import { FakeOidcIssuer } from "../testing/index.ts"
 /** The part of `AuthClient` of `@starci/auth/client` a session consumer reads; the OIDC client answers all of it. */
 type SessionSurface = Pick<AuthClient, "signOut" | "renew" | "accessToken" | "peek" | "user" | "headers" | "drop" | "subscribe" | "getSnapshot" | "getServerSnapshot" | "watch">
 
-describe("one interface in both editions", () => {
+describe("one interface for both verifiers", () => {
     it("the OIDC verifier is a PrincipalVerifier of @starci/auth, so a guard typed against it does not change", async () => {
         const issuer = await FakeOidcIssuer.create()
         const oidc = createOidc(issuer.options())
-        const lite: LitePrincipalVerifier = oidc.verifier
+        const server: ServerPrincipalVerifier = oidc.verifier
         const own: PrincipalVerifier = oidc.verifier
-        const outcome = await lite.verify(await issuer.mintAccessToken({ sub: "u" }))
+        const outcome = await server.verify(await issuer.mintAccessToken({ sub: "u" }))
         assert.equal(outcome.kind, "ok")
         assert.equal((await own.verify("junk")).kind, "refused")
         const principal: AuthPrincipal = outcome.value

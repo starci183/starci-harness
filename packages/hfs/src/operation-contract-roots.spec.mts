@@ -1,5 +1,5 @@
 // proves: HFS_UNUSED_FILE
-// The operation emitter is a real consumer of one declared API-app source entry, in both editions.
+// The operation emitter is a real consumer of one declared API-app source entry.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +16,7 @@ export const OPERATIONS = register({ 'health.read@1': query() });`;
 
 interface Owner { slot: string; root: string }
 
-function fixture(t: TestContext, edition: string, { entry = DIRECT, kind = 'api', declared = true }: { entry?: string; kind?: string; declared?: boolean } = {}) {
+function fixture(t: TestContext, { entry = DIRECT, kind = 'api', declared = true }: { entry?: string; kind?: string; declared?: boolean } = {}) {
   const root = mkdtemp(t, 'hfs-operation-contract-roots-');
   const contents = {
     'apps/core/src/main.ts': 'export {};',
@@ -52,7 +52,7 @@ function fixture(t: TestContext, edition: string, { entry = DIRECT, kind = 'api'
     files, edges, ownerRoots: new Map(), unit: () => null,
     abs: (file: string) => files.has(relativeOf(file)) ? relativeOf(file) : null,
     resolver: {
-      repo: { profile: 'be', edition }, ownerOf,
+      repo: { profile: 'be' }, ownerOf,
       classifyPath: () => ({ slot: null }), ruleParams: () => ({}),
       slot: (id: string) => ({ tier: id.startsWith('be.app.') ? 'app' : 'platform', requires: ['main.ts', 'app.module.ts'] }),
     },
@@ -63,29 +63,27 @@ function fixture(t: TestContext, edition: string, { entry = DIRECT, kind = 'api'
     .violations.filter(finding => finding.ruleId === 'HFS_UNUSED_FILE').map(finding => finding.path);
 }
 
-for (const edition of ['lite'] as const) {
-  test(`operation contract root ${edition}: the emitter consumes its declared API entry and follows aliases and reexports`, t => {
-    const alias = DIRECT.replace('export const OPERATIONS = register(', 'const declare = register; export const OPERATIONS = declare(');
-    for (const entry of [DIRECT, alias, `export { OPERATIONS } from '../../../${PLATFORM}';`]) {
-      const findings = fixture(t, edition, { entry });
-      assert.equal(findings.includes(ENTRY), false);
-      assert.equal(findings.includes('apps/core/src/extra.ts'), true, 'other optional app files retain dead-file enforcement');
-    }
-  });
+test(`operation contract root: the emitter consumes its declared API entry and follows aliases and reexports`, t => {
+  const alias = DIRECT.replace('export const OPERATIONS = register(', 'const declare = register; export const OPERATIONS = declare(');
+  for (const entry of [DIRECT, alias, `export { OPERATIONS } from '../../../${PLATFORM}';`]) {
+    const findings = fixture(t, { entry });
+    assert.equal(findings.includes(ENTRY), false);
+    assert.equal(findings.includes('apps/core/src/extra.ts'), true, 'other optional app files retain dead-file enforcement');
+  }
+});
 
-  test(`operation contract root ${edition}: arbitrary, empty and asserted registrations remain dead`, t => {
-    const invalid = [
-      'export const OPERATIONS = { "health.read@1": {} };',
-      'const defineOperations = <T>(table: T): T => table; export const OPERATIONS = defineOperations({ "health.read@1": {} });',
-      `import { defineOperations } from '../../../${PLATFORM}/operation.policy'; export const OPERATIONS = defineOperations({});`,
-      `import { defineOperations } from '../../../${PLATFORM}/operation.policy'; export const OPERATIONS = defineOperations({} as { 'health.read@1': unknown });`,
-      DIRECT.replace('export const OPERATIONS', 'export const UNRELATED'),
-    ];
-    for (const entry of invalid) assert.equal(fixture(t, edition, { entry }).includes(ENTRY), true);
-  });
+test(`operation contract root: arbitrary, empty and asserted registrations remain dead`, t => {
+  const invalid = [
+    'export const OPERATIONS = { "health.read@1": {} };',
+    'const defineOperations = <T>(table: T): T => table; export const OPERATIONS = defineOperations({ "health.read@1": {} });',
+    `import { defineOperations } from '../../../${PLATFORM}/operation.policy'; export const OPERATIONS = defineOperations({});`,
+    `import { defineOperations } from '../../../${PLATFORM}/operation.policy'; export const OPERATIONS = defineOperations({} as { 'health.read@1': unknown });`,
+    DIRECT.replace('export const OPERATIONS', 'export const UNRELATED'),
+  ];
+  for (const entry of invalid) assert.equal(fixture(t, { entry }).includes(ENTRY), true);
+});
 
-  test(`operation contract root ${edition}: an undeclared app or worker operation file is not an emitter entry`, t => {
-    assert.equal(fixture(t, edition, { declared: false }).includes(ENTRY), true);
-    assert.equal(fixture(t, edition, { kind: 'worker' }).includes(ENTRY), true);
-  });
-}
+test(`operation contract root: an undeclared app or worker operation file is not an emitter entry`, t => {
+  assert.equal(fixture(t, { declared: false }).includes(ENTRY), true);
+  assert.equal(fixture(t, { kind: 'worker' }).includes(ENTRY), true);
+});

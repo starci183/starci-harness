@@ -51,7 +51,7 @@ const shoot = (root: string, id: string, widths: (keyof typeof PNG)[] = ['1440',
   for (const width of widths) write(root, `gallery/pages/${id}/${width}.png`, PNG[width]);
 };
 const design = (findingsOf: ReturnType<typeof run>) => findingsOf.filter((finding) => finding.code.startsWith('HFS_APP_GALLERY_DESIGN_') && finding.code !== 'HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING');
-const run = (root: string, edition = 'lite') => appGalleryFindings({ repoRoot: root, repo: { kind: 'app', edition } as never, isRoot: true, all: [] }) as { code: string; path: string; message: string; local?: boolean; level?: string }[];
+const run = (root: string) => appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all: [] }) as { code: string; path: string; message: string; local?: boolean; level?: string }[];
 const codes = (list: { code: string }[]): string[] => list.map((finding) => finding.code);
 
 test('the design codes ship with the check, all but the manifest are localOnly, and the canvas folder .starcistacks/canvas/ has its tracked slot', () => {
@@ -90,108 +90,102 @@ test('parseDesign: the shape, the page ids, the statuses, approvedAt from approv
   assert.match(one({ status: 'built', board: BOARD, approvedAt: APPROVED, note: 1 }), /unknown key "note"/u);
 });
 
-for (const edition of ['lite'] as const) {
-  test(`an unreadable or misshapen manifest is HFS_APP_GALLERY_DESIGN_MANIFEST, an error even in --env local`, (t) => {
-    const broken = design(run(app(t, [], '{ "areas": '), edition));
-    assert.deepEqual(codes(broken), ['HFS_APP_GALLERY_DESIGN_MANIFEST']);
-    assert.equal(broken[0]?.path, '.starcistacks/canvas/design.json');
-    assert.equal(broken[0]?.local, undefined);
-    assert.equal(broken[0]?.level, 'error');
-    assert.deepEqual(codes(design(run(app(t, [], { areas: ['customers'], pages: { 'customers/list': { status: 'approved', board: BOARD } } }), edition))), ['HFS_APP_GALLERY_DESIGN_MANIFEST']);
-  });
+test(`an unreadable or misshapen manifest is HFS_APP_GALLERY_DESIGN_MANIFEST, an error even in --env local`, (t) => {
+  const broken = design(run(app(t, [], '{ "areas": ')));
+  assert.deepEqual(codes(broken), ['HFS_APP_GALLERY_DESIGN_MANIFEST']);
+  assert.equal(broken[0]?.path, '.starcistacks/canvas/design.json');
+  assert.equal(broken[0]?.local, undefined);
+  assert.equal(broken[0]?.level, 'error');
+  assert.deepEqual(codes(design(run(app(t, [], { areas: ['customers'], pages: { 'customers/list': { status: 'approved', board: BOARD } } })))), ['HFS_APP_GALLERY_DESIGN_MANIFEST']);
+});
 
-  test(`a built page with no gallery screen is HFS_APP_GALLERY_DESIGN_PAGE_MISSING; an approved page waits for its build`, (t) => {
-    const root = app(t, [], { areas: ['customers'], pages: { 'customers/list': { status: 'built', board: BOARD, approvedAt: APPROVED, shots: SHOTS }, 'customers/list-empty': { status: 'approved', board: BOARD, approvedAt: APPROVED } } });
-    const found = design(run(root, edition));
-    assert.deepEqual(codes(found), ['HFS_APP_GALLERY_DESIGN_PAGE_MISSING']);
-    assert.match(found[0]?.message ?? '', /customers\/list is built and gallery\/pages\/customers\/list\/explain\.md does not exist/u);
-    assert.equal(found[0]?.local, true);
-  });
+test(`a built page with no gallery screen is HFS_APP_GALLERY_DESIGN_PAGE_MISSING; an approved page waits for its build`, (t) => {
+  const root = app(t, [], { areas: ['customers'], pages: { 'customers/list': { status: 'built', board: BOARD, approvedAt: APPROVED, shots: SHOTS }, 'customers/list-empty': { status: 'approved', board: BOARD, approvedAt: APPROVED } } });
+  const found = design(run(root));
+  assert.deepEqual(codes(found), ['HFS_APP_GALLERY_DESIGN_PAGE_MISSING']);
+  assert.match(found[0]?.message ?? '', /customers\/list is built and gallery\/pages\/customers\/list\/explain\.md does not exist/u);
+  assert.equal(found[0]?.local, true);
+});
 
-  test(`a screen of a designed area with no entry or a drafted one is built without any finding: design needs no owner approval`, (t) => {
-    const root = app(t, ['customers/list', 'customers/list-empty', 'customers/detail', 'orders/list'], {
-      areas: ['customers'],
-      pages: { 'customers/list': { status: 'approved', board: BOARD, approvedAt: APPROVED }, 'customers/list-empty': { status: 'drafted', board: BOARD } },
-    });
-    assert.deepEqual(codes(design(run(root, edition))), []);
+test(`a screen of a designed area with no entry or a drafted one is built without any finding: design needs no owner approval`, (t) => {
+  const root = app(t, ['customers/list', 'customers/list-empty', 'customers/detail', 'orders/list'], {
+    areas: ['customers'],
+    pages: { 'customers/list': { status: 'approved', board: BOARD, approvedAt: APPROVED }, 'customers/list-empty': { status: 'drafted', board: BOARD } },
   });
+  assert.deepEqual(codes(design(run(root))), []);
+});
 
-  test(`a built page without a recorded sha, or whose work tree holds shots without one width, is HFS_APP_GALLERY_DESIGN_SHOT_MISSING`, (t) => {
-    const root = app(t, ['customers/list'], { areas: ['customers'], pages: { 'customers/list': { status: 'built', board: BOARD, approvedAt: APPROVED, shots: { '1440': SHOTS['1440'] } } } });
-    let found = design(run(root, edition));
-    assert.deepEqual(codes(found), ['HFS_APP_GALLERY_DESIGN_SHOT_MISSING']);
-    assert.match(found[0]?.message ?? '', /records no sha of its 390 shot/u);
-    assert.equal(found[0]?.path, '.starcistacks/canvas/design.json', 'judged from the manifest: a fresh checkout has no PNG');
-    write(root, '.starcistacks/canvas/design.json', JSON.stringify({ areas: ['customers'], pages: { 'customers/list': { status: 'built', board: BOARD, approvedAt: APPROVED, shots: SHOTS } } }));
-    assert.deepEqual(design(run(root, edition)), [], 'no PNG in the work tree (CI): the recorded shas stand');
-    shoot(root, 'customers/list', ['1440']);
-    found = design(run(root, edition));
-    assert.deepEqual(codes(found), ['HFS_APP_GALLERY_DESIGN_SHOT_MISSING']);
-    assert.equal(found[0]?.path, 'gallery/pages/customers/list/390.png');
-    shoot(root, 'customers/list');
-    assert.deepEqual(design(run(root, edition)), [], 'both shots, equal to the record');
-  });
+test(`a built page without a recorded sha, or whose work tree holds shots without one width, is HFS_APP_GALLERY_DESIGN_SHOT_MISSING`, (t) => {
+  const root = app(t, ['customers/list'], { areas: ['customers'], pages: { 'customers/list': { status: 'built', board: BOARD, approvedAt: APPROVED, shots: { '1440': SHOTS['1440'] } } } });
+  let found = design(run(root));
+  assert.deepEqual(codes(found), ['HFS_APP_GALLERY_DESIGN_SHOT_MISSING']);
+  assert.match(found[0]?.message ?? '', /records no sha of its 390 shot/u);
+  assert.equal(found[0]?.path, '.starcistacks/canvas/design.json', 'judged from the manifest: a fresh checkout has no PNG');
+  write(root, '.starcistacks/canvas/design.json', JSON.stringify({ areas: ['customers'], pages: { 'customers/list': { status: 'built', board: BOARD, approvedAt: APPROVED, shots: SHOTS } } }));
+  assert.deepEqual(design(run(root)), [], 'no PNG in the work tree (CI): the recorded shas stand');
+  shoot(root, 'customers/list', ['1440']);
+  found = design(run(root));
+  assert.deepEqual(codes(found), ['HFS_APP_GALLERY_DESIGN_SHOT_MISSING']);
+  assert.equal(found[0]?.path, 'gallery/pages/customers/list/390.png');
+  shoot(root, 'customers/list');
+  assert.deepEqual(design(run(root)), [], 'both shots, equal to the record');
+});
 
-  test(`a shot record older than the approval, or a shot that is not the recorded one, is HFS_APP_GALLERY_DESIGN_SHOT_STALE`, (t) => {
-    const root = app(t, ['customers/list'], { areas: ['customers'], pages: { 'customers/list': { status: 'approved', board: BOARD, approvedAt: APPROVED, shots: SHOTS } } });
-    let found = design(run(root, edition));
-    assert.deepEqual(codes(found), ['HFS_APP_GALLERY_DESIGN_SHOT_STALE']);
-    assert.match(found[0]?.message ?? '', /is approved and still records shots/u);
-    write(root, '.starcistacks/canvas/design.json', JSON.stringify({ areas: ['customers'], pages: { 'customers/list': { status: 'matches', board: BOARD, approvedAt: APPROVED, shots: SHOTS } } }));
-    shoot(root, 'customers/list');
-    assert.deepEqual(design(run(root, edition)), []);
-    write(root, 'gallery/pages/customers/list/390.png', Buffer.from('shot again'));
-    found = design(run(root, edition));
-    assert.deepEqual(codes(found), ['HFS_APP_GALLERY_DESIGN_SHOT_STALE']);
-    assert.equal(found[0]?.path, 'gallery/pages/customers/list/390.png');
-    assert.match(found[0]?.message ?? '', /not the shot \.starcistacks\/canvas\/design\.json records for the matches page/u);
-    assert.ok(found.every((finding) => finding.local === true));
-  });
-}
+test(`a shot record older than the approval, or a shot that is not the recorded one, is HFS_APP_GALLERY_DESIGN_SHOT_STALE`, (t) => {
+  const root = app(t, ['customers/list'], { areas: ['customers'], pages: { 'customers/list': { status: 'approved', board: BOARD, approvedAt: APPROVED, shots: SHOTS } } });
+  let found = design(run(root));
+  assert.deepEqual(codes(found), ['HFS_APP_GALLERY_DESIGN_SHOT_STALE']);
+  assert.match(found[0]?.message ?? '', /is approved and still records shots/u);
+  write(root, '.starcistacks/canvas/design.json', JSON.stringify({ areas: ['customers'], pages: { 'customers/list': { status: 'matches', board: BOARD, approvedAt: APPROVED, shots: SHOTS } } }));
+  shoot(root, 'customers/list');
+  assert.deepEqual(design(run(root)), []);
+  write(root, 'gallery/pages/customers/list/390.png', Buffer.from('shot again'));
+  found = design(run(root));
+  assert.deepEqual(codes(found), ['HFS_APP_GALLERY_DESIGN_SHOT_STALE']);
+  assert.equal(found[0]?.path, 'gallery/pages/customers/list/390.png');
+  assert.match(found[0]?.message ?? '', /not the shot \.starcistacks\/canvas\/design\.json records for the matches page/u);
+  assert.ok(found.every((finding) => finding.local === true));
+});
 
 test('the design canvas folder is a slot of its own: its files are owned, no stacks shape finding, never an environment', async (t) => {
   const { openHfs } = await import('../runtime/scripts/hfs/slots.mjs');
   const { stacksFindings, RESERVED_STACK_FOLDERS } = await import('../runtime/scripts/hfs/rules/stacks.mjs');
   assert.ok(RESERVED_STACK_FOLDERS.has('canvas'));
-  for (const edition of ['lite'] as const) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-canvas-slot-'));
-    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', edition, project: 'canvas-slot', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } }));
-    const opened = openHfs({ repoRoot: root });
-    const canvas = ['.starcistacks/canvas/design.json', '.starcistacks/canvas/tokens.css', '.starcistacks/canvas/canvas.css', '.starcistacks/canvas/briefs/01-customers-list.md', '.starcistacks/canvas/pages/01-customers-list.html', '.starcistacks/canvas/web-design.html'];
-    for (const file of canvas) assert.equal(opened.classifyPath(file).status, 'owned', `${file}`);
-    assert.deepEqual(stacksFindings({ repoRoot: root, files: canvas, resolver: opened }), []);
-  }
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-canvas-slot-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'canvas-slot', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } }));
+  const opened = openHfs({ repoRoot: root });
+  const canvas = ['.starcistacks/canvas/design.json', '.starcistacks/canvas/tokens.css', '.starcistacks/canvas/canvas.css', '.starcistacks/canvas/briefs/01-customers-list.md', '.starcistacks/canvas/pages/01-customers-list.html', '.starcistacks/canvas/web-design.html'];
+  for (const file of canvas) assert.equal(opened.classifyPath(file).status, 'owned', `${file}`);
+  assert.deepEqual(stacksFindings({ repoRoot: root, files: canvas, resolver: opened }), []);
 });
 
 // The critique record (PROJECT-GALLERY-7 item 3): a matches page needs "## Phương án đã cân nhắc" in its explain.md.
-for (const edition of ['lite'] as const) {
-  test(`a matches page without the options section is an error from the release on, and info (not final yet) before it`, (t) => {
-    const page = (extra: Record<string, unknown>) => ({ areas: ['customers'], pages: { 'customers/list': { status: 'matches', board: BOARD, approvedAt: APPROVED, shots: SHOTS, ...extra } } });
-    const critique = (root: string) => run(root, edition).filter((finding) => finding.code === 'HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING');
-    const root = app(t, ['customers/list'], page({ matchedAt: '2026-11-18T16:00:00+07:00' }));
-    let found = critique(root);
-    assert.equal(found.length, 1);
-    assert.equal(found[0]?.level, 'error');
-    assert.equal(found[0]?.local, undefined);
-    assert.equal(found[0]?.path, 'gallery/pages/customers/list/explain.md');
-    write(root, '.starcistacks/canvas/design.json', JSON.stringify(page({ matchedAt: '2026-11-17T09:00:00+07:00' })));
-    found = critique(root);
-    assert.deepEqual(found.map((finding) => finding.level), ['info']);
-    assert.match(found[0]?.message ?? '', /not final yet/u);
-    write(root, '.starcistacks/canvas/design.json', JSON.stringify(page({})));
-    assert.deepEqual(critique(root).map((finding) => finding.level), ['info'], 'no matchedAt: an older matches page');
-    write(root, 'gallery/pages/customers/list/explain.md', `${EXPLAIN('customers')}\n## Phương án đã cân nhắc\n\n- Hai tab: loại, thành hai dải điều hướng chồng nhau.\n- Một thanh công cụ: chọn.\n`);
-    write(root, '.starcistacks/canvas/design.json', JSON.stringify(page({ matchedAt: '2026-11-18T16:00:00+07:00' })));
-    assert.deepEqual(critique(root), [], 'the section is a record, not a region: no region problem either');
-    write(root, 'gallery/pages/customers/list/explain.md', `${EXPLAIN('customers')}\n## Phương án đã cân nhắc\n`);
-    assert.equal(critique(root).length, 1, 'an empty section is no record');
-  });
+test(`a matches page without the options section is an error from the release on, and info (not final yet) before it`, (t) => {
+  const page = (extra: Record<string, unknown>) => ({ areas: ['customers'], pages: { 'customers/list': { status: 'matches', board: BOARD, approvedAt: APPROVED, shots: SHOTS, ...extra } } });
+  const critique = (root: string) => run(root).filter((finding) => finding.code === 'HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING');
+  const root = app(t, ['customers/list'], page({ matchedAt: '2026-11-18T16:00:00+07:00' }));
+  let found = critique(root);
+  assert.equal(found.length, 1);
+  assert.equal(found[0]?.level, 'error');
+  assert.equal(found[0]?.local, undefined);
+  assert.equal(found[0]?.path, 'gallery/pages/customers/list/explain.md');
+  write(root, '.starcistacks/canvas/design.json', JSON.stringify(page({ matchedAt: '2026-11-17T09:00:00+07:00' })));
+  found = critique(root);
+  assert.deepEqual(found.map((finding) => finding.level), ['info']);
+  assert.match(found[0]?.message ?? '', /not final yet/u);
+  write(root, '.starcistacks/canvas/design.json', JSON.stringify(page({})));
+  assert.deepEqual(critique(root).map((finding) => finding.level), ['info'], 'no matchedAt: an older matches page');
+  write(root, 'gallery/pages/customers/list/explain.md', `${EXPLAIN('customers')}\n## Phương án đã cân nhắc\n\n- Hai tab: loại, thành hai dải điều hướng chồng nhau.\n- Một thanh công cụ: chọn.\n`);
+  write(root, '.starcistacks/canvas/design.json', JSON.stringify(page({ matchedAt: '2026-11-18T16:00:00+07:00' })));
+  assert.deepEqual(critique(root), [], 'the section is a record, not a region: no region problem either');
+  write(root, 'gallery/pages/customers/list/explain.md', `${EXPLAIN('customers')}\n## Phương án đã cân nhắc\n`);
+  assert.equal(critique(root).length, 1, 'an empty section is no record');
+});
 
-  test(`only a matches page may carry matchedAt, as an ISO timestamp`, () => {
-    const one = (page: unknown) => parseDesign(JSON.stringify({ areas: ['customers'], pages: { 'customers/list': page } })).problems.join(';');
-    assert.equal(one({ status: 'matches', board: BOARD, approvedAt: APPROVED, shots: SHOTS, matchedAt: '2026-11-18T16:00:00+07:00' }), '');
-    assert.match(one({ status: 'built', board: BOARD, approvedAt: APPROVED, shots: SHOTS, matchedAt: '2026-11-18T16:00:00+07:00' }), /only a matches page has it/u);
-    assert.match(one({ status: 'matches', board: BOARD, approvedAt: APPROVED, shots: SHOTS, matchedAt: '2026-11-18' }), /only a matches page has it/u);
-  });
-}
+test(`only a matches page may carry matchedAt, as an ISO timestamp`, () => {
+  const one = (page: unknown) => parseDesign(JSON.stringify({ areas: ['customers'], pages: { 'customers/list': page } })).problems.join(';');
+  assert.equal(one({ status: 'matches', board: BOARD, approvedAt: APPROVED, shots: SHOTS, matchedAt: '2026-11-18T16:00:00+07:00' }), '');
+  assert.match(one({ status: 'built', board: BOARD, approvedAt: APPROVED, shots: SHOTS, matchedAt: '2026-11-18T16:00:00+07:00' }), /only a matches page has it/u);
+  assert.match(one({ status: 'matches', board: BOARD, approvedAt: APPROVED, shots: SHOTS, matchedAt: '2026-11-18' }), /only a matches page has it/u);
+});

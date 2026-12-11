@@ -28,9 +28,9 @@ function nestConfiguration(apps: App[]): NestConfiguration {
   };
 }
 
-function fixture(t: TestContext, edition: string, apps: App[] = MULTIPLE_APPS, mutate?: (cli: NestConfiguration) => void) {
+function fixture(t: TestContext, apps: App[] = MULTIPLE_APPS, mutate?: (cli: NestConfiguration) => void) {
   const repo = {
-    hfs: 3, kind: 'app', edition, project: 'demo',
+    hfs: 3, kind: 'app', project: 'demo',
     sides: { be: { apps }, fe: { apps: [] } },
   };
   const configuration = nestConfiguration(apps);
@@ -43,55 +43,53 @@ function fixture(t: TestContext, edition: string, apps: App[] = MULTIPLE_APPS, m
   return { repoRoot, files: ['hfs.json', NEST_CLI], repo };
 }
 
-for (const edition of ['lite'] as const) {
-  test(`accepts valid single-service and multiple-service Nest monorepos`, (t) => {
-    assert.deepEqual(monorepoFindings(fixture(t, edition, SINGLE_APP)), []);
-    assert.deepEqual(monorepoFindings(fixture(t, edition)), []);
-  });
+test(`accepts valid single-service and multiple-service Nest monorepos`, (t) => {
+  assert.deepEqual(monorepoFindings(fixture(t, SINGLE_APP)), []);
+  assert.deepEqual(monorepoFindings(fixture(t)), []);
+});
 
-  test(`rejects invalid Nest CLI JSON`, (t) => {
-    const input = fixture(t, edition);
-    fs.writeFileSync(path.join(input.repoRoot, NEST_CLI), '{');
+test(`rejects invalid Nest CLI JSON`, (t) => {
+  const input = fixture(t);
+  fs.writeFileSync(path.join(input.repoRoot, NEST_CLI), '{');
+  assert.deepEqual(monorepoFindings(input).map(({ code }) => code), ['HFS_MONO_NEST_PROJECTS']);
+});
+
+test(`rejects a missing or false Nest monorepo flag`, (t) => {
+  for (const monorepo of [undefined, false]) {
+    const input = fixture(t, SINGLE_APP, (cli) => { cli.monorepo = monorepo; });
     assert.deepEqual(monorepoFindings(input).map(({ code }) => code), ['HFS_MONO_NEST_PROJECTS']);
-  });
+  }
+});
 
-  test(`rejects a missing or false Nest monorepo flag`, (t) => {
-    for (const monorepo of [undefined, false]) {
-      const input = fixture(t, edition, SINGLE_APP, (cli) => { cli.monorepo = monorepo; });
-      assert.deepEqual(monorepoFindings(input).map(({ code }) => code), ['HFS_MONO_NEST_PROJECTS']);
-    }
+test(`rejects projects missing from or added beyond the declared back-end apps`, (t) => {
+  const missing = fixture(t, MULTIPLE_APPS, (cli) => { delete cli.projects.worker; });
+  assert.deepEqual(monorepoFindings(missing).map(({ code }) => code), ['HFS_MONO_NEST_PROJECTS']);
+  const extra = fixture(t, MULTIPLE_APPS, (cli) => {
+    cli.projects.billing = { type: 'application', root: 'apps/billing', sourceRoot: 'apps/billing/src' };
   });
+  assert.deepEqual(monorepoFindings(extra).map(({ code }) => code), ['HFS_MONO_NEST_PROJECTS']);
+});
 
-  test(`rejects projects missing from or added beyond the declared back-end apps`, (t) => {
-    const missing = fixture(t, edition, MULTIPLE_APPS, (cli) => { delete cli.projects.worker; });
-    assert.deepEqual(monorepoFindings(missing).map(({ code }) => code), ['HFS_MONO_NEST_PROJECTS']);
-    const extra = fixture(t, edition, MULTIPLE_APPS, (cli) => {
-      cli.projects.billing = { type: 'application', root: 'apps/billing', sourceRoot: 'apps/billing/src' };
+test(`rejects invalid Nest project type, root and sourceRoot independently`, (t) => {
+  for (const [field, value] of [['type', 'library'], ['root', 'src'], ['sourceRoot', 'src/core']] as [keyof NestProject, string][]) {
+    const input = fixture(t, MULTIPLE_APPS, (cli) => { (cli.projects.core as NestProject)[field] = value; });
+    assert.deepEqual(monorepoFindings(input).map(({ code }) => code), ['HFS_MONO_NEST_PROJECTS']);
+  }
+});
+
+test(`rejects a default Nest project that is a worker or undeclared app`, (t) => {
+  for (const name of ['worker', 'billing']) {
+    const input = fixture(t, MULTIPLE_APPS, (cli) => {
+      cli.root = `apps/${name}`;
+      cli.sourceRoot = `apps/${name}/src`;
     });
-    assert.deepEqual(monorepoFindings(extra).map(({ code }) => code), ['HFS_MONO_NEST_PROJECTS']);
-  });
+    assert.deepEqual(monorepoFindings(input).map(({ code }) => code), ['HFS_MONO_NEST_PROJECTS']);
+  }
+});
 
-  test(`rejects invalid Nest project type, root and sourceRoot independently`, (t) => {
-    for (const [field, value] of [['type', 'library'], ['root', 'src'], ['sourceRoot', 'src/core']] as [keyof NestProject, string][]) {
-      const input = fixture(t, edition, MULTIPLE_APPS, (cli) => { (cli.projects.core as NestProject)[field] = value; });
-      assert.deepEqual(monorepoFindings(input).map(({ code }) => code), ['HFS_MONO_NEST_PROJECTS']);
-    }
-  });
-
-  test(`rejects a default Nest project that is a worker or undeclared app`, (t) => {
-    for (const name of ['worker', 'billing']) {
-      const input = fixture(t, edition, MULTIPLE_APPS, (cli) => {
-        cli.root = `apps/${name}`;
-        cli.sourceRoot = `apps/${name}/src`;
-      });
-      assert.deepEqual(monorepoFindings(input).map(({ code }) => code), ['HFS_MONO_NEST_PROJECTS']);
-    }
-  });
-
-  test(`rejects a default Nest sourceRoot outside its declared API app`, (t) => {
-    const input = fixture(t, edition, MULTIPLE_APPS, (cli) => { cli.sourceRoot = 'apps/worker/src'; });
-    const findings = monorepoFindings(input);
-    assert.deepEqual(findings.map(({ code }) => code), ['HFS_MONO_NEST_PROJECTS']);
-    assert.deepEqual(findings.map(({ path: file }) => file), [NEST_CLI]);
-  });
-}
+test(`rejects a default Nest sourceRoot outside its declared API app`, (t) => {
+  const input = fixture(t, MULTIPLE_APPS, (cli) => { cli.sourceRoot = 'apps/worker/src'; });
+  const findings = monorepoFindings(input);
+  assert.deepEqual(findings.map(({ code }) => code), ['HFS_MONO_NEST_PROJECTS']);
+  assert.deepEqual(findings.map(({ path: file }) => file), [NEST_CLI]);
+});

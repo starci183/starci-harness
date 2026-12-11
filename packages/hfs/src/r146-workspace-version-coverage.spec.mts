@@ -7,9 +7,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { monorepoFindings, FE_APP_SCRIPTS } from '../runtime/scripts/hfs/rules/monorepo.mjs';
 
-function workspaceFindings(edition: string, section: string, version: string | null) {
+function workspaceFindings(section: string, version: string | null) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-r146-'));
-  const repo = { hfs: 3, kind: 'app', edition, project: 'demo', sides: { be: { apps: [] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
+  const repo = { hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
   const dependencies = version === null ? {} : { '@demo/ui': version };
   const files = {
     'package.json': { workspaces: ['fe/apps/*', 'fe/packages/*'], packageManager: 'npm@11.6.2', devDependencies: { turbo: '2.8.20' } },
@@ -29,23 +29,21 @@ function workspaceFindings(edition: string, section: string, version: string | n
   }
 }
 
-for (const edition of ['lite'] as const) {
-  test(`passing sibling workspace dependencies use exactly star in every dependency section`, () => {
-    for (const section of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
-      assert.deepEqual(workspaceFindings(edition, section, '*'), []);
-      assert.equal(workspaceFindings(edition, section, '*').some(item => item.code === 'HFS_MONO_WORKSPACE_DEP'), false);
-    }
-  });
+test(`passing sibling workspace dependencies use exactly star in every dependency section`, () => {
+  for (const section of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
+    assert.deepEqual(workspaceFindings(section, '*'), []);
+    assert.equal(workspaceFindings(section, '*').some(item => item.code === 'HFS_MONO_WORKSPACE_DEP'), false);
+  }
+});
 
-  test(`violating sibling workspace versions and missing declarations are refused`, () => {
-    for (const section of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
-      for (const version of ['1.2.3', '^1.2.3', 'workspace:*', 'file:../../packages/ui', null]) {
-        const findings = workspaceFindings(edition, section, version);
-        assert.equal(findings.length, 1, `${section}: ${version}`);
-        assert.equal(findings[0]?.code, 'HFS_MONO_WORKSPACE_DEP');
-        assert.equal(findings[0]?.path, 'fe/apps/web/package.json');
-        assert.equal(findings[0]?.dependency, '@demo/ui');
-      }
+test(`violating sibling workspace versions and missing declarations are refused`, () => {
+  for (const section of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
+    for (const version of ['1.2.3', '^1.2.3', 'workspace:*', 'file:../../packages/ui', null]) {
+      const findings = workspaceFindings(section, version);
+      assert.equal(findings.length, 1, `${section}: ${version}`);
+      assert.equal(findings[0]?.code, 'HFS_MONO_WORKSPACE_DEP');
+      assert.equal(findings[0]?.path, 'fe/apps/web/package.json');
+      assert.equal(findings[0]?.dependency, '@demo/ui');
     }
-  });
-}
+  }
+});

@@ -1,6 +1,6 @@
 /**
- * The lite persistence law (catalog R334 `BE_PERSISTENCE_NO_RAW_SQL`; contexts/code/be/persistence.md BE-PERSISTENCE-4):
- * lite TypeScript holds no SQL text outside the test world. A table is read and written through its TypeORM entity on an
+ * The persistence law (catalog R334 `BE_PERSISTENCE_NO_RAW_SQL`; contexts/code/be/persistence.md BE-PERSISTENCE-4):
+ * TypeScript holds no SQL text outside the test world. A table is read and written through its TypeORM entity on an
  * EntityManager (`find`, `save`, `update`, `delete`, `upsert`, a pessimistic `lock` option, `createQueryBuilder(Entity, "alias")`
  * with named parameters); anything else is a database function called through `callDbFunction` of `platform/database`.
  *
@@ -68,17 +68,17 @@ const callPattern = (names: readonly string[]): RegExp | null => {
     return new RegExp(`^\\s*SELECT\\s+(?:\\*\\s+FROM\\s+)?(?:${alternatives})\\s*\\([\\s\\S]*\\)\\s*(?:AS\\s+\\w+)?\\s*;?\\s*$`, "i")
 }
 
-/** Lite TypeScript holds no SQL text outside the test world: entities, or a function through `callDbFunction`. */
+/** TypeScript holds no SQL text outside the test world: entities, or a function through `callDbFunction`. */
 export const noRawSql: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "Lite TypeScript holds no SQL text outside the test world: tables go through entities on an EntityManager, functions through callDbFunction of a listed name." },
+        docs: { description: "TypeScript holds no SQL text outside the test world: tables go through entities on an EntityManager, functions through callDbFunction of a listed name." },
         schema: [],
         messages: {
             query: "`.query(` runs SQL text outside the test world. Read and write through the entity on the EntityManager (`find`, `save`, `update`, `upsert`, a `lock` option, `createQueryBuilder(Entity, \"alias\")` with named parameters; a spec, builder or fixture on `world.db.<connection>`), and call a database function through `callDbFunction(manager, name, args)` (`advisoryXactLock` and `notify` do). Only `platform/database/database.client.ts` composes SQL text; a file whose text is not the app's own (the tracked seed, a customer data source, an outside session) is listed in hfs.json `sides.be.sqlPassThrough` with a reason and passes a plain string, never a template or a `+`.",
-            template: "A `sql` template outside the test world. Lite TypeScript holds no SQL text: build the query with the EntityManager or `createQueryBuilder(Entity, \"alias\")`, or call a database function through `callDbFunction`. Raw SQL for a privilege, row-level-security, catalog, cron or pgmq probe lives in `src/tests/world`.",
+            template: "A `sql` template outside the test world. TypeScript holds no SQL text: build the query with the EntityManager or `createQueryBuilder(Entity, \"alias\")`, or call a database function through `callDbFunction`. Raw SQL for a privilege, row-level-security, catalog, cron or pgmq probe lives in `src/tests/world`.",
             sqlFile: "A `*.sql.ts` file outside the test world. Only `src/tests/world` holds SQL text files; a query fragment or a function wrapper is named for what it is (`<name>.columns.ts`, `auth-doors.ts`).",
-            sqlTagImport: "`sql`, `ident`, `SqlText` and `SqlIdent` are imported outside the test world. Lite TypeScript holds no SQL text: use an entity on the EntityManager or `callDbFunction`.",
+            sqlTagImport: "`sql`, `ident`, `SqlText` and `SqlIdent` are imported outside the test world. TypeScript holds no SQL text: use an entity on the EntityManager or `callDbFunction`.",
             worldCallHelper: "This world statement only calls a listed database function. Call it through `callDbFunction(world.db.<connection>, name, args)`; the world keeps raw SQL for what neither an entity nor a listed function expresses.",
             worldTableWrite: "This world statement writes an application table. Write it through the entity on `world.db.<connection>` (`save`, `update`, `delete`, `upsert`), or seed it with the area's builder (R98); the world keeps raw SQL for probes.",
             builder: "A query builder must name its entity: `manager.createQueryBuilder(Entity, \"alias\")` on the injected EntityManager. A table-name string, a builder with no entity and a Repository bypass the entity mapping.",
@@ -148,7 +148,7 @@ export const noRawSql: RuleModule = {
     },
 }
 
-/** The rule of the lite persistence law, by name. */
+/** The rule of the persistence law, by name. */
 export const rules = { "no-raw-sql": noRawSql } satisfies Rules
-/** On at error; the catalog limits it to lite. */
+/** On at error. */
 export const recommended: Recommended = { "starci-be/no-raw-sql": "error" }

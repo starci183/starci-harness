@@ -80,8 +80,8 @@ const CONNECTIONS = [
     { name: "billing", envPrefix: "BILLING", owner: "billing", isolation: "schema" },
 ]
 const APPS = [{ name: "identity", kind: "api" }, { name: "order", kind: "api" }, { name: "billing", kind: "api" }, { name: "cli", kind: "cli" }]
-const repo = (t: TestContext, edition: "full" | "lite", files: Readonly<Record<string, string>> = {}, options: { readonly connections?: SideDeclaration["connections"]; readonly apps?: readonly { readonly name: string; readonly kind: string }[] } = {}) => {
-    const f = projectFixture({ edition, files: { ...BASE, ...files }, declaration: { connections: options.connections ?? CONNECTIONS, databases: Object.fromEntries((options.connections ?? CONNECTIONS).map((connection) => [connection.name, { schema: connection.name, apps: [connection.owner ?? connection.name] }])) }, apps: options.apps ?? APPS })
+const repo = (t: TestContext, files: Readonly<Record<string, string>> = {}, options: { readonly connections?: SideDeclaration["connections"]; readonly apps?: readonly { readonly name: string; readonly kind: string }[] } = {}) => {
+    const f = projectFixture({ files: { ...BASE, ...files }, declaration: { connections: options.connections ?? CONNECTIONS, databases: Object.fromEntries((options.connections ?? CONNECTIONS).map((connection) => [connection.name, { schema: connection.name, apps: [connection.owner ?? connection.name] }])) }, apps: options.apps ?? APPS })
     t.after(f.cleanup)
     return f
 }
@@ -112,71 +112,69 @@ const publisher = (prefix: string) => [
     '}',
 ].join('\n')
 
-for (const edition of ['lite'] as const) {
-    test(edition + ' context-owner accepts owned composition and rejects a foreign context', (t) => {
-        const files = { 'apps/order/src/app.module.ts': registration([ORDER_ENTRY, BILLING_ENTRY]) }
-        const f = repo(t, edition, files)
-        f.tester.run('context-owner', ruleNamed(rules, 'context-owner'), {
-            valid: [{ filename: f.at('apps/identity/src/app.module.ts'), code: BASE['apps/identity/src/app.module.ts'] }],
-            invalid: [{
-                filename: f.at('apps/order/src/app.module.ts'),
-                code: files['apps/order/src/app.module.ts'],
-                errors: [
-                    { message: /App order imports src.modules.domain.billing, a capability of context billing of billing/ },
-                    { message: /App order composes database billing, the context of billing/ },
-                ],
-            }],
-        })
-    })
+test('context-owner accepts owned composition and rejects a foreign context', (t) => {
+      const files = { 'apps/order/src/app.module.ts': registration([ORDER_ENTRY, BILLING_ENTRY]) }
+      const f = repo(t, files)
+      f.tester.run('context-owner', ruleNamed(rules, 'context-owner'), {
+          valid: [{ filename: f.at('apps/identity/src/app.module.ts'), code: BASE['apps/identity/src/app.module.ts'] }],
+          invalid: [{
+              filename: f.at('apps/order/src/app.module.ts'),
+              code: files['apps/order/src/app.module.ts'],
+              errors: [
+                  { message: /App order imports src.modules.domain.billing, a capability of context billing of billing/ },
+                  { message: /App order composes database billing, the context of billing/ },
+              ],
+          }],
+      })
+  })
 
-    test(edition + ' context-coupling accepts a same-context import and rejects a foreign context', (t) => {
-        const files = {
-            [DOMAIN + '/order/clean.service.ts']: "import { CartService } from '../cart';\nexport const local = CartService;\n",
-            [DOMAIN + '/order/foreign.service.ts']: "import { IdentityService } from '../identity';\nexport const foreign = IdentityService;\n",
-        }
-        const f = repo(t, edition, files)
-        f.tester.run('context-coupling', ruleNamed(rules, 'context-coupling'), {
-            valid: [{ filename: f.at(DOMAIN + '/order/clean.service.ts'), code: textAt(files, DOMAIN + '/order/clean.service.ts') }],
-            invalid: [{
-                filename: f.at(DOMAIN + '/order/foreign.service.ts'),
-                code: textAt(files, DOMAIN + '/order/foreign.service.ts'),
-                errors: [{ message: /imports src.modules.domain.identity .context identity./ }],
-            }],
-        })
-    })
+  test('context-coupling accepts a same-context import and rejects a foreign context', (t) => {
+      const files = {
+          [DOMAIN + '/order/clean.service.ts']: "import { CartService } from '../cart';\nexport const local = CartService;\n",
+          [DOMAIN + '/order/foreign.service.ts']: "import { IdentityService } from '../identity';\nexport const foreign = IdentityService;\n",
+      }
+      const f = repo(t, files)
+      f.tester.run('context-coupling', ruleNamed(rules, 'context-coupling'), {
+          valid: [{ filename: f.at(DOMAIN + '/order/clean.service.ts'), code: textAt(files, DOMAIN + '/order/clean.service.ts') }],
+          invalid: [{
+              filename: f.at(DOMAIN + '/order/foreign.service.ts'),
+              code: textAt(files, DOMAIN + '/order/foreign.service.ts'),
+              errors: [{ message: /imports src.modules.domain.identity .context identity./ }],
+          }],
+      })
+  })
 
-    test(edition + ' context-transaction accepts one manager and rejects a second connection', (t) => {
-        const files = {
-            [DOMAIN + '/order/clean.service.ts']: service('  async place() { await this.entityManager.transaction(async (manager) => { await manager.save(1); }); }'),
-            [DOMAIN + '/order/foreign.service.ts']: service('  async place() { await this.entityManager.transaction(async (manager) => { await manager.save(1); await this.billingManager.save(2); }); }'),
-        }
-        const f = repo(t, edition, files)
-        f.tester.run('context-transaction', ruleNamed(rules, 'context-transaction'), {
-            valid: [{ filename: f.at(DOMAIN + '/order/clean.service.ts'), code: textAt(files, DOMAIN + '/order/clean.service.ts') }],
-            invalid: [{
-                filename: f.at(DOMAIN + '/order/foreign.service.ts'),
-                code: textAt(files, DOMAIN + '/order/foreign.service.ts'),
-                errors: [{ message: /uses the entity manager of connection billing/ }],
-            }],
-        })
-    })
+  test('context-transaction accepts one manager and rejects a second connection', (t) => {
+      const files = {
+          [DOMAIN + '/order/clean.service.ts']: service('  async place() { await this.entityManager.transaction(async (manager) => { await manager.save(1); }); }'),
+          [DOMAIN + '/order/foreign.service.ts']: service('  async place() { await this.entityManager.transaction(async (manager) => { await manager.save(1); await this.billingManager.save(2); }); }'),
+      }
+      const f = repo(t, files)
+      f.tester.run('context-transaction', ruleNamed(rules, 'context-transaction'), {
+          valid: [{ filename: f.at(DOMAIN + '/order/clean.service.ts'), code: textAt(files, DOMAIN + '/order/clean.service.ts') }],
+          invalid: [{
+              filename: f.at(DOMAIN + '/order/foreign.service.ts'),
+              code: textAt(files, DOMAIN + '/order/foreign.service.ts'),
+              errors: [{ message: /uses the entity manager of connection billing/ }],
+          }],
+      })
+  })
 
-    test(edition + ' context-platform-tables accepts registered tables and rejects a missing registration', (t) => {
-        const files = {
-            ...busFiles,
-            'apps/order/src/app.module.ts': withBus([BUS_ORDER_ENTRY]),
-            'apps/cli/src/app.module.ts': withBus([IDENTITY_ENTRY, BUS_ORDER_ENTRY, BILLING_ENTRY]),
-            [DOMAIN + '/order/publisher.service.ts']: publisher('Order'),
-            [DOMAIN + '/billing/publisher.service.ts']: publisher('Billing'),
-        }
-        const f = repo(t, edition, files)
-        f.tester.run('context-platform-tables', ruleNamed(rules, 'context-platform-tables'), {
-            valid: [{ filename: f.at(DOMAIN + '/order/publisher.service.ts'), code: textAt(files, DOMAIN + '/order/publisher.service.ts') }],
-            invalid: [{
-                filename: f.at(DOMAIN + '/billing/publisher.service.ts'),
-                code: textAt(files, DOMAIN + '/billing/publisher.service.ts'),
-                errors: [{ message: /passes the entity manager of connection billing to event-bus, but the tables of event-bus are not registered on billing/ }],
-            }],
-        })
-    })
-}
+  test('context-platform-tables accepts registered tables and rejects a missing registration', (t) => {
+      const files = {
+          ...busFiles,
+          'apps/order/src/app.module.ts': withBus([BUS_ORDER_ENTRY]),
+          'apps/cli/src/app.module.ts': withBus([IDENTITY_ENTRY, BUS_ORDER_ENTRY, BILLING_ENTRY]),
+          [DOMAIN + '/order/publisher.service.ts']: publisher('Order'),
+          [DOMAIN + '/billing/publisher.service.ts']: publisher('Billing'),
+      }
+      const f = repo(t, files)
+      f.tester.run('context-platform-tables', ruleNamed(rules, 'context-platform-tables'), {
+          valid: [{ filename: f.at(DOMAIN + '/order/publisher.service.ts'), code: textAt(files, DOMAIN + '/order/publisher.service.ts') }],
+          invalid: [{
+              filename: f.at(DOMAIN + '/billing/publisher.service.ts'),
+              code: textAt(files, DOMAIN + '/billing/publisher.service.ts'),
+              errors: [{ message: /passes the entity manager of connection billing to event-bus, but the tables of event-bus are not registered on billing/ }],
+          }],
+      })
+  })

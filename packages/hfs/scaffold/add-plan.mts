@@ -103,14 +103,14 @@ export function readAddContext(input: AddInput): AddContext {
 }
 
 /** The built-in migrate and seed groups come from its one CLI bootstrap, without a second instance tree. */
-export function addBuiltinLiteCli({ noun, name, repo, repoRoot, manifest }: Pick<AddContext, 'noun' | 'name' | 'repo' | 'repoRoot' | 'manifest'>): { created: string[], registered: { patterns: string[], kinds: string[] }, notes: string[] } | null {
+export function addBuiltinCli({ noun, name, repo, repoRoot, manifest }: Pick<AddContext, 'noun' | 'name' | 'repo' | 'repoRoot' | 'manifest'>): { created: string[], registered: { patterns: string[], kinds: string[] }, notes: string[] } | null {
   if (noun !== 'cli' || !['migrate', 'seed'].includes(name)) return null;
   if (repo.sides.be.apps.some((app: { kind: string }) => app.kind === 'cli')) throw new ScaffoldError('HFS_ADD_EXISTS', `the cli already carries its built-in ${name} group`);
-  return { created: ensureCliApp({ root: repoRoot, manifest, repo }), registered: { patterns: [], kinds: ['cli'] }, notes: [LITE_CLI_INSTALL] };
+  return { created: ensureCliApp({ root: repoRoot, manifest, repo }), registered: { patterns: [], kinds: ['cli'] }, notes: [CLI_INSTALL] };
 }
 
 /** The step a new cli app leaves the owner: its runtime dependency is in package.json, not yet installed. */
-export const LITE_CLI_INSTALL = 'npm install (the cli app adds nest-commander to package.json), then starci app check';
+export const CLI_INSTALL = 'npm install (the cli app adds nest-commander to package.json), then starci app check';
 
 const readTopic = (topic: string) => ({ id: topic, doc: parseYaml(fs.readFileSync(path.join(TOPICS_DIR, `${topic}.yaml`), 'utf8')) });
 
@@ -130,7 +130,7 @@ const selectApiEntries = (entries: readonly TreeEntry[]): TreeEntry[] => entries
 });
 
 /** Extra api templates stay in the same template set as the pattern topics. */
-export const liteApiTemplates = () => selectApiEntries(readTree('api')).map(entry => entry.template).filter((template): template is string => Boolean(template));
+export const apiTemplates = () => selectApiEntries(readTree('api')).map(entry => entry.template).filter((template): template is string => Boolean(template));
 
 function topicsOfPatterns(patterns: readonly string[]): Set<string> {
   const topics = new Set<string>();
@@ -196,12 +196,11 @@ const renderBody = (text: string, forms: Forms, template: string): string => tex
 export const fillKnownForms = (text: string, forms: Readonly<Record<string, string>>): string => text.replace(PLACEHOLDER, (whole: string, name: string) => forms[name] ?? whole);
 
 function treesOf({ topics, repo, noun, spec }: { topics: ReadonlySet<string>, repo: AddContext['repo'], noun: string, spec: AddKindSpec }): Map<string, TreeEntry[]> {
-  const liteApi = noun === 'api';
   const contract = apiContractOf(repo);
   return new Map([...topics].map((topic): [string, TreeEntry[]] => {
     const read = selectQueueEntries(topic, selectWebhookEntries(readTree(topic)));
     const entries = entriesForContract(read, contract);
-    return [topic, liteApi && topic === spec.topic ? selectApiEntries(entries) : entries];
+    return [topic, noun === 'api' && topic === spec.topic ? selectApiEntries(entries) : entries];
   }));
 }
 
@@ -211,7 +210,7 @@ function collectSlots(entries: readonly TreeEntry[], platform: boolean, slots: S
   }
 }
 
-/** Optional entries gate nothing; the generated instance and platform slots decide the edition. */
+/** Optional entries gate nothing; the generated instance and platform slots decide what the app carries. */
 function validateWrittenSlots({ specs, topics, trees, manifest, repo, noun }: { specs: ReadonlyArray<[string, AddKindSpec]>, topics: ReadonlySet<string>, trees: ReadonlyMap<string, TreeEntry[]>, manifest: AddContext['manifest'], repo: AddContext['repo'], noun: string }): void {
   const slots = new Set<string>();
   for (const [, spec] of specs) collectSlots(trees.get(spec.topic)!, false, slots);

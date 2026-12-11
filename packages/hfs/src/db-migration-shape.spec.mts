@@ -8,12 +8,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { checkDatabase } from '../runtime/scripts/hfs/rules/database.mjs';
 
-async function judge(t: TestContext, edition: string, name: string) {
+async function judge(t: TestContext, name: string) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-migration-'));
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
   fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify({
-    hfs: 3, kind: 'app', project: 'proof', edition,
-    sides: {
+    hfs: 3, kind: 'app', project: 'proof', sides: {
       be: {
         apps: [{ name: 'api', kind: 'api' }],
         connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'api', isolation: 'schema', provider: 'postgres' }],
@@ -27,15 +26,13 @@ async function judge(t: TestContext, edition: string, name: string) {
   return checkDatabase({ repoRoot, files: [file], git: () => ({ ok: false, stdout: '' }) });
 }
 
-for (const edition of ['lite'] as const) {
-  test(`DB_MIGRATION_SHAPE@${edition} rejects a migration with an impossible UTC stamp`, async (t) => {
-    const findings = await judge(t, edition, '20260230000000_baseline.sql');
-    assert.deepEqual(findings.map(({ code }) => code), ['DB_MIGRATION_SHAPE']);
-    assert.equal(findings[0]?.path, 'db/migrations/20260230000000_baseline.sql');
-    assert.match(findings[0]?.message ?? '', /no valid UTC time/);
-  });
+test(`DB_MIGRATION_SHAPE@ rejects a migration with an impossible UTC stamp`, async (t) => {
+  const findings = await judge(t, '20260230000000_baseline.sql');
+  assert.deepEqual(findings.map(({ code }) => code), ['DB_MIGRATION_SHAPE']);
+  assert.equal(findings[0]?.path, 'db/migrations/20260230000000_baseline.sql');
+  assert.match(findings[0]?.message ?? '', /no valid UTC time/);
+});
 
-  test(`DB_MIGRATION_SHAPE@${edition} accepts a real UTC stamp and kebab migration name`, async (t) => {
-    assert.deepEqual(await judge(t, edition, '20260228235959_create-items.sql'), []);
-  });
-}
+test(`DB_MIGRATION_SHAPE@ accepts a real UTC stamp and kebab migration name`, async (t) => {
+  assert.deepEqual(await judge(t, '20260228235959_create-items.sql'), []);
+});

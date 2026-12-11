@@ -1,4 +1,4 @@
-/** R86 SQL proofs exercise each edition's declared schema authority. */
+/** R86 SQL proofs exercise the declared schema authority. */
 // proves: BE_SQL_TABLE_OWNER
 // proves: BE_SQL_TABLE_OWNER
 import test from "node:test"
@@ -33,49 +33,32 @@ const LINES_CAPABILITY = {
     "src/modules/domain/purchase-lines/index.ts": "export const purchaseLines = 1;\n",
     [LINES_ROWS]: "export type PurchaseLineRow = { readonly id: string };\n",
 }
-const ENTITIES = {
-    "src/modules/domain/purchase/persistence/entities/purchase.entity.ts": 'import { Entity, PrimaryColumn } from "typeorm"; @Entity("purchase") export class PurchaseEntity { @PrimaryColumn({ type: "uuid" }) id!: string }\n',
-    "src/modules/domain/purchase/persistence/entities/purchase-line.entity.ts": 'import { Entity, PrimaryColumn } from "typeorm"; @Entity("purchase_lines") export class PurchaseLineEntity { @PrimaryColumn({ type: "uuid" }) id!: string }',
-    "src/modules/domain/purchase/persistence/entities/purchases.entity.ts": 'import { Entity, PrimaryColumn } from "typeorm"; @Entity("purchases") export class PurchasesEntity { @PrimaryColumn({ type: "uuid" }) id!: string }',
-    "src/modules/domain/identity/persistence/entities/identity.entity.ts": 'import { Entity, PrimaryColumn } from "typeorm"; @Entity("identity") export class IdentityEntity { @PrimaryColumn({ type: "uuid" }) id!: string }\n',
-}
 const TABLES_MIGRATION = ["purchase", "identity", "purchase_lines", "purchase_notes", "purchases"]
     .map((table) => `CREATE TABLE public.${table} (id uuid PRIMARY KEY);`).join("\n") + "\n"
 
-for (const edition of ['lite'] as const) {
-    test(`R86 accepts bounded own-table SQL and rejects foreign writes and unbounded reads in ${edition}`, (t) => {
-        const files = { ...FILES }
-        if ((edition as string) === "full") Object.assign(files, ENTITIES)
-        else Object.assign(files, LINES_CAPABILITY)
-        const fixture = projectFixture({
-            edition,
-            files,
-            rootFiles: { "db/migrations/core/20261023000000_tables.sql": TABLES_MIGRATION },
-        })
-        t.after(fixture.cleanup)
-        fixture.tester.run("sql-owner", ruleNamed(rules, "sql-owner"), {
-            valid: [
-                { filename: fixture.at(OWN_SQL), code: FILES[OWN_SQL] },
-                // a table named for the capability and an underscore (realtime_events of platform/realtime)
-                ...((edition as string) === "full"
-                    ? [{ filename: fixture.at(PREFIXED_SQL), code: FILES[PREFIXED_SQL] }]
-                    : [{ filename: fixture.at(NOTES_SQL), code: FILES[NOTES_SQL] }]),
-            ],
-            invalid: [
-                { filename: fixture.at(FOREIGN_SQL), code: FILES[FOREIGN_SQL], errors: [{ message: /BE_SQL_TABLE_OWNER/ }] },
-                { filename: fixture.at(UNBOUNDED_SQL), code: FILES[UNBOUNDED_SQL], errors: [{ message: /BE_SQL_TABLE_OWNER/ }] },
-                // a table named for another capability is that capability's even when it starts with this one's name
-                ...(edition === "lite"
-                    ? [{ filename: fixture.at(PREFIXED_SQL), code: FILES[PREFIXED_SQL], errors: [{ message: /BE_SQL_TABLE_OWNER/ }] }]
-                    : []),
-                // under sql schema authority a table that merely starts with the capability name is not its own (a full entity makes it so)
-                ...(edition === "lite"
-                    ? [{ filename: fixture.at(LOOKALIKE_SQL), code: FILES[LOOKALIKE_SQL], errors: [{ message: /BE_SQL_TABLE_OWNER/ }] }]
-                    : []),
-            ],
-        })
-    })
-}
+test(`R86 accepts bounded own-table SQL and rejects foreign writes and unbounded reads`, (t) => {
+      const files = { ...FILES, ...LINES_CAPABILITY }
+      const fixture = projectFixture({
+          files,
+          rootFiles: { "db/migrations/core/20261023000000_tables.sql": TABLES_MIGRATION },
+      })
+      t.after(fixture.cleanup)
+      fixture.tester.run("sql-owner", ruleNamed(rules, "sql-owner"), {
+          valid: [
+              { filename: fixture.at(OWN_SQL), code: FILES[OWN_SQL] },
+              // a table named for the capability and an underscore (realtime_events of platform/realtime)
+              { filename: fixture.at(NOTES_SQL), code: FILES[NOTES_SQL] },
+          ],
+          invalid: [
+              { filename: fixture.at(FOREIGN_SQL), code: FILES[FOREIGN_SQL], errors: [{ message: /BE_SQL_TABLE_OWNER/ }] },
+              { filename: fixture.at(UNBOUNDED_SQL), code: FILES[UNBOUNDED_SQL], errors: [{ message: /BE_SQL_TABLE_OWNER/ }] },
+              // a table named for another capability is that capability's even when it starts with this one's name
+              { filename: fixture.at(PREFIXED_SQL), code: FILES[PREFIXED_SQL], errors: [{ message: /BE_SQL_TABLE_OWNER/ }] },
+              // under sql schema authority a table that merely starts with the capability name is not its own
+              { filename: fixture.at(LOOKALIKE_SQL), code: FILES[LOOKALIKE_SQL], errors: [{ message: /BE_SQL_TABLE_OWNER/ }] },
+          ],
+      })
+  })
 
 const KEY_SQL = "src/modules/domain/purchase/persistence/key.sql.ts"
 const sqlRead = (text: string) => `import { sql } from '../../../platform/database';\nexport const READ = sql\`${text}\`;\n`
@@ -83,7 +66,7 @@ const keyRead = (where: string) => sqlRead(`SELECT id FROM public.purchase WHERE
 const COMPOSITE_TABLE = "CREATE TABLE public.purchase (workspace_id uuid NOT NULL, id text NOT NULL, PRIMARY KEY (workspace_id, id));"
 const KEY_LOOKUP = "workspace_id = $1 AND id = $2"
 
-/** The key lookups and queries one lite key check reads, over its migrations (and an archived migration it must ignore). */
+/** The key lookups and queries one key check reads, over its migrations (and an archived migration it must ignore). */
 interface LiteKeyCase {
     readonly migrations: readonly string[]
     readonly valid?: readonly string[]
@@ -93,7 +76,7 @@ interface LiteKeyCase {
     readonly archived?: string
 }
 
-/** The lite authority: ordered, tracked migrations under db/migrations. */
+/** The authority: ordered, tracked migrations under db/migrations. */
 const checkLiteKeys = (t: TestContext, { migrations, valid = [], validSql = [], invalid = [KEY_LOOKUP], invalidSql = [], archived = "" }: LiteKeyCase) => {
     const validFiles = Object.fromEntries([
         ...valid.map((where, index): [string, string] => [KEY_SQL.replace("key.sql", `valid-${index}.sql`), keyRead(where)]),
@@ -107,7 +90,7 @@ const checkLiteKeys = (t: TestContext, { migrations, valid = [], validSql = [], 
         ...Object.fromEntries(migrations.map((sql, index): [string, string] => [`db/migrations/core/20261024000${String(index).padStart(3, "0")}_keys.sql`, sql])),
         ...(archived ? { "db/migrations/core/archive/20261023000000_keys.sql": archived } : {}),
     }
-    const fixture = projectFixture({ edition: "lite", files: { ...FILES, ...validFiles, ...invalidFiles }, rootFiles })
+    const fixture = projectFixture({ files: { ...FILES, ...validFiles, ...invalidFiles }, rootFiles })
     t.after(fixture.cleanup)
     fixture.tester.run("sql-owner", ruleNamed(rules, "sql-owner"), {
         valid: Object.entries(validFiles).map(([file, code]) => ({ filename: fixture.at(file), code })),
@@ -219,12 +202,12 @@ test("R86 never applies public key metadata to another schema's table with the s
 })
 
 for (const constraint of ["id text PRIMARY KEY", "id text UNIQUE", "id text, CONSTRAINT identity UNIQUE (id)"]) {
-    test(`R86 proves a direct lite key constraint: ${constraint}`, (t) => {
+    test(`R86 proves a direct key constraint: ${constraint}`, (t) => {
         checkLiteKeys(t, { migrations: [`CREATE TABLE public.purchase (${constraint});`], valid: ["id = $1"], invalid: [] })
     })
 }
 
-test("R86 reads later lite ADD CONSTRAINT keys in migration order", (t) => {
+test("R86 reads later ADD CONSTRAINT keys in migration order", (t) => {
     checkLiteKeys(t, {
         migrations: [
             "CREATE TABLE public.purchase (workspace_id uuid, id text);",
@@ -255,7 +238,7 @@ for (const alteration of [
     "CREATE TABLE private.child (note text) INHERITS (public.purchase);",
     "CREATE FUNCTION public.remove_key() RETURNS void LANGUAGE plpgsql AS $$ BEGIN ALTER TABLE public.purchase DROP CONSTRAINT purchase_pkey; END $$; SELECT public.remove_key();",
 ]) {
-    test(`R86 does not retain stale lite uniqueness after ${alteration}`, (t) => {
+    test(`R86 does not retain stale uniqueness after ${alteration}`, (t) => {
         checkLiteKeys(t, { migrations: [COMPOSITE_TABLE, alteration] })
     })
 }
@@ -275,7 +258,7 @@ for (const ddl of [
     })
 }
 
-test("R86 does not use archived lite constraints", (t) => {
+test("R86 does not use archived constraints", (t) => {
     checkLiteKeys(t, { migrations: ["CREATE TABLE public.purchase (workspace_id uuid, id text);"], archived: COMPOSITE_TABLE })
 })
 

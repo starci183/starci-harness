@@ -207,7 +207,7 @@ function validateQueues(state: Parsed, inScope: (file: string) => boolean) {
   return state.findings.filter((finding: Parsed) => inScope(finding.path));
 }
 
-/** Cross-file R258 findings. A full app participates when it contains a db/ tree. */
+/** Cross-file R258 findings. An app participates when it contains a db/ tree. */
 export function databaseQueuesFindings(context: Parsed) {
   // The app-root pass owns the cross-file inventory; a side pass cannot see its migrations.
   if (context.appSide === true) return [];

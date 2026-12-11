@@ -38,10 +38,10 @@ interface QueueContext {
   inScope: (file: string) => boolean;
 }
 
-function fixture(t: TestContext, edition: string, contents: Contents, db: object = {}, be: object = {}): QueueContext {
+function fixture(t: TestContext, contents: Contents, db: object = {}, be: object = {}): QueueContext {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-db-queues-'));
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
-  const repo = { hfs: 3, kind: 'app', project: 'queues', edition, db, sides: { be: { apps: [{ name: 'api', kind: 'api' }], ...be } } };
+  const repo = { hfs: 3, kind: 'app', project: 'queues', db, sides: { be: { apps: [{ name: 'api', kind: 'api' }], ...be } } };
   const files = { 'hfs.json': JSON.stringify(repo), ...contents };
   for (const [file, content] of Object.entries(files)) {
     const target = path.join(repoRoot, ...file.split('/'));
@@ -51,17 +51,15 @@ function fixture(t: TestContext, edition: string, contents: Contents, db: object
   return { repoRoot, repo, files: Object.keys(files), all: Object.keys(files), inScope: () => true };
 }
 
-function judge(t: TestContext, edition: string, contents: Contents, db?: object, be?: object) {
-  const findings: Finding[] = databaseQueuesFindings(fixture(t, edition, contents, db, be));
+function judge(t: TestContext, contents: Contents, db?: object, be?: object) {
+  const findings: Finding[] = databaseQueuesFindings(fixture(t, contents, db, be));
   assert.equal(Array.isArray(findings), true, 'the finder is synchronous');
   assert.ok(findings.every((finding) => finding.level === 'error' && finding.path && finding.message));
   return findings;
 }
 
-function expectCode(t: TestContext, edition: string, contents: Contents, code: string, db?: object, be?: object) {
-  // A full app without a db/ tree runs no pgmq and is not judged.
-  if ((edition as string) === 'full' && !Object.keys(contents).some((file) => file.startsWith('db/'))) return [];
-  const findings = judge(t, edition, contents, db, be);
+function expectCode(t: TestContext, contents: Contents, code: string, db?: object, be?: object) {
+  const findings = judge(t, contents, db, be);
   assert.ok(findings.some((finding) => finding.code === code), `${code}: ${JSON.stringify(findings)}`);
   return findings;
 }
@@ -103,173 +101,164 @@ const badGrants = [
   'alter default privileges in schema pgmq grant select on tables to app_be;',
 ];
 
-for (const edition of ['lite'] as const) {
-  test(`the app root judges the migrations while a side scope is not judged twice`, (t) => {
-    const context = fixture(t, edition, { [QUEUE]: CONSTANT, [MIGRATION]: CREATE });
-    assert.ok(databaseQueuesFindings({ ...context, isRoot: true }).some((finding: Finding) => finding.code === 'DB_PGMQ_DECLARED'));
-    assert.deepEqual(databaseQueuesFindings({ ...context, isRoot: false, appSide: true }), []);
-  });
+test(`the app root judges the migrations while a side scope is not judged twice`, (t) => {
+  const context = fixture(t, { [QUEUE]: CONSTANT, [MIGRATION]: CREATE });
+  assert.ok(databaseQueuesFindings({ ...context, isRoot: true }).some((finding: Finding) => finding.code === 'DB_PGMQ_DECLARED'));
+  assert.deepEqual(databaseQueuesFindings({ ...context, isRoot: false, appSide: true }), []);
+});
 
-  test(`a standalone back-end scope reads its queue constants against the migrations`, (t) => {
-    const queue = QUEUE.slice(3);
-    const context = fixture(t, edition, { [queue]: CONSTANT, [MIGRATION]: CREATE });
-    const standalone = { ...context, repo: { ...context.repo, profile: 'be' }, isRoot: false, appSide: false };
-    assert.ok(databaseQueuesFindings(standalone).some((finding: Finding) => finding.code === 'DB_PGMQ_DECLARED' && finding.path === MIGRATION));
-    const retired = fixture(t, edition, { [queue]: CONSTANT, [MIGRATION]: CREATE, [NEXT]: DROP });
-    assert.deepEqual(databaseQueuesFindings({ ...retired, repo: { ...retired.repo, profile: 'be' }, isRoot: false, appSide: false }), []);
-  });
+test(`a standalone back-end scope reads its queue constants against the migrations`, (t) => {
+  const queue = QUEUE.slice(3);
+  const context = fixture(t, { [queue]: CONSTANT, [MIGRATION]: CREATE });
+  const standalone = { ...context, repo: { ...context.repo, profile: 'be' }, isRoot: false, appSide: false };
+  assert.ok(databaseQueuesFindings(standalone).some((finding: Finding) => finding.code === 'DB_PGMQ_DECLARED' && finding.path === MIGRATION));
+  const retired = fixture(t, { [queue]: CONSTANT, [MIGRATION]: CREATE, [NEXT]: DROP });
+  assert.deepEqual(databaseQueuesFindings({ ...retired, repo: { ...retired.repo, profile: 'be' }, isRoot: false, appSide: false }), []);
+});
 
-  test(`a queue constant on Redis and an owned event-bus topic queue with its app grants pass`, (t) => {
-    assert.deepEqual(judge(t, edition, { [QUEUE]: CONSTANT }), []);
-    assert.deepEqual(judge(t, edition, {
-      [TOPIC_FILE]: TOPIC_CONSTANT,
-      [MIGRATION]: `-- select pgmq.create('inert');\nselect "pgmq"."create"(queue_name => '${TOPIC}'::text);\n${CREATE_DEAD}\ngrant select, insert, update, delete on pgmq.q_${TOPIC}, pgmq.a_${TOPIC} to app_be;`,
-    }), []);
-    assert.deepEqual(judge(t, edition, { [TOPIC_FILE.slice(3)]: TOPIC_CONSTANT, [MIGRATION]: CREATE_TOPIC }), []);
-  });
+test(`a queue constant on Redis and an owned event-bus topic queue with its app grants pass`, (t) => {
+  assert.deepEqual(judge(t, { [QUEUE]: CONSTANT }), []);
+  assert.deepEqual(judge(t, {
+    [TOPIC_FILE]: TOPIC_CONSTANT,
+    [MIGRATION]: `-- select pgmq.create('inert');\nselect "pgmq"."create"(queue_name => '${TOPIC}'::text);\n${CREATE_DEAD}\ngrant select, insert, update, delete on pgmq.q_${TOPIC}, pgmq.a_${TOPIC} to app_be;`,
+  }), []);
+  assert.deepEqual(judge(t, { [TOPIC_FILE.slice(3)]: TOPIC_CONSTANT, [MIGRATION]: CREATE_TOPIC }), []);
+});
 
-  test(`an unowned or renamed pgmq queue is refused`, (t) => {
-    assert.deepEqual(codes(judge(t, edition, { [MIGRATION]: "select pgmq.create('jobs');" })), ['DB_PGMQ_DECLARED']);
-    const renamed = judge(t, edition, { [QUEUE]: CONSTANT, [MIGRATION]: "select pgmq.create('receipts_v2');" });
-    assert.equal(renamed.filter((finding) => finding.code === 'DB_PGMQ_DECLARED').length, 1);
-  });
+test(`an unowned or renamed pgmq queue is refused`, (t) => {
+  assert.deepEqual(codes(judge(t, { [MIGRATION]: "select pgmq.create('jobs');" })), ['DB_PGMQ_DECLARED']);
+  const renamed = judge(t, { [QUEUE]: CONSTANT, [MIGRATION]: "select pgmq.create('receipts_v2');" });
+  assert.equal(renamed.filter((finding) => finding.code === 'DB_PGMQ_DECLARED').length, 1);
+});
 
-  test(`a topic queue bound to its event name by a literal binding after its creation passes`, (t) => {
-    assert.deepEqual(judge(t, edition, topicMigration(BIND_TOPIC)), []);
-    assert.deepEqual(judge(t, edition, { ...topicMigration(BIND_TOPIC), [NEXT]: `select pgmq.unbind_topic('billing.receipt-paid', '${TOPIC}');` }), []);
-  });
+test(`a topic queue bound to its event name by a literal binding after its creation passes`, (t) => {
+  assert.deepEqual(judge(t, topicMigration(BIND_TOPIC)), []);
+  assert.deepEqual(judge(t, { ...topicMigration(BIND_TOPIC), [NEXT]: `select pgmq.unbind_topic('billing.receipt-paid', '${TOPIC}');` }), []);
+});
 
-  for (const [name, contents] of [
-    ['a binding of a queue no migration created', { [TOPIC_FILE]: TOPIC_CONSTANT, [MIGRATION]: `${BIND_TOPIC}\n${CREATE_TOPIC}` }],
-    ['a binding with a dynamic pattern', topicMigration(`select pgmq.bind_topic(current_setting('bus.pattern'), '${TOPIC}');`)],
-    ['a binding with a dynamic queue', topicMigration("select pgmq.bind_topic('billing.receipt-paid', current_setting('bus.queue'));")],
-    ['a binding in application SQL', { [TOPIC_FILE]: TOPIC_CONSTANT, [MIGRATION]: CREATE_TOPIC, 'be/src/modules/platform/event-bus/persistence/bind.sql.ts': `export const bind = sql\`${BIND_TOPIC}\`;` }],
-    ['a binding inside a function', topicMigration(`create function private.bind_topics() returns void language sql as $$${BIND_TOPIC}$$;`)],
-    ['a binding by dynamic SQL', topicMigration(`do $$begin execute 'select pgmq.bind_topic(''billing.receipt-paid'', ''${TOPIC}'')'; end$$;`)],
-  ] as [string, Contents][]) {
-    test(`DB_PGMQ_DECLARED ${name}`, (t) => { expectCode(t, edition, contents, 'DB_PGMQ_DECLARED'); });
-  }
+for (const [name, contents] of [
+  ['a binding of a queue no migration created', { [TOPIC_FILE]: TOPIC_CONSTANT, [MIGRATION]: `${BIND_TOPIC}\n${CREATE_TOPIC}` }],
+  ['a binding with a dynamic pattern', topicMigration(`select pgmq.bind_topic(current_setting('bus.pattern'), '${TOPIC}');`)],
+  ['a binding with a dynamic queue', topicMigration("select pgmq.bind_topic('billing.receipt-paid', current_setting('bus.queue'));")],
+  ['a binding in application SQL', { [TOPIC_FILE]: TOPIC_CONSTANT, [MIGRATION]: CREATE_TOPIC, 'be/src/modules/platform/event-bus/persistence/bind.sql.ts': `export const bind = sql\`${BIND_TOPIC}\`;` }],
+  ['a binding inside a function', topicMigration(`create function private.bind_topics() returns void language sql as $$${BIND_TOPIC}$$;`)],
+  ['a binding by dynamic SQL', topicMigration(`do $$begin execute 'select pgmq.bind_topic(''billing.receipt-paid'', ''${TOPIC}'')'; end$$;`)],
+] as [string, Contents][]) {
+  test(`DB_PGMQ_DECLARED ${name}`, (t) => { expectCode(t, contents, 'DB_PGMQ_DECLARED'); });
+}
 
-  test(`a pgmq queue of a queue constant dropped by a later migration passes`, (t) => {
-    assert.deepEqual(judge(t, edition, { [QUEUE]: CONSTANT, [MIGRATION]: `${CREATE}\ngrant select, insert on pgmq.q_receipts to app_be;`, [NEXT]: DROP }), []);
-  });
+test(`a pgmq queue of a queue constant dropped by a later migration passes`, (t) => {
+  assert.deepEqual(judge(t, { [QUEUE]: CONSTANT, [MIGRATION]: `${CREATE}\ngrant select, insert on pgmq.q_receipts to app_be;`, [NEXT]: DROP }), []);
+});
 
-  for (const [name, contents] of pgmqFailures) {
-    test(`DB_PGMQ_DECLARED ${name}`, (t) => { expectCode(t, edition, contents, 'DB_PGMQ_DECLARED'); });
-  }
+for (const [name, contents] of pgmqFailures) {
+  test(`DB_PGMQ_DECLARED ${name}`, (t) => { expectCode(t, contents, 'DB_PGMQ_DECLARED'); });
+}
 
-  for (const grant of badGrants) {
-    test(`DB_PGMQ_DECLARED refuses ${grant}`, (t) => {
-      assert.deepEqual(codes(judge(t, edition, topicMigration(grant))), ['DB_PGMQ_DECLARED']);
-      assert.deepEqual(judge(t, edition, topicMigration(`grant select on pgmq.q_${TOPIC} to app_be;`)), []);
-    });
-  }
-
-  test(`DB_PGMQ_DECLARED uses the declared application role`, (t) => {
-    const contents = topicMigration(`grant select on pgmq.q_${TOPIC}, pgmq.a_${TOPIC} to receipt_be;`);
-    assert.deepEqual(judge(t, edition, contents, { appRole: 'receipt_be' }), []);
-    expectCode(t, edition, contents, 'DB_PGMQ_DECLARED');
-  });
-
-  test(`DB_PGMQ_DECLARED catches grants inside DO, function and dynamic SQL bodies`, (t) => {
-    for (const body of [
-      `do $$begin grant select on pgmq.q_${TOPIC} to authenticated; end$$;`,
-      `create function private.expose_queue() returns void language sql as $$grant select on pgmq.q_${TOPIC} to anon$$;`,
-      `do $$begin execute 'grant select on pgmq.q_${TOPIC} to anon'; end$$;`,
-    ]) assert.deepEqual(codes(judge(t, edition, topicMigration(body))), ['DB_PGMQ_DECLARED']);
-  });
-
-  test(`static migration DO declaration and non-secret SQL payload strings pass`, (t) => {
-    assert.deepEqual(judge(t, edition, {
-      [TOPIC_FILE]: TOPIC_CONSTANT,
-      [MIGRATION]: `do $$begin perform pgmq.create('${TOPIC}'); perform pgmq.create('${TOPIC}__dead'); end$$;`,
-    }), []);
-  });
-
-  test(`queue inventory ignores source comments, inert literals and test files`, (t) => {
-    assert.deepEqual(judge(t, edition, {
-      [QUEUE]: `${CONSTANT}\n// export const MISSING_QUEUE = 'missing';\nexport const documentation = "select pgmq.create('missing'); cron.schedule('bad', '* * * * *', 'update public.x')";`,
-      [MIGRATION]: "select 'pgmq.create(''missing'')';",
-      'be/src/modules/queues/receipts/receipts.queue.spec.ts': "const TEST_QUEUE = 'test'; sql`select cron.schedule('bad', 'x', 'x')`;",
-    }), []);
-  });
-
-  test(`finder wiring and scope use all files for the cross-file check`, (t) => {
-    assert.ok(FINDERS.includes(databaseQueuesFindings));
-    const context = fixture(t, edition, { [QUEUE]: CONSTANT, [MIGRATION]: CREATE });
-    context.files = [QUEUE];
-    assert.ok(databaseQueuesFindings(context).some((finding: Finding) => finding.code === 'DB_PGMQ_DECLARED' && finding.path === MIGRATION));
-    context.inScope = (file) => file === MIGRATION;
-    assert.ok(a15Findings(context).some((finding) => finding.code === 'DB_PGMQ_DECLARED' && finding.path === MIGRATION));
-    context.inScope = () => false;
-    assert.deepEqual(databaseQueuesFindings(context), []);
-  });
-
-  test(`baseline metadata preserves final active queues and the pg_cron jobs an archived chain still schedules`, (t) => {
-    const context = fixture(t, edition, {
-      [QUEUE]: CONSTANT,
-      [TOPIC_FILE]: TOPIC_CONSTANT,
-      [MIGRATION]: `${CREATE_TOPIC}\nselect pgmq.create('retired'); select pgmq.drop_queue('retired');\n${CREATE}\nselect cron.schedule('receipt-tick', '* * * * *', 'select 1');\ndo $$begin perform cron.unschedule('receipt-tick'); end$$;\n${DROP}`,
-      [NEXT]: "select cron.schedule('current-tick', '* * * * *', 'select 1');",
-    });
-    assert.deepEqual(databaseQueueDeclarations(context), {
-      queues: [TOPIC, `${TOPIC}__dead`],
-      cron: [{ name: 'current-tick', schedule: '* * * * *', command: 'select 1' }],
-      grants: [],
-      findings: [],
-    });
-  });
-
-  test(`baseline metadata reports invalid ownership before a cutover`, (t) => {
-    const metadata = databaseQueueDeclarations(fixture(t, edition, { [QUEUE]: CONSTANT, [MIGRATION]: CREATE }));
-    assert.deepEqual(codes(metadata.findings), ['DB_PGMQ_DECLARED']);
-  });
-
-  test(`retiring a queue and its grants passes`, (t) => {
-    const context = fixture(t, edition, {
-      [MIGRATION]: `${CREATE}\ngrant select, insert on pgmq.q_receipts to app_be;`,
-      [NEXT]: DROP,
-    });
-    assert.deepEqual(databaseQueuesFindings(context), []);
-    assert.deepEqual(databaseQueueDeclarations(context), { queues: [], cron: [], grants: [], findings: [] });
-  });
-
-  test(`baseline metadata replays queue grants, revokes and grant options`, (t) => {
-    const context = fixture(t, edition, {
-      ...topicMigration(`grant select, insert on pgmq.q_${TOPIC} to receipt_be with grant option; grant select on pgmq.a_${TOPIC} to receipt_be;`),
-      [NEXT]: `revoke insert on pgmq.q_${TOPIC} from receipt_be; revoke grant option for select on pgmq.q_${TOPIC} from receipt_be;`,
-    }, { appRole: 'receipt_be' });
-    assert.deepEqual(databaseQueueDeclarations(context), {
-      queues: [TOPIC, `${TOPIC}__dead`], cron: [],
-      grants: [
-        { privileges: ['select'], tables: [`pgmq.q_${TOPIC}`], roles: ['receipt_be'], grantOption: false },
-        { privileges: ['select'], tables: [`pgmq.a_${TOPIC}`], roles: ['receipt_be'], grantOption: false },
-      ],
-      findings: [],
-    });
-  });
-
-  test(`deferred grants do not become baseline operational grants`, (t) => {
-    const context = fixture(t, edition, {
-      [MIGRATION]: `${CREATE}\ncreate function private.configure_queue() returns void language sql as $$grant select on pgmq.q_receipts to app_be$$;`,
-    });
-    assert.deepEqual(databaseQueueDeclarations(context).grants, []);
-  });
-
-  test(`recreated queues do not retain old grants`, (t) => {
-    const context = fixture(t, edition, {
-      [MIGRATION]: `${CREATE}\ngrant select on pgmq.q_receipts to app_be;`,
-      [NEXT]: `${DROP} ${CREATE}\ngrant insert on pgmq.q_receipts to app_be;`,
-    });
-    assert.deepEqual(databaseQueueDeclarations(context).grants, [
-      { privileges: ['insert'], tables: ['pgmq.q_receipts'], roles: ['app_be'], grantOption: false },
-    ]);
+for (const grant of badGrants) {
+  test(`DB_PGMQ_DECLARED refuses ${grant}`, (t) => {
+    assert.deepEqual(codes(judge(t, topicMigration(grant))), ['DB_PGMQ_DECLARED']);
+    assert.deepEqual(judge(t, topicMigration(`grant select on pgmq.q_${TOPIC} to app_be;`)), []);
   });
 }
 
-test('full repositories without Supabase stay outside the queue rule', (t) => {
-  const context = fixture(t, 'full', { [QUEUE]: CONSTANT });
-  context.repo = { ...context.repo, supabase: undefined };
-  fs.writeFileSync(path.join(context.repoRoot, 'hfs.json'), JSON.stringify(context.repo));
+test(`DB_PGMQ_DECLARED uses the declared application role`, (t) => {
+  const contents = topicMigration(`grant select on pgmq.q_${TOPIC}, pgmq.a_${TOPIC} to receipt_be;`);
+  assert.deepEqual(judge(t, contents, { appRole: 'receipt_be' }), []);
+  expectCode(t, contents, 'DB_PGMQ_DECLARED');
+});
+
+test(`DB_PGMQ_DECLARED catches grants inside DO, function and dynamic SQL bodies`, (t) => {
+  for (const body of [
+    `do $$begin grant select on pgmq.q_${TOPIC} to authenticated; end$$;`,
+    `create function private.expose_queue() returns void language sql as $$grant select on pgmq.q_${TOPIC} to anon$$;`,
+    `do $$begin execute 'grant select on pgmq.q_${TOPIC} to anon'; end$$;`,
+  ]) assert.deepEqual(codes(judge(t, topicMigration(body))), ['DB_PGMQ_DECLARED']);
+});
+
+test(`static migration DO declaration and non-secret SQL payload strings pass`, (t) => {
+  assert.deepEqual(judge(t, {
+    [TOPIC_FILE]: TOPIC_CONSTANT,
+    [MIGRATION]: `do $$begin perform pgmq.create('${TOPIC}'); perform pgmq.create('${TOPIC}__dead'); end$$;`,
+  }), []);
+});
+
+test(`queue inventory ignores source comments, inert literals and test files`, (t) => {
+  assert.deepEqual(judge(t, {
+    [QUEUE]: `${CONSTANT}\n// export const MISSING_QUEUE = 'missing';\nexport const documentation = "select pgmq.create('missing'); cron.schedule('bad', '* * * * *', 'update public.x')";`,
+    [MIGRATION]: "select 'pgmq.create(''missing'')';",
+    'be/src/modules/queues/receipts/receipts.queue.spec.ts': "const TEST_QUEUE = 'test'; sql`select cron.schedule('bad', 'x', 'x')`;",
+  }), []);
+});
+
+test(`finder wiring and scope use all files for the cross-file check`, (t) => {
+  assert.ok(FINDERS.includes(databaseQueuesFindings));
+  const context = fixture(t, { [QUEUE]: CONSTANT, [MIGRATION]: CREATE });
+  context.files = [QUEUE];
+  assert.ok(databaseQueuesFindings(context).some((finding: Finding) => finding.code === 'DB_PGMQ_DECLARED' && finding.path === MIGRATION));
+  context.inScope = (file) => file === MIGRATION;
+  assert.ok(a15Findings(context).some((finding) => finding.code === 'DB_PGMQ_DECLARED' && finding.path === MIGRATION));
+  context.inScope = () => false;
   assert.deepEqual(databaseQueuesFindings(context), []);
+});
+
+test(`baseline metadata preserves final active queues and the pg_cron jobs an archived chain still schedules`, (t) => {
+  const context = fixture(t, {
+    [QUEUE]: CONSTANT,
+    [TOPIC_FILE]: TOPIC_CONSTANT,
+    [MIGRATION]: `${CREATE_TOPIC}\nselect pgmq.create('retired'); select pgmq.drop_queue('retired');\n${CREATE}\nselect cron.schedule('receipt-tick', '* * * * *', 'select 1');\ndo $$begin perform cron.unschedule('receipt-tick'); end$$;\n${DROP}`,
+    [NEXT]: "select cron.schedule('current-tick', '* * * * *', 'select 1');",
+  });
+  assert.deepEqual(databaseQueueDeclarations(context), {
+    queues: [TOPIC, `${TOPIC}__dead`],
+    cron: [{ name: 'current-tick', schedule: '* * * * *', command: 'select 1' }],
+    grants: [],
+    findings: [],
+  });
+});
+
+test(`baseline metadata reports invalid ownership before a cutover`, (t) => {
+  const metadata = databaseQueueDeclarations(fixture(t, { [QUEUE]: CONSTANT, [MIGRATION]: CREATE }));
+  assert.deepEqual(codes(metadata.findings), ['DB_PGMQ_DECLARED']);
+});
+
+test(`retiring a queue and its grants passes`, (t) => {
+  const context = fixture(t, {
+    [MIGRATION]: `${CREATE}\ngrant select, insert on pgmq.q_receipts to app_be;`,
+    [NEXT]: DROP,
+  });
+  assert.deepEqual(databaseQueuesFindings(context), []);
+  assert.deepEqual(databaseQueueDeclarations(context), { queues: [], cron: [], grants: [], findings: [] });
+});
+
+test(`baseline metadata replays queue grants, revokes and grant options`, (t) => {
+  const context = fixture(t, {
+    ...topicMigration(`grant select, insert on pgmq.q_${TOPIC} to receipt_be with grant option; grant select on pgmq.a_${TOPIC} to receipt_be;`),
+    [NEXT]: `revoke insert on pgmq.q_${TOPIC} from receipt_be; revoke grant option for select on pgmq.q_${TOPIC} from receipt_be;`,
+  }, { appRole: 'receipt_be' });
+  assert.deepEqual(databaseQueueDeclarations(context), {
+    queues: [TOPIC, `${TOPIC}__dead`], cron: [],
+    grants: [
+      { privileges: ['select'], tables: [`pgmq.q_${TOPIC}`], roles: ['receipt_be'], grantOption: false },
+      { privileges: ['select'], tables: [`pgmq.a_${TOPIC}`], roles: ['receipt_be'], grantOption: false },
+    ],
+    findings: [],
+  });
+});
+
+test(`deferred grants do not become baseline operational grants`, (t) => {
+  const context = fixture(t, {
+    [MIGRATION]: `${CREATE}\ncreate function private.configure_queue() returns void language sql as $$grant select on pgmq.q_receipts to app_be$$;`,
+  });
+  assert.deepEqual(databaseQueueDeclarations(context).grants, []);
+});
+
+test(`recreated queues do not retain old grants`, (t) => {
+  const context = fixture(t, {
+    [MIGRATION]: `${CREATE}\ngrant select on pgmq.q_receipts to app_be;`,
+    [NEXT]: `${DROP} ${CREATE}\ngrant insert on pgmq.q_receipts to app_be;`,
+  });
+  assert.deepEqual(databaseQueueDeclarations(context).grants, [
+    { privileges: ['insert'], tables: ['pgmq.q_receipts'], roles: ['app_be'], grantOption: false },
+  ]);
 });

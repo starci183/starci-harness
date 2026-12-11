@@ -21,13 +21,13 @@ import {
   outcomeKindsExhaustive,
   rules,
 } from "./transport.ts"
-import { LITE_FE_DECLARATION, at, fixtureHfs, slotTester, typedTester, canonTester } from "../fixtures/typed/tester.ts"
+import { WEB_FE_DECLARATION, at, fixtureHfs, slotTester, typedTester, canonTester } from "../fixtures/typed/tester.ts"
 
 // Rules that read the slot of the file (fetch-only-in-api-client, ...) run under the fixture repository: two apps and the
 // shared packages, so `at("apps/web/...")` is an app file and `at("packages/shop-api/...")` the shared api package.
 const slots = slotTester()
 const typed = typedTester()
-const typedLite = typedTester({ declaration: LITE_FE_DECLARATION, lite: true })
+const typedWeb = typedTester({ declaration: WEB_FE_DECLARATION })
 
 const tester = canonTester(new RuleTester({
   languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
@@ -148,41 +148,39 @@ test("FE-TRANSPORT-1: fetch is reached in the API layer and nowhere else; Apollo
 })
 
 // proves: FE_TRANSPORT_OWNER, FE_TRANSPORT_OWNER
-test("FE_TRANSPORT_OWNER: native WebSocket is refused and socket.io-client belongs to hooks/socketio in lite and full", () => {
-  for (const edition of ['lite'] as const) {
-    const declaration = edition === "lite" ? LITE_FE_DECLARATION : undefined
-    const settings = { starci: { hfs: fixtureHfs(declaration, { lite: edition === "lite" }) } }
-    const run = canonTester(new RuleTester({ languageOptions: testerConfig(), settings }))
-    assert.doesNotThrow(() => run.run("fetch-only-in-api-client", fetchOnlyInApiClient, {
-      valid: [
-        { filename: SOCKETS, code: 'import { io } from "socket.io-client"; const socket = io(url)' },
-        { filename: SOCKETS, code: 'const { io } = await import("socket.io-client")' },
-        { filename: SOCKETS, code: 'export { io } from "socket.io-client"' },
-        { filename: CLIENT, code: "const r = await fetch(url, { signal })" },
-        // Scope resolution keeps local constructors and unrelated object properties out of the native-global rule.
-        { filename: HOOK, code: 'import { WebSocket } from "./socket"; new WebSocket(url)' },
-        { filename: HOOK, code: "const connect = (WebSocket) => new WebSocket(url)" },
-        { filename: HOOK, code: "const socket = new client.WebSocket(url)" },
-        { filename: HOOK, code: "const window = client; new window.WebSocket(url)" },
-        { filename: SOCKETS, code: "type Socket = WebSocket; type Constructor = typeof WebSocket" },
-      ],
-      invalid: [
-        { filename: HOOK, code: "const socket = new WebSocket(url)", errors: [{ messageId: "websocket" }] },
-        { filename: CLIENT, code: "const socket = new WebSocket(url)", errors: [{ messageId: "websocket" }] },
-        { filename: SOCKETS, code: "const socket = new WebSocket(url)", errors: [{ messageId: "websocket" }] },
-        { filename: CLIENT, code: "const socket = new globalThis.WebSocket(url)", errors: [{ messageId: "websocket" }] },
-        { filename: HOOK, code: "const socket = new window.WebSocket(url)", errors: [{ messageId: "websocket" }] },
-        { filename: HOOK, code: 'const socket = new self["WebSocket"](url)', errors: [{ messageId: "websocket" }] },
-        { filename: SOCKETS, code: "const NativeSocket = WebSocket; new NativeSocket(url)", errors: [{ messageId: "websocket" }] },
-        { filename: CLIENT, code: "const NativeSocket = global.WebSocket; new NativeSocket(url)", errors: [{ messageId: "websocket" }] },
-        { filename: HOOK, code: "const { WebSocket: NativeSocket } = globalThis; new NativeSocket(url)", errors: [{ messageId: "websocket" }] },
-        { filename: CLIENT, code: 'const { ["WebSocket"]: NativeSocket } = window; new NativeSocket(url)', errors: [{ messageId: "websocket" }] },
-        { filename: HOOK, code: 'import { io } from "socket.io-client"', errors: [{ messageId: "placed" }] },
-        { filename: CLIENT, code: 'const { io } = await import("socket.io-client")', errors: [{ messageId: "placed" }] },
-        { filename: SWR_HOOK, code: 'export * from "socket.io-client"', errors: [{ messageId: "placed" }] },
-      ],
-    }))
-  }
+test("FE_TRANSPORT_OWNER: native WebSocket is refused and socket.io-client belongs to hooks/socketio", () => {
+  const declaration = WEB_FE_DECLARATION
+  const settings = { starci: { hfs: fixtureHfs(declaration) } }
+  const run = canonTester(new RuleTester({ languageOptions: testerConfig(), settings }))
+  assert.doesNotThrow(() => run.run("fetch-only-in-api-client", fetchOnlyInApiClient, {
+    valid: [
+      { filename: SOCKETS, code: 'import { io } from "socket.io-client"; const socket = io(url)' },
+      { filename: SOCKETS, code: 'const { io } = await import("socket.io-client")' },
+      { filename: SOCKETS, code: 'export { io } from "socket.io-client"' },
+      { filename: CLIENT, code: "const r = await fetch(url, { signal })" },
+      // Scope resolution keeps local constructors and unrelated object properties out of the native-global rule.
+      { filename: HOOK, code: 'import { WebSocket } from "./socket"; new WebSocket(url)' },
+      { filename: HOOK, code: "const connect = (WebSocket) => new WebSocket(url)" },
+      { filename: HOOK, code: "const socket = new client.WebSocket(url)" },
+      { filename: HOOK, code: "const window = client; new window.WebSocket(url)" },
+      { filename: SOCKETS, code: "type Socket = WebSocket; type Constructor = typeof WebSocket" },
+    ],
+    invalid: [
+      { filename: HOOK, code: "const socket = new WebSocket(url)", errors: [{ messageId: "websocket" }] },
+      { filename: CLIENT, code: "const socket = new WebSocket(url)", errors: [{ messageId: "websocket" }] },
+      { filename: SOCKETS, code: "const socket = new WebSocket(url)", errors: [{ messageId: "websocket" }] },
+      { filename: CLIENT, code: "const socket = new globalThis.WebSocket(url)", errors: [{ messageId: "websocket" }] },
+      { filename: HOOK, code: "const socket = new window.WebSocket(url)", errors: [{ messageId: "websocket" }] },
+      { filename: HOOK, code: 'const socket = new self["WebSocket"](url)', errors: [{ messageId: "websocket" }] },
+      { filename: SOCKETS, code: "const NativeSocket = WebSocket; new NativeSocket(url)", errors: [{ messageId: "websocket" }] },
+      { filename: CLIENT, code: "const NativeSocket = global.WebSocket; new NativeSocket(url)", errors: [{ messageId: "websocket" }] },
+      { filename: HOOK, code: "const { WebSocket: NativeSocket } = globalThis; new NativeSocket(url)", errors: [{ messageId: "websocket" }] },
+      { filename: CLIENT, code: 'const { ["WebSocket"]: NativeSocket } = window; new NativeSocket(url)', errors: [{ messageId: "websocket" }] },
+      { filename: HOOK, code: 'import { io } from "socket.io-client"', errors: [{ messageId: "placed" }] },
+      { filename: CLIENT, code: 'const { io } = await import("socket.io-client")', errors: [{ messageId: "placed" }] },
+      { filename: SWR_HOOK, code: 'export * from "socket.io-client"', errors: [{ messageId: "placed" }] },
+    ],
+  }))
 })
 
 function testerConfig() {
@@ -487,23 +485,21 @@ test("FE-OUTCOME-1: a result union is declared once, in the outcome slot", () =>
   }))
 })
 
-test("FE-OUTCOME-2: lite =: modules/api/graphql/types.ts is the one home, and modules/db holds no union in either edition", () => {
+test("FE-OUTCOME-2: modules/api/graphql/types.ts is the one home, and modules/db holds no union", () => {
   const UNION = "export type Result<T> = { success: true; data: T } | { success: false; error: string }"
-  for (const run of [typedLite, typed]) {
-    assert.doesNotThrow(() => run.run("one-outcome-union", oneOutcomeUnion, {
-      valid: [
-        { filename: at("apps/web/src/modules/api/graphql/types.ts"), code: UNION },
-        { filename: HOOK, code: "import type { GraphQLResponse } from \"../../modules/api/graphql/types\"\nexport type OrdersRead = GraphQLResponse<{ id: string }>" },
-      ],
-      invalid: [
-        { filename: HOOK, code: "export type Save = { ok: true } | { ok: false }", errors: [{ messageId: "second" }] },
-        // the removed db owner is no outcome home
-        { filename: at("apps/web/src/modules/db/outcome.ts"), code: UNION, errors: [{ messageId: "second" }] },
-        // nor is the auth client
-        { filename: at("apps/web/src/modules/auth/index.ts"), code: UNION, errors: [{ messageId: "second" }] },
-        // a second union beside the home, in another module of the app
-        { filename: at("apps/web/src/modules/config/index.ts"), code: UNION, errors: [{ messageId: "second" }] },
-      ],
-    }))
-  }
+  assert.doesNotThrow(() => typedWeb.run("one-outcome-union", oneOutcomeUnion, {
+    valid: [
+      { filename: at("apps/web/src/modules/api/graphql/types.ts"), code: UNION },
+      { filename: HOOK, code: "import type { GraphQLResponse } from \"../../modules/api/graphql/types\"\nexport type OrdersRead = GraphQLResponse<{ id: string }>" },
+    ],
+    invalid: [
+      { filename: HOOK, code: "export type Save = { ok: true } | { ok: false }", errors: [{ messageId: "second" }] },
+      // the removed db owner is no outcome home
+      { filename: at("apps/web/src/modules/db/outcome.ts"), code: UNION, errors: [{ messageId: "second" }] },
+      // nor is the auth client
+      { filename: at("apps/web/src/modules/auth/index.ts"), code: UNION, errors: [{ messageId: "second" }] },
+      // a second union beside the home, in another module of the app
+      { filename: at("apps/web/src/modules/config/index.ts"), code: UNION, errors: [{ messageId: "second" }] },
+    ],
+  }))
 })

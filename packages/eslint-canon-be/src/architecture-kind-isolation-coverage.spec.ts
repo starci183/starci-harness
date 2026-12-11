@@ -26,49 +26,47 @@ const violatingFiles = {
   'src/features/jobs/typed/index.ts': "import type { Stock } from '../../reactors/stock';\nexport type Send = Stock;\n",
 };
 
-function machineFixture(t: TestContext, edition: "full" | "lite", files: Readonly<Record<string, string>>) {
+function machineFixture(t: TestContext, files: Readonly<Record<string, string>>) {
   return archFixture(t, {
     declaration,
     files: {
       ...files,
-      '../hfs.json': JSON.stringify({ ...appDeclaration('be', declaration), edition }),
+      '../hfs.json': JSON.stringify({ ...appDeclaration('be', declaration) }),
     },
   });
 }
 
-for (const edition of ['lite'] as const) {
-  test(`${edition} direct tiers rejects imports across trigger kinds`, t => {
-    const root = machineFixture(t, edition, { ...passingFiles, ...violatingFiles });
-    const config = loadArchitectureConfig(root);
-    const graph = buildHfsGraph(config, buildTypeScriptContext(config, ts, []));
-    const codes = checkTiers(graph, ts).violations.map(hit => hit.ruleId);
-    assert.deepEqual(codes, ['BE_KIND_ISOLATION', 'BE_KIND_ISOLATION', 'BE_KIND_ISOLATION', 'BE_KIND_ISOLATION']);
-  });
+test(`direct tiers rejects imports across trigger kinds`, t => {
+  const root = machineFixture(t, { ...passingFiles, ...violatingFiles });
+  const config = loadArchitectureConfig(root);
+  const graph = buildHfsGraph(config, buildTypeScriptContext(config, ts, []));
+  const codes = checkTiers(graph, ts).violations.map(hit => hit.ruleId);
+  assert.deepEqual(codes, ['BE_KIND_ISOLATION', 'BE_KIND_ISOLATION', 'BE_KIND_ISOLATION', 'BE_KIND_ISOLATION']);
+});
 
-  test(`${edition} direct tiers accepts one owner and shared modules`, t => {
-    const root = machineFixture(t, edition, passingFiles);
-    const config = loadArchitectureConfig(root);
-    const graph = buildHfsGraph(config, buildTypeScriptContext(config, ts, []));
-    assert.deepEqual(checkTiers(graph, ts).violations, []);
-  });
+test(`direct tiers accepts one owner and shared modules`, t => {
+  const root = machineFixture(t, passingFiles);
+  const config = loadArchitectureConfig(root);
+  const graph = buildHfsGraph(config, buildTypeScriptContext(config, ts, []));
+  assert.deepEqual(checkTiers(graph, ts).violations, []);
+});
 
-  test(`${edition} kind isolation lint accepts valid owners and rejects cross-kind imports`, t => {
-    assert.doesNotThrow(() => {
-      const files = { ...passingFiles, ...violatingFiles };
-      const fixture = projectFixture({ edition, declaration, files });
-      t.after(fixture.cleanup);
-      fixture.tester.run('kind-isolation', ruleNamed(rules, 'kind-isolation'), {
-        valid: [
-          { filename: fixture.at('src/features/jobs/clean/index.ts'), code: passingFiles['src/features/jobs/clean/index.ts'] },
-          { filename: fixture.at('src/features/reactors/stock/index.ts'), code: passingFiles['src/features/reactors/stock/index.ts'] },
-        ],
-        invalid: [
-          { filename: fixture.at('src/features/jobs/static/index.ts'), code: violatingFiles['src/features/jobs/static/index.ts'], errors: [{ message: /BE_KIND_ISOLATION/, line: 1 }] },
-          { filename: fixture.at('src/features/jobs/dynamic/index.ts'), code: violatingFiles['src/features/jobs/dynamic/index.ts'], errors: [{ message: /BE_KIND_ISOLATION/, line: 1 }] },
-          { filename: fixture.at('src/features/jobs/exporting/index.ts'), code: violatingFiles['src/features/jobs/exporting/index.ts'], errors: [{ message: /BE_KIND_ISOLATION/, line: 1 }] },
-          { filename: fixture.at('src/features/jobs/typed/index.ts'), code: violatingFiles['src/features/jobs/typed/index.ts'], errors: [{ message: /BE_KIND_ISOLATION/, line: 1 }] },
-        ],
-      });
-    })
-  });
-}
+test(`kind isolation lint accepts valid owners and rejects cross-kind imports`, t => {
+  assert.doesNotThrow(() => {
+    const files = { ...passingFiles, ...violatingFiles };
+    const fixture = projectFixture({ declaration, files });
+    t.after(fixture.cleanup);
+    fixture.tester.run('kind-isolation', ruleNamed(rules, 'kind-isolation'), {
+      valid: [
+        { filename: fixture.at('src/features/jobs/clean/index.ts'), code: passingFiles['src/features/jobs/clean/index.ts'] },
+        { filename: fixture.at('src/features/reactors/stock/index.ts'), code: passingFiles['src/features/reactors/stock/index.ts'] },
+      ],
+      invalid: [
+        { filename: fixture.at('src/features/jobs/static/index.ts'), code: violatingFiles['src/features/jobs/static/index.ts'], errors: [{ message: /BE_KIND_ISOLATION/, line: 1 }] },
+        { filename: fixture.at('src/features/jobs/dynamic/index.ts'), code: violatingFiles['src/features/jobs/dynamic/index.ts'], errors: [{ message: /BE_KIND_ISOLATION/, line: 1 }] },
+        { filename: fixture.at('src/features/jobs/exporting/index.ts'), code: violatingFiles['src/features/jobs/exporting/index.ts'], errors: [{ message: /BE_KIND_ISOLATION/, line: 1 }] },
+        { filename: fixture.at('src/features/jobs/typed/index.ts'), code: violatingFiles['src/features/jobs/typed/index.ts'], errors: [{ message: /BE_KIND_ISOLATION/, line: 1 }] },
+      ],
+    });
+  })
+});

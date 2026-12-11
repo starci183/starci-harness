@@ -32,7 +32,7 @@ const git = (cwd: string, ...args: string[]) => {
 };
 const files = (dir: string) => fs.readdirSync(dir, { recursive: true }).map((file) => String(file).split(path.sep).join('/')).sort();
 
-/** A scaffolded lite app whose @starci/jest-preset resolves offline to the copy this package ships, so sync renders without an install. */
+/** A scaffolded app whose @starci/jest-preset resolves offline to the copy this package ships, so sync renders without an install. */
 async function scaffolded(t: TestContext, name = 'shop') {
   const base = temp(t, 'hfs-canonical-app-');
   const created = await run(['scaffold', name, '--cwd', base]);
@@ -104,9 +104,6 @@ test('check --staged is the pre-commit guard alone', async (t) => {
     assert.equal(refused.code, 2, flag.join(' '));
     assert.match(refused.err, /^starci app: starci app check --staged is the pre-commit guard alone and takes no /, flag.join(' '));
   }
-  const edition = await run(['check', '--staged', '--edition', 'lite'], { cwd: root });
-  assert.equal(edition.code, 2);
-  assert.match(edition.err, /^starci app: unknown flag --edition\n/);
 });
 
 test('sync is a dry run that exits 1 on drift, and --execute writes', async (t) => {

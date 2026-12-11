@@ -1,5 +1,5 @@
 // `starci app sync` takes out a copy of a check the harness owns (R103): the lane-local provider-ring check is the boot proof's own (R401), so a
-// lite app's sync retires `scripts/di-ring-check.mjs` and drops every root package.json script that runs it, keeping the rest of package.json.
+// app's sync retires `scripts/di-ring-check.mjs` and drops every root package.json script that runs it, keeping the rest of package.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,10 +23,10 @@ const manifest = `{
 }
 `;
 
-function app(edition: string, files: Record<string, string>): string {
+function app(files: Record<string, string>): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-harness-checks-'));
   made.push(root);
-  const contents = { 'hfs.json': JSON.stringify({ hfs: 3, kind: 'app', project: 'lane', edition, sides: { be: { apps: [] } } }), ...files };
+  const contents = { 'hfs.json': JSON.stringify({ hfs: 3, kind: 'app', project: 'lane', sides: { be: { apps: [] } } }), ...files };
   for (const [file, text] of Object.entries(contents)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), text);
@@ -36,7 +36,7 @@ function app(edition: string, files: Record<string, string>): string {
 
 test('BE_DI_RING sync: an app retires the lane-local provider-ring check and drops the scripts that run it', () => {
   assert.ok(Object.hasOwn(HARNESS_CHECK_COPIES, COPY));
-  const root = app('lite', { [COPY]: '// a lane-local copy\n', 'package.json': manifest });
+  const root = app({ [COPY]: '// a lane-local copy\n', 'package.json': manifest });
   assert.deepEqual(retiredFiles(root), [COPY]);
   const edit = upgradeEdits(root).edits.find((candidate) => candidate.path === 'package.json');
   assert.ok(edit, 'package.json is edited');

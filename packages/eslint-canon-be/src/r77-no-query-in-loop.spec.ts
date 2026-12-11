@@ -15,18 +15,16 @@ const HEAD = [
 ].join("\n")
 const code = (body: string) => HEAD + "\n" + body
 
-for (const edition of ['lite'] as const) {
-    test(`R77 valid batch reads and invalid queries per element in ${edition}`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        ruleTester({ root: TYPED_ROOT, hfs }).run("no-query-in-loop", noQueryInLoop, {
-            valid: [
-                { filename: HANDLER, code: code("const rows = await manager.find(OrderEntity, { take: 50 }); for (const id of ids) { rows.find((row) => row.id === id) }") },
-                { filename: HANDLER, code: code("while (true) { const row = await manager.findOne(OrderEntity, { where: {} }); if (row) break }") },
-            ],
-            invalid: [
-                { filename: HANDLER, code: code("for (const id of ids) { await manager.findOne(OrderEntity, { where: { id } }) }"), errors: [{ messageId: "inLoop" }] },
-                { filename: HANDLER, code: code("await Promise.all(ids.map((id) => manager.findOne(OrderEntity, { where: { id } })))"), errors: [{ messageId: "inLoop" }] },
-            ],
-        })
-    })
-}
+test(`R77 valid batch reads and invalid queries per element`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      ruleTester({ root: TYPED_ROOT, hfs }).run("no-query-in-loop", noQueryInLoop, {
+          valid: [
+              { filename: HANDLER, code: code("const rows = await manager.find(OrderEntity, { take: 50 }); for (const id of ids) { rows.find((row) => row.id === id) }") },
+              { filename: HANDLER, code: code("while (true) { const row = await manager.findOne(OrderEntity, { where: {} }); if (row) break }") },
+          ],
+          invalid: [
+              { filename: HANDLER, code: code("for (const id of ids) { await manager.findOne(OrderEntity, { where: { id } }) }"), errors: [{ messageId: "inLoop" }] },
+              { filename: HANDLER, code: code("await Promise.all(ids.map((id) => manager.findOne(OrderEntity, { where: { id } })))"), errors: [{ messageId: "inLoop" }] },
+          ],
+      })
+  })

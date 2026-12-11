@@ -50,10 +50,10 @@ const write = (root: string, file: string, text: string | Buffer = "x\n") => {
   fs.writeFileSync(target, text);
 };
 const codes = (findings: { code: string }[]) => findings.map((finding) => finding.code);
-const ctx = (root: string, files: string[], edition: string) => ({
+const ctx = (root: string, files: string[]) => ({
   repoRoot: root,
   files,
-  repo: { profile: "app", edition },
+  repo: { profile: "app" },
   // reason: the finders default an absent inScope; the spec deliberately passes none.
   inScope: undefined as unknown as (file: string) => boolean,
 });
@@ -223,104 +223,102 @@ test("R06 pre-commit scanner refuses widened names from the index", (t) => {
   assert.ok(!JSON.stringify(staged).includes(value));
 });
 
-for (const edition of ['lite'] as const) {
-  test(`HFS_AGE_KEY_CUSTODY (${edition}): tracked identity files are refused`, (t) => {
-    const { root } = app(t);
-    const files = [".claude/secret.env", "sops/keys.txt", "deploy/master.agekey"];
-    for (const file of files) write(root, file);
-    const findings = ageKeyCustodyFindings(ctx(root, files, edition));
-    assert.deepEqual(codes(findings), [
-      "HFS_AGE_KEY_CUSTODY",
-      "HFS_AGE_KEY_CUSTODY",
-      "HFS_AGE_KEY_CUSTODY",
-    ]);
-  });
+test(`HFS_AGE_KEY_CUSTODY: tracked identity files are refused`, (t) => {
+  const { root } = app(t);
+  const files = [".claude/secret.env", "sops/keys.txt", "deploy/master.agekey"];
+  for (const file of files) write(root, file);
+  const findings = ageKeyCustodyFindings(ctx(root, files));
+  assert.deepEqual(codes(findings), [
+    "HFS_AGE_KEY_CUSTODY",
+    "HFS_AGE_KEY_CUSTODY",
+    "HFS_AGE_KEY_CUSTODY",
+  ]);
+});
 
-  test(`HFS_AGE_KEY_CUSTODY (${edition}): an untracked host identity and ordinary source files pass`, (t) => {
-    const { root } = app(t);
-    write(root, ".claude/secret.env", `SOPS_AGE_KEY=${PRIVATE_KEY}\n`);
-    write(root, "src/index.ts");
-    assert.deepEqual(
-      ageKeyCustodyFindings(ctx(root, ["src/index.ts"], edition)),
-      [],
-    );
-  });
+test(`HFS_AGE_KEY_CUSTODY: an untracked host identity and ordinary source files pass`, (t) => {
+  const { root } = app(t);
+  write(root, ".claude/secret.env", `SOPS_AGE_KEY=${PRIVATE_KEY}\n`);
+  write(root, "src/index.ts");
+  assert.deepEqual(
+    ageKeyCustodyFindings(ctx(root, ["src/index.ts"])),
+    [],
+  );
+});
 
-  test(`HFS_CANON_COPY_DRIFT (${edition}): a byte-equal canon copy and a drifted one`, (t) => {
-    const { root } = app(t);
-    const drifted = CANON[0]!;
-    const pristine = CANON[1]!;
-    for (const rel of CANON)
-      write(root, rel, fs.readFileSync(path.join(TEMPLATE, rel)));
-    write(root, drifted, "// locally edited\n");
-    const findings = canonCopyDriftFindings(ctx(root, CANON, edition));
-    assert.equal(findings.length, 1);
-    assert.equal(findings[0]!.code, "HFS_CANON_COPY_DRIFT");
-    assert.equal(findings[0]!.path, drifted);
-    assert.ok(findings[0]!.expectedHash !== findings[0]!.actualHash);
-    assert.ok(!findings[0]!.message.includes(fs.readFileSync(path.join(TEMPLATE, drifted), "utf8").slice(0, 40)));
-    assert.equal(pristine !== drifted, true);
-  });
+test(`HFS_CANON_COPY_DRIFT: a byte-equal canon copy and a drifted one`, (t) => {
+  const { root } = app(t);
+  const drifted = CANON[0]!;
+  const pristine = CANON[1]!;
+  for (const rel of CANON)
+    write(root, rel, fs.readFileSync(path.join(TEMPLATE, rel)));
+  write(root, drifted, "// locally edited\n");
+  const findings = canonCopyDriftFindings(ctx(root, CANON));
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0]!.code, "HFS_CANON_COPY_DRIFT");
+  assert.equal(findings[0]!.path, drifted);
+  assert.ok(findings[0]!.expectedHash !== findings[0]!.actualHash);
+  assert.ok(!findings[0]!.message.includes(fs.readFileSync(path.join(TEMPLATE, drifted), "utf8").slice(0, 40)));
+  assert.equal(pristine !== drifted, true);
+});
 
-  test(`HFS_CANON_COPY_DRIFT (${edition}): untouched canon copies and unrelated files pass`, (t) => {
-    const { root } = app(t);
-    for (const rel of CANON)
-      write(root, rel, fs.readFileSync(path.join(TEMPLATE, rel)));
-    write(root, "src/index.ts");
-    assert.deepEqual(
-      canonCopyDriftFindings(ctx(root, [...CANON, "src/index.ts"], edition)),
-      [],
-    );
-  });
+test(`HFS_CANON_COPY_DRIFT: untouched canon copies and unrelated files pass`, (t) => {
+  const { root } = app(t);
+  for (const rel of CANON)
+    write(root, rel, fs.readFileSync(path.join(TEMPLATE, rel)));
+  write(root, "src/index.ts");
+  assert.deepEqual(
+    canonCopyDriftFindings(ctx(root, [...CANON, "src/index.ts"])),
+    [],
+  );
+});
 
-  test(`HFS_SECRET_PLAINTEXT_FILE (${edition}): every plaintext secret-file form is refused`, (t) => {
-    const { root } = app(t);
-    write(root, "secrets.env");
-    write(root, "nested/secret.env");
-    write(root, "deploy/prod.env", "DB_PASSWORD=hunter2hunter2hunter2\nPORT=3000\n");
-    write(root, "config/app.env.local", "api_secret=s3cr3t-v4lu3-extra\n");
-    write(root, "secrets/app.yaml", "token: hunter2hunter2hunter2\n");
-    const files = [
-      "secrets.env",
-      "nested/secret.env",
-      "deploy/prod.env",
-      "config/app.env.local",
-      "secrets/app.yaml",
-    ];
-    const findings = secretCustodyOnlyFindings(ctx(root, files, edition));
-    assert.deepEqual(codes(findings), [
-      "HFS_SECRET_PLAINTEXT_FILE",
-      "HFS_SECRET_PLAINTEXT_FILE",
-      "HFS_SECRET_PLAINTEXT_FILE",
-      "HFS_SECRET_PLAINTEXT_FILE",
-      "HFS_SECRET_PLAINTEXT_FILE",
-    ]);
-  });
+test(`HFS_SECRET_PLAINTEXT_FILE: every plaintext secret-file form is refused`, (t) => {
+  const { root } = app(t);
+  write(root, "secrets.env");
+  write(root, "nested/secret.env");
+  write(root, "deploy/prod.env", "DB_PASSWORD=hunter2hunter2hunter2\nPORT=3000\n");
+  write(root, "config/app.env.local", "api_secret=s3cr3t-v4lu3-extra\n");
+  write(root, "secrets/app.yaml", "token: hunter2hunter2hunter2\n");
+  const files = [
+    "secrets.env",
+    "nested/secret.env",
+    "deploy/prod.env",
+    "config/app.env.local",
+    "secrets/app.yaml",
+  ];
+  const findings = secretCustodyOnlyFindings(ctx(root, files));
+  assert.deepEqual(codes(findings), [
+    "HFS_SECRET_PLAINTEXT_FILE",
+    "HFS_SECRET_PLAINTEXT_FILE",
+    "HFS_SECRET_PLAINTEXT_FILE",
+    "HFS_SECRET_PLAINTEXT_FILE",
+    "HFS_SECRET_PLAINTEXT_FILE",
+  ]);
+});
 
-  test(`HFS_SECRET_PLAINTEXT_FILE (${edition}): sealed custody, examples and config-only env files pass`, (t) => {
-    const { root } = app(t);
-    write(root, ".starcistacks/dev/secrets/app.enc", sealedDotenv(["TOKEN"]));
-    write(root, "deploy/prod.env.example", "DB_PASSWORD=replace-me\n");
-    write(root, "deploy/prod.env", "PORT=3000\nPASSWORD_MIN_LENGTH=16\n");
-    write(root, ".starcistacks/dev/secrets/app.yaml", "token: x\n");
-    write(root, "docs/readme.md");
-    const files = [
-      ".starcistacks/dev/secrets/app.enc",
-      "deploy/prod.env.example",
-      "deploy/prod.env",
-      ".starcistacks/dev/secrets/app.yaml",
-      "docs/readme.md",
-    ];
-    assert.deepEqual(
-      secretCustodyOnlyFindings(ctx(root, files, edition)),
-      [],
-      `clean tree`,
-    );
-    // The invalid named-.enc still belongs to R06: this rule judges custody paths only.
-    const findings = secretFileFindings({ file: "x/bad.enc", text: "plain\n" });
-    assert.deepEqual(codes(findings), ["HFS_PLAINTEXT_SECRET"]);
-  });
-}
+test(`HFS_SECRET_PLAINTEXT_FILE: sealed custody, examples and config-only env files pass`, (t) => {
+  const { root } = app(t);
+  write(root, ".starcistacks/dev/secrets/app.enc", sealedDotenv(["TOKEN"]));
+  write(root, "deploy/prod.env.example", "DB_PASSWORD=replace-me\n");
+  write(root, "deploy/prod.env", "PORT=3000\nPASSWORD_MIN_LENGTH=16\n");
+  write(root, ".starcistacks/dev/secrets/app.yaml", "token: x\n");
+  write(root, "docs/readme.md");
+  const files = [
+    ".starcistacks/dev/secrets/app.enc",
+    "deploy/prod.env.example",
+    "deploy/prod.env",
+    ".starcistacks/dev/secrets/app.yaml",
+    "docs/readme.md",
+  ];
+  assert.deepEqual(
+    secretCustodyOnlyFindings(ctx(root, files)),
+    [],
+    `clean tree`,
+  );
+  // The invalid named-.enc still belongs to R06: this rule judges custody paths only.
+  const findings = secretFileFindings({ file: "x/bad.enc", text: "plain\n" });
+  assert.deepEqual(codes(findings), ["HFS_PLAINTEXT_SECRET"]);
+});
 
 const PKG_RECIPIENT = `age1${"z".repeat(58)}`;
 const AGE_ENTRY = (r: string) =>
@@ -332,95 +330,89 @@ const sealedPackageYaml = (keys: string[], recipients: string[] = [PKG_RECIPIENT
 const packageSops = (recipients: string = PKG_RECIPIENT) =>
   `creation_rules:\n  - path_regex: secrets/.*\.sops.yaml$\n    age: ${recipients}\n`;
 
-for (const edition of ['lite'] as const) {
-  test(`sealed package secrets (${edition}): a valid sops file matching the package recipients passes`, (t) => {
-    const { root } = app(t);
-    const second = `age1${"y".repeat(58)}`;
-    write(root, "packages/shop/.sops.yaml", packageSops());
-    write(root, "packages/shop/secrets/dev.sops.yaml", sealedPackageYaml(["OPENAI_API_KEY", "ZALO_SECRET"]));
-    write(root, "packages/two/.sops.yaml", packageSops(`${PKG_RECIPIENT},${second}`));
-    write(root, "packages/two/secrets/prod.sops.yaml", sealedPackageYaml(["KEY"], [second, PKG_RECIPIENT]));
-    const files: string[] = ["packages/shop/secrets/dev.sops.yaml", "packages/two/secrets/prod.sops.yaml"];
-    assert.deepEqual(secretCustodyOnlyFindings(ctx(root, files, edition)), []);
-    // R06 reads the same file as clean too: the ENC leaves and the age block hold no plaintext.
-    assert.deepEqual(
-      secretFileFindings({ file: files[0]!, text: fs.readFileSync(path.join(root, files[0]!), "utf8") }),
-      [],
-    );
-  });
-
-  test(`HFS_PACKAGE_SECRET_NOT_SEALED (${edition}): plaintext, half-sealed or non-sops package secrets are refused`, (t) => {
-    const { root } = app(t);
-    write(root, "packages/shop/.sops.yaml", packageSops());
-    write(root, "packages/shop/secrets/plain.sops.yaml", "OPENAI_API_KEY: hunter2hunter2hunter2\n");
-    write(root, "packages/shop/secrets/half.sops.yaml", `${sealedPackageYaml(["A"])}PLAIN: visible-value\n`);
-    write(root, "packages/shop/secrets/nomac.sops.yaml", `A: ${ENC}\n`);
-    const files = ["plain", "half", "nomac"].map((n) => `packages/shop/secrets/${n}.sops.yaml`);
-    const findings = secretCustodyOnlyFindings(ctx(root, files, edition));
-    assert.deepEqual(codes(findings), Array(3).fill("HFS_PACKAGE_SECRET_NOT_SEALED"));
-    assert.equal(JSON.stringify(findings).includes("hunter2"), false, "a finding never carries a value");
-  });
-
-  test(`HFS_PACKAGE_SECRET_RECIPIENT (${edition}): no recipient, a different recipient or no package .sops.yaml is refused`, (t) => {
-    const { root } = app(t);
-    const other = `age1${"x".repeat(58)}`;
-    write(root, "packages/shop/.sops.yaml", packageSops());
-    write(root, "packages/shop/secrets/none.sops.yaml", sealedPackageYaml(["A"], []));
-    write(root, "packages/shop/secrets/other.sops.yaml", sealedPackageYaml(["A"], [other]));
-    write(root, "packages/shop/secrets/extra.sops.yaml", sealedPackageYaml(["A"], [PKG_RECIPIENT, other]));
-    write(root, "packages/bare/secrets/dev.sops.yaml", sealedPackageYaml(["A"]));
-    const files = ["packages/shop/secrets/none.sops.yaml", "packages/shop/secrets/other.sops.yaml",
-      "packages/shop/secrets/extra.sops.yaml", "packages/bare/secrets/dev.sops.yaml"];
-    assert.deepEqual(codes(secretCustodyOnlyFindings(ctx(root, files, edition))), Array(4).fill("HFS_PACKAGE_SECRET_RECIPIENT"));
-  });
-
-  test(`HFS_SECRET_PLAINTEXT_FILE (${edition}): other plaintext members of a package secrets/ directory stay refused`, (t) => {
-    const { root } = app(t);
-    write(root, "packages/shop/secrets/dev.yaml", "token: hunter2hunter2hunter2\n");
-    write(root, "packages/shop/secrets/dev.env", "OPENAI_API_KEY=hunter2hunter2hunter2\n");
-    write(root, "packages/shop/secrets/notes.txt", "x\n");
-    write(root, "packages/shop/dev.secrets.env", "OPENAI_API_KEY=hunter2hunter2hunter2\n");
-    const files = ["packages/shop/secrets/dev.yaml", "packages/shop/secrets/dev.env", "packages/shop/secrets/notes.txt", "packages/shop/dev.secrets.env"];
-    assert.deepEqual(codes(secretCustodyOnlyFindings(ctx(root, files, edition))), Array(4).fill("HFS_SECRET_PLAINTEXT_FILE"));
-  });
-}
-
-test("HFS_SECRET_OUTSIDE_ENC: an off-home .enc is already HFS_LITE_SECRET_CUSTODY, so R277 stays silent", (t) => {
+test(`sealed package secrets: a valid sops file matching the package recipients passes`, (t) => {
   const { root } = app(t);
-  write(root, "x/app.enc", sealedDotenv(["TOKEN"]));
+  const second = `age1${"y".repeat(58)}`;
+  write(root, "packages/shop/.sops.yaml", packageSops());
+  write(root, "packages/shop/secrets/dev.sops.yaml", sealedPackageYaml(["OPENAI_API_KEY", "ZALO_SECRET"]));
+  write(root, "packages/two/.sops.yaml", packageSops(`${PKG_RECIPIENT},${second}`));
+  write(root, "packages/two/secrets/prod.sops.yaml", sealedPackageYaml(["KEY"], [second, PKG_RECIPIENT]));
+  const files: string[] = ["packages/shop/secrets/dev.sops.yaml", "packages/two/secrets/prod.sops.yaml"];
+  assert.deepEqual(secretCustodyOnlyFindings(ctx(root, files)), []);
+  // R06 reads the same file as clean too: the ENC leaves and the age block hold no plaintext.
   assert.deepEqual(
-    secretCustodyOnlyFindings(ctx(root, ["x/app.enc"], "lite")),
+    secretFileFindings({ file: files[0]!, text: fs.readFileSync(path.join(root, files[0]!), "utf8") }),
     [],
   );
 });
 
-for (const edition of ['lite'] as const) {
-  test(`sealed custody (${edition}): nested envelopes are refused and direct members pass`, (t) => {
-    const { root } = app(t);
-    const nested = ".starcistacks/dev/secrets/nested/app.enc";
-    const direct = ".starcistacks/dev/secrets/app.enc";
-    for (const file of [nested, direct]) write(root, file, sealedDotenv(["TOKEN"]));
-    const input = ctx(root, [nested, direct], edition);
-    const findings = edition === "lite"
-      ? sealedSecretCustodyFindings(input)
-      : secretCustodyOnlyFindings(input);
-    assert.deepEqual(findings.map((finding) => [finding.path, finding.code]),
-      [[nested, edition === "lite" ? "HFS_LITE_SECRET_CUSTODY" : "HFS_SECRET_OUTSIDE_ENC"]]);
-  });
+test(`HFS_PACKAGE_SECRET_NOT_SEALED: plaintext, half-sealed or non-sops package secrets are refused`, (t) => {
+  const { root } = app(t);
+  write(root, "packages/shop/.sops.yaml", packageSops());
+  write(root, "packages/shop/secrets/plain.sops.yaml", "OPENAI_API_KEY: hunter2hunter2hunter2\n");
+  write(root, "packages/shop/secrets/half.sops.yaml", `${sealedPackageYaml(["A"])}PLAIN: visible-value\n`);
+  write(root, "packages/shop/secrets/nomac.sops.yaml", `A: ${ENC}\n`);
+  const files = ["plain", "half", "nomac"].map((n) => `packages/shop/secrets/${n}.sops.yaml`);
+  const findings = secretCustodyOnlyFindings(ctx(root, files));
+  assert.deepEqual(codes(findings), Array(3).fill("HFS_PACKAGE_SECRET_NOT_SEALED"));
+  assert.equal(JSON.stringify(findings).includes("hunter2"), false, "a finding never carries a value");
+});
 
-  test(`HFS_CANON_COPY_DRIFT (${edition}): packaged runtime resolves its published templates`, async (t) => {
-    const { canonCopyDriftFindings: packagedFinder } = await import(
-      "../runtime/scripts/hfs/rules/canon-copy-drift.mjs"
-    );
-    const { root } = app(t);
-    for (const rel of CANON) write(root, rel, fs.readFileSync(path.join(TEMPLATE, rel)));
-    const input = ctx(root, CANON, edition);
-    assert.deepEqual(packagedFinder(input), []);
-    write(root, CANON[2]!, "// locally edited\n");
-    assert.deepEqual(packagedFinder(input).map((finding) => [finding.path, finding.code]),
-      [[CANON[2]!, "HFS_CANON_COPY_DRIFT"]]);
-  });
-}
+test(`HFS_PACKAGE_SECRET_RECIPIENT: no recipient, a different recipient or no package .sops.yaml is refused`, (t) => {
+  const { root } = app(t);
+  const other = `age1${"x".repeat(58)}`;
+  write(root, "packages/shop/.sops.yaml", packageSops());
+  write(root, "packages/shop/secrets/none.sops.yaml", sealedPackageYaml(["A"], []));
+  write(root, "packages/shop/secrets/other.sops.yaml", sealedPackageYaml(["A"], [other]));
+  write(root, "packages/shop/secrets/extra.sops.yaml", sealedPackageYaml(["A"], [PKG_RECIPIENT, other]));
+  write(root, "packages/bare/secrets/dev.sops.yaml", sealedPackageYaml(["A"]));
+  const files = ["packages/shop/secrets/none.sops.yaml", "packages/shop/secrets/other.sops.yaml",
+    "packages/shop/secrets/extra.sops.yaml", "packages/bare/secrets/dev.sops.yaml"];
+  assert.deepEqual(codes(secretCustodyOnlyFindings(ctx(root, files))), Array(4).fill("HFS_PACKAGE_SECRET_RECIPIENT"));
+});
+
+test(`HFS_SECRET_PLAINTEXT_FILE: other plaintext members of a package secrets/ directory stay refused`, (t) => {
+  const { root } = app(t);
+  write(root, "packages/shop/secrets/dev.yaml", "token: hunter2hunter2hunter2\n");
+  write(root, "packages/shop/secrets/dev.env", "OPENAI_API_KEY=hunter2hunter2hunter2\n");
+  write(root, "packages/shop/secrets/notes.txt", "x\n");
+  write(root, "packages/shop/dev.secrets.env", "OPENAI_API_KEY=hunter2hunter2hunter2\n");
+  const files = ["packages/shop/secrets/dev.yaml", "packages/shop/secrets/dev.env", "packages/shop/secrets/notes.txt", "packages/shop/dev.secrets.env"];
+  assert.deepEqual(codes(secretCustodyOnlyFindings(ctx(root, files))), Array(4).fill("HFS_SECRET_PLAINTEXT_FILE"));
+});
+
+test("HFS_SECRET_OUTSIDE_ENC: an off-home .enc is already HFS_SECRET_CUSTODY, so R277 stays silent", (t) => {
+  const { root } = app(t);
+  write(root, "x/app.enc", sealedDotenv(["TOKEN"]));
+  assert.deepEqual(
+    secretCustodyOnlyFindings(ctx(root, ["x/app.enc"])),
+    [],
+  );
+});
+
+test(`sealed custody: nested envelopes are refused and direct members pass`, (t) => {
+  const { root } = app(t);
+  const nested = ".starcistacks/dev/secrets/nested/app.enc";
+  const direct = ".starcistacks/dev/secrets/app.enc";
+  for (const file of [nested, direct]) write(root, file, sealedDotenv(["TOKEN"]));
+  const input = ctx(root, [nested, direct]);
+  const findings = sealedSecretCustodyFindings(input);
+  assert.deepEqual(findings.map((finding) => [finding.path, finding.code]),
+    [[nested, "HFS_SECRET_CUSTODY"]]);
+});
+
+test(`HFS_CANON_COPY_DRIFT: packaged runtime resolves its published templates`, async (t) => {
+  const { canonCopyDriftFindings: packagedFinder } = await import(
+    "../runtime/scripts/hfs/rules/canon-copy-drift.mjs"
+  );
+  const { root } = app(t);
+  for (const rel of CANON) write(root, rel, fs.readFileSync(path.join(TEMPLATE, rel)));
+  const input = ctx(root, CANON);
+  assert.deepEqual(packagedFinder(input), []);
+  write(root, CANON[2]!, "// locally edited\n");
+  assert.deepEqual(packagedFinder(input).map((finding) => [finding.path, finding.code]),
+    [[CANON[2]!, "HFS_CANON_COPY_DRIFT"]]);
+});
 
 // R253 judges the skeleton of the hfs the app pins, never of a newer hfs running the check: an installed copy at the pinned
 // version holds the canon an app's copy must equal, and with no copy of that version at hand the check leaves it to the
@@ -438,16 +430,16 @@ test("HFS_CANON_COPY_DRIFT: an app pinning an older hfs is judged by that hfs's 
   write(copy, "package.json", JSON.stringify({ name: "@starci/hfs", version: OLDER }));
   for (const rel of CANON) write(copy, path.join("templates", "be", "skeleton", rel), `// pinned ${rel}\n`);
   for (const rel of CANON) write(root, rel, `// pinned ${rel}\n`);
-  assert.deepEqual(canonCopyDriftFindings(ctx(root, CANON, "full")), []);
+  assert.deepEqual(canonCopyDriftFindings(ctx(root, CANON)), []);
   write(root, CANON[1]!, fs.readFileSync(path.join(TEMPLATE, CANON[1]!)));
-  assert.deepEqual(canonCopyDriftFindings(ctx(root, CANON, "full")).map((finding) => [finding.path, finding.code]),
+  assert.deepEqual(canonCopyDriftFindings(ctx(root, CANON)).map((finding) => [finding.path, finding.code]),
     [[CANON[1]!, "HFS_CANON_COPY_DRIFT"]]);
 });
 
 test("HFS_CANON_COPY_DRIFT: no copy of the pinned hfs at hand judges nothing against another version", (t) => {
   const root = pinnedApp(t, OLDER);
   for (const rel of CANON) write(root, rel, "// any bytes\n");
-  assert.deepEqual(canonCopyDriftFindings(ctx(root, CANON, "full")), []);
+  assert.deepEqual(canonCopyDriftFindings(ctx(root, CANON)), []);
 });
 
 // A runProgram double of the selected-identity contract: version probes, the `age -y` recipient derivation and

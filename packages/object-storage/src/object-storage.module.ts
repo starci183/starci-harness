@@ -40,7 +40,7 @@ const withPort = (base: DynamicModule): DynamicModule => ({
 
 /**
  * Object storage as one Nest capability: presigned PUT and GET with expiry, head, get, put, list, delete and bucket setup over
- * S3-compatible storage (MinIO in lite), behind the `ObjectStorage` port under the `OBJECT_STORAGE` token. The module reads no
+ * S3-compatible storage (MinIO), behind the `ObjectStorage` port under the `OBJECT_STORAGE` token. The module reads no
  * environment; the app parses its settings and passes them typed.
  */
 export class ObjectStorageModule extends ConfigurableModuleClass {

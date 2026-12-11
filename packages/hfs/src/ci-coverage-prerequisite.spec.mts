@@ -10,22 +10,20 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 const report = 'be/coverage/lcov.info';
 const verify = 'npx starci app coverage verify ' + report;
 
-for (const edition of ['lite'] as const) {
-  test(`coverage job runs only the coverage verify over the merged report, inside its timeout`, () => {
-    const hfs = { hfs: 3, kind: 'app', edition, project: 'coverage-proof', sides: {
-      be: { apps: [{ name: 'api', kind: 'api' }] },
-      fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] },
-    } };
-    // reason: the presets are deliberately empty; the managed CI reads none of them
-    const target = renderTargets(hfs, {} as Presets).find((item: RenderedTarget) => item.path === '.github/workflows/ci.yml');
-    assert.ok(target, 'the managed CI is rendered');
-    const job = parseYaml(target.content).jobs.coverage;
-    const step = job.steps.find((item: { name: string }) => item.name === 'coverage proof');
-    assert.equal(step.run, verify);
-    assert.doesNotMatch(step.run, /app check|codegen/u, 'no rule of the whole app check runs again');
-    assert.equal(job['timeout-minutes'], 15);
-  });
-}
+test(`coverage job runs only the coverage verify over the merged report, inside its timeout`, () => {
+  const hfs = { hfs: 3, kind: 'app', project: 'coverage-proof', sides: {
+    be: { apps: [{ name: 'api', kind: 'api' }] },
+    fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] },
+  } };
+  // reason: the presets are deliberately empty; the managed CI reads none of them
+  const target = renderTargets(hfs, {} as Presets).find((item: RenderedTarget) => item.path === '.github/workflows/ci.yml');
+  assert.ok(target, 'the managed CI is rendered');
+  const job = parseYaml(target.content).jobs.coverage;
+  const step = job.steps.find((item: { name: string }) => item.name === 'coverage proof');
+  assert.equal(step.run, verify);
+  assert.doesNotMatch(step.run, /app check|codegen/u, 'no rule of the whole app check runs again');
+  assert.equal(job['timeout-minutes'], 15);
+});
 
 test('runtime examples verify the coverage inside the isolated example copy', () => {
   const command = ciWorkflowCommands({ runtimeExample: true }).ciCoverageProof;

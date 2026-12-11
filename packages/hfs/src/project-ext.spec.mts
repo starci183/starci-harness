@@ -45,7 +45,7 @@ function app(t: TestContext, { rules = SOUND, checks = [GENERATED], manifest, fi
 const tracked = ['hfs.json', 'ext/manifest.json', 'packages/ui/src/card.ts', 'packages/ui/src/list.ts', 'be/src/main.ts'];
 const read = (root: string) => (file: string): string | null => { try { return fs.readFileSync(path.join(root, file), 'utf8'); } catch { return null; } };
 const problems = (root: string): string[] => loadProjectExt(root, reservedCodes()).problems.map((problem) => problem.message);
-const repoOf = (edition: string) => ({ kind: 'app', profile: 'app', edition });
+const repoOf = () => ({ kind: 'app', profile: 'app' });
 
 test('a sound extension lends its rules: the machine rule judges the tracked files its appliesTo names, under its own code and severity, with its id and doc', (t) => {
   const root = app(t);
@@ -61,18 +61,16 @@ test('a sound extension lends its rules: the machine rule judges the tracked fil
   assert.deepEqual(projectExtFindings({ repoRoot: root, files: tracked, reserved: reservedCodes(), read: read(root) }), [
     { code: 'ACME_SHAPE_INCOMPLETE', level: 'error', path: 'packages/ui/src/card.ts', line: 1, message: 'packages/ui/src/card.ts has no schema (ACME-SHAPE-1, ext/docs/ACME-SHAPE-1.md)' },
   ]);
-  for (const edition of ['lite'] as const) {
-    const found = projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf(edition), isRoot: true });
-    assert.deepEqual(found.map((finding) => [finding.code, finding.path, finding.level]), [['ACME_SHAPE_INCOMPLETE', 'packages/ui/src/card.ts', 'error']]);
-    assert.deepEqual(projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf(edition), isRoot: false }), []);
-  }
+  const found = projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf(), isRoot: true });
+  assert.deepEqual(found.map((finding) => [finding.code, finding.path, finding.level]), [['ACME_SHAPE_INCOMPLETE', 'packages/ui/src/card.ts', 'error']]);
+  assert.deepEqual(projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf(), isRoot: false }), []);
 });
 
 test('an app without an ext/ folder has no extension and no finding', (t) => {
   const root = app(t);
   fs.rmSync(path.join(root, 'ext'), { recursive: true });
   assert.deepEqual(loadProjectExt(root), { present: false, rules: [], checks: [], packages: {}, secretTargets: [], problems: [] });
-  assert.deepEqual(projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf('lite'), isRoot: true }), []);
+  assert.deepEqual(projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf(), isRoot: true }), []);
   assert.deepEqual(extEslintConfigs(path.join(root, 'fe'), 'fe'), []);
 });
 
@@ -93,7 +91,7 @@ test(`${PROJECT_EXT_INVALID}: an extension only adds; a rule that turns off, ove
     const found = problems(root);
     assert.ok(found.some((message) => expected.test(message)), `${String(expected)} not in ${JSON.stringify(found)}`);
     assert.deepEqual(loadProjectExt(root, reservedCodes()).rules, [], 'a refused extension lends nothing');
-    const findings = projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf('lite'), isRoot: true, inScope: () => false });
+    const findings = projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf(), isRoot: true, inScope: () => false });
     assert.ok(findings.length > 0 && findings.every((finding) => finding.code === PROJECT_EXT_INVALID && finding.level === 'error' && finding.path === 'ext/manifest.json'), 'the refusal is red whatever the path scope');
     assert.throws(() => extEslintConfigs(path.join(root, 'fe'), 'fe'), /HFS_EXT_INVALID: ext\/manifest\.json /u, 'a lint run never guesses');
   };
@@ -121,7 +119,7 @@ test(`${PROJECT_EXT_INVALID}: a declared rule or check that cannot be found is r
   const missing = (file: string, expected: RegExp): void => {
     const root = app(t, { files: { [file]: null } });
     assert.ok(problems(root).some((message) => expected.test(message)), `${String(expected)} not in ${JSON.stringify(problems(root))}`);
-    assert.deepEqual(projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf('full'), isRoot: true }).map((finding) => finding.code).filter((code) => code !== PROJECT_EXT_INVALID), []);
+    assert.deepEqual(projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf(), isRoot: true }).map((finding) => finding.code).filter((code) => code !== PROJECT_EXT_INVALID), []);
   };
   missing('ext/hfs/shape.mjs', /ACME-SHAPE-1: ext\/hfs\/shape\.mjs is declared and is not there/u);
   missing('ext/lint/no-children-prop.mjs', /ACME-PROP-1: ext\/lint\/no-children-prop\.mjs is declared and is not there/u);
@@ -139,7 +137,7 @@ test(`${PROJECT_EXT_INVALID}: a declared rule or check that cannot be found is r
 
 test(`${PROJECT_EXT_API_MISMATCH}: the extension API is versioned; a manifest of another version is refused and the finding names the project to update`, (t) => {
   const older = app(t, { manifest: { schema: 'starci/project-ext@1', api: PROJECT_EXT_API + 1, rules: SOUND } });
-  const found = projectExtCheckFindings({ repoRoot: older, files: tracked, repo: repoOf('lite'), isRoot: true });
+  const found = projectExtCheckFindings({ repoRoot: older, files: tracked, repo: repoOf(), isRoot: true });
   assert.deepEqual(found.map((finding) => [finding.code, finding.level, finding.path]), [[PROJECT_EXT_API_MISMATCH, 'error', 'ext/manifest.json']]);
   assert.match(found[0]?.message ?? '', new RegExp(`project acme targets extension API ${String(PROJECT_EXT_API + 1)} and this @starci/hfs serves API ${String(PROJECT_EXT_API)}`, 'u'));
   assert.throws(() => extEslintConfigs(path.join(older, 'fe'), 'fe'), /HFS_EXT_API_MISMATCH: /u);
@@ -157,7 +155,7 @@ test('a finding under an extension rule\'s own code is reported like any other: 
   const { withWhy } = await import('../runtime/scripts/hfs/check-results.mjs');
   assert.throws(() => readWhy(undefined, ['ACME_NOBODY_DECLARED']), /has no entry for ACME_NOBODY_DECLARED/u);
   const root = app(t);
-  const found = projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf('lite'), isRoot: true });
+  const found = projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf(), isRoot: true });
   const why = readWhy(undefined, [...new Set(found.map((finding) => finding.code))]);
   const told = withWhy(found, why);
   assert.deepEqual(told.map((finding) => [finding.code, finding.title]), [['ACME_SHAPE_INCOMPLETE', 'ACME-SHAPE-1: a law of this project\'s extension (ext/manifest.json)']]);

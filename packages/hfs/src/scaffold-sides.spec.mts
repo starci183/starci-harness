@@ -1,6 +1,6 @@
 // proves: HFS_SIDE_FOLDER_MISSING
 // `starci app scaffold <name> --without <side[,side]> [--contract rest]` (PROJECT-1): a project declares any non-empty set of be, fe and packages, and the
-// scaffold writes only the declared sides, with the stack declaration's `sides` field and its plain-words line. The lite be+packages rest project passes its
+// scaffold writes only the declared sides, with the stack declaration's `sides` field and its plain-words line. The be+packages rest project passes its
 // own check on everything but what needs an installed tree; its sign-in and health doors carry their OpenAPI shape, so R396 holds.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -24,11 +24,11 @@ const lockedOk = (root: string): LockResult => {
   return { ok: true };
 };
 
-/** A fresh starter of `edition` and `sides` in a temporary folder: its root, files and the codes of its own check. */
-function starter(t: TestContext, edition: string, sides?: readonly ProjectSide[], contract?: 'graphql' | 'rest'): { root: string; files: string[]; codes: string[] } {
+/** A fresh starter of `sides` in a temporary folder: its root, files and the codes of its own check. */
+function starter(t: TestContext, sides?: readonly ProjectSide[], contract?: 'graphql' | 'rest'): { root: string; files: string[]; codes: string[] } {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-scaffold-sides-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, into, edition, presets: bundledPresets(), lock: lockedOk, initGit: init, ...(sides ? { sides } : {}), ...(contract ? { contract } : {}) });
+  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init, ...(sides ? { sides } : {}), ...(contract ? { contract } : {}) });
   const codes = checkRepo({ repoRoot: root, harness: HARNESS, files }).findings.filter((finding) => finding.level === 'error').map((finding) => finding.code);
   return { root, files, codes };
 }
@@ -55,18 +55,16 @@ test('the scaffold refuses an empty side set and a rest contract without be', (t
   refused(['fe', 'packages'], 'rest');
 });
 
-for (const edition of ['lite'] as const) {
-  test(`a default ${edition} starter declares be and fe, states them in its stack, and raises no side finding`, (t) => {
-    const { root, codes } = starter(t, edition);
-    assert.deepEqual(Object.keys(json(root, 'hfs.json').sides ?? {}), ['be', 'fe']);
-    const stack = read(root, '.starcistacks/application-stacks.yaml');
-    assert.match(stack, /^# This project has a back end \(be\) and a front end \(fe\): sides are declared in hfs\.json\.\nsides: \{be: true, fe: true, packages: false\}$/mu);
-    assert.deepEqual(codes.filter((code) => /^(?:HFS_SIDE_|STACKS_)/u.test(code)), []);
-  });
-}
+test(`a default starter declares be and fe, states them in its stack, and raises no side finding`, (t) => {
+  const { root, codes } = starter(t);
+  assert.deepEqual(Object.keys(json(root, 'hfs.json').sides ?? {}), ['be', 'fe']);
+  const stack = read(root, '.starcistacks/application-stacks.yaml');
+  assert.match(stack, /^# This project has a back end \(be\) and a front end \(fe\): sides are declared in hfs\.json\.\nsides: \{be: true, fe: true, packages: false\}$/mu);
+  assert.deepEqual(codes.filter((code) => /^(?:HFS_SIDE_|STACKS_)/u.test(code)), []);
+});
 
-test('lite --without fe --contract rest: a be+packages project whose api app is rest, with no fe tree, GraphQL server or web component', (t) => {
-  const { root, files, codes } = starter(t, 'lite', ['be', 'packages'], 'rest');
+test('--without fe --contract rest: a be+packages project whose api app is rest, with no fe tree, GraphQL server or web component', (t) => {
+  const { root, files, codes } = starter(t, ['be', 'packages'], 'rest');
   const hfs = json(root, 'hfs.json') as unknown as { sides: Record<string, { apps?: unknown[]; optionalSlots?: string[] }> };
   assert.deepEqual(Object.keys(hfs.sides), ['be', 'packages']);
   assert.deepEqual(hfs.sides.packages, {});
@@ -96,21 +94,21 @@ test('lite --without fe --contract rest: a be+packages project whose api app is 
   assert.doesNotMatch(read(root, 'README.md'), /`fe\//u);
   assert.equal(fs.existsSync(path.join(root, 'eslint.config.mjs')) && /eslint-canon-fe/u.test(read(root, 'eslint.config.mjs')), false, 'the packages lint config imports no fe canon');
   // A scaffold in a temporary folder (no install, no host custody) raises the same environment findings as a default starter, and nothing else.
-  const baseline = new Set(starter(t, 'lite').codes);
+  const baseline = new Set(starter(t).codes);
   assert.deepEqual(codes.filter((code) => !baseline.has(code)), [], 'its own check raises nothing a default starter does not');
   assert.deepEqual(codes.filter((code) => code.startsWith('BE_REST_')), [], 'R396 holds on the starter document');
   assert.match(read(root, 'be/src/features/api/auth/transport/http/auth.controller.ts'), /@ApiOperation\(\{ operationId: "auth\.login", security: \[\] \}\)/u);
 });
 
 test('R399 at the check: a declared side whose folder tracks nothing is red', (t) => {
-  const { root, files } = starter(t, 'lite', ['be', 'packages'], 'rest');
+  const { root, files } = starter(t, ['be', 'packages'], 'rest');
   const without = files.filter((file) => !file.startsWith('packages/'));
   const codes = checkRepo({ repoRoot: root, harness: HARNESS, files: without }).findings.map((finding) => finding.code);
   assert.ok(codes.includes('HFS_SIDE_FOLDER_MISSING'));
 });
 
 test('upgrade, per existing app: an app without the declared sides is red, `starci app sync --execute` declares them, and it is green', async (t) => {
-  const { root, files } = starter(t, 'lite');
+  const { root, files } = starter(t);
   // An app that predates the declared sides: root packages under packages/, no sides field in its stack declaration.
   const stackFile = path.join(root, '.starcistacks', 'application-stacks.yaml');
   fs.writeFileSync(stackFile, fs.readFileSync(stackFile, 'utf8').replace(/^# This project has[^\n]*\nsides: [^\n]*\n/mu, ''));

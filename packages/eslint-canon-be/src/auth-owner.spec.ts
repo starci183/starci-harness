@@ -1,10 +1,10 @@
 /**
- * Twin tests for the sign-in owner law of both editions (R328 `BE_AUTH_PASSPORT_OWNER`, judged by `infra-import-owner`) over the one
- * package `@starci/auth`: `integrations/keycloak` (full) may import `@starci/auth/oidc`, its issuer presets and the shared contracts and
- * doubles; `integrations/passport` (lite) may import `@starci/auth` and `@starci/auth/server`; any other file is refused; `jose` is refused
+ * Twin tests for the sign-in owner law (R328 `BE_AUTH_PASSPORT_OWNER`, judged by `infra-import-owner`) over the one
+ * package `@starci/auth`: `integrations/keycloak` may import `@starci/auth/oidc`, its issuer presets and the shared contracts and
+ * doubles; `integrations/passport` may import `@starci/auth` and `@starci/auth/server`; any other file is refused; `jose` is refused
  * everywhere.
  *
- *   node --test src/auth-full-owner.spec.ts
+ *   node --test src/auth-owner.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"
@@ -31,7 +31,7 @@ const SERVER = `import { AuthModule } from "@starci/auth/server"; export const m
 const CONTRACTS = `import type { OidcPrincipal } from "@starci/auth/contracts"; export type P = OidcPrincipal`
 const TESTING = `import { FakeOidcIssuer } from "@starci/auth/testing"; export const i = FakeOidcIssuer`
 
-test("the slot manifest gives each entry of @starci/auth to its edition's glue, and jose to nobody", () => {
+test("the slot manifest gives each entry of @starci/auth to its glue, and jose to nobody", () => {
     const table = fixtureHfs().ruleParams.infraOwners
     assert.deepEqual(table["@starci/auth"], ["integrations/passport"])
     assert.deepEqual(table["@starci/auth/server"], ["integrations/passport"])

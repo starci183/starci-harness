@@ -2,7 +2,7 @@
 // The seed data of an app lives in the seed levels of .starcistacks (R375): the shared seeds/ and <env>/seeds/ of a declared environment, each a
 // seeds.yaml manifest (starci/seeds@1) listing every file of its sql/, data/ and files/; no custody, no schema statement (seed data is never a
 // migration), data that validates against its declared schema, no test data where production applies; a plaintext secret is R06's, and the
-// lite db/ tree keeps no SQL but migrations, the archive and the bootstrap (R332), so the db/seed.sql of manifest 3.17 is refused.
+// db/ tree keeps no SQL but migrations, the archive and the bootstrap (R332), so the db/seed.sql of manifest 3.17 is refused.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
-import { liteDbPathFindings } from '../runtime/scripts/hfs/rules/database.mjs';
+import { dbPathFindings } from '../runtime/scripts/hfs/rules/database.mjs';
 import { databaseConfigFindings } from '../runtime/scripts/hfs/rules/database-config.mjs';
 import { declaredEnvironments, isSeedFile, seedLiterals, seedsFindings } from '../runtime/scripts/hfs/rules/seeds.mjs';
 import { secretFileFindings } from '../runtime/scripts/hfs/rules/secrets.mjs';
@@ -212,7 +212,7 @@ test('a plaintext secret on a seed line is R06 (HFS_PLAINTEXT_SECRET), the one j
 });
 
 test('R332: the SQL of a seed level is no SQL outside db/, and db/ keeps no SQL but its migrations, the archive and the bootstrap', () => {
-  const list = liteDbPathFindings(['.starcistacks/seeds/sql/a.sql', 'db/seed.sql', 'db/bootstrap.sql', 'db/migrations/20261103000000_x.sql', 'db/migrations/archive/20250101000000_y.sql', 'scripts/fix.sql']);
+  const list = dbPathFindings(['.starcistacks/seeds/sql/a.sql', 'db/seed.sql', 'db/bootstrap.sql', 'db/migrations/20261103000000_x.sql', 'db/migrations/archive/20250101000000_y.sql', 'scripts/fix.sql']);
   assert.deepEqual(list.map((item) => item.path), ['db/seed.sql', 'scripts/fix.sql']);
   assert.match(list[0]?.message ?? '', /starci app codemod seeds-layout moves it/u);
 });
@@ -227,37 +227,35 @@ test('addSeedEntries creates a manifest, keeps an id it already holds and writes
   assert.match(fs.readFileSync(path.join(root, '.starcistacks/dev/seeds/seeds.yaml'), 'utf8'), /^schema: starci\/seeds@1\nentries:\n {2}- id: reference[\s\S]*- id: more/u);
 });
 
-for (const edition of ['lite'] as const) {
-  test(`starci app check places the seed levels in app.starcistacks and reports R375 through the app root`, (t) => {
-    const files = { ...VALID, '.starcistacks/dev/environment.json': '{}', '.starcistacks/dev/seeds/old.sql': 'select 1;\n' };
-    const root = tree(t, files);
-    const declaration = { hfs: 3, kind: 'app', project: 'fixture', edition, sides: { be: { apps: [{ name: 'core', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
-    const report = checkRepo({ repoRoot: root, declaration, files: Object.keys(files), tree: false });
-    // The fixture's production environment declares no Swarm sources; that runtime finding is R10's own and not judged here.
-    const relevant = report.findings.filter((item) => item.code.startsWith('HFS_SEED') || (item.code === 'HFS_STACKS_SHAPE' && item.path !== '.starcistacks/application-stacks.yaml'));
-    assert.deepEqual(codes(relevant), ['HFS_SEEDS_SHAPE .starcistacks/dev/seeds/old.sql', 'HFS_STACKS_SHAPE .starcistacks/dev/seeds/old.sql']);
-  });
+test(`starci app check places the seed levels in app.starcistacks and reports R375 through the app root`, (t) => {
+  const files = { ...VALID, '.starcistacks/dev/environment.json': '{}', '.starcistacks/dev/seeds/old.sql': 'select 1;\n' };
+  const root = tree(t, files);
+  const declaration = { hfs: 3, kind: 'app', project: 'fixture', sides: { be: { apps: [{ name: 'core', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
+  const report = checkRepo({ repoRoot: root, declaration, files: Object.keys(files), tree: false });
+  // The fixture's production environment declares no Swarm sources; that runtime finding is R10's own and not judged here.
+  const relevant = report.findings.filter((item) => item.code.startsWith('HFS_SEED') || (item.code === 'HFS_STACKS_SHAPE' && item.path !== '.starcistacks/application-stacks.yaml'));
+  assert.deepEqual(codes(relevant), ['HFS_SEEDS_SHAPE .starcistacks/dev/seeds/old.sql', 'HFS_STACKS_SHAPE .starcistacks/dev/seeds/old.sql']);
+});
 
-  test(`app.starcistacks places a customised service's image folder .starcistacks/images/<name>/; a file beside the folders is still outside the shape`, (t) => {
-    const files = { ...VALID, '.starcistacks/images/worker/Dockerfile': 'FROM scratch\n', '.starcistacks/images/worker/bridge/index.js': 'export {}\n', '.starcistacks/images/Dockerfile': 'FROM scratch\n' };
-    const root = tree(t, files);
-    const declaration = { hfs: 3, kind: 'app', project: 'fixture', edition, sides: { be: { apps: [{ name: 'core', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
-    const report = checkRepo({ repoRoot: root, declaration, files: Object.keys(files), tree: false });
-    const shape = report.findings.filter((item) => item.code === 'HFS_STACKS_SHAPE' && item.path !== '.starcistacks/application-stacks.yaml');
-    assert.deepEqual(codes(shape), ['HFS_STACKS_SHAPE .starcistacks/images/Dockerfile']);
-  });
+test(`app.starcistacks places a customised service's image folder .starcistacks/images/<name>/; a file beside the folders is still outside the shape`, (t) => {
+  const files = { ...VALID, '.starcistacks/images/worker/Dockerfile': 'FROM scratch\n', '.starcistacks/images/worker/bridge/index.js': 'export {}\n', '.starcistacks/images/Dockerfile': 'FROM scratch\n' };
+  const root = tree(t, files);
+  const declaration = { hfs: 3, kind: 'app', project: 'fixture', sides: { be: { apps: [{ name: 'core', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
+  const report = checkRepo({ repoRoot: root, declaration, files: Object.keys(files), tree: false });
+  const shape = report.findings.filter((item) => item.code === 'HFS_STACKS_SHAPE' && item.path !== '.starcistacks/application-stacks.yaml');
+  assert.deepEqual(codes(shape), ['HFS_STACKS_SHAPE .starcistacks/images/Dockerfile']);
+});
 
-  test(`a new app is scaffolded with the shared level and a level per declared environment, each with an empty manifest`, (t) => {
-    const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-seeds-scaffold-'), harness: { version: '1.1.0-alpha.3' }, edition, presets: bundledPresets(), lock: lockedOk, initGit: init });
-    const environments = [...(declaredEnvironments(root)?.keys() ?? [])];
-    assert.ok(environments.length >= 2, environments.join(', '));
-    for (const env of [null, ...environments]) {
-      const level = readSeedLevel(root, env);
-      assert.deepEqual(level.problems, [], level.dir);
-      for (const kind of ['sql', 'data', 'files']) assert.ok(fs.readdirSync(path.join(root, level.dir, kind)).length > 0, `${level.dir}/${kind} is tracked`);
-    }
-  });
-}
+test(`a new app is scaffolded with the shared level and a level per declared environment, each with an empty manifest`, (t) => {
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-seeds-scaffold-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const environments = [...(declaredEnvironments(root)?.keys() ?? [])];
+  assert.ok(environments.length >= 2, environments.join(', '));
+  for (const env of [null, ...environments]) {
+    const level = readSeedLevel(root, env);
+    assert.deepEqual(level.problems, [], level.dir);
+    for (const kind of ['sql', 'data', 'files']) assert.ok(fs.readdirSync(path.join(root, level.dir, kind)).length > 0, `${level.dir}/${kind} is tracked`);
+  }
+});
 
 /** A sealed-looking member: its key names in the clear, its values as sops ciphertext (no value of this fixture is ever opened). */
 const sealedMember = (keys: string[]): string => `${keys.map((key) => `${key}: ENC[AES256_GCM,data:eA==,iv:aXY=,tag:dGc=,type:str]`).join('\n')}\nsops:\n  age:\n    - recipient: age1fake\n`;

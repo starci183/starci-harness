@@ -295,19 +295,19 @@ files:
     role: "Titles fenced-job/<scenario>: ... prove the pattern."
     spec: fenced-job/claim-bumps-token, fenced-job/zombie-fenced-out, fenced-job/redispatch-isolated
     rules: [BE_PATTERN_SPEC_MISSING]
-# Edition lite (R212): the same ports and rules, a self-hosted Postgres adapter behind them.
+# The adapter: a self-hosted Postgres adapter behind the ports.
 adapter:
   summary: >-
-    Under lite a fenced job is unchanged: the job row with its fencing token, the atomic claim, guarded writes and run keys. The
-    row's table is a db migration, and the processor is fed by full's BullMQ queue on the declared Redis, so an app
+    A fenced job is the job row with its fencing token, the atomic claim, guarded writes and run keys. The
+    row's table is a db migration, and the processor is fed by the BullMQ queue on the declared Redis, so an app
     that declares fenced-job declares `backing: [redis]`. Without a declared Redis an app has no fenced job; a long task is
     a declared replicated-job running a cli command.
   ports:
     - {port: job claim (platform/jobs), adapter: "the claim and guarded writes as the job_claim, job_advance, job_complete and job_fail functions of the jobs migration in db/migrations, called through callDbFunction of platform/database (R334)"}
-    - {port: processor delivery, adapter: "full's BullMQ worker (the job's declared ladder with the queue policy's attempt ceiling above it, a job a retry cannot fix a dead letter parked as failed_awaiting_fix and handed back by a new build, the bounded sweep or a person (BE-JOBS-7))"}
+    - {port: processor delivery, adapter: "the BullMQ worker (the job's declared ladder with the queue policy's attempt ceiling above it, a job a retry cannot fix a dead letter parked as failed_awaiting_fix and handed back by a new build, the bounded sweep or a person (BE-JOBS-7))"}
     - {port: tick scheduler (platform/jobs), adapter: "JOB_TICKS of job-ticks.contracts.ts as data and JobTickService (job-tick.service.ts, composed with ScheduleModule.forRoot() by the jobs.module.ts): one CronJob per tick in SchedulerRegistry, each firing taking advisoryXactLock and claiming the tick's UTC minute through the job_tick_claim function of the jobs migration before it writes the queue outbox (R335, contexts/code/be/jobs.md BE-JOBS-6)"}
   proof: >-
-    Unit specs as full (job-claim.service.spec.ts); declaring fenced-job requires integration specs titled
+    Unit specs (job-claim.service.spec.ts); declaring fenced-job requires integration specs titled
     `fenced-job/<scenario>: ...` for every declared scenario on the local db service (R155, which runs no container of its
     own): the claim, the fencing token and the guarded writes are Postgres facts, driven there by the real runner without BullMQ.
     The tick scheduler's unit spec (job-tick.service.spec.ts) proves the lock, the minute claim and that a replica that comes

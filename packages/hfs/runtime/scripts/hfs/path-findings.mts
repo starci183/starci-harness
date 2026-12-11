@@ -139,11 +139,11 @@ export function starciworkFinding(file: string, resolver: Resolver, { dir = fals
     return admitted?.slot === 'app.starciwork' && admitted.allowed;
   };
   if (dir ? admits(`${p}/.probe`) || admits(`${p}/index.yaml`) || admits(`${p}/README.md`) : admits(p)) return null;
-  return { code: 'HFS_STARCIWORK_LITE_FORBIDDEN', level: 'error', path: p, slot: 'app.starciwork', message: `${p}: .starciwork holds only workspace.yaml, master-plan.yaml, brand/, the concepts (concepts/README.md and concepts/<topic>.md; the records concepts/index.yaml and concepts/<name>/index.yaml of an app that still keeps them) and the app's own authoring prompts (prompts/**/*.md) (plus .gitignore); remove this path (per-feature Work documents are retired; full also admits shell/, _resources/ and _derived/)` };
+  return { code: 'HFS_STARCIWORK_FORBIDDEN', level: 'error', path: p, slot: 'app.starciwork', message: `${p}: .starciwork holds only workspace.yaml, master-plan.yaml, brand/, the concepts (concepts/README.md and concepts/<topic>.md; the records concepts/index.yaml and concepts/<name>/index.yaml of an app that still keeps them) and the app's own authoring prompts (prompts/**/*.md) (plus .gitignore); remove this path (per-feature Work documents are retired; full also admits shell/, _resources/ and _derived/)` };
 }
 
 /** Local Work leftovers, including metadata ignored by an old .gitignore. */
-export function liteStarciworkTreeFindings(repoRoot: string, resolver: Resolver, tracked: string[]): PathFinding[] {
+export function starciworkTreeFindings(repoRoot: string, resolver: Resolver, tracked: string[]): PathFinding[] {
   if (!resolver.slot('app.starciwork')) return [];
   let entries: fs.Dirent[] = [];
   try { entries = fs.readdirSync(path.join(repoRoot, '.starciwork'), { withFileTypes: true }); } catch { /* Work is optional. */ }

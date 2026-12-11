@@ -1,5 +1,5 @@
-// proves: LITE_DB_MIGRATION
-// A lite app synced by @starci/hfs 4.10 holds no Supabase reference in its managed files:
+// proves: DB_MIGRATION_PATH
+// An app synced by @starci/hfs 4.10 holds no Supabase reference in its managed files:
 // the db scripts, codegen and CI name the self-hosted database through `starci app db ... --db-url-env DATABASE_URL`, and sync deletes a
 // leftover supabase/types/. The one sanctioned mention is db/bootstrap.sql, which recreates the objects migrations written for a
 // hosted Supabase reference. The db image is the official postgres image of the managed .starcistacks/images/db/Dockerfile,
@@ -15,9 +15,9 @@ import { renderTargets, retiredFiles } from '../sync/index.mjs';
 import { bundledPresets } from '../sync/index.mjs';
 import { starterDeclaration } from '../scaffold/app.mjs';
 
-const lite = starterDeclaration('demo', undefined);
+const starter = starterDeclaration('demo', undefined);
 // reason: the spec renders from a source with no files, so the source facts are the minimal pair sync reads, not a full AppSourceFacts.
-const targets = renderTargets(lite, bundledPresets(), { source: { files: [], read: () => '' } as unknown as AppSourceFacts });
+const targets = renderTargets(starter, bundledPresets(), { source: { files: [], read: () => '' } as unknown as AppSourceFacts });
 const byPath = new Map(targets.map((target): [string, RenderedTarget] => [target.path, target]));
 /** The rendered target at `file`; a spec that names an unrendered file fails here, as reading its content would. */
 const targetAt = (file: string): RenderedTarget => byPath.get(file) as RenderedTarget;
@@ -53,12 +53,12 @@ test('the managed db scripts, codegen and CI drive the self-hosted database', ()
   assert.ok(String(targetAt('.github/workflows/stack-deploy.yml').content).includes('starci app stack deploy'));
   assert.equal(String(targetAt('.github/workflows/ci.yml').content).includes('db-types'), false);
   assert.equal(String(targetAt('scripts/codegen.mjs').content).includes('database.types'), false);
-  assert.deepEqual(lite.sides.fe.reads, ['be/contracts/']);
-  assert.equal((lite.sides.be.connections[0] as { provider?: string } | undefined)?.provider, 'postgres');
+  assert.deepEqual(starter.sides.fe.reads, ['be/contracts/']);
+  assert.equal((starter.sides.be.connections[0] as { provider?: string } | undefined)?.provider, 'postgres');
 });
 
 test('sync retires a leftover supabase/types of the app', (t: TestContext) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-lite-retired-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-retired-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'supabase', 'types'), { recursive: true });
   fs.writeFileSync(path.join(root, 'supabase', 'types', 'database.types.ts'), 'export type Database = {};\n');
@@ -66,7 +66,7 @@ test('sync retires a leftover supabase/types of the app', (t: TestContext) => {
 });
 
 test('sync retires the db/Dockerfile an app kept outside the stacks', (t: TestContext) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-lite-retired-image-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-retired-image-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'db', 'migrations'), { recursive: true });
   fs.writeFileSync(path.join(root, 'db', 'Dockerfile'), 'FROM postgres:17\n');

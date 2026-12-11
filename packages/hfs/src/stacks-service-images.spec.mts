@@ -1,5 +1,5 @@
 // R374 (rules/stacks-service-images.mts): a customised service is an image the app builds from .starcistacks/images/<name>/, never an upstream image with code mounted
-// into it, and dev and production run the same image. Also: a fresh app of each edition raises nothing.
+// into it, and dev and production run the same image. Also: a fresh app raises nothing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -82,10 +82,8 @@ test('R374 a project image the deploy renders (registry/<owner>/<project>-<name>
   assert.deepEqual(codes(app(t, { dockerfile, compose: built, swarm: foreign })), ['STACKS_IMAGE_ENV_DIVERGES']);
 });
 
-for (const edition of ['lite'] as const) {
-  test(`R374 a fresh ${edition} app raises nothing`, (t) => {
-    const lock = (root: string): LockResult => { fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n'); return { ok: true }; };
-    const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, `starci-images-${edition}-`), harness: { version: '1.1.0-alpha.3' }, edition, presets: bundledPresets(), lock, initGit: init });
-    assert.deepEqual(stacksServiceImageFindings({ repoRoot: root, repo: { kind: 'app', edition } as never, isRoot: true }), []);
-  });
-}
+test(`R374 a fresh app raises nothing`, (t) => {
+  const lock = (root: string): LockResult => { fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n'); return { ok: true }; };
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, `starci-images--`), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock, initGit: init });
+  assert.deepEqual(stacksServiceImageFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true }), []);
+});

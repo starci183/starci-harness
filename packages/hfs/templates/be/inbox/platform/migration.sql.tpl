@@ -21,7 +21,7 @@ with check (source <> '');
 revoke all on table public.inbox from public, anon, authenticated;
 grant select, insert on table public.inbox to app_be;
 
--- The event bus is pgmq (ruling lite-pgmq-bus-bullmq-jobs; it installs into its own schema pgmq): a publish sends the typed envelope
+-- The event bus is pgmq (it installs into its own schema pgmq): a publish sends the typed envelope
 -- once to its topic, the event name, in the publisher's own transaction, and pgmq copies it into every consumer queue bound to that
 -- name, so a rolled-back change sends nothing and no relay runs. A reactor's migration declares its consumer: pgmq.create of
 -- '<topic>__<consumer>' and of its dead-letter queue '<topic>__<consumer>__dead', then pgmq.bind_topic('<topic>', '<topic>__<consumer>')

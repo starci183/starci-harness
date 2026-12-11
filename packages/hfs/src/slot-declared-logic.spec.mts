@@ -20,7 +20,7 @@ const PASSPORT = 'src/modules/integrations/passport/';
 const DECLARED = ['passport.kit.ts'].map((file) => `${PASSPORT}${file}`);
 const STORAGE = 'src/modules/integrations/object-storage/';
 const SKELETON_STORAGE = path.resolve(import.meta.dirname, '..', 'templates', 'be', 'skeleton', STORAGE);
-const resolverOf = (edition: string) => createSlotResolver(manifest, resolveRepoDeclaration(manifest, { ...APP, edition }));
+const resolverOf = () => createSlotResolver(manifest, resolveRepoDeclaration(manifest, { ...APP }));
 const passportSlot = () => manifest.slots.find((slot) => slot.id === 'be.integrations.passport');
 
 test('be.integrations.passport declares its kit file as logic, and no role name is added for it', () => {
@@ -50,7 +50,7 @@ test('R273 counts a declared logic file in the app scope, where the passport slo
 });
 
 test('the passport slot admits the spec beside each declared logic file, and no spec beside an undeclared file of no logic role', () => {
-  const resolver = resolverOf('lite');
+  const resolver = resolverOf();
   for (const file of DECLARED) {
     const spec = `be/${file.replace(/\.ts$/, '.spec.ts')}`;
     assert.equal(allowsFile(resolver, spec)?.allowed, true, spec);
@@ -77,7 +77,7 @@ test('logic is refused off a coverage-required unit-beside directory slot, outsi
 const STORAGE_FILES = ['index.ts', 'object-storage-probe.service.spec.ts', 'object-storage-probe.service.ts', 'object-storage.config.ts', 'object-storage.decorators.ts', 'object-storage.module-definition.ts', 'object-storage.module.ts', 'object-storage.options.ts'];
 const OLD_STORAGE_FILES = ['index.ts', 'storage.client.ts', 'storage.config.ts', 'storage.decorators.ts', 'storage.options.ts'];
 
-/** A clean lite app whose object-storage folder holds exactly `names` (with the skeleton's own content where it has the file). */
+/** A clean app whose object-storage folder holds exactly `names` (with the skeleton's own content where it has the file). */
 function storageApp(made: string[], names: string[]) {
   const dir = writeCleanRepo({ ...APP });
   made.push(dir);
@@ -94,10 +94,10 @@ const storageFindings = (result: ReturnType<typeof checkRepo>) => result.finding
 test('a scaffold-shaped object-storage tree with the skeleton names is complete and every file is one the slot admits', (t) => {
   const made: string[] = [];
   t.after(() => cleanup(made));
-  assert.deepEqual(fs.readdirSync(SKELETON_STORAGE).sort(), [...STORAGE_FILES].sort(), 'the lite skeleton ships these names');
+  assert.deepEqual(fs.readdirSync(SKELETON_STORAGE).sort(), [...STORAGE_FILES].sort(), 'the skeleton ships these names');
   const repoRoot = storageApp(made, STORAGE_FILES);
   assert.deepEqual(storageFindings(checkRepo({ repoRoot, manifest })), []);
-  const resolver = resolverOf('lite');
+  const resolver = resolverOf();
   for (const name of [...STORAGE_FILES, 'errors/object-storage.error.ts']) {
     assert.equal(allowsFile(resolver, `be/${STORAGE}${name}`)?.allowed, true, name);
   }
@@ -109,11 +109,11 @@ test('the old storage.* names leave the object-storage slot incomplete and are n
   const repoRoot = storageApp(made, OLD_STORAGE_FILES);
   const missing = storageFindings(checkRepo({ repoRoot, manifest })).filter((finding) => finding.code === 'HFS_SLOT_REQUIRED_MISSING').map((finding) => finding.path).sort();
   assert.deepEqual(missing, ['config', 'decorators', 'module-definition', 'module', 'options'].map((part) => `be/${STORAGE}object-storage.${part}.ts`));
-  const resolver = resolverOf('lite');
+  const resolver = resolverOf();
   for (const name of OLD_STORAGE_FILES.filter((name) => name !== 'index.ts')) assert.equal(allowsFile(resolver, `be/${STORAGE}${name}`)?.allowed, false, name);
 });
 
 test('the hand-written S3 client of the storage integration is no name the slot admits: the package owns it', () => {
-  const resolver = resolverOf('lite');
+  const resolver = resolverOf();
   for (const name of ['object-storage.client.ts', 'object-storage.client.spec.ts']) assert.equal(allowsFile(resolver, `be/${STORAGE}${name}`)?.allowed, false, name);
 });

@@ -13,7 +13,7 @@ import { openHfs } from '../runtime/scripts/hfs/slots.mjs';
 import { runWorkHygiene } from '../sync/hygiene.mjs';
 import { starterDeclaration } from '../scaffold/app.mjs';
 
-/** The lite app declaration the package's own scaffold writes: the package proof carries no examples/ tree. */
+/** The app declaration the package's own scaffold writes: the package proof carries no examples/ tree. */
 const APP_DECLARATION = `${JSON.stringify(starterDeclaration('fixture', undefined), null, 2)}\n`;
 const gitEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
 const git = (cwd: string, ...args: string[]): void => {
@@ -21,7 +21,7 @@ const git = (cwd: string, ...args: string[]): void => {
   assert.equal(run.status, 0, `git ${args.join(' ')}: ${run.stderr}`);
 };
 
-/** A fresh app repository: git initialised on main, the scaffold's lite app declaration at its root. */
+/** A fresh app repository: git initialised on main, the scaffold's app declaration at its root. */
 function appRepo(t: TestContext, prefix: string): string {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

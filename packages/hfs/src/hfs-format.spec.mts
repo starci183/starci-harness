@@ -13,10 +13,10 @@ import { formatFindings, loadPrettier } from '../sync/format.mjs';
 const CODE = 'HFS_FORMAT';
 const prettierRoot = path.dirname(createRequire(import.meta.url).resolve('prettier/package.json'));
 
-function setup(t: TestContext, edition: string) {
+function setup(t: TestContext) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-format-'));
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
-  fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'proof', edition, sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } }));
+  fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'proof', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } }));
   fs.writeFileSync(path.join(repoRoot, 'package.json'), JSON.stringify({ private: true }));
   fs.writeFileSync(path.join(repoRoot, '.prettierrc'), JSON.stringify({ semi: true, singleQuote: true }));
   fs.mkdirSync(path.join(repoRoot, 'node_modules'));
@@ -29,25 +29,23 @@ function setup(t: TestContext, edition: string) {
   return { repoRoot, repo, file, absolute, source };
 }
 
-for (const edition of ['lite'] as const) {
-  test(`${CODE}@${edition} violating: the installed formatter reports an unformatted file`, async (t) => {
-    const { repoRoot, repo, file } = setup(t, edition);
-    assert.equal((await formatFindings({ repoRoot, files: [file] }))[0]!.code, 'HFS_FORMAT');
-    const withRepo = { repoRoot, files: [file], repo }; // not an object literal: formatFindings reads only repoRoot, files and prettier
-    const [finding] = await formatFindings(withRepo);
-    assert.ok(finding);
-    assert.equal(finding.code, CODE);
-    assert.equal(finding.level, 'error');
-    assert.equal(finding.path, file);
-  });
+test(`${CODE}@ violating: the installed formatter reports an unformatted file`, async (t) => {
+  const { repoRoot, repo, file } = setup(t);
+  assert.equal((await formatFindings({ repoRoot, files: [file] }))[0]!.code, 'HFS_FORMAT');
+  const withRepo = { repoRoot, files: [file], repo }; // not an object literal: formatFindings reads only repoRoot, files and prettier
+  const [finding] = await formatFindings(withRepo);
+  assert.ok(finding);
+  assert.equal(finding.code, CODE);
+  assert.equal(finding.level, 'error');
+  assert.equal(finding.path, file);
+});
 
-  test(`${CODE}@${edition} passing: the installed formatter accepts the formatted output`, async (t) => {
-    const { repoRoot, repo, file, absolute, source } = setup(t, edition);
-    const prettier = loadPrettier(repoRoot);
-    const options = await prettier.resolveConfig(absolute);
-    fs.writeFileSync(absolute, await prettier.format(source, { ...options, filepath: absolute }));
-    const withRepo = { repoRoot, files: [file], repo }; // not an object literal: formatFindings reads only repoRoot, files and prettier
-    assert.deepEqual((await formatFindings({ repoRoot, files: [file] })).filter((item) => item.code === CODE), []);
-    assert.deepEqual(await formatFindings(withRepo), []);
-  });
-}
+test(`${CODE}@ passing: the installed formatter accepts the formatted output`, async (t) => {
+  const { repoRoot, repo, file, absolute, source } = setup(t);
+  const prettier = loadPrettier(repoRoot);
+  const options = await prettier.resolveConfig(absolute);
+  fs.writeFileSync(absolute, await prettier.format(source, { ...options, filepath: absolute }));
+  const withRepo = { repoRoot, files: [file], repo }; // not an object literal: formatFindings reads only repoRoot, files and prettier
+  assert.deepEqual((await formatFindings({ repoRoot, files: [file] })).filter((item) => item.code === CODE), []);
+  assert.deepEqual(await formatFindings(withRepo), []);
+});

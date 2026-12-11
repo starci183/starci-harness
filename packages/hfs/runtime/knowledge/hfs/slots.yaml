@@ -99,7 +99,7 @@ testValues: [unit-beside, e2e, none]
 # (integrations/object-storage) and auth through integrations/passport. Realtime uses SSE or the socket.io gateway in the api
 # process, which scales horizontally and stateless (memory hub for one replica or tests; the Redis hub and @socket.io/redis-adapter
 # when Redis is declared, else the Postgres hub and @socket.io/postgres-adapter, for N replicas; websocket only, no sticky sessions).
-# Integration and provider sandbox contract specs are optional. hfs.json `edition` is ignored and warned about (HFS_EDITION_DEPRECATED).
+# Integration and provider sandbox contract specs are optional.
 
 # The two sides of an app: the folder of each is its profile name (be/, fe/). `reads` lists the only paths of the OTHER side a side
 # may read (hfs.json sides.<side>.reads names a subset), or a tree an app-root slot owns; nothing else crosses sides.
@@ -1174,7 +1174,7 @@ slots:
     tier: none
     tests: none
     since: 3.9.0
-    rules: [DB_MIGRATION_SHAPE, LITE_DB_MIGRATION, DB_DATABASES_MISSING, DB_MIGRATIONS_LAYOUT, DB_MIGRATIONS_MISSING]
+    rules: [DB_MIGRATION_SHAPE, DB_MIGRATION_PATH, DB_DATABASES_MISSING, DB_MIGRATIONS_LAYOUT, DB_MIGRATIONS_MISSING]
   - id: app.db.migrations.archive
     profiles: [app]
     # The migrations of one declared database retired at a baseline cutover: the live schema is dumped into ONE baseline migration, marked applied
@@ -1198,7 +1198,7 @@ slots:
     tier: none
     tests: none
     since: 6.17.27
-    rules: [LITE_DB_MIGRATION]
+    rules: [DB_MIGRATION_PATH]
   - id: app.db.image
     profiles: [app]
     # The managed image of the db service (templates/app/db-image): FROM

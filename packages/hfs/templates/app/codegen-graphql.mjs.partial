@@ -1,4 +1,4 @@
-// GraphQL wire types, the same in both editions (owner ruling 2026-10-13): every fe app with operations under
+// GraphQL wire types (owner ruling 2026-10-13): every fe app with operations under
 // src/modules/api/graphql/{queries,mutations,subscriptions} gets its typed documents generated from the contract snapshots the back end emits
 // (be/contracts/<app>/schema.graphql, `npm run contract:emit`) into the gitignored src/modules/api/graphql/__generated__/.
 // The input-bounds output carries the backend validators into translated form schemas through modules/api.

@@ -1,6 +1,6 @@
 // proves: BE_PERSISTENCE_NO_RAW_SQL
 // R334's database functions: the canon lists the pg built-ins bare and every other function schema-qualified, an app lists
-// its own schema-qualified, the lite skeleton's platform/database/database.client.ts calls only those shapes, and its call
+// its own schema-qualified, the skeleton's platform/database/database.client.ts calls only those shapes, and its call
 // statement stays readable to R268's recurring-work scanner (HFS_SCHEDULE_UNDECLARED).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -43,7 +43,7 @@ test('an app lists its functions schema-qualified: a bare name, pg_catalog and a
   assert.equal(dbFunctionsOk(entries('pg_catalog.pg_notify'), { bare: true }), false);
 });
 
-/** A lite app declaration whose be side lists `names` as its database functions. */
+/** An app declaration whose be side lists `names` as its database functions. */
 const appWith = (names: string[]) => ({ hfs: 3, kind: 'app', project: 'fixture',
   sides: { be: { apps: [{ name: 'core', kind: 'api' }], dbFunctions: entries(...names) }, fe: { apps: [{ name: 'web', kind: 'next' }] } } });
 

@@ -24,25 +24,23 @@ function judge(t: TestContext, files: Record<string, string>) {
   return localeCatalogFindings({ repoRoot: root, files: Object.keys(files), repo });
 }
 
-for (const edition of ['lite'] as const) {
-  test(`FE_I18N_LOCALE_MISSING@${edition}: a declared locale without its catalog and a catalog of an undeclared locale are violations, report-only in --env local`, (t) => {
-    const findings = judge(t, {
-      [`${I18N}/routing.ts`]: routing('const LOCALES = ["vi", "en"] as const'),
-      [`${I18N}/messages/vi.json`]: '{ "home": { "title": "Trang chủ" } }',
-      [`${I18N}/messages/ja.json`]: '{ "home": { "title": "ホーム" } }',
-    });
-    assert.deepEqual(findings.map(({ code, path: file, locale, local }) => [code, file, locale, local]), [
-      ['FE_I18N_LOCALE_MISSING', `${I18N}/messages/en.json`, 'en', true],
-      ['FE_I18N_LOCALE_MISSING', `${I18N}/messages/ja.json`, 'ja', true],
-    ]);
-    assert.match(findings[0]!.message, /declares the locale en/);
-    assert.match(findings[1]!.message, /does not declare in defineI18n/);
+test(`FE_I18N_LOCALE_MISSING@a declared locale without its catalog and a catalog of an undeclared locale are violations, report-only in --env local`, (t) => {
+  const findings = judge(t, {
+    [`${I18N}/routing.ts`]: routing('const LOCALES = ["vi", "en"] as const'),
+    [`${I18N}/messages/vi.json`]: '{ "home": { "title": "Trang chủ" } }',
+    [`${I18N}/messages/ja.json`]: '{ "home": { "title": "ホーム" } }',
   });
+  assert.deepEqual(findings.map(({ code, path: file, locale, local }) => [code, file, locale, local]), [
+    ['FE_I18N_LOCALE_MISSING', `${I18N}/messages/en.json`, 'en', true],
+    ['FE_I18N_LOCALE_MISSING', `${I18N}/messages/ja.json`, 'ja', true],
+  ]);
+  assert.match(findings[0]!.message, /declares the locale en/);
+  assert.match(findings[1]!.message, /does not declare in defineI18n/);
+});
 
-  test(`FE_I18N_LOCALE_MISSING@${edition}: one catalog per declared locale passes, inline or through a const; a computed list is not judged`, (t) => {
-    const catalogs = { [`${I18N}/messages/vi.json`]: '{}', [`${I18N}/messages/en.json`]: '{}' };
-    assert.deepEqual(judge(t, { [`${I18N}/routing.ts`]: routing('const LOCALES = ["vi", "en"] as const'), ...catalogs }), []);
-    assert.deepEqual(judge(t, { [`${I18N}/routing.ts`]: routing('').replace('locales: LOCALES', 'locales: ["vi", "en"] satisfies ReadonlyArray<string>'), ...catalogs }), []);
-    assert.deepEqual(judge(t, { [`${I18N}/routing.ts`]: routing('const LOCALES = [...BASE, "en"] as const'), [`${I18N}/messages/vi.json`]: '{}' }), []);
-  });
-}
+test(`FE_I18N_LOCALE_MISSING@one catalog per declared locale passes, inline or through a const; a computed list is not judged`, (t) => {
+  const catalogs = { [`${I18N}/messages/vi.json`]: '{}', [`${I18N}/messages/en.json`]: '{}' };
+  assert.deepEqual(judge(t, { [`${I18N}/routing.ts`]: routing('const LOCALES = ["vi", "en"] as const'), ...catalogs }), []);
+  assert.deepEqual(judge(t, { [`${I18N}/routing.ts`]: routing('').replace('locales: LOCALES', 'locales: ["vi", "en"] satisfies ReadonlyArray<string>'), ...catalogs }), []);
+  assert.deepEqual(judge(t, { [`${I18N}/routing.ts`]: routing('const LOCALES = [...BASE, "en"] as const'), [`${I18N}/messages/vi.json`]: '{}' }), []);
+});

@@ -1,5 +1,5 @@
 /**
- * The sign-in providers of the lite edition: `AuthModule.register({ ...options, providers: [google({...}), github({...})] })`. A next
+ * The sign-in providers of the app's own sign-in: `AuthModule.register({ ...options, providers: [google({...}), github({...})] })`. A next
  * provider (Facebook) is one file beside these that calls `defineProvider`, and one more entry in that list.
  */
 export { DEFAULT_GOOGLE_STATE_COOKIE, GOOGLE_CODES, GOOGLE_PROVIDER_ID, GOOGLE_STATE_PATH, GOOGLE_STATE_TTL_MS, GoogleStateClient, PassportGoogleStrategy, google, googleProfileOf } from "./google.ts"

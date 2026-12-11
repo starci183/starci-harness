@@ -275,7 +275,7 @@ rules:
     kind: mandatory
     hfsRules: [R155]
     requirement: |-
-      Declaring the pattern `webhooks` requires e2e or integration tests in full and integration tests in lite (R155),
+      Declaring the pattern `webhooks` requires integration tests (R155),
       titled `webhooks/<scenario>: ...` for each scenario
       `bad-signature-is-refused` (a tampered body is refused and nothing is published), `replay-is-refused` (a stale timestamp is
       refused and nothing is published) and `accepted-delivery-publishes-once` (a valid delivery publishes the event once and a
@@ -294,7 +294,7 @@ rules:
     verification:
       automated:
         - BE_PATTERN_SPEC_MISSING
-        - BE_LITE_PROOF_LANE_MISSING
+        - BE_PROOF_LANE_MISSING
       manual:
         - Confirm the fake signs exactly as the provider documents and that a contract spec guards its payload fixtures.
     relatedExamples: [webhooks]
@@ -357,10 +357,7 @@ files:
     rules: [BE_PATTERN_SPEC_MISSING]
     optional: true
 sourceMaintenance: >-
-  The add webhook verb keeps the default empty acknowledgement and does not add a consumer. In full, the generated POST
-  verifies first and calls the supplied domain service's record<Provider>Delivery once. Implement that method as the
-  transactional inbox receipt/outbox recording intake above, then add its reactor or job separately.
-  In lite, the generated POST verifies first and calls <Provider>InboxService.record<Provider>Delivery. This record-only
+  The add webhook verb keeps the default empty acknowledgement and does not add a consumer. The generated POST verifies first and calls <Provider>InboxService.record<Provider>Delivery. This record-only
   domain intake injects the EntityInbox (InjectEntityInbox) and awaits claimRow first: it claims the delivery id and, for the
   winning claim only, inserts the pending provider inbox row through its <Provider>InboxEntity in the same transaction, unique
   on (provider, delivery_id), without processing it or marking it complete. Add a reactor or job separately to consume the

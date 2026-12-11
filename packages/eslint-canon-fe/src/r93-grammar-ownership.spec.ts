@@ -36,13 +36,12 @@ const unexportedExtSource = 'import { PdfViewer } from "@starci/grammar/core/ext
 const deepExtEntry = 'apps/web/src/app/deep.tsx';
 const deepExtSource = 'import { FlowGraph } from "@starci/grammar/core/ext/graph/internal"; export const Deep = () => <FlowGraph />;';
 
-function fixture(t: TestContext, edition: 'lite' | 'full', invalid = false, bypass = false, ext = false) {
+function fixture(t: TestContext, invalid = false, bypass = false, ext = false) {
   const exports: Record<string, unknown> = { './common': { types: './dist/common/index.d.ts', import: './dist/common/index.js' } };
   if (ext) exports['./core/ext/graph'] = { types: './dist/core/ext/graph/index.d.ts', import: './dist/core/ext/graph/index.js' };
   if (!invalid) exports['./common.css'] = './dist/common/styles.css';
   const result = projectFixture({
-    profile: 'fe', edition,
-    rootFiles: {
+    profile: 'fe', rootFiles: {
       'package.json': JSON.stringify({ name: 'fixture', private: true, dependencies: {
         '@starci/grammar': '0.4.11', react: '19.0.0', '@heroui/react': '2.0.0', 'react-aria-components': '1.21.1',
       } }),
@@ -76,55 +75,53 @@ function grammarFindings(root: string) {
   }));
 }
 
-for (const edition of ['lite'] as const) {
-  test(`${edition} invalid package contracts remain app-check findings and never TSX lint reports`, t => {
-    const app = fixture(t, edition, true);
-    const findings = grammarFindings(app.root);
-    assert.ok(findings.some(hit => hit.ruleId === 'ARCH_GRAMMAR_CONTRACT_INVALID'));
-    const checked = checkArchitecture({ repositoryRoot: app.root, injectedTypeScript: ts, surface: 'check' });
-    const contracts = checked.violations.filter(hit => hit.ruleId === 'ARCH_GRAMMAR_CONTRACT_INVALID');
-    assert.equal(contracts.length, 1);
-    const [contract] = contracts;
-    assert.ok(contract);
-    assert.match(contract.path, /(?:^|\/)package\.json$/);
-    assert.match(contract.message, /common\.css is not a safe declared style export/);
-    const linted = checkArchitecture({ repositoryRoot: app.root, injectedTypeScript: ts, surface: 'lint' });
-    assert.deepEqual(linted.violations.filter(hit => hit.ruleId === 'ARCH_GRAMMAR_CONTRACT_INVALID'), []);
-    assert.deepEqual(LINT_ENFORCERS.find(enforcer => enforcer.id === 'grammar-entry')?.codes, ['ARCH_GRAMMAR_EXPORT_BYPASS']);
-    canonTester(app.tester).run('grammar-entry', ruleOf('grammar-entry'), {
-      valid: [{ filename: app.at(entry), code: source }], invalid: [],
-    });
+test(`invalid package contracts remain app-check findings and never TSX lint reports`, t => {
+  const app = fixture(t, true);
+  const findings = grammarFindings(app.root);
+  assert.ok(findings.some(hit => hit.ruleId === 'ARCH_GRAMMAR_CONTRACT_INVALID'));
+  const checked = checkArchitecture({ repositoryRoot: app.root, injectedTypeScript: ts, surface: 'check' });
+  const contracts = checked.violations.filter(hit => hit.ruleId === 'ARCH_GRAMMAR_CONTRACT_INVALID');
+  assert.equal(contracts.length, 1);
+  const [contract] = contracts;
+  assert.ok(contract);
+  assert.match(contract.path, /(?:^|\/)package\.json$/);
+  assert.match(contract.message, /common\.css is not a safe declared style export/);
+  const linted = checkArchitecture({ repositoryRoot: app.root, injectedTypeScript: ts, surface: 'lint' });
+  assert.deepEqual(linted.violations.filter(hit => hit.ruleId === 'ARCH_GRAMMAR_CONTRACT_INVALID'), []);
+  assert.deepEqual(LINT_ENFORCERS.find(enforcer => enforcer.id === 'grammar-entry')?.codes, ['ARCH_GRAMMAR_EXPORT_BYPASS']);
+  canonTester(app.tester).run('grammar-entry', ruleOf('grammar-entry'), {
+    valid: [{ filename: app.at(entry), code: source }], invalid: [],
   });
+});
 
-  test(`${edition} valid package contracts pass the machine, app check and TSX lint`, t => {
-    const app = fixture(t, edition);
-    assert.deepEqual(grammarFindings(app.root), []);
-    const checked = checkArchitecture({ repositoryRoot: app.root, injectedTypeScript: ts, surface: 'check' });
-    assert.deepEqual(checked.violations.filter(hit => hit.ruleId === 'ARCH_GRAMMAR_CONTRACT_INVALID'), []);
-    canonTester(app.tester).run('grammar-entry', ruleOf('grammar-entry'), {
-      valid: [{ filename: app.at(entry), code: source }], invalid: [],
-    });
+test(`valid package contracts pass the machine, app check and TSX lint`, t => {
+  const app = fixture(t);
+  assert.deepEqual(grammarFindings(app.root), []);
+  const checked = checkArchitecture({ repositoryRoot: app.root, injectedTypeScript: ts, surface: 'check' });
+  assert.deepEqual(checked.violations.filter(hit => hit.ruleId === 'ARCH_GRAMMAR_CONTRACT_INVALID'), []);
+  canonTester(app.tester).run('grammar-entry', ruleOf('grammar-entry'), {
+    valid: [{ filename: app.at(entry), code: source }], invalid: [],
   });
+});
 
-  test(`${edition} invalid grammar imports are rejected by the machine and TSX lint`, t => {
-    const app = fixture(t, edition, false, true);
-    assert.ok(grammarFindings(app.root).some(hit => hit.ruleId === 'ARCH_GRAMMAR_EXPORT_BYPASS'));
-    canonTester(app.tester).run('grammar-entry', ruleOf('grammar-entry'), {
-      valid: [{ filename: app.at(entry), code: source }],
-      invalid: [{ filename: app.at(bypassEntry), code: bypassSource, errors: [{ message: /ARCH_GRAMMAR_EXPORT_BYPASS/ }] }],
-    });
+test(`invalid grammar imports are rejected by the machine and TSX lint`, t => {
+  const app = fixture(t, false, true);
+  assert.ok(grammarFindings(app.root).some(hit => hit.ruleId === 'ARCH_GRAMMAR_EXPORT_BYPASS'));
+  canonTester(app.tester).run('grammar-entry', ruleOf('grammar-entry'), {
+    valid: [{ filename: app.at(entry), code: source }],
+    invalid: [{ filename: app.at(bypassEntry), code: bypassSource, errors: [{ message: /ARCH_GRAMMAR_EXPORT_BYPASS/ }] }],
   });
+});
 
-  test(`${edition} an exported core-ext entry passes the machine and TSX lint; a non-exported or deep ext path is refused`, t => {
-    const app = fixture(t, edition, false, false, true);
-    const bypasses = grammarFindings(app.root).filter(hit => hit.ruleId === 'ARCH_GRAMMAR_EXPORT_BYPASS').map(hit => hit.path).sort();
-    assert.deepEqual(bypasses, [deepExtEntry, unexportedExtEntry].sort());
-    canonTester(app.tester).run('grammar-entry', ruleOf('grammar-entry'), {
-      valid: [{ filename: app.at(entry), code: source }, { filename: app.at(extEntry), code: extSource }],
-      invalid: [
-        { filename: app.at(unexportedExtEntry), code: unexportedExtSource, errors: [{ message: /ARCH_GRAMMAR_EXPORT_BYPASS/ }] },
-        { filename: app.at(deepExtEntry), code: deepExtSource, errors: [{ message: /ARCH_GRAMMAR_EXPORT_BYPASS/ }] },
-      ],
-    });
+test(`an exported core-ext entry passes the machine and TSX lint; a non-exported or deep ext path is refused`, t => {
+  const app = fixture(t, false, false, true);
+  const bypasses = grammarFindings(app.root).filter(hit => hit.ruleId === 'ARCH_GRAMMAR_EXPORT_BYPASS').map(hit => hit.path).sort();
+  assert.deepEqual(bypasses, [deepExtEntry, unexportedExtEntry].sort());
+  canonTester(app.tester).run('grammar-entry', ruleOf('grammar-entry'), {
+    valid: [{ filename: app.at(entry), code: source }, { filename: app.at(extEntry), code: extSource }],
+    invalid: [
+      { filename: app.at(unexportedExtEntry), code: unexportedExtSource, errors: [{ message: /ARCH_GRAMMAR_EXPORT_BYPASS/ }] },
+      { filename: app.at(deepExtEntry), code: deepExtSource, errors: [{ message: /ARCH_GRAMMAR_EXPORT_BYPASS/ }] },
+    ],
   });
-}
+});

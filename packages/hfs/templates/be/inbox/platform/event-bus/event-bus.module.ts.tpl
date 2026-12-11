@@ -5,7 +5,7 @@ import { EventBusService } from "./event-bus.service"
 import { EventConsumerService } from "./event-consumer.service"
 
 @Module({})
-/** Provides the lite event bus on pgmq: the transactional publisher and the read loops of the consumer groups. */
+/** Provides the event bus on pgmq: the transactional publisher and the read loops of the consumer groups. */
 export class EventBusModule extends ConfigurableModuleClass {
     /** Registers the capability once per app. */
     static register(options: typeof OPTIONS_TYPE): DynamicModule {

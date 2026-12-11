@@ -5,7 +5,7 @@
 // proves: HFS_SLOT_NOT_ENABLED
 // proves: HFS_SLOT_NOT_ENABLED
 /**
- * RuleTester proofs of the registered back-end rule `slot-undeclared` (R01) for the three codes it reports, in lite and in full: a TypeScript
+ * RuleTester proofs of the registered back-end rule `slot-undeclared` (R01) for the three codes it reports: a TypeScript
  * file is owned by exactly one enabled slot of the repository.
  *
  *   HFS_SLOT_UNDECLARED   no slot owns the path
@@ -50,45 +50,43 @@ const twinManifest = () => {
 /** The one finding the rule reports on the visited file: its code and the machine's own sentence. */
 const finding = (code: string, sentence: string) => ({ message: `[${code}] ${sentence}` })
 
-for (const edition of ['lite'] as const) {
-    test(`${edition}: a TypeScript file no slot owns is HFS_SLOT_UNDECLARED, one a slot owns is not`, (t) => {
-        const f = projectFixture({ edition, files: { "src/stray/thing.ts": EXPORT, "src/modules/domain/stock/index.ts": EXPORT } })
-        t.after(f.cleanup)
-        f.tester.run("slot-undeclared", ruleNamed(rules, "slot-undeclared"), {
-            valid: [{ filename: f.at("src/modules/domain/stock/index.ts"), code: EXPORT }],
-            invalid: [{ filename: f.at("src/stray/thing.ts"), code: EXPORT, errors: [finding("HFS_SLOT_UNDECLARED", "src/stray/thing.ts matches no slot; nearest slot be.tool-config (src/tests/tsconfig.json), matched src then expected tests")] }],
-        })
-    })
+test(`a TypeScript file no slot owns is HFS_SLOT_UNDECLARED, one a slot owns is not`, (t) => {
+      const f = projectFixture({ files: { "src/stray/thing.ts": EXPORT, "src/modules/domain/stock/index.ts": EXPORT } })
+      t.after(f.cleanup)
+      f.tester.run("slot-undeclared", ruleNamed(rules, "slot-undeclared"), {
+          valid: [{ filename: f.at("src/modules/domain/stock/index.ts"), code: EXPORT }],
+          invalid: [{ filename: f.at("src/stray/thing.ts"), code: EXPORT, errors: [finding("HFS_SLOT_UNDECLARED", "src/stray/thing.ts matches no slot; nearest slot be.tool-config (src/tests/tsconfig.json), matched src then expected tests")] }],
+      })
+  })
 
-    test(`${edition}: a TypeScript file of an opt-in slot nobody declared is HFS_SLOT_NOT_ENABLED, once the pattern is declared it is not`, (t) => {
-        const webhook = "src/features/webhooks/acme-pay/transport/http/acme-pay.webhook.ts"
-        const rejected = projectFixture({ edition, files: { [webhook]: EXPORT } })
-        t.after(rejected.cleanup)
-        rejected.tester.run("slot-undeclared", ruleNamed(rules, "slot-undeclared"), {
-            valid: [{ filename: rejected.at("apps/core/src/main.ts"), code: EXPORT }],
-            invalid: [{ filename: rejected.at(webhook), code: EXPORT, errors: [finding("HFS_SLOT_NOT_ENABLED", `${webhook} belongs to be.feature.webhooks.http, an opt-in slot hfs.json neither lists in optionalSlots nor implies through an app kind`)] }],
-        })
-        const accepted = projectFixture({ edition, files: { [webhook]: EXPORT }, declaration: { patterns: ["webhooks"] } })
-        t.after(accepted.cleanup)
-        accepted.tester.run("slot-undeclared", ruleNamed(rules, "slot-undeclared"), {
-            valid: [{ filename: accepted.at(webhook), code: EXPORT }],
-            invalid: [],
-        })
-    })
+  test(`a TypeScript file of an opt-in slot nobody declared is HFS_SLOT_NOT_ENABLED, once the pattern is declared it is not`, (t) => {
+      const webhook = "src/features/webhooks/acme-pay/transport/http/acme-pay.webhook.ts"
+      const rejected = projectFixture({ files: { [webhook]: EXPORT } })
+      t.after(rejected.cleanup)
+      rejected.tester.run("slot-undeclared", ruleNamed(rules, "slot-undeclared"), {
+          valid: [{ filename: rejected.at("apps/core/src/main.ts"), code: EXPORT }],
+          invalid: [{ filename: rejected.at(webhook), code: EXPORT, errors: [finding("HFS_SLOT_NOT_ENABLED", `${webhook} belongs to be.feature.webhooks.http, an opt-in slot hfs.json neither lists in optionalSlots nor implies through an app kind`)] }],
+      })
+      const accepted = projectFixture({ files: { [webhook]: EXPORT }, declaration: { patterns: ["webhooks"] } })
+      t.after(accepted.cleanup)
+      accepted.tester.run("slot-undeclared", ruleNamed(rules, "slot-undeclared"), {
+          valid: [{ filename: accepted.at(webhook), code: EXPORT }],
+          invalid: [],
+      })
+  })
 
-    test(`${edition}: a TypeScript file two slots own equally is HFS_SLOT_AMBIGUOUS, the shipped manifest owns the same tree without it`, (t) => {
-        const twin = "src/twin/one/a.ts"
-        const gap = projectFixture({ edition, files: { [twin]: EXPORT, "src/modules/domain/stock/index.ts": EXPORT }, manifestText: twinManifest() })
-        t.after(gap.cleanup)
-        gap.tester.run("slot-undeclared", ruleNamed(rules, "slot-undeclared"), {
-            valid: [{ filename: gap.at("src/modules/domain/stock/index.ts"), code: EXPORT }],
-            invalid: [{ filename: gap.at(twin), code: EXPORT, errors: [{ message: /^\[HFS_SLOT_AMBIGUOUS\] src\/twin\/one\/a\.ts is owned equally by be\.twin\.left, be\.twin\.right$/ }] }],
-        })
-        const shipped = projectFixture({ edition, files: { [twin]: EXPORT } })
-        t.after(shipped.cleanup)
-        shipped.tester.run("slot-undeclared", ruleNamed(rules, "slot-undeclared"), {
-            valid: [{ filename: shipped.at("apps/core/src/main.ts"), code: EXPORT }],
-            invalid: [{ filename: shipped.at(twin), code: EXPORT, errors: [finding("HFS_SLOT_UNDECLARED", `${twin} matches no slot; nearest slot be.tests.world.kit (src/tests/world/kit/), matched src then expected tests`)] }],
-        })
-    })
-}
+  test(`a TypeScript file two slots own equally is HFS_SLOT_AMBIGUOUS, the shipped manifest owns the same tree without it`, (t) => {
+      const twin = "src/twin/one/a.ts"
+      const gap = projectFixture({ files: { [twin]: EXPORT, "src/modules/domain/stock/index.ts": EXPORT }, manifestText: twinManifest() })
+      t.after(gap.cleanup)
+      gap.tester.run("slot-undeclared", ruleNamed(rules, "slot-undeclared"), {
+          valid: [{ filename: gap.at("src/modules/domain/stock/index.ts"), code: EXPORT }],
+          invalid: [{ filename: gap.at(twin), code: EXPORT, errors: [{ message: /^\[HFS_SLOT_AMBIGUOUS\] src\/twin\/one\/a\.ts is owned equally by be\.twin\.left, be\.twin\.right$/ }] }],
+      })
+      const shipped = projectFixture({ files: { [twin]: EXPORT } })
+      t.after(shipped.cleanup)
+      shipped.tester.run("slot-undeclared", ruleNamed(rules, "slot-undeclared"), {
+          valid: [{ filename: shipped.at("apps/core/src/main.ts"), code: EXPORT }],
+          invalid: [{ filename: shipped.at(twin), code: EXPORT, errors: [finding("HFS_SLOT_UNDECLARED", `${twin} matches no slot; nearest slot be.tests.world.kit (src/tests/world/kit/), matched src then expected tests`)] }],
+      })
+  })

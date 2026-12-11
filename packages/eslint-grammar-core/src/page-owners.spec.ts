@@ -28,8 +28,8 @@ const GRAMMAR = 'import { Page, SurfaceCard } from "@starci/grammar/common";'
 const owner = (body: string, ...blocks: readonly string[]): string =>
   `${blocks.map((name) => `import { ${name} } from "@/components/blocks/${name}";`).join(" ")} export const OwnerBase = () => ${body}`
 
-const fixture = (t: TestContext, edition: "full" | "lite", family = "core"): ProjectFixture => {
-  const app = projectFixture({ profile: "fe", edition, declaration: { grammar: family }, files: {
+const fixture = (t: TestContext, family = "core"): ProjectFixture => {
+  const app = projectFixture({ profile: "fe", declaration: { grammar: family }, files: {
     // a connected head block whose pure half draws the Page from client data
     [`${BLOCKS}/AgentHead/index.tsx`]: 'import { AgentHeadBase } from "./component"; export const AgentHead = ({ children }) => <AgentHeadBase title={useTitle()}>{children}</AgentHeadBase>',
     [`${BLOCKS}/AgentHead/component.tsx`]: `${GRAMMAR} export const AgentHeadBase = ({ title, children }) => <Page header={{ title }}>{children}</Page>`,
@@ -86,77 +86,75 @@ const verify = (app: ProjectFixture, page: string, code: string) => verifyAt(app
 /** The message ids of the findings. */
 const ids = (findings: readonly Linter.LintMessage[]): (string | undefined)[] => findings.map((finding) => finding.messageId)
 
-for (const edition of ['lite'] as const) {
-  for (const family of ["core", "offset-pop"])
-    test(`${edition}/${family}: canonical native body layout keeps one connected Page and no sibling or nested Page`, (t) => {
-      const app = fixture(t, edition, family)
-      fs.writeFileSync(app.at(`${BLOCKS}/AgentHead/index.tsx`), 'import { AgentHeadBase } from "./component"; export const AgentHead = (props) => <AgentHeadBase props={{ title: "Subject" }} children={props.children} />;')
-      fs.writeFileSync(app.at(`${BLOCKS}/AgentHead/component.tsx`), `
+for (const family of ["core", "offset-pop"])
+  test(`/${family}: canonical native body layout keeps one connected Page and no sibling or nested Page`, (t) => {
+    const app = fixture(t, family)
+    fs.writeFileSync(app.at(`${BLOCKS}/AgentHead/index.tsx`), 'import { AgentHeadBase } from "./component"; export const AgentHead = (props) => <AgentHeadBase props={{ title: "Subject" }} children={props.children} />;')
+    fs.writeFileSync(app.at(`${BLOCKS}/AgentHead/component.tsx`), `
         import { Page as Canvas, PaneGrid as Areas, Pane as Cell, PaneSection as Band, Section as Group, Stack as Flow } from "@starci/grammar/common";
         const Detail = (props) => <Group title="Detail"><Flow gap="row">{props.findings}</Flow></Group>;
         export const AgentHeadBase = (props) => <Canvas chrome="panes" header={{ title: props.props.title }}><Areas label="Body" areas={["body"]}><Cell area="body"><Band><Detail findings={props.children} /></Band></Cell></Areas></Canvas>;
       `)
-      assert.deepEqual(ids(verify(app, "AgentProfilePage", owner("<AgentHead><AgentCard /></AgentHead>", "AgentHead", "AgentCard"))), [])
-      assert.deepEqual(ids(verify(app, "AgentProfilePage", owner("<><AgentHead><AgentCard /></AgentHead><AgentCard /></>", "AgentHead", "AgentCard"))), ["sibling"])
-      assert.deepEqual(ids(verify(app, "AgentProfilePage", `${GRAMMAR} ${owner('<AgentHead><Page header={{ title: "Nested" }}><AgentCard /></Page></AgentHead>', "AgentHead", "AgentCard")}`)), ["twice"])
-    })
-
-  test(`${edition} the one root block that draws the Page frames the route`, (t) => {
-    const app = fixture(t, edition)
-    // the head block draws the Page through its pure half; what the owner hands it is the Page body
-    assert.deepEqual(ids(verify(app, "AgentProfilePage", owner("<AgentHead><AgentCard /><AgentCard /></AgentHead>", "AgentHead", "AgentCard"))), [])
-    assert.deepEqual(ids(verify(app, "DecisionsPage", owner("<DecisionsBoard />", "DecisionsBoard"))), [])
-    // alone in a fragment, and one root block per branch
-    assert.deepEqual(ids(verify(app, "DecisionsPage", owner("<><DecisionsBoard /></>", "DecisionsBoard"))), [])
-    assert.deepEqual(ids(verify(app, "DecisionsPage", owner("ready ? <DecisionsBoard /> : <AgentHead><AgentCard /></AgentHead>", "DecisionsBoard", "AgentHead", "AgentCard"))), [])
+    assert.deepEqual(ids(verify(app, "AgentProfilePage", owner("<AgentHead><AgentCard /></AgentHead>", "AgentHead", "AgentCard"))), [])
+    assert.deepEqual(ids(verify(app, "AgentProfilePage", owner("<><AgentHead><AgentCard /></AgentHead><AgentCard /></>", "AgentHead", "AgentCard"))), ["sibling"])
+    assert.deepEqual(ids(verify(app, "AgentProfilePage", `${GRAMMAR} ${owner('<AgentHead><Page header={{ title: "Nested" }}><AgentCard /></Page></AgentHead>', "AgentHead", "AgentCard")}`)), ["twice"])
   })
 
-  test(`${edition} siblings beside the root block, two Pages, a Page-less block and a relayed block stay red`, (t) => {
-    const app = fixture(t, edition)
-    assert.deepEqual(ids(verify(app, "DecisionsPage", owner("<><AgentCard /><DecisionsBoard /></>", "DecisionsBoard", "AgentCard"))), ["sibling"])
-    assert.deepEqual(ids(verify(app, "DecisionsPage", owner("<div><DecisionsBoard />{footer}</div>", "DecisionsBoard"))), ["sibling"])
-    assert.deepEqual(ids(verify(app, "DecisionsPage", owner("<AgentHead><DecisionsBoard /></AgentHead>", "DecisionsBoard", "AgentHead"))), ["twice"])
-    assert.deepEqual(ids(verify(app, "DecisionsPage", `${GRAMMAR} ${owner("<Page header={{ title }}><DecisionsBoard /></Page>", "DecisionsBoard")}`)), ["twice"])
-    assert.deepEqual(ids(verify(app, "AgentProfilePage", owner("<AgentCard />", "AgentCard"))), ["missing"])
-    assert.deepEqual(ids(verify(app, "AgentProfilePage", owner("<Relay />", "Relay"))), ["missing"])
-  })
+test(`the one root block that draws the Page frames the route`, (t) => {
+  const app = fixture(t)
+  // the head block draws the Page through its pure half; what the owner hands it is the Page body
+  assert.deepEqual(ids(verify(app, "AgentProfilePage", owner("<AgentHead><AgentCard /><AgentCard /></AgentHead>", "AgentHead", "AgentCard"))), [])
+  assert.deepEqual(ids(verify(app, "DecisionsPage", owner("<DecisionsBoard />", "DecisionsBoard"))), [])
+  // alone in a fragment, and one root block per branch
+  assert.deepEqual(ids(verify(app, "DecisionsPage", owner("<><DecisionsBoard /></>", "DecisionsBoard"))), [])
+  assert.deepEqual(ids(verify(app, "DecisionsPage", owner("ready ? <DecisionsBoard /> : <AgentHead><AgentCard /></AgentHead>", "DecisionsBoard", "AgentHead", "AgentCard"))), [])
+})
 
-  test(`${edition} a page owner mounted only under the auth route group is framed by its layout`, (t) => {
-    const app = fixture(t, edition)
-    assert.deepEqual(ids(verify(app, "LoginPage", owner("<AgentCard />", "AgentCard"))), [])
-    // a callback outside the group, a group with no layout, a page also mounted elsewhere, and a page no route mounts
-    for (const page of ["OAuthCallbackPage", "SignupPage", "ResetPage", "OrphanPage"]) {
-      assert.deepEqual(ids(verify(app, page, owner("<AgentCard />", "AgentCard"))), ["missing"], page)
-    }
-  })
+test(`siblings beside the root block, two Pages, a Page-less block and a relayed block stay red`, (t) => {
+  const app = fixture(t)
+  assert.deepEqual(ids(verify(app, "DecisionsPage", owner("<><AgentCard /><DecisionsBoard /></>", "DecisionsBoard", "AgentCard"))), ["sibling"])
+  assert.deepEqual(ids(verify(app, "DecisionsPage", owner("<div><DecisionsBoard />{footer}</div>", "DecisionsBoard"))), ["sibling"])
+  assert.deepEqual(ids(verify(app, "DecisionsPage", owner("<AgentHead><DecisionsBoard /></AgentHead>", "DecisionsBoard", "AgentHead"))), ["twice"])
+  assert.deepEqual(ids(verify(app, "DecisionsPage", `${GRAMMAR} ${owner("<Page header={{ title }}><DecisionsBoard /></Page>", "DecisionsBoard")}`)), ["twice"])
+  assert.deepEqual(ids(verify(app, "AgentProfilePage", owner("<AgentCard />", "AgentCard"))), ["missing"])
+  assert.deepEqual(ids(verify(app, "AgentProfilePage", owner("<Relay />", "Relay"))), ["missing"])
+})
 
-  test(`${edition} a segment layout that draws the Page with header.tabs is the one Page of the routes under it`, (t) => {
-    const app = fixture(t, edition)
-    // the tab pages draw body content only: no Page needed, through a block frame or a Page drawn in the layout itself
-    for (const page of ["SetupPage", "SettingsPage", "ReportsPage"]) {
-      assert.deepEqual(ids(verify(app, page, owner("<div><AgentCard /><AgentCard /></div>", "AgentCard"))), [], page)
-    }
-    // a tab page that adds its own Page, directly or through a root block, draws a second one
-    const twice = verify(app, "SettingsPage", `${GRAMMAR} ${owner("<Page header={{ title }}><AgentCard /></Page>", "AgentCard")}`)
-    assert.deepEqual(ids(twice), ["twice"])
-    assert.match(twice[0]?.message ?? "", /\(console\)\/agents\/\[installation\]\/layout\.tsx/)
-    assert.deepEqual(ids(verify(app, "SetupPage", `${GRAMMAR} ${owner("<Page chrome=\"bleed\" header={{ breadcrumbs }}><AgentCard /></Page>", "AgentCard")}`)), ["twice"])
-    assert.deepEqual(ids(verify(app, "ReportsPage", owner("<DecisionsBoard />", "DecisionsBoard"))), ["twice"])
-  })
+test(`a page owner mounted only under the auth route group is framed by its layout`, (t) => {
+  const app = fixture(t)
+  assert.deepEqual(ids(verify(app, "LoginPage", owner("<AgentCard />", "AgentCard"))), [])
+  // a callback outside the group, a group with no layout, a page also mounted elsewhere, and a page no route mounts
+  for (const page of ["OAuthCallbackPage", "SignupPage", "ResetPage", "OrphanPage"]) {
+    assert.deepEqual(ids(verify(app, page, owner("<AgentCard />", "AgentCard"))), ["missing"], page)
+  }
+})
 
-  test(`${edition} an untabbed layout Page frames no segment, and a page mounted inside and outside one is judged both ways`, (t) => {
-    const app = fixture(t, edition)
-    assert.deepEqual(ids(verify(app, "UsersPage", owner("<AgentCard />", "AgentCard"))), ["missing"])
-    assert.deepEqual(ids(verify(app, "UsersPage", `${GRAMMAR} ${owner("<Page header={{ title }}><AgentCard /></Page>", "AgentCard")}`)), [])
-    assert.deepEqual(ids(verify(app, "LogsPage", owner("<AgentCard />", "AgentCard"))), ["missing"])
-    assert.deepEqual(ids(verify(app, "LogsPage", `${GRAMMAR} ${owner("<Page header={{ title }}><AgentCard /></Page>", "AgentCard")}`)), ["twice"])
-  })
+test(`a segment layout that draws the Page with header.tabs is the one Page of the routes under it`, (t) => {
+  const app = fixture(t)
+  // the tab pages draw body content only: no Page needed, through a block frame or a Page drawn in the layout itself
+  for (const page of ["SetupPage", "SettingsPage", "ReportsPage"]) {
+    assert.deepEqual(ids(verify(app, page, owner("<div><AgentCard /><AgentCard /></div>", "AgentCard"))), [], page)
+  }
+  // a tab page that adds its own Page, directly or through a root block, draws a second one
+  const twice = verify(app, "SettingsPage", `${GRAMMAR} ${owner("<Page header={{ title }}><AgentCard /></Page>", "AgentCard")}`)
+  assert.deepEqual(ids(twice), ["twice"])
+  assert.match(twice[0]?.message ?? "", /\(console\)\/agents\/\[installation\]\/layout\.tsx/)
+  assert.deepEqual(ids(verify(app, "SetupPage", `${GRAMMAR} ${owner("<Page chrome=\"bleed\" header={{ breadcrumbs }}><AgentCard /></Page>", "AgentCard")}`)), ["twice"])
+  assert.deepEqual(ids(verify(app, "ReportsPage", owner("<DecisionsBoard />", "DecisionsBoard"))), ["twice"])
+})
 
-  test(`${edition} a layout owner's Page, drawn through its root block, has nothing beside it`, (t) => {
-    const app = fixture(t, edition)
-    const layout = `${LAYOUTS}/InstanceLayout/component.tsx`
-    const frame = 'import { InstanceFrame } from "@/components/blocks/InstanceFrame"; import { InstanceHeader } from "@/components/blocks/AgentCard";'
-    assert.deepEqual(ids(verifyAt(app, layout, `${frame} export const InstanceLayoutBase = ({ children }) => <InstanceFrame>{children}</InstanceFrame>`)), [])
-    assert.deepEqual(ids(verifyAt(app, layout, `${frame} export const InstanceLayoutBase = ({ children }) => <><InstanceHeader /><InstanceFrame>{children}</InstanceFrame></>`)), ["sibling"])
-  })
-}
+test(`an untabbed layout Page frames no segment, and a page mounted inside and outside one is judged both ways`, (t) => {
+  const app = fixture(t)
+  assert.deepEqual(ids(verify(app, "UsersPage", owner("<AgentCard />", "AgentCard"))), ["missing"])
+  assert.deepEqual(ids(verify(app, "UsersPage", `${GRAMMAR} ${owner("<Page header={{ title }}><AgentCard /></Page>", "AgentCard")}`)), [])
+  assert.deepEqual(ids(verify(app, "LogsPage", owner("<AgentCard />", "AgentCard"))), ["missing"])
+  assert.deepEqual(ids(verify(app, "LogsPage", `${GRAMMAR} ${owner("<Page header={{ title }}><AgentCard /></Page>", "AgentCard")}`)), ["twice"])
+})
+
+test(`a layout owner's Page, drawn through its root block, has nothing beside it`, (t) => {
+  const app = fixture(t)
+  const layout = `${LAYOUTS}/InstanceLayout/component.tsx`
+  const frame = 'import { InstanceFrame } from "@/components/blocks/InstanceFrame"; import { InstanceHeader } from "@/components/blocks/AgentCard";'
+  assert.deepEqual(ids(verifyAt(app, layout, `${frame} export const InstanceLayoutBase = ({ children }) => <InstanceFrame>{children}</InstanceFrame>`)), [])
+  assert.deepEqual(ids(verifyAt(app, layout, `${frame} export const InstanceLayoutBase = ({ children }) => <><InstanceHeader /><InstanceFrame>{children}</InstanceFrame></>`)), ["sibling"])
+})

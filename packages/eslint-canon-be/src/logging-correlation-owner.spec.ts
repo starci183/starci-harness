@@ -24,38 +24,36 @@ const asyncImports = [
     'export * from "node:async_hooks"',
 ]
 
-for (const edition of ['lite'] as const) {
-    test(`BE-LOGGING-4 ${edition}: async context belongs only to logging and CLS is refused everywhere`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        const tester = canonRuleTester({
-            languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
-            settings: { starci: { hfs } },
-        })
-        tester.run("infra-import-owner", infraImportOwner, {
-            valid: [
-                ...asyncImports.map((code) => ({ filename: logging, code })),
-                { filename: domain, code: "export const enqueue = (correlationId: string) => ({ correlationId })" },
-                { filename: at("src/tests/world/kit/http.client.ts"), code: 'import { request } from "node:http"; export { request }' },
-            ],
-            invalid: [
-                ...asyncImports.map((code) => ({ filename: domain, code, errors: [{ messageId: "foreign" }] })),
-                ...[
-                    "src/modules/platform/queue/queue.service.ts",
-                    "src/modules/platform/http/http.client.ts",
-                    "src/modules/platform/event-bus/event-bus.service.ts",
-                    "src/modules/integrations/provider/provider.client.ts",
-                    "src/features/api/order/application/place-order.handler.ts",
-                    "src/tests/world/use-test-world.ts",
-                    "src/tests/world/kit/context.ts",
-                    "src/tests/integration/logging/correlation.integration-spec.ts",
-                ].map((file) => ({ filename: at(file), code: namedAsyncImport, errors: [{ messageId: "foreign" }] })),
-                ...[logging, domain, at("src/tests/world/use-test-world.ts")].map((filename) => ({
-                    filename,
-                    code: 'import { ClsService } from "nestjs-cls"; export { ClsService }',
-                    errors: [{ messageId: "nowhere" }],
-                })),
-                { filename: logging, code: 'export const load = () => import("nestjs-cls/dist")', errors: [{ messageId: "nowhere" }] },
-            ],
-        })
-    })
-}
+test(`BE-LOGGING-4: async context belongs only to logging and CLS is refused everywhere`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      const tester = canonRuleTester({
+          languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
+          settings: { starci: { hfs } },
+      })
+      tester.run("infra-import-owner", infraImportOwner, {
+          valid: [
+              ...asyncImports.map((code) => ({ filename: logging, code })),
+              { filename: domain, code: "export const enqueue = (correlationId: string) => ({ correlationId })" },
+              { filename: at("src/tests/world/kit/http.client.ts"), code: 'import { request } from "node:http"; export { request }' },
+          ],
+          invalid: [
+              ...asyncImports.map((code) => ({ filename: domain, code, errors: [{ messageId: "foreign" }] })),
+              ...[
+                  "src/modules/platform/queue/queue.service.ts",
+                  "src/modules/platform/http/http.client.ts",
+                  "src/modules/platform/event-bus/event-bus.service.ts",
+                  "src/modules/integrations/provider/provider.client.ts",
+                  "src/features/api/order/application/place-order.handler.ts",
+                  "src/tests/world/use-test-world.ts",
+                  "src/tests/world/kit/context.ts",
+                  "src/tests/integration/logging/correlation.integration-spec.ts",
+              ].map((file) => ({ filename: at(file), code: namedAsyncImport, errors: [{ messageId: "foreign" }] })),
+              ...[logging, domain, at("src/tests/world/use-test-world.ts")].map((filename) => ({
+                  filename,
+                  code: 'import { ClsService } from "nestjs-cls"; export { ClsService }',
+                  errors: [{ messageId: "nowhere" }],
+              })),
+              { filename: logging, code: 'export const load = () => import("nestjs-cls/dist")', errors: [{ messageId: "nowhere" }] },
+          ],
+      })
+  })

@@ -13,10 +13,10 @@ const SRC = at("src/modules/integrations/mailer/mail.client.ts")
 const SPEC = at("src/modules/integrations/mailer/mail.client.spec.ts")
 const AXIOS = 'import axios from "axios"\nimport { HttpService } from "@nestjs/axios"\n'
 
-const inBothEditions = <T extends object>(cases: readonly T[]) => ["lite", "full"].flatMap((edition) => cases.map((entry) => ({
+const withHfs = <T extends object>(cases: readonly T[]) => cases.map((entry) => ({
   ...entry,
-  settings: { starci: { hfs: { ...fixtureHfs(), edition } } },
-})))
+  settings: { starci: { hfs: { ...fixtureHfs() } } },
+}))
 
 test("every rule this law declares is exported under its published name", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule?.meta && rule.create, `${name} is not a rule`)
@@ -24,7 +24,7 @@ test("every rule this law declares is exported under its published name", () => 
 
 test("R70: an outbound HTTP call states how long it may take", () => {
   assert.doesNotThrow(() => { tester.run("http-needs-timeout", httpNeedsTimeout, {
-    valid: [...inBothEditions([
+    valid: [...withHfs([
       { filename: SRC, code: "await fetch(url, { method: 'POST', signal: AbortSignal.timeout(TIMEOUT_MS) })" },
       { filename: SRC, code: "await fetch(url, { ['signal']: AbortSignal.timeout(1000) })" },
       { filename: SRC, code: "const init = { signal: AbortSignal.timeout(1000) }; await fetch(url, { ...init })" },
@@ -47,7 +47,7 @@ test("R70: an outbound HTTP call states how long it may take", () => {
       { filename: SRC, code: "const axios = { get: (url: string) => url }\nawait axios.get(url)" },
       { filename: SRC, code: "http.get(url, callback)" },
     ])],
-    invalid: [...inBothEditions([
+    invalid: [...withHfs([
       { filename: SRC, code: "await fetch(url)", errors: [{ messageId: "fetchNoSignal" }] },
       { filename: SRC, code: "await fetch(url, { method: 'POST', body })", errors: [{ messageId: "fetchNoSignal" }] },
       { filename: SRC, code: "const init = { method: 'POST' }; await fetch(url, init)", errors: [{ messageId: "fetchNoSignal" }] },

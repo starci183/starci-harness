@@ -22,7 +22,7 @@ const code = "export {};"
 const subjects = Object.fromEntries(["passport.kit.ts", "passport.config.ts"].map((file) => [`${PASSPORT}${file}`, code]))
 
 test("the spec beside each declared passport logic file is a unit spec; beside an undeclared file of no logic role it is not", (t) => {
-    const fixture = projectFixture({ edition: "lite", files: { ...subjects, "src/modules/integrations/mail/mail.tokens.ts": code } })
+    const fixture = projectFixture({ files: { ...subjects, "src/modules/integrations/mail/mail.tokens.ts": code } })
     t.after(fixture.cleanup)
     fixture.tester.run("unit-test-colocated", unitTestColocated, {
         valid: ["passport.kit"].map((stem) => ({ filename: fixture.at(`${PASSPORT}${stem}.spec.ts`), code })),
@@ -36,13 +36,13 @@ test("the spec beside each declared passport logic file is a unit spec; beside a
 })
 
 test("the view gives the declared-logic spec its subject's part as an optional spec role", () => {
-    const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition: "lite" }, TYPED_ROOT)
+    const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
     assert.deepEqual(unitRoleOfSpec(hfs, at(`${PASSPORT}passport.kit.spec.ts`)), { role: "kit", spec: "kit.spec", optional: true })
     assert.equal(unitRoleOfSpec(hfs, at(`${PASSPORT}passport.config.spec.ts`)), null)
 })
 
 test("a declared-logic spec is held to the unit-spec form: its subject comes out of a compiled testing module", () => {
-    const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition: "lite" }, TYPED_ROOT) })
+    const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT) })
     const filename = at(`${PASSPORT}passport.kit.spec.ts`)
     assert.doesNotThrow(() => { tester.run("spec-builds-with-testing-module", specBuildsWithTestingModule, {
         valid: [{ filename, code: 'import { Test } from "@nestjs/testing"\nconst PASSWORD = Symbol("password")\nit("x", async () => {\n  const moduleRef = await Test.createTestingModule({ providers: [{ provide: PASSWORD, useValue: 1 }] }).compile()\n  expect(moduleRef.get(PASSWORD)).toBe(1)\n})' }],

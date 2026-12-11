@@ -1,6 +1,6 @@
 /**
  * The result cache of the integration and e2e projects: a spec file whose inputs are unchanged since its last green run is not run
- * again, it is reported "cached"; a new, changed or previously red spec runs. The same mechanism serves both kinds, in both editions.
+ * again, it is reported "cached"; a new, changed or previously red spec runs. The same mechanism serves both kinds.
  *
  * The inputs of a spec (each one a digest, sha256 of the bytes with CRLF read as LF so a Windows checkout and a Linux one agree):
  *   spec      the spec file;

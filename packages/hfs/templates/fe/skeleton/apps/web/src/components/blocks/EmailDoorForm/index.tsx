@@ -117,7 +117,7 @@ const failureCopy = (t: Translate): Record<EmailDoorFailure, string> => ({
     unavailable: t("errors.unavailable"),
 })
 
-/** One email door of the lite sign-in as a form: sign up, resend the confirmation, forgot the password, or choose a new one from a link. */
+/** One email door of the sign-in as a form: sign up, resend the confirmation, forgot the password, or choose a new one from a link. */
 export const EmailDoorForm = (props: EmailDoorFormProps) => {
     const t = useTranslations("app.emailAuth")
     const locale = useLocale()

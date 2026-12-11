@@ -143,38 +143,34 @@ test("ICON-1: the call site passes the glyph and never a size class", () => {
 })
 
 
-for (const edition of ['lite'] as const) {
-  test(`R286: FE_ICON_INLINE_SVG requires an exported brand-mark leaf (${edition})`, () => {
-    const settings = { starci: { hfs: fixtureHfs(undefined, { lite: edition === "lite" }) } }
-    const brandLeaf = at(`${R}/leaves/AgentMark/index.tsx`)
-    const svg = "<svg viewBox=\"0 0 24 24\"><path d=\"M0 0h24v24H0z\" /></svg>"
-    const declared = `/** @brand-mark */\nexport const AgentMark = () => ${svg}`
-    const entry = (filename: string, code: string) => ({ filename, code, settings })
-    const refused = (filename: string, code: string) => ({ ...entry(filename, code), errors: [{ messageId: "inlineSvg" }] })
-    tester.run("no-inline-svg-outside-brand-mark-leaf", noInlineSvgOutsideBrandMarkLeaf, {
-      valid: [
-        entry(brandLeaf, declared),
-        entry(brandLeaf, `/**\n * The product's own wordmark.\n * @brand-mark\n */\nexport function AgentMark() { return ${svg} }`),
-        entry(brandLeaf, `/** @brand-mark */\nexport default () => ${svg}`),
-        entry(OTHER_LEAF, 'export const Link = () => <Icon props={{ name: "next" }} />'),
-        entry(at("scripts/preview.tsx"), `const Preview = () => ${svg}`),
-        ...((edition as string) === "full" ? [entry(at("packages/app-ui/src/leaves/AgentMark/index.tsx"), declared)] : []),
-      ],
-      invalid: [
-        refused(brandLeaf, `export const AgentMark = () => ${svg}`),
-        refused(ICON_LEAF, `export const Icon = () => ${svg}`),
-        refused(BLOCK, declared),
-        refused(at(`${R}/composites/AgentMark/index.tsx`), declared),
-        refused(at(`${R}/leaves/AgentMark/component.tsx`), declared),
-        refused(NOT_A_LEAF, declared),
-        refused(brandLeaf, `/** @brand-mark */\nconst unrelated = true\nexport const AgentMark = () => ${svg}`),
-        refused(brandLeaf, `// @brand-mark\nexport const AgentMark = () => ${svg}`),
-        refused(brandLeaf, `/** @brand-mark */\nconst AgentMark = () => ${svg}`),
-        refused(brandLeaf, `export const AgentMark = () => { /** @brand-mark */ return ${svg} }`),
-        refused(brandLeaf, `${declared}\nexport const OtherIcon = () => ${svg}`),
-        refused(brandLeaf, `/** @brand-mark */\nexport const AgentMark = () => { const OtherIcon = () => ${svg}; return <OtherIcon /> }`),
-        ...((edition as string) === "full" ? [refused(at("packages/app-ui/src/composites/AgentMark/index.tsx"), declared)] : []),
-      ],
-    })
+test(`R286: FE_ICON_INLINE_SVG requires an exported brand-mark leaf`, () => {
+  const settings = { starci: { hfs: fixtureHfs(undefined) } }
+  const brandLeaf = at(`${R}/leaves/AgentMark/index.tsx`)
+  const svg = "<svg viewBox=\"0 0 24 24\"><path d=\"M0 0h24v24H0z\" /></svg>"
+  const declared = `/** @brand-mark */\nexport const AgentMark = () => ${svg}`
+  const entry = (filename: string, code: string) => ({ filename, code, settings })
+  const refused = (filename: string, code: string) => ({ ...entry(filename, code), errors: [{ messageId: "inlineSvg" }] })
+  tester.run("no-inline-svg-outside-brand-mark-leaf", noInlineSvgOutsideBrandMarkLeaf, {
+    valid: [
+      entry(brandLeaf, declared),
+      entry(brandLeaf, `/**\n * The product's own wordmark.\n * @brand-mark\n */\nexport function AgentMark() { return ${svg} }`),
+      entry(brandLeaf, `/** @brand-mark */\nexport default () => ${svg}`),
+      entry(OTHER_LEAF, 'export const Link = () => <Icon props={{ name: "next" }} />'),
+      entry(at("scripts/preview.tsx"), `const Preview = () => ${svg}`),
+    ],
+    invalid: [
+      refused(brandLeaf, `export const AgentMark = () => ${svg}`),
+      refused(ICON_LEAF, `export const Icon = () => ${svg}`),
+      refused(BLOCK, declared),
+      refused(at(`${R}/composites/AgentMark/index.tsx`), declared),
+      refused(at(`${R}/leaves/AgentMark/component.tsx`), declared),
+      refused(NOT_A_LEAF, declared),
+      refused(brandLeaf, `/** @brand-mark */\nconst unrelated = true\nexport const AgentMark = () => ${svg}`),
+      refused(brandLeaf, `// @brand-mark\nexport const AgentMark = () => ${svg}`),
+      refused(brandLeaf, `/** @brand-mark */\nconst AgentMark = () => ${svg}`),
+      refused(brandLeaf, `export const AgentMark = () => { /** @brand-mark */ return ${svg} }`),
+      refused(brandLeaf, `${declared}\nexport const OtherIcon = () => ${svg}`),
+      refused(brandLeaf, `/** @brand-mark */\nexport const AgentMark = () => { const OtherIcon = () => ${svg}; return <OtherIcon /> }`),
+    ],
   })
-}
+})

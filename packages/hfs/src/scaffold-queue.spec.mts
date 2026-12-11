@@ -11,19 +11,18 @@ import { derivePatternFileSlots } from '../scaffold/pattern-file-slots.mjs';
 import { openHfs } from '../runtime/scripts/hfs/slots.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 
-const fixture = (t: TestContext, edition: string) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-queue-edition-'));
+const fixture = (t: TestContext) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-queue-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({
-    kind: 'app', hfs: 3, edition,
-    databases: { core: { schema: 'public', apps: ['api'] } },
+    kind: 'app', hfs: 3, databases: { core: { schema: 'public', apps: ['api'] } },
     sides: { be: { apps: [{ name: 'api', kind: 'api' }], patterns: [], connections: [], kinds: [] }, fe: { apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] } },
   }));
   return root;
 };
 
 test('derived pattern slots retain app-root migrations and the default back-end root', (t) => {
-  const root = fixture(t, 'lite');
+  const root = fixture(t);
   const source = `files:
 # Comments do not end a YAML file tree.
   - path: src/modules/platform/queue/queue.service.ts
@@ -47,7 +46,7 @@ guidance:
 });
 
 test('the starter carries the record guard and leaves the sequential primitive to the queue generator that consumes it', () => {
-  const files = skeletonOf('be', { ...starterDeclaration('demo', undefined) }, {}) // reason: starterDeclaration types edition as optional where skeletonOf requires it; a lite declaration always carries it;
+  const files = skeletonOf('be', { ...starterDeclaration('demo', undefined) }, {})
   assert.ok(!files.some(file => file.path === 'be/src/modules/platform/primitives/sequence.policy.ts'));
   assert.ok(!files.some(file => file.path === 'be/src/modules/platform/primitives/sequence.policy.spec.ts'));
   assert.ok(files.some(file => file.path === 'be/src/modules/platform/primitives/record.policy.ts'));
@@ -67,7 +66,7 @@ test('an adapter refuses generation until the package carries the templates of i
 });
 
 test('add queue writes the BullMQ adapter and the SQL outbox migration', (t) => {
-  const root = fixture(t, 'lite');
+  const root = fixture(t);
   fs.writeFileSync(path.join(root, 'package.json'), `${JSON.stringify({ name: 'demo', private: true, dependencies: { ioredis: '5.0.0' } }, null, 2)}\n`);
   fs.mkdirSync(path.join(root, 'be', 'src', 'modules', 'platform', 'logging'), { recursive: true });
   // The capabilities the queue tree imports (the canon skeleton carries them) are present, or the verb refuses before writing.

@@ -21,9 +21,9 @@ const PACKAGE_MANIFEST = 'fe/packages/ui/package.json';
 // reason: the documents are JSON-shaped manifests that the cases mutate freely (delete, assign, replace by a string).
 type Documents = Record<string, any>;
 
-function fixture(t: TestContext, edition: string, mutate?: (files: Documents) => void) {
+function fixture(t: TestContext, mutate?: (files: Documents) => void) {
   const repo = {
-    hfs: 3, kind: 'app', edition, project: 'demo',
+    hfs: 3, kind: 'app', project: 'demo',
     sides: { be: { apps: [{ name: 'core', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } },
   };
   const documents: Documents = {
@@ -54,52 +54,50 @@ function fixture(t: TestContext, edition: string, mutate?: (files: Documents) =>
     const absolute = path.join(repoRoot, ...file.split('/'));
     fs.mkdirSync(path.dirname(absolute), { recursive: true });
     let text = typeof value === 'string' ? value : `${JSON.stringify(value)}\n`;
-    // add-app binds packageJson to the edition-matched workspace manifest this way.
+    // add-app binds packageJson to the matching workspace manifest this way.
     if (file === APP_MANIFEST && typeof value !== 'string') text = appTemplate.replace('{{packageJson}}', text.trimEnd());
     fs.writeFileSync(absolute, text);
   }
   return { repoRoot, files: Object.keys(documents), repo };
 }
 
-for (const edition of ['lite'] as const) {
-  test(`accepts a valid root manifest and private front-end app and package workspaces`, (t) => {
-    const findings = monorepoFindings(fixture(t, edition));
-    assert.deepEqual(findings, []);
-    assert.deepEqual(findings.filter(({ code }) => ['HFS_MONO_WORKSPACES', 'HFS_MONO_FE_WORKSPACE'].includes(code)), []);
-  });
+test(`accepts a valid root manifest and private front-end app and package workspaces`, (t) => {
+  const findings = monorepoFindings(fixture(t));
+  assert.deepEqual(findings, []);
+  assert.deepEqual(findings.filter(({ code }) => ['HFS_MONO_WORKSPACES', 'HFS_MONO_FE_WORKSPACE'].includes(code)), []);
+});
 
-  test(`rejects invalid root workspaces, package manager and missing turbo`, (t) => {
-    const mutations = [
-      (files: Documents) => { files[ROOT_MANIFEST].workspaces = ['fe/packages/*']; },
-      (files: Documents) => { files[ROOT_MANIFEST].workspaces.reverse(); },
-      (files: Documents) => { files[ROOT_MANIFEST].packageManager = 'npm@^11'; },
-      (files: Documents) => { delete files[ROOT_MANIFEST].packageManager; },
-      (files: Documents) => { delete files[ROOT_MANIFEST].devDependencies.turbo; },
-    ];
-    for (const mutate of mutations) {
-      const findings = monorepoFindings(fixture(t, edition, mutate));
-      assert.deepEqual(findings.map(({ code }) => code), ['HFS_MONO_WORKSPACES']);
-      assert.deepEqual(findings.map(({ path: file }) => file), [ROOT_MANIFEST]);
-    }
-  });
+test(`rejects invalid root workspaces, package manager and missing turbo`, (t) => {
+  const mutations = [
+    (files: Documents) => { files[ROOT_MANIFEST].workspaces = ['fe/packages/*']; },
+    (files: Documents) => { files[ROOT_MANIFEST].workspaces.reverse(); },
+    (files: Documents) => { files[ROOT_MANIFEST].packageManager = 'npm@^11'; },
+    (files: Documents) => { delete files[ROOT_MANIFEST].packageManager; },
+    (files: Documents) => { delete files[ROOT_MANIFEST].devDependencies.turbo; },
+  ];
+  for (const mutate of mutations) {
+    const findings = monorepoFindings(fixture(t, mutate));
+    assert.deepEqual(findings.map(({ code }) => code), ['HFS_MONO_WORKSPACES']);
+    assert.deepEqual(findings.map(({ path: file }) => file), [ROOT_MANIFEST]);
+  }
+});
 
-  test(`rejects invalid front-end workspace manifests`, (t) => {
-    const mutations = [
-      (files: Documents) => { files[APP_MANIFEST] = '{'; },
-      (files: Documents) => { files[APP_MANIFEST].name = 'web'; },
-      (files: Documents) => { files[APP_MANIFEST].private = false; },
-      (files: Documents) => { files[APP_MANIFEST].scripts.lint = 'eslint .'; },
-      (files: Documents) => { files[APP_MANIFEST].scripts.lint = 'starci app check --gate lint'; },
-      (files: Documents) => { files[APP_MANIFEST].scripts.test = 'jest'; },
-      (files: Documents) => { files[PACKAGE_MANIFEST].private = false; },
-      (files: Documents) => { delete files[PACKAGE_MANIFEST].scripts.build; },
-      (files: Documents) => { files[PACKAGE_MANIFEST].scripts.lint = 'eslint src'; },
-      (files: Documents) => { files[PACKAGE_MANIFEST].scripts.lint = 'starci app check --gate lint'; },
-    ];
-    for (const mutate of mutations) {
-      const findings = monorepoFindings(fixture(t, edition, mutate));
-      assert.deepEqual(findings.map(({ code }) => code), ['HFS_MONO_FE_WORKSPACE']);
-      assert.ok(findings.every(({ path: file }) => [APP_MANIFEST, PACKAGE_MANIFEST].includes(file)));
-    }
-  });
-}
+test(`rejects invalid front-end workspace manifests`, (t) => {
+  const mutations = [
+    (files: Documents) => { files[APP_MANIFEST] = '{'; },
+    (files: Documents) => { files[APP_MANIFEST].name = 'web'; },
+    (files: Documents) => { files[APP_MANIFEST].private = false; },
+    (files: Documents) => { files[APP_MANIFEST].scripts.lint = 'eslint .'; },
+    (files: Documents) => { files[APP_MANIFEST].scripts.lint = 'starci app check --gate lint'; },
+    (files: Documents) => { files[APP_MANIFEST].scripts.test = 'jest'; },
+    (files: Documents) => { files[PACKAGE_MANIFEST].private = false; },
+    (files: Documents) => { delete files[PACKAGE_MANIFEST].scripts.build; },
+    (files: Documents) => { files[PACKAGE_MANIFEST].scripts.lint = 'eslint src'; },
+    (files: Documents) => { files[PACKAGE_MANIFEST].scripts.lint = 'starci app check --gate lint'; },
+  ];
+  for (const mutate of mutations) {
+    const findings = monorepoFindings(fixture(t, mutate));
+    assert.deepEqual(findings.map(({ code }) => code), ['HFS_MONO_FE_WORKSPACE']);
+    assert.ok(findings.every(({ path: file }) => [APP_MANIFEST, PACKAGE_MANIFEST].includes(file)));
+  }
+});

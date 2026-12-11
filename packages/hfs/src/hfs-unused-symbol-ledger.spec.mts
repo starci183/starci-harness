@@ -40,32 +40,32 @@ const SIDES = {
     entries: '  orders:\n    - {key: dynamicOne, reason: "wrapper"}\n    - {prefix: day_, reason: "built"}\n    - {suffix: Hint, reason: "composed"}\n',
     open: ['orders.orphan'] },
 };
-const run = (t: TestContext, side: 'fe' | 'be', extra: Record<string, string>, edition: string) => unusedSymbolFindings({ ...fixture(t, { ...SIDES[side].files, ...extra }), repo: { profile: side, edition } });
+const run = (t: TestContext, side: 'fe' | 'be', extra: Record<string, string>) => unusedSymbolFindings({ ...fixture(t, { ...SIDES[side].files, ...extra }), repo: { profile: side } });
 const names = (findings: ReturnType<typeof run>) => [...new Set(findings.map(finding => finding.name as string))].sort();
 
-for (const side of ['fe', 'be'] as const) for (const edition of ['lite'] as const) {
+for (const side of ['fe', 'be'] as const) {
   const { entries, covered, open } = SIDES[side];
-  test(`HFS_UNUSED_SYMBOL ${side} ${edition}: without a ledger every unread key is a violation (no file, no finding of its own)`, t => {
-    const found = names(run(t, side, {}, edition));
+  test(`HFS_UNUSED_SYMBOL ${side}: without a ledger every unread key is a violation (no file, no finding of its own)`, t => {
+    const found = names(run(t, side, {}));
     for (const key of [...covered, ...open]) assert.ok(found.includes(key), key);
     assert.ok(found.every(name => !name.includes('ledger')));
   });
 
-  test(`HFS_UNUSED_SYMBOL ${side} ${edition}: keys named by key, prefix and suffix entries pass as read; unlisted keys are still a violation`, t => {
-    const findings = run(t, side, { [LEDGER]: ledger(entries) }, edition);
+  test(`HFS_UNUSED_SYMBOL ${side}: keys named by key, prefix and suffix entries pass as read; unlisted keys are still a violation`, t => {
+    const findings = run(t, side, { [LEDGER]: ledger(entries) });
     assert.deepEqual(names(findings), open.slice().sort());
   });
 
-  test(`HFS_UNUSED_SYMBOL ${side} ${edition}: a stale entry is a violation of the same code and names file, namespace and entry`, t => {
+  test(`HFS_UNUSED_SYMBOL ${side}: a stale entry is a violation of the same code and names file, namespace and entry`, t => {
     const ns = entries.split('\n')[0]!.trim().replace(':', '');
-    const findings = run(t, side, { [LEDGER]: ledger(`${entries}    - {key: gone, reason: "old"}\n`) }, edition);
+    const findings = run(t, side, { [LEDGER]: ledger(`${entries}    - {key: gone, reason: "old"}\n`) });
     const stale = findings.filter(finding => finding.path === LEDGER);
     assert.equal(stale.length, 1);
     assert.equal(stale[0]!.code, 'HFS_UNUSED_SYMBOL');
     assert.match(stale[0]!.message, new RegExp(`${LEDGER}.*key "gone" in namespace "${ns}" matches no catalog key; delete it`, 'u'));
   });
 
-  test(`HFS_UNUSED_SYMBOL ${side} ${edition}: a malformed ledger is a violation, reported precisely`, t => {
+  test(`HFS_UNUSED_SYMBOL ${side}: a malformed ledger is a violation, reported precisely`, t => {
     const bad = {
       'schema: starci/other@1\nnamespaces: {}\n': /schema must be starci\/i18n-dynamic-keys@1/u,
       [ledger('  a:\n    - {key: x}\n')]: /entry 1 must have a non-empty string reason/u,
@@ -78,7 +78,7 @@ for (const side of ['fe', 'be'] as const) for (const edition of ['lite'] as cons
       'schema: [\n': /not valid YAML/u,
     };
     for (const [text, pattern] of Object.entries(bad)) {
-      const own = run(t, side, { [LEDGER]: text }, edition).filter(finding => finding.path === LEDGER);
+      const own = run(t, side, { [LEDGER]: text }).filter(finding => finding.path === LEDGER);
       assert.ok(own.length >= 1 && own.every(finding => finding.code === 'HFS_UNUSED_SYMBOL'), text);
       assert.ok(own.some(finding => pattern.test(finding.message)), `${text} -> ${own.map(finding => finding.message)}`);
     }
@@ -86,13 +86,13 @@ for (const side of ['fe', 'be'] as const) for (const edition of ['lite'] as cons
 }
 
 test('HFS_UNUSED_SYMBOL ledger: a catalog without namespaces uses the empty namespace', t => {
-  const findings = run(t, 'fe', { [LEDGER]: ledger("  '':\n    - {key: plain, reason: r}\n") }, 'full');
+  const findings = run(t, 'fe', { [LEDGER]: ledger("  '':\n    - {key: plain, reason: r}\n") });
   assert.ok(!names(findings).includes('plain'));
   assert.ok(!findings.some(finding => finding.path === LEDGER));
 });
 
 test('HFS_UNUSED_SYMBOL ledger: an entry only covers its own namespace', t => {
-  const findings = run(t, 'fe', { [LEDGER]: ledger('  other:\n    - {key: applyWebsite, reason: r}\n') }, 'full');
+  const findings = run(t, 'fe', { [LEDGER]: ledger('  other:\n    - {key: applyWebsite, reason: r}\n') });
   assert.ok(names(findings).includes('hiring.applyWebsite'));
   assert.ok(findings.some(finding => finding.path === LEDGER && /namespace "other"/u.test(finding.message)));
 });

@@ -360,11 +360,6 @@ slots:
     presence: required
     holds: each verb as one defineVerb file at core/<group>/<verb>.ts (core/<verb>.ts for a group of one), beside its group's helpers
     rule: CONTRIB-12 one verb, one file
-  - id: cli.edition-verbs
-    path: "cli/src/{lite,full}/<group>/*.ts"
-    presence: optional
-    holds: the verbs one edition alone serves
-    rule: CONTRIB-12
   - id: cli.verb-data
     path: "cli/src/core/<group>/*.json"
     presence: optional

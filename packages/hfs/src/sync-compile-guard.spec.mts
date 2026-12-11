@@ -82,8 +82,8 @@ test('the writes that compile hold nothing, a moved line is the same error, and 
 
 test('a held group prints its files, its first errors, how many more, and what to do', () => {
   const errors = Array.from({ length: 23 }, (_, index) => `be/src/a.ts:${String(index + 1)} TS2305 missing`);
-  const lines = heldLines({ group: 'auth-lite', files: ['be/src/a.ts'], errors });
-  assert.equal(lines[0], `${GROUP_HELD} auth-lite: 1 files not written, the render adds 23 type errors to the app (be/src/a.ts)`);
+  const lines = heldLines({ group: 'auth', files: ['be/src/a.ts'], errors });
+  assert.equal(lines[0], `${GROUP_HELD} auth: 1 files not written, the render adds 23 type errors to the app (be/src/a.ts)`);
   assert.equal(lines.filter((line) => line.startsWith('  be/src/a.ts')).length, 20);
   assert.ok(lines.includes('  ... 3 more'));
   assert.match(lines.at(-1) as string, /then run "npx --no-install starci app sync --execute" again$/);

@@ -166,7 +166,7 @@ class WorldRunner extends StockRunner {
 
   #listeners: Subscription[] = []
 
-  /** Whether the files are bound to the data slots of a test world; the lite runner (cache-runner.ts) has none. */
+  /** Whether the files are bound to the data slots of a test world; the cache runner (cache-runner.ts) has none. */
   protected get slotted(): boolean {
     return true
   }
@@ -198,7 +198,7 @@ class WorldRunner extends StockRunner {
   /**
    * Runs the files of each kind on the slots the world published for it (`tests.<kind>.workers` of the app's stacks file, one when absent): the parallel files first,
    * up to `min(workers, slots)` at once, each in a fresh process bound to a free slot; then the exclusive files (`useTestWorld({ ..., exclusive: true })`) one at a
-   * time on their own. Never in band. A file the cache holds green is reported `cached` and not run. An app without data slots (lite) runs one file at a time.
+   * time on their own. Never in band. A file the cache holds green is reported `cached` and not run. An app without data slots runs one file at a time.
    */
   override async runTests(tests: Test[], watcher: TestWatcher): Promise<void> {
     const world: WorldState = this.slotted ? worldState() : { slots: 1, workers: {} }
