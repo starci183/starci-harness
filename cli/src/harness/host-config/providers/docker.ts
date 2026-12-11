@@ -49,7 +49,7 @@ export const daemonUnitFile = (name: string, platform: DockerPlatform): string =
         "Environment=PATH=/usr/bin:/usr/sbin:/bin:/sbin",
         `RuntimeDirectory=${name}`,
         "RuntimeDirectoryMode=0700",
-        `ExecStart=/usr/bin/dockerd-rootless.sh --host unix://${runtime}/docker.sock --data-root ${platform.dataRoot ?? `/srv/${name}`} --exec-root ${runtime}/exec`,
+        `ExecStart=/usr/bin/dockerd-rootless.sh --host unix://${runtime}/docker.sock --data-root ${platform.dataRoot ?? `/srv/${name}`} --exec-root ${runtime}/exec --exec-opt native.cgroupdriver=cgroupfs`,
         "Delegate=yes",
         "KillMode=mixed",
         "Restart=always",
@@ -118,6 +118,8 @@ export const dockerPlatform: PlatformProvider<DockerPlatform> = {
             if (seen.unit.memoryMax !== wantMem) drift.push(`MemoryMax ${seen.unit.memoryMax} -> ${wantMem}`)
             if (seen.unit.cpuQuota !== wantCpu) drift.push(`CPUQuota ${seen.unit.cpuQuota} -> ${wantCpu}`)
         }
+        // Rootless with no login session has no user.slice for the systemd driver to put a container in ("user-N.slice/cgroup.controllers: no such file"); the unit is delegated its own cgroup, so the cgroupfs driver is used.
+        if (seen.reachable && seen.cgroupDriver !== "" && seen.cgroupDriver !== "cgroupfs") drift.push(`cgroup driver ${seen.cgroupDriver} -> cgroupfs`)
         if (seen.unit.active !== "active" || !seen.socket || !seen.reachable || drift.length > 0) return { subject, action: "update", detail: [...detail, ...drift], steps: daemonSteps(name, platform) }
         return unchanged(subject, ...detail)
     },
@@ -390,8 +392,8 @@ export const runnerAddon: AddonProvider = {
         if (!seen?.reachable) return { subject, action: "create", detail: [...head, `${addon.on} is not up yet; after it: ${want.map((entry) => entry.name).join(", ")}`], steps: runnerSteps(addon, context) }
         const detail: string[] = [...head]
         // Rootless docker on cgroup v1 holds no per-container limits: the daemon-level cap holds them, so caps are not compared.
-        const perContainer = seen.cgroup !== "1"
-        if (!perContainer) detail.push(`${addon.on} runs on cgroup v1: per-container CPU and memory limits cannot be set, the daemon-level cap holds them`)
+        const perContainer = seen.perContainerLimits
+        if (!perContainer) detail.push(`${addon.on} cannot set per-container CPU and memory limits (cgroup v${seen.cgroup === "" ? "?" : seen.cgroup}, no delegated controllers): the daemon-level cap holds them`)
         let changed = false
         for (const entry of want) {
             const have = seen.containers.find((container) => container.name === entry.name)
