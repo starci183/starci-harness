@@ -242,3 +242,93 @@ test('a column named like a dropped table is no reference to that table, a table
   // an entity that spells no table name keeps the conservative identifier match
   assert.equal(judge(t, DROP_QUEUE, { [path]: entity('@Entity()') }).length, 1);
 });
+
+// ---- schema-qualified names (R454): NIVO declares three databases, core (schema public), licensing (schema licensing) and launch (schema launch),
+// each with its migrations under db/migrations/<name>/, and both licensing and launch hold a table named deployments.
+
+const NIVO_HFS = JSON.stringify({ databases: { core: { schema: 'public', apps: ['api'] }, licensing: { schema: 'licensing', apps: ['license'] }, launch: { schema: 'launch', apps: ['license'] } } });
+const LICENSING_DROP = 'db/migrations/licensing/20261210140001_contract_launch-licensing-deployments-drop.sql';
+const LAUNCH_ENTITY = 'be/src/modules/domain/launch/persistence/entities/deployment.entity.ts';
+const deploymentEntity = (decorator: string) => `import { Column, Entity, PrimaryColumn } from "typeorm"\n\n${decorator}\nexport class DeploymentEntity {\n  @PrimaryColumn({ name: "id", type: "uuid" }) id!: string\n  @Column({ name: "domain", type: "text" }) domain!: string\n}\n`;
+
+/** The findings of a whole app tree `{ path: text }` (hfs.json, migrations and be/src sources) in a fresh app root. */
+function judgeTree(t: TestContext, files: Record<string, string>) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-destructive-schema-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const [file, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), text);
+  }
+  return destructiveMigrationFindings({ repoRoot: root, migrations: Object.keys(files).filter((file) => file.startsWith('db/migrations/')).sort(), files: Object.keys(files) });
+}
+
+test('NIVO: dropping licensing.deployments is not blocked by the entity of launch.deployments, a table of the same name in another schema', (t) => {
+  assert.deepEqual(judgeTree(t, { 'hfs.json': NIVO_HFS, [LICENSING_DROP]: 'drop table licensing.deployments;\n', [LAUNCH_ENTITY]: deploymentEntity('@Entity({ schema: "launch", name: "deployments" })') }), []);
+  assert.deepEqual(judgeTree(t, { 'hfs.json': NIVO_HFS, [LICENSING_DROP]: 'drop table licensing.deployments;\n', [LAUNCH_ENTITY]: deploymentEntity('@Entity("launch.deployments")') }), []);
+  assert.deepEqual(judgeTree(t, { 'hfs.json': NIVO_HFS, [LICENSING_DROP]: 'drop table licensing.deployments;\n', [LAUNCH_ENTITY]: deploymentEntity('@Entity("deployments", { schema: "launch" })') }), []);
+});
+
+test('an entity of the dropped table in its own schema still blocks the drop', (t) => {
+  for (const decorator of ['@Entity({ schema: "licensing", name: "deployments" })', '@Entity("licensing.deployments")']) {
+    const findings = judgeTree(t, { 'hfs.json': NIVO_HFS, [LICENSING_DROP]: 'drop table licensing.deployments;\n', [LAUNCH_ENTITY]: deploymentEntity(decorator) });
+    assert.equal(findings.length, 1, decorator);
+    assert.equal(findings[0].code, 'DB_MIGRATION_DESTRUCTIVE');
+    assert.equal(findings[0].object, 'licensing.deployments');
+    assert.equal(findings[0].reference, LAUNCH_ENTITY);
+  }
+});
+
+test('an unqualified name of a migration lives in the schema of its database folder', (t) => {
+  assert.deepEqual(judgeTree(t, { 'hfs.json': NIVO_HFS, [LICENSING_DROP]: 'drop table deployments;\n', [LAUNCH_ENTITY]: deploymentEntity('@Entity({ schema: "launch", name: "deployments" })') }), []);
+  const own = judgeTree(t, { 'hfs.json': NIVO_HFS, [LICENSING_DROP]: 'drop table deployments;\n', [LAUNCH_ENTITY]: deploymentEntity('@Entity({ schema: "licensing", name: "deployments" })') });
+  assert.equal(own.length, 1);
+  assert.equal(own[0].object, 'deployments');
+});
+
+test('a column drop compares the schema of its table too', (t) => {
+  const drop = 'alter table licensing.deployments drop column domain;\n';
+  assert.deepEqual(judgeTree(t, { 'hfs.json': NIVO_HFS, [LICENSING_DROP]: drop, [LAUNCH_ENTITY]: deploymentEntity('@Entity({ schema: "launch", name: "deployments" })') }), []);
+  assert.equal(judgeTree(t, { 'hfs.json': NIVO_HFS, [LICENSING_DROP]: drop, [LAUNCH_ENTITY]: deploymentEntity('@Entity({ schema: "licensing", name: "deployments" })') }).length, 1);
+});
+
+test('SQL sources: a name a declared schema qualifies is that schema only; an unqualified name may be any schema and stays a reference', (t) => {
+  const source = 'be/src/modules/domain/launch/persistence/deployments.sql.ts';
+  const judgeSql = (query: string) => judgeTree(t, { 'hfs.json': NIVO_HFS, [LICENSING_DROP]: 'drop table licensing.deployments;\n', [source]: sql(query) });
+  assert.deepEqual(judgeSql('select d.id from launch.deployments d where d.id = $1'), []);
+  assert.equal(judgeSql('select id from licensing.deployments where id = $1').length, 1);
+  assert.equal(judgeSql('select id from deployments where id = $1').length, 1, 'the search path decides an unqualified name: conservative');
+});
+
+test('an entity that names no schema: the one database of a single-database app, else any schema', (t) => {
+  const single = JSON.stringify({ databases: { core: { schema: 'public', apps: ['api'] } } });
+  const drop = 'db/migrations/core/20261210140001_contract_audit-notes-drop.sql';
+  const notes = 'be/src/modules/domain/notes/note.entity.ts';
+  assert.deepEqual(judgeTree(t, { 'hfs.json': single, [drop]: 'drop table audit.notes;\n', [notes]: deploymentEntity('@Entity("notes")') }), [], 'the entity maps public.notes');
+  assert.equal(judgeTree(t, { 'hfs.json': single, [drop]: 'drop table notes;\n', [notes]: deploymentEntity('@Entity("notes")') }).length, 1);
+  assert.equal(judgeTree(t, { 'hfs.json': NIVO_HFS, [LICENSING_DROP]: 'drop table licensing.deployments;\n', [LAUNCH_ENTITY]: deploymentEntity('@Entity("deployments")') }).length, 1, 'three databases: the entity may be any of them');
+});
+
+test('a replacement chain stays inside one database: a create of the same name in another database replaces nothing', (t) => {
+  const recreate = 'db/migrations/launch/20261210150000_launch-deployments.sql';
+  const findings = judgeTree(t, {
+    'hfs.json': NIVO_HFS,
+    'db/migrations/licensing/20261210130000_licensing-deployments.sql': 'create table licensing.deployments (id uuid primary key, domain text);\n',
+    [LICENSING_DROP]: 'drop table licensing.deployments;\n',
+    [recreate]: '-- replaces: deployments\ncreate table deployments (id uuid primary key);\n',
+    [LAUNCH_ENTITY]: deploymentEntity('@Entity({ schema: "licensing", name: "deployments" })'),
+  });
+  assert.deepEqual(findings.map((finding: { code: string; file?: string; level?: string }) => [finding.code, finding.level ?? 'error']).sort(), [['DB_MIGRATION_DESTRUCTIVE', 'error'], ['DB_MIGRATION_DESTRUCTIVE', 'error']]);
+  assert.ok(findings.some((finding: { message: string }) => /no earlier migration of its database drops deployments/u.test(finding.message)));
+  assert.ok(findings.some((finding: { object?: string }) => finding.object === 'licensing.deployments'), 'the licensing drop is judged as a plain drop');
+});
+
+test('a replacement chain inside one database still holds: the drop is info when the new table keeps every column read', (t) => {
+  const findings = judgeTree(t, {
+    'hfs.json': NIVO_HFS,
+    'db/migrations/licensing/20261210130000_licensing-deployments.sql': 'create table licensing.deployments (id uuid primary key, domain text);\n',
+    [LICENSING_DROP]: 'drop table licensing.deployments;\n',
+    'db/migrations/licensing/20261210150000_licensing-deployments-again.sql': '-- replaces: deployments\ncreate table licensing.deployments (id uuid primary key, domain text);\n',
+    [LAUNCH_ENTITY]: deploymentEntity('@Entity({ schema: "licensing", name: "deployments" })'),
+  });
+  assert.deepEqual(findings.map((finding: { code: string; level?: string }) => [finding.code, finding.level]), [['DB_MIGRATION_DESTRUCTIVE', 'info']]);
+});

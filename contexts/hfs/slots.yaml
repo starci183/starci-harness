@@ -1121,6 +1121,7 @@ slots:
       - HFS_PLAINTEXT_SECRET
       - HFS_DIST_TOOL_MISSING
       - HFS_DIST_CHECK_FAILED
+      - HFS_DIST_DEPS_FAILED
       - HFS_DIST_DRIFT
   - id: app.dist-terraform
     profiles:
