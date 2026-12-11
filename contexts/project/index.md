@@ -159,7 +159,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Material and why · How core fills the contract · Departures · Lint
 - [grammars/offset-pop.md](../grammars/offset-pop.md) · 7 KB — `offset-pop` is the playful, mobile-first grammar for consumer and learning apps: one white ground, objects drawn like stickers (an ink outline and a hard offset shadow), one pink ...
   - sections: Material and why · How offset-pop fills the contract · Departures · What an app must not add · Lint
-- [harness/axes.md](../harness/axes.md) · 1 KB
+- [harness/axes.md](../harness/axes.md) · 1 KB — An app has one standard (R212 in hfs/rules.yaml, project/edition.md): the code structure, slots, patterns and back-end unit specs; no Work features catalog (`.starciwork` keeps ...
 - [harness/capabilities.yaml](../harness/capabilities.yaml) · 4 KB — One capability, one owner (contexts/project/lint.md PROJECT-LINT-7).
   - ids: CONTRIB-10, PROJECT-LINT-7, app-lint, app-typecheck, check-cache-folder, git-merge-or-abort, git-outcome, git-worktree-remove, local-registry-publish, npm-ci
 - [harness/check-cache.md](../harness/check-cache.md) · 7 KB — The harness repository commits the verdicts of its own per-package checks in `.cache/`, keyed by content, the way an app commits its results in `.starcistacks/cache/` ...
@@ -178,10 +178,10 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [harness/rules.md](../harness/rules.md) · 9 KB — These hold for every role and every task.
 - [harness/state.md](../harness/state.md) · 5 KB
   - sections: Where state lives · How a project is found
-- [hfs/README.md](../hfs/README.md) · 19 KB — HFS is the one source and storage standard of a StarCi app: what may exist in the repository, where, which tier may import which, and which rules judge it.
+- [hfs/README.md](../hfs/README.md) · 18 KB — HFS is the one source and storage standard of a StarCi app: what may exist in the repository, where, which tier may import which, and which rules judge it.
   - sections: One word, one meaning: "slot" · Slot fields · Rule parameters (`ruleParams`) · Rules · The harness's own shape · Editing · Rule notes
 - [hfs/harness.yaml](../hfs/harness.yaml) · 23 KB — The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where.
-  - ids: app.package, app.tree, cache.check, cli.edition-verbs, cli.entry, cli.harness, cli.harness-fixtures, cli.package, cli.shared, cli.verb-data, cli.verbs, contexts.harness-shape, contexts.knowledge, contexts.load-order, github.actions, github.ci, github.meta, github.scripts, github.workflows, images.dockerfile, images.readme, images.sources, misc.know-how, never.build-output and 47 more
+  - ids: app.package, app.tree, cache.check, cli.entry, cli.harness, cli.harness-fixtures, cli.package, cli.shared, cli.verb-data, cli.verbs, contexts.harness-shape, contexts.knowledge, contexts.load-order, github.actions, github.ci, github.meta, github.scripts, github.workflows, images.dockerfile, images.readme, images.sources, misc.know-how, never.build-output, never.cli-js and 46 more
 - [hfs/rules.yaml](../hfs/rules.yaml) · 195 KB — The HFS rule catalog: one entry per rule, its finding code, its law in one sentence, the failure codes it reports and the enforcers that judge it.
   - ids: PROJECT-LINT-7, R01, R02, R03, R04, R05, R06, R07, R09, R10, R100, R101, R102, R103, R104, R106, R107, R108, R109, R11, R110, R113, R12, R13 and 303 more
 - [hfs/slots.yaml](../hfs/slots.yaml) · 109 KB — The HFS slot manifest: what may exist in an app repository and where.
@@ -229,7 +229,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [project/work.md](../project/work.md) · 9 KB — `.starciwork/` at the app root holds the product's Work: the concepts the owner ruled, the brand, and what a run of the product resolves.
   - sections: The tree · PROJECT-WORK-4 An integration is designed from the provider's current documentation · PROJECT-WORK-5 Each writer writes only its part · PROJECT-WORK-7 A product's concepts hold its persistent shared context and are read before its code · Lanes · Read with
 - [stack/README.md](../stack/README.md) · 1 KB — The libraries and versions every app uses.
-- [stack/fe.yaml](../stack/fe.yaml) · 13 KB — The front-end stack of every app, both editions: for each concern the ONE library, its home (slot ids of hfs/slots.yaml), the pattern rule that teaches its use when there is a ...
+- [stack/fe.yaml](../stack/fe.yaml) · 13 KB — The front-end stack of every app: for each concern the ONE library, its home (slot ids of hfs/slots.yaml), the pattern rule that teaches its use when there is a decision beyond ...
   - ids: R244, R288, ai-chat, auth, avatar-illustration, charts, code, codegen, data, dates, device-id, diagrams, event-stream, fe-stack-import, flow, forms, framework, framework-support, front-end, grammar-lint, graphql, graphql-subscriptions, i18n, icons and 18 more
 - [stack/pins.yaml](../stack/pins.yaml) · 46 KB — The exact version of every shared dependency: one version per dependency for every app and package, except the command line itself, whose version in an app is the starci-harness ...
   - ids: CONTRIB-20, R190, install-local, same-minor, starci-harness

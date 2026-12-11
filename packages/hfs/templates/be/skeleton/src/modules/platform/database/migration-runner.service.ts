@@ -25,7 +25,7 @@ const failed = (status: number | null): DatabaseError =>
     new DatabaseError({ code: DatabaseErrorCode.MigrationFailed, params: { status: status ?? "none" } })
 
 @Injectable()
-/** The lite migration runner delegates the db/migrations schema authority to the managed db:push wrapper. */
+/** The migration runner delegates the db/migrations schema authority to the managed db:push wrapper. */
 export class MigrationRunnerService {
     constructor(@InjectMigrationCommand() private readonly migration: MigrationCommand) {}
 

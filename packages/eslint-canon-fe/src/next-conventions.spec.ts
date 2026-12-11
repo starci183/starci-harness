@@ -232,37 +232,35 @@ test("FE-I18N-1: the next-intl stack is built by @starci/next-i18n, never by a p
   }
 })
 
-for (const edition of ['lite'] as const) {
-  test(`R59 ${edition} builds the stack with @starci/next-i18n and keeps the navigation out of the proxy`, () => {
-    const one = fixtureHfs({ ...FE_DECLARATION, apps: [{ name: "web", kind: "next" }] }, { lite: edition === "lite" })
-    const many = fixtureHfs(FE_DECLARATION, { lite: edition === "lite" })
-    const entry = (file: string, code: string, hfs: HfsView = one) => ({ filename: at(file), code, settings: { starci: { hfs } } })
-    const rejected = (file: string, code: string, messageId: string, hfs: HfsView = one) => ({ ...entry(file, code, hfs), errors: [{ messageId }] })
-    const routes = "apps/web/src/modules/routes/index.ts"
-    const i18n = "apps/web/src/modules/i18n/index.ts"
-    const proxy = "apps/web/src/proxy.ts"
-    const navigation = 'import { createNavigation as navigate } from "next-intl/navigation"; export const nav = navigate(routing)'
-    assert.doesNotThrow(() => tester.run("i18n-stack-in-one-module", i18nStackInOneModule, {
-      valid: [
-        entry(routes, 'import { createI18nNavigation } from "@starci/next-i18n/navigation"; export const nav = createI18nNavigation(i18n)'),
-        entry(i18n, 'import { defineI18n } from "@starci/next-i18n"; export const i18n = defineI18n({ locales: ["vi"], defaultLocale: "vi", timeZone: "UTC" })'),
-        entry(proxy, 'import { createProxy } from "@starci/next-i18n/proxy"; import { i18n } from "@/modules/i18n"; export const proxy = createProxy(i18n)'),
-        entry(proxy, 'export { proxy } from "@shop/i18n/proxy"', many),
-        entry(proxy, 'import type { Navigation } from "@/modules/routes"; export type { Navigation }'),
-      ],
-      invalid: [
-        rejected(i18n, navigation, "stack"),
-        rejected(routes, navigation, "stack"),
-        rejected(routes, navigation, "stack", many),
-        rejected(routes, 'import * as intl from "next-intl/navigation"; export const nav = intl.createNavigation(routing)', "stack"),
-        rejected(routes, 'import { defineRouting } from "next-intl/routing"; export const routing = defineRouting(config)', "stack"),
-        rejected(routes, 'import { getRequestConfig } from "next-intl/server"; export default getRequestConfig(load)', "stack"),
-        rejected(proxy, 'import createMiddleware from "next-intl/middleware"; export const proxy = createMiddleware(routing)', "stack"),
-        rejected(proxy, 'import { createNavigation } from "next-intl/navigation"', "proxyNavigation"),
-        rejected(proxy, 'import { routing } from "@/modules/routes"', "proxyNavigation"),
-        rejected(proxy, 'export { useRouter } from "@/modules/routes"', "proxyNavigation"),
-        rejected("apps/web/src/components/blocks/Nav/index.tsx", navigation, "stack"),
-      ],
-    }))
-  })
-}
+test(`R59 builds the stack with @starci/next-i18n and keeps the navigation out of the proxy`, () => {
+  const one = fixtureHfs({ ...FE_DECLARATION, apps: [{ name: "web", kind: "next" }] })
+  const many = fixtureHfs(FE_DECLARATION)
+  const entry = (file: string, code: string, hfs: HfsView = one) => ({ filename: at(file), code, settings: { starci: { hfs } } })
+  const rejected = (file: string, code: string, messageId: string, hfs: HfsView = one) => ({ ...entry(file, code, hfs), errors: [{ messageId }] })
+  const routes = "apps/web/src/modules/routes/index.ts"
+  const i18n = "apps/web/src/modules/i18n/index.ts"
+  const proxy = "apps/web/src/proxy.ts"
+  const navigation = 'import { createNavigation as navigate } from "next-intl/navigation"; export const nav = navigate(routing)'
+  assert.doesNotThrow(() => tester.run("i18n-stack-in-one-module", i18nStackInOneModule, {
+    valid: [
+      entry(routes, 'import { createI18nNavigation } from "@starci/next-i18n/navigation"; export const nav = createI18nNavigation(i18n)'),
+      entry(i18n, 'import { defineI18n } from "@starci/next-i18n"; export const i18n = defineI18n({ locales: ["vi"], defaultLocale: "vi", timeZone: "UTC" })'),
+      entry(proxy, 'import { createProxy } from "@starci/next-i18n/proxy"; import { i18n } from "@/modules/i18n"; export const proxy = createProxy(i18n)'),
+      entry(proxy, 'export { proxy } from "@shop/i18n/proxy"', many),
+      entry(proxy, 'import type { Navigation } from "@/modules/routes"; export type { Navigation }'),
+    ],
+    invalid: [
+      rejected(i18n, navigation, "stack"),
+      rejected(routes, navigation, "stack"),
+      rejected(routes, navigation, "stack", many),
+      rejected(routes, 'import * as intl from "next-intl/navigation"; export const nav = intl.createNavigation(routing)', "stack"),
+      rejected(routes, 'import { defineRouting } from "next-intl/routing"; export const routing = defineRouting(config)', "stack"),
+      rejected(routes, 'import { getRequestConfig } from "next-intl/server"; export default getRequestConfig(load)', "stack"),
+      rejected(proxy, 'import createMiddleware from "next-intl/middleware"; export const proxy = createMiddleware(routing)', "stack"),
+      rejected(proxy, 'import { createNavigation } from "next-intl/navigation"', "proxyNavigation"),
+      rejected(proxy, 'import { routing } from "@/modules/routes"', "proxyNavigation"),
+      rejected(proxy, 'export { useRouter } from "@/modules/routes"', "proxyNavigation"),
+      rejected("apps/web/src/components/blocks/Nav/index.tsx", navigation, "stack"),
+    ],
+  }))
+})

@@ -21,7 +21,7 @@ const lockedOk = (root: string): LockResult => {
   return { ok: true };
 };
 
-/** A fresh lite app, with one root workspace package (packages/ui-kit) when `packages` is true. */
+/** A fresh app, with one root workspace package (packages/ui-kit) when `packages` is true. */
 function app(t: TestContext, packages: boolean): string {
   const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-ci-commands-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init });
   if (!packages) return root;

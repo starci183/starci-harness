@@ -65,81 +65,79 @@ const ERROR = [
 ].join("\n")
 const error = (body: string) => ERROR + body
 
-for (const edition of ['lite'] as const) {
-    const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
+const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
 
-    test(`R68 valid and invalid SQL substitutions in ${edition}`, () => {
-        ruleTester({ root: TYPED_ROOT, hfs }).run("no-interpolated-sql", noInterpolatedSql, {
-            valid: [
-                { filename: SQL, code: query("export const FIND = sql`SELECT id FROM orders WHERE owner = $1`") },
-                { filename: SQL, code: query("export const FIND = sql`SELECT ${ident('id', ['id'])} FROM orders`") },
-                { filename: HANDLER, code: query("await manager.query(FIND_ORDERS, [owner])") },
-            ],
-            invalid: [
-                { filename: SQL, code: query("export const FIND = sql`SELECT id FROM orders WHERE owner = '${owner}'`"), errors: [{ messageId: "substitution" }] },
-                { filename: HANDLER, code: query("await manager.query(`SELECT id FROM orders WHERE owner = '${owner}'`)"), errors: [{ messageId: "built" }] },
-                { filename: HANDLER, code: query("await manager.query('SELECT id FROM orders WHERE owner = ' + owner)"), errors: [{ messageId: "built" }] },
-            ],
-        })
-    })
+  test(`R68 valid and invalid SQL substitutions`, () => {
+      ruleTester({ root: TYPED_ROOT, hfs }).run("no-interpolated-sql", noInterpolatedSql, {
+          valid: [
+              { filename: SQL, code: query("export const FIND = sql`SELECT id FROM orders WHERE owner = $1`") },
+              { filename: SQL, code: query("export const FIND = sql`SELECT ${ident('id', ['id'])} FROM orders`") },
+              { filename: HANDLER, code: query("await manager.query(FIND_ORDERS, [owner])") },
+          ],
+          invalid: [
+              { filename: SQL, code: query("export const FIND = sql`SELECT id FROM orders WHERE owner = '${owner}'`"), errors: [{ messageId: "substitution" }] },
+              { filename: HANDLER, code: query("await manager.query(`SELECT id FROM orders WHERE owner = '${owner}'`)"), errors: [{ messageId: "built" }] },
+              { filename: HANDLER, code: query("await manager.query('SELECT id FROM orders WHERE owner = ' + owner)"), errors: [{ messageId: "built" }] },
+          ],
+      })
+  })
 
-    test(`R69 valid and invalid bounded EntityManager reads in ${edition}`, () => {
-        ruleTester({ root: TYPED_ROOT, hfs }).run("query-needs-limit", queryNeedsLimit, {
-            valid: [
-                { filename: HANDLER, code: query("await manager.find(OrderEntity, { where: { owner }, take: LIST_ROWS_MAX })") },
-                { filename: HANDLER, code: query("await manager.findAndCount(OrderEntity, { take: LIST_ROWS_MAX, skip: 0 })") },
-            ],
-            invalid: [
-                { filename: HANDLER, code: query("await manager.find(OrderEntity, { where: { owner } })"), errors: [{ messageId: "find" }] },
-                { filename: HANDLER, code: query("await manager.findBy(OrderEntity, { owner })"), errors: [{ messageId: "findBy" }] },
-                { filename: HANDLER, code: query("await manager.findAndCountBy(OrderEntity, { owner })"), errors: [{ messageId: "findBy" }] },
-            ],
-        })
-    })
+  test(`R69 valid and invalid bounded EntityManager reads`, () => {
+      ruleTester({ root: TYPED_ROOT, hfs }).run("query-needs-limit", queryNeedsLimit, {
+          valid: [
+              { filename: HANDLER, code: query("await manager.find(OrderEntity, { where: { owner }, take: LIST_ROWS_MAX })") },
+              { filename: HANDLER, code: query("await manager.findAndCount(OrderEntity, { take: LIST_ROWS_MAX, skip: 0 })") },
+          ],
+          invalid: [
+              { filename: HANDLER, code: query("await manager.find(OrderEntity, { where: { owner } })"), errors: [{ messageId: "find" }] },
+              { filename: HANDLER, code: query("await manager.findBy(OrderEntity, { owner })"), errors: [{ messageId: "findBy" }] },
+              { filename: HANDLER, code: query("await manager.findAndCountBy(OrderEntity, { owner })"), errors: [{ messageId: "findBy" }] },
+          ],
+      })
+  })
 
-    test(`R70 valid and invalid outbound HTTP deadlines in ${edition}`, () => {
-        ruleTester({ root: TYPED_ROOT, hfs }).run("http-needs-timeout", httpNeedsTimeout, {
-            valid: [
-                { filename: CLIENT, code: http("await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) })") },
-                { filename: CLIENT, code: http("await axios.get(url, { timeout: TIMEOUT_MS })") },
-                { filename: CLIENT, code: http("class MailClient { constructor(private readonly client: HttpService) {} send() { return this.client.post(url, body, { timeout: TIMEOUT_MS }) } }") },
-                { filename: CLIENT, code: http("export const client = axios.create({ timeout: TIMEOUT_MS })") },
-            ],
-            invalid: [
-                { filename: CLIENT, code: http("await fetch(url)"), errors: [{ messageId: "fetchNoSignal" }] },
-                { filename: CLIENT, code: http("await fetch(url, { signal: undefined })"), errors: [{ messageId: "fetchNoSignal" }] },
-                { filename: CLIENT, code: http("await axios.post(url, body)"), errors: [{ messageId: "clientNoTimeout" }] },
-                { filename: CLIENT, code: http("class MailClient { constructor(private readonly client: HttpService) {} send() { return this.client.get(url) } }"), errors: [{ messageId: "clientNoTimeout" }] },
-                { filename: CLIENT, code: http("export const client = axios.create({ baseURL: url })"), errors: [{ messageId: "createNoTimeout" }] },
-            ],
-        })
-    })
+  test(`R70 valid and invalid outbound HTTP deadlines`, () => {
+      ruleTester({ root: TYPED_ROOT, hfs }).run("http-needs-timeout", httpNeedsTimeout, {
+          valid: [
+              { filename: CLIENT, code: http("await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) })") },
+              { filename: CLIENT, code: http("await axios.get(url, { timeout: TIMEOUT_MS })") },
+              { filename: CLIENT, code: http("class MailClient { constructor(private readonly client: HttpService) {} send() { return this.client.post(url, body, { timeout: TIMEOUT_MS }) } }") },
+              { filename: CLIENT, code: http("export const client = axios.create({ timeout: TIMEOUT_MS })") },
+          ],
+          invalid: [
+              { filename: CLIENT, code: http("await fetch(url)"), errors: [{ messageId: "fetchNoSignal" }] },
+              { filename: CLIENT, code: http("await fetch(url, { signal: undefined })"), errors: [{ messageId: "fetchNoSignal" }] },
+              { filename: CLIENT, code: http("await axios.post(url, body)"), errors: [{ messageId: "clientNoTimeout" }] },
+              { filename: CLIENT, code: http("class MailClient { constructor(private readonly client: HttpService) {} send() { return this.client.get(url) } }"), errors: [{ messageId: "clientNoTimeout" }] },
+              { filename: CLIENT, code: http("export const client = axios.create({ baseURL: url })"), errors: [{ messageId: "createNoTimeout" }] },
+          ],
+      })
+  })
 
-    test(`R71 valid and invalid Logger fields in ${edition}`, () => {
-        ruleTester({ root: TYPED_ROOT, hfs }).run("no-secret-in-log", noSecretInLog, {
-            valid: [
-                { filename: SERVICE, code: log("logger.info(OrderLogEvent.CheckoutRetried, { tokenCount: 3, secretName: 'mailer' })") },
-                { filename: SERVICE, code: log("logger.info(OrderLogEvent.CheckoutRetried, { password: mask(password) })") },
-            ],
-            invalid: [
-                { filename: SERVICE, code: log("logger.info(OrderLogEvent.CheckoutRetried, { k: vault })"), errors: [{ messageId: "secretType" }] },
-                { filename: SERVICE, code: log("logger.info(OrderLogEvent.CheckoutRetried, { k: holder })"), errors: [{ messageId: "piiType" }] },
-                { filename: SERVICE, code: log("logger.info(OrderLogEvent.CheckoutRetried, { password })"), errors: [{ messageId: "secret" }] },
-                { filename: SERVICE, code: log("logger.info(OrderLogEvent.CheckoutRetried, { to: email })"), errors: [{ messageId: "pii" }] },
-            ],
-        })
-    })
+  test(`R71 valid and invalid Logger fields`, () => {
+      ruleTester({ root: TYPED_ROOT, hfs }).run("no-secret-in-log", noSecretInLog, {
+          valid: [
+              { filename: SERVICE, code: log("logger.info(OrderLogEvent.CheckoutRetried, { tokenCount: 3, secretName: 'mailer' })") },
+              { filename: SERVICE, code: log("logger.info(OrderLogEvent.CheckoutRetried, { password: mask(password) })") },
+          ],
+          invalid: [
+              { filename: SERVICE, code: log("logger.info(OrderLogEvent.CheckoutRetried, { k: vault })"), errors: [{ messageId: "secretType" }] },
+              { filename: SERVICE, code: log("logger.info(OrderLogEvent.CheckoutRetried, { k: holder })"), errors: [{ messageId: "piiType" }] },
+              { filename: SERVICE, code: log("logger.info(OrderLogEvent.CheckoutRetried, { password })"), errors: [{ messageId: "secret" }] },
+              { filename: SERVICE, code: log("logger.info(OrderLogEvent.CheckoutRetried, { to: email })"), errors: [{ messageId: "pii" }] },
+          ],
+      })
+  })
 
-    test(`R71 valid and invalid constructed error arguments in ${edition}`, () => {
-        ruleTester({ root: TYPED_ROOT, hfs }).run("no-secret-in-error", noSecretInError, {
-            valid: [
-                { filename: SERVICE, code: error("throw new Error('checkout failed')") },
-                { filename: SERVICE, code: error("throw new Error(mask(accessToken))") },
-            ],
-            invalid: [
-                { filename: SERVICE, code: error("throw new Error(`refused ${vault.reveal()}`)"), errors: [{ messageId: "secretType" }] },
-                { filename: SERVICE, code: error("throw new Error(accessToken)"), errors: [{ messageId: "secret" }] },
-            ],
-        })
-    })
-}
+  test(`R71 valid and invalid constructed error arguments`, () => {
+      ruleTester({ root: TYPED_ROOT, hfs }).run("no-secret-in-error", noSecretInError, {
+          valid: [
+              { filename: SERVICE, code: error("throw new Error('checkout failed')") },
+              { filename: SERVICE, code: error("throw new Error(mask(accessToken))") },
+          ],
+          invalid: [
+              { filename: SERVICE, code: error("throw new Error(`refused ${vault.reveal()}`)"), errors: [{ messageId: "secretType" }] },
+              { filename: SERVICE, code: error("throw new Error(accessToken)"), errors: [{ messageId: "secret" }] },
+          ],
+      })
+  })

@@ -37,7 +37,7 @@ const FILES = {
 }
 
 test("R86 lets only the declared engine capability touch engine-owned tables, partitions and views", (t: TestContext) => {
-    const fixture = projectFixture({ edition: "lite", files: FILES, rootFiles: { "db/migrations/core/20261105000000_engine.sql": MIGRATION }, declaration: { engineOwned } })
+    const fixture = projectFixture({ files: FILES, rootFiles: { "db/migrations/core/20261105000000_engine.sql": MIGRATION }, declaration: { engineOwned } })
     t.after(fixture.cleanup)
     fixture.tester.run("sql-owner", ruleNamed(rules, "sql-owner"), {
         valid: [source(fixture, ENGINE_SQL), source(fixture, SALES_SQL)],
@@ -50,7 +50,7 @@ test("R86 lets only the declared engine capability touch engine-owned tables, pa
 })
 
 test("R86 without the declaration refuses the engine capability's own writes to records, partitions and views", (t: TestContext) => {
-    const fixture = projectFixture({ edition: "lite", files: FILES, rootFiles: { "db/migrations/core/20261105000000_engine.sql": MIGRATION } })
+    const fixture = projectFixture({ files: FILES, rootFiles: { "db/migrations/core/20261105000000_engine.sql": MIGRATION } })
     t.after(fixture.cleanup)
     fixture.tester.run("sql-owner", ruleNamed(rules, "sql-owner"), {
         valid: [source(fixture, SALES_SQL)],
@@ -58,7 +58,7 @@ test("R86 without the declaration refuses the engine capability's own writes to 
     })
 })
 
-const liteFiles = (entityTable: string, owner: string) => ({
+const entityFiles = (entityTable: string, owner: string) => ({
     "src/modules/platform/database/index.ts": "export { DatabaseModule } from './database.module';\n",
     "src/modules/platform/database/database.module.ts": "import { Module } from '@nestjs/common';\n@Module({})\nexport class DatabaseModule { static register(options: { entities: readonly unknown[] }) { return { module: DatabaseModule, ...options } } }\n",
     [`src/modules/domain/${owner}/index.ts`]: `export { ${owner}Entities } from './persistence/entities/index';\n`,
@@ -69,12 +69,11 @@ const liteFiles = (entityTable: string, owner: string) => ({
     "apps/core/src/main.ts": "void 0;\n",
     "apps/cli/src/main.ts": "void 0;\n",
 })
-const liteRepo = (t: TestContext, entityTable: string, owner: string) => {
+const entityRepo = (t: TestContext, entityTable: string, owner: string) => {
     const fixture = projectFixture({
-        edition: "lite",
         apps: [{ name: "core", kind: "api" }, { name: "cli", kind: "cli" }],
         declaration: { connections: [{ name: "core", envPrefix: "CORE", owner: "core", isolation: "database" }], engineOwned },
-        files: liteFiles(entityTable, owner),
+        files: entityFiles(entityTable, owner),
     })
     t.after(fixture.cleanup)
     return fixture
@@ -83,7 +82,7 @@ const THING = "src/modules/domain/billing/persistence/entities/thing.entity.ts"
 
 test("R35 refuses another capability's entity over an engine-owned table, partition or view", (t: TestContext) => {
     for (const table of ["records", "records_order", "v_order"]) {
-        const fixture = liteRepo(t, table, "billing")
+        const fixture = entityRepo(t, table, "billing")
         fixture.tester.run("schema-owner", ruleNamed(rules, "schema-owner"), {
             valid: [],
             invalid: [invalid(fixture, THING, /BE_SCHEMA_OWNER.*entity-engine/)],
@@ -92,6 +91,6 @@ test("R35 refuses another capability's entity over an engine-owned table, partit
 })
 
 test("R35 accepts an ordinary entity beside the engine-owned declaration", (t: TestContext) => {
-    const fixture = liteRepo(t, "entries", "billing")
+    const fixture = entityRepo(t, "entries", "billing")
     fixture.tester.run("schema-owner", ruleNamed(rules, "schema-owner"), { valid: [source(fixture, THING)], invalid: [] })
 })

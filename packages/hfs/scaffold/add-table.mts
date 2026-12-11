@@ -548,7 +548,7 @@ function tableRegistrations({ root, fe, edit }: { root: string, repo: TableRepo,
   if (fs.existsSync(at(root, errorFile))) edit(errorFile, withSqlIdentifierError);
   // requireOwnedEntity lives in the sql helpers the starter leaves out; the first table writes them.
   edit(DATABASE_SQL_FILE, (text) => deferredDatabaseFile("skeleton", "src/modules/platform/database/database.sql.ts")(ownerByProperty(text)));
-  // The table's entity extends UuidAbstractEntity, which no starter carries in either edition; the first table writes it.
+  // The table's entity extends UuidAbstractEntity, which no starter carries; the first table writes it.
   edit(`be/${ENTITY_BASE_FILE}`, deferredDatabaseFile("skeleton", ENTITY_BASE_FILE));
     const registrations = [
       "entity-base",

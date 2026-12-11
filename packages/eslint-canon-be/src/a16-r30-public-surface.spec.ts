@@ -60,143 +60,141 @@ const packageFiles = (profile: "be" | "fe") => ({
     "packages/ui/src/private/index.ts": "export const Private = 1\n",
 })
 
-for (const edition of ['lite'] as const) {
-    test(`R30 ${edition} accepts valid owner entries and rejects invalid public-surface syntax`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        const tester = ruleTester({ root: TYPED_ROOT, hfs })
-        tester.run("import-owner-entry", importOwnerEntry, {
-            valid: [
-                { filename: feature, code: "import { Plan } from '@modules/domain/plan'" },
-                { filename: plan, code: "import { Plan } from './plan.contracts'" },
-            ],
-            invalid: [
-                { filename: feature, code: "import { Plan } from '@modules/domain/plan/plan.service'", errors: [{ messageId: "deep" }] },
-                { filename: feature, code: "import { Plan } from '@modules/domain'", errors: [{ messageId: "barrel" }] },
-                { filename: plan, code: "import { Plan } from './index'", errors: [{ messageId: "ownIndex" }] },
-            ],
-        })
-        tester.run("no-self-module-alias", noSelfModuleAlias, {
-            valid: [{ filename: plan, code: "import { Plan } from './plan.contracts'" }],
-            invalid: [{ filename: plan, code: "import { Plan } from '@modules/domain/plan'", errors: [{ messageId: "self" }] }],
-        })
-        tester.run("no-relative-capability-escape", noRelativeCapabilityEscape, {
-            valid: [{ filename: plan, code: "import { Plan } from './plan.contracts'" }],
-            invalid: [{ filename: plan, code: "import { Task } from '../task/task.service'", errors: [{ messageId: "escape" }] }],
-        })
-        tester.run("no-folder-reexport", noFolderReexport, {
-            valid: [
-                { filename: planIndex, code: "export { Plan } from './plan.service'\nexport type { PlanSummary } from './plan.contracts'" },
-                { filename: planIndex, code: namedExports(60) },
-                { filename: integrationIndex, code: namedExports(80) },
-            ],
-            invalid: [
-                { filename: plan, code: "export * from './'", errors: [{ messageId: "bareSpecifier" }] },
-                { filename: planIndex, code: "export * from './plan.service'", errors: [{ messageId: "indexBarrel" }] },
-                { filename: planIndex, code: "export const Plan = 1", errors: [{ messageId: "onlyNamedExports" }] },
-                { filename: at("src/modules/domain/plan/persistence/index.ts"), code: "export { Plan } from './plan.entity'", errors: [{ messageId: "nestedIndex" }] },
-                { filename: planIndex, code: namedExports(61), errors: [{ messageId: "tooWide", data: { count: 61, max: 60 } }] },
-                { filename: integrationIndex, code: namedExports(81), errors: [{ messageId: "tooWide", data: { count: 81, max: 80 } }] },
-            ],
-        })
-    })
+test(`R30 accepts valid owner entries and rejects invalid public-surface syntax`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      const tester = ruleTester({ root: TYPED_ROOT, hfs })
+      tester.run("import-owner-entry", importOwnerEntry, {
+          valid: [
+              { filename: feature, code: "import { Plan } from '@modules/domain/plan'" },
+              { filename: plan, code: "import { Plan } from './plan.contracts'" },
+          ],
+          invalid: [
+              { filename: feature, code: "import { Plan } from '@modules/domain/plan/plan.service'", errors: [{ messageId: "deep" }] },
+              { filename: feature, code: "import { Plan } from '@modules/domain'", errors: [{ messageId: "barrel" }] },
+              { filename: plan, code: "import { Plan } from './index'", errors: [{ messageId: "ownIndex" }] },
+          ],
+      })
+      tester.run("no-self-module-alias", noSelfModuleAlias, {
+          valid: [{ filename: plan, code: "import { Plan } from './plan.contracts'" }],
+          invalid: [{ filename: plan, code: "import { Plan } from '@modules/domain/plan'", errors: [{ messageId: "self" }] }],
+      })
+      tester.run("no-relative-capability-escape", noRelativeCapabilityEscape, {
+          valid: [{ filename: plan, code: "import { Plan } from './plan.contracts'" }],
+          invalid: [{ filename: plan, code: "import { Task } from '../task/task.service'", errors: [{ messageId: "escape" }] }],
+      })
+      tester.run("no-folder-reexport", noFolderReexport, {
+          valid: [
+              { filename: planIndex, code: "export { Plan } from './plan.service'\nexport type { PlanSummary } from './plan.contracts'" },
+              { filename: planIndex, code: namedExports(60) },
+              { filename: integrationIndex, code: namedExports(80) },
+          ],
+          invalid: [
+              { filename: plan, code: "export * from './'", errors: [{ messageId: "bareSpecifier" }] },
+              { filename: planIndex, code: "export * from './plan.service'", errors: [{ messageId: "indexBarrel" }] },
+              { filename: planIndex, code: "export const Plan = 1", errors: [{ messageId: "onlyNamedExports" }] },
+              { filename: at("src/modules/domain/plan/persistence/index.ts"), code: "export { Plan } from './plan.entity'", errors: [{ messageId: "nestedIndex" }] },
+              { filename: planIndex, code: namedExports(61), errors: [{ messageId: "tooWide", data: { count: 61, max: 60 } }] },
+              { filename: integrationIndex, code: namedExports(81), errors: [{ messageId: "tooWide", data: { count: 81, max: 80 } }] },
+          ],
+      })
+  })
 
-    test(`R30 ${edition} BE accepts valid public imports and rejects invalid owner bypass and export star`, t => {
-        const files = {
-            "src/modules/domain/plan/index.ts": "export { Plan } from './plan.service'\n",
-            "src/modules/domain/plan/plan.service.ts": "export class Plan {}\n",
-            "src/modules/domain/task/task.service.ts": "import { Plan } from '../plan'\nexport const read = () => Plan\n",
-            "src/modules/domain/deep/deep.service.ts": "import { Plan } from '../plan/plan.service'\nexport const read = () => Plan\n",
-            "src/modules/domain/star/index.ts": "export * from './star.service'\n",
-            "src/modules/domain/star/star.service.ts": "export const Star = 1\n",
-        }
-        const f = projectFixture({ edition, files })
-        t.after(f.cleanup)
-        f.tester.run("owner-export-bypass", ruleNamed(beGraphRules, "owner-export-bypass"), {
-            valid: [{ filename: f.at("src/modules/domain/task/task.service.ts"), code: files["src/modules/domain/task/task.service.ts"] }],
-            invalid: [
-                { filename: f.at("src/modules/domain/deep/deep.service.ts"), code: files["src/modules/domain/deep/deep.service.ts"], errors: [{ message: /\[ARCH_OWNER_EXPORT_BYPASS\]/, line: 1 }] },
-                { filename: f.at("src/modules/domain/star/index.ts"), code: files["src/modules/domain/star/index.ts"], errors: [{ message: /\[ARCH_OWNER_EXPORT_STAR\]/, line: 1 }] },
-            ],
-        })
-    })
+  test(`R30 BE accepts valid public imports and rejects invalid owner bypass and export star`, t => {
+      const files = {
+          "src/modules/domain/plan/index.ts": "export { Plan } from './plan.service'\n",
+          "src/modules/domain/plan/plan.service.ts": "export class Plan {}\n",
+          "src/modules/domain/task/task.service.ts": "import { Plan } from '../plan'\nexport const read = () => Plan\n",
+          "src/modules/domain/deep/deep.service.ts": "import { Plan } from '../plan/plan.service'\nexport const read = () => Plan\n",
+          "src/modules/domain/star/index.ts": "export * from './star.service'\n",
+          "src/modules/domain/star/star.service.ts": "export const Star = 1\n",
+      }
+      const f = projectFixture({ files })
+      t.after(f.cleanup)
+      f.tester.run("owner-export-bypass", ruleNamed(beGraphRules, "owner-export-bypass"), {
+          valid: [{ filename: f.at("src/modules/domain/task/task.service.ts"), code: files["src/modules/domain/task/task.service.ts"] }],
+          invalid: [
+              { filename: f.at("src/modules/domain/deep/deep.service.ts"), code: files["src/modules/domain/deep/deep.service.ts"], errors: [{ message: /\[ARCH_OWNER_EXPORT_BYPASS\]/, line: 1 }] },
+              { filename: f.at("src/modules/domain/star/index.ts"), code: files["src/modules/domain/star/index.ts"], errors: [{ message: /\[ARCH_OWNER_EXPORT_STAR\]/, line: 1 }] },
+          ],
+      })
+  })
 
-    test(`R30 ${edition} FE accepts valid public imports and rejects invalid owner bypass and export star`, t => {
-        const files = {
-            "apps/web/src/hooks/cart/index.ts": "export { useCart } from './useCart'\n",
-            "apps/web/src/hooks/cart/useCart.ts": "export const useCart = () => 1\n",
-            "apps/web/src/hooks/shop/index.ts": "import { useCart } from '../cart'\nexport const useShop = () => useCart()\n",
-            "apps/web/src/hooks/orders/index.ts": "import { useCart } from '../cart/useCart'\nexport const useOrders = () => useCart()\n",
-            "apps/web/src/hooks/dom/index.ts": "export * from './useDom'\n",
-            "apps/web/src/hooks/dom/useDom.ts": "export const useDom = () => 1\n",
-        }
-        const f = projectFixture({ profile: "fe", edition, files })
-        t.after(f.cleanup)
-        f.tester.run("owner-export-bypass", ruleNamed(fePlugin.rules, "owner-export-bypass"), {
-            valid: [{ filename: f.at("apps/web/src/hooks/shop/index.ts"), code: files["apps/web/src/hooks/shop/index.ts"] }],
-            invalid: [
-                { filename: f.at("apps/web/src/hooks/orders/index.ts"), code: files["apps/web/src/hooks/orders/index.ts"], errors: [{ message: /\[ARCH_OWNER_EXPORT_BYPASS\]/, line: 1 }] },
-                { filename: f.at("apps/web/src/hooks/dom/index.ts"), code: files["apps/web/src/hooks/dom/index.ts"], errors: [{ message: /\[ARCH_OWNER_EXPORT_STAR\]/, line: 1 }] },
-            ],
-        })
-    })
+  test(`R30 FE accepts valid public imports and rejects invalid owner bypass and export star`, t => {
+      const files = {
+          "apps/web/src/hooks/cart/index.ts": "export { useCart } from './useCart'\n",
+          "apps/web/src/hooks/cart/useCart.ts": "export const useCart = () => 1\n",
+          "apps/web/src/hooks/shop/index.ts": "import { useCart } from '../cart'\nexport const useShop = () => useCart()\n",
+          "apps/web/src/hooks/orders/index.ts": "import { useCart } from '../cart/useCart'\nexport const useOrders = () => useCart()\n",
+          "apps/web/src/hooks/dom/index.ts": "export * from './useDom'\n",
+          "apps/web/src/hooks/dom/useDom.ts": "export const useDom = () => 1\n",
+      }
+      const f = projectFixture({ profile: "fe", files })
+      t.after(f.cleanup)
+      f.tester.run("owner-export-bypass", ruleNamed(fePlugin.rules, "owner-export-bypass"), {
+          valid: [{ filename: f.at("apps/web/src/hooks/shop/index.ts"), code: files["apps/web/src/hooks/shop/index.ts"] }],
+          invalid: [
+              { filename: f.at("apps/web/src/hooks/orders/index.ts"), code: files["apps/web/src/hooks/orders/index.ts"], errors: [{ message: /\[ARCH_OWNER_EXPORT_BYPASS\]/, line: 1 }] },
+              { filename: f.at("apps/web/src/hooks/dom/index.ts"), code: files["apps/web/src/hooks/dom/index.ts"], errors: [{ message: /\[ARCH_OWNER_EXPORT_STAR\]/, line: 1 }] },
+          ],
+      })
+  })
 
-    test(`R30 ${edition} BE accepts valid declarations and rejects invalid alias reexports`, t => {
-        const base = "src/modules/domain/named"
-        const files = aliasFiles(base)
-        const f = projectFixture({ edition, files })
-        t.after(f.cleanup)
-        f.tester.run("alias-reexport", ruleNamed(beGraphRules, "alias-reexport"), {
-            valid: [{ filename: f.at(base + "/index.ts"), code: fileCode(files, base + "/index.ts") }],
-            invalid: [{ filename: f.at(base + "/aliases.ts"), code: fileCode(files, base + "/aliases.ts"), errors: [
-                { message: /\[HFS_ALIAS_REEXPORT\]/, line: 2 },
-                { message: /\[HFS_ALIAS_REEXPORT\]/, line: 3 },
-                { message: /\[HFS_ALIAS_REEXPORT\]/, line: 4 },
-                { message: /\[HFS_ALIAS_REEXPORT\]/, line: 5 },
-            ] }],
-        })
-    })
+  test(`R30 BE accepts valid declarations and rejects invalid alias reexports`, t => {
+      const base = "src/modules/domain/named"
+      const files = aliasFiles(base)
+      const f = projectFixture({ files })
+      t.after(f.cleanup)
+      f.tester.run("alias-reexport", ruleNamed(beGraphRules, "alias-reexport"), {
+          valid: [{ filename: f.at(base + "/index.ts"), code: fileCode(files, base + "/index.ts") }],
+          invalid: [{ filename: f.at(base + "/aliases.ts"), code: fileCode(files, base + "/aliases.ts"), errors: [
+              { message: /\[HFS_ALIAS_REEXPORT\]/, line: 2 },
+              { message: /\[HFS_ALIAS_REEXPORT\]/, line: 3 },
+              { message: /\[HFS_ALIAS_REEXPORT\]/, line: 4 },
+              { message: /\[HFS_ALIAS_REEXPORT\]/, line: 5 },
+          ] }],
+      })
+  })
 
-    test(`R30 ${edition} FE accepts valid declarations and rejects invalid alias reexports`, t => {
-        const base = "apps/web/src/modules/named"
-        const files = aliasFiles(base)
-        const f = projectFixture({ profile: "fe", edition, files })
-        t.after(f.cleanup)
-        f.tester.run("alias-reexport", ruleNamed(fePlugin.rules, "alias-reexport"), {
-            valid: [{ filename: f.at(base + "/index.ts"), code: fileCode(files, base + "/index.ts") }],
-            invalid: [{ filename: f.at(base + "/aliases.ts"), code: fileCode(files, base + "/aliases.ts"), errors: [
-                { message: /\[HFS_ALIAS_REEXPORT\]/, line: 2 },
-                { message: /\[HFS_ALIAS_REEXPORT\]/, line: 3 },
-                { message: /\[HFS_ALIAS_REEXPORT\]/, line: 4 },
-                { message: /\[HFS_ALIAS_REEXPORT\]/, line: 5 },
-            ] }],
-        })
-    })
+  test(`R30 FE accepts valid declarations and rejects invalid alias reexports`, t => {
+      const base = "apps/web/src/modules/named"
+      const files = aliasFiles(base)
+      const f = projectFixture({ profile: "fe", files })
+      t.after(f.cleanup)
+      f.tester.run("alias-reexport", ruleNamed(fePlugin.rules, "alias-reexport"), {
+          valid: [{ filename: f.at(base + "/index.ts"), code: fileCode(files, base + "/index.ts") }],
+          invalid: [{ filename: f.at(base + "/aliases.ts"), code: fileCode(files, base + "/aliases.ts"), errors: [
+              { message: /\[HFS_ALIAS_REEXPORT\]/, line: 2 },
+              { message: /\[HFS_ALIAS_REEXPORT\]/, line: 3 },
+              { message: /\[HFS_ALIAS_REEXPORT\]/, line: 4 },
+              { message: /\[HFS_ALIAS_REEXPORT\]/, line: 5 },
+          ] }],
+      })
+  })
 
-    test(`R30 ${edition} BE accepts valid package exports and rejects invalid private subpaths`, t => {
-        const files = {
-            ...packageFiles("be"),
-            "apps/api/src/app.module.ts": "import { Public } from '@fixture/ui/public'\nexport const AppModule = Public\n",
-            "apps/api/src/main.ts": "import { ui } from '@fixture/ui'\nimport { Private } from '@fixture/ui/private'\nvoid [ui, Private]\n",
-        }
-        const f = projectFixture({ edition, files, apps: [{ name: "api", kind: "api" }] })
-        t.after(f.cleanup)
-        f.tester.run("package-export-bypass", ruleNamed(beGraphRules, "package-export-bypass"), {
-            valid: [{ filename: f.at("apps/api/src/app.module.ts"), code: files["apps/api/src/app.module.ts"] }],
-            invalid: [{ filename: f.at("apps/api/src/main.ts"), code: files["apps/api/src/main.ts"], errors: [{ message: /\[ARCH_PACKAGE_EXPORT_BYPASS\]/, line: 2 }] }],
-        })
-    })
+  test(`R30 BE accepts valid package exports and rejects invalid private subpaths`, t => {
+      const files = {
+          ...packageFiles("be"),
+          "apps/api/src/app.module.ts": "import { Public } from '@fixture/ui/public'\nexport const AppModule = Public\n",
+          "apps/api/src/main.ts": "import { ui } from '@fixture/ui'\nimport { Private } from '@fixture/ui/private'\nvoid [ui, Private]\n",
+      }
+      const f = projectFixture({ files, apps: [{ name: "api", kind: "api" }] })
+      t.after(f.cleanup)
+      f.tester.run("package-export-bypass", ruleNamed(beGraphRules, "package-export-bypass"), {
+          valid: [{ filename: f.at("apps/api/src/app.module.ts"), code: files["apps/api/src/app.module.ts"] }],
+          invalid: [{ filename: f.at("apps/api/src/main.ts"), code: files["apps/api/src/main.ts"], errors: [{ message: /\[ARCH_PACKAGE_EXPORT_BYPASS\]/, line: 2 }] }],
+      })
+  })
 
-    test(`R30 ${edition} FE accepts valid package exports and rejects invalid private subpaths`, t => {
-        const files = {
-            ...packageFiles("fe"),
-            "apps/web/src/app/page.tsx": "import { Public } from '@fixture/ui/public'\nexport default function Page() { return <p>{Public}</p> }\n",
-            "apps/web/src/app/peeking.tsx": "import { ui } from '@fixture/ui'\nimport { Private } from '@fixture/ui/private'\nexport const peeking = [ui, Private]\n",
-        }
-        const f = projectFixture({ profile: "fe", edition, files })
-        t.after(f.cleanup)
-        f.tester.run("package-export-bypass", ruleNamed(fePlugin.rules, "package-export-bypass"), {
-            valid: [{ filename: f.at("apps/web/src/app/page.tsx"), code: files["apps/web/src/app/page.tsx"] }],
-            invalid: [{ filename: f.at("apps/web/src/app/peeking.tsx"), code: files["apps/web/src/app/peeking.tsx"], errors: [{ message: /\[ARCH_PACKAGE_EXPORT_BYPASS\]/, line: 2 }] }],
-        })
-    })
-}
+  test(`R30 FE accepts valid package exports and rejects invalid private subpaths`, t => {
+      const files = {
+          ...packageFiles("fe"),
+          "apps/web/src/app/page.tsx": "import { Public } from '@fixture/ui/public'\nexport default function Page() { return <p>{Public}</p> }\n",
+          "apps/web/src/app/peeking.tsx": "import { ui } from '@fixture/ui'\nimport { Private } from '@fixture/ui/private'\nexport const peeking = [ui, Private]\n",
+      }
+      const f = projectFixture({ profile: "fe", files })
+      t.after(f.cleanup)
+      f.tester.run("package-export-bypass", ruleNamed(fePlugin.rules, "package-export-bypass"), {
+          valid: [{ filename: f.at("apps/web/src/app/page.tsx"), code: files["apps/web/src/app/page.tsx"] }],
+          invalid: [{ filename: f.at("apps/web/src/app/peeking.tsx"), code: files["apps/web/src/app/peeking.tsx"], errors: [{ message: /\[ARCH_PACKAGE_EXPORT_BYPASS\]/, line: 2 }] }],
+      })
+  })

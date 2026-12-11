@@ -6,20 +6,18 @@ import { appDeclaration } from '../fixtures/app.ts';
 import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from '../fixtures/typed/tester.ts';
 import { hfsFromDeclaration } from './lib/hfs.ts';
 
-for (const edition of ['lite'] as const) {
-  test(`Migration reversal valid and invalid cases in ${edition}`, () => {
-    const hfs = hfsFromDeclaration({ ...appDeclaration('be', BE_DECLARATION), edition }, TYPED_ROOT);
-    const filename = at('src/modules/domain/order/persistence/migrations/1730000000000-create-plan.ts');
-    ruleTester({ root: TYPED_ROOT, hfs }).run('migration-down-reversible', migrationDownReversible, {
-      valid: [{
-        filename,
-        code: 'export class CreatePlan1730000000000 { async up(q) { await q.query("CREATE TABLE plan (id int)"); } async down(q) { await q.query("DROP TABLE plan"); } }',
-      }],
-      invalid: [
-        { filename, code: 'export class CreatePlan1730000000000 { async up(q) { await q.query("CREATE TABLE plan (id int)"); } }', errors: [{ messageId: 'missing' }] },
-        { filename, code: 'export class CreatePlan1730000000000 { up() {} down() {} }', errors: [{ messageId: 'empty' }] },
-        { filename, code: 'export class CreatePlan1730000000000 { up() {} down() { throw new Error("irreversible"); } }', errors: [{ messageId: 'throws' }] },
-      ],
-    });
+test(`Migration reversal valid and invalid cases`, () => {
+  const hfs = hfsFromDeclaration({ ...appDeclaration('be', BE_DECLARATION) }, TYPED_ROOT);
+  const filename = at('src/modules/domain/order/persistence/migrations/1730000000000-create-plan.ts');
+  ruleTester({ root: TYPED_ROOT, hfs }).run('migration-down-reversible', migrationDownReversible, {
+    valid: [{
+      filename,
+      code: 'export class CreatePlan1730000000000 { async up(q) { await q.query("CREATE TABLE plan (id int)"); } async down(q) { await q.query("DROP TABLE plan"); } }',
+    }],
+    invalid: [
+      { filename, code: 'export class CreatePlan1730000000000 { async up(q) { await q.query("CREATE TABLE plan (id int)"); } }', errors: [{ messageId: 'missing' }] },
+      { filename, code: 'export class CreatePlan1730000000000 { up() {} down() {} }', errors: [{ messageId: 'empty' }] },
+      { filename, code: 'export class CreatePlan1730000000000 { up() {} down() { throw new Error("irreversible"); } }', errors: [{ messageId: 'throws' }] },
+    ],
   });
-}
+});

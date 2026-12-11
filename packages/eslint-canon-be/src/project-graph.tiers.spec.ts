@@ -635,7 +635,7 @@ test("an exported const, type or interface that only renames another declaration
 })
 
 test("scaffold env templates declare their own fields, while an empty options extension remains an alias", (t) => {
-    // The scaffold env templates of @starci/hfs, rendered for the app "api": fixtures/scaffold-env/<edition>/...
+    // The scaffold env templates of @starci/hfs, rendered for the app "api": fixtures/scaffold-env/...
     const template = (relative: string) => readFileSync(new URL(`../fixtures/scaffold-env/${relative}`, import.meta.url), "utf8")
     const modules = {
         "tsconfig.json": JSON.stringify({
@@ -669,27 +669,20 @@ test("scaffold env templates declare their own fields, while an empty options ex
         ].join("\n"),
     }
     const apps = [{ name: "api", kind: "api" }, { name: "cli", kind: "cli" }]
-    const make = (edition: "full" | "lite", env: Readonly<Record<string, string>>) => projectFixture({ edition, apps, files: { ...modules, ...env } })
-    const lite = {
-        "apps/api/src/api.env.ts": template("lite/apps/api/src/api.env.ts"),
-        "apps/api/src/api.options.ts": template("lite/apps/api/src/api.options.ts"),
-        "apps/cli/src/cli.env.ts": template("lite/apps/cli/src/cli.env.ts"),
+    const make = (env: Readonly<Record<string, string>>) => projectFixture({ apps, files: { ...modules, ...env } })
+    const files = {
+        "apps/api/src/api.env.ts": template("apps/api/src/api.env.ts"),
+        "apps/api/src/api.options.ts": template("apps/api/src/api.options.ts"),
+        "apps/cli/src/cli.env.ts": template("apps/cli/src/cli.env.ts"),
     }
-    const full = {
-        "apps/api/src/api.env.ts": template("full/apps/api/src/api.env.ts"),
-        "apps/api/src/api.options.ts": template("full/apps/api/src/api.options.ts"),
-        "apps/cli/src/cli.env.ts": template("full/apps/cli/src/cli.env.ts"),
-    }
-    for (const [edition, files] of [["lite", lite], ["full", full]] as const) {
-        const f = make(edition, files)
-        t.after(f.cleanup)
-        f.tester.run(`${edition} scaffold alias-reexport`, ruleNamed(rules, "alias-reexport"), {
-            valid: ok(f, files, ["apps/api/src/api.env.ts", "apps/cli/src/cli.env.ts"]),
-            invalid: [],
-        })
-    }
-    const aliasFiles = { ...lite, "apps/api/src/api.env.ts": 'import type { ApiOptions } from "./api.options"\nexport interface ApiEnv extends ApiOptions {}\n' }
-    const alias = make("lite", aliasFiles)
+    const scaffold = make(files)
+    t.after(scaffold.cleanup)
+    scaffold.tester.run(`scaffold alias-reexport`, ruleNamed(rules, "alias-reexport"), {
+        valid: ok(scaffold, files, ["apps/api/src/api.env.ts", "apps/cli/src/cli.env.ts"]),
+        invalid: [],
+    })
+    const aliasFiles = { ...files, "apps/api/src/api.env.ts": 'import type { ApiOptions } from "./api.options"\nexport interface ApiEnv extends ApiOptions {}\n' }
+    const alias = make(aliasFiles)
     t.after(alias.cleanup)
     alias.tester.run("empty env extension alias-reexport", ruleNamed(rules, "alias-reexport"), {
         valid: [],

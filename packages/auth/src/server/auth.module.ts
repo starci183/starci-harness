@@ -128,7 +128,7 @@ const withProviders = (base: DynamicModule, authenticator: InjectionToken | unde
 })
 
 /**
- * The sign-in of a lite app as one Nest capability: the token signer and verifier, the passwords, the sign-in budget, the
+ * The sign-in of an app as one Nest capability: the token signer and verifier, the passwords, the sign-in budget, the
  * rotating sessions, the refresh cookie, the passport flows (local, and each sign-in provider with state and PKCE) and the doors that run them.
  * Registered once at the api root; the app implements the stores (`SessionStore`, `AccountDirectory`, `RateCounter`) and the
  * `AuthAuthenticator` over its own tables.

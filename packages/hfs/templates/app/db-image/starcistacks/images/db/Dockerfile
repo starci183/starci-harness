@@ -1,6 +1,5 @@
 # Managed by starci app sync (slot app.db.image); do not edit: run "npx starci app sync --execute".
-# The image of the db service of a lite app, kept with the stacks (rulings lite-official-postgres-image, lite-pgmq-bus-bullmq-jobs and
-# lite-db-image-in-stacks): the Docker Official postgres image, pinned by digest, plus pgvector from the PGDG repository the image
+# The image of the db service of an app, kept with the stacks: the Docker Official postgres image, pinned by digest, plus pgvector from the PGDG repository the image
 # already configures and pgmq, the event bus, from its pinned release source verified by sha256 (pgmq is SQL objects only, so its
 # control and script files are copied and nothing is compiled; it installs into its own schema pgmq). The contrib extensions
 # (pgcrypto, pg_trgm, unaccent, uuid-ossp, btree_gist) ship in the image. The stack's db service, `npm run db:create`,

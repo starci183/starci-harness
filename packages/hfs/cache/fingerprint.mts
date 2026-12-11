@@ -72,7 +72,7 @@ const STARCI_FAMILIES: Readonly<Record<string, readonly FamilyId[]>> = {
 };
 
 /**
- * The families a configuration file is read by, by base name. `hfs.json` is the declaration every hfs-run family reads (the edition and sides the rules, the
+ * The families a configuration file is read by, by base name. `hfs.json` is the declaration every hfs-run family reads (the sides the rules, the
  * secret custody and the boot proof judge by), and the lint canons read it too.
  */
 function familiesOfConfig(base: string): readonly FamilyId[] {

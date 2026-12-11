@@ -1,6 +1,6 @@
 // proof-lane.mts - R155: declared patterns prove their scenarios in integration specs. One app gets one kind of finding for one missing
 // proof: BE_PATTERN_SPEC_MISSING per unproven scenario, or, when no declared pattern names a scenario and no integration spec exists at all,
-// BE_LITE_PROOF_LANE_MISSING (the code of the former R284, kept for the apps that name it).
+// BE_PROOF_LANE_MISSING (the code of the former R284, kept for the apps that name it).
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSlotManifest, ruleParams } from '../slots.mjs';
@@ -9,7 +9,7 @@ import { literalText } from '../../lib/ts-ast.mjs';
 import { found, readText } from './read.mjs';
 import type { Parsed, Repo, Ts } from './rule-types.mjs';
 
-const LITE_PROOF_LANE_MISSING = 'BE_LITE_PROOF_LANE_MISSING';
+const PROOF_LANE_MISSING = 'BE_PROOF_LANE_MISSING';
 const PATTERN_SPEC_MISSING = 'BE_PATTERN_SPEC_MISSING';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const INTEGRATION_SPEC = /^be\/src\/tests\/integration\/.+\.integration-spec\.ts$/;
@@ -84,7 +84,7 @@ export function proofLaneFindings({ repoRoot, files, all = files, repo, manifest
   }
   if (specs.length === 0 && findings.length === 0) {
     const declared = patterns.map((pattern) => `\`${pattern}\``).join(', ');
-    findings.push(found(LITE_PROOF_LANE_MISSING, 'hfs.json',
+    findings.push(found(PROOF_LANE_MISSING, 'hfs.json',
       `An app declares ${declared} but has no tracked integration spec in be/src/tests/integration; add *.integration-spec.ts with the declared patterns' scenario titles.`, { patterns }));
   }
   return findings;

@@ -1,6 +1,6 @@
 # @starci/object-storage
 
-Object storage of a StarCi back end over S3-compatible storage (MinIO in lite): one package, two entries.
+Object storage of a StarCi back end over S3-compatible storage (MinIO): one package, two entries.
 
 | entry | holds |
 |---|---|

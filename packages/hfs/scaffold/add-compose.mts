@@ -66,7 +66,7 @@ export function readComposeGroup({ repoRoot, app, area, noun }: ComposeGroupInpu
   return { relative, file, exists, text, marker, body };
 }
 
-/** Creates a typed group from the edition's template, or adds members without duplicating inline registrations or semicolon imports. */
+/** Creates a typed group from the template, or adds members without duplicating inline registrations or semicolon imports. */
 export function planComposeGroup(input: ComposeGroupInput & { entries: readonly ModuleImport[] }): { relative: string, file: string, exists: boolean, text: string } {
   const { relative, file, exists, marker, body, text: original } = readComposeGroup(input);
   let text = original;

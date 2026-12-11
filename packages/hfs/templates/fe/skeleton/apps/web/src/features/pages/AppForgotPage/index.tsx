@@ -10,7 +10,7 @@ export const appForgotMetadata = async (): Promise<Metadata> => {
     return { title: t("title") }
 }
 
-/** The forgot door of the lite sign-in, drawn as one Grammar Page (R325). */
+/** The forgot door of the sign-in, drawn as one Grammar Page (R325). */
 export const AppForgotPage = async (_props: Record<string, never>): Promise<ReactElement> => {
     const t = await getTranslations("app.emailAuth.forgot")
     return (

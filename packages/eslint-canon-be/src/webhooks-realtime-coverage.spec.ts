@@ -1,4 +1,4 @@
-/** Edition-aware proofs for the webhook and realtime door laws R182-R186. */
+/** Proofs for the webhook and realtime door laws R182-R186. */
 // proves: BE_WEBHOOK_SHAPE
 // proves: BE_WEBHOOK_SHAPE
 // proves: BE_WEBHOOK_UNVERIFIED
@@ -46,7 +46,7 @@ import { RealtimeHub } from "@modules/platform/realtime"
 `
 const SCOPED_TOPIC = 'return this.hub.subscribe(["orders", principal.id].join(":"))'
 
-/** Both editions use the same socket.io inbound door, authenticated by the identity decorator. */
+/** The socket.io inbound door, authenticated by the identity decorator. */
 const gateway = ({ body = SCOPED_TOPIC, injections = "", imports = "" } = {}) => GATEWAY_HEAD + imports + `
 @WebSocketGateway()
 export class OrderStatusGateway {
@@ -62,7 +62,7 @@ import { CurrentPrincipal } from "@modules/domain/identity"
 import { RealtimeHub } from "@modules/platform/realtime"
 `
 
-/** Both editions serve the same event-stream door: one `@Sse` method, the hub as the only value injected, the topic from the principal. */
+/** The event-stream door: one `@Sse` method, the hub as the only value injected, the topic from the principal. */
 const sseController = ({ body = 'return this.hub.stream(["orders", principal.id].join(":"), { after: lastEventId })', injections = "", imports = "" } = {}) => SSE_HEAD + imports + `
 @Controller("orders")
 export class OrderStatusController {
@@ -73,81 +73,79 @@ export class OrderStatusController {
     }
 }`
 
-for (const edition of ['lite'] as const) {
-    const declaration = { ...appDeclaration("be", { ...BE_DECLARATION, patterns: ["webhooks", "realtime"] }), edition }
-    const hfs = hfsFromDeclaration(declaration, TYPED_ROOT)
+const declaration = { ...appDeclaration("be", { ...BE_DECLARATION, patterns: ["webhooks", "realtime"] }) }
+  const hfs = hfsFromDeclaration(declaration, TYPED_ROOT)
 
-    test(`webhook-shape accepts a signed intake and rejects orchestration in ${edition}`, () => {
-        ruleTester({ root: TYPED_ROOT, hfs }).run("webhook-shape", webhookShape, {
-            valid: [{ filename: WEBHOOK, code: webhook() }],
-            invalid: [
-                { filename: WEBHOOK, code: webhook(PROOF + "\n" + INTAKE + "\n" + INTAKE), errors: [{ messageId: "intakeCalls" }] },
-                { filename: WEBHOOK, code: webhook().replace("PublicReason.SignedWebhook", "PublicReason.Health"), errors: [{ messageId: "notPublic" }] },
-            ],
-        })
-    })
+  test(`webhook-shape accepts a signed intake and rejects orchestration`, () => {
+      ruleTester({ root: TYPED_ROOT, hfs }).run("webhook-shape", webhookShape, {
+          valid: [{ filename: WEBHOOK, code: webhook() }],
+          invalid: [
+              { filename: WEBHOOK, code: webhook(PROOF + "\n" + INTAKE + "\n" + INTAKE), errors: [{ messageId: "intakeCalls" }] },
+              { filename: WEBHOOK, code: webhook().replace("PublicReason.SignedWebhook", "PublicReason.Health"), errors: [{ messageId: "notPublic" }] },
+          ],
+      })
+  })
 
-    test(`webhook-verify-first accepts completed proof and rejects intake before proof in ${edition}`, () => {
-        ruleTester({ root: TYPED_ROOT, hfs }).run("webhook-verify-first", webhookVerifyFirst, {
-            valid: [{ filename: WEBHOOK, code: webhook() }],
-            invalid: [
-                { filename: WEBHOOK, code: webhook(INTAKE + "\n" + PROOF), errors: [{ messageId: "first" }] },
-                { filename: WEBHOOK, code: webhook(INTAKE), errors: [{ messageId: "first" }] },
-            ],
-        })
-    })
+  test(`webhook-verify-first accepts completed proof and rejects intake before proof`, () => {
+      ruleTester({ root: TYPED_ROOT, hfs }).run("webhook-verify-first", webhookVerifyFirst, {
+          valid: [{ filename: WEBHOOK, code: webhook() }],
+          invalid: [
+              { filename: WEBHOOK, code: webhook(INTAKE + "\n" + PROOF), errors: [{ messageId: "first" }] },
+              { filename: WEBHOOK, code: webhook(INTAKE), errors: [{ messageId: "first" }] },
+          ],
+      })
+  })
 
-    test(`realtime-shape accepts one socket gateway and rejects a missing door in ${edition}`, () => {
-        ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-shape", realtimeShape, {
-            valid: [{ filename: GATEWAY, code: gateway() }],
-            invalid: [{ filename: GATEWAY, code: "export class Plain {}", errors: [{ messageId: "door" }] }],
-        })
-    })
+  test(`realtime-shape accepts one socket gateway and rejects a missing door`, () => {
+      ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-shape", realtimeShape, {
+          valid: [{ filename: GATEWAY, code: gateway() }],
+          invalid: [{ filename: GATEWAY, code: "export class Plain {}", errors: [{ messageId: "door" }] }],
+      })
+  })
 
-    test(`realtime-read-only accepts the platform hub and rejects a writing service in ${edition}`, () => {
-        ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-read-only", realtimeReadOnly, {
-            valid: [{ filename: GATEWAY, code: gateway() }],
-            invalid: [{
-                filename: GATEWAY,
-                code: gateway({ imports: 'import { OrderService } from "@modules/domain/order"\n', injections: ", private readonly orders: OrderService" }),
-                errors: [{ messageId: "injects" }],
-            }],
-        })
-    })
+  test(`realtime-read-only accepts the platform hub and rejects a writing service`, () => {
+      ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-read-only", realtimeReadOnly, {
+          valid: [{ filename: GATEWAY, code: gateway() }],
+          invalid: [{
+              filename: GATEWAY,
+              code: gateway({ imports: 'import { OrderService } from "@modules/domain/order"\n', injections: ", private readonly orders: OrderService" }),
+              errors: [{ messageId: "injects" }],
+          }],
+      })
+  })
 
-    test(`realtime-topic-scope accepts a principal topic and rejects a shared topic in ${edition}`, () => {
-        ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-topic-scope", realtimeTopicScope, {
-            valid: [{ filename: GATEWAY, code: gateway() }],
-            invalid: [{ filename: GATEWAY, code: gateway({ body: 'return this.hub.subscribe("orders")' }), errors: [{ messageId: "scope" }] }],
-        })
-    })
+  test(`realtime-topic-scope accepts a principal topic and rejects a shared topic`, () => {
+      ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-topic-scope", realtimeTopicScope, {
+          valid: [{ filename: GATEWAY, code: gateway() }],
+          invalid: [{ filename: GATEWAY, code: gateway({ body: 'return this.hub.subscribe("orders")' }), errors: [{ messageId: "scope" }] }],
+      })
+  })
 
-    test(`realtime-shape accepts one SSE controller and rejects a plain route beside its stream in ${edition}`, () => {
-        ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-shape", realtimeShape, {
-            valid: [{ filename: SSE, code: sseController() }],
-            invalid: [{
-                filename: SSE,
-                code: sseController({ imports: "import { Get } from '@nestjs/common'\n" }).replace('@Sse("stream")', '@Get("read")\n    read(): string { return "x" }\n    @Sse("stream")'),
-                errors: [{ messageId: "foreign" }],
-            }],
-        })
-    })
+  test(`realtime-shape accepts one SSE controller and rejects a plain route beside its stream`, () => {
+      ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-shape", realtimeShape, {
+          valid: [{ filename: SSE, code: sseController() }],
+          invalid: [{
+              filename: SSE,
+              code: sseController({ imports: "import { Get } from '@nestjs/common'\n" }).replace('@Sse("stream")', '@Get("read")\n    read(): string { return "x" }\n    @Sse("stream")'),
+              errors: [{ messageId: "foreign" }],
+          }],
+      })
+  })
 
-    test(`realtime-read-only keeps the SSE controller to the platform hub in ${edition}`, () => {
-        ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-read-only", realtimeReadOnly, {
-            valid: [{ filename: SSE, code: sseController() }],
-            invalid: [{
-                filename: SSE,
-                code: sseController({ imports: "import { OrderService } from '@modules/domain/order'\n", injections: ", private readonly orders: OrderService" }),
-                errors: [{ messageId: "injects" }],
-            }],
-        })
-    })
+  test(`realtime-read-only keeps the SSE controller to the platform hub`, () => {
+      ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-read-only", realtimeReadOnly, {
+          valid: [{ filename: SSE, code: sseController() }],
+          invalid: [{
+              filename: SSE,
+              code: sseController({ imports: "import { OrderService } from '@modules/domain/order'\n", injections: ", private readonly orders: OrderService" }),
+              errors: [{ messageId: "injects" }],
+          }],
+      })
+  })
 
-    test(`realtime-topic-scope scopes the SSE stream to the principal, not to Last-Event-ID, in ${edition}`, () => {
-        ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-topic-scope", realtimeTopicScope, {
-            valid: [{ filename: SSE, code: sseController() }],
-            invalid: [{ filename: SSE, code: sseController({ body: "return this.hub.stream(`orders:${lastEventId}`)" }), errors: [{ messageId: "scope" }] }],
-        })
-    })
-}
+  test(`realtime-topic-scope scopes the SSE stream to the principal, not to Last-Event-ID,`, () => {
+      ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-topic-scope", realtimeTopicScope, {
+          valid: [{ filename: SSE, code: sseController() }],
+          invalid: [{ filename: SSE, code: sseController({ body: "return this.hub.stream(`orders:${lastEventId}`)" }), errors: [{ messageId: "scope" }] }],
+      })
+  })

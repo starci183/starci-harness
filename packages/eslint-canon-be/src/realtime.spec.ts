@@ -89,9 +89,9 @@ export class OrderStatusGateway {
     ${extra}
 }`
 
-/** The same typed rule surface is exercised in each edition. */
-const editionTester = (edition: "full" | "lite") => {
-    const declaration = { ...appDeclaration("be", { ...BE_DECLARATION, patterns: ["realtime"] }), edition }
+/** The typed rule surface. */
+const realtimeTester = () => {
+    const declaration = { ...appDeclaration("be", { ...BE_DECLARATION, patterns: ["realtime"] }) }
     return ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration(declaration, TYPED_ROOT) })
 }
 
@@ -205,48 +205,46 @@ test("realtime-topic-scope: the topic is built from the principal parameter", ()
     }) })
 })
 
-for (const edition of ['lite'] as const) {
-    test(`realtime-shape: ${edition} permits a principal-typed server push stream`, () => {
-        assert.doesNotThrow(() => { editionTester(edition).run("realtime-shape", realtimeShape, {
-            valid: [
-                { filename: GATEWAY, code: pushGateway() },
-                { filename: GATEWAY, code: gateway() },
-                { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD.replace("WebSocketServer }", "WebSocketServer as SocketServer }").replace("{ Principal }", "{ Principal as Caller }"), params: "caller: Caller", body: "return this.hub.subscribe(['orders', caller.id].join(':'))", server: "@SocketServer()\n    namespace!: object" }) },
-            ],
-            invalid: [
-                { filename: GATEWAY, code: pushGateway({ server: "" }), errors: [{ messageId: "operations" }] },
-                { filename: GATEWAY, code: pushGateway({ params: "principal: { id: string }" }), errors: [{ messageId: "operations" }] },
-                { filename: GATEWAY, code: pushGateway({ body: "return [] as never" }), errors: [{ messageId: "operations" }] },
-                { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD.replace("import { WebSocketGateway, WebSocketServer }", "import { WebSocketGateway }") + "function WebSocketServer(): PropertyDecorator { return () => {} }\n" }), errors: [{ messageId: "operations" }] },
-                { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD + 'import { Query, Mutation } from "@nestjs/graphql"\n', extra: "@Query(() => String)\n    read(): string { return 'x' }\n    @Mutation(() => String)\n    write(): string { return 'x' }" }), errors: [{ messageId: "foreign" }, { messageId: "foreign" }] },
-                { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD + 'import { Controller } from "@nestjs/common"\n' }).replace("@WebSocketGateway()", "@Controller()\n@WebSocketGateway()"), errors: [{ messageId: "foreign" }] },
-                { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD + 'import { Subscription } from "@nestjs/graphql"\n', extra: "@Subscription(() => Object)\n    other(): void {}" }), errors: [{ messageId: "foreign" }] },
-            ],
-        }) })
-    })
+test(`realtime-shape: permits a principal-typed server push stream`, () => {
+      assert.doesNotThrow(() => { realtimeTester().run("realtime-shape", realtimeShape, {
+          valid: [
+              { filename: GATEWAY, code: pushGateway() },
+              { filename: GATEWAY, code: gateway() },
+              { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD.replace("WebSocketServer }", "WebSocketServer as SocketServer }").replace("{ Principal }", "{ Principal as Caller }"), params: "caller: Caller", body: "return this.hub.subscribe(['orders', caller.id].join(':'))", server: "@SocketServer()\n    namespace!: object" }) },
+          ],
+          invalid: [
+              { filename: GATEWAY, code: pushGateway({ server: "" }), errors: [{ messageId: "operations" }] },
+              { filename: GATEWAY, code: pushGateway({ params: "principal: { id: string }" }), errors: [{ messageId: "operations" }] },
+              { filename: GATEWAY, code: pushGateway({ body: "return [] as never" }), errors: [{ messageId: "operations" }] },
+              { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD.replace("import { WebSocketGateway, WebSocketServer }", "import { WebSocketGateway }") + "function WebSocketServer(): PropertyDecorator { return () => {} }\n" }), errors: [{ messageId: "operations" }] },
+              { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD + 'import { Query, Mutation } from "@nestjs/graphql"\n', extra: "@Query(() => String)\n    read(): string { return 'x' }\n    @Mutation(() => String)\n    write(): string { return 'x' }" }), errors: [{ messageId: "foreign" }, { messageId: "foreign" }] },
+              { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD + 'import { Controller } from "@nestjs/common"\n' }).replace("@WebSocketGateway()", "@Controller()\n@WebSocketGateway()"), errors: [{ messageId: "foreign" }] },
+              { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD + 'import { Subscription } from "@nestjs/graphql"\n', extra: "@Subscription(() => Object)\n    other(): void {}" }), errors: [{ messageId: "foreign" }] },
+          ],
+      }) })
+  })
 
-    test(`realtime-topic-scope: ${edition} push streams retain principal scope`, () => {
-        assert.doesNotThrow(() => { editionTester(edition).run("realtime-topic-scope", realtimeTopicScope, {
-            valid: [
-                { filename: GATEWAY, code: pushGateway() },
-                { filename: GATEWAY, code: pushGateway({ params: "principal: Principal, verifiedId: string", body: "return this.hub.subscribe(['orders', principal.id, verifiedId].join(':'))" }) },
-            ],
-            invalid: [
-                { filename: GATEWAY, code: pushGateway({ body: "return this.hub.subscribe('orders')" }), errors: [{ messageId: "scope" }] },
-                { filename: GATEWAY, code: pushGateway({ params: "principal: Principal, topic: string", body: "return this.hub.subscribe(topic)" }), errors: [{ messageId: "scope" }] },
-                { filename: GATEWAY, code: pushGateway({ params: "principal: { id: string }" }), errors: [{ messageId: "scope" }] },
-                { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD.replace('import type { Principal } from "@modules/platform/cqrs"', 'import { PaymentService as Principal } from "@modules/domain/payment"') }), errors: [{ messageId: "scope" }] },
-                { filename: GATEWAY, code: pushGateway({ body: "return ((principal: Principal) => this.hub.subscribe(`orders:${principal.id}`))({ id: 'x' })" }), errors: [{ messageId: "scope" }] },
-                // An inbound handler still needs the identity decorator; a client argument's type proves no authentication.
-                { filename: GATEWAY, code: gateway({ head: SOCKET_HEAD + 'import type { Principal } from "@modules/platform/cqrs"\n', params: "principal: Principal" }), errors: [{ messageId: "scope" }] },
-            ],
-        }) })
-    })
+  test(`realtime-topic-scope: push streams retain principal scope`, () => {
+      assert.doesNotThrow(() => { realtimeTester().run("realtime-topic-scope", realtimeTopicScope, {
+          valid: [
+              { filename: GATEWAY, code: pushGateway() },
+              { filename: GATEWAY, code: pushGateway({ params: "principal: Principal, verifiedId: string", body: "return this.hub.subscribe(['orders', principal.id, verifiedId].join(':'))" }) },
+          ],
+          invalid: [
+              { filename: GATEWAY, code: pushGateway({ body: "return this.hub.subscribe('orders')" }), errors: [{ messageId: "scope" }] },
+              { filename: GATEWAY, code: pushGateway({ params: "principal: Principal, topic: string", body: "return this.hub.subscribe(topic)" }), errors: [{ messageId: "scope" }] },
+              { filename: GATEWAY, code: pushGateway({ params: "principal: { id: string }" }), errors: [{ messageId: "scope" }] },
+              { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD.replace('import type { Principal } from "@modules/platform/cqrs"', 'import { PaymentService as Principal } from "@modules/domain/payment"') }), errors: [{ messageId: "scope" }] },
+              { filename: GATEWAY, code: pushGateway({ body: "return ((principal: Principal) => this.hub.subscribe(`orders:${principal.id}`))({ id: 'x' })" }), errors: [{ messageId: "scope" }] },
+              // An inbound handler still needs the identity decorator; a client argument's type proves no authentication.
+              { filename: GATEWAY, code: gateway({ head: SOCKET_HEAD + 'import type { Principal } from "@modules/platform/cqrs"\n', params: "principal: Principal" }), errors: [{ messageId: "scope" }] },
+          ],
+      }) })
+  })
 
-    test(`realtime-read-only: ${edition} push streams inject only the platform hub`, () => {
-        assert.doesNotThrow(() => { editionTester(edition).run("realtime-read-only", realtimeReadOnly, {
-            valid: [{ filename: GATEWAY, code: pushGateway() }],
-            invalid: [{ filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD + 'import { OrderService } from "@modules/domain/order"\n', ctor: "private readonly hub: RealtimeHub, private readonly orders: OrderService" }), errors: [{ messageId: "injects" }] }],
-        }) })
-    })
-}
+  test(`realtime-read-only: push streams inject only the platform hub`, () => {
+      assert.doesNotThrow(() => { realtimeTester().run("realtime-read-only", realtimeReadOnly, {
+          valid: [{ filename: GATEWAY, code: pushGateway() }],
+          invalid: [{ filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD + 'import { OrderService } from "@modules/domain/order"\n', ctor: "private readonly hub: RealtimeHub, private readonly orders: OrderService" }), errors: [{ messageId: "injects" }] }],
+      }) })
+  })

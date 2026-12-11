@@ -114,7 +114,7 @@ test('the StarCi Next shape: the harness key on staging and production is refuse
   assert.match(String(production?.message), /ON the server/u);
 });
 
-test('the lite shape: one app-only catch-all, and a production that records no server', () => {
+test('the app shape: one app-only catch-all, and a production that records no server', () => {
   const findings = sopsRecipientFindings({ rules: [{ path_regex: CATCH_ALL, age: APP_ONLY }], stackDoc: stack({ production: null }), members: [member('production', [APP_ONLY])], policy: policy() });
   assert.deepEqual(codes(findings), ['HFS_SOPS_CATCH_ALL', 'HFS_SOPS_MEMBER_RECIPIENTS', 'HFS_SOPS_RECIPIENTS', 'HFS_SOPS_RECIPIENTS', 'HFS_SOPS_RECIPIENT_UNDECLARED']);
   assert.match(String(findings.find((finding) => finding.code === 'HFS_SOPS_RECIPIENT_UNDECLARED')?.message), /secret server-key --env production --execute/u);

@@ -22,7 +22,7 @@ test('the app implementation loads with no installed dependency and refuses a mi
   assert.match(err, /^starci app desktop build /m);
 });
 
-test('global options use cwd, upgrade takes no --edition, and an app it cannot give a world is refused', async (t) => {
+test('global options use cwd and an app it cannot give a world is refused', async (t) => {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-app-main-'));
   t.after(() => fs.rmSync(base, { recursive: true, force: true }));
   const wanted = path.join(base, 'app');
@@ -32,17 +32,6 @@ test('global options use cwd, upgrade takes no --edition, and an app it cannot g
   assert.equal(await main(['world', 'status', '--cwd', 'app'], { cwd: base, stackMain }), 0);
   assert.deepEqual(call, { argv: ['status'], cwd: wanted });
   let err = '';
-  const lite = path.join(base, 'lite');
-  fs.mkdirSync(lite);
-  const liteDeclaration = { hfs: 3, kind: 'app', project: 'lite', sides: { be: { apps: [{ name: 'core', kind: 'api' }] }, fe: { apps: [{ name: 'landing', kind: 'next' }], reads: ['be/contracts/'] } } };
-  fs.writeFileSync(path.join(lite, 'hfs.json'), JSON.stringify(liteDeclaration));
-  // upgrade reads no --edition: there is one edition, so the flag is an unknown argument.
-  for (const argv of [['upgrade', '--edition', 'full', '--cwd', lite], ['upgrade', '--edition=full', '--execute', '--cwd', lite]]) {
-    err = '';
-    assert.equal(await main(argv, { stderr: (text) => { err += text; } }), 2, argv.join(' '));
-    assert.match(err, /^HFS_UPGRADE_USAGE: unknown argument --edition/, argv.join(' '));
-  }
-  assert.equal(fs.readFileSync(path.join(lite, 'hfs.json'), 'utf8'), JSON.stringify(liteDeclaration));
   const declaration = { hfs: 3, kind: 'app', project: 'app', sides: { be: { apps: [{ name: 'core', kind: 'api' }] }, fe: { apps: [{ name: 'landing', kind: 'next' }], reads: ['be/contracts/'] } } };
   const declared = JSON.stringify(declaration);
   fs.writeFileSync(path.join(wanted, 'hfs.json'), declared);
@@ -144,8 +133,6 @@ test('the shared parser refuses a flag of another verb and a value flag that wou
     [['add', 'service', 'be/x', 'y', '--form'], 'starci app add service takes no --form'],
     [['check', '--staged', '--json'], 'starci app check --staged is the pre-commit guard alone and takes no --json'],
     [['check', '--staged', '--fresh', '--gate', 'hfs'], 'starci app check --staged is the pre-commit guard alone and takes no --fresh, --gate'],
-    [['emit', '--edition', 'full'], 'unknown flag --edition'],
-    [['scaffold', 'shop', '--edition', 'lite'], 'unknown flag --edition'],
     [['check', '--bogus'], 'unknown flag --bogus'],
     [['check', '--fast'], 'unknown flag --fast'],
     [['check', '--coverage-from', '--json'], '--coverage-from needs a value'],
@@ -200,7 +187,7 @@ test('the usage is generated from the parser tables: every flag every verb parse
   for (const [verb, spec] of Object.entries(db)) expect(`db ${verb}`, flagsOfSpec(spec));
   expect('check', ['--gate', '--side', '--fix', '--out', '--coverage-from', '--shard', '--json', '--fresh', '--staged']);
   expect('codemod spacing-roles', flagsOfParser(spacingRolesArguments));
-  expect('upgrade', flagsOfParser(upgradeArguments).filter((flag) => !['--repo', '--edition'].includes(flag)));
+  expect('upgrade', flagsOfParser(upgradeArguments).filter((flag) => flag !== '--repo'));
   // The canonical spellings are on the usage lines.
   for (const line of ['starci app slot <path> [--json]', 'starci app world <up|down|status>', 'starci app add service <dir> <name> [--inject <binding>]...', 'starci app add spec <file>.service.ts', 'starci app add image',
     'starci app check [--staged]', 'starci app sync [--execute]', 'starci app upgrade [--execute]', 'starci app codemod spacing-roles [--execute] [--json] [--format json|markdown] [--out ']) assert.ok(out.includes(line), line);

@@ -1,6 +1,6 @@
 // proves: HFS_BACKING_UNDECLARED
 // proves: HFS_BACKING_UNUSED
-// R212: lite admits declared Redis; vector search uses Supabase pgvector.
+// R212: an app admits declared Redis; vector search uses Supabase pgvector.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { editionFindings } from '../runtime/scripts/hfs/rules/edition.mjs';
 import { loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 
-// reason: the edition rule only reads `slots()` of the resolver; a full Resolver is not needed to prove it.
+// reason: the backing rule only reads `slots()` of the resolver; a full Resolver is not needed to prove it.
 
 const CODES = ['HFS_BACKING_UNDECLARED', 'HFS_BACKING_UNUSED', 'HFS_DECLARATION_INVALID'];
 

@@ -1,4 +1,4 @@
-// Three gaps an app showed (lane hfs-sync-gaps): the lockfile of a managed sub-package after `starci app sync` renders its package.json, the lite starter's
+// Three gaps an app showed (lane hfs-sync-gaps): the lockfile of a managed sub-package after `starci app sync` renders its package.json, the starter's
 // statics/ and seed levels, and a gallery that fails inside `stack up` while the api and the web are fine.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -19,10 +19,10 @@ import type { StackIo } from '../stack/context.mjs';
 
 const at = (root: string, ...parts: string[]): string => path.join(root, ...parts);
 
-function starter(t: TestContext, edition = 'lite'): string {
+function starter(t: TestContext): string {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-sync-gaps-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  return scaffoldApp({ name: 'demo', harness: { version: '1.1.0-alpha.3' }, into, edition, presets: bundledPresets(), lock: (root) => { fs.writeFileSync(at(root, 'package-lock.json'), '{}\n'); return { ok: true }; }, initGit: init }).root;
+  return scaffoldApp({ name: 'demo', harness: { version: '1.1.0-alpha.3' }, into, presets: bundledPresets(), lock: (root) => { fs.writeFileSync(at(root, 'package-lock.json'), '{}\n'); return { ok: true }; }, initGit: init }).root;
 }
 
 /** The gallery lockfile an earlier render left: it records vite alone, not the @starci/gallery the render now adds. */
@@ -80,15 +80,14 @@ test('sync --execute exits non-zero and prints the command when npm cannot resol
   assert.equal(await runSync(['--execute', '--cwd', root], { cwd: root, out, presets: bundledPresets(), lock: () => ({ ok: false, detail: 'never called' }) }), 0);
 });
 
-test('the starter carries what the full one does for statics/ and the seed levels, and the managed storage image', (t) => {
-  for (const root of [starter(t, 'lite'), starter(t, 'full')]) {
-    assert.ok(fs.existsSync(at(root, 'statics', '.gitkeep')), 'statics/ is tracked from the first commit');
-    for (const level of ['.starcistacks/seeds', '.starcistacks/dev/seeds', '.starcistacks/production/seeds']) {
-      assert.ok(fs.existsSync(at(root, ...level.split('/'), 'seeds.yaml')), `${level}/seeds.yaml`);
-      for (const folder of ['sql', 'data', 'files']) assert.ok(fs.readdirSync(at(root, ...level.split('/'), folder)).length > 0, `${level}/${folder} is tracked (a .gitkeep or the full starter's demo seed)`);
-    }
-    assert.ok(fs.existsSync(at(root, '.starcistacks', 'images', 'storage', 'Dockerfile')), 'the managed storage image');
+test('the starter carries statics/, the seed levels, and the managed storage image', (t) => {
+  const root = starter(t);
+  assert.ok(fs.existsSync(at(root, 'statics', '.gitkeep')), 'statics/ is tracked from the first commit');
+  for (const level of ['.starcistacks/seeds', '.starcistacks/dev/seeds', '.starcistacks/production/seeds']) {
+    assert.ok(fs.existsSync(at(root, ...level.split('/'), 'seeds.yaml')), `${level}/seeds.yaml`);
+    for (const folder of ['sql', 'data', 'files']) assert.ok(fs.readdirSync(at(root, ...level.split('/'), folder)).length > 0, `${level}/${folder} is tracked (a .gitkeep or the demo seed)`);
   }
+  assert.ok(fs.existsSync(at(root, '.starcistacks', 'images', 'storage', 'Dockerfile')), 'the managed storage image');
 });
 
 const stubCtx = (t: TestContext, io: StackIo = {}) => {

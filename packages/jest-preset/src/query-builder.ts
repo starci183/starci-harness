@@ -2,7 +2,7 @@
  * `fakeQueryBuilder()` and `queueQueryBuilders()` -- the double of a typeorm `SelectQueryBuilder` (and its insert, update
  * and delete siblings) that `mockEntityManager` hands out from `createQueryBuilder(Entity, "alias")`.
  *
- * A lite service reads with `createQueryBuilder(Entity, "alias")` and named parameters (persistence.md BE-PERSISTENCE-4).
+ * A service reads with `createQueryBuilder(Entity, "alias")` and named parameters (persistence.md BE-PERSISTENCE-4).
  * The fake is a Proxy: every chained method (`where`, `andWhere`, `innerJoin`, `orderBy`, `take`, `setLock`, `returning`,
  * ...) records `{ method, args }` and returns the builder; a terminal method (`execute`, `getMany`, `getOne`,
  * `getRawMany`, `getRawOne`, `getCount`, `getManyAndCount`) records too and resolves the answer the spec gave it (a function

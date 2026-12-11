@@ -20,7 +20,7 @@ const postgresConfigOf = (env: EnvSource): PostgresRealtimeConfig => ({
 })
 
 /**
- * Reads the hub from `REALTIME_HUB`; when it is not declared the full edition defaults to `redis` (the in-process `memory` hub is
+ * Reads the hub from `REALTIME_HUB`; when it is not declared it defaults to `redis` (the in-process `memory` hub is
  * never a default, so a scaled deploy cannot fall back to it unseen). For the Redis hub it reads the address and prefix. A Postgres
  * hub LISTENs on `REALTIME_DB_URL` when it is declared (a direct or session-mode URL, never a transaction pooler), else on the
  * `core` database URL; either way the boot probe refuses a connection that does not deliver notifications.

@@ -31,12 +31,12 @@ const write = (root: string, file: string, text: string): void => {
 };
 const codes = (list: { code: string }[]): string[] => list.map((finding) => finding.code);
 
-function starter(t: TestContext, edition: string): string {
+function starter(t: TestContext): string {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-routes-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  return scaffoldApp({ name: 'demo', harness: HARNESS, into, edition, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
+  return scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
 }
-const findings = (root: string, edition = 'lite') => appGalleryFindings({ repoRoot: root, repo: { kind: 'app', edition } as never, isRoot: true, all: [] });
+const findings = (root: string) => appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all: [] });
 const explain = (route: string, area = 'agents'): string => `---\ntitle: T\nroute: ${route}\narea: ${area}\n---\n## Header\nVì sao: because\nLuật: l\nGrammar: \`Page\`\n`;
 
 const AGENTS = 'fe/apps/web/src/app/[locale]/workspaces/[workspaceId]/(console)/agents';
@@ -80,17 +80,15 @@ test('the rule is wired: ROUTE_MISSING ships with the check, the code is localOn
   assert.equal(slots.get('app.gallery-look')?.presence, 'optional');
 });
 
-for (const edition of ['lite'] as const) {
-  test(`a ${edition} scaffold ships a screen for each of its starter routes, so the coverage is green`, (t) => {
-    const root = starter(t, edition);
-    const routes = feRoutes(root);
-    assert.deepEqual(routes.map((route) => route.route).sort(), edition === 'lite' ? ['/', '/auth/confirm', '/auth/forgot', '/auth/resend', '/auth/reset', '/auth/signup'] : ['/', '/']);
-    assert.deepEqual(findings(root, edition), []);
-  });
-}
+test(`a scaffold ships a screen for each of its starter routes, so the coverage is green`, (t) => {
+  const root = starter(t);
+  const routes = feRoutes(root);
+  assert.deepEqual(routes.map((route) => route.route).sort(), ['/', '/auth/confirm', '/auth/forgot', '/auth/resend', '/auth/reset', '/auth/signup']);
+  assert.deepEqual(findings(root), []);
+});
 
 test('a route with no screen is HFS_APP_GALLERY_ROUTE_MISSING (report-only in local, an error in prod); a dynamic route is one screen whatever its parameter is called', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   write(root, `${AGENTS}/page.tsx`, 'export default () => null\n');
   write(root, DETAIL, PAGE_TEXT('AgentProfilePage'));
   const missing = findings(root);
@@ -109,14 +107,14 @@ test('a route with no screen is HFS_APP_GALLERY_ROUTE_MISSING (report-only in lo
 });
 
 test('shots saved without an explain.md cover nothing: the coverage reads explain.md alone', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   write(root, `${AGENTS}/page.tsx`, 'export default () => null\n');
   write(root, 'gallery/pages/agents/list/1440.png', 'png');
   assert.deepEqual(codes(findings(root)).sort(), ['HFS_APP_GALLERY_EXPLAIN_MISSING', 'HFS_APP_GALLERY_ROUTE_MISSING']);
 });
 
 test('gallery/routes.json excludes a developer-only route with its reason; a missing reason or a route the front end lacks is HFS_APP_GALLERY_LINKS', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   write(root, 'fe/apps/web/src/app/[locale]/dev/flow-canvas/page.tsx', 'export default () => null\n');
   assert.deepEqual(codes(findings(root)), ['HFS_APP_GALLERY_ROUTE_MISSING']);
   write(root, 'gallery/routes.json', JSON.stringify({ exclude: [{ route: '/dev/flow-canvas', reason: 'a developer tool, not a product screen' }] }));
@@ -131,7 +129,7 @@ test('gallery/routes.json excludes a developer-only route with its reason; a mis
 });
 
 test('an app with no front end has no routes to cover', (t) => {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   fs.rmSync(at(root, 'fe'), { recursive: true });
   assert.deepEqual(feRoutes(root), []);
   assert.deepEqual(findings(root), []);
@@ -167,7 +165,7 @@ test('the range since the base names every changed file, a missing base none', (
 const HOME_WEB = 'fe/apps/web/src/features/pages/HomePage';
 const HOME_LANDING = 'fe/apps/landing/src/features/pages/LandingPage';
 function twoAppsServingRoot(t: TestContext, webApp?: string): string {
-  const root = starter(t, 'lite');
+  const root = starter(t);
   write(root, 'fe/apps/web/src/app/[locale]/page.tsx', PAGE_TEXT('HomePage'));
   write(root, `${HOME_WEB}/index.tsx`, 'export const HomePage = () => null\n');
   write(root, 'fe/apps/landing/src/app/[locale]/page.tsx', PAGE_TEXT('LandingPage'));

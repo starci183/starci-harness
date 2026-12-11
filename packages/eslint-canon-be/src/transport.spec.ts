@@ -284,94 +284,91 @@ test("rest-door-needs-a-reason: a back end whose api apps declare contract rest 
     }) })
 })
 
-for (const edition of ['lite'] as const) {
-    test(`BE_REST_DOOR_EVIDENCE: ${edition} judges each REST method's evidence`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        const editionTester = ruleTester({ root: TYPED_ROOT, hfs })
-        const head = `import { Controller, Get, Post, Body, Redirect, StreamableFile } from "@nestjs/common"\nimport { Public as Open, PublicReason as Reason } from "@modules/domain/identity"\n`
-        const operations = `import { defineOperations as register, query } from "@modules/platform/operations"\nimport type { OperationRequest, OperationReply } from "@modules/platform/operations"\nconst OPERATIONS = register({ "plan.read@1": query<{ readonly id: string }, { readonly ok: boolean }>() })\ntype Table = typeof OPERATIONS\n`
-        const cred = head.replace("{ Public as Open, PublicReason as Reason }", "{ Credential, Public, PublicReason }")
-        assert.doesNotThrow(() => { editionTester.run("rest-door-needs-a-reason", restDoorNeedsAReason, {
-            valid: [
-                { filename: CONTROLLER, code: `${cred}@Controller("loyalty") class C { @Credential({ kind: "api-key" }) @Post() earn() { return { ok: true } } }` },
-                { filename: CONTROLLER, code: `${cred}@Credential({ kind: "run-token" }) @Controller("n8n") class C { @Post("a") a() { return 1 } @Credential({ kind: "run-token", workflow: "x" }) @Post("b") b() { return 1 } }` },
-                { filename: CONTROLLER, code: `${cred}import { Credential as Door } from "@modules/domain/identity"
+test(`BE_REST_DOOR_EVIDENCE: judges each REST method's evidence`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      const editionTester = ruleTester({ root: TYPED_ROOT, hfs })
+      const head = `import { Controller, Get, Post, Body, Redirect, StreamableFile } from "@nestjs/common"\nimport { Public as Open, PublicReason as Reason } from "@modules/domain/identity"\n`
+      const operations = `import { defineOperations as register, query } from "@modules/platform/operations"\nimport type { OperationRequest, OperationReply } from "@modules/platform/operations"\nconst OPERATIONS = register({ "plan.read@1": query<{ readonly id: string }, { readonly ok: boolean }>() })\ntype Table = typeof OPERATIONS\n`
+      const cred = head.replace("{ Public as Open, PublicReason as Reason }", "{ Credential, Public, PublicReason }")
+      assert.doesNotThrow(() => { editionTester.run("rest-door-needs-a-reason", restDoorNeedsAReason, {
+          valid: [
+              { filename: CONTROLLER, code: `${cred}@Controller("loyalty") class C { @Credential({ kind: "api-key" }) @Post() earn() { return { ok: true } } }` },
+              { filename: CONTROLLER, code: `${cred}@Credential({ kind: "run-token" }) @Controller("n8n") class C { @Post("a") a() { return 1 } @Credential({ kind: "run-token", workflow: "x" }) @Post("b") b() { return 1 } }` },
+              { filename: CONTROLLER, code: `${cred}import { Credential as Door } from "@modules/domain/identity"
 @Controller("tools") class C { @Door({ kind: "tool-token" }) @Post() run() { return 1 } }` },
-                { filename: CONTROLLER, code: `${head}@Controller("health") class C { @Open({ reason: Reason.Health }) @Get() live() { return { ok: true } } }` },
-                { filename: CONTROLLER, code: `${head}@Controller("auth") class C { @Open({ reason: Reason.AuthHandshake }) @Get() auth() { return { ok: true } } }` },
-                { filename: CONTROLLER, code: `${head}@Controller("hooks") class C { @Open({ reason: Reason.SignedWebhook }) @Post() hook() { return { ok: true } } }` },
-                { filename: CONTROLLER, code: `${head}@Controller("files") class C { @Get() file() { const bytes = new StreamableFile(Buffer.from("")); return bytes } }` },
-                { filename: CONTROLLER, code: `${head}import { createReadStream as read } from "node:fs"\n@Controller("files") class C { @Get() file() { return read("file.bin") } }` },
-                { filename: CONTROLLER, code: `${head}@Controller("oauth") class C { @Redirect() @Get() auth() { return { url: "/" } } }` },
-                { filename: CONTROLLER, code: `${head}${operations}@Controller("api/v1") class C { @Post("operations") async invoke(@Body() body: OperationRequest<Table>): Promise<OperationReply<Table>> { return null as never } }` },
-            ],
-            invalid: [
-                // unguarded route
-                { filename: CONTROLLER, code: `${cred}@Controller("loyalty") class C { @Post() earn() { return { ok: true } } }`, errors: [{ messageId: "unjustified" }] },
-                // a guard that is not the credential guard proves nothing
-                { filename: CONTROLLER, code: `${cred}import { UseGuards } from "@nestjs/common"
+              { filename: CONTROLLER, code: `${head}@Controller("health") class C { @Open({ reason: Reason.Health }) @Get() live() { return { ok: true } } }` },
+              { filename: CONTROLLER, code: `${head}@Controller("auth") class C { @Open({ reason: Reason.AuthHandshake }) @Get() auth() { return { ok: true } } }` },
+              { filename: CONTROLLER, code: `${head}@Controller("hooks") class C { @Open({ reason: Reason.SignedWebhook }) @Post() hook() { return { ok: true } } }` },
+              { filename: CONTROLLER, code: `${head}@Controller("files") class C { @Get() file() { const bytes = new StreamableFile(Buffer.from("")); return bytes } }` },
+              { filename: CONTROLLER, code: `${head}import { createReadStream as read } from "node:fs"\n@Controller("files") class C { @Get() file() { return read("file.bin") } }` },
+              { filename: CONTROLLER, code: `${head}@Controller("oauth") class C { @Redirect() @Get() auth() { return { url: "/" } } }` },
+              { filename: CONTROLLER, code: `${head}${operations}@Controller("api/v1") class C { @Post("operations") async invoke(@Body() body: OperationRequest<Table>): Promise<OperationReply<Table>> { return null as never } }` },
+          ],
+          invalid: [
+              // unguarded route
+              { filename: CONTROLLER, code: `${cred}@Controller("loyalty") class C { @Post() earn() { return { ok: true } } }`, errors: [{ messageId: "unjustified" }] },
+              // a guard that is not the credential guard proves nothing
+              { filename: CONTROLLER, code: `${cred}import { UseGuards } from "@nestjs/common"
 class PlainGuard { canActivate() { return true } }
 @Controller("loyalty") class C { @UseGuards(PlainGuard) @Post() earn() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
-                // a same-named local decorator is not the identity capability credential
-                { filename: CONTROLLER, code: `${head}const Credential = (_o: { kind: string }): MethodDecorator => () => undefined
+              // a same-named local decorator is not the identity capability credential
+              { filename: CONTROLLER, code: `${head}const Credential = (_o: { kind: string }): MethodDecorator => () => undefined
 @Controller("loyalty") class C { @Credential({ kind: "api-key" }) @Post() earn() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
-                // the kind is declared as a literal, not computed
-                { filename: CONTROLLER, code: `${cred}const kind = String(1)
+              // the kind is declared as a literal, not computed
+              { filename: CONTROLLER, code: `${cred}const kind = String(1)
 @Controller("loyalty") class C { @Credential({ kind }) @Post() earn() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
-                // an anonymous route without a closed PublicReason still fails
-                { filename: CONTROLLER, code: `${cred}@Controller("loyalty") class C { @Public({ reason: "ToolToken" as never }) @Get() list() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
-                { filename: CONTROLLER, code: `${head}@Controller("orders") class C { @Get() list() { return { items: [] } } }`, errors: [{ messageId: "unjustified" }] },
-                // An import, a constructor reference and an unused stream do not turn JSON into bytes.
-                { filename: CONTROLLER, code: `${head}@Controller("orders") class C { @Get() list() { const stream = StreamableFile; return { stream: Boolean(stream) } } }`, errors: [{ messageId: "unjustified" }] },
-                { filename: CONTROLLER, code: `${head}@Controller("orders") class C { @Get() list() { new StreamableFile(Buffer.from("")); return { items: [] } } }`, errors: [{ messageId: "unjustified" }] },
-                { filename: CONTROLLER, code: `${head}@Open({ reason: Reason.Health }) @Controller("orders") class C { @Get() list() { return { items: [] } } }`, errors: [{ messageId: "unjustified" }] },
-                { filename: CONTROLLER, code: `${head}@Controller("orders") class C { @Open({ reason: Reason.Health }) @Get("live") live() { return { ok: true } } @Get() list() { return { items: [] } } }`, errors: [{ messageId: "unjustified" }] },
-                { filename: CONTROLLER, code: `${head}@Controller("orders") class C { @Get("file") file() { return new StreamableFile(Buffer.from("")) } @Get() list() { return { items: [] } } }`, errors: [{ messageId: "unjustified" }] },
-                { filename: CONTROLLER, code: `${head}@Controller("orders") class C { @Get() list() { const reason = Reason.Health; return { reason } } }`, errors: [{ messageId: "unjustified" }] },
-                { filename: CONTROLLER, code: `${head}const Other = (_options: unknown): MethodDecorator => () => undefined\n@Controller("orders") class C { @Other({ reason: Reason.Health }) @Get() list() { return { items: [] } } }`, errors: [{ messageId: "unjustified" }] },
-                { filename: CONTROLLER, code: `${head}${operations}@Controller("api/v1") class C { @Post() list(@Body() body: { id: string }) { return body } }`, errors: [{ messageId: "unjustified" }] },
-            ],
-        }) })
-    })
+              // an anonymous route without a closed PublicReason still fails
+              { filename: CONTROLLER, code: `${cred}@Controller("loyalty") class C { @Public({ reason: "ToolToken" as never }) @Get() list() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
+              { filename: CONTROLLER, code: `${head}@Controller("orders") class C { @Get() list() { return { items: [] } } }`, errors: [{ messageId: "unjustified" }] },
+              // An import, a constructor reference and an unused stream do not turn JSON into bytes.
+              { filename: CONTROLLER, code: `${head}@Controller("orders") class C { @Get() list() { const stream = StreamableFile; return { stream: Boolean(stream) } } }`, errors: [{ messageId: "unjustified" }] },
+              { filename: CONTROLLER, code: `${head}@Controller("orders") class C { @Get() list() { new StreamableFile(Buffer.from("")); return { items: [] } } }`, errors: [{ messageId: "unjustified" }] },
+              { filename: CONTROLLER, code: `${head}@Open({ reason: Reason.Health }) @Controller("orders") class C { @Get() list() { return { items: [] } } }`, errors: [{ messageId: "unjustified" }] },
+              { filename: CONTROLLER, code: `${head}@Controller("orders") class C { @Open({ reason: Reason.Health }) @Get("live") live() { return { ok: true } } @Get() list() { return { items: [] } } }`, errors: [{ messageId: "unjustified" }] },
+              { filename: CONTROLLER, code: `${head}@Controller("orders") class C { @Get("file") file() { return new StreamableFile(Buffer.from("")) } @Get() list() { return { items: [] } } }`, errors: [{ messageId: "unjustified" }] },
+              { filename: CONTROLLER, code: `${head}@Controller("orders") class C { @Get() list() { const reason = Reason.Health; return { reason } } }`, errors: [{ messageId: "unjustified" }] },
+              { filename: CONTROLLER, code: `${head}const Other = (_options: unknown): MethodDecorator => () => undefined\n@Controller("orders") class C { @Other({ reason: Reason.Health }) @Get() list() { return { items: [] } } }`, errors: [{ messageId: "unjustified" }] },
+              { filename: CONTROLLER, code: `${head}${operations}@Controller("api/v1") class C { @Post() list(@Body() body: { id: string }) { return body } }`, errors: [{ messageId: "unjustified" }] },
+          ],
+      }) })
+  })
 
-    test(`BE_REST_DOOR_EVIDENCE: ${edition} accepts an event stream only as the @Sse method of the sse slot`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", { ...BE_DECLARATION, patterns: ["realtime"] }), edition }, TYPED_ROOT)
-        const editionTester = ruleTester({ root: TYPED_ROOT, hfs })
-        const head = `import { Controller, Get, Sse } from "@nestjs/common"
+  test(`BE_REST_DOOR_EVIDENCE: accepts an event stream only as the @Sse method of the sse slot`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", { ...BE_DECLARATION, patterns: ["realtime"] }) }, TYPED_ROOT)
+      const editionTester = ruleTester({ root: TYPED_ROOT, hfs })
+      const head = `import { Controller, Get, Sse } from "@nestjs/common"
 import { Sse as Stream } from "@nestjs/common"
 `
-        assert.doesNotThrow(() => { editionTester.run("rest-door-needs-a-reason", restDoorNeedsAReason, {
-            valid: [
-                { filename: SSE, code: `${head}@Controller("orders") class C { @Sse("stream") stream() { return [] as never } }` },
-                // a renamed import is the same export
-                { filename: SSE, code: `${head}@Controller("orders") class C { @Stream("stream") stream() { return [] as never } }` },
-                // a same-named local decorator is no route of Nest at all, so nothing is judged
-                { filename: SSE, code: `import { Controller } from "@nestjs/common"
+      assert.doesNotThrow(() => { editionTester.run("rest-door-needs-a-reason", restDoorNeedsAReason, {
+          valid: [
+              { filename: SSE, code: `${head}@Controller("orders") class C { @Sse("stream") stream() { return [] as never } }` },
+              // a renamed import is the same export
+              { filename: SSE, code: `${head}@Controller("orders") class C { @Stream("stream") stream() { return [] as never } }` },
+              // a same-named local decorator is no route of Nest at all, so nothing is judged
+              { filename: SSE, code: `import { Controller } from "@nestjs/common"
 const Sse = (_path: string): MethodDecorator => () => undefined
 @Controller("orders") class C { @Sse("stream") stream() { return [] as never } }` },
-            ],
-            invalid: [
-                // the same @Sse parked in an api http door has no evidence
-                { filename: CONTROLLER, code: `${head}@Controller("orders") class C { @Sse("stream") stream() { return [] as never } }`, errors: [{ messageId: "unjustified" }] },
-                // a plain GET inside the sse slot is not an event stream
-                { filename: SSE, code: `${head}@Controller("orders") class C { @Get() list() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
-            ],
-        }) })
-    })
-}
+          ],
+          invalid: [
+              // the same @Sse parked in an api http door has no evidence
+              { filename: CONTROLLER, code: `${head}@Controller("orders") class C { @Sse("stream") stream() { return [] as never } }`, errors: [{ messageId: "unjustified" }] },
+              // a plain GET inside the sse slot is not an event stream
+              { filename: SSE, code: `${head}@Controller("orders") class C { @Get() list() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
+          ],
+      }) })
+  })
 
-for (const edition of ['lite'] as const) {
-test(`${edition} accepts GraphQL presigning and streamed downloads and rejects REST presigning metadata`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        const FILE = at("src/features/api/assets/transport/graphql/mint-upload.resolver.ts")
-        const controller = at("src/features/api/assets/transport/http/assets.controller.ts")
-        const http = 'import { Controller, Get, Post, StreamableFile } from "@nestjs/common"\n'
-        const metadata = '{ url: "https://storage.invalid/uploads", objectKey: "principals/p/avatar", expiresAt: "2026-10-24T01:02:00Z" }'
-        assert.doesNotThrow(() => { ruleTester({ root: TYPED_ROOT, hfs }).run("rest-door-needs-a-reason", restDoorNeedsAReason, {
-            valid: [
-                {
-                    filename: FILE,
-                    code: `import { Field, Mutation, ObjectType, Resolver } from "@nestjs/graphql"
+test(`accepts GraphQL presigning and streamed downloads and rejects REST presigning metadata`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      const FILE = at("src/features/api/assets/transport/graphql/mint-upload.resolver.ts")
+      const controller = at("src/features/api/assets/transport/http/assets.controller.ts")
+      const http = 'import { Controller, Get, Post, StreamableFile } from "@nestjs/common"\n'
+      const metadata = '{ url: "https://storage.invalid/uploads", objectKey: "principals/p/avatar", expiresAt: "2026-10-24T01:02:00Z" }'
+      assert.doesNotThrow(() => { ruleTester({ root: TYPED_ROOT, hfs }).run("rest-door-needs-a-reason", restDoorNeedsAReason, {
+          valid: [
+              {
+                  filename: FILE,
+                  code: `import { Field, Mutation, ObjectType, Resolver } from "@nestjs/graphql"
 @ObjectType() class UploadGrantType {
     @Field() url!: string
     @Field() objectKey!: string
@@ -380,23 +377,22 @@ test(`${edition} accepts GraphQL presigning and streamed downloads and rejects R
 @Resolver() class UploadResolver {
     @Mutation(() => UploadGrantType) mintUpload(): UploadGrantType { return ${metadata} }
 }`,
-                },
-                {
-                    filename: controller,
-                    code: `${http}@Controller("files") class FileController {
+              },
+              {
+                  filename: controller,
+                  code: `${http}@Controller("files") class FileController {
     @Get("download") download() { return new StreamableFile(Buffer.from("document")) }
 }`,
-                },
-            ],
-            invalid: [
-                {
-                    filename: controller,
-                    code: `${http}@Controller("files") class FileController {
+              },
+          ],
+          invalid: [
+              {
+                  filename: controller,
+                  code: `${http}@Controller("files") class FileController {
     @Post("upload-grant") mintUpload() { return ${metadata} }
 }`,
-                    errors: [{ messageId: "unjustified" }],
-                },
-            ],
-        }) })
-    })
-}
+                  errors: [{ messageId: "unjustified" }],
+              },
+          ],
+      }) })
+  })

@@ -14,6 +14,6 @@ export enum JobsLogEvent {
     Resumed = "jobs.resumed",
     /** A parked job could not be handed back to its queue; the next resume tries it again. */
     ResumeFailed = "jobs.resume.failed",
-    /** A scheduler tick failed to fire; the next firing claims its own minute (lite, R335). */
+    /** A scheduler tick failed to fire; the next firing claims its own minute (R335). */
     TickFailed = "jobs.tick.failed",
 }

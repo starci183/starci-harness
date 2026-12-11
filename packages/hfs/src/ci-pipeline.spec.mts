@@ -51,10 +51,10 @@ const TWO: DeclaredStack = {
 /** The quality declaration of an app that declares a Sonar service. */
 const SONAR_QUALITY = { ...qualityServices({}), sonar: { token: 'SONAR_TOKEN', hostVar: 'SONAR_HOST_URL' } };
 
-/** The managed workflows of the sample app in an edition, by file name without the extension. */
-function rendered(edition: string, stack: DeclaredStack, quality?: Record<string, unknown>): Record<string, string> {
+/** The managed workflows of the sample app, by file name without the extension. */
+function rendered(stack: DeclaredStack, quality?: Record<string, unknown>): Record<string, string> {
   const source = { files: [], read: () => '', stack, hasImage: () => true, quality: quality ?? SONAR_QUALITY } as unknown as AppSource;
-  const targets = renderTargets({ ...structuredClone(APP), edition }, PRESETS, { source });
+  const targets = renderTargets({ ...structuredClone(APP) }, PRESETS, { source });
   return Object.fromEntries(targets.filter((target) => target.path.startsWith('.github/workflows/')).map((target) => [path.basename(target.path, '.yml'), target.content]));
 }
 
@@ -69,280 +69,278 @@ const tree = (t: TestContext, workflows: Record<string, string>, version = '1.2.
   return root;
 };
 
-for (const edition of ['lite'] as const) {
-  test(`the pipeline renders plan, checks, images, verdict and a deploy call per auto environment, in declared order`, () => {
-    const workflows = rendered(edition, TWO);
-    const ci: Doc = parseWorkflow(workflows['ci']!);
-    assert.deepEqual(Object.keys(ci.jobs).filter((id) => !['fast', 'lint', 'test', 'coverage', 'build', 'sonar'].includes(id)), ['plan', 'images', 'verdict', 'deploy-staging', 'deploy-production']);
-    assert.deepEqual(ci.on.pull_request, { branches: ['main'] });
-    assert.deepEqual(Object.keys(ci.on).sort(), ['pull_request', 'push', 'workflow_dispatch']);
-    // A newer commit cancels the superseded run on every ref but a release tag, whose run deploys (a whole run is cancelled, never one job).
-    assert.equal(ci.concurrency.group, 'ci-${{ github.ref }}');
-    assert.equal(ci.concurrency['cancel-in-progress'], "${{ !startsWith(github.ref, 'refs/tags/') }}");
-    assert.equal(ci.jobs.images.uses, './.github/workflows/images.yml');
-    assert.deepEqual(ci.jobs.verdict.needs, ['plan', 'fast', 'lint', 'test', 'coverage', 'build', 'images', 'sonar']);
-    assert.equal(ci.jobs.verdict.if, '${{ always() }}');
-    assert.deepEqual(ci.jobs['deploy-staging'].needs, ['plan', 'verdict', 'images']);
-    assert.deepEqual(ci.jobs['deploy-production'].needs, ['plan', 'verdict', 'images', 'deploy-staging']);
-    for (const name of ['deploy-staging', 'deploy-production']) {
-      const call: Doc = ci.jobs[name];
-      assert.equal(call.uses, './.github/workflows/stack-deploy.yml');
-      assert.equal(call.environment, undefined, 'a call of a reusable workflow binds no environment itself');
-      assert.equal(call.with.environment, name.slice('deploy-'.length));
-      assert.equal(call.with.auto, true);
-      assert.equal(call.with.images, '${{ needs.images.outputs.refs }}');
-      assert.equal(call.with.ci_run, '${{ needs.plan.outputs.ci_run }}');
-      assert.equal(call.concurrency['cancel-in-progress'], false);
-      // A switched-off gate is skipped, and a skipped need would skip the deploy: the deploy checks the results it needs itself.
-      const before = name === 'deploy-production' ? " && needs.deploy-staging.result == 'success'" : '';
-      assert.equal(call.if, `\${{ !cancelled() && needs.plan.outputs.release == 'true' && needs.verdict.result == 'success' && needs.images.result == 'success'${before} }}`);
+test(`the pipeline renders plan, checks, images, verdict and a deploy call per auto environment, in declared order`, () => {
+  const workflows = rendered(TWO);
+  const ci: Doc = parseWorkflow(workflows['ci']!);
+  assert.deepEqual(Object.keys(ci.jobs).filter((id) => !['fast', 'lint', 'test', 'coverage', 'build', 'sonar'].includes(id)), ['plan', 'images', 'verdict', 'deploy-staging', 'deploy-production']);
+  assert.deepEqual(ci.on.pull_request, { branches: ['main'] });
+  assert.deepEqual(Object.keys(ci.on).sort(), ['pull_request', 'push', 'workflow_dispatch']);
+  // A newer commit cancels the superseded run on every ref but a release tag, whose run deploys (a whole run is cancelled, never one job).
+  assert.equal(ci.concurrency.group, 'ci-${{ github.ref }}');
+  assert.equal(ci.concurrency['cancel-in-progress'], "${{ !startsWith(github.ref, 'refs/tags/') }}");
+  assert.equal(ci.jobs.images.uses, './.github/workflows/images.yml');
+  assert.deepEqual(ci.jobs.verdict.needs, ['plan', 'fast', 'lint', 'test', 'coverage', 'build', 'images', 'sonar']);
+  assert.equal(ci.jobs.verdict.if, '${{ always() }}');
+  assert.deepEqual(ci.jobs['deploy-staging'].needs, ['plan', 'verdict', 'images']);
+  assert.deepEqual(ci.jobs['deploy-production'].needs, ['plan', 'verdict', 'images', 'deploy-staging']);
+  for (const name of ['deploy-staging', 'deploy-production']) {
+    const call: Doc = ci.jobs[name];
+    assert.equal(call.uses, './.github/workflows/stack-deploy.yml');
+    assert.equal(call.environment, undefined, 'a call of a reusable workflow binds no environment itself');
+    assert.equal(call.with.environment, name.slice('deploy-'.length));
+    assert.equal(call.with.auto, true);
+    assert.equal(call.with.images, '${{ needs.images.outputs.refs }}');
+    assert.equal(call.with.ci_run, '${{ needs.plan.outputs.ci_run }}');
+    assert.equal(call.concurrency['cancel-in-progress'], false);
+    // A switched-off gate is skipped, and a skipped need would skip the deploy: the deploy checks the results it needs itself.
+    const before = name === 'deploy-production' ? " && needs.deploy-staging.result == 'success'" : '';
+    assert.equal(call.if, `\${{ !cancelled() && needs.plan.outputs.release == 'true' && needs.verdict.result == 'success' && needs.images.result == 'success'${before} }}`);
+  }
+  // The checks never run on a plan that left them out; sonar and the Codecov upload run on every full run and on a push the plan reports them for,
+  // and only a full run judges the Sonar quality gate.
+  for (const id of ['fast', 'lint', 'test', 'build']) assert.equal(ci.jobs[id].if, "${{ needs.plan.outputs.checks == 'true' }}", id);
+  assert.equal(ci.jobs.sonar.if, "${{ needs.plan.outputs.full == 'true' || needs.plan.outputs.sonar == 'report' }}");
+  const upload = ci.jobs.coverage.steps.find((step: Doc) => step.name === 'coverage upload');
+  assert.equal(upload.if, "${{ !cancelled() && (needs.plan.outputs.full == 'true' || needs.plan.outputs.codecov == 'report') }}");
+  assert.equal(upload.with.fail_ci_if_error, true, 'an upload that runs is required, report or not');
+  const gate = ci.jobs.sonar.steps.find((step: Doc) => String(step.uses).startsWith('SonarSource/sonarqube-quality-gate-action@'));
+  assert.equal(gate.if, "${{ !cancelled() && needs.plan.outputs.full == 'true' }}");
+  assert.deepEqual(ci.on.push.branches, ['main', 'release/candidate-*'], 'no branch profile: main and the candidates');
+  assert.equal(ci.jobs.fast.steps.find((step: Doc) => step.name === 'format').run, 'npx --no-install starci app check --gate format --env prod');
+});
+
+test(`the plan job decides full, defer and reuse from the event, the ref and the green candidate run`, () => {
+  const ci: Doc = parseWorkflow(rendered(TWO)['ci']!);
+  const plan: Doc = ci.jobs.plan.steps.find((step: Doc) => step.id === 'plan');
+  assert.equal(ci.jobs.plan.permissions.actions, 'read');
+  assert.match(plan.run, /actions\/workflows\/ci\.yml\/runs\?head_sha=\$\{GITHUB_SHA\}&event=push&status=success/u, 'the candidate run of the same commit is reused');
+  assert.match(plan.run, /startswith\("release\/candidate-"\)/u);
+  assert.match(plan.run, /git tag --points-at "\$GITHUB_SHA" --list 'v\*'/u, 'a main push of a tagged commit defers to the tag run');
+  assert.match(plan.run, /does not match the package version/u);
+  for (const output of ['checks', 'images', 'push', 'full', 'release', 'ci_run', 'sonar', 'codecov']) assert.ok(ci.jobs.plan.outputs[output], output);
+  assert.match(plan.run, /sonar=blocking codecov=blocking/u, 'every run judges sonar and codecov as main does unless a branch profile reports them');
+  assert.doesNotMatch(plan.run, /case "\$GITHUB_REF_NAME"/u, 'no branch profile, no profile case');
+  assert.equal(ci.jobs.plan.steps[0].with['fetch-depth'], 0);
+});
+
+test(`images.yml is a reusable workflow: sha tags, SBOM and provenance, the sealed job on a release only, the digests collected`, () => {
+  const images: Doc = parseWorkflow(rendered(TWO)['images']!);
+  assert.deepEqual(Object.keys(images.on), ['workflow_call']);
+  assert.deepEqual(Object.keys(images.on.workflow_call.inputs), ['push', 'release']);
+  assert.equal(images.on.workflow_call.outputs.refs.value, '${{ jobs.collect.outputs.refs }}');
+  assert.deepEqual(Object.keys(images.jobs), ['image', 'image-sealed', 'collect']);
+  assert.equal(images.jobs.image.environment, undefined, 'an image with no sealed build value builds with no environment and no secret');
+  assert.equal(images.jobs['image-sealed'].environment, 'production');
+  assert.equal(images.jobs['image-sealed'].if, '${{ inputs.release }}');
+  assert.deepEqual(images.jobs['image-sealed'].strategy.matrix.include.map((entry: Doc) => entry.name), ['web']);
+  for (const id of ['image', 'image-sealed']) {
+    const build = images.jobs[id].steps.find((step: Doc) => String(step.uses).startsWith('docker/build-push-action@'));
+    assert.equal(build.with.tags, '${{ steps.names.outputs.repo }}:sha-${{ github.sha }}', 'only the immutable commit tag is pushed by the build');
+    assert.equal(build.with.sbom, true);
+    assert.equal(build.with.provenance, 'mode=max');
+    assert.equal(build.with.platforms, 'linux/amd64');
+    assert.equal(build.with.push, '${{ inputs.push && matrix.deployed }}');
+    assert.equal(build.with['cache-from'], 'type=gha,scope=${{ matrix.name }}');
+    const retag = images.jobs[id].steps.find((step: Doc) => step.name === 'tag the release');
+    assert.match(retag.run, /imagetools create --tag "\$REPO:\$GITHUB_REF_NAME" "\$REPO:sha-\$GITHUB_SHA"/u, 'the release name is a retag of the digest, not a rebuild');
+    assert.match(retag.if, /^\$\{\{ inputs\.release && inputs\.push/u);
+  }
+  assert.equal(images.jobs['image-sealed'].steps.some((step: Doc) => step.env?.SOPS_AGE_KEY), true);
+  assert.equal(images.jobs.image.steps.some((step: Doc) => step.env?.SOPS_AGE_KEY), false, 'the public job reads no secret');
+  const collect = images.jobs.collect.steps.find((step: Doc) => step.id === 'refs');
+  assert.match(collect.run, /api core false\nweb web true\nLIST/u);
+  assert.match(collect.run, /\^sha256:\[0-9a-f\]\{64\}\$/u, 'only a digest is accepted');
+});
+
+test(`stack-deploy.yml is reusable and dispatchable, brakes on STARCI_DEPLOY_PAUSED and opens only the age key of its environment`, () => {
+  const text = rendered(TWO)['stack-deploy']!;
+  const deploy: Doc = parseWorkflow(text);
+  assert.deepEqual(Object.keys(deploy.on).sort(), ['workflow_call', 'workflow_dispatch']);
+  assert.deepEqual(deploy.on.workflow_dispatch.inputs.operation.options, ['deploy', 'redeploy', 'rollback']);
+  assert.deepEqual(Object.keys(deploy.jobs), ['deploy', 'rollback']);
+  for (const id of ['deploy', 'rollback']) {
+    assert.equal(deploy.jobs[id].environment, '${{ inputs.environment }}');
+    assert.equal(deploy.jobs[id].concurrency.group, 'stack-${{ inputs.environment }}');
+    assert.equal(deploy.jobs[id].concurrency['cancel-in-progress'], false);
+  }
+  const brake = deploy.jobs.deploy.steps.find((step: Doc) => step.id === 'pause');
+  assert.equal(brake.env.PAUSED, '${{ vars.STARCI_DEPLOY_PAUSED }}');
+  assert.equal(brake.env.AUTO, '${{ inputs.auto }}', 'only an automatic deploy is braked: the dispatch still works');
+  const paused = deploy.jobs.deploy.steps.slice(deploy.jobs.deploy.steps.indexOf(brake) + 1);
+  assert.ok(paused.length > 5 && paused.every((step: Doc) => String(step.if).includes("steps.pause.outputs.paused != 'true'")), 'every step after the brake waits for it');
+  const run = deploy.jobs.deploy.steps.find((step: Doc) => step.name === 'deploy the release');
+  assert.match(run.run, /starci app stack deploy --env "\$STACK_ENVIRONMENT" \\\n\s+--image "api=\$IMAGE_API" \\\n\s+--image "web=\$IMAGE_WEB" \\\n\s+--sha "\$GITHUB_SHA" --ci-run "\$CI_RUN"/u);
+  assert.equal(run.env.IMAGE_API, '${{ steps.images.outputs.api }}');
+  assert.equal(run.env.PUBLIC_HOST, '${{ vars.PUBLIC_HOST }}');
+  // Nothing but the server identity is a secret of a deploy: the transport is the sealed member vps-ci, and the log names no host.
+  const secrets = [...text.matchAll(/secrets\.([A-Z_]+)/gu)].map((match) => match[1]);
+  // The age key, and the read-only seed token the deploy step clones a private data-set repository with (owner 2026-11-29).
+  assert.deepEqual([...new Set(secrets)], ['SOPS_AGE_KEY', 'SEED_STANDARD_TOKEN']);
+  assert.doesNotMatch(text, /VPS_SSH_KEY|VPS_KNOWN_HOSTS|VPS_HOST|VPS_USER/u);
+  assert.match(text, /vps-ci/u);
+  // The images are read from the registry by the workflow token, never pushed by a deploy.
+  assert.equal(deploy.jobs.deploy.permissions.packages, 'read');
+  assert.match(String(deploy.jobs.deploy.steps.find((step: Doc) => step.name === 'CI run of the commit').run), /no green CI run of this commit/u);
+});
+
+test(`every job that opens a sealed member installs a pinned, checksum-verified age right after SOPS (connect, deploy, rollback, sealed build values)`, (t) => {
+  for (const custody of [undefined, 'ci-key'] as const) {
+    const stack: DeclaredStack = { ...TWO, environments: [environment('staging'), { ...environment('production'), ...(custody ? { custody } : {}) }] };
+    const workflows = rendered(stack);
+    const jobs: [string, Doc][] = [
+      ...['deploy', 'rollback'].map((id): [string, Doc] => [`stack-deploy ${id}`, parseWorkflow(workflows['stack-deploy']!).jobs[id]]),
+      ['images image-sealed', parseWorkflow(workflows['images']!).jobs['image-sealed']],
+    ];
+    for (const [label, job] of jobs) {
+      const steps: Doc[] = job.steps;
+      const sops = steps.findIndex((step) => step.name === 'install SOPS' || String(step.uses ?? '').startsWith('mdgreenwald/mozilla-sops-action@'));
+      const age = steps.findIndex((step) => step.name === 'install age');
+      const opens = steps.findIndex((step) => JSON.stringify(step).includes('secrets.SOPS_AGE_KEY'));
+      assert.ok(sops >= 0 && age === sops + 1, `${label}: install age comes right after install SOPS`);
+      assert.ok(opens > age, `${label}: age is installed before the key is read`);
+      const step = steps[age];
+      assert.equal(step.env.AGE_VERSION, AGE_VERSION);
+      assert.match(AGE_VERSION, /^v\d+\.\d+\.\d+$/u, 'a fixed release');
+      assert.equal(step.env.AGE_SHA256, AGE_SHA256);
+      assert.match(AGE_SHA256, /^[0-9a-f]{64}$/u, 'a full sha256');
+      const script = String(step.run);
+      assert.ok(script.indexOf('sha256sum -c -') > script.indexOf('curl ') && script.indexOf('sha256sum -c -') < script.indexOf('tar -xzf'), `${label}: the digest is checked before extraction`);
+      assert.match(script, /age\/age age\/age-keygen/u, 'both binaries are extracted');
+      assert.match(script, /GITHUB_PATH/u);
+      // A GITHUB_PATH entry applies only to later steps: this step runs both binaries by their absolute path, never by bare name.
+      assert.match(script, /"\$RUNNER_TEMP\/age-bin\/age" --version/u, `${label}: age is proved by its absolute path`);
+      assert.match(script, /"\$RUNNER_TEMP\/age-bin\/age-keygen" --version/u, `${label}: age-keygen is proved by its absolute path`);
+      assert.doesNotMatch(script, /^\s*age(-keygen)?\s/mu, `${label}: no bare age call in the step that extends GITHUB_PATH`);
+      assert.doesNotMatch(script, /apt(-get)?\s+install|\|\s*(ba)?sh/u, 'no unpinned package install and no streamed installer');
     }
-    // The checks never run on a plan that left them out; sonar and the Codecov upload run on every full run and on a push the plan reports them for,
-    // and only a full run judges the Sonar quality gate.
-    for (const id of ['fast', 'lint', 'test', 'build']) assert.equal(ci.jobs[id].if, "${{ needs.plan.outputs.checks == 'true' }}", id);
-    assert.equal(ci.jobs.sonar.if, "${{ needs.plan.outputs.full == 'true' || needs.plan.outputs.sonar == 'report' }}");
-    const upload = ci.jobs.coverage.steps.find((step: Doc) => step.name === 'coverage upload');
-    assert.equal(upload.if, "${{ !cancelled() && (needs.plan.outputs.full == 'true' || needs.plan.outputs.codecov == 'report') }}");
-    assert.equal(upload.with.fail_ci_if_error, true, 'an upload that runs is required, report or not');
-    const gate = ci.jobs.sonar.steps.find((step: Doc) => String(step.uses).startsWith('SonarSource/sonarqube-quality-gate-action@'));
-    assert.equal(gate.if, "${{ !cancelled() && needs.plan.outputs.full == 'true' }}");
-    assert.deepEqual(ci.on.push.branches, ['main', 'release/candidate-*'], 'no branch profile: main and the candidates');
-    assert.equal(ci.jobs.fast.steps.find((step: Doc) => step.name === 'format').run, 'npx --no-install starci app check --gate format --env prod');
-  });
-
-  test(`the plan job decides full, defer and reuse from the event, the ref and the green candidate run`, () => {
-    const ci: Doc = parseWorkflow(rendered(edition, TWO)['ci']!);
-    const plan: Doc = ci.jobs.plan.steps.find((step: Doc) => step.id === 'plan');
-    assert.equal(ci.jobs.plan.permissions.actions, 'read');
-    assert.match(plan.run, /actions\/workflows\/ci\.yml\/runs\?head_sha=\$\{GITHUB_SHA\}&event=push&status=success/u, 'the candidate run of the same commit is reused');
-    assert.match(plan.run, /startswith\("release\/candidate-"\)/u);
-    assert.match(plan.run, /git tag --points-at "\$GITHUB_SHA" --list 'v\*'/u, 'a main push of a tagged commit defers to the tag run');
-    assert.match(plan.run, /does not match the package version/u);
-    for (const output of ['checks', 'images', 'push', 'full', 'release', 'ci_run', 'sonar', 'codecov']) assert.ok(ci.jobs.plan.outputs[output], output);
-    assert.match(plan.run, /sonar=blocking codecov=blocking/u, 'every run judges sonar and codecov as main does unless a branch profile reports them');
-    assert.doesNotMatch(plan.run, /case "\$GITHUB_REF_NAME"/u, 'no branch profile, no profile case');
-    assert.equal(ci.jobs.plan.steps[0].with['fetch-depth'], 0);
-  });
-
-  test(`images.yml is a reusable workflow: sha tags, SBOM and provenance, the sealed job on a release only, the digests collected`, () => {
-    const images: Doc = parseWorkflow(rendered(edition, TWO)['images']!);
-    assert.deepEqual(Object.keys(images.on), ['workflow_call']);
-    assert.deepEqual(Object.keys(images.on.workflow_call.inputs), ['push', 'release']);
-    assert.equal(images.on.workflow_call.outputs.refs.value, '${{ jobs.collect.outputs.refs }}');
-    assert.deepEqual(Object.keys(images.jobs), ['image', 'image-sealed', 'collect']);
-    assert.equal(images.jobs.image.environment, undefined, 'an image with no sealed build value builds with no environment and no secret');
-    assert.equal(images.jobs['image-sealed'].environment, 'production');
-    assert.equal(images.jobs['image-sealed'].if, '${{ inputs.release }}');
-    assert.deepEqual(images.jobs['image-sealed'].strategy.matrix.include.map((entry: Doc) => entry.name), ['web']);
-    for (const id of ['image', 'image-sealed']) {
-      const build = images.jobs[id].steps.find((step: Doc) => String(step.uses).startsWith('docker/build-push-action@'));
-      assert.equal(build.with.tags, '${{ steps.names.outputs.repo }}:sha-${{ github.sha }}', 'only the immutable commit tag is pushed by the build');
-      assert.equal(build.with.sbom, true);
-      assert.equal(build.with.provenance, 'mode=max');
-      assert.equal(build.with.platforms, 'linux/amd64');
-      assert.equal(build.with.push, '${{ inputs.push && matrix.deployed }}');
-      assert.equal(build.with['cache-from'], 'type=gha,scope=${{ matrix.name }}');
-      const retag = images.jobs[id].steps.find((step: Doc) => step.name === 'tag the release');
-      assert.match(retag.run, /imagetools create --tag "\$REPO:\$GITHUB_REF_NAME" "\$REPO:sha-\$GITHUB_SHA"/u, 'the release name is a retag of the digest, not a rebuild');
-      assert.match(retag.if, /^\$\{\{ inputs\.release && inputs\.push/u);
-    }
-    assert.equal(images.jobs['image-sealed'].steps.some((step: Doc) => step.env?.SOPS_AGE_KEY), true);
-    assert.equal(images.jobs.image.steps.some((step: Doc) => step.env?.SOPS_AGE_KEY), false, 'the public job reads no secret');
-    const collect = images.jobs.collect.steps.find((step: Doc) => step.id === 'refs');
-    assert.match(collect.run, /api core false\nweb web true\nLIST/u);
-    assert.match(collect.run, /\^sha256:\[0-9a-f\]\{64\}\$/u, 'only a digest is accepted');
-  });
-
-  test(`stack-deploy.yml is reusable and dispatchable, brakes on STARCI_DEPLOY_PAUSED and opens only the age key of its environment`, () => {
-    const text = rendered(edition, TWO)['stack-deploy']!;
-    const deploy: Doc = parseWorkflow(text);
-    assert.deepEqual(Object.keys(deploy.on).sort(), ['workflow_call', 'workflow_dispatch']);
-    assert.deepEqual(deploy.on.workflow_dispatch.inputs.operation.options, ['deploy', 'redeploy', 'rollback']);
-    assert.deepEqual(Object.keys(deploy.jobs), ['deploy', 'rollback']);
-    for (const id of ['deploy', 'rollback']) {
-      assert.equal(deploy.jobs[id].environment, '${{ inputs.environment }}');
-      assert.equal(deploy.jobs[id].concurrency.group, 'stack-${{ inputs.environment }}');
-      assert.equal(deploy.jobs[id].concurrency['cancel-in-progress'], false);
-    }
-    const brake = deploy.jobs.deploy.steps.find((step: Doc) => step.id === 'pause');
-    assert.equal(brake.env.PAUSED, '${{ vars.STARCI_DEPLOY_PAUSED }}');
-    assert.equal(brake.env.AUTO, '${{ inputs.auto }}', 'only an automatic deploy is braked: the dispatch still works');
-    const paused = deploy.jobs.deploy.steps.slice(deploy.jobs.deploy.steps.indexOf(brake) + 1);
-    assert.ok(paused.length > 5 && paused.every((step: Doc) => String(step.if).includes("steps.pause.outputs.paused != 'true'")), 'every step after the brake waits for it');
-    const run = deploy.jobs.deploy.steps.find((step: Doc) => step.name === 'deploy the release');
-    assert.match(run.run, /starci app stack deploy --env "\$STACK_ENVIRONMENT" \\\n\s+--image "api=\$IMAGE_API" \\\n\s+--image "web=\$IMAGE_WEB" \\\n\s+--sha "\$GITHUB_SHA" --ci-run "\$CI_RUN"/u);
-    assert.equal(run.env.IMAGE_API, '${{ steps.images.outputs.api }}');
-    assert.equal(run.env.PUBLIC_HOST, '${{ vars.PUBLIC_HOST }}');
-    // Nothing but the server identity is a secret of a deploy: the transport is the sealed member vps-ci, and the log names no host.
-    const secrets = [...text.matchAll(/secrets\.([A-Z_]+)/gu)].map((match) => match[1]);
-    // The age key, and the read-only seed token the deploy step clones a private data-set repository with (owner 2026-11-29).
-    assert.deepEqual([...new Set(secrets)], ['SOPS_AGE_KEY', 'SEED_STANDARD_TOKEN']);
-    assert.doesNotMatch(text, /VPS_SSH_KEY|VPS_KNOWN_HOSTS|VPS_HOST|VPS_USER/u);
-    assert.match(text, /vps-ci/u);
-    // The images are read from the registry by the workflow token, never pushed by a deploy.
-    assert.equal(deploy.jobs.deploy.permissions.packages, 'read');
-    assert.match(String(deploy.jobs.deploy.steps.find((step: Doc) => step.name === 'CI run of the commit').run), /no green CI run of this commit/u);
-  });
-
-  test(`every job that opens a sealed member installs a pinned, checksum-verified age right after SOPS (connect, deploy, rollback, sealed build values)`, (t) => {
-    for (const custody of [undefined, 'ci-key'] as const) {
-      const stack: DeclaredStack = { ...TWO, environments: [environment('staging'), { ...environment('production'), ...(custody ? { custody } : {}) }] };
-      const workflows = rendered(edition, stack);
-      const jobs: [string, Doc][] = [
-        ...['deploy', 'rollback'].map((id): [string, Doc] => [`stack-deploy ${id}`, parseWorkflow(workflows['stack-deploy']!).jobs[id]]),
-        ['images image-sealed', parseWorkflow(workflows['images']!).jobs['image-sealed']],
-      ];
-      for (const [label, job] of jobs) {
-        const steps: Doc[] = job.steps;
-        const sops = steps.findIndex((step) => step.name === 'install SOPS' || String(step.uses ?? '').startsWith('mdgreenwald/mozilla-sops-action@'));
-        const age = steps.findIndex((step) => step.name === 'install age');
-        const opens = steps.findIndex((step) => JSON.stringify(step).includes('secrets.SOPS_AGE_KEY'));
-        assert.ok(sops >= 0 && age === sops + 1, `${label}: install age comes right after install SOPS`);
-        assert.ok(opens > age, `${label}: age is installed before the key is read`);
-        const step = steps[age];
-        assert.equal(step.env.AGE_VERSION, AGE_VERSION);
-        assert.match(AGE_VERSION, /^v\d+\.\d+\.\d+$/u, 'a fixed release');
-        assert.equal(step.env.AGE_SHA256, AGE_SHA256);
-        assert.match(AGE_SHA256, /^[0-9a-f]{64}$/u, 'a full sha256');
-        const script = String(step.run);
-        assert.ok(script.indexOf('sha256sum -c -') > script.indexOf('curl ') && script.indexOf('sha256sum -c -') < script.indexOf('tar -xzf'), `${label}: the digest is checked before extraction`);
-        assert.match(script, /age\/age age\/age-keygen/u, 'both binaries are extracted');
-        assert.match(script, /GITHUB_PATH/u);
-        // A GITHUB_PATH entry applies only to later steps: this step runs both binaries by their absolute path, never by bare name.
-        assert.match(script, /"\$RUNNER_TEMP\/age-bin\/age" --version/u, `${label}: age is proved by its absolute path`);
-        assert.match(script, /"\$RUNNER_TEMP\/age-bin\/age-keygen" --version/u, `${label}: age-keygen is proved by its absolute path`);
-        assert.doesNotMatch(script, /^\s*age(-keygen)?\s/mu, `${label}: no bare age call in the step that extends GITHUB_PATH`);
-        assert.doesNotMatch(script, /apt(-get)?\s+install|\|\s*(ba)?sh/u, 'no unpinned package install and no streamed installer');
-      }
-      // The deploy job's age step waits for the pause brake like every step after it.
-      const deploySteps: Doc[] = parseWorkflow(workflows['stack-deploy']!).jobs.deploy.steps;
-      assert.match(String(deploySteps.find((step) => step.name === 'install age')!.if), /steps\.pause\.outputs\.paused != 'true'/u);
-      // R251 and the supply-chain rules accept the rendered workflows.
-      const root = tree(t, workflows);
-      fs.mkdirSync(path.join(root, '.starcistacks'), { recursive: true });
-      const yaml = ['environments:', '  staging:', '    deploy: {}', '  production:', '    deploy:', custody ? `      custody: ${custody}` : '      {}'].join('\n');
-      fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `${yaml}\n`);
-      const findings = deployWorkflowFindings({ repoRoot: root, files: files(workflows), repo: { kind: 'app', edition }, isRoot: true, read: reader(workflows) });
-      assert.deepEqual(findings.map((finding) => finding.message), [], `custody ${custody ?? 'environment'}`);
-    }
-  });
-
-  test(`a ci-key environment dispatches by choice, binds no Environment for its name, reads the repository's CI key and pause, and R251 accepts it only so`, (t) => {
-    const stack: DeclaredStack = { ...TWO, environments: [environment('staging'), { ...environment('production'), custody: 'ci-key' }] };
-    const workflows = rendered(edition, stack);
-    const text = workflows['stack-deploy']!;
-    const deploy: Doc = parseWorkflow(text);
-    const input = deploy.on.workflow_dispatch.inputs.environment;
-    assert.deepEqual([input.type, input.options], ['choice', ['staging', 'production']], 'a Free repository has no environment list');
-    for (const id of ['deploy', 'rollback']) {
-      assert.equal(deploy.jobs[id].environment, "${{ (inputs.environment != 'production') && inputs.environment || '' }}", 'staging binds its Environment, production none');
-      const guard = deploy.jobs[id].steps.findIndex((step: Doc) => step.run === '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1');
-      const key = deploy.jobs[id].steps.findIndex((step: Doc) => JSON.stringify(step).includes('secrets.SOPS_AGE_KEY'));
-      assert.ok(guard >= 0 && guard < key, `${id}: the release-tag guard runs before the key is read`);
-    }
-    const brake = deploy.jobs.deploy.steps.find((step: Doc) => step.id === 'pause');
-    assert.equal(brake.env.PAUSED, "${{ (inputs.environment == 'production' && (vars.STARCI_DEPLOY_PAUSED_PRODUCTION || 'false')) || vars.STARCI_DEPLOY_PAUSED }}");
-    assert.deepEqual([...new Set([...text.matchAll(/secrets\.([A-Z_]+)/gu)].map((match) => match[1]))], ['SOPS_AGE_KEY', 'SEED_STANDARD_TOKEN'], 'the CI key under its one name, and the read-only seed token');
-    assert.doesNotMatch(text, /SOPS_AGE_KEY_|secrets\[/u, 'no per-environment key and no dynamic secret');
-    assert.notEqual(text, rendered(edition, TWO)['stack-deploy'], 'only a ci-key environment changes the render');
-
-    const declaration = (custody: string) => `environments:\n  staging:\n    deploy: {}\n  production:\n    deploy:\n      custody: ${custody}\n`;
-    const judge = (texts: Record<string, string>, custody = 'ci-key') => {
-      const root = tree(t, texts);
-      fs.mkdirSync(path.join(root, '.starcistacks'), { recursive: true });
-      fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), declaration(custody));
-      return deployWorkflowFindings({ repoRoot: root, files: files(texts), repo: { kind: 'app', edition }, isRoot: true, read: reader(texts) }).filter((finding) => finding.code === 'HFS_DEPLOY_WORKFLOW').map((finding) => finding.message);
-    };
-    assert.deepEqual(judge(workflows), []);
-    const unguarded = text.replaceAll(`      - name: require release tag\n        shell: bash\n        run: '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1'\n`, '');
-    assert.notEqual(unguarded, text);
-    const without = judge({ ...workflows, 'stack-deploy': unguarded });
-    assert.equal(without.length, 2, without.join('\n'));
-    assert.match(without[0]!, /job deploy leaves production without an environment and so reads the repository's SOPS_AGE_KEY; its first steps must be the release-tag guard/u);
-    assert.match(judge(workflows, 'environment').join('\n'), /leaves production without an environment .*production is not declared deploy\.custody ci-key/u);
-    // images.yml: the sealed job of the ci-key release environment binds none and reads the CI key, behind its release-only guard.
-    const images: Doc = parseWorkflow(workflows['images']!);
-    const sealed = images.jobs['image-sealed'];
-    assert.equal(sealed.environment, undefined, 'production binds no Environment');
-    assert.equal(sealed.if, '${{ inputs.release }}', 'the sealed job still runs on a release only');
-    assert.ok(sealed.steps.some((step: Doc) => step.if === '${{ inputs.release }}' && String(step.run).includes('[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1')), 'the release-tag guard is kept');
-    assert.match(JSON.stringify(sealed.steps), /secrets\.SOPS_AGE_KEY \}\}/u);
-    assert.equal(parseWorkflow(rendered(edition, TWO)['images']!).jobs['image-sealed'].environment, 'production', 'environment custody keeps its binding');
-    // ci.yml hands its secrets to every call that opens a sealed member: a called workflow reads only the secrets its caller passes, an
-    // Environment secret of a bound job included, so without the inheritance SOPS_AGE_KEY reads empty (`SOPS_AGE_KEY is explicitly empty`).
-    const ci: Doc = parseWorkflow(workflows['ci']!);
-    assert.deepEqual([ci.jobs.images.secrets, ci.jobs['deploy-production'].secrets, ci.jobs['deploy-staging'].secrets], ['inherit', 'inherit', 'inherit']);
-    const before: Doc = parseWorkflow(rendered(edition, TWO)['ci']!);
-    assert.deepEqual([before.jobs.images.secrets, before.jobs['deploy-production'].secrets, before.jobs['deploy-staging'].secrets], ['inherit', 'inherit', 'inherit'], 'environment custody inherits too');
-    const unguardedImages = workflows['images']!.replaceAll('          [[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1\n', '');
-    assert.notEqual(unguardedImages, workflows['images']);
-    assert.match(judge({ ...workflows, images: unguardedImages }).join('\n'), /images\.yml: job image-sealed leaves production without an environment .*its first steps must be the release-tag guard/u);
-    const withoutInherit = workflows['ci']!.replace(/(  deploy-staging:\n(?:    .*\n)*?    uses: \.\/\.github\/workflows\/stack-deploy\.yml\n)    secrets: inherit\n/u, '$1');
-    assert.notEqual(withoutInherit, workflows['ci']);
-    assert.match(judge({ ...workflows, ci: withoutInherit }).join('\n'), /ci\.yml: job deploy-staging calls stack-deploy\.yml without `secrets: inherit`/u, 'every stack-deploy caller inherits');
-    const inheritsElsewhere = workflows['ci']!.replace(/(  deploy-staging:\n(?:    .*\n)*?)    uses: \.\/\.github\/workflows\/stack-deploy\.yml\n/u, '$1    uses: ./.github/workflows/other-deploy.yml\n');
-    assert.notEqual(inheritsElsewhere, workflows['ci']);
-    assert.match(judge({ ...workflows, ci: inheritsElsewhere }).join('\n'), /ci\.yml: inherited secrets are forbidden/u, 'only a stack-deploy.yml call inherits');
-    assert.match(judge({ ...workflows, 'api-deploy': text }).join('\n'), /api-deploy\.yml: job deploy leaves production without an environment .*only stack-deploy\.yml may leave a name unbound/u);
-  });
-
-  test(`the rendered pipeline passes the rules that judge an app, and is prettier-stable`, (t) => {
-    const workflows = rendered(edition, TWO);
+    // The deploy job's age step waits for the pause brake like every step after it.
+    const deploySteps: Doc[] = parseWorkflow(workflows['stack-deploy']!).jobs.deploy.steps;
+    assert.match(String(deploySteps.find((step) => step.name === 'install age')!.if), /steps\.pause\.outputs\.paused != 'true'/u);
+    // R251 and the supply-chain rules accept the rendered workflows.
     const root = tree(t, workflows);
-    const ctx = { repoRoot: root, files: files(workflows), repo: { kind: 'app', edition }, isRoot: true, read: reader(workflows) };
-    assert.deepEqual(deployWorkflowFindings(ctx), []);
-    assert.deepEqual(supplyChainFindings(ctx).filter((finding) => ['HFS_WORKFLOW_PIN', 'HFS_SBOM_MISSING', 'HFS_AUDIT_STEP_MISSING'].includes(finding.code)), []);
-    assert.deepEqual(releaseProvenanceFindings({ repoRoot: root, files: ['package.json', ...files(workflows)], repo: { kind: 'app', edition }, isRoot: true }), []);
-    assert.deepEqual(workflowContextsFindings(ctx), []);
-    assert.deepEqual(ciStandardFindings({ doc: parseWorkflow(workflows['ci']!), file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
-    for (const name of WORKFLOWS.filter((workflow) => workflows[workflow])) {
-      const text = workflows[name]!;
-      assert.doesNotMatch(text, /^\s*(?:pull_request_target|workflow_run|schedule)\s*:/mu, name);
-      assert.doesNotMatch(text, /self-hosted/u, name);
-      assert.doesNotMatch(text, /continue-on-error|\|\| true/u, name);
-    }
-  });
+    fs.mkdirSync(path.join(root, '.starcistacks'), { recursive: true });
+    const yaml = ['environments:', '  staging:', '    deploy: {}', '  production:', '    deploy:', custody ? `      custody: ${custody}` : '      {}'].join('\n');
+    fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `${yaml}\n`);
+    const findings = deployWorkflowFindings({ repoRoot: root, files: files(workflows), repo: { kind: 'app' }, isRoot: true, read: reader(workflows) });
+    assert.deepEqual(findings.map((finding) => finding.message), [], `custody ${custody ?? 'environment'}`);
+  }
+});
 
-  test(`actionlint accepts the rendered pipeline when the machine has it`, (t) => {
-    const probe = spawnSync('actionlint', ['-version'], { encoding: 'utf8', windowsHide: true });
-    if (probe.error || probe.status !== 0) return t.skip('actionlint is not installed here');
-    const workflows = rendered(edition, TWO);
-    const root = tree(t, workflows);
-    const out = spawnSync('actionlint', ['-shellcheck=', ...files(workflows).map((file) => path.join(root, file))], { encoding: 'utf8', windowsHide: true });
-    assert.equal(out.status, 0, `${out.stdout}${out.stderr}`);
-  });
+test(`a ci-key environment dispatches by choice, binds no Environment for its name, reads the repository's CI key and pause, and R251 accepts it only so`, (t) => {
+  const stack: DeclaredStack = { ...TWO, environments: [environment('staging'), { ...environment('production'), custody: 'ci-key' }] };
+  const workflows = rendered(stack);
+  const text = workflows['stack-deploy']!;
+  const deploy: Doc = parseWorkflow(text);
+  const input = deploy.on.workflow_dispatch.inputs.environment;
+  assert.deepEqual([input.type, input.options], ['choice', ['staging', 'production']], 'a Free repository has no environment list');
+  for (const id of ['deploy', 'rollback']) {
+    assert.equal(deploy.jobs[id].environment, "${{ (inputs.environment != 'production') && inputs.environment || '' }}", 'staging binds its Environment, production none');
+    const guard = deploy.jobs[id].steps.findIndex((step: Doc) => step.run === '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1');
+    const key = deploy.jobs[id].steps.findIndex((step: Doc) => JSON.stringify(step).includes('secrets.SOPS_AGE_KEY'));
+    assert.ok(guard >= 0 && guard < key, `${id}: the release-tag guard runs before the key is read`);
+  }
+  const brake = deploy.jobs.deploy.steps.find((step: Doc) => step.id === 'pause');
+  assert.equal(brake.env.PAUSED, "${{ (inputs.environment == 'production' && (vars.STARCI_DEPLOY_PAUSED_PRODUCTION || 'false')) || vars.STARCI_DEPLOY_PAUSED }}");
+  assert.deepEqual([...new Set([...text.matchAll(/secrets\.([A-Z_]+)/gu)].map((match) => match[1]))], ['SOPS_AGE_KEY', 'SEED_STANDARD_TOKEN'], 'the CI key under its one name, and the read-only seed token');
+  assert.doesNotMatch(text, /SOPS_AGE_KEY_|secrets\[/u, 'no per-environment key and no dynamic secret');
+  assert.notEqual(text, rendered(TWO)['stack-deploy'], 'only a ci-key environment changes the render');
 
-  test(`an app with no auto environment renders no deploy job; one with no image renders no collect job and no images input`, () => {
-    const manual: DeclaredStack = { ...TWO, environments: [environment('staging', false), environment('production', false)] };
-    assert.deepEqual(Object.keys(parseWorkflow(rendered(edition, manual)['ci']!).jobs).filter((id) => id.startsWith('deploy-')), []);
-    const bare = rendered(edition, { images: [], passEnv: [], imageEnvironments: {}, environments: [] });
-    const images: Doc = parseWorkflow(bare['images']!);
-    assert.deepEqual(Object.keys(images.jobs), ['image']);
-    assert.equal(images.on.workflow_call.outputs, undefined);
-    const ci: Doc = parseWorkflow(bare['ci']!);
-    assert.equal(Object.keys(ci.jobs).some((id) => id.startsWith('deploy-')), false);
-  });
+  const declaration = (custody: string) => `environments:\n  staging:\n    deploy: {}\n  production:\n    deploy:\n      custody: ${custody}\n`;
+  const judge = (texts: Record<string, string>, custody = 'ci-key') => {
+    const root = tree(t, texts);
+    fs.mkdirSync(path.join(root, '.starcistacks'), { recursive: true });
+    fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), declaration(custody));
+    return deployWorkflowFindings({ repoRoot: root, files: files(texts), repo: { kind: 'app' }, isRoot: true, read: reader(texts) }).filter((finding) => finding.code === 'HFS_DEPLOY_WORKFLOW').map((finding) => finding.message);
+  };
+  assert.deepEqual(judge(workflows), []);
+  const unguarded = text.replaceAll(`      - name: require release tag\n        shell: bash\n        run: '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1'\n`, '');
+  assert.notEqual(unguarded, text);
+  const without = judge({ ...workflows, 'stack-deploy': unguarded });
+  assert.equal(without.length, 2, without.join('\n'));
+  assert.match(without[0]!, /job deploy leaves production without an environment and so reads the repository's SOPS_AGE_KEY; its first steps must be the release-tag guard/u);
+  assert.match(judge(workflows, 'environment').join('\n'), /leaves production without an environment .*production is not declared deploy\.custody ci-key/u);
+  // images.yml: the sealed job of the ci-key release environment binds none and reads the CI key, behind its release-only guard.
+  const images: Doc = parseWorkflow(workflows['images']!);
+  const sealed = images.jobs['image-sealed'];
+  assert.equal(sealed.environment, undefined, 'production binds no Environment');
+  assert.equal(sealed.if, '${{ inputs.release }}', 'the sealed job still runs on a release only');
+  assert.ok(sealed.steps.some((step: Doc) => step.if === '${{ inputs.release }}' && String(step.run).includes('[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1')), 'the release-tag guard is kept');
+  assert.match(JSON.stringify(sealed.steps), /secrets\.SOPS_AGE_KEY \}\}/u);
+  assert.equal(parseWorkflow(rendered(TWO)['images']!).jobs['image-sealed'].environment, 'production', 'environment custody keeps its binding');
+  // ci.yml hands its secrets to every call that opens a sealed member: a called workflow reads only the secrets its caller passes, an
+  // Environment secret of a bound job included, so without the inheritance SOPS_AGE_KEY reads empty (`SOPS_AGE_KEY is explicitly empty`).
+  const ci: Doc = parseWorkflow(workflows['ci']!);
+  assert.deepEqual([ci.jobs.images.secrets, ci.jobs['deploy-production'].secrets, ci.jobs['deploy-staging'].secrets], ['inherit', 'inherit', 'inherit']);
+  const before: Doc = parseWorkflow(rendered(TWO)['ci']!);
+  assert.deepEqual([before.jobs.images.secrets, before.jobs['deploy-production'].secrets, before.jobs['deploy-staging'].secrets], ['inherit', 'inherit', 'inherit'], 'environment custody inherits too');
+  const unguardedImages = workflows['images']!.replaceAll('          [[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1\n', '');
+  assert.notEqual(unguardedImages, workflows['images']);
+  assert.match(judge({ ...workflows, images: unguardedImages }).join('\n'), /images\.yml: job image-sealed leaves production without an environment .*its first steps must be the release-tag guard/u);
+  const withoutInherit = workflows['ci']!.replace(/(  deploy-staging:\n(?:    .*\n)*?    uses: \.\/\.github\/workflows\/stack-deploy\.yml\n)    secrets: inherit\n/u, '$1');
+  assert.notEqual(withoutInherit, workflows['ci']);
+  assert.match(judge({ ...workflows, ci: withoutInherit }).join('\n'), /ci\.yml: job deploy-staging calls stack-deploy\.yml without `secrets: inherit`/u, 'every stack-deploy caller inherits');
+  const inheritsElsewhere = workflows['ci']!.replace(/(  deploy-staging:\n(?:    .*\n)*?)    uses: \.\/\.github\/workflows\/stack-deploy\.yml\n/u, '$1    uses: ./.github/workflows/other-deploy.yml\n');
+  assert.notEqual(inheritsElsewhere, workflows['ci']);
+  assert.match(judge({ ...workflows, ci: inheritsElsewhere }).join('\n'), /ci\.yml: inherited secrets are forbidden/u, 'only a stack-deploy.yml call inherits');
+  assert.match(judge({ ...workflows, 'api-deploy': text }).join('\n'), /api-deploy\.yml: job deploy leaves production without an environment .*only stack-deploy\.yml may leave a name unbound/u);
+});
 
-  test(`with Sonar disabled the verdict neither needs nor expects a sonar job`, () => {
-    const quality = qualityServices({ services: { sonar: { mode: 'disabled' } } });
-    const ci: Doc = parseWorkflow(rendered(edition, TWO, quality)['ci']!);
-    assert.equal(ci.jobs.sonar, undefined);
-    assert.deepEqual(ci.jobs.verdict.needs, ['plan', 'fast', 'lint', 'test', 'coverage', 'build', 'images']);
-    assert.doesNotMatch(String(ci.jobs.verdict.steps[0].run), /expect sonar/u);
-    assert.deepEqual(ciStandardFindings({ doc: ci, file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
-  });
+test(`the rendered pipeline passes the rules that judge an app, and is prettier-stable`, (t) => {
+  const workflows = rendered(TWO);
+  const root = tree(t, workflows);
+  const ctx = { repoRoot: root, files: files(workflows), repo: { kind: 'app' }, isRoot: true, read: reader(workflows) };
+  assert.deepEqual(deployWorkflowFindings(ctx), []);
+  assert.deepEqual(supplyChainFindings(ctx).filter((finding) => ['HFS_WORKFLOW_PIN', 'HFS_SBOM_MISSING', 'HFS_AUDIT_STEP_MISSING'].includes(finding.code)), []);
+  assert.deepEqual(releaseProvenanceFindings({ repoRoot: root, files: ['package.json', ...files(workflows)], repo: { kind: 'app' }, isRoot: true }), []);
+  assert.deepEqual(workflowContextsFindings(ctx), []);
+  assert.deepEqual(ciStandardFindings({ doc: parseWorkflow(workflows['ci']!), file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
+  for (const name of WORKFLOWS.filter((workflow) => workflows[workflow])) {
+    const text = workflows[name]!;
+    assert.doesNotMatch(text, /^\s*(?:pull_request_target|workflow_run|schedule)\s*:/mu, name);
+    assert.doesNotMatch(text, /self-hosted/u, name);
+    assert.doesNotMatch(text, /continue-on-error|\|\| true/u, name);
+  }
+});
 
-  test(`ci.imageCache registry caches the layers in the registry, deploy.platforms adds QEMU for another architecture`, () => {
-    const registry = parseWorkflow(rendered(edition, { ...TWO, imageCache: 'registry' })['images']!);
-    const build = registry.jobs.image.steps.find((step: Doc) => String(step.uses).startsWith('docker/build-push-action@'));
-    assert.equal(build.with['cache-from'], 'type=registry,ref=${{ steps.names.outputs.repo }}:buildcache');
-    assert.match(build.with['cache-to'], /type=registry,ref=\{0\}:buildcache,mode=max/u);
-    const arm = parseWorkflow(rendered(edition, { ...TWO, environments: [{ ...environment('production'), platforms: ['linux/amd64', 'linux/arm64'] }] })['images']!);
-    const armBuild = arm.jobs.image.steps.find((step: Doc) => String(step.uses).startsWith('docker/build-push-action@'));
-    assert.equal(armBuild.with.platforms, 'linux/amd64,linux/arm64');
-    assert.ok(arm.jobs.image.steps.some((step: Doc) => String(step.uses).startsWith('docker/setup-qemu-action@')));
-  });
-}
+test(`actionlint accepts the rendered pipeline when the machine has it`, (t) => {
+  const probe = spawnSync('actionlint', ['-version'], { encoding: 'utf8', windowsHide: true });
+  if (probe.error || probe.status !== 0) return t.skip('actionlint is not installed here');
+  const workflows = rendered(TWO);
+  const root = tree(t, workflows);
+  const out = spawnSync('actionlint', ['-shellcheck=', ...files(workflows).map((file) => path.join(root, file))], { encoding: 'utf8', windowsHide: true });
+  assert.equal(out.status, 0, `${out.stdout}${out.stderr}`);
+});
+
+test(`an app with no auto environment renders no deploy job; one with no image renders no collect job and no images input`, () => {
+  const manual: DeclaredStack = { ...TWO, environments: [environment('staging', false), environment('production', false)] };
+  assert.deepEqual(Object.keys(parseWorkflow(rendered(manual)['ci']!).jobs).filter((id) => id.startsWith('deploy-')), []);
+  const bare = rendered({ images: [], passEnv: [], imageEnvironments: {}, environments: [] });
+  const images: Doc = parseWorkflow(bare['images']!);
+  assert.deepEqual(Object.keys(images.jobs), ['image']);
+  assert.equal(images.on.workflow_call.outputs, undefined);
+  const ci: Doc = parseWorkflow(bare['ci']!);
+  assert.equal(Object.keys(ci.jobs).some((id) => id.startsWith('deploy-')), false);
+});
+
+test(`with Sonar disabled the verdict neither needs nor expects a sonar job`, () => {
+  const quality = qualityServices({ services: { sonar: { mode: 'disabled' } } });
+  const ci: Doc = parseWorkflow(rendered(TWO, quality)['ci']!);
+  assert.equal(ci.jobs.sonar, undefined);
+  assert.deepEqual(ci.jobs.verdict.needs, ['plan', 'fast', 'lint', 'test', 'coverage', 'build', 'images']);
+  assert.doesNotMatch(String(ci.jobs.verdict.steps[0].run), /expect sonar/u);
+  assert.deepEqual(ciStandardFindings({ doc: ci, file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
+});
+
+test(`ci.imageCache registry caches the layers in the registry, deploy.platforms adds QEMU for another architecture`, () => {
+  const registry = parseWorkflow(rendered({ ...TWO, imageCache: 'registry' })['images']!);
+  const build = registry.jobs.image.steps.find((step: Doc) => String(step.uses).startsWith('docker/build-push-action@'));
+  assert.equal(build.with['cache-from'], 'type=registry,ref=${{ steps.names.outputs.repo }}:buildcache');
+  assert.match(build.with['cache-to'], /type=registry,ref=\{0\}:buildcache,mode=max/u);
+  const arm = parseWorkflow(rendered({ ...TWO, environments: [{ ...environment('production'), platforms: ['linux/amd64', 'linux/arm64'] }] })['images']!);
+  const armBuild = arm.jobs.image.steps.find((step: Doc) => String(step.uses).startsWith('docker/build-push-action@'));
+  assert.equal(armBuild.with.platforms, 'linux/amd64,linux/arm64');
+  assert.ok(arm.jobs.image.steps.some((step: Doc) => String(step.uses).startsWith('docker/setup-qemu-action@')));
+});
 
 test('sync retires the db-deploy.yml workflow', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-db-deploy-retired-'));
@@ -350,25 +348,23 @@ test('sync retires the db-deploy.yml workflow', (t) => {
   fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
   fs.writeFileSync(path.join(root, '.github', 'workflows', 'db-deploy.yml'), 'name: deploy database\n');
   assert.deepEqual(retiredFiles(root), ['.github/workflows/db-deploy.yml']);
-  assert.equal(rendered('lite', TWO)['db-deploy'], undefined);
+  assert.equal(rendered(TWO)['db-deploy'], undefined);
 });
 
-for (const edition of ['lite'] as const) {
-  test(`no managed workflow runs a world layer and sync retires a tracked e2e.yml (R12)`, (t) => {
-    const workflows = rendered(edition, TWO);
-    assert.equal(workflows['e2e'], undefined, 'no e2e.yml is rendered');
-    for (const [name, text] of Object.entries(workflows)) {
-      assert.doesNotMatch(text, /test:(?:e2e|integration|contract)|typecheck:tests|--selectProjects\s+(?:e2e|integration|contract)/u, `${name}.yml runs no world layer`);
-    }
-    assert.equal(Object.keys((parseWorkflow(workflows['ci']!) as Doc).jobs).some((id) => /e2e|integration|contract/u.test(id)), false, 'ci.yml has no world job');
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-e2e-retired-'));
-    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    assert.deepEqual(retiredFiles(root), []);
-    fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
-    fs.writeFileSync(path.join(root, '.github', 'workflows', 'e2e.yml'), 'name: e2e\non:\n  workflow_dispatch:\n');
-    assert.deepEqual(retiredFiles(root), ['.github/workflows/e2e.yml']);
-  });
-}
+test(`no managed workflow runs a world layer and sync retires a tracked e2e.yml (R12)`, (t) => {
+  const workflows = rendered(TWO);
+  assert.equal(workflows['e2e'], undefined, 'no e2e.yml is rendered');
+  for (const [name, text] of Object.entries(workflows)) {
+    assert.doesNotMatch(text, /test:(?:e2e|integration|contract)|typecheck:tests|--selectProjects\s+(?:e2e|integration|contract)/u, `${name}.yml runs no world layer`);
+  }
+  assert.equal(Object.keys((parseWorkflow(workflows['ci']!) as Doc).jobs).some((id) => /e2e|integration|contract/u.test(id)), false, 'ci.yml has no world job');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-e2e-retired-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  assert.deepEqual(retiredFiles(root), []);
+  fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.github', 'workflows', 'e2e.yml'), 'name: e2e\non:\n  workflow_dispatch:\n');
+  assert.deepEqual(retiredFiles(root), ['.github/workflows/e2e.yml']);
+});
 
 test('the declaration projects deploy.auto, approval, platforms, ci.imageCache and the sealed build values into the declared stack', () => {
   const stack = declaredStack({

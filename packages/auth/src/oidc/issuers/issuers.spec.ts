@@ -112,7 +112,7 @@ describe("issuer presets: Google ID tokens", () => {
         assert.deepEqual([preset.issuer, preset.issuerAliases, preset.keys, preset.algorithms, preset.audience], [GOOGLE_ISSUER, [GOOGLE_ISSUER_ALIAS], { kind: "jwks", uri: GOOGLE_JWKS_URI }, ["RS256"], ["web-client"]])
     })
 
-    it("maps a verified Google account to the profile the lite flow gives, and refuses an unverified address, another Workspace and another client", async () => {
+    it("maps a verified Google account to the profile the server flow gives, and refuses an unverified address, another Workspace and another client", async () => {
         const { issuer, transport } = await fake()
         const verifier = createIssuerVerifier(googleIssuer({ clientId: ["ci-attestation"], hostedDomain: "example.test", endpoints: issuer.endpoints() }), transport)
         const claims = { sub: "1077", email: "a@example.test", name: "A", extra: { email_verified: true, hd: "example.test", picture: "https://p.test/a.png" } }

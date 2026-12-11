@@ -31,7 +31,7 @@ test("every rule this law declares is a rule with a description", () => {
   }
 })
 
-test("a pure half's branch on its shape draws every member, with no default standing in", () => {
+test("a pure half's branch on its shape draws every member, with no default standing", () => {
   assert.doesNotThrow(() => tester.run("exhaustive-shape-switch", exhaustiveShapeSwitch, {
     valid: [
       {

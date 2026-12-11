@@ -31,8 +31,7 @@ workflow, task or debug does not enroll into StarCi.
   so every worktree of it shares one ledger. Run verbs from inside it, or pass `--cwd <repo>`.
 - **Product content** (specs, architecture, `features/...`) lives in the app's `.starciwork/` and is
   committed. Never put harness state there; never put product content under `.runtime/`.
-- **Edition and runner are independent.** The edition (`lite` or `full`, in the app's `hfs.json`) says what
-  the app is. The runner (`orca` or `inline`) says how a workflow runs its tasks and is chosen per workflow.
+- **Runner.** The runner (`orca` or `inline`) says how a workflow runs its tasks and is chosen per workflow.
 - When you delegate or change directory, pass the absolute runtime root, the absolute product repository,
   the workflow id and the task id. A task opened elsewhere gets them explicitly. A brief you write cites the rule id and
   path of every constraint it states and tells its reader to look up as `contexts/README.md` "Looking a rule up" says.

@@ -1,7 +1,7 @@
 import type { EntityManager } from "typeorm"
 import type { BaseEvent, DeadLetter, EventClass, EventDelivery, EventSubscriptionOptions } from "./event-bus.contracts"
 
-/** The publishing and operator side of the lite event bus on pgmq. */
+/** The publishing and operator side of the event bus on pgmq. */
 export interface EventBus {
     /** Sends the typed event once to its topic in the caller's transaction; pgmq routes it to every bound consumer queue, and a rollback sends nothing. */
     publish(event: BaseEvent, tx: EntityManager, correlationId: string): Promise<void>

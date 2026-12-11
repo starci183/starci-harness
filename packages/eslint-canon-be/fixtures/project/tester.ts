@@ -33,9 +33,8 @@ export interface ProjectFixture {
 }
 
 /** Write a hermetic app (a git work tree with every file added) and the RuleTester over it. */
-export const projectFixture = ({ profile = "be", edition, files = {}, rootFiles = {}, declaration = {}, apps = DEFAULT_APPS[profile], manifestText }: {
+export const projectFixture = ({ profile = "be", files = {}, rootFiles = {}, declaration = {}, apps = DEFAULT_APPS[profile], manifestText }: {
     profile?: "be" | "fe"
-    edition?: "full" | "lite"
     files?: Readonly<Record<string, string | null>>
     rootFiles?: Readonly<Record<string, string>>
     declaration?: SideDeclaration
@@ -46,7 +45,7 @@ export const projectFixture = ({ profile = "be", edition, files = {}, rootFiles 
     const root = path.join(appRoot, profile)
     const app = apps[0]?.name
     if (app === undefined) throw new Error("a project fixture needs at least one app")
-    const hfsJson = { ...appDeclaration(profile, { apps, ...declaration }), ...(edition ? { edition } : {}) }
+    const hfsJson = appDeclaration(profile, { apps, ...declaration })
     const baseline: Record<string, string> = {
         "tsconfig.json": `${JSON.stringify({
             compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "Bundler", jsx: "preserve", allowJs: true, skipLibCheck: true, noEmit: true, experimentalDecorators: true },

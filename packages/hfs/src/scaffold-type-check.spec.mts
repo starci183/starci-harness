@@ -1,6 +1,6 @@
-// scaffold-type-check.spec.mts - a freshly scaffolded app of each edition type-checks and builds on every side. The templates are
+// scaffold-type-check.spec.mts - a freshly scaffolded app type-checks and builds on every side. The templates are
 // written once and inherited by every new app, so a template that breaks types (a Grammar prop the contract lacks, a vendor type it
-// cannot satisfy, an unused import) fails here, not in a product. Each edition is scaffolded into a temp folder, its `@starci`
+// cannot satisfy, an unused import) fails here, not in a product. The app is scaffolded into a temp folder, its `@starci`
 // dependencies that the app compiles against are linked to the sibling packages of this repository (so the Grammar API the templates
 // use is the one in the tree, not the last published one), and ONE `npm install` serves every assertion: `tsc` of the back end (app
 // and tests), the build of the workspace packages, `tsc` and `next build` of each front-end app, and the back end build.
@@ -119,14 +119,13 @@ function linkSiblings(root: string): void {
 const subfolders = (folder: string): string[] => (fs.existsSync(folder) ? fs.readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => path.join(folder, entry.name)).sort() : []);
 
 /**
- * The checks of one edition, overlapped where they are independent: the back end (type-check, then build) runs beside the front end (the
- * workspace packages build first, since the apps import their dist, then every app type-checks and builds at once). The two editions run
- * together as well, each with its own install; nothing is skipped, so the coverage is the same and the wall time is the slowest chain.
+ * The checks of the app, overlapped where they are independent: the back end (type-check, then build) runs beside the front end (the
+ * workspace packages build first, since the apps import their dist, then every app type-checks and builds at once). Nothing is skipped, so the coverage
+ * is the same and the wall time is the slowest chain.
  */
-async function checkEdition(t: TestContext, edition: string): Promise<void> {
+async function checkApp(t: TestContext): Promise<void> {
   for (const [name, built] of Object.entries(LINKED)) assert.ok(fs.existsSync(path.resolve(import.meta.dirname, built)), `${name} is built (${built}): install and build the sibling package before this spec`);
-  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, `starci-scaffold-types-${edition}-`), harness: { version: '1.1.0-alpha.3' }, edition,
-    presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, `starci-scaffold-types--`), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init });
   linkSiblings(root);
   const started = Date.now();
   await install(root, ['install', '--no-audit', '--no-fund', '--ignore-scripts', '--install-links=true', '--prefer-offline']);
@@ -160,5 +159,5 @@ async function checkEdition(t: TestContext, edition: string): Promise<void> {
 }
 
 describe('a fresh app type-checks and builds on every side', { concurrency: 2 }, () => {
-  for (const edition of ['lite'] as const) test(`${edition}`, { timeout: 1_200_000 }, (t) => checkEdition(t, edition));
+  test(``, { timeout: 1_200_000 }, (t) => checkApp(t));
 });

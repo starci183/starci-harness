@@ -1,4 +1,4 @@
-# The stack declaration of the lite app, at the app root beside be/, fe/ and .starciwork.
+# The stack declaration of the app, at the app root beside be/, fe/ and .starciwork.
 # The source models declare intended compute; they prove no completed deployment.
 # All-zero application digests are illustrative and must be replaced by verified release digests.
 schema: starci/application-stacks@1
@@ -338,7 +338,7 @@ data:
     - {component: storage, rebuild: the storage entrypoint reloads the repo-owned statics/ into the bucket (PROJECT-STATICS-2)}
 k8s:
   status: deferred
-  reason: Lite production uses Docker Swarm with its own PostgreSQL service; Kubernetes belongs to a future full-edition deployment.
+  reason: Production uses Docker Swarm with its own PostgreSQL service; Kubernetes belongs to a later deployment.
 ci:
   secrets:
     - {name: SONAR_TOKEN, scope: repository, purpose: Sonar analysis token provisioned for this app}

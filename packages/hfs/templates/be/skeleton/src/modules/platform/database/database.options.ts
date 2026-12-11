@@ -14,7 +14,7 @@ export interface DatabaseConnectionConfig {
     readonly url: Secret
 }
 
-/** Runtime connection options add only the isolated PostgreSQL schema; lite has no entity or migration registry. */
+/** Runtime connection options add only the isolated PostgreSQL schema; the options hold no entity or migration registry. */
 export interface DatabaseConnectionOptions extends DatabaseConnectionConfig {
     /** The schema named by the `hfs.json` isolation contract. */
     readonly schema?: string

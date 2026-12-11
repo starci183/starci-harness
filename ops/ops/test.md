@@ -22,8 +22,7 @@ context:
     - harness:contexts/code/be/test.md
     - harness:packages/jest-preset/README.md
 input:
-  base:
-    edition: the app's edition, `edition` of its hfs.json (lite or full; full when absent)
+  base: {}
 output:
   base:
     summary: {type: string, summary: "what the tests prove"}

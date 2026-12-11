@@ -1,4 +1,4 @@
-/** R81 proves retry-loop diagnostics in each HFS edition. */
+/** R81 proves retry-loop diagnostics. */
 // proves: BE_HAND_ROLLED_RETRY
 // proves: BE_HAND_ROLLED_RETRY
 import test from "node:test"
@@ -9,26 +9,24 @@ import { noHandRolledRetry } from "./resilience.ts"
 
 const SERVICE = at("src/modules/domain/order/order.service.ts")
 
-for (const edition of ['lite'] as const) {
-    test(`R81 accepts ordinary loops and rejects hand-rolled retry in ${edition}`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        ruleTester({ root: TYPED_ROOT, hfs }).run("no-hand-rolled-retry", noHandRolledRetry, {
-            valid: [
-                { filename: SERVICE, code: "async function run() { for (const id of ids) { try { await perform(id) } catch (error) { report(error) } } }" },
-                { filename: SERVICE, code: "async function poll() { while (!isReady()) { await new Promise((resolve) => setTimeout(resolve, 5)) } }" },
-            ],
-            invalid: [
-                {
-                    filename: SERVICE,
-                    code: "async function run() { while (true) { try { return await perform() } catch (error) { await new Promise((resolve) => setTimeout(resolve, 5)) } } }",
-                    errors: [{ messageId: "handRolled" }],
-                },
-                {
-                    filename: SERVICE,
-                    code: 'import { setTimeout as pause } from "node:timers/promises"; async function run() { for (let attempt = 0; attempt < 3; attempt++) { try { return await perform() } catch (error) { await pause(5) } } }',
-                    errors: [{ messageId: "handRolled" }],
-                },
-            ],
-        })
-    })
-}
+test(`R81 accepts ordinary loops and rejects hand-rolled retry`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      ruleTester({ root: TYPED_ROOT, hfs }).run("no-hand-rolled-retry", noHandRolledRetry, {
+          valid: [
+              { filename: SERVICE, code: "async function run() { for (const id of ids) { try { await perform(id) } catch (error) { report(error) } } }" },
+              { filename: SERVICE, code: "async function poll() { while (!isReady()) { await new Promise((resolve) => setTimeout(resolve, 5)) } }" },
+          ],
+          invalid: [
+              {
+                  filename: SERVICE,
+                  code: "async function run() { while (true) { try { return await perform() } catch (error) { await new Promise((resolve) => setTimeout(resolve, 5)) } } }",
+                  errors: [{ messageId: "handRolled" }],
+              },
+              {
+                  filename: SERVICE,
+                  code: 'import { setTimeout as pause } from "node:timers/promises"; async function run() { for (let attempt = 0; attempt < 3; attempt++) { try { return await perform() } catch (error) { await pause(5) } } }',
+                  errors: [{ messageId: "handRolled" }],
+              },
+          ],
+      })
+  })

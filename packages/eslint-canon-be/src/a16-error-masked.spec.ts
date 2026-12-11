@@ -22,30 +22,27 @@ export class AppModule {}
 const filter = '{ provide: APP_FILTER, useClass: AllExceptionsFilter }';
 const graphql = 'GraphQLModule.forRoot({ formatError })';
 
-for (const edition of ['lite'] as const) {
-    test(`${edition}: valid masked error registration and invalid missing filter or GraphQL mapper`, (t) => {
-        const files = {
-            ...errorsFiles,
-            'apps/good/src/app.module.ts': appModule(filter, graphql),
-            'apps/missing-filter/src/app.module.ts': appModule('', graphql),
-            'apps/missing-mapper/src/app.module.ts': appModule(filter, 'GraphQLModule.forRoot({})'),
-        };
-        const f = projectFixture({
-            edition,
-            apps: [
-                { name: 'good', kind: 'api' },
-                { name: 'missing-filter', kind: 'api' },
-                { name: 'missing-mapper', kind: 'api' },
-            ],
-            files,
-        });
-        t.after(f.cleanup);
-        f.tester.run('error-masked', ruleNamed(rules, 'error-masked'), {
-            valid: [{ filename: f.at('apps/good/src/app.module.ts'), code: files['apps/good/src/app.module.ts'] }],
-            invalid: [
-                { filename: f.at('apps/missing-filter/src/app.module.ts'), code: files['apps/missing-filter/src/app.module.ts'], errors: [{ messageId: 'finding' }] },
-                { filename: f.at('apps/missing-mapper/src/app.module.ts'), code: files['apps/missing-mapper/src/app.module.ts'], errors: [{ messageId: 'finding' }] },
-            ],
-        });
-    });
-}
+test(`valid masked error registration and invalid missing filter or GraphQL mapper`, (t) => {
+      const files = {
+          ...errorsFiles,
+          'apps/good/src/app.module.ts': appModule(filter, graphql),
+          'apps/missing-filter/src/app.module.ts': appModule('', graphql),
+          'apps/missing-mapper/src/app.module.ts': appModule(filter, 'GraphQLModule.forRoot({})'),
+      };
+      const f = projectFixture({
+          apps: [
+              { name: 'good', kind: 'api' },
+              { name: 'missing-filter', kind: 'api' },
+              { name: 'missing-mapper', kind: 'api' },
+          ],
+          files,
+      });
+      t.after(f.cleanup);
+      f.tester.run('error-masked', ruleNamed(rules, 'error-masked'), {
+          valid: [{ filename: f.at('apps/good/src/app.module.ts'), code: files['apps/good/src/app.module.ts'] }],
+          invalid: [
+              { filename: f.at('apps/missing-filter/src/app.module.ts'), code: files['apps/missing-filter/src/app.module.ts'], errors: [{ messageId: 'finding' }] },
+              { filename: f.at('apps/missing-mapper/src/app.module.ts'), code: files['apps/missing-mapper/src/app.module.ts'], errors: [{ messageId: 'finding' }] },
+          ],
+      });
+  });

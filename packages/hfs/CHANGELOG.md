@@ -2,6 +2,14 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.42 - 2026-12-11
+
+- Changed (breaking, h-no-lite-2, owner 2026-12-11, R212): there is no lite edition, so nothing in the structure carries the word. Failure codes renamed with no alias: `LITE_DB_MIGRATION` -> `DB_MIGRATION_PATH` (R332), `BE_LITE_PROOF_LANE_MISSING` -> `BE_PROOF_LANE_MISSING` (R155), `HFS_LITE_SECRET_CUSTODY` -> `HFS_SECRET_CUSTODY` (R220), `HFS_STARCIWORK_LITE_FORBIDDEN` -> `HFS_STARCIWORK_FORBIDDEN` (R212), `BE_EVENT_BUS_LITE_SHAPE` -> `BE_EVENT_BUS_SHAPE` (R336). Their failure-codes.yaml titles and Vietnamese texts say what the rule judges, with no edition word.
+- Changed (breaking, R212): the `edition` field of hfs.json is no longer a declaration key (it was ignored with the warning `HFS_EDITION_DEPRECATED`, which is removed): an hfs.json that still names it is refused like any unknown key. `starci app scaffold` takes no edition option; the `edition=` task input of the code and test ops is gone.
+- Changed: the pattern YAMLs (event-bus, jobs, projections, queues, reactors, realtime, saga, webhooks, idempotency) lose their "Edition lite" sections, each merged into its pattern; `starci app add queue` keeps the one queue plan (the sealed BullMQ outbox, the former lite one) and drops the unused full one (`planFullQueue`, the `queue-full` and `webhook-full` registrations). The Sonar-parity and scaffold-env fixtures, the slot docs and the rule `examples/lite-app` paths say `app`.
+- Changed (managed templates, text only): comments and the skeleton README, brand index authority, application-stacks k8s reason, `starciwork.gitignore`, db bootstrap and db image headers no longer say "lite". `@starci/jest-preset`'s no-world integration, e2e and contract lanes now apply to every app without `world/global-setup.ts` (they were gated on the removed `edition: lite`).
+- App follow-up: an app whose hfs.json names `edition` removes it (hakuen-lite does; starci-next, miamia and nivoos-lite do not); an app that names a renamed code (an exception list, a spec `proves:` line, a cutover record) renames it; every app runs `npx starci app sync --execute` for the template text.
+
 ## 6.17.41 - 2026-12-11
 
 - Added (h-k3s-release, R294 `STACKS_IMAGE_CHART_INVALID`): a release tag publishes the app's Helm charts. The top-level `images.charts` of application-stacks.yaml lists `{path: charts/<name>, repository: oci://<host>/<namespace>/...}`; images.yml gets a `chart` job after the images that packages each chart at the tag version (`helm package --version <v> --app-version <v>`, Chart.yaml's own version is not read), logs in with `images.registry.pushSecret` and runs `helm push` (azure/setup-helm pinned, helm v4.3.3, checksum required). R294 refuses a path without Chart.yaml, a duplicate, an unknown field, and a repository off the registry's host or namespace.

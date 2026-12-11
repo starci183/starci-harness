@@ -16,11 +16,11 @@ const publishedEvent = {
 const contract = (events: Record<string, unknown>) => ({ schema: 'starci/event-contract@1', service: 'order', events });
 const pinned = contract({ 'order.placed': publishedEvent });
 
-function repository(t: TestContext, edition: string, current: unknown) {
+function repository(t: TestContext, current: unknown) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-contract-coverage-'));
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
   const members = {
-    'hfs.json': { kind: 'app', edition, sides: { be: { dir: 'be' } } },
+    'hfs.json': { kind: 'app', sides: { be: { dir: 'be' } } },
     'be/contracts/order/events.pin.json': pinned,
     'be/contracts/order/events.json': current,
   };
@@ -32,32 +32,30 @@ function repository(t: TestContext, edition: string, current: unknown) {
   return { repoRoot, files: Object.keys(members) };
 }
 
-for (const edition of ['lite'] as const) {
-  test(`BE_CONTRACT_BREAKING rejects removing a published payload field`, (t) => {
-    const current = contract({
-      'order.placed': { ...publishedEvent, payload: { orderId: 'string', note: 'string?' } },
-    });
-    const findings = contractCompatFindings(repository(t, edition, current));
-    assert.deepEqual(findings.map((finding) => finding.code), ['BE_CONTRACT_BREAKING']);
-    assert.equal(findings[0]?.path, 'be/contracts/order/events.json');
-    assert.match(findings[0]?.message ?? '', /lost payload field totalCents/);
+test(`BE_CONTRACT_BREAKING rejects removing a published payload field`, (t) => {
+  const current = contract({
+    'order.placed': { ...publishedEvent, payload: { orderId: 'string', note: 'string?' } },
   });
+  const findings = contractCompatFindings(repository(t, current));
+  assert.deepEqual(findings.map((finding) => finding.code), ['BE_CONTRACT_BREAKING']);
+  assert.equal(findings[0]?.path, 'be/contracts/order/events.json');
+  assert.match(findings[0]?.message ?? '', /lost payload field totalCents/);
+});
 
-  test(`BE_CONTRACT_BREAKING rejects adding a required payload field`, (t) => {
-    const current = contract({
-      'order.placed': { ...publishedEvent, payload: { ...publishedEvent.payload, currency: 'string' } },
-    });
-    const findings = contractCompatFindings(repository(t, edition, current));
-    assert.deepEqual(findings.map((finding) => finding.code), ['BE_CONTRACT_BREAKING']);
-    assert.match(findings[0]?.message ?? '', /gained required payload field currency/);
+test(`BE_CONTRACT_BREAKING rejects adding a required payload field`, (t) => {
+  const current = contract({
+    'order.placed': { ...publishedEvent, payload: { ...publishedEvent.payload, currency: 'string' } },
   });
+  const findings = contractCompatFindings(repository(t, current));
+  assert.deepEqual(findings.map((finding) => finding.code), ['BE_CONTRACT_BREAKING']);
+  assert.match(findings[0]?.message ?? '', /gained required payload field currency/);
+});
 
-  test(`BE_CONTRACT_BREAKING accepts additive fields and a new version beside the old event`, (t) => {
-    const current = contract({
-      'order.placed': { ...publishedEvent, payload: { ...publishedEvent.payload, currency: 'string?' } },
-      'order.placed.v2': { stream: 'order-events', version: 2, payload: { orderId: 'string', total: 'number' } },
-    });
-    assert.deepEqual(contractCompatFindings(repository(t, edition, current)), []);
-    assert.deepEqual(contractCompatFindings(repository(t, edition, pinned)), []);
+test(`BE_CONTRACT_BREAKING accepts additive fields and a new version beside the old event`, (t) => {
+  const current = contract({
+    'order.placed': { ...publishedEvent, payload: { ...publishedEvent.payload, currency: 'string?' } },
+    'order.placed.v2': { stream: 'order-events', version: 2, payload: { orderId: 'string', total: 'number' } },
   });
-}
+  assert.deepEqual(contractCompatFindings(repository(t, current)), []);
+  assert.deepEqual(contractCompatFindings(repository(t, pinned)), []);
+});

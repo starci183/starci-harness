@@ -11,24 +11,22 @@ const MIGRATION = at("src/modules/domain/order/persistence/migrations/1770000000
 const CLI = at("src/features/cli/migrate/subs/run.cli.ts")
 const TYPEORM = 'import { DataSource } from "typeorm"\ndeclare const dataSource: DataSource\n'
 
-for (const edition of ['lite'] as const) {
-    test(`R34 keeps schema changes in migrations in ${edition}`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        ruleTester({ root: TYPED_ROOT, hfs }).run("no-runtime-schema", noRuntimeSchema, {
-            valid: [
-                { filename: SERVICE, code: `${TYPEORM}const source = new DataSource({ type: "postgres", synchronize: false })` },
-                { filename: MIGRATION, code: "await queryRunner.query('CREATE TABLE orders (id uuid primary key)')" },
-                { filename: CLI, code: `${TYPEORM}await dataSource.runMigrations()` },
-                { filename: SERVICE, code: "const sql = 'SELECT id FROM orders'" },
-            ],
-            invalid: [
-                { filename: SERVICE, code: `${TYPEORM}const source = new DataSource({ type: "postgres", synchronize: true })`, errors: [{ messageId: "synchronize" }] },
-                { filename: SERVICE, code: `${TYPEORM}const source = new DataSource({ type: "postgres" })`, errors: [{ messageId: "synchronizeMissing" }] },
-                { filename: SERVICE, code: `${TYPEORM}await dataSource.synchronize()`, errors: [{ messageId: "synchronizeCall" }] },
-                { filename: SERVICE, code: `${TYPEORM}await dataSource.runMigrations()`, errors: [{ messageId: "runMigrations" }] },
-                { filename: SERVICE, code: "await manager.query('CREATE TABLE orders (id uuid primary key)')", errors: [{ messageId: "ddl" }] },
-                { filename: SERVICE, code: "const options = { migrationsRun: false }", errors: [{ messageId: "migrationsRun" }] },
-            ],
-        })
-    })
-}
+test(`R34 keeps schema changes in migrations`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      ruleTester({ root: TYPED_ROOT, hfs }).run("no-runtime-schema", noRuntimeSchema, {
+          valid: [
+              { filename: SERVICE, code: `${TYPEORM}const source = new DataSource({ type: "postgres", synchronize: false })` },
+              { filename: MIGRATION, code: "await queryRunner.query('CREATE TABLE orders (id uuid primary key)')" },
+              { filename: CLI, code: `${TYPEORM}await dataSource.runMigrations()` },
+              { filename: SERVICE, code: "const sql = 'SELECT id FROM orders'" },
+          ],
+          invalid: [
+              { filename: SERVICE, code: `${TYPEORM}const source = new DataSource({ type: "postgres", synchronize: true })`, errors: [{ messageId: "synchronize" }] },
+              { filename: SERVICE, code: `${TYPEORM}const source = new DataSource({ type: "postgres" })`, errors: [{ messageId: "synchronizeMissing" }] },
+              { filename: SERVICE, code: `${TYPEORM}await dataSource.synchronize()`, errors: [{ messageId: "synchronizeCall" }] },
+              { filename: SERVICE, code: `${TYPEORM}await dataSource.runMigrations()`, errors: [{ messageId: "runMigrations" }] },
+              { filename: SERVICE, code: "await manager.query('CREATE TABLE orders (id uuid primary key)')", errors: [{ messageId: "ddl" }] },
+              { filename: SERVICE, code: "const options = { migrationsRun: false }", errors: [{ messageId: "migrationsRun" }] },
+          ],
+      })
+  })

@@ -12,7 +12,7 @@ export interface AuthFailure {
 }
 
 /**
- * The identity-provider client of the app, the same interface in every edition: the session, the access token the Apollo
+ * The identity-provider client of the app: the session, the access token the Apollo
  * link attaches, one forced refresh for the UNAUTHENTICATED replay, the sign-in and sign-out calls (each answers its failure,
  * or undefined when it succeeded) and a change listener that reports the current session on subscribe, then every change.
  * It never reads or writes application data; data goes through modules/api.

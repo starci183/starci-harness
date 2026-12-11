@@ -1,9 +1,9 @@
-// test-world.mts - the test world of a full app: the declaration of @starci/test-world under be/src/tests/world/ and one baseline
+// test-world.mts - the test world of an app: the declaration of @starci/test-world under be/src/tests/world/ and one baseline
 // real spec per world layer, rendered from templates/be/test-world/ for the api apps and connections hfs.json declares.
 //
-// A full app has integration, e2e and contract scripts (the managed test:* scripts) that run on request only (R12), and the jest preset gives those
-// projects only to an app that has be/src/tests/world/global-setup.ts. The scaffold writes these files into every new full app,
-// and `starci app upgrade` adds the missing ones to an existing full app (never overwriting a file the app already has):
+// An app has integration, e2e and contract scripts (the managed test:* scripts) that run on request only (R12), and the jest preset gives those
+// projects only to an app that has be/src/tests/world/global-setup.ts. The scaffold writes these files into every new app,
+// and `starci app upgrade` adds the missing ones to an existing app (never overwriting a file the app already has):
 //   - world/: the declaration (stack .starcistacks/dev, Postgres per connection, the api apps, the cli app's migration runner as
 //     the migrate step, a platform base for modules worlds), its spec entry and the library's global setup and teardown;
 //   - integration/readiness/: the readiness probe over the real database, ready, refused while the database is cut, ready again;
@@ -16,7 +16,7 @@ import { TEMPLATES_DIR } from '../sync/index.mjs';
 import { ScaffoldError, camelOf, pascalOf } from './service.mjs';
 import { LEDGER_SCHEMA, databasesOf } from '../runtime/scripts/hfs/databases.mjs';
 
-/** A database of a full declaration (hfs.json `databases`): its name, its environment prefix and the be apps that connect to it. */
+/** A database of a declaration (hfs.json `databases`): its name, its environment prefix and the be apps that connect to it. */
 interface WorldConnection {
   readonly name: string;
   readonly prefix: string;
@@ -135,7 +135,7 @@ function e2eSpec(api: WorldBeApp, connections: readonly WorldConnection[]): stri
 }
 
 /**
- * The test world files of the full app `app` (a resolved hfs declaration): [{ path, content }], app-relative, in a fixed order.
+ * The test world files of the app `app` (a resolved hfs declaration): [{ path, content }], app-relative, in a fixed order.
  * Refused (HFS_SCAFFOLD_TEST_WORLD) when the declaration has no api app, no connection or no cli app to migrate through.
  */
 export function testWorldFiles(app: WorldDeclaration): Array<{ path: string, content: string }> {

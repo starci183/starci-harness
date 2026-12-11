@@ -220,39 +220,37 @@ const NPM_POLICY = '\n    groups:\n      minor-and-patch:\n        applies-to: v
 const dependabot = `version: 2\nupdates:\n${['npm', 'github-actions', 'docker'].map((each) => `  - package-ecosystem: ${each}\n    directory: /\n    schedule:\n      interval: weekly${each === 'npm' ? NPM_POLICY : ''}`).join('\n')}\n`;
 const images = workflow(`      - uses: docker/build-push-action@${sha}\n        with:\n          sbom: true\n          provenance: mode=max`);
 
-function audit(step: string, edition: string): string[] {
+function audit(step: string): string[] {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-audit-step-'));
   try {
     const content: Record<string, string> = { '.github/dependabot.yml': dependabot, '.github/workflows/ci.yml': workflow(step), '.github/workflows/images.yml': images };
     for (const [file, text] of Object.entries(content)) { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); }
-    return supplyChainFindings({ repoRoot: root, files: Object.keys(content), repo: { kind: 'app', edition } as never, isRoot: true }).map((finding: { code: string }) => finding.code);
+    return supplyChainFindings({ repoRoot: root, files: Object.keys(content), repo: { kind: 'app' } as never, isRoot: true }).map((finding: { code: string }) => finding.code);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 }
 
-for (const edition of ['lite'] as const) {
-  test(`HFS_AUDIT_STEP_MISSING accepts the rendered starci app audit step and rejects one that swallows it (${edition})`, () => {
-    for (const command of ['npx --no-install starci app audit --omit-dev --level=high', 'starci app audit --omit-dev --level=high', 'npx starci app audit --omit-dev']) assert.deepEqual(audit(`      - run: ${command}`, edition), [], command);
-    for (const command of [
-      `npx --no-install starci app audit --omit-dev ${OR_TRUE}`, 'npx --no-install starci app audit --omit-dev || echo ok', 'npx --no-install starci app audit --omit-dev; exit 0',
-      'npx --no-install starci app audit --level=high', 'echo npx --no-install starci app audit --omit-dev', 'false && npx --no-install starci app audit --omit-dev',
-    ]) assert.deepEqual(audit(`      - run: |\n          ${command}`, edition), ['HFS_AUDIT_STEP_MISSING'], command);
-    assert.deepEqual(audit('      - run: npx --no-install starci app audit --omit-dev\n        continue-on-error: true', edition), ['HFS_AUDIT_STEP_MISSING']);
-    assert.deepEqual(audit('      - run: npx --no-install starci app audit --omit-dev\n        if: false', edition), ['HFS_AUDIT_STEP_MISSING']);
-  });
+test(`HFS_AUDIT_STEP_MISSING accepts the rendered starci app audit step and rejects one that swallows it`, () => {
+  for (const command of ['npx --no-install starci app audit --omit-dev --level=high', 'starci app audit --omit-dev --level=high', 'npx starci app audit --omit-dev']) assert.deepEqual(audit(`      - run: ${command}`), [], command);
+  for (const command of [
+    `npx --no-install starci app audit --omit-dev ${OR_TRUE}`, 'npx --no-install starci app audit --omit-dev || echo ok', 'npx --no-install starci app audit --omit-dev; exit 0',
+    'npx --no-install starci app audit --level=high', 'echo npx --no-install starci app audit --omit-dev', 'false && npx --no-install starci app audit --omit-dev',
+  ]) assert.deepEqual(audit(`      - run: |\n          ${command}`), ['HFS_AUDIT_STEP_MISSING'], command);
+  assert.deepEqual(audit('      - run: npx --no-install starci app audit --omit-dev\n        continue-on-error: true'), ['HFS_AUDIT_STEP_MISSING']);
+  assert.deepEqual(audit('      - run: npx --no-install starci app audit --omit-dev\n        if: false'), ['HFS_AUDIT_STEP_MISSING']);
+});
 
-  test(`the managed ci.yml renders the audit step as starci app audit, and the pre-push parity runs that same command (${edition})`, () => {
-    const targets = renderTargets({ ...structuredClone(APP), edition }, PRESETS, { source: { files: [], read: () => '', hasImage: () => true } as never });
-    const ci = targets.find((target) => target.path === '.github/workflows/ci.yml')?.content ?? '';
-    const command = ciWorkflowCommands(undefined)['auditCommand'];
-    assert.equal(command, 'npx --no-install starci app audit --omit-dev --level=high');
-    const steps = parityStepsOf(ci).filter((step) => step.family === 'audit');
-    assert.deepEqual(steps.map((step) => [step.name, step.run]), [['production dependency audit', command]]);
-    assert.equal(familyOfStep('fast', 'production dependency audit'), 'audit');
-    assert.match(ci, /\n {6}- name: production dependency audit\n {8}run: npx --no-install starci app audit --omit-dev --level=high\n/u);
-    const at = ci.indexOf('production dependency audit');
-    assert.ok(!/continue-on-error|\|\| true/u.test(ci.slice(at, at + 200)));
-    // The level and omitDev of the quality declaration are honoured.
-    assert.equal(ciWorkflowCommands(undefined, undefined, { ...qualityServices({}), audit: { level: 'moderate', omitDev: true } })['auditCommand'], 'npx --no-install starci app audit --omit-dev --level=moderate');
-    assert.deepEqual(audit(`      - run: ${steps[0]?.run}`, edition), []);
-  });
-}
+test(`the managed ci.yml renders the audit step as starci app audit, and the pre-push parity runs that same command`, () => {
+  const targets = renderTargets({ ...structuredClone(APP) }, PRESETS, { source: { files: [], read: () => '', hasImage: () => true } as never });
+  const ci = targets.find((target) => target.path === '.github/workflows/ci.yml')?.content ?? '';
+  const command = ciWorkflowCommands(undefined)['auditCommand'];
+  assert.equal(command, 'npx --no-install starci app audit --omit-dev --level=high');
+  const steps = parityStepsOf(ci).filter((step) => step.family === 'audit');
+  assert.deepEqual(steps.map((step) => [step.name, step.run]), [['production dependency audit', command]]);
+  assert.equal(familyOfStep('fast', 'production dependency audit'), 'audit');
+  assert.match(ci, /\n {6}- name: production dependency audit\n {8}run: npx --no-install starci app audit --omit-dev --level=high\n/u);
+  const at = ci.indexOf('production dependency audit');
+  assert.ok(!/continue-on-error|\|\| true/u.test(ci.slice(at, at + 200)));
+  // The level and omitDev of the quality declaration are honoured.
+  assert.equal(ciWorkflowCommands(undefined, undefined, { ...qualityServices({}), audit: { level: 'moderate', omitDev: true } })['auditCommand'], 'npx --no-install starci app audit --omit-dev --level=moderate');
+  assert.deepEqual(audit(`      - run: ${steps[0]?.run}`), []);
+});

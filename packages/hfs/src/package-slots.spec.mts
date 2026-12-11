@@ -89,15 +89,13 @@ function app(t: TestContext): { root: string; files: string[] } {
   return { root, files: [...files, 'packages/sdk/package.json', 'packages/sdk/src/index.ts', 'packages/sdk/src/anything.ts'] };
 }
 
-for (const edition of ['lite'] as const) {
-  test(`the app check judges every root package that declares slots.yaml, and leaves one without alone`, (t) => {
-    const { root, files } = app(t);
-    const found = packageSlotFindings({ repoRoot: root, files, repo: { kind: 'app', profile: 'app', edition }, isRoot: true });
-    assert.deepEqual(found.map((finding) => finding.code).sort(), [PACKAGE_SLOT_DISALLOWED, PACKAGE_SLOT_MISSING, PACKAGE_SLOT_UNPLACED]);
-    assert.ok(found.every((finding) => finding.path.startsWith('packages/ui-kit/')), 'sdk declares no manifest');
-    assert.deepEqual(packageSlotFindings({ repoRoot: root, files, repo: { kind: 'app', profile: 'app', edition }, isRoot: false }), []);
-  });
-}
+test(`the app check judges every root package that declares slots.yaml, and leaves one without alone`, (t) => {
+  const { root, files } = app(t);
+  const found = packageSlotFindings({ repoRoot: root, files, repo: { kind: 'app', profile: 'app' }, isRoot: true });
+  assert.deepEqual(found.map((finding) => finding.code).sort(), [PACKAGE_SLOT_DISALLOWED, PACKAGE_SLOT_MISSING, PACKAGE_SLOT_UNPLACED]);
+  assert.ok(found.every((finding) => finding.path.startsWith('packages/ui-kit/')), 'sdk declares no manifest');
+  assert.deepEqual(packageSlotFindings({ repoRoot: root, files, repo: { kind: 'app', profile: 'app' }, isRoot: false }), []);
+});
 
 const DECLARED = {
   slots: [
@@ -126,14 +124,12 @@ test('the project declares the slots of a package in ext/manifest.json: the pack
   assert.deepEqual(unmeasuredGlobs(manifest), ['src/**/index.ts', 'src/**/*.types.ts', 'src/**/*-types.ts', 'src/views/**']);
   assert.ok(judgePackageSlots({ slots: [{ id: 'x', path: 'src/**', lint: 'grammar' }] }).problems.some((problem) => /lint is be \(the default\) or fe/u.test(problem)));
   const { root, files } = projectApp(t, { 'packages/ui': DECLARED });
-  for (const edition of ['lite'] as const) {
-    const found = packageSlotFindings({ repoRoot: root, files, repo: { kind: 'app', profile: 'app', edition }, isRoot: true });
-    assert.deepEqual(found.map((finding) => [finding.code, finding.path]).sort(), [
-      [PACKAGE_SLOT_MISSING, 'packages/ui/src/parts/list/list.spec.ts'],
-      [PACKAGE_SLOT_UNPLACED, 'packages/ui/src/stray.ts'],
-    ]);
-    assert.match(found.find((finding) => finding.code === PACKAGE_SLOT_MISSING)?.message ?? '', /is a part of ext\/manifest\.json packages\["packages\/ui"\] and lacks list\.spec\.ts/u);
-  }
+  const found = packageSlotFindings({ repoRoot: root, files, repo: { kind: 'app', profile: 'app' }, isRoot: true });
+  assert.deepEqual(found.map((finding) => [finding.code, finding.path]).sort(), [
+    [PACKAGE_SLOT_MISSING, 'packages/ui/src/parts/list/list.spec.ts'],
+    [PACKAGE_SLOT_UNPLACED, 'packages/ui/src/stray.ts'],
+  ]);
+  assert.match(found.find((finding) => finding.code === PACKAGE_SLOT_MISSING)?.message ?? '', /is a part of ext\/manifest\.json packages\["packages\/ui"\] and lacks list\.spec\.ts/u);
   const scope = packagesCoverage(['packages/ui'], declaredPackageScopes((file) => { try { return fs.readFileSync(path.join(root, file), 'utf8'); } catch { return null; } }));
   assert.equal(packageMeasuredBy(scope)('packages/ui/src/views/page.ts'), false, 'the opted-out slot of the manifest');
   assert.equal(packageMeasuredBy(scope)('packages/ui/src/parts/card/schema.ts'), true);

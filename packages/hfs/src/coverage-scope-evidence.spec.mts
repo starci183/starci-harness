@@ -11,10 +11,10 @@ import { managedFindings } from '../sync/managed.mjs';
 import type { ManagedFinding } from '../sync/managed.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
 
-function synced(context: TestContext, edition: string) {
+function synced(context: TestContext) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-coverage-scope-evidence-'));
   context.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
-  const declaration = { ...structuredClone(APP), edition };
+  const declaration = { ...structuredClone(APP) };
   fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify(declaration));
   const targets = renderTargets(declaration, PRESETS);
   writeTargets(repoRoot, targets);
@@ -27,26 +27,24 @@ const mutations: [string, (text: string) => string][] = [
   ['sonar-project.properties', (text: string) => text.replace('sonar.coverage.exclusions=', 'sonar.coverage.exclusions=be/src/modules/**,')],
 ];
 
-for (const edition of ['lite'] as const) {
-  test(`accepts the rendered coverage scope without HFS_COVERAGE_SCOPE_DRIFT`, async context => {
-    const options = synced(context, edition);
-    const findings = await managedFindings(options);
-    assert.deepEqual(findings, []);
-    assert.equal(findings.some((finding: ManagedFinding) => finding.code === 'HFS_COVERAGE_SCOPE_DRIFT'), false);
-  });
+test(`accepts the rendered coverage scope without HFS_COVERAGE_SCOPE_DRIFT`, async context => {
+  const options = synced(context);
+  const findings = await managedFindings(options);
+  assert.deepEqual(findings, []);
+  assert.equal(findings.some((finding: ManagedFinding) => finding.code === 'HFS_COVERAGE_SCOPE_DRIFT'), false);
+});
 
-  for (const [relative, mutate] of mutations) {
-    test(`rejects drift in ${relative} as HFS_COVERAGE_SCOPE_DRIFT`, async context => {
-      const options = synced(context, edition);
-      const file = path.join(options.repoRoot, relative);
-      const rendered = fs.readFileSync(file, 'utf8');
-      const changed = mutate(rendered);
-      assert.notEqual(changed, rendered);
-      fs.writeFileSync(file, changed);
-      const findings = await managedFindings(options);
-      assert.deepEqual(findings.map(finding => [finding.code, finding.path]), [['HFS_COVERAGE_SCOPE_DRIFT', relative]]);
-      fs.writeFileSync(file, rendered);
-      assert.deepEqual(await managedFindings(options), []);
-    });
-  }
+for (const [relative, mutate] of mutations) {
+  test(`rejects drift in ${relative} as HFS_COVERAGE_SCOPE_DRIFT`, async context => {
+    const options = synced(context);
+    const file = path.join(options.repoRoot, relative);
+    const rendered = fs.readFileSync(file, 'utf8');
+    const changed = mutate(rendered);
+    assert.notEqual(changed, rendered);
+    fs.writeFileSync(file, changed);
+    const findings = await managedFindings(options);
+    assert.deepEqual(findings.map(finding => [finding.code, finding.path]), [['HFS_COVERAGE_SCOPE_DRIFT', relative]]);
+    fs.writeFileSync(file, rendered);
+    assert.deepEqual(await managedFindings(options), []);
+  });
 }

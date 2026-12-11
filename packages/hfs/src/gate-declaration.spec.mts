@@ -123,7 +123,7 @@ test('app check --profile lists an off gate as off (declared: <reason>); one --g
   assert.equal(await run(['--profile', '--gate', 'nope']).catch(() => 'refused'), '', 'an unknown gate is a usage error');
 });
 
-test('CI: a declared-off gate renders as one echo line that says so, a job whose whole gate is off is skipped and the verdict expects it idle, in both editions', () => {
+test('CI: a declared-off gate renders as one echo line that says so, a job whose whole gate is off is skipped and the verdict expects it idle', () => {
   const read = (yaml: string) => (file: string): string => { if (file === '../.starcistacks/application-stacks.yaml') return yaml; throw Object.assign(new Error('absent'), { code: 'ENOENT' }); };
   const none = ciWorkflowCommands({ files: [], read: read(declaration('')) });
   assert.equal(none['ciFormatRun'], 'npx --no-install starci app check --gate format --env prod');
@@ -142,24 +142,22 @@ test('CI: a declared-off gate renders as one echo line that says so, a job whose
   assert.equal(verifyShards(['be'], { test: 'x' }).includes('--gate test'), false);
   assert.ok(verifyShards(['be'], {}).includes('--gate hfs') && verifyShards(['be'], {}).includes('--gate lint --side be'));
   assert.equal(JSON.parse(offStep('lint', "it's \"odd\": x")), "echo 'lint: off (declared: it'\\''s \"odd\": x)'");
-  for (const edition of ['lite'] as const) {
-    const source = { files: [], read: read(declaration(ALL_OFF)), stack: { images: [], passEnv: [], imageEnvironments: {}, environments: [{ name: 'production', auto: true, approval: 'none', platforms: ['linux/amd64'] }], imageCache: 'gha' }, hasImage: () => true } as unknown as NonNullable<NonNullable<Parameters<typeof renderTargets>[2]>['source']>;
-    const text = renderTargets({ ...structuredClone(APP), edition }, PRESETS, { source }).find((target) => target.path === '.github/workflows/ci.yml')?.content ?? '';
-    const ci: Doc = parseWorkflow(text);
-    assert.equal(ci.jobs.lint.if, "${{ needs.plan.outputs.checks == 'true' && false }}", edition);
-    assert.equal(ci.jobs.test.if, "${{ needs.plan.outputs.checks == 'true' && false }}");
-    assert.equal(ci.jobs.coverage.if, '${{ false }}');
-    assert.equal(ci.jobs.sonar, undefined);
-    const steps = (job: string): string => JSON.stringify(ci.jobs[job].steps);
-    assert.match(steps('fast'), /format: off \(declared:/u);
-    assert.match(steps('fast'), /types: off \(declared:/u);
-    assert.match(steps('fast'), /audit: off \(declared:/u);
-    assert.match(ci.jobs.verdict.steps[0].run, /expect lint idle/u);
-    // The off gates are skipped jobs, and a skipped need skips every job after it: the release deploy (NIVO v0.0.8) must not hang on them.
-    assert.equal(ci.jobs['deploy-production'].if, "${{ !cancelled() && needs.plan.outputs.release == 'true' && needs.verdict.result == 'success' }}");
-    assert.match(ci.jobs.verdict.steps[0].run, /deploy: blocked, because the verdict failed/u);
-    assert.match(ci.jobs.plan.steps.find((step: Doc) => step.id === 'plan').run, /gate lint: off \(declared:/u);
-  }
+  const source = { files: [], read: read(declaration(ALL_OFF)), stack: { images: [], passEnv: [], imageEnvironments: {}, environments: [{ name: 'production', auto: true, approval: 'none', platforms: ['linux/amd64'] }], imageCache: 'gha' }, hasImage: () => true } as unknown as NonNullable<NonNullable<Parameters<typeof renderTargets>[2]>['source']>;
+  const text = renderTargets({ ...structuredClone(APP) }, PRESETS, { source }).find((target) => target.path === '.github/workflows/ci.yml')?.content ?? '';
+  const ci: Doc = parseWorkflow(text);
+  assert.equal(ci.jobs.lint.if, "${{ needs.plan.outputs.checks == 'true' && false }}");
+  assert.equal(ci.jobs.test.if, "${{ needs.plan.outputs.checks == 'true' && false }}");
+  assert.equal(ci.jobs.coverage.if, '${{ false }}');
+  assert.equal(ci.jobs.sonar, undefined);
+  const steps = (job: string): string => JSON.stringify(ci.jobs[job].steps);
+  assert.match(steps('fast'), /format: off \(declared:/u);
+  assert.match(steps('fast'), /types: off \(declared:/u);
+  assert.match(steps('fast'), /audit: off \(declared:/u);
+  assert.match(ci.jobs.verdict.steps[0].run, /expect lint idle/u);
+  // The off gates are skipped jobs, and a skipped need skips every job after it: the release deploy (NIVO v0.0.8) must not hang on them.
+  assert.equal(ci.jobs['deploy-production'].if, "${{ !cancelled() && needs.plan.outputs.release == 'true' && needs.verdict.result == 'success' }}");
+  assert.match(ci.jobs.verdict.steps[0].run, /deploy: blocked, because the verdict failed/u);
+  assert.match(ci.jobs.plan.steps.find((step: Doc) => step.id === 'plan').run, /gate lint: off \(declared:/u);
 });
 
 test('the release gate drops the rows of a declared-off gate and names them, but the build rows always run', (t) => {
@@ -194,37 +192,35 @@ test('every reader of a managed CI file reads the declaration: the render of a d
   const ciDeclaration = (gates: string): string => ['schema: starci/application-stacks@1', 'ci:', '  secrets:', '    - {name: SONAR_TOKEN, scope: repository, purpose: the Sonar analysis token}',
     '  vars:', '    - {name: SONAR_HOST_URL, scope: repository, value: "https://sonar.example.invalid", purpose: the Sonar host}', 'services:', '  sonar:', '    provider: sonarqube', '    mode: local',
     '    stack:', '      owner: host', '      root: .claude/ext/sonar', '    ci: {wiring: required, workflow: .github/workflows/ci.yml, token: SONAR_TOKEN, hostVar: SONAR_HOST_URL}', gates === '' ? '' : `gates:\n${gates}`].join('\n') + '\n';
-  for (const edition of ['lite'] as const) {
-    const source = { files: [], read: read(declaration(ALL_OFF)), stack: { images: [], passEnv: [], imageEnvironments: {}, environments: [], imageCache: 'gha' }, hasImage: () => true } as unknown as NonNullable<NonNullable<Parameters<typeof renderTargets>[2]>['source']>;
-    const text = renderTargets({ ...structuredClone(APP), edition }, PRESETS, { source }).find((target) => target.path === '.github/workflows/ci.yml')?.content ?? '';
-    const offAll = readGateDeclarations(doc(off(...OPTIONAL_GATES))).off;
-    const gateItems = new Set(['job-shape', 'boot-proof', 'test-sharding']);
-    const items = (gates: typeof offAll): string[] => ciStandardFindings({ doc: parseWorkflow(text), file: CI, scope: 'app-ci', off: gates }).map((finding: Doc) => finding.extra?.item ?? finding.item).filter((item: string) => gateItems.has(item));
-    assert.deepEqual(items(offAll), [], `the CI standard reads the declaration`);
-    assert.ok(items({}).length > 0, `the same file with nothing declared misses required steps`);
-    assert.deepEqual(bypassesIn(CI, text, { idle: idleJobs(offAll) }), [], `the idled jobs are the render, not a bypass`);
-    assert.deepEqual(bypassesIn(CI, text).map((hit) => hit.label), ['a constant false condition', 'a constant false condition', 'a constant false condition'], `undeclared, each idled job is a bypass (\`&& false\` included)`);
-    assert.equal(bypassesIn('.github/workflows/other.yml', text, { idle: idleJobs(offAll) }).length, 3, 'only the managed ci.yml carries the render');
-    const root = app(t, ALL_OFF);
-    fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), ciDeclaration(ALL_OFF));
-    fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
-    fs.writeFileSync(path.join(root, CI), text);
-    const judged = (): string[] => [
-      ...pipelineFindings({ repoRoot: root, files: [CI], pins: {} }),
-      ...supplyChainFindings({ repoRoot: root, files: [CI], repo: { kind: 'app', edition } as never, isRoot: true, inScope: (file) => file === CI }).filter((finding: Doc) => finding.code === 'HFS_AUDIT_STEP_MISSING'),
-      ...ciCustodyFindings({ repoRoot: root, repo: { kind: 'app', edition } as never, isRoot: true }).filter((finding: Doc) => finding.code === 'CI_DECLARATION_DRIFT'),
-      ...bypassMarkerFindings({ repoRoot: root, files: [CI] }),
-    ].map((finding: Doc) => finding.code).sort();
-    assert.deepEqual(judged(), [], `lint canon, audit step, CI declaration and bypass rules accept the render of the declaration`);
-    // The pre-commit guard reads the staged declaration the commit records.
-    const git = (...args: string[]) => spawnSync('git', ['-c', 'user.email=bench@example.invalid', '-c', 'user.name=bench', ...args], { cwd: root, encoding: 'utf8' });
-    git('init', '-q');
-    git('add', '-A');
-    const staged = (): number => hygieneJudge(root, [CI]).findings.filter((finding) => finding.code === 'HFS_BYPASS_MARKER').length;
-    assert.equal(staged(), 0, `the staged render of the staged declaration passes the commit guard`);
-    fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), ciDeclaration(''));
-    git('add', '-A');
-    assert.equal(staged(), 3, `staged with nothing declared, each idled job is refused at the commit`);
-    assert.deepEqual(judged(), ['CI_DECLARATION_DRIFT', 'CI_DECLARATION_DRIFT', 'HFS_AUDIT_STEP_MISSING', 'HFS_BYPASS_MARKER', 'HFS_BYPASS_MARKER', 'HFS_BYPASS_MARKER', 'HFS_CI_MISSING_CANON'], `with nothing declared the same file is refused by each`);
-  }
+  const source = { files: [], read: read(declaration(ALL_OFF)), stack: { images: [], passEnv: [], imageEnvironments: {}, environments: [], imageCache: 'gha' }, hasImage: () => true } as unknown as NonNullable<NonNullable<Parameters<typeof renderTargets>[2]>['source']>;
+  const text = renderTargets({ ...structuredClone(APP) }, PRESETS, { source }).find((target) => target.path === '.github/workflows/ci.yml')?.content ?? '';
+  const offAll = readGateDeclarations(doc(off(...OPTIONAL_GATES))).off;
+  const gateItems = new Set(['job-shape', 'boot-proof', 'test-sharding']);
+  const items = (gates: typeof offAll): string[] => ciStandardFindings({ doc: parseWorkflow(text), file: CI, scope: 'app-ci', off: gates }).map((finding: Doc) => finding.extra?.item ?? finding.item).filter((item: string) => gateItems.has(item));
+  assert.deepEqual(items(offAll), [], `the CI standard reads the declaration`);
+  assert.ok(items({}).length > 0, `the same file with nothing declared misses required steps`);
+  assert.deepEqual(bypassesIn(CI, text, { idle: idleJobs(offAll) }), [], `the idled jobs are the render, not a bypass`);
+  assert.deepEqual(bypassesIn(CI, text).map((hit) => hit.label), ['a constant false condition', 'a constant false condition', 'a constant false condition'], `undeclared, each idled job is a bypass (\`&& false\` included)`);
+  assert.equal(bypassesIn('.github/workflows/other.yml', text, { idle: idleJobs(offAll) }).length, 3, 'only the managed ci.yml carries the render');
+  const root = app(t, ALL_OFF);
+  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), ciDeclaration(ALL_OFF));
+  fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
+  fs.writeFileSync(path.join(root, CI), text);
+  const judged = (): string[] => [
+    ...pipelineFindings({ repoRoot: root, files: [CI], pins: {} }),
+    ...supplyChainFindings({ repoRoot: root, files: [CI], repo: { kind: 'app' } as never, isRoot: true, inScope: (file) => file === CI }).filter((finding: Doc) => finding.code === 'HFS_AUDIT_STEP_MISSING'),
+    ...ciCustodyFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true }).filter((finding: Doc) => finding.code === 'CI_DECLARATION_DRIFT'),
+    ...bypassMarkerFindings({ repoRoot: root, files: [CI] }),
+  ].map((finding: Doc) => finding.code).sort();
+  assert.deepEqual(judged(), [], `lint canon, audit step, CI declaration and bypass rules accept the render of the declaration`);
+  // The pre-commit guard reads the staged declaration the commit records.
+  const git = (...args: string[]) => spawnSync('git', ['-c', 'user.email=bench@example.invalid', '-c', 'user.name=bench', ...args], { cwd: root, encoding: 'utf8' });
+  git('init', '-q');
+  git('add', '-A');
+  const staged = (): number => hygieneJudge(root, [CI]).findings.filter((finding) => finding.code === 'HFS_BYPASS_MARKER').length;
+  assert.equal(staged(), 0, `the staged render of the staged declaration passes the commit guard`);
+  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), ciDeclaration(''));
+  git('add', '-A');
+  assert.equal(staged(), 3, `staged with nothing declared, each idled job is refused at the commit`);
+  assert.deepEqual(judged(), ['CI_DECLARATION_DRIFT', 'CI_DECLARATION_DRIFT', 'HFS_AUDIT_STEP_MISSING', 'HFS_BYPASS_MARKER', 'HFS_BYPASS_MARKER', 'HFS_BYPASS_MARKER', 'HFS_CI_MISSING_CANON'], `with nothing declared the same file is refused by each`);
 });

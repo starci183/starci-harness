@@ -1,4 +1,4 @@
-// R372 (rules/stacks-local.mts): a lite app declares a runnable dev environment and the local block is coherent. Also the least grants a compose service mounts (STACK_GRANT_<NAME>).
+// R372 (rules/stacks-local.mts): an app declares a runnable dev environment and the local block is coherent. Also the least grants a compose service mounts (STACK_GRANT_<NAME>).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -66,8 +66,8 @@ test('an app may run its dev environment on docker-compose and a backing image i
       },
     });
     const messages = (swarmBinds: boolean): string[] => stacksRuntimeFindings({ repoRoot: root, files: [], doc: doc(swarmBinds) }).map((finding: { message: string }) => finding.message);
-    assert.ok(!messages(false).some((text) => /lite runs no backing image/u.test(text)), 'a backing image only the dev environment binds is allowed');
-    assert.ok(!messages(false).some((text) => /environments\.dev lite delivery/u.test(text)), 'a docker-compose dev environment with a local block is lite delivery');
+    assert.ok(!messages(false).some((text) => /runs no backing image/u.test(text)), 'a backing image only the dev environment binds is allowed');
+    assert.ok(!messages(false).some((text) => /environments\.dev delivery uses runtime: docker-swarm/u.test(text)), 'a docker-compose dev environment with a local block is not judged as a Swarm delivery');
     assert.ok(!messages(true).some((text) => /runs no backing image/u.test(text)), 'a backing image a Swarm environment binds is no longer refused');
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

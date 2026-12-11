@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto"
 
-/** The secret holder, the secret input, its reveal and the constant-time comparison: one copy for both editions. */
+/** The secret holder, the secret input, its reveal and the constant-time comparison: one copy. */
 export { revealed, sameValue } from "../server/primitives.ts"
 export type { Revealable, SecretInput } from "../server/primitives.ts"
 

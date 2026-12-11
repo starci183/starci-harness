@@ -64,7 +64,7 @@ const home = process.cwd();
 process.chdir(withWorld);
 test.after(() => { process.chdir(home); fs.rmSync(withWorld, { recursive: true, force: true }); fs.rmSync(withoutWorld, { recursive: true, force: true }); });
 
-test('a repository without a declared lite proof lane or test world gets the unit project only', () => {
+test('a repository without a test world and without proof specs gets the unit project only', () => {
   process.chdir(withoutWorld);
   try {
     assert.deepEqual(preset.starciJestConfig(OPTIONS).projects.map((p) => p.displayName), ['unit']);
@@ -74,8 +74,8 @@ test('a repository without a declared lite proof lane or test world gets the uni
   assert.deepEqual(preset.starciJestConfig(OPTIONS).projects.map((p) => p.displayName), ['unit', 'integration', 'e2e', 'contract']);
 });
 
-/** An app-shaped fixture: the jest config runs in be/, below hfs.json. */
-function proofRepo(edition: string | undefined): { root: string; be: string; put: (file: string, source: string) => void } {
+/** An app-shaped fixture: the jest config runs in be/, below the app root. */
+function proofRepo(): { root: string; be: string; put: (file: string, source: string) => void } {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'preset-proof-'));
   const be = path.join(root, 'be');
   const put = (file: string, source: string): void => {
@@ -83,7 +83,6 @@ function proofRepo(edition: string | undefined): { root: string; be: string; put
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, source);
   };
-  if (edition) fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ edition }));
   put('apps/.keep', '');
   put('src/tests/tsconfig.json', JSON.stringify({ compilerOptions: { module: 'commonjs', target: 'es2022', isolatedModules: true } }));
   return { root, be, put };
@@ -99,8 +98,8 @@ function proofConfig(be: string): ReturnType<typeof preset.starciJestConfig> {
   }
 }
 
-test('lite creates integration, e2e and contract projects only for matching specs, without a world; integration and e2e run on the cache runner', () => {
-  const { root, be, put } = proofRepo('lite');
+test('an app without a world creates integration, e2e and contract projects only for matching specs; integration and e2e run on the cache runner', () => {
+  const { root, be, put } = proofRepo();
   try {
     for (const name of ['integration', 'contract']) fs.mkdirSync(path.join(be, 'src/tests', name), { recursive: true });
     assert.deepEqual(proofConfig(be).projects.map((project) => project.displayName), ['unit']);
@@ -125,24 +124,8 @@ test('lite creates integration, e2e and contract projects only for matching spec
   }
 });
 
-test('full and undeclared repositories without a world keep unit-only config even when proof specs exist', () => {
-  const { root, be, put } = proofRepo('full');
-  const declaration = path.join(root, 'hfs.json');
-  try {
-    put('src/tests/integration/queue/delivery.integration-spec.ts', '');
-    put('src/tests/contract/provider/payload.contract-spec.ts', '');
-    assert.deepEqual(proofConfig(be).projects.map((project) => project.displayName), ['unit']);
-    fs.rmSync(declaration);
-    assert.deepEqual(proofConfig(be).projects.map((project) => project.displayName), ['unit']);
-    fs.writeFileSync(declaration, '{');
-    assert.deepEqual(proofConfig(be).projects.map((project) => project.displayName), ['unit']);
-  } finally {
-    removeTree(root);
-  }
-});
-
-test('jest runs selected lite integration, e2e and contract specs with TypeScript and no world state', () => {
-  const { root, be, put } = proofRepo('lite');
+test('jest runs selected integration, e2e and contract specs with TypeScript and no world state', () => {
+  const { root, be, put } = proofRepo();
   try {
     for (const name of ['integration', 'e2e', 'contract']) put(`src/tests/${name}/proof/pass.${name}-spec.ts`, 'const value: number = 42; test("proof", () => expect(value).toBe(42));\n');
     // Resolve peer modules from this spec's install, preserving the preset's transform settings.

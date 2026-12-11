@@ -30,7 +30,6 @@ function fixture(): { root: string; be: string } {
     fs.mkdirSync(path.dirname(path.join(be, file)), { recursive: true });
     fs.writeFileSync(path.join(be, file), source);
   }
-  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ edition: 'lite' }));
   fs.writeFileSync(path.join(be, 'jest.config.js'), `const config = require(${JSON.stringify(require.resolve('../dist/index.js'))}).starciJestConfig(${JSON.stringify(SCOPE)})
 for (const project of config.projects) {
   delete project.preset

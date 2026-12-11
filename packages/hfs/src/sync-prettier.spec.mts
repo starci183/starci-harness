@@ -77,7 +77,7 @@ for (const grammar of ['core', 'offset-pop']) {
 test('a sync of the starter renders its managed sign-in files prettier-clean', async (t) => {
   const root = scaffoldApp({
     name: 'demo',
-    into: mkdtemp(t, 'starci-sync-prettier-lite-'),
+    into: mkdtemp(t, 'starci-sync-prettier-'),
     harness: { version: '1.1.0-alpha.3' },
     presets: bundledPresets(),
     lock: (at: string) => {

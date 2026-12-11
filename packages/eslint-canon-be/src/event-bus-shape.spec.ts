@@ -1,8 +1,8 @@
 /**
- * Twin tests for the lite event-bus law (R336 `BE_EVENT_BUS_LITE_SHAPE`): an event payload carries a business dedupe key, and a
- * subscription is static data. The @starci/hfs lite templates of the receipt event and the event bus pass both rules.
+ * Twin tests for the event-bus law (R336 `BE_EVENT_BUS_SHAPE`): an event payload carries a business dedupe key, and a
+ * subscription is static data. The @starci/hfs templates of the receipt event and the event bus pass both rules.
  *
- *   node --test src/event-bus-lite.spec.ts
+ *   node --test src/event-bus-shape.spec.ts
  */
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
@@ -12,13 +12,12 @@ import { canonRuleTester } from "../fixtures/rule-tester.ts"
 import { appDeclaration } from "../fixtures/app.ts"
 import { at, BE_DECLARATION, TYPED_ROOT } from "../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
-import { eventDedupeKey, eventSubscriptionStatic, rules } from "./event-bus-lite.ts"
+import { eventDedupeKey, eventSubscriptionStatic, rules } from "./event-bus-shape.ts"
 
-const testerFor = (edition: "lite" | "full") => canonRuleTester({
+const tester = canonRuleTester({
     languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
-    settings: { starci: { hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT) } },
+    settings: { starci: { hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT) } },
 })
-const lite = testerFor("lite")
 
 const EVENT = at("src/modules/events/billing/order-paid.event.ts")
 const REACTOR = at("src/features/reactors/mailer/transport/message/order-paid.consumer.ts")
@@ -36,7 +35,7 @@ test("the law publishes its rules under their names", () => {
 })
 
 test("event-dedupe-key: a event payload declares dedupeKey", () => {
-    lite.run("event-dedupe-key", eventDedupeKey, {
+    tester.run("event-dedupe-key", eventDedupeKey, {
         valid: [
             { filename: EVENT, code: eventWith("OrderPaidPayload", "export interface OrderPaidPayload { readonly dedupeKey: string; readonly orderId: string }") },
             { filename: EVENT, code: eventWith("OrderPaidPayload", "interface OrderPaidPayload extends EventPayload { readonly orderId: string }") },
@@ -56,7 +55,7 @@ test("event-dedupe-key: a event payload declares dedupeKey", () => {
 })
 
 test("event-subscription-static: a subscription names an imported topic-queue constant and literal options", () => {
-    lite.run("event-subscription-static", eventSubscriptionStatic, {
+    tester.run("event-subscription-static", eventSubscriptionStatic, {
         valid: [
             { filename: REACTOR, code: `${SUBSCRIBE_HEAD}registry.subscribe(BILLING_ORDER_PAID_MAILER_TOPIC_QUEUE, consumer)` },
             { filename: REACTOR, code: `${SUBSCRIBE_HEAD}registry.subscribe(BILLING_ORDER_PAID_MAILER_TOPIC_QUEUE, consumer, { maxDeliveries: 8 })` },

@@ -22,7 +22,7 @@ This file owns the tree, the concepts and who writes what.
 The tree keeps no per-feature documents and no catalog of features: what stays true across the product is a concept,
 what one task must do is its contract ([README.md](README.md) PROJECT-2), and what was built is the code and its git
 history. Slot `app.starciwork` admits no `features/` and no root `index.yaml`; an app that keeps
-one is refused `HFS_STARCIWORK_LITE_FORBIDDEN` (R212).
+one is refused `HFS_STARCIWORK_FORBIDDEN` (R212).
 
 ## PROJECT-WORK-4 An integration is designed from the provider's current documentation
 

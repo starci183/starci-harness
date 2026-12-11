@@ -31,56 +31,52 @@ function judge(t: TestContext, files: Record<string, unknown>) {
   return mcpToolsSnapshotFindings({ repoRoot: root, files: Object.keys(files), repo });
 }
 
-for (const edition of ['lite'] as const) {
-  test(`HFS_MCP_TOOLS_SNAPSHOT ${edition}: a canonical tools/list catalog of a declared app passes`, (t) => {
-    assert.deepEqual(judge(t, { 'contracts/mcp/shop-mcp@1.tools.json': catalog(), 'contracts/api/schema.graphql': 'type Query { a: Int }' }), []);
-  });
+test(`HFS_MCP_TOOLS_SNAPSHOT: a canonical tools/list catalog of a declared app passes`, (t) => {
+  assert.deepEqual(judge(t, { 'contracts/mcp/shop-mcp@1.tools.json': catalog(), 'contracts/api/schema.graphql': 'type Query { a: Int }' }), []);
+});
 
-  test(`HFS_MCP_TOOLS_SNAPSHOT ${edition}: a catalog under an undeclared app is a violation`, (t) => {
-    const findings = judge(t, { 'contracts/bot/shop-mcp@1.tools.json': catalog() });
-    assert.equal(findings.length, 1);
-    assert.equal(findings[0]!.code, 'HFS_MCP_TOOLS_SNAPSHOT');
-    assert.match(findings[0]!.message, /bot is not declared/);
-  });
+test(`HFS_MCP_TOOLS_SNAPSHOT: a catalog under an undeclared app is a violation`, (t) => {
+  const findings = judge(t, { 'contracts/bot/shop-mcp@1.tools.json': catalog() });
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0]!.code, 'HFS_MCP_TOOLS_SNAPSHOT');
+  assert.match(findings[0]!.message, /bot is not declared/);
+});
 
-  test(`HFS_MCP_TOOLS_SNAPSHOT ${edition}: a contract that differs from the file name or the server name is a violation`, (t) => {
-    const findings = judge(t, { 'contracts/mcp/shop-mcp@2.tools.json': catalog({ server: { name: 'other', version: '1.0.0' } }) });
-    assert.equal(findings.length, 1);
-    assert.match(findings[0]!.message, /differs from the file name shop-mcp@2\.tools\.json/);
-  });
+test(`HFS_MCP_TOOLS_SNAPSHOT: a contract that differs from the file name or the server name is a violation`, (t) => {
+  const findings = judge(t, { 'contracts/mcp/shop-mcp@2.tools.json': catalog({ server: { name: 'other', version: '1.0.0' } }) });
+  assert.equal(findings.length, 1);
+  assert.match(findings[0]!.message, /differs from the file name shop-mcp@2\.tools\.json/);
+});
 
-  test(`HFS_MCP_TOOLS_SNAPSHOT ${edition}: duplicate, undescribed or schema-less tools and unreadable JSON are violations`, (t) => {
-    const tools = [
-      { name: 'a', description: 'A', inputSchema: { type: 'object' } },
-      { name: 'a', description: 'A again', inputSchema: { type: 'object' } },
-      { name: 'b', inputSchema: { type: 'string' } },
-    ];
-    const [shape] = judge(t, { 'contracts/mcp/shop-mcp@1.tools.json': catalog({ tools }) });
-    assert.deepEqual(shape!.problems, ['tool a is listed twice', 'tool b has no description', 'tool b has no inputSchema of type object']);
-    const [broken] = judge(t, { 'contracts/mcp/shop-mcp@1.tools.json': '{ not json' });
-    assert.deepEqual(broken!.problems, ['is not readable JSON']);
-  });
-}
+test(`HFS_MCP_TOOLS_SNAPSHOT: duplicate, undescribed or schema-less tools and unreadable JSON are violations`, (t) => {
+  const tools = [
+    { name: 'a', description: 'A', inputSchema: { type: 'object' } },
+    { name: 'a', description: 'A again', inputSchema: { type: 'object' } },
+    { name: 'b', inputSchema: { type: 'string' } },
+  ];
+  const [shape] = judge(t, { 'contracts/mcp/shop-mcp@1.tools.json': catalog({ tools }) });
+  assert.deepEqual(shape!.problems, ['tool a is listed twice', 'tool b has no description', 'tool b has no inputSchema of type object']);
+  const [broken] = judge(t, { 'contracts/mcp/shop-mcp@1.tools.json': '{ not json' });
+  assert.deepEqual(broken!.problems, ['is not readable JSON']);
+});
 
 const SERVER = 'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"\nexport const server = new McpServer({ name: "shop-mcp", version: "1.0.0" })\n';
 
-for (const edition of ['lite'] as const) {
-  test(`HFS_MCP_TOOLS_SNAPSHOT_MISSING ${edition}: a back end that serves an MCP server and commits no catalog is a violation, report-only in --env local`, (t) => {
-    const findings = judge(t, {
-      'src/modules/integrations/mcp/mcp.server.ts': SERVER,
-      'apps/mcp/src/main.ts': 'const { StdioServerTransport } = require("@modelcontextprotocol/sdk/server/stdio.js")\n',
-      'contracts/api/schema.graphql': 'type Query { a: Int }',
-    });
-    assert.deepEqual(findings.map(({ code, path: file, local }) => [code, file, local]), [['HFS_MCP_TOOLS_SNAPSHOT_MISSING', 'src/modules/integrations/mcp/mcp.server.ts', true]]);
-    assert.deepEqual(findings[0]!.servers, ['src/modules/integrations/mcp/mcp.server.ts', 'apps/mcp/src/main.ts']);
-    assert.match(findings[0]!.message, /contracts\/<app>\/<server>@<major>\.tools\.json/);
+test(`HFS_MCP_TOOLS_SNAPSHOT_MISSING: a back end that serves an MCP server and commits no catalog is a violation, report-only in --env local`, (t) => {
+  const findings = judge(t, {
+    'src/modules/integrations/mcp/mcp.server.ts': SERVER,
+    'apps/mcp/src/main.ts': 'const { StdioServerTransport } = require("@modelcontextprotocol/sdk/server/stdio.js")\n',
+    'contracts/api/schema.graphql': 'type Query { a: Int }',
   });
+  assert.deepEqual(findings.map(({ code, path: file, local }) => [code, file, local]), [['HFS_MCP_TOOLS_SNAPSHOT_MISSING', 'src/modules/integrations/mcp/mcp.server.ts', true]]);
+  assert.deepEqual(findings[0]!.servers, ['src/modules/integrations/mcp/mcp.server.ts', 'apps/mcp/src/main.ts']);
+  assert.match(findings[0]!.message, /contracts\/<app>\/<server>@<major>\.tools\.json/);
+});
 
-  test(`HFS_MCP_TOOLS_SNAPSHOT_MISSING ${edition}: a served MCP server with its catalog, an MCP client and a spec that imports the server pass`, (t) => {
-    assert.deepEqual(judge(t, { 'src/modules/integrations/mcp/mcp.server.ts': SERVER, 'contracts/mcp/shop-mcp@1.tools.json': catalog() }), []);
-    assert.deepEqual(judge(t, {
-      'src/modules/integrations/agent/agent.client.ts': 'import { Client } from "@modelcontextprotocol/sdk/client/index.js"\nexport const client = new Client({ name: "a", version: "1" })\n',
-      'src/tests/integration/mcp/mcp.integration-spec.ts': SERVER,
-    }), []);
-  });
-}
+test(`HFS_MCP_TOOLS_SNAPSHOT_MISSING: a served MCP server with its catalog, an MCP client and a spec that imports the server pass`, (t) => {
+  assert.deepEqual(judge(t, { 'src/modules/integrations/mcp/mcp.server.ts': SERVER, 'contracts/mcp/shop-mcp@1.tools.json': catalog() }), []);
+  assert.deepEqual(judge(t, {
+    'src/modules/integrations/agent/agent.client.ts': 'import { Client } from "@modelcontextprotocol/sdk/client/index.js"\nexport const client = new Client({ name: "a", version: "1" })\n',
+    'src/tests/integration/mcp/mcp.integration-spec.ts': SERVER,
+  }), []);
+});

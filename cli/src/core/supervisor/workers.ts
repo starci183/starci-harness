@@ -86,13 +86,13 @@ const PACKAGE_SPECS = "package-specs"
 const packageOf = (order: WorkerOrder): string | undefined => order.inputs.find((entry) => entry.startsWith("package="))?.slice("package=".length)
 
 /**
- * A package fix's inputs: the order's, plus `side=package` and `edition=harness` where the label's op declares an input the
+ * A package fix's inputs: the order's, plus `side=package` where the label's op declares an input the
  * order leaves out, so the worker reads the package contexts (ops/ops/code.md), never the CLI's.
  */
 const orderInputs = (order: WorkerOrder, ops: Ops): string[] => {
     if (packageOf(order) === undefined) return [...order.inputs]
     const declared = ops.labels[order.label]?.input.base ?? {}
-    const defaults = Object.entries({ side: "package", edition: "harness" }).filter(([name]) => name in declared && !order.inputs.some((entry) => entry.startsWith(`${name}=`)))
+    const defaults = Object.entries({ side: "package" }).filter(([name]) => name in declared && !order.inputs.some((entry) => entry.startsWith(`${name}=`)))
     return [...order.inputs, ...defaults.map(([name, value]) => `${name}=${value}`)]
 }
 

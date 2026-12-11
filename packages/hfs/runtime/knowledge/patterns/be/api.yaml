@@ -353,7 +353,7 @@ rules:
       declaration files; the platform pipe bounds both envelope identifiers, `operation` and `requestId`, to 1..128 characters, the value the emitted contract states. Do not import zod in the transport. Specs validate successful
       operation output against the declared output schema and cover refused input and declared outcomes; all logic-role files
       have 100% coverage. The emitted contract is the FE boundary; FE never imports BE schemas and has no specs.
-      A public REST operation in either edition belongs to this nonempty table, and its route decorator supplies its own
+      A public REST operation belongs to this nonempty table, and its route decorator supplies its own
       versioned-operation evidence; a class-level reference does not justify a route absent from the table.
     rationale: |-
       The operation set of an app is a contract the front end (`fe/`, through the root codegen) and other consumers generate a client from. A name-to-string registry with `unknown`

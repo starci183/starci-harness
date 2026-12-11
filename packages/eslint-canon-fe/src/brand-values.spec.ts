@@ -74,18 +74,16 @@ test("BRAND-1: no raw colour, hex or px value outside brand.css", () => {
   })
 })
 
-for (const edition of ['lite'] as const) {
-  test(`FE_STYLE_TOKEN_ONLY ${edition}: accepts token references and refuses raw brand values`, () => {
-    const hfs = fixtureHfs(undefined, { lite: edition === "lite" })
-    const settings = { starci: { hfs } }
-    tester.run("no-raw-brand-value", noRawBrandValue, {
-      valid: [
-        { filename: BLOCK, settings, code: 'const Feed = () => <div className="p-4" style={{ color: "var(--foreground)" }} />' },
-      ],
-      invalid: [
-        { filename: BLOCK, settings, code: 'const Feed = () => <div style={{ color: "#fff" }} />', errors: [{ messageId: "color" }] },
-        { filename: BLOCK, settings, code: 'const Feed = () => <div style={{ padding: 12 }} />', errors: [{ messageId: "length" }] },
-      ],
-    })
+test(`FE_STYLE_TOKEN_ONLY: accepts token references and refuses raw brand values`, () => {
+  const hfs = fixtureHfs(undefined)
+  const settings = { starci: { hfs } }
+  tester.run("no-raw-brand-value", noRawBrandValue, {
+    valid: [
+      { filename: BLOCK, settings, code: 'const Feed = () => <div className="p-4" style={{ color: "var(--foreground)" }} />' },
+    ],
+    invalid: [
+      { filename: BLOCK, settings, code: 'const Feed = () => <div style={{ color: "#fff" }} />', errors: [{ messageId: "color" }] },
+      { filename: BLOCK, settings, code: 'const Feed = () => <div style={{ padding: 12 }} />', errors: [{ messageId: "length" }] },
+    ],
   })
-}
+})
