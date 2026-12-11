@@ -43,6 +43,8 @@ export interface ObservedDaemon {
     readonly unit: { readonly load: string; readonly active: string; readonly memoryMax: string; readonly cpuQuota: string }
     readonly socket: boolean
     readonly reachable: boolean
+    /** The daemon's cgroup version (`1` or `2`) as `docker info` reports it; empty when unknown. Rootless on `1` holds no per-container limits. */
+    readonly cgroup: string
     readonly containers: readonly { readonly name: string; readonly image: string; readonly state: string; readonly cpus: number; readonly memory: number; readonly render?: string }[]
     readonly stats: Readonly<Record<string, { readonly cpuPercent: number; readonly memoryMib: number }>>
 }
@@ -127,6 +129,7 @@ export const probeScript = (config: HostConfig, withStats: boolean): string => {
         lines.push(
             `echo @@daemon ${name}; systemctl show ${q(unit)} -p LoadState -p ActiveState -p MemoryMax -p CPUQuotaPerSecUSec 2>/dev/null | tr '\\n' ' '; echo; test -S ${q(p.socket)} && echo socket || echo nosocket`,
             `DOCKER_HOST=unix://${p.socket} docker info --format 'reach {{.ServerVersion}}' 2>/dev/null || echo unreach`,
+            `DOCKER_HOST=unix://${p.socket} docker info --format 'cgroup {{.CgroupVersion}}' 2>/dev/null || true`,
             `DOCKER_HOST=unix://${p.socket} docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.State}}\t{{.Label "starci.host-config.render"}}' 2>/dev/null | sed 's/^/ctr\t/'`,
             `for c in $(DOCKER_HOST=unix://${p.socket} docker ps -aq 2>/dev/null); do DOCKER_HOST=unix://${p.socket} docker inspect $c --format 'cap\t{{.Name}}\t{{.HostConfig.NanoCpus}}\t{{.HostConfig.Memory}}' 2>/dev/null; done`,
         )
@@ -232,6 +235,7 @@ export const readObserved = (stdout: string): Observed => {
             ),
             socket: body[1] === "socket",
             reachable: body.some((line) => line.startsWith("reach ")),
+            cgroup: body.find((line) => line.startsWith("cgroup "))?.slice(7).trim() ?? "",
             containers: containers.map(([, n = "", image = "", state = "", render = ""]) => ({ name: n, image, state, cpus: caps.get(n)?.cpus ?? 0, memory: caps.get(n)?.memory ?? 0, ...(render === "" || render === "<no value>" ? {} : { render }) })),
             stats: statsOf(body.filter((line) => line.startsWith("stat\t")).map((line) => line.slice(5))),
         }

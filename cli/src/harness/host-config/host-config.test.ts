@@ -201,6 +201,7 @@ void test("the probe output parses into services, VMs, daemons, the cluster and 
         "LoadState=loaded ActiveState=active MemoryMax=25769803776 CPUQuotaPerSecUSec=12s ",
         "socket",
         "reach 29.1.0",
+        "cgroup 2",
         "ctr\tbuild-buildkit\tmoby/buildkit:x\trunning",
         "cap\t/build-buildkit\t10000000000\t21474836480",
         "@@k3s k3s",
@@ -222,6 +223,7 @@ void test("the probe output parses into services, VMs, daemons, the cluster and 
     assert.deepEqual(seen.vms[0], { name: "control-vm", cpus: 4, memoryMib: 8192, bridges: ["virbr0"], cpuPercent: 12.5, rssMib: 4000 })
     assert.deepEqual(seen.daemons[0]?.unit, { load: "loaded", active: "active", memoryMax: "25769803776", cpuQuota: "12s" })
     assert.deepEqual(seen.daemons[0].containers[0], { name: "build-buildkit", image: "moby/buildkit:x", state: "running", cpus: 10, memory: 20480 })
+    assert.equal(seen.daemons[0].cgroup, "2")
     assert.equal(seen.k3s[0]?.ingress, 404)
     assert.deepEqual(seen.k3s[0].workloads[1], { namespace: "monitoring", kind: "DaemonSet", name: "a-alloy", ready: 1, wanted: 1 })
     assert.equal(seen.firewall.readable, true)
@@ -382,4 +384,31 @@ void test("status: per platform, addon and component, with use against limits; a
     assert.deepEqual(monitor.parts.find((part) => part.subject === "prometheus")?.usage, { cpuPercent: 3, memoryMib: 120 })
     assert.equal(status.red, true, "the registry and the agents are not up")
     assert.deepEqual(undeclaredOf(parsed, seen), ["swarm stack other-team", "k3s k3s namespace registry (zot)"])
+})
+
+void test("on a daemon without per-container limits (rootless, cgroup v1) the steps pass no --cpus/--memory and compare only the image; the plan says the daemon cap holds them", () => {
+    const parsed = config()
+    const steps = applySteps(planHost(parsed, matching(), images, {})).filter((step) => step.id.startsWith("addon.build."))
+    assert.ok(steps.length >= 2)
+    for (const step of steps) {
+        // the limit flags only ever come from the run-time probe, never as literals
+        assert.doesNotMatch(step.script.replace(/caps="--cpus \d+ --memory \d+m"/, ""), /--cpus|--memory/)
+        assert.match(step.script, /\$caps/)
+        assert.match(step.script, /docker info --format '\{\{\.CgroupVersion\}\}'/)
+        assert.match(step.script, /if \[ "\$cg" != 2 \]; then limited=0/)
+        assert.match(step.script, /per-container limits skipped: .*the daemon-level cap holds them/)
+        // limited: image + caps compared; not limited: image only
+        assert.match(step.script, /else caps=""; want='[^ ']+'; fmt='\{\{\.Config\.Image\}\}'; fi/)
+        assert.match(step.script, /if \[ "\$limited" = 1 \]; then caps="--cpus \d+ --memory \d+m"; want=.*NanoCpus/)
+    }
+    const daemon = { platform: "docker-build", unit: { load: "loaded", active: "active", memoryMax: "25769803776", cpuQuota: "12s" }, socket: true, reachable: true, cgroup: "1", stats: {}, containers: [
+        { name: "build-buildkit", image: images.buildkit, state: "running", cpus: 0, memory: 0 },
+        { name: "build-runner-example-app-1", image: images.runner, state: "running", cpus: 0, memory: 0 },
+    ] }
+    const quiet = planHost(parsed, matching({ daemons: [daemon] }), images, {}).changes.find((change) => change.subject.startsWith("addon build"))
+    assert.equal(quiet?.action, "none", JSON.stringify(quiet?.detail))
+    assert.ok(quiet.detail.some((line) => /cgroup v1.*daemon-level cap holds them/.test(line)))
+    // on cgroup v2 the same zeros are drift
+    const loud = planHost(parsed, matching({ daemons: [{ ...daemon, cgroup: "2" }] }), images, {}).changes.find((change) => change.subject.startsWith("addon build"))
+    assert.equal(loud?.action, "update")
 })
