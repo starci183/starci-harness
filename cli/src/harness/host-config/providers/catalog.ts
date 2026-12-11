@@ -128,7 +128,8 @@ export const backupBinds = (config: HostConfig): string[] =>
             }
             return []
         })
-        if (addon.kind === "registry" && addon.data !== undefined) binds.push(`${addon.data}:/backup/${addon.name}/data:ro`)
+        // A pull mirror's data is a cache its source registry fills again: the source's data is the backup.
+        if (addon.kind === "registry" && addon.mirror === undefined && addon.data !== undefined) binds.push(`${addon.data}:/backup/${addon.name}/data:ro`)
         return binds
     })
 
