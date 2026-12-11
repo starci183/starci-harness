@@ -60,7 +60,7 @@ pins:
     source: packages/next-i18n/package.json
     why: 'the next-intl stack of every front end (fe-stack i18n): defineI18n over the locales of the app, the locale-negotiating proxy, the locale-aware navigation, the request config that loads the catalogs of the app and the locale read of the [locale] layout; the app keeps its message catalogs and writes none of the stack.'
   '@starci/eslint-canon-be':
-    version: 3.28.8
+    version: 3.28.9
     range: '~3.28.8'
     group: starci
     install: registry
@@ -111,7 +111,7 @@ pins:
     side: both
     source: packages/prettier-config/package.json
   '@starci/jest-preset':
-    version: 2.12.3
+    version: 2.12.4
     group: starci
     install: registry
     side: be
@@ -132,7 +132,7 @@ pins:
     source: packages/ai-router/package.json
     why: 'the AI pool router of a back end: a NestJS module and a gateway that route chat, stream and embeddings calls across keys, models and providers in the OpenAI and the Anthropic Messages protocols, LangChain clients over it (@starci/ai-router/langchain, whose optional peers are the @langchain pins below), with @starci/ai-router/testing for its specs; @starci/jest-preset compiles it as an ESM-only dependency.'
   '@starci/nest-kit':
-    version: 0.2.3
+    version: 0.2.4
     group: starci
     install: registry
     side: be
@@ -147,7 +147,7 @@ pins:
     why: 'the sign-in of every app: the NestJS module (EdDSA access tokens with a multi-key JWKS, passwords, pluggable sign-in providers with state and PKCE: Google, GitHub; rotating refresh sessions, the sign-in budget, the refresh cookie) at ./server, the complete OIDC client of the identity provider (discovery, JWKS, verifier, Keycloak broker and admin) with the issuer presets (Keycloak, Google ID tokens, GitHub Actions OIDC) at ./oidc, the front-end clients and React bindings, the door contracts and test doubles with the fake issuer; the one importer of the identity libraries, reached by a back end only through integrations/passport; @starci/jest-preset compiles it as an ESM-only dependency.'
 
   '@starci/object-storage':
-    version: 0.3.2
+    version: 0.3.3
     group: starci
     install: registry
     side: be
