@@ -24,14 +24,14 @@ function sh(command: string, args: string[], input?: string) {
   return run.stdout.trim();
 }
 
-/** A scratch PostgreSQL 17 container, ready to answer, removed with the test. */
+/** A scratch PostgreSQL 17 container, ready to answer, removed with the test. The probe goes over TCP: the image's init server listens on the socket only, so a socket probe passes just before the real server restarts. */
 function cluster(t: TestContext, label: string): Cluster {
   const name = `starci-dbrestore-${label}-${process.pid}`;
   sh('docker', ['run', '-d', '--rm', '--name', name, '-e', 'POSTGRES_PASSWORD=spec', '-p', '127.0.0.1::5432', 'postgres:17-alpine']);
   t.after(() => { spawnSync('docker', ['rm', '-f', '-v', name]); });
   const port = Number(/:(\d+)\s*$/mu.exec(sh('docker', ['port', name, '5432/tcp']).split('\n')[0] ?? '')?.[1]);
   for (let attempt = 0; attempt < 90; attempt += 1) {
-    if (spawnSync('docker', ['exec', name, 'psql', '-U', 'postgres', '-Atc', 'select 1'], { encoding: 'utf8' }).stdout.trim() === '1') return { name, port };
+    if (spawnSync('docker', ['exec', name, 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-Atc', 'select 1'], { encoding: 'utf8' }).stdout.trim() === '1') return { name, port };
     spawnSync(process.execPath, ['-e', 'setTimeout(() => {}, 1000)']);
   }
   throw new Error('the scratch database accepted no connection');
