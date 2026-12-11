@@ -85,3 +85,30 @@ exceptions:
       - "export const UPSTREAM_SECRET = \"sk-upstream-a-k1-secret\""
       - "export const ADMIN_TOKEN = \"admin-test-token\""
     reason: "the gateway specs' made-up upstream key (asserted never to appear in a response) and admin token"
+  - path: charts/minio/templates/NOTES.txt
+    rule: server-password-key
+    kind: template
+    match:
+      - "export ROOT_PASSWORD=$(kubectl get secret --namespace {{ $releaseNamespace }} {{ include \"minio.secretName\" . }} -o jsonpath=\"{.data.{{ include \"minio.rootPasswordKey\" . }}}\" | base64 -d)"
+    reason: "the chart's install notes read the root password back from the release's existing Secret into a shell variable; no value is written"
+  - path: charts/minio/README.md
+    rule: server-password-key
+    kind: rule
+    cites: charts.chart
+    match:
+      - "kubectl create secret generic my-minio-auth --from-literal=root-user=admin --from-literal=root-password='<choose-one>'"
+    reason: "the chart README's install example creates the existing Secret the chart requires, with a placeholder the reader replaces"
+  - path: charts/minio/ci/default-values.yaml
+    rule: server-password-key
+    kind: rule
+    cites: charts.chart
+    match:
+      - "root-password: ci-only-password"
+    reason: "the chart's ct install values create a throwaway Secret for the kind cluster of CI, a made-up value that guards nothing"
+  - path: charts/minio/values.yaml
+    rule: assigned-secret
+    kind: rule
+    cites: charts.chart
+    match:
+      - "rootPasswordSecretKey: \"root-password\""
+    reason: "the default name of the key inside the existing Secret, not a value"

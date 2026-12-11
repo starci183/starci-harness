@@ -27,7 +27,7 @@ export const lanePushesOf = (args: readonly string[], current: string | undefine
         const source = colon === -1 ? bare : bare.slice(0, colon)
         const destination = colon === -1 ? (bare === "HEAD" ? current : bare) : bare.slice(colon + 1)
         const branch = (destination === "HEAD" || destination === "" ? current : destination)?.replace(/^refs\/heads\//u, "")
-        return branch !== undefined && branch.startsWith("lane/") ? [{ remote, branch, source: source === "" ? "HEAD" : source }] : []
+        return branch?.startsWith("lane/") === true ? [{ remote, branch, source: source === "" ? "HEAD" : source }] : []
     })
     return pushes
 }

@@ -40,7 +40,7 @@ const world = (): { readonly clone: string; readonly git: LaneGit; readonly comm
             const done = spawnSync("git", args, { cwd: clone, encoding: "utf8" })
             return { exitCode: done.status ?? 1, stdout: done.stdout }
         },
-        cleanup: () => rmSync(root, { recursive: true, force: true }),
+        cleanup: () => { rmSync(root, { recursive: true, force: true }); },
     }
 }
 
@@ -62,7 +62,7 @@ void test("a remote lane branch that is an ancestor, the same commit, or absent 
         assert.equal(nonFastForward(git, { remote: "origin", branch: "lane/x", source: "HEAD" }), undefined, "the same commit")
         commit("more")
         assert.equal(nonFastForward(git, { remote: "origin", branch: "lane/x", source: "HEAD" }), undefined, "a fast-forward")
-        assert.doesNotThrow(() => assertLaneFastForward(git, ["origin", "HEAD:lane/x"], "lane/x"))
+        assert.doesNotThrow(() => { assertLaneFastForward(git, ["origin", "HEAD:lane/x"], "lane/x"); })
     } finally {
         cleanup()
     }
@@ -82,7 +82,7 @@ void test("a remote lane branch that is no ancestor is refused with the fix, nev
         assert.match(message, /lane\/x-2/u)
         assert.match(message, /không nằm trong lịch sử/u, "the Vietnamese text")
         assert.doesNotMatch(message, /--force|push -f|\+HEAD/u, "no force is suggested")
-        assert.throws(() => assertLaneFastForward(git, ["origin", "HEAD:lane/x"], "lane/x"), (error: unknown) => error instanceof Refusal && error.code === LANE_PUSH_NOT_FAST_FORWARD)
+        assert.throws(() => { assertLaneFastForward(git, ["origin", "HEAD:lane/x"], "lane/x"); }, (error: unknown) => error instanceof Refusal && error.code === LANE_PUSH_NOT_FAST_FORWARD)
         // The suggested merge keeps the tree and makes the push a fast-forward.
         run(clone, ["fetch", "-q", "origin"])
         run(clone, ["merge", "-q", "-s", "ours", "--allow-unrelated-histories", "-m", "join", "origin/lane/x"])
