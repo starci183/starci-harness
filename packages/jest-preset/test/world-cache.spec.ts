@@ -270,3 +270,104 @@ test('a spec declares itself exclusive with `exclusive: true` in its useTestWorl
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+/** A fixture with shared imports: three specs reach the same builder, which reaches the same helper, and one import is a cycle. */
+function sharedRepo(): ReturnType<typeof repo> & { specs: string[] } {
+  const made = repo();
+  const { put } = made;
+  put('be/src/tests/fixtures/shared/index.ts', "export * from './helper'\nexport * from './cycle-a'\n");
+  put('be/src/tests/fixtures/shared/helper.ts', "import data from './data.json'\nexport const helper = data\n");
+  put('be/src/tests/fixtures/shared/data.json', '{}\n');
+  put('be/src/tests/fixtures/shared/cycle-a.ts', "import './cycle-b'\nexport const a = 1\n");
+  put('be/src/tests/fixtures/shared/cycle-b.ts', "import './cycle-a'\nexport const b = 1\n");
+  const specs = ['one', 'two', 'three'].map((name) => put(`be/src/tests/integration/shared/${name}.integration-spec.ts`, `import { helper } from '../../fixtures/shared'\nimport { orders } from '@modules/orders/orders.service'\ntest('${name}', () => expect([helper, orders]).toBeDefined())\n`));
+  return { ...made, specs };
+}
+
+/** The closure the way it was computed before the memoisation: a fresh walk per spec, every import resolved through an uncached `ts.resolveModuleName`. */
+function referenceClosure(be: string, spec: string): string[] {
+  const ts: typeof import('typescript') = require('typescript');
+  const config = path.join(be, 'tsconfig.json');
+  const options = { ...ts.parseJsonConfigFileContent(ts.readConfigFile(config, ts.sys.readFile).config, ts.sys, be).options, resolveJsonModule: true, allowJs: true };
+  const seen = new Set<string>([spec]);
+  const queue = [spec];
+  for (let file = queue.shift(); file !== undefined; file = queue.shift()) {
+    if (!/\.(?:[cm]?[jt]sx?)$/.test(file)) continue;
+    for (const imported of ts.preProcessFile(fs.readFileSync(file, 'utf8'), true, true).importedFiles) {
+      const resolved = ts.resolveModuleName(imported.fileName, file, options, ts.sys).resolvedModule;
+      if (resolved === undefined || resolved.isExternalLibraryImport === true) continue;
+      const target = path.resolve(resolved.resolvedFileName);
+      if (target.split(path.sep).includes('node_modules') || seen.has(target)) continue;
+      seen.add(target);
+      queue.push(target);
+    }
+  }
+  seen.delete(spec);
+  return [...seen].sort();
+}
+
+test('the memoised closure and key equal the unmemoised walk, spec by spec, whatever the order they are asked in', () => {
+  const { root, be, specs, inputs } = sharedRepo();
+  try {
+    const shared = inputs();
+    for (const entry of [...specs, spec(be, 'place')].reverse()) {
+      const expected = referenceClosure(be, entry);
+      assert.deepEqual(shared.closureOf(entry), expected);
+      assert.deepEqual(inputs().closureOf(entry), expected, 'a fresh run agrees with a warm one');
+      const digest = cache.combine(Object.fromEntries(expected.map((file) => [path.relative(be, file).split(path.sep).join('/'), shared.hashOf(file)])));
+      assert.equal(shared.of(entry, 'integration').parts.closure, digest.slice(0, 16));
+      assert.equal(shared.of(entry, 'integration').key, inputs().of(entry, 'integration').key);
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('shared imports are resolved once per run: the resolver is called once per import of a file, however many specs reach it', () => {
+  const { root, be, specs } = sharedRepo();
+  try {
+    const ts: typeof import('typescript') = require('typescript');
+    const calls: string[] = [];
+    const counted = new cache.SpecInputs(be, 'p', ts, (name, from, options, resolution) => {
+      calls.push(`${path.basename(from)}>${name}`);
+      return ts.resolveModuleName(name, from, options, ts.sys, resolution).resolvedModule;
+    });
+    for (const entry of specs) counted.of(entry, 'integration');
+    const perFile = new Map<string, number>();
+    for (const call of calls) perFile.set(call, (perFile.get(call) ?? 0) + 1);
+    assert.ok(perFile.size > 0);
+    for (const [call, count] of perFile) {
+      if (!/^(?:one|two|three)\.integration-spec\.ts>/.test(call)) assert.equal(count, 1, `${call} was resolved ${count} times`);
+    }
+    const before = calls.length;
+    for (const entry of specs) counted.of(entry, 'integration');
+    assert.equal(calls.length, before, 'asking again resolves nothing');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a run plans only the specs it is given, and says so when the plan is long', () => {
+  const { root, be, specs } = sharedRepo();
+  try {
+    const ts: typeof import('typescript') = require('typescript');
+    const seen = new Set<string>();
+    const inputs = new cache.SpecInputs(be, 'p', ts, (name, from, options, resolution) => {
+      seen.add(path.basename(from));
+      return ts.resolveModuleName(name, from, options, ts.sys, resolution).resolvedModule;
+    });
+    const mode = { full: false, named: true, partial: false };
+    const said: string[] = [];
+    const plans = cache.planSpecs(new cache.SpecCache(inputs, mode), [{ path: specs[0] ?? '', kind: 'integration' }], (line) => said.push(line));
+    assert.deepEqual([...plans.keys()], [specs[0]]);
+    assert.ok(seen.has('one.integration-spec.ts'));
+    assert.ok(!seen.has('two.integration-spec.ts') && !seen.has('three.integration-spec.ts') && !seen.has('place.integration-spec.ts'), 'no other spec was keyed');
+    assert.equal(said.length, 0, 'a short plan is quiet');
+    const many = Array.from({ length: 9 }, () => ({ path: specs[0] ?? '', kind: 'integration' }));
+    cache.planSpecs(new cache.SpecCache(inputs, mode), many, (line) => said.push(line));
+    assert.deepEqual(said, ['planning 9 specs...']);
+    assert.equal(cache.planSpecs(new cache.SpecCache(inputs, mode), [{ path: specs[0] ?? '', kind: 'unit' }]).size, 0, 'a kind that is not cached is not planned');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
