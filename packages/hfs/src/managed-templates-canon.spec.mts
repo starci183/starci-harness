@@ -1,7 +1,7 @@
 // managed-templates-canon.spec.mts - every TypeScript file `starci app sync` manages is a fixed point of the canon it ships with.
 // `app sync` requires a managed file byte for byte, and `app check --gate lint --fix` rewrites it to the canon's autofix output, so a
 // render the autofix would change (a value import and a type import of one module left split, a merge laid out differently from
-// Prettier) leaves an app that can never be green: sync reports HFS_SYNC_DRIFT on the file lint just fixed. For a lite and a full app
+// Prettier) leaves an app that can never be green: sync reports HFS_SYNC_DRIFT on the file lint just fixed. For the app
 // declaration the spec renders the whole managed set (`renderRepo`, the very targets sync writes), lints every back-end and front-end
 // TypeScript target with the real built canon with `fix: true` semantics, and asserts the autofix changes nothing and nothing remains
 // to report.
@@ -52,7 +52,7 @@ const lintProject = (side: string) => {
   return file;
 };
 
-/** A full app's starter connection names no provider; a table needs one. */
+/** The starter connection names no provider; a table needs one. */
 const addTable = (root: string) => {
   const file = path.join(root, 'hfs.json');
   const hfs = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -61,43 +61,40 @@ const addTable = (root: string) => {
   addKind({ repoRoot: root, noun: 'table', name: 'widgets' });
 };
 
-for (const edition of ['lite'] as const) {
-  test(`every TypeScript file app sync manages in a ${edition} app is a fixed point of the canon`, { timeout: 600_000 }, async (t) => {
-    const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-managed-canon-'), harness: { version: '1.1.0-alpha.3' }, edition,
-      presets: bundledPresets(), lock: lockedOk, initGit: init });
-    addTable(root);
-    gitAdd(installTypeScript(root));
-    for (const name of SIBLINGS) installBuilt(root, name);
-    const { targets } = await renderRepo(root, { presets: bundledPresets() });
-    const managed = targets.filter((target) => /\.(?:ts|tsx|mts)$/u.test(target.path) && target.mode !== 'block');
-    // The render is what sync writes: put it on disk exactly as sync would, then judge the disk.
-    for (const target of managed) {
-      fs.mkdirSync(path.dirname(path.join(root, target.path)), { recursive: true });
-      fs.writeFileSync(path.join(root, target.path), target.content);
+test(`every TypeScript file app sync manages in a app is a fixed point of the canon`, { timeout: 600_000 }, async (t) => {
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-managed-canon-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  addTable(root);
+  gitAdd(installTypeScript(root));
+  for (const name of SIBLINGS) installBuilt(root, name);
+  const { targets } = await renderRepo(root, { presets: bundledPresets() });
+  const managed = targets.filter((target) => /\.(?:ts|tsx|mts)$/u.test(target.path) && target.mode !== 'block');
+  // The render is what sync writes: put it on disk exactly as sync would, then judge the disk.
+  for (const target of managed) {
+    fs.mkdirSync(path.dirname(path.join(root, target.path)), { recursive: true });
+    fs.writeFileSync(path.join(root, target.path), target.content);
+  }
+  const sides = [
+    { name: 'be', files: managed.filter((target) => target.path.startsWith('be/')), canon: async (dir: string) => shippedCanon(await starciBeConfig({ hfs: loadBeHfs(pathToFileURL(path.join(dir, 'eslint.config.mjs')).href) }) as Linter.Config[]) },
+    { name: 'fe', files: managed.filter((target) => target.path.startsWith('fe/')), canon: async (dir: string) => shippedCanon(starciFeConfig({ hfs: loadFeHfs(pathToFileURL(path.join(dir, 'eslint.config.mjs')).href) }) as Linter.Config[]) },
+  ];
+  const judged: string[] = [];
+  const problems: string[] = [];
+  for (const side of sides) {
+    if (side.files.length === 0) continue;
+    const dir = path.join(root, side.name);
+    const eslint = new ESLint({ cwd: dir, overrideConfigFile: true, errorOnUnmatchedPattern: false, fix: true, overrideConfig: [
+      ...await side.canon(dir), { files: ['**/*.{ts,tsx,mts}'], languageOptions: { parserOptions: { projectService: false, project: lintProject(dir), tsconfigRootDir: dir } } },
+    ] });
+    const results = await eslint.lintFiles(side.files.map((target) => target.path.slice(side.name.length + 1)));
+    for (const result of results) {
+      const rel = `${side.name}/${path.relative(dir, result.filePath).split(path.sep).join('/')}`;
+      judged.push(rel);
+      const target = side.files.find((candidate) => candidate.path === rel);
+      if (result.output !== undefined && target !== undefined) problems.push(`${rel}: the canon autofix rewrites the render\n--- render\n${target.content}\n--- autofix\n${result.output}`);
+      for (const message of result.messages) problems.push(`${rel}:${message.line} ${message.ruleId ?? 'parse'} ${message.message}`);
     }
-    const sides = [
-      { name: 'be', files: managed.filter((target) => target.path.startsWith('be/')), canon: async (dir: string) => shippedCanon(await starciBeConfig({ hfs: loadBeHfs(pathToFileURL(path.join(dir, 'eslint.config.mjs')).href) }) as Linter.Config[]) },
-      { name: 'fe', files: managed.filter((target) => target.path.startsWith('fe/')), canon: async (dir: string) => shippedCanon(starciFeConfig({ hfs: loadFeHfs(pathToFileURL(path.join(dir, 'eslint.config.mjs')).href) }) as Linter.Config[]) },
-    ];
-    const judged: string[] = [];
-    const problems: string[] = [];
-    for (const side of sides) {
-      if (side.files.length === 0) continue;
-      const dir = path.join(root, side.name);
-      const eslint = new ESLint({ cwd: dir, overrideConfigFile: true, errorOnUnmatchedPattern: false, fix: true, overrideConfig: [
-        ...await side.canon(dir), { files: ['**/*.{ts,tsx,mts}'], languageOptions: { parserOptions: { projectService: false, project: lintProject(dir), tsconfigRootDir: dir } } },
-      ] });
-      const results = await eslint.lintFiles(side.files.map((target) => target.path.slice(side.name.length + 1)));
-      for (const result of results) {
-        const rel = `${side.name}/${path.relative(dir, result.filePath).split(path.sep).join('/')}`;
-        judged.push(rel);
-        const target = side.files.find((candidate) => candidate.path === rel);
-        if (result.output !== undefined && target !== undefined) problems.push(`${rel}: the canon autofix rewrites the render\n--- render\n${target.content}\n--- autofix\n${result.output}`);
-        for (const message of result.messages) problems.push(`${rel}:${message.line} ${message.ruleId ?? 'parse'} ${message.message}`);
-      }
-    }
-    assert.ok(managed.length > 0, 'an app manages TypeScript files');
-    assert.deepEqual(managed.map((target) => target.path).filter((file) => !judged.includes(file)), [], 'every managed TypeScript file is judged');
-    assert.deepEqual(problems, []);
-  });
-}
+  }
+  assert.ok(managed.length > 0, 'an app manages TypeScript files');
+  assert.deepEqual(managed.map((target) => target.path).filter((file) => !judged.includes(file)), [], 'every managed TypeScript file is judged');
+  assert.deepEqual(problems, []);
+});

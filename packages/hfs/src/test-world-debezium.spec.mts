@@ -38,44 +38,42 @@ const world = (stacks: string) => [
 const POSTGRES_LOGICAL = 'postgresql: { connections: [{ name: "core" }], logicalReplication: true }';
 const POSTGRES_PLAIN = 'postgresql: { connections: [{ name: "core" }] }';
 
-function topology(t: TestContext, edition: string, stacks: string, { debezium = true }: { debezium?: boolean } = {}) {
+function topology(t: TestContext, stacks: string, { debezium = true }: { debezium?: boolean } = {}) {
   const files: FileMap = {
     '../.starcistacks/application-stacks.yaml': STACKS,
     '../.starcistacks/dev/compose.yaml': compose(debezium),
     'src/tests/world/test-world.config.ts': world(stacks),
-    '../hfs.json': JSON.stringify({ ...appDeclaration('be', { apps: [{ name: 'core', kind: 'api' }] }), edition }),
+    '../hfs.json': JSON.stringify({ ...appDeclaration('be', { apps: [{ name: 'core', kind: 'api' }] }) }),
   };
   const root = archFixture(t, { files, declaration: {} });
   return findings(runArch(root), 'BE_TEST_TOPOLOGY').filter(hit => hit.message.includes('stacks.debezium'));
 }
 
-for (const edition of ['lite'] as const) {
-  test(`world declaring debezium with logical replication and redis passes`, t => {
-    assert.deepEqual(topology(t, edition, `${POSTGRES_LOGICAL}, redis: {}, debezium: { connections: ["core"] }`), []);
-  });
+test(`world declaring debezium with logical replication and redis passes`, t => {
+  assert.deepEqual(topology(t, `${POSTGRES_LOGICAL}, redis: {}, debezium: { connections: ["core"] }`), []);
+});
 
-  test(`world declaring debezium on a Postgres without logical replication is refused`, t => {
-    const hits = topology(t, edition, `${POSTGRES_PLAIN}, redis: {}, debezium: {}`);
-    assert.equal(hits.length, 1);
-    assert.match(hits[0]?.message ?? '', /logicalReplication must be true/u);
-  });
+test(`world declaring debezium on a Postgres without logical replication is refused`, t => {
+  const hits = topology(t, `${POSTGRES_PLAIN}, redis: {}, debezium: {}`);
+  assert.equal(hits.length, 1);
+  assert.match(hits[0]?.message ?? '', /logicalReplication must be true/u);
+});
 
-  test(`world declaring debezium without redis is refused`, t => {
-    const hits = topology(t, edition, `${POSTGRES_LOGICAL}, debezium: {}`);
-    assert.equal(hits.length, 1);
-    assert.match(hits[0]?.message ?? '', /stacks\.redis must be declared/u);
-  });
+test(`world declaring debezium without redis is refused`, t => {
+  const hits = topology(t, `${POSTGRES_LOGICAL}, debezium: {}`);
+  assert.equal(hits.length, 1);
+  assert.match(hits[0]?.message ?? '', /stacks\.redis must be declared/u);
+});
 
-  test(`world declaring debezium with no debezium service in the stack is refused`, t => {
-    const hits = topology(t, edition, `${POSTGRES_LOGICAL}, redis: {}, debezium: {}`, { debezium: false });
-    assert.equal(hits.length, 1);
-    assert.match(hits[0]?.message ?? '', /declares no `debezium` service/u);
-  });
+test(`world declaring debezium with no debezium service in the stack is refused`, t => {
+  const hits = topology(t, `${POSTGRES_LOGICAL}, redis: {}, debezium: {}`, { debezium: false });
+  assert.equal(hits.length, 1);
+  assert.match(hits[0]?.message ?? '', /declares no `debezium` service/u);
+});
 
-  test(`world without debezium is not asked for logical replication`, t => {
-    assert.deepEqual(topology(t, edition, `${POSTGRES_PLAIN}, redis: {}`), []);
-  });
-}
+test(`world without debezium is not asked for logical replication`, t => {
+  assert.deepEqual(topology(t, `${POSTGRES_PLAIN}, redis: {}`), []);
+});
 
 test('a fakes entry standing for the debezium service is refused as a fake of a stateful service', t => {
   const full = `${POSTGRES_LOGICAL}, redis: {}, debezium: {}`;

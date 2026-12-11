@@ -109,22 +109,20 @@ test("TOKEN-9: a class naming a theme token is dead unless the theme defines it"
   })
 })
 
-for (const edition of ['lite'] as const) {
-  test(`R61 ${edition} enforces the Grammar scale and resolves declared theme tokens`, () => {
-    const declaration = { ...appDeclaration("fe", FE_DECLARATION), edition }
-    const hfs = hfsFromDeclaration(declaration, THEMED)
-    const editionTester = new RuleTester({
-      languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module", parserOptions: { ecmaFeatures: { jsx: true } } },
-      settings: { starci: { hfs } },
-    })
-    const filename = `${THEMED}/apps/web/src/components/leaves/Text/index.tsx`
-    editionTester.run("no-fractional-step", noFractionalStep, {
-      valid: [{ filename, code: 'const classes = "gap-2 p-4"' }],
-      invalid: [{ filename, code: 'const classes = "gap-1.5"', errors: [{ messageId: "fractional" }] }],
-    })
-    editionTester.run("no-unresolved-token-class", noUnresolvedTokenClass, {
-      valid: [{ filename, code: 'const classes = "max-w-app-sm"' }],
-      invalid: [{ filename, code: 'const classes = "max-w-app-missing"', errors: [{ messageId: "unresolved" }] }],
-    })
+test(`R61 enforces the Grammar scale and resolves declared theme tokens`, () => {
+  const declaration = { ...appDeclaration("fe", FE_DECLARATION) }
+  const hfs = hfsFromDeclaration(declaration, THEMED)
+  const editionTester = new RuleTester({
+    languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module", parserOptions: { ecmaFeatures: { jsx: true } } },
+    settings: { starci: { hfs } },
   })
-}
+  const filename = `${THEMED}/apps/web/src/components/leaves/Text/index.tsx`
+  editionTester.run("no-fractional-step", noFractionalStep, {
+    valid: [{ filename, code: 'const classes = "gap-2 p-4"' }],
+    invalid: [{ filename, code: 'const classes = "gap-1.5"', errors: [{ messageId: "fractional" }] }],
+  })
+  editionTester.run("no-unresolved-token-class", noUnresolvedTokenClass, {
+    valid: [{ filename, code: 'const classes = "max-w-app-sm"' }],
+    invalid: [{ filename, code: 'const classes = "max-w-app-missing"', errors: [{ messageId: "unresolved" }] }],
+  })
+})

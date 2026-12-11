@@ -24,8 +24,8 @@ const INDEX = [
   '',
 ].join('\n').replace('"use client";', '"use client";\nimport type { ReactNode } from "react";');
 
-function judged(t: TestContext, edition: string, component: string) {
-  const declaration = { ...appDeclaration('fe', { apps: DEFAULT_APPS.fe }), edition };
+function judged(t: TestContext, component: string) {
+  const declaration = { ...appDeclaration('fe', { apps: DEFAULT_APPS.fe }) };
   const report = runArch(archFixture(t, { profile: 'fe', files: {
     '../hfs.json': JSON.stringify(declaration),
     'apps/web/src/app/.keep': null,
@@ -38,29 +38,27 @@ function judged(t: TestContext, edition: string, component: string) {
   return { pair: findings(report, PAIR).length, owner: findings(report, OWNER).length };
 }
 
-for (const edition of ['lite'] as const) {
-  const accepted: [string, string][] = [
-    ['a conditional prop passthrough', 'export const FrameBase = (props: FrameBaseProps): ReactNode => (props.active ? props.candidate : null);'],
-    ['a bare children passthrough', 'export const FrameBase = (props: FrameBaseProps): ReactNode => props.children;'],
-    ['a destructured passthrough in a block body', 'export const FrameBase = ({ active, candidate }: FrameBaseProps): ReactNode => {\n  if (!active) return null;\n  return candidate;\n};'],
-    ['the old fragment form', 'export const FrameBase = (props: FrameBaseProps) => <>{props.active ? props.candidate : null}</>;'],
-  ];
-  for (const [name, component] of accepted) {
-    test(`${name} is a pure render target`, (t) => {
-      assert.deepEqual(judged(t, edition, component), { pair: 0, owner: 0 });
-    });
-  }
+const accepted: [string, string][] = [
+  ['a conditional prop passthrough', 'export const FrameBase = (props: FrameBaseProps): ReactNode => (props.active ? props.candidate : null);'],
+  ['a bare children passthrough', 'export const FrameBase = (props: FrameBaseProps): ReactNode => props.children;'],
+  ['a destructured passthrough in a block body', 'export const FrameBase = ({ active, candidate }: FrameBaseProps): ReactNode => {\n  if (!active) return null;\n  return candidate;\n};'],
+  ['the old fragment form', 'export const FrameBase = (props: FrameBaseProps) => <>{props.active ? props.candidate : null}</>;'],
+];
+for (const [name, component] of accepted) {
+  test(`${name} is a pure render target`, (t) => {
+    assert.deepEqual(judged(t, component), { pair: 0, owner: 0 });
+  });
+}
 
-  const refused: [string, string][] = [
-    ['a module constant', 'const FIXED: ReactNode = null as ReactNode;\nexport const FrameBase = (props: FrameBaseProps): ReactNode => (props.active ? FIXED : null);'],
-    ['a hook value', 'import { useOrders } from "../../../hooks/orders";\nexport const FrameBase = (props: FrameBaseProps): ReactNode => (props.active ? (useOrders() as unknown as ReactNode) : null);'],
-    ['a call result', 'declare const pick: (node: ReactNode) => ReactNode;\nexport const FrameBase = (props: FrameBaseProps): ReactNode => pick(props.candidate);'],
-    ['only null', 'export const FrameBase = (props: FrameBaseProps): ReactNode => (props.active ? null : null);'],
-  ];
-  for (const [name, component] of refused) {
-    test(`${name} is not a pure render target`, (t) => {
-      const result = judged(t, edition, component);
-      assert.equal(result.owner, 1);
-    });
-  }
+const refused: [string, string][] = [
+  ['a module constant', 'const FIXED: ReactNode = null as ReactNode;\nexport const FrameBase = (props: FrameBaseProps): ReactNode => (props.active ? FIXED : null);'],
+  ['a hook value', 'import { useOrders } from "../../../hooks/orders";\nexport const FrameBase = (props: FrameBaseProps): ReactNode => (props.active ? (useOrders() as unknown as ReactNode) : null);'],
+  ['a call result', 'declare const pick: (node: ReactNode) => ReactNode;\nexport const FrameBase = (props: FrameBaseProps): ReactNode => pick(props.candidate);'],
+  ['only null', 'export const FrameBase = (props: FrameBaseProps): ReactNode => (props.active ? null : null);'],
+];
+for (const [name, component] of refused) {
+  test(`${name} is not a pure render target`, (t) => {
+    const result = judged(t, component);
+    assert.equal(result.owner, 1);
+  });
 }

@@ -22,7 +22,7 @@ const app = (t: TestContext, contract: 'graphql' | 'rest'): string => {
   }).root;
 };
 const read = (root: string, relative: string): string => fs.readFileSync(path.join(root, ...relative.split('/')), 'utf8');
-/** The domain service the handler delegates to (a lite add api registers it on the domain barrel), then the api feature. */
+/** The domain service the handler delegates to (an add api registers it on the domain barrel), then the api feature. */
 const addOrders = (root: string) => {
   const domain = path.join(root, 'be', 'src', 'modules', 'domain', 'orders');
   fs.mkdirSync(domain, { recursive: true });

@@ -21,8 +21,8 @@ const NEST_TYPES = {
 const APP_MODULE = "apps/core/src/app.module.ts"
 const source = (f: ProjectFixture, rel: string) => ({ filename: f.at(rel), code: fs.readFileSync(f.at(rel), "utf8") })
 const violation = (f: ProjectFixture, rel: string, ...messages: RegExp[]) => ({ ...source(f, rel), errors: messages.map((message) => ({ message })) })
-const repo = (t: TestContext, edition: "full" | "lite", files: Readonly<Record<string, string>>, options: { readonly apps?: readonly { readonly name: string; readonly kind: string }[] } = {}) => {
-    const f = projectFixture({ edition, ...options, files: { ...NEST_TYPES, ...files } })
+const repo = (t: TestContext, files: Readonly<Record<string, string>>, options: { readonly apps?: readonly { readonly name: string; readonly kind: string }[] } = {}) => {
+    const f = projectFixture({ ...options, files: { ...NEST_TYPES, ...files } })
     t.after(f.cleanup)
     return f
 }
@@ -59,50 +59,48 @@ const REGISTERED_PROVIDERS = {
     [ORDERS_MODULE]: 'import { Module } from "@nestjs/common"; import { CatalogModule } from "../../../modules/domain/catalog/catalog.module"; import { CreateOrderHandler } from "./application/create.handler"; @Module({imports:[CatalogModule],providers:[CreateOrderHandler]}) export class OrdersModule {}\n',
 }
 
-for (const edition of ['lite'] as const) {
-    test(`R45 register-once ${edition}: each capability is registered once`, (t) => {
-        const duplicateApp = "apps/duplicate/src/app.module.ts"
-        const f = repo(t, edition, {
-            ...REGISTER_MODULES,
-            [APP_MODULE]: registeredApp("ConfigModule.register({isGlobal:true}), BillingModule.register({isGlobal:true})"),
-            [duplicateApp]: registeredApp("ConfigModule.register({isGlobal:true}), ConfigModule.register({isGlobal:true}), BillingModule.register({isGlobal:true})"),
-            "apps/duplicate/src/main.ts": "void 0;\n",
-        }, {
-            apps: [{ name: "core", kind: "api" }, { name: "duplicate", kind: "api" }],
-        })
-        f.tester.run("register-once", ruleNamed(rules, "register-once"), {
-            valid: [source(f, APP_MODULE)],
-            invalid: [violation(f, duplicateApp, /registered more than once/)],
-        })
-    })
+test(`R45 register-once: each capability is registered once`, (t) => {
+      const duplicateApp = "apps/duplicate/src/app.module.ts"
+      const f = repo(t, {
+          ...REGISTER_MODULES,
+          [APP_MODULE]: registeredApp("ConfigModule.register({isGlobal:true}), BillingModule.register({isGlobal:true})"),
+          [duplicateApp]: registeredApp("ConfigModule.register({isGlobal:true}), ConfigModule.register({isGlobal:true}), BillingModule.register({isGlobal:true})"),
+          "apps/duplicate/src/main.ts": "void 0;\n",
+      }, {
+          apps: [{ name: "core", kind: "api" }, { name: "duplicate", kind: "api" }],
+      })
+      f.tester.run("register-once", ruleNamed(rules, "register-once"), {
+          valid: [source(f, APP_MODULE)],
+          invalid: [violation(f, duplicateApp, /registered more than once/)],
+      })
+  })
 
-    test(`R45 module-per-transport ${edition}: a transport has one module`, (t) => {
-        const f = repo(t, edition, {
-            ...TRANSPORT_FEATURE,
-            [SECOND_TRANSPORT_MODULE]: "import { Module } from '@nestjs/common'; @Module({imports:[]}) export class RunModule {}\n",
-        })
-        f.tester.run("module-per-transport", ruleNamed(rules, "module-per-transport"), {
-            valid: [source(f, TRANSPORT_MODULE)],
-            invalid: [violation(f, SECOND_TRANSPORT_MODULE, /second module/, /Nest module declared in/)],
-        })
-    })
+  test(`R45 module-per-transport: a transport has one module`, (t) => {
+      const f = repo(t, {
+          ...TRANSPORT_FEATURE,
+          [SECOND_TRANSPORT_MODULE]: "import { Module } from '@nestjs/common'; @Module({imports:[]}) export class RunModule {}\n",
+      })
+      f.tester.run("module-per-transport", ruleNamed(rules, "module-per-transport"), {
+          valid: [source(f, TRANSPORT_MODULE)],
+          invalid: [violation(f, SECOND_TRANSPORT_MODULE, /second module/, /Nest module declared in/)],
+      })
+  })
 
-    test(`R45 module-registration ${edition}: providers and handlers have one registration`, (t) => {
-        const billingModule = "src/modules/domain/billing/billing.module.ts"
-        const f = repo(t, edition, {
-            ...REGISTERED_PROVIDERS,
-            "src/modules/domain/billing/billing.service.ts": "export class BillingService {}\n",
-            [billingModule]: 'import { Module } from "@nestjs/common"; import { BillingService } from "./billing.service"; @Module({providers:[BillingService],exports:[BillingService]}) export class BillingModule {}\n',
-            [CATALOG_MODULE]: 'import { Module } from "@nestjs/common"; import { CatalogService } from "./catalog.service"; @Module({providers:[CatalogService,CatalogService],exports:[CatalogService]}) export class CatalogModule {}\n',
-            "src/features/api/orders/application/stray.command.ts": "export class StrayCommand {}\n",
-            [STRAY_HANDLER]: 'import { CommandHandler } from "@nestjs/cqrs"; import { StrayCommand } from "./stray.command"; @CommandHandler(StrayCommand) export class StrayHandler {}\n',
-        })
-        f.tester.run("module-registration", ruleNamed(rules, "module-registration"), {
-            valid: [source(f, billingModule), source(f, HANDLER), source(f, ORDERS_MODULE)],
-            invalid: [
-                violation(f, CATALOG_MODULE, /registered again by CatalogModule/),
-                violation(f, STRAY_HANDLER, /StrayHandler is not registered as a direct class-token provider/),
-            ],
-        })
-    })
-}
+  test(`R45 module-registration: providers and handlers have one registration`, (t) => {
+      const billingModule = "src/modules/domain/billing/billing.module.ts"
+      const f = repo(t, {
+          ...REGISTERED_PROVIDERS,
+          "src/modules/domain/billing/billing.service.ts": "export class BillingService {}\n",
+          [billingModule]: 'import { Module } from "@nestjs/common"; import { BillingService } from "./billing.service"; @Module({providers:[BillingService],exports:[BillingService]}) export class BillingModule {}\n',
+          [CATALOG_MODULE]: 'import { Module } from "@nestjs/common"; import { CatalogService } from "./catalog.service"; @Module({providers:[CatalogService,CatalogService],exports:[CatalogService]}) export class CatalogModule {}\n',
+          "src/features/api/orders/application/stray.command.ts": "export class StrayCommand {}\n",
+          [STRAY_HANDLER]: 'import { CommandHandler } from "@nestjs/cqrs"; import { StrayCommand } from "./stray.command"; @CommandHandler(StrayCommand) export class StrayHandler {}\n',
+      })
+      f.tester.run("module-registration", ruleNamed(rules, "module-registration"), {
+          valid: [source(f, billingModule), source(f, HANDLER), source(f, ORDERS_MODULE)],
+          invalid: [
+              violation(f, CATALOG_MODULE, /registered again by CatalogModule/),
+              violation(f, STRAY_HANDLER, /StrayHandler is not registered as a direct class-token provider/),
+          ],
+      })
+  })

@@ -53,8 +53,8 @@ export const FE_DECLARATION: FeDeclaration = Object.freeze({
   optionalSlots: ["repo.packages", "fe.package.ui", "fe.package.api", "fe.package.i18n"],
 })
 
-/** The fe side of a lite fixture app: one app on a postgres connection, no packages. */
-export const LITE_FE_DECLARATION: FeDeclaration = Object.freeze({ apps: [{ name: "web", kind: "next" }] })
+/** The fe side of a one-app fixture: the web app alone, no packages. */
+export const WEB_FE_DECLARATION: FeDeclaration = Object.freeze({ apps: [{ name: "web", kind: "next" }] })
 
 const CORE_CONNECTION = { name: "core", envPrefix: "CORE_DB", owner: "core", isolation: "schema", provider: "postgres" }
 
@@ -69,18 +69,16 @@ const isAppDeclaration = (value: unknown): value is AppDeclaration =>
   typeof value === "object" && value !== null && "sides" in value &&
   typeof value.sides === "object" && value.sides !== null && "be" in value.sides && typeof value.sides.be === "object"
 
-/** The app declaration a fixture lints under: `lite` makes it an edition-lite app with a Supabase connection. */
-const fixtureApp = (declaration: FeDeclaration, lite: boolean): unknown => {
+/** The app declaration a fixture lints under: the app on its one postgres connection. */
+const fixtureApp = (declaration: FeDeclaration): unknown => {
   const app: unknown = appDeclaration("fe", declaration)
-  if (!lite) return app
   if (!isAppDeclaration(app)) throw new TypeError("the shared fixture app declaration has no back-end side")
-  return { ...app, edition: "lite", sides: { ...app.sides, be: { ...app.sides.be, connections: [CORE_CONNECTION] } } }
+  return { ...app, sides: { ...app.sides, be: { ...app.sides.be, connections: [CORE_CONNECTION] } } }
 }
 
-/** The options of a fixture tester: the fe side declared and whether the app is edition lite. */
+/** The options of a fixture tester: the fe side declared. */
 export interface FixtureOptions {
   readonly declaration?: FeDeclaration | undefined
-  readonly lite?: boolean | undefined
 }
 
 /** The fe-side view of a fixture whose declaration names the selected Grammar `G`. */
@@ -89,11 +87,11 @@ export type FeHfsView<G extends string = string> = HfsView & { readonly profile:
 /** True when a view is the fe side and carries the Grammar its declaration selected. */
 const isFeViewOf = <G extends string>(view: HfsView, grammar: G): view is FeHfsView<G> => view.profile === "fe" && view.grammar === grammar
 
-/** The HFS view of the fixture fe side (`declaration` is the fe side of the app; `lite` lints it as an edition-lite app). */
-export function fixtureHfs<G extends string>(declaration: FeDeclaration & { readonly grammar: G }, options?: FixtureOptions): FeHfsView<G>
-export function fixtureHfs(declaration?: FeDeclaration, options?: FixtureOptions): HfsView
-export function fixtureHfs(declaration: FeDeclaration = FE_DECLARATION, { lite = false }: FixtureOptions = {}): HfsView {
-  const view = hfsFromDeclaration(fixtureApp(declaration, lite), TYPED_ROOT)
+/** The HFS view of the fixture fe side (`declaration` is the fe side of the app). */
+export function fixtureHfs<G extends string>(declaration: FeDeclaration & { readonly grammar: G }): FeHfsView<G>
+export function fixtureHfs(declaration?: FeDeclaration): HfsView
+export function fixtureHfs(declaration: FeDeclaration = FE_DECLARATION): HfsView {
+  const view = hfsFromDeclaration(fixtureApp(declaration), TYPED_ROOT)
   const grammar = declaration.grammar
   if (grammar !== undefined && !isFeViewOf(view, grammar)) throw new TypeError(`the fixture view does not carry the declared Grammar ${grammar}`)
   return view
@@ -103,8 +101,8 @@ export function fixtureHfs(declaration: FeDeclaration = FE_DECLARATION, { lite =
 export const at = (rel: string): string => join(TYPED_ROOT, rel)
 
 /** A RuleTester with typed linting, JSX and the fixture HFS settings. */
-export const typedTester = ({ declaration, lite }: FixtureOptions = {}): CanonRuleTester =>
-  canonTester(ruleTester({ root: TYPED_ROOT, hfs: fixtureHfs(declaration, { lite }), jsx: true, extensions: ["ts", "tsx"], maxDepth: 10, maxProjects: 1000 }))
+export const typedTester = ({ declaration }: FixtureOptions = {}): CanonRuleTester =>
+  canonTester(ruleTester({ root: TYPED_ROOT, hfs: fixtureHfs(declaration), jsx: true, extensions: ["ts", "tsx"], maxDepth: 10, maxProjects: 1000 }))
 
 /** A RuleTester with the fixture HFS settings and a syntax-only parser, for rules that read slots but no types. */
 export const slotTester = ({ declaration }: FixtureOptions = {}): CanonRuleTester => canonTester(new RuleTester({

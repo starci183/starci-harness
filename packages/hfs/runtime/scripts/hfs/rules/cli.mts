@@ -52,7 +52,7 @@ function opsFindings({ be, onBe, tracked, beResolver }: { be: Parsed; onBe: stri
   const commandFiles = onBe.filter((file: string) => beResolver.classifyPath(file).slot === CLI_FEATURE_SLOT);
   const findings = [];
   const cliApps = be.apps.filter((app: Parsed) => app.kind === CLI_KIND);
-  // Where the cli app is only optional (litePresence: schema migration is `starci app db migrate`'s job) a connection no longer forces it; a tracked command still does.
+  // Where the cli app is only optional (schema migration is `starci app db migrate`'s job) a connection no longer forces it; a tracked command still does.
   const migrates = (be.connections ?? []).length > 0 && beResolver.slot(CLI_APP_SLOT)?.presence !== 'optional';
   const needs = migrates || commandFiles.length > 0;
   let why = 'it tracks commands under be/src/features/cli/';

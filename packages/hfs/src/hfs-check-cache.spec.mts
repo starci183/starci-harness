@@ -59,60 +59,56 @@ async function ciRun(root: string, tracked: string[]) {
   return ci.verdicts();
 }
 
-for (const edition of ['lite'] as const) {
-  test(`HFS_CHECK_CACHE_FORGED@${edition} violating: a record that matches the tree with its findings deleted by hand is an error finding`, async (t) => {
-    const root = app();
-    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    await seeded(root, ['a.ts']);
-    const file = path.join(root, '.starcistacks/cache/check/format/root.jsonl');
-    const forged = fs.readFileSync(file, 'utf8').replace(/"findings":\[\{.*?\}\]/u, '"findings":[]');
-    assert.notEqual(forged, fs.readFileSync(file, 'utf8'));
-    fs.writeFileSync(file, forged);
-    commit(root);
-    const verdicts = await ciRun(root, ['a.ts']);
-    assert.deepEqual(verdicts.map((verdict) => verdict.code), [FORGED]);
-    assert.equal(gateVerdict([{ code: FORGED }]).pass, false, 'a single forged record turns the gate red');
-  });
+test(`HFS_CHECK_CACHE_FORGED@ violating: a record that matches the tree with its findings deleted by hand is an error finding`, async (t) => {
+  const root = app();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  await seeded(root, ['a.ts']);
+  const file = path.join(root, '.starcistacks/cache/check/format/root.jsonl');
+  const forged = fs.readFileSync(file, 'utf8').replace(/"findings":\[\{.*?\}\]/u, '"findings":[]');
+  assert.notEqual(forged, fs.readFileSync(file, 'utf8'));
+  fs.writeFileSync(file, forged);
+  commit(root);
+  const verdicts = await ciRun(root, ['a.ts']);
+  assert.deepEqual(verdicts.map((verdict) => verdict.code), [FORGED]);
+  assert.equal(gateVerdict([{ code: FORGED }]).pass, false, 'a single forged record turns the gate red');
+});
 
-  test(`HFS_CHECK_CACHE_FORGED@${edition} passing: the honest committed cache gives no verdict`, async (t) => {
-    const root = app();
-    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    await seeded(root, ['a.ts']);
-    assert.deepEqual(await ciRun(root, ['a.ts']), []);
-  });
+test(`HFS_CHECK_CACHE_FORGED@ passing: the honest committed cache gives no verdict`, async (t) => {
+  const root = app();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  await seeded(root, ['a.ts']);
+  assert.deepEqual(await ciRun(root, ['a.ts']), []);
+});
 
-  test(`HFS_CHECK_CACHE_STALE@${edition} violating: a changed file with no current committed record warns`, async (t) => {
-    const root = app();
-    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    await seeded(root, ['a.ts']);
-    fs.writeFileSync(path.join(root, 'a.ts'), 'worse;;\n');
-    commit(root);
-    const verdicts = await ciRun(root, ['a.ts']);
-    assert.deepEqual(verdicts.map((verdict) => [verdict.code, verdict.level, verdict.path]), [[STALE, 'warning', 'a.ts']]);
-  });
+test(`HFS_CHECK_CACHE_STALE@ violating: a changed file with no current committed record warns`, async (t) => {
+  const root = app();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  await seeded(root, ['a.ts']);
+  fs.writeFileSync(path.join(root, 'a.ts'), 'worse;;\n');
+  commit(root);
+  const verdicts = await ciRun(root, ['a.ts']);
+  assert.deepEqual(verdicts.map((verdict) => [verdict.code, verdict.level, verdict.path]), [[STALE, 'warning', 'a.ts']]);
+});
 
-  test(`HFS_CHECK_CACHE_MISSING@${edition} violating: a change that commits no cache warns once and the run stays correct`, async (t) => {
-    const root = app();
-    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    const base = commit(root);
-    git(root, ['checkout', '-q', '-b', 'change']);
-    git(root, ['update-ref', 'refs/remotes/origin/main', base]);
-    const verdicts = await ciRun(root, ['a.ts']);
-    assert.deepEqual(verdicts.map((verdict) => [verdict.code, verdict.level]), [[MISSING, 'warning']]);
-  });
-}
+test(`HFS_CHECK_CACHE_MISSING@ violating: a change that commits no cache warns once and the run stays correct`, async (t) => {
+  const root = app();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const base = commit(root);
+  git(root, ['checkout', '-q', '-b', 'change']);
+  git(root, ['update-ref', 'refs/remotes/origin/main', base]);
+  const verdicts = await ciRun(root, ['a.ts']);
+  assert.deepEqual(verdicts.map((verdict) => [verdict.code, verdict.level]), [[MISSING, 'warning']]);
+});
 
 test('the check cache folder is a slot of its own: no stacks shape finding, no environment, no tree finding', async (t) => {
   const { openHfs } = await import('../runtime/scripts/hfs/slots.mjs');
   const { stacksFindings } = await import('../runtime/scripts/hfs/rules/stacks.mjs');
-  for (const edition of ['lite'] as const) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-cache-slot-'));
-    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    const declaration = { hfs: 3, kind: 'app', edition, project: 'cache-slot', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
-    fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify(declaration));
-    const opened = openHfs({ repoRoot: root });
-    const cached = ['.starcistacks/cache/fingerprint.jsonl', '.starcistacks/cache/check/format/root.jsonl', '.starcistacks/cache/lint/be/modules/billing.jsonl', '.starcistacks/cache/test-coverage/be/src.jsonl'];
-    for (const file of cached) assert.equal(opened.classifyPath(file).status, 'owned', `${file}`);
-    assert.deepEqual(stacksFindings({ repoRoot: root, files: cached, resolver: opened }), []);
-  }
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-cache-slot-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const declaration = { hfs: 3, kind: 'app', project: 'cache-slot', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify(declaration));
+  const opened = openHfs({ repoRoot: root });
+  const cached = ['.starcistacks/cache/fingerprint.jsonl', '.starcistacks/cache/check/format/root.jsonl', '.starcistacks/cache/lint/be/modules/billing.jsonl', '.starcistacks/cache/test-coverage/be/src.jsonl'];
+  for (const file of cached) assert.equal(opened.classifyPath(file).status, 'owned', `${file}`);
+  assert.deepEqual(stacksFindings({ repoRoot: root, files: cached, resolver: opened }), []);
 });

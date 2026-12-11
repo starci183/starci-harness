@@ -4,7 +4,7 @@ import type { AuthClient, AuthFailure } from "./contracts"
 const NOT_CONFIGURED: AuthFailure = { code: "AUTH_PROVIDER_NOT_CONFIGURED", kind: "unavailable", message: "" }
 
 /**
- * The identity-provider client of a full app: a stub with the interface every edition shares, answering "no session" until
+ * The identity-provider client of an app: a stub with the `AuthClient` interface, answering "no session" until
  * the app wires its IdP (OIDC with PKCE in the browser). Replace the bodies, never the interface: the Apollo links, the
  * session effect and the sign-in surfaces read only AuthClient.
  */

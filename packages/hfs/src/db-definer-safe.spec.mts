@@ -10,12 +10,11 @@ import { checkDatabase } from '../runtime/scripts/hfs/rules/database.mjs';
 
 const FILE = 'db/migrations/20260101120000_lookup.sql';
 
-async function judge(t: TestContext, edition: string, sql: string) {
+async function judge(t: TestContext, sql: string) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-definer-'));
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
   fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify({
-    hfs: 3, kind: 'app', project: 'proof', edition,
-    sides: {
+    hfs: 3, kind: 'app', project: 'proof', sides: {
       be: {
         apps: [{ name: 'api', kind: 'api' }],
         connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'api', isolation: 'schema', provider: 'postgres' }],
@@ -28,20 +27,18 @@ async function judge(t: TestContext, edition: string, sql: string) {
   return checkDatabase({ repoRoot, files: [FILE], git: () => ({ ok: false, stdout: '' }) });
 }
 
-for (const edition of ['lite'] as const) {
-  test(`DB_DEFINER_SAFE@${edition} rejects a definer with an unpinned search path`, async (t) => {
-    const sql = 'create function private.lookup(subject uuid) returns boolean language sql security definer as $$ select subject is not null $$;';
-    const findings = await judge(t, edition, sql);
-    assert.deepEqual(findings.map(({ code }) => code), ['DB_DEFINER_SAFE']);
-    assert.equal(findings[0]!.path, FILE);
-    assert.equal(findings[0]!.function, 'private.lookup');
-    assert.match(findings[0]!.message, /sets no search_path/);
-  });
+test(`DB_DEFINER_SAFE@ rejects a definer with an unpinned search path`, async (t) => {
+  const sql = 'create function private.lookup(subject uuid) returns boolean language sql security definer as $$ select subject is not null $$;';
+  const findings = await judge(t, sql);
+  assert.deepEqual(findings.map(({ code }) => code), ['DB_DEFINER_SAFE']);
+  assert.equal(findings[0]!.path, FILE);
+  assert.equal(findings[0]!.function, 'private.lookup');
+  assert.match(findings[0]!.message, /sets no search_path/);
+});
 
-  test(`DB_DEFINER_SAFE@${edition} accepts an exposed definer with a pinned path and explicit revokes`, async (t) => {
-    const sql = `create function public.lookup(subject uuid) returns boolean language sql security definer
+test(`DB_DEFINER_SAFE@ accepts an exposed definer with a pinned path and explicit revokes`, async (t) => {
+  const sql = `create function public.lookup(subject uuid) returns boolean language sql security definer
       set search_path = '' as $$ select subject is not null $$;
       revoke execute on function public.lookup(uuid) from public, anon, authenticated;`;
-    assert.deepEqual(await judge(t, edition, sql), []);
-  });
-}
+  assert.deepEqual(await judge(t, sql), []);
+});

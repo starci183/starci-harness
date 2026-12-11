@@ -1,9 +1,9 @@
 // proves: DB_PRIMARY_KEY_SHAPE, DB_MIGRATION_DESTRUCTIVE
-// proves: LITE_DB_MIGRATION
+// proves: DB_MIGRATION_PATH
 // The declared baseline of a chain reset (hfs.json db.baselineReset) is judged as the chain it reproduces, source by source: a finding on a
 // source equal to its migration on the base is that landed file's known item (R431 key shape, R259 destructive DDL), a source the branch
 // brought or any other line is judged in full, and a contract source keeps the proofs of a contract migration, the previous release's
-// sources included. The pending contract file of the reset's step 5 lives at db/pending/<database>/<kebab>.sql, which LITE_DB_MIGRATION accepts.
+// sources included. The pending contract file of the reset's step 5 lives at db/pending/<database>/<kebab>.sql, which DB_MIGRATION_PATH accepts.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp } from './helpers/tmpdir.mjs';
-import { checkDatabase, liteDbPathFindings } from '../runtime/scripts/hfs/rules/database.mjs';
+import { checkDatabase, dbPathFindings } from '../runtime/scripts/hfs/rules/database.mjs';
 import { contractReleaseFindings, defaultGit, destructiveMigrationFindings } from '../runtime/scripts/hfs/rules/database-migrations.mjs';
 import { withLandedMigrationsKnown } from '../runtime/scripts/hfs/rules/database-landed.mjs';
 import type { Finding } from '../runtime/scripts/hfs/rules/rule-types.mjs';
@@ -106,8 +106,8 @@ test('a contract source new since the previous release is proven against that re
 });
 
 test('the pending contract file of a reset is db/pending/<database>/<kebab>.sql; any other SQL under db/ stays refused', () => {
-  assert.deepEqual(liteDbPathFindings(['db/pending/core/old-waits-drop.sql']), []);
+  assert.deepEqual(dbPathFindings(['db/pending/core/old-waits-drop.sql']), []);
   for (const file of ['db/pending/core/old-waits-drop.contract.sql', 'db/pending/core/nested/drop.sql', 'db/pending/core/Drop.sql', 'db/pending/drop.sql']) {
-    assert.deepEqual(liteDbPathFindings([file]).map((finding) => finding.code), ['LITE_DB_MIGRATION'], file);
+    assert.deepEqual(dbPathFindings([file]).map((finding) => finding.code), ['DB_MIGRATION_PATH'], file);
   }
 });

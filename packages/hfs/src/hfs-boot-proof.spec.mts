@@ -32,13 +32,13 @@ const missingModule = `import { Module, Injectable } from '@nestjs/common';
 @Injectable() class Subject { constructor(readonly dependency: Dependency) {} }
 @Module({ providers: [Subject] }) export class AppModule {}`;
 
-function fixture(t: TestContext, entries: Record<string, unknown>, edition = 'lite', rootScope = false) {
+function fixture(t: TestContext, entries: Record<string, unknown>, rootScope = false) {
   fs.mkdirSync(FIXTURES, { recursive: true });
   const dir = fs.mkdtempSync(path.join(FIXTURES, 'a13-wiring-'));
   assert.ok(path.resolve(dir).startsWith(`${path.resolve(FIXTURES)}${path.sep}`));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 25 }));
-  const repo = rootScope ? { kind: 'app', edition, sides: { be: { apps: [{ name: 'api', kind: 'api' }] } } }
-    : { profile: 'be', edition, apps: [{ name: 'api', kind: 'api' }] };
+  const repo = rootScope ? { kind: 'app', sides: { be: { apps: [{ name: 'api', kind: 'api' }] } } }
+    : { profile: 'be', apps: [{ name: 'api', kind: 'api' }] };
   const files = { 'hfs.json': repo, ...(rootScope ? { 'be/tsconfig.json': config } : { 'tsconfig.json': config }), ...entries };
   for (const [file, value] of Object.entries(files)) {
     const target = path.join(dir, file);
@@ -204,7 +204,7 @@ test('BE_APP_BOOT_PROOF_MISSING: an async registration cannot replace the actual
 });
 
 test('BE_APP_BOOT_PROOF_MISSING: CLI reports app-relative paths and returns the finding status', t => {
-  const context = fixture(t, { [`be/${APP_MODULE}`]: missingModule }, 'lite', true);
+  const context = fixture(t, { [`be/${APP_MODULE}`]: missingModule }, true);
   const output: string[] = [];
   assert.equal(appWiringMain(['--gate', 'wiring', '--json'], { cwd: context.repoRoot, stdout: text => output.push(text) }), 1);
   assert.equal(JSON.parse(output.join('')).findings[0]!.path, `be/${APP_MODULE}`);
@@ -212,7 +212,7 @@ test('BE_APP_BOOT_PROOF_MISSING: CLI reports app-relative paths and returns the 
 });
 
 test('the standalone wiring selector accepts the canonical inline spelling and refuses retired or other gates before reading an app', t => {
-  const context = fixture(t, {}, 'lite', true);
+  const context = fixture(t, {}, true);
   fs.writeFileSync(path.join(context.repoRoot, 'hfs.json'), JSON.stringify({ kind: 'app', sides: { be: { apps: [] } } }));
   let out = '', err = '';
   assert.equal(appWiringMain(['--gate=wiring', '--gate', 'wiring', '--json'], { cwd: context.repoRoot, stdout: text => { out += text; } }), 0);
@@ -249,7 +249,7 @@ test('BOOT_PROOF_TIMEOUT: a worker that runs out of its budget twice is a timeou
 
 test('BOOT_PROOF_TIMEOUT: a real worker stuck in a TypeScript that never returns is stopped by its budget, retried once and reported', t => {
   const hang = 'Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 120000);\n';
-  const context = fixture(t, { [`be/${APP_MODULE}`]: passingModule, 'be/node_modules/typescript/package.json': '{"name":"typescript","version":"0.0.0","main":"index.js"}', 'be/node_modules/typescript/index.js': hang }, 'lite', true);
+  const context = fixture(t, { [`be/${APP_MODULE}`]: passingModule, 'be/node_modules/typescript/package.json': '{"name":"typescript","version":"0.0.0","main":"index.js"}', 'be/node_modules/typescript/index.js': hang }, true);
   const previous = process.env[BOOT_PROOF_TIMEOUT_ENV];
   process.env[BOOT_PROOF_TIMEOUT_ENV] = '2000';
   t.after(() => { if (previous === undefined) delete process.env[BOOT_PROOF_TIMEOUT_ENV]; else process.env[BOOT_PROOF_TIMEOUT_ENV] = previous; });

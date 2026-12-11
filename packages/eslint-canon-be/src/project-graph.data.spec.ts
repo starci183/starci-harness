@@ -272,7 +272,7 @@ const helperFunctionSpec = [
     "it('uses the helper result', async () => { const subject = await build(); expect(subject.total(2, 3)).toBe(5); });",
 ].join("\n")
 
-for (const edition of ['lite'] as const) test(`unit-spec-providers: ${edition} pure functions are real Nest subject values and the retrieved subject is used`, (t) => {
+test(`unit-spec-providers: pure functions are real Nest subject values and the retrieved subject is used`, (t) => {
     const files = {
         ...functionCapability("functions-good"),
         ...functionCapability("functions-fake", { provider: "{ provide: SUBJECT, useValue: { total: () => 5, doubled } }" }),
@@ -288,7 +288,7 @@ for (const edition of ['lite'] as const) test(`unit-spec-providers: ${edition} p
         ...functionCapability("functions-helper"),
         "src/modules/domain/functions-helper/numbers.service.spec.ts": helperFunctionSpec,
     }
-    const f = projectFixture({ files, edition })
+    const f = projectFixture({ files })
     t.after(f.cleanup)
     f.tester.run("unit-spec-providers", ruleNamed(rules, "unit-spec-providers"), {
         valid: valid(f, files, ["src/modules/domain/functions-good/numbers.service.spec.ts", "src/modules/domain/functions-helper/numbers.service.spec.ts"]),
@@ -307,7 +307,7 @@ for (const edition of ['lite'] as const) test(`unit-spec-providers: ${edition} p
     })
 })
 
-for (const edition of ['lite'] as const) test(`unit-spec-providers: ${edition} named callable re-exports keep their real implementation provenance`, (t) => {
+test(`unit-spec-providers: named callable re-exports keep their real implementation provenance`, (t) => {
     const cases = {
         good: { value: "{ total, doubled, tripled }" },
         alias: { value: "{ total, doubled, tripled: triple }", imports: 'import { total, doubled, tripled as triple } from "./numbers.service";' },
@@ -340,7 +340,7 @@ for (const edition of ['lite'] as const) test(`unit-spec-providers: ${edition} n
         files[`${root}/numbers.service.spec.ts`] = functionSpec({ provider: `{ provide: SUBJECT, useValue: ${options.value} }` })
             .replace("import { total, doubled } from './numbers.service';", `${"imports" in options ? options.imports : 'import { total, doubled, tripled } from "./numbers.service";'}\n${"extra" in options ? options.extra : ""}`)
     }
-    const fixture = projectFixture({ files, edition })
+    const fixture = projectFixture({ files })
     t.after(fixture.cleanup)
     fixture.tester.run("unit-spec-providers", ruleNamed(rules, "unit-spec-providers"), {
         valid: valid(fixture, files, ["good", "alias"].map(name => `src/modules/domain/reexport-${name}/numbers.service.spec.ts`)),
@@ -456,7 +456,7 @@ const entityFiles = (name: string, table: string, columns = "") => ({
     [`src/modules/domain/${name}/persistence/entities/${name}.entity.ts`]:
         `import { Column, Entity, PrimaryColumn } from 'typeorm';\n@Entity("${table}")\nexport class ${name.charAt(0).toUpperCase()}${name.slice(1)}Entity {\n  @PrimaryColumn({ name: 'id', type: 'uuid' }) id!: string;\n${columns}}\n`,
 })
-// The one edition reads its tables from db/migrations (SQL authority); a capability owns the table named for it.
+// The app reads its tables from db/migrations (SQL authority); a capability owns the table named for it.
 const SQL_TABLES = { "db/migrations/core/20261105000000_tables.sql": [
     "CREATE TABLE public.purchase (id uuid PRIMARY KEY, member_id uuid, status text);",
     "CREATE TABLE public.identity (id uuid PRIMARY KEY, email text UNIQUE);",

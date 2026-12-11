@@ -21,7 +21,7 @@ import { projectOf } from "../../harness/work.js"
 
 const RESULT_STATUSES: readonly ResultStatus[] = ["done", "blocked", "mismatch", "failed"]
 
-/** The agent recorded on an attempt opened by the result itself: a lite run where the agent worked inline, without a seat. */
+/** The agent recorded on an attempt opened by the result itself: an inline run where the agent worked, without a seat. */
 const INLINE_AGENT = "inline"
 
 interface ResultData {
@@ -102,7 +102,7 @@ const filingOf = (db: DatabaseSync, taskId: string): Filing => {
         throw new Refusal("TASK_NOT_RUNNING", `task ${task.id} is ${task.status}; a result is filed only for a running task`)
     }
     if (task.status === "queued") {
-        // A queued task reached by its result was worked inline (lite, no seat); an ended attempt (a launch rolled back) is not its own.
+        // A queued task reached by its result was worked inline (no seat); an ended attempt (a launch rolled back) is not its own.
         const open = latest?.endedAt === null ? latest : undefined
         return { task, attempt: open, inline: open === undefined }
     }

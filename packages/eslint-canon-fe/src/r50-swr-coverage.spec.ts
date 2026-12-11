@@ -72,25 +72,23 @@ const files = {
   [INVALID_MUTATION]: mutationSource('params.projectId === undefined ? null : { operation: "MUTATE_PROJECT" }'),
 }
 
-for (const edition of ['lite'] as const) {
-  test(`R50 swr-data-lifecycle valid and invalid query and mutation identities (${edition})`, (t) => {
-    const fixture = projectFixture({ profile: "fe", edition, files })
-    t.after(() => fixture.cleanup())
-    canonTester(fixture.tester).run("swr-data-lifecycle", projectRule("swr-data-lifecycle"), {
-      valid: [
-        { filename: fixture.at(VALID_QUERY), code: files[VALID_QUERY] },
-        { filename: fixture.at(VALID_MUTATION), code: files[VALID_MUTATION] },
-      ],
-      invalid: [
-        {
-          filename: fixture.at(INVALID_QUERY), code: files[INVALID_QUERY],
-          errors: [{ message: /^\[FE_SWR_KEY_IDENTITY\] invalid-query key must include declared identity viewer/ }],
-        },
-        {
-          filename: fixture.at(INVALID_MUTATION), code: files[INVALID_MUTATION],
-          errors: [{ message: /^\[FE_SWR_MUTATION_RESOURCE_IDENTITY\]/ }],
-        },
-      ],
-    })
+test(`R50 swr-data-lifecycle valid and invalid query and mutation identities`, (t) => {
+  const fixture = projectFixture({ profile: "fe", files })
+  t.after(() => fixture.cleanup())
+  canonTester(fixture.tester).run("swr-data-lifecycle", projectRule("swr-data-lifecycle"), {
+    valid: [
+      { filename: fixture.at(VALID_QUERY), code: files[VALID_QUERY] },
+      { filename: fixture.at(VALID_MUTATION), code: files[VALID_MUTATION] },
+    ],
+    invalid: [
+      {
+        filename: fixture.at(INVALID_QUERY), code: files[INVALID_QUERY],
+        errors: [{ message: /^\[FE_SWR_KEY_IDENTITY\] invalid-query key must include declared identity viewer/ }],
+      },
+      {
+        filename: fixture.at(INVALID_MUTATION), code: files[INVALID_MUTATION],
+        errors: [{ message: /^\[FE_SWR_MUTATION_RESOURCE_IDENTITY\]/ }],
+      },
+    ],
   })
-}
+})

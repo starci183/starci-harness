@@ -1,4 +1,4 @@
-/** Edition proofs for the typed operation table and its HTTP route (R95). */
+/** Proofs for the typed operation table and its HTTP route (R95). */
 // proves: BE_OPERATION_CONTRACT
 // proves: BE_OPERATION_CONTRACT
 import test from "node:test"
@@ -18,32 +18,30 @@ export const OTHER = defineOperations({ "plan.other@1": query<{ readonly id: str
 export type Table = typeof OPERATIONS
 `
 
-for (const edition of ['lite'] as const) {
-    test(`R95 accepts closed contracts and rejects undecidable contracts in ${edition}`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        ruleTester({ root: TYPED_ROOT, hfs }).run("operation-contract-decidable", operationContractDecidable, {
-            valid: [
-                { filename: TABLE, code: `${OPERATIONS}export const OPERATIONS = defineOperations({ "plan.read@1": query<{ readonly id: string }, { readonly ok: boolean }, "DENIED" | "INVALID">() })` },
-            ],
-            invalid: [
-                { filename: TABLE, code: `${OPERATIONS}export const OPERATIONS = defineOperations({ "plan.read@1": query<{ readonly body: unknown }, { readonly ok: boolean }>() })`, errors: [{ messageId: "type", data: { label: "input", why: "body: unknown" } }] },
-                { filename: TABLE, code: `${OPERATIONS}export const OPERATIONS = defineOperations({ "plan.read@1": query<{ readonly id: string }, Record<string, unknown>>() })`, errors: [{ messageId: "type", data: { label: "output", why: "a record of unknown" } }] },
-                { filename: TABLE, code: `${OPERATIONS}export const OPERATIONS = defineOperations({ "plan.read@1": query<{ readonly id: string }, { readonly ok: boolean }, string>() })`, errors: [{ messageId: "refusal", data: { found: "string" } }] },
-            ],
-        })
-    })
+test(`R95 accepts closed contracts and rejects undecidable contracts`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      ruleTester({ root: TYPED_ROOT, hfs }).run("operation-contract-decidable", operationContractDecidable, {
+          valid: [
+              { filename: TABLE, code: `${OPERATIONS}export const OPERATIONS = defineOperations({ "plan.read@1": query<{ readonly id: string }, { readonly ok: boolean }, "DENIED" | "INVALID">() })` },
+          ],
+          invalid: [
+              { filename: TABLE, code: `${OPERATIONS}export const OPERATIONS = defineOperations({ "plan.read@1": query<{ readonly body: unknown }, { readonly ok: boolean }>() })`, errors: [{ messageId: "type", data: { label: "input", why: "body: unknown" } }] },
+              { filename: TABLE, code: `${OPERATIONS}export const OPERATIONS = defineOperations({ "plan.read@1": query<{ readonly id: string }, Record<string, unknown>>() })`, errors: [{ messageId: "type", data: { label: "output", why: "a record of unknown" } }] },
+              { filename: TABLE, code: `${OPERATIONS}export const OPERATIONS = defineOperations({ "plan.read@1": query<{ readonly id: string }, { readonly ok: boolean }, string>() })`, errors: [{ messageId: "refusal", data: { found: "string" } }] },
+          ],
+      })
+  })
 
-    test(`R95 accepts one route table and rejects half-typed or mismatched routes in ${edition}`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        ruleTester({ root: TYPED_ROOT, hfs }).run("operation-route-driven-by-table", operationRouteDrivenByTable, {
-            valid: [
-                { filename: CONTROLLER, code: `${ROUTE}@Controller("api/v1") export class C { @Post("operations") async handle(@Body(new OperationValidationPolicy(OPERATIONS)) request: OperationRequest<Table>): Promise<OperationReply<Table>> { return null as never } }` },
-            ],
-            invalid: [
-                { filename: CONTROLLER, code: `${ROUTE}@Controller("api/v1") export class C { @Post("operations") async handle(@Body() request: OperationRequest<Table>): Promise<{ readonly ok: boolean }> { return { ok: true } } }`, errors: [{ messageId: "half" }] },
-                { filename: CONTROLLER, code: `${ROUTE}@Controller("api/v1") export class C { @Post("operations") async handle(@Body() request: OperationRequest<Table>): Promise<OperationReply<typeof OTHER>> { return null as never } }`, errors: [{ messageId: "table" }] },
-                { filename: CONTROLLER, code: `${ROUTE}@Controller("api/v1") export class C { @Post("operations") async handle(@Body() request: OperationRequest<Table>): Promise<OperationReply<Table>> { return null as never } }`, errors: [{ messageId: "validation" }] },
-            ],
-        })
-    })
-}
+  test(`R95 accepts one route table and rejects half-typed or mismatched routes`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      ruleTester({ root: TYPED_ROOT, hfs }).run("operation-route-driven-by-table", operationRouteDrivenByTable, {
+          valid: [
+              { filename: CONTROLLER, code: `${ROUTE}@Controller("api/v1") export class C { @Post("operations") async handle(@Body(new OperationValidationPolicy(OPERATIONS)) request: OperationRequest<Table>): Promise<OperationReply<Table>> { return null as never } }` },
+          ],
+          invalid: [
+              { filename: CONTROLLER, code: `${ROUTE}@Controller("api/v1") export class C { @Post("operations") async handle(@Body() request: OperationRequest<Table>): Promise<{ readonly ok: boolean }> { return { ok: true } } }`, errors: [{ messageId: "half" }] },
+              { filename: CONTROLLER, code: `${ROUTE}@Controller("api/v1") export class C { @Post("operations") async handle(@Body() request: OperationRequest<Table>): Promise<OperationReply<typeof OTHER>> { return null as never } }`, errors: [{ messageId: "table" }] },
+              { filename: CONTROLLER, code: `${ROUTE}@Controller("api/v1") export class C { @Post("operations") async handle(@Body() request: OperationRequest<Table>): Promise<OperationReply<Table>> { return null as never } }`, errors: [{ messageId: "validation" }] },
+          ],
+      })
+  })

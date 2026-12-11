@@ -6,9 +6,9 @@ import { systemClock } from "./runtime.ts"
 import type { AuthTokens } from "./tokens.ts"
 
 /**
- * What `domain/identity` asks of an identity source: the principal of a bearer token, or a refusal. The lite edition's source is
- * `AuthPrincipalVerifier`; the full edition's is the OIDC verifier of `@starci/auth/oidc` behind this same interface, so guards,
- * `@Public` and `@Credential` do not change between editions.
+ * What `domain/identity` asks of an identity source: the principal of a bearer token, or a refusal. The app's own source is
+ * `AuthPrincipalVerifier`; an external identity provider's is the OIDC verifier of `@starci/auth/oidc` behind this same interface, so guards,
+ * `@Public` and `@Credential` do not change with the identity source.
  */
 export interface PrincipalVerifier {
     /** Verifies one token at one instant. */

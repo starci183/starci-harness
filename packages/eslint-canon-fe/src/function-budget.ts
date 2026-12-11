@@ -50,5 +50,5 @@ export const functionLineBudget = defineRule({
 /** The rule this law contributes to the plugin. */
 export const rules = { "function-line-budget": functionLineBudget } satisfies Rules
 
-/** The function budget is an error in both editions. */
+/** The function budget is an error. */
 export const recommended: Recommended = { "starci-fe/function-line-budget": "error" }

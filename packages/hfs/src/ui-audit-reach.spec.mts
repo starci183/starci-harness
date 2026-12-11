@@ -1,4 +1,4 @@
-// proves: UI_AUDIT_STALE@lite
+// proves: UI_AUDIT_STALE
 // The UI audit reach counts what can change a screen: the exported symbols that changed between the base and the head (symbol-diff.mts), the cause a stale audit names, and the check counts
 // that keep a reported (cutover, local, report profile) finding apart from a blocking one.
 import assert from 'node:assert/strict';

@@ -78,7 +78,7 @@ rules:
       transaction manager, or on the configured manager when no caller transaction is supplied. A conflict-safe insert
       (`ON CONFLICT (source, event_id) DO NOTHING RETURNING event_id`) returns `true` for a new row and `false` for a
       duplicate without aborting the caller's transaction. It never reads first and writes after, which races two concurrent
-      deliveries of the same event. Lite uses its existing `public.inbox` table with the same client receipt columns,
+      deliveries of the same event. It uses the existing `public.inbox` table with the same client receipt columns,
       owned by a forward-only db migration. A client receipt extends this table; no capability creates another
       dedupe table or unique request-key constraint to compete with it.
     rationale: |-
@@ -128,7 +128,7 @@ rules:
       Delivery claims are preserved. A key may identify a new intent after its receipt is swept, so clients must keep
       retries within the advertised retention window. Declare `idempotency` in `hfs.json` `sides.be.patterns` and prove
       `idempotency/repeat-returns-same-outcome` and `idempotency/reused-key-other-body-is-refused` on real Postgres through
-      the full test world or lite's local integration lane.
+      the local integration lane.
     rationale: |-
       A timeout leaves a client unsure whether a mutation committed. The receipt binds the caller's intent to its durable
       result while a request fingerprint prevents the same key from silently authorizing different work.
@@ -247,9 +247,9 @@ files:
     template: idempotency/platform/inbox/persistence/migrations/1792800000000-client-operation-outcomes.ts.tpl
 adapter:
   summary: >-
-    Lite keeps the Inbox port and transaction-owned client receipt API. Its existing public.inbox
-    table uses db migration authority; the be/inbox platform templates carry the adapter and the
-    platform/client-operation-outcomes.sql.tpl forward migration. The files tree above describes the full TypeORM adapter.
+    The Inbox port and the transaction-owned client receipt API stay on the existing public.inbox
+    table, which uses db migration authority; the be/inbox platform templates carry the adapter and the
+    platform/client-operation-outcomes.sql.tpl forward migration.
     Delivery-only webhook scaffolds do not install a client marker. When adopting this client pattern, add the shared
     idempotency/platform/inbox/effectful.decorators.ts.tpl as src/modules/platform/inbox/effectful.decorators.ts and
     export Effectful from the inbox barrel. Every effectful client command then uses that marker and declares the
@@ -259,5 +259,5 @@ adapter:
     - {port: receipt retention, adapter: a fenced job delivered by the BullMQ queue on the declared Redis and scheduled by a platform/jobs tick (R335) that enqueues through the queue outbox}
   proof: >-
     The same inbox and fingerprint unit specs apply; declaring idempotency requires both client receipt scenarios in
-    lite's local db integration lane.
+    the local db integration lane.
   see: [knowledge/patterns/be/queues.yaml]

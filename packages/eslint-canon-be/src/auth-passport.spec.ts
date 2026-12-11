@@ -1,5 +1,5 @@
 /**
- * Twin tests for the lite identity law (R329 `BE_AUTH_JWT_OWN_JWKS`, R330 `BE_AUTH_REFRESH_COOKIE`) and the infrastructure rows
+ * Twin tests for the identity law (R329 `BE_AUTH_JWT_OWN_JWKS`, R330 `BE_AUTH_REFRESH_COOKIE`) and the infrastructure rows
  * it leans on (R328 `BE_AUTH_PASSPORT_OWNER`, judged by `infra-import-owner`).
  *
  *   node --test src/auth-passport.spec.ts

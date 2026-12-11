@@ -72,7 +72,7 @@ test('the condition: statics/ besides the starter, the storage package, a storag
   });
 }
 
-test('lite production: the deploy builds the storage image when the project needs storage', () => {
+test('production: the deploy builds the storage image when the project needs storage', () => {
   const needing = (images: Json): Json => stack(undefined, { images });
   assert.deepEqual(judge({ stack: needing({ api: { app: 'api' } }), staticsFiles: ['statics/art/a.png'] }), ['STACK_STORAGE_MISSING:error']);
   assert.deepEqual(judge({ stack: needing({ api: { app: 'api' }, storage: { app: 'storage' } }), staticsFiles: ['statics/art/a.png'] }), []);

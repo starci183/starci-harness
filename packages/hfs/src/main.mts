@@ -86,9 +86,9 @@
 //   starci app add <api|webhook|realtime|saga|job|reactor|queue|projection> <name> [--event <event> --from <service> --service <Class>=<module>] [--owner <service> --failed <event> --done <event>] [--connection <name>] [--cwd <dir>]
 //                                            exactly that kind's file tree, generated FROM the files: tree of its pattern topic (knowledge/patterns/be) with the
 //                                            one template body of each entry (templates/be/patterns), plus the platform capabilities it needs when they are missing;
-//                                            it registers the patterns and the trigger kind in hfs.json (sides.be.patterns, sides.be.kinds). Never overwrites a file (scaffold/add.mts). In a lite app a noun whose slots lite does not have refuses: `add <noun>: full edition only`.
+//                                            it registers the patterns and the trigger kind in hfs.json (sides.be.patterns, sides.be.kinds). Never overwrites a file (scaffold/add.mts).
 //   starci app add connection <name> --owner <api|worker app> [--isolation database|schema] [--env-prefix <PREFIX>] [--cwd <dir>]
-//                                            one more database connection of a full app: the hfs.json entry, its platform/database files, the rosters, the dev database and the production secret (scaffold/add-connection.mts)
+//                                            one more database connection of an app: the hfs.json entry, its platform/database files, the rosters, the dev database and the production secret (scaffold/add-connection.mts)
 //   starci app add <block|frame|composite|branch|leaf> <name> [--shapes a,b,c] [--read <read>] [--app <fe app>] [--cwd <dir>]
 //   starci app add <page|layout> <route> [--blocks a,b] [--tabs a,b (page)] | overlay <name> --kind modal|drawer [--form]   a route page, segment layout
 //                                            or overlay owner (scaffold/add-fe-page.mts, add-fe-layout.mts, add-fe-overlay.mts).
@@ -561,7 +561,7 @@ function familyOf(finding: { code?: string | null; engine?: string }): FamilyId 
   if (finding.engine === 'build' || finding.engine === 'audit' || finding.engine === 'sonar') return finding.engine;
   if (finding.engine === 'eslint' || finding.engine === 'stylelint') return 'lint';
   if (code === 'HFS_FORMAT') return 'format';
-  if (/^(DB_|LITE_DB_)/.test(code)) return 'db';
+  if (/^DB_/.test(code)) return 'db';
   if (code === 'BE_APP_BOOT_PROOF_MISSING' || code === 'BOOT_PROOF_TIMEOUT' || code === 'BE_DI_RING') return 'wiring';
   return SECRET_CODE_LIST.has(code) ? 'secrets' : 'hfs';
 }

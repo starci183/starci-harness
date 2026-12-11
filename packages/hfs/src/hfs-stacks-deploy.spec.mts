@@ -57,9 +57,9 @@ const validDeploy = () => ({
 // reason: hfs, declaration and stack are the JSON/YAML documents a spec deliberately breaks (null, strings, wrong types), so they stay loosely typed.
 interface Model { hfs: any; declaration: any; stack: any; extra: Record<string, string>; members: string[] }
 
-function app(edition: string, change: (model: Model) => void = () => {}) {
+function app(change: (model: Model) => void = () => {}) {
   const model: Model = {
-    hfs: { hfs: 3, kind: 'app', project: 'shop', edition },
+    hfs: { hfs: 3, kind: 'app', project: 'shop' },
     declaration: { environments: { production: { runtime: 'docker-swarm', composeFiles: ['infra/swarm/stack.yaml'], deploy: validDeploy() } } },
     stack: { services: { api: { image: 'app/api' }, web: { image: 'app/web' }, worker: { image: 'app/worker' } } },
     extra: { 'infra/swarm/routes.yml': 'routes: []\n', 'infra/swarm/api-public.env': 'PORT=1\n' },
@@ -79,7 +79,7 @@ function app(edition: string, change: (model: Model) => void = () => {}) {
   for (const [relative, content] of Object.entries(model.extra)) write(`.starcistacks/production/${relative}`, content);
   for (const member of model.members) write(`.starcistacks/production/secrets/${member}.enc`, 'sealed');
   const files = [DECLARATION];
-  return { repoRoot, files, all: files, repo: { kind: 'app', edition }, isRoot: true };
+  return { repoRoot, files, all: files, repo: { kind: 'app' }, isRoot: true };
 }
 
 const production = (model: Model) => model.declaration.environments.production;
@@ -113,83 +113,81 @@ const PROBLEMS: [string, (m: Model) => void, string, string?][] = [
   ['a settings list entry from an unknown sealed member', (m) => { deployOf(m).secrets.settings = [{ member: 'stack', keys: ['JOBS_STALE'] }, { member: 'nowhere', keys: ['N8N_HOST'] }]; }, 'environments.production.deploy.secrets.settings[1].member: sealed member nowhere has no', MEMBER_MISSING],
 ];
 
-for (const edition of ['lite'] as const) {
-  test(`${CODE}: ${edition} accepts a valid deploy block`, () => {
-    assert.deepEqual(stacksDeployFindings(app(edition)), []);
-  });
+test(`${CODE}: accepts a valid deploy block`, () => {
+  assert.deepEqual(stacksDeployFindings(app()), []);
+});
 
-  test(`${CODE}: ${edition} accepts deploy.secrets.settings as a list over several members`, () => {
-    const findings = stacksDeployFindings(app(edition, (m) => { deployOf(m).secrets.settings = [{ member: 'stack', keys: ['JOBS_STALE'] }, { member: 'api', keys: ['N8N_HOST'] }]; }));
-    assert.deepEqual(findings, []);
-  });
+test(`${CODE}: accepts deploy.secrets.settings as a list over several members`, () => {
+  const findings = stacksDeployFindings(app((m) => { deployOf(m).secrets.settings = [{ member: 'stack', keys: ['JOBS_STALE'] }, { member: 'api', keys: ['N8N_HOST'] }]; }));
+  assert.deepEqual(findings, []);
+});
 
-  for (const [title, change, expected, code] of PROBLEMS) {
-    test(`${CODE}: ${edition} rejects ${title}`, () => {
-      const findings = stacksDeployFindings(app(edition, change));
-      assert.ok(findings.length >= 1);
-      assert.equal(findings[0]!.code, code ?? CODE);
-      assert.equal(findings[0]!.level, 'error');
-      assert.equal(findings[0]!.path, DECLARATION);
-      assert.ok(messages(findings).some((message) => message.includes(expected)), messages(findings).join(' | '));
-    });
-  }
-
-  test(`${CODE}: ${edition} reports one finding per problem`, () => {
-    const findings = stacksDeployFindings(app(edition, (m) => {
-      deployOf(m).extra = 1;
-      deployOf(m).volumes = ['-bad'];
-      deployOf(m).backup.image = 'alpine:3.21';
-    }));
-    assert.deepEqual(messages(findings).map((message) => message.split(':')[0]!).sort(byText), [
-      'environments.production.deploy.backup.image', 'environments.production.deploy.extra', 'environments.production.deploy.volumes[0]',
-    ]);
-    assert.ok(findings.every((finding) => finding.code === CODE));
-  });
-
-  test(`${CODE}: ${edition} flags a shell script with CRLF line endings, once per file, and leaves LF scripts and node_modules alone`, () => {
-    const crlf = String.fromCharCode(13, 10);
-    const findings = stacksDeployFindings(app(edition, (m) => {
-      m.extra['infra/swarm/worker/entrypoint.sh'] = `set -eu${crlf}exec node app.js${crlf}`;
-      m.extra['infra/swarm/ok.sh'] = `set -eu${String.fromCharCode(10)}`;
-      m.extra['infra/swarm/node_modules/x/bad.sh'] = `set -eu${crlf}`;
-      m.extra['infra/swarm/notes.txt'] = `text${crlf}`;
-    }));
-    assert.equal(findings.length, 1);
-    assert.equal(findings[0]!.code, CODE);
-    assert.equal(findings[0]!.path, '.starcistacks/production/infra/swarm/worker/entrypoint.sh');
-    assert.match(findings[0]!.message, /CRLF line endings.*\*\.sh text eol=lf/u);
-  });
-
-  test(`${CODE}: ${edition} a deploy block whose environment directory is absent has no line-ending finding`, () => {
-    const model = app(edition);
-    fs.rmSync(path.join(model.repoRoot, '.starcistacks', 'production'), { recursive: true, force: true });
-    assert.ok(stacksDeployFindings(model).every((finding) => finding.path === DECLARATION));
-  });
-
-  test(`${CODE}: ${edition} accepts an environment without a deploy block and a non-swarm environment`, () => {
-    const withoutBlock = app(edition, (m) => { delete production(m).deploy; });
-    assert.deepEqual(stacksDeployFindings(withoutBlock), []);
-    const compose = app(edition, (m) => {
-      m.declaration.environments.local = { runtime: 'docker-compose', deploy: { unknown: true } };
-      m.declaration.environments['bad env'] = { runtime: 'docker-swarm', deploy: { unknown: true } };
-      m.declaration.environments.notes = 'text';
-    });
-    assert.deepEqual(stacksDeployFindings(compose), []);
-  });
-
-  test(`${CODE}: ${edition} judges every swarm environment under its own name`, () => {
-    const findings = stacksDeployFindings(app(edition, (m) => {
-      m.declaration.environments.staging = { runtime: 'docker-swarm', composeFiles: ['infra/swarm/stack.yaml'], deploy: { stack: 'shop', bogus: true } };
-      deployOf(m).extra = 1;
-    }));
-    assert.deepEqual(messages(findings).map((message) => message.split(':')[0]!).sort(byText), [
-      'environments.production.deploy.extra', 'environments.staging.deploy.bogus',
-    ]);
+for (const [title, change, expected, code] of PROBLEMS) {
+  test(`${CODE}: rejects ${title}`, () => {
+    const findings = stacksDeployFindings(app(change));
+    assert.ok(findings.length >= 1);
+    assert.equal(findings[0]!.code, code ?? CODE);
+    assert.equal(findings[0]!.level, 'error');
+    assert.equal(findings[0]!.path, DECLARATION);
+    assert.ok(messages(findings).some((message) => message.includes(expected)), messages(findings).join(' | '));
   });
 }
 
+test(`${CODE}: reports one finding per problem`, () => {
+  const findings = stacksDeployFindings(app((m) => {
+    deployOf(m).extra = 1;
+    deployOf(m).volumes = ['-bad'];
+    deployOf(m).backup.image = 'alpine:3.21';
+  }));
+  assert.deepEqual(messages(findings).map((message) => message.split(':')[0]!).sort(byText), [
+    'environments.production.deploy.backup.image', 'environments.production.deploy.extra', 'environments.production.deploy.volumes[0]',
+  ]);
+  assert.ok(findings.every((finding) => finding.code === CODE));
+});
+
+test(`${CODE}: flags a shell script with CRLF line endings, once per file, and leaves LF scripts and node_modules alone`, () => {
+  const crlf = String.fromCharCode(13, 10);
+  const findings = stacksDeployFindings(app((m) => {
+    m.extra['infra/swarm/worker/entrypoint.sh'] = `set -eu${crlf}exec node app.js${crlf}`;
+    m.extra['infra/swarm/ok.sh'] = `set -eu${String.fromCharCode(10)}`;
+    m.extra['infra/swarm/node_modules/x/bad.sh'] = `set -eu${crlf}`;
+    m.extra['infra/swarm/notes.txt'] = `text${crlf}`;
+  }));
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0]!.code, CODE);
+  assert.equal(findings[0]!.path, '.starcistacks/production/infra/swarm/worker/entrypoint.sh');
+  assert.match(findings[0]!.message, /CRLF line endings.*\*\.sh text eol=lf/u);
+});
+
+test(`${CODE}: a deploy block whose environment directory is absent has no line-ending finding`, () => {
+  const model = app();
+  fs.rmSync(path.join(model.repoRoot, '.starcistacks', 'production'), { recursive: true, force: true });
+  assert.ok(stacksDeployFindings(model).every((finding) => finding.path === DECLARATION));
+});
+
+test(`${CODE}: accepts an environment without a deploy block and a non-swarm environment`, () => {
+  const withoutBlock = app((m) => { delete production(m).deploy; });
+  assert.deepEqual(stacksDeployFindings(withoutBlock), []);
+  const compose = app((m) => {
+    m.declaration.environments.local = { runtime: 'docker-compose', deploy: { unknown: true } };
+    m.declaration.environments['bad env'] = { runtime: 'docker-swarm', deploy: { unknown: true } };
+    m.declaration.environments.notes = 'text';
+  });
+  assert.deepEqual(stacksDeployFindings(compose), []);
+});
+
+test(`${CODE}: judges every swarm environment under its own name`, () => {
+  const findings = stacksDeployFindings(app((m) => {
+    m.declaration.environments.staging = { runtime: 'docker-swarm', composeFiles: ['infra/swarm/stack.yaml'], deploy: { stack: 'shop', bogus: true } };
+    deployOf(m).extra = 1;
+  }));
+  assert.deepEqual(messages(findings).map((message) => message.split(':')[0]!).sort(byText), [
+    'environments.production.deploy.extra', 'environments.staging.deploy.bogus',
+  ]);
+});
+
 test(`${CODE}: an unreadable stack source or secrets directory means unknown services and members`, () => {
-  const unknown = (change: (model: Model) => void) => app('full', (m) => {
+  const unknown = (change: (model: Model) => void) => app((m) => {
     change(m);
     deployOf(m).images.ghost = { app: 'ghost' };
     deployOf(m).secrets.grants[0].from[0].member = 'missing';
@@ -211,41 +209,38 @@ test(`${CODE}: an unreadable stack source or secrets directory means unknown ser
 });
 
 test(`${CODE}: a missing declaration, a missing hfs.json and a non-mapping declaration are handled`, () => {
-  assert.deepEqual(stacksDeployFindings(app('lite', (m) => { m.declaration = null; })), []);
-  assert.deepEqual(stacksDeployFindings(app('lite', (m) => { m.declaration = 'plain text'; })), []);
-  assert.deepEqual(stacksDeployFindings(app('lite', (m) => { m.declaration = { environments: 'none' }; })), []);
-  const noProject = app('lite', (m) => { m.hfs = null; delete deployOf(m).stack; });
+  assert.deepEqual(stacksDeployFindings(app((m) => { m.declaration = null; })), []);
+  assert.deepEqual(stacksDeployFindings(app((m) => { m.declaration = 'plain text'; })), []);
+  assert.deepEqual(stacksDeployFindings(app((m) => { m.declaration = { environments: 'none' }; })), []);
+  const noProject = app((m) => { m.hfs = null; delete deployOf(m).stack; });
   assert.deepEqual(stacksDeployFindings(noProject), []);
-  const badProject = app('lite', (m) => { m.hfs = { project: 'Bad_Project' }; delete deployOf(m).stack; });
+  const badProject = app((m) => { m.hfs = { project: 'Bad_Project' }; delete deployOf(m).stack; });
   assert.deepEqual(messages(stacksDeployFindings(badProject)), ['environments.production.deploy.stack: the stack name Bad_Project must match /^[a-z][a-z0-9-]*$/u']);
 });
 
 test(`${CODE}: only an app root is judged`, () => {
   const change = (m: Model) => { deployOf(m).extra = 1; };
-  assert.equal(stacksDeployFindings(app('full', change)).length, 1);
+  assert.equal(stacksDeployFindings(app(change)).length, 1);
   for (const repo of [{ kind: 'be' }, undefined]) {
-    // reason: the repo is deliberately not a Repo (wrong kind, unknown edition, none) to prove the finder ignores it.
-    assert.deepEqual(stacksDeployFindings({ ...app('full', change), repo } as unknown as DeployInput), []);
+    // reason: the repo is deliberately not a Repo (wrong kind, none) to prove the finder ignores it.
+    assert.deepEqual(stacksDeployFindings({ ...app(change), repo } as unknown as DeployInput), []);
   }
-  assert.deepEqual(stacksDeployFindings({ ...app('lite', change), isRoot: false }), []);
+  assert.deepEqual(stacksDeployFindings({ ...app(change), isRoot: false }), []);
   // reason: an undefined isRoot is deliberately not a boolean; only an explicit false skips the judgement.
-  assert.equal(stacksDeployFindings({ ...app('lite', change), isRoot: undefined } as unknown as DeployInput).length, 1);
+  assert.equal(stacksDeployFindings({ ...app(change), isRoot: undefined } as unknown as DeployInput).length, 1);
 });
 
 test(`${CODE}: the app check wires the finder, reports the declaration path and ships the catalog explanation`, () => {
-  for (const edition of ['lite'] as const) {
-    const context = app(edition, (m) => { deployOf(m).extra = 1; });
-    const wired = a15Findings(context).filter((finding) => finding.code === CODE);
-    assert.deepEqual(messages(wired), ['environments.production.deploy.extra: is not a field of the deploy block']);
-    const declaration = {
-      hfs: 3, kind: 'app', project: 'shop', edition,
-      sides: { be: { apps: [{ name: 'core', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } },
-    };
-    const result = checkRepo({ repoRoot: context.repoRoot, declaration, files: context.files, tree: false });
-    const findings = result.findings.filter((finding) => finding.code === CODE);
-    assert.deepEqual(findings.map((finding) => finding.path), [DECLARATION]);
-    assert.ok(findings.every((finding) => finding.title && finding.titleVi && finding.whyVi && finding.nextStepVi));
-    const clean = checkRepo({ repoRoot: app(edition).repoRoot, declaration, files: [DECLARATION], tree: false });
-    assert.deepEqual(clean.findings.filter((finding) => finding.code === CODE), []);
-  }
+  const context = app((m) => { deployOf(m).extra = 1; });
+  const wired = a15Findings(context).filter((finding) => finding.code === CODE);
+  assert.deepEqual(messages(wired), ['environments.production.deploy.extra: is not a field of the deploy block']);
+  const declaration = {
+    hfs: 3, kind: 'app', project: 'shop', sides: { be: { apps: [{ name: 'core', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } },
+  };
+  const result = checkRepo({ repoRoot: context.repoRoot, declaration, files: context.files, tree: false });
+  const findings = result.findings.filter((finding) => finding.code === CODE);
+  assert.deepEqual(findings.map((finding) => finding.path), [DECLARATION]);
+  assert.ok(findings.every((finding) => finding.title && finding.titleVi && finding.whyVi && finding.nextStepVi));
+  const clean = checkRepo({ repoRoot: app().repoRoot, declaration, files: [DECLARATION], tree: false });
+  assert.deepEqual(clean.findings.filter((finding) => finding.code === CODE), []);
 });

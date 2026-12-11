@@ -13,7 +13,7 @@ export const appConfirmMetadata = async (): Promise<Metadata> => {
 /** The query of the page: the link of the mail carries its token there. */
 type AppConfirmPageProps = { readonly searchParams: Promise<{ readonly token?: string | readonly string[] }> }
 
-/** The confirm door of the lite sign-in, drawn as one Grammar Page (R325). */
+/** The confirm door of the sign-in, drawn as one Grammar Page (R325). */
 export const AppConfirmPage = async (props: AppConfirmPageProps): Promise<ReactElement> => {
     const { token } = await props.searchParams
     const t = await getTranslations("app.emailAuth.confirm")

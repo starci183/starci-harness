@@ -41,8 +41,8 @@ of its own. `projectOf` in `cli/src/harness/work.ts` is the one rule, read from 
 project's key is the Work-root repository's `ledger_id`, and the project has one Supervisor (cli/README.md "Seats as a
 tree"). No binding file is read: an app carries no copy of the harness, no `.workspaces` mapping and no ledger.
 
-The nearest `hfs.json` (searched up to the repository root) says what the tree is: `kind` (`runtime` or an app), the
-app's `edition`, and the `policy` profile its gates run under (`policy/quality.yaml` owns the profiles and the default
+The nearest `hfs.json` (searched up to the repository root) says what the tree is: `kind` (`runtime` or an app), and the
+`policy` profile its gates run under (`policy/quality.yaml` owns the profiles and the default
 of each kind). This repository's own [hfs.json](../../hfs.json) declares the runtime.
 
 An app driven by the harness points its agents here from its own `AGENTS.md` or `CLAUDE.md`, with the absolute path of

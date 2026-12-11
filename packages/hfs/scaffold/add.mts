@@ -33,11 +33,11 @@ import { ensureCliApp } from './add-cli.mjs';
 import { ensureQueuesCli } from './queues-cli.mjs';
 import { addWebhookInbox } from './add-webhook-inbox.mjs';
 import { ScaffoldRefusal } from './scaffold-gate.mjs';
-import { planFullQueue, planQueue } from './add-queue.mjs';
-import { addBuiltinLiteCli, fillKnownForms, formsOf, LITE_CLI_INSTALL, planKind, readAddContext } from './add-plan.mjs';
+import { planQueue } from './add-queue.mjs';
+import { addBuiltinCli, fillKnownForms, formsOf, CLI_INSTALL, planKind, readAddContext } from './add-plan.mjs';
 import { contractOf, type ContractKind } from '../runtime/scripts/hfs/contract-kind.mjs';
 import type { AddKindSpec } from './add-plan.mjs';
-export { liteApiTemplates } from './add-plan.mjs';
+export { apiTemplates } from './add-plan.mjs';
 import { jsonText, packageJsonText, peerDependencies } from './app.mjs';
 import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { byCodeUnit } from '../report/order.mjs';
@@ -126,13 +126,13 @@ export function addKind({ repoRoot, noun, name, options = {}, now = Date.now }: 
     return { ...result, registered: { patterns: [], kinds: [] } };
   }
   const context = readAddContext({ repoRoot, noun, name, options, now });
-  const builtin = addBuiltinLiteCli(context);
+  const builtin = addBuiltinCli(context);
   if (builtin) return builtin;
   return writeKind({ ...context, ...planKind(context) });
 }
 
 function registerFeatureExports({ repoRoot, noun, values }: { repoRoot: string, repo: RepoLike, noun: string, values: Record<string, string>, patterns: readonly string[] }): void {
-  // A full app's queue platform imports the correlation helpers of platform/logging; an app registers them with its queue backing.
+  // The queue platform imports the correlation helpers of platform/logging; an app registers them with its queue backing.
   if (noun === 'webhook' || noun === 'api') {
     registerPackageExports({ root: repoRoot, generator: noun });
   }
@@ -149,8 +149,7 @@ type KindSpec = AddKindSpec & { readonly wire?: { readonly file: string, readonl
 function writeKind({ repoRoot, noun, name, options, now, manifest, repo, spec: declared, declarationFile, values, forms, beRoot, patterns, planned }: AddContext): AddResult {
   const spec: KindSpec = declared;
   if (noun === 'api' || noun === 'webhook') preflightFeatureComposition({ repoRoot, repo, noun, name });
-  const liteQueue = planQueue({ repoRoot, repo, noun, patterns, now });
-  const fullQueue = planFullQueue({ repoRoot, repo, noun, planned });
+  const queue = planQueue({ repoRoot, repo, noun, patterns, now });
   const bootstrapCreated = noun === 'cli' ? ensureCliApp({ root: repoRoot, manifest }) : [];
   for (const file of planned) {
     fs.mkdirSync(path.dirname(file.absolute), { recursive: true });
@@ -159,14 +158,14 @@ function writeKind({ repoRoot, noun, name, options, now, manifest, repo, spec: d
   registerFeatureExports({ repoRoot, repo, noun, values, patterns });
   if (spec.wire) wire({ beRoot, wire: spec.wire, forms, noun, name });
   const inboxCreated = addWebhookInbox({ root: repoRoot, repo, noun, provider: name, values, ...(typeof options.database === 'string' ? { database: options.database } : {}), now });
-  const queueBacking = [...(liteQueue ? liteQueue.apply() : []), ...(fullQueue ? fullQueue.apply() : [])];
-  const queuesCli = liteQueue && noun === 'job' ? ensureQueuesCli(repoRoot) : [];
+  const queueBacking = queue ? queue.apply() : [];
+  const queuesCli = queue && noun === 'job' ? ensureQueuesCli(repoRoot) : [];
   const platformCreated = noun === 'api' || noun === 'webhook' ? wireFeature({ repoRoot, repo, noun, name, inbox: false }) : [];
   const rest = apiContract(repo) === 'rest';
   // A graphql door needs the GraphQL server's runtime peers; a rest door is served by the swagger-described controllers the starter already carries.
   const graphqlDoor = noun === 'api' && !rest ? ensureGraphqlPeers(repoRoot) : [];
   const registered = register({ declarationFile, spec: { patterns, trigger: spec.trigger, optionalSlots: noun === 'api' ? [rest ? REST_CONTRACT_SLOT : GRAPHQL_CONTRACT_SLOT] : [] } });
-  const notes = [...(bootstrapCreated.length ? [LITE_CLI_INSTALL] : []), ...(noun === 'api' && rest ? [REST_EMIT] : [])];
+  const notes = [...(bootstrapCreated.length ? [CLI_INSTALL] : []), ...(noun === 'api' && rest ? [REST_EMIT] : [])];
   return { created: [...bootstrapCreated, ...planned.map((file) => path.relative(repoRoot, file.absolute).replaceAll('\\', '/')), ...platformCreated, ...inboxCreated, ...queueBacking, ...queuesCli, ...graphqlDoor], registered, ...(notes.length ? { notes } : {}) };
 }
 
@@ -183,7 +182,7 @@ const REST_CONTRACT_SLOT = 'be.contract.openapi';
 
 /**
  * Declares, in the app root package.json, the runtime peers its GraphQL api needs (knowledge/hfs/peer-integrations.yaml) at
- * their canon pins; returns ['package.json'] when it changed, else []. Both editions.
+ * their canon pins; returns ['package.json'] when it changed, else [].
  */
 function ensureGraphqlPeers(repoRoot: string): string[] {
   const file = path.join(repoRoot, 'package.json');
@@ -229,7 +228,7 @@ function preflightFeatureComposition({ repoRoot, repo, noun, name }: { repoRoot:
   if (noun === 'webhook') {
     if (!compositionCode(lines.join('\n')).split('\n').some((line: string) => /^\s*imports: \[$/.test(line)))
       throw new ScaffoldError('HFS_ADD_WIRE_INVALID', `add webhook needs a multiline imports array in ${relative}`);
-    planLiteWebhookConfig({ repoRoot, app: app.name, provider: name });
+    planWebhookConfig({ repoRoot, app: app.name, provider: name });
   }
   const areas = new Set([noun === 'api' ? 'api' : 'webhooks', ...referencedComposeAreas(lines), ...skeletonComposition(lines).map(entry => entry.area)]);
   for (const area of areas) {
@@ -280,7 +279,7 @@ function transportComposition(noun: string, name: string, inbox: boolean, rest: 
       const symbol = `${pascalOf(name)}HttpModule`;
       entries.push({ importLine: `import { ${symbol} } from "@features/webhooks/${name}"`, entry: symbol });
     }
-    // A full app's delivery inbox (add-inbox-full.mts) is registered once, over the connection of the database that holds its claims table.
+    // The delivery inbox is registered once, over the connection of the database that holds its claims table.
     if (inbox) {
       entries.push({
         importLine: 'import { InboxModule } from "@modules/platform/inbox"',
@@ -328,7 +327,7 @@ function wireFeature({ repoRoot, repo, noun, name, inbox = false }: { repoRoot: 
     created.push(...writeComposeGroup({ repoRoot, repo, app: app.name, area: group, entries: members, noun }));
   }
   fs.writeFileSync(file, `${lines.join('\n').trimEnd()}\n`);
-  if (noun === 'webhook') wireLiteWebhookConfig({ repoRoot, app: app.name, provider: name });
+  if (noun === 'webhook') wireWebhookConfig({ repoRoot, app: app.name, provider: name });
   return created;
 }
 
@@ -368,7 +367,7 @@ function webhookRosterPatches(repoRoot: string, provider: string): TextPatch[] {
 }
 
 /** Adds one generated webhook provider to the API's typed env reader (or an existing inline bootstrap) and enables exact raw-body verification. */
-function planLiteWebhookConfig({ repoRoot, app, provider }: { repoRoot: string, app: string, provider: string }): TextPatch[] {
+function planWebhookConfig({ repoRoot, app, provider }: { repoRoot: string, app: string, provider: string }): TextPatch[] {
   const envRelative = `be/apps/${app}/src/${app}.env.ts`;
   const relative = fs.existsSync(path.join(repoRoot, ...envRelative.split('/')))
     ? envRelative
@@ -404,8 +403,8 @@ function planLiteWebhookConfig({ repoRoot, app, provider }: { repoRoot: string, 
 }
 
 /** Applies the preflighted provider configuration and exact raw-body bootstrap option. */
-function wireLiteWebhookConfig(input: { repoRoot: string, app: string, provider: string }): void {
-  const patches = planLiteWebhookConfig(input);
+function wireWebhookConfig(input: { repoRoot: string, app: string, provider: string }): void {
+  const patches = planWebhookConfig(input);
   const originals = new Map(patches.map(({ file }): [string, Buffer] => [file, fs.readFileSync(file)]));
   try {
     for (const { file, text } of patches) fs.writeFileSync(file, text);

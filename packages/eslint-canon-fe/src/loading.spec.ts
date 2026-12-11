@@ -46,7 +46,7 @@ test("LOADING-1: no component exists to mirror another one's shape", () => {
   })
 })
 
-test("LOADING-1: a ready-made resting shape is not handed in", () => {
+test("LOADING-1: a ready-made resting shape is not handed", () => {
   assert.doesNotThrow(() => {
   tester.run("no-placeholder-prop", noPlaceholderProp, {
     valid: [

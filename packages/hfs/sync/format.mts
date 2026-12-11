@@ -3,7 +3,7 @@
 // with the repository's prettier config and .prettierignore), so it judges what the repository's pre-commit and CI judge. A
 // repository with no installed prettier is a refusal (HFS_FORMAT_TOOL_MISSING), never a pass. Prettier runs in batches: the files are cut into
 // batches of FORMAT_BATCH, and a long list is spread over worker threads that each load the repository's prettier once (one process or one
-// config lookup per file was 16 of the 35 minutes of a full app check). Configuration is resolved once per directory, not once per file.
+// config lookup per file was 16 of the 35 minutes of an app check). Configuration is resolved once per directory, not once per file.
 import os from 'node:os';
 import { createRequire } from 'node:module';
 import { Worker } from 'node:worker_threads';

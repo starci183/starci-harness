@@ -162,5 +162,5 @@ export const providerDoor = (provider: string): string => `/${AUTH_PREFIX}/${pro
 /** The door a sign-in provider sends the browser back to (`/auth/<id>/callback`); Google's is `AUTH_DOORS.googleCallback`. */
 export const providerCallbackDoor = (provider: string): string => `${providerDoor(provider)}/callback`
 
-/** The contract of the full edition (OIDC algorithms, codes, claims and principal), merged into this entry. */
+/** The contract of the OIDC client (OIDC algorithms, codes, claims and principal), merged into this entry. */
 export * from "./oidc.ts"

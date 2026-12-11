@@ -13,25 +13,23 @@ interface Job { steps?: Step[] }
 const standard = parseYaml(fs.readFileSync(new URL('../runtime/knowledge/hfs/ci-standard.yaml', import.meta.url), 'utf8'));
 const nodeOptions = `--max-old-space-size=${standard.heap.minMiB}`;
 
-for (const edition of ['lite'] as const) {
-  test(`CI gives typecheck, lint and coverage the standard heap on each step`, () => {
-    const hfs = { hfs: 3, kind: 'app', edition, project: 'heap-proof', sides: {
-      be: { apps: [{ name: 'api', kind: 'api' }] },
-      fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] },
-    } };
-    // reason: the spec renders with no jest-preset exclusions at all, so the presets are the empty object, not a full Presets.
-    const target = renderTargets(hfs, {} as unknown as Presets).find((item) => item.path === '.github/workflows/ci.yml');
-    assert.ok(target, 'the managed CI is rendered');
-    const doc = parseYaml(target.content);
-    const typecheck = doc.jobs.fast.steps.find((step: Step) => step.run === 'npm run typecheck');
-    assert.equal(typecheck?.env?.NODE_OPTIONS, nodeOptions);
-    const heavy = Object.values(doc.jobs as Record<string, Job>).flatMap(job => job.steps ?? [])
-      .filter((step: Step) => standard.heap.steps.some((needle: string) => String(step.run ?? '').includes(needle)));
-    assert.ok(heavy.length >= 3, 'typecheck, lint and coverage are checked');
-    for (const step of heavy) assert.equal(step.env?.NODE_OPTIONS, nodeOptions, step.name);
-    assert.deepEqual(ciStandardFindings({ doc, file: target.path, scope: 'app-ci' }), []);
-  });
-}
+test(`CI gives typecheck, lint and coverage the standard heap on each step`, () => {
+  const hfs = { hfs: 3, kind: 'app', project: 'heap-proof', sides: {
+    be: { apps: [{ name: 'api', kind: 'api' }] },
+    fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] },
+  } };
+  // reason: the spec renders with no jest-preset exclusions at all, so the presets are the empty object, not a full Presets.
+  const target = renderTargets(hfs, {} as unknown as Presets).find((item) => item.path === '.github/workflows/ci.yml');
+  assert.ok(target, 'the managed CI is rendered');
+  const doc = parseYaml(target.content);
+  const typecheck = doc.jobs.fast.steps.find((step: Step) => step.run === 'npm run typecheck');
+  assert.equal(typecheck?.env?.NODE_OPTIONS, nodeOptions);
+  const heavy = Object.values(doc.jobs as Record<string, Job>).flatMap(job => job.steps ?? [])
+    .filter((step: Step) => standard.heap.steps.some((needle: string) => String(step.run ?? '').includes(needle)));
+  assert.ok(heavy.length >= 3, 'typecheck, lint and coverage are checked');
+  for (const step of heavy) assert.equal(step.env?.NODE_OPTIONS, nodeOptions, step.name);
+  assert.deepEqual(ciStandardFindings({ doc, file: target.path, scope: 'app-ci' }), []);
+});
 
 test('the bundled CI standard rejects missing and undersized typecheck heaps in apps and the runtime', () => {
   const heapOnly = { ...standard, items: standard.items.filter((item: { id: string }) => item.id === 'heap-per-step') };

@@ -21,8 +21,8 @@ const PACKAGE = {
     "import { trimmed } from './format';\nexport function messageLabel(text: string): string {\n  return trimmed(text).toUpperCase();\n}\n",
 };
 
-function judged(t: TestContext, edition: string, component: string) {
-  const declaration = { ...appDeclaration('fe', { apps: DEFAULT_APPS.fe }), edition };
+function judged(t: TestContext, component: string) {
+  const declaration = { ...appDeclaration('fe', { apps: DEFAULT_APPS.fe }) };
   const root = archFixture(t, { profile: 'fe', files: {
     '../hfs.json': JSON.stringify(declaration),
     'apps/web/tsconfig.json': JSON.stringify({
@@ -37,16 +37,14 @@ function judged(t: TestContext, edition: string, component: string) {
   return runArch(root);
 }
 
-for (const edition of ['lite'] as const) {
-  test(`a component calling a workspace package source through a path alias is analysed without error`, (t) => {
-    const report = judged(t, edition, [
-      'import { messageLabel } from "@fixture/ui-kit";',
-      'export const Label = (props: { readonly text: string }) => <span>{messageLabel(props.text)}</span>;',
-      '',
-    ].join('\n'));
-    assert.deepEqual([findings(report, OWNER).length, findings(report, OWNERSHIP).length], [0, 0]);
-  });
-}
+test(`a component calling a workspace package source through a path alias is analysed without error`, (t) => {
+  const report = judged(t, [
+    'import { messageLabel } from "@fixture/ui-kit";',
+    'export const Label = (props: { readonly text: string }) => <span>{messageLabel(props.text)}</span>;',
+    '',
+  ].join('\n'));
+  assert.deepEqual([findings(report, OWNER).length, findings(report, OWNERSHIP).length], [0, 0]);
+});
 
 // A package variable aliasing another binding (`export const usePackageThing = impl`) is followed to its initializer, whose file no checker of the context holds
 // either: the initializer is another unit's code, outside the app's world, and is neither analysed nor a crash (`No type checker holds <file>`).
@@ -55,26 +53,24 @@ const ALIASED = {
   '../packages/ui-kit/src/aliased.ts': "const implementation = (text: string): string => text.trim();\nexport const usePackageThing = implementation;\n",
 };
 
-for (const edition of ['lite'] as const) {
-  test(`a component calling a workspace package's aliased variable through a path alias is analysed without error`, (t) => {
-    const declaration = { ...appDeclaration('fe', { apps: DEFAULT_APPS.fe }), edition };
-    const root = archFixture(t, { profile: 'fe', files: {
-      '../hfs.json': JSON.stringify(declaration),
-      'apps/web/tsconfig.json': JSON.stringify({
-        extends: '../../tsconfig.json',
-        compilerOptions: { baseUrl: '.', paths: { '@fixture/ui-kit': ['../../../packages/ui-kit/src/index.ts'] } },
-        include: ['src/**/*'],
-      }),
-      'apps/web/src/modules/config/index.ts': 'export const config = 1;\n',
-      '../packages/ui-kit/package.json': PACKAGE['../packages/ui-kit/package.json'],
-      ...ALIASED,
-      [`${LEAF}/index.tsx`]: [
-        'import { usePackageThing } from "@fixture/ui-kit";',
-        'export const Label = (props: { readonly text: string }) => <span>{usePackageThing(props.text)}</span>;',
-        '',
-      ].join('\n'),
-    } });
-    const report = runArch(root);
-    assert.deepEqual([findings(report, OWNER).length, findings(report, OWNERSHIP).length], [0, 0]);
-  });
-}
+test(`a component calling a workspace package's aliased variable through a path alias is analysed without error`, (t) => {
+  const declaration = { ...appDeclaration('fe', { apps: DEFAULT_APPS.fe }) };
+  const root = archFixture(t, { profile: 'fe', files: {
+    '../hfs.json': JSON.stringify(declaration),
+    'apps/web/tsconfig.json': JSON.stringify({
+      extends: '../../tsconfig.json',
+      compilerOptions: { baseUrl: '.', paths: { '@fixture/ui-kit': ['../../../packages/ui-kit/src/index.ts'] } },
+      include: ['src/**/*'],
+    }),
+    'apps/web/src/modules/config/index.ts': 'export const config = 1;\n',
+    '../packages/ui-kit/package.json': PACKAGE['../packages/ui-kit/package.json'],
+    ...ALIASED,
+    [`${LEAF}/index.tsx`]: [
+      'import { usePackageThing } from "@fixture/ui-kit";',
+      'export const Label = (props: { readonly text: string }) => <span>{usePackageThing(props.text)}</span>;',
+      '',
+    ].join('\n'),
+  } });
+  const report = runArch(root);
+  assert.deepEqual([findings(report, OWNER).length, findings(report, OWNERSHIP).length], [0, 0]);
+});

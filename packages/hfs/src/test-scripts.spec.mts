@@ -1,6 +1,6 @@
-// proves: managed package scripts of the app profile name the world kinds both editions run
-// A lite app has the e2e slot (BE-TEST-12), so its managed scripts carry `test:e2e` beside `test:integration`; app sync renders them from the template, and the
-// edition has no `test:world` or `test:browser`. Every world script typechecks the tests first and selects one jest project.
+// proves: managed package scripts of the app profile name the world kinds the app runs
+// An app has the e2e slot (BE-TEST-12), so its managed scripts carry `test:e2e` beside `test:integration`; app sync renders them from the template, and the
+// app has no `test:world` or `test:browser`. Every world script typechecks the tests first and selects one jest project.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

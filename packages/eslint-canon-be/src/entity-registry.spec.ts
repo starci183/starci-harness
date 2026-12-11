@@ -16,7 +16,7 @@ const REGISTRY = "src/modules/platform/database/entities.ts"
 const OWNER = "src/modules/domain/billing"
 const COMPOSE = "apps/core/src/compose/platform.ts"
 const APP_MODULE = "apps/core/src/app.module.ts"
-const WORLD = "src/tests/world/lite-world.service.ts"
+const WORLD = "src/tests/world/world.service.ts"
 const DOMAIN_IMPORTER = `${OWNER}/billing.service.ts`
 const FEATURE_IMPORTER = "src/features/api/records/index.ts"
 const PLATFORM_IMPORTER = "src/modules/platform/audit/audit.service.ts"
@@ -31,8 +31,8 @@ const BASE_FILES = {
 
 const AUDIT_INDEX = { "src/modules/platform/audit/index.ts": "export { AuditService } from './audit.service';\n" }
 
-const fixture = (t: TestContext, edition: "lite" | "full", files: Readonly<Record<string, string>>) => {
-    const made = projectFixture({ edition, files: { ...BASE_FILES, ...files } })
+const fixture = (t: TestContext, files: Readonly<Record<string, string>>) => {
+    const made = projectFixture({ files: { ...BASE_FILES, ...files } })
     t.after(made.cleanup)
     return made
 }
@@ -46,7 +46,7 @@ test("BE_TIER_DIRECTION: the registry alone names a capability's <c>Entities fro
         ...AUDIT_INDEX,
         [PLATFORM_IMPORTER]: "import { BillingService } from '../../domain/billing';\nexport class AuditService { constructor(readonly billing: BillingService) {} }\n",
     }
-    const f = fixture(t, "lite", files)
+    const f = fixture(t, files)
     f.tester.run("tier-direction", ruleNamed(rules, "tier-direction"), {
         valid: [ok(f, files, REGISTRY)],
         invalid: [
@@ -66,7 +66,7 @@ test("BE_TIER_DIRECTION: the registry importing anything but <c>Entities stays r
     }
     for (const [name, code] of Object.entries(cases)) {
         const files = { [REGISTRY]: code }
-        const f = fixture(t, "lite", files)
+        const f = fixture(t, files)
         f.tester.run(`tier-direction (${name})`, ruleNamed(rules, "tier-direction"), {
             valid: [],
             invalid: [bad(f, files, REGISTRY, /\[BE_TIER_DIRECTION\]/)],
@@ -87,7 +87,7 @@ const importerFiles = {
 }
 
 test("ARCH_OWNER_EXPORT_BYPASS: app composition and the test world reach the registry by deep path, nothing else does", (t) => {
-    const f = fixture(t, "lite", importerFiles)
+    const f = fixture(t, importerFiles)
     f.tester.run("owner-export-bypass", ruleNamed(rules, "owner-export-bypass"), {
         valid: [ok(f, importerFiles, COMPOSE), ok(f, importerFiles, APP_MODULE), ok(f, importerFiles, WORLD)],
         invalid: [
@@ -101,13 +101,13 @@ test("ARCH_OWNER_EXPORT_BYPASS: app composition and the test world reach the reg
 const DEEP = "import { CORE_ENTITIES } from '@modules/platform/database/entities'"
 
 test("import-owner-entry: the deep path @modules/platform/database/entities is admitted from app composition and the test world only", () => {
-    const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition: "lite" }, TYPED_ROOT) })
+    const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT) })
     tester.run("import-owner-entry", importOwnerEntry, {
         valid: [
             { filename: at("apps/api/src/compose/platform.ts"), code: DEEP },
             { filename: at("apps/cli/src/compose/modules.ts"), code: DEEP },
             { filename: at("apps/api/src/app.module.ts"), code: DEEP },
-            { filename: at("src/tests/world/lite-world.service.ts"), code: DEEP },
+            { filename: at("src/tests/world/world.service.ts"), code: DEEP },
         ],
         invalid: [
             { filename: at("src/modules/domain/plan/plan.service.ts"), code: DEEP, errors: [{ messageId: "deep" }] },
@@ -134,7 +134,7 @@ const CYCLE_FILES = {
 const CONNECTIONS_SERVICE = "src/modules/domain/agent-connections/agent-connections.service.ts"
 
 test("ARCH_OWNER_CYCLE: the registry is a unit of its own, so naming every <c>Entities closes no cycle", (t) => {
-    const made = projectFixture({ edition: "lite", files: CYCLE_FILES })
+    const made = projectFixture({ files: CYCLE_FILES })
     t.after(made.cleanup)
     made.tester.run("owner-cycle", ruleNamed(rules, "owner-cycle"), {
         valid: [ok(made, CYCLE_FILES, REGISTRY), ok(made, CYCLE_FILES, CONNECTIONS_SERVICE), ok(made, CYCLE_FILES, "src/modules/domain/shifts/shifts.service.ts")],
@@ -144,7 +144,7 @@ test("ARCH_OWNER_CYCLE: the registry is a unit of its own, so naming every <c>En
 
 test("ARCH_OWNER_CYCLE: a platform-to-domain edge from any other platform/database file still closes the cycle", (t) => {
     const files = { ...CYCLE_FILES, "src/modules/platform/database/lookup.ts": "import { ShiftsService } from '../../domain/shifts';\nexport const lookup = ShiftsService;\n" }
-    const made = projectFixture({ edition: "lite", files })
+    const made = projectFixture({ files })
     t.after(made.cleanup)
     made.tester.run("owner-cycle", ruleNamed(rules, "owner-cycle"), {
         valid: [ok(made, files, REGISTRY)],

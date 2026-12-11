@@ -15,12 +15,10 @@ import { at, BE_DECLARATION, TYPED_ROOT } from "../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
 import { entityExtendsBase, rules } from "./entity-base.ts"
 
-const testerFor = (edition: "lite" | "full") => canonRuleTester({
+const tester = canonRuleTester({
     languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
-    settings: { starci: { hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT) } },
+    settings: { starci: { hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT) } },
 })
-const lite = testerFor("lite")
-const full = testerFor("full")
 
 const ENTITY = at("src/modules/domain/order/persistence/entities/order.entity.ts")
 const BASE = at("src/modules/platform/database/abstract.entity.ts")
@@ -55,35 +53,33 @@ test("the law publishes its rule under its name", () => {
     assert.equal(rules["entity-extends-base"], entityExtendsBase)
 })
 
-for (const [edition, tester] of [["lite", lite], ["full", full]] as const) {
-    test(`entity-extends-base (${edition}): an entity inherits the columns every table shares`, () => {
-        tester.run("entity-extends-base", entityExtendsBase, {
-            valid: [
-                { filename: ENTITY, code: entity(OWNER, " extends UuidAbstractEntity") },
-                { filename: ENTITY, code: entity(`${ID}${OWNER}`, " extends AbstractEntity") },
-                { filename: ENTITY, code: readFileSync(TABLE_TEMPLATE, "utf8").replaceAll("{{table}}", "orders").replaceAll("{{Singular}}", "Order") },
-                // an app-set timestamp makes a table without the shared columns
-                { filename: ENTITY, code: NOTE_ENTITY },
-                { filename: ENTITY, code: entity("    @Column({ name: \"created_at\", type: \"timestamptz\" })\n    createdAt!: Date\n    @Column({ name: \"updated_at\", type: \"timestamptz\" })\n    updatedAt!: Date") },
-                // a bigint key and no updated_at: a table without the shared columns
-                { filename: ENTITY, code: entity("    @PrimaryGeneratedColumn(\"increment\", { type: \"bigint\", name: \"id\" })\n    id!: string") },
-                // a column that merely resembles one
-                { filename: ENTITY, code: entity("    @Column({ name: \"deleted_at\", type: \"timestamptz\", insert: false })\n    deletedAt!: Date | null") },
-                // no @Entity: not a table
-                { filename: ENTITY, code: `${HEAD}export abstract class Plain {\n${CREATED}${UPDATED}}\n` },
-                // the base file declares the columns once
-                { filename: BASE, code: readFileSync(BASE_TEMPLATE, "utf8").replace("export abstract class AbstractEntity", "@Entity()\nexport abstract class AbstractEntity") },
-            ],
-            invalid: [
-                { filename: ENTITY, code: entity(`${CREATED}${UPDATED}`), errors: [{ messageId: "timestamp", data: { entity: "OrderEntity", column: "created_at", base: "AbstractEntity" } }, { messageId: "timestamp", data: { entity: "OrderEntity", column: "updated_at", base: "AbstractEntity" } }] },
-                { filename: ENTITY, code: entity(`${ID}${CREATED}${UPDATED}${OWNER}`), errors: [{ messageId: "key" }, { messageId: "timestamp", data: { entity: "OrderEntity", column: "created_at", base: "UuidAbstractEntity" } }, { messageId: "timestamp", data: { entity: "OrderEntity", column: "updated_at", base: "UuidAbstractEntity" } }] },
-                { filename: ENTITY, code: entity(`${OWNER}${CREATED}`, " extends UuidAbstractEntity"), errors: [{ messageId: "timestamp", data: { entity: "OrderEntity", column: "created_at", base: "AbstractEntity" } }] },
-                { filename: ENTITY, code: entity("    @CreateDateColumn({ name: \"created_at\", type: \"timestamptz\" })\n    createdAt!: Date"), errors: [{ messageId: "timestamp" }] },
-                { filename: ENTITY, code: entity("    @UpdateDateColumn()\n    updatedAt!: Date"), errors: [{ messageId: "timestamp", data: { entity: "OrderEntity", column: "updated_at", base: "AbstractEntity" } }] },
-                { filename: ENTITY, code: entity("    @Column({ type: \"timestamptz\", default: () => \"now()\" })\n    createdAt!: Date"), errors: [{ messageId: "timestamp" }] },
-                { filename: ENTITY, code: entity("    @Column({ name: \"updated_at\", type: \"timestamptz\", update: false })\n    modified!: Date"), errors: [{ messageId: "timestamp" }] },
-                { filename: ENTITY, code: entity(`    @PrimaryGeneratedColumn("uuid")\n    id!: string\n${CREATED}${UPDATED}`), errors: [{ messageId: "key" }, { messageId: "timestamp" }, { messageId: "timestamp" }] },
-            ],
-        })
+test(`entity-extends-base: an entity inherits the columns every table shares`, () => {
+    tester.run("entity-extends-base", entityExtendsBase, {
+        valid: [
+            { filename: ENTITY, code: entity(OWNER, " extends UuidAbstractEntity") },
+            { filename: ENTITY, code: entity(`${ID}${OWNER}`, " extends AbstractEntity") },
+            { filename: ENTITY, code: readFileSync(TABLE_TEMPLATE, "utf8").replaceAll("{{table}}", "orders").replaceAll("{{Singular}}", "Order") },
+            // an app-set timestamp makes a table without the shared columns
+            { filename: ENTITY, code: NOTE_ENTITY },
+            { filename: ENTITY, code: entity("    @Column({ name: \"created_at\", type: \"timestamptz\" })\n    createdAt!: Date\n    @Column({ name: \"updated_at\", type: \"timestamptz\" })\n    updatedAt!: Date") },
+            // a bigint key and no updated_at: a table without the shared columns
+            { filename: ENTITY, code: entity("    @PrimaryGeneratedColumn(\"increment\", { type: \"bigint\", name: \"id\" })\n    id!: string") },
+            // a column that merely resembles one
+            { filename: ENTITY, code: entity("    @Column({ name: \"deleted_at\", type: \"timestamptz\", insert: false })\n    deletedAt!: Date | null") },
+            // no @Entity: not a table
+            { filename: ENTITY, code: `${HEAD}export abstract class Plain {\n${CREATED}${UPDATED}}\n` },
+            // the base file declares the columns once
+            { filename: BASE, code: readFileSync(BASE_TEMPLATE, "utf8").replace("export abstract class AbstractEntity", "@Entity()\nexport abstract class AbstractEntity") },
+        ],
+        invalid: [
+            { filename: ENTITY, code: entity(`${CREATED}${UPDATED}`), errors: [{ messageId: "timestamp", data: { entity: "OrderEntity", column: "created_at", base: "AbstractEntity" } }, { messageId: "timestamp", data: { entity: "OrderEntity", column: "updated_at", base: "AbstractEntity" } }] },
+            { filename: ENTITY, code: entity(`${ID}${CREATED}${UPDATED}${OWNER}`), errors: [{ messageId: "key" }, { messageId: "timestamp", data: { entity: "OrderEntity", column: "created_at", base: "UuidAbstractEntity" } }, { messageId: "timestamp", data: { entity: "OrderEntity", column: "updated_at", base: "UuidAbstractEntity" } }] },
+            { filename: ENTITY, code: entity(`${OWNER}${CREATED}`, " extends UuidAbstractEntity"), errors: [{ messageId: "timestamp", data: { entity: "OrderEntity", column: "created_at", base: "AbstractEntity" } }] },
+            { filename: ENTITY, code: entity("    @CreateDateColumn({ name: \"created_at\", type: \"timestamptz\" })\n    createdAt!: Date"), errors: [{ messageId: "timestamp" }] },
+            { filename: ENTITY, code: entity("    @UpdateDateColumn()\n    updatedAt!: Date"), errors: [{ messageId: "timestamp", data: { entity: "OrderEntity", column: "updated_at", base: "AbstractEntity" } }] },
+            { filename: ENTITY, code: entity("    @Column({ type: \"timestamptz\", default: () => \"now()\" })\n    createdAt!: Date"), errors: [{ messageId: "timestamp" }] },
+            { filename: ENTITY, code: entity("    @Column({ name: \"updated_at\", type: \"timestamptz\", update: false })\n    modified!: Date"), errors: [{ messageId: "timestamp" }] },
+            { filename: ENTITY, code: entity(`    @PrimaryGeneratedColumn("uuid")\n    id!: string\n${CREATED}${UPDATED}`), errors: [{ messageId: "key" }, { messageId: "timestamp" }, { messageId: "timestamp" }] },
+        ],
     })
-}
+})

@@ -441,7 +441,7 @@ const release = (id: string): void => {
 
 /**
  * The limits @starci/hfs reads from its environment, from their one owner here: the heap of the ESLint child an app check spawns
- * (`caps.eslint`, as STARCI_ESLINT_HEAP_MB), the heap of the tsc child (`caps.tsc`, as STARCI_TSC_HEAP_MB) and the budget of the lite boot proof's worker from its spawn (`bootProofTimeoutSeconds`, as
+ * (`caps.eslint`, as STARCI_ESLINT_HEAP_MB), the heap of the tsc child (`caps.tsc`, as STARCI_TSC_HEAP_MB) and the budget of the boot proof's worker from its spawn (`bootProofTimeoutSeconds`, as
  * STARCI_BOOT_PROOF_TIMEOUT_MS).
  */
 export const hfsLimitsEnv = (rules: HeavyRules = loadHeavyRules()): Readonly<Record<string, string>> => ({

@@ -64,23 +64,21 @@ test('contexts/stack/pins.yaml names every @starci package at its bundled pin an
   for (const [name, pin] of Object.entries(bundledPins()).filter(([, row]) => row.group === 'starci')) assert.deepEqual([stack[name]?.version, stack[name]?.range], [pin.version, pin.range], name);
 });
 
-for (const edition of ['lite'] as const) {
-  test(`HFS_CANON_PIN_DRIFT@${edition}: starci-harness is judged against the CLI that runs the check, never a bundled pin`, (t) => {
-    const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-harness-pin-'));
-    t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
-    fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'proof', edition, sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } }));
-    fs.mkdirSync(path.join(repoRoot, 'be'));
-    fs.mkdirSync(path.join(repoRoot, 'fe'));
-    const declare = (version: string) => fs.writeFileSync(path.join(repoRoot, 'package.json'), JSON.stringify({ private: true, devDependencies: { [HARNESS_PACKAGE]: version } }));
-    const drift = (harness: { version: string } | undefined) => checkRepo({ repoRoot, harness, files: ['hfs.json', 'package.json'] }).findings
-      .filter((finding) => finding.code === 'HFS_CANON_PIN_DRIFT').map(({ dependency, pinned, declared }) => ({ dependency, pinned, declared }));
+test(`HFS_CANON_PIN_DRIFT@starci-harness is judged against the CLI that runs the check, never a bundled pin`, (t) => {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-harness-pin-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'proof', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } }));
+  fs.mkdirSync(path.join(repoRoot, 'be'));
+  fs.mkdirSync(path.join(repoRoot, 'fe'));
+  const declare = (version: string) => fs.writeFileSync(path.join(repoRoot, 'package.json'), JSON.stringify({ private: true, devDependencies: { [HARNESS_PACKAGE]: version } }));
+  const drift = (harness: { version: string } | undefined) => checkRepo({ repoRoot, harness, files: ['hfs.json', 'package.json'] }).findings
+    .filter((finding) => finding.code === 'HFS_CANON_PIN_DRIFT').map(({ dependency, pinned, declared }) => ({ dependency, pinned, declared }));
 
-    declare('1.1.0-alpha.2');
-    assert.deepEqual(drift(HARNESS), [{ dependency: HARNESS_PACKAGE, pinned: HARNESS.version, declared: '1.1.0-alpha.2' }]);
-    assert.deepEqual(drift({ version: '1.1.0-alpha.2' }), [], 'the app declares the CLI that judges it');
-    assert.deepEqual(drift(undefined), [], 'run without a CLI, nothing judges the app\'s starci-harness');
-  });
-}
+  declare('1.1.0-alpha.2');
+  assert.deepEqual(drift(HARNESS), [{ dependency: HARNESS_PACKAGE, pinned: HARNESS.version, declared: '1.1.0-alpha.2' }]);
+  assert.deepEqual(drift({ version: '1.1.0-alpha.2' }), [], 'the app declares the CLI that judges it');
+  assert.deepEqual(drift(undefined), [], 'run without a CLI, nothing judges the app\'s starci-harness');
+});
 
 test('HFS_CI_MISSING_CANON: a CI step naming a starci-harness version names the CLI that runs the check', (t) => {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-harness-ci-'));

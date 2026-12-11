@@ -67,7 +67,7 @@ test('commented template variables render active JavaScript and absent optional 
   assert.equal(render('// {{importLine}}\n// {{optionalLine}}\n', { importLine: 'import value from "package"', optionalLine: '' }), 'import value from "package"\n');
 });
 
-test('both editions render the universal canon and the explicitly selected family factory', () => {
+test('the app renders the universal canon and the explicitly selected family factory', () => {
   {
     const declaration = starterDeclaration('demo', undefined);
     const config = (renderTargets(declaration, PRESETS).find(target => target.path === 'fe/eslint.config.mjs') as RenderedTarget).content;

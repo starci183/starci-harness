@@ -1,4 +1,4 @@
-// proves: DB_ADOPT_SCHEMA_DIFFERS@lite
+// proves: DB_ADOPT_SCHEMA_DIFFERS
 // `db adopt` leaves out of its schema compare the objects the harness owns and the legacy history tables the app declares (database.adopt.legacyHistory), with their sequence, default, constraints and indexes.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

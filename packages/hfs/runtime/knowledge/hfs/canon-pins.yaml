@@ -139,12 +139,12 @@ pins:
     source: packages/nest-kit/package.json
     why: 'the module definition of every back-end module: defineConfigurableModule and defineCapabilityModule return the module base class, the options token and the options types with their types stated, so a <x>.module-definition.ts is one call that the lint on stated export types (R368) and the duplicate-code check (R21) both accept; @starci/jest-preset compiles it as an ESM-only dependency.'
   '@starci/auth':
-    version: 0.8.0
+    version: 0.8.1
     group: starci
     install: registry
     side: both
     source: packages/auth/package.json
-    why: 'the sign-in of both editions: the NestJS module (EdDSA access tokens with a multi-key JWKS, passwords, pluggable sign-in providers with state and PKCE: Google, GitHub; rotating refresh sessions, the sign-in budget, the refresh cookie) at ./server, the full OIDC client of the identity provider (discovery, JWKS, verifier, Keycloak broker and admin) with the issuer presets (Keycloak, Google ID tokens, GitHub Actions OIDC) at ./oidc, the front-end clients and React bindings, the door contracts and test doubles with the fake issuer; the one importer of the identity libraries, reached by a back end only through integrations/passport (lite) and integrations/keycloak (full); @starci/jest-preset compiles it as an ESM-only dependency.'
+    why: 'the sign-in of every app: the NestJS module (EdDSA access tokens with a multi-key JWKS, passwords, pluggable sign-in providers with state and PKCE: Google, GitHub; rotating refresh sessions, the sign-in budget, the refresh cookie) at ./server, the complete OIDC client of the identity provider (discovery, JWKS, verifier, Keycloak broker and admin) with the issuer presets (Keycloak, Google ID tokens, GitHub Actions OIDC) at ./oidc, the front-end clients and React bindings, the door contracts and test doubles with the fake issuer; the one importer of the identity libraries, reached by a back end only through integrations/passport; @starci/jest-preset compiles it as an ESM-only dependency.'
 
   '@starci/object-storage':
     version: 0.3.2
@@ -175,7 +175,7 @@ pins:
     source: packages/gallery/package.json
     why: 'the screenshot gallery of an app as one Vite config over the Grammar (PROJECT-GALLERY-1): the managed gallery/ is a vite.config.js that calls defineGallery from @starci/gallery/vite, a devDependency of gallery/ only (outside the workspaces); it reads gallery/pages, flows.json and the design canvas and draws each screen with its approved frame, shot, status dot, states and explanation.'
   '@starci/hfs':
-    version: 6.17.41
+    version: 6.17.42
     group: starci
     install: registry
     side: both
@@ -354,7 +354,7 @@ pins:
     version: 6.3.11
     group: framework
     side: be
-    why: 'the queue transport of both editions behind platform/queue (R212); starci app add queue|job declares it in an app together with its Redis, and both example apps resolve this version.'
+    why: 'the queue transport behind platform/queue (R212); starci app add queue|job declares it in an app together with its Redis, and the example app resolves this version.'
   reflect-metadata:
     version: 0.2.2
     group: framework
@@ -456,7 +456,7 @@ pins:
     group: ui
     side: fe
     why: 'the PostCSS plugin tailwindcss 4 runs through; the reference app declares ^4 and resolves 4.3.3.'
-  # --- front-end stack (knowledge/hfs/fe-stack.yaml; lite = full)
+  # --- front-end stack (knowledge/hfs/fe-stack.yaml)
   '@apollo/client':
     version: 4.1.6
     group: framework
@@ -466,7 +466,7 @@ pins:
     version: 6.2.1
     group: framework
     side: both
-    why: 'the subscription transport: the front end opens it only in the Apollo clients folder (fe-stack graphql, GraphQLWsLink of @apollo/client/link/subscriptions) and the back end serves it only from platform/realtime; the version resolved by the full-app lockfile on 2026-10-24.'
+    why: 'the subscription transport: the front end opens it only in the Apollo clients folder (fe-stack graphql, GraphQLWsLink of @apollo/client/link/subscriptions) and the back end serves it only from platform/realtime; the version resolved by the example app lockfile on 2026-10-24.'
   '@graphql-codegen/cli':
     version: 7.4.6
     group: tooling
@@ -667,7 +667,7 @@ pins:
     version: 13.4.5
     group: framework
     side: be
-    why: 'the GraphQL transport of every back end (be.transport.graphql) that the front end calls; the full-app resolution on 2026-10-13. Stays on 13.x for alpha.18: the npm-audit advisory fixed by 14.0.3 (semver major) is a documented accepted exception, upgrade deferred to alpha.19.'
+    why: 'the GraphQL transport of every back end (be.transport.graphql) that the front end calls; the example app resolution on 2026-10-13. Stays on 13.x for alpha.18: the npm-audit advisory fixed by 14.0.3 (semver major) is a documented accepted exception, upgrade deferred to alpha.19.'
   '@graphql-tools/utils':
     version: 12.1.0
     group: framework
@@ -682,12 +682,12 @@ pins:
     version: 13.4.5
     group: framework
     side: be
-    why: 'the Apollo driver of @nestjs/graphql; the full-app resolution on 2026-10-13. Stays on 13.x with @nestjs/graphql (accepted advisory, major deferred to alpha.19).'
+    why: 'the Apollo driver of @nestjs/graphql; the example app resolution on 2026-10-13. Stays on 13.x with @nestjs/graphql (accepted advisory, major deferred to alpha.19).'
   '@aws-sdk/client-s3':
     version: 3.1150.0
     group: framework
     side: be
-    why: 'the S3 transport inside @starci/object-storage, the one ObjectStorage adapter of both editions (MinIO, S3, Spaces), which depends on it at exactly this version and which no app file imports; 3.1150.0 is the release of 2026-10-12.'
+    why: 'the S3 transport inside @starci/object-storage, the one ObjectStorage adapter (MinIO, S3, Spaces), which depends on it at exactly this version and which no app file imports; 3.1150.0 is the release of 2026-10-12.'
   '@aws-sdk/s3-request-presigner':
     version: 3.1150.0
     group: framework
@@ -702,12 +702,12 @@ pins:
     version: 5.5.1
     group: framework
     side: be
-    why: 'the Apollo server behind @nestjs/apollo; the full-app resolution on 2026-10-13.'
+    why: 'the Apollo server behind @nestjs/apollo; the example app resolution on 2026-10-13.'
   '@nestjs/websockets':
     version: 11.2.5
     group: framework
     side: be
-    why: 'the socket.io gateway of a realtime back end (lite runs it in the api process); the @nestjs/core pin line.'
+    why: 'the socket.io gateway of a realtime back end (it runs in the api process); the @nestjs/core pin line.'
   '@nestjs/platform-socket.io':
     version: 11.2.5
     group: framework
@@ -763,7 +763,7 @@ pins:
     group: framework
     side: be
     why: 'the Loki push of platform/logging (loki-transport.adapter.ts, R90, BE-LOGGING-1): batched JSON pushes, bounded and never fatal; the latest registry version on 2026-11-26.'
-  # --- lite identity (integrations/passport)
+  # --- identity (integrations/passport)
   '@nestjs/passport':
     version: 11.0.5
     group: framework

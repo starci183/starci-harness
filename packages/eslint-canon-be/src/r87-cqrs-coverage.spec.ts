@@ -54,103 +54,101 @@ import { ChangeOrderCommand } from "./change-order.command"
 `,
 }
 
-for (const edition of ['lite'] as const) {
-    const declaration = { ...appDeclaration("be", BE_DECLARATION), edition }
-    const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration(declaration, TYPED_ROOT) })
+const declaration = { ...appDeclaration("be", BE_DECLARATION) }
+  const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration(declaration, TYPED_ROOT) })
 
-    test(`${edition} handler-overrides-process accepts the template and rejects an execute override`, () => {
-        tester.run("handler-overrides-process", handlerOverridesProcess, {
-            valid: [{ filename: HANDLER, code: handler("return this.orders.open(command.params.id)") }],
-            invalid: [{
-                filename: HANDLER,
-                code: `${HANDLER_IMPORTS}
+  test(`handler-overrides-process accepts the template and rejects an execute override`, () => {
+      tester.run("handler-overrides-process", handlerOverridesProcess, {
+          valid: [{ filename: HANDLER, code: handler("return this.orders.open(command.params.id)") }],
+          invalid: [{
+              filename: HANDLER,
+              code: `${HANDLER_IMPORTS}
 @CommandHandler(PlaceOrderCommand)
 class PlaceOrderHandler extends ICQRSHandler<PlaceOrderCommand, string> {
     async execute(command: PlaceOrderCommand): Promise<string> { return command.params.id }
 }`,
-                errors: [{ messageId: "overridesExecute" }],
-            }],
-        })
-    })
+              errors: [{ messageId: "overridesExecute" }],
+          }],
+      })
+  })
 
-    test(`${edition} handler-is-thin accepts one service call and rejects handler logic`, () => {
-        tester.run("handler-is-thin", handlerIsThin, {
-            valid: [{ filename: HANDLER, code: handler("return this.orders.open(command.params.id)") }],
-            invalid: [{
-                filename: HANDLER,
-                code: handler("const id = command.params.id; return this.orders.open(id)"),
-                errors: [{ messageId: "body" }],
-            }],
-        })
-    })
+  test(`handler-is-thin accepts one service call and rejects handler logic`, () => {
+      tester.run("handler-is-thin", handlerIsThin, {
+          valid: [{ filename: HANDLER, code: handler("return this.orders.open(command.params.id)") }],
+          invalid: [{
+              filename: HANDLER,
+              code: handler("const id = command.params.id; return this.orders.open(id)"),
+              errors: [{ messageId: "body" }],
+          }],
+      })
+  })
 
-    test(`${edition} message-carries-params-only accepts one params and rejects message logic`, () => {
-        tester.run("message-carries-params-only", messageCarriesParamsOnly, {
-            valid: [{ filename: COMMAND, code: message() }],
-            invalid: [{ filename: COMMAND, code: message("total() { return 1 }"), errors: [{ messageId: "member" }] }],
-        })
-    })
+  test(`message-carries-params-only accepts one params and rejects message logic`, () => {
+      tester.run("message-carries-params-only", messageCarriesParamsOnly, {
+          valid: [{ filename: COMMAND, code: message() }],
+          invalid: [{ filename: COMMAND, code: message("total() { return 1 }"), errors: [{ messageId: "member" }] }],
+      })
+  })
 
-    test(`${edition} message-typed-result accepts a result type and rejects an untyped message`, () => {
-        tester.run("message-typed-result", messageTypedResult, {
-            valid: [{ filename: COMMAND, code: message() }],
-            invalid: [{
-                filename: COMMAND,
-                code: `${MESSAGE_IMPORTS}
+  test(`message-typed-result accepts a result type and rejects an untyped message`, () => {
+      tester.run("message-typed-result", messageTypedResult, {
+          valid: [{ filename: COMMAND, code: message() }],
+          invalid: [{
+              filename: COMMAND,
+              code: `${MESSAGE_IMPORTS}
 export class PlaceOrderCommand extends Command {
     constructor(readonly params: ExecuteParams<{ id: string }>) { super() }
 }`,
-                errors: [{ messageId: "result" }],
-            }],
-        })
-    })
+              errors: [{ messageId: "result" }],
+          }],
+      })
+  })
 
-    test(`${edition} execute-params-shape accepts platform params and rejects a handwritten shape`, () => {
-        tester.run("execute-params-shape", executeParamsShape, {
-            valid: [{ filename: COMMAND, code: message() }],
-            invalid: [{
-                filename: COMMAND,
-                code: `${MESSAGE_IMPORTS}
+  test(`execute-params-shape accepts platform params and rejects a handwritten shape`, () => {
+      tester.run("execute-params-shape", executeParamsShape, {
+          valid: [{ filename: COMMAND, code: message() }],
+          invalid: [{
+              filename: COMMAND,
+              code: `${MESSAGE_IMPORTS}
 export class PlaceOrderCommand extends Command<string> {
     constructor(readonly params: { request: { id: string } }) { super() }
 }`,
-                errors: [{ messageId: "shape" }],
-            }],
-        })
-    })
+              errors: [{ messageId: "shape" }],
+          }],
+      })
+  })
 
-    test(`${edition} no-use-case accepts a handler and rejects a use-case file`, () => {
-        tester.run("no-use-case", noUseCase, {
-            valid: [{ filename: HANDLER, code: handler("return this.orders.open(command.params.id)") }],
-            invalid: [{
-                filename: at(`${APPLICATION}/place-order.use-case.ts`),
-                code: "export const value = 1",
-                errors: [{ messageId: "file" }],
-            }],
-        })
-    })
+  test(`no-use-case accepts a handler and rejects a use-case file`, () => {
+      tester.run("no-use-case", noUseCase, {
+          valid: [{ filename: HANDLER, code: handler("return this.orders.open(command.params.id)") }],
+          invalid: [{
+              filename: at(`${APPLICATION}/place-order.use-case.ts`),
+              code: "export const value = 1",
+              errors: [{ messageId: "file" }],
+          }],
+      })
+  })
 
-    test(`${edition} no-event-bus accepts command imports and rejects in-process events`, () => {
-        tester.run("no-event-bus", noEventBus, {
-            valid: [{ filename: HANDLER, code: 'import { CommandBus } from "@nestjs/cqrs"; export const bus = CommandBus' }],
-            invalid: [{
-                filename: HANDLER,
-                code: 'import { EventBus } from "@nestjs/cqrs"; export const bus = EventBus',
-                errors: [{ messageId: "event" }],
-            }],
-        })
-    })
+  test(`no-event-bus accepts command imports and rejects in-process events`, () => {
+      tester.run("no-event-bus", noEventBus, {
+          valid: [{ filename: HANDLER, code: 'import { CommandBus } from "@nestjs/cqrs"; export const bus = CommandBus' }],
+          invalid: [{
+              filename: HANDLER,
+              code: 'import { EventBus } from "@nestjs/cqrs"; export const bus = EventBus',
+              errors: [{ messageId: "event" }],
+          }],
+      })
+  })
 
-    test(`${edition} readonly-boundary accepts readonly messages and rejects mutable messages`, (t) => {
-        const fixture = projectFixture({ files: READONLY_FILES, edition })
-        t.after(fixture.cleanup)
-        fixture.tester.run("readonly-boundary", ruleNamed(graphRules, "readonly-boundary"), {
-            valid: [{ filename: fixture.at(READONLY_COMMAND), code: READONLY_FILES[READONLY_COMMAND] }],
-            invalid: [{
-                filename: fixture.at(MUTABLE_COMMAND),
-                code: READONLY_FILES[MUTABLE_COMMAND],
-                errors: [{ message: /BE_READONLY_BOUNDARY/, line: 1 }],
-            }],
-        })
-    })
-}
+  test(`readonly-boundary accepts readonly messages and rejects mutable messages`, (t) => {
+      const fixture = projectFixture({ files: READONLY_FILES })
+      t.after(fixture.cleanup)
+      fixture.tester.run("readonly-boundary", ruleNamed(graphRules, "readonly-boundary"), {
+          valid: [{ filename: fixture.at(READONLY_COMMAND), code: READONLY_FILES[READONLY_COMMAND] }],
+          invalid: [{
+              filename: fixture.at(MUTABLE_COMMAND),
+              code: READONLY_FILES[MUTABLE_COMMAND],
+              errors: [{ message: /BE_READONLY_BOUNDARY/, line: 1 }],
+          }],
+      })
+  })

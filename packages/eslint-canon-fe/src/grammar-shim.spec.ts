@@ -1,4 +1,4 @@
-/** R321 fixtures prove that an app never re-exports a Grammar export under its own name, independently of a Grammar family or app edition. */
+/** R321 fixtures prove that an app never re-exports a Grammar export under its own name, independently of a Grammar family. */
 // proves: FE_GRAMMAR_SHIM
 // proves: FE_GRAMMAR_SHIM
 import assert from "node:assert/strict"
@@ -31,35 +31,33 @@ test("R321 is registered universally at error with its finding code", () => {
   assert.equal(why["no-grammar-shim"].code, "FE_GRAMMAR_SHIM")
 })
 
-for (const edition of ['lite'] as const) {
-  test(`R321 ${edition}: a Grammar component is imported where it renders, never re-exported from an app path`, () => {
-  assert.doesNotThrow(() => {
-    tester().run("no-grammar-shim", shimRule, {
-      valid: [
-        "import { SurfaceCard } from \"@starci/grammar/common\"; export const Panel = () => <SurfaceCard>body</SurfaceCard>",
-        "import * as G from \"@starci/grammar/core\"; export const Panel = ({ children }) => <G.SurfaceCard>{children}</G.SurfaceCard>",
-        "import { SurfaceCard } from \"@starci/grammar\"; const Card = SurfaceCard; export const Panel = () => <Card>body</Card>",
-        "export type { ButtonProps } from \"@starci/grammar\"",
-        "export { type ButtonProps } from \"@starci/grammar\"",
-        "import type { ButtonProps } from \"@starci/grammar\"; export type { ButtonProps }",
-        "export { Panel } from \"./Panel\"; export * from \"../Feed\"",
-        "export { Grid } from \"@starci/grammarly\"",
-        "const SurfaceCard = () => null; export { SurfaceCard }",
-        { code: "export { SurfaceCard } from \"@starci/grammar/common\"; export * from \"@starci/grammar/core\"", filename: join(grammarRoot, "src", "index.ts") },
-      ],
-      invalid: [
-        invalid("\"use client\"\n\nexport { SurfaceCard } from \"@starci/grammar/common\"", shim("`SurfaceCard`", "@starci/grammar/common")),
-        invalid("export { SurfaceCard as Card, Button } from \"@starci/grammar\"", shim("`SurfaceCard`", "@starci/grammar"), shim("`Button`", "@starci/grammar")),
-        invalid("export { type ButtonProps, Button } from \"@starci/grammar/offset-pop\"", shim("`Button`", "@starci/grammar/offset-pop")),
-        invalid("export * from \"@starci/grammar/core\"", shim("every export", "@starci/grammar/core")),
-        invalid("export * as Grammar from \"@starci/grammar\"", shim("`Grammar`", "@starci/grammar")),
-        invalid("import { SurfaceCard } from \"@starci/grammar/common\"; export { SurfaceCard }", shim("`SurfaceCard`", "@starci/grammar/common")),
-        invalid("import { SurfaceCard as Base } from \"@starci/grammar\"; export { Base as SurfaceCard }", shim("`SurfaceCard`", "@starci/grammar")),
-        invalid("import * as G from \"@starci/grammar/core\"; export const Card = G.SurfaceCard", shim("`SurfaceCard`", "@starci/grammar/core")),
-        invalid("import { SurfaceCard } from \"@starci/grammar\"; export default SurfaceCard", shim("`SurfaceCard`", "@starci/grammar")),
-      ],
-    })
-  
+test(`R321: a Grammar component is imported where it renders, never re-exported from an app path`, () => {
+assert.doesNotThrow(() => {
+  tester().run("no-grammar-shim", shimRule, {
+    valid: [
+      "import { SurfaceCard } from \"@starci/grammar/common\"; export const Panel = () => <SurfaceCard>body</SurfaceCard>",
+      "import * as G from \"@starci/grammar/core\"; export const Panel = ({ children }) => <G.SurfaceCard>{children}</G.SurfaceCard>",
+      "import { SurfaceCard } from \"@starci/grammar\"; const Card = SurfaceCard; export const Panel = () => <Card>body</Card>",
+      "export type { ButtonProps } from \"@starci/grammar\"",
+      "export { type ButtonProps } from \"@starci/grammar\"",
+      "import type { ButtonProps } from \"@starci/grammar\"; export type { ButtonProps }",
+      "export { Panel } from \"./Panel\"; export * from \"../Feed\"",
+      "export { Grid } from \"@starci/grammarly\"",
+      "const SurfaceCard = () => null; export { SurfaceCard }",
+      { code: "export { SurfaceCard } from \"@starci/grammar/common\"; export * from \"@starci/grammar/core\"", filename: join(grammarRoot, "src", "index.ts") },
+    ],
+    invalid: [
+      invalid("\"use client\"\n\nexport { SurfaceCard } from \"@starci/grammar/common\"", shim("`SurfaceCard`", "@starci/grammar/common")),
+      invalid("export { SurfaceCard as Card, Button } from \"@starci/grammar\"", shim("`SurfaceCard`", "@starci/grammar"), shim("`Button`", "@starci/grammar")),
+      invalid("export { type ButtonProps, Button } from \"@starci/grammar/offset-pop\"", shim("`Button`", "@starci/grammar/offset-pop")),
+      invalid("export * from \"@starci/grammar/core\"", shim("every export", "@starci/grammar/core")),
+      invalid("export * as Grammar from \"@starci/grammar\"", shim("`Grammar`", "@starci/grammar")),
+      invalid("import { SurfaceCard } from \"@starci/grammar/common\"; export { SurfaceCard }", shim("`SurfaceCard`", "@starci/grammar/common")),
+      invalid("import { SurfaceCard as Base } from \"@starci/grammar\"; export { Base as SurfaceCard }", shim("`SurfaceCard`", "@starci/grammar")),
+      invalid("import * as G from \"@starci/grammar/core\"; export const Card = G.SurfaceCard", shim("`SurfaceCard`", "@starci/grammar/core")),
+      invalid("import { SurfaceCard } from \"@starci/grammar\"; export default SurfaceCard", shim("`SurfaceCard`", "@starci/grammar")),
+    ],
   })
+
 })
-}
+})

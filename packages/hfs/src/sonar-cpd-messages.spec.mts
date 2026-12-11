@@ -13,24 +13,22 @@ function propertiesOf(text: string): Map<string, string> {
   }));
 }
 
-for (const edition of ['lite'] as const) {
-  test(`rendered Sonar properties leave only the message catalogs out of copy-paste detection`, () => {
-    const hfs = { hfs: 3, kind: 'app', edition, project: 'sonar-cpd-proof', sides: {
-      be: { apps: [{ name: 'api', kind: 'api' }] },
-      fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] },
-    } };
-    // reason: the spec renders with no jest-preset exclusions at all, so the presets are the empty object, not a full Presets.
-    const target = renderTargets(hfs, {} as unknown as Presets).find(item => item.path === 'sonar-project.properties');
-    assert.ok(target, 'the managed Sonar properties are rendered');
-    const properties = propertiesOf(target.content);
-    assert.equal(properties.get('sonar.cpd.exclusions'), '**/messages/*.messages.ts,**/messages/*.json');
-    const lines = target.content.split('\n');
-    const cpd = lines.indexOf(`sonar.cpd.exclusions=${SONAR_CPD_EXCLUSIONS.join(',')}`);
-    const begin = lines.findIndex(line => line.startsWith('# starci:sonar-scope begin '));
-    assert.ok(begin !== -1 && begin < cpd && cpd < lines.indexOf('# starci:sonar-scope end'), 'the rendered line sits inside the generated block');
-    assert.deepEqual([...SONAR_CPD_EXCLUSIONS], ['**/messages/*.messages.ts', '**/messages/*.json']);
-    for (const glob of SONAR_CPD_EXCLUSIONS) {
-      assert.ok(!(properties.get('sonar.exclusions') as string).split(',').includes(glob), `${glob} stays a source`);
-    }
-  });
-}
+test(`rendered Sonar properties leave only the message catalogs out of copy-paste detection`, () => {
+  const hfs = { hfs: 3, kind: 'app', project: 'sonar-cpd-proof', sides: {
+    be: { apps: [{ name: 'api', kind: 'api' }] },
+    fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] },
+  } };
+  // reason: the spec renders with no jest-preset exclusions at all, so the presets are the empty object, not a full Presets.
+  const target = renderTargets(hfs, {} as unknown as Presets).find(item => item.path === 'sonar-project.properties');
+  assert.ok(target, 'the managed Sonar properties are rendered');
+  const properties = propertiesOf(target.content);
+  assert.equal(properties.get('sonar.cpd.exclusions'), '**/messages/*.messages.ts,**/messages/*.json');
+  const lines = target.content.split('\n');
+  const cpd = lines.indexOf(`sonar.cpd.exclusions=${SONAR_CPD_EXCLUSIONS.join(',')}`);
+  const begin = lines.findIndex(line => line.startsWith('# starci:sonar-scope begin '));
+  assert.ok(begin !== -1 && begin < cpd && cpd < lines.indexOf('# starci:sonar-scope end'), 'the rendered line sits inside the generated block');
+  assert.deepEqual([...SONAR_CPD_EXCLUSIONS], ['**/messages/*.messages.ts', '**/messages/*.json']);
+  for (const glob of SONAR_CPD_EXCLUSIONS) {
+    assert.ok(!(properties.get('sonar.exclusions') as string).split(',').includes(glob), `${glob} stays a source`);
+  }
+});

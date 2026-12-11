@@ -32,20 +32,8 @@ const PRODUCT_PATTERNS: readonly Pattern[] = Object.freeze([
 // The concept records of a product (the catalog and one record per concept), the same.
 const CONCEPT_PATTERNS: readonly Pattern[] = PRODUCT_PATTERNS.filter((pattern) => pattern[0] === 'concepts');
 
-// Agent output that is refused even where a pattern above would admit it: draw rounds, stray report copies,
-// evidence bundles, evidence/ captures and UAT runs anywhere, temp JSON.
-const DENY_SEGMENT = /^(draw-loop|evidence|runs|kernel-evidence|kernel-strays|kernel-approvals)$/;
-const DENY_FILE = /^(report.*\.json|.*\.tmp\.json)$/;
-
 const segs = (rel: unknown): string[] => String(rel ?? '').replaceAll('\\', '/').split('/').filter((s) => s && s !== '.');
 const fits = (matcher: string | RegExp, seg: string): boolean => (typeof matcher === 'string' ? matcher === seg : matcher.test(seg));
-
-function denied(parts: string[], { dir = false }: { dir?: boolean } = {}): boolean {
-  // The last segment of a file path is a file name: `evidence.yaml` is a record file, never an evidence/ bundle.
-  const dirs = dir ? parts : parts.slice(0, -1);
-  if (dirs.some((s) => DENY_SEGMENT.test(s))) return true;
-  return !dir && parts.length > 0 && DENY_FILE.test(parts.at(-1) as string);
-}
 
 // Match parts[i..] against pattern[p..]. `prefix`: parts is a directory, true when some file under it could match.
 function walk(pattern: Pattern, p: number, parts: string[], i: number, prefix: boolean): boolean {
@@ -57,15 +45,8 @@ function walk(pattern: Pattern, p: number, parts: string[], i: number, prefix: b
 }
 const matchFile = (pattern: Pattern, parts: string[]): boolean => walk(pattern, 0, parts, 0, false);
 
-/** True when the FILE at `rel` (relative to .starciwork) is product content §5.1 admits. */
-export function isProductPath(rel: unknown): boolean {
-  const parts = segs(rel);
-  if (!parts.length || denied(parts)) return false;
-  return PRODUCT_PATTERNS.some((p) => matchFile(p, parts));
-}
-
 /** The app boundary: its optional Work tree holds .gitignore, workspace.yaml, master-plan.yaml, brand/** and the concept records only. */
-export function isLiteProductPath(rel: unknown, { dir = false }: { dir?: boolean } = {}): boolean {
+export function isProductPath(rel: unknown, { dir = false }: { dir?: boolean } = {}): boolean {
   const parts = segs(rel);
   if (parts[0] === 'concepts') return dir ? parts.length <= 2 : CONCEPT_PATTERNS.some((p) => matchFile(p, parts));
   return (!dir && parts.length === 1 && ['.gitignore', 'workspace.yaml', 'master-plan.yaml'].includes(parts[0] as string))

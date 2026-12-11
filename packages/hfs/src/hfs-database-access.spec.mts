@@ -6,7 +6,7 @@
 // proves: DB_DEFINER_REVOKE, DB_DEFINER_REVOKE
 // proves: DB_STORAGE_PREFIX, DB_STORAGE_PREFIX
 // The complete migration set is judged through checkDatabase, using real temporary repositories and its
-// production Git runner. Each rule has violating and passing SQL fixtures in both editions.
+// production Git runner. Each rule has violating and passing SQL fixtures.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -29,11 +29,11 @@ test.after(() => {
   for (const dir of made) fs.rmSync(dir, { recursive: true, force: true });
 });
 
-function fixtureRepo(edition: string, contents: Record<string, string>, db: Record<string, unknown> = {}): string {
+function fixtureRepo(contents: Record<string, string>, db: Record<string, unknown> = {}): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-db-access-'));
   made.push(dir);
   const declaration = {
-    hfs: 3, kind: 'app', project: 'access', edition, db,
+    hfs: 3, kind: 'app', project: 'access', db,
     sides: { be: { apps: [] }, fe: { apps: [] } },
   };
   fs.writeFileSync(path.join(dir, 'hfs.json'), JSON.stringify(declaration));
@@ -48,14 +48,14 @@ function fixtureRepo(edition: string, contents: Record<string, string>, db: Reco
   return dir;
 }
 
-async function findingsFor(edition: string, sql: string, options: CaseOptions = {}) {
+async function findingsFor(sql: string, options: CaseOptions = {}) {
   const contents = { [MIGRATION]: sql, ...options.contents };
-  const repoRoot = fixtureRepo(edition, contents, options.db);
+  const repoRoot = fixtureRepo(contents, options.db);
   return checkDatabase({ repoRoot, files: Object.keys(contents) });
 }
 
-async function expectCode(edition: string, code: string, sql: string, violates: boolean, options?: CaseOptions) {
-  const findings = await findingsFor(edition, sql, options);
+async function expectCode(code: string, sql: string, violates: boolean, options?: CaseOptions) {
+  const findings = await findingsFor(sql, options);
   const matching = findings.filter((finding) => finding.code === code);
   assert.equal(matching.length > 0, violates, JSON.stringify(findings, null, 2));
   for (const finding of matching) {
@@ -250,53 +250,45 @@ grant select on public.countries to anon;
 ${storagePolicy("bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text")}
 `;
 
-for (const edition of ['lite'] as const) {
-  for (const [code, cases] of ruleCases) {
-    for (const [name, sql, violates, options] of cases) {
-      test(`${code}@${edition}: ${name}`, () => expectCode(edition, code, sql, violates, options));
-    }
+for (const [code, cases] of ruleCases) {
+  for (const [name, sql, violates, options] of cases) {
+    test(`${code}@${name}`, () => expectCode(code, sql, violates, options));
   }
-  for (const [name, code, initial, hardening, violates = false] of historicalCases) {
-    test(`${code}@${edition}: ${name}`, () => expectCode(edition, code, initial, violates, {
-      contents: { [NEXT_MIGRATION]: hardening },
-    }));
-  }
-  test(`database access@${edition}: a complete hardened migration has no findings`, async () => {
-    assert.deepEqual(await findingsFor(edition, cleanSql), []);
-  });
 }
+for (const [name, code, initial, hardening, violates = false] of historicalCases) {
+  test(`${code}@${name}`, () => expectCode(code, initial, violates, {
+    contents: { [NEXT_MIGRATION]: hardening },
+  }));
+}
+test(`database access@a complete hardened migration has no findings`, async () => {
+  assert.deepEqual(await findingsFor(cleanSql), []);
+});
 
 // The catalog's proof discovery reads literal test blocks: one violating and one passing block name each R255 code.
-for (const edition of ['lite'] as const) {
-  test(`DB_APP_ROLE@${edition}: a superuser application role is refused and a least-privilege one passes`, async () => {
-    await expectCode(edition, 'DB_APP_ROLE', 'create role app_be login noinherit nobypassrls superuser;', true);
-    await expectCode(edition, 'DB_APP_ROLE', 'create role app_be login noinherit nobypassrls nosuperuser;', false);
-  });
-  test(`DB_APP_ROLE@${edition}: a CREATE ROLE inside an IF NOT EXISTS guarded DO block is read like a top-level one`, async () => {
-    const guarded = (attributes: string) => `do $$ begin if not exists (select 1 from pg_roles where rolname = 'app_be') then create role app_be ${attributes}; end if; end $$;`;
-    await expectCode(edition, 'DB_APP_ROLE', guarded('login noinherit nobypassrls'), false);
-    await expectCode(edition, 'DB_APP_ROLE', guarded('login noinherit bypassrls'), true);
-    await expectCode(edition, 'DB_APP_ROLE', guarded('nologin noinherit'), true);
-  });
-  test(`DB_APP_ROLE@${edition}: a guarded scope role block is read with the scope role attributes`, async () => {
-    const scoped = { db: { scopeRoles: [{ role: 'app_engine' }] } };
-    const guarded = (attributes: string) => `do $$ begin if not exists (select 1 from pg_roles where rolname = 'app_engine') then create role app_engine ${attributes}; end if; end $$;`;
-    await expectCode(edition, 'DB_APP_ROLE', guarded('nologin noinherit nobypassrls'), false, scoped);
-    await expectCode(edition, 'DB_APP_ROLE', guarded('nologin noinherit bypassrls'), true, scoped);
-  });
-  test(`DB_APP_ROLE@${edition}: an unguarded DO block with a dynamic EXECUTE is refused as unreadable`, async () => {
-    await expectCode(edition, 'DB_APP_ROLE', "do $$ begin execute format('create role %I login noinherit', 'app_be'); end $$;", true);
-    await expectCode(edition, 'DB_APP_ROLE', "do $$ begin if not exists (select 1 from pg_roles where rolname = 'app_be') then execute 'create role app_be login noinherit bypassrls'; end if; end $$;", true);
-  });
-  test(`DB_FORCE_RLS_DEFAULT@${edition}: an app-role-owned table without force RLS is refused and with it passes`, async () => {
-    await expectCode(edition, 'DB_FORCE_RLS_DEFAULT', owned, true);
-    await expectCode(edition, 'DB_FORCE_RLS_DEFAULT', `${owned} alter table public.items force row level security;`, false);
-  });
-}
-
-// The same literal-block proof for R254: one block per code, a violating and a passing migration each.
-for (const _edition of ['lite', 'full']) {
-}
+test(`DB_APP_ROLE@a superuser application role is refused and a least-privilege one passes`, async () => {
+  await expectCode('DB_APP_ROLE', 'create role app_be login noinherit nobypassrls superuser;', true);
+  await expectCode('DB_APP_ROLE', 'create role app_be login noinherit nobypassrls nosuperuser;', false);
+});
+test(`DB_APP_ROLE@a CREATE ROLE inside an IF NOT EXISTS guarded DO block is read like a top-level one`, async () => {
+  const guarded = (attributes: string) => `do $$ begin if not exists (select 1 from pg_roles where rolname = 'app_be') then create role app_be ${attributes}; end if; end $$;`;
+  await expectCode('DB_APP_ROLE', guarded('login noinherit nobypassrls'), false);
+  await expectCode('DB_APP_ROLE', guarded('login noinherit bypassrls'), true);
+  await expectCode('DB_APP_ROLE', guarded('nologin noinherit'), true);
+});
+test(`DB_APP_ROLE@a guarded scope role block is read with the scope role attributes`, async () => {
+  const scoped = { db: { scopeRoles: [{ role: 'app_engine' }] } };
+  const guarded = (attributes: string) => `do $$ begin if not exists (select 1 from pg_roles where rolname = 'app_engine') then create role app_engine ${attributes}; end if; end $$;`;
+  await expectCode('DB_APP_ROLE', guarded('nologin noinherit nobypassrls'), false, scoped);
+  await expectCode('DB_APP_ROLE', guarded('nologin noinherit bypassrls'), true, scoped);
+});
+test(`DB_APP_ROLE@an unguarded DO block with a dynamic EXECUTE is refused as unreadable`, async () => {
+  await expectCode('DB_APP_ROLE', "do $$ begin execute format('create role %I login noinherit', 'app_be'); end $$;", true);
+  await expectCode('DB_APP_ROLE', "do $$ begin if not exists (select 1 from pg_roles where rolname = 'app_be') then execute 'create role app_be login noinherit bypassrls'; end if; end $$;", true);
+});
+test(`DB_FORCE_RLS_DEFAULT@an app-role-owned table without force RLS is refused and with it passes`, async () => {
+  await expectCode('DB_FORCE_RLS_DEFAULT', owned, true);
+  await expectCode('DB_FORCE_RLS_DEFAULT', `${owned} alter table public.items force row level security;`, false);
+});
 
 test('the declaration takes db.scopeSettings as dotted custom settings and refuses request claims, bare names and other shapes', () => {
   const sides = { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }], grammar: 'core' } };
@@ -315,27 +307,25 @@ test('the declaration takes db.scopeSettings as dotted custom settings and refus
   }
 });
 
-for (const edition of ['lite'] as const) {
-  const policy = `${table.replace('tenant_id uuid)', 'tenant_id uuid, workspace_id uuid)')} create policy items_engine_select on public.items for select to app_engine using (workspace_id = public.engine_workspace());`;
-  const cases: [name: string, sql: string, violates: boolean][] = [
-    ['a scope role created NOLOGIN NOINHERIT NOBYPASSRLS', `${engineRole} ${policy}`, false],
-    ['a scope role created with LOGIN', `create role app_engine login noinherit nobypassrls; ${policy}`, true],
-    ['a scope role created with BYPASSRLS', `create role app_engine nologin noinherit bypassrls; ${policy}`, true],
-    ['a scope role created inheriting', `create role app_engine nologin inherit nobypassrls; ${policy}`, true],
-    ['a scope role created without stating its attributes', `create role app_engine; ${policy}`, true],
-    ['a scope role altered to LOGIN', `${engineRole} alter role app_engine login; ${policy}`, true],
-    ['a scope role never created by a migration', policy, true],
-    ['a scope role granted to the application role', `${engineRole} create role app_be login noinherit; grant app_engine to app_be; ${policy}`, false],
-    ['a scope role granted to another role', `${engineRole} create role app_reader login noinherit; grant app_engine to app_reader; ${policy}`, true],
-    ['a scope role granted to the application role and another', `${engineRole} create role app_be login noinherit; create role app_reader; grant app_engine to app_be, app_reader; ${policy}`, true],
-    ['a scope role granted to the browser role', `${engineRole} grant app_engine to authenticated; ${policy}`, true],
-    ['a scope role granted to PUBLIC', `${engineRole} grant app_engine to public; ${policy}`, true],
-  ];
-  for (const [name, sql, violates] of cases) {
-    test(`DB_APP_ROLE@${edition}: ${name}`, async () => {
-      await expectCode(edition, 'DB_APP_ROLE', `${engineScope} ${sql}`, violates, scoped);
-    });
-  }
+const policy = `${table.replace('tenant_id uuid)', 'tenant_id uuid, workspace_id uuid)')} create policy items_engine_select on public.items for select to app_engine using (workspace_id = public.engine_workspace());`;
+const cases: [name: string, sql: string, violates: boolean][] = [
+  ['a scope role created NOLOGIN NOINHERIT NOBYPASSRLS', `${engineRole} ${policy}`, false],
+  ['a scope role created with LOGIN', `create role app_engine login noinherit nobypassrls; ${policy}`, true],
+  ['a scope role created with BYPASSRLS', `create role app_engine nologin noinherit bypassrls; ${policy}`, true],
+  ['a scope role created inheriting', `create role app_engine nologin inherit nobypassrls; ${policy}`, true],
+  ['a scope role created without stating its attributes', `create role app_engine; ${policy}`, true],
+  ['a scope role altered to LOGIN', `${engineRole} alter role app_engine login; ${policy}`, true],
+  ['a scope role never created by a migration', policy, true],
+  ['a scope role granted to the application role', `${engineRole} create role app_be login noinherit; grant app_engine to app_be; ${policy}`, false],
+  ['a scope role granted to another role', `${engineRole} create role app_reader login noinherit; grant app_engine to app_reader; ${policy}`, true],
+  ['a scope role granted to the application role and another', `${engineRole} create role app_be login noinherit; create role app_reader; grant app_engine to app_be, app_reader; ${policy}`, true],
+  ['a scope role granted to the browser role', `${engineRole} grant app_engine to authenticated; ${policy}`, true],
+  ['a scope role granted to PUBLIC', `${engineRole} grant app_engine to public; ${policy}`, true],
+];
+for (const [name, sql, violates] of cases) {
+  test(`DB_APP_ROLE@${name}`, async () => {
+    await expectCode('DB_APP_ROLE', `${engineScope} ${sql}`, violates, scoped);
+  });
 }
 
 test('the be side takes sides.be.engineOwned as one capability, its tables, the table whose partitions it owns, a view prefix and a manifest, and refuses any other shape', () => {

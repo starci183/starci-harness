@@ -1,4 +1,4 @@
-// Snapshots and rollback for the additive completion of a full app.
+// Snapshots and rollback for the additive completion of an app.
 import fs from "node:fs";
 import path from "node:path";
 

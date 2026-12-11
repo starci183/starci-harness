@@ -98,13 +98,13 @@ worker seats launched through Orca, routed to an agent and model by [ops/routing
 `inline` runner to the chat agent, one task at a time. A running workflow is changed by an amend, which keeps the done
 work and redoes only what the change reaches. Everything is recorded in SQLite ledgers outside the product
 repositories, so a run survives a closed chat or a dead agent. [contexts/harness/roles.md](contexts/harness/roles.md) names the roles and
-[axes.md](contexts/harness/axes.md) the two axes (edition and runner); [cli/README.md](cli/README.md) says how the CLI implements the rest.
+[axes.md](contexts/harness/axes.md) the runner (orca or inline); [cli/README.md](cli/README.md) says how the CLI implements the rest.
 
 ## The parts
 
 | folder | holds |
 |---|---|
-| [cli/](cli/README.md) | the `starci` command (npm `starci-harness`), one TypeScript source: core verbs, the harness verbs and the edition verbs |
+| [cli/](cli/README.md) | the `starci` command (npm `starci-harness`), one TypeScript source: core verbs, the harness verbs and the app verbs |
 | [ops/](ops/) | the work as data: the worker brief, the worker labels, the lanes and repair routes, the check presets, routing and budgets, liveness, the uat image |
 | [policy/](policy/README.md) | the gates: tiers and profiles, canon packages, banned loosening markers, the secret scan |
 | [contexts/](contexts/README.md) | how StarCi app code and UI are written: app shape, stack, code patterns, grammars, UI rules, vendor parity |
@@ -127,7 +127,7 @@ state goes to `<checkout>/.runtime/` (git-ignored).
 ## Verbs
 
 `starci explain` lists the verbs of the working directory with their flags, effect and json schema (`--json` for
-machines), generated from each verb's one definition as its `--help` is; `starci explain <word>` filters them and prints each one's flags. Every effect is dry until `--execute`. An app shows the core verbs plus its edition's; the runtime and
+machines), generated from each verb's one definition as its `--help` is; `starci explain <word>` filters them and prints each one's flags. Every effect is dry until `--execute`. An app shows every verb but the runtime's own; the runtime and
 a folder outside any StarCi tree show every verb. The groups:
 
 | group | for |

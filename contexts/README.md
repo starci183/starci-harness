@@ -82,7 +82,7 @@ Before you send a brief, a plan or an answer, check it:
 | file | holds |
 |---|---|
 | [harness/rules.md](harness/rules.md) | the hard rules every role and task holds |
-| [harness/axes.md](harness/axes.md) | the one app edition (R212) and the runner (orca, inline) |
+| [harness/axes.md](harness/axes.md) | the app standard (R212) and the runner (orca, inline) |
 | [harness/roles.md](harness/roles.md) | worker, Kernel, Supervisor, Debug and Owner: job, never, escalation |
 | [harness/state.md](harness/state.md) | where harness state and product Work live, how a project is found, the bootstrap an app carries |
 | [harness/host.md](harness/host.md) | the host environment: how a process is spawned on Windows and from Devin, the host stack, the host services every app reaches (embeddings), Docker's disk (anonymous volumes, the sweep, compacting the WSL vhdx), and the file tools that bite |
@@ -153,7 +153,7 @@ prove it. An agent never re-derives what lint enforces and never invents an API 
 
 | Folder / file | Holds | Read by |
 |---|---|---|
-| [project/](project/README.md) | the map of one StarCi project: app root and sides, Work life cycle, [anatomy](project/anatomy.md) generated from slots, where lint applies, `.starcistacks`, lite and full differences | Kernel (through [project/index.md](project/index.md)), every op through its op file; `starci contexts anatomy` (its dry run, exit 1 on drift) keeps the anatomy in step |
+| [project/](project/README.md) | the map of one StarCi project: app root and sides, Work life cycle, [anatomy](project/anatomy.md) generated from slots, where lint applies, `.starcistacks`, what the one app edition runs | Kernel (through [project/index.md](project/index.md)), every op through its op file; `starci contexts anatomy` (its dry run, exit 1 on drift) keeps the anatomy in step |
 | [ui/](ui/README.md) | universal interface decisions: the situations table, composition, presentation, the size scale, one page per component role, proof | authoring agent (spec, draw, implement), auditor; [ui/proof/thresholds.yaml](ui/proof/thresholds.yaml) by the proof gate |
 | [grammars/](grammars/README.md) | the grammar contract and why each grammar looks as it does; [contract.yaml](grammars/contract.yaml) as data | authoring agent, grammar author; the conformance gate reads `contract.yaml` |
 | [vendor/](vendor/README.md) | what HeroUI ships and what a grammar must keep; [parity.yaml](vendor/parity.yaml), [wrappers.yaml](vendor/wrappers.yaml) | grammar author; the parity gate reads both |

@@ -131,26 +131,24 @@ test('a refused candidate push stops before any wait', async () => {
 });
 
 
-for (const edition of ['lite'] as const) {
-  test(`generated CI judges pull requests, main, candidates and tags; images and the deploy are reusable workflows and nothing else starts a run`, () => {
-    const targets = renderTargets({ ...structuredClone(APP), edition }, PRESETS);
-    const workflows = targets.filter(target => target.path.startsWith('.github/workflows/'));
-    const ci = workflows.find(target => target.path === '.github/workflows/ci.yml') as RenderedTarget;
-    const doc = parseWorkflow(ci.content);
-    assert.deepEqual(doc.on.push, { branches: ['main', 'release/candidate-*'], tags: ['v*'] });
-    assert.deepEqual(doc.on.pull_request, { branches: ['main'] });
-    for (const target of workflows) {
-      const on = parseWorkflow(target.content).on;
-      if (/stack-deploy/.test(target.path)) assert.deepEqual(Object.keys(on).sort(), ['workflow_call', 'workflow_dispatch']);
-      if (/images/.test(target.path)) assert.deepEqual(Object.keys(on), ['workflow_call']);
-    }
-  });
+test(`generated CI judges pull requests, main, candidates and tags; images and the deploy are reusable workflows and nothing else starts a run`, () => {
+  const targets = renderTargets({ ...structuredClone(APP) }, PRESETS);
+  const workflows = targets.filter(target => target.path.startsWith('.github/workflows/'));
+  const ci = workflows.find(target => target.path === '.github/workflows/ci.yml') as RenderedTarget;
+  const doc = parseWorkflow(ci.content);
+  assert.deepEqual(doc.on.push, { branches: ['main', 'release/candidate-*'], tags: ['v*'] });
+  assert.deepEqual(doc.on.pull_request, { branches: ['main'] });
+  for (const target of workflows) {
+    const on = parseWorkflow(target.content).on;
+    if (/stack-deploy/.test(target.path)) assert.deepEqual(Object.keys(on).sort(), ['workflow_call', 'workflow_dispatch']);
+    if (/images/.test(target.path)) assert.deepEqual(Object.keys(on), ['workflow_call']);
+  }
+});
 
-  test(`the managed nightly verify of the check cache is rendered for every app`, () => {
-    const targets = renderTargets({ ...structuredClone(APP), edition }, PRESETS);
-    // the one schedule: the managed nightly verify of the check cache, rendered for every app
-    const verify = (targets.find(target => target.path === '.github/workflows/cache-verify.yml') as RenderedTarget).content;
-    assert.match(verify, /starci app check --env prod --fresh/u);
-    assert.doesNotMatch(verify, /STARCI_APP_CHECK_CACHE/u);
-  });
-}
+test(`the managed nightly verify of the check cache is rendered for every app`, () => {
+  const targets = renderTargets({ ...structuredClone(APP) }, PRESETS);
+  // the one schedule: the managed nightly verify of the check cache, rendered for every app
+  const verify = (targets.find(target => target.path === '.github/workflows/cache-verify.yml') as RenderedTarget).content;
+  assert.match(verify, /starci app check --env prod --fresh/u);
+  assert.doesNotMatch(verify, /STARCI_APP_CHECK_CACHE/u);
+});

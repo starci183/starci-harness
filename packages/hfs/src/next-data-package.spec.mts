@@ -20,26 +20,24 @@ const lockedOk = (root: string): LockResult => {
   return { ok: true };
 };
 
-const starter = (t: Parameters<typeof mkdtemp>[0], edition: 'lite' | 'full') =>
-  scaffoldApp({ name: 'demo', into: mkdtemp(t, 'hfs-next-data-'), harness: { version: '1.1.0-alpha.3' }, edition, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
+const starter = (t: Parameters<typeof mkdtemp>[0]) =>
+  scaffoldApp({ name: 'demo', into: mkdtemp(t, 'hfs-next-data-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
 
-for (const edition of ['lite'] as const) {
-  test(`a ${edition} starter's web app depends on @starci/next-data at its pin and keys its SWR config by the viewer through it`, (t) => {
-    const root = starter(t, edition);
-    const pin = canonPins()['@starci/next-data'];
-    assert.ok(pin, 'the canon pins name @starci/next-data');
-    const [app] = fs.readdirSync(path.join(root, 'fe', 'apps'));
-    assert.ok(app);
-    const web = JSON.parse(fs.readFileSync(path.join(root, 'fe', 'apps', app, 'package.json'), 'utf8').replace(/^﻿/, ''));
-    assert.equal(web.dependencies['@starci/next-data'], pin.version);
-    const src = path.join(root, 'fe', 'apps', app, 'src');
-    const providers = fs.readFileSync(path.join(src, 'components', 'providers', 'AppProviders', 'index.tsx'), 'utf8');
-    assert.match(providers, /viewerCacheKey/u);
-    assert.match(providers, /viewerSwrConfig\(SWR_DEFAULTS\)/u);
-    assert.doesNotMatch(providers, /Middleware|ScopedMutator/u);
-    assert.match(fs.readFileSync(path.join(src, 'modules', 'viewer-cache', 'index.ts'), 'utf8'), /createViewerCache\(\)/u);
-  });
-}
+test(`a starter's web app depends on @starci/next-data at its pin and keys its SWR config by the viewer through it`, (t) => {
+  const root = starter(t);
+  const pin = canonPins()['@starci/next-data'];
+  assert.ok(pin, 'the canon pins name @starci/next-data');
+  const [app] = fs.readdirSync(path.join(root, 'fe', 'apps'));
+  assert.ok(app);
+  const web = JSON.parse(fs.readFileSync(path.join(root, 'fe', 'apps', app, 'package.json'), 'utf8').replace(/^﻿/, ''));
+  assert.equal(web.dependencies['@starci/next-data'], pin.version);
+  const src = path.join(root, 'fe', 'apps', app, 'src');
+  const providers = fs.readFileSync(path.join(src, 'components', 'providers', 'AppProviders', 'index.tsx'), 'utf8');
+  assert.match(providers, /viewerCacheKey/u);
+  assert.match(providers, /viewerSwrConfig\(SWR_DEFAULTS\)/u);
+  assert.doesNotMatch(providers, /Middleware|ScopedMutator/u);
+  assert.match(fs.readFileSync(path.join(src, 'modules', 'viewer-cache', 'index.ts'), 'utf8'), /createViewerCache\(\)/u);
+});
 
 test('the pin of @starci/next-data names the folder and the version of the package', () => {
   const pin = canonPins()['@starci/next-data'];

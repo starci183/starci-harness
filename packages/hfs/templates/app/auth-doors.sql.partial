@@ -1,4 +1,4 @@
--- The account doors of a lite app: the only way app_be reaches auth.users and auth.identities (it holds no grant on schema auth). Eight
+-- The account doors of an app: the only way app_be reaches auth.users and auth.identities (it holds no grant on schema auth). Eight
 -- SECURITY DEFINER functions with a pinned search_path, EXECUTE revoked from public and the browser roles and granted to app_be alone: an
 -- account comes back only for an exact address or id, a hash only for an exact address, and no door writes role or app metadata; the hash
 -- is written only by a new account and by be_auth_set_password.

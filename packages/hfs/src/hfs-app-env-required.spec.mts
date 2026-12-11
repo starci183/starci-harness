@@ -29,21 +29,19 @@ function tree(t: TestContext, files: Record<string, string>) {
   return root;
 }
 
-for (const edition of ['lite'] as const) {
-  test(`BE_APP_ENV_REQUIRED reports every missing declared app boundary in ${edition}`, (t) => {
-    const repoRoot = tree(t, { [MAIN]: 'export const main = true;' });
-    const findings = appEnvRequiredFindings({ repoRoot, files: [MAIN], repo: { ...BE, edition } });
-    assert.deepEqual(findings.map(({ code, level, path: file }) => ({ code, level, file })), [
-      { code: 'BE_APP_ENV_REQUIRED', level: 'error', file: ENV },
-      { code: 'BE_APP_ENV_REQUIRED', level: 'error', file: WORKER_ENV },
-    ]);
-  });
+test(`BE_APP_ENV_REQUIRED reports every missing declared app boundary in`, (t) => {
+  const repoRoot = tree(t, { [MAIN]: 'export const main = true;' });
+  const findings = appEnvRequiredFindings({ repoRoot, files: [MAIN], repo: { ...BE } });
+  assert.deepEqual(findings.map(({ code, level, path: file }) => ({ code, level, file })), [
+    { code: 'BE_APP_ENV_REQUIRED', level: 'error', file: ENV },
+    { code: 'BE_APP_ENV_REQUIRED', level: 'error', file: WORKER_ENV },
+  ]);
+});
 
-  test(`BE_APP_ENV_REQUIRED accepts tracked typed app boundaries in ${edition}`, (t) => {
-    const repoRoot = tree(t, { [ENV]: SOURCE, [WORKER_ENV]: SOURCE.replaceAll('Api', 'Worker') });
-    assert.deepEqual(appEnvRequiredFindings({ repoRoot, files: [ENV, WORKER_ENV], repo: { ...BE, edition } }), []);
-  });
-}
+test(`BE_APP_ENV_REQUIRED accepts tracked typed app boundaries in`, (t) => {
+  const repoRoot = tree(t, { [ENV]: SOURCE, [WORKER_ENV]: SOURCE.replaceAll('Api', 'Worker') });
+  assert.deepEqual(appEnvRequiredFindings({ repoRoot, files: [ENV, WORKER_ENV], repo: { ...BE } }), []);
+});
 
 test('BE_APP_ENV_REQUIRED uses the whole tracked tree when checking a scoped change', (t) => {
   const repoRoot = tree(t, { [ENV]: SOURCE, [WORKER_ENV]: SOURCE });

@@ -29,12 +29,12 @@ test.after(() => { for (const dir of made) fs.rmSync(dir, { recursive: true, for
 
 const DB = {};
 
-/** A temp app root holding `contents` ({path: text}) and an hfs.json declaring the lite edition. Pass `db: null` for an hfs.json with no db block. */
-interface RepoOptions { db?: object | null; edition?: string }
-function repo(contents: Contents, { db = DB, edition = 'lite' }: RepoOptions = {}) {
+/** A temp app root holding `contents` ({path: text}) and an app hfs.json. Pass `db: null` for an hfs.json with no db block. */
+interface RepoOptions { db?: object | null; }
+function repo(contents: Contents, { db = DB }: RepoOptions = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-db-'));
   made.push(dir);
-  fs.writeFileSync(path.join(dir, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'demo', edition, ...(db ? { db } : {}), sides: { be: { apps: [] }, fe: { apps: [] } } }));
+  fs.writeFileSync(path.join(dir, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'demo', ...(db ? { db } : {}), sides: { be: { apps: [] }, fe: { apps: [] } } }));
   for (const [file, text] of Object.entries(contents)) {
     const target = path.join(dir, ...file.split('/'));
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -372,9 +372,9 @@ test('DB_POLICY_SHAPE: every policy is named <table>_<role>_<action>', async () 
 // ------------------------------------------------------------------------------------------------ L06 DB_DEFINER_SAFE
 
 const DEFINER = 'DB_DEFINER_SAFE';
-const definerOf = async (sql: string, edition = 'lite') => {
+const definerOf = async (sql: string) => {
   const file = `${MIGRATIONS}/20260101120000_t.sql`;
-  const dir = repo({ [file]: sql }, { edition });
+  const dir = repo({ [file]: sql });
   return checkDatabase({ repoRoot: dir, files: [file], git: noRemote });
 };
 
@@ -401,30 +401,28 @@ test('DB_DEFINER_SAFE: a definer in an exposed schema needs revoke execute from 
 });
 
 // proves: DB_DEFINER_REVOKE DB_DEFINER_SAFE
-for (const edition of ['lite'] as const) {
-  test(`DB_DEFINER_REVOKE ${edition}: exposed definers close authenticated access and accept explicit ALL revocation`, async () => {
-    const create = "create function public.f(value int) returns int language sql security definer set search_path = '' as $$ select value $$;";
-    const missing = await definerOf(`${create}\nrevoke execute on function public.f(int) from public, anon;`, edition);
-    assert.equal(only(missing, 'DB_DEFINER_REVOKE').length, 1);
-    assert.deepEqual(only(missing, DEFINER), []);
-    const complete = await definerOf(`${create}\nrevoke all on function public.f(integer) from public, anon, authenticated;`, edition);
-    assert.deepEqual(only(complete, 'DB_DEFINER_REVOKE'), []);
-    assert.deepEqual(only(complete, DEFINER), []);
-    const privateFunction = await definerOf(SAFE_FN(), edition);
-    assert.deepEqual(only(privateFunction, 'DB_DEFINER_REVOKE'), []);
-  });
+test(`DB_DEFINER_REVOKE: exposed definers close authenticated access and accept explicit ALL revocation`, async () => {
+  const create = "create function public.f(value int) returns int language sql security definer set search_path = '' as $$ select value $$;";
+  const missing = await definerOf(`${create}\nrevoke execute on function public.f(int) from public, anon;`);
+  assert.equal(only(missing, 'DB_DEFINER_REVOKE').length, 1);
+  assert.deepEqual(only(missing, DEFINER), []);
+  const complete = await definerOf(`${create}\nrevoke all on function public.f(integer) from public, anon, authenticated;`);
+  assert.deepEqual(only(complete, 'DB_DEFINER_REVOKE'), []);
+  assert.deepEqual(only(complete, DEFINER), []);
+  const privateFunction = await definerOf(SAFE_FN());
+  assert.deepEqual(only(privateFunction, 'DB_DEFINER_REVOKE'), []);
+});
 
-  test(`DB_DEFINER_SAFE ${edition}: ALTER FUNCTION SECURITY DEFINER is a declaration and checks a known body`, async () => {
-    const unsafe = await definerOf('alter function private.f() security definer;', edition);
-    assert.ok(only(unsafe, DEFINER).some((finding) => finding.message.includes('search_path')));
-    const safe = await definerOf("alter function private.f() set search_path = '';\nalter function private.f() security definer;", edition);
-    assert.deepEqual(only(safe, DEFINER), []);
-    const promoted = await definerOf("create function private.f(value text) returns void language plpgsql security invoker set search_path = '' as $$ begin execute 'delete from ' || value; end $$;\nalter function private.f(text) security definer;", edition);
-    assert.ok(only(promoted, DEFINER).some((finding) => finding.message.includes('format')));
-    const invoker = await definerOf('alter function private.f() security invoker;', edition);
-    assert.deepEqual(only(invoker, DEFINER), []);
-  });
-}
+test(`DB_DEFINER_SAFE: ALTER FUNCTION SECURITY DEFINER is a declaration and checks a known body`, async () => {
+  const unsafe = await definerOf('alter function private.f() security definer;');
+  assert.ok(only(unsafe, DEFINER).some((finding) => finding.message.includes('search_path')));
+  const safe = await definerOf("alter function private.f() set search_path = '';\nalter function private.f() security definer;");
+  assert.deepEqual(only(safe, DEFINER), []);
+  const promoted = await definerOf("create function private.f(value text) returns void language plpgsql security invoker set search_path = '' as $$ begin execute 'delete from ' || value; end $$;\nalter function private.f(text) security definer;");
+  assert.ok(only(promoted, DEFINER).some((finding) => finding.message.includes('format')));
+  const invoker = await definerOf('alter function private.f() security invoker;');
+  assert.deepEqual(only(invoker, DEFINER), []);
+});
 
 test('DB_DEFINER_REVOKE: ALTER FUNCTION in an exposed schema also requires authenticated revocation', async () => {
   const sql = "alter function public.f() security definer;\nalter function public.f() set search_path = '';\nrevoke execute on function public.f() from public, anon;";

@@ -23,8 +23,8 @@ const GATES = ['hfs', 'secrets', 'format', 'db', 'wiring', 'types', 'test', 'bui
 const listed = (block: string | undefined): string[] => (block ?? '').split(String.fromCharCode(10)).map((line) => JSON.parse(line.replace(/^ +- /u, '')) as string);
 const shardsOf = (sides: readonly string[]): string[] => [...GATES.map((gate) => `--gate ${gate}`), ...sides.map((side) => `--gate lint --side ${side}`)];
 
-function newApp(t: TestContext, edition: 'lite' | 'full'): string {
-  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-cache-verify-'), harness: { version: '1.1.0-alpha.3' }, edition, presets: bundledPresets(), lock: lockedOk, initGit: init });
+function newApp(t: TestContext): string {
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-cache-verify-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init });
   return root;
 }
 
@@ -45,40 +45,38 @@ test('the shards are the cached families once each and the lint family once per 
   assert.ok(!JSON.stringify(shardsOf([])).includes('audit') && !JSON.stringify(shardsOf([])).includes('sonar'), 'the audit and the Sonar scan keep no record');
 });
 
-for (const edition of ['lite'] as const) {
-  test(`app sync renders a sharded cache-verify.yml for a ${edition} app: one fresh job per family, a verdict, any-branch dispatch`, (t) => {
-    const root = newApp(t, edition);
-    const { text, ci } = renderOf(root);
-    const doc = parseWorkflow(text) as unknown as { jobs: Record<string, Job> };
-    assert.deepEqual(Object.keys(doc.jobs), ['verify', 'verdict']);
-    const verify = doc.jobs.verify as Job;
-    assert.deepEqual(verify.strategy?.matrix?.args, shardsOf(['be', 'fe']));
-    assert.equal(verify.strategy?.['fail-fast'], false, 'one red family never hides the others');
-    const steps = verify.steps ?? [];
-    const fresh = steps.find((step) => step.name === 'verify the committed cache');
-    assert.equal(fresh?.run, 'npx --no-install starci app check --env prod --fresh ${{ matrix.args }}');
-    assert.match(steps.find((step) => step.name === 'build the lint inputs')?.if ?? '', /startsWith\(matrix\.args, '--gate lint'\)/u);
-    // The generated wire types are gitignored: every other shard runs the codegen before it verifies, or the hfs family refuses FE_WIRE_GENERATED every night.
-    const codegen = steps.find((step) => step.name === 'generate the wire types');
-    assert.equal(codegen?.run, 'npm run codegen --silent');
-    assert.match(codegen?.if ?? '', /!startsWith\(matrix\.args, '--gate lint'\)/u);
-    assert.ok(steps.findIndex((step) => step.name === 'generate the wire types') < steps.findIndex((step) => step.name === 'verify the committed cache'), 'the codegen runs before the verify');
-    assert.ok(steps.some((step) => (step.run ?? '').includes('git status --porcelain --untracked-files=all -- .starcistacks/cache')), 'the job asserts the cache folder is unchanged');
-    const verdict = doc.jobs.verdict as Job;
-    assert.equal(verdict.needs?.toString(), 'verify');
-    assert.match(String(verdict.if), /always\(\)/u);
-    assert.match(text, /^ {2}schedule:\n {4}- cron: "17 2 \* \* \*"\n {2}workflow_dispatch:$/mu);
-    assert.doesNotMatch(text, /^ {4}if: .*(default_branch|refs\/heads)/mu, 'no job is skipped off the default branch: a dispatch on dev or a candidate runs the verify');
-    assert.match(text, /group: cache-verify-\$\{\{ github\.ref \}\}/u, 'the concurrency is per ref');
-    const lintTimeout = /^ {4}timeout-minutes: (\d+)\n {4}runs-on: ubuntu-latest\n {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}side:/mu.exec(ci)?.[1];
-    assert.ok(Number(verify['timeout-minutes']) >= Number(lintTimeout) && Number(verify['timeout-minutes']) < 180, 'a shard takes the time of a CI job, far under the 180 minutes of one whole fresh run');
-    const written = fs.readFileSync(path.join(root, '.github', 'workflows', 'cache-verify.yml'), 'utf8');
-    assert.equal(written, text, 'the scaffold wrote what sync renders');
-  });
-}
+test(`app sync renders a sharded cache-verify.yml for a app: one fresh job per family, a verdict, any-branch dispatch`, (t) => {
+  const root = newApp(t);
+  const { text, ci } = renderOf(root);
+  const doc = parseWorkflow(text) as unknown as { jobs: Record<string, Job> };
+  assert.deepEqual(Object.keys(doc.jobs), ['verify', 'verdict']);
+  const verify = doc.jobs.verify as Job;
+  assert.deepEqual(verify.strategy?.matrix?.args, shardsOf(['be', 'fe']));
+  assert.equal(verify.strategy?.['fail-fast'], false, 'one red family never hides the others');
+  const steps = verify.steps ?? [];
+  const fresh = steps.find((step) => step.name === 'verify the committed cache');
+  assert.equal(fresh?.run, 'npx --no-install starci app check --env prod --fresh ${{ matrix.args }}');
+  assert.match(steps.find((step) => step.name === 'build the lint inputs')?.if ?? '', /startsWith\(matrix\.args, '--gate lint'\)/u);
+  // The generated wire types are gitignored: every other shard runs the codegen before it verifies, or the hfs family refuses FE_WIRE_GENERATED every night.
+  const codegen = steps.find((step) => step.name === 'generate the wire types');
+  assert.equal(codegen?.run, 'npm run codegen --silent');
+  assert.match(codegen?.if ?? '', /!startsWith\(matrix\.args, '--gate lint'\)/u);
+  assert.ok(steps.findIndex((step) => step.name === 'generate the wire types') < steps.findIndex((step) => step.name === 'verify the committed cache'), 'the codegen runs before the verify');
+  assert.ok(steps.some((step) => (step.run ?? '').includes('git status --porcelain --untracked-files=all -- .starcistacks/cache')), 'the job asserts the cache folder is unchanged');
+  const verdict = doc.jobs.verdict as Job;
+  assert.equal(verdict.needs?.toString(), 'verify');
+  assert.match(String(verdict.if), /always\(\)/u);
+  assert.match(text, /^ {2}schedule:\n {4}- cron: "17 2 \* \* \*"\n {2}workflow_dispatch:$/mu);
+  assert.doesNotMatch(text, /^ {4}if: .*(default_branch|refs\/heads)/mu, 'no job is skipped off the default branch: a dispatch on dev or a candidate runs the verify');
+  assert.match(text, /group: cache-verify-\$\{\{ github\.ref \}\}/u, 'the concurrency is per ref');
+  const lintTimeout = /^ {4}timeout-minutes: (\d+)\n {4}runs-on: ubuntu-latest\n {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}side:/mu.exec(ci)?.[1];
+  assert.ok(Number(verify['timeout-minutes']) >= Number(lintTimeout) && Number(verify['timeout-minutes']) < 180, 'a shard takes the time of a CI job, far under the 180 minutes of one whole fresh run');
+  const written = fs.readFileSync(path.join(root, '.github', 'workflows', 'cache-verify.yml'), 'utf8');
+  assert.equal(written, text, 'the scaffold wrote what sync renders');
+});
 
 test('an app whose lint gate is declared off still generates its wire types before the hfs shard verifies (FE_WIRE_GENERATED locked StarCi Next)', (t) => {
-  const root = newApp(t, 'lite');
+  const root = newApp(t);
   const stacks = path.join(root, '.starcistacks', 'application-stacks.yaml');
   const yaml = fs.readFileSync(stacks, 'utf8');
   assert.doesNotMatch(yaml, /^gates:/mu, 'the scaffold declares no gate off');
@@ -99,7 +97,7 @@ test('an app whose lint gate is declared off still generates its wire types befo
 });
 
 test('an app with root packages verifies the packages side as a shard of its own, after building them', (t) => {
-  const root = newApp(t, 'lite');
+  const root = newApp(t);
   fs.mkdirSync(path.join(root, 'packages', 'ui-kit', 'src'), { recursive: true });
   fs.writeFileSync(path.join(root, 'packages', 'ui-kit', 'package.json'), '{"name":"@demo/ui-kit","version":"0.0.0","private":true}\n');
   fs.writeFileSync(path.join(root, 'packages', 'ui-kit', 'src', 'index.ts'), 'export {}\n');

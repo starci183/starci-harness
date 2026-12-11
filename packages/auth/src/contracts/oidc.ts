@@ -12,12 +12,12 @@ export type OidcAlgorithm = (typeof OIDC_ALGORITHMS)[number]
 /** The algorithm list a registration pins when it names none: what Keycloak signs with by default. */
 export const OIDC_DEFAULT_ALGORITHMS: readonly OidcAlgorithm[] = ["RS256"]
 
-/** The `role` every verified principal carries, the one `@starci/auth` gives its principals, so a guard reads one value in both editions. */
+/** The `role` every verified principal carries, the one `@starci/auth` gives its principals, so a guard reads one value. */
 export const OIDC_ROLE = "authenticated"
 
 /**
  * The wire code a verifier refuses a token with: the code `@starci/auth`'s verifier uses, so the guard and the filter that map it
- * to a 401 are the same in both editions. The specific reason travels in the refusal's `detail.reason`, for the log, never for the client.
+ * to a 401 are the same for every identity source. The specific reason travels in the refusal's `detail.reason`, for the log, never for the client.
  */
 export const OIDC_ACCESS_TOKEN_INVALID = "PASSPORT_ACCESS_TOKEN_INVALID"
 
@@ -95,7 +95,7 @@ export const OIDC_SUBJECT_MAX_LENGTH = 255
 export interface OidcPrincipal {
     /** The account: the `sub` claim. */
     readonly id: string
-    /** Always `authenticated`: a guard that checks the role of the lite principal checks this one the same way. */
+    /** Always `authenticated`: a guard that checks the role of the app's own principal checks this one the same way. */
     readonly role: typeof OIDC_ROLE
     /** The provider session: the `sid` claim, else the token id (`jti`), else the subject. */
     readonly sessionId: string
@@ -126,7 +126,7 @@ export type OidcOutcome<T> = { readonly kind: "ok"; readonly value: T } | OidcRe
 /**
  * What a guard asks of an identity source: the principal of a bearer token, or a refusal. The same interface as
  * `PrincipalVerifier` of `@starci/auth/server` (the package's own specs hold that this verifier is assignable to that one, and its principal to `AuthPrincipal`), so
- * guards, `@Public` and `@Credential` do not change between editions.
+ * guards, `@Public` and `@Credential` do not change with the identity source.
  */
 export interface PrincipalVerifier {
     /** Verifies one token at one instant. A provider that cannot be reached throws an `OidcError` of kind `unavailable`; an untrusted token is a refusal. */

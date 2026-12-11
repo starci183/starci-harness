@@ -16,20 +16,18 @@ const HEAD = [
 ].join("\n")
 const code = (body: string) => HEAD + "\n" + body
 
-for (const edition of ['lite'] as const) {
-    test(`R78 valid catalog lookups and invalid literal user copy in ${edition}`, () => {
-        const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION), edition }, TYPED_ROOT)
-        ruleTester({ root: TYPED_ROOT, hfs }).run("user-copy-through-catalog", userCopyThroughCatalog, {
-            valid: [
-                { filename: SERVICE, code: code("throw new PlanNotFoundError(messages.get('plan.notFound'))") },
-                { filename: SERVICE, code: code("mailer.send({ subject: messages.get('plan.subject') })") },
-                { filename: CONTROLLER, code: code("const response = { message: messages.get('plan.updated') }") },
-            ],
-            invalid: [
-                { filename: SERVICE, code: code("throw new PlanNotFoundError('Plan not found for this account')"), errors: [{ messageId: "exception" }] },
-                { filename: SERVICE, code: code("mailer.send({ subject: 'Your plan has changed' })"), errors: [{ messageId: "notification" }] },
-                { filename: CONTROLLER, code: code("const response = { message: 'Plan updated successfully' }"), errors: [{ messageId: "response" }] },
-            ],
-        })
-    })
-}
+test(`R78 valid catalog lookups and invalid literal user copy`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      ruleTester({ root: TYPED_ROOT, hfs }).run("user-copy-through-catalog", userCopyThroughCatalog, {
+          valid: [
+              { filename: SERVICE, code: code("throw new PlanNotFoundError(messages.get('plan.notFound'))") },
+              { filename: SERVICE, code: code("mailer.send({ subject: messages.get('plan.subject') })") },
+              { filename: CONTROLLER, code: code("const response = { message: messages.get('plan.updated') }") },
+          ],
+          invalid: [
+              { filename: SERVICE, code: code("throw new PlanNotFoundError('Plan not found for this account')"), errors: [{ messageId: "exception" }] },
+              { filename: SERVICE, code: code("mailer.send({ subject: 'Your plan has changed' })"), errors: [{ messageId: "notification" }] },
+              { filename: CONTROLLER, code: code("const response = { message: 'Plan updated successfully' }"), errors: [{ messageId: "response" }] },
+          ],
+      })
+  })
