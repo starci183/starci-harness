@@ -26,6 +26,11 @@
         "version": "0.1.0",
         "digest": "sha256:985c382138fc0622ef38e9d99792c2dbc9753f4bf8e22a90a3a975fa35294a5b",
         "run": "https://github.com/starci183/starci-harness/actions/runs/48692875820"
+      },
+      {
+        "version": "0.2.0",
+        "digest": "sha256:0ecd9e6850e2b7c60d20b3e7910795b3fe794bd1fb4a7910cc5809e557ee7af4",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/48706061276"
       }
     ]
   },
@@ -46,6 +51,11 @@
         "version": "0.1.0",
         "digest": "sha256:8a9b28bffd41e4a9b017e1f0399471792683978da19253a8e08a62dd1c3319e1",
         "run": "https://github.com/starci183/starci-harness/actions/runs/48692875820"
+      },
+      {
+        "version": "0.2.0",
+        "digest": "sha256:ed31fb6ab30f8c177971eb8174f37972d419d4f633d21f33a11043bdd91c8dce",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/48706061276"
       }
     ]
   },
@@ -56,6 +66,11 @@
         "version": "0.1.0",
         "digest": "sha256:3a382923e829a139ed2a33bfb7f1164fcaf4a1b78e01185a5aba829b9405dbfc",
         "run": "https://github.com/starci183/starci-harness/actions/runs/48692875820"
+      },
+      {
+        "version": "0.2.0",
+        "digest": "sha256:e4b7bdbb9f8370b265230e377d689d21bc33346ed9657c8fafed1e115a8561f1",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/48706061276"
       }
     ]
   },
