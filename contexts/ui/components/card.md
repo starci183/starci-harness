@@ -52,7 +52,7 @@ collection's `Section` (COLLECTION-4).
 Every card, on every ground, is white at the card radius with a 1px `--border` edge and no shadow (BOUNDARY-6,
 `DNA-CORE-EDGE-TOP`); a whole-action card fills `--surface-secondary` on hover and `--default` on press, with the 2px `--focus`
 ring inside its edge. The card radius is the surface role (`--grammar-radius-surface`, 1.5 x `--radius`: 12 at 8, RADIUS-3 of
-[presentation](../presentation.md#radius)), the same for every card kind, the stat card and a Board column; an app moves it only through
+[presentation](../presentation.md#radius)), the same for every card kind and a Board column (key figures are flat and have no corner); an app moves it only through
 `--radius`, and an inset, a row or a fill inside the card takes a smaller corner (RADIUS-7). Captions and
 titles stay outside the card. A card never stands inside another card: a development throw (`src/core/surfaceContext.tsx`) and
 R340 (`DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE`) refuse it, and across files the render graph refuses it too (R356). A `Drawer`,

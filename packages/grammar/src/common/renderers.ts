@@ -88,7 +88,7 @@ export { VerticalScrollRegion, type VerticalScrollRegionProps } from "../core/fr
 export type { ErrorData } from "../core/loadingState.js"
 export { SurfaceCard, type SurfaceCardHighlightTone, type SurfaceCardProps, type SurfaceCardTone } from "../core/frame/SurfaceCard/index.js"
 export type {
-    AvatarData, BadgeData, CardHead, Figure, FigureAction, FigureTone, ImageData, ItemAction, ItemLeading, ItemMenu, ListRowData, RowDrag, RowEdgeTone, RowGroundTone, TileData, TileGroundTone, TileMark, TilePoster, WholeCardAction,
+    AvatarData, BadgeData, CardHead, Figure, FigureAction, FigureDelta, FigureTone, ImageData, ItemAction, ItemLeading, ItemMenu, ListRowData, RowDrag, RowEdgeTone, RowGroundTone, TileData, TileGroundTone, TileMark, TilePoster, WholeCardAction,
 } from "../core/surfaceCardData.js"
 export type { AccentCorner } from "../core/accentCorner.js"
 export { FencedCodeBlock, MarkdownArticle, MarkdownTableFrame, type CodeLineRange, type FencedCodeBlockProps, type MarkdownArticleProps, type MarkdownTableFrameProps } from "../core/frame/MarkdownArticle/index.js"

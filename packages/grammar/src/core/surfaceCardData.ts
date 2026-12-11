@@ -223,7 +223,17 @@ export type FigureAction = {
 /** The signal of a figure (0.64.70): success, warning or danger, drawn as a small tone dot before its label; it never tints the value. */
 export type FigureTone = "success" | "warning" | "danger"
 
-/** One key figure of a `Section kind="figures"` ribbon; its optional destination belongs to the whole figure cell. */
+/**
+ * A figure's change against its last period (0.64.71, owner 2026-12-11 "A đi"): signed words such as "+12%" or "−4%" in a soft chip right after the
+ * value (the Grammar `Badge`, a chip of the soft pair: the only place a soft ramp paints in a figure). `tone` is stated, never inferred from the
+ * sign: `success` for a good change, `danger` for a bad one (a cost that rose), `neutral` for no change or one that is neither.
+ */
+export type FigureDelta = {
+    readonly text: string
+    readonly tone: "success" | "danger" | "neutral"
+}
+
+/** One key figure of a `Section kind="figures"` strip; its optional destination belongs to the whole figure cell. */
 export type Figure = {
     readonly id: string
     /** What the figure measures. */
@@ -236,6 +246,8 @@ export type Figure = {
     readonly tone?: FigureTone
     /** Follows the value in a lighter face. */
     readonly unit?: string | number
+    /** The change against the last period, a soft chip right after the value and its unit (`FigureDelta`). Not drawn while loading. */
+    readonly delta?: FigureDelta
     /** Its source or its time, under the value. */
     readonly meta?: string
     /**

@@ -2051,52 +2051,71 @@
     }
 
     /*
-     * Stat strip: 2-4 key figures as one flush grid of touching cells (gap 0), the way a PaneGrid's panes touch. Each
-     * cell is a box of its own, so in a card it takes the card padding (16) on every side (in a pane the nested step, 8), and the cells are
-     * divided by lines, not by gaps. The strip is its own container: all cells in one row from 40rem of its own width,
-     * 2 x 2 (flex-basis 50%) from 18rem, one column below; a last odd cell grows across its row. Divided, each cell
-     * draws its own start and top edges outside its box (three box-shadows: start, top and the corner pixel), and the
-     * strip clips what falls outside it, so a line exists exactly between two cells - a vertical one between cells of a
-     * row, a horizontal one between rows, at every wrap, never on the strip's outer edge, and always to the strip's
-     * edge. In a default card the strip bleeds to the card edge (BOUNDARY-1, DNA-COMMON-DIVIDER-FULL-BLEED); in a
-     * joined card it is a band already. The label is FONT-2 muted at 400 beside a neutral sm IconTile, the figure FONT-5
-     * (30/36, 600, tabular) with its unit FONT-2 muted at 400 on the same baseline, the meta FONT-2 muted: three sizes
-     * and two weights, so a band holding the strip and its heading keeps TASTE-6 case-1. Loading keeps the same cells,
-     * so the frame and its lines are the ready state's (STATE-8).
+     * THE FLAT FIGURES (owner 2026-12-11, "A đi"; 0.64.71, replacing the figure tiles of 0.64.68-0.64.70): the one look of a strip of key figures
+     * (`Section kind="figures"`, `data-grammar-description-layout="stat-strip"`), wherever it stands (the page, a pane, a drawer). Each figure is a
+     * small `--muted` label over a large `--foreground` value in tabular numerals, an optional soft delta chip right after the value; there is NO
+     * tile, no ground, no border, no shadow and no line, on a figure or on the strip: the figures are parted by whitespace only (the column gap,
+     * twice the card inset, 32; the row gap the card inset, 16). The strip is its own container and answers its own width: one row from 40rem,
+     * 2 x 2 from 18rem (a phone), one column below; a last odd figure keeps its column, it never grows across its row. Five figures take one row
+     * from 52rem, 3 + 2 from 30rem, 2 + 2 + 1 below. The label is the label.group role (FONT-2, muted, beside an optional neutral IconTile), the
+     * value FONT-5 (tabular) with its unit muted on the same baseline, the meta FONT-2 muted. Loading keeps the same figures (STATE-8).
      */
     .starci-core-description-list[data-grammar-description-layout="stat-strip"] {
         --starci-core-figure-size: var(--grammar-type-figure-size);
+        --starci-core-figure-column-gap: calc(2 * var(--grammar-inset-card));
         display: flex;
         flex-flow: row wrap;
-        gap: 0;
-        overflow: hidden;
+        column-gap: var(--starci-core-figure-column-gap);
+        row-gap: var(--grammar-inset-card);
+        border: 0;
+        background: transparent;
         container: starci-core-description-strip / inline-size;
     }
 
     .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair {
-        --starci-core-strip-line-width: 1px;
-        --starci-core-strip-line-color: var(--separator);
         display: flex;
         box-sizing: border-box;
-        /* A cell is never narrower than its value: the figure's digits at the figure's size plus the cell's inset on both sides, so the row wraps (2 x 2, then one column) before a number would break. */
-        min-width: calc(var(--starci-core-figure-size) * var(--starci-core-figure-digit) * var(--starci-core-figure-chars) + 2 * var(--grammar-card-padding-inline));
-        flex: 1 1 100%;
+        /* A figure is never narrower than its value (the digits at the figure's size), and never wider than the strip: a longer word ends in an ellipsis. */
+        min-width: min(calc(var(--starci-core-figure-size) * var(--starci-core-figure-digit) * var(--starci-core-figure-chars)), 100%);
+        flex: 0 0 100%;
         flex-direction: column;
         align-items: flex-start;
         gap: 0.25rem;
-        padding: var(--grammar-inset-nested);
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
     }
 
-    .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-description-divided="true"] .starci-core-description-pair {
-        box-shadow:
-            calc(-1 * var(--starci-core-strip-line-width)) 0 0 0 var(--starci-core-strip-line-color),
-            0 calc(-1 * var(--starci-core-strip-line-width)) 0 0 var(--starci-core-strip-line-color),
-            calc(-1 * var(--starci-core-strip-line-width)) calc(-1 * var(--starci-core-strip-line-width)) 0 0 var(--starci-core-strip-line-color);
+    .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-figure-value {
+        display: block;
+        max-inline-size: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
-    /* The stacked list's block-start rule is not a stat strip's divider: its cells are divided by the edges above. */
-    .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-description-divided="true"] .starci-core-description-pair + .starci-core-description-pair {
-        border-block-start: 0;
+    @container starci-core-description-strip (min-width: 18rem) {
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair {
+            flex-basis: calc(50% - var(--starci-core-figure-column-gap) / 2);
+        }
+    }
+
+    @container starci-core-description-strip (min-width: 40rem) {
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair {
+            flex: 1 1 0;
+        }
+    }
+
+    @container starci-core-description-strip (min-width: 30rem) {
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair {
+            flex-basis: calc((100% - 2 * var(--starci-core-figure-column-gap)) / 3);
+        }
+    }
+
+    @container starci-core-description-strip (min-width: 52rem) {
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair {
+            flex: 1 1 0;
+        }
     }
 
     .starci-core-description-stat-term {
@@ -2176,6 +2195,17 @@
         margin-inline-start: auto;
     }
 
+    /*
+     * A figure's change (`Figure delta`, 0.64.71): the Grammar Badge, a chip of the tone's soft pair (the only soft ramp a figure paints), right
+     * after the value and its unit, centred on the value's line.
+     */
+    .starci-core-description-figure-delta {
+        display: inline-flex;
+        flex: none;
+        align-self: center;
+        font-variant-numeric: tabular-nums;
+    }
+
     .starci-core-description-pair[data-grammar-figure-destination="true"] { position: relative; }
 
     .starci-core-figure-link {
@@ -2229,82 +2259,6 @@
     /* The trend line stands under the value and meta and takes the cell's full width (the cell aligns its rows to the start, so this row stretches itself; a chart measures its parent). A figure with no trend to draw (no data, all zeros: the Sparkline renders nothing) is words only: its line row takes no space. */
     .starci-core-description-trend-line { align-self: stretch; min-width: 0; margin: 0; line-height: 0; }
     .starci-core-description-trend-line:empty { display: none; }
-
-    @container starci-core-description-strip (min-width: 18rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair {
-            flex-basis: 50%;
-        }
-    }
-
-    @container starci-core-description-strip (min-width: 40rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair {
-            flex-basis: 0;
-        }
-    }
-
-    /*
-     * THE FIGURE TILES (owner 2026-12-11, "C đi trò"): the one look of a strip of figures, wherever it stands (the page, a pane, a drawer). Each
-     * figure is its own tile on the app palette's secondary surface (`--surface-secondary`, its words `--surface-secondary-foreground`, the label
-     * `--muted`, the value `--foreground`; 0.64.70: never a soft chip ramp, which tinted it beige), at the surface radius (12), with NO border, no shadow and no
-     * line between the tiles: the tiles stand 12 apart (`--grammar-row-gap`) and the strip itself draws nothing, so no hairline runs above, under or
-     * between them. Each tile keeps the card inset (16). The strip answers its own width: one row from 40rem, 2 x 2 from 18rem, one column below,
-     * a last odd tile growing across its row. Five tiles: one row from 52rem, 3 + 2 from 30rem, 2 + 2 + 1 below.
-     */
-    .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"] {
-        gap: var(--grammar-row-gap);
-        overflow: visible;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-    }
-
-    .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"] .starci-core-description-pair {
-        border: 0;
-        border-radius: var(--grammar-radius-surface);
-        padding: var(--grammar-inset-card);
-        background: var(--surface-secondary);
-        color: var(--surface-secondary-foreground);
-        box-shadow: none;
-        /* A tile never passes the strip's edge: a value wider than the tile (a long word) ends in an ellipsis inside it. */
-        min-width: min(calc(var(--starci-core-figure-size) * var(--starci-core-figure-digit) * var(--starci-core-figure-chars) + 2 * var(--grammar-inset-card)), 100%);
-        overflow: hidden;
-    }
-
-    .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"] .starci-core-description-figure-value {
-        display: block;
-        max-inline-size: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    @container starci-core-description-strip (min-width: 18rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"] .starci-core-description-pair {
-            flex-basis: calc(50% - var(--grammar-row-gap) / 2);
-        }
-    }
-
-    @container starci-core-description-strip (min-width: 40rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figures-placement="tiles"] .starci-core-description-pair {
-            flex-basis: 0;
-        }
-    }
-
-    .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"][data-grammar-figures-placement="tiles"] .starci-core-description-pair {
-        flex-basis: calc(50% - var(--grammar-row-gap) / 2);
-    }
-
-    @container starci-core-description-strip (min-width: 30rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"][data-grammar-figures-placement="tiles"] .starci-core-description-pair {
-            flex-basis: calc((100% - 2 * var(--grammar-row-gap)) / 3);
-        }
-    }
-
-    @container starci-core-description-strip (min-width: 52rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"][data-grammar-figures-placement="tiles"] .starci-core-description-pair {
-            flex-basis: 0;
-        }
-    }
 
     /* ---------- ListBox ---------- */
     .starci-core-list-box {

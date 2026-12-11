@@ -87,7 +87,7 @@ export const SurfaceCardFooter: Story = {
   ),
 };
 
-/** The figure tiles above a Meter, in light and dark. */
+/** The flat figures above a Meter, in light and dark. */
 export const FiguresStripWithMeter: Story = {
   render: (_, { globals }) => (
     <Matrix maxWidth={720}>
