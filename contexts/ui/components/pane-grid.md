@@ -40,7 +40,7 @@ Choice `pane-grid.choose.band`: which `PaneSection` a band of a pane is.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| head | a title or identity row centred in a shared grid row | `PaneSection align="center"` holding a `PaneHeader` (`back` where a phone shows the pane alone, `headingLevel={1}` on the pane that holds the page's subject) | `DNA-COMMON-PANE-HEADER-TOUCH-HEIGHT` |
+| head | a title or identity row centred in a shared grid row | `PaneSection align="center"` holding a `PaneHeader` (`back` where a phone shows the pane alone, `headingLevel={1}` on the pane that holds the page's subject). A head holds ONE primary `Button` in `actions`; more text commands are `secondary` (Buttons from 36rem of the head's own width, one "..." menu below), never a second `Button` | `DNA-COMMON-PANE-HEADER-TOUCH-HEIGHT` |
 | fixed | a search field, a filter row, a meter, a composer, a hint line | `PaneSection`, one per band; its own children are spaced by `gap` | lint `starci-grammar/no-pane-section-padding` |
 | list | a list or table that takes the rest of the height and scrolls | `PaneSection grow` holding the `ListBox`, or `scroll` when the band is its own scroll owner |
 | chat | the pane is one conversation: who the reader talks to, the thread, the composer or decision actions | no section: `Pane content="chat"` holding one `ChatFrame` ([message-bubble.md](message-bubble.md) "The chat frame"); the pane takes no `footer`, `head`, `surface` or `inset` | `DNA-COMMON-CHAT-FRAME` |
@@ -110,7 +110,7 @@ fixed shell the page's fill minimum (`minHeight`) is a floor for a flow page onl
 
 The shared row exists ONLY when EVERY pane at the grid level (nested grids included, a head being the first band of a pane stack that is not under another band) has a head: then all heads (a `PaneSection as="header"` or one holding a `PaneHeader`,
 first in its pane) are the same height (`--grammar-pane-head-size`), white, with no divider of their own, and the grid draws ONE continuous divider under the row across all panes. When only SOME panes have heads (a stretched empty row has no use)
-there is NO spacer and NO continuous divider: each head stands alone at the shared height with its own bottom border, and a headless pane starts its content at the top. A page with no head has neither. A pane head is always the surface colour. A head that ends in a tab
+there is NO spacer and NO continuous divider: each head stands alone at the shared height with its own bottom border, and a headless pane starts its content at the top. A head that wraps (a description at 375) grows the whole row: `PaneGrid` writes the tallest head's height as `--grammar-pane-head-size` on its tracks, so the heads and the divider stay level. A page with no head has neither. A pane head is always the surface colour. A head that ends in a tab
 strip is a sub-head, not the row. A TAB-STRIP HEAD is a head too: a pane whose first band opens with a `NoteTabs` row or a `SidePanel` (a vault page's
 centre and side panes) has the strip as its head; its band sits flush on the pane's top, and a row that holds one is the touch size tall (44, the
 strips' height, `data-grammar-head-row-size="tab"` on the tracks), so a `PaneHeader` beside the strips (the explorer's title and upload) is a 44 head

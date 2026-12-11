@@ -2,6 +2,8 @@
 
 import type { ReactNode } from "react"
 import { PaneDrawerOpener } from "../PaneDrawerOpener/index.js"
+import { DropdownMenu } from "../../branch/DropdownMenu/index.js"
+import { Button } from "../../leaf/Button/index.js"
 import type { IconSource } from "../../leaf/Icon/index.js"
 import { Heading } from "../../leaf/Heading/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
@@ -10,6 +12,16 @@ import { Text } from "../../leaf/Text/index.js"
 import { useIsLoading } from "../../regionScope.js"
 import type { NoChildren } from "../../tier.js"
 import { TablerArrowLeft } from "../../leaf/Icon/tabler.js"
+
+/** One secondary command of a head (0.64.66): a text command, drawn as a `border` Button in a wide head and as a row of the "..." menu in a narrow one. */
+export type PaneHeaderSecondary = {
+    readonly id: string
+    readonly label: string
+    readonly onPress: () => void
+    /** `danger` draws the Button in the danger look and its menu row as a destructive one. */
+    readonly tone?: "danger"
+    readonly isDisabled?: boolean
+}
 
 export type PaneHeaderProps = NoChildren & {
     /** The pane's name: the subject it shows (a list's name, the opened item's name). Text, one line, truncated. */
@@ -22,8 +34,14 @@ export type PaneHeaderProps = NoChildren & {
     readonly mark?: ReactNode
     /** Settled facts beside the title: one `Badge` or `StatusDot`. */
     readonly status?: ReactNode
-    /** The pane's commands at the trailing end, never shrunk: icon buttons and at most one `Button`. */
+    /** The pane's commands at the trailing end, never shrunk: icon buttons and at most one `Button` (the primary one). Further text commands are `secondary`, never a second `Button` here. */
     readonly actions?: ReactNode
+    /**
+     * The secondary text commands (0.64.66), before `actions`. A head is one primary action; the rest never queue up as Buttons that overflow a phone.
+     * Where the head is wide each is a `border` Button; where the head is narrower than 36rem (its own width, so a side pane on a desktop folds too) they
+     * fold into ONE "..." icon button whose menu lists them in the same order. `label` names that icon button ("More actions").
+     */
+    readonly secondary?: { readonly label: string; readonly items: ReadonlyArray<PaneHeaderSecondary> }
     /**
      * The way back to the list, for a pane the phone shows alone. Drawn only where the pane grid shows one pane at a time
      * (below 48rem); a wider grid shows the list beside it, so the control is absent there.
@@ -50,8 +68,33 @@ export type PaneHeaderProps = NoChildren & {
  * share one height. It is the content of a `PaneSection align="center"`; it takes no padding of its own (the section
  * applies the pane inset) and draws no surface or rule (the grid draws the dividers).
  */
-export const PaneHeader = ({ title, headingLevel = 2, description, mark, status, actions, back, drawerOpener, close, isLoading: ownLoading }: PaneHeaderProps) => {
+export const PaneHeader = ({ title, headingLevel = 2, description, mark, status, actions, secondary, back, drawerOpener, close, isLoading: ownLoading }: PaneHeaderProps) => {
     const isLoading = useIsLoading(ownLoading)
+    const secondaryItems = secondary?.items ?? []
+    const secondaryControls = secondary === undefined || secondaryItems.length === 0 ? null : (
+        <>
+            <span className="starci-core-pane-header-secondary" data-grammar-pane-header-secondary="buttons">
+                {secondaryItems.map((item) => (
+                    <Button key={item.id} variant={item.tone === "danger" ? "danger" : "border"} onPress={item.onPress} {...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled })}>
+                        {item.label}
+                    </Button>
+                ))}
+            </span>
+            <span className="starci-core-pane-header-secondary" data-grammar-pane-header-secondary="menu">
+                <DropdownMenu
+                    placement="bottom end"
+                    trigger={<IconButton variant="border" glyph="more" label={secondary.label} />}
+                    entries={secondaryItems.map((item) => ({
+                        id: item.id,
+                        label: item.label,
+                        onAction: item.onPress,
+                        ...(item.tone === undefined ? {} : { tone: item.tone }),
+                        ...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled }),
+                    }))}
+                />
+            </span>
+        </>
+    )
     const openerButton = drawerOpener === undefined ? null : <PaneDrawerOpener pane={drawerOpener.pane} icon={drawerOpener.icon} label={drawerOpener.label} />
     return (
         <div
@@ -76,8 +119,9 @@ export const PaneHeader = ({ title, headingLevel = 2, description, mark, status,
                 </div>
                 {description === undefined ? null : <Text role="caption" isLoading={isLoading}>{description}</Text>}
             </div>
-            {actions === undefined && openerButton === null && close === undefined ? null : (
+            {actions === undefined && secondaryControls === null && openerButton === null && close === undefined ? null : (
                 <span className="starci-core-pane-header-actions" data-contract="GAP-2" aria-hidden={isLoading || undefined}>
+                    {secondaryControls === null ? null : isLoading ? <SkeletonPlaceholder shape="block">{secondaryControls}</SkeletonPlaceholder> : secondaryControls}
                     {actions === undefined ? null : isLoading ? <SkeletonPlaceholder shape="block">{actions}</SkeletonPlaceholder> : actions}
                     {isLoading ? null : openerButton}
                     {close === undefined || isLoading ? null : <IconButton variant="border" label={close.label} onPress={close.onPress} />}
