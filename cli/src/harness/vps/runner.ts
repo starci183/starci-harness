@@ -224,7 +224,6 @@ export const hostRefusals = (policy: VpsPolicy, server: Pick<ManagedServer, "id"
     if (probe.usernsMax === 0 || probe.usernsClone === 0) reasons.push("unprivileged user namespaces are off (user.max_user_namespaces or kernel.unprivileged_userns_clone); rootless Docker needs them, and turning them on is a host security setting the owner decides")
     if (probe.usernsApparmor !== 0) reasons.push("kernel.apparmor_restrict_unprivileged_userns is 1: rootless Docker needs an AppArmor profile for rootlesskit (Docker's rootless docs), a host security setting the owner decides; nothing was changed")
     if (probe.docker === "") reasons.push(`no Docker engine: \`starci vps bootstrap ${server.id} --execute\` sets up Docker's repository and its pin, which the rootless extras are installed from`)
-    if (probe.panels.length > 0) reasons.push(`the box runs a hosting control panel (${probe.panels.join(", ")}); starci vps manages clean boxes only`)
     const runners = settings.repos.length * settings.count
     const caps = capsFor(runner, runners)
     const allowed = allowance(runner, probe, roles)

@@ -146,7 +146,7 @@ void test("the box refuses what rootless Docker or the runner cannot stand on, a
     assert.match(reasons({ usernsMax: 0 }), /user namespaces are off .* the owner decides/)
     assert.match(reasons({ usernsApparmor: 1 }), /apparmor_restrict_unprivileged_userns .* nothing was changed/)
     assert.match(reasons({ docker: "" }), /vps bootstrap .* --execute/)
-    assert.match(reasons({ panels: ["cpanel"] }), /control panel/)
+    assert.equal(reasons({ panels: ["directadmin"] }), "", "a control panel on the box is not the runners' concern (owner 2026-12-12)")
     assert.match(reasons({ imageDirFreeMb: 100 * 1024 }), /disk image needs 130G/)
     assert.equal(reasons({ imageDirFreeMb: 30 * 1024, imageMb: 130 * 1024 }), "", "an image already at its size needs no more disk")
 })

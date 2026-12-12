@@ -28,9 +28,10 @@ osFamilies:
   rocky: rhel
   centos: rhel
   rhel: rhel
-# `starci vps` owns only the stacks it installs; whatever else runs on a box (a hosting control panel, a web server on 80/443, its own
-# firewall, a Docker engine) is never a reason to refuse it (owner, 2026-12-12: whatever is installed, work around it, as long as the
-# domain comes out). Every bootstrap step reads what else is there first and adapts; `vps doctor` reports it as a fact.
+# The harness cares only about the stacks it installs (owner 2026-12-12: "chỉ quan tâm những stack cài vào"; and "không riêng gì direct
+# admin mà nó cài gì không quan tâm và tìm cách lách để vẫn tương thích nhé, miễn ra cái domain"): whatever else runs on a box (a hosting
+# control panel, a web server on 80/443, its own firewall, a Docker engine) is left alone and never a reason to refuse it. `host up`
+# deploys beside it, every `vps bootstrap` step reads what else is there first and adapts, and `vps doctor` reports it as a fact.
 bootstrap:
   # What else may run on a box: a control panel found by its folder, a listener on these ports that is not Docker's. Beside a panel,
   # sshd leaves the sshdKeep keys to the box (the panel's users keep their password and SFTP logins); an active CSF, firewalld or ufw

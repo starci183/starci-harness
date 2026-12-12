@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.234 - 2026-12-12
+
+- Changed (h-runner-panel-ok, owner 2026-12-12 "chỉ quan tâm những stack cài vào"): `host up` no longer refuses the GitHub runners (`ci.gh-runners`) on a box that runs a hosting control panel (DirectAdmin, cPanel, Plesk); the harness cares only about the stacks it installs. `vps bootstrap` keeps its clean-box preflight, since it rewrites the box's sshd and firewall.
+
 ## 1.1.0-alpha.233 - 2026-12-12
 
 - Changed: the CLI requires @starci/hfs@6.17.53, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
