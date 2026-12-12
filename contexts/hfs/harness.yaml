@@ -298,6 +298,11 @@ slots:
     presence: optional
     holds: the example server row of the managed VPS fleet ops/vps.yaml declares; the real inventory in this folder stays gitignored, as data the vps verbs validate
     rule: CONTRIB-9 data is data
+  - id: ops.vps-install
+    path: "ops/vps/install/*.yaml"
+    presence: optional
+    holds: one install file per managed server (schema starci/vps-install@1, names only, never an address or a secret), the stacks it runs, how they coexist with what the box already runs, its build keys and the URLs `starci vps verify` probes; the procedure /install-vps reads it
+    rule: CONTRIB-9 data is data
   - id: ops.vps-recipients
     path: "ops/vps/recipients.yaml"
     presence: required
