@@ -52,14 +52,14 @@ that hosts it now in the same expression.
   token and the owner's `cloudflare.enc.yaml` there. Either the owner copies those files into this host's `ops/vps/` (the machine is then
   that server again, doors included), or names a key file with `starci vps set <name> --ssh-key <path>`.
 
-## Clean boxes only
+## Only the stacks it installs
 
-`starci vps` is made for a clean, empty VPS, and bootstrap owns the whole box: the ops user and key, root by key only and password
-login off for everyone, a firewall that opens only ssh, 80 and 443, fail2ban, Docker at its pin, a swarm, Traefik on 80/443 and the
-Portainer UI behind the Cloudflare tunnel. A box that already runs a hosting control panel (DirectAdmin, cPanel, Plesk) or serves
-80/443 with anything but Docker is not clean: `vps doctor` reports it and `vps bootstrap` refuses it in its preflight
-(ops/vps.yaml `bootstrap.notClean`). Such a box, a shared-hosting server whose customers log in to SFTP with passwords among them,
-is handled by hand; the harness automates nothing around a panel.
+The harness cares only about the stacks it installs (owner 2026-12-12). A hosting control panel (DirectAdmin, cPanel, Plesk) or another
+server already on the box is left alone: `host up` deploys its services and runners beside it, `vps doctor` names the panel as a fact,
+and no step refuses the box for it. The one exception is `vps bootstrap`, which owns the whole box (the ops user and key, root by key
+only and password login off for everyone, a firewall that opens only ssh, 80 and 443, fail2ban, Docker at its pin, a swarm, Traefik on
+80/443 and the Portainer UI behind the Cloudflare tunnel): rewriting the sshd and firewall of a box a panel serves would cut the panel
+off, so its preflight still refuses a box that runs a panel or serves 80/443 with anything but Docker (ops/vps.yaml `bootstrap.notClean`).
 
 ## Two layers
 

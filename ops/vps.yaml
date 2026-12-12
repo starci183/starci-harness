@@ -28,9 +28,9 @@ osFamilies:
   rocky: rhel
   centos: rhel
   rhel: rhel
-# `starci vps` is made for a CLEAN, empty VPS: bootstrap owns the whole box. A box that already runs a hosting control panel or
-# serves 80/443 (shared hosting, a hand-built server) is not clean: `vps doctor` says so and `vps bootstrap` refuses it, and the owner
-# handles it by hand; nothing here automates around a panel.
+# The harness cares only about the stacks it installs (owner 2026-12-12: "chỉ quan tâm những stack cài vào"): a hosting control panel or
+# another server on the box (DirectAdmin, a hand-built server) is left alone, and the services and runners `host up` deploys go beside it.
+# Only `vps bootstrap`, which rewrites the whole box's sshd and firewall, still refuses a box that is not clean (`vps doctor` says so).
 bootstrap:
   # What makes a box not clean: a control panel found by its folder, or a listener on these ports that is not Docker's.
   notClean:
