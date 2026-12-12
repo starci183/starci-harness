@@ -77,7 +77,7 @@ function unknownKindFindings(files: string[], kinds: string[]) {
     const rest = file.slice(FEATURES.length).split('/');
     if (rest.length < 2 || kinds.includes(rest[0]!) || seen.has(rest[0]!)) continue;
     seen.add(rest[0]!);
-    findings.push(found(KIND_UNKNOWN, `${FEATURES}${rest[0]}/`, `${FEATURES}${rest[0]}/ is not a trigger kind: every folder of ${FEATURES} is one of the kinds ${kinds.join(', ')}, and a kind is used only once \`sides.be.kinds\` declares it and its patterns are enabled (BE_KIND_DECLARATION). Move \`${rest[0]}\` into the kind that triggers it (\`${FEATURES}<kind>/${rest[0]}/\`), or into \`be/src/modules/\` when it is a capability.`, { folder: rest[0], kinds }));
+    findings.push(found(KIND_UNKNOWN, `${FEATURES}${rest[0]}/`, `${FEATURES}${rest[0]}/ is not a trigger kind: every folder of ${FEATURES} is one of the kinds ${kinds.join(', ')}. Move \`${rest[0]}\` into the kind that triggers it (\`${FEATURES}<kind>/${rest[0]}/\`), or into \`be/src/modules/\` when it is a capability.`, { folder: rest[0], kinds }));
   }
   return findings;
 }
@@ -101,6 +101,32 @@ function transportFindings(files: string[], accepted: Map<string, Set<string>>) 
 
 const SSE_DIR = /^be\/src\/features\/realtime\/[a-z][a-z0-9-]*\/transport\/sse\//;
 const SSE_DOOR = /@Sse\s*\(|content-type['"`]?\s*[,:]\s*['"`]text\/event-stream|\.(?:type|contentType)\(\s*['"`]text\/event-stream/i;
+/** The source text with its `//` and block comments blanked; string, template and regex-free quoted text is kept, so a header string still matches. */
+function withoutComments(text: string): string {
+  let out = '';
+  let i = 0;
+  while (i < text.length) {
+    const c = text[i]!;
+    const next = text[i + 1];
+    if (c === '"' || c === "'" || c === '`') {
+      let j = i + 1;
+      while (j < text.length && text[j] !== c) j += text[j] === '\\' ? 2 : 1;
+      out += text.slice(i, j + 1);
+      i = j + 1;
+    } else if (c === '/' && next === '/') {
+      while (i < text.length && text[i] !== '\n') i += 1;
+    } else if (c === '/' && next === '*') {
+      const end = text.indexOf('*/', i + 2);
+      i = end < 0 ? text.length : end + 2;
+      out += ' ';
+    } else {
+      out += c;
+      i += 1;
+    }
+  }
+  return out;
+}
+
 const BE_SOURCE = /^be\/src\/.*\.[cm]?ts$/;
 
 /** BE_SSE_DOOR_PLACEMENT: an SSE door of a back-end source file (a spec or the non-unit test tree aside) outside a realtime channel's sse transport. */
@@ -110,7 +136,7 @@ function sseDoorFindings(files: string[], repoRoot: string | undefined) {
   for (const file of files) {
     if (!BE_SOURCE.test(file) || /\.spec\.[cm]?ts$/.test(file) || file.startsWith('be/src/tests/') || SSE_DIR.test(file)) continue;
     const text = readText(repoRoot, file);
-    if (text !== null && SSE_DOOR.test(text)) findings.push(found(SSE_PLACEMENT, file, `${file} opens a server-sent event stream (\`@Sse(\` or a text/event-stream content type) outside ${FEATURES}realtime/<channel>/transport/sse/: an SSE door is the one \`@Sse\` method of \`<channel>.controller.ts\` there; move the stream into a realtime channel (\`starci app add realtime <channel>\`).`));
+    if (text !== null && SSE_DOOR.test(withoutComments(text))) findings.push(found(SSE_PLACEMENT, file, `${file} opens a server-sent event stream (\`@Sse(\` or a text/event-stream content type) outside ${FEATURES}realtime/<channel>/transport/sse/: an SSE door is the one \`@Sse\` method of \`<channel>.controller.ts\` there; move the stream into a realtime channel (\`starci app add realtime <channel>\`).`));
   }
   return findings;
 }

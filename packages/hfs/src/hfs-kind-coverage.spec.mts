@@ -140,6 +140,7 @@ test(`BE_SSE_DOOR_PLACEMENT accepts the door of a realtime channel and files tha
     'be/src/features/realtime/room/transport/sse/room.controller.ts': `@Controller()\nclass C { @Sse() s() {} }\n`,
     'be/src/features/realtime/room/transport/sse/room.controller.spec.ts': `@Sse()\n`,
     'be/src/features/api/orders/transport/http/orders.controller.spec.ts': `@Sse()\n`,
+    'be/src/features/api/orders/transport/http/notes.controller.ts': `// use @Sse( in realtime\n/** Sets Content-Type: text/event-stream there. */\nclass N {}\n`,
     'be/src/tests/integration/room.integration.spec.ts': `headers: { Accept: 'text/event-stream' }\n`,
     'be/src/features/api/orders/transport/http/orders.controller.ts': `headers: { Accept: 'text/event-stream' } // Sse is documented elsewhere\n`,
   });

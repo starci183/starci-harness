@@ -5769,7 +5769,7 @@ rules:
       - {path: packages/hfs/src/databases.spec.mjs}
   - id: R455
     code: "BE_KIND_UNKNOWN"
-    law: "Every folder of `be/src/features/` is a trigger kind of the slot manifest (api, webhooks, realtime, saga, reactors, jobs, cli, client-cli), and a kind is used only once `sides.be.kinds` declares it with its patterns (R179)."
+    law: "Every folder of `be/src/features/` is a trigger kind of the slot manifest (api, webhooks, realtime, saga, reactors, jobs, cli, client-cli), and declaring a kind in use with its patterns is R179's (BE_KIND_DECLARATION)."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["BE_KIND_UNKNOWN"]
