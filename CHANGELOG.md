@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.237 - 2026-12-12
+
+- Changed (h-install-vps-primitives, owner 2026-12-12 "bản chất là harness đọc context call cli thôi"): `/install-vps` is the agent reading the server's file and the box's facts and calling CLI primitives; the CLI holds no decision table. `vps install <id>` now only validates `ops/vps/install/<id>.yaml`, prints the `vps add|set` that writes it into config.yaml, the primitives and the verify URLs' answers, and reaches no server (no `--execute`); the new `vps scan <id>` prints the box's facts read-only (panel, web listeners, firewall and its ports, CSF `DOCKER`, Docker, swarm, k3s, cgroup, Traefik's addresses, build keys). `INSTALL_TABLE` and the projected run are removed; the fact-to-primitive guide is `skills/install-vps/SKILL.md` "Facts to primitives".
+
 ## 1.1.0-alpha.236 - 2026-12-12
 
 - Added (h-install-vps, owner 2026-12-12): `starci vps install <id> [--execute]` and the skill `/install-vps <id>` (`skills/install-vps/`), the one way to install or repair a VPS. One tracked file per server, `ops/vps/install/<id>.yaml` (schema `starci/vps-install@1`: the `<role>.<service>` stacks of ops/host-roles.yaml with their settings, how to coexist with sshd, the firewall, Docker and another web server already on the box, build keys, verify URLs; names only, the login is the gitignored inventory entry of the same id). The verb probes the box read-only, runs a decision table in code (`INSTALL_TABLE`, cli/src/harness/vps/install.ts: adopt, coexist, own, skip or stop per concern; a fact no row knows stops), projects the findings onto `vps add|set`, `vps bootstrap`, `vps swarm init`, `host up --host` and `vps build-key add`, and ends with the verify probes (200 each). The file of sv-hk-1 (DirectAdmin, CSF, Traefik on the second address, BuildKit, monitoring, Jenkins, 3 runners for nivoos/nivoos) is added; AGENTS.md and contexts/harness/managed-vps.md "Install from one file" make it the rule. The npm package leaves `ops/vps/install` out.
