@@ -28,17 +28,21 @@ osFamilies:
   rocky: rhel
   centos: rhel
   rhel: rhel
-# `starci vps` is made for a CLEAN, empty VPS: bootstrap owns the whole box. A box that already runs a hosting control panel or
-# serves 80/443 (shared hosting, a hand-built server) is not clean: `vps doctor` says so and `vps bootstrap` refuses it, and the owner
-# handles it by hand; nothing here automates around a panel.
+# `starci vps` owns only the stacks it installs; whatever else runs on a box (a hosting control panel, a web server on 80/443, its own
+# firewall, a Docker engine) is never a reason to refuse it (owner, 2026-12-12: whatever is installed, work around it, as long as the
+# domain comes out). Every bootstrap step reads what else is there first and adapts; `vps doctor` reports it as a fact.
 bootstrap:
-  # What makes a box not clean: a control panel found by its folder, or a listener on these ports that is not Docker's.
-  notClean:
+  # What else may run on a box: a control panel found by its folder, a listener on these ports that is not Docker's. Beside a panel,
+  # sshd leaves the sshdKeep keys to the box (the panel's users keep their password and SFTP logins); an active CSF, firewalld or ufw
+  # is adopted (the ports added, never replaced, CSF never restarted under Docker); with 80/443 held, the edge answers on a secondary
+  # address (a server file's ingress.edgeAddress).
+  coexist:
     panels:
       directadmin: /usr/local/directadmin
       cpanel: /usr/local/cpanel
       plesk: /usr/local/psa
     ports: [80, 443]
+    sshdKeep: [PasswordAuthentication, KbdInteractiveAuthentication, PermitRootLogin, MaxAuthTries]
   # The non-root user every later verb logs in as (sudo without a password, key only); root keeps key login for recovery.
   opsUser: starci-ops
   # Written to /etc/ssh/sshd_config.d/00-starci.conf (first match wins in sshd), validated with `sshd -t` before the reload.
@@ -54,7 +58,9 @@ bootstrap:
   # Only these ports are open; `ssh` is the server's sshPort. Swarm's 2377/7946/4789 stay closed while a server is a one-node swarm.
   # CSF beside Docker: csf.conf DOCKER="0" (csf fails on `iptables -N DOCKER` once Docker made the chain first, and stays dead),
   # TESTING="0" (testing mode keeps lfd off), and /etc/csf/csfpost.sh restarts Docker after every csf restart so its chains come back;
-  # a change restarts in the order: stop docker, clear csf.error, restart csf and lfd, start docker.
+  # a change restarts in the order: stop docker, clear csf.error, restart csf and lfd, start docker. That managed path is for a box with
+  # nothing else on it; a firewall a box already runs is adopted instead (coexist above): CSF gets the ports in TCP_IN plus one live
+  # iptables rule each, never a `csf -r`, which would flush Docker's chains.
   firewall:
     byFamily:
       debian: ufw
