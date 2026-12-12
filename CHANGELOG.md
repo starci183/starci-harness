@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 1.1.0-alpha.240 - 2026-12-12
 
+- Changed: the CLI requires @starci/hfs@6.17.54, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Fixed (h-ssh-stream-env): `vps exec` streams ssh through the shared tool runner (shared/exec.ts, a new `onData` option) instead of a spawn of its own. The Sonar new-code gate on main failed its security rating on that spawn's PATH lookup (S4036).
 
 ## 1.1.0-alpha.239 - 2026-12-12
