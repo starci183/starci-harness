@@ -106,19 +106,22 @@ inventory file (`monitor.components`).
 **The harness reads context and calls the CLI** (owner 2026-12-12: "bản chất là harness đọc context call cli thôi"). The CLI holds
 primitives only, each idempotent, a dry run with its rollbacks until `--execute`; the decisions are the skill's text, never a CLI engine:
 
-1. `starci vps install <id>` validates the file (schema, role catalog, settings) and prints the `vps add|set` that writes it into this
-   host's config.yaml, the primitives and the verify URLs' answers now. It reaches no server.
+1. `starci vps verify <id>` validates the file (schema, role catalog, settings), prints the `vps add|set` that writes it into this
+   host's config.yaml when they differ, and probes the verify URLs; red unless each answers 200. It reaches no server.
 2. `starci vps scan <id>` prints the box's facts, read-only: OS, control panel, the non-Docker listeners on 80/443, the firewall and its
    open TCP ports (CSF's `DOCKER` too), Docker and the swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's
    keys, and the server file's ssh port, ingress and edge address. It judges nothing (`vps doctor` judges against ops/vps.yaml).
 3. The skill reads the file and the facts and picks the primitives ([skills/install-vps/SKILL.md](../../skills/install-vps/SKILL.md)
-   "Facts to primitives"): `vps bootstrap` (Docker at its pin, ports added to the box's firewall, adapting to a panel), `vps swarm init`,
-   `host up --host <id>` (every missing service of the roles, each with its rollback; running ones adopted), `vps edge address`,
-   `vps build-key add`. Each runs as a dry run, then with `--execute` on the owner's yes, in order, stopping at the first failure.
-4. `vps install <id>` again: every verify URL answers 200 and the config.yaml entry matches the file.
+   "Facts to primitives"): `vps bootstrap`, `vps install <component> <id>` (docker, edge `--ip`, monitor, buildkit `--repo`, runners
+   `--repo --count --label`; k3s is declared, not built), `vps swarm init`, `host up --host <id>`. Each component is a thin mapping onto
+   the verbs that already deploy it (`cli/src/harness/vps/install.ts` `componentCommands`). Each runs as a dry run, then with `--execute`
+   on the owner's yes, in order, stopping at the first failure.
+4. `vps verify <id>` again: green.
 
-A fact the skill does not cover stops the agent, who tells the owner and proposes the primitive or skill line that handles it (a lane);
-nothing is typed on the box outside a primitive.
+**`starci vps` is the only way to run anything on a server** (owner 2026-12-12). A primitive when one exists; otherwise the step is a
+script file run by `starci vps exec <id> --script <file> [--timeout <s>]`: a dry run prints it with its sha256, `--execute` runs it as root
+(`sudo -n` when the sealed login is the ops user) over the sealed login, streams its output redacted, and appends one json line to
+`<runtime>/vps-exec.log`. Never raw ssh, never an ad-hoc script outside the harness; a custom script that repeats becomes a primitive in a lane.
 
 **Coexist, never refuse** ("Only the stacks it installs"): a panel, a firewall, a Docker or a k3s already on the box is adopted or lived
 beside; Traefik goes on a second address when another web server keeps the host's 80/443 (`web: secondary-ip`, the server file's
@@ -187,7 +190,9 @@ stdin (`cli/src/harness/vps/ssh.ts`, the pattern of @starci/hfs `stack/remote.mt
 | `vps set <name> --roles ... [--setting <role>.<service>.<key>=<value>]` · `vps show <name>` · `vps remove <name>` | changes a machine's roles (`+starci.sonar,-starci.embed`), a service's settings (`ci.gh-runners.count=6`; no `=` drops it back to the default) or its login, shows it with the services its roles turn on and its settings, forgets it (the server untouched) |
 | `vps list [--offline]` | this host's machines with their roles, then the fleet with health: reachable, uptime, CPU, load, memory, disk, failed SSH logins in the window, swarm nodes and services, the UI and panel links; alerts by `health` of ops/vps.yaml |
 | `vps add <id> --host --os --provider [--port] [--user] [--panel-kind] [--panel-url] [--project ...] [--ingress] [--firewall] [--role] [--generate-key] [--fingerprint]` | writes `<id>.yaml`, seals `VPS_USER`, `privateKey`, `knownHosts` in `<id>.enc.yaml` to the owner key |
-| `vps install <id>` | validates the server's file `ops/vps/install/<id>.yaml`, prints the `vps add\|set` that writes it into config.yaml, the primitives and the verify URLs' answers; reaches no server ("Install from one file") |
+| `vps install <component> <id>` | one component through the verbs that deploy it: docker (bootstrap), edge [--ip] (edge up, edge address), monitor (monitor up), buildkit [--repo] (config.yaml, host up, build-key add), runners --repo [--count] [--label] (config.yaml, host up); k3s refused, not built ("Install from one file") |
+| `vps verify <id>` | the server's file `ops/vps/install/<id>.yaml` validates, config.yaml matches it (else the `vps add\|set`), every verify URL answers 200; reaches no server |
+| `vps exec <id> --script <file> [--timeout <s>]` | the escape hatch: a local script as root over the sealed login, output streamed and redacted, logged in `<runtime>/vps-exec.log` |
 | `vps scan <id>` | the box's facts, read-only, judged by nothing: what the skill `/install-vps` reads ("Install from one file") |
 | `vps doctor <id>` | read-only: whether the box is clean, sshd's effective settings, public listening ports, firewall, fail2ban or lfd, Docker against its pin, swarm, pending security updates and reboot |
 | `vps bootstrap <id>` | refuses a box that is not clean; then ops user, sshd drop-in (`sshd -t` before reload), firewall (ufw, firewalld or a CSF the owner installed: 80, 443 and ssh only; CSF with DOCKER="0" and a csfpost.sh that restarts Docker), fail2ban or CSF lfd, automatic security updates, Docker at `contexts/stack/pins.yaml` `hosts.docker-ce`; the login moves to the ops user only after it is proven |

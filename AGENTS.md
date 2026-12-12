@@ -50,9 +50,13 @@ A procedure that has no skill yet is written as one, in a lane, before it is run
 |---|---|---|
 | `/starci` (default) | all coding work: lanes, gates, land, `app check`, workflows | [skills/starci](skills/starci/SKILL.md) |
 | `/design` | drawing a canvas or a design board, published as an Artifact | [skills/design](skills/design/SKILL.md), which runs [skills/claude-design](skills/claude-design/SKILL.md) |
-| `/install-vps <id>` | installing or repairing a VPS from its file `ops/vps/install/<id>.yaml` (Traefik, monitoring, BuildKit and build keys, runners): the agent reads the file and `starci vps scan <id>` and calls the CLI primitives (`vps bootstrap`, `vps swarm init`, `host up --host`, `vps build-key add`), each a dry run, then `--execute` with the owner's yes; a fact the skill does not cover stops, never a hand fix on the box ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file") | [skills/install-vps](skills/install-vps/SKILL.md) |
+| `/install-vps <id>` | installing or repairing a VPS from its file `ops/vps/install/<id>.yaml` (Traefik, monitoring, BuildKit and build keys, runners): the agent reads the file and `starci vps scan <id>` and calls the `starci vps` primitives (`vps bootstrap`, `vps install <component>`, `vps swarm init`, `host up --host`), each a dry run, then `--execute` with the owner's yes, and ends with `vps verify <id>` green ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file") | [skills/install-vps](skills/install-vps/SKILL.md) |
 | `/release` (planned) | the harness release train, or an app release | not written yet |
 | `/deploy` (planned) | one unit's deploy, then its domain and migration checks | not written yet |
+
+`starci vps` is the only way to run anything on a server: a primitive when one exists, otherwise `starci vps exec <id> --script <file>`
+(the sealed login, logged); never raw ssh and never an ad-hoc script outside the harness. A custom script that repeats becomes a
+primitive in a lane ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file").
 
 ## Misc work: read misc/ first
 

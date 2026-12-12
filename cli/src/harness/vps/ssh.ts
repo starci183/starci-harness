@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process"
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir, userInfo } from "node:os"
 import { join } from "node:path"
@@ -31,6 +32,8 @@ export interface RemoteScript {
     readonly root: boolean
     readonly secrets?: Readonly<Record<string, string>>
     readonly timeoutMs: number
+    /** Told each output line as it arrives, redacted (`vps exec` streams); without it the output is only captured. */
+    readonly onLine?: (line: string, stream: "stdout" | "stderr") => void
 }
 
 /** An open session: runs scripts, then closes (the key file is overwritten and the folder removed). */
@@ -97,6 +100,47 @@ export const sshArgv = (target: Pick<SshTarget, "host" | "port" | "user" | "conn
     `${target.user}@${target.host}`,
 ]
 
+/** Runs ssh with the script on stdin, telling each redacted line as it arrives, and kills it at the deadline. */
+const streamTool = (argv: readonly string[], cwd: string, input: string, timeoutMs: number, onLine: (line: string, stream: "stdout" | "stderr") => void): Promise<ToolRun> =>
+    new Promise((settle) => {
+        const child = spawn("ssh", [...argv], { cwd, windowsHide: true, stdio: ["pipe", "pipe", "pipe"] })
+        const text = { stdout: "", stderr: "" }
+        const rest = { stdout: "", stderr: "" }
+        let timedOut = false
+        const timer = setTimeout(() => {
+            timedOut = true
+            child.kill("SIGKILL")
+        }, timeoutMs)
+        const take = (stream: "stdout" | "stderr") => (chunk: Buffer): void => {
+            const lines = (rest[stream] + chunk.toString("utf8")).split(/\r?\n/)
+            rest[stream] = lines.pop() ?? ""
+            for (const line of lines) {
+                const clean = redactSecrets(line)
+                text[stream] += `${clean}\n`
+                onLine(clean, stream)
+            }
+        }
+        child.stdout.on("data", take("stdout"))
+        child.stderr.on("data", take("stderr"))
+        const finish = (code: number | null): void => {
+            clearTimeout(timer)
+            for (const stream of ["stdout", "stderr"] as const)
+                if (rest[stream] !== "") {
+                    const clean = redactSecrets(rest[stream])
+                    text[stream] += clean
+                    onLine(clean, stream)
+                    rest[stream] = ""
+                }
+            settle({ stdout: text.stdout.trim(), stderr: `${text.stderr.trim()}${timedOut ? `\ntimed out after ${String(Math.round(timeoutMs / 1000))}s; ssh was killed` : ""}`.trim(), exitCode: code ?? 1, timedOut })
+        }
+        child.on("error", (error) => {
+            text.stderr += error.message
+            finish(1)
+        })
+        child.on("close", finish)
+        child.stdin.end(input)
+    })
+
 /** Opens a session over the sealed key and known_hosts; refuses a target with no pinned host key (a server is added first). */
 export const openSession = async (target: SshTarget): Promise<SshSession> => {
     if (!ACCOUNT.test(target.user) || !ACCOUNT.test(target.host) || target.host.startsWith("-") || target.user.startsWith("-")) throw new Refusal("VPS_SSH_TARGET", "the login user or host holds characters ssh does not take")
@@ -122,7 +166,8 @@ export const openSession = async (target: SshTarget): Promise<SshSession> => {
     }
     const argv = sshArgv(target, keyFile, knownFile)
     const run = async (remote: RemoteScript): Promise<ToolRun> => {
-        const result = await captureTool("ssh", [...argv, remoteCommand(target.user, remote.root)], dir, { input: remoteInput(remote), timeoutMs: remote.timeoutMs })
+        const command = [...argv, remoteCommand(target.user, remote.root)]
+        const result = remote.onLine === undefined ? await captureTool("ssh", command, dir, { input: remoteInput(remote), timeoutMs: remote.timeoutMs }) : await streamTool(command, dir, remoteInput(remote), remote.timeoutMs, remote.onLine)
         // Whatever the server answers is redacted once more: a script never prints a secret, and a slip is caught here.
         const values = Object.values(remote.secrets ?? {})
         const scrub = (text: string): string => values.reduce((out, value) => (value.length >= 6 ? out.replaceAll(value, "[redacted]") : out), redactSecrets(text))

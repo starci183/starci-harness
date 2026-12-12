@@ -9,7 +9,7 @@ import { parse } from "yaml"
 import { loadHostRoles } from "../host-roles.js"
 import type { Machine } from "../machines.js"
 import { loadBuildkit } from "./buildkit.js"
-import { installIds, loadInstallSpec, machineCommand, parseInstallSpec, readScanFacts, scanScript, wantedMachine } from "./install.js"
+import { componentCommands, componentOf, installIds, loadInstallSpec, machineCommand, parseInstallSpec, readScanFacts, scanScript, wantedMachine } from "./install.js"
 import { loadVpsPolicy } from "./policy.js"
 
 const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
@@ -84,4 +84,26 @@ void test("the config.yaml entry: added when missing, left when equal, the roles
     assert.equal(machineCommand(catalog, "sv-hk-1", done, wanted), null)
     const more: Machine = { ...done, settings: { "ci.gh-runners": { repos: ["nivoos/nivoos"], labels: ["nivo-build"], count: 5 } } }
     assert.deepEqual(machineCommand(catalog, "sv-hk-1", more, wanted), ["vps", "set", "sv-hk-1", "--setting", "ci.gh-runners.count=3"])
+})
+
+void test("vps install <component> maps each component onto the verbs that deploy it", () => {
+    const line = (commands: ReturnType<typeof componentCommands>): string[] => commands.map((command) => `${command.argv.join(" ")}${command.local ? " (local)" : ""}`)
+    const none = { repos: [], labels: [] }
+    const box: Machine = { roles: ["monitor"], services: {}, settings: {}, adopted: {} }
+    assert.deepEqual(line(componentCommands(catalog, "docker", "box-1", box, none)), ["vps bootstrap box-1"])
+    assert.throws(() => componentCommands(catalog, "k3s", "box-1", box, none), /declared, not built/)
+    assert.deepEqual(line(componentCommands(catalog, "edge", "box-1", box, { ...none, ip: "203.0.113.11" })), ["vps edge up box-1", "vps edge address box-1 203.0.113.11"])
+    assert.throws(() => componentCommands(catalog, "edge", "box-1", box, { ...none, ip: "not-an-ip" }), /no IP/)
+    assert.deepEqual(line(componentCommands(catalog, "monitor", "box-1", box, none)), ["vps monitor up box-1"])
+    assert.deepEqual(line(componentCommands(catalog, "buildkit", "box-1", box, { ...none, repos: ["acme/shop"] })), ["vps set box-1 --roles +starci.buildkit (local)", "host up --host box-1", "vps build-key add box-1 --repo acme/shop"])
+    assert.deepEqual(line(componentCommands(catalog, "runners", "box-1", box, { repos: ["acme/shop"], count: "3", labels: ["nivo-build"] })), [
+        "vps set box-1 --roles +ci.gh-runners --setting ci.gh-runners.repos=acme/shop --setting ci.gh-runners.count=3 --setting ci.gh-runners.labels=nivo-build (local)",
+        "host up --host box-1",
+    ])
+    // Already on with the same settings: only host up, which deploys what is missing.
+    const running: Machine = { roles: ["ci"], services: {}, settings: { "ci.gh-runners": { repos: ["acme/shop"], count: 3, labels: ["nivo-build"] } }, adopted: {} }
+    assert.deepEqual(line(componentCommands(catalog, "runners", "box-1", running, { repos: ["acme/shop"], count: "3", labels: ["nivo-build"] })), ["host up --host box-1"])
+    assert.throws(() => componentCommands(catalog, "runners", "box-1", box, none), /needs --repo/)
+    assert.throws(() => componentCommands(catalog, "buildkit", "box-1", undefined, none), /no machine of this host/)
+    assert.throws(() => componentOf("sv-hk-1"), /VPS_COMPONENT_UNKNOWN|vps install takes/)
 })

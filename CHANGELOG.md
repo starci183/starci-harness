@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.238 - 2026-12-12
+
+- Changed (h-vps-primitives, owner 2026-12-12): every server primitive lives under `starci vps`. `vps install <component> <id> [--execute]` installs one component through the verbs that already deploy it: docker (`vps bootstrap`), edge `[--ip]` (`vps edge up`, `vps edge address`), monitor (`vps monitor up`), buildkit `[--repo]` (starci.buildkit on in config.yaml, `host up --host`, `vps build-key add`), runners `--repo [--count] [--label]` (ci.gh-runners on with its settings, `host up --host`); k3s is refused, declared and not built. The file check moves to `vps verify <id>` (the file validates, config.yaml matches it, every verify URL answers 200; red otherwise). Added `vps exec <id> --script <file> [--timeout <s>] [--execute]`, the escape hatch when no primitive fits: a local script as root over the sealed login (`sudo -n` for the ops user), its output streamed and redacted, one json line appended to `<runtime>/vps-exec.log`; the ssh session gains an optional line stream for it. AGENTS.md: `starci vps` is the only way to run anything on a server; never raw ssh or an ad-hoc script outside the harness.
+
 ## 1.1.0-alpha.237 - 2026-12-12
 
 - Changed (h-install-vps-primitives, owner 2026-12-12 "bản chất là harness đọc context call cli thôi"): `/install-vps` is the agent reading the server's file and the box's facts and calling CLI primitives; the CLI holds no decision table. `vps install <id>` now only validates `ops/vps/install/<id>.yaml`, prints the `vps add|set` that writes it into config.yaml, the primitives and the verify URLs' answers, and reaches no server (no `--execute`); the new `vps scan <id>` prints the box's facts read-only (panel, web listeners, firewall and its ports, CSF `DOCKER`, Docker, swarm, k3s, cgroup, Traefik's addresses, build keys). `INSTALL_TABLE` and the projected run are removed; the fact-to-primitive guide is `skills/install-vps/SKILL.md` "Facts to primitives".
