@@ -321,6 +321,7 @@ ${writeFile(delegate, "644", "root")}
 grep -q "^$U:" /etc/subuid || { usermod --add-subuids "$(( 100000 + UID_ * ${String(policy.rootless.subids)} ))-$(( 100000 + (UID_ + 1) * ${String(policy.rootless.subids)} - 1 ))" "$U"; C=changed; }
 grep -q "^$U:" /etc/subgid || { usermod --add-subgids "$(( 100000 + UID_ * ${String(policy.rootless.subids)} ))-$(( 100000 + (UID_ + 1) * ${String(policy.rootless.subids)} - 1 ))" "$U"; C=changed; }
 if [ ! -f "/var/lib/systemd/linger/$U" ]; then loginctl enable-linger "$U"; C=changed; fi
+if [ ! -S "$RT/bus" ]; then systemctl start "user@$UID_.service"; C=changed; fi
 for I in $(seq 1 30); do [ -S "$RT/bus" ] && break; sleep 1; done
 [ -S "$RT/bus" ] || { echo "the user manager of $U did not start" >&2; exit 7; }
 echo "$C"`,
