@@ -958,6 +958,39 @@ BE_KIND_EMPTY:
   owner: op-retry
   kind: check-finding
 
+BE_KIND_UNKNOWN:
+  title: "Every folder of be/src/features is a trigger kind"
+  title_vi: "Thư mục trong be/src/features không phải loại kích hoạt"
+  meaning_vi: "Một thư mục của `be/src/features/` không phải là loại nào trong danh sách loại kích hoạt (api, webhooks, realtime, saga, reactors, jobs, cli, client-cli)."
+  causes_vi:
+    - "Vi phạm luật R455: `features/` chỉ có thư mục loại; một thư mục khác (ví dụ `license/`) không thuộc loại nào nên không có slot và không có luật nào áp dụng."
+    - "Capability được đặt vào `features/` thay vì `modules/`, hoặc feature được đặt ngoài thư mục loại của nó."
+  nextStep_vi: "Op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra: chuyển thư mục vào loại kích hoạt nó (`features/<loại>/<tên>/`) hoặc vào `be/src/modules/` nếu là capability."
+  owner: op-retry
+  kind: check-finding
+
+BE_KIND_TRANSPORT:
+  title: "A feature transport folder is a protocol its kind accepts"
+  title_vi: "Thư mục transport của feature không thuộc giao thức mà loại này nhận"
+  meaning_vi: "Một thư mục `transport/<giao thức>/` của feature chứa giao thức mà loại feature đó không nhận (ví dụ `sse` trong feature api, `http` trong job)."
+  causes_vi:
+    - "Vi phạm luật R456: mỗi loại chỉ nhận các transport mà slot của nó khai báo (api graphql, http, message; realtime sse, websocket, graphql; webhooks http; jobs queue; reactors và saga message)."
+    - "Cửa SSE hoặc socket đặt trong feature api, hoặc controller http đặt trong job."
+  nextStep_vi: "Op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra: chuyển cửa vào loại có transport đó (SSE vào một kênh `realtime`) hoặc đổi sang transport mà loại nhận."
+  owner: op-retry
+  kind: check-finding
+
+BE_SSE_DOOR_PLACEMENT:
+  title: "An SSE door lives only in a realtime channel sse transport"
+  title_vi: "Cửa SSE nằm ngoài transport sse của kênh realtime"
+  meaning_vi: "Một tệp nguồn back end mở luồng server-sent events (`@Sse(` hoặc content type `text/event-stream`) bên ngoài `be/src/features/realtime/<kênh>/transport/sse/`."
+  causes_vi:
+    - "Vi phạm luật R457: cửa SSE là phương thức `@Sse` duy nhất của `<kênh>.controller.ts` trong kênh realtime, để chỗ cô lập topic theo principal chỉ có một nơi."
+    - "Luồng sự kiện được viết trong controller api hoặc trong một module khác."
+  nextStep_vi: "Op vừa tạo ra bản này sẽ được chạy lại để sửa theo lời nhắn của bộ kiểm tra: chuyển luồng vào một kênh realtime (`starci app add realtime <kênh>`)."
+  owner: op-retry
+  kind: check-finding
+
 BE_KIND_ISOLATION:
   title: "No feature kind imports another kind"
   title_vi: "Một loại feature import trực tiếp loại feature khác"

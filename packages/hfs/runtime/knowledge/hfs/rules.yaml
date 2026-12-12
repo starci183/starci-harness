@@ -5767,3 +5767,45 @@ rules:
       - packages/hfs/src/databases.spec.mjs
     witness:
       - {path: packages/hfs/src/databases.spec.mjs}
+  - id: R455
+    code: "BE_KIND_UNKNOWN"
+    law: "Every folder of `be/src/features/` is a trigger kind of the slot manifest (api, webhooks, realtime, saga, reactors, jobs, cli, client-cli), and declaring a kind in use with its patterns is R179's (BE_KIND_DECLARATION)."
+    kinds: [check]
+    gates: [settle, land, ci]
+    failureCodes: ["BE_KIND_UNKNOWN"]
+    enforcers:
+      - {kind: hfs, id: kind-unknown, at: scripts/hfs/rules/kinds.mjs}
+    docs:
+      - contexts/code/be/folder.md#be-folder-1-four-responsibility-roots
+    proves:
+      - {path: packages/hfs/src/hfs-kind-coverage.spec.mjs, codes: [BE_KIND_UNKNOWN]}
+    witness:
+      - {path: packages/hfs/src/hfs-kind-coverage.spec.mjs, codes: [BE_KIND_UNKNOWN]}
+  - id: R456
+    code: "BE_KIND_TRANSPORT"
+    law: "A feature's `transport/<protocol>/` folder holds a protocol its kind accepts, as the transport slots of the manifest declare (api graphql, http and message; realtime sse, websocket and graphql; webhooks http; jobs queue; reactors and saga message)."
+    kinds: [check]
+    gates: [settle, land, ci]
+    failureCodes: ["BE_KIND_TRANSPORT"]
+    enforcers:
+      - {kind: hfs, id: kind-transport, at: scripts/hfs/rules/kinds.mjs}
+    docs:
+      - contexts/code/be/folder.md#be-folder-1-four-responsibility-roots
+    proves:
+      - {path: packages/hfs/src/hfs-kind-coverage.spec.mjs, codes: [BE_KIND_TRANSPORT]}
+    witness:
+      - {path: packages/hfs/src/hfs-kind-coverage.spec.mjs, codes: [BE_KIND_TRANSPORT]}
+  - id: R457
+    code: "BE_SSE_DOOR_PLACEMENT"
+    law: "An SSE door (an `@Sse(` method or a `text/event-stream` content type) of back-end source exists only under `be/src/features/realtime/<channel>/transport/sse/`."
+    kinds: [check]
+    gates: [settle, land, ci]
+    failureCodes: ["BE_SSE_DOOR_PLACEMENT"]
+    enforcers:
+      - {kind: hfs, id: sse-door-placement, at: scripts/hfs/rules/kinds.mjs}
+    docs:
+      - contexts/code/be/realtime.md#be-realtime-1-a-channel-is-a-kind-folder-with-one-door
+    proves:
+      - {path: packages/hfs/src/hfs-kind-coverage.spec.mjs, codes: [BE_SSE_DOOR_PLACEMENT]}
+    witness:
+      - {path: packages/hfs/src/hfs-kind-coverage.spec.mjs, codes: [BE_SSE_DOOR_PLACEMENT]}

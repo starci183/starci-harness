@@ -47,7 +47,7 @@ export function appRootFindings({ repoRoot, files, all, repo, resolver, pins, ph
     ...contractCompatFindings({ repoRoot, files: all }),
     ...eventClassContractFindings({ repoRoot, files: all, repo }),
     ...serviceFindings({ repoRoot, files: all, repo }),
-    ...(be ? kindFindings({ files: all, repo }) : []),
+    ...(be ? kindFindings({ files: all, repo, repoRoot }) : []),
     ...(be ? testInfraPlacementFindings({ repoRoot, files: all }) : []),
     ...(be && fe ? feContractFindings({ repoRoot, files: all }) : []),
     ...pipelineFindings({ repoRoot, files, pins }),

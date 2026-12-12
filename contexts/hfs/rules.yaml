@@ -3230,3 +3230,27 @@ rules:
     enforcers:
       - {kind: hfs, id: databases}
     covers: repo/db-databases-missing
+  - id: R455
+    code: BE_KIND_UNKNOWN
+    law: Every folder of `be/src/features/` is a trigger kind of the slot manifest (api, webhooks, realtime, saga, reactors, jobs, cli, client-cli), and declaring a kind in use with its patterns is R179's (BE_KIND_DECLARATION).
+    failureCodes:
+      - BE_KIND_UNKNOWN
+    enforcers:
+      - {kind: hfs, id: kind-unknown}
+    covers: repo/be-kind-unknown
+  - id: R456
+    code: BE_KIND_TRANSPORT
+    law: A feature's `transport/<protocol>/` folder holds a protocol its kind accepts, as the transport slots of the manifest declare (api graphql, http and message; realtime sse, websocket and graphql; webhooks http; jobs queue; reactors and saga message).
+    failureCodes:
+      - BE_KIND_TRANSPORT
+    enforcers:
+      - {kind: hfs, id: kind-transport}
+    covers: repo/be-kind-transport
+  - id: R457
+    code: BE_SSE_DOOR_PLACEMENT
+    law: An SSE door (an `@Sse(` method or a `text/event-stream` content type) of back-end source exists only under `be/src/features/realtime/<channel>/transport/sse/`.
+    failureCodes:
+      - BE_SSE_DOOR_PLACEMENT
+    enforcers:
+      - {kind: hfs, id: sse-door-placement}
+    covers: repo/be-sse-door-placement
