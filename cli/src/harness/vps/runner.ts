@@ -261,6 +261,7 @@ const userStep = (policy: RunnerPolicy): PlanStep =>
 U=${shellQuote(policy.user)}; H=${shellQuote(policy.home)}
 C=unchanged
 if ! id -u "$U" >/dev/null 2>&1; then useradd --no-create-home --home-dir "$H" --shell /bin/bash "$U"; C=changed; fi
+if [ "$(getent passwd "$U" | cut -d: -f6)" != "$H" ]; then systemctl stop "user@$(id -u "$U").service" >/dev/null 2>&1 || true; usermod -d "$H" "$U"; C=changed; fi
 passwd -l "$U" >/dev/null 2>&1 || true
 for G in docker sudo wheel admin; do if id -nG "$U" | tr ' ' '\\n' | grep -qx "$G"; then gpasswd -d "$U" "$G" >/dev/null; C=changed; fi; done
 echo "$C"`,
@@ -274,9 +275,12 @@ const diskStep = (policy: RunnerPolicy, caps: RunnerCaps): PlanStep =>
         `
 U=${shellQuote(policy.user)}; H=${shellQuote(policy.home)}; IMG=${shellQuote(policy.image)}; WANT=${String(caps.diskMb)}
 C=unchanged
+if [ -f "$IMG" ]; then chmod 600 "$IMG"; fi; for D in "$(dirname "$IMG")" "$(dirname "$H")"; do if [ -d "$D" ] && [ "$(stat -c %a "$D")" != 755 ]; then chmod 755 "$D"; C=changed; fi; done
+OLD=$(awk -v img="$IMG" -v h="$H" '$1 == img && $2 != h {print $2}' /etc/fstab)
+for P in $OLD; do if mountpoint -q "$P"; then umount "$P"; fi; sed -i "\\|^$IMG $P ext4 |d" /etc/fstab; rmdir "$P" 2>/dev/null || true; C=changed; done
 if ! mountpoint -q "$H"; then
 if [ -d "$H" ] && [ -n "$(ls -A "$H" 2>/dev/null)" ] && [ ! -f "$IMG" ]; then echo "$H holds files and is not the runner's disk image; move them away by hand" >&2; exit 8; fi
-install -d -m 700 "$(dirname "$IMG")"
+install -d -m 755 "$(dirname "$IMG")"
 if [ ! -f "$IMG" ]; then fallocate -l "\${WANT}M" "$IMG"; mkfs.ext4 -q -F -m 0 -L starci-runner "$IMG"; fi
 install -d "$H"
 grep -qF " $H ext4 " /etc/fstab || printf '%s %s ext4 loop,nodev,nosuid 0 2\\n' "$IMG" "$H" >> /etc/fstab

@@ -160,7 +160,9 @@ health:
 runner:
   # A dedicated account: password locked, no sudo, no docker group, no authorized_keys; lingering, so its user manager runs its services at boot.
   user: starci-runner
-  home: /home/starci-runner
+  # Outside /home: a hosting panel (DirectAdmin) keeps /home at 0711, and the runner's config.sh needs to read every folder above its own
+  # ("Access to the path '/home' is denied"); the harness lives beside whatever else the box runs (owner 2026-12-12).
+  home: /var/lib/starci-runner/home
   # Its home is this ext4 image, loop-mounted (nodev, nosuid): the user's disk quota. Sized `count x repos x diskPerJob + keepDisk`, grown, never shrunk.
   image: /var/lib/starci-runner/home.img
   # Each runner lives in a folder of its own, {repo} being <owner>-<name> lower-cased, {n} 1..count, registered on GitHub as {id}-{n} (config.sh adds
