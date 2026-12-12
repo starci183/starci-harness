@@ -162,6 +162,7 @@ void test("the base steps keep the runner's user out of the host's docker group 
     assert.match(steps[2]?.script ?? "", /mkfs\.ext4 .*\n[\s\S]*loop,nodev,nosuid/)
     assert.match(steps[0]?.script ?? "", /usermod -d "\$H" "\$U"/, "an existing user moves to the declared home")
     assert.match(steps[2]?.script ?? "", /\$1 == img && \$2 != h[\s\S]*umount "\$P"/, "the image mounted at an older home moves to the declared one")
+    assert.match(steps[3]?.script ?? "", /if \[ ! -S "\$RT\/bus" \]; then systemctl start "user@\$UID_\.service"/, "a lingering user whose manager was stopped (a home move) gets it started again")
     assert.match(steps[2]?.script ?? "", /chmod 755 "\$D"/, "every folder above the home is readable: config.sh reads each one")
     assert.match(steps[2]?.script ?? "", /WANT=133120\b/, "130G: 6 runners x 15G and 40G for their Docker")
     const slice = steps[3]?.script ?? ""
