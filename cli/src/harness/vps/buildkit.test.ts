@@ -183,6 +183,8 @@ void test("the up plan stops at a rootless preflight first, installs a checked b
     assert.match(buildctl?.script ?? "", /sha256sum -c/)
     assert.ok((gate?.script ?? "").includes(buildGateScript(service).trimEnd()))
     assert.match(socketDir?.script ?? "", /default:group:starci-build:rw/)
+    assert.match(socketDir?.script ?? "", /if ! getent passwd 1000 >\/dev\/null; then useradd --system --uid 1000 --gid 'starci-build' .*--shell \/sbin\/nologin .*starci-buildkitd;/)
+    assert.ok((socketDir?.script ?? "").indexOf("useradd") < (socketDir?.script ?? "").indexOf("systemd-tmpfiles --create"))
     assert.ok((files?.script ?? "").includes(render.compose.trimEnd()))
     assert.match(up?.script ?? "", /docker compose -p 'buildkit' .* up -d --wait/)
     assert.doesNotMatch(plan.steps.map((entry) => entry.script).join("\n"), /docker\.sock|--privileged|privileged: true/)

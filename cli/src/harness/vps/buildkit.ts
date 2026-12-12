@@ -245,6 +245,12 @@ export const buildkitDesiredFiles = (service: BuildkitService, render: BuildkitR
     { path: `${service.dir}/buildkitd.toml`, label: `${service.project}/buildkitd.toml`, content: render.toml },
 ]
 
+/**
+ * The account the socket-dir step gives the daemon's uid when the host has none for it: systemd-tmpfiles before 240 (EL8 ships 239) looks a
+ * numeric owner up and refuses `Unknown user '1000'` when no account holds it, so the folder would never be made, not even at boot.
+ */
+export const BUILDKIT_DAEMON_ACCOUNT = "starci-buildkitd"
+
 /** The host compose project: rootless preflight, users, buildctl, gate, socket folder, files, up; each step idempotent, printing changed or unchanged. */
 export const buildkitUpPlan = (service: BuildkitService, render: BuildkitRender, serverId: string): VpsPlan => {
     const { access, socket, daemon } = service
@@ -292,9 +298,10 @@ echo changed`,
             step("gate", `the forced command ${access.gate}: it admits exactly \`${GATE_REQUEST}\` to ${socket.path}`, `C=unchanged\n${writeFile(access.gate, buildGateScript(service), "0755")}\necho "$C"`),
             step(
                 "socket-dir",
-                `the socket folder ${socket.dir} (uid ${String(daemon.uid)}, group ${socket.group}, a default ACL giving the group the socket), made again at every boot by ${tmpfiles}`,
+                `the socket folder ${socket.dir} (uid ${String(daemon.uid)}, group ${socket.group}, a default ACL giving the group the socket), made again at every boot by ${tmpfiles}; uid ${String(daemon.uid)} gets the locked, shell-less account ${BUILDKIT_DAEMON_ACCOUNT} when no account holds it (systemd before 240, EL8's 239, refuses a tmpfiles owner that is no account)`,
                 `
 C=unchanged
+if ! getent passwd ${String(daemon.uid)} >/dev/null; then useradd --system --uid ${String(daemon.uid)} --gid ${shellQuote(socket.group)} --no-create-home --home-dir / --shell /sbin/nologin --comment 'rootless BuildKit daemon (starci-harness)' ${BUILDKIT_DAEMON_ACCOUNT}; passwd -l ${BUILDKIT_DAEMON_ACCOUNT} >/dev/null 2>&1 || true; C=changed; fi
 command -v setfacl >/dev/null || { if command -v apt-get >/dev/null; then DEBIAN_FRONTEND=noninteractive apt-get install -y -qq acl >/dev/null; else dnf install -y -q acl >/dev/null; fi; C=changed; }
 ${writeFile(tmpfiles, tmpfilesText, "0644")}
 systemd-tmpfiles --create ${shellQuote(tmpfiles)}

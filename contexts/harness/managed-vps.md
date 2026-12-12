@@ -279,7 +279,8 @@ the exact reason; there is no privileged fallback, that would be an owner decisi
   later, `kernel.apparmor_restrict_unprivileged_userns` (it must be 0 for rootlesskit; changing it is a host security setting, so the
   step stops and names it).
 - **Transport: ssh, no open port.** buildkitd listens only on `/run/starci-buildkit/buildkitd.sock` (the folder made at every boot by
-  systemd-tmpfiles, a default ACL giving the group `starci-build` the socket). Clients use BuildKit's ssh helper, which runs
+  systemd-tmpfiles, a default ACL giving the group `starci-build` the socket). systemd before 240 (EL8's 239) refuses a
+  tmpfiles owner no account holds, so when uid 1000 has none the step gives it the locked, shell-less system account `starci-buildkitd`. Clients use BuildKit's ssh helper, which runs
   `buildctl dial-stdio` on the server as the user `starci-build`: not in the docker group (it can never reach the Docker socket or a
   prod container), password locked, its `authorized_keys` owned by root. Every line there is
   `restrict,command="/usr/local/bin/starci-build-gate",no-pty,no-port-forwarding,...` and the gate admits exactly `buildctl dial-stdio`
