@@ -255,7 +255,8 @@ function imagePlans(apps: readonly ImageApp[], { images, imageEnvironments: envi
 const matrixEntries = (plans: readonly ImagePlan[]): string[] => plans.flatMap(plan => [`- name: ${plan.name}`, `  file: ${plan.file}`, `  deployed: ${plan.deployed}`, `  args: ${plan.args}`, ...(plan.job === true ? ['  job: true'] : [])]);
 
 /** The expression that says an image of the matrix is pushed: a deployed one, and a job-only one when the app declares any (images.jobs). */
-const pushedExpression = (plans: readonly ImagePlan[]): string => (plans.some(plan => plan.job === true) ? '(matrix.deployed || matrix.job)' : 'matrix.deployed');
+// `matrix.job == true`, never a bare `matrix.job`: an entry without it reads null, `false || null` is null, and build-push-action refuses an empty push.
+const pushedExpression = (plans: readonly ImagePlan[]): string => (plans.some(plan => plan.job === true) ? '(matrix.deployed || matrix.job == true)' : 'matrix.deployed');
 
 /** The platforms every deploying environment needs, the union in a stable order (default linux/amd64: the VPS's architecture). */
 function platformsOf(environments: readonly DeployEnvironment[]): string[] {
@@ -527,7 +528,9 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
   // The runner's own BuildKit only on the app's own runner, which alone can set BUILDKIT_HOST; on the hosted image the runner's builder stays.
   const buildkitHost = stack.imageBuilder === 'buildkit-host' && (stack.runner ?? GITHUB_RUNNER).use !== 'github';
   const ciKey = (stack.environments ?? []).some(entry => entry.name === environment && entry.custody === 'ci-key');
-  const options: ImageJobOptions = { registry: stack.registry ?? null, project, nodeMajor, environment, platforms, cache: stack.imageCache ?? 'gha', remote, buildkitHost, ciKey, runsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER, { pullRequests: true }) };
+  // A remote BuildKit caches in the registry: the GitHub Actions cache answers a daemon off the runner with an error page (nivoos v0.0.23, 2026-12-12).
+  const cache = remote ? 'registry' : stack.imageCache ?? 'gha';
+  const options: ImageJobOptions = { registry: stack.registry ?? null, project, nodeMajor, environment, platforms, cache, remote, buildkitHost, ciKey, runsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER, { pullRequests: true }) };
   const jobs = [...(publicPlans.length ? ['image'] : []), ...(sealedPlans.length ? ['image-sealed'] : [])];
   const collect = plans.some(plan => plan.deployed) && jobs.length > 0;
   const charts = stack.charts ?? [];

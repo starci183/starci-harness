@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.54 - 2026-12-12
+
+- Fixed (h-images-remote-cache): `ci.imageBuilder: remote` caches image layers in the registry (`<repo>:buildcache`). The GitHub Actions cache answered the remote BuildKit with an error page, and every image of nivoos v0.0.23 failed.
+- Fixed: the image push expression reads `matrix.job == true`. An image that is neither deployed nor a job read `false || null`, and build-push-action refused the empty push.
+
 ## 6.17.53 - 2026-12-12
 
 - Fixed (h-remote-builder-errexit, `ci.imageBuilder: remote`): the remote builder step of the generated `images.yml` switched errexit off with `set +e -uo pipefail`, which the app's own pre-commit check reads as HFS_BYPASS_MARKER, so an app could not commit the workflow sync renders (NIVO). The step keeps `set -euo pipefail`: every command that may fail already ends in `|| runner "<reason>"`, and the fallback removes the half-made builder only when `docker buildx inspect` finds it.
