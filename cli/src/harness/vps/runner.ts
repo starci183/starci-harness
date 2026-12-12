@@ -437,6 +437,8 @@ export const runnerUnitFile = (policy: RunnerPolicy, slot: RunnerSlot): string =
         "[Service]",
         `WorkingDirectory=${policy.home}/${slot.folder}`,
         "Environment=DOCKER_HOST=unix://%t/docker.sock",
+        // Each runner its own Docker client config: the runners share one user, and one job's `docker logout` emptied another's login (nivoos v0.0.24).
+        `Environment=DOCKER_CONFIG=${policy.home}/${slot.folder}/.docker`,
         `ExecStart=${policy.home}/${slot.folder}/run.sh`,
         "Restart=always",
         "RestartSec=10",
