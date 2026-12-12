@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.235 - 2026-12-12
+
+- Fixed (h-runner-home-var): the GitHub runners' home moves out of /home to /var/lib/starci-runner/home (ops/vps.yaml runner.home). A hosting panel (DirectAdmin on sv-hk-1) keeps /home at 0711, and the runner's config.sh refused to register ("Access to the path '/home' is denied"). An existing runner user is moved (usermod -d) and its disk image remounted at the new home; the folders above it are 0755.
+
 ## 1.1.0-alpha.234 - 2026-12-12
 
 - Changed (h-runner-panel-ok, owner 2026-12-12 "chỉ quan tâm những stack cài vào"): `host up` no longer refuses the GitHub runners (`ci.gh-runners`) on a box that runs a hosting control panel (DirectAdmin, cPanel, Plesk); the harness cares only about the stacks it installs. `vps bootstrap` keeps its clean-box preflight, since it rewrites the box's sshd and firewall.
