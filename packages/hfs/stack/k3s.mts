@@ -189,6 +189,33 @@ export async function renderK3s(ctx: StackContext, config: DeployConfig, options
 /** What the failing remote command said, one line, for the refusal. */
 const said = (result: { stdout: string; stderr: string }): string => (result.stderr.trim() || result.stdout.trim()).split(/\r?\n/u).slice(-3).join(' | ').slice(0, 400);
 
+/** A URL's user and password, masked before any server output reaches a CI log. */
+const masked = (text: string): string => text.replace(/([a-z][a-z0-9+.-]*:\/\/)[^\s/@:]+:[^\s/@]+@/giu, '$1***:***@');
+
+/**
+ * What the server says of a failed `helm upgrade`, read-only: the warning events of the namespace and the last lines of every failed Job's pods
+ * (a failed hook Job survives the atomic rollback until the next attempt replaces it). Credentials inside URLs are masked; nothing is printed when a
+ * command fails, since the diagnosis must never hide the failure it explains.
+ */
+export function failureDiagnostics(run: Runner, k3s: K3sConfig): string[] {
+  const tool = prefixOf(k3s);
+  const ns = shellQuote(k3s.namespace);
+  const lines: string[] = [];
+  const jobs = run(`${tool}kubectl get jobs --namespace ${ns} -o json`);
+  const items = Array.isArray(objectOf(json(jobs.stdout)).items) ? objectOf(json(jobs.stdout)).items as Array<Record<string, any>> : [];
+  for (const job of items.filter((item) => Number(item.status?.failed ?? 0) > 0)) {
+    const name = String(job.metadata?.name ?? '');
+    if (!/^[a-z0-9.-]+$/u.test(name)) continue;
+    const logs = run(`${tool}kubectl logs --namespace ${ns} job/${name} --all-containers --tail=40`);
+    lines.push(`diagnose: job ${name} failed ${Number(job.status?.failed)} time(s); its last log lines:`);
+    lines.push(...masked(`${logs.stdout}${logs.stderr}`).trim().split(/\r?\n/u).filter(Boolean).slice(-40).map((line) => `  ${line}`));
+  }
+  const events = run(`${tool}kubectl get events --namespace ${ns} --field-selector type=Warning --sort-by=.lastTimestamp -o custom-columns=OBJECT:.involvedObject.name,REASON:.reason,MESSAGE:.message --no-headers`);
+  const recent = masked(events.stdout).trim().split(/\r?\n/u).filter(Boolean).slice(-15);
+  if (recent.length > 0) lines.push('diagnose: warning events of the namespace (newest last):', ...recent.map((line) => `  ${line}`));
+  return lines;
+}
+
 /** The public and internal checks of the release, shared by `verify` and the end of `deploy`. */
 async function runChecks(ctx: StackContext, config: K3sDeploy, run: Runner | null, options: K3sOptions): Promise<CheckResult[]> {
   const results: CheckResult[] = [];
@@ -271,7 +298,7 @@ export async function deployK3s(ctx: StackContext, config: DeployConfig, options
     const applied = run(`${tool}kubectl apply -f -`, { input: apply });
     if (applied.status !== 0) throw failure('STACK_K3S_APPLY', `kubectl apply of the namespace and the Secrets failed: ${said(applied)}`);
     const installed = run(installScript(k3s.k3s, timeout), { input: archiveText });
-    if (installed.status !== 0) return { ok: false, lines: [...notes, ...plan, `FAIL  helm upgrade --install --atomic ${k3s.k3s.release}: ${said(installed)}`, 'the release was rolled back by --atomic'], data: { ...data, deployed: false } };
+    if (installed.status !== 0) return { ok: false, lines: [...notes, ...plan, `FAIL  helm upgrade --install --atomic ${k3s.k3s.release}: ${said(installed)}`, 'the release was rolled back by --atomic', ...failureDiagnostics(run, k3s.k3s)], data: { ...data, deployed: false } };
     const checks = await runChecks(ctx, k3s, run, options);
     const ok = checks.every((entry) => entry.ok);
     const done = { ...data, deployed: true, checks: checks.map(({ name, ok: passed }) => ({ name, ok: passed })) };

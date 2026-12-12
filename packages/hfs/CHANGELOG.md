@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.56 - 2026-12-13
+
+- Added (h-k3s-deploy-diagnostics): a failed `helm upgrade --atomic` of `starci app stack deploy` (k3s) now prints, read-only, the last 40 log lines of every failed Job of the namespace (a failed pre-upgrade hook such as the migrate Job survives the rollback) and the newest warning events, credentials inside URLs masked. nivoos v0.0.26 failed on `job nivo-control-migrate failed: BackoffLimitExceeded` with no way to read why.
+
 ## 6.17.55 - 2026-12-13
 
 - Added (h-features-kinds): three app-check rules over `be/src/features/`. BE_KIND_UNKNOWN (R455): a folder of `features/` that is not a trigger kind of the slot manifest is a finding naming the folder and the kinds (it was skipped without a word, so `features/license/` shipped). BE_KIND_TRANSPORT (R456): a `transport/<protocol>/` folder holds only a protocol its kind accepts, read from the transport slots (api graphql, http, message; realtime sse, websocket, graphql; webhooks http; jobs queue; reactors and saga message). BE_SSE_DOOR_PLACEMENT (R457): `@Sse(` or a `text/event-stream` content type appears only under `features/realtime/<channel>/transport/sse/`, so an SSE controller in `features/api/<feature>/transport/http/` is refused.
