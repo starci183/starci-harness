@@ -292,9 +292,10 @@ function remoteBuilderSteps(): string[] {
     '    BUILDER_HOST: ${{ secrets.STARCI_BUILDER_HOST }}',
     '    BUILDER_KNOWN_HOSTS: ${{ secrets.STARCI_BUILDER_KNOWN_HOSTS }}',
     '  run: |',
-    '    set +e -uo pipefail',
-    // No -e: every failure below ends in runner(), which removes a half-made builder and hands the build to the runner's own builder.
-    `    runner() { echo "::notice::${RUNNER_FALLBACK} ($1)"; docker buildx rm ${builder} >/dev/null 2>&1; echo "remote=false" >> "$GITHUB_OUTPUT"; exit 0; }`,
+    '    set -euo pipefail',
+    // Errexit stays on (a `set +e` is HFS_BYPASS_MARKER in the app): every command that may fail ends in `|| runner`, which removes a half-made
+    // builder and hands the build to the runner's own builder.
+    `    runner() { echo "::notice::${RUNNER_FALLBACK} ($1)"; if docker buildx inspect ${builder} >/dev/null 2>&1; then docker buildx rm ${builder} >/dev/null 2>&1; fi; echo "remote=false" >> "$GITHUB_OUTPUT"; exit 0; }`,
     '    [[ -n "$BUILDER_KEY" && -n "$BUILDER_HOST" && -n "$BUILDER_KNOWN_HOSTS" ]] || runner "the builder secrets are not set"',
     '    host="${BUILDER_HOST%:*}"; port=22; if [[ "$BUILDER_HOST" == *:* ]]; then port="${BUILDER_HOST##*:}"; fi',
     '    install -d -m 700 ~/.ssh',

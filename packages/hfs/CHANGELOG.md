@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.53 - 2026-12-12
+
+- Fixed (h-remote-builder-errexit, `ci.imageBuilder: remote`): the remote builder step of the generated `images.yml` switched errexit off with `set +e -uo pipefail`, which the app's own pre-commit check reads as HFS_BYPASS_MARKER, so an app could not commit the workflow sync renders (NIVO). The step keeps `set -euo pipefail`: every command that may fail already ends in `|| runner "<reason>"`, and the fallback removes the half-made builder only when `docker buildx inspect` finds it.
+- App follow-up: `npx starci app sync --execute` regenerates `.github/workflows/images.yml`.
+
 ## 6.17.52 - 2026-12-12
 
 - Fixed (h-ci-plan-node, app ci workflow template): the `plan` job of the generated `ci.yml` read the package version with `node -p` and the candidate run with `gh api`, but it has no `actions/setup-node` step and the self-hosted runner of the github-runner addon (the ghcr actions-runner image) carries neither node nor gh, so every release tag run failed in `plan` ("node: command not found", "the release tag does not match the package version") and no image was built (NIVO v0.0.22). The job now uses only bash, curl and jq: the version with `jq -r .version package.json`, the candidate run through `curl` on `$GITHUB_API_URL` with the job token.

@@ -83,12 +83,15 @@ test('with ci.imageBuilder remote every image job tries the remote builder first
     assert.ok(run.includes(`docker buildx create --name ${REMOTE_BUILDER.builder} --driver remote --use ssh://${REMOTE_BUILDER.user}@${REMOTE_BUILDER.alias}`));
     assert.match(run, /timeout 60 docker buildx inspect --bootstrap starci-remote/u);
     assert.match(run, /StrictHostKeyChecking yes/u);
-    assert.match(run, /set \+e/u, 'a failure falls back instead of failing the job');
+    assert.doesNotMatch(run, /set \+e/u, 'no errexit switched off (HFS_BYPASS_MARKER in the app)');
+    assert.match(run, /^set -euo pipefail$/mu);
+    for (const line of run.split('\n').filter((l) => /^(docker buildx create|timeout )/u.test(l))) assert.match(line, /\|\| runner "/u, `${line}: a failure falls back to the runner`);
+    assert.match(run, /if docker buildx inspect starci-remote >\/dev\/null 2>&1; then docker buildx rm starci-remote >\/dev\/null 2>&1; fi/u, 'the fallback removes only a builder that exists');
     assert.doesNotMatch(run, /\$\{\{/u, 'no expression in the script; the secrets come through env');
     assert.doesNotMatch(run, /echo[^\n]*\$(?:BUILDER_KEY|BUILDER_HOST|host|BUILDER_KNOWN_HOSTS)/u, 'nothing printed names the host or the key');
   }
   const text = workflows['images']!;
-  assert.doesNotMatch(text, /continue-on-error|\|\| true/u);
+  assert.doesNotMatch(text, /continue-on-error|\|\| true|set \+e/u);
   const root = '/repo';
   const ctx = { repoRoot: root, files: ['.github/workflows/images.yml', '.github/workflows/ci.yml'], repo: { kind: 'app' }, isRoot: true, read: (file: string) => workflows[path.basename(file, '.yml')] ?? null };
   assert.deepEqual(workflowContextsFindings(ctx), []);
