@@ -192,7 +192,7 @@ void test("a runner registers with the token as a named secret on its environmen
     const unit = runnerUnitFile(policy.runner, runnerSlots(policy.runner, "box-1", settings)[0] ?? assert.fail("a slot"))
     assert.match(unit, /Environment=DOCKER_HOST=unix:\/\/%t\/docker\.sock/)
     assert.match(unit, /ExecStart=\/var\/lib\/starci-runner\/home\/actions-runner-acme-shop-1\/run\.sh/)
-    assert.ok(!unit.includes("/home/"), "the runner's home is outside /home, which a hosting panel keeps unreadable (0711)")
+    assert.doesNotMatch(unit, /=\/home\//, "the runner's home is outside /home, which a hosting panel keeps unreadable (0711)")
     assert.match(unit, /WantedBy=default\.target/)
     assert.equal(runnerRepoSteps(policy.runner, "box-1", settings, "acme/shop", []).length, 6)
     const retire = runnerRetireStep(policy.runner, "https://github.com/acme/old", ["actions-runner-acme-old-1"])
