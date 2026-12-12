@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.239 - 2026-12-12
+
+- Fixed (h-runner-home-test): the runner unit test checks that no path starts at /home/, instead of looking for the text "/home/", which the new home /var/lib/starci-runner/home/ also contains.
+
 ## 1.1.0-alpha.238 - 2026-12-12
 
 - Changed (h-vps-primitives, owner 2026-12-12): every server primitive lives under `starci vps`. `vps install <component> <id> [--execute]` installs one component through the verbs that already deploy it: docker (`vps bootstrap`), edge `[--ip]` (`vps edge up`, `vps edge address`), monitor (`vps monitor up`), buildkit `[--repo]` (starci.buildkit on in config.yaml, `host up --host`, `vps build-key add`), runners `--repo [--count] [--label]` (ci.gh-runners on with its settings, `host up --host`); k3s is refused, declared and not built. The file check moves to `vps verify <id>` (the file validates, config.yaml matches it, every verify URL answers 200; red otherwise). Added `vps exec <id> --script <file> [--timeout <s>] [--execute]`, the escape hatch when no primitive fits: a local script as root over the sealed login (`sudo -n` for the ops user), its output streamed and redacted, one json line appended to `<runtime>/vps-exec.log`; the ssh session gains an optional line stream for it. AGENTS.md: `starci vps` is the only way to run anything on a server; never raw ssh or an ad-hoc script outside the harness.
