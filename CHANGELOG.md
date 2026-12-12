@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.232 - 2026-12-12
+
+- Fixed (h-buildkit-socket-dir): `vps` remote BuildKit's socket-dir step creates a locked system account for the daemon's uid 1000 when the host has none, before `systemd-tmpfiles --create`; systemd before 240 (AlmaLinux 8) refuses a numeric owner without an account ("Unknown user '1000'"), so the socket folder was never made and `host up` rolled BuildKit back.
+
 ## 1.1.0-alpha.231 - 2026-12-11
 
 - Changed: the CLI requires @starci/hfs@6.17.51, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
