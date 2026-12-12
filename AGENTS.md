@@ -50,7 +50,7 @@ A procedure that has no skill yet is written as one, in a lane, before it is run
 |---|---|---|
 | `/starci` (default) | all coding work: lanes, gates, land, `app check`, workflows | [skills/starci](skills/starci/SKILL.md) |
 | `/design` | drawing a canvas or a design board, published as an Artifact | [skills/design](skills/design/SKILL.md), which runs [skills/claude-design](skills/claude-design/SKILL.md) |
-| `/install-vps <id>` | installing or repairing a VPS from its file `ops/vps/install/<id>.yaml` (Traefik, monitoring, BuildKit and build keys, runners): `starci vps install <id>`, a dry run, then `--execute` with the owner's yes; a fact the decision table does not know stops, and a new case is a lane, never a hand fix on the box ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file") | [skills/install-vps](skills/install-vps/SKILL.md) |
+| `/install-vps <id>` | installing or repairing a VPS from its file `ops/vps/install/<id>.yaml` (Traefik, monitoring, BuildKit and build keys, runners): the agent reads the file and `starci vps scan <id>` and calls the CLI primitives (`vps bootstrap`, `vps swarm init`, `host up --host`, `vps build-key add`), each a dry run, then `--execute` with the owner's yes; a fact the skill does not cover stops, never a hand fix on the box ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file") | [skills/install-vps](skills/install-vps/SKILL.md) |
 | `/release` (planned) | the harness release train, or an app release | not written yet |
 | `/deploy` (planned) | one unit's deploy, then its domain and migration checks | not written yet |
 

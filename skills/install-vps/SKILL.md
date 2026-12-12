@@ -1,67 +1,85 @@
 ---
 name: install-vps
 description: >-
-  Install or repair a managed VPS the StarCi way, from its one declarative file ops/vps/install/<id>.yaml: run
-  `starci vps install <id>` (a read-only probe, a decision table in code, the projected verbs and the verify probes) as a dry
-  run, show the owner the findings and the plan, and only on the owner's yes run it again with --execute. Use on an explicit
-  /install-vps <id> request, or when the owner asks to "cài VPS", "dựng server", "sửa server" or install the harness stacks
-  (Traefik, monitoring, BuildKit, runners) on a box.
+  Install or repair a managed VPS the StarCi way: read the server's one file ops/vps/install/<id>.yaml and the box's facts
+  (`starci vps scan <id>`), then call the CLI primitives (vps bootstrap, vps swarm init, host up --host, vps edge address,
+  vps build-key add), each a dry run first and --execute only with the owner's yes, and end with the verify URLs answering 200.
+  Use on an explicit /install-vps <id> request, or when the owner asks to "cài VPS", "dựng server", "sửa server" or install the
+  harness stacks (Traefik, monitoring, BuildKit, runners) on a box.
 disable-model-invocation: true
 triggers: [user]
 ---
 
 # Install a VPS
 
-`/install-vps <id>` is the only way an agent installs or repairs a VPS (AGENTS.md; contexts/harness/managed-vps.md "Install from one
-file"). The box is described by one tracked file, `ops/vps/install/<id>.yaml` (schema `starci/vps-install@1`), and changed by one
-deterministic verb. You never improvise on a live box: no hand-typed ssh commands, no sequence of verbs of your own, no edit on the
-server outside the verb.
+`/install-vps <id>` is how an agent installs or repairs a VPS (AGENTS.md "Skills"; contexts/harness/managed-vps.md "Install from
+one file"). The harness reads context and calls the CLI: the file says what the box runs, `vps scan` says what is on it, and the
+primitives below change it. Each primitive is idempotent, prints its plan (and its rollbacks) as a dry run, and changes the box
+only with `--execute`. You never type commands on the box over ssh and never edit it outside a primitive.
 
 `starci` is `node <runtime root>/cli/dist/main.js`, run from the harness checkout (it holds the gitignored inventory
-`ops/vps/servers/<id>.yaml` + `<id>.enc.yaml` and the owner key the probe logs in with).
+`ops/vps/servers/<id>.yaml` + `<id>.enc.yaml` and the owner key the primitives log in with).
+
+## The principle: coexist, never refuse
+
+The harness cares only about the stacks it installs. Whatever else runs on the box (DirectAdmin or another panel, nginx on 80/443,
+CSF or another firewall, a Docker engine, k3s) is never a reason to stop: adopt it, live beside it, or install the missing piece.
+The goal is that the file's `verify` URLs answer 200.
 
 ## 1. The file
 
-- Read `ops/vps/install/<id>.yaml`. None yet: write it in a lane (`lane/h-install-<id>`), from the schema and the example of
-  contexts/harness/managed-vps.md "Install from one file", and land it before going on.
-- The file holds names only. The login is the inventory entry of the same id: none yet means the owner runs `starci vps add <id> ...`
-  first (managed-vps.md "Keys, never passwords"); never ask for or type a password or a key.
-- `stacks` names `<role>.<service>` of ops/host-roles.yaml; `coexist` says how to live beside what is already there (keep sshd,
-  add to the box's firewall, adopt Docker, Traefik on a second address). Change what the box should run in the file, never on the box.
+- `starci vps install <id>` validates `ops/vps/install/<id>.yaml` (schema, role catalog, settings) and prints the roles and
+  services it asks for, the `vps add|set` that writes them into this host's config.yaml, the primitives and the verify URLs'
+  answers now. It reaches no server.
+- No file yet: write it in a lane (`lane/h-install-<id>`) from the example in managed-vps.md "Install from one file", and land it.
+- No inventory entry yet (`VPS_SERVER_UNKNOWN` or a login refusal): the owner runs `starci vps add <id> ...` (managed-vps.md "Keys,
+  never passwords"). Never ask for or type a password or a key.
+- Change what the box should run in the file, never on the box.
 
-## 2. Dry run
+## 2. The facts
 
-```
-starci vps install <id>
-```
+`starci vps scan <id>` prints, read-only: the OS, a control panel, the non-Docker listeners on 80/443, the firewall with its open TCP
+ports (CSF's `DOCKER` too), Docker and the swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's keys, and
+from the server file its ssh port, ingress mode and edge address with the Docker pin. `starci vps doctor <id>` judges the same box
+against ops/vps.yaml when you need a verdict.
 
-It probes the box read-only, prints one finding per concern (`adopt`, `coexist`, `own`, `skip` or `stop`, with its case name), the
-commands it would run (`vps add|set`, `vps bootstrap`, `vps swarm init`, `host up --host <id>`, `vps build-key add`) and the verify
-probes' answers today. A dry run changes nothing and may run any time, on any box.
+## 3. Facts to primitives
 
-## 3. A stop
+Read each line of the scan against the file and pick the primitive. Run the primitives in this order; skip one whose fact is already
+right.
 
-A `stop` (exit 1, no commands) is final for this run. Report its case and detail to the owner word for word. Then:
+| the scan says | the file says | call |
+|---|---|---|
+| the config.yaml line of `vps install` is not "already matches" | any | that `starci vps add\|set ...` line (local, no `--execute`) |
+| `docker none` | any | `starci vps bootstrap <id>`: it installs Docker at its pin and adapts to a panel (keeps its sshd logins, adds ports to its firewall without a reload, lfd instead of fail2ban) |
+| the firewall is active and its `tcp in` lacks the ssh port, or 80/443 with `edge` on | `firewall: append` or `own` | `starci vps bootstrap <id>` (adds the ports; never reloads or restarts the firewall) |
+| `firewall none` on a box with nothing else | any | `starci vps bootstrap <id>` (writes the firewall) |
+| `firewall none` beside a panel or another web server | `append` | nothing: none is imposed beside other software |
+| a box with nothing else | `sshd: harden` | `starci vps bootstrap <id>`; with `sshd: keep` on such a box, bootstrap would turn password login off: ask the owner |
+| CSF with `DOCKER` not `"0"` while Docker runs | any | stop and tell the owner: a csf restart under Docker flushes its chains, so this is fixed in a maintenance window, never live |
+| `docker` off the pin | `docker: adopt` | nothing: an engine there is adopted, never upgraded in place |
+| `swarm inactive` (or `none` before bootstrap) | any | `starci vps swarm init <id>` |
+| `k3s present` | any | nothing: the harness stacks run on the swarm beside it |
+| `traefik answers 443` on the edge address, or on every address | `edge.traefik: true` | nothing for Traefik (`host up` adopts it) |
+| no Traefik, and no web listener on 80/443 | `edge.traefik: true` | `starci host up --host <id>` deploys it (`vps edge up`) |
+| no Traefik, another web server holds 80/443 | `web: secondary-ip` | the server file needs `ingress.edgeAddress` (a second address of the box): `starci vps edge address <id> <ip>`; until Traefik can bind it, the fallback of the file (`tunnel`: a Cloudflare Tunnel door, `starci vps domain add` for a name under the owner's zone); ask the owner which address |
+| ingress `tunnel` in the server file | `edge.traefik: true` | ask the owner: the server file and the install file disagree |
+| `cgroup v1` | `ci.gh-runners` on | stop and tell the owner: the runners' rootless Docker needs cgroup v2 (a reboot with systemd.unified_cgroup_hierarchy=1) |
+| any | stacks (monitor, ci, starci, edge) | `starci host up --host <id>`: every missing service of the roles, each with its rollback; running ones are adopted |
+| `build keys` lacks a repository of `buildKeys` | `buildKeys` | `starci vps build-key add <id> --repo <owner>/<name>` per missing one, after `host up` brought BuildKit |
 
-- the file is wrong for the box (a coexist choice, a missing inventory edge address): fix the file in a lane, dry-run again;
-- `unknown`, or a known case the harness cannot do yet: the new case is a lane that adds one row to `INSTALL_TABLE`
-  (`cli/src/harness/vps/install.ts`) and its test (`install.test.ts`), gated and landed; then dry-run again with the new CLI.
+A fact this table does not cover, or one that seems to need a command on the box outside these primitives: stop, tell the owner what
+the scan says, and propose the primitive or the skill line that would handle it (a lane). Never improvise on the box.
 
-Never work around a stop on the box.
+## 4. Dry run, then execute with the owner's yes
 
-## 4. Execute, with the owner's yes
+Run each chosen primitive without `--execute` first and read its plan. Show the owner the scan's relevant lines and the numbered
+commands, and ask one yes/no for that box. Only on a yes for this run, run them again with `--execute`, in order, and stop at the
+first that fails (report its output; its plan printed the rollback). A box live with customers (sv-hk-1: DirectAdmin) is never
+executed without that yes.
 
-Show the owner the findings and the numbered commands of the dry run and ask one yes/no for that box. Only on a yes for this run:
+## 5. Verify
 
-```
-starci vps install <id> --execute
-```
-
-It runs the commands in order, each as its own `starci` process, stops at the first that fails, and ends with the verify probes
-(each URL must answer 200). A box live with customers (sv-hk-1, DirectAdmin) is never executed without that yes. Report the outcome
-of every command and each verify answer; a red run is reported as red, with the failing command's output.
-
-## 5. After
-
-`starci vps doctor <id>` and `starci host status --host <id>` read the box back. A later change to what the box runs is an edit of its
-file and the same two steps.
+`starci vps install <id>` again: every verify URL must answer 200 and the config.yaml line must say "already matches". Then
+`starci host status --host <id>` and `starci vps doctor <id>` read the box back. Report each primitive's outcome and each URL's answer;
+a red result is reported as red.
