@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.235 - 2026-12-12
+
+- Changed (h-bootstrap-coexist, owner 2026-12-12 "không riêng gì direct admin mà nó cài gì không quan tâm và tìm cách lách để vẫn tương thích nhé, miễn ra cái domain"): `vps bootstrap` no longer refuses a box that runs other software (a control panel, a web server on 80/443, its own firewall or Docker engine); its clean-box preflight (exit 9) is gone, and every step reads what else is there and adapts. Beside a panel the sshd drop-in leaves password, keyboard and root login and auth tries to the box (ops/vps.yaml `bootstrap.coexist.sshdKeep`), so the panel's password and SFTP users keep their logins. An active CSF, firewalld or ufw is adopted: ssh/80/443 are added and nothing is replaced or reloaded; CSF gets the ports in TCP_IN plus one live iptables rule each and is never restarted under Docker (a `csf -r` flushes Docker's chains). fail2ban is skipped wherever CSF's lfd is; an existing Docker engine is adopted and reported when off the pin, never reinstalled. The plan prints each step's rollback, and a step's last line may carry a note (`changed: ...`). `vps doctor` reports a panel and other listeners as the `coexist` fact, never red. The policy key `bootstrap.notClean` is now `bootstrap.coexist`.
+
 ## 1.1.0-alpha.234 - 2026-12-12
 
 - Changed (h-runner-panel-ok, owner 2026-12-12 "chỉ quan tâm những stack cài vào"): `host up` no longer refuses the GitHub runners (`ci.gh-runners`) on a box that runs a hosting control panel (DirectAdmin, cPanel, Plesk); the harness cares only about the stacks it installs. `vps bootstrap` keeps its clean-box preflight, since it rewrites the box's sshd and firewall.

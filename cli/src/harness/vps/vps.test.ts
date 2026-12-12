@@ -259,7 +259,7 @@ void test("doctor on a DirectAdmin + CSF + nginx box reports the panel and the o
 
 void test("a step's last line is changed or unchanged, with an optional note of what it adapted to", () => {
     const entry = { id: "firewall", summary: "", root: true, script: "", secrets: [] }
-    const run = (stdout: string): ReturnType<typeof outcomeOf> => outcomeOf(entry, { exitCode: 0, stdout, stderr: "", timedOut: false } as Parameters<typeof outcomeOf>[1])
+    const run = (stdout: string): ReturnType<typeof outcomeOf> => outcomeOf(entry, { exitCode: 0, stdout, stderr: "", timedOut: false })
     assert.deepEqual(run("changed\n"), { id: "firewall", outcome: "changed", detail: "" })
     assert.deepEqual(run("x\nchanged: the box's CSF kept\n"), { id: "firewall", outcome: "changed", detail: "the box's CSF kept" })
     assert.deepEqual(run("unchanged: beside panel directadmin"), { id: "firewall", outcome: "unchanged", detail: "beside panel directadmin" })
