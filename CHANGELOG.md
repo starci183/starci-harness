@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.240 - 2026-12-12
+
+- Fixed (h-ssh-stream-env): `vps exec` streams ssh through the shared tool runner (shared/exec.ts, a new `onData` option) instead of a spawn of its own. The Sonar new-code gate on main failed its security rating on that spawn's PATH lookup (S4036).
+
 ## 1.1.0-alpha.239 - 2026-12-12
 
 - Fixed (h-runner-home-test): the runner unit test checks that no path starts at /home/, instead of looking for the text "/home/", which the new home /var/lib/starci-runner/home/ also contains.
