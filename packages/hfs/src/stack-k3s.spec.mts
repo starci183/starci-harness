@@ -257,7 +257,29 @@ test('a helm failure is a failed deploy that names the atomic rollback and runs 
   assert.equal(result.ok, false);
   assert.match(result.lines.join('\n'), /timed out waiting/);
   assert.match(result.lines.join('\n'), /rolled back by --atomic/);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.filter(({ command }) => !command.includes('kubectl get jobs') && !command.includes('kubectl get events')).length, 2);
+});
+
+test('a helm failure prints the failed Jobs\' last log lines and the warning events, credentials in URLs masked, and no log of a Job that did not fail', async () => {
+  const { ctx, config } = setup();
+  const jobs = { items: [{ metadata: { name: 'nivo-control-migrate' }, status: { failed: 6 } }, { metadata: { name: 'backup' }, status: { succeeded: 1 } }] };
+  const { calls, deps } = fakeRunner((command) => {
+    if (command.includes('helm upgrade')) return { status: 1, stderr: 'Error: UPGRADE FAILED: pre-upgrade hooks failed: job nivo-control-migrate failed: BackoffLimitExceeded' };
+    if (command.includes('kubectl get jobs')) return { status: 0, stdout: JSON.stringify(jobs) };
+    if (command.includes('kubectl logs')) return { status: 0, stdout: 'connecting to postgres://app:s3cret@control-db:5432/postgres\nerror: connect ECONNREFUSED\n' };
+    if (command.includes('kubectl get events')) return { status: 0, stdout: 'nivo-control-migrate-x  BackOff  Back-off restarting failed container\n' };
+    return undefined;
+  });
+  const result = await deployK3s(ctx, config, { sourceSha: 'abcdef1', execute: true }, deps);
+  const text = result.lines.join('\n');
+  assert.equal(result.ok, false);
+  assert.match(text, /diagnose: job nivo-control-migrate failed 6 time\(s\)/);
+  assert.match(text, /ECONNREFUSED/);
+  assert.match(text, /postgres:\/\/\*\*\*:\*\*\*@control-db/);
+  assert.doesNotMatch(text, /s3cret/);
+  assert.match(text, /BackOff  Back-off restarting failed container/);
+  assert.equal(calls.filter(({ command }) => command.includes('kubectl logs')).length, 1);
+  assert.match(calls.find(({ command }) => command.includes('kubectl logs'))?.command ?? '', /job\/nivo-control-migrate/);
 });
 
 test('deploy --tag names every image by the release tag and sets the chart\'s image.tag; a bad tag, or a tag with --sha, is refused', async () => {
