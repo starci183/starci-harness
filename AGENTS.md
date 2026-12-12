@@ -39,6 +39,21 @@ checkout's path and the project root on explicitly.
 - The host environment (Windows shims, Devin's `ACP_BACKEND`, `robocopy`, PowerShell encodings):
   [contexts/harness/host.md](contexts/harness/host.md).
 
+## Skills: procedures that need the harness and ops
+
+The default skill is `/starci`. A procedure that needs the harness together with ops (installing or repairing a VPS, the remote BuildKit and
+its build keys, the GitHub runners, the harness release train, an app release and its deploy) lives in a skill of its own under
+[skills/](skills/); an agent follows that skill and never improvises its steps (owner 2026-12-12: "quy trình cần harness + ops thì ghi skills").
+A procedure that has no skill yet is written as one, in a lane, before it is run.
+
+| skill | for | where |
+|---|---|---|
+| `/starci` (default) | all coding work: lanes, gates, land, `app check`, workflows | [skills/starci](skills/starci/SKILL.md) |
+| `/design` | drawing a canvas or a design board, published as an Artifact | [skills/design](skills/design/SKILL.md), which runs [skills/claude-design](skills/claude-design/SKILL.md) |
+| `/install-vps <id>` | installing or repairing a VPS from its file `ops/vps/install/<id>.yaml` (Traefik, monitoring, BuildKit and build keys, runners): `starci vps install <id>`, a dry run, then `--execute` with the owner's yes; a fact the decision table does not know stops, and a new case is a lane, never a hand fix on the box ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file") | [skills/install-vps](skills/install-vps/SKILL.md) |
+| `/release` (planned) | the harness release train, or an app release | not written yet |
+| `/deploy` (planned) | one unit's deploy, then its domain and migration checks | not written yet |
+
 ## Misc work: read misc/ first
 
 Work that is not code and not the harness (filming, cutting and voicing a demo video, a recording, a pitch asset) has its

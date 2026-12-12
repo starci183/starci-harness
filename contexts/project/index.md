@@ -5,7 +5,7 @@
 Every file of `contexts/` with its size, the first sentence it opens with, its sections and the ids it names. A Kernel
 reads this index instead of the whole tree, then opens only the files its tasks need and names them in each contract.
 
-- [README.md](../README.md) · 22 KB — Read this file first, in this repository or in any app the harness drives.
+- [README.md](../README.md) · 23 KB — Read this file first, in this repository or in any app the harness drives.
   - sections: Load order · Two layers of context · Harness · Authority · The boundary model: four owners, one app · Three layers decide an interface · Map · Reading order by task · Feedback is fixed at its root · House rules for editing contexts
 - [authority/README.md](../authority/README.md) · 10 KB — Who may edit, commit, merge to main, push and publish, and which checks each role runs.
   - sections: Three tiers of checks · Roles · Worktrees · Not enforced yet
@@ -169,8 +169,9 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [harness/host.md](../harness/host.md) · 28 KB — What a shell on the harness host does differently from the textbook, and the one way to work with it.
   - sections: Spawning a process · The host stack · Roles and machines · Host services · WSL memory · Docker's disk · Dependencies through a link · Files and folders
   - ids: Self-healing
-- [harness/managed-vps.md](../harness/managed-vps.md) · 34 KB — The harness manages the owner's fleet of VPS servers from the harness host: it brings each server to one policy, watches its health, opens its doors under the owner's domain and ...
-  - sections: Machines and roles · Only the stacks it installs · Two layers · Why the inventory is gitignored · The server and backup recipients are public and tracked · Keys, never passwords · The verbs · The CI stack · GitHub Actions runners · Remote BuildKit · Doors under the owner's domain · Who may run what
+- [harness/managed-vps.md](../harness/managed-vps.md) · 38 KB — The harness manages the owner's fleet of VPS servers from the harness host: it brings each server to one policy, watches its health, opens its doors under the owner's domain and ...
+  - sections: Machines and roles · Only the stacks it installs · Install from one file · Two layers · Why the inventory is gitignored · The server and backup recipients are public and tracked · Keys, never passwords · The verbs · The CI stack · GitHub Actions runners · Remote BuildKit · Doors under the owner's domain · Who may run what
+  - ids: sv-hk-1
 - [harness/presence-audit.md](../harness/presence-audit.md) · 12 KB — A law that says an app must contain something, or a round must produce something, is enforced only when a check refuses its absence as well as a wrong one.
   - sections: hfs rules · contexts laws · Not added
 - [harness/questions.md](../harness/questions.md) · 8 KB

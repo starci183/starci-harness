@@ -38,6 +38,7 @@
     "!dist/**/*.test.js.map",
     "ops",
     "!ops/vps/servers",
+    "!ops/vps/install",
     "!ops/vps/*.enc.yaml",
     "policy",
     "contexts",
