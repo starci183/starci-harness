@@ -1,7 +1,9 @@
+import { spawn } from "node:child_process"
+import { fileURLToPath } from "node:url"
 import { sessionFor } from "../../harness/vps/fleet.js"
 import { loadBuildkit } from "../../harness/vps/buildkit.js"
-import { loadInstallSpec, machineCommand, readScanFacts, scanScript, wantedMachine } from "../../harness/vps/install.js"
-import type { ScanFacts } from "../../harness/vps/install.js"
+import { componentCommands, componentOf, loadInstallSpec, machineCommand, readScanFacts, scanScript, wantedMachine } from "../../harness/vps/install.js"
+import type { ComponentCommand, ScanFacts } from "../../harness/vps/install.js"
 import { edgeAddressOf } from "../../harness/vps/policy.js"
 import { ownerStore } from "../../harness/vps/sealed.js"
 import { loadHostRoles } from "../../harness/host-roles.js"
@@ -10,8 +12,71 @@ import { headline } from "../../shared/exec.js"
 import { Refusal } from "../../shared/errors.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
-import { OWNER, pinsOf, READERS, scopeOf, SERVER_ID } from "./shared.js"
+import { EXECUTE, OWNER, pinsOf, READERS, scopeOf, SERVER_ID } from "./shared.js"
 import type { VpsData } from "./shared.js"
+
+/** The CLI entry of this build: a mapped verb runs as its own `starci` process, so it keeps its own refusals, locks and output. */
+const MAIN = fileURLToPath(new URL("../../main.js", import.meta.url))
+
+/** Runs one `starci` command to its end, forwarding its lines as progress; resolves its exit code. */
+const runStarci = (argv: readonly string[], progress: (line: string) => void): Promise<number> =>
+    new Promise((settle) => {
+        progress(`$ starci ${argv.join(" ")}`)
+        const child = spawn(process.execPath, [MAIN, ...argv], { cwd: process.cwd(), env: process.env, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] })
+        const forward = (chunk: Buffer): void => {
+            for (const line of chunk.toString("utf8").split(/\r?\n/)) if (line.trim() !== "") progress(`  ${line}`)
+        }
+        child.stdout.on("data", forward)
+        child.stderr.on("data", forward)
+        child.on("error", () => { settle(1) })
+        child.on("close", (code) => { settle(code ?? 1) })
+    })
+
+const commandLine = (command: ComponentCommand, execute: boolean): string => `starci ${command.argv.join(" ")}${command.local || !execute ? "" : " --execute"}`
+
+/**
+ * `starci vps install <component> <id> [--execute]`: installs one component on a managed server through the verbs that already deploy it
+ * (harness/vps/install.ts componentCommands). The dry run prints the commands and runs the dry run of each remote one that does not wait on
+ * a config.yaml change before it; --execute runs them in order, the config.yaml write first, and stops at the first that fails.
+ */
+export const vpsInstallVerb = defineVerb({
+    path: ["vps", "install"],
+    summary: "`install <component> <id>`: install one component on a managed server through the verbs that already deploy it: docker (vps bootstrap, which adopts an engine already there), k3s (declared, not built: refused), edge [--ip <addr>] (vps edge up, then edge address), monitor (vps monitor up), buildkit [--repo <r>...] (starci.buildkit on in config.yaml, host up --host, vps build-key add), runners --repo <r>... [--count <n>] [--label <l>...] (ci.gh-runners on with its settings, host up --host); a dry run until --execute, stopping at the first command that fails",
+    effect: "remote",
+    roles: OWNER,
+    schema: "starci/vps-install@2",
+    flags: {
+        component: { kind: "string", summary: "docker | k3s | edge | monitor | buildkit | runners", required: true, positional: true },
+        id: SERVER_ID,
+        ip: { kind: "string", summary: "edge: the address Traefik answers on beside another web server (ingress.edgeAddress)" },
+        repo: { kind: "list", summary: "buildkit: a repository that builds through it (a build key each); runners: a repository the runners register to; repeatable" },
+        count: { kind: "string", summary: "runners: runners per repository" },
+        label: { kind: "list", summary: "runners: a custom label beside self-hosted, linux and x64; repeatable" },
+        execute: EXECUTE,
+    },
+    run: async (context, flags): Promise<VerbResult<VpsData>> => {
+        const component = componentOf(flags.component)
+        scopeOf(flags.id)
+        const commands = componentCommands(loadHostRoles(), component, flags.id, readMachines().doc.machines[flags.id], { ...(flags.ip === undefined ? {} : { ip: flags.ip }), repos: flags.repo, ...(flags.count === undefined ? {} : { count: flags.count }), labels: flags.label })
+        const lines = [`vps install ${component} ${flags.id}: ${flags.execute ? "executing" : "dry run (add --execute to apply)"}`, ...commands.map((command, index) => `  ${String(index + 1)}. ${commandLine(command, flags.execute)}  (${command.why})`)]
+        const outcomes: { readonly command: string; readonly exitCode: number }[] = []
+        let waits = false
+        for (const command of commands) {
+            if (!flags.execute && (command.local || waits)) {
+                waits ||= command.local
+                continue
+            }
+            const exitCode = await runStarci(flags.execute && !command.local ? [...command.argv, "--execute"] : command.argv, context.progress)
+            outcomes.push({ command: commandLine(command, flags.execute), exitCode })
+            if (exitCode !== 0) {
+                lines.push(`  FAILED: ${commandLine(command, flags.execute)} exited ${String(exitCode)}${flags.execute ? "; the commands after it did not run" : ""}`)
+                return { data: { component, commands, outcomes, execute: flags.execute }, message: lines.join("\n"), exitCode: 1 }
+            }
+        }
+        if (!flags.execute && waits) lines.push("  the dry runs after the config.yaml change print once it is written (--execute)")
+        return { data: { component, commands, outcomes, execute: flags.execute }, message: lines.join("\n") }
+    },
+})
 
 /** One verify probe: the URL's answer after redirects, 200 or the reason it is not. */
 interface VerifyOutcome {
@@ -32,30 +97,15 @@ const verifyUrl = async (url: string): Promise<VerifyOutcome> => {
 }
 
 /**
- * The primitives the skill /install-vps calls, in their usual order (skills/install-vps/SKILL.md says which one a fact calls for). Each is
- * idempotent and a dry run until --execute, except the config.yaml write, which is local.
+ * `starci vps verify <id>`: validates the server's file ops/vps/install/<id>.yaml, prints the `vps add|set` that brings this host's config.yaml
+ * to it (none when it matches), and probes its verify URLs; red unless each answers 200. It reaches no server.
  */
-const primitives = (id: string): string[] => [
-    `starci vps scan ${id}                       the box's facts, read-only`,
-    `starci vps doctor ${id}                     the box judged against ops/vps.yaml, read-only`,
-    `starci vps bootstrap ${id}                  ops user, sshd, firewall ports, intrusion guard, Docker; adapts to what else is there`,
-    `starci vps swarm init ${id}                 a one-manager swarm and the edge network`,
-    `starci host up --host ${id}                 every missing service of the roles (Traefik, monitoring, Jenkins, BuildKit, runners), each with its rollback`,
-    `starci vps edge address ${id} <ip>          Traefik's secondary address beside another web server`,
-    `starci vps build-key add ${id} --repo <r>   a remote BuildKit key and its Actions secrets`,
-]
-
-/**
- * `starci vps install <id>`: validates the server's file ops/vps/install/<id>.yaml against its schema and the role catalog, prints the
- * `vps add|set` that writes it into this host's config.yaml (none when equal), the primitives, and the verify URLs' answers now. It reaches
- * no server and decides nothing on one: the skill /install-vps reads the file and `vps scan` and calls the primitives.
- */
-export const vpsInstallVerb = defineVerb({
-    path: ["vps", "install"],
-    summary: "validate a managed server's one declarative file ops/vps/install/<id>.yaml (schema starci/vps-install@1: the stacks of ops/host-roles.yaml with their settings, how to coexist with what is on the box, build keys, verify URLs), print the `vps add|set` that writes it into this host's config.yaml, the primitives the skill /install-vps calls (vps scan, bootstrap, swarm init, host up --host, edge address, build-key add) and the verify URLs' answers now; reaches no server, changes nothing",
+export const vpsVerifyVerb = defineVerb({
+    path: ["vps", "verify"],
+    summary: "check a managed server against its one declarative file ops/vps/install/<id>.yaml (schema starci/vps-install@1): the file validates against the role catalog, this host's config.yaml matches it (else the `vps add|set` that writes it), and every verify URL answers 200 (redirects followed); red otherwise; reaches no server, changes nothing",
     effect: "read",
-    roles: OWNER,
-    schema: "starci/vps-install@1",
+    roles: READERS,
+    schema: "starci/vps-verify@1",
     flags: { id: SERVER_ID },
     run: async (_context, flags): Promise<VerbResult<VpsData>> => {
         const catalog = loadHostRoles()
@@ -64,18 +114,15 @@ export const vpsInstallVerb = defineVerb({
         const wanted = wantedMachine(catalog, spec)
         const machine = machineCommand(catalog, flags.id, readMachines().doc.machines[flags.id], wanted)
         const verify = await Promise.all(spec.verify.map(verifyUrl))
+        const red = verify.some((outcome) => !outcome.ok)
         const lines = [
-            `vps install ${flags.id}: ops/vps/install/${flags.id}.yaml is valid`,
-            `  roles ${wanted.roles.join(", ")}; services ${wanted.services.join(", ")}`,
-            `  coexist: ${Object.entries(spec.coexist).map(([key, value]) => `${key} ${value}`).join(", ")}`,
-            ...(spec.buildKeys.length === 0 ? [] : [`  build keys: ${spec.buildKeys.join(", ")}`]),
-            machine === null ? "  config.yaml: the machine already matches the file" : `  config.yaml: starci ${machine.join(" ")}`,
-            "  primitives (skills/install-vps/SKILL.md says which a fact calls for):",
-            ...primitives(flags.id).map((line) => `    ${line}`),
-            "  verify:",
-            ...verify.map((outcome) => `    ${outcome.ok ? "ok  " : "FAIL"} ${outcome.url}: ${outcome.status === null ? "no answer" : String(outcome.status)}${outcome.detail === "" ? "" : ` (${outcome.detail})`}`),
+            `vps verify ${flags.id}: ${red ? "red" : "green"}`,
+            `  file ops/vps/install/${flags.id}.yaml: valid; roles ${wanted.roles.join(", ")}; services ${wanted.services.join(", ")}`,
+            `  coexist: ${Object.entries(spec.coexist).map(([key, value]) => `${key} ${value}`).join(", ")}${spec.buildKeys.length === 0 ? "" : `; build keys ${spec.buildKeys.join(", ")}`}`,
+            machine === null ? "  config.yaml: matches the file" : `  config.yaml: differs; starci ${machine.join(" ")}`,
+            ...verify.map((outcome) => `  ${outcome.ok ? "ok  " : "FAIL"} ${outcome.url}: ${outcome.status === null ? "no answer" : String(outcome.status)}${outcome.detail === "" ? "" : ` (${outcome.detail})`}`),
         ]
-        return { data: { spec, wanted, machine, verify }, message: lines.join("\n") }
+        return { data: { spec, wanted, machine, verify }, message: lines.join("\n"), ...(red ? { exitCode: 1 } : {}) }
     },
 })
 

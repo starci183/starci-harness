@@ -1,5 +1,5 @@
 # The one install file of sv-hk-1 (contexts/harness/managed-vps.md "Install from one file"): the skill /install-vps reads it with
-# `starci vps scan sv-hk-1` and calls the primitives; `starci vps install sv-hk-1` validates it. Names only: the address, port and login stay in the gitignored
+# `starci vps scan sv-hk-1` and calls the primitives; `starci vps verify sv-hk-1` checks it. Names only: the address, port and login stay in the gitignored
 # inventory ops/vps/servers/sv-hk-1.yaml and its sealed sv-hk-1.enc.yaml (this repository is public).
 #
 # The box today (2026-12-12): AlmaLinux 8, DirectAdmin serving customers on the host's 80/443, CSF with DOCKER="0", Docker with a
