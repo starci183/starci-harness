@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.52 - 2026-12-12
+
+- Fixed (h-ci-plan-node, app ci workflow template): the `plan` job of the generated `ci.yml` read the package version with `node -p` and the candidate run with `gh api`, but it has no `actions/setup-node` step and the self-hosted runner of the github-runner addon (the ghcr actions-runner image) carries neither node nor gh, so every release tag run failed in `plan` ("node: command not found", "the release tag does not match the package version") and no image was built (NIVO v0.0.22). The job now uses only bash, curl and jq: the version with `jq -r .version package.json`, the candidate run through `curl` on `$GITHUB_API_URL` with the job token.
+- App follow-up: `npx starci app sync --execute` regenerates `.github/workflows/ci.yml`.
+
 ## 6.17.51 - 2026-12-12
 
 - Fixed (h-queue-scheduler-declared, R268 `HFS_SCHEDULE_UNDECLARED`): a scheduler of the queue pattern is declared by its own source and no longer demands a `jobs.<id>` CLI entry (that shape is for external cron). Recognised: an object with `queue`, `job`, a literal nonempty `id` and a literal positive `everyMs`, typed `QueueSchedulerDefinition` (annotation, `as`, `satisfies`), passed to `addScheduler(...)` or listed in a `schedulers` option. A dynamic key or interval, a bare `{id, everyMs}` outside the pattern, a raw `setInterval` and `@Cron`/`@Interval` stay findings, and the external-cron path is unchanged.

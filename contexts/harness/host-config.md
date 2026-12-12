@@ -32,7 +32,7 @@ The file has two layers.
 | monitor-agent | `shipTo: <host>/<monitor>` | k3s (DaemonSets) or swarm (global stack) | deploys alloy, node-exporter and cadvisor, shipping to the monitor's exposed prometheus and loki with its basic-auth |
 | registry | `image: zot` | swarm docker | deploys zot with generated accounts and `namespaces:` robots; "move" when its domain is served elsewhere today |
 | registry (pull mirror) | `image: zot` + `bearer:` + `mirror:` + `cache:` | swarm docker | deploys a second zot, Bearer-only (an outside token service's JWTs, verified with `bearer.cert` mounted read-only; no account, no basic auth: zot advertises only one challenge, so Bearer never goes on the shared registry), whose sync extension copies `mirror.prefixes` from `mirror.upstream` (a TLS domain of `mirror.from`; a swarm name has an underscore no image reference admits) with one of its robots, on demand and every `poll`; its own `data:` is a cache kept out of backups; `cache:` must fit the disk at apply |
-| runner | `runner: github` | a non-swarm docker | runs BuildKit plus one runner per repo × `count`, capped, building through BuildKit with no daemon socket |
+| runner | `runner: github` | a non-swarm docker | runs BuildKit plus one runner per repo × `count`, capped, building through BuildKit with no daemon socket; the runner image carries bash, git, curl and jq but no node and no gh, so a CI job that needs node starts with `actions/setup-node` and the plan job uses only bash, curl and jq |
 | apps | `apps:` | k3s | judges the workloads `<release>-<app>`; deploying them is `starci app stack deploy` |
 | machines | `machines:` | libvirt | judges VM size, bridge and isolation; creates missing VM shells |
 
