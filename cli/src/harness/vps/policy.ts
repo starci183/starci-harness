@@ -49,7 +49,11 @@ const policySchema = z.strictObject({
     }),
     osFamilies: z.record(z.string().regex(/^[a-z]+$/), family),
     bootstrap: z.strictObject({
-        notClean: z.strictObject({ panels: z.record(z.string().regex(/^[a-z]+$/), z.string().regex(/^\/[A-Za-z0-9/_.-]+$/)), ports: z.array(z.number().int().min(1).max(65535)).min(1) }),
+        coexist: z.strictObject({
+            panels: z.record(z.string().regex(/^[a-z]+$/), z.string().regex(/^\/[A-Za-z0-9/_.-]+$/)),
+            ports: z.array(z.number().int().min(1).max(65535)).min(1),
+            sshdKeep: z.array(z.string().regex(/^[A-Za-z0-9]+$/)),
+        }),
         opsUser: z.string().regex(/^[a-z_][a-z0-9_-]{0,31}$/),
         sshd: z.record(z.string().regex(/^[A-Za-z0-9]+$/), z.string().regex(/^[A-Za-z0-9-]+$/)),
         firewall: z.strictObject({ byFamily: z.record(family, firewallKind), openPorts: z.array(z.string().regex(PORT_RULE)).min(1) }),

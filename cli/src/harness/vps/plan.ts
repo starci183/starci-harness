@@ -34,6 +34,8 @@ export interface PlanStep {
     readonly root: boolean
     readonly script: string
     readonly secrets: readonly StepSecret[]
+    /** How to undo the step by hand, printed with the plan; absent where there is nothing to undo. */
+    readonly rollback?: string
 }
 
 /** The plan of one verb on one server. */
@@ -68,47 +70,61 @@ const install = (server: ManagedServer, packages: string): string =>
 const aptUpdate = (server: ManagedServer): string => (server.family === "debian" ? "apt-get update -qq >/dev/null" : "true")
 
 /**
- * Prints `clean.panels=<names>` (the control panels of ops/vps.yaml `bootstrap.notClean` found by their folders) and
- * `clean.listeners=<addresses>` (what listens on its ports and is not Docker); both empty on a clean box. Read-only.
+ * What else runs on the box, read-only, as shell variables every bootstrap step reads before it acts: PANELS (the control panels of
+ * ops/vps.yaml `bootstrap.coexist` found by their folders, comma-joined), LISTEN (what listens on its ports and is not Docker) and FW
+ * (the firewall already active: csf, firewalld, ufw or none). The harness owns only the stacks it installs: these facts make a step
+ * adapt (adopt the firewall, keep the panel's logins), never refuse.
  */
-export const cleanScript = (policy: VpsPolicy): string => {
-    const { panels, ports } = policy.bootstrap.notClean
+export const coexistFacts = (policy: VpsPolicy): string => {
+    const { panels, ports } = policy.bootstrap.coexist
     const filter = ports.map((port) => `sport = :${String(port)}`).join(" or ")
     return [
         `P=""`,
-        ...Object.entries(panels).map(([name, dir]) => `[ -d ${shellQuote(dir)} ] && P="$P,${name}"`),
-        `echo "clean.panels=\${P#,}"`,
-        `echo "clean.listeners=$(ss -Htlnp '( ${filter} )' 2>/dev/null | grep -vE 'docker-proxy|dockerd' | awk '{print $4}' | sort -u | paste -sd, -)"`,
+        ...Object.entries(panels).map(([name, dir]) => `if [ -d ${shellQuote(dir)} ]; then P="$P,${name}"; fi`),
+        `PANELS=\${P#,}`,
+        `LISTEN=$( (ss -Htlnp '( ${filter} )' 2>/dev/null || true) | (grep -vE 'docker-proxy|dockerd' || true) | awk '{print $4}' | sort -u | paste -sd, -)`,
+        `if [ -f /etc/csf/csf.conf ] && { systemctl is-active --quiet csf || systemctl is-active --quiet lfd; }; then FW=csf`,
+        `elif systemctl is-active --quiet firewalld 2>/dev/null; then FW=firewalld`,
+        `elif command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q '^Status: active'; then FW=ufw`,
+        `else FW=none; fi`,
     ].join("\n")
 }
 
-/** The preflight of bootstrap: the OS its file names, systemd, and a clean box (no control panel, nothing but Docker on 80/443). */
-const preflight = (policy: VpsPolicy, server: ManagedServer): PlanStep =>
-    step(
+/**
+ * Prints `clean.panels=<names>` and `clean.listeners=<addresses>` (coexistFacts' PANELS and LISTEN); both empty on a box that runs
+ * nothing but the harness's stacks. Read-only; doctor and the runner report them as facts.
+ */
+export const cleanScript = (policy: VpsPolicy): string => [coexistFacts(policy), `echo "clean.panels=$PANELS"`, `echo "clean.listeners=$LISTEN"`].join("\n")
+
+/**
+ * The preflight of bootstrap: the OS its file names and systemd (the only refusals), then what else runs on the box, reported as its
+ * detail. A panel, another web server on 80/443 or an active firewall is a fact the later steps adapt to, never a refusal.
+ */
+const preflight = (policy: VpsPolicy, server: ManagedServer): PlanStep => {
+    const edge = server.ingressMode === "edge" && server.ingress?.edgeAddress === undefined
+    return step(
         "preflight",
-        `the server runs ${server.os} (its file's os) and systemd, and is a clean box: no control panel, nothing but Docker on ${policy.bootstrap.notClean.ports.join("/")}`,
+        `the server runs ${server.os} (its file's os) and systemd; reports what else runs there (a panel, a listener on ${policy.bootstrap.coexist.ports.join("/")}, an active firewall) for the steps after it to adapt to`,
         `
 . /etc/os-release
 if [ "$ID" != ${shellQuote(server.os)} ]; then echo "the server runs $ID, its file says ${server.os}" >&2; exit 3; fi
 command -v systemctl >/dev/null || { echo "no systemd" >&2; exit 3; }
-CLEAN=$(
-${cleanScript(policy)}
-)
-PANELS=$(printf '%s
-' "$CLEAN" | sed -n 's/^clean.panels=//p'); LISTEN=$(printf '%s
-' "$CLEAN" | sed -n 's/^clean.listeners=//p')
-if [ -n "$PANELS$LISTEN" ]; then echo "not a clean box (panel: \${PANELS:-none}; listening on ${policy.bootstrap.notClean.ports.join("/")}: \${LISTEN:-none}); starci vps manages clean boxes only, so handle this one by hand" >&2; exit 9; fi
-echo unchanged`,
+${coexistFacts(policy)}
+if [ -z "$PANELS$LISTEN" ] && [ "$FW" = none ]; then echo unchanged; exit 0; fi
+N="unchanged: beside panel \${PANELS:-none}, firewall $FW, ${policy.bootstrap.coexist.ports.join("/")} held by \${LISTEN:-nothing else}"
+${edge ? `if [ -n "$LISTEN" ]; then N="$N; the edge needs an address nothing else holds: starci vps edge address ${server.id} <secondary ip> --execute"; fi\n` : ""}echo "$N"`,
     )
+}
 
 /** The ops user: key login with the sealed key's public half only, sudo without a password, its password locked. */
 const opsUser = (policy: VpsPolicy): PlanStep => {
     const user = policy.bootstrap.opsUser
     const sudoers = `/etc/sudoers.d/90-${user}`
-    return step(
-        "ops-user",
-        `the ops user ${user}: key login with the sealed key, sudo without a password, password locked`,
-        `
+    return {
+        ...step(
+            "ops-user",
+            `the ops user ${user}: key login with the sealed key, sudo without a password, password locked`,
+            `
 U=${shellQuote(user)}
 C=unchanged
 if ! id -u "$U" >/dev/null 2>&1; then useradd --create-home --shell /bin/bash "$U"; C=changed; fi
@@ -121,97 +137,192 @@ chown "$U:$U" "$H/.ssh/authorized_keys"; chmod 600 "$H/.ssh/authorized_keys"
 printf '%s ALL=(ALL) NOPASSWD:ALL\\n' "$U" > ${sudoers}.starci-new
 if cmp -s ${sudoers}.starci-new ${sudoers}; then rm -f ${sudoers}.starci-new; else visudo -cf ${sudoers}.starci-new >/dev/null && install -m 440 ${sudoers}.starci-new ${sudoers} && rm -f ${sudoers}.starci-new; C=changed; fi
 echo "$C"`,
-        ["OPS_PUBLIC_KEY"],
-    )
+            ["OPS_PUBLIC_KEY"],
+        ),
+        rollback: `userdel -r ${user} && rm ${sudoers}`,
+    }
 }
 
-/** sshd hardening in a drop-in that wins over the main file; `sshd -t` must accept it or the previous file comes back. */
+/**
+ * sshd hardening in a drop-in that wins over the main file; `sshd -t` must accept it or the previous file comes back. The drop-in
+ * never sets the port. On a box with a control panel the keys of `bootstrap.coexist.sshdKeep` (password and root login, auth tries)
+ * are left to the box, so the panel's users keep their password and SFTP logins; the ops user logs in by key either way (its password
+ * is locked).
+ */
 const sshd = (policy: VpsPolicy): PlanStep => {
     const file = "/etc/ssh/sshd_config.d/00-starci.conf"
-    const content = ["# Written by `starci vps bootstrap` (ops/vps.yaml bootstrap.sshd); a later edit is overwritten.", ...Object.entries(policy.bootstrap.sshd).map(([key, value]) => `${key} ${value}`)].join("\n")
-    return step(
-        "sshd",
-        `${Object.entries(policy.bootstrap.sshd).map(([key, value]) => `${key} ${value}`).join(", ")}, in a drop-in sshd -t validates`,
-        `
+    const keep = new Set(policy.bootstrap.coexist.sshdKeep)
+    const lines = (entries: [string, string][]): string[] => entries.map(([key, value]) => `${key} ${value}`)
+    const all = Object.entries(policy.bootstrap.sshd)
+    const safe = all.filter(([key]) => !keep.has(key))
+    const head = "# Written by `starci vps bootstrap` (ops/vps.yaml bootstrap.sshd); a later edit is overwritten."
+    const write = (content: string): string =>
+        writeIfChanged(file, content, "644", `if ! sshd -t; then if [ -f ${file}.starci-prev ]; then mv ${file}.starci-prev ${file}; else rm -f ${file}; fi; echo "sshd -t refused the settings; the previous file is back" >&2; exit 4; fi; systemctl reload ssh 2>/dev/null || systemctl reload sshd;`)
+    return {
+        ...step(
+            "sshd",
+            `${lines(all).join(", ")}, in a drop-in sshd -t validates; beside a control panel only ${lines(safe).join(", ")} (${[...keep].join(", ")} stay the box's, so the panel's password and SFTP users keep their logins)`,
+            `
+${coexistFacts(policy)}
 install -d -m 755 /etc/ssh/sshd_config.d
 grep -qE '^[[:space:]]*Include[[:space:]]+/etc/ssh/sshd_config.d/\\*\\.conf' /etc/ssh/sshd_config || sed -i '1i Include /etc/ssh/sshd_config.d/*.conf' /etc/ssh/sshd_config
-[ -f ${file} ] && cp -p ${file} ${file}.starci-prev || rm -f ${file}.starci-prev
-${writeIfChanged(file, content, "644", `if ! sshd -t; then if [ -f ${file}.starci-prev ]; then mv ${file}.starci-prev ${file}; else rm -f ${file}; fi; echo "sshd -t refused the settings; the previous file is back" >&2; exit 4; fi; systemctl reload ssh 2>/dev/null || systemctl reload sshd;`)}
+if [ -f ${file} ]; then cp -p ${file} ${file}.starci-prev; else rm -f ${file}.starci-prev; fi
+if [ -n "$PANELS" ]; then
+R=$(
+${write([head, "# A control panel runs here: password and root logins stay the box's (ops/vps.yaml bootstrap.coexist.sshdKeep).", ...lines(safe)].join("\n"))}
+)
+rm -f ${file}.starci-prev
+R=$(printf '%s\\n' "$R" | tail -n 1)
+echo "$R: panel $PANELS keeps ${[...keep].join(", ")} as the box sets them"
+exit 0
+fi
+${write([head, ...lines(all)].join("\n"))}
 rm -f ${file}.starci-prev`,
-    )
+        ),
+        rollback: `rm ${file} && systemctl reload sshd (the box's own sshd_config takes over again)`,
+    }
 }
 
-const firewall = (policy: VpsPolicy, server: ManagedServer): PlanStep => {
-    const ports = openPorts(policy, server)
-    const summary = `firewall ${server.firewallKind}: only ${ports.join(", ")} open`
-    if (server.firewallKind === "ufw") {
-        return step(
-            "firewall",
-            summary,
-            `
+/** The CSF fragment that adds the TCP ports `$PORTS_TCP` to csf.conf TCP_IN (idempotent); sets A to the ports it added. */
+const csfTcpIn = `A=""
+for P in $PORTS_TCP; do
+  if ! grep -qE "^TCP_IN = \\"([^\\"]*,)?$P(,[^\\"]*)?\\"" /etc/csf/csf.conf; then sed -i -E "s/^TCP_IN = \\"([^\\"]*)\\"/TCP_IN = \\"\\1,$P\\"/" /etc/csf/csf.conf; A="$A $P"; fi
+done`
+
+/** The csfpost.sh that restarts Docker after every csf restart (csf flushes iptables, Docker's chains with it), one line per entry. */
+const CSF_POST = ["#!/bin/sh", "# Written by starci vps bootstrap: csf flushes iptables, so Docker restarts to rebuild its chains.", "if systemctl is-active --quiet docker; then systemctl restart docker; fi"]
+
+/** The printf that writes CSF_POST, one quoted argument per line. */
+const csfPostPrintf = `printf '%s\\n' ${CSF_POST.map(shellQuote).join(" ")}`
+
+/** The firewall a box with nothing else gets: the server file's kind (its family default unless it names csf), default-deny with only the policy's ports. */
+const managedFirewall = (server: ManagedServer, ports: readonly string[], tcp: readonly string[]): string => {
+    if (server.firewallKind === "ufw")
+        return `
 command -v ufw >/dev/null || { ${aptUpdate(server)}; ${install(server, "ufw")}; }
 B=$(ufw status verbose 2>/dev/null | md5sum)
 ${ports.map((port) => `ufw allow ${port} >/dev/null`).join("\n")}
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
 ufw --force enable >/dev/null
-[ "$B" = "$(ufw status verbose | md5sum)" ] && echo unchanged || echo changed`,
-        )
-    }
-    if (server.firewallKind === "firewalld") {
-        return step(
-            "firewall",
-            summary,
-            `
+if [ "$B" = "$(ufw status verbose | md5sum)" ]; then echo unchanged; else echo changed; fi`
+    if (server.firewallKind === "firewalld")
+        return `
 command -v firewall-cmd >/dev/null || ${install(server, "firewalld")}
 systemctl enable --now firewalld >/dev/null 2>&1
 B=$(firewall-cmd --list-all | md5sum)
 ${ports.map((port) => `firewall-cmd --permanent --add-port=${port} >/dev/null`).join("\n")}
 firewall-cmd --permanent --remove-service=cockpit >/dev/null 2>&1 || true
 firewall-cmd --reload >/dev/null
-[ "$B" = "$(firewall-cmd --list-all | md5sum)" ] && echo unchanged || echo changed`,
-        )
-    }
-    const tcp = ports.filter((port) => port.endsWith("/tcp")).map((port) => port.slice(0, -"/tcp".length))
-    return step(
-        "firewall",
-        `${summary} (CSF's TCP_IN; DOCKER="0" and a csfpost.sh that restarts Docker, so csf and Docker live together)`,
-        `
+if [ "$B" = "$(firewall-cmd --list-all | md5sum)" ]; then echo unchanged; else echo changed; fi`
+    return `
 [ -f /etc/csf/csf.conf ] || { echo "csf is not installed: a server whose file names csf has CSF installed by the owner first, or names no firewall and gets its family default" >&2; exit 5; }
 B=$(md5sum < /etc/csf/csf.conf)
-for P in ${tcp.join(" ")}; do
-  grep -qE "^TCP_IN = \\"([^\\"]*,)?$P(,[^\\"]*)?\\"" /etc/csf/csf.conf || sed -i -E "s/^TCP_IN = \\"([^\\"]*)\\"/TCP_IN = \\"\\1,$P\\"/" /etc/csf/csf.conf
-done
+PORTS_TCP=${shellQuote(tcp.join(" "))}
+${csfTcpIn}
 sed -i -E 's/^TESTING = "1"/TESTING = "0"/; s/^DOCKER = "1"/DOCKER = "0"/' /etc/csf/csf.conf
-printf '#!/bin/sh
-# Written by starci vps bootstrap: csf flushes iptables, so Docker restarts to rebuild its chains.
-if systemctl is-active --quiet docker; then systemctl restart docker; fi
-' > /etc/csf/csfpost.sh.starci-new
+${csfPostPrintf} > /etc/csf/csfpost.sh.starci-new
 if ! cmp -s /etc/csf/csfpost.sh.starci-new /etc/csf/csfpost.sh; then install -m 700 /etc/csf/csfpost.sh.starci-new /etc/csf/csfpost.sh; B=changed; fi
 rm -f /etc/csf/csfpost.sh.starci-new
 if [ "$B" = "$(md5sum < /etc/csf/csf.conf)" ] && [ ! -f /etc/csf/csf.error ] && systemctl is-active --quiet lfd; then echo unchanged; exit 0; fi
 D=0; if systemctl is-active --quiet docker; then systemctl stop docker docker.socket; D=1; fi
 rm -f /etc/csf/csf.error
 systemctl restart csf lfd
-[ "$D" = 1 ] && systemctl start docker
-echo changed`,
-    )
+if [ "$D" = 1 ]; then systemctl start docker; fi
+echo changed`
 }
 
+/**
+ * The firewall a box already runs ($FW), adopted: the policy's ports are added to it and nothing else changes (no default policy, no
+ * removed rule or service, no reload that drops what others opened). CSF is never restarted here: a `csf -r` flushes iptables and with
+ * it Docker's chains (a running swarm, Traefik on the edge address), so each port goes into csf.conf TCP_IN for the next restart and
+ * is opened live now with one inserted iptables rule; DOCKER="0" is set for that next restart, and a csfpost.sh that restarts Docker
+ * is written only where the box has none (one of the box's own is left and reported).
+ */
+const adoptedFirewall = (ports: readonly string[], tcp: readonly string[]): string => `
+case "$FW" in
+csf)
+  PORTS_TCP=${shellQuote(tcp.join(" "))}
+  ${csfTcpIn.replaceAll("\n", "\n  ")}
+  for P in $A; do
+    iptables -C INPUT -p tcp --dport "$P" -m conntrack --ctstate NEW -j ACCEPT 2>/dev/null || iptables -I INPUT -p tcp --dport "$P" -m conntrack --ctstate NEW -j ACCEPT
+    if grep -qE '^IPV6 = "1"' /etc/csf/csf.conf && command -v ip6tables >/dev/null; then ip6tables -C INPUT -p tcp --dport "$P" -m conntrack --ctstate NEW -j ACCEPT 2>/dev/null || ip6tables -I INPUT -p tcp --dport "$P" -m conntrack --ctstate NEW -j ACCEPT; fi
+  done
+  C=unchanged; [ -z "$A" ] || C=changed
+  if grep -qE '^DOCKER = "1"' /etc/csf/csf.conf; then sed -i -E 's/^DOCKER = "1"/DOCKER = "0"/' /etc/csf/csf.conf; C=changed; fi
+  N="the box's CSF kept, not restarted (Docker's chains stay)"
+  [ -z "$A" ] || N="$N; added to TCP_IN and opened live:$A"
+  if [ ! -f /etc/csf/csfpost.sh ]; then
+    ${csfPostPrintf} > /etc/csf/csfpost.sh; chmod 700 /etc/csf/csfpost.sh; C=changed; N="$N; csfpost.sh restarts Docker after a csf restart"
+  elif ! grep -q 'Written by starci vps bootstrap' /etc/csf/csfpost.sh; then N="$N; the box's own csfpost.sh is left: a csf restart drops Docker's chains unless it restarts Docker"
+  fi
+  echo "$C: $N" ;;
+firewalld)
+  C=unchanged
+  for P in ${ports.join(" ")}; do
+    firewall-cmd --permanent --query-port="$P" >/dev/null 2>&1 || { firewall-cmd --permanent --add-port="$P" >/dev/null; C=changed; }
+    firewall-cmd --query-port="$P" >/dev/null 2>&1 || { firewall-cmd --add-port="$P" >/dev/null; C=changed; }
+  done
+  echo "$C: the box's firewalld kept: ${ports.join(", ")} added live and permanent, no reload, its other rules untouched" ;;
+ufw)
+  B=$(ufw status verbose | md5sum)
+  for P in ${ports.join(" ")}; do ufw allow "$P" >/dev/null; done
+  C=changed; [ "$B" != "$(ufw status verbose | md5sum)" ] || C=unchanged
+  echo "$C: the box's ufw kept: ${ports.join(", ")} allowed, its defaults and other rules untouched" ;;
+*)
+  echo "unchanged: no firewall is active beside panel \${PANELS:-none} and \${LISTEN:-no other listener}; bootstrap imposes no default-deny that would cut that software, so the box stays as open as it was" ;;
+esac`
+
+/**
+ * The firewall. A box that runs nothing else gets the server file's kind, default-deny with only the policy's ports. A box that already
+ * runs a firewall or other software keeps what it has: an active CSF, firewalld or ufw is adopted (the ports added, never replaced), and
+ * a box with other software and no firewall is left as open as it was.
+ */
+const firewall = (policy: VpsPolicy, server: ManagedServer): PlanStep => {
+    const ports = openPorts(policy, server)
+    const tcp = ports.filter((port) => port.endsWith("/tcp")).map((port) => port.slice(0, -"/tcp".length))
+    const kind = server.firewallKind === "csf" ? `csf (CSF's TCP_IN; DOCKER="0" and a csfpost.sh that restarts Docker, so csf and Docker live together)` : server.firewallKind
+    return {
+        ...step(
+            "firewall",
+            `on a box with nothing else, firewall ${kind}: only ${ports.join(", ")} open; a firewall the box already runs (CSF, firewalld, ufw) is adopted: ${ports.join(", ")} added to it, never replaced, CSF never restarted under Docker`,
+            `
+${coexistFacts(policy)}
+if [ -z "$PANELS$LISTEN" ] && { [ "$FW" = none ] || [ "$FW" = ${shellQuote(server.firewallKind)} ]; }; then
+${managedFirewall(server, ports, tcp).trim()}
+exit 0
+fi
+${adoptedFirewall(ports, tcp).trim()}`,
+        ),
+        rollback: "an adopted firewall: remove the added ports from it (CSF: TCP_IN, then `iptables -D INPUT -p tcp --dport <port> -m conntrack --ctstate NEW -j ACCEPT`); a managed one: `ufw disable` or `systemctl disable --now firewalld`",
+    }
+}
+
+/** The brute-force guard: CSF's lfd where CSF is (the box's or the file's), else fail2ban's sshd jail (added beside any jails the box has). */
 const intrusion = (policy: VpsPolicy, server: ManagedServer): PlanStep => {
     const guard = policy.bootstrap.intrusion
-    if (server.firewallKind === "csf") return step("intrusion", "CSF's lfd guards ssh logins", "systemctl enable --now lfd >/dev/null 2>&1\nsystemctl is-active --quiet lfd && echo unchanged")
+    const lfd = `if systemctl is-active --quiet lfd; then echo "unchanged: CSF's lfd guards ssh logins"; exit 0; fi
+systemctl enable --now lfd >/dev/null 2>&1
+echo "changed: CSF's lfd started to guard ssh logins"`
+    if (server.firewallKind === "csf") return { ...step("intrusion", "CSF's lfd guards ssh logins", lfd), rollback: "none: lfd is CSF's own" }
     const jail = ["[sshd]", "enabled = true", `port = ${String(server.sshPort)}`, `maxretry = ${String(guard.maxRetry)}`, `findtime = ${String(guard.findTimeMinutes)}m`, `bantime = ${String(guard.banTimeMinutes)}m`, "backend = systemd"].join("\n")
     const packages = server.family === "debian" ? "fail2ban" : "epel-release && dnf install -y -q fail2ban fail2ban-systemd"
-    return step(
-        "intrusion",
-        `fail2ban's sshd jail: ${String(guard.maxRetry)} failures in ${String(guard.findTimeMinutes)} min ban for ${String(guard.banTimeMinutes)} min`,
-        `
+    return {
+        ...step(
+            "intrusion",
+            `fail2ban's sshd jail: ${String(guard.maxRetry)} failures in ${String(guard.findTimeMinutes)} min ban for ${String(guard.banTimeMinutes)} min; skipped where CSF's lfd already guards the box`,
+            `
+if [ -f /etc/csf/csf.conf ]; then
+${lfd}
+exit 0
+fi
 command -v fail2ban-client >/dev/null || { ${aptUpdate(server)}; ${install(server, packages)}; }
 install -d -m 755 /etc/fail2ban/jail.d
 ${writeIfChanged("/etc/fail2ban/jail.d/starci-sshd.local", jail, "644", "systemctl restart fail2ban;")}
 systemctl enable --now fail2ban >/dev/null 2>&1`,
-    )
+        ),
+        rollback: "rm /etc/fail2ban/jail.d/starci-sshd.local && systemctl restart fail2ban",
+    }
 }
 
 const autoUpdates = (server: ManagedServer): PlanStep =>
@@ -234,23 +345,36 @@ systemctl enable --now dnf-automatic.timer >/dev/null 2>&1
 [ "$B" = "$(md5sum < /etc/dnf/automatic.conf)" ] && echo unchanged || echo changed`,
           )
 
-/** Docker Engine at the pinned version from the vendor repository, held there; the ops user joins the docker group. */
+const DOCKER_ROLLBACK = "an adopted engine: nothing was changed but the ops user's docker group; an installed one: remove docker-ce, docker-ce-cli and containerd.io with the family's package manager"
+
+/**
+ * Docker Engine at the pinned version from the vendor repository, held there, on a box that has none; an engine the box already has
+ * (any version, a running swarm on it) is adopted as it is and reported when off the pin, never reinstalled. The ops user joins the
+ * docker group either way.
+ */
 const docker = (policy: VpsPolicy, server: ManagedServer, pins: VpsPins): PlanStep => {
     const repo = policy.docker.repository[server.family]
     const user = shellQuote(policy.bootstrap.opsUser)
+    const summary = `Docker Engine ${pins.docker} from ${repo}, held at that version, where the box has no engine; an engine the box already runs is adopted as it is, never reinstalled`
     const head = `
 V=${shellQuote(pins.docker)}
-HAVE=$(docker version --format '{{.Server.Version}}' 2>/dev/null || true)
-if [ "$HAVE" = "$V" ]; then id -nG ${user} | grep -qw docker || usermod -aG docker ${user}; echo unchanged; exit 0; fi`
+if command -v dockerd >/dev/null 2>&1; then
+  HAVE=$(docker version --format '{{.Server.Version}}' 2>/dev/null || true)
+  C=unchanged
+  if getent group docker >/dev/null && ! id -nG ${user} | grep -qw docker; then usermod -aG docker ${user}; C=changed; fi
+  if [ "$HAVE" = "$V" ]; then echo "$C"; else echo "$C: the box's Docker \${HAVE:-(not running)} adopted as it is, not reinstalled; the pin is $V"; fi
+  exit 0
+fi`
     const tail = `
 systemctl enable --now docker >/dev/null 2>&1
 usermod -aG docker ${user}
 echo changed`
     if (server.family === "debian") {
-        return step(
-            "docker",
-            `Docker Engine ${pins.docker} from ${repo}, held at that version`,
-            `${head}
+        return {
+            ...step(
+                "docker",
+                summary,
+                `${head}
 . /etc/os-release
 apt-get update -qq >/dev/null
 ${install(server, "ca-certificates curl")}
@@ -264,29 +388,43 @@ P=$(apt-cache madison docker-ce | awk -v v="$V" '$3 ~ ("^([0-9]+:)?" v "-") {pri
 apt-mark unhold docker-ce docker-ce-cli >/dev/null 2>&1 || true
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --allow-downgrades "docker-ce=$P" "docker-ce-cli=$P" containerd.io docker-buildx-plugin docker-compose-plugin >/dev/null
 apt-mark hold docker-ce docker-ce-cli >/dev/null${tail}`,
-        )
+            ),
+            rollback: DOCKER_ROLLBACK,
+        }
     }
-    return step(
-        "docker",
-        `Docker Engine ${pins.docker} from ${repo}, held at that version`,
-        `${head}
+    return {
+        ...step(
+            "docker",
+            summary,
+            `${head}
 curl -fsSL ${shellQuote(`${repo}/centos/docker-ce.repo`)} -o /etc/yum.repos.d/docker-ce.repo
 P=$(dnf -q list --showduplicates docker-ce 2>/dev/null | awk -v v="$V" '$2 ~ ("^([0-9]+:)?" v "-") {print $2; exit}')
 [ -n "$P" ] || { echo "docker-ce $V is not in the repository" >&2; exit 6; }
 P=\${P#*:}
 dnf install -y -q --allowerasing "docker-ce-$P" "docker-ce-cli-$P" containerd.io docker-buildx-plugin docker-compose-plugin >/dev/null
 grep -q '^exclude=docker-ce' /etc/dnf/dnf.conf || echo 'exclude=docker-ce docker-ce-cli' >> /etc/dnf/dnf.conf${tail}`,
-    )
+        ),
+        rollback: DOCKER_ROLLBACK,
+    }
 }
 
-/** `vps bootstrap <id>`: the ops user, sshd, firewall, intrusion guard, automatic security updates and Docker, in this order. */
+/**
+ * `vps bootstrap <id>`: the ops user, sshd, firewall, intrusion guard, automatic security updates and Docker, in this order. The harness
+ * owns only the stacks it installs: whatever else the box runs (a control panel, a web server on 80/443, its own firewall, an engine) is
+ * observed by each step and worked around, never a refusal. Only the wrong OS or no systemd stops it.
+ */
 export const bootstrapPlan = (policy: VpsPolicy, server: ManagedServer, pins: VpsPins): VpsPlan => ({
     verb: "bootstrap",
     server: server.id,
     steps: [preflight(policy, server), opsUser(policy), sshd(policy), firewall(policy, server), intrusion(policy, server), ...(policy.bootstrap.autoUpdates ? [autoUpdates(server)] : []), docker(policy, server, pins)],
     notes: [
-        `after ops-user the CLI logs in again as ${policy.bootstrap.opsUser} with the sealed key and checks sudo before sshd turns password login off; the sealed login becomes ${policy.bootstrap.opsUser}`,
+        `after ops-user the CLI logs in again as ${policy.bootstrap.opsUser} with the sealed key and checks sudo before sshd hardens logins; the sealed login becomes ${policy.bootstrap.opsUser}`,
         "root keeps key login (prohibit-password) for recovery; no password is ever set, sent or stored",
+        "every step reads what else runs on the box first and adapts: a control panel keeps its users' password and SFTP logins, an active firewall is adopted (never replaced, CSF never restarted under Docker), an existing Docker engine is kept",
+        ...(server.panel.kind === "none" ? [] : [`the server file names a ${server.panel.kind} panel: bootstrap works beside it and changes none of its files, ports or logins`]),
+        ...(server.ingressMode === "edge"
+            ? [server.ingress?.edgeAddress === undefined ? `an edge server whose 80/443 another web server holds needs a secondary address for Traefik: \`starci vps edge address ${server.id} <ip> --execute\`` : `the edge answers on ${server.ingress.edgeAddress} (ingress.edgeAddress), beside whatever holds 80/443 on the box's other addresses`]
+            : []),
     ],
 })
 
@@ -631,6 +769,9 @@ export const traefikServes = (binds: readonly string[], address: string): boolea
 /** The plan's print: one line per step and its secrets by name, then the notes; never a value. */
 export const describePlan = (plan: VpsPlan, execute: boolean): string[] => [
     `${plan.verb} ${plan.server}: ${execute ? "executing" : "dry run (add --execute to apply)"}`,
-    ...plan.steps.map((entry, index) => `  ${String(index + 1)}. ${entry.id}: ${entry.summary}${entry.secrets.length === 0 ? "" : ` [reads ${entry.secrets.join(", ")} from its environment]`}`),
+    ...plan.steps.flatMap((entry, index) => [
+        `  ${String(index + 1)}. ${entry.id}: ${entry.summary}${entry.secrets.length === 0 ? "" : ` [reads ${entry.secrets.join(", ")} from its environment]`}`,
+        ...(entry.rollback === undefined ? [] : [`     rollback: ${entry.rollback}`]),
+    ]),
     ...plan.notes.map((note) => `  note: ${note}`),
 ]

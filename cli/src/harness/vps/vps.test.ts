@@ -2,6 +2,7 @@
 // planners give idempotent steps that hold no secret, the probes are judged from fixed output, the Cloudflare planning is pure and
 // its http seam keeps the token in the header, and the secret scan refuses a tracked server file and a password key.
 import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
@@ -12,7 +13,8 @@ import { loadPolicy, refusalRules } from "../policy.js"
 import { lineFindings, refusedKeyFindings, refusedPathHits, scanDiff } from "../../shared/secrets.js"
 import { CATCH_ALL, cloudflareCall, dnsAction, ingressWith, ingressWithout, wantedRecord } from "./cloudflare.js"
 import { edgeNames } from "../../core/vps/domain.js"
-import { bootstrapPlan, deployUser, edgeBindScript, edgeRouteStep, edgeStackFile, edgeUpPlan, grantPlan, routeOf, swarmInitPlan, traefikServes, uiStackFile, uiUpPlan } from "./plan.js"
+import { outcomeOf } from "./fleet.js"
+import { bootstrapPlan, deployUser, describePlan, edgeBindScript, edgeRouteStep, edgeStackFile, edgeUpPlan, grantPlan, routeOf, swarmInitPlan, traefikServes, uiStackFile, uiUpPlan } from "./plan.js"
 import { edgeAddressOf, loadServer, loadVpsPolicy, parseServer, resolvePins, serverIds } from "./policy.js"
 import type { ManagedServer } from "./policy.js"
 import { doctorScript, judgeDoctor, judgeEdge, readHealth } from "./probe.js"
@@ -81,7 +83,7 @@ void test("bootstrap plans the ops user, sshd, firewall, intrusion guard, update
     assert.match(byId.get("sshd")?.script ?? "", /PasswordAuthentication no/)
     assert.match(byId.get("sshd")?.script ?? "", /sshd -t/)
     assert.match(byId.get("preflight")?.script ?? "", /\/usr\/local\/directadmin/)
-    assert.match(byId.get("preflight")?.script ?? "", /not a clean box/)
+    assert.doesNotMatch(byId.get("preflight")?.script ?? "", /exit 9|clean boxes only/)
     assert.match(byId.get("firewall")?.script ?? "", /ufw allow 22\/tcp/)
     assert.match(byId.get("intrusion")?.script ?? "", /fail2ban/)
     assert.match(byId.get("docker")?.script ?? "", new RegExp(pins.docker.replaceAll(".", "\\.")))
@@ -165,10 +167,102 @@ void test("health and doctor are judged from the probe output", () => {
     assert.equal(bad.find((finding) => finding.check === "sshd.password")?.status, "red")
     assert.equal(bad.find((finding) => finding.check === "ports")?.status, "warn")
     const panel = judgeDoctor(policy, example, pins, good.map((line) => (line === "clean.panels=" ? "clean.panels=directadmin" : line)).join("\n"))
-    const clean = panel.find((finding) => finding.check === "clean")
-    assert.ok(clean !== undefined)
-    assert.equal(clean.status, "red")
-    assert.match(clean.detail, /not a clean box \(panel: directadmin/)
+    const coexist = panel.find((finding) => finding.check === "coexist")
+    assert.ok(coexist !== undefined)
+    assert.equal(coexist.status, "ok")
+    assert.match(coexist.detail, /beside panel directadmin/)
+})
+
+/** A DirectAdmin box on AlmaLinux with CSF (DOCKER="0") and nginx on 80/443 of its own addresses, Traefik on a secondary one (sv-hk-1's shape). */
+const panelBox = (): ManagedServer => variant({ os: "almalinux", firewall: "csf", panel: { kind: "directadmin", url: null }, ingress: { mode: "edge", edgeAddress: "203.0.113.11" } })
+
+void test("bootstrap on a DirectAdmin + CSF + nginx-on-80 box plans every step with no refusal and adapts each one", () => {
+    const plan = bootstrapPlan(policy, panelBox(), pins)
+    assert.deepEqual(
+        plan.steps.map((step) => step.id),
+        ["preflight", "ops-user", "sshd", "firewall", "intrusion", "auto-updates", "docker"],
+    )
+    for (const step of plan.steps) assert.doesNotMatch(step.script, /exit 9|clean box|by hand/, step.id)
+    const byId = new Map(plan.steps.map((step) => [step.id, step.script]))
+    // preflight: the panel and the web ports are read and reported, the only exits are the wrong OS and no systemd
+    const preflight = byId.get("preflight") ?? ""
+    assert.match(preflight, /\/usr\/local\/directadmin/)
+    assert.deepEqual([...preflight.matchAll(/exit (\d+)/g)].map((match) => match[1]), ["3", "3", "0"])
+    // sshd: beside a panel the drop-in leaves password, keyboard and root logins to the box
+    const sshd = byId.get("sshd") ?? ""
+    const panelBranch = sshd.slice(sshd.indexOf('if [ -n "$PANELS" ]'), sshd.indexOf("exit 0"))
+    assert.match(panelBranch, /PubkeyAuthentication yes/)
+    for (const key of policy.bootstrap.coexist.sshdKeep) assert.doesNotMatch(panelBranch, new RegExp(`^${key} `, "m"), key)
+    assert.doesNotMatch(sshd, /^Port /m)
+    // firewall: the box's CSF is adopted; the csf restart lives only in the managed branch of a box with nothing else on it
+    const firewall = byId.get("firewall") ?? ""
+    const managed = firewall.indexOf('if [ -z "$PANELS$LISTEN" ]')
+    const adopted = firewall.indexOf('case "$FW" in')
+    assert.ok(managed >= 0 && adopted > managed)
+    assert.ok(firewall.indexOf("systemctl restart csf lfd") < adopted)
+    const adoptedPart = firewall.slice(adopted)
+    assert.doesNotMatch(adoptedPart, /csf -r|systemctl (re)?start csf|systemctl stop docker|--reload|default deny/)
+    assert.match(adoptedPart, /iptables -I INPUT -p tcp --dport "\$P"/)
+    assert.match(adoptedPart, /TCP_IN/)
+    // intrusion: lfd, no fail2ban; docker: an existing engine is adopted before any install
+    assert.doesNotMatch(byId.get("intrusion") ?? "", /fail2ban/)
+    const docker = byId.get("docker") ?? ""
+    assert.ok(docker.indexOf("adopted as it is, not reinstalled") < docker.indexOf("dnf install"))
+    assert.match(plan.notes.join("\n"), /directadmin panel/)
+    assert.match(plan.notes.join("\n"), /203\.0\.113\.11/)
+    assert.ok(describePlan(plan, false).some((line) => line.includes("rollback:")))
+    // An ubuntu box with the same panel adopts ufw or firewalld too, and plans fail2ban only where no CSF is found.
+    const ubuntu = bootstrapPlan(policy, variant({ panel: { kind: "directadmin", url: null } }), pins).steps.find((step) => step.id === "intrusion")?.script ?? ""
+    assert.ok(ubuntu.indexOf("/etc/csf/csf.conf") < ubuntu.indexOf("fail2ban-client"))
+})
+
+void test("every bootstrap step is valid bash on every kind of box", (t) => {
+    const bash = spawnSync("bash", ["--version"], { encoding: "utf8" })
+    if (bash.status !== 0) {
+        t.skip("no bash on this machine")
+        return
+    }
+    for (const server of [example, panelBox(), variant({ os: "rocky" }), variant({ firewall: "csf" })]) {
+        for (const step of bootstrapPlan(policy, server, pins).steps) {
+            const check = spawnSync("bash", ["-n"], { input: `set -euo pipefail\n${step.script}\n`, encoding: "utf8" })
+            assert.equal(check.status, 0, `${server.id}/${server.os} ${step.id}: ${check.stderr}`)
+        }
+    }
+})
+
+void test("doctor on a DirectAdmin + CSF + nginx box reports the panel and the other software as facts, no failure", () => {
+    const probe = [
+        "clean.panels=directadmin",
+        "clean.listeners=203.0.113.10:443,203.0.113.10:80,203.0.113.12:443,203.0.113.12:80",
+        "os=almalinux",
+        "sshd.passwordauthentication=yes",
+        "sshd.kbdinteractiveauthentication=no",
+        "sshd.permitrootlogin=yes",
+        "sshd.permitemptypasswords=no",
+        "listen=21,22,25,80,443,587,993,2222,3306",
+        "firewall=csf",
+        "firewall.active=yes",
+        "intrusion.fail2ban=inactive",
+        "intrusion.lfd=active",
+        "docker.version=26.1.3",
+        "swarm.state=active",
+        "updates.security=0",
+        "reboot.required=no",
+    ].join("\n")
+    const findings = judgeDoctor(policy, panelBox(), pins, probe)
+    assert.deepEqual(findings.filter((finding) => finding.status === "red"), [])
+    assert.match(findings.find((finding) => finding.check === "coexist")?.detail ?? "", /beside panel directadmin/)
+    assert.match(findings.find((finding) => finding.check === "sshd.password")?.detail ?? "", /left to the box beside panel directadmin/)
+    assert.equal(findings.find((finding) => finding.check === "ports")?.status, "ok")
+    assert.equal(findings.find((finding) => finding.check === "intrusion")?.status, "ok")
+})
+
+void test("a step's last line is changed or unchanged, with an optional note of what it adapted to", () => {
+    const entry = { id: "firewall", summary: "", root: true, script: "", secrets: [] }
+    const run = (stdout: string): ReturnType<typeof outcomeOf> => outcomeOf(entry, { exitCode: 0, stdout, stderr: "", timedOut: false })
+    assert.deepEqual(run("changed\n"), { id: "firewall", outcome: "changed", detail: "" })
+    assert.deepEqual(run("x\nchanged: the box's CSF kept\n"), { id: "firewall", outcome: "changed", detail: "the box's CSF kept" })
+    assert.deepEqual(run("unchanged: beside panel directadmin"), { id: "firewall", outcome: "unchanged", detail: "beside panel directadmin" })
 })
 
 void test("tunnel ingress keeps the catch-all last and a DNS record is created, updated, left or refused", () => {
