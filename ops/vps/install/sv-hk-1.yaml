@@ -1,0 +1,25 @@
+# The one install file of sv-hk-1 (contexts/harness/managed-vps.md "Install from one file"): `starci vps install sv-hk-1` probes the box,
+# runs the decision table and prints the plan; `--execute` applies it. Names only: the address, port and login stay in the gitignored
+# inventory ops/vps/servers/sv-hk-1.yaml and its sealed sv-hk-1.enc.yaml (this repository is public).
+#
+# The box today (2026-12-12): AlmaLinux 8, DirectAdmin serving customers on the host's 80/443, CSF with DOCKER="0", Docker with a
+# one-manager swarm, Traefik answering on the second address (the inventory's ingress.edgeAddress), the remote BuildKit, the monitoring
+# stack, a Jenkins and three GitHub runners for nivoos/nivoos. Never `--execute` it without the owner: it is live with DirectAdmin customers.
+schema: starci/vps-install@1
+id: sv-hk-1
+login: {inventory: sv-hk-1}
+coexist:
+  sshd: keep           # DirectAdmin's sshd stays as it is
+  firewall: append     # CSF stays; it must already open ssh, 80 and 443
+  docker: adopt        # the Docker there is used as it is
+  web: secondary-ip    # DirectAdmin keeps the host's 80/443; Traefik answers on ingress.edgeAddress
+  fallback: tunnel
+stacks:
+  edge: {traefik: true}
+  monitor: {prometheus: true, grafana: true, loki: true, alertmanager: true, exporters: true, portainer: true}
+  starci: {embed: false, buildkit: true}
+  ci:
+    jenkins: true
+    gh-runners: {repos: [nivoos/nivoos], count: 3, labels: [nivo-build]}
+buildKeys: [nivoos/nivoos]
+verify: [https://nivo.vn]

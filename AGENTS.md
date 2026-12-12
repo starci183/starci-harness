@@ -36,6 +36,9 @@ checkout's path and the project root on explicitly.
   (`starci app check --release`, reusing the trusted cache) run `--env prod`
   ([contexts/project/check-cache.md](contexts/project/check-cache.md) "The operating procedure").
 - An app's branches, `main` and `dev`: [contexts/project/branches.md](contexts/project/branches.md) PROJECT-BRANCH-1; the `dev` branch profile: [contexts/project/lint.md](contexts/project/lint.md) PROJECT-LINT-2.
+- A VPS is installed or repaired only by `/install-vps <id>` (`starci vps install <id>`, a dry run, then `--execute` with the owner's yes) from its one
+  file `ops/vps/install/<id>.yaml`; a fact the decision table does not know stops, and a new case is a lane, never a hand fix on the box:
+  [contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file".
 - The host environment (Windows shims, Devin's `ACP_BACKEND`, `robocopy`, PowerShell encodings):
   [contexts/harness/host.md](contexts/harness/host.md).
 

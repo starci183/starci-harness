@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.235 - 2026-12-12
+
+- Added (h-install-vps, owner 2026-12-12): `starci vps install <id> [--execute]` and the skill `/install-vps <id>` (`skills/install-vps/`), the one way to install or repair a VPS. One tracked file per server, `ops/vps/install/<id>.yaml` (schema `starci/vps-install@1`: the `<role>.<service>` stacks of ops/host-roles.yaml with their settings, how to coexist with sshd, the firewall, Docker and another web server already on the box, build keys, verify URLs; names only, the login is the gitignored inventory entry of the same id). The verb probes the box read-only, runs a decision table in code (`INSTALL_TABLE`, cli/src/harness/vps/install.ts: adopt, coexist, own, skip or stop per concern; a fact no row knows stops), projects the findings onto `vps add|set`, `vps bootstrap`, `vps swarm init`, `host up --host` and `vps build-key add`, and ends with the verify probes (200 each). The file of sv-hk-1 (DirectAdmin, CSF, Traefik on the second address, BuildKit, monitoring, Jenkins, 3 runners for nivoos/nivoos) is added; AGENTS.md and contexts/harness/managed-vps.md "Install from one file" make it the rule. The npm package leaves `ops/vps/install` out.
+
 ## 1.1.0-alpha.234 - 2026-12-12
 
 - Changed (h-runner-panel-ok, owner 2026-12-12 "chỉ quan tâm những stack cài vào"): `host up` no longer refuses the GitHub runners (`ci.gh-runners`) on a box that runs a hosting control panel (DirectAdmin, cPanel, Plesk); the harness cares only about the stacks it installs. `vps bootstrap` keeps its clean-box preflight, since it rewrites the box's sshd and firewall.

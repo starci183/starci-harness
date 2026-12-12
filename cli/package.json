@@ -1,6 +1,6 @@
 {
   "name": "starci-harness",
-  "version": "1.1.0-alpha.234",
+  "version": "1.1.0-alpha.235",
   "description": "The StarCi harness CLI: every piece of AI agent work gets a contract of machine checks, is verified on a clean checkout, and only then committed.",
   "keywords": [
     "starci",
@@ -38,6 +38,7 @@
     "!dist/**/*.test.js.map",
     "ops",
     "!ops/vps/servers",
+    "!ops/vps/install",
     "!ops/vps/*.enc.yaml",
     "policy",
     "contexts",

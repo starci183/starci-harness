@@ -1,0 +1,5 @@
+interface:
+  display_name: "Install VPS"
+  short_description: "Install or repair a managed VPS from its one ops/vps/install/<id>.yaml file"
+policy:
+  allow_implicit_invocation: false

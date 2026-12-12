@@ -61,6 +61,59 @@ only and password login off for everyone, a firewall that opens only ssh, 80 and
 80/443 and the Portainer UI behind the Cloudflare tunnel): rewriting the sshd and firewall of a box a panel serves would cut the panel
 off, so its preflight still refuses a box that runs a panel or serves 80/443 with anything but Docker (ops/vps.yaml `bootstrap.notClean`).
 
+## Install from one file
+
+A server is installed or repaired from one declarative file, `ops/vps/install/<id>.yaml` (schema `starci/vps-install@1`,
+`cli/src/harness/vps/install.ts`), and only by `starci vps install <id>` (the skill `/install-vps <id>`, `skills/install-vps/`). No agent
+installs a VPS by hand or by a sequence of verbs of its own: the file says what the box runs, the verb decides how. The file is tracked
+and holds names only: the login is the server's inventory entry of the same id (`ops/vps/servers/<id>.yaml` and its sealed
+`<id>.enc.yaml`, gitignored, "Why the inventory is gitignored"), so no address, port, user or key is ever written in it.
+
+```yaml
+schema: starci/vps-install@1
+id: sv-hk-1
+login: {inventory: sv-hk-1}          # ops/vps/servers/sv-hk-1.yaml + sv-hk-1.enc.yaml
+coexist:
+  sshd: keep                         # keep | harden (vps bootstrap, a clean box only)
+  firewall: append                   # append (the box's own firewall must open what the stacks need) | own (vps bootstrap)
+  docker: adopt                      # adopt (used as it is, never upgraded) | own (vps bootstrap, Docker at its pin)
+  web: secondary-ip                  # own (Traefik on every address) | secondary-ip (Traefik on the inventory's ingress.edgeAddress)
+  fallback: tunnel                   # tunnel | none: what a stop of the edge names
+stacks:                              # <role>.<service> of ops/host-roles.yaml: true, false, or that service's settings (on)
+  edge: {traefik: true}
+  starci: {embed: false, buildkit: true}
+  ci: {jenkins: true, gh-runners: {repos: [nivoos/nivoos], count: 3, labels: [nivo-build]}}
+buildKeys: [nivoos/nivoos]           # vps build-key add for each one missing
+verify: [https://nivo.vn]            # each must answer 200 (redirects followed)
+```
+
+A service a listed role does not name takes its catalog default; a role not listed is not on the machine. The runner tools (Node, gh, jq,
+rootless Docker) are ops/vps.yaml `runner.tools`, the same on every box, and the monitoring components a server turns on stay in its
+inventory file (`monitor.components`).
+
+**The flow is deterministic end to end.**
+
+1. *Probe*, read-only over the sealed login: OS, control panel, the non-Docker listeners on 80/443, the firewall with its open TCP ports
+   (and CSF's `DOCKER`), Docker and the swarm, k3s, cgroup v2, the addresses Traefik answers 443 on, the build keys present.
+2. *Decide*: the decision table `INSTALL_TABLE` gives each concern (os, panel, bootstrap, sshd, firewall, docker, swarm, k3s, edge, runners,
+   build-keys) one row, the first that matches: adopt, coexist, own, skip or stop. A fact no row knows stops the run
+   (`unknown`, naming the facts); a known case the harness cannot do yet stops with its remedy. Nothing on a live box is improvised:
+   **a new case is a lane** that adds one row and its test in `install.test.ts`.
+3. *Plan*: the findings projected onto the existing verbs, in order: the machine's config.yaml entry (`vps add|set --roles ... --setting ...`),
+   `vps bootstrap` (a clean box the file owns), `vps swarm init`, `host up --host <id>` (every missing service of the roles, each with its
+   rollback; services found running are adopted, never redeployed), `vps build-key add` for each missing key. Then the verify probes. The dry
+   run prints all of it and the probes' answers; a run with a stop exits 1 and plans nothing.
+4. *Execute*: `--execute`, with the owner's yes for that box, runs the commands one by one as their own `starci` process and stops at the
+   first that fails; the run ends with the verify probes, red unless each answers 200.
+
+**Coexist, never refuse** ("Only the stacks it installs"): a panel, a firewall, a Docker or a k3s already on the box is adopted or lived
+beside; Traefik goes on a second address when another web server keeps the host's 80/443 (`web: secondary-ip`, the inventory's
+`ingress.edgeAddress`). `vps bootstrap` runs only on a clean box whose file lets it own sshd, the firewall and Docker. A box that cannot
+host the edge (another server on every address) stops naming the fallback: a Cloudflare Tunnel door (`vps domain add`) for a name under
+the owner's zone.
+
+A live box with customers (sv-hk-1: DirectAdmin) is dry-run freely; `--execute` on it needs the owner's yes for that run.
+
 ## Two layers
 
 | layer | lives in | holds | who uses it |
@@ -122,6 +175,7 @@ stdin (`cli/src/harness/vps/ssh.ts`, the pattern of @starci/hfs `stack/remote.mt
 | `vps set <name> --roles ... [--setting <role>.<service>.<key>=<value>]` · `vps show <name>` · `vps remove <name>` | changes a machine's roles (`+starci.sonar,-starci.embed`), a service's settings (`ci.gh-runners.count=6`; no `=` drops it back to the default) or its login, shows it with the services its roles turn on and its settings, forgets it (the server untouched) |
 | `vps list [--offline]` | this host's machines with their roles, then the fleet with health: reachable, uptime, CPU, load, memory, disk, failed SSH logins in the window, swarm nodes and services, the UI and panel links; alerts by `health` of ops/vps.yaml |
 | `vps add <id> --host --os --provider [--port] [--user] [--panel-kind] [--panel-url] [--project ...] [--ingress] [--firewall] [--role] [--generate-key] [--fingerprint]` | writes `<id>.yaml`, seals `VPS_USER`, `privateKey`, `knownHosts` in `<id>.enc.yaml` to the owner key |
+| `vps install <id>` | the one way to install or repair a server: its file `ops/vps/install/<id>.yaml`, a read-only probe, the decision table, the projected verbs below and the verify probes ("Install from one file") |
 | `vps doctor <id>` | read-only: whether the box is clean, sshd's effective settings, public listening ports, firewall, fail2ban or lfd, Docker against its pin, swarm, pending security updates and reboot |
 | `vps bootstrap <id>` | refuses a box that is not clean; then ops user, sshd drop-in (`sshd -t` before reload), firewall (ufw, firewalld or a CSF the owner installed: 80, 443 and ssh only; CSF with DOCKER="0" and a csfpost.sh that restarts Docker), fail2ban or CSF lfd, automatic security updates, Docker at `contexts/stack/pins.yaml` `hosts.docker-ce`; the login moves to the ops user only after it is proven |
 | `vps swarm init <id>` | a one-manager swarm and the attachable overlay network `edge` |
