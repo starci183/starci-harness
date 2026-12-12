@@ -75,7 +75,7 @@ const edgeOf = async (policy: VpsPolicy, opsDir: string, server: ManagedServer, 
 /** `starci vps doctor <id>`: read-only judgment of one server's settings against ops/vps.yaml. */
 export const vpsDoctorVerb = defineVerb({
     path: ["vps", "doctor"],
-    summary: "judge one managed server against ops/vps.yaml, read-only: sshd settings, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records)",
+    summary: "judge one managed server against ops/vps.yaml, read-only: what else runs there (a control panel, another web server; reported, never a failure), sshd settings, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records)",
     effect: "read",
     roles: READERS,
     schema: "starci/vps-doctor@1",
@@ -92,7 +92,7 @@ export const vpsDoctorVerb = defineVerb({
             const red = findings.filter((finding) => finding.status === "red").length
             const warn = findings.filter((finding) => finding.status === "warn").length
             const lines = [`${scope.server.id}: ${red === 0 ? (warn === 0 ? "green" : "green with warnings") : "red"}`, ...findings.map((finding) => `  ${finding.status.padEnd(4)} ${finding.check}: ${finding.detail}`)]
-            if (red > 0 && findings.find((finding) => finding.check === "clean")?.status === "ok") lines.push(`  \`starci vps bootstrap ${scope.server.id}\` (a dry run first) brings it to the policy`)
+            if (red > 0) lines.push(`  \`starci vps bootstrap ${scope.server.id}\` (a dry run first) brings it to the policy, beside whatever else the box runs`)
             return { data: { server: scope.server.id, findings, verdict: red === 0 ? "green" : "red" }, message: lines.join("\n"), ...(red > 0 ? { exitCode: 1 } : {}) }
         } finally {
             session.close()

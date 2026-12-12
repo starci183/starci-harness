@@ -12,11 +12,12 @@ import type { VpsData } from "./shared.js"
 /**
  * `starci vps bootstrap <id> [--execute]`: brings a server to ops/vps.yaml. After the ops user exists, the CLI logs in again as
  * that user with the sealed key and checks `sudo -n`; only then sshd turns password login off and the sealed login becomes the
- * ops user. Every step is idempotent: a second run changes nothing.
+ * ops user. Every step is idempotent: a second run changes nothing. What else the box runs (a panel, a web server, a firewall) is
+ * observed and worked around by each step, never refused.
  */
 export const vpsBootstrapVerb = defineVerb({
     path: ["vps", "bootstrap"],
-    summary: "bring a managed server to ops/vps.yaml: ops user (key only, sudo), sshd hardening, firewall with only 80/443/ssh open, fail2ban or CSF lfd, automatic security updates, Docker at its pin; a dry run until --execute, idempotent",
+    summary: "bring a managed server to ops/vps.yaml beside whatever else it runs: ops user (key only, sudo), sshd hardening (a panel's password logins kept), firewall with 80/443/ssh open (an active CSF, firewalld or ufw adopted, never replaced), fail2ban or CSF lfd, automatic security updates, Docker at its pin (an existing engine adopted); a dry run until --execute, idempotent",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-bootstrap@1",

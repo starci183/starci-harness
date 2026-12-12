@@ -54,12 +54,24 @@ that hosts it now in the same expression.
 
 ## Only the stacks it installs
 
-The harness cares only about the stacks it installs (owner 2026-12-12). A hosting control panel (DirectAdmin, cPanel, Plesk) or another
-server already on the box is left alone: `host up` deploys its services and runners beside it, `vps doctor` names the panel as a fact,
-and no step refuses the box for it. The one exception is `vps bootstrap`, which owns the whole box (the ops user and key, root by key
-only and password login off for everyone, a firewall that opens only ssh, 80 and 443, fail2ban, Docker at its pin, a swarm, Traefik on
-80/443 and the Portainer UI behind the Cloudflare tunnel): rewriting the sshd and firewall of a box a panel serves would cut the panel
-off, so its preflight still refuses a box that runs a panel or serves 80/443 with anything but Docker (ops/vps.yaml `bootstrap.notClean`).
+The harness cares only about the stacks it installs (owner 2026-12-12): whatever else is on the box (DirectAdmin, cPanel, Plesk, a
+hand-built web server, the box's own firewall or Docker engine) is never a reason to refuse it; the harness finds a compatible way, as
+long as the domain comes out. `host up` deploys its services and runners beside it, `vps doctor` reports the panel and the other
+listeners as facts (`coexist`, never red), and `vps bootstrap` observes the box in every step and adapts (ops/vps.yaml
+`bootstrap.coexist`):
+
+| step | a box with nothing else | a box that runs other software |
+|---|---|---|
+| preflight | OS and systemd | the same; the panel, the listeners on 80/443 and the active firewall are reported, never refused |
+| ops user and key | the ops user, key only, sudo | unchanged |
+| sshd | the whole `bootstrap.sshd` drop-in: password login off, root by key | beside a panel the `coexist.sshdKeep` keys (password, keyboard and root login, auth tries) stay the box's, so its password and SFTP users keep their logins; the port is never touched |
+| firewall | the file's kind, default-deny, only ssh/80/443 | an active CSF, firewalld or ufw is adopted: ssh/80/443 added, nothing replaced or reloaded; CSF gets TCP_IN for its next restart plus one live iptables rule per added port and is never restarted under Docker (a `csf -r` flushes Docker's chains; `DOCKER="0"` is set, a csfpost.sh that restarts Docker written only where the box has none); with other software and no firewall, none is imposed |
+| intrusion | fail2ban's sshd jail | CSF's lfd wherever CSF is, no fail2ban |
+| Docker | the pinned engine | the box's engine is adopted, reported when off the pin, never reinstalled |
+
+Each step prints `changed` or `unchanged` with a note of what it adapted to, prints its rollback in the plan, stays a dry run until
+`--execute`, and changes nothing on a second run. When 80/443 are held by another web server, the edge answers on a secondary address
+(the server file's `ingress.edgeAddress`, set with `starci vps edge address`), as sv-hk-1's Traefik does beside DirectAdmin's nginx.
 
 ## Install from one file
 

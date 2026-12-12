@@ -93,7 +93,7 @@ export const readHealth = (policy: VpsPolicy, stdout: string): VpsHealth => {
     }
 }
 
-/** The probe of every server: clean box, sshd, ports, firewall, intrusion guard, Docker, swarm, updates. */
+/** The probe of every server: what else runs there, sshd, ports, firewall, intrusion guard, Docker, swarm, updates. */
 const doctorBaseScript = (policy: VpsPolicy): string =>
     `
 ${cleanScript(policy)}
@@ -115,7 +115,7 @@ echo "updates.security=\${N:-0}"
 [ -f /var/run/reboot-required ] && echo reboot.required=yes || echo reboot.required=no`.trim()
 
 /**
- * The doctor probe: whether the box is clean (no control panel, nothing but Docker on 80/443), sshd's effective settings, public listening ports,
+ * The doctor probe: what else runs on the box (a control panel, a listener on 80/443 that is not Docker), sshd's effective settings, public listening ports,
  * firewall, intrusion guard, Docker, swarm, pending security updates; on an edge server also the addresses Traefik binds and the names it routes.
  */
 export const doctorScript = (policy: VpsPolicy, server?: Pick<ManagedServer, "ingressMode">): string =>
@@ -171,21 +171,37 @@ export const judgeDoctor = (policy: VpsPolicy, server: ManagedServer, pins: VpsP
     const swarmPorts = new Set(["2377", "7946"])
     const extra = listening.filter((port) => !allowed.has(port) && !swarmPorts.has(port))
     const security = value("updates.security")
-    const guard = server.firewallKind === "csf" ? value("intrusion.lfd") : value("intrusion.fail2ban")
+    const firewallKind = value("firewall")
+    const lfd = firewallKind === "csf" || server.firewallKind === "csf"
+    const guard = lfd ? value("intrusion.lfd") : value("intrusion.fail2ban")
     const wantedSwarm = server.swarm.role === "none" ? "inactive" : "active"
+    // What else runs on the box is a fact, never a failure: bootstrap works around it (ops/vps.yaml bootstrap.coexist).
     const panels = values.get("clean.panels") ?? ""
     const listeners = values.get("clean.listeners") ?? ""
-    const clean = panels === "" && listeners === ""
+    const alone = panels === "" && listeners === ""
+    const kept = new Set(panels === "" ? [] : policy.bootstrap.coexist.sshdKeep)
+    // A key bootstrap leaves to the box beside a panel is reported as it is, not judged.
+    const sshdFinding = (check: string, key: string, ok: boolean): DoctorFinding => {
+        const shown = `${key} ${value(`sshd.${key.toLowerCase()}`)}`
+        return kept.has(key) ? { check, status: "ok", detail: `${shown} (left to the box beside panel ${panels}, for its users' logins)` } : finding(check, ok, shown)
+    }
+    const firewallOn = value("firewall.active") === "yes"
     return [
-        finding("clean", clean, clean ? "a clean box: no control panel, nothing but Docker on the web ports" : `not a clean box (panel: ${panels || "none"}; listening on the web ports: ${listeners || "none"}): starci vps bootstrap refuses it, handle it by hand`),
+        {
+            check: "coexist",
+            status: "ok",
+            detail: alone ? "nothing else runs on the box: no control panel, nothing but Docker on the web ports" : `beside panel ${panels || "none"}; the web ports held by ${listeners || "nothing else"}; bootstrap works around them`,
+        },
         finding("os", value("os") === server.os, `runs ${value("os")}, its file says ${server.os}`),
-        finding("sshd.password", value("sshd.passwordauthentication") === "no", `PasswordAuthentication ${value("sshd.passwordauthentication")}`),
-        finding("sshd.keyboard", value("sshd.kbdinteractiveauthentication") === "no", `KbdInteractiveAuthentication ${value("sshd.kbdinteractiveauthentication")}`),
-        finding("sshd.root", ROOT_LOGINS.has(value("sshd.permitrootlogin")), `PermitRootLogin ${value("sshd.permitrootlogin")}`),
+        sshdFinding("sshd.password", "PasswordAuthentication", value("sshd.passwordauthentication") === "no"),
+        sshdFinding("sshd.keyboard", "KbdInteractiveAuthentication", value("sshd.kbdinteractiveauthentication") === "no"),
+        sshdFinding("sshd.root", "PermitRootLogin", ROOT_LOGINS.has(value("sshd.permitrootlogin"))),
         finding("sshd.empty", value("sshd.permitemptypasswords") === "no", `PermitEmptyPasswords ${value("sshd.permitemptypasswords")}`),
-        finding("firewall", value("firewall") === server.firewallKind && value("firewall.active") === "yes", `${value("firewall")} ${value("firewall.active") === "yes" ? "active" : "not active"}, the file says ${server.firewallKind}`),
-        finding("ports", extra.length === 0, extra.length === 0 ? `listening publicly on ${listening.join(", ") || "nothing"}` : `listening publicly beyond the policy on ${extra.join(", ")} (the firewall must close them)`, "warn"),
-        finding("intrusion", guard === "active", `${server.firewallKind === "csf" ? "lfd" : "fail2ban"} ${guard}`),
+        finding("firewall", firewallOn && (firewallKind === server.firewallKind || !alone), `${firewallKind} ${firewallOn ? "active" : "not active"}, the file says ${server.firewallKind}${firewallOn && firewallKind !== server.firewallKind && !alone ? " (the box's own, adopted)" : ""}`, alone ? "red" : "warn"),
+        alone
+            ? finding("ports", extra.length === 0, extra.length === 0 ? `listening publicly on ${listening.join(", ") || "nothing"}` : `listening publicly beyond the policy on ${extra.join(", ")} (the firewall must close them)`, "warn")
+            : { check: "ports", status: "ok", detail: `listening publicly on ${listening.join(", ") || "nothing"}${extra.length === 0 ? "" : ` (${extra.join(", ")}: the other software's, left to it)`}` },
+        finding("intrusion", guard === "active", `${lfd ? "lfd" : "fail2ban"} ${guard}`),
         finding("docker", value("docker.version") === pins.docker, `Docker ${value("docker.version")}, the pin is ${pins.docker}`, value("docker.version") === "none" ? "red" : "warn"),
         finding("swarm", value("swarm.state") === wantedSwarm, `swarm ${value("swarm.state")}, the file says ${server.swarm.role}`, "warn"),
         finding("updates", security === "0", `${security} security update(s) pending`, "warn"),

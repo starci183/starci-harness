@@ -64,14 +64,17 @@ export interface StepOutcome {
     readonly detail: string
 }
 
-const outcomeOf = (entry: PlanStep, run: ToolRun): StepOutcome => {
+export const outcomeOf = (entry: PlanStep, run: ToolRun): StepOutcome => {
     if (run.timedOut) return { id: entry.id, outcome: "failed", detail: "timed out" }
     if (run.exitCode !== 0) {
         const tail = stderrTail(run.stderr)
         return { id: entry.id, outcome: "failed", detail: tail === "" ? `exit ${String(run.exitCode)}` : `exit ${String(run.exitCode)}: ${tail}` }
     }
+    // The last line is `changed` or `unchanged`, optionally `: <note>` (what the step adapted to); any other line is an unchanged's note.
     const last = run.stdout.trim().split(/\r?\n/).at(-1) ?? ""
-    return { id: entry.id, outcome: last === "changed" ? "changed" : "unchanged", detail: last === "changed" || last === "unchanged" ? "" : last }
+    const marked = /^(changed|unchanged)(?:: (.*))?$/.exec(last)
+    if (marked !== null) return { id: entry.id, outcome: marked[1] === "changed" ? "changed" : "unchanged", detail: marked[2] ?? "" }
+    return { id: entry.id, outcome: "unchanged", detail: last }
 }
 
 /** Runs the steps of a plan in order, each with the secrets it names; stops at the first failure. */
