@@ -116,6 +116,13 @@ test('a multi-architecture build stays on the runner even when the remote builde
   assert.doesNotMatch(workflows['ci']!, /STARCI_BUILDER/u);
 });
 
+test('the remote builder caches in the registry, never the GitHub Actions cache a daemon off the runner cannot reach (nivoos v0.0.23)', () => {
+  const images = rendered({ ...STACK, imageBuilder: 'remote' })['images']!;
+  assert.match(images, /cache-from: type=registry,ref=\$\{\{ steps\.names\.outputs\.repo \}\}:buildcache/u);
+  assert.doesNotMatch(images, /type=gha/u);
+  assert.match(rendered({ ...STACK })['images']!, /type=gha/u, 'the runner alone keeps the declared cache (gha by default)');
+});
+
 test('the declaration projects ci.imageBuilder: remote when declared, runner otherwise', () => {
   assert.equal(declaredStack({ ci: { imageBuilder: 'remote' } }).imageBuilder, 'remote');
   assert.equal(declaredStack({ ci: { imageBuilder: 'elsewhere' } }).imageBuilder, 'runner');
