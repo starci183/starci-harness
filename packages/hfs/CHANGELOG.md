@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.55 - 2026-12-13
+
+- Added (h-features-kinds): three app-check rules over `be/src/features/`. BE_KIND_UNKNOWN (R455): a folder of `features/` that is not a trigger kind of the slot manifest is a finding naming the folder and the kinds (it was skipped without a word, so `features/license/` shipped). BE_KIND_TRANSPORT (R456): a `transport/<protocol>/` folder holds only a protocol its kind accepts, read from the transport slots (api graphql, http, message; realtime sse, websocket, graphql; webhooks http; jobs queue; reactors and saga message). BE_SSE_DOOR_PLACEMENT (R457): `@Sse(` or a `text/event-stream` content type appears only under `features/realtime/<channel>/transport/sse/`, so an SSE controller in `features/api/<feature>/transport/http/` is refused.
+
 ## 6.17.54 - 2026-12-12
 
 - Fixed (h-images-remote-cache): `ci.imageBuilder: remote` caches image layers in the registry (`<repo>:buildcache`). The GitHub Actions cache answered the remote BuildKit with an error page, and every image of nivoos v0.0.23 failed.
