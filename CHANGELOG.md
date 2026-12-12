@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 1.1.0-alpha.241 - 2026-12-12
 
+- Changed: the CLI requires @starci/hfs@6.17.55, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Fixed (h-runner-docker-config): each GitHub runner unit sets its own DOCKER_CONFIG (<home>/<folder>/.docker). The runners share one user, and one job's `docker logout` emptied the registry login of a job still tagging its image ("no basic auth credentials", nivoos v0.0.24).
 
 ## 1.1.0-alpha.240 - 2026-12-12
