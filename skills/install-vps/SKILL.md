@@ -27,7 +27,7 @@ server outside the verb.
 - The file holds names only. The login is the inventory entry of the same id: none yet means the owner runs `starci vps add <id> ...`
   first (managed-vps.md "Keys, never passwords"); never ask for or type a password or a key.
 - `stacks` names `<role>.<service>` of ops/host-roles.yaml; `coexist` says how to live beside what is already there (keep sshd,
-  append to the firewall, adopt Docker, Traefik on a second address). Change what the box should run in the file, never on the box.
+  add to the box's firewall, adopt Docker, Traefik on a second address). Change what the box should run in the file, never on the box.
 
 ## 2. Dry run
 

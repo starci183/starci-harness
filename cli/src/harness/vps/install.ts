@@ -38,11 +38,13 @@ const specSchema = z.strictObject({
     // names it and never holds an address, port, user or key (the harness repository is public).
     login: z.strictObject({ inventory: z.string().regex(ID) }),
     coexist: z.strictObject({
-        // keep: sshd stays as the box has it; harden: `vps bootstrap` owns it (a clean box only).
+        // keep: sshd's login keys stay the box's (bootstrap keeps them beside other software); harden: `vps bootstrap` writes its whole drop-in.
         sshd: z.enum(["keep", "harden"]),
-        // append: the box's firewall stays and must already open the ports the stacks need; own: `vps bootstrap` writes it (a clean box only).
+        // append: the box's firewall stays; a port the stacks need is added by `vps bootstrap` (no reload); none is imposed beside other
+        // software. own: `vps bootstrap` runs even when nothing is missing (it still adopts an active firewall).
         firewall: z.enum(["append", "own"]),
-        // adopt: a Docker already there is used as it is (never upgraded); own: `vps bootstrap` installs Docker at its pin (a clean box only).
+        // adopt: a Docker already there is used as it is, never upgraded in place; own: `vps bootstrap` runs (it installs Docker at its pin
+        // where none is, and adopts one that is).
         docker: z.enum(["adopt", "own"]),
         // own: Traefik takes 80/443 on every address (nothing else listens there); secondary-ip: another web server keeps the host's 80/443
         // and Traefik answers on the inventory's ingress.edgeAddress, a second address of the box.
@@ -279,9 +281,20 @@ const portOpen = (open: readonly string[], port: string): boolean =>
         return Number(port) >= Number(range[1]) && Number(port) <= Number(range[2])
     })
 const missingPorts = (context: InstallContext): string[] => neededPorts(context).filter((port) => !portOpen(context.facts.firewallPorts, port))
-/** Whether the box needs `vps bootstrap` (a clean box only): Docker or the firewall absent, or the file owning sshd, the firewall or Docker. */
+/**
+ * Whether the box needs `vps bootstrap`, which adapts to what else runs there (contexts/harness/managed-vps.md "Only the stacks it installs"):
+ * Docker absent, the box's firewall missing a port the stacks need, a box with nothing else and no firewall, or the file owning sshd, the
+ * firewall or Docker.
+ */
 const needsBootstrap = (context: InstallContext): boolean =>
-    context.spec.coexist.sshd === "harden" || context.spec.coexist.firewall === "own" || context.spec.coexist.docker === "own" || !hasDocker(context) || noFirewall(context)
+    context.spec.coexist.sshd === "harden" ||
+    context.spec.coexist.firewall === "own" ||
+    context.spec.coexist.docker === "own" ||
+    !hasDocker(context) ||
+    (knownFirewall(context) && missingPorts(context).length > 0) ||
+    (noFirewall(context) && clean(context))
+const bootstrapReason = (context: InstallContext): string =>
+    !hasDocker(context) ? "no Docker" : knownFirewall(context) && missingPorts(context).length > 0 ? `${context.facts.firewall} lacks ${missingPorts(context).join(", ")}` : noFirewall(context) ? "no firewall" : "the file owns sshd, the firewall or Docker"
 const missingKeys = (context: InstallContext): string[] => context.spec.buildKeys.filter((repo) => !context.facts.buildKeys.includes(repo))
 
 /**
@@ -295,26 +308,28 @@ export const INSTALL_TABLE: readonly InstallRow[] = [
     // A hosting control panel is never a refusal: the harness lives beside it.
     { concern: "panel", case: "panel-none", when: (c) => c.facts.panels.length === 0, decision: "own", why: () => "no control panel" },
     { concern: "panel", case: "panel-kept", when: (c) => c.facts.panels.length > 0, decision: "coexist", why: (c) => `${c.facts.panels.join(", ")} kept as it is; the harness touches only its own stacks` },
-    // vps bootstrap rewrites sshd, the firewall and Docker of the whole box, so it runs on a clean box only, and only when the file lets it.
+    // vps bootstrap adapts to what else runs on the box: beside other software it keeps the panel's sshd logins, adds ports to the box's
+    // firewall without a reload or restart, and adopts its Docker; on a box with nothing else it writes the whole policy.
     { concern: "bootstrap", case: "bootstrap-none", when: (c) => !needsBootstrap(c), decision: "skip", why: () => "sshd, firewall and Docker stay as the box has them" },
-    { concern: "bootstrap", case: "bootstrap-conflict", when: (c) => clean(c) && (c.spec.coexist.sshd === "keep" || (c.spec.coexist.firewall === "append" && knownFirewall(c))), decision: "stop", why: (c) => `the box needs vps bootstrap (${!hasDocker(c) ? "no Docker" : noFirewall(c) ? "no firewall" : "the file owns sshd, the firewall or Docker"}), which hardens sshd and writes the firewall; the file says sshd: ${c.spec.coexist.sshd}, firewall: ${c.spec.coexist.firewall}: set sshd: harden and firewall: own, or install what is missing by a lane` },
-    { concern: "bootstrap", case: "bootstrap-clean", when: (c) => clean(c), decision: "own", why: () => "a clean box: vps bootstrap brings it to ops/vps.yaml (ops user, sshd, firewall, intrusion guard, Docker at its pin)" },
-    { concern: "bootstrap", case: "bootstrap-not-clean", when: () => true, decision: "stop", why: (c) => `the box needs vps bootstrap (${!hasDocker(c) ? "no Docker" : noFirewall(c) ? "no firewall" : "the file owns sshd, the firewall or Docker"}) but is not clean (panel: ${c.facts.panels.join(", ") || "none"}; web listeners: ${c.facts.webListeners.join(", ") || "none"}); bootstrap would cut it off: set the file to keep/append/adopt, or add this case by a lane` },
-    // sshd: kept, or owned by bootstrap (decided above).
-    { concern: "sshd", case: "sshd-keep", when: (c) => c.spec.coexist.sshd === "keep", decision: "coexist", why: () => "sshd kept as the box has it" },
+    { concern: "bootstrap", case: "bootstrap-sshd-conflict", when: (c) => clean(c) && c.spec.coexist.sshd === "keep", decision: "stop", why: (c) => `the box needs vps bootstrap (${bootstrapReason(c)}), which on a box with nothing else writes the whole sshd drop-in (password login off); the file says sshd: keep: set sshd: harden, or add this case by a lane` },
+    { concern: "bootstrap", case: "bootstrap-clean", when: (c) => clean(c), decision: "own", why: (c) => `a box with nothing else: vps bootstrap brings it to ops/vps.yaml (${bootstrapReason(c)})` },
+    { concern: "bootstrap", case: "bootstrap-coexist", when: (c) => !clean(c), decision: "own", why: (c) => `vps bootstrap beside ${c.facts.panels.join(", ") || c.facts.webListeners.join(", ")} (${bootstrapReason(c)}): it keeps the panel's sshd logins, adds ports to the box's firewall without a reload and adopts its Docker` },
+    // sshd: kept, or hardened by bootstrap.
+    { concern: "sshd", case: "sshd-keep", when: (c) => c.spec.coexist.sshd === "keep", decision: "coexist", why: (c) => (needsBootstrap(c) ? "the login keys stay the box's (bootstrap's coexist.sshdKeep beside other software)" : "sshd kept as the box has it") },
     { concern: "sshd", case: "sshd-harden", when: (c) => c.spec.coexist.sshd === "harden", decision: "own", why: () => "vps bootstrap hardens sshd" },
-    // CSF beside Docker needs DOCKER="0" in csf.conf, or csf dies on the chain Docker made (ops/vps.yaml bootstrap.firewall).
-    { concern: "firewall", case: "csf-docker-chain", when: (c) => c.facts.firewall === "csf" && hasDocker(c) && c.facts.csfDocker !== "0", decision: "stop", why: (c) => `CSF runs beside Docker with DOCKER="${c.facts.csfDocker}" in /etc/csf/csf.conf; it must be "0" (ops/vps.yaml bootstrap.firewall)` },
-    { concern: "firewall", case: "firewall-append-open", when: (c) => c.spec.coexist.firewall === "append" && knownFirewall(c) && missingPorts(c).length === 0, decision: "coexist", why: (c) => `${c.facts.firewall} kept; it already opens ${neededPorts(c).join(", ")}` },
-    { concern: "firewall", case: "firewall-append-missing", when: (c) => c.spec.coexist.firewall === "append" && knownFirewall(c), decision: "stop", why: (c) => `${c.facts.firewall} does not open ${missingPorts(c).join(", ")}; no verb appends to a firewall the harness does not own yet: open them by hand, or add the case by a lane` },
-    { concern: "firewall", case: "firewall-bootstrap", when: (c) => needsBootstrap(c) && clean(c), decision: "own", why: () => "vps bootstrap writes the firewall" },
-    // Docker: adopted as it is, or installed by bootstrap.
-    { concern: "docker", case: "docker-adopt-pinned", when: (c) => c.spec.coexist.docker === "adopt" && hasDocker(c) && c.facts.docker === c.pins.docker, decision: "adopt", why: (c) => `Docker ${c.facts.docker}, its pin` },
-    { concern: "docker", case: "docker-adopt-other", when: (c) => c.spec.coexist.docker === "adopt" && hasDocker(c), decision: "adopt", why: (c) => `Docker ${c.facts.docker} adopted as it is (the pin is ${c.pins.docker}; adopt never upgrades)` },
-    { concern: "docker", case: "docker-bootstrap", when: (c) => needsBootstrap(c) && clean(c), decision: "own", why: (c) => `vps bootstrap installs Docker ${c.pins.docker}` },
+    // CSF beside Docker needs DOCKER="0" in csf.conf, or csf dies on the chain Docker made; a csf restart under Docker flushes its chains, so this is not fixed live.
+    { concern: "firewall", case: "csf-docker-chain", when: (c) => c.facts.firewall === "csf" && hasDocker(c) && c.facts.csfDocker !== "0", decision: "stop", why: (c) => `CSF runs beside Docker with DOCKER="${c.facts.csfDocker}" in /etc/csf/csf.conf; it must be "0" (ops/vps.yaml bootstrap.firewall), and a csf restart under Docker flushes its chains: fix it in a maintenance window` },
+    { concern: "firewall", case: "firewall-open", when: (c) => knownFirewall(c) && missingPorts(c).length === 0, decision: "coexist", why: (c) => `${c.facts.firewall} kept; it already opens ${neededPorts(c).join(", ")}` },
+    { concern: "firewall", case: "firewall-add-ports", when: (c) => knownFirewall(c), decision: "own", why: (c) => `vps bootstrap adds ${missingPorts(c).join(", ")} to ${c.facts.firewall} (no reload, no restart)` },
+    { concern: "firewall", case: "firewall-none-coexist", when: (c) => noFirewall(c) && !clean(c) && c.spec.coexist.firewall === "append", decision: "coexist", why: () => "no firewall; none is imposed beside other software" },
+    { concern: "firewall", case: "firewall-bootstrap", when: (c) => noFirewall(c), decision: "own", why: () => "vps bootstrap writes the firewall" },
+    // Docker: an engine already there is adopted (bootstrap never reinstalls it); none is installed by bootstrap.
+    { concern: "docker", case: "docker-adopt-pinned", when: (c) => hasDocker(c) && c.facts.docker === c.pins.docker, decision: "adopt", why: (c) => `Docker ${c.facts.docker}, its pin` },
+    { concern: "docker", case: "docker-adopt-other", when: (c) => hasDocker(c), decision: "adopt", why: (c) => `Docker ${c.facts.docker} adopted as it is (the pin is ${c.pins.docker}; never upgraded in place)` },
+    { concern: "docker", case: "docker-bootstrap", when: (c) => c.facts.docker === "none", decision: "own", why: (c) => `vps bootstrap installs Docker ${c.pins.docker}` },
     // The swarm the stacks run on.
     { concern: "swarm", case: "swarm-active", when: (c) => c.facts.swarm === "active", decision: "adopt", why: () => "the swarm is active" },
-    { concern: "swarm", case: "swarm-init", when: (c) => c.facts.swarm === "inactive" || (c.facts.swarm === "none" && needsBootstrap(c) && clean(c)), decision: "own", why: () => "vps swarm init makes a one-manager swarm" },
+    { concern: "swarm", case: "swarm-init", when: (c) => c.facts.swarm === "inactive" || (c.facts.swarm === "none" && c.facts.docker === "none"), decision: "own", why: () => "vps swarm init makes a one-manager swarm" },
     // A k3s already on the box is left alone; the app stacks run on the swarm (ops/host-roles.yaml app-host engine).
     { concern: "k3s", case: "k3s-absent", when: (c) => c.facts.k3s === "absent", decision: "skip", why: () => "no k3s" },
     { concern: "k3s", case: "k3s-coexist", when: (c) => c.facts.k3s === "present", decision: "coexist", why: () => "k3s kept as it is; the harness stacks run on the swarm beside it" },

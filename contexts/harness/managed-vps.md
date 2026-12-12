@@ -86,9 +86,9 @@ schema: starci/vps-install@1
 id: sv-hk-1
 login: {inventory: sv-hk-1}          # ops/vps/servers/sv-hk-1.yaml + sv-hk-1.enc.yaml
 coexist:
-  sshd: keep                         # keep | harden (vps bootstrap, a clean box only)
-  firewall: append                   # append (the box's own firewall must open what the stacks need) | own (vps bootstrap)
-  docker: adopt                      # adopt (used as it is, never upgraded) | own (vps bootstrap, Docker at its pin)
+  sshd: keep                         # keep (the login keys stay the box's) | harden (vps bootstrap writes the whole drop-in)
+  firewall: append                   # append (the box's firewall stays; bootstrap adds a missing port, no reload) | own
+  docker: adopt                      # adopt (used as it is, never upgraded in place) | own (vps bootstrap runs; Docker at its pin where none is)
   web: secondary-ip                  # own (Traefik on every address) | secondary-ip (Traefik on the inventory's ingress.edgeAddress)
   fallback: tunnel                   # tunnel | none: what a stop of the edge names
 stacks:                              # <role>.<service> of ops/host-roles.yaml: true, false, or that service's settings (on)
@@ -112,7 +112,7 @@ inventory file (`monitor.components`).
    (`unknown`, naming the facts); a known case the harness cannot do yet stops with its remedy. Nothing on a live box is improvised:
    **a new case is a lane** that adds one row and its test in `install.test.ts`.
 3. *Plan*: the findings projected onto the existing verbs, in order: the machine's config.yaml entry (`vps add|set --roles ... --setting ...`),
-   `vps bootstrap` (a clean box the file owns), `vps swarm init`, `host up --host <id>` (every missing service of the roles, each with its
+   `vps bootstrap` (when a port, Docker or the file's ownership needs it; it adapts to what else is there), `vps swarm init`, `host up --host <id>` (every missing service of the roles, each with its
    rollback; services found running are adopted, never redeployed), `vps build-key add` for each missing key. Then the verify probes. The dry
    run prints all of it and the probes' answers; a run with a stop exits 1 and plans nothing.
 4. *Execute*: `--execute`, with the owner's yes for that box, runs the commands one by one as their own `starci` process and stops at the
@@ -120,7 +120,8 @@ inventory file (`monitor.components`).
 
 **Coexist, never refuse** ("Only the stacks it installs"): a panel, a firewall, a Docker or a k3s already on the box is adopted or lived
 beside; Traefik goes on a second address when another web server keeps the host's 80/443 (`web: secondary-ip`, the inventory's
-`ingress.edgeAddress`). `vps bootstrap` runs only on a clean box whose file lets it own sshd, the firewall and Docker. A box that cannot
+`ingress.edgeAddress`). `vps bootstrap` adapts to the box ("Only the stacks it installs"); on a box with nothing else it writes the whole
+sshd drop-in, so a file that keeps sshd there stops. A box that cannot
 host the edge (another server on every address) stops naming the fallback: a Cloudflare Tunnel door (`vps domain add`) for a name under
 the owner's zone.
 

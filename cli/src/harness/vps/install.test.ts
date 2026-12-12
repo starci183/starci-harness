@@ -95,7 +95,7 @@ void test("sv-hk-1 as it is: DirectAdmin, CSF, Docker and Traefik on the second 
     assert.deepEqual(new Set(findings.map((finding) => finding.concern)), new Set(INSTALL_CONCERNS))
     assert.equal(caseOf(context, "panel"), "panel-kept")
     assert.equal(caseOf(context, "bootstrap"), "bootstrap-none")
-    assert.equal(caseOf(context, "firewall"), "firewall-append-open")
+    assert.equal(caseOf(context, "firewall"), "firewall-open")
     assert.equal(caseOf(context, "docker"), "docker-adopt-pinned")
     assert.equal(caseOf(context, "edge"), "edge-adopt")
     assert.equal(caseOf(context, "runners"), "runners-cgroup-v2")
@@ -109,10 +109,9 @@ void test("each stop row stops and the plan then runs nothing", () => {
         [{ os: "ubuntu" }, "os", "os-mismatch"],
         [{ os: "gentoo" }, "os", "unknown"],
         [{ "csf.docker": "1" }, "firewall", "csf-docker-chain"],
-        [{ "firewall.ports": "22,80,9999" }, "firewall", "firewall-append-missing"],
         [{ "swarm.state": "locked" }, "swarm", "unknown"],
         [{ "edge.binds": "" }, "edge", "edge-held-fallback"],
-        [{ cgroup: "v1" }, "runners", "unknown"],
+        [{ cgroup: "v1" }, "runners", "runners-cgroup-v1"],
     ]
     for (const [changes, concern, expected] of stops) {
         const context = contextOf(withFacts(changes))
@@ -121,12 +120,8 @@ void test("each stop row stops and the plan then runs nothing", () => {
         if (expected !== "unknown") assert.equal(finding.case, expected)
         assert.deepEqual(installPlan(context, decideInstall(context), null).commands, [])
     }
-    // cgroup v1 is a known row: it stops with its reason.
-    assert.equal(caseOf(contextOf(withFacts({ cgroup: "v1" })), "runners"), "runners-cgroup-v1")
-    // A panel box without Docker cannot be bootstrapped.
-    assert.equal(caseOf(contextOf(withFacts({ "docker.version": "none", "swarm.state": "none" })), "bootstrap"), "bootstrap-not-clean")
-    // A clean box the file keeps sshd on cannot be bootstrapped either.
-    assert.equal(caseOf(contextOf(cleanBox()), "bootstrap"), "bootstrap-conflict")
+    // A box with nothing else the file keeps sshd on: bootstrap would write the whole sshd drop-in.
+    assert.equal(caseOf(contextOf(cleanBox()), "bootstrap"), "bootstrap-sshd-conflict")
     // secondary-ip with no second address in the inventory.
     const single = { ...server, ingress: { mode: "edge" } } as unknown as InstallContext["server"]
     assert.equal(caseOf(contextOf(withFacts({ "edge.binds": "" }), hk, { server: single }), "edge"), "edge-no-secondary")
@@ -146,6 +141,20 @@ void test("a clean box the file owns: bootstrap, swarm init, host up, then the m
         plan.commands.map((command) => `${command.argv.join(" ")}${command.execute ? " --execute" : ""}`),
         ["vps add sv-hk-1 --roles edge,monitor,starci,ci", "vps bootstrap sv-hk-1 --execute", "vps swarm init sv-hk-1 --execute", "host up --host sv-hk-1 --execute", "vps build-key add sv-hk-1 --repo nivoos/nivoos --execute"],
     )
+})
+
+void test("beside a panel, bootstrap adapts: it adds a missing port to CSF and installs a missing Docker, keeping sshd's logins", () => {
+    const ports = contextOf(withFacts({ "firewall.ports": "22,80,9999" }))
+    assert.equal(caseOf(ports, "firewall"), "firewall-add-ports")
+    assert.equal(caseOf(ports, "bootstrap"), "bootstrap-coexist")
+    assert.deepEqual(installPlan(ports, decideInstall(ports), null).commands.map((command) => command.argv.join(" ")), ["vps bootstrap sv-hk-1", "host up --host sv-hk-1"])
+    const noDocker = contextOf(withFacts({ "docker.version": "none", "swarm.state": "none", "edge.binds": "", "csf.docker": "0" }), hk, { server: { ...server, ingressMode: "tunnel" } })
+    assert.equal(caseOf(noDocker, "docker"), "docker-bootstrap")
+    assert.equal(caseOf(noDocker, "bootstrap"), "bootstrap-coexist")
+    assert.equal(caseOf(noDocker, "swarm"), "swarm-init")
+    assert.equal(caseOf(noDocker, "sshd"), "sshd-keep")
+    // No firewall beside a panel: none is imposed.
+    assert.equal(caseOf(contextOf(withFacts({ firewall: "none", "firewall.active": "no", "firewall.ports": "" })), "firewall"), "firewall-none-coexist")
 })
 
 void test("k3s on the box is kept beside the swarm", () => {
