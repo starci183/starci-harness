@@ -121,7 +121,8 @@ async function container(t: TestContext): Promise<{ name: string; port: number }
   t.after(() => { spawnSync('docker', ['rm', '-f', '-v', name]); });
   const port = Number(/:(\d+)\s*$/mu.exec(String(spawnSync('docker', ['port', name, '5432/tcp'], { encoding: 'utf8' }).stdout).split('\n')[0] ?? '')?.[1]);
   for (let attempt = 0; attempt < 90; attempt += 1) {
-    const ready = spawnSync('docker', ['exec', name, 'psql', '-U', 'postgres', '-d', 'postgres', '-Atc', 'select 1'], { encoding: 'utf8' });
+    // The probe goes over TCP: the image's init server listens on the socket only, so a socket probe passes just before the real server restarts.
+    const ready = spawnSync('docker', ['exec', name, 'psql', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'postgres', '-Atc', 'select 1'], { encoding: 'utf8' });
     if (ready.status === 0 && ready.stdout.trim() === '1') return { name, port };
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
