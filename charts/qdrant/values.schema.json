@@ -136,22 +136,22 @@
                 "registry": {
                     "type": "string",
                     "description": "Qdrant image registry",
-                    "default": "docker.io"
+                    "default": "ghcr.io"
                 },
                 "repository": {
                     "type": "string",
                     "description": "Qdrant image repository",
-                    "default": "qdrant/qdrant"
+                    "default": "starci183/qdrant"
                 },
                 "tag": {
                     "type": "string",
                     "description": "Qdrant image tag (immutable tags are recommended)",
-                    "default": "v1.20.3-unprivileged"
+                    "default": "v1.20.3-starci.2"
                 },
                 "digest": {
                     "type": "string",
                     "description": "Qdrant image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag",
-                    "default": "sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3"
+                    "default": "sha256:eb88d3d8f008b0a5bcbfcfc266f173ea75811af582b4ac3771206fba465adaee"
                 },
                 "pullPolicy": {
                     "type": "string",

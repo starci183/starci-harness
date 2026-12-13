@@ -9,7 +9,7 @@ product), which depend on these by OCI ([contexts/project/edition.md](../context
 | `postgresql` | PostgreSQL 17, one StatefulSet | `ghcr.io/starci183/postgresql` (wrap: pgvector, pgmq) |
 | `redis` | Redis 7.4, append-only file on, no eviction | `docker.io/library/redis` as is |
 | `minio` | MinIO object storage; an optional provisioning job makes buckets, prefix-scoped anonymous access and policies, and uploads static files from an app image path | `ghcr.io/starci183/minio`, `ghcr.io/starci183/mc` (source) |
-| `qdrant` | Qdrant vector database | `docker.io/qdrant/qdrant` (`-unprivileged`) as is |
+| `qdrant` | Qdrant vector database | `ghcr.io/starci183/qdrant` (StarCi image, `images/qdrant`) |
 | `service` | one coding service of an app (api, web, mcp, admin, ...): Deployment, Service, Ingress or Traefik IngressRoute, HPA or KEDA, PDB, NetworkPolicy, ServiceMonitor, ExternalSecret, a migrate Job (hook phases configurable) | the app's own, set per release |
 | `job` | a Job or CronJob (seed, backup, nightly runs), optionally a Helm hook | the app's own, set per release |
 | `keycloak` | Keycloak on an external PostgreSQL | `quay.io/keycloak/keycloak` as is |

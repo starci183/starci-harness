@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.64 - 2026-12-13
+
+- Changed (h-qdrant-pin): the pin `images.qdrant` is the StarCi image `ghcr.io/starci183/qdrant:v1.20.3-starci.2@sha256:eb88d3d8f008b0a5bcbfcfc266f173ea75811af582b4ac3771206fba465adaee` (built by images.yml run 49076996296, public, anonymous pull checked) instead of the upstream `qdrant/qdrant:v1.20.3-unprivileged`; same upstream bits, still uid 1000. `images/sources.json` records `published`. The qdrant chart (0.1.1) defaults to it (values, schema, Chart.yaml images annotation, README, helm unit test); its fsGroup 1000 and runAsUser 1000 are unchanged.
+- App follow-up: none (hfs renders no qdrant image; an app that declares Qdrant installs the qdrant chart).
+
 ## 6.17.63 - 2026-12-13
 
 - Added (h-image-qdrant): `images/qdrant/`, the Qdrant service image built from the harness like postgresql, minio and mc: `FROM` the official `qdrant/qdrant` `-unprivileged` image pinned by digest, uid and gid 1000, StarCi OCI labels; it is in `images.yml` and `images/sources.json`. A recipe not yet pushed has no `published` entry (service-images.spec skips it); no pin changes yet.

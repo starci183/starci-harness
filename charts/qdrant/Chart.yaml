@@ -6,7 +6,7 @@ annotations:
   licenses: Apache-2.0
   images: |
     - name: qdrant
-      image: docker.io/qdrant/qdrant:v1.20.3-unprivileged
+      image: ghcr.io/starci183/qdrant:v1.20.3-starci.2
 apiVersion: v2
 appVersion: 1.20.3
 dependencies:
@@ -28,4 +28,4 @@ maintainers:
 name: qdrant
 sources:
   - https://github.com/qdrant/qdrant
-version: 0.1.0
+version: 0.1.1

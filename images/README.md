@@ -22,7 +22,7 @@ so a customer server pulls it with no credential.
 `ghcr.io/starci183/qdrant` and `ghcr.io/starci183/redis` were also published once (a non-root user for qdrant, a config for redis), but
 nothing pins or runs them: the pins use the upstream images as is (rule 1), so they have no folder here and are not rebuilt.
 
-A recipe not yet pushed has no `published` entry and no pin change; the lane that records its digest adds both.
+A recipe not yet pushed has no `published` entry; the lane that records its digest adds it and raises the pin.
 
 Each folder holds `Dockerfile` and a one-line `README.md` stating its kind and why.
 

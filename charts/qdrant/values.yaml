@@ -85,8 +85,8 @@ diagnosticMode:
 ## @section Qdrant Image parameters
 ##
 
-## Upstream non-root Qdrant image (`-unprivileged` variant, uid 1000), used as is
-## ref: https://hub.docker.com/r/qdrant/qdrant
+## The StarCi Qdrant image (the official `-unprivileged` variant, uid 1000, built from the harness images/qdrant)
+## ref: https://github.com/starci183/starci-harness/tree/main/images/qdrant
 ## @param image.registry Qdrant image registry
 ## @param image.repository Qdrant image repository
 ## @param image.tag Qdrant image tag (immutable tags are recommended)
@@ -96,10 +96,10 @@ diagnosticMode:
 ## @param image.debug Enable debug logging (`QDRANT__LOG_LEVEL=DEBUG`)
 ##
 image:
-  registry: docker.io
-  repository: qdrant/qdrant
-  tag: v1.20.3-unprivileged
-  digest: sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3
+  registry: ghcr.io
+  repository: starci183/qdrant
+  tag: v1.20.3-starci.2
+  digest: sha256:eb88d3d8f008b0a5bcbfcfc266f173ea75811af582b4ac3771206fba465adaee
   ## Specify a imagePullPolicy
   ## ref: https://kubernetes.io/docs/concepts/containers/images/#pre-pulled-images
   ##

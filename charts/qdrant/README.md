@@ -15,7 +15,7 @@ helm install my-release oci://ghcr.io/starci183/charts/qdrant --set auth.existin
 ## Introduction
 
 This chart bootstraps one Qdrant server on [Kubernetes](https://kubernetes.io) using [Helm](https://helm.sh).
-The image is the upstream non-root variant [`qdrant/qdrant:v1.20.3-unprivileged`](https://hub.docker.com/r/qdrant/qdrant), used as is and pinned by digest (uid/gid 1000).
+The image is the StarCi Qdrant `ghcr.io/starci183/qdrant:v1.20.3-starci.2` (the upstream non-root variant plus labels, built from the harness `images/qdrant`), pinned by digest (uid/gid 1000).
 
 - **Standalone only.** `replicaCount` is 0 or 1; no distributed mode, no TLS generation.
 - **Image contract.** The container runs `./entrypoint.sh --config-path /opt/starci/qdrant/conf/config.yaml` in `/qdrant` with a read-only root filesystem (`QDRANT_INIT_FILE_PATH=/tmp/.qdrant-initialized`, `/tmp` is an emptyDir). Ports: 6333 HTTP, 6334 gRPC.
@@ -77,8 +77,8 @@ qdrant: auth.existingSecret is required; this chart never generates API keys.
 | ------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
 | `image.registry`    | Qdrant image registry                                                                                  | `docker.io`                                                               |
 | `image.repository`  | Qdrant image repository                                                                                | `qdrant/qdrant`                                                           |
-| `image.tag`         | Qdrant image tag (immutable tags are recommended)                                                      | `v1.20.3-unprivileged`                                                    |
-| `image.digest`      | Qdrant image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag | `sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3` |
+| `image.tag`         | Qdrant image tag (immutable tags are recommended)                                                      | `v1.20.3-starci.2`                                                    |
+| `image.digest`      | Qdrant image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag | `sha256:eb88d3d8f008b0a5bcbfcfc266f173ea75811af582b4ac3771206fba465adaee` |
 | `image.pullPolicy`  | Qdrant image pull policy                                                                               | `IfNotPresent`                                                            |
 | `image.pullSecrets` | Qdrant image pull secrets                                                                              | `[]`                                                                      |
 | `image.debug`       | Enable debug logging (`QDRANT__LOG_LEVEL=DEBUG`)                                                       | `false`                                                                   |
