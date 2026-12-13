@@ -1758,6 +1758,7 @@ rules:
     failureCodes:
       - DB_APP_ROLE
       - DB_FORCE_RLS_DEFAULT
+      - DB_ROLE_NAME
     enforcers:
       - {kind: hfs, id: db-app-role}
     covers: repo/db-app-role
