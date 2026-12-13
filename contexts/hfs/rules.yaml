@@ -3262,3 +3262,19 @@ rules:
     enforcers:
       - {kind: hfs, id: db-public-schema}
     covers: repo/db-migration-public-schema
+  - id: R459
+    code: DB_CROSS_SCHEMA_REFERENCE
+    law: "A migration of one declared database (hfs.json `databases`) never names an object in the schema of another declared database: no foreign key `references b.x`, no `from b.x` or `join b.x` in a view or function, no trigger `on b.x`, no `insert into b.x`, no qualified function or type of schema b. Each database owns one schema and stays splittable into its own service (a pg_dump of its schema plus a new URL); modules talk through APIs or queue events. The shared schemas private, extensions, pg_catalog, information_schema and `db.sharedSchemas` are exempt, `public` counts only when another declared database lives in it, comments are stripped and the archive is not judged."
+    failureCodes:
+      - DB_CROSS_SCHEMA_REFERENCE
+    enforcers:
+      - {kind: hfs, id: db-cross-schema}
+    covers: repo/db-cross-schema-reference
+  - id: R460
+    code: BE_CROSS_DATABASE_SQL
+    law: "Backend source of the module of one declared database (be/src/modules/<layer>/<database>/ or be/src/features/<kind>/<database>/, specs and tests aside) never names a table of another declared database's schema in a string or template that is raw SQL (`from b.x`, `join b.x`, `insert into b.x`, `update b.x`). Heuristic by design: hfs.json maps a database to be apps, not to modules, so the module is read from its folder name and a module whose folder carries no database name is not judged; only an explicit `schema.table` counts."
+    failureCodes:
+      - BE_CROSS_DATABASE_SQL
+    enforcers:
+      - {kind: hfs, id: be-cross-database-sql}
+    covers: repo/be-cross-database-sql

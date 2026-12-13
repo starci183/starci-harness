@@ -5823,3 +5823,31 @@ rules:
       - {path: packages/hfs/src/db-public-schema.spec.mjs, codes: [DB_MIGRATION_PUBLIC_SCHEMA]}
     witness:
       - {path: packages/hfs/src/db-public-schema.spec.mjs, codes: [DB_MIGRATION_PUBLIC_SCHEMA]}
+  - id: R459
+    code: "DB_CROSS_SCHEMA_REFERENCE"
+    law: "A migration of one declared database (hfs.json `databases`) never names an object in the schema of another declared database: no foreign key `references b.x`, no `from b.x` or `join b.x` in a view or function, no trigger `on b.x`, no `insert into b.x`, no qualified function or type of schema b. Each database owns one schema and stays splittable into its own service (a pg_dump of its schema plus a new URL); modules talk through APIs or queue events. The shared schemas private, extensions, pg_catalog, information_schema and `db.sharedSchemas` are exempt, `public` counts only when another declared database lives in it, comments are stripped and the archive is not judged."
+    kinds: [check]
+    gates: [settle, land, ci]
+    failureCodes: ["DB_CROSS_SCHEMA_REFERENCE"]
+    enforcers:
+      - {kind: hfs, id: db-cross-schema, at: scripts/hfs/rules/database-cross-schema.mjs}
+    docs:
+      - contexts/code/be/persistence.md#be-persistence-29-a-database-owns-one-schema-and-modules-talk-through-apis-and-events
+    proves:
+      - {path: packages/hfs/src/db-cross-schema.spec.mjs, codes: [DB_CROSS_SCHEMA_REFERENCE]}
+    witness:
+      - {path: packages/hfs/src/db-cross-schema.spec.mjs, codes: [DB_CROSS_SCHEMA_REFERENCE]}
+  - id: R460
+    code: "BE_CROSS_DATABASE_SQL"
+    law: "Backend source of the module of one declared database (be/src/modules/<layer>/<database>/ or be/src/features/<kind>/<database>/, specs and tests aside) never names a table of another declared database's schema in a string or template that is raw SQL (`from b.x`, `join b.x`, `insert into b.x`, `update b.x`). Heuristic by design: hfs.json maps a database to be apps, not to modules, so the module is read from its folder name and a module whose folder carries no database name is not judged; only an explicit `schema.table` counts."
+    kinds: [check]
+    gates: [settle, land, ci]
+    failureCodes: ["BE_CROSS_DATABASE_SQL"]
+    enforcers:
+      - {kind: hfs, id: be-cross-database-sql, at: scripts/hfs/rules/database-cross-schema.mjs}
+    docs:
+      - contexts/code/be/persistence.md#be-persistence-29-a-database-owns-one-schema-and-modules-talk-through-apis-and-events
+    proves:
+      - {path: packages/hfs/src/db-cross-schema.spec.mjs, codes: [BE_CROSS_DATABASE_SQL]}
+    witness:
+      - {path: packages/hfs/src/db-cross-schema.spec.mjs, codes: [BE_CROSS_DATABASE_SQL]}
