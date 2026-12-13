@@ -1,13 +1,15 @@
 // bootstrap.mts - `starci app db bootstrap`: the superuser step of an external or helm-deployed PostgreSQL, the one verb a chart's bootstrap Job calls with the
 // migrate image instead of hand-written role SQL. As the superuser `--db-url-env` names it runs, idempotently and in one pass:
 //   1. the roles bootstrap (db/roles-sql.mts rolesBootstrapSql) of every SELECTED database: its four roles, its schema, its grants;
-//   2. the shared objects of `db/bootstrap.sql` (sharedBootstrapSql): auth, storage, extensions, owned by one shared role every selected owner is a member of.
+//   2. the shared objects (sharedBootstrapSql): the extensions the selected databases declare (`databases.<name>.extensions`, created in schema `extensions`, since only a
+//      superuser may create a non-trusted one) and those of `db/bootstrap.sql` (auth, storage), owned by one shared role every selected owner is a member of;
+//   3. for a database that declares change data capture, its `<db>_cdc` role (LOGIN, REPLICATION) and SELECT on its declared tables that exist.
 // The shared objects belong to the whole PostgreSQL database, so a migrator never creates them (`db migrate` refuses with DB_SHARED_BOOTSTRAP_MISSING when
 // they are absent). Databases may live on different servers: the verb takes an explicit selection (`--database a,b`, repeatable) and creates nothing for a
 // database that is not selected. Without a selection it proceeds only when EVERY declared database's own URL (`<NAME>_DB_URL`) provably names this server and
 // database; otherwise DB_BOOTSTRAP_SELECTION. A selected database whose URL is unset or names another server is DB_BOOTSTRAP_SERVER. The migrator password is
 // taken from the database's own URL when it logs in as the migrator; the app and readonly passwords from `<NAME>_DB_APP_PASSWORD` and `<NAME>_DB_READONLY_PASSWORD`
-// when set. No secret is printed. Without --execute it prints the plan and touches nothing (no database call).
+// and `<NAME>_DB_CDC_PASSWORD` when set. No secret is printed. Without --execute it prints the plan and touches nothing (no database call).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,7 +17,7 @@ import { refusal } from '../stack/errors.mjs';
 import { runVerb } from '../release/index.mjs';
 import { BOOTSTRAP_FILE, declaredScopes, isLoopback, requireArmed } from './migrate.mjs';
 import { dbTarget, parseConnection, pgTool } from './postgres.mjs';
-import { SAFE_ROLE_PASSWORD, SHARED_OWNER, rolesBootstrapSql, sharedBootstrapSql } from './roles-sql.mjs';
+import { SAFE_ROLE_PASSWORD, SHARED_OWNER, SHARED_SCHEMAS, rolesBootstrapSql, sharedBootstrapSql } from './roles-sql.mjs';
 import type { DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
 
@@ -64,14 +66,16 @@ export function planBootstrap(declared: readonly DatabaseScope[], selected: read
 }
 
 /** The passwords a database's bootstrap sets: the migrator's from its own URL, the app's and readonly's from their variables; each must be of the safe kind. */
-export function passwordsOf(scope: DatabaseScope, env: Readonly<Record<string, string | undefined>>): Partial<Record<'migrator' | 'app' | 'readonly', string>> {
-  const found: Partial<Record<'migrator' | 'app' | 'readonly', string>> = {};
+export function passwordsOf(scope: DatabaseScope, env: Readonly<Record<string, string | undefined>>): Partial<Record<'migrator' | 'app' | 'readonly' | 'cdc', string>> {
+  const found: Partial<Record<'migrator' | 'app' | 'readonly' | 'cdc', string>> = {};
   const url = env[scope.keys.url];
   if (loginOf(url) === scope.roles.migrator && passwordOf(url) !== '') found.migrator = passwordOf(url);
   const app = env[`${scope.prefix}_DB_APP_PASSWORD`];
   const readonly = env[`${scope.prefix}_DB_READONLY_PASSWORD`];
+  const cdc = env[`${scope.prefix}_DB_CDC_PASSWORD`];
   if (app) found.app = app;
   if (readonly) found.readonly = readonly;
+  if (cdc && scope.cdc !== null) found.cdc = cdc;
   for (const [kind, value] of Object.entries(found)) if (!SAFE_ROLE_PASSWORD.test(value)) throw refusal('DB_BOOTSTRAP_PASSWORD', `the ${kind} password of database ${scope.name} must be at least 8 characters of letters, digits, dash and underscore`);
   return found;
 }
@@ -89,10 +93,12 @@ export function bootstrapScript(root: string, plan: BootstrapPlan, env: Readonly
   const parts = plan.scopes.map((scope) => {
     const passwords = passwordsOf(scope, env);
     secrets.push(...Object.values(passwords));
-    return rolesBootstrapSql({ schema: scope.schema, roles: scope.roles, passwords, extraRoles: scopeRoles, platformRoles: shared });
+    return rolesBootstrapSql({ schema: scope.schema, roles: scope.roles, passwords, extraRoles: scopeRoles, platformRoles: shared, cdc: scope.cdc });
   });
-  if (shared) parts.push(sharedBootstrapSql({ bootstrapSql: fs.readFileSync(file, 'utf8'), owners: plan.scopes.map((scope) => scope.roles.owner) }));
-  return { sql: parts.join('\n'), secrets, shared };
+  const extensions = [...new Set(plan.scopes.flatMap((scope) => scope.extensions))];
+  const needed = shared || extensions.length > 0;
+  if (needed) parts.push(sharedBootstrapSql({ bootstrapSql: shared ? fs.readFileSync(file, 'utf8') : null, extensions, owners: plan.scopes.map((scope) => scope.roles.owner) }));
+  return { sql: parts.join('\n'), secrets, shared: needed };
 }
 
 /** `starci app db bootstrap` as a function: `argv` carries the `--database` selection, `urlEnv` names the superuser URL. */
@@ -105,7 +111,8 @@ export function bootstrapDatabases(ctx: VerbContext, options: { argv: readonly s
   const lines = [
     `server         ${superuser.how} (${plan.server})`,
     ...plan.scopes.map((scope) => `database       ${scope.name}: roles ${scope.roles.owner}, ${scope.roles.migrator}, ${scope.roles.app}, ${scope.roles.readonly}; schema ${scope.schema}`),
-    `shared         ${script.shared ? `${BOOTSTRAP_FILE}: auth, storage, extensions owned by ${SHARED_OWNER}` : `none (no ${BOOTSTRAP_FILE})`}`,
+    `shared         ${script.shared ? `schemas ${SHARED_SCHEMAS.join(', ')} owned by ${SHARED_OWNER}; extensions: ${[...new Set(plan.scopes.flatMap((scope) => scope.extensions))].join(', ') || 'none declared'}` : `none (no ${BOOTSTRAP_FILE}, no extensions declared)`}`,
+    ...plan.scopes.filter((scope) => scope.cdc !== null).map((scope) => `cdc            ${scope.name}: role ${scope.cdc?.role} (LOGIN, REPLICATION), SELECT on ${scope.cdc?.tables.join(', ')}`),
     `not selected   ${declared.filter((scope) => !plan.scopes.includes(scope)).map((scope) => scope.name).join(', ') || 'none'} (untouched)`,
   ];
   const data = { databases: plan.scopes.map((scope) => scope.name), shared: script.shared, executed: false };

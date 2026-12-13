@@ -10,7 +10,7 @@ import { failure, refusal } from './errors.mjs';
 import type { LocalConfig } from './local-config.mjs';
 import { fileEnvironment, grantDirectory } from './local-custody.mjs';
 import type { Custody } from './local-custody.mjs';
-import { appDatabase, loginOf } from './local-roles.mjs';
+import { appDatabase, devPassword, localDatabases, loginOf } from './local-roles.mjs';
 import type { LocalLogin } from './local-roles.mjs';
 import type { DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
 import { hostTool, launch } from './local-host.mjs';
@@ -86,6 +86,10 @@ export function composeValues(local: LocalConfig, custody: Custody | null): Reco
     const value = custody?.values.get(item.key);
     if (value !== undefined) values[item.name] = value;
   }
+  // A change-data-capture service (Debezium) connects as the cdc role of a database that declares one, never as the superuser: `<NAME>_CDC_USER` and
+  // `<NAME>_CDC_PASSWORD` (the name in UPPER_SNAKE) are the compose substitutions that carry it.
+  const root = !local.database ? undefined : custody?.values.get(local.database.password.key);
+  if (root !== undefined) for (const scope of localDatabases(local)) if (scope.cdc !== null) Object.assign(values, { [`${scope.prefix}_CDC_USER`]: scope.cdc.role, [`${scope.prefix}_CDC_PASSWORD`]: devPassword(root, scope.cdc.role) });
   return values;
 }
 

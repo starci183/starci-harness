@@ -61,17 +61,32 @@ const roles = defaultRoles('shop');
 
 test('the bootstrap creates the four roles, none a superuser, and gives the schema to the owner', () => {
   const sql = rolesBootstrapSql({ schema: 'shop', roles });
-  assert.match(sql, /CREATE ROLE "shop_owner" NOLOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS/u);
+  // The owner cannot log in; BYPASSRLS lets its SECURITY DEFINER functions see rows under FORCE ROW LEVEL SECURITY.
+  assert.match(sql, /CREATE ROLE "shop_owner" NOLOGIN INHERIT BYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION/u);
   assert.match(sql, /CREATE ROLE "shop_migrator" LOGIN INHERIT NOSUPERUSER/u);
   assert.match(sql, /CREATE ROLE "shop_app" LOGIN NOINHERIT NOSUPERUSER/u);
   assert.match(sql, /CREATE ROLE "shop_readonly" LOGIN NOINHERIT NOSUPERUSER/u);
-  assert.doesNotMatch(sql, /(?<!NO)SUPERUSER|(?<!NO)CREATEROLE|(?<!NO)BYPASSRLS/u);
+  assert.doesNotMatch(sql, /(?<!NO)SUPERUSER|(?<!NO)CREATEROLE/u);
+  assert.equal(sql.match(/(?<!NO)BYPASSRLS/gu)?.length, 2, 'only the owner bypasses row level security (create, then pin)');
+  assert.match(sql, /CREATE ROLE "shop_readonly" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS/u);
   assert.match(sql, /GRANT "shop_owner" TO "shop_migrator"/u);
   assert.match(sql, /CREATE SCHEMA IF NOT EXISTS "shop" AUTHORIZATION "shop_owner"/u);
   assert.match(sql, /REVOKE CREATE ON SCHEMA public FROM PUBLIC/u);
   assert.match(sql, /GRANT SELECT ON ALL TABLES IN SCHEMA "shop" TO "shop_readonly"/u);
   assert.doesNotMatch(sql, /GRANT[^;]*(INSERT|UPDATE|DELETE)[^;]*TO "shop_app"/u, 'table DML of the app role is what the migrations grant explicitly');
   assert.ok(sql.startsWith('BEGIN;') && sql.trimEnd().endsWith('COMMIT;'));
+});
+
+test('the cdc role exists only for a database that declares cdc: LOGIN, REPLICATION, SELECT on the declared tables, nothing else', () => {
+  assert.doesNotMatch(rolesBootstrapSql({ schema: 'shop', roles }), /shop_cdc/u);
+  const cdc = { role: 'shop_cdc', tables: ['shop.items', 'shop.orders'] };
+  const sql = rolesBootstrapSql({ schema: 'shop', roles, cdc, passwords: { cdc: 'cdc-password-1' } });
+  assert.match(sql, /CREATE ROLE "shop_cdc" LOGIN NOINHERIT REPLICATION NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS/u);
+  assert.match(sql, /ALTER ROLE "shop_cdc" PASSWORD 'cdc-password-1'/u);
+  assert.match(sql, /GRANT USAGE ON SCHEMA "shop" TO "shop_cdc"/u);
+  assert.match(sql, /GRANT SELECT ON ' \|\| '"shop"\."items"' \|\| ' TO "shop_cdc"/u);
+  assert.doesNotMatch(sql, /GRANT (?!SELECT|USAGE|CONNECT)[^;]*"shop_cdc"/u);
+  assert.doesNotMatch(sql, /DEFAULT PRIVILEGES[^;]*shop_cdc/u, 'only the declared tables, never a default privilege');
 });
 
 test('a new login role gets a server-generated password, a given one is set from custody, nothing else leaks', () => {

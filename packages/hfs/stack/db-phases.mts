@@ -496,20 +496,21 @@ export async function rolesBootstrap(p: Pick<PhaseInput, 'ctx' | 'config' | 'dat
   const names: string[] = [];
   for (const scope of scopes) {
     const secret = scope.name === database.decl.database.name ? appPassword : undefined;
-    const sql = rolesBootstrapSql({ schema: scope.schema, roles: scope.roles, ...(secret === undefined ? {} : { passwords: { app: secret } }), extraRoles: scopeRoles, platformRoles });
+    const sql = rolesBootstrapSql({ schema: scope.schema, roles: scope.roles, ...(secret === undefined ? {} : { passwords: { app: secret } }), extraRoles: scopeRoles, platformRoles, cdc: scope.cdc });
     let result: { status: number | null; stderr: string };
     try { result = await f.containerPsql(ctx, target, sql); } catch (error) { result = { status: 1, stderr: messageOf(error) }; }
     if (result.status !== 0) return { ok: false, code: 'STACK_DEPLOY_DB_ROLES_FAILED', message: `the roles bootstrap of database ${scope.name} failed: ${(secret === undefined ? result.stderr : result.stderr.replaceAll(secret, '[redacted]')).split(/\r?\n/u)[0] ?? ''}; nothing was migrated or deployed` };
     names.push(`${scope.name} (${scope.roles.owner}, ${scope.roles.migrator}, ${scope.roles.app}, ${scope.roles.readonly})`);
   }
   // The shared objects of db/bootstrap.sql are made here, by the superuser, once for every database of the container; a migrator never makes them.
-  if (platformRoles) {
-    const sql = sharedBootstrapSql({ bootstrapSql: fs.readFileSync(path.join(root, 'db', 'bootstrap.sql'), 'utf8'), owners: scopes.map((scope) => scope.roles.owner) });
+  const extensions = [...new Set(scopes.flatMap((scope) => scope.extensions))];
+  if (platformRoles || extensions.length > 0) {
+    const sql = sharedBootstrapSql({ bootstrapSql: platformRoles ? fs.readFileSync(path.join(root, 'db', 'bootstrap.sql'), 'utf8') : null, extensions, owners: scopes.map((scope) => scope.roles.owner) });
     let result: { status: number | null; stderr: string };
     try { result = await f.containerPsql(ctx, target, sql); } catch (error) { result = { status: 1, stderr: messageOf(error) }; }
     if (result.status !== 0) return { ok: false, code: 'STACK_DEPLOY_DB_ROLES_FAILED', message: `the shared bootstrap of db/bootstrap.sql failed: ${result.stderr.split(/\r?\n/u)[0] ?? ''}; nothing was migrated or deployed` };
   }
-  return { ok: true, line: `roles ensured for ${names.join('; ')}${platformRoles ? '; shared objects of db/bootstrap.sql ensured' : ''}` };
+  return { ok: true, line: `roles ensured for ${names.join('; ')}${platformRoles || extensions.length > 0 ? '; shared objects (db/bootstrap.sql, extensions) ensured' : ''}` };
 }
 
 /**

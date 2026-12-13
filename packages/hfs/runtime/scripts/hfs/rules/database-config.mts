@@ -1,6 +1,9 @@
 // database-config.mts - the database content checks of db/ and seeds/ (R259: extensions, custody SQL, destructive migrations, seed data). It starts no
 // database and no Docker process.
+import fs from 'node:fs';
+import path from 'node:path';
 import { found, readText } from './read.mjs';
+import { databasesOf } from '../databases.mjs';
 import {
   DB_EXTENSION_ALLOWED, DB_VAULT_WRITE, HFS_SEED_PII, isActiveMigration,
 } from './database-constants.mjs';
@@ -28,7 +31,15 @@ function qualifiedName(tokens: Parsed, index: number) {
     : { schema: 'public', name, next: index + 1 };
 }
 
-function extensionFindings(file: string, tokens: Parsed, allowed: Parsed) {
+/** The extensions PostgreSQL 13 and later marks trusted: a database owner may create them, so a migration may (every other extension needs a superuser). */
+export const TRUSTED_EXTENSIONS: ReadonlySet<string> = new Set(['btree_gin', 'btree_gist', 'citext', 'cube', 'dict_int', 'fuzzystrmatch', 'hstore', 'intarray', 'isn', 'lo', 'ltree', 'pgcrypto', 'pg_trgm', 'seg', 'tablefunc', 'tcn', 'tsm_system_rows', 'tsm_system_time', 'unaccent', 'uuid-ossp']);
+
+/** The extensions the app declares for its superuser bootstrap, over every database (hfs.json `databases.<name>.extensions`). */
+function declaredExtensions(repoRoot: string): Set<string> {
+  try { return new Set(databasesOf(JSON.parse(fs.readFileSync(path.join(repoRoot, 'hfs.json'), 'utf8'))).flatMap((scope) => scope.extensions)); } catch { return new Set(); }
+}
+
+function extensionFindings(file: string, tokens: Parsed, allowed: Parsed, declared: ReadonlySet<string> = new Set()) {
   const findings = [];
   for (let index = 0; index < tokens.length; index += 1) {
     if (!word(tokens[index], 'create') || !word(tokens[index + 1], 'extension')) continue;
@@ -37,6 +48,8 @@ function extensionFindings(file: string, tokens: Parsed, allowed: Parsed) {
     const name = identifier(tokens[at]);
     if (name !== null && !allowed.has(name)) findings.push(found(DB_EXTENSION_ALLOWED, file,
       `${file}:${tokens[index].line} enables extension ${name}, which ruleParams.db.extensions does not allow`, { line: tokens[index].line, extension: name }));
+    else if (name !== null && !TRUSTED_EXTENSIONS.has(name) && !declared.has(name)) findings.push(found(DB_EXTENSION_ALLOWED, file,
+      `${file}:${tokens[index].line} creates extension ${name}, which needs a superuser: a migration never creates a non-trusted extension; declare it in hfs.json databases.<name>.extensions and the superuser bootstrap (starci app db bootstrap) creates it in schema extensions`, { line: tokens[index].line, extension: name }));
   }
   return findings;
 }
@@ -117,10 +130,11 @@ function seedPiiFindings(repoRoot: string, seeds: Parsed) {
 export function databaseConfigFindings({ repoRoot, files = [], all = files, repo = {}, manifest, isRoot, inScope = () => true }: { repoRoot: string; files?: string[]; all?: string[]; repo?: Repo; manifest?: Parsed; isRoot: boolean; inScope?: (file: string) => boolean }) {
   if (isRoot === false || ['be', 'fe'].some((value) => value === repo.profile)) return [];
   const parameters = dbParameters(manifest);
+  const declared = declaredExtensions(repoRoot);
   const migrations = all.filter((file: string) => isActiveMigration(file) && file.endsWith('.sql')).sort(byCodeUnit);
   const sources = migrations.map((file: string) => ({ file, tokens: databaseExecutableTokens(readText(repoRoot, file) ?? '') }));
   const findings = [];
-  for (const { file, tokens } of sources) findings.push(...extensionFindings(file, tokens, new Set(parameters.extensions)), ...custodySqlFindings(file, tokens));
+  for (const { file, tokens } of sources) findings.push(...extensionFindings(file, tokens, new Set(parameters.extensions), declared), ...custodySqlFindings(file, tokens));
   findings.push(...destructiveMigrationFindings({ repoRoot, migrations, files: all }));
   const seeds = all.filter((file: string) => isSeedFile(file) && /\/(?:sql|data)\/.+\.(?:sql|json|ya?ml)$/.test(file));
   findings.push(...seedPiiFindings(repoRoot, seeds));

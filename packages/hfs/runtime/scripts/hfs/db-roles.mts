@@ -15,10 +15,12 @@ import { PLATFORM_ROLE_NAMES } from './platform-roles.mjs';
 /** The four kinds of role of one database, in the order a bootstrap creates them. */
 export const ROLE_KINDS = Object.freeze(['owner', 'migrator', 'app', 'readonly'] as const);
 export type RoleKind = (typeof ROLE_KINDS)[number];
+/** The optional fifth kind: `<db>_cdc` (LOGIN, REPLICATION, SELECT on the tables the database declares for change data capture), created only when `databases.<name>.cdc` is declared. */
+export const CDC_KIND = 'cdc';
 /** The four role names of one database. */
 export type DatabaseRoles = Readonly<Record<RoleKind, string>>;
 /** The names a `roles` override carries (any subset). */
-export type RoleOverrides = Readonly<Partial<Record<RoleKind, string>>>;
+export type RoleOverrides = Readonly<Partial<Record<RoleKind | typeof CDC_KIND, string>>>;
 
 /** A role name an app may declare: lower-case, a letter first, at most the 63 bytes of a PostgreSQL identifier. */
 export const ROLE_NAME = /^[a-z][a-z0-9_]{0,62}$/u;
@@ -42,6 +44,9 @@ export function defaultRoles(name: string, pattern: string = DEFAULT_ROLE_PATTER
   return Object.freeze({ owner: of('owner'), migrator: of('migrator'), app: of('app'), readonly: of('readonly') });
 }
 
+/** The cdc role of database `name`: the override, else the pattern's `<db>_cdc`. */
+export const cdcRoleOf = (name: string, overrides: RoleOverrides = {}, pattern: string = DEFAULT_ROLE_PATTERN): string => overrides[CDC_KIND] ?? pattern.replace('{db}', name.replaceAll('-', '_')).replace('{kind}', CDC_KIND);
+
 /** The roles of database `name` with the declared `overrides` applied over the pattern's names. */
 export function rolesWith(name: string, overrides: RoleOverrides = {}, pattern: string = DEFAULT_ROLE_PATTERN): DatabaseRoles {
   const base = defaultRoles(name, pattern);
@@ -58,10 +63,10 @@ export function roleNameProblem(role: string): string | null {
 /** The shape problems of one `roles` override block, in the words of modules/schemas/hfs-repo.schema.yaml. */
 export function rolesOverrideProblems(at: string, value: unknown): string[] {
   if (value === undefined) return [];
-  if (!isPlainObject(value)) return [`${at} must be an object of role names, any of ${ROLE_KINDS.join(', ')}`];
+  if (!isPlainObject(value)) return [`${at} must be an object of role names, any of ${[...ROLE_KINDS, CDC_KIND].join(', ')}`];
   const bad: string[] = [];
   for (const [kind, name] of Object.entries(value as Record<string, unknown>)) {
-    if (!(ROLE_KINDS as readonly string[]).includes(kind)) { bad.push(`${at}.${kind} is not a role kind (${ROLE_KINDS.join(', ')})`); continue; }
+    if (![...ROLE_KINDS, CDC_KIND].includes(kind as RoleKind)) { bad.push(`${at}.${kind} is not a role kind (${[...ROLE_KINDS, CDC_KIND].join(', ')})`); continue; }
     if (typeof name !== 'string') { bad.push(`${at}.${kind} must be a role name`); continue; }
     const problem = roleNameProblem(name);
     if (problem !== null) bad.push(`${at}.${kind}: ${problem}`);
@@ -69,16 +74,16 @@ export function rolesOverrideProblems(at: string, value: unknown): string[] {
   return bad;
 }
 
-/** The distinctness problems of the effective roles of every database: the four names of one database differ, and no role serves two databases (roles belong to the cluster). */
-export function rolesCollisionProblems(databases: ReadonlyArray<{ readonly name: string; readonly roles: DatabaseRoles }>): string[] {
+/** The distinctness problems of the effective roles of every database: the names of one database differ, and no role serves two databases (roles belong to the cluster). */
+export function rolesCollisionProblems(databases: ReadonlyArray<{ readonly name: string; readonly roles: DatabaseRoles; readonly cdc?: { readonly role: string } | null }>): string[] {
   const bad: string[] = [];
   const owners = new Map<string, string>();
   for (const database of databases) {
-    const seen = new Map<string, RoleKind>();
-    for (const kind of ROLE_KINDS) {
-      const role = database.roles[kind];
+    const seen = new Map<string, string>();
+    for (const kind of [...ROLE_KINDS, ...(database.cdc ? [CDC_KIND] : [])] as Array<RoleKind | typeof CDC_KIND>) {
+      const role = kind === CDC_KIND ? (database.cdc as { role: string }).role : database.roles[kind];
       const twin = seen.get(role);
-      if (twin !== undefined) bad.push(`databases.${database.name}.roles: ${kind} and ${twin} are both ${role}; the four roles of a database are four roles`);
+      if (twin !== undefined) bad.push(`databases.${database.name}.roles: ${kind} and ${twin} are both ${role}; the roles of a database are different roles`);
       seen.set(role, kind);
       const held = owners.get(role);
       if (held !== undefined && held !== database.name) bad.push(`databases.${database.name}.roles.${kind} is ${role}, which database ${held} already uses: a role belongs to one database`);
