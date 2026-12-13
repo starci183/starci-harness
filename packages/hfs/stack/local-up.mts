@@ -11,7 +11,7 @@ import { firstLine } from './context.mjs';
 import type { RunResult, StackContext } from './context.mjs';
 import { dbTarget } from '../db/postgres.mjs';
 import { rolesBootstrapSql, sharedBootstrapSql } from '../db/roles-sql.mjs';
-import { appDatabase, loginOf, localDatabases } from './local-roles.mjs';
+import { appDatabase, devPassword, loginOf, localDatabases } from './local-roles.mjs';
 import { declaredScopes } from '../db/migrate.mjs';
 import { failure, refusal } from './errors.mjs';
 import type { ActionResult } from './remote.mjs';
@@ -132,20 +132,24 @@ async function provisionRoles(ctx: StackContext, local: LocalConfig, custody: Cu
   if (scopes.length === 0) throw refusal('STACK_LOCAL_DB_ROLES', 'hfs.json declares no `databases`: the roles of a database are derived from its name');
   appDatabase(local);
   const secrets = [root];
-  const logins = (scope: (typeof scopes)[number]): Record<'migrator' | 'app' | 'readonly', string> => {
+  const logins = (scope: (typeof scopes)[number]): Record<'migrator' | 'app' | 'readonly', string> & { cdc?: string } => {
     const [migrator, app, readonly] = (['migrator', 'app', 'readonly'] as const).map((login) => loginOf(local, custody, scope, login)?.password ?? '');
     secrets.push(migrator as string, app as string, readonly as string);
-    return { migrator: migrator as string, app: app as string, readonly: readonly as string };
+    // The change-data-capture reader (Debezium) connects as the cdc role with this dev password, never as the superuser: composeValues hands it to compose.
+    const cdc = scope.cdc === null ? undefined : devPassword(root, scope.cdc.role);
+    if (cdc !== undefined) secrets.push(cdc);
+    return { migrator: migrator as string, app: app as string, readonly: readonly as string, ...(cdc === undefined ? {} : { cdc }) };
   };
   await adminPsql(ctx, local, custody, database, 'postgres', `SELECT 'CREATE DATABASE "${database.name}"' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${database.name}')\\gexec\n`, secrets, `create the database ${database.name}`);
   const first = scopes[0];
   for (const scope of scopes) {
-    const sql = rolesBootstrapSql({ schema: scope.schema, roles: scope.roles, passwords: logins(scope), platformRoles: fs.existsSync(path.join(local.repoRoot, 'db', 'bootstrap.sql')) });
+    const sql = rolesBootstrapSql({ schema: scope.schema, roles: scope.roles, passwords: logins(scope), platformRoles: fs.existsSync(path.join(local.repoRoot, 'db', 'bootstrap.sql')), cdc: scope.cdc });
     await adminPsql(ctx, local, custody, database, database.name, sql, secrets, `bootstrap the roles of database ${scope.name}`);
   }
   // The shared objects of db/bootstrap.sql (auth, storage, extensions) are the superuser's, made once for every database here; a migrator never makes them.
   const sharedFile = path.join(local.repoRoot, 'db', 'bootstrap.sql');
-  if (fs.existsSync(sharedFile)) await adminPsql(ctx, local, custody, database, database.name, sharedBootstrapSql({ bootstrapSql: fs.readFileSync(sharedFile, 'utf8'), owners: scopes.map((scope) => scope.roles.owner) }), secrets, 'bootstrap the shared objects of db/bootstrap.sql');
+  const extensions = [...new Set(scopes.flatMap((scope) => scope.extensions))];
+  if (fs.existsSync(sharedFile) || extensions.length > 0) await adminPsql(ctx, local, custody, database, database.name, sharedBootstrapSql({ bootstrapSql: fs.existsSync(sharedFile) ? fs.readFileSync(sharedFile, 'utf8') : null, extensions, owners: scopes.map((scope) => scope.roles.owner) }), secrets, 'bootstrap the shared objects (db/bootstrap.sql, extensions)');
   // The login an earlier `up` made (a superuser that owned every object) is retired: its objects go to the first database's owner.
   if (first !== undefined && !scopes.some((scope) => Object.values(scope.roles).includes(database.role))) {
     await adminPsql(ctx, local, custody, database, database.name, `DO $do$ BEGIN IF EXISTS (SELECT FROM pg_roles WHERE rolname = '${database.role}') THEN REASSIGN OWNED BY "${database.role}" TO "${first.roles.owner}"; ALTER ROLE "${database.role}" NOSUPERUSER NOLOGIN; END IF; END $do$;\n`, secrets, `retire the earlier login ${database.role}`);

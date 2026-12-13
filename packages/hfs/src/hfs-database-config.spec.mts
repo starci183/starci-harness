@@ -53,9 +53,12 @@ test(`a bounded config and additive migration pass every R259 check`, () => {
 
 test(`DB_EXTENSION_ALLOWED rejects an off-list extension and accepts the configured allowlist`, () => {
   has(findings({ [MIGRATION]: 'create extension if not exists hstore with schema extensions;' }), 'DB_EXTENSION_ALLOWED');
-  assert.deepEqual(findings({ [MIGRATION]: 'create extension if not exists "uuid-ossp"; create extension vector;' }), []);
-  // the db image adds pgmq, the event bus, and none of Supabase's other extensions
-  assert.deepEqual(findings({ [MIGRATION]: 'create extension if not exists pgmq;' }), []);
+  assert.deepEqual(findings({ [MIGRATION]: 'create extension if not exists "uuid-ossp"; create extension unaccent;' }), []);
+  // the db image adds pgmq, the event bus, and none of Supabase's other extensions; a non-trusted one (vector, pgmq) is the superuser bootstrap's, so it must be declared
+  has(findings({ [MIGRATION]: 'create extension vector;' }), 'DB_EXTENSION_ALLOWED');
+  has(findings({ [MIGRATION]: 'create extension if not exists pgmq;' }), 'DB_EXTENSION_ALLOWED');
+  const declared = { 'hfs.json': JSON.stringify({ databases: { core: { schema: 'public', apps: ['api'], extensions: ['vector', 'pgmq'] } } }) };
+  assert.deepEqual(findings({ ...declared, [MIGRATION]: 'create extension vector with schema extensions; create extension if not exists pgmq;' }), []);
   for (const extension of ['pg_cron', 'pg_net', 'supabase_vault']) has(findings({ [MIGRATION]: `create extension ${extension};` }), 'DB_EXTENSION_ALLOWED');
   assert.deepEqual(findings({ [MIGRATION]: 'create extension hstore;' }, { manifest: { ruleParams: { db: { extensions: ['hstore'] } } } }), []);
   has(findings({ [MIGRATION]: 'create extension pgcrypto;' }, { manifest: { ruleParams: { db: { extensions: [] } } } }), 'DB_EXTENSION_ALLOWED');

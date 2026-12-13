@@ -339,7 +339,7 @@ export async function adoptDatabase(ctx: VerbContext, decl: DatabaseDecl, option
   if (options.execute !== true) return { ok: true, lines: [...lines, 'dry run: read-only. Nothing applied; --execute adopts.'], data };
   if (!isLoopback(target.url)) requireArmed(ctx);
   // The shared objects of db/bootstrap.sql are the superuser's (`starci app db bootstrap`), never made by a module owner.
-  if (hasBootstrap) requireSharedObjects(ctx, target, decl.database);
+  requireSharedObjects(ctx, target, decl.database, ctx.cwd);
   psqlTransaction(ctx, target, [
     asOwner(decl.database),
     { sql: historyDdl(ledger) },

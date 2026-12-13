@@ -18,7 +18,8 @@ import type { DatabaseRoles, RoleKind } from '../runtime/scripts/hfs/db-roles.mj
 /** A password the bootstrap may carry into a statement: letters, digits, dash and underscore, at least 8 (the generated password kind). */
 export const SAFE_ROLE_PASSWORD = /^[A-Za-z0-9_-]{8,}$/u;
 const ATTRIBUTES: Readonly<Record<RoleKind, string>> = Object.freeze({
-  owner: 'NOLOGIN INHERIT',
+  // The owner cannot log in and only SECURITY DEFINER functions and migrations under SET ROLE use it, so BYPASSRLS is safe: under FORCE ROW LEVEL SECURITY a definer function would otherwise see no row (BE-PERSISTENCE-28).
+  owner: 'NOLOGIN INHERIT BYPASSRLS',
   migrator: 'LOGIN INHERIT',
   app: 'LOGIN NOINHERIT',
   readonly: 'LOGIN NOINHERIT',
@@ -35,16 +36,32 @@ export interface RolesBootstrap {
   schema: string;
   roles: DatabaseRoles;
   /** Passwords of login roles to (re)set; a login role without one keeps its password, or gets a server-generated one when it is new. */
-  passwords?: Partial<Record<'migrator' | 'app' | 'readonly', string>>;
+  passwords?: Partial<Record<'migrator' | 'app' | 'readonly' | 'cdc', string>>;
   /** More roles to ensure, NOLOGIN NOINHERIT NOBYPASSRLS: the declared scope roles (hfs.json db.scopeRoles). */
   extraRoles?: readonly string[];
+  /** The change-data-capture reader of the database (`databases.<name>.cdc`): LOGIN, REPLICATION, SELECT on the declared tables that exist; absent when the database declares none. */
+  cdc?: { readonly role: string; readonly tables: readonly string[] } | null;
   /** Ensure the platform roles (runtime/scripts/hfs/platform-roles.mts; an app whose db/bootstrap.sql grants to them). */
   platformRoles?: boolean;
 }
 
+/**
+ * SELECT, and nothing else, for the cdc role on each table the database declares for change data capture, as the statements an owner or the superuser runs (idempotent).
+ * A table that does not exist yet is skipped: the bootstrap runs before the first migration, and `db migrate` runs this again as the owner after it applied one.
+ */
+export function cdcGrantsSql(cdc: { readonly role: string; readonly tables: readonly string[] }): string {
+  const grants = cdc.tables.map((table) => {
+    const name = table.split('.').map(q).join('.');
+    return `IF to_regclass(${lit(name)}) IS NOT NULL THEN EXECUTE 'GRANT SELECT ON ' || ${lit(name)} || ' TO ${q(cdc.role)}'; END IF;`;
+  });
+  return `DO $do$ BEGIN ${grants.join(' ')} END $do$`;
+}
+
 /** The statements that ensure one role (create when absent, then pin its attributes); a new login role gets a server-generated password. */
 function ensureRole(role: string, attributes: string, generated: boolean): string[] {
-  const full = `${attributes} ${/(?:^| )BYPASSRLS/u.test(attributes) ? NEVER.replace(' NOBYPASSRLS', '') : NEVER}`;
+  // Every NO<attribute> the role does not hold stays; one the role is given (BYPASSRLS of the owner, REPLICATION of the cdc role) is left out.
+  const never = NEVER.split(' ').filter((no) => !new RegExp(`(?:^| )${no.slice(2)}(?: |$)`, 'u').test(attributes)).join(' ');
+  const full = `${attributes} ${never}`;
   return [
     `DO $do$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = ${lit(role)}) THEN CREATE ROLE ${q(role)} ${full};${generated ? ` EXECUTE format('ALTER ROLE %I PASSWORD %L', ${lit(role)}, replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''));` : ''} END IF; END $do$`,
     `ALTER ROLE ${q(role)} ${full}`,
@@ -77,6 +94,10 @@ export function rolesBootstrapSql(input: RolesBootstrap): string {
     const password = passwords[kind];
     if (password !== undefined) statements.push(`ALTER ROLE ${q(roles[kind])} PASSWORD ${lit(password)}`);
   }
+  if (input.cdc) {
+    statements.push(...ensureRole(input.cdc.role, 'LOGIN NOINHERIT REPLICATION', true));
+    if (passwords.cdc !== undefined) statements.push(`ALTER ROLE ${q(input.cdc.role)} PASSWORD ${lit(passwords.cdc)}`);
+  }
   for (const extra of input.extraRoles ?? []) statements.push(...ensureRole(extra, 'NOLOGIN NOINHERIT', false));
   if (input.platformRoles === true) for (const platform of PLATFORM_ROLES) statements.push(...ensureRole(platform.role, platform.attributes, false));
   statements.push(
@@ -91,6 +112,7 @@ export function rolesBootstrapSql(input: RolesBootstrap): string {
   const s = q(schema);
   statements.push(
     `GRANT USAGE ON SCHEMA ${s} TO ${q(roles.app)}, ${q(roles.readonly)}`,
+    ...(input.cdc ? [`GRANT USAGE ON SCHEMA ${s} TO ${q(input.cdc.role)}`, `DO $do$ BEGIN EXECUTE format('GRANT CONNECT ON DATABASE %I TO ${q(input.cdc.role)}', current_database()); END $do$`, cdcGrantsSql(input.cdc)] : []),
     `GRANT SELECT ON ALL TABLES IN SCHEMA ${s} TO ${q(roles.readonly)}`,
     `ALTER DEFAULT PRIVILEGES FOR ROLE ${q(roles.owner)} IN SCHEMA ${s} GRANT SELECT ON TABLES TO ${q(roles.readonly)}`,
     `ALTER DEFAULT PRIVILEGES FOR ROLE ${q(roles.owner)} IN SCHEMA ${s} GRANT USAGE, SELECT ON SEQUENCES TO ${q(roles.app)}`,
@@ -105,8 +127,10 @@ export const SHARED_SCHEMAS: readonly string[] = Object.freeze(['auth', 'storage
 
 /** What the shared bootstrap is given. */
 export interface SharedBootstrap {
-  /** The text of the app's `db/bootstrap.sql` (the Supabase stub). */
-  bootstrapSql: string;
+  /** The text of the app's `db/bootstrap.sql` (the Supabase stub), or null when the app ships none. */
+  bootstrapSql: string | null;
+  /** The extensions only a superuser may create (hfs.json `databases.<name>.extensions`, the union over the databases of this PostgreSQL database), created in schema `extensions`. */
+  extensions?: readonly string[];
   /** The owner role of every database that lives in this PostgreSQL database; each becomes a member of SHARED_OWNER. */
   owners: readonly string[];
 }
@@ -118,11 +142,18 @@ export interface SharedBootstrap {
  * database would fail on `alter table auth.users` as a non-owner. Pure: a string in, a string out.
  */
 export function sharedBootstrapSql(input: SharedBootstrap): string {
-  const before = [...ensureRole(SHARED_OWNER, 'NOLOGIN NOINHERIT', false), ...PLATFORM_ROLES.flatMap((platform) => ensureRole(platform.role, platform.attributes, false))];
+  const before = [
+    ...ensureRole(SHARED_OWNER, 'NOLOGIN NOINHERIT', false),
+    ...(input.bootstrapSql === null ? [] : PLATFORM_ROLES.flatMap((platform) => ensureRole(platform.role, platform.attributes, false))),
+    `CREATE SCHEMA IF NOT EXISTS ${q('extensions')}`,
+    `GRANT USAGE ON SCHEMA ${q('extensions')} TO PUBLIC`,
+    ...(input.extensions ?? []).map((extension) => `CREATE EXTENSION IF NOT EXISTS ${q(extension)} SCHEMA ${q('extensions')}`),
+  ];
+  const schemas = input.bootstrapSql === null ? ['extensions'] : SHARED_SCHEMAS;
   const after = [
     ...input.owners.map((owner) => `GRANT ${q(SHARED_OWNER)} TO ${q(owner)}`),
-    ...SHARED_SCHEMAS.flatMap((schema) => [`ALTER SCHEMA ${q(schema)} OWNER TO ${q(SHARED_OWNER)}`, ownershipSql(schema, SHARED_OWNER)]),
+    ...schemas.flatMap((schema) => [`ALTER SCHEMA ${q(schema)} OWNER TO ${q(SHARED_OWNER)}`, ownershipSql(schema, SHARED_OWNER)]),
   ];
   // The app's file keeps its own statements (it ends each with a semicolon); a trailing comment must not swallow the next statement.
-  return ['BEGIN;', ...before.map((statement) => `${statement};`), input.bootstrapSql.trim(), '', ...after.map((statement) => `${statement};`), 'COMMIT;', ''].join('\n');
+  return ['BEGIN;', ...before.map((statement) => `${statement};`), ...(input.bootstrapSql === null ? [] : [input.bootstrapSql.trim(), '']), ...after.map((statement) => `${statement};`), 'COMMIT;', ''].join('\n');
 }

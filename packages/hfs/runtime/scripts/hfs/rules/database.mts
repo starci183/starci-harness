@@ -100,7 +100,9 @@ async function migrationAnalyses({ repoRoot, migrations, exposed, forceRls, find
 /** The configured roles of the database a migration belongs to (its `db/migrations/<name>/` folder; a flat tree belongs to the first declared database). */
 function rolesOfFile(scopes: ReturnType<typeof databasesOf>, file: string) {
   const name = migrationDatabase(file);
-  return (scopes.find((scope) => scope.name === name) ?? scopes[0])?.roles ?? null;
+  const scope = scopes.find((item) => item.name === name) ?? scopes[0];
+  // The cdc role of a database that declares one is a configured role too: a migration may grant to it.
+  return scope === undefined ? null : ({ ...scope.roles, ...(scope.cdc === null ? {} : { cdc: scope.cdc.role }) } as typeof scope.roles);
 }
 
 /** The access rules (the app role's attributes, grants, policies, forced RLS) of each database's migrations, judged against that database's own app role. */

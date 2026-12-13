@@ -1,4 +1,4 @@
-// proves: DB_BOOTSTRAP_SELECTION, DB_BOOTSTRAP_SERVER, DB_SHARED_BOOTSTRAP_MISSING
+// proves: DB_BOOTSTRAP_SELECTION, DB_BOOTSTRAP_SERVER, DB_SHARED_BOOTSTRAP_MISSING, DB_EXTENSION_ALLOWED
 // `starci app db bootstrap`: the superuser step of databases that share one PostgreSQL database (shop and billing, each its own schema and its own
 // `<db>_*` roles) and of an app whose databases live on different servers. Pure specs pin the selection, the refusals and the SQL; a scratch
 // postgres:17-alpine container (when Docker answers) runs the real CLI: bootstrap, then each database migrated as its own migrator, then bootstrap again.
@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { main } from './main.mjs';
-import { databasesOf } from '../runtime/scripts/hfs/databases.mjs';
+import { cdcProblems, databasesOf, databasesShapeProblems, extensionsProblems } from '../runtime/scripts/hfs/databases.mjs';
 import { passwordsOf, planBootstrap, selectionOf, serverOf } from '../db/bootstrap.mjs';
 import { SHARED_OWNER, sharedBootstrapSql } from '../db/roles-sql.mjs';
 
@@ -60,6 +60,28 @@ test('the shared SQL runs db/bootstrap.sql once, hands its objects to one shared
   assert.doesNotMatch(sql, /core_owner/u);
 });
 
+test('extensions and cdc are declared per database, shaped, and give the database its fifth role', () => {
+  const [shop] = databasesOf({ databases: { shop: { schema: 'shop', apps: ['api'], extensions: ['vector', 'uuid-ossp'], cdc: { tables: ['items', 'audit.events'] } } } });
+  assert.deepEqual([...shop!.extensions], ['vector', 'uuid-ossp']);
+  assert.deepEqual({ role: shop!.cdc?.role, tables: [...(shop!.cdc?.tables ?? [])] }, { role: 'shop_cdc', tables: ['shop.items', 'audit.events'] });
+  assert.equal(scopes[0]!.cdc, null);
+  assert.deepEqual(extensionsProblems('x', ['vector']), []);
+  assert.match(extensionsProblems('x', ['Vector; drop'])[0] ?? '', /unique list of extension names/u);
+  assert.match(cdcProblems('x', { tables: [] })[0] ?? '', /non-empty unique list/u);
+  assert.match(cdcProblems('x', { tabels: ['a'] })[0] ?? '', /nothing else/u);
+  const block = { shop: { schema: 'shop', apps: ['api'], extensions: ['vector'], cdc: { tables: ['items'] } }, billing: { schema: 'billing', apps: ['api'], roles: { cdc: 'shop_cdc' }, cdc: { tables: ['bills'] } } };
+  assert.ok(databasesShapeProblems(block, new Set(['api']), true).some((problem) => /shop_cdc/u.test(problem)), 'a cdc role belongs to one database');
+  assert.deepEqual(databasesShapeProblems({ shop: block.shop }, new Set(['api']), true), []);
+});
+
+test('the shared SQL creates declared extensions in schema extensions as the superuser, with or without a db/bootstrap.sql', () => {
+  const sql = sharedBootstrapSql({ bootstrapSql: null, extensions: ['vector', 'unaccent'], owners: ['shop_owner'] });
+  assert.match(sql, /CREATE EXTENSION IF NOT EXISTS "vector" SCHEMA "extensions"/u);
+  assert.match(sql, /CREATE EXTENSION IF NOT EXISTS "unaccent" SCHEMA "extensions"/u);
+  assert.match(sql, /GRANT "starci_shared" TO "shop_owner"/u);
+  assert.doesNotMatch(sql, /auth/u, 'no auth or storage schema without a db/bootstrap.sql');
+});
+
 const made: string[] = [];
 test.after(() => { for (const dir of made) fs.rmSync(dir, { recursive: true, force: true }); });
 
@@ -69,11 +91,19 @@ function app(): string {
   made.push(root);
   fs.mkdirSync(path.join(root, 'be'), { recursive: true });
   fs.writeFileSync(path.join(root, 'be', 'tsconfig.json'), '{}');
-  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'boot', databases: { shop: { schema: 'shop', apps: ['api'] }, billing: { schema: 'billing', apps: ['api'] } } }));
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'boot', databases: { shop: { schema: 'shop', apps: ['api'], extensions: ['pageinspect'], cdc: { tables: ['items'] } }, billing: { schema: 'billing', apps: ['api'] } } }));
   fs.mkdirSync(path.join(root, 'db', 'migrations', 'shop'), { recursive: true });
   fs.mkdirSync(path.join(root, 'db', 'migrations', 'billing'), { recursive: true });
   fs.copyFileSync(TEMPLATE, path.join(root, 'db', 'bootstrap.sql'));
   for (const name of ['shop', 'billing']) fs.writeFileSync(path.join(root, 'db', 'migrations', name, '20261213000000_items.sql'), `create table ${name}.items (id uuid primary key, user_id uuid references auth.users (id));\n`);
+  // shop: a non-trusted extension (the superuser made it, the migration only names it), forced RLS with no policy, and a definer function of the owner.
+  fs.writeFileSync(path.join(root, 'db', 'migrations', 'shop', '20261213000000_items.sql'), `create extension if not exists pageinspect with schema extensions;
+create table shop.items (id uuid primary key, user_id uuid references auth.users (id));
+alter table shop.items enable row level security;
+alter table shop.items force row level security;
+insert into shop.items (id) values ('00000000-0000-0000-0000-000000000001');
+create function shop.count_items() returns bigint language sql security definer set search_path = '' as $$ select count(*) from shop.items $$;
+`);
   return root;
 }
 
@@ -98,7 +128,10 @@ async function container(t: TestContext): Promise<{ name: string; port: number }
   throw new Error('the scratch database accepted no connection');
 }
 
-const sql = (name: string, query: string): string => spawnSync('docker', ['exec', name, 'psql', '-U', 'postgres', '-d', 'postgres', '-Atc', query], { encoding: 'utf8' }).stdout.trim();
+/** The answer of one query as the superuser; the last line, so a `set role` before the select adds nothing. */
+const sql = (name: string, query: string): string => spawnSync('docker', ['exec', name, 'psql', '-U', 'postgres', '-d', 'postgres', '-Atc', query], { encoding: 'utf8' }).stdout.trim().split('\n').slice(-1).join('');
+/** Several rows of one query, one string. */
+const rows = (name: string, query: string): string => spawnSync('docker', ['exec', name, 'psql', '-U', 'postgres', '-d', 'postgres', '-Atc', query], { encoding: 'utf8' }).stdout.trim().split('\n').join(',');
 
 test('two databases in one PostgreSQL database: bootstrap once as the superuser, each migrates as its own migrator, bootstrap again is a no-op', { timeout: 600_000 }, async (t) => {
   if (!DOCKER) return;
@@ -118,9 +151,10 @@ test('two databases in one PostgreSQL database: bootstrap once as the superuser,
   assert.doesNotMatch(first.out + first.err, /shop-pass-1234|billing-pass-1234/u);
   // A shared object that went missing is refused by name (a migrator never makes it); the superuser step puts it back.
   sql(name, 'drop schema storage cascade');
+  sql(name, 'drop extension pageinspect');
   const missing = await cli(['db', 'migrate', '--database', 'shop', '--execute'], root, environment);
   assert.equal(missing.code, 2, missing.out + missing.err);
-  assert.match(missing.err, /DB_SHARED_BOOTSTRAP_MISSING[\s\S]*starci app db bootstrap/u);
+  assert.match(missing.err, /DB_SHARED_BOOTSTRAP_MISSING[\s\S]*extension pageinspect[\s\S]*starci app db bootstrap/u);
   const repair = await cli(['db', 'bootstrap', '--db-url-env', 'ADMIN_DB_URL', '--database', 'shop,billing', '--execute'], root, environment);
   assert.equal(repair.code, 0, repair.err + repair.out);
   for (const database of ['shop', 'billing']) {
@@ -130,6 +164,15 @@ test('two databases in one PostgreSQL database: bootstrap once as the superuser,
   assert.equal(sql(name, "select count(*) from information_schema.tables where table_name = 'items' and table_schema in ('shop', 'billing')"), '2');
   assert.equal(sql(name, "select pg_get_userbyid(relowner) from pg_class where oid = 'auth.users'::regclass"), SHARED_OWNER);
   assert.equal(sql(name, "select pg_get_userbyid(relowner) from pg_class where oid = 'billing.items'::regclass"), 'billing_owner');
+
+  // Owner BYPASSRLS: the owner's definer function sees the row that forced RLS hides from the readonly role; the cdc role reads only its declared table.
+  assert.equal(sql(name, 'set role shop_app; select shop.count_items()'), '1');
+  assert.equal(sql(name, "select rolbypassrls::text || rolcanlogin::text from pg_roles where rolname = 'shop_owner'"), 'truefalse');
+  assert.equal(rows(name, "select rolname || '=' || rolbypassrls::text from pg_roles where rolname in ('shop_readonly', 'shop_app', 'billing_owner', 'shop_migrator') order by rolname"), 'billing_owner=true,shop_app=false,shop_migrator=false,shop_readonly=false');
+  assert.equal(sql(name, "select rolreplication::text || rolcanlogin::text from pg_roles where rolname = 'shop_cdc'"), 'truetrue');
+  assert.equal(sql(name, "select count(*) from pg_roles where rolname = 'billing_cdc'"), '0');
+  assert.equal(sql(name, "select has_table_privilege('shop_cdc', 'shop.items', 'select')::text || has_table_privilege('shop_cdc', 'shop.items', 'insert')::text || has_table_privilege('shop_cdc', 'billing.items', 'select')::text"), 'truefalsefalse');
+  assert.equal(sql(name, 'set role shop_readonly; select count(*) from shop.items'), '0');
 
   // The second run changes nothing: same roles, same owners, same catalog.
   const snapshot = (): string => sql(name, "select md5(string_agg(x, '|' order by x)) from (select 'r:' || rolname || coalesce(rolpassword is not null, false)::text as x from pg_roles where rolname !~ '^pg_' union all select 'c:' || c.oid::regclass::text || pg_get_userbyid(c.relowner) || coalesce(c.relacl::text, '') from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname in ('auth', 'storage', 'extensions', 'shop', 'billing') union all select 's:' || nspname || pg_get_userbyid(nspowner) || coalesce(nspacl::text, '') from pg_namespace where nspname in ('auth', 'storage', 'extensions', 'shop', 'billing')) q");

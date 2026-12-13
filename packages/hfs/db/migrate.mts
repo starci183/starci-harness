@@ -26,6 +26,7 @@ import type { Kind, PlanInventory, Summary } from '../runtime/scripts/hfs/db-pla
 import { databasesOf, chooseDatabase, type DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
 import { historyDdl, schemaTableCount, dbTarget, historyVersions, markApplied, markReverted, psqlTransaction, queryRows, quoteIdent } from './postgres.mjs';
 import type { DbTarget } from './postgres.mjs';
+import { cdcGrantsSql } from './roles-sql.mjs';
 import { LEGACY_LEDGER, legacyRows } from './ledger-move.mjs';
 import { localDatabaseTarget } from './local-target.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
@@ -271,20 +272,32 @@ export function requireArmed(ctx: VerbContext): void {
   if (ctx.env.STARCI_DB_ARMED !== '1') throw approvalMissing('DB_NOT_ARMED', 'set STARCI_DB_ARMED=1 to apply database changes');
 }
 
-/** True when the shared objects of `db/bootstrap.sql` (the schemas auth, storage and extensions and the table auth.users) exist in the database the target reaches. */
-export function sharedObjectsExist(ctx: VerbContext, target: DbTarget): boolean {
-  const [row] = queryRows(ctx, target, `select (select count(*) from pg_namespace where nspname in ('auth', 'storage', 'extensions'))::int as schemas, to_regclass('auth.users') is not null as users`);
-  return row?.schemas === 3 && row.users === true;
+/**
+ * What the shared bootstrap must have made for `database` before its first migration: the schemas auth and storage and the table auth.users when the app ships
+ * `db/bootstrap.sql`, and every extension the database declares (`databases.<name>.extensions`). Empty when the app needs none.
+ */
+export function sharedNeeds(root: string, database: Pick<DatabaseScope, 'extensions'>): { bootstrap: boolean; extensions: readonly string[] } {
+  return { bootstrap: fs.existsSync(path.join(root, BOOTSTRAP_FILE)), extensions: database.extensions };
+}
+
+/** The shared objects `needs` names that are missing from the database the target reaches (empty when all exist). */
+export function missingSharedObjects(ctx: VerbContext, target: DbTarget, needs: ReturnType<typeof sharedNeeds>): string[] {
+  const [row] = queryRows(ctx, target, `select (select count(*) from pg_namespace where nspname in ('auth', 'storage', 'extensions'))::int as schemas, to_regclass('auth.users') is not null as users, coalesce((select json_agg(extname) from pg_extension), '[]'::json) as extensions`);
+  const have = new Set<string>(Array.isArray(row?.extensions) ? row.extensions : []);
+  return [...(needs.bootstrap && !(row?.schemas === 3 && row.users === true) ? [`the schemas auth, storage, extensions and auth.users of ${BOOTSTRAP_FILE}`] : []), ...needs.extensions.filter((extension) => !have.has(extension)).map((extension) => `the extension ${extension}`)];
 }
 
 /**
- * The objects of `db/bootstrap.sql` belong to the whole PostgreSQL database, not to one module database, so a migrator (which is a member of its own owner
- * only) never creates them: the superuser step does, once per physical database. A database whose history is empty and whose app ships the file is refused
- * when they are missing, naming the step to run.
+ * The shared objects belong to the whole PostgreSQL database, not to one module database, so a migrator (which is a member of its own owner only) never creates
+ * them: the superuser step does, once per physical database (`starci app db bootstrap`). A database whose history is empty is refused when they are missing,
+ * naming the step to run.
  */
-export function requireSharedObjects(ctx: VerbContext, target: DbTarget, database: Pick<DatabaseScope, 'name'>): void {
-  if (sharedObjectsExist(ctx, target)) return;
-  throw refusal('DB_SHARED_BOOTSTRAP_MISSING', `database ${database.name} needs the shared objects of ${BOOTSTRAP_FILE} (schemas auth, storage, extensions and auth.users), which belong to the whole PostgreSQL database and are made by the superuser, never by a migrator; run once as the superuser: starci app db bootstrap --db-url-env <SUPERUSER_URL_ENV> --database ${database.name} --execute`);
+export function requireSharedObjects(ctx: VerbContext, target: DbTarget, database: Pick<DatabaseScope, 'name' | 'extensions'>, root: string): void {
+  const needs = sharedNeeds(root, database);
+  if (!needs.bootstrap && needs.extensions.length === 0) return;
+  const missing = missingSharedObjects(ctx, target, needs);
+  if (missing.length === 0) return;
+  throw refusal('DB_SHARED_BOOTSTRAP_MISSING', `database ${database.name} needs ${missing.join(' and ')}, which belong to the whole PostgreSQL database and are made by the superuser, never by a migrator or a migration (a non-trusted extension needs a superuser); run once as the superuser: starci app db bootstrap --db-url-env <SUPERUSER_URL_ENV> --database ${database.name} --execute`);
 }
 
 /** The recorded history as a Set of versions. */
@@ -360,7 +373,10 @@ function applyPlan(session: MigrationSession, plan: MigrationPlan): string[] {
     ...(plan.mark ? [markApplied(ledger, model.baseline as string, nameOf(model.baselineFile as string))] : []),
   ];
   if (history.length > 0) psqlTransaction(ctx, target, [asOwner(model.decl.database), { sql: historyDdl(ledger) }, ...history.map((sql) => ({ sql }))]);
-  return applyVersions(session, plan.push);
+  const pushed = applyVersions(session, plan.push);
+  // The cdc role reads only the tables the database declares: now that they exist, SELECT on them (the bootstrap ran before the first migration).
+  if (model.decl.database.cdc !== null) psqlTransaction(ctx, target, [asOwner(model.decl.database), { sql: cdcGrantsSql(model.decl.database.cdc) }]);
+  return pushed;
 }
 
 /**
@@ -390,7 +406,7 @@ export async function migrateDatabase(ctx: VerbContext, decl: DatabaseDecl, opti
     ...plan.unexpected.map((version) => `recorded version ${version} is outside baseline + forward + held-back and no restamp or archive row explains it`),
   ];
   if (red.length > 0) return { ok: false, lines: [...lines, ...red.map((item) => `RED: ${item}`), 'nothing applied.'], data: dataOf(model, plan, remote, { red, unexpected: plan.unexpected, executed: false }) };
-  if (plan.bootstrap) requireSharedObjects(ctx, session.target, decl.database);
+  if (plan.push.length > 0 && remote.size === 0) requireSharedObjects(ctx, session.target, decl.database, model.root);
   if (options.execute !== true) return { ok: true, lines: [...lines, `dry run: read-only (one history read); the final history would be ${plan.final} version(s). Nothing applied.`], data: dataOf(model, plan, remote, { executed: false }) };
   if (!isLoopback(session.target.url)) requireArmed(ctx);
   const pushed = applyPlan(session, plan);
