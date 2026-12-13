@@ -112,6 +112,15 @@
     },
     "buildArgs": {
       "IMAGE_VERSION": "v1.20.3-starci.2"
+    },
+    "published": {
+      "reference": "ghcr.io/starci183/qdrant:v1.20.3-starci.2@sha256:eb88d3d8f008b0a5bcbfcfc266f173ea75811af582b4ac3771206fba465adaee",
+      "built": {
+        "repository": "https://github.com/starci183/starci-harness",
+        "commit": "8dfa97f2b29d117cc4e0d28c9bf4130f2fe82909",
+        "workflow": ".github/workflows/images.yml",
+        "run": "https://github.com/starci183/starci-harness/actions/runs/49076996296"
+      }
     }
   }
 }

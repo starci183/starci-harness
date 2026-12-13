@@ -1,7 +1,7 @@
 {{- /*
 Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
 Modelled on bitnami/charts/bitnami/redis templates/master/application.yaml (Copyright Broadcom, Inc., Apache-2.0).
-The container contract follows the upstream qdrant/qdrant -unprivileged image used as is (./entrypoint.sh in /qdrant, uid 1000, /qdrant/storage).
+The container contract follows the StarCi qdrant image (the upstream qdrant/qdrant -unprivileged image plus labels) (./entrypoint.sh in /qdrant, uid 1000, /qdrant/storage).
 */}}
 
 {{- include "qdrant.validateValues" . }}

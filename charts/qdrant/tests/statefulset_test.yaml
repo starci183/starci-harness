@@ -57,7 +57,7 @@ tests:
       - template: statefulset.yaml
         equal:
           path: spec.template.spec.containers[0].image
-          value: docker.io/qdrant/qdrant@sha256:0a1e0b01002a7d5d4f5f4d8a6e04ab2df7ae42f796ff1483e2dfc4b8c2aa0dc3
+          value: ghcr.io/starci183/qdrant@sha256:eb88d3d8f008b0a5bcbfcfc266f173ea75811af582b4ac3771206fba465adaee
   - it: reads the API key from the existing secret
     asserts:
       - template: statefulset.yaml
