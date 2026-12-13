@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.244 - 2026-12-13
+
+- Changed (h-cache-first-run): writing the harness check cache prunes what nothing can match any more: the record files of a node that no longer exists, of a step that is no longer cached, and of another record format or steps version (core/release/check-cache.ts `pruneRecords`, called by the gate's record step with the plan's graph). A file that does not parse and a current record of a live node are left alone.
+
 ## 1.1.0-alpha.243 - 2026-12-13
 
 - Changed (h-publish-by-digest): `release publish`, `release push` and CI's publish judge decide by content, not by the commit npm recorded. Each tarball now carries `starciContent` beside `starciSource`: the digest of the shipped files with the version number, the changelog and the tests left out (`starciSource` names the version, so it can never be equal across a bump). A new version whose content equals the newest on npm is `unchanged` (finding `RELEASE_UNCHANGED_UNDER_NEW_VERSION`, nothing publishes, the bump was unnecessary); a version on npm whose content differs is `RELEASE_VERSION_NOT_BUMPED` naming the next version and the packages that require it; a package requiring an unchanged version is `RELEASE_DEPENDENCY_UNPUBLISHED`. The judgement no longer needs `--base`. The `gitHead` ancestor judgement stays only for versions npm serves without `starciContent` (every one published before this release). The plan table gains a REASON column, and `release push` prints the rows that are not simply on npm (package, version, action, reason) before it pushes.

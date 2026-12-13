@@ -11,7 +11,7 @@ import { captureGitSync } from "../../shared/git.js"
 import { listPackages } from "../../shared/workspace.js"
 import { affectedBy, climbsToRoot, outsideReads } from "./affected.js"
 import type { Affected } from "./affected.js"
-import { bookOf, ciReuse, closureOf, FORGED, loadPrimitives, readTreeFiles, recordFile, treeKeys, verifyTrust } from "./check-cache.js"
+import { bookOf, CACHE_FORMAT, ciReuse, closureOf, FORGED, keyParts, loadPrimitives, readTreeFiles, recordFile, STEPS_VERSION, treeKeys, verifyTrust, writeRecords } from "./check-cache.js"
 import type { VerifyRun } from "./check-cache.js"
 import { openGateCache, runHarnessGate } from "./gate.js"
 import type { GateStep, StepRunner } from "./gate.js"
@@ -258,4 +258,33 @@ void test("the full gate trusts the records while the newest finished verify run
     assert.equal(verifyTrust([run({ conclusion: "failure" }), run({ createdAt: "2026-11-27T00:00:00Z", headBranch: "dev", headSha: "h" })], "h").trusted, true, "a newer green run for the gated sha clears a red main")
     assert.equal(verifyTrust([run({ conclusion: "cancelled", createdAt: "2026-11-27T00:00:00Z" }), run({ conclusion: "failure" })], "h").trusted, false, "a cancelled run is no verdict")
     assert.equal(verifyTrust([run({ headBranch: "lane/x", headSha: "z", conclusion: "failure" })], "h").trusted, true, "a run of another branch and sha does not speak for the release")
+})
+
+void test("writing records prunes the files of a node that is gone, of a step no longer cached, and of another format or steps version; it keeps the current ones", async () => {
+    const root = mkdtempSync(join(tmpdir(), "starci-check-prune-"))
+    try {
+        const p = await loadPrimitives()
+        const parts = keyParts("packages/a", [{ dir: "packages/a", needs: [], reads: [] }], new Map([["packages/a", "t"]]), "node24 npm11", p.combineHashes)
+        const put = (step: string, dir: string, mine: typeof parts): void => {
+            const file = join(root, recordFile(step, dir))
+            mkdirSync(dirname(file), { recursive: true })
+            writeFileSync(file, p.serializeRecords([{ path: dir, step, hash: "h", findings: [], data: { parts: mine, verdict: "green" } }]))
+        }
+        put("test", "packages/a", parts)
+        put("test", "packages/deleted", parts)
+        put("lint", "packages/a", { ...parts, steps: `${STEPS_VERSION}-old` })
+        put("types", "packages/a", { ...parts, format: `${CACHE_FORMAT}-old` })
+        put("retired", "packages/a", parts)
+        const unparsable = join(root, recordFile("build", "packages/a"))
+        mkdirSync(dirname(unparsable), { recursive: true })
+        writeFileSync(unparsable, "not a record\n")
+        const touched = await writeRecords(root, [], [], [{ dir: "packages/a" }])
+        assert.deepEqual(touched.toSorted(), [recordFile("lint", "packages/a"), recordFile("retired", "packages/a"), recordFile("test", "packages/deleted"), recordFile("types", "packages/a")].toSorted())
+        assert.equal(existsSync(join(root, recordFile("test", "packages/a"))), true, "the current record of a live node stays")
+        assert.equal(existsSync(unparsable), true, "a file that does not parse is left for the forged-record check")
+        assert.deepEqual(await writeRecords(root, [], [], [{ dir: "packages/a" }]), [], "a second write prunes nothing more")
+        assert.deepEqual(await writeRecords(root, [], []), [], "without a graph nothing is pruned")
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
 })

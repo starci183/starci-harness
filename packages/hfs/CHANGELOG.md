@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.62 - 2026-12-13
+
+- Fixed (h-cache-first-run): the first `starci app check` in a fresh worktree was red on FE_WIRE_GENERATED (R52) for a tree whose code was right. The generated GraphQL wire types and their `.schema-sha256` stamp are gitignored, and the hfs family runs before `types` (which runs the codegen) in the step graph. The structure step now runs the app's declared `codegen` first whenever the generated output is absent or its inputs changed (the stamp of `runCodegen`, shared with `types`, which then skips it), and the rule still judges the real disk afterwards. A failed generation is left to `types` (TYPES_CODEGEN_FAILED).
+- Changed (check cache): a flush prunes what no family reads again. The record files of a folder no family writes any more are removed, and in the folders of the path-keyed families the run did not rewrite (hfs, secrets, format) the records of paths the tree no longer holds are dropped (cache/prune.mts). A folder the run replaced is untouched: it is exactly what the run judged.
+
 ## 6.17.61 - 2026-12-13
 
 - Changed (h-images-in-harness): every StarCi service image is built from the harness repository, `images/<name>/` by `.github/workflows/images.yml`, instead of a repository per image; `images/sources.json` records `repository`, `recipe` and `workflow` of the harness and `published.built` (the repository, commit and run that pushed the pinned reference). `service-images.spec.mts` holds that shape. No pin and no hfs constant changed.

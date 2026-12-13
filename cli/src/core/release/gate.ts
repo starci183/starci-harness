@@ -366,7 +366,7 @@ export const openGateCache = async (root: string, plan: Pick<Affected, "graph">,
                     contradicted.push({ level: "error", code: FORGED, path: step.dir, message: `the committed record of ${step.dir} ${name} says green under the key this tree computes, and the step ran red: the record was forged or the step is not deterministic` })
                 }
             }
-            return { files: await writeRecords(root, green, red), contradicted }
+            return { files: await writeRecords(root, green, red, plan.graph), contradicted }
         },
     }
 }
