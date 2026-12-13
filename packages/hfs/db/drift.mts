@@ -2,8 +2,9 @@
 // The migrations (db/migrations/*.sql, after db/bootstrap.sql when present) are the only DDL and `synchronize` is false, so an entity only
 // maps tables that already exist and can drift from them. The verb builds TypeORM's metadata from the app's entity list
 // (be/src/modules/platform/database/entities.ts, compiled in-process with the app's own typescript and loaded with the app's own typeorm) through a
-// DataSource that never connects, applies the migrations to a scratch database (a throwaway container of the image the app's managed
-// .starcistacks/images/db/Dockerfile builds, or the empty database named by --db-url-env), reads that schema from
+// DataSource that never connects, prepares a scratch database (a throwaway container of the image the app's managed
+// .starcistacks/images/db/Dockerfile builds, or the empty database named by --db-url-env, reached as a superuser) exactly as `app db bootstrap` prepares a
+// deployed one (roles, schemas, extensions, shared objects), applies the migrations to it as `db migrate` does (as the database's owner), reads that schema from
 // information_schema.columns and pg_catalog, and reports every entity column whose table or column is missing, whose type differs (both
 // normalised to PostgreSQL's format_type names) or whose nullability differs, under BE_ENTITY_SCHEMA_DRIFT. Database columns no entity maps
 // are fine. Exit 0 is green, 1 is drift (or a migration that does not apply to an empty database), 2 is a refusal: no verdict, which is
@@ -23,6 +24,9 @@ import { firstLine, tool } from '../stack/context.mjs';
 import { ENTITY_LIST, hasEntityList } from './entity-list.mjs';
 import { DB_DOCKERFILE, DB_IMAGE_CONTEXT } from './image.mjs';
 import { BOOTSTRAP_FILE } from '../runtime/scripts/hfs/rules/database-constants.mjs';
+import { bootstrapScript } from './bootstrap.mjs';
+import { asOwner } from './migrate.mjs';
+import { cdcGrantsSql } from './roles-sql.mjs';
 import { chooseDatabase, databasesOf, type DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
 import type { EngineOwned } from '../runtime/scripts/hfs/engine-owned.mjs';
 import { engineOwnedOk } from '../runtime/scripts/hfs/engine-owned.mjs';
@@ -250,9 +254,20 @@ async function connect(ctx: VerbContext, Client: new (connection: Record<string,
 }
 
 /**
- * The columns of the migrated schema: a scratch database (a container of the app's db image, or the empty database `urlEnv` names) receives
- * db/bootstrap.sql and every active migration, each file in one transaction, then is read with SCHEMA_SQL. A file that does not apply to an
- * empty database is a red result of its own (DB_DRIFT_MIGRATION_FAILED). The container is removed in every case.
+ * The scratch database is prepared the way a deployed one is: the superuser step of `starci app db bootstrap` (the one `bootstrapScript`, no copy) makes the four
+ * roles of every declared database, its schema and grants, the declared extensions and the shared objects of db/bootstrap.sql, once, as the superuser the client
+ * is connected as. The migrations then run as `db migrate` runs them (`asOwner`), and the cdc grants follow the last file of a database.
+ */
+async function bootstrapScratch(client: AppModule, root: string, databases: readonly DatabaseScope[], scrub: (text: unknown) => string): Promise<void> {
+  const { sql } = bootstrapScript(root, { scopes: [...databases], server: 'scratch' }, {});
+  try { await client.query(sql); }
+  catch (error) { throw failure('DB_DRIFT_BOOTSTRAP_FAILED', `the roles and shared objects of the scratch database could not be made (the database must be reached as a superuser, as \`starci app db bootstrap\` needs): ${scrub(firstLine((error as Error).message))}`); }
+}
+
+/**
+ * The columns of the migrated schema: a scratch database (a container of the app's db image, or the empty database `urlEnv` names, reached as a superuser)
+ * is bootstrapped (bootstrapScratch), then receives every active migration as its database's owner, each file in one transaction, then is read with
+ * SCHEMA_SQL. A file that does not apply to an empty database is a red result of its own (DB_DRIFT_MIGRATION_FAILED). The container is removed in every case.
  */
 export async function migratedSchema(ctx: VerbContext, appRoot: string, { urlEnv }: { urlEnv?: string | undefined } = {}): Promise<{ columns: SchemaColumn[]; files: string[]; how: string; catalog: EngineCatalog }> {
   const root = path.resolve(appRoot);
@@ -276,12 +291,24 @@ export async function migratedSchema(ctx: VerbContext, appRoot: string, { urlEnv
       const { rows: [{ count }] } = await client.query(PUBLIC_RELATIONS_SQL);
       if (count > 0) throw refusal('DB_DRIFT_TARGET_NOT_EMPTY', `the database ${urlEnv} names already holds ${count} relation(s) in public; drift migrates an empty scratch database itself`);
     }
-    const schemaOf = new Map(declaredIn(root).map((database) => [database.migrationsDir, database.schema]));
-    for (const file of files) {
-      // A migration is replayed inside the schema of its own database, as the migrate runner applies it.
-      const schema = schemaOf.get(path.posix.dirname(file)) ?? 'public';
-      try { await client.query(`set search_path to "${schema}", public`); await client.query(fs.readFileSync(path.join(root, file), 'utf8')); }
-      catch (error) { throw failure('DB_DRIFT_MIGRATION_FAILED', `${file} does not apply to an empty database: ${scrub(firstLine((error as Error).message))}`); }
+    const databases = declaredIn(root);
+    await bootstrapScratch(client, root, databases, scrub);
+    for (const database of databases) {
+      const own = files.filter((file) => path.posix.dirname(file) === database.migrationsDir);
+      for (const file of own) {
+        // A migration is replayed as `db migrate` applies it: one transaction, as the owner, inside the schema of its own database.
+        try {
+          await client.query('begin');
+          await client.query(asOwner(database).sql);
+          await client.query(`set local search_path to "${database.schema}", public`);
+          await client.query(fs.readFileSync(path.join(root, file), 'utf8'));
+          if (file === own.at(-1) && database.cdc !== null) await client.query(cdcGrantsSql(database.cdc));
+          await client.query('commit');
+        } catch (error) {
+          await client.query('rollback').catch(() => {});
+          throw failure('DB_DRIFT_MIGRATION_FAILED', `${file} does not apply to an empty database: ${scrub(firstLine((error as Error).message))}`);
+        }
+      }
     }
     const { rows } = await client.query(SCHEMA_SQL);
     const catalog: EngineCatalog = {
