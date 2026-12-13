@@ -271,6 +271,22 @@ export function requireArmed(ctx: VerbContext): void {
   if (ctx.env.STARCI_DB_ARMED !== '1') throw approvalMissing('DB_NOT_ARMED', 'set STARCI_DB_ARMED=1 to apply database changes');
 }
 
+/** True when the shared objects of `db/bootstrap.sql` (the schemas auth, storage and extensions and the table auth.users) exist in the database the target reaches. */
+export function sharedObjectsExist(ctx: VerbContext, target: DbTarget): boolean {
+  const [row] = queryRows(ctx, target, `select (select count(*) from pg_namespace where nspname in ('auth', 'storage', 'extensions'))::int as schemas, to_regclass('auth.users') is not null as users`);
+  return row?.schemas === 3 && row.users === true;
+}
+
+/**
+ * The objects of `db/bootstrap.sql` belong to the whole PostgreSQL database, not to one module database, so a migrator (which is a member of its own owner
+ * only) never creates them: the superuser step does, once per physical database. A database whose history is empty and whose app ships the file is refused
+ * when they are missing, naming the step to run.
+ */
+export function requireSharedObjects(ctx: VerbContext, target: DbTarget, database: Pick<DatabaseScope, 'name'>): void {
+  if (sharedObjectsExist(ctx, target)) return;
+  throw refusal('DB_SHARED_BOOTSTRAP_MISSING', `database ${database.name} needs the shared objects of ${BOOTSTRAP_FILE} (schemas auth, storage, extensions and auth.users), which belong to the whole PostgreSQL database and are made by the superuser, never by a migrator; run once as the superuser: starci app db bootstrap --db-url-env <SUPERUSER_URL_ENV> --database ${database.name} --execute`);
+}
+
 /** The recorded history as a Set of versions. */
 export const listRemote = (session: MigrationSession): Set<string> => historyVersions(session.ctx, session.target, session.model.decl.database.ledger);
 
@@ -312,7 +328,7 @@ function planLines(model: MigrationModel, session: MigrationSession, remote: Rea
     `baseline       ${model.baseline === null ? 'none declared' : `${model.baseline} ${plan.mark ? 'will be marked applied (not run)' : 'applied or run in order'}`}`,
     `forward        ${plan.push.length} migration(s): ${plan.push.map((version) => fileOf(model, version)).join(', ') || 'none'}`,
     `held back      ${model.held.join(', ') || 'none'} (never applied here; starci app db post-cutover)`,
-    `bootstrap      ${plan.bootstrap ? `${BOOTSTRAP_FILE} runs first (the history is empty)` : 'not needed'}`,
+    `bootstrap      ${plan.bootstrap ? `${BOOTSTRAP_FILE}: its shared objects (auth, storage, extensions) must already exist, made by the superuser step \`starci app db bootstrap\` (the history is empty)` : 'not needed'}`,
   ];
 }
 
@@ -337,7 +353,6 @@ export function applyVersions(session: MigrationSession, versions: string[]): st
 
 function applyPlan(session: MigrationSession, plan: MigrationPlan): string[] {
   const { ctx, target, model } = session;
-  if (plan.bootstrap) psqlTransaction(ctx, target, [asOwner(model.decl.database), { file: path.join(model.root, BOOTSTRAP_FILE) }]);
   const { ledger } = model.decl.database;
   const history = [
     ...plan.repairs.flatMap((pair) => [markReverted(ledger, pair.from), markApplied(ledger, pair.to, nameOf(model.archive.find((item) => item.version === pair.to)?.name ?? `${pair.to}_restamped.sql`))]),
@@ -375,6 +390,7 @@ export async function migrateDatabase(ctx: VerbContext, decl: DatabaseDecl, opti
     ...plan.unexpected.map((version) => `recorded version ${version} is outside baseline + forward + held-back and no restamp or archive row explains it`),
   ];
   if (red.length > 0) return { ok: false, lines: [...lines, ...red.map((item) => `RED: ${item}`), 'nothing applied.'], data: dataOf(model, plan, remote, { red, unexpected: plan.unexpected, executed: false }) };
+  if (plan.bootstrap) requireSharedObjects(ctx, session.target, decl.database);
   if (options.execute !== true) return { ok: true, lines: [...lines, `dry run: read-only (one history read); the final history would be ${plan.final} version(s). Nothing applied.`], data: dataOf(model, plan, remote, { executed: false }) };
   if (!isLoopback(session.target.url)) requireArmed(ctx);
   const pushed = applyPlan(session, plan);

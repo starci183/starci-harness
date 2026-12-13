@@ -25,7 +25,7 @@ import path from 'node:path';
 import { backupRecipients } from '../db/backup-receipt.mjs';
 import { readDeclaration } from '../release/index.mjs';
 import { DB_IDENT, DEFAULT_DB_URL_ENV, OWN_PASSWORD_SHELL, dbTarget, ownContainerTarget, queryRows, withLogin } from '../db/postgres.mjs';
-import { SAFE_ROLE_PASSWORD, rolesBootstrapSql } from '../db/roles-sql.mjs';
+import { SAFE_ROLE_PASSWORD, rolesBootstrapSql, sharedBootstrapSql } from '../db/roles-sql.mjs';
 import type { DbTarget as PostgresTarget } from '../db/postgres.mjs';
 import { isContractMigration } from '../db/migrate.mjs';
 import type { DatabaseDecl, DatabaseTarget, MigrationPhase, SealedRef } from '../db/migrate.mjs';
@@ -502,7 +502,14 @@ export async function rolesBootstrap(p: Pick<PhaseInput, 'ctx' | 'config' | 'dat
     if (result.status !== 0) return { ok: false, code: 'STACK_DEPLOY_DB_ROLES_FAILED', message: `the roles bootstrap of database ${scope.name} failed: ${(secret === undefined ? result.stderr : result.stderr.replaceAll(secret, '[redacted]')).split(/\r?\n/u)[0] ?? ''}; nothing was migrated or deployed` };
     names.push(`${scope.name} (${scope.roles.owner}, ${scope.roles.migrator}, ${scope.roles.app}, ${scope.roles.readonly})`);
   }
-  return { ok: true, line: `roles ensured for ${names.join('; ')}` };
+  // The shared objects of db/bootstrap.sql are made here, by the superuser, once for every database of the container; a migrator never makes them.
+  if (platformRoles) {
+    const sql = sharedBootstrapSql({ bootstrapSql: fs.readFileSync(path.join(root, 'db', 'bootstrap.sql'), 'utf8'), owners: scopes.map((scope) => scope.roles.owner) });
+    let result: { status: number | null; stderr: string };
+    try { result = await f.containerPsql(ctx, target, sql); } catch (error) { result = { status: 1, stderr: messageOf(error) }; }
+    if (result.status !== 0) return { ok: false, code: 'STACK_DEPLOY_DB_ROLES_FAILED', message: `the shared bootstrap of db/bootstrap.sql failed: ${result.stderr.split(/\r?\n/u)[0] ?? ''}; nothing was migrated or deployed` };
+  }
+  return { ok: true, line: `roles ensured for ${names.join('; ')}${platformRoles ? '; shared objects of db/bootstrap.sql ensured' : ''}` };
 }
 
 /**
