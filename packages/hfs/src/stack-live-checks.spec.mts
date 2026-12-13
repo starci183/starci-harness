@@ -24,7 +24,6 @@ const BLOCK = `
         service: db
         port: db
         urlEnv: CORE_DB_URL
-        appRole: app_be
         password: {member: db, key: OWNER_PASSWORD}
         adminPassword: {member: db, key: ADMIN_PASSWORD}
         appPassword: {member: db, key: APP_PASSWORD}

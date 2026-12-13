@@ -44,7 +44,7 @@ function world(t: TestContext, history: string[] = [], files: Record<string, str
     if (sql.includes('order by version')) return { status: 0, stdout: JSON.stringify([...versions].sort().map((version) => ({ version }))), stderr: '' };
     return { status: 0, stdout: '[]', stderr: '' };
   }) as Spawn;
-  const ctx = stackContext({ cwd: root, env: { CORE_DB_URL: 'postgresql://app@127.0.0.1:5432/app' }, spawn });
+  const ctx = stackContext({ cwd: root, env: { CORE_DB_URL: 'postgresql://core_migrator@127.0.0.1:5432/app' }, spawn });
   return { ctx, root, applied, versions };
 }
 

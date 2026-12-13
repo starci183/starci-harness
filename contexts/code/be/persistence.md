@@ -234,7 +234,7 @@ Enforced by: `sql-returning` (R181).
 ## BE-PERSISTENCE-17 Product data is reached through the back end only
 
 The browser never reaches the database: there is no data API and the front end holds no database credential. The back end
-connects with the least-privilege application role (`db.appRole` of hfs.json, `app_be` by default: LOGIN, NOINHERIT,
+connects with the least-privilege application role (the `<db>_app` role of its database, BE-PERSISTENCE-28: LOGIN, NOINHERIT,
 NOBYPASSRLS, named grants only, none on schema `auth`: accounts are reached only through the identity account doors, the SECURITY DEFINER functions of the baseline), and its tables enable and force RLS unless `db.forceRlsExemptions` names them. The
 `anon`, `authenticated` and `service_role` roles of `db/bootstrap.sql` exist NOLOGIN only so migrations written for a
 hosted provider apply; no door logs in as them.
@@ -328,13 +328,31 @@ The standard role names are `<db>_<role>`, `<db>` being the database name of hfs
 | `<db>_app` | LOGIN | DML only (the app role above) |
 | `<db>_readonly` | LOGIN | `select` only (reports, support, a read replica's reader) |
 
-Examples: `control_owner`, `control_migrator`, `control_app`, `control_readonly`; `core_owner`, `core_migrator`, `core_app`. The name tells which database and which job without opening a grant list, and ownership sits on a NOLOGIN role, so rotating, renaming or replacing a login user never moves the ownership of a table. Apps that still run on `app_be` and `nivo_migrate` keep them until their rename lane lands; no rule judges the names yet.
+Examples: `control_owner`, `control_migrator`, `control_app`, `control_readonly`; `core_owner`, `core_migrator`, `core_app`. The name tells which database and which job without opening a grant list, and ownership sits on a NOLOGIN role, so rotating, renaming or replacing a login user never moves the ownership of a table. 
+
+**Per database, not per server.** The roles belong to a database of hfs.json `databases`, so two databases of one cluster never share a role and a grant on one never reaches the other. The names derive from the database name (dashes as underscores) by a pattern, `{db}_{kind}` by default; an app may set `db.rolePattern` (it holds `{db}` and `{kind}` once each). An app that runs under names of its own keeps them through the one documented migration path, `databases.<name>.roles`, which overrides any of the four kinds:
+
+```json
+"databases": { "billing": { "schema": "billing", "apps": ["api"], "roles": { "app": "billing_be" } } }
+```
+
+Every name is still checked (lower-case, valid, distinct, never `postgres`, `public`, `pg_*` or a platform role, and no role serves two databases). The override is the way to rename later, not a fallback: the harness never guesses a name. `db.appRole` is gone; hfs.json refuses it and names the new key.
+
+**What each target does.**
+
+- *Bootstrap* (`rolesBootstrapSql`, db/roles-sql.mts), run as the superuser before the first migrator connection and again at every deploy, idempotent: it creates the four roles (no SUPERUSER, CREATEDB, CREATEROLE, REPLICATION or BYPASSRLS; the app and readonly roles NOINHERIT), makes the migrator a member of the owner, gives the database's schema and the objects already in it to the owner, `REVOKE CREATE ON SCHEMA public FROM PUBLIC`, grants CONNECT, USAGE on the schema to the app and readonly roles, SELECT to the readonly role and sequence use to the app role, and creates the platform roles of the harness (runtime/scripts/hfs/platform-roles.mts) and the declared scope roles. A login role that is new gets a password generated on the server; a password the owner sealed (`database.appPassword`) is set from custody in memory and never printed. Table DML of the app role stays what the migrations grant it explicitly.
+- *Dev* (`starci app stack up`): the stack's superuser only bootstraps; the migrations run as each database's migrator, the app connects as `<db>_app`. Dev passwords derive from the environment's database password, one per role.
+- *Swarm* (`stack deploy`, the urgent floor, a first start): the roles bootstrap runs as the container's own superuser before the preview; every migration runs through `withLogin(target, <db>_migrator)` over the container's loopback, never as `POSTGRES_USER`. The backup stays the superuser's.
+- *Helm and any external database*: the migrate Job (or `--db-url-env`) must connect as the database's migrator; `starci app db migrate` refuses any other login with `DB_MIGRATE_ROLE`. The chart's roles hook runs the bootstrap SQL as the superuser before the Job.
+- *Every migration* runs inside a transaction that starts with `SET LOCAL ROLE <db>_owner`, so tables, functions and the ledger row belong to the owner.
+
+R255 (`DB_ROLE_NAME`) judges the names: a migration that names a role literal that is none of its database's configured roles (a grant or policy `to`, `current_user = '...'`, `owner to`) is a finding, and so is `create role` in a migration, since roles belong to the bootstrap. Platform roles, declared scope roles, `public` and `pg_*` are not judged.
 
 The roles, the schemas and their grants are code, never a hand step: a hook Job of the chart (`helm.sh/hook: pre-install,pre-upgrade`, a lower weight than the migrate Job) creates the roles, the module schemas (`create schema if not exists <schema> authorization <migrate role>`) and the grants of the app role (`grant usage on schema`, `alter default privileges for role <migrate role> in schema <schema> grant select, insert, update, delete on tables to <app role>`) each time, idempotently, before `migrate` runs.
 
 Why: a bug or an injection in the app can do only what its role can, so a role that cannot run DDL turns a data leak into a smaller incident than a dropped table, and a superuser in the app turns it into the whole server. A role, schema or grant made by hand on one server is a fact no repository holds: the next fresh install lacks it and fails on the same line, and nobody can say what production really grants.
 
-Enforced by: R458 (`DB_MIGRATION_PUBLIC_SCHEMA`: a migration of a database whose declared schema is not `public` creates or alters an object written `public.<name>`; a `grant`/`revoke ... on schema public` and a call of an extension function are fine). When a migration still fails, `starci app db migrate` and `adopt` print the `ERROR:` lines of psql with their DETAIL, HINT and LINE lines, never the NOTICE lines that precede them.
+Enforced by: R255 (`DB_ROLE_NAME`: role literals and `create role` in migrations), `DB_MIGRATE_ROLE` (migrate refuses a login that is not the migrator), R458 (`DB_MIGRATION_PUBLIC_SCHEMA`: a migration of a database whose declared schema is not `public` creates or alters an object written `public.<name>`; a `grant`/`revoke ... on schema public` and a call of an extension function are fine). When a migration still fails, `starci app db migrate` and `adopt` print the `ERROR:` lines of psql with their DETAIL, HINT and LINE lines, never the NOTICE lines that precede them.
 
 ## BE-PERSISTENCE-29 A database owns one schema, and modules talk through APIs and events
 

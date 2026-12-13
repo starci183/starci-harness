@@ -32,8 +32,11 @@ test.after(() => {
 function fixtureRepo(contents: Record<string, string>, db: Record<string, unknown> = {}): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-db-access-'));
   made.push(dir);
+  // The database `shop` declares its app role by the override path (db-roles.mts); a case's `db.appRole` is that role.
+  const { appRole, ...dbBlock } = db as { appRole?: string } & Record<string, unknown>;
   const declaration = {
-    hfs: 3, kind: 'app', project: 'access', db,
+    hfs: 3, kind: 'app', project: 'access', db: dbBlock,
+    databases: { shop: { schema: 'public', apps: [], roles: { app: appRole ?? 'app_be' } } },
     sides: { be: { apps: [] }, fe: { apps: [] } },
   };
   fs.writeFileSync(path.join(dir, 'hfs.json'), JSON.stringify(declaration));
@@ -233,7 +236,6 @@ const historicalCases: [name: string, code: string, initial: string, hardening: 
 ];
 
 const cleanSql = `
-create role app_be login noinherit nobypassrls nosuperuser;
 ${owned}
 alter table public.items force row level security;
 create policy items_app_be_all on public.items for all to app_be

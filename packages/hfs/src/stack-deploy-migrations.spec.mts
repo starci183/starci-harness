@@ -58,7 +58,7 @@ function app(t: TestContext, target: 'stack' | 'external', appPassword = false) 
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, '.starcistacks'));
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `database:\n  target: ${target}\n  service: db\n${appPassword ? '  appPassword: {member: postgres, key: APP_BE_DB_PASSWORD}\n' : ''}`);
-  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'shop', db: { appRole: 'app_be' }, databases: { core: { schema: 'public', apps: ['api'] } } }));
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'shop', databases: { core: { schema: 'public', apps: ['api'], roles: { app: 'app_be' } } } }));
   fs.writeFileSync(path.join(root, '.sops.yaml'), `creation_rules:\n  - age: ${RECIPIENT}\n`);
   return root;
 }
@@ -73,6 +73,9 @@ async function run(t: TestContext, scenario: Scenario = {}) {
   const state = { expand: [...(scenario.expand ?? [])], contract: [...(scenario.contract ?? [])] };
   const previous = scenario.previous ?? PREVIOUS;
   const psql: string[] = [];
+  const rolesSql: string[] = [];
+  /** The effects that had happened when each roles bootstrap ran. */
+  const rolesAfter: string[][] = [];
   const ok = (name: string) => async () => { order.push(name); return { ok: true, lines: [] }; };
   const records = recordsDouble();
   const store = {
@@ -92,7 +95,11 @@ async function run(t: TestContext, scenario: Scenario = {}) {
       return empty ? { empty: true, history: false, publicTables: 0 } : { empty: false, history: true, publicTables: 2 };
     },
     sealedValue: async (_ctx: unknown, _config: unknown, ref: { member: string; key: string }) => { order.push(`sealed:${ref.member}:${ref.key}`); return scenario.appPassword?.value; },
-    containerPsql: async (_ctx: unknown, _target: unknown, sql: string) => { order.push('psql'); psql.push(sql); return scenario.appPassword?.psql ?? { status: 0, stderr: '' }; },
+    // The roles bootstrap (db/roles-sql.mts) is the one statement that opens with BEGIN; the app role's password statement is the other psql.
+    containerPsql: async (_ctx: unknown, _target: unknown, sql: string) => {
+      if (sql.startsWith('BEGIN;')) { rolesSql.push(sql); rolesAfter.push([...order]); return { status: 0, stderr: '' }; }
+      order.push('psql'); psql.push(sql); return scenario.appPassword?.psql ?? { status: 0, stderr: '' };
+    },
     migrate: async (_ctx: unknown, { execute, phase }: { target: Record<string, unknown>; execute: boolean; phase?: string | undefined }) => {
       order.push(`migrate:${phase ?? 'first-start'}:${execute ? 'run' : 'preview'}`);
       const files = phase === 'contract' ? state.contract : phase === 'expand' ? state.expand : [...state.expand, ...state.contract];
@@ -139,7 +146,7 @@ async function run(t: TestContext, scenario: Scenario = {}) {
   const config = { stack: 'shop', env: 'production', project: 'shop', repoRoot: root, remote: { serverRecipient: null }, backup: null, ingress: null, tasks: {}, postDeploy: [], ...(scenario.services ? { services: new Set(scenario.services) } : {}) } as unknown as DeployConfig;
   const result = await deployRelease(ctx, config, { sourceSha: 'f'.repeat(40), execute: scenario.execute ?? true, out, skipPublic: scenario.skipPublic, dbUrlEnv: scenario.dbUrlEnv }, deps as unknown as Partial<DeployDeps>);
   const steps = ((result.data?.steps ?? []) as { step: string; ok: boolean }[]).map((entry) => entry.step);
-  return { result, order, steps, root, ctx, config, deps, state, records, psql };
+  return { result, order, rolesAfter, steps, root, ctx, config, deps, state, records, psql, rolesSql };
 }
 
 const AFTER_STORE = (order: string[]) => order.slice(order.indexOf('store') + 1).filter((name) => !['provision', 'edge', 'converge', 'verify', 'prune', 'container', 'post-deploy', 'fetch', 'choice:empty?'].includes(name));
@@ -333,4 +340,18 @@ test('the journal of the attempt records the backup receipt, the expand versions
   assert.deepEqual(document?.migrations, [...EXPAND.map((file) => file.slice(0, 14)), '20261103000000'], 'the expand versions first, then the contract versions');
   const phases = document?.phases.map((phase) => `${phase.phase}:${phase.verdict}`) ?? [];
   assert.ok(phases.indexOf('migrate:ok') >= 0 && phases.indexOf('migrate:ok') < phases.indexOf('contract:ok'), phases.join(' '));
+});
+
+test('the roles bootstrap runs as the container superuser before the first migrator connection, and every migration connects as its database migrator', async (t) => {
+  const { result, order, rolesAfter, rolesSql } = await run(t, { expand: EXPAND });
+  assert.equal(result.ok, true, result.lines.join('\n'));
+  assert.equal(rolesSql.length, 1, 'one bootstrap per declared database');
+  assert.ok(!order.some((entry) => entry.startsWith('migrate:')) || rolesAfter[0]!.every((entry) => !entry.startsWith('migrate:')), 'no migrate call precedes the bootstrap');
+  const sql = rolesSql[0] as string;
+  assert.match(sql, /CREATE ROLE "core_owner" NOLOGIN/u);
+  assert.match(sql, /CREATE ROLE "core_migrator" LOGIN/u);
+  assert.match(sql, /GRANT "core_owner" TO "core_migrator"/u);
+  assert.match(sql, /REVOKE CREATE ON SCHEMA public FROM PUBLIC/u);
+  assert.doesNotMatch(sql, /(?<!NO)SUPERUSER/u, 'no role of the four is a superuser');
+  assert.ok(result.lines.some((line) => line.includes('roles ensured for core (core_owner, core_migrator, app_be, core_readonly)')), result.lines.join('\n'));
 });

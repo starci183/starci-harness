@@ -1,4 +1,4 @@
-// database-role-names.mts - DB_APP_ROLE (R255), the standard-roles half (owner decision 2026-12-13, db-roles.mts): the roles of a database are four
+// database-role-names.mts - DB_ROLE_NAME (R255), the standard-roles half (owner decision 2026-12-13, db-roles.mts): the roles of a database are four
 // configured names and the bootstrap (db/roles-sql.mts, run as the superuser at deploy and by `stack up`) creates them, so a migration
 //   - never names a role literal that is not one of the database's configured role names (`to legacy_app` when the configured app role is shop_app,
 //     `current_user = 'legacy_app'` in a policy, `owner to x`): the literal would grant to, or test for, a role the database does not have; and
@@ -10,7 +10,7 @@ import { RESERVED_ROLES } from '../db-roles.mjs';
 import type { DatabaseRoles } from '../db-roles.mjs';
 import type { Finding, Parsed } from './rule-types.mjs';
 
-const DB_APP_ROLE = 'DB_APP_ROLE';
+export const DB_ROLE_NAME = 'DB_ROLE_NAME';
 /** The SQL value functions a policy compares a role literal with: `current_user = 'x'`. */
 const CURRENT_ROLE_FUNCTIONS = new Set(['SVFOP_CURRENT_USER', 'SVFOP_SESSION_USER', 'SVFOP_USER', 'SVFOP_CURRENT_ROLE']);
 
@@ -55,7 +55,7 @@ export function roleNameFindings(analyses: Parsed[], rolesOf: (file: string) => 
       const at = (message: string, key: string) => {
         if (seen.has(`${statement.line}:${key}`)) return;
         seen.add(`${statement.line}:${key}`);
-        findings.push(found(DB_APP_ROLE, file, `${file}:${statement.line} ${message}`, { line: statement.line }));
+        findings.push(found(DB_ROLE_NAME, file, `${file}:${statement.line} ${message}`, { line: statement.line }));
       };
       if (isCreateRole(statement.type)) {
         const created = typeof statement.node?.role === 'string' ? statement.node.role : 'a role';

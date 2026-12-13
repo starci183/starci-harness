@@ -182,7 +182,8 @@ test('ci local is dry by default (the plan, nothing run) and --execute runs it; 
 
 // ---- db
 
-const DATABASE_URL = 'postgres://app@127.0.0.1:5432/app';
+// Migrations connect as the migrator of the declared database (db-roles.mts): `core`'s is core_migrator.
+const DATABASE_URL = 'postgres://core_migrator@127.0.0.1:5432/app';
 const FIRST = '20260101000000';
 const SECOND = '20260102000000';
 const TICK = { name: 'events-tick', schedule: '* * * * *', command: 'select 1' };

@@ -400,7 +400,6 @@ export async function expandPhase(p: PhaseInput): Promise<PhaseResult> {
     const ensured = await rolesBootstrap(p, reached.pg);
     if (!ensured.ok) return stop('db-roles', ensured.code, ensured.message);
     lines.push(`db: ${ensured.line}`);
-    steps.push({ step: 'db-roles', ok: true });
   }
   let preview: MigrateResult;
   try { preview = await f.migrate(ctx, { target: reached.migrate, execute: false, phase: 'all' }); } catch (error) { preview = { ok: false, lines: [messageOf(error)] }; }
@@ -485,15 +484,14 @@ export async function rolesBootstrap(p: Pick<PhaseInput, 'ctx' | 'config' | 'dat
     if (Array.isArray(declared)) scopeRoles = declared.map((entry) => (entry as { role?: unknown } | null)?.role).filter((role): role is string => typeof role === 'string');
   } catch { /* no readable hfs.json: no scope roles */ }
   const platformRoles = fs.existsSync(path.join(root, 'db', 'bootstrap.sql'));
+  // The sealed app password rides along when it opens and is of the safe kind; otherwise the role keeps (or is generated) a password of its own and the first
+  // start's own step (setAppRolePassword) is the one that refuses a bad sealed value, with its code, where the owner already looks for it.
   let appPassword: string | undefined;
   if (database.decl.appPassword) {
-    const where = `${database.decl.appPassword.member} ${database.decl.appPassword.key}`;
-    let value: unknown;
-    try { value = await f.sealedValue(ctx, config, database.decl.appPassword); } catch (error) {
-      return { ok: false, code: 'STACK_DEPLOY_DB_ROLES_FAILED', message: `the sealed ${where} cannot be opened (${reasonOf(error)}); nothing was migrated or deployed` };
-    }
-    if (typeof value !== 'string' || !SAFE_ROLE_PASSWORD.test(value)) return { ok: false, code: 'STACK_DEPLOY_DB_ROLES_FAILED', message: `the sealed ${where} must be at least 8 characters of letters, digits, dash and underscore (the generated password kind); the owner seals it with starci app secret set` };
-    appPassword = value;
+    try {
+      const value = await f.sealedValue(ctx, config, database.decl.appPassword);
+      if (typeof value === 'string' && SAFE_ROLE_PASSWORD.test(value)) appPassword = value;
+    } catch { appPassword = undefined; }
   }
   const names: string[] = [];
   for (const scope of scopes) {

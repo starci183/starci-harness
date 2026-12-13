@@ -3140,11 +3140,12 @@ rules:
     law: "The standard roles of every database are the four names db-roles.mts derives (`<db>_owner`, `_migrator`, `_app`, `_readonly`, or the names hfs.json `databases.<name>.roles` overrides) and the bootstrap, run as the superuser, creates them: a migration never runs `create role` and never names a role literal (a grant or policy `to`, `current_user = 'x'`, `owner to`) that is none of its database's configured roles. The declared back-end database role (the `_app` role of its database) has only the privileges it needs: role declarations refuse superuser and bypassrls, require noinherit and nobypassrls, never grant all schema or table privileges, and leave it with no grant after the last migration on schema auth, on a table or sequence in it, or by default privilege for it (accounts are reached through SECURITY DEFINER doors; a later migration that revokes a grant clears it). Tables owned by that role enable and force row level security by default; a forceRls exemption identifies the table and carries a nonempty reason. This applies to every app that declares Supabase."
     kinds: [check]
     gates: [settle, land, ci]
-    failureCodes: ["DB_APP_ROLE", "DB_FORCE_RLS_DEFAULT"]
+    failureCodes: ["DB_APP_ROLE", "DB_FORCE_RLS_DEFAULT", "DB_ROLE_NAME"]
     enforcers:
       - {kind: hfs, id: db-app-role, at: scripts/hfs/rules/database-access.mjs}
     proves:
       - {path: packages/hfs/src/hfs-database-access.spec.mjs, codes: [DB_APP_ROLE, DB_FORCE_RLS_DEFAULT]}
+      - {path: packages/hfs/src/db-role-names.spec.mjs, codes: [DB_ROLE_NAME]}
     exemplifiedBy:
       - {path: packages/hfs/src/hfs-database-access.spec.mjs, codes: [DB_APP_ROLE, DB_FORCE_RLS_DEFAULT]}
     witness:

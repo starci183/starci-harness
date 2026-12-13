@@ -238,7 +238,7 @@ test('the deploy runs the seed step between convergence and verification, and it
     renderRelease: async (_ctx: unknown, _config: unknown, options: { out: string }) => { fs.writeFileSync(path.join(options.out, 'stack.yaml'), `services:\n  api:\n    image: registry.example/shop-api@sha256:${'e'.repeat(64)}\n`); return { ok: true, lines: [] }; },
     provisionRelease: ok('provision'), releaseStore: () => store, ssh: async () => ({ cleanup() {} }), reconcileEdge: ok('edge'), convergeStack: ok('converge'),
     seedRelease: ok('seed'), postDeployStack: ok('post-deploy'), verifyStack: ok('verify'), pruneStack: ok('prune'),
-    floor: { dbContainer: async () => 'db1', containerTarget: () => ({}), migrate: async (_ctx: unknown, { execute }: { execute: boolean }) => ({ ok: true, lines: [], data: execute ? { done: true, pushed: [] } : { done: true, pushFiles: [] } }), emptiness: async () => ({ empty: false, history: true, publicTables: 1 }) },
+    floor: { dbContainer: async () => 'db1', containerTarget: () => ({}), containerPsql: async () => ({ status: 0, stderr: '' }), migrate: async (_ctx: unknown, { execute }: { execute: boolean }) => ({ ok: true, lines: [], data: execute ? { done: true, pushed: [] } : { done: true, pushFiles: [] } }), emptiness: async () => ({ empty: false, history: true, publicTables: 1 }) },
   } as unknown as Partial<DeployDeps>;
   // reason: the deploy reads only these members of the context.
   const ctx = { env: {}, cwd: root, now: () => 1000, spawn: () => ({ status: 0, stdout: '', stderr: '' }) } as unknown as StackContext;
