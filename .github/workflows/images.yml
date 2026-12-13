@@ -58,7 +58,7 @@ jobs:
       - name: The tag is well formed and not yet published
         run: |
           set -euo pipefail
-          if ! printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._]*-starci\.[0-9]+$'; then
+          if ! printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]*-starci\.[0-9]+$'; then
             echo "::error::tag '$TAG' is not <upstream version>-starci.<n>"; exit 1
           fi
           if [ ! -f "images/$NAME/Dockerfile" ]; then echo "::error::images/$NAME/Dockerfile does not exist"; exit 1; fi
