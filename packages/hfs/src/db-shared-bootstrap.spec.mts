@@ -185,7 +185,7 @@ test('two databases in one PostgreSQL database: bootstrap once as the superuser,
 
   // Nothing was created for a database that was not selected.
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'boot', databases: { shop: { schema: 'shop', apps: ['api'] }, billing: { schema: 'billing', apps: ['api'] }, core: { schema: 'public', apps: ['api'] } } }));
-  const refused = await cli(['db', 'bootstrap', '--db-url-env', 'ADMIN_DB_URL', '--execute'], root, { ...environment, CORE_DB_URL: `postgresql://core_migrator:core-pass-1234@elsewhere:5432/postgres` });
+  const refused = await cli(['db', 'bootstrap', '--db-url-env', 'ADMIN_DB_URL', '--execute'], root, { ...environment, CORE_DB_URL: `postgresql://core_migrator@elsewhere:5432/postgres` });
   assert.equal(refused.code, 2);
   assert.match(refused.err, /DB_BOOTSTRAP_SELECTION/u);
   assert.equal(sql(name, "select count(*) from pg_roles where rolname like 'core_%'"), '0');
