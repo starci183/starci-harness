@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { withHeavySlot } from "../../harness/heavy.js"
 import { inOrder } from "../../harness/sequential.js"
@@ -13,8 +13,8 @@ import { affectedBy } from "./affected.js"
 import type { Affected } from "./affected.js"
 import { grammarProofNoticesIn } from "./grammar-proof.js"
 import { isHarnessCheckout } from "./harness-checkout.js"
-import { bookOf, CACHED_STEPS, FORGED, hasGreen, isCachedKind, listVerifyRuns, loadPrimitives, readTreeFiles, treeKeys, verifyTrust, writeRecords } from "./check-cache.js"
-import type { KeyParts, VerifyRun } from "./check-cache.js"
+import { bookOf, CACHED_STEPS, FORGED, hasGreen, isCachedKind, listVerifyRuns, loadPrimitives, readRunVerdict, readTreeFiles, treeKeys, trustOf, verdictOf, writeRecords } from "./check-cache.js"
+import type { KeyParts, Trust, VerifyRun } from "./check-cache.js"
 
 /**
  * The harness's own two-level gate, the harness counterpart of `app check --level dev|full`. The FAST level (`dev`) is what landing on the harness's `dev` runs once per lane, before the
@@ -329,15 +329,16 @@ interface GateCache {
 /**
  * Opens the harness check cache for a gate over `root` (contexts/harness/check-cache.md): every node's key over the work tree, and the committed records,
  * each checked (an edited or malformed record is a HARNESS_CHECK_CACHE_FORGED finding and is never reused). The FAST level trusts the work tree's records,
- * as an app's host run does; the full level trusts them only while the nightly verify (`cache-verify.yml`) is green or has not run, and `--fresh` trusts
- * none. After the gate, every cached step that ran green writes its record, and a step that ran red under a key a committed record claims green is a
+ * as an app's host run does; the full level trusts them while the nightly verify (`cache-verify.yml`) is green or has not run, and, when it is red only because
+ * steps did not verify, all but those steps and their dependents (`trustOf`); `--fresh` trusts none. After the gate, every cached step that ran green writes its record, and a step that ran red under a key a committed record claims green is a
  * FORGED finding, its record removed.
  */
-export const openGateCache = async (root: string, plan: Pick<Affected, "graph">, level: HarnessLevel, fresh: boolean, head: string, runs: () => Promise<VerifyRun[] | undefined> = () => listVerifyRuns(root)): Promise<GateCache> => {
+export const openGateCache = async (root: string, plan: Pick<Affected, "graph">, level: HarnessLevel, fresh: boolean, head: string, runs: () => Promise<VerifyRun[] | undefined> = () => listVerifyRuns(root), verdict: (run: VerifyRun) => Promise<string | undefined> = (run) => readRunVerdict(root, run)): Promise<GateCache> => {
     const p = await loadPrimitives()
     const keys = await treeKeys(root, plan.graph)
     const book = bookOf(readTreeFiles(root), p)
-    const trust = fresh ? { trusted: false, reason: "--fresh: every step runs" } : level === "full" ? verifyTrust(await runs(), head) : { trusted: true, reason: "the work tree's records (the FAST level)" }
+    const everything = (reason: string): Trust => ({ trusted: true, reason, distrusted: () => false })
+    const trust: Trust = fresh ? { trusted: false, reason: "--fresh: every step runs", distrusted: () => true } : level === "full" ? await trustOf(await runs(), head, verdict) : everything("the work tree's records (the FAST level)")
     const stepOf = (step: GateStep): string | undefined => (isCachedKind(step.kind) ? CACHED_STEPS[step.kind] : undefined)
     const keyOfStep = (step: GateStep): string | undefined => {
         const name = stepOf(step)
@@ -349,7 +350,7 @@ export const openGateCache = async (root: string, plan: Pick<Affected, "graph">,
         reusable: (step) => {
             const name = stepOf(step)
             const key = keyOfStep(step)
-            return trust.trusted && name !== undefined && key !== undefined && hasGreen(book, name, step.dir, key)
+            return trust.trusted && name !== undefined && key !== undefined && !trust.distrusted(step.dir, name) && hasGreen(book, name, step.dir, key)
         },
         record: async (gate) => {
             const green: { dir: string; step: string; parts: KeyParts }[] = []
@@ -399,6 +400,7 @@ export const checkVerb = defineVerb({
         release: { kind: "boolean", summary: "the release check of the train: the same as --level full" },
         level: { kind: "string", summary: "dev (default: the packages changed since --base and their dependents, built, typechecked and their npm test run) or full (everything, with lint, tests and CI's light gates)" },
         base: { kind: "string", summary: "the commit the FAST level measures from (default: where HEAD forks from origin/dev, else origin/main); the full level ignores it" },
+        verdict: { kind: "string", summary: "write the gate's verdict (starci/check-verdict@1: the sha, the forged records it found, the cached steps that did not verify) to this file; the nightly cache-verify.yml uploads it so the release check can trust the records of every step a red run did verify" },
         fresh: { kind: "boolean", summary: "ignore the harness check cache (.cache/check): run every step, rewrite the records, and report a committed record the run contradicts as HARNESS_CHECK_CACHE_FORGED (the nightly verify runs --level full --fresh)" },
     },
     run: async (context, flags) => {
@@ -429,6 +431,7 @@ export const checkVerb = defineVerb({
             ...findings.flatMap((finding) => findingLines(finding)),
             ...notices.map((notice) => `notice ${notice}`),
         ]
+        if (flags.verdict !== undefined) writeFileSync(flags.verdict, `${JSON.stringify(verdictOf(gate.steps, cache.forged.length + written.contradicted.length, plan.head), null, 2)}\n`)
         const data: HarnessGate & { readonly cache: { readonly line: string; readonly written: readonly string[] }; readonly notices: readonly string[] } = { ...gate, findings, verdict, cache: { line: cache.line, written: written.files }, notices }
         return { data, message: lines.join("\n"), exitCode: verdict === "green" ? 0 : 1 }
     },

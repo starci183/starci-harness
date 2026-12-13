@@ -56,9 +56,10 @@ A change to a package therefore reruns its steps and those of every node whose c
   touched one leaf package runs that package's steps alone. With `--push` a green gate commits the records it wrote (`chore(cache): harness check records
   (lane gate)`, `commitCacheRecords` of `cli/src/harness/lane-generated.ts`, which the landing runs again before it merges) before it pushes, so the lane lands its records with its code. A lane never
   edits a record by hand; `trackedWorkChanges` and the landing's cleanup count `.cache/` as records, never work.
-- **The full gate.** `starci check --release` (`--level full`) trusts the committed records only while the newest finished `cache-verify.yml` run of `main`, or of the
-  gated sha, is green or none has run; a red or unreadable verify runs every step, and the report's `cache:` line says why. `--fresh` ignores the cache
-  at either level and rewrites the records.
+- **The full gate.** `starci check --release` (`--level full`) trusts the committed records by the newest finished `cache-verify.yml` run of `main`, or of the
+  gated sha: green, or none yet, trusts every record; a red run trusts every record but the steps it did not verify (below, "The nightly verify");
+  an unreadable run list, or a red run whose verdict says anything else, trusts none and runs every step. The report's `cache:` line says which. `--fresh`
+  ignores the cache at either level and rewrites the records.
 - **A hotfix** (`starci hotfix land`) runs no gate ([authority/lanes.md](../authority/lanes.md) "Hotfix"), so it neither reuses nor writes a record: its
   change is a miss the next gate or CI runs, never a wrong verdict, since every key is content.
 - **GitHub CI.** On the FAST level (a push of `dev`, a pull request into it) the plan job runs `release affected --cache-base <base>`, the base the run
@@ -82,3 +83,25 @@ reused:
 `.github/workflows/cache-verify.yml` runs every night on the default branch and on `workflow_dispatch` on any branch: the full gate without the cache
 (`starci check --release --fresh`). Every verdict is recomputed, a contradicted or edited record turns the run red, and the records the run writes that
 the commit lacks are listed, never a failure (a hotfix lands without records). Its newest finished run is what the full gate's trust reads.
+
+### The verdict of a red run
+
+`check --fresh --verdict <file>` writes `starci/check-verdict@1`: the sha it ran on, `forged` (how many committed records it found forged or contradicted),
+and `unverified`, every cached step (`{dir, step}`) that ran red or was skipped behind a red install or build, so the steps that depend on a failed build are
+named by the gate itself. The nightly uploads the file as the artifact `cache-verify-verdict`, red or green. When the newest run is red, the full gate
+downloads it (`gh run download`) and decides:
+
+| the red run's verdict | the full gate |
+|---|---|
+| names steps that did not verify, `forged` is 0, the sha is the run's | every record is reused except those steps' (they run, with the steps skipped behind a failed build); the `cache:` line lists them |
+| `forged` above 0: a record's replay disagreed, or one was edited | nothing is reused: the security case, a record may be wrong anywhere |
+| missing, expired, unreadable, another schema or another sha | nothing is reused |
+| red, but `unverified` empty and `forged` 0 (a failure no step explains, such as a light gate) | nothing is reused |
+
+Why only the named steps, and no walk over the nodes that depend on a failed node. A record's key holds its node's whole source closure (the node and every
+node it can read), and the nightly recomputes every record for real, so each green verdict of a step already stands on the code of everything it reads. A failed
+test, typecheck, lint, declaration or bundle check produces nothing another step consumes, so it says nothing about the records beside it. The one result another
+step stands on is a build (a package's `dist`): when an install or build is red, the gate skips every step in that folder and in each package that needs it,
+and those skipped steps are `unverified` in the verdict, so the dependents of a failed build are named by the gate itself. A closure walk would add nothing
+and would cost the whole saving: in this repository every root-reading package (hfs, the CLI, most others) has every node in its closure, so any red step
+would distrust their long test steps again. The code is `trustOf` of `cli/src/core/release/check-cache.ts`.

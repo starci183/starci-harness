@@ -1,5 +1,6 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
+import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { pathToFileURL } from "node:url"
 import { captureGit } from "../../shared/git.js"
@@ -355,6 +356,7 @@ export const VERIFY_WORKFLOW = "cache-verify.yml"
 
 /** One finished or running run of the verify workflow, as `gh run list --json` prints it. */
 export interface VerifyRun {
+    readonly databaseId: number
     readonly status: string
     readonly conclusion: string
     readonly headSha: string
@@ -363,11 +365,74 @@ export interface VerifyRun {
     readonly createdAt: string
 }
 
+/** The artifact the nightly uploads (always, red or green) and the file inside it: what its `check --release --fresh --verdict` wrote. */
+export const VERDICT_ARTIFACT = "cache-verify-verdict"
+export const VERDICT_FILE = "verify-verdict.json"
+/** The version of the verdict file; another one is unreadable, so it distrusts every record. */
+export const VERDICT_SCHEMA = "starci/check-verdict@1"
+
+/** One cached step of one node, as the verdict names it: `dir` is the node folder, `step` the folder of `CACHED_STEPS`. */
+export interface StepRef {
+    readonly dir: string
+    readonly step: string
+}
+
+/**
+ * What a fresh full gate found, in the one shape the release check reads back from the nightly: the sha it ran on, how many committed records its
+ * run contradicted or found malformed (`forged`: HARNESS_CHECK_CACHE_FORGED findings), and the cached steps that did not verify: ran red, or were skipped
+ * behind a red install or build and so never ran. A cached step in neither list ran green.
+ */
+export interface Verdict {
+    readonly schema: typeof VERDICT_SCHEMA
+    readonly head: string
+    readonly forged: number
+    readonly unverified: readonly StepRef[]
+}
+
+/** The verdict of one gate: its cached steps that were neither green nor reused, and the forged findings it carries. Pure. */
+export const verdictOf = (steps: readonly { readonly kind: string; readonly dir: string; readonly ok: boolean | "skipped" | "reused" }[], forged: number, head: string): Verdict => ({
+    schema: VERDICT_SCHEMA,
+    head,
+    forged,
+    unverified: steps.flatMap((step) => (isCachedKind(step.kind) && (step.ok === false || step.ok === "skipped") ? [{ dir: step.dir, step: CACHED_STEPS[step.kind] }] : [])),
+})
+
+/** The verdict a file holds, or undefined when it is not JSON, not this schema, not for `head`, or not exactly this shape. Pure. */
+export const parseVerdict = (text: string, head: string): Verdict | undefined => {
+    let value: unknown
+    try {
+        value = JSON.parse(text)
+    } catch {
+        return undefined
+    }
+    if (typeof value !== "object" || value === null) return undefined
+    const found = value as Record<string, unknown>
+    if (found.schema !== VERDICT_SCHEMA || found.head !== head || !Number.isInteger(found.forged) || (found.forged as number) < 0 || !Array.isArray(found.unverified)) return undefined
+    const unverified: StepRef[] = []
+    for (const entry of found.unverified as unknown[]) {
+        const ref = entry as Record<string, unknown> | null
+        if (typeof ref !== "object" || ref === null || typeof ref.dir !== "string" || typeof ref.step !== "string") return undefined
+        unverified.push({ dir: ref.dir, step: ref.step })
+    }
+    return { schema: VERDICT_SCHEMA, head, forged: found.forged as number, unverified }
+}
+
+/** What the full gate trusts of the committed records: nothing, everything, or everything but the steps `distrusted` names. */
+export interface Trust {
+    readonly trusted: boolean
+    readonly reason: string
+    readonly distrusted: (dir: string, step: string) => boolean
+}
+
+const trustAll = (reason: string): Trust => ({ trusted: true, reason, distrusted: () => false })
+const trustNone = (reason: string): Trust => ({ trusted: false, reason, distrusted: () => true })
+
 /**
  * Whether the full gate may trust the committed records: the newest finished verify run of the default branch or of `head` decides; green, or none yet,
- * trusts; red does not, and neither does a list that cannot be read. A cancelled or skipped run is no verdict. Pure.
+ * trusts; red does not (`red` is that run, whose verdict `trustOf` may still read), and neither does a list that cannot be read. A cancelled or skipped
+ * run is no verdict. Pure.
  */
-export const verifyTrust = (runs: readonly VerifyRun[] | undefined, head: string, defaultBranch = "main"): { readonly trusted: boolean; readonly reason: string } => {
+export const verifyTrust = (runs: readonly VerifyRun[] | undefined, head: string, defaultBranch = "main"): { readonly trusted: boolean; readonly reason: string; readonly red?: VerifyRun } => {
     if (runs === undefined) return { trusted: false, reason: `the ${VERIFY_WORKFLOW} runs cannot be read (gh): nothing proves the committed records, so every step runs` }
     const finished = runs
         .filter((run) => run.status === "completed" && (run.conclusion === "success" || run.conclusion === "failure"))
@@ -376,17 +441,60 @@ export const verifyTrust = (runs: readonly VerifyRun[] | undefined, head: string
     const newest = finished[0]
     if (newest === undefined) return { trusted: true, reason: `no finished ${VERIFY_WORKFLOW} run yet: the records are trusted` }
     if (newest.conclusion === "success") return { trusted: true, reason: `the newest ${VERIFY_WORKFLOW} run is green (${newest.url})` }
-    return { trusted: false, reason: `the newest ${VERIFY_WORKFLOW} run is red (${newest.url}): the committed records are not trusted, so every step runs` }
+    return { trusted: false, reason: `the newest ${VERIFY_WORKFLOW} run is red (${newest.url}): the committed records are not trusted, so every step runs`, red: newest }
+}
+
+/**
+ * The trust of the full gate over a verify run list. A green or absent verify trusts every record; an unreadable list trusts none. A red verify trusts
+ * every record but the steps that did not verify (ran red, or were skipped behind a red install or build of a package they need, so the steps that depend on a
+ * failed step are named by the verdict itself: a green record stands on no other step's verdict, its key holds its whole closure), and only when its verdict (`verdict` reads the file the run uploaded) is readable,
+ * is for the sha the run ran on, found no forged or contradicted record, and names at least one step that did not verify. A red verify with no readable
+ * verdict, a forged record or no step to blame (a red run no step explains) trusts nothing: that is the security case, and a record whose replay disagreed
+ * may be anywhere. Never throws.
+ */
+export const trustOf = async (runs: readonly VerifyRun[] | undefined, head: string, verdict: (run: VerifyRun) => Promise<string | undefined>): Promise<Trust> => {
+    const decided = verifyTrust(runs, head)
+    if (decided.red === undefined) return decided.trusted ? trustAll(decided.reason) : trustNone(decided.reason)
+    const run = decided.red
+    let text: string | undefined
+    try {
+        text = await verdict(run)
+    } catch {
+        text = undefined
+    }
+    const found = text === undefined ? undefined : parseVerdict(text, run.headSha)
+    const red = `the newest ${VERIFY_WORKFLOW} run is red (${run.url})`
+    if (found === undefined) return trustNone(`${red} and its verdict (${VERDICT_ARTIFACT}) is missing or unreadable: the committed records are not trusted, so every step runs`)
+    if (found.forged > 0) return trustNone(`${red} because it found ${String(found.forged)} forged or contradicted record(s): nothing is trusted, so every step runs`)
+    if (found.unverified.length === 0) return trustNone(`${red} for no step its verdict names: the committed records are not trusted, so every step runs`)
+    const named = new Set(found.unverified.map((ref) => `${ref.step}\0${ref.dir}`))
+    const blamed = found.unverified.map((ref) => `${ref.dir} ${ref.step}`)
+    const shown = blamed.length > 6 ? `${blamed.slice(0, 6).join(", ")} and ${String(blamed.length - 6)} more` : blamed.join(", ")
+    return { trusted: true, reason: `${red} only because ${String(blamed.length)} step(s) did not verify (${shown}): those steps run, every other record is trusted`, distrusted: (dir, step) => named.has(`${step}\0${dir}`) }
 }
 
 /** The verify runs GitHub holds, or undefined when gh cannot list them. */
 export const listVerifyRuns = async (root: string): Promise<VerifyRun[] | undefined> => {
     try {
-        const listed = await captureTool("gh", ["run", "list", "--workflow", VERIFY_WORKFLOW, "--limit", "30", "--json", "status,conclusion,headSha,headBranch,url,createdAt"], root, { timeoutMs: 60_000 })
+        const listed = await captureTool("gh", ["run", "list", "--workflow", VERIFY_WORKFLOW, "--limit", "30", "--json", "databaseId,status,conclusion,headSha,headBranch,url,createdAt"], root, { timeoutMs: 60_000 })
         if (listed.exitCode !== 0) return undefined
         return JSON.parse(listed.stdout) as VerifyRun[]
     } catch {
         return undefined
+    }
+}
+
+/** The text of the verdict file a verify run uploaded, or undefined when the run holds none (expired, never uploaded) or gh cannot fetch it. */
+export const readRunVerdict = async (root: string, run: VerifyRun): Promise<string | undefined> => {
+    const folder = mkdtempSync(join(tmpdir(), "starci-verify-verdict-"))
+    try {
+        const fetched = await captureTool("gh", ["run", "download", String(run.databaseId), "--name", VERDICT_ARTIFACT, "--dir", folder], root, { timeoutMs: 120_000 })
+        const file = join(folder, VERDICT_FILE)
+        return fetched.exitCode === 0 && existsSync(file) ? readFileSync(file, "utf8") : undefined
+    } catch {
+        return undefined
+    } finally {
+        rmSync(folder, { recursive: true, force: true })
     }
 }
 
