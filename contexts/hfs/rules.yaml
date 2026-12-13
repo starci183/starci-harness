@@ -3254,3 +3254,11 @@ rules:
     enforcers:
       - {kind: hfs, id: sse-door-placement}
     covers: repo/be-sse-door-placement
+  - id: R458
+    code: DB_MIGRATION_PUBLIC_SCHEMA
+    law: A migration of a database declared in a schema other than `public` creates or alters nothing in schema `public` (the migrate role owns only the module schema and PostgreSQL 15+ gives no CREATE on public); it writes the module schema.
+    failureCodes:
+      - DB_MIGRATION_PUBLIC_SCHEMA
+    enforcers:
+      - {kind: hfs, id: db-public-schema}
+    covers: repo/db-migration-public-schema

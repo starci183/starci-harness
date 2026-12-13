@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.57 - 2026-12-13
+
+- Added (h-db-schema-roles): app-check rule R458 DB_MIGRATION_PUBLIC_SCHEMA: a migration of a database whose hfs.json `databases` schema is not `public` that creates or alters an object written `public.<name>` (table, index, function, view, sequence, type, domain, trigger, policy) is a finding naming the file, the line and the module schema to write (a grant or revoke on schema public and extension function calls stay legal). On a deployed database the migrate role owns only the module schemas and PostgreSQL 15+ gives no CREATE on public, so nivoos v0.0.27 failed on `permission denied for schema public`. New page BE-PERSISTENCE-28 (contexts/code/be/persistence.md) explains the three roles (superuser, migrate, app), one schema per module database and roles/schemas/grants as a chart hook Job.
+- Fixed (h-db-schema-roles): a failed psql of `starci app db migrate`, `adopt` and the other db verbs now reports the `ERROR:` lines with their DETAIL, HINT and LINE lines instead of the first stderr line; NOTICE and WARNING lines are dropped. The deploy of nivoos v0.0.27 showed only `NOTICE: schema "starci_migrations" already exists, skipping`.
+
 ## 6.17.56 - 2026-12-13
 
 - Added (h-k3s-deploy-diagnostics): a failed `helm upgrade --atomic` of `starci app stack deploy` (k3s) now prints, read-only, the last 40 log lines of every failed Job of the namespace (a failed pre-upgrade hook such as the migrate Job survives the rollback) and the newest warning events, credentials inside URLs masked. nivoos v0.0.26 failed on `job nivo-control-migrate failed: BackoffLimitExceeded` with no way to read why.

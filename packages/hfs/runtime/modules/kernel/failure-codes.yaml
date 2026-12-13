@@ -7029,3 +7029,14 @@ DB_DATABASE_UNKNOWN:
   nextStep_vi: "Dùng một tên có trong databases, hoặc khai báo nó trước."
   owner: op-retry
   kind: verb-refusal
+
+DB_MIGRATION_PUBLIC_SCHEMA:
+  title: "A migration of a module database writes into schema public"
+  title_vi: "Migration của database module tạo hoặc sửa đối tượng trong schema public"
+  meaning_vi: "Một migration của database có schema khai báo khác `public` (hfs.json `databases`) tạo hoặc sửa một đối tượng ghi rõ `public.` (bảng, index, hàm, view, sequence, type, trigger, policy)."
+  causes_vi:
+    - "Vi phạm luật R458: role migrate của môi trường deploy chỉ sở hữu schema của module, và PostgreSQL 15+ không cấp CREATE trên `public`, nên deploy dừng với `permission denied for schema public` rồi rollback."
+    - "Migration viết tên trần theo thói quen của database `core` (schema public) hoặc sao chép từ module khác."
+  nextStep_vi: "Viết tên có schema của module (`<schema>.<tên>`, đúng như thông báo của bộ kiểm tra) trong migration chưa áp dụng; nếu đã áp dụng ở đâu đó, thêm migration mới thay vì sửa tệp cũ."
+  owner: op-retry
+  kind: check-finding

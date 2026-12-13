@@ -5,6 +5,7 @@ import { baselineResetOf } from './database-reset.mjs';
 import { contractReleaseFindings, defaultGit, migrationShapeFindings } from './database-migrations.mjs';
 import { attachDoStatements, migrationSetPolicyFindings, sqlAnalysis } from './database-sql.mjs';
 import { migrationSetDefinerFindings } from './database-plpgsql.mjs';
+import { publicSchemaFindings } from './database-public-schema.mjs';
 import { databaseAccessFindings } from './database-access.mjs';
 import { migrationSetKeyFindings } from './database-keys.mjs';
 import { BOOTSTRAP_FILE, DB_DIR, DB_MIGRATION_SHAPE, isActiveMigration, isArchivedMigration, isPendingMigration, DB_MIGRATION_PATH, MIGRATIONS_DIR } from './database-constants.mjs';
@@ -115,6 +116,7 @@ export async function checkDatabase({ repoRoot, files, base, git, db }: { repoRo
   findings.push(
     ...migrationSetPolicyFindings(analyses),
     ...migrationSetDefinerFindings(analyses, APP_SCHEMAS),
+    ...publicSchemaFindings(analyses, declaration),
     ...await databaseAccessFindings({ analyses, exposed: APP_SCHEMAS, db: declared }),
     ...migrationSetKeyFindings(analyses, APP_SCHEMAS, declared),
   );
