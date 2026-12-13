@@ -18,6 +18,8 @@ a seed level of `.starcistacks/` and holds no schema statement ([project/stacks.
 Why: when an ORM diffs the schema at boot, the live schema is whatever the code implies that day and migrations never
 run.
 
+The roles that run and use the schema, and the schema a module writes: BE-PERSISTENCE-28.
+
 Enforced by: `no-runtime-schema` (R34), `migration-down-reversible` (R74), R213, R257, R332 (migration path,
 shape and baseline), R375 (`HFS_SEEDS_SHAPE`: a seed that changes the schema); entities are checked against the migrated schema by `starci app db drift` (BE_ENTITY_SCHEMA_DRIFT, R333).
 
@@ -300,4 +302,33 @@ Each name `<N>` (upper snake) owns four environment keys in every listed app: `<
 environment's value files with `services.<service>.env` and `.secretFiles[].keys`) and listed in each environment's `KEYS.md`. Known gap: a helm value file of
 an environment that declares no `deploy.kind: k3s` names no chart, so R454 merges it over the one tracked chart whose values.yaml names one of its services. Migrations live in `db/migrations/<name>/` (archive `db/migrations/<name>/archive/`, pending `db/pending/<name>/`). `starci app db migrate` runs each database on its own, through its own URL, schema and ledger (`starci_migrations."<name>"`); the other db verbs take `--database <name>`, and an app with several databases names one (`DB_DATABASE_REQUIRED`). A database migrated before its app named its databases keeps its history in the one legacy ledger they shared (`supabase_migrations.schema_migrations`): `starci app db adopt --database <name>` moves the rows of that database's files into its own ledger, and `starci app stack up` does it for every declared database before it migrates. A database whose chain was applied by hand and never recorded declares `database.databases.<name>.adopt.appliedThrough: <stamp>`, and adopt records the chain through it (the hfs README's `db adopt`, "Declared history"). No `PRIMARY_DB_*` key remains.
 
-Enforced by: R454 (`DB_DATABASES_MISSING`, `DB_MIGRATIONS_LAYOUT`, `DB_MIGRATIONS_MISSING`, `DB_ENV_KEY_MISSING`, `DB_ENV_KEY_UNDOCUMENTED`, `DB_LEGACY_PRIMARY`).
+Which role runs a migration, and why a module writes only its own schema: BE-PERSISTENCE-28.
+
+Enforced by: R454 (`DB_DATABASES_MISSING`, `DB_MIGRATIONS_LAYOUT`, `DB_MIGRATIONS_MISSING`, `DB_ENV_KEY_MISSING`, `DB_ENV_KEY_UNDOCUMENTED`, `DB_LEGACY_PRIMARY`), R458 (`DB_MIGRATION_PUBLIC_SCHEMA`).
+
+## BE-PERSISTENCE-28 Three database roles, one schema per module database
+
+A deployed database is reached by three roles, and each does one job:
+
+- **Superuser** (`postgres`): bootstrap and backup only. It creates roles, schemas and grants, and it dumps. No app and no deploy step connects as it.
+- **Migrate role**: owns the module schemas (through the owner role below) and runs the DDL of `starci app db migrate` at deploy. It owns nothing outside them.
+- **App role**: data rights only (`select`, `insert`, `update`, `delete`, `usage` on sequences). It never runs DDL: no `create`, `alter`, `drop`.
+
+Each module database of hfs.json `databases` is one schema (`launch` in `launch`, `licensing` in `licensing`), and nothing of a module lives in `public`. PostgreSQL 15 and later gives nobody `CREATE` on `public`, and the migrate role does not own it, so `create table public.queue` fails at deploy with `permission denied for schema public` and the release rolls back. A migration writes schema-qualified names (`create table launch.queue`, `create index ... on launch.queue`, `launch.touch()`), never a bare name that depends on a search path. Only a database declared in `public` (the `core` of the example in BE-PERSISTENCE-27) writes `public.`.
+
+The standard role names are `<db>_<role>`, `<db>` being the database name of hfs.json `databases`:
+
+| role | login | does |
+|---|---|---|
+| `<db>_owner` | NOLOGIN | owns the schemas and the tables; nobody connects as it |
+| `<db>_migrator` | LOGIN, member of `<db>_owner` | runs the migrations at deploy, after `SET ROLE <db>_owner` so every object is owned by the owner role |
+| `<db>_app` | LOGIN | DML only (the app role above) |
+| `<db>_readonly` | LOGIN | `select` only (reports, support, a read replica's reader) |
+
+Examples: `control_owner`, `control_migrator`, `control_app`, `control_readonly`; `core_owner`, `core_migrator`, `core_app`. The name tells which database and which job without opening a grant list, and ownership sits on a NOLOGIN role, so rotating, renaming or replacing a login user never moves the ownership of a table. Apps that still run on `app_be` and `nivo_migrate` keep them until their rename lane lands; no rule judges the names yet.
+
+The roles, the schemas and their grants are code, never a hand step: a hook Job of the chart (`helm.sh/hook: pre-install,pre-upgrade`, a lower weight than the migrate Job) creates the roles, the module schemas (`create schema if not exists <schema> authorization <migrate role>`) and the grants of the app role (`grant usage on schema`, `alter default privileges for role <migrate role> in schema <schema> grant select, insert, update, delete on tables to <app role>`) each time, idempotently, before `migrate` runs.
+
+Why: a bug or an injection in the app can do only what its role can, so a role that cannot run DDL turns a data leak into a smaller incident than a dropped table, and a superuser in the app turns it into the whole server. A role, schema or grant made by hand on one server is a fact no repository holds: the next fresh install lacks it and fails on the same line, and nobody can say what production really grants.
+
+Enforced by: R458 (`DB_MIGRATION_PUBLIC_SCHEMA`: a migration of a database whose declared schema is not `public` creates or alters an object written `public.<name>`; a `grant`/`revoke ... on schema public` and a call of an extension function are fine). When a migration still fails, `starci app db migrate` and `adopt` print the `ERROR:` lines of psql with their DETAIL, HINT and LINE lines, never the NOTICE lines that precede them.

@@ -132,7 +132,31 @@ function imageRun(ctx: VerbContext, target: DbTarget, command: string, args: rea
   return tool(ctx, 'docker', clientImageArgs(command, args, [target.url]), { cwd: ctx.cwd, env: { ...ctx.env, ...target.env } });
 }
 
-/** Runs a PostgreSQL client tool against `target`; a failure names the first stderr line with every secret scrubbed (or withholds it). */
+/** A line that opens an error report of a PostgreSQL client: `ERROR:  ...` (psql prefixes it `psql:<file>:<line>: ` for a script), `FATAL:  ...` or `psql: error: ...`. */
+const ERROR_LINE = /^(?:psql:[^\s:]+:\d+: |psql: )?(?:ERROR|FATAL|PANIC|error):/u;
+/** The lines that belong to the error above them: DETAIL, HINT, LINE n (the statement text), CONTEXT, QUERY, STATEMENT, and the indented caret line. */
+const ERROR_CONTINUATION = /^(?:DETAIL|HINT|LINE \d+|CONTEXT|QUERY|STATEMENT|LOCATION):/u;
+
+/**
+ * What a failed PostgreSQL client says, as one line: every `ERROR:` (or FATAL) line with the DETAIL, HINT and LINE lines that follow it, NOTICE and
+ * WARNING lines dropped (a harmless `NOTICE: schema ... already exists, skipping` comes first and used to hide the real error). A stderr with no error
+ * line (the tool died before PostgreSQL answered) falls back to its first line that is not a NOTICE or WARNING, else its first line.
+ */
+export function pgErrorSummary(stderr: string | undefined | null): string {
+  const lines = String(stderr ?? '').split(/\r?\n/u).map((line) => line.trimEnd());
+  const kept: string[] = [];
+  let inside = false;
+  for (const line of lines) {
+    if (ERROR_LINE.test(line)) { inside = true; kept.push(line.trim()); continue; }
+    if (inside && (ERROR_CONTINUATION.test(line.trim()) || /^\s/u.test(line))) { if (line.trim() !== '' && !/^\s*\^\s*$/u.test(line)) kept.push(line.trim()); continue; }
+    inside = false;
+  }
+  if (kept.length > 0) return kept.join(' | ');
+  const quiet = lines.filter((line) => line.trim() !== '' && !/^(?:psql:[^\s:]+:\d+: )?(?:NOTICE|WARNING|INFO|DEBUG\d?|LOG):/u.test(line));
+  return firstLine(quiet.join('\n') || String(stderr ?? ''));
+}
+
+/** Runs a PostgreSQL client tool against `target`; a failure names the ERROR lines of stderr (pgErrorSummary) with every secret scrubbed (or withholds it). */
 export function pgTool(ctx: VerbContext, target: DbTarget, command: string, args: readonly string[], { withhold = false, code = 'DB_CLI_FAILED' }: { withhold?: boolean; code?: string } = {}): { stdout: string; text: string } {
   // The host's own binary first; with none on the host the pinned postgres image runs it (docker run --rm), so a machine without PostgreSQL tools reaches any database it can connect to.
   let run = target.container ? containerRun(ctx, target as DbTarget & { container: string }, command, args) : tool(ctx, command, args, { cwd: ctx.cwd, env: { ...ctx.env, ...target.env } });
@@ -141,7 +165,7 @@ export function pgTool(ctx: VerbContext, target: DbTarget, command: string, args
     if (run.error) throw failure('DB_CLI_MISSING', `cannot run ${command}: the host has no PostgreSQL client tools and docker cannot run the pinned postgres image (install the client tools or start Docker)`);
   }
   if (run.error) throw failure('DB_CLI_MISSING', target.container ? `cannot run docker exec ${command} in container ${target.container.slice(0, 12)}` : `cannot run ${command}; install the PostgreSQL client tools (psql, pg_dump)`);
-  if (run.status !== 0) throw failure(code, withhold ? `${command} failed; output withheld` : `${command} failed: ${scrub(firstLine(run.stderr), target.secrets)}`);
+  if (run.status !== 0) throw failure(code, withhold ? `${command} failed; output withheld` : `${command} failed: ${scrub(pgErrorSummary(run.stderr), target.secrets)}`);
   return { stdout: run.stdout ?? '', text: `${run.stdout ?? ''}${run.stderr ?? ''}` };
 }
 

@@ -5809,3 +5809,17 @@ rules:
       - {path: packages/hfs/src/hfs-kind-coverage.spec.mjs, codes: [BE_SSE_DOOR_PLACEMENT]}
     witness:
       - {path: packages/hfs/src/hfs-kind-coverage.spec.mjs, codes: [BE_SSE_DOOR_PLACEMENT]}
+  - id: R458
+    code: "DB_MIGRATION_PUBLIC_SCHEMA"
+    law: "A migration of a database whose hfs.json `databases` schema is not `public` creates or alters nothing in schema `public`: no `create table|index|function|view|sequence|type|domain|trigger|policy ... public.<name>` and no `alter table|sequence public.<name>` (comments stripped; a grant or revoke on schema public and a call of an extension function are fine). The migrate role of a deployed environment owns only the module schemas and PostgreSQL 15+ gives no CREATE on public, so the deploy fails with permission denied for schema public; the finding names the file and line and the module schema to write."
+    kinds: [check]
+    gates: [settle, land, ci]
+    failureCodes: ["DB_MIGRATION_PUBLIC_SCHEMA"]
+    enforcers:
+      - {kind: hfs, id: db-public-schema, at: scripts/hfs/rules/database-public-schema.mjs}
+    docs:
+      - contexts/code/be/persistence.md#be-persistence-28-three-database-roles-one-schema-per-module-database
+    proves:
+      - {path: packages/hfs/src/db-public-schema.spec.mjs, codes: [DB_MIGRATION_PUBLIC_SCHEMA]}
+    witness:
+      - {path: packages/hfs/src/db-public-schema.spec.mjs, codes: [DB_MIGRATION_PUBLIC_SCHEMA]}
