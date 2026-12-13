@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 1.1.0-alpha.244 - 2026-12-13
 
+- Changed: the CLI requires @starci/hfs@6.17.64, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Changed (h-cache-first-run): writing the harness check cache prunes what nothing can match any more: the record files of a node that no longer exists, of a step that is no longer cached, and of another record format or steps version (core/release/check-cache.ts `pruneRecords`, called by the gate's record step with the plan's graph). A file that does not parse and a current record of a live node are left alone.
 
 ## 1.1.0-alpha.243 - 2026-12-13
