@@ -32,6 +32,7 @@ import {
     renderBuildkit,
 } from "./buildkit.js"
 import { loadVpsPolicy } from "./policy.js"
+import { megabytes } from "./services.js"
 import type { ManagedServer } from "./policy.js"
 
 const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
@@ -256,6 +257,21 @@ void test("the client endpoint and ping commands, and the capacity judge against
     assert.throws(() => judgeBuildkitCapacity(service, { ...roomy, totalMb: 8000 }, keep), refused("BUILDKIT_CAPACITY"))
     assert.throws(() => judgeBuildkitCapacity(service, { ...roomy, diskFreeMb: 50000 }, keep), refused("BUILDKIT_CAPACITY"))
     assert.doesNotThrow(() => judgeBuildkitCapacity(service, { ...roomy, diskFreeMb: 50000, volumes: [service.storage.volume] }, keep))
+})
+
+void test("the rendered limits pin 24G of memory and swap, parallelism 4, and fit sv-hk-1 (128 GB) beside the app reserve", () => {
+    // A Next.js build reaches about 6 GB, and 4 parallel solves may run at once: 8G was cgroup-OOM-killed (exit 137).
+    const doc = parse(render.compose) as { services: Record<string, Record<string, unknown>> }
+    const buildkitd = doc.services.buildkitd ?? {}
+    assert.equal(service.limits.memory, "24G")
+    assert.equal(buildkitd.mem_limit, "24G")
+    assert.equal(buildkitd.memswap_limit, "24G")
+    assert.equal(service.limits.parallelism, 4)
+    assert.match(render.toml, /max-parallelism = 4\b/)
+    const capacity = loadVpsPolicy(opsDir).services.capacity
+    const keep = { memoryMb: megabytes(capacity.keepMemory), cpus: capacity.keepCpus, diskMb: megabytes(capacity.keepDisk) }
+    const hk = { totalMb: 128 * 1024, availableMb: 59 * 1024, cpus: 16, diskFreeMb: 400000, stacks: [], volumes: [service.storage.volume] }
+    assert.equal(judgeBuildkitCapacity(service, hk, keep).every((line) => line.includes("fits")), true)
 })
 
 void test("the host-compose registry holds the BuildKit adapter under the placement's project, and its ping ends in an ok or fail verdict", () => {

@@ -342,7 +342,7 @@ the exact reason; there is no privileged fallback, that would be an owner decisi
   with `buildkitDownPlan` and check it with `buildkitDoctorScript` + `readBuildkitDoctor`.
 - **Host compose, not a Swarm stack**: rootless buildkitd needs `seccomp=unconfined` and `apparmor=unconfined` (BuildKit's
   docs/rootless.md), which a Swarm service cannot take. It runs `--oci-worker-no-process-sandbox`, so `/proc` stays masked
-  (`systempaths=unconfined` is refused). `cpus` 6, `mem_limit` 8G and `pids_limit` sit under the box's app reserve (ops/vps.yaml
+  (`systempaths=unconfined` is refused). `cpus` 6, `mem_limit` and `memswap_limit` 24G (a Next.js build reaches 6 GB, and parallelism 4 may run several) and `pids_limit` sit under the box's app reserve (ops/vps.yaml
   `services.capacity`, `judgeBuildkitCapacity`); the cache lives on its own volume with `maxUsedSpace` 100GB (the successor of
   keepStorage). The render refuses privileged, an engine socket, host namespaces, added capabilities or devices, published ports, a
   root user and missing limits (BUILDKIT_RENDER_UNSAFE). Rollback is `docker compose -p buildkit down`: no app stack is touched
