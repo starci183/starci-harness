@@ -1,3 +1,4 @@
+-- {{schema}}.set_updated_at() is this module's own helper, written once by the baseline migration of its database; never another module's.
 create table {{schema}}.{{tableSql}} (
     id uuid primary key default gen_random_uuid(),
     owner_user_id uuid not null references auth.users (id) on delete cascade,
@@ -13,7 +14,7 @@ alter table {{schema}}.{{tableSql}} force row level security;
 create trigger {{table}}_set_updated_at
 before update on {{schema}}.{{tableSql}}
 for each row
-execute function private.set_updated_at();
+execute function {{schema}}.set_updated_at();
 
 create policy "{{table}}_{{appRole}}_select"
 on {{schema}}.{{tableSql}}
