@@ -101,7 +101,7 @@ diagnosticMode:
 ##
 
 ## StarCi PostgreSQL image: Docker Official postgres 17 (Debian) + pgvector + pgmq built from pinned source
-## ref: https://github.com/starci183/postgresql
+## ref: https://github.com/starci183/starci-harness/tree/dev/images/postgresql
 ## @param image.registry PostgreSQL image registry
 ## @param image.repository PostgreSQL image repository
 ## @param image.tag PostgreSQL image tag (immutable tags are recommended)
@@ -113,8 +113,8 @@ diagnosticMode:
 image:
   registry: ghcr.io
   repository: starci183/postgresql
-  tag: 17.11-starci.1
-  digest: sha256:62f5b47c4de76b05e2d792f372be1ef78bfcab9b95b0641ee110441800260927
+  tag: 17.11-starci.2
+  digest: sha256:237841989904e76ef9bf6929696d7a08563646ba28ec4948d544ac148e086f1e
   ## Specify a imagePullPolicy
   ## ref: https://kubernetes.io/docs/concepts/containers/images/#pre-pulled-images
   ##

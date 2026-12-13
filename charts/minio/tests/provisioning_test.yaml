@@ -27,7 +27,7 @@ tests:
       - template: provisioning/job.yaml
         equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/starci183/mc@sha256:0f52b070a01a1b78554fc58133b9b9f6c25befec0b41c47ebf9d650372011b61
+          value: ghcr.io/starci183/mc@sha256:b5973039c37158ff8157fae942f4a5854ca34558c3eed91bac9ca3b66a8d14bd
       - template: provisioning/job.yaml
         equal:
           path: spec.template.spec.containers[0].command[0]

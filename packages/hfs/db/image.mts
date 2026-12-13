@@ -30,13 +30,13 @@ export const storageLocalImage = (project: string): string => `${project}-storag
  * The StarCi `mc` client image by digest (contexts/stack/pins.yaml images mc, the harness images/sources.json `mc`): MinIO publishes no mc image,
  * so it is built from its pinned release source once, and the storage image copies /usr/bin/mc from it.
  */
-export const MC_IMAGE = 'ghcr.io/starci183/mc:RELEASE.2025-08-13T08-35-41Z-starci.1@sha256:0f52b070a01a1b78554fc58133b9b9f6c25befec0b41c47ebf9d650372011b61';
+export const MC_IMAGE = 'ghcr.io/starci183/mc:RELEASE.2025-08-13T08-35-41Z-starci.2@sha256:b5973039c37158ff8157fae942f4a5854ca34558c3eed91bac9ca3b66a8d14bd';
 
 /**
  * The StarCi PostgreSQL image by digest (contexts/stack/pins.yaml images postgresql, the harness images/sources.json `postgresql`): the Docker
  * Official postgres server with pgvector and pgmq built in from pinned upstream source. It is the base of the managed db image, and the image
  * whose own psql and pg_dump the db verbs run (`docker run --rm`) on a host that has no PostgreSQL client tools.
  */
-export const DB_BASE_IMAGE = 'ghcr.io/starci183/postgresql:17.11-starci.1@sha256:62f5b47c4de76b05e2d792f372be1ef78bfcab9b95b0641ee110441800260927';
+export const DB_BASE_IMAGE = 'ghcr.io/starci183/postgresql:17.11-starci.2@sha256:237841989904e76ef9bf6929696d7a08563646ba28ec4948d544ac148e086f1e';
 /** The PostgreSQL major of DB_BASE_IMAGE: the leading number of its tag. */
 export const DB_BASE_MAJOR = Number(/:(\d+)\./u.exec(DB_BASE_IMAGE)?.[1]);

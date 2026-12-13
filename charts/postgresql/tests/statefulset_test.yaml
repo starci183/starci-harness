@@ -56,14 +56,14 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/starci183/postgresql@sha256:62f5b47c4de76b05e2d792f372be1ef78bfcab9b95b0641ee110441800260927
+          value: ghcr.io/starci183/postgresql@sha256:237841989904e76ef9bf6929696d7a08563646ba28ec4948d544ac148e086f1e
   - it: renders the image by tag when the digest is cleared
     set:
       image.digest: ""
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/starci183/postgresql:17.11-starci.1
+          value: ghcr.io/starci183/postgresql:17.11-starci.2
   - it: honours global.imageRegistry
     set:
       global.imageRegistry: mirror.example.com
@@ -220,7 +220,7 @@ tests:
           value: 0
       - equal:
           path: spec.template.spec.initContainers[0].image
-          value: ghcr.io/starci183/postgresql@sha256:62f5b47c4de76b05e2d792f372be1ef78bfcab9b95b0641ee110441800260927
+          value: ghcr.io/starci183/postgresql@sha256:237841989904e76ef9bf6929696d7a08563646ba28ec4948d544ac148e086f1e
   - it: projects initdb scripts, the extensions script and secrets into /docker-entrypoint-initdb.d
     set:
       primary.extensions: [vector, pgmq]

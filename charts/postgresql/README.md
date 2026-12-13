@@ -15,7 +15,7 @@ helm install my-release oci://ghcr.io/starci183/charts/postgresql --set auth.exi
 ## Introduction
 
 This chart bootstraps one [PostgreSQL](https://www.postgresql.org) server on [Kubernetes](https://kubernetes.io) using [Helm](https://helm.sh).
-The image is [`ghcr.io/starci183/postgresql`](https://github.com/starci183/postgresql): the Docker Official `postgres:17.11` image (Debian) with these extensions available:
+The image is [`ghcr.io/starci183/postgresql`](https://github.com/starci183/starci-harness/tree/dev/images/postgresql): the Docker Official `postgres:17.11` image (Debian) with these extensions available:
 `vector` (pgvector), `pgmq`, `pgcrypto`, `pg_trgm`, `unaccent`, `uuid-ossp`, `btree_gist` and the rest of the contrib set.
 
 Differences from the Bitnami chart:
@@ -91,8 +91,8 @@ The password is applied only when the data directory is initialised; later chang
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `image.registry`                   | PostgreSQL image registry                                                                                                                    | `ghcr.io`                                                                 |
 | `image.repository`                 | PostgreSQL image repository                                                                                                                  | `starci183/postgresql`                                                    |
-| `image.tag`                        | PostgreSQL image tag (immutable tags are recommended)                                                                                        | `17.11-starci.1`                                                          |
-| `image.digest`                     | PostgreSQL image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag                                   | `sha256:62f5b47c4de76b05e2d792f372be1ef78bfcab9b95b0641ee110441800260927` |
+| `image.tag`                        | PostgreSQL image tag (immutable tags are recommended)                                                                                        | `17.11-starci.2`                                                          |
+| `image.digest`                     | PostgreSQL image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag                                   | `sha256:237841989904e76ef9bf6929696d7a08563646ba28ec4948d544ac148e086f1e` |
 | `image.pullPolicy`                 | PostgreSQL image pull policy                                                                                                                 | `IfNotPresent`                                                            |
 | `image.pullSecrets`                | Specify image pull secrets                                                                                                                   | `[]`                                                                      |
 | `image.debug`                      | Specify if debug values should be set (sets `log_min_messages=debug1`)                                                                       | `false`                                                                   |

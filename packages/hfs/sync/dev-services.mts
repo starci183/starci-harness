@@ -20,7 +20,7 @@ import { isUnitId, unitSlug } from '../runtime/scripts/lib/stack-units.mjs';
 const STACK_FILE = '.starcistacks/application-stacks.yaml';
 const NAME = /^[a-z][a-z0-9-]*$/u;
 /** The image the starter's `storage` service runs, the `minio` pin of contexts/stack/pins.yaml (dev-storage.spec.mts holds them equal). */
-export const STORAGE_IMAGE = 'ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.1@sha256:ec6dfba54eaa8e0d77bed9e7c6d86df90ad341f914ecfd3d613f0f811155f40f';
+export const STORAGE_IMAGE = 'ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.2@sha256:0b365441aab4784a0bbfe3190a6be62d7cc1bb4a2d641979d06990740cf772ff';
 /** The healthcheck test of the storage service: the statics are loaded (the entrypoint's marker) and MinIO answers. */
 const STORAGE_HEALTHCHECK = '["CMD-SHELL", "test -f /tmp/statics-ready && wget -q -O /dev/null http://127.0.0.1:9000/minio/health/live"]';
 /** The repository of an object store a compose service already runs: the StarCi MinIO or the upstream one. */

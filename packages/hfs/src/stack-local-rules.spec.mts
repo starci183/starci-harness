@@ -59,7 +59,7 @@ test('an app may run its dev environment on docker-compose and a backing image i
   try {
     const doc = (swarmBinds: boolean) => ({
       backing: { db: { provider: 'postgres', component: 'db' } },
-      components: { db: { role: 'stateful', image: 'demo/db:1' }, 'demo-minio': { role: 'stateful', image: 'ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.1' } },
+      components: { db: { role: 'stateful', image: 'demo/db:1' }, 'demo-minio': { role: 'stateful', image: 'ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.2' } },
       environments: {
         dev: { runtime: 'docker-compose', composeFiles: ['infra/compose/compose.yaml'], components: { db: {}, 'demo-minio': {} }, local: { ports: { db: 54322 } } },
         production: { runtime: 'docker-swarm', composeFiles: ['infra/swarm/stack.yaml'], components: swarmBinds ? { db: {}, 'demo-minio': {} } : { db: {} } },

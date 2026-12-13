@@ -87,7 +87,7 @@ diagnosticMode:
 ##
 
 ## StarCi MinIO&reg; image: MinIO built from source (binary /usr/bin/minio, uid 10001)
-## ref: https://github.com/starci183/minio
+## ref: https://github.com/starci183/starci-harness/tree/dev/images/minio
 ## @param image.registry MinIO&reg; image registry
 ## @param image.repository MinIO&reg; image repository
 ## @param image.tag MinIO&reg; image tag (immutable tags are recommended)
@@ -99,8 +99,8 @@ diagnosticMode:
 image:
   registry: ghcr.io
   repository: starci183/minio
-  tag: RELEASE.2025-10-15T17-29-55Z-starci.1
-  digest: sha256:ec6dfba54eaa8e0d77bed9e7c6d86df90ad341f914ecfd3d613f0f811155f40f
+  tag: RELEASE.2025-10-15T17-29-55Z-starci.2
+  digest: sha256:0b365441aab4784a0bbfe3190a6be62d7cc1bb4a2d641979d06990740cf772ff
   ## Specify a imagePullPolicy
   ## ref: https://kubernetes.io/docs/concepts/containers/images/#pre-pulled-images
   ##
@@ -673,7 +673,7 @@ provisioning:
   ##
   enabled: false
   ## StarCi MinIO&reg; Client image (mc, Alpine/busybox shell, uid 10001)
-  ## ref: https://github.com/starci183/mc
+  ## ref: https://github.com/starci183/starci-harness/tree/dev/images/mc
   ## @param provisioning.image.registry MinIO&reg; Client image registry
   ## @param provisioning.image.repository MinIO&reg; Client image repository
   ## @param provisioning.image.tag MinIO&reg; Client image tag (immutable tags are recommended)
@@ -684,8 +684,8 @@ provisioning:
   image:
     registry: ghcr.io
     repository: starci183/mc
-    tag: RELEASE.2025-08-13T08-35-41Z-starci.1
-    digest: sha256:0f52b070a01a1b78554fc58133b9b9f6c25befec0b41c47ebf9d650372011b61
+    tag: RELEASE.2025-08-13T08-35-41Z-starci.2
+    digest: sha256:b5973039c37158ff8157fae942f4a5854ca34558c3eed91bac9ca3b66a8d14bd
     pullPolicy: IfNotPresent
     pullSecrets: []
   ## @param provisioning.waitTimeout Seconds to wait for MinIO&reg; to answer before provisioning fails
