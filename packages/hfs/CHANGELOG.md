@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.62 - 2026-12-13
+
+- Added (h-artifact-key-images): `artifactKey({ kind, name, files, parts })` (`cache/artifact-key.mts`), the one content key of a built artifact over git blob ids (Windows and Linux agree), and the verb `starci app artifact key --kind image|chart --name <name> --file <Dockerfile>|--path <chart folder> [--build-args-file <file>] [--part name=value]... [--json]`, which prints it. An image's inputs are derived from its Dockerfile (`cache/image-inputs.mts`): the COPY/ADD/`RUN --mount=type=bind` sources with `.dockerignore` respected, the lockfiles, the base image digests (an unpinned base is refused `ARTIFACT_KEY_BASE_UNPINNED`, an ADD of a URL `ARTIFACT_KEY_REMOTE_ADD`). The CLI forwards the verb (`starci app artifact`, cli follows).
+- Changed: the managed `images.yml` keys every image by that source. A run that pushes looks up `<repo>:in-<key>`: a hit tags `sha-<sha>` onto the digest already built and builds nothing, a miss builds and pushes `sha-<sha>` and `in-<key>` with the label `org.starci.source-key`. A release tag run therefore only retags what the candidate run built. Published names of one Dockerfile with the same build values build once and are tagged under every name (`aliases`). `images.yml` takes a `force_rebuild` input and `ci.yml` a `force_rebuild` dispatch input (on a `release/candidate-*` ref it rebuilds and pushes every image, running no check). Every image job now installs the app (`npm ci`) to run the verb; a key that cannot be derived is a notice and a build.
+- Changed: `cache-verify.yml` gets the job `image-verify` (an app that builds images): one deployed image at random is built again with no cache and compared with the build the registry holds for its key (file paths and layer count); it is not part of the cache verdict. `HFS_RELEASE_TAG_MISMATCH` admits the key step's `in-<key>` tags and a retag of commit and source names without a release guard (a release name still needs it); `HFS_SBOM_MISSING` counts a build left out only by `steps.reuse.outputs.hit != 'true'`.
+- Unchanged on purpose: the chart job (the chart version stays the release version; a chart key exists but a skip saves seconds inside a job dominated by the runner start).
+
 ## 6.17.61 - 2026-12-13
 
 - Changed (h-images-in-harness): every StarCi service image is built from the harness repository, `images/<name>/` by `.github/workflows/images.yml`, instead of a repository per image; `images/sources.json` records `repository`, `recipe` and `workflow` of the harness and `published.built` (the repository, commit and run that pushed the pinned reference). `service-images.spec.mts` holds that shape. No pin and no hfs constant changed.
