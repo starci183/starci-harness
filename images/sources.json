@@ -2,9 +2,9 @@
   "postgresql": {
     "kind": "wrap",
     "why": "the official postgres image lacks pgvector and pgmq; PGDG drops superseded pgvector builds, so both are built from their pinned release tarballs",
-    "repository": "https://github.com/starci183/postgresql",
-    "commit": "56cf3f80e9d7ecc5894f9f5dcb3079f24ac48078",
-    "sourceDockerfile": "Dockerfile.starci",
+    "repository": "https://github.com/starci183/starci-harness",
+    "recipe": "images/postgresql/Dockerfile",
+    "workflow": ".github/workflows/images.yml",
     "platforms": [
       "linux/amd64",
       "linux/arm64"
@@ -29,16 +29,20 @@
     },
     "published": {
       "reference": "ghcr.io/starci183/postgresql:17.11-starci.1@sha256:62f5b47c4de76b05e2d792f372be1ef78bfcab9b95b0641ee110441800260927",
-      "run": "https://github.com/starci183/postgresql/actions/runs/48669380244",
-      "workflow": ".github/workflows/image.yml"
+      "built": {
+        "repository": "https://github.com/starci183/postgresql",
+        "commit": "56cf3f80e9d7ecc5894f9f5dcb3079f24ac48078",
+        "workflow": ".github/workflows/image.yml",
+        "run": "https://github.com/starci183/postgresql/actions/runs/48669380244"
+      }
     }
   },
   "minio": {
     "kind": "source",
-    "why": "MinIO stopped publishing community images; the fork builds the upstream release from source",
-    "repository": "https://github.com/starci183/minio",
-    "commit": "cab42e3b8431048bbe8d902e4bb464af7513bdd8",
-    "sourceDockerfile": "Dockerfile.starci",
+    "why": "MinIO stopped publishing community images; the unmodified upstream release is compiled from its pinned source tarball",
+    "repository": "https://github.com/starci183/starci-harness",
+    "recipe": "images/minio/Dockerfile",
+    "workflow": ".github/workflows/images.yml",
     "platforms": [
       "linux/amd64",
       "linux/arm64"
@@ -47,23 +51,29 @@
       "MINIO_VERSION": "2025-10-15T17-29-55Z",
       "IMAGE_VERSION": "RELEASE.2025-10-15T17-29-55Z-starci.1"
     },
-    "published": {
-      "reference": "ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.1@sha256:ec6dfba54eaa8e0d77bed9e7c6d86df90ad341f914ecfd3d613f0f811155f40f",
-      "run": "https://github.com/starci183/minio/actions/runs/41173705308",
-      "workflow": ".github/workflows/image.yml"
-    },
     "upstream": {
       "repository": "https://github.com/minio/minio",
       "release": "RELEASE.2025-10-15T17-29-55Z",
-      "commit": "9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a"
+      "commit": "9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a",
+      "source": "https://github.com/minio/minio/archive/refs/tags/RELEASE.2025-10-15T17-29-55Z.tar.gz",
+      "sha256": "be6d0bd3696c3a13a35f02d3a0280b64319c67918b4501c5c3d87f96d000085c"
+    },
+    "published": {
+      "reference": "ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.1@sha256:ec6dfba54eaa8e0d77bed9e7c6d86df90ad341f914ecfd3d613f0f811155f40f",
+      "built": {
+        "repository": "https://github.com/starci183/minio",
+        "commit": "cab42e3b8431048bbe8d902e4bb464af7513bdd8",
+        "workflow": ".github/workflows/image.yml",
+        "run": "https://github.com/starci183/minio/actions/runs/41173705308"
+      }
     }
   },
   "mc": {
     "kind": "source",
     "why": "MinIO stopped publishing mc images; the client is built from its pinned release tarball",
-    "repository": "https://github.com/starci183/mc",
-    "commit": "5ec871d50b641ebe7d55c46c0324f04c6b348b78",
-    "sourceDockerfile": "Dockerfile.starci",
+    "repository": "https://github.com/starci183/starci-harness",
+    "recipe": "images/mc/Dockerfile",
+    "workflow": ".github/workflows/images.yml",
     "platforms": [
       "linux/amd64",
       "linux/arm64"
@@ -79,8 +89,12 @@
     },
     "published": {
       "reference": "ghcr.io/starci183/mc:RELEASE.2025-08-13T08-35-41Z-starci.1@sha256:0f52b070a01a1b78554fc58133b9b9f6c25befec0b41c47ebf9d650372011b61",
-      "run": "https://github.com/starci183/mc/actions/runs/48670986910",
-      "workflow": ".github/workflows/image.yml"
+      "built": {
+        "repository": "https://github.com/starci183/mc",
+        "commit": "5ec871d50b641ebe7d55c46c0324f04c6b348b78",
+        "workflow": ".github/workflows/image.yml",
+        "run": "https://github.com/starci183/mc/actions/runs/48670986910"
+      }
     }
   }
 }

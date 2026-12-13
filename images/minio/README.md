@@ -1,4 +1,4 @@
 # minio
 
-Kind: **source**, the last resort: MinIO stopped publishing community images, so the fork https://github.com/starci183/minio builds the
-unmodified upstream release from source. Published `ghcr.io/starci183/minio`.
+Kind: **source**, the last resort: MinIO stopped publishing community images, so `.github/workflows/images.yml` compiles the unmodified
+upstream release from its pinned source tarball (sha256 verified; no fork is kept). Published `ghcr.io/starci183/minio`.

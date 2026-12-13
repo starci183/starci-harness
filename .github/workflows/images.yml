@@ -1,0 +1,90 @@
+# Publishes one StarCi service image from images/<name>/ (images/README.md) to ghcr.io/starci183/<name>:<tag> (and :latest), public and
+# multi-arch (linux/amd64, linux/arm64), with an SBOM and max-mode provenance attached. Manual only: an image changes rarely and on purpose.
+# The recipe is the folder's Dockerfile (its build context is the folder); the tag is `<upstream version>-starci.<n>` and is never reused
+# (the first step refuses a tag the registry already has). The image's org.opencontainers.image.source label names this repository, which
+# is what links the ghcr package to it (images/README.md "Package link and visibility"). The digest it prints is what a harness lane
+# records in images/sources.json and pins in contexts/stack/pins.yaml.
+name: images
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: 'Image folder under images/'
+        required: true
+        type: choice
+        options: [postgresql, minio, mc]
+      tag:
+        description: 'Image tag, <upstream version>-starci.<n> (e.g. RELEASE.2025-08-13T08-35-41Z-starci.2, 17.11-starci.2)'
+        required: true
+        type: string
+
+run-name: images ${{ inputs.image }}:${{ inputs.tag }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-${{ inputs.image }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # One image per run: the matrix is the chosen folder, so every image shares these steps and a new image is one option above.
+        image: ${{ fromJSON(format('["{0}"]', inputs.image)) }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ inputs.tag }}
+      NAME: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: The tag is well formed and not yet published
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._]*-starci\.[0-9]+$'; then
+            echo "::error::tag '$TAG' is not <upstream version>-starci.<n>"; exit 1
+          fi
+          if [ ! -f "images/$NAME/Dockerfile" ]; then echo "::error::images/$NAME/Dockerfile does not exist"; exit 1; fi
+          if docker buildx imagetools inspect "ghcr.io/starci183/$NAME:$TAG" >/dev/null 2>&1; then
+            echo "::error::ghcr.io/starci183/$NAME:$TAG already exists; a tag is never reused, raise -starci.<n>"; exit 1
+          fi
+      - id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: images/${{ matrix.image }}
+          file: images/${{ matrix.image }}/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          sbom: true
+          provenance: mode=max
+          build-args: |
+            IMAGE_VERSION=${{ inputs.tag }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          tags: |
+            ghcr.io/starci183/${{ matrix.image }}:${{ inputs.tag }}
+            ghcr.io/starci183/${{ matrix.image }}:latest
+      - name: The published reference
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          echo "published ghcr.io/starci183/$NAME:$TAG@$DIGEST (commit $GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"
+          echo "published ghcr.io/starci183/$NAME:$TAG@$DIGEST"
