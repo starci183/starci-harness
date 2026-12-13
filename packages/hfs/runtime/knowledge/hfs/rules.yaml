@@ -5468,7 +5468,7 @@ rules:
       - {path: packages/hfs/src/db-key-shape.spec.mjs}
   - id: R432
     code: "BE_FAILURE_CLASS_BY_TEXT"
-    law: "Whether a failure is transient or permanent is decided only by `classifyFailure` of @starci/nest-kit, which reads an explicit `failureClass` the error carries first: no back-end source (src/**, not a spec) matches an error's code or message text against a transient failure code (ECONNRESET, ETIMEDOUT, EAI_AGAIN, 40001, 40P01, 57P01 and their siblings), as a quoted literal or inside a regular expression literal; code that knows a class throws its error with `failureClass`, and a back end with a Postgres job outbox takes the outbox, its runner and its judge from @starci/outbox."
+    law: "Whether a failure is transient or permanent is decided only by `classifyFailure` of @starci/nest-kit, which reads an explicit `failureClass` the error carries first: no back-end source (src/**, not a spec) matches an error's code or message text against a transient failure code (ECONNRESET, ETIMEDOUT, EAI_AGAIN, 40001, 40P01, 57P01 and their siblings), as a quoted literal or inside a regular expression literal; code that knows a class throws its error with `failureClass`, and a back end's job runner applies that one judge."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["BE_FAILURE_CLASS_BY_TEXT"]
