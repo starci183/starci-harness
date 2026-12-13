@@ -119,7 +119,7 @@ roles:
             images:
               - {image: moby/buildkit, pin: buildkit}
             # ops/vps/services/buildkit/service.yaml limits.
-            limits: {memory: 24G, cpus: "6.00"}
+            limits: {memory: 32G, cpus: "6.00"}
             secrets: []
             network: null
             probe: {kind: hook, name: buildkit}

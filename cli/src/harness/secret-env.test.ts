@@ -7,7 +7,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { locatePolicy } from "./policy.js"
-import { harnessHomeOf, hostAgeIdentity, lookupSecret, secretEnvFiles } from "./secret-env.js"
+import { harnessHomeOf, hostAgeIdentity, lookupSecret, mainCheckoutOf, secretEnvFiles } from "./secret-env.js"
 
 const FIXTURE_KEY = `AGE-SECRET-KEY-1${"Q".repeat(58)}`
 const OWN_KEY = `AGE-SECRET-KEY-1${"P".repeat(58)}`
@@ -76,6 +76,37 @@ void test("with no harness home and no secret.env the host reads nothing, and a 
     mkdirSync(join(installed, "ops"), { recursive: true })
     writeFileSync(join(installed, "ops", "checks.yaml"), "schema: fixture\n")
     assert.deepEqual(secretEnvFiles(installed), [join(installed, "secret.env")])
+})
+
+void test("a lane-built CLI in a linked worktree finds the owner's secret.env in the main checkout of its repository, wherever it runs", (t) => {
+    const { root, home, installed } = host(t)
+    rmSync(home, { recursive: true, force: true })
+    const main = join(root, "main")
+    mkdirSync(join(main, "cli"), { recursive: true })
+    mkdirSync(join(main, "ops"), { recursive: true })
+    writeFileSync(join(main, "ops", "checks.yaml"), "schema: fixture\n")
+    cpSync(locatePolicy(), join(main, "policy"), { recursive: true })
+    // the files git keeps for a linked worktree: <main>/.git/worktrees/lane/commondir and <lane>/.git
+    const admin = join(main, ".git", "worktrees", "lane")
+    mkdirSync(admin, { recursive: true })
+    writeFileSync(join(admin, "commondir"), "../..\n")
+    const lane = join(root, "lanes", "lane")
+    cpSync(locatePolicy(), join(lane, "policy"), { recursive: true })
+    writeFileSync(join(lane, ".git"), `gitdir: ${admin}\n`)
+    process.env.STARCI_POLICY_DIR = join(lane, "policy")
+    const outside = join(root, "elsewhere")
+    mkdirSync(outside)
+    assert.equal(mainCheckoutOf(lane), main)
+    assert.equal(mainCheckoutOf(main), undefined, "a main checkout has a .git folder, not a worktree file")
+    assert.equal(mainCheckoutOf(installed), undefined, "a folder outside git has none")
+    assert.deepEqual(secretEnvFiles(outside), [join(lane, "secret.env"), join(main, "secret.env")])
+    writeFileSync(join(main, "secret.env"), `SOPS_AGE_KEY=${FIXTURE_KEY}\n`)
+    const identity = hostAgeIdentity(outside)
+    assert.ok(identity.read() === FIXTURE_KEY, "the main checkout's SOPS_AGE_KEY is the identity")
+    assert.equal(identity.label, join(main, "secret.env"))
+    // a worktree whose main checkout is not a harness checkout adds nothing
+    rmSync(join(main, "ops"), { recursive: true, force: true })
+    assert.deepEqual(secretEnvFiles(outside), [join(lane, "secret.env")])
 })
 
 void test("every host secret is read like the age identity: an installed CLI run below the harness home reads the home's secret.env", (t) => {

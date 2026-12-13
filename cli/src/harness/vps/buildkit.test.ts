@@ -259,19 +259,23 @@ void test("the client endpoint and ping commands, and the capacity judge against
     assert.doesNotThrow(() => judgeBuildkitCapacity(service, { ...roomy, diskFreeMb: 50000, volumes: [service.storage.volume] }, keep))
 })
 
-void test("the rendered limits pin 24G of memory and swap, parallelism 4, and fit sv-hk-1 (128 GB) beside the app reserve", () => {
+void test("the rendered limits pin 32G of memory and swap, parallelism 4, and fit sv-hk-1 by its measured figures beside the app reserve", () => {
     // A Next.js build reaches about 6 GB, and 4 parallel solves may run at once: 8G was cgroup-OOM-killed (exit 137).
     const doc = parse(render.compose) as { services: Record<string, Record<string, unknown>> }
     const buildkitd = doc.services.buildkitd ?? {}
-    assert.equal(service.limits.memory, "24G")
-    assert.equal(buildkitd.mem_limit, "24G")
-    assert.equal(buildkitd.memswap_limit, "24G")
+    assert.equal(service.limits.memory, "32G")
+    assert.equal(buildkitd.mem_limit, "32G")
+    assert.equal(buildkitd.memswap_limit, "32G")
     assert.equal(service.limits.parallelism, 4)
     assert.match(render.toml, /max-parallelism = 4\b/)
     const capacity = loadVpsPolicy(opsDir).services.capacity
     const keep = { memoryMb: megabytes(capacity.keepMemory), cpus: capacity.keepCpus, diskMb: megabytes(capacity.keepDisk) }
-    const hk = { totalMb: 128 * 1024, availableMb: 59 * 1024, cpus: 16, diskFreeMb: 400000, stacks: [], volumes: [service.storage.volume] }
+    // sv-hk-1 as the capacity probe read it on 2026-12-13 (capacityScript over `vps exec`): MemTotal 131242508 kB, MemAvailable 50628672 kB,
+    // 56 CPUs, 469510468 kB free under Docker's root. No cache volume is assumed, so the disk check runs too.
+    const hk = { totalMb: Math.floor(131242508 / 1024), availableMb: Math.floor(50628672 / 1024), cpus: 56, diskFreeMb: Math.floor(469510468 / 1024), stacks: [], volumes: [] }
     assert.equal(judgeBuildkitCapacity(service, hk, keep).every((line) => line.includes("fits")), true)
+    // the limit is a ceiling, not a reservation: it still has to fit the box's total beside the reserve, so a 32 GB box refuses it
+    assert.throws(() => judgeBuildkitCapacity(service, { ...hk, totalMb: 32 * 1024 }, keep), refused("BUILDKIT_CAPACITY"))
 })
 
 void test("the host-compose registry holds the BuildKit adapter under the placement's project, and its ping ends in an ok or fail verdict", () => {

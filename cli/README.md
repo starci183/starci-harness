@@ -941,7 +941,9 @@ for one key, one `KEY=value` line per key for several), sealing every key in one
 `secretKeys`: every `app` verb (`runHfs`) and `harness/custody.ts` hand @starci/hfs the loader's reader of it
 (`hostAgeIdentity`), read only when neither the environment nor the app's own `.claude/secret.env` selects an identity. It looks in
 this CLI's own secret.env, then in the harness home's (`harnessHomeOf` of the verb's directory: the nearest ancestor that is a
-harness checkout or whose `.claude` is one), so a CLI an app installs, which carries no secret.env, still finds the host's key. An app keeps its custody in `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml`
+harness checkout or whose `.claude` is one), then in the main checkout of the git repository this CLI is a linked worktree of
+(`mainCheckoutOf`, read from the files git keeps, no git process), so a CLI an app installs, which carries no secret.env, and a
+lane-built CLI in `<lanes>/<lane>` both find the host's key without a copy of it. An app keeps its custody in `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml`
 under the app's `.sops.yaml`. Another shared key is one line in `secretKeys`, its entry in
 secret.env.example and one `set --from-host` per app.
 
