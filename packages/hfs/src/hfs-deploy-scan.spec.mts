@@ -189,3 +189,11 @@ test('HFS_HOST_CRON: app check wiring reports side deployment sources once with 
   assert.ok(findings.every((finding) => catalog.has(finding.code)));
   assert.ok([...CODES].every((code) => catalog.has(code)));
 });
+
+test(`HFS_DEPLOY_SCHEDULER@a loop bounded by a literal list of delays is no schedule; an endless loop with a sleep still is`, (t) => {
+  const bounded = 'for delay in 0 30 60; do\n  docker buildx build .\n  sleep "$delay"\ndone\n';
+  assert.deepEqual(only(scan(t, { '.github/workflows/images.yml': workflow(bounded) }), 'HFS_DEPLOY_SCHEDULER'), []);
+  for (const endless of ['while true; do\n  docker buildx build .\n  sleep 30\ndone\n', 'while :; do\n  sleep 30\ndone\n', 'while [ 1 ]; do\n  sleep 30\ndone\n', 'for ((;;)); do\n  sleep 30\ndone\n']) {
+    assert.equal(only(scan(t, { '.github/workflows/images.yml': workflow(endless) }), 'HFS_DEPLOY_SCHEDULER').length, 1, endless);
+  }
+});

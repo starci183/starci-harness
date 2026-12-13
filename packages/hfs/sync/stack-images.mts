@@ -406,11 +406,16 @@ function remoteBuilderCleanup(): string[] {
 function retryLibrary(indent: string): string[] {
   const body = [
     `TRANSIENT='${TRANSIENT_FAILURE_PATTERNS.join('|')}'`,
-    `RETRY_DELAYS=(${RETRY_DELAYS_SECONDS.join(' ')})`,
     'ATTEMPT_LOG="$RUNNER_TEMP/attempt.log"',
+    // A bounded loop over the literal delays (0 is the first attempt): never `while true` with a sleep, which HFS_DEPLOY_SCHEDULER refuses in a deployment source.
     'with_retry() {',
-    '  local what=$1 quiet=${2:-} try=1 status matched',
-    '  while true; do',
+    '  local what=$1 quiet=${2:-} try=0 status=0 matched=\'\' found delay',
+    `  for delay in 0 ${RETRY_DELAYS_SECONDS.join(' ')}; do`,
+    '    try=$(( try + 1 ))',
+    '    if (( delay > 0 )); then',
+    `      echo "::warning::$what: attempt $(( try - 1 )) of ${RETRY_DELAYS_SECONDS.length + 1} failed on a transient failure ($matched), waiting $delay s before attempt $try"`,
+    '      sleep "$delay"',
+    '    fi',
     '    status=0',
     '    attempt || status=$?',
     '    if [[ "$status" == 0 ]]; then return 0; fi',
@@ -420,14 +425,9 @@ function retryLibrary(indent: string): string[] {
     '      if [[ -z "$quiet" ]]; then echo "$what failed (exit $status): not a transient failure, not retried"; fi',
     '      return "$status"',
     '    fi',
-    '    if (( try > ${#RETRY_DELAYS[@]} )); then',
-    '      echo "::error::$what failed on a transient failure ($matched) in all $try attempts"',
-    '      return "$status"',
-    '    fi',
-    '    echo "::warning::$what: attempt $try of $(( ${#RETRY_DELAYS[@]} + 1 )) failed on a transient failure ($matched), waiting ${RETRY_DELAYS[try-1]} s before attempt $(( try + 1 ))"',
-    '    sleep "${RETRY_DELAYS[try-1]}"',
-    '    try=$(( try + 1 ))',
     '  done',
+    '  echo "::error::$what failed on a transient failure ($matched) in all $try attempts"',
+    '  return "$status"',
     '}',
   ];
   return body.map(line => `${indent}${line}`);

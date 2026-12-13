@@ -396,7 +396,7 @@ setup, `context deadline exceeded`, `error reading server preface: EOF`, `failed
   `npm_config_fetch_retry_mintimeout=20000`, `npm_config_fetch_retry_maxtimeout=120000`), the source key, the registry lookups and `imagetools create` calls (reuse, the other names,
   the release retag, the collect job) and the build. A failed attempt's output goes to a log (`tee`, so the job log shows it as before); if the last 200 lines match one of the patterns below the step prints
   `::warning::<what>: attempt N of 3 failed on a transient failure (<pattern>), waiting S s before attempt N+1`, waits 30 s, then 60 s, and runs again, at most **two extra
-  attempts**. Anything else (a compile or type error, a failing test, a Dockerfile error, a missing tag) fails the step at the first attempt. The step keeps `set -euo pipefail` and its outputs.
+  attempts**. The loop is bounded and literal (`for delay in 0 30 60`), never `while true` with a sleep, which `HFS_DEPLOY_SCHEDULER` refuses in a deployment source; `stack-workflows-rules.spec.mts` runs every hfs rule over the rendered workflows. Anything else (a compile or type error, a failing test, a Dockerfile error, a missing tag) fails the step at the first attempt. The step keeps `set -euo pipefail` and its outputs.
 - *The list.* One constant, `TRANSIENT_FAILURE_PATTERNS` in `packages/hfs/sync/stack-images.mts` (extended regular expressions for `grep -E`):
   network `ECONNRESET`, `ETIMEDOUT`, `EAI_AGAIN`, `socket hang up`, `Connection reset by peer`, `Connection timed out`; the builder connection
   `context deadline exceeded`, `error reading server preface`, `failed to list workers`, `ssh: connect to host`, `kex_exchange_identification`, `Connection refused`, `Connection closed by`;
