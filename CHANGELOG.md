@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.243 - 2026-12-13
+
+- Changed (h-publish-by-digest): `release publish`, `release push` and CI's publish judge decide by content, not by the commit npm recorded. Each tarball now carries `starciContent` beside `starciSource`: the digest of the shipped files with the version number, the changelog and the tests left out (`starciSource` names the version, so it can never be equal across a bump). A new version whose content equals the newest on npm is `unchanged` (finding `RELEASE_UNCHANGED_UNDER_NEW_VERSION`, nothing publishes, the bump was unnecessary); a version on npm whose content differs is `RELEASE_VERSION_NOT_BUMPED` naming the next version and the packages that require it; a package requiring an unchanged version is `RELEASE_DEPENDENCY_UNPUBLISHED`. The judgement no longer needs `--base`. The `gitHead` ancestor judgement stays only for versions npm serves without `starciContent` (every one published before this release). The plan table gains a REASON column, and `release push` prints the rows that are not simply on npm (package, version, action, reason) before it pushes.
+
 ## 1.1.0-alpha.242 - 2026-12-12
 
 - Changed: the CLI requires @starci/hfs@6.17.56, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).

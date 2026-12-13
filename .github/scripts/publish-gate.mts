@@ -9,6 +9,7 @@ import { join } from "node:path"
 
 interface PlanRow {
     action: string
+    reason?: string
     dir: string
     package: string
     version: string
@@ -76,7 +77,7 @@ for (const row of due.filter((candidate) => ready.has(candidate.dir))) {
     }
     console.log(`${row.package}@${row.version}: ${packed(row) ? "tested tarball" : "packed here"}`)
 }
-for (const row of rows) console.log(`${row.package}@${row.version}: ${ready.has(row.dir) ? "publish" : held.includes(row.dir) ? "held" : row.action}`)
+for (const row of rows) console.log(`${row.package}@${row.version}: ${ready.has(row.dir) ? "publish" : held.includes(row.dir) ? "held" : row.action}${row.reason === undefined || row.action === "published" ? "" : ` (${row.reason})`}`)
 
 // The CLI's phase follows the packages' (publish.yml): it waits for every gate of either scope, and for the harness job unless the plan skipped it.
 const gates = jobs.filter((job) => job.name.startsWith("gate ("))

@@ -86,6 +86,7 @@ void test("a packed tarball is stamped with the source digest and the commit, it
     const stamped = await stampArchive({ pkg, root, archive: packed, scratch: out, name: "stamped-1.0.0.tgz", gitHead: "c".repeat(40) })
     const tar = gunzipSync(readFileSync(stamped)).toString("utf8")
     assert.match(tar, new RegExp(`"${SOURCE_FIELD}": "[0-9a-f]{64}"`, "u"))
+    assert.match(tar, /"starciContent": "[0-9a-f]{64}"/u)
     assert.match(tar, /"gitHead": "c{40}"/u)
     assert.match(tar, /built\n/u)
 })

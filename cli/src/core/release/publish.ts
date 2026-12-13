@@ -10,8 +10,10 @@ import { defineVerb } from "../../shared/verb.js"
 import { requireCiGreen } from "../check/ci.js"
 import { NPMJS_FLAGS } from "../deps/local-refs.js"
 import { packStamped, stampArchive, tarballName } from "../deps/pack-stamped.js"
+import { npmCopy, npmTagged } from "../deps/npm-copy.js"
+import type { NpmCopy, TaggedCopy } from "../deps/npm-copy.js"
+import { contentDigest, unshipped } from "../deps/packages.js"
 import { assertCliPins, STACK_PINS } from "../check/cli-pins.js"
-import { SPEC_FILE } from "../../shared/spec-file.js"
 import { listPackages } from "../../shared/workspace.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
 import { inOrder } from "../../harness/sequential.js"
@@ -19,11 +21,10 @@ import { FOLLOW_FILES } from "./affected.js"
 import { BACK_MERGE_STEP } from "./back-merge-step.js"
 import { isHarnessCheckout } from "./harness-checkout.js"
 import { meetsPin } from "./pin-range.js"
+import { judgeContent, nextVersion } from "./publish-judge.js"
+import type { Action } from "./publish-judge.js"
 import { peerSkews } from "./peer-range.js"
 import { stackPinVersions, unservedPins } from "./pin-served.js"
-
-/** What publication does with one package: `publish` is a version npm does not serve, whatever its content, `published` one it serves. */
-type Action = "publish" | "published" | "private"
 
 interface PlanRow {
     readonly package: string
@@ -31,6 +32,12 @@ interface PlanRow {
     readonly dir: string
     readonly distTag: string
     readonly action: Action
+    /** Why the row has its action, in a sentence (publish-judge.ts judgeContent). */
+    readonly reason: string
+    /** The finding code of an `unchanged` row. */
+    readonly code?: string
+    /** The npm copy of this version has no content digest, so only its commit can show a change (judgeBumped). */
+    readonly legacy?: boolean
 }
 
 interface PublishData {
@@ -47,10 +54,21 @@ const onRegistry = async (pkg: WorkspacePackage, cwd: string): Promise<boolean> 
     return view.exitCode === 0 && view.stdout.trim() === pkg.version
 }
 
-const actionOf = async (pkg: WorkspacePackage, cwd: string): Promise<Action> => {
-    if (pkg.private) return "private"
-    return (await onRegistry(pkg, cwd)) ? "published" : "publish"
+/** What judging a package asks of the world; the specs replace it. */
+export interface PublishQuestions {
+    /** The copy npm serves of `name@version`, undefined when it does not. */
+    readonly served: (name: string, version: string) => Promise<NpmCopy | undefined>
+    /** The newest version npm serves under a dist-tag. */
+    readonly tagged: (name: string, tag: string) => Promise<TaggedCopy | undefined>
+    /** The content digest of the package folder at this commit (packages.ts contentDigest). */
+    readonly content: (pkg: WorkspacePackage) => Promise<string>
 }
+
+const askTheWorld = (root: string): PublishQuestions => ({
+    served: (name, version) => npmCopy(root, name, version),
+    tagged: (name, tag) => npmTagged(root, name, tag),
+    content: (pkg) => contentDigest(root, pkg.relativeDir),
+})
 
 /** How long a published version may take to become readable: the registry answers a fresh version only after a delay. */
 const REGISTRY_SETTLE_MS = 900_000
@@ -190,6 +208,7 @@ const judgeRequires = async (rows: readonly PlanRow[], packages: readonly Worksp
             const sibling = rows.find((candidate) => candidate.package === name)
             if (sibling === undefined) return
             if (sibling.action === "private") throw new Refusal("RELEASE_DEPENDENCY_UNPUBLISHED", `${row.package}@${row.version} requires ${name}@${spec}, which is private: it is neither on npm nor published by this run`)
+            if (sibling.action === "unchanged") throw new Refusal("RELEASE_DEPENDENCY_UNPUBLISHED", `${row.package}@${row.version} requires ${name}@${spec}, which npm does not serve and this run does not publish: ${sibling.reason}`)
             if (row.dir === HELD_DIR) {
                 if (!(await versionOnRegistry(name, spec, root))) {
                     throw new Refusal("RELEASE_DEPENDENCY_SKEW", `${row.package}@${row.version} requires ${name}@${spec}, which npm does not serve; the CLI installs its siblings from npm, so it moves to ${sibling.version} once npm serves it`)
@@ -203,11 +222,6 @@ const judgeRequires = async (rows: readonly PlanRow[], packages: readonly Worksp
         })
     })
 }
-
-/** A path of a package folder under one of its test folders, which never ship. */
-const TEST_FOLDER = /(?:^|\/)(?:test|tests|__tests__)\//
-/** Whether a path of a package folder never ships: its specs and test folders. */
-const unshipped = (path: string): boolean => TEST_FOLDER.test(path) || SPEC_FILE.test(path)
 
 /** The shipped files of the package folder `dir` that differ between `from` and HEAD; undefined when git cannot diff from `from`. */
 const shippedChanges = async (root: string, from: string, dir: string): Promise<string[] | undefined> => {
@@ -225,51 +239,68 @@ const publishedFrom = async (row: PlanRow, root: string): Promise<string | undef
 }
 
 /**
- * Refuses a package whose shipped files changed while its version is already on npm, so a change never ships under an old number.
- * The packages judged are those changed since `base` (CI's plan base; empty: every package); each is compared with the commit npm
- * recorded for its published version, else with `base`; a package neither can measure is not judged.
+ * The packages whose version is on npm from before packages carried a content digest, and whose shipped files changed since: the legacy judgement, by the commit npm recorded.
+ * It stays for those copies only, because nothing else says what they shipped; once a package is published with `starciContent`, the digest answers (judgeContent) and the commit
+ * is never asked. The packages judged are those changed since `base` (CI's plan base; empty: every package); each is compared with the commit npm recorded for its published version,
+ * else with `base`; a package neither can measure is not judged. The line of each stale package, by name.
  */
-const judgeBumped = async (rows: readonly PlanRow[], root: string, base: string): Promise<void> => {
+const judgeBumped = async (rows: readonly PlanRow[], root: string, base: string): Promise<Map<string, string>> => {
     const from = base.trim() === "" ? undefined : await resolveSha(root, base.trim()).catch(() => undefined)
     const stale = await Promise.all(
         rows
-            .filter((row) => row.action === "published" && row.dir !== ".")
-            .map(async (row): Promise<string | undefined> => {
+            .filter((row) => row.action === "published" && row.legacy === true && row.dir !== ".")
+            .map(async (row): Promise<readonly [string, string] | undefined> => {
                 if (from !== undefined && (await shippedChanges(root, from, row.dir))?.length === 0) return undefined
                 const since = (await publishedFrom(row, root)) ?? from
                 if (since === undefined) return undefined
                 const changed = await shippedChanges(root, since, row.dir)
                 if (changed === undefined || changed.length === 0) return undefined
-                return `${row.package}@${row.version} (${row.dir}: ${changed.slice(0, 3).join(", ")}${changed.length > 3 ? ", ..." : ""} changed since ${since.slice(0, 9)})`
+                return [row.package, `${row.package}@${row.version} (${row.dir}: ${changed.slice(0, 3).join(", ")}${changed.length > 3 ? ", ..." : ""} changed since ${since.slice(0, 9)}); raise it to ${nextVersion(row.version)}`]
             }),
     )
-    const named = stale.filter((line): line is string => line !== undefined)
-    if (named.length > 0) {
-        throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `already on npm, yet changed: ${named.join("; ")}; raise each version in its package.json and add its CHANGELOG entry`)
-    }
+    return new Map(stale.filter((line): line is readonly [string, string] => line !== undefined))
 }
 
-const planOf = async (packages: readonly WorkspacePackage[], cwd: string): Promise<PlanRow[]> =>
+const planOf = async (packages: readonly WorkspacePackage[], ask: PublishQuestions): Promise<PlanRow[]> =>
     Promise.all(
         packages.map(async (pkg): Promise<PlanRow> => {
-            const action = await actionOf(pkg, cwd)
-            return { package: pkg.name, version: pkg.version, dir: pkg.relativeDir, distTag: distTagOf(pkg.version), action }
+            const row = { package: pkg.name, version: pkg.version, dir: pkg.relativeDir, distTag: distTagOf(pkg.version) }
+            if (pkg.private) return { ...row, action: "private", reason: "private, never published" }
+            const served = await ask.served(pkg.name, pkg.version)
+            // The repository's own package (dir ".") has no folder of its own to digest: on npm or not is all that is said of it.
+            if (pkg.relativeDir === ".") return served === undefined ? { ...row, action: "publish", reason: "version not on npm" } : { ...row, action: "published", reason: "on npm" }
+            const dependents = packages.filter((other) => !other.private && other.name !== pkg.name && other.requires[pkg.name] !== undefined).map((other) => other.name)
+            const verdict = judgeContent({ name: pkg.name, version: pkg.version, content: await ask.content(pkg), served, tagged: served === undefined ? await ask.tagged(pkg.name, row.distTag) : undefined, dependents })
+            return { ...row, ...verdict }
         }),
     )
+
+/** The rows that are not simply on npm, as a table: what `release push` and `release publish` print (package, version, action, reason). */
+export const planTable = (rows: readonly PlanRow[]): string => {
+    const shown = rows.filter((row) => row.action !== "published" && row.action !== "private")
+    if (shown.length === 0) return "no package to publish; every version is on npm with the content it holds here"
+    return formatTable([["PACKAGE", "VERSION", "ACTION", "REASON"], ...shown.map((row) => [row.package, row.version, row.action, row.reason])])
+}
 
 /**
  * The plan judgement of CI's publish step, one function for `release publish` and `release push`: every package's row, the
  * sibling requirements of each due package, the stack pins (each a version npm serves or this run publishes, and no peer range that excludes a pinned or published sibling), and with a base the packages changed since it that are already on npm.
  */
-export const judgePlan = async (root: string, packages: readonly WorkspacePackage[], base: string | undefined): Promise<PlanRow[]> => {
-    const rows = await planOf(packages, root)
+export const judgePlan = async (root: string, packages: readonly WorkspacePackage[], base: string | undefined, ask: PublishQuestions = askTheWorld(root)): Promise<PlanRow[]> => {
+    const judged = await planOf(packages, ask)
+    const rows = judged
     await judgeRequires(rows, packages, root)
     const pins = stackPinVersions(root)
     const unserved = await unservedPins(rows, pins, (name, version) => versionOnRegistry(name, version, root))
     const skewed = peerSkews(rows, packages, pins)
     if (skewed.length > 0) throw new Refusal("RELEASE_PEER_RANGE_EXCLUDES_PIN", `a peer range excludes the version an app installs: ${skewed.join("; ")}; raise the peer range in the commit that raises the pin, or the pin to a version the peer admits`)
     if (unserved.length > 0) throw new Refusal("RELEASE_PIN_UNPUBLISHED", `${STACK_PINS} pins ${unserved.join(", ")}: npm does not serve it and this run does not publish it, so an app cannot install the pinned set; pin the version the package folder holds, or the one npm serves`)
-    if (base !== undefined) await judgeBumped(rows, root, base)
+    const stale = base === undefined ? new Map<string, string>() : await judgeBumped(rows, root, base)
+    const refused = rows.filter((row) => row.action === "refused" || stale.has(row.package))
+    if (refused.length > 0) {
+        const named = refused.map((row) => (row.action === "refused" ? `${row.package}@${row.version}: ${row.reason}` : (stale.get(row.package) ?? row.package)))
+        throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `already on npm, yet changed: ${named.join("; ")}; raise each version in its package.json and add its CHANGELOG entry\n${planTable(rows.map((row) => (stale.has(row.package) ? { ...row, action: "refused", reason: stale.get(row.package) ?? "" } : row)))}`)
+    }
     return rows
 }
 
@@ -332,7 +363,7 @@ export const releasePublishVerb = defineVerb({
             await publishDue(due, all, root, published, flags.tarballs)
         }
         const data: PublishData = { mode: flags.execute ? "publish" : "plan", rows, published }
-        const table = formatTable([["PACKAGE", "VERSION", "TAG", "ACTION"], ...rows.map((row) => [row.package, row.version, row.distTag, row.action])])
+        const table = formatTable([["PACKAGE", "VERSION", "TAG", "ACTION", "REASON"], ...rows.map((row) => [row.package, row.version, row.distTag, row.action, row.reason])])
         const summary = flags.execute ? `published ${String(published.length)} package(s)` : `${String(due.length)} to publish (plan only; add --execute)`
         // On the harness, main moved: the train's back-merge brings it (and the cli-follow commit publish.yml may add) into dev.
         const next = flags.execute && isHarnessCheckout(root) ? `\n${BACK_MERGE_STEP}` : ""
