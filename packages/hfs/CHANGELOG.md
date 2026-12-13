@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.67 - 2026-12-13
+
+- Fixed (h-drift-bootstrap): `starci app db drift` applied an app's migrations to a bare database, so a chain that names the standard roles (`<db>_app`, `<db>_readonly`, `<db>_owner`) failed with `role "core_app" does not exist` on a database that had never been bootstrapped (green only on a warm one). The scratch database (the app's db image, or the empty database `--db-url-env` names, reached as a superuser) now gets the superuser step of `starci app db bootstrap` first, the same `bootstrapScript` with no copy: the four roles of every declared database, its schema and grants, the declared extensions, the shared objects of `db/bootstrap.sql` and the cdc role; each migration then runs in one transaction as its database's owner (`asOwner`, as `db migrate`), the cdc grants after the last file of a database. A bootstrap that cannot run is `DB_DRIFT_BOOTSTRAP_FAILED`. The drift fixture's `db/bootstrap.sql` is the standard one. No other verb applies an app's migrations to a scratch database (the squash replays the source's own roles).
+- App follow-up: none; an app on `db drift` in CI needs a superuser `--db-url-env` (the scratch container already is one).
+
 ## 6.17.66 - 2026-12-13
 
 - Changed (h-images-pin): the pins `images.minio`, `images.postgresql` and `images.mc` are the images the harness built itself (`images.yml`, public, anonymous pull checked): `ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.2@sha256:0b365441aab4784a0bbfe3190a6be62d7cc1bb4a2d641979d06990740cf772ff` (run 49086159074), `ghcr.io/starci183/postgresql:17.11-starci.2@sha256:237841989904e76ef9bf6929696d7a08563646ba28ec4948d544ac148e086f1e` (run 49086161298) and `ghcr.io/starci183/mc:RELEASE.2025-08-13T08-35-41Z-starci.2@sha256:b5973039c37158ff8157fae942f4a5854ca34558c3eed91bac9ca3b66a8d14bd` (run 49074878806), replacing the starci.1 builds of the old repositories starci183/minio, starci183/postgresql and starci183/mc. Same upstream bits and recipes. `images/sources.json` records the harness repository, commit and run for each; hfs `DB_BASE_IMAGE`, `MC_IMAGE` and `STORAGE_IMAGE` render them. The minio chart (0.2.2) and the postgresql chart (0.1.1) default to them and list starci-harness in `sources`.

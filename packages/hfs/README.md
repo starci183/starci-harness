@@ -102,9 +102,9 @@ The verbs are deliberately narrow:
 `starci app db drift` holds an app's TypeORM entities to the schema its migrations build (R333, `BE_ENTITY_SCHEMA_DRIFT`; `db/drift.mts`).
 It loads the entity list `be/src/modules/platform/database/entities.ts` with the app's own `typescript`, `typeorm` and `pg` (its `be/tsconfig.json`
 path aliases resolved) and builds TypeORM's metadata through a postgres `DataSource` with `synchronize` false that never connects. It applies
-`db/bootstrap.sql`, when present, and every active `db/migrations/*.sql`, each file in one transaction, to a scratch database: a throwaway
+every active `db/migrations/<name>/*.sql`, each file in one transaction, to a scratch database: a throwaway
 container of the image `.starcistacks/application-stacks.yaml` declares for `components.db`, or with `--db-url-env <NAME>` the database that
-variable names, which must hold no relation in `public` yet (`DB_DRIFT_TARGET_NOT_EMPTY`). It reads the result from
+variable names, which must hold no relation in `public` yet (`DB_DRIFT_TARGET_NOT_EMPTY`). The database is reached as a superuser and prepared the way a deployed one is: the superuser step of `starci app db bootstrap` (the four roles of each declared database, its schema, the declared extensions, the shared objects of `db/bootstrap.sql`, the cdc role) runs first (`DB_DRIFT_BOOTSTRAP_FAILED` when it cannot), then each migration runs as `db migrate` runs it, as its database's owner. It reads the result from
 `information_schema.columns` and `pg_catalog` and reports each entity column whose table or column is missing, whose type differs once
 both are spelled as `format_type` names (an enum matches an enum of the name the entity gives), or whose nullability differs; a column no
 entity maps is fine. Exit 0 is green, 1 is drift or a migration that does not apply to an empty database (`DB_DRIFT_MIGRATION_FAILED`),
