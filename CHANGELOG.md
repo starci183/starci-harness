@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 1.1.0-alpha.249 - 2026-12-14
 
+- Changed: the CLI requires @starci/hfs@6.17.74, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Changed (h-cache-trust-per-step): a red nightly `cache-verify.yml` no longer distrusts every committed check record. `check --fresh --verdict <file>` writes `starci/check-verdict@1` (the sha, how many forged or contradicted records it found, and the cached steps that ran red or were skipped behind a red install or build); the nightly uploads it as the artifact `cache-verify-verdict`, red or green. `starci check --release` reads it when the newest run is red: with no forged record and at least one named step it reuses every record except those steps', so one flaky spec reruns one step, not the train. A forged or contradicted record, a missing, unreadable or foreign verdict, or a red no step explains still trusts nothing; a green or absent verify trusts everything, as before.
 
 ## 1.1.0-alpha.248 - 2026-12-13
