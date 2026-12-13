@@ -367,7 +367,7 @@ test('stack verbs of a k3s environment: a Swarm verb is refused naming what it t
   let err = '';
   const io = { cwd: root, env: {}, stdout: () => {}, stderr: (text: string) => { err += text; } };
   assert.equal(await stackMain(['prepare', '--env', 'prod/control'], io), 2);
-  assert.match(err, /STACK_K3S_UNSUPPORTED: stack prepare is a Swarm verb: a k3s environment takes render, deploy, verify, status, rollback, connect, disconnect/);
+  assert.match(err, /STACK_K3S_UNSUPPORTED: stack prepare is a Swarm verb: a k3s environment takes render, deploy, verify, status, rollback, rotate-login, connect, disconnect/);
   err = '';
   assert.equal(await stackMain(['deploy', '--env', 'prod/control', '--urgent', '--reason', 'x'], io), 2);
   assert.match(err, /STACK_K3S_UNSUPPORTED: a k3s deploy takes --image, --sha, --tag, --rollback-on-fail and --execute/);
