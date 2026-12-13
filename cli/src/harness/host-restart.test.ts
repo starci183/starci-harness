@@ -35,7 +35,7 @@ const stateOf = (id: string, state: ServiceState["state"], extra: Partial<Servic
     id,
     summary: "s",
     state,
-    evidence: state === "running" ? "buildkit-buildkitd-1 running" : `${state}`,
+    evidence: state === "running" ? "buildkit-buildkitd-1 running" : state,
     kind: "host-compose",
     via: "host-compose",
     found: [{ as: "buildkit-buildkitd-1", image: "moby/buildkit", replicas: null }],
@@ -62,8 +62,8 @@ void test("an adopted, a missing and a non-compose service are refused; a drifte
     assert.throws(() => judgeRestart(one, stateOf("monitor.grafana", "running")), refused("HOST_RESTART_UNSUPPORTED"))
     const drifted = judgeRestart(only, stateOf("starci.buildkit", "running", { configDrift: ["compose.yaml differs"] }))
     assert.equal(drifted.step?.action, "update")
-    assert.match(drifted.step?.detail ?? "", /config drift: compose\.yaml differs.*the buildkit host-compose adapter/u)
-    assert.match(drifted.step?.rollback ?? "", /^none: the buildkit compose project keeps no previous version/u)
+    assert.match(drifted.step.detail, /config drift: compose\.yaml differs.*the buildkit host-compose adapter/u)
+    assert.match(drifted.step.rollback ?? "", /^none: the buildkit compose project keeps no previous version/u)
     assert.equal(judgeRestart(only, stateOf("starci.buildkit", "running")).step, undefined)
 })
 

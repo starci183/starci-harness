@@ -38,7 +38,7 @@ export interface RestartJudgement {
 export const judgeRestart = (scope: MachineScope, state: ServiceState): RestartJudgement => {
     if (state.state === "adopted") throw new Refusal("HOST_RESTART_ADOPTED", `${state.id} runs under another name on ${scope.name} (${state.found.map((item) => item.as).join(", ")}) and is adopted: the harness never redeploys or restarts it; nothing was changed`)
     const placement = placementOf(scope.catalog, state.id, scope.site)
-    if (placement === undefined || placement.via !== "host-compose") throw new Refusal("HOST_RESTART_UNSUPPORTED", `${state.id} is not a host-compose project on ${scope.name} (${placement?.via ?? "no placement"}): restart takes one compose project, which shares no stack with another service; nothing was changed`)
+    if (placement?.via !== "host-compose") throw new Refusal("HOST_RESTART_UNSUPPORTED", `${state.id} is not a host-compose project on ${scope.name} (${placement?.via ?? "no placement"}): restart takes one compose project, which shares no stack with another service; nothing was changed`)
     if (state.state !== "running") throw new Refusal("HOST_RESTART_NOT_RUNNING", `${state.id} is ${state.state} on ${scope.name} (${state.evidence}): a restart updates a running service; starci host up --host ${scope.name} deploys what is missing. Nothing was changed`)
     const step = planUp(scope, [state]).find((one) => one.id === state.id)
     return { placement, step: step?.action === "update" ? step : undefined }
@@ -103,7 +103,7 @@ export const readContainers = (stdout: string): RunningContainer[] =>
 export const limitsLine = (container: RunningContainer, desired: ReturnType<typeof composeLimits>): string => {
     // Docker reports MemorySwap as memory + swap: equal to the memory limit when the file sets memswap_limit to mem_limit (no swap at all), -1 for unlimited.
     const swap = container.swap === -1 ? "unlimited" : bytesLabel(container.swap)
-    const next = desired.memLimit === undefined ? "not set by the file" : desired.memLimit
-    const nextSwap = desired.memswapLimit === undefined ? "not set by the file" : desired.memswapLimit
+    const next = desired.memLimit ?? "not set by the file"
+    const nextSwap = desired.memswapLimit ?? "not set by the file"
     return `container ${container.name} (${container.status}): mem_limit ${bytesLabel(container.memory)} -> ${next}, memswap_limit ${swap} -> ${nextSwap}`
 }
