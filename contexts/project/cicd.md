@@ -385,6 +385,36 @@ with the job's `GITHUB_TOKEN` and `packages: write`):
   without it fails the job by name; on the hosted image the runner's own builder stays;
 - the job's outputs are `<service>=<repo>@sha256:<digest>` per image, the only form the deploy accepts.
 
+**Image source keys: nothing unchanged is built again** (owner 2026-12-13, master plan `_handoff/2026-12-13-master-plan-build-cache.md`).
+An image is a function of what its Dockerfile reads, so the images job names each build by that content and builds a content only once:
+
+- *The key.* `starci app artifact key --kind image --name <image> --file <Dockerfile> --build-args-file <file> --part platforms=<list> --part builder=<kind>`
+  prints one sha256 (`@starci/hfs` `cache/artifact-key.mts` `artifactKey`, one function for every kind of artifact; `--kind chart --path <folder>` keys a chart the same way).
+  It is made of the git blob id of every input, so a Windows checkout and a Linux runner agree whatever the line endings: the Dockerfile, every file a
+  `COPY`, `ADD` or `RUN --mount=type=bind` reads from the build context (derived from the Dockerfile, globs and folders expanded over the tracked files, `.dockerignore`
+  respected, `COPY --from` left out; never a hand list), the lockfiles at the context root and beside the Dockerfile, the `.dockerignore`, the digest of every
+  `FROM` (a base that is not `name@sha256:<digest>` is refused `ARTIFACT_KEY_BASE_UNPINNED`; an `ADD` of a URL is refused `ARTIFACT_KEY_REMOTE_ADD`; the verb exits 1 and
+  the workflow then builds without a key and says so), the build arguments (their hash, never their values), the platforms and the builder kind. `--json` adds the file count and
+  the folders the Dockerfile reads, so a key that moves too often is traced to the `COPY` behind it: an image that copies `fe` whole is keyed by all of `fe`.
+- *The lookup.* A run that pushes (a candidate or a release tag run, never a pull request or a manual run) first asks the registry for `<repo>:in-<key>`
+  (`docker buildx imagetools inspect`). **Hit**: no build; `imagetools create` tags `sha-<sha>` onto that digest and the job is done in seconds. **Miss** (or no key, or
+  `force_rebuild`): build, then push `sha-<sha>`, the tag `in-<key>` and the label `org.starci.source-key=<key>`, so the provenance of an image says what content it is.
+  The collect job reads `sha-<sha>` as before. A registry that mirrors to ghcr.io hits only when both hold the tag.
+- *The release.* The candidate run built the images; the release tag run of the same commit finds every `in-<key>` and only retags `v<version>` (the images whose
+  build values are sealed build once, on the first release run, and are reused by the next release of the same content). Nothing rebuilds a digest the candidate run made.
+- *One build for several names.* Published names of one Dockerfile whose declared build values are the same (or that have none) are one matrix entry that builds once and tags
+  `sha-<sha>` and `in-<key>` in every repository (`aliases`). Names whose build values differ (nivoos `admin` and `admin-control`: `NEXT_PUBLIC_ADMIN_MODE`) are two images, as their keys differ.
+- *force_rebuild.* A manual run of `ci.yml` on a `release/candidate-*` ref with `force_rebuild` builds and pushes every image again, ignoring every `in-<key>`, and runs no check.
+- *Safety.* Only the images workflow pushes an `in-<key>` tag (`HFS_RELEASE_TAG_MISMATCH` admits it as a source name, never a release name), and it runs only on push events of
+  the app's own branches and tags, with the registry's push login; a pull request has none. The list of inputs is derived from the Dockerfile, a base must be pinned by digest
+  (the docker rules), and the nightly `cache-verify.yml` job `image-verify` picks one deployed image at random, builds its source again with `--no-cache --pull` and compares it with the
+  build the registry holds under its key (the file paths of the two root filesystems and the layer count; a build is not repeatable bit for bit); a difference means the key misses an input
+  (an unlisted file, a base that moved, a step that reads the network) and fails that job, which is not part of the check cache's verdict. A key that a base or a lockfile changes is
+  a new key: a rebuild is the cost of a change, never of a run.
+- *Charts.* The chart job of a release tag run keeps its shape: the chart version is the release version (the deploy ships the chart from the repository; the registry copy is for
+  customers), so a release always publishes a new chart version. The key of a chart exists (`--kind chart`) but the job does not use it: what a key could skip is `helm dependency build` and
+  `helm package`, a few seconds inside a job whose time is the runner start, the checkout and the push, so no skip is worth a second registry call.
+
 **One image per sha, configured at runtime.** The digest a release record names is the same in `staging/<stack>` and `prod/<stack>`; only the
 unit differs. The rule, the `runtimePublicEnv` declaration and the browser read are [stacks.md](stacks.md) PROJECT-STACKS-22.
 

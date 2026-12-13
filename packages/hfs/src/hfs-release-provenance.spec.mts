@@ -204,6 +204,18 @@ test(`HFS_RELEASE_TAG_MISMATCH@a reusable images workflow pushes sha-<sha> from 
   assert.deepEqual(codes(check(tree(t, { [IMAGE]: reusableImages([CHECKOUT, { ...RELEASE_GUARD, run: 'echo hello' }, COMMIT_BUILD, RETAG]) }))), ['HFS_RELEASE_TAG_MISMATCH'], 'the guard must reject a ref that is not a release tag');
 });
 
+test(`HFS_RELEASE_TAG_MISMATCH@the source key: the in-<key> tag is pushed from any ref, a hit retags only commit and source names, a release name still needs the guard`, (t) => {
+  const keyed = { ...COMMIT_BUILD, with: { ...COMMIT_BUILD.with, tags: '${{ steps.names.outputs.repo }}:sha-${{ github.sha }}\n${{ steps.key.outputs.in_tag }}\n${{ steps.names.outputs.mirror }}:sha-${{ github.sha }}\n${{ steps.key.outputs.in_tag_mirror }}\n' } };
+  const hit = { name: 'reuse the build of this source', run: 'docker buildx imagetools create --tag "$REPO:sha-$GITHUB_SHA" "$REPO@$digest"' };
+  const others = { name: 'the other names of this build', run: 'tags=(--tag "$other:sha-$GITHUB_SHA")\ntags+=(--tag "$other:in-$KEY")\ndocker buildx imagetools create "${tags[@]}" "$REPO@$digest"' };
+  assert.deepEqual(check(tree(t, { [IMAGE]: reusableImages([CHECKOUT, keyed, hit, others]) })), [], 'a source tag and a commit retag need no release guard');
+  assert.deepEqual(check(tree(t, { [IMAGE]: reusableImages([CHECKOUT, RELEASE_GUARD, keyed, hit, others, RETAG]) })), []);
+  const named = { ...hit, run: 'docker buildx imagetools create --tag "$REPO:sha-$GITHUB_SHA" --tag "$REPO:$GITHUB_REF_NAME" "$REPO@$digest"' };
+  assert.deepEqual(codes(check(tree(t, { [IMAGE]: reusableImages([CHECKOUT, keyed, named]) }))), ['HFS_RELEASE_TAG_MISMATCH'], 'one release name among the commit names needs the guard');
+  const latest = { ...keyed, with: { ...keyed.with, tags: '${{ steps.names.outputs.repo }}:sha-${{ github.sha }}\n${{ steps.key.outputs.other }}' } };
+  assert.deepEqual(codes(check(tree(t, { [IMAGE]: reusableImages([CHECKOUT, latest]) }))), ['HFS_RELEASE_TAG_MISMATCH'], 'only the key step\'s source tags are admitted beside the commit tag');
+});
+
 test(`HFS_RELEASE_TAG_MISMATCH@a tag that is not the commit tag still needs a release guard, and a mutable tag next to the commit tag fails`, (t) => {
   const mutable = { ...COMMIT_BUILD, with: { ...COMMIT_BUILD.with, tags: '${{ steps.names.outputs.repo }}:sha-${{ github.sha }}\n${{ steps.names.outputs.repo }}:latest' } };
   assert.deepEqual(codes(check(tree(t, { [IMAGE]: reusableImages([CHECKOUT, mutable]) }))), ['HFS_RELEASE_TAG_MISMATCH']);

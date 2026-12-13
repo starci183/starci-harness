@@ -29,7 +29,7 @@ type Declaration = any;
 type ParseYaml = (text: string) => Declaration;
 
 /** One image of the declaration: the service, its app, the name it is published under (`image`, else the app), whether it carries build arguments and whether those open a sealed member. */
-export interface StackImage { service: string; app: string; /** Absent: the app's name. */ image?: string; buildArgs: boolean; sealed?: boolean }
+export interface StackImage { service: string; app: string; /** Absent: the app's name. */ image?: string; buildArgs: boolean; sealed?: boolean; /** Per environment, the canonical text of its build-arguments declaration: two images of one Dockerfile with equal text build once (groupPlans). */ argsIds?: Record<string, string> }
 /** The name a declared image is published under. */
 const publishedName = (image: StackImage): string => image.image ?? image.app;
 /** One environment that deploys: its deploy.kind (swarm or k3s), the deploy.auto, deploy.approval and deploy.platforms keys of its deploy block, and deploy.custody when it is ci-key (absent: environment). */
@@ -61,12 +61,12 @@ function buildTimeFlags(entry: Declaration): { buildArgs: boolean; sealed: boole
   return { buildArgs: hasBuildArgs(args), sealed: record(args) && record(args.sealed) };
 }
 
-function environmentImages(environment: Declaration): StackImage[] {
+function environmentImages(environment: Declaration, name = ''): StackImage[] {
   const images = environment?.deploy?.images;
   if (!record(images)) return [];
   return Object.entries(images)
     .filter(([service, entry]) => NAME.test(service) && record(entry) && NAME.test(String(entry.app)))
-    .map(([service, entry]) => ({ service, app: entry.app, image: typeof entry.image === 'string' && NAME.test(entry.image) ? entry.image : entry.app, ...buildTimeFlags(entry) }));
+    .map(([service, entry]) => ({ service, app: entry.app, image: typeof entry.image === 'string' && NAME.test(entry.image) ? entry.image : entry.app, ...buildTimeFlags(entry), argsIds: { [name]: JSON.stringify(buildTimeArgs(entry) ?? null) } }));
 }
 
 /**
@@ -75,10 +75,10 @@ function environmentImages(environment: Declaration): StackImage[] {
  */
 function declaredStackImages(declaration: Declaration): StackImage[] {
   const byService = new Map<string, StackImage>();
-  for (const environment of Object.values(record(declaration?.environments) ? declaration.environments : {})) {
-    for (const image of environmentImages(environment)) {
+  for (const [name, environment] of Object.entries(record(declaration?.environments) ? declaration.environments : {})) {
+    for (const image of environmentImages(environment, name)) {
       const known = byService.get(image.service);
-      byService.set(image.service, known ? { ...known, buildArgs: known.buildArgs || image.buildArgs, sealed: Boolean(known.sealed || image.sealed) } : image);
+      byService.set(image.service, known ? { ...known, buildArgs: known.buildArgs || image.buildArgs, sealed: Boolean(known.sealed || image.sealed), argsIds: { ...known.argsIds, ...image.argsIds } } : image);
     }
   }
   return [...byService.values()].sort((a, b) => byCodeUnit(a.service, b.service));
@@ -236,23 +236,44 @@ const TAG_MATCHES_VERSION = 'node -e "const version=require(\'./package.json\').
 
 /** An app the images workflow builds: its Dockerfile. */
 export interface ImageApp { name: string; file: string; /** A job-only stack image (`images.jobs`): built and published, never a Swarm service. */ job?: boolean }
-/** What the image jobs of one app need: deployed (some deploy.images entry builds from it), args (build values), sealed (they open a sealed member). */
-interface ImagePlan extends ImageApp { deployed: boolean; args: boolean; sealed: boolean; services: string[] }
+/** What the image jobs of one app need: deployed (some deploy.images entry builds from it), args (build values), sealed (they open a sealed member); `argsId` is the canonical text of the release environment's build-arguments declaration; `aliases` the other published names that build from the same Dockerfile with the same arguments (groupPlans). */
+export interface ImagePlan extends ImageApp { deployed: boolean; args: boolean; sealed: boolean; services: string[]; argsId: string; aliases: string[] }
 
 /**
  * Which of the app's images need build values, and from where. The values of the release environment (the sole image environment, or production
  * when several deploy images) are the ones an image is built with; an app that environment does not deploy keeps its Dockerfile defaults.
  */
 function imagePlans(apps: readonly ImageApp[], { images, imageEnvironments: environments = {} }: DeclaredStack): ImagePlan[] {
-  const selected = new Set(environments[releaseEnvironment(environments)] ?? []);
+  const release = releaseEnvironment(environments);
+  const selected = new Set(environments[release] ?? []);
   return apps.map((app) => {
     const own = images.filter(image => publishedName(image) === app.name);
     const args = selected.has(app.name) && own.some(image => image.buildArgs);
-    return { ...app, deployed: own.length > 0, args, sealed: args && own.some(image => image.sealed === true), services: own.map(image => image.service) };
+    const argsId = args ? own.map(image => image.argsIds?.[release] ?? '').find(id => id !== '') ?? '' : '';
+    return { ...app, deployed: own.length > 0, args, sealed: args && own.some(image => image.sealed === true), services: own.map(image => image.service), argsId, aliases: [] };
   });
 }
 
-const matrixEntries = (plans: readonly ImagePlan[]): string[] => plans.flatMap(plan => [`- name: ${plan.name}`, `  file: ${plan.file}`, `  deployed: ${plan.deployed}`, `  args: ${plan.args}`, ...(plan.job === true ? ['  job: true'] : [])]);
+/**
+ * One build per Dockerfile and argument set: the plans that name one Dockerfile, are alike deployed or job-only and carry the same build-arguments declaration
+ * (none, or the same text) are one image built once, tagged under every published name (`aliases` of the first, in name order). Two names of one Dockerfile whose
+ * arguments differ (nivoos admin and admin-control: NEXT_PUBLIC_ADMIN_MODE) are two images, as their keys differ.
+ */
+export function groupPlans(plans: readonly ImagePlan[]): ImagePlan[] {
+  const groups = new Map<string, ImagePlan>();
+  for (const plan of plans) {
+    const id = JSON.stringify([plan.file, plan.deployed, plan.job === true, plan.args, plan.sealed, plan.argsId]);
+    const lead = groups.get(id);
+    if (lead === undefined) groups.set(id, { ...plan, aliases: [...plan.aliases] });
+    else lead.aliases.push(plan.name);
+  }
+  return [...groups.values()];
+}
+
+/** Whether some image of the matrix is built once for several published names (`aliases`): only then does the matrix carry the key and the job its steps. */
+const sharesBuilds = (plans: readonly ImagePlan[]): boolean => plans.some(plan => plan.aliases.length > 0);
+
+const matrixEntries = (plans: readonly ImagePlan[]): string[] => plans.flatMap(plan => [`- name: ${plan.name}`, `  file: ${plan.file}`, `  deployed: ${plan.deployed}`, `  args: ${plan.args}`, ...(plan.job === true ? ['  job: true'] : []), ...(sharesBuilds(plans) ? [`  aliases: '${plan.aliases.join(' ')}'`] : [])]);
 
 /** The expression that says an image of the matrix is pushed: a deployed one, and a job-only one when the app declares any (images.jobs). */
 // `matrix.job == true`, never a bare `matrix.job`: an entry without it reads null, `false || null` is null, and build-push-action refuses an empty push.
@@ -272,8 +293,8 @@ function imageCacheLines(cache: 'gha' | 'registry'): string[] {
   return ['cache-from: type=gha,scope=${{ matrix.name }}', 'cache-to: type=gha,scope=${{ matrix.name }},mode=max'];
 }
 
-/** `ciKey`: the release environment is declared deploy.custody ci-key, so the sealed job binds no Environment and reads the repository's CI key. */
-interface ImageJobOptions { registry: ImagesRegistry | null; project: string; nodeMajor: string; environment: string; platforms: readonly string[]; cache: 'gha' | 'registry'; remote: boolean; /** ci.imageBuilder buildkit-host on the app's own runner. */ buildkitHost: boolean; ciKey: boolean; /** The runs-on value of every job of images.yml, which a pull request's ci.yml run calls too. */ runsOn: string }
+/** `ciKey`: the release environment is declared deploy.custody ci-key, so the sealed job binds no Environment and reads the repository's CI key. `builder` is the builder kind the key names (ci.imageBuilder as rendered). */
+interface ImageJobOptions { builder: ImageBuilder; registry: ImagesRegistry | null; project: string; nodeMajor: string; environment: string; platforms: readonly string[]; cache: 'gha' | 'registry'; remote: boolean; /** ci.imageBuilder buildkit-host on the app's own runner. */ buildkitHost: boolean; ciKey: boolean; /** The runs-on value of every job of images.yml, which a pull request's ci.yml run calls too. */ runsOn: string; /** The runs-on value of a workflow no pull request starts (the nightly image verify). */ trustedRunsOn: string }
 
 
 /**
@@ -349,10 +370,77 @@ function remoteBuilderCleanup(): string[] {
   ];
 }
 
+/** The label that says what content an image is: its source key (cache/artifact-key.mts), the one `starci app artifact key` printed. */
+export const SOURCE_KEY_LABEL = 'org.starci.source-key';
+
+/** The step that derives the key of the image from what its Dockerfile reads (`starci app artifact key`); with no key (an unpinned base, a remote ADD) the image is built and never reused. */
+function sourceKeySteps(options: ImageJobOptions): string[] {
+  const mirror = mirrorsGhcr(options.registry);
+  return [
+    '- name: source key',
+    '  id: key',
+    '  shell: bash',
+    '  env:',
+    '    IMAGE_NAME: ${{ matrix.name }}',
+    '    DOCKERFILE: ${{ matrix.file }}',
+    '    BUILD_ARGS: ${{ steps.args.outputs.args }}',
+    '    REPO: ${{ steps.names.outputs.repo }}',
+    ...(mirror ? ['    MIRROR: ${{ steps.names.outputs.mirror }}'] : []),
+    '  run: |',
+    '    set -euo pipefail',
+    '    printf \'%s\\n\' "$BUILD_ARGS" > "$RUNNER_TEMP/build-args"',
+    `    if key=$(npx --no-install starci app artifact key --kind image --name "$IMAGE_NAME" --file "$DOCKERFILE" --build-args-file "$RUNNER_TEMP/build-args" --part platforms=${options.platforms.join(',')} --part builder=${options.builder}); then`,
+    '      {',
+    '        echo "key=$key"',
+    `        echo "label=${SOURCE_KEY_LABEL}=$key"`,
+    '        echo "in_tag=$REPO:in-$key"',
+    ...(mirror ? ['        echo "in_tag_mirror=$MIRROR:in-$key"'] : []),
+    '      } >> "$GITHUB_OUTPUT"',
+    '      echo "source key of $IMAGE_NAME: $key"',
+    '    else',
+    '      echo "::notice::$IMAGE_NAME has no source key (the reason is above): it is built, never reused"',
+    '    fi',
+    '    rm -f "$RUNNER_TEMP/build-args"',
+  ];
+}
+
+/**
+ * The step that looks for a build of the same source before building: `<repo>:in-<key>` in the registry. A hit tags `sha-<sha>` onto that digest and builds nothing; a miss (or no key, or
+ * `force_rebuild`, or a mirror that lacks the tag) builds. Only a run that pushes looks: a pull request or a manual run builds to prove the Dockerfile.
+ */
+function reuseStep(plans: readonly ImagePlan[], options: ImageJobOptions): string[] {
+  const mirror = mirrorsGhcr(options.registry);
+  return [
+    '- name: reuse the build of this source',
+    '  id: reuse',
+    `  if: \${{ inputs.push && ${pushedExpression(plans)} && steps.key.outputs.key != '' && !inputs.force_rebuild }}`,
+    '  shell: bash',
+    '  env:',
+    '    KEY: ${{ steps.key.outputs.key }}',
+    '    REPO: ${{ steps.names.outputs.repo }}',
+    ...(mirror ? ['    MIRROR: ${{ steps.names.outputs.mirror }}'] : []),
+    '  run: |',
+    '    set -euo pipefail',
+    '    digest_of() { docker buildx imagetools inspect "$1" --format \'{{json .Manifest}}\' 2>/dev/null | jq -r .digest; }',
+    '    if digest=$(digest_of "$REPO:in-$KEY") && [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]' + (mirror ? ' && mirror_digest=$(digest_of "$MIRROR:in-$KEY") && [[ "$mirror_digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then' : '; then'),
+    '      docker buildx imagetools create --tag "$REPO:sha-$GITHUB_SHA" "$REPO@$digest"',
+    ...(mirror ? ['      docker buildx imagetools create --tag "$MIRROR:sha-$GITHUB_SHA" "$MIRROR@$mirror_digest"'] : []),
+    '      echo "hit=true" >> "$GITHUB_OUTPUT"',
+    '      echo "$REPO: not built, the source $KEY is already built as $digest" | tee -a "$GITHUB_STEP_SUMMARY"',
+    '    else',
+    '      echo "hit=false" >> "$GITHUB_OUTPUT"',
+    '      echo "$REPO: no build of the source $KEY yet, building" | tee -a "$GITHUB_STEP_SUMMARY"',
+    '    fi',
+  ];
+}
+
 /** One build job of images.yml: `image` builds with public values and no environment, `image-sealed` opens the sealed build values of the release environment. */
-function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { registry, project, nodeMajor, environment, platforms, cache, remote, buildkitHost, ciKey, runsOn }: ImageJobOptions): string {
+function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], options: ImageJobOptions): string {
+  const { registry, project, nodeMajor, environment, platforms, cache, remote, buildkitHost, ciKey, runsOn } = options;
   const sealed = id === 'image-sealed';
   const qemu = platforms.some(platform => platform !== 'linux/amd64');
+  const mirror = mirrorsGhcr(registry);
+  const shared = sharesBuilds(plans);
   const head = [
     `${id}:`,
     '  timeout-minutes: 30',
@@ -374,21 +462,31 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { r
     '- name: image repository',
     '  id: names',
     '  shell: bash',
+    '  env:',
+    '    NAME: ${{ matrix.name }}',
+    ...(shared ? ['    ALIASES: ${{ matrix.aliases }}'] : []),
     '  run: |',
     '    owner="${GITHUB_REPOSITORY_OWNER,,}"',
-    `    echo "repo=${imagePrefix(registry, project)}\${{ matrix.name }}" >> "$GITHUB_OUTPUT"`,
-    ...(mirrorsGhcr(registry) ? [`    echo "mirror=${imagePrefix(null, project)}\${{ matrix.name }}" >> "$GITHUB_OUTPUT"`] : []),
+    `    prefix="${imagePrefix(registry, project)}"`,
+    '    echo "repo=${prefix}${NAME}" >> "$GITHUB_OUTPUT"',
+    // The other names of a build shared by several published names (groupPlans): one repository each, tagged after the build.
+    ...(shared ? [
+      '    repos="${prefix}${NAME}"; others=""',
+      '    for alias in $ALIASES; do repos="$repos ${prefix}${alias}"; others="$others ${prefix}${alias}"; done',
+      '    echo "repos=$repos" >> "$GITHUB_OUTPUT"',
+      '    echo "others=${others# }" >> "$GITHUB_OUTPUT"',
+    ] : ['    echo "repos=${prefix}${NAME}" >> "$GITHUB_OUTPUT"']),
+    ...(mirror ? [`    echo "mirror=${imagePrefix(null, project)}\${NAME}" >> "$GITHUB_OUTPUT"`] : []),
     ...(qemu ? [`- uses: ${SETUP_QEMU}`] : []),
     ...(buildkitHost ? [...buildkitHostSteps(), `- uses: ${SETUP_BUILDX}`, `  if: \${{ !(${OWN_RUNNER}) }}`] : remote ? [...remoteBuilderSteps(), `- uses: ${SETUP_BUILDX}`, "  if: ${{ steps.builder.outputs.remote != 'true' }}"] : [`- uses: ${SETUP_BUILDX}`]),
     `- uses: ${DOCKER_LOGIN}`,
     '  if: ${{ inputs.push }}',
     '  with:', ...loginLines(registry).map(line => `    ${line}`),
-    ...(mirrorsGhcr(registry) ? [`- uses: ${DOCKER_LOGIN}`, '  if: ${{ inputs.push }}', '  with:', ...loginLines(null).map(line => `    ${line}`)] : []),
+    ...(mirror ? [`- uses: ${DOCKER_LOGIN}`, '  if: ${{ inputs.push }}', '  with:', ...loginLines(null).map(line => `    ${line}`)] : []),
+    // The key is derived by the app's own CLI, so every image installs the app (the build values of a front end need it anyway).
     `- uses: ${SETUP_NODE}`,
-    '  if: ${{ matrix.args }}',
     '  with:', `    node-version: ${nodeMajor}`, '    cache: npm',
     '- run: npm ci --ignore-scripts',
-    '  if: ${{ matrix.args }}',
     ...(sealed ? ['- name: install SOPS', '  if: ${{ matrix.args }}', `  uses: ${INSTALL_SOPS}`, '  with:', '    version: v3.13.2', ...installAgeSteps('${{ matrix.args }}')] : []),
     '- name: public build values',
     '  id: args',
@@ -397,7 +495,10 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { r
     ...(sealed ? ['    SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}'] : []),
     '    IMAGE_NAME: ${{ matrix.name }}',
     `  run: npx --no-install starci app stack build-args --env ${environment} --image "$IMAGE_NAME"`,
+    ...sourceKeySteps(options),
+    ...reuseStep(plans, options),
     `- uses: ${BUILD_PUSH}`,
+    "  if: ${{ steps.reuse.outputs.hit != 'true' }}",
     '  with:',
     '    context: .',
     '    file: ${{ matrix.file }}',
@@ -405,21 +506,143 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], { r
     `    platforms: ${platforms.join(',')}`,
     `    push: \${{ inputs.push && ${pushedExpression(plans)} }}`,
     // Immutable and per commit; the release name v<version> is added below without a rebuild, so the digest the checks proved is the one that ships.
-    ...(mirrorsGhcr(registry) ? ['    tags: |', '      ${{ steps.names.outputs.repo }}:sha-${{ github.sha }}', '      ${{ steps.names.outputs.mirror }}:sha-${{ github.sha }}'] : ['    tags: ${{ steps.names.outputs.repo }}:sha-${{ github.sha }}']),
+    // `in-<key>` names the digest by the content it was built from: only this push writes it, and the next run of the same source finds it (reuseStep).
+    '    tags: |',
+    '      ${{ steps.names.outputs.repo }}:sha-${{ github.sha }}',
+    '      ${{ steps.key.outputs.in_tag }}',
+    ...(mirror ? ['      ${{ steps.names.outputs.mirror }}:sha-${{ github.sha }}', '      ${{ steps.key.outputs.in_tag_mirror }}'] : []),
+    '    labels: ${{ steps.key.outputs.label }}',
     // The SBOM and the provenance are attached to the pushed digest (OCI attestations); a build that is not pushed is only a proof that the Dockerfile builds.
     '    sbom: true',
     '    provenance: mode=max',
     ...imageCacheLines(cache).map(line => `    ${line}`),
+    ...(shared ? [
+      '- name: the other names of this build',
+      `  if: \${{ inputs.push && ${pushedExpression(plans)} && steps.names.outputs.others != '' }}`,
+      '  shell: bash',
+      '  env:',
+      '    REPO: ${{ steps.names.outputs.repo }}',
+      '    OTHERS: ${{ steps.names.outputs.others }}',
+      '    KEY: ${{ steps.key.outputs.key }}',
+      '  run: |',
+      '    set -euo pipefail',
+      '    digest=$(docker buildx imagetools inspect "$REPO:sha-$GITHUB_SHA" --format \'{{json .Manifest}}\' | jq -r .digest)',
+      '    [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $REPO:sha-$GITHUB_SHA"; exit 1; }',
+      '    for other in $OTHERS; do',
+      '      tags=(--tag "$other:sha-$GITHUB_SHA")',
+      '      if [[ -n "$KEY" ]]; then tags+=(--tag "$other:in-$KEY"); fi',
+      '      docker buildx imagetools create "${tags[@]}" "$REPO@$digest"',
+      '    done',
+    ] : []),
     '- name: tag the release',
     `  if: \${{ inputs.release && inputs.push && ${pushedExpression(plans)} }}`,
     '  shell: bash',
     '  env:',
-    '    REPO: ${{ steps.names.outputs.repo }}',
-    '  run: docker buildx imagetools create --tag "$REPO:$GITHUB_REF_NAME" "$REPO:sha-$GITHUB_SHA"',
+    '    REPOS: ${{ steps.names.outputs.repos }}',
+    '  run: for REPO in $REPOS; do docker buildx imagetools create --tag "$REPO:$GITHUB_REF_NAME" "$REPO:sha-$GITHUB_SHA"; done',
     ...(remote ? remoteBuilderCleanup() : []),
     ...(buildkitHost ? buildkitHostCleanup() : []),
   ];
   return lines([...head, ...steps.map(step => `    ${step}`)], '  ');
+}
+
+/**
+ * The nightly proof of the key (cache-verify.yml, its own job: a red one never touches the verdict of the check cache): one deployed image with no sealed build values is picked at
+ * random, its key derived, and the build the registry holds under `in-<key>` compared with a fresh build of the same source (no cache, no reuse). The two are compared by what is in
+ * them (the file paths of their root filesystems, minus the folders every run rewrites, and the layer count), since a build is not bit-for-bit repeatable; a difference means a build
+ * input the key does not cover (an unlisted file, a base that moved, a network step) and fails the job. An image whose key has no build in the registry yet is a notice.
+ */
+function imageVerifyJob(plans: readonly ImagePlan[], options: ImageJobOptions): string {
+  const { registry, project, nodeMajor, environment, platforms, trustedRunsOn: runsOn } = options;
+  const candidates = plans.filter(plan => plan.deployed && !plan.sealed);
+  if (!candidates.length) return '';
+  const platform = platforms[0] ?? 'linux/amd64';
+  const listed = candidates.map(plan => `"${plan.name} ${plan.file} ${plan.args}"`).join(' ');
+  return lines([
+    'image-verify:',
+    '  timeout-minutes: 60',
+    `  runs-on: ${runsOn}`,
+    '  permissions:', '    contents: read', '    packages: read',
+    '  steps:',
+    `    - uses: ${CHECKOUT}`,
+    `    - uses: ${SETUP_BUILDX}`,
+    `    - uses: ${DOCKER_LOGIN}`,
+    '      with:', ...loginLines(registry).map(line => `        ${line}`),
+    `    - uses: ${SETUP_NODE}`,
+    '      with:', `        node-version: ${nodeMajor}`, '        cache: npm',
+    '    - run: npm ci --ignore-scripts',
+    '    - name: pick one image at random',
+    '      id: pick',
+    '      shell: bash',
+    '      run: |',
+    '        set -euo pipefail',
+    '        owner="${GITHUB_REPOSITORY_OWNER,,}"',
+    `        images=(${listed})`,
+    '        read -r name file args <<<"${images[RANDOM % ${#images[@]}]}"',
+    '        {',
+    '          echo "name=$name"; echo "file=$file"; echo "args=$args"',
+    `          echo "repo=${imagePrefix(registry, project)}$name"`,
+    '        } >> "$GITHUB_OUTPUT"',
+    '        echo "image-verify: $name"',
+    '    - name: public build values',
+    '      id: args',
+    "      if: ${{ steps.pick.outputs.args == 'true' }}",
+    '      env:', '        IMAGE_NAME: ${{ steps.pick.outputs.name }}',
+    `      run: npx --no-install starci app stack build-args --env ${environment} --image "$IMAGE_NAME"`,
+    '    - name: source key and the build the registry holds for it',
+    '      id: held',
+    '      shell: bash',
+    '      env:',
+    '        IMAGE_NAME: ${{ steps.pick.outputs.name }}',
+    '        DOCKERFILE: ${{ steps.pick.outputs.file }}',
+    '        BUILD_ARGS: ${{ steps.args.outputs.args }}',
+    '        REPO: ${{ steps.pick.outputs.repo }}',
+    '      run: |',
+    '        set -euo pipefail',
+    '        printf \'%s\\n\' "$BUILD_ARGS" > "$RUNNER_TEMP/build-args"',
+    `        key=$(npx --no-install starci app artifact key --kind image --name "$IMAGE_NAME" --file "$DOCKERFILE" --build-args-file "$RUNNER_TEMP/build-args" --part platforms=${platforms.join(',')} --part builder=${options.builder})`,
+    '        echo "key=$key" >> "$GITHUB_OUTPUT"',
+    '        if digest=$(docker buildx imagetools inspect "$REPO:in-$key" --format \'{{json .Manifest}}\' 2>/dev/null | jq -r .digest) && [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then',
+    '          echo "digest=$digest" >> "$GITHUB_OUTPUT"',
+    '        else',
+    '          echo "::notice::$REPO holds no build of the source $key yet: nothing to compare"',
+    '        fi',
+    '    - name: build the same source again, reusing nothing',
+    "      if: ${{ steps.held.outputs.digest != '' }}",
+    '      shell: bash',
+    '      env:',
+    '        DOCKERFILE: ${{ steps.pick.outputs.file }}',
+    '        BUILD_ARGS: ${{ steps.args.outputs.args }}',
+    '      run: |',
+    '        set -euo pipefail',
+    '        flags=()',
+    '        while IFS= read -r line; do if [[ -n "$line" ]]; then flags+=(--build-arg "$line"); fi; done <<<"$BUILD_ARGS"',
+    `        docker buildx build --no-cache --pull --load --platform ${platform} --provenance=false --sbom=false "\${flags[@]}" -f "$DOCKERFILE" -t starci-verify:fresh .`,
+    '    - name: compare it with the build the registry holds',
+    "      if: ${{ steps.held.outputs.digest != '' }}",
+    '      shell: bash',
+    '      env:',
+    '        REPO: ${{ steps.pick.outputs.repo }}',
+    '        DIGEST: ${{ steps.held.outputs.digest }}',
+    '      run: |',
+    '        set -euo pipefail',
+    `        docker pull --platform ${platform} "$REPO@$DIGEST" >/dev/null`,
+    // The folders every build rewrites (caches, logs, temporary files) are no difference: the paths a build puts on the image are the comparison.
+    '        paths() { local id; id=$(docker create "$1"); docker export "$id" | tar -tf - | grep -vE \'^(tmp|var/cache|var/log|root/\\.npm|root/\\.cache|run)/\' | sort; docker rm "$id" >/dev/null; }',
+    '        paths "$REPO@$DIGEST" > "$RUNNER_TEMP/held.paths"',
+    '        paths starci-verify:fresh > "$RUNNER_TEMP/fresh.paths"',
+    '        held_layers=$(docker image inspect "$REPO@$DIGEST" --format \'{{len .RootFS.Layers}}\')',
+    '        fresh_layers=$(docker image inspect starci-verify:fresh --format \'{{len .RootFS.Layers}}\')',
+    '        same=true',
+    '        diff -u "$RUNNER_TEMP/held.paths" "$RUNNER_TEMP/fresh.paths" > "$RUNNER_TEMP/paths.diff" || same=false',
+    '        [[ "$held_layers" == "$fresh_layers" ]] || same=false',
+    '        if [[ "$same" != true ]]; then',
+    '          head -60 "$RUNNER_TEMP/paths.diff"',
+    '          echo "::error::the build held for the source ${{ steps.held.outputs.key }} is not what a fresh build of it makes ($held_layers layers held, $fresh_layers fresh): a build input is missing from the key (an unlisted file, a base that moved, a step that reads the network)"',
+    '          exit 1',
+    '        fi',
+    '        echo "image-verify: $REPO matches a fresh build of the source ${{ steps.held.outputs.key }} ($held_layers layers, $(wc -l < "$RUNNER_TEMP/held.paths") paths)" | tee -a "$GITHUB_STEP_SUMMARY"',
+  ], '  ');
 }
 
 /** The collect job: the digests this run pushed under sha-<sha>, as the JSON the deploy takes. The images of sealed build values exist only on a release run. */
@@ -520,8 +743,10 @@ function chartJob(charts: readonly ChartPublish[], imageJobs: readonly string[],
  */
 function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: readonly ImageApp[], nodeMajor: string, environment: string): Record<string, string> {
   const plans = imagePlans(apps, stack);
-  const publicPlans = plans.filter(plan => !plan.sealed);
-  const sealedPlans = plans.filter(plan => plan.sealed);
+  // One build per Dockerfile and arguments; the collect job still lists every published name.
+  const built = groupPlans(plans);
+  const publicPlans = built.filter(plan => !plan.sealed);
+  const sealedPlans = built.filter(plan => plan.sealed);
   const platforms = platformsOf(stack.environments ?? []);
   // The remote builder is the server's own architecture, amd64; a multi-architecture build stays on the runner with QEMU.
   const remote = stack.imageBuilder === 'remote' && platforms.every(platform => platform === 'linux/amd64');
@@ -530,7 +755,7 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
   const ciKey = (stack.environments ?? []).some(entry => entry.name === environment && entry.custody === 'ci-key');
   // A remote BuildKit caches in the registry: the GitHub Actions cache answers a daemon off the runner with an error page (nivoos v0.0.23, 2026-12-12).
   const cache = remote ? 'registry' : stack.imageCache ?? 'gha';
-  const options: ImageJobOptions = { registry: stack.registry ?? null, project, nodeMajor, environment, platforms, cache, remote, buildkitHost, ciKey, runsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER, { pullRequests: true }) };
+  const options: ImageJobOptions = { builder: remote ? 'remote' : buildkitHost ? 'buildkit-host' : 'runner', registry: stack.registry ?? null, project, nodeMajor, environment, platforms, cache, remote, buildkitHost, ciKey, runsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER, { pullRequests: true }), trustedRunsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER) };
   const jobs = [...(publicPlans.length ? ['image'] : []), ...(sealedPlans.length ? ['image-sealed'] : [])];
   const collect = plans.some(plan => plan.deployed) && jobs.length > 0;
   const charts = stack.charts ?? [];
@@ -549,6 +774,8 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
     // SOPS_AGE_KEY, and a sealed job bound to its Environment that Environment's SOPS_AGE_KEY: a called workflow sees either only by inheritance.
     ciImageSecrets: (remote && jobs.length > 0) || sealedPlans.length > 0 || pushLogin ? block(['secrets: inherit'], '    ') : '',
     imagesCollected: collect ? 'true' : '',
+    // The nightly proof of the keys (cache-verify.yml): a job beside the cache verify, never a part of its verdict.
+    imageVerifyJob: jobs.length > 0 ? ((job) => (job ? `\n${job}\n` : ''))(imageVerifyJob(built, options)) : '',
   };
 }
 

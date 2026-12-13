@@ -93,6 +93,13 @@ test(`HFS_SBOM_MISSING accepts image build attestations and separate SBOM/proven
   for (const step of [`      - uses: docker/build-push-action@${sha}\n        with:\n          sbom: true\n          provenance: true`, '      - run: docker buildx build --sbom=true --provenance=mode=max .', `      - run: syft app:1.0.0 -o spdx-json=sbom.json\n      - uses: actions/attest-build-provenance@${sha}\n        with:\n          subject-digest: sha256:${'b'.repeat(64)}`]) assert.deepEqual(codes(fixture(t, { ...clean, '.github/workflows/images.yml': workflow(step) })), []);
 });
 
+test(`HFS_SBOM_MISSING counts a build left out only by a verified reuse, and no other condition`, (t) => {
+  const build = (condition: string) => `      - uses: docker/build-push-action@${sha}\n        if: ${condition}\n        with:\n          sbom: true\n          provenance: mode=max`;
+  assert.deepEqual(codes(fixture(t, { ...clean, '.github/workflows/images.yml': workflow(build("${{ steps.reuse.outputs.hit != 'true' }}")) })), [], 'the reuse step decides: a hit is a digest built with its SBOM and provenance');
+  assert.deepEqual(codes(fixture(t, { ...clean, '.github/workflows/images.yml': workflow(build("${{ github.ref_name == 'never' }}")) })), ['HFS_SBOM_MISSING']);
+  assert.deepEqual(codes(fixture(t, { ...clean, '.github/workflows/images.yml': workflow(build("${{ steps.reuse.outputs.hit == 'true' }}")) })), ['HFS_SBOM_MISSING'], 'a build that runs only on a hit proves nothing');
+});
+
 test(`HFS_SBOM_MISSING preserves command and action attestation forms`, (t) => {
   const steps = [
     '      - run: docker buildx build --sbom --provenance .',

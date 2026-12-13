@@ -20,6 +20,12 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
+    inputs:
+      force_rebuild:
+        description: On a release/candidate-* ref, build and push every image again, ignoring the builds already made of the same source (the in-<key> tags)
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -68,6 +74,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           REF_TYPE: ${{ github.ref_type }}
+          FORCE_REBUILD: ${{ inputs.force_rebuild }}
         run: |
           set -euo pipefail
           checks=true images=true push=false full=false release=false ci_run="$GITHUB_RUN_ID" note="checks and image builds" sonar=blocking codecov=blocking
@@ -85,6 +92,9 @@ jobs:
             else
               images=false push=false full=false note="main without a release tag: checks only"
             fi
+          fi
+          if [[ "$EVENT" == workflow_dispatch && "$FORCE_REBUILD" == true && "$GITHUB_REF" == refs/heads/release/candidate-* ]]; then
+            checks=false push=true note="manual image rebuild of the candidate: no build of the same source is reused (force_rebuild)"
           fi
           if [[ "$EVENT" == push && "$REF_TYPE" == branch && "$GITHUB_REF_NAME" == main ]]; then
             git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/dev || { echo "::error::main moves only to a commit on dev (contexts/project/branches.md PROJECT-BRANCH-1)"; exit 1; }
@@ -205,7 +215,8 @@ jobs:
     uses: ./.github/workflows/images.yml
     with:
       push: ${{ needs.plan.outputs.push == 'true' }}
-      release: ${{ needs.plan.outputs.release == 'true' }}{{ciImageSecrets}}
+      release: ${{ needs.plan.outputs.release == 'true' }}
+      force_rebuild: ${{ inputs.force_rebuild == true }}{{ciImageSecrets}}
 
   verdict:
     needs: [plan, fast, lint, test, coverage, build, images{{verdictSonarNeed}}]

@@ -127,7 +127,8 @@ test(`the plan job decides full, defer and reuse from the event, the ref and the
 test(`images.yml is a reusable workflow: sha tags, SBOM and provenance, the sealed job on a release only, the digests collected`, () => {
   const images: Doc = parseWorkflow(rendered(TWO)['images']!);
   assert.deepEqual(Object.keys(images.on), ['workflow_call']);
-  assert.deepEqual(Object.keys(images.on.workflow_call.inputs), ['push', 'release']);
+  assert.deepEqual(Object.keys(images.on.workflow_call.inputs), ['push', 'release', 'force_rebuild']);
+  assert.equal(images.on.workflow_call.inputs.force_rebuild.default, false, 'a reuse is the default; force_rebuild is asked for');
   assert.equal(images.on.workflow_call.outputs.refs.value, '${{ jobs.collect.outputs.refs }}');
   assert.deepEqual(Object.keys(images.jobs), ['image', 'image-sealed', 'collect']);
   assert.equal(images.jobs.image.environment, undefined, 'an image with no sealed build value builds with no environment and no secret');
@@ -136,7 +137,9 @@ test(`images.yml is a reusable workflow: sha tags, SBOM and provenance, the seal
   assert.deepEqual(images.jobs['image-sealed'].strategy.matrix.include.map((entry: Doc) => entry.name), ['web']);
   for (const id of ['image', 'image-sealed']) {
     const build = images.jobs[id].steps.find((step: Doc) => String(step.uses).startsWith('docker/build-push-action@'));
-    assert.equal(build.with.tags, '${{ steps.names.outputs.repo }}:sha-${{ github.sha }}', 'only the immutable commit tag is pushed by the build');
+    assert.equal(build.with.tags, '${{ steps.names.outputs.repo }}:sha-${{ github.sha }}\n${{ steps.key.outputs.in_tag }}\n', 'the build pushes the immutable commit tag and the source tag, never the release name');
+    assert.equal(build.with.labels, '${{ steps.key.outputs.label }}', 'the image says what source it was built from');
+    assert.equal(build.if, "${{ steps.reuse.outputs.hit != 'true' }}", 'a build is skipped only by a verified hit');
     assert.equal(build.with.sbom, true);
     assert.equal(build.with.provenance, 'mode=max');
     assert.equal(build.with.platforms, 'linux/amd64');
@@ -151,6 +154,42 @@ test(`images.yml is a reusable workflow: sha tags, SBOM and provenance, the seal
   const collect = images.jobs.collect.steps.find((step: Doc) => step.id === 'refs');
   assert.match(collect.run, /api core false\nweb web true\nLIST/u);
   assert.match(collect.run, /\^sha256:\[0-9a-f\]\{64\}\$/u, 'only a digest is accepted');
+});
+
+test(`images.yml keys every image by its source: look up in-<key>, retag on a hit, build and push in-<key> on a miss, never on a pull request`, () => {
+  const images: Doc = parseWorkflow(rendered(TWO)['images']!);
+  for (const id of ['image', 'image-sealed']) {
+    const steps: Doc[] = images.jobs[id].steps;
+    const names = steps.map((step: Doc) => step.name ?? step.uses ?? step.run);
+    const at = (name: string) => names.findIndex((entry: string) => String(entry).startsWith(name));
+    // The key needs the installed app (its CLI), the build values (they are a part of the key) and the registry login (the lookup), in that order, before the build.
+    assert.ok(at('actions/setup-node') < at('source key') && at('public build values') < at('source key') && at('source key') < at('reuse the build of this source') && at('reuse the build of this source') < at('docker/build-push-action'), id);
+    assert.ok(steps.some((step: Doc) => step.run === 'npm ci --ignore-scripts' && step.if === undefined), 'every image installs the app, not only the ones with build values');
+    const key = steps.find((step: Doc) => step.id === 'key');
+    assert.match(key.run, /npx --no-install starci app artifact key --kind image --name "\$IMAGE_NAME" --file "\$DOCKERFILE" --build-args-file "\$RUNNER_TEMP\/build-args" --part platforms=linux\/amd64 --part builder=runner/u);
+    assert.match(key.run, /if key=\$\(/u, 'a key that cannot be derived is a notice and a build, never a failed job');
+    assert.match(key.run, /echo "label=org\.starci\.source-key=\$key"/u);
+    assert.doesNotMatch(key.run, /set \+e/u);
+    const reuse = steps.find((step: Doc) => step.id === 'reuse');
+    assert.equal(reuse.if, "${{ inputs.push && matrix.deployed && steps.key.outputs.key != '' && !inputs.force_rebuild }}", 'only a push run with a key and without force_rebuild looks up');
+    assert.match(reuse.run, /docker buildx imagetools inspect "\$1" --format '\{\{json \.Manifest\}\}'/u);
+    assert.match(reuse.run, /digest_of "\$REPO:in-\$KEY"/u, 'the lookup is the in-<key> tag of the image repository');
+    assert.match(reuse.run, /imagetools create --tag "\$REPO:sha-\$GITHUB_SHA" "\$REPO@\$digest"/u, 'a hit tags the commit onto the digest that is already built');
+    assert.match(reuse.run, /echo "hit=true"/u);
+    assert.equal(steps.some((step: Doc) => step.name === 'the other names of this build'), false, 'one name builds as one');
+  }
+  // The collect job reads sha-<sha> as it did: a reused digest answers it too.
+  const collect = images.jobs.collect.steps.find((step: Doc) => step.id === 'refs');
+  assert.match(collect.run, /imagetools inspect "\$repo:sha-\$GITHUB_SHA"/u);
+});
+
+test(`ci.yml passes force_rebuild to the images and a dispatch on a release candidate pushes the images again, no check, no deploy`, () => {
+  const ci: Doc = parseWorkflow(rendered(TWO)['ci']!);
+  assert.equal(ci.on.workflow_dispatch.inputs.force_rebuild.type, 'boolean');
+  assert.equal(ci.jobs.images.with.force_rebuild, '${{ inputs.force_rebuild == true }}');
+  const plan: Doc = ci.jobs.plan.steps.find((step: Doc) => step.id === 'plan');
+  assert.equal(plan.env.FORCE_REBUILD, '${{ inputs.force_rebuild }}');
+  assert.match(plan.run, /"\$EVENT" == workflow_dispatch && "\$FORCE_REBUILD" == true && "\$GITHUB_REF" == refs\/heads\/release\/candidate-\*[^\n]*\n\s+checks=false push=true/u, 'only a candidate ref pushes from a dispatch, and runs no check');
 });
 
 test(`stack-deploy.yml is reusable and dispatchable, brakes on STARCI_DEPLOY_PAUSED and opens only the age key of its environment`, () => {

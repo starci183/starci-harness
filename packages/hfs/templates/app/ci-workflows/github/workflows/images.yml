@@ -1,6 +1,10 @@
 {{header}}
-# Builds every image the app declares, once per commit, and pushes the deployed ones to GHCR. ci.yml calls it next to the checks, so the images
+# Builds every image the app declares, once per source, and pushes the deployed ones to the registry. ci.yml calls it next to the checks, so the images
 # are built in parallel with them and a Dockerfile that no longer builds fails the same run. It has no trigger of its own.
+#   key        what an image is made from is derived from its Dockerfile (starci app artifact key: the Dockerfile, the files its COPY/ADD read with .dockerignore
+#              respected, the lockfiles, the base image digests, the build arguments, the platforms, the builder kind). A push run looks up <repo>:in-<key> first: a hit
+#              only tags sha-<sha> onto that digest (no build); a miss builds and pushes sha-<sha> and in-<key>. The image carries the key as the label org.starci.source-key.
+#              force_rebuild ignores the hits. Only this workflow pushes an in-<key> tag.
 #   tags       sha-<sha> on every push; the release tag v<version> is added on a release run by retagging that digest (no rebuild), so the
 #              image the checks ran beside is the image that ships. No mutable environment tag is ever written or deployed.
 #   evidence   an SBOM and provenance (mode=max) are attached to the pushed digest; a build that is not pushed only proves the Dockerfile builds.
@@ -20,6 +24,11 @@ on:
       release:
         description: A release tag run - also tag the pushed images v<version> and build the images that open sealed build values
         required: true
+        type: boolean
+      force_rebuild:
+        description: Build every image even when its source key is already built (ignore the in-<key> tags); the images are pushed as usual
+        required: false
+        default: false
         type: boolean
 {{imageWorkflowOutputs}}
 

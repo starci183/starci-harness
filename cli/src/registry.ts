@@ -20,6 +20,7 @@ import { appInfoVerb } from "./core/app/info.js"
 import { appMasterPlanVerb } from "./core/app/master-plan.js"
 import { appAddVerb } from "./core/app/add.js"
 import { appCheckVerb } from "./core/app/check.js"
+import { appArtifactVerb } from "./core/app/artifact.js"
 import { appCiVerb } from "./core/app/ci.js"
 import { appCodemodVerb } from "./core/app/codemod.js"
 import { appStacksVerb } from "./core/app/stacks.js"
@@ -189,6 +190,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     appMasterPlanVerb,
     appAddVerb,
     appCheckVerb,
+    appArtifactVerb,
     appCiVerb,
     appCodemodVerb,
     appStacksVerb,
