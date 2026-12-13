@@ -7040,3 +7040,25 @@ DB_MIGRATION_PUBLIC_SCHEMA:
   nextStep_vi: "Viết tên có schema của module (`<schema>.<tên>`, đúng như thông báo của bộ kiểm tra) trong migration chưa áp dụng; nếu đã áp dụng ở đâu đó, thêm migration mới thay vì sửa tệp cũ."
   owner: op-retry
   kind: check-finding
+
+DB_CROSS_SCHEMA_REFERENCE:
+  title: "A migration names an object of another database's schema"
+  title_vi: "Migration của một database nhắc tới đối tượng thuộc schema của database khác"
+  meaning_vi: "Một migration của database A (hfs.json `databases`) có khóa ngoại, view, hàm, trigger hoặc câu insert trỏ tới một đối tượng trong schema của database B."
+  causes_vi:
+    - "Vi phạm luật R459: mỗi database sở hữu đúng một schema và phải tách được thành service riêng (database per service); join hoặc khóa ngoại chéo schema biến việc tách thành viết lại."
+    - "Migration copy cách viết của module khác, hoặc tiện tay nối thẳng vào bảng của module khác."
+  nextStep_vi: "Bỏ tham chiếu chéo: để id của module kia là cột thường, lấy dữ liệu qua API của module sở hữu hoặc qua sự kiện queue vào bản sao cục bộ; hàm dùng chung đặt trong schema `private` (hoặc schema khai báo trong `db.sharedSchemas`)."
+  owner: op-retry
+  kind: check-finding
+
+BE_CROSS_DATABASE_SQL:
+  title: "A backend module writes SQL against another database's tables"
+  title_vi: "Module back end viết SQL thẳng vào bảng của database khác"
+  meaning_vi: "Một tệp nguồn của module thuộc database A (thư mục `be/src/modules/<tầng>/<database>/` hoặc `be/src/features/<loại>/<database>/`) có chuỗi SQL gọi tên bảng trong schema của database B."
+  causes_vi:
+    - "Vi phạm luật R460 (heuristic): module chỉ đọc dữ liệu của module khác qua API hoặc sự kiện queue, không đọc bảng của nhau, để tách database thành service riêng sau này chỉ là pg_dump schema và một URL mới."
+    - "Store của module viết `from <schema_khác>.<bảng>` hoặc `join` để lấy nhanh dữ liệu của module khác."
+  nextStep_vi: "Gọi service hoặc port của module sở hữu bảng đó, hoặc nhận sự kiện queue của nó và giữ bản sao cục bộ; không viết tên bảng của database khác trong SQL."
+  owner: op-retry
+  kind: check-finding

@@ -14,6 +14,7 @@ import { depFindings } from './deps.mjs';
 import { dockerFindings } from './docker.mjs';
 import { docsSitesFindings } from './docs-sites.mjs';
 import { databasesFindings } from './databases.mjs';
+import { crossDatabaseSqlFindings } from './database-cross-schema.mjs';
 import { eventClassContractFindings } from './event-bus.mjs';
 import { feContractFindings } from './fe-contract-documents.mjs';
 import { appFrontendFindings } from './frontend-tree.mjs';
@@ -26,8 +27,13 @@ import { serviceFindings } from './services.mjs';
 import { stacksFindings } from './stacks.mjs';
 import { testTopologyFindings } from './test-topology.mjs';
 import { testInfraPlacementFindings } from './test-infra-placement.mjs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadTypescript } from '../../lib/package-at.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
 import type { Resolver } from '../slots.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 /**
  * The findings of the app-root rules: `files` are the root's own tracked paths, `all` every tracked path of the app, `repo` the
@@ -48,6 +54,7 @@ export function appRootFindings({ repoRoot, files, all, repo, resolver, pins, ph
     ...eventClassContractFindings({ repoRoot, files: all, repo }),
     ...serviceFindings({ repoRoot, files: all, repo }),
     ...(be ? kindFindings({ files: all, repo, repoRoot }) : []),
+    ...(be ? crossDatabaseSqlFindings({ repoRoot, files: all, declaration: repo, ts: loadTypescript(repoRoot, HERE) }) : []),
     ...(be ? testInfraPlacementFindings({ repoRoot, files: all }) : []),
     ...(be && fe ? feContractFindings({ repoRoot, files: all }) : []),
     ...pipelineFindings({ repoRoot, files, pins }),
