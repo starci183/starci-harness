@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.63 - 2026-12-13
+
+- Added (h-image-qdrant): `images/qdrant/`, the Qdrant service image built from the harness like postgresql, minio and mc: `FROM` the official `qdrant/qdrant` `-unprivileged` image pinned by digest, uid and gid 1000, StarCi OCI labels; it is in `images.yml` and `images/sources.json`. A recipe not yet pushed has no `published` entry (service-images.spec skips it); no pin changes yet.
+- App follow-up: none.
+
 ## 6.17.62 - 2026-12-13
 
 - Fixed (h-cache-first-run): the first `starci app check` in a fresh worktree was red on FE_WIRE_GENERATED (R52) for a tree whose code was right. The generated GraphQL wire types and their `.schema-sha256` stamp are gitignored, and the hfs family runs before `types` (which runs the codegen) in the step graph. The structure step now runs the app's declared `codegen` first whenever the generated output is absent or its inputs changed (the stamp of `runCodegen`, shared with `types`, which then skips it), and the rule still judges the real disk afterwards. A failed generation is left to `types` (TYPES_CODEGEN_FAILED).
