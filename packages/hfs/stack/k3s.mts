@@ -4,6 +4,7 @@
 //             --tag v<version> deploys the images of a release tag (image.tag); --rollback-on-fail rolls the release back when a check fails after the upgrade
 //   verify    the declared public HTTP journeys, and the release and its workloads on the server
 //   status    the helm release (status, revision, history) and the readiness of its workloads, read-only
+//   rotate-login  (rotate-login.mts) a database login's password, made on the server, written into the cluster's Secret keys
 //   rollback  `helm rollback` to the previous revision or --release <revision>; dry run unless --execute
 // The server is reached exactly as the Swarm verbs reach it (remote.mts: the sealed owner-machine session, --ssh-cmd, or the CI alias after `connect`).
 // Kubernetes Secrets are made from the sealed members and go to `kubectl apply -f -` on stdin, never into an argument, a file, a line or the journal.
@@ -46,20 +47,20 @@ export interface K3sOptions extends SshOptions {
 }
 
 /** A k3s environment's configuration, with its k3s block present (a k3s verb refuses anything else). */
-type K3sDeploy = DeployConfig & { k3s: K3sConfig };
+export type K3sDeploy = DeployConfig & { k3s: K3sConfig };
 
 const SOURCE_SHA = /^[0-9a-f]{7,64}$/u;
 /** A release tag: v<major>.<minor>.<patch>, an optional pre-release or build suffix (the tag ci.yml's release run checks against package.json). */
 const RELEASE_TAG = /^v[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$/u;
 const REVISION = /^[1-9][0-9]{0,8}$/u;
 
-function k3sOf(config: DeployConfig): K3sDeploy {
+export function k3sOf(config: DeployConfig): K3sDeploy {
   if (config.kind !== 'k3s' || !config.k3s) throw refusal('STACK_K3S_NOT_K3S', `environment ${config.env} is not a k3s environment (runtime k3s, deploy.kind k3s)`);
   return config as K3sDeploy;
 }
 
 /** A verb that reaches the server: refused for an environment that names no server (no `deploy.remote`), whose release is rolled by hand. */
-function reachable(config: K3sDeploy, verb: string): K3sDeploy {
+export function reachable(config: K3sDeploy, verb: string): K3sDeploy {
   if (!config.k3s.remote) throw refusal('STACK_K3S_NO_REMOTE', `environment ${config.env} names no server (deploy.remote), so stack ${verb} does not reach it: roll the release by hand on the server with the values stack render writes, or declare deploy.remote`);
   return config;
 }
@@ -147,7 +148,7 @@ function archive(config: K3sDeploy, generated: Record<string, unknown>): PackFil
 }
 
 /** `env KUBECONFIG=<file> ` behind sudo when the environment says so: the prefix of every helm and kubectl command on the server. */
-const prefixOf = (k3s: K3sConfig): string => `${k3s.sudo ? 'sudo ' : ''}env KUBECONFIG=${shellQuote(k3s.kubeconfig)} `;
+export const prefixOf = (k3s: K3sConfig): string => `${k3s.sudo ? 'sudo ' : ''}env KUBECONFIG=${shellQuote(k3s.kubeconfig)} `;
 
 /** The shell that unpacks the archive on stdin into a private directory, runs helm and removes the directory, whatever helm did. */
 export function installScript(k3s: K3sConfig, timeoutSeconds: number): string {
@@ -187,7 +188,7 @@ export async function renderK3s(ctx: StackContext, config: DeployConfig, options
 }
 
 /** What the failing remote command said, one line, for the refusal. */
-const said = (result: { stdout: string; stderr: string }): string => (result.stderr.trim() || result.stdout.trim()).split(/\r?\n/u).slice(-3).join(' | ').slice(0, 400);
+export const said = (result: { stdout: string; stderr: string }): string => (result.stderr.trim() || result.stdout.trim()).split(/\r?\n/u).slice(-3).join(' | ').slice(0, 400);
 
 /** A URL's user and password, masked before any server output reaches a CI log. */
 const masked = (text: string): string => text.replace(/([a-z][a-z0-9+.-]*:\/\/)[^\s/@:]+:[^\s/@]+@/giu, '$1***:***@');
@@ -231,8 +232,8 @@ async function runChecks(ctx: StackContext, config: K3sDeploy, run: Runner | nul
 /** What `helm status` and `kubectl get` say of the release. */
 interface ReleaseState { status: string | null; revision: number | null; workloads: Array<{ name: string; replicas: number; readyReplicas: number; ready: boolean }>; history: Array<{ revision: number; status: string; chart: string; updated: string }> }
 
-const json = (text: string): unknown => { try { return JSON.parse(text); } catch { return null; } };
-const objectOf = (value: unknown): Record<string, any> => (value !== null && typeof value === 'object' ? value as Record<string, any> : {}); // reason: server JSON read defensively below
+export const json = (text: string): unknown => { try { return JSON.parse(text); } catch { return null; } };
+export const objectOf = (value: unknown): Record<string, any> => (value !== null && typeof value === 'object' ? value as Record<string, any> : {}); // reason: server JSON read defensively below
 
 /** Reads the release and its workloads from the server (two read-only commands). A release that does not exist reads as status null. */
 function readRelease(run: Runner, config: K3sDeploy): ReleaseState {

@@ -177,10 +177,12 @@ test('a k3s environment with deploy.auto: ci.yml calls k3s-deploy.yml after the 
 
 test('k3s-deploy.yml binds the Environment in every job, guards the release tag before any secret, and deploys by --tag with --rollback-on-fail', () => {
   const template = fs.readFileSync(new URL('../templates/app/ci-workflows/github/workflows/k3s-deploy.yml', import.meta.url), 'utf8');
-  assert.equal((template.match(/environment: \$\{\{ format\('\{0\}-\{1\}', inputs\.environment, inputs\.stack\) \}\}/g) ?? []).length, 2, 'every job binds the GitHub Environment <env>-<stack>');
+  assert.equal((template.match(/environment: \$\{\{ format\('\{0\}-\{1\}', inputs\.environment, inputs\.stack\) \}\}/g) ?? []).length, 3, 'every job binds the GitHub Environment <env>-<stack>');
   assert.match(template, /starci app stack deploy --env "\$STACK_UNIT" --tag "\$GITHUB_REF_NAME" --rollback-on-fail --execute/);
   assert.match(template, /starci app stack rollback --env "\$STACK_UNIT" "\$\{revision\[@\]\}" --execute/);
-  for (const job of template.split(/\n  (?=deploy:|rollback:)/).slice(1)) {
+  assert.match(template, /starci app stack rotate-login --env "\$STACK_UNIT" --role "\$LOGIN_ROLE" --secret "\$LOGIN_SECRET" --keys "\$LOGIN_KEYS" --db-service "\$DB_SERVICE" "\$\{rename\[@\]\}" --execute/);
+  assert.match(template, /if: \$\{\{ inputs\.operation == 'deploy' \}\}/, 'a rotate-login run never deploys');
+  for (const job of template.split(/\n  (?=deploy:|rollback:|rotate-login:)/).slice(1)) {
     assert.ok(job.indexOf('refs/tags/v*') < job.indexOf('secrets.SOPS_AGE_KEY'), 'the release-tag guard runs before the key is read');
     assert.ok(job.indexOf("process.env.GITHUB_REF_NAME!=='v'+version") < job.indexOf('secrets.SOPS_AGE_KEY'));
   }
@@ -276,7 +278,7 @@ test('deploy.dispatch: a k3s environment only a manual run of its listed actors 
   assert.match(guard, /\[\[ "\$EVENT" == workflow_dispatch \]\] \|\| \{ echo "::error::/);
   assert.match(guard, /"\$TAG" == "\$GITHUB_REF_NAME" && "\$GITHUB_REF" == refs\/tags\/\*/);
   const template = fs.readFileSync(new URL('../templates/app/ci-workflows/github/workflows/k3s-deploy.yml', import.meta.url), 'utf8');
-  for (const job of template.split(/\n  (?=deploy:|rollback:)/).slice(1)) assert.match(job, /steps:\n\{\{k3sDispatchGuard\}\}\n/, 'the guard is the first step of every job');
+  for (const job of template.split(/\n  (?=deploy:|rollback:|rotate-login:)/).slice(1)) assert.match(job, /steps:\n\{\{k3sDispatchGuard\}\}\n/, 'the guard is the first step of every job');
   assert.match(template, /      tag:\n        description: The release tag v<version> to deploy/);
   assert.equal(declaredStack({ environments: { 'prod/control': { deploy: { kind: 'k3s', dispatch: { actors: ['starci183'] } } } } }).environments?.[0]?.actors?.[0], 'starci183');
 });

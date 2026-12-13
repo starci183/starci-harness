@@ -1,6 +1,6 @@
 {{header}}
 # Deploys a k3s unit of the app (environment dev|staging|prod and stack, `.starcistacks/<env>/<stack>`): a helm release on the unit's server (contexts/project/edition.md "Deploy targets"). This file only
-# assembles arguments: the logic lives in the verbs connect, deploy, rollback and disconnect of "starci app stack". It has two callers:
+# assembles arguments: the logic lives in the verbs connect, deploy, rollback, rotate-login and disconnect of "starci app stack". It has two callers:
 #   ci.yml       calls it (workflow_call) once per k3s unit with deploy.auto, after a green verdict and the images job of a release tag (the images
 #                tagged with the release tag and the charts of images.charts published at its version).
 #   by hand      Actions > deploy k3s > Run workflow, from a release tag v* whose version is the package.json version.
@@ -9,6 +9,10 @@
 #                     rolls the upgrade back by --atomic), then the release and every workload must be ready and every deploy.verify.http journey
 #                     green; a check that fails after the upgrade runs helm rollback to the revision before it (--rollback-on-fail)
 # operation rollback  helm rollback to "revision", empty means the revision before the current one (services come back, data never does)
+# operation rotate-login  makes a new password for the database login "role" ON THE SERVER, sets it with ALTER ROLE and writes it into the keys "keys" of the
+#                     Secret "secret" of the namespace, then restarts the workloads that read that Secret (contexts/project/edition.md "Deploy targets").
+#                     "db_service" is the database StatefulSet. No person and no agent sees the password: it is not an input, not an output, not a log line.
+#                     Needs no release: run it from any release tag v* (it deploys nothing). "rename" rewrites a URL that logs in as another role.
 # An environment that declares deploy.dispatch.actors (R294) is never called by ci.yml: only a manual run deploys it, on the tag its input "tag"
 # names, started by one of those actors; the first step of every job refuses any other event or actor before any secret is read.
 #   gh workflow run k3s-deploy.yml --ref v<version> -f environment=<env> -f stack=<stack> -f operation=deploy -f tag=v<version>
@@ -33,7 +37,7 @@ on:
         required: true
         type: string
       operation:
-        description: deploy or rollback
+        description: deploy, rollback or rotate-login
         required: false
         type: string
         default: deploy
@@ -42,6 +46,31 @@ on:
         required: false
         type: string
         default: ""
+      role:
+        description: "Rotate-login only: the database login whose password is rotated"
+        required: false
+        type: string
+        default: ""
+      secret:
+        description: "Rotate-login only: the Kubernetes Secret that holds the login URLs"
+        required: false
+        type: string
+        default: ""
+      keys:
+        description: "Rotate-login only: the keys of that Secret to rewrite, comma separated"
+        required: false
+        type: string
+        default: ""
+      db_service:
+        description: "Rotate-login only: the database StatefulSet of the namespace"
+        required: false
+        type: string
+        default: ""
+      rename:
+        description: "Rotate-login only: a URL that logs in as another role than the login is rewritten to it"
+        required: false
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       environment:
@@ -53,18 +82,44 @@ on:
         required: true
         type: {{k3sDispatchStack}}
       operation:
-        description: Deploy the release of this tag, or roll back the release
+        description: Deploy the release of this tag, roll back the release, or rotate a database login's password
         required: true
         type: choice
         default: deploy
         options:
           - deploy
           - rollback
+          - rotate-login
       revision:
         description: "Rollback only: the helm revision to roll back to; empty means the revision before the current one"
         required: false
         type: string
         default: ""
+      role:
+        description: "Rotate-login only: the database login whose password is rotated"
+        required: false
+        type: string
+        default: ""
+      secret:
+        description: "Rotate-login only: the Kubernetes Secret that holds the login URLs"
+        required: false
+        type: string
+        default: ""
+      keys:
+        description: "Rotate-login only: the keys of that Secret to rewrite, comma separated"
+        required: false
+        type: string
+        default: ""
+      db_service:
+        description: "Rotate-login only: the database StatefulSet of the namespace"
+        required: false
+        type: string
+        default: ""
+      rename:
+        description: "Rotate-login only: a URL that logs in as another role than the login is rewritten to it"
+        required: false
+        type: boolean
+        default: false
       tag:
         description: The release tag v<version> to deploy; run the workflow on that same tag (Use workflow from)
         required: true
@@ -75,7 +130,7 @@ permissions:
 
 jobs:
   deploy:
-    if: ${{ inputs.operation != 'rollback' }}
+    if: ${{ inputs.operation == 'deploy' }}
     runs-on: {{ciRunsOnTrusted}}
     environment: ${{ format('{0}-{1}', inputs.environment, inputs.stack) }}
     timeout-minutes: 45
@@ -170,6 +225,63 @@ jobs:
           revision=()
           [ -z "$REVISION" ] || revision=(--release "$REVISION")
           npx --no-install starci app stack rollback --env "$STACK_UNIT" "${revision[@]}" --execute
+      - name: disconnect from the k3s server
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+        if: ${{ always() }}
+        run: npx --no-install starci app stack disconnect --env "$STACK_UNIT" --execute
+
+  rotate-login:
+    if: ${{ inputs.operation == 'rotate-login' }}
+    runs-on: {{ciRunsOnTrusted}}
+    environment: ${{ format('{0}-{1}', inputs.environment, inputs.stack) }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    concurrency:
+      group: k3s-${{ inputs.environment }}-${{ inputs.stack }}
+      cancel-in-progress: false
+    env:
+      STACK_UNIT: ${{ inputs.environment }}/${{ inputs.stack }}
+    steps:
+{{k3sDispatchGuard}}
+      - name: a declared k3s unit
+        shell: bash
+        run: '[[ " {{k3sUnits}} " == *" $STACK_UNIT "* ]] || { echo "::error::$STACK_UNIT is no k3s unit of .starcistacks/application-stacks.yaml"; exit 1; }'
+      - name: require release tag
+        shell: bash
+        run: '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: release tag matches package version
+        run: node -e "const version=require('./package.json').version;if(process.env.GITHUB_REF_NAME!=='v'+version)process.exit(1)"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: {{nodeMajor}}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: install SOPS
+        uses: mdgreenwald/mozilla-sops-action@bb2d96a13ef438ad122e5827a57ebd75d6ff118d # v2.1.0
+        with:
+          version: v3.13.2{{k3sInstallAge}}
+      - name: connect to the k3s server
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: npx --no-install starci app stack connect --env "$STACK_UNIT" --execute
+      - name: rotate the login, on the server
+        shell: bash
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+          LOGIN_ROLE: ${{ inputs.role }}
+          LOGIN_SECRET: ${{ inputs.secret }}
+          LOGIN_KEYS: ${{ inputs.keys }}
+          DB_SERVICE: ${{ inputs.db_service }}
+          RENAME: ${{ inputs.rename }}
+        run: |
+          rename=()
+          [ "$RENAME" != true ] || rename=(--rename)
+          npx --no-install starci app stack rotate-login --env "$STACK_UNIT" --role "$LOGIN_ROLE" --secret "$LOGIN_SECRET" --keys "$LOGIN_KEYS" --db-service "$DB_SERVICE" "${rename[@]}" --execute
       - name: disconnect from the k3s server
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data
