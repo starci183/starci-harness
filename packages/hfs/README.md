@@ -18,7 +18,7 @@ starci app add service <dir> <name> [--inject <binding>...] [--cwd <dir>]
 starci app add spec <file>.service.ts [--cwd <dir>]
 starci app add image [--cwd <dir>]
 starci app sync [--execute] [--cwd <dir>]
-starci app check [--cwd <dir>] [--json] [--gate <hfs|format|db|secrets|wiring|types|lint|test|sonar|uiaudit|build|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--fresh] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
+starci app check [--cwd <dir>] [--json] [--gate <hfs|format|db|secrets|wiring|types|lint|test|sonar|uiaudit|build|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
 starci app check --staged [--cwd <dir>]
 starci app check --ratchet [--cwd <dir>]
 starci app check --profile [--gate <gate>] [--json] [--cwd <dir>]
@@ -325,7 +325,8 @@ and execute it once, so twelve public names retain eleven families. Predictions 
 existing ownership and verdicts. `app check --staged` remains the separate pre-commit guard. Each family prints `<family>: <full|diff> (<reason>), checked n, reused n;
 findings n new, n known, n fixed`. Progress goes to stderr (`--quiet` silences it). The release is `app check --release` (`app release gate` is its deprecated
 spelling, which prints the rename): it reuses the committed cache while the newest `cache-verify.yml` (`app check --fresh`) is green, and a red or unreadable one
-(`HFS_CHECK_CACHE_VERIFY_LOCKED`) or an explicit `--fresh` runs its `app-check` row as `--fresh` instead of refusing; `--full` no longer means fresh. The release check judges once, in its `app-check` row: the rows that command covers (`audit`, `format-check`, `typecheck`,
+(`HFS_CHECK_CACHE_VERIFY_LOCKED`) or an explicit `--fresh` runs its `app-check` row as `--fresh` instead of refusing, except that a red verify whose shard verdicts (`--verdict`, uploaded by each shard) show it red only because some
+families' checks failed, with no forged or rewritten record, reuses every other family and runs those with `--fresh-gate <family>`; `--full` no longer means fresh. The release check judges once, in its `app-check` row: the rows that command covers (`audit`, `format-check`, `typecheck`,
 `build-be`, `build-fe`, `lint`, `db-lint`, `test`, `db-drift` under their default commands) run nothing and take its verdict for the same sha (the L4 record entry has `reused` and `reusedFrom`; `db-drift` runs when
 `app check` had no database, `CI_PARITY_DB_SKIPPED`), a red `app-check` row stops the gate, and what is left (the world layers, an app's own rows, Sonar on the main project, the record and the tag) runs, a heavy command
 through the governor the CLI hands in (`stackIo.heavy`, kind `test` or `build`) and never as a raw child. Contract: [contexts/project/check-cache.md](../../contexts/project/check-cache.md) "The operating procedure" and "The release".

@@ -179,9 +179,25 @@ default branch and on `workflow_dispatch` on any branch, for that branch's head 
 
 The release check reads the verify runs that speak for the release (`packages/hfs/release/cache-verify-lock.mts`): those of the default branch and those of the release's own sha
 on any branch (`gh run list --commit <sha>`). The newest finished one decides. Green, or none yet, lets the check reuse the cache; red or unreadable makes it run fresh,
-naming the run (`HFS_CHECK_CACHE_VERIFY_LOCKED`), never refuse. So a red verify of `main` is cleared for the release of a sha by a green dispatch of
+naming the run (`HFS_CHECK_CACHE_VERIFY_LOCKED`), never refuse, unless the red run proves itself red only because some families' checks failed (below), when it reuses the rest. So a red verify of `main` is cleared for the release of a sha by a green dispatch of
 `cache-verify.yml` on the branch that holds that sha (`dev`, a candidate), while a newer red verify of `main` locks the cache again, and a red verify of the sha itself locks it.
 A cancelled or skipped run is no verdict. A forged record stays an error finding. Times are printed, never stored.
+
+**A red verify is read per family.** Each shard of `cache-verify.yml` runs `app check --env prod --fresh --gate <family> --verdict <file>` and uploads the file as the artifact
+`verify-verdict-<n>`, red or green (`packages/hfs/release/cache-verify-verdict.mts`). The verdict holds the sha, the family, whether the check passed, how many committed records
+it found forged (`HFS_CHECK_CACHE_FORGED`) and whether the run left the cache folder different from its commit. When the newest run is red, the release check reads the run's shard
+jobs (`gh run view --json jobs`) and every verdict (`gh run download --pattern 'verify-verdict-*'`) and decides:
+
+| the red run | the release check |
+|---|---|
+| every verdict is clean (its sha is the run's, no forged record, no record rewritten) and each red shard has a verdict saying its family's check failed | reuses every family but the red ones (and the families that read their records: `FAMILY_READS`, today `sonar` reads `test`), which run fresh: the `app-check` row gains `--fresh-gate <family>` for each. The report names them and the L4 record keeps `cache.use: partial` with the `families` |
+| any verdict names a forged record, or a shard left the records different from the commit (a replay that disagreed) | nothing is reused: the row runs `--fresh` (the security case) |
+| a verdict missing, expired, unreadable, of another schema or another sha; the jobs cannot be read; a red shard no verdict explains (it died before its check); a red job that is neither a shard, the verdict, nor the image proof; a red run no shard explains | nothing is reused |
+
+A family is the unit, because its records are one verdict on its own inputs and the verify runs each family in one job (the unit specs are not sharded there, so a red test job is the
+whole test family); the lint family is one family across its sides. The families do not read each other's records: the one exception is the quality baselines (`sonar`), which read the `test`
+records, so a distrusted `test` takes `sonar` with it; a spec fails when a module of `packages/hfs/cache/` reads a folder it is not listed for. `app check --fresh-gate <family>` (repeatable)
+recomputes only the named selected families from scratch and writes their records, while the run still judges every family it selects; `--fresh` recomputes them all.
 
 ## Layout and format
 

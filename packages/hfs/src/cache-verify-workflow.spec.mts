@@ -55,7 +55,13 @@ test(`app sync renders a sharded cache-verify.yml for a app: one fresh job per f
   assert.equal(verify.strategy?.['fail-fast'], false, 'one red family never hides the others');
   const steps = verify.steps ?? [];
   const fresh = steps.find((step) => step.name === 'verify the committed cache');
-  assert.equal(fresh?.run, 'npx --no-install starci app check --env prod --fresh ${{ matrix.args }}');
+  assert.equal(fresh?.run, 'npx --no-install starci app check --env prod --fresh ${{ matrix.args }} --verdict "${{ runner.temp }}/verify-verdict.json"');
+  // Each shard uploads its verdict, red or green: the release check reads them after a red run (release/cache-verify-verdict.mts).
+  const upload = (verify.steps ?? []).find((step) => (step as { uses?: string }).uses?.startsWith('actions/upload-artifact@'));
+  assert.match((upload as { uses?: string }).uses ?? '', /^actions\/upload-artifact@[0-9a-f]{40}$/u, 'the action is pinned by sha');
+  assert.match(upload?.if ?? '', /^always\(\) && hashFiles\(/u, 'it runs after a red check too');
+  assert.deepEqual((upload as { with?: Record<string, string> }).with, { name: 'verify-verdict-${{ strategy.job-index }}', path: '${{ runner.temp }}/verify-verdict.json', 'retention-days': 30 });
+  assert.ok((verify.steps ?? []).indexOf(upload as never) > (verify.steps ?? []).findIndex((step) => step.name === 'verify the committed cache'), 'the upload follows the check');
   assert.match(steps.find((step) => step.name === 'build the lint inputs')?.if ?? '', /startsWith\(matrix\.args, '--gate lint'\)/u);
   // The generated wire types are gitignored: every other shard runs the codegen before it verifies, or the hfs family refuses FE_WIRE_GENERATED every night.
   const codegen = steps.find((step) => step.name === 'generate the wire types');
