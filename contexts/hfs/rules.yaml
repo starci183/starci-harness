@@ -1927,7 +1927,7 @@ rules:
     covers: repo/hfs-doc-path-missing
   - id: R271
     code: HFS_RELEASE_TAG_MISMATCH
-    law: A release tag is a v-prefixed semantic version equal to the package version, images are pushed under the immutable sha-<sha> tag with the release name as a guarded retag of that digest, and database deployment refuses a non-tag ref.
+    law: A release tag is a v-prefixed semantic version equal to the package version, images are pushed under the immutable sha-<sha> tag (and the content tag in-<key> the key step of the images workflow derives from the Dockerfile; a hit only retags those two names) with the release name as a guarded retag of that digest, and database deployment refuses a non-tag ref.
     failureCodes:
       - HFS_RELEASE_TAG_MISMATCH
       - HFS_DB_DEPLOY_UNGUARDED
