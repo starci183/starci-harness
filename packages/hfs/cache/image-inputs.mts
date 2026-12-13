@@ -25,7 +25,7 @@ export interface ImageInputs {
 const LOCKFILES = ['package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'yarn.lock'];
 
 /** One Dockerfile instruction: its upper-cased name and its text after the name, a continued line joined and a heredoc body dropped. */
-interface Instruction { name: string; text: string; line: number }
+export interface Instruction { name: string; text: string; line: number }
 
 /** The instructions of a Dockerfile text (line continuations joined, comments and heredoc bodies dropped) and its `# syntax=` directive. */
 export function parseDockerfile(source: string): { instructions: Instruction[]; syntax: string } {
@@ -220,23 +220,52 @@ function baseImages(instructions: readonly Instruction[], buildArgs: ReadonlyMap
   return [...bases].sort();
 }
 
+/** What a Dockerfile reads from its build context: the files a COPY, an ADD or a bind mount brings in, and how the context was cut. */
+export interface ContextReads {
+  /** Every context file a COPY, an ADD or a `RUN --mount=type=bind` reads, repository-relative, sorted. */
+  readonly copied: string[];
+  /** The tracked files of the build context, the .dockerignore applied, repository-relative, sorted. */
+  readonly contextFiles: string[];
+  /** The .dockerignore that cut the context (`<Dockerfile>.dockerignore` or the context root's), or undefined. */
+  readonly ignoreFile: string | undefined;
+  /** Whether `file` (repository-relative) is outside the build context or left out of it by the .dockerignore. */
+  readonly outside: (file: string) => boolean;
+  /** The parsed instructions and the `# syntax=` directive of the Dockerfile. */
+  readonly instructions: Instruction[];
+  readonly syntax: string;
+}
+
+/** The build contexts already cut, by context folder and .dockerignore: Dockerfiles that share both share the cut (`contextReads`' `cuts`). */
+export type ContextCuts = Map<string, { contextFiles: string[]; left: ReadonlySet<string> }>;
+
 /**
- * What the image of `dockerfile` (repository-relative, forward slashes) is made from, read from the work tree at `root` and the file ids `ids` (every file of the repository by path, cache/artifact-key.mts `blobIds`).
- * `context` is the build context folder (default the repository root); `buildArgs` the build arguments the image is built with.
+ * The context files the Dockerfile `dockerfile` (repository-relative, forward slashes) reads, from the work tree at `root` and the repository's tracked
+ * `files`: the one derivation of a COPY set, which the image key (`imageInputs`) and the input check (scripts/hfs/rules/image-inputs.mts) both read.
+ * `context` is the build context folder (default the repository root); `buildArgs` the build arguments the image is built with; `cuts` keeps the cut contexts
+ * for the next Dockerfile of the same `files`.
  */
-export function imageInputs({ root, dockerfile, context = '.', ids, buildArgs = new Map() }: { root: string; dockerfile: string; context?: string; ids: ReadonlyMap<string, string>; buildArgs?: ReadonlyMap<string, string> }): ImageInputs {
+export function contextReads({ root, dockerfile, context = '.', files, buildArgs = new Map(), cuts }: { root: string; dockerfile: string; context?: string; files: readonly string[]; buildArgs?: ReadonlyMap<string, string>; cuts?: ContextCuts }): ContextReads {
   const contextDir = normal(context).replace(/\/+$/u, '') || '.';
   const dockerfilePath = normal(dockerfile);
   let source: string;
   try { source = fs.readFileSync(path.join(root, dockerfilePath), 'utf8'); } catch { throw new ImageInputsError('ARTIFACT_KEY_UNREADABLE', `${dockerfilePath} cannot be read`); }
   const { instructions, syntax } = parseDockerfile(source);
+  const tracked = new Set(files);
   const inContext = (file: string): boolean => contextDir === '.' || file.startsWith(`${contextDir}/`);
   const relative = (file: string): string => (contextDir === '.' ? file : file.slice(contextDir.length + 1));
   // .dockerignore: `<Dockerfile>.dockerignore` beside the Dockerfile wins over the one at the context root.
-  const ignoreFiles = [`${dockerfilePath}.dockerignore`, contextDir === '.' ? '.dockerignore' : `${contextDir}/.dockerignore`].filter((file) => ids.has(file));
+  const ignoreFiles = [`${dockerfilePath}.dockerignore`, contextDir === '.' ? '.dockerignore' : `${contextDir}/.dockerignore`].filter((file) => tracked.has(file));
   const ignoreFile = ignoreFiles[0];
-  const rules = ignoreFile === undefined ? [] : ignoreRules(fs.readFileSync(path.join(root, ignoreFile), 'utf8'));
-  const contextFiles = [...ids.keys()].filter((file) => inContext(file) && !isIgnored(rules, relative(file))).sort();
+  const cutKey = `${contextDir}\0${ignoreFile ?? ''}`;
+  let cut = cuts?.get(cutKey);
+  if (cut === undefined) {
+    const rules = ignoreFile === undefined ? [] : ignoreRules(fs.readFileSync(path.join(root, ignoreFile), 'utf8'));
+    const contextFiles = files.filter((file) => inContext(file) && !isIgnored(rules, relative(file))).sort();
+    cut = { contextFiles, left: new Set(contextFiles) };
+    cuts?.set(cutKey, cut);
+  }
+  const { contextFiles, left } = cut;
+  const outside = (file: string): boolean => !left.has(file);
 
   const picked = new Set<string>();
   const vars = new Map<string, string>();
@@ -269,11 +298,22 @@ export function imageInputs({ root, dockerfile, context = '.', ids, buildArgs = 
       }
     }
   }
+  return { copied: [...picked].sort(), contextFiles, ignoreFile, outside, instructions, syntax };
+}
+
+/**
+ * What the image of `dockerfile` (repository-relative, forward slashes) is made from, read from the work tree at `root` and the file ids `ids` (every file of the repository by path, cache/artifact-key.mts `blobIds`).
+ * `context` is the build context folder (default the repository root); `buildArgs` the build arguments the image is built with.
+ */
+export function imageInputs({ root, dockerfile, context = '.', ids, buildArgs = new Map() }: { root: string; dockerfile: string; context?: string; ids: ReadonlyMap<string, string>; buildArgs?: ReadonlyMap<string, string> }): ImageInputs {
+  const contextDir = normal(context).replace(/\/+$/u, '') || '.';
+  const dockerfilePath = normal(dockerfile);
+  const { copied, ignoreFile, instructions, syntax } = contextReads({ root, dockerfile, context, files: [...ids.keys()], buildArgs });
   const files: Record<string, string> = {};
   const add = (file: string): void => { const id = ids.get(file); if (id !== undefined) files[file] = id; };
   add(dockerfilePath);
   if (ignoreFile !== undefined) add(ignoreFile);
-  for (const file of picked) add(file);
+  for (const file of copied) add(file);
   // The lockfiles of the context root and of the Dockerfile's folder pin what an install resolves, whether or not a COPY names them.
   for (const folder of new Set([contextDir === '.' ? '' : `${contextDir}/`, path.posix.dirname(dockerfilePath) === '.' ? '' : `${path.posix.dirname(dockerfilePath)}/`])) for (const lock of LOCKFILES) add(`${folder}${lock}`);
   return { files, bases: baseImages(instructions, buildArgs), syntax };

@@ -417,6 +417,14 @@ An image is a function of what its Dockerfile reads, so the images job names eac
   `FROM` (a base that is not `name@sha256:<digest>` is refused `ARTIFACT_KEY_BASE_UNPINNED`; an `ADD` of a URL is refused `ARTIFACT_KEY_REMOTE_ADD`; the verb exits 1 and
   the workflow then builds without a key and says so), the build arguments (their hash, never their values), the platforms and the builder kind. `--json` adds the file count and
   the folders the Dockerfile reads, so a key that moves too often is traced to the `COPY` behind it: an image that copies `fe` whole is keyed by all of `fe`.
+- *The inputs.* A tight COPY list keeps the key still across commits that touch nothing the image reads, and R461 (`HFS_IMAGE_INPUT_MISSING`, `starci app check`,
+  `packages/hfs/runtime/scripts/hfs/rules/image-inputs.mts`) proves that it still holds what the build reads, so a file left out is a finding, never a failed build or a broken
+  container. It reads every tracked Dockerfile with the COPY set the key reads (`contextReads`, the same derivation) and derives what the build needs from the repository: the
+  install's manifests, all the files of each workspace the image builds (its sources copied, a turbo filter, an import by package name) and of the workspaces those depend on,
+  turbo.json, the files the npm scripts, `tsc -p` and `node` of its RUN lines read, each relative or tsconfig `paths` import of a copied source, each relative `extends` of a
+  copied tsconfig, and hfs.json and statics/brand (R187) when it builds a workspace. Each finding names the Dockerfile, the input and why the build reads it. A file the
+  `.dockerignore` leaves out of a folder or an import counts as one the image never reads (tests, an excluded entry's fixtures), and tests are not followed. An image that
+  copies sources only to delete them (a manifests stage that copies `fe` whole) is taken to build them: copy the manifests one line each instead, which the key wants anyway.
 - *The lookup.* A run that pushes (a candidate or a release tag run, never a pull request or a manual run) first asks the registry for `<repo>:in-<key>`
   (`docker buildx imagetools inspect`). **Hit**: no build; `imagetools create` tags `sha-<sha>` onto that digest and the job is done in seconds. **Miss** (or no key, or
   `force_rebuild`): build, then push `sha-<sha>`, the tag `in-<key>` and the label `org.starci.source-key=<key>`, so the provenance of an image says what content it is.

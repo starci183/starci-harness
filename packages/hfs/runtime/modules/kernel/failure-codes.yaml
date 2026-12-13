@@ -7073,3 +7073,14 @@ BE_CROSS_DATABASE_SQL:
   nextStep_vi: "Gọi service hoặc port của module sở hữu bảng đó, hoặc nhận sự kiện queue của nó và giữ bản sao cục bộ; không viết tên bảng của database khác trong SQL."
   owner: op-retry
   kind: check-finding
+
+HFS_IMAGE_INPUT_MISSING:
+  title: "An image's Dockerfile does not copy a file its build reads"
+  title_vi: "Dockerfile của image không copy một tệp mà bước build của nó đọc"
+  meaning_vi: "Bộ kiểm tra suy ra từ repo những gì bước build của image cần (workspace được build cùng các workspace nó phụ thuộc, tệp mà script npm, turbo, tsc hay node đọc, import của mã nguồn đã copy, tsconfig được extends, hfs.json và statics/brand) và thấy một tệp trong số đó không có trong tập COPY của Dockerfile."
+  causes_vi:
+    - "Vi phạm luật R461: danh sách COPY được viết tay cho gọn để source key (`in-<key>`) không đổi theo mỗi commit, nhưng bỏ sót một tệp mà bước build đọc, nên image chỉ hỏng lúc build hoặc lúc chạy."
+    - "Thêm một workspace, một script hoặc một import mới mà quên thêm dòng COPY tương ứng vào Dockerfile của từng image."
+  nextStep_vi: "Thêm đúng dòng COPY mà thông báo của bộ kiểm tra nêu (một thư mục workspace, một tệp cấu hình hoặc tệp script); nếu tệp bị .dockerignore loại ra thì bỏ nó khỏi .dockerignore. Không copy cả thư mục cha cho nhanh: tệp nào bước build không đọc thì không vào image và không vào source key."
+  owner: op-retry
+  kind: check-finding
