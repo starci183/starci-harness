@@ -2,7 +2,7 @@
 // at its root and two sides, be/ and fe/, declared by the one hfs.json of kind app. Every verb runs at the app root.
 //   starci app check --release [--execute] [--fresh] [--sha <ref>] [--tag-prefix <prefix>] [--backfill <tag>] [--json]: the release check (release/index.mts;
 //                                            `starci app release gate` is its deprecated spelling): every release row, the L4 record and the tag, reusing the trusted cache
-//   starci app check [--cwd <dir>] [--json] [--gate <hfs|format|db|secrets|wiring|types|lint|test|sonar|uiaudit|build|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--env local|prod] [--level full|dev] [--fresh] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
+//   starci app check [--cwd <dir>] [--json] [--gate <hfs|format|db|secrets|wiring|types|lint|test|sonar|uiaudit|build|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--env local|prod] [--level full|dev] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
 //                                            every tracked path has a slot; required files exist; nothing forbidden or
 //                                            tracked-that-must-be-ignored; pins match; every managed file equals its render
 //                                            (sync/managed.mts, the .gitignore block and sonar-project.properties included); no empty or ghost
@@ -23,6 +23,7 @@
 //                                            those gates alone, with no parity and no cache verdict); sonar and codecov select the same combined baseline predictions, not
 //                                            server verdicts. --fresh is the escape hatch for a broken or suspect cache: it ignores the records, recomputes the selected
 //                                            families from scratch and writes the refreshed records (commit them, then run app check again). Never for routine use.
+//                                            --fresh-gate <family> (repeatable) recomputes only that selected family from scratch while the run still judges every family it selects: the release check's partial trust after a red cache verify. --verdict <file> writes what the run says about the committed cache (the sha, the families, pass or fail, forged records, whether the records changed): the verify shards upload it.
 //                                            --env local|prod (default local) says what the run is judged fit for: both judge the same code checks; local lists the findings only a
 //                                            local-registry loop causes (failure-codes.yaml `localOnly`) as report-only, prod (the hook, CI, the release gate) blocks on them.
 //                                            Each family prints one diagnosis line (full or diff and why, checked, reused, findings new, known, fixed);
@@ -148,6 +149,9 @@ import { CHECK_LEVELS, checkLevelOf, FAST_FAMILIES, FAST_GATES, FAST_SKIPPED, fa
 import { TSC_HEAP_ENV } from '../cache/types-family.mjs';
 import { createDiskSession, type DiskSession } from '../cache/session.mjs';
 import { freshnessFindings } from '../cache/freshness.mjs';
+import { git as cacheGit } from '../cache/git.mjs';
+import { FORGED } from '../cache/trust.mjs';
+import { checkVerdictOf } from '../release/cache-verify-verdict.mjs';
 import { CHECK_ENVS, checkEnvOf, judgedForEnv, localOnlyCodes, localReported, localVerdictLine, trackedForEnv, type CheckEnv } from '../runtime/scripts/hfs/check-env.mjs';
 import { identityGuardFindings } from '../runtime/scripts/hfs/secret-identity-guard.mjs';
 import { cutoverDeclarationFindings, cutoverLines, cutoverReports, judgedForCutover, type CutoverReport } from '../runtime/scripts/hfs/check-cutover.mjs';
@@ -259,6 +263,8 @@ const DATABASE_VERBS = new Map<string | undefined, (argv: string[], io: VerbIo) 
 const ADD_FLAGS: FlagTable = { value: ['--event', '--from', '--service', '--connection', '--owner', '--failed', '--done', '--shapes', '--read', '--app', '--kind', '--blocks', '--tabs', '--isolation', '--env-prefix'], boolean: ['--fe', '--form'] };
 /** The repeatable selector of `app check`; its values are the canonical family vocabulary. */
 const GATE_FLAGS = ['--gate'] as const;
+/** The lists `app check` takes: the families to run, and the families to recompute from scratch while the run still judges all it selects (`--fresh-gate`, the release's partial trust). */
+const CHECK_LISTS = ['--gate', '--fresh-gate'] as const;
 /** Both quality selectors dispatch to the existing combined Sonar/Codecov baseline family. */
 const CHECK_GATES = [...FAMILIES, 'codecov'] as const;
 const PARSED: Record<string, ParsedVerb> = {
@@ -272,7 +278,7 @@ const PARSED: Record<string, ParsedVerb> = {
       { operands: 'image', flags: [] },
     ],
   },
-  check: { run: checkMain, value: ['--coverage-from', '--shard', '--side', '--out', '--env', '--level'], list: GATE_FLAGS, boolean: ['--json', '--staged', '--fix', '--fresh', '--profile', '--ratchet'], forms: [{ only: { boolean: ['--json', '--fix', '--fresh'], list: GATE_FLAGS, value: ['--coverage-from', '--shard', '--side', '--out', '--env', '--level'] } }, { only: { boolean: ['--staged'] } }, { only: { boolean: ['--ratchet'] } }, { only: { boolean: ['--profile', '--json'], list: GATE_FLAGS } }] },
+  check: { run: checkMain, value: ['--coverage-from', '--shard', '--side', '--out', '--env', '--level', '--verdict'], list: CHECK_LISTS, boolean: ['--json', '--staged', '--fix', '--fresh', '--profile', '--ratchet'], forms: [{ only: { boolean: ['--json', '--fix', '--fresh'], list: CHECK_LISTS, value: ['--coverage-from', '--shard', '--side', '--out', '--env', '--level', '--verdict'] } }, { only: { boolean: ['--staged'] } }, { only: { boolean: ['--ratchet'] } }, { only: { boolean: ['--profile', '--json'], list: GATE_FLAGS } }] },
   slot: { run: slotMain, boolean: ['--json'], forms: [{ operands: '<path>' }] },
   emit: { run: emitMain, forms: [{}] },
 };
@@ -468,6 +474,27 @@ function selectedFamilies(opts: Opts, fallback: readonly FamilyId[]): Set<Family
     return family;
   });
   return new Set(given.length > 0 ? given : fallback);
+}
+
+/** The families a list flag names (`--fresh-gate test`), each one of FAMILIES (`codecov` is the sonar family, as for --gate). */
+function familiesNamed(opts: Opts, flag: string): Set<FamilyId> {
+  return new Set((listFlag(opts, flag) ?? []).map((value) => {
+    const family = FAMILIES.find((candidate) => candidate === (value === 'codecov' ? 'sonar' : value));
+    if (family === undefined) throw new UsageError(`--${flag} accepts ${CHECK_GATES.join('|')}; got ${JSON.stringify(value)}`);
+    return family;
+  }));
+}
+
+/**
+ * `--verdict <file>`: what this run says about the committed cache, for the release check to read after a red cache verify (release/cache-verify-verdict.mts): the sha, the
+ * families it ran, whether it passed, how many committed records it found forged, and whether it left the cache folder different from its commit (the unwarmed condition
+ * the verify workflow also asserts; null when git cannot say, which the reader treats as a mismatch).
+ */
+export function writeCheckVerdict(file: string, repoRoot: string, run: { families: Iterable<FamilyId>; side: string | undefined; ok: boolean; forged: number }): void {
+  const head = cacheGit(repoRoot, ['rev-parse', 'HEAD']);
+  const status = cacheGit(repoRoot, ['status', '--porcelain', '--untracked-files=all', '--', CACHE_DIR]);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `${JSON.stringify(checkVerdictOf({ ...run, head: head.ok ? head.stdout.trim() : '', recordsChanged: status.ok ? status.stdout.trim() !== '' : null }), null, 2)}\n`);
 }
 
 /** How a verb uses the cache: `normal` reads and writes it, `bypass` neither reads nor writes. */
@@ -932,6 +959,9 @@ async function checkMain(opts: Opts, io: AppIo): Promise<number> {
   const sonarOut = valueFlag(opts, 'out');
   const fix = booleanFlag(opts, 'fix') === true;
   const fresh = booleanFlag(opts, 'fresh') === true;
+  const freshGates = familiesNamed(opts, 'fresh-gate');
+  if (fresh && freshGates.size > 0) throw new UsageError('--fresh recomputes every selected family; it takes no --fresh-gate');
+  const verdictFile = valueFlag(opts, 'verdict');
   const env = checkEnvOf(valueFlag(opts, 'env'));
   if (env === undefined) throw new UsageError(`--env accepts ${CHECK_ENVS.join('|')}; got ${JSON.stringify(valueFlag(opts, 'env'))}`);
   const level = checkLevelOf(valueFlag(opts, 'level'));
@@ -946,6 +976,7 @@ async function checkMain(opts: Opts, io: AppIo): Promise<number> {
   if (side !== undefined && !['be', 'fe', PACKAGES].includes(side)) throw new UsageError('LINT_SIDE_INVALID: --side is be, fe or packages');
   if (fix && !explicit.has('lint')) throw new UsageError('--fix runs the linters and needs --gate lint');
   if (shard !== undefined) {
+    if (freshGates.size > 0 || verdictFile !== undefined) throw new UsageError('--shard <i>/<n> records nothing: it takes no --fresh-gate or --verdict');
     if (side !== undefined || sonarOut !== undefined) throw new UsageError('--shard <i>/<n> takes no --side or --out');
     // A selected test shard is always a whole-unit shard, in the shape the coverage merge reads; nothing is recorded.
     const match = /^(\d+)\/(\d+)$/.exec(shard);
@@ -960,12 +991,14 @@ async function checkMain(opts: Opts, io: AppIo): Promise<number> {
   const whole = level === 'full' && explicit.size === 0 && side === undefined && coverageFrom === undefined && !fix;
   const selected = explicit.size > 0 ? explicit : coverageFrom === undefined ? new Set<FamilyId>(whole ? [...DEFAULT_FAMILIES, ...PARITY_FAMILIES] : DEFAULT_FAMILIES) : new Set<FamilyId>();
   // --fresh: the selected families ignore their records and are recomputed from scratch (and written back).
-  const full = fresh ? new Set(selected) : undefined;
+  // --fresh-gate: only the named families among the selected ones are recomputed; a named family the run does not select has nothing to recompute.
+  const full = fresh ? new Set(selected) : freshGates.size > 0 ? new Set([...freshGates].filter((family) => selected.has(family))) : undefined;
   const { result, seconds, raw } = await checkRun({ io, selected, full, use: coverageFrom !== undefined && explicit.size === 0 ? 'bypass' : 'normal', coverageFrom, side, fix, whole, env, level });
   if (sonarOut !== undefined) writeSonarImport({ repoRoot, file: path.resolve(repoRoot, sonarOut), findings: result.findings, raw, side });
   if (opts.json) out(`${JSON.stringify(result, null, 2)}\n`);
   else { printCheck(result, out); printCheckProofs(result, out); if (result.gate.line) out(`${result.gate.line}\n`); }
   const exit = result.eslint?.errors.length ? 2 : result.ok ? 0 : 1;
+  if (verdictFile !== undefined) writeCheckVerdict(path.resolve(repoRoot, verdictFile), repoRoot, { families: selected, side, ok: result.ok === true, forged: result.findings.filter((finding: { code?: string }) => finding.code === FORGED).length });
   writeRunLog(repoRoot, { command: `check${level === 'dev' ? ' --level dev' : ''}${[...new Set(listFlag(opts, 'gate') ?? [])].map((gate) => ` --gate ${gate}`).join('')}${side === undefined ? '' : ` --side ${side}`}${fix ? ' --fix' : ''}${fresh ? ' --fresh' : ''}${coverageFrom === undefined ? '' : ` --coverage-from ${JSON.stringify(coverageFrom)}`}`, seconds, exit, families: (result.families as FamilyReport[]).map((report) => ({ ...report, seconds: (result.steps as Dynamic[] | undefined)?.find((row) => row.step === report.family || (row.step === 'hfs' && report.family === 'secrets'))?.seconds ?? 0 })) }, io.env);
   return exit;
 }

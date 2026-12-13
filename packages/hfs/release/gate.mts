@@ -50,7 +50,7 @@ export interface ChosenTag { tag: string; state: 'on-head' | 'taken' | 'free' }
 /** The facts known before a gate runs. */
 export interface Facts { head: string; chosen: ChosenTag; red: string[]; out: string[] }
 /** The options of one gate run. */
-export interface RunOptions { dir: string; platform: string; credentialNames: string[]; preface?: string; fresh?: boolean }
+export interface RunOptions { dir: string; platform: string; credentialNames: string[]; preface?: string; fresh?: boolean; freshFamilies?: readonly string[] }
 
 export const RELEASE_CODE = 'RELEASE_CONFIG_INVALID';
 const SONAR_UNREACHABLE = 'SONAR_UNREACHABLE';
@@ -79,8 +79,15 @@ const WRAPPED = new Set(['npm', 'npx']);
 export const APP_CHECK_COMMAND: readonly string[] = ['npx', 'starci', 'app', 'check', '--env', 'prod'];
 const isAppCheck = (command: readonly string[]): boolean => command.length === APP_CHECK_COMMAND.length && command.every((word, index) => word === APP_CHECK_COMMAND[index]);
 
-/** The command a gate row runs: in a fresh run the `app check --env prod` row gains `--fresh`, every other row is unchanged. */
-export const rowCommand = (command: readonly string[], fresh: boolean): readonly string[] => (fresh && isAppCheck(command) ? [...command, '--fresh'] : command);
+/**
+ * The command a gate row runs: in a fresh run the `app check --env prod` row gains `--fresh`; under a partial trust it gains `--fresh-gate <family>` for each family the
+ * red verify did not prove, so those recompute while the rest reuse the committed records. Every other row is unchanged.
+ */
+export const rowCommand = (command: readonly string[], fresh: boolean, freshFamilies: readonly string[] = []): readonly string[] => {
+  if (!isAppCheck(command)) return command;
+  if (fresh) return [...command, '--fresh'];
+  return freshFamilies.length === 0 ? command : [...command, ...freshFamilies.flatMap((family) => ['--fresh-gate', family])];
+};
 const SCRIPT_GATES = ['format:check', 'typecheck', 'build:be', 'lint', 'db:lint', 'build:fe', 'test'];
 // The world layers (integration, e2e and contract: `test:integration`, `test:e2e`, `test:contract`) are no default row of the gate: they run only when someone asks for
 // them (`npm run test:e2e`), never from a hook, a workflow, a lane or this gate (R12). A row an app declares of its own under `release.gates` stays its own choice.
@@ -428,10 +435,10 @@ async function execute(ctx: VerbContext, gate: Gate, argv: { command: string; ar
   return ctx.heavy({ kind, label: `release gate ${gate.name}`, cwd: ctx.cwd, argv: [argv.command, ...argv.args], env });
 }
 
-export async function runGate(ctx: VerbContext, gate: Gate, { dir, platform, credentialNames, preface = '', fresh = false }: RunOptions): Promise<GateRow> {
+export async function runGate(ctx: VerbContext, gate: Gate, { dir, platform, credentialNames, preface = '', fresh = false, freshFamilies = [] }: RunOptions): Promise<GateRow> {
   const log = path.join(dir, `${gate.name}.log`);
   const started = ctx.now();
-  const [command, args] = launch([...rowCommand(gate.command, fresh)], platform);
+  const [command, args] = launch([...rowCommand(gate.command, fresh, freshFamilies)], platform);
   // The native scanner alone consumes Sonar credentials; ordinary gates cannot inherit or reintroduce them.
   const env = { ...ctx.env, ...(gate.provider ? gate.env : withoutCredentials(gate.env, credentialNames)) };
   const run = await execute(ctx, gate, { command, args }, env);
@@ -636,7 +643,13 @@ function backfillRed(ctx: VerbContext, { common, urgent, failed, openTicket }: {
 }
 
 /** What a release check does with the committed cache: `diff` reuses the trusted records, `fresh` recomputes every family; `because` says why. */
-export interface CachePlan { readonly fresh: boolean; readonly line: string; readonly cache: { readonly use: 'diff' | 'fresh'; readonly because: 'verify-green' | 'asked' | 'verify-locked' | 'verify-unread'; readonly verify: string | null } }
+export interface CachePlan {
+  readonly fresh: boolean;
+  /** The families a partial trust runs fresh (`partial`); empty otherwise. */
+  readonly freshFamilies: readonly string[];
+  readonly line: string;
+  readonly cache: { readonly use: 'diff' | 'partial' | 'fresh'; readonly because: 'verify-green' | 'verify-partial' | 'asked' | 'verify-locked' | 'verify-unread'; readonly verify: string | null; readonly families?: readonly string[] };
+}
 
 /** The plan line `--full` adds: it is accepted, and it changes nothing. */
 export const FULL_NOTE = 'full           --full changes nothing: the release check always runs every row, and it no longer means --fresh (pass --fresh to recompute every family)';
@@ -646,10 +659,11 @@ export const FULL_NOTE = 'full           --full changes nothing: the release che
  * lock decides: open (green, or no verify yet) reuses the committed records diff-only, locked or unread runs fresh, never refuses.
  */
 export function cachePlan(ctx: VerbContext, defaultBranch: string, head: string, options: { fresh?: boolean; readLock?: (ctx: VerbContext, defaultBranch: string, sha?: string) => VerifyLock }): CachePlan {
-  if (options.fresh === true) return { fresh: true, line: 'cache          fresh (--fresh): the app-check row runs `app check --env prod --fresh` (every family recomputed, the records rewritten); the rows it covers reuse that verdict', cache: { use: 'fresh', because: 'asked', verify: null } };
+  if (options.fresh === true) return { fresh: true, freshFamilies: [], line: 'cache          fresh (--fresh): the app-check row runs `app check --env prod --fresh` (every family recomputed, the records rewritten); the rows it covers reuse that verdict', cache: { use: 'fresh', because: 'asked', verify: null } };
   const lock = (options.readLock ?? readVerifyLock)(ctx, defaultBranch, head);
-  if (lock.state === 'open') return { fresh: false, line: `cache          diff-only against the committed cache; ${lock.line}`, cache: { use: 'diff', because: 'verify-green', verify: lock.line } };
-  return { fresh: true, line: `cache          fresh, the committed cache is not trusted: ${lock.line}; the app-check row runs \`app check --env prod --fresh\` and the rows it covers reuse that verdict`,
+  if (lock.state === 'partial') return { fresh: false, freshFamilies: lock.distrust ?? [], line: `cache          diff-only against the committed cache except ${(lock.distrust ?? []).join(', ')}, which run fresh (\`--fresh-gate\`); ${lock.line}`, cache: { use: 'partial', because: 'verify-partial', verify: lock.line, families: lock.distrust ?? [] } };
+  if (lock.state === 'open') return { fresh: false, freshFamilies: [], line: `cache          diff-only against the committed cache; ${lock.line}`, cache: { use: 'diff', because: 'verify-green', verify: lock.line } };
+  return { fresh: true, freshFamilies: [], line: `cache          fresh, the committed cache is not trusted: ${lock.line}; the app-check row runs \`app check --env prod --fresh\` and the rows it covers reuse that verdict`,
     cache: { use: 'fresh', because: lock.state === 'locked' ? 'verify-locked' : 'verify-unread', verify: lock.line } };
 }
 
@@ -685,12 +699,12 @@ export async function releaseGate(ctx: VerbContext, config: ReleaseConfig, optio
   if (urgent?.backfill?.state === 'promoted') return { ok: true, lines: [...plan, `back-fill already promoted ${urgent.tag} to ${urgent.backfill.l4}. Nothing to do.`], data: { ...base, red: [], executed: false, promoted: true } };
   if (facts.red.length > 0) return { ok: false, lines: [...plan, ...facts.red.map((item) => `RED: ${item}`), 'nothing was run.'], data: { ...base, red: facts.red, executed: false } };
   // The check reuses the warm cache by default, trusted only while the cache verify is green (or none has run yet); a red or unreadable verify, or --fresh, runs fresh.
-  const { fresh, line: cacheLine, cache } = cachePlan(ctx, config.defaultBranch, facts.head, options);
+  const { fresh, freshFamilies, line: cacheLine, cache } = cachePlan(ctx, config.defaultBranch, facts.head, options);
   plan.push(cacheLine);
   if (options.full === true) plan.push(FULL_NOTE);
   const data = { ...base, cache };
   if (options.execute !== true) return { ok: true, lines: [...plan, '', 'dry run: no gate was run, nothing written. preconditions OK.'], data: { ...data, red: [], executed: false } };
-  const results = await runAll(ctx, config, { dir, common, head: facts.head, platform: options.platform ?? process.platform, credentialNames, fresh });
+  const results = await runAll(ctx, config, { dir, common, head: facts.head, platform: options.platform ?? process.platform, credentialNames, fresh, freshFamilies });
   const report = results.map(reportLine);
   const failed = results.filter((result) => !result.pass);
   if (failed.length > 0 && urgent) {

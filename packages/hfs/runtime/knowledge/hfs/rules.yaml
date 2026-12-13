@@ -4543,10 +4543,12 @@ rules:
       - {kind: hfs, id: check-cache, at: packages/hfs/cache/trust.mjs}
       - {kind: hfs, id: check-cache-fresh, at: packages/hfs/cache/freshness.mjs}
       - {kind: hfs, id: release-cache-verify-lock, at: packages/hfs/release/cache-verify-lock.mjs}
+      - {kind: hfs, id: release-cache-verify-verdict, at: packages/hfs/release/cache-verify-verdict.mjs}
     proves:
       - packages/hfs/src/hfs-check-cache.spec.mjs
       - packages/hfs/src/check-cache-freshness.spec.mjs
       - packages/hfs/src/release-cache-verify-lock.spec.mjs
+      - packages/hfs/src/release-cache-verify-verdict.spec.mjs
     exemplifiedBy:
       - packages/hfs/src/hfs-check-cache.spec.mjs
     witness:

@@ -3,7 +3,9 @@
 # workflow proves that trust. It is sharded the way ci.yml is: one job per family, each `starci app check --env prod --fresh --gate <family>` (the lint family once per
 # side), so no job takes the time of a whole fresh run. A job recomputes its family from scratch and fails when the committed records are not the ones it produced
 # (the `git status` step below; `app check` itself reports an unwarmed cache as info only); the verdict job is green only when every shard is. It runs every night on the default branch, and on dispatch on any branch for that
-# branch's head: a green run for the sha of a release lets its release check reuse the cache, and a red one (HFS_CHECK_CACHE_VERIFY_LOCKED) makes that check run fresh until a green one.
+# branch's head: a green run for the sha of a release lets its release check reuse the cache, and a red one (HFS_CHECK_CACHE_VERIFY_LOCKED) makes that check run fresh until a green one,
+# except that each shard also uploads its verdict (`--verdict`, the artifact verify-verdict-<n>, red or green): a run red only because some families' checks failed, with no forged
+# or rewritten record, lets the release check reuse every other family and run those fresh (packages/hfs/release/cache-verify-verdict.mts).
 # An app that builds images also gets the job image-verify beside the shards: it rebuilds one deployed image at random from its source, ignoring every reuse, and compares it with the
 # build the registry holds under that source's in-<key> tag (contexts/project/cicd.md, "Image source keys"). It is not a part of the verdict: a red one says a key misses an input.
 name: cache verify
@@ -41,7 +43,7 @@ jobs:
         if: ${{ startsWith(matrix.args, '--gate lint') }}
         run: {{ciLintInputs}}
       - name: verify the committed cache
-        run: npx --no-install starci app check --env prod --fresh ${{ matrix.args }}
+        run: npx --no-install starci app check --env prod --fresh ${{ matrix.args }} --verdict "${{ runner.temp }}/verify-verdict.json"
         env:
           NODE_OPTIONS: {{nodeOptions}}
       - name: the committed records are the ones this family wrote
@@ -53,6 +55,12 @@ jobs:
             echo "$changed" | head -20
             exit 1
           fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && hashFiles(format('{0}/verify-verdict.json', runner.temp)) != ''
+        with:
+          name: verify-verdict-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/verify-verdict.json
+          retention-days: 30
 {{imageVerifyJob}}
   verdict:
     needs: [verify]
