@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.247 - 2026-12-13
+
+- Changed (h-buildkit-memory, owner 2026-12-13): the remote BuildKit's memory limit is 24G, was 8G (`ops/vps/services/buildkit/service.yaml` limits.memory, which renders both `mem_limit` and `memswap_limit`; the `ops/host-roles.yaml` placement limits follow). NIVO's `web` Next.js build (about 6 GB anonymous) was OOM-killed twice by the buildkitd cgroup (exit 137, `memory.events` oom_kill 2) while the 128 GB host had 59 GB free. Parallelism stays 4. A spec pins the rendered limits and that sv-hk-1 fits beside the app reserve (`judgeBuildkitCapacity`, `services.capacity` keepMemory 4G).
+
 ## 1.1.0-alpha.246 - 2026-12-13
 
 - Changed: the CLI requires @starci/hfs@6.17.70, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
