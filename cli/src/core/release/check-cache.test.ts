@@ -11,8 +11,8 @@ import { captureGitSync } from "../../shared/git.js"
 import { listPackages } from "../../shared/workspace.js"
 import { affectedBy, climbsToRoot, outsideReads } from "./affected.js"
 import type { Affected } from "./affected.js"
-import { bookOf, CACHE_FORMAT, ciReuse, closureOf, FORGED, keyParts, loadPrimitives, readTreeFiles, recordFile, STEPS_VERSION, treeKeys, verifyTrust, writeRecords } from "./check-cache.js"
-import type { VerifyRun } from "./check-cache.js"
+import { bookOf, CACHE_FORMAT, ciReuse, closureOf, FORGED, isCachedKind, keyParts, loadPrimitives, parseVerdict, readTreeFiles, recordFile, STEPS_VERSION, treeKeys, trustOf, VERDICT_SCHEMA, verdictOf, verifyTrust, writeRecords } from "./check-cache.js"
+import type { Verdict, VerifyRun } from "./check-cache.js"
 import { openGateCache, runHarnessGate } from "./gate.js"
 import type { GateStep, StepRunner } from "./gate.js"
 
@@ -251,13 +251,126 @@ void test("CI reuses only the records of the trusted base, never the commit's ow
 })
 
 void test("the full gate trusts the records while the newest finished verify run of main or of the sha is green, or none ran", () => {
-    const run = (over: Partial<VerifyRun>): VerifyRun => ({ status: "completed", conclusion: "success", headSha: "a", headBranch: "main", url: "u", createdAt: "2026-11-26T00:00:00Z", ...over })
+    const run = (over: Partial<VerifyRun>): VerifyRun => ({ databaseId: 1, status: "completed", conclusion: "success", headSha: "a", headBranch: "main", url: "u", createdAt: "2026-11-26T00:00:00Z", ...over })
     assert.equal(verifyTrust([], "h").trusted, true)
     assert.equal(verifyTrust(undefined, "h").trusted, false, "an unreadable list proves nothing")
     assert.equal(verifyTrust([run({ conclusion: "failure" })], "h").trusted, false)
     assert.equal(verifyTrust([run({ conclusion: "failure" }), run({ createdAt: "2026-11-27T00:00:00Z", headBranch: "dev", headSha: "h" })], "h").trusted, true, "a newer green run for the gated sha clears a red main")
     assert.equal(verifyTrust([run({ conclusion: "cancelled", createdAt: "2026-11-27T00:00:00Z" }), run({ conclusion: "failure" })], "h").trusted, false, "a cancelled run is no verdict")
     assert.equal(verifyTrust([run({ headBranch: "lane/x", headSha: "z", conclusion: "failure" })], "h").trusted, true, "a run of another branch and sha does not speak for the release")
+})
+
+/** A red verify run of main on the sha `head`, and the full gate's reuse under it: the cached steps the gate reused and the ones it ran, by `<kind> <dir>`. */
+const fullGateUnder = async (repo: Repo, verdict: (run: VerifyRun) => Promise<string | undefined>, runs?: VerifyRun[]) => {
+    const plan = await fullPlan(repo)
+    const red: VerifyRun = { databaseId: 7, status: "completed", conclusion: "failure", headSha: "nightly", headBranch: "main", url: "https://runs/7", createdAt: "2026-12-13T00:00:00Z" }
+    const cache = await openGateCache(repo.root, plan, "full", false, plan.head, () => Promise.resolve(runs ?? [red]), verdict)
+    const runner = fakeRunner()
+    const gate = await runHarnessGate(repo.root, plan, "full", scriptsIn(repo), runner.run, () => undefined, cache.reusable)
+    const cached = gate.steps.filter((step) => isCachedKind(step.kind))
+    const label = (step: { readonly kind: string; readonly dir: string }): string => `${step.kind} ${step.dir}`
+    return { line: cache.line, reused: cached.filter((step) => step.ok === "reused").map(label).toSorted((left, right) => left.localeCompare(right)), ranFor: (kind: string, dir: string) => cached.some((step) => step.kind === kind && step.dir === dir && step.ok === true) }
+}
+
+/** The verdict file of a nightly whose run is for sha `nightly`. */
+const verdictFile = (over: Partial<Verdict> = {}): string => JSON.stringify({ schema: VERDICT_SCHEMA, head: "nightly", forged: 0, unverified: [], ...over })
+
+/** A repository whose every cached step has a green record at the current tree, as a gate on a lane leaves it. */
+const warmRepo = async (): Promise<Repo> => {
+    const repo = harnessLike()
+    await gateOnce(repo)
+    return repo
+}
+
+void test("trust per step: a red verify caused by one failed test trusts every other record, and the failed step runs", async () => {
+    const repo = await warmRepo()
+    try {
+        const all = (await fullGateUnder(repo, () => Promise.resolve(verdictFile({ unverified: [] })), [])).reused
+        assert.ok(all.includes("test packages/heroicons") && all.includes("typecheck cli"), `a green or absent verify reuses everything (${all.join(", ")})`)
+        const under = await fullGateUnder(repo, () => Promise.resolve(verdictFile({ unverified: [{ dir: "packages/heroicons", step: "test" }] })))
+        for (const step of all) {
+            // The build of the folder a running step needs is preparation and runs, though its own record holds.
+            if (step === "build packages/heroicons") continue
+            assert.equal(under.reused.includes(step), step !== "test packages/heroicons", `${step}: ${step === "test packages/heroicons" ? "runs" : "is reused"}`)
+        }
+        assert.ok(under.ranFor("test", "packages/heroicons"), "the failed step ran")
+        assert.match(under.line, /red/)
+        assert.match(under.line, /packages\/heroicons test/)
+    } finally {
+        repo.done()
+    }
+})
+
+void test("trust per step: a failed build names the steps skipped behind it, so the steps that depend on it run and the others are reused", async () => {
+    const repo = await warmRepo()
+    try {
+        // The verdict a real fresh gate writes when grammar's build is red: gallery installs grammar, so its steps are skipped behind it.
+        repo.commit({ "packages/grammar/src/tabs.ts": "export const tabs = 2\n" })
+        const fresh = await gateOnce(repo, { fresh: true, red: ["build packages/grammar"] })
+        const verdict = verdictOf(fresh.gate.steps, fresh.forged.length, "nightly")
+        const named = verdict.unverified.map((ref) => `${ref.step} ${ref.dir}`)
+        assert.ok(named.includes("build packages/grammar") && named.includes("test packages/gallery"), `the failed build and the steps skipped behind it are named: ${named.join(", ")}`)
+        assert.ok(!named.some((step) => step.endsWith("packages/heroicons")), "a package that does not need grammar is verified")
+        const under = await fullGateUnder(repo, () => Promise.resolve(JSON.stringify(verdict)))
+        for (const step of named) assert.ok(!under.reused.includes(step.replace("types", "typecheck")), `${step} is not reused`)
+        assert.ok(under.reused.includes("test packages/heroicons") && under.reused.includes("build packages/heroicons"), "the packages the red build does not touch are reused")
+    } finally {
+        repo.done()
+    }
+})
+
+void test("trust per step: a red verify that found a forged record, or whose verdict is missing, unreadable, foreign or explains nothing, trusts nothing", async () => {
+    const repo = await warmRepo()
+    try {
+        const named = { unverified: [{ dir: "packages/heroicons", step: "test" }] }
+        const cases: readonly (readonly [string, (run: VerifyRun) => Promise<string | undefined>])[] = [
+            ["a forged record", () => Promise.resolve(verdictFile({ ...named, forged: 1 }))],
+            ["no verdict uploaded", () => Promise.resolve(undefined)],
+            ["a verdict that cannot be fetched", () => Promise.reject(new Error("gh"))],
+            ["a verdict that is not JSON", () => Promise.resolve("not json")],
+            ["another schema", () => Promise.resolve(JSON.stringify({ schema: "other@1", head: "nightly", forged: 0, ...named }))],
+            ["another sha", () => Promise.resolve(verdictFile({ ...named, head: "other" }))],
+            ["a malformed step", () => Promise.resolve(verdictFile({ unverified: [{ dir: 1, step: "test" }] as never }))],
+            ["a red run no step explains", () => Promise.resolve(verdictFile())],
+        ]
+        for (const [name, verdict] of cases) assert.deepEqual((await fullGateUnder(repo, verdict)).reused, [], `${name}: nothing is reused`)
+        const unreadable = await trustOf(undefined, "h", () => Promise.resolve(verdictFile(named)))
+        assert.equal(unreadable.trusted, false, "an unreadable run list trusts nothing, with or without a verdict")
+        assert.equal(unreadable.distrusted("packages/heroicons", "build"), true)
+    } finally {
+        repo.done()
+    }
+})
+
+void test("trust per step: a green verify reuses every record, and a verdict is only read for a red run", async () => {
+    const repo = await warmRepo()
+    try {
+        let read = 0
+        const green: VerifyRun = { databaseId: 8, status: "completed", conclusion: "success", headSha: "nightly", headBranch: "main", url: "u", createdAt: "2026-12-13T00:00:00Z" }
+        const under = await fullGateUnder(repo, () => {
+            read += 1
+            return Promise.resolve(undefined)
+        }, [green])
+        assert.equal(read, 0, "no verdict is read for a green run")
+        assert.ok(under.reused.length > 0 && under.reused.includes("test packages/heroicons"))
+    } finally {
+        repo.done()
+    }
+})
+
+void test("the verdict a fresh gate writes names the cached steps that ran red or were skipped behind a red build, counts the forged records, and reads back", () => {
+    const steps = [
+        { kind: "install", dir: "packages/a", ok: false as const },
+        { kind: "build", dir: "packages/a", ok: false as const },
+        { kind: "typecheck", dir: "packages/a", ok: "skipped" as const },
+        { kind: "test", dir: "packages/b", ok: false as const },
+        { kind: "test", dir: "packages/c", ok: true as const },
+        { kind: "check", dir: "cli", ok: false as const },
+    ]
+    const verdict = verdictOf(steps, 2, "sha")
+    assert.deepEqual(verdict, { schema: VERDICT_SCHEMA, head: "sha", forged: 2, unverified: [{ dir: "packages/a", step: "build" }, { dir: "packages/a", step: "types" }, { dir: "packages/b", step: "test" }] })
+    assert.deepEqual(parseVerdict(JSON.stringify(verdict), "sha"), verdict)
+    assert.equal(parseVerdict(JSON.stringify(verdict), "other"), undefined)
 })
 
 void test("writing records prunes the files of a node that is gone, of a step no longer cached, and of another format or steps version; it keeps the current ones", async () => {

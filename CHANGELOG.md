@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.249 - 2026-12-14
+
+- Changed (h-cache-trust-per-step): a red nightly `cache-verify.yml` no longer distrusts every committed check record. `check --fresh --verdict <file>` writes `starci/check-verdict@1` (the sha, how many forged or contradicted records it found, and the cached steps that ran red or were skipped behind a red install or build); the nightly uploads it as the artifact `cache-verify-verdict`, red or green. `starci check --release` reads it when the newest run is red: with no forged record and at least one named step it reuses every record except those steps', so one flaky spec reruns one step, not the train. A forged or contradicted record, a missing, unreadable or foreign verdict, or a red no step explains still trusts nothing; a green or absent verify trusts everything, as before.
+
 ## 1.1.0-alpha.248 - 2026-12-13
 
 - Changed (h-buildkit-32g-restart, owner 2026-12-13): the remote BuildKit's memory limit is 32G, was 24G (`ops/vps/services/buildkit/service.yaml` limits.memory, which renders `mem_limit` and `memswap_limit`; `ops/host-roles.yaml` and contexts/harness/managed-vps.md follow). The spec pins it against sv-hk-1's measured figures (131242508 kB RAM, 56 CPUs, 469510468 kB free disk) beside the app reserve (`judgeBuildkitCapacity`), and a 32 GB box refuses it.
@@ -11,7 +15,6 @@ Versioned history starts at beta; earlier history is in git.
 ## 1.1.0-alpha.247 - 2026-12-13
 
 - Changed (h-buildkit-memory, owner 2026-12-13): the remote BuildKit's memory limit is 24G, was 8G (`ops/vps/services/buildkit/service.yaml` limits.memory, which renders both `mem_limit` and `memswap_limit`; the `ops/host-roles.yaml` placement limits follow). NIVO's `web` Next.js build (about 6 GB anonymous) was OOM-killed twice by the buildkitd cgroup (exit 137, `memory.events` oom_kill 2) while the 128 GB host had 59 GB free. Parallelism stays 4. A spec pins the rendered limits and that sv-hk-1 fits beside the app reserve (`judgeBuildkitCapacity`, `services.capacity` keepMemory 4G).
-
 ## 1.1.0-alpha.246 - 2026-12-13
 
 - Changed: the CLI requires @starci/hfs@6.17.70, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
