@@ -9,6 +9,10 @@
 #              image the checks ran beside is the image that ships. No mutable environment tag is ever written or deployed.
 #   evidence   an SBOM and provenance (mode=max) are attached to the pushed digest; a build that is not pushed only proves the Dockerfile builds.
 #   values     build arguments are public values (the browser receives them); a secret never enters an image build.
+#   parallel   at most ci.imageMaxParallel (default 4) images build at once (strategy.max-parallel; fail-fast false): one job per image would open that many ssh and
+#              buildx connections to a remote BuildKit at the same moment.
+#   retry      a TRANSIENT failure (network, the builder connection, a registry 5xx or 429) of the install, the key, a registry call or the build is retried twice (30 s, then 60 s)
+#              by bash in the step, naming the attempt and the matched pattern; any other failure fails the step at once. The build is `docker buildx build`, not an action, to be retried.
 #   sealed     an image whose public build values live in a sealed member is built by the job bound to the release environment, on a release
 #              tag run only (that environment is restricted to v* tags); every other image builds without an environment or a secret.
 # The workflow is read by anyone when the repository is public: it runs on GitHub-hosted runners only, and nothing it prints names a host.

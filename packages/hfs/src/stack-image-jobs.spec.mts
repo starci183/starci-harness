@@ -42,7 +42,7 @@ test('images.yml builds and publishes a job image and no deploy block names it',
   const workflow = stackWorkflowVariables(stack, 'demo', apps, '22').imageJobs ?? '';
   assert.match(workflow, /- name: migrate\n\s+file: \.starcistacks\/images\/migrate\/Dockerfile\n\s+deployed: false\n\s+args: false\n\s+job: true/);
   // `matrix.job == true`: an entry without job reads null, and `false || null` hands build-push-action an empty push (nivoos v0.0.23).
-  assert.match(workflow, /push: \$\{\{ inputs\.push && \(matrix\.deployed \|\| matrix\.job == true\) \}\}/);
+  assert.match(workflow, /PUSH: \$\{\{ inputs\.push && \(matrix\.deployed \|\| matrix\.job == true\) \}\}/);
   assert.match(workflow, /inputs\.release && inputs\.push && \(matrix\.deployed \|\| matrix\.job == true\)/);
   assert.doesNotMatch(workflow, /matrix\.job\)/, 'never a bare matrix.job');
   assert.doesNotMatch(workflow, /migrate \$\{\{/, 'it is no deployed service');
@@ -51,7 +51,7 @@ test('images.yml builds and publishes a job image and no deploy block names it',
 test('an app that declares no job image renders the workflow it always did', () => {
   const stack = declaredStack({ environments: DECLARATION.environments });
   const workflow = stackWorkflowVariables(stack, 'demo', imageApps(app, undefined, stack.images, stack.jobImages), '22').imageJobs ?? '';
-  assert.match(workflow, /push: \$\{\{ inputs\.push && matrix\.deployed \}\}/);
+  assert.match(workflow, /PUSH: \$\{\{ inputs\.push && matrix\.deployed \}\}/);
   assert.doesNotMatch(workflow, /matrix\.job|job: true/);
 });
 

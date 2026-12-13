@@ -364,7 +364,7 @@ app without root packages renders no such step.
 
 **Images.** One job per declared image (`deploy.images` of every environment, merged by app), in parallel with the
 checks, so the deploy waits for `max(checks, images)` instead of their sum. Each builds with `docker/setup-buildx-action`
-and `docker/build-push-action` and pushes to the declared registry (`services.registry`, GHCR by default, logged in
+and a bash `docker buildx build` (see "Image concurrency and transient failures" below) and pushes to the declared registry (`services.registry`, GHCR by default, logged in
 with the job's `GITHUB_TOKEN` and `packages: write`):
 
 - tags `sha-<40 hex>` always, `v<version>` on a tag run; no mutable environment tag is ever deployed or written (the
@@ -383,7 +383,28 @@ with the job's `GITHUB_TOKEN` and `packages: write`):
   `ci.imageBuilder: buildkit-host` (an app on its own runner, `ci.runner` self-hosted or variable; owner 2026-12-11) builds through the BuildKit
   daemon the runner names in its environment variable `BUILDKIT_HOST` (`docker buildx create --driver remote`), with no fallback: a runner
   without it fails the job by name; on the hosted image the runner's own builder stays;
+- at most `ci.imageMaxParallel` image jobs run at once (default 4, see below);
 - the job's outputs are `<service>=<repo>@sha256:<digest>` per image, the only form the deploy accepts.
+
+**Image concurrency and transient failures** (owner 2026-12-13; NIVO v0.0.29 ran its 13 image jobs at once against the remote BuildKit on sv-hk-1: three failed at connection
+setup, `context deadline exceeded`, `error reading server preface: EOF`, `failed to list workers`, one at `npm ci` with `ECONNRESET`, on an idle machine).
+
+- *The cap.* `ci.imageMaxParallel` in `.starcistacks/application-stacks.yaml`, beside `ci.imageBuilder` and `ci.imageCache`: a positive integer, default **4**, rendered as
+  `strategy.max-parallel` of the `image` and `image-sealed` matrices of `images.yml`; `fail-fast` stays `false`, so one failed image cancels no other. The schema refuses `0`, a negative
+  number, a fraction and a non-number. The other matrices open no builder connection (`image-verify` is one job on the runner's builder; the chart job pushes charts), so they carry no cap.
+- *The retry.* The image jobs retry only a **transient** failure, generated bash and no third-party action: the `npm ci` (the job also sets `npm_config_fetch_retries=5`,
+  `npm_config_fetch_retry_mintimeout=20000`, `npm_config_fetch_retry_maxtimeout=120000`), the source key, the registry lookups and `imagetools create` calls (reuse, the other names,
+  the release retag, the collect job) and the build. A failed attempt's output goes to a log (`tee`, so the job log shows it as before); if the last 200 lines match one of the patterns below the step prints
+  `::warning::<what>: attempt N of 3 failed on a transient failure (<pattern>), waiting S s before attempt N+1`, waits 30 s, then 60 s, and runs again, at most **two extra
+  attempts**. Anything else (a compile or type error, a failing test, a Dockerfile error, a missing tag) fails the step at the first attempt. The step keeps `set -euo pipefail` and its outputs.
+- *The list.* One constant, `TRANSIENT_FAILURE_PATTERNS` in `packages/hfs/sync/stack-images.mts` (extended regular expressions for `grep -E`):
+  network `ECONNRESET`, `ETIMEDOUT`, `EAI_AGAIN`, `socket hang up`, `Connection reset by peer`, `Connection timed out`; the builder connection
+  `context deadline exceeded`, `error reading server preface`, `failed to list workers`, `ssh: connect to host`, `kex_exchange_identification`, `Connection refused`, `Connection closed by`;
+  the registry `HTTP status: 50[234]`, `50[234] (Bad Gateway|Service Unavailable|Gateway Time-?out)`, `toomanyrequests`, `429 Too Many Requests`. A new transient message is added to that constant and to this list (a spec checks both).
+- *Why the build is bash.* A `uses:` step cannot be looped and its output cannot be read, so a retry that retried only transient failures could not be written around `docker/build-push-action`. The build is
+  `docker buildx build` with every input of the action as a flag (`--file`, `--build-arg`, `--platform`, `--tag`, `--label`, `--sbom=true`, `--provenance=mode=max`, `--cache-from/--cache-to`, `--push`). R269
+  (SBOM and provenance) already reads that form, and `HFS_RELEASE_TAG_MISMATCH` (release-provenance) now judges its `--tag` flags like the action's `tags`: a commit name or the key step's `in_tag`, never a release name. With
+  `ci.imageCache: gha` a bash build has no cache token, so the job first runs the pinned `crazy-max/ghaction-github-runtime`, which exports the job's runtime to the later steps; a registry cache (also every remote build) needs none.
 
 **Image source keys: nothing unchanged is built again** (owner 2026-12-13, master plan `_handoff/2026-12-13-master-plan-build-cache.md`).
 An image is a function of what its Dockerfile reads, so the images job names each build by that content and builds a content only once:
@@ -420,7 +441,7 @@ unit differs. The rule, the `runtimePublicEnv` declaration and the browser read 
 
 Pushing before the checks are green is deliberate (the owner's order: build, push, all pass, deploy): an image under
 `sha-<sha>` is immutable and inert until a release record names it. On a pull request the images build with
-`push: false` and no attestations.
+`--push` left out and the SBOM and provenance not attached to a pushed digest.
 
 **Verdict.** One job, `verdict`, needs every check job and the images and fails unless each required job succeeded or
 `plan` reused a green run. It is the single check name branch protection requires and the only job a deploy needs.

@@ -35,11 +35,37 @@ const publishedName = (image: StackImage): string => image.image ?? image.app;
 /** One environment that deploys: its deploy.kind (swarm or k3s), the deploy.auto, deploy.approval and deploy.platforms keys of its deploy block, and deploy.custody when it is ci-key (absent: environment). */
 export interface DeployEnvironment { name: string; /** Absent: swarm. */ kind?: 'swarm' | 'k3s'; auto: boolean; /** deploy.dispatch.actors of a k3s environment: only a manual run of k3s-deploy.yml by one of them deploys it. */ actors?: string[]; approval: 'none' | 'reviewers'; platforms: string[]; custody?: 'ci-key' }
 /** What the managed workflows render from the declaration. `environments` are the deploying ones in declared order; `imageCache` is ci.imageCache. */
-export interface DeclaredStack { images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (PROJECT-GALLERY-1 item 4); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null; /** `images.charts`: the Helm charts a release tag run publishes (an invalid list publishes none; R294 judges it). */ charts?: ChartPublish[]; /** Some environment runs docker-swarm: only then is stack-deploy.yml rendered. */ swarm?: boolean; /** Some k3s environment declares deploy.auto: only then is k3s-deploy.yml rendered. */ k3sCi?: boolean }
+export interface DeclaredStack { images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.imageMaxParallel: how many image builds run at once (strategy.max-parallel of images.yml); absent is DEFAULT_IMAGE_MAX_PARALLEL. */ imageMaxParallel?: number; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (PROJECT-GALLERY-1 item 4); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null; /** `images.charts`: the Helm charts a release tag run publishes (an invalid list publishes none; R294 judges it). */ charts?: ChartPublish[]; /** Some environment runs docker-swarm: only then is stack-deploy.yml rendered. */ swarm?: boolean; /** Some k3s environment declares deploy.auto: only then is k3s-deploy.yml rendered. */ k3sCi?: boolean }
 
 /** Where the images job builds: on the hosted runner (default) or through the remote BuildKit of a managed VPS, with the runner as fallback. */
 /** `runner`: the runner's own builder; `remote`: a managed VPS's BuildKit over ssh; `buildkit-host`: the BuildKit the app's own runner names in BUILDKIT_HOST. */
 export type ImageBuilder = 'runner' | 'remote' | 'buildkit-host';
+
+/**
+ * `strategy.max-parallel` of the image matrix when the app declares no `ci.imageMaxParallel` (owner 2026-12-13): one job per image opened that many simultaneous ssh and buildx
+ * connections to the remote BuildKit at once (NIVO v0.0.29: 13 jobs, three failed at connection setup on an idle machine). A positive integer.
+ */
+export const DEFAULT_IMAGE_MAX_PARALLEL = 4;
+/** `ci.imageMaxParallel` as rendered: the declared positive integer, else the default (the stacks schema refuses anything else before a sync). */
+export const declaredImageMaxParallel = (value: unknown): number => (typeof value === 'number' && Number.isInteger(value) && value >= 1 ? value : DEFAULT_IMAGE_MAX_PARALLEL);
+
+/**
+ * The failures an image job retries (owner 2026-12-13), the one list: a network error, a builder connection that did not come up, a registry that answered 5xx or 429.
+ * Each is an extended regular expression alternative that `grep -E` reads in the tail of the failed attempt's output; anything else (a compile or type error, a failing test, a
+ * Dockerfile error) fails the step at once. Documented in contexts/project/cicd.md "Transient failures".
+ */
+export const TRANSIENT_FAILURE_PATTERNS: readonly string[] = [
+  // network
+  'ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN', 'socket hang up', 'Connection reset by peer', 'Connection timed out',
+  // the builder connection (the remote BuildKit over ssh)
+  'context deadline exceeded', 'error reading server preface', 'failed to list workers', 'ssh: connect to host', 'kex_exchange_identification', 'Connection refused', 'Connection closed by',
+  // the registry
+  'HTTP status: 50[234]', '50[234] (Bad Gateway|Service Unavailable|Gateway Time-?out)', 'toomanyrequests', '429 Too Many Requests',
+];
+/** The seconds a failed attempt waits before the next one: at most two retries, so three attempts in all. */
+export const RETRY_DELAYS_SECONDS: readonly number[] = [30, 60];
+/** npm's own fetch retries for the image job (`npm ci` on the runner), beside the retry of the step: five tries, backing off between 20 and 120 seconds. */
+export const NPM_FETCH_ENV: Readonly<Record<string, string>> = { npm_config_fetch_retries: '5', npm_config_fetch_retry_mintimeout: '20000', npm_config_fetch_retry_maxtimeout: '120000' };
 
 const record = (value: unknown): value is Record<string, any> => value !== null && typeof value === 'object' && !Array.isArray(value); // reason: a YAML mapping
 const hasBuildArgs = (args: unknown): boolean => record(args) && (Object.keys(record(args.values) ? args.values : {}).length > 0 || record(args.sealed));
@@ -151,7 +177,7 @@ export function readDeclaredStack(root: string, { parseYaml = bundledParseYaml a
 export function declaredStack(declaration: Declaration): DeclaredStack {
   const cache = declaration?.ci?.imageCache;
   const registry = normalizeImagesRegistry(imagesRegistryBlock(declaration)).registry;
-  return { swarm: declaresSwarm(declaration), k3sCi: declaresK3sCi(declaration), charts: normalizeImageCharts(imageChartsBlock(declaration), { registry }).charts, images: declaredStackImages(declaration), jobImages: declaredJobImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' || declaration?.ci?.imageBuilder === 'buildkit-host' ? declaration.ci.imageBuilder : 'runner', runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration), registry };
+  return { swarm: declaresSwarm(declaration), k3sCi: declaresK3sCi(declaration), charts: normalizeImageCharts(imageChartsBlock(declaration), { registry }).charts, images: declaredStackImages(declaration), jobImages: declaredJobImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' || declaration?.ci?.imageBuilder === 'buildkit-host' ? declaration.ci.imageBuilder : 'runner', imageMaxParallel: declaredImageMaxParallel(declaration?.ci?.imageMaxParallel), runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration), registry };
 }
 
 const envName = (service: string): string => `IMAGE_${service.toUpperCase().replaceAll('-', '_')}`;
@@ -165,7 +191,8 @@ const SETUP_NODE = 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 
 const SETUP_BUILDX = 'docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0';
 const SETUP_QEMU = 'docker/setup-qemu-action@29109295f81e9208d7d86ff1c6c12d2833863392 # v3.6.0';
 const DOCKER_LOGIN = 'docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1 # v3.5.0';
-const BUILD_PUSH = 'docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2';
+/** Exports the runtime of the job (ACTIONS_*) to later steps: a bash `docker buildx build` reaches the GitHub Actions cache (`type=gha`) only through it. Used only with ci.imageCache gha. */
+const GITHUB_RUNTIME = 'crazy-max/ghaction-github-runtime@3cb05d89e1f492524af3d41a1c98c83bc3025124 # v3.1.0';
 const INSTALL_SOPS = 'mdgreenwald/mozilla-sops-action@bb2d96a13ef438ad122e5827a57ebd75d6ff118d # v2.1.0';
 const SETUP_HELM = 'azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0';
 /** The helm release the chart job installs (the action verifies its published checksum: checksum-policy required). */
@@ -294,7 +321,7 @@ function imageCacheLines(cache: 'gha' | 'registry'): string[] {
 }
 
 /** `ciKey`: the release environment is declared deploy.custody ci-key, so the sealed job binds no Environment and reads the repository's CI key. `builder` is the builder kind the key names (ci.imageBuilder as rendered). */
-interface ImageJobOptions { builder: ImageBuilder; registry: ImagesRegistry | null; project: string; nodeMajor: string; environment: string; platforms: readonly string[]; cache: 'gha' | 'registry'; remote: boolean; /** ci.imageBuilder buildkit-host on the app's own runner. */ buildkitHost: boolean; ciKey: boolean; /** The runs-on value of every job of images.yml, which a pull request's ci.yml run calls too. */ runsOn: string; /** The runs-on value of a workflow no pull request starts (the nightly image verify). */ trustedRunsOn: string }
+interface ImageJobOptions { builder: ImageBuilder; registry: ImagesRegistry | null; project: string; nodeMajor: string; environment: string; platforms: readonly string[]; cache: 'gha' | 'registry'; remote: boolean; /** ci.imageBuilder buildkit-host on the app's own runner. */ buildkitHost: boolean; ciKey: boolean; /** strategy.max-parallel of the image matrix (ci.imageMaxParallel). */ maxParallel: number; /** The runs-on value of every job of images.yml, which a pull request's ci.yml run calls too. */ runsOn: string; /** The runs-on value of a workflow no pull request starts (the nightly image verify). */ trustedRunsOn: string }
 
 
 /**
@@ -370,6 +397,58 @@ function remoteBuilderCleanup(): string[] {
   ];
 }
 
+/**
+ * The retry library at the head of every retried step of an image job (owner 2026-12-13), generated bash, no third-party action. `with_retry <what> [quiet]` runs the
+ * function `attempt` the step defines (one pipeline that ends in `2>&1 | tee "$ATTEMPT_LOG"`, so its output is on the job log and in the file); when it fails and the tail of
+ * that output matches TRANSIENT_FAILURE_PATTERNS it waits RETRY_DELAYS_SECONDS and runs it again (at most two more times), printing a `::warning::` that names the attempt and the
+ * matched pattern. Any other failure returns its status at once. The step keeps `set -euo pipefail`: a status `with_retry` returns stops the step.
+ */
+function retryLibrary(indent: string): string[] {
+  const body = [
+    `TRANSIENT='${TRANSIENT_FAILURE_PATTERNS.join('|')}'`,
+    `RETRY_DELAYS=(${RETRY_DELAYS_SECONDS.join(' ')})`,
+    'ATTEMPT_LOG="$RUNNER_TEMP/attempt.log"',
+    'with_retry() {',
+    '  local what=$1 quiet=${2:-} try=1 status matched',
+    '  while true; do',
+    '    status=0',
+    '    attempt || status=$?',
+    '    if [[ "$status" == 0 ]]; then return 0; fi',
+    "    matched=''",
+    '    if found=$(tail -n 200 "$ATTEMPT_LOG" | grep -Eo "$TRANSIENT" | head -n 1); then matched=$found; fi',
+    '    if [[ -z "$matched" ]]; then',
+    '      if [[ -z "$quiet" ]]; then echo "$what failed (exit $status): not a transient failure, not retried"; fi',
+    '      return "$status"',
+    '    fi',
+    '    if (( try > ${#RETRY_DELAYS[@]} )); then',
+    '      echo "::error::$what failed on a transient failure ($matched) in all $try attempts"',
+    '      return "$status"',
+    '    fi',
+    '    echo "::warning::$what: attempt $try of $(( ${#RETRY_DELAYS[@]} + 1 )) failed on a transient failure ($matched), waiting ${RETRY_DELAYS[try-1]} s before attempt $(( try + 1 ))"',
+    '    sleep "${RETRY_DELAYS[try-1]}"',
+    '    try=$(( try + 1 ))',
+    '  done',
+    '}',
+  ];
+  return body.map(line => `${indent}${line}`);
+}
+
+/** `lookup_digest <ref>`: the digest of an image in the registry into `$digest`, through with_retry (a missing tag is no transient failure and returns 1 quietly). */
+function lookupDigestFunction(indent: string): string[] {
+  const body = [
+    'lookup_digest() {',
+    '  LOOKUP_REF=$1',
+    '  attempt() {',
+    '    local status=0',
+    "    digest=$(docker buildx imagetools inspect \"$LOOKUP_REF\" --format '{{json .Manifest}}' 2>\"$ATTEMPT_LOG\" | jq -r .digest) || status=$?",
+    '    [[ "$status" == 0 && "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]',
+    '  }',
+    '  with_retry "registry lookup of $LOOKUP_REF" quiet',
+    '}',
+  ];
+  return body.map(line => `${indent}${line}`);
+}
+
 /** The label that says what content an image is: its source key (cache/artifact-key.mts), the one `starci app artifact key` printed. */
 export const SOURCE_KEY_LABEL = 'org.starci.source-key';
 
@@ -388,8 +467,16 @@ function sourceKeySteps(options: ImageJobOptions): string[] {
     ...(mirror ? ['    MIRROR: ${{ steps.names.outputs.mirror }}'] : []),
     '  run: |',
     '    set -euo pipefail',
+    ...retryLibrary('    '),
     '    printf \'%s\\n\' "$BUILD_ARGS" > "$RUNNER_TEMP/build-args"',
-    `    if key=$(npx --no-install starci app artifact key --kind image --name "$IMAGE_NAME" --file "$DOCKERFILE" --build-args-file "$RUNNER_TEMP/build-args" --part platforms=${options.platforms.join(',')} --part builder=${options.builder}); then`,
+    '    attempt() {',
+    '      local status=0',
+    `      npx --no-install starci app artifact key --kind image --name "$IMAGE_NAME" --file "$DOCKERFILE" --build-args-file "$RUNNER_TEMP/build-args" --part platforms=${options.platforms.join(',')} --part builder=${options.builder} > "$RUNNER_TEMP/key.out" 2> "$ATTEMPT_LOG" || status=$?`,
+    '      cat "$ATTEMPT_LOG" >&2',
+    '      return "$status"',
+    '    }',
+    '    if with_retry "source key of $IMAGE_NAME" quiet; then',
+    '      key=$(< "$RUNNER_TEMP/key.out")',
     '      {',
     '        echo "key=$key"',
     `        echo "label=${SOURCE_KEY_LABEL}=$key"`,
@@ -400,7 +487,7 @@ function sourceKeySteps(options: ImageJobOptions): string[] {
     '    else',
     '      echo "::notice::$IMAGE_NAME has no source key (the reason is above): it is built, never reused"',
     '    fi',
-    '    rm -f "$RUNNER_TEMP/build-args"',
+    '    rm -f "$RUNNER_TEMP/build-args" "$RUNNER_TEMP/key.out" "$ATTEMPT_LOG"',
   ];
 }
 
@@ -421,22 +508,37 @@ function reuseStep(plans: readonly ImagePlan[], options: ImageJobOptions): strin
     ...(mirror ? ['    MIRROR: ${{ steps.names.outputs.mirror }}'] : []),
     '  run: |',
     '    set -euo pipefail',
-    '    digest_of() { docker buildx imagetools inspect "$1" --format \'{{json .Manifest}}\' 2>/dev/null | jq -r .digest; }',
-    '    if digest=$(digest_of "$REPO:in-$KEY") && [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]' + (mirror ? ' && mirror_digest=$(digest_of "$MIRROR:in-$KEY") && [[ "$mirror_digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then' : '; then'),
-    '      docker buildx imagetools create --tag "$REPO:sha-$GITHUB_SHA" "$REPO@$digest"',
-    ...(mirror ? ['      docker buildx imagetools create --tag "$MIRROR:sha-$GITHUB_SHA" "$MIRROR@$mirror_digest"'] : []),
+    ...retryLibrary('    '),
+    ...lookupDigestFunction('    '),
+    '    hit=false',
+    '    if lookup_digest "$REPO:in-$KEY"; then',
+    '      own_digest=$digest',
+    ...(mirror ? ['      if lookup_digest "$MIRROR:in-$KEY"; then mirror_digest=$digest; hit=true; fi'] : ['      hit=true']),
+    '    fi',
+    '    if [[ "$hit" == true ]]; then',
+    '      attempt() {',
+    '        docker buildx imagetools create --tag "$REPO:sha-$GITHUB_SHA" "$REPO@$own_digest" 2>&1 | tee "$ATTEMPT_LOG"',
+    '      }',
+    '      with_retry "tag $REPO:sha-$GITHUB_SHA"',
+    ...(mirror ? [
+      '      attempt() {',
+      '        docker buildx imagetools create --tag "$MIRROR:sha-$GITHUB_SHA" "$MIRROR@$mirror_digest" 2>&1 | tee "$ATTEMPT_LOG"',
+      '      }',
+      '      with_retry "tag $MIRROR:sha-$GITHUB_SHA"',
+    ] : []),
     '      echo "hit=true" >> "$GITHUB_OUTPUT"',
-    '      echo "$REPO: not built, the source $KEY is already built as $digest" | tee -a "$GITHUB_STEP_SUMMARY"',
+    '      echo "$REPO: not built, the source $KEY is already built as $own_digest" | tee -a "$GITHUB_STEP_SUMMARY"',
     '    else',
     '      echo "hit=false" >> "$GITHUB_OUTPUT"',
     '      echo "$REPO: no build of the source $KEY yet, building" | tee -a "$GITHUB_STEP_SUMMARY"',
     '    fi',
+    '    rm -f "$ATTEMPT_LOG"',
   ];
 }
 
 /** One build job of images.yml: `image` builds with public values and no environment, `image-sealed` opens the sealed build values of the release environment. */
 function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], options: ImageJobOptions): string {
-  const { registry, project, nodeMajor, environment, platforms, cache, remote, buildkitHost, ciKey, runsOn } = options;
+  const { registry, project, nodeMajor, environment, platforms, cache, remote, buildkitHost, ciKey, maxParallel, runsOn } = options;
   const sealed = id === 'image-sealed';
   const qemu = platforms.some(platform => platform !== 'linux/amd64');
   const mirror = mirrorsGhcr(registry);
@@ -447,8 +549,11 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], opt
     `  runs-on: ${runsOn}`,
     ...(sealed ? ['  if: ${{ inputs.release }}', ...(ciKey ? [] : [`  environment: ${unitSlug(environment)}`])] : []),
     '  permissions:', '    contents: read', '    packages: write',
-    '  strategy:', '    fail-fast: false', '    matrix:', '      include:',
+    // One job per image would open that many ssh and buildx connections at once: max-parallel caps them (ci.imageMaxParallel). fail-fast stays false: one failure cancels no other image.
+    '  strategy:', '    fail-fast: false', `    max-parallel: ${maxParallel}`, '    matrix:', '      include:',
     ...matrixEntries(plans).map(line => `        ${line}`),
+    // npm's own fetch retries, beside the retry of the step that runs it (an ECONNRESET mid-install).
+    '  env:', ...Object.entries(NPM_FETCH_ENV).map(([name, value]) => `    ${name}: "${value}"`),
     '  steps:',
   ];
   const steps = [
@@ -486,7 +591,17 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], opt
     // The key is derived by the app's own CLI, so every image installs the app (the build values of a front end need it anyway).
     `- uses: ${SETUP_NODE}`,
     '  with:', `    node-version: ${nodeMajor}`, '    cache: npm',
-    '- run: npm ci --ignore-scripts',
+    // A transient network failure of the install is retried (generated bash, no third-party action); a real one fails at once.
+    '- name: install the app',
+    '  shell: bash',
+    '  run: |',
+    '    set -euo pipefail',
+    ...retryLibrary('    '),
+    '    attempt() {',
+    '      npm ci --ignore-scripts 2>&1 | tee "$ATTEMPT_LOG"',
+    '    }',
+    '    with_retry "npm ci"',
+    '    rm -f "$ATTEMPT_LOG"',
     ...(sealed ? ['- name: install SOPS', '  if: ${{ matrix.args }}', `  uses: ${INSTALL_SOPS}`, '  with:', '    version: v3.13.2', ...installAgeSteps('${{ matrix.args }}')] : []),
     '- name: public build values',
     '  id: args',
@@ -497,25 +612,41 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], opt
     `  run: npx --no-install starci app stack build-args --env ${environment} --image "$IMAGE_NAME"`,
     ...sourceKeySteps(options),
     ...reuseStep(plans, options),
-    `- uses: ${BUILD_PUSH}`,
+    // The build is bash, not docker/build-push-action: a `uses:` step cannot be looped and its output cannot be read, and a failure is retried only when its output says it is
+    // transient. Every input of the action is a flag here: file, build-arg, platform, tag, label, SBOM and provenance (mode=max), cache, push.
+    ...(cache === 'gha' ? [`- uses: ${GITHUB_RUNTIME}`] : []),
+    '- name: build and push the image',
     "  if: ${{ steps.reuse.outputs.hit != 'true' }}",
-    '  with:',
-    '    context: .',
-    '    file: ${{ matrix.file }}',
-    '    build-args: ${{ steps.args.outputs.args }}',
-    `    platforms: ${platforms.join(',')}`,
-    `    push: \${{ inputs.push && ${pushedExpression(plans)} }}`,
-    // Immutable and per commit; the release name v<version> is added below without a rebuild, so the digest the checks proved is the one that ships.
+    '  shell: bash',
+    '  env:',
+    '    DOCKERFILE: ${{ matrix.file }}',
+    '    BUILD_ARGS: ${{ steps.args.outputs.args }}',
+    `    PUSH: \${{ inputs.push && ${pushedExpression(plans)} }}`,
+    '    REPO: ${{ steps.names.outputs.repo }}',
     // `in-<key>` names the digest by the content it was built from: only this push writes it, and the next run of the same source finds it (reuseStep).
-    '    tags: |',
-    '      ${{ steps.names.outputs.repo }}:sha-${{ github.sha }}',
-    '      ${{ steps.key.outputs.in_tag }}',
-    ...(mirror ? ['      ${{ steps.names.outputs.mirror }}:sha-${{ github.sha }}', '      ${{ steps.key.outputs.in_tag_mirror }}'] : []),
-    '    labels: ${{ steps.key.outputs.label }}',
+    '    IN_TAG: ${{ steps.key.outputs.in_tag }}',
+    ...(mirror ? ['    MIRROR: ${{ steps.names.outputs.mirror }}', '    IN_TAG_MIRROR: ${{ steps.key.outputs.in_tag_mirror }}'] : []),
+    '    LABEL: ${{ steps.key.outputs.label }}',
+    ...imageCacheLines(cache).map(line => `    ${line.replace(/^cache-from:/u, 'CACHE_FROM:').replace(/^cache-to:/u, 'CACHE_TO:')}`),
+    '  run: |',
+    '    set -euo pipefail',
+    ...retryLibrary('    '),
+    '    flags=()',
+    '    while IFS= read -r line; do if [[ -n "$line" ]]; then flags+=(--build-arg "$line"); fi; done <<<"$BUILD_ARGS"',
+    // Immutable and per commit; the release name v<version> is added below without a rebuild, so the digest the checks proved is the one that ships.
+    '    tags=(--tag "$REPO:sha-$GITHUB_SHA")',
+    '    if [[ -n "$IN_TAG" ]]; then tags+=(--tag "$IN_TAG"); fi',
+    ...(mirror ? ['    tags+=(--tag "$MIRROR:sha-$GITHUB_SHA")', '    if [[ -n "$IN_TAG_MIRROR" ]]; then tags+=(--tag "$IN_TAG_MIRROR"); fi'] : []),
+    '    if [[ -n "$LABEL" ]]; then flags+=(--label "$LABEL"); fi',
+    '    if [[ "$PUSH" == true ]]; then flags+=(--push); fi',
+    '    if [[ -n "$CACHE_FROM" ]]; then flags+=(--cache-from "$CACHE_FROM"); fi',
+    '    if [[ -n "$CACHE_TO" ]]; then flags+=(--cache-to "$CACHE_TO"); fi',
+    '    attempt() {',
     // The SBOM and the provenance are attached to the pushed digest (OCI attestations); a build that is not pushed is only a proof that the Dockerfile builds.
-    '    sbom: true',
-    '    provenance: mode=max',
-    ...imageCacheLines(cache).map(line => `    ${line}`),
+    `      docker buildx build --file "$DOCKERFILE" --platform ${platforms.join(',')} --sbom=true --provenance=mode=max "\${tags[@]}" "\${flags[@]}" . 2>&1 | tee "$ATTEMPT_LOG"`,
+    '    }',
+    '    with_retry "image build of $REPO"',
+    '    rm -f "$ATTEMPT_LOG"',
     ...(shared ? [
       '- name: the other names of this build',
       `  if: \${{ inputs.push && ${pushedExpression(plans)} && steps.names.outputs.others != '' }}`,
@@ -526,20 +657,34 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], opt
       '    KEY: ${{ steps.key.outputs.key }}',
       '  run: |',
       '    set -euo pipefail',
-      '    digest=$(docker buildx imagetools inspect "$REPO:sha-$GITHUB_SHA" --format \'{{json .Manifest}}\' | jq -r .digest)',
-      '    [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $REPO:sha-$GITHUB_SHA"; exit 1; }',
+      ...retryLibrary('    '),
+      ...lookupDigestFunction('    '),
+      '    if ! lookup_digest "$REPO:sha-$GITHUB_SHA"; then echo "::error::no digest for $REPO:sha-$GITHUB_SHA"; exit 1; fi',
       '    for other in $OTHERS; do',
       '      tags=(--tag "$other:sha-$GITHUB_SHA")',
       '      if [[ -n "$KEY" ]]; then tags+=(--tag "$other:in-$KEY"); fi',
-      '      docker buildx imagetools create "${tags[@]}" "$REPO@$digest"',
+      '      attempt() {',
+      '        docker buildx imagetools create "${tags[@]}" "$REPO@$digest" 2>&1 | tee "$ATTEMPT_LOG"',
+      '      }',
+      '      with_retry "tag $other"',
       '    done',
+      '    rm -f "$ATTEMPT_LOG"',
     ] : []),
     '- name: tag the release',
     `  if: \${{ inputs.release && inputs.push && ${pushedExpression(plans)} }}`,
     '  shell: bash',
     '  env:',
     '    REPOS: ${{ steps.names.outputs.repos }}',
-    '  run: for REPO in $REPOS; do docker buildx imagetools create --tag "$REPO:$GITHUB_REF_NAME" "$REPO:sha-$GITHUB_SHA"; done',
+    '  run: |',
+    '    set -euo pipefail',
+    ...retryLibrary('    '),
+    '    for REPO in $REPOS; do',
+    '      attempt() {',
+    '        docker buildx imagetools create --tag "$REPO:$GITHUB_REF_NAME" "$REPO:sha-$GITHUB_SHA" 2>&1 | tee "$ATTEMPT_LOG"',
+    '      }',
+    '      with_retry "release tag of $REPO"',
+    '    done',
+    '    rm -f "$ATTEMPT_LOG"',
     ...(remote ? remoteBuilderCleanup() : []),
     ...(buildkitHost ? buildkitHostCleanup() : []),
   ];
@@ -667,13 +812,14 @@ function collectJob(plans: readonly ImagePlan[], jobs: readonly string[], projec
     '      env:', '        RELEASE: ${{ inputs.release }}',
     '      run: |',
     '        set -euo pipefail',
+    ...retryLibrary('        '),
+    ...lookupDigestFunction('        '),
     '        owner="${GITHUB_REPOSITORY_OWNER,,}"',
     "        refs='{}'",
     '        while read -r service app sealed; do',
     '          if [[ "$sealed" == true && "$RELEASE" != true ]]; then continue; fi',
     `          repo="${imagePrefix(registry, project)}\${app}"`,
-    "          digest=$(docker buildx imagetools inspect \"$repo:sha-$GITHUB_SHA\" --format '{{json .Manifest}}' | jq -r .digest)",
-    '          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no pushed digest for the image of ${service}"; exit 1; }',
+    '          if ! lookup_digest "$repo:sha-$GITHUB_SHA"; then echo "::error::no pushed digest for the image of ${service}"; exit 1; fi',
     "          refs=$(jq -c --arg service \"$service\" --arg ref \"$repo@$digest\" '. + {($service): $ref}' <<<\"$refs\")",
     "        done <<'LIST'",
     ...list.map(entry => `        ${entry}`),
@@ -755,7 +901,7 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
   const ciKey = (stack.environments ?? []).some(entry => entry.name === environment && entry.custody === 'ci-key');
   // A remote BuildKit caches in the registry: the GitHub Actions cache answers a daemon off the runner with an error page (nivoos v0.0.23, 2026-12-12).
   const cache = remote ? 'registry' : stack.imageCache ?? 'gha';
-  const options: ImageJobOptions = { builder: remote ? 'remote' : buildkitHost ? 'buildkit-host' : 'runner', registry: stack.registry ?? null, project, nodeMajor, environment, platforms, cache, remote, buildkitHost, ciKey, runsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER, { pullRequests: true }), trustedRunsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER) };
+  const options: ImageJobOptions = { builder: remote ? 'remote' : buildkitHost ? 'buildkit-host' : 'runner', registry: stack.registry ?? null, project, nodeMajor, environment, platforms, cache, remote, buildkitHost, ciKey, maxParallel: declaredImageMaxParallel(stack.imageMaxParallel), runsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER, { pullRequests: true }), trustedRunsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER) };
   const jobs = [...(publicPlans.length ? ['image'] : []), ...(sealedPlans.length ? ['image-sealed'] : [])];
   const collect = plans.some(plan => plan.deployed) && jobs.length > 0;
   const charts = stack.charts ?? [];
@@ -908,13 +1054,13 @@ function releaseEnvironment(environments: Record<string, string[]>): string {
  *   k3sUnits, stackUnits   the declared units (`<env>/<stack>`, space-separated) the first step of each deploy job admits
  * `apps` are the apps images.yml builds, each with its Dockerfile (the sync module knows the layout).
  */
-export function stackWorkflowVariables({ images = [], passEnv = [], imageEnvironments: environments = {}, environments: deploying = [], imageCache = 'gha', imageBuilder = 'runner', runner = GITHUB_RUNNER, registry = null, charts = [] }: DeclaredStack, project: string, apps: readonly ImageApp[] = [], nodeMajor = '22'): Record<string, string> {
+export function stackWorkflowVariables({ images = [], passEnv = [], imageEnvironments: environments = {}, environments: deploying = [], imageCache = 'gha', imageBuilder = 'runner', imageMaxParallel = DEFAULT_IMAGE_MAX_PARALLEL, runner = GITHUB_RUNNER, registry = null, charts = [] }: DeclaredStack, project: string, apps: readonly ImageApp[] = [], nodeMajor = '22'): Record<string, string> {
   const guard = images.length ? '' : block([
     '- name: require a declared image',
     '  shell: bash',
     `  run: 'echo "::error::${NO_IMAGES_MESSAGE}"; exit 1'`,
   ]);
-  const stack: DeclaredStack = { images, passEnv, imageEnvironments: environments, environments: deploying, imageCache, imageBuilder, runner, registry, charts };
+  const stack: DeclaredStack = { images, passEnv, imageEnvironments: environments, environments: deploying, imageCache, imageBuilder, imageMaxParallel, runner, registry, charts };
   const [, loginUser = '', loginPassword = ''] = loginLines(registry).map(line => line.slice(line.indexOf(': ') + 2));
   const image = imageWorkflowVariables(stack, project, apps, nodeMajor, releaseEnvironment(environments));
   return {
