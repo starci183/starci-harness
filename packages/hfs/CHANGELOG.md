@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.61 - 2026-12-13
+
+- Changed (h-images-in-harness): every StarCi service image is built from the harness repository, `images/<name>/` by `.github/workflows/images.yml`, instead of a repository per image; `images/sources.json` records `repository`, `recipe` and `workflow` of the harness and `published.built` (the repository, commit and run that pushed the pinned reference). `service-images.spec.mts` holds that shape. No pin and no hfs constant changed.
+
 ## 6.17.60 - 2026-12-13
 
 - Fixed (h-db-shared-bootstrap): two declared databases in ONE PostgreSQL database (shop and billing, each its own schema and `<db>_*` roles) could not be installed fresh: `starci app db migrate` ran `db/bootstrap.sql` (the Supabase stub: schemas auth, storage, extensions, `auth.users`, grants) under `SET LOCAL ROLE <db>_owner` whenever the database's own ledger was empty, so the first database owned `auth.users` and the second failed on `alter table auth.users` and the grants. Those objects belong to the whole PostgreSQL database, so they are now the SUPERUSER bootstrap's, run once per physical database (db/roles-sql.mts `sharedBootstrapSql`): it ensures the role `starci_shared`, runs the file, hands every object of auth, storage and extensions to it and makes each declared owner a member (so each database's migrations still act as owner of them). `db migrate` and `db adopt` no longer run the file; when the shared objects are missing they refuse with DB_SHARED_BOOTSTRAP_MISSING and name the step to run.

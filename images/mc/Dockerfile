@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # StarCi mc: the MinIO client compiled from its pinned upstream release source (verified by sha256), unmodified (AGPL-3.0), on a
 # pinned alpine. The storage image of an app copies /usr/bin/mc from it, and the minio chart's provisioning job runs it.
-# Source of this image: https://github.com/starci183/mc
+# Built from this folder by .github/workflows/images.yml of https://github.com/starci183/starci-harness (the former repository starci183/mc held only this recipe).
 ARG GO_IMAGE=golang:1.24.8-alpine3.22@sha256:3d78beb141d98f42337f1252ecf2a5f20374109929a4c3f6817f9e4179cc0ae5
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS build
 ARG MC_TAG=RELEASE.2025-08-13T08-35-41Z
@@ -20,8 +20,8 @@ FROM alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34
 ARG IMAGE_VERSION=RELEASE.2025-08-13T08-35-41Z-starci.1
 LABEL org.opencontainers.image.title="mc" \
       org.opencontainers.image.description="MinIO client built from pinned upstream source" \
-      org.opencontainers.image.source="https://github.com/starci183/mc" \
-      org.opencontainers.image.url="https://github.com/starci183/mc" \
+      org.opencontainers.image.source="https://github.com/starci183/starci-harness" \
+      org.opencontainers.image.url="https://github.com/starci183/starci-harness/tree/main/images/mc" \
       org.opencontainers.image.licenses="AGPL-3.0" \
       org.opencontainers.image.version="${IMAGE_VERSION}" \
       org.opencontainers.image.vendor="starci183"

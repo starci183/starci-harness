@@ -3,7 +3,7 @@
 # release source and pgmq from its pinned release source, both verified by sha256. The server, its contrib set (pgcrypto, pg_trgm,
 # unaccent, uuid-ossp, btree_gist), the glibc locales and docker-entrypoint.sh are the official image's, unchanged, so a data
 # directory the official image wrote starts here as is. Nothing of the runtime stage comes from a package repository.
-# Source of this image: https://github.com/starci183/postgresql
+# Built from this folder by .github/workflows/images.yml of https://github.com/starci183/starci-harness (the former repository starci183/postgresql held only this recipe).
 ARG POSTGRES_IMAGE=postgres:17.11@sha256:31ba9c94a03ada9988f2bb493a22a75eef3a185884533e5cdbcd498ea835b08f
 
 FROM ${POSTGRES_IMAGE} AS build
@@ -44,8 +44,8 @@ ARG PGVECTOR_VERSION=0.8.7
 ARG PGMQ_VERSION=1.13.1
 LABEL org.opencontainers.image.title="postgresql" \
       org.opencontainers.image.description="PostgreSQL (Docker Official image) with pgvector and pgmq built from pinned upstream source" \
-      org.opencontainers.image.source="https://github.com/starci183/postgresql" \
-      org.opencontainers.image.url="https://github.com/starci183/postgresql" \
+      org.opencontainers.image.source="https://github.com/starci183/starci-harness" \
+      org.opencontainers.image.url="https://github.com/starci183/starci-harness/tree/main/images/postgresql" \
       org.opencontainers.image.licenses="PostgreSQL" \
       org.opencontainers.image.version="${IMAGE_VERSION}" \
       org.opencontainers.image.vendor="starci183" \
