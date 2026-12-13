@@ -31,7 +31,7 @@ alter table public.jobs force row level security;
 create trigger jobs_set_updated_at
 before update on public.jobs
 for each row
-execute function private.set_updated_at();
+execute function public.set_updated_at();
 
 create policy jobs_@@appRole@@_select
 on public.jobs for select to @@appRole@@

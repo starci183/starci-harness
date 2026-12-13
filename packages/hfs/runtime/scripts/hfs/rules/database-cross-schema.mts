@@ -5,13 +5,18 @@
 import { found, readText } from './read.mjs';
 import { migrationDatabase } from './database-constants.mjs';
 import { databasesOf } from '../databases.mjs';
+import { SHARED_SCHEMAS as BOOTSTRAP_SHARED_SCHEMAS } from '../../../../db/roles-sql.mjs';
 import type { Finding, Parsed } from './rule-types.mjs';
 
 export const DB_CROSS_SCHEMA_REFERENCE = 'DB_CROSS_SCHEMA_REFERENCE';
 export const BE_CROSS_DATABASE_SQL = 'BE_CROSS_DATABASE_SQL';
 
-/** The shared infrastructure schemas no database owns: shared helpers (`private.set_updated_at`), extensions and the catalogs. An app adds more as hfs.json `db.sharedSchemas`. */
-export const SHARED_SCHEMAS = Object.freeze(['private', 'extensions', 'pg_catalog', 'information_schema']);
+/**
+ * The built-in shared schemas: the ones the superuser bootstrap creates and gives to `starci_shared` for every database (`db/roles-sql.mts` SHARED_SCHEMAS: auth, storage,
+ * extensions, derived from it so the two cannot drift) and the two catalogs. `private` is NOT here: an app's own migration creates it and `<db>_owner` owns it, so it belongs to
+ * that module. An app adds a schema the bootstrap makes as hfs.json `db.sharedSchemas`.
+ */
+export const SHARED_SCHEMAS: readonly string[] = Object.freeze([...BOOTSTRAP_SHARED_SCHEMAS, 'pg_catalog', 'information_schema']);
 
 /** The schemas an app declares shared, on top of the built-in ones. */
 function sharedSchemasOf(declaration: Parsed): Set<string> {
@@ -19,14 +24,34 @@ function sharedSchemasOf(declaration: Parsed): Set<string> {
   return new Set([...SHARED_SCHEMAS, ...(Array.isArray(declared) ? declared.filter((name: unknown): name is string => typeof name === 'string') : [])]);
 }
 
-/** Schema -> the database that owns it, for every declared database whose schema is not shared. A schema two databases declare belongs to neither (nothing to split on). */
-function schemaOwners(declaration: Parsed): Map<string, string> {
+/** The schemas a migration `create schema`s, with the database whose migration does it (a schema two databases create belongs to neither). */
+function createdSchemas(analyses: Parsed[]): Array<{ schema: string; database: string; file: string; line: number }> {
+  const out: Array<{ schema: string; database: string; file: string; line: number }> = [];
+  for (const { file, facts } of analyses) {
+    const database = migrationDatabase(file);
+    if (database === null) continue;
+    for (const statement of facts?.statements ?? []) {
+      const schema = statement.type === 'CreateSchemaStmt' ? statement.node?.schemaname : undefined;
+      if (typeof schema === 'string' && schema !== '') out.push({ schema: schema.toLowerCase(), database, file, line: statement.line });
+    }
+  }
+  return out;
+}
+
+/**
+ * Schema -> the database that owns it: the declared schema of every database that is not shared, plus every schema a database's own migration creates (`private`
+ * made by a core baseline is core's). A schema two databases declare or create belongs to neither (nothing to split on).
+ */
+function schemaOwners(declaration: Parsed, analyses: Parsed[] = []): Map<string, string> {
   const shared = sharedSchemasOf(declaration);
   const owners = new Map<string, string | null>();
-  for (const database of databasesOf(declaration)) {
-    if (database.schema === '' || shared.has(database.schema)) continue;
-    owners.set(database.schema, owners.has(database.schema) ? null : database.name);
-  }
+  const claim = (schema: string, database: string) => {
+    if (schema === '' || shared.has(schema)) return;
+    const held = owners.get(schema);
+    owners.set(schema, held === undefined || held === database ? database : null);
+  };
+  for (const database of databasesOf(declaration)) claim(database.schema, database.name);
+  for (const { schema, database } of createdSchemas(analyses)) claim(schema, database);
   return new Map([...owners].filter((entry): entry is [string, string] => entry[1] !== null));
 }
 
@@ -105,13 +130,19 @@ function lineOf(clean: string[] | null, from: number, ref: { schema: string; nam
 /**
  * R459 DB_CROSS_SCHEMA_REFERENCE over the active migrations: a migration of database A that names an object in the schema of another declared database B
  * (a foreign key `references b.x`, a join or select of a view or function `from b.x`, a trigger on `b.x`, an `insert into b.x`, a qualified function or type)
- * is a finding naming the file, the line and both databases. The shared infrastructure schemas (`private`, `extensions`, `pg_catalog`, `information_schema`
- * and `db.sharedSchemas`) belong to no database and are always legal; `public` counts only when another declared database lives in it. Comments never count.
+ * is a finding naming the file, the line and both databases. The shared schemas (SHARED_SCHEMAS: those the superuser bootstrap makes, and the catalogs, plus
+ * `db.sharedSchemas`) belong to no database and are always legal; a schema a database's own migration creates (`private`, `audit`) is that database's; `public`
+ * counts only when another declared database lives in it. A shared schema a module migration creates is a finding too: the bootstrap makes it. Comments never count.
  */
 export function crossSchemaFindings(analyses: Parsed[], declaration: Parsed, repoRoot?: string): Finding[] {
-  const owners = schemaOwners(declaration);
+  const owners = schemaOwners(declaration, analyses);
   const schemaOf = new Map(databasesOf(declaration).map((database) => [database.name, database.schema]));
+  const shared = sharedSchemasOf(declaration);
   const findings: Finding[] = [];
+  for (const { schema, database, file, line } of createdSchemas(analyses)) {
+    if (!shared.has(schema) || !schemaOf.has(database)) continue;
+    findings.push(found(DB_CROSS_SCHEMA_REFERENCE, file, `${file}:${line} (database "${database}") creates the schema "${schema}", which is shared (${[...shared].join(', ')}): a shared schema is made once by the superuser bootstrap (db/bootstrap.sql) for every database and a module migration never creates it; a schema only this module uses is not shared, so take it out of db.sharedSchemas`, { line, database, object: schema }));
+  }
   for (const { file, facts } of analyses) {
     const database = migrationDatabase(file);
     if (database === null || !schemaOf.has(database)) continue;
@@ -130,7 +161,7 @@ export function crossSchemaFindings(analyses: Parsed[], declaration: Parsed, rep
         const key = `${ref.line}:${ref.schema}.${ref.name}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        findings.push(found(DB_CROSS_SCHEMA_REFERENCE, file, `${file}:${ref.line} (database "${database}") names ${ref.schema}.${ref.name}, an object of the schema "${ref.schema}" of database "${other}"; a database owns one schema and never reads or writes another's (no foreign key, view, function, trigger or insert across schemas): talk to "${other}" through its module API or a queue event, and keep any shared helper in schema private`, { line: ref.line, database, otherDatabase: other, object: `${ref.schema}.${ref.name}` }));
+        findings.push(found(DB_CROSS_SCHEMA_REFERENCE, file, `${file}:${ref.line} (database "${database}") names ${ref.schema}.${ref.name}, an object of the schema "${ref.schema}" of database "${other}"; a database owns one schema and never reads or writes another's (no foreign key, view, function, trigger or insert across schemas): talk to "${other}" through its module API or a queue event, and keep a helper function (set_updated_at) in your own module's schema, one per module; only a schema the superuser bootstrap makes (${[...SHARED_SCHEMAS].join(', ')}, or db.sharedSchemas) is shared`, { line: ref.line, database, otherDatabase: other, object: `${ref.schema}.${ref.name}` }));
       }
     }
   }

@@ -1,11 +1,8 @@
 -- The roles of this database (core_owner, core_migrator, core_app, core_readonly) are created by the roles bootstrap (the superuser, before the
 -- first migration), never by a migration: this file runs as the migrator under SET ROLE core_owner.
 
-create schema if not exists private;
-
-revoke all on schema private from public, anon, authenticated;
-
-create function private.set_updated_at()
+-- The helper of this module (the database `core`, schema public): one per module, never another module's.
+create function public.set_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -118,7 +115,7 @@ alter table public.profiles force row level security;
 create trigger profiles_set_updated_at
 before update on public.profiles
 for each row
-execute function private.set_updated_at();
+execute function public.set_updated_at();
 
 create policy profiles_core_app_select
 on public.profiles
