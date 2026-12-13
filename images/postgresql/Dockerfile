@@ -39,7 +39,7 @@ RUN set -eux; \
     cp /src/pgmq/LICENSE /out/licenses/pgmq/
 
 FROM ${POSTGRES_IMAGE}
-ARG IMAGE_VERSION=17.11-starci.1
+ARG IMAGE_VERSION=17.11-starci.2
 ARG PGVECTOR_VERSION=0.8.7
 ARG PGMQ_VERSION=1.13.1
 LABEL org.opencontainers.image.title="postgresql" \

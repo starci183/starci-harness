@@ -6,7 +6,7 @@ annotations:
   licenses: Apache-2.0
   images: |
     - name: postgresql
-      image: ghcr.io/starci183/postgresql:17.11-starci.1
+      image: ghcr.io/starci183/postgresql:17.11-starci.2
     - name: postgres-exporter
       image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1
 apiVersion: v2
@@ -30,7 +30,7 @@ maintainers:
   - name: starci183
 name: postgresql
 sources:
-  - https://github.com/starci183/postgresql
+  - https://github.com/starci183/starci-harness
   - https://github.com/postgres/postgres
   - https://github.com/docker-library/postgres
-version: 0.1.0
+version: 0.1.1

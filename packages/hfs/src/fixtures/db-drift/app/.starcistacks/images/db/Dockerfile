@@ -4,4 +4,4 @@
 # contrib set (pgcrypto, pg_trgm, unaccent, uuid-ossp, btree_gist). pgmq, the event bus, installs into its own schema pgmq. This build adds
 # nothing and reaches no package repository. The stack's db service, `npm run db:create`, `starci app db drift` and
 # `starci app db baseline --squash` all build this file, with this folder as the build context.
-FROM ghcr.io/starci183/postgresql:17.11-starci.1@sha256:62f5b47c4de76b05e2d792f372be1ef78bfcab9b95b0641ee110441800260927
+FROM ghcr.io/starci183/postgresql:17.11-starci.2@sha256:237841989904e76ef9bf6929696d7a08563646ba28ec4948d544ac148e086f1e

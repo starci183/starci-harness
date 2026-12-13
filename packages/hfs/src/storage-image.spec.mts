@@ -53,7 +53,7 @@ test('the condition: statics/ besides the starter, the storage package, a storag
   });
 
   test(`STACK_STORAGE_IMAGE_SHAPE is also statics media with a storage service that does not build the override`, () => {
-    const stock = { image: 'ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.1@sha256:ec6d' };
+    const stock = { image: 'ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.2@sha256:ec6d' };
     assert.deepEqual(judge({ staticsFiles: ['statics/art/a.png'], service: stock }), ['STACK_STORAGE_IMAGE_SHAPE:error']);
     assert.deepEqual(judge({ staticsFiles: ['statics/.gitkeep'], service: stock }), []);
   });

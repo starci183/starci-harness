@@ -17,7 +17,7 @@ RUN mkdir /src \
     && cp LICENSE /out/LICENSE
 
 FROM alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
-ARG IMAGE_VERSION=RELEASE.2025-08-13T08-35-41Z-starci.1
+ARG IMAGE_VERSION=RELEASE.2025-08-13T08-35-41Z-starci.2
 LABEL org.opencontainers.image.title="mc" \
       org.opencontainers.image.description="MinIO client built from pinned upstream source" \
       org.opencontainers.image.source="https://github.com/starci183/starci-harness" \
