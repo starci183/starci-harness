@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.58 - 2026-12-13
+
+- Added (h-db-rotate-login): `starci app stack rotate-login --env <env>/<stack> --role <login> --secret <name> --keys <KEY1,KEY2> --db-service <statefulset> [--superuser postgres] [--rename] [--skip-restart] [--execute]` rotates a database login's password on a k3s environment with no person and no agent seeing it. One remote script makes the password on the server, sets it with `ALTER ROLE` over the pod's local socket (the statement on stdin, statement logging off), rewrites the login of each named Secret key's URL and patches the Secret; the password is never an argument, a file, an output line or a log line, and the verb prints names only. The Deployments and StatefulSets that read the Secret are then restarted (`--skip-restart` leaves it to the operator). A dry run until `--execute`.
+- App follow-up: the generated `k3s-deploy.yml` gains the operation `rotate-login` (inputs `role`, `secret`, `keys`, `db_service`, `rename`; the dispatch-actor guard and the GitHub Environment hold it as they hold a deploy), and the deploy job now runs only for `operation == 'deploy'`. `npx starci app sync --execute` regenerates it.
+
 ## 6.17.57 - 2026-12-13
 
 - Added (h-db-schema-roles): app-check rule R458 DB_MIGRATION_PUBLIC_SCHEMA: a migration of a database whose hfs.json `databases` schema is not `public` that creates or alters an object written `public.<name>` (table, index, function, view, sequence, type, domain, trigger, policy) is a finding naming the file, the line and the module schema to write (a grant or revoke on schema public and extension function calls stay legal). On a deployed database the migrate role owns only the module schemas and PostgreSQL 15+ gives no CREATE on public, so nivoos v0.0.27 failed on `permission denied for schema public`. New page BE-PERSISTENCE-28 (contexts/code/be/persistence.md) explains the three roles (superuser, migrate, app), one schema per module database and roles/schemas/grants as a chart hook Job.
