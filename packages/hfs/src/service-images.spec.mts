@@ -13,7 +13,7 @@ import { REDIS_IMAGE } from '../sync/index.mjs';
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
 const IMAGES = path.join(REPOSITORY, 'images');
 const pins = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'stack', 'pins.yaml'), 'utf8')).images;
-type Source = { kind: string; why: string; repository: string; recipe: string; workflow: string; published: { reference: string; built: { repository: string; commit: string; workflow: string; run: string } } };
+type Source = { kind: string; why: string; repository: string; recipe: string; workflow: string; published?: { reference: string; built: { repository: string; commit: string; workflow: string; run: string } } };
 const sources = JSON.parse(fs.readFileSync(path.join(IMAGES, 'sources.json'), 'utf8')) as Record<string, Source>;
 
 test('every image StarCi publishes is a wrap or a source build under ghcr.io/starci183, pinned once, with its recipe and a README saying why', () => {
@@ -24,22 +24,24 @@ test('every image StarCi publishes is a wrap or a source build under ghcr.io/sta
     assert.equal(image.recipe, `images/${name}/Dockerfile`, name);
     assert.equal(image.workflow, '.github/workflows/images.yml', name);
     assert.ok(fs.existsSync(path.join(REPOSITORY, image.workflow)), `${name}: ${image.workflow}`);
-    assert.match(image.published.built.commit, /^[0-9a-f]{40}$/u, `${name}: published.built is the repository, commit and run that pushed the pinned reference`);
-    assert.match(image.published.built.run, /^https:\/\/github\.com\/starci183\/[a-z-]+\/actions\/runs\/\d+$/u, name);
     assert.match(fs.readFileSync(path.join(IMAGES, name, 'Dockerfile'), 'utf8'), /org\.opencontainers\.image\.source="https:\/\/github\.com\/starci183\/starci-harness"/u, `${name}: the image.source label links the ghcr package to the harness repository`);
-    assert.equal(image.published.reference, `ghcr.io/starci183/${name}:${String(pins[name]?.version)}`, `${name}: contexts/stack/pins.yaml images.${name} is the published reference`);
-    assert.match(image.published.reference, /@sha256:[0-9a-f]{64}$/u, name);
     assert.ok(fs.existsSync(path.join(IMAGES, name, 'Dockerfile')), `${name}: images/${name}/Dockerfile`);
     assert.match(fs.readFileSync(path.join(IMAGES, name, 'README.md'), 'utf8'), new RegExp(`\\b${image.kind}\\b`, 'u'), `${name}: images/${name}/README.md states its kind`);
+    // A recipe not yet pushed has no `published`; the lane that records the digest adds it and raises the pin together.
+    if (image.published === undefined) continue;
+    assert.match(image.published.built.commit, /^[0-9a-f]{40}$/u, `${name}: published.built is the repository, commit and run that pushed the pinned reference`);
+    assert.match(image.published.built.run, /^https:\/\/github\.com\/starci183\/[a-z-]+\/actions\/runs\/\d+$/u, name);
+    assert.equal(image.published.reference, `ghcr.io/starci183/${name}:${String(pins[name]?.version)}`, `${name}: contexts/stack/pins.yaml images.${name} is the published reference`);
+    assert.match(image.published.reference, /@sha256:[0-9a-f]{64}$/u, name);
   }
   const folders = fs.readdirSync(IMAGES, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
   assert.deepEqual(folders, Object.keys(sources).sort(), 'an images/ folder exists only for an image StarCi publishes; an upstream image used as is has none');
 });
 
 test('an app\'s db image is FROM the StarCi PostgreSQL, its storage image copies the StarCi mc, and its declared Redis is the pinned upstream redis', () => {
-  assert.equal(DB_BASE_IMAGE, sources.postgresql?.published.reference);
+  assert.equal(DB_BASE_IMAGE, sources.postgresql?.published?.reference);
   assert.equal(DB_BASE_MAJOR, 17);
-  assert.equal(MC_IMAGE, sources.mc?.published.reference);
+  assert.equal(MC_IMAGE, sources.mc?.published?.reference);
   assert.equal(REDIS_IMAGE, `redis:${String(pins.redis?.version)}`);
 });
 

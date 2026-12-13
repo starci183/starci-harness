@@ -13,7 +13,7 @@ on:
         description: 'Image folder under images/'
         required: true
         type: choice
-        options: [postgresql, minio, mc]
+        options: [postgresql, minio, mc, qdrant]
       tag:
         description: 'Image tag, <upstream version>-starci.<n> (e.g. RELEASE.2025-08-13T08-35-41Z-starci.2, 17.11-starci.2)'
         required: true

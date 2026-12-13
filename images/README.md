@@ -4,7 +4,7 @@ An image a StarCi app or chart runs is chosen in this order, the owner's rule
 ([contexts/project/edition.md](../contexts/project/edition.md) "Shared images and charts"):
 
 1. **Upstream as is.** An upstream image that works is pinned by digest in [contexts/stack/pins.yaml](../contexts/stack/pins.yaml) and
-   used directly; it has no folder here. Examples: the official `redis`, `qdrant/qdrant` (its `-unprivileged` variant), Keycloak, Rancher.
+   used directly; it has no folder here. Examples: the official `redis`, Keycloak, Rancher.
 2. **Wrap.** When something must be added (an extension, a plugin, a file), the recipe is `FROM <upstream>@sha256:...` plus only what is
    missing. `postgresql` adds pgvector and pgmq to the official postgres image; Postgres itself is never rebuilt.
 3. **Source**, only as a last resort and with the reason written down: `minio` and `mc`, because MinIO stopped publishing community images (both compile the pinned upstream release tarball).
@@ -15,11 +15,14 @@ so a customer server pulls it with no credential.
 | image | kind | why |
 |---|---|---|
 | `postgresql` | wrap | the official postgres image lacks pgvector and pgmq; PGDG drops superseded pgvector builds, so both come from their pinned release tarballs (sha256 verified) |
+| `qdrant` | wrap | the owner builds every service image from the harness; the official `qdrant/qdrant` `-unprivileged` variant (uid 1000) pinned by digest plus the StarCi labels and an explicit uid and gid 1000 on its storage folders |
 | `minio` | source | no community image is published; the unmodified upstream release is compiled from its pinned source tarball |
 | `mc` | source | no mc image is published; built from its pinned release tarball for the app storage image and the minio chart |
 
 `ghcr.io/starci183/qdrant` and `ghcr.io/starci183/redis` were also published once (a non-root user for qdrant, a config for redis), but
 nothing pins or runs them: the pins use the upstream images as is (rule 1), so they have no folder here and are not rebuilt.
+
+A recipe not yet pushed has no `published` entry and no pin change; the lane that records its digest adds both.
 
 Each folder holds `Dockerfile` and a one-line `README.md` stating its kind and why.
 
