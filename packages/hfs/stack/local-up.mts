@@ -10,6 +10,8 @@ import path from 'node:path';
 import { firstLine } from './context.mjs';
 import type { RunResult, StackContext } from './context.mjs';
 import { dbTarget } from '../db/postgres.mjs';
+import { rolesBootstrapSql } from '../db/roles-sql.mjs';
+import { appDatabase, loginOf, localDatabases } from './local-roles.mjs';
 import { declaredScopes } from '../db/migrate.mjs';
 import { failure, refusal } from './errors.mjs';
 import type { ActionResult } from './remote.mjs';
@@ -104,12 +106,48 @@ export async function clearMovedRoutes(ctx: StackContext, local: LocalConfig, de
   return lines;
 }
 
-/** Creates the environment's own login role and database if absent and sets its password (psql in the db container, SQL on stdin, never argv). */
+/**
+ * Creates the environment's database and, for every database hfs.json declares, its four roles (db-roles.mts) with the schema, the grants and the passwords
+ * (psql in the db container as the superuser, SQL on stdin, never argv): the superuser is this bootstrap's, no migration and no process connects as it. A
+ * database an earlier `up` made under the old environment login (a superuser that owned everything) hands its objects to the owner and loses SUPERUSER and LOGIN.
+ */
 async function provisionDatabase(ctx: StackContext, local: LocalConfig, custody: Custody): Promise<string> {
   if (!local.database) return 'database: none declared';
-  const lines = [await provisionOne(ctx, local, custody, local.database)];
+  const lines = [await provisionRoles(ctx, local, custody, local.database)];
   for (const database of local.databases) lines.push(await provisionOne(ctx, local, custody, database));
   return lines.join('; ');
+}
+
+/** Runs `sql` on stdin through psql in the db container as the superuser, connected to `into`; a failure names its first stderr line with every password removed. */
+async function adminPsql(ctx: StackContext, local: LocalConfig, custody: Custody, database: NonNullable<LocalConfig['database']>, into: string, sql: string, secrets: string[], what: string): Promise<void> {
+  const result = await compose(ctx, local, ['exec', '-T', database.service, 'psql', '-v', 'ON_ERROR_STOP=1', '-U', database.adminUser, '-d', into], { values: composeValues(local, custody), input: sql });
+  if (result.status !== 0) throw failure('STACK_LOCAL_DB_ROLE', `could not ${what}: ${secrets.reduce((text, secret) => text.replaceAll(secret, '[redacted]'), result.stderr.trim().split(/\r?\n/u)[0] ?? '')}`);
+}
+
+/** The four roles of every declared database in the environment's database, with the passwords custody derives. */
+async function provisionRoles(ctx: StackContext, local: LocalConfig, custody: Custody, database: NonNullable<LocalConfig['database']>): Promise<string> {
+  const root = custody.values.get(database.password.key) ?? '';
+  if (!SAFE_PASSWORD.test(root)) throw refusal('STACK_LOCAL_DB_PASSWORD', `${database.password.key} must be at least 8 characters of letters, digits, dash and underscore (the generated password kind is); the owner replaces it with secret unset and secret init`);
+  const scopes = localDatabases(local);
+  if (scopes.length === 0) throw refusal('STACK_LOCAL_DB_ROLES', 'hfs.json declares no `databases`: the roles of a database are derived from its name');
+  appDatabase(local);
+  const secrets = [root];
+  const logins = (scope: (typeof scopes)[number]): Record<'migrator' | 'app' | 'readonly', string> => {
+    const [migrator, app, readonly] = (['migrator', 'app', 'readonly'] as const).map((login) => loginOf(local, custody, scope, login)?.password ?? '');
+    secrets.push(migrator as string, app as string, readonly as string);
+    return { migrator: migrator as string, app: app as string, readonly: readonly as string };
+  };
+  await adminPsql(ctx, local, custody, database, 'postgres', `SELECT 'CREATE DATABASE "${database.name}"' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${database.name}')\\gexec\n`, secrets, `create the database ${database.name}`);
+  const first = scopes[0];
+  for (const scope of scopes) {
+    const sql = rolesBootstrapSql({ schema: scope.schema, roles: scope.roles, passwords: logins(scope), platformRoles: fs.existsSync(path.join(local.repoRoot, 'db', 'bootstrap.sql')) });
+    await adminPsql(ctx, local, custody, database, database.name, sql, secrets, `bootstrap the roles of database ${scope.name}`);
+  }
+  // The login an earlier `up` made (a superuser that owned every object) is retired: its objects go to the first database's owner.
+  if (first !== undefined && !scopes.some((scope) => Object.values(scope.roles).includes(database.role))) {
+    await adminPsql(ctx, local, custody, database, database.name, `DO $do$ BEGIN IF EXISTS (SELECT FROM pg_roles WHERE rolname = '${database.role}') THEN REASSIGN OWNED BY "${database.role}" TO "${first.roles.owner}"; ALTER ROLE "${database.role}" NOSUPERUSER NOLOGIN; END IF; END $do$;\n`, secrets, `retire the earlier login ${database.role}`);
+  }
+  return `database: ${database.name} ready on port ${local.ports[database.port]} with ${scopes.map((scope) => `${scope.roles.owner}, ${scope.roles.migrator}, ${scope.roles.app}, ${scope.roles.readonly}`).join('; ')}`;
 }
 
 /** Creates one database and its own login role (the `database` block's, or a connection's of `databases`). */
@@ -126,41 +164,31 @@ async function provisionOne(ctx: StackContext, local: LocalConfig, custody: Cust
   return `database: role ${database.role} and database ${database.name} ready on port ${local.ports[database.port]}${'connection' in database ? ` (connection ${String((database as { connection: string }).connection)})` : ''}`;
 }
 
-/** Gives the app role the migrations created its own password for this environment (cluster roles are never shared: the db container is this environment's alone). */
-async function appRolePassword(ctx: StackContext, local: LocalConfig, custody: Custody): Promise<string> {
-  const database = local.database;
-  if (!database?.appRole || !database.appPassword) return '';
-  const password = custody.values.get(database.appPassword.key) ?? '';
-  if (!SAFE_PASSWORD.test(password)) throw refusal('STACK_LOCAL_DB_PASSWORD', `${database.appPassword.key} must be at least 8 characters of letters, digits, dash and underscore`);
-  const sql = `DO $do$ BEGIN IF EXISTS (SELECT FROM pg_roles WHERE rolname = '${database.appRole}') THEN ALTER ROLE "${database.appRole}" LOGIN PASSWORD '${password}'; ELSE RAISE EXCEPTION 'role ${database.appRole} does not exist: the migrations create it'; END IF; END $do$;\n`;
-  const result = await compose(ctx, local, ['exec', '-T', database.service, 'psql', '-v', 'ON_ERROR_STOP=1', '-U', database.adminUser, '-d', database.name], { values: composeValues(local, custody), input: sql });
-  if (result.status !== 0) throw failure('STACK_LOCAL_DB_ROLE', `could not set the password of ${database.appRole}: ${(result.stderr.trim().split(/\r?\n/u)[0] ?? '').replaceAll(password, '[redacted]')}`);
-  return `, ${database.appRole} password set`;
-}
-
 /** Migrates through `starci app db migrate` in this process; the URL stays in the environment of that call. */
 async function migrate(ctx: StackContext, local: LocalConfig, custody: Custody, deps: LocalDeps): Promise<string> {
   const database = local.database;
-  const url = databaseUrl(local, custody);
-  if (!database || url === null) return 'migrate: no database declared';
+  if (!database || databaseUrl(local, custody) === null) return 'migrate: no database declared';
   const container = firstLine((await compose(ctx, local, ['ps', '-q', database.service])).stdout);
-  const env = { ...ctx.env, DATABASE_URL: url, STARCI_DB_CONTAINER: container };
   const report: string[] = [];
-  const run = deps.migrate ?? (async (urlEnv: string, environment: NodeJS.ProcessEnv, cwd: string): Promise<number> => {
+  const run = deps.migrate ?? (async (urlEnv: string, environment: NodeJS.ProcessEnv, cwd: string, name?: string): Promise<number> => {
     const { main } = await import('../src/main.mjs');
     const keep = (text: string): void => { report.push(...String(text).split(/\r?\n/u).map((line) => line.trim()).filter(Boolean)); };
-    return main(['db', 'migrate', '--db-url-env', urlEnv, '--execute'], { cwd, env: environment, stdout: keep, stderr: keep }) as Promise<number>;
+    return main(['db', 'migrate', ...(name === undefined ? [] : ['--database', name]), '--db-url-env', urlEnv, '--execute'], { cwd, env: environment, stdout: keep, stderr: keep }) as Promise<number>;
   });
-  const code = await run('DATABASE_URL', env, local.repoRoot);
-  if (code !== 0) {
-    const coded = report.find((line) => /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/u.test(line)) ?? report[0];
-    throw failure('STACK_LOCAL_MIGRATE', `starci app db migrate exited ${code}${coded === undefined ? '' : `: ${coded.slice(0, 400).replaceAll(url, '[redacted]')}`}; read its full report with: starci app db migrate --env ${local.env}`);
+  // Each declared database migrates as its own migrator (a migration runs under SET ROLE <owner>), in declaration order.
+  for (const scope of localDatabases(local)) {
+    const url = databaseUrl(local, custody, 'migrator', scope) as string;
+    const code = await run('DATABASE_URL', { ...ctx.env, DATABASE_URL: url, STARCI_DB_CONTAINER: container }, local.repoRoot, scope.name);
+    if (code !== 0) {
+      const coded = report.find((line) => /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/u.test(line)) ?? report[0];
+      throw failure('STACK_LOCAL_MIGRATE', `starci app db migrate exited ${code}${coded === undefined ? '' : `: ${coded.slice(0, 400).replaceAll(url, '[redacted]')}`}; read its full report with: starci app db migrate --env ${local.env}`);
+    }
   }
   const dir = stateOf(ctx, local);
   const record = readRecord(dir);
   record.receipts.migrate = { at: new Date(ctx.now()).toISOString(), digest: migrationsDigest(local.repoRoot) };
   writeRecord(dir, record);
-  return `migrate: applied, receipt ${record.receipts.migrate.digest}${await appRolePassword(ctx, local, custody)}`;
+  return `migrate: applied, receipt ${record.receipts.migrate.digest}`;
 }
 
 /**
@@ -172,12 +200,11 @@ async function migrate(ctx: StackContext, local: LocalConfig, custody: Custody, 
  */
 async function adopt(ctx: StackContext, local: LocalConfig, custody: Custody, deps: LocalDeps): Promise<string> {
   const database = local.database;
-  const url = databaseUrl(local, custody);
-  if (!database || url === null) return 'adopt: no database declared';
-  const names = declaredScopes(local.repoRoot).map((scope) => scope.name);
+  if (!database || databaseUrl(local, custody) === null) return 'adopt: no database declared';
+  const scopes = declaredScopes(local.repoRoot);
+  const names = scopes.map((scope) => scope.name);
   if (names.length === 0) return 'adopt: no database declared in hfs.json';
   const container = firstLine((await compose(ctx, local, ['ps', '-q', database.service])).stdout);
-  const env = { ...ctx.env, DATABASE_URL: url, STARCI_DB_CONTAINER: container };
   const report: string[] = [];
   const keep = (text: string): void => { report.push(...String(text).split(LINE_BREAK).map((line) => line.trim()).filter(Boolean)); };
   const run = deps.adopt ?? (async (urlEnv: string, environment: NodeJS.ProcessEnv, cwd: string, sink: string[], name?: string): Promise<number> => {
@@ -187,7 +214,9 @@ async function adopt(ctx: StackContext, local: LocalConfig, custody: Custody, de
   const done: string[] = [];
   for (const name of names) {
     const lines: string[] = [];
-    const code = await run('DATABASE_URL', env, local.repoRoot, lines, name);
+    // Each database adopts as its own migrator.
+    const url = databaseUrl(local, custody, 'migrator', scopes.find((scope) => scope.name === name)) as string;
+    const code = await run('DATABASE_URL', { ...ctx.env, DATABASE_URL: url, STARCI_DB_CONTAINER: container }, local.repoRoot, lines, name);
     const shown = lines.map((line) => line.replaceAll(url, '[redacted]'));
     if (code !== 0) throw failure('STACK_LOCAL_ADOPT', [`database ${name} could not be adopted; nothing of it was changed and migrate did not run:`, ...shown.slice(0, 40).map((line) => `  ${line}`), `read its report with: starci app db adopt --database ${name} --env ${local.env}`].join(EOL));
     const adopted = shown.find((line) => /^adopted:/u.test(line));
@@ -245,7 +274,7 @@ async function seed(ctx: StackContext, local: LocalConfig, custody: Custody, aft
   for (const run of local.seed.filter((item) => item.after === after && (mode === 'any' || (item.mode ?? 'once') === mode))) {
     const held = record.receipts.seed[run.name];
     if (run.mode !== 'always' && held?.digest === commandDigest(run) && held.volumes === volumes) { out.push(`seed ${run.name}: already done`); continue; }
-    await runCommand(ctx, local, run, runEnvironment(ctx, local, run, custody, 'owner'));
+    await runCommand(ctx, local, run, runEnvironment(ctx, local, run, custody, 'migrator'));
     record.receipts.seed[run.name] = { at: new Date(ctx.now()).toISOString(), digest: commandDigest(run), volumes };
     writeRecord(dir, record);
     out.push(`seed ${run.name}: done${run.mode === 'always' ? ' (always)' : ''}`);
@@ -351,7 +380,7 @@ function plan(local: LocalConfig, missing: string[], mode: ProcessMode): string[
     `plan custody: ${missing.length ? `missing ${missing.join(', ')}: ${missingStep(local, missing)}` : 'open the sealed dev values into host-local files'}`,
     ...local.setup.map((run) => `plan setup ${run.name}: ${run.argv.join(' ')}`),
     `plan services: compose up -d --build ${local.services.filter((service) => service.after !== 'migrate').map((service) => `${service.name} (wait ${service.wait})`).join(', ')} (a changed build input rebuilds, cached otherwise)`,
-    ...(local.database ? [`plan database: own role ${local.database.role}, database ${local.database.name}, then starci app db adopt --if-pending of each declared database and starci app db migrate`, ...local.databases.map((database) => `plan database (connection ${database.connection}): own role ${database.role}, database ${database.name}`)] : []),
+    ...(local.database ? [`plan database: ${local.database.name} with the four roles of each declared database (owner, migrator, app, readonly; no login is a superuser), then starci app db adopt --if-pending of each declared database and starci app db migrate`, ...local.databases.map((database) => `plan database (connection ${database.connection}): own role ${database.role}, database ${database.name}`)] : []),
     ...local.services.filter((service) => service.after === 'migrate').map((service) => `plan service after migrate: compose up -d --build ${service.name} (wait ${service.wait})`),
     ...(local.database ? [`plan seed levels: .starcistacks/seeds, then .starcistacks/${local.env}/seeds, each entry once per content hash (receipts in ${SEED_RECEIPTS})`] : []),
     ...local.seed.map((run) => `plan seed ${run.name}: ${run.argv.join(' ')}`),

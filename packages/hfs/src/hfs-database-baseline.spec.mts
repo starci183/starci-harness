@@ -39,7 +39,7 @@ test.after(() => {
 function fixture(contents: Record<string, string>) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-db-baseline-'));
   made.push(root);
-  write(root, { 'hfs.json': JSON.stringify({ kind: 'app', databases: { core: { schema: 'public', apps: ['api'] } } }), ...contents });
+  write(root, { 'hfs.json': JSON.stringify({ kind: 'app', databases: { core: { schema: 'public', apps: ['api'], roles: { app: 'app_be' } } } }), ...contents });
   return root;
 }
 

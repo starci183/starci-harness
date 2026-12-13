@@ -1,5 +1,6 @@
 // declaration-shape.mts - the dependency-free hfs.json shape validation used by the HFS slot loader. Semantic checks
 // against a loaded manifest remain in slots.mts; this module mirrors modules/schemas/hfs-repo.schema.yaml only.
+import { rolePatternProblem } from './db-roles.mjs';
 import type { Parsed } from './manifest-shape.mjs';
 import { isPlainObject } from '../../engine/plain-object.mjs';
 import { APP_KIND, connectionShapeProblems, NAME, PACKAGE_NAME, RUNTIME_KIND, SLOT_ID } from './manifest-shape.mjs';
@@ -31,11 +32,12 @@ function dbBlockProblems(block: Parsed): string[] {
   if (block === undefined) return [];
   if (!isPlainObject(block)) return ['db must be an object'];
   const bad: string[] = [];
-  for (const key of Object.keys(block)) if (!['urlEnv', 'image', 'forceRls', 'forceRlsExemptions', 'appRole', 'scopeSettings', 'scopeColumns', 'scopeRoles', 'baselineReset', 'destructiveRulings', 'singulars', 'keyExceptions', 'sharedSchemas'].includes(key)) bad.push(`db has unknown key ${key}`);
+  for (const key of Object.keys(block)) if (!['urlEnv', 'image', 'forceRls', 'forceRlsExemptions', 'appRole', 'rolePattern', 'scopeSettings', 'scopeColumns', 'scopeRoles', 'baselineReset', 'destructiveRulings', 'singulars', 'keyExceptions', 'sharedSchemas'].includes(key)) bad.push(`db has unknown key ${key}`);
   if (block.urlEnv !== undefined && (typeof block.urlEnv !== 'string' || !/^[A-Z][A-Z0-9_]*$/.test(block.urlEnv))) bad.push('db.urlEnv must name an UPPER_CASE environment variable');
   if (block.image !== undefined && (typeof block.image !== 'string' || !/@sha256:[0-9a-f]{64}$/.test(block.image))) bad.push('db.image must be a digest-pinned image reference');
   if (block.forceRls !== undefined && !isStringList(block.forceRls)) bad.push('db.forceRls must be a list of strings');
-  if (block.appRole !== undefined && (typeof block.appRole !== 'string' || !/^[a-z][a-z0-9_]*$/.test(block.appRole))) bad.push('db.appRole must name a role');
+  if (block.rolePattern !== undefined) { const problem = rolePatternProblem(block.rolePattern); if (problem !== null) bad.push(problem); }
+  if (block.appRole !== undefined) bad.push('db.appRole moved: the roles of a database are databases.<name>.roles (default <name>_owner, _migrator, _app, _readonly); an app that still runs as app_be declares databases.<name>.roles.app: "app_be" until it renames');
   if (block.scopeSettings !== undefined && !(isStringList(block.scopeSettings) && block.scopeSettings.every((setting: string) => /^[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)+$/.test(setting) && !setting.startsWith('request.jwt.')))) bad.push('db.scopeSettings must list custom transaction settings the app sets per request, each a dotted lower-case name such as app.workspace_id (never request.jwt.*)');
   if (block.scopeColumns !== undefined && !(isStringList(block.scopeColumns) && block.scopeColumns.length > 0 && block.scopeColumns.every((column: string) => /^[a-z_][a-z0-9_]*$/.test(column)))) bad.push('db.scopeColumns must list the owning column names a scope policy compares (default workspace_id)');
   if (block.scopeRoles !== undefined && !(Array.isArray(block.scopeRoles) && block.scopeRoles.length > 0 && block.scopeRoles.every((entry: Parsed) => isPlainObject(entry) && typeof entry.role === 'string' && /^[a-z][a-z0-9_]*$/.test(entry.role) && typeof entry.reason === 'string' && entry.reason.trim() !== '' && Object.keys(entry).every((key) => key === 'role' || key === 'reason')))) bad.push('db.scopeRoles must be a list of { role, reason } naming the NOLOGIN roles whose policies may read a db.scopeSettings setting');
@@ -206,7 +208,7 @@ function productDeclarationProblems(declaration: Parsed, profiles: Parsed): stri
   const names = new Map();
   for (const side of profiles) if (Object.hasOwn(declaration.sides, side)) bad.push(...declarationSideProblems(side, declaration.sides[side], names));
   const beApps = new Set<string>((Array.isArray(declaration.sides.be?.apps) ? declaration.sides.be.apps : []).filter((app: Parsed) => isPlainObject(app)).map((app: Parsed) => String(app.name)));
-  bad.push(...databasesShapeProblems(declaration[DATABASES_KEY], beApps, Object.hasOwn(declaration.sides, 'be')));
+  bad.push(...databasesShapeProblems(declaration[DATABASES_KEY], beApps, Object.hasOwn(declaration.sides, 'be'), declaration));
   bad.push(...crossSideReadProblems(declaration.sides));
   return bad;
 }

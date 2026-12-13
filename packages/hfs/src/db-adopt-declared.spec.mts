@@ -14,7 +14,7 @@ import { loadDatabase } from '../db/migrate.mjs';
 import type { Spawn } from '../stack/context.mjs';
 
 const HFS = { hfs: 3, kind: 'app', project: 'proof', sides: { be: {} }, databases: { launch: { schema: 'launch', apps: ['license'] }, licensing: { schema: 'licensing', apps: ['license'] } } };
-const URLS = { LAUNCH_DB_URL: 'postgresql://owner@127.0.0.1:5432/control', LICENSING_DB_URL: 'postgresql://owner@127.0.0.1:5432/control' };
+const URLS = { LAUNCH_DB_URL: 'postgresql://launch_migrator@127.0.0.1:5432/control', LICENSING_DB_URL: 'postgresql://licensing_migrator@127.0.0.1:5432/control' };
 const MIGRATIONS: Record<string, string> = {
   'db/migrations/launch/20261210140000_launch-schema.sql': 'create schema if not exists launch;\ncreate table launch.deployments (id uuid primary key);\n',
   'db/migrations/launch/20261210150000_launch-domains.sql': '-- create table launch.ghost (id int);\ncreate table launch.domains (id uuid primary key);\n',
@@ -91,7 +91,8 @@ test('a dry run proves the declared history and writes nothing; --execute record
   assert.equal(await dbAdoptMain(['--database', 'launch', '--execute'], w.io), 0, w.text());
   assert.equal(w.server.writes.length, 1, 'one transaction');
   const transaction = w.server.writes[0] as string[] | undefined;
-  assert.match(transaction![0]!, /create table if not exists starci_migrations\."launch"/u);
+  assert.equal(transaction![0], 'set local role "launch_owner"', 'every write runs as the owner');
+  assert.match(transaction![1]!, /create table if not exists starci_migrations\."launch"/u);
   assert.deepEqual(w.server.ledgers.get('starci_migrations."launch"'), ['20261210140000', '20261210150000', '20261211090000']);
   assert.equal(transaction!.some((sql) => /create table launch\./u.test(sql)), false, 'no migration runs');
   assert.deepEqual([...new Set(w.server.spawned)], ['psql']);

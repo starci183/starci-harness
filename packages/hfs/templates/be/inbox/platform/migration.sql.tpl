@@ -10,16 +10,16 @@ create table public.inbox (
 alter table public.inbox enable row level security;
 alter table public.inbox force row level security;
 
-create policy "inbox_app_be_select"
-on public.inbox for select to app_be
+create policy "inbox_@@appRole@@_select"
+on public.inbox for select to @@appRole@@
 using (source <> '');
 
-create policy "inbox_app_be_insert"
-on public.inbox for insert to app_be
+create policy "inbox_@@appRole@@_insert"
+on public.inbox for insert to @@appRole@@
 with check (source <> '');
 
 revoke all on table public.inbox from public, anon, authenticated;
-grant select, insert on table public.inbox to app_be;
+grant select, insert on table public.inbox to @@appRole@@;
 
 -- The event bus is pgmq (it installs into its own schema pgmq): a publish sends the typed envelope
 -- once to its topic, the event name, in the publisher's own transaction, and pgmq copies it into every consumer queue bound to that
@@ -120,16 +120,16 @@ end
 $$;
 
 revoke all on function public.inbox_claim_event(text, text) from public;
-grant execute on function public.inbox_claim_event(text, text) to app_be;
+grant execute on function public.inbox_claim_event(text, text) to @@appRole@@;
 revoke all on function public.event_bus_send(text, jsonb) from public;
-grant execute on function public.event_bus_send(text, jsonb) to app_be;
+grant execute on function public.event_bus_send(text, jsonb) to @@appRole@@;
 revoke all on function public.event_bus_read(text, integer, integer) from public;
-grant execute on function public.event_bus_read(text, integer, integer) to app_be;
+grant execute on function public.event_bus_read(text, integer, integer) to @@appRole@@;
 revoke all on function public.event_bus_archive(text, bigint) from public;
-grant execute on function public.event_bus_archive(text, bigint) to app_be;
+grant execute on function public.event_bus_archive(text, bigint) to @@appRole@@;
 revoke all on function public.event_bus_bury(text, bigint, integer, jsonb, text) from public;
-grant execute on function public.event_bus_bury(text, bigint, integer, jsonb, text) to app_be;
+grant execute on function public.event_bus_bury(text, bigint, integer, jsonb, text) to @@appRole@@;
 revoke all on function public.event_bus_dead_letters(text, integer) from public;
-grant execute on function public.event_bus_dead_letters(text, integer) to app_be;
+grant execute on function public.event_bus_dead_letters(text, integer) to @@appRole@@;
 revoke all on function public.event_bus_requeue(text, bigint) from public;
-grant execute on function public.event_bus_requeue(text, bigint) to app_be;
+grant execute on function public.event_bus_requeue(text, bigint) to @@appRole@@;

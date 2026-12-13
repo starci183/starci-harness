@@ -1828,6 +1828,17 @@ CLI_ONLY_ENTRY:
   kind: check-finding
 
 
+DB_ROLE_NAME:
+  title: "A migration names a role that is not a configured role of its database, or creates a role"
+  title_vi: "Migration nêu một role không phải role đã cấu hình của database, hoặc tạo role"
+  meaning_vi: "Migration tại <path> chạy `create role`, hoặc nêu một tên role (grant, policy `to`, `current_user = '...'`, `owner to`) không phải một trong bốn role đã cấu hình của database: `<db>_owner`, `<db>_migrator`, `<db>_app`, `<db>_readonly`, hoặc tên khai trong hfs.json databases.<name>.roles. Role do bootstrap (superuser) tạo, không phải migration; migrator không tạo được role."
+  causes_vi:
+    - "Migration còn tên role cũ (ví dụ `to app_be`) trong khi role cấu hình đã đổi."
+    - "Migration có `create role`: vai trò thuộc về bootstrap vai trò (db/roles-sql.mts), chạy bằng superuser trước migration đầu tiên."
+  nextStep_vi: "Dùng tên role đã cấu hình, hoặc khai tên hiện có trong hfs.json databases.<name>.roles cho đến khi đổi tên; bỏ `create role` khỏi migration."
+  owner: op-retry
+  kind: check-finding
+
 DB_APP_ROLE:
   title: "The back-end database role has explicit least privileges"
   title_vi: "Role cơ sở dữ liệu của back end có quyền quá rộng"
@@ -5556,7 +5567,7 @@ STACK_FIRST_START_APP_ROLE:
     - "Thành viên niêm phong hoặc khóa được khai báo không có giá trị, hoặc không mở được bằng khóa age."
     - "Giá trị ngắn hơn 8 ký tự hoặc chứa ký tự ngoài chữ, số, gạch ngang và gạch dưới."
     - "Các migration chưa tạo vai trò ứng dụng."
-  nextStep_vi: "Niêm phong lại giá trị bằng starci app secret set (dạng mật khẩu được sinh), kiểm tra vai trò hfs.json db.appRole do migration tạo, rồi triển khai lại."
+  nextStep_vi: "Niêm phong lại giá trị bằng starci app secret set (dạng mật khẩu được sinh), kiểm tra vai trò databases.<name>.roles.app của hfs.json (do bootstrap vai trò tạo), rồi triển khai lại."
   owner: owner
   kind: verb-refusal
 

@@ -53,6 +53,8 @@ type TableValues = {
   /** The database the table lands in (hfs.json `databases`): its name, its UPPER_SNAKE prefix, its schema and its `<NAME>_ENTITIES` list. */
   database: string;
   databaseUpper: string;
+  /** The configured app role of the database (db-roles.mts): the role a policy and a grant of the table name. */
+  appRole: string;
   schema: string;
   entitiesList: string;
   singular: string;
@@ -438,6 +440,7 @@ function tableValues({ feature, table, database }: { feature: string, table: str
     upper: table.toUpperCase(),
     database: database.name,
     databaseUpper: database.prefix,
+    appRole: database.roles.app,
     schema: database.schema,
     entitiesList: entitiesListOf(database),
     singular,

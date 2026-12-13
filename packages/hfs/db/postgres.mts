@@ -104,6 +104,20 @@ export function ownContainerTarget(ctx: VerbContext, container: string): DbTarge
   return { kind: 'url', how: `the database credentials held inside container ${container.slice(0, 12)}`, url: `postgresql://${role}@127.0.0.1:5432/${database}`, env: {}, secrets: [], container, own: true };
 }
 
+/**
+ * `target` connected as another role of the same database (the migrator of a database, db-roles.mts), the rest of it unchanged. An own-credentials target reaches
+ * the database over the container's own loopback, where the server trusts the connection, so the role needs no password from this machine; the password the
+ * container holds is the superuser's and is never offered to it. Deploys migrate through this, never as the container's POSTGRES_USER, which is for the
+ * bootstrap of the roles and the backup.
+ */
+export function withLogin<T extends DbTarget>(target: T, role: string): T {
+  if (!DB_IDENT.test(role)) throw refusal('DB_USAGE', `${JSON.stringify(role)} is not a plain role name`);
+  const url = new URL(target.url);
+  url.username = role;
+  url.password = '';
+  return { ...target, how: `${target.how}, as ${role}`, url: url.toString() };
+}
+
 /** Runs `command` of an in-container target: copies each `-f` file in, then execs the tool through the password shell. */
 function containerRun(ctx: VerbContext, target: DbTarget & { container: string }, command: string, args: readonly string[]): SpawnResult {
   const short = target.container.slice(0, 12);

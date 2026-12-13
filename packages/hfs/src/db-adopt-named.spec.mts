@@ -21,7 +21,7 @@ import type { Spawn } from '../stack/context.mjs';
 import { withoutGitLocalEnv } from '../runtime/scripts/lib/git.mjs';
 
 const HFS = { hfs: 3, kind: 'app', project: 'proof', sides: { be: {} }, databases: { core: { schema: 'public', apps: ['api'] }, licensing: { schema: 'licensing', apps: ['license'] }, launch: { schema: 'launch', apps: ['license'] } } };
-const URLS = { CORE_DB_URL: 'postgresql://owner@127.0.0.1:5432/app', LICENSING_DB_URL: 'postgresql://owner@127.0.0.1:5432/app', LAUNCH_DB_URL: 'postgresql://owner@127.0.0.1:5432/app' };
+const URLS = { CORE_DB_URL: 'postgresql://core_migrator@127.0.0.1:5432/app', LICENSING_DB_URL: 'postgresql://licensing_migrator@127.0.0.1:5432/app', LAUNCH_DB_URL: 'postgresql://launch_migrator@127.0.0.1:5432/app' };
 const RENAMED_SQL = 'create table public.notes (id bigint primary key, body text not null, created_at timestamptz not null default now());\n';
 
 /** The physical database every declared database of the fixture lives in: the legacy ledger, each database's ledger and the tables of each schema. */

@@ -510,7 +510,7 @@ release was ever accepted, or the running database holds no migration history an
 was accepted before (`firstStartReason` in `stack/db-phases.mts`). The stack is deployed with every service but the database
 at 0 replicas (a global-mode service held off every node), so no app service starts against the empty schema; the database
 is proved empty again and migrated inside its own container (`db/bootstrap.sql` first); when the `database:` block names
-`appPassword: { member, key }`, the app role (hfs.json `db.appRole`, default `app_be`), which the migrations create without a
+`appPassword: { member, key }`, the app role of the database (hfs.json `databases.<name>.roles.app`, default `<name>_app`), which the roles bootstrap creates without a
 password, gets that sealed value through psql on stdin inside the container, never in argv, a file or a printed line
 (`STACK_FIRST_START_APP_ROLE` when it cannot, the value redacted); then the real stack is deployed and converged, with the
 record, the rollback target, the readiness verify and the automatic rollback holding. A database that is not empty with no

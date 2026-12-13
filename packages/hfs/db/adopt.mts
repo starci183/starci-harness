@@ -23,7 +23,7 @@ import path from 'node:path';
 import { refusal, failure } from '../stack/errors.mjs';
 import { runVerb } from '../release/index.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
-import { BOOTSTRAP_FILE, buildModel, declaredScopes, isLoopback, loadDatabase, requireArmed, resolveTarget } from './migrate.mjs';
+import { BOOTSTRAP_FILE, asOwner, buildModel, declaredScopes, isLoopback, loadDatabase, requireArmed, resolveTarget } from './migrate.mjs';
 import type { DatabaseDecl, MigrationModel } from './migrate.mjs';
 import { LEGACY_LEDGER, claimsOf, legacyRows, planLedgerMove, preMoveRenames } from './ledger-move.mjs';
 import type { Claims, LegacyRow } from './ledger-move.mjs';
@@ -246,7 +246,7 @@ function adoptDeclaredHistory(ctx: VerbContext, decl: DatabaseDecl, model: Migra
   const data = { adopted: false, executed: false, road: 'declared-history', through, recorded: recorded.map(({ file }) => file.slice(0, 14)), pending: later.map(({ file }) => file.slice(0, 14)) };
   if (options.execute !== true) return { ok: true, lines: [...lines, 'dry run: read-only. Nothing applied; --execute records the history.'], data };
   if (!isLoopback(target.url)) requireArmed(ctx);
-  psqlTransaction(ctx, target, [{ sql: historyDdl(ledger) }, ...recorded.map(({ file }) => ({ sql: markApplied(ledger, file.slice(0, 14), file.slice(15, -'.sql'.length)) }))]);
+  psqlTransaction(ctx, target, [asOwner(decl.database), { sql: historyDdl(ledger) }, ...recorded.map(({ file }) => ({ sql: markApplied(ledger, file.slice(0, 14), file.slice(15, -'.sql'.length)) }))]);
   const after = historyVersions(ctx, target, ledger);
   const absent = recorded.map(({ file }) => file.slice(0, 14)).filter((version) => !after.has(version));
   if (absent.length > 0) throw failure('DB_ADOPT_FINAL_MISMATCH', `${ledger} lacks ${absent.join(', ')} after the adoption`);
@@ -280,7 +280,7 @@ function moveLedger(ctx: VerbContext, decl: DatabaseDecl, model: MigrationModel,
   const data = { adopted: false, executed: false, road: 'ledger-move', moved: plan.moves.map((item) => item.to.version), foreign: plan.foreign, unclaimed: plan.unclaimed, legacyRows: plan.total };
   if (options.execute !== true) return { ok: true, lines: [...lines, 'dry run: read-only. Nothing applied; --execute moves the rows.'], data };
   if (!isLoopback(target.url)) requireArmed(ctx);
-  psqlTransaction(ctx, target, [{ sql: historyDdl(ledger) }, ...plan.moves.map((item) => ({ sql: markApplied(ledger, item.to.version, item.to.name ?? '') }))]);
+  psqlTransaction(ctx, target, [asOwner(decl.database), { sql: historyDdl(ledger) }, ...plan.moves.map((item) => ({ sql: markApplied(ledger, item.to.version, item.to.name ?? '') }))]);
   const after = historyVersions(ctx, target, ledger);
   const missing = plan.moves.filter((item) => !after.has(item.to.version)).map((item) => item.to.version);
   if (missing.length > 0) throw failure('DB_ADOPT_FINAL_MISMATCH', `${ledger} lacks ${missing.join(', ')} after the move`);
@@ -339,6 +339,7 @@ export async function adoptDatabase(ctx: VerbContext, decl: DatabaseDecl, option
   if (options.execute !== true) return { ok: true, lines: [...lines, 'dry run: read-only. Nothing applied; --execute adopts.'], data };
   if (!isLoopback(target.url)) requireArmed(ctx);
   psqlTransaction(ctx, target, [
+    asOwner(decl.database),
     ...(hasBootstrap ? [{ file: bootstrap }] : []),
     { sql: historyDdl(ledger) },
     ...privileges.map((sql) => ({ sql })),
@@ -363,7 +364,7 @@ export function dbAdoptMain(argv: string[], io: VerbIo = {}): Promise<number> {
       if (positional.length) throw refusal('DB_USAGE', 'adopt takes flags only');
       if (flags.env !== undefined && flags['db-url-env'] !== undefined) throw refusal('DB_USAGE', '--env (the local stack of a dev environment) and --db-url-env (a database a variable names) are alternatives: give one');
       const decl = loadDatabase(ctx.cwd, flags.database as string | undefined);
-      const target = flags.env === undefined ? undefined : await localDatabaseTarget(ctx, flags.env as string);
+      const target = flags.env === undefined ? undefined : await localDatabaseTarget(ctx, flags.env as string, decl.database);
       return adoptDatabase(ctx, decl, { execute: flags.execute === true, urlEnv: flags['db-url-env'] as string | undefined, image: flags.image as string | undefined, ifPending: flags['if-pending'] === true, ...(target === undefined ? {} : { target }) });
     },
   });

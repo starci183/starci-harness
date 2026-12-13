@@ -1,6 +1,6 @@
 -- The fenced jobs: one row per delivery key. A claim bumps the fencing token and every
 -- other write of a worker carries the token it holds, so a worker that lost its claim
--- changes nothing. Only the app_be connection reaches it.
+-- changes nothing. Only the @@appRole@@ connection reaches it.
 create table public.jobs (
     id uuid primary key default gen_random_uuid(),
     kind varchar(200) not null,
@@ -33,21 +33,21 @@ before update on public.jobs
 for each row
 execute function private.set_updated_at();
 
-create policy jobs_app_be_select
-on public.jobs for select to app_be
+create policy jobs_@@appRole@@_select
+on public.jobs for select to @@appRole@@
 using (kind is not null);
 
-create policy jobs_app_be_insert
-on public.jobs for insert to app_be
+create policy jobs_@@appRole@@_insert
+on public.jobs for insert to @@appRole@@
 with check (kind is not null);
 
-create policy jobs_app_be_update
-on public.jobs for update to app_be
+create policy jobs_@@appRole@@_update
+on public.jobs for update to @@appRole@@
 using (kind is not null)
 with check (kind is not null);
 
 revoke all on table public.jobs from public, anon, authenticated;
-grant select, insert, update on table public.jobs to app_be;
+grant select, insert, update on table public.jobs to @@appRole@@;
 
 -- The claim and the guarded writes, called through callDbFunction of platform/database (R334). A claim inserts a new key with
 -- token 1 or claims a failed or expired one again, bumping the token; a done job or a live claim returns no row. Every other
@@ -92,13 +92,13 @@ as $$
 $$;
 
 revoke all on function public.job_claim(varchar, varchar, varchar, timestamptz, jsonb, timestamptz) from public;
-grant execute on function public.job_claim(varchar, varchar, varchar, timestamptz, jsonb, timestamptz) to app_be;
+grant execute on function public.job_claim(varchar, varchar, varchar, timestamptz, jsonb, timestamptz) to @@appRole@@;
 revoke all on function public.job_advance(uuid, bigint, varchar, timestamptz) from public;
-grant execute on function public.job_advance(uuid, bigint, varchar, timestamptz) to app_be;
+grant execute on function public.job_advance(uuid, bigint, varchar, timestamptz) to @@appRole@@;
 revoke all on function public.job_complete(uuid, bigint, timestamptz) from public;
-grant execute on function public.job_complete(uuid, bigint, timestamptz) to app_be;
+grant execute on function public.job_complete(uuid, bigint, timestamptz) to @@appRole@@;
 revoke all on function public.job_fail(uuid, bigint, text, timestamptz) from public;
-grant execute on function public.job_fail(uuid, bigint, text, timestamptz) to app_be;
+grant execute on function public.job_fail(uuid, bigint, text, timestamptz) to @@appRole@@;
 
 -- Park, resume and list (BE-RESILIENCE-2). A failure a retry cannot fix parks the job as failed_awaiting_fix under the build that
 -- ran it; job_park answers whether its one alert is still due. job_resume marks the parked jobs it selects (one by id, those of an
@@ -142,11 +142,11 @@ as $$
 $$;
 
 revoke all on function public.job_park(uuid, bigint, varchar, text, varchar, timestamptz) from public;
-grant execute on function public.job_park(uuid, bigint, varchar, text, varchar, timestamptz) to app_be;
+grant execute on function public.job_park(uuid, bigint, varchar, text, varchar, timestamptz) to @@appRole@@;
 revoke all on function public.job_resume(uuid, varchar, boolean, timestamptz) from public;
-grant execute on function public.job_resume(uuid, varchar, boolean, timestamptz) to app_be;
+grant execute on function public.job_resume(uuid, varchar, boolean, timestamptz) to @@appRole@@;
 revoke all on function public.job_awaiting_fix() from public;
-grant execute on function public.job_awaiting_fix() to app_be;
+grant execute on function public.job_awaiting_fix() to @@appRole@@;
 
 -- The scheduler ticks of platform/jobs (R335): one row per tick holds the last UTC minute it fired. Every replica's
 -- @nestjs/schedule fires the tick; under advisoryXactLock('tick:<name>') job_tick_claim moves the row to the new minute and
@@ -161,21 +161,21 @@ create table public.job_ticks (
 alter table public.job_ticks enable row level security;
 alter table public.job_ticks force row level security;
 
-create policy job_ticks_app_be_select
-on public.job_ticks for select to app_be
+create policy job_ticks_@@appRole@@_select
+on public.job_ticks for select to @@appRole@@
 using (name is not null);
 
-create policy job_ticks_app_be_insert
-on public.job_ticks for insert to app_be
+create policy job_ticks_@@appRole@@_insert
+on public.job_ticks for insert to @@appRole@@
 with check (name is not null);
 
-create policy job_ticks_app_be_update
-on public.job_ticks for update to app_be
+create policy job_ticks_@@appRole@@_update
+on public.job_ticks for update to @@appRole@@
 using (name is not null)
 with check (name is not null);
 
 revoke all on table public.job_ticks from public, anon, authenticated;
-grant select, insert, update on table public.job_ticks to app_be;
+grant select, insert, update on table public.job_ticks to @@appRole@@;
 
 create function public.job_tick_claim(p_name varchar, p_minute varchar)
 returns table (claimed boolean)
@@ -191,4 +191,4 @@ as $$
 $$;
 
 revoke all on function public.job_tick_claim(varchar, varchar) from public;
-grant execute on function public.job_tick_claim(varchar, varchar) to app_be;
+grant execute on function public.job_tick_claim(varchar, varchar) to @@appRole@@;

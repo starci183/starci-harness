@@ -52,7 +52,7 @@ export interface DatabaseDecl {
    * every active migration up to it without running any (the declared-history road), or null.
    */
   adopt: { legacyHistory: string[]; appliedThrough: string | null };
-  /** The sealed custody value the first start gives the app role (hfs.json `db.appRole`, default app_be) as its password, or null when none is declared. */
+  /** The sealed custody value the bootstrap and the first start give the app role of the database (hfs.json `databases.<name>.roles.app`, default `<name>_app`) as its password, or null when none is declared. */
   appPassword: SealedRef | null;
 }
 /** One value of an environment's sealed custody: the member under `.starcistacks/<env>/<stack>/secrets` and the key inside it. */
@@ -251,6 +251,19 @@ export function phaseModel(model: MigrationModel, phase: MigrationPhase): Migrat
 export const resolveTarget = (ctx: VerbContext, decl: DatabaseDecl, options: { target?: DbTarget; urlEnv?: string | undefined } = {}): DbTarget => options.target ?? dbTarget(ctx, options.urlEnv ?? decl.database.keys.url);
 
 /** True for a database on this machine's loopback (the local db service): applying to it needs no arming. */
+/**
+ * A migration connects as the database's migrator and nothing else (db-roles.mts): never the superuser, which only bootstraps and backs up, and never
+ * the owner, which cannot log in. The migration itself runs under `SET ROLE <owner>` (applyVersions), so every object it makes belongs to the owner.
+ */
+export function requireMigratorLogin(target: DbTarget, database: Pick<DatabaseScope, 'name' | 'roles'>): void {
+  let login = '';
+  try { login = decodeURIComponent(new URL(target.url).username); } catch { login = ''; }
+  if (login !== database.roles.migrator) throw refusal('DB_MIGRATE_ROLE', `migrations of database ${database.name} run as its migrator ${database.roles.migrator}, never as ${login === '' ? 'a login the URL does not name' : login}; connect as ${database.roles.migrator} (the bootstrap creates it as a member of ${database.roles.owner}, which the superuser runs at deploy and \`starci app stack up\` runs in dev); the superuser is for the bootstrap and the backup only`);
+}
+
+/** The first step of every migration transaction: everything the migration creates belongs to the owner (`set local` ends with the transaction). */
+export const asOwner = (database: Pick<DatabaseScope, 'roles'>): { sql: string } => ({ sql: `set local role ${quoteIdent(database.roles.owner)}` });
+
 export const isLoopback = (url: string): boolean => ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname);
 
 /** Refuses a mutation unless the operator armed it with STARCI_DB_ARMED=1. */
@@ -317,21 +330,21 @@ export function applyVersions(session: MigrationSession, versions: string[]): st
     const file = fileOf(model, version);
     const { ledger, schema } = model.decl.database;
     // The migration runs inside the database's own schema: an unqualified name lands there, the ledger row is written in the same transaction.
-    psqlTransaction(ctx, target, [{ sql: historyDdl(ledger) }, { sql: `set local search_path to ${quoteIdent(schema)}, public` }, { file: path.join(model.root, model.decl.migrationsDir, file) }, { sql: markApplied(ledger, version, nameOf(file)) }]);
+    psqlTransaction(ctx, target, [asOwner(model.decl.database), { sql: historyDdl(ledger) }, { sql: `set local search_path to ${quoteIdent(schema)}, public` }, { file: path.join(model.root, model.decl.migrationsDir, file) }, { sql: markApplied(ledger, version, nameOf(file)) }]);
   }
   return versions;
 }
 
 function applyPlan(session: MigrationSession, plan: MigrationPlan): string[] {
   const { ctx, target, model } = session;
-  if (plan.bootstrap) psqlTransaction(ctx, target, [{ file: path.join(model.root, BOOTSTRAP_FILE) }]);
+  if (plan.bootstrap) psqlTransaction(ctx, target, [asOwner(model.decl.database), { file: path.join(model.root, BOOTSTRAP_FILE) }]);
   const { ledger } = model.decl.database;
   const history = [
     ...plan.repairs.flatMap((pair) => [markReverted(ledger, pair.from), markApplied(ledger, pair.to, nameOf(model.archive.find((item) => item.version === pair.to)?.name ?? `${pair.to}_restamped.sql`))]),
     ...plan.reverts.map((version) => markReverted(ledger, version)),
     ...(plan.mark ? [markApplied(ledger, model.baseline as string, nameOf(model.baselineFile as string))] : []),
   ];
-  if (history.length > 0) psqlTransaction(ctx, target, [{ sql: historyDdl(ledger) }, ...history.map((sql) => ({ sql }))]);
+  if (history.length > 0) psqlTransaction(ctx, target, [asOwner(model.decl.database), { sql: historyDdl(ledger) }, ...history.map((sql) => ({ sql }))]);
   return applyVersions(session, plan.push);
 }
 
@@ -343,6 +356,7 @@ function applyPlan(session: MigrationSession, plan: MigrationPlan): string[] {
 export async function migrateDatabase(ctx: VerbContext, decl: DatabaseDecl, options: { execute?: boolean; urlEnv?: string | undefined; target?: DbTarget; phase?: MigrationPhase } = {}): Promise<VerbResult> {
   const model = phaseModel(buildModel(ctx.cwd, decl), options.phase ?? 'all');
   const session: MigrationSession = { ctx, model, target: resolveTarget(ctx, decl, options) };
+  requireMigratorLogin(session.target, decl.database);
   const remote = listRemote(session);
   // A database that holds app tables and no migration history was built by another tool (a restore, a TypeORM synchronize): migrate would replay the bootstrap and the baseline over them.
   if (remote.size === 0) {
@@ -418,9 +432,10 @@ export function dbMigrateMain(argv: string[], io: VerbIo = {}): Promise<number> 
         selected = [one.database];
       } else if (declared.length === 0 && choice.problem) throw refusal(choice.problem.code, choice.problem.message);
       const results: VerbResult[] = [];
-      const local = flags.env === undefined ? undefined : await localDatabaseTarget(ctx, flags.env as string);
       for (const database of selected) {
         const decl = loadDatabase(ctx.cwd, database.name);
+        // `--env` reaches the local stack as this database's own migrator.
+        const local = flags.env === undefined ? undefined : await localDatabaseTarget(ctx, flags.env as string, database);
         const target = local ?? resolveTarget(ctx, decl, { urlEnv: flags['db-url-env'] as string | undefined });
         const result = await migrateDatabase(ctx, decl, { execute, target });
         results.push(execute ? result : withInventory(ctx, target, decl, result));

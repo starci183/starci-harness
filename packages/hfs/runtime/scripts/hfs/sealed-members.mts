@@ -1,4 +1,5 @@
 // Names-only declarations become genuine sealed placeholders when an app or example is materialized.
+import { defaultRoles } from './db-roles.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -100,7 +101,7 @@ export interface PlaceholderOptions {
 
 function placeholderValue(key: string): string {
   const generated = randomUUID();
-  if (key.endsWith('_URL') && key.slice(0, -4).endsWith('DB')) return `postgresql://app_be:${generated}@db.invalid:5432/app`;
+  if (key.endsWith('_URL') && key.slice(0, -4).endsWith('DB')) return `postgresql://${defaultRoles(key.slice(0, -'_DB_URL'.length).toLowerCase().replaceAll('_', '-')).app}:${generated}@db.invalid:5432/app`;
   if (key.endsWith('_URL')) return `https://example.invalid/${generated}`;
   return generated;
 }

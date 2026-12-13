@@ -6,16 +6,16 @@ alter table public.inbox
 create index inbox_client_retention_idx on public.inbox (claimed_at, source, event_id)
 where source like 'client:%' and request_fingerprint is not null and outcome is not null;
 
-create policy "inbox_app_be_update"
-on public.inbox for update to app_be
+create policy "inbox_@@appRole@@_update"
+on public.inbox for update to @@appRole@@
 using (source like 'client:%')
 with check (source like 'client:%');
 
-create policy "inbox_app_be_delete"
-on public.inbox for delete to app_be
+create policy "inbox_@@appRole@@_delete"
+on public.inbox for delete to @@appRole@@
 using (source like 'client:%' and request_fingerprint is not null and outcome is not null);
 
-grant update, delete on table public.inbox to app_be;
+grant update, delete on table public.inbox to @@appRole@@;
 
 -- The client claim, its saved outcome and the bounded retention sweep, called through callDbFunction of platform/database (R334).
 -- A conflicting claim locks the existing row and returns its committed fingerprint and outcome after the winner commits.
@@ -58,8 +58,8 @@ as $$
 $$;
 
 revoke all on function public.inbox_claim_client(text, text, varchar, timestamptz) from public;
-grant execute on function public.inbox_claim_client(text, text, varchar, timestamptz) to app_be;
+grant execute on function public.inbox_claim_client(text, text, varchar, timestamptz) to @@appRole@@;
 revoke all on function public.inbox_save_client_outcome(text, text, jsonb) from public;
-grant execute on function public.inbox_save_client_outcome(text, text, jsonb) to app_be;
+grant execute on function public.inbox_save_client_outcome(text, text, jsonb) to @@appRole@@;
 revoke all on function public.inbox_sweep_clients(timestamptz, integer) from public;
-grant execute on function public.inbox_sweep_clients(timestamptz, integer) to app_be;
+grant execute on function public.inbox_sweep_clients(timestamptz, integer) to @@appRole@@;

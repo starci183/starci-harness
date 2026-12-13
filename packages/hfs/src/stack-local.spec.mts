@@ -20,7 +20,6 @@ const BLOCK = `
         service: db
         port: db
         urlEnv: CORE_DB_URL
-        appRole: app_be
         password: {member: db, key: OWNER_PASSWORD}
         adminPassword: {member: db, key: ADMIN_PASSWORD}
         appPassword: {member: db, key: APP_PASSWORD}
@@ -113,7 +112,7 @@ test('the local block is judged: closed fields, one port each, an own role, the 
   assert.equal(good.config?.project, 'demo-dev');
   const bad = normalizeLocal({
     ports: { db: 54322, api: 54322 }, services: [{ name: 'db', wait: 'tcp' }], extra: 1,
-    database: { service: 'db', port: 'db', urlEnv: 'URL', role: 'postgres', appRole: 'app_be', password: { member: 'db', key: 'A' }, adminPassword: { member: 'db', key: 'B' } },
+    database: { service: 'db', port: 'db', urlEnv: 'URL', role: 'postgres', password: { member: 'db', key: 'A' }, adminPassword: { member: 'db', key: 'B' } },
     ready: [{ name: 'x', url: 'https://example.com/' }],
   }, { project: 'demo', env: 'dev' });
   const text = bad.problems.map((item) => `${item.at}: ${item.message}`).join('\n');
@@ -121,7 +120,6 @@ test('the local block is judged: closed fields, one port each, an own role, the 
   assert.match(text, /ports\.api: is the port of db too/u);
   assert.match(text, /services\[0\]\.port: must name a declared port when wait is tcp/u);
   assert.match(text, /database\.role: must be a role of this environment alone/u);
-  assert.match(text, /database\.appPassword: is declared with appRole/u);
   assert.match(text, /ready\[0\]\.url: must be an http URL on the loopback/u);
 });
 
@@ -186,7 +184,7 @@ test('up --execute runs the steps in order, hands custody over as files, and a s
   const root = app(t);
   const h = host(root);
   const record: string[] = [];
-  const first = await run(root, ['up', '--env', 'dev/app', '--execute'], h, { migrate: async (name, env) => { record.push(`migrate ${name} ${String(env.DATABASE_URL).startsWith('postgresql://demo_dev_app:')}`); return 0; } });
+  const first = await run(root, ['up', '--env', 'dev/app', '--execute'], h, { migrate: async (name, env) => { record.push(`migrate ${name} ${String(env.DATABASE_URL).startsWith('postgresql://core_migrator:')}`); return 0; } });
   assert.equal(first, 0, h.err.join(''));
   const steps = h.calls.map((call) => `${call.command} ${call.args.filter((arg) => !arg.includes(path.sep)).join(' ')}`);
   const index = (needle: string): number => steps.findIndex((step) => step.includes(needle));
@@ -195,8 +193,13 @@ test('up --execute runs the steps in order, hands custody over as files, and a s
   assert.ok(index('up -d --build db') > 0 && index('exec -T db') > index('up -d --build db'), 'the database role is provisioned after the service is up');
   assert.deepEqual(record, ['migrate DATABASE_URL true']);
   const sql = h.calls.filter((call) => call.args.includes('exec')).map((call) => String(call.input));
-  assert.match(sql[0] as string, /CREATE ROLE "demo_dev_app" LOGIN SUPERUSER PASSWORD/u);
-  assert.match(sql[1] as string, /ALTER ROLE "app_be" LOGIN PASSWORD/u);
+  assert.match(sql[0] as string, /CREATE DATABASE "demo_dev_app"/u);
+  // The bootstrap of the four roles of the declared database: no login is a superuser, the owner cannot log in, public loses CREATE.
+  assert.match(sql[1] as string, /CREATE ROLE "core_owner" NOLOGIN/u);
+  assert.match(sql[1] as string, /CREATE ROLE "core_migrator" LOGIN/u);
+  assert.match(sql[1] as string, /ALTER ROLE "core_app" PASSWORD '[^']+'/u);
+  assert.match(sql[1] as string, /REVOKE CREATE ON SCHEMA public FROM PUBLIC/u);
+  assert.doesNotMatch(sql[1] as string, /(?<!NO)SUPERUSER/u);
   assert.ok(h.calls.every((call) => !call.args.some((arg) => arg.includes('value-of-'))), 'no value is ever an argument');
   const started = h.calls.find((call) => call.background);
   assert.ok(started && /_FILE$/mu.test(Object.keys(started.env ?? {}).filter((key) => key.endsWith('_FILE')).join('\n')), 'the process reads custody through <KEY>_FILE');
@@ -260,7 +263,7 @@ test('up applies the seed levels after the migrations, in the database container
   const steps = h.calls.map((call) => call.args.join(' '));
   const copied = steps.findIndex((step) => step.startsWith('cp ') && step.includes('010-plans.sql cid1:'));
   assert.ok(copied > 0 && steps.slice(0, copied).some((step) => step.includes('create table if not exists public.starci_seed_receipts')), 'the receipts table first, then the seed file in the database container');
-  assert.ok(steps.some((step) => step.includes('postgresql://demo_dev_app')), 'the owner role of the environment');
+  assert.ok(steps.some((step) => step.includes('postgresql://core_migrator')), 'the migrator of the database, never a superuser');
   const loaded = h.calls.find((call) => call.command === 'node' && call.args.includes('modules'));
   assert.deepEqual(JSON.parse(String(loaded?.input)).documents, [{ path: 'data/modules.json', document: { id: 'sales' } }]);
   assert.equal(loaded?.env?.PORT, '3001', 'the app command gets the api process environment, its ports expanded');
@@ -375,10 +378,13 @@ test('up provisions the role and database of each further connection and hands o
   const h = host(root);
   assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], h), 0, h.err.join(''));
   const sql = h.calls.filter((call) => call.args.includes('exec')).map((call) => String(call.input));
-  assert.match(sql[0] as string, /CREATE ROLE "demo_dev_app" LOGIN SUPERUSER PASSWORD/u);
-  assert.match(sql[1] as string, /CREATE ROLE "demo_dev_app_ledger" LOGIN SUPERUSER PASSWORD/u);
-  assert.match(sql[1] as string, /CREATE DATABASE "demo_dev_app_ledger" OWNER "demo_dev_app_ledger"/u);
-  assert.match(h.out.join(''), /database: role demo_dev_app and database demo_dev_app ready.*; database: role demo_dev_app_ledger and database demo_dev_app_ledger ready.*\(connection ledger\)/u);
+  assert.match(sql[0] as string, /CREATE DATABASE "demo_dev_app"/u);
+  assert.match(sql[1] as string, /CREATE ROLE "core_migrator" LOGIN/u);
+  // The environment's earlier login (a superuser that owned everything) is retired; a further connection keeps its own login role and database.
+  assert.match(sql[2] as string, /REASSIGN OWNED BY "demo_dev_app" TO "core_owner"; ALTER ROLE "demo_dev_app" NOSUPERUSER NOLOGIN/u);
+  assert.match(sql[3] as string, /CREATE ROLE "demo_dev_app_ledger" LOGIN SUPERUSER PASSWORD/u);
+  assert.match(sql[3] as string, /CREATE DATABASE "demo_dev_app_ledger" OWNER "demo_dev_app_ledger"/u);
+  assert.match(h.out.join(''), /database: demo_dev_app ready on port 54322 with core_owner, core_migrator, core_app, core_readonly; database: role demo_dev_app_ledger and database demo_dev_app_ledger ready.*\(connection ledger\)/u);
   const api = h.calls.find((call) => call.background);
   const file = (api?.env as NodeJS.ProcessEnv).LEDGER_DB_URL_FILE;
   assert.ok(file, 'the owner process reads the connection URL through <KEY>_FILE');
@@ -394,7 +400,7 @@ test('a process that lists DATABASE_OWNER_URL in files gets the owner connection
   const api = h.calls.find((call) => call.background);
   const file = (api?.env as NodeJS.ProcessEnv).DATABASE_OWNER_URL_FILE;
   assert.ok(file, 'the listing process reads the owner connection through DATABASE_OWNER_URL_FILE');
-  assert.match(fs.readFileSync(file as string, 'utf8'), /^postgresql:\/\/demo_dev_app:[^@]+@127\.0\.0\.1:\d+\/demo_dev_app$/u);
+  assert.match(fs.readFileSync(file as string, 'utf8'), /^postgresql:\/\/postgres:[^@]+@127\.0\.0\.1:\d+\/demo_dev_app$/u, 'the admin connection (the superuser: backup and restore), never one of the four roles');
   const seed = h.calls.find((call) => !call.background && call.env && 'JWT_KEY_FILE' in call.env);
   assert.equal(seed?.env && 'DATABASE_OWNER_URL_FILE' in seed.env, false, 'a run that does not list the key never gets the owner connection');
 });
@@ -451,7 +457,7 @@ test('up with a declared baseline starts the database service alone, adopts it, 
   const h = host(root);
   const record: string[] = [];
   const code = await run(root, ['up', '--env', 'dev/app', '--execute'], h, {
-    adopt: async (name, env, _cwd, report) => { record.push(`adopt ${name} ${String(env.DATABASE_URL).startsWith('postgresql://demo_dev_app:')}`); report.push('adopted: the history holds 20260101000000.'); return 0; },
+    adopt: async (name, env, _cwd, report) => { record.push(`adopt ${name} ${String(env.DATABASE_URL).startsWith('postgresql://core_migrator:')}`); report.push('adopted: the history holds 20260101000000.'); return 0; },
     migrate: async () => { record.push('migrate'); return 0; },
   });
   assert.equal(code, 0, h.err.join(''));
@@ -488,7 +494,7 @@ test('up adopts every database hfs.json declares, by name and before migrate, wi
     migrate: async () => { record.push('migrate'); return 0; },
   });
   assert.equal(code, 0, h.err.join(''));
-  assert.deepEqual(record, ['adopt core', 'adopt licensing', 'adopt launch', 'migrate'], 'each declared database is adopted in order, then migrate runs once');
+  assert.deepEqual(record, ['adopt core', 'adopt licensing', 'adopt launch', 'migrate', 'migrate', 'migrate'], 'each declared database is adopted in order, then each is migrated as its own migrator');
   assert.match(h.out.join(''), /adopt: core adopted: starci_migrations."core" holds 2 version\(s\)\.; licensing adopted: [^;]+; launch the schema launch holds no tables: nothing to adopt/u);
   const refused = host(root);
   const after: string[] = [];

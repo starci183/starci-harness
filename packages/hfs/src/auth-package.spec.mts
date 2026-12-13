@@ -47,19 +47,20 @@ test('the starter depends on @starci/auth at its pin and on none of the identity
   assert.equal(web.dependencies['@starci/auth'], pin.version);
 });
 
-test('the baseline migration of the starter holds the package\'s session tables and the account doors byte for byte, and grants app_be nothing on schema auth', (t) => {
+test('the baseline migration of the starter holds the package\'s session tables and the account doors byte for byte, and grants core_app nothing on schema auth', (t) => {
   const root = starter(t);
   const [baseline] = fs.readdirSync(path.join(root, 'db', 'migrations', 'core')).filter((name) => name.endsWith('_baseline.sql'));
   assert.ok(baseline);
   const text = fs.readFileSync(path.join(root, 'db', 'migrations', 'core', baseline), 'utf8');
-  assert.ok(text.includes(fs.readFileSync(AUTH_SQL, 'utf8')), 'packages/auth/migrations/identity-sessions.sql is the owner of the tables');
+  // The package's SQL names the role `app_be` it was written for; the starter's database `core` has the configured app role `core_app` (db-roles.mts), so the starter holds the package's text with that one name replaced.
+  assert.ok(text.includes(fs.readFileSync(AUTH_SQL, 'utf8').replaceAll('app_be', 'core_app')), 'packages/auth/migrations/identity-sessions.sql is the owner of the tables');
   assert.doesNotMatch(text, /refresh_sessions/u);
   assert.ok(text.includes(fs.readFileSync(DOORS_SQL, 'utf8')), 'templates/app/auth-doors.sql.partial is the owner of the account doors');
   assert.ok(text.includes(fs.readFileSync(PROVIDER_DOORS_SQL, 'utf8')), 'templates/app/auth-provider-doors.sql.partial is the owner of the provider doors');
-  assert.doesNotMatch(text, /grant [^;]* on (?:schema auth|(?:table )?auth\.)/iu, 'app_be reaches accounts through the doors only');
+  assert.doesNotMatch(text, /grant [^;]* on (?:schema auth|(?:table )?auth\.)/iu, 'core_app reaches accounts through the doors only');
   for (const door of ACCOUNT_DOORS) {
     assert.match(text, new RegExp(String.raw`create function public\.${door}\([^)]*\)[^$]*security definer\s+set search_path to ''`, 'iu'), `${door} is a definer with a pinned search_path`);
-    assert.match(text, new RegExp(String.raw`revoke execute on function public\.${door}\([^)]*\) from public, anon, authenticated;\s+grant execute on function public\.${door}\([^)]*\) to app_be;`, 'iu'), `${door} is executable by app_be alone`);
+    assert.match(text, new RegExp(String.raw`revoke execute on function public\.${door}\([^)]*\) from public, anon, authenticated;\s+grant execute on function public\.${door}\([^)]*\) to core_app;`, 'iu'), `${door} is executable by core_app alone`);
   }
 });
 

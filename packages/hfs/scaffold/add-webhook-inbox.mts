@@ -249,6 +249,7 @@ export function addWebhookInbox({
     providerUpper: upperOf(provider),
     database: database.name,
     databaseUpper: database.prefix,
+    appRole: database.roles.app,
     schema: database.schema,
     entitiesList: entitiesListOf(database),
     table,

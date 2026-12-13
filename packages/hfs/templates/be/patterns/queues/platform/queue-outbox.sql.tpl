@@ -15,21 +15,21 @@ create index queue_unsent_idx on public.queue (created_at, id) where sent_at is 
 alter table public.queue enable row level security;
 alter table public.queue force row level security;
 
-create policy queue_app_be_select
-on public.queue for select to app_be
+create policy queue_@@appRole@@_select
+on public.queue for select to @@appRole@@
 using (queue is not null);
 
-create policy queue_app_be_insert
-on public.queue for insert to app_be
+create policy queue_@@appRole@@_insert
+on public.queue for insert to @@appRole@@
 with check (queue is not null);
 
-create policy queue_app_be_update
-on public.queue for update to app_be
+create policy queue_@@appRole@@_update
+on public.queue for update to @@appRole@@
 using (queue is not null)
 with check (queue is not null);
 
 revoke all on table public.queue from public, anon, authenticated;
-grant select, insert, update on table public.queue to app_be;
+grant select, insert, update on table public.queue to @@appRole@@;
 
 -- The outbox write, the relay's locked read of the waiting rows and its mark, called through callDbFunction of platform/database
 -- (R334). The read locks the rows it returns for the caller's transaction and skips rows another relay holds.
@@ -60,8 +60,8 @@ as $$
 $$;
 
 revoke all on function public.queue_write(varchar, jsonb, timestamptz, varchar) from public;
-grant execute on function public.queue_write(varchar, jsonb, timestamptz, varchar) to app_be;
+grant execute on function public.queue_write(varchar, jsonb, timestamptz, varchar) to @@appRole@@;
 revoke all on function public.queue_waiting(integer) from public;
-grant execute on function public.queue_waiting(integer) to app_be;
+grant execute on function public.queue_waiting(integer) to @@appRole@@;
 revoke all on function public.queue_mark_sent(uuid[], timestamptz) from public;
-grant execute on function public.queue_mark_sent(uuid[], timestamptz) to app_be;
+grant execute on function public.queue_mark_sent(uuid[], timestamptz) to @@appRole@@;

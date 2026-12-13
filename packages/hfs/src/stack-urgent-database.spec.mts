@@ -52,7 +52,7 @@ function app(t: TestContext, scenario: Scenario): string {
   fs.writeFileSync(path.join(records, `${SHA}.urgent.json`), JSON.stringify({ schema: 'starci-app-urgent-record/1', head: SHA, tag: 'v1.0.0', role: 'owner', reason: 'tonight', pushed: true }));
   fs.mkdirSync(path.join(root, '.starcistacks'));
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `database:\n  target: ${scenario.target ?? 'stack'}\n  service: db\n  appPassword: {member: postgres, key: APP_BE_DB_PASSWORD}\n`);
-  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'shop', db: { appRole: 'app_be' }, databases: { core: { schema: 'public', apps: ['api'] } } }));
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'shop', databases: { core: { schema: 'public', apps: ['api'], roles: { app: 'app_be' } } } }));
   fs.writeFileSync(path.join(root, '.sops.yaml'), `creation_rules:\n  - age: ${RECIPIENT}\n`);
   if (scenario.seeds) {
     const level = path.join(root, '.starcistacks', 'production', 'seeds');
@@ -86,7 +86,8 @@ async function urgent(t: TestContext, scenario: Scenario = {}) {
       return scenario.empty ? { empty: true, history: false, publicTables: 0 } : { empty: false, history: true, publicTables: 2 };
     },
     sealedValue: async (_ctx: unknown, _config: unknown, ref: { member: string; key: string }) => { order.push(`sealed:${ref.member}:${ref.key}`); return SECRET; },
-    containerPsql: async (_ctx: unknown, _target: unknown, sql: string) => { order.push('psql'); psql.push(sql); return { status: 0, stderr: '' }; },
+    // The roles bootstrap (it opens with BEGIN;) is not the app role's password statement.
+    containerPsql: async (_ctx: unknown, _target: unknown, sql: string) => { if (!sql.startsWith('BEGIN;')) { order.push('psql'); psql.push(sql); } return { status: 0, stderr: '' }; },
     migrate: async (_ctx: unknown, { execute, phase }: { target: Record<string, unknown>; execute: boolean; phase?: string | undefined }) => {
       order.push(`migrate:${phase ?? 'first-start'}:${execute ? 'run' : 'preview'}`);
       const files = phase === 'contract' ? [] : state.expand;
@@ -137,7 +138,7 @@ test('U2: an urgent deploy of a stack database backs up, receipts and test-decry
   assert.equal(result.ok, true, result.lines.join('\n'));
   assert.equal(result.data!.urgent, 'v1.0.0');
   assert.ok(!order.some((name) => LOCAL.includes(name)), `no dump or decrypt on the operator's machine: ${order.join(' ')}`);
-  assert.deepEqual(AFTER_STORE(order), ['choice:empty?', 'migrate:all:preview', 'manager-backup', 'manager-decrypt', 'migrate:expand:run', 'deploy', 'accept', 'migrate:contract:preview']);
+  assert.deepEqual(AFTER_STORE(order), ['choice:empty?', 'sealed:postgres:APP_BE_DB_PASSWORD', 'migrate:all:preview', 'manager-backup', 'manager-decrypt', 'migrate:expand:run', 'deploy', 'accept', 'migrate:contract:preview']);
   assert.deepEqual(steps.slice(4, 8), ['db-preview', 'backup', 'migrate', 'deploy']);
   const record = result.data!.migrations as { backup: { where: string } };
   assert.equal(record.backup.where, 'manager');
@@ -148,7 +149,7 @@ test('U2: an urgent deploy of a stack database backs up, receipts and test-decry
 test('U2: the floor is never skipped: with nothing pending the urgent deploy still takes the verified backup on the manager', async (t) => {
   const { result, order } = await urgent(t);
   assert.equal(result.ok, true, result.lines.join('\n'));
-  assert.deepEqual(AFTER_STORE(order), ['choice:empty?', 'migrate:all:preview', 'manager-backup', 'manager-decrypt', 'deploy', 'accept', 'migrate:contract:preview']);
+  assert.deepEqual(AFTER_STORE(order), ['choice:empty?', 'sealed:postgres:APP_BE_DB_PASSWORD', 'migrate:all:preview', 'manager-backup', 'manager-decrypt', 'deploy', 'accept', 'migrate:contract:preview']);
   assert.ok(result.lines.some((line) => line.includes('the urgent floor took its backup all the same')));
 });
 

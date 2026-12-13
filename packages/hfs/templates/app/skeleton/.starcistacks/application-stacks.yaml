@@ -86,7 +86,6 @@ environments:
         service: db
         port: db
         urlEnv: CORE_DB_URL
-        appRole: app_be
         password: {member: db, key: DB_OWNER_PASSWORD}
         adminPassword: {member: db, key: POSTGRES_PASSWORD}
         appPassword: {member: db, key: DB_APP_PASSWORD}

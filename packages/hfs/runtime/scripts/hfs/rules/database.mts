@@ -8,8 +8,10 @@ import { migrationSetDefinerFindings } from './database-plpgsql.mjs';
 import { publicSchemaFindings } from './database-public-schema.mjs';
 import { crossSchemaFindings } from './database-cross-schema.mjs';
 import { databaseAccessFindings } from './database-access.mjs';
+import { roleNameFindings } from './database-role-names.mjs';
+import { databasesOf } from '../databases.mjs';
 import { migrationSetKeyFindings } from './database-keys.mjs';
-import { BOOTSTRAP_FILE, DB_DIR, DB_MIGRATION_SHAPE, isActiveMigration, isArchivedMigration, isPendingMigration, DB_MIGRATION_PATH, MIGRATIONS_DIR } from './database-constants.mjs';
+import { BOOTSTRAP_FILE, DB_DIR, migrationDatabase, DB_MIGRATION_SHAPE, isActiveMigration, isArchivedMigration, isPendingMigration, DB_MIGRATION_PATH, MIGRATIONS_DIR } from './database-constants.mjs';
 import { isSeedFile } from './seeds.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { eachInOrder } from '../../lib/in-order.mjs';
@@ -95,6 +97,26 @@ async function migrationAnalyses({ repoRoot, migrations, exposed, forceRls, find
   return analyses;
 }
 
+/** The configured roles of the database a migration belongs to (its `db/migrations/<name>/` folder; a flat tree belongs to the first declared database). */
+function rolesOfFile(scopes: ReturnType<typeof databasesOf>, file: string) {
+  const name = migrationDatabase(file);
+  return (scopes.find((scope) => scope.name === name) ?? scopes[0])?.roles ?? null;
+}
+
+/** The access rules (the app role's attributes, grants, policies, forced RLS) of each database's migrations, judged against that database's own app role. */
+async function accessByDatabase(analyses: Parsed[], declared: Parsed, scopes: ReturnType<typeof databasesOf>) {
+  // No declared database means no configured role: R454 refuses the tree, and no role rule has a name to judge against.
+  if (scopes.length === 0) return [];
+  const groups = new Map<string, Parsed[]>();
+  for (const analysis of analyses) {
+    const key = (rolesOfFile(scopes, analysis.file) as NonNullable<ReturnType<typeof rolesOfFile>>).app;
+    groups.set(key, [...(groups.get(key) ?? []), analysis]);
+  }
+  const findings = [];
+  for (const [appRole, group] of groups) findings.push(...await databaseAccessFindings({ analyses: group, exposed: APP_SCHEMAS, db: { ...(declared ?? {}), appRole } }));
+  return findings;
+}
+
 /**
  * Judge the db/ tree of one app. Git is injected for deterministic specs; this function starts no
  * database and no Docker process.
@@ -104,6 +126,7 @@ export async function checkDatabase({ repoRoot, files, base, git, db }: { repoRo
   const declaration = readJson(repoRoot, 'hfs.json');
   const migrations = files.filter(isActiveMigration).sort(byCodeUnit);
   const declared = db === undefined ? declaration?.db : db;
+  const scopes = databasesOf(declaration);
   const archived = files.filter(isArchivedMigration);
   findings.push(...dbPathFindings(files));
   const forceRls = new Set((declared?.forceRls ?? []).map((name: string) => (name.includes('.') ? name : `public.${name}`)));
@@ -119,7 +142,8 @@ export async function checkDatabase({ repoRoot, files, base, git, db }: { repoRo
     ...migrationSetDefinerFindings(analyses, APP_SCHEMAS),
     ...publicSchemaFindings(analyses, declaration),
     ...crossSchemaFindings(analyses, declaration, repoRoot),
-    ...await databaseAccessFindings({ analyses, exposed: APP_SCHEMAS, db: declared }),
+    ...await accessByDatabase(analyses, declared, scopes),
+    ...roleNameFindings(analyses, (file) => rolesOfFile(scopes, file), new Set<string>((Array.isArray(declared?.scopeRoles) ? declared.scopeRoles : []).map((entry: Parsed) => entry?.role).filter((role: unknown): role is string => typeof role === 'string'))),
     ...migrationSetKeyFindings(analyses, APP_SCHEMAS, declared),
   );
   return findings;

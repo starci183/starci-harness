@@ -24,7 +24,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { backupRecipients } from '../db/backup-receipt.mjs';
 import { readDeclaration } from '../release/index.mjs';
-import { DB_IDENT, DEFAULT_DB_URL_ENV, OWN_PASSWORD_SHELL, dbTarget, ownContainerTarget, queryRows } from '../db/postgres.mjs';
+import { DB_IDENT, DEFAULT_DB_URL_ENV, OWN_PASSWORD_SHELL, dbTarget, ownContainerTarget, queryRows, withLogin } from '../db/postgres.mjs';
+import { SAFE_ROLE_PASSWORD, rolesBootstrapSql } from '../db/roles-sql.mjs';
 import type { DbTarget as PostgresTarget } from '../db/postgres.mjs';
 import { isContractMigration } from '../db/migrate.mjs';
 import type { DatabaseDecl, DatabaseTarget, MigrationPhase, SealedRef } from '../db/migrate.mjs';
@@ -119,7 +120,11 @@ async function defaultMigrate(ctx: StackContext, { target, execute, phase }: { t
   const names: Array<string | undefined> = scopes.length === 0 ? [undefined] : scopes.map((scope) => scope.name);
   const results: MigrateResult[] = [];
   for (const name of names) {
-    const result = await migrateDatabase(armed, loadDatabase(ctx.cwd, name), { ...target, execute, ...(phase ? { phase } : {}) });
+    const decl = loadDatabase(ctx.cwd, name);
+    // A database the deploy reached inside its container migrates as ITS migrator (the container's own credentials are the superuser's, for the bootstrap and the backup only).
+    const inside = (target as { target?: PostgresTarget }).target;
+    const asMigrator: DbTarget = inside === undefined ? target : { ...target, target: withLogin(inside, decl.database.roles.migrator) };
+    const result = await migrateDatabase(armed, decl, { ...asMigrator, execute, ...(phase ? { phase } : {}) });
     results.push(result);
     if (!result.ok) break;
   }
@@ -203,7 +208,7 @@ export async function setAppRolePassword(ctx: StackContext, config: DeployConfig
   if (typeof password !== 'string' || !SAFE_PASSWORD.test(password)) return { ok: false, code: 'STACK_FIRST_START_APP_ROLE', message: `the sealed ${where} must be at least 8 characters of letters, digits, dash and underscore (the generated password kind); the owner seals it with starci app secret set` };
   const secret = password;
   const redact = (text: string): string => text.replaceAll(secret, '[redacted]');
-  const sql = `DO $do$ BEGIN IF EXISTS (SELECT FROM pg_roles WHERE rolname = '${app.role}') THEN ALTER ROLE "${app.role}" LOGIN PASSWORD '${secret}'; ELSE RAISE EXCEPTION 'role ${app.role} does not exist: the migrations create it'; END IF; END $do$;\n`;
+  const sql = `DO $do$ BEGIN IF EXISTS (SELECT FROM pg_roles WHERE rolname = '${app.role}') THEN ALTER ROLE "${app.role}" LOGIN PASSWORD '${secret}'; ELSE RAISE EXCEPTION 'role ${app.role} does not exist: the roles bootstrap creates it'; END IF; END $do$;\n`;
   let result: { status: number | null; stderr: string };
   try { result = await f.containerPsql(ctx, target, sql); } catch (error) { result = { status: 1, stderr: messageOf(error) }; }
   if (result.status !== 0) return { ok: false, code: 'STACK_FIRST_START_APP_ROLE', message: `could not set the password of ${app.role}: ${redact(firstLine(result.stderr))}` };
@@ -216,7 +221,7 @@ export async function setAppRolePassword(ctx: StackContext, config: DeployConfig
  * `appRole` is given. `targetFor` reaches the container's database; `hint` ends the not-empty message with what the operator does next. Returns
  * { ok, lines, code } where code names the failure.
  */
-export async function firstStartStep(ctx: StackContext, config: DeployConfig, input: { service: string; targetFor: (container: string) => PostgresTarget; hint: string; appRole?: AppRolePassword | null | undefined }, f: FloorDeps): Promise<FirstStartStepResult> {
+export async function firstStartStep(ctx: StackContext, config: DeployConfig, input: { service: string; targetFor: (container: string) => PostgresTarget; hint: string; appRole?: AppRolePassword | null | undefined; bootstrap?: ((target: PostgresTarget) => Promise<BootstrapResult>) | undefined }, f: FloorDeps): Promise<FirstStartStepResult> {
   const service = `${config.stack}_${input.service}`;
   const container = await f.dbContainer(ctx, config, { service: input.service, seconds: FIRST_START_WAIT_SECONDS });
   if (!container) return { ok: false, code: 'STACK_FIRST_START_NO_DATABASE', lines: [`first start: no running container of ${service} accepted connections within ${FIRST_START_WAIT_SECONDS}s`] };
@@ -231,6 +236,12 @@ export async function firstStartStep(ctx: StackContext, config: DeployConfig, in
     ] };
   }
   const lines = [`first start: the database of ${service} is empty (no migration history, no table in public): nothing to back up`];
+  // The roles come first: the migrations connect as the migrator, which only the superuser's bootstrap creates.
+  if (input.bootstrap) {
+    const ensured = await input.bootstrap(f.containerTarget(ctx, container));
+    if (!ensured.ok) return { ok: false, code: ensured.code, lines: [...lines, `first start: ${ensured.message}`] };
+    lines.push(`first start: ${ensured.line}`);
+  }
   for (const execute of [false, true]) {
     let result: MigrateResult;
     try { result = await f.migrate(ctx, { target: { target }, execute }); } catch (error) { result = { ok: false, lines: [messageOf(error)] }; }
@@ -384,6 +395,12 @@ export async function expandPhase(p: PhaseInput): Promise<PhaseResult> {
   const started = ctx.now();
   let reached: Reached;
   try { reached = await reach(p, DB_WAIT_SECONDS); } catch (error) { return stop('db-preview', (error as { code?: string }).code ?? 'STACK_DEPLOY_DB_UNAVAILABLE', messageOf(error).replace(/^[A-Z_]+: /u, '')); }
+  // The roles are ensured before anything connects as the migrator (the preview already does): the superuser's bootstrap, `stack` databases only.
+  if (p.database.target === 'stack') {
+    const ensured = await rolesBootstrap(p, reached.pg);
+    if (!ensured.ok) return stop('db-roles', ensured.code, ensured.message);
+    lines.push(`db: ${ensured.line}`);
+  }
   let preview: MigrateResult;
   try { preview = await f.migrate(ctx, { target: reached.migrate, execute: false, phase: 'all' }); } catch (error) { preview = { ok: false, lines: [messageOf(error)] }; }
   lines.push(...(preview.lines ?? []).map((line) => `db: migrate preview: ${line}`));
@@ -440,17 +457,52 @@ export async function contractPhase(p: PhaseInput): Promise<{ ok: boolean; lines
   return { ok: true, lines: [...lines, `db: ${versionsOf(applied).length} contract migration(s) applied after the accept`], applied: versionsOf(applied), skipped: false };
 }
 
-/** The app role of the app (hfs.json `db.appRole`, default app_be) with the sealed password the `database:` block names, or null when it names none. */
-export function appRoleOf(config: Pick<DeployConfig, 'repoRoot'>, database: DeployDatabase): AppRolePassword | null {
+/** The app role of the database (hfs.json `databases.<name>.roles.app`, default `<name>_app`) with the sealed password the `database:` block names, or null when it names none. */
+export function appRoleOf(_config: Pick<DeployConfig, 'repoRoot'>, database: DeployDatabase): AppRolePassword | null {
   if (!database.decl.appPassword) return null;
-  let role = 'app_be';
+  return { role: database.decl.database.roles.app, ref: database.decl.appPassword };
+}
+
+/** What the roles bootstrap answers. */
+export type BootstrapResult = { ok: true; line: string } | { ok: false; code: string; message: string };
+
+/**
+ * The roles bootstrap of a deploy (db-roles.mts, db/roles-sql.mts), run as the superuser the container holds BEFORE the first migrator connection: for
+ * every declared database it ensures the four roles, the schema owned by the owner, the grants and `REVOKE CREATE ON SCHEMA public FROM PUBLIC`. The app role
+ * of the database the `database:` block names gets its sealed password (opened in memory, checked, sent on stdin, never printed); the other login roles keep their
+ * password or get one generated on the server. Idempotent: every deploy ensures it again.
+ */
+export async function rolesBootstrap(p: Pick<PhaseInput, 'ctx' | 'config' | 'database' | 'f'>, target: PostgresTarget): Promise<BootstrapResult> {
+  const { ctx, config, database, f } = p;
+  const root = config.repoRoot ?? ctx.cwd;
+  const { declaredScopes } = await import('../db/migrate.mjs');
+  const scopes = declaredScopes(root);
+  if (scopes.length === 0) return { ok: false, code: 'STACK_DEPLOY_DB_ROLES_FAILED', message: 'hfs.json declares no `databases`: the roles of a database are derived from its name' };
+  let scopeRoles: string[] = [];
   try {
-    const declared = (JSON.parse(fs.readFileSync(path.join(config.repoRoot, 'hfs.json'), 'utf8')) as { db?: { appRole?: unknown } }).db?.appRole;
-    if (typeof declared === 'string') role = declared;
-  } catch {
-    // An app without a readable hfs.json keeps the default role.
+    const declared = (JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')) as { db?: { scopeRoles?: unknown } }).db?.scopeRoles;
+    if (Array.isArray(declared)) scopeRoles = declared.map((entry) => (entry as { role?: unknown } | null)?.role).filter((role): role is string => typeof role === 'string');
+  } catch { /* no readable hfs.json: no scope roles */ }
+  const platformRoles = fs.existsSync(path.join(root, 'db', 'bootstrap.sql'));
+  // The sealed app password rides along when it opens and is of the safe kind; otherwise the role keeps (or is generated) a password of its own and the first
+  // start's own step (setAppRolePassword) is the one that refuses a bad sealed value, with its code, where the owner already looks for it.
+  let appPassword: string | undefined;
+  if (database.decl.appPassword) {
+    try {
+      const value = await f.sealedValue(ctx, config, database.decl.appPassword);
+      if (typeof value === 'string' && SAFE_ROLE_PASSWORD.test(value)) appPassword = value;
+    } catch { appPassword = undefined; }
   }
-  return { role, ref: database.decl.appPassword };
+  const names: string[] = [];
+  for (const scope of scopes) {
+    const secret = scope.name === database.decl.database.name ? appPassword : undefined;
+    const sql = rolesBootstrapSql({ schema: scope.schema, roles: scope.roles, ...(secret === undefined ? {} : { passwords: { app: secret } }), extraRoles: scopeRoles, platformRoles });
+    let result: { status: number | null; stderr: string };
+    try { result = await f.containerPsql(ctx, target, sql); } catch (error) { result = { status: 1, stderr: messageOf(error) }; }
+    if (result.status !== 0) return { ok: false, code: 'STACK_DEPLOY_DB_ROLES_FAILED', message: `the roles bootstrap of database ${scope.name} failed: ${(secret === undefined ? result.stderr : result.stderr.replaceAll(secret, '[redacted]')).split(/\r?\n/u)[0] ?? ''}; nothing was migrated or deployed` };
+    names.push(`${scope.name} (${scope.roles.owner}, ${scope.roles.migrator}, ${scope.roles.app}, ${scope.roles.readonly})`);
+  }
+  return { ok: true, line: `roles ensured for ${names.join('; ')}` };
 }
 
 /**
@@ -480,6 +532,7 @@ export function firstStartHooks(p: PhaseInput, reason = 'no release was ever acc
       targetFor: (container) => f.containerTarget(ctx, container),
       hint: `the first start was chosen because ${reason}, and a database that already holds data needs the owner: restore its state deliberately, or ${EMPTY_DATABASE_HINT}`,
       appRole: appRoleOf(config, database),
+      bootstrap: (target) => rolesBootstrap(p, target),
     }, f),
   };
 }

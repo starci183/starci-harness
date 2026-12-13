@@ -13,7 +13,7 @@ nothing else: `up` runs `npm ci` and the codegen itself.
 **Custody.** Dev values are sealed like any secret and generated once, dev-only: the owner arms `starci app secret init --env dev/app --execute`, which
 creates every value `local.custody` declares, declares its key in the manifest and never replaces a value that is already sealed. A machine that
 lacks the age identity of an existing dev member is refused with the owner step to obtain it. The `db` service takes `POSTGRES_PASSWORD`, the
-migrations run as the environment's own owner role and the api connects as the `app_be` role with its own password, so no role is shared with
+migrations run as the database's `core_migrator` login (under `SET ROLE core_owner`; no login is a superuser but the db service's own `postgres`, which only bootstraps the roles and backs up) and the api connects as the `core_app` role with its own password, so no role is shared with
 another environment. The `storage` service takes the `storage` member's `STORAGE_ACCESS_KEY_ID` and `STORAGE_SECRET_ACCESS_KEY` as its root
 credentials, the keys the api signs with.
 

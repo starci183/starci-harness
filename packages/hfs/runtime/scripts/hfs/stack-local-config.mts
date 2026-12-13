@@ -66,7 +66,9 @@ export interface HttpProbe { name: string; url: string; method: string; status: 
 /** The per-environment database: its compose service, its own login role and where the app reads its URL. */
 export interface LocalDatabase {
   service: string; port: string; name: string; role: string; urlEnv: string; urlAs: 'env' | 'file'; adminUser: string;
-  password: CustodyRef; adminPassword: CustodyRef; appRole: string | null; appPassword: CustodyRef | null;
+  password: CustodyRef; adminPassword: CustodyRef;
+  /** The custody key of the app role's password, when the owner wants one of its own to rotate; absent: the dev password derives from `password` (stack/local-roles.mts). */
+  appPassword: CustodyRef | null;
 }
 /** One more database of the environment: the database of one hfs.json connection, in the compose service the `database` block names. */
 export interface LocalConnectionDatabase extends LocalDatabase {
@@ -305,7 +307,7 @@ function tunnelOf(c: Collector, value: unknown, ports: Record<string, number>, b
 
 function databaseOf(c: Collector, value: unknown, ports: Record<string, number>, services: LocalService[], role: string): LocalDatabase | null {
   if (value === undefined) return null;
-  if (!closedFields(c, 'database', value, ['service', 'port', 'name', 'role', 'urlEnv', 'urlAs', 'adminUser', 'password', 'adminPassword', 'appRole', 'appPassword'], 'local')) return null;
+  if (!closedFields(c, 'database', value, ['service', 'port', 'name', 'role', 'urlEnv', 'urlAs', 'adminUser', 'password', 'adminPassword', 'appPassword'], 'local')) return null;
   const entry = value as Record<string, unknown>;
   patternField(c, 'database.service', entry.service, NAME);
   if (!services.some((service) => service.name === entry.service)) c.problem('database.service', 'must be one of the started services');
@@ -321,12 +323,8 @@ function databaseOf(c: Collector, value: unknown, ports: Record<string, number>,
   const adminUser = String(entry.adminUser ?? 'postgres');
   patternField(c, 'database.adminUser', adminUser, SQL_NAME);
   if (own === adminUser || own === 'postgres') c.problem('database.role', 'must be a role of this environment alone, never the superuser and never a role another environment uses');
-  const appRole = entry.appRole === undefined ? null : String(entry.appRole);
-  if (appRole !== null) patternField(c, 'database.appRole', appRole, SQL_NAME);
-  if ((appRole === null) !== (entry.appPassword === undefined)) c.problem('database.appPassword', 'is declared with appRole, both or neither: the app role the migrations create gets its own password per environment');
-  if (appRole !== null && (appRole === own || appRole === adminUser)) c.problem('database.appRole', 'must be a role other than the owner role and the superuser');
   return {
-    appRole, appPassword: entry.appPassword === undefined ? null : ref(c, 'database.appPassword', entry.appPassword),
+    appPassword: entry.appPassword === undefined ? null : ref(c, 'database.appPassword', entry.appPassword),
     service: String(entry.service), port: String(entry.port), name, role: own, urlEnv: String(entry.urlEnv), urlAs: urlAs as 'env' | 'file', adminUser,
     password: ref(c, 'database.password', entry.password), adminPassword: ref(c, 'database.adminPassword', entry.adminPassword),
   };
@@ -368,7 +366,7 @@ function connectionDatabasesOf(c: Collector, value: unknown, base: LocalDatabase
     seen.add(connection); seen.add(`role:${own}`); seen.add(`db:${name}`); seen.add(`url:${String(entry.urlEnv)}`);
     if (String(entry.urlEnv) === base.urlEnv) c.problem(`${at}.urlEnv`, 'must differ from the URL key of the `database` block');
     out.push({
-      connection, service, port, name, role: own, urlEnv: String(entry.urlEnv), urlAs: urlAs as 'env' | 'file', adminUser, appRole: null, appPassword: null,
+      connection, service, port, name, role: own, urlEnv: String(entry.urlEnv), urlAs: urlAs as 'env' | 'file', adminUser, appPassword: null,
       password: ref(c, `${at}.password`, entry.password),
       adminPassword: entry.adminPassword === undefined ? base.adminPassword : ref(c, `${at}.adminPassword`, entry.adminPassword),
     });

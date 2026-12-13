@@ -41,7 +41,9 @@ interface QueueContext {
 function fixture(t: TestContext, contents: Contents, db: object = {}, be: object = {}): QueueContext {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-db-queues-'));
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
-  const repo = { hfs: 3, kind: 'app', project: 'queues', db, sides: { be: { apps: [{ name: 'api', kind: 'api' }], ...be } } };
+  // The fixture's database declares its app role by the override path (db-roles.mts), the name the SQL fixtures grant to.
+  const { appRole, ...dbBlock } = db as { appRole?: string };
+  const repo = { hfs: 3, kind: 'app', project: 'queues', db: dbBlock, databases: { shop: { schema: 'public', apps: ['api'], roles: { app: appRole ?? 'app_be' } } }, sides: { be: { apps: [{ name: 'api', kind: 'api' }], ...be } } };
   const files = { 'hfs.json': JSON.stringify(repo), ...contents };
   for (const [file, content] of Object.entries(files)) {
     const target = path.join(repoRoot, ...file.split('/'));
