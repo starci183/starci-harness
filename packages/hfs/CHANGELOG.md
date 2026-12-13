@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.70 - 2026-12-13
+
+- Fixed (h-retry-bounded): the retry helper that 6.17.69 generated into `images.yml` looped `while true` with a `sleep`, which `HFS_DEPLOY_SCHEDULER` (deploy-scan) refuses in a deployment source: NIVO's `starci app check --env prod` was red on it after a sync. The helper is now a bounded loop over the literal delays, `for delay in 0 30 60; do ... done`, so three attempts and no endless loop; the messages and the cap are unchanged. The rule is untouched: it still refuses `while true`, `while :`, `while [ 1 ]` and `for ((;;))` with a sleep, and a spec now holds both the bounded `for` (clean) and the endless forms (refused).
+- Added: `stack-workflows-rules.spec.mts` renders every managed workflow of representative apps (runner builder with the gha cache, remote builder, own-runner BuildKit, registry cache, k3s) into an app and runs the deployment scan and the whole rule set over them; any finding on a workflow fails (`CI_DECLARATION_DRIFT` aside, which compares with the fixture's own declaration). A template that fails an hfs rule can no longer land.
+- App follow-up: `starci app sync --execute` re-renders `images.yml`.
+
 ## 6.17.69 - 2026-12-13
 
 - Added (h-images-max-parallel): `ci.imageMaxParallel` in `.starcistacks/application-stacks.yaml` (a positive integer, default 4; the stacks schema refuses `0`, a negative, a fraction, a string): the image matrices of `images.yml` (`image`, `image-sealed`) render `strategy.max-parallel: <n>` beside `fail-fast: false`. NIVO v0.0.29 ran its 13 image jobs at once against the remote BuildKit and three failed at connection setup (`context deadline exceeded`, `error reading server preface`, `failed to list workers`) on an idle machine. `image-verify` and the chart job carry no cap: they open no builder connection through a matrix.
