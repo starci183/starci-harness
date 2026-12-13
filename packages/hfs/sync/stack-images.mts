@@ -553,7 +553,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], opt
     '  strategy:', '    fail-fast: false', `    max-parallel: ${maxParallel}`, '    matrix:', '      include:',
     ...matrixEntries(plans).map(line => `        ${line}`),
     // npm's own fetch retries, beside the retry of the step that runs it (an ECONNRESET mid-install).
-    '  env:', ...Object.entries(NPM_FETCH_ENV).map(([name, value]) => `    ${name}: '${value}'`),
+    '  env:', ...Object.entries(NPM_FETCH_ENV).map(([name, value]) => `    ${name}: "${value}"`),
     '  steps:',
   ];
   const steps = [
