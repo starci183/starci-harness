@@ -72,6 +72,7 @@ test('with ci.imageBuilder remote every image job tries the remote builder first
     const setup = stepIndex(steps, (step) => String(step.uses).startsWith('docker/setup-buildx-action@'));
     const build = stepIndex(steps, (step) => step.name === 'build and push the image');
     const cleanup = stepIndex(steps, (step) => step.name === 'remove the remote builder');
+    assert.equal(stepIndex(steps, (step) => step.name === 'remove the remote builder'), cleanup);
     assert.ok(remote >= 0 && remote < setup && setup < build && build < cleanup && cleanup === steps.length - 1, `${id}: remote, fallback, build, cleanup in order`);
     assert.equal(steps[setup].if, "${{ steps.builder.outputs.remote != 'true' }}");
     assert.equal(steps[cleanup].if, "${{ always() && steps.builder.outputs.remote == 'true' }}");
@@ -80,13 +81,14 @@ test('with ci.imageBuilder remote every image job tries the remote builder first
     assert.deepEqual(step.env, { BUILDER_KEY: '${{ secrets.STARCI_BUILDER_SSH_KEY }}', BUILDER_HOST: '${{ secrets.STARCI_BUILDER_HOST }}', BUILDER_KNOWN_HOSTS: '${{ secrets.STARCI_BUILDER_KNOWN_HOSTS }}' });
     const run = String(step.run);
     assert.ok(run.includes(RUNNER_FALLBACK));
-    assert.ok(run.includes(`docker buildx create --name ${REMOTE_BUILDER.builder} --driver remote --use ssh://${REMOTE_BUILDER.user}@${REMOTE_BUILDER.alias}`));
-    assert.match(run, /timeout 60 docker buildx inspect --bootstrap starci-remote/u);
+    assert.ok(run.includes(`docker buildx create --name "$name" --driver remote ssh://${REMOTE_BUILDER.user}@${REMOTE_BUILDER.alias}`));
+    assert.doesNotMatch(run, /--use\b/u, 'the builder is selected through BUILDX_BUILDER, never the shared default of the HOME');
+    assert.match(run, /BUILDX_BUILDER="\$name" timeout 60 docker buildx inspect --bootstrap/u);
     assert.match(run, /StrictHostKeyChecking yes/u);
     assert.doesNotMatch(run, /set \+e/u, 'no errexit switched off (HFS_BYPASS_MARKER in the app)');
     assert.match(run, /^set -euo pipefail$/mu);
     for (const line of run.split('\n').filter((l) => /^(docker buildx create|timeout )/u.test(l))) assert.match(line, /\|\| runner "/u, `${line}: a failure falls back to the runner`);
-    assert.match(run, /if docker buildx inspect starci-remote >\/dev\/null 2>&1; then docker buildx rm starci-remote >\/dev\/null 2>&1; fi/u, 'the fallback removes only a builder that exists');
+    assert.match(run, /runner\(\) \{[^\n]*if docker buildx inspect "\$name" >\/dev\/null 2>&1; then docker buildx rm "\$name" >\/dev\/null 2>&1; fi/u, 'the fallback removes only this job\'s builder, and only when it exists');
     assert.doesNotMatch(run, /\$\{\{/u, 'no expression in the script; the secrets come through env');
     assert.doesNotMatch(run, /echo[^\n]*\$(?:BUILDER_KEY|BUILDER_HOST|host|BUILDER_KNOWN_HOSTS)/u, 'nothing printed names the host or the key');
   }
@@ -200,4 +202,81 @@ ${steps[cleanup].run}`, /\|\| true/, 'no swallowed failure (HFS_BYPASS_MARKER)')
   const hostedOnly = parseWorkflow(rendered({ ...STACK, imageBuilder: 'buildkit-host' })['images']!) as Doc;
   assert.equal(hostedOnly.jobs.image.steps.some((step: Doc) => step.name === 'builder of the runner (BUILDKIT_HOST)'), false, 'the hosted image keeps its own builder');
   assert.equal(declaredStack({ ci: { imageBuilder: 'buildkit-host' } }).imageBuilder, 'buildkit-host');
+});
+
+// The self-hosted runners of one machine share a HOME. The remote-builder setup used to write ~/.ssh/starci-builder and every job's cleanup deleted it, so a job that
+// finished took the key from a sibling still building (ssh with no identity, `context deadline exceeded`, three retries burnt). Per-job state only.
+const remoteSteps = (): { setup: string; cleanup: string } => {
+  const images: Doc = parseWorkflow(rendered({ ...STACK, imageBuilder: 'remote' })['images']!);
+  const steps: Doc[] = images.jobs.image.steps;
+  return { setup: String(steps.find((step) => step.id === 'builder').run), cleanup: String(steps.find((step) => step.name === 'remove the remote builder').run) };
+};
+
+test('the rendered remote-builder steps never write or delete a shared ~/.ssh file: the key lives in the job\'s own ssh-agent', () => {
+  for (const text of [remoteSteps().setup, remoteSteps().cleanup, rendered({ ...STACK, imageBuilder: 'remote' })['images']!]) {
+    assert.doesNotMatch(text, /~\/\.ssh|\$HOME|IdentityFile|IdentitiesOnly/u, 'nothing under the shared HOME');
+    assert.doesNotMatch(text, /rm -f [^\n]*starci-builder/u);
+  }
+  const { setup, cleanup } = remoteSteps();
+  assert.match(setup, /ssh-add -/u, 'the key is loaded into the agent from stdin');
+  assert.doesNotMatch(setup, /BUILDER_KEY" >/u, 'the key is never redirected into a file');
+  assert.match(setup, /SSH_AUTH_SOCK=.*SSH_AGENT_PID=.*BUILDX_BUILDER=/u);
+  assert.match(setup, /UserKnownHostsFile %s/u, 'known_hosts is the job\'s own file');
+  assert.match(cleanup, /ssh-agent -k/u);
+  for (const line of cleanup.split('\n').filter((l) => /^rm\b/u.test(l))) assert.match(line, /^rm -rf "\$RUNNER_TEMP\/starci-builder-ssh"$/u, 'cleanup removes only the job\'s own directory');
+  assert.doesNotMatch(cleanup, /buildx rm starci-remote\b(?!-)/u);
+});
+
+test('two jobs on one HOME: the setup and cleanup of one leave the credentials and the builder of the other intact (shell-level simulation)', (t) => {
+  const has = (tool: string): boolean => { const probe = spawnSync('bash', ['-c', `command -v ${tool}`], { encoding: 'utf8', windowsHide: true }); return !probe.error && probe.status === 0; };
+  if (!has('bash') || !has('ssh-agent') || !has('ssh-add') || !has('ssh-keygen')) return t.skip('bash with ssh-agent is not installed here');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-two-jobs-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const posix = (file: string): string => file.replace(/\\/gu, '/');
+  const home = path.join(root, 'home');
+  const stub = path.join(root, 'stub');
+  const state = path.join(root, 'builders');
+  for (const dir of [home, stub, state]) fs.mkdirSync(dir, { recursive: true });
+  // A docker that only keeps the names of the builders it was told to create, as buildx does in the shared HOME.
+  fs.writeFileSync(path.join(stub, 'docker'), [
+    '#!/bin/bash',
+    'if [[ "$2" == inspect && "${3:-}" == --bootstrap ]]; then [[ -e "$STATE/$BUILDX_BUILDER" ]]; exit; fi',
+    'case "$2" in inspect) [[ -e "$STATE/$3" ]];; create) : > "$STATE/$4";; rm) rm -f "$STATE/$3";; *) exit 1;; esac',
+  ].join('\n') + '\n', { mode: 0o755 });
+  const keyFile = path.join(root, 'key');
+  assert.equal(spawnSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-f', keyFile], { windowsHide: true }).status, 0);
+  const key = fs.readFileSync(keyFile, 'utf8');
+  const { setup, cleanup } = remoteSteps();
+  const job = (name: string) => {
+    const dir = path.join(root, name);
+    fs.mkdirSync(path.join(dir, 'temp'), { recursive: true });
+    for (const file of ['env', 'output', 'path']) fs.writeFileSync(path.join(dir, file), '');
+    const base = { ...process.env, HOME: posix(home), PATH: `${posix(stub)}:${process.env['PATH']}`, STATE: posix(state), RUNNER_TEMP: posix(path.join(dir, 'temp')), RUNNER_NAME: `runner ${name}`,
+      GITHUB_ENV: posix(path.join(dir, 'env')), GITHUB_OUTPUT: posix(path.join(dir, 'output')), GITHUB_PATH: posix(path.join(dir, 'path')) } as NodeJS.ProcessEnv;
+    delete base['SSH_AUTH_SOCK']; delete base['SSH_AGENT_PID'];
+    const run = (script: string, extra: NodeJS.ProcessEnv = {}) => spawnSync('bash', ['-e', '-c', script], { env: { ...base, ...extra }, encoding: 'utf8', windowsHide: true });
+    // The runner exports a step's GITHUB_ENV lines to the later steps of the same job.
+    const later = (): NodeJS.ProcessEnv => Object.fromEntries(fs.readFileSync(path.join(dir, 'env'), 'utf8').split('\n').filter(Boolean).map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
+    return { dir, setup: () => run(setup, { BUILDER_KEY: key, BUILDER_HOST: 'builder.invalid:2222', BUILDER_KNOWN_HOSTS: 'builder.invalid ssh-ed25519 AAAA' }), cleanup: () => run(cleanup, later()), later, run, output: () => fs.readFileSync(path.join(dir, 'output'), 'utf8') };
+  };
+  const a = job('a');
+  const b = job('b');
+  for (const j of [a, b]) { const out = j.setup(); assert.equal(out.status, 0, `${out.stdout}${out.stderr}`); assert.match(j.output(), /remote=true/u); }
+  const agentOf = (j: ReturnType<typeof job>) => j.run('ssh-add -l', j.later());
+  assert.equal(agentOf(b).status, 0, 'job b holds its key in its own agent');
+  const cleaned = a.cleanup();
+  assert.equal(cleaned.status, 0, `${cleaned.stdout}${cleaned.stderr}`);
+  // A has gone; B is untouched: the agent still has the key, its files and its builder exist, and nothing was ever written under the shared HOME.
+  assert.notEqual(a.later()['SSH_AGENT_PID'], b.later()['SSH_AGENT_PID'], 'one agent per job');
+  assert.equal(fs.existsSync(path.join(a.dir, 'temp', REMOTE_BUILDER.stateDir)), false, 'job a removed its own state');
+  assert.equal(fs.existsSync(path.join(b.dir, 'temp', REMOTE_BUILDER.stateDir, 'config')), true, 'job b keeps its ssh config');
+  assert.equal(agentOf(b).status, 0, 'job b still holds its key after job a finished');
+  assert.deepEqual(fs.readdirSync(state), [`starci-remote-runner-b`], 'only job b\'s builder is left');
+  // A recent OpenSSH keeps each agent's own socket under ~/.ssh/agent (a unique name, removed by the `ssh-agent -k` of its job); no key, config or known_hosts is ever written there.
+  const homeFiles = (): string[] => fs.readdirSync(home, { recursive: true, withFileTypes: true }).filter((entry) => !entry.isDirectory() && !entry.isSocket() && !/^s\..*\.agent\./u.test(entry.name)).map((entry) => entry.name);
+  assert.deepEqual(homeFiles(), [], 'no file under the shared HOME: no key, no config, no known_hosts');
+  const cleanedB = b.cleanup();
+  assert.equal(cleanedB.status, 0, `${cleanedB.stdout}${cleanedB.stderr}`);
+  assert.deepEqual(fs.readdirSync(state), []);
+  assert.deepEqual(homeFiles(), []);
 });

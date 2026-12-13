@@ -3,8 +3,8 @@
 // (access.user, access.builder), whose server side - the rootless buildkitd, the gate admitting only `buildctl dial-stdio`, the per-repository keys
 // of `starci vps build-key` - lives in the harness CLI.
 
-/** The ssh user of the remote builder, the buildx builder name, the ssh alias CI writes, and how long a bootstrap may take. */
-export const REMOTE_BUILDER = Object.freeze({ user: 'starci-build', builder: 'starci-remote', alias: 'starci-builder', bootstrapSeconds: 60 });
+/** The ssh user of the remote builder, the buildx builder name (a job adds its runner's name), the ssh alias of the job's own ssh config, the job's state directory under RUNNER_TEMP, and how long a bootstrap may take. */
+export const REMOTE_BUILDER = Object.freeze({ user: 'starci-build', builder: 'starci-remote', alias: 'starci-builder', stateDir: 'starci-builder-ssh', bootstrapSeconds: 60 });
 
 /** The repository secrets of the remote builder (`starci vps build-key add` sets them; ci.yml passes them to images.yml). */
 export const BUILDER_SECRETS = Object.freeze(['STARCI_BUILDER_SSH_KEY', 'STARCI_BUILDER_HOST', 'STARCI_BUILDER_KNOWN_HOSTS'] as const);
