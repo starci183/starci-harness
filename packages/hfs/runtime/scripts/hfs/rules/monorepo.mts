@@ -54,7 +54,8 @@ export const feAppPackageName = (project: Parsed, app: Parsed) => `@${project}/$
 const MANIFEST = 'package.json';
 const NEST_CLI = 'be/nest-cli.json';
 const PACKAGE_MANAGER_FORM = /^npm@\d+\.\d+\.\d+$/;
-const DEP_SECTIONS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
+/** The sections of a package.json that declare a dependency. */
+export const DEP_SECTIONS = Object.freeze(['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']);
 const SOURCE = /\.(?:[cm]?[jt]sx?)$/;
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -167,9 +168,9 @@ function aliasesOf(ts: Ts, dir: string) {
 }
 
 /** The npm package a bare module specifier names (`next/link` is next, `@scope/name/sub` is @scope/name). */
-const packageOf = (specifier: Parsed) => {
+export const packageOf = (specifier: string): string => {
   const parts = specifier.split('/');
-  return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
+  return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0] ?? '';
 };
 
 /** Records the first importing file of every package `file` imports without the workspace declaring it. */

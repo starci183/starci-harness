@@ -40,6 +40,7 @@ import { FE_PACKAGES_WORKSPACE, LIBRARY_WORKSPACES, ROOT_PACKAGES_WORKSPACE, feA
 import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { declaredDefaultLocale, galleryAllowedHosts, galleryParams, galleryPort, galleryTexts } from '../runtime/scripts/hfs/gallery.mjs';
 import { DEFAULT_PORT, NODE_IMAGE, dockerfilePath } from '../runtime/scripts/hfs/rules/docker.mjs';
+import { IMAGE_ROOT_INPUTS } from '../runtime/scripts/hfs/rules/image-inputs.mjs';
 import { isFile } from '../runtime/scripts/lib/fs-kind.mjs';
 import { readDeclaredSonarKey } from './sonar-key.mjs';
 import { NESTED_LOCK_STEP, nestedLockDrift, nestedLockFix, npmResolveLock, type NestedLockResult } from './nested-lock.mjs';
@@ -603,8 +604,9 @@ export function imageFiles(app: ResolvedApp, source?: Partial<Pick<AppSourceFact
   // The folders outside be/ that the back end declares it reads (the generated database types of a back end, db/types/) are in every one of its images.
   const beFolders = (app.sides.be.reads ?? []).map(folder => folder.replace(/\/$/, ''));
   const copyBeInputs = beFolders.map(folder => `COPY ${folder} ${folder}\n`).join('');
-  // hfs.json marks the repository root, the only place a package may read a shared folder from, so every image build holds it, and statics/brand when the repository has it.
-  const copyRootInputs = `COPY hfs.json hfs.json\n${source?.hasBrandStatics === true ? 'COPY statics/brand statics/brand\n' : ''}`;
+  // hfs.json marks the repository root, the only place a package may read a shared folder from, so every image build holds it, and statics/brand when the repository
+  // has it: the canon root inputs R461 (rules/image-inputs.mts) asks of every image that builds a workspace.
+  const copyRootInputs = IMAGE_ROOT_INPUTS.filter(input => input === 'hfs.json' || source?.hasBrandStatics === true).map(input => `COPY ${input} ${input}\n`).join('');
   const entries = imageEntries(app, source).map(({ side: which, entry: item }) => ({ side: which, item }));
   return entries.map(({ side: which, item }) => {
     const template = IMAGE_TEMPLATE[item.kind];

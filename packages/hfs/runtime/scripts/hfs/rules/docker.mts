@@ -57,8 +57,8 @@ const beEntry = (app: Parsed) => `be/dist/apps/${app}/src/main.js`;
 const feEntry = (app: Parsed) => `fe/apps/${app}/server.js`;
 
 const instructionsOf = (stage: Parsed, keyword: string) => stage.instructions.filter((item: Parsed) => item.keyword === keyword);
-/** The commands a stage's RUN instructions run, each as its words (shell form; an exec-form RUN is one command). */
-function commandsOf(stage: Parsed) {
+/** The commands a stage's RUN instructions run, each as its words (shell form; an exec-form RUN is one command) with the line of its RUN. */
+export function commandsOf(stage: Parsed) {
   return instructionsOf(stage, 'RUN').flatMap((run: Parsed) => {
     const exec = execForm(run.text);
     if (exec) return [{ words: exec, line: run.line }];

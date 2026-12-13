@@ -1,14 +1,18 @@
 // The workflows `starci app sync` generates must pass the harness's own rules: a template that fails an hfs rule is red in every app after a sync
 // (6.17.69: the retry helper of images.yml held `while true` with a sleep, HFS_DEPLOY_SCHEDULER). Every managed workflow of representative apps (the runner's
 // builder with the gha cache, the remote builder with a registry cache, a mirrored registry, the app's own runner, charts and job images) is rendered into an
-// app and the whole rule set runs over it; any finding on a workflow fails.
+// app and the whole rule set runs over it; any finding on a workflow fails. The scaffolded Dockerfiles of the same app ride along: their COPY sets are what the
+// images workflow keys (`in-<key>`), so R461 (HFS_IMAGE_INPUT_MISSING) and the docker rules judge them in the same run, and any finding on one fails too.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { deployScanFindings } from '../runtime/scripts/hfs/rules/deploy-scan.mjs';
-import { renderTargets } from '../sync/index.mjs';
+import { isDockerfile } from '../runtime/scripts/hfs/rules/image-inputs.mjs';
+import { loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
+import { imageFiles, renderTargets, type ResolvedApp } from '../sync/index.mjs';
 import type { DeclaredStack } from '../sync/stack-images.mjs';
 import { APP, PRESETS, cleanup, gitAdd, writeCleanRepo } from './helpers/hfs-cli-fixture.mjs';
 
@@ -42,11 +46,20 @@ for (const [name, stack] of Object.entries(VARIANTS)) {
       fs.mkdirSync(path.dirname(path.join(dir, target.path)), { recursive: true });
       fs.writeFileSync(path.join(dir, target.path), target.content);
     }
+    // Every app's scaffolded image, the Next one included (the scaffold writes it once an app opts in), each as `starci app scaffold` writes it.
+    // reason: resolveRepoDeclaration returns the RepoView of a declaration that validateHfs would resolve to this ResolvedApp.
+    for (const image of imageFiles(resolveRepoDeclaration(loadSlotManifest(), structuredClone(APP)) as ResolvedApp, { hasImage: () => true })) {
+      fs.mkdirSync(path.dirname(path.join(dir, image.path)), { recursive: true });
+      fs.writeFileSync(path.join(dir, image.path), image.content);
+    }
     gitAdd(dir);
-    const files = workflows.map((target) => target.path);
+    const dockerfiles = (fs.readdirSync(dir, { recursive: true }) as string[]).map((file) => file.split(path.sep).join('/')).filter((file) => isDockerfile(file) && !file.startsWith('node_modules/')).sort();
+    assert.deepEqual(dockerfiles, ['.starcistacks/images/db/Dockerfile', 'be/apps/core/Dockerfile', 'fe/apps/web/Dockerfile'], 'the scaffolded Dockerfiles are rendered');
+    // The whole tracked tree: the image rules read what a Dockerfile's build needs from the rest of the app.
+    const files = execFileSync('git', ['-C', dir, 'ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
     assert.deepEqual(deployScanFindings({ repoRoot: dir, files, repo: { kind: 'app' } } as never).map((finding) => `${finding.code} ${finding.path}`), [], 'the deployment scan');
     // CI_DECLARATION_DRIFT compares the workflows with the fixture app's own declaration, which is not the stack stubbed here: an artifact of the fixture, no rule of the templates.
-    const found = checkRepo({ repoRoot: dir, files, tree: false }).findings.filter((finding) => finding.code !== 'CI_DECLARATION_DRIFT' && finding.path !== undefined && finding.path.startsWith('.github/workflows/'));
+    const found = checkRepo({ repoRoot: dir, files, tree: false }).findings.filter((finding) => finding.code !== 'CI_DECLARATION_DRIFT' && finding.path !== undefined && (finding.path.startsWith('.github/workflows/') || dockerfiles.includes(finding.path)));
     assert.deepEqual(found.map((finding) => `${finding.code} ${finding.path}`), []);
   });
 }

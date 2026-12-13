@@ -5,7 +5,7 @@
 //   FE_GRAPHQL_CONTRACT (R113, fe-contract-documents.mts), HFS_CI_MISSING_CANON (R13, pipeline.mts),
 //   BE_TEST_TOPOLOGY (R47, test-topology.mts), the app front-end
 //   tree (FE_WIRE_GENERATED, FE_I18N_PLACEMENT, frontend-tree.mts), HFS_STACKS_SHAPE (R10, stacks.mts) and the root seed data
-//   (HFS_SEED_*: R375, seeds.mts), the nivoos packages a project declares (HFS_NIVOOS_*: R436, nivoos.mts) its docs sites (HFS_DOCS_SITE_*: R452, docs-sites.mts) and its databases (DB_DATABASES_*, DB_ENV_KEY_*, R454, databases.mts). A rule of one side runs only when the project declares that side, and a rule that joins the two (the fe wire
+//   (HFS_SEED_*: R375, seeds.mts), the nivoos packages a project declares (HFS_NIVOOS_*: R436, nivoos.mts) its docs sites (HFS_DOCS_SITE_*: R452, docs-sites.mts), its databases (DB_DATABASES_*, DB_ENV_KEY_*, R454, databases.mts) and the COPY set of every image (HFS_IMAGE_INPUT_MISSING: R461, image-inputs.mts). A rule of one side runs only when the project declares that side, and a rule that joins the two (the fe wire
 //   generated from the be contract, the fe GraphQL documents against it) only when it declares both (PROJECT-1, project-sides.mts).
 import { cliFindings } from './cli.mjs';
 import { sideDeclared } from '../project-sides.mjs';
@@ -17,6 +17,7 @@ import { databasesFindings } from './databases.mjs';
 import { crossDatabaseSqlFindings } from './database-cross-schema.mjs';
 import { eventClassContractFindings } from './event-bus.mjs';
 import { feContractFindings } from './fe-contract-documents.mjs';
+import { imageInputFindings } from './image-inputs.mjs';
 import { appFrontendFindings } from './frontend-tree.mjs';
 import { kindFindings } from './kinds.mjs';
 import { monorepoFindings } from './monorepo.mjs';
@@ -49,6 +50,7 @@ export function appRootFindings({ repoRoot, files, all, repo, resolver, pins, ph
     ...docsSitesFindings({ repoRoot, files: all, repo }),
     ...databasesFindings({ repoRoot, files: all, repo }),
     ...dockerFindings({ repoRoot, files: all, repo }),
+    ...imageInputFindings({ repoRoot, files: all, ts: loadTypescript(repoRoot, HERE) }),
     ...(be ? cliFindings({ repoRoot, files: all, repo, resolver }) : []),
     ...contractCompatFindings({ repoRoot, files: all }),
     ...eventClassContractFindings({ repoRoot, files: all, repo }),
