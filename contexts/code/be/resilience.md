@@ -31,7 +31,7 @@ decides what a failure means, in one place:
   failure); an error that carries `failureClass` names its own. That is the only way a class is decided: code that knows a failure is
   transient or permanent throws its error with an explicit `failureClass`, and no code matches an error's code or message text
   (`ECONNRESET`, `40001`, `/timeout/`) to decide it, since a second list drifts from the judge's (R432 `BE_FAILURE_CLASS_BY_TEXT`). A back end
-  with a Postgres job outbox takes it from `@starci/outbox` ([jobs.md](jobs.md)), whose runner applies this judge. An event consumer's delivery that fails transiently is redelivered;
+  with an app-side job outbox applies this judge in the runner of its `platform/jobs` ([jobs.md](jobs.md)). An event consumer's delivery that fails transiently is redelivered;
   any other goes to its dead letter at once under its class, where a person's requeue resumes it (BE-EVENT-BUS-4, BE-EVENT-BUS-6).
 - A `transient` failure with starts left is tried again on the job's ladder, DECLARED once per class of flow in the app's
   `job-ladders.policy.ts`: `background` (nobody waits: seconds, such as 5, 10 and 20) or `waited` (a person waits: minutes, such as

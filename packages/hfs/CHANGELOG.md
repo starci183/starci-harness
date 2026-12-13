@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.65 - 2026-12-13
+
+- Removed (h-drop-outbox): the package `@starci/outbox` (`packages/outbox`) is deleted from the harness, with its pin, its README rows and its check records; no app uses it (NIVO keeps its own in-app outbox table relayed to BullMQ). npm marks it deprecated, never unpublished. The rule law of R432 and its failure code text, and the contexts `jobs.md`, `infra.md` and `resilience.md`, no longer send an app to the package: the job outbox is the app's own table and its `platform/jobs`.
+- App follow-up: none (no hfs template imported the package).
+
 ## 6.17.64 - 2026-12-13
 
 - Changed (h-qdrant-pin): the pin `images.qdrant` is the StarCi image `ghcr.io/starci183/qdrant:v1.20.3-starci.2@sha256:eb88d3d8f008b0a5bcbfcfc266f173ea75811af582b4ac3771206fba465adaee` (built by images.yml run 49076996296, public, anonymous pull checked) instead of the upstream `qdrant/qdrant:v1.20.3-unprivileged`; same upstream bits, still uid 1000. `images/sources.json` records `published`. The qdrant chart (0.1.1) defaults to it (values, schema, Chart.yaml images annotation, README, helm unit test); its fsGroup 1000 and runAsUser 1000 are unchanged.

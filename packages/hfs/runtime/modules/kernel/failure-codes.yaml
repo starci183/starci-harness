@@ -4904,7 +4904,7 @@ BE_FAILURE_CLASS_BY_TEXT:
   meaning_vi: "Mã nguồn back end so mã hoặc thông điệp của lỗi với chuỗi của lỗi tạm thời (ECONNRESET, ETIMEDOUT, 40001, ...) bằng literal hoặc regex để quyết định thử lại; chỉ `classifyFailure` của @starci/nest-kit được quyết định, dựa trên `failureClass` mà lỗi mang theo."
   causes_vi:
     - "Vi phạm R432: viết danh sách mã lỗi thứ hai, lệch với bộ phân loại chung."
-  nextStep_vi: "Xóa phép so chuỗi; nơi biết lỗi là tạm thời hay vĩnh viễn thì ném lỗi kèm `failureClass` (transient, input, config hoặc code) và để job runner phân loại; app có job outbox dùng @starci/outbox."
+  nextStep_vi: "Xóa phép so chuỗi; nơi biết lỗi là tạm thời hay vĩnh viễn thì ném lỗi kèm `failureClass` (transient, input, config hoặc code) và để job runner phân loại; job runner của app dùng chính bộ phân loại đó."
   owner: op-retry
   kind: check-finding
 
