@@ -11,6 +11,7 @@ import { redactSecrets } from "../../shared/secrets.js"
 import { withHeavySlot } from "../../harness/heavy.js"
 import { installHazard } from "../../harness/install-guard.js"
 import { git, nulPaths } from "../../shared/git.js"
+import { SPEC_FILE } from "../../shared/spec-file.js"
 import { cliPackageName } from "../version.js"
 
 /**
@@ -197,6 +198,48 @@ const sourceLines = async (root: string, relativeDir: string): Promise<{ readonl
  * the digest of the commit it started from.
  */
 export const sourceDigest = async (root: string, relativeDir: string): Promise<string> => sha256((await sourceLines(root, relativeDir)).map((entry) => entry.line).join("\n"))
+
+/** A path of a package folder under one of its test folders, which never ship. */
+const TEST_FOLDER = /(?:^|\/)(?:test|tests|__tests__)\//
+/** Whether a path inside a package folder never ships: its specs and test folders. */
+export const unshipped = (path: string): boolean => TEST_FOLDER.test(path) || SPEC_FILE.test(path)
+
+/** A package's own changelog, which a version bump always edits and which is no part of what the package does. */
+const CHANGELOG_FILE = /^CHANGELOG(?:\.md)?$/iu
+
+/** A manifest's text with its `version` blanked, so two versions of one manifest digest alike; text that is not a JSON object is kept as it is. */
+const versionless = (text: string): string => {
+    try {
+        const parsed: unknown = JSON.parse(text)
+        if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return text
+        return JSON.stringify({ ...parsed, version: "" })
+    } catch {
+        return text
+    }
+}
+
+/**
+ * The digest of what a package ships, whatever number it ships under: sourceDigest of its tracked files without its specs and test folders and its changelog, and with the `version`
+ * of its `package.json` blanked. Two commits whose package differs only in its version number, its changelog or its tests digest alike. `starciSource` cannot say that (it names every
+ * file, `package.json` with its version included), so packStamped stamps this one beside it (`starciContent`) and the publish judgement compares it.
+ */
+export const contentDigest = async (root: string, relativeDir: string): Promise<string> => {
+    const folder = relativeDir.replaceAll("\\", "/").replace(/\/+$/u, "")
+    const lines = (await sourceLines(root, relativeDir))
+        .filter((entry) => {
+            const inside = entry.file.slice(folder.length + 1)
+            return !unshipped(inside) && !CHANGELOG_FILE.test(inside)
+        })
+        .map((entry) => {
+            if (entry.file !== `${folder}/package.json`) return entry.line
+            try {
+                return `${entry.file}\0${sha256(versionless(readFileSync(join(root, entry.file), "utf8")))}`
+            } catch {
+                return entry.line
+            }
+        })
+    return sha256(lines.join("\n"))
+}
 
 /** A pure-data file of a package that the check cache keys as a part of its own: the part's name and the file's path inside the package. */
 export interface SourceSplit {

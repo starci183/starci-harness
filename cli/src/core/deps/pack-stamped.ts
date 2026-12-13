@@ -5,7 +5,7 @@ import { withHeavySlot } from "../../harness/heavy.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
-import { sourceDigest, sourceDigestParts, tail, type SourceSplit } from "./packages.js"
+import { contentDigest, sourceDigest, sourceDigestParts, tail, type SourceSplit } from "./packages.js"
 import { withManifest } from "./tarball.js"
 
 /**
@@ -23,6 +23,12 @@ export const SOURCE_FIELD = "starciSource"
 export const SOURCE_PARTS_FIELD = "starciSourceParts"
 
 /**
+ * The manifest field that carries the content digest (packages.ts contentDigest): the source without the version number, the changelog and the tests. The publish judgement
+ * compares it to tell a version bump that changed nothing from a change shipped under an old number; `starciSource` names the version, so it cannot.
+ */
+export const CONTENT_FIELD = "starciContent"
+
+/**
  * The pure-data files the check cache keys as parts of their own, by package name (the file's path inside the package). Each is read by a narrow set of rules
  * that run every run, so no cached record depends on it; `@starci/hfs` `cache/fingerprint.mts` SPLIT_PARTS names the same parts and the families that read them.
  */
@@ -34,12 +40,12 @@ export const SOURCE_SPLITS: Readonly<Record<string, readonly SourceSplit[]>> = {
 export { sourceDigest }
 
 /** A package manifest's text with the source digest stamped (and `gitHead` when given), in its own indent and line ending. */
-export const withSource = (text: string, digest: string, gitHead?: string, parts?: Readonly<Record<string, string>>): string => {
+export const withSource = (text: string, digest: string, gitHead?: string, parts?: Readonly<Record<string, string>>, content?: string): string => {
     const parsed: unknown = JSON.parse(text)
     if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Refusal("DEPS_MANIFEST_UNREADABLE", "a package.json holds a JSON object")
     const indent = /^([ \t]+)"/m.exec(text)?.[1] ?? "  "
     const eol = text.includes("\r\n") ? "\r\n" : "\n"
-    const written = JSON.stringify({ ...parsed, ...(gitHead === undefined ? {} : { gitHead }), [SOURCE_FIELD]: digest, ...(parts === undefined ? {} : { [SOURCE_PARTS_FIELD]: parts }) }, null, indent).replaceAll("\n", eol)
+    const written = JSON.stringify({ ...parsed, ...(gitHead === undefined ? {} : { gitHead }), [SOURCE_FIELD]: digest, ...(content === undefined ? {} : { [CONTENT_FIELD]: content }), ...(parts === undefined ? {} : { [SOURCE_PARTS_FIELD]: parts }) }, null, indent).replaceAll("\n", eol)
     return `${written}${/\r?\n$/.test(text) ? eol : ""}`
 }
 
@@ -92,7 +98,8 @@ export const stampArchive = async (given: { readonly pkg: WorkspacePackage; read
     const digest = await sourceDigest(root, pkg.relativeDir)
     const split = SOURCE_SPLITS[pkg.name]
     const parts = split === undefined ? undefined : await sourceDigestParts(root, pkg.relativeDir, split)
+    const content = await contentDigest(root, pkg.relativeDir)
     const stamped = join(scratch, name)
-    writeFileSync(stamped, withManifest(readFileSync(archive), (text) => withSource(edit(text), digest, gitHead, parts), entries))
+    writeFileSync(stamped, withManifest(readFileSync(archive), (text) => withSource(edit(text), digest, gitHead, parts, content), entries))
     return stamped
 }

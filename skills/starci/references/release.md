@@ -67,8 +67,10 @@ narrows it). The plan is judged before anything is published: a due package requ
 the sibling's folder holds is `RELEASE_DEPENDENCY_SKEW` (the CLI, published last as committed, requires one npm serves, and each `@starci` package at
 its `contexts/stack/pins.yaml` pin, else `CLI_PIN_SKEW`), one requiring a private sibling `RELEASE_DEPENDENCY_UNPUBLISHED`, a peer range that excludes the version its sibling is pinned or published at
 `RELEASE_PEER_RANGE_EXCLUDES_PIN`,
-and with `--base <commit>` (CI passes its plan's base) a package changed since then whose version is already on npm is
-`RELEASE_VERSION_NOT_BUMPED`: raise its version and CHANGELOG. `--execute` publishes a dependency before its dependent.
+and a package whose version is already on npm with other content (`starciContent`, the shipped files without the version, changelog and tests) is
+`RELEASE_VERSION_NOT_BUMPED`: the message names the next version and the packages that require it and must follow. A new version whose content equals the newest on npm
+is `unchanged` (finding `RELEASE_UNCHANGED_UNDER_NEW_VERSION`): it does not publish, the bump was unnecessary. A copy on npm without `starciContent` (published
+before it existed) is still judged by its recorded commit, with `--base <commit>` (CI passes its plan's base). `--execute` publishes a dependency before its dependent.
 npm is published once per release train, for prod only; lanes and app dev run on the local registry and never wait for it
 (`deps publish-local`, contexts/project/cicd.md "Dev and prod"). npm is public and permanent: show the plan and get the owner's OK for exactly those packages and versions every time,
 then publish. It publishes from a clean commit on the remote main and reads each version back; `PUBLISH_NOT_CONFIRMED`
