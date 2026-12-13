@@ -52,7 +52,7 @@ function ensureRole(role: string, attributes: string, generated: boolean): strin
 }
 
 /** The ownership fix of the objects already in schema `schema`: tables, views, sequences (not the ones a column owns) and functions move to `owner`. */
-function ownershipSql(schema: string, owner: string): string {
+export function ownershipSql(schema: string, owner: string): string {
   return [
     'DO $do$ DECLARE r record; BEGIN',
     `  FOR r IN SELECT c.oid::regclass::text AS rel, c.relkind FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = ${lit(schema)} AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f') AND pg_get_userbyid(c.relowner) <> ${lit(owner)} AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.classid = 'pg_class'::regclass AND d.deptype IN ('a', 'e', 'i')) LOOP`,
@@ -96,4 +96,33 @@ export function rolesBootstrapSql(input: RolesBootstrap): string {
     `ALTER DEFAULT PRIVILEGES FOR ROLE ${q(roles.owner)} IN SCHEMA ${s} GRANT USAGE, SELECT ON SEQUENCES TO ${q(roles.app)}`,
   );
   return ['BEGIN;', ...statements.map((statement) => `${statement};`), 'COMMIT;', ''].join('\n');
+}
+
+/** The role that owns the schemas and objects of `db/bootstrap.sql` (auth, storage, extensions): every declared owner is a member, so each database's migrations act as their owner. */
+export const SHARED_OWNER = 'starci_shared';
+/** The schemas of the shared bootstrap: shared by every database of one PostgreSQL database, owned by SHARED_OWNER. */
+export const SHARED_SCHEMAS: readonly string[] = Object.freeze(['auth', 'storage', 'extensions']);
+
+/** What the shared bootstrap is given. */
+export interface SharedBootstrap {
+  /** The text of the app's `db/bootstrap.sql` (the Supabase stub). */
+  bootstrapSql: string;
+  /** The owner role of every database that lives in this PostgreSQL database; each becomes a member of SHARED_OWNER. */
+  owners: readonly string[];
+}
+
+/**
+ * The database-level half of the bootstrap, as the SQL a SUPERUSER runs ONCE per physical database, after the roles bootstrap of every database in it (idempotent):
+ * ensures SHARED_OWNER, runs `db/bootstrap.sql` (auth, storage, extensions, the platform roles' grants), moves every object it made to SHARED_OWNER and makes each
+ * declared owner a member of it. These objects belong to no module database, so no module owner may create them: a second database in the same PostgreSQL
+ * database would fail on `alter table auth.users` as a non-owner. Pure: a string in, a string out.
+ */
+export function sharedBootstrapSql(input: SharedBootstrap): string {
+  const before = [...ensureRole(SHARED_OWNER, 'NOLOGIN NOINHERIT', false), ...PLATFORM_ROLES.flatMap((platform) => ensureRole(platform.role, platform.attributes, false))];
+  const after = [
+    ...input.owners.map((owner) => `GRANT ${q(SHARED_OWNER)} TO ${q(owner)}`),
+    ...SHARED_SCHEMAS.flatMap((schema) => [`ALTER SCHEMA ${q(schema)} OWNER TO ${q(SHARED_OWNER)}`, ownershipSql(schema, SHARED_OWNER)]),
+  ];
+  // The app's file keeps its own statements (it ends each with a semicolon); a trailing comment must not swallow the next statement.
+  return ['BEGIN;', ...before.map((statement) => `${statement};`), input.bootstrapSql.trim(), '', ...after.map((statement) => `${statement};`), 'COMMIT;', ''].join('\n');
 }

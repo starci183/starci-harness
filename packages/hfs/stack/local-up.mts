@@ -10,7 +10,7 @@ import path from 'node:path';
 import { firstLine } from './context.mjs';
 import type { RunResult, StackContext } from './context.mjs';
 import { dbTarget } from '../db/postgres.mjs';
-import { rolesBootstrapSql } from '../db/roles-sql.mjs';
+import { rolesBootstrapSql, sharedBootstrapSql } from '../db/roles-sql.mjs';
 import { appDatabase, loginOf, localDatabases } from './local-roles.mjs';
 import { declaredScopes } from '../db/migrate.mjs';
 import { failure, refusal } from './errors.mjs';
@@ -143,6 +143,9 @@ async function provisionRoles(ctx: StackContext, local: LocalConfig, custody: Cu
     const sql = rolesBootstrapSql({ schema: scope.schema, roles: scope.roles, passwords: logins(scope), platformRoles: fs.existsSync(path.join(local.repoRoot, 'db', 'bootstrap.sql')) });
     await adminPsql(ctx, local, custody, database, database.name, sql, secrets, `bootstrap the roles of database ${scope.name}`);
   }
+  // The shared objects of db/bootstrap.sql (auth, storage, extensions) are the superuser's, made once for every database here; a migrator never makes them.
+  const sharedFile = path.join(local.repoRoot, 'db', 'bootstrap.sql');
+  if (fs.existsSync(sharedFile)) await adminPsql(ctx, local, custody, database, database.name, sharedBootstrapSql({ bootstrapSql: fs.readFileSync(sharedFile, 'utf8'), owners: scopes.map((scope) => scope.roles.owner) }), secrets, 'bootstrap the shared objects of db/bootstrap.sql');
   // The login an earlier `up` made (a superuser that owned every object) is retired: its objects go to the first database's owner.
   if (first !== undefined && !scopes.some((scope) => Object.values(scope.roles).includes(database.role))) {
     await adminPsql(ctx, local, custody, database, database.name, `DO $do$ BEGIN IF EXISTS (SELECT FROM pg_roles WHERE rolname = '${database.role}') THEN REASSIGN OWNED BY "${database.role}" TO "${first.roles.owner}"; ALTER ROLE "${database.role}" NOSUPERUSER NOLOGIN; END IF; END $do$;\n`, secrets, `retire the earlier login ${database.role}`);

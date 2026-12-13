@@ -23,7 +23,7 @@ import path from 'node:path';
 import { refusal, failure } from '../stack/errors.mjs';
 import { runVerb } from '../release/index.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
-import { BOOTSTRAP_FILE, asOwner, buildModel, declaredScopes, isLoopback, loadDatabase, requireArmed, resolveTarget } from './migrate.mjs';
+import { BOOTSTRAP_FILE, asOwner, buildModel, declaredScopes, isLoopback, loadDatabase, requireArmed, requireSharedObjects, resolveTarget } from './migrate.mjs';
 import type { DatabaseDecl, MigrationModel } from './migrate.mjs';
 import { LEGACY_LEDGER, claimsOf, legacyRows, planLedgerMove, preMoveRenames } from './ledger-move.mjs';
 import type { Claims, LegacyRow } from './ledger-move.mjs';
@@ -331,16 +331,17 @@ export async function adoptDatabase(ctx: VerbContext, decl: DatabaseDecl, option
     `proof          schema of the database (${live.length} object(s), platform schemas ${PLATFORM_SCHEMAS.join(', ')} left out) equals bootstrap + baseline replayed on ${how}`,
     ...notes,
     ...left.map((line) => `leave          ${line}`),
-    `bootstrap      ${hasBootstrap ? `${BOOTSTRAP_FILE} runs (idempotent)` : 'none in this app'}`,
+    `bootstrap      ${hasBootstrap ? `${BOOTSTRAP_FILE}: its shared objects must exist (starci app db bootstrap, the superuser step)` : 'none in this app'}`,
     `privileges     ${privileges.length} grant statement(s) of the baseline replay`,
     `history        ${ledger} is created and the baseline ${stamp} (${baselineFile.slice(15, -'.sql'.length)}) recorded applied; the baseline is not run`,
   ];
   const data = { adopted: false, executed: false, road: 'baseline', baseline: stamp, objects: live.length, privileges: privileges.length };
   if (options.execute !== true) return { ok: true, lines: [...lines, 'dry run: read-only. Nothing applied; --execute adopts.'], data };
   if (!isLoopback(target.url)) requireArmed(ctx);
+  // The shared objects of db/bootstrap.sql are the superuser's (`starci app db bootstrap`), never made by a module owner.
+  if (hasBootstrap) requireSharedObjects(ctx, target, decl.database);
   psqlTransaction(ctx, target, [
     asOwner(decl.database),
-    ...(hasBootstrap ? [{ file: bootstrap }] : []),
     { sql: historyDdl(ledger) },
     ...privileges.map((sql) => ({ sql })),
     { sql: markApplied(ledger, stamp, baselineFile.slice(15, -'.sql'.length)) },

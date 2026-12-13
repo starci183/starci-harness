@@ -5,8 +5,8 @@
 -- schema (storage.buckets, storage.objects). An app runs neither GoTrue nor storage-api: auth is the app's own (integrations/passport) and
 -- storage is the S3 endpoint of integrations/object-storage. This file gives the migrations those objects, EMPTY, and the `extensions` schema
 -- every allowed extension is created in (`create extension ... with schema extensions`, the app role's search_path is `public, extensions`);
--- nothing else of Supabase (supabase_admin, the realtime publication) exists. It is idempotent; `starci app db migrate` applies it as the
--- database owner before the first migration of an empty database.
+-- nothing else of Supabase (supabase_admin, the realtime publication) exists. It is idempotent; the SUPERUSER step `starci app db bootstrap` applies it
+-- once per PostgreSQL database (these objects belong to no module database); `starci app db migrate` never runs it and refuses while they are missing.
 --
 -- auth.users keeps the GoTrue column set so restored rows and foreign keys from public tables stay valid; encrypted_password holds bcrypt hashes.
 -- auth.uid(), auth.role() and auth.jwt() read the request.jwt.claims setting; the API connects as core_app and sets none, so they return NULL and

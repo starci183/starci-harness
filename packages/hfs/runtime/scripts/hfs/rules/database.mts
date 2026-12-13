@@ -109,11 +109,15 @@ async function accessByDatabase(analyses: Parsed[], declared: Parsed, scopes: Re
   if (scopes.length === 0) return [];
   const groups = new Map<string, Parsed[]>();
   for (const analysis of analyses) {
-    const key = (rolesOfFile(scopes, analysis.file) as NonNullable<ReturnType<typeof rolesOfFile>>).app;
+    const { app, readonly } = rolesOfFile(scopes, analysis.file) as NonNullable<ReturnType<typeof rolesOfFile>>;
+    const key = `${app}\u0000${readonly}`;
     groups.set(key, [...(groups.get(key) ?? []), analysis]);
   }
   const findings = [];
-  for (const [appRole, group] of groups) findings.push(...await databaseAccessFindings({ analyses: group, exposed: APP_SCHEMAS, db: { ...(declared ?? {}), appRole } }));
+  for (const [key, group] of groups) {
+    const [appRole, readonlyRole] = key.split('\u0000');
+    findings.push(...await databaseAccessFindings({ analyses: group, exposed: APP_SCHEMAS, db: { ...(declared ?? {}), appRole, readonlyRole } }));
+  }
   return findings;
 }
 

@@ -146,11 +146,18 @@ function updatePrivileges(state: Parsed, granting: Parsed, privileges: Parsed) {
   if (privileges.some((privilege: Parsed) => ['select', 'all'].includes(privilege))) state.revokedRead = true;
 }
 
-function policyFindings(policies: Parsed, appRole: Parsed, helpers: Parsed, scopeRoles: Set<string>) {
+/**
+ * The readonly role of a database (`<db>_readonly`) sees rows only through a read policy under FORCE ROW LEVEL SECURITY, so a SELECT-only policy
+ * whose roles are the readonly role (alone, or with the app role) may accept every row: that role is a trusted reader like the app role. An
+ * INSERT, UPDATE, DELETE or ALL policy for it is judged like any other.
+ */
+const trustedReader = (policy: Parsed, appRole: Parsed, readonlyRole: Parsed) => policy.cmd === 'select' && readonlyRole !== undefined && policy.roles.length > 0 && policy.roles.every((role: Parsed) => role === readonlyRole || role === appRole);
+
+function policyFindings(policies: Parsed, appRole: Parsed, helpers: Parsed, scopeRoles: Set<string>, readonlyRole?: Parsed) {
   const findings = [];
   for (const policy of policies) {
     const table = `${policy.schema}.${policy.table}`;
-    if (policy.roles.every((role: Parsed) => role === appRole) || publicRead(policy)) continue;
+    if (policy.roles.every((role: Parsed) => role === appRole) || trustedReader(policy, appRole, readonlyRole) || publicRead(policy)) continue;
     const scoped = { ...helpers, scopeAllowed: policy.roles.length > 0 && policy.roles.every((role: Parsed) => scopeRoles.has(role)) };
     const predicates = [policy.qual, policy.withCheck].filter((expression) => expression !== undefined);
     if (!predicates.length || predicates.some((expression) => !principalPredicate(expression, scoped))) {
@@ -367,7 +374,7 @@ export async function databaseAccessFindings({ analyses, exposed, db = {} }: { a
   const scopeRoles = new Set<string>((Array.isArray(declared.scopeRoles) ? declared.scopeRoles : []).map((entry: Parsed) => entry?.role).filter((role: unknown): role is string => typeof role === 'string'));
   const helpers = await principalHelpers(analyses, strings(declared.scopeSettings), declared.scopeColumns === undefined ? ['workspace_id'] : strings(declared.scopeColumns));
   return [
-    ...policyFindings(policies, appRole, helpers, scopeRoles),
+    ...policyFindings(policies, appRole, helpers, scopeRoles, declared.readonlyRole as string | undefined),
     ...scopeRoleFindings(analyses, scopeRoles, appRole),
     ...roleFindings(analyses, appRole),
     ...authSchemaFindings(analyses, appRole),
