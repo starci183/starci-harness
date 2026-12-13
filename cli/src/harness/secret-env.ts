@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { Refusal } from "../shared/errors.js"
 import { loadPolicy, locatePolicy } from "./policy.js"
@@ -100,14 +100,40 @@ const samePath = (left: string, right: string): boolean => {
 }
 
 /**
+ * The main checkout of the git repository a worktree belongs to, read from the files git keeps (no git process): a linked worktree's
+ * `.git` is a file `gitdir: <common>/worktrees/<name>` and that folder's `commondir` names the common git dir, whose parent is the main
+ * checkout. Undefined for a main checkout (its `.git` is a folder), a folder outside git or a layout it does not know.
+ */
+export const mainCheckoutOf = (worktree: string): string | undefined => {
+    try {
+        const dotGit = join(worktree, ".git")
+        if (!statSync(dotGit).isFile()) return undefined
+        const pointer = /^gitdir:\s*(.+?)\s*$/m.exec(readFileSync(dotGit, "utf8"))?.[1]
+        if (pointer === undefined) return undefined
+        const gitDir = resolve(worktree, pointer)
+        const common = resolve(gitDir, readFileSync(join(gitDir, "commondir"), "utf8").trim())
+        return dirname(common)
+    } catch {
+        return undefined
+    }
+}
+
+/**
  * The secret.env files every host secret is looked for in, in order: this CLI's own (secretEnvPath), then the harness home's of
- * `cwd` (harnessHomeOf) when it is another file. Only paths are resolved; no file is opened.
+ * `cwd` (harnessHomeOf) and the main checkout of the repository this CLI is a worktree of (mainCheckoutOf: a lane-built CLI in
+ * `<lanes>/<lane>` finds the owner's `<harness>/secret.env`), each only when it is a harness checkout and another file than one
+ * already listed. Only paths are resolved; no file is opened.
  */
 export const secretEnvFiles = (cwd: string): string[] => {
     const own = secretEnvPath()
-    const home = harnessHomeOf(cwd)
-    const homeFile = home === undefined ? undefined : join(home, "secret.env")
-    return homeFile === undefined || samePath(homeFile, own) ? [own] : [own, homeFile]
+    const main = mainCheckoutOf(dirname(own))
+    const homes = [harnessHomeOf(cwd), main !== undefined && isHarnessCheckout(main) ? main : undefined]
+    const files = [own]
+    for (const home of homes) {
+        const file = home === undefined ? undefined : join(home, "secret.env")
+        if (file !== undefined && !files.some((known) => samePath(known, file))) files.push(file)
+    }
+    return files
 }
 
 /**

@@ -51,7 +51,7 @@ access:
 # limits and the reserve do not fit together.
 limits:
   cpus: "6.00"
-  memory: 24G
+  memory: 32G
   pids: 8192
   parallelism: 4
 # The build cache lives on its own named volume. maxUsed is the cap the GC prunes down to (the successor of keepStorage since BuildKit

@@ -36,6 +36,7 @@ import { Refusal, UsageError } from "../../shared/errors.js"
 import { isUnitId } from "../../shared/stack-units.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbContext, VerbResult } from "../../shared/verb.js"
+import type { MachineRestart } from "../host/machine.js"
 import { runHfs } from "../app/hfs.js"
 import { localSession } from "./monitor.js"
 import { EXECUTE, OWNER, planResult, requireAction } from "./shared.js"
@@ -223,6 +224,30 @@ const grant = async (scope: Scope, flags: GrantFlags, context: VerbContext): Pro
     return { data: { service: scope.service.name, app: root, env: flags.env, member, key, execute: true }, message: [`service grant ${scope.service.name}: sealed ${key} into ${root}/.starcistacks/${flags.env}/secrets/${member}.enc.yaml`, `  note: the environment opts in with ${optIn}; commit the member with it`].join("\n") }
 }
 
+/** The lines `service restart` prints: the state, each file that differs with its changed lines, each container's limits, the step and what it touches. */
+const restartLines = (done: MachineRestart): string[] => {
+    const { state, step } = done
+    return [
+        `service restart ${done.machine} ${done.service}: ${done.execute ? "executed" : "dry run (add --execute to apply)"}`,
+        `  state: ${state.state} (${state.evidence})`,
+        ...(state.configDrift.length === 0 && state.drift.length === 0 ? [] : [`  drift: ${[...state.configDrift, ...state.drift].join("; ")}`]),
+        ...done.files.flatMap((file) => [`  ${file.label}:`, ...file.changes.map((line) => `    ${line}`)]),
+        ...done.limits.map((line) => `  ${line}`),
+        ...(step === null ? ["  nothing to restart: the service already runs as its deployer renders it"] : [`  step: ${step.detail}`, `  rollback: ${step.rollback ?? "none"}`, "  recreates the container, so a build running through it is killed; the cache volume is kept"]),
+        `  touches only ${done.service}: no other service, app stack, firewall or Docker setting`,
+        ...(done.outcome === null ? [] : [`  outcome: ${done.outcome.outcome} (${done.outcome.detail})`]),
+    ]
+}
+
+/** `service restart <id> --service <name>`: one service of a machine, through machineRestart (core/host/machine.ts). */
+const restart = async (flags: { readonly id?: string | undefined; readonly service: string; readonly local: boolean; readonly execute: boolean }, context: VerbContext): Promise<VerbResult<VpsData>> => {
+    if (flags.local || flags.id === undefined) throw new UsageError("starci vps service restart takes a server id: restart <id> --service <name>")
+    const { machineRestart } = await import("../host/machine.js")
+    const done = await machineRestart(flags.id, flags.service, context, { execute: flags.execute })
+    const failed = done.outcome !== null && done.outcome.outcome !== "updated"
+    return { data: { ...done }, message: restartLines(done).join("\n"), ...(failed ? { exitCode: 1 } : {}) }
+}
+
 /**
  * `starci vps service up|status|down|grant <id> --service <name>` (or `--local`): an opt-in shared service of a managed server, from the catalog
  * ops/vps/services/<name>/components.yaml (the embeddings server first); `up` and `down` are dry runs until --execute, `up` refuses a service that
@@ -230,14 +255,14 @@ const grant = async (scope: Scope, flags: GrantFlags, context: VerbContext): Pro
  */
 export const vpsServiceVerb = defineVerb({
     path: ["vps", "service"],
-    summary: "`service up|status|down|grant <id> --service <name>` (or `--local`): an opt-in shared service of a managed server from ops/vps/services/<name>/components.yaml (embeddings: one CPU embeddings server, qwen3-embedding:4b (2560 dimensions) pinned by digest, behind a bearer-key gate), one stack per server, its components toggled, digests pinned, refused when it does not fit the measured memory, CPUs and disk; `grant` seals its key into an app environment's member; a dry run until --execute",
+    summary: "`service restart <id> --service <name>`: re-render and restart ONE service of a server, a host-compose project its roles turn on and the harness owns (buildkit): it judges that service alone, refuses one that is not enabled, adopted, not running or not a compose project of its own, and is a dry run until --execute that reads the server read-only and prints the files that differ with their changed lines and each container's memory limits now against the rendered ones; --execute takes the host lock (one writer per host), runs that one deployer step (`compose up -d --wait`, which recreates the container only when its rendered config or image changed: a build in flight is killed, the cache volume stays), waits for its health and touches no other service. And `service up|status|down|grant <id> --service <name>` (or `--local`): an opt-in shared service of a managed server from ops/vps/services/<name>/components.yaml (embeddings: one CPU embeddings server, qwen3-embedding:4b (2560 dimensions) pinned by digest, behind a bearer-key gate), one stack per server, its components toggled, digests pinned, refused when it does not fit the measured memory, CPUs and disk; `grant` seals its key into an app environment's member; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-service@1",
     flags: {
-        action: { kind: "string", summary: "up | status | down | grant", required: true, positional: true },
+        action: { kind: "string", summary: "up | status | down | grant | restart", required: true, positional: true },
         id: { kind: "string", summary: "the server id (its ops/vps/servers/<id>.yaml); omitted with --local", positional: true },
-        service: { kind: "string", summary: "the shared service, a folder of ops/vps/services (embeddings)", required: true },
+        service: { kind: "string", summary: "the shared service, a folder of ops/vps/services (embeddings); with restart, the service of the machine's roles (buildkit or starci.buildkit)", required: true },
         local: { kind: "boolean", summary: "the swarm of this machine (Docker Desktop) instead of a server: the same stack and the same capacity check" },
         with: { kind: "list", summary: "up: a component to turn on for this run, beside the server file's services.<name>.components (repeat)" },
         without: { kind: "list", summary: "up: a component to turn off for this run (repeat)" },
@@ -250,7 +275,8 @@ export const vpsServiceVerb = defineVerb({
         execute: EXECUTE,
     },
     run: async (context, flags): Promise<VerbResult<VpsData>> => {
-        const action = requireAction(flags.action, ["up", "status", "down", "grant"], "service")
+        const action = requireAction(flags.action, ["up", "status", "down", "grant", "restart"], "service")
+        if (action === "restart") return restart(flags, context)
         const scope = scopeOf(flags.id, flags.local, flags.service)
         if (action === "up") return up(scope, flags, context.progress)
         if (action === "status") return status(scope)

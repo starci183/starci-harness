@@ -27,11 +27,12 @@ import {
     withLocalLock,
 } from "../../harness/host-machine.js"
 import type { EmbedReading, MachineScope, ModelEndpoint, Observed, Parity, ServiceState, UpOutcome, UpStep } from "../../harness/host-machine.js"
+import { composeLimits, containersScript, judgeRestart, limitsLine, lineDiff, readContainers, restartTarget } from "../../harness/host-restart.js"
 import { placementOf, roleService, stackKindOf } from "../../harness/host-roles.js"
 import type { Placement, ServedModel } from "../../harness/host-roles.js"
 import { readMachines, writeMachines } from "../../harness/machines.js"
 import { lookupSecret } from "../../harness/secret-env.js"
-import { configDriftScript, readConfigDrift } from "../../harness/vps/drift.js"
+import { configDriftScript, contentDigest, readConfigDrift } from "../../harness/vps/drift.js"
 import type { DesiredFile } from "../../harness/vps/drift.js"
 import { runSteps, sessionFor } from "../../harness/vps/fleet.js"
 import { loadMonitorComponents, monitorDesiredFiles } from "../../harness/vps/monitor.js"
@@ -577,4 +578,108 @@ export const machineUp = async (name: string, context: VerbContext, options: { r
         }
     })
     return { machine: name, execute: true, plan, outcomes, status: await machineStatus(name, context.cwd) }
+}
+
+/** What `vps service restart` found and did for one service. */
+export interface MachineRestart {
+    readonly machine: string
+    readonly service: string
+    readonly execute: boolean
+    /** The state of the service now, with its config and image drift. */
+    readonly state: ServiceState
+    /** The step the restart runs, or null when the service already runs as rendered. */
+    readonly step: UpStep | null
+    /** Per drifted file: its label and the lines that change (`- ` the server's, `+ ` the rendered). */
+    readonly files: readonly { readonly label: string; readonly changes: readonly string[] }[]
+    /** One line per container of the project: its memory limits now against the rendered ones. */
+    readonly limits: readonly string[]
+    readonly outcome: UpOutcome | null
+}
+
+/** Marker lines of the read-only file probe: `@@file <index> present|absent`, then the file's content up to the next marker. */
+const fileProbeScript = (files: readonly DesiredFile[]): string =>
+    files.map((file, index) => `if [ -f ${shellQuote(file.path)} ]; then echo '@@file ${String(index)} present'; cat ${shellQuote(file.path)}; echo; else echo '@@file ${String(index)} absent'; fi`).join("\n")
+
+/** Splits the file probe's output into the content of each file (undefined when absent). */
+const readFileProbe = (stdout: string, count: number): (string | undefined)[] => {
+    const held: (string | undefined)[] = Array.from({ length: count }, () => undefined)
+    let at = -1
+    let present = false
+    let body: string[] = []
+    const close = (): void => {
+        if (at >= 0 && present) held[at] = body.join("\n")
+    }
+    for (const line of stdout.split(/\r?\n/)) {
+        const marker = /^@@file (\d+) (present|absent)$/.exec(line)
+        if (marker === null) {
+            body.push(line)
+            continue
+        }
+        close()
+        at = Number(marker[1])
+        present = marker[2] === "present"
+        body = []
+    }
+    close()
+    return held
+}
+
+/**
+ * `vps service restart <id> --service <name> [--execute]`: re-renders and restarts ONE service of the machine, a host-compose project the
+ * machine's roles turn on and the harness owns. It judges that service alone (never the machine's other services), refuses one that is not
+ * enabled, adopted, not running or not a compose project of its own, and with no --execute reads the server (read-only) and says what would
+ * change: the files that differ with their changed lines and each container's memory limits now against the rendered ones. With --execute it takes the
+ * host's local and remote lock (one writer per host), hands that one step to its deployer's normal up (`compose up -d --wait`: it recreates the
+ * container only when its rendered config or image changed), waits for its health and rolls it back the way `host up` does.
+ */
+export const machineRestart = async (name: string, service: string, context: VerbContext, options: { readonly execute: boolean }): Promise<MachineRestart> => {
+    const scope = machineScope(name)
+    if (scope.site === "local") throw new Refusal("HOST_RESTART_LOCAL", "vps service restart restarts a service of a server; local is not one")
+    const id = restartTarget(scope, service)
+    const only: MachineScope = { ...scope, services: [id] }
+    const host = loadHost(scope.opsDir)
+    const reach = await openReach(scope)
+    if (reach === null) throw new Refusal("HOST_RESTART_LOCAL", "vps service restart restarts a service of a server; local is not one")
+    try {
+        const observed = await observe(reach)
+        const [state] = await withConfigDrifts(only, reach, await judgeAll(only, observed, host, context.cwd))
+        if (state === undefined) throw new Refusal("HOST_RESTART_NOT_ENABLED", `${id} was not judged on ${name}`)
+        const { placement, step } = judgeRestart(only, state)
+        const adapter = placement.via === "host-compose" ? HOST_COMPOSE_ADAPTERS.get(placement.project) : undefined
+        if (adapter === undefined || placement.via !== "host-compose") throw new Refusal("HOST_SERVICE_UNBUILT", `no host-compose adapter for ${id}`)
+        const desired = adapter.files(reach.policy, reach.server, scope.opsDir)
+        const held = readFileProbe((await run(reach, fileProbeScript(desired))).stdout, desired.length)
+        const files = desired.flatMap((file, index) => {
+            const there = held[index]
+            if (there !== undefined && contentDigest(there) === contentDigest(file.content)) return []
+            return [{ label: file.label, changes: there === undefined ? ["(not on the server)"] : lineDiff(there, file.content) }]
+        })
+        const compose = desired.find((file) => file.label.endsWith("compose.yaml"))
+        const rendered = composeLimits(compose?.content ?? "")
+        const limits = readContainers((await run(reach, containersScript(placement.project))).stdout).map((container) => limitsLine(container, rendered))
+        if (!options.execute || step === undefined) return { machine: name, service: id, execute: options.execute, state, step: step ?? null, files, limits, outcome: null }
+        const owner = lockOwner()
+        const outcome = await withLocalLock(name, async () => {
+            await lockRemote(reach, owner)
+            try {
+                const [done] = await runUpPlan(
+                    only,
+                    [step],
+                    {
+                        deploy: async (_step, one) => deploy(only, reach, one, context, host),
+                        awaitHealthy: async (one, two) => awaitHealthy(only, reach, one.id, host, context.cwd, two.waitSeconds ?? only.catalog.waitSeconds),
+                        rollback: async (one, two) => rollbackUpdate(reach, two, state),
+                        progress: context.progress,
+                    },
+                    { rollback: true },
+                )
+                return done ?? null
+            } finally {
+                await run(reach, remoteUnlockScript(owner)).catch(() => undefined)
+            }
+        })
+        return { machine: name, service: id, execute: true, state, step, files, limits, outcome }
+    } finally {
+        reach.session.close()
+    }
 }

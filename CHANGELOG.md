@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.248 - 2026-12-13
+
+- Changed (h-buildkit-32g-restart, owner 2026-12-13): the remote BuildKit's memory limit is 32G, was 24G (`ops/vps/services/buildkit/service.yaml` limits.memory, which renders `mem_limit` and `memswap_limit`; `ops/host-roles.yaml` and contexts/harness/managed-vps.md follow). The spec pins it against sv-hk-1's measured figures (131242508 kB RAM, 56 CPUs, 469510468 kB free disk) beside the app reserve (`judgeBuildkitCapacity`), and a 32 GB box refuses it.
+- Added (h-buildkit-32g-restart): `starci vps service restart <id> --service <name> [--execute]`, the narrow way to apply a change to one service of a server (`host up --host` plans every service of the machine's roles). It judges that service alone, refuses one that is not turned on for the machine (`HOST_RESTART_NOT_ENABLED`), adopted (`HOST_RESTART_ADOPTED`), not running (`HOST_RESTART_NOT_RUNNING`) or not a compose project of its own (`HOST_RESTART_UNSUPPORTED`), and is a dry run by default: a read-only look at the server prints each file that differs with its changed lines and each container's `mem_limit` and `memswap_limit` now against the rendered ones. `--execute` takes the same local and remote host lock as `host up` and runs that one deployer step, then waits for its health. Pure part in `harness/host-restart.ts`, the machine half is `machineRestart`.
+- Fixed (h-buildkit-32g-restart): a CLI built in a lane worktree could not open the sealed server login (`VPS_SEALED_UNREADABLE`), because the owner key was looked for only in `<own root>/secret.env` and the harness home of the working folder. `secretEnvFiles` also lists the secret.env of the main checkout of the repository the CLI is a linked worktree of (`mainCheckoutOf`, from the files git keeps); the key is never copied or printed.
+
 ## 1.1.0-alpha.247 - 2026-12-13
 
 - Changed (h-buildkit-memory, owner 2026-12-13): the remote BuildKit's memory limit is 24G, was 8G (`ops/vps/services/buildkit/service.yaml` limits.memory, which renders both `mem_limit` and `memswap_limit`; the `ops/host-roles.yaml` placement limits follow). NIVO's `web` Next.js build (about 6 GB anonymous) was OOM-killed twice by the buildkitd cgroup (exit 137, `memory.events` oom_kill 2) while the 128 GB host had 59 GB free. Parallelism stays 4. A spec pins the rendered limits and that sv-hk-1 fits beside the app reserve (`judgeBuildkitCapacity`, `services.capacity` keepMemory 4G).
