@@ -125,6 +125,25 @@ test('images.yml builds one matrix entry per published name from the app\'s Dock
   assert.match(workflow, /starci app stack build-args --env prod\/control --image "\$IMAGE_NAME"/);
 });
 
+test('names that share one Dockerfile and one set of build values build once and are tagged under every name; different values stay two builds', () => {
+  const manifest = loadSlotManifest();
+  // reason: hfs.json declarations are JSON trees; sync reads the resolved app.
+  const app = resolveRepoDeclaration(manifest, { hfs: manifest.major, kind: 'app', project: 'nivo', sides: { fe: { apps: [{ name: 'admin', kind: 'next' }] } } }) as Parameters<typeof deployableApps>[0];
+  const declared = (second: string) => declaredStack({ environments: { 'prod/control': { runtime: 'k3s', deploy: { kind: 'k3s', images: { admin: { app: 'admin', buildArgs: { values: { A: '1' } } }, 'admin-control': { app: 'admin', image: 'admin-control', buildArgs: { values: { A: second } } } } } } } });
+  const jobs = (stack: ReturnType<typeof declaredStack>) => stackWorkflowVariables(stack, 'nivo', deployableApps(app, { hasImage: () => true }, stack), '22').imageJobs ?? '';
+  const same = jobs(declared('1'));
+  assert.equal((same.match(/- name: admin/gu) ?? []).length, 1, 'one matrix entry builds the one image');
+  assert.match(same, /- name: admin\n\s+file: fe\/apps\/admin\/Dockerfile\n\s+deployed: true\n\s+args: true\n\s+aliases: 'admin-control'/u);
+  assert.match(same, /name: the other names of this build/u);
+  assert.match(same, /tags\+=\(--tag "\$other:in-\$KEY"\)/u, 'the other name gets the source tag too, so its next lookup hits');
+  const collected = stackWorkflowVariables(declared('1'), 'nivo', deployableApps(app, { hasImage: () => true }, declared('1')), '22').imageJobs ?? '';
+  assert.match(collected, /\n\s+admin admin false\n\s+admin-control admin-control false\n/u, 'the collect job still lists every published name');
+  const apart = jobs(declared('2'));
+  assert.equal((apart.match(/- name: admin/gu) ?? []).length, 2, 'different build values are two images');
+  assert.doesNotMatch(apart, /aliases/u);
+  assert.doesNotMatch(apart, /the other names of this build/u);
+});
+
 test('a k3s environment without a server renders, and refuses the verbs that would reach a server', async (t) => {
   const root = tree(t);
   const ctx = stackContext({ cwd: root, env: {}, stdout: () => {}, stderr: () => {} });

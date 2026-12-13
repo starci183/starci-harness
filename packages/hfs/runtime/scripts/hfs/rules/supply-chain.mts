@@ -10,7 +10,9 @@ const IMAGES = '.github/workflows/images.yml';
 const ECOSYSTEMS = ['npm', 'github-actions', 'docker'];
 // A job the plan or the caller decides is no disabled job: a reusable workflow runs a job on `if: ${{ inputs.release }}` whenever its caller asks, and the CI jobs
 // run on `if: ${{ needs.plan.outputs.checks == 'true' }}` on every run that checks (the plan leaves them out only where a green run of the same commit stands in).
-const DECIDED_CONDITION = /^\$\{\{\s*(?:inputs\.[A-Za-z_][\w-]*|needs\.plan\.outputs\.[A-Za-z_]\w*\s*==\s*'true')\s*\}\}$/;
+// The image build is left out only by `if: ${{ steps.reuse.outputs.hit != 'true' }}`: the reuse step found a digest already built from the same source key, and that digest
+// carries the SBOM and provenance of the build that made it (images.yml, `starci app artifact key`).
+const DECIDED_CONDITION = /^\$\{\{\s*(?:inputs\.[A-Za-z_][\w-]*|needs\.plan\.outputs\.[A-Za-z_]\w*\s*==\s*'true'|steps\.reuse\.outputs\.hit\s*!=\s*'true')\s*\}\}$/;
 const enabled = (entry: Parsed) => entry && (entry.if === undefined || entry.if === true || entry.if === 'true' || (typeof entry.if === 'string' && DECIDED_CONDITION.test(entry.if.trim()))) && !entry['continue-on-error'];
 
 function shellSeparator(line: string, index: number, quote: Parsed) {

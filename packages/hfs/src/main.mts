@@ -56,6 +56,7 @@
 //   starci app sync [--execute] [--cwd <dir>]  the managed files of the root (scripts, husky, CI, .gitignore block, sonar, prettier) and
 //                                            of each side (tsconfig, eslint, jest, stylelint); sync/cli.mts. Dry run unless --execute: it reports drift and exits 1 on it.
 //   starci app coverage merge --out <lcov> <lcov-or-dir>...  the lcov reports of the sharded unit run merged into one (coverage/cli.mts; the managed CI coverage job)
+//   starci app artifact key --kind image|chart --name <name> --file <Dockerfile>|--path <chart>  the content key of one built artifact (ci/artifact.mts; the managed images.yml)
 //   starci app audit [--omit-dev] [--level <level>]  the production dependency audit judged against .starcistacks/security/audit-exceptions.yaml (audit/cli.mts; the managed CI step and the pre-push parity)
 //   starci app add service <dir> <name> [--inject <Decorator>=<module>:<Type> | <Class>=<module>]... [--cwd <dir>]
 //                                            a back-end `<name>.service.ts` and its `<name>.service.spec.ts` skeleton (scaffold/service.mts; <dir> is
@@ -188,6 +189,7 @@ import { BOOLEAN as CI_BOOLEAN, COMMANDS as CI_COMMANDS } from '../ci/cli.mjs';
 import { LOCAL_FLAGS as CI_LOCAL_FLAGS } from '../ci/local.mjs';
 import { USAGE as COVERAGE_USAGE } from '../coverage/cli.mjs';
 import { USAGE as AUDIT_USAGE } from '../audit/cli.mjs';
+import { USAGE as ARTIFACT_USAGE } from '../ci/artifact.mjs';
 import { SYNC_USAGE } from '../sync/cli.mjs';
 import { CODEMODS, codemodMain } from '../codemod/main.mjs';
 import { MigrateRefusal, stacksMain } from '../stack/units-migrate.mjs';
@@ -246,7 +248,7 @@ type UsageForm = ParsedVerb['forms'][number];
 /** An argument the parser refuses (an unknown flag, a missing value, a form a verb does not take): the one error `main` follows with the usage. */
 export class UsageError extends Error {}
 
-export const VERBS = Object.freeze(['scaffold', 'add', 'sync', 'check', 'upgrade', 'stack', 'stacks', 'world', 'desktop', 'release', 'slot', 'emit', 'secret', 'ci', 'db', 'data', 'coverage', 'audit', 'uiaudit', 'codemod']);
+export const VERBS = Object.freeze(['scaffold', 'add', 'sync', 'check', 'upgrade', 'stack', 'stacks', 'world', 'desktop', 'release', 'slot', 'emit', 'secret', 'ci', 'db', 'data', 'coverage', 'audit', 'uiaudit', 'artifact', 'codemod']);
 const DATABASE_VERBS = new Map<string | undefined, (argv: string[], io: VerbIo) => Promise<number> | number>([['baseline', dbBaselineMain], ['restamp', dbRestampMain],['migrate', dbMigrateMain], ['bootstrap', dbBootstrapMain], ['post-cutover', dbPostCutoverMain], ['dump', dbDumpMain], ['size', dbSizeMain], ['restore', dbRestoreMain], ['new', dbNewMain], ['drift', dbDriftMain], ['adopt', dbAdoptMain]]);
 
 /**
@@ -332,6 +334,7 @@ const VERB_USAGE: Record<string, string[]> = {
   data: [...DATA_USAGE],
   coverage: COVERAGE_USAGE.replace(/^usage: /, '').split(' | ').map((text) => text.replace(' [--cwd <dir>]', '')),
   audit: [AUDIT_USAGE.replace(/^usage: /, '').replace(' [--cwd <dir>]', '')],
+  artifact: ARTIFACT_USAGE.replace(/^usage: /, '').split(' | ').map((text) => text.replace(' [--cwd <dir>]', '')),
   uiaudit: ['starci app uiaudit run <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]', 'starci app uiaudit cycle <area>/<screen> --reason <why>', 'starci app uiaudit status [--json]'],
 };
 // The release check is a form of `check` (release/index.mts releaseCheckMain); `release gate` stays as its deprecated spelling.
@@ -1110,7 +1113,7 @@ async function worldAppMain(argv: string[], { cwd, stackMain, stdout: out, stder
   return run(argv, { cwd, out, err }) as Promise<number>;
 }
 
-const DIRECT_VERBS = new Map<string, (argv: string[], io: AppIo) => Promise<number> | number>([['ci', async (argv: string[], io: AppIo) => (await import('../ci/cli.mjs')).ciMain(argv, io)], ['secret', secretMain], ['db', databaseMain], ['data', dataMain], ['upgrade', upgradeAppMain], ['stack', stackAppMain], ['world', worldAppMain], ['desktop', (argv: string[], io: AppIo) => desktopMain(argv, io)], ['release', releaseMain], ['coverage', async (argv: string[], io: AppIo) => (await import('../coverage/cli.mjs')).coverageMain(argv, io)], ['audit', async (argv: string[], io: AppIo) => (await import('../audit/cli.mjs')).auditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['uiaudit', async (argv: string[], io: AppIo) => (await import('../uiaudit/cli.mjs')).uiauditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['codemod', codemodMain], ['stacks', (argv: string[], io: AppIo) => stacksMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })]]);
+const DIRECT_VERBS = new Map<string, (argv: string[], io: AppIo) => Promise<number> | number>([['ci', async (argv: string[], io: AppIo) => (await import('../ci/cli.mjs')).ciMain(argv, io)], ['secret', secretMain], ['db', databaseMain], ['data', dataMain], ['upgrade', upgradeAppMain], ['stack', stackAppMain], ['world', worldAppMain], ['desktop', (argv: string[], io: AppIo) => desktopMain(argv, io)], ['release', releaseMain], ['coverage', async (argv: string[], io: AppIo) => (await import('../coverage/cli.mjs')).coverageMain(argv, io)], ['audit', async (argv: string[], io: AppIo) => (await import('../audit/cli.mjs')).auditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['uiaudit', async (argv: string[], io: AppIo) => (await import('../uiaudit/cli.mjs')).uiauditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['artifact', async (argv: string[], io: AppIo) => (await import('../ci/artifact.mjs')).artifactMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['codemod', codemodMain], ['stacks', (argv: string[], io: AppIo) => stacksMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })]]);
 
 /** The verbs whose `--env` names a unit of the stack declaration (`<env>/<stack>`, or a bare environment holding one stack). */
 const UNIT_VERBS: ReadonlySet<string> = new Set(['stack', 'secret', 'db', 'data', 'ci']);

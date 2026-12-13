@@ -49,7 +49,7 @@ test(`app sync renders a sharded cache-verify.yml for a app: one fresh job per f
   const root = newApp(t);
   const { text, ci } = renderOf(root);
   const doc = parseWorkflow(text) as unknown as { jobs: Record<string, Job> };
-  assert.deepEqual(Object.keys(doc.jobs), ['verify', 'verdict']);
+  assert.deepEqual(Object.keys(doc.jobs), ['verify', 'image-verify', 'verdict'], 'an app that builds images also proves its image keys');
   const verify = doc.jobs.verify as Job;
   assert.deepEqual(verify.strategy?.matrix?.args, shardsOf(['be', 'fe']));
   assert.equal(verify.strategy?.['fail-fast'], false, 'one red family never hides the others');
@@ -64,7 +64,16 @@ test(`app sync renders a sharded cache-verify.yml for a app: one fresh job per f
   assert.ok(steps.findIndex((step) => step.name === 'generate the wire types') < steps.findIndex((step) => step.name === 'verify the committed cache'), 'the codegen runs before the verify');
   assert.ok(steps.some((step) => (step.run ?? '').includes('git status --porcelain --untracked-files=all -- .starcistacks/cache')), 'the job asserts the cache folder is unchanged');
   const verdict = doc.jobs.verdict as Job;
-  assert.equal(verdict.needs?.toString(), 'verify');
+  assert.equal(verdict.needs?.toString(), 'verify', 'a red image proof never locks the check cache');
+  // The image-verify job: one deployed image at random, the registry's build of its source key against a fresh build with no reuse, compared by paths and layer count.
+  const proof = (doc.jobs['image-verify'] as unknown as Job).steps ?? [];
+  const named = (name: string) => proof.find((step) => step.name?.startsWith(name))?.run ?? '';
+  assert.match(named('pick one image at random'), /RANDOM % \$\{#images\[@\]\}/u);
+  assert.match(named('source key and the build'), /starci app artifact key --kind image --name "\$IMAGE_NAME" --file "\$DOCKERFILE"/u);
+  assert.match(named('source key and the build'), /imagetools inspect "\$REPO:in-\$key"/u);
+  assert.match(named('build the same source again'), /docker buildx build --no-cache --pull --load --platform linux\/amd64 --provenance=false --sbom=false/u, 'a fresh build reuses no layer and no key');
+  assert.match(named('compare it'), /diff -u "\$RUNNER_TEMP\/held\.paths" "\$RUNNER_TEMP\/fresh\.paths"/u);
+  assert.match(named('compare it'), /exit 1/u, 'a difference fails the job');
   assert.match(String(verdict.if), /always\(\)/u);
   assert.match(text, /^ {2}schedule:\n {4}- cron: "17 2 \* \* \*"\n {2}workflow_dispatch:$/mu);
   assert.doesNotMatch(text, /^ {4}if: .*(default_branch|refs\/heads)/mu, 'no job is skipped off the default branch: a dispatch on dev or a candidate runs the verify');

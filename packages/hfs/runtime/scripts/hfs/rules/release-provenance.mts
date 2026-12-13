@@ -177,8 +177,18 @@ function imageTagIsRelease(value: Parsed, version: string) {
   });
 }
 
-/** A commit tag: `<repo>:sha-${{ github.sha }}`, immutable and per commit, so any ref may push it. */
-const COMMIT_TAG = /^.+:sha-\$\{\{\s*github\.sha\s*\}\}$/;
+/**
+ * A commit tag: `<repo>:sha-${{ github.sha }}`, immutable and per commit, so any ref may push it; or the source tag of a build of the same content, which the key step
+ * of the images workflow hands over (`${{ steps.key.outputs.in_tag }}`, `in_tag_mirror`): `<repo>:in-<key>`, the name of a digest by what it was built from, never a release name.
+ */
+const COMMIT_TAG = /^(?:.+:sha-\$\{\{\s*github\.sha\s*\}\}|\$\{\{\s*steps\.key\.outputs\.in_tag(?:_mirror)?\s*\}\})$/;
+/** A tag an `imagetools create` writes without a release guard: the commit's own (`:sha-$GITHUB_SHA`) or a source tag (`:in-$KEY`, `:in-$key`), both immutable names of one content. */
+const UNGUARDED_TARGET = /:(?:sha-\$\{?GITHUB_SHA\}?|in-\$\{?(?:KEY|key)\}?)$/;
+/** Whether every `--tag` an `imagetools create` of this script writes is an unguarded target; a script with no `--tag` is not. */
+function retagsOnlyCommitNames(script: string) {
+  const targets = [...script.matchAll(/--tag\s+"?([^"\s]+)"?/g)].map((match) => match[1] as string);
+  return targets.length > 0 && targets.every((target) => UNGUARDED_TARGET.test(target));
+}
 function imageTagsAreCommit(value: Parsed) {
   if (typeof value !== 'string') return false;
   const tags = value.split(/[\n,]+/).map((tag) => tag.trim()).filter(Boolean);
@@ -204,7 +214,7 @@ function imageFindings(file: string, workflow: Parsed, version: string) {
   let builds = 0;
   for (const [name, job] of Object.entries<Parsed>(workflow.jobs ?? {})) {
     for (const step of job?.steps ?? []) {
-      if (typeof step.run === 'string' && /\bimagetools\s+create\b/.test(step.run) && !retagIsGuarded(job, step)) {
+      if (typeof step.run === 'string' && /\bimagetools\s+create\b/.test(step.run) && !retagsOnlyCommitNames(step.run) && !retagIsGuarded(job, step)) {
         findings.push(found(HFS_RELEASE_TAG_MISMATCH, file, `${file} job ${name} retags an image outside a release guard; put it after a step \`if: \${{ inputs.release }}\` that rejects a ref other than refs/tags/v*, and under \`if: \${{ inputs.release && ... }}\``, { job: name }));
       }
       if (!(step.uses ?? '').startsWith('docker/build-push-action@')) continue;
