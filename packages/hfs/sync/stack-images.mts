@@ -325,13 +325,19 @@ interface ImageJobOptions { builder: ImageBuilder; registry: ImagesRegistry | nu
 
 
 /**
- * The step that tries the remote builder: the per-repository key and the pinned known_hosts from the repository secrets, an ssh alias, then
+ * The step that tries the remote builder: the per-repository key and the pinned known_hosts from the repository secrets, then
  * `docker buildx create --driver remote ssh://starci-build@<alias>` and a bootstrap under a timeout (a real `buildctl dial-stdio` through the
  * server's gate). Any failure removes the builder, prints RUNNER_FALLBACK with the reason and leaves `remote=false`, so the runner's builder
  * builds instead. Nothing it prints names the host.
+ *
+ * Every piece of state is the job's own, because the self-hosted runners of one machine share a HOME (and so `~/.ssh` and the buildx instances): a shared key file
+ * or a shared builder name is deleted by whichever sibling job finishes first, under the build of the others (ssh without an identity closes the connection, buildx
+ * shows `context deadline exceeded`). So the key lives only in a private ssh-agent of this job (`ssh-add -`, never written to disk), the ssh config, the pinned
+ * known_hosts and an `ssh` wrapper that names that config live under `$RUNNER_TEMP` (a runner's own directory), the wrapper comes first on PATH (buildx runs the system
+ * `ssh`, which takes its options from no environment variable), and the buildx builder carries the runner's name and is selected through BUILDX_BUILDER, never `--use`.
  */
 function remoteBuilderSteps(): string[] {
-  const { user, builder, alias, bootstrapSeconds } = REMOTE_BUILDER;
+  const { user, builder, alias, bootstrapSeconds, stateDir } = REMOTE_BUILDER;
   return [
     '- name: remote builder',
     '  id: builder',
@@ -342,18 +348,27 @@ function remoteBuilderSteps(): string[] {
     '    BUILDER_KNOWN_HOSTS: ${{ secrets.STARCI_BUILDER_KNOWN_HOSTS }}',
     '  run: |',
     '    set -euo pipefail',
-    // Errexit stays on (a `set +e` is HFS_BYPASS_MARKER in the app): every command that may fail ends in `|| runner`, which removes a half-made
-    // builder and hands the build to the runner's own builder.
-    `    runner() { echo "::notice::${RUNNER_FALLBACK} ($1)"; if docker buildx inspect ${builder} >/dev/null 2>&1; then docker buildx rm ${builder} >/dev/null 2>&1; fi; echo "remote=false" >> "$GITHUB_OUTPUT"; exit 0; }`,
+    `    dir="$RUNNER_TEMP/${stateDir}"; name="${builder}-\${RUNNER_NAME//[^A-Za-z0-9_.-]/-}"; agent_pid=''`,
+    // Errexit stays on (a `set +e` is HFS_BYPASS_MARKER in the app): every command that may fail ends in `|| runner`, which stops this job's own agent, removes a half-made
+    // builder and hands the build to the runner's own builder. It touches nothing a sibling job owns.
+    `    runner() { echo "::notice::${RUNNER_FALLBACK} ($1)"; if docker buildx inspect "$name" >/dev/null 2>&1; then docker buildx rm "$name" >/dev/null 2>&1; fi; if [[ -n "$agent_pid" ]] && kill -0 "$agent_pid" 2>/dev/null; then SSH_AGENT_PID="$agent_pid" ssh-agent -k >/dev/null; fi; rm -rf "$dir"; echo "remote=false" >> "$GITHUB_OUTPUT"; exit 0; }`,
     '    [[ -n "$BUILDER_KEY" && -n "$BUILDER_HOST" && -n "$BUILDER_KNOWN_HOSTS" ]] || runner "the builder secrets are not set"',
     '    host="${BUILDER_HOST%:*}"; port=22; if [[ "$BUILDER_HOST" == *:* ]]; then port="${BUILDER_HOST##*:}"; fi',
-    '    install -d -m 700 ~/.ssh',
-    `    printf '%s\\n' "$BUILDER_KEY" > ~/.ssh/${alias} && chmod 600 ~/.ssh/${alias}`,
-    `    printf '%s\\n' "$BUILDER_KNOWN_HOSTS" >> ~/.ssh/known_hosts`,
-    `    printf 'Host ${alias}\\n  HostName %s\\n  Port %s\\n  User ${user}\\n  IdentityFile ~/.ssh/${alias}\\n  IdentitiesOnly yes\\n  StrictHostKeyChecking yes\\n  BatchMode yes\\n  ConnectTimeout 10\\n' "$host" "$port" >> ~/.ssh/config`,
-    `    docker buildx create --name ${builder} --driver remote --use ssh://${user}@${alias} >/dev/null 2>&1 || runner "docker buildx create failed"`,
-    `    timeout ${bootstrapSeconds} docker buildx inspect --bootstrap ${builder} >/dev/null 2>&1 || runner "no answer within ${bootstrapSeconds} s"`,
+    '    rm -rf "$dir"; umask 077; mkdir -p "$dir/bin"',
+    `    printf '%s\\n' "$BUILDER_KNOWN_HOSTS" > "$dir/known_hosts"`,
+    `    printf 'Host ${alias}\\n  HostName %s\\n  Port %s\\n  User ${user}\\n  UserKnownHostsFile %s\\n  StrictHostKeyChecking yes\\n  BatchMode yes\\n  ConnectTimeout 10\\n' "$host" "$port" "$dir/known_hosts" > "$dir/config"`,
+    `    printf '#!/bin/sh\\nexec %q -F %q "$@"\\n' "$(command -v ssh)" "$dir/config" > "$dir/bin/ssh" && chmod 755 "$dir/bin/ssh"`,
+    '    agent_out=$(ssh-agent -s) || runner "no ssh-agent"',
+    '    eval "$agent_out" >/dev/null',
+    '    agent_pid="$SSH_AGENT_PID"',
+    `    printf '%s\\n' "$BUILDER_KEY" | ssh-add - >/dev/null 2>&1 || runner "the builder key was refused by ssh-add"`,
+    '    export PATH="$dir/bin:$PATH"',
+    '    if docker buildx inspect "$name" >/dev/null 2>&1; then docker buildx rm "$name" >/dev/null 2>&1; fi',
+    `    docker buildx create --name "$name" --driver remote ssh://${user}@${alias} >/dev/null 2>&1 || runner "docker buildx create failed"`,
+    `    BUILDX_BUILDER="$name" timeout ${bootstrapSeconds} docker buildx inspect --bootstrap >/dev/null 2>&1 || runner "no answer within ${bootstrapSeconds} s"`,
     `    echo "building through the remote builder ${builder}"`,
+    '    { echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK"; echo "SSH_AGENT_PID=$SSH_AGENT_PID"; echo "BUILDX_BUILDER=$name"; } >> "$GITHUB_ENV"',
+    '    echo "$dir/bin" >> "$GITHUB_PATH"',
     '    echo "remote=true" >> "$GITHUB_OUTPUT"',
   ];
 }
@@ -387,13 +402,17 @@ function buildkitHostCleanup(): string[] {
   return ['- name: remove the builder entry', `  if: \${{ always() && ${OWN_RUNNER} }}`, '  shell: bash', `  run: if docker buildx inspect ${BUILDKIT_HOST_BUILDER} >/dev/null 2>&1; then docker buildx rm ${BUILDKIT_HOST_BUILDER}; fi`];
 }
 
-/** The last step when the remote builder was tried: the builder and the key go, whatever the build did. */
+/** The last step when the remote builder was tried: this job's builder, agent and state directory go, whatever the build did; nothing of a sibling job on the same HOME. */
 function remoteBuilderCleanup(): string[] {
   return [
     '- name: remove the remote builder',
     "  if: ${{ always() && steps.builder.outputs.remote == 'true' }}",
     '  shell: bash',
-    `  run: if docker buildx inspect ${REMOTE_BUILDER.builder} >/dev/null 2>&1; then docker buildx rm ${REMOTE_BUILDER.builder}; fi; rm -f ~/.ssh/${REMOTE_BUILDER.alias}`,
+    '  run: |',
+    '    set -euo pipefail',
+    `    if [[ "\${BUILDX_BUILDER:-}" == ${REMOTE_BUILDER.builder}-* ]] && docker buildx inspect "$BUILDX_BUILDER" >/dev/null 2>&1; then docker buildx rm "$BUILDX_BUILDER"; fi`,
+    '    if [[ -n "${SSH_AGENT_PID:-}" ]] && kill -0 "$SSH_AGENT_PID" 2>/dev/null; then ssh-agent -k >/dev/null; fi',
+    `    rm -rf "$RUNNER_TEMP/${REMOTE_BUILDER.stateDir}"`,
   ];
 }
 
