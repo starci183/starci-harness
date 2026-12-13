@@ -8,9 +8,12 @@ import { summarize, withWhy } from '../runtime/scripts/hfs/check-results.mjs';
 import { withLandedMigrationsKnown } from '../runtime/scripts/hfs/rules/database-landed.mjs';
 import type { Presets } from '../sync/index.mjs';
 import type { Prettier } from '../sync/format.mjs';
+import { runCodegen } from './codegen.mjs';
 import { runDbFamily } from './db-family.mjs';
 import { runFormatFamily } from './format-family.mjs';
 import { runStructurePass, type PassResult } from './hfs-family.mjs';
+import type { ParityRun } from './parity-family.mjs';
+import { toolCacheDir } from './run-log.mjs';
 import { runWiringFamily } from './wiring-family.mjs';
 import { FAMILIES, type CheckSession, type FamilyId, type FamilyReport } from './types.mjs';
 
@@ -30,6 +33,9 @@ export interface AppRunInput {
   readonly only?: readonly string[] | undefined;
   /** The ref the baseline database rules compare with, when the caller names one. */
   readonly base?: string | undefined;
+  /** The governed command port of the step: with it the structure step generates the app's wire types first (see `runStructureStep`). */
+  readonly parity?: ParityRun | undefined;
+  readonly env?: NodeJS.ProcessEnv | undefined;
 }
 
 export interface AppRunResult extends RepositoryResult {
@@ -51,9 +57,19 @@ const emptyResult = (repoRoot: string, tracked: number): RepositoryResult => ({
   machine: { status: 'skipped', reason: 'the structure family was not selected' },
 });
 
-/** The structure step (`hfs`, and `secrets`, which the same pass finds). */
+/**
+ * The structure step (`hfs`, and `secrets`, which the same pass finds). The hfs rules judge generated output that is gitignored (FE_WIRE_GENERATED, R52: the GraphQL
+ * wire types and their `.schema-sha256` stamp), yet the graph runs this step before `types`, which generates it: on a fresh worktree the first check was red for a
+ * tree whose code was right. So the app's declared `codegen` runs first whenever its stamp is stale or an output is absent (`runCodegen` skips it otherwise, and the
+ * `types` step then finds its stamp fresh and skips it too). The rule still judges the real disk afterwards; a generation that fails is left to the `types` step, which
+ * reports it as TYPES_CODEGEN_FAILED, and the rule reports the absence it leaves.
+ */
 export async function runStructureStep(input: AppRunInput, parts: AppPassParts): Promise<void> {
   const { selected } = input;
+  if (input.parity !== undefined && selected.has('hfs')) {
+    const env = input.env ?? process.env;
+    await runCodegen({ session: input.session, repoRoot: input.repoRoot, toolCacheDir: toolCacheDir(input.repoRoot, env), env, run: input.parity });
+  }
   parts.pass = await runStructurePass(input.session, { repoRoot: input.repoRoot, harness: input.harness, presets: input.presets, tracked: input.tracked, hfs: selected.has('hfs'), secrets: selected.has('secrets'), execute: input.execute });
 }
 

@@ -292,9 +292,10 @@ export const treeKeys = async (root: string, graph: readonly GraphNode[], tool: 
 /**
  * Writes the green record of each step that ran green, one file per node and step holding that one record (a union merge of two branches may leave
  * two lines in a file: the reader takes the one its key matches, and the next write leaves one), and removes the record a step contradicted (it ran red
- * under the key its record claims green). Returns the files written or removed, repository-relative.
+ * under the key its record claims green). Given the `graph` of the tree it also prunes (`pruneRecords`): a file of a node that no longer exists or of a step
+ * that is no longer cached, and a file whose records are all of another record format or steps version. Returns the files written or removed, repository-relative.
  */
-export const writeRecords = async (root: string, green: readonly { readonly dir: string; readonly step: string; readonly parts: KeyParts }[], contradicted: readonly { readonly dir: string; readonly step: string }[] = []): Promise<string[]> => {
+export const writeRecords = async (root: string, green: readonly { readonly dir: string; readonly step: string; readonly parts: KeyParts }[], contradicted: readonly { readonly dir: string; readonly step: string }[] = [], graph?: readonly Pick<GraphNode, "dir">[]): Promise<string[]> => {
     const p = await loadPrimitives()
     const touched: string[] = []
     for (const { dir, step, parts } of green) {
@@ -312,7 +313,41 @@ export const writeRecords = async (root: string, green: readonly { readonly dir:
         rmSync(absolute)
         touched.push(recordFile(step, dir))
     }
+    if (graph !== undefined) touched.push(...pruneRecords(root, new Set(graph.map((node) => slugOf(node.dir))), p))
     return touched
+}
+
+/**
+ * Removes the record files nothing can match any more: the file of a node absent from the graph (its package was deleted or renamed), of a folder that is no
+ * cached step, and a file whose every record carries the parts of another record format or steps version (a bump of CACHE_FORMAT or STEPS_VERSION: every
+ * such record misses for good and the next real run writes its replacement). A file that does not parse, or holds a record of the current version, is left
+ * alone: forged-record detection reads it, and a current record is the next run's reuse. Returns the files removed, repository-relative.
+ */
+export const pruneRecords = (root: string, liveSlugs: ReadonlySet<string>, p: Pick<Primitives, "parseRecords">): string[] => {
+    const removed: string[] = []
+    const folder = join(root, CHECK_FOLDER)
+    if (!existsSync(folder)) return removed
+    const steps = new Set<string>(Object.values(CACHED_STEPS))
+    for (const step of readdirSync(folder, { withFileTypes: true })) {
+        if (!step.isDirectory()) continue
+        for (const file of readdirSync(join(folder, step.name))) {
+            if (!file.endsWith(".jsonl")) continue
+            const absolute = join(folder, step.name, file)
+            const parsed = p.parseRecords(readFileSync(absolute, "utf8"))
+            const gone = !steps.has(step.name) || !liveSlugs.has(file.slice(0, -".jsonl".length))
+            const outdated = parsed.invalid === 0 && parsed.records.length > 0 && parsed.records.every((record) => !isCurrent(record))
+            if (!gone && !outdated) continue
+            rmSync(absolute)
+            removed.push(`${CHECK_FOLDER}/${step.name}/${file}`)
+        }
+    }
+    return removed
+}
+
+/** Whether a record's key parts name the record format and steps version this CLI writes. */
+const isCurrent = (record: HarnessRecord): boolean => {
+    const parts = (record.data as { readonly parts?: Partial<KeyParts> } | undefined)?.parts
+    return parts?.format === CACHE_FORMAT && parts.steps === STEPS_VERSION
 }
 
 /** The CI workflow whose green runs prove the committed records (the nightly full run without cache). */

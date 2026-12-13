@@ -12,6 +12,7 @@ import { computeFingerprint, differencesByFamily, familiesOfPart, familyOfFolder
 import { combineHashes, hashFile, hashText } from './hash.mjs';
 import { createSink, hasJournal, journaledRaw, journaledRecords, journalFolder, journalFolders, pruneJournal, removeJournal, writeAtomic, writeLinesAtomic } from './journal.mjs';
 import { groupByArea, parseRecords, recordLine, serializeRecords, sortRecords } from './jsonl.mjs';
+import { pruneVerdict } from './prune.mjs';
 import { toolCacheDir } from './run-log.mjs';
 import { SECRETS_FOLDER, safeSecretRecords } from './secret-records.mjs';
 import { readCacheDir, resolveTrust, verifyCommitted, type CacheVerdict, type TrustSource } from './trust.mjs';
@@ -331,6 +332,17 @@ export function createDiskSession(options: DiskSessionOptions): DiskSession {
           }
           // The folder is committed as the run judged it: its journal is compacted into the files above and is not read again.
           if (journalsOn) removeJournal(journalDir(folder));
+        }
+        // What no family reads again: a folder nothing writes any more, and the records of paths the tree no longer holds in the folders this run did not rewrite.
+        for (const file of filesUnder(base)) {
+          const rel = path.relative(base, file).split(path.sep).join('/');
+          if (rel === FINGERPRINT_FILE || !rel.endsWith('.jsonl') || [...settled.keys()].some((folder) => rel.startsWith(`${folder}/`))) continue;
+          const verdict = pruneVerdict(rel, fs.readFileSync(file, 'utf8'), index.paths);
+          if (verdict.action === 'keep') continue;
+          if (verdict.action === 'rewrite') { writeAtomic(file, verdict.text); written.push(file); continue; }
+          fs.rmSync(file);
+          removed.push(file);
+          removeEmptyDirs(path.dirname(file), base);
         }
         if (replaced.size > 0 || stalePrint) writeIfChanged(path.join(base, FINGERPRINT_FILE), serializeFingerprint(fingerprint.parts), written);
       } catch (error) {

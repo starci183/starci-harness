@@ -1,0 +1,67 @@
+// The structure step generates the app's wire types before the hfs rules judge them (FE_WIRE_GENERATED, R52): the generated output is gitignored, and the graph runs the hfs
+// family before `types`, so the first check in a fresh worktree used to be red for a tree whose code was right. The step runs the declared `codegen` when its stamp is
+// stale or an output is absent, skips it otherwise, and leaves a failed generation to the `types` step.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { silentProgress } from '../cache/progress.mjs';
+import { createDiskSession } from '../cache/session.mjs';
+import { runStructureStep, type AppPassParts } from '../cache/run.mjs';
+import type { ParityRun } from '../cache/parity-family.mjs';
+import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
+import { bundledPresets } from '../sync/index.mjs';
+import { appRepo, FILES, GENERATED, PORTABLE } from './check-cache-structure-support.mjs';
+
+const WITH_CODEGEN: Record<string, string> = { ...FILES, 'package.json': `${JSON.stringify({ name: 'demo', scripts: { codegen: 'node codegen.mjs' } })}\n` };
+
+/** One structure step over `root`; the command port writes the generated file (or fails) and logs when it ran relative to the pass. */
+async function step(root: string, home: string, options: { fail?: boolean } = {}): Promise<{ calls: string[]; before: boolean[]; parts: AppPassParts }> {
+  const tracked = trackedFiles(root);
+  const session = createDiskSession({ root, tracked, env: {}, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
+  const parts: AppPassParts = {};
+  const calls: string[] = [];
+  const before: boolean[] = [];
+  const parity: ParityRun = async () => {
+    calls.push('codegen');
+    before.push(parts.pass === undefined);
+    if (options.fail) return { status: 1, stdout: '', stderr: 'schema unreadable\n' };
+    fs.mkdirSync(path.dirname(path.join(root, GENERATED)), { recursive: true });
+    fs.writeFileSync(path.join(root, GENERATED), 'export const generated = 1;\n');
+    return { status: 0, stdout: '', stderr: '' };
+  };
+  const emit = async () => ({ status: 0, signal: null, stdout: '', stderr: '' });
+  await runStructureStep({ repoRoot: root, tracked, session, selected: new Set(['hfs']), presets: bundledPresets(), harness: { version: '0.0.0' }, execute: emit as never, parity, env: { STARCI_CACHE_HOME: home } }, parts);
+  return { calls, before, parts };
+}
+
+test('the structure step runs the app codegen first when the generated output is absent, and not again while stamp and outputs hold', async (t) => {
+  const root = appRepo(t, WITH_CODEGEN);
+  const home = path.join(root, '.home');
+  fs.rmSync(path.join(root, GENERATED));
+  const first = await step(root, home);
+  assert.deepEqual(first.calls, ['codegen'], 'a fresh tree has no generated types: codegen runs');
+  assert.deepEqual(first.before, [true], 'it ran before the structure pass produced anything');
+  assert.ok(fs.existsSync(path.join(root, GENERATED)), 'the rules then judge the real disk, which holds the output');
+  assert.ok(first.parts.pass !== undefined);
+  const second = await step(root, home);
+  assert.deepEqual(second.calls, [], 'a fresh stamp and present outputs skip it');
+  fs.rmSync(path.join(root, GENERATED));
+  assert.deepEqual((await step(root, home)).calls, ['codegen'], 'an absent output runs it again');
+});
+
+test('a stale stamp (a changed schema input) runs the codegen again; a failed one does not stop the pass', async (t) => {
+  const root = appRepo(t, WITH_CODEGEN);
+  const home = path.join(root, '.home');
+  await step(root, home);
+  fs.writeFileSync(path.join(root, 'package.json'), `${JSON.stringify({ name: 'demo', scripts: { codegen: 'node codegen.mjs --changed' } })}\n`);
+  const stale = await step(root, home, { fail: true });
+  assert.deepEqual(stale.calls, ['codegen'], 'a changed input re-runs the generation');
+  assert.ok(stale.parts.pass !== undefined, 'a failed generation is the types step to report; the structure pass still ran');
+});
+
+test('an app that declares no codegen runs none', async (t) => {
+  const root = appRepo(t);
+  const run = await step(root, path.join(root, '.home'));
+  assert.deepEqual(run.calls, []);
+});

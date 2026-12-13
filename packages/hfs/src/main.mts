@@ -631,12 +631,12 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   let seamResult: Dynamic;
   let tests: Awaited<ReturnType<typeof runTestForApp>> | undefined;
   const bodies = new Map<StepId, StepBody>();
-  const appInput = (session_: DiskSession, execute: HeavyNodeRun | undefined): AppRunInput => ({ repoRoot, tracked, session: session_, selected, harness, presets, prettier, execute });
+  const appInput = (session_: DiskSession, execute: HeavyNodeRun | undefined, parity?: ParityRun): AppRunInput => ({ repoRoot, tracked, session: session_, selected, harness, presets, prettier, execute, parity, env: io.env });
   if (io.checkApp !== undefined) {
     const seam = io.checkApp;
     bodies.set('hfs', async () => { seamResult = await seam({ repoRoot, harness, presets, prettier, io, selected, full, use, session: undefined }); });
   } else if (session !== undefined) {
-    if (selected.has('hfs') || selected.has('secrets')) bodies.set('hfs', (step) => runStructureStep(appInput(session, step.execute), parts));
+    if (selected.has('hfs') || selected.has('secrets')) bodies.set('hfs', (step) => runStructureStep(appInput(session, step.execute, step.parity), parts));
     if (selected.has('format')) bodies.set('format', (step) => runFormatStep(appInput(session, step.execute), parts));
     if (selected.has('db')) bodies.set('db', (step) => runDbStep(appInput(session, step.execute), parts));
     if (selected.has('wiring')) bodies.set('wiring', (step) => runWiringStep(appInput(session, step.execute), parts));
