@@ -8,6 +8,7 @@ import pg from 'libpg-query';
 import { sqlStringParts as strings, walkSqlAst as walk, sqlParser, sqlCallArgument as argument, sqlStringLiteral as sqlLiteral } from '../../lib/sql-ast.mjs';
 import { queueSourceFacts, queueProblem as problem } from './database-queue-sources.mjs';
 import { readJson, readText } from './read.mjs';
+import { databasesOf } from '../databases.mjs';
 import { DB_PGMQ_DECLARED, isActiveMigration, isArchivedMigration } from './database-constants.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
 
@@ -187,7 +188,7 @@ function migrationFacts(state: Parsed, files: string[]) {
 function queueState({ repoRoot, files = [], all = files, repo = {} }: { repoRoot: string; files?: string[]; all?: string[]; repo?: Repo }) {
   const paths = [...new Set(all)];
   const declaration = readJson(repoRoot, 'hfs.json') ?? repo;
-  const state = { repoRoot, appRole: declaration.db?.appRole ?? 'app_be', findings: [], constants: new Map(), topics: new Map(), created: new Map(), activeCron: new Map(), grants: [], queueAcls: new Map() };
+  const state = { repoRoot, appRole: databasesOf(declaration)[0]?.roles.app ?? '', findings: [], constants: new Map(), topics: new Map(), created: new Map(), activeCron: new Map(), grants: [], queueAcls: new Map() };
   queueSourceFacts(state, paths, inspectCalls);
   migrationFacts(state, paths);
   return state;

@@ -66,8 +66,8 @@ as $$
 $$;
 
 revoke all on function public.job_park(uuid, bigint, varchar, text, varchar, timestamptz) from public;
-grant execute on function public.job_park(uuid, bigint, varchar, text, varchar, timestamptz) to app_be;
+grant execute on function public.job_park(uuid, bigint, varchar, text, varchar, timestamptz) to @@appRole@@;
 revoke all on function public.job_resume(uuid, varchar, boolean, timestamptz) from public;
-grant execute on function public.job_resume(uuid, varchar, boolean, timestamptz) to app_be;
+grant execute on function public.job_resume(uuid, varchar, boolean, timestamptz) to @@appRole@@;
 revoke all on function public.job_awaiting_fix() from public;
-grant execute on function public.job_awaiting_fix() to app_be;
+grant execute on function public.job_awaiting_fix() to @@appRole@@;

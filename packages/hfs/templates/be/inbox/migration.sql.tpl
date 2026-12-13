@@ -11,20 +11,20 @@ create table @@schema@@.@@table@@ (
 alter table @@schema@@.@@table@@ enable row level security;
 alter table @@schema@@.@@table@@ force row level security;
 
--- The dedicated app_be PostgreSQL role is the only application path. With no anon or authenticated policy,
+-- The dedicated @@appRole@@ PostgreSQL role is the only application path. With no anon or authenticated policy,
 -- RLS denies those PostgREST roles by default; the service-role JWT is deliberately not granted here.
-create policy "@@table@@_app_be_select"
-on @@schema@@.@@table@@ for select to app_be
+create policy "@@table@@_@@appRole@@_select"
+on @@schema@@.@@table@@ for select to @@appRole@@
 using (provider = '@@provider@@');
 
-create policy "@@table@@_app_be_insert"
-on @@schema@@.@@table@@ for insert to app_be
+create policy "@@table@@_@@appRole@@_insert"
+on @@schema@@.@@table@@ for insert to @@appRole@@
 with check (provider = '@@provider@@');
 
-create policy "@@table@@_app_be_update"
-on @@schema@@.@@table@@ for update to app_be
+create policy "@@table@@_@@appRole@@_update"
+on @@schema@@.@@table@@ for update to @@appRole@@
 using (provider = '@@provider@@')
 with check (provider = '@@provider@@');
 
 revoke all on table @@schema@@.@@table@@ from public, anon, authenticated;
-grant select, insert, update on table @@schema@@.@@table@@ to app_be;
+grant select, insert, update on table @@schema@@.@@table@@ to @@appRole@@;

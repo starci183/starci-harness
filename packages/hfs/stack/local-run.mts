@@ -10,6 +10,9 @@ import { failure, refusal } from './errors.mjs';
 import type { LocalConfig } from './local-config.mjs';
 import { fileEnvironment, grantDirectory } from './local-custody.mjs';
 import type { Custody } from './local-custody.mjs';
+import { appDatabase, loginOf } from './local-roles.mjs';
+import type { LocalLogin } from './local-roles.mjs';
+import type { DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
 import { hostTool, launch } from './local-host.mjs';
 import type { HostDeps } from './local-host.mjs';
 import type { EdgeDeps } from './local-edge.mjs';
@@ -31,7 +34,7 @@ export interface LocalDeps extends HostDeps, EdgeDeps {
   portHolder?: ((port: number) => { pid: number; command: string | null } | null) | undefined;
   /** The other projects of the machine (the doctor's overlap row); the machine registries when absent (local-peers.mts machinePeers). */
   peers?: (() => PeerBase[]) | undefined;
-  migrate?: ((urlEnv: string, env: NodeJS.ProcessEnv, cwd: string) => Promise<number>) | undefined;
+  migrate?: ((urlEnv: string, env: NodeJS.ProcessEnv, cwd: string, name?: string) => Promise<number>) | undefined;
   /** `starci app db adopt` of the started database: the report lines it printed are pushed on `report`; the exit code. */
   adopt?: ((urlEnv: string, env: NodeJS.ProcessEnv, cwd: string, report: string[], name?: string) => Promise<number>) | undefined;
 }
@@ -90,7 +93,7 @@ export function composeValues(local: LocalConfig, custody: Custody | null): Reco
 export const OWNER_URL_KEY = 'DATABASE_OWNER_URL';
 
 /** The environment a command or process runs with: ports expanded, custody as `<KEY>_FILE`, the database URL as the environment declares. */
-export function runEnvironment(ctx: StackContext, local: LocalConfig, run: LocalCommand, custody: Custody | null, role: 'owner' | 'app' | null): NodeJS.ProcessEnv {
+export function runEnvironment(ctx: StackContext, local: LocalConfig, run: LocalCommand, custody: Custody | null, role: 'migrator' | 'app' | null): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...ctx.env, ...portEnvironment(local.ports) };
   for (const [key, value] of Object.entries(run.env)) env[key] = expand(ctx, local, value);
   if (custody) Object.assign(env, fileEnvironment(custody, run.files));
@@ -103,11 +106,11 @@ export function runEnvironment(ctx: StackContext, local: LocalConfig, run: Local
       env[`${local.database.urlEnv}_FILE`] = file;
     }
   }
-  // The environment's OWNER connection reaches only a run that lists `DATABASE_OWNER_URL` in `files`: the whole-database store of a
-  // seed-backup (PROJECT-STACKS-13) reads every table past row level security and restores with session_replication_role, which the
-  // app role may not; the app role is never widened for it.
+  // The environment's ADMIN connection (the database superuser, which only bootstraps and backs up) reaches only a run that lists
+  // `DATABASE_OWNER_URL` in `files`: the whole-database store of a seed-backup (PROJECT-STACKS-13) reads every table past row level security and
+  // restores with session_replication_role, which no role of the four may; the app role is never widened for it.
   if (custody && local.database && run.files.includes(OWNER_URL_KEY)) {
-    const owner = databaseUrl(local, custody, 'owner');
+    const owner = databaseUrl(local, custody, 'admin');
     if (owner !== null) {
       const file = path.join(custody.directory, OWNER_URL_KEY);
       fs.writeFileSync(file, owner, { mode: 0o600 });
@@ -138,15 +141,17 @@ export function connectionUrl(local: LocalConfig, custody: Custody, database: Lo
   return `postgresql://${database.role}:${encodeURIComponent(password)}@127.0.0.1:${local.ports[database.port]}/${database.name}`;
 }
 
-/** The loopback connection string of the environment's own database role, built in memory from custody. */
-export function databaseUrl(local: LocalConfig, custody: Custody, role: 'owner' | 'app' = 'owner'): string | null {
+/**
+ * The loopback connection string of one login of the environment's database, built in memory from custody: the migrator (default: migrations, seeds),
+ * the app role, the readonly role, or the superuser `admin` (backup and restore only), for the declared database `scope` (default: the one the
+ * environment's URL key serves, stack/local-roles.mts).
+ */
+export function databaseUrl(local: LocalConfig, custody: Custody, login: LocalLogin = 'migrator', scope?: DatabaseScope): string | null {
   const database = local.database;
   if (!database) return null;
-  const app = role === 'app' && database.appRole !== null && database.appPassword !== null;
-  const user = app ? database.appRole : database.role;
-  const password = custody.values.get(app ? (database.appPassword as { key: string }).key : database.password.key);
-  if (!password) return null;
-  return `postgresql://${user}:${encodeURIComponent(password)}@127.0.0.1:${local.ports[database.port]}/${database.name}`;
+  const found = loginOf(local, custody, scope ?? appDatabase(local), login);
+  if (found === null) return null;
+  return `postgresql://${found.user}:${encodeURIComponent(found.password)}@127.0.0.1:${local.ports[database.port]}/${database.name}`;
 }
 
 const launcher = (ctx: Pick<StackContext, 'platform'>, argv: readonly string[]): [string, string[]] => launch(ctx.platform, argv[0] ?? '', argv.slice(1));

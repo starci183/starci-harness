@@ -1836,6 +1836,7 @@ DB_APP_ROLE:
     - "Vi phạm R255: app role vượt qua RLS hoặc được cấp quyền rộng hơn công việc của back end."
     - "Role không khai báo rõ noinherit và nobypassrls, hoặc nhận grant all trên schema hay bảng."
     - "Role nhận grant trên schema auth: tài khoản chỉ được truy cập qua các hàm SECURITY DEFINER be_auth_* (account doors) của baseline."
+    - "Migration có `create role` (vai trò thuộc về bootstrap, chạy bằng superuser) hoặc nêu một tên role không phải một trong bốn role đã cấu hình của database (`<db>_owner`, `<db>_migrator`, `<db>_app`, `<db>_readonly`, hoặc tên khai trong hfs.json databases.<name>.roles), ví dụ `to app_be` trong khi app role cấu hình là core_app."
   nextStep_vi: "Khai báo app role với noinherit, nobypassrls và các thuộc tính không đặc quyền; bỏ superuser, bypassrls và grant all, rồi cấp từng quyền cần thiết. Với grant trên schema auth: đi qua các account door do `starci app sync --execute` sinh ra, không cấp grant trên schema auth."
   owner: op-retry
   kind: check-finding
@@ -5556,7 +5557,7 @@ STACK_FIRST_START_APP_ROLE:
     - "Thành viên niêm phong hoặc khóa được khai báo không có giá trị, hoặc không mở được bằng khóa age."
     - "Giá trị ngắn hơn 8 ký tự hoặc chứa ký tự ngoài chữ, số, gạch ngang và gạch dưới."
     - "Các migration chưa tạo vai trò ứng dụng."
-  nextStep_vi: "Niêm phong lại giá trị bằng starci app secret set (dạng mật khẩu được sinh), kiểm tra vai trò hfs.json db.appRole do migration tạo, rồi triển khai lại."
+  nextStep_vi: "Niêm phong lại giá trị bằng starci app secret set (dạng mật khẩu được sinh), kiểm tra vai trò databases.<name>.roles.app của hfs.json (do bootstrap vai trò tạo), rồi triển khai lại."
   owner: owner
   kind: verb-refusal
 

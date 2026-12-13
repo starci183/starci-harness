@@ -15,30 +15,30 @@ before update on {{schema}}.{{tableSql}}
 for each row
 execute function private.set_updated_at();
 
-create policy "{{table}}_app_be_select"
+create policy "{{table}}_{{appRole}}_select"
 on {{schema}}.{{tableSql}}
 for select
-to app_be
+to {{appRole}}
 using (owner_user_id is not null);
 
-create policy "{{table}}_app_be_insert"
+create policy "{{table}}_{{appRole}}_insert"
 on {{schema}}.{{tableSql}}
 for insert
-to app_be
+to {{appRole}}
 with check (owner_user_id is not null);
 
-create policy "{{table}}_app_be_update"
+create policy "{{table}}_{{appRole}}_update"
 on {{schema}}.{{tableSql}}
 for update
-to app_be
+to {{appRole}}
 using (owner_user_id is not null)
 with check (owner_user_id is not null);
 
-create policy "{{table}}_app_be_delete"
+create policy "{{table}}_{{appRole}}_delete"
 on {{schema}}.{{tableSql}}
 for delete
-to app_be
+to {{appRole}}
 using (owner_user_id is not null);
 
 revoke all on table {{schema}}.{{tableSql}} from public, anon, authenticated;
-grant select, insert, update, delete on table {{schema}}.{{tableSql}} to app_be;
+grant select, insert, update, delete on table {{schema}}.{{tableSql}} to {{appRole}};

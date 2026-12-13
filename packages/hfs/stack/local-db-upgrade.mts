@@ -13,6 +13,7 @@
 //              emptied and the proven restore copied in, proven equal; any failure here copies the hold back
 // The run is recorded in the environment's state directory (db-upgrade/<attempt>.json: phases, volumes, majors, inventory, measures) under a lock file.
 // A dry run builds the db image and reads the cluster, and changes no data.
+import { localDatabases, loginOf } from './local-roles.mjs';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -164,7 +165,7 @@ export async function upgradeLocal(ctx: StackContext, local: LocalConfig, option
       ? `  old volume ${from} (local.dbUpgrade.from): PG_VERSION ${oldMajor}, mounted read-only only; restored into ${before.volume}, the volume the compose file mounts`
       : `  volume ${before.volume}: PG_VERSION ${oldMajor}; its data directory is kept, byte for byte, in the hold volume ${hold} (local.dbUpgrade.hold)`,
     `  old-major image ${old.image} (${old.why}); target image ${image}`,
-    `  superuser ${superuser}, database ${db}; the environment role ${database.role} is proven with its sealed password too`,
+    `  superuser ${superuser}, database ${db}; the migrator and app role of every declared database are proven with their dev passwords too`,
     ...(cluster.autoSettings.length > 0 ? [`  note: postgresql.auto.conf sets ${cluster.autoSettings.join(', ')}; ALTER SYSTEM settings are not carried`] : []),
   ];
   const plannedRun = from
@@ -174,11 +175,11 @@ export async function upgradeLocal(ctx: StackContext, local: LocalConfig, option
 
   const custody = openCustody(ctx, local);
   const value = (key: string): string => custody.values.get(key) ?? '';
-  const logins: UpgradeLogin[] = [{ role: database.role, database: database.name, what: 'the environment role', password: () => value(database.password.key) }];
-  if (database.appRole && database.appPassword) {
-    const ref = database.appPassword;
-    logins.push({ role: database.appRole, database: database.name, what: 'the app role', password: () => value(ref.key) });
-  }
+  // The roles `stack up` bootstrapped (stack/local-roles.mts): each declared database's migrator and app role, proven with the dev passwords custody derives.
+  const logins: UpgradeLogin[] = localDatabases(local).flatMap((scope) => (['migrator', 'app'] as const).flatMap((kind) => {
+    const login = loginOf(local, custody, scope, kind);
+    return login === null ? [] : [{ role: login.user, database: database.name, what: `the ${kind} role of ${scope.name}`, password: () => login.password }];
+  }));
   const journal = localJournal(ctx, local);
   const prefix = `starci-dbu-${journal.id.slice(-8)}`;
   // From mode restores straight into the declared volume (runUpgrade empties or removes it again on a failure); hold mode into a throwaway one.

@@ -23,7 +23,7 @@ export const buildWiringProof = (): WiringProof => ({
         database: {
             name: "core",
             provider: "postgres",
-            url: new Secret("postgresql://app_be@127.0.0.1:5432/postgres"),
+            url: new Secret("postgresql://core_app@127.0.0.1:5432/postgres"),
             schema: "public",
         },
         passport: {

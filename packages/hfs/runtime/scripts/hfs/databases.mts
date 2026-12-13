@@ -7,6 +7,8 @@
 // Pure and dependency-free: the declaration shape and the derived names that the tree rule (rules/databases.mts), the slot resolver (slots.mts),
 // the migration rules (rules/database-constants.mts) and the migrate runner (db/migrate.mts) all read.
 import { isPlainObject } from '../../engine/plain-object.mjs';
+import { DEFAULT_ROLE_PATTERN, rolePatternProblem, rolesCollisionProblems, rolesOverrideProblems, rolesWith } from './db-roles.mjs';
+import type { DatabaseRoles, RoleOverrides } from './db-roles.mjs';
 
 /** The top-level key of hfs.json that declares the databases, and the name of the declared list the slots under `db/migrations/` read (`declaredBy`). */
 export const DATABASES_KEY = 'databases';
@@ -24,7 +26,7 @@ export const DATABASES_PENDING = 'db/pending';
 export const LEDGER_SCHEMA = 'starci_migrations';
 
 /** One database as hfs.json declares it. */
-export interface DeclaredDatabase { readonly name: string; readonly schema: string; readonly apps: readonly string[] }
+export interface DeclaredDatabase { readonly name: string; readonly schema: string; readonly apps: readonly string[]; /** The `roles` override of the entry (db-roles.mts), when it declares one. */ readonly roles?: RoleOverrides }
 
 /** One database with every name derived from it. */
 export interface DatabaseScope extends DeclaredDatabase {
@@ -40,13 +42,15 @@ export interface DatabaseScope extends DeclaredDatabase {
   readonly pendingDir: string;
   /** The ledger table that records the applied migrations of this database: `starci_migrations.<name>`, quoted as SQL. */
   readonly ledger: string;
+  /** The four roles of this database (db-roles.mts): `<name>_owner`, `_migrator`, `_app`, `_readonly`, with the entry's `roles` override applied. */
+  readonly roles: DatabaseRoles;
 }
 
 /** The upper-snake prefix of a database name. */
 export const databasePrefix = (name: string): string => name.toUpperCase().replaceAll('-', '_');
 
 /** Every name derived from one declared database. */
-export function databaseScope(database: DeclaredDatabase): DatabaseScope {
+export function databaseScope(database: DeclaredDatabase, rolePattern: string = DEFAULT_ROLE_PATTERN): DatabaseScope {
   const prefix = databasePrefix(database.name);
   return Object.freeze({
     ...database,
@@ -56,6 +60,7 @@ export function databaseScope(database: DeclaredDatabase): DatabaseScope {
     archiveDir: `${DATABASES_MIGRATIONS}/${database.name}/archive`,
     pendingDir: `${DATABASES_PENDING}/${database.name}`,
     ledger: `${LEDGER_SCHEMA}."${database.name}"`,
+    roles: rolesWith(database.name, database.roles, rolePattern),
   });
 }
 
@@ -63,11 +68,15 @@ export function databaseScope(database: DeclaredDatabase): DatabaseScope {
 export function databasesOf(declaration: unknown): DatabaseScope[] {
   const block = isPlainObject(declaration) ? (declaration as Record<string, unknown>)[DATABASES_KEY] : undefined;
   if (!isPlainObject(block)) return [];
+  const declaredPattern = (declaration as { db?: { rolePattern?: unknown } }).db?.rolePattern;
+  const pattern = typeof declaredPattern === 'string' && rolePatternProblem(declaredPattern) === null ? declaredPattern : DEFAULT_ROLE_PATTERN;
   return Object.entries(block as Record<string, unknown>)
     .filter(([name, entry]) => DATABASE_NAME.test(name) && isPlainObject(entry))
     .map(([name, entry]) => {
-      const { schema, apps } = entry as { schema?: unknown; apps?: unknown };
-      return databaseScope({ name, schema: typeof schema === 'string' ? schema : '', apps: Array.isArray(apps) ? apps.filter((app): app is string => typeof app === 'string') : [] });
+      const { schema, apps, roles } = entry as { schema?: unknown; apps?: unknown; roles?: unknown };
+      // A malformed `roles` block is a shape problem (databasesShapeProblems); the scope keeps the valid names so the other rules still read it.
+      const overrides = isPlainObject(roles) ? Object.fromEntries(Object.entries(roles as Record<string, unknown>).filter(([, value]) => typeof value === 'string')) as RoleOverrides : undefined;
+      return databaseScope({ name, schema: typeof schema === 'string' ? schema : '', apps: Array.isArray(apps) ? apps.filter((app): app is string => typeof app === 'string') : [], ...(overrides === undefined ? {} : { roles: overrides }) }, pattern);
     });
 }
 
@@ -81,7 +90,7 @@ export const isMigrationOf = (file: string, database: Pick<DatabaseScope, 'migra
  * Shape problems of hfs.json `databases`, in the words of modules/schemas/hfs-repo.schema.yaml. `beApps` are the names of the apps the be side declares:
  * a database lists only those. `declared` is whether the be side exists; the key belongs to a project that has one.
  */
-export function databasesShapeProblems(block: unknown, beApps: ReadonlySet<string>, beDeclared: boolean): string[] {
+export function databasesShapeProblems(block: unknown, beApps: ReadonlySet<string>, beDeclared: boolean, declaration: unknown = {}): string[] {
   if (block === undefined) return [];
   if (!beDeclared) return ['databases belongs to a project that declares the be side: a database is connected to by be apps'];
   if (!isPlainObject(block) || Object.keys(block as object).length === 0) return ['databases must be a non-empty object of { "<name>": { "schema": "<schema>", "apps": ["<be app>"] } }'];
@@ -90,8 +99,9 @@ export function databasesShapeProblems(block: unknown, beApps: ReadonlySet<strin
   for (const [name, entry] of entries) {
     const at = `databases.${name}`;
     if (!DATABASE_NAME.test(name)) { bad.push(`${at}: the name must be kebab-case (it is the folder db/migrations/<name>/ and, in UPPER_SNAKE, the prefix of <NAME>_DB_URL)`); continue; }
-    if (!isPlainObject(entry) || Object.keys(entry as object).some((key) => key !== 'schema' && key !== 'apps')) { bad.push(`${at} must be { schema, apps } and nothing else`); continue; }
-    const { schema, apps } = entry as { schema?: unknown; apps?: unknown };
+    if (!isPlainObject(entry) || Object.keys(entry as object).some((key) => key !== 'schema' && key !== 'apps' && key !== 'roles')) { bad.push(`${at} must be { schema, apps, roles? } and nothing else`); continue; }
+    const { schema, apps, roles } = entry as { schema?: unknown; apps?: unknown; roles?: unknown };
+    bad.push(...rolesOverrideProblems(`${at}.roles`, roles));
     if (typeof schema !== 'string' || !DATABASE_SCHEMA.test(schema)) bad.push(`${at}.schema must be a lower-case schema name such as public or ${name.replaceAll('-', '_')}`);
     if (!Array.isArray(apps) || apps.length === 0 || !apps.every((app) => typeof app === 'string') || new Set(apps).size !== apps.length) bad.push(`${at}.apps must be a non-empty unique list of the be apps that connect to ${name}`);
     else for (const app of apps as string[]) if (!beApps.has(app)) bad.push(`${at}.apps names ${app}, which is not an app of sides.be.apps`);
@@ -103,6 +113,7 @@ export function databasesShapeProblems(block: unknown, beApps: ReadonlySet<strin
     if (other !== undefined) bad.push(`databases ${other} and ${name} share the environment prefix ${prefix}_DB_`);
     prefixes.set(prefix, name);
   }
+  if (bad.length === 0) bad.push(...rolesCollisionProblems(databasesOf({ ...(isPlainObject(declaration) ? declaration : {}), [DATABASES_KEY]: block })));
   return bad;
 }
 

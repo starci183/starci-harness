@@ -3,7 +3,7 @@
 // declares redis in hfs.json sides.be.backing with its bullmq client, and renders the one declared Redis into every docker-swarm
 // environment of the stack: the stateful component, its backup and restore record, the sealed redis-password member and its grants,
 // the AOF service on a named volume and an internal network, and the images lock.
-import { migrationsDirOf } from './migrations-dir.mjs';
+import { databaseOf, migrationsDirOf } from './migrations-dir.mjs';
 import { nextMigrationStamp } from './migration-stamp.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -104,7 +104,8 @@ function migrationFiles({ repoRoot, beRoot, patterns, now }: { repoRoot: string,
   const migrations = fs.existsSync(folder) ? fs.readdirSync(folder).filter((file) => MIGRATION.test(file)).sort(byCodeUnit) : [];
   const latest = migrations.at(-1)?.slice(0, 14);
   const stamp = nextMigrationStamp(now, latest);
-  const text = sections.map(([, , source]) => template(`be/patterns/${source}`)).join('\n');
+  const appRole = databaseOf(repoRoot).roles.app;
+  const text = sections.map(([, , source]) => template(`be/patterns/${source}`).replaceAll('@@appRole@@', appRole)).join('\n');
   return [{ relative: `${dir}/${stamp}_${sections.map(([name]) => name).join('-')}.sql`, text }];
 }
 

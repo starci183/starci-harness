@@ -9,7 +9,7 @@
 -- database owner before the first migration of an empty database.
 --
 -- auth.users keeps the GoTrue column set so restored rows and foreign keys from public tables stay valid; encrypted_password holds bcrypt hashes.
--- auth.uid(), auth.role() and auth.jwt() read the request.jwt.claims setting; the API connects as app_be and sets none, so they return NULL and
+-- auth.uid(), auth.role() and auth.jwt() read the request.jwt.claims setting; the API connects as core_app and sets none, so they return NULL and
 -- every policy that names them denies the browser roles, which have no door here.
 
 create schema if not exists extensions;

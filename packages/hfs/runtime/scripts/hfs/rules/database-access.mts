@@ -355,7 +355,7 @@ function storagePrefixFindings(policies: Parsed, helpers: Parsed) {
 /** All new access checks run on the ordered active migrations, through checkDatabase. */
 export async function databaseAccessFindings({ analyses, exposed, db = {} }: { analyses: Parsed; exposed: Parsed; db?: Parsed }) {
   const declared = db ?? {};
-  const appRole = declared.appRole ?? 'app_be';
+  const appRole = declared.appRole as string; // the configured app role of the database, injected by checkDatabase (db-roles.mts)
   const policyMap = new Map();
   const grants = new Map();
   for (const { file, facts } of analyses) {

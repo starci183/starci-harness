@@ -7,10 +7,10 @@ Names only. Dev values are generated once by the owner-armed `starci app secret 
 | Key | Consumer |
 | --- | --- |
 | `PORT`, `HTTP_SECURITY_ALLOWED_ORIGINS`, `CORE_DB_SCHEMA`, `CORE_DB_POOL_MAX`, `CORE_DB_ACQUIRE_TIMEOUT` | API listener, origin allowlist, the core database's schema, pool size and acquire timeout (manifest `local.processes.api.env`) |
-| `CORE_DB_URL` | API least-privilege connection as `app_be` with this environment's own password; composed by the stack verb, read through `CORE_DB_URL_FILE` |
+| `CORE_DB_URL` | API least-privilege connection as `core_app` (DML only) with this environment's own password; composed by the stack verb, read through `CORE_DB_URL_FILE` |
 | `POSTGRES_PASSWORD` | The db service's superuser password (member `db`) |
-| `DB_OWNER_PASSWORD` | The environment's own owner role, which runs the migrations (member `db`) |
-| `DB_APP_PASSWORD` | The password of the `app_be` role in this environment's database (member `db`) |
+| `DB_OWNER_PASSWORD` | The root the dev passwords of the logins `core_migrator` (runs the migrations under `SET ROLE core_owner`, the NOLOGIN owner of every object) and `core_readonly` derive from, and of `core_app` unless `DB_APP_PASSWORD` is declared (member `db`). No login but `postgres` (the db service's superuser, bootstrap and backup only) is a superuser |
+| `DB_APP_PASSWORD` | The password of the `core_app` role in this environment's database (member `db`) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CALLBACK_URL` | API Google OAuth client and callback (local placeholders in the manifest) |
 | `GOOGLE_CLIENT_SECRET` | API Google OAuth client secret (member `google`) |
 | `AUTH_JWT_ISSUER`, `AUTH_JWT_AUDIENCE`, `AUTH_JWT_KEY_ID` | API access-token claims and key id (the key id is published in the JWKS) |

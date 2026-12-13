@@ -1,13 +1,5 @@
-do $$
-begin
-    if not exists (select 1 from pg_catalog.pg_roles where rolname = 'app_be') then
-        create role app_be login noinherit nosuperuser nobypassrls nocreatedb nocreaterole;
-    end if;
-end;
-$$;
-
--- The attributes a migration may change: SUPERUSER and BYPASSRLS stay as create role set them.
-alter role app_be login noinherit nocreatedb nocreaterole;
+-- The roles of this database (core_owner, core_migrator, core_app, core_readonly) are created by the roles bootstrap (the superuser, before the
+-- first migration), never by a migration: this file runs as the migrator under SET ROLE core_owner.
 
 create schema if not exists private;
 
@@ -28,7 +20,7 @@ $$;
 -- marked used, so a replay is detected: a replay inside the grace window gets a successor of its own (raced_count bounds how many),
 -- an older one ends the session and every token of it.
 -- identity_attempts counts the sign-in attempts of one address in a window every replica shares (the budget of failures).
--- The app owns auth.users (db/bootstrap.sql) and the role app_be.
+-- The app owns auth.users (db/bootstrap.sql) and the role core_app.
 
 create table public.identity_sessions (
     id uuid primary key,
@@ -76,16 +68,16 @@ alter table public.identity_attempts force row level security;
 revoke all on table public.identity_sessions from public;
 revoke all on table public.identity_refresh_tokens from public;
 revoke all on table public.identity_attempts from public;
-grant select, insert, update, delete on table public.identity_sessions to app_be;
-grant select, insert, update, delete on table public.identity_refresh_tokens to app_be;
-grant select, insert, update, delete on table public.identity_attempts to app_be;
+grant select, insert, update, delete on table public.identity_sessions to core_app;
+grant select, insert, update, delete on table public.identity_refresh_tokens to core_app;
+grant select, insert, update, delete on table public.identity_attempts to core_app;
 
-create policy identity_sessions_app_be_all on public.identity_sessions
-    for all to app_be using (current_user = 'app_be') with check (current_user = 'app_be');
-create policy identity_refresh_tokens_app_be_all on public.identity_refresh_tokens
-    for all to app_be using (current_user = 'app_be') with check (current_user = 'app_be');
-create policy identity_attempts_app_be_all on public.identity_attempts
-    for all to app_be using (current_user = 'app_be') with check (current_user = 'app_be');
+create policy identity_sessions_core_app_all on public.identity_sessions
+    for all to core_app using (current_user = 'core_app') with check (current_user = 'core_app');
+create policy identity_refresh_tokens_core_app_all on public.identity_refresh_tokens
+    for all to core_app using (current_user = 'core_app') with check (current_user = 'core_app');
+create policy identity_attempts_core_app_all on public.identity_attempts
+    for all to core_app using (current_user = 'core_app') with check (current_user = 'core_app');
 
 {{> app/auth-doors.sql.partial}}
 
@@ -109,9 +101,9 @@ create index identity_email_tokens_user_idx on public.identity_email_tokens (use
 alter table public.identity_email_tokens enable row level security;
 alter table public.identity_email_tokens force row level security;
 revoke all on table public.identity_email_tokens from public;
-grant select, insert, update, delete on table public.identity_email_tokens to app_be;
-create policy identity_email_tokens_app_be_all on public.identity_email_tokens
-    for all to app_be using (current_user = 'app_be') with check (current_user = 'app_be');
+grant select, insert, update, delete on table public.identity_email_tokens to core_app;
+create policy identity_email_tokens_core_app_all on public.identity_email_tokens
+    for all to core_app using (current_user = 'core_app') with check (current_user = 'core_app');
 
 create table public.profiles (
     id uuid primary key references auth.users (id) on delete cascade,
@@ -128,29 +120,29 @@ before update on public.profiles
 for each row
 execute function private.set_updated_at();
 
-create policy profiles_app_be_select
+create policy profiles_core_app_select
 on public.profiles
 for select
-to app_be
-using (current_user = 'app_be');
+to core_app
+using (current_user = 'core_app');
 
-create policy profiles_app_be_insert
+create policy profiles_core_app_insert
 on public.profiles
 for insert
-to app_be
-with check (current_user = 'app_be');
+to core_app
+with check (current_user = 'core_app');
 
-create policy profiles_app_be_update
+create policy profiles_core_app_update
 on public.profiles
 for update
-to app_be
-using (current_user = 'app_be')
-with check (current_user = 'app_be');
+to core_app
+using (current_user = 'core_app')
+with check (current_user = 'core_app');
 
-grant usage on schema public to app_be;
+grant usage on schema public to core_app;
 revoke all on table public.profiles from public, anon, authenticated;
-grant select, insert on table public.profiles to app_be;
-grant update (display_name) on table public.profiles to app_be;
+grant select, insert on table public.profiles to core_app;
+grant update (display_name) on table public.profiles to core_app;
 
 -- The rate limit windows of platform/http-security: every api replica counts a caller's hits in the same row, and a hit
 -- that opens a fresh window prunes a bounded batch of the ended ones.
@@ -167,30 +159,30 @@ create index http_security_rate_windows_reset_at_idx on public.http_security_rat
 alter table public.http_security_rate_windows enable row level security;
 alter table public.http_security_rate_windows force row level security;
 
-create policy http_security_rate_windows_app_be_select
+create policy http_security_rate_windows_core_app_select
 on public.http_security_rate_windows
 for select
-to app_be
-using (current_user = 'app_be');
+to core_app
+using (current_user = 'core_app');
 
-create policy http_security_rate_windows_app_be_insert
+create policy http_security_rate_windows_core_app_insert
 on public.http_security_rate_windows
 for insert
-to app_be
-with check (current_user = 'app_be');
+to core_app
+with check (current_user = 'core_app');
 
-create policy http_security_rate_windows_app_be_update
+create policy http_security_rate_windows_core_app_update
 on public.http_security_rate_windows
 for update
-to app_be
-using (current_user = 'app_be')
-with check (current_user = 'app_be');
+to core_app
+using (current_user = 'core_app')
+with check (current_user = 'core_app');
 
-create policy http_security_rate_windows_app_be_delete
+create policy http_security_rate_windows_core_app_delete
 on public.http_security_rate_windows
 for delete
-to app_be
-using (current_user = 'app_be');
+to core_app
+using (current_user = 'core_app');
 
 revoke all on table public.http_security_rate_windows from public, anon, authenticated;
-grant select, insert, update, delete on table public.http_security_rate_windows to app_be;
+grant select, insert, update, delete on table public.http_security_rate_windows to core_app;
