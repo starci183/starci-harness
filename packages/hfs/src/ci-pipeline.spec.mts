@@ -136,15 +136,20 @@ test(`images.yml is a reusable workflow: sha tags, SBOM and provenance, the seal
   assert.equal(images.jobs['image-sealed'].if, '${{ inputs.release }}');
   assert.deepEqual(images.jobs['image-sealed'].strategy.matrix.include.map((entry: Doc) => entry.name), ['web']);
   for (const id of ['image', 'image-sealed']) {
-    const build = images.jobs[id].steps.find((step: Doc) => String(step.uses).startsWith('docker/build-push-action@'));
-    assert.equal(build.with.tags, '${{ steps.names.outputs.repo }}:sha-${{ github.sha }}\n${{ steps.key.outputs.in_tag }}\n', 'the build pushes the immutable commit tag and the source tag, never the release name');
-    assert.equal(build.with.labels, '${{ steps.key.outputs.label }}', 'the image says what source it was built from');
+    // The build is bash (docker buildx build) so a transient failure can be retried; every input of docker/build-push-action is a flag of it.
+    const build = images.jobs[id].steps.find((step: Doc) => step.name === 'build and push the image');
+    assert.equal(images.jobs[id].steps.some((step: Doc) => String(step.uses).startsWith('docker/build-push-action@')), false, 'a uses: step cannot be looped and its output cannot be read');
+    assert.equal(build.env.IN_TAG, '${{ steps.key.outputs.in_tag }}');
+    assert.match(build.run, /tags=\(--tag "\$REPO:sha-\$GITHUB_SHA"\)\n\s*if \[\[ -n "\$IN_TAG" \]\]; then tags\+=\(--tag "\$IN_TAG"\); fi/u, 'the build pushes the immutable commit tag and the source tag, never the release name');
+    assert.doesNotMatch(build.run, /GITHUB_REF_NAME/u);
+    assert.equal(build.env.LABEL, '${{ steps.key.outputs.label }}', 'the image says what source it was built from');
+    assert.match(build.run, /--label "\$LABEL"/u);
     assert.equal(build.if, "${{ steps.reuse.outputs.hit != 'true' }}", 'a build is skipped only by a verified hit');
-    assert.equal(build.with.sbom, true);
-    assert.equal(build.with.provenance, 'mode=max');
-    assert.equal(build.with.platforms, 'linux/amd64');
-    assert.equal(build.with.push, '${{ inputs.push && matrix.deployed }}');
-    assert.equal(build.with['cache-from'], 'type=gha,scope=${{ matrix.name }}');
+    assert.match(build.run, /docker buildx build --file "\$DOCKERFILE" --platform linux\/amd64 --sbom=true --provenance=mode=max "\$\{tags\[@\]\}" "\$\{flags\[@\]\}" \. 2>&1 \| tee "\$ATTEMPT_LOG"/u);
+    assert.equal(build.env.PUSH, '${{ inputs.push && matrix.deployed }}');
+    assert.match(build.run, /flags\+=\(--build-arg "\$line"\)/u);
+    assert.equal(build.env.CACHE_FROM, 'type=gha,scope=${{ matrix.name }}');
+    assert.equal(images.jobs[id].steps.some((step: Doc) => String(step.uses).startsWith('crazy-max/ghaction-github-runtime@')), true, 'the gha cache needs the job runtime a run step does not have');
     const retag = images.jobs[id].steps.find((step: Doc) => step.name === 'tag the release');
     assert.match(retag.run, /imagetools create --tag "\$REPO:\$GITHUB_REF_NAME" "\$REPO:sha-\$GITHUB_SHA"/u, 'the release name is a retag of the digest, not a rebuild');
     assert.match(retag.if, /^\$\{\{ inputs\.release && inputs\.push/u);
@@ -163,24 +168,24 @@ test(`images.yml keys every image by its source: look up in-<key>, retag on a hi
     const names = steps.map((step: Doc) => step.name ?? step.uses ?? step.run);
     const at = (name: string) => names.findIndex((entry: string) => String(entry).startsWith(name));
     // The key needs the installed app (its CLI), the build values (they are a part of the key) and the registry login (the lookup), in that order, before the build.
-    assert.ok(at('actions/setup-node') < at('source key') && at('public build values') < at('source key') && at('source key') < at('reuse the build of this source') && at('reuse the build of this source') < at('docker/build-push-action'), id);
-    assert.ok(steps.some((step: Doc) => step.run === 'npm ci --ignore-scripts' && step.if === undefined), 'every image installs the app, not only the ones with build values');
+    assert.ok(at('actions/setup-node') < at('source key') && at('public build values') < at('source key') && at('source key') < at('reuse the build of this source') && at('reuse the build of this source') < at('build and push the image'), id);
+    assert.ok(steps.some((step: Doc) => step.name === 'install the app' && /^ {2}npm ci --ignore-scripts 2>&1 \| tee "\$ATTEMPT_LOG"$/mu.test(step.run) && step.if === undefined), 'every image installs the app, not only the ones with build values');
     const key = steps.find((step: Doc) => step.id === 'key');
     assert.match(key.run, /npx --no-install starci app artifact key --kind image --name "\$IMAGE_NAME" --file "\$DOCKERFILE" --build-args-file "\$RUNNER_TEMP\/build-args" --part platforms=linux\/amd64 --part builder=runner/u);
-    assert.match(key.run, /if key=\$\(/u, 'a key that cannot be derived is a notice and a build, never a failed job');
+    assert.match(key.run, /if with_retry "source key of \$IMAGE_NAME" quiet; then/u, 'a key that cannot be derived is a notice and a build, never a failed job');
     assert.match(key.run, /echo "label=org\.starci\.source-key=\$key"/u);
     assert.doesNotMatch(key.run, /set \+e/u);
     const reuse = steps.find((step: Doc) => step.id === 'reuse');
     assert.equal(reuse.if, "${{ inputs.push && matrix.deployed && steps.key.outputs.key != '' && !inputs.force_rebuild }}", 'only a push run with a key and without force_rebuild looks up');
-    assert.match(reuse.run, /docker buildx imagetools inspect "\$1" --format '\{\{json \.Manifest\}\}'/u);
-    assert.match(reuse.run, /digest_of "\$REPO:in-\$KEY"/u, 'the lookup is the in-<key> tag of the image repository');
-    assert.match(reuse.run, /imagetools create --tag "\$REPO:sha-\$GITHUB_SHA" "\$REPO@\$digest"/u, 'a hit tags the commit onto the digest that is already built');
+    assert.match(reuse.run, /docker buildx imagetools inspect "\$LOOKUP_REF" --format '\{\{json \.Manifest\}\}'/u);
+    assert.match(reuse.run, /lookup_digest "\$REPO:in-\$KEY"/u, 'the lookup is the in-<key> tag of the image repository');
+    assert.match(reuse.run, /imagetools create --tag "\$REPO:sha-\$GITHUB_SHA" "\$REPO@\$own_digest"/u, 'a hit tags the commit onto the digest that is already built');
     assert.match(reuse.run, /echo "hit=true"/u);
     assert.equal(steps.some((step: Doc) => step.name === 'the other names of this build'), false, 'one name builds as one');
   }
   // The collect job reads sha-<sha> as it did: a reused digest answers it too.
   const collect = images.jobs.collect.steps.find((step: Doc) => step.id === 'refs');
-  assert.match(collect.run, /imagetools inspect "\$repo:sha-\$GITHUB_SHA"/u);
+  assert.match(collect.run, /lookup_digest "\$repo:sha-\$GITHUB_SHA"/u);
 });
 
 test(`ci.yml passes force_rebuild to the images and a dispatch on a release candidate pushes the images again, no check, no deploy`, () => {
@@ -375,12 +380,13 @@ test(`with Sonar disabled the verdict neither needs nor expects a sonar job`, ()
 
 test(`ci.imageCache registry caches the layers in the registry, deploy.platforms adds QEMU for another architecture`, () => {
   const registry = parseWorkflow(rendered({ ...TWO, imageCache: 'registry' })['images']!);
-  const build = registry.jobs.image.steps.find((step: Doc) => String(step.uses).startsWith('docker/build-push-action@'));
-  assert.equal(build.with['cache-from'], 'type=registry,ref=${{ steps.names.outputs.repo }}:buildcache');
-  assert.match(build.with['cache-to'], /type=registry,ref=\{0\}:buildcache,mode=max/u);
+  const build = registry.jobs.image.steps.find((step: Doc) => step.name === 'build and push the image');
+  assert.equal(build.env.CACHE_FROM, 'type=registry,ref=${{ steps.names.outputs.repo }}:buildcache');
+  assert.match(build.env.CACHE_TO, /type=registry,ref=\{0\}:buildcache,mode=max/u);
+  assert.equal(registry.jobs.image.steps.some((step: Doc) => String(step.uses).startsWith('crazy-max/ghaction-github-runtime@')), false, 'a registry cache needs no job runtime');
   const arm = parseWorkflow(rendered({ ...TWO, environments: [{ ...environment('prod/app'), platforms: ['linux/amd64', 'linux/arm64'] }] })['images']!);
-  const armBuild = arm.jobs.image.steps.find((step: Doc) => String(step.uses).startsWith('docker/build-push-action@'));
-  assert.equal(armBuild.with.platforms, 'linux/amd64,linux/arm64');
+  const armBuild = arm.jobs.image.steps.find((step: Doc) => step.name === 'build and push the image');
+  assert.match(armBuild.run, /--platform linux\/amd64,linux\/arm64 /u);
   assert.ok(arm.jobs.image.steps.some((step: Doc) => String(step.uses).startsWith('docker/setup-qemu-action@')));
 });
 

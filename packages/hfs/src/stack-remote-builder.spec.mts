@@ -70,7 +70,7 @@ test('with ci.imageBuilder remote every image job tries the remote builder first
     const steps: Doc[] = images.jobs[id].steps;
     const remote = stepIndex(steps, (step) => step.id === 'builder');
     const setup = stepIndex(steps, (step) => String(step.uses).startsWith('docker/setup-buildx-action@'));
-    const build = stepIndex(steps, (step) => String(step.uses).startsWith('docker/build-push-action@'));
+    const build = stepIndex(steps, (step) => step.name === 'build and push the image');
     const cleanup = stepIndex(steps, (step) => step.name === 'remove the remote builder');
     assert.ok(remote >= 0 && remote < setup && setup < build && build < cleanup && cleanup === steps.length - 1, `${id}: remote, fallback, build, cleanup in order`);
     assert.equal(steps[setup].if, "${{ steps.builder.outputs.remote != 'true' }}");
@@ -118,7 +118,7 @@ test('a multi-architecture build stays on the runner even when the remote builde
 
 test('the remote builder caches in the registry, never the GitHub Actions cache a daemon off the runner cannot reach (nivoos v0.0.23)', () => {
   const images = rendered({ ...STACK, imageBuilder: 'remote' })['images']!;
-  assert.match(images, /cache-from: type=registry,ref=\$\{\{ steps\.names\.outputs\.repo \}\}:buildcache/u);
+  assert.match(images, /CACHE_FROM: type=registry,ref=\$\{\{ steps\.names\.outputs\.repo \}\}:buildcache/u);
   assert.doesNotMatch(images, /type=gha/u);
   assert.match(rendered({ ...STACK })['images']!, /type=gha/u, 'the runner alone keeps the declared cache (gha by default)');
 });
@@ -185,7 +185,7 @@ test('with ci.imageBuilder buildkit-host every image job on the own runner build
     const steps: Doc[] = images.jobs[id].steps;
     const builder = stepIndex(steps, (step) => step.name === 'builder of the runner (BUILDKIT_HOST)');
     const hosted = stepIndex(steps, (step) => String(step.uses).startsWith('docker/setup-buildx-action@'));
-    const build = stepIndex(steps, (step) => String(step.uses).startsWith('docker/build-push-action@'));
+    const build = stepIndex(steps, (step) => step.name === 'build and push the image');
     const cleanup = stepIndex(steps, (step) => step.name === 'remove the builder entry');
     assert.ok(builder >= 0 && builder < hosted && hosted < build && build < cleanup && cleanup === steps.length - 1, `${id}: builder, hosted builder, build, cleanup in order`);
     assert.equal(steps[builder].if, `\${{ ${OWN} }}`);

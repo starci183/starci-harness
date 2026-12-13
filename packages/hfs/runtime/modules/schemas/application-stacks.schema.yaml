@@ -503,6 +503,13 @@ $defs:
           (`docker buildx create --driver remote`), with no fallback: a runner without it fails the job by name; on the hosted image it is the runner's builder.
         enum: [runner, remote, buildkit-host]
         default: runner
+      imageMaxParallel:
+        description: >-
+          How many image builds of images.yml run at once (strategy.max-parallel of its build matrix; fail-fast stays false). Default 4: a burst of one
+          job per image opens that many simultaneous ssh/buildx connections to a remote BuildKit and some fail at connection setup. A positive integer.
+        type: integer
+        minimum: 1
+        default: 4
       runner:
         description: >-
           Where the jobs of the managed workflows (ci.yml, images.yml, stack-deploy.yml, cache-verify.yml) run; starci app sync renders every runs-on from it.

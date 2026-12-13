@@ -189,6 +189,19 @@ function retagsOnlyCommitNames(script: string) {
   const targets = [...script.matchAll(/--tag\s+"?([^"\s]+)"?/g)].map((match) => match[1] as string);
   return targets.length > 0 && targets.every((target) => UNGUARDED_TARGET.test(target));
 }
+/**
+ * A build the images workflow runs as bash (`docker buildx build ... --tag ...`, so a transient failure can be retried; it cannot be looped as a `uses:` step): every `--tag` is a commit name
+ * written out in the script (`$REPO:sha-$GITHUB_SHA`), or a variable the step's own `env` sets from the key step's `in_tag` outputs. A release name is never built, only retagged.
+ */
+const BASH_BUILD = /\bdocker\s+buildx\s+build\b/;
+function bashBuildTagsAreCommit(step: Parsed) {
+  const targets = [...String(step.run).matchAll(/--tag\s+"?([^"\s]+)"?/g)].map((match) => match[1] as string);
+  const fromEnv = (target: string) => {
+    const name = /^\$\{?(\w+)\}?$/.exec(target)?.[1];
+    return name !== undefined && COMMIT_TAG.test(String(step.env?.[name] ?? '').trim());
+  };
+  return targets.length > 0 && targets.every((target) => UNGUARDED_TARGET.test(target) || fromEnv(target));
+}
 function imageTagsAreCommit(value: Parsed) {
   if (typeof value !== 'string') return false;
   const tags = value.split(/[\n,]+/).map((tag) => tag.trim()).filter(Boolean);
@@ -217,6 +230,11 @@ function imageFindings(file: string, workflow: Parsed, version: string) {
       if (typeof step.run === 'string' && /\bimagetools\s+create\b/.test(step.run) && !retagsOnlyCommitNames(step.run) && !retagIsGuarded(job, step)) {
         findings.push(found(HFS_RELEASE_TAG_MISMATCH, file, `${file} job ${name} retags an image outside a release guard; put it after a step \`if: \${{ inputs.release }}\` that rejects a ref other than refs/tags/v*, and under \`if: \${{ inputs.release && ... }}\``, { job: name }));
       }
+      if (typeof step.run === 'string' && BASH_BUILD.test(step.run) && /--tag\b/.test(step.run)) {
+        builds += 1;
+        if (!checkoutPreservesRef(job) || !bashBuildTagsAreCommit(step)) findings.push(found(HFS_RELEASE_TAG_MISMATCH, file, `${file} job ${name} must build the checked-out ref and tag every image with sha-\${GITHUB_SHA} or the in-<key> source tag (the release name v<package.json version> is a retag, never a build)`, { job: name }));
+        continue;
+      }
       if (!(step.uses ?? '').startsWith('docker/build-push-action@')) continue;
       builds += 1;
       const guarded = tagOnlyTrigger(workflow) || refProof(job.if) === RELEASE_REF || refProof(step.if) === RELEASE_REF;
@@ -224,7 +242,7 @@ function imageFindings(file: string, workflow: Parsed, version: string) {
       if (!checkoutPreservesRef(job) || !(imageTagsAreCommit(step.with?.tags) || (guarded && imageTagIsRelease(step.with?.tags, version)))) findings.push(found(HFS_RELEASE_TAG_MISMATCH, file, `${file} job ${name} must build the checked-out ref and tag every image with sha-\${{ github.sha }} (the release name v<package.json version> is a guarded retag of that digest), or tag with v<version> or github.ref_name under a release-tag guard`, { job: name }));
     }
   }
-  if (!builds) findings.push(found(HFS_RELEASE_TAG_MISMATCH, file, `${file} has no verifiable release image tags; declare docker/build-push-action tags from the release ref`));
+  if (!builds) findings.push(found(HFS_RELEASE_TAG_MISMATCH, file, `${file} has no verifiable release image tags; declare the image build tags (docker/build-push-action tags or the --tag flags of a docker buildx build) from the release ref`));
   return findings;
 }
 
