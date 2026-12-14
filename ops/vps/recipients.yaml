@@ -29,8 +29,9 @@ servers:
 # per project). Its private half lives only in that repository's Actions secret SOPS_AGE_KEY; it is never shared by two apps, and it is never the
 # harness, a server or a backup key (the policy refuses either). An app without an entry deploys from the owner machine or the server.
 apps:
-  nivoos-lite:
-    ci: age1rzu93xfhr4gv58elpqvkjm6wernq9unet8zj24sc9x4yp5zrhcsqm6zpct
+  # NIVO (project nivoos, renamed from nivoos-lite 2026-12-11): the key of the GitHub Environment prod-control (2026-12-12), its private half only there.
+  nivoos:
+    ci: age12tq5yx6vzsa0m2wk2gvc6c9s7xhfng8wace9pxx4x46zht4nt5eqrcxkyf
   starci-next:
     ci: age1r5sg06278pzgfhus06xa5u3z60veulyn9weh0dtukzkeeh5khseqjzz0wj
 # The recipient set each environment's rule and members hold, exactly: `harness`, `server` (the server whose key the environment records as
