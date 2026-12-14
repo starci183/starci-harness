@@ -134,7 +134,8 @@ slot or rule is the authority, not this page.
   the declared arguments come from the caller, each checked against its kind (`token` `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`, `text` letters, marks, digits, single spaces
   and `. _ -`, at most 80) and passed as `--<key> <value>`, two argv entries, never a shell string; one `--arg` may hold several pairs (`username=a name=First Admin`).
   An undeclared command (`STACK_RUN_COMMAND_UNDECLARED`) or argument (`STACK_RUN_COMMAND_ARG`) is refused before any server is reached. ONE remote `bash -s`
-  script first proves that age encrypts to every recipient and that the Deployment exists (else nothing runs), makes a password of 32 letters and digits from
+  script first proves that age encrypts to every recipient and that the Deployment exists (else nothing runs; age runs as the deploy user, never root: one on PATH,
+  else the pinned static release installed without sudo into `$HOME/.local/share/starci/bin`), makes a password of 32 letters and digits from
   `/dev/urandom`, pipes it to the command from the builtin `printf`, masks it in the command's output (which is then withheld), and only when the command
   exits 0 prints the armor; a failed command's password is dropped. The password is never an argument, an environment variable of the pod, a file, an output
   line or a CI log line, and never reaches the CI runner. CI runs it as the operation `run-command` of `k3s-deploy.yml` (inputs `command` and `args`, the same

@@ -5,7 +5,8 @@
 // `--<key> <value>`, two separate argv entries of `kubectl exec -i ... -- <argv>` (never a shell string the server re-parses). One `--arg` may hold several
 // pairs (`--arg "username=thay name=Thay Hien"`): a word `key=...` starts a pair and the words after it, until the next one, continue its value.
 // One remote `bash -s` script does everything that touches the password, and it never leaves that shell in clear:
-//   1. before anything runs: age must be on the server and encrypt to every recipient, and the Deployment must exist;
+//   1. before anything runs: age must be on the server and encrypt to every recipient, and the Deployment must exist; age runs as the deploy user, never
+//      root: one already on PATH, else the pinned static release the verb installs without sudo into the user's own folder (age-install.mts installAgeForUser);
 //   2. the password is made ON THE SERVER from /dev/urandom: 32 letters and digits with an upper case letter, a lower case one and a digit;
 //   3. it goes to the command on stdin from the shell builtin printf (never an argument, an environment variable of the pod, or a file);
 //   4. the command's output (stdout and stderr) is searched for the password: a hit is replaced by *** and the output is withheld;
@@ -17,7 +18,7 @@ import type { StackContext } from './context.mjs';
 import { failure, refusal } from './errors.mjs';
 import { k3sOf, prefixOf, reachable } from './k3s.mjs';
 import type { K3sDeploy } from './k3s.mjs';
-import { installAge } from './age-install.mjs';
+import { USER_AGE_PATH, installAgeForUser } from './age-install.mjs';
 import { shellQuote, withRunner } from './remote.mjs';
 import type { ActionResult, RunnerDeps, SshOptions } from './remote.mjs';
 
@@ -95,6 +96,7 @@ export function runCommandScript(k3s: K3sDeploy['k3s'], input: { command: K3sCom
   const { command } = input;
   return [
     'set -euo pipefail', 'umask 077',
+    USER_AGE_PATH,
     `k() { ${tool}kubectl "$@"; }`,
     `ns=${shellQuote(k3s.namespace)}`, `target=${shellQuote(`deployment/${command.deployment}`)}`,
     `container=(${command.container ? `-c ${shellQuote(command.container)}` : ''})`,
@@ -168,11 +170,9 @@ export async function runCommand(ctx: StackContext, config: DeployConfig, option
   if (options.execute !== true) return { ok: true, lines: [...plan.map((line) => `dry run: would ${line}`), 'dry run: nothing was run; add --execute'], data: { ...names, ran: false } };
   return withRunner(ctx, config, options, deps, (run, notes): ActionResult => {
     const lines = [...notes];
-    if (run('command -v age >/dev/null 2>&1').status !== 0) {
-      const problems: string[] = [];
-      installAge(run, { note: (text: string) => { lines.push(text); }, bad: (text: string) => { problems.push(text); } });
-      if (problems.length) throw failure('STACK_RUN_COMMAND_NO_AGE', `age is not on the server and could not be installed: ${problems.join('; ')}; nothing was run`);
-    }
+    const problems: string[] = [];
+    installAgeForUser(run, { note: (text: string) => { lines.push(text); }, bad: (text: string) => { problems.push(text); } });
+    if (problems.length) throw failure('STACK_RUN_COMMAND_NO_AGE', `age is not on the server and could not be installed: ${problems.join('; ')}; nothing was run`);
     const made = run('bash -s', { input: runCommandScript(k3s.k3s, { command, argv }) });
     if (made.status !== 0) {
       const said = `${made.stderr}\n${made.stdout}`.replaceAll('\r', '').split('\n').map((line) => line.trim()).filter(Boolean).slice(-6);
