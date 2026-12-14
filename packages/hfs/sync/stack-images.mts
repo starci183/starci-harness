@@ -546,10 +546,10 @@ function reuseStep(plans: readonly ImagePlan[], options: ImageJobOptions): strin
       '      with_retry "tag $MIRROR:sha-$GITHUB_SHA"',
     ] : []),
     '      echo "hit=true" >> "$GITHUB_OUTPUT"',
-    '      echo "$REPO: not built, the source $KEY is already built as $own_digest" | tee -a "$GITHUB_STEP_SUMMARY"',
+    '      echo "$REPO: reused $own_digest (fingerprint match: source $KEY), not rebuilt" | tee -a "$GITHUB_STEP_SUMMARY"',
     '    else',
     '      echo "hit=false" >> "$GITHUB_OUTPUT"',
-    '      echo "$REPO: no build of the source $KEY yet, building" | tee -a "$GITHUB_STEP_SUMMARY"',
+    '      echo "$REPO: rebuilt (no build of the source $KEY yet)" | tee -a "$GITHUB_STEP_SUMMARY"',
     '    fi',
     '    rm -f "$ATTEMPT_LOG"',
   ];
@@ -646,6 +646,8 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], opt
     '    IN_TAG: ${{ steps.key.outputs.in_tag }}',
     ...(mirror ? ['    MIRROR: ${{ steps.names.outputs.mirror }}', '    IN_TAG_MIRROR: ${{ steps.key.outputs.in_tag_mirror }}'] : []),
     '    LABEL: ${{ steps.key.outputs.label }}',
+    // The reuse step logs `reused <digest>` or `rebuilt`; a build it never looked up for (no source key, force_rebuild, a run that does not push) logs its own line.
+    '    LOOKED_UP: ${{ steps.reuse.outcome }}',
     ...imageCacheLines(cache).map(line => `    ${line.replace(/^cache-from:/u, 'CACHE_FROM:').replace(/^cache-to:/u, 'CACHE_TO:')}`),
     '  run: |',
     '    set -euo pipefail',
@@ -665,6 +667,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], opt
     `      docker buildx build --file "$DOCKERFILE" --platform ${platforms.join(',')} --sbom=true --provenance=mode=max "\${tags[@]}" "\${flags[@]}" . 2>&1 | tee "$ATTEMPT_LOG"`,
     '    }',
     '    with_retry "image build of $REPO"',
+    '    if [[ "${LOOKED_UP:-}" != success ]]; then echo "$REPO: rebuilt (no fingerprint lookup: no source key, force_rebuild or a run that does not push)"; fi',
     '    rm -f "$ATTEMPT_LOG"',
     ...(shared ? [
       '- name: the other names of this build',

@@ -87,8 +87,8 @@ the commit lacks are listed, never a failure (a hotfix lands without records). I
 ### The verdict of a red run
 
 `check --fresh --verdict <file>` writes `starci/check-verdict@1`: the sha it ran on, `forged` (how many committed records it found forged or contradicted),
-and `unverified`, every cached step (`{dir, step}`) that ran red or was skipped behind a red install or build, so the steps that depend on a failed build are
-named by the gate itself. The nightly uploads the file as the artifact `cache-verify-verdict`, red or green. When the newest run is red, the full gate
+`unverified`, every cached step (`{dir, step}`) that ran red or was skipped behind a red install or build, so the steps that depend on a failed build are
+named by the gate itself, and `reused`, how many cached steps it reused instead of running (0 under `--fresh`). The nightly uploads the file as the artifact `cache-verify-verdict`, red or green. When the newest run is red, the full gate
 downloads it (`gh run download`) and decides:
 
 | the red run's verdict | the full gate |
@@ -96,7 +96,8 @@ downloads it (`gh run download`) and decides:
 | names steps that did not verify, `forged` is 0, the sha is the run's | every record is reused except those steps' (they run, with the steps skipped behind a failed build); the `cache:` line lists them |
 | `forged` above 0: a record's replay disagreed, or one was edited | nothing is reused: the security case, a record may be wrong anywhere |
 | missing, expired, unreadable, another schema or another sha | nothing is reused |
-| red, but `unverified` empty and `forged` 0 (a failure no step explains, such as a light gate) | nothing is reused |
+| red, `unverified` empty, `forged` 0 and `reused` 0 (every cached step ran green: red for a light gate, which no record stands for and the full gate runs fresh anyway) | every record is reused |
+| red, `unverified` empty and `forged` 0, but `reused` above 0 or absent (it does not show that every step ran) | nothing is reused |
 
 Why only the named steps, and no walk over the nodes that depend on a failed node. A record's key holds its node's whole source closure (the node and every
 node it can read), and the nightly recomputes every record for real, so each green verdict of a step already stands on the code of everything it reads. A failed

@@ -46,6 +46,11 @@ export interface PassInput {
   readonly secrets: boolean;
   /** A seam for specs. */
   readonly machine?: MachineFn | undefined;
+  /**
+   * A workspace package the sides read through its build output failed to build this run: the whole-program steps then judge an incomplete program, so they
+   * write no record (the next run with the package built writes the true one) and a held record is still served.
+   */
+  readonly unbuilt?: boolean | undefined;
 }
 
 const compact = (finding: CheckFinding): Finding => ({
@@ -91,6 +96,7 @@ export async function runStructurePass(session: CheckSession, input: PassInput):
         return JSON.parse(JSON.stringify({ findings: emitted.findings, apps: emitted.apps })) as JsonValue;
       },
       compact: (value) => ((value as { findings: CheckFinding[] }).findings).map(compact),
+      store: () => input.unbuilt !== true,
     });
     if (emit.reused) reused += 1; else checked += 1;
     const value = emit.value as { findings: CheckFinding[]; apps: unknown[] };
@@ -107,7 +113,7 @@ export async function runStructurePass(session: CheckSession, input: PassInput):
     if (held?.data !== undefined) { reasons[side] = true; reused += 1; return hostData(held.data, session.root, path.sep) as unknown as MachineReport; }
     const report = baseMachine(call);
     checked += 1;
-    if (session.unchanged(key.inputs, key.hashes)) {
+    if (input.unbuilt !== true && session.unchanged(key.inputs, key.hashes)) {
       records.put({ path: side, step: 'machine', hash: key.key, findings: [...report.violations, ...report.errors].map((item) => ({ path: item.path ?? side, line: item.line ?? 0, column: item.column ?? 0, rule: item.ruleId, message: item.message })), data: portableData(JSON.parse(JSON.stringify(report)) as JsonValue, session.root) });
     }
     return report;
@@ -122,7 +128,7 @@ export async function runStructurePass(session: CheckSession, input: PassInput):
       if (held?.data !== undefined) { reused += 1; return hostData(held.data, session.root, path.sep) as unknown as ReturnType<typeof compute>; }
       const found = compute();
       checked += 1;
-      if (session.unchanged(key.inputs, key.hashes)) {
+      if (input.unbuilt !== true && session.unchanged(key.inputs, key.hashes)) {
         const list = found as unknown as CheckFinding[];
         records.put({ path: side, step: 'unused-symbol', hash: key.key, findings: list.map(compact), data: portableData(JSON.parse(JSON.stringify(found)) as JsonValue, session.root) });
       }
