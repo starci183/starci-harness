@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.253 - 2026-12-14
+
+- Changed: the CLI requires @starci/hfs@6.17.78, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 ## 1.1.0-alpha.252 - 2026-12-14
 
 - Changed (h-config-only-release, `core/release/check-cache.ts` `trustOf`, `verdictOf`): the verdict of `check --fresh --verdict` (`starci/check-verdict@1`) also counts the cached steps it reused (`reused`, 0 under `--fresh`). A red nightly `cache-verify.yml` whose verdict names no step, found nothing forged and reused nothing ran every cached step green (it is red for a light gate no record stands for), so `check --release` now trusts every record instead of none. A verdict without the count keeps the old answer (nothing trusted). contexts/harness/check-cache.md "The verdict of a red run".
