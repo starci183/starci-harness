@@ -124,6 +124,7 @@ import { vpsCiVerb } from "./core/vps/ci.js"
 import { vpsMonitorVerb } from "./core/vps/monitor.js"
 import { vpsServiceVerb } from "./core/vps/service.js"
 import { vpsBuildKeyVerb } from "./core/vps/build-key.js"
+import { vpsDeployKeyVerb, vpsSealVerb } from "./core/vps/seal.js"
 import { configListVerb } from "./core/config/list.js"
 import { configGetVerb } from "./core/config/get.js"
 import { configSetVerb } from "./core/config/set.js"
@@ -307,6 +308,8 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     vpsCiVerb,
     vpsServiceVerb,
     vpsBuildKeyVerb,
+    vpsSealVerb,
+    vpsDeployKeyVerb,
     vpsDomainVerb,
     vpsCloudflareVerb,
     configListVerb,
