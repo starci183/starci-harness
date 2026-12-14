@@ -146,6 +146,7 @@ import { TYPES_PACKAGE_BUILD_FAILED } from '../cache/built-packages.mjs';
 import { TYPES_CODEGEN_FAILED } from '../cache/codegen.mjs';
 import { newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForApp } from '../cache/app-families.mjs';
 import { CHECK_LEVELS, checkLevelOf, FAST_FAMILIES, FAST_GATES, FAST_SKIPPED, fastLevelLine, runLaneTests, type CheckLevel } from '../cache/fast-level.mjs';
+import { STEP_COST } from '../cache/gate-cost.mjs';
 import { TSC_HEAP_ENV } from '../cache/types-family.mjs';
 import { createDiskSession, type DiskSession } from '../cache/session.mjs';
 import { freshnessFindings } from '../cache/freshness.mjs';
@@ -658,7 +659,8 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   let seamResult: Dynamic;
   let tests: Awaited<ReturnType<typeof runTestForApp>> | undefined;
   const bodies = new Map<StepId, StepBody>();
-  const appInput = (session_: DiskSession, execute: HeavyNodeRun | undefined, parity?: ParityRun): AppRunInput => ({ repoRoot, tracked, session: session_, selected, harness, presets, prettier, execute, parity, env: io.env });
+  // The fast level runs the hfs family without its heavy parts (gate-cost.mts HEAVY_HFS_PARTS), reusing their committed records where they still hold.
+  const appInput = (session_: DiskSession, execute: HeavyNodeRun | undefined, parity?: ParityRun): AppRunInput => ({ repoRoot, tracked, session: session_, selected, harness, presets, prettier, execute, parity, env: io.env, heavy: level !== 'dev' });
   if (io.checkApp !== undefined) {
     const seam = io.checkApp;
     bodies.set('hfs', async () => { seamResult = await seam({ repoRoot, harness, presets, prettier, io, selected, full, use, session: undefined }); });
@@ -667,8 +669,9 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     if (selected.has('format')) bodies.set('format', (step) => runFormatStep(appInput(session, step.execute), parts));
     if (selected.has('db')) bodies.set('db', (step) => runDbStep(appInput(session, step.execute), parts));
     if (selected.has('wiring')) bodies.set('wiring', (step) => runWiringStep(appInput(session, step.execute), parts));
-    // The project checks ext/manifest.json declares (R402) belong to the hfs gate, as the extension's hfs rules do: they run wherever it runs, as their own step.
-    if (selected.has('hfs') && modes.checks !== 'off') bodies.set('checks', async (step) => {
+    // The project checks ext/manifest.json declares (R402) belong to the hfs gate, as the extension's hfs rules do: they run wherever its full form runs, as their own
+    // step. They run commands, so they are a heavy step (gate-cost.mts STEP_COST) and the fast level leaves them to the main cut.
+    if (selected.has('hfs') && modes.checks !== 'off' && (level !== 'dev' || STEP_COST.checks?.cost === 'static')) bodies.set('checks', async (step) => {
       const checked = await runProjectChecks({ repoRoot, run: step.parity, env: io.env, session });
       // The nivoos packages hfs.json declares (R436) are checked here too, as their own lines and their own code.
       const nivoos = await runNivoosPackageChecks({ repoRoot, run: step.parity, env: io.env, session });
@@ -808,6 +811,11 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   // An app keeps main and dev (PROJECT-BRANCH-1): a whole run warns when it has no dev branch.
   const noDev = whole && session !== undefined ? devBranchFinding(repoRoot) : null;
   if (noDev !== null) extra.push(...withWhy([noDev] as Dynamic[], readWhy(skillRoot, [noDev.code])));
+  // The fast level names the heavy hfs parts it left to the main cut (their side changed since their committed record), so a green fast run never reads as their verdict.
+  if (level === 'dev' && session !== undefined && selected.has('hfs')) {
+    const skippedParts = parts.pass?.heavySkipped ?? [];
+    lines.push(skippedParts.length === 0 ? '  hfs heavy parts: every committed record held, nothing left to the main cut' : `  hfs heavy parts: ${skippedParts.join(', ')} left to the main cut (their side changed since the committed record)`);
+  }
   // The commits since the base, the index and the work tree of a whole run are the judged set of the gallery coupling.
   if (session !== undefined && ((whole && selected.has('hfs')) || level === 'dev')) {
     const landing = landingBase(repoRoot, io.env, profile.branch);

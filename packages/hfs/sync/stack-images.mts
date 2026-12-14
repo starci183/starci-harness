@@ -231,7 +231,8 @@ const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/u;
 /**
  * The first step of every job of k3s-deploy.yml (owner 2026-12-11 "Chỉ bạn được bấm"): an environment that declares deploy.dispatch.actors deploys
  * only by a manual run (workflow_dispatch) that one of them started and that runs on the tag its input `tag` names; any other event or actor fails the
- * job before any secret is read. A run of an environment without actors (deploy.auto, called by ci.yml) passes, as does its manual run on a tag.
+ * job before any secret is read. The one exception is operation preflight on a release tag push by one of them (ci.yml calls it before the images; it deploys
+ * nothing). A run of an environment without actors (deploy.auto, called by ci.yml) passes, as does its manual run on a tag.
  */
 export function dispatchGuardSteps(environments: readonly DeployEnvironment[]): string[] {
   const guarded = environments.filter(entry => entry.kind === 'k3s' && (entry.actors ?? []).length > 0);
@@ -243,10 +244,15 @@ export function dispatchGuardSteps(environments: readonly DeployEnvironment[]): 
     '    TRIGGERING_ACTOR: ${{ github.triggering_actor }}',
     '    EVENT: ${{ github.event_name }}',
     '    TAG: ${{ inputs.tag }}',
+    '    OPERATION: ${{ inputs.operation }}',
     '  run: |',
     '    allowed=""',
     ...(guarded.length ? ['    case "$STACK_UNIT" in', ...guarded.map(entry => `      ${entry.name}) allowed=" ${(entry.actors ?? []).join(' ')} " ;;`), '    esac'] : []),
-    '    if [[ -n "$allowed" ]]; then',
+    // The preflight of a release tag pushed by one of the actors (ci.yml calls it, the event is that push) reads and deploys nothing: it may run before the images.
+    '    if [[ -n "$allowed" && "$OPERATION" == preflight && "$EVENT" == push ]]; then',
+    '      [[ "$GITHUB_REF" == refs/tags/v* ]] || { echo "::error::the preflight of $STACK_UNIT runs on a release tag push only"; exit 1; }',
+    '      [[ "$allowed" == *" $ACTOR "* && "$allowed" == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::$STACK_UNIT is preflighted only on a release tag pushed by:$allowed- this tag was pushed by $TRIGGERING_ACTOR"; exit 1; }',
+    '    elif [[ -n "$allowed" ]]; then',
     '      [[ "$EVENT" == workflow_dispatch ]] || { echo "::error::$STACK_UNIT deploys only by a manual run of this workflow (Actions > deploy k3s > Run workflow), never by $EVENT"; exit 1; }',
     '      [[ "$allowed" == *" $ACTOR "* && "$allowed" == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::$STACK_UNIT is deployed only by:$allowed- this run was started by $TRIGGERING_ACTOR"; exit 1; }',
     '    fi',
@@ -1010,7 +1016,50 @@ function ciDeployVariables(stack: DeclaredStack, collected: boolean): Record<str
       ...(isK3s(environment) ? [] : ['    auto: true', ...(collected ? ['    images: ${{ needs.images.outputs.refs }}'] : []), '    ci_run: ${{ needs.plan.outputs.ci_run }}']),
     ], '  ');
   });
-  return { ciDeployJobs: jobs.length ? `\n${jobs.join('\n\n')}\n` : '' };
+  return { ciDeployJobs: jobs.length ? `\n${jobs.join('\n\n')}\n` : '', ...ciPreflightVariables(stack.environments ?? []) };
+}
+
+/**
+ * The k3s units a release tag run of ci.yml preflights: the ones it deploys (deploy.auto) and the ones only a manual run by their actors deploys (deploy.dispatch).
+ * A unit with approval reviewers is left out: its GitHub Environment would hold the images for a reviewer; its deploy job still runs the preflight first.
+ */
+export const preflightUnits = (environments: readonly DeployEnvironment[]): DeployEnvironment[] => environments.filter(environment => isK3s(environment) && environment.approval !== 'reviewers' && (environment.auto || (environment.actors ?? []).length > 0));
+
+/**
+ * The preflight of ci.yml (contexts/project/edition.md "Deploy targets"): one call of k3s-deploy.yml with operation preflight per k3s unit a release deploys, on a release
+ * tag run only, and the images job waits for every one of them, so a cluster that cannot take the release (a chart that does not render, a Secret or key missing, a
+ * probe that fails, a server tool missing) fails the run with a named reason before anything is built. On any other run the preflight jobs are skipped and the
+ * images job runs as before; without a k3s unit nothing changes:
+ *   ciPreflightJobs  the jobs, before the images job
+ *   ciImagesNeeds    the needs of the images job
+ *   ciImagesIf       its condition: a skipped preflight lets it run, a failed one stops it
+ *   verdictPreflightNeed, verdictPreflightCheck   the verdict needs every preflight and wants it green on a release tag, idle on any other run
+ */
+function ciPreflightVariables(environments: readonly DeployEnvironment[]): Record<string, string> {
+  const units = preflightUnits(environments);
+  if (units.length === 0) return { ciPreflightJobs: '', ciImagesNeeds: 'plan', ciImagesIf: "${{ needs.plan.outputs.images == 'true' }}", verdictPreflightNeed: '', verdictPreflightCheck: '' };
+  const ids = units.map(environment => `preflight-${unitSlug(environment.name)}`);
+  const jobs = units.map((environment, index) => lines([
+    `${ids[index]}:`,
+    '  needs: plan',
+    "  if: ${{ needs.plan.outputs.release == 'true' }}",
+    '  permissions:', '    contents: read',
+    `  uses: ./.github/workflows/${K3S_DEPLOY_WORKFLOW}`,
+    // The preflight reads the unit's sealed CI transport like the deploy does: the Environment's SOPS_AGE_KEY reaches the called workflow only inherited.
+    '  secrets: inherit',
+    '  with:',
+    `    environment: ${(parseUnit(environment.name) as StackUnit).env}`,
+    `    stack: ${(parseUnit(environment.name) as StackUnit).stack}`,
+    '    operation: preflight',
+  ], '  '));
+  const passed = ids.map(id => `(needs.${id}.result == 'success' || needs.${id}.result == 'skipped')`).join(' && ');
+  return {
+    ciPreflightJobs: `${jobs.join('\n\n')}\n\n`,
+    ciImagesNeeds: `[plan, ${ids.join(', ')}]`,
+    ciImagesIf: `\${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.images == 'true' && ${passed} }}`,
+    verdictPreflightNeed: ids.map(id => `, ${id}`).join(''),
+    verdictPreflightCheck: `\n          for job in ${ids.join(' ')}; do if [[ "$RELEASE" == true ]]; then expect "$job" success; else expect "$job" idle; fi; done`,
+  };
 }
 
 /** The repository variable that pauses the automatic deploy of a ci-key unit: STARCI_DEPLOY_PAUSED_<ENV>_<STACK>, its slug upper-cased, - as _. */
@@ -1071,6 +1120,7 @@ function releaseEnvironment(environments: Record<string, string[]>): string {
  *   imageJobs, imageWorkflowOutputs   the build and collect jobs and the output of images.yml
  *   ciImageSecrets   with ci.imageBuilder remote: `secrets: inherit` on the images call of ci.yml, so images.yml reads the builder secrets
  *   ciDeployJobs     the deploy jobs of ci.yml (one per environment with deploy.auto: stack-deploy.yml for Swarm, k3s-deploy.yml for k3s)
+ *   ciPreflightJobs, ciImagesNeeds, ciImagesIf   the preflight jobs of ci.yml and the images job waiting for them (ciPreflightVariables)
  *   stackDispatchEnvironment, stackDispatchStack, stackJobEnvironment, stackPausedVariable   the dispatch choices and the custody of the swarm units (custodyVariables)
  *   k3sDispatchEnvironment, k3sDispatchStack   the dispatch choices of k3s-deploy.yml (the environments and stacks of the k3s units)
  *   k3sUnits, stackUnits   the declared units (`<env>/<stack>`, space-separated) the first step of each deploy job admits

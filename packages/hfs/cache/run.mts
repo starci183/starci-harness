@@ -38,6 +38,8 @@ export interface AppRunInput {
   /** The governed command port of the step: with it the structure step generates the app's wire types first (see `runStructureStep`). */
   readonly parity?: ParityRun | undefined;
   readonly env?: NodeJS.ProcessEnv | undefined;
+  /** False at the fast level: the structure step runs without the heavy hfs parts (gate-cost.mts HEAVY_HFS_PARTS). Default true. */
+  readonly heavy?: boolean | undefined;
   /** A seam for specs: the architecture machine of the structure pass. */
   readonly machine?: MachineFn | undefined;
 }
@@ -83,7 +85,7 @@ export async function runStructureStep(input: AppRunInput, parts: AppPassParts):
     if (generated.state === 'failed') unbuilt = true;
     else if (built.length > 0) unbuilt = (await buildPackages({ session: input.session, repoRoot: input.repoRoot, built, toolCacheDir: toolCacheDir(input.repoRoot, env), env, run: input.parity })).failed.length > 0;
   }
-  parts.pass = await runStructurePass(input.session, { repoRoot: input.repoRoot, harness: input.harness, presets: input.presets, tracked: input.tracked, hfs: selected.has('hfs'), secrets: selected.has('secrets'), execute: input.execute, machine: input.machine, unbuilt });
+  parts.pass = await runStructurePass(input.session, { repoRoot: input.repoRoot, harness: input.harness, presets: input.presets, tracked: input.tracked, hfs: selected.has('hfs'), secrets: selected.has('secrets'), execute: input.execute, machine: input.machine, unbuilt, heavy: input.heavy !== false });
 }
 
 /** The format step. */

@@ -294,5 +294,5 @@ test('the deploy workflows take environment and stack: GitHub Environment <env>-
   const template = fs.readFileSync(new URL('../templates/app/ci-workflows/github/workflows/k3s-deploy.yml', import.meta.url), 'utf8');
   assert.match(template, /STACK_UNIT: \$\{\{ inputs\.environment \}\}\/\$\{\{ inputs\.stack \}\}/);
   assert.match(template, /group: k3s-\$\{\{ inputs\.environment \}\}-\$\{\{ inputs\.stack \}\}/);
-  for (const job of template.split(/\n {2}(?=deploy:|rollback:)/).slice(1)) assert.match(job, /steps:\n\{\{k3sDispatchGuard\}\}\n {6}- name: a declared k3s unit\n/, 'the actor and tag guard first, then the unit check');
+  for (const job of template.split(/\n {2}(?=preflight:|deploy:|rollback:)/).slice(1)) assert.match(job, /steps:\n\{\{k3sDispatchGuard\}\}\n {6}- name: a declared k3s unit\n/, 'the actor and tag guard first, then the unit check');
 });

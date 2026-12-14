@@ -6,6 +6,7 @@
 //   status    the helm release (status, revision, history) and the readiness of its workloads, read-only
 //   rotate-login  (rotate-login.mts) a database login's password, made on the server, written into the cluster's Secret keys
 //   rollback  `helm rollback` to the previous revision or --release <revision>; dry run unless --execute
+//   preflight (preflight.mts) the render, the referenced Secrets by key name, the probes and the server tools, before a release builds its images
 // The server is reached exactly as the Swarm verbs reach it (remote.mts: the sealed owner-machine session, --ssh-cmd, or the CI alias after `connect`).
 // Kubernetes Secrets are made from the sealed members and go to `kubectl apply -f -` on stdin, never into an argument, a file, a line or the journal.
 import path from 'node:path';
@@ -139,7 +140,7 @@ export function manifests(ctx: StackContext, config: K3sDeploy, { open = true }:
 }
 
 /** The sources and the order of the archive: the chart under `chart/`, the committed value files under `values/`, the generated values last. */
-function archive(config: K3sDeploy, generated: Record<string, unknown>): PackFile[] {
+export function archive(config: K3sDeploy, generated: Record<string, unknown>): PackFile[] {
   const { k3s } = config;
   const chartDir = path.join(config.repoRoot, k3s.chart);
   if (!fs.existsSync(path.join(chartDir, 'Chart.yaml'))) throw refusal('STACK_K3S_CHART', `${k3s.chart}/Chart.yaml does not exist`);
@@ -164,7 +165,7 @@ export function installScript(k3s: K3sConfig, timeoutSeconds: number): string {
 
 const secondsOf = (config: K3sDeploy, options: K3sOptions): number => options.timeoutSeconds ?? config.k3s.timeoutSeconds;
 
-function checkSha(options: K3sOptions): void {
+export function checkSha(options: Pick<K3sOptions, 'sourceSha' | 'tag'>): void {
   if (options.sourceSha !== undefined && !SOURCE_SHA.test(options.sourceSha)) throw refusal('STACK_SOURCE_SHA_INVALID', 'sourceSha must be 7 to 64 lowercase hex characters');
   if (options.tag !== undefined && !RELEASE_TAG.test(options.tag)) throw refusal('STACK_RELEASE_TAG_INVALID', `--tag takes a release tag v<major>.<minor>.<patch>, not ${JSON.stringify(options.tag)}`);
   if (options.tag !== undefined && options.sourceSha !== undefined) throw refusal('STACK_USAGE', '--tag and --sha both name the images: give one');

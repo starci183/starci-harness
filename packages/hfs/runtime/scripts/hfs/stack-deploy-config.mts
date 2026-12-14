@@ -68,6 +68,13 @@ export type K3sCommandArgKind = 'token' | 'text';
  * only encrypted with age to `recipients`.
  */
 export interface K3sCommand { deployment: string; container: string | null; argv: string[]; args: Record<string, K3sCommandArgKind>; stdin: 'generated-password'; recipients: string[] }
+/** One reachability probe of `stack preflight`, run from inside the cluster before the images are built: an HTTP(S) `url` (2xx or 3xx) or a TCP `tcp` `host:port`. */
+export interface K3sProbe { name: string; url: string | null; tcp: string | null }
+/**
+ * `deploy.k3s.preflight`: what `starci app stack preflight` probes from inside the cluster besides what it always checks (the render, the Secrets the rendered
+ * manifests reference, the server tools): `probes` each run in a short pod of the digest-pinned `image` (a busybox-like image with `wget` and `nc`).
+ */
+export interface K3sPreflight { image: string | null; probes: K3sProbe[] }
 /**
  * `deploy.k3s` (contexts/project/edition.md "Deploy targets"): where and how a k3s environment is installed. `chart` is a path from the repository root, `values` the value files
  * below `.starcistacks/<env>/<stack>/infra/k3s/`; the verbs run `helm upgrade --install --atomic` of `release` in `namespace` on the server named by `remote`.
@@ -76,6 +83,8 @@ export interface K3sConfig {
   namespace: string; release: string; chart: string; values: string[]; timeoutSeconds: number; kubeconfig: string; sudo: boolean; secrets: K3sSecret[];
   /** The named one-shot commands of `deploy.k3s.commands` (empty when none). */
   commands: Record<string, K3sCommand>;
+  /** `deploy.k3s.preflight` (no probe and no image when none is declared). */
+  preflight: K3sPreflight;
   /** The environment names its server in `deploy.remote`: only then do the verbs that reach the server (deploy, verify, status, rollback) run; without it the
    *  release is rolled by hand on the server from what `stack render` writes. */
   remote: boolean;
@@ -163,7 +172,9 @@ const ARGUMENT = /^[A-Za-z0-9_@%+=:,./-]+$/u;
 const UPPER_ENV = KEY;
 
 const FIELDS = {
-  k3s: ['namespace', 'release', 'chart', 'values', 'timeoutSeconds', 'kubeconfig', 'sudo', 'secrets', 'commands'],
+  k3s: ['namespace', 'release', 'chart', 'values', 'timeoutSeconds', 'kubeconfig', 'sudo', 'secrets', 'commands', 'preflight'],
+  k3sPreflight: ['image', 'probes'],
+  k3sProbe: ['name', 'url', 'tcp'],
   k3sSecret: ['name', 'member', 'keys'],
   k3sCommand: ['deployment', 'container', 'argv', 'args', 'stdin', 'recipients'],
   deploy: ['kind', 'k3s', 'stack', 'remote', 'images', 'volumes', 'secrets', 'environment', 'configs', 'passEnv', 'auto', 'dispatch', 'approval', 'custody', 'platforms', 'postDeploy', 'verify', 'jobs', 'tasks', 'backup', 'notify', 'ingress', 'registry', 'renamedFrom', 'dbUpgrade'],
@@ -689,6 +700,40 @@ function k3sCommands(c: Collector, block: Block): Record<string, K3sCommand> {
   return out;
 }
 
+/** A probe's name: what its PASS or FAIL line says. */
+const PROBE_NAME = /^[a-z][a-z0-9-]{0,62}$/u;
+/** A TCP target: a DNS name (a cluster service name, or service.namespace.svc) and a port. */
+const TCP_TARGET = /^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?:[1-9][0-9]{0,4}$/u;
+/** An HTTP(S) URL without spaces, quotes or shell characters ($, (, ), ;, !, *). */
+const PROBE_URL = /^https?:\/\/[A-Za-z0-9.-]+(?::[0-9]{1,5})?(?:\/[A-Za-z0-9._~%/:@&+,=?-]*)?$/u;
+const MAX_PROBES = 16;
+
+/**
+ * `deploy.k3s.preflight`: `{ image, probes: [{ name, url } | { name, tcp }] }`. Each probe names one target and exactly one of `url` (an HTTP(S) URL that answers
+ * 2xx or 3xx from inside the cluster) and `tcp` (`host:port` that accepts a connection); `image` is the digest-pinned image the probe pod runs, required with a probe.
+ */
+function k3sPreflight(c: Collector, block: Block): K3sPreflight {
+  if (block === undefined) return { image: null, probes: [] };
+  if (!closedFields(c, 'deploy.k3s.preflight', block, FIELDS.k3sPreflight, 'deploy.k3s.preflight')) return { image: null, probes: [] };
+  const list = block.probes === undefined ? [] : Array.isArray(block.probes) && block.probes.length <= MAX_PROBES ? block.probes as Block[] : (c.problem('deploy.k3s.preflight.probes', `must list at most ${MAX_PROBES} probes`), []);
+  const probes: K3sProbe[] = [];
+  const names = new Set<string>();
+  list.forEach((entry: Block, index: number) => {
+    const at = `deploy.k3s.preflight.probes[${index}]`;
+    if (!closedFields(c, at, entry, FIELDS.k3sProbe, 'deploy.k3s.preflight.probes')) return;
+    if (!patternField(c, `${at}.name`, entry.name, PROBE_NAME)) return;
+    if (names.has(entry.name)) { c.problem(`${at}.name`, `${entry.name} is named twice`); return; }
+    names.add(entry.name);
+    if ((entry.url === undefined) === (entry.tcp === undefined)) { c.problem(at, 'names exactly one of url (an HTTP(S) URL) and tcp (host:port)'); return; }
+    if (entry.url !== undefined && !patternField(c, `${at}.url`, entry.url, PROBE_URL)) return;
+    if (entry.tcp !== undefined && !patternField(c, `${at}.tcp`, entry.tcp, TCP_TARGET)) return;
+    probes.push({ name: entry.name, url: entry.url ?? null, tcp: entry.tcp ?? null });
+  });
+  if (block.image !== undefined && !PINNED_HELPER_IMAGE.test(String(block.image))) c.problem('deploy.k3s.preflight.image', 'must be a digest-pinned image reference (no all-zero digest)');
+  if (probes.length > 0 && block.image === undefined) c.problem('deploy.k3s.preflight.image', 'a probe runs in a pod of this image: name a digest-pinned image that carries wget and nc (a busybox)');
+  return { image: typeof block.image === 'string' ? block.image : null, probes };
+}
+
 /**
  * `deploy.k3s`: the namespace, the release (default the namespace), the chart path from the repository root (its Chart.yaml must exist), the value files under
  * infra/k3s/ of the environment (each must exist), the atomic timeout, the kubeconfig on the server, `sudo` and the Secrets made from sealed members.
@@ -712,7 +757,7 @@ function k3sBlock(c: Collector, block: Block, probe: DeployProbe, members: Set<s
   return {
     namespace: block.namespace, release: block.release ?? block.namespace, chart: block.chart, values: values.filter((file: unknown): file is string => typeof file === 'string'),
     timeoutSeconds: block.timeoutSeconds ?? DEFAULT_K3S_TIMEOUT_SECONDS, kubeconfig: block.kubeconfig ?? DEFAULT_KUBECONFIG, sudo: flag(c, 'deploy.k3s.sudo', block.sudo, false), secrets: k3sSecrets(c, block.secrets, members),
-    commands: k3sCommands(c, block.commands), remote: false,
+    commands: k3sCommands(c, block.commands), preflight: k3sPreflight(c, block.preflight), remote: false,
   };
 }
 

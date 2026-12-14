@@ -33,6 +33,8 @@ export interface PassResult {
   readonly machineReused: Record<string, boolean>;
   readonly report: FamilyReport | null;
   readonly secretsReport: FamilyReport | null;
+  /** The heavy parts the fast level skipped (their side changed since their record); empty at the full level and whenever every record held. */
+  readonly heavySkipped: readonly string[];
 }
 
 export interface PassInput {
@@ -47,11 +49,19 @@ export interface PassInput {
   /** A seam for specs. */
   readonly machine?: MachineFn | undefined;
   /**
+   * False at the fast level (gate-cost.mts HEAVY_HFS_PARTS): the contract emit, the architecture machine and the unused-symbol analysis serve their committed
+   * record when it still holds (the side they key on is unchanged) and are otherwise skipped, never computed; the file rules run as always. Default true.
+   */
+  readonly heavy?: boolean | undefined;
+  /**
    * A workspace package the sides read through its build output failed to build this run: the whole-program steps then judge an incomplete program, so they
    * write no record (the next run with the package built writes the true one) and a held record is still served.
    */
   readonly unbuilt?: boolean | undefined;
 }
+
+/** The empty report of a machine the fast level skipped (its side changed since its record, so only the main cut computes it). */
+const SKIPPED_MACHINE: MachineReport = { ok: true, files: 0, kinds: [], violations: [], errors: [] };
 
 const compact = (finding: CheckFinding): Finding => ({
   path: finding.path ?? '.', line: finding.line ?? 0, column: finding.column ?? 0, rule: finding.code, message: String(finding.message ?? ''),
@@ -85,7 +95,19 @@ export async function runStructurePass(session: CheckSession, input: PassInput):
   let reused = 0;
   let contracts: PassResult['contracts'] = null;
   const be = beDeclaration(repoRoot);
-  if (input.hfs && be !== null) {
+  const heavy = input.heavy !== false;
+  // The heavy parts the fast level left to the main cut, by name: printed in the family's line and asserted by the specs.
+  const skipped: string[] = [];
+  if (input.hfs && be !== null && !heavy) {
+    const key = keys.get('be');
+    const held = reuse && key !== undefined ? records.matching('be', 'contract-emit', key.key) : undefined;
+    if (held?.data === undefined) { skipped.push('contract-emit'); contracts = { status: 'skipped', reason: 'a heavy part: the fast level leaves it to the main cut' }; } else {
+      reused += 1;
+      const value = held.data as { findings: CheckFinding[]; apps: unknown[] };
+      extra.push(...value.findings.map((finding) => ({ ...finding, side: 'be', path: `be/${finding.path}` })));
+      contracts = { status: 'checked', apps: value.apps };
+    }
+  } else if (input.hfs && be !== null) {
     const bePrefix = 'be/';
     const key = keys.get('be');
     const emit = await scopedStep(session, records, {
@@ -111,6 +133,7 @@ export async function runStructurePass(session: CheckSession, input: PassInput):
     if (key === undefined || call.fast === true || call.paths !== undefined) return baseMachine(call);
     const held = reuse ? records.matching(side, 'machine', key.key) : undefined;
     if (held?.data !== undefined) { reasons[side] = true; reused += 1; return hostData(held.data, session.root, path.sep) as unknown as MachineReport; }
+    if (!heavy) { skipped.push(`machine (${side})`); return SKIPPED_MACHINE; }
     const report = baseMachine(call);
     checked += 1;
     if (input.unbuilt !== true && session.unchanged(key.inputs, key.hashes)) {
@@ -126,6 +149,7 @@ export async function runStructurePass(session: CheckSession, input: PassInput):
       if (key === undefined) return compute();
       const held = reuse ? records.matching(side, 'unused-symbol', key.key) : undefined;
       if (held?.data !== undefined) { reused += 1; return hostData(held.data, session.root, path.sep) as unknown as ReturnType<typeof compute>; }
+      if (!heavy) { skipped.push(`unused-symbol (${side})`); return [] as ReturnType<typeof compute>; }
       const found = compute();
       checked += 1;
       if (input.unbuilt !== true && session.unchanged(key.inputs, key.hashes)) {
@@ -153,6 +177,7 @@ export async function runStructurePass(session: CheckSession, input: PassInput):
   step.tick(tracked.length, reused + filesReused + keyedReused, checked + filesChecked + keyedChecked);
   step.end();
   if (contracts) result.contracts = contracts;
+  if (skipped.length > 0) result.heavySkipped = skipped;
   if (!input.hfs) {
     result.findings = result.findings.filter((finding) => SECRET_CODES.has(finding.code));
     result.counts = summarize(result.findings);
@@ -168,10 +193,11 @@ export async function runStructurePass(session: CheckSession, input: PassInput):
     records.retain('machine', live);
     records.retain('unused-symbol', live);
     records.retain('contract-emit', new Set(['be']));
-    // The always-run rules still record their findings, so the next run can say what is new and what is known.
-    for (const record of findingRecords(result.findings.filter((finding) => !SECRET_CODES.has(finding.code)), session.index.hashOf.bind(session.index), 'hfs')) records.put(record);
+    // The always-run rules still record their findings, so the next run can say what is new and what is known. A pass that skipped a heavy part holds a partial
+    // set, so it leaves those records as the last complete pass wrote them.
+    if (skipped.length === 0) for (const record of findingRecords(result.findings.filter((finding) => !SECRET_CODES.has(finding.code)), session.index.hashOf.bind(session.index), 'hfs')) records.put(record);
     const seen = new Set(result.findings.map((finding) => finding.path ?? '.'));
-    records.retain('hfs', seen);
+    if (skipped.length === 0) records.retain('hfs', seen);
     session.replace(HFS_FOLDER, records.toArray());
   }
   const hfsFindings = result.findings.filter((finding) => !SECRET_CODES.has(finding.code));
@@ -188,5 +214,5 @@ export async function runStructurePass(session: CheckSession, input: PassInput):
     secretsReport = makeReport({ family: 'secrets', mode: secretDecision.mode, reason: secretDecision.reason, checked: filesChecked, reused: filesReused, previous: prior.flatMap((record) => record.findings.map(safeSecretFinding)), current: secretFindings.map((finding) => safeSecretFinding(compact(finding))) });
     session.report(secretsReport);
   }
-  return { result, contracts, machineReused: reasons, report, secretsReport };
+  return { result, contracts, machineReused: reasons, report, secretsReport, heavySkipped: skipped };
 }

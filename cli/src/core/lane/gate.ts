@@ -35,7 +35,7 @@ const INSTALL_MARK = join("node_modules", ".starci-lane-gate-lock")
 /** A file whose change in the merge means node_modules no longer matches the tree. */
 const INSTALL_INPUT = /(?:^|\/)package(?:-lock)?\.json$/
 
-/** The check of `lane gate` (no --push): the FAST level, since a lane lands on dev. */
+/** The check of `lane gate` (no --push): the FAST level, since a lane lands on dev: every static gate and the lane's own heavy ones (packages/hfs/cache/gate-cost.mts). */
 export const LANE_CHECK_ARGS: readonly string[] = ["app", "check", "--env", "prod", "--level", "dev", "--json"]
 
 /** How the gate ended: green, red with findings, out of memory (nobody's fault), or no readable verdict. */
@@ -184,7 +184,7 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
  */
 export const laneGateVerb = defineVerb({
     path: ["lane", "gate"],
-    summary: "the local gate of a lane before it lands: merge origin/dev, npm ci under an npm slot when the merge changed a manifest or lockfile, codegen, then under a gate slot the app's own app check --env prod --level dev (the fast level of a landing on dev: deps, types, the lane's own tests, db; the full gate runs once at the main cut), or --push app push (its pre-push hook runs the fast level once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced dev sync); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no dev sync and no harness dev publish (starci dev promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree, releases its slot)",
+    summary: "the local gate of a lane before it lands: merge origin/dev, npm ci under an npm slot when the merge changed a manifest or lockfile, codegen, then under a gate slot the app's own app check --env prod --level dev (the fast level of a landing on dev: every static gate, hfs rules, secrets, format, db, then deps, types and the lane's own tests; the heavy gates run once at the main cut), or --push app push (its pre-push hook runs the fast level once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced dev sync); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no dev sync and no harness dev publish (starci dev promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree, releases its slot)",
     effect: "remote",
     roles: WRITERS,
     schema: "starci/lane-gate@1",

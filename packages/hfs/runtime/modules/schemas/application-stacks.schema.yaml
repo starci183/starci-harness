@@ -1469,6 +1469,27 @@ $defs:
               maxItems: 16
               uniqueItems: true
               items: {type: string, pattern: '^age1[a-z0-9]+$'}
+      preflight:
+        description: >-
+          What `starci app stack preflight` probes from inside the cluster before a release builds its images (contexts/project/edition.md "Deploy targets"), besides
+          what it always checks (the chart renders with the value files, every Secret and key the rendered manifests reference exists on the cluster, the server
+          tools). Each probe names exactly one of `url` (an HTTP(S) URL that answers 2xx or 3xx) and `tcp` (`host:port` that accepts a connection) and runs in a short
+          pod of `image`, a digest-pinned image carrying wget and nc. Probe only what exists before the deploy (an identity provider, a database outside the chart).
+        type: object
+        additionalProperties: false
+        properties:
+          image: {type: string, pattern: '^[a-z0-9./_-]+(?::[A-Za-z0-9._-]+)?@sha256:[0-9a-f]{64}$'}
+          probes:
+            type: array
+            maxItems: 16
+            items:
+              type: object
+              additionalProperties: false
+              required: [name]
+              properties:
+                name: {type: string, pattern: '^[a-z][a-z0-9-]{0,62}$'}
+                url: {type: string, pattern: '^https?://'}
+                tcp: {type: string, pattern: '^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?:[1-9][0-9]{0,4}$'}
   deployRegistry:
     description: >-
       The image registry and the visibility the app's packages are meant to have. The canon scaffold writes `public`; the value then belongs to the app.

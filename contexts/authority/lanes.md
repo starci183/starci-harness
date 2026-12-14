@@ -91,12 +91,13 @@ unpushed lane commit, and releases. A migration a lane adds is additive and appl
 
 The gate judges the tree once per push, never the branch while a lane works, and a newer push cancels the older run.
 
-A lane lands on dev, so every gate of this section is the FAST level, `app check --env prod --level dev`, once per push: the deps
-check (local-registry pins allowed where hfs.json declares `deps.devAllowsLocalRegistry`), types with its package builds and codegen,
-the lane's own tests (the unit specs its diff touches and the ones whose closure reaches a changed file), and db (a screen's design needs no
-owner approval, owner decision 2026-11-25). The hfs rule sweep, the rule-188 first audits, the ui-audit
-stale and missing blocks, the nivoos package checks, the whole test suite, sonar and coverage run once at the main cut
-(`--level full`); a red full run is fixed in a hardening lane before the cut. screen.yaml and audit records may be completed there.
+A lane lands on dev, so every gate of this section is the FAST level, `app check --env prod --level dev`, once per push. The levels split by cost
+([project/cicd.md](../project/cicd.md) "Gate levels"): every static gate runs at the fast level as it runs at the main cut (the hfs rules without their heavy parts,
+the plaintext secret scan, the managed-file sync, the declaration schemas, the docs paths, format, db), then the deps check (local-registry pins allowed where hfs.json
+declares `deps.devAllowsLocalRegistry`), types with its package builds and codegen, and the lane's own tests (the unit specs its diff touches and the ones whose closure
+reaches a changed file); a screen's design needs no owner approval. The heavy gates (the contract emit, the architecture machine and the unused-symbol analysis when
+their committed record no longer holds, the project and nivoos package checks, the whole test suite, lint, wiring, sonar and coverage, the build and the audit) run once
+at the main cut (`--level full`); a red full run is fixed in a hardening lane before the cut. screen.yaml and audit records may be completed there.
 
 One verb gates and lands (PROJECT-BRANCH-2):
 

@@ -35,8 +35,8 @@ async function stack(t: TestContext, argv: string[]) {
   return { code, err, seen };
 }
 
-test('--sha is the commit flag of stack render and deploy', async (t) => {
-  assert.deepEqual(ACTIONS.filter((action) => FLAGS[action].includes('--sha')), ['render', 'deploy']);
+test('--sha is the commit flag of stack render, deploy and preflight', async (t) => {
+  assert.deepEqual(ACTIONS.filter((action) => FLAGS[action].includes('--sha')), ['render', 'deploy', 'preflight']);
   const answer = await stack(t, ['render', '--env', 'staging/app', '--sha', 'abcdef1']);
   assert.equal(answer.code, 0, answer.err);
   assert.equal(answer.seen[0]!.options.sourceSha, 'abcdef1');
