@@ -17,10 +17,35 @@ export const execLogFile = (): string => join(machinesBase(), "vps-exec.log")
 const MAX_TIMEOUT_SECONDS = 3600
 const MAX_SCRIPT_BYTES = 256 * 1024
 
+/** An environment variable name `--stdin-env` may set on the remote script (the export names ssh.ts accepts). */
+const STDIN_ENV_NAME = /^[A-Z][A-Z0-9_]*$/
+
+/**
+ * The values `--stdin-env A,B` hands the remote script: the local stdin, one line per name in order (CRLF or LF, one trailing line
+ * break optional). They reach the server as `export` lines before the script on ssh's stdin (ssh.ts remoteInput), so no value is in
+ * argv, the script file, the log or the output (ssh.ts scrubs each value from what the server answers). A name that repeats, a missing
+ * line, an extra line or an empty value is refused, naming the line, never its content.
+ */
+export const stdinSecrets = (names: string, text: string): Record<string, string> => {
+    const keys = names.split(",").map((name) => name.trim())
+    for (const key of keys) if (!STDIN_ENV_NAME.test(key)) throw new UsageError(`--stdin-env takes environment variable names (A-Z, 0-9, _), comma separated; ${JSON.stringify(key)} is not one`)
+    if (new Set(keys).size !== keys.length) throw new UsageError("--stdin-env names a variable twice")
+    const lines = text.replace(/\r?\n$/, "").split(/\r?\n/)
+    if (lines.length !== keys.length) throw new Refusal("VPS_EXEC_STDIN_LINES", `--stdin-env ${keys.join(",")} reads ${String(keys.length)} line(s) from stdin, got ${String(lines.length)}`)
+    const values: Record<string, string> = {}
+    keys.forEach((key, index) => {
+        const value = lines[index] ?? ""
+        if (value === "") throw new Refusal("VPS_EXEC_STDIN_EMPTY", `--stdin-env: line ${String(index + 1)} (${key}) is empty`)
+        values[key] = value
+    })
+    return values
+}
+
 /**
  * `starci vps exec <id> --script <file> [--timeout <s>] [--execute]`: the escape hatch when no `starci vps` primitive fits. It runs a local
  * script file as root (`sudo -n` when the sealed login is the ops user) over the server's sealed login, streams its stdout and stderr
- * (redacted), and appends one line to `<runtime>/vps-exec.log`. Without --execute it prints the script and its sha256 and runs nothing. A
+ * (redacted), and appends one line to `<runtime>/vps-exec.log`. `--stdin-env A,B` reads one value per line from the local stdin and hands each
+ * to the script as an exported variable on ssh's stdin (stdinSecrets), so a pipe from `sops -d` reaches the server and nowhere else; the log keeps the names. Without --execute it prints the script and its sha256 and runs nothing. A
  * script that repeats becomes a primitive in a lane (skills/install-vps).
  */
 export const vpsExecVerb = defineVerb({
@@ -32,6 +57,7 @@ export const vpsExecVerb = defineVerb({
     flags: {
         id: SERVER_ID,
         script: { kind: "string", summary: "the local script file (bash, run under set -euo pipefail)", required: true },
+        "stdin-env": { kind: "string", summary: "comma-separated variable names the script reads from its environment: the local stdin holds one value per line, in order; each reaches the server as an export on ssh's stdin, never argv, a file or the output" },
         timeout: { kind: "string", summary: `seconds before ssh is killed (default ops/vps.yaml ssh.commandTimeoutSeconds, at most ${String(MAX_TIMEOUT_SECONDS)})` },
         execute: EXECUTE,
     },
@@ -44,9 +70,11 @@ export const vpsExecVerb = defineVerb({
         const script = bytes.toString("utf8").replaceAll("\r", "").trimEnd()
         if (flags.timeout !== undefined && (!/^\d+$/.test(flags.timeout) || Number(flags.timeout) < 1 || Number(flags.timeout) > MAX_TIMEOUT_SECONDS)) throw new UsageError(`--timeout takes whole seconds, 1 to ${String(MAX_TIMEOUT_SECONDS)}`)
         const timeoutSeconds = flags.timeout === undefined ? scope.policy.ssh.commandTimeoutSeconds : Number(flags.timeout)
+        const stdinEnv = flags["stdin-env"]
         const sha256 = createHash("sha256").update(script).digest("hex")
         const head = `vps exec ${scope.server.id}: ${file} (sha256 ${sha256}, ${String(script.split("\n").length)} lines, timeout ${String(timeoutSeconds)}s)`
         if (!flags.execute) return { data: { server: scope.server.id, script: file, sha256, execute: false }, message: [`${head}: dry run (add --execute to run it as root)`, ...script.split("\n").map((line) => `  | ${line}`)].join("\n") }
+        const secrets = stdinEnv === undefined ? {} : stdinSecrets(stdinEnv, readFileSync(0, "utf8"))
         const store = await ownerStore()
         const user = loginOf(scope.server, store).user
         const session = await sessionFor(scope.policy, scope.server, store)
@@ -54,14 +82,14 @@ export const vpsExecVerb = defineVerb({
         let run
         try {
             context.progress(`${head}: running as root (login ${user})`)
-            run = await session.run({ script, root: true, timeoutMs: timeoutSeconds * 1000, onLine: (line, stream) => { context.progress(`${stream === "stderr" ? "! " : "  "}${line}`) } })
+            run = await session.run({ script, root: true, secrets, timeoutMs: timeoutSeconds * 1000, onLine: (line, stream) => { context.progress(`${stream === "stderr" ? "! " : "  "}${line}`) } })
         } finally {
             session.close()
         }
         const seconds = Math.round((Date.now() - started) / 100) / 10
         const log = execLogFile()
         mkdirSync(dirname(log), { recursive: true })
-        appendFileSync(log, `${JSON.stringify({ at: new Date(started).toISOString(), server: scope.server.id, user, script: file, sha256, exitCode: run.exitCode, timedOut: run.timedOut, seconds })}\n`)
+        appendFileSync(log, `${JSON.stringify({ at: new Date(started).toISOString(), server: scope.server.id, user, script: file, sha256, stdinEnv: Object.keys(secrets), exitCode: run.exitCode, timedOut: run.timedOut, seconds })}\n`)
         const message = `${head}: exit ${String(run.exitCode)}${run.timedOut ? " (timed out)" : ""} in ${String(seconds)}s; logged in ${log}`
         return { data: { server: scope.server.id, script: file, sha256, execute: true, exitCode: run.exitCode, timedOut: run.timedOut, stdout: run.stdout, stderr: run.stderr, log }, message, ...(run.exitCode === 0 ? {} : { exitCode: 1 }) }
     },
