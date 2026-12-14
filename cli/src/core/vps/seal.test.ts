@@ -31,6 +31,9 @@ void test("a member is a sops YAML map of encrypted keys; its names and recipien
 void test("the armor file must hold exactly one age armor block", () => {
     const one = armor("value")
     assert.equal(armorOf(`ran: staff-reset-admin\r\n${one.replaceAll("\n", "\r\n")}\r\noutput: done\r\n`), one)
+    const logged = one.split("\n").map((line) => `run-command\trun the command\t2026-12-14T10:00:00.0000000Z   ${line}`).join("\n")
+    assert.equal(armorOf(logged), one)
+    assert.throws(() => armorOf(`${one.replace("-----END AGE ENCRYPTED FILE-----", "")}\n`), /broken age armor block/)
     assert.throws(() => armorOf("no armor here"), /holds 0 age armor blocks/)
     assert.throws(() => armorOf(`${one}\n${one}\n`), /holds 2 age armor blocks/)
 })

@@ -32,7 +32,9 @@ const MEMBER_MAX_BYTES = 64 * 1024
 /** The lines that frame the new member in the server's answer. */
 export const MEMBER_BEGIN = "-----STARCI MEMBER BEGIN-----"
 export const MEMBER_END = "-----STARCI MEMBER END-----"
-const ARMOR = /-----BEGIN AGE ENCRYPTED FILE-----\r?\n[A-Za-z0-9+/=\r\n]+?-----END AGE ENCRYPTED FILE-----/g
+const ARMOR_BEGIN = "-----BEGIN AGE ENCRYPTED FILE-----"
+const ARMOR_END = "-----END AGE ENCRYPTED FILE-----"
+const ARMOR_BODY = /^[A-Za-z0-9+/=]+$/
 /** The keys of the CI transport member (@starci/hfs stack/remote.mts, the sealed `vps-ci` of a k3s environment); VPS_PORT is optional. */
 export const TRANSPORT_KEYS = ["VPS_SSH_KEY", "VPS_KNOWN_HOSTS", "VPS_HOST", "VPS_USER"] as const
 
@@ -83,11 +85,27 @@ export const requireServerRecipient = (scope: VpsScope, member: SealedMember): s
     return recipient
 }
 
-/** The one age armor block of a text (the saved output of `starci app stack run-command`, or a bare armor); none or several are refused. */
+/**
+ * The one age armor block of a text: the saved output of `starci app stack run-command`, a bare armor, or a CI log of it, whose lines may carry a prefix
+ * (indentation, a timestamp): each body line is the last word of its line. None, several, or a block with a line that is not base64 is refused.
+ */
 export const armorOf = (text: string): string => {
-    const found = text.replaceAll("\r", "").match(ARMOR) ?? []
-    if (found.length !== 1) throw new Refusal("VPS_SEAL_ARMOR", `the armor file holds ${String(found.length)} age armor blocks; it must hold exactly one (the output of one run-command)`)
-    return found[0]
+    const lines = text.replaceAll("\r", "").split("\n")
+    const blocks: string[] = []
+    for (let at = 0; at < lines.length; at += 1) {
+        if (!(lines[at] ?? "").includes(ARMOR_BEGIN)) continue
+        const body: string[] = []
+        let end = at + 1
+        while (end < lines.length && !(lines[end] ?? "").includes(ARMOR_END)) {
+            body.push((lines[end] ?? "").trim().split(/\s+/).at(-1) ?? "")
+            end += 1
+        }
+        if (end === lines.length || body.length === 0 || !body.every((line) => ARMOR_BODY.test(line))) throw new Refusal("VPS_SEAL_ARMOR", "the armor file holds a broken age armor block (no end, or a line that is not base64)")
+        blocks.push([ARMOR_BEGIN, ...body, ARMOR_END].join("\n"))
+        at = end
+    }
+    if (blocks.length !== 1) throw new Refusal("VPS_SEAL_ARMOR", `the armor file holds ${String(blocks.length)} age armor blocks; it must hold exactly one (the output of one run-command)`)
+    return blocks[0] ?? ""
 }
 
 /**
