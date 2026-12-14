@@ -59,12 +59,23 @@ export interface DbUpgrade { volumes: Record<string, string> }
 
 /** One Kubernetes Secret the k3s deploy makes from the keys of a sealed member (the value never leaves memory: it goes to `kubectl apply` on stdin). */
 export interface K3sSecret { name: string; member: string; keys: string[] }
+/** The kind of one declared argument of a k3s command: `token` (^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$, a username or an id) or `text` (letters, marks, digits, space, . _ -; a display name). */
+export type K3sCommandArgKind = 'token' | 'text';
+/**
+ * One named one-shot command of a k3s environment (`deploy.k3s.commands.<name>`, run by `starci app stack run-command`): `argv` is fixed in the repository and
+ * runs inside `deployment` (its `container`, else the default one) by `kubectl exec -i`; only the declared `args` come from the caller, each as `--<name> <value>`,
+ * two separate argv entries. `stdin: generated-password` is the one input source: the server makes a password, pipes it on the command's stdin, and returns it
+ * only encrypted with age to `recipients`.
+ */
+export interface K3sCommand { deployment: string; container: string | null; argv: string[]; args: Record<string, K3sCommandArgKind>; stdin: 'generated-password'; recipients: string[] }
 /**
  * `deploy.k3s` (contexts/project/edition.md "Deploy targets"): where and how a k3s environment is installed. `chart` is a path from the repository root, `values` the value files
  * below `.starcistacks/<env>/<stack>/infra/k3s/`; the verbs run `helm upgrade --install --atomic` of `release` in `namespace` on the server named by `remote`.
  */
 export interface K3sConfig {
   namespace: string; release: string; chart: string; values: string[]; timeoutSeconds: number; kubeconfig: string; sudo: boolean; secrets: K3sSecret[];
+  /** The named one-shot commands of `deploy.k3s.commands` (empty when none). */
+  commands: Record<string, K3sCommand>;
   /** The environment names its server in `deploy.remote`: only then do the verbs that reach the server (deploy, verify, status, rollback) run; without it the
    *  release is rolled by hand on the server from what `stack render` writes. */
   remote: boolean;
@@ -152,8 +163,9 @@ const ARGUMENT = /^[A-Za-z0-9_@%+=:,./-]+$/u;
 const UPPER_ENV = KEY;
 
 const FIELDS = {
-  k3s: ['namespace', 'release', 'chart', 'values', 'timeoutSeconds', 'kubeconfig', 'sudo', 'secrets'],
+  k3s: ['namespace', 'release', 'chart', 'values', 'timeoutSeconds', 'kubeconfig', 'sudo', 'secrets', 'commands'],
   k3sSecret: ['name', 'member', 'keys'],
+  k3sCommand: ['deployment', 'container', 'argv', 'args', 'stdin', 'recipients'],
   deploy: ['kind', 'k3s', 'stack', 'remote', 'images', 'volumes', 'secrets', 'environment', 'configs', 'passEnv', 'auto', 'dispatch', 'approval', 'custody', 'platforms', 'postDeploy', 'verify', 'jobs', 'tasks', 'backup', 'notify', 'ingress', 'registry', 'renamedFrom', 'dbUpgrade'],
   remote: ['host', 'releasesBase', 'sealed', 'serverRecipient'],
   image: ['app', 'image', 'buildArgs', 'runtimePublicEnv'],
@@ -630,6 +642,53 @@ function k3sSecrets(c: Collector, block: Block, members: Set<string>): K3sSecret
   });
 }
 
+/** A Kubernetes object name (DNS-1123 subdomain): what a Deployment is called. */
+const DNS_SUBDOMAIN = /^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$/u;
+/** The name of a declared command and of a declared argument (its flag is `--<name>`). */
+const COMMAND_NAME = /^[a-z][a-z0-9-]{0,62}$/u;
+const ARG_NAME = /^[a-z][a-z0-9-]{0,31}$/u;
+const ARG_KINDS: readonly K3sCommandArgKind[] = ['token', 'text'];
+/** One fixed argv entry of a command: no shell character, no space. */
+const COMMAND_ARGV = ARGUMENT;
+const MAX_ARGV = 32;
+const MAX_ARGS = 8;
+const MAX_RECIPIENTS = 16;
+
+/**
+ * `deploy.k3s.commands`: `{ <name>: { deployment, container?, argv, args?, stdin: generated-password, recipients } }`. The argv is fixed here; `args` maps each
+ * argument the caller gives to its kind; every recipient is an age public key and appears once.
+ */
+function k3sCommands(c: Collector, block: Block): Record<string, K3sCommand> {
+  if (block === undefined) return {};
+  if (!plain(block)) { c.problem('deploy.k3s.commands', 'must map each command name to { deployment, container?, argv, args?, stdin: generated-password, recipients }'); return {}; }
+  const out: Record<string, K3sCommand> = {};
+  for (const [name, entry] of Object.entries(block as Record<string, Block>)) {
+    const at = `deploy.k3s.commands.${name}`;
+    if (!COMMAND_NAME.test(name)) { c.problem(at, `a command name must match ${COMMAND_NAME}`); continue; }
+    if (!closedFields(c, at, entry, FIELDS.k3sCommand, 'deploy.k3s.commands')) continue;
+    patternField(c, `${at}.deployment`, entry.deployment, DNS_SUBDOMAIN);
+    if (entry.container !== undefined) patternField(c, `${at}.container`, entry.container, DNS_LABEL);
+    if (!Array.isArray(entry.argv) || entry.argv.length === 0 || entry.argv.length > MAX_ARGV) c.problem(`${at}.argv`, `must list the command and its fixed arguments, 1 to ${MAX_ARGV} entries`);
+    const argv = stringList(c, `${at}.argv`, Array.isArray(entry.argv) ? entry.argv : [], COMMAND_ARGV);
+    const args: Record<string, K3sCommandArgKind> = {};
+    if (entry.args !== undefined) {
+      if (!plain(entry.args) || Object.keys(entry.args).length > MAX_ARGS) c.problem(`${at}.args`, `must map at most ${MAX_ARGS} argument names to their kind (token or text)`);
+      else for (const [arg, kind] of Object.entries(entry.args as Record<string, unknown>)) {
+        if (!ARG_NAME.test(arg)) c.problem(`${at}.args.${arg}`, `an argument name must match ${ARG_NAME}`);
+        else if (typeof kind !== 'string' || !(ARG_KINDS as readonly string[]).includes(kind)) c.problem(`${at}.args.${arg}`, `must be one of ${ARG_KINDS.join(', ')}`);
+        else if (argv.includes(`--${arg}`)) c.problem(`${at}.args.${arg}`, `--${arg} is already a fixed entry of argv`);
+        else args[arg] = kind as K3sCommandArgKind;
+      }
+    }
+    if (entry.stdin !== 'generated-password') c.problem(`${at}.stdin`, 'must be generated-password: the server makes a password, pipes it on stdin and returns it only encrypted to the recipients');
+    const recipients = Array.isArray(entry.recipients) ? entry.recipients : [];
+    if (recipients.length === 0 || recipients.length > MAX_RECIPIENTS || new Set(recipients).size !== recipients.length) c.problem(`${at}.recipients`, `must list 1 to ${MAX_RECIPIENTS} distinct age public keys (age1...): only their holders can read the password`);
+    stringList(c, `${at}.recipients`, recipients, AGE_RECIPIENT);
+    out[name] = { deployment: entry.deployment, container: entry.container ?? null, argv, args, stdin: 'generated-password', recipients };
+  }
+  return out;
+}
+
 /**
  * `deploy.k3s`: the namespace, the release (default the namespace), the chart path from the repository root (its Chart.yaml must exist), the value files under
  * infra/k3s/ of the environment (each must exist), the atomic timeout, the kubeconfig on the server, `sudo` and the Secrets made from sealed members.
@@ -653,7 +712,7 @@ function k3sBlock(c: Collector, block: Block, probe: DeployProbe, members: Set<s
   return {
     namespace: block.namespace, release: block.release ?? block.namespace, chart: block.chart, values: values.filter((file: unknown): file is string => typeof file === 'string'),
     timeoutSeconds: block.timeoutSeconds ?? DEFAULT_K3S_TIMEOUT_SECONDS, kubeconfig: block.kubeconfig ?? DEFAULT_KUBECONFIG, sudo: flag(c, 'deploy.k3s.sudo', block.sudo, false), secrets: k3sSecrets(c, block.secrets, members),
-    remote: false,
+    commands: k3sCommands(c, block.commands), remote: false,
   };
 }
 

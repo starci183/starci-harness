@@ -1,6 +1,6 @@
 {{header}}
 # Deploys a k3s unit of the app (environment dev|staging|prod and stack, `.starcistacks/<env>/<stack>`): a helm release on the unit's server (contexts/project/edition.md "Deploy targets"). This file only
-# assembles arguments: the logic lives in the verbs connect, deploy, rollback, rotate-login and disconnect of "starci app stack". It has two callers:
+# assembles arguments: the logic lives in the verbs connect, deploy, rollback, rotate-login, run-command and disconnect of "starci app stack". It has two callers:
 #   ci.yml       calls it (workflow_call) once per k3s unit with deploy.auto, after a green verdict and the images job of a release tag (the images
 #                tagged with the release tag and the charts of images.charts published at its version).
 #   by hand      Actions > deploy k3s > Run workflow, from a release tag v* whose version is the package.json version.
@@ -13,6 +13,12 @@
 #                     Secret "secret" of the namespace, then restarts the workloads that read that Secret (contexts/project/edition.md "Deploy targets").
 #                     "db_service" is the database StatefulSet. No person and no agent sees the password: it is not an input, not an output, not a log line.
 #                     Needs no release: run it from any release tag v* (it deploys nothing). "rename" rewrites a URL that logs in as another role.
+# operation run-command  runs the command "command" the unit declares under deploy.k3s.commands (its argv fixed in the repository) inside its Deployment, with
+#                     only the declared arguments of "args" ("key=value" pairs, e.g. "username=admin name=First Admin"), each checked against its kind.
+#                     A password is made ON THE SERVER and piped on the command's stdin; only when the command exits 0 it comes back encrypted with
+#                     age to the recipients the declaration names (ASCII armor, in the log and the job summary). No person and no agent sees it in
+#                     clear: it is not an input, not an output, not a log line, and it never reaches this runner, so there is nothing here to mask.
+#                     Needs no release: run it from any release tag v* (it deploys nothing).
 # An environment that declares deploy.dispatch.actors (R294) is never called by ci.yml: only a manual run deploys it, on the tag its input "tag"
 # names, started by one of those actors; the first step of every job refuses any other event or actor before any secret is read.
 #   gh workflow run k3s-deploy.yml --ref v<version> -f environment=<env> -f stack=<stack> -f operation=deploy -f tag=v<version>
@@ -37,7 +43,7 @@ on:
         required: true
         type: string
       operation:
-        description: deploy, rollback or rotate-login
+        description: deploy, rollback, rotate-login or run-command
         required: false
         type: string
         default: deploy
@@ -71,6 +77,16 @@ on:
         required: false
         type: boolean
         default: false
+      command:
+        description: "Run-command only: the name of a command of deploy.k3s.commands"
+        required: false
+        type: string
+        default: ""
+      args:
+        description: "Run-command only: its declared arguments, key=value pairs separated by spaces (a value may hold spaces)"
+        required: false
+        type: string
+        default: ""
   workflow_dispatch:
     inputs:
       environment:
@@ -82,7 +98,7 @@ on:
         required: true
         type: {{k3sDispatchStack}}
       operation:
-        description: Deploy the release of this tag, roll back the release, or rotate a database login's password
+        description: Deploy the release of this tag, roll back the release, rotate a database login's password, or run a declared command
         required: true
         type: choice
         default: deploy
@@ -90,6 +106,7 @@ on:
           - deploy
           - rollback
           - rotate-login
+          - run-command
       revision:
         description: "Rollback only: the helm revision to roll back to; empty means the revision before the current one"
         required: false
@@ -120,6 +137,16 @@ on:
         required: false
         type: boolean
         default: false
+      command:
+        description: "Run-command only: the name of a command of deploy.k3s.commands"
+        required: false
+        type: string
+        default: ""
+      args:
+        description: "Run-command only: its declared arguments, key=value pairs separated by spaces (a value may hold spaces)"
+        required: false
+        type: string
+        default: ""
       tag:
         description: The release tag v<version> to deploy; run the workflow on that same tag (Use workflow from)
         required: true
@@ -282,6 +309,69 @@ jobs:
           rename=()
           [ "$RENAME" != true ] || rename=(--rename)
           npx --no-install starci app stack rotate-login --env "$STACK_UNIT" --role "$LOGIN_ROLE" --secret "$LOGIN_SECRET" --keys "$LOGIN_KEYS" --db-service "$DB_SERVICE" "${rename[@]}" --execute
+      - name: disconnect from the k3s server
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+        if: ${{ always() }}
+        run: npx --no-install starci app stack disconnect --env "$STACK_UNIT" --execute
+
+  run-command:
+    if: ${{ inputs.operation == 'run-command' }}
+    runs-on: {{ciRunsOnTrusted}}
+    environment: ${{ format('{0}-{1}', inputs.environment, inputs.stack) }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    concurrency:
+      group: k3s-${{ inputs.environment }}-${{ inputs.stack }}
+      cancel-in-progress: false
+    env:
+      STACK_UNIT: ${{ inputs.environment }}/${{ inputs.stack }}
+    steps:
+{{k3sDispatchGuard}}
+      - name: a declared k3s unit
+        shell: bash
+        run: '[[ " {{k3sUnits}} " == *" $STACK_UNIT "* ]] || { echo "::error::$STACK_UNIT is no k3s unit of .starcistacks/application-stacks.yaml"; exit 1; }'
+      - name: require release tag
+        shell: bash
+        run: '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: release tag matches package version
+        run: node -e "const version=require('./package.json').version;if(process.env.GITHUB_REF_NAME!=='v'+version)process.exit(1)"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: {{nodeMajor}}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: install SOPS
+        uses: mdgreenwald/mozilla-sops-action@bb2d96a13ef438ad122e5827a57ebd75d6ff118d # v2.1.0
+        with:
+          version: v3.13.2{{k3sInstallAge}}
+      - name: connect to the k3s server
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: npx --no-install starci app stack connect --env "$STACK_UNIT" --execute
+      - name: run the command, on the server
+        shell: bash
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+          COMMAND_NAME: ${{ inputs.command }}
+          COMMAND_ARGS: ${{ inputs.args }}
+        run: |
+          args=()
+          [ -z "$COMMAND_ARGS" ] || args=(--arg "$COMMAND_ARGS")
+          npx --no-install starci app stack run-command --env "$STACK_UNIT" --command "$COMMAND_NAME" "${args[@]}" --execute | tee "$RUNNER_TEMP/run-command.txt"
+          {
+            echo "### $COMMAND_NAME on $STACK_UNIT"
+            echo
+            echo "The password, encrypted with age: only a holder of a declared recipient's identity decrypts it (age -d -i <identity file>)."
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/run-command.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: disconnect from the k3s server
         env:
           XDG_DATA_HOME: ${{ runner.temp }}/starci-data

@@ -1437,6 +1437,38 @@ $defs:
             name: {type: string, pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$'}
             member: {$ref: '#/$defs/deployName'}
             keys: {$ref: '#/$defs/deployKeyList'}
+      commands:
+        description: >-
+          Named one-shot commands run by `starci app stack run-command --command <name>` (contexts/project/edition.md "Deploy targets"): `argv` is fixed here and runs
+          inside the Deployment `deployment` (its `container`, else the default one) by `kubectl exec -i`; only the declared `args` come from the caller, each passed
+          as `--<name> <value>` (two argv entries; `token`: ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$, `text`: letters, marks, digits, single spaces, . _ -, at most 80).
+          `stdin: generated-password`: the server makes a password, pipes it on the command's stdin and returns it only age-encrypted (ASCII armor) to `recipients`.
+        type: object
+        propertyNames: {pattern: '^[a-z][a-z0-9-]{0,62}$'}
+        additionalProperties:
+          type: object
+          additionalProperties: false
+          required: [deployment, argv, stdin, recipients]
+          properties:
+            deployment: {type: string, pattern: '^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$'}
+            container: {type: string, pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$'}
+            argv:
+              type: array
+              minItems: 1
+              maxItems: 32
+              items: {type: string, pattern: '^[A-Za-z0-9_@%+=:,./-]+$'}
+            args:
+              type: object
+              maxProperties: 8
+              propertyNames: {pattern: '^[a-z][a-z0-9-]{0,31}$'}
+              additionalProperties: {enum: [token, text]}
+            stdin: {enum: [generated-password]}
+            recipients:
+              type: array
+              minItems: 1
+              maxItems: 16
+              uniqueItems: true
+              items: {type: string, pattern: '^age1[a-z0-9]+$'}
   deployRegistry:
     description: >-
       The image registry and the visibility the app's packages are meant to have. The canon scaffold writes `public`; the value then belongs to the app.
