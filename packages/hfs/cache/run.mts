@@ -6,8 +6,10 @@ import { skillRoot } from '../runtime/engine/runtime-root.mjs';
 import { readWhy, type CheckFinding, type RepositoryResult } from '../runtime/scripts/hfs/check.mjs';
 import { summarize, withWhy } from '../runtime/scripts/hfs/check-results.mjs';
 import { withLandedMigrationsKnown } from '../runtime/scripts/hfs/rules/database-landed.mjs';
+import type { MachineFn } from '../runtime/scripts/hfs/check.mjs';
 import type { Presets } from '../sync/index.mjs';
 import type { Prettier } from '../sync/format.mjs';
+import { buildPackages, builtPackagesOf } from './built-packages.mjs';
 import { runCodegen } from './codegen.mjs';
 import { runDbFamily } from './db-family.mjs';
 import { runFormatFamily } from './format-family.mjs';
@@ -36,6 +38,8 @@ export interface AppRunInput {
   /** The governed command port of the step: with it the structure step generates the app's wire types first (see `runStructureStep`). */
   readonly parity?: ParityRun | undefined;
   readonly env?: NodeJS.ProcessEnv | undefined;
+  /** A seam for specs: the architecture machine of the structure pass. */
+  readonly machine?: MachineFn | undefined;
 }
 
 export interface AppRunResult extends RepositoryResult {
@@ -63,14 +67,23 @@ const emptyResult = (repoRoot: string, tracked: number): RepositoryResult => ({
  * tree whose code was right. So the app's declared `codegen` runs first whenever its stamp is stale or an output is absent (`runCodegen` skips it otherwise, and the
  * `types` step then finds its stamp fresh and skips it too). The rule still judges the real disk afterwards; a generation that fails is left to the `types` step, which
  * reports it as TYPES_CODEGEN_FAILED, and the rule reports the absence it leaves.
+ *
+ * The workspace packages a side reads through a build output are built next, the same builds the `types` step runs (built-packages.mts, skipped while their stamp
+ * holds): the architecture machine resolves the types of what it judges, and against a missing or stale `dist` it proves fewer contracts, so a run before the
+ * builds (a warm round on a fresh tree) and a run after them wrote two records under one key. Built first, the record is a function of the tracked tree. A build
+ * that fails (or a failed codegen) is left to the `types` step to report, and the whole-program steps of this run write no record (`unbuilt`).
  */
 export async function runStructureStep(input: AppRunInput, parts: AppPassParts): Promise<void> {
   const { selected } = input;
+  let unbuilt = false;
   if (input.parity !== undefined && selected.has('hfs')) {
     const env = input.env ?? process.env;
-    await runCodegen({ session: input.session, repoRoot: input.repoRoot, toolCacheDir: toolCacheDir(input.repoRoot, env), env, run: input.parity });
+    const generated = await runCodegen({ session: input.session, repoRoot: input.repoRoot, toolCacheDir: toolCacheDir(input.repoRoot, env), env, run: input.parity });
+    const built = builtPackagesOf(input.repoRoot, input.tracked);
+    if (generated.state === 'failed') unbuilt = true;
+    else if (built.length > 0) unbuilt = (await buildPackages({ session: input.session, repoRoot: input.repoRoot, built, toolCacheDir: toolCacheDir(input.repoRoot, env), env, run: input.parity })).failed.length > 0;
   }
-  parts.pass = await runStructurePass(input.session, { repoRoot: input.repoRoot, harness: input.harness, presets: input.presets, tracked: input.tracked, hfs: selected.has('hfs'), secrets: selected.has('secrets'), execute: input.execute });
+  parts.pass = await runStructurePass(input.session, { repoRoot: input.repoRoot, harness: input.harness, presets: input.presets, tracked: input.tracked, hfs: selected.has('hfs'), secrets: selected.has('secrets'), execute: input.execute, machine: input.machine, unbuilt });
 }
 
 /** The format step. */

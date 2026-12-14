@@ -379,14 +379,16 @@ export interface StepRef {
 
 /**
  * What a fresh full gate found, in the one shape the release check reads back from the nightly: the sha it ran on, how many committed records its
- * run contradicted or found malformed (`forged`: HARNESS_CHECK_CACHE_FORGED findings), and the cached steps that did not verify: ran red, or were skipped
- * behind a red install or build and so never ran. A cached step in neither list ran green.
+ * run contradicted or found malformed (`forged`: HARNESS_CHECK_CACHE_FORGED findings), the cached steps that did not verify: ran red, or were skipped
+ * behind a red install or build and so never ran, and how many cached steps it reused instead of running (`reused`: 0 for the nightly's `--fresh` run;
+ * absent in a verdict written before the count existed). A cached step in neither list, and not reused, ran green.
  */
 export interface Verdict {
     readonly schema: typeof VERDICT_SCHEMA
     readonly head: string
     readonly forged: number
     readonly unverified: readonly StepRef[]
+    readonly reused?: number
 }
 
 /** The verdict of one gate: its cached steps that were neither green nor reused, and the forged findings it carries. Pure. */
@@ -395,6 +397,7 @@ export const verdictOf = (steps: readonly { readonly kind: string; readonly dir:
     head,
     forged,
     unverified: steps.flatMap((step) => (isCachedKind(step.kind) && (step.ok === false || step.ok === "skipped") ? [{ dir: step.dir, step: CACHED_STEPS[step.kind] }] : [])),
+    reused: steps.filter((step) => isCachedKind(step.kind) && step.ok === "reused").length,
 })
 
 /** The verdict a file holds, or undefined when it is not JSON, not this schema, not for `head`, or not exactly this shape. Pure. */
@@ -414,7 +417,8 @@ export const parseVerdict = (text: string, head: string): Verdict | undefined =>
         if (typeof ref !== "object" || ref === null || typeof ref.dir !== "string" || typeof ref.step !== "string") return undefined
         unverified.push({ dir: ref.dir, step: ref.step })
     }
-    return { schema: VERDICT_SCHEMA, head, forged: found.forged as number, unverified }
+    const reused = Number.isInteger(found.reused) && (found.reused as number) >= 0 ? { reused: found.reused as number } : {}
+    return { schema: VERDICT_SCHEMA, head, forged: found.forged as number, unverified, ...reused }
 }
 
 /** What the full gate trusts of the committed records: nothing, everything, or everything but the steps `distrusted` names. */
@@ -448,9 +452,11 @@ export const verifyTrust = (runs: readonly VerifyRun[] | undefined, head: string
  * The trust of the full gate over a verify run list. A green or absent verify trusts every record; an unreadable list trusts none. A red verify trusts
  * every record but the steps that did not verify (ran red, or were skipped behind a red install or build of a package they need, so the steps that depend on a
  * failed step are named by the verdict itself: a green record stands on no other step's verdict, its key holds its whole closure), and only when its verdict (`verdict` reads the file the run uploaded) is readable,
- * is for the sha the run ran on, found no forged or contradicted record, and names at least one step that did not verify. A red verify with no readable
- * verdict, a forged record or no step to blame (a red run no step explains) trusts nothing: that is the security case, and a record whose replay disagreed
- * may be anywhere. Never throws.
+ * is for the sha the run ran on, found no forged or contradicted record, and names at least one step that did not verify. A red verify whose verdict names
+ * no step, found nothing forged and says it reused nothing (`reused: 0`) ran every cached step green: it is red for a check no record stands for (a light
+ * gate such as the anatomy or the secret scan, which the full gate runs fresh anyway), so every record is trusted. A red verify with no readable verdict, a
+ * forged record, or no step to blame and no proof that every step ran trusts nothing: that is the security case, and a record whose replay disagreed may
+ * be anywhere. Never throws.
  */
 export const trustOf = async (runs: readonly VerifyRun[] | undefined, head: string, verdict: (run: VerifyRun) => Promise<string | undefined>): Promise<Trust> => {
     const decided = verifyTrust(runs, head)
@@ -466,7 +472,8 @@ export const trustOf = async (runs: readonly VerifyRun[] | undefined, head: stri
     const red = `the newest ${VERIFY_WORKFLOW} run is red (${run.url})`
     if (found === undefined) return trustNone(`${red} and its verdict (${VERDICT_ARTIFACT}) is missing or unreadable: the committed records are not trusted, so every step runs`)
     if (found.forged > 0) return trustNone(`${red} because it found ${String(found.forged)} forged or contradicted record(s): nothing is trusted, so every step runs`)
-    if (found.unverified.length === 0) return trustNone(`${red} for no step its verdict names: the committed records are not trusted, so every step runs`)
+    if (found.unverified.length === 0 && found.reused === 0) return trustAll(`${red} for a check no record stands for: its verdict shows every cached step ran green and no record forged, so every record is trusted`)
+    if (found.unverified.length === 0) return trustNone(`${red} for no step its verdict names, and it does not show that every cached step ran: the committed records are not trusted, so every step runs`)
     const named = new Set(found.unverified.map((ref) => `${ref.step}\0${ref.dir}`))
     const blamed = found.unverified.map((ref) => `${ref.dir} ${ref.step}`)
     const shown = blamed.length > 6 ? `${blamed.slice(0, 6).join(", ")} and ${String(blamed.length - 6)} more` : blamed.join(", ")

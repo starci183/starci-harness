@@ -388,7 +388,9 @@ untracked tool cache of slot `app.tool-cache`, or none.
 A side key is the sha256 of everything the side's whole-program steps read: the hash of each tracked path of the side
 (`absent` for one deleted in the work tree), its staged entries (the machine reads the index), and the untracked files
 its TypeScript program reads (what its tsconfig includes or an import resolves to that git does not track, generated
-code included; never a build artifact, [Untracked program inputs](#untracked-program-inputs)). The key hands back the hash it took of each input (`SideKey.hashes`), and the record is stored only if every
+code included; never a build artifact, [Untracked program inputs](#untracked-program-inputs)), and the tracked files of every built package outside the side
+(a workspace package the side's program reads through its untracked `dist`; the `types` step's built packages below): the side reads it, the output is no input, and
+its sources stand for it, so an edit of one re-runs the side's scoped steps. The key hands back the hash it took of each input (`SideKey.hashes`), and the record is stored only if every
 input still has that hash when the step ends: an untracked input has no hash in the content index, so it is compared with
 the one the key took, and a stable generated file keeps the record (the front end of an app with generated GraphQL
 code reuses its machine). The machine and the type-aware rules read the whole program, so a scoped step re-runs the whole side:
@@ -441,6 +443,13 @@ script, is the finding `TYPES_PACKAGE_BUILD_FAILED` (one per package, with the l
 that depends on it, do not run (they are reported incomplete and store nothing), so the failure is not hundreds of `TS_DIAGNOSTIC`. The key of a program
 includes the tracked files of every built package it depends on (its own `package.json` dependencies, then theirs), so a source change in the package re-runs
 exactly the programs that read it; the build output itself is no key part, and the dist files `tsc` listed are hashed again as reads.
+
+The structure step (`hfs`) runs the same code generation and the same package builds first, before the architecture machine, the unused-symbol analysis and the
+contract emit read the sides (`runStructureStep` of `packages/hfs/cache/run.mts`; the stamps make the `types` step skip them after). The machine resolves the types
+of what it proves, so against a missing or stale `dist` it proves fewer contracts: run before the builds (the structure step ran ahead of `types`) its record
+depended on build history, and a warm round on a fresh tree and the gate after it wrote two records under one key. Built first, a side's record is a function
+of the tracked tree: two runs on one tree write byte-identical records (`packages/hfs/src/check-hfs-built-first.spec.mts`). A failed generation or build leaves the
+program incomplete, so that run's whole-program steps store no record (a held one is still served) and the `types` step reports the failure.
 
 ### The structure pass's content rules
 

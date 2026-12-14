@@ -413,10 +413,18 @@ An image is a function of what its Dockerfile reads, so the images job names eac
   prints one sha256 (`@starci/hfs` `cache/artifact-key.mts` `artifactKey`, one function for every kind of artifact; `--kind chart --path <folder>` keys a chart the same way).
   It is made of the git blob id of every input, so a Windows checkout and a Linux runner agree whatever the line endings: the Dockerfile, every file a
   `COPY`, `ADD` or `RUN --mount=type=bind` reads from the build context (derived from the Dockerfile, globs and folders expanded over the tracked files, `.dockerignore`
-  respected, `COPY --from` left out; never a hand list), the lockfiles at the context root and beside the Dockerfile, the `.dockerignore`, the digest of every
+  respected, `COPY --from` left out; never a hand list; a lockfile is an input exactly when one of those reads it, since a context file reaches a build no other way, so
+  an image that installs nothing from the app is not rebuilt by a pin; the root `package.json` and its npm lockfile are keyed without the release number, below),
+  the `.dockerignore`, the digest of every
   `FROM` (a base that is not `name@sha256:<digest>` is refused `ARTIFACT_KEY_BASE_UNPINNED`; an `ADD` of a URL is refused `ARTIFACT_KEY_REMOTE_ADD`; the verb exits 1 and
   the workflow then builds without a key and says so), the build arguments (their hash, never their values), the platforms and the builder kind. `--json` adds the file count and
   the folders the Dockerfile reads, so a key that moves too often is traced to the `COPY` behind it: an image that copies `fe` whole is keyed by all of `fe`.
+- *The release number is no input.* A release cut raises `version` in the root `package.json` and its lockfile (`version`, `packages[""].version`) and nothing
+  else an image reads, so those two files are keyed by their JSON without it (`versionlessId` of `cache/image-inputs.mts`); every other change of them (a script,
+  a dependency, a pin) still moves the key. A release that changes only charts, values, sealed secrets or documents therefore builds nothing: every image is
+  reused by digest under the new release name. The cost: an image no longer carries its own release number in the root manifest, so an app that shows its
+  version (a metrics label, a `/version` route) takes it from the deploy (an env value its chart sets from the release), never from the root `package.json`
+  baked into the image. Known gap: no check refuses an image that reads the root manifest's `version`; review holds it.
 - *The inputs.* A tight COPY list keeps the key still across commits that touch nothing the image reads, and R461 (`HFS_IMAGE_INPUT_MISSING`, `starci app check`,
   `packages/hfs/runtime/scripts/hfs/rules/image-inputs.mts`) proves that it still holds what the build reads, so a file left out is a finding, never a failed build or a broken
   container. It reads every tracked Dockerfile with the COPY set the key reads (`contextReads`, the same derivation) and derives what the build needs from the repository: the
@@ -428,6 +436,8 @@ An image is a function of what its Dockerfile reads, so the images job names eac
 - *The lookup.* A run that pushes (a candidate or a release tag run, never a pull request or a manual run) first asks the registry for `<repo>:in-<key>`
   (`docker buildx imagetools inspect`). **Hit**: no build; `imagetools create` tags `sha-<sha>` onto that digest and the job is done in seconds. **Miss** (or no key, or
   `force_rebuild`): build, then push `sha-<sha>`, the tag `in-<key>` and the label `org.starci.source-key=<key>`, so the provenance of an image says what content it is.
+  Each image logs one line, in its job and the run summary: `<repo>: reused <digest> (fingerprint match: source <key>), not rebuilt`, `<repo>: rebuilt (no build of the
+  source <key> yet)`, or, when no lookup ran, `<repo>: rebuilt (no fingerprint lookup: ...)`.
   The collect job reads `sha-<sha>` as before. A registry that mirrors to ghcr.io hits only when both hold the tag.
 - *The release.* The candidate run built the images; the release tag run of the same commit finds every `in-<key>` and only retags `v<version>` (the images whose
   build values are sealed build once, on the first release run, and are reused by the next release of the same content). Nothing rebuilds a digest the candidate run made.

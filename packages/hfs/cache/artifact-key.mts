@@ -9,7 +9,7 @@ import { combineHashes } from './hash.mjs';
 import { git } from './git.mjs';
 
 /** The version of the recipe: bump it and every key differs once, so every artifact is built again. */
-export const ARTIFACT_KEY_FORMAT = 'artifact-key@1';
+export const ARTIFACT_KEY_FORMAT = 'artifact-key@2';
 
 /** What an artifact is made of: its kind (`image`, `chart`), its name, its files (repository path -> git blob id) and its named parts. */
 export interface ArtifactKeyInput {

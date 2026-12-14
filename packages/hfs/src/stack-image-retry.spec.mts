@@ -190,3 +190,23 @@ test('the build step retries a builder connection failure with the same flags, a
   assert.equal(notPushed.status, 0);
   assert.doesNotMatch(notPushed.out, /--push|--label|--cache-to|:in-/u, 'a pull request run pushes nothing and writes no source tag');
 });
+
+test('each image logs what happened to it: reused <digest> (fingerprint match) and retagged, or rebuilt', { skip: !hasBash && 'bash is not installed here' }, () => {
+  const images: Doc = parseWorkflow(rendered(STACK)['images']!);
+  const reuse = images.jobs.image.steps.find((step: Doc) => step.name === 'reuse the build of this source');
+  const digest = `sha256:${'a'.repeat(64)}`;
+  const env = { KEY: 'k1', REPO: 'ghcr.io/o/core', GITHUB_SHA: 'deadbeef', GITHUB_OUTPUT: 'out', GITHUB_STEP_SUMMARY: 'summary' };
+  // The registry holds in-k1: the lookup answers its digest, and the commit name is a retag of it (imagetools create), never a build.
+  const held = `docker() { tick; if [[ "$3" == inspect ]]; then echo '{"digest":"${digest}"}'; else echo "$*"; fi; }\njq() { sed -E 's/.*"digest":"([^"]+)".*/\\1/'; }`;
+  const hit = runStep(reuse.run, held, env);
+  assert.equal(hit.status, 0, hit.out);
+  assert.match(hit.out, new RegExp(`ghcr\\.io/o/core: reused ${digest} \\(fingerprint match: source k1\\), not rebuilt`, 'u'));
+  assert.match(hit.out, new RegExp(`buildx imagetools create --tag ghcr\\.io/o/core:sha-deadbeef ghcr\\.io/o/core@${digest}`, 'u'), 'the release name lands on the digest already built');
+  const missing = runStep(reuse.run, `docker() { tick; echo 'ERROR: not found' >&2; return 1; }\njq() { cat; }`, env);
+  assert.equal(missing.status, 0, missing.out);
+  assert.match(missing.out, /ghcr\.io\/o\/core: rebuilt \(no build of the source k1 yet\)/u);
+  const build = images.jobs.image.steps.find((step: Doc) => step.name === BUILD);
+  const unkeyed = runStep(build.run, fakeCommand('docker', '', []), { DOCKERFILE: 'apps/core/Dockerfile', BUILD_ARGS: '', PUSH: 'false', REPO: 'ghcr.io/o/core', IN_TAG: '', LABEL: '', CACHE_FROM: '', CACHE_TO: '', GITHUB_SHA: 'deadbeef', LOOKED_UP: 'skipped' });
+  assert.equal(unkeyed.status, 0, unkeyed.out);
+  assert.match(unkeyed.out, /ghcr\.io\/o\/core: rebuilt \(no fingerprint lookup/u, 'a build the reuse step never looked up for says so too');
+});
