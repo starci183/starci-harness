@@ -1,7 +1,7 @@
-// The two-level gate (owner 2026-11-22: "rules là k check nhánh khi dev, khi nào push mới check tổng 1 lần sửa 1 lần vẫn hơn"): `app check --level dev` is the FAST
-// level of a landing on dev and runs exactly its gates (types with its builds and codegen, the lane's own tests, db), names what it skips and
-// that it runs at the main cut; `--level full` (the default) is every gate. The managed pre-push hook routes a push of dev or a lane branch to the fast level and
-// everything else (main, a release tag, another branch) to the full one.
+// The two-level gate, split by cost (cache/gate-cost.mts): `app check --level dev` is the FAST level of a landing on dev and runs every static gate (the hfs rules
+// without their heavy parts, the secret scan, format, db, the ui-audit list) and, of the heavy ones, types with its builds and codegen and the lane's own tests;
+// it names what it skips and that it runs at the main cut; `--level full` (the default) is every gate. The managed pre-push hook routes a push of dev or a lane
+// branch to the fast level and everything else (main, a release tag, another branch) to the full one.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -36,12 +36,12 @@ test('the fast level runs exactly its gates and names, first, every gate it skip
   assert.equal(checkLevelOf('fast'), undefined);
   const fast = await probe(t, ['--level', 'dev', '--env', 'prod']);
   assert.deepEqual(fast.calls, [[...FAST_FAMILIES]]);
-  assert.deepEqual([...FAST_FAMILIES].sort(), ['db', 'test', 'types']);
+  assert.deepEqual([...FAST_FAMILIES].sort(), ['db', 'format', 'hfs', 'secrets', 'test', 'types', 'uiaudit']);
   const first = fast.err.split('\n')[0] ?? '';
   assert.equal(first, fastLevelLine(), 'the skip line is the first thing the run prints');
   for (const skipped of FAST_SKIPPED) assert.ok(first.includes(skipped), skipped);
-  assert.match(first, /hfs rule sweep/u);
-  assert.match(first, /rule-188 first audits and the ui-audit stale and missing blocks/u);
+  assert.match(first, /runs hfs rules \(structure, sync, schemas, docs paths; without the heavy parts\), format, db, secrets/u);
+  assert.match(first, /heavy hfs parts \(contract-emit, machine, unused-symbol/u);
   assert.match(first, /nivoos package checks/u);
   assert.match(first, /whole-repo tests and coverage/u);
   assert.match(first, /sonar/u);

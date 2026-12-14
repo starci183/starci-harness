@@ -107,7 +107,7 @@ slot or rule is the authority, not this page.
   `tasks`, `backup`, `notify`, `ingress`, `renamedFrom`, `dbUpgrade`) and `composeFiles` are refused: the chart and its values hold what they held.
   Owners: R294 (`STACKS_DEPLOY_CONFIG_INVALID`, and `STACKS_K3S_KIND_MISMATCH` when `runtime` and `deploy.kind` disagree),
   [`stack-deploy-config.mts`](../../packages/hfs/runtime/scripts/hfs/stack-deploy-config.mts) (`normalizeDeploy`); slot `app.starcistacks`.
-- `starci app stack render|deploy|verify|status|rollback|rotate-login|run-command|build-args --env <k3s unit>` (and `connect|disconnect` for CI) are the only verbs of a k3s environment; any
+- `starci app stack render|deploy|verify|status|rollback|rotate-login|run-command|preflight|build-args --env <k3s unit>` (and `connect|disconnect` for CI) are the only verbs of a k3s environment; any
   Swarm verb refuses it (`STACK_K3S_UNSUPPORTED`). `render` writes the helm values the deploy generates (`values.generated.json`: `images.<service>`,
   `image.repositoryPrefix` and `image.tag`, `registry`) and names the Namespace and Secrets it would apply; `deploy` (a dry run until `--execute`)
   applies them with `kubectl apply -f -` (the values go on stdin, never into an argument, a file or a line), ships the chart and the values as one archive
@@ -141,6 +141,27 @@ slot or rule is the authority, not this page.
   line or a CI log line, and never reaches the CI runner. CI runs it as the operation `run-command` of `k3s-deploy.yml` (inputs `command` and `args`, the same
   actor guard and Environment), which writes the armor into the job summary. Owner: [`stack/run-command.mts`](../../packages/hfs/stack/run-command.mts). Not yet built: a k3s environment has no release journal or backup verb, and the chart's own migration jobs are its only data step. Without
   `deploy.auto` a k3s release is rolled from a release tag by `stack deploy --tag v<version> --execute` or by hand on the server.
+- **Preflight: a cluster that cannot take a release fails before anything is built.** `starci app stack preflight --env <env>/<stack> [--tag v<version> |
+  --sha <commit> | --image <service>=<ref>...] [--execute]` (a dry run until `--execute`) changes nothing on the cluster but one short probe pod per declared probe,
+  and checks, each a PASS or FAIL line with a named code: **tools** (`STACK_PREFLIGHT_TOOL`): helm and kubectl answer and reach the cluster as the deploy user
+  reaches them (through passwordless `sudo -n` when `deploy.k3s.sudo`, else with the kubeconfig readable without sudo), and with `deploy.k3s.commands` age is on
+  PATH or installable without sudo (run-command's pinned archive: x86_64, curl or wget, sha256sum, tar); **render** (`STACK_PREFLIGHT_RENDER`): `helm template` of
+  the chart with the environment's value files and the generated values, run on the server from the same archive the deploy ships, hooks included (without a
+  tag the images are a placeholder: a render pulls nothing); **sealed** (`STACK_PREFLIGHT_SEALED`): every key a Secret the deploy makes (`deploy.k3s.secrets`, the
+  registry pull Secret) takes from its sealed member has a value (opened in memory, only key names reported); **secrets** (`STACK_PREFLIGHT_SECRET_MISSING`,
+  `STACK_PREFLIGHT_SECRET_KEY_MISSING`): every Secret and key the rendered pod specs reference (env `secretKeyRef`, `envFrom` `secretRef`, `secret` and
+  `projected` volumes, `imagePullSecrets`, init containers, helm hook Jobs, and an `optional: true` reference too, since the hook that reads it fails at the
+  deploy, as NIVO's staff-seed reading `KEYCLOAK_BE_CLIENT_SECRET`/`KEYCLOAK_ADMIN_CLIENT_SECRET` did) is rendered by the chart, made by the deploy, or on the
+  cluster, which is asked by a go-template that prints each Secret's name and the NAMES of its keys, so no value leaves the server; **probes**
+  (`STACK_PREFLIGHT_PROBE`): each probe of `deploy.k3s.preflight` (`{image: <digest-pinned busybox-like image>, probes: [{name, url} | {name, tcp: host:port}]}`,
+  at most 16, judged by R294) runs `wget` (2xx or 3xx) or `nc -z` in a `kubectl run --rm` pod of that image in the release namespace (`default` before the
+  first deploy): declare only what exists before the deploy (an identity provider, a database outside the chart). Wiring: a release tag run of ci.yml gets one
+  `preflight-<env>-<stack>` job per k3s unit a release deploys (`deploy.auto`, or `deploy.dispatch` actors; not a unit with approval reviewers, whose
+  Environment would hold the images for a reviewer), calling `k3s-deploy.yml` with operation
+  `preflight`; the images job needs every one (a skipped preflight on a non-release run lets it run, a failed one stops it), the verdict judges them (green on
+  a release tag, idle otherwise), and CI_STANDARD (`preflightJobPrefix`) holds that shape. The deploy job of `k3s-deploy.yml` runs the preflight before
+  `stack deploy`, and `preflight` is an operation of its own there; the actor guard of a `deploy.dispatch` unit admits the preflight on a release tag push by one
+  of its actors (it deploys nothing). Owner: [`stack/preflight.mts`](../../packages/hfs/stack/preflight.mts); an app gets the wiring by `npx starci app sync --execute`.
 - **A k3s release from CI.** A k3s unit with `deploy.auto: true` deploys ONLY from a release tag `v*` on main. ci.yml gets a
   `deploy-<env>-<stack>` job after the green verdict and the images job (its images tagged `v<version>`, its charts published at that version); it calls the
   managed reusable `.github/workflows/k3s-deploy.yml` (slot `app.ci-k3s-deploy`, rendered while some k3s environment declares `deploy.auto`), whose jobs

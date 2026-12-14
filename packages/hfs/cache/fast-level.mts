@@ -1,15 +1,18 @@
-// fast-level.mts - `starci app check --level dev`, the FAST level of the two-level gate (contexts/project/cicd.md "Gate levels"). A lane landing on dev and a push of dev run
-// only what breaks dev for everyone at once: the type check (the packages it reads built and the app's codegen first, as the types family does), the lane's own
+// fast-level.mts - `starci app check --level dev`, the FAST level of the two-level gate (contexts/project/cicd.md "Gate levels"). The levels split by COST
+// (gate-cost.mts): every static gate (the hfs rules, the plaintext secret scan, the managed-file sync, the declaration schemas, the docs paths, Prettier, the
+// database rules, the ui-audit list; file reads that settle in seconds against the committed cache) runs here as it runs at the main cut, and of the heavy ones
+// only what breaks dev for everyone at once: the type check (the packages it reads built and the app's codegen first, as the types family does) and the lane's own
 // business tests (the unit specs its diff adds or touches and the specs whose closure reaches a changed file, Jest's --findRelatedTests by the closure resolver the
-// test family keys on), and the database step (a screen's design needs no owner approval, owner decision 2026-11-25).
-// The CLI adds the deps check. Everything else (the hfs rule sweep, the first audits and the stale or missing ui-audit blocks, the project and nivoos package checks,
-// the whole unit suite and its coverage, lint, format, wiring, sonar, the CI build and the audit) runs ONCE at the main cut, `--level full`, and a red full run is fixed
-// in a hardening lane before the cut. The fast level keeps no test records and judges no coverage: the full level owns both.
+// test family keys on). The CLI adds the deps check. The hfs family runs without its heavy parts (HEAVY_HFS_PARTS: the contract emit, the architecture machine, the
+// unused-symbol analysis), whose committed records it reuses when they still hold. Everything heavy else (the project and nivoos package checks, the whole unit suite
+// and its coverage, lint, wiring, sonar, the CI build and the audit) runs ONCE at the main cut, `--level full`. The fast level keeps no test records and judges no
+// coverage: the full level owns both.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
+import { DEV_LEVEL_FAMILIES, FAMILY_COST, FULL_ONLY_FAMILIES, HEAVY_HFS_PARTS } from './gate-cost.mjs';
 import { createJestEnvironment, type JestEnvironment } from './test-family.mjs';
 import type { FamilyId } from './types.mjs';
 
@@ -20,19 +23,32 @@ export type CheckLevel = (typeof CHECK_LEVELS)[number];
 /** The level a `--level` value names, undefined for an unknown one; no value is the full level. */
 export const checkLevelOf = (value: string | undefined): CheckLevel | undefined => (value === undefined ? 'full' : CHECK_LEVELS.find((level) => level === value));
 
-/** The families the fast level runs: the type check (with its package builds and codegen), the lane's own tests and the database step. */
-export const FAST_FAMILIES: readonly FamilyId[] = ['types', 'test', 'db'];
+/** The families the fast level runs: every static family (gate-cost.mts) and the lane's own heavy ones, the type check and the lane's tests. */
+export const FAST_FAMILIES: readonly FamilyId[] = DEV_LEVEL_FAMILIES;
+
+/** How the start line names a family the fast level runs. */
+const RUN_NAMES: Readonly<Partial<Record<FamilyId, string>>> = {
+  hfs: 'hfs rules (structure, sync, schemas, docs paths; without the heavy parts)',
+  secrets: 'secrets',
+  format: 'format',
+  db: 'db',
+  uiaudit: 'ui-audit list',
+  types: 'types (package builds, codegen, tsc)',
+  test: "the lane's own tests (changed and related unit specs)",
+};
+
+/** How the start line names a family only the main cut runs. */
+const SKIP_NAMES: Readonly<Partial<Record<FamilyId, string>>> = { test: 'whole-repo tests and coverage' };
 
 /** What the fast level runs, by name, in the order of the start line: the CLI's deps check is the last. */
-export const FAST_GATES: readonly string[] = ['types (package builds, codegen, tsc)', "the lane's own tests (changed and related unit specs)", 'db', 'deps (the CLI)'];
+export const FAST_GATES: readonly string[] = [...FAST_FAMILIES.map((family) => RUN_NAMES[family] ?? family), 'deps (the CLI)'];
 
-/** What the fast level skips, each run once at the main cut (`app check --level full`). */
+/** What the fast level skips, each run once at the main cut (`app check --level full`): the heavy families, the heavy hfs parts and the heavy steps. */
 export const FAST_SKIPPED: readonly string[] = [
-  'hfs rule sweep (structure, machine, unused-symbol, contract-emit, secrets)',
-  'rule-188 first audits and the ui-audit stale and missing blocks (uiaudit)',
+  `heavy hfs parts (${Object.keys(HEAVY_HFS_PARTS).join(', ')}; reused from the committed cache when unchanged)`,
   'project and nivoos package checks (checks)',
   'whole-repo tests and coverage',
-  'lint', 'format', 'wiring', 'sonar', 'build', 'audit',
+  ...FULL_ONLY_FAMILIES.filter((family) => FAMILY_COST[family].cost === 'heavy').map((family) => SKIP_NAMES[family] ?? family),
 ];
 
 /** The one line the fast level prints first: what it runs, what it skips, and that the skipped gates run at the main cut. */

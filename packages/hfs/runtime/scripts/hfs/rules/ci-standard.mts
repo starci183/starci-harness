@@ -62,9 +62,10 @@ function jobShape(doc: Parsed, standard: Parsed, say: Parsed, off: GatesOff) {
   const out = [];
   const prefix = String(standard.deployJobPrefix ?? 'deploy-');
   const deployIds = ids.filter((id) => id.startsWith(prefix));
+  const preflightIds = ids.filter((id) => id.startsWith(String(standard.preflightJobPrefix ?? 'preflight-')));
   const must: string[] = [...shape.required, ...(shape.pipeline ?? [])];
   const missing = must.filter((id: string) => !ids.includes(id));
-  const extra = ids.filter((id) => !must.includes(id) && !shape.optional.includes(id) && !deployIds.includes(id));
+  const extra = ids.filter((id) => !must.includes(id) && !shape.optional.includes(id) && !deployIds.includes(id) && !preflightIds.includes(id));
   const gaps = [missing.length ? 'missing ' + missing.join(', ') : '', extra.length ? 'not in the standard ' + extra.join(', ') : ''].filter(Boolean).join('; ');
   if (gaps) out.push(say('job-shape', `the jobs must be ${must.join(', ')} (optional ${shape.optional.join(', ')}); ${gaps}`));
   const withStep = (match: Parsed) => jobsOf(doc).filter(([, job]) => stepsOf(job).some((step: Parsed) => match(step))).map(([id]) => id);
@@ -77,7 +78,7 @@ function jobShape(doc: Parsed, standard: Parsed, say: Parsed, off: GatesOff) {
   if (upload.length && upload.join() !== 'coverage') out.push(say('job-shape', `the Codecov upload must be a step of the coverage job alone, not of ${upload.join(', ')}`));
   const oidc = jobsOf(doc).filter(([, job]) => job.permissions?.['id-token'] === 'write').map(([id]) => id);
   if (upload.length && oidc.join() !== 'coverage') out.push(say('job-shape', `only the coverage job holds the OIDC id-token (id-token: write), not ${oidc.join(', ') || 'no job'}`));
-  out.push(...pipelineShape(doc, ids, deployIds, say));
+  out.push(...pipelineShape(doc, ids, deployIds, say), ...preflightShape(doc, preflightIds, say));
   return out;
 }
 
@@ -102,6 +103,19 @@ function pipelineShape(doc: Parsed, ids: readonly string[], deployIds: readonly 
     const job = doc.jobs[id];
     if (!needsOf(job).includes('verdict')) out.push(say('job-shape', `job ${id} deploys, so it must need the verdict job`));
     if (!DEPLOY_WORKFLOWS.has(String(job.uses))) out.push(say('job-shape', `job ${id} deploys through the reusable ./.github/workflows/stack-deploy.yml (Swarm) or ./.github/workflows/k3s-deploy.yml (k3s), never with steps of its own`));
+  }
+  return out;
+}
+
+/** The preflight jobs of a release (preflightJobPrefix): each needs the plan and calls k3s-deploy.yml with operation preflight, and the images job waits for every one. */
+function preflightShape(doc: Parsed, preflightIds: readonly string[], say: Parsed) {
+  const out = [];
+  const images = needsOf(doc.jobs?.images);
+  for (const id of preflightIds) {
+    const job = doc.jobs[id];
+    if (!needsOf(job).includes('plan')) out.push(say('job-shape', `job ${id} preflights a release, so it must need the plan job`));
+    if (String(job.uses) !== './.github/workflows/k3s-deploy.yml' || job.with?.operation !== 'preflight') out.push(say('job-shape', `job ${id} preflights through the reusable ./.github/workflows/k3s-deploy.yml with operation: preflight, never with steps of its own`));
+    if (record(doc.jobs?.images) && !images.includes(id)) out.push(say('job-shape', `the images job must need ${id}: nothing is built before the cluster is proved able to take the release`));
   }
   return out;
 }

@@ -628,13 +628,21 @@ several databases, and the owner confirms it holds no data to keep; the next dep
 
 ### Gate levels
 
-The owner's rule: "rules là k check nhánh khi dev, khi nào push mới check tổng 1 lần sửa 1 lần vẫn hơn". A landing on dev runs the FAST level once per push. The main cut runs the FULL level once,
-and what it finds is fixed once, in a hardening lane before the cut. `app check --level dev|full` (default full) picks the
-level; the target decides which one a push gets.
+A bug a file read can find surfaces at the first gate, in seconds, never after an hour of CI: the levels split by COST, never by moment. Every gate declares its
+cost in one table (`packages/hfs/cache/gate-cost.mts`): a **static** gate only reads files and settles in seconds against the committed cache (the hfs rules, the
+plaintext secret scan, the managed-file sync, the declaration schemas, the docs paths, Prettier, the database rules, the ui-audit list), a **heavy** gate builds,
+boots, analyses the whole program or runs a suite. Every static gate runs at every level: the staged level of the commit for the rules a file alone decides (the
+secret scan and the bypass markers of `app check --staged`, `STAGED_FILE_RULES` of `sync/hygiene.mts`), the fast level of a landing on dev and its pre-push hook,
+and the main cut. Heavy gates run once at the main cut, except the two a red one of breaks dev for everyone at once, which the fast level runs scoped to the lane:
+types and the lane's own tests. The law: a release check that finds a finding of a static gate the fast level would not have run is a harness defect, fixed by
+declaring that gate's cost, never by a check for the one case; `check-static-level.spec.mts` asserts every static family is in the fast level, every step of the
+check graph declares its cost and every per-file rule has its staged judgement. `app check --level dev|full` (default full) picks the level; the target decides
+which one a push gets.
 
 | Level | Runs on | Gates | Skips |
 |---|---|---|---|
-| dev (fast) | a push whose every ref is `dev` or `lane/*` (the managed pre-push hook), `app push` of such a target, `lane gate` (and its `--land` re-check after dev moved: codegen and typecheck only) | the deps check (dev-local pins allowed where declared), types with its package builds and codegen, the lane's own tests (the changed specs and those whose closure reaches a changed file), db | the hfs rule sweep (structure, machine, unused-symbol, contract-emit, secrets), the rule-188 first audits and the ui-audit stale and missing blocks, the project and nivoos package checks, the whole test suite and coverage, lint, format, wiring, sonar, the CI build and the audit |
+| staged | the managed pre-commit hook (`app check --staged`) | the per-file static rules over the staged files: the plaintext secret scan and the bypass markers; the data and spec guards | everything that reads more than one file |
+| dev (fast) | a push whose every ref is `dev` or `lane/*` (the managed pre-push hook), `app push` of such a target, `lane gate` (and its `--land` re-check after dev moved: codegen and typecheck only) | every static gate (the hfs rules, the secret scan, format, db, the ui-audit list), the deps check (dev-local pins allowed where declared), types with its package builds and codegen, the lane's own tests (the changed specs and those whose closure reaches a changed file) | the heavy hfs parts (the contract emit, the architecture machine, the unused-symbol analysis: their committed record is served while the side they key on is unchanged, and the run names what it left), the project and nivoos package checks, the whole test suite and coverage, lint, wiring, sonar, the CI build and the audit |
 | full | a push of `main` or a `v*` tag, any other branch, `release cut`, `release push`, `app release` (its `app-check` row) | every gate: every hfs rule, the first audits of every screen changed since the last main, the full test suite and coverage, sonar, the CI parity families | nothing |
 
 The fast level prints one line first naming what it skips and that those gates run at the main cut. One pass per push: a green

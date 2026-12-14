@@ -206,9 +206,9 @@ jobs:
           NODE_OPTIONS: {{nodeOptions}}
 
 {{sonarJob}}
-  images:
-    needs: plan
-    if: ${{ needs.plan.outputs.images == 'true' }}
+{{ciPreflightJobs}}  images:
+    needs: {{ciImagesNeeds}}
+    if: {{ciImagesIf}}
     permissions:
       contents: read
       packages: write
@@ -219,7 +219,7 @@ jobs:
       force_rebuild: ${{ inputs.force_rebuild == true }}{{ciImageSecrets}}
 
   verdict:
-    needs: [plan, fast, lint, test, coverage, build, images{{verdictSonarNeed}}]
+    needs: [plan, fast, lint, test, coverage, build, images{{verdictSonarNeed}}{{verdictPreflightNeed}}]
     if: ${{ always() }}
     timeout-minutes: 5
     runs-on: {{ciRunsOn}}
@@ -247,7 +247,7 @@ jobs:
           expect plan success
           if [[ "$CHECKS" == true ]]; then want=success; else want=idle; fi
           for job in {{verdictJobs}}; do expect "$job" "$want"; done{{verdictIdle}}
-          if [[ "$IMAGES" == true ]]; then expect images success; else expect images idle; fi{{verdictSonarCheck}}
+          if [[ "$IMAGES" == true ]]; then expect images success; else expect images idle; fi{{verdictSonarCheck}}{{verdictPreflightCheck}}
 {{verdictDeploy}}
           exit "$fail"
 {{ciDeployJobs}}

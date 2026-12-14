@@ -146,6 +146,16 @@ const newAgainst = (found: HygieneFinding[], inParent: () => HygieneFinding[], p
   return found.filter((finding) => !known.has(hitKey(finding)));
 };
 
+/**
+ * The per-file rules of `app check` (check.mts perFileRules: a file's findings depend on that file alone) and the judgement of the staged level that runs each
+ * over the staged files: every static rule that can be scoped to one file runs at the commit too (contexts/project/cicd.md "Gate levels"), and
+ * `check-fast-level.spec.mts` asserts that every member of perFileRules is listed here.
+ */
+export const STAGED_FILE_RULES: Readonly<Record<string, string>> = Object.freeze({
+  secret: 'secretGuardFindings: the one secret judgement (rules/secrets.mts) over each staged file read from the index',
+  'bypass-marker': 'bypassGuardFindings: the bypass markers (R303) of each staged file read from the index',
+});
+
 /** The secret findings of `files` read from the index (in a merge, only those the merged-in `parent` does not carry already), as {file, code, message}; a file the name check already refused is not reported twice. */
 function secretGuardFindings(cwd: string, files: readonly string[], alreadyRefused: ReadonlySet<string> = new Set(), parent: string | null = null): HygieneFinding[] {
   const at = (file: string, rev: string): HygieneFinding[] => {

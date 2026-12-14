@@ -2,7 +2,7 @@
 //   starci app stack <action> --env <env>/<stack> [the action's FLAGS]     (only the READ_ONLY actions default --env to the one prod unit, resolveUnit 'prod')
 // Each action takes only its own flags: a flag of another action is a refusal, never ignored.
 // An environment declared `cutover: {state: pending}` refuses every deploy and an executed prepare (STACK_CUTOVER_PENDING, cutover.mts; PROJECT-STACKS-20).
-// An environment of runtime k3s (deploy.kind k3s) takes render, deploy, verify, status, rollback, rotate-login, run-command, connect and disconnect, handled by k3s.mts, rotate-login.mts and run-command.mts (contexts/project/edition.md "Deploy targets"); every other action refuses it.
+// An environment of runtime k3s (deploy.kind k3s) takes render, deploy, verify, status, rollback, rotate-login, run-command, preflight, connect and disconnect, handled by k3s.mts, rotate-login.mts and run-command.mts (contexts/project/edition.md "Deploy targets"); every other action refuses it.
 // Moving a stack to new runtime names (PROJECT-STACKS-18): `standby` / `resume` (standby.mts), `volume copy` / `volume verify` (volume.mts), `deploy --adopt` (adopt.mts).
 // A database login's password rotated on the server of a k3s environment, seen by no one: `rotate-login` (rotate-login.mts).
 // A declared one-shot command run in a k3s workload with a server-made password on stdin, returned only age-encrypted: `run-command` (run-command.mts).
@@ -94,7 +94,7 @@ type Handler = (ctx: StackContext, config: DeployConfig, options: Record<string,
 /** The actions that drive the docker CLI of the operator machine (pointed at the manager by docker-transport.mts when the key is sealed). */
 const DOCKER_ACTIONS = new Set(['deploy', 'accept', 'converge', 'verify', 'rollback', 'prune', 'status', 'volume', 'standby', 'resume', 'db-upgrade', 'jobs', 'task']);
 
-export const ACTIONS = Object.freeze(['prepare', 'connect', 'disconnect', 'build-args', 'render', 'deploy', 'converge', 'verify', 'rollback', 'prune', 'backup', 'jobs', 'task', 'ingress', 'retire', 'build', 'accept', 'status', 'ci-key', 'volume', 'standby', 'resume', 'db-upgrade', 'rotate-login', 'run-command'] as const);
+export const ACTIONS = Object.freeze(['prepare', 'connect', 'disconnect', 'build-args', 'render', 'deploy', 'converge', 'verify', 'rollback', 'prune', 'backup', 'jobs', 'task', 'ingress', 'retire', 'build', 'accept', 'status', 'ci-key', 'volume', 'standby', 'resume', 'db-upgrade', 'rotate-login', 'run-command', 'preflight'] as const);
 
 /** One action of `starci app stack`. */
 export type Action = (typeof ACTIONS)[number];
@@ -137,6 +137,7 @@ export const FLAGS: Readonly<Record<Action, string[]>> = Object.freeze({
   'db-upgrade': ['--image', '--old-image', '--execute', ...SSH],
   'rotate-login': ['--role', '--secret', '--keys', '--db-service', '--superuser', '--rename', '--skip-restart', '--execute', ...SSH],
   'run-command': ['--command', '--arg', '--execute', ...SSH],
+  preflight: ['--image', '--sha', '--tag', '--allow-unpinned', '--execute', ...SSH],
 });
 
 /** The operands of the actions that take any, as the usage prints them. */
@@ -244,6 +245,7 @@ const OPTIONS: Record<Action, (input: OptionInput) => Record<string, unknown>> =
     superuser: flags.superuser, rename: flags.rename === true, skipRestart: flags['skip-restart'] === true, execute: flags.execute === true,
   }),
   'run-command': ({ flags }) => ({ command: flags.command, args: flags.arg ?? [], execute: flags.execute === true }),
+  preflight: ({ flags }) => ({ images: parseImages(flags.image), sourceSha: flags.sha, tag: flags.tag, allowUnpinned: flags['allow-unpinned'] === true, execute: flags.execute === true }),
 };
 
 /**
@@ -252,7 +254,7 @@ const OPTIONS: Record<Action, (input: OptionInput) => Record<string, unknown>> =
  * so the generated images.yml builds the images of a k3s release environment with them.
  */
 const K3S_MODULES: Readonly<Partial<Record<Action, [string, string]>>> = Object.freeze({
-  render: ['./k3s.mjs', 'renderK3s'], deploy: ['./k3s.mjs', 'deployK3s'], verify: ['./k3s.mjs', 'verifyK3s'], status: ['./k3s.mjs', 'statusK3s'], rollback: ['./k3s.mjs', 'rollbackK3s'], 'rotate-login': ['./rotate-login.mjs', 'rotateLogin'], 'run-command': ['./run-command.mjs', 'runCommand'],
+  render: ['./k3s.mjs', 'renderK3s'], deploy: ['./k3s.mjs', 'deployK3s'], verify: ['./k3s.mjs', 'verifyK3s'], status: ['./k3s.mjs', 'statusK3s'], rollback: ['./k3s.mjs', 'rollbackK3s'], 'rotate-login': ['./rotate-login.mjs', 'rotateLogin'], 'run-command': ['./run-command.mjs', 'runCommand'], preflight: ['./preflight.mjs', 'preflightK3s'],
   connect: ['./remote.mjs', 'connectCi'], disconnect: ['./remote.mjs', 'disconnectCi'], 'build-args': ['./build-args.mjs', 'buildArgs'],
 });
 
@@ -274,6 +276,8 @@ const MODULES: Record<Action, [string, string]> = {
   'db-upgrade': ['./db-upgrade.mjs', 'runDbUpgrade'],
   'rotate-login': ['./rotate-login.mjs', 'rotateLogin'],
   'run-command': ['./run-command.mjs', 'runCommand'],
+  // k3s only: on any other environment k3sOf refuses STACK_K3S_NOT_K3S with the reason.
+  preflight: ['./preflight.mjs', 'preflightK3s'],
 };
 
 async function handlerOf(action: Action, importer: (file: string) => Promise<Record<string, unknown>>, k3s = false): Promise<Handler> {

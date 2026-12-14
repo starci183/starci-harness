@@ -5,7 +5,7 @@ import { isSealedName, memberOfName } from '../runtime/scripts/lib/sealed-member
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { DEPLOY_CONFIG_CODE, normalizeDeploy, pendingOf, type DbUpgrade, type K3sConfig, type PendingSource, type RenamedFrom, type SealedRoles } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
-export type { DbUpgrade, K3sCommand, K3sCommandArgKind, K3sConfig, K3sSecret, PendingSource, RenamedFrom } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+export type { DbUpgrade, K3sCommand, K3sCommandArgKind, K3sConfig, K3sPreflight, K3sProbe, K3sSecret, PendingSource, RenamedFrom } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
 import { imagesRegistryBlock, normalizeImagesRegistry, type ImagesRegistry, type PullSecret, type PushSecret } from '../runtime/scripts/hfs/stack-images-registry.mjs';
 import { refusal } from './errors.mjs';
 import { isUnitId } from '../runtime/scripts/lib/stack-units.mjs';

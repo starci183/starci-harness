@@ -36,6 +36,8 @@ export interface AppRunInput {
   /** The governed command port of the step: with it the structure step generates the app's wire types first (see `runStructureStep`). */
   readonly parity?: ParityRun | undefined;
   readonly env?: NodeJS.ProcessEnv | undefined;
+  /** False at the fast level: the structure step runs without the heavy hfs parts (gate-cost.mts HEAVY_HFS_PARTS). Default true. */
+  readonly heavy?: boolean | undefined;
 }
 
 export interface AppRunResult extends RepositoryResult {
@@ -70,7 +72,7 @@ export async function runStructureStep(input: AppRunInput, parts: AppPassParts):
     const env = input.env ?? process.env;
     await runCodegen({ session: input.session, repoRoot: input.repoRoot, toolCacheDir: toolCacheDir(input.repoRoot, env), env, run: input.parity });
   }
-  parts.pass = await runStructurePass(input.session, { repoRoot: input.repoRoot, harness: input.harness, presets: input.presets, tracked: input.tracked, hfs: selected.has('hfs'), secrets: selected.has('secrets'), execute: input.execute });
+  parts.pass = await runStructurePass(input.session, { repoRoot: input.repoRoot, harness: input.harness, presets: input.presets, tracked: input.tracked, hfs: selected.has('hfs'), secrets: selected.has('secrets'), execute: input.execute, heavy: input.heavy !== false });
 }
 
 /** The format step. */

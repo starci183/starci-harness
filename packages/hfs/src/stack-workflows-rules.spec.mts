@@ -33,6 +33,8 @@ const VARIANTS: Record<string, DeclaredStack> = {
   'buildkit-host on the own runner': { ...BASE, imageBuilder: 'buildkit-host', runner: { use: 'self-hosted', labels: ['self-hosted', 'linux', 'x64', 'nivo-build'] } as never },
   'registry cache': { ...BASE, imageCache: 'registry' },
   'k3s environment': { ...BASE, environments: [environment('prod/app', 'k3s')], k3sCi: true },
+  // A k3s unit only its actors deploy by hand: ci.yml still preflights it on a release tag and the images job waits for that preflight.
+  'k3s environment deployed by its actors': { ...BASE, environments: [{ ...environment('prod/app', 'k3s'), auto: false, actors: ['starci183'] }], k3sCi: true },
 };
 
 for (const [name, stack] of Object.entries(VARIANTS)) {
