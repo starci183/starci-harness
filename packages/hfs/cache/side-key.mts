@@ -9,6 +9,7 @@
 // on a GraphQL app). The output is a function of the tracked codegen inputs (the schema, its `.schema-sha256`, the codegen config, the lockfile), so an app
 // that declares `codegen` keys its side on `codegenInputKey` instead, and a run that regenerates the same inputs keeps the key it started with. An app that
 // declares no `codegen` keeps hashing such files by content: no step of the gate rewrites them, and nothing else stands for them.
+// A workspace package outside the side that exports a build output (a `dist` the side's program resolves) is keyed by its tracked sources, never by the output.
 import fs from 'node:fs';
 import path from 'node:path';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
@@ -16,6 +17,7 @@ import { git } from './git.mjs';
 import { loadTypescript } from '../runtime/scripts/lib/package-at.mjs';
 import { buildArtifacts } from '../runtime/scripts/hfs/program-artifacts.mjs';
 import { codegenInputKey, codegenScript, isGeneratedOutput } from './codegen.mjs';
+import { builtPackagesOf } from './built-packages.mjs';
 import type { ContentIndex } from './types.mjs';
 
 export interface SideKey {
@@ -62,7 +64,12 @@ export function sideKey(root: string, index: ContentIndex, side: string): SideKe
   const untracked = untrackedProgramInputs(root, side, new Set(index.paths)).filter((file) => !(codegen && isGeneratedOutput(file)));
   for (const file of untracked) parts[`untracked:${file}`] = hashFile(path.join(root, file)) ?? 'absent';
   if (codegen) parts['codegen'] = codegenInputKey(index);
+  // A workspace package outside the side that exports a build output (built-packages.mts) is read by the side's program through that output, which is untracked and
+  // so no input of its own: its tracked sources stand for it, so a change to one re-keys the side, and the structure step builds it before the machine reads it.
+  const built = builtPackagesOf(root, index.paths).filter((pkg) => !`${pkg.dir}/`.startsWith(prefix));
+  const builtPaths = index.paths.filter((file) => built.some((pkg) => file.startsWith(`${pkg.dir}/`)));
+  for (const file of builtPaths) parts[`built:${file}`] = index.hashOf(file) ?? 'absent';
   const hashes: Record<string, string> = {};
-  for (const [name, hash] of Object.entries(parts)) if (name.startsWith('tracked:') || name.startsWith('untracked:')) hashes[name.slice(name.indexOf(':') + 1)] = hash;
-  return { key: combineHashes(parts), inputs: [...trackedPaths, ...untracked], hashes };
+  for (const [name, hash] of Object.entries(parts)) if (name.startsWith('tracked:') || name.startsWith('untracked:') || name.startsWith('built:')) hashes[name.slice(name.indexOf(':') + 1)] = hash;
+  return { key: combineHashes(parts), inputs: [...trackedPaths, ...untracked, ...builtPaths], hashes };
 }

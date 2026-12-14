@@ -1,9 +1,10 @@
 // image-inputs.mts - what one image is made from, derived from its Dockerfile and never listed by hand: the Dockerfile itself, every file of the build context that a COPY or an ADD
-// (or a bind mount of a RUN) reads, with the .dockerignore respected, the lockfiles beside them, and the digest of every base image the stages start FROM. The key of the image
+// (or a bind mount of a RUN) reads, with the .dockerignore respected (a lockfile only when one of them reads it), and the digest of every base image the stages start FROM. The key of the image
 // (cache/artifact-key.mts) is built over these, so an edit to a file the build reads changes it and an edit to one it never reads does not. A Dockerfile this reader cannot judge
 // (a base image not pinned by digest, a COPY path it cannot resolve, an ADD of a URL) is refused with a code, never guessed: the caller then builds the image and keeps no key.
 import fs from 'node:fs';
 import path from 'node:path';
+import { hashText } from './hash.mjs';
 
 /** A Dockerfile whose inputs cannot be derived with certainty: the code says why, the message names the line. */
 export class ImageInputsError extends Error {
@@ -20,9 +21,6 @@ export interface ImageInputs {
   readonly bases: string[];
   readonly syntax: string;
 }
-
-/** The lockfiles that pin what an install step resolves; the ones at the context root and beside the Dockerfile join the inputs even when no COPY names them. */
-const LOCKFILES = ['package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'yarn.lock'];
 
 /** One Dockerfile instruction: its upper-cased name and its text after the name, a continued line joined and a heredoc body dropped. */
 export interface Instruction { name: string; text: string; line: number }
@@ -314,9 +312,45 @@ export function imageInputs({ root, dockerfile, context = '.', ids, buildArgs = 
   add(dockerfilePath);
   if (ignoreFile !== undefined) add(ignoreFile);
   for (const file of copied) add(file);
-  // The lockfiles of the context root and of the Dockerfile's folder pin what an install resolves, whether or not a COPY names them.
-  for (const folder of new Set([contextDir === '.' ? '' : `${contextDir}/`, path.posix.dirname(dockerfilePath) === '.' ? '' : `${path.posix.dirname(dockerfilePath)}/`])) for (const lock of LOCKFILES) add(`${folder}${lock}`);
+  // A lockfile is an input only when the build reads it (a COPY, an ADD or a bind mount names it): a context file reaches a build no other way, so an image that
+  // installs nothing from the app (a database image, a static server) is not rebuilt by a pin it never reads.
+  // The release number of the app root's manifest is no build input: a release cut raises it and nothing else, so it would rebuild every image of a release
+  // that changed only a chart, a value or a document. The root manifest and its npm lockfile are keyed without it (`versionlessId`).
+  const rootPrefix = contextDir === '.' ? '' : `${contextDir}/`;
+  for (const name of ROOT_MANIFESTS) {
+    const file = `${rootPrefix}${name}`;
+    if (files[file] === undefined) continue;
+    const id = versionlessId(root, file, name !== 'package.json');
+    if (id !== undefined) files[file] = id;
+  }
   return { files, bases: baseImages(instructions, buildArgs), syntax };
+}
+
+/** The app root's manifest and the npm lockfiles that repeat its release number (`version`, and the lockfile's `packages[""].version`). */
+const ROOT_MANIFESTS = ['package.json', 'package-lock.json', 'npm-shrinkwrap.json'];
+
+/**
+ * The id of a root manifest (or npm lockfile) without its release number: the sha256 of its JSON with the root `version` (and a lockfile's `packages[""].version`)
+ * removed, re-serialised in its own key order, so a Windows and a Linux checkout agree and only a change npm reads moves it. Undefined when the file is not a JSON
+ * object (the blob id then stands). Why it is safe: `npm ci` resolves the same tree whatever the root's own version says; what an image could still read of it is
+ * the number itself (a `/version` route reading package.json), which a deploy names at run time instead (contexts/project/cicd.md "Image source keys").
+ */
+export function versionlessId(root: string, file: string, lockfile: boolean): string | undefined {
+  let parsed: unknown;
+  try { parsed = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')); } catch { return undefined; }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return undefined;
+  const manifest = { ...(parsed as Record<string, unknown>) };
+  delete manifest['version'];
+  const packages = manifest['packages'];
+  if (lockfile && packages !== null && typeof packages === 'object' && !Array.isArray(packages)) {
+    const own = (packages as Record<string, unknown>)[''];
+    if (own !== null && typeof own === 'object' && !Array.isArray(own)) {
+      const rest = { ...(own as Record<string, unknown>) };
+      delete rest['version'];
+      manifest['packages'] = { ...(packages as Record<string, unknown>), '': rest };
+    }
+  }
+  return `versionless:${hashText(JSON.stringify(manifest))}`;
 }
 
 /** Every file of the folder `dir` (repository-relative; `.` for the whole repository), by path: the inputs of a chart. */

@@ -107,6 +107,34 @@ test('the key follows what COPY reads and nothing else: an unread file, an ignor
   assert.notEqual((await keyOf(root)).out, first.out, 'the Dockerfile is an input');
 });
 
+test('a release cut moves no image key: the root manifest and its lockfile are keyed without their release number, and every other change of them still moves it', async (t) => {
+  // What a release cut changes in the app root: `version` of package.json, of package-lock.json and of its packages[""] (a config-only release changes nothing else the image reads).
+  const manifest = (version: string, extra: Record<string, unknown> = {}): string => `${JSON.stringify({ name: 'app', version, private: true, dependencies: { left: '1.0.0' }, ...extra }, null, 2)}\n`;
+  const lock = (version: string, left = '1.0.0'): string => `${JSON.stringify({ name: 'app', version, lockfileVersion: 3, requires: true, packages: { '': { name: 'app', version, dependencies: { left: left } }, 'node_modules/left': { version: left } } }, null, 2)}\n`;
+  const root = repo(t, { ...SOURCES, 'package.json': manifest('0.0.33'), 'package-lock.json': lock('0.0.33') });
+  const first = await keyOf(root);
+  assert.equal(first.code, 0, first.err);
+  write(root, { 'package.json': manifest('0.0.35'), 'package-lock.json': lock('0.0.35'), 'charts/app/values.yaml': 'replicas: 2\n', 'docs/notes.txt': 'deploy notes\n' });
+  assert.equal((await keyOf(root)).out, first.out, 'the release number, a chart and a document the Dockerfile never reads are no input: the image of the last release is reused');
+  write(root, { 'package.json': manifest('0.0.35').replace(/\n/gu, '\r\n') });
+  assert.equal((await keyOf(root)).out, first.out, 'line endings are no input');
+  for (const [file, text, why] of [
+    ['package.json', manifest('0.0.35', { scripts: { build: 'tsc' } }), 'a script the build runs'],
+    ['package.json', manifest('0.0.35', { dependencies: { left: '2.0.0' } }), 'a dependency range'],
+    ['package-lock.json', lock('0.0.35', '1.0.1'), 'a pin of the lockfile'],
+  ] as const) {
+    write(root, { [file]: text });
+    assert.notEqual((await keyOf(root)).out, first.out, `${why} still moves the key`);
+    write(root, { 'package.json': manifest('0.0.35'), 'package-lock.json': lock('0.0.35') });
+  }
+  assert.equal(imageInputs({ root, dockerfile: 'Dockerfile', ids: blobIds(root) }).files['src/a.ts'], blobIds(root).get('src/a.ts'), 'every other file keeps its git blob id');
+  write(root, { 'db/Dockerfile': `FROM ${BASE}\nCOPY db/init.sql /docker-entrypoint-initdb.d/\n`, 'db/init.sql': 'select 1;\n' });
+  const db = imageInputs({ root, dockerfile: 'db/Dockerfile', ids: blobIds(root) });
+  assert.deepEqual(Object.keys(db.files).sort(), ['.dockerignore', 'db/Dockerfile', 'db/init.sql'], 'an image that copies no manifest is not keyed by the lockfile it never reads');
+  write(root, { 'package.json': 'not json\n' });
+  assert.equal(imageInputs({ root, dockerfile: 'Dockerfile', ids: blobIds(root) }).files['package.json'], blobIds(root).get('package.json'), 'a root manifest that is no JSON object keeps its blob id');
+});
+
 test('the key names the build values, the platforms and the builder; the same content in a clone of another line ending is one key', async (t) => {
   const root = repo(t, SOURCES);
   fs.writeFileSync(path.join(root, 'args-a'), 'A=1\nB=2\n');
@@ -145,7 +173,7 @@ test('a Dockerfile the reader cannot judge is refused with a code: an unpinned b
 test('a bind mount of a RUN, a COPY --exclude and a --from copy: the mount reads the context, --from does not', (t) => {
   const root = repo(t, { ...SOURCES, Dockerfile: `FROM ${BASE}\nRUN --mount=type=bind,source=other,target=/o ls /o\nRUN --mount=type=bind,from=x,source=/q,target=/q true\nCOPY --exclude=docs/*.md docs docs\n` });
   const { files } = imageInputs({ root, dockerfile: 'Dockerfile', ids: blobIds(root) });
-  assert.deepEqual(Object.keys(files).sort(), ['.dockerignore', 'Dockerfile', 'docs/skip.txt', 'other/b.ts', 'package-lock.json']);
+  assert.deepEqual(Object.keys(files).sort(), ['.dockerignore', 'Dockerfile', 'docs/skip.txt', 'other/b.ts'], 'no step reads the lockfile, so it is no input');
 });
 
 test('the chart kind keys the files of its folder, and the verb refuses what it does not know', async (t) => {

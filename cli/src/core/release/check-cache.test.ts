@@ -331,12 +331,32 @@ void test("trust per step: a red verify that found a forged record, or whose ver
             ["another schema", () => Promise.resolve(JSON.stringify({ schema: "other@1", head: "nightly", forged: 0, ...named }))],
             ["another sha", () => Promise.resolve(verdictFile({ ...named, head: "other" }))],
             ["a malformed step", () => Promise.resolve(verdictFile({ unverified: [{ dir: 1, step: "test" }] as never }))],
-            ["a red run no step explains", () => Promise.resolve(verdictFile())],
+            ["a red run no step explains, from a verdict that does not count what it reused", () => Promise.resolve(verdictFile())],
+            ["a red run no step explains that reused steps instead of running them", () => Promise.resolve(verdictFile({ reused: 3 }))],
         ]
         for (const [name, verdict] of cases) assert.deepEqual((await fullGateUnder(repo, verdict)).reused, [], `${name}: nothing is reused`)
         const unreadable = await trustOf(undefined, "h", () => Promise.resolve(verdictFile(named)))
         assert.equal(unreadable.trusted, false, "an unreadable run list trusts nothing, with or without a verdict")
         assert.equal(unreadable.distrusted("packages/heroicons", "build"), true)
+    } finally {
+        repo.done()
+    }
+})
+
+void test("trust per step: a red verify whose every cached step ran green (red for a light gate, nothing forged) trusts every record", async () => {
+    const repo = await warmRepo()
+    try {
+        // The verdict a real fresh gate writes when every cached step is green: no step to blame and none reused.
+        const fresh = await gateOnce(repo, { fresh: true })
+        const verdict = verdictOf(fresh.gate.steps, fresh.forged.length, "nightly")
+        assert.deepEqual(verdict.unverified, [])
+        assert.equal(verdict.reused, 0, "a fresh gate reuses nothing")
+        const all = (await fullGateUnder(repo, () => Promise.resolve(verdictFile({ unverified: [] })), [])).reused
+        const under = await fullGateUnder(repo, () => Promise.resolve(JSON.stringify(verdict)))
+        assert.deepEqual(under.reused, all, "every record a green verify would reuse is reused")
+        assert.match(under.line, /every cached step ran green/)
+        assert.equal(parseVerdict(JSON.stringify(verdict), "nightly")?.reused, 0, "the count is read back")
+        assert.equal(parseVerdict(verdictFile({ reused: -1 }), "nightly")?.reused, undefined, "a count that is no count is absent")
     } finally {
         repo.done()
     }
@@ -366,9 +386,10 @@ void test("the verdict a fresh gate writes names the cached steps that ran red o
         { kind: "test", dir: "packages/b", ok: false as const },
         { kind: "test", dir: "packages/c", ok: true as const },
         { kind: "check", dir: "cli", ok: false as const },
+        { kind: "test", dir: "packages/d", ok: "reused" as const },
     ]
     const verdict = verdictOf(steps, 2, "sha")
-    assert.deepEqual(verdict, { schema: VERDICT_SCHEMA, head: "sha", forged: 2, unverified: [{ dir: "packages/a", step: "build" }, { dir: "packages/a", step: "types" }, { dir: "packages/b", step: "test" }] })
+    assert.deepEqual(verdict, { schema: VERDICT_SCHEMA, head: "sha", forged: 2, unverified: [{ dir: "packages/a", step: "build" }, { dir: "packages/a", step: "types" }, { dir: "packages/b", step: "test" }], reused: 1 })
     assert.deepEqual(parseVerdict(JSON.stringify(verdict), "sha"), verdict)
     assert.equal(parseVerdict(JSON.stringify(verdict), "other"), undefined)
 })
