@@ -13,7 +13,9 @@ import { stackContext } from '../stack/context.mjs';
 import { stackMain } from '../stack/cli.mjs';
 import { stacksDeployFindings } from '../runtime/scripts/hfs/rules/stacks-deploy.mjs';
 import { OUTPUT_MARK, WITHHELD_MARK, commandArgv, parseArgs, readAnswer, runCommand, runCommandScript } from '../stack/run-command.mjs';
+import { USER_AGE_PATH, userAgeInstallScript } from '../stack/age-install.mjs';
 import type { Runner } from '../stack/remote.mjs';
+import crypto from 'node:crypto';
 
 const OWNER = 'age173qfq7f776syam9tpkyfej0h2jjt6rc4ha7r38ez40n5mn0lwyaqp9ejt7';
 const CI = 'age12tq5yx6vzsa0m2wk2gvc6c9s7xhfng8wace9pxx4x46zht4nt5eqrcxkyf';
@@ -159,8 +161,9 @@ test('--execute sends one script over bash -s and prints the armor and the comma
   const { calls, deps } = fakeRunner();
   const result = await runCommand(ctx, config(), { command: 'staff-bootstrap', args: ['username=thay', 'name=Thay'], execute: true }, deps);
   assert.equal(result.ok, true, result.lines.join('\n'));
-  assert.deepEqual(calls.map((call) => call.command), ['command -v age >/dev/null 2>&1', 'bash -s']);
+  assert.deepEqual(calls.map((call) => call.command), [`${USER_AGE_PATH}; command -v age >/dev/null 2>&1`, 'bash -s']);
   const script = calls[1]!.input as string;
+  assert.ok(script.includes(USER_AGE_PATH), 'the script finds the user-owned age after PATH');
   assert.match(script, /head -c 96 \/dev\/urandom/);
   assert.match(script, /k exec -i --namespace "\$ns" "\$target"/);
   assert.match(script, new RegExp(`recipients=\\(-r '${OWNER}' -r '${CI}'\\)`));
@@ -170,6 +173,48 @@ test('--execute sends one script over bash -s and prints the armor and the comma
   const text = result.lines.join('\n');
   assert.match(text, /output: created admin thay \(id-1\)/);
   assert.ok(text.includes(ARMOR));
+});
+
+/** A runner for a server whose deploy user has no age and no passwordless sudo: age appears once the no-sudo install ran (or never, `installs: false`). */
+function noSudoRunner(installs = true) {
+  const calls: Array<{ command: string; input: string | undefined }> = [];
+  let installed = false;
+  const run = ((command: string, options: { input?: string | undefined } = {}) => {
+    calls.push({ command, input: options.input });
+    if (command.startsWith('sudo')) return { status: 1, stdout: '', stderr: 'sudo: a password is required' };
+    if (command.endsWith('command -v age >/dev/null 2>&1')) return { status: installed ? 0 : 1, stdout: '', stderr: '' };
+    if (command === 'bash -s' && options.input === userAgeInstallScript()) {
+      installed = installs;
+      return installs ? { status: 0, stdout: '', stderr: '' } : { status: 1, stdout: '', stderr: 'the age archive does not match its pinned sha256: nothing was installed' };
+    }
+    if (command === 'bash -s') return { status: 0, stdout: `${ARMOR}\n${OUTPUT_MARK}\ncreated admin thay (id-1)\n`, stderr: '' };
+    return { status: 1, stdout: '', stderr: `unexpected: ${command}` };
+  }) as Runner;
+  run.cleanup = () => {};
+  run.notes = [];
+  run.argv = () => ({ command: 'ssh', args: [], env: {} });
+  return { calls, deps: { ssh: run } };
+}
+
+test('no age and no passwordless sudo: age is installed into the user\'s own folder without sudo, then the command runs', async () => {
+  const { ctx, config } = setup();
+  const { calls, deps } = noSudoRunner();
+  const result = await runCommand(ctx, config(), { command: 'staff-bootstrap', args: ['username=thay name=Thay'], execute: true }, deps);
+  assert.equal(result.ok, true, result.lines.join('\n'));
+  assert.match(result.lines.join('\n'), /installed the official static age v1\.2\.1 \(sha256 verified\) into \$HOME\/\.local\/share\/starci\/bin, no sudo/);
+  for (const call of calls) assert.equal(/\bsudo\b/u.test(`${call.command}\n${call.input ?? ''}`), false, `no sudo is asked for: ${call.command}`);
+  assert.deepEqual(calls.map((call) => call.input === userAgeInstallScript() ? 'install' : call.command.endsWith('command -v age >/dev/null 2>&1') ? 'probe' : call.command), ['probe', 'install', 'probe', 'bash -s']);
+  const install = userAgeInstallScript();
+  assert.match(install, /7df45a6cc87d4da11cc03a539a7470c15b1041ab2b396af088fe9990f7c79d50  \$tmp\/age\.tgz" \| sha256sum -c -/);
+  assert.match(install, /age\/releases\/download\/v1\.2\.1\/age-v1\.2\.1-linux-amd64\.tar\.gz/);
+});
+
+test('no age and the no-sudo install fails: nothing runs', async () => {
+  const { ctx, config } = setup();
+  const { calls, deps } = noSudoRunner(false);
+  await assert.rejects(runCommand(ctx, config(), { command: 'staff-bootstrap', args: ['username=thay name=Thay'], execute: true }, deps),
+    /STACK_RUN_COMMAND_NO_AGE: age is not on the server and could not be installed: cannot install age without sudo into \$HOME\/\.local\/share\/starci\/bin: the age archive does not match/);
+  assert.equal(calls.filter((call) => call.command === 'bash -s' && call.input !== userAgeInstallScript()).length, 0, 'the command script was never sent');
 });
 
 test('a failing or malformed answer is refused, and a withheld output is said', async () => {
@@ -221,14 +266,14 @@ input=$(cat)
 printf -- '-----BEGIN AGE ENCRYPTED FILE-----\\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBmYWtl\\n-----END AGE ENCRYPTED FILE-----\\n'
 `;
 
-function realRun(extra: Record<string, string> = {}) {
+function realRun(extra: Record<string, string> = {}, ageOnBin = true) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-run-command-sh-'));
   roots.push(dir);
   const bin = path.join(dir, 'bin');
   const log = path.join(dir, 'log');
   for (const folder of [bin, log]) fs.mkdirSync(folder);
   fs.writeFileSync(path.join(bin, 'kubectl'), FAKE_KUBECTL, { mode: 0o755 });
-  fs.writeFileSync(path.join(bin, 'age'), FAKE_AGE, { mode: 0o755 });
+  if (ageOnBin) fs.writeFileSync(path.join(bin, 'age'), FAKE_AGE, { mode: 0o755 });
   const { config } = setup();
   const k3s = config().k3s!;
   const script = runCommandScript(k3s, commandArgv('staff-bootstrap', k3s.commands, { username: 'thay', name: 'Thầy Hiền' }));
@@ -283,4 +328,66 @@ test('the script: nothing runs when age cannot encrypt to the recipients or the 
   assert.notEqual(noTarget.ran.status, 0);
   assert.match(noTarget.ran.stderr, /deployment control-license is not in namespace control: nothing was run/);
   assert.equal(noTarget.stdin, null);
+});
+
+// --- the no-sudo install, run by a real bash where sudo always asks for a password ---------------------------------------------------------------------
+
+const FAKE_SUDO = `#!/bin/bash
+printf '%s\\n' "$*" >> "$LOG/sudo.log"
+echo "sudo: a password is required" >&2
+exit 1
+`;
+const FAKE_CURL = `#!/bin/bash
+out=''
+while [ $# -gt 0 ]; do case "$1" in -o) out=$2; shift 2 ;; *) printf '%s\\n' "$1" >> "$LOG/curl.log"; shift ;; esac; done
+cp "$TARBALL" "$out"
+`;
+
+/** A HOME, a fake sudo and curl, and a tarball of a fake age release; runs the no-sudo install with the tarball's (or a wrong) sha256. */
+function userInstall(sha: 'right' | 'wrong') {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-age-user-'));
+  roots.push(dir);
+  const slash = (file: string): string => file.replaceAll('\\', '/');
+  const [bin, log, home, pack] = ['bin', 'log', 'home', 'pack'].map((name) => path.join(dir, name)) as [string, string, string, string];
+  for (const folder of [bin, log, home, path.join(pack, 'age')]) fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(path.join(bin, 'sudo'), FAKE_SUDO, { mode: 0o755 });
+  fs.writeFileSync(path.join(bin, 'curl'), FAKE_CURL, { mode: 0o755 });
+  for (const tool of ['age', 'age-keygen']) fs.writeFileSync(path.join(pack, 'age', tool), `#!/bin/bash\necho fake ${tool}\n`, { mode: 0o755 });
+  const packed = spawnSync('bash', ['-c', 'tar -czf ../age.tgz age'], { cwd: pack, encoding: 'utf8' });
+  assert.equal(packed.status, 0, packed.stderr);
+  const tarball = path.join(dir, 'age.tgz');
+  const digest = sha === 'right' ? crypto.createHash('sha256').update(fs.readFileSync(tarball)).digest('hex') : '0'.repeat(64);
+  const ran = spawnSync('bash', ['-s'], {
+    input: userAgeInstallScript('https://example.invalid/age.tgz', digest), encoding: 'utf8',
+    env: { ...process.env, PATH: `${slash(bin)}${path.delimiter}${process.env.PATH}`, HOME: slash(home), LOG: slash(log), TARBALL: slash(tarball) },
+  });
+  const installed = path.join(home, '.local', 'share', 'starci', 'bin');
+  return { ran, installed, sudo: fs.existsSync(path.join(log, 'sudo.log')) ? fs.readFileSync(path.join(log, 'sudo.log'), 'utf8') : '' };
+}
+
+test('the no-sudo install: with sudo asking for a password, the verified release lands in $HOME/.local/share/starci/bin and sudo is never called', { skip: !bashFound }, () => {
+  const { ran, installed, sudo } = userInstall('right');
+  assert.equal(ran.status, 0, ran.stderr);
+  for (const tool of ['age', 'age-keygen']) assert.ok(fs.existsSync(path.join(installed, tool)), `${tool} installed`);
+  assert.equal(sudo, '', 'sudo was never called');
+});
+
+test('the no-sudo install: an archive that does not match the pinned sha256 installs nothing', { skip: !bashFound }, () => {
+  const { ran, installed, sudo } = userInstall('wrong');
+  assert.notEqual(ran.status, 0);
+  assert.match(ran.stderr, /does not match its pinned sha256: nothing was installed/);
+  assert.equal(fs.existsSync(path.join(installed, 'age')), false);
+  assert.equal(sudo, '');
+});
+
+const ageOnPath = bashFound && spawnSync('bash', ['-c', 'command -v age'], { encoding: 'utf8' }).status === 0;
+test('the script: an age only in the user\'s own folder (not on PATH) encrypts the password', { skip: !bashFound || ageOnPath }, () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-run-command-home-'));
+  roots.push(home);
+  const userBin = path.join(home, '.local', 'share', 'starci', 'bin');
+  fs.mkdirSync(userBin, { recursive: true });
+  fs.writeFileSync(path.join(userBin, 'age'), FAKE_AGE, { mode: 0o755 });
+  const { ran, stdin, encrypted } = realRun({ HOME: home.replaceAll('\\', '/') }, false);
+  assert.equal(ran.status, 0, ran.stderr);
+  assert.equal(encrypted, stdin, 'the user-owned age encrypted the password the command received');
 });
