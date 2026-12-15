@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { isIPv4 } from "node:net"
 import { resolve } from "node:path"
 import { parse } from "yaml"
 import { serverRecipientOf } from "../../harness/vps/alerts.js"
@@ -165,7 +166,7 @@ const HOP = [
 ]
 
 /** The member's transport opened on the server: the key into a private file, its public half, the pinned host keys, the target, all checked. */
-const TRANSPORT = [
+const TRANSPORT_FILES = [
     "x VPS_SSH_KEY > \"$d/current\" 2>/dev/null || fail 20 'the member holds no VPS_SSH_KEY'; nl \"$d/current\"; chmod 600 \"$d/current\"",
     "x VPS_KNOWN_HOSTS > \"$d/known_hosts\" 2>/dev/null || fail 20 'the member holds no VPS_KNOWN_HOSTS'; nl \"$d/known_hosts\"",
     "host=$(x VPS_HOST 2>/dev/null) || fail 20 'the member holds no VPS_HOST'",
@@ -175,6 +176,10 @@ const TRANSPORT = [
     "ssh-keygen -y -f \"$d/current\" > \"$d/current.pub\" 2>/dev/null || fail 21 'VPS_SSH_KEY is no passphrase-less private key'",
     "currentfp=$(ssh-keygen -lf \"$d/current.pub\" | awk '{print $2}')",
     ...HOP,
+]
+
+const TRANSPORT = [
+    ...TRANSPORT_FILES,
     "proved() { [ \"$(printf 'echo proved\\n' | hop \"$1\" 2>/dev/null || true)\" = proved ]; }",
     "proved \"$d/current\" || fail 22 'the member key does not log in to the VM: nothing was changed'",
 ]
@@ -293,6 +298,24 @@ const runOnServer = async (scope: VpsScope, script: string, secrets: Readonly<Re
 export const lastLine = (text: string): string => text.replaceAll("\r", "").split("\n").map((line) => line.trim()).filter((line) => line !== "").at(-1) ?? ""
 
 const memberB64 = (member: SealedMember): string => Buffer.from(member.text, "utf8").toString("base64")
+
+/** Reuse the pinned deployment transport. Only the reviewed script enters the guest, never the host environment. */
+export const guestScript = (ip: string): string => {
+    if (!isIPv4(ip)) throw new UsageError("--guest-ip requires an exact guest IPv4 address")
+    return [
+        ...prelude(SERVER_IDENTITY),
+        ...TRANSPORT_FILES,
+        `[[ "$host" == ${shellQuote(ip)} && "$user" =~ ^[a-z_][a-z0-9_-]*$ && "$user" != root ]] || fail 23 'unexpected guest or deploy user'`,
+        "printf '%s' \"$GUEST_SCRIPT_B64\" | base64 -d | hop \"$d/current\"",
+    ].join("\n")
+}
+
+export const guestTransport = (scope: VpsScope, file: string, script: string): Record<string, string> => {
+    const member = memberOf(file)
+    requireServerRecipient(scope, member)
+    if (!TRANSPORT_KEYS.every((key) => member.keys.includes(key))) throw new Refusal("VPS_DEPLOY_KEY_MEMBER", "Incomplete guest transport")
+    return { MEMBER_B64: memberB64(member), GUEST_SCRIPT_B64: Buffer.from(`set -euo pipefail\n${script}\n`, "utf8").toString("base64") }
+}
 
 /**
  * `starci vps seal <id> --member <file> --key <KEY> --armor <file> [--execute]`: the second half of a run-command whose generated value is encrypted to

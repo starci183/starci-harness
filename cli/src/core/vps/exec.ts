@@ -9,6 +9,7 @@ import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { EXECUTE, OWNER, scopeOf, SERVER_ID } from "./shared.js"
 import type { VpsData } from "./shared.js"
+import { guestScript, guestTransport } from "./seal.js"
 
 /** The log every executed `vps exec` appends one json line to: when, which server and login, which script (its sha256), how it ended. */
 export const execLogFile = (): string => join(machinesBase(), "vps-exec.log")
@@ -56,6 +57,8 @@ export const vpsExecVerb = defineVerb({
     schema: "starci/vps-exec",
     flags: {
         id: SERVER_ID,
+        "guest-member": { kind: "string", summary: "run as the guest deployment user through the server's sealed vps-ci transport, with --guest-ip" },
+        "guest-ip": { kind: "string", summary: "require this exact guest IPv4 before the pinned connection (requires --guest-member)" },
         script: { kind: "string", summary: "the local script file (bash, run under set -euo pipefail)", required: true },
         "stdin-env": { kind: "string", summary: "comma-separated variable names the script reads from its environment: the local stdin holds one value per line, in order; each reaches the server as an export on ssh's stdin, never argv, a file or the output" },
         timeout: { kind: "string", summary: `seconds before ssh is killed (default ops/vps.yaml ssh.commandTimeoutSeconds, at most ${String(MAX_TIMEOUT_SECONDS)})` },
@@ -71,25 +74,32 @@ export const vpsExecVerb = defineVerb({
         if (flags.timeout !== undefined && (!/^\d+$/.test(flags.timeout) || Number(flags.timeout) < 1 || Number(flags.timeout) > MAX_TIMEOUT_SECONDS)) throw new UsageError(`--timeout takes whole seconds, 1 to ${String(MAX_TIMEOUT_SECONDS)}`)
         const timeoutSeconds = flags.timeout === undefined ? scope.policy.ssh.commandTimeoutSeconds : Number(flags.timeout)
         const stdinEnv = flags["stdin-env"]
+        const member = flags["guest-member"]
+        const ip = flags["guest-ip"]
+        if ((member === undefined) !== (ip === undefined) || (member !== undefined && stdinEnv !== undefined)) throw new UsageError("--guest-member and --guest-ip go together without --stdin-env")
+        if (member !== undefined && !/[\\/]\.starcistacks[\\/](?:prod|staging)[\\/][a-z0-9-]+[\\/]secrets[\\/]vps-ci\.enc\.yaml$/u.test(resolve(member))) throw new UsageError("--guest-member must name a deployed unit's vps-ci.enc.yaml")
+        const command = ip === undefined ? script : guestScript(ip)
+        const guest = member === undefined ? undefined : { member: resolve(member), ip }
+        const target = guest ? `guest ${ip} with ${guest.member}` : "root"
         const sha256 = createHash("sha256").update(script).digest("hex")
         const head = `vps exec ${scope.server.id}: ${file} (sha256 ${sha256}, ${String(script.split("\n").length)} lines, timeout ${String(timeoutSeconds)}s)`
-        if (!flags.execute) return { data: { server: scope.server.id, script: file, sha256, execute: false }, message: [`${head}: dry run (add --execute to run it as root)`, ...script.split("\n").map((line) => `  | ${line}`)].join("\n") }
-        const secrets = stdinEnv === undefined ? {} : stdinSecrets(stdinEnv, readFileSync(0, "utf8"))
+        if (!flags.execute) return { data: { server: scope.server.id, script: file, sha256, guest, execute: false }, message: [`${head}: dry run (add --execute to run it as ${target})`, ...script.split("\n").map((line) => `  | ${line}`)].join("\n") }
+        const secrets = member !== undefined ? guestTransport(scope, member, script) : stdinEnv === undefined ? {} : stdinSecrets(stdinEnv, readFileSync(0, "utf8"))
         const store = await ownerStore()
         const user = loginOf(scope.server, store).user
         const session = await sessionFor(scope.policy, scope.server, store)
         const started = Date.now()
         let run
         try {
-            context.progress(`${head}: running as root (login ${user})`)
-            run = await session.run({ script, root: true, secrets, timeoutMs: timeoutSeconds * 1000, onLine: (line, stream) => { context.progress(`${stream === "stderr" ? "! " : "  "}${line}`) } })
+            context.progress(`${head}: running as ${target} (login ${user})`)
+            run = await session.run({ script: command, root: true, secrets, timeoutMs: timeoutSeconds * 1000, onLine: (line, stream) => { context.progress(`${stream === "stderr" ? "! " : "  "}${line}`) } })
         } finally {
             session.close()
         }
         const seconds = Math.round((Date.now() - started) / 100) / 10
         const log = execLogFile()
         mkdirSync(dirname(log), { recursive: true })
-        appendFileSync(log, `${JSON.stringify({ at: new Date(started).toISOString(), server: scope.server.id, user, script: file, sha256, stdinEnv: Object.keys(secrets), exitCode: run.exitCode, timedOut: run.timedOut, seconds })}\n`)
+        appendFileSync(log, `${JSON.stringify({ at: new Date(started).toISOString(), server: scope.server.id, user, script: file, guest, sha256, stdinEnv: Object.keys(secrets), exitCode: run.exitCode, timedOut: run.timedOut, seconds })}\n`)
         const message = `${head}: exit ${String(run.exitCode)}${run.timedOut ? " (timed out)" : ""} in ${String(seconds)}s; logged in ${log}`
         return { data: { server: scope.server.id, script: file, sha256, execute: true, exitCode: run.exitCode, timedOut: run.timedOut, stdout: run.stdout, stderr: run.stderr, log }, message, ...(run.exitCode === 0 ? {} : { exitCode: 1 }) }
     },

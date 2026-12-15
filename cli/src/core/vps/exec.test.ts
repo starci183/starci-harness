@@ -4,6 +4,18 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { remoteCommand, remoteInput } from "../../harness/vps/ssh.js"
 import { stdinSecrets } from "./exec.js"
+import { guestScript } from "./seal.js"
+
+void test("guest execution verifies the server-pinned host, guest IP and non-root login before forwarding stdin", () => {
+    for (const wrong of ["", "host", "0.1.2", "192.0.2.4; id", "192.0.2.1\nexit"]) assert.throws(() => guestScript(wrong), /IPv4/)
+    const text = guestScript("192.0.2.4")
+    assert.match(text, /StrictHostKeyChecking=yes/)
+    assert.match(text, /UserKnownHostsFile=/)
+    assert.match(text, /192\.0\.2\.4/)
+    assert.match(text, /"\$user" != root/)
+    assert.ok(text.indexOf("unexpected guest") < text.indexOf("GUEST_SCRIPT_B64"))
+    assert.doesNotMatch(text, /authorized_keys|sops set|sudo /)
+})
 
 void test("stdin-env maps one stdin line per name, in order, LF or CRLF, one trailing break optional", () => {
     assert.deepEqual(stdinSecrets("A_KEY,B_KEY", "first\nsecond\n"), { A_KEY: "first", B_KEY: "second" })

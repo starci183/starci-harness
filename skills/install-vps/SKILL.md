@@ -106,6 +106,11 @@ commands, and ask one yes/no for that box. Only on a yes for this run, run them 
 first that fails (report its output; its plan printed the rollback). A box live with customers (sv-hk-1: DirectAdmin) is never
 executed without that yes.
 
+For a guest already reached through a sealed deployment login, use `vps exec <host> --script <file> --guest-member <unit>/secrets/vps-ci.enc.yaml --guest-ip <ip>`.
+Check the exact IP against the unit runbook, review the script and its digest in the dry run, and use the same arguments with `--execute`.
+The managed host opens the existing transport on that server. The guest receives only the reviewed script as its pinned deployment user.
+Keep the unit's deployment, credential and cutover rules. This path grants no extra rights and does not accept `--stdin-env`.
+
 ## 5. Verify
 
 `starci vps verify <id>` checks the file and each declared HTTPS URL. With an empty list it checks configuration alone. Then
