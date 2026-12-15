@@ -98,11 +98,11 @@ const checkBudget = (spent: Capacity, total: Capacity, at: string): void => {
 
 const checkMonitor = (spec: Addon, at: string, target: CatalogPlatform, catalog: Catalog): void => {
     const components = spec.components
-    requireSpec(components !== undefined && components.length === new Set(components).size, at, "monitor needs distinct components")
+    requireSpec(components?.length === new Set(components).size, at, "monitor needs distinct components")
     for (const key of Object.keys(spec.retention ?? {})) requireSpec(components.includes(key), at + ".retention", "component is absent")
     for (const component of components) {
         const entry = Object.hasOwn(catalog.entries, component) ? catalog.entries[component] : undefined
-        requireSpec(entry !== undefined && entry.install.by === "owner-verb" && entry.install.stack === "starci-monitor" && entry.platforms.includes(target), at + ".components", "invalid monitor component or platform")
+        requireSpec(entry?.install.by === "owner-verb" && entry.install.stack === "starci-monitor" && entry.platforms.includes(target), at + ".components", "invalid monitor component or platform")
     }
 }
 

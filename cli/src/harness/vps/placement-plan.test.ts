@@ -56,7 +56,7 @@ void test("placement orders declarations deterministically and counts one runner
     assert.deepEqual(plan.stacks.map((s) => s.name), ["builds", "manager"])
     assert.deepEqual(plan.guests.map((g) => g.name), ["api", "web"])
     assert.equal(plan.guests[1]?.terraform, "terraform/app")
-    assert.deepEqual(plan.guests[1]?.units, guest(id).units)
+    assert.deepEqual(plan.guests.at(1)?.units, guest(id).units)
     assert.deepEqual(plan.ci.map((c) => [c.repo, c.count, c.labels, c.buildkit]), [
         ["org/site", 2, ["site-build"], true],
         ["org/tools", 1, ["tools-build"], false],
@@ -87,8 +87,8 @@ void test("only local runner, VM and builder requests accrue to the selected hos
     assert.deepEqual(empty.budget.apps, zero)
     const split = planVpsPlacement(id, spec, [{ ...remote, k3ses: first.k3ses }])
     assert.equal(split.ci[0]?.runnerVps, "elsewhere")
-    assert.equal(split.ci[0]?.count, 0)
-    assert.equal(split.ci[0]?.buildkit, false)
+    assert.equal(split.ci.at(0)?.count, 0)
+    assert.equal(split.ci.at(0)?.buildkit, false)
     const builders = planVpsPlacement(id, spec, [{ ...remote, buildkit: { vps: id } }])
     assert.equal(builders.ci[0]?.buildkit, true)
     assert.deepEqual(builders.guests, [])

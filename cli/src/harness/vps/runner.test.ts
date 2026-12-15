@@ -69,7 +69,7 @@ void test("the app owns one runner pool and a VM with one namespace per environm
     const publicCi = { github: { ...github, visibility: "public" }, runner: { use: "github" } }
     assert.equal(parseAppPlacement({ ...doc, ci: publicCi }, "manifest").runner.use, "github")
     assert.deepEqual(parseAppPlacement({ ci }, "manifest").k3ses, {})
-    const refused = (bad: unknown) => assert.throws(() => parseAppPlacement(bad, "manifest"), { code: "APP_PLACEMENT_INVALID" })
+    const refused = (bad: unknown) => { assert.throws(() => parseAppPlacement(bad, "manifest"), { code: "APP_PLACEMENT_INVALID" }); }
     for (const change of [{ labels: ["self-hosted"] }, { labels: ["foo", "FOO"] }, { count: policy.runner.maxCount + 1 }, { count: 0 }]) {
         refused({ ...doc, ci: { ...ci, runner: { ...runner, ...change } } })
     }
