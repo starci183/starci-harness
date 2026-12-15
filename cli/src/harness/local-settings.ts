@@ -80,7 +80,7 @@ export type DevSyncSettings = z.infer<typeof devSyncSchema>
 export type LocalSettings = z.infer<typeof settingsSchema>
 
 /**
- * The state folder that holds this machine's settings: STARCI_LOCAL_ROOT when set; else the `.runtime` of the harness home found as config.yaml's is
+ * The state folder that holds this machine's settings: STARCI_LOCAL_ROOT when set; else the `.runtime` of the harness home found as settings.yaml's is
  * (harness/machines.ts machinesBase: STARCI_OPS_DIR, the harness home above the working folder, the CLI's own checkout), so a CLI installed in an app's
  * node_modules reads the same file as the harness checkout instead of an empty one of its own package; else the CLI's own shared state base.
  */

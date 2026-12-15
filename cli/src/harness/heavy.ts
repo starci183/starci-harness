@@ -97,7 +97,7 @@ export const readHeavyRules = (dir: string = locateOps()): HeavyRules => {
 }
 
 /**
- * The disk floor this host keeps and where it is set: config.yaml `host.diskFloorMb` (harness/host-settings.ts), the one machine-level place every CLI copy
+ * The disk floor this host keeps and where it is set: settings.yaml `host.diskFloorMb` (harness/host-settings.ts), the one machine-level place every CLI copy
  * reads, else the `heavy.diskFloorMb` default of ops/liveness.yaml. Pure over the settings it is handed.
  */
 export const diskFloorOf = (rules: Pick<HeavyRules, "diskFloorMb">, settings: Pick<HostSettings, "diskFloorMb" | "source">): { readonly diskFloorMb: number; readonly source: string } =>
@@ -118,7 +118,7 @@ export const currentHeavyRules = (last: HeavyRules, read: () => HeavyRules = rea
     try {
         floor = diskFloorOf(rules, settings())
     } catch {
-        // config.yaml unreadable this instant: the liveness default stands for this attempt.
+        // settings.yaml unreadable this instant: the liveness default stands for this attempt.
     }
     return { ...rules, diskFloorMb: floor.diskFloorMb, diskFloorSource: floor.source }
 }

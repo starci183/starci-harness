@@ -8,7 +8,7 @@ import { resolveImages } from "./vps/policy.js"
 
 /**
  * The host roles of ops/host-roles.yaml: what a machine can host (contexts/harness/host.md "Roles"). A machine lists one or more roles in
- * the local config.yaml (harness/machines.ts) and may toggle single services; `host up|status|doctor --host <name>` work on the union of the
+ * the local settings.yaml (harness/machines.ts) and may toggle single services; `host up|status|doctor --host <name>` work on the union of the
  * services its roles turn on. This module only reads the generic catalog and computes that union; it reaches no machine.
  */
 
@@ -62,7 +62,7 @@ const SETTING_KEY = /^[a-z][a-zA-Z0-9]*$/
 const settingValue = z.union([z.string(), z.number(), z.boolean(), z.array(z.string())])
 /** One value of a service setting. */
 export type SettingValue = z.infer<typeof settingValue>
-/** The settings of a service: its defaults in the catalog, a machine's overrides in config.yaml. */
+/** The settings of a service: its defaults in the catalog, a machine's overrides in settings.yaml. */
 export const settingsSchema = z.record(z.string().regex(SETTING_KEY), settingValue)
 
 const modelSchema = z.strictObject({
@@ -78,7 +78,7 @@ const serviceSchema = z.strictObject({
     summary: z.string().min(1),
     default: z.boolean(),
     model: modelSchema.optional(),
-    // The service's own settings and their defaults; a machine overrides one in its config.yaml entry (serviceSettings).
+    // The service's own settings and their defaults; a machine overrides one in its settings.yaml entry (serviceSettings).
     settings: settingsSchema.optional(),
     on: z.strictObject({ local: placementSchema.optional(), remote: placementSchema.optional() }).refine((on) => on.local !== undefined || on.remote !== undefined, "a service runs somewhere: on.local, on.remote or both"),
 })
@@ -168,7 +168,7 @@ export interface RoleChoice {
 export const stackKindOf = (placement: Placement): "monitor" | "ci" | undefined => (placement.via === "vps-monitor" ? "monitor" : placement.via === "vps-ci" ? "ci" : undefined)
 
 /**
- * Refuses a choice that names an unknown role or service, or lists no role at all ("tối thiểu 1 cái"). A toggle config.yaml still holds for a
+ * Refuses a choice that names an unknown role or service, or lists no role at all ("tối thiểu 1 cái"). A toggle settings.yaml still holds for a
  * service the catalog no longer has (one that moved to another role, or was removed) is refused naming the command that drops it (`name`: the machine).
  */
 export const validateChoice = (catalog: HostRoles, choice: RoleChoice, name = "<name>"): void => {
@@ -253,7 +253,7 @@ export const imageRepository = (ref: string): string => {
 /** The digest of an image ref, or null when it carries none. */
 export const imageDigest = (ref: string): string | null => /@(sha256:[0-9a-f]{64})/.exec(ref)?.[1] ?? null
 
-/** The settings a machine runs a service with: the catalog's defaults, each overridden by the machine's config.yaml entry. */
+/** The settings a machine runs a service with: the catalog's defaults, each overridden by the machine's settings.yaml entry. */
 export const serviceSettings = (catalog: HostRoles, machine: { readonly settings?: Readonly<Record<string, Readonly<Record<string, SettingValue>>>> }, id: string): Record<string, SettingValue> => {
     const defaults = roleService(catalog, id).settings ?? {}
     const own = machine.settings?.[id] ?? {}

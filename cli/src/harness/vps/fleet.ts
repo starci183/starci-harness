@@ -15,7 +15,7 @@ import type { SealedStore } from "./sealed.js"
 import { openSession } from "./ssh.js"
 import type { SshSession, SshTarget } from "./ssh.js"
 
-/** The user's own known_hosts (`~/.ssh/known_hosts`), which pins a config.yaml machine's host keys; refused when absent. */
+/** The user's own known_hosts (`~/.ssh/known_hosts`), which pins a settings.yaml machine's host keys; refused when absent. */
 export const userKnownHosts = (): string => {
     const file = join(homedir(), ".ssh", "known_hosts")
     if (!existsSync(file)) throw new Refusal("VPS_SSH_KNOWN_HOSTS", `${file} does not exist: log in once with ssh to pin the machine's host key (StrictHostKeyChecking stays on)`)
@@ -27,16 +27,16 @@ export type ServerLogin = Pick<SshTarget, "user" | "privateKey" | "knownHosts">
 
 /**
  * The login of a server, by where it is registered (contexts/harness/managed-vps.md "Machines and roles"):
- * - a machine of config.yaml with a key file (`sshKey`) logs in as its user with that file, its host key pinned by the user's known_hosts;
+ * - a machine of settings.yaml with a key file (`sshKey`) logs in as its user with that file, its host key pinned by the user's known_hosts;
  * - an inventory server (ops/vps/servers/<id>.yaml) logs in with the login sealed beside it (VPS_USER, privateKey, knownHosts);
- * - a machine of config.yaml with no key file logs in with a login its own sealed file holds, and otherwise is refused VPS_LOGIN_MISSING
+ * - a machine of settings.yaml with no key file logs in with a login its own sealed file holds, and otherwise is refused VPS_LOGIN_MISSING
  *   naming what is absent and the two ways to give it one, never by the name of a sealed key its file was never meant to hold.
  * `as` logs in as another user with the same key (bootstrap's check).
  */
 export const loginOf = (server: ManagedServer, store: SealedStore, as?: string, knownHosts: () => string = userKnownHosts): ServerLogin => {
     if (server.login !== undefined) {
         const { keyFile, user } = server.login
-        if (!existsSync(keyFile)) throw new Refusal("VPS_SSH_KEY", `the key file of ${server.id} (config.yaml sshKey) does not exist: ${keyFile}`)
+        if (!existsSync(keyFile)) throw new Refusal("VPS_SSH_KEY", `the key file of ${server.id} (settings.yaml sshKey) does not exist: ${keyFile}`)
         return { user: as ?? user, privateKey: readFileSync(keyFile, "utf8"), knownHosts: knownHosts() }
     }
     if (server.loginGap !== undefined) {
@@ -46,7 +46,7 @@ export const loginOf = (server: ManagedServer, store: SealedStore, as?: string, 
         if (login.some((value) => value.trim() === ""))
             throw new Refusal(
                 "VPS_LOGIN_MISSING",
-                `${server.id} has no login this host can use: ${server.loginGap}. Give it one: put those inventory files back into the ops folder (or run with STARCI_OPS_DIR at the ops folder that holds them), or name its private key file with \`starci vps set ${server.id} --ssh-key <path>\` (config.yaml keeps the path, never the key; its host key is pinned by your ~/.ssh/known_hosts)`,
+                `${server.id} has no login this host can use: ${server.loginGap}. Give it one: put those inventory files back into the ops folder (or run with STARCI_OPS_DIR at the ops folder that holds them), or name its private key file with \`starci vps set ${server.id} --ssh-key <path>\` (settings.yaml keeps the path, never the key; its host key is pinned by your ~/.ssh/known_hosts)`,
             )
     }
     const sealed = store.open(server.sealedFile)

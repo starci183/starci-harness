@@ -16,7 +16,7 @@ import { buildkitImage, loadBuildkit, renderBuildkit } from "./vps/buildkit.js"
 const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "ops")
 const refused = (code: string) => (error: unknown) => error instanceof Error && "code" in error && (error as { code: string }).code === code
 
-/** A temp state base for config.yaml with the machines `box-1` (starci with buildkit on, monitor) and `box-2` (starci alone, buildkit off by default). */
+/** A temp state base for settings.yaml with the machines `box-1` (starci with buildkit on, monitor) and `box-2` (starci alone, buildkit off by default). */
 const boxes = (t: { after: (fn: () => void) => void }): { readonly one: MachineScope; readonly two: MachineScope } => {
     const saved = process.env.STARCI_LOCAL_ROOT
     const dir = mkdtempSync(join(tmpdir(), "starci-restart-"))
