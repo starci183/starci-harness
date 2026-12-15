@@ -89,6 +89,53 @@ test('a shard measures only what it loads, writes istanbul JSON and keeps no thr
   }
 });
 
+test('self-hosted runners share file identity across checkout roots without collapsing siblings', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'coverage-workspaces-'));
+  const cwd = process.cwd();
+  const keys = ['GITHUB_ACTIONS', 'GITHUB_WORKSPACE', 'GITHUB_REPOSITORY'];
+  const prior = new Map(keys.map(key => [key, process.env[key]] as const));
+  const workspace = path.join(root, 'merge', '_work', 'shop', 'shop');
+  const first = 'be/src/first/item.ts', second = 'be/src/second/item.ts';
+  const outDir = path.join(root, 'out');
+  const inputs: string[] = [];
+  const write = (id: number, relative: string, hits: number) => {
+    const source = '/runners/' + id + '/_work/shop/shop/' + relative;
+    const report = path.join(root, id + '.json');
+    fs.writeFileSync(report, JSON.stringify({ [source]: { path: source, statementMap: { 0: { start: { line: 1, column: 0 }, end: { line: 1, column: 8 } } }, s: { 0: hits }, branchMap: {}, b: {}, fnMap: {}, f: {} } }));
+    return report;
+  };
+  try {
+    for (const name of [first, second]) {
+      fs.mkdirSync(path.dirname(path.join(workspace, name)), { recursive: true });
+      fs.writeFileSync(path.join(workspace, name), 'export {};');
+    }
+    process.chdir(workspace);
+    Object.assign(process.env, { GITHUB_ACTIONS: 'true', GITHUB_WORKSPACE: process.cwd(), GITHUB_REPOSITORY: 'owner/shop' });
+    inputs.push(write(1, first, 0), write(2, first, 2), write(3, second, 0));
+    assert.deepEqual(mergeCoverage({ inputs, outDir }), { reports: 3, files: 2 });
+    const data = JSON.parse(fs.readFileSync(path.join(outDir, 'coverage-final.json'), 'utf8'));
+    assert.equal(data[path.join(process.cwd(), first)].s[0], 2);
+    assert.equal(data[path.join(process.cwd(), second)].s[0], 0);
+    assert.throws(() => mergeCoverage({ inputs: [write(4, '../escape.ts', 1)], outDir }), /invalid coverage source/);
+    assert.throws(() => mergeCoverage({ inputs: [write(5, 'missing.ts', 1)], outDir }), /unresolved/);
+    const read = (index: number) => JSON.parse(fs.readFileSync(inputs[index]!, 'utf8'));
+    const collision = path.join(root, 'collision.json');
+    fs.writeFileSync(collision, JSON.stringify({ ...read(0), ...read(1) }));
+    assert.throws(() => mergeCoverage({ inputs: [collision], outDir }), /duplicate coverage source/);
+    const mismatch = read(0);
+    mismatch[Object.keys(mismatch)[0]!].path = second;
+    fs.writeFileSync(collision, JSON.stringify(mismatch));
+    assert.throws(() => mergeCoverage({ inputs: [collision], outDir }), /invalid coverage source/);
+  } finally {
+    for (const [key, value] of prior) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    process.chdir(cwd);
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('the merged shards equal the unsharded run per file; a file no shard loads is absent', () => {
   const { root, be } = fixture();
   try {
