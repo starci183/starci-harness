@@ -32,7 +32,11 @@ Enforced by: `queue-producer-shape`, `outbox-write-tx` (R154, R152).
 
 ## BE-QUEUES-2 `platform/queue` alone speaks to the broker; the job id is the outbox id
 
-Only `platform/queue` imports BullMQ or Redis for the queue. Its relay reads committed outbox rows and adds each job
+Only `platform/queue` imports BullMQ or Redis for the queue. The BullMQ transport wraps the explicit `correlationId`
+and the business `payload` in an envelope with `schema: "starci/queue"`. It rejects a missing or mismatched marker
+before delivery. Business fields, including any `schema` of the job itself, stay inside `payload`.
+
+The relay reads committed outbox rows and adds each job
 with the outbox id as job id, marking the row sent only after Redis confirmed the job durably, so a relay that crashes
 in between re-adds harmlessly. The pause between a job's tries is its declared ladder (BE-JOBS-7); `queue.policy.ts` holds the broker's attempt ceiling above every
 ladder, retention and per-workspace limits. A job that fails in a way a retry cannot fix, or runs out of its ladder, is a dead
