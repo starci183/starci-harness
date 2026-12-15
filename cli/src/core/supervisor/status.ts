@@ -29,7 +29,7 @@ export const supervisorStatusVerb = defineVerb({
     summary: "report one project's Supervisor (--project) or every project's: record, lease and liveness (absent, starting, alive, stalled past its lease, gone or unknown)",
     effect: "read",
     roles: ["owner", "supervisor", "debug"],
-    schema: "starci/supervisor-status@1",
+    schema: "starci/supervisor-status",
     flags: { project: { kind: "string", summary: "any checkout or worktree of one project's repositories (default: every project)" } },
     run: async (context, flags) => {
         const binary = await locateOrca(context.cwd).catch(() => undefined)

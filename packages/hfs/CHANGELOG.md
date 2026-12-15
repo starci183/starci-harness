@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.82 - 2026-12-15
+
+- Require unversioned schema identifiers across HFS declarations, gates, queue messages, generated contracts and scaffolds.
+
 ## 6.17.81 - 2026-12-15
 
 - Accept per-project k3s guest sizes, runner placement and remote BuildKit targets in the application stack declaration.

@@ -1,7 +1,7 @@
 # Which agent and model takes a task, how a provider in trouble is set aside and probed back, how evidence qualifies and
 # scores a member, and the workflow budgets. The router reads this file and ops/ops/<label>.md (a label's difficulty floor and
 # the host tools it needs); nothing here is restated in code. The router alone picks: no workflow or task names an agent.
-schema: starci/routing@2
+schema: starci/routing
 
 # A difficulty is given by name or as 1..4 in this order.
 difficulties: [easy, medium, hard, insane]

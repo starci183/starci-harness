@@ -114,7 +114,7 @@ const presetSchema = z.object({
     check: z.record(z.string(), z.unknown()),
 })
 
-const presetsFileSchema = z.object({ schema: z.literal("starci/check-presets@1"), presets: z.record(z.string(), presetSchema) })
+const presetsFileSchema = z.object({ schema: z.literal("starci/check-presets"), presets: z.record(z.string(), presetSchema) })
 
 /** The inputs every contract carries itself; an op never declares them. */
 export const CONTRACT_INPUTS = ["summary", "details"] as const
@@ -145,7 +145,7 @@ export const entryApplies = (entry: ContextEntry, values: Readonly<Record<string
 
 /** The frontmatter of an op file (`ops/ops/<label>.md`): the base of each part of a contract of that label. */
 const opFrontmatterSchema = z.strictObject({
-    schema: z.literal("starci/op@1"),
+    schema: z.literal("starci/op"),
     summary: z.string().min(1),
     floor: z.enum(["easy", "medium", "hard", "insane"]),
     hostTools: z.array(z.string().min(1)),

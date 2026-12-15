@@ -46,7 +46,7 @@ test(`invalid repository-local checks and lint plugins are refused`, (t) => {
 
 test(`a check under any name that says so is refused outside ext/checks, and an undeclared file of ext/checks is refused`, (t) => {
   const context = repository(t, {
-    'ext/manifest.json': JSON.stringify({ schema: 'starci/project-ext@1', api: 1, checks: [{ id: 'tool-names', run: 'ext/checks/tool-names.mjs', why: 'no retired tool id' }] }),
+    'ext/manifest.json': JSON.stringify({ schema: 'starci/project-ext', api: 1, checks: [{ id: 'tool-names', run: 'ext/checks/tool-names.mjs', why: 'no retired tool id' }] }),
     'scripts/tool-names-check.mjs': 'export {};\n',
     'scripts/flow_check.cjs': 'module.exports = {};\n',
     'scripts/ids.check.mjs': 'export {};\n',
@@ -77,7 +77,7 @@ test(`a check under any name that says so is refused outside ext/checks, and an 
 
 test(`a declared project check, the script that runs it and names that only start with check are lawful`, (t) => {
   const context = repository(t, {
-    'ext/manifest.json': JSON.stringify({ schema: 'starci/project-ext@1', api: 1, checks: [{ id: 'tool-names', run: 'ext/checks/tool-names.mjs', why: 'no retired tool id' }] }),
+    'ext/manifest.json': JSON.stringify({ schema: 'starci/project-ext', api: 1, checks: [{ id: 'tool-names', run: 'ext/checks/tool-names.mjs', why: 'no retired tool id' }] }),
     'ext/checks/tool-names.mjs': 'export {};\n',
     'scripts/checkout.mjs': 'export {};\n',
     'scripts/checkpoint-sync.mjs': 'export {};\n',

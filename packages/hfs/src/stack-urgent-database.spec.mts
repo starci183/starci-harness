@@ -57,7 +57,7 @@ function app(t: TestContext, scenario: Scenario): string {
   if (scenario.seeds) {
     const level = path.join(root, '.starcistacks', 'production', 'seeds');
     fs.mkdirSync(path.join(level, 'sql'), { recursive: true });
-    fs.writeFileSync(path.join(level, 'seeds.yaml'), 'schema: starci/seeds@1\nentries:\n  - {id: first-run, kind: sql, path: sql/first.sql, target: primary, mode: once}\n');
+    fs.writeFileSync(path.join(level, 'seeds.yaml'), 'schema: starci/seeds\nentries:\n  - {id: first-run, kind: sql, path: sql/first.sql, target: primary, mode: once}\n');
     fs.writeFileSync(path.join(level, 'sql', 'first.sql'), 'insert into settings values (1) on conflict do nothing;\n');
   }
   return root;

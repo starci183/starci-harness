@@ -662,7 +662,7 @@ export const seatStartVerb = defineVerb({
     summary: "launch an Orca worker on a queued task with its rendered brief (dry until --execute: it writes the brief and prints the orca argv); --resume --execute replays a launch whose outcome is unknown",
     effect: "host",
     roles: ["owner", "kernel", "supervisor", "coordinator"],
-    schema: "starci/seat-start@1",
+    schema: "starci/seat-start",
     flags: {
         task: { kind: "string", summary: "the queued task id (or, with --resume, the effect_unknown one)", required: true, positional: true },
         agent: { kind: "string", summary: "the Orca agent id (claude, codex, ...); with --model, or neither and the router picks; --resume reuses the recorded one" },

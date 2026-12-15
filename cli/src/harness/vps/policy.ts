@@ -40,7 +40,7 @@ const pinnedDownload = z
     .refine((pin) => pin.url.includes(pin.version), "a pinned download's url names its version")
 
 const policySchema = z.strictObject({
-    schema: z.literal("starci/vps@1"),
+    schema: z.literal("starci/vps"),
     inventory: z.strictObject({ dir: z.string().min(1), example: z.string().regex(/\.yaml$/), cloudflare: z.string().regex(/\.enc\.yaml$/) }),
     ssh: z.strictObject({
         connectTimeoutSeconds: z.number().int().positive(),
@@ -124,7 +124,7 @@ const HOST = /^(?:(?:\d{1,3}\.){3}\d{1,3}|[0-9a-fA-F:]+|[a-z0-9-]+(?:\.[a-z0-9-]
 export const IP_ADDRESS = /^(?:(?:\d{1,3}\.){3}\d{1,3}|[0-9a-fA-F:]*:[0-9a-fA-F:]*)$/
 
 const serverSchema = z.strictObject({
-    schema: z.literal("starci/vps-server@1"),
+    schema: z.literal("starci/vps-server"),
     id: z.string().regex(ID, "an id is lower-case letters, digits and dashes, 2 to 32 long"),
     host: z.string().regex(HOST, "a host is an IP address or a DNS name"),
     sshPort: z.number().int().min(1).max(65535),
@@ -249,7 +249,7 @@ const machineServer = (policy: VpsPolicy, id: string, dir: string): ManagedServe
     const osFamily = policy.osFamilies[os]
     if (osFamily === undefined) throw new Refusal("VPS_SERVER_INVALID", `settings.yaml machine ${id}: os ${os} is no OS ops/vps.yaml osFamilies knows (${Object.keys(policy.osFamilies).join(", ")})`)
     return {
-        schema: "starci/vps-server@1",
+        schema: "starci/vps-server",
         id,
         host: machine.host,
         sshPort: machine.port ?? 22,

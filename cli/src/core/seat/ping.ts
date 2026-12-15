@@ -35,7 +35,7 @@ export const seatPingVerb = defineVerb({
     summary: "ask Orca whether a seat's worker is alive and record it (last pong, quiet time); a worker Orca reports gone is marked worker-lost (exit 1)",
     effect: "local-write",
     roles: ["owner", "kernel", "supervisor", "coordinator"],
-    schema: "starci/seat-ping@1",
+    schema: "starci/seat-ping",
     flags: {
         seat: { kind: "string", summary: "the seat id (starci seat list)", required: true, positional: true },
     },

@@ -57,7 +57,7 @@ void test("the app owns one runner pool and a VM with one namespace per environm
     const k3ses = { "shop-app": cluster }
     const unit = (namespace: string, host = "shop-app") => ({ runtime: "k3s", deploy: { kind: "k3s", remote: { host, sealed: "vps" }, k3s: { namespace, chart: "charts/shop" } } })
     const environments = { "dev/app": { runtime: "local" }, "staging/app": { ...unit("preview"), cutover: { state: "pending" } }, "prod/app": unit("stable") }
-    const doc = { ci, k3ses, environments }
+    const doc = { schema: "starci/application-stacks", ci, k3ses, environments }
     const parsed = parseAppPlacement(doc, "manifest")
     assert.deepEqual(parsed.runner, runner)
     assert.deepEqual(parsed.buildkit, buildkit)
@@ -68,8 +68,10 @@ void test("the app owns one runner pool and a VM with one namespace per environm
     assert.ok(!JSON.stringify(parsed).includes("EXAMPLE_TOKEN"))
     const publicCi = { github: { ...github, visibility: "public" }, runner: { use: "github" } }
     assert.equal(parseAppPlacement({ ...doc, ci: publicCi }, "manifest").runner.use, "github")
-    assert.deepEqual(parseAppPlacement({ ci }, "manifest").k3ses, {})
+    assert.deepEqual(parseAppPlacement({ schema: doc.schema, ci }, "manifest").k3ses, {})
     const refused = (bad: unknown) => { assert.throws(() => parseAppPlacement(bad, "manifest"), { code: "APP_PLACEMENT_INVALID" }); }
+    refused({ ...doc, schema: doc.schema + "@1" })
+    refused({ ...doc, schema: undefined })
     for (const change of [{ labels: ["self-hosted"] }, { labels: ["foo", "FOO"] }, { count: policy.runner.maxCount + 1 }, { count: 0 }]) {
         refused({ ...doc, ci: { ...ci, runner: { ...runner, ...change } } })
     }

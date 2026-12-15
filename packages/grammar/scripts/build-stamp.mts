@@ -18,8 +18,8 @@ import { fileURLToPath, pathToFileURL } from "node:url"
  */
 
 export const STAMP_FILE = ".build-stamp.json"
-export const STAMP_SCHEMA = "starci/grammar-build-stamp@1"
-export const DIGEST_ALGORITHM = "starci/grammar-source-digest@1"
+export const STAMP_SCHEMA = "starci/grammar-build-stamp"
+export const DIGEST_ALGORITHM = "starci/grammar-source-digest"
 
 const DEV_ONLY_DIRS = new Set(["stories", "__test__"])
 const DEV_ONLY_FILE = /\.(?:stories|spec|test)\./

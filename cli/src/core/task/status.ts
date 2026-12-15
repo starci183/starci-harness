@@ -149,7 +149,7 @@ export const taskStatusVerb = defineVerb({
     summary: "one task with its contract, attempts, latest result, Op worktree and check runs, and the kept output of the red checks of its newest verify; without an id, the table of tasks",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/task-status@1",
+    schema: "starci/task-status",
     flags: {
         task: { kind: "string", summary: "the task id; omit it to list the tasks", positional: true },
         workflow: { kind: "string", summary: "list only the tasks of this workflow" },

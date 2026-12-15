@@ -26,7 +26,7 @@ let forbidden: Parsed = null;
 function forbiddenPackages() {
   if (forbidden) return forbidden;
   const catalog = parseYaml(fs.readFileSync(CATALOG_FILE, 'utf8'));
-  if (catalog?.schema !== 'starci/fe-stack@1' || !Array.isArray(catalog.concerns)) throw new Error('knowledge/hfs/fe-stack.yaml is not a starci/fe-stack@1 catalog');
+  if (catalog?.schema !== 'starci/fe-stack' || !Array.isArray(catalog.concerns)) throw new Error('knowledge/hfs/fe-stack.yaml is not a starci/fe-stack catalog');
   forbidden = [];
   for (const concern of catalog.concerns) {
     for (const name of concern.forbids ?? []) forbidden.push({ matches: globExpression(name), concern: concern.id, canonical: concern.packages ?? [], why: concern.why });

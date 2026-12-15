@@ -18,7 +18,7 @@ export const NOTICE_KINDS = ["question", "defect", "request", "workflow"] as con
 export type NoticeKind = (typeof NOTICE_KINDS)[number]
 
 const configSchema = z.strictObject({
-    schema: z.literal("starci/telegram@1"),
+    schema: z.literal("starci/telegram"),
     tokenVariable: z.string().regex(/^[A-Z_][A-Z0-9_]*$/),
     apiBase: z.url(),
     pollSeconds: z.number().int().min(0).max(50),

@@ -239,7 +239,7 @@ export const depsPublishLocalVerb = defineVerb({
     summary: "build the packages changed here (or --package) and publish each to a registry on this machine (127.0.0.1 only) under the version committed in git (refused when npm serves that version with other content), for starci deps install-local; an app whose hfs.json declares publishes publishes exactly the package folders it declares; dry until --execute",
     effect: "host",
     roles: WRITERS,
-    schema: "starci/deps-publish-local@4",
+    schema: "starci/deps-publish-local",
     flags: {
         execute: { kind: "boolean", summary: "start or reuse the registry container, build and publish (default: print the plan only)" },
         package: { kind: "list", summary: "this package (its folder or name), repeatable, instead of the packages changed since the base of the branch (an app: one of its declared packages); its build prerequisites are built, not published" },

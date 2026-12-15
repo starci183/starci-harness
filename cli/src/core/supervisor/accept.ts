@@ -11,7 +11,7 @@ export const supervisorAcceptVerb = defineVerb({
     summary: "accept a [Worker] that reported done: task verify settles it (green commits on its branch starci/<worker>, red fails it); the worker ends accepted or red",
     effect: "host",
     roles: ["supervisor", "owner"],
-    schema: "starci/supervisor-worker-end@1",
+    schema: "starci/supervisor-worker-end",
     flags: {
         worker: { kind: "string", required: true, positional: true, summary: "the worker id, its task id or its seat id" },
         project: { kind: "string", summary: "any checkout or worktree of the project's repositories (default: the working directory)" },

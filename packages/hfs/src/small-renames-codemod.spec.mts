@@ -184,7 +184,7 @@ function fixture(t: TestContext, body = 'export const View = () => <><ChatBubble
 test('dry run writes nothing, --execute writes the safe rewrites, and a second run finds nothing to change', t => {
   const { root, file, text } = fixture(t);
   const preview = migrateSmallRenames({ root, ts });
-  assert.equal(preview.schema, 'starci/small-renames-report@1');
+  assert.equal(preview.schema, 'starci/small-renames-report');
   assert.equal(fs.readFileSync(file, 'utf8'), text);
   assert.deepEqual(preview.filesChanged, ['fe/apps/web/src/component.tsx']);
   assert.equal(preview.filesScanned, 1);

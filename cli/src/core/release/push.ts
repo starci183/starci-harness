@@ -51,7 +51,7 @@ export const releasePushVerb = defineVerb({
     summary: "push main right after a green scoped check (dry until --execute): refuses a dirty tree, a non fast-forward or a secret in the pushed range",
     effect: "remote",
     roles: ["owner", "release", "coordinator", "lead", "debug"],
-    schema: "starci/release-push@1",
+    schema: "starci/release-push",
     flags: {
         remote: { kind: "string", summary: "the remote to push to (default origin)" },
         branch: { kind: "string", summary: "the branch to push (default main)" },

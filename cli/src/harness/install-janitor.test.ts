@@ -23,7 +23,7 @@ test.after(() => {
 })
 
 const git = (cwd: string, ...args: string[]): string => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], { cwd, encoding: "utf8" })
-const rules: SlotRules = { schema: "starci/slots@1", root: null, kinds: { gate: { count: 2, file: "_gate-slot-{n}.lock", warnMinutes: 120, pollSeconds: 1 } }, janitor: { idleHours: 6, touchedMinutes: 0, dirs: ["node_modules", ".next", "dist"] } }
+const rules: SlotRules = { schema: "starci/slots", root: null, kinds: { gate: { count: 2, file: "_gate-slot-{n}.lock", warnMinutes: 120, pollSeconds: 1 } }, janitor: { idleHours: 6, touchedMinutes: 0, dirs: ["node_modules", ".next", "dist"] } }
 const DIRS = ["node_modules", ".next", "dist"]
 
 /** A lanes folder holding a repository `app`, a lane worktree `app-x` on `lane/x` and a harness-owned `_cli` worktree. */

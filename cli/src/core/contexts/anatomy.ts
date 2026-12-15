@@ -149,7 +149,7 @@ export const contextsAnatomyVerb = defineVerb({
     summary: "judge the project anatomy (slot tree per side) rendered from hfs/slots.yaml, its per-side slices, the contexts index and the section indexes against the files (drift exits 1); --execute regenerates them, --slice prints one slice",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/contexts-anatomy@1",
+    schema: "starci/contexts-anatomy",
     flags: {
         execute: { kind: "boolean", summary: "rewrite anatomy.md's generated block, the slices, the contexts index and the section indexes (default: a dry run that exits 1 when one differs from the generator, or a slot rule code or a rule leaves a gap)" },
         slice: { kind: "boolean", summary: "print the slice of one side (the app root plus that side), as a task reads it" },

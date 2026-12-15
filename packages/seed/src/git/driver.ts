@@ -5,7 +5,7 @@ import { dirname, join, relative, sep } from "node:path"
 import type { StoredEntry } from "../copies.ts"
 import { memorySpool, spooledSource } from "../copies.ts"
 import type { CopyReceipt, CopyRef, CopyVerdict, DriverAdapter, DriverLimits, ExportSource, OpenContext, VerifyCheck, WriteContext } from "../driver.ts"
-import { DataRefusal, holdingFor } from "../driver.ts"
+import { DataRefusal, checkedManifest, holdingFor } from "../driver.ts"
 import type { DataEntry, DataManifest, JsonValue } from "../manifest.ts"
 import { ManifestBuilder, blobEntry, byteOrder, canonicalJson, manifestProblems, recordEntry, recordValue, sha256Hex } from "../manifest.ts"
 import { GIT_CAP_BYTES, GIT_SHARD_BYTES, GIT_WARN_BYTES } from "../words.ts"
@@ -157,7 +157,7 @@ export function createGitDriver(options: GitDriverOptions): DriverAdapter {
     }
     const headManifest = (): GitManifest | null => {
         const file = join(options.checkout, "manifest.json")
-        return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as GitManifest) : null
+        return existsSync(file) ? checkedManifest(JSON.parse(readFileSync(file, "utf8")) as GitManifest, options.id) : null
     }
     const showAt = (commit: string, path: string): Buffer => git(["show", `${commit}:${path}`])
     const manifestAt = (commit: string): GitManifest => JSON.parse(showAt(commit, "manifest.json").toString("utf8")) as GitManifest
@@ -253,7 +253,7 @@ export function createGitDriver(options: GitDriverOptions): DriverAdapter {
         limits: () => limits,
         plan: (manifest) => holdingFor(manifest, limits.forms),
         async write(source: ExportSource, context: WriteContext): Promise<CopyReceipt> {
-            const sealed = source.manifest.purpose === "seed-backup"
+            const sealed = checkedManifest(source.manifest, options.id).purpose === "seed-backup"
             if (sealed && context.recipients.length === 0)
                 throw new DataRefusal("DATA_SEAL_FAILED", "configuration", { driver: options.id, reason: "a seed-backup is sealed to its environment's recipients and none were given" })
             if (!context.dryRun) {
@@ -289,7 +289,7 @@ export function createGitDriver(options: GitDriverOptions): DriverAdapter {
             const stale = copyBytesOnDisk().filter((path) => !keepPaths.has(path))
             if (context.dryRun) {
                 const ref: CopyRef = { driver: options.id, kind: "git", locator: "dry-run", exportDigest: manifest.exportDigest, takenAt: manifest.takenAt }
-                return { schema: "starci/data-copy@1", ref, holding, bytes: total, changed: writes.size + stale.length, warnings, at }
+                return { schema: "starci/data-copy", ref, holding, bytes: total, changed: writes.size + stale.length, warnings, at }
             }
             for (const path of stale) rmSync(join(options.checkout, path))
             for (const [path, bytes] of writes) {
@@ -304,7 +304,7 @@ export function createGitDriver(options: GitDriverOptions): DriverAdapter {
             else if (staged) git(["reset", "-q", "--hard", "HEAD"])
             if (options.remote !== undefined) git(["push", "-q", "origin", `HEAD:${branch}`])
             const commit = git(["rev-parse", "HEAD"]).toString("utf8").trim()
-            return { schema: "starci/data-copy@1", ref: refOf(commit, headManifest() ?? manifest), holding, bytes: total, changed: unchanged ? 0 : writes.size + stale.length, warnings, at }
+            return { schema: "starci/data-copy", ref: refOf(commit, headManifest() ?? manifest), holding, bytes: total, changed: unchanged ? 0 : writes.size + stale.length, warnings, at }
         },
         list(): Promise<readonly CopyRef[]> {
             if (!existsSync(join(options.checkout, ".git"))) return Promise.resolve([])
@@ -314,7 +314,7 @@ export function createGitDriver(options: GitDriverOptions): DriverAdapter {
             return Promise.resolve(commits.map((commit) => refOf(commit, manifestAt(commit))))
         },
         read(ref: CopyRef, context: OpenContext): Promise<ExportSource> {
-            const manifest = manifestAt(ref.locator)
+            const manifest = checkedManifest(manifestAt(ref.locator), options.id)
             const spool = memorySpool()
             const entries = entriesAt(ref.locator, manifest, context)
             return Promise.all(entries.map((item) => spool.append(item))).then(() => spooledSource(manifest, spool))
@@ -328,7 +328,8 @@ export function createGitDriver(options: GitDriverOptions): DriverAdapter {
                 return Promise.resolve({ ref, healthy: false, checks: [{ name: "manifest", ok: false, detail: "manifest.json cannot be read at the commit" }], manifest: null })
             }
             const problems = manifestProblems(manifest)
-            checks.push({ name: "manifest", ok: problems.length === 0, detail: problems.length === 0 ? "starci/data-manifest@1, exportDigest matches the sets" : problems.join("; ") })
+            checks.push({ name: "manifest", ok: problems.length === 0, detail: problems.length === 0 ? "starci/data-manifest, exportDigest matches the sets" : problems.join("; ") })
+            if (problems.length > 0) return Promise.resolve({ ref, healthy: false, checks, manifest: null })
             const sealedPolicy = manifest.purpose === "seed-backup" ? "sops-age" : "none"
             checks.push({ name: "sealing", ok: manifest.sealing === sealedPolicy && (sealedPolicy === "none" || manifest.recipients.length > 0), detail: `purpose ${manifest.purpose} requires ${sealedPolicy}, the copy says ${manifest.sealing}` })
             const tree = git(["ls-tree", "-r", "-l", ref.locator]).toString("utf8").split("\n").filter((line) => line.trim() !== "")

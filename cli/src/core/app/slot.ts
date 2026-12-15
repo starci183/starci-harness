@@ -7,7 +7,7 @@ export const appSlotVerb = defineVerb({
     summary: "name the HFS slot that owns one app-relative path",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/app-slot@1",
+    schema: "starci/app-slot",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "slot", flags.args, true),

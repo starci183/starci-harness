@@ -9,7 +9,7 @@ export const checkLooseningVerb = defineVerb({
     summary: "scan the tree as it stands for banned loosening markers (policy/loosening.yaml); red with file:line for each",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/check-loosening@1",
+    schema: "starci/check-loosening",
     flags: {},
     run: async (context) => {
         const root = await repositoryRoot(context.cwd)

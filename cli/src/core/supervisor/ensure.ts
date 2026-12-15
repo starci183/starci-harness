@@ -12,7 +12,7 @@ export const supervisorEnsureVerb = defineVerb({
     summary: "start the project's Supervisor when none is alive by Orca's word, replay a lost launch, else nothing",
     effect: "host",
     roles: ["owner"],
-    schema: "starci/supervisor-ensure@1",
+    schema: "starci/supervisor-ensure",
     flags: { project: { kind: "string", summary: "any checkout or worktree of the project's repositories (default: the working directory)" } },
     run: async (context, flags) => {
         const project = await projectFrom(context, flags.project)

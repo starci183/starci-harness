@@ -14,7 +14,7 @@ import { passphraseFrom, writeEncrypted } from './dump-file.mjs';
 import { inspect, resultLine, selectTargets } from './targets.mjs';
 
 /** The schema name of the manifest inside an encrypted dump. */
-export const MANIFEST_SCHEMA = 'starci/db-dump@1';
+export const MANIFEST_SCHEMA = 'starci/db-dump';
 /** The file extension of an encrypted dump. */
 export const DUMP_EXTENSION = '.starcidb';
 

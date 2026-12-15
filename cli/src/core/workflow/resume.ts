@@ -18,7 +18,7 @@ export const workflowResumeVerb = defineVerb({
     summary: "restart a paused workflow's dispatch and take one step (exit 1 when it is blocked)",
     effect: "host",
     roles: ["owner", "supervisor", "kernel"],
-    schema: "starci/workflow-step@1",
+    schema: "starci/workflow-step",
     flags: {
         workflow: { kind: "string", summary: "the workflow id", required: true, positional: true },
     },

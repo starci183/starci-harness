@@ -28,7 +28,7 @@ const HEX64 = /^[0-9a-f]{64}$/
 const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/
 
 const serviceSchema = z.strictObject({
-    schema: z.literal("starci/host-compose-service@1"),
+    schema: z.literal("starci/host-compose-service"),
     name: z.literal("buildkit"),
     kind: z.literal("host-compose"),
     role: z.string().regex(NAME),

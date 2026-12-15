@@ -1,6 +1,6 @@
 // proves: HFS_SEEDS_SHAPE
 // The seed data of an app lives in the seed levels of .starcistacks (R375): the shared seeds/ and <env>/seeds/ of a declared environment, each a
-// seeds.yaml manifest (starci/seeds@1) listing every file of its sql/, data/ and files/; no custody, no schema statement (seed data is never a
+// seeds.yaml manifest (starci/seeds) listing every file of its sql/, data/ and files/; no custody, no schema statement (seed data is never a
 // migration), data that validates against its declared schema, no test data where production applies; a plaintext secret is R06's, and the
 // db/ tree keeps no SQL but migrations, the archive and the bootstrap (R332), so the db/seed.sql of manifest 3.17 is refused.
 import test from 'node:test';
@@ -21,7 +21,7 @@ import type { LockResult } from '../scaffold/app.mjs';
 import { bundledPresets } from '../sync/index.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
-const DECLARATION = `schema: starci/application-stacks@1
+const DECLARATION = `schema: starci/application-stacks
 stacks:
   app: {summary: the app}
 environments:
@@ -36,8 +36,8 @@ services:
       root: .claude/ext/sonar
 `;
 const MODULE_SCHEMA = JSON.stringify({ type: 'object', required: ['id'], properties: { id: { type: 'string' } } });
-const manifest = (entries: string[]): string => `schema: starci/seeds@1\nentries:\n${entries.map((entry) => `  - ${entry}\n`).join('')}`;
-const EMPTY = 'schema: starci/seeds@1\nentries: []\n';
+const manifest = (entries: string[]): string => `schema: starci/seeds\nentries:\n${entries.map((entry) => `  - ${entry}\n`).join('')}`;
+const EMPTY = 'schema: starci/seeds\nentries: []\n';
 
 function tree(t: TestContext, files: Record<string, string>): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-seeds-shape-'));
@@ -122,14 +122,14 @@ test('HFS_SEEDS_SHAPE: a level without a manifest, a missing path, an unlisted f
 test('the manifest normaliser refuses a wrong schema, a non-list, a duplicate id, an unknown kind, a path outside its kind and a schema on a sql entry', (t) => {
   const root = tree(t, { 'sql/a.sql': '' });
   const problems = (doc: unknown) => normalizeSeeds(doc, root).problems.map((item) => `${item.at}: ${item.message}`).join('\n');
-  assert.match(problems({ schema: 'x', entries: [] }), /schema: must be starci\/seeds@1/u);
-  assert.match(problems({ schema: 'starci/seeds@1', entries: {} }), /entries: must be a list/u);
+  assert.match(problems({ schema: 'x', entries: [] }), /schema: must be starci\/seeds/u);
+  assert.match(problems({ schema: 'starci/seeds', entries: {} }), /entries: must be a list/u);
   assert.match(problems([]), /manifest: must be a mapping/u);
   const entry = { id: 'a', kind: 'sql', path: 'sql/a.sql', target: 'core', mode: 'once' };
-  assert.match(problems({ schema: 'starci/seeds@1', entries: [entry, entry] }), /a is declared twice/u);
-  assert.match(problems({ schema: 'starci/seeds@1', entries: [{ ...entry, kind: 'blob' }] }), /kind: must be one of sql, data, test-account, files/u);
-  assert.match(problems({ schema: 'starci/seeds@1', entries: [{ ...entry, path: 'data/a.sql' }] }), /path: must be a path under sql\//u);
-  assert.match(problems({ schema: 'starci/seeds@1', entries: [{ ...entry, schema: 'x.json', after: 'a' }] }), /after: must be a list[\s\S]*schema: is a field of a data or test-account entry only/u);
+  assert.match(problems({ schema: 'starci/seeds', entries: [entry, entry] }), /a is declared twice/u);
+  assert.match(problems({ schema: 'starci/seeds', entries: [{ ...entry, kind: 'blob' }] }), /kind: must be one of sql, data, test-account, files/u);
+  assert.match(problems({ schema: 'starci/seeds', entries: [{ ...entry, path: 'data/a.sql' }] }), /path: must be a path under sql\//u);
+  assert.match(problems({ schema: 'starci/seeds', entries: [{ ...entry, schema: 'x.json', after: 'a' }] }), /after: must be a list[\s\S]*schema: is a field of a data or test-account entry only/u);
   assert.match(readSeedLevel(tree(t, { '.starcistacks/seeds/seeds.yaml': 'a: [' }), null).problems[0]?.message ?? '', /does not parse/u);
   assert.deepEqual(readSeedLevel(tree(t, { '.starcistacks/seeds/seeds.yaml': '' }), null).problems.map((item) => item.at), ['schema']);
 });
@@ -138,7 +138,7 @@ test('the manifest normaliser takes always and a probe where they can run, and r
   const root = tree(t, { 'sql/a.sql': '', 'files/b.png': 'png' });
   const sql = { id: 'a', kind: 'sql', path: 'sql/a.sql', target: 'core', mode: 'upsert' };
   const files = { id: 'b', kind: 'files', path: 'files/b.png', target: 'media', mode: 'once' };
-  const level = (entries: unknown[]) => normalizeSeeds({ schema: 'starci/seeds@1', entries }, root);
+  const level = (entries: unknown[]) => normalizeSeeds({ schema: 'starci/seeds', entries }, root);
   const problems = (entries: unknown[]) => level(entries).problems.map((item) => `${item.at}: ${item.message}`).join('\n');
   assert.deepEqual(level([{ ...sql, probe: ['node', 'cli.js', 'plans', 'probe'] }, { ...sql, id: 'c', mode: 'always' }]).entries.map((entry) => [entry.mode, entry.probe]), [['upsert', ['node', 'cli.js', 'plans', 'probe']], ['always', null]]);
   assert.match(problems([{ ...sql, probe: 'node cli.js probe' }]), /probe: must be the argv list of the app command that exits non-zero when the target drifted \(never a shell line\)/u);
@@ -154,7 +154,7 @@ test('the manifest normaliser takes always and a probe where they can run, and r
 
 test('the apply order is manifest order with each entry after the ones it names, and the digest follows the content', (t) => {
   const root = tree(t, { 'sql/a.sql': '1', 'sql/b.sql': '2', 'data/m/x.json': '{}' });
-  const entries = normalizeSeeds({ schema: 'starci/seeds@1', entries: [
+  const entries = normalizeSeeds({ schema: 'starci/seeds', entries: [
     { id: 'b', kind: 'sql', path: 'sql/b.sql', target: 'core', mode: 'once', after: ['a'] },
     { id: 'a', kind: 'sql', path: 'sql/a.sql', target: 'core', mode: 'once', after: ['shared-one'] },
     { id: 'm', kind: 'data', path: 'data/m', target: ['node', 'load.js'], schema: 's.json', mode: 'upsert' },
@@ -226,7 +226,7 @@ test('addSeedEntries creates a manifest, keeps an id it already holds and writes
   assert.equal(fs.existsSync(path.join(root, '.starcistacks/seeds/seeds.yaml')), false);
   assert.deepEqual(addSeedEntries(root, 'dev/app', [entry]), ['reference']);
   assert.deepEqual(addSeedEntries(root, 'dev/app', [entry, { ...entry, id: 'more' }]), ['more']);
-  assert.match(fs.readFileSync(path.join(root, '.starcistacks/dev/app/seeds/seeds.yaml'), 'utf8'), /^schema: starci\/seeds@1\nentries:\n {2}- id: reference[\s\S]*- id: more/u);
+  assert.match(fs.readFileSync(path.join(root, '.starcistacks/dev/app/seeds/seeds.yaml'), 'utf8'), /^schema: starci\/seeds\nentries:\n {2}- id: reference[\s\S]*- id: more/u);
 });
 
 test(`starci app check places the seed levels in app.starcistacks and reports R375 through the app root`, (t) => {
@@ -303,7 +303,7 @@ test('a secret reference reads as its sealed keys for the schema, so a document 
 test('the test account is no free pass: a marker in another production entry stays refused, and the shared level and a second account are refused', (t) => {
   const elsewhere = judge(t, { ...VALID, ...ACCOUNT, '.starcistacks/prod/app/seeds/files/brand/test-banner.png': 'png' });
   assert.deepEqual(codes(elsewhere), ['HFS_SEEDS_SHAPE .starcistacks/prod/app/seeds/files/brand/test-banner.png']);
-  const twice = normalizeSeeds({ schema: 'starci/seeds@1', entries: [
+  const twice = normalizeSeeds({ schema: 'starci/seeds', entries: [
     { id: 'a', kind: 'test-account', path: 'data/a.json', target: ['x'], schema: 's.json', mode: 'once', reason: 'one' },
     { id: 'b', kind: 'test-account', path: 'data/b.json', target: ['x'], schema: 's.json', mode: 'once' },
     { id: 'c', kind: 'data', path: 'data/c.json', target: ['x'], schema: 's.json', mode: 'once', reason: 'no' },

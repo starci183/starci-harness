@@ -7,7 +7,7 @@ export const appDesktopVerb = defineVerb({
     summary: "declare, build and sign the desktop app of a project (init, doctor, build, dev, keygen); the release installers are built in CI",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/app-desktop@1",
+    schema: "starci/app-desktop",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "desktop", flags.args, false),

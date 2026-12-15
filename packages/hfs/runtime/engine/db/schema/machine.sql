@@ -13,7 +13,7 @@
 -- ---------------------------------------------------------------------------------------------------------
 -- B0. Identity, vocabulary, registry, catalog, archive
 -- ---------------------------------------------------------------------------------------------------------
--- machine_meta: host_id, schema='starci/machine@1', created_at, blob_root, runtime_rev, sqlite_version, node_version.
+-- machine_meta: host_id, schema='starci/machine', created_at, blob_root, runtime_rev, sqlite_version, node_version.
 CREATE TABLE IF NOT EXISTS machine_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT;
 
 CREATE TABLE IF NOT EXISTS ui_states(

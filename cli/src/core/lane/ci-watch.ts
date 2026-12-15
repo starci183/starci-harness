@@ -11,7 +11,7 @@ export const laneCiWatchVerb = defineVerb({
     summary: "follow the GitHub CI runs of a dev commit a landing pushed (gh run list --commit) until they settle or ciWatch.minutes (45) passes, then write the verdict (green, red, superseded, pending, none, unreadable) into <lanes>/_land-status/_dev-ci/<sha>.json and the ci of each landed lane's status; a red one is printed loudly and sent to ciWatch.notifySession of the local settings (claude -p --resume) when set. Never reverts, blocks or pushes dev. lane gate --land starts it detached after each landing",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/lane-ci-watch@1",
+    schema: "starci/lane-ci-watch",
     flags: {
         sha: { kind: "string", summary: "the dev commit to follow", positional: true },
         dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR)" },

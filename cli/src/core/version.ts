@@ -26,7 +26,7 @@ export const versionVerb = defineVerb<VersionData, Record<string, never>>({
     summary: "print the CLI version and the Node.js version it runs on",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/version@1",
+    schema: "starci/version",
     flags: {},
     run: () => {
         const data: VersionData = { version: packageVersion(), node: process.versions.node }

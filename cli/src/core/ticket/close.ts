@@ -37,7 +37,7 @@ export const ticketCloseVerb = defineVerb({
     summary: "close a ticket: --fixed-by <sha>, --wontfix --reason, or --duplicate <id>; releases what waits on it and wakes its Supervisor; --kind feedback closes an owner feedback on a target that resolves (--target-kind, --target) or as declined with --reason",
     effect: "host",
     roles: EVERYONE,
-    schema: "starci/ticket-close@1",
+    schema: "starci/ticket-close",
     flags: {
         id: { kind: "string", required: true, positional: true, summary: "the ticket id (tk-...), or with --kind feedback the feedback id" },
         kind: { kind: "string", summary: `${FEEDBACK_KIND}: the id is an owner feedback's (default: a ticket's)` },

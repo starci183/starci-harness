@@ -52,7 +52,7 @@ export const underPaths = (file: string, prefixes: readonly string[]): boolean =
 export const RESULT_FILE = "@result"
 
 /** The schema tag of a contract the harness writes. */
-export const CONTRACT_SCHEMA = "starci/contract@2"
+export const CONTRACT_SCHEMA = "starci/contract"
 
 /** The prefix of a context entry that names a file of the harness checkout instead of the repository. */
 export const HARNESS_PREFIX = "harness:"

@@ -7,7 +7,7 @@ export const appWorldVerb = defineVerb({
     summary: "bring the test world of an app up or down and read its status (up, down, status)",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/app-world@1",
+    schema: "starci/app-world",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "world", flags.args, false),

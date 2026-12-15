@@ -12,7 +12,7 @@ export const appStacksVerb = defineVerb({
     summary: "migrate .starcistacks to <env>/<stack> units (migrate [--map old=<env>/<stack>] [--execute]): git mv, rewritten declaration, .sops.yaml and references, sealed files byte-identical; dry until --execute",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/app-stacks@1",
+    schema: "starci/app-stacks",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "stacks", flags.args, true),

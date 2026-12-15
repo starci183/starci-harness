@@ -44,7 +44,7 @@
 #   probe       the real call `host doctor` makes: http (from a throwaway container on `network` on a server), embed (one fixed text,
 #               the model's dimensions), hook (a registered ping of the deployer, buildkit), host (the ops/host.yaml checks of `ids`),
 #               replicas (every Swarm service of the stack runs its desired replicas); the hook gh-runners reads GitHub's runner list.
-schema: starci/host-roles@1
+schema: starci/host-roles
 # How long `host up --execute` waits for a deployed service to turn healthy before it rolls it back (a service may say its own).
 waitSeconds: 300
 roles:

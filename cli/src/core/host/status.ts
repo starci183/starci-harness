@@ -28,7 +28,7 @@ export const hostStatusVerb = defineVerb({
     summary: "with one argument naming a host file (.starcistacks/hosts/<host>.yaml of --dir, or --file): each platform and addon up or down with its CPU and memory against its limits, and each domain's HTTPS status; otherwise report each host service of ops/host.yaml (up, down, not installed) with its evidence, and the StarCi tasks the harness does not own; with --host <name>, the services that machine's roles turn on, their gaps and the model endpoints",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/host-status@1",
+    schema: "starci/host-status",
     flags: {
         ids: { kind: "rest", summary: "the services to report (default every service), or one host name whose host file exists" },
         ...HOST_FILE_FLAGS,

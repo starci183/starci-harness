@@ -3,7 +3,7 @@
 # --needs <key> [--paths <p>...]`; a reported path that matches a root here makes the need shared (routed to the Supervisor),
 # and the first such path names the need by the root's `key`, so two workers who spell the same need differently land on one
 # key. `$1`, `$2` are the root's `*` segments in order. The key grammar and the routing are cli/README.md "Shared needs".
-schema: starci/needs@1
+schema: starci/needs
 sharedRoots:
   - {glob: "platform/*/**", key: "capability:platform.$1"}
   - {glob: "be/apps/*/src/*", key: "config:app-root.$1"}

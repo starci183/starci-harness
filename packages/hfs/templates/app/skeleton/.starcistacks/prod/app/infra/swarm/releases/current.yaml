@@ -1,4 +1,4 @@
-schema: starci/release-pointer@1
+schema: starci/release-pointer
 environment: prod/app
 status: pending-owner-release
 release: null

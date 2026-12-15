@@ -17,7 +17,7 @@ export const pkgHandoffVerb = defineVerb({
     summary: "record this package edit branch (pkg/*) and its committed head for Debug to merge, push and publish; --urgent when an app's deploy waits on it; --list prints the queue",
     effect: "local-write",
     roles: EVERYONE,
-    schema: "starci/pkg-handoff@1",
+    schema: "starci/pkg-handoff",
     flags: {
         urgent: { kind: "boolean", summary: "an app needs to deploy on this edit: Debug publishes the batch at once" },
         note: { kind: "string", summary: "one line for Debug: what changed and which app waits" },

@@ -316,7 +316,7 @@ const grammarContractOf = (config: ArchitectureConfig): Coverage => {
 
 function invalidConfigurationResult(repositoryRoot: string | undefined, error: CaughtError): ArchitectureCheckResult {
   const hfs: HfsResult = repositoryRoot === undefined ? { violations: [], coverage: { status: 'unavailable', reason: 'repository root is unavailable' } } : checkHfsWithoutConfig(repositoryRoot);
-  return { schema: 'starci/architecture-check@1', ok: false, repository: String(repositoryRoot ?? ''), kinds: [], files: 0,
+  return { schema: 'starci/architecture-check', ok: false, repository: String(repositoryRoot ?? ''), kinds: [], files: 0,
     compiler: null, violations: stable(hfs.violations), coverage: { hfs: hfs.coverage },
     errors: [{ ruleId: /^(HFS_[A-Z_]+):/.exec(String(error.message))?.[1] ?? 'ARCH_CONFIG_INVALID', message: String(error.message ?? error).replace(/^HFS_[A-Z_]+:\s*/, '') }], limitations: LIMITATIONS };
 }
@@ -324,7 +324,7 @@ function invalidConfigurationResult(repositoryRoot: string | undefined, error: C
 function compilerFailureResult(config: ArchitectureConfig, hfs: HfsResult, error: CaughtError): ArchitectureCheckResult {
   const message = String(error.message ?? error);
   const match = /^(ARCH_[A-Z_]+):\s*/.exec(message);
-  return { schema: 'starci/architecture-check@1', ok: false, repository: config.root, kinds: config.kinds, files: 0,
+  return { schema: 'starci/architecture-check', ok: false, repository: config.root, kinds: config.kinds, files: 0,
     compiler: null, violations: hfs.violations, coverage: { hfs: hfs.coverage },
     errors: [{ ruleId: match?.[1] ?? 'ARCH_COMPILER_FAILURE', message: message.replace(/^(ARCH_[A-Z_]+):\s*/, '') }], limitations: LIMITATIONS };
 }
@@ -517,7 +517,7 @@ function checkArchitectureOnce({ repositoryRoot, injectedTypeScript, paths = [],
   };
   coverage.checkedRuleIds = checkedRuleIdsFor(config, hfs, hfsChecks, frontendChecked, coverage);
   return {
-    schema: 'starci/architecture-check@1',
+    schema: 'starci/architecture-check',
     ok: errors.length === 0 && scopedViolations.length === 0,
     repository: config.root,
     kinds: config.kinds,

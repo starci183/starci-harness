@@ -180,7 +180,7 @@ export const taskResultVerb = defineVerb({
     summary: "file the one result of a task's open attempt (done, blocked, mismatch or failed) with its json output; blocked --needs <key> reports a missing shared thing; failed preserves and resets its dirty allowPaths; a failed or blocked output showing TEST_WORLD_NOT_DECLARED or a custody refusal is reported for the harness's own verify with custody instead, spending no try; a result whose attempt's walk met no app (every page 5xx, UAT_APP_UNSERVED) fails as the harness's own failure and is dispatched again at the same try",
     effect: "local-write",
     roles: ["worker", "op", "agent", "kernel", "supervisor"],
-    schema: "starci/task-result@1",
+    schema: "starci/task-result",
     flags: {
         task: { kind: "string", summary: "the task id", required: true, positional: true },
         status: { kind: "string", summary: "done, blocked, mismatch or failed", required: true },

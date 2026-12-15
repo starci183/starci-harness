@@ -9,7 +9,7 @@ export const supervisorStartVerb = defineVerb({
     summary: "launch the project's [Supervisor] <project> agent in its main checkout (the project of the working directory, or --project)",
     effect: "host",
     roles: ["owner"],
-    schema: "starci/supervisor@1",
+    schema: "starci/supervisor",
     flags: { project: { kind: "string", summary: "any checkout or worktree of the project's repositories (default: the working directory)" } },
     run: async (context, flags) => {
         const project = await projectFrom(context, flags.project)

@@ -328,7 +328,7 @@ void test("trust per step: a red verify that found a forged record, or whose ver
             ["no verdict uploaded", () => Promise.resolve(undefined)],
             ["a verdict that cannot be fetched", () => Promise.reject(new Error("gh"))],
             ["a verdict that is not JSON", () => Promise.resolve("not json")],
-            ["another schema", () => Promise.resolve(JSON.stringify({ schema: "other@1", head: "nightly", forged: 0, ...named }))],
+            ["another schema", () => Promise.resolve(JSON.stringify({ schema: "other", head: "nightly", forged: 0, ...named }))],
             ["another sha", () => Promise.resolve(verdictFile({ ...named, head: "other" }))],
             ["a malformed step", () => Promise.resolve(verdictFile({ unverified: [{ dir: 1, step: "test" }] as never }))],
             ["a red run no step explains, from a verdict that does not count what it reused", () => Promise.resolve(verdictFile())],

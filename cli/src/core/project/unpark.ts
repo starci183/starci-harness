@@ -14,7 +14,7 @@ export const projectUnparkVerb = defineVerb({
     summary: "bring a parked project back: start its Supervisor, relaunch each parked workflow's Kernel, resume it and re-dispatch the parked tasks from their patches",
     effect: "host",
     roles: ["owner"],
-    schema: "starci/project-unpark@1",
+    schema: "starci/project-unpark",
     flags: {
         project: { kind: "string", summary: "any checkout or worktree of the project's repositories (default: the working directory)" },
         wait: { kind: "string", summary: "seconds to wait for the Supervisor to attach before leaving the rest to supervisor tick (default 180)" },

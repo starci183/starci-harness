@@ -98,7 +98,7 @@ export const projectRetireVerb = defineVerb({
     summary: "retire an abandoned project's ledger from the host registry (no sweep, tick or pool count reads it), remove its harness worktrees and detach it from Orca; --restore reverses the registry",
     effect: "host",
     roles: ["owner"],
-    schema: "starci/project-retire@1",
+    schema: "starci/project-retire",
     flags: {
         ledger: { kind: "string", positional: true, summary: "the ledger id or project name, as machine.sqlite ledgers lists it" },
         restore: { kind: "boolean", summary: "make a retired ledger active again" },

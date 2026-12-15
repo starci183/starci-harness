@@ -1,5 +1,5 @@
 {
-  "schema": "starci/grammar-theme-hooks@1",
+  "schema": "starci/grammar-theme-hooks",
   "purpose": "The optional theme hooks of the Grammar: custom properties an app's theme layer (brand.css, on :root and the dark blocks) may set beside HeroUI's tokens. The Grammar never declares one; each rule reads it with its fallback, so an app that sets none draws exactly the default look. `scripts/check-theme-hooks.mts` holds that every hook listed here is read by a rule with this fallback; `@starci/stylelint-canon` admits these names in brand.css (`starci/theme-layer-shape`).",
   "hooks": [
     { "name": "--starci-core-schedule-current", "fallback": "var(--accent-soft)", "kind": "color", "part": "ScheduleGrid", "means": "the fill of today's cell" },

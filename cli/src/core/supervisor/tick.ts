@@ -129,7 +129,7 @@ export const supervisorTickVerb = defineVerb({
     summary: "one host-driver pass (dry until --execute): close finished and orphaned harness terminals, ensure every project's Supervisor, sweep each one's Kernels and their Ops, nudge or relaunch stalled agents (for a scheduled task); --loop repeats it in a foreground terminal",
     effect: "remote",
     roles: ["owner", "supervisor"],
-    schema: "starci/supervisor-tick@1",
+    schema: "starci/supervisor-tick",
     flags: {
         execute: { kind: "boolean", summary: "act: close, launch and relaunch (default: a dry run that reports the terminals the sweep would close)" },
         loop: { kind: "boolean", summary: "repeat the pass every stall.watchSeconds of ops/liveness.yaml in a foreground terminal; it reloads itself on a new build of the CLI" },

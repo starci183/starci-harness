@@ -4,7 +4,7 @@ import test from "node:test"
 import { appLookVerb, lookEnvOf, lookIndex, lookPlan, lookStamp, sessionCookies, shotFile, signedOut, widthsOf } from "./look.js"
 
 const declared = {
-    schema: "starci/app-look@1",
+    schema: "starci/app-look",
     envs: {
         "dev/app": {
             web: "https://app-dev.example.org",
@@ -88,7 +88,7 @@ void test("the index names the app, the dev sha and each shot with its time; a s
     const index = lookIndex({ app: "demo", env: "dev", web: "https://app-dev.example.org", workspace: "ws-demo", devSha: "abc123", startedAt: "2026-11-23T01:00:00.000Z" }, [
         { route: "/chat", url: "https://app-dev.example.org/workspaces/ws-demo/chat", width: 1440, file: "chat-1440.png", time: "2026-11-23T01:00:05.000Z", landed: "https://app-dev.example.org/workspaces/ws-demo/chat", status: 200, problem: null },
     ])
-    assert.equal(index.schema, "starci/app-look-index@1")
+    assert.equal(index.schema, "starci/app-look-index")
     assert.equal(index.devSha, "abc123")
     assert.deepEqual(index.shots.map((shot) => [shot.route, shot.width, shot.time]), [["/chat", 1440, "2026-11-23T01:00:05.000Z"]])
     assert.equal(signedOut("https://app-dev.example.org/login?next=/chat"), true)

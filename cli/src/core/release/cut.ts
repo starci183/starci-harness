@@ -67,7 +67,7 @@ export const releaseCutVerb = defineVerb({
     summary: "tag a commit already on the remote main as v<version> with its CHANGELOG notes and push the tag alone (dry until --execute); it runs no suite and waits for a green CI (or, with --urgent, the commit's urgent record) when policy requires it",
     effect: "remote",
     roles: ["owner", "release", "debug"],
-    schema: "starci/release-cut@1",
+    schema: "starci/release-cut",
     flags: {
         package: { kind: "string", summary: "the package whose version is released (default: the root package, or the only package)" },
         remote: { kind: "string", summary: "the remote (default origin)" },

@@ -28,7 +28,7 @@ const COMMANDS = `        commands:
             stdin: generated-password
             recipients: [${OWNER}, ${CI}]
 `;
-const DECLARATION = `schema: starci/application-stacks@1
+const DECLARATION = `schema: starci/application-stacks
 stacks:
   control: {summary: the control plane}
 environments:

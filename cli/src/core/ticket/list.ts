@@ -14,7 +14,7 @@ export const ticketListVerb = defineVerb({
     summary: "list the harness tickets, blocking first and then by occurrences (Debug's queue: --status open); --kind feedback lists the owner feedback, --status overdue judges it",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/ticket-list@1",
+    schema: "starci/ticket-list",
     flags: {
         status: { kind: "string", summary: `only tickets in this state: ${TICKET_STATES.join(", ")} (feedback: open, closed, all or overdue)` },
         kind: { kind: "string", summary: `only tickets of this kind: ${TICKET_KINDS.join(", ")}, or ${FEEDBACK_KIND}` },

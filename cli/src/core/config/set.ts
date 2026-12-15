@@ -10,7 +10,7 @@ export const configSetVerb = defineVerb({
     summary: "change one harness setting in the ops/ yaml that owns it, comments kept; the whole file is validated first and a refused value leaves it untouched",
     effect: "local-write",
     roles: ["owner", "debug"],
-    schema: "starci/config-set@1",
+    schema: "starci/config-set",
     flags: {
         key: { kind: "string", summary: "the dotted key, as config list prints it", required: true, positional: true },
         value: { kind: "string", summary: "the new value: JSON when it parses (6, true, null, [\"a\"], \"6\" for a string), else the text", required: true, positional: true },

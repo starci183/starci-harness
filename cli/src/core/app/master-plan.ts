@@ -90,7 +90,7 @@ export const appMasterPlanVerb = defineVerb({
         "list each rule of the project's Master Plan (.starciwork/master-plan.yaml, PROJECT-MASTER-PLAN-3) with what holds it: enforced (its enforcedBy names only machines, each an hfs rule of the installed catalog with a built enforcer or a check preset of ops/checks.yaml), partial (a named machine holds a part and review the rest), planned (an hfs rule whose enforcers are all still owed), review (a reviewer only), unenforced (it names nothing) or unknown (a name that resolves to nothing, which exits 1); a malformed plan is refused MASTER_PLAN_INVALID and a project without one MASTER_PLAN_MISSING",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/app-master-plan@1",
+    schema: "starci/app-master-plan",
     flags: {},
     run: async (context) => {
         const appRoot = context.treeRoot ?? context.cwd

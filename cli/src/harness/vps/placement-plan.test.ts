@@ -4,14 +4,14 @@ import type { AppPlacement } from "./app-placement.js"
 import { planVpsPlacement } from "./placement-plan.js"
 import { loadVpsPolicy } from "./policy.js"
 import { capsFor } from "./runner.js"
-import { parseVpsSpec } from "./spec-v2.js"
+import { parseVpsSpec } from "./spec.js"
 
 const id = "box-1"
 const file = "config/vps/box-1.yaml"
 const size = { vcpu: 2, memoryGiB: 4, diskGiB: 30 }
 const limits = { cpus: 1, memoryGiB: 2 }
 const host = {
-    schema: "starci/vps-install@2",
+    schema: "starci/vps-install",
     resources: { cpuThreads: 32, memoryGiB: 64, reserve: { ...limits, diskGiB: 10 } },
     k3ses: true,
     platforms: {

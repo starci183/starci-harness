@@ -44,7 +44,7 @@ const records = Object.fromEntries(names.map((name) => [name.slice(0, -3), { bod
 const shard = JSON.stringify(records) + '\\n';
 fs.mkdirSync(path.join(out, 'data/database/articles'), { recursive: true });
 fs.writeFileSync(path.join(out, 'data/database/articles/all.json'), shard);
-const manifest = { schema: 'starci/data-manifest@1', format: 'shop-seed-standard@1', purpose: 'seed-standard', takenAt: ${stamp}, source: { project: 'shop', environment: 'standard' }, sets: [], exportDigest: '', sealing: 'none', recipients: [], shards: {}, files: { 'data/database/articles/all.json': { plain: '', bytes: shard.length } } };
+const manifest = { schema: 'starci/data-manifest', format: 'shop-seed-standard', purpose: 'seed-standard', takenAt: ${stamp}, source: { project: 'shop', environment: 'standard' }, sets: [], exportDigest: '', sealing: 'none', recipients: [], shards: {}, files: { 'data/database/articles/all.json': { plain: '', bytes: shard.length } } };
 fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\\n');
 `;
 const DETERMINISTIC = adapterSource("'1970-01-01T00:00:00.000Z'");
@@ -154,6 +154,22 @@ test('R434 the comparison: a run that fails, two runs that differ, a file missin
   assert.deepEqual(stripTypesFlags({}), ['--experimental-strip-types']);
 });
 
+test('R434 an adapter cannot render a suffixed copy format or set schema', (t) => {
+  const root = mkdtemp(t, 'hfs-data-adapter-schema-');
+  fs.mkdirSync(path.join(root, 'adapter'), { recursive: true });
+  fs.writeFileSync(path.join(root, ADAPTER_ENTRY), '');
+  const out = path.join(root, 'out');
+  const format = 'shop-seed-standard';
+  const header = { schema: 'starci/data-manifest', format, purpose: 'seed-standard', sets: [] };
+  for (const manifest of [{ ...header, format: format + '@1' }, { ...header, sets: [{ set: 'objects', form: 'blob', schema: 'blob' + '@1' }] }]) {
+    const result = renderAdapter(root, 'raw', out, () => {
+      fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest));
+      return { status: 0 };
+    });
+    assert.equal(result.ok, false);
+  }
+});
+
 test('R434 an adapter that fails names its error, and a missing dependency names the install', (t) => {
   const root = mkdtemp(t, 'hfs-data-adapter-run-');
   fs.mkdirSync(path.join(root, 'adapter'), { recursive: true });
@@ -247,7 +263,7 @@ test('R434 the seed step runs the gate before any entry: a drifting pin refuses 
   const ctx = { env: {}, cwd: root, spawn: (_command: string, args: readonly string[]) => psql(args) } as unknown as StackContext;
   const target: DbTarget = { how: 'url', url: 'postgresql://owner@127.0.0.1:5432/app', env: {}, secrets: [] };
   // The loader after the gate reads an empty standard here (standard-load.spec.mts proves the read and the doors): no store is filled, no door runs.
-  const empty = async (): Promise<ExportSource> => spooledSource(new ManifestBuilder().build({ format: 'shop-seed-standard@1', purpose: 'seed-standard', takenAt: STANDARD_TAKEN_AT, source: { project: 'shop', environment: 'standard' } }), memorySpool());
+  const empty = async (): Promise<ExportSource> => spooledSource(new ManifestBuilder().build({ format: 'shop-seed-standard', purpose: 'seed-standard', takenAt: STANDARD_TAKEN_AT, source: { project: 'shop', environment: 'standard' } }), memorySpool());
   const input = (standards: PinVerifier, execute = true) => ({ ctx, repoRoot: root, env: 'production', target, execute, command: () => assert.fail('no entry runs'), standards, standardReader: empty });
   await assert.rejects(seedStep(input(() => ({ adapter: true, findings: [{ code: 'HFS_DATA_ADAPTER_DRIFT', level: 'error', path: 'manifest.json', message: 'manifest.json differs' }] }))), /STACK_SEED_ADAPTER_DRIFT|drifts from the committed standard/u);
   assert.equal(state.rows.length, 0, 'a refused pin writes no receipt');

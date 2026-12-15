@@ -166,7 +166,7 @@ export const uatRunVerb = defineVerb({
     summary: "run a Playwright ESM script in the pinned Playwright image (ops/uat.yaml), after giving the checkout what a wave gives the checkout it judges, its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, its evidence folder at /evidence; exit 0 is green. The harness keeps a receipt of the run (script digest, image, container, exit, times, every evidence file by digest in its store), the only source a uat-flow check reads observations from, and the pages the walk opened; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED, an environment failure",
     effect: "host",
     roles: ["op", "worker", "agent", "kernel", "supervisor", "owner"],
-    schema: "starci/uat-run@1",
+    schema: "starci/uat-run",
     flags: {
         script: { kind: "string", summary: "the script (.mjs): `import { chromium } from \"playwright\"`, work at top level, relative paths land in /evidence", required: true, positional: true },
         forward: { kind: "string", summary: "host ports the browser reaches on 127.0.0.1 inside the container (port,port,...)" },
@@ -202,7 +202,7 @@ export const uatRunVerb = defineVerb({
         const stored = receiptFiles(out, before)
         const pages = pagesOf(run.stderr)
         const receipt: UatReceipt = {
-            schema: "starci/uat-receipt@1",
+            schema: "starci/uat-receipt",
             folder: out.replaceAll("\\", "/"),
             script: { path: script.replaceAll("\\", "/"), sha256: scriptSha256 },
             image,

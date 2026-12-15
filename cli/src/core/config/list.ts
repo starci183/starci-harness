@@ -7,7 +7,7 @@ export const configListVerb = defineVerb({
     summary: "list every harness setting (or one file's) as a dotted key with its value and the ops/ yaml that owns it",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/config-list@1",
+    schema: "starci/config-list",
     flags: { file: { kind: "string", summary: `only this settings file: ${SETTINGS_FILES.join(", ")}` } },
     run: (_context, flags) => {
         const settings = listSettings(flags.file === undefined ? SETTINGS_FILES : [settingsFileOf(flags.file)])

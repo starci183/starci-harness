@@ -2,7 +2,7 @@
 # cli/src/core/vps/ci.ts (`starci vps ci up`). It is a stack of its own (ops/vps.yaml `ci`: its stack, its network), never a part of the
 # monitoring stack, built by the same machinery: a component here is written exactly as one of ops/vps/monitor/components.yaml (its header
 # names every field and token), and deploys with the same rollout, rollback and digest pins. Its files are this folder's.
-schema: starci/vps-ci@1
+schema: starci/vps-ci
 x-rollout:
   stop-first: &stopFirst {parallelism: 1, delay: 10s, order: stop-first, failure_action: rollback, monitor: 30s}
   rollback-stop-first: &rollbackStopFirst {parallelism: 1, order: stop-first, failure_action: pause, monitor: 30s}

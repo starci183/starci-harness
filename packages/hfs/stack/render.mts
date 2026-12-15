@@ -255,7 +255,7 @@ function releaseRecord(ctx: StackContext, config: DeployConfig, parts: { sealed:
   // A changed runtime public value is a changed release; without the opt-in the digest input is what it was.
   const digestInput = { environment: config.environment, settings: Object.entries(sealed.settings).sort(([a], [b]) => a.localeCompare(b)), configs: configs.map((item) => item.name), passed, ...(Object.keys(runtimePublic).length === 0 ? {} : { runtimePublic }) };
   return {
-    schema: 'starci/stack-release@1',
+    schema: 'starci/stack-release',
     stack: config.stack,
     releaseDigest: sha(stackBytes),
     sourceSha: options.sourceSha,

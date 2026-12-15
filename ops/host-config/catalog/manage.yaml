@@ -1,4 +1,4 @@
-schema: starci/host-catalog@1
+schema: starci/host-catalog
 category: manage
 title: Management UIs
 zone: manage

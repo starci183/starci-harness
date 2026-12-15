@@ -49,7 +49,7 @@ export const checkHeavySitesVerb = defineVerb({
     summary: "audit the CLI's source: every spawn of a heavy command (an npm install or build, a command check, tsc, eslint, a test runner, a container) goes through the host heavy-command governor; red names each site that bypasses it",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/check-heavy-sites@1",
+    schema: "starci/check-heavy-sites",
     flags: {},
     run: () => {
         const source = join(runtimeRoot(), "cli", "src")

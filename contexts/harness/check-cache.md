@@ -86,7 +86,7 @@ the commit lacks are listed, never a failure (a hotfix lands without records). I
 
 ### The verdict of a red run
 
-`check --fresh --verdict <file>` writes `starci/check-verdict@1`: the sha it ran on, `forged` (how many committed records it found forged or contradicted),
+`check --fresh --verdict <file>` writes `starci/check-verdict`: the sha it ran on, `forged` (how many committed records it found forged or contradicted),
 `unverified`, every cached step (`{dir, step}`) that ran red or was skipped behind a red install or build, so the steps that depend on a failed build are
 named by the gate itself, and `reused`, how many cached steps it reused instead of running (0 under `--fresh`). The nightly uploads the file as the artifact `cache-verify-verdict`, red or green. When the newest run is red, the full gate
 downloads it (`gh run download`) and decides:

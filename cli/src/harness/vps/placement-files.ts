@@ -6,8 +6,8 @@ import { Refusal, UsageError } from "../../shared/errors.js"
 import { configDir, MACHINE_NAME } from "../machines.js"
 import { parseAppPlacement } from "./app-placement.js"
 import type { AppPlacement } from "./app-placement.js"
-import { parseVpsSpec } from "./spec-v2.js"
-import type { VpsSpec } from "./spec-v2.js"
+import { parseVpsSpec } from "./spec.js"
+import type { VpsSpec } from "./spec.js"
 
 /** Placement inputs are declarations, never a state file, an envelope or a server login. */
 const declaration = (path: string): unknown => {
@@ -43,10 +43,6 @@ export const readPlacement = (id: string, dir = configDir()): VpsSpec => {
     const path = placementPath(id, dir)
     return parseVpsSpec(declaration(path), path)
 }
-
-/** A broken local declaration cannot fall through to the older fleet file. */
-export const localPlacement = (id: string): VpsSpec | undefined =>
-    existsSync(placementPath(id)) ? readPlacement(id) : undefined
 
 export const readAppPlacement = (cwd: string, repo: string): AppPlacement => {
     const path = resolve(cwd, repo, STACK_ROOT, DECLARATION)

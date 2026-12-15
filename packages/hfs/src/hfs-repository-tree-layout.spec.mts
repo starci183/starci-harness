@@ -67,7 +67,7 @@ test(`a module tier no slot names is refused, the known tiers are accepted`, (co
 });
 
 test(`a Work tree inside the front-end side is refused, the app root keeps it`, (context) => {
-  assert.deepEqual(paths(sideRun(context, 'fe', { ...ROOT_FE, ...APP_FE, '.starciwork/workspace.yaml': 'schema: work/workspace@1\n' }), 'HFS_WORK_IN_FE'), ['.starciwork']);
+  assert.deepEqual(paths(sideRun(context, 'fe', { ...ROOT_FE, ...APP_FE, '.starciwork/workspace.yaml': 'schema: work/workspace\n' }), 'HFS_WORK_IN_FE'), ['.starciwork']);
   assert.deepEqual(paths(sideRun(context, 'fe', { ...ROOT_FE, ...APP_FE }), 'HFS_WORK_IN_FE'), []);
 });
 

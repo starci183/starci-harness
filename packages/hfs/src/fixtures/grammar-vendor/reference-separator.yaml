@@ -1,4 +1,4 @@
-schema: starci/vendor-heroui@1
+schema: starci/vendor-heroui
 id: "vendor.heroui.separator"
 generatedBy: "scripts/work/ui/vendor-heroui.mjs --write"
 provenance:

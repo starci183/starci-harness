@@ -57,7 +57,7 @@ test('a missing or unreadable verdict, jobs, or anything unexpected reuses nothi
   assert.equal(trust(['test'], (r) => ({ ...r, jobs: null })).families, undefined, 'the jobs cannot be read');
   assert.equal(trust(['test'], (r) => ({ ...r, verdicts: r.verdicts.filter((text) => !text.includes('"test"')) })).families, undefined, 'the red shard has no verdict');
   assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, 'not json'] })).families, undefined, 'a verdict that is not JSON');
-  assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, JSON.stringify({ schema: 'other@1' })] })).families, undefined, 'another schema');
+  assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, JSON.stringify({ schema: 'other' })] })).families, undefined, 'another schema');
   assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, verdict('build', { head: 'b'.repeat(40) })] })).families, undefined, 'a verdict for another sha');
   assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, verdict('build', { recordsChanged: null })] })).families, undefined, 'git could not say');
   assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, JSON.stringify({ ...JSON.parse(verdict('build')), families: ['hfs', 'build'] })] })).families, undefined, 'a verdict naming two families');
@@ -175,7 +175,7 @@ test('--verdict writes the sha, the families, the pass, the forged count and whe
   const head = git(root, ['rev-parse', 'HEAD']).stdout.trim();
   const file = path.join(root, 'out', 'verdict.json');
   writeCheckVerdict(file, root, { families: ['test', 'hfs'], side: undefined, ok: false, forged: 1 });
-  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { schema: 'hfs/check-verdict@1', head, families: ['hfs', 'test'], side: null, ok: false, forged: 1, recordsChanged: false });
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { schema: 'hfs/check-verdict', head, families: ['hfs', 'test'], side: null, ok: false, forged: 1, recordsChanged: false });
   fs.writeFileSync(path.join(root, '.starcistacks', 'cache', 'fingerprint.jsonl'), '{"changed":1}\n');
   writeCheckVerdict(file, root, { families: ['lint'], side: 'be', ok: true, forged: 0 });
   const changed = parseCheckVerdict(fs.readFileSync(file, 'utf8'));

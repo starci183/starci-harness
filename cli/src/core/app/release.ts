@@ -84,7 +84,7 @@ export const appReleaseVerb = defineVerb({
     summary: "push branch and tag atomically (or the urgent path); `release gate` is renamed `starci app check --release` and still runs it after printing the rename",
     effect: "remote",
     roles: ["owner", "release", "supervisor"],
-    schema: "starci/app-release@1",
+    schema: "starci/app-release",
     forward: true,
     flags: FORWARDED,
     run: async (context, flags) => runRelease(context, "release", flags.args),

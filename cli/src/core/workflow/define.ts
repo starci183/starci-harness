@@ -36,10 +36,10 @@ interface DefineReport {
  */
 export const workflowDefineVerb = defineVerb({
     path: ["workflow", "define"],
-    summary: "record a workflow file (starci/workflow@1: goal, runner, tasks as contracts with dependsOn) as graph v1; refuses an unfit contract or a cycle",
+    summary: "record a workflow file (starci/workflow: goal, runner, tasks as contracts with dependsOn) as graph v1; refuses an unfit contract or a cycle",
     effect: "local-write",
     roles: ["owner", "kernel", "supervisor"],
-    schema: "starci/workflow-define@1",
+    schema: "starci/workflow-define",
     flags: {
         file: { kind: "string", summary: "the workflow file, yaml or json", required: true, positional: true },
         check: { kind: "boolean", summary: "run every define check and record nothing" },
@@ -49,7 +49,7 @@ export const workflowDefineVerb = defineVerb({
         const ops = loadOps()
         const place = await planPlace(context.cwd)
         const source = readPlanSource(file, ops)
-        if (source.kind !== "workflow") throw new Refusal("WORKFLOW_INVALID", `${file} is a change file; define takes a starci/workflow@1 file (a change goes to workflow amend)`)
+        if (source.kind !== "workflow") throw new Refusal("WORKFLOW_INVALID", `${file} is a change file; define takes a starci/workflow file (a change goes to workflow amend)`)
         const built = buildGraph(source.tasks, ops)
         const problems = [...source.problems, ...built.problems]
         if (problems.length > 0) {

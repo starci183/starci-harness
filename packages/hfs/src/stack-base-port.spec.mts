@@ -159,7 +159,7 @@ function app(t: { after: (fn: () => void) => void }, local: string, project = 'd
   fs.mkdirSync(path.join(dev, 'infra', 'compose'), { recursive: true });
   fs.writeFileSync(path.join(dev, 'infra', 'compose', 'compose.yaml'), 'services:\n  db:\n    image: postgres\n');
   fs.writeFileSync(path.join(dev, 'README.md'), '# dev\n\nRun `starci app stack up --env dev --execute`.\n');
-  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n${COMPOSE_ENV(local)}`);
+  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks\nstacks:\n  app: {summary: the app}\nenvironments:\n${COMPOSE_ENV(local)}`);
   return root;
 }
 const findings = (root: string) => stacksLocalFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true });
@@ -259,7 +259,7 @@ test('machinePeers reads every registered project from the fake machine store, w
   const neighbourLane = `${neighbour}-lane`;
   t.after(() => fs.rmSync(neighbourLane, { recursive: true, force: true }));
   git(neighbour, 'worktree', 'add', '-q', '-b', 'lane', neighbourLane);
-  fs.writeFileSync(path.join(neighbourLane, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n${COMPOSE_ENV(BASE_APP(3100))}`);
+  fs.writeFileSync(path.join(neighbourLane, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks\nstacks:\n  app: {summary: the app}\nenvironments:\n${COMPOSE_ENV(BASE_APP(3100))}`);
   const legacy = app(t, BASE_APP(null), 'legacy');
   const retired = app(t, BASE_APP(3500), 'gone');
   const missing = path.join(registry, 'no-such-checkout');

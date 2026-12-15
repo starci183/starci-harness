@@ -22,7 +22,7 @@ export const uiVerb = defineVerb({
     summary: "serve the desktop app's local API on 127.0.0.1 (default port 4317) with a printed bearer token: overview, workflows, tasks, the owner's inbox, config and a live event stream; writes run their verbs as the owner",
     effect: "host",
     roles: ["owner", "debug"],
-    schema: "starci/ui@1",
+    schema: "starci/ui",
     flags: {
         port: { kind: "string", summary: `the port to bind on 127.0.0.1 (default ${String(DEFAULT_PORT)}; 0 takes a free one)` },
         open: { kind: "boolean", summary: "open the server's address in the default browser once it listens" },

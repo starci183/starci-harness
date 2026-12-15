@@ -14,7 +14,7 @@ export const ticketAnswerVerb = defineVerb({
     summary: "answer a question ticket (--answer <text> or --accept-default) and say why; releases what waits on it and wakes its Supervisor",
     effect: "host",
     roles: ["owner"],
-    schema: "starci/ticket-close@1",
+    schema: "starci/ticket-close",
     flags: {
         id: { kind: "string", required: true, positional: true, summary: "the ticket id (tk-...)" },
         answer: { kind: "string", summary: "the answer" },

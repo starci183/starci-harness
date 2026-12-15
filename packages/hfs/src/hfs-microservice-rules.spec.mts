@@ -217,5 +217,5 @@ test('HFS_EVENT_CONTRACT: a committed snapshot of a service with no event class 
 
 test('starci app emit writes events.json for a service that declares event classes, sorted and with a final newline', () => {
   const text = emitted('billing', { [REJECTED_PATH]: REJECTED });
-  assert.equal(text, `${JSON.stringify({ events: { 'billing.invoice-rejected': { compensates: 'order.placed', payload: { orderId: 'string', reason: 'string' }, version: 1 } }, schema: 'starci/event-contract@1', service: 'billing' }, null, 2)}\n`);
+  assert.equal(text, `${JSON.stringify({ events: { 'billing.invoice-rejected': { compensates: 'order.placed', payload: { orderId: 'string', reason: 'string' }, version: 1 } }, schema: 'starci/event-contract', service: 'billing' }, null, 2)}\n`);
 });

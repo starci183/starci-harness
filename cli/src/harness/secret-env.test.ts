@@ -2,8 +2,8 @@
 // so the harness home above the app (the nearest ancestor `.claude` that is a harness checkout) is looked in next. The key is a
 // fixture written by this test; no real secret.env is read. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
+import { isolatedHostFixture } from "./isolated-host-fixture.js"
 import { join } from "node:path"
 import test from "node:test"
 import { locatePolicy } from "./policy.js"
@@ -15,7 +15,7 @@ const OWN_KEY = `AGE-SECRET-KEY-1${"P".repeat(58)}`
 /** A host with a harness home at `<root>/.claude` and an app below it whose installed CLI points STARCI_POLICY_DIR at its own policy/. */
 const host = (t: { after: (fn: () => void) => void }): { readonly root: string; readonly home: string; readonly installed: string; readonly app: string } => {
     const policy = locatePolicy()
-    const root = mkdtempSync(join(tmpdir(), "starci-age-home-"))
+    const root = isolatedHostFixture("starci-age-home-")
     const home = join(root, ".claude")
     mkdirSync(join(home, "cli"), { recursive: true })
     mkdirSync(join(home, "ops"), { recursive: true })
@@ -68,7 +68,8 @@ void test("with no harness home and no secret.env the host reads nothing, and a 
     mkdirSync(outside)
     rmSync(home, { recursive: true, force: true })
     const nothing = hostAgeIdentity(outside)
-    assert.equal(nothing.read(), undefined)
+    assert.deepEqual(secretEnvFiles(outside), [join(installed, "secret.env")])
+    assert.ok(nothing.read() === undefined, "An isolated checkout must not return an identity")
     assert.equal(nothing.label, join(installed, "secret.env"))
     // a CLI run from the harness checkout itself: its own secret.env is the home's
     process.env.STARCI_POLICY_DIR = join(installed, "policy")

@@ -576,7 +576,7 @@ export const devSyncVerb = defineVerb({
     summary: "fast-forward the app's dev checkout to origin/dev, npm ci, install each --local harness package from the local registry, run the app's codegen and build:modules (its workspace packages), bring the stack up (app stack up: the migrate step, compose up --build) when new migrations or files a compose-built image is made from (statics/) arrived, then rebuild and restart only the changed api/web of the running dev stack; a plain sync drops any local overlay (dry until --execute)",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/dev-sync@1",
+    schema: "starci/dev-sync",
     flags: {
         local: { kind: "list", summary: "a harness package to install from the local registry after the install (grammar, @starci/hfs@6.18.0-local.1; repeat); without it the sync uses this machine's devSync.local, and with that empty every @starci package comes from npm" },
         dir: { kind: "string", summary: "the app's dev checkout (default: the current one)" },

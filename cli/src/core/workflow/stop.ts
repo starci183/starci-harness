@@ -18,7 +18,7 @@ export const workflowStopVerb = defineVerb({
     summary: "stop a workflow: --graceful dispatches nothing new and waits for live tasks, --hard cancels every live task and its seats now; once stopped, its Kernel terminal is closed",
     effect: "host",
     roles: ["owner", "supervisor", "kernel"],
-    schema: "starci/workflow-step@1",
+    schema: "starci/workflow-step",
     flags: {
         workflow: { kind: "string", summary: "the workflow id", required: true, positional: true },
         graceful: { kind: "boolean", summary: "send nothing new; live tasks finish and settle" },

@@ -12,7 +12,7 @@ export const slotReleaseVerb = defineVerb({
     summary: "release the slots of a kind this lane holds (each only after it is read and names the lane); --stale reclaims every slot whose holder is proven gone (pid dead or reused, taken before this boot, or a pid-less lock whose lane is proven gone), logging the evidence; age never reclaims",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/slot-release@1",
+    schema: "starci/slot-release",
     flags: {
         kind: { kind: "string", summary: "the slot kind (ops/slots.yaml kinds); with --stale, all for every kind", required: true, positional: true },
         lane: { kind: "string", summary: "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)" },

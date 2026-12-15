@@ -139,7 +139,7 @@ const entry = z.strictObject({
 export type CatalogEntryRaw = z.infer<typeof entry>
 
 const file = z.strictObject({
-    schema: z.literal("starci/host-catalog@1"),
+    schema: z.literal("starci/host-catalog"),
     category: z.enum(CATEGORIES),
     title: z.string().min(1),
     /** The label under the host's zone the category's tools live at: its own name, or another category's zone it shares (logs: monitor). */

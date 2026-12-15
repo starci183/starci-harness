@@ -9,7 +9,7 @@ export const supervisorWorkersVerb = defineVerb({
     summary: "list the project's [Worker] seats: task status, filed result, seat and its liveness, and what supervisor next handed (--all: the ended ones too)",
     effect: "read",
     roles: ["supervisor", "owner", "debug"],
-    schema: "starci/supervisor-workers@1",
+    schema: "starci/supervisor-workers",
     flags: {
         all: { kind: "boolean", summary: "also the workers the Supervisor accepted or rejected" },
         project: { kind: "string", summary: "any checkout or worktree of the project's repositories (default: the working directory)" },

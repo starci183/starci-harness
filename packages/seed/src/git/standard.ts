@@ -30,11 +30,11 @@ export const STANDARD_OUTPUTS: readonly string[] = Object.freeze(["manifest.json
 /** The folder people author in, kept plain; never written by an adapter. */
 export const STANDARD_RAW = "raw"
 
-const STANDARD_FORMAT = /^[a-z0-9][a-z0-9-]*-seed-standard@[1-9]\d*$/u
+const STANDARD_FORMAT = /^[a-z0-9][a-z0-9-]*-seed-standard$/u
 
-/** What `convert` answers: the standard's format (`<name>-seed-standard@<major>`), its project and every entry with its store. */
+/** What `convert` answers: the standard's format (`<name>-seed-standard`), its project and every entry with its store. */
 export interface StandardContent {
-    /** `<repository name>@<major>`; the name ends `-seed-standard`. */
+    /** `<repository name>`; the name ends `-seed-standard`. */
     readonly format: string
     /** The project the standard seeds. */
     readonly project: string
@@ -70,7 +70,7 @@ const SCRATCH_GIT: Readonly<Record<string, string>> = Object.freeze({
  */
 export async function renderStandard(content: StandardContent, outDir: string, options: RenderOptions = {}): Promise<void> {
     if (!STANDARD_FORMAT.test(content.format))
-        throw new DataRefusal("DATA_FORM_REFUSED", "configuration", { format: content.format, reason: "a standard's format is <name>-seed-standard@<major>" })
+        throw new DataRefusal("DATA_FORM_REFUSED", "configuration", { format: content.format, reason: "a standard's format is <name>-seed-standard" })
     const builder = new ManifestBuilder()
     const spool = memorySpool()
     for (const item of content.entries) {

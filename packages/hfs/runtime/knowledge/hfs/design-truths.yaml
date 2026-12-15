@@ -1,4 +1,4 @@
-schema: starci/design-truths@1
+schema: starci/design-truths
 id: hfs.design-truths
 title: The design truths - the one list of exceptions the loosening state check allows
 purpose: |

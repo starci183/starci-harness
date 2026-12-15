@@ -34,7 +34,7 @@ export const providerReportVerb = defineVerb({
     summary: "record a provider outcome (success, unknown, rate, quota, capacity, auth, launch) for its circuit and pool concurrency, or a pool's quota reading",
     effect: "local-write",
     roles: ["owner", "kernel", "supervisor"],
-    schema: "starci/provider-report@1",
+    schema: "starci/provider-report",
     flags: {
         provider: { kind: "string", summary: "the provider (claude, codex, devin, ...)", required: true, positional: true },
         outcome: { kind: "string", summary: `what happened: ${OUTCOMES.join(", ")}` },

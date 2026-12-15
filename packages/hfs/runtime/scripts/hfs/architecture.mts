@@ -2,7 +2,7 @@
 //
 //   starci runtime architecture <repo-root> [--base <commit>]
 //
-// Prints one starci/architecture-check@1 record. Exit 0: ok. Exit 1: violations or errors (a check that
+// Prints one starci/architecture-check record. Exit 0: ok. Exit 1: violations or errors (a check that
 // cannot run is an error, never a pass). Exit 2: bad arguments.
 import path from 'node:path';
 import {checkArchitecture} from './architecture/index.mjs';
@@ -37,7 +37,7 @@ function architectureMain(argv: string[], {check = checkArchitecture, write = (t
   try { parsed = parseArchitectureArgs(argv); } catch (error) { fail(`${(error as Error).message}\n`); return 2; }
   let report: ReturnType<typeof checkArchitecture> | { ok?: boolean; [key: string]: unknown };
   try { report = check({repositoryRoot: path.resolve(parsed.root), base: parsed.base}); } catch (error) {
-    report = {schema: 'starci/architecture-check@1', ok: false, repository: parsed.root, kinds: [], files: 0, violations: [],
+    report = {schema: 'starci/architecture-check', ok: false, repository: parsed.root, kinds: [], files: 0, violations: [],
       errors: [{ruleId: 'ARCH_EXECUTION_UNAVAILABLE', message: String((error as { message?: unknown } | null | undefined)?.message ?? error)}]};
   }
   write(`${JSON.stringify(report, null, 2)}\n`);

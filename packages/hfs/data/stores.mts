@@ -1,5 +1,5 @@
 // stores.mts - how `starci app data` reaches the stores of an environment: the app's own command per store, served with `serveStore` of
-// @starci/seed over the line protocol `starci/data-entries@1`, run in the app root with the environment's custody. A store command's stderr
+// @starci/seed over the line protocol `starci/data-entries`, run in the app root with the environment's custody. A store command's stderr
 // and its error text are never relayed (they may quote a value): a failure is its store id and exit code.
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
@@ -55,7 +55,7 @@ export const openLocalStores: StoreOpener = (ctx, env, stores) => {
   const [api] = local.processes;
   const runEnv = runEnvironment(ctx, local, api ?? { name: 'data', argv: [], cwd: '.', heavy: 'none', skipIfExists: null, env: {}, files: [], after: 'migrate' }, custody, 'app');
   return stores.map((store) => {
-    if (store.command === null) throw refusal('DATA_SYNC_STORE_COMMAND', `the store ${store.id} declares no adapter.command: the app command that serves it over starci/data-entries@1`);
+    if (store.command === null) throw refusal('DATA_SYNC_STORE_COMMAND', `the store ${store.id} declares no adapter.command: the app command that serves it over starci/data-entries`);
     const argv = store.command.map((part) => expand(ctx, local, part));
     return commandStore({ id: store.id, kind: store.kind, level: store.level }, spawnRunner(store.id, { argv, cwd: local.repoRoot, env: runEnv, platform: ctx.platform }));
   });

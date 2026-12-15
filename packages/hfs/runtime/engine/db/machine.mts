@@ -2,7 +2,7 @@ import { machineOpenMethods, pragma } from './machine-open.mjs';
 import { openReadOnlyDb } from './ref-value.mjs';
 import type { SqlDb, SqlRow, SqlRunResult } from './sqlite-types.mjs';
 import type { MachineCorruptError, RawConnection, Recovery, ResilientDb } from './machine-connection.mjs';
-// engine/db/machine.mts — the ONE writer of machine.sqlite (DBTREE.sql Part B, schema 'starci/machine@1', user_version MACHINE_VERSION).
+// engine/db/machine.mts — the ONE writer of machine.sqlite (DBTREE.sql Part B, schema 'starci/machine', user_version MACHINE_VERSION).
 //
 // machine.sqlite is the host's single operational store: the ledger registry, the Supervisor (sup_*), the engine
 // reconciler (process_runs, engine_leader, leader_history, schedules, engine_actions, controller_modes, sla_episodes),
@@ -28,7 +28,7 @@ import type { MachineCorruptError, RawConnection, Recovery, ResilientDb } from '
 //              and the next flushOutbox (the land gate) applies it. Only idempotent writers are deferrable (DEFERRABLE).
 //   reader   : readOnly, query_only=ON, busy_timeout=15000; observer diagnostics never persist
 //   startup  : sqlite_version, node_version, journal_mode and user_version are recorded in machine_meta; a file that is
-//              not 'starci/machine@1' at user_version MACHINE_VERSION is refused — a fresh machine.sqlite is created by
+//              not 'starci/machine' at user_version MACHINE_VERSION is refused — a fresh machine.sqlite is created by
 //              openMachine on first use from engine/db/schema/machine.sql. The store has exactly one schema: an existing file that is not exactly that schema is refused unchanged, for writers and readers alike, and has no upgrade path.
 // Nothing outside engine/ opens machine.sqlite with `new DatabaseSync`: callers use openMachine / openMachineReader / openMachineObserver /
 // withMachine / readMachine and the typed functions on the handle.
@@ -124,7 +124,7 @@ const OBSERVER_READS = () => ({ listLedgers, services, seats, providerHealth, lo
 export type MachineObserver = MachineObserverCore & { [K in keyof ReturnType<typeof OBSERVER_READS>]: Bound<ReturnType<typeof OBSERVER_READS>[K]> };
 
 const ENGINE_DIR = path.dirname(fileURLToPath(import.meta.url));
-export const MACHINE_SCHEMA = 'starci/machine@1';
+export const MACHINE_SCHEMA = 'starci/machine';
 export const MACHINE_VERSION = 3;
 /** Test seam: STARCI_MACHINE_BUSY_TIMEOUT_MS (a positive integer) replaces the writer's busy_timeout; unset in production. */
 export const INIT_SQL_FILE = path.join(ENGINE_DIR, 'schema', 'machine.sql');

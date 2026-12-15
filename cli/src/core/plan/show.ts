@@ -12,7 +12,7 @@ export const planShowVerb = defineVerb({
     summary: "a workflow's graph: tasks, dependencies, contract and node hashes, each task's state and ledger task, and the graph versions",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/plan-show@1",
+    schema: "starci/plan-show",
     flags: {
         workflow: { kind: "string", summary: "the workflow id", required: true, positional: true },
         version: { kind: "string", summary: "an earlier graph version (default: the current one, the only one with states)" },

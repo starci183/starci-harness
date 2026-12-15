@@ -17,7 +17,7 @@ function eventFixture(t: TestContext, events: Record<string, unknown>) {
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
   const sources = {
     [eventPath]: eventClass,
-    [contractPath]: JSON.stringify({ schema: 'starci/event-contract@1', service: 'order', events }),
+    [contractPath]: JSON.stringify({ schema: 'starci/event-contract', service: 'order', events }),
   };
   for (const [file, content] of Object.entries(sources)) {
     const target = path.join(repoRoot, file);

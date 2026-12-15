@@ -70,10 +70,10 @@ try (cli/README.md "Workflow graph").
 
 ## Amend
 
-Write a change file (`starci/workflow-change@1`), or a whole workflow file with the same id:
+Write a change file (`starci/workflow-change`), or a whole workflow file with the same id:
 
 ```yaml
-schema: starci/workflow-change@1
+schema: starci/workflow-change
 workflow: <id>
 reason: <why>
 changes:

@@ -7,7 +7,7 @@ export const appDbVerb = defineVerb({
     summary: "create, preview or apply database migrations and take encrypted backups; drift checks the TypeORM entities against the migrated schema (BE_ENTITY_SCHEMA_DRIFT)",
     effect: "remote",
     roles: ["owner", "release", "supervisor"],
-    schema: "starci/app-db@1",
+    schema: "starci/app-db",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "db", flags.args, true),

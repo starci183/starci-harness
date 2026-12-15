@@ -22,7 +22,7 @@ const PREFLIGHT = `        preflight:
             - {name: keycloak, url: "http://keycloak.auth.svc:8080/realms/nivo"}
             - {name: postgres, tcp: "db.data.svc:5432"}
 `;
-const DECLARATION = `schema: starci/application-stacks@1
+const DECLARATION = `schema: starci/application-stacks
 stacks:
   control: {summary: the control plane}
 environments:

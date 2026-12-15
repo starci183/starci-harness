@@ -81,7 +81,7 @@ function fixture(t: TestContext, body = 'export const View = () => <><PrimaryRai
 test('dry run writes nothing, --execute writes the safe rewrites, and a second run finds nothing to change', t => {
   const { root, file, text } = fixture(t);
   const preview = migratePageNavigation({ root, ts });
-  assert.equal(preview.schema, 'starci/page-navigation-report@1');
+  assert.equal(preview.schema, 'starci/page-navigation-report');
   assert.equal(fs.readFileSync(file, 'utf8'), text);
   assert.deepEqual(preview.filesChanged, ['fe/apps/web/src/component.tsx']);
   const written = migratePageNavigation({ root, write: true, ts });

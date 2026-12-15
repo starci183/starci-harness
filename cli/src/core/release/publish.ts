@@ -330,7 +330,7 @@ export const releasePublishVerb = defineVerb({
     summary: "plan the npm publication of every package version not yet on the registry; --execute performs it and reads each back",
     effect: "publish",
     roles: ["owner", "release"],
-    schema: "starci/release-publish@1",
+    schema: "starci/release-publish",
     flags: {
         execute: { kind: "boolean", summary: "perform the plan (default: a dry run that prints it only)" },
         package: { kind: "list", summary: "only these packages (a folder or name; repeat for several, published as one batch)" },

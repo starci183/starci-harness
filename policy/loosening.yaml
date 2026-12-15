@@ -9,7 +9,7 @@
 # EXCEPTION_RULE_UNKNOWN). Any other line of the
 # file stays a finding, and a `match` that covers no finding is EXCEPTION_STALE, so the list cannot accrete.
 # A project's policy/loosening.yaml may ban more markers and declare its exceptions; it can never unban.
-schema: starci/loosening-policy@1
+schema: starci/loosening-policy
 banned:
   - eslint-disable
   - stylelint-disable

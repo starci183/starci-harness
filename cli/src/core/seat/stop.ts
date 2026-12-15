@@ -18,7 +18,7 @@ export const seatStopVerb = defineVerb({
     summary: "stop one seat's Orca worker, release it and close its terminal tab; the seat's task keeps its state",
     effect: "host",
     roles: ["owner", "kernel", "supervisor", "coordinator"],
-    schema: "starci/seat-stop@1",
+    schema: "starci/seat-stop",
     flags: {
         seat: { kind: "string", summary: "the seat id (starci seat list)", required: true, positional: true },
     },

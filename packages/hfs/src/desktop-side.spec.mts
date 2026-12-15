@@ -176,7 +176,7 @@ test('init: the block comes from the flags, goes into hfs.json as the last entry
   assert.match(edited, /\n {4}\},\n {4}"desktop": \{\n {6}"app": "web",/);
   assert.equal(withDesktopSide('{ "sides": { "be": {} } }', {}), null, 'a one-line sides object is left for the owner');
 
-  const stack = 'schema: starci/application-stacks@1\nci:\n  secrets:\n    - {name: SONAR_TOKEN, scope: repository, purpose: "Sonar"}\n  vars: []\nservices: {}\n';
+  const stack = 'schema: starci/application-stacks\nci:\n  secrets:\n    - {name: SONAR_TOKEN, scope: repository, purpose: "Sonar"}\n  vars: []\nservices: {}\n';
   const out = withCiSecrets(stack);
   assert.equal(out.added, DESKTOP_CI_SECRETS.length);
   const names = ((parseYaml(out.text) as Json).ci.secrets as Array<{ name: string; optional?: boolean }>).map((entry) => entry.name);

@@ -41,7 +41,7 @@ export const testLiveVerb = defineVerb({
     summary: "run a live-provider suite (useSandbox specs) the way the harness verifies it: the declared keys come from the app's custody into that one run's environment, never shown; its output is scrubbed; red when the suite fails",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/test-live@1",
+    schema: "starci/test-live",
     flags: {
         spec: { kind: "rest", summary: "the spec files or folders to run, relative to the folder the suite's jest runs in or to the working directory", required: true },
         run: { kind: "string", summary: `the suite command that runs jest, split at blanks with no shell (default "${DEFAULT_RUN}")` },

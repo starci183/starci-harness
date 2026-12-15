@@ -27,6 +27,7 @@ const runner = z.discriminatedUnion("use", [
     }),
 ])
 const declaration = z.object({
+    schema: z.literal("starci/application-stacks"),
     ci: z.object({
         github: z.strictObject({
             repository: z.string().refine(isRunnerRepo),

@@ -16,7 +16,7 @@ import { appNpm, assertNpm, manifestFiles, packageName, readManifest, workingPin
 export const installRecordFile = (root: string): string => join(toolCacheDir(root), "install-local.json")
 
 const recordSchema = z.object({
-    schema: z.literal("starci/deps-install-local@1"),
+    schema: z.literal("starci/deps-install-local"),
     registry: z.string(),
     packages: z.array(
         z.object({
@@ -92,7 +92,7 @@ export const readInstallRecord = (root: string): InstallRecord | undefined => {
         raw = undefined
     }
     const parsed = recordSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("INSTALL_LOCAL_RECORD_UNREADABLE", `${file} is not a starci/deps-install-local@1 record; delete it and restore the pins by hand (git checkout -- package.json package-lock.json)`)
+    if (!parsed.success) throw new Refusal("INSTALL_LOCAL_RECORD_UNREADABLE", `${file} is not a starci/deps-install-local record; delete it and restore the pins by hand (git checkout -- package.json package-lock.json)`)
     return parsed.data
 }
 
@@ -247,7 +247,7 @@ export const installLocal = async (root: string, requested: readonly Requested[]
     }
     await applyInstall(root, plan, port, npm)
     const kept = (before?.packages ?? []).filter((entry) => !plan.packages.some((one) => one.name === entry.name))
-    writeInstallRecord(root, { schema: "starci/deps-install-local@1", registry: registryUrl(port), packages: [...kept, ...plan.packages].toSorted((left, right) => left.name.localeCompare(right.name)) })
+    writeInstallRecord(root, { schema: "starci/deps-install-local", registry: registryUrl(port), packages: [...kept, ...plan.packages].toSorted((left, right) => left.name.localeCompare(right.name)) })
     return {
         data: { mode: "install", registry: registryUrl(port), installed: versions, restored: [], record: installRecordFile(root) },
         message: [`installed ${lines.join(", ")} from ${registryUrl(port)}; the pins and ${lockfiles} name them, and ${installRecordFile(root)} records what they replaced`, ...absentLine, RESTORE_STEP].join("\n"),
@@ -350,7 +350,7 @@ export const depsInstallLocalVerb = defineVerb({
     summary: "install the version the local registry's last publish-local gave each named @starci package into the app like npm and record the pins they replace (dry until --execute); --restore puts the npm pins back and reinstalls from npmjs before a commit",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/deps-install-local@1",
+    schema: "starci/deps-install-local",
     flags: {
         packages: { kind: "rest", summary: "the packages (grammar or @starci/grammar; starci-harness for the CLI), each with an optional @<version> the registry lists; default the version published last" },
         execute: { kind: "boolean", summary: "change the pins and install (default: print the plan only)" },

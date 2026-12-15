@@ -36,7 +36,7 @@ const embeddingSchema = z.object({
 })
 
 const indexSchema = z.object({
-    schema: z.literal("starci/contexts-search-index@2"),
+    schema: z.literal("starci/contexts-search-index"),
     corpusHash: z.string(),
     fileHashes: z.record(z.string(), z.string()),
     chunker: z.number(),
@@ -90,7 +90,7 @@ const embedChunks = async (model: EmbedModel, chunks: readonly Chunk[], progress
 /** Builds the index of the corpus under `root`: chunks always, vectors when the chosen local model loads (else the note says why). */
 export const buildIndex = async (root: string, progress: (line: string) => void): Promise<SearchIndexFile> => {
     const corpus = readCorpus(root)
-    const base = { schema: "starci/contexts-search-index@2" as const, corpusHash: corpus.hash, fileHashes: { ...corpus.fileHashes }, chunker: CHUNKER_VERSION, files: corpus.files.length, chunks: [...corpus.chunks] }
+    const base = { schema: "starci/contexts-search-index" as const, corpusHash: corpus.hash, fileHashes: { ...corpus.fileHashes }, chunker: CHUNKER_VERSION, files: corpus.files.length, chunks: [...corpus.chunks] }
     const model = chosenModel()
     if (model === undefined) return { ...base, embedding: null, embeddingNote: "embeddings turned off (STARCI_SEARCH_MODEL=off)" }
     const embedded = await embedChunks(model, corpus.chunks, progress)

@@ -7,7 +7,7 @@ export const appCiVerb = defineVerb({
     summary: "set declared GitHub CI secrets and variables, verify their custody, or run the managed CI locally",
     effect: "remote",
     roles: ["owner", "supervisor"],
-    schema: "starci/app-ci@1",
+    schema: "starci/app-ci",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "ci", flags.args, true),

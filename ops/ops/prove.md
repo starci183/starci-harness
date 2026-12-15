@@ -1,5 +1,5 @@
 ---
-schema: starci/op@1
+schema: starci/op
 summary: prove one slice by the suite that judges it (e2e on a fresh database first, the specs it needs inside test paths only) and report the run as json; the harness reruns the suite to judge the report
 floor: medium
 hostTools: [git, node, docker]

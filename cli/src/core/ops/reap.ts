@@ -13,7 +13,7 @@ export const opsReapVerb = defineVerb({
     summary: "stop the harness-started runs (slot runs, lane gates, gallery shoots and looks, app checks; recorded in <slot root>/_runs/ with their launchers) whose launcher has been gone longer than reap.graceMinutes of ops/slots.yaml: the run's whole process tree goes and each stop is logged in <slot root>/_reap.log; a process the harness did not record is never touched (dry run until --execute; an --execute also stamps when an orphan was first seen)",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/ops-reap@1",
+    schema: "starci/ops-reap",
     flags: {
         dir: { kind: "string", summary: "the slot root (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots)" },
         execute: { kind: "boolean", summary: "stop the orphans past their grace (default: a dry run that says what it would stop)" },

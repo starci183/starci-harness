@@ -32,7 +32,7 @@ function app(t: { after: (fn: () => void) => void }, { compose = 'services:\n  d
     fs.mkdirSync(path.join(stacks, 'images', dockerfile.name), { recursive: true });
     fs.writeFileSync(path.join(stacks, 'images', dockerfile.name, 'Dockerfile'), dockerfile.text);
   }
-  fs.writeFileSync(path.join(stacks, 'application-stacks.yaml'), `schema: starci/application-stacks@1\nstacks:\n  app: { summary: the app }\nenvironments:\n  dev/app:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n  prod/app:\n    status: supported\n    runtime: docker-swarm\n    composeFiles: [infra/swarm/stack.yaml]\n`);
+  fs.writeFileSync(path.join(stacks, 'application-stacks.yaml'), `schema: starci/application-stacks\nstacks:\n  app: { summary: the app }\nenvironments:\n  dev/app:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n  prod/app:\n    status: supported\n    runtime: docker-swarm\n    composeFiles: [infra/swarm/stack.yaml]\n`);
   return root;
 }
 

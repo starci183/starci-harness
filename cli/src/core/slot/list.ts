@@ -35,7 +35,7 @@ export const slotListVerb = defineVerb({
         "list the machine-wide slots, all rows of the host store (machine.sqlite: the same file from every folder and CLI copy): each lane slot (npm, gate, shoot, stack) with lane, pid, child, age, command, holder alive (yes, no, unknown), state and whether it is reclaimable (free, held, old: a warning only; reclaimable: dead, reused, rebooted, gone), a foreign lock file of an older copy marked with its path, then every heavy-command slot (kind heavy: id, state, units, pid, child, age, command); a held slot says why it is not reclaimable",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/slot-list@2",
+    schema: "starci/slot-list",
     flags: {
         kind: { kind: "string", summary: "only this kind (a lane kind of ops/slots.yaml, or heavy)", positional: true },
         events: { kind: "string", summary: "also print the newest N slot events (taken, released, reclaimed, killed, with who and the evidence)" },

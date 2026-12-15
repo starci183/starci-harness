@@ -19,7 +19,7 @@ export const slotKillVerb = defineVerb({
         "the last resort on a slot: kill the process tree of the one process it maps to (a lane slot: its holder; heavy <id>: the heavy command, else its holder) and free the slot, logged in slot_events with what was killed; refuses a free slot, a pid now running another program (SLOT_KILL_REUSED) or a holder whose start cannot be matched (SLOT_KILL_UNPROVEN); a holder already gone is only reclaimed; dry until --execute",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/slot-kill@1",
+    schema: "starci/slot-kill",
     flags: {
         kind: { kind: "string", summary: "the slot kind (ops/slots.yaml kinds), or heavy", required: true, positional: true },
         slot: { kind: "string", summary: "the slot number of a lane kind, or the row id of a heavy slot (starci slot list)", required: true, positional: true },

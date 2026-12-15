@@ -36,7 +36,7 @@ export const vpsListVerb = defineVerb({
     summary: "list this host's machines (settings.yaml, never pushed: local and every `vps add`, each with its roles and the services they turn on), then the managed VPS fleet of ops/vps/servers and settings.yaml with each server's health over its sealed login (reachable, uptime, CPU, memory, disk, failed ssh logins, swarm nodes and services) and its UI and panel links; changes nothing",
     effect: "read",
     roles: READERS,
-    schema: "starci/vps-list@1",
+    schema: "starci/vps-list",
     flags: { offline: { kind: "boolean", summary: "only the inventory, no ssh (no owner key needed)" } },
     run: async (_context, flags): Promise<VerbResult<VpsData>> => {
         const opsDir = locateFleetOps()
@@ -80,7 +80,7 @@ export const vpsDoctorVerb = defineVerb({
     summary: "judge one managed server against ops/vps.yaml, read-only: what else runs there (a control panel, another web server; reported, never a failure), sshd settings, public listening ports, firewall, intrusion guard, Docker version and swarm, pending security updates and reboots; on an edge server also whether Traefik binds its edge address (ingress.edgeAddress, else host) and whether every edge name under the owner's domain points at an address Traefik listens on (Cloudflare records)",
     effect: "read",
     roles: READERS,
-    schema: "starci/vps-doctor@1",
+    schema: "starci/vps-doctor",
     flags: { id: SERVER_ID },
     run: async (_context, flags): Promise<VerbResult<VpsData>> => {
         const scope = scopeOf(flags.id)

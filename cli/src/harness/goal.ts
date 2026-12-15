@@ -11,7 +11,7 @@ import { inTransaction, now } from "./ledger.js"
 import { recordEvent } from "./tasks.js"
 
 /** The schema tag of a goal-change file: the Supervisor's (or the owner's) next goal of a workflow. */
-export const GOAL_CHANGE_SCHEMA = "starci/goal-change@1"
+export const GOAL_CHANGE_SCHEMA = "starci/goal-change"
 
 const goalChangeSchema = z.strictObject({
     schema: z.literal(GOAL_CHANGE_SCHEMA),

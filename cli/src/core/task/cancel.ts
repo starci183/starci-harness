@@ -120,7 +120,7 @@ export const taskCancelVerb = defineVerb({
     summary: "cancel a task: claim it, stop its seat, preserve and reset its dirty allowPaths, then remove its Op worktree",
     effect: "host",
     roles: ["kernel", "supervisor", "owner"],
-    schema: "starci/task-cancel@1",
+    schema: "starci/task-cancel",
     flags: {
         task: { kind: "string", summary: "the task id", required: true, positional: true },
         reason: { kind: "string", summary: "why, recorded in the ledger's events" },

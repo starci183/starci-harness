@@ -10,6 +10,8 @@ import { isDir, isFile } from './fs-kind.mjs';
 import { posixPath } from './path-key.mjs';
 
 export const DECLARATION = 'application-stacks.yaml';
+/** The exact identifier required by both application stack gates. */
+export const DECLARATION_SCHEMA = 'starci/application-stacks';
 /** The one stack root a repository owns. */
 export const STACK_ROOT = '.starcistacks';
 const MAX_BYTES = 2 * 1024 * 1024;

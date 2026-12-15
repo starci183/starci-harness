@@ -1,5 +1,5 @@
 ---
-schema: starci/op@1
+schema: starci/op
 summary: one read-only review of a change, the diff against its contracts and Work records and, when it changes what a screen shows, the whole gallery against the board in one critique and audit pass; report structured findings
 floor: medium
 hostTools: [git, browser]

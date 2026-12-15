@@ -1,5 +1,5 @@
 /** The owned wire protocol marker of current BullMQ job envelopes. */
-export const BULLMQ_JOB_SCHEMA = "starci/queue@1"
+export const BULLMQ_JOB_SCHEMA = "starci/queue"
 
 /** A recurring task: BullMQ upserts it by `id`, so every replica of an app may register it and the deployment still fires it once per interval. */
 export interface QueueSchedulerDefinition {

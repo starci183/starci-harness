@@ -9,7 +9,7 @@ export const depsCheckVerb = defineVerb({
     summary: "refuse a push whose committed @starci pins npm cannot install (DEPS_PIN_UNPUBLISHED), a lockfile that names the local registry (DEPS_LOCAL_REGISTRY_COMMITTED) or a lockfile whose harness package integrity is not the one npm serves for that version (DEPS_LOCK_INTEGRITY)",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/deps-check@1",
+    schema: "starci/deps-check",
     flags: {
         sha: { kind: "string", summary: "judge the package.json files committed at this commit (default HEAD)" },
         "push-refs": { kind: "string", summary: "the pre-push hook's stdin (one `<local ref> <sha> <remote ref> <sha>` line per ref): a push whose every ref is dev or a lane branch, of an app declaring hfs.json deps.devAllowsLocalRegistry, accepts local-registry pins; without it every local pin is refused" },

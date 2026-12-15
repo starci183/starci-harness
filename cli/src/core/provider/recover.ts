@@ -11,7 +11,7 @@ export const providerRecoverVerb = defineVerb({
     summary: "record the Supervisor's close of a provider's circuit after a probe it ran passed; circuits otherwise recover by their own half-open probe",
     effect: "local-write",
     roles: ["supervisor"],
-    schema: "starci/provider-recover@2",
+    schema: "starci/provider-recover",
     flags: {
         provider: { kind: "string", summary: "the provider (claude, codex, devin, ...)", required: true, positional: true },
         reason: { kind: "string", summary: "the probe that passed", required: true },

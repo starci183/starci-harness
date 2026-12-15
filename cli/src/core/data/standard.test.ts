@@ -31,7 +31,7 @@ void test("init writes the guard of a standard and points the repository's hooks
         for (const file of [STANDARD_HOOK, STANDARD_WORKFLOW]) assert.ok(readFileSync(join(root, file), "utf8").includes(STANDARD_GUARD), `${file} runs the guard`)
         if (process.platform !== "win32") assert.equal(statSync(join(root, STANDARD_HOOK)).mode & 0o111, 0o111, "the hook is executable")
         const manifest = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8")) as Record<string, unknown>
-        assert.equal(manifest.format, "shop-seed-standard@1")
+        assert.equal(manifest.format, "shop-seed-standard")
         assert.deepEqual(manifest.source, { project: "shop", environment: "standard" })
         assert.equal(manifest.exportDigest, "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "sha256 of the canonical JSON of no set")
         assert.equal(readFileSync(join(root, ".gitattributes"), "utf8"), "* -text\n")
@@ -47,7 +47,7 @@ void test("--adapter adds raw/ and an adapter/ whose package pins @starci/seed a
         assert.equal(pkg.dependencies["@starci/seed"], SEED_PIN)
         assert.ok(Object.keys(pkg.devDependencies).includes("starci-harness"))
         assert.match(readFileSync(join(root, "adapter/main.ts"), "utf8"), /runStandardAdapter\(convert, process\.argv\.slice\(2\)\)/u)
-        assert.match(readFileSync(join(root, "adapter/convert.ts"), "utf8"), /const FORMAT = "shop-seed-standard@1"/u)
+        assert.match(readFileSync(join(root, "adapter/convert.ts"), "utf8"), /const FORMAT = "shop-seed-standard"/u)
     })
 })
 
@@ -72,8 +72,9 @@ void test("a file a person changed is kept unless --force; a name that is no sta
         assert.throws(() => initStandard(root, { adapter: false, force: false, name: "Shop_Content" }), { code: "DATA_COPY_NAME" }, "the given name is validated, not the folder")
         const renamed = initStandard(root, { adapter: true, force: false, name: "shop-seed-standard" })
         assert.equal(renamed.name, "shop-seed-standard", "a folder converted in place during its rename takes --name")
-        assert.match(readFileSync(join(root, "manifest.json"), "utf8"), /"format": "shop-seed-standard@1"/u)
-        assert.match(readFileSync(join(root, "adapter/convert.ts"), "utf8"), /shop-seed-standard@1/u)
+        assert.match(readFileSync(join(root, "manifest.json"), "utf8"), /"format": "shop-seed-standard"/u)
+        assert.match(readFileSync(join(root, "adapter/convert.ts"), "utf8"), /const FORMAT = "shop-seed-standard"/u)
+        assert.throws(() => initStandard(root, { adapter: true, force: true, name: "shop-seed-standard" + "@1" }), { code: "DATA_COPY_NAME" })
     })
     assert.equal(emptyManifest("a-seed-standard", "a").endsWith("}\n"), true)
     // reason: the verb reads only cwd of its context.

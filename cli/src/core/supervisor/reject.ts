@@ -8,7 +8,7 @@ export const supervisorRejectVerb = defineVerb({
     summary: "reject a [Worker]: a live task is cancelled (seat stopped and released, tab closed, dirty paths preserved); the worker ends rejected and its worktree is removed",
     effect: "host",
     roles: ["supervisor", "owner"],
-    schema: "starci/supervisor-worker-end@1",
+    schema: "starci/supervisor-worker-end",
     flags: {
         worker: { kind: "string", required: true, positional: true, summary: "the worker id, its task id or its seat id" },
         reason: { kind: "string", summary: "why, recorded with the cancel" },

@@ -165,7 +165,7 @@ const eventFiles = (root: string, provider: string, values: Readonly<Record<stri
       patches.push({ file, text: previous.includes(entry.text.trim()) ? previous : `${previous.trimEnd()}\n${entry.text}` });
     } else {
       const contract = JSON.parse(previous);
-      if (contract.schema !== "starci/event-contract@1" || contract.service !== provider || !contract.events || Array.isArray(contract.events) || typeof contract.events !== "object")
+      if (contract.schema !== "starci/event-contract" || contract.service !== provider || !contract.events || Array.isArray(contract.events) || typeof contract.events !== "object")
         throw new ScaffoldError("HFS_ADD_EVENT_CONTRACT", `${entry.relative} is not the event contract of ${provider}`);
       const additions = JSON.parse(entry.text).events;
       contract.events = { ...contract.events, ...additions };

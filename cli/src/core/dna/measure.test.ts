@@ -19,7 +19,7 @@ const browser = ((): string | undefined => {
 })()
 
 const CONTRACT = [
-    "schema: starci/grammar-contract@1",
+    "schema: starci/grammar-contract",
     "grammars: [core]",
     "mustKeep:",
     "  shape: {}",
@@ -76,7 +76,7 @@ const regionLaw = ((): string => {
     return lines.slice(start, end).join("\n")
 })()
 
-const REGION_CONTRACT = ["schema: starci/grammar-contract@1", "grammars: [core]", "mustKeep:", "  shape: {}", "  common:", regionLaw, "  core: []", ""].join("\n")
+const REGION_CONTRACT = ["schema: starci/grammar-contract", "grammars: [core]", "mustKeep:", "  shape: {}", "  common:", regionLaw, "  core: []", ""].join("\n")
 
 const button = (variant: string, label: string): string => `<button data-component="Button" data-grammar-variant="${variant}">${label}</button>`
 

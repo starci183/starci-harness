@@ -20,7 +20,7 @@ export const vpsBootstrapVerb = defineVerb({
     summary: "bring a managed server to ops/vps.yaml beside whatever else it runs: ops user (key only, sudo), sshd hardening (a panel's password logins kept), firewall with 80/443/ssh open (an active CSF, firewalld or ufw adopted, never replaced), fail2ban or CSF lfd, automatic security updates, Docker at its pin (an existing engine adopted); a dry run until --execute, idempotent",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-bootstrap@1",
+    schema: "starci/vps-bootstrap",
     flags: { id: SERVER_ID, execute: EXECUTE },
     run: async (context, flags): Promise<VerbResult<VpsData>> => {
         const scope = scopeOf(flags.id)
@@ -59,7 +59,7 @@ export const vpsSwarmVerb = defineVerb({
     summary: "`swarm init <id>`: make a managed server a one-manager Docker swarm advertised on its address, with the shared overlay network of ops/vps.yaml; a dry run until --execute, idempotent",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-swarm@1",
+    schema: "starci/vps-swarm",
     flags: { action: { kind: "string", summary: "init", required: true, positional: true }, id: SERVER_ID, execute: EXECUTE },
     run: async (context, flags): Promise<VerbResult<VpsData>> => {
         requireAction(flags.action, ["init"], "swarm")
@@ -76,7 +76,7 @@ export const vpsUiVerb = defineVerb({
     summary: "`ui up <id>`: deploy the Swarm UI (Portainer CE and its agent, digests pinned in contexts/stack/pins.yaml) on a managed server, published on no port; `vps domain add <id> <sub> --to ui` opens it through the tunnel; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-ui@1",
+    schema: "starci/vps-ui",
     flags: { action: { kind: "string", summary: "up", required: true, positional: true }, id: SERVER_ID, execute: EXECUTE },
     run: async (context, flags): Promise<VerbResult<VpsData>> => {
         requireAction(flags.action, ["up"], "ui")

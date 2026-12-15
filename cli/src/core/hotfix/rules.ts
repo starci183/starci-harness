@@ -5,7 +5,7 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { locateOps } from "../../harness/ops.js"
 
-export const HOTFIX_SCHEMA = "starci/hotfix@1"
+export const HOTFIX_SCHEMA = "starci/hotfix"
 
 const hotfixSchema = z.strictObject({
     schema: z.literal(HOTFIX_SCHEMA),

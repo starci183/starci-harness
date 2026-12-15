@@ -7,7 +7,7 @@ export const appDataVerb = defineVerb({
     summary: "status and verify the seed-backup copies of an environment and sync a snapshot into the same environment (dry until --execute, merge mode); refuses another environment's snapshot (DATA_SYNC_OTHER_ENVIRONMENT) and a non-empty target without a young backup (DATA_SYNC_TARGET_UNPROTECTED)",
     effect: "remote",
     roles: ["owner", "release", "supervisor"],
-    schema: "starci/app-data@1",
+    schema: "starci/app-data",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "data", flags.args, true),

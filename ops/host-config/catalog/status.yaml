@@ -1,4 +1,4 @@
-schema: starci/host-catalog@1
+schema: starci/host-catalog
 category: status
 title: Status page
 zone: status

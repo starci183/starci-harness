@@ -54,7 +54,7 @@ interface RecordedLink {
 
 /** What a cache entry records. */
 interface Entry {
-    readonly schema: "starci/shared-install@1"
+    readonly schema: "starci/shared-install"
     readonly key: string
     readonly at: string
     readonly source: string
@@ -243,7 +243,7 @@ export const fillEntry = async (cache: string, key: string, source: string): Pro
         mkdirSync(join(staging, TREE_DIR), { recursive: true })
         const done = await mirror(source, join(staging, TREE_DIR), folders, "copy")
         if (readFileSync(join(source, "node_modules", ".package-lock.json"), "utf8") !== before) throw new Unshareable("the source install changed while it was copied")
-        const record: Entry = { schema: "starci/shared-install@1", key, at: new Date().toISOString(), source: resolve(source), folders, links: done.links, files: done.files }
+        const record: Entry = { schema: "starci/shared-install", key, at: new Date().toISOString(), source: resolve(source), folders, links: done.links, files: done.files }
         writeFileSync(join(staging, ENTRY_FILE), `${JSON.stringify(record, null, 2)}\n`)
         try {
             renameSync(staging, entry)

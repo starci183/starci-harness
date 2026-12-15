@@ -43,7 +43,7 @@ export const laneStatusVerb = defineVerb({
     summary: "print who holds the dev lock, each lane's landing status (the commit that carries it, the branch it landed on and its CI verdict) and, per repository whose lanes land into an integration branch (landInto), the lanes on that branch that are not on dev yet (as of the last fetch; starci dev promote brings them)",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/lane-status@1",
+    schema: "starci/lane-status",
     flags: {
         lane: { kind: "string", summary: "only this lane", positional: true },
         dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR)" },

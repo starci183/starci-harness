@@ -24,7 +24,7 @@ export interface DependencyBuilds {
     readonly unbuilt: (pkg: WorkspacePackage) => readonly string[]
 }
 
-const CACHE_SCHEMA = "starci/workspace-build@1"
+const CACHE_SCHEMA = "starci/workspace-build"
 
 const LOCKFILES = ["package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock"]
 

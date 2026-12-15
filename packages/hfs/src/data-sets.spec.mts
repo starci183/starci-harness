@@ -110,9 +110,9 @@ test('DATA_SET_INVALID: completeness is ext:<id> of a check ext/manifest.json de
 
 test('DATA_SET_INVALID: no seeds.yaml entry of any level, nor a document it names, mentions a -seed-backup repository', () => {
   const files: Record<string, string> = {
-    '.starcistacks/seeds/seeds.yaml': 'schema: starci/seeds@1\nentries:\n  - {id: plans, kind: data, path: data/plans.json, target: [node, a], mode: once}\n',
+    '.starcistacks/seeds/seeds.yaml': 'schema: starci/seeds\nentries:\n  - {id: plans, kind: data, path: data/plans.json, target: [node, a], mode: once}\n',
     '.starcistacks/seeds/data/plans.json': '{"plans":[]}\n',
-    '.starcistacks/dev/app/seeds/seeds.yaml': 'schema: starci/seeds@1\nentries:\n  - {id: demo, kind: data, path: data, target: [node, a], mode: once}\n  - {id: restore, kind: data, path: data/x.json, target: [node, "restore", "https://h/shop-seed-backup-dev-app"], mode: once}\n',
+    '.starcistacks/dev/app/seeds/seeds.yaml': 'schema: starci/seeds\nentries:\n  - {id: demo, kind: data, path: data, target: [node, a], mode: once}\n  - {id: restore, kind: data, path: data/x.json, target: [node, "restore", "https://h/shop-seed-backup-dev-app"], mode: once}\n',
     '.starcistacks/dev/app/seeds/data/demo.json': '{"from":"https://github.com/example/shop-seed-backup-dev-app"}\n',
     '.starcistacks/dev/app/seeds/data/x.json': '{}\n',
   };
@@ -130,10 +130,10 @@ test('R427 over a work tree: the finder reads the stack declaration, ext/manifes
   const root = mkdtemp(t, 'hfs-data-sets-');
   const write = (file: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); };
   write('.starcistacks/application-stacks.yaml', [
-    'schema: starci/application-stacks@1', 'environments: {dev/app: {}}', 'data:', '  stores: [{id: database}]', '  sets:',
+    'schema: starci/application-stacks', 'environments: {dev/app: {}}', 'data:', '  stores: [{id: database}]', '  sets:',
     `    - {id: s, purpose: seed-standard, stores: [database], environments: [dev/app], to: [{driver: git, repository: ../shop-seed-standard}], commit: ${COMMIT}, completeness: "ext:complete"}`, '',
   ].join('\n'));
-  write('ext/manifest.json', JSON.stringify({ schema: 'starci/project-ext@1', checks: [{ id: 'complete', run: 'ext/checks/complete.mjs', why: 'x' }] }));
+  write('ext/manifest.json', JSON.stringify({ schema: 'starci/project-ext', checks: [{ id: 'complete', run: 'ext/checks/complete.mjs', why: 'x' }] }));
   const repo: Json = { kind: 'app', project: 'shop' };
   const all = ['.starcistacks/application-stacks.yaml', 'ext/manifest.json'];
   assert.deepEqual(dataSetsFindings({ repoRoot: root, repo, isRoot: true, all }), []);

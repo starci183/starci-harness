@@ -182,7 +182,7 @@ export const vpsDomainVerb = defineVerb({
     summary: "`domain add <id> <sub> --to <service:port|port|ui|ssh>`, `domain list <id>`, `domain remove <id> <sub>`: a name <sub>.<domain of ops/vps.yaml> for a managed server: the UI and SSH through its Cloudflare tunnel, an app service through the tunnel or through Traefik (DNS-only A record, labels, DNS-01 certificate) by the server's ingress mode; add and remove are dry runs until --execute",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-domain@1",
+    schema: "starci/vps-domain",
     flags: {
         action: { kind: "string", summary: "add, list or remove", required: true, positional: true },
         id: { kind: "string", summary: "the server id", required: true, positional: true },
@@ -257,7 +257,7 @@ export const vpsEdgeVerb = defineVerb({
     summary: "`edge up <id>`: deploy Traefik as the swarm stack of ops/vps.yaml `edge` on a managed server: 80 and 443 in host mode, routing to labelled swarm services of the shared network, certificates by ACME DNS-01 through Cloudflare with the sealed token as a swarm secret; `edge address <id> [<ip>]`: the address every edge name's A record points at (ingress.edgeAddress of the server's file, else its host) beside the addresses Traefik really binds, and with <ip> set it, refused when Traefik does not answer there; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-edge@1",
+    schema: "starci/vps-edge",
     flags: { action: { kind: "string", summary: "up or address", required: true, positional: true }, id: SERVER_ID, address: { kind: "string", summary: "address: the IP Traefik answers 80/443 on, written as ingress.edgeAddress", positional: true }, execute: EXECUTE },
     run: async (context, flags): Promise<VerbResult<VpsData>> => {
         const action = requireAction(flags.action, ["up", "address"], "edge")
@@ -281,7 +281,7 @@ export const vpsCloudflareVerb = defineVerb({
     summary: "`cloudflare set-token --account <id>`: read the owner's Cloudflare API token at a masked prompt, verify it and seal it to the owner key (gitignored, never secret.env, never printed); `cloudflare status`: whether one is sealed and active, and the scopes it needs",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-cloudflare@1",
+    schema: "starci/vps-cloudflare",
     flags: {
         action: { kind: "string", summary: "set-token or status", required: true, positional: true },
         account: { kind: "string", summary: "set-token: the Cloudflare account id the tunnels live in (the dashboard's Account ID)" },

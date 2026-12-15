@@ -11,7 +11,7 @@
 # like the signal phrase lists of archetypes.yaml.
 # ============================================================================
 
-schema: starci/module-goal-source-phrases@1
+schema: starci/module-goal-source-phrases
 
 phrases:
 

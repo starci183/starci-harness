@@ -29,7 +29,7 @@ export const providerStatusVerb = defineVerb({
     summary: "each provider's circuit and strikes, its pools' concurrency cap, running workers and quota window, and its latest events",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/provider-status@1",
+    schema: "starci/provider-status",
     flags: {
         events: { kind: "string", summary: "how many recent events to show per provider (default 5)" },
     },

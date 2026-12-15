@@ -9,7 +9,7 @@ export const ticketShowVerb = defineVerb({
     summary: "show one ticket: evidence, what was tried, its proposed default, its state, fix or answer, and the tasks and decisions waiting on it",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/ticket-show@1",
+    schema: "starci/ticket-show",
     flags: {
         id: { kind: "string", required: true, positional: true, summary: "the ticket id (tk-...), or with --kind feedback the feedback id" },
         kind: { kind: "string", summary: `${FEEDBACK_KIND}: the id is an owner feedback's (default: a ticket's)` },

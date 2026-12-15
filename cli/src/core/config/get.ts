@@ -7,7 +7,7 @@ export const configGetVerb = defineVerb({
     summary: "print one harness setting by its dotted key (e.g. routing.pools.claude.maxParallel) and the file that owns it",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/config-get@1",
+    schema: "starci/config-get",
     flags: { key: { kind: "string", summary: "the dotted key, as config list prints it", required: true, positional: true } },
     run: (_context, flags) => {
         const setting = getSetting(flags.key)

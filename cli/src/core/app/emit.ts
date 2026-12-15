@@ -7,7 +7,7 @@ export const appEmitVerb = defineVerb({
     summary: "emit back-end GraphQL, operation and event contract snapshots",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/app-emit@1",
+    schema: "starci/app-emit",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "emit", flags.args, false),

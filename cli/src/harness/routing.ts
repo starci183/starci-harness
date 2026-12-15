@@ -52,7 +52,7 @@ export type Qualification = (typeof QUALIFICATIONS)[number]
 const levelSchema = z.object({ verified: z.number().int().positive(), greenPercent: z.number().min(0).max(100) })
 
 const routingSchema = z.object({
-    schema: z.literal("starci/routing@2"),
+    schema: z.literal("starci/routing"),
     difficulties: z.tuple([z.literal("easy"), z.literal("medium"), z.literal("hard"), z.literal("insane")]),
     difficultyTier: z.record(difficultySchema, z.string().min(1)),
     labelTiers: z.record(z.string(), z.string().min(1)),

@@ -104,7 +104,7 @@ export const vpsBuildKeyVerb = defineVerb({
     summary: "`build-key add|list|remove <id> --repo <owner>/<name>`: the keys of the remote BuildKit's ssh user starci-build (not in the docker group), one gated line per repository admitting only `buildctl dial-stdio`; add mints the key here, installs the public half and sets the private half as the repository's Actions secret STARCI_BUILDER_SSH_KEY through gh on stdin (never printed), with STARCI_BUILDER_HOST and STARCI_BUILDER_KNOWN_HOSTS; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-build-key@1",
+    schema: "starci/vps-build-key",
     flags: {
         action: { kind: "string", summary: "add | list | remove", required: true, positional: true },
         id: { kind: "string", summary: "the server id (its ops/vps/servers/<id>.yaml) that runs the buildkit service", required: true, positional: true },

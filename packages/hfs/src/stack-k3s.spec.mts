@@ -28,7 +28,7 @@ const DEPLOY = {
   images: { landing: { app: 'landing' }, license: { app: 'license' } },
   verify: { http: [{ name: 'landing', url: 'https://nivo.vn/', status: 200 }] },
 };
-const DECLARATION = `schema: starci/application-stacks@1
+const DECLARATION = `schema: starci/application-stacks
 images:
   registry:
     host: registry.nivo.vn

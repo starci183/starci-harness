@@ -62,7 +62,7 @@ const variantSchema = z.strictObject({
 })
 
 const fileSchema = z.looseObject({
-    schema: z.literal("starci/vps-service@1"),
+    schema: z.literal("starci/vps-service"),
     purpose: z.string().min(1),
     stack: z.string().regex(NAME),
     network: z.string().regex(/^[a-z][a-z0-9_-]*$/),

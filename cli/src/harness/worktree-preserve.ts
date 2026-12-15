@@ -166,7 +166,7 @@ export const quarantineRemnant = async (root: string, path: string, verifySelect
         realDirectory(directory)
         if (!sameDirectoryIdentity(reserved, metadata("", lstatSync(directory)))) throw new Refusal("WORKTREE_CHANGED_DURING_GC", "reserved custody was replaced; nothing further changed")
         const temporary = join(directory, `.manifest-${randomUUID()}.tmp`)
-        writeFileSync(temporary, `${JSON.stringify({ schema: "starci/remnant-quarantine@1", state, worktree: path, checkout, metadata: before, dependencyLinks: [...dependencyLinks], ...(removedLinks === undefined ? {} : { removedLinks }), at: now() }, null, 2)}\n`, { mode: 0o600, flag: "wx" })
+        writeFileSync(temporary, `${JSON.stringify({ schema: "starci/remnant-quarantine", state, worktree: path, checkout, metadata: before, dependencyLinks: [...dependencyLinks], ...(removedLinks === undefined ? {} : { removedLinks }), at: now() }, null, 2)}\n`, { mode: 0o600, flag: "wx" })
         renameSync(temporary, join(directory, "manifest.json"))
     }
     receipt("prepared")

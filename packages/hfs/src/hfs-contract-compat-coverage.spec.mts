@@ -13,7 +13,7 @@ const publishedEvent = {
   version: 1,
   payload: { orderId: 'string', totalCents: 'number', note: 'string?' },
 };
-const contract = (events: Record<string, unknown>) => ({ schema: 'starci/event-contract@1', service: 'order', events });
+const contract = (events: Record<string, unknown>) => ({ schema: 'starci/event-contract', service: 'order', events });
 const pinned = contract({ 'order.placed': publishedEvent });
 
 function repository(t: TestContext, current: unknown) {

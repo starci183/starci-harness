@@ -10,14 +10,14 @@ This file owns the tree, the concepts and who writes what.
 
 | path | schema | holds |
 |---|---|---|
-| `workspace.yaml` | `work/workspace@1` | the project id and its repositories as `{role, name}` (`be`, `fe`); the one place a side repository is named |
-| `master-plan.yaml` | `starci/master-plan@1` | the project's Master Plan: nine layers of decisions, a reason and always/never rules ([master-plan-record.md](master-plan-record.md) PROJECT-MASTER-PLAN-1) |
+| `workspace.yaml` | `work/workspace` | the project id and its repositories as `{role, name}` (`be`, `fe`); the one place a side repository is named |
+| `master-plan.yaml` | `starci/master-plan` | the project's Master Plan: nine layers of decisions, a reason and always/never rules ([master-plan-record.md](master-plan-record.md) PROJECT-MASTER-PLAN-1) |
 | `concepts/README.md` | Markdown, no schema | the concept catalog: one table row per concept, with the folders it is read for (PROJECT-WORK-7) |
 | `concepts/<topic>.md` | Markdown, no schema | one concept: a topic of the product's persistent shared context (PROJECT-WORK-7) |
 | `prompts/**/*.md` | Markdown, no schema | the app's own authoring prompts: how its agents write its product content (the parts of an item, its voice). The harness loads none of them (the Work readers skip the folder) and no harness rule names them; an agent reads them only when its brief names them, after the harness rules and the concepts, and they never loosen either |
-| `brand/index.yaml`, `brand/assets/**` | `work/brand@1` | the product's brand direction over its grammar's token names |
-| `shell/index.yaml` | `work/layout-tree@1` | the app shell every screen sits in (full) |
-| `_resources/{environments,identities,fixtures}/<name>/resource.yaml` | `work/resource@1` | what a run resolves: an environment's origins and allowed effects, an identity's provider and sealed custody (never a secret value), a fixture's seed (full) |
+| `brand/index.yaml`, `brand/assets/**` | `work/brand` | the product's brand direction over its grammar's token names |
+| `shell/index.yaml` | `work/layout-tree` | the app shell every screen sits in (full) |
+| `_resources/{environments,identities,fixtures}/<name>/resource.yaml` | `work/resource` | what a run resolves: an environment's origins and allowed effects, an identity's provider and sealed custody (never a secret value), a fixture's seed (full) |
 
 The tree keeps no per-feature documents and no catalog of features: what stays true across the product is a concept,
 what one task must do is its contract ([README.md](README.md) PROJECT-2), and what was built is the code and its git
@@ -93,7 +93,7 @@ Why: an agent that opens the code first rebuilds the product's words and rules f
 agents rebuild them differently; a short page per topic, read first, gives every reader the same frame, and it stays short only
 while it holds nothing that changes with each commit. The paths are admitted by slot `app.starciwork` (R212 holds the
 boundary). No gate reads a concept's content: it and the reading before code are held by review; R433 checks only that the
-`conventions` concept exists, the catalog links it and the catalog has one row per tracked concept. A `work/concept@1` record
+`conventions` concept exists, the catalog links it and the catalog has one row per tracked concept. A `work/concept` record
 (`concepts/index.yaml`, `concepts/<name>/index.yaml`) an app still keeps stays admitted; the app rewrites it as Markdown itself.
 
 ## Lanes

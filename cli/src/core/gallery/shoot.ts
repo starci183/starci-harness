@@ -59,7 +59,7 @@ export const galleryShootVerb = defineVerb({
     summary: "shoot the gallery under a machine-wide shoot slot (one of the host's maxHeavy heavy jobs) against the app's one running web server, the shared dev stack's: wait for --ready-url and the slot, refuse when nothing listens on --port (a lane never starts its own web or api server), run the app's capture command ({port}, {url} filled in), release the slot; a shoot whose caller died is stopped by the reaper",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/gallery-shoot@1",
+    schema: "starci/gallery-shoot",
     flags: {
         command: { kind: "rest", summary: "the app's capture command and its arguments, after -- ({port} and {url} are replaced)", required: true },
         port: { kind: "string", summary: "the port the shared dev stack's web server listens on ({port}; {url} is http://localhost:<port>)" },

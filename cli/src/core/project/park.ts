@@ -23,7 +23,7 @@ export const projectParkVerb = defineVerb({
     summary: "pause every workflow of a project, stop its live seats keeping their work, close its Kernels, Supervisor and every Orca terminal of it; resumable with project unpark (dry until --execute)",
     effect: "host",
     roles: ["owner"],
-    schema: "starci/project-park@1",
+    schema: "starci/project-park",
     flags: {
         project: { kind: "string", summary: "any checkout or worktree of the project's repositories (default: the working directory)" },
         execute: { kind: "boolean", summary: "park for real (default: a dry run that says what would be paused, stopped and closed, and changes nothing)" },

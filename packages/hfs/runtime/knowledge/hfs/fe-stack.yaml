@@ -1,4 +1,4 @@
-schema: starci/fe-stack@1
+schema: starci/fe-stack
 purpose: >-
   The front-end stack of every app (R212): for each common front-end concern the
   ONE canonical library, its HFS home (slot ids of knowledge/hfs/slots.yaml), the pattern id that teaches it

@@ -227,7 +227,7 @@ export function migratePageNavigation({ root, write = false, ts = loadTypescript
   if (!ts) throw new Error('page-navigation needs TypeScript installed in the app or @starci/hfs development checkout');
   const frontend = path.join(root, 'fe');
   if (!fs.statSync(frontend, { throwIfNoEntry: false })?.isDirectory()) throw new Error('page-navigation runs at an app root with a fe/ directory');
-  const report: PageNavigationReport = { schema: 'starci/page-navigation-report@1', root, write, filesScanned: 0, filesChanged: [], changes: [], findings: [] };
+  const report: PageNavigationReport = { schema: 'starci/page-navigation-report', root, write, filesScanned: 0, filesChanged: [], changes: [], findings: [] };
   for (const target of sourceFiles(frontend)) {
     const file = path.relative(root, target).split(path.sep).join('/');
     const original = fs.readFileSync(target, 'utf8');

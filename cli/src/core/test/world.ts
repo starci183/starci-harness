@@ -128,7 +128,7 @@ const worldVerb = (kind: WorldKind) =>
         summary: `run the ${kind} specs of the app on the world slots application-stacks.yaml declares (tests.${kind}.workers, one when absent), exclusive specs alone, through the result cache: a spec whose inputs are unchanged since its last green run is skipped and reported cached; --full ignores the cache, --spec runs one regardless; on request only, never in CI or a hook`,
         effect: "local-write",
         roles: EVERYONE,
-        schema: kind === "integration" ? "starci/test-integration@1" : "starci/test-e2e@1",
+        schema: kind === "integration" ? "starci/test-integration" : "starci/test-e2e",
         flags: {
             full: { kind: "boolean", summary: "ignore the cache: run every spec file, then record the green ones" },
             spec: { kind: "list", summary: "run this spec file (a path, or a part of it) whatever the cache says (repeatable)" },

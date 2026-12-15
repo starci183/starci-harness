@@ -158,7 +158,7 @@ test('7. the app is migrated file by file; a dry run writes nothing, --execute r
   });
   try {
     const dry = await migrateModuleDefinition({ root: fixture.root, ts, prettier: null });
-    assert.deepEqual([dry.schema, dry.filesScanned, dry.filesChanged.length, dry.write, dry.dependency.declared, dry.dependency.added], ['starci/module-definition-report@1', 2, 2, false, false, false]);
+    assert.deepEqual([dry.schema, dry.filesScanned, dry.filesChanged.length, dry.write, dry.dependency.declared, dry.dependency.added], ['starci/module-definition-report', 2, 2, false, false, false]);
     assert.equal(fs.readFileSync(path.join(fixture.root, 'be/src/features/api/hours/hours.module-definition.ts'), 'utf8'), DESTRUCTURED, 'a dry run writes nothing');
     assert.match(moduleDefinitionMarkdown(dry), /2 would be rewritten/);
     const out: string[] = [];

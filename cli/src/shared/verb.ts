@@ -61,7 +61,7 @@ export interface VerbDefinition<T, F extends Readonly<Record<string, FlagSpec>>>
     readonly runtimeOnly?: true
     readonly effect: Effect
     readonly roles: readonly Role[]
-    readonly schema: `starci/${string}@${number}`
+    readonly schema: `starci/${string}`
     /**
      * The verb's flags. A flag named `cwd` is the CLI's own `--cwd`: a verb that declares it receives the folder as typed and
      * runs in the caller's directory; every other verb runs as if started in that folder.

@@ -14,7 +14,7 @@ export const slotTakeVerb = defineVerb({
     summary: "wait for a free machine-wide slot of a kind (npm, gate, shoot, stack; ops/slots.yaml) and hold it under the lane's name, reclaiming a holder proven gone (pid dead or reused, or taken before this boot; never by age); prefer slot run",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/slot-take@1",
+    schema: "starci/slot-take",
     flags: {
         kind: { kind: "string", summary: "the slot kind (ops/slots.yaml kinds)", required: true, positional: true },
         lane: { kind: "string", summary: "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)" },

@@ -112,7 +112,7 @@ export function migrateCommonBase({ root, write = false }: CommonBaseOptions): C
   const packageFile = path.join(root, 'package.json');
   const manifest = fs.existsSync(packageFile) ? JSON.parse(fs.readFileSync(packageFile, 'utf8')) as { dependencies?: Record<string, string> } : null; // reason: package.json parsed from disk, only dependencies are read
   const declared = manifest?.dependencies?.[COMMON] !== undefined;
-  const report: CommonBaseReport = { schema: 'starci/common-base-report@1', root, write, filesScanned: 0, filesChanged: [], changes: [], findings: [], dependency: { name: COMMON, version: commonVersion(), declared, added: false } };
+  const report: CommonBaseReport = { schema: 'starci/common-base-report', root, write, filesScanned: 0, filesChanged: [], changes: [], findings: [], dependency: { name: COMMON, version: commonVersion(), declared, added: false } };
   const rewrite = (target: string, text: string, original: string, became: string): void => {
     const file = relativePosix(root, target);
     report.filesChanged.push(file);

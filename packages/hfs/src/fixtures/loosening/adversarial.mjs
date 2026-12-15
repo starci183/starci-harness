@@ -77,8 +77,8 @@ export const ADVERSARIAL = [
   { id: 'an ESLint rule off in a legacy config', file: '.eslintrc.json', text: '{\n  "rules": { "no-undef": "off" }\n}\n', kind: 'rule-off' },
   { id: 'a stylelint rule set to null', file: 'fe/stylelint.config.mjs', text: 'export default { rules: { "color-no-hex": null } };\n', kind: 'rule-off' },
   // exception files
-  { id: 'an allowlist entry in flow style', file: 'modules/kernel/allowlist.yaml', text: 'schema: starci/allowlist@1\nexport-used: [{path: scripts/lib/a.mjs}]\nsonar-rules: []\n', kind: 'exception-file' },
-  { id: 'an allowlist entry as a map', file: 'modules/kernel/allowlist.yaml', text: 'schema: starci/allowlist@1\nexport-used: []\nsonar-rules: {a: 1}\n', kind: 'exception-file' },
+  { id: 'an allowlist entry in flow style', file: 'modules/kernel/allowlist.yaml', text: 'schema: starci/allowlist\nexport-used: [{path: scripts/lib/a.mjs}]\nsonar-rules: []\n', kind: 'exception-file' },
+  { id: 'an allowlist entry as a map', file: 'modules/kernel/allowlist.yaml', text: 'schema: starci/allowlist\nexport-used: []\nsonar-rules: {a: 1}\n', kind: 'exception-file' },
   { id: 'an exemptions file', file: 'modules/kernel/exemptions.yaml', text: 'exemptions: []\n', kind: 'exception-file' },
   { id: 'an allowlist as JSON', file: 'scripts/checks/allowlist.json', text: '[]\n', kind: 'exception-file' },
   { id: 'accepted risks', file: 'docs/accepted-risks.yaml', text: 'risks: []\n', kind: 'exception-file' },

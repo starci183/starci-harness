@@ -34,7 +34,7 @@ export const appInfoVerb = defineVerb({
     summary: "show what this app declares: back-end and front-end apps, canonical patterns and backing services",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/app-info@1",
+    schema: "starci/app-info",
     flags: {},
     run: (context) => {
         if (context.treeRoot === undefined || context.tree !== "app") throw new Refusal("APP_REQUIRED", "run this inside an app (an hfs.json of kind app)")

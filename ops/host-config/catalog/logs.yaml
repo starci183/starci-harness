@@ -1,4 +1,4 @@
-schema: starci/host-catalog@1
+schema: starci/host-catalog
 category: logs
 title: Logs, traces and profiles
 zone: monitor

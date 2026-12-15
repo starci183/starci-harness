@@ -67,7 +67,7 @@ const ciWatchSchema = z.object({
 })
 
 const settingsSchema = z.object({
-    schema: z.literal("starci/local-settings@1").default("starci/local-settings@1"),
+    schema: z.literal("starci/local-settings").default("starci/local-settings"),
     devSync: devSyncSchema.default(devSyncSchema.parse({})),
     /** What follows a landing on dev beyond the sync: the watch of the pushed sha's CI (harness/dev-ci-watch.ts). */
     ciWatch: ciWatchSchema.default(ciWatchSchema.parse({})),

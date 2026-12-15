@@ -1,4 +1,4 @@
-schema: starci/knowledge-source@1
+schema: starci/knowledge-source
 id: ui.presentation.grammar-laws
 title: Grammar presentation laws
 appliesTo: [ui, frontend]

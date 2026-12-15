@@ -9,7 +9,7 @@ import { blobEntry, recordEntry } from "./manifest.ts"
 import type { ImportOptions, ImportReport, StoreAdapter } from "./store.ts"
 import { memoryDriver, memoryStore } from "./testing/memory.ts"
 
-const header: ManifestHeader = { format: "shop-seed-backup@1", purpose: "seed-backup", takenAt: "2026-01-01T00:00:00.000Z", source: { project: "shop", environment: "dev" } }
+const header: ManifestHeader = { format: "shop-seed-backup", purpose: "seed-backup", takenAt: "2026-01-01T00:00:00.000Z", source: { project: "shop", environment: "dev" } }
 const context: WriteContext = { recipients: ["age1recipient"], dryRun: false }
 const merge: ImportOptions = { dryRun: false, mode: "merge" }
 
@@ -184,8 +184,8 @@ test("writeEverywhere with no driver is complete and holds no leg", async () => 
     assert.deepEqual(run.legs, [])
 })
 
-const summary = (set: string, digest: string, store = "db"): DataSetSummary => ({ store, set, schema: "x", form: "record", items: 1, bytes: 1, digest })
-const manifestOf = (...sets: DataSetSummary[]): DataManifest => ({ schema: "starci/data-manifest@1", ...header, sets, exportDigest: "d" })
+const summary = (set: string, digest: string, store = "db"): DataSetSummary => ({ store, set, schema: `${header.format}/${set}`, form: "record", items: 1, bytes: 1, digest })
+const manifestOf = (...sets: DataSetSummary[]): DataManifest => ({ schema: "starci/data-manifest", ...header, sets, exportDigest: "d" })
 const verdict = (driver: string, takenAt: string, sets: DataSetSummary[], healthy = true): CopyVerdict => ({
     ref: { driver, kind: "git", locator: `${driver}#1`, exportDigest: "d", takenAt },
     healthy,
@@ -281,6 +281,6 @@ test("restoreFrom narrows by selection and skips a store none of whose sets is s
 test("a receipt of the write names the copy the driver kept", async () => {
     const driver = memoryDriver({ id: "git" })
     const receipt: CopyReceipt = await driver.write(await sourceOf(), context)
-    assert.equal(receipt.schema, "starci/data-copy@1")
+    assert.equal(receipt.schema, "starci/data-copy")
     assert.equal(receipt.ref.driver, "git")
 })

@@ -31,8 +31,8 @@ void test("monitoring and CI are two stacks: the monitoring stack holds no Jenki
     assert.deepEqual(selected, ["jenkins"], "on by default within the stack: the role is the choice")
     assert.ok(monitorDir(policy, opsDir, "ci").replaceAll("\\", "/").endsWith("ops/vps/ci"))
     // A stack's components file is read as that stack's only.
-    assert.throws(() => loadMonitorComponents({ ...policy, ci: policy.monitor }, opsDir, "ci"), /the ci stack's components are starci\/vps-ci@1/)
-    assert.throws(() => loadMonitorComponents({ ...policy, monitor: policy.ci }, opsDir, "monitor"), /starci\/vps-monitor@1/)
+    assert.throws(() => loadMonitorComponents({ ...policy, ci: policy.monitor }, opsDir, "ci"), /the ci stack's components are starci\/vps-ci/)
+    assert.throws(() => loadMonitorComponents({ ...policy, monitor: policy.ci }, opsDir, "monitor"), /starci\/vps-monitor/)
 })
 
 void test("the CI stack renders Jenkins alone: its service, config as code, pinned plugins, door and sealed password, 1536M, nothing of the monitoring stack", () => {

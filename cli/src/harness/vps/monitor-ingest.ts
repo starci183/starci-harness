@@ -58,7 +58,7 @@ const appSchema = z.strictObject({
     metrics: signal,
     logs: signal.extend({ lines: z.number().int().min(1).max(100_000), lineBurst: z.number().int().min(1).max(1_000_000), retention: z.string().regex(/^[1-9][0-9]*h$/, "hours: 720h") }),
 })
-const fileSchema = z.strictObject({ schema: z.literal("starci/monitor-ingest@1"), apps: z.record(z.string().regex(/^[a-z][a-z0-9]{0,30}$/, "a short app id: letters and digits"), appSchema) })
+const fileSchema = z.strictObject({ schema: z.literal("starci/monitor-ingest"), apps: z.record(z.string().regex(/^[a-z][a-z0-9]{0,30}$/, "a short app id: letters and digits"), appSchema) })
 
 /** One registered app of the ingest. */
 export type IngestApp = z.infer<typeof appSchema> & { readonly id: string }

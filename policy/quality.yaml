@@ -5,7 +5,7 @@
 #   the whole tree as it is (state-based, cheap).
 # ci: CI runs these on main after the push; nobody waits for them unless an action is listed in requireCi. No tier holds the
 #   integration, e2e and contract specs: they run on a local machine only (contexts/hfs/rules.yaml R12).
-schema: starci/quality-policy@1
+schema: starci/quality-policy
 runtime:
   stepTimeoutSeconds: 300
   # Lint rules (the rule name, any plugin) that judge whether a module is composed. A task with a composer (its contract's

@@ -14,7 +14,7 @@ import { locateOps } from "./ops.js"
 import { trimEndChars } from "../shared/trim.js"
 
 const uatSchema = z.object({
-    schema: z.literal("starci/uat@1"),
+    schema: z.literal("starci/uat"),
     image: z.string().min(1),
     timeoutMs: z.number().int().positive(),
     prepareTimeoutMs: z.number().int().positive(),
@@ -267,7 +267,7 @@ const receiptFileSchema = z.strictObject({
 
 /** The harness's own record of one `starci uat run`: what ran, in which image, when, how it ended, and every file of its folder by digest. */
 export const uatReceiptSchema = z.strictObject({
-    schema: z.literal("starci/uat-receipt@1"),
+    schema: z.literal("starci/uat-receipt"),
     folder: z.string().min(1),
     script: z.strictObject({ path: z.string().min(1), sha256: z.string().regex(/^[0-9a-f]{64}$/) }),
     image: z.string().min(1),

@@ -1,5 +1,5 @@
 ---
-schema: starci/op@1
+schema: starci/op
 summary: "superseded by design (one board per app, PROJECT-GALLERY-9), kept for the trial: generate real artwork (the artwork slots a drawn direction leaves, illustrations, mockup renders)"
 floor: hard
 hostTools: [git]

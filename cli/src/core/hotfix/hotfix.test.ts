@@ -28,7 +28,7 @@ const gitIn = (cwd: string, ...args: string[]): string => {
     return run.stdout.trim()
 }
 
-const RULES: HotfixRules = { schema: "starci/hotfix@1", maxFiles: 5, maxLines: 200, healthWaitSeconds: 1 }
+const RULES: HotfixRules = { schema: "starci/hotfix", maxFiles: 5, maxLines: 200, healthWaitSeconds: 1 }
 
 interface World {
     readonly checkout: string
@@ -311,7 +311,7 @@ void test("dev sync's local overlay (the manifests and lockfiles install-local.j
     // What `dev sync --local` leaves: dev pins in three manifests and their two lockfiles, and the record of the pins it replaced.
     const overlaid = ["fe/apps/web/package.json", "gallery/package-lock.json", "gallery/package.json", "package-lock.json", "package.json"]
     for (const file of overlaid) writeFileSync(join(world.checkout, file), file.endsWith("lock.json") ? "{ \"lockfileVersion\": 3, \"dev\": true }\n" : manifest("6.17.10-dev.13"))
-    writeInstallRecord(world.checkout, { schema: "starci/deps-install-local@1", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/hfs", version: "6.17.10-dev.13", pins: ["package.json", "gallery/package.json", "fe/apps/web/package.json"].map((file) => ({ file, field: "dependencies", spec: "6.17.9" })) }] })
+    writeInstallRecord(world.checkout, { schema: "starci/deps-install-local", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/hfs", version: "6.17.10-dev.13", pins: ["package.json", "gallery/package.json", "fe/apps/web/package.json"].map((file) => ({ file, field: "dependencies", spec: "6.17.9" })) }] })
     assert.deepEqual(overlayFiles(world.checkout), overlaid)
     writeFileSync(join(world.checkout, "fe", "copy.ts"), "export const hello = 'hello'\n")
     const status = await hotfixStatus({ root: world.checkout, dir: world.dir, profile: "app", rules: RULES, only: ["fe/copy.ts"] }, fakeDeps(seenOf()))

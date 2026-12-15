@@ -13,10 +13,10 @@ export const planDiffVerb = defineVerb({
     summary: "classify a replan without applying it: keep, continue, redo, add or drop for every task, and the live tasks it would cancel",
     effect: "read",
     roles: ["kernel", "supervisor", "owner"],
-    schema: "starci/plan-diff@1",
+    schema: "starci/plan-diff",
     flags: {
         workflow: { kind: "string", summary: "the workflow id", required: true, positional: true },
-        to: { kind: "string", summary: "a starci/workflow-change@1 file, or a whole starci/workflow@1 file of the same id", required: true },
+        to: { kind: "string", summary: "a starci/workflow-change file, or a whole starci/workflow file of the same id", required: true },
     },
     run: async (context, flags) => {
         const place = await planPlace(context.cwd)

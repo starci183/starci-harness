@@ -331,7 +331,7 @@ export const releaseAffectedVerb = defineVerb({
     summary: "the CI nodes a diff affects: each package with its build order (sibling requires and file: dependencies first, then relative reads that close no cycle), the harness and app jobs; no base is every node",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/release-affected@1",
+    schema: "starci/release-affected",
     flags: {
         base: { kind: "string", summary: "the commit the change is measured from (empty or unknown: every node is affected)" },
         sha: { kind: "string", summary: "the commit measured (default HEAD)" },

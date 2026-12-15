@@ -1,5 +1,5 @@
 ---
-schema: starci/op@1
+schema: starci/op
 summary: draw or revise the one design board of an app (every screen in every named state at 1440 and 390, Grammar components and the app's tokens only), one task per app or per board revision
 floor: hard
 hostTools: [git, node]

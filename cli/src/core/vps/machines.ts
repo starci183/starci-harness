@@ -134,7 +134,7 @@ export const vpsShowVerb = defineVerb({
     summary: "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (ops/host-roles.yaml) and what host up adopted; reads only the file",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/vps-show@1",
+    schema: "starci/vps-show",
     flags: { name: NAME_FLAG },
     run: (_context, flags): Promise<VerbResult<VpsData>> => {
         const catalog = loadHostRoles()
@@ -150,7 +150,7 @@ export const vpsRemoveVerb = defineVerb({
     summary: "forget a machine of this host's settings.yaml; nothing on the server, no stack and no sealed file is touched (local cannot be removed)",
     effect: "local-write",
     roles: OWNER,
-    schema: "starci/vps-remove@1",
+    schema: "starci/vps-remove",
     flags: { name: NAME_FLAG },
     run: (_context, flags): Promise<VerbResult<VpsData>> => {
         if (flags.name === LOCAL) throw new Refusal("HOST_MACHINE_LOCAL", "local is this harness host and always present; `starci vps set local --roles ...` changes its roles")
@@ -168,7 +168,7 @@ export const vpsSetVerb = defineVerb({
     summary: "change a machine of this host's settings.yaml: --roles app-host,starci replaces its roles, --roles +ci,-edge adds and removes roles (app-host, starci, monitor, ci, edge, dev), --roles +starci.sonar,-starci.embed turns one service on or off against its role's default, and -<role>.<service> drops a toggle kept for a service the catalog no longer has; --setting <role>.<service>.<key>=<value> overrides a service setting (ci.gh-runners.repos=<owner>/<name>, ci.gh-runners.count=6; no `=` drops it back to the default); --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
     effect: "local-write",
     roles: OWNER,
-    schema: "starci/vps-set@1",
+    schema: "starci/vps-set",
     flags: {
         name: NAME_FLAG,
         roles: { kind: "string", summary: "a comma list: plain roles replace the list; +role/-role add or remove one; +role.service/-role.service toggle one service" },

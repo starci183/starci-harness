@@ -8,7 +8,7 @@ export const ticketTakeVerb = defineVerb({
     summary: "take a live ticket from Debug's queue: in-progress, under the taker's role",
     effect: "host",
     roles: ["debug", "owner"],
-    schema: "starci/ticket@1",
+    schema: "starci/ticket",
     flags: {
         id: { kind: "string", required: true, positional: true, summary: "the ticket id (tk-...)" },
     },

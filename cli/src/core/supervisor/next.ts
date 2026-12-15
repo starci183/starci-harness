@@ -26,7 +26,7 @@ export const supervisorNextVerb = defineVerb({
     summary: "sweep the project's Kernels and [Worker] seats, then return its next escalation, handoff, shared-need or kernel-undecided decision with a digest, else a worker's report or end (once), else its oldest owner-request, else one awaiting the owner or Debug (once); idle after --wait",
     effect: "host",
     roles: ["supervisor", "owner"],
-    schema: "starci/supervisor-next@1",
+    schema: "starci/supervisor-next",
     flags: {
         wait: { kind: "string", summary: "seconds to wait for a decision before returning idle (default ops/liveness.yaml coordinators.nextWaitSeconds)" },
         project: { kind: "string", summary: "any checkout or worktree of the project's repositories (default: the working directory)" },

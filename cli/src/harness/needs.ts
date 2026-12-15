@@ -71,7 +71,7 @@ export const packageFolderOf = (key: string): string => key.slice(`package:${PAC
 export const needPath = (path: string): string => path.trim().replaceAll("\\", "/").replace(/^(?:\.\/)+/, "").replace(/^\/+/, "")
 
 const rootSchema = z.strictObject({ glob: z.string().min(1), key: z.string().min(1) })
-const needsFileSchema = z.strictObject({ schema: z.literal("starci/needs@1"), sharedRoots: z.array(rootSchema).min(1) })
+const needsFileSchema = z.strictObject({ schema: z.literal("starci/needs"), sharedRoots: z.array(rootSchema).min(1) })
 
 /** One shared root: its glob as a regex whose groups are its `*` segments, and the key template it gives a need. */
 export interface SharedRoot {

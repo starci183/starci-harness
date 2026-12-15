@@ -7,7 +7,7 @@ export const hostUninstallVerb = defineVerb({
     summary: "remove the schedules and launchers of the host services; StarCi tasks ops/host.yaml does not declare are never touched",
     effect: "host",
     roles: ["owner"],
-    schema: "starci/host-uninstall@1",
+    schema: "starci/host-uninstall",
     flags: {
         ids: { kind: "rest", summary: "the services to uninstall (default every service with a schedule)" },
         execute: { kind: "boolean", summary: "remove the schedules (default: a dry run that prints the exact scheduler argv)" },

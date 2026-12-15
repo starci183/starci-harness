@@ -11,7 +11,7 @@ export const needsListVerb = defineVerb({
     summary: "list the project's shared needs (open ones; --all also resolved, rejected and merged): key, state, router, owner or resolver, and the tasks waiting on each",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/needs-list@1",
+    schema: "starci/needs-list",
     flags: {
         all: { kind: "boolean", summary: "also the needs that ended: resolved, rejected and merged" },
         project: { kind: "string", summary: "any checkout or worktree of the project's repositories (default: the working directory)" },

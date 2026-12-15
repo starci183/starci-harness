@@ -209,7 +209,7 @@ export const planDevPublish = async (given: { readonly nodes: readonly DevNode[]
     return { rows, pins, local, dropped }
 }
 
-const recordSchema = z.object({ schema: z.literal("starci/dev-publish@1"), sha: z.string(), at: z.string(), versions: z.array(z.string()) })
+const recordSchema = z.object({ schema: z.literal("starci/dev-publish"), sha: z.string(), at: z.string(), versions: z.array(z.string()) })
 
 /** The last dev publish of this machine: the dev commit it published and the versions. */
 export type DevRecord = z.infer<typeof recordSchema>
@@ -384,7 +384,7 @@ export const executeDevPlan = async (given: { readonly plan: DevPlan; readonly p
     const notMade = new Set(failed.map((failure) => failure.package))
     const kept = (given.overlay ?? []).filter((entry) => notMade.has(parseRequested(entry).name))
     const local = [...plan.local.filter((entry) => !notMade.has(parseRequested(entry).name)), ...kept].toSorted((left, right) => left.localeCompare(right))
-    if (failed.length === 0) writeJson(io.files.record, { schema: "starci/dev-publish@1", sha: head, at: new Date().toISOString(), versions: [...local] } satisfies DevRecord)
+    if (failed.length === 0) writeJson(io.files.record, { schema: "starci/dev-publish", sha: head, at: new Date().toISOString(), versions: [...local] } satisfies DevRecord)
     writeDevSyncLocal(io.files.settings, local)
     return { published, failed, local }
 }
@@ -533,7 +533,7 @@ export const depsPublishDevVerb = defineVerb({
     summary: "publish the harness's dev line to the registry on this machine: every package changed since the last dev publish (or --since) and every package that pins one of them, each as X.Y.Z-dev.N (the next release, N monotonic), its publish copy pinning the dev builds exactly (no committed file changes); then devSync.local of the local settings names exactly those versions; dry until --execute, a rerun at the same head changes nothing",
     effect: "host",
     roles: WRITERS,
-    schema: "starci/deps-publish-dev@1",
+    schema: "starci/deps-publish-dev",
     flags: {
         execute: { kind: "boolean", summary: "build, publish and write devSync.local (default: print the plan only)" },
         since: { kind: "string", summary: "measure the change from this commit (default: the last dev publish of this machine, else where HEAD forks from origin/main)" },

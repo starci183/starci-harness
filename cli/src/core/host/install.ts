@@ -7,7 +7,7 @@ export const hostInstallVerb = defineVerb({
     summary: "register the schedules of the host services (Windows: a hidden StarCi scheduled task running a launcher under the state base)",
     effect: "host",
     roles: ["owner"],
-    schema: "starci/host-install@1",
+    schema: "starci/host-install",
     flags: {
         ids: { kind: "rest", summary: "the services to install (default every service with a schedule)" },
         execute: { kind: "boolean", summary: "write the launcher and register the schedule (default: a dry run that prints the launcher and the exact scheduler argv)" },

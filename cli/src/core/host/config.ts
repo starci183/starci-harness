@@ -31,7 +31,7 @@ export const hostPlanVerb = defineVerb({
     summary: "diff a host file (.starcistacks/hosts/<host>.yaml: platforms docker|k3s|libvirt, addons each on ONE platform) against the real machine over its ssh login, read-only: one line per platform, addon and the generated edge, = no change, + add, ~ change, > move, ! blocked (needs a hand the CLI has not got), with the steps apply would run; what the host runs that no addon declares is listed and never touched",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/host-plan@1",
+    schema: "starci/host-plan",
     flags: {
         host: { kind: "string", summary: "the host name: the file .starcistacks/hosts/<host>.yaml", required: true, positional: true },
         ...HOST_FILE_FLAGS,
@@ -49,7 +49,7 @@ export const hostApplyVerb = defineVerb({
     summary: "print the plan of a host file and, only with --confirm, run its steps (platforms, then addons, then the edge), each idempotent: it adds and changes what the file declares and never removes or touches anything undeclared; a blocked line runs nothing; secrets (registry accounts) are generated on the host and never printed or stored here; the first failed step stops the rest",
     effect: "remote",
     roles: ["owner"],
-    schema: "starci/host-apply@1",
+    schema: "starci/host-apply",
     flags: {
         host: { kind: "string", summary: "the host name: the file .starcistacks/hosts/<host>.yaml", required: true, positional: true },
         ...HOST_FILE_FLAGS,

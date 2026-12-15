@@ -12,7 +12,7 @@ import type { HostProbe, LaneFacts, SlotRules } from "./slots.js"
 import { recentEvents } from "./slot-store.js"
 
 const rules: SlotRules = {
-    schema: "starci/slots@1",
+    schema: "starci/slots",
     root: null,
     kinds: {
         gate: { count: 3, file: "_gate-slot-{n}.lock", warnMinutes: 120, pollSeconds: 1 },

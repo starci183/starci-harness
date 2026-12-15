@@ -119,7 +119,7 @@ const doctorSchema = z.strictObject({
 
 const hostSchema = z
     .strictObject({
-        schema: z.literal("starci/host@1"),
+        schema: z.literal("starci/host"),
         waitSeconds: z.number().int().positive(),
         checkTimeoutSeconds: z.number().int().positive(),
         doctor: doctorSchema,

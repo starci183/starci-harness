@@ -47,7 +47,7 @@ export const TWO_FE_APPS = appOf({ fe: { apps: [{ name: 'web', kind: 'next', sig
 /** The repository's `prettier` for a spec that is not about formatting: it judges every file formatted. */
 export const FORMATTED =Object.freeze({ getFileInfo: async () => ({ ignored: false, inferredParser: 'babel' }), resolveConfig: async () => null, check: async () => true });
 /** application-stacks.yaml as the standard shape wants it: a Sonar owned by the host. */
-export const STACKS_DECLARATION = ['schema: starci/application-stacks@1', 'services:', '  sonar:', '    provider: sonarqube', '    mode: local', `    qualityGate: ${loadSonarGate().gate.name}`, '    stack:', '      owner: host', '      root: .claude/ext/sonar', '      environment: dev', ''].join('\n');
+export const STACKS_DECLARATION = ['schema: starci/application-stacks', 'services:', '  sonar:', '    provider: sonarqube', '    mode: local', `    qualityGate: ${loadSonarGate().gate.name}`, '    stack:', '      owner: host', '      root: .claude/ext/sonar', '      environment: dev', ''].join('\n');
 
 const readmeOf = (name: string): string => [`# ${name}`, '', 'A demo app for the starci app check specs.', '', '## Overview', '', 'Demo.', '', '## Stack', '', 'TypeScript.', '', '## Repository layout', '', 'be/ and fe/.', '',
   '## Development', '', '```sh', 'npm ci', 'npm run typecheck', 'npm run lint', 'npm test', '```', '', '## Work', '', 'Records live in `.starciwork`.', ''].join('\n');

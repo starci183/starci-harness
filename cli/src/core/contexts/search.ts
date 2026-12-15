@@ -39,7 +39,7 @@ const missSchema = z.strictObject({
  * is the record of a rule an agent missed, scored on every run like the rest.
  */
 const evalSchema = z.object({
-    schema: z.literal("starci/contexts-search-eval@2"),
+    schema: z.literal("starci/contexts-search-eval"),
     threshold: z.strictObject({ lexical: z.number().min(0).max(1), hybrid: z.number().min(0).max(1) }),
     questions: z
         .array(z.object({ q: z.string(), expect: z.array(z.string()).min(1), scope: z.array(z.enum(SEARCH_SCOPES)).optional(), miss: missSchema.optional() }))
@@ -226,7 +226,7 @@ export const contextsSearchVerb = defineVerb({
     summary: "look up contexts, op files, policy and harness docs for a question, anchor first (BM25 fused with local embeddings); with no question, judge the index (stale exits 1; --execute rebuilds it); --eval fails under the recall floor",
     effect: "local-write",
     roles: EVERYONE,
-    schema: "starci/contexts-search@2",
+    schema: "starci/contexts-search",
     flags: {
         question: { kind: "string", positional: true, summary: "the question, a rule id or a few words (none: judge the built index against the files of the tree)" },
         scope: { kind: "string", summary: `comma-separated scopes to search: ${SEARCH_SCOPES.join(", ")}` },

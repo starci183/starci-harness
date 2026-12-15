@@ -228,7 +228,7 @@ export async function migrateModuleDefinition({ root, write = false, ts = loadTy
   const packageFile = path.join(root, 'package.json');
   const manifest = fs.existsSync(packageFile) ? JSON.parse(fs.readFileSync(packageFile, 'utf8')) as { dependencies?: Record<string, string> } : null; // reason: package.json parsed from disk, only dependencies is read
   const declared = manifest?.dependencies?.[KIT] !== undefined;
-  const report: ModuleDefinitionReport = { schema: 'starci/module-definition-report@1', root, write, filesScanned: 0, filesChanged: [], changes: [], findings: [], dependency: { name: KIT, version: kitVersion(), declared, added: false } };
+  const report: ModuleDefinitionReport = { schema: 'starci/module-definition-report', root, write, filesScanned: 0, filesChanged: [], changes: [], findings: [], dependency: { name: KIT, version: kitVersion(), declared, added: false } };
   for (const target of folders.flatMap((folder) => filesUnder(folder, DEFINITION_FILE))) {
     const file = relativePosix(root, target);
     const original = fs.readFileSync(target, 'utf8').replace(/\r\n/g, '\n');

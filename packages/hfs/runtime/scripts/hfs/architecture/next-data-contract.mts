@@ -40,7 +40,7 @@ export interface InstalledSwr {
   root: string;
 }
 
-const CONTRACT_SCHEMA = 'starci/next-data-lifecycle@1';
+const CONTRACT_SCHEMA = 'starci/next-data-lifecycle';
 const SOURCE = /\.[cm]?[jt]sx?$/i;
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const BINDING = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/;
@@ -109,7 +109,7 @@ export function parseContract(config: ArchitectureConfig): DataLifecycleContract
   const next = manifest?.starci?.codePatterns?.next;
   const value = next?.dataLifecycle;
   if (value === undefined) return null;
-  if (next.schema !== 'starci/next-code-pattern-contract@1') throw new Error('package.json#starci.codePatterns.next must use starci/next-code-pattern-contract@1.');
+  if (next.schema !== 'starci/next-code-pattern-contract') throw new Error('package.json#starci.codePatterns.next must use starci/next-code-pattern-contract.');
   exactKeys(value, TOP_KEYS, CONTRACT_LABEL);
   if (value.schema !== CONTRACT_SCHEMA) throw new Error(`dataLifecycle.schema must be ${CONTRACT_SCHEMA}.`);
   parseSwr(value.swr);

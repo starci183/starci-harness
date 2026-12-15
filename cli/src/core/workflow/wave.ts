@@ -90,7 +90,7 @@ export const workflowWaveVerb = defineVerb({
     summary: "run the workflow's due wave verify now, one per workflow at a time: record its scope decision, run the heavy checks the landed tasks left once over their union, fail the tasks whose files are red (exit 1 when red); --wait waits for a wave another process runs",
     effect: "local-write",
     roles: ["owner", "kernel", "supervisor", "agent"],
-    schema: "starci/workflow-wave@1",
+    schema: "starci/workflow-wave",
     flags: {
         workflow: { kind: "string", summary: "the workflow id", required: true, positional: true },
         wait: { kind: "string", summary: "seconds to wait for a wave another process runs (or a job starting) before running a due one or reporting its verdict" },

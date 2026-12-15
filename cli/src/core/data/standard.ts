@@ -9,7 +9,7 @@ import { cliPackageName, packageVersion } from "../version.js"
 /**
  * `starci data standard init [--adapter]`: makes the folder a seed-standard copy repository (contexts/project/stacks.md PROJECT-STACKS-13)
  * that cannot exist without its guard: `.gitattributes` (`* -text`, as the git driver of @starci/seed writes it), an empty plain
- * `manifest.json` (`starci/data-manifest@1`, exactly what the driver renders for no entry), the commit hook `.githooks/pre-commit` and the CI
+ * `manifest.json` (`starci/data-manifest`, exactly what the driver renders for no entry), the commit hook `.githooks/pre-commit` and the CI
  * workflow `.github/workflows/seed-standard.yml`, each running `starci app check --staged` (R400; R434), with `core.hooksPath` set to
  * `.githooks`. `--adapter` adds `raw/README.md` and an `adapter/` (package.json pinning @starci/seed, tsconfig.json, `main.ts` and a
  * `convert.ts` stub that turns `raw/*.md` into records), so authored material lives in raw/ and the committed layout is the adapter's output.
@@ -17,7 +17,7 @@ import { cliPackageName, packageVersion } from "../version.js"
  */
 
 /** The @starci/seed an adapter pins: the version whose git entry exports `renderStandard` and `runStandardAdapter` (contexts/stack/pins.yaml). */
-export const SEED_PIN = "0.3.1"
+export const SEED_PIN = "0.3.2"
 /** The commit hook and workflow paths R434 checks for, and the guard each runs. */
 export const STANDARD_HOOK = ".githooks/pre-commit"
 export const STANDARD_WORKFLOW = ".github/workflows/seed-standard.yml"
@@ -31,8 +31,8 @@ const NAME = /^[a-z0-9][a-z0-9-]*-seed-standard$/u
 export const emptyManifest = (name: string, project: string): string =>
     `${JSON.stringify(
         {
-            schema: "starci/data-manifest@1",
-            format: `${name}@1`,
+            schema: "starci/data-manifest",
+            format: name,
             purpose: "seed-standard",
             takenAt: TAKEN_AT,
             source: { project, environment: ENVIRONMENT },
@@ -139,8 +139,8 @@ import { recordEntry } from "@starci/seed"
 import type { StoredEntry } from "@starci/seed"
 import type { StandardContent } from "@starci/seed/git"
 
-/** This repository's name and the format major. */
-const FORMAT = "${name}@1"
+/** The name of this seed-standard repository. */
+const FORMAT = "${name}"
 /** The project the standard seeds. */
 const PROJECT = "${project}"
 /** The store the records load into: a store id of the app's data.stores. */
@@ -221,7 +221,7 @@ export const dataStandardVerb = defineVerb({
         "init a seed-standard copy repository (the folder, named <name>-seed-standard, or any folder with --name <name>-seed-standard): .gitattributes, an empty plain manifest.json, the commit hook .githooks/pre-commit (core.hooksPath set) and the CI workflow .github/workflows/seed-standard.yml, both running starci app check --staged (R400, R434); --adapter adds raw/README.md and an adapter/ (main.ts, a convert.ts stub, package.json pinning @starci/seed, tsconfig.json) whose output over raw/ the hook and CI compare byte for byte with the committed layout (HFS_DATA_ADAPTER_DRIFT); an existing file is kept unless --force",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/data-standard@1",
+    schema: "starci/data-standard",
     flags: {
         action: { kind: "string", summary: "init", required: true, positional: true },
         dir: { kind: "string", summary: "the standard's repository folder (default: the working directory)" },

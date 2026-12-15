@@ -112,13 +112,13 @@ void test("the registry refuses a second app on the same host, a verify URL that
     try {
         const app = (host: string, label: string, verify = "https://license.example.vn/monitor/verify"): string =>
             `    host: ${host}\n    verify: ${verify}\n    header: X-Instance\n    label: ${label}\n    metrics: {rate: 1, burst: 1, body: 1m}\n    logs: {rate: 1, burst: 1, body: 1m, lines: 1, lineBurst: 1, retention: 24h}\n`
-        writeFileSync(join(scratch, "ingest.yaml"), `schema: starci/monitor-ingest@1\napps:\n  one:\n${app("a.example.org", "one_instance")}  two:\n${app("a.example.org", "two_instance")}`)
+        writeFileSync(join(scratch, "ingest.yaml"), `schema: starci/monitor-ingest\napps:\n  one:\n${app("a.example.org", "one_instance")}  two:\n${app("a.example.org", "two_instance")}`)
         assert.throws(() => loadIngestApps(scratch), /share the host a\.example\.org/)
-        writeFileSync(join(scratch, "ingest.yaml"), `schema: starci/monitor-ingest@1\napps:\n  one:\n${app("a.example.org", "one_instance", "http://license.example.vn/verify")}`)
+        writeFileSync(join(scratch, "ingest.yaml"), `schema: starci/monitor-ingest\napps:\n  one:\n${app("a.example.org", "one_instance", "http://license.example.vn/verify")}`)
         assert.throws(() => loadIngestApps(scratch), /an https URL/)
-        writeFileSync(join(scratch, "ingest.yaml"), `schema: starci/monitor-ingest@1\napps:\n  one:\n${app("a.example.org", "one_instance", 'https://x.vn/a";b')}`)
+        writeFileSync(join(scratch, "ingest.yaml"), `schema: starci/monitor-ingest\napps:\n  one:\n${app("a.example.org", "one_instance", 'https://x.vn/a";b')}`)
         assert.throws(() => loadIngestApps(scratch), /an https URL/)
-        writeFileSync(join(scratch, "ingest.yaml"), `schema: starci/monitor-ingest@1\napps:\n  one:\n${app("a.example.org", "one_instance")}  two:\n${app("b.example.org", "two_instance")}`)
+        writeFileSync(join(scratch, "ingest.yaml"), `schema: starci/monitor-ingest\napps:\n  one:\n${app("a.example.org", "one_instance")}  two:\n${app("b.example.org", "two_instance")}`)
         const apps = loadIngestApps(scratch)
         const conf = gatewayConfig(apps, "s", { metrics: true, logs: true })
         assert.equal((conf.match(/^ {4}server_name /gm) ?? []).length, 2)

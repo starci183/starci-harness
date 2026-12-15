@@ -23,7 +23,7 @@ export const hotfixLandVerb = defineVerb({
     summary: "the coordinator's hotfix (contexts/authority/lanes.md \"Hotfix\"): land the uncommitted edit of the app's dev checkout (edited in place, from the coordinator chat) on dev and restart dev at once; it judges only the size (at most ops/hotfix.yaml maxFiles files and maxLines changed lines, else \"quá lớn cho hotfix (N file / M dòng), mở lane\") and runs NO check (no typecheck, hfs, secrets or spec). Under the dev lock it refuses while a dev sync of the checkout runs, makes ONE commit with a Hotfix: trailer, rebases it onto origin/dev and pushes dev (never forced; the pre-push gate is skipped for this one push by the pass hotfix writes, the only path that skips it), then restarts the stack through dev sync (light: the changed api/web only; the full steps when a lockfile, migration, schema or workspace package changed, said in the output), waits for --health-url to answer 200, and starts the CI watch, which judges the commit after the fact. --only names the hotfix's paths (a new file lands only when named; tracked changes outside the list refuse HOTFIX_FOREIGN). In the harness (--profile harness, --only required) nothing is a dev server: after the push it rebuilds the CLI copy (_cli-<sha9>, then _cli-current repointed), runs deps publish-dev and syncs every app of devSync.repos at once. A coordinator verb; a subagent opens a lane. --dry-run prints the size and the restart plan",
     effect: "remote",
     roles: COORDINATOR,
-    schema: "starci/hotfix-land@1",
+    schema: "starci/hotfix-land",
     flags: {
         message: { kind: "string", summary: "what the hotfix fixes: the subject of its commit", required: true },
         "health-url": { kind: "string", summary: "after the restart, wait until this url answers 200 (ops/hotfix.yaml healthWaitSeconds); without it the restart's own health wait stands" },
@@ -62,7 +62,7 @@ export const hotfixStatusVerb = defineVerb({
     summary: "where a hotfix stands in the dev checkout: the files and changed lines of its uncommitted edit against the limits of ops/hotfix.yaml, whether its restart would be light or the full sync steps, how far the checkout is behind origin/dev, who holds the dev lock and whether a dev sync of the checkout is running; changes nothing",
     effect: "read",
     roles: COORDINATOR,
-    schema: "starci/hotfix-status@1",
+    schema: "starci/hotfix-status",
     flags: { ...ONLY, ...COMMON },
     run: async (context, flags) => {
         const root = await repositoryRoot(context.cwd)
@@ -90,7 +90,7 @@ export const hotfixAbortVerb = defineVerb({
     summary: "abandon the uncommitted hotfix of the dev checkout: restore every touched tracked file from HEAD and delete the files the edit added (the check-cache records are left); dry until --execute, and it touches nothing committed",
     effect: "local-write",
     roles: COORDINATOR,
-    schema: "starci/hotfix-abort@1",
+    schema: "starci/hotfix-abort",
     flags: { ...ONLY, execute: { kind: "boolean", summary: "restore and delete (default: a dry run that lists them)" } },
     run: async (context, flags) => {
         const root = await repositoryRoot(context.cwd)

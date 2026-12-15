@@ -23,7 +23,7 @@ export interface DataSetSummary {
     readonly store: string
     /** The set. */
     readonly set: string
-    /** `<format>/<set>@<major>` for a record set, `blob@1` for a blob set. */
+    /** `<format>/<set>` for a record set, `blob` for a blob set. */
     readonly schema: string
     /** The form of every entry of the set. */
     readonly form: EntryForm
@@ -48,8 +48,8 @@ export interface DataSource {
 /** The plaintext manifest of one export. It holds no value of any entry. */
 export interface DataManifest {
     /** The schema of this document. */
-    readonly schema: "starci/data-manifest@1"
-    /** `<copy name>@<major>`, e.g. `nivo-lite-seed-standard@1`, the repository name and the format major. */
+    readonly schema: "starci/data-manifest"
+    /** The plain copy name, e.g. `shop-seed-standard` or `shop-seed-backup-test`. */
     readonly format: string
     /** Why it was taken. */
     readonly purpose: DataPurpose
@@ -146,11 +146,13 @@ export function exportDigestOf(sets: readonly DataSetSummary[]): string {
     return sha256Hex(canonicalJson(sets))
 }
 
-/** The schema id of a set: `<format without @major>/<set>@<major>` for records, `blob@1` for blobs. */
+const FORMAT = /^[a-z0-9][a-z0-9-]*$/u
+const SET = /^[A-Za-z0-9_$.-]+$/u
+
+/** A record set is named by its format and set. A blob set uses the single schema `blob`. */
 export function setSchemaOf(format: string, set: string, form: EntryForm): string {
-    if (form === "blob") return "blob@1"
-    const at = format.lastIndexOf("@")
-    return at < 0 ? `${format}/${set}@1` : `${format.slice(0, at)}/${set}${format.slice(at)}`
+    if (!FORMAT.test(format) || !SET.test(set)) throw new TypeError("invalid format or set name")
+    return form === "blob" ? "blob" : `${format}/${set}`
 }
 
 /** One set's running summary while its entries stream past. */
@@ -183,6 +185,7 @@ export class ManifestBuilder {
 
     /** The finished manifest. */
     build(header: ManifestHeader): DataManifest {
+        if (!FORMAT.test(header.format)) throw new TypeError("invalid copy format")
         const sets = [...this.tallies.values()]
             .map((tally): DataSetSummary => ({
                 store: tally.store,
@@ -194,24 +197,28 @@ export class ManifestBuilder {
                 digest: setDigest(tally.items),
             }))
             .sort((left, right) => byteOrder(left.store, right.store) || byteOrder(left.set, right.set))
-        return { schema: "starci/data-manifest@1", ...header, sets, exportDigest: exportDigestOf(sets) }
+        return { ...header, schema: "starci/data-manifest", sets, exportDigest: exportDigestOf(sets) }
     }
 }
 
-/** The reasons a manifest document is not a valid `starci/data-manifest@1`, empty when it is. */
+/** The reasons a manifest document is not a valid `starci/data-manifest`, empty when it is. */
 export function manifestProblems(document: unknown): readonly string[] {
     const problems: string[] = []
     if (typeof document !== "object" || document === null || Array.isArray(document)) return ["the manifest is not an object"]
     const value = document as Record<string, unknown>
-    if (value.schema !== "starci/data-manifest@1") problems.push("schema is not starci/data-manifest@1")
-    if (typeof value.format !== "string" || !/^[a-z0-9][a-z0-9-]*@\d+$/u.test(value.format)) problems.push("format is not <name>@<major>")
+    if (value.schema !== "starci/data-manifest") problems.push("schema is not starci/data-manifest")
+    const format = typeof value.format === "string" && FORMAT.test(value.format) ? value.format : null
+    if (format === null) problems.push("format is not <name>")
     if (!["seed-standard", "seed-backup"].includes(String(value.purpose))) problems.push("purpose is not seed-standard or seed-backup")
     if (typeof value.takenAt !== "string") problems.push("takenAt is missing")
     if (!Array.isArray(value.sets)) return [...problems, "sets is not a list"]
     const sets = value.sets as (DataSetSummary | null)[]
     for (const set of sets) {
-        if (typeof set?.store !== "string" || typeof set.set !== "string" || typeof set.digest !== "string" || !Number.isInteger(set.items))
+        if (typeof set?.store !== "string" || typeof set.set !== "string" || typeof set.digest !== "string" || !Number.isInteger(set.items)) {
             problems.push(`a set entry is incomplete: ${JSON.stringify(set)}`)
+        } else if (!SET.test(set.set) || !["blob", "record"].includes(set.form) || (format !== null && set.schema !== setSchemaOf(format, set.set, set.form))) {
+            problems.push("a set has an invalid name, form or schema")
+        }
     }
     if (problems.length === 0 && value.exportDigest !== exportDigestOf(sets as DataSetSummary[])) problems.push("exportDigest does not match the sets")
     return problems

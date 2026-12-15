@@ -7,7 +7,7 @@ renders and deploys exactly as it did before (PROJECT-STACKS-21 in [stacks.md](s
 
 ## PROJECT-SHARED-SERVICES-1 A catalog entry per service, every component a toggle
 
-`starci vps service up <id> --service <name>` deploys `ops/vps/services/<name>/components.yaml` (schema `starci/vps-service@1`, read by
+`starci vps service up <id> --service <name>` deploys `ops/vps/services/<name>/components.yaml` (schema `starci/vps-service`, read by
 `cli/src/harness/vps/services.ts`). The entry names:
 
 - its stack and the external attachable overlay network apps join;

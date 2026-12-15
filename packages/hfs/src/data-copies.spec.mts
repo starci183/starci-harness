@@ -18,8 +18,8 @@ const json = (value: Json): string => `${JSON.stringify(value, null, 2)}\n`;
 /** A file as sops seals it in binary mode: {data: ENC[...], sops}. */
 const envelope = json({ data: ENC, sops: SOPS });
 const FILE = { plain: 'a'.repeat(64), size: 10 };
-const standard = (files: string[], extra: Json = {}): Json => ({ schema: 'starci/data-manifest@1', format: 'shop-seed-standard@1', purpose: 'seed-standard', takenAt: '2026-01-01T00:00:00Z', source: { project: 'shop', environment: 'dev' }, sealing: 'none', recipients: [], files: Object.fromEntries(files.map((file) => [file, FILE])), ...extra });
-const backup = (files: string[], extra: Json = {}): Json => standard(files, { format: 'shop-seed-backup-production@1', purpose: 'seed-backup', source: { project: 'shop', environment: 'production' }, sealing: 'sops-age', recipients: ['age1qqqq'], ...extra });
+const standard = (files: string[], extra: Json = {}): Json => ({ schema: 'starci/data-manifest', format: 'shop-seed-standard', purpose: 'seed-standard', takenAt: '2026-01-01T00:00:00Z', source: { project: 'shop', environment: 'dev' }, sets: [], sealing: 'none', recipients: [], files: Object.fromEntries(files.map((file) => [file, FILE])), ...extra });
+const backup = (files: string[], extra: Json = {}): Json => standard(files, { format: 'shop-seed-backup-production', purpose: 'seed-backup', source: { project: 'shop', environment: 'production' }, sealing: 'sops-age', recipients: ['age1qqqq'], ...extra });
 const codes = (findings: readonly { code: string }[]): string[] => findings.map((finding) => finding.code);
 
 /** The reader of a copy repository from a map of file name to text; a size is the text's length unless `sizes` says. */
@@ -31,14 +31,30 @@ test('the limits are the law of PROJECT-STACKS-13: 4 MiB a file, 500 MiB a snaps
 });
 
 test('a format name states the purpose; a copy repository is a manifest of the schema and no hfs.json', () => {
-  assert.deepEqual(formatPurpose('shop-seed-standard@1'), { purpose: 'seed-standard', environment: null });
-  assert.deepEqual(formatPurpose('shop-seed-backup-production@12'), { purpose: 'seed-backup', environment: 'production' });
-  assert.equal(formatPurpose('shop-data@1'), null, 'the earlier format is no copy format');
-  assert.equal(formatPurpose('shop-seed-backup@1'), null, 'a backup names its environment');
+  assert.deepEqual(formatPurpose('shop-seed-standard'), { purpose: 'seed-standard', environment: null });
+  assert.deepEqual(formatPurpose('shop-seed-backup-production'), { purpose: 'seed-backup', environment: 'production' });
+  assert.equal(formatPurpose('shop-data'), null, 'the earlier format is no copy format');
+  assert.equal(formatPurpose('shop-seed-backup'), null, 'a backup names its environment');
+  for (const format of ['shop-seed-standard', 'shop-seed-backup-test']) {
+    for (const suffix of ['@1', '@2', '@bad']) assert.equal(formatPurpose(format + suffix), null);
+  }
   assert.notEqual(copyRepositoryDeclared(json(standard([])), null), null);
   assert.equal(copyRepositoryDeclared(json(standard([])), '{"kind":"app"}'), null, 'a code project is never a copy repository');
-  assert.equal(copyRepositoryDeclared(json({ schema: 'other@1' }), null), null);
+  assert.equal(copyRepositoryDeclared(json({ schema: 'other' }), null), null);
   assert.equal(copyRepositoryDeclared(null, null), null);
+});
+
+test('HFS_DATA_COPY_INVALID: record schemas follow the plain copy format and blobs use the exact marker', () => {
+  const record = { form: 'record', set: 'products', schema: 'shop-seed-standard/products' };
+  const blob = { form: 'blob', set: 'assets', schema: 'blob' };
+  const judge = (sets: unknown) => dataCopyFindings({ manifestText: json(standard([], { sets })), ...reader({}) });
+  assert.deepEqual(judge([record, blob]), []);
+  for (const set of [record, blob]) {
+    assert.deepEqual(codes(judge([{ ...set, schema: set.schema + '@1' }])), ['HFS_DATA_COPY_INVALID']);
+    assert.deepEqual(codes(judge([{ ...set, set: set.set + '@1' }])), ['HFS_DATA_COPY_INVALID']);
+  }
+  assert.deepEqual(codes(judge([{ ...record, schema: 'postgres/products' }])), ['HFS_DATA_COPY_INVALID']);
+  assert.deepEqual(codes(judge(null)), ['HFS_DATA_COPY_INVALID']);
 });
 
 test('HFS_DATA_IN_CODE: a copy manifest and a sops binary envelope are refused in a code project; other JSON is not', () => {
@@ -47,7 +63,7 @@ test('HFS_DATA_IN_CODE: a copy manifest and a sops binary envelope are refused i
   assert.match(manifest[0]!.message, /is a data manifest of a seed copy; data lives in git only in a copy repository/);
   assert.deepEqual(codes(dataInCodeFindings('data/orders/0.json.sops.json', envelope)), ['HFS_DATA_IN_CODE']);
   assert.deepEqual(dataInCodeFindings('package.json', json({ name: 'shop', files: [] })), [], 'a package.json is no manifest');
-  assert.deepEqual(dataInCodeFindings('manifest.json', json({ schema: 'starci/seeds@1' })), [], 'another schema is not a copy manifest');
+  assert.deepEqual(dataInCodeFindings('manifest.json', json({ schema: 'starci/seeds' })), [], 'another schema is not a copy manifest');
   assert.deepEqual(dataInCodeFindings('secrets/x.sops.json', json({ other: ENC, sops: SOPS })), [], 'a sealed document without a data member is no binary-mode envelope');
   assert.deepEqual(dataInCodeFindings('data/x.json', envelope), [], 'only the *.sops.json name is a sealed copy file');
   assert.deepEqual(dataInCodeFindings('notes.md', json(standard([]))), [], 'only JSON documents are judged');
@@ -116,9 +132,9 @@ test('HFS_DATA_COPY_INVALID: files against the tracked data, the purpose against
   assert.match(missing[0]!.message, /lists data\/a\/1\.json, which is not tracked/);
   assert.match(missing[1]!.message, /data\/a\/2\.json is tracked but manifest\.json does not list it/);
   const purpose = dataCopyFindings({ manifestText: json(standard([], { purpose: 'seed-backup' })), ...reader({}) });
-  assert.match(purpose[0]!.message, /purpose "seed-backup" disagrees with its format name shop-seed-standard@1/);
-  const legacy = dataCopyFindings({ manifestText: json(standard([], { format: 'shop-data@1' })), ...reader({}) });
-  assert.match(legacy[0]!.message, /is neither <name>-seed-standard@<major> nor <name>-seed-backup-<env>@<major>/);
+  assert.match(purpose[0]!.message, /purpose "seed-backup" disagrees with its format name shop-seed-standard/);
+  const legacy = dataCopyFindings({ manifestText: json(standard([], { format: 'shop-data' })), ...reader({}) });
+  assert.match(legacy[0]!.message, /is neither <name>-seed-standard nor <name>-seed-backup-<env>/);
   const environment = dataCopyFindings({ manifestText: json(backup([], { source: { environment: 'dev' } })), ...reader({}) });
   assert.match(environment[0]!.message, /names the environment production, but source\.environment is dev/);
   const sealing = dataCopyFindings({ manifestText: json(backup([], { sealing: 'none' })), ...reader({}) });

@@ -44,7 +44,7 @@ const seeded = (): MemoryStore =>
     memoryStore({ id: "db", sets: { products: { a: { n: 1 }, b: { n: 2 } }, images: { logo: new Uint8Array([0, 255, 7]) } } })
 
 test("the protocol has one name", () => {
-    assert.equal(DATA_PROTOCOL, "starci/data-entries@1")
+    assert.equal(DATA_PROTOCOL, "starci/data-entries")
 })
 
 test("encodeEntry and decodeEntry round-trip a record and a blob", () => {
@@ -154,41 +154,42 @@ test("commandStore ignores blank lines of the command's output", async () => {
     const run: CommandRunner = async function* () {
         await Promise.resolve()
         yield ""
-        yield encodeEntry(entry)
+        yield ANSWER_MARK
+        yield ANSWER_MARK + encodeEntry(entry)
         yield "  "
-        yield JSON.stringify({ end: true, items: 1 })
+        yield ANSWER_MARK + JSON.stringify({ end: true, items: 1 })
     }
     const remote = commandStore({ id: "remote", kind: "database", level: "logical" }, run)
     assert.deepEqual(await collect(remote.export({})), [entry])
 })
 
 test("commandStore refuses an end line whose count differs from the entries that arrived", async () => {
-    const run: CommandRunner = () => linesFrom([encodeEntry(recordEntry("s", "k", 1)), JSON.stringify({ end: true, items: 2 })])
+    const run: CommandRunner = () => linesFrom([ANSWER_MARK + encodeEntry(recordEntry("s", "k", 1)), ANSWER_MARK + JSON.stringify({ end: true, items: 2 })])
     const remote = commandStore({ id: "remote", kind: "database", level: "logical" }, run)
     await assert.rejects(() => collect(remote.export({})), /remote: the command counted 2 entries, 1 arrived/u)
-    const noCount: CommandRunner = () => linesFrom([JSON.stringify({ end: true })])
+    const noCount: CommandRunner = () => linesFrom([ANSWER_MARK + JSON.stringify({ end: true })])
     await assert.rejects(() => collect(commandStore({ id: "remote", kind: "database", level: "logical" }, noCount).export({})), /counted undefined entries, 0 arrived/u)
 })
 
 test("commandStore refuses an export that ends without its end line", async () => {
-    const run: CommandRunner = () => linesFrom([encodeEntry(recordEntry("s", "k", 1))])
+    const run: CommandRunner = () => linesFrom([ANSWER_MARK + encodeEntry(recordEntry("s", "k", 1))])
     const remote = commandStore({ id: "remote", kind: "database", level: "logical" }, run)
     await assert.rejects(() => collect(remote.export({})), /the export ended without its end line/u)
 })
 
 test("commandStore refuses an entry whose body does not match its hash", async () => {
     const line = JSON.parse(encodeEntry(recordEntry("s", "k", 1))) as Record<string, string>
-    const run: CommandRunner = () => linesFrom([JSON.stringify({ ...line, sha256: "0".repeat(64) }), JSON.stringify({ end: true, items: 1 })])
+    const run: CommandRunner = () => linesFrom([ANSWER_MARK + JSON.stringify({ ...line, sha256: "0".repeat(64) }), ANSWER_MARK + JSON.stringify({ end: true, items: 1 })])
     await assert.rejects(() => collect(commandStore({ id: "remote", kind: "database", level: "logical" }, run).export({})), /does not match its sha256/u)
 })
 
-test("protocolText reads a marked line, an unmarked JSON object line until a line is marked, and leaves log lines out", () => {
-    assert.equal(protocolText(`${ANSWER_MARK}{"a":1}`, false), '{"a":1}')
-    assert.equal(protocolText(`${ANSWER_MARK}{"a":1}`, true), '{"a":1}')
-    assert.equal(protocolText(' {"a":1} ', false), '{"a":1}')
-    assert.equal(protocolText('{"a":1}', true), null)
-    assert.equal(protocolText("[Nest] 123 - LOG [NestApplication] shutdown", false), null)
-    assert.equal(protocolText("{not json", false), null)
+test("protocolText reads exactly marked answers and leaves JSON logs and foreign protocols out", () => {
+    assert.equal(protocolText(`${ANSWER_MARK}{"a":1}`), '{"a":1}')
+    assert.equal(protocolText(' {"a":1} '), null)
+    assert.equal(protocolText('{"a":1}'), null)
+    assert.equal(protocolText("[Nest] 123 - LOG [NestApplication] shutdown"), null)
+    assert.equal(protocolText('starci/other {"a":1}'), null)
+    assert.equal(protocolText(`${DATA_PROTOCOL}-other {"a":1}`), null)
 })
 
 test("commandStore reads the answer of a door whose app framework logs before and after it (a NestJS CLI at shutdown)", async () => {
@@ -212,8 +213,10 @@ test("commandStore reads the answer of a door whose app framework logs before an
     assert.equal(report.outcome, "applied")
 })
 
-test("commandStore still reads a door that marks no line (built on @starci/seed before 0.3.0) by its JSON object lines", async () => {
+test("commandStore refuses unmarked answers even when they contain complete JSON records", async () => {
     const entry = recordEntry("s", "k", 1)
-    const legacy: CommandRunner = () => linesFrom(["booting", encodeEntry(entry), JSON.stringify({ end: true, items: 1 }), "bye"])
-    assert.deepEqual(await collect(commandStore({ id: "remote", kind: "database", level: "logical" }, legacy).export({})), [entry])
+    const unmarked: CommandRunner = () => linesFrom(["booting", encodeEntry(entry), JSON.stringify({ end: true, items: 1 }), "bye"])
+    const remote = commandStore({ id: "remote", kind: "database", level: "logical" }, unmarked)
+    await assert.rejects(() => collect(remote.export({})), /without its end line/u)
+    await assert.rejects(() => remote.describe(), /did not return a starci\/data-entries answer/u)
 })

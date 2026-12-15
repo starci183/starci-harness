@@ -42,7 +42,7 @@ function recordingRun(): { run: ParityRun; asked: { label: string; argv: readonl
 }
 
 /** The extension manifest that declares `checks`. */
-const manifestOf = (checks: unknown): string => JSON.stringify({ schema: 'starci/project-ext@1', api: 1, checks });
+const manifestOf = (checks: unknown): string => JSON.stringify({ schema: 'starci/project-ext', api: 1, checks });
 /** The problems of an extension that declares `checks`, in an app holding the file ext/checks/x.mjs. */
 const checksOf = (t: TestContext, checks: unknown): string[] => {
   const root = appWith(t, { 'hfs.json': JSON.stringify(DECLARATION), 'ext/manifest.json': manifestOf(checks), 'ext/checks/x.mjs': 'export {};\n', 'ext/checks/y.mjs': 'export {};\n' });

@@ -89,7 +89,7 @@ export const ticketOpenVerb = defineVerb({
     summary: "file what the Supervisor cannot resolve: a defect for Debug or a question for the owner, deduped (a repeat bumps occurrences); --task and --decision wait on it; --kind feedback records the owner's words",
     effect: "host",
     roles: EVERYONE,
-    schema: "starci/ticket@1",
+    schema: "starci/ticket",
     flags: {
         kind: { kind: "string", required: true, summary: `what it is: ${TICKET_KINDS.join(", ")}, or ${FEEDBACK_KIND} (owner feedback, core/ticket/feedback.ts)` },
         title: { kind: "string", required: true, summary: "one line: the defect with its error code and module, or the question itself (feedback: the owner's words, verbatim)" },

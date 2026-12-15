@@ -1,4 +1,4 @@
-// master-plan.mts - R449: the Master Plan of a project, `.starciwork/master-plan.yaml` (schema `starci/master-plan@1`,
+// master-plan.mts - R449: the Master Plan of a project, `.starciwork/master-plan.yaml` (schema `starci/master-plan`,
 // contexts/project/master-plan-record.md PROJECT-MASTER-PLAN-1). It holds the nine layers in their fixed order (business, tech, patterns, ui, data,
 // testing, security, observability, domains); each layer its `decisions[]`, its `reason`, its `rules[]` (each `{ id, kind: always|never,
 // text, enforcedBy? }`) and an optional `roadmap[]`. The check reads the shape and the rule ids, never whether a decision is right:
@@ -16,7 +16,7 @@ export const HFS_MASTER_PLAN_MISSING = 'HFS_MASTER_PLAN_MISSING';
 export const HFS_MASTER_PLAN_INVALID = 'HFS_MASTER_PLAN_INVALID';
 /** The Master Plan of an app root, app-relative (slot app.starciwork). */
 export const MASTER_PLAN_FILE = '.starciwork/master-plan.yaml';
-export const MASTER_PLAN_SCHEMA = 'starci/master-plan@1';
+export const MASTER_PLAN_SCHEMA = 'starci/master-plan';
 /** The nine layers, in the order the file holds them: a later layer never contradicts an earlier one. */
 export const MASTER_PLAN_LAYERS = Object.freeze(['business', 'tech', 'patterns', 'ui', 'data', 'testing', 'security', 'observability', 'domains'] as const);
 const RULE = '(PROJECT-MASTER-PLAN-1)';

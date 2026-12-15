@@ -15,7 +15,7 @@ import { workflowWorktree } from "./tasks.js"
 import { getWorkflow, graphOf } from "./workflow.js"
 
 /** The schema tag of ops/lanes.yaml. */
-export const LANES_SCHEMA = "starci/lanes@1"
+export const LANES_SCHEMA = "starci/lanes"
 
 /** The evidence a lane step may be satisfied by; satisfiedBy evaluates each (ops/lanes.yaml says what each means). */
 export const SATISFIERS = ["record-exists", "record-done", "task-green"] as const

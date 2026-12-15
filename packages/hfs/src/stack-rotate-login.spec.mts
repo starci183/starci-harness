@@ -13,7 +13,7 @@ import { stackMain } from '../stack/cli.mjs';
 import { rotateLogin, rotateScript } from '../stack/rotate-login.mjs';
 import type { Runner } from '../stack/remote.mjs';
 
-const DECLARATION = `schema: starci/application-stacks@1
+const DECLARATION = `schema: starci/application-stacks
 stacks:
   control: {summary: the control plane}
 environments:

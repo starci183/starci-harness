@@ -68,7 +68,7 @@ export const contractNewVerb = defineVerb({
     summary: "write a contract for one task: its label's op file gives the base, --read, --input, --output and --check extend it; it says what still keeps it unfit",
     effect: "local-write",
     roles: ["owner", "kernel", "supervisor", "agent"],
-    schema: "starci/contract-new@1",
+    schema: "starci/contract-new",
     flags: {
         label: { kind: "string", summary: "the worker label, an op file of ops/ops/ (code, design, prove, inspect, docs, deliver; on trial beside them: draw, image, test, verify, review, audit)", required: true },
         summary: { kind: "string", summary: "what the task must do, in one sentence", required: true },
