@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 1.1.0-alpha.254 - 2026-12-14
 
+- Changed: the CLI requires @starci/hfs@6.17.79, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Added (h-seal-ci-key, owner 2026-12-14): `starci vps seal <id> --member <file> --key <KEY> --armor <file> [--execute]` and `starci vps deploy-key rotate|retire <id> --member <file> [--fingerprint <fp>] [--execute]` (`core/vps/seal.ts`), for an environment sealed to a managed server's own key that no dev machine opens (R451). Every value is opened, made and written on that server as root under `/root/.config/sops/age/keys.txt`; the member's ciphertext goes there on ssh's stdin and only the new ciphertext (checked by its sha256 and still sealed to the server), fingerprints and names come back. `seal` finishes a run-command whose `recipients` is the server key: it opens the armor and `sops set`s the value (`--value-stdin`, read back). `deploy-key rotate` makes an ed25519 pair on the server, appends its public half to the VM deploy user's authorized_keys over the member's current key (the old line's options kept), proves the login, `sops set`s VPS_SSH_KEY and prints both fingerprints; `retire --fingerprint <old>` removes that line after a green deploy (a copy kept, the member's own key refused). contexts/harness/managed-vps.md.
 
 ## 1.1.0-alpha.253 - 2026-12-14
