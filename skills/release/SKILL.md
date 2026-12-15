@@ -1,0 +1,32 @@
+---
+name: release
+description: Cut an approved app release from dev and follow tag CI, or run the harness release train.
+disable-model-invocation: true
+---
+
+# Release
+
+Read [the load order](../../contexts/README.md), [StarCi](../starci/SKILL.md) and
+[the branch rules](../../contexts/project/branches.md). Identify the repository, approved scope, version and source commit.
+Check remote refs and existing runs before resuming. Reuse a completed step only for the same commit.
+
+## App
+
+1. Record the scope per [wave](../../contexts/authority/wave.md). Check the diff from remote main through the chosen
+   commit on dev, the root version, the published dependency pins and the absence of a conflicting tag. Use a clean
+   release checkout detached at that commit, separate from the running app. Follow
+   [Dev and prod](../../contexts/project/cicd.md#dev-and-prod) for the install and npm pins.
+2. From that checkout use its pinned CLI. Run `npx --no-install starci app check --release --execute`.
+   Follow [the cache procedure](../../contexts/project/check-cache.md#the-operating-procedure). On refusal fix the
+   cause in a lane and reselect the commit. Verify any cache commit contains only generated records and
+   the annotated version tag resolves to the checked HEAD.
+3. Check the ancestry required by PROJECT-BRANCH-1 and run `npx --no-install starci app release push --execute`.
+   Verify remote main and the peeled tag against HEAD. Track the tag's CI run by SHA and ref through its verdict,
+   including preflight and image publication where declared. Report the commit, tag, run and result.
+4. A manual deploy is a separate owner action. Use [deploy](../deploy/SKILL.md) for an approved unit.
+
+## Harness
+
+Follow PROJECT-BRANCH-3 for the fixed cut, checks and dev reconciliation, and
+[the release reference](../starci/references/release.md) for push, CI and publication under
+[CONTRIB-20](../../CONTRIBUTING.md#contrib-20-publishing-is-cis). Check the publication plan with the owner before the push.
