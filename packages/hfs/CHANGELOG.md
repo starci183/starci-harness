@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.81 - 2026-12-15
+
+- Accept per-project k3s guest sizes, runner placement and remote BuildKit targets in the application stack declaration.
+
 ## 6.17.80 - 2026-12-15
 
 - Resolve each unit's SOPS decryption identity by its GitHub Environment and reject ambiguous stores.

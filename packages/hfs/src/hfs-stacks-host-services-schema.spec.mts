@@ -28,3 +28,27 @@ test('the environment declares hostServices beside its shared-service opt-in', (
   assert.ok(schema.$defs.environment.properties.services, 'the swarm shared-service opt-in stays');
   assert.equal(schema.$defs.environment.additionalProperties, false);
 });
+
+const placement = (value: unknown) => validateAgainstSchema(value, { ...schema.properties.k3ses, $defs: schema.$defs });
+const ci = (value: unknown) => validateAgainstSchema(value, { $ref: '#/$defs/ciDeclaration', $defs: schema.$defs });
+
+test('a k3s guest names one machine and a positive VM size, with an optional terraform root', () => {
+  const size = { vcpu: 4, memoryGiB: 8, diskGiB: 80 };
+  const guest = { vps: 'box-1', size };
+  assert.deepEqual(placement({ primary: guest, preview: { ...guest, terraform: 'terraform/preview' } }), []);
+  assert.notDeepEqual(placement({}), []);
+  for (const bad of [{ size }, { ...guest, password: 'invalid-field' }, { ...guest, terraform: 'terraform/../outside' },
+    { ...guest, vps: '203.0.113.7' }, { ...guest, size: { ...size, memoryGiB: 0 } }, { ...guest, size: { ...size, vcpu: 1.5 } }]) {
+    assert.notDeepEqual(placement({ primary: bad }), []);
+  }
+});
+
+test('per-repository runner placement and BuildKit keep the existing workflow fields and reject unknown keys', () => {
+  const runner = { use: 'self-hosted', labels: ['app-build'], containerizedFrontend: true };
+  assert.deepEqual(ci({ runner }), []);
+  assert.deepEqual(ci({ github: { repository: 'acme/shop', visibility: 'private' }, runner: { ...runner, vps: 'box-1', count: 3 },
+    imageBuilder: 'remote', buildkit: { vps: 'box-2' } }), []);
+  for (const count of [0, 1.5, '1']) assert.notDeepEqual(ci({ runner: { ...runner, count } }), []);
+  assert.notDeepEqual(ci({ runner: { ...runner, vps: '203.0.113.7' } }), []);
+  assert.notDeepEqual(ci({ buildkit: { vps: 'box-1', token: 'invalid-field' } }), []);
+});
