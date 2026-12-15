@@ -4,11 +4,11 @@ import { exportOnce, memorySpool } from "../copies.ts"
 import type { CopyRef, ExportSource, WriteContext } from "../driver.ts"
 import { DataRefusal } from "../driver.ts"
 import type { DataEntry, DataManifest, ManifestHeader } from "../manifest.ts"
-import { blobEntry, recordEntry } from "../manifest.ts"
+import { blobEntry, exportDigestOf, recordEntry } from "../manifest.ts"
 import type { ImportOptions } from "../store.ts"
 import { memoryDriver, memoryStore } from "./memory.ts"
 
-const header: ManifestHeader = { format: "shop-seed-backup@1", purpose: "seed-backup", takenAt: "2026-01-01T00:00:00.000Z", source: { project: "shop", environment: "dev" } }
+const header: ManifestHeader = { format: "shop-seed-backup", purpose: "seed-backup", takenAt: "2026-01-01T00:00:00.000Z", source: { project: "shop", environment: "dev" } }
 const context: WriteContext = { recipients: ["age1recipient"], dryRun: false }
 const open = { identity: { kind: "age-identity", env: {} } } as const
 const merge: ImportOptions = { dryRun: false, mode: "merge" }
@@ -37,15 +37,15 @@ const thrownBy = async (run: () => Promise<unknown>): Promise<unknown> => {
 const sourceOf = (sets: Record<string, Record<string, never>> | Parameters<typeof memoryStore>[0]["sets"] = { products: { a: { n: 1 } } }): Promise<ExportSource> =>
     exportOnce([memoryStore({ id: "db", sets })], {}, memorySpool(), header)
 
-test("memoryStore defaults to a logical database and describes record sets from its format and blob sets as blob@1", async () => {
+test("memoryStore defaults to a logical database and describes record sets from its format and blob sets as blob", async () => {
     const store = memoryStore({ id: "db", sets: { products: { a: { n: 1 } }, images: { logo: new Uint8Array([1]) }, empty: {} }, cannot: [{ what: "import of x", reason: "y" }] })
     assert.equal(store.kind, "database")
     assert.equal(store.level, "logical")
     const description = await store.describe()
     assert.deepEqual(description.sets, [
-        { set: "empty", schema: "db/empty@1", form: "record" },
-        { set: "images", schema: "blob@1", form: "blob" },
-        { set: "products", schema: "db/products@1", form: "record" },
+        { set: "empty", schema: "db/empty", form: "record" },
+        { set: "images", schema: "blob", form: "blob" },
+        { set: "products", schema: "db/products", form: "record" },
     ])
     assert.deepEqual(description.purposes, ["seed-standard", "seed-backup"])
     assert.equal(description.canExport, true)
@@ -55,10 +55,10 @@ test("memoryStore defaults to a logical database and describes record sets from 
 })
 
 test("memoryStore takes its kind, level and schema format from the init", async () => {
-    const store = memoryStore({ id: "files", kind: "storage", level: "physical", format: "shop-seed-standard@3", sets: { products: { a: 1 } } })
+    const store = memoryStore({ id: "files", kind: "storage", level: "physical", format: "shop-seed-standard", sets: { products: { a: 1 } } })
     assert.equal(store.kind, "storage")
     assert.equal(store.level, "physical")
-    assert.equal((await store.describe()).sets[0]?.schema, "shop-seed-standard/products@1")
+    assert.equal((await store.describe()).sets[0]?.schema, "shop-seed-standard/products")
 })
 
 test("memoryStore exports in (set, key) byte order, narrowed by the selected sets, records and blobs", async () => {
@@ -274,7 +274,8 @@ test("corrupting an entry with an empty body still changes it", async () => {
 
 test("verify is unhealthy when a set's digest in the manifest differs from its entries", async () => {
     const source = await sourceOf({ s: { k: 1 } })
-    const lying: DataManifest = { ...source.manifest, sets: source.manifest.sets.map((set) => ({ ...set, digest: "0".repeat(64) })) }
+    const sets = source.manifest.sets.map((set) => ({ ...set, digest: "0".repeat(64) }))
+    const lying: DataManifest = { ...source.manifest, sets, exportDigest: exportDigestOf(sets) }
     const driver = memoryDriver({ id: "git" })
     const receipt = await driver.write({ manifest: lying, entries: (selection) => source.entries(selection) }, context)
     const verdict = await driver.verify(receipt.ref, null)
@@ -284,7 +285,7 @@ test("verify is unhealthy when a set's digest in the manifest differs from its e
 
 test("a set that holds no content at all is described as a record set, exported as nothing and imported into", async () => {
     const store = memoryStore({ id: "db", sets: { hollow: undefined as never } })
-    assert.deepEqual((await store.describe()).sets, [{ set: "hollow", schema: "db/hollow@1", form: "record" }])
+    assert.deepEqual((await store.describe()).sets, [{ set: "hollow", schema: "db/hollow", form: "record" }])
     assert.deepEqual(await collect(store.export({})), [])
     assert.equal(await store.identityOf("hollow", "k"), null)
     const report = await store.import(from([recordEntry("hollow", "k", 1)]), mirror)

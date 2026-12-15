@@ -50,7 +50,7 @@ test("describes held tables sorted by name, record form, backup only, and says e
     )
     const description = await make(db, { exclude: [{ table: "public.jobs", reason: "a queue, rebuilt by the app" }] }).describe()
     assert.deepEqual(description.sets.map((set) => set.set), ["public.accounts", "public.memberships", "public.tags"])
-    assert.ok(description.sets.every((set) => set.form === "record" && set.schema === `postgres/${set.set}@1`))
+    assert.ok(description.sets.every((set) => set.form === "record" && set.schema === `postgres/${set.set}`))
     assert.deepEqual(description.purposes, ["seed-backup"])
     assert.equal(description.canExport && description.canImport, true)
     assert.deepEqual(

@@ -204,7 +204,7 @@ async function scratch(server: Server, withData: boolean): Promise<Scratch> {
 
 const store = (db: Scratch, pageRows = 2) => postgresStore({ id: "database", run: db.run, exclude: [{ table: "public.jobs", reason: "a queue, rebuilt by the app" }], pageRows })
 
-const header: ManifestHeader = { format: "app-seed-backup@1", purpose: "seed-backup", takenAt: "2026-11-15T00:00:00.000Z", source: { project: "spec", environment: "test" } }
+const header: ManifestHeader = { format: "app-seed-backup", purpose: "seed-backup", takenAt: "2026-11-15T00:00:00.000Z", source: { project: "spec", environment: "test" } }
 const exportOf = async (db: Scratch, pageRows?: number) => exportOnce([store(db, pageRows)], {}, memorySpool(), header)
 const keysOf = async (source: Awaited<ReturnType<typeof exportOf>>): Promise<DataEntry[]> => {
     const out: DataEntry[] = []
