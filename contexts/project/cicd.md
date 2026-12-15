@@ -258,6 +258,11 @@ does not cover the owner's urgent deploy from his machine, so the deploy verb al
 
 ## The runner
 
+On a self-hosted runner whose system libraries cannot run the coverage uploader, set `ci.runner.containerizedCoverage: true`.
+The coverage job uses the same digest-pinned Node image as the optional frontend compiler. The test shards still run on the
+declared runners. Coverage merges their repository-relative paths inside the job container, checks the result, and uploads it
+with the existing job-scoped identity. The choice is independent of `containerizedFrontend`.
+
 Where the jobs of the managed workflows (`ci.yml`, `images.yml`, `stack-deploy.yml`, `cache-verify.yml`) run is one declaration, `ci.runner` of
 `.starcistacks/application-stacks.yaml`, and `starci app sync` renders every `runs-on` from it (`@starci/hfs` `sync/ci-runner.mts`). The workflows
 themselves are the same text whatever it says.

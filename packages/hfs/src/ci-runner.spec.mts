@@ -40,6 +40,22 @@ function rendered(runner?: CiRunner): Record<string, string> {
 }
 
 const RUNS_ON = /^\s*runs-on:/u;
+test('coverage isolation keeps the runner, OIDC boundary and proof, independent of the frontend', () => {
+  const runner = { use: 'self-hosted', labels: ['builder'], containerizedCoverage: true } as const;
+  assert.deepEqual(declaredRunner({ ci: { runner } }), runner);
+  const jobs = (parseWorkflow(rendered(runner).ci!) as Doc).jobs;
+  const native = (parseWorkflow(rendered({ ...runner, containerizedCoverage: false }).ci!) as Doc).jobs;
+  assert.match(jobs.coverage.container, /^node:22-bookworm@sha256:[a-f0-9]{64}$/u);
+  assert.equal(jobs.coverage.permissions['id-token'], 'write');
+  delete jobs.coverage.container;
+  const tool = jobs.coverage.steps.shift();
+  assert.match(tool.run, /sha256sum --check/u);
+  assert.match(tool.run, /GITHUB_PATH/u);
+  assert.doesNotMatch(tool.run, /sudo|apt-get|docker\.sock/u);
+  assert.deepEqual(jobs, native);
+  assert.equal((parseWorkflow(rendered().ci!) as Doc).jobs.coverage.container, undefined);
+});
+
 test('the opt-in compiler image is pinned, restricted to a self-hosted build and leaves the database check on the host', () => {
   const runner = { use: 'self-hosted', labels: ['builder'], containerizedFrontend: true } as const;
   const { ci } = rendered(runner);

@@ -50,7 +50,7 @@ const settings = runnerSettings(policy.runner, { repos: ["acme/shop"], count: 6,
 
 void test("the app owns one runner pool and a VM with one namespace per environment", () => {
     const github = { repository: "acme/shop", visibility: "private", defaultBranch: "main" }
-    const runner = { use: "self-hosted", vps: "box-1", count: 3, labels: ["shop-build"], containerizedFrontend: true }
+    const runner = { use: "self-hosted", vps: "box-1", count: 3, labels: ["shop-build"], containerizedFrontend: true, containerizedCoverage: true }
     const buildkit = { vps: "box-2" }
     const ci = { github, runner, imageBuilder: "remote", buildkit, secrets: [{ name: "EXAMPLE_TOKEN" }] }
     const cluster = { vps: "box-1", size: { vcpu: 2, memoryGiB: 4, diskGiB: 40 }, terraform: "terraform/app" }
