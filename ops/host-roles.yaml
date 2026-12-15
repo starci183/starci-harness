@@ -1,7 +1,7 @@
 # The host roles: what a machine can host, read by cli/src/harness/host-roles.ts (`starci host up|status|doctor --host <name>`,
 # `starci vps add|set ... --roles`; contexts/harness/host.md "Roles").
 #
-# A machine lists one or more roles in its entry of the LOCAL config.yaml (never this repository, which is shared), and `host up` brings
+# A machine lists one or more roles in its entry of the LOCAL settings.yaml (never this repository, which is shared), and `host up` brings
 # up the union of the services of its roles. The roles are the options of a VPS, each chosen per machine:
 #   app-host   runs the app stacks, on the engine it names: swarm (built) or k3s (declared)
 #   starci     the harness services: embed, buildkit, sonar, registry
@@ -11,7 +11,7 @@
 #   dev        the owner's workstation tools (the machine `local` only)
 # Each stack is its own: monitoring and CI never share one, so a machine takes either without the other.
 #
-# This file is GENERIC and pushed: no address, user, port or account id is written here. A machine is a name in config.yaml.
+# This file is GENERIC and pushed: no address, user, port or account id is written here. A machine is a name in settings.yaml.
 #
 # Per service (`<role>.<service>`, e.g. starci.embed):
 #   default     on when the role is on, unless the machine toggles it (`starci vps set <name> --roles +starci.sonar,-starci.embed`).
@@ -39,7 +39,7 @@
 #   secrets     the secret names it needs (the values stay in the sealed stores and the harness secret loader, named only).
 #   network     the network a caller reaches it on.
 #   endpoint    the URL a caller uses (the embed endpoints `host status --json` lists for the apps' router).
-#   settings    the service's own settings and their defaults; a machine overrides one in its config.yaml entry (`settings.<role>.<service>`,
+#   settings    the service's own settings and their defaults; a machine overrides one in its settings.yaml entry (`settings.<role>.<service>`,
 #               `starci vps set <name> --setting <role>.<service>.<key>=<value>`), a value of the default's type.
 #   probe       the real call `host doctor` makes: http (from a throwaway container on `network` on a server), embed (one fixed text,
 #               the model's dimensions), hook (a registered ping of the deployer, buildkit), host (the ops/host.yaml checks of `ids`),
@@ -369,7 +369,7 @@ roles:
             secrets: []
             network: null
             probe: {kind: host}
-# The entry `local` gets when config.yaml does not hold one yet: this machine, the harness services it runs today (the SonarQube, the npm
+# The entry `local` gets when settings.yaml does not hold one yet: this machine, the harness services it runs today (the SonarQube, the npm
 # registry and the embedding model with its tunnel) and the dev tools.
 local:
   roles: [starci, dev]

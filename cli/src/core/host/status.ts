@@ -33,7 +33,7 @@ export const hostStatusVerb = defineVerb({
         ids: { kind: "rest", summary: "the services to report (default every service), or one host name whose host file exists" },
         ...HOST_FILE_FLAGS,
         stack: { kind: "string", summary: "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)" },
-        host: { kind: "string", summary: "a machine of config.yaml: report each service its roles turn on (running, adopted, partial, missing, unsupported, unbuilt), its image drift and config drift (the files its deployer would write now against the server's, read-only) as findings, the gaps, and the endpoints of every served model in router order (`--json` data.endpoints, what the apps' ai-router reads)" },
+        host: { kind: "string", summary: "a machine of settings.yaml: report each service its roles turn on (running, adopted, partial, missing, unsupported, unbuilt), its image drift and config drift (the files its deployer would write now against the server's, read-only) as findings, the gaps, and the endpoints of every served model in router order (`--json` data.endpoints, what the apps' ai-router reads)" },
     },
     run: async (context, flags): Promise<VerbResult<unknown>> => {
         const [single] = flags.ids

@@ -128,7 +128,7 @@ const serverSchema = z.strictObject({
     id: z.string().regex(ID, "an id is lower-case letters, digits and dashes, 2 to 32 long"),
     host: z.string().regex(HOST, "a host is an IP address or a DNS name"),
     sshPort: z.number().int().min(1).max(65535),
-    // The login user its sealed VPS_USER opens (no secret); `vps add --roles` imports it into config.yaml with the address and port.
+    // The login user its sealed VPS_USER opens (no secret); `vps add --roles` imports it into settings.yaml with the address and port.
     user: z.string().regex(/^[a-z_][a-z0-9_-]{0,31}$/, "a login user is a POSIX account name").optional(),
     os: z.string().regex(/^[a-z]+$/),
     provider: z.string().min(1),
@@ -155,12 +155,12 @@ export interface ManagedServer extends VpsServer {
     /** The sealed file of its keys, present or not. */
     readonly sealedFile: string
     /**
-     * A machine of config.yaml (harness/machines.ts) that is no file of the inventory logs in with its own key file as its user, the host keys
+     * A machine of settings.yaml (harness/machines.ts) that is no file of the inventory logs in with its own key file as its user, the host keys
      * read from the user's known_hosts; an inventory server logs in with its sealed login instead.
      */
     readonly login?: { readonly user: string; readonly keyFile: string }
     /**
-     * Why a machine of config.yaml has no key-file login (no `sshKey`, or no `user`), and where its sealed login would be when it was imported
+     * Why a machine of settings.yaml has no key-file login (no `sshKey`, or no `user`), and where its sealed login would be when it was imported
      * from an inventory file this ops folder does not hold. Such a machine logs in only when its own sealed file holds a login (vps/fleet.ts loginOf).
      */
     readonly loginGap?: string
@@ -218,27 +218,27 @@ const fileIds = (policy: VpsPolicy, dir: string): string[] => {
         .map((name) => name.slice(0, -".yaml".length))
 }
 
-/** The servers config.yaml adds (contexts/harness/host.md "Machines"): every machine but `local` with a host, that no inventory file names. */
+/** The servers settings.yaml adds (contexts/harness/host.md "Machines"): every machine but `local` with a host, that no inventory file names. */
 const machineIds = (files: readonly string[]): string[] =>
     Object.entries(readMachines().doc.machines)
         .filter(([name, machine]) => name !== LOCAL && machine.host !== undefined && !files.includes(name) && (machine.server === undefined || !files.includes(machine.server)))
         .map(([name]) => name)
 
-/** The ids of the inventory: every `<id>.yaml` of its folder but the example and the sealed files, and every server config.yaml adds. */
+/** The ids of the inventory: every `<id>.yaml` of its folder but the example and the sealed files, and every server settings.yaml adds. */
 export const serverIds = (policy: VpsPolicy, dir: string): string[] => {
     const files = fileIds(policy, dir)
     return [...files, ...machineIds(files)].sort((left, right) => left.localeCompare(right))
 }
 
-/** Why a config.yaml machine has no key-file login, naming the inventory file that kept its sealed login when it was imported from one. */
+/** Why a settings.yaml machine has no key-file login, naming the inventory file that kept its sealed login when it was imported from one. */
 const machineLoginGap = (id: string, machine: { readonly user?: string | undefined; readonly sshKey?: string | undefined; readonly server?: string | undefined }, dir: string): string => {
     const lacks = [...(machine.user === undefined ? ["user"] : []), ...(machine.sshKey === undefined ? ["sshKey"] : [])].join(" and ")
     const imported = machine.server === undefined ? "" : `; it was imported from the managed server ${machine.server}, whose inventory files (${machine.server}.yaml and ${machine.server}.enc.yaml, the sealed login; gitignored, so they travel with no checkout) are not in ${dir}`
-    return `config.yaml gives ${id} no ${lacks}${imported}`
+    return `settings.yaml gives ${id} no ${lacks}${imported}`
 }
 
 /**
- * A machine of config.yaml as a managed server: its host, port, os and login from config.yaml, the policy's defaults for the rest, and its keys
+ * A machine of settings.yaml as a managed server: its host, port, os and login from settings.yaml, the policy's defaults for the rest, and its keys
  * sealed in <state>/machines/<name>.enc.yaml. A machine imported from an inventory file is that file's server.
  */
 const machineServer = (policy: VpsPolicy, id: string, dir: string): ManagedServer | undefined => {
@@ -247,14 +247,14 @@ const machineServer = (policy: VpsPolicy, id: string, dir: string): ManagedServe
     if (machine.server !== undefined && machine.server !== id && existsSync(join(dir, `${machine.server}.yaml`))) return parseServer(policy, readYaml(join(dir, `${machine.server}.yaml`)), join(dir, `${machine.server}.yaml`), dir)
     const os = machine.os ?? "ubuntu"
     const osFamily = policy.osFamilies[os]
-    if (osFamily === undefined) throw new Refusal("VPS_SERVER_INVALID", `config.yaml machine ${id}: os ${os} is no OS ops/vps.yaml osFamilies knows (${Object.keys(policy.osFamilies).join(", ")})`)
+    if (osFamily === undefined) throw new Refusal("VPS_SERVER_INVALID", `settings.yaml machine ${id}: os ${os} is no OS ops/vps.yaml osFamilies knows (${Object.keys(policy.osFamilies).join(", ")})`)
     return {
         schema: "starci/vps-server@1",
         id,
         host: machine.host,
         sshPort: machine.port ?? 22,
         os,
-        provider: "config.yaml",
+        provider: "settings.yaml",
         panel: { kind: "none", url: null },
         swarm: { role: "manager" },
         projects: [],

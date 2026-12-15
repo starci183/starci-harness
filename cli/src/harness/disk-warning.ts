@@ -12,11 +12,11 @@ import type { SlotRules } from "./slots.js"
 /**
  * The early disk warning of `lane gate` (contexts/authority/lanes.md "Slots"): the heavy-command governor refuses to start anything under the host's disk floor
  * (`host.diskFloorMb`, 15 GB), and by then every gate on the host stalls and somebody has to find what to delete. So a gate prints a warning while the drive
- * still has room, under `host.diskWarnMb` of config.yaml (else `heavy.diskWarnMb` of ops/liveness.yaml, 50 GB; never under the floor), and lists the landed
+ * still has room, under `host.diskWarnMb` of settings.yaml (else `heavy.diskWarnMb` of ops/liveness.yaml, 50 GB; never under the floor), and lists the landed
  * lanes whose worktrees can be removed. It only lists: nothing is deleted here, `starci lane remove <worktree> --execute` is the owner's or the lane's call.
  */
 
-/** The free space under which the warning shows when neither config.yaml nor ops/liveness.yaml says: 50 GB. */
+/** The free space under which the warning shows when neither settings.yaml nor ops/liveness.yaml says: 50 GB. */
 export const DEFAULT_DISK_WARN_MB = 51_200
 
 /** How many removable worktrees one warning names before it counts the rest. */

@@ -64,7 +64,7 @@ heavy:
   gbPerSlot: 4
   diskFloorMb: 15360
   # `lane gate` warns when the lanes drive has under diskWarnMb free (50 GB, over the floor, so the warning comes while gates still run) and lists the landed
-  # worktrees that can be removed; it deletes nothing. A host sets its own as host.diskWarnMb of config.yaml.
+  # worktrees that can be removed; it deletes nothing. A host sets its own as host.diskWarnMb of settings.yaml.
   diskWarnMb: 51200
   # The commit floor (Windows: the memory the host can still promise, FreeVirtualMemory): a heavy command waits while the free commit, less the planned MB
   # (its cap) of the commands admitted in the last commitRampSeconds, whose pages the reading does not show yet, and its own, is under commitFloorMb. Six

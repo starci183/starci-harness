@@ -129,6 +129,7 @@ import { vpsDeployKeyVerb, vpsSealVerb } from "./core/vps/seal.js"
 import { configListVerb } from "./core/config/list.js"
 import { configGetVerb } from "./core/config/get.js"
 import { configSetVerb } from "./core/config/set.js"
+import { configMigrateVerb } from "./core/config/migrate.js"
 import { uiVerb } from "./core/ui/serve.js"
 import { dnaCheckVerb } from "./core/dna/check.js"
 import { depsCheckVerb } from "./core/deps/check.js"
@@ -319,6 +320,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     configListVerb,
     configGetVerb,
     configSetVerb,
+    configMigrateVerb,
     uiVerb,
     dnaCheckVerb,
     depsInstallLocalVerb,

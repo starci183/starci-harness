@@ -30,7 +30,7 @@ export interface MachineScope {
     readonly machines: Readonly<Record<string, Machine>>
 }
 
-/** Resolves a machine of config.yaml (`local` always) with the services its roles turn on. */
+/** Resolves a machine of settings.yaml (`local` always) with the services its roles turn on. */
 export const machineScope = (name: string, opsDir: string = locateFleetOps(), read: MachinesRead = readMachines()): MachineScope => {
     const catalog = loadHostRoles(opsDir)
     const machines = allMachines(read, catalog.local)
@@ -227,7 +227,7 @@ export const planUp = (scope: MachineScope, states: readonly ServiceState[]): Up
             return { id: state.id, action: "update", detail: `${driftLine(state)}: ${deployOf(placement).replaceAll("<name>", scope.name)}, then wait for its health`, rollback: updateRollbackOf(placement, state) }
         }
         if (state.state === "running" || state.state === "partial") return { id: state.id, action: "keep", detail: `${state.evidence}${state.drift.length === 0 ? "" : `; drift: ${state.drift.join("; ")}`}`, rollback: null }
-        if (state.state === "adopted") return { id: state.id, action: "adopt", detail: `record ${state.found.map((item) => item.as).join(", ")} in config.yaml; never redeployed or restarted${state.drift.length === 0 ? "" : `; drift (reported only): ${state.drift.join("; ")}`}`, rollback: null }
+        if (state.state === "adopted") return { id: state.id, action: "adopt", detail: `record ${state.found.map((item) => item.as).join(", ")} in settings.yaml; never redeployed or restarted${state.drift.length === 0 ? "" : `; drift (reported only): ${state.drift.join("; ")}`}`, rollback: null }
         if (placement === undefined || state.state === "unsupported" || state.state === "unbuilt") return { id: state.id, action: "skip", detail: state.evidence, rollback: null }
         return { id: state.id, action: "deploy", detail: `${deployOf(placement).replaceAll("<name>", scope.name)}, then wait for its health`, rollback: rollbackOf(placement).replaceAll("<name>", scope.name) }
     })
@@ -304,7 +304,7 @@ export interface ModelEndpoint {
 
 /**
  * Every endpoint of a service across the machines that host it, in the order a router tries them: `local` first (the owner's PC: "fallback lẫn vps
- * lẫn máy thầy nếu máy thầy k mở thì về vps!"), then the others in config.yaml order.
+ * lẫn máy thầy nếu máy thầy k mở thì về vps!"), then the others in settings.yaml order.
  */
 export const endpointsOf = (catalog: HostRoles, machines: Readonly<Record<string, Machine>>, id: string): ModelEndpoint[] => {
     const service = roleService(catalog, id)

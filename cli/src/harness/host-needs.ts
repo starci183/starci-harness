@@ -19,8 +19,8 @@ import { locateOps } from "./ops.js"
  *       starci.embed: [local, sv-hk-1]  # the machines that may serve it, in the order the app tries them; [] is the target machine alone
  *
  * `app check --env prod` and `app stack deploy` refuse HOST_SERVICE_MISSING when no machine of a need's list (resolved through this host's
- * config.yaml) hosts the service, HOST_ROLE_MISSING when a server target lacks the app-host role ("an app env must land on a machine with
- * app-host"), and HOST_MACHINE_UNKNOWN when config.yaml does not know the target. A host with no config.yaml at all (a CI runner) does not
+ * settings.yaml) hosts the service, HOST_ROLE_MISSING when a server target lacks the app-host role ("an app env must land on a machine with
+ * app-host"), and HOST_MACHINE_UNKNOWN when settings.yaml does not know the target. A host with no settings.yaml at all (a CI runner) does not
  * judge: the machines are this host's, never the repository's, so the run says it was not judged and goes on.
  */
 
@@ -100,12 +100,12 @@ export interface NeedsVerdict {
     readonly detail: string
 }
 
-/** Judges one environment against the machines of config.yaml. */
+/** Judges one environment against the machines of settings.yaml. */
 export const judgeNeeds = (catalog: HostRoles, read: MachinesRead, needs: HostNeeds, target: string): NeedsVerdict => {
-    if (!read.exists) return { env: needs.env, target, state: "unjudged", code: null, served: {}, detail: `not judged: this host has no config.yaml (${read.file}); the machines live on the owner's host, never in the repository` }
+    if (!read.exists) return { env: needs.env, target, state: "unjudged", code: null, served: {}, detail: `not judged: this host has no settings.yaml (${read.file}); the machines live on the owner's host, never in the repository` }
     const machines: Readonly<Record<string, Machine>> = allMachines(read, catalog.local)
     const landing = machines[target]
-    if (landing === undefined) return { env: needs.env, target, state: "refused", code: "HOST_MACHINE_UNKNOWN", served: {}, detail: `environments.${needs.env} lands on ${target}, which config.yaml does not hold: starci vps add ${target} --host <addr> --user <user> --roles app-host,...` }
+    if (landing === undefined) return { env: needs.env, target, state: "refused", code: "HOST_MACHINE_UNKNOWN", served: {}, detail: `environments.${needs.env} lands on ${target}, which settings.yaml does not hold: starci vps add ${target} --host <addr> --user <user> --roles app-host,...` }
     if (target !== LOCAL && !landing.roles.includes("app-host")) return { env: needs.env, target, state: "refused", code: "HOST_ROLE_MISSING", served: {}, detail: `environments.${needs.env} lands on ${target}, whose roles (${landing.roles.join(", ")}) do not include app-host: starci vps set ${target} --roles +app-host` }
     const served: Record<string, string | null> = {}
     const missing: string[] = []
@@ -124,21 +124,21 @@ export const judgeNeeds = (catalog: HostRoles, read: MachinesRead, needs: HostNe
 }
 
 /**
- * This host's config.yaml as read, or, on a host with no harness home at all (a CI runner running the app's published CLI: HOST_STATE_NOT_FOUND),
+ * This host's settings.yaml as read, or, on a host with no harness home at all (a CI runner running the app's published CLI: HOST_STATE_NOT_FOUND),
  * an absent one, so the verdict is `unjudged` instead of a refusal of the verb that asked.
  */
 const hostMachines = (): MachinesRead => {
     try {
         return readMachines()
     } catch (error: unknown) {
-        if (error instanceof Refusal && error.code === "HOST_STATE_NOT_FOUND") return { file: "no config.yaml: this host has no harness home", exists: false, doc: { schema: "starci/machines@1", machines: {} } }
+        if (error instanceof Refusal && error.code === "HOST_STATE_NOT_FOUND") return { file: "no settings.yaml: this host has no harness home", exists: false, doc: { schema: "starci/machines@1", machines: {} } }
         throw error
     }
 }
 
 /**
  * Judges the app at `cwd`: every unit that declares hostServices (or only `env`: a unit id, or a bare environment for every unit of it), and refuses with the first refused verdict's code naming
- * every refused environment. Returns the verdicts when nothing is refused (an app that declares nothing judges nothing). config.yaml and the ops
+ * every refused environment. Returns the verdicts when nothing is refused (an app that declares nothing judges nothing). settings.yaml and the ops
  * catalog are read only once an environment declares something, and a host without either (a CI runner) judges nothing: `stack deploy` on a
  * runner refused HOST_STATE_NOT_FOUND before it started, for an app that declares no hostServices.
  */
@@ -148,7 +148,7 @@ export const requireHostServices = (cwd: string, env?: string, read?: MachinesRe
     const declared = readHostNeeds(readFileSync(file, "utf8"), file).filter((needs) => env === undefined || needs.env === env || (!isUnitId(env) && (env === "dev" || env === "staging" || env === "prod") && inLevel(needs.env, env)))
     if (declared.length === 0) return []
     const machines = read ?? hostMachines()
-    if (!machines.exists) return declared.map((needs) => ({ env: needs.env, target: needs.machine ?? LOCAL, state: "unjudged", code: null, served: {}, detail: `not judged: this host has no config.yaml (${machines.file}); the machines live on the owner's host, never in the repository` }))
+    if (!machines.exists) return declared.map((needs) => ({ env: needs.env, target: needs.machine ?? LOCAL, state: "unjudged", code: null, served: {}, detail: `not judged: this host has no settings.yaml (${machines.file}); the machines live on the owner's host, never in the repository` }))
     const ops = opsDir ?? locateOps()
     const catalog = loadHostRoles(ops)
     const verdicts = declared.map((needs) => judgeNeeds(catalog, machines, needs, targetOf(needs, ops)))
