@@ -9,8 +9,8 @@ A host file declares what one VPS runs. It lives in the app that owns the host, 
 
 The verbs live in `cli/src/core/host/config.ts`, and the model lives in `cli/src/harness/host-config/`.
 
-`starci host status <host>` reads a host file when the app has one, or when `--file` is given. Otherwise it is the machine status
-of config.yaml roles, as before.
+`starci host status <host>` reads a host file when the app has one, or when `--file` is given. Otherwise it reports
+the machine's roles from `config/settings.yaml`.
 
 ## Shape: platforms and addons
 
@@ -66,7 +66,7 @@ deprecated alias of `registry.starci.org`.
 
 ## The addon catalog
 
-`ops/host-config/catalog/<category>.yaml` (schema `starci/host-catalog@1`, loaded by `catalog.ts`) holds the tools a host can use,
+`ops/host-config/catalog/<category>.yaml` (schema `starci/host-catalog`, loaded by `catalog.ts`) holds the tools a host can use,
 in 13 categories: manage, ci, cd, registry, git, secrets, auth, monitor, logs, backup, data, security, status. Each entry
 declares its platforms (`swarm`, `docker`, `k3s`), its install, pinned images (keys of `contexts/stack/pins.yaml`, digests only)
 or a chart version, its limits, its UI (`auth: app` for its own login, `basic` for the edge basic-auth, `public`) and, for a UI that is not

@@ -233,7 +233,7 @@ tests:
 ```
 
 `workers` is an integer from 1 to 8 and is the number of data slots a run of that kind provisions: the files run in
-parallel, each in a process of its own bound to a slot, never two on one slot. A kind absent, or the block absent, is 1: one file at a time. Slots are a `@starci/test-world` feature. A wrong shape is a finding (the `tests` property of the schema `starci/application-stacks@1`:
+parallel, each in a process of its own bound to a slot, never two on one slot. A kind absent, or the block absent, is 1: one file at a time. Slots are a `@starci/test-world` feature. A wrong shape is a finding (the `tests` property of the schema `starci/application-stacks`:
 unknown kinds, a non-integer, 0 or more than 8). `starci test <kind> --workers <n>` (`STARCI_TEST_WORLD_WORKERS=<n>`) overrides it for one run;
 jest's `--maxWorkers` is never read, the harness sizes it for unit runs.
 

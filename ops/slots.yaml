@@ -24,7 +24,7 @@
 #   janitor.docker: the Docker sweep of `starci lane prune-installs` (cli/src/harness/docker-janitor.ts; contexts/harness/host.md "Docker's disk"):
 #   build cache unused for `buildCacheHours`, dangling (untagged) images, and unused ANONYMOUS volumes (64-hex name, attached to no container),
 #   removed `batch` per docker call so the Docker Desktop API never times out. Never a named volume, a container or a tagged image.
-schema: starci/slots@1
+schema: starci/slots
 root: null
 reap:
   graceMinutes: 10

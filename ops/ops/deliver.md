@@ -1,5 +1,5 @@
 ---
-schema: starci/op@1
+schema: starci/op
 summary: publish, deploy or migrate one target and probe it live
 floor: hard
 hostTools: [git, node, docker]

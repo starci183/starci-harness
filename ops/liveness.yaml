@@ -3,7 +3,7 @@
 # slots; the coordinators' mechanics; the budget ladder; owner feedback; and the stall ladder with its idle-ready wake. Read by `seat ping`, `workflow step`, `task verify`, `check run`, the
 # coordinator drivers, `ticket list --kind feedback --status overdue` and `supervisor tick`; nothing here is restated in code.
 # Unknown is never dead: an Orca that does not answer, or answers anything not listed below, proves nothing about the worker.
-schema: starci/liveness@1
+schema: starci/liveness
 
 # A seat younger than this is launching: it is not pinged by a step and not judged.
 launchGraceSeconds: 90

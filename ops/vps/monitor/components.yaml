@@ -16,7 +16,7 @@
 # Every in-stack address is the full swarm name, `{{stack}}_<component>` or `tasks.{{stack}}_<component>`, never a short one: the host's search
 # domain would complete a short name the embedded DNS does not answer, and a provider wildcard there answers with the public IP. The plan
 # also sets `dns_search: ["."]` on every service, so no search domain applies (cli/src/harness/vps/monitor.ts swarmName).
-schema: starci/vps-monitor@1
+schema: starci/vps-monitor
 # The one rollout of a stateful single-replica service (its volume is held by one task) and of a stateless one.
 x-rollout:
   stop-first: &stopFirst {parallelism: 1, delay: 10s, order: stop-first, failure_action: rollback, monitor: 30s}

@@ -1,5 +1,5 @@
 ---
-schema: starci/op@1
+schema: starci/op
 summary: "superseded by design (one board per app, PROJECT-GALLERY-9), kept for the trial: draw the direction of the screen the contract describes in the grammar and the brand (HTML and tokens)"
 floor: hard
 hostTools: [git, node]

@@ -3,7 +3,7 @@
 # alternatives a front end never depends on. Versions are stack/pins.yaml only. `core` packages are installed by every
 # scaffold; `opt` packages when a feature needs the concern. The lint rule fe-stack-import (R244) refuses `forbids`;
 # R288 refuses a dependency listed nowhere here and undeclared in hfs.json fe.extraPackages.
-schema: starci/fe-stack@1
+schema: starci/fe-stack
 concerns:
   - id: framework
     tier: core

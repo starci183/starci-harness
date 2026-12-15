@@ -9,7 +9,7 @@
 # `network` names the compose network a stack service is a member of, for `starci host doctor`: the network (`<project>-<name>`), the aliases the
 # service answers to on it (its compose service name is one more), its fixed address, and the GETs a throwaway container on that network must get answered.
 # `stop` is what `host down` runs (a stop, never a removal); `waitSeconds` on a service overrides the file's for that service.
-schema: starci/host@1
+schema: starci/host
 # How long `host up` waits for a started service's check to turn up, and how long one check may run.
 waitSeconds: 120
 checkTimeoutSeconds: 30

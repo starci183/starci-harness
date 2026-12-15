@@ -1,5 +1,5 @@
 ---
-schema: starci/op@1
+schema: starci/op
 summary: documentation and product content
 floor: easy
 hostTools: [git]

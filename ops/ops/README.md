@@ -27,7 +27,7 @@ Routes follow the new labels: `inspect-findings-repair-build`, `inspect-systemic
 
 ## An op file
 
-The front matter is data (`schema: starci/op@1`); the body is the label's own procedure, the part of the work that
+The front matter is data (`schema: starci/op`); the body is the label's own procedure, the part of the work that
 differs from the procedure below. A body never restates the common procedure.
 
 | key | holds |
@@ -43,7 +43,7 @@ differs from the procedure below. A body never restates the common procedure.
 
 ## The contract's extend
 
-A contract (`starci/contract@2`, written by `starci contract new` or inline in a workflow file) carries the Kernel's part:
+A contract (`starci/contract`, written by `starci contract new` or inline in a workflow file) carries the Kernel's part:
 
 - `context.extend`: more files to read (the Kernel picks the knowledge topics, the project's Work records and code the
   task needs; it reads [contexts/project/index.md](../../contexts/project/index.md), the generated index of the tree, in

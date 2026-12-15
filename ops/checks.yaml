@@ -9,7 +9,7 @@
 # task runs in its workflow's wave verify, on a clean checkout of the merged batch, when policy/quality.yaml `verify.tier` is
 # wave (cli/src/harness/wave.ts splitChecks; a Supervisor's [Worker] leaves it to Debug's round); every other check, and every
 # check of a task sent alone, runs in the task's own clean verify. "The clean checkout" below is whichever runs it.
-schema: starci/check-presets@1
+schema: starci/check-presets
 presets:
   check-run-green:
     summary: the scoped starci check exits 0 having run a step, over the changed packages, or over the tracked files under allowPaths when the task changes nothing

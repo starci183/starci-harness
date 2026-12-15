@@ -14,7 +14,7 @@
 #   logs      Loki push: the same three, `lines` per second per instance after the gateway (Alloy's stage.limit, the rest dropped),
 #             `lineBurst`, and `retention` of the app's streams in Loki (every other stream keeps components.yaml loki.retention.hours)
 # The metrics keep Prometheus's retention (components.yaml prometheus.retention).
-schema: starci/monitor-ingest@1
+schema: starci/monitor-ingest
 apps:
   nivo:
     host: ingest.monitor.starci.org

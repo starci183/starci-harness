@@ -1,5 +1,5 @@
 ---
-schema: starci/op@1
+schema: starci/op
 summary: walk the implemented screens against their drawn direction and the grammar with screenshots, read-only, and report the drift as findings
 floor: medium
 hostTools: [browser]

@@ -8,7 +8,7 @@ and how its rules map to the gates.
 
 ## PROJECT-MASTER-PLAN-1 A project keeps its Master Plan as nine layers of data
 
-`.starciwork/master-plan.yaml`, schema `starci/master-plan@1`, holds `layers`, exactly these nine in this order, and an
+`.starciwork/master-plan.yaml`, schema `starci/master-plan`, holds `layers`, exactly these nine in this order, and an
 optional `project` name:
 
 | id | holds |

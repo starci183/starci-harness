@@ -67,7 +67,7 @@ from the app (its new goal or ruling is a `goal-change` applied as the owner's).
    each, an escalation of kind `owner` or `harness` (an answer you wait for, never work you rule), or `idle` (call it again).
    Each such escalation is filed as its ticket first (its `actions` name it, `ticket show <id>` reads it): one ticket per
    defect or question, a repeat bumping it.
-4. Decide, write one command file (`schema: starci/command@1`, fresh `cmdId`, `project: <repository>`, `basedOn.goal`
+4. Decide, write one command file (`schema: starci/command`, fresh `cmdId`, `project: <repository>`, `basedOn.goal`
    from the digest, `basedOn.graph` for a `workflow-change` ruling, `answers: [<decision or request id>]`), and run `starci supervisor submit <file>`. Then back to 3, at once: an
    `idle` answer, a question asked or an escalation recorded is a reason to call it again, never to end your turn.
 
@@ -87,7 +87,7 @@ from the app (its new goal or ruling is a `goal-change` applied as the owner's).
 | the owner changes their mind | a `goal-change` with the new goal on the current `basedOn.goal` |
 
 ```yaml
-schema: starci/command@1
+schema: starci/command
 cmdId: sup-2026-10-27-narrow-ui-1
 kind: goal-change
 workflow: ui-refresh

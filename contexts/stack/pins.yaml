@@ -7,7 +7,7 @@
 # lint read one hfs. `side` is the side whose code uses it; `install: registry` marks a published @starci package that
 # apps pin and CI installs from npm, never by path: an unreleased edit is installed only on one machine from the local registry
 # (`starci deps install-local`), outside every committed file. `why` is one line; history lives in git.
-schema: starci/stack-pins@1
+schema: starci/stack-pins
 pins:
   '@starci/common': {version: 1.0.2, group: starci, side: both, install: registry, why: "the shared concepts of every app and package: the coded error base DomainError with its guard and ErrorKind, Outcome, ok, refused and unwrapOutcome, the object guards isRecord and isPlainRecord, eachInOrder; platform/errors and platform/primitives re-export them and every @starci package derives its error from DomainError"}
   '@starci/heroicons': {version: 0.5.0, group: starci, side: fe, install: registry, why: "the extension glyph set: only the meanings @heroicons/react lacks, drawn in its style"}

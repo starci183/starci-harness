@@ -15,7 +15,7 @@
 # and configs, and its service: the compose service without image, deploy and configs, which the plan adds. Tokens in `{{...}}` are filled by
 # the plan: {{stack}}, {{network}}, {{key.file}}, {{model.name}}, {{model.digest}}, {{model.id}}, {{model.manifest}}, {{app.alias}} and
 # {{retention.<key>}} of the same component. A `$` the container shell must see is written `$$` (stack deploy interpolates the file once).
-schema: starci/vps-service@1
+schema: starci/vps-service
 purpose: "one embeddings server per VPS (Ollama on CPU) behind a bearer-token gate (Caddy); apps reach the gate on the network starci-embeddings"
 stack: starci-embeddings
 # The external attachable overlay network the gate answers on; an app environment's `services.embeddings` joins its consumers to it.

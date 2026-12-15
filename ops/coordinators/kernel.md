@@ -32,7 +32,7 @@ round when a batch of tasks lands and before your handoff; a contract never asks
    it if the nudge does not move it (the task fails `stalled`), resolves unknown launches, and returns one
    decision with a digest, or `idle` (call it again). A relaunched you continues from the ledger and the worktree: nothing
    is lost with your terminal.
-3. Decide, write one command file (json or yaml, `schema: starci/command@1`, a fresh `cmdId`, `basedOn` from the digest,
+3. Decide, write one command file (json or yaml, `schema: starci/command`, a fresh `cmdId`, `basedOn` from the digest,
    `answers: [<decision id>]`), and run `starci kernel submit <file>`. Then back to 2, at once: an `idle` answer is a
    reason to call it again, never to end your turn.
 
@@ -76,7 +76,7 @@ escalate. A `STALE` refusal means the ledger moved: run `kernel next` again and 
 file is safe: the same `cmdId` replays its recorded outcome.
 
 ```yaml
-schema: starci/command@1
+schema: starci/command
 cmdId: wf-2026-10-27-retry-api-1
 kind: workflow-change
 workflow: {workflowId}

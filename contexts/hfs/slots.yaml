@@ -3,7 +3,7 @@
 # app sides (profile be or fe, paths relative to the side), each present when hfs.json declares it (PROJECT-1, R399). Every tracked path matches exactly one slot. Checks, lint
 # factories, the architecture machine and templates read this file; none hardcodes a path. Field meanings and the
 # ruleParams keys are explained in hfs/README.md; the reason for a slot's shape is its pattern topic.
-schema: starci/hfs-slots@3
+schema: starci/hfs-slots
 version: 3.45.0
 presenceValues:
   - required
@@ -2058,7 +2058,7 @@ slots:
     tier: none
     tests: none
     coverage: none
-    why: the async contract of a service (`starci/event-contract@1`), emitted by `npm run contract:emit`
+    why: the async contract of a service (`starci/event-contract`), emitted by `npm run contract:emit`
       (`starci app emit`, never written by hand) from the typed event classes of
       `src/modules/events/<service>/`; the consumers of its events rely on it (R166
       HFS_EVENT_CONTRACT)

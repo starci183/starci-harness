@@ -143,7 +143,7 @@ a lint package, Jest, TypeScript), the sync-runner could warm the cache once, an
 Until then the warm commit is made by the lane that needs it (`lane gate --push` runs the `app push` round, above) or by `starci app push` on a branch.
 
 Its settings are this machine's alone, in `<harness>/.runtime/local-settings.json` (git-ignored; the state base `STARCI_LOCAL_ROOT` when set; a CLI
-installed in an app's `node_modules` reads the same file through the harness home above its working folder), schema `starci/local-settings@1`:
+installed in an app's `node_modules` reads the same file through the harness home above its working folder), schema `starci/local-settings`:
 
 ```json
 {

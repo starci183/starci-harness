@@ -1,6 +1,6 @@
 # What a grammar must keep of HeroUI and what it may change. Read by the parity gate and cited by
 # ../grammars/contract.yaml (roles[].vendorParity). Reasoning: heroui.md and ../grammars/contract.md.
-schema: starci/vendor-parity@1
+schema: starci/vendor-parity
 vendor: heroui
 reference: generated cache vendor/heroui@<pinned version> (README.md)
 

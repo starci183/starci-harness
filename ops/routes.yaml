@@ -19,7 +19,7 @@
 # limit: how many applied commands may take this route for one task key; a decision on a harness-held attempt (a verify of it
 # the host held, HOST_HELD: cli/src/harness/tasks.ts hostHeldAttempt) spends none of it and keeps its route past it. The router
 # moves a retry of a timed-out, stalled or never-started attempt to another pool (ops/README.md "The router", step 4).
-schema: starci/routes@1
+schema: starci/routes
 routes:
   - {id: audit-drift-repairs-code, on: {decision: red, from: audit, cause: findings}, to: {label: code}, limit: 5}
   - {id: audit-systemic-redraws, on: {decision: question, from: audit, cause: blocked}, to: {label: draw}, limit: 5}
