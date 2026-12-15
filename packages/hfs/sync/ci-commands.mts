@@ -154,6 +154,22 @@ function mergeBuildValues(values: Map<string, string>, entries: Record<string, u
 
 const NODE_IMAGE = 'node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31';
 
+// actions/cache keys include the compression method. Match the host's zstd before setup-node restores any cache.
+const COVERAGE_CACHE_TOOL = [
+  '',
+  '      - name: Prepare coverage cache reader',
+  '        shell: bash',
+  '        run: |',
+  '          set -euo pipefail',
+  '          tools=$(mktemp -d "$RUNNER_TEMP/coverage-tools.XXXXXXXX")',
+  '          cd "$tools"',
+  '          curl -fsS --retry 3 --max-time 60 https://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/zstd_1.5.4+dfsg2-5+deb12u1_amd64.deb -o zstd.deb',
+  '          echo "59fd093988b4b7f17cb10329ce6dd080ace367cd3b7928d6145012cb7fc3a334  zstd.deb" | sha256sum --check -',
+  '          dpkg-deb -x zstd.deb .',
+  '          "$tools/usr/bin/zstd" --version',
+  '          echo "$tools/usr/bin" >> "$GITHUB_PATH"',
+].join('\n');
+
 /** Within the build job, only the compiler runs in the container. */
 function frontendCommand(command: string, env: string, isolated: boolean): string {
   if (!isolated) return '        run: ' + command;
@@ -330,10 +346,12 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
   // A refused branches block renders no profile (readBranchProfiles keeps only the sound entries; the app check names the problems).
   const profiles = readBranchProfiles(declaration);
   const runsOnVariables = runnerVariables(runner);
+  const isolateCoverage = runner.use !== 'github' && runner.containerizedCoverage === true;
   return {
     ...settings,
     ...runsOnVariables,
-    coverageContainer: runner.use !== 'github' && runner.containerizedCoverage === true ? '    container: ' + NODE_IMAGE + '\n' : '',
+    coverageContainer: isolateCoverage ? '    container: ' + NODE_IMAGE + '\n' : '',
+    coverageTools: isolateCoverage ? COVERAGE_CACHE_TOOL : '',
     pushProfileBranches: pushProfileBranches(profiles),
     planBranchProfiles: planBranchProfiles(profiles),
     lintSides: `[${scopes.join(', ')}]`,

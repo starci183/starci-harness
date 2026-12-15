@@ -48,6 +48,10 @@ test('coverage isolation keeps the runner, OIDC boundary and proof, independent 
   assert.match(jobs.coverage.container, /^node:22-bookworm@sha256:[a-f0-9]{64}$/u);
   assert.equal(jobs.coverage.permissions['id-token'], 'write');
   delete jobs.coverage.container;
+  const tool = jobs.coverage.steps.shift();
+  assert.match(tool.run, /sha256sum --check/u);
+  assert.match(tool.run, /GITHUB_PATH/u);
+  assert.doesNotMatch(tool.run, /sudo|apt-get|docker\.sock/u);
   assert.deepEqual(jobs, native);
   assert.equal((parseWorkflow(rendered().ci!) as Doc).jobs.coverage.container, undefined);
 });
