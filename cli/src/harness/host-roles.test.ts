@@ -17,7 +17,7 @@ import type { Observed } from "./host-machine.js"
 import { judgeNeeds, readHostNeeds, requireHostServices, serverOfRecipient, targetOf } from "./host-needs.js"
 import { applyRoles, canonicalService, imageRepository, loadHostRoles, machineServices, placementImages, placementOf, roleService, serviceIds } from "./host-roles.js"
 import type { HostRoles, Placement } from "./host-roles.js"
-import { allMachines, checkPrivate, configDir, importedFields, machineSealedFile, machinesBaseOf, migrateSettings, readMachines, writeMachines } from "./machines.js"
+import { allMachines, checkPrivate, configDir, importedFields, machineSealedFile, machinesBaseOf, initSettings, readMachines, writeMachines } from "./machines.js"
 import type { MachinesRead } from "./machines.js"
 import { loadServer, loadVpsPolicy } from "./vps/policy.js"
 import { loadService } from "./vps/services.js"
@@ -213,11 +213,11 @@ void test("vps add registers a machine in settings.yaml with no question, local 
     assert.equal(readMachines().doc.machines["sv-y"]?.user, "deploy")
     assert.throws(() => registerMachine({ name: "box-3", host: "203.0.113.9", roles: "edge" }, opsDir), { code: "HOST_MACHINE_USER" })
     assert.throws(() => importedFields({ schema: "other" }, "f"), { code: "HOST_IMPORT_INVALID" })
-    assert.throws(() => importedFields({ schema: "starci/vps-server@1", id: "sv-z", host: "203.0.113.11", user: "?" }, "f"), { code: "HOST_IMPORT_INVALID" })
-    assert.throws(() => importedFields({ schema: "starci/vps-server@1", id: "sv-z", host: "203.0.113.11", sshPort: "ssh" }, "f"), { code: "HOST_IMPORT_INVALID" })
+    assert.throws(() => importedFields({ schema: "starci/vps-server", id: "sv-z", host: "203.0.113.11", user: "?" }, "f"), { code: "HOST_IMPORT_INVALID" })
+    assert.throws(() => importedFields({ schema: "starci/vps-server", id: "sv-z", host: "203.0.113.11", sshPort: "ssh" }, "f"), { code: "HOST_IMPORT_INVALID" })
 })
 
-void test("settings migration initializes a private config folder, respecting an isolated state root", (t) => {
+void test("config init initializes a private config folder, respecting an isolated state root", (t) => {
     const dir = withState(t)
     const config = join(dir, "config")
     const saved = process.env.STARCI_CONFIG_DIR
@@ -227,13 +227,13 @@ void test("settings migration initializes a private config folder, respecting an
     })
     process.env.STARCI_CONFIG_DIR = join(dir, "other")
     assert.equal(configDir(), config)
-    assert.equal(migrateSettings(false).target, join(config, "settings.yaml"))
+    assert.equal(initSettings(false).target, join(config, "settings.yaml"))
     assert.equal(existsSync(config), false)
-    assert.equal(migrateSettings(true).steps.length, 2)
+    assert.equal(initSettings(true).steps.length, 2)
     assert.ok(existsSync(join(config, "vps")))
     assert.equal(readMachines().file, join(config, "settings.yaml"))
     assert.equal(machineSealedFile("box-1"), join(dir, "machines", "box-1.enc.yaml"))
-    assert.deepEqual(migrateSettings(true).steps, [])
+    assert.deepEqual(initSettings(true).steps, [])
     delete process.env.STARCI_LOCAL_ROOT
     assert.equal(configDir(), join(dir, "other"))
     assert.equal(readMachines().exists, false)
@@ -280,56 +280,47 @@ void test("a lane resolves its main checkout's private configuration beside the 
     assert.equal(machineSealedFile("box-1"), join(main, ".runtime", "machines", "box-1.enc.yaml"))
 })
 
-void test("config migrate preserves the original bytes, settings, machine entries and recovery file", (t) => {
+void test("config init preserves existing settings and creates only missing paths", (t) => {
     const dir = withState(t)
-    const file = join(dir, "config.yaml")
-    const original = "# machine settings\nschema: starci/machines@1\nhost: {diskFloorMb: 17000}\nmachines:\n  box-1: {roles: [monitor]}\n"
+    const file = join(dir, "config", "settings.yaml")
+    const original = "# machine settings\nschema: starci/machines\nhost: {diskFloorMb: 17000}\nmachines:\n  box-1: {roles: [monitor]}\n"
+    mkdirSync(dirname(file))
     writeFileSync(file, original)
-    const dry = migrateSettings(false)
-    assert.equal(readMachines().file, file)
-    assert.equal(existsSync(dry.target), false)
-    assert.equal(existsSync(`${file}.bak`), false)
+    const dry = initSettings(false)
+    assert.equal(dry.target, file)
+    assert.deepEqual(dry.steps, [`create ${join(dirname(file), "vps")}`])
     assert.doesNotMatch(JSON.stringify(dry), /box-1|17000/u)
-    const done = migrateSettings(true)
-    assert.equal(existsSync(file), false)
-    assert.equal(readFileSync(done.target, "utf8"), original)
-    assert.equal(readFileSync(`${file}.bak`, "utf8"), original)
+    const done = initSettings(true)
+    assert.deepEqual(done.steps, dry.steps)
+    assert.equal(readFileSync(file, "utf8"), original)
     const current = readMachines()
     assert.equal(current.doc.host?.diskFloorMb, 17000)
     assert.deepEqual(current.doc.machines["box-1"]?.roles, ["monitor"])
-    assert.throws(() => { writeMachines(file, current.doc); }, { code: "MACHINES_INVALID" })
     writeMachines(current.file, { ...current.doc, host: { diskWarnMb: 27000 } })
     assert.equal(readMachines().doc.host?.diskWarnMb, 27000)
-    assert.equal(readFileSync(`${file}.bak`, "utf8"), original)
-    assert.deepEqual(migrateSettings(true).steps, [])
+    assert.deepEqual(initSettings(true).steps, [])
 })
 
-void test("settings migration rejects conflicting files or backup collisions and resumes a matching copy", (t) => {
+void test("settings are confined to the private folder and the exact machine schema", (t) => {
     const dir = withState(t)
-    const source = join(dir, "config.yaml")
-    const target = join(dir, "config", "settings.yaml")
-    const content = "schema: starci/machines@1\n"
-    mkdirSync(join(dir, "config"))
-    writeFileSync(source, content)
-    writeFileSync(target, content + "host: {diskFloorMb: 20000}\n")
-    assert.throws(() => migrateSettings(true), { code: "MACHINES_INVALID" })
-    assert.throws(() => readMachines(), { code: "MACHINES_INVALID" })
-    assert.equal(readFileSync(source, "utf8"), content)
-    assert.match(readFileSync(target, "utf8"), /20000/u)
-    writeFileSync(target, content)
-    writeFileSync(`${source}.bak`, "reserved")
-    assert.throws(() => migrateSettings(true), { code: "MACHINES_INVALID" })
-    assert.equal(readFileSync(`${source}.bak`, "utf8"), "reserved")
-    rmSync(`${source}.bak`)
-    migrateSettings(true)
-    assert.deepEqual(migrateSettings(false).steps, [])
+    const other = join(dir, "settings.yaml")
+    writeFileSync(other, "schema: starci/machines\nhost: {diskFloorMb: 20000}\n")
+    assert.equal(readMachines().exists, false)
+    const current = initSettings(true)
+    const { doc } = readMachines()
+    assert.equal(doc.schema, "starci/machines")
+    assert.equal(doc.host, undefined)
+    assert.throws(() => readMachines(other), { code: "MACHINES_INVALID" })
+    assert.throws(() => { writeMachines(other, doc); }, { code: "MACHINES_INVALID" })
+    for (const invalid of ["schema: starci/machines-extra", "machines: {}", "schema: starci/machines\nunknown: true", "schema: [private-value"]) {
+        writeFileSync(current.target, invalid)
+        assert.throws(() => initSettings(true), { code: "MACHINES_INVALID", message: /^(?!.*private-value).+$/u })
+        assert.equal(readFileSync(current.target, "utf8"), invalid)
+    }
 })
 
-void test("damaged YAML does not leak its content, and links cannot redirect local settings", (t) => {
+void test("links cannot redirect local settings", (t) => {
     const dir = withState(t)
-    const source = join(dir, "config.yaml")
-    writeFileSync(source, "schema: [private-value")
-    assert.throws(() => migrateSettings(true), { code: "MACHINES_INVALID", message: /^(?!.*private-value).*not readable YAML$/u })
     const alias = join(dir, "config")
     assert.equal(existsSync(alias), false)
     const other = join(dir, "other")
@@ -346,7 +337,7 @@ void test("a linked VPS directory is never used as a private installation direct
     mkdirSync(config)
     mkdirSync(other)
     symlinkSync(other, join(config, "vps"), process.platform === "win32" ? "junction" : "dir")
-    assert.throws(() => migrateSettings(true), { code: "MACHINES_INVALID" })
+    assert.throws(() => initSettings(true), { code: "MACHINES_INVALID" })
     assert.equal(existsSync(join(config, "settings.yaml")), false)
 })
 
@@ -519,7 +510,7 @@ void test("an app's hostServices are judged by settings.yaml: served by an order
     assert.throws(() => requireHostServices(app, "prod/app", readMachines(), opsDir), { code: "HOST_SERVICE_MISSING" })
     assert.deepEqual(requireHostServices(app, "staging/app", readMachines(), opsDir), [], "an environment that declares nothing judges nothing")
     // A host with no settings.yaml (a CI runner) judges nothing and refuses nothing.
-    assert.deepEqual(requireHostServices(app, "prod/app", { file: "none", exists: false, doc: { schema: "starci/machines@1", machines: {} } }, opsDir).map((verdict) => verdict.state), ["unjudged"])
+    assert.deepEqual(requireHostServices(app, "prod/app", { file: "none", exists: false, doc: { schema: "starci/machines", machines: {} } }, opsDir).map((verdict) => verdict.state), ["unjudged"])
 })
 
 void test("requireHostServices reads no host state for an app that declares no hostServices: a CI runner without a harness home deploys (HOST_STATE_NOT_FOUND)", (t) => {

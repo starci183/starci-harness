@@ -131,7 +131,7 @@ const hostMachines = (): MachinesRead => {
     try {
         return readMachines()
     } catch (error: unknown) {
-        if (error instanceof Refusal && error.code === "HOST_STATE_NOT_FOUND") return { file: "no settings.yaml: this host has no harness home", exists: false, doc: { schema: "starci/machines@1", machines: {} } }
+        if (error instanceof Refusal && error.code === "HOST_STATE_NOT_FOUND") return { file: "no settings.yaml: this host has no harness home", exists: false, doc: { schema: "starci/machines", machines: {} } }
         throw error
     }
 }
