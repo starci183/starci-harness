@@ -100,7 +100,7 @@ const verifyUrl = async (url: string): Promise<VerifyOutcome> => {
 
 export const vpsVerifyVerb = defineVerb({
     path: ["vps", "verify"],
-    summary: "validate config/vps/<id>.yaml and probe the declared HTTPS URLs. Use vps plan for offline review",
+    summary: "validate .config/vps/<id>.yaml and probe the declared HTTPS URLs. Use vps plan for offline review",
     effect: "read",
     roles: READERS,
     schema: "starci/vps-verify",
@@ -111,7 +111,7 @@ export const vpsVerifyVerb = defineVerb({
         const verify = await Promise.all(local.verify.map(verifyUrl))
         const red = verify.some((outcome) => !outcome.ok)
         const lines = [
-            `vps verify ${flags.id}: config/vps/${flags.id}.yaml valid, ${String(stacks.length)} enabled addons`,
+            `vps verify ${flags.id}: .config/vps/${flags.id}.yaml valid, ${String(stacks.length)} enabled addons`,
             ...verify.map((outcome) => `  ${outcome.ok ? "ok" : "FAIL"} ${outcome.url} ${String(outcome.status ?? "no answer")}`),
             verify.length === 0 ? "  no URL probes declared; configuration only" : "  HTTPS probes only; deployment state not checked",
         ]

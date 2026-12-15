@@ -46,7 +46,7 @@ export const vpsListVerb = defineVerb({
         const alerts = rows.reduce((sum, row) => sum + (row.health?.alerts.length ?? 0), 0)
         const fleet = rows.length === 0 ? "no managed server yet: `starci vps add <name> --host <addr> --user <user> --roles <r1,r2>` adds one (contexts/harness/host.md \"Machines\")" : rows.map(rowLine).join("\n")
         const declarations = placementIds()
-        const message = [`machines (${machines.file}${machines.exists ? "" : ", not written yet"}):`, ...machines.lines.map((line) => `  ${line}`), ...declarations.map((id) => `  config/vps/${id}.yaml (declaration)`), "fleet:", fleet].join("\n")
+        const message = [`machines (${machines.file}${machines.exists ? "" : ", not written yet"}):`, ...machines.lines.map((line) => `  ${line}`), ...declarations.map((id) => `  .config/vps/${id}.yaml (declaration)`), "fleet:", fleet].join("\n")
         return { data: { machines: machines.views, declarations, servers: rows, alerts }, message }
     },
 })

@@ -189,7 +189,7 @@ void test("the disk floor holds a start: a verify's bound ends the wait as HOST_
 
 void test("the disk floor is the host's settings.yaml host.diskFloorMb when set, else the ops/liveness.yaml default, and a waiting command reads it again at every attempt", async () => {
     assert.deepEqual(diskFloorOf({ diskFloorMb: 15_360 }, { source: "settings.yaml" }), { diskFloorMb: 15_360, source: "heavy.diskFloorMb (ops/liveness.yaml)" })
-    assert.deepEqual(diskFloorOf({ diskFloorMb: 15_360 }, { diskFloorMb: 8192, source: "D:/.claude/config/settings.yaml" }), { diskFloorMb: 8192, source: "host.diskFloorMb (D:/.claude/config/settings.yaml)" })
+    assert.deepEqual(diskFloorOf({ diskFloorMb: 15_360 }, { diskFloorMb: 8192, source: "D:/.claude/.config/settings.yaml" }), { diskFloorMb: 8192, source: "host.diskFloorMb (D:/.claude/.config/settings.yaml)" })
     const machines = (host: object | undefined) => () => ({ file: "C:/state/settings.yaml", exists: true, doc: { schema: "starci/machines" as const, ...(host === undefined ? {} : { host }), machines: {} } })
     assert.equal(readHostSettings(machines({ diskFloorMb: 4096 })).diskFloorMb, 4096)
     assert.equal(readHostSettings(machines(undefined)).diskFloorMb, undefined)

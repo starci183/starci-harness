@@ -9,7 +9,7 @@ import { LOCAL_ROOT_ENV, mainCheckoutOf, runtimeRoot } from "./ledger.js"
 import { harnessHomeOf } from "./secret-env.js"
 
 /**
- * The machines of this installation live in config/settings.yaml, written by `starci vps add|set|remove` and never pushed.
+ * The machines of this installation live in .config/settings.yaml, written by `starci vps add|set|remove` and never pushed.
  * Addresses, users, ports and key paths are private to this installation.
  * A secret never does: the keys stay in the sealed stores (a managed server's <id>.enc.yaml, or <state>/machines/<name>.enc.yaml), named only.
  * The machine `local` (this host) is always present: when the file does not list it, it reads as the catalog's `local` entry.
@@ -127,7 +127,7 @@ const customConfigDir = (): string | undefined => {
 
 /** Private configuration for a checkout and its lanes. An isolated local root contains all of its own files. */
 export const configDir = (): string => {
-    const dir = customConfigDir() ?? join(process.env[LOCAL_ROOT_ENV] ? machinesBase() : dirname(machinesBase()), "config")
+    const dir = customConfigDir() ?? join(process.env[LOCAL_ROOT_ENV] ? machinesBase() : dirname(machinesBase()), ".config")
     if (regular(dir, "directory")) regular(join(dir, "vps"), "directory")
     return dir
 }

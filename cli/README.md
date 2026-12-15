@@ -909,13 +909,13 @@ services register no schedule: Docker's `restart: unless-stopped` brings the con
 
 ### Roles and machines
 
-`starci config init` previews initialization of private `config/settings.yaml` and `config/vps/` without reading alternate paths. Apply with `--execute`. `starci vps import <id> --from <folder>` reads a reviewed
+`starci config init` previews initialization of private `.config/settings.yaml` and `.config/vps/` without reading alternate paths. Apply with `--execute`. `starci vps import <id> --from <folder>` reads a reviewed
 `<folder>/vps/<id>.yaml` and creates the file with `--execute`, refusing an overwrite. `starci vps schema` prints the editor schema.
 `starci vps plan <id> --app <checkout> --app <checkout>` checks the shared platform graph and repository requests offline.
 Include outside reservations once via `--reserved cpus,memoryGiB,diskGiB`. The plan never deploys or grants access.
 See [Install from one file](../contexts/harness/managed-vps.md#install-from-one-file) for the contract and scope.
 
-`starci host up|status|doctor --host <name>` work on a machine of this host's settings.yaml (`config/settings.yaml`, never pushed,
+`starci host up|status|doctor --host <name>` work on a machine of this host's settings.yaml (`.config/settings.yaml`, never pushed,
 written by `starci vps add|set|remove`; `local` always there) and the union of the services its roles turn on
 ([ops/host-roles.yaml](../ops/host-roles.yaml): `app-host`, `starci`, `monitor`, `ci`, `edge`, `dev`; `cli/src/harness/host-roles.ts`,
 `machines.ts`, `host-machine.ts`, `core/host/machine.ts`). `status` judges each one running, adopted (found by its image under another

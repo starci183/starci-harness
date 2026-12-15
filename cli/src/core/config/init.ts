@@ -4,7 +4,7 @@ import { defineVerb } from "../../shared/verb.js"
 /** Initializes the private settings file and VPS directory without reaching any server. */
 export const configInitVerb = defineVerb({
     path: ["config", "init"],
-    summary: "initialize config/settings.yaml and config/vps/ once, preserving existing files",
+    summary: "initialize .config/settings.yaml and .config/vps/ once, preserving existing files",
     effect: "local-write",
     roles: ["owner"],
     schema: "starci/config-init",

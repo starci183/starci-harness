@@ -113,21 +113,21 @@ until then it reads `unbuilt` (`HOST_SERVICE_UNBUILT`) and nothing is deployed f
 
 ### Host settings
 
-The private `config/` folder belongs to one harness installation. Its `settings.yaml` holds the `host` block, read fresh at
-each use by `harness/host-settings.ts`. The files in `config/vps/` declare infrastructure per server. Git ignores the
+The private `.config/` folder belongs to one harness installation. Its `settings.yaml` holds the `host` block, read fresh at
+each use by `harness/host-settings.ts`. The files in `.config/vps/` declare infrastructure per server. Git ignores the
 whole folder. `checkPrivate` in `harness/machines.ts` refuses writes to tracked or unignored settings inside a checkout.
 Machine keys, ledgers and logs keep their own locations.
 
 `harness/machines.ts` resolves the directory in order:
 
-1. `STARCI_LOCAL_ROOT/config` for a fully isolated state root, including tests.
+1. `STARCI_LOCAL_ROOT/.config` for a fully isolated state root, including tests.
 2. `STARCI_CONFIG_DIR`, an absolute private directory outside `node_modules`. An installed CLI can select the folder this
    way without changing its state root. It uses that directory alone.
-3. `config/` under the main checkout of the harness found through `STARCI_OPS_DIR`, then the working folder's harness home,
+3. `.config/` under the main checkout of the harness found through `STARCI_OPS_DIR`, then the working folder's harness home,
    then the CLI's source checkout. All linked worktrees resolve to the same installation.
 
-`starci config init` previews the paths to create. With `--execute` it creates the missing `config/settings.yaml` and
-`config/vps/` once. Existing files stay untouched. The settings reader in `harness/machines.ts` accepts only the
+`starci config init` previews the paths to create. With `--execute` it creates the missing `.config/settings.yaml` and
+`.config/vps/` once. Existing files stay untouched. The settings reader in `harness/machines.ts` accepts only the
 `starci/machines` schema at this installation's `settings.yaml`. The operation reaches no VPS.
 
 ```yaml

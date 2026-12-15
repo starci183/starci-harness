@@ -75,7 +75,7 @@ Each step prints `changed` or `unchanged` with a note of what it adapted to, pri
 
 ## Install from one file
 
-Each installation keeps one private `config/vps/<id>.yaml` per host, beside `config/settings.yaml`. The ID is the filename stem.
+Each installation keeps one private `.config/vps/<id>.yaml` per host, beside `.config/settings.yaml`. The ID is the filename stem.
 The managed login remains in the sealed inventory of the same name. A declaration carries no login, repository list, build grants,
 app clusters or runner registrations. Each project supplies those placements in `.starcistacks/application-stacks.yaml`
 ([PROJECT-STACKS-3](../project/stacks.md#project-stacks-3-two-kinds-of-unit-each-with-its-runbook)). Keep both configuration files out of git.

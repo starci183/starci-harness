@@ -33,7 +33,7 @@ const addon = z.strictObject({
     certresolver: name.optional(),
 })
 
-/** The local config/vps/<id>.yaml shape. The file name selects the inventory entry. Projects own clusters and CI. */
+/** The local .config/vps/<id>.yaml shape. The file name selects the inventory entry. Projects own clusters and CI. */
 export const vpsSpecSchema = z.strictObject({
     schema: z.literal("starci/vps-install"),
     shared: z.boolean().default(true),
