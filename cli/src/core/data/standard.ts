@@ -32,7 +32,7 @@ export const emptyManifest = (name: string, project: string): string =>
     `${JSON.stringify(
         {
             schema: "starci/data-manifest",
-            format: `${name}@1`,
+            format: name,
             purpose: "seed-standard",
             takenAt: TAKEN_AT,
             source: { project, environment: ENVIRONMENT },
@@ -139,8 +139,8 @@ import { recordEntry } from "@starci/seed"
 import type { StoredEntry } from "@starci/seed"
 import type { StandardContent } from "@starci/seed/git"
 
-/** This repository's name and the format major. */
-const FORMAT = "${name}@1"
+/** The name of this seed-standard repository. */
+const FORMAT = "${name}"
 /** The project the standard seeds. */
 const PROJECT = "${project}"
 /** The store the records load into: a store id of the app's data.stores. */
