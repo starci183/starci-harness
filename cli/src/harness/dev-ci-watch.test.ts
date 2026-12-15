@@ -26,7 +26,11 @@ void test("the verdict of a sha reads only its push runs: none, pending, red ove
 
 const scratch = (t: { after: (fn: () => void) => void }): string => {
     const dir = mkdtempSync(join(tmpdir(), "starci-ci-watch-"))
+    const prior = process.env.STARCI_LOCAL_ROOT
+    process.env.STARCI_LOCAL_ROOT = dir
     t.after(() => {
+        if (prior === undefined) delete process.env.STARCI_LOCAL_ROOT
+        else process.env.STARCI_LOCAL_ROOT = prior
         rmSync(dir, { recursive: true, force: true })
     })
     return dir

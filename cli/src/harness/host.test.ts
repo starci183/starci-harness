@@ -2,7 +2,7 @@
 // environment through the secret loader and a missing key is refused by name, `host down` stops dependents first, and the
 // compose stack carries no secret value and pins every image by digest. Values here are fixtures; no real secret.env is read.
 import assert from "node:assert/strict"
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { cpSync, existsSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { createServer } from "node:http"
 import type { AddressInfo } from "node:net"
@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url"
 import { inRequiresOrder, inStopOrder, loadHost, probeService, selectServices, startEnv } from "./host.js"
 import type { HostConfig, HostService } from "./host.js"
 import { locatePolicy } from "./policy.js"
+import { isolatedHostFixture } from "./isolated-host-fixture.js"
 
 const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "ops")
 
@@ -64,7 +65,7 @@ void test("start.secrets come from the secret loader into the environment, and a
     const saved = { db: process.env.SONARQUBE_DB_PASSWORD, admin: process.env.SONARQUBE_ADMIN_PASSWORD, policy: process.env.STARCI_POLICY_DIR, cwd: process.cwd() }
     // Hermetic: a policy copy in a temp folder outside any checkout, run from there, so no real secret.env (this CLI's own, the
     // working folder's harness home, or the main checkout of a lane worktree) can answer the key the test needs missing.
-    const isolated = mkdtempSync(join(tmpdir(), "host-secrets-"))
+    const isolated = isolatedHostFixture("host-secrets-")
     cpSync(locatePolicy(), join(isolated, "policy"), { recursive: true })
     process.env.STARCI_POLICY_DIR = join(isolated, "policy")
     process.chdir(isolated)
