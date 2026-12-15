@@ -1,5 +1,6 @@
 import { landPaths, lanesDir, releaseLockFile, takeDevLock } from "../../harness/lane-state.js"
 import { openTicket } from "../../harness/tickets.js"
+import { checkAppPlacement } from "../../harness/vps/app-placement.js"
 import type { Project } from "../../harness/work.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { assertRole, callerRole } from "../../shared/role.js"
@@ -66,6 +67,7 @@ const cutsRelease = (verb: "check" | "release", args: readonly string[]): boolea
 export const runRelease = async (context: VerbContext, verb: "check" | "release", args: readonly string[]): Promise<VerbResult<HfsRunData>> => {
     // `app check` is open to every writer; its --release form tags a release, so it holds the roles of `app release`.
     if (verb === "check") assertRole({ ...appReleaseVerb, path: ["app", "check"] } as unknown as AnyVerb)
+    checkAppPlacement(context.cwd)
     const execute = argSet(args, "execute")
     if (execute) await judgePush(await repositoryRoot(context.cwd))
     if (cutsRelease(verb, args)) await warmReleaseCut(releaseWarmPorts(context.cwd, context.progress))

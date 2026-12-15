@@ -1,4 +1,5 @@
 import { requireHostServices } from "../../harness/host-needs.js"
+import { checkAppPlacement } from "../../harness/vps/app-placement.js"
 import { registerRun } from "../../harness/runs.js"
 import type { RunHandle } from "../../harness/runs.js"
 import { loadSlotRules, slotRoot } from "../../harness/slots.js"
@@ -73,6 +74,7 @@ export const appCheckVerb = defineVerb({
     run: async (context, flags) => {
         // --release is the release check (formerly `app release gate`): every release row, the L4 record and the tag; @starci/hfs owns its flags.
         if (argSet(flags.args, "release")) return await runRelease(context, "check", flags.args)
+        checkAppPlacement(context.cwd)
         const env = argValue(flags.args, "env") ?? "local"
         if (isProdEnv(env)) judgeHostServices(context)
         // The check records itself with its launchers, so the reaper (harness/runs.ts) stops it once its caller is gone.
