@@ -7,7 +7,7 @@ export const appAddVerb = defineVerb({
     summary: "add one canonical back-end capability or front-end unit, service, spec or image and register its patterns",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/app-add@1",
+    schema: "starci/app-add",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "add", flags.args, false),

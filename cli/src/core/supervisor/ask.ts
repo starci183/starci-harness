@@ -16,7 +16,7 @@ export const supervisorAskVerb = defineVerb({
     summary: "hand the owner's request to the project's Supervisor: recorded in its mailbox, its Run mailed awake; supervisor next returns it as owner-request",
     effect: "host",
     roles: ["owner", "debug"],
-    schema: "starci/owner-request@1",
+    schema: "starci/owner-request",
     flags: {
         request: { kind: "string", required: true, positional: true, summary: "the owner's request, in the owner's words" },
         project: { kind: "string", summary: "any checkout or worktree of the project's repositories (default: the working directory)" },

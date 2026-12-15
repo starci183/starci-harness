@@ -30,7 +30,7 @@ export const hostUpVerb = defineVerb({
     summary: "start the host services of ops/host.yaml that are down, each after what it requires; one already up is left alone. With --host <name>: plan the union of the services that machine's roles turn on (ops/host-roles.yaml, settings.yaml) and with --execute bring each missing one up through its deployer, and update an owned running one whose deployer would render it otherwise (config drift) or whose pinned images moved through the same deployer; wait for its health and roll it back when it never turns healthy; a service running under another name is adopted, never redeployed or restarted, its drift only reported; no app stack is touched; one writer per host (HOST_BUSY); --host local also merges [experimental] autoMemoryReclaim=dropcache into %UserProfile%/.wslconfig (other keys kept; effective after the next WSL restart, never run by the harness)",
     effect: "host",
     roles: ["owner"],
-    schema: "starci/host-up@1",
+    schema: "starci/host-up",
     flags: {
         ids: { kind: "rest", summary: "the services to bring up, with what they require (default every service)" },
         stack: { kind: "string", summary: "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)" },

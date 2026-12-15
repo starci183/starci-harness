@@ -9,7 +9,7 @@ export const kernelAttachVerb = defineVerb({
     summary: "adopt the launched Kernel agent's terminal as coordinator of the workflow's child Run and its [Kernel] task",
     effect: "host",
     roles: ["kernel"],
-    schema: "starci/kernel-attached@1",
+    schema: "starci/kernel-attached",
     flags: {
         workflow: { kind: "string", required: true, positional: true, summary: "the workflow id" },
         launch: { kind: "string", required: true, summary: "the launch id the Kernel brief names" },

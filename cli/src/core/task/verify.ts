@@ -754,7 +754,7 @@ export const taskVerifyVerb = defineVerb({
     summary: "verify a task on a clean checkout of HEAD plus its allowPaths and commit it on green; --contract dry-replays a contract file",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/task-verify@1",
+    schema: "starci/task-verify",
     flags: {
         task: { kind: "string", summary: "the ledger task to verify and settle (with --contract: the task whose files and @result the replay judges)", positional: true },
         contract: { kind: "string", summary: "dry-replay this contract json file in the working tree instead (no task status change)" },

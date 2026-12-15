@@ -11,7 +11,7 @@ import type { VerbContext, VerbResult } from "../../shared/verb.js"
 const GOAL_CHANGERS = ["owner", "supervisor"] as const
 
 /**
- * `starci workflow amend <id> --goal <file> --based-on <n>`: records goal n+1 of a workflow from a starci/goal-change@1 file
+ * `starci workflow amend <id> --goal <file> --based-on <n>`: records goal n+1 of a workflow from a starci/goal-change file
  * (goal text, acceptance ids, scope ceiling: path prefixes and max tasks), compare-and-swap on goal n (STALE when the goal moved)
  * and idempotent by the file's cmdId. The graph is not touched: the Kernel answers with a desired graph (workflow amend
  * --desired), which is held to the new ceiling.

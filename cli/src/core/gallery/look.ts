@@ -42,7 +42,7 @@ const envSchema = z.strictObject({
 })
 
 const lookSchema = z.strictObject({
-    schema: z.literal("starci/app-look@1"),
+    schema: z.literal("starci/app-look"),
     envs: z.record(z.string(), envSchema),
 })
 
@@ -50,7 +50,7 @@ export type LookEnv = z.infer<typeof envSchema>
 
 /** The look settings of one environment from the text of `gallery/look.json`; refused when the file or the environment is missing or malformed. */
 export const lookEnvOf = (text: string | null, env: string): LookEnv => {
-    if (text === null) throw new Refusal("LOOK_NOT_DECLARED", `${LOOK_CONFIG} is missing: declare { "schema": "starci/app-look@1", "envs": { "${env}": { "web", "api", "signIn": { "path", "email", "password": { "member", "key" } }, "workspace"?: { "route", "default"? } } } } (contexts/project/gallery.md PROJECT-GALLERY-7 step 2b)`)
+    if (text === null) throw new Refusal("LOOK_NOT_DECLARED", `${LOOK_CONFIG} is missing: declare { "schema": "starci/app-look", "envs": { "${env}": { "web", "api", "signIn": { "path", "email", "password": { "member", "key" } }, "workspace"?: { "route", "default"? } } } } (contexts/project/gallery.md PROJECT-GALLERY-7 step 2b)`)
     let json: unknown
     try {
         json = JSON.parse(text)
@@ -189,7 +189,7 @@ export interface LookIndexShot {
 
 /** The index a look writes beside its PNGs (`index.json`): what was looked at, when, at which sha of the running dev. */
 export interface LookIndex {
-    readonly schema: "starci/app-look-index@1"
+    readonly schema: "starci/app-look-index"
     readonly app: string
     readonly env: string
     readonly web: string
@@ -200,7 +200,7 @@ export interface LookIndex {
 }
 
 /** The index of a finished look, its shots in plan order. */
-export const lookIndex = (head: Omit<LookIndex, "schema" | "shots">, shots: readonly LookIndexShot[]): LookIndex => ({ schema: "starci/app-look-index@1", ...head, shots })
+export const lookIndex = (head: Omit<LookIndex, "schema" | "shots">, shots: readonly LookIndexShot[]): LookIndex => ({ schema: "starci/app-look-index", ...head, shots })
 
 /** Whether a settled URL is the app's sign-in page (the look then saw the signed-out app, not the screen). */
 export const signedOut = (landed: string): boolean => /\/(login|sign-?in)(\/|$)/iu.test(new URL(landed).pathname)
@@ -338,7 +338,7 @@ export const appLookVerb = defineVerb({
     summary: "look at the running dev stack with real data (PROJECT-GALLERY-7 step 2b): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome under a shoot slot, write PNGs and index.json (route, width, time, dev sha) into .starciwork/evidence/look/ or --out; never starts a server",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/app-look@1",
+    schema: "starci/app-look",
     flags: {
         app: { kind: "string", summary: "the app: its hfs.json project or folder name, or its folder (default: the app around the working folder)" },
         env: { kind: "string", summary: "the unit (<env>/<stack>) of gallery/look.json to look at; a bare environment holding one stack names it (default dev)" },

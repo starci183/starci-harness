@@ -13,7 +13,7 @@ import type { SeatRow } from "./seats.js"
 import { getTask, recordEvent, setStatus } from "./tasks.js"
 
 const livenessSchema = z.object({
-    schema: z.literal("starci/liveness@1"),
+    schema: z.literal("starci/liveness"),
     launchGraceSeconds: z.number().nonnegative(),
     pingDeadlineSeconds: z.number().positive(),
     activeStaleMinutes: z.number().positive(),

@@ -13,10 +13,10 @@ import { loadRouting } from "./routing.js"
 import type { ResultStatus, TaskStatus } from "./tasks.js"
 
 /** The schema tag of a workflow file: the Kernel's goal and its graph of contracts. */
-export const WORKFLOW_SCHEMA = "starci/workflow@1"
+export const WORKFLOW_SCHEMA = "starci/workflow"
 
 /** The schema tag of a change file: add, edit, remove (keepEffect: no revert), retry or accept (a stale task) tasks of a running workflow. */
-export const CHANGE_SCHEMA = "starci/workflow-change@1"
+export const CHANGE_SCHEMA = "starci/workflow-change"
 
 /** How the harness runs the tasks of a workflow: Orca worker seats, or the chat agent itself one task at a time. */
 export type Runner = "orca" | "inline"

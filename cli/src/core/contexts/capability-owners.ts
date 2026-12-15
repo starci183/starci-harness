@@ -13,7 +13,7 @@ import { Refusal } from "../../shared/errors.js"
 export const CAPABILITIES_FILE = join("harness", "capabilities.yaml")
 
 const registrySchema = z.object({
-    schema: z.literal("starci/capabilities@1"),
+    schema: z.literal("starci/capabilities"),
     capabilities: z.array(
         z.object({
             id: z.string(),

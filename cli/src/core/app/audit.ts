@@ -7,7 +7,7 @@ export const appAuditVerb = defineVerb({
     summary: "run the production dependency audit and judge it against .starcistacks/security/audit-exceptions.yaml (time-boxed, owner-approved exceptions)",
     effect: "remote",
     roles: WRITERS,
-    schema: "starci/app-audit@1",
+    schema: "starci/app-audit",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "audit", flags.args, false),

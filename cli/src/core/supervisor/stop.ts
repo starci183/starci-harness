@@ -9,7 +9,7 @@ export const supervisorStopVerb = defineVerb({
     summary: "close the project's [Supervisor] tab, its agent with it, and retire its record (--abandon: a reserved launch Orca gave no receipt for)",
     effect: "host",
     roles: ["owner"],
-    schema: "starci/supervisor-stop@1",
+    schema: "starci/supervisor-stop",
     flags: {
         abandon: { kind: "boolean", summary: "retire a reservation whose launch has no terminal receipt, after checking Orca by hand" },
         project: { kind: "string", summary: "any checkout or worktree of the project's repositories (default: the working directory)" },

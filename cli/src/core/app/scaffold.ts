@@ -7,7 +7,7 @@ export const appScaffoldVerb = defineVerb({
     summary: "create a StarCi app in its own Git repository (its first commit on main, dev checked out)",
     effect: "local-write",
     roles: ["owner", "supervisor"],
-    schema: "starci/app-scaffold@1",
+    schema: "starci/app-scaffold",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "scaffold", flags.args, false),

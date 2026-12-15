@@ -13,7 +13,7 @@ export const laneIntoVerb = defineVerb({
     summary: "print the branch the repository's lanes land into: dev, or the integration branch devSync.repos.<repo>.landInto of the local settings names (the managed pre-push hook reads it to judge a push of that branch at the fast level)",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/lane-into@1",
+    schema: "starci/lane-into",
     flags: {
         dir: { kind: "string", summary: "a checkout of the repository (default: the current folder)" },
     },

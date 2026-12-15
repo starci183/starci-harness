@@ -62,7 +62,7 @@ const profileSchema = z.object({
 export type Profile = z.infer<typeof profileSchema>
 
 const qualitySchema = z.strictObject({
-    schema: z.literal("starci/quality-policy@1"),
+    schema: z.literal("starci/quality-policy"),
     runtime: z.object({ stepTimeoutSeconds: z.number().int().positive().max(3600), compositionRules: z.array(z.string().min(1)),
         /** Package folders with no ESLint config, linted by the compiler's unused checks over each of their tsconfigs (core/check/scope.ts compilerLintPackage). */
         compilerLint: z.array(z.string().min(1)).default([]),
@@ -83,7 +83,7 @@ const qualitySchema = z.strictObject({
 export type QualityPolicy = z.infer<typeof qualitySchema>
 
 const canonSchema = z.object({
-    schema: z.literal("starci/canon-policy@1"),
+    schema: z.literal("starci/canon-policy"),
     stacks: z.record(z.string().min(1), z.partialRecord(z.enum(CANON_TOOLS), z.string().regex(/^@[a-z0-9-]+\/[a-z0-9.-]+$/))),
 })
 
@@ -168,7 +168,7 @@ export type OptionalGatesPolicy = z.infer<typeof optionalGates>
 export type BranchProfilePolicy = z.infer<typeof branchProfiles>
 
 const looseningSchema = z.object({
-    schema: z.literal("starci/loosening-policy@1"),
+    schema: z.literal("starci/loosening-policy"),
     banned: z.array(z.enum(LOOSENING_MARKERS)).min(1),
     scan: z.object({ maxFileBytes: z.number().int().positive() }),
     branchProfiles,
@@ -178,7 +178,7 @@ const looseningSchema = z.object({
 
 // A project's overlay may narrow the branch profiles (fewer branches, fewer gates), never widen them.
 const looseningOverlay = z.object({
-    schema: z.literal("starci/loosening-policy@1"),
+    schema: z.literal("starci/loosening-policy"),
     banned: z.array(z.enum(LOOSENING_MARKERS)).optional(),
     branchProfiles: z.object({ branches: z.array(branchName).optional(), gates: z.array(z.enum(POLISH_GATES)).optional() }).optional(),
     optionalGates: z.object({ gates: z.array(z.enum(OPTIONAL_GATES)).optional() }).optional(),
@@ -196,7 +196,7 @@ export type SecurityException = z.infer<typeof securityException>
 const envelopeMode = z.enum(["allowed", "refused"])
 
 const securitySchema = z.object({
-    schema: z.literal("starci/security-policy@1"),
+    schema: z.literal("starci/security-policy"),
     sopsEnvelopes: z.object({ default: envelopeMode, profiles: z.record(z.string(), envelopeMode).optional() }),
     neverRead: z.array(z.string().min(1)),
     secretKeys: z.array(z.string().regex(/^[A-Z_][A-Z0-9_]*$/)),
@@ -208,7 +208,7 @@ const securitySchema = z.object({
 })
 
 const securityOverlay = z.object({
-    schema: z.literal("starci/security-policy@1"),
+    schema: z.literal("starci/security-policy"),
     neverRead: z.array(z.string().min(1)).optional(),
     exceptions: z.array(securityException).optional(),
 })

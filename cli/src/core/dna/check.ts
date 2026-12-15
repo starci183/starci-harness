@@ -207,7 +207,7 @@ export const dnaCheckVerb = defineVerb({
     summary: "measure rendered UI (a built Storybook, a url with --routes, a static folder or html file) against the static DNA laws of the Grammar contract in both families, light and dark, at 1920 and 390 and, for a law that names `context.widths` (the phone laws), at 320, 360 and 390; red per law id with element path and measured vs wanted",
     effect: "local-write",
     roles: EVERYONE,
-    schema: "starci/dna-check@2",
+    schema: "starci/dna-check",
     flags: {
         target: { kind: "string", positional: true, summary: "a url, a built Storybook folder, a static folder or one html file" },
         storybook: { kind: "string", summary: "a built Storybook folder: every story is opened" },

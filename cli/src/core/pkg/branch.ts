@@ -20,7 +20,7 @@ export const pkgBranchVerb = defineVerb({
     summary: "cut a package edit branch pkg/<app>-<topic> from harness main into its own harness worktree, where this app's session edits @starci packages; Debug alone merges, pushes and publishes it",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/pkg-branch@1",
+    schema: "starci/pkg-branch",
     flags: {
         topic: { kind: "string", summary: "what the edit is about, e.g. button-loading", required: true, positional: true },
         cwd: { kind: "string", summary: "the harness repository to branch (default the one this CLI runs from)" },

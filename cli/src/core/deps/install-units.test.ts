@@ -115,7 +115,7 @@ void test("a restore puts back the pins of every unit and reinstalls in each; a 
     const root = fixture(t)
     const plan = await planInstall(root, [{ name: "@starci/gallery", version: "0.1.21-dev.1" }], undefined)
     await applyInstall(root, plan, PORT, fakeNpm(root, { "@starci/gallery": "" }, () => LOCAL, []))
-    const record: InstallRecord = { schema: "starci/deps-install-local@1", registry: LOCAL, packages: plan.packages }
+    const record: InstallRecord = { schema: "starci/deps-install-local", registry: LOCAL, packages: plan.packages }
     const files = ["package.json", "package-lock.json", "gallery/package.json", "gallery/package-lock.json"]
     const installed = files.map((file) => readFileSync(join(root, file), "utf8"))
     await assert.rejects(applyRestore(root, record, () => Promise.reject(new Error("npm failed"))), /npm failed/)

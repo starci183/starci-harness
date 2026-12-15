@@ -18,7 +18,7 @@ export const vpsCiVerb = defineVerb({
     summary: "`ci up <id>` (or `up --local`): deploy the CI stack of a managed server that hosts the role ci (ops/vps/ci/components.yaml: a shared Jenkins controller configured as code, its plugins pinned, no Docker socket, behind the server's door with its own sealed admin password), a stack of its own (starci-ci) beside the monitoring stack, digests pinned, with its memory budget; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-ci@1",
+    schema: "starci/vps-ci",
     flags: {
         action: { kind: "string", summary: "up", required: true, positional: true },
         id: { kind: "string", summary: "the server id (a machine of settings.yaml, or its ops/vps/servers/<id>.yaml); omitted with --local", positional: true },

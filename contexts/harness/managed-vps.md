@@ -81,7 +81,7 @@ app clusters or runner registrations. Each project supplies those placements in 
 ([PROJECT-STACKS-3](../project/stacks.md#project-stacks-3-two-kinds-of-unit-each-with-its-runbook)). Keep both configuration files out of git.
 
 ```yaml
-schema: starci/vps-install@2
+schema: starci/vps-install
 resources:
   cpuThreads: 32
   memoryGiB: 64
@@ -97,9 +97,7 @@ addons:
 ```
 
 `starci vps schema` prints the structural schema. `starci vps import <id> --from <config-directory>` previews importing
-`vps/<id>.yaml`; `--execute` writes the validated declaration once. A malformed v2 file is refused. Only an absent v2 file allows
-`vps verify` to check an existing local `ops/vps/install/<id>.yaml` v1 file. Retain the old machine settings until every CLI
-sharing that installation understands [settings migration](host.md#machines).
+`vps/<id>.yaml`; `--execute` writes the validated declaration once. Missing or invalid declarations are errors. Initialize the private directory with `starci config init --execute`.
 
 Use `starci vps plan <id> --app <checkout> --app <checkout>` offline before installation. The planner validates addon targets,
 catalog requirements and guest ownership. It counts a management VM once and checks its addons inside its own allocation. Disabled
@@ -107,7 +105,7 @@ addons and undeclared repositories add no requests. Include other workloads once
 An overcommit exits 1. Disk is the requested capacity. A plan neither measures free space nor allocates resources. Verify free space,
 actual reservations, identities, limits and management authority independently. Never treat a missing checkout as a removal request.
 
-Use the individual primitives below to operate the host. The v2 plan describes placement; it does not configure the legacy host roles,
+Use the individual primitives below to operate the host. The plan describes placement; it does not configure the machine roles,
 change provider limits, issue grants or install a VM. Do not use machine-wide runner settings to flatten repositories with different
 labels or counts. Validate each application deployment against its declared cluster and existing environment controls.
 

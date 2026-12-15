@@ -17,7 +17,7 @@ export const checkSecretsVerb = defineVerb({
     summary: "scan the changed files (every file with --all) for secrets per policy/security.yaml; red with file:line and rule, never the value",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/check-secrets@1",
+    schema: "starci/check-secrets",
     flags: {
         base: { kind: "string", summary: "compare against this ref (default the branch base: origin/main on main, else the fork point from main or origin/main)" },
         all: { kind: "boolean", summary: "scan every file of the tree" },

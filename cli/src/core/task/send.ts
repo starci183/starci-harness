@@ -81,7 +81,7 @@ export const taskSendVerb = defineVerb({
     summary: "queue a fit contract as a task; --launch also starts an Orca worker on it; prints the task id",
     effect: "host",
     roles: ["kernel", "supervisor", "owner", "coordinator", "agent"],
-    schema: "starci/task-send@1",
+    schema: "starci/task-send",
     flags: {
         contract: { kind: "string", summary: "the contract json file", required: true, positional: true },
         workflow: { kind: "string", summary: "the workflow the task belongs to" },

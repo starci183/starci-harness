@@ -6,7 +6,7 @@ import { componentCommands, componentOf, readScanFacts, scanScript } from "../..
 import type { ComponentCommand, ScanFacts } from "../../harness/vps/install.js"
 import { edgeAddressOf } from "../../harness/vps/policy.js"
 import { readPlacement } from "../../harness/vps/placement-files.js"
-import { resolveVpsAddons } from "../../harness/vps/spec-v2.js"
+import { resolveVpsAddons } from "../../harness/vps/spec.js"
 import { ownerStore } from "../../harness/vps/sealed.js"
 import { loadHostRoles } from "../../harness/host-roles.js"
 import { readMachines } from "../../harness/machines.js"
@@ -46,7 +46,7 @@ export const vpsInstallVerb = defineVerb({
     summary: "`install <component> <id>`: install one component on a managed server through the verbs that already deploy it: docker (vps bootstrap, which adopts an engine already there), k3s (declared, not built: refused), edge [--ip <addr>] (vps edge up, then edge address), monitor (vps monitor up), buildkit [--repo <r>...] (starci.buildkit on in settings.yaml, host up --host, vps build-key add), runners --repo <r>... [--count <n>] [--label <l>...] (ci.gh-runners on with its settings, host up --host); a dry run until --execute, stopping at the first command that fails",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-install@2",
+    schema: "starci/vps-install",
     flags: {
         component: { kind: "string", summary: "docker | k3s | edge | monitor | buildkit | runners", required: true, positional: true },
         id: SERVER_ID,
@@ -103,7 +103,7 @@ export const vpsVerifyVerb = defineVerb({
     summary: "validate config/vps/<id>.yaml and probe the declared HTTPS URLs. Use vps plan for offline review",
     effect: "read",
     roles: READERS,
-    schema: "starci/vps-verify@1",
+    schema: "starci/vps-verify",
     flags: { id: SERVER_ID },
     run: async (_context, flags): Promise<VerbResult<VpsData>> => {
         const local = readPlacement(flags.id)
@@ -138,7 +138,7 @@ export const vpsScanVerb = defineVerb({
     summary: "the facts of a managed server, read-only over its sealed login: OS, control panel, the non-Docker listeners on 80/443, the firewall with its open TCP ports (and CSF's DOCKER), Docker and swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's keys; with the server file's ssh port, ingress and edge address and the Docker pin; judges nothing (`vps doctor` judges, the skill /install-vps decides)",
     effect: "read",
     roles: READERS,
-    schema: "starci/vps-scan@1",
+    schema: "starci/vps-scan",
     flags: { id: SERVER_ID },
     run: async (_context, flags): Promise<VerbResult<VpsData>> => {
         const scope = scopeOf(flags.id)

@@ -64,7 +64,7 @@ export const explainVerb = defineVerb({
     summary: "list the verbs available here with their flags, effect and json schema; a search term narrows the list and prints each verb's flags",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/explain@1",
+    schema: "starci/explain",
     flags: {
         term: { kind: "string", positional: true, summary: "only verbs whose command or summary contains this text, each with its flags" },
     },

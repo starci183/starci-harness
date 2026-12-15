@@ -132,7 +132,7 @@ export const doctorVerb = defineVerb({
     summary: "check Node, git, npm, gh and Orca on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starciwork",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/doctor@1",
+    schema: "starci/doctor",
     flags: {},
     run: async (context) => {
         const nodeMajor = Number(process.versions.node.split(".")[0])

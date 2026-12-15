@@ -39,7 +39,7 @@ export const budgetRaiseVerb = defineVerb({
     summary: "raise a workflow's minutes or tries ceiling (owner or Supervisor), or with --task one task's tries (owner, Supervisor or its Kernel: the way out of TRIES_EXHAUSTED); who and why are kept",
     effect: "local-write",
     roles: ["owner", "supervisor", "kernel"],
-    schema: "starci/budget-raise@1",
+    schema: "starci/budget-raise",
     flags: {
         workflow: { kind: "string", summary: "the workflow id", required: true, positional: true },
         minutes: { kind: "string", summary: "add this many minutes to the ceiling" },

@@ -46,7 +46,7 @@ export const workflowStatusVerb = defineVerb({
     summary: "one workflow: status and reason, graph version, progress, and each task's state, ledger task and why it waits",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/workflow-status@1",
+    schema: "starci/workflow-status",
     flags: {
         workflow: { kind: "string", summary: "the workflow id", required: true, positional: true },
     },

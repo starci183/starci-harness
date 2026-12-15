@@ -8,7 +8,7 @@ export const hostDownVerb = defineVerb({
     summary: "stop the named host services of ops/host.yaml (and what requires them) that declare a stop; data and volumes are never removed",
     effect: "host",
     roles: ["owner"],
-    schema: "starci/host-down@1",
+    schema: "starci/host-down",
     flags: {
         ids: { kind: "rest", summary: "the services to stop (at least one, or a stack), with what requires them" },
         stack: { kind: "string", summary: "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)" },

@@ -258,7 +258,7 @@ export const vpsServiceVerb = defineVerb({
     summary: "`service restart <id> --service <name>`: re-render and restart ONE service of a server, a host-compose project its roles turn on and the harness owns (buildkit): it judges that service alone, refuses one that is not enabled, adopted, not running or not a compose project of its own, and is a dry run until --execute that reads the server read-only and prints the files that differ with their changed lines and each container's memory limits now against the rendered ones; --execute takes the host lock (one writer per host), runs that one deployer step (`compose up -d --wait`, which recreates the container only when its rendered config or image changed: a build in flight is killed, the cache volume stays), waits for its health and touches no other service. And `service up|status|down|grant <id> --service <name>` (or `--local`): an opt-in shared service of a managed server from ops/vps/services/<name>/components.yaml (embeddings: one CPU embeddings server, qwen3-embedding:4b (2560 dimensions) pinned by digest, behind a bearer-key gate), one stack per server, its components toggled, digests pinned, refused when it does not fit the measured memory, CPUs and disk; `grant` seals its key into an app environment's member; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-service@1",
+    schema: "starci/vps-service",
     flags: {
         action: { kind: "string", summary: "up | status | down | grant | restart", required: true, positional: true },
         id: { kind: "string", summary: "the server id (its ops/vps/servers/<id>.yaml); omitted with --local", positional: true },

@@ -8,7 +8,7 @@ export const appSyncVerb = defineVerb({
     summary: "compare every managed app file and the Sonar block with their canonical template (exit 1 on drift); --execute writes them; a check kept outside ext/checks/ is named with the ext/manifest.json checks declaration to add, never moved",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/app-sync@1",
+    schema: "starci/app-sync",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => {

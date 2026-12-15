@@ -16,7 +16,7 @@ export const needsReopenVerb = defineVerb({
     summary: "reopen a rejected shared need in a new round: the waiters its rejection released are parked again and it resolves through its last resolver, whose commits the next step relays",
     effect: "local-write",
     roles: ["supervisor", "debug"],
-    schema: "starci/needs-reopen@1",
+    schema: "starci/needs-reopen",
     flags: {
         key: { kind: "string", summary: "the rejected need's key", required: true, positional: true },
         reason: { kind: "string", summary: "why the rejection no longer holds (recorded on the need)", required: true },

@@ -305,7 +305,7 @@ export const vpsSealVerb = defineVerb({
     summary: "seal a value that exists only as an age armor to a managed server's own key (the saved output of `starci app stack run-command` whose recipient is the environment's deploy.remote.serverRecipient) into key KEY of a sealed member: the server opens the armor and runs `sops set` under its key, and only the new member's ciphertext comes back to replace the member file (commit it in a lane); a dry run until --execute",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-seal@1",
+    schema: "starci/vps-seal",
     flags: {
         id: SERVER_ID,
         member: { kind: "string", summary: "the member file <app>/.starcistacks/<env>/secrets/<member>.enc.yaml, sealed to the server's key; it is rewritten with the new ciphertext", required: true },
@@ -344,7 +344,7 @@ export const vpsDeployKeyVerb = defineVerb({
     summary: "`deploy-key rotate|retire <id> --member <file>`: rotate the SSH key of a sealed CI transport member (vps-ci: VPS_SSH_KEY, VPS_KNOWN_HOSTS, VPS_HOST, VPS_USER, VPS_PORT) whose VM the managed server reaches, entirely on that server under its own key: rotate makes a new ed25519 pair there, adds the public half to the deploy user's authorized_keys over the current key (the line's options kept), proves the login, `sops set`s VPS_SSH_KEY and rewrites the member file here with the new ciphertext, printing both fingerprints; retire --fingerprint <old> removes the old key's line after a green deploy (never the member's own key); a dry run until --execute",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-deploy-key@1",
+    schema: "starci/vps-deploy-key",
     flags: {
         action: { kind: "string", summary: "rotate | retire", required: true, positional: true },
         id: { kind: "string", summary: "the server id (its ops/vps/servers/<id>.yaml) whose key the member is sealed to and which reaches the VM", required: true, positional: true },

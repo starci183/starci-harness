@@ -15,7 +15,7 @@ export const workflowStepVerb = defineVerb({
     summary: "one dispatch tick: ping running seats, verify reported tasks, dispatch newly ready ones within maxParallel, update the status (exit 1 when blocked); --loop repeats it in the foreground until done, blocked or idle",
     effect: "host",
     roles: ["owner", "kernel", "supervisor", "agent"],
-    schema: "starci/workflow-step@1",
+    schema: "starci/workflow-step",
     flags: {
         workflow: { kind: "string", summary: "the workflow id", required: true, positional: true },
         loop: { kind: "boolean", summary: "repeat the step in a foreground loop, one line per change, until done, blocked, idle or --max-ticks" },

@@ -38,7 +38,7 @@ void test("a change under be/ restarts the api, under fe/ the web, anything a pr
 })
 
 /** A dev compose that builds an object store from the app root, admitting statics/ only, beside a database image built from its own folder. */
-const IMAGE_STACK = "schema: starci/application-stacks@1\nenvironments:\n  dev/app:\n    composeFiles: [infra/compose/compose.yaml]\n"
+const IMAGE_STACK = "schema: starci/application-stacks\nenvironments:\n  dev/app:\n    composeFiles: [infra/compose/compose.yaml]\n"
 const IMAGE_COMPOSE = "services:\n  store:\n    build:\n      context: ../../../../..\n      dockerfile: .starcistacks/images/store/Dockerfile\n    image: app-store:local\n  db:\n    build: ../../../../images/db\n  cache:\n    image: redis\n"
 const IMAGE_FILES: Record<string, string> = {
     ".starcistacks/application-stacks.yaml": IMAGE_STACK,
@@ -66,7 +66,7 @@ void test("the images the dev compose builds are read from its build blocks: the
 })
 
 void test("the overlay is printed whether or not one is in effect, and names the files it changed", () => {
-    const record = { schema: "starci/deps-install-local@1" as const, registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/grammar", version: "0.52.4-local.1", pins: [{ file: "fe/package.json", field: "dependencies", spec: "0.52.3" }] }] }
+    const record = { schema: "starci/deps-install-local" as const, registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/grammar", version: "0.52.4-local.1", pins: [{ file: "fe/package.json", field: "dependencies", spec: "0.52.3" }] }] }
     assert.deepEqual(overlayOf(record), ["@starci/grammar@0.52.4-local.1"])
     assert.deepEqual(overlayFiles(record), ["fe/package.json", "package-lock.json"])
     // a pin in a subfolder package with its own lockfile (gallery/) owns that lockfile too, so the next sync never reads it as a stray change
@@ -140,7 +140,7 @@ void test("a plain sync drops a recorded overlay: the committed pins come back a
     const { checkout } = scratch(t)
     const pinned = readFileSync(join(checkout, "package.json"), "utf8")
     writeFileSync(join(checkout, "package.json"), pinned.replace("0.52.3", "0.52.4-local.1"))
-    writeInstallRecord(checkout, { schema: "starci/deps-install-local@1", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/grammar", version: "0.52.4-local.1", pins: [{ file: "package.json", field: "dependencies", spec: "0.52.3" }] }] })
+    writeInstallRecord(checkout, { schema: "starci/deps-install-local", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/grammar", version: "0.52.4-local.1", pins: [{ file: "package.json", field: "dependencies", spec: "0.52.3" }] }] })
     const dry = await devSync(request(checkout))
     assert.deepEqual(dry.data.overlayBefore, ["@starci/grammar@0.52.4-local.1"])
     assert.match(dry.message, /would restore the committed pins of package-lock\.json, package\.json \(drop the overlay @starci\/grammar@0\.52\.4-local\.1\)/u)
@@ -547,9 +547,9 @@ void test("prepareTree runs codegen then build:modules and stops at the first th
 })
 
 void test("the stack's processes are read from the pinned CLI's status envelope, and a stop takes each recorded process with its children only", () => {
-    const envelope = JSON.stringify({ schema: "starci/app-stack@1", ok: true, data: { verb: "stack", exitCode: 1, output: { verb: "status", ok: false, processes: { web: { pid: 7, startedAt: "2026-11-21T08:00:00.000Z", port: 3000, command: "npm run start" } } } } })
+    const envelope = JSON.stringify({ schema: "starci/app-stack", ok: true, data: { verb: "stack", exitCode: 1, output: { verb: "status", ok: false, processes: { web: { pid: 7, startedAt: "2026-11-21T08:00:00.000Z", port: 3000, command: "npm run start" } } } } })
     assert.deepEqual(parseStackStatus(envelope), { web: { pid: 7, startedAt: "2026-11-21T08:00:00.000Z", command: "npm run start" } })
-    assert.equal(parseStackStatus(JSON.stringify({ schema: "starci/refusal@1", ok: false, code: "STACK_USAGE", message: "no env" })), "STACK_USAGE: no env")
+    assert.equal(parseStackStatus(JSON.stringify({ schema: "starci/refusal", ok: false, code: "STACK_USAGE", message: "no env" })), "STACK_USAGE: no env")
     assert.equal(parseStackStatus("not json"), "it printed no json (not json)")
     const at = Date.parse("2026-11-21T08:00:00.000Z")
     const row = (pid: number, ppid: number, startedMs: number | null): Parameters<typeof stopTargets>[1][number] => ({ pid, ppid, name: "node.exe", workingSetMb: 1, commandLine: "node", cpuMs: null, startedMs, cwd: null })
@@ -569,7 +569,7 @@ void test("a sync that asks for the overlay already installed leaves the running
     const { checkout, pusher } = scratch(t)
     const pinned = readFileSync(join(checkout, "package.json"), "utf8")
     writeFileSync(join(checkout, "package.json"), pinned.replace("0.52.3", "0.57.1-dev.1"))
-    writeInstallRecord(checkout, { schema: "starci/deps-install-local@1", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/grammar", version: "0.57.1-dev.1", pins: [{ file: "package.json", field: "dependencies", spec: "0.52.3" }] }] })
+    writeInstallRecord(checkout, { schema: "starci/deps-install-local", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/grammar", version: "0.57.1-dev.1", pins: [{ file: "package.json", field: "dependencies", spec: "0.52.3" }] }] })
     const log: string[] = []
     const same = await devSync(request(checkout, { execute: true, restart: true, local: ["@starci/grammar@0.57.1-dev.1"] }), fakeDeps(log))
     assert.deepEqual(log, [], "no stop, no install, no prepare, no restart")
@@ -669,7 +669,7 @@ void test("a swap refused under a recorded overlay puts the overlay's pins and r
     const start = gitIn(checkout, "rev-parse", "HEAD")
     const pinned = readFileSync(join(checkout, "package.json"), "utf8")
     writeFileSync(join(checkout, "package.json"), pinned.replace("0.52.3", "0.52.4-local.1"))
-    writeInstallRecord(checkout, { schema: "starci/deps-install-local@1", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/grammar", version: "0.52.4-local.1", pins: [{ file: "package.json", field: "dependencies", spec: "0.52.3" }] }] })
+    writeInstallRecord(checkout, { schema: "starci/deps-install-local", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/grammar", version: "0.52.4-local.1", pins: [{ file: "package.json", field: "dependencies", spec: "0.52.3" }] }] })
     lockfileMoved(pusher, checkout)
     const staging = join(base, ".checkout.starci-next")
     const stage: NonNullable<DevSyncDeps["stage"]> = {
@@ -692,7 +692,7 @@ void test("the swap takes every manifest and lockfile the previous overlay had c
     const { checkout, pusher, base } = scratch(t)
     const pinned = readFileSync(join(checkout, "package.json"), "utf8")
     writeFileSync(join(checkout, "package.json"), pinned.replace("0.52.3", "0.52.4-local.1"))
-    writeInstallRecord(checkout, { schema: "starci/deps-install-local@1", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/grammar", version: "0.52.4-local.1", pins: [{ file: "package.json", field: "dependencies", spec: "0.52.3" }] }] })
+    writeInstallRecord(checkout, { schema: "starci/deps-install-local", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/grammar", version: "0.52.4-local.1", pins: [{ file: "package.json", field: "dependencies", spec: "0.52.3" }] }] })
     lockfileMoved(pusher, checkout)
     const staging = join(base, ".checkout.starci-next")
     let copied: readonly string[] = []
@@ -720,7 +720,7 @@ void test("a failed swap's mark ends a kept overlay: the next sync reinstalls no
     const { checkout } = scratch(t)
     const pinned = readFileSync(join(checkout, "package.json"), "utf8")
     writeFileSync(join(checkout, "package.json"), pinned.replace("0.52.3", "0.57.1-dev.1"))
-    writeInstallRecord(checkout, { schema: "starci/deps-install-local@1", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/grammar", version: "0.57.1-dev.1", pins: [{ file: "package.json", field: "dependencies", spec: "0.52.3" }] }] })
+    writeInstallRecord(checkout, { schema: "starci/deps-install-local", registry: "http://127.0.0.1:4873/", packages: [{ name: "@starci/grammar", version: "0.57.1-dev.1", pins: [{ file: "package.json", field: "dependencies", spec: "0.52.3" }] }] })
     writeFileSync(gitIn(checkout, "rev-parse", "--path-format=absolute", "--git-path", "starci-dev-sync-unswapped"), "x\n")
     const dry = await devSync(request(checkout, { local: ["@starci/grammar@0.57.1-dev.1"] }))
     assert.doesNotMatch(dry.message, /already installed/u)

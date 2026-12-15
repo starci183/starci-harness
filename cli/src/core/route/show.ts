@@ -46,7 +46,7 @@ export const routeShowVerb = defineVerb({
     summary: "dry-run worker or coordinator routing: tier, filters, qualification, quota, probe, scores, exploration and the chosen member; --simulate tallies n picks",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/route-show@2",
+    schema: "starci/route-show",
     flags: {
         label: { kind: "string", summary: "the label: a worker label (one op file ops/ops/<label>.md) or a coordinator seat named in routing.yaml coordinators (supervisor, kernel)", required: true },
         difficulty: { kind: "string", summary: "the measured difficulty: easy, medium, hard, insane or 1..4 (the label's floor raises it)" },

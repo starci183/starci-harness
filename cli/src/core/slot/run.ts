@@ -30,7 +30,7 @@ export const slotRunVerb = defineVerb({
     summary: "run one command while holding a machine-wide slot of a kind (npm ci under npm, a full gate or push under gate): the slot, a row of machine.sqlite, records this process's pid and start and the command's own pid as its child, and is released the moment the command ends (its exit, an error or a signal); a run killed outright leaves a row whose pid is dead, reclaimed at the next take or list",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/slot-run@1",
+    schema: "starci/slot-run",
     flags: {
         kind: { kind: "string", summary: "the slot kind (ops/slots.yaml kinds)", required: true, positional: true },
         command: { kind: "rest", summary: "the command and its arguments, after -- (npm and npx run through the heavy-command governor)", required: true },

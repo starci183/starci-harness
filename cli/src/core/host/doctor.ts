@@ -19,7 +19,7 @@ export const hostDoctorVerb = defineVerb({
     summary: "judge the host stack's networks from inside (does each service name resolve, is each service answered, is each container healthy and attached); --fix repairs what stopped answering (reconnect, restart, recreate the network) and alerts the owner on Telegram once per incident",
     effect: "host",
     roles: ["owner"],
-    schema: "starci/host-doctor@1",
+    schema: "starci/host-doctor",
     flags: {
         stack: { kind: "string", summary: "the stack of ops/host.yaml to judge (default starci: the gate and the tunnel of the embedding model share its edge network)" },
         fix: { kind: "boolean", summary: "repair what is wrong, least disruptive first: reconnect, then restart, then recreate the network (a dry run that prints the plan and the alert text unless --execute is given)" },

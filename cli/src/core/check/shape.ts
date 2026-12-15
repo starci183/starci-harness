@@ -10,7 +10,7 @@ export const checkShapeVerb = defineVerb({
     summary: "place every file of the harness tree in its slot of contexts/hfs/harness.yaml; red for an unplaced or forbidden file, a missing required slot, or a stale or expired exception",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/check-shape@1",
+    schema: "starci/check-shape",
     flags: {},
     run: async (context) => {
         const root = await repositoryRoot(context.cwd)

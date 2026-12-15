@@ -22,7 +22,7 @@ export const kernelNextVerb = defineVerb({
     summary: "drive a workflow until a decision is needed and return it (red|stale|question|conflict|goal|goal-change|escalation-answer|done) with a digest; idle after --wait",
     effect: "host",
     roles: ["kernel", "owner", "agent"],
-    schema: "starci/kernel-next@1",
+    schema: "starci/kernel-next",
     flags: {
         workflow: { kind: "string", required: true, positional: true, summary: "the workflow id" },
         wait: { kind: "string", summary: "seconds to wait for a decision before returning idle (default ops/liveness.yaml coordinators.nextWaitSeconds)" },

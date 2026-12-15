@@ -16,7 +16,7 @@ export const workflowPauseVerb = defineVerb({
     summary: "hold a running workflow's dispatch: nothing new is sent, live tasks keep running and each step still settles them; resume restarts it",
     effect: "local-write",
     roles: ["owner", "supervisor", "kernel"],
-    schema: "starci/workflow-step@1",
+    schema: "starci/workflow-step",
     flags: {
         workflow: { kind: "string", summary: "the workflow id", required: true, positional: true },
         reason: { kind: "string", summary: "why, kept as the workflow's reason while it is paused" },

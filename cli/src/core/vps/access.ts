@@ -33,7 +33,7 @@ export const vpsAddVerb = defineVerb({
     summary: "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (ops/host-roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev), no question asked, --import <ops/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write ops/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-add@1",
+    schema: "starci/vps-add",
     flags: {
         id: SERVER_ID,
         host: { kind: "string", summary: "the server's IP address or DNS name" },
@@ -65,7 +65,7 @@ export const vpsAddVerb = defineVerb({
         const dir = inventoryDir(policy, opsDir)
         const port = flags.port === undefined ? 22 : Number(flags.port)
         const document = {
-            schema: "starci/vps-server@1",
+            schema: "starci/vps-server",
             id: flags.id,
             host: flags.host,
             sshPort: port,
@@ -146,7 +146,7 @@ export const vpsGrantVerb = defineVerb({
     summary: "give one app environment deploy access to a managed server: a per-project deploy user (docker group, no sudo, no password) with a key made here, sealed into the app's .starcistacks/<env>/<stack>/secrets/vps.enc.yaml through `app secret set` (PROJECT-STACKS-5); a grant again rotates the key; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-grant@1",
+    schema: "starci/vps-grant",
     flags: { id: SERVER_ID, ...APP_AND_ENV, execute: EXECUTE },
     run: async (context, flags): Promise<VerbResult<VpsData>> => {
         const scope = scopeOf(flags.id)
@@ -178,7 +178,7 @@ export const vpsRevokeVerb = defineVerb({
     summary: "take an app environment's deploy access off a managed server: its deploy user and home are removed, so the sealed key in the app no longer logs in; a dry run until --execute, idempotent",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-revoke@1",
+    schema: "starci/vps-revoke",
     flags: { id: SERVER_ID, ...APP_AND_ENV, execute: EXECUTE },
     run: async (context, flags): Promise<VerbResult<VpsData>> => {
         const scope = scopeOf(flags.id)

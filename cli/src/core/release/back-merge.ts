@@ -97,7 +97,7 @@ export const releaseBackMergeVerb = defineVerb({
     summary: "bring main back into dev after a release train (the cli-follow commit and anything else dev lacks): a fast-forward when dev is behind, else a merge commit made in a temporary worktree, pushed to dev under the dev lock; dry until --execute",
     effect: "remote",
     roles: ["owner", "release", "coordinator", "lead"],
-    schema: "starci/release-back-merge@1",
+    schema: "starci/release-back-merge",
     flags: {
         remote: { kind: "string", summary: "the remote holding main and dev (default origin)" },
         dir: { kind: "string", summary: "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else slots.root; none configured: no lock)" },

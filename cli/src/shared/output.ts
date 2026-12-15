@@ -21,7 +21,7 @@ export interface SuccessEnvelope<T> {
 
 /** The json envelope of a refused run. */
 export interface RefusalEnvelope {
-    readonly schema: "starci/refusal@1"
+    readonly schema: "starci/refusal"
     readonly ok: false
     readonly code: string
     readonly message: string
@@ -44,7 +44,7 @@ export const printResult = <T>(mode: OutputMode, schema: string, result: VerbRes
 /** Prints a refusal in the selected mode; human output goes to stderr so pipes stay clean. */
 export const printRefusal = (mode: OutputMode, refusal: Refusal): void => {
     if (mode === "json") {
-        const envelope: RefusalEnvelope = { schema: "starci/refusal@1", ok: false, code: refusal.code, message: refusal.message }
+        const envelope: RefusalEnvelope = { schema: "starci/refusal", ok: false, code: refusal.code, message: refusal.message }
         writeLine(JSON.stringify(envelope, null, 2))
         return
     }

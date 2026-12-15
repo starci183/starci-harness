@@ -34,7 +34,7 @@ export const contextsAnchorVerb = defineVerb({
     summary: "resolve an anchor id (tabs.choose, R12, DNA-..., <file>#<heading slug>) to its text and file; with no id, judge the anchors (exit 1 on a duplicate or dangling one)",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/contexts-anchor@1",
+    schema: "starci/contexts-anchor",
     flags: {
         id: { kind: "string", positional: true, summary: "the anchor id to resolve (none: judge every anchor; exit 1 when an id names two places, or a link fragment or an eval expectation names none)" },
         cwd: { kind: "string", summary: "the tree to read instead of the harness's own (contexts/, ops/, policy/, skills/starci, docs)" },

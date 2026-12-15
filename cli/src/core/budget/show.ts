@@ -12,7 +12,7 @@ export const budgetShowVerb = defineVerb({
     summary: "each workflow of this project: minutes and tries used against its ceiling (the ops default or as raised), tasks left, and whether it is exhausted or near its ceiling",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/budget-show@1",
+    schema: "starci/budget-show",
     flags: {
         workflow: { kind: "string", summary: "only this workflow", positional: true },
     },

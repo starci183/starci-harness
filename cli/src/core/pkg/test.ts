@@ -78,7 +78,7 @@ export const pkgTestVerb = defineVerb({
     summary: "run a @starci package's own typecheck, lint and specs (npm test) in packages/<name> of this app's package edit worktree, each under a heavy-command slot; red when any fails",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/pkg-test@1",
+    schema: "starci/pkg-test",
     flags: {
         package: { kind: "string", summary: "the package, @starci/<name> or <name>", required: true, positional: true },
         worktree: { kind: "string", summary: "the package edit worktree to test (default: the newest pkg/<app>-* worktree of the harness that changes the package)" },

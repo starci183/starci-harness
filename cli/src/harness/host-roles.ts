@@ -92,7 +92,7 @@ const roleSchema = z.strictObject({
 
 const catalogSchema = z
     .strictObject({
-        schema: z.literal("starci/host-roles@1"),
+        schema: z.literal("starci/host-roles"),
         waitSeconds: z.number().int().positive(),
         roles: z.record(z.string().regex(NAME), roleSchema),
         local: z.strictObject({ roles: z.array(z.string().regex(NAME)).min(1), services: z.record(z.string().regex(SERVICE_ID), z.boolean()).default({}) }),

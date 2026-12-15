@@ -13,7 +13,7 @@ import { getTask, hostHeldAttempt, latestAttempt, resultOf } from "./tasks.js"
 import { getWorkflow, graphOf } from "./workflow.js"
 
 /** The schema tag of ops/routes.yaml. */
-export const ROUTES_SCHEMA = "starci/routes@1"
+export const ROUTES_SCHEMA = "starci/routes"
 
 /** The causes of a decision on a task, by decision kind (ops/routes.yaml says what each means; causeOf reads them). */
 const CAUSES = { red: ["findings", "failed", "rejected", "no-report"], question: ["blocked", "mismatch"] } as const

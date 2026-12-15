@@ -369,7 +369,7 @@ export interface VerifyRun {
 export const VERDICT_ARTIFACT = "cache-verify-verdict"
 export const VERDICT_FILE = "verify-verdict.json"
 /** The version of the verdict file; another one is unreadable, so it distrusts every record. */
-export const VERDICT_SCHEMA = "starci/check-verdict@1"
+export const VERDICT_SCHEMA = "starci/check-verdict"
 
 /** One cached step of one node, as the verdict names it: `dir` is the node folder, `step` the folder of `CACHED_STEPS`. */
 export interface StepRef {

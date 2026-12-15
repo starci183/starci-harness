@@ -9,7 +9,7 @@ export const supervisorAttachVerb = defineVerb({
     summary: "attach the project's reserved Supervisor agent terminal and create its Run and task",
     effect: "host",
     roles: ["supervisor"],
-    schema: "starci/supervisor@1",
+    schema: "starci/supervisor",
     flags: {
         launch: { kind: "string", required: true, summary: "the launch id supplied in the generated Supervisor brief" },
         project: { kind: "string", summary: "any checkout or worktree of the project's repositories (default: the working directory)" },

@@ -87,14 +87,14 @@ const submitLine = (repo: string, name: string): string => `starci supervisor su
 export const rulingCommand = (repo: string, decisionId: string): string => submitLine(repo, decisionId)
 
 /**
- * A Supervisor goal-change of a workflow (starci/command@1), based on its current goal version: the given text, else the
+ * A Supervisor goal-change of a workflow (starci/command), based on its current goal version: the given text, else the
  * current goal kept, with the goal's acceptance and scope kept, answering `answers` with `note`.
  */
 const goalChangeOf = (db: DatabaseSync, workflowId: string, change: { readonly prefix: string; readonly text?: string; readonly answers?: readonly string[]; readonly note?: string }): Record<string, unknown> => {
     const workflow = getWorkflow(db, workflowId)
     const goal = currentGoal(db, workflow.id, workflow.header, workflow.goalVersion)
     return {
-        schema: "starci/command@1",
+        schema: "starci/command",
         cmdId: `${change.prefix}-${randomBytes(3).toString("hex")}`,
         kind: "goal-change",
         workflow: workflow.id,

@@ -16,7 +16,7 @@ export const hostCatalogVerb = defineVerb({
     summary: "`catalog list`: the addon catalog (ops/host-config/catalog: 13 categories, each tool's platforms, install, pinned version, limits and UI host); `catalog test --id <id> | --all`: deploy entries with what they require into a throwaway docker:dind (swarm, docker) or rancher/k3s (k3s) sandbox on this machine's docker, judge them running, and remove the sandbox; never a real host",
     effect: "local-write",
     roles: EVERYONE,
-    schema: "starci/host-catalog@1",
+    schema: "starci/host-catalog",
     flags: {
         action: { kind: "string", summary: "list | test", required: true, positional: true },
         id: { kind: "list", summary: "a catalog entry to test (repeat)" },

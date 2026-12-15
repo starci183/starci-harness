@@ -132,7 +132,7 @@ export const vpsMonitorVerb = defineVerb({
     summary: "`monitor up <id>` (or `up --local`): deploy the shared monitoring stack of a managed server (ops/vps/monitor/components.yaml: Prometheus, Alertmanager to each app's own Telegram bot (monitoring.alerts; held behind a null receiver until one is ready), the two-way monitor bot when an app has a bot ready, Grafana, Loki, Alloy, node-exporter, cAdvisor, a read-only socket proxy, and the optional components its file turns on), digests pinned, with its memory budget; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-monitor@1",
+    schema: "starci/vps-monitor",
     flags: {
         action: { kind: "string", summary: "up", required: true, positional: true },
         id: { kind: "string", summary: "the server id (its ops/vps/servers/<id>.yaml); omitted with --local", positional: true },

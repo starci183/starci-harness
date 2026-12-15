@@ -53,7 +53,7 @@ export const vpsExecVerb = defineVerb({
     summary: "run a local script file as root on a managed server over its sealed login (sudo -n when the login is the ops user), its output streamed and redacted, one line appended to <runtime>/vps-exec.log: the escape hatch when no `starci vps` primitive fits, never raw ssh; without --execute it prints the script and its sha256 and runs nothing",
     effect: "remote",
     roles: OWNER,
-    schema: "starci/vps-exec@1",
+    schema: "starci/vps-exec",
     flags: {
         id: SERVER_ID,
         script: { kind: "string", summary: "the local script file (bash, run under set -euo pipefail)", required: true },

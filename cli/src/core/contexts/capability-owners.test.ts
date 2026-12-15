@@ -5,7 +5,7 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { capabilityGaps } from "./capability-owners.js"
 
-const REGISTRY = `schema: starci/capabilities@1
+const REGISTRY = `schema: starci/capabilities
 capabilities:
   - id: git-merge-or-abort
     summary: merge a ref and abort on a conflict

@@ -381,7 +381,7 @@ export const devSyncRunnerVerb = defineVerb({
     summary: "the debounced dev sync of an app's dev checkout: --request marks the checkout as wanting a sync and starts its one runner detached (lane gate --land does this after a landing); the runner waits devSync.debounceSeconds (120 s) with no newer landing, stops the checkout's stray dev servers, syncs once to the newest origin/dev (dev sync --execute: the new tree built first, the api and web swapped last) and writes its status, a failure with its reason; --status prints it",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/dev-sync-runner@1",
+    schema: "starci/dev-sync-runner",
     flags: {
         dir: { kind: "string", summary: "the app's dev checkout (default: the current one)" },
         request: { kind: "boolean", summary: "mark the checkout as wanting a sync and start its runner detached when none runs" },

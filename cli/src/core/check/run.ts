@@ -147,7 +147,7 @@ export const checkRunVerb = defineVerb({
     summary: "run the runtime tier of the project's policy profile over the scope of the diff, or of the given paths when the diff changes nothing, building first the workspace dependencies whose entries are missing (the CI tier runs on CI after the push)",
     effect: "local-write",
     roles: EVERYONE,
-    schema: "starci/check-run@1",
+    schema: "starci/check-run",
     flags: {
         base: { kind: "string", summary: "compare against this ref (default the branch base: origin/main on main, else the fork point from main or origin/main)" },
         all: { kind: "boolean", summary: "check every package and scan every file, not only the changed ones" },

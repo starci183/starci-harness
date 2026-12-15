@@ -76,7 +76,7 @@ void test("the install record lands in the untracked tool cache, never in .starc
     assert.ok(file.startsWith(cache), `${file} is under the tool cache ${cache}`)
     assert.ok(!file.includes(".starciwork"))
     assert.equal(readInstallRecord(root), undefined)
-    const record = { schema: "starci/deps-install-local@1" as const, registry: "http://127.0.0.1:4873", packages: [{ name: "starci-harness", version: "1.1.0-alpha.91", pins: [{ file: "package.json", field: "devDependencies", spec: "1.1.0-alpha.90" }] }] }
+    const record = { schema: "starci/deps-install-local" as const, registry: "http://127.0.0.1:4873", packages: [{ name: "starci-harness", version: "1.1.0-alpha.91", pins: [{ file: "package.json", field: "devDependencies", spec: "1.1.0-alpha.90" }] }] }
     writeInstallRecord(root, record)
     assert.deepEqual(readInstallRecord(root), record)
     assert.equal(existsSync(join(root, ".starciwork")), false)

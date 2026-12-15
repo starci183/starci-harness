@@ -42,7 +42,7 @@ export const seatListVerb = defineVerb({
     summary: "list the seats of this project's ledger with each one's liveness from its recorded pings; --live asks Orca for each open seat's worker state",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/seat-list@1",
+    schema: "starci/seat-list",
     flags: {
         live: { kind: "boolean", summary: "ask Orca (worker-show) for the state of every open seat; nothing is recorded" },
     },

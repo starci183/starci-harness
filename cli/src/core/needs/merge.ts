@@ -17,7 +17,7 @@ export const needsMergeVerb = defineVerb({
     summary: "fold shared need <from> into <into> when two workers named one need differently: its waiters move, <from> ends merged and later reports of it join <into>",
     effect: "local-write",
     roles: ["kernel", "supervisor", "owner", "debug"],
-    schema: "starci/needs-merge@1",
+    schema: "starci/needs-merge",
     flags: {
         into: { kind: "string", summary: "the key that stays", required: true, positional: true },
         from: { kind: "string", summary: "the key folded into it", required: true, positional: true },

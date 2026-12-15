@@ -47,19 +47,19 @@ The goal is that the file's `verify` URLs answer 200.
 | `starci vps swarm init <id>` | a one-manager swarm and the edge network |
 | `starci host up --host <id>` | every missing service of the machine's roles, each with its rollback; running ones adopted |
 | `starci vps plan <id> [--app <checkout>]...` | offline platform, addon, runner and VM budget, one app checkout per flag |
-| `starci vps verify <id>` | declarative checks and HTTPS probes, plus the machine role comparison for legacy v1 |
+| `starci vps verify <id>` | declarative checks and HTTPS probes |
 | `starci vps exec <id> --script <file>` | the escape hatch, as above |
 
 ## 1. The file
 
-- Use the private `config/vps/<id>.yaml`. Initialize the directory with `starci config migrate` (preview first), then import a reviewed file with
+- Use the private `config/vps/<id>.yaml`. Initialize the directory with `starci config init` (preview first), then import a reviewed file with
   `starci vps import <id> --from <config-folder>` (add `--execute` to create it). Keep this directory out of git.
 - Start offline with `starci vps plan <id> --app <checkout>` for all participating checkouts. Include unrelated reservations via
   `--reserved cpus,memoryGiB,diskGiB`. Reconcile the result with the scan, disk usage and existing assignments before any change.
   A passing plan gives no authority to allocate resources. An omitted app or disabled addon never requests removal.
 - Compare every addon with its named platform and deployed limits. Use the owner verb for the component. Legacy role writes do not
   implement per-repository labels or counts. Never collapse several projects into a machine-wide runner setting.
-- `starci vps verify <id>` validates the local file and probes declared HTTPS URLs. A v1 file is used only when no v2 file exists.
+- `starci vps verify <id>` validates the local file and probes declared HTTPS URLs. Missing or invalid declarations are refused.
 - No inventory entry yet (`VPS_SERVER_UNKNOWN` or a login refusal): the owner runs `starci vps add <id> ...` (managed-vps.md "Keys,
   never passwords"). Never ask for or type a password or a key.
 - Change what the box should run in the file, never on the box.
@@ -78,7 +78,6 @@ right.
 
 | the scan says | the file says | call |
 |---|---|---|
-| `vps verify` says settings.yaml differs | any | that `starci vps add\|set ...` line (local, no `--execute`) |
 | `docker none` | any | `starci vps install docker <id>` (bootstrap): it installs Docker at its pin and adapts to a panel (keeps its sshd logins, adds ports to its firewall without a reload, lfd instead of fail2ban) |
 | the firewall is active and its `tcp in` lacks the ssh port, or 80/443 with `edge` on | `firewall: append` or `own` | `starci vps bootstrap <id>` (adds the ports; never reloads or restarts the firewall) |
 | `firewall none` on a box with nothing else | any | `starci vps bootstrap <id>` (writes the firewall) |

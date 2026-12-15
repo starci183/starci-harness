@@ -1,12 +1,12 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { Refusal } from "../../shared/errors.js"
-import { parseVpsSpec, resolveVpsAddons, vpsSpecSchema } from "./spec-v2.js"
+import { parseVpsSpec, resolveVpsAddons, vpsSpecSchema } from "./spec.js"
 
 const file = "config/vps/box-1.yaml"
 const limits = { cpus: 1, memoryGiB: 2 }
 const host = {
-    schema: "starci/vps-install@2",
+    schema: "starci/vps-install",
     resources: { cpuThreads: 8, memoryGiB: 16, reserve: limits },
     k3ses: true,
     platforms: {
@@ -27,7 +27,7 @@ const rejected = (raw: unknown): void => {
     assert.throws(() => parseVpsSpec(raw, file), (error: unknown) => error instanceof Refusal && error.code === "VPS_INSTALL_INVALID" && error.message.includes(file))
 }
 
-void test("VPS v2 charges each shared guest once and omits disabled services", () => {
+void test("VPS charges each shared guest once and omits disabled services", () => {
     const spec = parseVpsSpec(host, file)
     assert.equal(spec.shared, true)
     assert.equal(spec.resources.reserve.diskGiB, 0)
@@ -40,8 +40,10 @@ void test("VPS v2 charges each shared guest once and omits disabled services", (
     assert.deepEqual(minimal.verify, [])
 })
 
-void test("VPS v2 rejects mixed legacy, CI, credential and unknown keys without reflecting their values", () => {
-    rejected({ ...host, schema: "starci/vps-install@1" })
+void test("VPS rejects mixed legacy, CI, credential and unknown keys without reflecting their values", () => {
+    rejected({ ...host, schema: "starci/another" })
+    rejected({ ...host, schema: host.schema + "@1" })
+    rejected({ ...host, schema: host.schema + "@2" })
     rejected({ ...host, buildKeys: [] })
     rejected({ ...host, ci: {} })
     rejected({ ...host, stacks: {} })
@@ -52,7 +54,7 @@ void test("VPS v2 rejects mixed legacy, CI, credential and unknown keys without 
     assert.throws(() => parseVpsSpec(invalid, file), (error: unknown) => error instanceof Refusal && !error.message.includes("hidden"))
 })
 
-void test("VPS v2 refuses ambiguous provisioning and invalid placement, including disabled placements", () => {
+void test("VPS refuses ambiguous provisioning and invalid placement, including disabled placements", () => {
     const { platforms, addons } = host
     for (const pool of [
         { ...platforms, guests: platforms.engine },
@@ -78,7 +80,7 @@ void test("VPS v2 refuses ambiguous provisioning and invalid placement, includin
     ]) rejected({ ...host, addons: { ...addons, extra: item } })
 })
 
-void test("VPS v2 enforces aggregate per-guest and physical capacity and enabled dependencies", () => {
+void test("VPS enforces aggregate per-guest and physical capacity and enabled dependencies", () => {
     const { addons } = host
     rejected({ ...host, resources: { ...host.resources, cpuThreads: 4 } })
     rejected({ ...host, resources: { ...host.resources, memoryGiB: 9 } })
@@ -92,7 +94,7 @@ void test("VPS v2 enforces aggregate per-guest and physical capacity and enabled
     assert.equal(resolveVpsAddons(valid).uses.has("restic"), true)
 })
 
-void test("VPS v2 checks monitor components, role placements and verification ownership", () => {
+void test("VPS checks monitor components, role placements and verification ownership", () => {
     const { addons } = host
     for (const components of [[], ["grafana", "grafana"], ["prometheus", "rancher"], ["prometheus", "constructor"], ["grafana"]]) {
         rejected({ ...host, addons: { ...addons, metrics: { ...addons.metrics, components } } })

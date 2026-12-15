@@ -81,7 +81,7 @@ const componentSchema = z.strictObject({
     appendCommand: z.record(z.string().regex(NAME), z.array(z.string().min(1))).optional(),
 })
 
-const fileSchema = z.looseObject({ schema: z.enum(["starci/vps-monitor@1", "starci/vps-ci@1"]), components: z.record(z.string().regex(NAME), componentSchema) })
+const fileSchema = z.looseObject({ schema: z.enum(["starci/vps-monitor", "starci/vps-ci"]), components: z.record(z.string().regex(NAME), componentSchema) })
 
 /** One component of the monitoring stack, as components.yaml declares it. */
 export type MonitorComponent = z.infer<typeof componentSchema>
@@ -107,7 +107,7 @@ export const loadMonitorComponents = (policy: VpsPolicy, opsDir: string, kind: S
     }
     const parsed = fileSchema.safeParse(raw)
     if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
-    if (parsed.data.schema !== `starci/vps-${kind}@1`) throw new Refusal("OPS_INVALID", `${file} declares ${parsed.data.schema}; the ${kind} stack's components are starci/vps-${kind}@1`)
+    if (parsed.data.schema !== `starci/vps-${kind}`) throw new Refusal("OPS_INVALID", `${file} declares ${parsed.data.schema}; the ${kind} stack's components are starci/vps-${kind}`)
     // Each stack owns one attachable network, made by its own up; a component never joins the other stack's.
     const foreign: StackName = kind === "monitor" ? "ci" : "monitor"
     for (const [name, component] of Object.entries(parsed.data.components)) if (component.networks.includes(foreign)) throw new Refusal("OPS_INVALID", `${file}: ${name} joins the network ${foreign}, which is the ${foreign} stack's own`)

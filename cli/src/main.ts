@@ -189,7 +189,7 @@ const lastResort = (error: unknown): void => {
     failed = true
     const refusal = asRefusal(error)
     const json = process.argv.includes("--json")
-    const text = json ? `${JSON.stringify({ schema: "starci/refusal@1", ok: false, code: refusal.code, message: refusal.message }, null, 2)}
+    const text = json ? `${JSON.stringify({ schema: "starci/refusal", ok: false, code: refusal.code, message: refusal.message }, null, 2)}
 ` : `${refusal.code}: ${refusal.message}
 `
     const stream = json ? process.stdout : process.stderr

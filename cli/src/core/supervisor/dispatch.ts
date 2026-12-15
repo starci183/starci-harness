@@ -24,7 +24,7 @@ export const supervisorDispatchVerb = defineVerb({
     summary: "hand one job to a [Worker] seat under the project's Supervisor: its own worktree of --repo, a task whose contract is the brief on the label's op, launched by the router (queued past projectMaxWorkers)",
     effect: "host",
     roles: ["supervisor"],
-    schema: "starci/supervisor-dispatch@1",
+    schema: "starci/supervisor-dispatch",
     flags: {
         brief: { kind: "string", required: true, summary: "the job: a file whose text is the brief, or the brief's text itself" },
         label: { kind: "string", summary: "the worker label the router and the checks go by (an op of ops/ops/; default code)" },

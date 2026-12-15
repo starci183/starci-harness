@@ -1,5 +1,5 @@
 {
-  "schema": "starci/contexts-search-eval@2",
+  "schema": "starci/contexts-search-eval",
   "threshold": { "lexical": 0.92, "hybrid": 0.95 },
   "questions": [
     { "q": "when may a connected root Page block and its Base take children instead of a shape node record", "expect": ["FE-FUNCTION-2", "R324", "contexts/ui/components/page-header.md#choose"], "miss": { "on": "2026-11-02", "what": "the generic block children ban contradicted the documented one-level page composition while Base shape records skipped rendered-tree validation", "cause": ["no-enforcer"], "fix": ["FE-FUNCTION-2", "FE-ARCHITECTURE-3", "R324"] } },

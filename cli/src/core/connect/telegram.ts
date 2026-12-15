@@ -55,7 +55,7 @@ export const connectTelegramVerb = defineVerb({
     summary: "the owner's Telegram channel: discover-chat stores the owner's chat, status reports it, notify sends the notices due once, bridge runs the bridge (run) or reports it (status)",
     effect: "remote",
     roles: ["owner", "supervisor", "debug"],
-    schema: "starci/telegram-channel@1",
+    schema: "starci/telegram-channel",
     flags: {
         action: { kind: "string", required: true, positional: true, summary: "discover-chat, status, notify or bridge" },
         mode: { kind: "string", positional: true, summary: `bridge: ${BRIDGE_MODES.join(" or ")}` },

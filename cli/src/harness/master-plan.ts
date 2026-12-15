@@ -13,7 +13,7 @@ import { Refusal } from "../shared/errors.js"
 export const MASTER_PLAN_FILE = ".starciwork/master-plan.yaml"
 
 /** The schema tag of a Master Plan. */
-export const MASTER_PLAN_SCHEMA = "starci/master-plan@1"
+export const MASTER_PLAN_SCHEMA = "starci/master-plan"
 
 /** The nine layers, in the order the file holds them: a later layer never contradicts an earlier one. */
 export const MASTER_PLAN_LAYERS = ["business", "tech", "patterns", "ui", "data", "testing", "security", "observability", "domains"] as const

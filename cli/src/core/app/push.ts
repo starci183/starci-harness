@@ -277,7 +277,7 @@ export const appPushVerb = defineVerb({
     summary: "push once: a landing on dev (every pushed ref dev, a lane branch or the integration branch the repository's lanes land into) runs no check of its own, and its pre-push hook runs the fast level once (app check --level dev); any other push (main, a release tag, another branch) first runs app check --env prod --level full, commits the cache records a real run writes as their own commit, then git push (its pre-push hook finds nothing to refuse); refuses a tree with uncommitted work or a red check",
     effect: "remote",
     roles: WRITERS,
-    schema: "starci/app-push@1",
+    schema: "starci/app-push",
     flags: FLAGS,
     run: (context: VerbContext, flags): Promise<VerbResult<PushOutcome>> => {
         const ports = realPorts(context.cwd, context.progress)

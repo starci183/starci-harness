@@ -93,7 +93,7 @@ const escalationSchema = z
 export type Escalation = z.infer<typeof escalationSchema>
 
 const commandSchema = z.strictObject({
-    schema: z.literal("starci/command@1"),
+    schema: z.literal("starci/command"),
     cmdId: z.string().regex(/^[\w.:-]{6,80}$/, "cmdId is 6..80 of letters, digits, _ . : -"),
     kind: z.enum([...KERNEL_COMMANDS, ...SUPERVISOR_COMMANDS]),
     workflow: z.string().min(1),

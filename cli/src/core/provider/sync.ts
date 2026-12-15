@@ -19,7 +19,7 @@ export const providerSyncVerb = defineVerb({
     summary: "read provider usage from Orca's account list now (or a saved reply) into each pool's quota windows, and the ledgers' ended attempts into member outcomes",
     effect: "local-write",
     roles: ["owner", "kernel", "supervisor"],
-    schema: "starci/provider-sync@1",
+    schema: "starci/provider-sync",
     flags: {
         file: { kind: "string", summary: "a saved `orca account list --json` reply to read instead of calling Orca" },
     },

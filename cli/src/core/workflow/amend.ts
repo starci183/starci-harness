@@ -145,7 +145,7 @@ export const amendWithRelays = async (context: VerbContext, workflowId: string, 
  * drop and the revert nodes of dropped done tasks; graph version n+1 is recorded atomically on `--based-on` (STALE when the
  * graph moved), idempotent by `--cmd-id`, inside the goal's scope ceiling (SCOPE_EXCEEDED) and keeping its deliverables
  * (GOAL_SHRUNK). `--change <file>` applies a
- * workflow-change@1 file (add, edit, remove, retry, accept) instead. The live tasks of redo-live, redo and drop are cancelled
+ * workflow-change file (add, edit, remove, retry, accept) instead. The live tasks of redo-live, redo and drop are cancelled
  * through task cancel (fenced, preserved, released); stale tasks are never cancelled, the Kernel decides. Dispatch resumes.
  */
 export const workflowAmendVerb = defineVerb({
@@ -153,12 +153,12 @@ export const workflowAmendVerb = defineVerb({
     summary: "replan a workflow from a desired graph (--desired, --based-on) or a change file: reconcile by task key, record graph n+1, cancel what is dropped or redone live, resume; --goal records goal n+1 instead",
     effect: "host",
     roles: ["owner", "kernel", "supervisor"],
-    schema: "starci/workflow-amend@1",
+    schema: "starci/workflow-amend",
     flags: {
         workflow: { kind: "string", summary: "the workflow id", required: true, positional: true },
-        desired: { kind: "string", summary: "the desired graph: a whole starci/workflow@1 file of the same id (needs --based-on)" },
-        change: { kind: "string", summary: "a starci/workflow-change@1 file (add, edit, remove, retry, accept), or a whole workflow file" },
-        goal: { kind: "string", summary: "a starci/goal-change@1 file, yaml or json: record goal n+1 (goal text, acceptance, scope ceiling) based on goal n (--based-on); owner and Supervisor only" },
+        desired: { kind: "string", summary: "the desired graph: a whole starci/workflow file of the same id (needs --based-on)" },
+        change: { kind: "string", summary: "a starci/workflow-change file (add, edit, remove, retry, accept), or a whole workflow file" },
+        goal: { kind: "string", summary: "a starci/goal-change file, yaml or json: record goal n+1 (goal text, acceptance, scope ceiling) based on goal n (--based-on); owner and Supervisor only" },
         "based-on": { kind: "string", summary: "the graph version the replan was built on (with --goal: the goal version); STALE when the workflow moved past it" },
         "cmd-id": { kind: "string", summary: "the command id: the same id again returns the graph version it recorded" },
         "keep-effect": { kind: "string", summary: "comma list of removed keys whose committed effect stays (no revert node)" },
@@ -178,7 +178,7 @@ export const workflowAmendVerb = defineVerb({
         const file = resolve(context.cwd, named)
         const ops = loadOps()
         const source = readPlanSource(file, ops)
-        if (flags.desired !== undefined && source.kind !== "workflow") throw new Refusal("WORKFLOW_INVALID", `${file} is a change file; --desired takes a whole starci/workflow@1 file (a change file goes to --change)`)
+        if (flags.desired !== undefined && source.kind !== "workflow") throw new Refusal("WORKFLOW_INVALID", `${file} is a change file; --desired takes a whole starci/workflow file (a change file goes to --change)`)
         const ask: AmendAsk = { root, workflowId: flags.workflow, file, source, ops, place, basedOn, cmdId: flags["cmd-id"], keepEffect: keyList(flags["keep-effect"]), accepts: keyList(flags.accept) }
         return amend(context, ask)
     },

@@ -12,7 +12,7 @@ export const appCodemodVerb = defineVerb({
     summary: "run an app migration: a Grammar codemod by version (v0540; --list; --from <installed> --to <target> runs every one between) or a harness codemod by name; dry until --execute, cases left for a person are marked and listed",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/app-codemod@1",
+    schema: "starci/app-codemod",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "codemod", flags.args, true),

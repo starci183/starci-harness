@@ -112,7 +112,7 @@ export const componentOf = (name: string): Component => {
  * The commands that install one component on a server, in order: the existing verbs, mapped thinly. A service of the role catalog is turned
  * on in this host's settings.yaml first (`vps set`, local) and then deployed by `host up --host <id>`, which deploys every missing service of the
  * machine's roles with its rollback and adopts one found running. `current` is the machine's settings.yaml entry; none refuses a service
- * component (the machine is registered first, `vps verify <id>` prints its `vps add`).
+ * component until `vps add` registers the machine.
  */
 export const componentCommands = (catalog: HostRoles, component: Component, id: string, current: Machine | undefined, options: ComponentOptions): ComponentCommand[] => {
     const hostUp: ComponentCommand = { argv: ["host", "up", "--host", id], local: false, why: "deploys every missing service of the machine's roles, each with its rollback; running ones are adopted" }

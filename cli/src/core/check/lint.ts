@@ -13,7 +13,7 @@ export const checkLintVerb = defineVerb({
     summary: "lint the changed source files, each with the nearest ESLint config up to the repository root (every file of each package with --all)",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/check-lint@1",
+    schema: "starci/check-lint",
     flags: {
         base: { kind: "string", summary: "compare against this ref (default the branch base: origin/main on main, else the fork point from main or origin/main)" },
         all: { kind: "boolean", summary: "lint every package in full" },

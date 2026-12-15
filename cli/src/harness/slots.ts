@@ -47,7 +47,7 @@ const kindSchema = z.strictObject({
 
 const slotsSchema = z
     .strictObject({
-        schema: z.literal("starci/slots@1"),
+        schema: z.literal("starci/slots"),
         root: z.string().min(1).nullable(),
         kinds: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), kindSchema),
         reap: z.strictObject({ graceMinutes: z.number().positive() }).optional(),
@@ -73,7 +73,7 @@ export type SlotRules = z.infer<typeof slotsSchema>
 export type SlotKind = z.infer<typeof kindSchema>
 
 /** The schema of ops/slots.yaml. */
-export const SLOTS_SCHEMA = "starci/slots@1"
+export const SLOTS_SCHEMA = "starci/slots"
 
 /** Loads and validates ops/slots.yaml from the ops folder (STARCI_OPS_DIR honoured). */
 export const loadSlotRules = (dir: string = locateOps()): SlotRules => {

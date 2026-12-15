@@ -7,7 +7,7 @@ export const appArtifactVerb = defineVerb({
     summary: "print the content key of one built artifact (key --kind image|chart --name <name> --file <Dockerfile>|--path <chart folder>): the git blob ids of what it is made from, so an artifact whose key is already built is retagged, never built again",
     effect: "read",
     roles: WRITERS,
-    schema: "starci/app-artifact@1",
+    schema: "starci/app-artifact",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "artifact", flags.args, false),

@@ -31,7 +31,7 @@ export const contractCheckVerb = defineVerb({
     summary: "judge whether a contract is fit to send: schema, label, presets, concrete allowPaths, its op's base kept, the context budget, a harness-observed behavioural check",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/contract-check@1",
+    schema: "starci/contract-check",
     flags: {
         file: { kind: "string", summary: "the contract json file", required: true, positional: true },
     },

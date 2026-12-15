@@ -21,7 +21,7 @@ export const workflowStartVerb = defineVerb({
     summary: "start a defined workflow: orca (from the terminal of its project's Supervisor) makes its one worktree and launches its [Kernel] agent; inline prints the next task",
     effect: "host",
     roles: ["owner", "supervisor", "kernel"],
-    schema: "starci/workflow-step@1",
+    schema: "starci/workflow-step",
     flags: {
         workflow: { kind: "string", summary: "the workflow id", required: true, positional: true },
     },

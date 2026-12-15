@@ -167,7 +167,7 @@ void test("a failed package is reported and the rest of the line is published: o
         const overlay = ["@starci/eslint-canon-fe@9.22.1-dev.37", "@starci/eslint-grammar-core@0.55.1-dev.3", "@starci/hfs@6.17.9-dev.9"]
         writeFileSync(settings, `${JSON.stringify({ devSync: { local: overlay } }, null, 2)}\n`)
         const files = { record: join(folder, "dev-publish.json"), counter: join(folder, "dev-counter.json"), settings }
-        writeFileSync(files.record, `${JSON.stringify({ schema: "starci/dev-publish@1", sha: "e".repeat(40), at: "2026-11-24T00:00:00.000Z", versions: overlay })}\n`)
+        writeFileSync(files.record, `${JSON.stringify({ schema: "starci/dev-publish", sha: "e".repeat(40), at: "2026-11-24T00:00:00.000Z", versions: overlay })}\n`)
         const plan = await planDevPublish({ nodes: NODES, changed: new Set(["@starci/hfs"]), order: ORDER, overlay, asked: asked(new Set(NODES.map((one) => `${one.name}@${one.version}`))) })
         assert.deepEqual(plan.rows.map((row) => row.package), ["@starci/hfs", "@starci/eslint-canon-fe", "@starci/eslint-grammar-core", "@starci/eslint-grammar-offset-pop", "starci-harness"])
         const byDir = new Map(NODES.map((one) => [one.dir, one]))

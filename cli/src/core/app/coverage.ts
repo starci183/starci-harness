@@ -7,7 +7,7 @@ export const appCoverageVerb = defineVerb({
     summary: "merge the sharded unit coverage into one lcov report, or prove that report against the coverage tiers and the per-file floor",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/app-coverage@1",
+    schema: "starci/app-coverage",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "coverage", flags.args, false),

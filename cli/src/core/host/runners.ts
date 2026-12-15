@@ -47,7 +47,7 @@ export interface RunnerReach {
     readonly session: SshSession
 }
 
-/** The machine's runner settings: the catalog's defaults overridden by its config.yaml entry. */
+/** The machine's runner settings: the catalog's defaults overridden by its settings.yaml entry. */
 export const settingsOf = (policy: VpsPolicy, catalog: HostRoles, machine: Machine): RunnerSettings => runnerSettings(policy.runner, serviceSettings(catalog, machine, RUNNER_SERVICE))
 
 const gh = async (args: readonly string[]): Promise<{ readonly ok: boolean; readonly stdout: string; readonly why: string }> => {

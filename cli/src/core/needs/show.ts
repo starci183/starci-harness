@@ -11,7 +11,7 @@ export const needsShowVerb = defineVerb({
     summary: "show one shared need: its state, router and decision, owner and resolver with the commits it landed, why it stands there, every waiter with what it reported, and each relay of those commits onto a waiting branch",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/needs-show@1",
+    schema: "starci/needs-show",
     flags: {
         key: { kind: "string", summary: "the need key, e.g. capability:platform.http", required: true, positional: true },
         project: { kind: "string", summary: "any checkout or worktree of the project's repositories (default: the working directory)" },

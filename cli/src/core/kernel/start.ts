@@ -13,7 +13,7 @@ export const kernelStartVerb = defineVerb({
     summary: "launch (or relaunch) a running orca workflow's [Kernel] agent from the terminal of its project's Supervisor, retiring the previous Kernel seat and its tab; refuses while Orca shows one alive unless --replace",
     effect: "host",
     roles: ["owner", "supervisor"],
-    schema: "starci/kernel@1",
+    schema: "starci/kernel",
     flags: {
         workflow: { kind: "string", required: true, positional: true, summary: "the running workflow id" },
         replace: { kind: "boolean", summary: "retire the previous Kernel even while Orca shows it alive (stop, release, close its tab), then launch" },

@@ -194,7 +194,7 @@ export const checkCiVerb = defineVerb({
     summary: "read the GitHub Actions verdict of a commit (green, red, pending, cancelled, none or unreadable) and its runs, publish runs included; exit 0 only on green",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/check-ci@1",
+    schema: "starci/check-ci",
     flags: {
         sha: { kind: "string", summary: "the commit to judge (default: the commit of --ref)" },
         ref: { kind: "string", summary: "the ref whose commit is judged when no --sha is given (default HEAD)" },

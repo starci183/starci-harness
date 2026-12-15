@@ -7,7 +7,7 @@ export const appUpgradeVerb = defineVerb({
     summary: "add the test world an app lacks (on request; R12)",
     effect: "local-write",
     roles: WRITERS,
-    schema: "starci/app-upgrade@1",
+    schema: "starci/app-upgrade",
     forward: true,
     flags: FORWARDED,
     run: (context, flags) => runHfs(context, "upgrade", flags.args, false),

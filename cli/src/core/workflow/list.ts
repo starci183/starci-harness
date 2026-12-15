@@ -10,7 +10,7 @@ export const workflowListVerb = defineVerb({
     summary: "the project's workflows: runner, status, graph version, tasks done of total, and the reason of a blocked one",
     effect: "read",
     roles: EVERYONE,
-    schema: "starci/workflow-list@1",
+    schema: "starci/workflow-list",
     flags: {},
     run: async (context) => {
         const db = openExistingLedger(await repositoryRoot(context.cwd))
