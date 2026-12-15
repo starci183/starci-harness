@@ -152,17 +152,18 @@ function mergeBuildValues(values: Map<string, string>, entries: Record<string, u
   }
 }
 
-/** Only the compiler uses the rootless runner's container. Database checks still run on the runner. */
+const NODE_IMAGE = 'node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31';
+
+/** Within the build job, only the compiler runs in the container. */
 function frontendCommand(command: string, env: string, isolated: boolean): string {
   if (!isolated) return '        run: ' + command;
-  const image = 'node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31';
   const flags = [...env.matchAll(/^ +([A-Z][A-Z0-9_]*): /gmu)].map(match => '--env ' + match[1]).join(' ');
   return [
     '        shell: bash',
     '        run: |',
     '          if [[ "${{ runner.environment }}" == "self-hosted" ]]; then',
     '            docker run --rm --init --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/workspace" -w /workspace --env CI=true ' +
-      flags + ' ' + image + " sh -ec '" + command.replaceAll("'", "'\\''") + "'",
+      flags + ' ' + NODE_IMAGE + " sh -ec '" + command.replaceAll("'", "'\\''") + "'",
     '          else',
     '            ' + command,
     '          fi',
@@ -332,6 +333,7 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
   return {
     ...settings,
     ...runsOnVariables,
+    coverageContainer: runner.use !== 'github' && runner.containerizedCoverage === true ? '    container: ' + NODE_IMAGE + '\n' : '',
     pushProfileBranches: pushProfileBranches(profiles),
     planBranchProfiles: planBranchProfiles(profiles),
     lintSides: `[${scopes.join(', ')}]`,

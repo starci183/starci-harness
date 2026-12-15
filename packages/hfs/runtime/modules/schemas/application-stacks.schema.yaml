@@ -561,6 +561,10 @@ $defs:
             description: Run the frontend build on a self-hosted runner in a pinned Node image when the native compiler needs a newer libc.
             type: boolean
             default: false
+          containerizedCoverage:
+            description: Run the coverage job in the pinned Node image when the uploader requires a newer libc.
+            type: boolean
+            default: false
           labels:
             description: >-
               The custom labels the app's own runner is registered with, asked beside self-hosted, linux and x64 (a runner needs every one). Default [starci].

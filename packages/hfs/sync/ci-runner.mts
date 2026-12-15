@@ -8,7 +8,7 @@ type Declaration = any;
 export type RunnerUse = 'github' | 'self-hosted' | 'variable';
 
 /** The declared runner: `use`, and the labels the app's own runner carries beside the ones every such runner must have. */
-export interface CiRunner { use: RunnerUse; labels: readonly string[]; containerizedFrontend?: boolean }
+export interface CiRunner { use: RunnerUse; labels: readonly string[]; containerizedFrontend?: boolean; containerizedCoverage?: boolean }
 
 /** The GitHub-hosted image every managed job runs on unless the app declares its own runner. */
 export const HOSTED_RUNNER = 'ubuntu-latest';
@@ -38,7 +38,8 @@ export function declaredRunner(declaration: Declaration): CiRunner {
   if ((use !== 'self-hosted' && use !== 'variable') || declaration?.ci?.github?.visibility === 'public') return GITHUB_RUNNER;
   const labels = Array.isArray(runner.labels) ? runner.labels.filter((label: unknown): label is string => typeof label === 'string' && LABEL.test(label) && !REQUIRED_LABELS.includes(label.toLowerCase())) : [];
   return { use, labels: labels.length ? [...new Set<string>(labels)] : DEFAULT_RUNNER_LABELS,
-    ...(runner.containerizedFrontend === true ? { containerizedFrontend: true } : {}) };
+    ...(runner.containerizedFrontend === true ? { containerizedFrontend: true } : {}),
+    ...(runner.containerizedCoverage === true ? { containerizedCoverage: true } : {}) };
 }
 
 /** Every label a job asks of the app's own runner: the required ones, then the declared ones. */

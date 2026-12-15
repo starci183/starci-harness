@@ -24,6 +24,7 @@ const runner = z.discriminatedUnion("use", [
         count: z.int().positive(),
         labels: z.array(z.string()).min(1),
         containerizedFrontend: z.boolean().optional(),
+        containerizedCoverage: z.boolean().optional(),
     }),
 ])
 const declaration = z.object({

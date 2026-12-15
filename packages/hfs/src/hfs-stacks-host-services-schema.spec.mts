@@ -44,8 +44,9 @@ test('a k3s guest names one machine and a positive VM size, with an optional ter
 });
 
 test('per-repository runner placement and BuildKit keep the existing workflow fields and reject unknown keys', () => {
-  const runner = { use: 'self-hosted', labels: ['app-build'], containerizedFrontend: true };
+  const runner = { use: 'self-hosted', labels: ['app-build'], containerizedFrontend: true, containerizedCoverage: true };
   assert.deepEqual(ci({ runner }), []);
+  assert.notDeepEqual(ci({ runner: { ...runner, containerizedCoverage: 'yes' } }), []);
   assert.deepEqual(ci({ github: { repository: 'acme/shop', visibility: 'private' }, runner: { ...runner, vps: 'box-1', count: 3 },
     imageBuilder: 'remote', buildkit: { vps: 'box-2' } }), []);
   for (const count of [0, 1.5, '1']) assert.notDeepEqual(ci({ runner: { ...runner, count } }), []);

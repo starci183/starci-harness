@@ -166,7 +166,7 @@ jobs:
     needs: [plan, test]
 {{coverageIf}}    timeout-minutes: {{timeoutCoverage}}
     runs-on: {{ciRunsOn}}
-    # Codecov OIDC authentication requires a job-scoped identity token.
+{{coverageContainer}}    # Codecov OIDC authentication requires a job-scoped identity token.
     permissions:
       contents: read
       id-token: write
