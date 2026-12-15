@@ -25,28 +25,32 @@ function coverageFilesUnder(target: string): string[] {
     .sort()
 }
 
-/** A self-hosted runner has its own _work directory. Rebase only the same checkout and keep the complete source path. */
+/** GitHub mounts a runner's _work under __w in job containers. Rebase only the same checkout and keep the complete source path. */
 function checkoutCoverage(data: CoverageMapData): CoverageMapData {
   const workspace = process.env.GITHUB_WORKSPACE
-  const repo = process.env.GITHUB_REPOSITORY?.split("/")[1]
-  if (!workspace || !repo || process.env.GITHUB_ACTIONS !== "true" || path.resolve(workspace) !== process.cwd()) return data
-  const marker = "/_work/" + repo + "/" + repo + "/"
-  if (!(workspace.replaceAll("\\", "/") + "/").endsWith(marker)) return data
+  const repo = process.env.GITHUB_REPOSITORY?.match(/^[^/]+\/([^/]+)$/u)?.[1]
+  const cwd = process.cwd()
+  if (!workspace || !repo || process.env.GITHUB_ACTIONS !== "true" || path.resolve(workspace) !== cwd) return data
+  const checkout = "/" + repo + "/" + repo
+  const root = cwd.replaceAll("\\", "/")
+  if (!root.endsWith("/_work" + checkout) && !root.endsWith("/__w" + checkout)) return data
+  const marker = "/_work" + checkout + "/"
   const result: CoverageMapData = {}
   for (const [name, entry] of Object.entries(data)) {
     const normalized = name.replaceAll("\\", "/")
-    const start = normalized.indexOf(marker)
-    if (start < 0) {
+    const start = normalized.indexOf("/_work/")
+    if (entry.path !== name) throw new Error("invalid coverage source: " + name)
+    if (start < 0 || !normalized.startsWith(marker, start) || !/^(?:[a-z]:)?\//iu.test(normalized)) {
       if (Object.hasOwn(result, name)) throw new Error("duplicate coverage source: " + name)
       result[name] = entry
       continue
     }
     const tail = normalized.slice(start + marker.length)
-    if (entry.path !== name || tail.split("/").some(part => !part || part === "." || part === ".." || part.includes(":"))) {
+    if (tail.split("/").some(part => !part || part === "." || part === ".." || part.includes(":"))) {
       throw new Error("invalid coverage source: " + name)
     }
-    const source = path.join(workspace, tail)
-    if (!fs.existsSync(source) || Object.hasOwn(result, source)) throw new Error("unresolved or duplicate coverage source: " + name)
+    const source = path.join(cwd, tail)
+    if (!fs.statSync(source, { throwIfNoEntry: false })?.isFile() || Object.hasOwn(result, source)) throw new Error("unresolved or duplicate coverage source: " + name)
     result[source] = { ...entry, path: source }
   }
   return result

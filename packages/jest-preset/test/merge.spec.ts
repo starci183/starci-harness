@@ -89,12 +89,12 @@ test('a shard measures only what it loads, writes istanbul JSON and keeps no thr
   }
 });
 
-test('self-hosted runners share file identity across checkout roots without collapsing siblings', () => {
+for (const mount of ['_work', '__w']) test(`shards share source identity inside ${mount} without collapsing siblings`, () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'coverage-workspaces-'));
   const cwd = process.cwd();
   const keys = ['GITHUB_ACTIONS', 'GITHUB_WORKSPACE', 'GITHUB_REPOSITORY'];
   const prior = new Map(keys.map(key => [key, process.env[key]] as const));
-  const workspace = path.join(root, 'merge', '_work', 'shop', 'shop');
+  const workspace = path.join(root, 'merge', mount, 'shop', 'shop');
   const first = 'be/src/first/item.ts', second = 'be/src/second/item.ts';
   const outDir = path.join(root, 'out');
   const inputs: string[] = [];
@@ -115,17 +115,47 @@ test('self-hosted runners share file identity across checkout roots without coll
     assert.deepEqual(mergeCoverage({ inputs, outDir }), { reports: 3, files: 2 });
     const data = JSON.parse(fs.readFileSync(path.join(outDir, 'coverage-final.json'), 'utf8'));
     assert.equal(data[path.join(process.cwd(), first)].s[0], 2);
+    assert.equal(data[path.join(process.cwd(), first)].path, path.join(process.cwd(), first));
     assert.equal(data[path.join(process.cwd(), second)].s[0], 0);
     assert.throws(() => mergeCoverage({ inputs: [write(4, '../escape.ts', 1)], outDir }), /invalid coverage source/);
     assert.throws(() => mergeCoverage({ inputs: [write(5, 'missing.ts', 1)], outDir }), /unresolved/);
+    assert.throws(() => mergeCoverage({ inputs: [write(6, 'be/src', 1)], outDir }), /unresolved/);
     const read = (index: number) => JSON.parse(fs.readFileSync(inputs[index]!, 'utf8'));
     const collision = path.join(root, 'collision.json');
     fs.writeFileSync(collision, JSON.stringify({ ...read(0), ...read(1) }));
     assert.throws(() => mergeCoverage({ inputs: [collision], outDir }), /duplicate coverage source/);
+    const local = path.join(process.cwd(), first);
+    const here = { [local]: data[local] };
+    for (const mixed of [{ ...here, ...read(0) }, { ...read(0), ...here }]) {
+      fs.writeFileSync(collision, JSON.stringify(mixed));
+      assert.throws(() => mergeCoverage({ inputs: [collision], outDir }), /duplicate coverage source/);
+    }
     const mismatch = read(0);
     mismatch[Object.keys(mismatch)[0]!].path = second;
     fs.writeFileSync(collision, JSON.stringify(mismatch));
     assert.throws(() => mergeCoverage({ inputs: [collision], outDir }), /invalid coverage source/);
+    const unchanged = (source: string) => {
+      fs.writeFileSync(collision, JSON.stringify({ [source]: { ...data[local], path: source } }));
+      assert.deepEqual(mergeCoverage({ inputs: [collision], outDir }), { reports: 1, files: 1 });
+      const output = JSON.parse(fs.readFileSync(path.join(outDir, 'coverage-final.json'), 'utf8'));
+      assert.deepEqual(Object.keys(output), [source]);
+    };
+    unchanged('/runners/1/_work/other/other/' + first);
+    unchanged('/runners/1/_work/other/other/_work/shop/shop/' + first);
+    unchanged('fixture/_work/shop/shop/' + first);
+    const original = '/runners/1/_work/shop/shop/' + first;
+    process.env.GITHUB_ACTIONS = 'false';
+    unchanged(original);
+    process.env.GITHUB_ACTIONS = 'true';
+    process.env.GITHUB_REPOSITORY = 'owner/other';
+    unchanged(original);
+    process.env.GITHUB_REPOSITORY = 'owner/shop';
+    const hosted = path.join(root, 'runner', 'work', 'shop', 'shop');
+    fs.mkdirSync(hosted, { recursive: true });
+    process.chdir(hosted);
+    unchanged(original);
+    process.env.GITHUB_WORKSPACE = process.cwd();
+    unchanged(original);
   } finally {
     for (const [key, value] of prior) {
       if (value === undefined) delete process.env[key];
