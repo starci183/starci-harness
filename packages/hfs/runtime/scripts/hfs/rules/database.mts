@@ -136,7 +136,8 @@ export async function checkDatabase({ repoRoot, files, base, git, db }: { repoRo
   const archived = files.filter(isArchivedMigration);
   findings.push(...dbPathFindings(files));
   const forceRls = new Set((declared?.forceRls ?? []).map((name: string) => (name.includes('.') ? name : `public.${name}`)));
-  findings.push(...await migrationShapeFindings({ repoRoot, migrations, archived, git: git ?? defaultGit, base, reset: baselineResetOf(declared) }));
+  const unchanged = new Set<string>();
+  findings.push(...await migrationShapeFindings({ repoRoot, migrations, archived, git: git ?? defaultGit, base, reset: baselineResetOf(declared), unchanged }));
   findings.push(...await contractReleaseFindings({ repoRoot, migrations, git: git ?? defaultGit }));
 
   const analyses = await migrationAnalyses({ repoRoot, migrations, exposed: APP_SCHEMAS, forceRls, findings });
@@ -149,7 +150,7 @@ export async function checkDatabase({ repoRoot, files, base, git, db }: { repoRo
     ...publicSchemaFindings(analyses, declaration),
     ...crossSchemaFindings(analyses, declaration, repoRoot),
     ...await accessByDatabase(analyses, declared, scopes),
-    ...roleNameFindings(analyses, (file) => rolesOfFile(scopes, file), new Set<string>((Array.isArray(declared?.scopeRoles) ? declared.scopeRoles : []).map((entry: Parsed) => entry?.role).filter((role: unknown): role is string => typeof role === 'string'))),
+    ...roleNameFindings(analyses, (file) => rolesOfFile(scopes, file), new Set<string>((Array.isArray(declared?.scopeRoles) ? declared.scopeRoles : []).map((entry: Parsed) => entry?.role).filter((role: unknown): role is string => typeof role === 'string')), unchanged),
     ...migrationSetKeyFindings(analyses, APP_SCHEMAS, declared),
   );
   return findings;

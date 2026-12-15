@@ -3,7 +3,7 @@
 import { found } from './read.mjs';
 import { parsePlpgsqlBody, parseSql } from '../sql/pg-parse.mjs';
 import { plpgsqlFindings } from './database-plpgsql.mjs';
-import { dynamicRoleExecute, guardedRoleCreates } from './database-role-blocks.mjs';
+import { bootstrapGuard, dynamicRoleExecute, guardedRoleCreates } from './database-role-blocks.mjs';
 import { transactionControlFindings } from './database-transaction.mjs';
 import { DB_MIGRATION_SHAPE, DB_POLICY_SHAPE, DB_RLS_REQUIRED, DB_STORAGE_POLICY } from './database-constants.mjs';
 import type { Finding, Parsed } from './rule-types.mjs';
@@ -54,7 +54,7 @@ async function withGuardedRoles(statements: Parsed[]) {
     if (statement.type !== 'DoStmt') continue;
     const option = (key: string) => (statement.node.args ?? []).find((argument: Parsed) => argument?.DefElem?.defname === key)?.DefElem?.arg;
     const block = { body: option('as')?.String?.sval, language: option('language')?.String?.sval ?? 'plpgsql' };
-    for (const node of await guardedRoleCreates(block)) out.push({ type: 'CreateRoleStmt', node, line: statement.line });
+    for (const node of await guardedRoleCreates(block)) out.push({ type: 'CreateRoleStmt', node, line: statement.line, bootstrapGuard: bootstrapGuard(block, node.role) });
     if (await dynamicRoleExecute(block)) out.push({ type: 'DynamicRoleExecute', node: {}, line: statement.line });
   }
   return out.map((statement, index) => ({ ...statement, index }));
@@ -524,7 +524,8 @@ export async function attachDoStatements(facts: Parsed): Promise<void> {
       for (const text of texts) {
         for (const entry of (await parseSql(text)).stmts ?? []) {
           const type = Object.keys(entry.stmt ?? {})[0] ?? '';
-          statements.push({ type, node: entry.stmt?.[type] ?? {}, line: block.line, defaultSchema: 'public' });
+          const node = entry.stmt?.[type] ?? {};
+          statements.push({ type, node, line: block.line, defaultSchema: 'public', bootstrapGuard: type === 'CreateRoleStmt' && bootstrapGuard(block, node.role) });
         }
       }
       inner.set(block.index, statements);

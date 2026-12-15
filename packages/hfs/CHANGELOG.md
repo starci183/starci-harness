@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.79 - 2026-12-15
+
+- Verify unchanged migrations moving from the flat chain into a named database. Recognize the historical application role guard only when the bootstrap guarantees the role already exists.
+
 ## 6.17.78 - 2026-12-14
 
 - Changed (h-static-every-level, `cache/gate-cost.mts`, `cache/fast-level.mts`, `cache/hfs-family.mts`): the check levels split by cost, never by moment. Every gate family and every step of the check graph declares its cost (static: hfs, secrets, format, db, uiaudit; heavy: types, test, lint, wiring, sonar, build, audit, and the checks, coverage, ratchet and sonar-scan steps). Every static gate now runs at the fast level (`app check --level dev`, the pre-push hook of dev and lane/*, `lane gate`): the hfs rules (structure, sync, schemas, docs paths: HFS_PLAINTEXT_SECRET, HFS_DOC_PATH_MISSING, HFS_SLOT_UNDECLARED and the rest), the secrets, format and ui-audit families join db, types and the lane's tests. The structure pass at the fast level leaves its three heavy parts (the contract emit, the architecture machine, the unused-symbol analysis) to the main cut, serving their committed record while the side they key on is unchanged, and names what it left. `check-static-level.spec.mts` holds the law: every static family is in the fast level, every graph step declares a cost, every per-file rule has its staged judgement (`STAGED_FILE_RULES`). A release finding of a static gate the fast level did not run is a harness defect.

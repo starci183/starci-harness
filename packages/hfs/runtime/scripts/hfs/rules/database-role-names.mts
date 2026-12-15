@@ -43,7 +43,7 @@ const isCreateRole = (type: string): boolean => type === 'CreateRoleStmt';
  * The findings over the ordered migrations: `rolesOf(file)` is the configured roles of the database the file belongs to, `scopeRoles` the declared scope
  * roles (never judged as literals, but a `create role` of one is still a finding: the bootstrap creates it).
  */
-export function roleNameFindings(analyses: Parsed[], rolesOf: (file: string) => DatabaseRoles | null, scopeRoles: ReadonlySet<string>) {
+export function roleNameFindings(analyses: Parsed[], rolesOf: (file: string) => DatabaseRoles | null, scopeRoles: ReadonlySet<string>, unchanged: ReadonlySet<string> = new Set()) {
   const findings: Finding[] = [];
   for (const { file, facts } of analyses) {
     const roles = rolesOf(file);
@@ -57,7 +57,8 @@ export function roleNameFindings(analyses: Parsed[], rolesOf: (file: string) => 
         seen.add(`${statement.line}:${key}`);
         findings.push(found(DB_ROLE_NAME, file, `${file}:${statement.line} ${message}`, { line: statement.line }));
       };
-      if (isCreateRole(statement.type)) {
+      const inactive = statement.bootstrapGuard === true && statement.node?.role === roles.app && unchanged.has(file);
+      if (isCreateRole(statement.type) && !inactive) {
         const created = typeof statement.node?.role === 'string' ? statement.node.role : 'a role';
         at(`create role ${created} in a migration: roles belong to the bootstrap (the superuser creates ${[...configured].join(', ')} before the first migration, db/roles-sql.mts), never to a migration; the migrator cannot create a role`, `create:${created}`);
       }

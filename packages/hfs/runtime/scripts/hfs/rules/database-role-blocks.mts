@@ -7,6 +7,15 @@ import type { Parsed } from './rule-types.mjs';
 
 const stringOf = (node: Parsed): string | undefined => node?.A_Const?.sval?.sval;
 
+/** Only the single static, schema-qualified existence check has a guaranteed false branch after
+ * bootstrap. Extra clauses (including LIMIT 0), local declarations, alternate catalogs and
+ * privilege changes cannot establish that fact. The caller also verifies the committed source. */
+export function bootstrapGuard(block: Parsed, role: unknown): boolean {
+  if (block.language !== 'plpgsql' || typeof block.body !== 'string' || typeof role !== 'string' || !/^[a-z_][a-z0-9_]*$/.test(role)) return false;
+  const body = block.body.trim().replace(/\s+/g, ' ');
+  return body === `begin if not exists (select 1 from pg_catalog.pg_roles where rolname = '${role}') then create role ${role} login noinherit nosuperuser nobypassrls nocreatedb nocreaterole; end if; end;`;
+}
+
 /** The role name a guard `NOT EXISTS (SELECT ... FROM pg_roles WHERE rolname = '<name>')` tests, or null for any other condition. */
 async function guardedRole(query: string): Promise<string | null> {
   const expression = (await parseSql(`select ${query}`)).stmts?.[0]?.stmt?.SelectStmt?.targetList?.[0]?.ResTarget?.val;

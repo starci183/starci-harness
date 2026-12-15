@@ -28,6 +28,62 @@ function repoWith(databases: Record<string, unknown>, files: Record<string, stri
 
 const SHOP = 'db/migrations/shop/20260101120000_items.sql';
 const BILLING = 'db/migrations/billing/20260101120000_invoices.sql';
+const FLAT = SHOP.replace('shop/', '');
+const GUARD = "do $$ begin if not exists (select 1 from pg_catalog.pg_roles where rolname = 'shop_app') then create role shop_app login noinherit nosuperuser nobypassrls nocreatedb nocreaterole; end if; end; $$;";
+
+/** Record a real base so a missing, changed or moved blob has its normal Git meaning. */
+function commitFiles(dir: string): void {
+  const git = (...args: string[]) => execFileSync('git', ['-C', dir, ...args], { env: withoutGitLocalEnv(process.env), stdio: 'pipe' });
+  git('add', '--', 'db', 'hfs.json');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'record history');
+}
+
+function movedRepo(sql: string): string {
+  const repo = repoWith({ shop: { schema: 'public', apps: ['api'] } }, { [FLAT]: sql });
+  commitFiles(repo);
+  fs.mkdirSync(path.dirname(path.join(repo, SHOP)), { recursive: true });
+  fs.renameSync(path.join(repo, FLAT), path.join(repo, SHOP));
+  return repo;
+}
+
+test('a unique move retains its stamp, its bootstrap guard and the append boundary', async () => {
+  const repoRoot = movedRepo(GUARD);
+  const relevant = async (files: string[]) => (await checkDatabase({ repoRoot, files })).map((entry) => entry.code)
+    .filter((code) => code === 'DB_ROLE_NAME' || code === 'DB_MIGRATION_SHAPE');
+  assert.deepEqual(await relevant([SHOP]), []);
+  const early = SHOP.replace('120000', '080000');
+  fs.writeFileSync(path.join(repoRoot, early), 'select 1;');
+  assert.ok((await relevant([SHOP, early])).includes('DB_MIGRATION_SHAPE'));
+  fs.unlinkSync(path.join(repoRoot, early));
+  commitFiles(repoRoot);
+  assert.deepEqual(await relevant([SHOP]), []);
+  fs.appendFileSync(path.join(repoRoot, SHOP), '\nselect 2;');
+  assert.ok((await relevant([SHOP])).includes('DB_MIGRATION_SHAPE'));
+  assert.ok((await relevant([SHOP])).includes('DB_ROLE_NAME'));
+});
+
+test('a copied, missing or edited flat migration cannot retire its source', async () => {
+  const repoRoot = movedRepo(GUARD);
+  const copy = SHOP.replace('shop/', 'billing/');
+  fs.mkdirSync(path.dirname(path.join(repoRoot, copy)), { recursive: true });
+  fs.writeFileSync(path.join(repoRoot, copy), GUARD);
+  for (const files of [[SHOP, copy], []]) {
+    assert.ok((await checkDatabase({ repoRoot, files })).some((entry) => entry.code === 'DB_MIGRATION_SHAPE'));
+  }
+  fs.appendFileSync(path.join(repoRoot, SHOP), '\n-- edited');
+  const findings = await checkDatabase({ repoRoot, files: [SHOP] });
+  assert.ok(findings.some((entry) => entry.code === 'DB_MIGRATION_SHAPE'));
+  assert.ok(findings.some((entry) => entry.code === 'DB_ROLE_NAME'));
+});
+
+test('new role creation and guards that do not prove the bootstrap condition still fail', async () => {
+  const fresh = repoWith({ shop: { schema: 'public', apps: ['api'] } }, { [SHOP]: GUARD });
+  assert.ok((await codes(fresh, [SHOP])).length > 0);
+  for (const sql of ['create role shop_app;', GUARD.replace('pg_catalog.', 'other.'), GUARD.replace(') then', ' limit 0) then'),
+    GUARD.replaceAll('shop_app', 'shop_owner'), GUARD.replace('nosuperuser', 'superuser'), GUARD.replace('end if;', 'end if; create role shop_app;')]) {
+    assert.ok((await codes(movedRepo(sql), [SHOP])).length > 0, sql);
+  }
+});
 const items = (role: string) => `create table public.items (id uuid primary key); alter table public.items enable row level security; alter table public.items force row level security; create policy items_all on public.items for all to ${role} using (id is not null) with check (id is not null); grant select on public.items to ${role};`;
 
 async function codes(repo: string, files: string[]): Promise<Array<{ code: string; message: string }>> {

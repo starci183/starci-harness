@@ -143,11 +143,12 @@ async function verifiedRestamps(local: Parsed, files: string[], repoRoot: string
   return accepted;
 }
 
-async function baseMigrationEntryFindings(entry: Parsed, repoRoot: string, git: Parsed, baseSha: Parsed, onBase: Parsed) {
+async function baseMigrationEntryFindings(entry: Parsed, repoRoot: string, git: Parsed, baseSha: Parsed, onBase: Parsed, unchanged: Set<string>) {
   if (!entry.match) return [];
   if (onBase.has(entry.name)) {
     const committed = await baseFileText(git, repoRoot, baseSha.sha, entry.file);
     const current = readText(repoRoot, entry.file);
+    if (identicalSql(current, committed)) unchanged.add(entry.file);
     if (!sameText(current, committed)) return [found(DB_MIGRATION_SHAPE, entry.file, `${entry.file} differs from its content on ${baseSha.ref}; a migration on the base branch is immutable - write a new migration`, { base: baseSha.ref })];
   }
   return [];
@@ -161,13 +162,41 @@ function removedMigrationFindings(local: Parsed, retired: Parsed, baseNames: Par
   return findings;
 }
 
+/** Match a whole flat chain to one named database. Reject partial moves, splits, duplicates and
+ * filename or content changes. A move keeps the original stamp in the append boundary. */
+async function flatChainMoves(repoRoot: string, git: Parsed, revision: string, files: string[], migrations: string[], archived: string[] = []): Promise<string[]> {
+  const flat = files.filter((file) => isActiveMigration(file) && migrationDatabase(file) === null);
+  if (!flat.length) return [];
+  const databases = databasesOf(readJson(repoRoot, 'hfs.json'));
+  const targets: string[] = [];
+  const destinations = new Set<string>();
+  await eachInOrder(flat, async (source) => {
+    const leaf = migrationLeaf(source);
+    const matches = migrations.filter((entry) => migrationLeaf(entry) === leaf);
+    const target = matches[0];
+    if (!target || matches.length !== 1 || target === source || !isMigrationName(leaf)) return;
+    const database = migrationDatabase(target);
+    if (!database || !databases.some((scope) => scope.name === database)
+      || target !== `${MIGRATIONS_DIR}/${database}/${leaf}` || files.includes(target)
+      || archived.some((file) => migrationLeaf(file) === leaf)) return;
+    const committed = await baseFileText(git, repoRoot, revision, source);
+    if (!identicalSql(readText(repoRoot, target), committed)) return;
+    destinations.add(database);
+    targets.push(target);
+  });
+  return targets.length === flat.length && destinations.size === 1 ? targets : [];
+}
+
+const identicalSql = (current: string | null, committed: string | null) =>
+  current !== null && committed !== null && current.replaceAll('\r\n', '\n') === committed.replaceAll('\r\n', '\n');
+
 /**
  * L02 findings for names, stamps, ordering and immutability of db/migrations/*.sql. `archived` are the files of
  * db/migrations/archive/ (app.db.migrations.archive): never judged, and a migration moved there at a baseline
  * cutover is retired from the ordering chain, not removed. New files append after HEAD's active migrations; timestamps
  * on archived migrations, remote branches and the wall clock do not constrain a replacement baseline.
  */
-export async function migrationShapeFindings({ repoRoot, migrations, archived = [], git, base, reset = null }: { repoRoot: string; migrations: Parsed; archived?: Parsed; git: Parsed; base?: Parsed; reset?: BaselineReset | null }) {
+export async function migrationShapeFindings({ repoRoot, migrations, archived = [], git, base, reset = null, unchanged = new Set<string>() }: { repoRoot: string; migrations: Parsed; archived?: Parsed; git: Parsed; base?: Parsed; reset?: BaselineReset | null; unchanged?: Set<string> }) {
   const prefix = `${MIGRATIONS_DIR}/`;
   const local = migrations.map((file: string) => {
     const name = file.startsWith(prefix) ? file.slice(prefix.length) : file;
@@ -192,12 +221,22 @@ export async function migrationShapeFindings({ repoRoot, migrations, archived = 
   const restamps = await verifiedRestamps(local, baseSha ? baseFiles : headFiles, repoRoot, git, baseSha?.sha ?? 'HEAD');
   for (const restamp of restamps) retired.add(restamp.source);
   const history = migrationHistory(headFiles, retired, new Set(local.map((entry: Parsed) => entry.name)));
+  if (!pendingReset) {
+    // Each comparison has its own authority: HEAD fixes the append boundary, the merge base proves immutability.
+    const onBase = baseSha ? await flatChainMoves(repoRoot, git, baseSha.sha, baseFiles, migrations, archived) : [];
+    for (const file of onBase) {
+      unchanged.add(file);
+      retired.add(migrationLeaf(file));
+    }
+    const onHead = await flatChainMoves(repoRoot, git, 'HEAD', headFiles, migrations, archived);
+    for (const file of onHead) history.onHead.add(file.slice(prefix.length));
+  }
   findings.push(...migrationOrderingFindings(local, history, new Set(restamps.map((entry) => entry.destination))));
   if (!baseSha) return findings;
   const baseNames = baseFiles.filter(isActiveMigration).map((file) => file.slice(prefix.length));
   const onBase = new Set(baseNames);
   await eachInOrder(local, async (entry: Parsed) => {
-    findings.push(...await baseMigrationEntryFindings(entry, repoRoot, git, baseSha, onBase));
+    findings.push(...await baseMigrationEntryFindings(entry, repoRoot, git, baseSha, onBase, unchanged));
   });
   if (!pendingReset) findings.push(...removedMigrationFindings(local, retired, baseNames, baseSha));
   return findings;
@@ -784,7 +823,8 @@ export async function contractReleaseFindings({ repoRoot, migrations, git }: { r
   const previous = await runGit(git, repoRoot, ['previous-release', RELEASE_TAG_GLOB]);
   const release = previous.stdout.trim();
   if (!previous.ok || !release) return [];
-  const known = new Set(await migrationFilesAt(git, repoRoot, release));
+  const released = await migrationFilesAt(git, repoRoot, release);
+  const known = new Set([...released, ...await flatChainMoves(repoRoot, git, release, released, migrations)]);
   const fresh = contracts.filter((unit) => !known.has(unit.name));
   if (!fresh.length) return [];
   const listing = await runGit(git, repoRoot, ['ls-tree', '-r', '--name-only', '-z', release, '--', 'be/src']);
