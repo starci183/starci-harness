@@ -28,6 +28,7 @@ import { bootstrapScript } from './bootstrap.mjs';
 import { asOwner } from './migrate.mjs';
 import { cdcGrantsSql } from './roles-sql.mjs';
 import { chooseDatabase, databasesOf, type DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
+import { replaySql } from './role-replay.mjs';
 import type { EngineOwned } from '../runtime/scripts/hfs/engine-owned.mjs';
 import { engineOwnedOk } from '../runtime/scripts/hfs/engine-owned.mjs';
 
@@ -301,7 +302,7 @@ export async function migratedSchema(ctx: VerbContext, appRoot: string, { urlEnv
           await client.query('begin');
           await client.query(asOwner(database).sql);
           await client.query(`set local search_path to "${database.schema}", public`);
-          await client.query(fs.readFileSync(path.join(root, file), 'utf8'));
+          await client.query(replaySql(database, path.basename(file), fs.readFileSync(path.join(root, file))));
           if (file === own.at(-1) && database.cdc !== null) await client.query(cdcGrantsSql(database.cdc));
           await client.query('commit');
         } catch (error) {

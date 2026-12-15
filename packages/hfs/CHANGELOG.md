@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.80 - 2026-12-15
+
+- Resolve each unit's SOPS decryption identity by its GitHub Environment and reject ambiguous stores.
+- Allow self-hosted runners to use a pinned Debian Node image for frontend compilers that need a newer glibc.
+- Verify bootstrap role attributes inside drift and migration transactions for a byte-pinned historical role declaration.
+
 ## 6.17.79 - 2026-12-15
 
 - Verify unchanged migrations moving from the flat chain into a named database. Recognize the historical application role guard only when the bootstrap guarantees the role already exists.

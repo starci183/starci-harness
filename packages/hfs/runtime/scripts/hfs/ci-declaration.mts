@@ -152,11 +152,15 @@ function variableProblems(item: ParsedDoc, at: string, invalid: (at: string, mes
 
 /** Each CI name belongs to one class and scope; declarations contain names and public configuration only. */
 export function readCiDeclaration(doc: ParsedDoc): CiDeclaration {
-  const problems: CiProblem[] = [], seen = new Set<unknown>();
+  const problems: CiProblem[] = [], seen = new Set<unknown>(), unitKeys = new Set<string>();
   const invalid = (at: string, message: string): void => { problems.push({ code: 'CI_DECLARATION_INVALID', at, message }); };
   const normalize = (entries: unknown, at: string, dependabot = false, variable = false): CiEntry[] => list(entries).map((item: ParsedDoc, index: number): CiEntry => {
     const where = `${at}[${index}]`, name = item?.name;
-    if (seen.has(name)) invalid(`${where}.name`, 'a name must appear once across all CI classes');
+    // PROJECT-STACKS-7 and R251 bind the same decryption key name to a separate store per unit.
+    const unitKey = at === 'ci.secrets' && name === 'SOPS_AGE_KEY' && item.scope === 'environment' && isUnitId(item.environment);
+    const distinctStore = unitKey && unitKeys.size > 0 && !unitKeys.has(item.environment);
+    if (seen.has(name) && !distinctStore) invalid(`${where}.name`, 'a name must appear once across all CI classes');
+    if (unitKey) unitKeys.add(item.environment);
     seen.add(name);
     if (typeof name !== 'string' || !/^[A-Z][A-Z0-9_]*$/.test(name) || name.startsWith('GITHUB_')) invalid(`${where}.name`, 'use an uppercase CI name outside the reserved GITHUB_ namespace');
     const scope: unknown = dependabot ? 'repository' : item?.scope;

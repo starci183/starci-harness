@@ -525,6 +525,10 @@ $defs:
               owner switches without a commit. Under self-hosted and variable a pull_request run stays on the hosted image.
             enum: [github, self-hosted, variable]
             default: github
+          containerizedFrontend:
+            description: Run the frontend build on a self-hosted runner in a pinned Node image when the native compiler needs a newer libc.
+            type: boolean
+            default: false
           labels:
             description: >-
               The custom labels the app's own runner is registered with, asked beside self-hosted, linux and x64 (a runner needs every one). Default [starci].
