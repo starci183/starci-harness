@@ -1,5 +1,3 @@
-// The install file and the scan without a server: the install files validate against the schema and the role catalog, the file projects
-// onto the machine's settings.yaml entry, and the scan's output reads into facts. No decision is made here: the skill /install-vps decides.
 import assert from "node:assert/strict"
 import { dirname, join } from "node:path"
 import test from "node:test"
@@ -7,40 +5,12 @@ import { fileURLToPath } from "node:url"
 import { loadHostRoles } from "../host-roles.js"
 import type { Machine } from "../machines.js"
 import { loadBuildkit } from "./buildkit.js"
-import { componentCommands, componentOf, machineCommand, parseInstallSpec, readScanFacts, scanScript, wantedMachine } from "./install.js"
+import { componentCommands, componentOf, readScanFacts, scanScript } from "./install.js"
 import { loadVpsPolicy } from "./policy.js"
 
 const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
 const catalog = loadHostRoles(opsDir)
 const policy = loadVpsPolicy(opsDir)
-const file = "/x/ops/vps/install/box-1.yaml"
-const raw = {
-    schema: "starci/vps-install@1", id: "box-1", login: { inventory: "box-1" },
-    coexist: { sshd: "keep", firewall: "append", docker: "adopt", web: "secondary-ip", fallback: "tunnel" },
-    stacks: { edge: { traefik: true }, monitor: { grafana: true }, starci: { embed: false, buildkit: true }, ci: { "gh-runners": { repos: ["acme/shop"], count: 3, labels: ["shop-build"] } } },
-    buildKeys: ["acme/shop"], verify: ["https://example.org"],
-}
-const hk = parseInstallSpec(catalog, raw, file)
-
-void test("the box-1 install file validates and asks for its roles, services and runner settings", () => {
-    const wanted = wantedMachine(catalog, hk)
-    assert.deepEqual([...wanted.roles], ["edge", "monitor", "starci", "ci"])
-    assert.ok(wanted.services.includes("starci.buildkit"))
-    assert.ok(!wanted.services.includes("starci.embed"))
-    assert.ok(wanted.services.includes("ci.gh-runners") && wanted.services.includes("edge.traefik"))
-    assert.deepEqual(wanted.settings["ci.gh-runners"], { repos: ["acme/shop"], count: 3, labels: ["shop-build"] })
-})
-
-void test("an install file is refused for an unknown service, a wrong setting, build keys without BuildKit or a login of another name", () => {
-    assert.throws(() => parseInstallSpec(catalog, { ...raw, stacks: { starci: { nothing: true } } }, file), /no service/)
-    assert.throws(() => parseInstallSpec(catalog, { ...raw, stacks: { ci: { "gh-runners": { count: "three", repos: ["a/b"] } } } }, file), /takes a number/)
-    assert.throws(() => parseInstallSpec(catalog, { ...raw, stacks: { ci: { "gh-runners": { repos: [] } } }, buildKeys: [] }, file), /no repos/)
-    assert.throws(() => parseInstallSpec(catalog, { ...raw, stacks: { monitor: { prometheus: true } } }, file), /buildKeys need/)
-    assert.throws(() => parseInstallSpec(catalog, { ...raw, login: { inventory: "box-2" } }, file), /not its id/)
-    assert.throws(() => parseInstallSpec(catalog, raw, "/x/ops/vps/install/other.yaml"), /named <id>.yaml/)
-    assert.throws(() => parseInstallSpec(catalog, { ...raw, verify: ["http://example.org"] }, file), /invalid/)
-})
-
 void test("the scan reads into facts; a key it did not print is unknown", () => {
     const facts = readScanFacts(
         [
@@ -68,22 +38,6 @@ void test("the scan reads into facts; a key it did not print is unknown", () => 
     const script = scanScript(policy, loadBuildkit(opsDir))
     for (const key of ["clean.panels=", "os=", "firewall.ports=", "csf.docker=", "docker.version=", "swarm.state=", "edge.binds=", "build.keys=", "cgroup=", "k3s="]) assert.ok(script.includes(key), key)
     assert.doesNotMatch(script, /csf -r|systemctl (restart|stop)|docker (rm|stop|swarm)/, "the scan changes nothing")
-})
-
-void test("the settings.yaml entry: added when missing, left when equal, the roles and settings set when they differ", () => {
-    const wanted = wantedMachine(catalog, hk)
-    const add = machineCommand(catalog, "box-1", undefined, wanted)
-    assert.equal(add?.slice(0, 3).join(" "), "vps add box-1")
-    assert.ok(add.includes("--setting") && add.includes("ci.gh-runners.repos=acme/shop") && add.includes("ci.gh-runners.count=3") && add.includes("ci.gh-runners.labels=shop-build"))
-    // The entry before the file: monitor, ci and starci with BuildKit on and embed off, the runner settings; the edge role is what is missing.
-    const before: Machine = { roles: ["monitor", "ci", "starci"], services: { "starci.embed": false, "starci.buildkit": true }, settings: { "ci.gh-runners": { repos: ["acme/shop"], labels: ["shop-build"], count: 3 } }, adopted: {} }
-    const set = machineCommand(catalog, "box-1", before, wanted)
-    assert.deepEqual(set?.slice(0, 4), ["vps", "set", "box-1", "--roles"])
-    assert.ok(!set.includes("--setting"))
-    const done: Machine = { ...before, roles: ["edge", "monitor", "starci", "ci"] }
-    assert.equal(machineCommand(catalog, "box-1", done, wanted), null)
-    const more: Machine = { ...done, settings: { "ci.gh-runners": { repos: ["acme/shop"], labels: ["shop-build"], count: 5 } } }
-    assert.deepEqual(machineCommand(catalog, "box-1", more, wanted), ["vps", "set", "box-1", "--setting", "ci.gh-runners.count=3"])
 })
 
 void test("vps install <component> maps each component onto the verbs that deploy it", () => {

@@ -2,10 +2,10 @@ import { spawn } from "node:child_process"
 import { fileURLToPath } from "node:url"
 import { sessionFor } from "../../harness/vps/fleet.js"
 import { loadBuildkit } from "../../harness/vps/buildkit.js"
-import { componentCommands, componentOf, loadInstallSpec, machineCommand, readScanFacts, scanScript, wantedMachine } from "../../harness/vps/install.js"
+import { componentCommands, componentOf, readScanFacts, scanScript } from "../../harness/vps/install.js"
 import type { ComponentCommand, ScanFacts } from "../../harness/vps/install.js"
 import { edgeAddressOf } from "../../harness/vps/policy.js"
-import { localPlacement } from "../../harness/vps/placement-files.js"
+import { readPlacement } from "../../harness/vps/placement-files.js"
 import { resolveVpsAddons } from "../../harness/vps/spec-v2.js"
 import { ownerStore } from "../../harness/vps/sealed.js"
 import { loadHostRoles } from "../../harness/host-roles.js"
@@ -98,45 +98,24 @@ const verifyUrl = async (url: string): Promise<VerifyOutcome> => {
     }
 }
 
-/**
- * Verify the shared host and probe its declared URLs. A private v2 declaration takes precedence.
- * Only legacy v1 files project onto role settings. Project grants and runners are never overwritten here.
- */
 export const vpsVerifyVerb = defineVerb({
     path: ["vps", "verify"],
-    summary: "validate config/vps/<id>.yaml and probe its declared HTTPS URLs (200 after redirects). With no local file, verify the legacy install file and compare machine roles. Use vps plan for offline review",
+    summary: "validate config/vps/<id>.yaml and probe the declared HTTPS URLs. Use vps plan for offline review",
     effect: "read",
     roles: READERS,
     schema: "starci/vps-verify@1",
     flags: { id: SERVER_ID },
     run: async (_context, flags): Promise<VerbResult<VpsData>> => {
-        const local = localPlacement(flags.id)
-        if (local !== undefined) {
-            const { stacks } = resolveVpsAddons(local)
-            const verify = await Promise.all(local.verify.map(verifyUrl))
-            const red = verify.some((outcome) => !outcome.ok)
-            const lines = [
-                `vps verify ${flags.id}: config/vps/${flags.id}.yaml valid, ${String(stacks.length)} enabled addons`,
-                ...verify.map((outcome) => `  ${outcome.ok ? "ok" : "FAIL"} ${outcome.url} ${String(outcome.status ?? "no answer")}`),
-                verify.length === 0 ? "  no URL probes declared; configuration only" : "  HTTPS probes only; deployment state not checked",
-            ]
-            return { data: { server: flags.id, stacks, verify }, message: lines.join("\n"), exitCode: red ? 1 : 0 }
-        }
-        const catalog = loadHostRoles()
-        const scope = scopeOf(flags.id)
-        const spec = loadInstallSpec(catalog, scope.opsDir, flags.id)
-        const wanted = wantedMachine(catalog, spec)
-        const machine = machineCommand(catalog, flags.id, readMachines().doc.machines[flags.id], wanted)
-        const verify = await Promise.all(spec.verify.map(verifyUrl))
+        const local = readPlacement(flags.id)
+        const { stacks } = resolveVpsAddons(local)
+        const verify = await Promise.all(local.verify.map(verifyUrl))
         const red = verify.some((outcome) => !outcome.ok)
         const lines = [
-            `vps verify ${flags.id}: ${red ? "red" : "green"}`,
-            `  file ops/vps/install/${flags.id}.yaml: valid; roles ${wanted.roles.join(", ")}; services ${wanted.services.join(", ")}`,
-            `  coexist: ${Object.entries(spec.coexist).map(([key, value]) => `${key} ${value}`).join(", ")}${spec.buildKeys.length === 0 ? "" : `; build keys ${spec.buildKeys.join(", ")}`}`,
-            machine === null ? "  settings.yaml: matches the file" : `  settings.yaml: differs; starci ${machine.join(" ")}`,
-            ...verify.map((outcome) => `  ${outcome.ok ? "ok  " : "FAIL"} ${outcome.url}: ${outcome.status === null ? "no answer" : String(outcome.status)}${outcome.detail === "" ? "" : ` (${outcome.detail})`}`),
+            `vps verify ${flags.id}: config/vps/${flags.id}.yaml valid, ${String(stacks.length)} enabled addons`,
+            ...verify.map((outcome) => `  ${outcome.ok ? "ok" : "FAIL"} ${outcome.url} ${String(outcome.status ?? "no answer")}`),
+            verify.length === 0 ? "  no URL probes declared; configuration only" : "  HTTPS probes only; deployment state not checked",
         ]
-        return { data: { spec, wanted, machine, verify }, message: lines.join("\n"), ...(red ? { exitCode: 1 } : {}) }
+        return { data: { server: flags.id, stacks, verify }, message: lines.join("\n"), exitCode: red ? 1 : 0 }
     },
 })
 

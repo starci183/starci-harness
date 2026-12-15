@@ -44,10 +44,6 @@ export const readPlacement = (id: string, dir = configDir()): VpsSpec => {
     return parseVpsSpec(declaration(path), path)
 }
 
-/** A broken local declaration cannot fall through to the older fleet file. */
-export const localPlacement = (id: string): VpsSpec | undefined =>
-    existsSync(placementPath(id)) ? readPlacement(id) : undefined
-
 export const readAppPlacement = (cwd: string, repo: string): AppPlacement => {
     const path = resolve(cwd, repo, STACK_ROOT, DECLARATION)
     if (!lstatSync(path, { throwIfNoEntry: false })?.isFile()) throw new Refusal("PLACEMENT_FILE_MISSING", `expected a regular stack declaration at ${path}`)
