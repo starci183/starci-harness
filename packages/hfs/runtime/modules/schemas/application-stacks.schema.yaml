@@ -198,6 +198,28 @@ properties:
     minProperties: 1
     propertyNames: {pattern: '^(?:dev|staging|prod)/(?!(?:infra|runtime|secrets|seeds)$)[a-z][a-z0-9-]*$'}
     additionalProperties: {$ref: '#/$defs/environment'}
+  k3ses:
+    description: >-
+      Optional app-owned k3s guests keyed by the deploy.remote.host of their staging and production units.
+      The harness checks cluster bindings, namespaces and runner placement (PROJECT-STACKS-3).
+    type: object
+    minProperties: 1
+    propertyNames: {$ref: '#/$defs/placementName'}
+    additionalProperties:
+      type: object
+      additionalProperties: false
+      required: [vps, size]
+      properties:
+        vps: {$ref: '#/$defs/placementName'}
+        terraform: {type: string, pattern: '^terraform/[a-z0-9][a-z0-9-]*$'}
+        size:
+          type: object
+          additionalProperties: false
+          required: [vcpu, memoryGiB, diskGiB]
+          properties:
+            vcpu: {type: integer, minimum: 1}
+            memoryGiB: {type: integer, minimum: 1}
+            diskGiB: {type: integer, minimum: 1}
   k8s:
     type: object
     additionalProperties: false
@@ -469,6 +491,7 @@ $defs:
       runtimeSecrets: {$ref: '#/$defs/service/properties/runtimeSecrets'}
       ci: {$ref: '#/$defs/service/properties/ci'}
       ownerAction: {$ref: '#/$defs/service/properties/ownerAction'}
+  placementName: {type: string, pattern: '^[a-z][a-z0-9-]{0,30}[a-z0-9]$'}
   ciName: {type: string, pattern: '^[A-Z][A-Z0-9_]*$'}
   ciDeclaration:
     type: object
@@ -503,6 +526,13 @@ $defs:
           (`docker buildx create --driver remote`), with no fallback: a runner without it fails the job by name; on the hosted image it is the runner's builder.
         enum: [runner, remote, buildkit-host]
         default: runner
+      buildkit:
+        description: The managed VPS requested for ci.imageBuilder remote. Build credentials stay in the repository's sealed custody.
+        type: object
+        additionalProperties: false
+        required: [vps]
+        properties:
+          vps: {$ref: '#/$defs/placementName'}
       imageMaxParallel:
         description: >-
           How many image builds of images.yml run at once (strategy.max-parallel of its build matrix; fail-fast stays false). Default 4: a burst of one
@@ -525,6 +555,8 @@ $defs:
               owner switches without a commit. Under self-hosted and variable a pull_request run stays on the hosted image.
             enum: [github, self-hosted, variable]
             default: github
+          vps: {$ref: '#/$defs/placementName'}
+          count: {type: integer, minimum: 1}
           containerizedFrontend:
             description: Run the frontend build on a self-hosted runner in a pinned Node image when the native compiler needs a newer libc.
             type: boolean
