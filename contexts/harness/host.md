@@ -126,13 +126,12 @@ Machine keys, ledgers and logs keep their own locations.
 3. `config/` under the main checkout of the harness found through `STARCI_OPS_DIR`, then the working folder's harness home,
    then the CLI's source checkout. All linked worktrees resolve to the same installation.
 
-`starci config migrate` prints the plan without values. With `--execute` it initializes the folder or copies a validated
-`<state>/config.yaml` to `config/settings.yaml` and archives the source as `<state>/config.yaml.bak`. A sole source file
-serves reads and writes until the move. Two differing files or an occupied backup path refuse migration. A matching
-partial copy can finish the archive. The operation reaches no VPS. The local settings file takes this shape:
+`starci config init` previews the paths to create. With `--execute` it creates the missing `config/settings.yaml` and
+`config/vps/` once. Existing files stay untouched. The settings reader in `harness/machines.ts` accepts only the
+`starci/machines` schema at this installation's `settings.yaml`. The operation reaches no VPS.
 
 ```yaml
-schema: starci/machines@1
+schema: starci/machines
 host:
   diskFloorMb: 15360   # the free space a heavy command's drive keeps; over heavy.diskFloorMb of ops/liveness.yaml, the default
   diskWarnMb: 51200    # under this much free, lane gate warns early and lists the landed worktrees that can be removed; over heavy.diskWarnMb of ops/liveness.yaml

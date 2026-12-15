@@ -50,8 +50,9 @@ const hostSettingsSchema = z.strictObject({
     diskWarnMb: z.number().int().nonnegative().optional(),
 })
 
+const settingsSchema = "starci/machines"
 const fileSchema = z.strictObject({
-    schema: z.literal("starci/machines@1"),
+    schema: z.literal(settingsSchema),
     host: hostSettingsSchema.optional(),
     machines: z.record(z.string().regex(MACHINE_NAME), machineSchema).default({}),
 })
@@ -131,21 +132,8 @@ export const configDir = (): string => {
     return dir
 }
 
-const settingsPaths = (): { target: string; source?: string } => {
-    const target = join(configDir(), "settings.yaml")
-    regular(target, "file")
-    if (customConfigDir() !== undefined) return { target }
-    const source = join(machinesBase(), "config.yaml")
-    return regular(source, "file") ? { target, source } : { target }
-}
-
-/** Read and write one file throughout the transition. Never silently choose between two independently edited files. */
-export const machinesFile = (): string => {
-    const { target, source } = settingsPaths()
-    if (!source) return target
-    if (existsSync(target)) throw new Refusal("MACHINES_INVALID", `both ${target} and ${source} exist; run starci config migrate to check the conflict`)
-    return source
-}
+/** The one settings file of this installation. */
+export const machinesFile = (): string => join(configDir(), "settings.yaml")
 
 /** The sealed file a machine's generated keys are sealed in when it is no managed server of ops/vps/servers: `<machinesBase>/machines/<name>.enc.yaml`. */
 export const machineSealedFile = (name: string): string => join(machinesBase(), "machines", `${name}.enc.yaml`)
@@ -165,13 +153,15 @@ const parseMachines = (file: string, content: string): MachinesFile => {
         throw new Refusal("MACHINES_INVALID", `${file} is not readable YAML`)
     }
     const parsed = fileSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("MACHINES_INVALID", `${file} is invalid for starci/machines@1 (${parsed.error.issues[0]?.code ?? "schema"})`)
+    if (!parsed.success) throw new Refusal("MACHINES_INVALID", `${file} is invalid for ${settingsSchema} (${parsed.error.issues[0]?.code ?? "schema"})`)
     return parsed.data
 }
 
 /** Reads settings.yaml. A missing file means an empty machine list. No malformed value is printed. */
-export const readMachines = (file: string = machinesFile()): MachinesRead => {
-    if (!regular(file, "file")) return { file, exists: false, doc: { schema: "starci/machines@1", machines: {} } }
+export const readMachines = (expected?: string): MachinesRead => {
+    const file = machinesFile()
+    if (expected !== undefined && file !== expected) throw new Refusal("MACHINES_INVALID", "settings must be read from this installation's settings.yaml")
+    if (!regular(file, "file")) return { file, exists: false, doc: { schema: settingsSchema, machines: {} } }
     return { file, exists: true, doc: parseMachines(file, readFileSync(file, "utf8")) }
 }
 
@@ -222,54 +212,25 @@ export const writeMachines = (file: string, doc: MachinesFile): void => {
     storeSettings(file, header + stringify(doc), false)
 }
 
-/** The local-only steps of config migrate. The result never includes a setting or a machine name. */
-export interface SettingsMigration {
+/** Local steps of config init. The result never includes a setting or a machine name. */
+export interface SettingsInit {
     readonly target: string
-    readonly source?: string
-    readonly backup?: string
     readonly steps: string[]
     readonly executed: boolean
 }
 
-/** Initialize the private config tree or migrate its validated settings byte for byte, retaining a recovery copy. */
-export const migrateSettings = (execute: boolean): SettingsMigration => {
-    const paths = settingsPaths()
-    const { target, source } = paths
+/** Create only missing paths in the private config tree. An existing settings file must validate. */
+export const initSettings = (execute: boolean): SettingsInit => {
+    const { file: target, exists } = readMachines()
     const vps = join(dirname(target), "vps")
     const steps: string[] = []
     checkPrivate(target)
-    const hasTarget = regular(target, "file")
-    const content = source ? readFileSync(source, "utf8") : "schema: starci/machines@1\n"
-    if (source) parseMachines(source, content)
-    if (hasTarget) {
-        readMachines(target)
-        if (source && readFileSync(target, "utf8") !== content) throw new Refusal("MACHINES_INVALID", `${target} and ${source} differ; reconcile them before migrating`)
-    } else {
-        steps.push(source ? `copy ${source} to ${target}` : `create ${target}`)
-    }
-    if (!regular(vps, "directory")) steps.push(`create ${vps}`)
-    const backup = source ? `${source}.bak` : undefined
-    if (source && backup) {
-        if (regular(backup, "file")) throw new Refusal("MACHINES_INVALID", `${backup} already exists; preserve it elsewhere before migrating`)
-        steps.push(`archive ${source} as ${backup}`)
-    }
-    if (execute && steps.length > 0) {
-        mkdirSync(dirname(target), { recursive: true, mode: 0o700 })
-        mkdirSync(vps, { recursive: true, mode: 0o700 })
-        if (!hasTarget) storeSettings(target, content, true)
-        if (source && backup) {
-            // Do not clobber a competing backup. An interrupted copy leaves both originals for conflict resolution.
-            if (readFileSync(target, "utf8") !== content || readFileSync(source, "utf8") !== content) {
-                throw new Refusal("MACHINES_INVALID", "machine settings changed during migration; reconcile the files before retrying")
-            }
-            linkSync(source, backup)
-            if (readFileSync(backup, "utf8") !== content || readFileSync(source, "utf8") !== content) {
-                throw new Refusal("MACHINES_INVALID", "the original changed during backup; both files have been preserved")
-            }
-            unlinkSync(source)
-        }
-    }
-    return { ...paths, ...(backup ? { backup } : {}), steps, executed: execute }
+    const hasVps = regular(vps, "directory")
+    if (!exists) steps.push(`create ${target}`)
+    if (!hasVps) steps.push(`create ${vps}`)
+    if (execute && !exists) storeSettings(target, stringify({ schema: settingsSchema }), true)
+    if (execute && !hasVps) mkdirSync(vps, { recursive: true, mode: 0o700 })
+    return { target, steps, executed: execute }
 }
 
 /** Whether a machine is this host (`local`) or a server. */
@@ -292,7 +253,7 @@ export const keyPath = (path: string): string => resolve(path).replaceAll("\\", 
  */
 export const importedFields = (raw: unknown, file: string): Pick<Machine, "host" | "user" | "port" | "os" | "server"> => {
     const doc = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {}
-    if (doc.schema !== "starci/vps-server@1" || typeof doc.id !== "string" || typeof doc.host !== "string") throw new Refusal("HOST_IMPORT_INVALID", `${file} is no managed server file (schema starci/vps-server@1 with id and host)`)
+    if (doc.schema !== "starci/vps-server" || typeof doc.id !== "string" || typeof doc.host !== "string") throw new Refusal("HOST_IMPORT_INVALID", `${file} is no managed server file (schema starci/vps-server with id and host)`)
     const port = doc.sshPort === undefined ? 22 : Number(doc.sshPort)
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Refusal("HOST_IMPORT_INVALID", `${file}: sshPort ${String(doc.sshPort)} is no port`)
     if (doc.user !== undefined && (typeof doc.user !== "string" || !ACCOUNT.test(doc.user))) throw new Refusal("HOST_IMPORT_INVALID", `${file}: user is no POSIX account name`)
