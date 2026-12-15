@@ -144,7 +144,7 @@ export const FAILURE_CODE_VIETNAMESE_FIELDS = Object.freeze(['title_vi', 'meanin
  *    phrase lists of the archetype recognisers).
  *  - modules/goal/source-phrases.yaml: the Vietnamese phrase lists runtime source matchers read through
  *    scripts/lib/source-phrases.mts (owner replies, report wording, product copy) - each leaf list under `phrases`.
- * An op manifest (modules/ops/ops/<id>.yaml, the starci/op@1 documents check-op-manifest types) is declared by
+ * An op manifest (modules/ops/ops/<id>.yaml, the starci/op documents check-op-manifest types) is declared by
  * OP_MANIFEST_VIETNAMESE_FIELDS: its text objects are {en, vi} (modules/schemas/op.schema.yaml $defs text), and `vi` is the
  * owner's reading of the same rule.
  */

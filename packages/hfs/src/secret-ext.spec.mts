@@ -59,7 +59,7 @@ function project(t: TestContext, mutate: (target: Json) => void = () => undefine
   fs.writeFileSync(path.join(app, 'hfs.json'), JSON.stringify({ kind: 'app', project: 'demo' }));
   const target = MANIFEST_TARGET();
   mutate(target);
-  fs.writeFileSync(path.join(app, 'ext', 'manifest.json'), JSON.stringify({ schema: 'starci/project-ext@1', api: 1, secretTargets: [target] }));
+  fs.writeFileSync(path.join(app, 'ext', 'manifest.json'), JSON.stringify({ schema: 'starci/project-ext', api: 1, secretTargets: [target] }));
   if (checkout) { fs.mkdirSync(standard, { recursive: true }); fs.writeFileSync(path.join(standard, '.sops.yaml'), 'creation_rules: []\n'); }
   return { app, standard };
 }

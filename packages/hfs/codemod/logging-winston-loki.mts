@@ -82,7 +82,7 @@ const matching = (folder: string, pattern: RegExp): string[] => {
 
 /** Brings `root`'s platform/logging to the Winston adapter; writes only with `write`. */
 export function migrateLoggingWinstonLoki({ root, write }: { root: string; write: boolean }): LoggingReport {
-  const report: LoggingReport = { schema: 'starci/codemod-logging-winston-loki@1', root, write, filesScanned: 0, filesChanged: [], changes: [], findings: [], dependencies: [] };
+  const report: LoggingReport = { schema: 'starci/codemod-logging-winston-loki', root, write, filesScanned: 0, filesChanged: [], changes: [], findings: [], dependencies: [] };
   const be = backEnd(root);
   if (be === null) {
     report.findings.push({ file: LOGGING, line: 1, code: 'LOGGING_MISSING', reason: 'no platform/logging under be/ or the root: scaffold it (it is a required slot) before migrating' });

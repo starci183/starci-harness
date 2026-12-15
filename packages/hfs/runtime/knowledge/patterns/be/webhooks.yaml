@@ -1,4 +1,4 @@
-schema: starci/knowledge-source@1
+schema: starci/knowledge-source
 id: be.feature.webhooks
 title: Provider webhooks
 purpose: |-

@@ -106,7 +106,7 @@ test('codemodMain runs seeds-layout dry by default and exits 1 while a case is l
   assert.equal(codemodMain(['seeds-layout'], { cwd: clean, stdout: (text) => out.push(text) }), 0);
   assert.equal(fs.existsSync(path.join(clean, 'db/seed.sql')), true);
   assert.equal(codemodMain(['seeds-layout', '--execute', '--json'], { cwd: clean, stdout: (text) => out.push(text) }), 0);
-  assert.equal(JSON.parse(out.at(-1) ?? '{}').schema, 'starci/seeds-layout-report@1');
+  assert.equal(JSON.parse(out.at(-1) ?? '{}').schema, 'starci/seeds-layout-report');
   const left = app(t, { '.starcistacks/application-stacks.yaml': DECLARATION, '.starcistacks/dev/app/seeds/x.csv': '' });
   assert.equal(codemodMain(['seeds-layout'], { cwd: left, stdout: () => undefined }), 1);
 });

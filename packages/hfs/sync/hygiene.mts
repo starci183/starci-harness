@@ -211,7 +211,7 @@ function adapterIndexDrift(cwd: string, tracked: readonly string[]): Array<{ cod
 
 /**
  * The data guard (R400, scripts/hfs/rules/data-copies.mts) over `files` as the index holds them. In a copy repository (a root
- * manifest.json of schema starci/data-manifest@1, no hfs.json) every commit has the whole index judged: sealing by purpose, the manifest
+ * manifest.json of schema starci/data-manifest, no hfs.json) every commit has the whole index judged: sealing by purpose, the manifest
  * against the data files, the size of a file and of the snapshot. In any other repository a staged copy document (a data manifest, a
  * sops binary-mode envelope) is refused: data lives in git only in a copy repository.
  */

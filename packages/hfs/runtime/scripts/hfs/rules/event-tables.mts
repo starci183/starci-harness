@@ -53,7 +53,7 @@ function readTables(ts: Ts, repoRoot: string, files: string[]) {
 
 function providerFindings(table: Parsed, snapshots: Parsed, declared: Parsed) {
   const findings = [];
-  const expected = { schema: 'starci/event-contract@1', service: table.service, events: table.value };
+  const expected = { schema: 'starci/event-contract', service: table.service, events: table.value };
   if (!isDeepStrictEqual(snapshots.get(table.service), expected)) {
     findings.push(found(CODE, table.file, `${table.file}: be/contracts/${table.service}/events.json is missing or differs from EVENTS; commit the emitted provider snapshot.`));
   }
@@ -78,7 +78,7 @@ function consumerFindings(table: Parsed, snapshots: Parsed) {
     for (const [name, version] of Object.entries<Parsed>(events)) {
       const snapshot = snapshots.get(provider);
       const event = snapshot?.events?.[name];
-      if (snapshot?.schema !== 'starci/event-contract@1' || snapshot?.service !== provider || !event || event.version !== version) {
+      if (snapshot?.schema !== 'starci/event-contract' || snapshot?.service !== provider || !event || event.version !== version) {
         findings.push(found(CODE, table.file, `${table.file}: ${provider} event ${name} at version ${version} is not declared by its vendored snapshot.`));
       }
     }

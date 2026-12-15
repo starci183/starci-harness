@@ -62,7 +62,7 @@ export interface SeedStepInput {
   standards?: PinVerifier | undefined;
   /** Reads a verified pin at its commit (standard-load.mts); the git driver over the harness's cache by default. */
   standardReader?: StandardReader | undefined;
-  /** The seed door of a store; the store's adapter.command over starci/data-entries@1, run by `command`, by default. */
+  /** The seed door of a store; the store's adapter.command over starci/data-entries, run by `command`, by default. */
   doors?: SeedDoor | undefined;
 }
 

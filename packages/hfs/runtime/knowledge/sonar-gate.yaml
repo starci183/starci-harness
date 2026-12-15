@@ -1,4 +1,4 @@
-schema: starci/sonar-gate@1
+schema: starci/sonar-gate
 id: sonar-gate
 title: The Sonar quality gate every product is held to
 purpose: |

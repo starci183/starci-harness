@@ -9,8 +9,8 @@ import type { SqlRow } from './sqlite-types.mjs';
 
 /** Declared sizes: the ledger event bound and the inline summary caps (every cap keeps the summary far below the bound). */
 export const EVENT_LIMITS = Object.freeze({ payloadBytes: 16384, rows: 8, ids: 8, stringChars: 200, lineChars: 600, depth: 8 });
-const ADMISSION_SCHEMA = 'starci/agent-admission@1';
-export const REFUSAL_SCHEMA = 'starci/admission-refusal@1';
+const ADMISSION_SCHEMA = 'starci/agent-admission';
+export const REFUSAL_SCHEMA = 'starci/admission-refusal';
 
 const clip = (value: unknown, max: number = EVENT_LIMITS.stringChars): unknown => (typeof value === 'string' && value.length > max ? `${value.slice(0, max)}...` : value);
 

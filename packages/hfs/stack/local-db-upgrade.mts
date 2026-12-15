@@ -76,7 +76,7 @@ function localJournal(ctx: StackContext, local: LocalConfig): { id: string; file
   const id = `${new Date(ctx.now()).toISOString().replaceAll(/[-:]|\.\d+/gu, '')}-${randomBytes(4).toString('hex')}`;
   const file = path.join(dir, `${id}.json`);
   const document: Record<string, unknown> & { phases: Array<{ phase: string; startedAt: string; endedAt: string | null; verdict: string }> } = {
-    schema: 'starci/stack-deploy-attempt@1', attempt: id, kind: 'db-upgrade', stack: local.project, env: local.env, startedAt: new Date(ctx.now()).toISOString(), endedAt: null, phases: [], outcome: 'running', error: null,
+    schema: 'starci/stack-deploy-attempt', attempt: id, kind: 'db-upgrade', stack: local.project, env: local.env, startedAt: new Date(ctx.now()).toISOString(), endedAt: null, phases: [], outcome: 'running', error: null,
   };
   const save = (): void => fs.writeFileSync(file, `${JSON.stringify(document, null, 2)}\n`);
   save();

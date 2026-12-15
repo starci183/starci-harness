@@ -1,4 +1,4 @@
-/** The bring-up loads each pinned seed-standard once per pin through the app's seed doors (PROJECT-STACKS-13 "One path in", R435): a fake copy repository rendered by the git driver, the real pin reader, the real door over a fake app command speaking starci/data-entries@1. */
+/** The bring-up loads each pinned seed-standard once per pin through the app's seed doors (PROJECT-STACKS-13 "One path in", R435): a fake copy repository rendered by the git driver, the real pin reader, the real door over a fake app command speaking starci/data-entries. */
 // proves: STACK_SEED_STANDARD_UNREADABLE
 // proves: STACK_SEED_STANDARD_UNREADABLE
 // proves: STACK_SEED_STANDARD_SCHEMA
@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { blobEntry, decodeEntry, recordEntry } from '@starci/seed';
+import { ANSWER_MARK, blobEntry, decodeEntry, recordEntry } from '@starci/seed';
 import type { ImportOptions, ImportReport, StoredEntry } from '@starci/seed';
 import { renderStandard } from '@starci/seed/git';
 import type { RunResult, StackContext } from '../stack/context.mjs';
@@ -55,7 +55,7 @@ function writeStack(app: string, repository: string, commit: string, extra = '',
 /** The app's stores as its door command keeps them: per store, set/key -> sha256; and what each import asked. */
 interface Doors { held: Map<string, Map<string, string>>; calls: Array<{ store: string; options: ImportOptions }>; refuse: Set<string>; exit: number }
 
-/** A fake app command serving its stores over starci/data-entries@1 (`import <options>`, entry lines on stdin, the report on the last line). */
+/** A fake app command serving its stores over starci/data-entries (`import <options>`, entry lines on stdin, the report on the last line). */
 function doorCommand(doors: Doors): (argv: readonly string[], input: string) => RunResult {
   return (argv, input) => {
     const [node, cli, verb, store, action, json] = argv;
@@ -85,7 +85,7 @@ function doorCommand(doors: Doors): (argv: readonly string[], input: string) => 
     if (!options.dryRun) doors.held.set(String(store), held);
     const list = [...sets.values()].sort((left, right) => (left.set < right.set ? -1 : 1));
     const report: ImportReport = { sets: list, outcome: list.some((item) => item.refused.length > 0) ? 'partial' : list.some((item) => item.created + item.updated > 0) ? 'applied' : 'unchanged' };
-    return { status: 0, stdout: `importing\n${JSON.stringify(report)}\n`, stderr: '' };
+    return { status: 0, stdout: `importing\n${ANSWER_MARK}${JSON.stringify(report)}\n`, stderr: '' };
   };
 }
 
@@ -218,7 +218,7 @@ test('an unreadable pin, a copy that is no healthy standard, a store the set doe
   fs.writeFileSync(path.join(repo, 'data/database/lessons/all.json'), '{\n"01-welcome":{"title":"edited by hand"}\n}\n');
   git(repo, 'commit', '-q', '-am', 'a hand edit');
   writeStack(app, repo, git(repo, 'rev-parse', 'HEAD'));
-  await assert.rejects(run({ standards: clean }), (error: Error & { code?: string }) => error.code === 'STACK_SEED_STANDARD_SCHEMA' && /is no healthy starci\/data-manifest@1 copy \(.*digests: differ: database\/lessons/u.test(error.message));
+  await assert.rejects(run({ standards: clean }), (error: Error & { code?: string }) => error.code === 'STACK_SEED_STANDARD_SCHEMA' && /is no healthy starci\/data-manifest copy \(.*digests: differ: database\/lessons/u.test(error.message));
 
   writeStack(app, repo, a);
   fs.writeFileSync(path.join(app, '.starcistacks/application-stacks.yaml'), fs.readFileSync(path.join(app, '.starcistacks/application-stacks.yaml'), 'utf8').replace('stores: [database, storage], environments', 'stores: [database], environments'));

@@ -4720,7 +4720,7 @@ HFS_SEED_PII:
 HFS_SEEDS_SHAPE:
   title: "Seed data is misplaced or invalid"
   title_vi: "Dữ liệu seed đặt sai chỗ hoặc không hợp lệ"
-  meaning_vi: "Dữ liệu seed của ứng dụng (R375) vi phạm khuôn của nó; thông báo của lỗi nêu đúng điểm sai. (1) Khuôn: một tệp dưới `.starcistacks/seeds/` hoặc `.starcistacks/<env>/<stack>/seeds/` không phải `seeds.yaml` và không nằm trong `sql/`, `data/`, `files/`; hoặc thuộc cấp seed của một môi trường không được khai báo; hoặc là custody (envelope `.enc`, khoá `.pem`/`.key`, tệp `.env`). (2) Manifest: cấp seed có tệp nhưng không có `seeds.yaml`, manifest không đọc được hoặc sai schema starci/seeds@1, một mục trỏ tới đường dẫn không tồn tại, `after` nêu id không có hoặc tạo vòng, hay một tệp trong sql/, data/, files/ không thuộc mục nào. (3) DDL: một tệp SQL của mục sql có câu lệnh CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE hoặc COMMENT: thay đổi schema hoặc quyền, việc chỉ migration được làm. (4) Schema dữ liệu: một tài liệu JSON hoặc YAML của mục data không qua được JSON schema mà mục đó nêu (`schema`, do app khai báo), hoặc schema đó không đọc được. (5) Dữ liệu thử: cấp seed dùng chung hoặc cấp của một môi trường không phải docker-compose có danh tính example.test hoặc giá trị, tên tệp bắt đầu bằng uat- hay test- ngoài mục test-account duy nhất mà môi trường đó khai báo. (6) Tham chiếu secret: một tài liệu seed có `{ \"secret\": \"<member>\" }` mà tên không có dạng seeds-<name>, hoặc môi trường của cấp đó (cấp dùng chung: mọi môi trường) không có `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml`."
+  meaning_vi: "Dữ liệu seed của ứng dụng (R375) vi phạm khuôn của nó; thông báo của lỗi nêu đúng điểm sai. (1) Khuôn: một tệp dưới `.starcistacks/seeds/` hoặc `.starcistacks/<env>/<stack>/seeds/` không phải `seeds.yaml` và không nằm trong `sql/`, `data/`, `files/`; hoặc thuộc cấp seed của một môi trường không được khai báo; hoặc là custody (envelope `.enc`, khoá `.pem`/`.key`, tệp `.env`). (2) Manifest: cấp seed có tệp nhưng không có `seeds.yaml`, manifest không đọc được hoặc sai schema starci/seeds, một mục trỏ tới đường dẫn không tồn tại, `after` nêu id không có hoặc tạo vòng, hay một tệp trong sql/, data/, files/ không thuộc mục nào. (3) DDL: một tệp SQL của mục sql có câu lệnh CREATE, ALTER, DROP, TRUNCATE, GRANT, REVOKE hoặc COMMENT: thay đổi schema hoặc quyền, việc chỉ migration được làm. (4) Schema dữ liệu: một tài liệu JSON hoặc YAML của mục data không qua được JSON schema mà mục đó nêu (`schema`, do app khai báo), hoặc schema đó không đọc được. (5) Dữ liệu thử: cấp seed dùng chung hoặc cấp của một môi trường không phải docker-compose có danh tính example.test hoặc giá trị, tên tệp bắt đầu bằng uat- hay test- ngoài mục test-account duy nhất mà môi trường đó khai báo. (6) Tham chiếu secret: một tài liệu seed có `{ \"secret\": \"<member>\" }` mà tên không có dạng seeds-<name>, hoặc môi trường của cấp đó (cấp dùng chung: mọi môi trường) không có `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml`."
   causes_vi:
     - "Vi phạm R375: dữ liệu seed chỉ nằm trong hai cấp seed của `.starcistacks/`, mỗi cấp là một manifest (`seeds.yaml`, nơi khai báo thứ tự, loại, đích và chế độ once/upsert của mọi seed) và các thư mục sql/, data/, files/."
     - "Một secret được đặt cạnh seed thay vì niêm phong bằng sops trong `.starcistacks/<env>/<stack>/secrets/`."
@@ -4921,7 +4921,7 @@ HFS_CONCEPT_CONVENTIONS_MISSING:
 HFS_MASTER_PLAN_INVALID:
   title: "The Master Plan is nine layers of decisions, a reason and always/never rules"
   title_vi: "Master Plan sai cấu trúc"
-  meaning_vi: "`.starciwork/master-plan.yaml` không phải YAML, sai schema `starci/master-plan@1`, không đủ chín tầng theo đúng thứ tự (business, tech, patterns, ui, data, testing, security, observability, domains), có luật thiếu id, kind (always hoặc never) hay text, lặp id luật, hoặc `enforcedBy` trỏ tới một luật hfs không có trong catalog."
+  meaning_vi: "`.starciwork/master-plan.yaml` không phải YAML, sai schema `starci/master-plan`, không đủ chín tầng theo đúng thứ tự (business, tech, patterns, ui, data, testing, security, observability, domains), có luật thiếu id, kind (always hoặc never) hay text, lặp id luật, hoặc `enforcedBy` trỏ tới một luật hfs không có trong catalog."
   causes_vi:
     - "Vi phạm R449: sửa Master Plan bằng tay mà sai khóa, đổi thứ tự tầng, hoặc gán `enforcedBy` cho một mã luật không tồn tại."
   nextStep_vi: "Sửa tệp theo PROJECT-MASTER-PLAN-1: giữ chín tầng theo thứ tự, mỗi tầng có decisions, reason và rules; mỗi luật `{ id, kind: always|never, text, enforcedBy? }`. Chạy `starci app master-plan` để xem luật nào đã có cổng giữ."
@@ -5983,9 +5983,9 @@ STACKS_IMAGE_ENV_DIVERGES:
 HFS_EXT_INVALID:
   title: "A project's ext/ folder is refused, or one of its rules cannot judge"
   title_vi: "Thư mục ext/ của dự án bị từ chối, hoặc một luật của nó không chấm được"
-  meaning_vi: "Dự án chỉ thêm luật riêng trong thư mục ext/ ở gốc app, khai trong ext/manifest.json (starci/project-ext@1): mỗi luật có id, mã finding, mức độ, doc, appliesTo và đúng một engine (hfs hoặc lint); mỗi project check là {id, run, why} với run là tệp ext/checks/<tên>.mjs. Extension chỉ thêm luật: không tắt, không ghi đè, không dùng lại mã của harness. Extension bị từ chối không góp luật nào và app check đỏ."
+  meaning_vi: "Dự án chỉ thêm luật riêng trong thư mục ext/ ở gốc app, khai trong ext/manifest.json (starci/project-ext): mỗi luật có id, mã finding, mức độ, doc, appliesTo và đúng một engine (hfs hoặc lint); mỗi project check là {id, run, why} với run là tệp ext/checks/<tên>.mjs. Extension chỉ thêm luật: không tắt, không ghi đè, không dùng lại mã của harness. Extension bị từ chối không góp luật nào và app check đỏ."
   causes_vi:
-    - "Vi phạm R381: ext/manifest.json thiếu, không phải JSON hoặc không đúng starci/project-ext@1."
+    - "Vi phạm R381: ext/manifest.json thiếu, không phải JSON hoặc không đúng starci/project-ext."
     - "Vi phạm R381: một luật thiếu id, code, severity, doc hoặc appliesTo, có khóa khác (off, overrides), hoặc dùng lại mã của harness hay của luật khác."
     - "Vi phạm R381: một file luật hay tệp check đã khai không tồn tại, hoặc một file trong ext/hfs, ext/lint không được luật nào khai."
     - "Vi phạm R381: một luật hfs ném lỗi hoặc trả finding không có path."
@@ -6287,7 +6287,7 @@ STACKS_COMPONENT_SIDE:
 HFS_DATA_IN_CODE:
   title: "A code project tracks seed copy data or depends on a copy repository"
   title_vi: "Dự án mã nguồn chứa dữ liệu của bản sao hoặc phụ thuộc vào kho bản sao"
-  meaning_vi: "Kho mã nguồn theo dõi một manifest bản sao (schema starci/data-manifest@1), một tệp trong cây data/, blobs/, index/ cạnh manifest đó, hoặc một phong bì sops chế độ binary (*.sops.json có thành viên data); hoặc package.json (dependencies, workspaces), .gitmodules hay tsconfig/jsconfig nêu tên kho kết thúc bằng -seed-standard hoặc -seed-backup-<env>. Dữ liệu chỉ nằm trong kho bản sao <tên>-seed-standard hoặc <tên>-seed-backup-<env>, và mã nguồn không được phụ thuộc vào nội dung bản sao."
+  meaning_vi: "Kho mã nguồn theo dõi một manifest bản sao (schema starci/data-manifest), một tệp trong cây data/, blobs/, index/ cạnh manifest đó, hoặc một phong bì sops chế độ binary (*.sops.json có thành viên data); hoặc package.json (dependencies, workspaces), .gitmodules hay tsconfig/jsconfig nêu tên kho kết thúc bằng -seed-standard hoặc -seed-backup-<env>. Dữ liệu chỉ nằm trong kho bản sao <tên>-seed-standard hoặc <tên>-seed-backup-<env>, và mã nguồn không được phụ thuộc vào nội dung bản sao."
   causes_vi:
     - "Vi phạm R400: một bản xuất dữ liệu được commit vào kho mã nguồn (PROJECT-STACKS-13)."
     - "Vi phạm R400: kho bản sao được thêm làm package, submodule, workspace hoặc đường dẫn import (PROJECT-STACKS-13)."
@@ -6298,7 +6298,7 @@ HFS_DATA_IN_CODE:
 HFS_DATA_COPY_INVALID:
   title: "A seed copy repository breaks its sealing, manifest or size law"
   title_vi: "Kho bản sao dữ liệu vi phạm luật niêm phong, manifest hoặc kích thước"
-  meaning_vi: "Trong kho bản sao (không có hfs.json, manifest.json gốc có schema starci/data-manifest@1), thông báo của lỗi nêu đúng điểm sai. Niêm phong: mọi tệp trong data/, blobs/, index/ của seed-backup phải là phong bì sops chế độ binary (*.sops.json, age) gửi tới recipients của môi trường; seed-standard là bản rõ, không chứa phong bì sops, tệp *.sops.json hoặc *.enc.yaml, manifest không khai sealing. Manifest: manifest.json phải liệt kê đúng các tệp trong data/, blobs/, index/ (tên có đuôi .sops.json khi sealing là sops-age) và purpose phải khớp tên format (<tên>-seed-standard@N hoặc <tên>-seed-backup-<env>@N). Kích thước: không tệp dữ liệu hoặc tệp raw/ nào của bản sao git vượt 4 MiB, và tổng các tệp dữ liệu cùng raw/ tối đa 500 MiB; vượt mức này bộ dữ liệu đã lớn hơn git."
+  meaning_vi: "Trong kho bản sao (không có hfs.json, manifest.json gốc có schema starci/data-manifest), thông báo của lỗi nêu đúng điểm sai. Niêm phong: mọi tệp trong data/, blobs/, index/ của seed-backup phải là phong bì sops chế độ binary (*.sops.json, age) gửi tới recipients của môi trường; seed-standard là bản rõ, không chứa phong bì sops, tệp *.sops.json hoặc *.enc.yaml, manifest không khai sealing. Manifest: manifest.json phải liệt kê đúng các tệp trong data/, blobs/, index/ (tên có đuôi .sops.json khi sealing là sops-age) và purpose phải khớp tên format (<tên>-seed-standard@N hoặc <tên>-seed-backup-<env>@N). Kích thước: không tệp dữ liệu hoặc tệp raw/ nào của bản sao git vượt 4 MiB, và tổng các tệp dữ liệu cùng raw/ tối đa 500 MiB; vượt mức này bộ dữ liệu đã lớn hơn git."
   causes_vi:
     - "Vi phạm R400: một tệp rõ được stage vào kho seed-backup, hoặc một bí mật hay tệp niêm phong được đưa vào kho seed-standard (PROJECT-STACKS-13)."
     - "Vi phạm R400: một tệp được thêm hoặc xoá mà manifest không đổi theo, hoặc manifest được sửa tay (PROJECT-STACKS-13)."
@@ -6353,7 +6353,7 @@ STACK_SEED_STANDARD_UNREADABLE:
 STACK_SEED_STANDARD_SCHEMA:
   title: "A pinned seed-standard is no healthy plain standard, or fills a store its set does not list"
   title_vi: "Seed-standard đã ghim không phải chuẩn plain lành mạnh, hoặc nạp vào kho mà tập dữ liệu không liệt kê"
-  meaning_vi: "Bộ nạp kiểm bản sao tại commit đã ghim bằng verify của git driver (manifest starci/data-manifest@1, không niêm phong, tệp, giới hạn dung lượng, digest từng tập) và đòi purpose seed-standard; mỗi kho mà chuẩn nạp phải nằm trong stores của tập đó. Sai một điều là chuẩn bị từ chối trước khi bản ghi nào được áp dụng."
+  meaning_vi: "Bộ nạp kiểm bản sao tại commit đã ghim bằng verify của git driver (manifest starci/data-manifest, không niêm phong, tệp, giới hạn dung lượng, digest từng tập) và đòi purpose seed-standard; mỗi kho mà chuẩn nạp phải nằm trong stores của tập đó. Sai một điều là chuẩn bị từ chối trước khi bản ghi nào được áp dụng."
   causes_vi:
     - "data/ của kho chuẩn bị sửa tay nên digest không khớp manifest, hoặc thiếu hay thừa tệp."
     - "Commit được ghim là một seed-backup hay một định dạng khác, không phải seed-standard."
@@ -6364,7 +6364,7 @@ STACK_SEED_STANDARD_SCHEMA:
 STACK_SEED_STORE_COMMAND:
   title: "A store a seed-standard fills has no seed door"
   title_vi: "Kho mà seed-standard nạp vào không có cửa seed"
-  meaning_vi: "Chuẩn được áp dụng qua cửa seed của ứng dụng: adapter.command của từng kho trong data.stores, phục vụ kho qua giao thức starci/data-entries@1 (serveStore của @starci/seed). Kho không khai lệnh đó, hoặc không được khai trong data.stores, thì chuẩn không có đường vào."
+  meaning_vi: "Chuẩn được áp dụng qua cửa seed của ứng dụng: adapter.command của từng kho trong data.stores, phục vụ kho qua giao thức starci/data-entries (serveStore của @starci/seed). Kho không khai lệnh đó, hoặc không được khai trong data.stores, thì chuẩn không có đường vào."
   causes_vi:
     - "data.stores thiếu adapter.command cho kho mà một seed-standard nạp (R426 DATA_STORE_INVALID)."
     - "Chuẩn nạp một kho mà data.stores không khai."
@@ -6384,7 +6384,7 @@ STACK_SEED_DOOR_REFUSED:
 DATA_STORE_INVALID:
   title: "The data stores of the stack declaration are incomplete or invalid"
   title_vi: "Khai báo kho dữ liệu của stack thiếu hoặc không hợp lệ"
-  meaning_vi: "Khối data của application-stacks.yaml (R426, PROJECT-STACKS-14) vi phạm; thông báo của lỗi nêu đúng điểm sai. Mọi thành phần có trạng thái (hoặc backing đã khai) là component của một store hoặc của một mục derived; store hoặc derived không được nêu thành phần không có. Store cần id duy nhất, kind là database hoặc storage, level là logical hoặc physical. adapter.module của store là tệp mã nguồn được theo dõi chứa lớp implements StoreAdapter; store của một bộ seed-backup, hay store mà một seed-standard nạp, còn khai adapter.command (lệnh của ứng dụng phục vụ store qua starci/data-entries@1). Mục derived nêu from là một store đã khai và rebuild không rỗng."
+  meaning_vi: "Khối data của application-stacks.yaml (R426, PROJECT-STACKS-14) vi phạm; thông báo của lỗi nêu đúng điểm sai. Mọi thành phần có trạng thái (hoặc backing đã khai) là component của một store hoặc của một mục derived; store hoặc derived không được nêu thành phần không có. Store cần id duy nhất, kind là database hoặc storage, level là logical hoặc physical. adapter.module của store là tệp mã nguồn được theo dõi chứa lớp implements StoreAdapter; store của một bộ seed-backup, hay store mà một seed-standard nạp, còn khai adapter.command (lệnh của ứng dụng phục vụ store qua starci/data-entries). Mục derived nêu from là một store đã khai và rebuild không rỗng."
   causes_vi:
     - "Vi phạm R426: thiếu khai báo data.stores hoặc data.derived (PROJECT-STACKS-14)."
     - "Vi phạm R426: id, kind hoặc level của store sai, hoặc đường dẫn adapter thiếu, không được theo dõi, hoặc không có lớp implements StoreAdapter (PROJECT-STACKS-14)."

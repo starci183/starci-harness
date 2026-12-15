@@ -49,7 +49,7 @@ import { applicationStackFindings } from './starcistacks-runtime.mjs';
 import { unitOfPath } from '../lib/stack-units.mjs';
 import { unitFolders } from '../lib/unit-folders.mjs';
 export { DECLARATION, STACK_ROOT, findStackDeclaration };
-const RESULT_SCHEMA = 'starci/starcistacks-check@1';
+const RESULT_SCHEMA = 'starci/starcistacks-check';
 const FOLLOW_UP = { op: 'workspace.manage', params: { mode: 'stacks' },
   detail: `author the services block of the repository stack declaration (sonar and every other delivery/quality service) from ${STACK_DECLARATION_TEMPLATE}` };
 /** Every finding code this check can emit. */

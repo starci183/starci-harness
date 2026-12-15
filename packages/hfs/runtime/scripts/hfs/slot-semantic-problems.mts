@@ -148,7 +148,5 @@ export function manifestSemanticProblems(manifest: SlotManifest, helpers: Semant
   if (manifestKind(manifest) === RUNTIME_KIND) return [...bad, ...runtimeSemanticProblems(manifest)];
   checkSideReads(manifest, bad, helpers.braceVariants);
   checkProfileMaps(manifest, bad);
-  const major = Number(manifest.version.split('.')[0]);
-  if (String(manifest.schema) !== `starci/hfs-slots@${major}`) bad.push(`schema ${manifest.schema} does not carry the major of version ${manifest.version}`);
   return bad;
 }

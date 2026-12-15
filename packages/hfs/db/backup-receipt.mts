@@ -7,7 +7,7 @@ import { failure, refusal } from '../stack/errors.mjs';
 import { DEFAULT_DB_URL_ENV, dbTarget, pgTool, queryRows as psqlRows } from './postgres.mjs';
 import type { SpawnResult, VerbContext } from '../release/index.mjs';
 
-export const RECEIPT_SCHEMA = 'starci/db-backup@1';
+export const RECEIPT_SCHEMA = 'starci/db-backup';
 export function sha256(file: string): string {
   const hash = createHash('sha256');
   const fd = fs.openSync(file, 'r');

@@ -40,7 +40,7 @@ export interface StacksCheckResult {
   schema: string; ok: boolean; environment: unknown; manifest: string; deploymentModel: string; errors: GateError[]; limitations: string[];
 }
 
-const RESULT='starci/application-stacks-check@1';
+const RESULT='starci/application-stacks-check';
 const STACKS_DIR='.starcistacks';
 const MAX_INPUT_BYTES=4*1024*1024;
 const RUNBOOK_COMMANDS=['prepare','doctor','up','status','logs','down','verification'];

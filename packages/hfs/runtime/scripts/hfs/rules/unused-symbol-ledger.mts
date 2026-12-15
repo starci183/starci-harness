@@ -7,7 +7,7 @@ import { found, readText } from './read.mjs';
 import type { Parsed } from './rule-types.mjs';
 
 const LEDGER_FILE = 'i18n-dynamic-keys.yaml';
-export const LEDGER_SCHEMA = 'starci/i18n-dynamic-keys@1';
+export const LEDGER_SCHEMA = 'starci/i18n-dynamic-keys';
 const CODE = 'HFS_UNUSED_SYMBOL';
 const MATCHERS = ['key', 'prefix', 'suffix'];
 const FIELDS = new Set([...MATCHERS, 'reason']);

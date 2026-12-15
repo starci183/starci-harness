@@ -249,7 +249,7 @@ test('a recorded pid that another process now holds is discarded, not trusted: u
 test('up applies the seed levels after the migrations, in the database container under the owner role, with the receipts table', async (t) => {
   const root = app(t);
   for (const [file, text] of [
-    ['.starcistacks/seeds/seeds.yaml', 'schema: starci/seeds@1\nentries:\n  - {id: plans, kind: sql, path: sql/010-plans.sql, target: primary, mode: upsert}\n  - {id: modules, kind: data, path: data/modules.json, target: [node, cli.js, modules, seed], schema: module.schema.json, mode: upsert}\n'],
+    ['.starcistacks/seeds/seeds.yaml', 'schema: starci/seeds\nentries:\n  - {id: plans, kind: sql, path: sql/010-plans.sql, target: primary, mode: upsert}\n  - {id: modules, kind: data, path: data/modules.json, target: [node, cli.js, modules, seed], schema: module.schema.json, mode: upsert}\n'],
     ['.starcistacks/seeds/sql/010-plans.sql', "insert into plans values ('free') on conflict do nothing;\n"],
     ['.starcistacks/seeds/data/modules.json', '{"id": "sales"}\n'],
     ['module.schema.json', '{"type": "object", "required": ["id"]}\n'],
@@ -435,7 +435,7 @@ test('a failed db migrate names its coded refusal instead of a bare exit', async
 test('the always seed commands run right after db migrate, before the seed levels (and the loader of the pinned standards), the once commands after them', async (t) => {
   const root = app(t, { block: BLOCK.replace('seed: [{name: owner, argv: [node, seed.mjs], files: [JWT_KEY]}]', 'seed: [{name: owner, argv: [node, seed.mjs], files: [JWT_KEY]}, {name: migrate-typeorm, argv: [node, typeorm.mjs], mode: always}]') });
   fs.mkdirSync(path.join(root, '.starcistacks', 'seeds', 'sql'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.starcistacks/seeds/seeds.yaml'), 'schema: starci/seeds@1\nentries:\n  - {id: plans, kind: sql, path: sql/010-plans.sql, target: primary, mode: upsert}\n');
+  fs.writeFileSync(path.join(root, '.starcistacks/seeds/seeds.yaml'), 'schema: starci/seeds\nentries:\n  - {id: plans, kind: sql, path: sql/010-plans.sql, target: primary, mode: upsert}\n');
   fs.writeFileSync(path.join(root, '.starcistacks/seeds/sql/010-plans.sql'), "insert into plans values ('free') on conflict do nothing;\n");
   const h = host(root);
   assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], h), 0, h.err.join(''));
@@ -518,7 +518,7 @@ test('a service declared after: migrate starts once the database is migrated and
     .replace('seed: [{name: owner, argv: [node, seed.mjs], files: [JWT_KEY]}]', 'seed: [{name: owner, argv: [node, seed.mjs], files: [JWT_KEY]}, {name: migrate-typeorm, argv: [node, typeorm.mjs], mode: always}]');
   const root = app(t, { block });
   fs.mkdirSync(path.join(root, '.starcistacks', 'seeds', 'sql'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.starcistacks/seeds/seeds.yaml'), 'schema: starci/seeds@1\nentries:\n  - {id: plans, kind: sql, path: sql/010-plans.sql, target: primary, mode: upsert}\n');
+  fs.writeFileSync(path.join(root, '.starcistacks/seeds/seeds.yaml'), 'schema: starci/seeds\nentries:\n  - {id: plans, kind: sql, path: sql/010-plans.sql, target: primary, mode: upsert}\n');
   fs.writeFileSync(path.join(root, '.starcistacks/seeds/sql/010-plans.sql'), "insert into plans values ('free') on conflict do nothing;\n");
   const dry = host(root);
   assert.equal(await run(root, ['up', '--env', 'dev/app'], dry), 0, dry.err.join(''));

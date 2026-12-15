@@ -19,7 +19,7 @@ import { hasSeedEntries, SEED_RECEIPTS, seedDeployed, seedPlanLine, seedStep } f
 import { recordsDouble } from './stack-records-double.mjs';
 import type { SeedStepInput } from '../stack/seeds.mjs';
 
-const manifest = (entries: string[]): string => `schema: starci/seeds@1\nentries:\n${entries.map((entry) => `  - ${entry}\n`).join('')}`;
+const manifest = (entries: string[]): string => `schema: starci/seeds\nentries:\n${entries.map((entry) => `  - ${entry}\n`).join('')}`;
 const sealedMember = (keys: string[]): string => `${keys.map((key) => `${key}: ENC[AES256_GCM,data:eA==,iv:aXY=,tag:dGc=,type:str]`).join('\n')}\nsops:\n  age:\n    - recipient: age1fake\n`;
 const SCHEMA = JSON.stringify({ type: 'object', required: ['email'], properties: { email: { type: 'string' }, password: { type: 'object', properties: { value: { type: 'string' } } } } });
 
@@ -174,7 +174,7 @@ test('a failing SQL file or app command writes no receipt and names no output; a
   fs.writeFileSync(path.join(root, '.starcistacks/prod/app/seeds/data/owner.json'), '{ not json');
   await assert.rejects(async () => seedStep(step(root, database(), new Map()).input), /owner: data\/owner\.json does not parse/u);
   fs.writeFileSync(path.join(root, '.starcistacks/seeds/seeds.yaml'), 'schema: nope\n');
-  await assert.rejects(async () => seedStep(step(root, database(), new Map()).input), /STACK_SEED_MANIFEST|seeds\.yaml schema: must be starci\/seeds@1/u);
+  await assert.rejects(async () => seedStep(step(root, database(), new Map()).input), /STACK_SEED_MANIFEST|seeds\.yaml schema: must be starci\/seeds/u);
 });
 
 test('an app without seed entries says so and creates no table; the receipts table is the harness\'s own', async (t) => {

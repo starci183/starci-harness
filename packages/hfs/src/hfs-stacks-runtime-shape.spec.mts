@@ -197,7 +197,7 @@ test(`STACK-DEV: a hosted non-Supabase backing cannot replace Docker in dev or p
 
 test(`${code}: the shared seed level, the service image folders and the check cache are reserved folders, never units; another stack folder still is one`, t => {
   const fixture = swarmFixture(t);
-  fixture.put('.starcistacks/seeds/seeds.yaml', 'schema: starci/seeds@1\nentries: []\n');
+  fixture.put('.starcistacks/seeds/seeds.yaml', 'schema: starci/seeds\nentries: []\n');
   fixture.put('.starcistacks/cache/fingerprint.jsonl', '');
   fixture.put('.starcistacks/images/worker/Dockerfile', 'FROM scratch\n');
   const undeclared = () => checkApplicationStacks({ repoRoot: fixture.root, environment: 'prod/app', deploymentModelFile: fixture.modelFile, repo: {} }).errors

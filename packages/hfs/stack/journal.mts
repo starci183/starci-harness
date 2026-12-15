@@ -35,7 +35,7 @@ export interface PhaseRecord { phase: string; startedAt: string; endedAt: string
 
 /** The document of one attempt, as /srv/<stack>/deploys/<attempt>.json holds it. */
 export interface AttemptDocument {
-  schema: 'starci/stack-deploy-attempt@1';
+  schema: 'starci/stack-deploy-attempt';
   attempt: string;
   kind: AttemptKind;
   stack: string;
@@ -138,7 +138,7 @@ export async function openAttempt(ctx: StackContext, config: DeployConfig, store
   const journal = store.journal(id);
   const facts = ciFacts(ctx, meta.ciRun);
   const document: AttemptDocument = {
-    schema: 'starci/stack-deploy-attempt@1', attempt: id, kind: meta.kind, stack: config.stack, env: config.env, startedAt: isoOf(ctx), endedAt: null,
+    schema: 'starci/stack-deploy-attempt', attempt: id, kind: meta.kind, stack: config.stack, env: config.env, startedAt: isoOf(ctx), endedAt: null,
     trigger: meta.trigger, sourceSha: meta.sourceSha ?? null, tag: facts.tag, ci: facts.ci,
     urgent: meta.urgent ? { role: clean(meta.urgent.role, 40), reason: meta.urgent.reason.slice(0, REASON_MAX), tag: meta.urgent.tag ?? null } : null,
     releaseId: null, previous: null, phases: [], backup: null, migrations: [], contract: [], observed: {}, outcome: 'running', error: null,

@@ -87,7 +87,7 @@ test('the built canons hand the slots a project declares lint fe to the front en
   }
   assert.equal(undeclared.fe.source('packages/kit/src/views/Panel.tsx'), true, 'every .tsx file belongs to the front end');
   fs.mkdirSync(path.join(root, 'ext'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'ext', 'manifest.json'), JSON.stringify({ schema: 'starci/project-ext@1', api: 1, packages: { 'packages/kit': { closed: false, slots: [
+  fs.writeFileSync(path.join(root, 'ext', 'manifest.json'), JSON.stringify({ schema: 'starci/project-ext', api: 1, packages: { 'packages/kit': { closed: false, slots: [
     { id: 'contract', path: 'src/views/contract/**' },
     { id: 'views', path: 'src/views/**', lint: 'fe', coverage: { none: "front-end views, proven by the front end's own gates" } },
   ] } } }));

@@ -1,6 +1,6 @@
 // A recorded fixture of the hfs-stack-tooling spec: plain data, exported as the default.
 export default {
-  "schema": "starci/stack-tooling-fixture@1",
+  "schema": "starci/stack-tooling-fixture",
   "description": "An app that calls the canon verbs: a workflow that only runs starci app stack deploy, a runbook with out-of-scope docker commands and a commented-out line. All text is synthetic.",
   "files": {
     "hfs.json": {

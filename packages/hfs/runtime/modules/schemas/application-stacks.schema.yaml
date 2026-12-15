@@ -1,4 +1,4 @@
-schema: starci/schema@1
+schema: starci/schema
 id: starci/application-stacks
 title: Application stack declaration
 description: >-
@@ -50,7 +50,7 @@ properties:
                 module: {type: string, minLength: 1}
                 command:
                   description: >-
-                    The argv, from the app root, of the app's own command that serves this store over the line protocol `starci/data-entries@1`
+                    The argv, from the app root, of the app's own command that serves this store over the line protocol `starci/data-entries`
                     (`serveStore` of @starci/seed), which `starci app data` runs with the environment's custody. Required for a store of a
                     seed-backup set (R426).
                   type: array

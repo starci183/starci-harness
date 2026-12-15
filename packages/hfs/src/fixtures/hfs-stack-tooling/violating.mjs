@@ -1,6 +1,6 @@
 // A recorded fixture of the hfs-stack-tooling spec: plain data, exported as the default.
 export default {
-  "schema": "starci/stack-tooling-fixture@1",
+  "schema": "starci/stack-tooling-fixture",
   "description": "An app that re-implements deploy tooling: a render script and a host script named after verbs, docker swarm and stack calls, and a package script. All text is synthetic.",
   "files": {
     "hfs.json": {

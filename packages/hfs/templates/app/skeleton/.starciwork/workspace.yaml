@@ -1,4 +1,4 @@
-schema: work/workspace@1
+schema: work/workspace
 id: {{project}}
 project: {{project}}
 description: The Work records of {{project}}, one StarCi app with its back end in be/ and its front end in fe/.

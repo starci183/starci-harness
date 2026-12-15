@@ -89,7 +89,7 @@ test('an app without a back end is refused, and the codemod verb runs it', async
   let out = '';
   const code = await codemodMain(['common-base', '--json'], { cwd: root, stdout: (text) => { out += text; } });
   assert.equal(code, 0);
-  assert.equal(JSON.parse(out).schema, 'starci/common-base-report@1'); // reason: the verb's own JSON report
+  assert.equal(JSON.parse(out).schema, 'starci/common-base-report'); // reason: the verb's own JSON report
 });
 
 /** Writes `files` (paths under the app's be/) into an app root. */

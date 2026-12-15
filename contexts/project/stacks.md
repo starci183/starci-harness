@@ -622,7 +622,7 @@ The data an app seeds lives in two levels of `.starcistacks/`, tracked, one stru
   copies (PROJECT-STACKS-13). `<env>/<stack>` is a unit `application-stacks.yaml` declares,
   exactly as declared; `seeds` and `cache` are no environment names.
 
-Each level is a manifest, `seeds.yaml` (schema `starci/seeds@1`), and the folders `sql/`, `data/` and `files/`. The manifest lists every file
+Each level is a manifest, `seeds.yaml` (schema `starci/seeds`), and the folders `sql/`, `data/` and `files/`. The manifest lists every file
 of those folders, one entry each `{ id, kind, path, target, mode, after?, schema?, reason?, probe? }` (`packages/hfs/runtime/scripts/hfs/stack-seeds-config.mts`):
 
 - `kind: sql`: idempotent DML (`insert ... on conflict`, an upsert) on the database `target` names; never a statement that changes the schema
@@ -708,7 +708,7 @@ declared age (the reset rule of PROJECT-STACKS-6). Turning a backup into a stand
 never a command. A secret a store keeps sealed by the app's own key travels still sealed, so a backup restores only where that key is
 held; a sync that finds another key refuses with a typed reason instead of re-sealing by guess.
 
-**What a copy repository holds** (the `git` driver, `@starci/seed/git`): `manifest.json` (schema `starci/data-manifest@1`:
+**What a copy repository holds** (the `git` driver, `@starci/seed/git`): `manifest.json` (schema `starci/data-manifest`:
 the sets with counts and digests, the file index, the shard widths, the sealing and its public recipients; no value), record shards
 `data/<store>/<set>/<shard>.json`, object chunks `blobs/<store>/<set>/<aa>/<id>[.<n>].bin` and `index/<store>/<set>.json`. In a
 backup every one of them is a sops envelope (`*.sops.json`, binary mode, age) to the environment's recipients; in a standard none is.
@@ -798,11 +798,11 @@ standard is how the environment is born). Per pin of the environment, in declara
    another commit is a changed pin: it is reported `DATA_STANDARD_CHANGED` and left, unless the set declares `force: true`; then it applies
    once and its own receipt holds it, so the same stack text never re-seeds twice.
 2. **Read.** `pinRepository` fetches the pin into the same bare mirror the gate filled, and the git driver of `@starci/seed` over that mirror
-   verifies the commit (manifest `starci/data-manifest@1`, plain sealing, the file index, the cap and every set's digest) and reads its
+   verifies the commit (manifest `starci/data-manifest`, plain sealing, the file index, the cap and every set's digest) and reads its
    `data/<store>/<set>/*.json` records and `blobs/` chunks into entries. A pin that cannot be fetched is STACK_SEED_STANDARD_UNREADABLE; a copy that
    does not verify, is no `seed-standard` or fills a store the set's `stores` do not list is STACK_SEED_STANDARD_SCHEMA.
 3. **Doors.** Each store the copy fills is reached through its seed door: the store's `adapter.command` (PROJECT-STACKS-14), served with
-   `serveStore` over `starci/data-entries@1` and run by the seed step's own runner (from the app root in the api's environment on a dev stack, in a
+   `serveStore` over `starci/data-entries` and run by the seed step's own runner (from the app root in the api's environment on a dev stack, in a
    task of the jobs service on a deploy). A store with no command, or none in `data.stores`, is STACK_SEED_STORE_COMMAND.
 4. **Dry run, then apply.** `restoreFrom` first imports every store with `{dryRun: true, mode: mirror}`: nothing is written, a refused key
    refuses the pin before any record applies, and the mirror's `removed` count is what the standard no longer names. Then `{dryRun: false,
@@ -851,7 +851,7 @@ copy complete.
 Why: one model for every copy lets the harness prove sealing, size, pins and receipts the same way for every project, while a standard
 stays readable for review and a backup stays unreadable to every environment but its own.
 
-**The verbs.** `starci app data <action> --env <env>` (the `starci/app-data@1` verb of `@starci/hfs`; `--json` prints the result; roles owner, release, supervisor)
+**The verbs.** `starci app data <action> --env <env>` (the `starci/app-data` verb of `@starci/hfs`; `--json` prints the result; roles owner, release, supervisor)
 reads a backup, always through the git driver of `@starci/seed` over a checkout kept under the harness state base, never inside a repository, and always with the
 one age identity lookup of the harness (never printed):
 
@@ -930,7 +930,7 @@ reached from the app's root, never named by the declaration alone. An adapter th
 `DatabaseStore`, a package store) is `integrations/seed/<store>.adapter.ts`, registered by its `DataSeedModule`; one that reads a domain's own
 data lives in a domain capability, registered by that capability's module, and takes the port from `@modules/integrations/seed` (an
 integration never imports the domain, BE-INFRA-3); its `command` is the argv, from the app root, of the app's own command that serves the store with `serveStore` of `@starci/seed` over the line
-protocol `starci/data-entries@1` (`describe`, `export <selection>`, `import <options>` with entry lines on stdin, `identity <set> <key>`), which `starci app data` runs. Every protocol line `serveStore` writes starts with `starci/data-entries@1 ` (@starci/seed 0.3.0), so whatever else the app writes to stdout before or after it (a framework logging at shutdown) is left out; a door that marks no line is read by its JSON object lines. A store
+protocol `starci/data-entries` (`describe`, `export <selection>`, `import <options>` with entry lines on stdin, `identity <set> <key>`), which `starci app data` runs. Every protocol line `serveStore` writes starts with `starci/data-entries ` (@starci/seed 0.3.0), so whatever else the app writes to stdout before or after it (a framework logging at shutdown) is left out; a door that marks no line is read by its JSON object lines. A store
 of a `seed-backup` set declares one, and so does a store a `seed-standard` fills (no project `completeness`): that command is the app's **seed door**,
 the one way the bring-up's loader writes a standard into the store (PROJECT-STACKS-13, "The loader").
 

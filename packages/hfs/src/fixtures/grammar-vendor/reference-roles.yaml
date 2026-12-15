@@ -1,4 +1,4 @@
-schema: starci/vendor-heroui-roles@1
+schema: starci/vendor-heroui-roles
 id: vendor.heroui.roles
 generatedBy: "scripts/work/ui/vendor-heroui.mjs --write"
 provenance:

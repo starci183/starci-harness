@@ -470,7 +470,7 @@ function runtimeHeaderProblems(m: Parsed): string[] {
   const bad = [];
   const allowed = new Set(['schema', 'kind', 'version', 'versioning', 'presenceValues', 'trackedValues', 'testValues', 'profiles', 'tiers', 'ruleParams', 'crossOwner', 'crossSystem', 'slots', 'consumers']);
   for (const key of Object.keys(m)) if (!allowed.has(key)) bad.push(`unknown top-level key ${key}`);
-  if (!/^starci\/runtime-slots@\d+$/.test(String(m.schema))) bad.push('schema must be starci/runtime-slots@<major>');
+  if (m.schema !== 'starci/runtime-slots') bad.push('schema must be starci/runtime-slots');
   if (!SEMVER.test(String(m.version))) bad.push('version must be MAJOR.MINOR.PATCH');
   if (!isPlainObject(m.versioning) || !['patch', 'minor', 'major', 'pins'].every((k: Parsed) => typeof m.versioning[k] === 'string')) bad.push('versioning needs patch, minor, major and pins text');
   if (JSON.stringify(m.presenceValues) !== JSON.stringify(PRESENCE)) bad.push(`presenceValues must be ${PRESENCE.join(', ')}`);
@@ -608,14 +608,12 @@ export function tierKindProblems(manifest: SlotManifest, profile: string): strin
   return bad;
 }
 
-/** The semantic rules of a runtime manifest beyond the slot rules both kinds share: tier names and the schema major. */
+/** The semantic rules of a runtime manifest beyond the slot rules both kinds share: tier names and their imports. */
 export function runtimeSemanticProblems(m: Parsed): string[] {
   const bad = tierKindProblems(m, RUNTIME_KIND);
   const tiers: Record<string, TierDef> = m.tiers.runtime;
   for (const [tier, def] of Object.entries(tiers)) {
     for (const target of def.mayImport) if (!(target in tiers)) bad.push(`tiers.runtime.${tier}.mayImport names ${target}, which is not a runtime tier`);
   }
-  const major = Number(m.version.split('.')[0]);
-  if (String(m.schema) !== `starci/runtime-slots@${major}`) bad.push(`schema ${m.schema} does not carry the major of version ${m.version}`);
   return bad;
 }

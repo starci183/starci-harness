@@ -10,7 +10,7 @@
 import { FAMILIES, type FamilyId } from '../cache/types.mjs';
 
 /** The version of the verdict file; another one is unreadable, so it distrusts every record. */
-export const CHECK_VERDICT_SCHEMA = 'hfs/check-verdict@1';
+export const CHECK_VERDICT_SCHEMA = 'hfs/check-verdict';
 /** The artifact name prefix of a shard's verdict, and the file inside each artifact. */
 export const VERDICT_ARTIFACT_PREFIX = 'verify-verdict-';
 export const VERDICT_FILE = 'verify-verdict.json';

@@ -3,7 +3,7 @@
 # decision, change this file first, then the code. A briefed task reads the layers of its op; a task that contradicts a rule stops
 # and asks. A rule may name what enforces it (`enforcedBy`: an hfs rule id R<n>, a check preset, or `review`);
 # `starci app master-plan` lists which rules a gate holds.
-schema: starci/master-plan@1
+schema: starci/master-plan
 project: {{project}}
 layers:
   - id: business

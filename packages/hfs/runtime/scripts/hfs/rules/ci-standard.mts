@@ -42,7 +42,7 @@ const COVERAGE_PROOF = /app coverage verify\b/;
 function ciStandard() {
   if (!cached) {
     const doc = parseYaml(fs.readFileSync(STANDARD_FILE, 'utf8'));
-    if (doc?.schema !== 'starci/ci-standard@1' || !Array.isArray(doc.items)) throw new Error('knowledge/hfs/ci-standard.yaml is not a starci/ci-standard@1 standard');
+    if (doc?.schema !== 'starci/ci-standard' || !Array.isArray(doc.items)) throw new Error('knowledge/hfs/ci-standard.yaml is not a starci/ci-standard standard');
     cached = doc;
   }
   return cached;

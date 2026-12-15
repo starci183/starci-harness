@@ -9,7 +9,7 @@
 //   readBlobRef(ref)         the verified bytes
 //   blobAsFile(ref, {ext})   a read-only copy with an extension beside the store (<artifact root>-views; tools that key on the
 //                            extension: an image decoder, a browser), cached by sha
-//   putBundle(dir)           every file under `dir` put as a blob + a starci/blob-bundle@1 manifest {files: {rel: sha}}
+//   putBundle(dir)           every file under `dir` put as a blob + a starci/blob-bundle manifest {files: {rel: sha}}
 //                            put as a blob; returns the manifest sha (a draw loop: loop.json and every round)
 //   bundleDir(sha)           the bundle materialized as a directory under <artifact root>-views (cached by sha), or null
 // Each materialized view is verified against its cited digest before reuse.
@@ -161,8 +161,8 @@ export function getBlob(sha: string, { root = null, verifyBundle = false }: { ro
   if (verifyBundle) {
     let manifest: { schema?: unknown } | undefined;
     try { manifest = JSON.parse(bytes.toString('utf8')); } catch { /* ordinary blobs need not be JSON */ }
-    if (typeof manifest?.schema === 'string' && manifest.schema.startsWith('starci/blob-bundle@')
-      && !bundleDir(sha, { root }))
+    if (typeof manifest?.schema === 'string' && manifest.schema.startsWith(BUNDLE_SCHEMA)
+      && (manifest.schema !== BUNDLE_SCHEMA || !bundleDir(sha, { root })))
       throw Object.assign(new Error(`blob bundle cannot be verified: ${sha}`), { code: 'EINVALBUNDLE' });
   }
   return bytes;
@@ -180,7 +180,7 @@ export function statBlob(sha: string, { root = null }: { root?: string | null } 
 
 /* ------------------------------------------------------------ citations, views and bundles */
 
-const BUNDLE_SCHEMA = 'starci/blob-bundle@1';
+const BUNDLE_SCHEMA = 'starci/blob-bundle';
 // Read-only views (files with an extension, materialized bundles) live beside the store, e.g. <runtime root>/.runtime/artifacts-views.
 const viewRoot = (root: string | null = null): string => `${root === null ? artifactRoot() : path.resolve(root)}-views`;
 const slash = (p: unknown): string => String(p).replaceAll('\\', '/');

@@ -38,7 +38,7 @@ interface Stamp { name: string; part: string; dir: string; file: string; family:
 export { heroTags, importAliases } from './grammar-vendor-parity-jsx.mjs';
 
 export const CODE = 'GRAMMAR_VENDOR_PARITY';
-export const WRAPPERS_SCHEMA = 'starci/vendor-heroui-wrappers@1';
+export const WRAPPERS_SCHEMA = 'starci/vendor-heroui-wrappers';
 
 /** Which measured roles name component contracts: ARIA widgets/windows or an exact public structural role API. */
 export function classifyRoleContracts({ carriers, publicApis, ariaRoles }: {
@@ -317,7 +317,7 @@ export function parityFindings({ references: vendorReferences, manifest, sources
   if (manifest?.schema !== WRAPPERS_SCHEMA) return [finding('manifest', 'knowledge/vendor/heroui/wrappers.yaml', 0, `schema must be ${WRAPPERS_SCHEMA}`)];
   const wrappers: Doc[] = Array.isArray(manifest.wrappers) ? manifest.wrappers : [];
   const roleReference = vendorReferences.roles;
-  if (roleReference?.schema !== 'starci/vendor-heroui-roles@1' || !roleReference.roles || typeof roleReference.roles !== 'object' || Array.isArray(roleReference.roles) || Object.keys(roleReference.roles).length === 0 || Object.values<Doc>(roleReference.roles).some((entry) => !entry || typeof entry.componentRole !== 'boolean' || !Array.isArray(entry.contracts))) return [finding('reference', 'knowledge/vendor/heroui/roles.yaml', 0, 'the generated vendor role index is missing or malformed: regenerate the vendor reference')];
+  if (roleReference?.schema !== 'starci/vendor-heroui-roles' || !roleReference.roles || typeof roleReference.roles !== 'object' || Array.isArray(roleReference.roles) || Object.keys(roleReference.roles).length === 0 || Object.values<Doc>(roleReference.roles).some((entry) => !entry || typeof entry.componentRole !== 'boolean' || !Array.isArray(entry.contracts))) return [finding('reference', 'knowledge/vendor/heroui/roles.yaml', 0, 'the generated vendor role index is missing or malformed: regenerate the vendor reference')];
   const references = Object.fromEntries(Object.entries(vendorReferences).filter(([, reference]) => reference.component));
   const byName = new Map(Object.entries(references).map(([dir, reference]) => [reference.component, dir]));
   const vendorRoles = new Set(Object.entries<Doc>(vendorReferences.roles?.roles ?? {}).filter(([, declaration]) => declaration.componentRole).map(([role]) => role));

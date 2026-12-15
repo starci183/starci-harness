@@ -2,7 +2,7 @@
 //   - the hfs check of `starci app check`, at the root of an app (a code project): dataBoundaryFindings over the tracked tree;
 //   - the commit hook's hygiene guard (`starci app check --staged`, sync/hygiene.mts) over any repository: a COPY REPOSITORY is judged by
 //     dataCopyFindings, any other repository by dataInCodeFindings.
-// A copy repository is a repository whose root holds no hfs.json and whose root manifest.json carries `schema: "starci/data-manifest@1"`:
+// A copy repository is a repository whose root holds no hfs.json and whose root manifest.json carries `schema: "starci/data-manifest"`:
 // the manifest the driver wrote is the declaration, so no second file states it. A code project (hfs.json) is never one, whatever it tracks.
 //   in a code project:
 //   HFS_DATA_IN_CODE        a tracked copy manifest, a tracked file of the data/ blobs/ index/ tree next to one, or a sops binary-mode
@@ -34,7 +34,7 @@ export const GIT_CAP_BYTES = 524_288_000;
 export const GIT_SHARD_BYTES = 4_194_304;
 
 /** The schema of a copy repository's root manifest. */
-export const DATA_MANIFEST_SCHEMA = 'starci/data-manifest@1';
+export const DATA_MANIFEST_SCHEMA = 'starci/data-manifest';
 /** The manifest at a copy repository's root. */
 export const DATA_MANIFEST = 'manifest.json';
 /** The folder a seed-standard keeps its authored material in, beside an adapter/ (R434): sized and capped like the data files, never listed by the manifest. */
@@ -56,7 +56,7 @@ const parse = (text: string | null): Parsed => {
   try { return JSON.parse(text.replace(/^﻿/u, '')); } catch { return undefined; }
 };
 
-/** The manifest object when `doc` is a copy manifest (schema starci/data-manifest@1), else null. */
+/** The manifest object when `doc` is a copy manifest (schema starci/data-manifest), else null. */
 export const copyManifestOf = (doc: Parsed): Record<string, Parsed> | null => (plain(doc) && doc.schema === DATA_MANIFEST_SCHEMA ? doc as Record<string, Parsed> : null);
 
 /** The purpose a format name states (`seed-standard`, `seed-backup`) and the environment of a backup's name; null when it is neither. */
