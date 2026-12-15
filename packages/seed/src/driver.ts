@@ -79,7 +79,7 @@ export interface ExportSource {
 /** A driver's receipt of one write. */
 export interface CopyReceipt {
     /** The schema of this record. */
-    readonly schema: "starci/data-copy@1"
+    readonly schema: "starci/data-copy"
     /** Where the copy is. */
     readonly ref: CopyRef
     /** What it holds. */

@@ -18,7 +18,7 @@ const EXPORT = "export const value = 1;\n"
 /** The app-root stack declaration (`.starcistacks/` lives at the app root, beside hfs.json): projectFixture rootFiles. */
 const stack = (services: Readonly<Record<string, string>>) => ({
     ".starcistacks/application-stacks.yaml": [
-        "schema: starci/application-stacks@1",
+        "schema: starci/application-stacks",
         "components:",
         ...Object.entries(services).flatMap(([name, image]) => [`  ${name}:`, `    image: ${image}`, "    role: stateful"]),
         "stacks:",

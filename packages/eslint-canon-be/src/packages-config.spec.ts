@@ -26,7 +26,7 @@ const DECLARATION = appDeclaration("be", { apps: [{ name: "core", kind: "api" }]
 
 /** A project extension manifest that declares the slots of `packages/sdk`: views drawn by the front end, their React-free contract declared before them. */
 const EXT = {
-    schema: "starci/project-ext@1",
+    schema: "starci/project-ext",
     api: 1,
     packages: {
         "packages/sdk": {

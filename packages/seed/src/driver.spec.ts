@@ -6,7 +6,7 @@ import type { DataManifest, DataSetSummary } from "./manifest.ts"
 
 const summary = (set: string, form: "record" | "blob"): DataSetSummary => ({ store: "db", set, schema: "x", form, items: 1, bytes: 1, digest: "d" })
 const manifest = (sets: DataSetSummary[]): DataManifest => ({
-    schema: "starci/data-manifest@1",
+    schema: "starci/data-manifest",
     format: "x@1",
     purpose: "seed-backup",
     takenAt: "2026-01-01T00:00:00.000Z",

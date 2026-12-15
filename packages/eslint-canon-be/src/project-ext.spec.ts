@@ -31,7 +31,7 @@ const appWith = (rule: Record<string, unknown>) => {
     write("packages/sdk/package.json", JSON.stringify({ name: "@fixture/sdk", version: "0.1.0", private: true }))
     write("packages/sdk/tsconfig.json", JSON.stringify({ compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "Bundler", strict: true, noEmit: true, skipLibCheck: true, jsx: "preserve" }, include: ["src"] }))
     write("packages/sdk/src/index.ts", "export const sdk: number = 1\n")
-    write("ext/manifest.json", JSON.stringify({ schema: "starci/project-ext@1", api: 1, rules: [rule] }))
+    write("ext/manifest.json", JSON.stringify({ schema: "starci/project-ext", api: 1, rules: [rule] }))
     write("ext/lint/no-todo-export.mjs", RULE_MODULE)
     return { root, hfs: packagesHfsFromDeclaration(DECLARATION, root), cleanup: () => rmSync(root, { recursive: true, force: true }) }
 }

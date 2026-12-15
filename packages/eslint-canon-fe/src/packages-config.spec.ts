@@ -24,7 +24,7 @@ const DECLARATION = { hfs: 3, kind: "app", project: "fixture", sides: { be: { ap
 
 /** A project extension manifest that declares the slots of `packages/sdk`: views and a face drawn by the front end, the views' React-free contract declared before them. */
 const EXT = {
-  schema: "starci/project-ext@1",
+  schema: "starci/project-ext",
   api: 1,
   packages: {
     "packages/sdk": {

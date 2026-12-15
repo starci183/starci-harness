@@ -203,7 +203,7 @@ test("transport-owner: a module that fetches in a repository with no client; a r
 // ------------------------------------------------------------------------------------------------ swr-data-lifecycle
 
 const lifecycle = {
-    schema: "starci/next-data-lifecycle@1",
+    schema: "starci/next-data-lifecycle",
     swr: { package: "swr", major: 2 },
     hooks: [
         { id: "project-query", path: "src/features/project/use-project.ts", export: "useProject", kind: "query", resultBinding: "query", identities: [
@@ -226,7 +226,7 @@ const SWR = {
     "../package.json": `${JSON.stringify({
         private: true,
         dependencies: { swr: "^2.3.8" },
-        starci: { codePatterns: { next: { schema: "starci/next-code-pattern-contract@1", owners: [], closedVocabularies: [], dataLifecycle: lifecycle } } },
+        starci: { codePatterns: { next: { schema: "starci/next-code-pattern-contract", owners: [], closedVocabularies: [], dataLifecycle: lifecycle } } },
     }, null, 2)}\n`,
     "tsconfig.json": JSON.stringify({ compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "Bundler", strict: true, jsx: "react-jsx", skipLibCheck: true, noEmit: true }, include: ["src/**/*", "apps/**/*"] }),
     "../node_modules/swr/package.json": JSON.stringify({ name: "swr", version: "2.3.8", types: "./index.d.ts", exports: {

@@ -48,7 +48,7 @@ export interface DataSource {
 /** The plaintext manifest of one export. It holds no value of any entry. */
 export interface DataManifest {
     /** The schema of this document. */
-    readonly schema: "starci/data-manifest@1"
+    readonly schema: "starci/data-manifest"
     /** `<copy name>@<major>`, e.g. `nivo-lite-seed-standard@1`, the repository name and the format major. */
     readonly format: string
     /** Why it was taken. */
@@ -194,16 +194,16 @@ export class ManifestBuilder {
                 digest: setDigest(tally.items),
             }))
             .sort((left, right) => byteOrder(left.store, right.store) || byteOrder(left.set, right.set))
-        return { schema: "starci/data-manifest@1", ...header, sets, exportDigest: exportDigestOf(sets) }
+        return { ...header, schema: "starci/data-manifest", sets, exportDigest: exportDigestOf(sets) }
     }
 }
 
-/** The reasons a manifest document is not a valid `starci/data-manifest@1`, empty when it is. */
+/** The reasons a manifest document is not a valid `starci/data-manifest`, empty when it is. */
 export function manifestProblems(document: unknown): readonly string[] {
     const problems: string[] = []
     if (typeof document !== "object" || document === null || Array.isArray(document)) return ["the manifest is not an object"]
     const value = document as Record<string, unknown>
-    if (value.schema !== "starci/data-manifest@1") problems.push("schema is not starci/data-manifest@1")
+    if (value.schema !== "starci/data-manifest") problems.push("schema is not starci/data-manifest")
     if (typeof value.format !== "string" || !/^[a-z0-9][a-z0-9-]*@\d+$/u.test(value.format)) problems.push("format is not <name>@<major>")
     if (!["seed-standard", "seed-backup"].includes(String(value.purpose))) problems.push("purpose is not seed-standard or seed-backup")
     if (typeof value.takenAt !== "string") problems.push("takenAt is missing")

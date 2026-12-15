@@ -22,7 +22,7 @@ const INVALID_MUTATION = "src/features/project/use-invalid-mutation.ts"
 const PROJECT_IDENTITY = { id: "project", binding: "params.projectId", gatesRequest: true, resource: true }
 const VIEWER_IDENTITY = { id: "viewer", binding: "viewer", gatesRequest: false, resource: false }
 const lifecycle = {
-  schema: "starci/next-data-lifecycle@1",
+  schema: "starci/next-data-lifecycle",
   swr: { package: "swr", major: 2 },
   hooks: [
     { id: "valid-query", path: VALID_QUERY, export: "useQueryProject", kind: "query", identities: [PROJECT_IDENTITY, VIEWER_IDENTITY] },
@@ -48,7 +48,7 @@ const files = {
   "../package.json": JSON.stringify({
     private: true,
     dependencies: { swr: "^2.3.8" },
-    starci: { codePatterns: { next: { schema: "starci/next-code-pattern-contract@1", owners: [], closedVocabularies: [], dataLifecycle: lifecycle } } },
+    starci: { codePatterns: { next: { schema: "starci/next-code-pattern-contract", owners: [], closedVocabularies: [], dataLifecycle: lifecycle } } },
   }),
   "tsconfig.json": JSON.stringify({
     compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "Bundler", strict: true, skipLibCheck: true, noEmit: true },

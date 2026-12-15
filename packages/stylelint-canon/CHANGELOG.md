@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.9.15 - 2026-12-15
+
+- Align the theme hook fixture with the Grammar schema identifier.
+
 ## 2.9.14 - 2026-12-11
 
 - Added `starci/radius-role`: an app tunes its corners only through `--radius`. It refuses a px, rem, em or % `border-radius`, any other
