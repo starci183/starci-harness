@@ -40,6 +40,19 @@ function rendered(runner?: CiRunner): Record<string, string> {
 }
 
 const RUNS_ON = /^\s*runs-on:/u;
+test('the opt-in compiler image is pinned, restricted to a self-hosted build and leaves the database check on the host', () => {
+  const runner = { use: 'self-hosted', labels: ['builder'], containerizedFrontend: true } as const;
+  const { ci } = rendered(runner);
+  const steps = (parseWorkflow(ci!) as Doc).jobs.build.steps;
+  const run = steps.find((step: Doc) => step.name === 'build fe').run;
+  assert.match(run, /runner\.environment.*self-hosted/u);
+  assert.match(run, /docker run .*node:22-bookworm@sha256:[a-f0-9]{64} .*npm run build:fe/u);
+  assert.doesNotMatch(run, /docker\.sock|--privileged|--env-file|SOPS_AGE_KEY/u);
+  assert.doesNotMatch(steps.find((step: Doc) => step.name === 'database migration checks').run, /docker run/u);
+  assert.deepEqual(declaredRunner({ ci: { runner } }), runner);
+  assert.deepEqual(declaredRunner({ ci: { runner, github: { visibility: 'public' } } }), GITHUB_RUNNER);
+  assert.doesNotMatch(rendered({ ...runner, containerizedFrontend: false }).ci!, /node:22-bookworm/u);
+});
 /** The `runs-on` lines of a workflow text, each without its indent. */
 const runsOnLines = (text: string): string[] => text.split('\n').filter((line) => RUNS_ON.test(line)).map((line) => line.trim());
 /** The distinct `runs-on` lines of a workflow text. */

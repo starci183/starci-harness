@@ -112,6 +112,11 @@ and 2 is no verdict: a host without Docker or without the app's packages gets `D
 green. An app with an entity list runs it as the `db-drift` row of `starci app check --release` and in the database step of its managed CI's
 build job.
 
+When an immutable migration repeats the bootstrap's application role attributes after its conditional role creation,
+`hfs.json` can pin its original basename and byte digest in `databases.<name>.bootstrapRoleReplay` as `file` and `sha256`.
+Drift and migrate check the same preamble and verify the actual role flags inside the transaction. A mismatched file,
+different preamble or unexpected role attribute fails before recording the migration. The migrator retains its limited rights.
+
 `starci app db adopt --database <name> [--env <dev env> | --db-url-env <NAME>] [--image <ref>] [--execute] [--if-pending]` gives one declared
 database (hfs.json `databases`, BE-PERSISTENCE-27) a history in its own ledger `starci_migrations."<name>"` when its schema holds tables and that
 ledger is empty, where `db migrate` refuses it (`DB_MIGRATE_NOT_ADOPTED`) rather than replay `db/bootstrap.sql` and the chain over existing tables

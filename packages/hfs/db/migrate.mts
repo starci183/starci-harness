@@ -27,6 +27,7 @@ import { databasesOf, chooseDatabase, type DatabaseScope } from '../runtime/scri
 import { historyDdl, schemaTableCount, dbTarget, historyVersions, markApplied, markReverted, psqlTransaction, queryRows, quoteIdent } from './postgres.mjs';
 import type { DbTarget } from './postgres.mjs';
 import { cdcGrantsSql } from './roles-sql.mjs';
+import { withReplayFile } from './role-replay.mjs';
 import { LEGACY_LEDGER, legacyRows } from './ledger-move.mjs';
 import { localDatabaseTarget } from './local-target.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
@@ -359,7 +360,9 @@ export function applyVersions(session: MigrationSession, versions: string[]): st
     const file = fileOf(model, version);
     const { ledger, schema } = model.decl.database;
     // The migration runs inside the database's own schema: an unqualified name lands there, the ledger row is written in the same transaction.
-    psqlTransaction(ctx, target, [asOwner(model.decl.database), { sql: historyDdl(ledger) }, { sql: `set local search_path to ${quoteIdent(schema)}, public` }, { file: path.join(model.root, model.decl.migrationsDir, file) }, { sql: markApplied(ledger, version, nameOf(file)) }]);
+    withReplayFile(model.decl.database, path.join(model.root, model.decl.migrationsDir, file), (input) => {
+      psqlTransaction(ctx, target, [asOwner(model.decl.database), { sql: historyDdl(ledger) }, { sql: `set local search_path to ${quoteIdent(schema)}, public` }, { file: input }, { sql: markApplied(ledger, version, nameOf(file)) }]);
+    });
   }
   return versions;
 }

@@ -152,6 +152,23 @@ function mergeBuildValues(values: Map<string, string>, entries: Record<string, u
   }
 }
 
+/** Only the compiler uses the rootless runner's container. Database checks still run on the runner. */
+function frontendCommand(command: string, env: string, isolated: boolean): string {
+  if (!isolated) return '        run: ' + command;
+  const image = 'node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31';
+  const flags = [...env.matchAll(/^ +([A-Z][A-Z0-9_]*): /gmu)].map(match => '--env ' + match[1]).join(' ');
+  return [
+    '        shell: bash',
+    '        run: |',
+    '          if [[ "${{ runner.environment }}" == "self-hosted" ]]; then',
+    '            docker run --rm --init --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/workspace" -w /workspace --env CI=true ' +
+      flags + ' ' + image + " sh -ec '" + command.replaceAll("'", "'\\''") + "'",
+    '          else',
+    '            ' + command,
+    '          fi',
+  ].join('\n');
+}
+
 /** Image values own their keys; the build-fe gate supplies only missing keys, and sealed members stay unopened. */
 function imageBuildEnv(image: Declaration, gates: Declaration[]): string {
   const values = new Map<string, string>();
@@ -164,7 +181,7 @@ function imageBuildEnv(image: Declaration, gates: Declaration[]): string {
 }
 
 /** Multiple deployed front ends build separately through the installed turbo (a run step has no node_modules/.bin on PATH), so each fe/apps/<app> and its dependencies see its own public values; the root packages are built first, as `npm run build:fe` does. */
-function frontendBuild(source: CiSource | undefined, app: { sides: { fe: { apps: readonly { name: string }[] } } } | undefined, modulesFirst: string): { env: string; steps: string } {
+function frontendBuild(source: CiSource | undefined, app: { sides: { fe: { apps: readonly { name: string }[] } } } | undefined, modulesFirst: string, isolated: boolean): { env: string; steps: string } {
   const declaration = buildDeclaration(source);
   const environments = Object.keys(source?.stack?.imageEnvironments ?? {});
   const frontendOf = (unit: string | undefined): Declaration[] => (Object.values(declaration.environments?.[unit ?? '']?.deploy?.images ?? {}) as Declaration[])
@@ -177,10 +194,10 @@ function frontendBuild(source: CiSource | undefined, app: { sides: { fe: { apps:
   const singleEnv = imageBuildEnv(frontend[0], gates);
   // A project without fe (PROJECT-1) builds no front end.
   if (app !== undefined && !sideDeclared(app, 'fe')) return { env: '', steps: '' };
-  if (frontend.length <= 1) return { env: singleEnv, steps: ['      - name: build fe', '        run: npm run build:fe', singleEnv].filter(Boolean).join('\n') };
+  if (frontend.length <= 1) return { env: singleEnv, steps: ['      - name: build fe', frontendCommand('npm run build:fe', singleEnv, isolated), singleEnv].filter(Boolean).join('\n') };
   const steps = frontend.map(image => [
     '      - name: build fe ' + image.app,
-    '        run: ' + modulesFirst + 'npm run codegen --silent && npx --no-install turbo run build --filter=./fe/apps/' + image.app,
+    frontendCommand(modulesFirst + 'npm run codegen --silent && npx --no-install turbo run build --filter=./fe/apps/' + image.app, imageBuildEnv(image, gates), isolated),
     imageBuildEnv(image, gates),
   ].filter(Boolean).join('\n')).join('\n');
   return { env: singleEnv, steps };
@@ -300,7 +317,7 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
   // The libraries are the root packages and, when the fe side opens packages, the fe packages: `build:modules` builds both (sync/index.mts libraryWorkspaces).
   const libraries = rootPackages || packages;
   const modulesFirst = libraries ? `${BUILD_MODULES} && ` : '';
-  const build = frontendBuild(source, app, modulesFirst);
+  const build = frontendBuild(source, app, modulesFirst, runner.use !== 'github' && runner.containerizedFrontend === true);
   const side = '${{ matrix.side }}';
   // The lint matrix: one job per side, and one for the root packages of an app that has them (their scope runs whatever became of the sides').
   const scopes = [...(['be', 'fe'] as const).filter(each => sideDeclared(app, each)), ...(rootPackages ? ['packages'] : [])];

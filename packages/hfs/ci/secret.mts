@@ -11,10 +11,10 @@ export function redirectedSecretInput(): boolean {
 
 /** A declared name must belong to the requested store before a secret body is read. */
 export function declaredEntry(entries: readonly CiEntry[], name: string, options: CiOptions): CiEntry {
-  const entry = entries.find((item) => item.name === name);
-  if (!entry) throw refuse('CI_NAME_UNDECLARED', 'the name is not declared for this CI class');
-  const environment = entry.scope === 'environment' ? entry.environment : undefined;
-  if (environment !== options.env || (options.dependabot && options.env)) throw refuse('CI_SCOPE_MISMATCH', 'the requested scope differs from the declaration');
+  const named = entries.filter((item) => item.name === name);
+  if (!named.length) throw refuse('CI_NAME_UNDECLARED', 'the name is not declared for this CI class');
+  const entry = named.find((item) => (item.scope === 'environment' ? item.environment : undefined) === options.env);
+  if (!entry || (options.dependabot && options.env)) throw refuse('CI_SCOPE_MISMATCH', 'the requested scope differs from the declaration');
   return entry;
 }
 

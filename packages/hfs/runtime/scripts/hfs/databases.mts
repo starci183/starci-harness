@@ -31,6 +31,8 @@ export interface DeclaredDatabase { readonly name: string; readonly schema: stri
 
 /** One database with every name derived from it. */
 export interface DatabaseScope extends DeclaredDatabase {
+  /** Reviewed legacy role statement, bound to one unchanged migration of this database. */
+  readonly bootstrapRoleReplay?: { readonly file: string; readonly sha256: string };
   /** The upper-snake name: `licensing` gives `LICENSING`. */
   readonly prefix: string;
   /** The environment keys: `LICENSING_DB_URL` and the three beside it. */
@@ -71,6 +73,14 @@ export function databaseScope(database: DeclaredDatabase, rolePattern: string = 
   });
 }
 
+/** A proof identifies a single ordinary migration basename and its exact original bytes. */
+function validReplay(value: unknown): value is NonNullable<DatabaseScope['bootstrapRoleReplay']> {
+  if (!isPlainObject(value)) return false;
+  const proof = value as Record<string, unknown>;
+  return Object.keys(proof).length === 2 && typeof proof.file === 'string' && /^\d{14}_[a-z0-9-]+\.sql$/u.test(proof.file)
+    && typeof proof.sha256 === 'string' && /^[a-f0-9]{64}$/u.test(proof.sha256);
+}
+
 /** The databases a parsed hfs.json declares, in declaration order, each with its derived names (empty when it declares none or declares them badly). */
 export function databasesOf(declaration: unknown): DatabaseScope[] {
   const block = isPlainObject(declaration) ? (declaration as Record<string, unknown>)[DATABASES_KEY] : undefined;
@@ -85,7 +95,9 @@ export function databasesOf(declaration: unknown): DatabaseScope[] {
       const cdcTables = isPlainObject(cdc) ? names(cdc.tables) ?? [] : undefined;
       // A malformed `roles` block is a shape problem (databasesShapeProblems); the scope keeps the valid names so the other rules still read it.
       const overrides = isPlainObject(roles) ? Object.fromEntries(Object.entries(roles as Record<string, unknown>).filter(([, value]) => typeof value === 'string')) as RoleOverrides : undefined;
-      return databaseScope({ name, schema: typeof schema === 'string' ? schema : '', apps: Array.isArray(apps) ? apps.filter((app): app is string => typeof app === 'string') : [], ...(overrides === undefined ? {} : { roles: overrides }), ...(names(extensions) === undefined ? {} : { extensions: names(extensions) as string[] }), ...(cdcTables === undefined ? {} : { cdcTables }) }, pattern);
+      const scope = databaseScope({ name, schema: typeof schema === 'string' ? schema : '', apps: Array.isArray(apps) ? apps.filter((app): app is string => typeof app === 'string') : [], ...(overrides === undefined ? {} : { roles: overrides }), ...(names(extensions) === undefined ? {} : { extensions: names(extensions) as string[] }), ...(cdcTables === undefined ? {} : { cdcTables }) }, pattern);
+      const proof = (entry as Record<string, unknown>).bootstrapRoleReplay;
+      return validReplay(proof) ? Object.freeze({ ...scope, bootstrapRoleReplay: proof }) : scope;
     });
 }
 
@@ -127,7 +139,9 @@ export function databasesShapeProblems(block: unknown, beApps: ReadonlySet<strin
   for (const [name, entry] of entries) {
     const at = `databases.${name}`;
     if (!DATABASE_NAME.test(name)) { bad.push(`${at}: the name must be kebab-case (it is the folder db/migrations/<name>/ and, in UPPER_SNAKE, the prefix of <NAME>_DB_URL)`); continue; }
-    if (!isPlainObject(entry) || Object.keys(entry as object).some((key) => !['schema', 'apps', 'roles', 'extensions', 'cdc'].includes(key))) { bad.push(`${at} must be { schema, apps, roles?, extensions?, cdc? } and nothing else`); continue; }
+    if (!isPlainObject(entry) || Object.keys(entry as object).some((key) => !['schema', 'apps', 'roles', 'extensions', 'cdc', 'bootstrapRoleReplay'].includes(key))) { bad.push(`${at} must be { schema, apps, roles?, extensions?, cdc?, bootstrapRoleReplay? } and nothing else`); continue; }
+    const proof = (entry as Record<string, unknown>).bootstrapRoleReplay;
+    if (proof !== undefined && !validReplay(proof)) bad.push(`${at}.bootstrapRoleReplay needs the original migration file and sha256`);
     const { schema, apps, roles, extensions, cdc } = entry as { schema?: unknown; apps?: unknown; roles?: unknown; extensions?: unknown; cdc?: unknown };
     bad.push(...extensionsProblems(`${at}.extensions`, extensions), ...cdcProblems(`${at}.cdc`, cdc));
     bad.push(...rolesOverrideProblems(`${at}.roles`, roles));
