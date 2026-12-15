@@ -115,6 +115,7 @@ import { hostDoctorVerb } from "./core/host/doctor.js"
 import { hostUninstallVerb } from "./core/host/uninstall.js"
 import { vpsDoctorVerb, vpsListVerb } from "./core/vps/read.js"
 import { vpsInstallVerb, vpsScanVerb, vpsVerifyVerb } from "./core/vps/install.js"
+import { vpsImportVerb, vpsPlanVerb, vpsSchemaVerb } from "./core/vps/placement.js"
 import { vpsExecVerb } from "./core/vps/exec.js"
 import { vpsBootstrapVerb, vpsSwarmVerb, vpsUiVerb } from "./core/vps/act.js"
 import { vpsAddVerb, vpsGrantVerb, vpsRevokeVerb } from "./core/vps/access.js"
@@ -296,6 +297,9 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     vpsRemoveVerb,
     vpsBootstrapVerb,
     vpsInstallVerb,
+    vpsImportVerb,
+    vpsPlanVerb,
+    vpsSchemaVerb,
     vpsScanVerb,
     vpsVerifyVerb,
     vpsExecVerb,

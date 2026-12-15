@@ -7,7 +7,7 @@ health, opens its doors under the owner's domain and hands each project the narr
 
 ## Machines and roles
 
-A machine is registered once in this host's config.yaml (never pushed) with its roles, and one command
+A machine is registered once in this host's settings.yaml (never pushed) with its roles, and one command
 brings it up:
 
 ```
@@ -34,7 +34,7 @@ The roles are the options of a VPS, each chosen per machine, at least one:
 
 Every stack is its own: monitoring and CI never share one, so a machine takes either without the other. The roles, the services and their
 deployers are [ops/host-roles.yaml](../../ops/host-roles.yaml) and [host.md](host.md) "Roles and machines". The verbs below stay the deployers
-`host up` hands each missing service to; a config.yaml machine is a managed server for every one of them.
+`host up` hands each missing service to; a settings.yaml machine is a managed server for every one of them.
 
 **A toggle for a service the catalog no longer has** (a service that moved to another role) is refused `HOST_SERVICE_UNKNOWN` by every verb
 that reads the machine, naming the command that drops it: `starci vps set <name> --roles -<role>.<service>`, with `+<role>` of the role
@@ -44,7 +44,7 @@ that hosts it now in the same expression.
 
 - a machine whose inventory files are in this host's `ops/vps/servers/` (`<id>.yaml` and `<id>.enc.yaml`) logs in with the login sealed
   there (`VPS_USER`, `privateKey`, `knownHosts`); `vps add <id> --roles ...` imports its address and keeps that login;
-- any other machine of config.yaml logs in as its `user` with the key file `sshKey` names (`vps add|set --ssh-key <path>`; the path is
+- any other machine of settings.yaml logs in as its `user` with the key file `sshKey` names (`vps add|set --ssh-key <path>`; the path is
   kept, never the key), its host key pinned by the user's `~/.ssh/known_hosts`; the secrets generated for it (a stack's passwords) are
   sealed in `<shared state>/machines/<name>.enc.yaml`, which holds no login;
 - a machine with neither is refused `VPS_LOGIN_MISSING`, naming what is absent. The inventory is gitignored, so it travels with no
@@ -75,39 +75,46 @@ Each step prints `changed` or `unchanged` with a note of what it adapted to, pri
 
 ## Install from one file
 
-A server is installed or repaired from one declarative file, `ops/vps/install/<id>.yaml` (schema `starci/vps-install@1`,
-`cli/src/harness/vps/install.ts`), through the skill `/install-vps <id>` (`skills/install-vps/`). No agent installs a VPS by hand: the
-file says what the box runs, `vps scan` what is on it, and the skill which primitive closes the gap. The file is tracked
-and holds names only: the login is the server's inventory entry of the same id (`ops/vps/servers/<id>.yaml` and its sealed
-`<id>.enc.yaml`, gitignored, "Why the inventory is gitignored"), so no address, port, user or key is ever written in it.
+Each installation keeps one private `config/vps/<id>.yaml` per host, beside `config/settings.yaml`. The ID is the filename stem.
+The managed login remains in the sealed inventory of the same name. A declaration carries no login, repository list, build grants,
+app clusters or runner registrations. Each project supplies those placements in `.starcistacks/application-stacks.yaml`
+([PROJECT-STACKS-3](../project/stacks.md#project-stacks-3-two-kinds-of-unit-each-with-its-runbook)). Keep both configuration files out of git.
 
 ```yaml
-schema: starci/vps-install@1
-id: sv-hk-1
-login: {inventory: sv-hk-1}          # ops/vps/servers/sv-hk-1.yaml + sv-hk-1.enc.yaml
-coexist:
-  sshd: keep                         # keep (the login keys stay the box's) | harden (vps bootstrap writes the whole drop-in)
-  firewall: append                   # append (the box's firewall stays; bootstrap adds a missing port, no reload) | own
-  docker: adopt                      # adopt (used as it is, never upgraded in place) | own (vps bootstrap runs; Docker at its pin where none is)
-  web: secondary-ip                  # own (Traefik on every address) | secondary-ip (Traefik on the inventory's ingress.edgeAddress)
-  fallback: tunnel                   # tunnel | none: the last resort when the edge cannot answer on the box
-stacks:                              # <role>.<service> of ops/host-roles.yaml: true, false, or that service's settings (on)
-  edge: {traefik: true}
-  starci: {embed: false, buildkit: true}
-  ci: {jenkins: true, gh-runners: {repos: [nivoos/nivoos], count: 3, labels: [nivo-build]}}
-buildKeys: [nivoos/nivoos]           # vps build-key add for each one missing
-verify: [https://nivo.vn]            # each must answer 200 (redirects followed)
+schema: starci/vps-install@2
+resources:
+  cpuThreads: 32
+  memoryGiB: 64
+  reserve: {cpus: 4, memoryGiB: 8, diskGiB: 40}
+k3ses: true
+platforms:
+  swarm: {kind: docker, swarm: true}
+  pool: {kind: libvirt}
+  ops: {kind: k3s, on: pool, size: {vcpu: 4, memoryGiB: 8, diskGiB: 80}}
+addons:
+  metrics: {on: swarm, use: monitor, components: [prometheus, grafana], limits: {cpus: 2, memoryGiB: 4}}
+  manager: {on: ops, use: rancher, limits: {cpus: 2, memoryGiB: 3}}
 ```
 
-A service a listed role does not name takes its catalog default; a role not listed is not on the machine. The runner tools (Node, gh, jq,
-rootless Docker) are ops/vps.yaml `runner.tools`, the same on every box, and the monitoring components a server turns on stay in its
-inventory file (`monitor.components`).
+`starci vps schema` prints the structural schema. `starci vps import <id> --from <config-directory>` previews importing
+`vps/<id>.yaml`; `--execute` writes the validated declaration once. A malformed v2 file is refused. Only an absent v2 file allows
+`vps verify` to check an existing local `ops/vps/install/<id>.yaml` v1 file. Retain the old machine settings until every CLI
+sharing that installation understands [settings migration](host.md#machines).
+
+Use `starci vps plan <id> --app <checkout> --app <checkout>` offline before installation. The planner validates addon targets,
+catalog requirements and guest ownership. It counts a management VM once and checks its addons inside its own allocation. Disabled
+addons and undeclared repositories add no requests. Include other workloads once via `--reserved cpus,memoryGiB,diskGiB`.
+An overcommit exits 1. Disk is the requested capacity. A plan neither measures free space nor allocates resources. Verify free space,
+actual reservations, identities, limits and management authority independently. Never treat a missing checkout as a removal request.
+
+Use the individual primitives below to operate the host. The v2 plan describes placement; it does not configure the legacy host roles,
+change provider limits, issue grants or install a VM. Do not use machine-wide runner settings to flatten repositories with different
+labels or counts. Validate each application deployment against its declared cluster and existing environment controls.
 
 **The harness reads context and calls the CLI** (owner 2026-12-12: "bản chất là harness đọc context call cli thôi"). The CLI holds
 primitives only, each idempotent, a dry run with its rollbacks until `--execute`; the decisions are the skill's text, never a CLI engine:
 
-1. `starci vps verify <id>` validates the file (schema, role catalog, settings), prints the `vps add|set` that writes it into this
-   host's config.yaml when they differ, and probes the verify URLs; red unless each answers 200. It reaches no server.
+1. `starci vps verify <id>` validates the file and checks its HTTPS probes. With no probes it reports only configuration validity.
 2. `starci vps scan <id>` prints the box's facts, read-only: OS, control panel, the non-Docker listeners on 80/443, the firewall and its
    open TCP ports (CSF's `DOCKER` too), Docker and the swarm, k3s, cgroup, the addresses Traefik answers 443 on, the remote BuildKit's
    keys, and the server file's ssh port, ingress and edge address. It judges nothing (`vps doctor` judges against ops/vps.yaml).
@@ -186,12 +193,13 @@ stdin (`cli/src/harness/vps/ssh.ts`, the pattern of @starci/hfs `stack/remote.mt
 
 | verb | does |
 |---|---|
-| `vps add <name> --host --user [--port] [--ssh-key] --roles <r1,r2>` | registers a machine in this host's config.yaml (never pushed), no question asked; `--import <file>` (or the inventory file of the same name) takes its address and keeps its sealed login |
+| `vps add <name> --host --user [--port] [--ssh-key] --roles <r1,r2>` | registers a machine in this host's settings.yaml (never pushed), no question asked; `--import <file>` (or the inventory file of the same name) takes its address and keeps its sealed login |
 | `vps set <name> --roles ... [--setting <role>.<service>.<key>=<value>]` · `vps show <name>` · `vps remove <name>` | changes a machine's roles (`+starci.sonar,-starci.embed`), a service's settings (`ci.gh-runners.count=6`; no `=` drops it back to the default) or its login, shows it with the services its roles turn on and its settings, forgets it (the server untouched) |
 | `vps list [--offline]` | this host's machines with their roles, then the fleet with health: reachable, uptime, CPU, load, memory, disk, failed SSH logins in the window, swarm nodes and services, the UI and panel links; alerts by `health` of ops/vps.yaml |
 | `vps add <id> --host --os --provider [--port] [--user] [--panel-kind] [--panel-url] [--project ...] [--ingress] [--firewall] [--role] [--generate-key] [--fingerprint]` | writes `<id>.yaml`, seals `VPS_USER`, `privateKey`, `knownHosts` in `<id>.enc.yaml` to the owner key |
-| `vps install <component> <id>` | one component through the verbs that deploy it: docker (bootstrap), edge [--ip] (edge up, edge address), monitor (monitor up), buildkit [--repo] (config.yaml, host up, build-key add), runners --repo [--count] [--label] (config.yaml, host up); k3s refused, not built ("Install from one file") |
-| `vps verify <id>` | the server's file `ops/vps/install/<id>.yaml` validates, config.yaml matches it (else the `vps add\|set`), every verify URL answers 200; reaches no server |
+| `vps install <component> <id>` | one component through the verbs that deploy it: docker (bootstrap), edge [--ip] (edge up, edge address), monitor (monitor up), buildkit [--repo] (settings.yaml, host up, build-key add), runners --repo [--count] [--label] (settings.yaml, host up); k3s refused, not built ("Install from one file") |
+| `vps plan <id> [--app <root>]...` | offline shared and per-project resource plan, no SSH |
+| `vps verify <id>` | validate the shared file and check each declared HTTPS URL |
 | `vps exec <id> --script <file> [--timeout <s>]` | the escape hatch: a local script as root over the sealed login, output streamed and redacted, logged in `<runtime>/vps-exec.log` |
 | `vps scan <id>` | the box's facts, read-only, judged by nothing: what the skill `/install-vps` reads ("Install from one file") |
 | `vps doctor <id>` | read-only: whether the box is clean, sshd's effective settings, public listening ports, firewall, fail2ban or lfd, Docker against its pin, swarm, pending security updates and reboot |
@@ -368,7 +376,7 @@ the exact reason; there is no privileged fallback, that would be an owner decisi
 - **Dev**: `starci app stack build --env <env> --builder-host <ssh destination> [--push] --execute` (or `STARCI_BUILDER_HOST`) creates
   or reuses the same `starci-remote` builder from this machine and builds there; `--load` brings the images back over the connection,
   `--push` goes from the builder to ghcr with the operator's docker credentials forwarded per build, so nothing is stored on the
-  server. The destination is an ssh alias or host this machine reaches with its own key; resolving a machine name of config.yaml to it
+  server. The destination is an ssh alias or host this machine reaches with its own key; resolving a machine name of settings.yaml to it
   belongs to the host roles.
 
 ## Doors under the owner's domain

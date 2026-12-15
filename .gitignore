@@ -23,3 +23,5 @@ cli/LICENSE
 ops/vps/servers/*.yaml
 !ops/vps/servers/example.yaml
 ops/vps/cloudflare.enc.yaml
+# Local legacy v1 files remain readable during migration.
+/ops/vps/install/*.yaml

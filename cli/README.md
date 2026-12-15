@@ -354,7 +354,7 @@ command included, and the queue line names the floor: the disk, while the drive 
 (`harness/host-floors.ts`), and the free commit (Windows: the memory the host can still promise), while the free commit less the planned memory of the
 commands admitted in the last `heavy.commitRampSeconds` (their pages are not in the reading yet) and the command's own is under `heavy.commitFloorMb` of
 ops/liveness.yaml (`commitFloorHeld`): six npm installs admitted at once on a host with 6 GB of free commit left the next process unable to start
-(STATUS_COMMITMENT_LIMIT, 0xC000012D). The disk floor is the machine's, set in ONE place every CLI copy reads: `host.diskFloorMb` of config.yaml (`harness/host-settings.ts`,
+(STATUS_COMMITMENT_LIMIT, 0xC000012D). The disk floor is the machine's, set in ONE place every CLI copy reads: `host.diskFloorMb` of settings.yaml (`harness/host-settings.ts`,
 [contexts/harness/host.md](../contexts/harness/host.md) "Host settings"); `heavy.diskFloorMb` of ops/liveness.yaml is only the default of a host
 that sets none. A waiting command reads the rules again at every admission attempt (`currentHeavyRules`), so a floor or a cap changed while it
 waits reaches it without a restart. A command that does not fit waits in a first come, first served queue (`servingOrder`), holding nothing; only the
@@ -909,7 +909,14 @@ services register no schedule: Docker's `restart: unless-stopped` brings the con
 
 ### Roles and machines
 
-`starci host up|status|doctor --host <name>` work on a machine of this host's config.yaml (`<shared state>/config.yaml`, never pushed,
+`starci config migrate` previews initialization of private `config/settings.yaml` and `config/vps/` or migration from
+`.runtime/config.yaml`. Apply with `--execute`. `starci vps import <id> --from <folder>` reads a reviewed
+`<folder>/vps/<id>.yaml` and creates the file with `--execute`, refusing an overwrite. `starci vps schema` prints the editor schema.
+`starci vps plan <id> --app <checkout> --app <checkout>` checks the shared platform graph and repository requests offline.
+Include outside reservations once via `--reserved cpus,memoryGiB,diskGiB`. The plan never deploys or grants access.
+See [Install from one file](../contexts/harness/managed-vps.md#install-from-one-file) for the contract and scope.
+
+`starci host up|status|doctor --host <name>` work on a machine of this host's settings.yaml (`config/settings.yaml`, never pushed,
 written by `starci vps add|set|remove`; `local` always there) and the union of the services its roles turn on
 ([ops/host-roles.yaml](../ops/host-roles.yaml): `app-host`, `starci`, `monitor`, `ci`, `edge`, `dev`; `cli/src/harness/host-roles.ts`,
 `machines.ts`, `host-machine.ts`, `core/host/machine.ts`). `status` judges each one running, adopted (found by its image under another
@@ -922,7 +929,7 @@ compares the embed vectors of every machine serving `starci.embed` (`HOST_EMBED_
 `HOST_MACHINE_EXISTS`, `HOST_MACHINE_LOCAL`, `HOST_ROLE_UNKNOWN`, `HOST_ROLES_EMPTY`, `HOST_SERVICE_UNKNOWN`, `HOST_SERVICE_UNBUILT`,
 `HOST_UNREACHABLE`, `HOST_BUSY`, `HOST_EMBED_MISMATCH`, `HOST_IMPORT_INVALID`, `HOST_SSH_KEY_MISSING`, `MACHINES_INVALID`. An app
 environment's `hostServices` (contexts/harness/host.md "What an app needs") is judged before `app check --env prod` and `app stack deploy`:
-`HOST_SERVICE_MISSING`, `HOST_ROLE_MISSING`, `HOST_MACHINE_UNKNOWN`, `HOST_NEEDS_INVALID`; a host with no config.yaml does not judge.
+`HOST_SERVICE_MISSING`, `HOST_ROLE_MISSING`, `HOST_MACHINE_UNKNOWN`, `HOST_NEEDS_INVALID`; a host with no settings.yaml does not judge.
 
 ### Host secrets
 

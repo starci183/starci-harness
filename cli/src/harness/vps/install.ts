@@ -14,8 +14,8 @@ import type { VpsPolicy } from "./policy.js"
 
 /**
  * The per-server install file and the scan of a box (contexts/harness/managed-vps.md "Install from one file"). The file
- * (ops/vps/install/<id>.yaml, tracked, names only) says which harness stacks a box runs and how the harness lives beside what else is
- * there; `starci vps install <id>` validates it and projects it onto the machine's config.yaml entry, and `starci vps scan <id>` prints
+ * (ops/vps/install/<id>.yaml, legacy local v1) says which harness stacks a box runs and how the harness lives beside what else is
+ * there; `starci vps verify <id>` validates it and projects it onto the machine's settings.yaml entry, and `starci vps scan <id>` prints
  * the box's facts, read-only. Neither decides anything: the skill /install-vps (skills/install-vps) reads the file and the facts and
  * calls the primitives (`vps bootstrap`, `vps swarm init`, `host up --host`, `vps build-key add`, ...), each idempotent and a dry run
  * until --execute.
@@ -63,7 +63,7 @@ const specSchema = z.strictObject({
 /** One install file, validated. */
 export type InstallSpec = z.infer<typeof specSchema>
 
-/** The machine an install file asks for: its roles, service toggles and settings, as config.yaml would hold them. */
+/** The machine an install file asks for: its roles, service toggles and settings, as settings.yaml would hold them. */
 export interface WantedMachine {
     readonly roles: readonly string[]
     readonly services: readonly string[]
@@ -75,7 +75,7 @@ export const parseInstallSpec = (catalog: HostRoles, raw: unknown, file: string)
     const parsed = specSchema.safeParse(raw)
     if (!parsed.success) throw new Refusal("VPS_INSTALL_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     const spec = parsed.data
-    if (spec.login.inventory !== spec.id) throw new Refusal("VPS_INSTALL_INVALID", `${file}: login.inventory ${spec.login.inventory} is not its id ${spec.id}; the machine of config.yaml, its inventory entry and its install file share one name`)
+    if (spec.login.inventory !== spec.id) throw new Refusal("VPS_INSTALL_INVALID", `${file}: login.inventory ${spec.login.inventory} is not its id ${spec.id}; the machine of settings.yaml, its inventory entry and its install file share one name`)
     if (!file.replaceAll("\\", "/").endsWith(`/${spec.id}.yaml`)) throw new Refusal("VPS_INSTALL_INVALID", `${file} declares id ${spec.id}; an install file is named <id>.yaml`)
     for (const [role, services] of Object.entries(spec.stacks)) {
         const entry = catalog.roles[role]
@@ -98,7 +98,7 @@ export const parseInstallSpec = (catalog: HostRoles, raw: unknown, file: string)
 /** Reads ops/vps/install/<id>.yaml. */
 export const loadInstallSpec = (catalog: HostRoles, opsDir: string, id: string): InstallSpec => {
     const file = join(opsDir, INSTALL_DIR, `${id}.yaml`)
-    if (!existsSync(file)) throw new Refusal("VPS_INSTALL_MISSING", `no install file ${file}: write it (contexts/harness/managed-vps.md "Install from one file", the schema starci/vps-install@1) as a lane`)
+    if (!existsSync(file)) throw new Refusal("VPS_INSTALL_MISSING", `no private config/vps/${id}.yaml or legacy install file ${file}. See contexts/harness/managed-vps.md "Install from one file"`)
     let raw: unknown
     try {
         raw = parse(readFileSync(file, "utf8"))
@@ -131,7 +131,7 @@ export const wantedMachine = (catalog: HostRoles, spec: InstallSpec): WantedMach
 }
 
 /**
- * The `--roles` expression and the `--setting` expressions that bring a config.yaml machine (or none) to the wanted one; null when it already
+ * The `--roles` expression and the `--setting` expressions that bring a settings.yaml machine (or none) to the wanted one; null when it already
  * is. The expression is a plain role list (it replaces the roles) plus the toggles the replaced list still needs, checked by applying it.
  */
 export const machineCommand = (catalog: HostRoles, id: string, current: Machine | undefined, wanted: WantedMachine): string[] | null => {
@@ -235,7 +235,7 @@ export const COMPONENTS = ["docker", "k3s", "edge", "monitor", "buildkit", "runn
 /** One component of `vps install`. */
 export type Component = (typeof COMPONENTS)[number]
 
-/** One command of a component install: a `starci` argv, whether it is a local config.yaml write (no `--execute`), and why it runs. */
+/** One command of a component install: a `starci` argv, whether it is a local settings.yaml write (no `--execute`), and why it runs. */
 export interface ComponentCommand {
     readonly argv: readonly string[]
     readonly local: boolean
@@ -261,14 +261,14 @@ export const componentOf = (name: string): Component => {
 
 /**
  * The commands that install one component on a server, in order: the existing verbs, mapped thinly. A service of the role catalog is turned
- * on in this host's config.yaml first (`vps set`, local) and then deployed by `host up --host <id>`, which deploys every missing service of the
- * machine's roles with its rollback and adopts one found running. `current` is the machine's config.yaml entry; none refuses a service
+ * on in this host's settings.yaml first (`vps set`, local) and then deployed by `host up --host <id>`, which deploys every missing service of the
+ * machine's roles with its rollback and adopts one found running. `current` is the machine's settings.yaml entry; none refuses a service
  * component (the machine is registered first, `vps verify <id>` prints its `vps add`).
  */
 export const componentCommands = (catalog: HostRoles, component: Component, id: string, current: Machine | undefined, options: ComponentOptions): ComponentCommand[] => {
     const hostUp: ComponentCommand = { argv: ["host", "up", "--host", id], local: false, why: "deploys every missing service of the machine's roles, each with its rollback; running ones are adopted" }
     const turnOn = (service: string, settings: readonly string[]): ComponentCommand[] => {
-        if (current === undefined) throw new Refusal("HOST_MACHINE_UNKNOWN", `${id} is no machine of this host's config.yaml; \`starci vps verify ${id}\` prints the \`vps add\` that registers it from its install file`)
+        if (current === undefined) throw new Refusal("HOST_MACHINE_UNKNOWN", `${id} is no machine of this host's settings.yaml; \`starci vps verify ${id}\` prints the \`vps add\` that registers it from its install file`)
         const on = machineServices(catalog, current).includes(service)
         const now = serviceSettings(catalog, current, service)
         // A setting already at its value is left out; a list compares as its comma form, the way --setting writes it.
@@ -278,7 +278,7 @@ export const componentCommands = (catalog: HostRoles, component: Component, id: 
             return (Array.isArray(value) ? value.join(",") : String(value)) !== setting.slice(at + 1)
         })
         if (on && needed.length === 0) return []
-        return [{ argv: ["vps", "set", id, ...(on ? [] : ["--roles", `+${service}`]), ...needed.flatMap((setting) => ["--setting", setting])], local: true, why: `${service} on in this host's config.yaml${needed.length === 0 ? "" : ", with its settings"}` }]
+        return [{ argv: ["vps", "set", id, ...(on ? [] : ["--roles", `+${service}`]), ...needed.flatMap((setting) => ["--setting", setting])], local: true, why: `${service} on in this host's settings.yaml${needed.length === 0 ? "" : ", with its settings"}` }]
     }
     switch (component) {
         case "docker":
