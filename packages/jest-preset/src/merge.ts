@@ -25,6 +25,33 @@ function coverageFilesUnder(target: string): string[] {
     .sort()
 }
 
+/** A self-hosted runner has its own _work directory. Rebase only the same checkout and keep the complete source path. */
+function checkoutCoverage(data: CoverageMapData): CoverageMapData {
+  const workspace = process.env.GITHUB_WORKSPACE
+  const repo = process.env.GITHUB_REPOSITORY?.split("/")[1]
+  if (!workspace || !repo || process.env.GITHUB_ACTIONS !== "true" || path.resolve(workspace) !== process.cwd()) return data
+  const marker = "/_work/" + repo + "/" + repo + "/"
+  if (!(workspace.replaceAll("\\", "/") + "/").endsWith(marker)) return data
+  const result: CoverageMapData = {}
+  for (const [name, entry] of Object.entries(data)) {
+    const normalized = name.replaceAll("\\", "/")
+    const start = normalized.indexOf(marker)
+    if (start < 0) {
+      if (Object.hasOwn(result, name)) throw new Error("duplicate coverage source: " + name)
+      result[name] = entry
+      continue
+    }
+    const tail = normalized.slice(start + marker.length)
+    if (entry.path !== name || tail.split("/").some(part => !part || part === "." || part === ".." || part.includes(":"))) {
+      throw new Error("invalid coverage source: " + name)
+    }
+    const source = path.join(workspace, tail)
+    if (!fs.existsSync(source) || Object.hasOwn(result, source)) throw new Error("unresolved or duplicate coverage source: " + name)
+    result[source] = { ...entry, path: source }
+  }
+  return result
+}
+
 /**
  * Merge the shard reports `inputs` (coverage-final.json files or directories holding them) and write `<outDir>/lcov.info` and `<outDir>/coverage-final.json`.
  * Returns { reports, files }; throws when no report is found (an empty merge would read as "nothing to measure").
@@ -35,7 +62,7 @@ function mergeCoverage({ inputs, outDir }: { inputs: string[]; outDir: string })
   const map = libCoverage.createCoverageMap({})
   for (const report of reports) {
     const data: CoverageMapData = JSON.parse(fs.readFileSync(report, "utf8"))
-    map.merge(data)
+    map.merge(checkoutCoverage(data))
   }
   fs.mkdirSync(outDir, { recursive: true })
   fs.writeFileSync(path.join(outDir, "coverage-final.json"), JSON.stringify(map.toJSON()))
