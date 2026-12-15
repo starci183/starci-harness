@@ -13,7 +13,7 @@ import { migrateSeedsLayout, seedsLayoutMarkdown } from '../codemod/seeds-layout
 import { seedsFindings } from '../runtime/scripts/hfs/rules/seeds.mjs';
 import { readSeedLevel } from '../runtime/scripts/hfs/stack-seeds-config.mjs';
 
-const DECLARATION = 'schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app: {runtime: docker-compose}\n  prod/app: {runtime: docker-swarm}\n';
+const DECLARATION = 'schema: starci/application-stacks\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app: {runtime: docker-compose}\n  prod/app: {runtime: docker-swarm}\n';
 
 function app(t: TestContext, files: Record<string, string>): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-seeds-layout-'));

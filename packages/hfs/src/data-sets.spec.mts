@@ -130,7 +130,7 @@ test('R427 over a work tree: the finder reads the stack declaration, ext/manifes
   const root = mkdtemp(t, 'hfs-data-sets-');
   const write = (file: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); };
   write('.starcistacks/application-stacks.yaml', [
-    'schema: starci/application-stacks@1', 'environments: {dev/app: {}}', 'data:', '  stores: [{id: database}]', '  sets:',
+    'schema: starci/application-stacks', 'environments: {dev/app: {}}', 'data:', '  stores: [{id: database}]', '  sets:',
     `    - {id: s, purpose: seed-standard, stores: [database], environments: [dev/app], to: [{driver: git, repository: ../shop-seed-standard}], commit: ${COMMIT}, completeness: "ext:complete"}`, '',
   ].join('\n'));
   write('ext/manifest.json', JSON.stringify({ schema: 'starci/project-ext@1', checks: [{ id: 'complete', run: 'ext/checks/complete.mjs', why: 'x' }] }));

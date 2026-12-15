@@ -14,7 +14,7 @@ import { readCutoverDeclarations } from '../runtime/scripts/lib/stack-cutover.mj
 import { CUTOVER_EXPIRED, CUTOVER_DECLARATION_INVALID, cutoverDeclarationFindings, judgedForCutover, type CutoverFinding } from '../runtime/scripts/hfs/check-cutover.mjs';
 
 const TODAY = '2026-11-20';
-const pending = (until: string, extra = ''): string => `schema: starci/application-stacks@1
+const pending = (until: string, extra = ''): string => `schema: starci/application-stacks
 stacks:
   app: {summary: the app}
 environments:

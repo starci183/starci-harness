@@ -4,6 +4,7 @@ import path from 'node:path';
 import { lsFiles } from '../api/git/ls-files.mjs';
 import {parseYaml} from '../../engine/yaml.mjs';
 import { validateAgainstSchema } from '../lib/json-schema.mjs';
+import { DECLARATION_SCHEMA } from '../lib/stack-declaration.mjs';
 import { PROVISION_OPERATION_SCHEMA_REF, provisionOperationSchema } from '../lib/provision-operation-schema.mjs';
 import {slash} from '../lib/path-key.mjs';
 import { envelopeOf } from './secret-document.mjs';
@@ -42,7 +43,6 @@ export interface StacksCheckResult {
 const RESULT='starci/application-stacks-check@1';
 const STACKS_DIR='.starcistacks';
 const MAX_INPUT_BYTES=4*1024*1024;
-const SCHEMA_ID='starci/application-stacks@1';
 const RUNBOOK_COMMANDS=['prepare','doctor','up','status','logs','down','verification'];
 const PLAINTEXT_SECRET_PATTERN=/\.(key|pem|p12|pfx)$/i;
 const inside=(root: string,target: string): boolean=>isInside(path.resolve(root),path.resolve(target));
@@ -428,7 +428,7 @@ const checkSelectedEnvironment=({environment,environmentNames,environments,stack
 };
 const checkStacksManifest=(manifest: Parsed,model: Parsed,{stacksRoot,environment,root,repo,add}: {stacksRoot: string; environment: unknown; root: string; repo: Parsed; add: Add}): void=>{
   for(const issue of validateSchema(manifest))add('schema-shape-invalid',issue.path,issue.message);
-  if(manifest.schema!==SCHEMA_ID)add('schema-invalid','schema',`expected ${SCHEMA_ID}`);
+  if(manifest.schema!==DECLARATION_SCHEMA)add('schema-invalid','schema',`expected ${DECLARATION_SCHEMA}`);
   const ids=componentIdsOf(manifest,add),{environments,environmentNames}=environmentMapOf(manifest,add);
   checkStacksTree({stacksRoot,manifest,environmentNames,add});
   checkKubernetesDeclaration(manifest,add);

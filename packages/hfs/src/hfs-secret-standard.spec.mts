@@ -125,7 +125,7 @@ test("audit names legacy members, mixed providers, recipient drift and undeclare
   const { root, dir, env } = app(t);
   sopsConfig(root, [[APP_WIDE, OWNER]]);
   fs.writeFileSync(path.join(root, ".starcistacks", "application-stacks.yaml"),
-    "schema: starci/application-stacks@1\nstacks:\n  app:\n    summary: the app\nenvironments:\n  dev/app:\n    secrets:\n      - {name: gateway-merchant-id, member: gateway, key: GATEWAY_MERCHANT_ID, where: secrets/gateway, recipientPolicy: rule, keyCustody: harness}\n");
+    "schema: starci/application-stacks\nstacks:\n  app:\n    summary: the app\nenvironments:\n  dev/app:\n    secrets:\n      - {name: gateway-merchant-id, member: gateway, key: GATEWAY_MERCHANT_ID, where: secrets/gateway, recipientPolicy: rule, keyCustody: harness}\n");
   fs.writeFileSync(path.join(dir, "gateway.enc.yaml"), sealedYaml(["GATEWAY_MERCHANT_ID", "GATEWAY_IPN_SECRET_KEY"]));
   fs.writeFileSync(path.join(dir, "ai.enc"), sealedDotenv(["OPENROUTER_API_KEY"]));
   fs.writeFileSync(path.join(dir, "ops.enc.yaml"), sealedYaml(["VPS_HOST", "SUPABASE_TOKEN"], [SERVER]));
@@ -143,7 +143,7 @@ test("the sealed VPS member and a member whose entry lists its keys are groups, 
   const { root, dir, env } = app(t);
   sopsConfig(root, [[APP_WIDE, OWNER]]);
   fs.writeFileSync(path.join(root, ".starcistacks", "application-stacks.yaml"), [
-    "schema: starci/application-stacks@1", "stacks:", "  app:", "    summary: the app", "environments:", "  dev/app:", "    deploy:", "      remote: {sealed: vps}", "    secrets:",
+    "schema: starci/application-stacks", "stacks:", "  app:", "    summary: the app", "environments:", "  dev/app:", "    deploy:", "      remote: {sealed: vps}", "    secrets:",
     "      - {name: ai, where: secrets/ai, keys: [AI_ROUTER_TOKEN, OPENROUTER_API_KEY], recipientPolicy: rule, keyCustody: harness}",
     "      - {name: mail, where: secrets/mail, keys: [MAIL_FROM], recipientPolicy: rule, keyCustody: harness}", "",
   ].join("\n"));
@@ -198,7 +198,7 @@ test("a member sealed twice (.enc.yaml and a legacy .enc) is refused rather than
 test("set declares each key of a compose environment in its stack secrets: once, and names a swarm environment's keys to wire by hand", async (t) => {
   const { root, env } = app(t);
   const stacks = path.join(root, ".starcistacks", "application-stacks.yaml");
-  fs.writeFileSync(stacks, "schema: starci/application-stacks@1\n# kept comment\nstacks:\n  app:\n    summary: the app\nenvironments:\n  dev/app:\n    runtime: docker-compose\n    # custody\n    secrets: []\n  prod/app:\n    runtime: docker-swarm\n    secrets: []\n");
+  fs.writeFileSync(stacks, "schema: starci/application-stacks\n# kept comment\nstacks:\n  app:\n    summary: the app\nenvironments:\n  dev/app:\n    runtime: docker-compose\n    # custody\n    secrets: []\n  prod/app:\n    runtime: docker-swarm\n    secrets: []\n");
   fs.mkdirSync(path.join(root, ".starcistacks", "prod", "app", "secrets"), { recursive: true });
   const first = await run(["set", "--env", "dev/app", "gateway", "GATEWAY_MERCHANT_ID", "GATEWAY_IPN_SECRET_KEY"], { cwd: root, env, stdin: () => `GATEWAY_MERCHANT_ID=${FAKE[0]}\nGATEWAY_IPN_SECRET_KEY=${FAKE[1]}\n`, sops: fakeSops([]) });
   assert.equal(first.code, 0, first.err);
@@ -287,7 +287,7 @@ test("audit accepts a member the stack groups on purpose (every key declared in 
   const entry = (key: string, member: string) => `      - {name: ${key.toLowerCase().replaceAll("_", "-")}, member: ${member}, key: ${key}, where: secrets/${member}}\n`;
   const declared = ["CORE_DB_URL", "APP_BE_DB_PASSWORD", "POSTGRES_PASSWORD"].map((key) => entry(key, "postgres")).join("");
   fs.writeFileSync(path.join(root, ".starcistacks", "application-stacks.yaml"),
-    `schema: starci/application-stacks@1\nstacks:\n  app:\n    summary: the app\nenvironments:\n  dev/app:\n    secrets:\n${declared}${entry("OTP_PEPPER", "mixed")}`);
+    `schema: starci/application-stacks\nstacks:\n  app:\n    summary: the app\nenvironments:\n  dev/app:\n    secrets:\n${declared}${entry("OTP_PEPPER", "mixed")}`);
   fs.writeFileSync(path.join(dir, "postgres.enc.yaml"), sealedYaml(["CORE_DB_URL", "APP_BE_DB_PASSWORD", "POSTGRES_PASSWORD"]));
   fs.writeFileSync(path.join(dir, "mixed.enc.yaml"), sealedYaml(["OTP_PEPPER", "QUEUE_REDIS_PASSWORD"]));
   const result = await run(["audit", "--env", "dev/app"], { cwd: root, env });

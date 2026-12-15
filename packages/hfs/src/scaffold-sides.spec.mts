@@ -123,7 +123,7 @@ test('upgrade, per existing app: an app without the declared sides is red, `star
   assert.ok(lines.some((line) => line.startsWith('wrote hfs.json (packages/ holds root workspace packages')), lines.join('\n'));
   assert.ok(lines.some((line) => line.startsWith('wrote .starcistacks/application-stacks.yaml (the stack declaration states no sides')));
   assert.deepEqual(Object.keys(json(root, 'hfs.json').sides ?? {}), ['be', 'fe', 'packages']);
-  assert.match(fs.readFileSync(stackFile, 'utf8'), /^schema: starci\/application-stacks@1\n# This project has a back end \(be\) and a front end \(fe\) and root workspace packages \(packages\): sides are declared in hfs\.json\.\nsides: \{be: true, fe: true, packages: true\}$/mu);
+  assert.match(fs.readFileSync(stackFile, 'utf8'), /^schema: starci\/application-stacks\n# This project has a back end \(be\) and a front end \(fe\) and root workspace packages \(packages\): sides are declared in hfs\.json\.\nsides: \{be: true, fe: true, packages: true\}$/mu);
   assert.deepEqual(sideCodes(), [], 'green once sync declared the sides');
   const again: string[] = [];
   await runSync([], { cwd: root, out: (line: string) => again.push(line), presets: bundledPresets() });

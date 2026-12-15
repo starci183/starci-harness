@@ -21,7 +21,7 @@ import type { LockResult } from '../scaffold/app.mjs';
 import { bundledPresets } from '../sync/index.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
-const DECLARATION = `schema: starci/application-stacks@1
+const DECLARATION = `schema: starci/application-stacks
 stacks:
   app: {summary: the app}
 environments:

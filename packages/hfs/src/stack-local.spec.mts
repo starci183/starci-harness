@@ -49,7 +49,7 @@ function app(t: { after: (fn: () => void) => void }, { sealed = true, runtime = 
   fs.mkdirSync(path.join(root, '.starcistacks', 'dev', 'app', 'infra', 'compose'), { recursive: true });
   fs.mkdirSync(path.join(root, '.starcistacks', 'dev', 'app', 'secrets'), { recursive: true });
   fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'app', 'infra', 'compose', 'compose.yaml'), 'services:\n  db:\n    image: postgres\n');
-  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app:\n    status: supported\n    runtime: ${runtime}\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:${block}\n`);
+  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app:\n    status: supported\n    runtime: ${runtime}\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:${block}\n`);
   if (sealed) {
     fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'app', 'secrets', 'db.enc.yaml'), MEMBER(['ADMIN_PASSWORD', 'OWNER_PASSWORD', 'APP_PASSWORD', ...extraKeys]));
     fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'app', 'secrets', 'auth.enc.yaml'), MEMBER(['JWT_KEY', 'JWT_PUBLIC']));

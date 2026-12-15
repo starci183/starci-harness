@@ -46,7 +46,7 @@ function app(t: { after: (fn: () => void) => void }, { block = BLOCK, migrations
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] } }, databases: { core: { schema: 'public', apps: ['api'] } } }));
   fs.mkdirSync(path.join(root, '.starcistacks', 'dev', 'app', 'infra', 'compose'), { recursive: true });
   fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'app', 'infra', 'compose', 'compose.yaml'), 'services:\n  db:\n    image: postgres\n');
-  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:${block}\n`);
+  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), `schema: starci/application-stacks\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:${block}\n`);
   fs.mkdirSync(path.join(root, 'db', 'migrations', 'core'), { recursive: true });
   for (const name of migrations) fs.writeFileSync(path.join(root, 'db', 'migrations', 'core', name), 'select 1;\n');
   return { root, state: path.join(root, '.state') };

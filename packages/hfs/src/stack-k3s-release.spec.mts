@@ -23,7 +23,7 @@ import { loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
 const CHARTS = '    - {path: charts/nivo-os, repository: oci://registry.nivo.vn/nivo/charts}\n';
-const DECLARATION = `schema: starci/application-stacks@1
+const DECLARATION = `schema: starci/application-stacks
 images:
   registry:
     host: registry.nivo.vn

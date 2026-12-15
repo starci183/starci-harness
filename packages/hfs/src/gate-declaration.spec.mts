@@ -32,8 +32,8 @@ type Doc = any;
 
 const REASON = 'the product model is not settled; quality and test investment is deferred';
 const ALL_OFF = [...OPTIONAL_GATES].map((gate) => `  ${gate}: { run: off, reason: "${REASON}" }`).join('\n');
-const declaration = (gates: string): string => ['schema: starci/application-stacks@1', 'services:', '  sonar:', '    provider: sonarqube', '    mode: local', '    stack:', '      owner: host', '      root: .claude/ext/sonar', gates === '' ? '' : `gates:\n${gates}`].join('\n');
-const doc = (gates: Record<string, unknown>): Record<string, unknown> => ({ schema: 'starci/application-stacks@1', gates });
+const declaration = (gates: string): string => ['schema: starci/application-stacks', 'services:', '  sonar:', '    provider: sonarqube', '    mode: local', '    stack:', '      owner: host', '      root: .claude/ext/sonar', gates === '' ? '' : `gates:\n${gates}`].join('\n');
+const doc = (gates: Record<string, unknown>): Record<string, unknown> => ({ schema: 'starci/application-stacks', gates });
 const off = (...ids: string[]): Record<string, unknown> => Object.fromEntries(ids.map((id) => [id, { run: 'off', reason: REASON }]));
 
 function app(t: import('node:test').TestContext, gates: string): string {
@@ -189,7 +189,7 @@ test('every reader of a managed CI file reads the declaration: the render of a d
   assert.match(packagesApp['ciDatabaseLint'] ?? '', /^npm run build:modules --silent && npm run db:lint/u);
   assert.equal(packagesApp['ciBuildSteps'], '');
   assert.equal(ciWorkflowCommands({ files: [], read: read(declaration('')) }, undefined, undefined, { rootPackages: true })['ciDatabaseLint'], 'npm run db:lint', 'an app with the build on builds the packages in the build step');
-  const ciDeclaration = (gates: string): string => ['schema: starci/application-stacks@1', 'ci:', '  secrets:', '    - {name: SONAR_TOKEN, scope: repository, purpose: the Sonar analysis token}',
+  const ciDeclaration = (gates: string): string => ['schema: starci/application-stacks', 'ci:', '  secrets:', '    - {name: SONAR_TOKEN, scope: repository, purpose: the Sonar analysis token}',
     '  vars:', '    - {name: SONAR_HOST_URL, scope: repository, value: "https://sonar.example.invalid", purpose: the Sonar host}', 'services:', '  sonar:', '    provider: sonarqube', '    mode: local',
     '    stack:', '      owner: host', '      root: .claude/ext/sonar', '    ci: {wiring: required, workflow: .github/workflows/ci.yml, token: SONAR_TOKEN, hostVar: SONAR_HOST_URL}', gates === '' ? '' : `gates:\n${gates}`].join('\n') + '\n';
   const source = { files: [], read: read(declaration(ALL_OFF)), stack: { images: [], passEnv: [], imageEnvironments: {}, environments: [], imageCache: 'gha' }, hasImage: () => true } as unknown as NonNullable<NonNullable<Parameters<typeof renderTargets>[2]>['source']>;

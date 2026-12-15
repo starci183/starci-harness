@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.82 - 2026-12-15
+
+- Require the exact unversioned `starci/application-stacks` declaration in both stack gates and the app scaffold.
+
 ## 6.17.81 - 2026-12-15
 
 - Accept per-project k3s guest sizes, runner placement and remote BuildKit targets in the application stack declaration.

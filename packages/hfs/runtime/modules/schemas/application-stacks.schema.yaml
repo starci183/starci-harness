@@ -1,5 +1,5 @@
 schema: starci/schema@1
-id: starci/application-stacks@1
+id: starci/application-stacks
 title: Application stack declaration
 description: >-
   Static, repository-owned inventory for reproducible environments. It declares intended topology,
@@ -11,7 +11,7 @@ type: object
 additionalProperties: false
 required: [schema, components, stacks, environments, k8s]
 properties:
-  schema: {type: string, minLength: 1}
+  schema: {type: string, const: starci/application-stacks}
   sides:
     description: >-
       The sides of the project (contexts/project/README.md PROJECT-1), each true or false; they equal the sides hfs.json declares, and no

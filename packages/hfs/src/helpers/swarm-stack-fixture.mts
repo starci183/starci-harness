@@ -42,7 +42,7 @@ export function swarmFixture(t: Pick<TestContext, 'after'>): SwarmFixture {
   const files = new Set<string>(), stackFile = '.starcistacks/prod/app/infra/swarm/stack.yaml';
   const declaration: Doc = { hfs: 3, kind: 'app', project: 'swarm-app',
     sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
-  const manifest: Doc = { schema: 'starci/application-stacks@1',
+  const manifest: Doc = { schema: 'starci/application-stacks',
     components: { api: { role: 'service', image: swarmService().image, compose: 'infra/swarm/stack.yaml' },
       ingress: { role: 'ingress', image: `caddy:2@sha256:${'b'.repeat(64)}`, compose: 'infra/swarm/stack.yaml' } },
     backing: { db: { provider: 'postgres', component: 'db' } },

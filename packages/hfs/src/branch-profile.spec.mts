@@ -34,8 +34,8 @@ type Doc = any;
 
 const POLICY = profilePolicy({});
 const DEV = 'branches:\n  dev:\n    gates:\n      lint: report\n      sonar: report\n';
-const declaration = (branches: string): string => ['schema: starci/application-stacks@1', 'services:', '  sonar:', '    provider: sonarqube', '    mode: local', '    stack:', '      owner: host', '      root: .claude/ext/sonar', branches].join('\n');
-const doc = (yaml: Record<string, unknown>): Record<string, unknown> => ({ schema: 'starci/application-stacks@1', ...yaml });
+const declaration = (branches: string): string => ['schema: starci/application-stacks', 'services:', '  sonar:', '    provider: sonarqube', '    mode: local', '    stack:', '      owner: host', '      root: .claude/ext/sonar', branches].join('\n');
+const doc = (yaml: Record<string, unknown>): Record<string, unknown> => ({ schema: 'starci/application-stacks', ...yaml });
 
 test('a dev profile lowers lint and sonar; the default branch and every safety gate are refused, and so is a branch or gate the policy does not allow', () => {
   const sound = readBranchProfiles(doc({ branches: { dev: { gates: { lint: 'report', sonar: 'report', codecov: 'off', hfs: 'blocking' } } } }), POLICY);

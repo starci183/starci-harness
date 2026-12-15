@@ -65,7 +65,7 @@ every stack, and a new stack (a saas, a test MVP) is a folder, not a new environ
 
 ## PROJECT-STACKS-2 The manifest declares everything the app runs and reads
 
-`application-stacks.yaml` (schema `starci/application-stacks@1`) is the declaration everything else is checked
+`application-stacks.yaml` (schema `starci/application-stacks`) is the declaration everything else is checked
 against:
 
 - `sides`: the project's sides as booleans, `{be, fe, packages}`, equal to the sides `hfs.json` declares, with a
