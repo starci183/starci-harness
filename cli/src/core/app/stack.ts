@@ -1,3 +1,4 @@
+import { checkAppPlacement } from "../../harness/vps/app-placement.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"
@@ -83,7 +84,10 @@ export const appStackVerb = defineVerb({
         const deploy = leadingOperands(args)[0] === "deploy"
         const ciRun = argValue(args, "ci-run")
         // The host services the environment needs (hostServices) exist on its machines before anything deploys (HOST_SERVICE_MISSING).
-        if (deploy) judgeHostServices(context, argValue(args, "env") ?? "prod")
+        if (deploy) {
+            checkAppPlacement(context.cwd)
+            judgeHostServices(context, argValue(args, "env") ?? "prod")
+        }
         let forwarded: readonly string[] = args
         if (withoutArg(args, "ci-run").length !== args.length) {
             forwarded = await judgeNamedRun(context, args, deploy, sha, ciRun)

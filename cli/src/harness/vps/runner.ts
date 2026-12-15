@@ -38,13 +38,16 @@ const LABEL = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 /** The labels config.sh adds by itself; a job asks them beside the custom ones (contexts/project/cicd.md "The runner"). */
 const BUILT_IN_LABELS: readonly string[] = ["self-hosted", "linux", "x64"]
 
+/** A repository admitted for runner registration or an app's placement request. */
+export const isRunnerRepo = (repo: string): boolean => REPO.test(repo) && repo.split("/")[1]?.startsWith(".") !== true
+
 /** Reads and checks the service settings (serviceSettings of host-roles.ts) as runner settings. */
 export const runnerSettings = (policy: RunnerPolicy, raw: Readonly<Record<string, SettingValue>>): RunnerSettings => {
     const repos = raw.repos
     const count = raw.count
     const labels = raw.labels
     if (!Array.isArray(repos) || !Array.isArray(labels) || typeof count !== "number") throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE} takes repos (a list), count (a number) and labels (a list)`)
-    for (const repo of repos) if (!REPO.test(repo) || repo.split("/")[1]?.startsWith(".") === true) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.repos: ${repo} is no GitHub repository <owner>/<name>`)
+    for (const repo of repos) if (!isRunnerRepo(repo)) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.repos: ${repo} is no GitHub repository <owner>/<name>`)
     if (new Set(repos.map((repo) => repoSlug(repo))).size !== repos.length) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.repos names one repository twice`)
     if (!Number.isInteger(count) || count < 0 || count > policy.maxCount) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.count takes a whole number from 0 to ${String(policy.maxCount)} (ops/vps.yaml runner.maxCount); ${String(count)} is not`)
     if (labels.length === 0) throw new Refusal("HOST_SETTING_INVALID", `${RUNNER_SERVICE}.labels takes at least one label`)
