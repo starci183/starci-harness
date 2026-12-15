@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.9 - 2026-12-15
+
+- Read packaged knowledge and source phrases under plain StarCi schema identifiers.
+
 ## 0.64.8 - 2026-12-11
 
 - Changed: version only, for the lite-word removal and doc edits of h-no-lite and h-no-lite-2; no behaviour change.

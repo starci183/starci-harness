@@ -1,4 +1,4 @@
-schema: starci/knowledge-source@1
+schema: starci/knowledge-source
 id: ui.proof.anatomy-source
 title: Anatomy source
 appliesTo:

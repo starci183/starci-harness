@@ -204,6 +204,15 @@ test("a seed-standard writes plaintext files, lists, reads back and verifies hea
     assert.equal(verdict.manifest?.exportDigest, source.manifest.exportDigest)
 })
 
+test("a malformed export is rejected before creating a checkout", async () => {
+    const checkout = fresh("std-malformed")
+    const driver = standardDriver(checkout)
+    const source = await sourceOf(smallSets, standardHeader())
+    const broken = { ...source, manifest: { ...source.manifest, exportDigest: "invalid" } }
+    assert.equal((await refusal(() => driver.write(broken, plainWrite))).code, "DATA_COPY_CORRUPT")
+    assert.ok(!existsSync(join(checkout, "manifest.json")))
+})
+
 test("an unchanged second write changes nothing and adds no commit, even when only takenAt differs", async () => {
     const checkout = fresh("std-same")
     const driver = standardDriver(checkout)
@@ -421,6 +430,9 @@ test("verify of a plaintext copy finds a corrupted, altered, stray or missing fi
     const invalid = await driver.verify(at(git(checkout, "rev-parse", "HEAD").trim()), null)
     assert.equal(check(invalid, "manifest").ok, false)
     assert.match(check(invalid, "manifest").detail, /schema is not/u)
+    assert.equal(invalid.manifest, null)
+    assert.equal((await refusal(() => driver.read(invalid.ref, fakeIdentity))).code, "DATA_COPY_CORRUPT")
+    assert.equal((await refusal(async () => driver.write(await sourceOf(smallSets, standardHeader()), plainWrite))).code, "DATA_COPY_CORRUPT")
 
     const smaller = await standardDriver(checkout, { capBytes: 5 }).verify(receipt.ref, null)
     assert.equal(check(smaller, "cap").ok, false)

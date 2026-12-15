@@ -150,7 +150,7 @@ test("memoryDriver writes, lists newest first, reads back and verifies healthy",
     const driver = memoryDriver({ id: "git" })
     const first = await driver.write(await sourceOf({ products: { a: 1 } }), context)
     const second = await driver.write(await sourceOf({ products: { a: 2 } }), context)
-    assert.equal(first.schema, "starci/data-copy@1")
+    assert.equal(first.schema, "starci/data-copy")
     assert.equal(first.changed, 1)
     assert.equal(first.ref.locator, "git#1")
     assert.equal(second.ref.locator, "git#2")

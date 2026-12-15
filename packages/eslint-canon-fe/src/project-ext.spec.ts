@@ -27,7 +27,7 @@ test("starciFeConfig loads an extension rule over the fe paths it names, at its 
         write("hfs.json", JSON.stringify(FE))
         write("package.json", JSON.stringify({ name: "fixture", private: true }))
         const rule = (id: string, file: string, appliesTo: string[], severity: string) => ({ id, code: `${id.replaceAll("-", "_")}_X`, severity, doc: `https://example.invalid/${id}`, appliesTo, lint: { tool: "eslint", file } })
-        write("ext/manifest.json", JSON.stringify({ schema: "starci/project-ext@1", api: 1, rules: [rule("ACME-FE-1", "no-default-export.mjs", ["fe/apps/web/src/**/*.ts"], "warning"), rule("ACME-BE-1", "be-only.mjs", ["be/src/**"], "error")] }))
+        write("ext/manifest.json", JSON.stringify({ schema: "starci/project-ext", api: 1, rules: [rule("ACME-FE-1", "no-default-export.mjs", ["fe/apps/web/src/**/*.ts"], "warning"), rule("ACME-BE-1", "be-only.mjs", ["be/src/**"], "error")] }))
         write("ext/lint/no-default-export.mjs", RULE_MODULE)
         write("ext/lint/be-only.mjs", RULE_MODULE)
         mkdirSync(join(root, "fe"), { recursive: true })
