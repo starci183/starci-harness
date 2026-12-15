@@ -18,7 +18,7 @@ const json = (value: Json): string => `${JSON.stringify(value, null, 2)}\n`;
 /** A file as sops seals it in binary mode: {data: ENC[...], sops}. */
 const envelope = json({ data: ENC, sops: SOPS });
 const FILE = { plain: 'a'.repeat(64), size: 10 };
-const standard = (files: string[], extra: Json = {}): Json => ({ schema: 'starci/data-manifest@1', format: 'shop-seed-standard@1', purpose: 'seed-standard', takenAt: '2026-01-01T00:00:00Z', source: { project: 'shop', environment: 'dev' }, sealing: 'none', recipients: [], files: Object.fromEntries(files.map((file) => [file, FILE])), ...extra });
+const standard = (files: string[], extra: Json = {}): Json => ({ schema: 'starci/data-manifest', format: 'shop-seed-standard@1', purpose: 'seed-standard', takenAt: '2026-01-01T00:00:00Z', source: { project: 'shop', environment: 'dev' }, sealing: 'none', recipients: [], files: Object.fromEntries(files.map((file) => [file, FILE])), ...extra });
 const backup = (files: string[], extra: Json = {}): Json => standard(files, { format: 'shop-seed-backup-production@1', purpose: 'seed-backup', source: { project: 'shop', environment: 'production' }, sealing: 'sops-age', recipients: ['age1qqqq'], ...extra });
 const codes = (findings: readonly { code: string }[]): string[] => findings.map((finding) => finding.code);
 
@@ -37,7 +37,7 @@ test('a format name states the purpose; a copy repository is a manifest of the s
   assert.equal(formatPurpose('shop-seed-backup@1'), null, 'a backup names its environment');
   assert.notEqual(copyRepositoryDeclared(json(standard([])), null), null);
   assert.equal(copyRepositoryDeclared(json(standard([])), '{"kind":"app"}'), null, 'a code project is never a copy repository');
-  assert.equal(copyRepositoryDeclared(json({ schema: 'other@1' }), null), null);
+  assert.equal(copyRepositoryDeclared(json({ schema: 'other' }), null), null);
   assert.equal(copyRepositoryDeclared(null, null), null);
 });
 
@@ -47,7 +47,7 @@ test('HFS_DATA_IN_CODE: a copy manifest and a sops binary envelope are refused i
   assert.match(manifest[0]!.message, /is a data manifest of a seed copy; data lives in git only in a copy repository/);
   assert.deepEqual(codes(dataInCodeFindings('data/orders/0.json.sops.json', envelope)), ['HFS_DATA_IN_CODE']);
   assert.deepEqual(dataInCodeFindings('package.json', json({ name: 'shop', files: [] })), [], 'a package.json is no manifest');
-  assert.deepEqual(dataInCodeFindings('manifest.json', json({ schema: 'starci/seeds@1' })), [], 'another schema is not a copy manifest');
+  assert.deepEqual(dataInCodeFindings('manifest.json', json({ schema: 'starci/seeds' })), [], 'another schema is not a copy manifest');
   assert.deepEqual(dataInCodeFindings('secrets/x.sops.json', json({ other: ENC, sops: SOPS })), [], 'a sealed document without a data member is no binary-mode envelope');
   assert.deepEqual(dataInCodeFindings('data/x.json', envelope), [], 'only the *.sops.json name is a sealed copy file');
   assert.deepEqual(dataInCodeFindings('notes.md', json(standard([]))), [], 'only JSON documents are judged');

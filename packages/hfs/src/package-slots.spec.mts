@@ -13,7 +13,7 @@ import { packageSlotFindings } from '../runtime/scripts/hfs/rules/app-extension-
 import { declaredPackageScopes, packageMeasuredBy, packagesCoverage } from '../runtime/scripts/hfs/coverage-scope.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
-const MANIFEST = `schema: starci/package-slots@1
+const MANIFEST = `schema: starci/package-slots
 slots:
   - id: block
     path: src/blocks/<id>/
@@ -48,13 +48,13 @@ test('a package slot manifest is enforced like the side slots: a missing require
 
 test(`${PACKAGE_SLOTS_INVALID}: an unreadable manifest, and a coverage opt-out without its reason, are findings`, () => {
   const cases: [string, RegExp][] = [
-    ['schema: other@1\nslots: []\n', /is not a starci\/package-slots@1 manifest/u],
-    ['schema: starci/package-slots@1\nslots: []\n', /declares no slot/u],
-    ['schema: starci/package-slots@1\nslots:\n  - { id: x, path: lib/** }\n', /path is a package-relative path below src\//u],
-    ['schema: starci/package-slots@1\nslots:\n  - { id: x, path: src/**, coverage: none }\n', /coverage is measured \(the default\) or \{ none: "<why this slot is not measured>" \}/u],
-    ['schema: starci/package-slots@1\nslots:\n  - { id: x, path: src/**, coverage: { none: short } }\n', /with its reason/u],
-    ['schema: starci/package-slots@1\nslots:\n  - { id: x, path: src/a.ts, requires: [b.ts] }\n', /only a folder slot \(a path ending in \/\) requires files/u],
-    ['schema: starci/package-slots@1\nextra: 1\nslots:\n  - { id: x, path: src/** }\n', /has unknown key extra/u],
+    ['schema: other\nslots: []\n', /is not a starci\/package-slots manifest/u],
+    ['schema: starci/package-slots\nslots: []\n', /declares no slot/u],
+    ['schema: starci/package-slots\nslots:\n  - { id: x, path: lib/** }\n', /path is a package-relative path below src\//u],
+    ['schema: starci/package-slots\nslots:\n  - { id: x, path: src/**, coverage: none }\n', /coverage is measured \(the default\) or \{ none: "<why this slot is not measured>" \}/u],
+    ['schema: starci/package-slots\nslots:\n  - { id: x, path: src/**, coverage: { none: short } }\n', /with its reason/u],
+    ['schema: starci/package-slots\nslots:\n  - { id: x, path: src/a.ts, requires: [b.ts] }\n', /only a folder slot \(a path ending in \/\) requires files/u],
+    ['schema: starci/package-slots\nextra: 1\nslots:\n  - { id: x, path: src/** }\n', /has unknown key extra/u],
   ];
   for (const [text, expected] of cases) {
     const problems = packageSlotProblems('packages/p', readPackageSlots(text), ['src/a.ts']);
@@ -112,7 +112,7 @@ function projectApp(t: TestContext, packages: unknown, extra: string[] = []): { 
   const files = [...UI_TREE.map((file) => `packages/ui/${file}`), 'ext/manifest.json', ...extra];
   for (const file of files) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-    fs.writeFileSync(path.join(root, file), file === 'ext/manifest.json' ? JSON.stringify({ schema: 'starci/project-ext@1', api: 1, packages }) : file.endsWith('slots.yaml') ? MANIFEST : 'export {}\n');
+    fs.writeFileSync(path.join(root, file), file === 'ext/manifest.json' ? JSON.stringify({ schema: 'starci/project-ext', api: 1, packages }) : file.endsWith('slots.yaml') ? MANIFEST : 'export {}\n');
   }
   return { root, files };
 }

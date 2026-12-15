@@ -13,7 +13,7 @@ const events = { 'order.placed': { version: 1, payload: { orderId: 'string' } } 
 const clean = {
   [PROVIDER]: `export const EVENTS = ${JSON.stringify(events)} as const;`,
   [CONSUMER]: 'export const CONSUMES = { core: { "order.placed": 1 } } as const;',
-  [SNAPSHOT]: JSON.stringify({ schema: 'starci/event-contract@1', service: 'core', events }),
+  [SNAPSHOT]: JSON.stringify({ schema: 'starci/event-contract', service: 'core', events }),
 };
 
 function check(override: Record<string, string | null> = {}) {
@@ -53,7 +53,7 @@ test(`HFS_EVENT_CONTRACT refuses nonliteral tables and unknown compensation`, ()
   const compensating = { 'order.cancelled': { version: 1, payload: {}, compensates: 'order.unknown' } };
   assert.ok(check({
     [PROVIDER]: `export const EVENTS = ${JSON.stringify(compensating)} as const;`,
-    [SNAPSHOT]: JSON.stringify({ schema: 'starci/event-contract@1', service: 'core', events: compensating }),
+    [SNAPSHOT]: JSON.stringify({ schema: 'starci/event-contract', service: 'core', events: compensating }),
     [CONSUMER]: null,
   }).some((finding) => finding.code === 'HFS_EVENT_CONTRACT'));
 });

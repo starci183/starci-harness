@@ -120,10 +120,8 @@ function checkCatalogHeader(catalog: Parsed, bad: string[]) {
   for (const key of Object.keys(catalog)) {
     if (!['schema', 'version', 'gates', 'enforcerKinds', 'rules'].includes(key)) bad.push(`unknown top-level key ${key}`);
   }
-  const schemaOk = /^starci\/hfs-rules@\d+$/.test(String(catalog.schema));
-  if (!schemaOk) bad.push('schema must be starci/hfs-rules@<major>');
+  if (catalog.schema !== 'starci/hfs-rules') bad.push('schema must be starci/hfs-rules');
   if (!SEMVER.test(String(catalog.version))) bad.push('version must be MAJOR.MINOR.PATCH');
-  else if (schemaOk && catalog.schema.split('@')[1] !== catalog.version.split('.')[0]) bad.push('the major of version must equal the number after @ in schema');
   vocabularyProblems(catalog, 'gates', RULE_GATES, bad);
   vocabularyProblems(catalog, 'enforcerKinds', ENFORCER_FAMILIES, bad);
 }

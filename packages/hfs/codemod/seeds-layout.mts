@@ -68,7 +68,7 @@ function levelSkeleton(root: string, env: string | null, landed: ReadonlySet<str
 export function migrateSeedsLayout({ root, write = false }: { root: string; write?: boolean }): SeedsLayoutReport {
   // The levels of the declared units (`<env>/<stack>`); a key that is no unit id is the one-level layout, refused elsewhere, never read here.
   const environments = [...(declaredEnvironments(root)?.keys() ?? [])].filter(isUnitId);
-  const report: SeedsLayoutReport = { schema: 'starci/seeds-layout-report@1', root, write, environments, moves: [], created: [], findings: [] };
+  const report: SeedsLayoutReport = { schema: 'starci/seeds-layout-report', root, write, environments, moves: [], created: [], findings: [] };
   const landed = new Set<string>();
   const entries = new Map<string | null, SeedEntryInput[]>();
   // A moved SQL seed is declared against the database hfs.json `databases` names (the only one), applied again whenever its content changes.

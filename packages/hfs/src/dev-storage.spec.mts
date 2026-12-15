@@ -74,7 +74,7 @@ test('the api reaches the storage service on its derived port: no 9000, which th
 });
 
 // An app the starter wrote before the compose roles: db 54322, Mailpit on 1025 and 8025, no object store, the api pointed at 9000.
-const OLD_STACKS = `schema: starci/application-stacks@1
+const OLD_STACKS = `schema: starci/application-stacks
 stacks:
   app: {summary: the app}
 environments:

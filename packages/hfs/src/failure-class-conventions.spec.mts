@@ -95,7 +95,7 @@ test(`HFS_CONCEPT_UNCATALOGUED@ accepts one row per concept and a legacy concept
     '.starciwork/concepts/README.md': CATALOG('| [orders](./orders.md) | `be/src/modules/domain/orders/` | Orders. |\n'),
     '.starciwork/concepts/conventions.md': '# Conventions\n',
     '.starciwork/concepts/orders.md': '# Orders\n',
-    '.starciwork/concepts/legacy/index.yaml': 'schema: work/concept@1\n',
+    '.starciwork/concepts/legacy/index.yaml': 'schema: work/concept\n',
   });
   assert.deepEqual(conceptConventionsFindings({ repoRoot: passing.root, files: passing.files }), []);
   const bare = tree(t, { '.starciwork/concepts/conventions.md': '# Conventions\n', '.starciwork/concepts/orders.md': '# Orders\n' });

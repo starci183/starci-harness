@@ -16,8 +16,8 @@ import { trimTrailingSlashes } from '../lib/path-key.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const GATE_FILE = 'knowledge/sonar-gate.yaml';
-export const GATE_SCHEMA = 'starci/sonar-gate@1';
-export const SCAN_SCHEMA_PREFIX = 'starci/sonar-local-scan@';
+export const GATE_SCHEMA = 'starci/sonar-gate';
+export const SCAN_SCHEMA = 'starci/sonar-local-scan';
 
 /** A coverage policy descriptor: the Sonar metric and the minimum percent (overall: the per-file floor). */
 export interface GateCoverage { metric: string; minPercent: number }
@@ -281,7 +281,7 @@ export function judgeDashboard({ measures = {}, files = [], scope = coverageScop
  * owner switches the caller read) confirms unit is off; otherwise the claim is refused as sonar-proof-missing.
  */
 export function judgeSummary(summary: ScanSummary | null | undefined, _gate: SonarGate, { specs = null }: { specs?: { unit?: boolean } | null } = {}) {
-  if (!summary || typeof summary !== 'object' || !String(summary.schema ?? '').startsWith(SCAN_SCHEMA_PREFIX))
+  if (!summary || typeof summary !== 'object' || summary.schema !== SCAN_SCHEMA)
     return { status: 'missing', code: 'sonar-proof-missing', detail: 'no sonar.json scan summary (schema starci/sonar-local-scan) is attached to the report', findings: [] };
   const why = String(summary.reason ?? '').replace(/\s+/g, ' ').slice(0, 300);
   switch (summary.outcome) {

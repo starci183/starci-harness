@@ -180,7 +180,7 @@ test('env parity is clean when every required read is sealed or declared', (t) =
   const files = {
     ...BASE,
     '.starcistacks/dev/app/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
-    '.starcistacks/application-stacks.yaml': 'schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app:\n    services:\n      api:\n        environment:\n          API_PORT: "3000"\n',
+    '.starcistacks/application-stacks.yaml': 'schema: starci/application-stacks\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app:\n    services:\n      api:\n        environment:\n          API_PORT: "3000"\n',
   };
   const root = tree(t, files);
   assert.deepEqual(parityOf(root, files), []);
@@ -374,7 +374,7 @@ test('verify sanitizes an unexpected decrypt failure without printing its messag
 
 // An environment has two SSH transports by design, the operator's member named by deploy.remote.sealed and the CI member
 // vps-ci. They never reach an app container, so ENV_DUPLICATE exempts exactly the SSH group keys in exactly those two members of that environment.
-const STACKS_VPS = 'schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n  prod/app:\n    deploy:\n      remote:\n        sealed: vps\n';
+const STACKS_VPS = 'schema: starci/application-stacks\nstacks:\n  app: {summary: the app}\nenvironments:\n  prod/app:\n    deploy:\n      remote:\n        sealed: vps\n';
 const TRANSPORT = ['VPS_HOST', 'VPS_USER'];
 const transportFiles = (extra: Record<string, string>) => ({
   ...BASE,
@@ -434,7 +434,7 @@ test('a seeds-<name> member that seed data references is read: an environment le
   const files = {
     ...BASE,
     '.starcistacks/dev/app/secrets/app.enc': sealedDotenv(['ENGINE_SHARED_SECRET', 'CORE_DB_URL', 'WORKER_MANAGE_AGENTS', 'CALENDAR_WEBHOOK_SECRET']),
-    '.starcistacks/application-stacks.yaml': 'schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app:\n    services:\n      api:\n        environment:\n          API_PORT: "3000"\n',
+    '.starcistacks/application-stacks.yaml': 'schema: starci/application-stacks\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app:\n    services:\n      api:\n        environment:\n          API_PORT: "3000"\n',
     '.starcistacks/prod/app/seeds/data/owner.json': JSON.stringify({ password: { secret: 'seeds-test-owner' } }),
     '.starcistacks/seeds/data/catalogue.yaml': 'token:\n  secret: seeds-catalogue\n',
     '.starcistacks/seeds/data/broken.json': '{ not json',
@@ -449,7 +449,7 @@ test('a seeds-<name> member that seed data references is read: an environment le
 
 test(`a sealed key the dev stack's own database declaration reads is consumed; the same key listed only in custody is still ENV_SEALED_UNREAD`, (t) => {
   const member = '.starcistacks/dev/app/secrets/db.enc';
-  const stacks = (local: string): string => `schema: starci/application-stacks@1\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app:\n    local:\n${local}`;
+  const stacks = (local: string): string => `schema: starci/application-stacks\nstacks:\n  app: {summary: the app}\nenvironments:\n  dev/app:\n    local:\n${local}`;
   const database = '      database:\n        password: { member: db, key: DB_OWNER_PASSWORD }\n        adminPassword: { member: db, key: DB_ADMIN_PASSWORD }\n';
   const sealedUnread = (files: Record<string, string>): string[] => {
     const root = tree(t, files);

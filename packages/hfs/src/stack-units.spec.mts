@@ -26,7 +26,7 @@ const SONAR = `services:
       owner: host
       root: .claude/ext/sonar
 `;
-const DECLARATION = `schema: starci/application-stacks@1
+const DECLARATION = `schema: starci/application-stacks
 stacks:
   control: {summary: the control plane}
   self-hosted: {summary: the edition a customer installs}
@@ -149,7 +149,7 @@ test('the unit verbs refuse an app on the one-level layout before reading it, an
 });
 
 // The fixture app of the migration: production and staging on Swarm, dev on compose, control on k3s, each with sealed members.
-const OLD_DECLARATION = `schema: starci/application-stacks@1
+const OLD_DECLARATION = `schema: starci/application-stacks
 environments:
   dev:
     runtime: docker-compose

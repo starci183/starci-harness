@@ -68,7 +68,7 @@ test('the dry run writes nothing and reports; --execute writes only the rewrites
   const out: string[] = [];
   assert.equal(codemodMain(['spacing-roles', '--execute', '--json'], { cwd: root, stdout: (text) => out.push(text) }), 1);
   assert.match(fs.readFileSync(file, 'utf8'), /<Stack gap="row"><div className="p-4" \/><\/Stack>/);
-  assert.equal(JSON.parse(out.join('')).schema, 'starci/spacing-roles-codemod@1');
+  assert.equal(JSON.parse(out.join('')).schema, 'starci/spacing-roles-codemod');
 });
 
 test('the arguments refuse what the verb does not take', () => {

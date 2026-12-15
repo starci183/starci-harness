@@ -1,6 +1,6 @@
 // project-ext.mts - a project's extension folder (PROJECT-LINT-3, R381): `ext/` at the app root, the one place a project adds its own laws to the
 // harness's gates. One subfolder per tool, and one manifest that declares everything the folder holds:
-//   ext/manifest.json   { schema: 'starci/project-ext@1', api: <the extension API it targets>, rules?: [<rule>, ...], checks?: [<check>, ...],
+//   ext/manifest.json   { schema: 'starci/project-ext', api: <the extension API it targets>, rules?: [<rule>, ...], checks?: [<check>, ...],
 //                         packages?: {<folder>: <slots>}, secretTargets?: [<target>, ...] }
 //   ext/hfs/            machine rules of the hfs family: an ES module whose default export is `(context) => findings`
 //   ext/lint/           ESLint rules the canon factories (eslint-canon-be, eslint-canon-fe, the packages config) load: a module whose default
@@ -27,7 +27,7 @@ import { UNIT_ID } from './stack-units.mjs';
 export const PROJECT_EXT_DIR = 'ext';
 /** The manifest that declares every rule and check of the extension. */
 export const PROJECT_EXT_MANIFEST = `${PROJECT_EXT_DIR}/manifest.json`;
-export const PROJECT_EXT_SCHEMA = 'starci/project-ext@1';
+export const PROJECT_EXT_SCHEMA = 'starci/project-ext';
 /**
  * The extension API this runtime serves: the shape of the manifest, of a rule's context and findings, and of a project check's declaration. A breaking change
  * raises it, and a manifest that targets another number is refused until the project's ext/ is updated (HFS_EXT_API_MISMATCH).

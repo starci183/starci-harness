@@ -117,35 +117,29 @@ export class BullmqQueueTransportClient implements QueueTransport {
         await Promise.all([...this.queues.values()].map((queue) => queue.close()))
     }
 
-    /** Reads current envelopes and stored raw payloads without changing the identity of a retried job. */
+    /** Validates the envelope before delivering the business payload to the worker. */
     private deliveryOf(queue: string, job: BullmqJob): QueueDelivery {
         const data = job.data
-        if (!isRecord(data)) throw new QueueError({ code: QueueErrorCode.MalformedMessage })
-        let payload: object = data
+        if (
+            !isRecord(data) ||
+            data.schema !== BULLMQ_JOB_SCHEMA ||
+            (data.kind !== "enqueued" && data.kind !== "scheduled") ||
+            !isRecord(data.payload)
+        ) {
+            throw new QueueError({ code: QueueErrorCode.MalformedMessage })
+        }
         let correlationId = job.id
-        const schema = data.schema
-        const schemaPrefix = BULLMQ_JOB_SCHEMA.slice(0, BULLMQ_JOB_SCHEMA.lastIndexOf("@") + 1)
-        if (typeof schema === "string" && schema.startsWith(schemaPrefix)) {
-            if (
-                schema !== BULLMQ_JOB_SCHEMA ||
-                (data.kind !== "enqueued" && data.kind !== "scheduled") ||
-                !isRecord(data.payload)
-            ) {
+        if (data.kind === "enqueued" || "correlationId" in data) {
+            if (!isCorrelationId(data.correlationId)) {
                 throw new QueueError({ code: QueueErrorCode.MalformedMessage })
             }
-            payload = data.payload
-            if (data.kind === "enqueued" || "correlationId" in data) {
-                if (!isCorrelationId(data.correlationId)) {
-                    throw new QueueError({ code: QueueErrorCode.MalformedMessage })
-                }
-                correlationId = data.correlationId
-            }
+            correlationId = data.correlationId
         }
         return {
             id: job.id ?? "",
             queue,
             correlationId: correlationId ?? this.ids.next(),
-            payload,
+            payload: data.payload,
             attempt: job.attemptsMade + 1,
         }
     }

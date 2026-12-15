@@ -10,7 +10,7 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { declareKeys } from '../runtime/scripts/hfs/secret-standard.mjs';
 import { app } from './helpers/hfs-secret-fixture.mjs';
 
-const stacks = (service: string): string => `schema: starci/application-stacks@1
+const stacks = (service: string): string => `schema: starci/application-stacks
 environments:
   dev:
     status: supported

@@ -17,7 +17,7 @@ export const SCOPES: string[] = [APP_SCOPE, ...PROFILES];
 function checkCoreManifestFields(m: Parsed, bad: string[]) {
   const allowed = new Set(['schema', 'kind', 'version', 'versioning', 'presenceValues', 'trackedValues', 'testValues', 'sides', 'appKinds', 'triggerKinds', 'tiers', 'ruleParams', 'crossOwner', 'crossApp', 'slots', 'consumers', 'naming']);
   for (const key of Object.keys(m)) if (!allowed.has(key)) bad.push(`unknown top-level key ${key}`);
-  if (!/^starci\/hfs-slots@\d+$/.test(String(m.schema))) bad.push('schema must be starci/hfs-slots@<major>');
+  if (m.schema !== 'starci/hfs-slots') bad.push('schema must be starci/hfs-slots');
   if (!SEMVER.test(String(m.version))) bad.push('version must be MAJOR.MINOR.PATCH');
   if (!isPlainObject(m.versioning) || !['patch', 'minor', 'major', 'pins'].every((k: Parsed) => typeof m.versioning[k] === 'string')) bad.push('versioning needs patch, minor, major and pins text');
   if (JSON.stringify(m.presenceValues) !== JSON.stringify(PRESENCE)) bad.push(`presenceValues must be ${PRESENCE.join(', ')}`);

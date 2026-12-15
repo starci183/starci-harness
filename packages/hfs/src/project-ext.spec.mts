@@ -28,7 +28,7 @@ function app(t: TestContext, { rules = SOUND, checks = [GENERATED], manifest, fi
   const write = (file: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); };
   write('package.json', '{"private":true}\n');
   write('hfs.json', JSON.stringify({ hfs: 3, kind: 'app', project: 'acme', sides: { be: { apps: [] }, fe: { apps: [] } } }));
-  const declared = manifest === undefined ? { schema: 'starci/project-ext@1', api: PROJECT_EXT_API, rules, ...(checks === undefined ? {} : { checks }) } : manifest;
+  const declared = manifest === undefined ? { schema: 'starci/project-ext', api: PROJECT_EXT_API, rules, ...(checks === undefined ? {} : { checks }) } : manifest;
   write('ext/manifest.json', typeof declared === 'string' ? declared : JSON.stringify(declared));
   write('ext/hfs/shape.mjs', "export default (context) => context.files.filter((file) => file.endsWith('.ts') && !(context.read(file) ?? '').includes('schema')).map((file) => ({ path: file, line: 1, message: file + ' has no schema' }));\n");
   write('ext/hfs/other.mjs', 'export default () => [];\n');
@@ -109,10 +109,10 @@ test(`${PROJECT_EXT_INVALID}: an extension only adds; a rule that turns off, ove
   refused([{ ...SHAPE, hfs: undefined }], /exactly one engine/u);
   refused([{ ...PROP, lint: { tool: 'stylelint', file: 'no-children-prop.mjs' } }], /lint\.tool must be eslint/u);
   refused([{ ...SHAPE, hfs: undefined, check: { command: ['node', 'ext/checks/generate.mjs'] } }], /rule 0 has check: an extension only adds rules/u);
-  refused([SHAPE], /has disable: an extension holds only schema, api, rules, checks, packages, secretTargets/u, { manifest: { schema: 'starci/project-ext@1', api: PROJECT_EXT_API, rules: [SHAPE], disable: ['R26'] } });
-  refused([], /is not a starci\/project-ext@1 manifest/u, { manifest: { schema: 'starci/rule-pack@1', api: PROJECT_EXT_API, rules: [SHAPE] } });
+  refused([SHAPE], /has disable: an extension holds only schema, api, rules, checks, packages, secretTargets/u, { manifest: { schema: 'starci/project-ext', api: PROJECT_EXT_API, rules: [SHAPE], disable: ['R26'] } });
+  refused([], /is not a starci\/project-ext manifest/u, { manifest: { schema: 'starci/rule-pack', api: PROJECT_EXT_API, rules: [SHAPE] } });
   refused([], /cannot be read as JSON/u, { manifest: '{ not json' });
-  refused([], /declares no rule, no check, no package and no secret target/u, { manifest: { schema: 'starci/project-ext@1', api: PROJECT_EXT_API, rules: [] } });
+  refused([], /declares no rule, no check, no package and no secret target/u, { manifest: { schema: 'starci/project-ext', api: PROJECT_EXT_API, rules: [] } });
 });
 
 test(`${PROJECT_EXT_INVALID}: a declared rule or check that cannot be found is red, and so is a rule file no rule declares`, (t) => {
@@ -136,12 +136,12 @@ test(`${PROJECT_EXT_INVALID}: a declared rule or check that cannot be found is r
 });
 
 test(`${PROJECT_EXT_API_MISMATCH}: the extension API is versioned; a manifest of another version is refused and the finding names the project to update`, (t) => {
-  const older = app(t, { manifest: { schema: 'starci/project-ext@1', api: PROJECT_EXT_API + 1, rules: SOUND } });
+  const older = app(t, { manifest: { schema: 'starci/project-ext', api: PROJECT_EXT_API + 1, rules: SOUND } });
   const found = projectExtCheckFindings({ repoRoot: older, files: tracked, repo: repoOf(), isRoot: true });
   assert.deepEqual(found.map((finding) => [finding.code, finding.level, finding.path]), [[PROJECT_EXT_API_MISMATCH, 'error', 'ext/manifest.json']]);
   assert.match(found[0]?.message ?? '', new RegExp(`project acme targets extension API ${String(PROJECT_EXT_API + 1)} and this @starci/hfs serves API ${String(PROJECT_EXT_API)}`, 'u'));
   assert.throws(() => extEslintConfigs(path.join(older, 'fe'), 'fe'), /HFS_EXT_API_MISMATCH: /u);
-  const unversioned = app(t, { manifest: { schema: 'starci/project-ext@1', rules: SOUND } });
+  const unversioned = app(t, { manifest: { schema: 'starci/project-ext', rules: SOUND } });
   assert.ok(problems(unversioned).some((message) => /api must be the extension API version/u.test(message)));
 });
 

@@ -25,7 +25,7 @@ const ENV_RULE = (env: string): string => String.raw`\.starcistacks[/\\]` + env.
 const CATCH_ALL = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
 
 const policy = (backup: string | null = BACKUP, { enforce = true, server }: { enforce?: boolean; server?: boolean } = {}): RecipientPolicy => recipientPolicyOf({
-  schema: 'starci/sops-recipients@1', harness: HARNESS, enforce, servers: { 'sv-1': { server: SERVER, backup, ...(server === undefined ? {} : { enforce: server }) } }, environments: { dev: ['harness'] }, otherwise: ['server', 'backup'],
+  schema: 'starci/sops-recipients', harness: HARNESS, enforce, servers: { 'sv-1': { server: SERVER, backup, ...(server === undefined ? {} : { enforce: server }) } }, environments: { dev: ['harness'] }, otherwise: ['server', 'backup'],
 });
 const stack = (deployed: Record<string, string | null>) => ({
   stacks: { app: { summary: 'the app' } }, environments: { 'dev/app': {}, ...Object.fromEntries(Object.entries(deployed).map(([env, recorded]) => [env, recorded === null ? { deploy: {} } : { deploy: { remote: { serverRecipient: recorded } } }])) },
@@ -68,7 +68,7 @@ test('an app on the policy passes: dev the harness key, a deployed environment i
 test('one CI key per project: an app\'s own CI recipient joins its deployed sets, another app\'s is refused, and a shared or reused key breaks the policy', () => {
   const CI_A = 'age1ciappaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
   const CI_B = 'age1ciappbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
-  const doc = (apps: Record<string, unknown>) => ({ schema: 'starci/sops-recipients@1', harness: HARNESS, enforce: true, servers: { 'sv-1': { server: SERVER, backup: BACKUP } }, apps, environments: { dev: ['harness'] }, otherwise: ['server', 'backup', 'ci'] });
+  const doc = (apps: Record<string, unknown>) => ({ schema: 'starci/sops-recipients', harness: HARNESS, enforce: true, servers: { 'sv-1': { server: SERVER, backup: BACKUP } }, apps, environments: { dev: ['harness'] }, otherwise: ['server', 'backup', 'ci'] });
   const p = recipientPolicyOf(doc({ 'app-a': { ci: CI_A }, 'app-b': { ci: CI_B } }));
   const judge = (app: string | null, sealed: string[]) => sopsRecipientFindings({
     rules: [{ path_regex: ENV_RULE('dev/app'), age: HARNESS }, { path_regex: ENV_RULE('prod/app'), age: sealed.join(',') }],

@@ -257,53 +257,55 @@ describe("BullmqQueueTransportClient worker deliveries", () => {
     })
 })
 
-describe("BullmqQueueTransportClient stored job upgrades", () => {
-    it("preserves raw payloads and the same job correlation through legacy retries", async () => {
+describe("BullmqQueueTransportClient stored envelopes", () => {
+    it("preserves the payload and correlation through retries", async () => {
         const { client, factory, ids } = await build()
         const handler = mock<QueueHandler>({ queue: "orders" })
         await client.work(handler, 3)
         const processor = factory.worker.mock.calls[0]?.[1]
-        const payload = { orderId: "before-upgrade", kind: "expire-order", payload: { reason: "unpaid" } }
+        const payload = { orderId: "overdue", kind: "expire-order", payload: { reason: "unpaid" } }
+        const data = { schema: BULLMQ_JOB_SCHEMA, kind: "enqueued", payload, correlationId: "request-1" }
 
-        await processor?.({ id: "legacy-job", data: payload, attemptsMade: 0 })
-        await processor?.({ id: "legacy-job", data: payload, attemptsMade: 1 })
+        await processor?.({ id: "retry-job", data, attemptsMade: 0 })
+        await processor?.({ id: "retry-job", data, attemptsMade: 1 })
 
         expect(handler.handle).toHaveBeenNthCalledWith(1, {
-            id: "legacy-job",
+            id: "retry-job",
             queue: "orders",
             payload,
-            correlationId: "legacy-job",
+            correlationId: "request-1",
             attempt: 1,
         })
         expect(handler.handle).toHaveBeenNthCalledWith(2, {
-            id: "legacy-job",
+            id: "retry-job",
             queue: "orders",
             payload,
-            correlationId: "legacy-job",
+            correlationId: "request-1",
             attempt: 2,
         })
         expect(ids.issued).toEqual([])
     })
 
-    it.each(["enqueued", "scheduled"])("keeps legacy business fields even when kind is %s", async (kind) => {
+    it.each(["enqueued", "scheduled"])("keeps nested business fields even when kind is %s", async (kind) => {
         const { client, factory, ids } = await build()
         const handler = mock<QueueHandler>({ queue: "orders" })
         await client.work(handler, 3)
         const processor = factory.worker.mock.calls[0]?.[1]
         const payload = {
-            schema: "order/business@1",
+            schema: "order/business",
             kind,
             correlationId: "business\nkey",
-            payload: { orderId: "legacy-order" },
+            payload: { orderId: "order-1" },
         }
 
-        await processor?.({ id: "legacy-collision", data: payload, attemptsMade: 0 })
+        const data = { schema: BULLMQ_JOB_SCHEMA, kind, payload, correlationId: "request-2" }
+        await processor?.({ id: "collision", data, attemptsMade: 0 })
 
         expect(handler.handle).toHaveBeenCalledWith({
-            id: "legacy-collision",
+            id: "collision",
             queue: "orders",
             payload,
-            correlationId: "legacy-collision",
+            correlationId: "request-2",
             attempt: 1,
         })
         expect(ids.issued).toEqual([])
@@ -311,13 +313,13 @@ describe("BullmqQueueTransportClient stored job upgrades", () => {
 })
 
 describe("BullmqQueueTransportClient correlation roots and marked envelopes", () => {
-    it("mints only when legacy data has no job id and accepts explicit scheduled correlation", async () => {
+    it("mints for a tick without an id and accepts explicit scheduled correlation", async () => {
         const { client, factory, ids } = await build()
         const handler = mock<QueueHandler>({ queue: "orders" })
         await client.work(handler, 3)
         const processor = factory.worker.mock.calls[0]?.[1]
 
-        await processor?.({ data: { orderId: "legacy-no-id" }, attemptsMade: 0 })
+        await processor?.({ data: { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: {} }, attemptsMade: 0 })
         await processor?.({
             data: { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: {}, correlationId: "upstream-tick" },
             attemptsMade: 0,
@@ -332,7 +334,9 @@ describe("BullmqQueueTransportClient correlation roots and marked envelopes", ()
 
     it.each<unknown>([
         null,
-        { schema: "starci/queue@2", kind: "enqueued", payload: {}, correlationId: "request-1" },
+        { orderId: "raw" },
+        { kind: "enqueued", payload: {}, correlationId: "request-1" },
+        { schema: "starci/another-queue", kind: "enqueued", payload: {}, correlationId: "request-1" },
         { schema: BULLMQ_JOB_SCHEMA, kind: "unknown", payload: {} },
         { schema: BULLMQ_JOB_SCHEMA, kind: "enqueued", payload: {}, correlationId: undefined },
         { schema: BULLMQ_JOB_SCHEMA, kind: "enqueued", payload: null, correlationId: "request-1" },

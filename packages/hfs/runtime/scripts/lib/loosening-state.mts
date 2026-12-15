@@ -69,7 +69,7 @@ export interface Canon {
 /** One loosening of the tree. */
 export interface LooseningFinding { id: string; kind: string; file: string; line: number; detail: string }
 
-const TRUTHS_SCHEMA = 'starci/design-truths@1';
+const TRUTHS_SCHEMA = 'starci/design-truths';
 const MANIFEST = 'knowledge/hfs/design-truths.yaml';
 
 const LISTS = new Set<string>(Object.values(LIST));

@@ -1,5 +1,5 @@
 // secret-ext.mts - `starci app secret set|unset|list --env <env> --ext <target>` (PROJECT-STACKS-5): the sealed file of a secret target the project's
-// ext/manifest.json declares (`secretTargets`, starci/project-ext@1), such as a package's seed standard keeping its credentials in
+// ext/manifest.json declares (`secretTargets`, starci/project-ext), such as a package's seed standard keeping its credentials in
 // `secrets.<env>.enc.yaml` of its own checkout. The target resolves through the extension (root, file per environment, the .sops.yaml whose creation
 // rule names the recipients, the mapping path and key depth); everything else is the verb's own: the masked prompt, redirected stdin, `--from-file`,
 // `--generate`, the sops seam, the writer claim, "never printed". Nothing here knows what the file means, and no value reaches the stack.

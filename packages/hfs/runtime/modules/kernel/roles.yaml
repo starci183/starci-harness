@@ -1,4 +1,4 @@
-schema: starci/module-kernel-roles@1
+schema: starci/module-kernel-roles
 id: kernel.roles
 
 # The one roles contract. Every prompt and document that describes a role cites its id here; a Markdown surface carries the block
@@ -172,7 +172,7 @@ roles:
     scope: "One product of one op."
     does:
       - "Grades that product independently: from a different provider than the op that made it, picked through the tier picker (tier frontier, modules/models/tiers.yaml seats.critic), seeing only the product bytes and the rubric handed to it, not the op's context."
-      - "Returns ONE typed verdict (starci/critic-verdict@1): pass or fail with evidence for every rubric check, the score against the declared minimum, and the digests of the product bytes it judged. The runtime attaches it to the attempt of the op it judged and the settle gate requires it; a verdict whose digests do not match the attempt's product is refused as stale."
+      - "Returns ONE typed verdict (starci/critic-verdict): pass or fail with evidence for every rubric check, the score against the declared minimum, and the digests of the product bytes it judged. The runtime attaches it to the attempt of the op it judged and the settle gate requires it; a verdict whose digests do not match the attempt's product is refused as stale."
       - "Is owed by the op kinds listed in modules/kernel/critic.yaml coverage (today interface.draw, scope.define, business.decide and architecture.decide); a decision leg is judged by the Critic the runtime runs itself when the op reports done (scripts/kernel/settle/critic-run.mjs, once per version of the records, event runtime-critic-run) against its rubric in modules/kernel/critic-rubrics.yaml, handed the op's decision records and the records they cite, and `starci kernel settle` refuses its done without a fresh passing verdict of that run for exactly those bytes; a verdict the maker attaches is ignored (event runtime-critic-op-verdict-ignored); a kind declared owed there has no Critic yet."
     owns: "one verdict"
     decidesAlone: "the score by the rubric"

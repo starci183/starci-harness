@@ -20,7 +20,7 @@ function fixture(t: TestContext, contents: Record<string, string>) {
 }
 
 const LEDGER = 'i18n-dynamic-keys.yaml';
-const ledger = (namespaces: string) => `schema: starci/i18n-dynamic-keys@1\nnamespaces:\n${namespaces}`;
+const ledger = (namespaces: string) => `schema: starci/i18n-dynamic-keys\nnamespaces:\n${namespaces}`;
 const FE = {
   'apps/web/src/modules/i18n/messages/en.json': JSON.stringify({ hiring: { title: 'T', applyWebsite: 'A', weekday_1: 'M', weekday_2: 'T', salaryHint: 'S', orphan: 'O' }, plain: 'P' }),
   'apps/web/src/features/hiring.tsx': 'const t = useTranslations("hiring"); export const title = t("title");',
@@ -67,14 +67,14 @@ for (const side of ['fe', 'be'] as const) {
 
   test(`HFS_UNUSED_SYMBOL ${side}: a malformed ledger is a violation, reported precisely`, t => {
     const bad = {
-      'schema: starci/other@1\nnamespaces: {}\n': /schema must be starci\/i18n-dynamic-keys@1/u,
+      'schema: starci/other\nnamespaces: {}\n': /schema must be starci\/i18n-dynamic-keys/u,
       [ledger('  a:\n    - {key: x}\n')]: /entry 1 must have a non-empty string reason/u,
       [ledger('  a:\n    - {key: x, prefix: y, reason: r}\n')]: /exactly one of key, prefix or suffix \(has key and prefix\)/u,
       [ledger('  a:\n    - {reason: r}\n')]: /exactly one of key, prefix or suffix \(has none\)/u,
       [ledger('  a:\n    - {key: x, reason: r, extra: 1}\n')]: /unknown field "extra"/u,
       [ledger('  a:\n    - {key: 3, reason: r}\n')]: /key must be a non-empty string/u,
       [ledger('  a: {key: x}\n')]: /namespace "a" must be a list/u,
-      'schema: starci/i18n-dynamic-keys@1\nextra: 1\nnamespaces: {}\n': /unknown top-level field "extra"/u,
+      'schema: starci/i18n-dynamic-keys\nextra: 1\nnamespaces: {}\n': /unknown top-level field "extra"/u,
       'schema: [\n': /not valid YAML/u,
     };
     for (const [text, pattern] of Object.entries(bad)) {

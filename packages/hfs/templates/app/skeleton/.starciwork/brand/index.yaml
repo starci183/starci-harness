@@ -1,4 +1,4 @@
-schema: work/brand@1
+schema: work/brand
 id: brand
 kind: brand
 state: todo

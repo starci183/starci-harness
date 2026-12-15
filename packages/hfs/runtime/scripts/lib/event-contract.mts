@@ -13,7 +13,7 @@ import type { ClassElement, MethodDeclaration, Node, SourceFile, TypeElement, Ty
 import { byCodeUnit } from './list.mjs';
 import type { TypeScript } from './ts-ast.mjs';
 
-const EVENT_CONTRACT_SCHEMA = 'starci/event-contract@1';
+const EVENT_CONTRACT_SCHEMA = 'starci/event-contract';
 const FIELD_TYPE = /^(?:string|number|boolean|string\[\]|number\[\])\??$/;
 
 /** One event class of a service: its wire name, version, the event it compensates (if any) and its payload fields. */

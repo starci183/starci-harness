@@ -1,7 +1,7 @@
 # The stack declaration of the app, at the app root beside be/, fe/ and .starciwork.
 # The source models declare intended compute; they prove no completed deployment.
 # All-zero application digests are illustrative and must be replaced by verified release digests.
-schema: starci/application-stacks@1
+schema: starci/application-stacks
 # {{stackSidesNote}}
 sides: {{stackSides}}
 # To render README badges, declare ci.github: {repository: owner/repo, defaultBranch: main}.

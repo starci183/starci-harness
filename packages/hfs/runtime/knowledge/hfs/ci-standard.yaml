@@ -1,4 +1,4 @@
-schema: starci/ci-standard@1
+schema: starci/ci-standard
 id: ci-standard
 title: The one StarCi CI standard
 

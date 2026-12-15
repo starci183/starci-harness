@@ -5,6 +5,6 @@
       "version": 1
     }
   },
-  "schema": "starci/event-contract@1",
+  "schema": "starci/event-contract",
   "service": "@@provider@@"
 }

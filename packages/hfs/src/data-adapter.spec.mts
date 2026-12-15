@@ -44,7 +44,7 @@ const records = Object.fromEntries(names.map((name) => [name.slice(0, -3), { bod
 const shard = JSON.stringify(records) + '\\n';
 fs.mkdirSync(path.join(out, 'data/database/articles'), { recursive: true });
 fs.writeFileSync(path.join(out, 'data/database/articles/all.json'), shard);
-const manifest = { schema: 'starci/data-manifest@1', format: 'shop-seed-standard@1', purpose: 'seed-standard', takenAt: ${stamp}, source: { project: 'shop', environment: 'standard' }, sets: [], exportDigest: '', sealing: 'none', recipients: [], shards: {}, files: { 'data/database/articles/all.json': { plain: '', bytes: shard.length } } };
+const manifest = { schema: 'starci/data-manifest', format: 'shop-seed-standard@1', purpose: 'seed-standard', takenAt: ${stamp}, source: { project: 'shop', environment: 'standard' }, sets: [], exportDigest: '', sealing: 'none', recipients: [], shards: {}, files: { 'data/database/articles/all.json': { plain: '', bytes: shard.length } } };
 fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\\n');
 `;
 const DETERMINISTIC = adapterSource("'1970-01-01T00:00:00.000Z'");

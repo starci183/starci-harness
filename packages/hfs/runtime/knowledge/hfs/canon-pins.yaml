@@ -1,4 +1,4 @@
-schema: starci/canon-pins@1
+schema: starci/canon-pins
 purpose: >-
   The exact version of every shared dependency in the StarCi family, including package-owned runtime dependencies. One version per dependency for the whole
   family. The Grammar family and the two canons also carry `range`, a same-minor range (~x.y.z) an app's exact pin must meet instead of `version`, which
@@ -175,7 +175,7 @@ pins:
     source: packages/gallery/package.json
     why: 'the screenshot gallery of an app as one Vite config over the Grammar (PROJECT-GALLERY-1): the managed gallery/ is a vite.config.js that calls defineGallery from @starci/gallery/vite, a devDependency of gallery/ only (outside the workspaces); it reads gallery/pages, flows.json and the design canvas and draws each screen with its approved frame, shot, status dot, states and explanation.'
   '@starci/hfs':
-    version: 6.17.81
+    version: 6.17.82
     group: starci
     install: registry
     side: both

@@ -296,7 +296,7 @@ export async function migrateExplicitSurface({ root, write = false, ts: given, m
   const folders = sideFolders(root);
   if (!folders.length) throw new Error('explicit-surface runs at an app root with a be/ or fe/ directory');
   const report: ExplicitSurfaceReport = {
-    schema: 'starci/explicit-surface-report@1', root, write, maxTypeLength, filesScanned: 0, filesOpen: 0, filesChanged: [], filesStillOpen: 0, formatted: false, changes: [], findings: [],
+    schema: 'starci/explicit-surface-report', root, write, maxTypeLength, filesScanned: 0, filesOpen: 0, filesChanged: [], filesStillOpen: 0, formatted: false, changes: [], findings: [],
   };
   const written = new Map<string, string>();
   for (const folder of folders) {

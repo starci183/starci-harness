@@ -48,7 +48,7 @@ const tokens = (value: unknown, where: string): RecipientToken[] => {
 
 /** The policy a document states; throws naming what is malformed. */
 export function recipientPolicyOf(doc: unknown): RecipientPolicy {
-  if (!plain(doc) || (doc as Record<string, unknown>).schema !== 'starci/sops-recipients@1') throw new Error('the recipient policy must be schema starci/sops-recipients@1');
+  if (!plain(doc) || (doc as Record<string, unknown>).schema !== 'starci/sops-recipients') throw new Error('the recipient policy must be schema starci/sops-recipients');
   const record = doc as Record<string, unknown>;
   const harness = recipientOrNull(record.harness);
   if (harness === null) throw new Error('the recipient policy must name the harness recipient (age1...)');

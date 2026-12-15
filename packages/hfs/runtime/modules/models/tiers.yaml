@@ -1,4 +1,4 @@
-schema: starci/model-tiers@1
+schema: starci/model-tiers
 purpose: >-
   The ONE owner of which model takes which work. A tier is an ordered chain of members (agent + model, optional
   effort); the first member with tokens is taken. Tiers are named by capability. A model may sit in several tiers.

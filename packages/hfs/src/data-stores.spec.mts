@@ -21,7 +21,7 @@ const codes = (findings: readonly { code: string }[]): string[] => findings.map(
 
 /** The smallest example of PROJECT-STACKS-14: a database and an object store, a Redis rebuilt from the outbox. */
 const stack = (data: Json = {}): Json => ({
-  schema: 'starci/application-stacks@1',
+  schema: 'starci/application-stacks',
   components: { db: { role: 'stateful', image: 'postgres' }, minio: { role: 'stateful', image: 'minio' }, redis: { role: 'stateful', image: 'redis' }, api: { role: 'stateless', image: 'api' } },
   environments: { dev: {}, production: {} },
   data: {
@@ -141,7 +141,7 @@ test('R426 over a work tree: the finder reads the stack declaration and the adap
   const root = mkdtemp(t, 'hfs-data-stores-');
   const write = (file: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); };
   write('.starcistacks/application-stacks.yaml', [
-    'schema: starci/application-stacks@1', 'components:', '  db: {role: stateful, image: postgres}', 'environments: {dev: {}}',
+    'schema: starci/application-stacks', 'components:', '  db: {role: stateful, image: postgres}', 'environments: {dev: {}}',
     'data:', '  stores:', `    - {id: database, kind: database, level: logical, component: db, adapter: {module: ${DB}}}`, '',
   ].join('\n'));
   write(DB, ADAPTER);

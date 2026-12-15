@@ -1,4 +1,4 @@
-schema: starci/profile-registry@1
+schema: starci/profile-registry
 purpose: >-
   The ONE model catalog of the runtime. Concrete model ids — provider,
   capability tier and per-token price — live under `models`; the provider

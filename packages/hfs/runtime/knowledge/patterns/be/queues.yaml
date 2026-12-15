@@ -1,4 +1,4 @@
-schema: starci/knowledge-source@1
+schema: starci/knowledge-source
 id: be.queues
 title: Queues and schedulers
 purpose: |-
@@ -61,9 +61,8 @@ rules:
       that crashes after adding and before marking the row sent re-adds harmlessly. Nothing else constructs a `Queue`, `Worker`
       or `FlowProducer`.
       The row's explicit `correlationId` travels in the job envelope and `QueueDelivery`, following BE-LOGGING-4.
-      BullMQ envelopes carry the owned `schema: "starci/queue@1"` marker; enqueued jobs wrap the payload and explicit id.
-      Only the owned marker family is interpreted as transport data. Unmarked legacy objects remain whole business payloads,
-      including their `kind`, `schema` and `correlationId` fields.
+      BullMQ envelopes carry the owned `schema: "starci/queue"` marker; enqueued jobs wrap the payload and explicit id.
+      The transport rejects an absent or mismatched envelope marker before delivery. Business fields remain inside `payload`.
     rationale: |-
       The relay is at least once; a deterministic job id turns it into effectively once.
     cases:

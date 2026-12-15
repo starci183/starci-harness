@@ -14,7 +14,7 @@
 -- ---------------------------------------------------------------------------------------------------------
 -- A0. Identity, version, vocabulary
 -- ---------------------------------------------------------------------------------------------------------
--- meta: ledger_id (UUID, key of machine.ledgers), schema='starci/runtime@1', created_at, journal_mode, product,
+-- meta: ledger_id (UUID, key of machine.ledgers), schema='starci/runtime', created_at, journal_mode, product,
 -- repo_root, blob_root, runtime_rev, sqlite_version.
 CREATE TABLE IF NOT EXISTS meta(
   key   TEXT PRIMARY KEY,
@@ -359,7 +359,7 @@ CREATE TABLE IF NOT EXISTS op_attempts(
   tokens_in INTEGER, tokens_out INTEGER, cost_usd REAL,
   usage_source      TEXT CHECK(usage_source IS NULL OR usage_source IN ('cli-transcript','provider-report','unavailable')),
   usage_reason      TEXT,   -- why usage is 'unavailable' (the agent has no usage adapter, or no session file was found)
-  -- the owner-facing reason an attempt failed, was blocked, refused or is waiting (starci/why@1, scripts/kernel/why.mjs, docs/why.md), written with the settle
+  -- the owner-facing reason an attempt failed, was blocked, refused or is waiting (starci/why, scripts/kernel/why.mjs, docs/why.md), written with the settle
   why_json          TEXT CHECK(why_json IS NULL OR json_valid(why_json)),
   UNIQUE(workflow_id,dispatch_id),
   UNIQUE(job_id,dispatch_seq)) STRICT;
@@ -446,7 +446,7 @@ CREATE TABLE IF NOT EXISTS reports(
   dispatch_id   TEXT NOT NULL,
   job_id        TEXT NOT NULL,
   outcome       TEXT NOT NULL CHECK(outcome IN ('done','partial','failed','ask','blocked')),
-  report_json   TEXT NOT NULL CHECK(json_valid(report_json)),     -- starci/op-report@1, the ONLY version
+  report_json   TEXT NOT NULL CHECK(json_valid(report_json)),     -- starci/op-report, the ONLY version
   summary       TEXT GENERATED ALWAYS AS (json_extract(report_json,'$.summary')) VIRTUAL,
   from_terminal TEXT,
   consumed_at   INTEGER,

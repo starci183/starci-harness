@@ -281,7 +281,7 @@ test('component-role ownership uses ARIA taxonomy and public APIs without equati
 });
 
 test('a missing, empty or malformed generated role index refuses parity measurement', () => {
-  for (const roles of [undefined, { schema: 'wrong', roles: {} }, { schema: 'starci/vendor-heroui-roles@1', roles: {} }, { schema: 'starci/vendor-heroui-roles@1', roles: { tooltip: null } }]) {
+  for (const roles of [undefined, { schema: 'wrong', roles: {} }, { schema: 'starci/vendor-heroui-roles', roles: {} }, { schema: 'starci/vendor-heroui-roles', roles: { tooltip: null } }]) {
     const findings = parityFindings({ grammars: GRAMMARS, references: { ...references, roles }, manifest: manifest(row()), sources: [{ file: DROPDOWN_FILE, text: fixture('dropdown-menu.at-b0a5d1f77.tsx.txt') }], styles: [] });
     assert.deepEqual(rules(findings), ['reference']);
   }

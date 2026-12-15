@@ -9,7 +9,7 @@ import path from 'node:path';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 
 const code = 'HFS_STACKS_SHAPE';
-const declarationText = `schema: starci/application-stacks@1
+const declarationText = `schema: starci/application-stacks
 services:
   sonar:
     provider: sonarqube

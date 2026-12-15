@@ -102,7 +102,7 @@ test('a red candidate has no override: an old override record on disk changes no
   const common = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-candidate-'));
   t.after(() => fs.rmSync(common, { recursive: true, force: true }));
   fs.mkdirSync(path.join(common, 'starci-release'));
-  const record = { schema: 'starci/ci-override@1', sha: HEAD, reason: 'flaky runner accepted', by: 'owner', at: '2026-10-18T00:00:00Z', runUrl: '' };
+  const record = { schema: 'starci/ci-override', sha: HEAD, reason: 'flaky runner accepted', by: 'owner', at: '2026-10-18T00:00:00Z', runUrl: '' };
   fs.writeFileSync(path.join(common, 'starci-release', `${HEAD}.ci-override.json`), JSON.stringify(record));
   const { ctx } = fakeCtx({ reads: [[row({ conclusion: 'failure' })]], common });
   const judged = await candidateStep(ctx, { head: HEAD, tag: 'v1.2.3', prefix: 'v', remote: 'origin', wait: WAIT });

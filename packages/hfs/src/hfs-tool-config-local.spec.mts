@@ -66,7 +66,7 @@ test(`a lint rule the project's extension manifest declares is the project's law
     fs.writeFileSync(path.join(root, relative), text);
     if (!tracked.includes(relative)) tracked.push(relative);
   };
-  const manifest = (files: string[]): string => JSON.stringify({ schema: 'starci/project-ext@1', api: 1, rules: files.map((file, at) => ({ id: `ACME-LINT-${String(at + 1)}`, code: `ACME_LINT_${String(at + 1)}`, severity: 'error', doc: 'https://example.invalid/acme', appliesTo: ['be/src/**/*.ts'], lint: { tool: 'eslint', file } })) });
+  const manifest = (files: string[]): string => JSON.stringify({ schema: 'starci/project-ext', api: 1, rules: files.map((file, at) => ({ id: `ACME-LINT-${String(at + 1)}`, code: `ACME_LINT_${String(at + 1)}`, severity: 'error', doc: 'https://example.invalid/acme', appliesTo: ['be/src/**/*.ts'], lint: { tool: 'eslint', file } })) });
   write('ext/lint/no-thing.mjs', rule);
   write('ext/manifest.json', manifest(['no-thing.mjs']));
   assert.deepEqual(await managedFindings({ repoRoot: root, tracked, presets: PRESETS }), [], 'a declared rule of ext/lint/ is loaded by the canon factories, so it is no local rule');

@@ -1,4 +1,4 @@
-schema: starci/runtimes@1
+schema: starci/runtimes
 purpose: |-
   Every runtime is a provider-window pool with real parallel slots and a cooldown: the pool boundary IS the
   quota-window boundary, so one pool never spans two independently metered windows and one window never splits
@@ -18,7 +18,7 @@ maxParallelOps: 20
 allocation:
   # Common new-admission thresholds, consumed by the pure selector and runtime reservation adapter.
   admission:
-    schema: starci/agent-admission-policy@1
+    schema: starci/agent-admission-policy
     version: 1
     # Age limit of evidence the runtime observes itself at admission time: owner grants and direct probes (Devin).
     maxAgeMs: 300000

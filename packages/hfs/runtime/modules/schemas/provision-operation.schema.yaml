@@ -16,7 +16,7 @@ $defs:
     additionalProperties: false
     required: [schema, grants]
     properties:
-      schema: {const: 'starci/provision-grants@1'}
+      schema: {const: 'starci/provision-grants'}
       grants:
         type: array
         items:
