@@ -12,6 +12,7 @@ import { claimFile } from "../api/fs/claim-file.mjs";
 import { expectedRecipients, firstRuleFor, memberProbe, policyAppOf, recipientPolicy, serverRecipientOf, type CreationRule, type RecipientPolicy } from "../lib/sops-recipients.mjs";
 import { declaredSealedMembers, materializeDeclaredPlaceholders } from "./sealed-members.mjs";
 import { declaredUnits } from "../lib/stack-units.mjs";
+import { environmentRule, scopedRules } from "../lib/sops-scoped.mjs";
 import { defaultSops } from "./secret-sops.mjs";
 import {
   mainCheckout,
@@ -24,12 +25,9 @@ import {
 const PATH_RULE = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
 /** The rule an earlier init wrote, which matches legacy `.enc` members only; init and recipients treat it as the app's own. */
 const LEGACY_PATH_RULE = String.raw`\.starcistacks[/\\][^/\\]+[/\\][^/\\]+[/\\]secrets[/\\][^/\\]+\.enc$`;
-/** The path_regex of one unit's rule (`environment` is the unit id `<env>/<stack>`, its slash matching either separator): its members, current or legacy. */
-export const environmentRule = (environment: string): string =>
-  String.raw`\.starcistacks[/\\]` + environment.split('/').join(String.raw`[/\\]`) + String.raw`[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$`;
 const AGE_IDENTITY_NAME = /^SOPS_AGE_KEY(?:_FILE)?$/i;
 const INITIALIZATION_PATH_RULES: readonly (string | undefined)[] = [PATH_RULE, LEGACY_PATH_RULE];
-const MANAGED_HEADER = "# Managed by starci app secret init and recipients: one rule per environment, public age recipients only.\n";
+const MANAGED_HEADER = "# Managed by starci app secret init and recipients: public age rules in first-match order.\n";
 
 /** One creation rule of an app's .sops.yaml. */
 export interface SopsRule {
@@ -87,7 +85,7 @@ export interface PolicyRules {
 }
 
 /**
- * The creation rules of the recipient policy (owner, 2026-11-21, model B; lib/sops-recipients.mts): one rule per environment the stack declares,
+ * The creation rules of the recipient policy: each scoped transport rule precedes the default rule for its unit,
  * written before any app-wide rule. A dev environment gets the harness recipient alone; a deployed one its server key plus the server's backup,
  * public halves only (this machine never needs or looks for a private server key). An environment a rule already reaches keeps that rule: init
  * never rotates a recipient. One whose set cannot be resolved yet gets no rule, and the reason is returned.
@@ -97,11 +95,13 @@ export function policyCreationRules(repoRoot: string, rules: readonly SopsRule[]
   try { stackDoc = parseYaml(fs.readFileSync(path.join(repoRoot, ".starcistacks", "application-stacks.yaml"), "utf8")); } catch { stackDoc = null; }
   // The units the declaration declares; a key that is no unit id is the one-level layout (refused by the shape rule) and gets no rule.
   const environments = declaredUnits(stackDoc).sort();
+  const app = policyAppOf(repoRoot);
+  if (app && policy.apps[app]?.ciByUnit) return scopedRules(policy, app, stackDoc, rules, true);
   const next: SopsRule[] = [...rules];
   const result: PolicyRules = { rules: next, written: [], kept: [], skipped: [] };
   for (const environment of environments) {
     if (firstRuleFor(next as CreationRule[], memberProbe(environment)) >= 0) { result.kept.push(environment); continue; }
-    const expected = expectedRecipients(policy, environment, serverRecipientOf(stackDoc, environment), policyAppOf(repoRoot));
+    const expected = expectedRecipients(policy, environment, serverRecipientOf(stackDoc, environment), app);
     if (expected.unresolved.length) { result.skipped.push(`${environment}: ${expected.unresolved.join("; ")}`); continue; }
     const appWide = next.findIndex((rule) => !rule?.path_regex || INITIALIZATION_PATH_RULES.includes(rule.path_regex));
     next.splice(appWide < 0 ? next.length : appWide, 0, { path_regex: environmentRule(environment), age: expected.recipients.join(",") });
@@ -461,6 +461,9 @@ export function environmentRecipients(
     next.splice(at, 1);
   }
   if (!next.length) throw new Error(`${environment} keeps at least one recipient`);
+  const app = policyAppOf(repoRoot);
+  if (app && recipientPolicy().apps[app]?.ciByUnit)
+    throw new Error("ciByUnit recipients are managed by the public policy. Change the policy and reseal the affected member.");
   const regex = environmentRule(environment);
   const own = rules.findIndex((rule) => rule?.path_regex === regex);
   if (own >= 0) rules[own] = { ...rules[own], age: next.join(",") };
@@ -475,7 +478,7 @@ export function environmentRecipients(
   config.creation_rules = rules;
   fs.writeFileSync(
     configFile,
-    `# Managed by starci app secret init and recipients: one rule per environment, public age recipients only.\n${stringifyYaml(config)}`,
+    `${MANAGED_HEADER}${stringifyYaml(config)}`,
   );
   stdout(
     `${environment}: ${next.join(", ")}; a member sealed before keeps its recipients until it is sealed again (starci app secret migrate --env ${environment} <member> --execute)\n`,

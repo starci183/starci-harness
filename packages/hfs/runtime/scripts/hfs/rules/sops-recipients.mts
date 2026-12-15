@@ -9,13 +9,15 @@
 //   HFS_SOPS_CATCH_ALL             a rule reaches the members of an environment the app does not declare (a catch-all), so a new environment would be
 //                                  sealed to whatever it names; each environment keeps a rule of its own.
 //   HFS_SOPS_MEMBER_RECIPIENTS     a sealed member is not sealed to exactly its environment's set (a member keeps its recipients until it is sealed again).
-// Severity is data: while the policy's `enforce` (or the server's own) is false, every finding is a warning in every env, so no push is stopped
-// before the owner-approved migration; once true, a finding is an error, report-only in `--env local` (localOnly in modules/kernel/failure-codes.yaml).
+// A project using ciByUnit enforces its exact grants on every deployed member. Other projects use the policy or server
+// enforce switch. Errors are report-only in `--env local` (localOnly in modules/kernel/failure-codes.yaml).
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { envelopeOf } from '../secret-document.mjs';
+import { scopedAgeRecipients } from '../../lib/sops-envelope.mjs';
+import { scopedRules } from '../../lib/sops-scoped.mjs';
 import {
   RECIPIENT_POLICY_OWNER, UNDECLARED_PROBE_ENV, creationRulesOf, expectedRecipients, firstRuleFor, isHarnessEnvironment, memberProbe,
-  enforcedFor, policyAppOf, recipientKind, recipientPolicy, ruleRecipients, serverRecipientOf,
+  enforcedFor, policyAppOf, recipientKind, recipientPolicy, ruleRecipients, sameRecipients, serverRecipientOf,
   type CreationRule, type ExpectedRecipients, type RecipientPolicy,
 } from '../../lib/sops-recipients.mjs';
 import { declaredUnits, UNIT_PATH_SOURCE } from '../../lib/stack-units.mjs';
@@ -75,6 +77,23 @@ export function sopsRecipientFindings({ rules, stackDoc, members, policy, app = 
   policy: RecipientPolicy;
 }): Finding[] {
   const findings: Finding[] = [];
+  if (app && policy.apps[app]?.ciByUnit) {
+    // Opting in is a strict grant boundary, even on a server where unrelated projects are still migrating.
+    try { scopedRules(policy, app, stackDoc, rules); }
+    catch (error) {
+      findings.push(found(SOPS_RECIPIENTS, SOPS_FILE, `Invalid scoped recipient rules: ${error instanceof Error ? error.message : 'invalid rules'} (R451)`, { local: true }));
+    }
+    const units = new Set(declaredUnits(stackDoc));
+    for (const { file, text } of members) {
+      const env = MEMBER.exec(file)?.[1];
+      if (env === undefined) continue;
+      const expected = expectedRecipients(policy, env, serverRecipientOf(stackDoc, env), app, file);
+      const actual = text === null ? null : scopedAgeRecipients(text);
+      if (!units.has(env) || expected.unresolved.length || !actual || !sameRecipients(actual, expected.recipients))
+        findings.push(found(SOPS_MEMBER_RECIPIENTS, file, `${file} must be sealed to its exact member recipients. Reseal with a new data key on the owning server (R451).`, { env, local: true }));
+    }
+    return findings;
+  }
   // The severity of a finding about the environments deploying to `server` (null: dev, a catch-all, no known server).
   const judged = (finding: Finding, server: string | null): Finding => (enforcedFor(policy, server) ? { ...finding, local: true } : { ...finding, level: 'warning' });
   const environments = environmentsOf(stackDoc, members.map((member) => member.file));
@@ -119,9 +138,10 @@ export function appSopsRecipientFindings({ repoRoot, repo, isRoot, all = [] }: {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const members = all.filter((file) => MEMBER.test(file));
   const sops = readText(repoRoot, SOPS_FILE);
-  if (sops === null && members.length === 0) return [];
+  const app = policyAppOf(repoRoot);
+  if (sops === null && members.length === 0 && !(app && recipientPolicy().apps[app]?.ciByUnit)) return [];
   const rules = creationRulesOf(sops) ?? [];
   let stackDoc: unknown = null;
   try { stackDoc = parseYaml(readText(repoRoot, STACK_FILE) ?? ''); } catch { stackDoc = null; }
-  return sopsRecipientFindings({ rules, stackDoc, members: members.map((file) => ({ file, text: readText(repoRoot, file) })), policy: recipientPolicy(), app: policyAppOf(repoRoot) });
+  return sopsRecipientFindings({ rules, stackDoc, members: members.map((file) => ({ file, text: readText(repoRoot, file) })), policy: recipientPolicy(), app });
 }

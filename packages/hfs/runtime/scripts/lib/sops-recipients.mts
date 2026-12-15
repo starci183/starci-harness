@@ -1,15 +1,14 @@
 // sops-recipients.mts - the recipient policy of every app's sealed members (owner, 2026-11-21, model B; contexts/project/stacks.md PROJECT-STACKS-5):
 // which public age recipients each environment's `.sops.yaml` rule and members hold, exactly. The policy is data, knowledge/hfs/sops-recipients.yaml
 // (the shipped copy of the harness repository's ops/vps/recipients.yaml): `harness` (the public half of the harness SOPS_AGE_KEY), the managed
-// servers with their server and backup recipients, the apps with their own CI recipient (one CI key per project, its private half
-// only in that repository's Actions secret), and per environment the tokens of its set (`harness`, `server`, `backup`, `ci`; `otherwise` for an
-// environment it does not name). `ci` is the judged app's own CI recipient when the policy declares one, and nothing when it does not (an app without
-// a CI key deploys from the owner machine or the server). Public halves only: nothing here reads, derives or needs a private key.
+// servers with their server and backup recipients, and the apps with a project CI recipient or one per deployed unit for its exact
+// vps-ci member. Public halves only. No private key is read or derived.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
 import { parseYaml } from '../../engine/yaml.mjs';
-import { levelOf } from './stack-units.mjs';
+import { decodeRecipient } from '../hfs/secret-bootstrap-crypto.mjs';
+import { isUnitId, levelOf } from './stack-units.mjs';
 
 /** The shipped policy file. */
 export const RECIPIENT_POLICY_FILE = new URL('../../knowledge/hfs/sops-recipients.yaml', import.meta.url);
@@ -24,8 +23,8 @@ export type RecipientToken = (typeof RECIPIENT_TOKENS)[number];
 /** One managed server: its own recipient and its backup recipient (null until minted). */
 export interface ServerRecipients { server: string | null; backup: string | null; enforce: boolean | null }
 
-/** One app's own recipients: its CI key (the public half; null when the app has none). */
-export interface AppRecipients { ci: string | null }
+/** The two grants are exclusive. A per-unit recipient can only open the transport member of that unit. */
+export interface AppRecipients { ci: string | null; ciByUnit?: Record<string, string> }
 
 /** The recipient policy. */
 export interface RecipientPolicy {
@@ -41,44 +40,84 @@ export interface RecipientPolicy {
 
 const recipientOrNull = (value: unknown): string | null => (typeof value === 'string' && RECIPIENT.test(value) ? value : null);
 const tokens = (value: unknown, where: string): RecipientToken[] => {
-  if (!Array.isArray(value) || value.length === 0 || value.some((token) => !RECIPIENT_TOKENS.includes(token as RecipientToken)))
+  if (!Array.isArray(value) || value.length === 0 || new Set(value).size !== value.length || value.some((token) => !RECIPIENT_TOKENS.includes(token as RecipientToken)))
     throw new Error(`the recipient policy ${where} must be a non-empty list of ${RECIPIENT_TOKENS.join(', ')}`);
   return value as RecipientToken[];
 };
 
+function fields(value: unknown, where: string, allowed?: readonly string[]): Record<string, unknown> {
+  if (!plain(value) || (allowed && Object.keys(value).some((key) => !allowed.includes(key))))
+    throw new Error(`the recipient policy ${where} must be a mapping of declared fields`);
+  return value;
+}
+
+function parseApp(id: string, entry: unknown): AppRecipients {
+  const where = `apps.${id}`;
+  const app = fields(entry, where, ['ci', 'ciByUnit']);
+  if (!/^[a-z0-9][a-z0-9-]*$/u.test(id) || Object.keys(app).length !== 1)
+    throw new Error(`the recipient policy ${where} must declare exactly one of ci and ciByUnit`);
+  if (Object.hasOwn(app, 'ci')) {
+    if (app.ci !== null && recipientOrNull(app.ci) === null) throw new Error(`the recipient policy ${where}.ci must be one public age recipient (age1...)`);
+    return { ci: recipientOrNull(app.ci) };
+  }
+  const grants = fields(app.ciByUnit, `${where}.ciByUnit`);
+  if (!Object.keys(grants).length) throw new Error(`the recipient policy ${where}.ciByUnit needs a deployed unit`);
+  const ciByUnit: Record<string, string> = {};
+  for (const [unit, value] of Object.entries(grants)) {
+    if (!isUnitId(unit) || levelOf(unit) === 'dev') throw new Error(`${where}.ciByUnit only accepts staging/<stack> and prod/<stack>`);
+    const key = recipientOrNull(value);
+    if (!key) throw new Error(`${where}.ciByUnit.${unit} needs a public age recipient`);
+    decodeRecipient(key);
+    ciByUnit[unit] = key;
+  }
+  return { ci: null, ciByUnit };
+}
+
 /** The policy a document states; throws naming what is malformed. */
 export function recipientPolicyOf(doc: unknown): RecipientPolicy {
   if (!plain(doc) || (doc as Record<string, unknown>).schema !== 'starci/sops-recipients') throw new Error('the recipient policy must be schema starci/sops-recipients');
-  const record = doc as Record<string, unknown>;
+  const record = fields(doc, 'root', ['schema', 'harness', 'servers', 'apps', 'environments', 'otherwise', 'enforce']);
   const harness = recipientOrNull(record.harness);
   if (harness === null) throw new Error('the recipient policy must name the harness recipient (age1...)');
   const servers: Record<string, ServerRecipients> = {};
-  for (const [id, entry] of Object.entries(plain(record.servers) ? record.servers as Record<string, unknown> : {})) {
-    const server = plain(entry) ? entry as Record<string, unknown> : {};
+  for (const [id, entry] of Object.entries(fields(record.servers, 'servers'))) {
+    const server = fields(entry, `servers.${id}`, ['server', 'backup', 'enforce']);
+    if (!/^[a-z0-9][a-z0-9-]*$/u.test(id) || (server.enforce !== undefined && typeof server.enforce !== 'boolean')
+      || [server.server, server.backup].some((value) => value !== null && recipientOrNull(value) === null))
+      throw new Error(`the recipient policy servers.${id} needs server and backup recipients or null, and optional boolean enforce`);
     servers[id] = { server: recipientOrNull(server.server), backup: recipientOrNull(server.backup), enforce: typeof server.enforce === 'boolean' ? server.enforce : null };
   }
   const apps: Record<string, AppRecipients> = {};
-  for (const [id, entry] of Object.entries(plain(record.apps) ? record.apps as Record<string, unknown> : {})) {
-    const app = plain(entry) ? entry as Record<string, unknown> : {};
-    if (app.ci !== undefined && app.ci !== null && recipientOrNull(app.ci) === null) throw new Error(`the recipient policy apps.${id}.ci must be one public age recipient (age1...)`);
-    apps[id] = { ci: recipientOrNull(app.ci) };
-  }
-  // A CI key is one project's alone: never shared by two apps, never the harness key, a server key or a backup.
+  if (record.apps !== undefined) for (const [id, entry] of Object.entries(fields(record.apps, 'apps'))) apps[id] = parseApp(id, entry);
+  // No CI recipient may also be an infrastructure recipient, another project's recipient or another unit's.
   const owners = new Map<string, string>([[harness, 'the harness key']]);
   for (const [id, entry] of Object.entries(servers)) {
-    if (entry.server) owners.set(entry.server, `the server key of ${id}`);
-    if (entry.backup) owners.set(entry.backup, `the backup key of ${id}`);
+    for (const kind of ['server', 'backup'] as const) {
+      const key = entry[kind];
+      if (!key) continue;
+      if (owners.has(key)) throw new Error(`the recipient policy servers.${id}.${kind} duplicates ${owners.get(key)}`);
+      owners.set(key, `the ${kind} key of ${id}`);
+    }
   }
   for (const [id, entry] of Object.entries(apps)) {
-    if (entry.ci === null) continue;
-    const held = owners.get(entry.ci);
-    if (held !== undefined) throw new Error(`the recipient policy apps.${id}.ci is also ${held}: each project has a CI key of its own`);
-    owners.set(entry.ci, `the CI key of ${id}`);
+    const grants = entry.ci ? [['', entry.ci] as const] : Object.entries(entry.ciByUnit ?? {});
+    for (const [unit, key] of grants) {
+      const held = owners.get(key);
+      if (held !== undefined) throw new Error(`the recipient policy apps.${id}.${unit ? 'ciByUnit.' + unit : 'ci'} is also ${held}: each project has a CI key of its own`);
+      owners.set(key, `the CI key of ${id}${unit ? ' ' + unit : ''}`);
+    }
   }
   const environments: Record<string, RecipientToken[]> = {};
-  for (const [env, list] of Object.entries(plain(record.environments) ? record.environments as Record<string, unknown> : {})) environments[env] = tokens(list, `environments.${env}`);
+  for (const [env, list] of Object.entries(fields(record.environments, 'environments', ['dev', 'prod', 'staging']))) environments[env] = tokens(list, `environments.${env}`);
   if (record.enforce !== undefined && typeof record.enforce !== 'boolean') throw new Error('the recipient policy enforce must be true or false');
-  return { harness, enforce: record.enforce === true, servers, apps, environments, otherwise: tokens(record.otherwise, 'otherwise') };
+  const otherwise = tokens(record.otherwise, 'otherwise');
+  const ci = Object.values(apps).some((app) => app.ci || app.ciByUnit);
+  if (environments.dev?.join() !== 'harness') throw new Error('the recipient policy dev set must be harness alone');
+  for (const set of [otherwise, environments.prod, environments.staging]) {
+    if (set && (!set.includes('server') || !set.includes('backup') || set.includes('harness') || (ci && !set.includes('ci'))))
+      throw new Error('the recipient policy deployed sets require server, backup and ci when declared');
+  }
+  return { harness, enforce: record.enforce === true, servers, apps, environments, otherwise };
 }
 
 let cached: RecipientPolicy | undefined;
@@ -98,14 +137,17 @@ export const isHarnessEnvironment = (policy: RecipientPolicy, env: string): bool
 };
 
 /** What one recipient is to the policy: the harness key, a declared server's own or backup key, or an identity only this app knows. */
-export type RecipientKind = { kind: 'harness' } | { kind: 'server' | 'backup'; server: string } | { kind: 'ci'; app: string } | { kind: 'app-only' };
+export type RecipientKind = { kind: 'harness' } | { kind: 'server' | 'backup'; server: string } | { kind: 'ci'; app: string; unit?: string } | { kind: 'app-only' };
 export function recipientKind(policy: RecipientPolicy, recipient: string): RecipientKind {
   if (recipient === policy.harness) return { kind: 'harness' };
   for (const [id, entry] of Object.entries(policy.servers)) {
     if (entry.server === recipient) return { kind: 'server', server: id };
     if (entry.backup === recipient) return { kind: 'backup', server: id };
   }
-  for (const [id, entry] of Object.entries(policy.apps)) if (entry.ci === recipient) return { kind: 'ci', app: id };
+  for (const [id, entry] of Object.entries(policy.apps)) {
+    if (entry.ci === recipient) return { kind: 'ci', app: id };
+    for (const [unit, key] of Object.entries(entry.ciByUnit ?? {})) if (key === recipient) return { kind: 'ci', app: id, unit };
+  }
   return { kind: 'app-only' };
 }
 
@@ -133,7 +175,7 @@ export function serverRecipientOf(stackDoc: unknown, env: string): string | null
 }
 
 /** The exact set `env` of `app` (its hfs.json project; null when unknown) must hold under `policy`, given the server recipient it records. */
-export function expectedRecipients(policy: RecipientPolicy, env: string, recorded: string | null, app: string | null = null): ExpectedRecipients {
+export function expectedRecipients(policy: RecipientPolicy, env: string, recorded: string | null, app: string | null = null, file?: string): ExpectedRecipients {
   const set = tokensOf(policy, env);
   const recipients: string[] = [];
   const unresolved: string[] = [];
@@ -141,7 +183,12 @@ export function expectedRecipients(policy: RecipientPolicy, env: string, recorde
   const server = known?.kind === 'server' ? known.server : null;
   for (const token of set) {
     if (token === 'harness') { recipients.push(policy.harness); continue; }
-    if (token === 'ci') { const ci = app === null ? null : policy.apps[app]?.ci ?? null; if (ci !== null) recipients.push(ci); continue; }
+    if (token === 'ci') {
+      const project = app === null ? undefined : policy.apps[app];
+      const key = project?.ci ?? (file === transportMember(env) ? project?.ciByUnit?.[env] : undefined);
+      if (key) recipients.push(key);
+      continue;
+    }
     if (recorded === null) { unresolved.push(`${env} records no deploy server (environments.${env}.deploy.remote.serverRecipient): make the server key with \`starci app secret server-key --env ${env} --execute\``); break; }
     if (server === null) { unresolved.push(`the server recipient ${recorded} that ${env} records is no server of ${RECIPIENT_POLICY_OWNER}: declare the server there (public half only)`); break; }
     const entry = policy.servers[server] as ServerRecipients;
@@ -161,7 +208,7 @@ export function creationRulesOf(text: string | null): CreationRule[] | null {
   let doc: unknown;
   try { doc = parseYaml(text); } catch { return null; }
   const rules = plain(doc) ? (doc as Record<string, unknown>).creation_rules : null;
-  return Array.isArray(rules) ? rules.filter((rule): rule is CreationRule => plain(rule)) : null;
+  return Array.isArray(rules) && rules.every((rule): rule is CreationRule => plain(rule)) ? rules : null;
 }
 
 /** The public recipients a rule names. */
@@ -181,6 +228,8 @@ export const firstRuleFor = (rules: readonly CreationRule[], file: string): numb
 
 /** The path of a member of unit `env` (`<env>/<stack>`), the probe a rule is matched against. */
 export const memberProbe = (env: string): string => `.starcistacks/${env}/secrets/member.enc.yaml`;
+/** The only member a scoped CI identity opens. The app-relative path is exact. */
+export const transportMember = (env: string): string => `.starcistacks/${env}/secrets/vps-ci.enc.yaml`;
 /** A unit no app declares: a rule that matches its member reaches every unit without a rule of its own. */
 export const UNDECLARED_PROBE_ENV = 'an-undeclared-environment/an-undeclared-stack';
 

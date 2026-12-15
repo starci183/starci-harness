@@ -11,6 +11,7 @@ import { updateKeys as sopsUpdateKeys } from "../api/sops/update-keys.mjs";
 import { isLegacyName } from "../lib/sealed-member.mjs";
 import { invocationDir } from "../lib/roots.mjs";
 import { unitOfPath } from "../lib/stack-units.mjs";
+import { scopedSealRecipients } from "../lib/sops-scoped.mjs";
 import { envelopeOf } from "./secret-document.mjs";
 import { identityCandidates, identityMismatch as guardedMismatch, memberEnvironment, type IdentityCandidate } from "./secret-identity-guard.mjs";
 import {
@@ -149,6 +150,8 @@ function sealRecipients(
   file: string,
   named: string[],
 ): { recipients: string[]; ruled: boolean } {
+  const scoped = scopedSealRecipients(repoRoot, file, named);
+  if (scoped) return { recipients: scoped, ruled: true };
   try {
     const rule = configuredRecipients(repoRoot, file);
     if (!sopsFindsRule(repoRoot, file)) throw new SecretError(unruledMessage(repoRoot, file), "SECRET_SOPS_RULE_MISSING");
@@ -325,6 +328,7 @@ export function defaultSops(
      * selected identity opens the data key only, no value is decrypted, nothing is printed.
      */
     updateKeys(file: string): void {
+      scopedSealRecipients(repoRoot, file, []);
       const result = sopsUpdateKeys(
         binary,
         { file: path.resolve(file), config: path.join(path.resolve(repoRoot), ".sops.yaml"), inputType: isLegacyName(file) ? "dotenv" : "yaml" },

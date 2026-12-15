@@ -59,7 +59,8 @@ function bech32Encode(prefix: string, bytes: Uint8Array): string {
   return prefix + '1' + [...words, ...suffix].map((word) => ALPHABET[word]).join('');
 }
 
-function decodeRecipient(recipient: string): Buffer {
+/** Validate and decode one X25519 public recipient, including its Bech32 checksum. */
+export function decodeRecipient(recipient: string): Buffer {
   if (typeof recipient !== 'string' || !recipient.startsWith('age1') || recipient.length !== 62) {
     throw new Error('Bootstrap requires an X25519 age recipient');
   }

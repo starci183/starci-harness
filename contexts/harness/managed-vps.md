@@ -161,9 +161,11 @@ Each managed server's age recipients, its own (made on the server by `starci app
 `/root/.config/sops/age/keys.txt` there) and its one backup (a dedicated key whose private half exists only in a GitHub Environment
 secret of the harness repository, the break-glass copy), are tracked in `ops/vps/recipients.yaml` with the harness recipient, public
 halves only. It is the recipient policy of every app's sealed members (contexts/project/stacks.md PROJECT-STACKS-5, R451): dev to the
-harness key alone, staging and production to the server key plus that server's backup and never the harness key. The dev machine
+harness key alone, staging and production to the server key plus that server's backup. CI grants use the project's
+`ci` or the exact `ciByUnit` transport rules of PROJECT-STACKS-5. The dev machine
 holds the public halves only. Minting the backup key, setting or rotating a deployed value on the server, and the break-glass
-workflow belong to the follow-up `vps` lane; until a server's `backup` is filled in, R451 reports every deployed environment on it. R451 warns
+workflow belong to the follow-up `vps` lane; until a server's `backup` is filled in, R451 reports every deployed environment on it.
+Scoped grants are enforced in prod. For other projects R451 warns
 while `enforce` is false (globally and per server); the owner sets a server's `enforce: true` once its environments are resealed.
 
 What an app runs on a VPS (platforms, addons, the generated edge) is its host file, `.starcistacks/hosts/<host>.yaml`, planned and applied by `starci host plan|apply|status`: [host-config.md](host-config.md). A host file tracked in a public repository carries no real address; the real one stays in the app that owns the host.

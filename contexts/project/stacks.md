@@ -194,11 +194,11 @@ image, so any digest-pinned supported reverse proxy serves.
   instead (PROJECT-STACKS-8); `set` keeps it out of runtime secret declarations and binds a quality-service member (`sonar.enc.yaml`) to its service, the
   `credentials` entry and the `ci.secrets` entry the template shows, or prints the exact binding when the file's shape is not the template's.
   The audit recognizes both consumers.
-- **One shared dev key, one key per server; one rule per unit** (R451). Every member is sealed
-  to exactly the public recipients of its unit's rule in the app's `.sops.yaml` (path rule `\.starcistacks[/\]<env>[/\]<stack>[/\]secrets[/\][^/\]+\.enc(?:\.yaml)?$`), one rule per unit and no catch-all
+- **Public recipients per member** (R451). Every member is sealed
+  to exactly the public recipients of its first matching rule in the app's `.sops.yaml`, one default rule per unit and no catch-all
   (`HFS_SOPS_CATCH_ALL`). The recipients are data: `ops/vps/recipients.yaml` of the harness repository (public halves only, shipped to
   @starci/hfs as `knowledge/hfs/sops-recipients.yaml`) names the harness recipient, each managed VPS's server and backup recipient, and
-  each environment level's set: a unit's set is the one of its `<env>` level, whatever its stack.
+  the base set for each environment level.
   - **dev** holds the harness recipient alone, the public half of `SOPS_AGE_KEY` in the harness secret.env (`age173qf…`). Every app
     made from the harness shares it; there is no app-only identity, and `starci app secret init` and the scaffold mint none and write
     nothing into the app's `.claude/secret.env`. A freshly scaffolded app gets the dev rule only: its production has no server yet, so it
@@ -211,11 +211,19 @@ image, so any digest-pinned supported reverse proxy serves.
     them (`set`, `init`) and never needs, or looks for, a private server or backup key; a deployed member is opened on its server, in CI
     bound to its GitHub Environment, or by the break-glass workflow. Owed to a follow-up lane: the `vps` verbs that mint the backup key
     and set or rotate a deployed value on the server, and the break-glass workflow.
+  - **CI grants.** `apps.<project>.ci` grants the project key access to all deployed members. The mutually exclusive `ciByUnit`
+    maps declared `staging/<stack>` or `prod/<stack>` units to distinct public age recipients. Only
+    `.starcistacks/<unit>/secrets/vps-ci.enc.yaml` adds the named unit's CI recipient alongside server and backup.
+    Each private half stays in the corresponding GitHub Environment. A CI key is never shared with a different project,
+    unit, server, backup or harness identity. `secret init` places each anchored transport rule before the unit default.
+    An unexpected rule or a mismatched existing grant refuses initialization. A scoped seal refuses missing rules and
+    conflicting explicit recipients. An earlier envelope cannot override the declared grant.
   - **The accepted cost.** Whoever holds the harness key opens every app's dev members in the whole git history, so it never leaves the
     harness secret.env. A value that was ever sealed to a dev-side key (the harness key or an app-only key) is rotated, not only resealed,
     when its environment moves to the server-only set, since git keeps the old envelope.
 
-  `starci app check` holds this (R451). Its severity is data: while `enforce` of `ops/vps/recipients.yaml` is false (and a server's own
+  `starci app check` checks the rule order and tracked envelopes without decrypting them. Scoped projects block violations
+  in `--env prod` and report them in `--env local`. For other projects, while `enforce` of `ops/vps/recipients.yaml` is false (and a server's own
   `enforce` for the environments that deploy to it), every R451 finding is a warning in every env, so nothing blocks a push before the
   owner-approved migration; the owner flips a server to `true` when its environments are resealed, and the global value when every app
   is on the policy, and from then on a finding is an error, report-only in `--env local` and blocking in `--env prod`. It reports a rule that does not name exactly its

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.83 - 2026-12-15
+
+- Scope opt-in deployment CI recipients to each unit's exact transport member during SOPS initialization, sealing and R451 checks.
+
 ## 6.17.82 - 2026-12-15
 
 - Require unversioned schema identifiers across HFS declarations, gates, queue messages, generated contracts and scaffolds.

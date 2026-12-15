@@ -149,15 +149,19 @@ function hasValidEnvelopeVersion(meta: SopsMetadata): boolean {
     && typeof meta.lastmodified === 'string' && Number.isFinite(Date.parse(meta.lastmodified));
 }
 
-function validateAgeMetadata(meta: SopsMetadata | null | undefined, text: unknown, recipient: string): Admission {
-  if (!meta || typeof meta !== 'object' || Array.isArray(meta) || !isSopsEnvelope(text)) return refusal('invalid-envelope');
+function flatAgeSet(meta: SopsMetadata): ReturnType<typeof ageSet> {
   if (Object.hasOwn(meta, 'key_groups') || Object.hasOwn(meta, 'shamir_threshold')) return refusal('unsupported-key-group');
   const providers = ['kms', 'gcp_kms', 'hckms', 'azure_kv', 'hc_vault', 'pgp'];
   if (hasNonAgeProvider(meta, providers)) return refusal('non-age-provider');
   const fields = new Set([...providers, 'age', 'lastmodified', 'mac', 'version', 'unencrypted_suffix', 'encrypted_suffix', 'unencrypted_regex', 'encrypted_regex', 'unencrypted_comment_regex', 'encrypted_comment_regex', 'mac_only_encrypted']);
   if (Object.keys(meta).some(name => !fields.has(name))) return refusal('unknown-metadata');
   if (Object.hasOwn(meta, 'mac_only_encrypted') && meta.mac_only_encrypted !== false) return refusal('partial-mac');
-  const set = ageSet(meta.age);
+  return ageSet(meta.age);
+}
+
+function validateAgeMetadata(meta: SopsMetadata | null | undefined, text: unknown, recipient: string): Admission {
+  if (!meta || typeof meta !== 'object' || Array.isArray(meta) || !isSopsEnvelope(text)) return refusal('invalid-envelope');
+  const set = flatAgeSet(meta);
   if (!set.ok) return set;
   if (!set.recipients.includes(recipient)) return refusal('recipient-mismatch');
   if (!hasValidEnvelopeVersion(meta)) return refusal('invalid-envelope');
@@ -180,6 +184,14 @@ function ageSet(entries: unknown): Refusal | { ok: true; recipients: string[] } 
     recipients.push(entry.recipient);
   }
   return { ok: true, recipients };
+}
+
+/** Read only the flat age grant metadata for scoped CI. Reject alternate providers, groups and duplicate recipients. */
+export function scopedAgeRecipients(text: string): string[] | null {
+  const { meta } = readAgeMetadata(text, 'yaml');
+  if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return null;
+  const set = flatAgeSet(meta);
+  return set.ok ? set.recipients : null;
 }
 
 /**
