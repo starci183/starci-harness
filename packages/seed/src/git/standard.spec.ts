@@ -33,7 +33,7 @@ const entries: StoredEntry[] = [
     { store: "database", entry: recordEntry("articles", "about", { title: "About", body: "Us" }) },
     { store: "storage", entry: blobEntry("article-images", "welcome/cover.png", image, "image/png") },
 ]
-const content = (items: readonly StoredEntry[]): StandardContent => ({ format: "shop-seed-standard@1", project: "shop", entries: items })
+const content = (items: readonly StoredEntry[]): StandardContent => ({ format: "shop-seed-standard", project: "shop", entries: items })
 
 test("a render writes the standard layout through the git driver, plaintext, with the fixed takenAt and environment", async () => {
     const out = fresh("out")
@@ -74,7 +74,8 @@ test("a render replaces the outputs it owns and leaves raw/, adapter/ and every 
 })
 
 test("a format that is no standard's is refused, and the git runner and scratch parent are seams", async () => {
-    await assert.rejects(renderStandard({ ...content(entries), format: "shop-seed-backup-prod@1" }, fresh("refused")), { code: "DATA_FORM_REFUSED" })
+    await assert.rejects(renderStandard({ ...content(entries), format: "shop-seed-backup-prod" }, fresh("refused")), { code: "DATA_FORM_REFUSED" })
+    await assert.rejects(renderStandard({ ...content(entries), format: content(entries).format + "@2" }, fresh("refused-version")), { code: "DATA_FORM_REFUSED" })
     const programs: string[] = []
     const run: Runner = (program, args, options) => {
         programs.push(program)
@@ -107,7 +108,7 @@ test("runStandardAdapter is an adapter's main: raw and the repository root by de
     assert.equal(await runStandardAdapter(() => content(entries), ["--input", "x"], { cwd, print }), 2)
     assert.equal(await runStandardAdapter(() => content(entries), ["--raw"], { cwd, print }), 2)
     assert.equal(await runStandardAdapter(() => content(entries), ["--raw", "--out"], { cwd, print }), 2)
-    assert.equal(await runStandardAdapter(() => ({ ...content(entries), format: "nope@1" }), [], { cwd, print }), 1)
+    assert.equal(await runStandardAdapter(() => ({ ...content(entries), format: "nope" }), [], { cwd, print }), 1)
     assert.equal(await runStandardAdapter(() => Promise.reject(new Error("raw/a.md has no title")), [], { cwd, print }), 1)
     assert.deepEqual(lines.slice(3), ["the adapter failed: DATA_FORM_REFUSED", "the adapter failed: Error: raw/a.md has no title"])
     assert.match(String(lines[0]), /^--input is no flag of an adapter run/u)

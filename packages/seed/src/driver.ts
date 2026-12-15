@@ -1,6 +1,7 @@
 import { DomainError } from "@starci/common"
 import type { ErrorParams } from "@starci/common"
 import type { DataEntry, DataManifest, DataSetSummary, Selection } from "./manifest.ts"
+import { manifestProblems } from "./manifest.ts"
 import type { DriverKind, EntryForm } from "./words.ts"
 
 /** What a driver can hold, measured on the SEALED bytes it writes. */
@@ -138,6 +139,12 @@ export class DataRefusal extends DomainError<DataRefusalCode> {
         super({ code, params, cause })
         this.retry = retry
     }
+}
+
+/** Refuse a malformed copy before a driver reuses, reads or writes it. */
+export function checkedManifest<T extends DataManifest>(manifest: T, driver: string): T {
+    if (manifestProblems(manifest).length !== 0) throw new DataRefusal("DATA_COPY_CORRUPT", "configuration", { driver, file: "manifest.json" })
+    return manifest
 }
 
 /** Where a copy is kept: one per declared driver of `application-stacks.yaml` `data.drivers`. */

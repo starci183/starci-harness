@@ -9,6 +9,7 @@ import { exportOnce, memorySpool } from "../copies.ts"
 import type { CopyRef, DriverAdapter, ExportSource, OpenContext, WriteContext } from "../driver.ts"
 import { DataRefusal } from "../driver.ts"
 import type { ManifestHeader } from "../manifest.ts"
+import { exportDigestOf } from "../manifest.ts"
 import type { MemorySets } from "../testing/memory.ts"
 import { memoryStore } from "../testing/memory.ts"
 import { driverContract } from "../testing/contract.ts"
@@ -136,8 +137,8 @@ async function refusal(run: () => Promise<unknown>): Promise<DataRefusal> {
     return assert.fail("expected a DataRefusal")
 }
 
-const standardHeader = (takenAt = "2026-01-01T00:00:00.000Z"): ManifestHeader => ({ format: "shop-seed-standard@1", purpose: "seed-standard", takenAt, source: { project: "shop", environment: "dev" } })
-const backupHeader = (takenAt = "2026-01-01T00:00:00.000Z"): ManifestHeader => ({ format: "shop-seed-backup@1", purpose: "seed-backup", takenAt, source: { project: "shop", environment: "dev" } })
+const standardHeader = (takenAt = "2026-01-01T00:00:00.000Z"): ManifestHeader => ({ format: "shop-seed-standard", purpose: "seed-standard", takenAt, source: { project: "shop", environment: "dev" } })
+const backupHeader = (takenAt = "2026-01-01T00:00:00.000Z"): ManifestHeader => ({ format: "shop-seed-backup", purpose: "seed-backup", takenAt, source: { project: "shop", environment: "dev" } })
 const sourceOf = (sets: MemorySets, header: ManifestHeader): Promise<ExportSource> => exportOnce([memoryStore({ id: "db", sets })], {}, memorySpool(), header)
 
 const smallSets: MemorySets = { files: { "a.bin": new Uint8Array([1, 2, 3]) }, orders: { "o-1": { total: 1 }, "o-2": { total: 2 } } }
@@ -211,6 +212,24 @@ test("a malformed export is rejected before creating a checkout", async () => {
     const broken = { ...source, manifest: { ...source.manifest, exportDigest: "invalid" } }
     assert.equal((await refusal(() => driver.write(broken, plainWrite))).code, "DATA_COPY_CORRUPT")
     assert.ok(!existsSync(join(checkout, "manifest.json")))
+})
+
+test("a matching digest cannot authorize a foreign set schema on write, read or verification", async () => {
+    const checkout = fresh("std-foreign-schema")
+    const driver = standardDriver(checkout)
+    const source = await sourceOf(smallSets, standardHeader())
+    const receipt = await driver.write(source, plainWrite)
+    const sets = source.manifest.sets.map((set) => ({ ...set, schema: set.schema + "@2" }))
+    const exportDigest = exportDigestOf(sets)
+    const altered = { ...source, manifest: { ...source.manifest, sets, exportDigest } }
+    assert.equal((await refusal(() => driver.write(altered, plainWrite))).code, "DATA_COPY_CORRUPT")
+    const locator = editManifest(checkout, (doc) => {
+        doc.sets = sets
+        doc.exportDigest = exportDigest
+    })
+    const ref = { ...receipt.ref, locator, exportDigest }
+    assert.equal((await refusal(() => driver.read(ref, fakeIdentity))).code, "DATA_COPY_CORRUPT")
+    assert.equal((await driver.verify(ref, null)).healthy, false)
 })
 
 test("an unchanged second write changes nothing and adds no commit, even when only takenAt differs", async () => {
@@ -610,7 +629,7 @@ test("verify reads sizes from ls-tree lines and tolerates a line without a tab",
 test("the commit of a write carries the export digest and the format in its message", async () => {
     const checkout = fresh("message")
     const receipt = await standardDriver(checkout).write(await sourceOf(smallSets, standardHeader()), plainWrite)
-    assert.match(git(checkout, "log", "-1", "--format=%s"), new RegExp(`^shop-seed-standard@1 ${receipt.ref.exportDigest.slice(0, 12)} 2026-01-01`, "u"))
+    assert.match(git(checkout, "log", "-1", "--format=%s"), new RegExp(`^shop-seed-standard ${receipt.ref.exportDigest.slice(0, 12)} 2026-01-01`, "u"))
 })
 
 /* --------------------------------------------------------------------------------------------------------------

@@ -262,7 +262,7 @@ export function postgresStore(options: PostgresStoreOptions): StoreAdapter {
             try {
                 const catalog = await loadCatalog(run)
                 return {
-                    sets: catalog.held.map((table) => ({ set: table.set, schema: `postgres/${table.set}@1`, form: "record" as const })),
+                    sets: catalog.held.map((table) => ({ set: table.set, schema: `postgres/${table.set}`, form: "record" as const })),
                     purposes: ["seed-backup"],
                     canExport: true,
                     canImport: true,

@@ -13,7 +13,7 @@ export interface Inability {
 export interface StoreSet {
     /** The set name (kebab-case). */
     readonly set: string
-    /** `<format>/<set>@<major>` of a record set, `blob@1` of a blob set. */
+    /** `<format>/<set>` of a record set, `blob` of a blob set. */
     readonly schema: string
     /** The form of its entries. */
     readonly form: EntryForm

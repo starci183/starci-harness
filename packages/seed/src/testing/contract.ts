@@ -29,7 +29,7 @@ async function* from<T>(items: readonly T[]): AsyncIterable<T> {
     yield* items
 }
 
-const header: ManifestHeader = { format: "contract-seed-backup@1", purpose: "seed-backup", takenAt: "2026-01-01T00:00:00.000Z", source: { project: "contract", environment: "test" } }
+const header: ManifestHeader = { format: "contract-seed-backup", purpose: "seed-backup", takenAt: "2026-01-01T00:00:00.000Z", source: { project: "contract", environment: "test" } }
 const sameBytes = (left: DataEntry, right: DataEntry): boolean => left.sha256 === right.sha256 && left.key === right.key && left.set === right.set
 
 /** What a store may state about itself for the suite. */

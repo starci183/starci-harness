@@ -5,7 +5,7 @@ import { dirname, join, relative, sep } from "node:path"
 import type { StoredEntry } from "../copies.ts"
 import { memorySpool, spooledSource } from "../copies.ts"
 import type { CopyReceipt, CopyRef, CopyVerdict, DriverAdapter, DriverLimits, ExportSource, OpenContext, VerifyCheck, WriteContext } from "../driver.ts"
-import { DataRefusal, holdingFor } from "../driver.ts"
+import { DataRefusal, checkedManifest, holdingFor } from "../driver.ts"
 import type { DataEntry, DataManifest, JsonValue } from "../manifest.ts"
 import { ManifestBuilder, blobEntry, byteOrder, canonicalJson, manifestProblems, recordEntry, recordValue, sha256Hex } from "../manifest.ts"
 import { GIT_CAP_BYTES, GIT_SHARD_BYTES, GIT_WARN_BYTES } from "../words.ts"
@@ -155,13 +155,9 @@ export function createGitDriver(options: GitDriverOptions): DriverAdapter {
         const file = join(options.checkout, ".gitattributes")
         if (!existsSync(file) || readFileSync(file, "utf8") !== GIT_ATTRIBUTES) writeFileSync(file, GIT_ATTRIBUTES)
     }
-    const checkedManifest = <T extends DataManifest>(manifest: T): T => {
-        if (manifestProblems(manifest).length !== 0) throw new DataRefusal("DATA_COPY_CORRUPT", "configuration", { driver: options.id, file: "manifest.json" })
-        return manifest
-    }
     const headManifest = (): GitManifest | null => {
         const file = join(options.checkout, "manifest.json")
-        return existsSync(file) ? checkedManifest(JSON.parse(readFileSync(file, "utf8")) as GitManifest) : null
+        return existsSync(file) ? checkedManifest(JSON.parse(readFileSync(file, "utf8")) as GitManifest, options.id) : null
     }
     const showAt = (commit: string, path: string): Buffer => git(["show", `${commit}:${path}`])
     const manifestAt = (commit: string): GitManifest => JSON.parse(showAt(commit, "manifest.json").toString("utf8")) as GitManifest
@@ -257,7 +253,7 @@ export function createGitDriver(options: GitDriverOptions): DriverAdapter {
         limits: () => limits,
         plan: (manifest) => holdingFor(manifest, limits.forms),
         async write(source: ExportSource, context: WriteContext): Promise<CopyReceipt> {
-            const sealed = checkedManifest(source.manifest).purpose === "seed-backup"
+            const sealed = checkedManifest(source.manifest, options.id).purpose === "seed-backup"
             if (sealed && context.recipients.length === 0)
                 throw new DataRefusal("DATA_SEAL_FAILED", "configuration", { driver: options.id, reason: "a seed-backup is sealed to its environment's recipients and none were given" })
             if (!context.dryRun) {
@@ -318,7 +314,7 @@ export function createGitDriver(options: GitDriverOptions): DriverAdapter {
             return Promise.resolve(commits.map((commit) => refOf(commit, manifestAt(commit))))
         },
         read(ref: CopyRef, context: OpenContext): Promise<ExportSource> {
-            const manifest = checkedManifest(manifestAt(ref.locator))
+            const manifest = checkedManifest(manifestAt(ref.locator), options.id)
             const spool = memorySpool()
             const entries = entriesAt(ref.locator, manifest, context)
             return Promise.all(entries.map((item) => spool.append(item))).then(() => spooledSource(manifest, spool))
