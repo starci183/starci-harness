@@ -1,15 +1,16 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
-import { dirname, join, resolve, sep } from "node:path"
+import { randomUUID } from "node:crypto"
+import { existsSync, linkSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path"
 import { parse, stringify } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../shared/errors.js"
+import { captureGitSync } from "../shared/git.js"
 import { LOCAL_ROOT_ENV, mainCheckoutOf, runtimeRoot } from "./ledger.js"
 import { harnessHomeOf } from "./secret-env.js"
 
 /**
- * The machines of THIS harness host: config.yaml in the harness home's state (`<main checkout>/.runtime/config.yaml`, or STARCI_LOCAL_ROOT; machinesBase),
- * written only by the CLI (`starci vps add|set|remove`) and never pushed. The owner's words: "phải lưu máy lại ở config.yaml kiểu starci vps
- * add -- vì cái này là push xài chung" — the repository is shared, so an address, a user, a port or a key path lives here and nowhere else.
+ * The machines of this installation live in config/settings.yaml, written by `starci vps add|set|remove` and never pushed.
+ * Addresses, users, ports and key paths are private to this installation.
  * A secret never does: the keys stay in the sealed stores (a managed server's <id>.enc.yaml, or <state>/machines/<name>.enc.yaml), named only.
  * The machine `local` (this host) is always present: when the file does not list it, it reads as the catalog's `local` entry.
  */
@@ -55,12 +56,12 @@ const fileSchema = z.strictObject({
     machines: z.record(z.string().regex(MACHINE_NAME), machineSchema).default({}),
 })
 
-/** The `host` block of config.yaml. */
+/** The `host` block of settings.yaml. */
 export type HostSettingsBlock = z.infer<typeof hostSettingsSchema>
 
-/** One machine of config.yaml. */
+/** One machine of settings.yaml. */
 export type Machine = z.infer<typeof machineSchema>
-/** config.yaml, validated. */
+/** settings.yaml, validated. */
 export type MachinesFile = z.infer<typeof fileSchema>
 
 /** The name of this harness host. */
@@ -81,20 +82,20 @@ export interface MachinesBaseInputs {
 const insideNodeModules = (path: string): boolean => resolve(path).split(sep).some((part) => part.toLowerCase() === "node_modules")
 
 /**
- * The folder of config.yaml and the machines' sealed files: STARCI_LOCAL_ROOT, else the `.runtime` of the harness main checkout found as the
+ * The folder of the machines' sealed files: STARCI_LOCAL_ROOT, else the `.runtime` of the harness main checkout found as the
  * fleet's ops/ is (vps/policy.ts locateFleetOps): STARCI_OPS_DIR's checkout, else the harness home of the working folder, else the checkout
  * the CLI is built in. A published CLI's own package copy is never it, and no folder inside node_modules is: with none found it is refused.
  */
 export const machinesBaseOf = (inputs: MachinesBaseInputs): string => {
     const local = inputs.localRoot ?? ""
     if (local !== "") {
-        if (insideNodeModules(local)) throw new Refusal("HOST_STATE_NOT_FOUND", `${LOCAL_ROOT_ENV}=${local} is inside node_modules; config.yaml is never written into a package`)
+        if (insideNodeModules(local)) throw new Refusal("HOST_STATE_NOT_FOUND", `${LOCAL_ROOT_ENV}=${local} is inside node_modules; machine state is never written into a package`)
         return resolve(local)
     }
     const homes = [inputs.opsDir === undefined || inputs.opsDir === "" ? undefined : dirname(resolve(inputs.opsDir)), inputs.home, inputs.checkout]
     const found = homes.find((home): home is string => home !== undefined && !insideNodeModules(home))
     const looked = homes.filter((home) => home !== undefined).join(", ")
-    if (found === undefined) throw new Refusal("HOST_STATE_NOT_FOUND", `no harness home holds config.yaml (looked at ${looked === "" ? "STARCI_OPS_DIR, the working folder's harness home and the CLI's checkout" : looked}): run from the harness checkout (or below the folder whose .claude is one), or set STARCI_OPS_DIR or ${LOCAL_ROOT_ENV}; a published CLI never writes into its own package`)
+    if (found === undefined) throw new Refusal("HOST_STATE_NOT_FOUND", `no harness home holds machine state (looked at ${looked === "" ? "STARCI_OPS_DIR, the working folder's harness home and the CLI's checkout" : looked}): run from the harness checkout (or below the folder whose .claude is one), or set STARCI_OPS_DIR or ${LOCAL_ROOT_ENV}; a published CLI never writes into its own package`)
     return join(mainCheckoutOf(found), ".runtime")
 }
 
@@ -104,35 +105,74 @@ const builtCheckout = (): string | undefined => {
     return existsSync(join(root, "cli", "package.json")) && existsSync(join(root, "ops", "checks.yaml")) ? root : undefined
 }
 
-/** The folder of config.yaml for this process: machinesBaseOf of its environment, working folder and CLI. */
+/** The machine state base for this process, including its sealed files. */
 export const machinesBase = (cwd: string = process.cwd()): string =>
     machinesBaseOf({ localRoot: process.env[LOCAL_ROOT_ENV], opsDir: process.env.STARCI_OPS_DIR, home: harnessHomeOf(cwd), checkout: builtCheckout() })
 
-/** config.yaml of this host: `<machinesBase>/config.yaml`. */
-export const machinesFile = (): string => join(machinesBase(), "config.yaml")
+const regular = (path: string, kind: "directory" | "file"): boolean => {
+    const stat = lstatSync(path, { throwIfNoEntry: false })
+    if (stat === undefined) return false
+    if (kind === "directory" ? !stat.isDirectory() : !stat.isFile()) throw new Refusal("MACHINES_INVALID", `${path} must be a regular ${kind}, not a link`)
+    return true
+}
+
+const customConfigDir = (): string | undefined => {
+    if (process.env[LOCAL_ROOT_ENV]) return undefined
+    const dir = process.env.STARCI_CONFIG_DIR
+    if (!dir) return undefined
+    if (!isAbsolute(dir) || insideNodeModules(dir)) throw new Refusal("MACHINES_INVALID", "STARCI_CONFIG_DIR must be an absolute directory outside node_modules")
+    return resolve(dir)
+}
+
+/** Private configuration for a checkout and its lanes. An isolated local root contains all of its own files. */
+export const configDir = (): string => {
+    const dir = customConfigDir() ?? join(process.env[LOCAL_ROOT_ENV] ? machinesBase() : dirname(machinesBase()), "config")
+    if (regular(dir, "directory")) regular(join(dir, "vps"), "directory")
+    return dir
+}
+
+const settingsPaths = (): { target: string; source?: string } => {
+    const target = join(configDir(), "settings.yaml")
+    regular(target, "file")
+    if (customConfigDir() !== undefined) return { target }
+    const source = join(machinesBase(), "config.yaml")
+    return regular(source, "file") ? { target, source } : { target }
+}
+
+/** Read and write one file throughout the transition. Never silently choose between two independently edited files. */
+export const machinesFile = (): string => {
+    const { target, source } = settingsPaths()
+    if (!source) return target
+    if (existsSync(target)) throw new Refusal("MACHINES_INVALID", `both ${target} and ${source} exist; run starci config migrate to check the conflict`)
+    return source
+}
 
 /** The sealed file a machine's generated keys are sealed in when it is no managed server of ops/vps/servers: `<machinesBase>/machines/<name>.enc.yaml`. */
 export const machineSealedFile = (name: string): string => join(machinesBase(), "machines", `${name}.enc.yaml`)
 
-/** What config.yaml holds, as read: the file, whether it exists, and its machines (without the synthesized `local`). */
+/** What settings.yaml holds, as read: the file, whether it exists, and its machines (without the synthesized `local`). */
 export interface MachinesRead {
     readonly file: string
     readonly exists: boolean
     readonly doc: MachinesFile
 }
 
-/** Reads config.yaml; an absent file is an empty one. A file that is not the schema is refused naming the problem (never a value). */
-export const readMachines = (file: string = machinesFile()): MachinesRead => {
-    if (!existsSync(file)) return { file, exists: false, doc: { schema: "starci/machines@1", machines: {} } }
+const parseMachines = (file: string, content: string): MachinesFile => {
     let raw: unknown
     try {
-        raw = parse(readFileSync(file, "utf8"))
-    } catch (error: unknown) {
-        throw new Refusal("MACHINES_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
+        raw = parse(content)
+    } catch {
+        throw new Refusal("MACHINES_INVALID", `${file} is not readable YAML`)
     }
     const parsed = fileSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("MACHINES_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
-    return { file, exists: true, doc: parsed.data }
+    if (!parsed.success) throw new Refusal("MACHINES_INVALID", `${file} is invalid for starci/machines@1 (${parsed.error.issues[0]?.code ?? "schema"})`)
+    return parsed.data
+}
+
+/** Reads settings.yaml. A missing file means an empty machine list. No malformed value is printed. */
+export const readMachines = (file: string = machinesFile()): MachinesRead => {
+    if (!regular(file, "file")) return { file, exists: false, doc: { schema: "starci/machines@1", machines: {} } }
+    return { file, exists: true, doc: parseMachines(file, readFileSync(file, "utf8")) }
 }
 
 /** Every machine: the file's, with `local` read as `fallback` when the file does not list it. */
@@ -141,13 +181,95 @@ export const allMachines = (read: MachinesRead, fallback: Pick<Machine, "roles" 
     ...Object.fromEntries(Object.entries(read.doc.machines).filter(([name]) => name !== LOCAL)),
 })
 
-/** Writes config.yaml atomically (a temp file renamed over it), with its header; the folder is made when absent. */
+/** Refuse tracked or unignored local settings, including a custom directory nested inside another checkout. */
+export const checkPrivate = (file: string, root: string = dirname(dirname(file))): void => {
+    const path = relative(root, file)
+    if (isAbsolute(path) || path.split(sep)[0] === "..") throw new Refusal("MACHINES_INVALID", `${file} is outside the configuration root`)
+    regular(file, "file")
+    let existing = dirname(resolve(file))
+    while (!existsSync(existing) && existing !== dirname(existing)) existing = dirname(existing)
+    const physical = realpathSync(existing)
+    const target = join(physical, relative(existing, file))
+    if (insideNodeModules(target)) throw new Refusal("MACHINES_INVALID", "configuration files cannot be written inside node_modules")
+    let checkout = physical
+    while (!existsSync(join(checkout, ".git"))) {
+        if (dirname(checkout) === checkout) return
+        checkout = dirname(checkout)
+    }
+    if (captureGitSync(["check-ignore", "--quiet", "--", relative(checkout, target)], checkout).exitCode !== 0) {
+        throw new Refusal("MACHINES_INVALID", `${file} must be private and ignored by git before writing`)
+    }
+}
+
+const storeSettings = (file: string, content: string, create: boolean): void => {
+    checkPrivate(file)
+    parseMachines(file, content)
+    mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
+    const temp = `${file}.${randomUUID()}.tmp`
+    writeFileSync(temp, content, { encoding: "utf8", flag: "wx", mode: 0o600 })
+    try {
+        if (create) linkSync(temp, file)
+        else renameSync(temp, file)
+    } finally {
+        if (existsSync(temp)) unlinkSync(temp)
+    }
+}
+
+/** Writes settings.yaml atomically with a header. */
 export const writeMachines = (file: string, doc: MachinesFile): void => {
-    mkdirSync(dirname(file), { recursive: true })
+    if (file !== machinesFile()) throw new Refusal("MACHINES_INVALID", "machine settings moved during this operation; reload them before writing")
     const header = "# The machines of this harness host, written by `starci vps add|set|remove` (contexts/harness/host.md \"Machines\").\n# Never pushed: it holds addresses, users, ports and key paths. No secret is ever written here.\n"
-    const temp = `${file}.${String(process.pid)}.tmp`
-    writeFileSync(temp, header + stringify(doc), "utf8")
-    renameSync(temp, file)
+    storeSettings(file, header + stringify(doc), false)
+}
+
+/** The local-only steps of config migrate. The result never includes a setting or a machine name. */
+export interface SettingsMigration {
+    readonly target: string
+    readonly source?: string
+    readonly backup?: string
+    readonly steps: string[]
+    readonly executed: boolean
+}
+
+/** Initialize the private config tree or migrate its validated settings byte for byte, retaining a recovery copy. */
+export const migrateSettings = (execute: boolean): SettingsMigration => {
+    const paths = settingsPaths()
+    const { target, source } = paths
+    const vps = join(dirname(target), "vps")
+    const steps: string[] = []
+    checkPrivate(target)
+    const hasTarget = regular(target, "file")
+    const content = source ? readFileSync(source, "utf8") : "schema: starci/machines@1\n"
+    if (source) parseMachines(source, content)
+    if (hasTarget) {
+        readMachines(target)
+        if (source && readFileSync(target, "utf8") !== content) throw new Refusal("MACHINES_INVALID", `${target} and ${source} differ; reconcile them before migrating`)
+    } else {
+        steps.push(source ? `copy ${source} to ${target}` : `create ${target}`)
+    }
+    if (!regular(vps, "directory")) steps.push(`create ${vps}`)
+    const backup = source ? `${source}.bak` : undefined
+    if (source && backup) {
+        if (regular(backup, "file")) throw new Refusal("MACHINES_INVALID", `${backup} already exists; preserve it elsewhere before migrating`)
+        steps.push(`archive ${source} as ${backup}`)
+    }
+    if (execute && steps.length > 0) {
+        mkdirSync(dirname(target), { recursive: true, mode: 0o700 })
+        mkdirSync(vps, { recursive: true, mode: 0o700 })
+        if (!hasTarget) storeSettings(target, content, true)
+        if (source && backup) {
+            // Do not clobber a competing backup. An interrupted copy leaves both originals for conflict resolution.
+            if (readFileSync(target, "utf8") !== content || readFileSync(source, "utf8") !== content) {
+                throw new Refusal("MACHINES_INVALID", "machine settings changed during migration; reconcile the files before retrying")
+            }
+            linkSync(source, backup)
+            if (readFileSync(backup, "utf8") !== content || readFileSync(source, "utf8") !== content) {
+                throw new Refusal("MACHINES_INVALID", "the original changed during backup; both files have been preserved")
+            }
+            unlinkSync(source)
+        }
+    }
+    return { ...paths, ...(backup ? { backup } : {}), steps, executed: execute }
 }
 
 /** Whether a machine is this host (`local`) or a server. */
@@ -156,11 +278,11 @@ export const siteOf = (name: string): "local" | "remote" => (name === LOCAL ? "l
 /** One machine by name, refused (HOST_MACHINE_UNKNOWN) naming the known ones and how to add it. */
 export const machineNamed = (machines: Readonly<Record<string, Machine>>, name: string): Machine => {
     const found = machines[name]
-    if (found === undefined) throw new Refusal("HOST_MACHINE_UNKNOWN", `no machine ${name} in config.yaml (machines: ${Object.keys(machines).join(", ")}); add it with \`starci vps add ${name} --host <addr> --user <user> --roles <r1,r2>\``)
+    if (found === undefined) throw new Refusal("HOST_MACHINE_UNKNOWN", `no machine ${name} in settings.yaml (machines: ${Object.keys(machines).join(", ")}); add it with \`starci vps add ${name} --host <addr> --user <user> --roles <r1,r2>\``)
     return found
 }
 
-/** A key path as config.yaml keeps it: absolute, forward slashes. */
+/** A key path as settings.yaml keeps it: absolute, forward slashes. */
 export const keyPath = (path: string): string => resolve(path).replaceAll("\\", "/")
 
 /**

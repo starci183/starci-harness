@@ -29,7 +29,7 @@ const remote = (id: string): Placement => {
     return placement
 }
 
-/** A temp state base for config.yaml with one machine `box-1` (app-host, monitor, edge); STARCI_LOCAL_ROOT is restored after. */
+/** A temp state base for settings.yaml with one machine `box-1` (app-host, monitor, edge); STARCI_LOCAL_ROOT is restored after. */
 const boxScope = (t: { after: (fn: () => void) => void }): MachineScope => {
     const saved = process.env.STARCI_LOCAL_ROOT
     const dir = mkdtempSync(join(tmpdir(), "starci-drift-"))

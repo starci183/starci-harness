@@ -2,6 +2,8 @@ node_modules/
 dist/
 *.tsbuildinfo
 .runtime/
+# Per-installation settings and VPS declarations live only on this machine.
+/config/
 # Secrets stay on the machine: secret.env at the root (and any env file) is never tracked; secret.env.example names its keys
 # (policy/security.yaml says who may read them).
 *.env
@@ -23,3 +25,5 @@ cli/LICENSE
 ops/vps/servers/*.yaml
 !ops/vps/servers/example.yaml
 ops/vps/cloudflare.enc.yaml
+# Local legacy v1 files remain readable during migration.
+/ops/vps/install/*.yaml

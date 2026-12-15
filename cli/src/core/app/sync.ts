@@ -1,3 +1,4 @@
+import { checkAppPlacement } from "../../harness/vps/app-placement.js"
 import { defineVerb, WRITERS } from "../../shared/verb.js"
 import { FORWARDED, runHfs } from "./hfs.js"
 
@@ -10,5 +11,8 @@ export const appSyncVerb = defineVerb({
     schema: "starci/app-sync@1",
     forward: true,
     flags: FORWARDED,
-    run: (context, flags) => runHfs(context, "sync", flags.args, false),
+    run: (context, flags) => {
+        checkAppPlacement(context.cwd)
+        return runHfs(context, "sync", flags.args, false)
+    },
 })

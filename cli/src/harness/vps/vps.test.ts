@@ -55,7 +55,7 @@ void test("the example server validates; a bad id, an unknown os and a file name
 
 void test("the inventory lists real servers only, never the example or a sealed file, and an unknown id names the known ones", (t) => {
     const dir = mkdtempSync(join(tmpdir(), "vps-inventory-"))
-    // The inventory also lists this host's config.yaml machines: an empty state base, so the host's own never leak in.
+    // The inventory also lists this host's settings.yaml machines: an empty state base, so the host's own never leak in.
     const savedState = process.env.STARCI_LOCAL_ROOT
     process.env.STARCI_LOCAL_ROOT = join(dir, "state")
     t.after(() => {
@@ -373,7 +373,7 @@ void test("the secret scan refuses a tracked server file and a password key anyw
 
 void test("an empty inventory folder lists nothing", (t) => {
     const dir = mkdtempSync(join(tmpdir(), "vps-empty-"))
-    // The inventory also lists this host's config.yaml machines: an empty state base, so the host's own never leak in.
+    // The inventory also lists this host's settings.yaml machines: an empty state base, so the host's own never leak in.
     const savedState = process.env.STARCI_LOCAL_ROOT
     process.env.STARCI_LOCAL_ROOT = join(dir, "state")
     t.after(() => {

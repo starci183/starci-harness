@@ -76,7 +76,7 @@ interface Reach {
 
 const POLL_MS = 10_000
 
-/** A store that opens nothing: a config.yaml machine logs in with its key file, so its session needs no sealed login. */
+/** A store that opens nothing: a settings.yaml machine logs in with its key file, so its session needs no sealed login. */
 const lazyStore = (): (() => Promise<SealedStore>) => {
     let opened: Promise<SealedStore> | undefined
     return () => (opened ??= ownerStore())
@@ -513,7 +513,7 @@ const awaitHealthy = async (scope: MachineScope, reach: Reach | null, id: string
     }
 }
 
-/** Records the adopted services in config.yaml (what runs, as what, since when); nothing else of the entry changes. */
+/** Records the adopted services in settings.yaml (what runs, as what, since when); nothing else of the entry changes. */
 const recordAdopted = (scope: MachineScope, states: readonly ServiceState[]): void => {
     const adopted = states.filter((state) => state.state === "adopted")
     if (adopted.length === 0) return

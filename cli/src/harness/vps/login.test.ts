@@ -1,5 +1,5 @@
 // How a server's login is resolved (vps/fleet.ts loginOf, contexts/harness/managed-vps.md "Machines and roles"), without a server or sops: a
-// config.yaml machine with a key file logs in with it; an inventory server with its sealed login; a config.yaml machine with no key file
+// settings.yaml machine with a key file logs in with it; an inventory server with its sealed login; a settings.yaml machine with no key file
 // is refused VPS_LOGIN_MISSING naming what is absent and how to give it a login, never by a sealed key its file was never meant to hold.
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -30,7 +30,7 @@ const storeOf = (files: Readonly<Record<string, Readonly<Record<string, string>>
     }
 }
 
-/** A temp state base (config.yaml) and a temp inventory folder; STARCI_LOCAL_ROOT is restored after. */
+/** A temp state base (settings.yaml) and a temp inventory folder; STARCI_LOCAL_ROOT is restored after. */
 const withState = (t: { after: (fn: () => void) => void }): { readonly state: string; readonly inventory: string } => {
     const saved = process.env.STARCI_LOCAL_ROOT
     const state = mkdtempSync(join(tmpdir(), "starci-login-"))
@@ -47,7 +47,7 @@ const withState = (t: { after: (fn: () => void) => void }): { readonly state: st
 
 const example = readFileSync(join(opsDir, "vps", "servers", "example.yaml"), "utf8")
 
-void test("a config.yaml machine with a key file logs in with it as its user, the host key from the user's known_hosts; nothing sealed is opened", (t) => {
+void test("a settings.yaml machine with a key file logs in with it as its user, the host key from the user's known_hosts; nothing sealed is opened", (t) => {
     const { state, inventory } = withState(t)
     const key = join(state, "id_test")
     writeFileSync(key, "KEY-FILE-CONTENT")
@@ -64,13 +64,13 @@ void test("a config.yaml machine with a key file logs in with it as its user, th
 
 void test("an imported machine whose inventory files are not in the ops folder, with no key file, is refused VPS_LOGIN_MISSING with the two ways out", (t) => {
     const { state, inventory } = withState(t)
-    // Imported from an inventory file kept elsewhere: config.yaml takes its address, user and port, and the sealed login stays beside that file.
+    // Imported from an inventory file kept elsewhere: settings.yaml takes its address, user and port, and the sealed login stays beside that file.
     const elsewhere = join(state, "sv-x.yaml")
     writeFileSync(elsewhere, example.replace("id: example", "id: sv-x").replace("sshPort: 22", "sshPort: 9999\nuser: root"))
     registerMachine({ name: "sv-x", import: elsewhere, roles: "monitor,ci" }, opsDir)
     const server = loadServer(policy, "sv-x", inventory)
     assert.equal(server.login, undefined)
-    assert.match(server.loginGap ?? "", /config\.yaml gives sv-x no sshKey; it was imported from the managed server sv-x, whose inventory files \(sv-x\.yaml and sv-x\.enc\.yaml/)
+    assert.match(server.loginGap ?? "", /settings\.yaml gives sv-x no sshKey; it was imported from the managed server sv-x, whose inventory files \(sv-x\.yaml and sv-x\.enc\.yaml/)
     // Its own sealed file holds only what was generated for it (a stack's passwords), as after a first `monitor up --execute`.
     const store = storeOf({ [server.sealedFile]: { monitorGrafanaAdminPassword: "generated" } })
     mkdirSync(dirname(server.sealedFile), { recursive: true })

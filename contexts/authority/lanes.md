@@ -30,11 +30,11 @@ resort. Every slot of the host is a row of ONE store, machine.sqlite, that every
 Two layers bound the host's work. The heavy-command governor ([cli/README.md](../../cli/README.md) "Heavy-command governor") is the owner's
 rule: one heavy slot per 16 GB of the host's RAM (`heavy.gbPerSlot`, 4 on a 64 GB host), and each heavy command (a tsc, an eslint, a build, an
 install, a test run) holds one while it runs, whichever checkout or installed CLI starts it; a gate that runs several in turn takes one for each
-step, and a running web or api server takes none. Nothing starts while the drive has under the host's disk floor free (`host.diskFloorMb` of config.yaml, else
+step, and a running web or api server takes none. Nothing starts while the drive has under the host's disk floor free (`host.diskFloorMb` of settings.yaml, else
 `heavy.diskFloorMb`), nor while the free commit, less what the commands just admitted and the command itself plan, is under `heavy.commitFloorMb` of
 ops/liveness.yaml. The lane slots of `ops/slots.yaml` coordinate the lanes themselves: `npm` (an install), `gate` (a full `app check` or a push), `shoot` (a
 shot or a look), `stack` (the shared stack and its main checkout). Early in every `lane gate`, while the drive still has room, a warning shows when the lanes
-drive has under `host.diskWarnMb` free (config.yaml, else `heavy.diskWarnMb` of ops/liveness.yaml, 50 GB; never under the floor): it lists the landed lanes whose
+drive has under `host.diskWarnMb` free (settings.yaml, else `heavy.diskWarnMb` of ops/liveness.yaml, 50 GB; never under the floor): it lists the landed lanes whose
 worktrees can be removed and the command that removes each, and deletes nothing (cli/src/harness/disk-warning.ts). Each kind has a count, and some a burst
 opened only with free RAM.
 

@@ -84,7 +84,7 @@ embeddings-gate cloudflared-embeddings` from the one process `host up` uses (the
 
 ## Roles and machines
 
-One command brings a host up, with no question asked; the machines live in a local config.yaml, because the repository is pushed and
+One command brings a host up, with no question asked; the machines live in a local settings.yaml, because the repository is pushed and
 shared; a machine hosts one or more roles, at least one.
 
 ### Roles
@@ -113,23 +113,37 @@ until then it reads `unbuilt` (`HOST_SERVICE_UNBUILT`) and nothing is deployed f
 
 ### Host settings
 
-The settings of this host as a machine live in the `host` block of the same config.yaml, never in the repository, and every CLI copy of the
-machine (the harness checkout, a lane worktree, a CLI installed in an app's `node_modules`, which finds config.yaml through the harness home above
-its working folder) reads them fresh at each use (`harness/host-settings.ts`):
+The private `config/` folder belongs to one harness installation. Its `settings.yaml` holds the `host` block, read fresh at
+each use by `harness/host-settings.ts`. The files in `config/vps/` declare infrastructure per server. Git ignores the
+whole folder. `checkPrivate` in `harness/machines.ts` refuses writes to tracked or unignored settings inside a checkout.
+Machine keys, ledgers and logs keep their own locations.
+
+`harness/machines.ts` resolves the directory in order:
+
+1. `STARCI_LOCAL_ROOT/config` for a fully isolated state root, including tests.
+2. `STARCI_CONFIG_DIR`, an absolute private directory outside `node_modules`. An installed CLI can select the folder this
+   way without changing its state root. It uses that directory alone.
+3. `config/` under the main checkout of the harness found through `STARCI_OPS_DIR`, then the working folder's harness home,
+   then the CLI's source checkout. All linked worktrees resolve to the same installation.
+
+`starci config migrate` prints the plan without values. With `--execute` it initializes the folder or copies a validated
+`<state>/config.yaml` to `config/settings.yaml` and archives the source as `<state>/config.yaml.bak`. A sole source file
+serves reads and writes until the move. Two differing files or an occupied backup path refuse migration. A matching
+partial copy can finish the archive. The operation reaches no VPS. The local settings file takes this shape:
 
 ```yaml
+schema: starci/machines@1
 host:
   diskFloorMb: 15360   # the free space a heavy command's drive keeps; over heavy.diskFloorMb of ops/liveness.yaml, the default
   diskWarnMb: 51200    # under this much free, lane gate warns early and lists the landed worktrees that can be removed; over heavy.diskWarnMb of ops/liveness.yaml
 ```
 
-A host with no config.yaml (a CI runner) reads every default.
+A host with no settings.yaml (a CI runner) reads every default.
 
 ### Machines
 
-A machine is an entry of **config.yaml** in the harness home's state (`<main checkout>/.runtime/config.yaml`, or `STARCI_LOCAL_ROOT`),
-written only by the CLI and never pushed. The home is found as the fleet's ops/ is: `STARCI_OPS_DIR`'s checkout, else the harness home of
-the working folder, else the checkout the CLI is built in; a published CLI's own package is never it, and with none found `vps add` refuses.
+A machine is an entry of [settings.yaml](#host-settings) written by the CLI. A published CLI's own package is never
+its configuration directory. With no configuration home `vps add` refuses.
 A remote machine always has a login user: `--user`, or the `user:` of the inventory file it imports (with its `sshPort`). `local` (this host) is always present, with roles `starci` (sonar, registry, embed with its
 tunnel) and `dev`, until the owner changes it.
 
@@ -139,10 +153,10 @@ tunnel) and `dev`, until the owner changes it.
 | `starci vps set <name> --roles +starci.sonar,-starci.embed` | `app-host,starci` replaces the roles, `+monitor`/`-edge` adds or removes one, `+role.service`/`-role.service` turns one service on or off against its role's default; `--host`, `--user`, `--port`, `--ssh-key` change the login |
 | `starci vps list` · `vps show <name>` · `vps remove <name>` | list the machines (and the fleet's health), show one with the services its roles turn on, forget one (the server is untouched; `local` stays) |
 
-config.yaml keeps the key's path, never the key. A machine that is no inventory file logs in with that key as its user, its host key pinned
+settings.yaml keeps the key's path, never the key. A machine that is no inventory file logs in with that key as its user, its host key pinned
 by the user's own `~/.ssh/known_hosts` (StrictHostKeyChecking stays on). The keys a deploy generates (an embeddings gate key, Grafana's admin
 password) are sealed to the owner key in `<shared state>/machines/<name>.enc.yaml`, or in the managed server's `<id>.enc.yaml`. Every vps verb
-takes a config.yaml machine as a managed server.
+takes a settings.yaml machine as a managed server.
 
 ### `host up|status|doctor --host <name>`
 
@@ -162,7 +176,7 @@ takes a config.yaml machine as a managed server.
   `docker service rollback` of each of its Swarm services (never `docker stack rm`; a host-compose project keeps no previous version and stays
   for inspection). A secret rotated in a sealed file is not seen by the comparison (its value is never opened for a read); a host-stack
   service of `local` has no config drift (compose up --no-recreate). The owner's rule for an ADOPTED service holds: one running under
-  another name (traefik and portainer on sv-hk-1) is recorded in config.yaml (`adopted`) and checked, never redeployed or restarted, its
+  another name (traefik and portainer on sv-hk-1) is recorded in settings.yaml (`adopted`) and checked, never redeployed or restarted, its
   config never compared and its image drift reported only. A missing one goes to its deployer (the generated keys sealed from the key
   model), then `host up` waits for its health and, when it never turns healthy, rolls it back (`docker stack rm`, `compose down`, or a stop
   of the ops/host.yaml services; volumes stay; `--no-rollback` keeps it for inspection). A monitoring stack that runs without a component is
@@ -191,8 +205,8 @@ environments:
 ```
 
 `starci app check --env prod` (every unit that declares it) and `starci app stack deploy` (its unit) judge it against this
-host's config.yaml: `HOST_SERVICE_MISSING` when no machine of a need's list hosts the service (an approved deploy refusal), `HOST_ROLE_MISSING`
-when the server it lands on lacks `app-host`, `HOST_MACHINE_UNKNOWN` when config.yaml does not know it. A host with no config.yaml (a CI
+host's settings.yaml: `HOST_SERVICE_MISSING` when no machine of a need's list hosts the service (an approved deploy refusal), `HOST_ROLE_MISSING`
+when the server it lands on lacks `app-host`, `HOST_MACHINE_UNKNOWN` when settings.yaml does not know it. A host with no settings.yaml (a CI
 runner) says the judgement was skipped: the machines are the owner host's, never the repository's. The schema is
 `$defs.environment.hostServices` of @starci/hfs `application-stacks.schema.yaml`; the render ignores the block.
 

@@ -122,6 +122,17 @@ names. A server of the owner's own fleet is managed by the harness, not by the a
 opens its doors, and `starci vps grant` hands the app a deploy user of its own, sealed into the `vps` member of PROJECT-STACKS-5
 ([harness/managed-vps.md](../harness/managed-vps.md)); the app never holds that server's root.
 
+**Managed placement.** In `application-stacks.yaml`, `k3ses.<guest>` requests a VM with `vps` (the managed host's id),
+`size: {vcpu, memoryGiB, diskGiB}` and optionally `terraform` (a directory under `terraform/`). Each guest has at least one
+staging or production k3s unit. Every such unit selects its guest with `deploy.remote.host`, its own namespace on that guest with
+`deploy.k3s.namespace`, and its Helm chart with `deploy.k3s.chart`. A pending cutover stays pending (PROJECT-STACKS-20).
+
+The request belongs to `ci.github.repository` with explicit `ci.github.visibility`. A private repository can request runners
+through `ci.runner` with `use: self-hosted` or `variable`, `vps`, a positive `count` and custom `labels` ([The runner](cicd.md#the-runner)).
+An app using the shared remote builder pairs `ci.imageBuilder: remote` with `ci.buildkit.vps`. The declaration grants no access.
+`app check`, `app sync`, `app release` and `app stack deploy` check these bindings when the app declares `k3ses`, `ci.buildkit`,
+`ci.runner.vps` or `ci.runner.count` (`cli/src/harness/vps/app-placement.ts`, `APP_PLACEMENT_INVALID`).
+
 **Scheduled work.** Swarm has no native schedule, so recurring work stays inside the app: the back end's queue
 scheduler (BE-QUEUES-3), a `platform/jobs` tick (BE-JOBS-6) that enqueues through the queue outbox, or a declared `replicated-job`
 component that runs a named back-end CLI action on a cron `schedule`, started by a declared `role: scheduler`

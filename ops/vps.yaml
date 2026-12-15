@@ -160,7 +160,7 @@ health:
   memoryAlertPercent: 90
 # The GitHub Actions runners of a machine with the role ci (ops/host-roles.yaml `ci.gh-runners`, deployed by `starci host up --host <name>`;
 # contexts/harness/managed-vps.md "GitHub Actions runners", contexts/project/cicd.md "The runner"). The machine's own settings (`repos`, `count`,
-# `labels`) live in its config.yaml entry (`starci vps set <name> --setting ci.gh-runners.repos=<owner>/<name>`). The runners may share a box with an
+# `labels`) live in its settings.yaml entry (`starci vps set <name> --setting ci.gh-runners.repos=<owner>/<name>`). The runners may share a box with an
 # environment's stack because their user is never in the host's `docker` group: jobs talk to a rootless Docker of that user alone, every process of
 # the user runs in one systemd slice capped by `capacity`, and its home is a disk image of its own, so a job can neither reach the host's Docker
 # and its stacks and secrets, nor starve the apps of memory, CPU or disk.

@@ -115,6 +115,7 @@ import { hostDoctorVerb } from "./core/host/doctor.js"
 import { hostUninstallVerb } from "./core/host/uninstall.js"
 import { vpsDoctorVerb, vpsListVerb } from "./core/vps/read.js"
 import { vpsInstallVerb, vpsScanVerb, vpsVerifyVerb } from "./core/vps/install.js"
+import { vpsImportVerb, vpsPlanVerb, vpsSchemaVerb } from "./core/vps/placement.js"
 import { vpsExecVerb } from "./core/vps/exec.js"
 import { vpsBootstrapVerb, vpsSwarmVerb, vpsUiVerb } from "./core/vps/act.js"
 import { vpsAddVerb, vpsGrantVerb, vpsRevokeVerb } from "./core/vps/access.js"
@@ -128,6 +129,7 @@ import { vpsDeployKeyVerb, vpsSealVerb } from "./core/vps/seal.js"
 import { configListVerb } from "./core/config/list.js"
 import { configGetVerb } from "./core/config/get.js"
 import { configSetVerb } from "./core/config/set.js"
+import { configMigrateVerb } from "./core/config/migrate.js"
 import { uiVerb } from "./core/ui/serve.js"
 import { dnaCheckVerb } from "./core/dna/check.js"
 import { depsCheckVerb } from "./core/deps/check.js"
@@ -296,6 +298,9 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     vpsRemoveVerb,
     vpsBootstrapVerb,
     vpsInstallVerb,
+    vpsImportVerb,
+    vpsPlanVerb,
+    vpsSchemaVerb,
     vpsScanVerb,
     vpsVerifyVerb,
     vpsExecVerb,
@@ -315,6 +320,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     configListVerb,
     configGetVerb,
     configSetVerb,
+    configMigrateVerb,
     uiVerb,
     dnaCheckVerb,
     depsInstallLocalVerb,

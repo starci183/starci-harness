@@ -1,7 +1,7 @@
 ---
 name: install-vps
 description: >-
-  Install or repair a managed VPS the StarCi way: read the server's one file ops/vps/install/<id>.yaml and the box's facts
+  Install or repair a managed VPS the StarCi way: read the server's one file config/vps/<id>.yaml and the box's facts
   (`starci vps scan <id>`), then call the `starci vps` primitives (vps bootstrap, vps install <component>, vps swarm init,
   host up --host), each a dry run first and --execute only with the owner's yes, and end with `vps verify <id>` green.
   Use on an explicit /install-vps <id> request, or when the owner asks to "cài VPS", "dựng server", "sửa server" or install the
@@ -41,19 +41,25 @@ The goal is that the file's `verify` URLs answer 200.
 | `starci vps install docker <id>` | Docker, through bootstrap (it adopts an engine already there) |
 | `starci vps install edge <id> [--ip <addr>]` | Traefik on 80/443 (`vps edge up`), then its secondary address (`vps edge address`) |
 | `starci vps install monitor <id>` | the monitoring stack (`vps monitor up`) |
-| `starci vps install buildkit <id> [--repo <r>]...` | the remote BuildKit on in config.yaml, `host up`, a build key per repository |
+| `starci vps install buildkit <id> [--repo <r>]...` | the remote BuildKit on in settings.yaml, `host up`, a build key per repository |
 | `starci vps install runners <id> --repo <r>... [--count <n>] [--label <l>]...` | the GitHub runners on with their settings, `host up` |
 | `starci vps install k3s <id>` | refused: k3s is declared, not built (a lane of its own) |
 | `starci vps swarm init <id>` | a one-manager swarm and the edge network |
 | `starci host up --host <id>` | every missing service of the machine's roles, each with its rollback; running ones adopted |
-| `starci vps verify <id>` | the file validates, config.yaml matches it, every verify URL answers 200 |
+| `starci vps plan <id> [--app <checkout>]...` | offline platform, addon, runner and VM budget, one app checkout per flag |
+| `starci vps verify <id>` | declarative checks and HTTPS probes, plus the machine role comparison for legacy v1 |
 | `starci vps exec <id> --script <file>` | the escape hatch, as above |
 
 ## 1. The file
 
-- `starci vps verify <id>` validates `ops/vps/install/<id>.yaml` (schema, role catalog, settings), prints the `vps add|set` that
-  writes it into this host's config.yaml when they differ, and the verify URLs' answers now. It reaches no server.
-- No file yet: write it in a lane (`lane/h-install-<id>`) from the example in managed-vps.md "Install from one file", and land it.
+- Use the private `config/vps/<id>.yaml`. Initialize the directory with `starci config migrate` (preview first), then import a reviewed file with
+  `starci vps import <id> --from <config-folder>` (add `--execute` to create it). Keep this directory out of git.
+- Start offline with `starci vps plan <id> --app <checkout>` for all participating checkouts. Include unrelated reservations via
+  `--reserved cpus,memoryGiB,diskGiB`. Reconcile the result with the scan, disk usage and existing assignments before any change.
+  A passing plan gives no authority to allocate resources. An omitted app or disabled addon never requests removal.
+- Compare every addon with its named platform and deployed limits. Use the owner verb for the component. Legacy role writes do not
+  implement per-repository labels or counts. Never collapse several projects into a machine-wide runner setting.
+- `starci vps verify <id>` validates the local file and probes declared HTTPS URLs. A v1 file is used only when no v2 file exists.
 - No inventory entry yet (`VPS_SERVER_UNKNOWN` or a login refusal): the owner runs `starci vps add <id> ...` (managed-vps.md "Keys,
   never passwords"). Never ask for or type a password or a key.
 - Change what the box should run in the file, never on the box.
@@ -72,7 +78,7 @@ right.
 
 | the scan says | the file says | call |
 |---|---|---|
-| `vps verify` says config.yaml differs | any | that `starci vps add\|set ...` line (local, no `--execute`) |
+| `vps verify` says settings.yaml differs | any | that `starci vps add\|set ...` line (local, no `--execute`) |
 | `docker none` | any | `starci vps install docker <id>` (bootstrap): it installs Docker at its pin and adapts to a panel (keeps its sshd logins, adds ports to its firewall without a reload, lfd instead of fail2ban) |
 | the firewall is active and its `tcp in` lacks the ssh port, or 80/443 with `edge` on | `firewall: append` or `own` | `starci vps bootstrap <id>` (adds the ports; never reloads or restarts the firewall) |
 | `firewall none` on a box with nothing else | any | `starci vps bootstrap <id>` (writes the firewall) |
@@ -103,6 +109,6 @@ executed without that yes.
 
 ## 5. Verify
 
-`starci vps verify <id>`: green means every verify URL answers 200; it also says whether config.yaml matches the file. Then
+`starci vps verify <id>` checks the file and each declared HTTPS URL. With an empty list it checks configuration alone. Then
 `starci host status --host <id>` and `starci vps doctor <id>` read the box back. Report each primitive's outcome and each URL's answer;
 a red result is reported as red.

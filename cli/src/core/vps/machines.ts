@@ -13,9 +13,9 @@ import { OWNER } from "./shared.js"
 import type { VpsData } from "./shared.js"
 
 /**
- * The machines of this harness host (config.yaml, harness/machines.ts): `vps add <name> --host --user [--port] [--ssh-key] --roles r1,r2` registers
+ * The machines of this harness host (settings.yaml, harness/machines.ts): `vps add <name> --host --user [--port] [--ssh-key] --roles r1,r2` registers
  * one with no question asked, `vps set` changes its roles (`+starci.sonar,-starci.embed`) or its login, `vps show` prints one with the services
- * its roles turn on, `vps remove` forgets one. They write config.yaml only: no server is reached, and no secret is read or written.
+ * its roles turn on, `vps remove` forgets one. They write settings.yaml only: no server is reached, and no secret is read or written.
  */
 
 /** One machine as the verbs print it: its entry, its site and the services its roles turn on. */
@@ -35,7 +35,7 @@ export type MachineView = Readonly<{
     sealedFile: string | null
 }>
 
-/** The view of one machine of config.yaml. */
+/** The view of one machine of settings.yaml. */
 export const machineView = (catalog: HostRoles, name: string, machine: Machine): MachineView => ({
     name,
     site: siteOf(name),
@@ -76,7 +76,7 @@ interface LoginFlags {
 const loginOf = (flags: LoginFlags): Partial<Machine> => {
     const port = flags.port === undefined ? undefined : Number(flags.port)
     if (port !== undefined && (!Number.isInteger(port) || port < 1 || port > 65535)) throw new UsageError(`--port ${String(flags.port)} is no port`)
-    if (flags["ssh-key"] !== undefined && !existsSync(flags["ssh-key"])) throw new Refusal("HOST_SSH_KEY_MISSING", `--ssh-key ${flags["ssh-key"]} does not exist (config.yaml keeps the path, never the key)`)
+    if (flags["ssh-key"] !== undefined && !existsSync(flags["ssh-key"])) throw new Refusal("HOST_SSH_KEY_MISSING", `--ssh-key ${flags["ssh-key"]} does not exist (settings.yaml keeps the path, never the key)`)
     return {
         ...(flags.host === undefined ? {} : { host: flags.host }),
         ...(flags.user === undefined ? {} : { user: flags.user }),
@@ -85,7 +85,7 @@ const loginOf = (flags: LoginFlags): Partial<Machine> => {
     }
 }
 
-/** Writes one machine of config.yaml, the file's other machines kept; the entry is validated by reading the file back. */
+/** Writes one machine of settings.yaml, the file's other machines kept; the entry is validated by reading the file back. */
 const putMachine = (read: MachinesRead, name: string, machine: Machine): void => {
     writeMachines(read.file, { ...read.doc, machines: { ...read.doc.machines, [name]: machine } })
     readMachines(read.file)
@@ -100,8 +100,8 @@ export interface RegisterInput extends LoginFlags {
 }
 
 /**
- * Registers a machine in config.yaml: its login from the flags, or from an ops/vps/servers/<id>.yaml it imports (`--import <file>`, or the
- * inventory file of the same name when it exists and no --host is given), and its roles. A name config.yaml holds is refused (`vps set`
+ * Registers a machine in settings.yaml: its login from the flags, or from an ops/vps/servers/<id>.yaml it imports (`--import <file>`, or the
+ * inventory file of the same name when it exists and no --host is given), and its roles. A name settings.yaml holds is refused (`vps set`
  * changes it); `local` is this host, registered already.
  */
 export const registerMachine = (input: RegisterInput, opsDir: string = locateFleetOps()): { readonly data: VpsData; readonly lines: string[] } => {
@@ -109,14 +109,14 @@ export const registerMachine = (input: RegisterInput, opsDir: string = locateFle
     const catalog = loadHostRoles(opsDir)
     const read = readMachines()
     if (input.name === LOCAL && read.doc.machines[LOCAL] === undefined && input.host !== undefined) throw new Refusal("HOST_MACHINE_LOCAL", "local is this harness host; it needs no address (`starci vps set local --roles ...` changes its roles)")
-    if (read.doc.machines[input.name] !== undefined) throw new Refusal("HOST_MACHINE_EXISTS", `${input.name} is in config.yaml already; \`starci vps set ${input.name} --roles ...\` changes it, \`starci vps remove ${input.name}\` forgets it`)
+    if (read.doc.machines[input.name] !== undefined) throw new Refusal("HOST_MACHINE_EXISTS", `${input.name} is in settings.yaml already; \`starci vps set ${input.name} --roles ...\` changes it, \`starci vps remove ${input.name}\` forgets it`)
     const policy = loadVpsPolicy(opsDir)
     const inventoryFile = join(inventoryDir(policy, opsDir), `${input.name}.yaml`)
     const importFile = input.import ?? (input.host === undefined && existsSync(inventoryFile) ? inventoryFile : undefined)
     const imported = importFile === undefined ? {} : importedFields(parse(readFileSync(importFile, "utf8")), importFile)
     const login = { ...imported, ...loginOf(input), ...(input.os === undefined ? {} : { os: input.os }) }
     if (input.name !== LOCAL && login.host === undefined) throw new UsageError(`starci vps add ${input.name} takes --host <addr> (or --import <ops/vps/servers/<id>.yaml>)`)
-    if (input.name !== LOCAL && login.user === undefined) throw new Refusal("HOST_MACHINE_USER", `starci vps add ${input.name} cannot tell the login user: give --user <user>${importFile === undefined ? "" : ` or set user: in ${importFile}`}; config.yaml never keeps a remote machine without one`)
+    if (input.name !== LOCAL && login.user === undefined) throw new Refusal("HOST_MACHINE_USER", `starci vps add ${input.name} cannot tell the login user: give --user <user>${importFile === undefined ? "" : ` or set user: in ${importFile}`}; settings.yaml never keeps a remote machine without one`)
     if (input.roles === undefined) throw new UsageError(`starci vps add ${input.name} takes --roles <r1,r2> (roles: ${Object.keys(catalog.roles).join(", ")})`)
     const choice = applyRoles(catalog, input.name === LOCAL ? catalog.local : undefined, input.roles)
     const machine: Machine = { ...login, roles: [...choice.roles], services: { ...choice.services }, settings: {}, adopted: {} }
@@ -126,12 +126,12 @@ export const registerMachine = (input: RegisterInput, opsDir: string = locateFle
     return { data: { machine: view, file: read.file, imported: importFile ?? null }, lines: [`registered ${input.name} in ${read.file} (never pushed)${importFile === undefined ? "" : `, imported from ${importFile}`}`, ...viewLines(view), `  next: ${next}`] }
 }
 
-const NAME_FLAG = { kind: "string", summary: "the machine's name in config.yaml (local is this host)", required: true, positional: true } as const
+const NAME_FLAG = { kind: "string", summary: "the machine's name in settings.yaml (local is this host)", required: true, positional: true } as const
 
-/** `starci vps show <name>`: one machine of config.yaml with the services its roles turn on; reads only the file. */
+/** `starci vps show <name>`: one machine of settings.yaml with the services its roles turn on; reads only the file. */
 export const vpsShowVerb = defineVerb({
     path: ["vps", "show"],
-    summary: "show one machine of this host's config.yaml (never pushed): its login, roles and toggles, the services they turn on (ops/host-roles.yaml) and what host up adopted; reads only the file",
+    summary: "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (ops/host-roles.yaml) and what host up adopted; reads only the file",
     effect: "read",
     roles: EVERYONE,
     schema: "starci/vps-show@1",
@@ -144,10 +144,10 @@ export const vpsShowVerb = defineVerb({
     },
 })
 
-/** `starci vps remove <name>`: forgets a machine of config.yaml; the server, its stacks and its sealed files are untouched. */
+/** `starci vps remove <name>`: forgets a machine of settings.yaml; the server, its stacks and its sealed files are untouched. */
 export const vpsRemoveVerb = defineVerb({
     path: ["vps", "remove"],
-    summary: "forget a machine of this host's config.yaml; nothing on the server, no stack and no sealed file is touched (local cannot be removed)",
+    summary: "forget a machine of this host's settings.yaml; nothing on the server, no stack and no sealed file is touched (local cannot be removed)",
     effect: "local-write",
     roles: OWNER,
     schema: "starci/vps-remove@1",
@@ -162,10 +162,10 @@ export const vpsRemoveVerb = defineVerb({
     },
 })
 
-/** `starci vps set <name> --roles ... [--host] [--user] [--port] [--ssh-key]`: changes a machine of config.yaml. */
+/** `starci vps set <name> --roles ... [--host] [--user] [--port] [--ssh-key]`: changes a machine of settings.yaml. */
 export const vpsSetVerb = defineVerb({
     path: ["vps", "set"],
-    summary: "change a machine of this host's config.yaml: --roles app-host,starci replaces its roles, --roles +ci,-edge adds and removes roles (app-host, starci, monitor, ci, edge, dev), --roles +starci.sonar,-starci.embed turns one service on or off against its role's default, and -<role>.<service> drops a toggle kept for a service the catalog no longer has; --setting <role>.<service>.<key>=<value> overrides a service setting (ci.gh-runners.repos=<owner>/<name>, ci.gh-runners.count=6; no `=` drops it back to the default); --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
+    summary: "change a machine of this host's settings.yaml: --roles app-host,starci replaces its roles, --roles +ci,-edge adds and removes roles (app-host, starci, monitor, ci, edge, dev), --roles +starci.sonar,-starci.embed turns one service on or off against its role's default, and -<role>.<service> drops a toggle kept for a service the catalog no longer has; --setting <role>.<service>.<key>=<value> overrides a service setting (ci.gh-runners.repos=<owner>/<name>, ci.gh-runners.count=6; no `=` drops it back to the default); --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
     effect: "local-write",
     roles: OWNER,
     schema: "starci/vps-set@1",
@@ -194,7 +194,7 @@ export const vpsSetVerb = defineVerb({
     },
 })
 
-/** The machines of config.yaml as `vps list` shows them, `local` first. */
+/** The machines of settings.yaml as `vps list` shows them, `local` first. */
 export const machineRows = (): { readonly views: MachineView[]; readonly lines: string[]; readonly file: string; readonly exists: boolean } => {
     const catalog = loadHostRoles()
     const read = readMachines()
