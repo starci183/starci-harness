@@ -162,7 +162,8 @@ prove it. An agent never re-derives what lint enforces and never invents an API 
 | [hfs/](hfs/README.md) | the app shape: [slots.yaml](hfs/slots.yaml) (tree, tiers, budgets, rule parameters), [rules.yaml](hfs/rules.yaml) (one-sentence laws) | the app checks, canon lint factories, architecture machine, templates; an agent resolving `R<n>` |
 | [stack/](stack/README.md) | [fe.yaml](stack/fe.yaml) one library per front-end concern, [pins.yaml](stack/pins.yaml) exact versions | canon lint, pin gate, scaffolder |
 
-Machine-read data, each with `schema: starci/<name>@<major>`: `grammars/contract.yaml`, `vendor/parity.yaml`,
+Machine-read data uses the exact identifier `schema: starci/<name>`. A suffix fails validation. This applies to
+`grammars/contract.yaml`, `vendor/parity.yaml`,
 `vendor/wrappers.yaml`, `ui/proof/thresholds.yaml`, `hfs/slots.yaml`, `hfs/rules.yaml`, `stack/fe.yaml`,
 `stack/pins.yaml`, `vendor/pins.yaml`, and the front matter of the code topics. Everything else is Markdown
 reasoning for an agent.

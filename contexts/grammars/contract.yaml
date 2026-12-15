@@ -2,7 +2,7 @@
 # Values are the package's: a measure names the value's owner (a token read at gate time, a threshold key, a vendor
 # reference) and writes a literal only where the contract fixes it (the control heights 32, 40, 48). Vendor part names come from
 # ../vendor/parity.yaml. roles[].dna lists the mustKeep ids of the role; mustKeep (last) owns each law and measure.
-schema: starci/grammar-contract@1
+schema: starci/grammar-contract
 grammars: [core, offset-pop]          # the implementations; each has contexts/grammars/<id>.md
 base: common                          # shared renderers, anatomy, spacing and mechanics under every grammar
 

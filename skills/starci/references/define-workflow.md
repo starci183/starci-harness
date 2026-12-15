@@ -55,10 +55,10 @@ starci contract check <file>
 
 Keep it outside the product repository, in the project's state folder that `contract new` prints
 (`<runtime root>/.runtime/projects/<ledger_id>/`), for example `workflows/<id>.yaml`. Shape
-(`starci/workflow@1`, yaml or json):
+(`starci/workflow`, yaml or json):
 
 ```yaml
-schema: starci/workflow@1
+schema: starci/workflow
 id: <lower-case-key>
 goal: <the owner's goal, enriched by the scan>
 runner: orca            # or inline

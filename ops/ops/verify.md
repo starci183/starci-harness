@@ -1,5 +1,5 @@
 ---
-schema: starci/op@1
+schema: starci/op
 summary: run one suite of a lane (e2e, security, perf, an integration's live proof) and report it as json; the harness reruns it to judge the report
 floor: medium
 hostTools: [git, node, docker]

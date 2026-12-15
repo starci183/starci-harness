@@ -1,5 +1,5 @@
 ---
-schema: starci/op@1
+schema: starci/op
 summary: scaffold, implement, fix, refactor or remove a feature
 floor: medium
 hostTools: [git, node]

@@ -1,5 +1,5 @@
 ---
-schema: starci/op@1
+schema: starci/op
 summary: read the diff of a slice against its contracts and Work records, read-only, and report structured findings
 floor: medium
 hostTools: [git]

@@ -4,7 +4,7 @@
 # that file reimplements the capability instead of calling its owner. `known` lists the reimplementations that remain, each with the owner call
 # that replaces it; it only shrinks: an entry whose file no longer holds the mark is red until it is deleted. A new capability, or a second
 # legitimate home of one, is a change of this file reviewed like any rule (CONTRIB-10).
-schema: starci/capabilities@1
+schema: starci/capabilities
 capabilities:
   - id: git-outcome
     summary: a git run read as {ok, out, err}

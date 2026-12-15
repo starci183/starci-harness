@@ -7,7 +7,7 @@
 # .gitignore keeps out of git, and the secret scan refuses a tracked server file (policy/security.yaml `refusedPaths`).
 # A password is never accepted, stored or sent: every login is a key, and a key named like VPS_PASSWORD or ROOT_PASSWORD is
 # refused anywhere (policy/security.yaml `refusedKeys`).
-schema: starci/vps@1
+schema: starci/vps
 # Where the inventory lives, relative to ops/. `example` is the one tracked file of `dir`: a server file with placeholder values.
 inventory:
   dir: vps/servers
