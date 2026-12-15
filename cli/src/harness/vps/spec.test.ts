@@ -3,7 +3,7 @@ import test from "node:test"
 import { Refusal } from "../../shared/errors.js"
 import { parseVpsSpec, resolveVpsAddons, vpsSpecSchema } from "./spec.js"
 
-const file = "config/vps/box-1.yaml"
+const file = ".config/vps/box-1.yaml"
 const limits = { cpus: 1, memoryGiB: 2 }
 const host = {
     schema: "starci/vps-install",

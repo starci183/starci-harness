@@ -10,7 +10,7 @@ A host file declares what one VPS runs. It lives in the app that owns the host, 
 The verbs live in `cli/src/core/host/config.ts`, and the model lives in `cli/src/harness/host-config/`.
 
 `starci host status <host>` reads a host file when the app has one, or when `--file` is given. Otherwise it reports
-the machine's roles from `config/settings.yaml`.
+the machine's roles from `.config/settings.yaml`.
 
 ## Shape: platforms and addons
 

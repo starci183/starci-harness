@@ -1,7 +1,7 @@
 ---
 name: install-vps
 description: >-
-  Install or repair a managed VPS the StarCi way: read the server's one file config/vps/<id>.yaml and the box's facts
+  Install or repair a managed VPS the StarCi way: read the server's one file .config/vps/<id>.yaml and the box's facts
   (`starci vps scan <id>`), then call the `starci vps` primitives (vps bootstrap, vps install <component>, vps swarm init,
   host up --host), each a dry run first and --execute only with the owner's yes, and end with `vps verify <id>` green.
   Use on an explicit /install-vps <id> request, or when the owner asks to "cài VPS", "dựng server", "sửa server" or install the
@@ -52,7 +52,7 @@ The goal is that the file's `verify` URLs answer 200.
 
 ## 1. The file
 
-- Use the private `config/vps/<id>.yaml`. Initialize the directory with `starci config init` (preview first), then import a reviewed file with
+- Use the private `.config/vps/<id>.yaml`. Initialize the directory with `starci config init` (preview first), then import a reviewed file with
   `starci vps import <id> --from <config-folder>` (add `--execute` to create it). Keep this directory out of git.
 - Start offline with `starci vps plan <id> --app <checkout>` for all participating checkouts. Include unrelated reservations via
   `--reserved cpus,memoryGiB,diskGiB`. Reconcile the result with the scan, disk usage and existing assignments before any change.

@@ -187,7 +187,7 @@ void test("vps add registers a machine in settings.yaml with no question, local 
     writeFileSync(key, "not a real key, only a path settings.yaml keeps")
     const added = registerMachine({ name: "box-1", host: "203.0.113.7", user: "starci-ops", port: "2222", "ssh-key": key, roles: "app-host,starci,+starci.buildkit" }, opsDir)
     assert.match(added.lines.join("\n"), /registered box-1/u)
-    const file = readFileSync(join(dir, "config", "settings.yaml"), "utf8")
+    const file = readFileSync(join(dir, ".config", "settings.yaml"), "utf8")
     assert.match(file, /Never pushed/u)
     assert.doesNotMatch(file, /not a real key/u, "the key's path is kept, never its content")
     const box = readMachines().doc.machines["box-1"]
@@ -204,7 +204,7 @@ void test("vps add registers a machine in settings.yaml with no question, local 
     registerMachine({ name: "sv-x", import: inventory, roles: "app-host,monitor" }, opsDir)
     const imported = readMachines().doc.machines["sv-x"]
     assert.deepEqual({ server: imported?.server, user: imported?.user, port: imported?.port }, { server: "sv-x", user: "root", port: 9999 }, "the import takes the user and the port from the inventory file")
-    assert.doesNotMatch(readFileSync(join(dir, "config", "settings.yaml"), "utf8"), /\?/u, "no unknown user is ever written")
+    assert.doesNotMatch(readFileSync(join(dir, ".config", "settings.yaml"), "utf8"), /\?/u, "no unknown user is ever written")
     const userless = join(dir, "sv-y.yaml")
     writeFileSync(userless, example.replace("id: example", "id: sv-y"))
     assert.throws(() => registerMachine({ name: "sv-y", import: userless, roles: "monitor" }, opsDir), { code: "HOST_MACHINE_USER" })
@@ -217,9 +217,9 @@ void test("vps add registers a machine in settings.yaml with no question, local 
     assert.throws(() => importedFields({ schema: "starci/vps-server", id: "sv-z", host: "203.0.113.11", sshPort: "ssh" }, "f"), { code: "HOST_IMPORT_INVALID" })
 })
 
-void test("config init initializes a private config folder, respecting an isolated state root", (t) => {
+void test("config init initializes a private .config folder, respecting an isolated state root", (t) => {
     const dir = withState(t)
-    const config = join(dir, "config")
+    const config = join(dir, ".config")
     const saved = process.env.STARCI_CONFIG_DIR
     t.after(() => {
         if (saved === undefined) delete process.env.STARCI_CONFIG_DIR
@@ -245,16 +245,16 @@ void test("config init initializes a private config folder, respecting an isolat
 
 void test("private configuration inside a Git checkout refuses tracked, unignored or out-of-root paths", (t) => {
     const root = withState(t)
-    const nested = join(root, "nest", "config")
+    const nested = join(root, "nest", ".config")
     const target = join(nested, "vps", "box-1.yaml")
     assert.equal(captureGitSync(["init", "-q", "-b", "dev", root], root).exitCode, 0)
-    writeFileSync(join(root, ".gitignore"), "!/nest/\n!/nest/config/\n!/nest/config/vps/\n!/nest/config/vps/box-1.yaml\n")
+    writeFileSync(join(root, ".gitignore"), "!/nest/\n!/nest/.config/\n!/nest/.config/vps/\n!/nest/.config/vps/box-1.yaml\n")
     assert.throws(() => { checkPrivate(target, nested); }, { code: "MACHINES_INVALID" })
     assert.throws(() => { checkPrivate(join(root, "box-1.yaml"), nested); }, { code: "MACHINES_INVALID" })
     mkdirSync(dirname(target), { recursive: true })
     writeFileSync(target, "tracked")
-    assert.equal(captureGitSync(["add", "nest/config/vps/box-1.yaml"], root).exitCode, 0)
-    writeFileSync(join(root, ".gitignore"), "/nest/config/\n")
+    assert.equal(captureGitSync(["add", "nest/.config/vps/box-1.yaml"], root).exitCode, 0)
+    writeFileSync(join(root, ".gitignore"), "/nest/.config/\n")
     assert.throws(() => { checkPrivate(target, nested); }, { code: "MACHINES_INVALID" })
     assert.doesNotThrow(() => { checkPrivate(join(nested, "settings.yaml"), nested); })
 })
@@ -276,13 +276,13 @@ void test("a lane resolves its main checkout's private configuration beside the 
     delete process.env.STARCI_CONFIG_DIR
     delete process.env.STARCI_LOCAL_ROOT
     process.env.STARCI_OPS_DIR = join(lane, "ops")
-    assert.equal(configDir(), join(main, "config"))
+    assert.equal(configDir(), join(main, ".config"))
     assert.equal(machineSealedFile("box-1"), join(main, ".runtime", "machines", "box-1.enc.yaml"))
 })
 
 void test("config init preserves existing settings and creates only missing paths", (t) => {
     const dir = withState(t)
-    const file = join(dir, "config", "settings.yaml")
+    const file = join(dir, ".config", "settings.yaml")
     const original = "# machine settings\nschema: starci/machines\nhost: {diskFloorMb: 17000}\nmachines:\n  box-1: {roles: [monitor]}\n"
     mkdirSync(dirname(file))
     writeFileSync(file, original)
@@ -321,7 +321,7 @@ void test("settings are confined to the private folder and the exact machine sch
 
 void test("links cannot redirect local settings", (t) => {
     const dir = withState(t)
-    const alias = join(dir, "config")
+    const alias = join(dir, ".config")
     assert.equal(existsSync(alias), false)
     const other = join(dir, "other")
     mkdirSync(other)
@@ -332,7 +332,7 @@ void test("links cannot redirect local settings", (t) => {
 
 void test("a linked VPS directory is never used as a private installation directory", (t) => {
     const dir = withState(t)
-    const config = join(dir, "config")
+    const config = join(dir, ".config")
     const other = join(dir, "other")
     mkdirSync(config)
     mkdirSync(other)
