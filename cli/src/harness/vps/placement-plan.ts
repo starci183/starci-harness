@@ -132,7 +132,7 @@ export const planVpsPlacement = (id: string, spec: VpsSpec, apps: readonly AppPl
     const host = hostCharge(spec, overhead)
     const runners = runnerCharge(policy, ci)
     const appGuests = guestCharge(guests)
-    const spent = [host, runners, appGuests, reserved].reduce(sum, zero)
+    const spent = [host, runners, appGuests, reserved].reduce((used, charge) => sum(used, charge), zero)
     const spare = { cpus: Number((total.cpus - spent.cpus).toFixed(9)), memoryGiB: Number((total.memoryGiB - spent.memoryGiB).toFixed(9)) }
     const budget = { total, host, runners, reserved, apps: appGuests, spent, spare }
     const reasons = overages(budget, policy, guests.length > 0)
