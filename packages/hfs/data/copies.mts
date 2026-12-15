@@ -5,7 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createGitDriver } from '@starci/seed/git';
+import { manifestProblems } from '@starci/seed';
 import type { CopyRef, DriverAdapter, OpenContext } from '@starci/seed';
+import { formatPurpose } from '../runtime/scripts/hfs/rules/data-copies.mjs';
 import { starciLocalRoot } from '../runtime/engine/runtime-root.mjs';
 import { decryptionIdentity } from '../runtime/scripts/hfs/secret-init.mjs';
 import type { AgeHost } from '../runtime/scripts/hfs/secret-init.mjs';
@@ -85,7 +87,8 @@ export function openCopy(ctx: VerbContext, project: string, destination: { repos
       const shown = git(['show', `${commit}:manifest.json`]);
       if (shown.status !== 0) return null;
       try {
-        const manifest = JSON.parse(shown.stdout) as Partial<CopyManifest> & { source?: { environment?: unknown } };
+        const manifest = JSON.parse(shown.stdout) as Partial<CopyManifest> & { format?: unknown; source?: { environment?: unknown } };
+        if (manifestProblems(manifest).length || formatPurpose(manifest.format)?.purpose !== manifest.purpose) return null;
         if (typeof manifest.exportDigest !== 'string' || typeof manifest.takenAt !== 'string' || !Array.isArray(manifest.sets)) return null;
         return { takenAt: manifest.takenAt, exportDigest: manifest.exportDigest, purpose: String(manifest.purpose ?? ''), source: { environment: String(manifest.source?.environment ?? '') }, sets: manifest.sets, files: manifest.files ?? {} };
       } catch { return null; }

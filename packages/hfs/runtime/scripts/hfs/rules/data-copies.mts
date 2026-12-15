@@ -13,7 +13,7 @@
 //   HFS_DATA_COPY_INVALID   a seed-backup's file under data/ blobs/ index/ is no `*.sops.json` sops envelope; a seed-standard holds a sops
 //                           envelope or an `*.sops.json` / `*.enc.yaml` file, or its manifest says sealing; the manifest's `files` keys and the
 //                           tracked data files disagree (sealed names carry `.sops.json` when the sealing is sops-age), or its purpose and its
-//                           format name (`<name>-seed-standard@N`, `<name>-seed-backup-<env>@N`) disagree; a data file, or a file of raw/
+//                           format name (`<name>-seed-standard`, `<name>-seed-backup-<env>`) disagree; a data file, or a file of raw/
 //                           (what people author in a standard with an adapter, R434), over 4 MiB; the data files and raw/ together over
 //                           500 MiB: the data set has outgrown git and needs the s3 driver.
 // raw/ is judged like the data files for sealing (a standard holds no sealed file anywhere), for size and for the manifest, whose files index
@@ -43,8 +43,8 @@ export const RAW_TREE = 'raw/';
 export const DATA_TREES = ['data/', 'blobs/', 'index/'] as const;
 /** The suffix of a sealed data file (sops binary mode). */
 export const SEALED_SUFFIX = '.sops.json';
-/** A copy repository's format: `<name>-seed-standard@N` (group 1 set) or `<name>-seed-backup-<env>@N` (group 2 the environment). */
-const FORMAT = /^[a-z0-9][a-z0-9._-]*?(?:-seed-(standard)|-seed-backup-([a-z0-9][a-z0-9-]*))@[1-9]\d*$/u;
+/** A copy repository's format: `<name>-seed-standard` (group 1 set) or `<name>-seed-backup-<env>` (group 2 the environment). */
+const FORMAT = /^[a-z0-9][a-z0-9-]*?(?:-seed-(standard)|-seed-backup-([a-z0-9][a-z0-9-]*))$/u;
 /** A repository named by a dependency: ends -seed-standard or -seed-backup-<env> as a whole name. */
 const COPY_NAME = /(?<![A-Za-z0-9._-])[A-Za-z0-9][A-Za-z0-9._-]*-seed-(?:standard|backup-[a-z0-9][a-z0-9-]*)(?![A-Za-z0-9_-])/u;
 const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies', 'bundleDependencies', 'bundledDependencies', 'workspaces'];
@@ -149,11 +149,32 @@ export interface CopyReader { files: readonly string[]; read: (file: string) => 
 
 const drift = (message: string, file = DATA_MANIFEST): Finding => found('HFS_DATA_COPY_INVALID', file, `${message} (PROJECT-STACKS-13)`);
 
+/** A snapshot's set headers use the format of the copy, even when a store uses its own format on the wire. */
+function setSchemaFindings(manifest: Record<string, Parsed>): Finding[] {
+  if (!Array.isArray(manifest.sets)) return [drift(`${DATA_MANIFEST} sets must be a list`)];
+  const findings: Finding[] = [];
+  for (const [index, set] of manifest.sets.entries()) {
+    if (!plain(set) || typeof set.set !== 'string' || !/^[A-Za-z0-9_$.-]+$/u.test(set.set)
+      || (set.form !== 'blob' && set.form !== 'record')
+      || set.schema !== (set.form === 'blob' ? 'blob' : `${manifest.format}/${set.set}`)) {
+      findings.push(drift(`${DATA_MANIFEST} sets[${index}] needs an unversioned set name and schema blob or <format>/<set> matching its form`));
+    }
+  }
+  return findings;
+}
+
+/** A seed adapter must render a standard, even when its repeatable output agrees with the committed bytes. */
+export function standardHeaderValid(text: string): boolean {
+  const manifest = copyManifestOf(parse(text));
+  return manifest !== null && manifest.purpose === 'seed-standard'
+    && formatPurpose(manifest.format)?.purpose === 'seed-standard' && setSchemaFindings(manifest).length === 0;
+}
+
 /** HFS_DATA_COPY_INVALID: the purpose against the format name and the sealing, the `files` keys against the tracked data files. */
 function driftFindings(manifest: Record<string, Parsed>, files: readonly string[]): Finding[] {
-  const out: Finding[] = [];
+  const out = setSchemaFindings(manifest);
   const named = formatPurpose(manifest.format);
-  if (named === null) out.push(drift(`${DATA_MANIFEST} format ${JSON.stringify(manifest.format ?? null)} is neither <name>-seed-standard@<major> nor <name>-seed-backup-<env>@<major>`));
+  if (named === null) out.push(drift(`${DATA_MANIFEST} format ${JSON.stringify(manifest.format ?? null)} is neither <name>-seed-standard nor <name>-seed-backup-<env>`));
   else if (manifest.purpose !== named.purpose) out.push(drift(`${DATA_MANIFEST} purpose ${JSON.stringify(manifest.purpose ?? null)} disagrees with its format name ${String(manifest.format)}, which states ${named.purpose}`));
   else if (named.environment !== null && plain(manifest.source) && typeof manifest.source.environment === 'string' && manifest.source.environment !== named.environment)
     out.push(drift(`${DATA_MANIFEST} format ${String(manifest.format)} names the environment ${named.environment}, but source.environment is ${manifest.source.environment}`));

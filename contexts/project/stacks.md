@@ -708,7 +708,10 @@ declared age (the reset rule of PROJECT-STACKS-6). Turning a backup into a stand
 never a command. A secret a store keeps sealed by the app's own key travels still sealed, so a backup restores only where that key is
 held; a sync that finds another key refuses with a typed reason instead of re-sealing by guess.
 
-**What a copy repository holds** (the `git` driver, `@starci/seed/git`): `manifest.json` (schema `starci/data-manifest`:
+**What a copy repository holds** (the `git` driver, `@starci/seed/git`): its format is the plain repository name.
+Set schemas are `blob` for binary entries and `<format>/<set>` for records. A store may describe `postgres/products` on its wire,
+while a standard names those records `shop-seed-standard/products`. Version suffixes on either format or set schema are refused.
+The repository holds `manifest.json` (schema `starci/data-manifest`:
 the sets with counts and digests, the file index, the shard widths, the sealing and its public recipients; no value), record shards
 `data/<store>/<set>/<shard>.json`, object chunks `blobs/<store>/<set>/<aa>/<id>[.<n>].bin` and `index/<store>/<set>.json`. In a
 backup every one of them is a sops envelope (`*.sops.json`, binary mode, age) to the environment's recipients; in a standard none is.
@@ -732,7 +735,7 @@ repository and converts it there; the committed layout above stays exactly as it
 `data/` stays the record shards only; that is why the authored folder is `raw/`.
 
 The adapter contract (`@starci/seed/git`): `adapter/convert.ts` exports `convert(rawDir: string): StandardContent | Promise<StandardContent>`,
-`{format, project, entries}`, where `format` is `<repository name>@<major>` and each entry is `{store, entry}` built with `recordEntry` or
+`{format, project, entries}`, where `format` is `<repository name>` and each entry is `{store, entry}` built with `recordEntry` or
 `blobEntry` of `@starci/seed`, its store a store id of the app's `data.stores`. `adapter/main.ts` is one line,
 `process.exitCode = await runStandardAdapter(convert, process.argv.slice(2))`; `node adapter/main.ts` from the repository root (or
 `--raw <dir> --out <dir>`) renders the entries through `renderStandard`, the one git driver writing into a scratch working copy, and
@@ -773,7 +776,7 @@ export function convert(rawDir: string): StandardContent {
     }
     for (const image of readdirSync(join(dir, "images")).sort())
         entries.push({ store: "storage", entry: blobEntry("lesson-images", `lessons/${image}`, readFileSync(join(dir, "images", image)), "image/png") })
-    return { format: "shop-seed-standard@1", project: "shop", entries }
+    return { format: "shop-seed-standard", project: "shop", entries }
 }
 ```
 

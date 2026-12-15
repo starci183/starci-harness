@@ -37,7 +37,7 @@ const image = (key: string, bytes: string): StoredEntry => ({ store: 'storage', 
 
 /** A fake copy repository: each commit is what renderStandard (the one git driver) writes for its entries. */
 async function commitStandard(root: string, entries: readonly StoredEntry[], message: string): Promise<string> {
-  await renderStandard({ format: 'shop-seed-standard@1', project: 'shop', entries }, root);
+  await renderStandard({ format: 'shop-seed-standard', project: 'shop', entries }, root);
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', message);
   return git(root, 'rev-parse', 'HEAD');
