@@ -930,7 +930,7 @@ reached from the app's root, never named by the declaration alone. An adapter th
 `DatabaseStore`, a package store) is `integrations/seed/<store>.adapter.ts`, registered by its `DataSeedModule`; one that reads a domain's own
 data lives in a domain capability, registered by that capability's module, and takes the port from `@modules/integrations/seed` (an
 integration never imports the domain, BE-INFRA-3); its `command` is the argv, from the app root, of the app's own command that serves the store with `serveStore` of `@starci/seed` over the line
-protocol `starci/data-entries` (`describe`, `export <selection>`, `import <options>` with entry lines on stdin, `identity <set> <key>`), which `starci app data` runs. Every protocol line `serveStore` writes starts with `starci/data-entries ` (@starci/seed 0.3.0), so whatever else the app writes to stdout before or after it (a framework logging at shutdown) is left out; a door that marks no line is read by its JSON object lines. A store
+protocol `starci/data-entries` (`describe`, `export <selection>`, `import <options>` with entry lines on stdin, `identity <set> <key>`), which `starci app data` runs. Every protocol line `serveStore` writes starts with `starci/data-entries `. The reader ignores unrelated log output and refuses a response without a marked line. A store
 of a `seed-backup` set declares one, and so does a store a `seed-standard` fills (no project `completeness`): that command is the app's **seed door**,
 the one way the bring-up's loader writes a standard into the store (PROJECT-STACKS-13, "The loader").
 
