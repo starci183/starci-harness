@@ -33,7 +33,7 @@ import { createInterface } from 'node:readline';
 import { serveStore } from '${SEED_INDEX}';
 import { memoryStore } from '${SEED_TESTING}';
 const [id, file, ...args] = process.argv.slice(2);
-const store = memoryStore({ id, sets: existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}, format: id + '@1' });
+const store = memoryStore({ id, sets: existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}, format: id });
 const lines = (async function* () { for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) yield line; })();
 process.exitCode = await serveStore(store, { args, lines, write: (line) => { process.stdout.write(line + '\\n'); } });
 if (args[0] === 'import' && JSON.parse(args[1]).dryRun !== true) writeFileSync(file, JSON.stringify(store.snapshot()));
@@ -146,7 +146,7 @@ ${command('storage')}  sets:
     app, remote, keyFile: key.file, keyText: key.text, otherKeyFile: other.file,
     state,
     async copy({ takenAt, db = DB_SETS, environment = 'prod/app', into = remote }) {
-      const format = 'shop-seed-backup@1';
+      const format = environment === 'prod/app' ? 'shop-seed-backup-prod' : 'shop-seed-backup-dev-app';
       const source = await exportOnce([memoryStore({ id: 'database', sets: db, format }), memoryStore({ id: 'storage', kind: 'storage', sets: OBJECTS, format })], {}, memorySpool(),
         { format, purpose: 'seed-backup', takenAt, source: { project: 'shop', environment } });
       const driver = createGitDriver({ id: 'writer', checkout: path.join(root, 'writers', `w${String((writers += 1))}`), remote: into, env: GIT });

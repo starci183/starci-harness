@@ -15,6 +15,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { DATA_MANIFEST, standardHeaderValid } from './data-copies.mjs';
 import { found } from './read.mjs';
 import type { Finding } from './rule-types.mjs';
 
@@ -129,6 +130,10 @@ export function renderAdapter(root: string, rawDir: string, outDir: string, spaw
     const last = stderr.trim().split('\n').filter((line) => line.startsWith('the adapter failed') || /Error/u.test(line)).at(-1);
     const hint = stderr.includes('ERR_MODULE_NOT_FOUND') ? `; install its dependencies first: \`npm ci --prefix ${ADAPTER_DIR.replace(/\/$/u, '')}\`` : '';
     return { ok: false, reason: `node ${ADAPTER_ENTRY} ${run.error === undefined ? `exited ${String(run.status)}` : 'could not run'}${last === undefined ? '' : `: ${last.trim().slice(0, 300)}`}${hint}` };
+  }
+  const manifest = path.join(outDir, DATA_MANIFEST);
+  if (!fs.existsSync(manifest) || !fs.lstatSync(manifest).isFile() || !standardHeaderValid(fs.readFileSync(manifest, 'utf8'))) {
+    return { ok: false, reason: `${DATA_MANIFEST} needs a seed-standard format and matching set schemas` };
   }
   return { ok: true, files: outputsOf(outDir) };
 }
