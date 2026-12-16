@@ -53,8 +53,11 @@ slot or rule is the authority, not this page.
   consumer group reads its own queue with a visibility timeout; jobs stay on BullMQ. Owners:
   slot `be.platform.event-bus`; R258; [code/be/event-bus.md](../code/be/event-bus.md)
   BE-EVENT-BUS-3, -4.
-- A recurring task is a tick of `platform/jobs`, fired by `@nestjs/schedule` in the back end and enqueued once per
-  minute for the whole deployment. Owners: R335; [code/be/jobs.md](../code/be/jobs.md) BE-JOBS-6.
+- Recurring queue work runs on BullMQ `QueueSchedulerDefinition`s in the dedicated worker app (`<project>/<worker>`);
+  periodic batch and maintenance work (including database job retention `cli queues prune`) runs as cluster-scheduled
+  container jobs invoking the ops cli image (`<project>/cli`). Owners: R268;
+  [code/be/background.md](../code/be/background.md) BE-BACKGROUND-1, [code/be/jobs.md](../code/be/jobs.md) BE-JOBS-6,
+  [code/be/queues.md](../code/be/queues.md) BE-QUEUES-3.
 - Jobs and projections keep their tables in db migrations. Owners: slots `be.platform.jobs`, `be.projections`.
 - A reactor is `features/reactors/<reactor>/transport/message/<event>.consumer.ts`, its message module
   and an `application/` of plain CQRS, the consumer dispatching one command and the reactor's own domain service doing the
@@ -176,13 +179,13 @@ slot or rule is the authority, not this page.
   environment that keeps its Secrets owner-made declares none). The runner must reach `VPS_HOST:VPS_PORT` over SSH (ci.runner decides where the jobs
   run). Owners: R294, R251 (`HFS_DEPLOY_WORKFLOW`), ci-standard (`deploy-` jobs call stack-deploy.yml or k3s-deploy.yml),
   [`stack/k3s.mts`](../../packages/hfs/stack/k3s.mts), [`sync/stack-images.mts`](../../packages/hfs/sync/stack-images.mts).
-- **A chart's migration Job adopts a hand-built database.** A chart's migration hook runs the `migrate` job image (`images.jobs`): `starci app db adopt
+- **A chart's migration Job adopts a hand-built database.** A chart's migration hook runs the ops `cli` image (`<project>/cli`, built from `be/apps/cli`): `starci app db adopt
   --database <name> --db-url-env <N>_DB_URL --if-pending --execute`, then `starci app db migrate --database <name> --db-url-env <N>_DB_URL --execute`, with
   `STARCI_DB_ARMED=1`. A database whose chain was applied by hand (psql) has tables and no ledger; it declares
   `database.databases.<name>.adopt.appliedThrough: <stamp>` (the last migration applied), and the first adopt records every active migration through
   that stamp without running any, guarded by the tables the chain leaves (`DB_ADOPT_HISTORY_MISMATCH` otherwise; the hfs README's `db adopt`). Every
   later run finds the ledger and adopts nothing.
-- **An installer backs up, measures and restores through the migrate image, never through psql in its script (R250 `HFS_DEPLOY_NO_LOGIC`).** The `migrate` job image already
+- **An installer backs up, measures and restores through the cli image, never through psql in its script (R250 `HFS_DEPLOY_NO_LOGIC`).** The ops `cli` image (`<project>/cli`) already
   holds the pinned starci CLI, `db/`, `hfs.json`, node and the PostgreSQL client (psql, pg_dump), so the three database verbs run there, from a Job or a pod of that image
   (`kubectl exec` needs a running pod: the hook Job has exited, so use a one-off pod or a Job of the same image with the same Secret). There is no `starci-db` binary:
   the command is `npx --no-install starci app db <verb>`, the one the image's CMD uses. The database URL comes from the variable the verb names (`--db-url-env DATABASE_URL`, as
@@ -219,7 +222,7 @@ slot or rule is the authority, not this page.
     product's os chart), which consume the shared ones as OCI dependencies.
   - **Where it is published.** The shared images (`ghcr.io/starci183/<name>`) and charts (`oci://ghcr.io/starci183/charts/<name>`) are
     published by their own workflows and are PUBLIC, so a customer server pulls them with no credential; their pins point there. Everything
-    one project builds (its app images, its db, storage and migrate images, its own charts) goes to `registry.starci.org/<project>/...`
+    one project builds (its app images including `<project>/<worker>` and `<project>/cli`, its db and storage images, its own charts) goes to `registry.starci.org/<project>/...`
     (images `registry.starci.org/<project>/<app>`, charts `oci://registry.starci.org/<project>/charts/<chart>`), a namespace of its own
     with its own robot accounts, and stays PRIVATE. A project declares it in `images.registry` (`host: registry.starci.org`,
     `namespace: <project>`, `visibility: private`). Known gap: with `images.registry` absent the generated workflows still default to
@@ -233,7 +236,7 @@ slot or rule is the authority, not this page.
   and the immutable-reference check follow it; `stack build` names the images by it. Owners: R294 (`STACKS_IMAGES_REGISTRY_INVALID`),
   [`stack-images-registry.mts`](../../packages/hfs/runtime/scripts/hfs/stack-images-registry.mts), slots `app.ci-images`, `app.ci-stack-deploy`.
 - A stack image no Swarm service runs is a job image: the top-level `images.jobs` of `application-stacks.yaml` lists its name, its
-  `.starcistacks/images/<name>/Dockerfile` (every FROM digest-pinned, R374) holds what a Helm Job needs (the `migrate` image: `db/`, the pinned starci CLI and psql),
+  `.starcistacks/images/<name>/Dockerfile` (every FROM digest-pinned, R374) holds what a non-backend helper Helm Job needs (such as `static-assets`; backend cluster jobs — `migrate`, `bootstrap`, `seed`, `queues prune`, `queues resume`, `data` — run the `<project>/cli` app image built from `be/apps/cli`),
   and the generated `images.yml` builds and publishes it to the registry above on every push and release tag like db and storage, without any `deploy.images`
   entry naming it (one may: R399 reads a listed name as a stack image). R294 refuses a malformed, duplicated, `db`, `storage` or side-app name and a missing
   Dockerfile (`STACKS_IMAGE_JOB_INVALID`). Owners: [`stack-images-registry.mts`](../../packages/hfs/runtime/scripts/hfs/stack-images-registry.mts)

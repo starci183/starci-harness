@@ -26,14 +26,15 @@ libraries (`jose` and the passport libraries among them) are the dependencies of
 nor any other JWT or OIDC library (`jsonwebtoken`, `jwks-rsa`, `jwt-decode`, `openid-client`); `@starci/auth` and its `./server` entry are
 imported only by `integrations/passport`
 ([api-auth.md](api-auth.md) BE-AUTH-2). `@nestjs/config`,
-`dotenv` and `@nestjs/event-emitter` are imported nowhere; `@nestjs/schedule` and `cron` only by the tick scheduler of
-`platform/jobs` ([jobs.md](jobs.md) BE-JOBS-6). A backing library is legal only
+`dotenv` and `@nestjs/event-emitter` are imported nowhere, and no in-process scheduler or cron library is imported
+anywhere. A backing library is legal only
 when `sides.be.backing` declares it (Redis for the queue and the realtime hub, Qdrant for vectors); otherwise vectors are pgvector.
 
 Why: a library used in two places has two configurations, two failure behaviours and two upgrade paths.
 
 - When code must run something later → a typed queue producer and a job (BE-QUEUES-1, BE-JOBS-4), never `setTimeout`
-  or a cron decorator; on a schedule → a tick of `platform/jobs` (BE-JOBS-6).
+  or a cron decorator; on a schedule → a BullMQ `QueueSchedulerDefinition` in the worker or a cluster-scheduled
+  `be/apps/cli` command (BE-JOBS-6, BE-QUEUES-3).
 
 Enforced by: `infra-import-owner`, `third-party-import-owner` (R90, R279, R328, R331), `no-ambient-id` (R142).
 

@@ -73,8 +73,8 @@ Enforced by: R155 BE_PATTERN_SPEC_MISSING (and BE_PROOF_LANE_MISSING when no int
 - Every event payload carries `dedupeKey`, the business identity of the fact (an order id, a receipt id), stable across
   redelivery and replay. The service the consumer's command reaches claims `(delivery.consumer, delivery.dedupeKey)` in the inbox
   in the transaction of its effect (BE-IDEMPOTENCY-1), so a redelivery changes nothing twice.
-- The read loop of `platform/event-bus` (`EventConsumerService`, started at application bootstrap and stopped at shutdown; no
-  tick, so no scheduler, BE-JOBS-6) reads a bounded batch of each consumer queue with a visibility timeout. A handled message is
+- The read loop of `platform/event-bus` (`EventConsumerService`, composed in the `worker` app, started at application
+  bootstrap and stopped at shutdown; BE-BACKGROUND-1) reads a bounded batch of each consumer queue with a visibility timeout. A handled message is
   archived; a transient throw leaves it to reappear when the timeout lapses; a failure a retry cannot fix (`classifyFailure` of
   `@starci/nest-kit`: input, code or config, the reason its class), a message read more than the consumer's `maxDeliveries`
   (default 5), or one with a malformed envelope or dedupe key, moves to `<queue>__dead` while the original is archived, and the move is

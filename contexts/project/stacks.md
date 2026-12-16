@@ -133,13 +133,15 @@ An app using the shared remote builder pairs `ci.imageBuilder: remote` with `ci.
 `app check`, `app sync`, `app release` and `app stack deploy` check these bindings when the app declares `k3ses`, `ci.buildkit`,
 `ci.runner.vps` or `ci.runner.count` (`cli/src/harness/vps/app-placement.ts`, `APP_PLACEMENT_INVALID`).
 
-**Scheduled work.** Swarm has no native schedule, so recurring work stays inside the app: the back end's queue
-scheduler (BE-QUEUES-3), a `platform/jobs` tick (BE-JOBS-6) that enqueues through the queue outbox, or a declared `replicated-job`
-component that runs a named back-end CLI action on a cron `schedule`, started by a declared `role: scheduler`
-component. Never a host crontab, systemd timer or deploy-script loop (R250, R268). The command owns its completion,
-retry and overlap; a healthy scheduler container is no proof that the job finished.
+**Scheduled work.** Recurring queue triggers live in the dedicated worker app (`<project>/<worker>`) as BullMQ
+`QueueSchedulerDefinition`s (BE-BACKGROUND-1, BE-QUEUES-3). Periodic batch and maintenance jobs (`migrate`, `bootstrap`,
+`seed`, `queues prune`, `queues resume`, `data`) run as cluster-scheduled container jobs (`k8s Job` / `k8s CronJob`, or
+a declared Swarm `replicated-job` component started by a declared `role: scheduler` component) invoking the ops `cli`
+image (`<project>/cli`, built from `be/apps/cli`) (BE-JOBS-6, BE-CLI-1). Never a host crontab, systemd timer or
+deploy-script loop (R250, R268). The command owns its completion, retry and overlap; a healthy scheduler container is no
+proof that the job finished.
 
-**Deploy and install scripts hold no database logic.** An installer shell script (a k3s or Swarm install, an upgrade, a rollback) only delegates (R250 `HFS_DEPLOY_NO_LOGIC`): a size check, a backup and a restore of the database are `starci app db size|dump|restore` run from the `migrate` job image, not `psql`, `pg_dump` or `pg_dumpall` in the script. The exact invocations, flags, exit codes and result line are in [edition.md](edition.md) "An installer backs up, measures and restores through the migrate image".
+**Deploy and install scripts hold no database logic.** An installer shell script (a k3s or Swarm install, an upgrade, a rollback) only delegates (R250 `HFS_DEPLOY_NO_LOGIC`): a size check, a backup and a restore of the database are `starci app db size|dump|restore` run from the ops `cli` image (`<project>/cli`), not `psql`, `pg_dump` or `pg_dumpall` in the script. The exact invocations, flags, exit codes and result line are in [edition.md](edition.md) "An installer backs up, measures and restores through the cli image".
 
 ## PROJECT-STACKS-4 One declared ingress publishes, and only in the open it must
 
@@ -695,7 +697,7 @@ not carry is never overwritten. A project-level standard holds no secret at all:
 credential; the project's secrets stay in its stack custody (PROJECT-STACKS-5).
 
 **A backup is per environment, sealed, and comes back only by a sync.** Each environment that declares a `seed-backup` has its own
-scheduled job on the outbox + job frame of the back end (a tick enqueues one job per due set and slot, BE-JOBS-6, BE-JOBS-9) that
+scheduled job on the back end's worker and job frame (a BullMQ `QueueSchedulerDefinition` in the worker enqueues one job per due set and slot, BE-JOBS-6, BE-JOBS-9) that
 exports the stores once, skips when the manifest digest equals the newest copy's (no change, no commit), and writes the one export to
 every destination; a configuration refusal (a copy past its cap) dead-letters with one item for a person, and a failed destination
 leaves the others written and raises one item (BE-JOBS-7). A verify job restores the newest copy into an isolated scratch store and

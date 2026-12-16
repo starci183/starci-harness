@@ -4,14 +4,16 @@ slots: [be.app.cli, be.app.client-cli, be.app.client-cli.package, be.cli, be.cli
 # Cli
 
 Where a command line lives: a cli app on nest-commander whose commands sit in its own feature root, laid out as groups and
-sub-commands, thin and unit-tested. A back end has one ops cli for its one-off actions (migrate, seed, sync, cleanup, an
-operator command) and one client cli for each command line a user installs. That migrations run only through the ops cli
-is BE-PERSISTENCE-2.
+sub-commands, thin and unit-tested. A back end has one ops cli (`be/apps/cli`, image `<project>/cli`) as the single
+image for all cluster one-off and scheduled container jobs (`k8s Job`, `k8s CronJob`, Swarm `replicated-job`):
+`migrate`, `bootstrap`, `seed`, `queues prune`, `queues resume`, `data`, sync, cleanup, and operator commands, plus one
+client cli for each command line a user installs. That migrations run only through the ops cli is BE-PERSISTENCE-2.
 
 ## BE-CLI-1 The one ops cli app boots nest-commander and never serves
 
-Every one-off action runs in `be/apps/cli`, the only app of kind `cli`, with its own image run as `cli <group> <command>`;
-it never ships to a user. `main.ts` reads the environment once and calls `CommandFactory.run(AppModule.register(...), {
+Every cluster one-off and scheduled maintenance action (`migrate`, `bootstrap`, `seed`, `queues prune`, `queues resume`,
+`data`, etc.) runs in `be/apps/cli`, the only app of kind `cli`, shipped as the `<project>/cli` image and invoked as
+`cli <group> <command>` (`k8s Job`, `k8s CronJob`, or Swarm `replicated-job`); it never ships to a user. `main.ts` reads the environment once and calls `CommandFactory.run(AppModule.register(...), {
 logger: createNestLogger(logger), errorHandler })`, the error handler printing the failure on stderr and exiting non-zero;
 it never turns the logger off, since a provider the root does not compose then ends every command silently, and it never
 creates an HTTP app or listens. `app.module.ts` composes the platform modules the commands need and `CliModule`; its env,

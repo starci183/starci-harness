@@ -103,22 +103,23 @@ Why: the fence is a runtime property; only a stale worker resuming after reassig
 
 Enforced by: R155.
 
-## BE-JOBS-6 A recurring task is a tick of `platform/jobs`, fired once per minute for the deployment
+## BE-JOBS-6 Recurring queue triggers are BullMQ schedulers in the worker; periodic maintenance runs through the ops cli
 
-`platform/jobs` alone owns the schedule: `job-ticks.contracts.ts` lists the ticks as data (`JOB_TICKS`, each
-`{ name, cron, timeZone: "UTC", queue, payload }`) and `job-tick.service.ts` (`JobTickService`, composed by the jobs
-module with `ScheduleModule.forRoot()`) registers one `CronJob` per tick in `SchedulerRegistry`. Every replica fires a
-tick; each firing runs one transaction on the jobs connection that takes `advisoryXactLock(tx, "tick:<name>")`, claims
-the tick's UTC minute through `job_tick_claim` (the `job_ticks` row of the jobs migration, moved forward only) and, only
-when it moved the row, writes one job of the tick's queue into the queue outbox with correlation id
-`tick:<name>:<minute>`. The job runs through its processor like any enqueued job: the runner judges a scheduled delivery with the same
-classifier and ladders as any other (BE-JOBS-7), so a tick that fails for good is a dead letter too. No other file imports
-`@nestjs/schedule` or `cron`, and no file uses a cron decorator.
+Recurring queue triggers are BullMQ `QueueSchedulerDefinition`s registered in the `worker` app (`platform/queue`,
+BE-QUEUES-3), supporting either `everyMs` or `cron` schedules. Each firing enqueues onto its queue and runs through its
+processor like any enqueued job: the runner judges a scheduled delivery with the same classifier and ladders as any
+other (BE-JOBS-7), so a scheduled job that fails for good is a dead letter too.
 
-Why: cron in a replicated process fires once per replica; the lock serialises the replicas and the forward-only minute
-claim lets exactly one of them enqueue, in the transaction that writes the outbox row.
+Periodic batch and maintenance work — including database job retention (`cli queues prune`, which runs
+`job_prune_by_kind` in bounded batches) — runs as cluster-scheduled container jobs (`k8s CronJob` or Swarm
+`replicated-job`) invoking `be/apps/cli` (BE-CLI-1). No in-process scheduler or cron library is imported anywhere, and
+no file uses a cron decorator or raw timer.
 
-Enforced by: R335, `infra-import-owner` (R90).
+Why: BullMQ schedulers in Redis fire once for the whole deployment regardless of worker replica count, and
+cluster-scheduled `cli` jobs keep batch maintenance out of long-running daemons with clear exit codes and resource
+bounds.
+
+Enforced by: R268, R250 (hfs), `infra-import-owner` (R90).
 
 ## BE-JOBS-7 One judge, one ladder per class of flow, then a dead letter a person resumes
 
@@ -146,11 +147,12 @@ A dead letter is handed back, each time as `<jobKey>:r<resume_count>` (the `:` i
 `job_outbox_dedupe_key_check` refuses a dedupe key with none; `jobKeyOf` strips the one last `:r<digits>`):
 
 - a new build hands back every dead letter of every class, at boot (`ParkedJobResumerService`), without a new item;
-- the periodic sweep (`parked-jobs:sweep`, in `JOB_TICKS`) hands back only
+- the periodic sweep (`parked-jobs:sweep`, a BullMQ `QueueSchedulerDefinition` in the worker) hands back only
   transient dead letters, a bounded number of times each, without a new item;
-- a person's resume (`resume({ jobId })`, or `cli queues resume [--job <id>]`, which writes the request through the outbox with
-  `ParkedJobResumeRequestsService`, registered alone by `JobsModule.register({ requestsOnly: true, connection })`) hands back one job
-  and opens a new episode with its own item.
+- a person's resume (`ParkedJobResumeRequestsService.request(jobId)` from an `api` or `cli` process — `cli queues resume
+  [--job <id>]` — where `api` and `cli` compose `JobsModule.register({ requestsOnly: true, connection })` with
+  `QueueModule.register({ isGlobal: true, outboxOnly: true })`, or `ParkedJobResumerService.resume({ jobId })` inside
+  the `worker`) hands back one job and opens a new episode with its own item.
 
 A resumed job claims its own row again, so its recorded steps and its settled effects are kept and nothing repeats.
 
@@ -172,9 +174,11 @@ the page. The jobs platform gives it the door's two halves and nothing that woul
 
 - the list is `JobClaims.awaitingFix()`: each `ParkedJob` carries `jobId`, `kind` (its queue), `failureClass`, `reason`,
   `parkedAt`, `parkedBuild` and `resumeCount`, which the page shows as one work item each;
-- the action is `ParkedJobResumerService.resume({ jobId })` in the process that holds the queue, answering how many jobs went back (0 for
-  an id that is not parked: the page reports it and refreshes); from a process with no Redis it is
-  `ParkedJobResumeRequestsService.request(jobId)`, which writes the request through the outbox for the sweep;
+- the action from an `api` or `cli` process (which composes `JobsModule.register({ requestsOnly: true, connection })` and
+  `QueueModule.register({ isGlobal: true, outboxOnly: true })`) is `ParkedJobResumeRequestsService.request(jobId)`,
+  which writes the resume request through the outbox for the worker's `ParkedJobResumerService` to redeliver; inside the
+  `worker` process that holds the queue it is `ParkedJobResumerService.resume({ jobId })`, answering how many jobs went
+  back (0 for an id that is not parked: the page reports it and refreshes);
 - `FlowAlerts` is bound to the app's notification of the same person, so the one item of a park episode (`ParkedFlowAlert`, action
   `resume`, keyed by the job and the episode) leads to that page.
 
@@ -186,7 +190,7 @@ The door is an ordinary feature of the app, its query and mutation thin doors, i
 export class StoppedWorkService {
     constructor(
         @InjectJobClaims() private readonly claims: JobClaims,
-        private readonly resumer: ParkedJobResumerService,
+        private readonly resumeRequests: ParkedJobResumeRequestsService,
     ) {}
 
     /** The stopped work the owner sees, one item per parked job. */
@@ -194,9 +198,9 @@ export class StoppedWorkService {
         return this.claims.awaitingFix()
     }
 
-    /** Resumes one parked job; false when it was no longer parked. */
-    async resume(jobId: string): Promise<boolean> {
-        return (await this.resumer.resume({ jobId })) === 1
+    /** Requests resume of one parked job through the outbox; false when it was no longer parked. */
+    resume(jobId: string): Promise<boolean> {
+        return this.resumeRequests.request(jobId)
     }
 }
 ```

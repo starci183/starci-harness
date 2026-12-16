@@ -42,7 +42,7 @@ data and the root a table of contents.
 static register(options: ApiOptions): DynamicModule {
     return {
         module: AppModule,
-        imports: [...platformModules(options), ...salesModules(), ...jobModules()],
+        imports: [...platformModules(options), ...salesModules()],
         providers: [
             { provide: APP_FILTER, useClass: ErrorsFilter },
             { provide: APP_GUARD, useClass: RateLimitGuard },
