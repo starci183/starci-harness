@@ -26,7 +26,7 @@ export const functionLineBudget: RuleModule = {
         // A manifest without `ruleParams.functionLines` gets the cap of 80 lines.
         const max = hfsOf(context).ruleParams.functionLines ?? 80
         if (!Number.isInteger(max) || max < 1) throw new RangeError("ruleParams.functionLines must be a positive integer")
-        const source = context.sourceCode || context.getSourceCode()
+        const source = context.sourceCode
         const check = (node: FunctionNode): void => {
             if (!node.body) return
             let start = node.body.loc.start.line

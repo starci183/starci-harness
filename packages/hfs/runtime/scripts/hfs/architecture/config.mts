@@ -75,7 +75,7 @@ export interface ArchitectureConfig {
   workspaces: string[];
   /** The app's own root workspace packages (empty at the app root itself, whose workspaces already hold them). */
   rootPackages?: RootPackage[];
-  apps: { name: string; kind: string }[];
+  apps: { name: string; kind: string; transports?: readonly string[] }[];
   hfs: ReturnType<typeof openHfs>;
   owners: OwnerRecord[];
   backend: {
@@ -452,7 +452,7 @@ export function loadArchitectureConfig(repositoryRoot: string, { hfs }: { hfs?: 
     projects,
     workspaces,
     rootPackages: rootPackageRecords(root, packageRoot, side, opened),
-    apps: apps.map(app => ({ name: app.name, kind: app.kind })),
+    apps: apps.map(app => ({ name: app.name, kind: app.kind, ...(app.transports === undefined ? {} : { transports: app.transports }) })),
     hfs: opened,
     owners: derivedOwners(root, opened),
     backend,

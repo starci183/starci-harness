@@ -51,7 +51,7 @@ export const specNoSkip: RuleModule = {
         },
     },
     create(context) {
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         const slot = hfsOf(context).slotOf(filename)
         if (!isSpecFile(filename) && !String(slot ?? "").startsWith("be.tests.")) return {}
         const isRunner = (node: TSESTree.Identifier): boolean => {

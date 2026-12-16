@@ -33,7 +33,6 @@ void test("every spec, test, snapshot, test folder and runner config in the Gram
         "packages/grammar/specs/fixtures/ext-markdown/a.md",
         "packages/grammar/src/core/branch/Tabs/index.test.tsx",
         "packages/grammar/src/common/tone.spec.ts",
-        "packages/grammar/codemods/v0610/index.spec.mts",
         "packages/grammar/ext-demo/graph/e2e/graph.spec.ts",
         "packages/grammar/ext-demo/graph/e2e/positions.snap.json",
         "packages/grammar/proof/baselines/390/core-light-x.png",
@@ -42,7 +41,6 @@ void test("every spec, test, snapshot, test folder and runner config in the Gram
         "packages/grammar/vitest.config.mts",
         "packages/grammar/ext-demo/graph/playwright.config.ts",
         "packages/grammar/tsconfig.specs.json",
-        "packages/grammar/tsconfig.codemods-spec.json",
     ]) {
         const finding = findingOf(file)
         assert.equal(finding?.code, "SHAPE_FORBIDDEN", file)

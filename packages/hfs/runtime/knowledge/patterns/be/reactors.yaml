@@ -91,11 +91,11 @@ rules:
         - Confirm a replay from the start of the topic gives the same rows.
     relatedExamples: [event-bus]
   - id: BE-REACTORS-4
-    title: A reactor is composed by a worker or api app
+    title: A reactor is composed by a worker app
     kind: mandatory
     hfsRules: [R46, R31]
     requirement: |-
-      The message module of a reactor is imported by the root module of an app of kind `worker` or `api`, and an e2e run boots that
+      The message module of a reactor is imported by the root module of an app of kind `worker`, and an e2e run boots that
       app's real AppModule and drives the event through the bus.
     rationale: |-
       A consumer that no app composes never runs.

@@ -131,7 +131,6 @@ const sourceContext = (context: ReaderContext, filename: string): ParsedContext 
   const owned: ParsedContext = {
     ...context,
     filename,
-    getFilename: () => filename,
     settings: context.settings,
     sourceCode: view,
     program: parsed.ast

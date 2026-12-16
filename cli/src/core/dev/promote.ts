@@ -10,7 +10,7 @@ import type { LandProfileName } from "../../harness/land-profile.js"
 import { landedLanesOf, landPaths, lanesDir, releaseLockFile, takeDevLock } from "../../harness/lane-state.js"
 import type { LandedLane } from "../../harness/lane-state.js"
 import { installWorktree } from "../../harness/lane-install.js"
-import { devSyncForRepo, landBranchSchema, loadLocalSettings } from "../../harness/local-settings.js"
+import { devSyncForRepo, landBranchSchema, loadDevSettings } from "../../harness/machines.js"
 import { prepareTree } from "../../harness/prepare-tree.js"
 import { loadSlotRules, slotRoot, withSlot } from "../../harness/slots.js"
 import { planRemoval, removeWorktree } from "../../harness/worktree-remove.js"
@@ -73,7 +73,7 @@ export const pushFromWorktree = async (repo: string, sha: string, lanes: string,
     const added = await captureGit(["worktree", "add", "--detach", tree, sha], repo)
     if (added.exitCode !== 0) throw new Refusal("DEV_PROMOTE_WORKTREE", `git worktree add ${tree}: ${added.stderr.trim()}`)
     try {
-        await installWorktree({ root: tree, holder, slots, rules, wait: undefined, ref: "origin/dev", force: false, devSyncCheckout: devSyncForRepo(loadLocalSettings().devSync, repo).checkout, say })
+        await installWorktree({ root: tree, holder, slots, rules, wait: undefined, ref: "origin/dev", force: false, devSyncCheckout: devSyncForRepo(loadDevSettings().devSync, repo).checkout, say })
         const prepared = await prepareTree(tree, `dev promote ${sha.slice(0, 9)}`)
         if (prepared.failure !== undefined) throw new Refusal("DEV_PROMOTE_PREPARE", `${prepared.failure.command} exited ${String(prepared.failure.exitCode)} at ${sha.slice(0, 10)}: ${prepared.failure.output.split("\n").slice(-3).join(" ")}`)
         if (!existsSync(appCli(tree))) throw new Refusal("DEV_PROMOTE_NO_APP_CLI", `${appCli(tree)} is missing after the install: the app pins starci-harness`)
@@ -157,7 +157,7 @@ export const promote = async (given: { readonly root: string; readonly from: str
     // Dev moved: what follows is said, never thrown, as after a landing on dev.
     const names = now.lanes.map((lane) => lane.lane)
     const reason = `promoted ${from} to dev as ${pushed.slice(0, 10)} (${names.length === 0 ? "no lane trailers" : names.join(", ")})`
-    const settings = loadLocalSettings().devSync
+    const settings = loadDevSettings().devSync
     const syncs: string[] = []
     if (profile === "harness") {
         try {
@@ -198,7 +198,7 @@ export const devPromoteVerb = defineVerb({
     run: async (context, flags) => {
         const root = resolve(flags.dir ?? context.cwd)
         const repo = await mainCheckout(await repositoryRoot(root))
-        const named = flags.from ?? devSyncForRepo(loadLocalSettings().devSync, repo).landInto
+        const named = flags.from ?? devSyncForRepo(loadDevSettings().devSync, repo).landInto
         const parsed = landBranchSchema.safeParse(named)
         if (!parsed.success) throw new Refusal("CLI_USAGE", `--from ${named}: ${parsed.error.issues.map((issue) => issue.message).join("; ")}`)
         if (parsed.data === "dev") throw new Refusal("DEV_PROMOTE_NO_INTEGRATION", `the lanes of ${repo} land on dev itself (no landInto in the local settings): name the integration branch with --from`)

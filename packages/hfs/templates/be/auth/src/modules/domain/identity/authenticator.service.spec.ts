@@ -39,7 +39,9 @@ const profile = (patch: Partial<GoogleProfile> = {}): GoogleProfile => ({
     ...patch,
 })
 
-const githubProfile = (patch: Partial<GoogleProfile & { provider: string }> = {}) => ({
+type ProviderProfile = GoogleProfile & { provider: string }
+
+const githubProfile = (patch: Partial<ProviderProfile> = {}) => ({
     ...profile({ subject: "gh-1" }),
     provider: "github",
     ...patch,

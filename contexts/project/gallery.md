@@ -12,6 +12,10 @@ gallery/
     links.json                     optional navigation hotspots
   flows.json                       optional named flows (ordered screen ids)
   routes.json                      optional route exclusions, each with its reason (PROJECT-GALLERY-4)
+  shoot.json                       optional declarative shooter config (`@starci/gallery/shooter`, slot `app.gallery-shoot`)
+  fixtures/                        optional shared JSON and binary fixtures (`{ "$fixture": "<name>" }`)
+  screens/<area>/<screen>.state.json  optional per-screen state mocks, actions, and width overrides
+  .session/                        git-ignored local Playwright storageState sessions (slot `app.gallery-session`)
 ```
 
 ## PROJECT-GALLERY-1 Every app carries a gallery, and every UI fix round saves shots to it
@@ -53,6 +57,7 @@ gallery/
    `server.allowedHosts` of `gallery/vite.config.js` (Vite answers 403 to any other `Host`; the managed file is drift until sync writes the host),
    and `stack up --execute` adds the ingress rule and DNS record like any other route of the tunnel, so the host the config admits and the one
    the tunnel serves are the one declaration. `STACK_LOCAL_TUNNEL_GALLERY` refuses the route of an app with no gallery.
+   - The shared declarative shooter lives in `@starci/gallery/shooter` (and `@starci/gallery/shooter-cli`): an app declares `gallery/shoot.json` (`schema: "starci/gallery-shoot-config"`, `base`, optional `workspaceId`, `grantKey`, `refreshCookie`, `keepOperations`, `playwrightVersion`, `locale`, `guest`), optional shared fixtures under `gallery/fixtures/`, and per-screen overrides under `gallery/screens/<area>/<screen>.state.json` (slot `app.gallery-shoot`). Local seeded Playwright sessions live under git-ignored `gallery/.session/` (slot `app.gallery-session`). `starci gallery shoot` invokes `@starci/gallery/shooter-cli` automatically when `gallery/shoot.json` exists and no `-- <command...>` is passed; apps with custom interactive capture flows can also import the low-level viewport and Playwright helpers from `@starci/gallery/shooter`.
 5. **The PNGs are never committed.** They are local evidence of a round, ignored by the managed `.gitignore` block
    (`gallery/pages/**/*.png`); the gallery app, every `explain.md`, every `links.json` and `flows.json` are source and are committed.
 6. **A new app and an existing one.** A new app has the gallery from its scaffold. An existing app gets it from `starci app sync --execute`,

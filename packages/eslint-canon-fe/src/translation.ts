@@ -224,7 +224,7 @@ export const noHardcodedCopy = defineRule({
   },
   create(context) {
     if (isContentFile(context)) return {}
-    const source = context.sourceCode || context.getSourceCode()
+    const source = context.sourceCode
     return {
       JSXText(node) {
         const text = String(node.value || "").trim()
@@ -320,7 +320,7 @@ export const noCopyInCall = defineRule({
     },
   },
   create(context) {
-    const source = context.sourceCode ?? context.getSourceCode()
+    const source = context.sourceCode
     return {
       CallExpression(node) {
         const root = callRoot(node.callee)

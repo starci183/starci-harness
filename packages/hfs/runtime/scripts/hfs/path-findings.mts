@@ -50,6 +50,7 @@ function sourceFormContext(file: string, resolver: Resolver, suffixes: string[],
   const base = path.posix.basename(file);
   if (FREE_NAMES.has(base)) return null;
   const slot = resolver.slot(c.slot);
+  if (slot?.lintProfile === 'nivoos') return null;
   // A file slot declares its one file by its path (be.platform.database.entities: src/modules/platform/database/entities.ts).
   if (slot?.path === c.path) return null;
   if ([...(slot?.requires ?? []), ...(slot?.allows ?? [])].includes(base)) return null;

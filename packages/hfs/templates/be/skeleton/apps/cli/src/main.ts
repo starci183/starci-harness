@@ -9,7 +9,7 @@ import { readCliEnv } from "./cli.env"
 import { createCliAppOptions } from "./cli.options"
 
 /** The command line of the back end: reads the environment once and runs the command its arguments name (`cli migrate run`). */
-async function bootstrap(): Promise<void> {
+const bootstrap = async (): Promise<void> => {
     const logger = createJsonLogger(new SystemClockService(), new SystemIds(), { info: "stderr" })
     await CommandFactory.run(AppModule.register(createCliAppOptions(readCliEnv(EnvSource.fromProcess()))), {
         logger: createNestLogger(logger),

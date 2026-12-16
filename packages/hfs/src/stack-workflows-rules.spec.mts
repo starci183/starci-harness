@@ -56,7 +56,7 @@ for (const [name, stack] of Object.entries(VARIANTS)) {
     }
     gitAdd(dir);
     const dockerfiles = (fs.readdirSync(dir, { recursive: true }) as string[]).map((file) => file.split(path.sep).join('/')).filter((file) => isDockerfile(file) && !file.startsWith('node_modules/')).sort();
-    assert.deepEqual(dockerfiles, ['.starcistacks/images/db/Dockerfile', 'be/apps/core/Dockerfile', 'fe/apps/web/Dockerfile'], 'the scaffolded Dockerfiles are rendered');
+    assert.deepEqual(dockerfiles, ['be/apps/core/Dockerfile', 'fe/apps/web/Dockerfile'], 'the scaffolded Dockerfiles are rendered');
     // The whole tracked tree: the image rules read what a Dockerfile's build needs from the rest of the app.
     const files = execFileSync('git', ['-C', dir, 'ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
     assert.deepEqual(deployScanFindings({ repoRoot: dir, files, repo: { kind: 'app' } } as never).map((finding) => `${finding.code} ${finding.path}`), [], 'the deployment scan');

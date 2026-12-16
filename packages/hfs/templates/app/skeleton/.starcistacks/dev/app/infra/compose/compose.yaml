@@ -4,16 +4,13 @@
 # keys), never from the environment. Every port publishes on loopback only.
 # `mail` is the dev mail sink (Mailpit, an unmodified upstream image pinned by digest in contexts/stack/pins.yaml): the api sends the
 # confirmation and reset mails to its SMTP port, over a plain channel that exists on loopback only, and a person reads them in its web UI.
-# `storage` is the dev object store, built from the managed .starcistacks/images/storage/Dockerfile (the StarCi source-built MinIO pinned by digest in contexts/stack/pins.yaml,
-# plus the statics/ folder, which its entrypoint loads into the bucket; PROJECT-STATICS-2):
-# its root credentials are the dev `storage` member's keys, the same keys the api signs with, and the api creates its bucket on its first
-# readiness probe. The api and web run natively against these containers.
+# `db` and `storage` run the digest-pinned StarCi PostgreSQL and MinIO images directly (contexts/stack/pins.yaml). Once `storage` is healthy,
+# `starci app stack up` runs the one-shot `storage-init`, which mirrors the repo-owned `statics/` into the bucket through S3 (PROJECT-STATICS-2): its root
+# credentials are the dev `storage` member's keys, the same keys the api signs with. The api and web run natively against these containers.
 name: {{project}}-dev-app
 services:
   db:
-    build:
-      context: ../../../../images/db
-    image: {{project}}-db:local
+    image: ghcr.io/starci183/postgresql:17.11-starci.2@sha256:237841989904e76ef9bf6929696d7a08563646ba28ec4948d544ac148e086f1e
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_PASSWORD
     ports:
@@ -45,16 +42,10 @@ services:
       start_period: 5s
     restart: unless-stopped
   storage:
-    build:
-      context: ../../../../..
-      dockerfile: .starcistacks/images/storage/Dockerfile
-    image: {{project}}-storage:local
+    image: ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.2@sha256:0b365441aab4784a0bbfe3190a6be62d7cc1bb4a2d641979d06990740cf772ff
     environment:
       MINIO_ROOT_USER_FILE: /run/secrets/STORAGE_ACCESS_KEY_ID
       MINIO_ROOT_PASSWORD_FILE: /run/secrets/STORAGE_SECRET_ACCESS_KEY
-      STATICS_BUCKET: {{project}}-dev-app
-      STATICS_PREFIX: statics
-      STATICS_PUBLIC: download
     ports:
       - "127.0.0.1:${STACK_PORT_STORAGE}:9000"
       - "127.0.0.1:${STACK_PORT_STORAGE_CONSOLE}:9001"
@@ -62,12 +53,65 @@ services:
       - storage-data:/data
       - ${STACK_GRANT_STORAGE}:/run/secrets:ro
     healthcheck:
-      test: ["CMD-SHELL", "test -f /tmp/statics-ready && wget -q -O /dev/null http://127.0.0.1:9000/minio/health/live"]
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:9000/minio/health/ready"]
       interval: 5s
       timeout: 5s
       retries: 30
       start_period: 10s
     restart: unless-stopped
+  storage-init:
+    image: ghcr.io/starci183/mc:RELEASE.2025-08-13T08-35-41Z-starci.2@sha256:b5973039c37158ff8157fae942f4a5854ca34558c3eed91bac9ca3b66a8d14bd
+    depends_on:
+      storage:
+        condition: service_healthy
+    restart: "no"
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:mode=1777,size=288m"]
+    volumes:
+      - ${STACK_GRANT_STORAGE}:/run/secrets:ro
+      - ../../../../../statics:/statics:ro
+    environment:
+      MINIO_ROOT_USER_FILE: /run/secrets/STORAGE_ACCESS_KEY_ID
+      MINIO_ROOT_PASSWORD_FILE: /run/secrets/STORAGE_SECRET_ACCESS_KEY
+      STATICS_BUCKET: {{project}}-dev-app
+      STATICS_PREFIX: statics
+      STATICS_PUBLIC: download
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        set -eu -o pipefail
+        umask 077
+        export MC_CONFIG_DIR=/tmp/.mc
+        : "$${STATICS_BUCKET:?}" "$${STATICS_PREFIX:?}" "$${STATICS_PUBLIC:?}"
+        case "$$STATICS_PREFIX" in *[!a-z0-9-/]*) exit 1 ;; esac
+        case "$$STATICS_PUBLIC" in download|none) ;; *) exit 1 ;; esac
+        mkdir -p /tmp/media
+        cd /statics
+        find . -name '.?*' -prune -o -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' -o -name '*.avif' -o -name '*.gif' -o -name '*.svg' -o -name '*.mp4' -o -name '*.webm' \) -print0 |
+          while IFS= read -r -d '' file; do
+            mkdir -p "/tmp/media/$${file%/*}"
+            cp "$$file" "/tmp/media/$$file"
+          done
+        cd /tmp/media
+        find . -type f -exec sha256sum {} + > /tmp/statics.entries
+        digest=$$(LC_ALL=C sort /tmp/statics.entries | sha256sum | cut -d' ' -f1)
+        mc alias set store http://storage:9000 "$$(cat "$$MINIO_ROOT_USER_FILE")" "$$(cat "$$MINIO_ROOT_PASSWORD_FILE")" >/dev/null
+        bucket="store/$$STATICS_BUCKET"
+        marker="$$bucket/.starci/statics.sha256"
+        target="$$bucket/$$STATICS_PREFIX/"
+        mc mb --ignore-existing "$$bucket" >/dev/null
+        current=
+        if mc stat "$$marker" >/dev/null 2>&1; then current=$$(mc cat "$$marker"); fi
+        if [ "$$current" != "$$digest" ]; then
+          if [ -s /tmp/statics.entries ]; then
+            mc mirror --overwrite --quiet /tmp/media "$$target"
+          fi
+          printf '%s\n' "$$digest" | mc pipe "$$marker" >/dev/null
+        fi
+        mc anonymous set "$$STATICS_PUBLIC" "$$target" >/dev/null
 volumes:
   db-data: {}
   storage-data: {}

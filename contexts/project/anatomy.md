@@ -84,6 +84,7 @@ Change a slot, a rule or a pattern's front matter, then regenerate in the same c
   - `flows.json` — **app.gallery-flows** optional · R395 (hfs `gallery`)
   - `routes.json` — **app.gallery-routes** optional · R395 (hfs `gallery`)
   - `look.json` — **app.gallery-look** optional
+  - `{shoot.json,fixtures/**,screens/**/*.state.json}` — **app.gallery-shoot** optional
   - `board/{board.yaml,**/*.tsx}` — **app.gallery-board** optional · R395 (hfs `gallery`)
 - `scripts/`
   - `codegen.mjs` — **app.scripts** optional · R385 (hfs `script-one-off`), R102 (hfs `spec-placement`; eslint-be `spec-placement`), R103 (hfs `repo-local-check`)
@@ -100,9 +101,6 @@ Change a slot, a rule or a pattern's front matter, then regenerate in the same c
 - `ext/` — **app.ext** optional · R381 (hfs `project-ext`), R06 (hfs `plaintext-secret` `plaintext-secret-staged`), R103 (hfs `repo-local-check`), R402 (hfs `project-checks`)
 - `.starciwork/` — **app.starciwork** optional · R07 (hfs `agent-data-tracked`), R09 (hfs `identity-custody`), R449 (hfs `master-plan`)
 - `.starcistacks/` — **app.starcistacks** required · R10 (hfs `stacks-shape` `stacks-runtime` `stacks-evidence-runtime` `starcistacks-runtime` `starcistacks-runtime-gate`), R01 (hfs `slot-undeclared`; eslint-be `slot-undeclared`; eslint-fe `slot-undeclared`; machine `repository-tree-layout`), R06 (hfs `plaintext-secret` `plaintext-secret-staged`), R09 (hfs `identity-custody`), R375 (hfs `seeds-shape`), R259 (hfs `db-config-ext` `db-migration-destructive`)
-  - `images/`
-    - `db/Dockerfile` — **app.db.image** required · R05 (hfs `managed-file-drift`)
-    - `storage/{Dockerfile,Dockerfile.dockerignore}` — **app.storage.image** optional · R05 (hfs `managed-file-drift`)
   - `cache/` — **app.starcistacks.cache** optional
   - `brand/` — **app.starcistacks.brand** optional · R437 (hfs `brand`)
   - `canvas/` — **app.starcistacks.canvas** optional · R395 (hfs `gallery`)
@@ -116,7 +114,7 @@ Change a slot, a rule or a pattern's front matter, then regenerate in the same c
   - `bootstrap.sql` — **app.db.bootstrap** required · R05 (hfs `managed-file-drift`)
 - `statics/` — **app.statics** optional · R438 (hfs `statics-shape`)
 
-Git-ignored: `app.dist-terraform-state`, `app.gallery-shots`, `app.docs-site-build`, `app.desktop-build`, `app.build-output`.
+Git-ignored: `app.dist-terraform-state`, `app.gallery-shots`, `app.gallery-session`, `app.docs-site-build`, `app.desktop-build`, `app.build-output`.
 Refused (forbidden or external): `app.tool-config-local`, `app.ci-e2e`, `app.ci-db`, `app.tool-cache`, `app.agent-output`, `app.worktrees`, `app.plaintext-env`.
 
 ### be/
@@ -133,6 +131,7 @@ Refused (forbidden or external): `app.tool-config-local`, `app.ci-e2e`, `app.ci-
   - `src/`
     - **be.app.api** required · [be/api](../code/be/api.md), [be/architecture](../code/be/architecture.md), [be/config](../code/be/config.md), [be/injection](../code/be/injection.md), [be/services](../code/be/services.md) · R32 (eslint-be `app-composition-only`), R245 (eslint-be `app-options-composition-free`), R246 (eslint-be `app-file-budget`), R41 (eslint-be `no-untyped-body` `public-needs-reason` `secret-compare-timing-safe` `no-auth-use-guards` `no-guard-injects-guard` `default-deny-app-guard`), R39 (eslint-be `error-masked`), R31 (eslint-be `feature-not-composed`), R174 (eslint-be `context-owner`), R289 (hfs `app-env-required`; eslint-be `app-env-required` `app-module-list-inline`)
     - **be.app.worker** opt-in · [be/architecture](../code/be/architecture.md), [be/background](../code/be/background.md), [be/config](../code/be/config.md), [be/injection](../code/be/injection.md), [be/services](../code/be/services.md) · R32 (eslint-be `app-composition-only`), R245 (eslint-be `app-options-composition-free`), R246 (eslint-be `app-file-budget`), R46 (eslint-be `background-unowned`), R174 (eslint-be `context-owner`), R289 (hfs `app-env-required`; eslint-be `app-env-required` `app-module-list-inline`)
+    - **be.app.server** opt-in · [be/architecture](../code/be/architecture.md), [be/config](../code/be/config.md), [be/injection](../code/be/injection.md), [be/services](../code/be/services.md) · R32 (eslint-be `app-composition-only`), R245 (eslint-be `app-options-composition-free`), R246 (eslint-be `app-file-budget`), R41 (eslint-be `no-untyped-body` `public-needs-reason` `secret-compare-timing-safe` `no-auth-use-guards` `no-guard-injects-guard` `default-deny-app-guard`), R39 (eslint-be `error-masked`), R31 (eslint-be `feature-not-composed`), R46 (eslint-be `background-unowned`), R174 (eslint-be `context-owner`), R289 (hfs `app-env-required`; eslint-be `app-env-required` `app-module-list-inline`)
     - **be.app.cli** optional · [be/architecture](../code/be/architecture.md), [be/cli](../code/be/cli.md), [be/config](../code/be/config.md), [be/injection](../code/be/injection.md), [be/services](../code/be/services.md) · R147 (hfs `cli`), R148 (eslint-be `cli-bootstrap`), R150 (eslint-be `cli-owner`), R34 (eslint-be `no-runtime-schema`), R245 (eslint-be `app-options-composition-free`), R246 (eslint-be `app-file-budget`), R289 (hfs `app-env-required`; eslint-be `app-env-required` `app-module-list-inline`)
     - **be.app.client-cli** opt-in · [be/architecture](../code/be/architecture.md), [be/cli](../code/be/cli.md), [be/config](../code/be/config.md), [be/injection](../code/be/injection.md), [be/services](../code/be/services.md) · R397 (hfs `cli`), R398 (eslint-be `cli-client-boundary`), R148 (eslint-be `cli-bootstrap`), R150 (eslint-be `cli-owner`), R245 (eslint-be `app-options-composition-free`), R246 (eslint-be `app-file-budget`), R289 (hfs `app-env-required`; eslint-be `app-env-required` `app-module-list-inline`)
   - `{package.json,tsconfig.build.json,README.md,bundle.mjs}` — **be.app.client-cli.package** opt-in · [be/architecture](../code/be/architecture.md), [be/cli](../code/be/cli.md), [be/config](../code/be/config.md), [be/injection](../code/be/injection.md), [be/services](../code/be/services.md) · R397 (hfs `cli`)

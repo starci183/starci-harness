@@ -1,6 +1,8 @@
 # ops/
 
-The data the harness reads to give a task its base, check its result, route it and watch its seat. Every file is
+The git-tracked policy and templates the harness reads to give a task its base, check its result, route it and watch its seat.
+Every file here is tracked in git; installation-private configuration and sealed envelopes live only in `.config/`
+([contexts/harness/state.md](../contexts/harness/state.md)), and disposable runtime state lives in `.runtime/`. Every file is
 validated by the CLI when it is read; a key no code reads is deleted. A setting of the yaml files below is changed through
 `starci config set <key> <value>` (`config list` and `config get` read them), which writes it into the file that owns
 it, comments kept, only after that file's loaders accept the whole new file (`cli/src/harness/settings.ts`).
@@ -18,7 +20,7 @@ it, comments kept, only after that file's loaders accept the whole new file (`cl
 | [host.yaml](host.yaml) | the services a host runs for the harness: each one's check, start, schedule and requires | `host.ts` |
 | [host-roles.yaml](host-roles.yaml) | machine roles and service placement, image pins, limits, probes and endpoints. Each installation keeps its [machine settings](../contexts/harness/host.md) in `.config/settings.yaml` | `host-roles.ts`, `host-machine.ts`, `core/host/machine.ts` (`starci host up\|status\|doctor --host`, `starci vps add\|set\|show\|remove`) |
 | [uat.yaml](uat.yaml) | the pinned Playwright image and the bounds of one `starci uat run` | `uat.ts` |
-| [vps.yaml](vps.yaml) | the managed-VPS policy (no host, no secret): bootstrap (ops user, sshd, firewall, fail2ban or CSF lfd, security updates), Docker by OS family at its pin, swarm, what makes a box not clean, the Portainer UI stack, the Traefik edge stack, each name's door under the owner's domain (Cloudflare tunnel or Traefik) and the token scopes, deploy grants, health alerts, and where the gitignored inventory `vps/servers/` lives ([contexts/harness/managed-vps.md](../contexts/harness/managed-vps.md)) | `vps/policy.ts`, `vps/plan.ts`, `vps/probe.ts` (`starci vps`) |
+| [vps.yaml](vps.yaml) | the managed-VPS policy (no host, no secret) and its tracked template [vps/server.example.yaml](vps/server.example.yaml): bootstrap (ops user, sshd, firewall, fail2ban or CSF lfd, security updates), Docker by OS family at its pin, swarm, what makes a box not clean, the Portainer UI stack, the Traefik edge stack, each name's door under the owner's domain (Cloudflare tunnel or Traefik) and the token scopes, deploy grants, and health alerts; real server declarations and sealed envelopes live only in `.config/vps/` ([contexts/harness/managed-vps.md](../contexts/harness/managed-vps.md)) | `vps/policy.ts`, `vps/plan.ts`, `vps/probe.ts` (`starci vps`) |
 | [slots.yaml](slots.yaml) | the machine-wide slots (npm, gate, shoot, stack), rows of the host store machine.sqlite: the lanes folder (`root`, overridden by STARCI_LANES_DIR and `--dir`, where a foreign lock file of an older copy is honoured), how many of each kind, the burst a kind opens with free RAM, and when a holder is stale ([contexts/authority/lanes.md](../contexts/authority/lanes.md)) | `slots.ts` (`starci slot`, `lane gate`, `gallery shoot`) |
 | [hotfix.yaml](hotfix.yaml) | the scope of a coordinator hotfix: the most files and lines one change may touch, and how long the health wait lasts ([contexts/authority/lanes.md](../contexts/authority/lanes.md) "Hotfix") | `core/hotfix/rules.ts` (`starci hotfix`) |
 | [telegram.yaml](telegram.yaml) | the owner's Telegram channel: the token variable's name, the API, the bridge's poll and liveness, the notice budget, which notice kinds go out and the question reminder | `telegram.ts`, `telegram-bridge.ts` |

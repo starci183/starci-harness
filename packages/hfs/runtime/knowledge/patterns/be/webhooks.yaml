@@ -201,7 +201,7 @@ rules:
           freshness policy. MetaService.recordMetaDelivery only records the delivery and its outbox receipt in one transaction
           (case-1 of BE-WEBHOOK-3). The reactor consumes that receipt and dispatches ProcessMetaDeliveryCommand after commit.
           The provider's real GET and POST proof schemes belong in the verifier, rather than being assumed to match the shared
-          timestamp/HMAC convention. The api app composes MetaHttpModule; an api or worker app composes MetaIntakeMessageModule.
+          timestamp/HMAC convention. The api app composes MetaHttpModule; a worker app composes MetaIntakeMessageModule.
     verification:
       automated:
         - BE_WEBHOOK_SHAPE

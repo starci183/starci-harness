@@ -4,6 +4,7 @@
 // `x-public-reason` on each door (every sign-in door is public). The template names these as variable-only lines, so a graphql back end, which
 // has no @nestjs/swagger, renders the controller byte for byte as before (every variable empty).
 import { contractOf } from '../runtime/scripts/hfs/contract-kind.mjs';
+import { isHttpApp } from '../runtime/scripts/hfs/slots.mjs';
 
 /** The doors of the auth controller: the template variable of each, its operationId and the answer it documents (a 2xx DTO, a redirect, or none for 204). */
 const DOORS: ReadonlyArray<{ readonly name: string; readonly answer: 'grant' | 'jwks' | 'redirect' | 'none' }> = Object.freeze([
@@ -62,8 +63,8 @@ const answerOf = (answer: string): string => ({
 } as Record<string, string>)[answer] ?? '';
 
 /** The template variables of the managed auth controller: empty for a graphql back end, the swagger lines for a rest one. */
-export function restDoorVariables(apps: readonly { kind: string; contract?: string }[]): Record<string, string> {
-  const rest = apps.some((app) => app.kind === 'api' && contractOf(app) === 'rest');
+export function restDoorVariables(apps: readonly { kind: string; contract?: string; transports?: readonly string[] }[]): Record<string, string> {
+  const rest = apps.some((app) => isHttpApp(app) && contractOf(app) === 'rest');
   const doors = Object.fromEntries(DOORS.map(({ name, answer }) => [camel(name), rest
     ? [`@ApiOperation({ operationId: "${operationId(name)}", security: [] })`, '@ApiExtension("x-public-reason", "auth-handshake")', answerOf(answer)].filter(Boolean).join('\n    ')
     : '']));

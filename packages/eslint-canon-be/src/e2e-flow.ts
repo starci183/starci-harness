@@ -39,7 +39,7 @@ interface Binding {
  * import binding, else null (a local declaration).
  */
 const bindingOf = (context: Context, node: Node, name: string): Binding | null => {
-    let scope: TSESLint.Scope.Scope | null = (context.sourceCode || context.getSourceCode()).getScope(node)
+    let scope: TSESLint.Scope.Scope | null = context.sourceCode.getScope(node)
     while (scope) {
         const variable = scope.set.get(name)
         if (variable) {
@@ -67,7 +67,7 @@ export const e2eUsesProductionTransport: RuleModule = {
         },
     },
     create(context) {
-        if (!isE2eSpec(context.filename || context.getFilename())) return {}
+        if (!isE2eSpec(context.filename)) return {}
         return {
             ImportDeclaration(node) {
                 if (node.source.value !== "@nestjs/cqrs") return
@@ -126,7 +126,7 @@ export const noSleepInFlow: RuleModule = {
         },
     },
     create(context) {
-        if (!isE2eSpec(context.filename || context.getFilename())) return {}
+        if (!isE2eSpec(context.filename)) return {}
         const insidePromise = (node: Node): TSESTree.NewExpression | null => {
             for (let current: Node | undefined = node.parent; current; current = current.parent) {
                 if (current.type === "NewExpression" && current.callee.type === "Identifier" && current.callee.name === "Promise") return current
@@ -174,7 +174,7 @@ export const noBranchInFlowStep: RuleModule = {
         },
     },
     create(context) {
-        if (!isE2eSpec(context.filename || context.getFilename())) return {}
+        if (!isE2eSpec(context.filename)) return {}
         const hfs = hfsOf(context)
 
         /** True when the call is `world.waitFor(...)` on the test world's own handle. */
@@ -231,7 +231,7 @@ export const noWiringInFlowSpec: RuleModule = {
         },
     },
     create(context) {
-        if (!isE2eSpec(context.filename || context.getFilename())) return {}
+        if (!isE2eSpec(context.filename)) return {}
         return {
             CallExpression(node) {
                 const callee = node.callee

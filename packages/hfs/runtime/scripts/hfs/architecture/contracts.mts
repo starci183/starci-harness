@@ -163,7 +163,7 @@ function sourceRole(sourceFile: SourceFile): SourceRole {
 
 function isFrameworkHelper(sourceFile: SourceFile, declaration: NamedDeclaration | undefined, framework: Framework): boolean {
   const role = sourceRole(sourceFile);
-  if (role.transport || NON_API_SOURCE_ROLES.has(role.role ?? '') || NON_API_SOURCE_ROLES.has(role.base)) return true;
+  if (NON_API_SOURCE_ROLES.has(role.role ?? '') || NON_API_SOURCE_ROLES.has(role.base)) return true;
   if (declaration?.name && ((declaration.name as Identifier).text ?? '').endsWith('Module')) {
     return nodeDecorators(framework.ts, declaration).some((decorator) => decoratorKind(framework.ts, framework.checker, decorator, framework.targets) === 'Module');
   }

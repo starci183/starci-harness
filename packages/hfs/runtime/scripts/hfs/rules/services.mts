@@ -34,7 +34,7 @@ const SERVICE_STACK_DECLARATION = 'HFS_SERVICE_STACK_DECLARATION';
 const EVENT_CONTRACT = 'HFS_EVENT_CONTRACT';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SERVICE_KINDS = new Set(['api', 'worker']);
+const SERVICE_KINDS = new Set(['api', 'worker', 'server']);
 /** The app kind whose `be/apps/<name>/package.json` is its published package (R397). */
 const CLIENT_CLI_KIND = 'client-cli';
 const BE_SERVICE_FILE = /^be\/apps\/([^/]+)\/(.+)$/;

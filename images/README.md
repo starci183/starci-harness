@@ -17,7 +17,7 @@ so a customer server pulls it with no credential.
 | `postgresql` | wrap | the official postgres image lacks pgvector and pgmq; PGDG drops superseded pgvector builds, so both come from their pinned release tarballs (sha256 verified) |
 | `qdrant` | wrap | the owner builds every service image from the harness; the official `qdrant/qdrant` `-unprivileged` variant (uid 1000) pinned by digest plus the StarCi labels and an explicit uid and gid 1000 on its storage folders |
 | `minio` | source | no community image is published; the unmodified upstream release is compiled from its pinned source tarball |
-| `mc` | source | no mc image is published; built from its pinned release tarball for the app storage image and the minio chart |
+| `mc` | source | no mc image is published; built from its pinned release tarball for the dev storage-init, an app's static-assets job image and the minio chart |
 
 `ghcr.io/starci183/qdrant` and `ghcr.io/starci183/redis` were also published once (a non-root user for qdrant, a config for redis), but
 nothing pins or runs them: the pins use the upstream images as is (rule 1), so they have no folder here and are not rebuilt.
@@ -95,9 +95,8 @@ A repository for an image that nothing pins (`qdrant`, `redis`: see the table ab
 
 ## How an app uses an image
 
-An app's db image is the managed `.starcistacks/images/db/Dockerfile`, one `FROM` the pinned `postgresql`; its storage image is the
-managed `.starcistacks/images/storage/Dockerfile`, `FROM` the pinned `minio` with `mc` copied from the pinned `mc` and its own statics; a
-declared Redis runs the pinned upstream `redis`. Any other service an app customises builds from its own image folder
+An app's `db` service runs the pinned `postgresql` and its `storage` service the pinned `minio`, directly; its dev `storage-init` runs the pinned
+`mc`, and a k3s app's `static-assets` job image is `FROM` it with the app's own statics; a declared Redis runs the pinned upstream `redis`. Any other service an app customises builds from its own image folder
 `.starcistacks/images/<service>/Dockerfile`, whose final stage is `FROM` the pinned image (a StarCi image or the upstream one) and adds
 only the app's own files. The app runs that one image in dev and production and bind-mounts no code, plugins or scripts into it
 ([contexts/project/stacks.md](../contexts/project/stacks.md) PROJECT-STACKS-11, lint R374; that the final stage is the pinned image is held by review).

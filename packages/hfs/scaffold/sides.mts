@@ -2,8 +2,7 @@
 // line above it, and, for a project without a front end, the starter's fe components, images, local processes, probes, origins, Swarm services,
 // locked images and ingress sites taken out of the templates (each YAML edit is comment-preserving and refused unless the text parses
 // to the edited document, yaml-block-edit.mts), with a README that cites only the declared sides.
-import type { ProjectSide } from '../runtime/scripts/hfs/project-sides.mjs';
-export { stackSidesVars } from '../sync/declared-sides.mjs';
+import { PROJECT_SIDES, type ProjectSide } from '../runtime/scripts/hfs/project-sides.mjs';
 import type { ContractKind } from '../runtime/scripts/hfs/contract-kind.mjs';
 import { YamlBlockEdit, type YamlDocument, type YamlStep } from './yaml-block-edit.mjs';
 import { UNIT_PATH_SOURCE } from '../runtime/scripts/lib/stack-units.mjs';
@@ -12,6 +11,18 @@ import { UNIT_PATH_SOURCE } from '../runtime/scripts/lib/stack-units.mjs';
 export const STACK_DECLARATION_FILE = '.starcistacks/application-stacks.yaml';
 
 const SIDE_WORDS: Readonly<Record<ProjectSide, string>> = Object.freeze({ be: 'back end (be)', fe: 'front end (fe)', packages: 'root workspace packages (packages)' });
+
+/**
+ * The stack's `sides` field for `sides` and the plain-words comment above it: {stackSides}, the flow mapping of every side to whether it is
+ * declared, and {stackSidesNote}, naming the app sides the project lacks (or that it has both).
+ */
+export function stackSidesVars(sides: readonly ProjectSide[]): { stackSides: string; stackSidesNote: string } {
+  const missing = (['be', 'fe'] as const).filter((side) => !sides.includes(side));
+  const note = missing.length
+    ? `This project has no ${missing.map((side) => SIDE_WORDS[side]).join(' and no ')}: sides are declared in hfs.json.`
+    : `This project has a ${SIDE_WORDS.be} and a ${SIDE_WORDS.fe}${sides.includes('packages') ? ` and ${SIDE_WORDS.packages}` : ''}: sides are declared in hfs.json.`;
+  return { stackSides: `{${PROJECT_SIDES.map((side) => `${side}: ${String(sides.includes(side))}`).join(', ')}}`, stackSidesNote: note };
+}
 
 const mapping = (value: unknown): Record<string, YamlDocument> => (value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, YamlDocument> : {});
 

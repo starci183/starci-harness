@@ -57,7 +57,6 @@ export interface ReaderContext {
   readonly id?: string
   readonly settings: Rule.RuleContext["settings"]
   readonly sourceCode: SourceView
-  getFilename?(): string
 }
 
 /** An independently parsed file: the reader context plus the typescript-eslint tree its parse produced. */
@@ -75,7 +74,6 @@ export interface ReportDescriptor {
 
 /** The rule context of a rule that reports. */
 export interface Context extends ReaderContext {
-  getFilename(): string
   report(descriptor: ReportDescriptor): void
 }
 

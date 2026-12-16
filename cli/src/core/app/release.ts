@@ -54,12 +54,12 @@ const releaseWarmPorts = (cwd: string, say: (line: string) => void): ReleaseWarm
     },
 })
 
-/** Whether the run cuts a release that warms first: an executed release check (`check --release`, or the deprecated `release gate`), never a back-fill or a push. */
+/** Whether the run cuts a release that warms first: an executed release check (`check --release`), never a back-fill or a push. */
 const cutsRelease = (verb: "check" | "release", args: readonly string[]): boolean =>
-    argSet(args, "execute") && argValue(args, "backfill") === undefined && (verb === "check" || args[0] === "gate")
+    argSet(args, "execute") && argValue(args, "backfill") === undefined && verb === "check"
 
 /**
- * Runs `verb` (`check` with `--release`, or the deprecated `release gate`) of @starci/hfs for a release: an executed check or push is judged
+ * Runs `verb` (`check` with `--release`, or `release`) of @starci/hfs for a release: an executed check or push is judged
  * installable first (`judgePush`: its @starci pins must be installable and no local copy may run ahead of npm), and an executed back-fill gets the host
  * ticket queue of its project. An executed cut first warms the committed check cache and lands the records on dev (`warmReleaseCut`), so its rows write
  * nothing and the one commit it judges, records and tags is on dev.
@@ -76,12 +76,11 @@ export const runRelease = async (context: VerbContext, verb: "check" | "release"
 }
 
 /**
- * `starci app release`: push branch and tag atomically (or the urgent path); @starci/hfs runs it in-process in the app. `release gate` is the
- * deprecated spelling of `starci app check --release` (@starci/hfs prints the rename and runs the same check).
+ * `starci app release`: push branch and tag atomically (or the urgent path); @starci/hfs runs it in-process in the app.
  */
 export const appReleaseVerb = defineVerb({
     path: ["app", "release"],
-    summary: "push branch and tag atomically (or the urgent path); `release gate` is renamed `starci app check --release` and still runs it after printing the rename",
+    summary: "push branch and tag atomically (or the urgent path)",
     effect: "remote",
     roles: ["owner", "release", "supervisor"],
     schema: "starci/app-release",

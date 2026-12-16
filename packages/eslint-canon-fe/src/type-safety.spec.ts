@@ -11,7 +11,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../fixtures/typed/tester.ts"
-import { noDoubleCast, noExplicitAny, noNonNullAssertion, noTypeAssertion, rules } from "./type-safety.ts"
+import { noDoubleCast, noExplicitAny, noInlineObjectType, noNonNullAssertion, noTypeAssertion, rules } from "./type-safety.ts"
 
 const tester = slotTester()
 
@@ -101,6 +101,35 @@ test("TYPE-SAFETY-4: any turns checking off", () => {
       { filename: SOURCE, code: "const x: any = 1", errors: [{ messageId: "any" }] },
       { filename: SOURCE, code: "function f(a: Array<any>): void {}", errors: [{ messageId: "any" }] },
       { filename: SOURCE, code: "const x = y as any", errors: [{ messageId: "any" }] },
+    ],
+  }))
+})
+
+test("TYPE-SAFETY-5: every inline object type takes a named type across all FE files including specs", () => {
+  const SPEC = at("apps/web/src/modules/api/client.spec.ts")
+  const AMBIENT = at("apps/web/src/types/env.d.ts")
+  assert.doesNotThrow(() => tester.run("no-inline-object-type", noInlineObjectType, {
+    valid: [
+      { filename: SOURCE, code: "export const load = (input: LoadParams): Promise<LoadResult> => run(input)" },
+      { filename: SOURCE, code: "type Item = { readonly id: string }" },
+      { filename: SOURCE, code: 'type Outcome = { readonly kind: "ok"; readonly id: string } | { readonly kind: "err"; readonly code: string }' },
+      { filename: SOURCE, code: "type Frozen = Readonly<{ readonly id: string }>" },
+      { filename: SOURCE, code: "type Patch = Partial<{ readonly id: string }>" },
+      { filename: SOURCE, code: "type Complete = Required<{ readonly id?: string }>" },
+      { filename: SOURCE, code: "export const configure = (options: {}) => options" },
+      { filename: AMBIENT, code: "export declare const config: { readonly url: string }" },
+      { filename: SOURCE, code: 'declare module "next" { interface Props { meta: { readonly id: string } } }' },
+      { filename: SOURCE, code: "declare global { interface Window { appState: { readonly ready: boolean } } }" },
+    ],
+    invalid: [
+      { filename: SPEC, code: "const mock = (input: { readonly id: string }): { readonly ok: boolean } => ({ ok: true })", errors: [{ messageId: "inlineObjectType" }, { messageId: "inlineObjectType" }] },
+      { filename: SOURCE, code: "export const load = async (): Promise<{ readonly url: string } | undefined> => undefined", errors: [{ messageId: "inlineObjectType", data: { position: "return type" } }] },
+      { filename: SOURCE, code: "export const rows: ReadonlyArray<{ readonly id: string }> = []", errors: [{ messageId: "inlineObjectType", data: { position: "variable" } }] },
+      { filename: SOURCE, code: "export const list = (xs: { readonly id: string }[]) => xs", errors: [{ messageId: "inlineObjectType", data: { position: "parameter" } }] },
+      { filename: SOURCE, code: "export type Nested = { readonly inner: { readonly x: number } }", errors: [{ messageId: "inlineObjectType", data: { position: "property signature" } }] },
+      { filename: SOURCE, code: "export type Lookup = Record<string, { readonly a: number }>", errors: [{ messageId: "inlineObjectType", data: { position: "type argument" } }] },
+      { filename: SOURCE, code: "export const run = () => useState<{ readonly open: boolean }>({ open: false })", errors: [{ messageId: "inlineObjectType", data: { position: "type argument" } }] },
+      { filename: SOURCE, code: "export class Box { readonly prop: { readonly a: number } = { a: 1 } }", errors: [{ messageId: "inlineObjectType", data: { position: "class property" } }] },
     ],
   }))
 })

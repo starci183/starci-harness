@@ -378,3 +378,15 @@ test(`STACKS_INGRESS_INVALID/host@a shared edge declares its hosts once in route
   spec.ingress = { component: 'ingress' };
   assert.ok(ingressIssues(inputFor(value)).some(issue => detects('STACKS_INGRESS_INVALID/undeclared', issue)), 'an own ingress still declares its hosts');
 });
+
+test('STACKS_SERVICE_POLICY_MISSING: a replicated-job needs no healthcheck or rolling update, only a bounded restart', t => {
+  const value = fixture(t);
+  value.model.services.provision = { image: pinned('app/static-assets:1.0.0'), networks: ['app'], deploy: { mode: 'replicated-job', restart_policy: { condition: 'on-failure', max_attempts: 3 } } };
+  const policy = () => issuesFor(value, 'STACKS_SERVICE_POLICY_MISSING').filter(issue => issue.at.startsWith('services.provision'));
+  assert.deepEqual(policy(), []);
+  value.model.services.provision.deploy.restart_policy = { condition: 'on-failure' };
+  assert.equal(policy().length, 1, 'an unbounded retry never ends');
+  value.model.services.provision.deploy.restart_policy = { condition: 'none' };
+  value.model.services.provision.deploy.update_config = { order: 'start-first', failure_action: 'rollback', monitor: '30s' };
+  assert.equal(policy().length, 1, 'a job has no rolling update');
+});

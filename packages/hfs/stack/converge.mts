@@ -2,6 +2,7 @@
 // failed or rejected tasks of the NEW service spec created since the deploy began (`docker stack deploy --detach` returns before any of this is
 // true). The old tasks still restarting while a rolling update replaces them carry the previous spec: their failures are not the deploy's, so a
 // task counts only when its spec equals the service's current task template. The update must also have reached `completed`.
+// A job service (`deploy.mode: replicated-job`) has converged once its current spec completed; it runs no replica.
 // Two consecutive agreeing observations are required, so a task that starts and immediately exits is caught by the second look.
 // Read-only: every call is a docker query. Time comes from ctx.now(), waits from ctx.sleep(), tools through ctx.spawn.
 import { repeatInOrder } from '../runtime/scripts/lib/in-order.mjs';
@@ -38,31 +39,46 @@ function sameSpec(taskSpec: string, template: string | undefined): boolean {
   }
 }
 
-/** Failed or rejected tasks of the current spec created since the deploy began, and how many tasks run as desired. */
-function readTasks(ctx: Ctx, name: string, sinceMs: number, template: string | undefined): { running: number; failed: string[] } {
+/** Failed or rejected tasks of the current spec created since the deploy began, how many tasks run as desired, and how many tasks of the current spec completed. */
+function readTasks(ctx: Ctx, name: string, sinceMs: number, template: string | undefined): { running: number; completed: number; failed: string[] } {
   const ids = splitLines(docker(ctx, ['service', 'ps', name, '--no-trunc', '-q']));
   const rows = ids.length === 0 ? [] : splitLines(docker(ctx, ['inspect', '--type', 'task', '--format', TASK_FORMAT, ...ids]));
-  const out: { running: number; failed: string[] } = { running: 0, failed: [] };
+  const out: { running: number; completed: number; failed: string[] } = { running: 0, completed: 0, failed: [] };
   for (const row of rows) {
     const cut = row.lastIndexOf(TAB);
     const [wanted, state, timestamp, ...rest] = (cut < 0 ? row : row.slice(0, cut)).split('|');
     if (wanted === 'running' && state === 'running') out.running += 1;
     const current = cut < 0 || sameSpec(row.slice(cut + 1), template);
+    if (state === 'complete' && current) out.completed += 1;
     if ((state === 'failed' || state === 'rejected') && current && Date.parse(timestamp ?? '') >= sinceMs) out.failed.push(`${name}: task ${state}: ${rest.join('|')}`);
   }
   return out;
 }
 
-/** One service: { pending, failed } lines. A rolled back or paused update since the deploy began fails it at once. */
+/**
+ * One service: { pending, failed } lines. A rolled back or paused update since the deploy began fails it at once. A job service (`replicated-job`) has
+ * converged once its current spec completed its `TotalCompletions` (an unchanged spec keeps the completion of its earlier run); a failed task of the
+ * current spec fails it only when it was the last attempt Swarm makes (the restart policy retries the rest).
+ */
 function observeService(ctx: Ctx, name: string, sinceMs: number): { pending: string[]; failed: string[] } {
   // reason: `docker service inspect` output, parsed JSON read defensively below
   const inspect: any = JSON.parse(docker(ctx, ['service', 'inspect', name, '--format', '{{json .}}']));
+  const taskTemplate = inspect.Spec?.TaskTemplate;
+  const job = inspect.Spec?.Mode?.ReplicatedJob;
+  if (job !== undefined) {
+    const tasks = readTasks(ctx, name, sinceMs, taskTemplate === undefined ? undefined : canonical(taskTemplate));
+    const wanted = Number(job.TotalCompletions ?? 1);
+    if (tasks.completed >= wanted) return { pending: [], failed: [] };
+    const policy = taskTemplate?.RestartPolicy ?? {};
+    const retries = policy.Condition === 'none' ? 0 : Number(policy.MaxAttempts ?? 0);
+    const exhausted = tasks.failed.length > 0 && (policy.Condition === 'none' || (retries > 0 && tasks.failed.length > retries));
+    return { pending: exhausted ? [] : [`${name}: job ${tasks.completed}/${wanted} completed`], failed: exhausted ? tasks.failed : [] };
+  }
   const desired = inspect.Spec?.Mode?.Replicated?.Replicas ?? 1;
   const update = inspect.UpdateStatus;
   const recentUpdate = Boolean(update) && (update.StartedAt ? Date.parse(update.StartedAt) : 0) >= sinceMs;
   if (recentUpdate && /rollback|paused/u.test(update.State)) return { pending: [], failed: [`${name}: update ${update.State}: ${update.Message ?? ''}`] };
   const pending = recentUpdate && update.State !== 'completed' ? [`${name}: update in progress (${update.State})`] : [];
-  const taskTemplate = inspect.Spec?.TaskTemplate;
   const tasks = readTasks(ctx, name, sinceMs, taskTemplate === undefined ? undefined : canonical(taskTemplate));
   if (tasks.running !== desired) pending.push(`${name}: ${tasks.running}/${desired} running`);
   return { pending, failed: tasks.failed };

@@ -98,7 +98,7 @@ test('HFS_SEEDS_SHAPE: a loose seed, a level of an undeclared environment and cu
     '.starcistacks/seeds/files/tls.pem': 'x\n',
   });
   assert.deepEqual(codes(list), ['HFS_SEEDS_SHAPE .starcistacks/dev/app/seeds/old.sql', 'HFS_SEEDS_SHAPE .starcistacks/seeds/data/ai.enc.yaml', 'HFS_SEEDS_SHAPE .starcistacks/seeds/files/tls.pem', 'HFS_SEEDS_SHAPE .starcistacks/staging/app/seeds/seeds.yaml']);
-  assert.match(list.find((item) => item.path.endsWith('old.sql'))?.message ?? '', /starci app codemod seeds-layout/u);
+  assert.match(list.find((item) => item.path.endsWith('old.sql'))?.message ?? '', /is no part of a seed level/u);
 });
 
 test('HFS_SEEDS_SHAPE: a level without a manifest, a missing path, an unlisted file, an unknown after, a cycle and a bad field', (t) => {
@@ -216,7 +216,7 @@ test('a plaintext secret on a seed line is R06 (HFS_PLAINTEXT_SECRET), the one j
 test('R332: the SQL of a seed level is no SQL outside db/, and db/ keeps no SQL but its migrations, the archive and the bootstrap', () => {
   const list = dbPathFindings(['.starcistacks/seeds/sql/a.sql', 'db/seed.sql', 'db/bootstrap.sql', 'db/migrations/20261103000000_x.sql', 'db/migrations/archive/20250101000000_y.sql', 'scripts/fix.sql']);
   assert.deepEqual(list.map((item) => item.path), ['db/seed.sql', 'scripts/fix.sql']);
-  assert.match(list[0]?.message ?? '', /starci app codemod seeds-layout moves it/u);
+  assert.match(list[0]?.message ?? '', /seed data is an entry of a seed level/u);
 });
 
 test('addSeedEntries creates a manifest, keeps an id it already holds and writes nothing on a dry run', (t) => {

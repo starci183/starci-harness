@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.2 - 2026-12-16
+
+- Require ESLint `>=10` (`10.17.0`) and align `@typescript-eslint/parser` to `8.76.0`.
+
 ## 0.64.1 - 2026-11-28
 
 - Changed: peers @starci/eslint-grammar-core `~0.64.0`, the same-minor range the canon pins hold (a patch of the core lint, 0.64.1 with `starci-grammar/type-nesting`, stays inside it and needs no new pin); it peered 0.64.0 exactly, which refused core 0.64.1 beside it. No rule of its own changed.

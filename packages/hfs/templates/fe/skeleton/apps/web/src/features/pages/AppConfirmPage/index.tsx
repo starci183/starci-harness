@@ -10,8 +10,12 @@ export const appConfirmMetadata = async (): Promise<Metadata> => {
     return { title: t("title") }
 }
 
+interface ConfirmSearchParams {
+    readonly token?: string | readonly string[]
+}
+
 /** The query of the page: the link of the mail carries its token there. */
-type AppConfirmPageProps = { readonly searchParams: Promise<{ readonly token?: string | readonly string[] }> }
+type AppConfirmPageProps = { readonly searchParams: Promise<ConfirmSearchParams> }
 
 /** The confirm door of the sign-in, drawn as one Grammar Page (R325). */
 export const AppConfirmPage = async (props: AppConfirmPageProps): Promise<ReactElement> => {

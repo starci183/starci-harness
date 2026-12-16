@@ -63,17 +63,19 @@ function restApp(t: TestContext) {
   });
 }
 
-test('hfs.json contract: graphql is the default, rest is declared by an api app of be only, and one back end serves one kind', () => {
+test('hfs.json contract: graphql is the default, rest is declared by an api app of be only, and multi-app backends may mix graphql and rest apps', () => {
   const manifest = loadSlotManifest();
   const declare = (be: Json, fe: Json = { apps: [{ name: 'web', kind: 'next' }] }) => resolveRepoDeclaration(manifest, { hfs: 3, kind: 'app', project: 'shop', sides: { be, fe } });
   assert.equal(contractOf(declare({ apps: [{ name: 'api', kind: 'api' }] }).sides!.be.apps[0]), 'graphql');
   assert.deepEqual(declare({ apps: [{ name: 'api', kind: 'api' }] }).sides!.be.apps[0], { name: 'api', kind: 'api' }, 'a graphql app resolves exactly as before');
   assert.equal(contractOf(declare(REST).sides!.be.apps[0]), 'rest');
+  const mixed = declare({ apps: [{ name: 'api', kind: 'api', contract: 'rest' }, { name: 'admin', kind: 'api' }] }).sides!.be.apps;
+  assert.equal(contractOf(mixed[0]), 'rest');
+  assert.equal(contractOf(mixed[1]), 'graphql');
   const refused = (be: Json, fe?: Json) => assert.throws(() => declare(be, fe), (error: unknown) => error instanceof HfsSlotsError && error.code === 'HFS_DECLARATION_INVALID');
   refused({ apps: [{ name: 'api', kind: 'api', contract: 'soap' }] });
   refused({ apps: [{ name: 'cli', kind: 'cli', contract: 'rest' }] });
   refused({ apps: [{ name: 'api', kind: 'api' }] }, { apps: [{ name: 'web', kind: 'next', contract: 'rest' }] });
-  refused({ apps: [{ name: 'api', kind: 'api', contract: 'rest' }, { name: 'admin', kind: 'api' }] });
 });
 
 test('starci app emit writes the OpenAPI document of a rest app from its controllers and head, and R23 judges it fresh, then stale', t => {

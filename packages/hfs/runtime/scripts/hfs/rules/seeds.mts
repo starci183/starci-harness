@@ -80,7 +80,7 @@ function shapeFinding(file: string, environments: Map<string, string> | null): F
   const env = level.split('/').slice(1, -1).join('/') || SEEDS_DIR;
   if (CUSTODY.test(file)) return found(HFS_SEEDS_SHAPE, file, `${file} is custody, not seed data; a secret is sealed with sops at .starcistacks/<env>/<stack>/secrets/<slug>.enc.yaml and read by *_FILE`);
   if (env !== SEEDS_DIR && environments !== null && !environments.has(String(env))) return found(HFS_SEEDS_SHAPE, file, `${file} is in the seed level of ${String(env)}, which is no unit (<env>/<stack>) of .starcistacks/application-stacks.yaml`);
-  if (!LEVEL_FILE.test(rest)) return found(HFS_SEEDS_SHAPE, file, `${file} is no part of a seed level (${SEEDS_MANIFEST}, sql/, data/, files/); starci app codemod seeds-layout moves a loose seed into it`);
+  if (!LEVEL_FILE.test(rest)) return found(HFS_SEEDS_SHAPE, file, `${file} is no part of a seed level (${SEEDS_MANIFEST}, sql/, data/, files/)`);
   return null;
 }
 

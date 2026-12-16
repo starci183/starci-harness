@@ -161,6 +161,7 @@ const COVERAGE_CACHE_TOOL = [
   '        shell: bash',
   '        run: |',
   '          set -euo pipefail',
+  '          tar --version | grep -F "GNU tar"',
   '          tools=$(mktemp -d "$RUNNER_TEMP/coverage-tools.XXXXXXXX")',
   '          cd "$tools"',
   '          curl -fsS --retry 3 --max-time 60 https://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/zstd_1.5.4+dfsg2-5+deb12u1_amd64.deb -o zstd.deb',
@@ -350,7 +351,8 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
   return {
     ...settings,
     ...runsOnVariables,
-    coverageContainer: isolateCoverage ? '    container: ' + NODE_IMAGE + '\n' : '',
+    // Inside a rootless job container the archive's numeric owners are subordinate host IDs. Restore as the runner instead.
+    coverageContainer: isolateCoverage ? '    container: ' + NODE_IMAGE + '\n    env:\n      TAR_OPTIONS: --no-same-owner\n' : '',
     coverageTools: isolateCoverage ? COVERAGE_CACHE_TOOL : '',
     pushProfileBranches: pushProfileBranches(profiles),
     planBranchProfiles: planBranchProfiles(profiles),

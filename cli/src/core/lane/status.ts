@@ -3,7 +3,7 @@ import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { captureGitSync } from "../../shared/git.js"
 import { checkLaneName, landedLanesOf, landPaths, lanesDir, readStatuses } from "../../harness/lane-state.js"
 import type { LandedLane } from "../../harness/lane-state.js"
-import { devSyncForRepo, loadLocalSettings } from "../../harness/local-settings.js"
+import { devSyncForRepo, loadDevSettings } from "../../harness/machines.js"
 
 const held = (file: string): string | null => {
     try {
@@ -52,7 +52,7 @@ export const laneStatusVerb = defineVerb({
         const dir = lanesDir(flags.dir)
         const only = flags.lane === undefined ? undefined : checkLaneName(flags.lane)
         const statuses = readStatuses(dir).filter((status) => only === undefined || status.lane === only).sort((left, right) => left.lane.localeCompare(right.lane))
-        const settings = loadLocalSettings().devSync
+        const settings = loadDevSettings().devSync
         const waiting = waitingForDev(settings.repos, (repo) => devSyncForRepo(settings, repo).landInto)
         const notOnDev = new Set(waiting.flatMap((entry) => entry.lanes.map((lane) => `${lane.lane} ${lane.sha}`)))
         const data = { devLock: held(landPaths(dir).devLock), statuses, waitingForDev: waiting }

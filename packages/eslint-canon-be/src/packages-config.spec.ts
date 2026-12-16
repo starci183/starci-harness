@@ -9,10 +9,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { TSESLint } from "@typescript-eslint/utils"
-import { starciBePackagesConfig, recommended } from "./index.ts"
+import { starciBeConfig, starciBePackagesConfig, recommended } from "./index.ts"
 import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES } from "./lib/config.ts"
 import { packagesHfsFromDeclaration } from "./lib/hfs.ts"
 import { appDeclaration } from "../fixtures/app.ts"
+import { fixtureHfs } from "../fixtures/typed/tester.ts"
 
 const TSCONFIG = JSON.stringify({
     compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "Bundler", strict: true, noEmit: true, skipLibCheck: true, jsx: "preserve" },
@@ -79,8 +80,17 @@ test("the config narrows the files to the package source and knows no folder of 
         assert.ok(PACKAGE_SOURCE_FILES.every((glob) => !glob.includes("tsx")))
         assert.deepEqual((ruleBlocks[0]?.ignores ?? []).filter((glob) => glob.startsWith("packages/")), [], "no front-end folder is assumed")
         const rules = ruleBlocks[0]?.rules ?? {}
-        for (const on of ["starci-be/explicit-export-surface", "starci-be/third-party-import-owner", "starci-be/infra-import-owner", "starci-be/throw-domain-error"]) assert.equal(rules[on], "error", on)
-        for (const off of ["starci-be/duplicate-code", "starci-be/dead-exports", "starci-be/tier-direction"]) assert.equal(off in rules, false, `${off} judges the import graph of a side folder`)
+        for (const on of ["starci-be/explicit-export-surface", "starci-be/throw-domain-error", "starci-be/function-line-budget"]) assert.equal(rules[on], "error", on)
+        for (const off of [
+            "starci-be/duplicate-code",
+            "starci-be/dead-exports",
+            "starci-be/tier-direction",
+            "starci-be/infra-import-owner",
+            "starci-be/third-party-import-owner",
+            "starci-be/no-direct-env-read",
+            "starci-be/cli-owner",
+            "starci-be/no-folder-reexport",
+        ]) assert.equal(off in rules, false, `${off} is excluded from package tier`)
         assert.ok(Object.keys(recommended).filter((name) => name in rules).length > 100, "the rest of the canon is on")
     } finally { app.cleanup() }
 })
@@ -101,21 +111,54 @@ test("the slots the project declares `lint: fe` are left to the front-end canon,
     } finally { app.cleanup() }
 })
 
-test("the code of a package is linted by the be rules: the explicit surface (R368) and the third-party owner (R279) judge it", async () => {
+test("starciBePackagesConfig excludes the 5 BE-side-only capability-ownership rules while starciBeConfig keeps all 5 at error", async () => {
+    const excluded = [
+        "starci-be/infra-import-owner",
+        "starci-be/third-party-import-owner",
+        "starci-be/no-direct-env-read",
+        "starci-be/cli-owner",
+        "starci-be/no-folder-reexport",
+    ] as const
+    const app = appWith({})
+    try {
+        const pkgConfig = await starciBePackagesConfig({ hfs: app.hfs })
+        const pkgRuleBlocks = pkgConfig.filter((block) => block.rules !== undefined && "starci-be/explicit-export-surface" in block.rules)
+        assert.ok(pkgRuleBlocks.length >= 1)
+        for (const block of pkgRuleBlocks) {
+            for (const rule of excluded) assert.equal(rule in (block.rules ?? {}), false, `${rule} must be excluded on tier === "package"`)
+        }
+        const beConfig = await starciBeConfig({ hfs: fixtureHfs() })
+        const beRules = beConfig[1]?.rules ?? {}
+        for (const rule of excluded) assert.equal(beRules[rule], "error", `${rule} must stay at "error" on starciBeConfig (be/)`)
+    } finally { app.cleanup() }
+})
+
+test("the code of a package is linted by the be rules (R368 explicit surface) without BE-side-only owner false positives", async () => {
     const text = [
         'import Stripe from "stripe"',
         'import { sdk } from "@fixture/sdk"',
         "export const total = (value: number) => value + sdk",
-        'export const client = new Stripe("key")',
+        'export const client = new Stripe(process.env["STRIPE_KEY"] ?? process.argv[2] ?? "key")',
+        'export const ping = async (url: string): Promise<Response> => fetch(url)',
         "",
     ].join("\n")
-    const app = appWith({ "src/node/total.ts": text })
+    const entry = 'export { total } from "./node/total"\n'
+    const app = appWith({ "src/node/total.ts": text, "src/index.ts": entry })
     try {
         const messages = await lint(app.root, app.hfs, "packages/sdk/src/node/total.ts", text)
         const found = messages.map((message) => message.ruleId).sort()
         assert.ok(found.includes("starci-be/explicit-export-surface"), `R368 judges the package: ${found.join(", ")}`)
-        assert.ok(found.includes("starci-be/third-party-import-owner"), `an SDK import in a package is refused, the app's own package is not: ${found.join(", ")}`)
-        assert.equal(messages.filter((message) => message.ruleId === "starci-be/third-party-import-owner").length, 1, "only stripe, not @fixture/sdk")
+        for (const excluded of [
+            "starci-be/infra-import-owner",
+            "starci-be/third-party-import-owner",
+            "starci-be/no-direct-env-read",
+            "starci-be/cli-owner",
+        ]) {
+            assert.equal(found.includes(excluded), false, `${excluded} must not fire on a root package: ${found.join(", ")}`)
+        }
+        const entryMessages = await lint(app.root, app.hfs, "packages/sdk/src/index.ts", entry)
+        const entryFound = entryMessages.map((message) => message.ruleId)
+        assert.equal(entryFound.includes("starci-be/no-folder-reexport"), false, `src/index.ts is the package npm entrypoint: ${entryFound.join(", ")}`)
     } finally { app.cleanup() }
 })
 

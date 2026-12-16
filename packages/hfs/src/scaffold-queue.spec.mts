@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { renderRetention } from '../scaffold/add-queue.mjs';
 import { addKind } from '../scaffold/add.mjs';
+import { ensureQueuesCli } from '../scaffold/queues-cli.mjs';
 import { skeletonOf, starterDeclaration } from '../scaffold/app.mjs';
 import { refuseUntemplatedAdapter, AdapterRefusal } from '../scaffold/scaffold-gate.mjs';
 import { derivePatternFileSlots } from '../scaffold/pattern-file-slots.mjs';
@@ -102,8 +103,91 @@ test('add queue writes the BullMQ adapter and the SQL outbox migration', (t) => 
   assert.match(logging, /export type \{ CorrelationRunner \} from "\.\/correlation\.port"/);
   const retention = path.join(root, 'be/src/modules/platform/queue/retention.policy.ts');
   assert.match(fs.readFileSync(retention, 'utf8'), /"receipts": .*doneDays: 12/);
+  // Adding the first queue scaffolds the dedicated worker app when none is declared yet.
+  assert.ok(result.created.includes('be/apps/worker/src/main.ts'));
+  assert.ok(result.created.includes('be/apps/worker/src/app.module.ts'));
+  assert.ok(result.created.includes('be/apps/worker/src/worker.env.ts'));
+  assert.ok(result.created.includes('be/apps/worker/src/worker.options.ts'));
+  assert.ok(result.created.includes('be/apps/worker/src/compose/platform.ts'));
+  assert.ok(result.created.includes('be/apps/worker/src/compose/jobs.ts'));
+  assert.ok(result.created.includes('be/apps/worker/Dockerfile'));
+  assert.match(fs.readFileSync(path.join(root, 'be/apps/worker/src/main.ts'), 'utf8'), /NestFactory\.createApplicationContext/);
+  const hfsAfter = JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8'));
+  assert.ok(hfsAfter.sides.be.apps.some((app: { name: string; kind: string }) => app.name === 'worker' && app.kind === 'worker'));
+  assert.ok(hfsAfter.databases.core.apps.includes('worker'));
+  // Cron schedulers are supported in BullMQ transport and contracts.
+  const contracts = fs.readFileSync(path.join(root, 'be/src/modules/platform/queue/queue.contracts.ts'), 'utf8');
+  assert.match(contracts, /readonly cron: string/);
+  const client = fs.readFileSync(path.join(root, 'be/src/modules/platform/queue/bullmq-queue-transport.client.ts'), 'utf8');
+  assert.match(client, /pattern: scheduler\.cron, tz: scheduler\.tz \?\? "UTC"/);
   const again = addKind({ repoRoot: root, noun: 'queue', name: 'send-invoice', now: () => Date.UTC(2026, 9, 25) });
   assert.equal(again.created.includes('package.json'), false, 'a second queue changes no manifest');
+});
+
+test('add job installs JobPruneService without @nestjs/schedule or job_ticks, and queues CLI exposes prune', (t) => {
+  const root = fixture(t);
+  fs.writeFileSync(path.join(root, 'package.json'), `${JSON.stringify({ name: 'demo', private: true, dependencies: {} }, null, 2)}\n`);
+  fs.mkdirSync(path.join(root, 'be', 'apps', 'cli', 'src', 'compose'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'be', 'apps', 'cli', 'src', 'main.ts'), 'export {}\n');
+  fs.writeFileSync(path.join(root, 'be', 'apps', 'cli', 'src', 'compose', 'platform.ts'), [
+    'import { DatabaseModule } from "@modules/platform/database"',
+    'export const platformModules = () => [',
+    '    DatabaseModule.register({ isGlobal: true }),',
+    ']',
+    '',
+  ].join('\n'));
+  fs.mkdirSync(path.join(root, 'be', 'src', 'features', 'cli'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'be', 'src', 'features', 'cli', 'cli.module.ts'), [
+    'import { Module } from "@nestjs/common"',
+    '@Module({ imports: [] })',
+    'export class CliModule {}',
+    '',
+  ].join('\n'));
+  fs.writeFileSync(path.join(root, 'be', 'nest-cli.json'), `${JSON.stringify({ projects: { api: { type: 'application', root: 'apps/api', entryFile: 'main', sourceRoot: 'apps/api/src' } } }, null, 2)}\n`);
+  const platform = path.join(root, 'be', 'src', 'modules', 'platform');
+  for (const capability of ['primitives', 'composition', 'config', 'errors', 'i18n', 'ids', 'clock', 'database', 'logging']) {
+    fs.mkdirSync(path.join(platform, capability), { recursive: true });
+    fs.writeFileSync(path.join(platform, capability, 'index.ts'), 'export {}\n');
+  }
+  for (const file of ['correlation.policy.ts', 'correlation.port.ts']) fs.writeFileSync(path.join(platform, 'logging', file), 'export {}\n');
+  fs.writeFileSync(path.join(platform, 'logging', 'logging.decorators.ts'), 'export const LOGGER = 1\nexport const InjectLogger = 1\nexport const CORRELATION_RUNNER = 1\nexport const InjectCorrelationRunner = 1\n');
+
+  const result = addKind({ repoRoot: root, noun: 'job', name: 'send-receipt', now: () => Date.UTC(2026, 9, 24) });
+  assert.ok(result.created.includes('be/src/modules/platform/jobs/job-prune.service.ts'));
+  assert.ok(result.created.includes('be/src/modules/platform/jobs/job-prune.service.spec.ts'));
+  assert.equal(fs.existsSync(path.join(root, 'be/src/modules/platform/jobs/job-tick.service.ts')), false);
+  assert.equal(fs.existsSync(path.join(root, 'be/src/modules/platform/jobs/job-ticks.contracts.ts')), false);
+  const deps = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).dependencies;
+  assert.equal(deps['@nestjs/schedule'], undefined);
+  assert.equal(deps.cron, undefined);
+
+  const jobsModule = fs.readFileSync(path.join(root, 'be/src/modules/platform/jobs/jobs.module.ts'), 'utf8');
+  assert.doesNotMatch(jobsModule, /ScheduleModule|JobTickService/);
+  assert.match(jobsModule, /exports: \[JOB_CLAIMS, JobPruneService, ParkedJobResumeRequestsService\]/);
+  const jobsIndex = fs.readFileSync(path.join(root, 'be/src/modules/platform/jobs/index.ts'), 'utf8');
+  assert.match(jobsIndex, /export \{ JOBS_PRUNE_BATCH, JobPruneService \} from "\.\/job-prune\.service"/);
+
+  const migration = fs.readFileSync(path.join(root, 'db/migrations/core/20261024000000_queue-outbox-jobs.sql'), 'utf8');
+  assert.doesNotMatch(migration, /job_ticks|job_tick_claim/);
+  assert.match(migration, /create function public\.job_prune_by_kind/);
+
+  const nestCli = JSON.parse(fs.readFileSync(path.join(root, 'be/nest-cli.json'), 'utf8'));
+  assert.equal(nestCli.projects.worker.root, 'apps/worker');
+
+  assert.ok(result.created.includes('be/src/features/cli/queues/subs/prune.cli.ts'));
+  assert.ok(result.created.includes('be/src/features/cli/queues/subs/prune.cli.spec.ts'));
+  assert.match(fs.readFileSync(path.join(root, 'be/src/features/cli/queues/queues.cli.ts'), 'utf8'), /subCommands: \[PruneCli, ResumeCli\]/);
+  assert.match(fs.readFileSync(path.join(root, 'be/src/features/cli/queues/queues.module.ts'), 'utf8'), /providers: \[QueuesCli, PruneCli, ResumeCli\]/);
+  assert.deepEqual(ensureQueuesCli(root), []);
+});
+
+test('add worker scaffolds the worker app and is idempotent on repeat', (t) => {
+  const root = fixture(t);
+  const first = addKind({ repoRoot: root, noun: 'worker', name: 'worker' });
+  assert.ok(first.created.includes('be/apps/worker/src/main.ts'));
+  assert.ok(first.created.includes('be/apps/worker/Dockerfile'));
+  const second = addKind({ repoRoot: root, noun: 'worker', name: 'worker' });
+  assert.deepEqual(second.created, []);
 });
 
 test('queue retention renders safe per-kind values and rejects ambiguous windows', () => {

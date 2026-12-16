@@ -4,8 +4,13 @@ import { useTranslations } from "next-intl"
 import { useSession, useSignIn, type SignInFailure } from "@/hooks/auth"
 import { SignInFormBase } from "./component"
 
+interface SignInCredentials {
+    readonly email: string
+    readonly password: string
+}
+
 /** The fields of the submitted form, or undefined when one is missing. */
-const credentialsOf = (input: FormData): { readonly email: string; readonly password: string } | undefined => {
+const credentialsOf = (input: FormData): SignInCredentials | undefined => {
     const email = input.get("email")
     const password = input.get("password")
     return typeof email === "string" && typeof password === "string" ? { email, password } : undefined

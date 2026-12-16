@@ -229,6 +229,11 @@ export const why = {
     en: "`<file>` uses `any`: it switches off type checking for that value and for everything inferred from it.",
     fix: "Use a real type, a generic, or `unknown` narrowed at the use site.",
   },
+  "no-inline-object-type": {
+    code: "FE_TYPE_ESCAPE",
+    en: "`<file>` writes an inline object type instead of a named type.",
+    fix: "Move the object shape into a named `interface` or top-level `type` alias and reference that name.",
+  },
   "list-item-has-key": {
     code: "FE_LIST_KEY",
     en: "An element returned from `.map` in `<file>` has no `key`, so React identifies the row by position and the row loses state on delete or reorder.",

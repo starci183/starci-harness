@@ -217,7 +217,7 @@ export const injectorOnly: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         const home = isDecoratorsFile(filename) && atOwnerRoot(hfs, filename)
         return {
             Decorator(node) {
@@ -323,7 +323,7 @@ export const injectorShape: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         const listeners = {
             Property(node: TSESTree.Property) {
                 const value = provideValue(node)
@@ -369,7 +369,7 @@ const checkInjector = (context: Context, hfs: HfsView, statement: TSESTree.Expor
     if (!/^Inject[A-Z][A-Za-z0-9]*$/.test(name)) context.report({ node: id, messageId: "name", data })
     const [firstParam] = fn.params
     // The one keyed injector: `InjectEntityManagerOf(name)` of the platform database capability, keyed by a declared database name.
-    const keyedByDatabase = name === ENTITY_MANAGER_INJECTOR && isDatabaseFile(hfs, context.filename || context.getFilename(), "decorators") && fn.params.length === 1
+    const keyedByDatabase = name === ENTITY_MANAGER_INJECTOR && isDatabaseFile(hfs, context.filename, "decorators") && fn.params.length === 1
     if (fn.params.length > 0 && firstParam && !keyedByDatabase) context.report({ node: firstParam, messageId: "params", data })
     const annotation = fn.returnType?.typeAnnotation
     const wellTyped = annotation?.type === "TSTypeReference" && annotation.typeName.type === "Identifier" && annotation.typeName.name === "TypedParameterDecorator" && typeArgsOf(annotation).length === 1
@@ -489,7 +489,7 @@ export const infraNeedsInjector: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         const own = hfs.ownerOf(filename)
         return {
             MethodDefinition(node) {
@@ -535,7 +535,7 @@ export const injectedParamName: RuleModule = {
     create(context) {
         const hfs = hfsOf(context)
         const entries: readonly ParamEntry[] = hfs.ruleParams.paramNames
-        const own = hfs.ownerOf(context.filename || context.getFilename())
+        const own = hfs.ownerOf(context.filename)
         return {
             MethodDefinition(node) {
                 if (!isContainerBuilt(context, node)) return

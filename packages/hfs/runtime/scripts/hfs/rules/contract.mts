@@ -18,6 +18,7 @@ import { makeTempDir } from '../../api/fs/make-temp-dir.mjs';
 import { loadTypescript } from '../../lib/package-at.mjs';
 import type { Finding, Parsed, Repo, Resolver, Ts } from './rule-types.mjs';
 import { contractOf } from '../contract-kind.mjs';
+import { isHttpApp } from '../server-transports.mjs';
 
 const CONTRACT_SNAPSHOT_DRIFT = 'HFS_CONTRACT_SNAPSHOT_DRIFT';
 const GRAPHQL_TRANSPORT_SLOT = 'be.transport.graphql';
@@ -93,7 +94,7 @@ export function contractFindings({ repoRoot, files, repo, resolver }: { repoRoot
     if (!imports.has(file)) imports.set(file, ts ? runtimeSpecifiers(ts, file, readText(repoRoot, file) ?? '') : []);
     return imports.get(file);
   };
-  for (const app of repo.apps!.filter((a: Parsed) => a.kind === 'api')) {
+  for (const app of repo.apps!.filter((a: Parsed) => isHttpApp(a))) {
     const operations = `contracts/${app.name}/${SNAPSHOT_OF.json}`;
     if (contractOf(app) === 'rest') {
       if (!tracked.has(operations)) findings.push(found(CONTRACT_SNAPSHOT_DRIFT, operations, `${app.name} declares contract rest but ${operations} is not committed; declare be.contract.openapi in hfs.json sides.be.optionalSlots, run \`npm run contract:emit\` and commit the snapshot`, { app: app.name }));
@@ -161,7 +162,7 @@ function* contractProgram({ repoRoot, files, repo }: ContractEmitInput): Generat
   const tracked = new Set(files);
   const scratch = makeTempDir('hfs-contracts-');
   try {
-    for (const app of repo.apps!.filter((a: Parsed) => a.kind === 'api')) {
+    for (const app of repo.apps!.filter((a: Parsed) => isHttpApp(a))) {
       const artifacts = contractOf(app) === 'rest'
         ? [{ artifact: SNAPSHOT_OF.graphql, what: 'declares contract rest, which serves no GraphQL' }, { artifact: SNAPSHOT_OF.json, what: 'emits no REST contract' }]
         : [{ artifact: SNAPSHOT_OF.graphql, what: 'serves no GraphQL any more' }, { artifact: SNAPSHOT_OF.json, what: 'declares no operations any more' }];

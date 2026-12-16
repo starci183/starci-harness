@@ -22,6 +22,7 @@ updates:
       - /cli
       - /packages/ai-router
       - /packages/auth
+      - /packages/bus
       - /packages/common
       - /packages/event-stream
       - /packages/gallery

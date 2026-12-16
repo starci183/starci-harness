@@ -255,7 +255,10 @@ function blockVars({ Name, nameCamel, nameKebab, Read, shapes, title, ui }: Bloc
     slotViewFrom: ui === null ? '@/components/composites/SlotView' : ui.name,
     itemShapeMember: shaped ? `    readonly shape: ${Name}Shape\n` : '',
     shapeMember: shaped ? `    readonly shape: ${Name}Shape\n` : '',
-    shapeLabelsMember: shaped ? `        readonly shapeLabels: { ${shapes.map((shape) => `readonly ${shape}: string`).join('; ')} }\n` : '',
+    shapeLabelsDeclaration: shaped
+      ? `/** Resolved labels for each drawn shape of ${Name}. */\nexport interface ${Name}ShapeLabels {\n${shapes.map((shape) => `    readonly ${shape}: string`).join('\n')}\n}\n\n`
+      : '',
+    shapeLabelsMember: shaped ? `    readonly shapeLabels: ${Name}ShapeLabels\n` : '',
     placeholderShapeDoc: shaped ? ', and its shape is the block\'s while the read loads' : '',
     placeholderShape: shaped ? `, shape: "${shapes[0]}"` : '',
     readyTree: shaped ? 'readyTreeOf(props.shape, props.props.shapeLabels, item, isLoading)' : '<Text isLoading={isLoading}>{item.id}</Text>',

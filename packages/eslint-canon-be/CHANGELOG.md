@@ -2,6 +2,26 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.13 - 2026-12-16
+
+- Exclude the five BE-side-only capability-ownership rules (`infra-import-owner`, `third-party-import-owner`, `no-direct-env-read`, `cli-owner`, `no-folder-reexport`) from `starciBePackagesConfig` (`tier === "package"`, `ownerOf(file) === null` per `@starci/hfs/runtime/scripts/hfs/view.mjs`), while keeping all five active at `error` on `starciBeConfig` (`be/`). Build `packageRecommended` after the appended A21/A06 registrations so `function-line-budget`, `edge-hardening`, `health-ready`, and `jwt-alg` are included.
+
+## 3.28.12 - 2026-12-16
+
+- Require ESLint `>=10` (`10.17.0`), align `@typescript-eslint/*` to `^8.76.0` and `typescript` to `5.9.3`, and read `context.filename` and `context.sourceCode` directly without legacy fallbacks.
+
+## 3.28.11 - 2026-12-16
+
+- Worker apps own message and queue transports (`composedBy: [worker]`) and background work (`BE_BACKGROUND_UNOWNED`); api apps serve doors only.
+- Treat `server` apps whose declared `transports` include `http` or `graphql` as HTTP-serving apps in edge hardening (`BE_CORS_ALLOWLIST`, `BE_SECURITY_HEADERS`, `BE_TRUST_PROXY`), health signal checks (`BE_HEALTH_SIGNALS`), and REST transport detection (`servesRest`).
+- Cover `@starci/bus` ownership (`platform/event-bus`, `integrations/bus`) and forbid direct `eventemitter2` and `nats` imports under `infra-import-owner` (`R90`).
+- Remove `jobs-scheduler-owner` (`R335`, `BE_JOBS_SCHEDULER_OWNER`) and forbid `@nestjs/schedule` and `cron` everywhere in `be` under `infra-import-owner` (`R90`).
+- Accept `cron` alongside `everyMs` on `QueueSchedulerDefinition` in app composition checks.
+
+## 3.28.10 - 2026-12-16
+
+- Describe ambient id and clock rules in present tense.
+
 ## 3.28.9 - 2026-12-11
 
 - Changed: version only, for the lite-word removal and doc edits of h-no-lite and h-no-lite-2; no behaviour change.

@@ -27,7 +27,7 @@ import { releaseProvenanceFindings } from '../runtime/scripts/hfs/rules/release-
 import { supplyChainFindings } from '../runtime/scripts/hfs/rules/supply-chain.mjs';
 import { workflowContextsFindings } from '../runtime/scripts/hfs/rules/workflow-contexts.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
-import { renderTargets, retiredFiles } from '../sync/index.mjs';
+import { renderTargets } from '../sync/index.mjs';
 import { AGE_SHA256, AGE_VERSION } from '../sync/stack-images.mjs';
 import type { DeclaredStack } from '../sync/stack-images.mjs';
 import { declaredStack } from '../sync/stack-images.mjs';
@@ -390,28 +390,14 @@ test(`ci.imageCache registry caches the layers in the registry, deploy.platforms
   assert.ok(arm.jobs.image.steps.some((step: Doc) => String(step.uses).startsWith('docker/setup-qemu-action@')));
 });
 
-test('sync retires the db-deploy.yml workflow', (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-db-deploy-retired-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.github', 'workflows', 'db-deploy.yml'), 'name: deploy database\n');
-  assert.deepEqual(retiredFiles(root), ['.github/workflows/db-deploy.yml']);
-  assert.equal(rendered(TWO)['db-deploy'], undefined);
-});
-
-test(`no managed workflow runs a world layer and sync retires a tracked e2e.yml (R12)`, (t) => {
+test('no managed workflow renders db-deploy.yml or runs a world layer (R12)', () => {
   const workflows = rendered(TWO);
+  assert.equal(workflows['db-deploy'], undefined, 'no db-deploy.yml is rendered');
   assert.equal(workflows['e2e'], undefined, 'no e2e.yml is rendered');
   for (const [name, text] of Object.entries(workflows)) {
     assert.doesNotMatch(text, /test:(?:e2e|integration|contract)|typecheck:tests|--selectProjects\s+(?:e2e|integration|contract)/u, `${name}.yml runs no world layer`);
   }
   assert.equal(Object.keys((parseWorkflow(workflows['ci']!) as Doc).jobs).some((id) => /e2e|integration|contract/u.test(id)), false, 'ci.yml has no world job');
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-e2e-retired-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  assert.deepEqual(retiredFiles(root), []);
-  fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.github', 'workflows', 'e2e.yml'), 'name: e2e\non:\n  workflow_dispatch:\n');
-  assert.deepEqual(retiredFiles(root), ['.github/workflows/e2e.yml']);
 });
 
 test('the declaration projects deploy.auto, approval, platforms, ci.imageCache and the sealed build values into the declared stack', () => {

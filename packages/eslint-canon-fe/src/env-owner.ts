@@ -215,7 +215,7 @@ export const noEnvOutsideConfig = defineRule({
         if (node.left.type === "ObjectPattern") destructures.push({ node, pattern: node.left, value: node.right })
       },
       "Program:exit"() {
-        const { kindOf, readsEnv } = environmentIdentity(context.sourceCode ?? context.getSourceCode())
+        const { kindOf, readsEnv } = environmentIdentity(context.sourceCode)
         for (const node of members) {
           if (kindOf(node) === "env") context.report({ node, messageId: "env" })
         }

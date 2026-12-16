@@ -1,0 +1,121 @@
+#!/usr/bin/env node
+// CLI entry for `@starci/gallery/shooter-cli`.
+import { pathToFileURL } from "node:url"
+import { DEFAULT_WIDTHS, runGalleryShooter } from "./capture.ts"
+
+export const SHOOTER_CLI_HELP = `usage: gallery-shooter [<area>/<screen> | <area> ...] [--screens <id,id>] [--local-web http://localhost:3560] [--member owner] [--base <origin>] [--widths 1440,390] [--scale 1] [--json <file>] [--help]
+  Reads gallery/shoot.json, gallery/fixtures/<name>.json, and gallery/screens/<area>/<screen>.state.json; shoots gallery/pages/<area>/<screen>/ at 1440 and 390.`
+
+export interface ParsedShooterArgs {
+    readonly help: boolean
+    readonly filters: readonly string[]
+    readonly member?: string
+    readonly base?: string
+    readonly widths?: readonly number[]
+    readonly scale?: number
+    readonly localWeb?: string
+    readonly jsonOut?: string
+}
+
+const VALUE_FLAGS = new Set(["--member", "--base", "--widths", "--scale", "--json", "--local-web", "--screens"])
+
+/** Parses CLI arguments for the declarative gallery shooter. */
+export function parseShooterArgs(argv: readonly string[]): ParsedShooterArgs {
+    if (argv.includes("--help") || argv.includes("-h")) {
+        return { help: true, filters: [] }
+    }
+    const filters: string[] = []
+    let member: string | undefined
+    let base: string | undefined
+    let widths: number[] | undefined
+    let scale: number | undefined
+    let localWeb: string | undefined
+    let jsonOut: string | undefined
+
+    for (let i = 0; i < argv.length; i += 1) {
+        const token = argv[i]
+        if (token === undefined) continue
+        if (VALUE_FLAGS.has(token)) {
+            const value = argv[i + 1]
+            if (value === undefined) {
+                throw new Error(`flag ${token} requires a value`)
+            }
+            i += 1
+            if (token === "--member") member = value
+            else if (token === "--base") base = value
+            else if (token === "--widths") {
+                widths = value
+                    .split(",")
+                    .map((part) => part.trim())
+                    .filter((part) => part !== "")
+                    .map(Number)
+            } else if (token === "--scale") {
+                scale = Number(value)
+                if (!Number.isFinite(scale) || scale <= 0) {
+                    throw new Error(`--scale must be a positive number (got "${value}")`)
+                }
+            } else if (token === "--local-web") localWeb = value
+            else if (token === "--json") jsonOut = value
+            else if (token === "--screens") {
+                for (const part of value.split(",")) {
+                    const trimmed = part.trim()
+                    if (trimmed !== "") filters.push(trimmed)
+                }
+            }
+            continue
+        }
+        if (token.startsWith("--")) {
+            throw new Error(`unknown flag ${token}`)
+        }
+        filters.push(token)
+    }
+
+    return {
+        help: false,
+        filters,
+        ...(member !== undefined ? { member } : {}),
+        ...(base !== undefined ? { base } : {}),
+        ...(widths !== undefined ? { widths } : {}),
+        ...(scale !== undefined ? { scale } : {}),
+        ...(localWeb !== undefined ? { localWeb } : {}),
+        ...(jsonOut !== undefined ? { jsonOut } : {}),
+    }
+}
+
+/** Runs the gallery shooter CLI with `argv` against `repoRoot` (defaults to `process.cwd()`). Returns process exit code. */
+export async function runShooterCli(argv: readonly string[], repoRoot: string = process.cwd()): Promise<number> {
+    const parsed = parseShooterArgs(argv)
+    if (parsed.help) {
+        process.stdout.write(`${SHOOTER_CLI_HELP}\n`)
+        return 0
+    }
+    const report = await runGalleryShooter({
+        repoRoot,
+        filters: parsed.filters,
+        widths: parsed.widths ?? DEFAULT_WIDTHS,
+        ...(parsed.member !== undefined ? { member: parsed.member } : {}),
+        ...(parsed.base !== undefined ? { base: parsed.base } : {}),
+        ...(parsed.scale !== undefined ? { scale: parsed.scale } : {}),
+        ...(parsed.localWeb !== undefined ? { localWeb: parsed.localWeb } : {}),
+        ...(parsed.jsonOut !== undefined ? { jsonOut: parsed.jsonOut } : {}),
+    })
+    return report.problems.length > 0 && report.results.length === 0 ? 1 : 0
+}
+
+const isMainModule = (): boolean => {
+    const entry = process.argv[1]
+    if (entry === undefined || entry === "") return false
+    return import.meta.url === pathToFileURL(entry).href
+}
+
+if (isMainModule()) {
+    runShooterCli(process.argv.slice(2))
+        .then((code) => {
+            process.exitCode = code
+        })
+        .catch((error: unknown) => {
+            const message = error instanceof Error ? error.message : String(error)
+            process.stderr.write(`gallery-shooter: ${message}\n`)
+            process.exitCode = 1
+        })
+}

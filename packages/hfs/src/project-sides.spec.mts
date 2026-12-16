@@ -50,7 +50,9 @@ test('R399 the stack: its sides equal hfs.json, and no component runs a side the
   const rest = declare({ be: BE, packages: {} });
   const sides = { be: true, fe: false, packages: true };
   const env = (images: Json, processes: Json[] = []) => ({ 'dev/app': { local: { processes } }, 'prod/app': { deploy: { images } } });
-  assert.deepEqual(stackSideFindings(rest, { sides, environments: env({ api: { app: 'api' }, db: { app: 'db' } }, [{ name: 'api', cwd: 'be', argv: ['npx'] }]) }), []);
+  assert.deepEqual(stackSideFindings(rest, { sides, images: { jobs: ['static-assets'] }, environments: env({ api: { app: 'api' }, 'storage-init': { app: 'static-assets' } }, [{ name: 'api', cwd: 'be', argv: ['npx'] }]) }), []);
+  const unbacked = stackSideFindings(rest, { sides, environments: env({ api: { app: 'api' }, db: { app: 'db' } }) });
+  assert.deepEqual(unbacked.map((finding) => finding.code), ['STACKS_COMPONENT_SIDE']);
   const absent = stackSideFindings(rest, { environments: {} });
   assert.deepEqual(absent.map((finding) => [finding.code, finding.level]), [['STACKS_SIDES_UNDECLARED', 'warning']]);
   assert.match(absent[0]!.message, /sides: \{be: true, fe: false, packages: true\}/);

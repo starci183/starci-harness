@@ -110,7 +110,7 @@ rules:
         - Confirm the declared settle of each effect is the right one for its provider.
     relatedExamples: [fenced-job]
   - id: BE-JOBS-4
-    title: A job is a processor plus steps, started by a producer and run by a worker or api app
+    title: A job is a processor plus steps, started by a producer and run by a worker app
     kind: mandatory
     hfsRules: [R160, R156, R46, R203]
     requirement: |-
@@ -120,7 +120,7 @@ rules:
       delegate into `modules/`; the claim, the fence, the settle and the retry live in `platform/jobs`. A domain service starts
       the job with a typed queue producer `enqueueX(payload, tx, correlationId)` inside its transaction
       (queues.yaml). The jobs kind imports only `modules/*`: it never imports an api, saga or reactor feature, and it talks to
-      them through events. An app of kind `worker` or `api` composes the job queue module.
+      them through events. An app of kind `worker` composes the job queue module.
     rationale: |-
       One place and one base class mean a job cannot skip the fence, and the kind boundary keeps a long job from running inside a
       request.
@@ -196,6 +196,13 @@ files:
   - path: src/modules/platform/jobs/job-claim.service.spec.ts
     slot: be.platform.jobs
     template: jobs/platform/job-claim.service.spec.ts.tpl
+  - path: src/modules/platform/jobs/job-prune.service.ts
+    slot: be.platform.jobs
+    role: "Prunes completed job rows and sent outbox rows in bounded batches under each kind's retention window (invoked by `cli queues prune`)."
+    template: jobs/platform/job-prune.service.ts.tpl
+  - path: src/modules/platform/jobs/job-prune.service.spec.ts
+    slot: be.platform.jobs
+    template: jobs/platform/job-prune.service.spec.ts.tpl
   - path: src/modules/platform/jobs/job-runner.service.ts
     slot: be.platform.jobs
     role: "Subscribes processors to their queues; claim, process, complete, fail a transient failure for a retry on the job's ladder or park the rest as a dead letter with one item, fenced out means stop."
@@ -270,7 +277,7 @@ files:
   - path: src/features/jobs/<job>/transport/queue/<job>-queue.module.ts
     slot: be.feature.jobs.queue
     template: jobs/job.queue.module.ts.tpl
-    role: The queue transport module of the job; composed by an api or worker app, registers the processor.
+    role: The queue transport module of the job; composed by a worker app, registers the processor.
   - path: src/features/jobs/<job>/transport/queue/<job>.processor.ts
     slot: be.feature.jobs.queue
     template: jobs/job.processor.ts.tpl
@@ -305,11 +312,8 @@ adapter:
   ports:
     - {port: job claim (platform/jobs), adapter: "the claim and guarded writes as the job_claim, job_advance, job_complete and job_fail functions of the jobs migration in db/migrations, called through callDbFunction of platform/database (R334)"}
     - {port: processor delivery, adapter: "the BullMQ worker (the job's declared ladder with the queue policy's attempt ceiling above it, a job a retry cannot fix a dead letter parked as failed_awaiting_fix and handed back by a new build, the bounded sweep or a person (BE-JOBS-7))"}
-    - {port: tick scheduler (platform/jobs), adapter: "JOB_TICKS of job-ticks.contracts.ts as data and JobTickService (job-tick.service.ts, composed with ScheduleModule.forRoot() by the jobs.module.ts): one CronJob per tick in SchedulerRegistry, each firing taking advisoryXactLock and claiming the tick's UTC minute through the job_tick_claim function of the jobs migration before it writes the queue outbox (R335, contexts/code/be/jobs.md BE-JOBS-6)"}
   proof: >-
-    Unit specs (job-claim.service.spec.ts); declaring fenced-job requires integration specs titled
+    Unit specs (job-claim.service.spec.ts, job-prune.service.spec.ts); declaring fenced-job requires integration specs titled
     `fenced-job/<scenario>: ...` for every declared scenario on the local db service (R155, which runs no container of its
     own): the claim, the fencing token and the guarded writes are Postgres facts, driven there by the real runner without BullMQ.
-    The tick scheduler's unit spec (job-tick.service.spec.ts) proves the lock, the minute claim and that a replica that comes
-    second enqueues nothing.
   see: [knowledge/patterns/be/queues.yaml]

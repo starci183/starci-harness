@@ -40,10 +40,10 @@ import type { RunnerProbe } from "./runner.js"
 const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
 const policy = loadVpsPolicy(opsDir)
 const catalog = loadHostRoles(opsDir)
-const exampleFile = join(opsDir, "vps", "servers", "example.yaml")
+const exampleFile = join(opsDir, "vps", "server.example.yaml")
 const example = parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>
-const debianBox = parseServer(policy, { ...example, id: "example", os: "ubuntu" }, exampleFile, join(opsDir, "vps", "servers"))
-const rhelBox = parseServer(policy, { ...example, id: "example", os: "almalinux" }, exampleFile, join(opsDir, "vps", "servers"))
+const debianBox = parseServer(policy, { ...example, id: "example", os: "ubuntu" }, join(opsDir, "vps", "example.yaml"), join(opsDir, "vps"))
+const rhelBox = parseServer(policy, { ...example, id: "example", os: "almalinux" }, join(opsDir, "vps", "example.yaml"), join(opsDir, "vps"))
 const placement = placementOf(catalog, RUNNER_SERVICE, "remote")
 const probeText = ["os.id=almalinux", "arch=x86_64", "systemd=yes", "cgroup=cgroup2fs", "userns.max=63000", "userns.clone=1", "userns.apparmor=0", "docker.server=29.9.3", "stacks=", "clean.panels=", "clean.listeners=0.0.0.0:443", "mem.totalKb=67108864", "cpu.count=16", "disk.availKb=419430400", "image.bytes=0", "user.docker=no"].join("\n")
 const settings = runnerSettings(policy.runner, { repos: ["acme/shop"], count: 6, labels: ["starci"] })

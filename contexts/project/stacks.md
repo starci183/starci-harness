@@ -107,8 +107,8 @@ Two kinds, by where the unit runs:
   base images in [stack/pins.yaml](../stack/pins.yaml) `images`), secrets are versioned external Swarm secrets, and
   every service declares healthcheck, placement and rollout (R266, R267, R294).
 
-Beside the environments, `images/<name>/` holds the image folder of each service the app customises (PROJECT-STACKS-11),
-a db image is the managed `images/db/Dockerfile` among them (slot `app.db.image`). `images/` is no environment and holds no custody.
+Beside the environments, `images/<name>/` holds the image folder of each service the app customises (PROJECT-STACKS-11) and of each job image of
+`images.jobs`; the database and the object store run their pinned StarCi images directly and have none. `images/` is no environment and holds no custody.
 
 Each unit has its own `README.md`, the runbook: the operations of PROJECT-STACKS-6 with the project's real
 commands, the components it binds, its secret custody and its data custody (which volumes are authoritative, which are
@@ -133,13 +133,15 @@ An app using the shared remote builder pairs `ci.imageBuilder: remote` with `ci.
 `app check`, `app sync`, `app release` and `app stack deploy` check these bindings when the app declares `k3ses`, `ci.buildkit`,
 `ci.runner.vps` or `ci.runner.count` (`cli/src/harness/vps/app-placement.ts`, `APP_PLACEMENT_INVALID`).
 
-**Scheduled work.** Swarm has no native schedule, so recurring work stays inside the app: the back end's queue
-scheduler (BE-QUEUES-3), a `platform/jobs` tick (BE-JOBS-6) that enqueues through the queue outbox, or a declared `replicated-job`
-component that runs a named back-end CLI action on a cron `schedule`, started by a declared `role: scheduler`
-component. Never a host crontab, systemd timer or deploy-script loop (R250, R268). The command owns its completion,
-retry and overlap; a healthy scheduler container is no proof that the job finished.
+**Scheduled work.** Recurring queue triggers live in the dedicated worker app (`<project>/<worker>`) as BullMQ
+`QueueSchedulerDefinition`s (BE-BACKGROUND-1, BE-QUEUES-3). Periodic batch and maintenance jobs (`migrate`, `bootstrap`,
+`seed`, `queues prune`, `queues resume`, `data`) run as cluster-scheduled container jobs (`k8s Job` / `k8s CronJob`, or
+a declared Swarm `replicated-job` component started by a declared `role: scheduler` component) invoking the ops `cli`
+image (`<project>/cli`, built from `be/apps/cli`) (BE-JOBS-6, BE-CLI-1). Never a host crontab, systemd timer or
+deploy-script loop (R250, R268). The command owns its completion, retry and overlap; a healthy scheduler container is no
+proof that the job finished.
 
-**Deploy and install scripts hold no database logic.** An installer shell script (a k3s or Swarm install, an upgrade, a rollback) only delegates (R250 `HFS_DEPLOY_NO_LOGIC`): a size check, a backup and a restore of the database are `starci app db size|dump|restore` run from the `migrate` job image, not `psql`, `pg_dump` or `pg_dumpall` in the script. The exact invocations, flags, exit codes and result line are in [edition.md](edition.md) "An installer backs up, measures and restores through the migrate image".
+**Deploy and install scripts hold no database logic.** An installer shell script (a k3s or Swarm install, an upgrade, a rollback) only delegates (R250 `HFS_DEPLOY_NO_LOGIC`): a size check, a backup and a restore of the database are `starci app db size|dump|restore` run from the ops `cli` image (`<project>/cli`), not `psql`, `pg_dump` or `pg_dumpall` in the script. The exact invocations, flags, exit codes and result line are in [edition.md](edition.md) "An installer backs up, measures and restores through the cli image".
 
 ## PROJECT-STACKS-4 One declared ingress publishes, and only in the open it must
 
@@ -351,7 +353,7 @@ acceptance gate. They are run by the owner or a `deliver` worker; deploying need
 role, dev-only custody to generate, setup and seed commands, native processes, readiness and verification probes). `prepare`, `up` and `down` are dry
 runs until `--execute`; `doctor`, `status`, `logs` and `verify` are read-only. **`up` is the one command**: it checks the host table, opens the dev
 custody, runs the setup (install, codegen), starts the compose services under the heavy-command governor (the app's dev compose runs its database, Mailpit, the `mail` sink the sign-in mails reach on loopback, its web UI an origin, and
-MinIO, the `storage` object store whose root credentials are the dev `storage` member's keys and whose console is an origin; the store is built from the managed `.starcistacks/images/storage/Dockerfile` and loads the repo-owned `statics/` into its bucket, [statics.md](statics.md) PROJECT-STATICS-2) with `docker compose up --build` (a changed build input rebuilds, cached otherwise) and waits for their health, gives the
+MinIO, the `storage` object store on the pinned StarCi MinIO whose root credentials are the dev `storage` member's keys and whose console is an origin; once it is healthy the one-shot `storage-init` mirrors the repo-owned `statics/` into its bucket, [statics.md](statics.md) PROJECT-STATICS-2) with `docker compose up --build` (a custom service image whose build input changed rebuilds, cached otherwise) and waits for their health, gives the
 environment its own database role and the app role its own password, migrates with a receipt, then (after the `always` seed commands below) starts and waits for each service declared `after: migrate` (one that reads an object the migrations create, as a Debezium server reads the publication they create; it cannot become ready on an empty database, so an emptied or new database comes up in the same one run, and it starts before the seed levels so it sees their rows; never the database service), applies the seed levels with their receipts (PROJECT-STACKS-12), runs the declared seed commands once per set of volumes (a receipt holds the volumes' names and creation times, so a wiped stack seeds again; a command declared `mode: always`, a migration runner idempotent by its own ledger such as TypeORM's, runs on every up, so a new migration reaches an existing stack, and runs right after `db migrate`, before the seed levels and the loader of the pinned seed-standards, whose doors write into the tables it creates), starts the native
 processes, waits for readiness and prints the origins. An agent never runs Docker by hand ([harness/rules.md](../harness/rules.md) hard rule 8);
 **A native process runs built, not watched.** A process may declare `serve: {build: {argv, cwd?}, argv, cwd?}`: `up` and `restart`
@@ -559,10 +561,7 @@ Rules learned from running apps on developer hosts; each holds in every app.
   never a literal port, which the base cannot move. A native process off the table, a compose port of a role off
   its slot and a literal host port in a compose file are `STACKS_LOCAL_CONFIG_INVALID` (an error); the slot of another compose
   service is not judged yet. An app with native processes on ports and no `basePort` gets `STACKS_BASE_PORT_UNDECLARED`, a warning
-  that asks it to declare one. `starci app sync --execute` brings an existing app to the table: it moves the database, `mail` and `mailui` ports
-  of each environment with a base to their slots (a slot another port holds stays, named) and gives an environment that runs no object store
-  the `storage` service with its ports, its grant of the `storage` member's keys, its readiness probe and its console origin, pointing the api's
-  `STORAGE_ENDPOINT` at it (`sync/dev-services.mts` of `@starci/hfs`). 
+  that asks it to declare one.
   **Each project owns its own hundred.** No two projects of one machine share a port of `base` to `base + 99`: one project takes 3000,
   the next 3100, a third 3200, and so on (the numbers are examples; the hundred is the project's, whatever it is). The projects of the
   machine are the registered ones: the `ledgers` of every machine registry the CLI sees (its state base's `machine.sqlite` and, unless
@@ -698,7 +697,7 @@ not carry is never overwritten. A project-level standard holds no secret at all:
 credential; the project's secrets stay in its stack custody (PROJECT-STACKS-5).
 
 **A backup is per environment, sealed, and comes back only by a sync.** Each environment that declares a `seed-backup` has its own
-scheduled job on the outbox + job frame of the back end (a tick enqueues one job per due set and slot, BE-JOBS-6, BE-JOBS-9) that
+scheduled job on the back end's worker and job frame (a BullMQ `QueueSchedulerDefinition` in the worker enqueues one job per due set and slot, BE-JOBS-6, BE-JOBS-9) that
 exports the stores once, skips when the manifest digest equals the newest copy's (no change, no commit), and writes the one export to
 every destination; a configuration refusal (a copy past its cap) dead-letters with one item for a person, and a failed destination
 leaves the others written and raises one item (BE-JOBS-7). A verify job restores the newest copy into an isolated scratch store and
@@ -996,7 +995,7 @@ environments:
 
 An environment that publishes nothing (no `tunnel`, no process holding a public `https` origin) keeps its loopback links: the convention starts with the first
 public origin, because until then nothing outside the machine follows a link. Production is not judged here: its `STORAGE_ENDPOINT` is already a public
-host (PROJECT-STACKS-4). The repo-owned statics (`statics/`, [statics.md](statics.md)) are the other public thing in the store: the storage image makes the `statics` prefix of the bucket, and nothing else of it, publicly readable (`mc anonymous set download <bucket>/<prefix>`), so a published object needs no presigned link and the rest of the bucket stays private. The front end reads their base from `NEXT_PUBLIC_STATICS_URL` (the gallery `VITE_STATICS_URL`), `<public storage origin>/<bucket>/<prefix>`; with `local.tunnel` declared a process that sets it names an `https://` route host of the store. The sandbox sample images a provider catalogue ships (a placeholder host in a seed) are stored as bucket and key like any
+host (PROJECT-STACKS-4). The repo-owned statics (`statics/`, [statics.md](statics.md)) are the other public thing in the store: the statics provisioning (`storage-init`, or the app's `static-assets` job) makes the `statics` prefix of the bucket, and nothing else of it, publicly readable (`mc anonymous set download <bucket>/<prefix>`), so a published object needs no presigned link and the rest of the bucket stays private. The front end reads their base from `NEXT_PUBLIC_STATICS_URL` (the gallery `VITE_STATICS_URL`), `<public storage origin>/<bucket>/<prefix>`; with `local.tunnel` declared a process that sets it names an `https://` route host of the store. The sandbox sample images a provider catalogue ships (a placeholder host in a seed) are stored as bucket and key like any
 file and served through the same public base; a project that wants a provider to fetch them seeds the files into the bucket.
 
 Enforced by: R428 (`stacks-storage-public`: `STORAGE_PUBLIC_ROUTE_CONSOLE`, no tunnel route reaches the admin console), R440 for the store itself ([statics.md](statics.md)), the shape of
@@ -1149,8 +1148,8 @@ declaration; the rest is held by review.
 
 ## PROJECT-STACKS-19 A Postgres major upgrade is a dump and restore into a declared new volume
 
-An app never declares its own Postgres major: the one db image (the managed `.starcistacks/images/db/Dockerfile`, `contexts/stack/pins.yaml`
-`postgresql`, the StarCi PostgreSQL) moves every app to the next major together, and `stack db-upgrade` carries each environment's data across. A server of a new major does not
+An app never declares its own Postgres major: the one db image (`contexts/stack/pins.yaml`
+`postgresql`, the StarCi PostgreSQL every app runs directly) moves every app to the next major together, and `stack db-upgrade` carries each environment's data across. A server of a new major does not
 start on an old data directory, so the data is dumped by the old major and restored by the new one; the old volume is never written and stays the
 rollback.
 
@@ -1169,8 +1168,8 @@ A stack renamed in the same window maps the database volume in `deploy.renamedFr
 place of `volume copy`. A dev (docker-compose) environment names exactly one of `local.dbUpgrade.from`, the old volume restored into the one its compose file
 mounts, and `local.dbUpgrade.hold`, the volume that keeps the old data directory when the compose file mounts the old volume itself. Without a mapping the verb refuses and prints the YAML to add (`STACK_DB_UPGRADE_UNDECLARED`).
 
-`stack db-upgrade --env <env> --image <db image@sha256> [--old-image <ref@sha256>] [--execute]` (a dev environment takes no `--image`: it builds the
-compose db image) is a dry run until `--execute`. Everything runs in throwaway containers with no network; no host psql is needed:
+`stack db-upgrade --env <env> --image <db image@sha256> [--old-image <ref@sha256>] [--execute]` (a dev environment takes no `--image`: it reads the
+compose db service's pinned image) is a dry run until `--execute`. Everything runs in throwaway containers with no network; no host psql is needed:
 
 - **Preflight.** The old volume's `PG_VERSION` (read-only mount) against the target image's major (`STACK_DB_UPGRADE_ALREADY`, `_DOWNGRADE`); nothing that
   runs mounts either volume (`STACK_DB_UPGRADE_IN_USE`: `stack standby`, or `stack down` in dev); the new volume absent or empty. The old-major image is

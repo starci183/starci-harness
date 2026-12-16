@@ -75,9 +75,8 @@ versioning:
 #               only, and each is rendered from templates/<profile or common>/<managedBy>/<path, leading dots dropped>;
 #               the managed file list lives here and nowhere in code. A difference is HFS_MANAGED_FILE_DRIFT (a
 #               back end's tsconfig.json: HFS_TS_STRICT when a flag or an option was added).
-#   managedWhen the conditions of the project under which sync renders the managed files (storage: the project has statics/ or its back end needs object storage,
-#               scripts/lib/storage-need.mts; swarm: some environment of the stack declaration runs docker-swarm, and without one sync retires the file); a file
-#               already present is judged either way. Absent: always.
+#   managedWhen sync renders a managed file for a declared Swarm unit (swarm) or a k3s unit with automatic deployment (k3s-ci).
+#               A file already present is judged either way. Absent means always.
 #   managedOnly true: the slot only lists files sync renders (needs managedBy); the path is judged by the slot that owns it, so the rendered
 #               file keeps the rules and the tier of its folder (a sign-in service is a domain service)
 #   renders     false: the slot holds modules that cannot change what a screen renders (data-fetching hooks, transport, a client of a service, the
@@ -95,7 +94,7 @@ testValues: [unit-beside, e2e, none]
 # and the unit specs (unitRoles, logicRoles, the coverage bar (BE-TEST-13), @starci/jest-preset doubles, builders). The adapters behind the ports are
 # fixed: schema authority in db/migrations, the queue port on BullMQ over the Redis hfs.json sides.be.backing declares (fed by the
 # Postgres outbox), event-bus ports on pgmq topics sent in the publisher's transaction, cache and locks on Postgres or the declared
-# Redis, schedules as platform/jobs ticks enqueueing through the queue outbox (R335), storage on S3-compatible MinIO
+# Redis, schedules as BullMQ job schedulers of platform/queue, storage on S3-compatible MinIO
 # (integrations/object-storage) and auth through integrations/passport. Realtime uses SSE or the socket.io gateway in the api
 # process, which scales horizontally and stateless (memory hub for one replica or tests; the Redis hub and @socket.io/redis-adapter
 # when Redis is declared, else the Postgres hub and @socket.io/postgres-adapter, for N replicas; websocket only, no sticky sessions).
@@ -112,7 +111,7 @@ sides:
 triggerKinds: [api, webhooks, realtime, saga, reactors, jobs, cli, client-cli]
 
 appKinds:
-  be: [api, worker, cli, client-cli]
+  be: [api, worker, server, cli, client-cli]
   fe: [next]
 
 # The slot-id grammar and the suffix vocabulary law, stated once (scripts/checks/check-slot-id-shape.mjs
@@ -248,8 +247,10 @@ ruleParams:
       bull: [platform/queue]
       "@nestjs/bull": [platform/queue]
       kafkajs: []          # pattern event-bus: Kafka is the only event transport
-      "@nestjs/schedule": [platform/jobs]    # R335: only the tick scheduler of platform/jobs (jobs.scheduler.ts); elsewhere a schedule is a BullMQ job scheduler of a queue
-      cron: [platform/jobs]                  # R335: CronJob of the tick scheduler
+      "@starci/bus": [platform/event-bus, integrations/bus]
+      nats: []
+      "@nestjs/schedule": []                 # schedules are BullMQ job schedulers of platform/queue, never in-process Nest cron
+      cron: []                               # schedules are BullMQ job schedulers of platform/queue, never node cron
       eventemitter2: []
       setInterval: [platform/retry, platform/event-bus, platform/queue, platform/http, platform/realtime]
       setTimeout: [platform/retry, platform/event-bus, platform/queue, platform/http]
@@ -415,6 +416,7 @@ ruleParams:
     backing:
       redis: {clients: [bullmq, "@nestjs/bullmq", bull, "@nestjs/bull", ioredis, redis, "@keyv/redis", cache-manager-redis-yet, cache-manager-ioredis-yet, "@socket.io/redis-adapter"], patterns: [queue, fenced-job], images: [redis, redis-stack, redis-stack-server]}
       qdrant: {clients: ["@qdrant/js-client-rest", "@qdrant/qdrant-js"], patterns: [], images: [qdrant]}
+      nats: {clients: [nats], patterns: [], images: [nats]}
     # The schema authority is the SQL migration tree (db/migrations/*.sql, forward-only), so a back end holds no TypeORM
     # migration or entity under be/ (R34/R35 read schemaAuthority; be.persistence allows neither). The unit roles,
     # logic roles and spec doubles are R212's. infraOwners: the owners of
@@ -440,7 +442,6 @@ ruleParams:
       - {name: public.job_resume, reason: "platform/jobs (add job): marks parked jobs resumed by id, build or sweep, jobs.sql (BE-RESILIENCE-2)"}
       - {name: public.job_awaiting_fix, reason: "platform/jobs (add job): the parked jobs, the owner's work items, jobs.sql (BE-RESILIENCE-2)"}
       - {name: public.job_prune_by_kind, reason: "platform/jobs (add job): delete bounded batches of completed jobs and their sent outbox rows under the retention window for each kind, jobs.sql"}
-      - {name: public.job_tick_claim, reason: "platform/jobs (add job): the once-per-minute claim of a scheduler tick, jobs.sql (R335)"}
       - {name: public.queue_write, reason: "platform/queue (add queue): the outbox insert of queue-outbox.sql"}
       - {name: public.queue_waiting, reason: "platform/queue (add queue): the relay read FOR UPDATE SKIP LOCKED of queue-outbox.sql"}
       - {name: public.queue_mark_sent, reason: "platform/queue (add queue): the relay mark of queue-outbox.sql"}
@@ -864,6 +865,26 @@ slots:
     tier: none
     tests: none
     rules: []
+  - id: app.gallery-shoot
+    since: 6.17.86
+    profiles: [app]
+    # Declarative gallery shooter configuration, fixtures (JSON and binary media), and per-screen state definitions consumed by `@starci/gallery/shooter` and `starci gallery shoot`.
+    path: "gallery/{shoot.json,fixtures/**,screens/**/*.state.json}"
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    rules: []
+  - id: app.gallery-session
+    since: 6.17.86
+    profiles: [app]
+    # Local seeded Playwright storageState sessions and lock files used by `@starci/gallery/shooter`; never committed.
+    path: gallery/.session/**
+    presence: optional
+    tracked: ignored
+    tier: none
+    tests: none
+    rules: []
   - id: app.gallery-board
     since: 6.15.0
     profiles: [app]
@@ -1097,7 +1118,7 @@ slots:
     tier: none
     tests: none
     # An app declares its units <env>/<stack> (a docker-swarm prod/<stack>, a k3s unit whose infra tree is <env>/<stack>/infra/k3s/: contexts/project/edition.md "Deploy targets"), app runtime config, sealed custody and the seed levels.
-    # The db service supplies the database; schedules are platform/jobs ticks (R335); production has no Compose or host cron.
+    # The db service supplies the database; schedules are BullMQ job schedulers of platform/queue; production has no Compose or host cron.
     requires: [application-stacks.yaml]
     # Two axes (contexts/project/stacks.md PROJECT-STACKS-1): <env> is one of dev, staging, prod; <stack> is what runs. A planned stack is a folder holding only .gitkeep.
     allows: [application-stacks.yaml, "images/<name>/**", "hosts/<name>.yaml", "<env>/<stack>/.gitkeep", "<env>/<stack>/README.md", "<env>/<stack>/environment.json",
@@ -1163,7 +1184,7 @@ slots:
     rules: [HFS_PLAINTEXT_SECRET]
 
   # ----- app root: the database of an app: a self-hosted PostgreSQL in the app's
-  # stack (the `db` service, built from the managed .starcistacks/images/db/Dockerfile: the official postgres image plus pgvector and pgmq), migrated by
+  # stack (the `db` service runs digest-pinned PostgreSQL with pgvector and pgmq directly), migrated by
   # `starci app db migrate --db-url-env <NAME>`. No TypeORM migration lives under be/.
   - id: app.db
     profiles: [app]
@@ -1216,40 +1237,12 @@ slots:
     tests: none
     since: 6.17.27
     rules: [DB_MIGRATION_PATH]
-  - id: app.db.image
-    profiles: [app]
-    # The managed image of the db service (templates/app/db-image): FROM
-    # the digest-pinned StarCi PostgreSQL (ghcr.io/starci183/postgresql: the official postgres image plus pgvector and pgmq). It lives with
-    # the stacks; the stack's db service, the local db container, the scratch database of `starci app db drift` and the squash replay
-    # all build it.
-    path: ".starcistacks/images/db/Dockerfile"
-    presence: required
-    tracked: tracked
-    managedBy: db-image
-    tier: none
-    tests: none
-    since: 3.11.0
-    rules: [HFS_MANAGED_FILE_DRIFT]
-  - id: app.storage.image
-    since: 3.41.0
-    profiles: [app]
-    # The managed image of the storage service when the project has statics/ or its backend needs object storage (PROJECT-STATICS-2, R440): FROM the
-    # pinned MinIO, plus an mc built from a pinned source tag, plus the statics/ folder, which the entrypoint writes into the bucket through the S3 API.
-    # The build context is the app root; the Dockerfile-specific ignore admits statics/ only. Dev compose and production both build it.
-    path: ".starcistacks/images/storage/{Dockerfile,Dockerfile.dockerignore}"
-    presence: optional
-    tracked: tracked
-    managedBy: storage-image
-    managedWhen: [storage]
-    tier: none
-    tests: none
-    rules: [HFS_MANAGED_FILE_DRIFT]
   - id: app.statics
     since: 3.41.0
     profiles: [app]
     # The repo-owned static media of the app (PROJECT-STATICS-1): images and videos the app serves from its own object store, keyed by their path under
     # statics/ (the staticsKey), with a <name>.prompt.yaml sidecar for an AI image (judged against the brand sheet, R436). The
-    # storage image carries the folder into the bucket (app.storage.image). R438 judges the names, kinds and sizes, so the slot admits any name.
+    # storage-init job uploads the folder into the bucket. R438 judges the names, kinds and sizes, so the slot admits any name.
     path: "statics/"
     presence: optional
     tracked: tracked
@@ -1665,6 +1658,21 @@ slots:
     coverage: none
     budget: {app.module.ts: 250, main.ts: 80, "<app>.env.ts": 150, "<app>.options.ts": 200, "compose/<area>.ts": 120}
     rules: [BE_APP_COMPOSITION_ONLY, BE_APP_OPTIONS_COMPOSITION, BE_APP_COMPOSITION_BUDGET, BE_BACKGROUND_UNOWNED, BE_CONTEXT_OWNER, BE_APP_ENV_REQUIRED]
+  - id: be.app.server
+    since: 3.45.0
+    profiles: [be]
+    path: "apps/<app>/src/"
+    appKind: server               # custom back-end assembly whose hfs.json entry declares explicit transports (http, graphql, webhooks, websocket, sse, queue, message)
+    presence: opt-in
+    tracked: tracked
+    tier: app
+    owner: true
+    requires: [main.ts, app.module.ts, "<app>.env.ts"]
+    allows: [main.ts, app.module.ts, "<app>.env.ts", "<app>.options.ts", "compose/<area>.ts", operations.ts, openapi.ts]
+    tests: none                   # app boot is proven by starci app check --wiring (R272)
+    coverage: none
+    budget: {app.module.ts: 250, main.ts: 80, "<app>.env.ts": 150, "<app>.options.ts": 200, "compose/<area>.ts": 120}
+    rules: [BE_APP_COMPOSITION_ONLY, BE_APP_BUSINESS_ROLE, BE_APP_OPTIONS_COMPOSITION, BE_APP_COMPOSITION_BUDGET, BE_DEFAULT_DENY, BE_ERROR_MASKED, BE_FEATURE_NOT_COMPOSED, BE_BACKGROUND_UNOWNED, BE_CONTEXT_OWNER, BE_APP_ENV_REQUIRED]
   - id: be.app.cli
     since: 3.1.0
     profiles: [be]
@@ -1839,7 +1847,7 @@ slots:
     since: 3.1.0
     profiles: [be]
     path: "src/features/{api/,reactors/,saga/}<feature>/transport/message/"
-    presence: opt-in              # queue consumer: composed by the service that owns it (an api app) or by a worker app scaled apart
+    presence: opt-in              # event consumer: composed by a worker app (never an api app)
     pattern: event-bus            # a consumer reads the event bus; declaring the pattern enables the slot
     tracked: tracked
     tier: feature
@@ -1847,7 +1855,7 @@ slots:
     allows: ["<event>.consumer.ts", "<feature>-message.module-definition.ts", "<feature>-message.options.ts"]     # BE-CONVENTION 1.6: transport/message holds only consumers; a .message.ts is outside the closed suffix list
     tests: none
     coverage: none
-    composedBy: [api, worker]
+    composedBy: [worker]
     rules: [BE_BACKGROUND_UNOWNED]
   # ----- BE: feature kinds that are not an api: a webhook door and a realtime door. Each kind is a folder of src/features/ named by
   # the kind and holds one folder per provider or channel; a kind imports only modules/* (never another kind) and only an
@@ -2186,7 +2194,7 @@ slots:
       the same QueueOutbox and QueueWorkerRegistry ports and the BullMQ adapter on the declared Redis (backing: [redis]): the
       relay adds each committed outbox row with the outbox id as the job id, workers retry a transient failure with exponential backoff and
       platform/jobs parks a job a retry cannot fix as failed_awaiting_fix until it is resumed (BE-RESILIENCE-2); the outbox table comes from a db migration, and a
-      schedule is a BullMQ job scheduler or a platform/jobs tick that writes one outbox row, R335 (knowledge/patterns/be/queues.yaml adapter)
+      schedule is a BullMQ job scheduler of its queue (knowledge/patterns/be/queues.yaml adapter)
     requires: [index.ts, queue.module.ts, queue.port.ts, queue.contracts.ts, queue-outbox.service.ts, queue-outbox.service.spec.ts]
     tests: unit-beside
     coverage: required
@@ -2262,7 +2270,7 @@ slots:
     allows: ["<job>-queue.module.ts", "<job>-queue.module-definition.ts", "<job>-queue.options.ts", "<job>.processor.ts"]
     tests: none
     coverage: none
-    composedBy: [api, worker]
+    composedBy: [worker]
     rules: [BE_BACKGROUND_UNOWNED]
   - id: be.feature.jobs.steps
     since: 3.1.0
@@ -2506,6 +2514,19 @@ slots:
     tests: none
     coverage: none
     why: the ONLY test-fixture location where Vietnamese or another language may appear in source (LANG_NOT_ENGLISH); placement is the marker, there is no comment pragma
+  - id: be.tests.fixtures.nivoos-package
+    since: 6.17.89
+    profiles: [be]
+    path: "src/tests/fixtures/e2e/packages/"
+    lintProfile: nivoos
+    presence: optional
+    tracked: tracked
+    tier: fixtures
+    tests: none
+    coverage: none
+    why: >-
+      positive nivoos SDK package fixtures for e2e tests (src/tests/fixtures/e2e/packages/**); judged by the nivoos SDK
+      authoring lint profile (lintProfile: nivoos) instead of NestJS BE rules
   - id: be.tests.integration
     since: 3.1.0
     profiles: [be]

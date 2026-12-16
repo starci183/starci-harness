@@ -2,7 +2,7 @@ import { WRITERS, defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { lanesDir } from "../../harness/lane-state.js"
-import { loadLocalSettings } from "../../harness/local-settings.js"
+import { loadDevSettings } from "../../harness/machines.js"
 import { watchDevCi } from "../../harness/dev-ci-watch.js"
 
 /** `starci lane ci-watch <sha>`: follow the GitHub CI of a dev commit a landing pushed and write its verdict; a landing starts it detached. */
@@ -21,7 +21,7 @@ export const laneCiWatchVerb = defineVerb({
     run: async (context, flags): Promise<VerbResult<unknown>> => {
         const sha = flags.sha ?? ""
         if (!/^[0-9a-f]{7,40}$/u.test(sha)) return { data: null, message: "name the dev commit: starci lane ci-watch <sha>", exitCode: 2 }
-        const settings = loadLocalSettings().ciWatch
+        const settings = loadDevSettings().ciWatch
         const limit = flags.minutes === undefined ? settings.minutes : Number(flags.minutes)
         if (!Number.isFinite(limit) || limit <= 0) return { data: null, message: `--minutes ${flags.minutes ?? ""} is no positive number`, exitCode: 2 }
         const lanes = (flags.lanes ?? "").split(",").map((lane) => lane.trim()).filter((lane) => lane !== "")

@@ -1,6 +1,7 @@
-// R276: an app runs exactly its own PostgreSQL (the db component, the image its managed .starcistacks/images/db/Dockerfile builds) with pgvector, and admits only the backing services hfs.json declares.
+// R276: an app runs exactly its own PostgreSQL (the declared db component running the digest-pinned StarCi PostgreSQL image) with pgvector and pgmq, and admits only the backing services hfs.json declares.
 // (A declared Redis running as one AOF service on a named volume, and a sidecar keeping its storage on a declared volume, stay conventions held by review.)
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
+import { DB_BASE_IMAGE } from '../../../../db/image.mjs';
 import { repositoryOf } from '../../lib/stack-services.mjs';
 import { loadSlotManifest } from '../slots.mjs';
 import { readJson } from './read.mjs';
@@ -24,15 +25,16 @@ function declaredBacking(repo: Repo, repoRoot?: string) {
   return new Set(Array.isArray(declared) ? declared : []);
 }
 
-function imageIssues(components: Parsed, services: Parsed, { catalog, declared }: { catalog: Parsed; declared: Parsed }) {
+function imageIssues(components: Parsed, services: Parsed, { catalog, declared, dbComponent }: { catalog: Parsed; declared: Parsed; dbComponent: string }) {
   const errors = [];
   for (const [prefix, inventory] of [['components', components], ['services', services]]) {
     for (const [id, entry] of Object.entries<Parsed>(inventory)) {
       if (!present(entry?.image)) continue;
+      if (id === dbComponent && entry.image === DB_BASE_IMAGE) continue;
       const service = serviceOfImage(catalog, entry.image);
       if (DATABASE_IMAGE.test(repositoryOf(entry.image)))
         errors.push({ code: 'STACKS_BACKING_UNDECLARED_STORE', at: `${prefix}.${id}.image`,
-          message: 'an app runs one database, the db component of the image .starcistacks/images/db/Dockerfile builds (the official postgres image plus pgvector); no other Postgres or Mongo image' });
+          message: `an app runs one database, its ${dbComponent} component on ${DB_BASE_IMAGE}; no other Postgres or Mongo image` });
       else if (service !== null && !declared.has(service))
         errors.push({ code: 'STACKS_BACKING_UNDECLARED_STORE', at: `${prefix}.${id}.image`,
           message: `an app runs ${service} only when hfs.json sides.be.backing declares it for the capability that needs it` });
@@ -45,7 +47,8 @@ function imageIssues(components: Parsed, services: Parsed, { catalog, declared }
 export function backingIssues({ doc, environment, spec = doc?.environments?.[environment], model, repo, repoRoot }: { doc: Parsed; environment: Parsed; spec?: Parsed; model: Parsed; repo: Repo; repoRoot?: string }) {
   if (spec?.runtime !== 'docker-swarm') return [];
   const components = mapping(doc?.components), services = mapping(model?.services);
-  const backing = { catalog: mapping(loadSlotManifest().ruleParams?.be?.backing), declared: declaredBacking(repo, repoRoot) };
+  const dbComponent = typeof mapping(mapping(doc?.backing).db).component === 'string' ? String(doc.backing.db.component) : 'db';
+  const backing = { catalog: mapping(loadSlotManifest().ruleParams?.be?.backing), declared: declaredBacking(repo, repoRoot), dbComponent };
   return imageIssues(components, services, backing);
 }
 

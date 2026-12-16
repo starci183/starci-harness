@@ -27,7 +27,7 @@ const importedName = (imported: TSESTree.Identifier | TSESTree.StringLiteral) =>
 
 /** The variable a name resolves to from `node`'s scope, or null when it is a global. */
 const variableOf = (context: Context, node: Node, name: string) => {
-    let scope: TSESLint.Scope.Scope | null = (context.sourceCode || context.getSourceCode()).getScope(node)
+    let scope: TSESLint.Scope.Scope | null = context.sourceCode.getScope(node)
     while (scope) {
         const found = scope.set.get(name)
         if (found) return found
@@ -57,7 +57,7 @@ export const noAmbientId: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (isOwnedBy(hfs, filename, "platform", "ids")) return {}
         return {
             ImportDeclaration(node) {
@@ -88,7 +88,7 @@ export const rules = {
     "no-ambient-id": noAmbientId,
 } satisfies Rules
 
-/** Starts at error: no baseline exists, and the repositories' fix lanes clear the debt with an Ids codemod. */
+/** Starts at error: no baseline exists, and apps supply ids through the injected Ids port. */
 export const recommended: Recommended = {
     "starci-be/no-ambient-id": "error",
 }

@@ -6,7 +6,12 @@ import type { AuthClient, AuthFailure, AuthSession } from "./contracts"
 /** The one instance of the front end: the doors of the app's own back end, the access token in its memory, one shared refresh. */
 const auth = createAuthClient({ apiOrigin: () => apiUrl() })
 
-const sessionOf = (user: { readonly id: string; readonly email: string } | null): AuthSession | undefined =>
+interface AuthClientUser {
+    readonly id: string
+    readonly email: string
+}
+
+const sessionOf = (user: AuthClientUser | null): AuthSession | undefined =>
     user === null ? undefined : { userId: user.id, ...(user.email === "" ? {} : { email: user.email }) }
 
 /** The session issuer's client: `@starci/auth/client` behind the `AuthClient` interface. */

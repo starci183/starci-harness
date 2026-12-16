@@ -1,6 +1,6 @@
 {
   "name": "@starci/nest-kit",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "The shared building blocks of a StarCi back end that no capability owns: defineConfigurableModule and defineCapabilityModule, the typed one-line module definitions (register, registerAsync, the options token, isGlobal for a capability) whose exports state their types, so a module definition is neither an inferred surface nor a copy of its neighbour.",
   "keywords": [
     "nestjs",
@@ -57,7 +57,7 @@
     "@nestjs/common": "11.2.5",
     "@nestjs/core": "11.2.5",
     "@types/node": "22.20.4",
-    "eslint": "10.13.0",
+    "eslint": "10.17.0",
     "jiti": "2.7.0",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",

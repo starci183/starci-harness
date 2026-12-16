@@ -12,13 +12,13 @@ renders and deploys exactly as it did before (PROJECT-STACKS-21 in [stacks.md](s
 
 - its stack and the external attachable overlay network apps join;
 - what an opted-in app service gets (`app`: the gate's alias on the network, the URL, the URL variable, the key name and the default member);
-- its key (`key`: the name sealed in the server's `<id>.enc.yaml` and the Swarm secret file);
+- its key (`key`: the name sealed in `.config/vps/servers/<id>.enc.yaml` and the Swarm secret file);
 - its model, when it serves one (`model`: the default variant and the pinned variants);
 - its components, each as in the monitoring stack: `default` and `requires`, the image pinned in [stack/pins.yaml](../stack/pins.yaml)
   (digests only), limits and reservations, its own `update_config` (`failure_action: rollback`) and `rollback_config`, its restart policy,
   its retention, its volumes and configs, and `secret: true` when it reads the key.
 
-A server's file (`ops/vps/servers/<id>.yaml`, gitignored) holds the choices for one server: `services: {embeddings: {components: {...},
+A server's file (`.config/vps/servers/<id>.yaml`, gitignored) holds the choices for one server: `services: {embeddings: {components: {...},
 model: <variant>}}`. `--with` and `--without` change one run. Configs and the key's secret are named by the hash of their content, so a
 change is a new one and a rollback finds the old one; `docker stack deploy --prune` removes a component turned off. Every verb but `status`
 is a dry run until `--execute`.
@@ -91,8 +91,8 @@ The catalog declares `needs: {memory: 7G, disk: 13G}` for the 8b variant (Ollama
 ## PROJECT-SHARED-SERVICES-3 The key
 
 - **Made once, sealed.** The first `up --execute` generates 32 random bytes (or takes once a harness secret, `--key-from-host
-  EMBEDDINGS_API_KEY`) and seals it to the owner key in the server's `<id>.enc.yaml` as `serviceEmbeddingsApiKey` (on the local swarm,
-  `.runtime/services/local.enc.yaml` of the harness state). A sealed key is never replaced by a run (`VPS_SERVICE_KEY_SEALED`); rotation is
+  EMBEDDINGS_API_KEY`) and seals it to the owner key in `.config/vps/servers/<id>.enc.yaml` as `serviceEmbeddingsApiKey` (on the local swarm,
+  `.config/vps/servers/local.enc.yaml`). A sealed key is never replaced by a run (`VPS_SERVICE_KEY_SEALED`); rotation is
   the owner's: remove the key from the file, `up` again, grant every app again.
 - **On the server** it travels on the step's stdin only and becomes the Swarm secret `starci_embeddings_key_<hash12>`, mounted in the gate
   alone at `/run/secrets/embeddings_api_key`; the gate's entrypoint reads it into Caddy's process environment and refuses an empty one.
@@ -157,5 +157,5 @@ never blocks, so the two agree: an optional source waits anywhere, a required on
 ## Before the first `up` on a server
 
 The server is bootstrapped and swarm-initialised; `SOPS_AGE_KEY` is on the machine that runs `--execute` (the key is sealed into
-`<id>.enc.yaml`); `vps doctor` and a dry run show the room; the owner says yes. Then, per app environment: `vps service grant`, the opt-in
+`.config/vps/servers/<id>.enc.yaml`); `vps doctor` and a dry run show the room; the owner says yes. Then, per app environment: `vps service grant`, the opt-in
 block and the `secrets:` entry, committed with the member.

@@ -1,0 +1,5 @@
+*
+!statics/
+statics/**/*.yaml
+statics/**/*.yml
+statics/**/.gitkeep

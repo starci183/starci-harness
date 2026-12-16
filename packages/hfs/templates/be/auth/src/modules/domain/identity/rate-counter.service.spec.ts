@@ -14,7 +14,11 @@ const NOW = new Date(AT)
 const RESET_AT = new Date("2026-02-03T04:20:06.000Z")
 const WINDOW_MS = 900_000
 
-const isIncrement = (value: unknown): value is { readonly hits: () => string } =>
+interface HitIncrement {
+    readonly hits: () => string
+}
+
+const isIncrement = (value: unknown): value is HitIncrement =>
     typeof value === "object" && value !== null && "hits" in value && typeof value.hits === "function"
 
 const build = async (entityManager: MockEntityManager) => {

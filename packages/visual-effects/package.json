@@ -1,6 +1,6 @@
 {
   "name": "@starci/visual-effects",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "The visual effects of a StarCi front end, played on an overlay canvas of their own over the page, in the colours of the app's Grammar theme, and skipped for a reader who asked for reduced motion: confetti first (presets celebrate and burst), each effect one system on the shared overlay, plus a React mount-time trigger a server page can place.",
   "keywords": [
     "confetti",
@@ -60,7 +60,7 @@
     "prepublishOnly": "npm test && npm run build"
   },
   "peerDependencies": {
-    "react": ">=18"
+    "react": ">=19"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -72,7 +72,7 @@
     "@types/node": "22.20.4",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "eslint": "10.13.0",
+    "eslint": "10.17.0",
     "jiti": "2.7.0",
     "jsdom": "26.1.0",
     "@types/jsdom": "21.1.7",

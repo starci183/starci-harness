@@ -41,13 +41,13 @@ export const fileSizeGrowth: RuleModule = {
         },
     },
     create(context) {
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         const hfs = hfsOf(context)
         if (!governed(hfs, filename)) return {}
         const max = hardGrowthLines(hfs.ruleParams.fileLines)
         return {
             "Program:exit"(node) {
-                const source = (context.sourceCode || context.getSourceCode()).text
+                const source = context.sourceCode.text
                 const lines = lineCount(source)
                 if (lines <= max) return
                 const recorded = recordedLines(filename, { source })

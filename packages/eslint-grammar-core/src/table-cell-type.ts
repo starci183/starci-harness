@@ -72,7 +72,7 @@ export const tableCellType: Rule.RuleModule = defineRule({
         if (variable) {
           for (const def of variable.defs) {
             if (def.type === "FunctionName") return def.node as unknown as TSESTree.Node
-            { const init = def.node.init as unknown as TSESTree.Node | null; if (init && isFunction(init)) return init }
+            if (def.type === "Variable") { const init = def.node.init as unknown as TSESTree.Node | null; if (init && isFunction(init)) return init }
           }
           return null
         }

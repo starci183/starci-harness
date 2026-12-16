@@ -186,9 +186,9 @@ export const noSecretInLog: RuleModule = {
     },
   },
   create(context) {
-    const filename = context.filename || context.getFilename()
+    const filename = context.filename
     if (isDeclarationFile(filename)) return {}
-    const sourceCode = context.sourceCode || context.getSourceCode()
+    const sourceCode = context.sourceCode
     return {
       CallExpression(node) {
         if (!isLoggerCall(context, node)) return
@@ -283,9 +283,9 @@ export const noSecretInError: RuleModule = {
     },
   },
   create(context) {
-    const filename = context.filename || context.getFilename()
+    const filename = context.filename
     if (isDeclarationFile(filename)) return {}
-    const sourceCode = context.sourceCode || context.getSourceCode()
+    const sourceCode = context.sourceCode
     return {
       NewExpression(node) {
         if (node.arguments.length === 0 || !derivesFromBuiltinError(context, typeOf(context, node))) return

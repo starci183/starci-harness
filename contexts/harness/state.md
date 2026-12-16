@@ -2,6 +2,18 @@
 
 ## Where state lives
 
+The harness splits its files across three directories:
+
+- **`ops/`** (git-tracked) holds shared policy, catalogs, and templates (`ops/*.yaml`, `ops/vps/server.example.yaml`,
+  `ops/host/stack/`, `ops/vps/{monitor,ci,services}/`). No installation-private setting or sealed envelope lives here.
+- **`.config/`** (git-ignored) holds all installation-private configuration and sealed envelopes ([host.md](host.md#host-settings)):
+  - `.config/settings.yaml` (`schema: starci/machines`: `host`, `machines`, `devSync`, `ciWatch` — the one settings file per installation);
+  - `.config/vps/<id>.yaml` (install and placement declaration);
+  - `.config/vps/servers/<id>.yaml` (server inventory) and `.config/vps/servers/<id>.enc.yaml` (the one sealed envelope per server or machine);
+  - `.config/vps/cloudflare.enc.yaml` (sealed Cloudflare API token).
+- **`.runtime/`** (git-ignored) holds disposable runtime state, SQLite ledgers, caches, and logs (`machine.sqlite`, `projects/`,
+  `cache/`, `local-registry/`, `models/`, `locks/`, `slots/`, `uat/`, `*.log`) — never private configuration or sealed envelopes.
+
 - **Harness state** lives under the runtime root (this checkout, or the folder of an installed `starci-harness`
   package) in `.runtime/`, git-ignored: `machine.sqlite` for the
   host (the ledger registry, provider health, every project's Supervisor and the package edits handed to Debug) and

@@ -71,7 +71,7 @@ export const noTypeAssertion = defineRule({
   },
   create(context) {
     if (!isProductSource(context)) return {}
-    const source = context.sourceCode ?? context.getSourceCode()
+    const source = context.sourceCode
     const report = (node: TSESTree.TSAsExpression | TSESTree.TSTypeAssertion): void =>
       context.report({ node, messageId: "assertion", data: { type: source.getText(node.typeAnnotation) } })
     return {
@@ -127,12 +127,136 @@ export const noExplicitAny = defineRule({
   },
 })
 
+// -- TYPE-SAFETY-5 ---------------------------------------------------------------------------------
+
+/** A type literal with no members means "no properties" -- a different smell with a different fix. */
+const isEmptyTypeLiteral = (typeLiteral: TSESTree.TSTypeLiteral): boolean => !typeLiteral.members || typeLiteral.members.length === 0
+
+/** A vendor's own declaration lives in a `.d.ts` file or inside `declare module` / `declare global` and cannot be named separately. */
+const isAmbientContext = (filename: string, node: Node): boolean => {
+  if (/\.d\.[cm]?ts$/i.test(filename)) return true
+  let current: Node | undefined = node.parent
+  while (current) {
+    if (current.type === "TSModuleDeclaration" && (current.declare || current.kind === "global")) return true
+    current = current.parent
+  }
+  return false
+}
+
+/** Single-argument utility type wrappers that preserve a top-level named alias shape definition. */
+const ALIAS_SHAPE_WRAPPERS = new Set(["Readonly", "Partial", "Required"])
+
+/**
+ * True when `literal` is a top-level shape definition of a named `TSTypeAliasDeclaration`,
+ * walking upward ONLY through unions, intersections, or single-arg
+ * `Readonly<...>` / `Partial<...>` / `Required<...>` wrappers directly into `TSTypeAliasDeclaration`.
+ */
+const isTopLevelTypeAliasShape = (literal: TSESTree.TSTypeLiteral): boolean => {
+  let current: Node | undefined = literal.parent
+  while (current) {
+    if (current.type === "TSTypeAliasDeclaration") return true
+    if (current.type === "TSUnionType" || current.type === "TSIntersectionType") {
+      current = current.parent
+      continue
+    }
+    if (current.type === "TSTypeParameterInstantiation" && current.params.length === 1) {
+      const ref: Node | undefined = current.parent
+      if (ref?.type === "TSTypeReference" && ref.typeName.type === "Identifier" && ALIAS_SHAPE_WRAPPERS.has(ref.typeName.name)) {
+        current = ref.parent
+        continue
+      }
+    }
+    return false
+  }
+  return false
+}
+
+/** Nodes whose `returnType` annotation is a function/method return type. */
+const RETURN_TYPE_OWNERS = new Set([
+  "FunctionDeclaration",
+  "FunctionExpression",
+  "ArrowFunctionExpression",
+  "TSFunctionType",
+  "TSDeclareFunction",
+  "TSMethodSignature",
+  "TSConstructSignatureDeclaration",
+  "TSCallSignatureDeclaration",
+])
+
+/** Nodes that represent a parameter pattern carrying a type annotation. */
+const PARAM_BINDING_NODES = new Set(["Identifier", "ObjectPattern", "ArrayPattern", "RestElement", "AssignmentPattern"])
+
+/** Derive a clean position label for an inline object type literal. */
+const positionOfTypeLiteral = (literal: TSESTree.TSTypeLiteral): string => {
+  let sawTypeArg = false
+  let current: Node | undefined = literal.parent
+  while (current) {
+    if (current.type === "TSTypeParameterInstantiation") {
+      const owner = current.parent
+      if (owner?.type === "CallExpression" || owner?.type === "NewExpression" || owner?.type === "TaggedTemplateExpression") {
+        return "type argument"
+      }
+      sawTypeArg = true
+    }
+    if (current.type === "TSTypeAnnotation") {
+      const owner = current.parent
+      if (owner) {
+        if (RETURN_TYPE_OWNERS.has(owner.type) && "returnType" in owner && owner.returnType === current) return "return type"
+        if (owner.type === "TSPropertySignature") return "property signature"
+        if (owner.type === "PropertyDefinition" || owner.type === "AccessorProperty" || owner.type === "TSAbstractPropertyDefinition") return "class property"
+        if (PARAM_BINDING_NODES.has(owner.type)) {
+          const grand = owner.parent
+          if (grand?.type === "VariableDeclarator" && grand.id === owner) return "variable"
+          if (grand?.type === "TSParameterProperty" || (grand && RETURN_TYPE_OWNERS.has(grand.type))) return "parameter"
+          if (grand?.type === "AssignmentPattern" || grand?.type === "RestElement") {
+            const greatGrand = grand.parent
+            if (greatGrand?.type === "TSParameterProperty" || (greatGrand && RETURN_TYPE_OWNERS.has(greatGrand.type))) return "parameter"
+          }
+        }
+      }
+      return sawTypeArg ? "type argument" : "type annotation"
+    }
+    current = current.parent
+  }
+  return sawTypeArg ? "type argument" : "type annotation"
+}
+
+/** An inline object type cannot be referenced, imported or extended; give it a name. */
+export const noInlineObjectType = defineRule({
+  meta: {
+    type: "problem",
+    docs: {
+      description: "A TypeScript object type written inline takes a named type instead, in every position.",
+    },
+    schema: [],
+    messages: {
+      inlineObjectType:
+        "This inline object type ({{position}}) cannot be referenced, imported or extended, so a second site retypes it and the two copies drift apart in silence. Give it a named `interface` or top-level `type` alias and reference that name here instead.",
+    },
+  },
+  create(context) {
+    return {
+      TSTypeLiteral(literal) {
+        if (isEmptyTypeLiteral(literal)) return
+        if (isAmbientContext(context.filename, literal)) return
+        if (isTopLevelTypeAliasShape(literal)) return
+        context.report({
+          node: literal,
+          messageId: "inlineObjectType",
+          data: { position: positionOfTypeLiteral(literal) },
+        })
+      },
+    }
+  },
+})
+
 /** The rules this law contributes to the plugin. */
 export const rules: Rules = {
   "no-double-cast": noDoubleCast,
   "no-type-assertion": noTypeAssertion,
   "no-non-null-assertion": noNonNullAssertion,
   "no-explicit-any": noExplicitAny,
+  "no-inline-object-type": noInlineObjectType,
 }
 
 /**

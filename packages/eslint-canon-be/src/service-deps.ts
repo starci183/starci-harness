@@ -153,7 +153,7 @@ export const noRepositoryClass: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         const file = normalizePath(filename)
         if (mayHoldEntityManager(hfs, file) || inCli(hfs, file) || inTestWorld(hfs, file) || isMigrationFile(hfs, file) || (hfs.slotOf(file) ?? "").startsWith("be.tests.")) return {}
         const check = (node: ClassNode): void => {
@@ -219,7 +219,7 @@ export const noTestDoubleInSource: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (isSpecFile(filename) || (hfs.slotOf(filename) ?? "").startsWith("be.tests.")) return {}
         const report = (id: TSESTree.Identifier): void => {
             const word = doubleWordOf(id.name)

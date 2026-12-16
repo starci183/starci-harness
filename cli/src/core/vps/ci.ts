@@ -21,7 +21,7 @@ export const vpsCiVerb = defineVerb({
     schema: "starci/vps-ci",
     flags: {
         action: { kind: "string", summary: "up", required: true, positional: true },
-        id: { kind: "string", summary: "the server id (a machine of settings.yaml, or its ops/vps/servers/<id>.yaml); omitted with --local", positional: true },
+        id: { kind: "string", summary: "the server id (a machine of settings.yaml, or its .config/vps/servers/<id>.yaml); omitted with --local", positional: true },
         local: { kind: "boolean", summary: "the swarm of this machine (Docker Desktop) instead of a server: the same components, doors on localhost" },
         execute: EXECUTE,
     },

@@ -23,8 +23,6 @@ export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN, OPTIONS_TYPE, ASYN
 | `defineConfigurableModule<Options>()` | a sub-module, feature, transport or cli group: `register` / `registerAsync`, never global |
 | `defineCapabilityModule<Options>(settings?)` | the representative module of a capability: the same plus the `isGlobal` extra (default `false`); `settings.optionsInjectionToken` names the options token |
 
-`starci app codemod module-definition` rewrites an existing app's definitions to these calls and adds the dependency.
-
 ## Tests
 
 `npm test` typechecks, lints and runs the `node:test` specs under 100% line coverage.

@@ -45,6 +45,7 @@ lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`
   - `flows.json` — **app.gallery-flows** optional · R395
   - `routes.json` — **app.gallery-routes** optional · R395
   - `look.json` — **app.gallery-look** optional
+  - `{shoot.json,fixtures/**,screens/**/*.state.json}` — **app.gallery-shoot** optional
   - `board/{board.yaml,**/*.tsx}` — **app.gallery-board** optional · R395
 - `scripts/`
   - `codegen.mjs` — **app.scripts** optional · R385, R102, R103
@@ -61,9 +62,6 @@ lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`
 - `ext/` — **app.ext** optional · R381, R06, R103, R402
 - `.starciwork/` — **app.starciwork** optional · R07, R09, R449
 - `.starcistacks/` — **app.starcistacks** required · R10, R01, R06, R09, R375, R259
-  - `images/`
-    - `db/Dockerfile` — **app.db.image** required · R05
-    - `storage/{Dockerfile,Dockerfile.dockerignore}` — **app.storage.image** optional · R05
   - `cache/` — **app.starcistacks.cache** optional
   - `brand/` — **app.starcistacks.brand** optional · R437
   - `canvas/` — **app.starcistacks.canvas** optional · R395
@@ -77,7 +75,7 @@ lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`
   - `bootstrap.sql` — **app.db.bootstrap** required · R05
 - `statics/` — **app.statics** optional · R438
 
-Git-ignored: `app.dist-terraform-state`, `app.gallery-shots`, `app.docs-site-build`, `app.desktop-build`, `app.build-output`.
+Git-ignored: `app.dist-terraform-state`, `app.gallery-shots`, `app.gallery-session`, `app.docs-site-build`, `app.desktop-build`, `app.build-output`.
 Refused (forbidden or external): `app.tool-config-local`, `app.ci-e2e`, `app.ci-db`, `app.tool-cache`, `app.agent-output`, `app.worktrees`, `app.plaintext-env`.
 
 ### fe/

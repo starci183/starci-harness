@@ -145,7 +145,7 @@ export const requireExportJsdoc: RuleModule = {
     },
   },
   create(context) {
-    const sourceCode = context.sourceCode || context.getSourceCode()
+    const sourceCode = context.sourceCode
     const check = (node: ExportStatement): void => {
       const declaration = node.declaration
       // a re-export has nothing here to attach a doc to
@@ -236,7 +236,7 @@ export const requirePublicMemberJsdoc: RuleModule = {
     },
   },
   create(context) {
-    const sourceCode = context.sourceCode || context.getSourceCode()
+    const sourceCode = context.sourceCode
     if (TEST_TIERS.has(hfsOf(context).tierOf(normalizePath(context.filename)))) return {}
     const check = (node: ExportStatement): void => {
       const declaration = node.declaration
@@ -282,7 +282,7 @@ export const requireEnumMemberJsdoc: RuleModule = {
     },
   },
   create(context) {
-    const sourceCode = context.sourceCode || context.getSourceCode()
+    const sourceCode = context.sourceCode
     return {
       TSEnumDeclaration(node) {
         if (!node.parent || node.parent.type !== "ExportNamedDeclaration") return
@@ -310,7 +310,7 @@ export const noNonAsciiSource: RuleModule = {
     },
   },
   create(context) {
-    const sourceCode = context.sourceCode || context.getSourceCode()
+    const sourceCode = context.sourceCode
     // a message catalog is product copy in two languages; every other file is prose for the next reader
     const slot = hfsOf(context).slotOf(context.filename)
     if (CATALOG_SLOTS.has(slot) || FIXTURE_SLOTS.has(slot)) return {}
@@ -388,7 +388,7 @@ export const noRestatedNameJsdoc: RuleModule = {
     },
   },
   create(context) {
-    const sourceCode = context.sourceCode || context.getSourceCode()
+    const sourceCode = context.sourceCode
     const checkExport = (node: ExportStatement): void => {
       const declaration = node.declaration
       // a re-export has nothing here to attach a doc to

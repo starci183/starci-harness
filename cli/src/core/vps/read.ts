@@ -33,7 +33,7 @@ const rowLine = (row: FleetRow): string => {
 /** `starci vps list [--offline]`: the managed fleet with each server's health; changes nothing. */
 export const vpsListVerb = defineVerb({
     path: ["vps", "list"],
-    summary: "list this host's machines (settings.yaml, never pushed: local and every `vps add`, each with its roles and the services they turn on), then the managed VPS fleet of ops/vps/servers and settings.yaml with each server's health over its sealed login (reachable, uptime, CPU, memory, disk, failed ssh logins, swarm nodes and services) and its UI and panel links; changes nothing",
+    summary: "list this host's machines (settings.yaml, never pushed: local and every `vps add`, each with its roles and the services they turn on), then the managed VPS fleet of .config/vps/servers and settings.yaml with each server's health over its sealed login (reachable, uptime, CPU, memory, disk, failed ssh logins, swarm nodes and services) and its UI and panel links; changes nothing",
     effect: "read",
     roles: READERS,
     schema: "starci/vps-list",

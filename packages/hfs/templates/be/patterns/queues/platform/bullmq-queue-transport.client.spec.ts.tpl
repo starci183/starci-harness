@@ -135,6 +135,34 @@ describe("BullmqQueueTransportClient jobs and schedulers", () => {
             },
         )
     })
+
+    it("upserts cron schedulers with pattern and UTC time zone by default", async () => {
+        const { client, queue } = await build()
+
+        await client.upsertScheduler({ queue: "billing", id: "nightly", cron: "0 2 * * *", payload: { mode: "full" } })
+        await client.upsertScheduler({ queue: "billing", id: "sweep", cron: "*/15 * * * *", tz: "UTC" })
+
+        expect(queue.upsertJobScheduler).toHaveBeenNthCalledWith(
+            1,
+            "nightly",
+            { pattern: "0 2 * * *", tz: "UTC" },
+            {
+                name: "billing",
+                data: { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: { mode: "full" } },
+                opts: { attempts: ATTEMPTS, ...brokerRetention("billing") },
+            },
+        )
+        expect(queue.upsertJobScheduler).toHaveBeenNthCalledWith(
+            2,
+            "sweep",
+            { pattern: "*/15 * * * *", tz: "UTC" },
+            {
+                name: "billing",
+                data: { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: {} },
+                opts: { attempts: ATTEMPTS, ...brokerRetention("billing") },
+            },
+        )
+    })
 })
 
 describe("BullmqQueueTransportClient persistence", () => {

@@ -1,0 +1,347 @@
+// Declarative Playwright gallery screenshot runner (`runGalleryShooter`).
+import { writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { arrangeContext } from "./arrange.ts"
+import { discoverScreens, entryAt, entryOf, loadShootConfig, pathOf, stateOf } from "./entries.ts"
+import type { DiscoveredScreen, ScreenStateEntry, ShootAction } from "./entries.ts"
+import type { PlaywrightBrowser, PlaywrightPage } from "./playwright-types.ts"
+import { DEFAULT_REFRESH_COOKIE, createGuestSession, keepSession, takeSession } from "./session.ts"
+import type { ActiveSession } from "./session.ts"
+import { DEFAULT_PLAYWRIGHT_VERSION, SHOT_HEIGHTS, fitViewportToScrollers, hideDevOverlays, loadPlaywright, scrollWakeLazyMedia, sha256File } from "./viewport.ts"
+
+export const DEFAULT_WIDTHS = [1440, 390] as const
+const SETTLE_MS = 1200
+const LOADING_HOLD_MS = 2500
+
+export interface GalleryShotResult {
+    readonly id: string
+    readonly width: number
+    readonly state: string
+    readonly sha256: string
+    readonly notes: readonly string[]
+}
+
+export interface GalleryShootReport {
+    readonly results: readonly GalleryShotResult[]
+    readonly problems: readonly string[]
+    readonly screenCount: number
+}
+
+export interface RunGalleryShooterOptions {
+    readonly repoRoot: string
+    readonly filters?: readonly string[]
+    readonly member?: string
+    readonly base?: string
+    readonly widths?: readonly number[]
+    readonly scale?: number
+    readonly localWeb?: string
+    readonly jsonOut?: string
+    readonly playwrightVersion?: string
+    readonly guest?: boolean
+    readonly stdout?: (line: string) => void
+    readonly stderr?: (line: string) => void
+}
+
+const isShotWidth = (width: number): width is keyof typeof SHOT_HEIGHTS => width === 1440 || width === 390
+
+const validateBase = (base: string): string => {
+    const trimmed = base.trim().replace(/\/$/u, "")
+    let parsed: URL
+    try {
+        parsed = new URL(trimmed)
+    } catch {
+        throw new Error(`invalid base URL "${base}": expected http:// or https:// origin`)
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        throw new Error(`refusing base URL "${base}": only http:// and https:// origins are supported`)
+    }
+    return trimmed
+}
+
+const runAction = async (page: PlaywrightPage, action: ShootAction, debug: boolean, stderr: (line: string) => void): Promise<void> => {
+    const exec = async (): Promise<void> => {
+        if (debug) stderr(`action ${JSON.stringify(action)}`)
+        const timeout = action.optional === true ? 2500 : (action.timeout ?? 30000)
+        if (action.click !== undefined) {
+            await page.click(action.click, { timeout })
+        }
+        if (action.eval !== undefined) {
+            const evalScript = action.eval
+            const evalTimeout = action.timeout ?? 30000
+            await Promise.race([
+                page.evaluate(evalScript),
+                new Promise<never>((_, fail) => {
+                    setTimeout(() => {
+                        fail(new Error(`eval timed out: ${evalScript.slice(0, 60)}`))
+                    }, evalTimeout)
+                }),
+            ])
+        }
+        if (action.type !== undefined && action.into !== undefined) {
+            await page.fill(action.into, action.type, { timeout: action.timeout ?? 30000 })
+        }
+        if (action.press !== undefined) {
+            await page.keyboard.press(action.press)
+        }
+    }
+    if (action.optional === true) {
+        await exec().catch(() => undefined)
+    } else {
+        await exec()
+    }
+    await page.waitForTimeout(action.settle ?? 500)
+    if (debug) stderr(`url ${page.url()}`)
+}
+
+interface ShootOneOptions {
+    readonly browser: PlaywrightBrowser
+    readonly repoRoot: string
+    readonly base: string
+    readonly localWeb?: string
+    readonly locale: string
+    readonly scale: number
+    readonly grantKey?: string
+    readonly keepOperations: readonly string[]
+    readonly session: ActiveSession
+    readonly screen: DiscoveredScreen
+    readonly width: keyof typeof SHOT_HEIGHTS
+    readonly path: string
+    readonly state: string
+    readonly baseEntry: ScreenStateEntry
+    readonly stderr: (line: string) => void
+}
+
+const shootOne = async (opts: ShootOneOptions): Promise<{ readonly digest: string; readonly notes: readonly string[] }> => {
+    const entry = entryAt(opts.baseEntry, opts.width)
+    const height = SHOT_HEIGHTS[opts.width]
+    const reducedMotion = opts.screen.area === "site" ? "reduce" : "no-preference"
+    const context = await opts.browser.newContext({
+        ...(opts.session.guest ? {} : { storageState: opts.session.state }),
+        viewport: { width: opts.width, height },
+        deviceScaleFactor: opts.scale,
+        locale: opts.locale,
+        colorScheme: "light",
+        isMobile: opts.width < 600,
+        reducedMotion,
+    })
+    const debug = Boolean(process.env.SHOOT_DEBUG)
+    try {
+        await arrangeContext(context, {
+            repoRoot: opts.repoRoot,
+            base: opts.base,
+            state: opts.state,
+            entry,
+            keepOperations: opts.keepOperations,
+            ...(opts.localWeb !== undefined ? { localWeb: opts.localWeb } : {}),
+        })
+
+        if (!opts.session.guest && opts.grantKey !== undefined && opts.session.grant !== undefined && entry.freshTab !== true) {
+            await context.addInitScript(
+                ([key, value, origin]: readonly [string, string, string]) => {
+                    if (window.location.origin === origin && window.sessionStorage.getItem(key) === null) {
+                        window.sessionStorage.setItem(key, value)
+                    }
+                },
+                [opts.grantKey, opts.session.grant, opts.base] as const,
+            )
+        }
+
+        const page = await context.newPage()
+        const notes: string[] = []
+        page.on("pageerror", (error) => {
+            notes.push(`pageerror ${error.message}`)
+        })
+        if (debug) {
+            page.on("requestfailed", (failed) => {
+                opts.stderr(`failed ${failed.url().slice(0, 140)} ${failed.failure()?.errorText ?? ""}`)
+            })
+            page.on("response", (response) => {
+                if (!response.url().includes("/_next/")) {
+                    opts.stderr(`resp ${String(response.status())} ${response.url().slice(0, 140)}`)
+                }
+            })
+            page.on("console", (message) => {
+                if (message.type() === "error") {
+                    opts.stderr(`console ${message.text().slice(0, 300)}`)
+                }
+            })
+        }
+
+        await page.goto(`${opts.base}${opts.path}`, { waitUntil: "domcontentloaded", timeout: 60000 })
+        if (opts.state === "loading") {
+            await page.waitForTimeout(LOADING_HOLD_MS)
+        } else {
+            await page.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => undefined)
+            if (entry.waitFor !== undefined) {
+                const selector = entry.waitFor
+                await page.waitForSelector(selector, { timeout: 15000 }).catch(() => {
+                    notes.push(`waitFor ${selector} never appeared`)
+                })
+            }
+            await page.waitForTimeout(SETTLE_MS)
+        }
+
+        await scrollWakeLazyMedia(page)
+        await page.waitForTimeout(400)
+
+        for (const action of entry.actions ?? []) {
+            await runAction(page, action, debug, opts.stderr)
+        }
+
+        const here = new URL(page.url()).pathname
+        if (!opts.session.guest && /^\/(sign-in|login|auth)/u.test(here) && !opts.path.startsWith(here)) {
+            notes.push(`redirected to ${here}: the session is not accepted`)
+        }
+
+        await hideDevOverlays(page)
+        await fitViewportToScrollers(page, opts.width, height)
+        await page.waitForTimeout(400)
+
+        const file = join(opts.screen.dir, `${String(opts.width)}.png`)
+        if (debug) opts.stderr("screenshot")
+        await page.screenshot({ path: file, fullPage: true, timeout: 60000 })
+
+        if (!opts.session.guest && opts.grantKey !== undefined && entry.freshTab !== true) {
+            const nextGrant = await page
+                .evaluate((key: string): string | null => window.sessionStorage.getItem(key), opts.grantKey)
+                .catch(() => null)
+            if (nextGrant !== null) opts.session.grant = nextGrant
+        }
+
+        return { digest: sha256File(file), notes }
+    } finally {
+        if (!opts.session.guest) {
+            opts.session.state = await context.storageState().catch(() => opts.session.state)
+        }
+        await context.close()
+    }
+}
+
+/** Runs the declarative gallery shooter against the configured app origin and writes `<width>.png` beside each screen. */
+export async function runGalleryShooter(options: RunGalleryShooterOptions): Promise<GalleryShootReport> {
+    const config = loadShootConfig(options.repoRoot)
+    const rawBase = options.base ?? config?.base
+    if (rawBase === undefined || rawBase === "") {
+        throw new Error(`no base URL configured: provide --base or create gallery/shoot.json with "base"`)
+    }
+    const base = validateBase(rawBase)
+    const requestedWidths = options.widths ?? DEFAULT_WIDTHS
+    const widths: (keyof typeof SHOT_HEIGHTS)[] = []
+    for (const width of requestedWidths) {
+        if (!isShotWidth(width)) {
+            throw new Error(`gallery shots are ${DEFAULT_WIDTHS.join(" and ")} only (got ${String(width)})`)
+        }
+        widths.push(width)
+    }
+
+    const scale = options.scale ?? 1
+    const member = options.member ?? "owner"
+    const localWeb = options.localWeb ?? process.env.LOCAL_WEB_URL?.trim()
+    const locale = config?.locale ?? "vi-VN"
+    const grantKey = config?.grantKey
+    const refreshCookie = config?.refreshCookie ?? DEFAULT_REFRESH_COOKIE
+    const keepOperations = config?.keepOperations ?? []
+    const workspaceId = config?.workspaceId
+    const defaultGuest = options.guest ?? config?.guest ?? false
+    const playwrightVersion = options.playwrightVersion ?? config?.playwrightVersion ?? DEFAULT_PLAYWRIGHT_VERSION
+
+    const stdout = options.stdout ?? ((line: string) => {
+        process.stdout.write(`${line}\n`)
+    })
+    const stderr = options.stderr ?? ((line: string) => {
+        process.stderr.write(`${line}\n`)
+    })
+
+    const filters = options.filters ?? []
+    const allScreens = discoverScreens(options.repoRoot)
+    const wanted = allScreens.filter(
+        (screen) => filters.length === 0 || filters.some((filter) => screen.id === filter || screen.area === filter),
+    )
+    if (wanted.length === 0) {
+        throw new Error(`no screen matches ${filters.length > 0 ? filters.join(", ") : "(all gallery/pages)"}`)
+    }
+
+    const sessions = new Map<string, ActiveSession>()
+    const guestSession = createGuestSession()
+    const sessionFor = async (who: string, isGuest: boolean): Promise<ActiveSession> => {
+        if (isGuest) return guestSession
+        const existing = sessions.get(who)
+        if (existing !== undefined) return existing
+        const claimed = await takeSession(options.repoRoot, who, { refreshCookie, log: stderr })
+        sessions.set(who, claimed)
+        return claimed
+    }
+
+    const results: GalleryShotResult[] = []
+    const problems: string[] = []
+    let browser: PlaywrightBrowser | undefined
+    try {
+        const pw = loadPlaywright(options.repoRoot, playwrightVersion)
+        const chromePath = process.env.CHROME_PATH?.trim()
+        browser = await pw.chromium.launch(chromePath !== undefined && chromePath !== "" ? { executablePath: chromePath } : {})
+
+        for (const screen of wanted) {
+            if (screen.route === undefined) {
+                problems.push(`${screen.id}: its screen.yaml (or explain.md) names no route`)
+                continue
+            }
+            const entry = entryOf(options.repoRoot, screen.id)
+            const state = stateOf(screen, entry)
+            const isGuest = entry.guest ?? defaultGuest
+            const session = await sessionFor(entry.member ?? member, isGuest)
+            let resolvedPath: string
+            try {
+                resolvedPath = pathOf(screen, entry, workspaceId)
+            } catch (error) {
+                const message = error instanceof Error ? error.message : String(error)
+                problems.push(`${screen.id}: skipped, ${message}`)
+                continue
+            }
+
+            for (const width of widths) {
+                const shootOpts: ShootOneOptions = {
+                    browser,
+                    repoRoot: options.repoRoot,
+                    base,
+                    ...(localWeb !== undefined && localWeb !== "" ? { localWeb } : {}),
+                    locale,
+                    scale,
+                    ...(grantKey !== undefined ? { grantKey } : {}),
+                    keepOperations,
+                    session,
+                    screen,
+                    width,
+                    path: resolvedPath,
+                    state,
+                    baseEntry: entry,
+                    stderr,
+                }
+                let shot: { readonly digest: string; readonly notes: readonly string[] }
+                try {
+                    shot = await shootOne(shootOpts).catch(() => shootOne(shootOpts))
+                    if (shot.notes.some((note) => note.startsWith("redirected"))) {
+                        shot = await shootOne(shootOpts)
+                    }
+                } catch (error) {
+                    keepSession(session, refreshCookie)
+                    const message = error instanceof Error ? error.message : String(error)
+                    problems.push(`${screen.id}/${String(width)}: ${message.slice(0, 160)}`)
+                    continue
+                }
+                keepSession(session, refreshCookie)
+                results.push({ id: screen.id, width, state, sha256: shot.digest, notes: shot.notes })
+                stdout(`sha256 ${screen.id}/${String(width)} ${shot.digest}${shot.notes.length > 0 ? `  ! ${shot.notes.join("; ")}` : ""}`)
+            }
+        }
+    } finally {
+        await browser?.close()
+        for (const each of sessions.values()) each.unlock()
+    }
+
+    for (const problem of problems) stderr(problem)
+    if (options.jsonOut !== undefined && options.jsonOut !== "") {
+        writeFileSync(options.jsonOut, `${JSON.stringify(results, null, 2)}\n`)
+    }
+    stdout(`shot ${String(results.length)} image(s) of ${String(wanted.length)} screen(s); ${String(problems.length)} skipped`)
+    return { results, problems, screenCount: wanted.length }
+}
