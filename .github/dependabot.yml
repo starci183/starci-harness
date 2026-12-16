@@ -30,6 +30,7 @@ updates:
       - /packages/heroicons
       - /packages/hfs
       - /packages/jest-preset
+      - /packages/kubernetes
       - /packages/mail
       - /packages/nest-kit
       - /packages/next-data
