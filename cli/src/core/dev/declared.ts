@@ -115,7 +115,7 @@ export const declaredImageInputs = (read: (path: string) => string | undefined, 
             if (isRecord(entry) && Array.isArray(entry.volumes)) {
                 for (const mount of entry.volumes) {
                     const source = typeof mount === "string" ? mount.split(":")[0] : isRecord(mount) && mount.type === "bind" && typeof mount.source === "string" ? mount.source : undefined
-                    if (source === undefined || !source.startsWith(".")) continue
+                    if (!source?.startsWith(".")) continue
                     const mounted = normalized(folder, source)
                     if (mounted === undefined) continue
                     const target = mounted === "" ? "" : read(mounted) !== undefined ? mounted : `${mounted}/`
