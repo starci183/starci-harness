@@ -24,7 +24,7 @@ import { readWorkerEnv } from "./worker.env"
 import { createWorkerOptions } from "./worker.options"
 
 /** The background worker of the back end: runs queue relays, schedulers and job processors without an HTTP listener. */
-async function bootstrap(): Promise<void> {
+const bootstrap = async (): Promise<void> => {
     const options = createWorkerOptions(readWorkerEnv(EnvSource.fromProcess()))
     const logger = createJsonLogger(new SystemClockService(), new SystemIds())
     const app = await NestFactory.createApplicationContext(AppModule.register(options), {

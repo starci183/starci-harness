@@ -9,10 +9,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { TSESLint } from "@typescript-eslint/utils"
-import { starciBePackagesConfig } from "./index.ts"
+import { starciBeConfig, starciBePackagesConfig } from "./index.ts"
+import { recommended as projectGraphRecommended } from "./project-graph.ts"
 import { PACKAGE_SOURCE_FILES } from "./lib/config.ts"
-import { packagesHfsFromDeclaration } from "./lib/hfs.ts"
-import { NIVOOS_RELAXED, NIVOOS_SLOT, isNivoosEntry } from "./lib/nivoos-profile.ts"
+import { hfsFromDeclaration, packagesHfsFromDeclaration } from "./lib/hfs.ts"
+import { NIVOOS_FIXTURE_SLOT, NIVOOS_RELAXED, NIVOOS_SLOT, isNivoosEntry } from "./lib/nivoos-profile.ts"
 import { appDeclaration } from "../fixtures/app.ts"
 
 const TSCONFIG = JSON.stringify({
@@ -137,6 +138,42 @@ test("no-non-ascii-source is off for a declared package (Vietnamese in comments,
 test("the entry of a package is src/<name>.package.ts", () => {
     assert.equal(isNivoosEntry("D:/app/packages/biz/src/biz.package.ts"), true)
     assert.equal(isNivoosEntry("packages/biz/src/biz.package.ts"), true)
+    assert.equal(isNivoosEntry("src/tests/fixtures/e2e/packages/lab/src/lab.package.ts"), true)
     assert.equal(isNivoosEntry("packages/biz/src/nested/biz.package.ts"), false)
     assert.equal(isNivoosEntry("packages/biz/src/index.ts"), false)
+})
+
+test("be.tests.fixtures.nivoos-package: positive nivoos SDK fixtures under be/src/tests/fixtures/e2e/packages/** use the nivoos profile", async () => {
+    const root = mkdtempSync(join(tmpdir(), "starci-be-nivoos-fixture-"))
+    const beRoot = join(root, "be")
+    const write = (relative: string, text: string) => {
+        mkdirSync(dirname(join(root, relative)), { recursive: true })
+        writeFileSync(join(root, relative), text)
+    }
+    const decl = declaration(false)
+    const entry = ["/** The lab fixture package. */", 'export default { package: { key: "lab", version: "1.0.0" } }', ""].join("\n")
+    try {
+        write("hfs.json", JSON.stringify(decl))
+        write("be/tsconfig.json", TSCONFIG)
+        write("be/src/tests/fixtures/e2e/packages/lab/src/greet.cell.ts", CELL)
+        write("be/src/tests/fixtures/e2e/packages/lab/src/lab.package.ts", entry)
+        write("be/src/tests/fixtures/other/greet.cell.ts", CELL)
+        const hfs = hfsFromDeclaration(decl, beRoot)
+        assert.equal(hfs.slotOf("src/tests/fixtures/e2e/packages/lab/src/greet.cell.ts"), NIVOOS_FIXTURE_SLOT)
+        assert.equal(hfs.slot(NIVOOS_FIXTURE_SLOT)?.lintProfile, "nivoos")
+        const config = (await starciBeConfig({ hfs })).map((block) =>
+            block.rules === undefined
+                ? block
+                : { ...block, rules: Object.fromEntries(Object.entries(block.rules).filter(([name]) => !(name in projectGraphRecommended))) },
+        )
+        const linter = new TSESLint.Linter({ cwd: beRoot })
+        const fixtureCell = (await linter.verify(CELL, config, { filename: join(beRoot, "src/tests/fixtures/e2e/packages/lab/src/greet.cell.ts") })).map((m) => m.ruleId)
+        for (const relaxed of Object.keys(NIVOOS_RELAXED)) assert.equal(fixtureCell.includes(relaxed), false, `${relaxed} is relaxed for nivoos fixture: ${fixtureCell.join(", ")}`)
+        const fixtureEntry = (await linter.verify(entry, config, { filename: join(beRoot, "src/tests/fixtures/e2e/packages/lab/src/lab.package.ts") })).map((m) => m.ruleId)
+        assert.equal(fixtureEntry.includes("starci-be/no-default-export"), false, "nivoos fixture entry allows default export")
+        const otherCell = (await linter.verify(CELL, config, { filename: join(beRoot, "src/tests/fixtures/other/greet.cell.ts") })).map((m) => m.ruleId)
+        assert.ok(otherCell.includes("starci-be/no-non-ascii-source"), "ordinary fixtures keep the full BE canon")
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
 })

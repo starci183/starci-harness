@@ -28,11 +28,30 @@ test("NAMING-1: a module-level function declaration goes back to an arrow const"
       "const format = (v) => `${v}`",
       // nested declarations are not module-level, and hoisting inside one scope is not the failure
       "export const E = () => { function inner() { return 1 } return inner() }",
+      // genuine TS/JS exceptions: (a) generator functions
+      "function* ids() { yield 1 }",
+      "export function* ids() { yield 1 }",
+      "export async function* stream() { yield 1 }",
+      "export default function* defaultGen() { yield 1 }",
+      // genuine TS/JS exceptions: (b) overload signatures and their matching implementation
+      "function parse(v: string): string; function parse(v: number): number; function parse(v: string | number) { return v }",
+      "export function parse(v: string): string; export function parse(v: number): number; export function parse(v: string | number) { return v }",
+      "export default function parse(v: string): string; export default function parse(v: number): number; export default function parse(v: string | number) { return v }",
+      // genuine TS/JS exceptions: (c) asserts return type predicates
+      "function assertNonEmpty(v: string): asserts v is string { if (!v) throw new Error('empty') }",
+      "export function assertDefined<T>(v: T | undefined): asserts v is T { if (v === undefined) throw new Error('undef') }",
     ],
     invalid: [
       { code: "export function E() { return null }", errors: [{ messageId: "fn" }] },
       { code: "function format(v) { return v }", errors: [{ messageId: "fn" }] },
       { code: "export default function Route() { return null }", errors: [{ messageId: "fn" }] },
+      { code: "async function load() { return 1 }", errors: [{ messageId: "fn" }] },
+      { code: "export async function load() { return 1 }", errors: [{ messageId: "fn" }] },
+      { code: "export default async function load() { return 1 }", errors: [{ messageId: "fn" }] },
+      // a regular type predicate (non-asserts) can be an arrow function
+      { code: "export function isString(v: unknown): v is string { return typeof v === 'string' }", errors: [{ messageId: "fn" }] },
+      // an unrelated overload signature does not exempt a different function name
+      { code: "export function other(v: string): string; export function other(v: string) { return v }\nexport function plain() { return 1 }", errors: [{ messageId: "fn" }] },
     ],
   }))
 })
