@@ -66,7 +66,7 @@ export const BORROWED: Readonly<Record<string, "error">> = Object.freeze({
 const levelOf = (setting: Linter.RuleEntry | undefined): Linter.RuleEntry | undefined => (Array.isArray(setting) ? setting[0] : setting)
 
 /**
- * The counting cohort: a rule that ships at `warn` for one release while a codemod moves apps onto the API
+ * The counting cohort: a rule that ships at `warn` for one release while apps adopt the API
  * it asks for, each with the HFS rule id it enforces. `starci app check --gate lint` reports and counts its findings and never fails
  * on them; the next cohort moves the rule to error and deletes its entry. No other rule may be below error.
  */

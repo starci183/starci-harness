@@ -22,7 +22,6 @@ starci app check [--cwd <dir>] [--json] [--gate <hfs|format|db|secrets|wiring|ty
 starci app check --staged [--cwd <dir>]
 starci app check --ratchet [--cwd <dir>]
 starci app check --profile [--gate <gate>] [--json] [--cwd <dir>]
-starci app upgrade [--execute]
 starci app world <up|down|status> [--stack <dir>] [--services <list>] [--k3d] [--force] [--json] [--cwd <dir>]
 starci app desktop init --name <product> --identifier <reverse.dns> --origin https://<host> [--app <fe app>] [--scheme <s>]... [--allowed-origin <origin>]... [--target <os>]... [--repo <owner/name> --updater-pubkey <key>] [--cwd <dir>]
 starci app desktop doctor [--json] | build [--target <os>] [--debug] [--bundles <a,b>] | dev | keygen --out <file outside the repo>
@@ -43,7 +42,7 @@ starci app audit [--omit-dev] [--level <info|low|moderate|high|critical>] [--fro
 step per OS for each missing prerequisite and installs nothing), the dev custody (`secret init --env dev --execute` creates the dev-only values once),
 the setup commands, the compose services and their health, the environment's own database role, the migrations with a receipt (`db migrate` runs its
 client tools in the database container named by `STARCI_DB_CONTAINER`, so the host needs no PostgreSQL client), the seed levels of `.starcistacks/`
-with their receipts in the database (`stack/seeds.mts`, PROJECT-STACKS-12; `app codemod seeds-layout` moves an older app's seed data into them),
+with their receipts in the database (`stack/seeds.mts`, PROJECT-STACKS-12),
 the declared seed commands once, the native app processes, readiness and the origins. `prepare`, `up` and `down` are dry runs until `--execute`; `down` never removes a volume. State (process ids,
 logs, receipts) is under the state base (`STARCI_LOCAL_ROOT`), the opened custody under the private secrets directory outside the checkout.
 
@@ -220,9 +219,7 @@ Emit contracts with matching HFS and CLI versions before codegen; unsupported bo
 A new app ships its test world (`scaffold/test-world.mts`): the `@starci/test-world` declaration under `be/src/tests/world/`
 (the dev stack's Postgres per connection, the api apps, the cli app's migration runner as the migrate step), an integration spec of
 readiness over the real database and one e2e spec per api app booted over the migrated database, beside the contract spec of the
-be skeleton, so `npm run test:integration`, `test:e2e` and `test:contract`, run on request only (R12), run real specs. On an app that has no
-`be/src/tests/world/global-setup.ts`, `starci app upgrade [--execute]` adds those files and the test devDependencies it lacks; a world
-file that exists and differs refuses (`HFS_UPGRADE_FILE_CONFLICT`) and nothing is overwritten.
+be skeleton, so `npm run test:integration`, `test:e2e` and `test:contract`, run on request only (R12), run real specs.
 
 The brand sheet of a new app (`.starcistacks/brand/`, written once by the scaffold, never rendered by sync) carries `illustration.yaml` (the base named `illustration`) and `media.yaml`, whose `bases: { <name>: { version, text } }` start as `social-image`, `video-broll` and `presenter`, each asking for no text, letters or numbers in the pixels, with `media.md` as its explainer. R437 judges each `statics/**/*.prompt.yaml` against the base it names in `basePrompt.name` (default `illustration`): the recorded version must be the base's current one and the prompt must start with its text; a name neither file defines is `HFS_BRAND_PROMPT_INVALID`.
 

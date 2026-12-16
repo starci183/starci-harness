@@ -29,7 +29,7 @@ unset and logs to the console only (the local monitor publishes no Loki port). T
 that logs a failure (a handler base) writes it and a later `error` with the same cause writes nothing (BE-ERROR-4).
 
 No `console.*`, framework `Logger` or second logging library elsewhere; a cli prints its output through the port's console
-client. An app takes the adapter with `starci app codemod logging-winston-loki`.
+client.
 
 Why: a back end without a mandatory logger can pass every check and record nothing when it fails, and a second library
 is a second format for the collector; a push that could block or crash the service would make logging the outage.

@@ -142,7 +142,7 @@ export const rules = {
     "no-ambient-clock": noAmbientClock,
 } satisfies Rules
 
-/** Starts at error: no baseline exists, and the repositories' fix lanes clear the debt with a Clock codemod. */
+/** Starts at error: no baseline exists, and apps read time through the injected Clock port. */
 export const recommended: Recommended = {
     "starci-be/no-ambient-clock": "error",
 }

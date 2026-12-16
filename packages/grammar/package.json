@@ -1,6 +1,6 @@
 {
   "name": "@starci/grammar",
-  "version": "0.64.75",
+  "version": "0.64.76",
   "description": "Reusable StarCi React components, compositions, and packaged visual DNA.",
   "keywords": [
     "starci",
@@ -86,14 +86,10 @@
     "./offset-pop.css": "./dist/offset-pop/styles.css",
     "./offset-pop/styles.css": "./dist/offset-pop/styles.css",
     "./offset-pop/theme.css": "./dist/offset-pop/theme.css",
-    "./codemods": {
-      "types": "./dist/codemods/index.d.mts",
-      "import": "./dist/codemods/index.mjs"
-    },
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "node scripts/clean.mts && tsc -p tsconfig.build.json && tsc -p tsconfig.codemods.json && node scripts/copy-css.mts && node scripts/build-stamp.mts",
+    "build": "node scripts/clean.mts && tsc -p tsconfig.build.json && node scripts/copy-css.mts && node scripts/build-stamp.mts",
     "typecheck": "tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.stories.json && tsc -p tsconfig.scripts.json && tsc -p tsconfig.ext-demo.json",
     "audit:gap": "node scripts/audit-gap.mts",
     "check:loading": "node scripts/check-region-loading.mts",

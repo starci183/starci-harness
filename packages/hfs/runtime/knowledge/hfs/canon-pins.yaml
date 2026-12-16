@@ -132,7 +132,7 @@ pins:
     source: packages/ai-router/package.json
     why: 'the AI pool router of a back end: a NestJS module and a gateway that route chat, stream and embeddings calls across keys, models and providers in the OpenAI and the Anthropic Messages protocols, LangChain clients over it (@starci/ai-router/langchain, whose optional peers are the @langchain pins below), with @starci/ai-router/testing for its specs; @starci/jest-preset compiles it as an ESM-only dependency.'
   '@starci/nest-kit':
-    version: 0.2.4
+    version: 0.2.5
     group: starci
     install: registry
     side: be

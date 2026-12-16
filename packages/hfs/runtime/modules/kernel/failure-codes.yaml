@@ -4726,7 +4726,7 @@ HFS_SEEDS_SHAPE:
     - "Một secret được đặt cạnh seed thay vì niêm phong bằng sops trong `.starcistacks/<env>/<stack>/secrets/`."
     - "Vi phạm BE-PERSISTENCE-1: dữ liệu seed không bao giờ là migration, và migration là nơi duy nhất thay đổi schema."
     - "App sở hữu ý nghĩa và schema của dữ liệu, harness kiểm tra tài liệu trước khi lệnh của app nạp nó; dữ liệu thử chỉ nằm trong cấp seed của môi trường dev; giá trị bí mật của seed nằm trong custody sops của môi trường, được bước seed mở trong bộ nhớ."
-  nextStep_vi: "Khuôn: chuyển tệp vào thư mục loại của cấp seed (`starci app codemod seeds-layout` chuyển dữ liệu cũ); niêm phong secret bằng `starci app secret set --env <env>` và xoá bản rõ. Manifest: thêm hoặc sửa mục `{ id, kind, path, target, mode, after? }` trong `seeds.yaml` của cấp đó cho tệp được nêu. DDL: chuyển câu lệnh schema thành một migration (`db/migrations/<ts14>_<kebab>.sql`), để seed chỉ ghi dòng dữ liệu một cách idempotent (`on conflict do nothing` hoặc upsert). Schema dữ liệu: sửa tài liệu cho khớp schema, hoặc sửa đường dẫn `schema` của mục trỏ tới schema app khai báo. Dữ liệu thử: chuyển vào `.starcistacks/dev/seeds/`, hoặc khai báo tài khoản thử duy nhất của production là một mục `kind: test-account` có `reason`; chỉ để dữ liệu ban đầu thật (gói, danh mục) ở cấp dùng chung. Tham chiếu secret: niêm phong giá trị bằng `starci app secret set --env <env>` vào member seeds-<name> của môi trường đó và tham chiếu đúng tên."
+  nextStep_vi: "Khuôn: chuyển tệp vào thư mục loại của cấp seed; niêm phong secret bằng `starci app secret set --env <env>` và xoá bản rõ. Manifest: thêm hoặc sửa mục `{ id, kind, path, target, mode, after? }` trong `seeds.yaml` của cấp đó cho tệp được nêu. DDL: chuyển câu lệnh schema thành một migration (`db/migrations/<ts14>_<kebab>.sql`), để seed chỉ ghi dòng dữ liệu một cách idempotent (`on conflict do nothing` hoặc upsert). Schema dữ liệu: sửa tài liệu cho khớp schema, hoặc sửa đường dẫn `schema` của mục trỏ tới schema app khai báo. Dữ liệu thử: chuyển vào `.starcistacks/dev/seeds/`, hoặc khai báo tài khoản thử duy nhất của production là một mục `kind: test-account` có `reason`; chỉ để dữ liệu ban đầu thật (gói, danh mục) ở cấp dùng chung. Tham chiếu secret: niêm phong giá trị bằng `starci app secret set --env <env>` vào member seeds-<name> của môi trường đó và tham chiếu đúng tên."
   owner: op-retry
   kind: check-finding
 
@@ -5920,7 +5920,7 @@ DB_MIGRATION_PATH:
   meaning_vi: "`<path>` là tệp của thư mục supabase/, một tệp SQL ngoài db/ (trừ mục sql của các cấp seed trong `.starcistacks/`), hoặc một tệp SQL trong db/ không phải migration, archive hay bootstrap."
   causes_vi:
     - "Vi phạm R332: schema của app chỉ nằm trong db/migrations/<ts14>_<kebab>.sql, archive và db/bootstrap.sql; dữ liệu seed nằm trong các cấp seed của `.starcistacks/` (R375)."
-  nextStep_vi: "Chuyển migration sang db/migrations (giữ nguyên stamp), seed sang `.starcistacks/seeds/sql/` (`starci app codemod seeds-layout`), types sang db/types/; xoá supabase/."
+  nextStep_vi: "Chuyển migration sang db/migrations (giữ nguyên stamp), seed sang `.starcistacks/seeds/sql/`, types sang db/types/; xoá supabase/."
   owner: op-retry
   kind: check-finding
 
