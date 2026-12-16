@@ -68,6 +68,33 @@ and `contexts/ui`, from `templates/fe/units`, with its copy in every catalog; no
 - `layout <segment>`: `app/[locale]/<segment>/layout.tsx` and `features/layouts/<Name>Layout`, which composes Grammar's
   `Grid kind="main-rail"`: the routed page in its primary region, `--blocks` in its rail. A frame never insets a page.
 
+## One image per application
+
+A new repository and each `starci app add app` workspace get a separate standalone Next.js Dockerfile under `fe/apps/<app>/`. API, worker and container CLI images live under `be/apps/<app>/`. A client CLI ships through npm. Use the repository root as the build context. `starci app add image` writes missing files only. Review the generated build inputs, then run `starci app sync` to check the image matrix. A custom Dockerfile remains project-owned.
+
+In k3s, give each HTTP process a Deployment and its own Service. Set PORT in each workload and route hosts and paths through the declared ingress. Workers need no public port. Use Jobs for finite migrations.
+
+A development stack that needs same-origin routing can declare the following fields on its existing Caddy ingress in `.starcistacks/dev/<stack>/infra/compose/compose.yaml`. Bind the listener to loopback, pin the image in the stack, and supply the two port variables through the service environment.
+
+```yaml
+services:
+  ingress:
+    x-starci-dev-proxy:
+      listen: 3080
+      apiPort: CORE_PORT
+      appPort: APP_PORT
+      paths: [/api, /api/*, /graphql]
+    environment:
+      CORE_PORT: "${STACK_PORT_CORE}"
+      APP_PORT: "${STACK_PORT_APP}"
+    configs:
+      - { source: routes, target: /etc/caddy/Caddyfile }
+configs:
+  routes: { file: ./Caddyfile }
+```
+
+`starci app add image` writes the missing Caddyfile beside the declared Compose file. The path list selects the API and the fallback serves the frontend. An existing Caddyfile stays intact. A unit without this extension gains no proxy.
+
 ## The app standard
 
 An app has exactly one edition (R212): the same slot manifest, rule catalog, lint canons, grammar, security rules and Docker rules

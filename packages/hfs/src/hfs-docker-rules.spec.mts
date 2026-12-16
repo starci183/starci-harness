@@ -77,6 +77,18 @@ test('the managed .dockerignore and images workflow are required at the app root
 });
 
 const EDITED = ['# the app edited this file', 'FROM scratch', ''].join('\n');
+test('add image restores a missing Next Dockerfile without replacing the API or the other frontend', () => {
+  const dir = repoOf(MIXED, root => {
+    fs.rmSync(at(root, 'fe/apps/app/Dockerfile'));
+    put(root, 'fe/apps/landing/Dockerfile', EDITED);
+  });
+  const api = fs.readFileSync(at(dir, 'be/apps/core/Dockerfile'), 'utf8');
+  assert.deepEqual(newImages({ repoRoot: dir }), ['fe/apps/app/Dockerfile']);
+  assert.equal(fs.readFileSync(at(dir, 'be/apps/core/Dockerfile'), 'utf8'), api);
+  assert.equal(fs.readFileSync(at(dir, 'fe/apps/landing/Dockerfile'), 'utf8'), EDITED);
+  assert.deepEqual(newImages({ repoRoot: dir }), []);
+});
+
 test('starci app add image writes the Dockerfile of every declared back-end app that has none and never overwrites one', () => {
   const dir = repoOf(MIXED, (root) => { fs.rmSync(at(root, 'be/apps/jobs/Dockerfile')); put(root, 'be/apps/cli/Dockerfile', EDITED); });
   assert.deepEqual(newImages({ repoRoot: dir }).sort(byCodeUnit), ['be/apps/jobs/Dockerfile']);
