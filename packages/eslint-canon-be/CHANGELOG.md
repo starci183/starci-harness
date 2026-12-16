@@ -2,9 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 3.29.0 - 2026-12-16
+## 3.28.11 - 2026-12-16
 
 - Worker apps own message and queue transports (`composedBy: [worker]`) and background work (`BE_BACKGROUND_UNOWNED`); api apps serve doors only.
+- Treat `server` apps whose declared `transports` include `http` or `graphql` as HTTP-serving apps in edge hardening (`BE_CORS_ALLOWLIST`, `BE_SECURITY_HEADERS`, `BE_TRUST_PROXY`), health signal checks (`BE_HEALTH_SIGNALS`), and REST transport detection (`servesRest`).
+- Cover `@starci/bus` ownership (`platform/event-bus`, `integrations/bus`) and forbid direct `eventemitter2` and `nats` imports under `infra-import-owner` (`R90`).
 - Remove `jobs-scheduler-owner` (`R335`, `BE_JOBS_SCHEDULER_OWNER`) and forbid `@nestjs/schedule` and `cron` everywhere in `be` under `infra-import-owner` (`R90`).
 - Accept `cron` alongside `everyMs` on `QueueSchedulerDefinition` in app composition checks.
 

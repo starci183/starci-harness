@@ -453,7 +453,7 @@ rules:
     covers: code/be-secret-default
   - id: R45
     code: BE_MODULE_SHAPE
-    law: "Modules are never `@Global`, `isGlobal: true` appears only at app roots, no module imports across owners, each transport has one module with its own module definition, and every handler and provider registers exactly once."
+    law: "Modules are never `@Global`, `isGlobal: true` appears only at app roots, no module imports across owners, each transport has one module with its own module definition, every handler and provider registers exactly once, and a `server` app composes only the transports its `transports` list declares."
     failureCodes:
       - BE_MODULE_SHAPE
       - BE_MODULE_HANDLER_REGISTRATION
@@ -474,7 +474,7 @@ rules:
     covers: code/be-module-shape
   - id: R46
     code: BE_BACKGROUND_UNOWNED
-    law: Every sweep, outbox or retry has a job or consumer composed by a worker app; api apps serve doors only.
+    law: "Every sweep, outbox or retry has a job or consumer composed by a worker app or a `server` app whose explicit `transports` include `queue` or `message`; api apps serve doors only."
     failureCodes:
       - BE_BACKGROUND_UNOWNED
     enforcers:
