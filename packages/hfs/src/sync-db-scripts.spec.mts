@@ -45,7 +45,7 @@ test('the managed db scripts, codegen and CI drive the self-hosted database', ()
   assert.equal(byPath.has('.github/workflows/db-deploy.yml'), false);
   assert.ok(String(targetAt('.github/workflows/stack-deploy.yml').content).includes('starci app stack deploy'));
   assert.equal(String(targetAt('.github/workflows/ci.yml').content).includes('db-types'), false);
-  assert.equal(String(targetAt('scripts/codegen.mjs').content).includes('database.types'), false);
+  assert.equal(String(targetAt('scripts/codegen.mts').content).includes('database.types'), false);
   assert.deepEqual(starter.sides.fe.reads, ['be/contracts/']);
   assert.equal((starter.sides.be.connections[0] as { provider?: string } | undefined)?.provider, 'postgres');
 });

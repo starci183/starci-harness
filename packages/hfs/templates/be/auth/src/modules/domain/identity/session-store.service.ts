@@ -58,7 +58,7 @@ const transactionOf = (scoped: EntityManager): SessionTransaction => ({
 @Injectable()
 /** The package's session store over the entities of its tables: one transaction per rotation, the token row locked for update. */
 export class IdentitySessionStoreService implements SessionStore {
-    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("{{identityConnection}}") private readonly entityManager: EntityManager) {}
 
     /** Runs the work in one database transaction. */
     transaction<T>(work: (tx: SessionTransaction) => Promise<T>): Promise<T> {

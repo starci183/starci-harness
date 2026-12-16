@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.2.6 - 2026-12-16
+
+- Align workspace toolchain pins (`eslint@10.17.0`) for release.
+
 ## 0.2.5 - 2026-12-16
 
 - Keep package documentation scoped to the exported module helpers.

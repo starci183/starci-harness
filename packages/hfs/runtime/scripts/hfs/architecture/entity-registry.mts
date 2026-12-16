@@ -11,7 +11,7 @@ import { braceVariants, globExpression } from '../../lib/glob.mjs';
 export const ENTITY_REGISTRY_ROLE = 'entity-registry';
 
 /** The tiers whose capabilities contribute an entity list to the registry. */
-const CONTRIBUTING_TIERS = new Set(['domain', 'platform']);
+const CONTRIBUTING_TIERS = new Set(['domain', 'platform', 'projections']);
 
 /** A slot of the manifest as far as the entity registry reads it. */
 export interface RegistrySlot {

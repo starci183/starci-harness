@@ -124,7 +124,7 @@ test('the types step builds the packages before the first tsc, so a program that
 /** `app()` with a root `codegen` script, a `.gitignore` for `__generated__` and a git repository, so generated files are untracked and ignored. */
 function appWithCodegen(): ReturnType<typeof app> {
   const made = app();
-  fs.writeFileSync(path.join(made.root, 'package.json'), json({ name: 'app', workspaces: ['fe/apps/*', 'fe/packages/*'], scripts: { codegen: 'node scripts/codegen.mjs' } }));
+  fs.writeFileSync(path.join(made.root, 'package.json'), json({ name: 'app', workspaces: ['fe/apps/*', 'fe/packages/*'], scripts: { codegen: 'node scripts/codegen.mts' } }));
   made.files['package.json'] = fs.readFileSync(path.join(made.root, 'package.json'), 'utf8');
   fs.writeFileSync(path.join(made.root, '.gitignore'), '__generated__/\n');
   execFileSync('git', ['init', '-q'], { cwd: made.root });

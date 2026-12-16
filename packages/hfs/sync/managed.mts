@@ -56,7 +56,7 @@ const MAX_SCANNED_BYTES = 1024 * 1024;
 const RULE_FILE = /\.[cm]?[jt]s$/;
 // The places a command line can still live: the repository's scripts (repo.scripts) and its nested package.json files. The
 // root package.json, the hooks and the workflows are managed files, and no other hook, workflow or shell script has a slot.
-const SCRIPT_FILE = /^scripts\/[^/]+\.mjs$/;
+const SCRIPT_FILE = /^scripts\/[^/]+\.mts$/;
 // An ESLint rule module: `meta` with an ESLint rule type, and a `create` that takes the rule context.
 const RULE_META = /\bmeta\s*:\s*\{[^}]*\btype\s*:\s*["'`](?:problem|suggestion|layout)["'`]/s;
 const RULE_CREATE = /\bcreate\s*(?:\(|:\s*(?:async\s+)?(?:function\s*)?\()\s*\w+/;

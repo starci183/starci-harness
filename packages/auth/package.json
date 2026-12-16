@@ -89,7 +89,7 @@
   },
   "dependencies": {
     "@nestjs/passport": "11.0.5",
-    "@starci/common": "1.0.2",
+    "@starci/common": "1.0.3",
     "bcryptjs": "3.0.3",
     "jose": "6.2.12",
     "passport": "0.7.0",

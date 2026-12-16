@@ -67,7 +67,7 @@ test(`every TypeScript file app sync manages in a app is a fixed point of the ca
   gitAdd(installTypeScript(root));
   for (const name of SIBLINGS) installBuilt(root, name);
   const { targets } = await renderRepo(root, { presets: bundledPresets() });
-  const managed = targets.filter((target) => /\.(?:ts|tsx|mts)$/u.test(target.path) && target.mode !== 'block');
+  const managed = targets.filter((target) => /^(?:be|fe)\//u.test(target.path) && /\.(?:ts|tsx|mts)$/u.test(target.path) && target.mode !== 'block');
   // The render is what sync writes: put it on disk exactly as sync would, then judge the disk.
   for (const target of managed) {
     fs.mkdirSync(path.dirname(path.join(root, target.path)), { recursive: true });

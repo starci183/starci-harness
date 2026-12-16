@@ -119,8 +119,10 @@ const classifyDeclaration = (kit: Kit, graph: HfsGraph, keyCache: KeyCache, decl
     if (readsOrigin(kit, declaration)) return 'csrf';
     if (readsDoorMetadata(kit, graph, keyCache, declaration, owner)) return 'throttler';
   }
-  if (owner?.tier === 'domain' && owner.name === 'identity' && ts.isClassDeclaration(declaration) && declaration.name?.text === 'AuthGuard') return 'auth';
-  if (owner?.tier === 'domain' && owner.name === 'identity' && ts.isClassDeclaration(declaration) && declaration.name?.text === 'CredentialGuard') return 'credential';
+  const isAuthOwner = (owner?.tier === 'domain' && (owner.name === 'identity' || owner.name === 'staff-access'))
+    || (owner?.tier === 'platform' && (owner.name === 'auth' || owner.name === 'http-security'));
+  if (isAuthOwner && ts.isClassDeclaration(declaration) && declaration.name?.text === 'AuthGuard') return 'auth';
+  if (isAuthOwner && ts.isClassDeclaration(declaration) && declaration.name?.text === 'CredentialGuard') return 'credential';
   return null;
 };
 

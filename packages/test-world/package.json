@@ -54,7 +54,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@starci/common": "1.0.2",
+    "@starci/common": "1.0.3",
     "yaml": "^2.9.0"
   },
   "peerDependencies": {

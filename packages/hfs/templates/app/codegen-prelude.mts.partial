@@ -2,7 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { createHash } from "node:crypto"
 
-const byCodeUnit = (left, right) => {
+const byCodeUnit = (left: string, right: string): number => {
     if (left === right) return 0
     return left < right ? -1 : 1
 }

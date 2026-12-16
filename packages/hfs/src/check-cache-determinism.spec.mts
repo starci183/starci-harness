@@ -40,8 +40,8 @@ const FILES: Readonly<Record<string, string>> = {
   'fe/apps/web/tsconfig.json': JSON.stringify(WEB_TSCONFIG),
   'fe/apps/web/src/page.ts': 'import { generated } from "./__generated__/graphql";\nexport const page: number = generated;\n',
   'db/migrations/0001_init.sql': 'create table public.notes (id uuid primary key default gen_random_uuid(), body text not null);\n',
-  'ext/manifest.json': JSON.stringify({ checks: [{ id: 'published-seed', run: 'ext/checks/published.mjs', why: 'compares with the published seed', reads: ['db'], refs: ['origin/dev'] }] }),
-  'ext/checks/published.mjs': 'process.exit(0);\n',
+  'ext/manifest.json': JSON.stringify({ checks: [{ id: 'published-seed', run: 'ext/checks/published.mts', why: 'compares with the published seed', reads: ['db'], refs: ['origin/dev'] }] }),
+  'ext/checks/published.mts': 'process.exit(0);\n',
 };
 /** Generated code the declared codegen writes: an untracked input every checkout has alike. */
 const GENERATED = 'fe/apps/web/src/__generated__/graphql.ts';

@@ -1,4 +1,4 @@
-import type { ArchitectureViolation, GraphFile } from './hfs-graph.mjs';
+import type { ArchitectureViolation, GraphEdge, GraphFile } from './hfs-graph.mjs';
 import type { CheckResult, ComposedConnection, ContextModel, DeclaredDatabase, HfsCheckInput, MachineKit, SlotResolver } from './context-map.mjs';
 import { contextModelOf, connectionsComposedBy } from './context-map.mjs';
 import { machineKit } from './machine-ast.mjs';
@@ -20,6 +20,17 @@ export const CONTEXT_OWNER_RULE_IDS = ['BE_CONTEXT_OWNER'];
 const RULE = 'BE_CONTEXT_OWNER';
 const SERVICE_KINDS = new Set(['api', 'worker', 'server']);
 const RUNNER_KINDS = new Set(['migrate', 'cli']);
+const AUTH_GUARD_EXPORTS = new Set(['AuthGuard', 'CredentialGuard']);
+
+const importsOnlyAuthGuards = (ts: MachineKit['ts'], edge: GraphEdge): boolean => {
+  const declaration = edge.edge.declaration;
+  if (!ts.isImportDeclaration(declaration)) return false;
+  const clause = declaration.importClause;
+  if (!clause || clause.name) return false;
+  const bindings = clause.namedBindings;
+  if (!bindings || !ts.isNamedImports(bindings) || bindings.elements.length === 0) return false;
+  return bindings.elements.every(element => AUTH_GUARD_EXPORTS.has((element.propertyName ?? element.name).text));
+};
 
 /** An app of hfs.json. */
 interface AppRecord {
@@ -118,6 +129,7 @@ export function checkContextOwner(input: HfsCheckInput): CheckResult {
     if (!app || !SERVICE_KINDS.has(kinds.get(app) ?? '')) continue;
     const context = model.contextOfFile(edge.to);
     if (!context) continue;
+    if (graph.files.get(edge.to)?.owner?.root === 'src/modules/domain/identity' && importsOnlyAuthGuards(kit.ts, edge)) continue;
     imports += 1;
     const owner = owners.get(context);
     if (owner && !owner.includes(app)) {

@@ -159,7 +159,7 @@ export function filesForSides<T extends SidesFile>(files: readonly T[], { projec
     if (new RegExp(String.raw`^${UNIT_PATH_SOURCE}infra/swarm/releases/images\.lock\.yaml$`, 'u').test(file.path)) return { ...file, content: withoutFeKeys(file.content, file.path, 'images', feApps) };
     if (file.path === 'README.md') return { ...file, content: sidesReadme({ project, sides, contract, api }) };
     // The codegen generates the front end's wire types: without fe the operational scripts folder starts empty (slot app.scripts).
-    if (file.path === 'scripts/codegen.mjs') return { ...file, path: 'scripts/.gitkeep', content: '' };
+    if (file.path === 'scripts/codegen.mts') return { ...file, path: 'scripts/.gitkeep', content: '' };
     return file;
   });
 }

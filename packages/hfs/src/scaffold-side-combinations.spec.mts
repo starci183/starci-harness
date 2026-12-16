@@ -41,7 +41,7 @@ test(`every side set with be scaffolds and checks as clean as the default starte
       const { root, files, codes } = starter(t, sides, contract);
       assert.deepEqual(codes.filter((code) => !baseline.has(code)), [], label);
       const fe = sides.includes('fe');
-      assert.equal(files.includes('scripts/codegen.mjs'), fe, `${label}: scripts/codegen.mjs`);
+      assert.equal(files.includes('scripts/codegen.mts'), fe, `${label}: scripts/codegen.mts`);
       assert.equal(typeof scripts(root).codegen === 'string', fe, `${label}: the codegen script`);
       assert.equal(files.some((file) => file.startsWith('fe/')), fe, `${label}: the fe folder`);
       assert.equal(files.some((file) => file.startsWith('packages/')), sides.includes('packages'), `${label}: the packages folder`);

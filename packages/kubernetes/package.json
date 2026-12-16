@@ -57,7 +57,7 @@
   },
   "dependencies": {
     "@kubernetes/client-node": "1.4.0",
-    "@starci/common": "1.0.2"
+    "@starci/common": "1.0.3"
   },
   "peerDependencies": {
     "@nestjs/common": "^11.0.0",

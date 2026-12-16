@@ -75,6 +75,6 @@ test('the packed tarball ships every specifier\'s file and no .mts source withou
     assert.ok(files.has(target), `${specifier} -> ${target} missing from the tarball`);
   }
   for (const file of files) {
-    assert.ok(!file.endsWith('.mts') || file.endsWith('.d.mts'), `source ${file} leaks into the tarball`);
+    assert.ok(!file.endsWith('.mts') || file.endsWith('.d.mts') || file.startsWith('templates/'), `source ${file} leaks into the tarball`);
   }
 });

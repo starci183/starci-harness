@@ -58,8 +58,8 @@
     "prepublishOnly": "npm test && npm run build"
   },
   "dependencies": {
-    "@starci/common": "1.0.2",
-    "@starci/nest-kit": "0.2.5",
+    "@starci/common": "1.0.3",
+    "@starci/nest-kit": "0.2.6",
     "eventemitter2": "6.4.9",
     "nats": "2.29.3"
   },
@@ -84,6 +84,8 @@
     "@nestjs/common": "11.2.5",
     "@nestjs/core": "11.2.5",
     "@nestjs/testing": "11.2.5",
+    "@starci/common": "file:../common",
+    "@starci/nest-kit": "file:../nest-kit",
     "@types/node": "22.20.4",
     "eslint": "10.17.0",
     "jiti": "2.7.0",

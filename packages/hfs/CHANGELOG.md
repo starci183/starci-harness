@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.0 - 2026-12-17
+
+- Migrate all app/project script and extension slots, rules, templates, sync, scaffold, and docs from `.mjs` to `.mts` (`scripts/codegen.mts`, `scripts/{env-sync.mts,with-secrets.mts,set-secrets.ps1,build-*.mts}`, `scripts/integration/*.mts`, `browser/stack.mts`, `apps/<app>/bundle.mts`, `ext/checks/<name>.mts`, `ext/hfs/*.mts`, `ext/lint/*.mts`), keeping `.mjs` only for managed 1-line third-party tool configs (`eslint.config.mjs`, `stylelint.config.mjs`, `postcss.config.mjs`, `next.config.mjs`).
+- Narrow the `BE_CONTEXT_OWNER` (`context-owner.mts`) multi-DB identity exception to imports of `AuthGuard`/`CredentialGuard` only, keeping general cross-context `domain/identity` imports rejected.
+- Ship `templates/**/*.mts` in the published `@starci/hfs` tarball.
+
 ## 6.17.86 - 2026-12-16
 
 - Add optional tracked HFS slot `app.gallery-shoot` (`gallery/{shoot.json,fixtures/**,screens/**/*.state.json}`) and optional ignored slot `app.gallery-session` (`gallery/.session/**`).

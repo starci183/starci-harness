@@ -784,7 +784,7 @@ slots:
     tier: none
     tests: none
     requires: [playwright.config.ts, journeys/]
-    allows: [playwright.config.ts, stack.mjs, "journeys/*.ts"]
+    allows: [playwright.config.ts, stack.mts, "journeys/*.ts"]
   - id: app.browser-config
     since: 3.5.0
     profiles: [app]
@@ -917,14 +917,14 @@ slots:
   - id: app.scripts
     since: 3.1.0
     profiles: [app]
-    # The app's operational scripts only (`*.mjs`, `*.cjs`, `*.ps1`, `*.sh`), or nothing: an empty folder is `scripts/.gitkeep`, which
+    # The app's operational scripts only (`*.mts`, `*.ps1`, `*.sh`), or nothing: an empty folder is `scripts/.gitkeep`, which
     # `starci app scaffold` writes. A spec or a test (BE_SPEC_PLACEMENT, FE_NO_TESTS), a check or lint source (`check-*`, `eslint-local-rules*`,
     # a local eslint plugin: HFS_REPO_LOCAL_CHECK) and anything that re-implements a canon check is not an operational script and has no place here.
     presence: optional
     tracked: tracked
     tier: none
     tests: none
-    path: scripts/codegen.mjs
+    path: scripts/codegen.mts
     managedBy: codegen
     managedWhenSides: [fe]     # the codegen generates the front end's wire types: rendered only for a project that declares fe (PROJECT-1)
     rules: [HFS_SCRIPT_ONE_OFF, BE_SPEC_PLACEMENT, HFS_REPO_LOCAL_CHECK]     # one-off codemods and fix-* scripts are agent output, not tooling
@@ -932,8 +932,8 @@ slots:
     since: 3.1.0
     profiles: [app]
     # Product-owned environment, secret and build tooling, kept apart from the managed codegen script.
-    # app.scripts owns these files; its generic *.mjs pattern must not compete with build-*.mjs.
-    path: "scripts/{env-sync.mjs,with-secrets.mjs,set-secrets.ps1,build-*.mjs}"
+    # app.scripts owns these files; its generic *.mts pattern must not compete with build-*.mts.
+    path: "scripts/{env-sync.mts,with-secrets.mts,set-secrets.ps1,build-*.mts}"
     presence: optional
     tracked: tracked
     tier: none
@@ -950,7 +950,7 @@ slots:
     # R252's script scan skips test folders, and a support script that creates databases must stay inside it. A spec or test is not a script
     # (BE_SPEC_PLACEMENT), a check or lint source has no place (HFS_REPO_LOCAL_CHECK), and a script that reaches a host other than the private
     # test stack is refused by its own connection guard, which the integration spec of the product proves.
-    path: "scripts/integration/*.mjs"
+    path: "scripts/integration/*.mts"
     presence: optional
     tracked: tracked
     tier: none
@@ -1722,8 +1722,8 @@ slots:
     # The npm package of a client cli, the one back-end app with a manifest of its own: package.json (name and bin as hfs.json
     # declares them, files [dist], its runtime dependencies at the app root's pins) and tsconfig.build.json, which emits the
     # import closure of src/main.ts into apps/<app>/dist/ (`npm run build:<app>`); README.md is the package's page.
-    # bundle.mjs only when hfs.json declares the client cli's `bundle`: it bundles that output into dist/bundle/<bin>.cjs (R397).
-    path: "apps/<app>/{package.json,tsconfig.build.json,README.md,bundle.mjs}"
+    # bundle.mts only when hfs.json declares the client cli's `bundle`: it bundles that output into dist/bundle/<bin>.cjs (R397).
+    path: "apps/<app>/{package.json,tsconfig.build.json,README.md,bundle.mts}"
     appKind: client-cli
     presence: opt-in
     tracked: tracked

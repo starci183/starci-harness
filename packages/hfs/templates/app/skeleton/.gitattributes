@@ -4,6 +4,7 @@
 # Scripts and the deploy data are mounted into Linux containers: CRLF there fails (set: Illegal option -).
 *.sh text eol=lf
 *.mjs text eol=lf
+*.mts text eol=lf
 .starcistacks/** text eol=lf
 .starcistacks/**/*.enc binary
 # Media, fonts and archives are binary wherever they sit (a text rule above, `.starcistacks/** text eol=lf`, would rewrite their bytes).
