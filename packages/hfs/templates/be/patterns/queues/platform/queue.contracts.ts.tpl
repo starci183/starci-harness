@@ -1,17 +1,29 @@
 /** The owned wire protocol marker of current BullMQ job envelopes. */
 export const BULLMQ_JOB_SCHEMA = "starci/queue"
 
-/** A recurring task: BullMQ upserts it by `id`, so every replica of an app may register it and the deployment still fires it once per interval. */
-export interface QueueSchedulerDefinition {
+/** Common fields of a recurring task registered with BullMQ. */
+interface QueueSchedulerBase {
     /** The queue the ticks go to; its processor handles every tick like any other job. */
     readonly queue: string
     /** The stable id of the scheduler. */
     readonly id: string
-    /** The interval between two ticks, in milliseconds. */
-    readonly everyMs: number
     /** The payload of every tick. */
     readonly payload?: object
 }
+
+/** A recurring task: BullMQ upserts it by `id`, so every replica of an app may register it and the deployment still fires it once per schedule. */
+export type QueueSchedulerDefinition = QueueSchedulerBase & (
+    | {
+          /** The interval between two ticks, in milliseconds. */
+          readonly everyMs: number
+      }
+    | {
+          /** A cron expression evaluated in UTC by default. */
+          readonly cron: string
+          /** The time zone of the cron expression; defaults to `"UTC"`. */
+          readonly tz?: "UTC"
+      }
+)
 
 /** One job as a handler receives it. */
 export interface QueueDelivery {

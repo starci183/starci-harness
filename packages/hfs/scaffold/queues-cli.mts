@@ -11,10 +11,11 @@ import { databaseOf } from './migrations-dir.mjs';
 const GROUP = 'be/src/features/cli/queues';
 
 const QUEUES_CLI = `import { Command, CommandRunner } from "nest-commander"
+import { PruneCli } from "./subs/prune.cli"
 import { ResumeCli } from "./subs/resume.cli"
 
-@Command({ name: "queues", description: "The queue and job commands", subCommands: [ResumeCli] })
-/** \`cli queues\`: the queues group; its commands are the sub-commands (\`cli queues resume\`). */
+@Command({ name: "queues", description: "The queue and job commands", subCommands: [PruneCli, ResumeCli] })
+/** \`cli queues\`: the queues group; its commands are the sub-commands (\`cli queues prune\`, \`cli queues resume\`). */
 export class QueuesCli extends CommandRunner {
     /** Without a sub-command the group shows its help. */
     run(): Promise<void> {
@@ -43,10 +44,11 @@ describe("QueuesCli", () => {
 const QUEUES_MODULE = `import { Module } from "@nestjs/common"
 import { QueuesCli } from "./queues.cli"
 import { ConfigurableModuleClass } from "./queues.module-definition"
+import { PruneCli } from "./subs/prune.cli"
 import { ResumeCli } from "./subs/resume.cli"
 
-@Module({ providers: [QueuesCli, ResumeCli] })
-/** The queues group: its command and its sub-commands; the work is the jobs capability's resume requests. */
+@Module({ providers: [QueuesCli, PruneCli, ResumeCli] })
+/** The queues group: its command and its sub-commands; the work is the jobs capability's prune and resume requests. */
 export class QueuesModule extends ConfigurableModuleClass {}
 `;
 
@@ -124,12 +126,55 @@ describe("ResumeCli", () => {
 })
 `;
 
+const PRUNE_CLI = `import { CommandRunner, SubCommand } from "nest-commander"
+import { JobPruneService } from "@modules/platform/jobs"
+
+@SubCommand({ name: "prune", description: "Prune completed jobs and sent outbox rows past their retention window" })
+/** \`cli queues prune\`: delegates once to the jobs capability's prune service. */
+export class PruneCli extends CommandRunner {
+    constructor(private readonly pruner: JobPruneService) {
+        super()
+    }
+
+    /** Prunes expired done jobs and sent queue outbox rows in bounded batches. */
+    async run(): Promise<void> {
+        await this.pruner.prune()
+    }
+}
+`;
+
+const PRUNE_CLI_SPEC = `import { mock } from "@starci/jest-preset"
+import { Test } from "@nestjs/testing"
+import { JobPruneService } from "@modules/platform/jobs"
+import { PruneCli } from "./prune.cli"
+
+const build = async () => {
+    const pruner = mock<JobPruneService>()
+    const moduleRef = await Test.createTestingModule({
+        providers: [PruneCli, { provide: JobPruneService, useValue: pruner }],
+    }).compile()
+    return { command: moduleRef.get(PruneCli), pruner }
+}
+
+describe("PruneCli", () => {
+    it("delegates once to JobPruneService.prune", async () => {
+        const { command, pruner } = await build()
+
+        await expect(command.run()).resolves.toBeUndefined()
+
+        expect(pruner.prune).toHaveBeenCalledTimes(1)
+    })
+})
+`;
+
 const FILES: ReadonlyArray<readonly [string, string]> = [
   [`${GROUP}/queues.cli.ts`, QUEUES_CLI],
   [`${GROUP}/queues.cli.spec.ts`, QUEUES_CLI_SPEC],
   [`${GROUP}/queues.module.ts`, QUEUES_MODULE],
   [`${GROUP}/queues.module-definition.ts`, QUEUES_DEFINITION],
   [`${GROUP}/queues.options.ts`, QUEUES_OPTIONS],
+  [`${GROUP}/subs/prune.cli.ts`, PRUNE_CLI],
+  [`${GROUP}/subs/prune.cli.spec.ts`, PRUNE_CLI_SPEC],
   [`${GROUP}/subs/resume.cli.ts`, RESUME_CLI],
   [`${GROUP}/subs/resume.cli.spec.ts`, RESUME_CLI_SPEC],
 ];

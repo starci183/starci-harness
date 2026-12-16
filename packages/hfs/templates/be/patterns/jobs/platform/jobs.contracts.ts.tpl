@@ -74,7 +74,7 @@ export interface ParkResult {
  */
 export type ResumeFilter = { readonly jobId: string } | { readonly parkedBefore: string } | { readonly sweep: true }
 
-/** The queue of the scheduled sweep of parked jobs; its tick is in JOB_TICKS. */
+/** The queue of the scheduled sweep of parked jobs. */
 export const PARKED_JOBS_SWEEP_QUEUE = "platform.jobs.sweep"
 
 /**
