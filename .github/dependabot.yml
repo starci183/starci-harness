@@ -37,6 +37,7 @@ updates:
       - /packages/prettier-config
       - /packages/seed
       - /packages/stylelint-canon
+      - /packages/swarm
       - /packages/test-world
       - /packages/tsconfig
       - /packages/visual-effects
