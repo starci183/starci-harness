@@ -865,6 +865,26 @@ slots:
     tier: none
     tests: none
     rules: []
+  - id: app.gallery-shoot
+    since: 6.17.86
+    profiles: [app]
+    # Declarative gallery shooter configuration, fixtures (JSON and binary media), and per-screen state definitions consumed by `@starci/gallery/shooter` and `starci gallery shoot`.
+    path: "gallery/{shoot.json,fixtures/**,screens/**/*.state.json}"
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    rules: []
+  - id: app.gallery-session
+    since: 6.17.86
+    profiles: [app]
+    # Local seeded Playwright storageState sessions and lock files used by `@starci/gallery/shooter`; never committed.
+    path: gallery/.session/**
+    presence: optional
+    tracked: ignored
+    tier: none
+    tests: none
+    rules: []
   - id: app.gallery-board
     since: 6.15.0
     profiles: [app]
