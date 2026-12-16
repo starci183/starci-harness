@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.1.30 - 2026-12-16
+
+- Added: `@starci/gallery/shooter` and `@starci/gallery/shooter-cli` shared Playwright gallery shooter engine (`runGalleryShooter`, `gallery/shoot.json` / `gallery/fixtures/` / `gallery/screens/` declarative entries, session locking + guest mode, GraphQL/REST/clock/`--local-web` arrangement, and reusable viewport/Playwright helpers).
+
 ## 0.1.29 - 2026-11-26
 
 - Changed: requires @starci/grammar 0.60.3 (sideways strips fade their end; the selected tab opens clear of the strip's fade).

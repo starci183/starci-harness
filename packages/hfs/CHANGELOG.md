@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.86 - 2026-12-16
+
+- Add optional tracked HFS slot `app.gallery-shoot` (`gallery/{shoot.json,fixtures/**,screens/**/*.state.json}`) and optional ignored slot `app.gallery-session` (`gallery/.session/**`).
+- Ignore `gallery/.session/` in `templates/common/gitignore.base`.
+- Pin `@starci/gallery` to `0.1.30` (`@starci/gallery/shooter` and `@starci/gallery/shooter-cli`).
+
 ## 6.17.85 - 2026-12-16
 
 - Pin `eslint` to `10.17.0` and align `@starci/*` canon pins with their package manifests.
