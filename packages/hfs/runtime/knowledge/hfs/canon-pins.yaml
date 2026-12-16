@@ -174,8 +174,15 @@ pins:
     side: fe
     source: packages/gallery/package.json
     why: 'the screenshot gallery of an app as one Vite config over the Grammar (PROJECT-GALLERY-1): the managed gallery/ is a vite.config.js that calls defineGallery from @starci/gallery/vite, a devDependency of gallery/ only (outside the workspaces); it reads gallery/pages, flows.json and the design canvas and draws each screen with its approved frame, shot, status dot, states and explanation.'
+  '@starci/bus':
+    version: 0.1.0
+    group: starci
+    install: registry
+    side: be
+    source: packages/bus/package.json
+    why: 'the typed event bus of a back end: in-process EventEmitter2 or NATS JetStream, reached only through platform/event-bus or integrations/bus (R90).'
   '@starci/hfs':
-    version: 6.17.83
+    version: 6.17.84
     group: starci
     install: registry
     side: both
@@ -355,6 +362,11 @@ pins:
     group: framework
     side: be
     why: 'the queue transport behind platform/queue (R212); starci app add queue|job declares it in an app together with its Redis, and the example app resolves this version.'
+  nats:
+    version: 2.29.3
+    group: framework
+    side: be
+    why: 'the NATS JetStream client inside @starci/bus; no back-end app file imports it directly (R90).'
   reflect-metadata:
     version: 0.2.2
     group: framework
@@ -525,8 +537,8 @@ pins:
   'eventemitter2':
     version: 6.4.9
     group: framework
-    side: fe
-    why: 'the fan-out emitter behind the socket side-effect component (fe-stack realtime).'
+    side: both
+    why: 'the fan-out emitter behind the socket side-effect component (fe-stack realtime) and the in-process transport inside @starci/bus (not imported directly by app files on the back end, R90).'
   '@heroicons/react':
     version: 2.2.0
     group: ui

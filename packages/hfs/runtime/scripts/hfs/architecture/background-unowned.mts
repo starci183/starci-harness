@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { machineKit } from './machine-ast.mjs';
+import { isBackgroundApp } from '../slots.mjs';
 import type { ArrowFunction, CallExpression, Declaration, FunctionExpression, MethodDeclaration, Node, PropertyDeclaration, SignatureDeclaration, TypeChecker } from 'typescript';
 import type { TypeScriptApi } from './config.mjs';
 import type { ArchitectureViolation, CheckInput, GraphEdge, GraphFile, HfsGraph } from './hfs-graph.mjs';
@@ -121,9 +122,9 @@ const closureOf = (adjacency: Map<string, string[]>, starts: Iterable<string>): 
   return seen;
 };
 
-const appRootsOf = (apps: readonly { name: string; kind: string }[], graph: HfsGraph) => {
+const appRootsOf = (apps: readonly { name: string; kind: string; transports?: readonly string[] }[], graph: HfsGraph) => {
   const rootOf = (app: { name: string }): string => `apps/${app.name}/src/app.module.ts`;
-  const workers = apps.filter(app => app.kind === 'worker').map(rootOf).filter(rel => graph.files.has(rel));
+  const workers = apps.filter(isBackgroundApp).map(rootOf).filter(rel => graph.files.has(rel));
   return { workers, composed: workers };
 };
 

@@ -2,8 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 6.18.0 - 2026-12-16
+## 6.17.84 - 2026-12-16
 
+- Add the `server` back-end app kind (`be.app.server`) with explicit `transports` declarations, HTTP/background transport helpers, and `templates/be/image/server/Dockerfile`.
+- Add `@starci/bus`, `eventemitter2`, and `nats` to `infraOwners` and `canon-pins.yaml`.
 - Replace `@nestjs/schedule`, `JobTickService`, and `job_ticks` in jobs templates with bounded `JobPruneService` and expose `JobPruneService` and `JOB_CLAIMS` in both full and `requestsOnly` modes.
 - Support cron schedules (`{ cron, tz?: "UTC" }`) alongside interval schedules in `QueueSchedulerDefinition` and `BullmqQueueTransportClient`.
 - Add `cli queues prune` to the scaffolded queues CLI group.

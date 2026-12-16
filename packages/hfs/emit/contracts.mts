@@ -30,11 +30,12 @@ import { fileURLToPath } from 'node:url';
 import { emitEvents, eventServices, eventsSnapshotPath } from './events.mjs';
 import { openapiPath } from './operations.mjs';
 import { contractOf } from '../runtime/scripts/hfs/contract-kind.mjs';
+import { isHttpApp } from '../runtime/scripts/hfs/slots.mjs';
 import { readEnv } from '../runtime/scripts/lib/env.mjs';
 
 /** The parts of the parsed hfs.json this module reads. */
 export interface HfsDeclaration {
-  readonly apps?: ReadonlyArray<{ readonly name: string; readonly kind: string; readonly contract?: string }>;
+  readonly apps?: ReadonlyArray<{ readonly name: string; readonly kind: string; readonly contract?: string; readonly transports?: readonly string[] }>;
 }
 
 /** The stderr prefix of a dependency the worker could not load and stood in for. */
@@ -68,8 +69,8 @@ export function aliasTarget(aliases: readonly PathAlias[], specifier: string): s
   return alias ? path.join(alias.targets[0]!, specifier.slice(alias.prefix.length)) : null;
 }
 
-/** The api apps of a declaration: kind `api`, with the contract each serves (contract-kind.mts). Pure. */
-const apiApps = (declaration: HfsDeclaration) => (declaration.apps ?? []).filter((app) => app.kind === 'api').map((app) => ({ name: app.name, contract: contractOf(app) }));
+/** The HTTP-serving apps of a declaration: `api` or HTTP/GraphQL/webhook `server`, with the contract each serves (contract-kind.mts). Pure. */
+const apiApps = (declaration: HfsDeclaration) => (declaration.apps ?? []).filter(isHttpApp).map((app) => ({ name: app.name, contract: contractOf(app) }));
 
 /** The text written to a snapshot file: the printed schema and one final newline. Pure. */
 export const snapshotText = (printed: string) => `${printed.replace(/\n+$/, '')}\n`;
