@@ -80,14 +80,16 @@ test('sync --execute exits non-zero and prints the command when npm cannot resol
   assert.equal(await runSync(['--execute', '--cwd', root], { cwd: root, out, presets: bundledPresets(), lock: () => ({ ok: false, detail: 'never called' }) }), 0);
 });
 
-test('the starter carries statics/, the seed levels, and the managed storage image', (t) => {
+test('the starter carries statics/, the seed levels, and the managed static-assets job image without db or storage images', (t) => {
   const root = starter(t);
   assert.ok(fs.existsSync(at(root, 'statics', '.gitkeep')), 'statics/ is tracked from the first commit');
   for (const level of ['.starcistacks/seeds', '.starcistacks/dev/app/seeds', '.starcistacks/prod/app/seeds']) {
     assert.ok(fs.existsSync(at(root, ...level.split('/'), 'seeds.yaml')), `${level}/seeds.yaml`);
     for (const folder of ['sql', 'data', 'files']) assert.ok(fs.readdirSync(at(root, ...level.split('/'), folder)).length > 0, `${level}/${folder} is tracked (a .gitkeep or the demo seed)`);
   }
-  assert.ok(fs.existsSync(at(root, '.starcistacks', 'images', 'storage', 'Dockerfile')), 'the managed storage image');
+  assert.ok(fs.existsSync(at(root, '.starcistacks', 'images', 'static-assets', 'Dockerfile')), 'the managed static-assets job image');
+  assert.equal(fs.existsSync(at(root, '.starcistacks', 'images', 'db')), false, 'db runs the digest-pinned base image directly');
+  assert.equal(fs.existsSync(at(root, '.starcistacks', 'images', 'storage')), false, 'storage runs the digest-pinned base image directly');
 });
 
 const stubCtx = (t: TestContext, io: StackIo = {}) => {
