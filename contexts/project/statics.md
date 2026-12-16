@@ -33,7 +33,7 @@ Enforced by: R438 (`statics-shape`: `HFS_STATICS_FILE_KIND`, `HFS_STATICS_KEY`, 
 **Every project ships its own MinIO, in development and in production, on one condition: it has `statics/` or its back end needs object storage.**
 The condition holds when `statics/` holds a file other than `.gitkeep`, or the root `package.json` depends on `@starci/object-storage`, or the stack
 declaration holds a `storage` custody member (or a sealed `storage-*` production secret). When it holds, the project declares a `storage` service in its
-dev compose and, in an app, `deploy.images.storage: {app: storage}` in production. When it does not hold, there is no MinIO: a project that declares
+dev compose and, for a Swarm target, `deploy.images.storage: {app: storage}` in production. When it does not hold, there is no MinIO: a project that declares
 a storage service anyway gets a warning that nothing uses it. The one function that answers is `scripts/lib/storage-need.mts`; `starci app sync` and R440
 both read it, so what sync renders and what the check demands never differ.
 
@@ -86,7 +86,11 @@ declared it is `https://<the storage route host>/<project>-dev/statics` (R428, P
 
 Enforced by: R49 for the env module; the host of the statics base is held by review.
 
-## PROJECT-STATICS-5 Production: the same image
+## PROJECT-STATICS-5 Production images
+
+For k3s, the chart pins each backing image by digest. When all deploying units use k3s, the generated release and cache verification workflows include a database or storage build only when a deploy unit explicitly names it in `deploy.images`. A statics payload is an application image in `images.jobs` or a declared static service. A bounded provisioning Job mirrors its files through S3, keeps customer objects and limits public reads to the configured prefix. Preserve existing bucket names, volume claims and access controls. The dev Compose stack keeps its managed local images.
+
+### Swarm
 
 An app that meets the condition runs its own MinIO in production: `deploy.images.storage: {app: storage}` builds the one
 `.starcistacks/images/storage/Dockerfile` (`starci app stack build` resolves `.starcistacks/images/<app>/Dockerfile` for any app that has one), and the

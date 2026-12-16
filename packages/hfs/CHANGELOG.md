@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.83 - 2026-12-16
+
+- Keep chart-managed PostgreSQL and object storage out of k3s-only application builds and nightly image verification. Preserve explicit image builds and application-specific asset jobs.
+- Generate independent frontend and backend Dockerfiles with an optional development ingress template.
+- Scaffold queue retention by kind and bounded cleanup of completed database jobs.
+- Restore isolated coverage caches with the runner's ownership.
+
 ## 6.17.82 - 2026-12-15
 
 - Require unversioned schema identifiers across HFS declarations, gates, queue messages, generated contracts and scaffolds.

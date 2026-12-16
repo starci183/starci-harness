@@ -579,9 +579,13 @@ function stackDockerfile(app: ResolvedApp, name: string, jobs: readonly string[]
 }
 
 /** The apps images.yml builds; every deploy image must name one of them (an app hfs.json does not declare cannot be built by the managed workflow). */
-export function deployableApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage'>> | undefined, stack: { images: readonly { app: string; image?: string }[]; jobImages?: readonly string[] }): ImageApp[] {
+export function deployableApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage' | 'storageNeeded'>> | undefined, stack: { images: readonly { app: string; image?: string }[]; jobImages?: readonly string[]; environments?: readonly { kind?: string }[] }): ImageApp[] {
   for (const image of stack.images) stackDockerfile(app, image.app, stack.jobImages);
-  const apps = imageApps(app, source, stack.images, stack.jobImages);
+  // A Helm release can own the backing image references. A mixed fleet still needs the Swarm build inputs.
+  const helmOnly = Boolean(stack.environments?.length) && stack.environments?.every(unit => unit.kind === 'k3s');
+  const selected = new Set(stack.images.map(entry => entry.app));
+  const apps = imageApps(app, source, stack.images, stack.jobImages).filter(entry =>
+    !helmOnly || (entry.file !== DB_DOCKERFILE && entry.file !== STORAGE_DOCKERFILE) || selected.has(entry.name));
   // A variant (`deploy.images.<service>.image`, a name other than its app's) is one more matrix entry: the app's Dockerfile, built with the variant's own values.
   const variants = stack.images.filter((image) => image.image !== undefined && image.image !== image.app && !apps.some((entry) => entry.name === image.image))
     .map((image): ImageApp => ({ name: image.image as string, file: stackDockerfile(app, image.app, stack.jobImages) }));

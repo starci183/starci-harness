@@ -14,6 +14,8 @@ slot or rule is the authority, not this page.
 
 ## Backing services
 
+For k3s-only deployments, the chart owns the pinned PostgreSQL and MinIO references. Application builds package their migrations and static files separately. See PROJECT-STATICS-5 in [statics.md](statics.md). The managed Compose and Swarm images below serve those runtimes.
+
 - PostgreSQL is self-hosted: the `db` service in Docker in dev and on the Swarm stack in production, migrated by
   `starci app db migrate --db-url-env <NAME>`. Its image is the managed `.starcistacks/images/db/Dockerfile`, one `FROM` the StarCi PostgreSQL
   `ghcr.io/starci183/postgresql` pinned by digest: the Docker Official postgres server with pgvector and pgmq built in from their pinned upstream
