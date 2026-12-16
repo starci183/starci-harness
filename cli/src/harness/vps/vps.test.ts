@@ -15,20 +15,21 @@ import { CATCH_ALL, cloudflareCall, dnsAction, ingressWith, ingressWithout, want
 import { edgeNames } from "../../core/vps/domain.js"
 import { outcomeOf } from "./fleet.js"
 import { bootstrapPlan, deployUser, describePlan, edgeBindScript, edgeRouteStep, edgeStackFile, edgeUpPlan, grantPlan, routeOf, swarmInitPlan, traefikServes, uiStackFile, uiUpPlan } from "./plan.js"
-import { edgeAddressOf, loadServer, loadVpsPolicy, parseServer, resolvePins, serverIds } from "./policy.js"
+import { cloudflareFile, edgeAddressOf, inventoryDir, loadServer, loadVpsPolicy, parseServer, resolvePins, serverIds } from "./policy.js"
 import type { ManagedServer } from "./policy.js"
+import { placementIds } from "./placement-files.js"
 import { doctorScript, judgeDoctor, judgeEdge, readHealth } from "./probe.js"
 import { remoteCommand, remoteInput } from "./ssh.js"
 
 const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
 const policy = loadVpsPolicy(opsDir)
 const pins = resolvePins(policy, opsDir)
-const exampleFile = join(opsDir, "vps", "servers", "example.yaml")
-const example = parseServer(policy, parse(readFileSync(exampleFile, "utf8")), exampleFile, join(opsDir, "vps", "servers"))
+const exampleFile = join(opsDir, "vps", "server.example.yaml")
+const example = parseServer(policy, parse(readFileSync(exampleFile, "utf8")), exampleFile, join(opsDir, "vps"))
 
 const variant = (patch: Record<string, unknown>): ManagedServer => {
     const raw = { ...(parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>), ...patch }
-    return parseServer(policy, raw, exampleFile, join(opsDir, "vps", "servers"))
+    return parseServer(policy, raw, exampleFile, join(opsDir, "vps"))
 }
 
 void test("ops/vps.yaml loads, holds no host, and its pins resolve to digests and an exact engine version", () => {
@@ -63,13 +64,18 @@ void test("the inventory lists real servers only, never the example or a sealed 
         else process.env.STARCI_LOCAL_ROOT = savedState
         rmSync(dir, { recursive: true, force: true })
     })
+    const serversDir = inventoryDir(policy)
+    mkdirSync(serversDir, { recursive: true })
     const raw = readFileSync(exampleFile, "utf8")
-    writeFileSync(join(dir, "example.yaml"), raw)
-    writeFileSync(join(dir, "a1.yaml"), raw.replace("id: example", "id: a1"))
-    writeFileSync(join(dir, "a1.enc.yaml"), "sops: {}\n")
-    assert.deepEqual(serverIds(policy, dir), ["a1"])
-    assert.equal(loadServer(policy, "a1", dir).sealedFile, join(dir, "a1.enc.yaml"))
-    assert.throws(() => loadServer(policy, "b2", dir), /the servers are a1/)
+    writeFileSync(join(serversDir, "example.yaml"), raw)
+    writeFileSync(join(serversDir, "a1.yaml"), raw.replace("id: example", "id: a1"))
+    writeFileSync(join(serversDir, "a1.enc.yaml"), "sops: {}\n")
+    writeFileSync(cloudflareFile(policy), "sops: {}\n")
+    assert.deepEqual(serverIds(policy, serversDir), ["a1"])
+    assert.equal(loadServer(policy, "a1", serversDir).sealedFile, join(serversDir, "a1.enc.yaml"))
+    assert.equal(cloudflareFile(policy), join(dir, "state", ".config", "vps", "cloudflare.enc.yaml"))
+    assert.deepEqual(placementIds(), [], "cloudflare.enc.yaml under .config/vps/ is never treated as a placement spec")
+    assert.throws(() => loadServer(policy, "b2", serversDir), /the servers are a1/)
 })
 
 void test("bootstrap plans the ops user, sshd, firewall, intrusion guard, updates and docker, each step reading secrets only by name", () => {
@@ -347,7 +353,17 @@ void test("the Cloudflare seam sends the token as a bearer header only and refus
 
 void test("the secret scan refuses a tracked server file and a password key anywhere, a sealed envelope included", () => {
     const rules = refusalRules(loadPolicy())
-    assert.deepEqual(refusedPathHits(["ops/vps/servers/a1.yaml", "ops/vps/servers/a1.enc.yaml", "ops/vps/cloudflare.enc.yaml", "ops/vps/servers/example.yaml", "ops/vps.yaml"], rules).map((hit) => hit.file), ["ops/vps/servers/a1.yaml", "ops/vps/servers/a1.enc.yaml", "ops/vps/cloudflare.enc.yaml"])
+    assert.deepEqual(
+        [
+            ...new Set(
+                refusedPathHits(
+                    [".config/settings.yaml", ".config/vps/servers/a1.yaml", ".config/vps/cloudflare.enc.yaml", "ops/vps/servers/a1.yaml", "ops/vps/servers/a1.enc.yaml", "ops/vps/cloudflare.enc.yaml", "ops/vps/server.example.yaml", "ops/vps.yaml"],
+                    rules,
+                ).map((hit) => hit.file),
+            ),
+        ],
+        [".config/settings.yaml", ".config/vps/servers/a1.yaml", ".config/vps/cloudflare.enc.yaml", "ops/vps/servers/a1.yaml", "ops/vps/servers/a1.enc.yaml", "ops/vps/cloudflare.enc.yaml"],
+    )
     const key = ["VPS", "PASSWORD"].join("_")
     assert.deepEqual(refusedKeyFindings(`${key}: x`, rules), ["server-password-key"])
     assert.deepEqual(refusedKeyFindings(`export ${["ROOT", "PASSWORD"].join("_")}=x`, rules), ["server-password-key"])

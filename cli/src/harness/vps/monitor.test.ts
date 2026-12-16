@@ -22,8 +22,8 @@ import { chooseModel, loadService, renderService, selectServiceComponents, servi
 const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
 const policy = loadVpsPolicy(opsDir)
 const components = loadMonitorComponents(policy, opsDir)
-const exampleFile = join(opsDir, "vps", "servers", "example.yaml")
-const server = parseServer(policy, { ...(parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>), ingress: { mode: "edge" } }, exampleFile, join(opsDir, "vps", "servers"))
+const exampleFile = join(opsDir, "vps", "server.example.yaml")
+const server = parseServer(policy, { ...(parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>), ingress: { mode: "edge" } }, join(opsDir, "vps", "example.yaml"), join(opsDir, "vps"))
 
 const render = (facts: MonitorFacts, toggles: Record<string, boolean> = {}): Readonly<Record<string, string>> => {
     const selected = selectComponents(components, toggles, facts.alertBots.length > 0)

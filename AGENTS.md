@@ -3,9 +3,10 @@
 Before planning, reading source or running a verb, read [contexts/README.md](contexts/README.md) and follow its load order. It names
 what to read for your task, where state lives, how a project is found and the hard rules.
 
-This checkout is the runtime root: the `starci` CLI is `node cli/dist/main.js` after `npm ci` in `cli/`, and harness
-state lives in `.runtime/` here, never in a product repository. When you delegate or change directory, pass this
-checkout's path and the project root on explicitly.
+This checkout is the runtime root: the `starci` CLI is `node cli/dist/main.js` after `npm ci` in `cli/`. Tracked policy and
+templates live in `ops/`, installation-private configuration and sealed envelopes live in `.config/` (git-ignored), and
+disposable runtime state lives in `.runtime/` (git-ignored), never in a product repository ([contexts/harness/state.md](contexts/harness/state.md)).
+When you delegate or change directory, pass this checkout's path and the project root on explicitly.
 
 ## Where the rules are
 
@@ -55,8 +56,10 @@ A procedure that has no skill yet is written as one, in a lane, before it is run
 | `/deploy` | deploy one unit and verify its workloads, migrations and domains | [skills/deploy](skills/deploy/SKILL.md) |
 
 `starci vps` is the only way to run anything on a server: a primitive when one exists, otherwise `starci vps exec <id> --script <file>`
-(the sealed login, logged); never raw ssh and never an ad-hoc script outside the harness. A custom script that repeats becomes a
-primitive in a lane ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file").
+(the sealed login, logged); never raw ssh and never an ad-hoc script outside the harness. On the local host, prefer the host CLI
+primitives first ([contexts/harness/host.md](contexts/harness/host.md#host-operations-facts-to-primitives)), and use
+`starci os exec --script <file>` (dry run first, `--execute` with owner OK, audited in `.runtime/os-exec.log`) when no primitive fits.
+A custom script that repeats becomes a primitive in a lane ([contexts/harness/managed-vps.md](contexts/harness/managed-vps.md) "Install from one file").
 
 ## Misc work: read misc/ first
 

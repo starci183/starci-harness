@@ -5,8 +5,8 @@ import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { captureGitSync, currentBranch, git, repositoryRoot, resolveSha, trackedChanges, gitOutcome as gitOk } from "../../shared/git.js"
 import { defineVerb, WRITERS } from "../../shared/verb.js"
-import { loadLocalSettings } from "../../harness/local-settings.js"
-import type { DevSyncSettings } from "../../harness/local-settings.js"
+import { loadDevSettings } from "../../harness/machines.js"
+import type { DevSyncSettings } from "../../harness/machines.js"
 import { installLocal, installRecordFile, installUnitOf, parseRequested, readInstallRecord, writeInstallRecord } from "../deps/install-local.js"
 import { OLD, outermost, removeAside, stageTree, stagedOutputs, stagedTrackedChanges, swapStaged } from "./stage.js"
 import { declaredImageInputs, declaredProcesses, isImageInput, processesOfApp } from "./declared.js"
@@ -585,7 +585,7 @@ export const devSyncVerb = defineVerb({
         execute: { kind: "boolean", summary: "move, install and restart for real (default: a dry run that fetches and prints the plan)" },
     },
     run: async (context, flags) => {
-        const settings = loadLocalSettings().devSync
+        const settings = loadDevSettings().devSync
         const named = flags.local.flatMap((one) => one.split(",")).map((one) => one.trim()).filter((one) => one !== "")
         const result = await devSync({
             // With no --local, the sync keeps this machine's standing overlay (devSync.local), as the dev sync after a landing does: dev keeps running the

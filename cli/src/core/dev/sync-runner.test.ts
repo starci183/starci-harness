@@ -7,8 +7,8 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
-import { loadLocalSettings } from "../../harness/local-settings.js"
-import type { DevSyncSettings } from "../../harness/local-settings.js"
+import { loadDevSettings } from "../../harness/machines.js"
+import type { DevSyncSettings } from "../../harness/machines.js"
 import type { HostProcess } from "../../harness/process-table.js"
 import { DEV_SYNC_STALLED, readRunnerStatus, readWanted, reasonLine, requestDevSync, runDevSyncRunner, runnerPaths, settingsForCheckout, strayDevServers, watchedSync } from "./sync-runner.js"
 import type { RunnerDeps } from "./sync-runner.js"
@@ -23,7 +23,7 @@ const repo = (t: { after: (fn: () => void) => void }): string => {
     return base
 }
 
-const SETTINGS: DevSyncSettings = { ...loadLocalSettings(join(tmpdir(), "starci-no-such-settings.json")).devSync, debounceSeconds: 120 }
+const SETTINGS: DevSyncSettings = { ...loadDevSettings(join(tmpdir(), "starci-no-such-settings.yaml")).devSync, debounceSeconds: 120 }
 
 /** A clock the runner sleeps on: each sleep moves it forward, `during` runs inside the sync. */
 const fakeDeps = (log: string[], options: { readonly start: number; readonly fail?: boolean; readonly during?: () => void } = { start: 0 }): RunnerDeps => {

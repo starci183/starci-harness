@@ -32,7 +32,7 @@ export const placementPath = (id: string, dir = configDir()): string => {
 export const placementIds = (dir = configDir()): string[] => {
     const root = join(dir, "vps")
     if (!existsSync(root)) return []
-    return readdirSync(root).filter((name) => name.endsWith(".yaml")).map((name) => {
+    return readdirSync(root).filter((name) => name.endsWith(".yaml") && !name.endsWith(".enc.yaml")).map((name) => {
         const id = name.slice(0, -5)
         placementPath(id, dir)
         return id

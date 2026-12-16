@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
 import { unitOrUndefined } from "../../shared/stack-units.js"
-import type { DevSyncSettings } from "../../harness/local-settings.js"
+import type { DevSyncSettings } from "../../harness/machines.js"
 
 /**
  * The native processes a dev environment of an app declares (`environments.<env>/<stack>.local.processes` of its .starcistacks/application-stacks.yaml), with

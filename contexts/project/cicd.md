@@ -141,20 +141,20 @@ a lint package, Jest, TypeScript), the sync-runner could warm the cache once, an
    on every sync that moves a pin, so the coordinator's release trains would race it. The owner decides those, by CONTRIB-21, before the sync-runner starts lanes of its own.
 Until then the warm commit is made by the lane that needs it (`lane gate --push` runs the `app push` round, above) or by `starci app push` on a branch.
 
-Its settings are this machine's alone, in `<harness>/.runtime/local-settings.json` (git-ignored; the state base `STARCI_LOCAL_ROOT` when set; a CLI
-installed in an app's `node_modules` reads the same file through the harness home above its working folder), schema `starci/local-settings`:
+Its settings are this machine's alone, in `.config/settings.yaml` (git-ignored; resolved through `STARCI_LOCAL_ROOT/.config`,
+`STARCI_CONFIG_DIR`, or the harness home's `.config/`, [harness/host.md](../harness/host.md#host-settings)), schema `starci/machines`:
 
-```json
-{
-  "devSync": {
-    "afterLand": true,
-    "checkout": "D:/Repositories/<app>",
-    "env": "dev",
-    "debounceSeconds": 120,
-    "local": [],
-    "processes": { "be": ["api"], "fe": ["web"] }
-  }
-}
+```yaml
+schema: starci/machines
+devSync:
+  afterLand: true
+  checkout: D:/Repositories/<app>
+  env: dev
+  debounceSeconds: 120
+  local: []
+  processes:
+    be: [api]
+    fe: [web]
 ```
 
 **One entry per app.** The file is machine-wide but a landing marks only its own repository's dev checkout: `devSync.repos` maps the repository
@@ -163,10 +163,15 @@ its lanes land into instead of dev, which marks no sync until `starci dev promot
 nothing; with none listed the top-level `checkout` is a one-app machine's. And two syncs of one checkout never run together: `dev sync --execute` takes
 a lock per checkout (temp folder, by path) and a second one waits for the first (`DEV_SYNC_BUSY` after 30 minutes; a dead holder is reclaimed).
 
-```json
-{ "devSync": { "afterLand": true, "repos": {
-  "D:/Repositories/nivoos-lite": { "checkout": "D:/Repositories/nivoos-lite" },
-  "D:/Repositories/starci-next-app": { "checkout": "D:/starci-lanes/_next/devstack" } } } }
+```yaml
+schema: starci/machines
+devSync:
+  afterLand: true
+  repos:
+    D:/Repositories/nivoos-lite:
+      checkout: D:/Repositories/nivoos-lite
+    D:/Repositories/starci-next-app:
+      checkout: D:/starci-lanes/_next/devstack
 ```
 
 `devSync.local` is this machine's standing overlay and the default way dev runs harness builds: the builds that dev keeps running from the

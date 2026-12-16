@@ -37,7 +37,9 @@ the filed result, its Op worktree, check runs and preserved work. `seat list --l
 | `ORCA_MISSING` | no Orca on this host | Orca is opened by the owner; an inline run needs none |
 
 Amend, retry and stop are in [run-workflow.md](run-workflow.md); routing and budgets in
-[routing-and-providers.md](routing-and-providers.md).
+[routing-and-providers.md](routing-and-providers.md); local host conditions (disk floor, orphan runs,
+dead slots, down host stack, `starci host doctor`, `starci os exec`) in
+[contexts/harness/host.md](../../../contexts/harness/host.md#host-operations-facts-to-primitives).
 
 ## Hard rules
 

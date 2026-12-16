@@ -6,7 +6,7 @@ import { withHeavySlot } from "../../harness/heavy.js"
 import { intoLockScope, landPaths, releaseLockFile, squashMessage, takeDevLock, writeStatus } from "../../harness/lane-state.js"
 import { MIGRATIONS_FOLDER, appCli, lockScope } from "../../harness/land-profile.js"
 import type { LandProfileName } from "../../harness/land-profile.js"
-import { devSyncForRepo, loadLocalSettings } from "../../harness/local-settings.js"
+import { devSyncForRepo, loadDevSettings } from "../../harness/machines.js"
 import { publishDev } from "../deps/publish-dev.js"
 import type { DevPublishData } from "../deps/publish-dev.js"
 import { requestDevSync } from "../dev/sync-runner.js"
@@ -161,7 +161,7 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
         }
         say(`dev publish: ${publishNote}`)
     }
-    const settings = loadLocalSettings().devSync
+    const settings = loadDevSettings().devSync
     const own = devSyncForRepo(settings, repo)
     const checkouts = profile === "harness"
         ? published.length === 0 ? [] : Object.entries(settings.repos).filter(([, entry]) => entry.afterLand).map(([key, entry]) => entry.checkout ?? key)

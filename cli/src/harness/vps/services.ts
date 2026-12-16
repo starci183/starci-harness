@@ -411,12 +411,12 @@ export interface Measured {
 /**
  * The read-only capacity probe: the memory, CPUs and free disk the box has, the same sources `vps list` reads (/proc/meminfo, nproc, df), and the
  * stacks and volumes that exist. On a server it reads the host; on the local swarm (Docker Desktop) the host is the Docker VM, read through a
- * throwaway container of `probeImage` with no network.
+ * throwaway container of `image` with no network.
  */
-export const capacityScript = (target: ServiceTarget, probeImage: string): string => {
+export const capacityScript = (target: ServiceTarget, image: string): string => {
     const facts = `awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{print "mem.totalKb=" t; print "mem.availableKb=" a}' /proc/meminfo; df -Pk "$ROOT" | awk 'NR==2{print "disk.availKb=" $4}'`
     const host = target.kind === "local"
-        ? `docker run --rm --network none --entrypoint sh ${shellQuote(probeImage)} -c ${shellQuote(facts.replace('"$ROOT"', "/"))}`
+        ? `docker run --rm --network none --entrypoint sh ${shellQuote(image)} -c ${shellQuote(facts.replace('"$ROOT"', "/"))}`
         : `ROOT=$(docker info --format '{{.DockerRootDir}}' 2>/dev/null || echo /var/lib/docker); ${facts}`
     return [
         host,

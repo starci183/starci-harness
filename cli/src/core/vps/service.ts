@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto"
 import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
 import { stateBase } from "../../harness/ledger.js"
+import { configDir } from "../../harness/machines.js"
 import { lookupSecret, secretHome } from "../../harness/secret-env.js"
 import { runSteps, sessionFor } from "../../harness/vps/fleet.js"
 import type { StepOutcome } from "../../harness/vps/fleet.js"
@@ -42,8 +43,8 @@ import { localSession } from "./monitor.js"
 import { EXECUTE, OWNER, planResult, requireAction } from "./shared.js"
 import type { VpsData } from "./shared.js"
 
-/** The sealed file of the local swarm's shared-service keys: the state base of this machine, never tracked. */
-const localSealedFile = (): string => join(stateBase(), "services", "local.enc.yaml")
+/** The sealed file of the local swarm's shared-service keys: `.config/vps/services/local.enc.yaml`, never tracked. */
+const localSealedFile = (): string => join(configDir(), "vps", "services", "local.enc.yaml")
 
 /** The policy, the catalog entry and where it runs, for one run of the verb. */
 interface Scope {
@@ -58,7 +59,7 @@ const scopeOf = (id: string | undefined, local: boolean, name: string): Scope =>
     if (local === (id !== undefined)) throw new UsageError("starci vps service takes a server id or --local, one of them")
     const opsDir = locateFleetOps()
     const policy = loadVpsPolicy(opsDir)
-    const server = id === undefined ? undefined : loadServer(policy, id, inventoryDir(policy, opsDir))
+    const server = id === undefined ? undefined : loadServer(policy, id, inventoryDir(policy))
     return { opsDir, policy, service: loadService(policy, opsDir, name), server, target: server === undefined ? { kind: "local" } : { kind: "server", server } }
 }
 
@@ -143,7 +144,7 @@ const renderUp = (scope: Scope, flags: Pick<UpFlags, "with" | "without" | "ackno
  */
 export const serviceDesired = (opsDir: string, id: string, name: string): DesiredFile[] => {
     const policy = loadVpsPolicy(opsDir)
-    const server = loadServer(policy, id, inventoryDir(policy, opsDir))
+    const server = loadServer(policy, id, inventoryDir(policy))
     const scope: Scope = { opsDir, policy, service: loadService(policy, opsDir, name), server, target: { kind: "server", server } }
     const { render, base } = renderUp(scope, { with: [], without: [], "acknowledge-reindex": false })
     return serviceDesiredFiles(scope.service, render, base)
@@ -261,7 +262,7 @@ export const vpsServiceVerb = defineVerb({
     schema: "starci/vps-service",
     flags: {
         action: { kind: "string", summary: "up | status | down | grant | restart", required: true, positional: true },
-        id: { kind: "string", summary: "the server id (its ops/vps/servers/<id>.yaml); omitted with --local", positional: true },
+        id: { kind: "string", summary: "the server id (its .config/vps/servers/<id>.yaml); omitted with --local", positional: true },
         service: { kind: "string", summary: "the shared service, a folder of ops/vps/services (embeddings); with restart, the service of the machine's roles (buildkit or starci.buildkit)", required: true },
         local: { kind: "boolean", summary: "the swarm of this machine (Docker Desktop) instead of a server: the same stack and the same capacity check" },
         with: { kind: "list", summary: "up: a component to turn on for this run, beside the server file's services.<name>.components (repeat)" },

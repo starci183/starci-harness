@@ -347,7 +347,7 @@ export const vpsDeployKeyVerb = defineVerb({
     schema: "starci/vps-deploy-key",
     flags: {
         action: { kind: "string", summary: "rotate | retire", required: true, positional: true },
-        id: { kind: "string", summary: "the server id (its ops/vps/servers/<id>.yaml) whose key the member is sealed to and which reaches the VM", required: true, positional: true },
+        id: { kind: "string", summary: "the server id (its .config/vps/servers/<id>.yaml) whose key the member is sealed to and which reaches the VM", required: true, positional: true },
         member: { kind: "string", summary: "the transport member file <app>/.starcistacks/<env>/secrets/vps-ci.enc.yaml; rotate rewrites it", required: true },
         fingerprint: { kind: "string", summary: "retire: the SHA256 fingerprint of the key to remove (the old-fingerprint rotate printed)" },
         execute: EXECUTE,

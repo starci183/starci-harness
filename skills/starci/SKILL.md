@@ -18,9 +18,10 @@ workflow, task or debug does not enroll into StarCi.
 ## Resolve once, carry everywhere
 
 - **Runtime root**: the harness checkout that holds this skill, two folders up from this file (it holds
-  `cli/`, `ops/`, `policy/`, `contexts/`). The harness keeps its state under `<runtime root>/.runtime/`
-  (git-ignored): `machine.sqlite` and `projects/<ledger_id>/` with `runtime.sqlite`, `contracts/`,
-  `briefs/`, `outputs/`, `preserved/`.
+  `cli/`, `ops/`, `policy/`, `contexts/`). Shared policy and templates live in `ops/` (git-tracked); installation-private
+  settings and sealed envelopes live in `<runtime root>/.config/` (git-ignored: `settings.yaml`, `vps/<id>.yaml`,
+  `vps/servers/<id>.yaml`, `vps/servers/<id>.enc.yaml`, `vps/cloudflare.enc.yaml`); disposable runtime state lives in
+  `<runtime root>/.runtime/` (git-ignored: `machine.sqlite`, `projects/<ledger_id>/`, caches, locks, logs).
 - **CLI**: `starci` in these files means `node <runtime root>/cli/dist/main.js`. If `cli/dist` is missing,
   build it in `<runtime root>/cli` with `npm ci` then `npm run build`. This CLI is the npm package `starci-harness`
   and carries `starci app`; a product pins it as its devDependency, so inside that product `npx --no-install starci app ...` runs its
@@ -75,6 +76,7 @@ Artifact, the options side by side and the recommended one marked, then one shor
 | `config set` | the key and the value |
 | `release push --execute`, `release cut --execute` | the repository, commit and version (a harness push publishes the package versions it raises) |
 | `release publish --execute` | every package and version in the plan, each time (npm is public) |
+| `os exec --script <file> --execute` | the dry-run output (runtime, sha256, script body) before executing on the local host |
 
 Silence, a question or "handle it" is not an OK. A retry or a contract fix inside an accepted goal is the
 Kernel's own call; report it. Never decide for the owner, enter a credential or print a secret.
@@ -92,5 +94,6 @@ Kernel's own call; report it. Never decide for the owner, enter a credential or 
 | Router picks, provider circuits, budgets | [references/routing-and-providers.md](references/routing-and-providers.md) |
 | Push, cut, publish, read CI | [references/release.md](references/release.md) |
 | A workflow or task is stuck | [references/debug.md](references/debug.md) |
+| Operate or diagnose the local host (disk, orphans, slots, stack, `os exec`) | [contexts/harness/host.md#host-operations-facts-to-primitives](../../contexts/harness/host.md#host-operations-facts-to-primitives) |
 
 Load order: [contexts/README.md](../../contexts/README.md); roles and open questions: [contexts/harness/roles.md](../../contexts/harness/roles.md) and [questions.md](../../contexts/harness/questions.md). Gates and profiles: [policy/](../../policy/quality.yaml).
