@@ -3,6 +3,7 @@ import { describe, it } from "node:test"
 import { StringCodec } from "nats"
 import { BUS_ERROR_CODES, BusError, EventEmitterTransportAdapter, NatsJetStreamTransportAdapter } from "../index.ts"
 import type { DomainEventEnvelope, NatsConnectFn, NatsMessageLike, NatsSubscriptionLike } from "../index.ts"
+import { verifyTransportAdapterContract } from "../testing/index.ts"
 
 const codec = StringCodec()
 
@@ -245,5 +246,79 @@ describe("NatsJetStreamTransportAdapter", () => {
         assert.ok(pumpErrors[0] instanceof BusError)
 
         await adapter.close()
+    })
+
+    it("passes the shared zero-message-loss transport adapter contract for EventEmitter and NATS JetStream", async () => {
+        await verifyTransportAdapterContract(() => new EventEmitterTransportAdapter())
+
+        await verifyTransportAdapterContract(() => {
+            const queues = new Map<string, NatsMessageLike[]>()
+            const waiters = new Map<string, (() => void)[]>()
+            const notify = (subject: string): void => {
+                const list = waiters.get(subject)
+                if (!list) return
+                waiters.delete(subject)
+                for (const wake of list) wake()
+            }
+
+            const connectFn: NatsConnectFn = () =>
+                Promise.resolve({
+                    jetstream: () => ({
+                        ensureStream: () => Promise.resolve(),
+                        ensureConsumer: () => Promise.resolve(),
+                        publish: (subject, payload) => {
+                            const data = payload ?? new Uint8Array()
+                            const list = queues.get(subject) ?? []
+                            list.push({
+                                data,
+                                ack: () => undefined,
+                                nak: () => undefined,
+                                term: () => undefined,
+                            })
+                            queues.set(subject, list)
+                            notify(subject)
+                            return Promise.resolve()
+                        },
+                        getConsumer: (_stream, consumerName) => {
+                            const subject = consumerName === "contract-happy"
+                                ? "contract.happy"
+                                : consumerName === "contract-throw"
+                                    ? "contract.throw"
+                                    : "contract.nack"
+                            let stopped = false
+                            const sub: NatsSubscriptionLike = {
+                                stop: () => {
+                                    stopped = true
+                                    notify(subject)
+                                },
+                                async *[Symbol.asyncIterator](): AsyncIterator<NatsMessageLike> {
+                                    while (!stopped) {
+                                        const list = queues.get(subject)
+                                        const next = list?.shift()
+                                        if (next !== undefined) {
+                                            yield next
+                                            continue
+                                        }
+                                        await new Promise<void>((resolve) => {
+                                            const current = waiters.get(subject) ?? []
+                                            current.push(resolve)
+                                            waiters.set(subject, current)
+                                        })
+                                    }
+                                },
+                            }
+                            return Promise.resolve({
+                                consume: () => Promise.resolve(sub),
+                            })
+                        },
+                    }),
+                    close: () => Promise.resolve(),
+                })
+
+            return new NatsJetStreamTransportAdapter({
+                servers: ["nats://127.0.0.1:4222"],
+                connectFn,
+            })
+        })
     })
 })

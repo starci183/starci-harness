@@ -34,5 +34,5 @@ export type {
 } from "./adapters/nats-jetstream.adapter.ts"
 export { DEFAULT_BATCH_SIZE, DEFAULT_POLL_INTERVAL_MS, OutboxRelayService } from "./outbox-relay.service.ts"
 export type { OutboxRelayOptions } from "./outbox-relay.service.ts"
-export { BusConsumerRegistry } from "./consumer-registry.ts"
+export { BusConsumerRegistry, runManagedDelivery } from "./consumer-registry.ts"
 export { BusModule } from "./bus.module.ts"

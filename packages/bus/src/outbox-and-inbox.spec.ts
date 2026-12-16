@@ -87,10 +87,15 @@ describe("OutboxMessageBus and InboxDeduplicator", () => {
             () => failingBus.publish(event, {}, "corr-1"),
             (err: unknown) => err instanceof BusError && err.code === BUS_ERROR_CODES.StoreFailed,
         )
+
+        await assert.rejects(
+            () => bus.publish(event, undefined, "corr-1"),
+            (err: unknown) => err instanceof BusError && err.code === BUS_ERROR_CODES.TransactionRequired,
+        )
     })
 
-    it("deduplicates inbox claims and runs work at most once", async () => {
-        const { store } = createInMemoryStore()
+    it("deduplicates inbox claims and enforces atomic transactions in runOnce", async () => {
+        const { store, inbox } = createInMemoryStore()
         const deduplicator = new InboxDeduplicator(store)
 
         let runs = 0
@@ -107,6 +112,32 @@ describe("OutboxMessageBus and InboxDeduplicator", () => {
         })
         assert.deepEqual(duplicate, { executed: false })
         assert.equal(runs, 1)
+
+        await assert.rejects(
+            () => deduplicator.runOnce(undefined, "ledger-worker", "inv:no-tx", () => Promise.resolve("nope")),
+            (err: unknown) => err instanceof BusError && err.code === BUS_ERROR_CODES.TransactionRequired,
+        )
+
+        const transactionalStore: BusStorePort = {
+            ...store,
+            withTransaction: async <TResult>(work: (tx: unknown) => Promise<TResult>): Promise<TResult> => {
+                const snapshot = new Set(inbox)
+                try {
+                    return await work({ managed: true })
+                } catch (cause) {
+                    inbox.clear()
+                    for (const key of snapshot) inbox.add(key)
+                    throw cause
+                }
+            },
+        }
+        const txDeduplicator = new InboxDeduplicator(transactionalStore)
+        await assert.rejects(
+            () => txDeduplicator.runOnce(undefined, "ledger-worker", "inv:rollback", () => Promise.reject(new Error("boom"))),
+            /boom/,
+        )
+        const retryAfterRollback = await txDeduplicator.runOnce(undefined, "ledger-worker", "inv:rollback", () => Promise.resolve("recovered"))
+        assert.deepEqual(retryAfterRollback, { executed: true, result: "recovered" })
 
         await assert.rejects(
             () => deduplicator.claim({}, "   ", "inv:inv-1"),
@@ -222,5 +253,34 @@ describe("OutboxRelayService", () => {
         relay.nudge()
         await new Promise((resolve) => setTimeout(resolve, 20))
         assert.equal(errors.length, 1)
+    })
+
+    it("marks only the confirmed prefix when a transport batch fails mid-flight", async () => {
+        const { store, sent } = createInMemoryStore()
+        const bus = new OutboxMessageBus(store)
+        await bus.publish(invoiceCreated.create({ invoiceId: "inv-p1" }, "inv:p1"), {}, "corr-p1")
+        await bus.publish(invoiceCreated.create({ invoiceId: "inv-p2" }, "inv:p2"), {}, "corr-p2")
+
+        let failSecond = true
+        const adapter = new EventEmitterTransportAdapter()
+        await adapter.subscribe("billing.invoice.created", "partial-consumer", async (delivery) => {
+            if (failSecond && (delivery.envelope.payload as { invoiceId?: string }).invoiceId === "inv-p2") {
+                await delivery.nack(true)
+                return
+            }
+            await delivery.ack()
+        })
+
+        const relay = new OutboxRelayService(store, adapter, { pollIntervalMs: 5_000, batchSize: 10 })
+        await assert.rejects(
+            () => relay.drainOnce(),
+            (err: unknown) => err instanceof BusError && err.code === BUS_ERROR_CODES.TransportPublishFailed,
+        )
+        assert.equal(sent.size, 1)
+
+        failSecond = false
+        const retried = await relay.drainOnce()
+        assert.equal(retried, 1)
+        assert.equal(sent.size, 2)
     })
 })

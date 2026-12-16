@@ -23,6 +23,8 @@ export const BUS_ERROR_CODES = {
     TransportSubscribeFailed: "BUS_TRANSPORT_SUBSCRIBE_FAILED",
     /** Store operation failed. */
     StoreFailed: "BUS_STORE_FAILED",
+    /** Operation requires an active database transaction. */
+    TransactionRequired: "BUS_TRANSACTION_REQUIRED",
 } as const
 
 /** Union of all `@starci/bus` error codes. */
@@ -43,18 +45,22 @@ export const BUS_ERROR_KINDS: Readonly<Record<BusErrorCode, BusErrorKind>> = {
     BUS_TRANSPORT_PUBLISH_FAILED: "unavailable",
     BUS_TRANSPORT_SUBSCRIBE_FAILED: "unavailable",
     BUS_STORE_FAILED: "unavailable",
+    BUS_TRANSACTION_REQUIRED: "invalid",
 }
 
 /** Options accepted by the `BusError` constructor. */
 export interface BusErrorOptions {
     readonly params?: ErrorParams | undefined
     readonly cause?: unknown
+    readonly publishedIds?: readonly string[] | undefined
 }
 
 /** Coded error raised by `@starci/bus` operations. */
 export class BusError extends DomainError<BusErrorCode> {
     /** Error classification used by transport layers. */
     readonly kind: BusErrorKind
+    /** Envelope ids confirmed durable by the transport before a batch failure occurred. */
+    readonly publishedIds: readonly string[]
 
     constructor(code: BusErrorCode, options: BusErrorOptions = {}) {
         super({
@@ -63,5 +69,6 @@ export class BusError extends DomainError<BusErrorCode> {
             ...(options.cause === undefined ? {} : { cause: options.cause }),
         })
         this.kind = BUS_ERROR_KINDS[code]
+        this.publishedIds = options.publishedIds === undefined ? [] : [...options.publishedIds]
     }
 }

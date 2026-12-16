@@ -45,7 +45,8 @@ These hold for every role and every task. A rule with a gate names it; the other
    `.starciwork/concepts` ([contexts/project/work.md](../project/work.md) PROJECT-WORK-7). There is no extension point
    inside a package: a project rule reaches a package by naming its paths. To apply it: before adding anything here, ask
    whether a second, unrelated app would use it unchanged; when it would, write it with neutral names (`an app`, `item`,
-   `gateway`); when it would not, it goes to the app, and the harness gains at most the generic hook the app plugs into.
+   `gateway`) — and when it is a general runtime capability, birth it directly as a reusable `@starci/<name>` package under
+   `packages/<name>` ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-22); when it would not, it goes to the app, and the harness gains at most the generic hook the app plugs into.
    A rule one app asked for stays when it is generic, with its examples neutral. Why: a business word in a shared rule
    makes every other app inherit one app's decisions, and an agent reads an example as the law. It is
    held by review: no check lists an app's words, because such a list would itself be an app's knowledge inside the

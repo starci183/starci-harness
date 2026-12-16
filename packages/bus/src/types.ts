@@ -65,6 +65,7 @@ export interface BusStorePort {
     readPending(limit: number): Promise<readonly BusOutboxRow[]>
     markSent(ids: readonly string[]): Promise<void>
     claimInbox(tx: unknown, consumer: string, dedupeKey: string): Promise<boolean>
+    withTransaction?<TResult>(work: (tx: unknown) => Promise<TResult>): Promise<TResult>
 }
 
 /** Configuration for the transport adapter used when `outboxOnly` is false. */

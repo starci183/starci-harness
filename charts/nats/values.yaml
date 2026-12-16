@@ -89,8 +89,8 @@ diagnosticMode:
 image:
   registry: docker.io
   repository: library/nats
-  tag: 2.11-alpine
-  digest: sha256:e4bf19f15fd3218814a4e3c9e0064e1334bd8aa20d5984b9f1a0afd084f8cc00
+  tag: 2.15.3-alpine
+  digest: sha256:558394a23dd3c36f2d3a64b51865fd09908010e80a542cea5e75c2af543ed62a
   pullPolicy: IfNotPresent
   pullSecrets: []
   debug: false

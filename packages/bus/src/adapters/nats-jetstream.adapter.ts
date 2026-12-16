@@ -1,5 +1,5 @@
 import { isRecord } from "@starci/common"
-import { StringCodec, connect as natsConnect } from "nats"
+import { AckPolicy, StorageType, StringCodec, connect as natsConnect } from "nats"
 import { BUS_ERROR_CODES, BusError } from "../errors.ts"
 import { assertValidTopic } from "../events.ts"
 import type { DomainEventEnvelope, MessageDelivery, MessageSubscription, MessageTransportAdapter } from "../types.ts"
@@ -26,6 +26,8 @@ export interface NatsConsumerLike {
 export interface NatsJetStreamLike {
     publish(subject: string, payload?: Uint8Array, options?: { readonly msgID?: string }): Promise<unknown>
     getConsumer(stream: string, consumerName: string): Promise<NatsConsumerLike>
+    ensureStream?(stream: string, subject: string): Promise<void>
+    ensureConsumer?(stream: string, consumerName: string, filterSubject: string): Promise<void>
 }
 
 /** Minimal NATS connection contract consumed by `NatsJetStreamTransportAdapter`. */
@@ -55,6 +57,34 @@ const defaultConnectFn: NatsConnectFn = async (options): Promise<NatsConnectionL
             const js = nc.jetstream()
             return {
                 publish: (subject, payload, publishOptions) => js.publish(subject, payload, publishOptions),
+                ensureStream: async (stream, subject): Promise<void> => {
+                    const jsm = await nc.jetstreamManager()
+                    try {
+                        const info = await jsm.streams.info(stream)
+                        const subjects = info.config.subjects
+                        if (!subjects.includes(subject) && !subjects.includes(">")) {
+                            await jsm.streams.update(stream, { ...info.config, subjects: [...subjects, subject] })
+                        }
+                    } catch {
+                        await jsm.streams.add({
+                            name: stream,
+                            subjects: [subject],
+                            storage: StorageType.File,
+                        })
+                    }
+                },
+                ensureConsumer: async (stream, consumerName, filterSubject): Promise<void> => {
+                    const jsm = await nc.jetstreamManager()
+                    try {
+                        await jsm.consumers.info(stream, consumerName)
+                    } catch {
+                        await jsm.consumers.add(stream, {
+                            durable_name: consumerName,
+                            filter_subject: filterSubject,
+                            ack_policy: AckPolicy.Explicit,
+                        })
+                    }
+                },
                 getConsumer: async (stream, consumerName): Promise<NatsConsumerLike> => {
                     const consumer = await js.consumers.get(stream, consumerName)
                     return {
@@ -134,14 +164,24 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
 
     async publishBatch(envelopes: readonly DomainEventEnvelope[]): Promise<void> {
         const js = this.#requireJetStream()
+        const publishedIds: string[] = []
         for (const envelope of envelopes) {
             const topic = assertValidTopic(envelope.topic)
             const encoded = codec.encode(JSON.stringify(envelope))
             try {
+                await js.ensureStream?.(this.#stream, topic)
                 await js.publish(topic, encoded, { msgID: envelope.dedupeKey })
+                publishedIds.push(envelope.id)
             } catch (cause) {
-                if (cause instanceof BusError) throw cause
-                throw new BusError(BUS_ERROR_CODES.TransportPublishFailed, { params: { topic }, cause })
+                if (cause instanceof BusError) {
+                    if (cause.publishedIds.length > 0 || publishedIds.length === 0) throw cause
+                    throw new BusError(cause.code, { params: cause.params, cause, publishedIds })
+                }
+                throw new BusError(BUS_ERROR_CODES.TransportPublishFailed, {
+                    params: { topic },
+                    cause,
+                    publishedIds,
+                })
             }
         }
     }
@@ -159,6 +199,8 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
 
         let sub: NatsSubscriptionLike
         try {
+            await js.ensureStream?.(this.#stream, validTopic)
+            await js.ensureConsumer?.(this.#stream, consumerName, validTopic)
             const consumer = await js.getConsumer(this.#stream, consumerName)
             sub = await consumer.consume()
         } catch (cause) {
@@ -192,23 +234,45 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
     ): Promise<void> {
         try {
             for await (const msg of sub) {
-                const envelope = parseEnvelope(msg.data, topic)
+                let envelope: DomainEventEnvelope<Record<string, unknown>>
+                try {
+                    envelope = parseEnvelope(msg.data, topic)
+                } catch (error) {
+                    msg.term()
+                    this.#onError?.(error)
+                    continue
+                }
+                const state = { settled: false }
                 const delivery: MessageDelivery = {
                     envelope,
                     ack: (): Promise<void> => {
-                        msg.ack()
+                        if (!state.settled) {
+                            state.settled = true
+                            msg.ack()
+                        }
                         return Promise.resolve()
                     },
                     nack: (requeue = true): Promise<void> => {
-                        if (requeue) {
-                            msg.nak()
-                        } else {
-                            msg.term()
+                        if (!state.settled) {
+                            state.settled = true
+                            if (requeue) {
+                                msg.nak()
+                            } else {
+                                msg.term()
+                            }
                         }
                         return Promise.resolve()
                     },
                 }
-                await handler(delivery)
+                try {
+                    await handler(delivery)
+                } catch (error) {
+                    if (!state.settled) {
+                        state.settled = true
+                        msg.nak()
+                    }
+                    this.#onError?.(error)
+                }
             }
         } catch (error) {
             this.#onError?.(error)

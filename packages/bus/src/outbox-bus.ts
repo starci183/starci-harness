@@ -22,6 +22,9 @@ export class OutboxMessageBus implements MessageBus {
     }
 
     async publish<TPayload extends object>(event: TypedDomainEvent<TPayload>, tx: unknown, correlationId: string): Promise<void> {
+        if (tx === null || tx === undefined) {
+            throw new BusError(BUS_ERROR_CODES.TransactionRequired, { params: { operation: "publish", topic: event.topic } })
+        }
         const topic = assertValidTopic(event.topic)
         const version = assertValidVersion(event.version)
         const dedupeKey = assertValidDedupeKey(event.dedupeKey)

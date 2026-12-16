@@ -37,23 +37,42 @@ export class EventEmitterTransportAdapter implements MessageTransportAdapter {
     }
 
     async publishBatch(envelopes: readonly DomainEventEnvelope[]): Promise<void> {
+        const publishedIds: string[] = []
         for (const envelope of envelopes) {
             const topic = assertValidTopic(envelope.topic)
+            const outcome = { requeueRequested: false }
             const delivery: MessageDelivery = {
                 envelope: {
                     ...envelope,
                     payload: toRecordPayload(envelope.payload),
                 },
                 ack: () => Promise.resolve(),
-                nack: () => Promise.resolve(),
+                nack: (requeue = true) => {
+                    if (requeue) outcome.requeueRequested = true
+                    return Promise.resolve()
+                },
             }
             const pending: Promise<void>[] = []
             try {
                 this.#emitter.emit(topic, delivery, pending)
                 await Promise.all(pending)
+                if (outcome.requeueRequested) {
+                    throw new BusError(BUS_ERROR_CODES.TransportPublishFailed, {
+                        params: { topic },
+                        publishedIds,
+                    })
+                }
+                publishedIds.push(envelope.id)
             } catch (cause) {
-                if (cause instanceof BusError) throw cause
-                throw new BusError(BUS_ERROR_CODES.TransportPublishFailed, { params: { topic }, cause })
+                if (cause instanceof BusError) {
+                    if (cause.publishedIds.length > 0 || publishedIds.length === 0) throw cause
+                    throw new BusError(cause.code, { params: cause.params, cause, publishedIds })
+                }
+                throw new BusError(BUS_ERROR_CODES.TransportPublishFailed, {
+                    params: { topic },
+                    cause,
+                    publishedIds,
+                })
             }
         }
     }

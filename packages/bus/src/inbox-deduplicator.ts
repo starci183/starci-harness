@@ -29,13 +29,33 @@ export class InboxDeduplicator {
         }
     }
 
-    /** Claims `(consumer, dedupeKey)` inside `tx` and runs `work` only if the claim succeeds. */
-    async runOnce<TResult>(tx: unknown, consumer: string, dedupeKey: string, work: () => Promise<TResult>): Promise<InboxRunResult<TResult>> {
-        const claimed = await this.claim(tx, consumer, dedupeKey)
-        if (!claimed) {
-            return { executed: false }
+    /** Claims `(consumer, dedupeKey)` inside an atomic transaction and runs `work` only if the claim succeeds. */
+    async runOnce<TResult>(
+        tx: unknown,
+        consumer: string,
+        dedupeKey: string,
+        work: (activeTx: unknown) => Promise<TResult>,
+    ): Promise<InboxRunResult<TResult>> {
+        if (tx !== null && tx !== undefined) {
+            const claimed = await this.claim(tx, consumer, dedupeKey)
+            if (!claimed) {
+                return { executed: false }
+            }
+            const result = await work(tx)
+            return { executed: true, result }
         }
-        const result = await work()
-        return { executed: true, result }
+        if (this.#store.withTransaction === undefined) {
+            throw new BusError(BUS_ERROR_CODES.TransactionRequired, {
+                params: { operation: "inbox.runOnce", consumer },
+            })
+        }
+        return this.#store.withTransaction(async (managedTx) => {
+            const claimed = await this.claim(managedTx, consumer, dedupeKey)
+            if (!claimed) {
+                return { executed: false }
+            }
+            const result = await work(managedTx)
+            return { executed: true, result }
+        })
     }
 }

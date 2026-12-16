@@ -107,8 +107,21 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
             occurredAt: row.occurredAt,
         }))
 
-        await this.#adapter.publishBatch(envelopes)
+        try {
+            await this.#adapter.publishBatch(envelopes)
+        } catch (error) {
+            const confirmedIds = extractPublishedIds(error)
+            if (confirmedIds.length > 0) {
+                await this.#store.markSent(confirmedIds)
+            }
+            throw error
+        }
         await this.#store.markSent(rows.map((row) => row.id))
         return rows.length
     }
+}
+
+const extractPublishedIds = (error: unknown): readonly string[] => {
+    if (!(error instanceof BusError)) return []
+    return error.publishedIds.filter((item) => item.length > 0)
 }

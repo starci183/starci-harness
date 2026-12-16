@@ -1,8 +1,7 @@
 # Package edits
 
-Whenever a runtime capability is general across apps, it is built and shipped as a reusable `@starci/<name>` package in
-`packages/<name>` (with a thin glue module in the app that parses settings and registers the module), never duplicated
-boilerplate across app repositories ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-22).
+Whenever a new product-agnostic runtime concept arises across apps, birth it directly as a reusable `@starci/<name>` package in
+`packages/<name>` (with its own `node:test` specs, exact stack pins, and a thin glue module in each app that parses settings and registers the module), following the same tier 1 branch and local-registry flow below — never write general runtime boilerplate inside one app first or duplicate it across app repositories ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-22).
 
 An app session, or a worker whose input names a `@starci` package (the Supervisor dispatches one for a package defect),
 fixes that package, never a shim in the app. The edit is a tier 1 branch ([branch.md](branch.md)) of the harness repository:

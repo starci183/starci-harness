@@ -185,7 +185,12 @@ empty grep. Held by review. From beta on, a removal keeps a deprecation, a migra
 
 ### CONTRIB-22 General runtime capabilities ship as reusable `@starci/*` packages
 
-Whenever a runtime capability is general across apps (mail, object storage, identity, event bus, data seeding, AI routing, Nest module helpers, shared front-end data or i18n primitives), build and ship it as a reusable `@starci/<name>` package in `packages/<name>` ([packages/README.md](packages/README.md), [contexts/authority/packages.md](contexts/authority/packages.md)), consumed through a thin glue module in the app (`integrations/<name>` or `platform/<name>` that parses settings and registers the module). Never duplicate general runtime boilerplate across app repositories or patch a package gap with a per-app copy. Held by review.
+Whenever a new technical or runtime concept arises, apply the generality test ([contexts/harness/rules.md](contexts/harness/rules.md) rule 9): *"Could a second, unrelated app or microservice use this mechanism unchanged?"*
+
+- **If yes (product-agnostic capability — mail, object storage, identity, event bus, data seeding, AI routing, Nest module helpers, shared front-end data or i18n primitives, protocol/transport adapters, or future cross-app runtime mechanisms):** birth it directly in `packages/<name>` as a reusable `@starci/<name>` package ([packages/README.md](packages/README.md), [contexts/authority/packages.md](contexts/authority/packages.md)) with its own `node:test` specs (`CONTRIB-2`), a `./testing` double where applicable, and an exact pin in [contexts/stack/pins.yaml](contexts/stack/pins.yaml) and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`. Consume it through a thin glue module in each app (`integrations/<name>` or `platform/<name>` that parses settings and registers the module). Never implement a general mechanism inside one app "first and extract later", never duplicate general runtime boilerplate across app repositories, and never patch a package gap with a per-app copy.
+- **If no (specific to one product's business domain):** keep it in that app (or in that business repository's own `packages/*` via `hfs.json` `"publishes"` when shared only across that product's SDK/CLI).
+
+Held by review.
 
 ## Commit and push
 
