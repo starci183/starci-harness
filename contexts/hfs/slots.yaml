@@ -37,6 +37,7 @@ appKinds:
   be:
     - api
     - worker
+    - server
     - cli
     - client-cli
   fe:
@@ -354,6 +355,10 @@ ruleParams:
       "@nestjs/schedule": []
       cron: []
       eventemitter2: []
+      nats: []
+      "@starci/bus":
+        - platform/event-bus
+        - integrations/bus
       setInterval:
         - platform/retry
         - platform/event-bus
@@ -2138,6 +2143,46 @@ slots:
       - BE_APP_COMPOSITION_ONLY
       - BE_APP_OPTIONS_COMPOSITION
       - BE_APP_COMPOSITION_BUDGET
+      - BE_BACKGROUND_UNOWNED
+      - BE_CONTEXT_OWNER
+      - BE_APP_ENV_REQUIRED
+  - id: be.app.server
+    profiles:
+      - be
+    path: apps/<app>/src/
+    appKind: server
+    presence: opt-in
+    tracked: tracked
+    tier: app
+    owner: true
+    requires:
+      - main.ts
+      - app.module.ts
+      - <app>.env.ts
+    allows:
+      - main.ts
+      - app.module.ts
+      - <app>.env.ts
+      - <app>.options.ts
+      - compose/<area>.ts
+      - operations.ts
+      - openapi.ts
+    tests: none
+    coverage: none
+    budget:
+      app.module.ts: 250
+      main.ts: 80
+      <app>.env.ts: 150
+      <app>.options.ts: 200
+      compose/<area>.ts: 120
+    rules:
+      - BE_APP_COMPOSITION_ONLY
+      - BE_APP_BUSINESS_ROLE
+      - BE_APP_OPTIONS_COMPOSITION
+      - BE_APP_COMPOSITION_BUDGET
+      - BE_DEFAULT_DENY
+      - BE_ERROR_MASKED
+      - BE_FEATURE_NOT_COMPOSED
       - BE_BACKGROUND_UNOWNED
       - BE_CONTEXT_OWNER
       - BE_APP_ENV_REQUIRED
