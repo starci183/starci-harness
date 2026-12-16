@@ -234,10 +234,10 @@ interface RepoAppEntry {
   transports?: readonly string[];
 }
 
-function satisfiesAppKindMinimum(app: RepoAppEntry, requiredKind: string): boolean {
+const satisfiesAppKindMinimum = (app: RepoAppEntry, requiredKind: string): boolean => {
   if (app.kind === requiredKind) return true;
   return requiredKind === 'api' && app.kind === 'server' && Array.isArray(app.transports) && app.transports.some(transport => transport === 'http' || transport === 'graphql');
-}
+};
 
 function reportMinimumRequirements(minimums: RequiredMinimum[], resolver: Resolver, judged: Judged, found: Map<string, Set<string>>, report: Report): void {
   for (const minimum of minimums) {

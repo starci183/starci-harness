@@ -56,6 +56,7 @@ export interface HfsAllowsVerdict {
 /** A slot definition of the manifest, by the fields the rules read. */
 export interface HfsSlot {
     readonly id: string
+    readonly path?: string
     readonly tier?: string
     readonly budget?: Readonly<Record<string, number>>
     readonly trigger?: string

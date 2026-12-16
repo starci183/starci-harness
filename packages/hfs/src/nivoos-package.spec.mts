@@ -22,7 +22,7 @@ import { nivoosFindings } from '../runtime/scripts/hfs/rules/nivoos.mjs';
 import { coverageObligationsOff } from '../runtime/scripts/hfs/coverage-tiers.mjs';
 import { serviceFindings } from '../runtime/scripts/hfs/rules/services.mjs';
 import { declaredAppSides, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { declaredPackagesHfsView } from '../runtime/scripts/hfs/view.mjs';
+import { declaredHfsView, declaredPackagesHfsView } from '../runtime/scripts/hfs/view.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 import { appSource, renderTargets, type AppSourceFacts } from '../sync/index.mjs';
 import { formatFindings } from '../sync/format.mjs';
@@ -72,6 +72,14 @@ test('the slot: a declared package folder is app.nivoos-package and any other fo
   const plain = declaredPackagesHfsView({ runtimeRoot: RUNTIME, declaration: declarationOf({ be: BE, packages: {} }), repoRoot: '/app', side: 'be' });
   assert.equal(plain.slotOf('packages/biz/src/biz.package.ts'), 'app.packages', 'declared nowhere, it is a plain root package');
   assert.deepEqual(plain.packageLint?.nivoos, []);
+});
+
+test('the fixture slot: be/src/tests/fixtures/e2e/packages/** is be.tests.fixtures.nivoos-package with lintProfile nivoos', () => {
+  const beView = declaredHfsView({ runtimeRoot: RUNTIME, declaration: declarationOf({ be: BE }), repoRoot: '/app/be', side: 'be' });
+  assert.equal(beView.slotOf('src/tests/fixtures/e2e/packages/lab/src/lab.package.ts'), 'be.tests.fixtures.nivoos-package');
+  assert.equal(beView.slotOf('src/tests/fixtures/e2e/packages/lab/src/greet.cell.ts'), 'be.tests.fixtures.nivoos-package');
+  assert.equal(beView.slot('be.tests.fixtures.nivoos-package')?.lintProfile, 'nivoos');
+  assert.equal(beView.slotOf('src/tests/fixtures/e2e/world.ts'), 'be.tests.fixtures');
 });
 
 test('R436 the tree: a declared package has its files, and a package that depends on the SDK is declared', (t) => {

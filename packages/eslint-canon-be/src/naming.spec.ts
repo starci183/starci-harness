@@ -11,7 +11,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
-import { noDefaultExport, noVersionInName, rules } from "./naming.ts"
+import { noDefaultExport, noVersionInName, preferArrowExport, rules } from "./naming.ts"
 import { at, fixtureHfs } from "../fixtures/typed/tester.ts"
 import { canonRuleTester } from "../fixtures/rule-tester.ts"
 
@@ -89,5 +89,43 @@ test("R89: named exports only; the Jest global setup of the e2e setup folder is 
           { filename: at("src/modules/domain/order/order.service.spec.ts"), code: "export default {}", errors: [{ messageId: "default" }] },
         ],
       })
+  })
+})
+
+test("prefer-arrow-export: module-level functions use arrow const except generators, overloads and asserts predicates", () => {
+  assert.doesNotThrow(() => {
+    tester.run("prefer-arrow-export", preferArrowExport, {
+      valid: [
+        "export const format = (v: string) => v",
+        "const helper = () => 1",
+        "const bootstrap = async (): Promise<void> => {}",
+        // nested function declarations are not module-level
+        "export const run = () => { function inner() { return 1 } return inner() }",
+        // (a) generator functions
+        "function* ids() { yield 1 }",
+        "export function* ids() { yield 1 }",
+        "export async function* stream() { yield 1 }",
+        "export default function* defaultGen() { yield 1 }",
+        // (b) overload signatures and their matching implementation
+        "function parse(v: string): string; function parse(v: number): number; function parse(v: string | number) { return v }",
+        "export function parse(v: string): string; export function parse(v: number): number; export function parse(v: string | number) { return v }",
+        "export default function parse(v: string): string; export default function parse(v: number): number; export default function parse(v: string | number) { return v }",
+        // (c) asserts return type predicates
+        "function assertSqlText(_value: string): asserts _value is string {}",
+        "export function assertDefined<T>(v: T | undefined): asserts v is T { if (v === undefined) throw new Error('undef') }",
+      ],
+      invalid: [
+        { code: "function format(v: string) { return v }", errors: [{ messageId: "fn" }] },
+        { code: "export function format(v: string) { return v }", errors: [{ messageId: "fn" }] },
+        { code: "export default function format(v: string) { return v }", errors: [{ messageId: "fn" }] },
+        { code: "async function bootstrap(): Promise<void> {}", errors: [{ messageId: "fn" }] },
+        { code: "export async function bootstrap(): Promise<void> {}", errors: [{ messageId: "fn" }] },
+        { code: "export default async function setup(): Promise<void> {}", errors: [{ messageId: "fn" }] },
+        // regular type predicate (non-asserts) can be an arrow function
+        { code: "export function isString(v: unknown): v is string { return typeof v === 'string' }", errors: [{ messageId: "fn" }] },
+        // unrelated overload does not exempt another function
+        { code: "export function other(v: string): string; export function other(v: string) { return v }\nfunction plain() { return 1 }", errors: [{ messageId: "fn" }] },
+      ],
+    })
   })
 })

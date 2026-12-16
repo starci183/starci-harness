@@ -14,17 +14,22 @@ import { hfsOf } from "./hfs.ts"
 
 /** The slot of a declared nivoos package folder. */
 export const NIVOOS_SLOT = "app.nivoos-package"
+/** The slot of positive nivoos SDK package fixtures under `be/src/tests/fixtures/e2e/packages/`. */
+export const NIVOOS_FIXTURE_SLOT = "be.tests.fixtures.nivoos-package"
 /** The profile name the slot's `lintProfile` carries. */
 export const NIVOOS_PROFILE = "nivoos"
 
 /**
- * Whether `filename` is source of a declared nivoos package: the slot owns it and hands it the SDK authoring profile.
+ * Whether `filename` is source of a nivoos-profiled slot (`app.nivoos-package` or `be.tests.fixtures.nivoos-package`): the slot owns it and hands it the SDK authoring profile.
  *
- * @param hfs - The HFS view of the root packages.
+ * @param hfs - The HFS view of the side or root packages.
  * @param filename - The linted file.
  * @returns True when the profile applies.
  */
-export const isNivoosAuthored = (hfs: HfsView, filename: string): boolean => hfs.slotOf(filename) === NIVOOS_SLOT && hfs.slot(NIVOOS_SLOT)?.lintProfile === NIVOOS_PROFILE
+export const isNivoosAuthored = (hfs: HfsView, filename: string): boolean => {
+    const slot = hfs.slotOf(filename)
+    return slot !== null && hfs.slot(slot)?.lintProfile === NIVOOS_PROFILE
+}
 
 /**
  * The same question from inside a rule: is the file being linted source of a declared nivoos package.

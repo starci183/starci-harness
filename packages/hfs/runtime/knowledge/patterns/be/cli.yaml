@@ -60,7 +60,7 @@ rules:
         when: The cli entry
         write: |-
           // be/apps/cli/src/main.ts
-          async function bootstrap(): Promise<void> {
+          const bootstrap = async (): Promise<void> => {
               const env = EnvSource.fromProcess()
               const options = createCliAppOptions(readCliEnv(env))
               await CommandFactory.run(AppModule.register(options), new JsonLinesLogger())

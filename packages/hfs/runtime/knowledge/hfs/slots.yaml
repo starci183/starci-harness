@@ -2514,6 +2514,19 @@ slots:
     tests: none
     coverage: none
     why: the ONLY test-fixture location where Vietnamese or another language may appear in source (LANG_NOT_ENGLISH); placement is the marker, there is no comment pragma
+  - id: be.tests.fixtures.nivoos-package
+    since: 6.17.89
+    profiles: [be]
+    path: "src/tests/fixtures/e2e/packages/"
+    lintProfile: nivoos
+    presence: optional
+    tracked: tracked
+    tier: fixtures
+    tests: none
+    coverage: none
+    why: >-
+      positive nivoos SDK package fixtures for e2e tests (src/tests/fixtures/e2e/packages/**); judged by the nivoos SDK
+      authoring lint profile (lintProfile: nivoos) instead of NestJS BE rules
   - id: be.tests.integration
     since: 3.1.0
     profiles: [be]
