@@ -8,11 +8,11 @@
 # A password is never accepted, stored or sent: every login is a key, and a key named like VPS_PASSWORD or ROOT_PASSWORD is
 # refused anywhere (policy/security.yaml `refusedKeys`).
 schema: starci/vps
-# Where the inventory lives, relative to ops/. `example` is the one tracked file of `dir`: a server file with placeholder values.
+# Where the private inventory lives: `dir` and `cloudflare` resolve under `.config/` (gitignored), while `example` is tracked under `ops/`.
 inventory:
   dir: vps/servers
-  example: example.yaml
-  # The owner's Cloudflare API token for the domain below, sealed to the owner key (sops+age); gitignored.
+  example: vps/server.example.yaml
+  # The owner's Cloudflare API token for the domain below, sealed to the owner key (sops+age); resolves under `.config/`.
   cloudflare: vps/cloudflare.enc.yaml
 # How the CLI reaches a server: its own ssh, the sealed key in a private temp file, the sealed known_hosts pinned, batch mode.
 ssh:

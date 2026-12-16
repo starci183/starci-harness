@@ -11,7 +11,7 @@ A machine is registered once in this host's settings.yaml (never pushed) with it
 brings it up:
 
 ```
-starci vps add sv-hk-1 --roles app-host,starci,monitor,edge          # imports ops/vps/servers/sv-hk-1.yaml when it is on this host
+starci vps add sv-hk-1 --roles app-host,starci,monitor,edge          # imports .config/vps/servers/sv-hk-1.yaml when it is on this host
 starci vps add box-2 --host <addr> --user <user> --ssh-key <path> --roles app-host,starci   # a new machine, no question asked
 starci vps set sv-hk-1 --roles +ci                                   # one more role: the CI stack
 starci vps set sv-hk-1 --roles +starci.buildkit,-starci.sonar        # one service on or off against its role's default
@@ -42,14 +42,14 @@ that hosts it now in the same expression.
 
 **The login of a machine** is resolved in one place (`cli/src/harness/vps/fleet.ts` `loginOf`):
 
-- a machine whose inventory files are in this host's `ops/vps/servers/` (`<id>.yaml` and `<id>.enc.yaml`) logs in with the login sealed
+- a machine whose inventory files are in this host's `.config/vps/servers/` (`<id>.yaml` and `<id>.enc.yaml`) logs in with the login sealed
   there (`VPS_USER`, `privateKey`, `knownHosts`); `vps add <id> --roles ...` imports its address and keeps that login;
 - any other machine of settings.yaml logs in as its `user` with the key file `sshKey` names (`vps add|set --ssh-key <path>`; the path is
   kept, never the key), its host key pinned by the user's `~/.ssh/known_hosts`; the secrets generated for it (a stack's passwords) are
-  sealed in `<shared state>/machines/<name>.enc.yaml`, which holds no login;
-- a machine with neither is refused `VPS_LOGIN_MISSING`, naming what is absent. The inventory is gitignored, so it travels with no
-  checkout: a machine imported while the fleet's ops folder was another checkout's (`STARCI_OPS_DIR`) has its sealed login, its tunnel
-  token and the owner's `cloudflare.enc.yaml` there. Either the owner copies those files into this host's `ops/vps/` (the machine is then
+  sealed in `.config/vps/servers/<name>.enc.yaml`, which holds no login;
+- a machine with neither is refused `VPS_LOGIN_MISSING`, naming what is absent. The inventory is gitignored inside `.config/vps/`, so it travels with no
+  checkout: a machine imported while another installation's private directory (`STARCI_CONFIG_DIR`) was active has its sealed login, its tunnel
+  token and the owner's `cloudflare.enc.yaml` there. Either the owner copies those files into this host's `.config/vps/` (the machine is then
   that server again, doors included), or names a key file with `starci vps set <name> --ssh-key <path>`.
 
 ## Only the stacks it installs
@@ -138,7 +138,7 @@ A live box with customers (sv-hk-1: DirectAdmin) is dry-run freely; `--execute` 
 
 | layer | lives in | holds | who uses it |
 |---|---|---|---|
-| the managed fleet | the harness: `ops/vps.yaml` (tracked policy) and `ops/vps/servers/` (gitignored inventory) | each server's host, port, OS, provider, panel, swarm role, allowed projects; its root or ops key and pinned host keys, sealed | the owner, through `starci vps` |
+| the managed fleet | the harness: `ops/vps.yaml` (tracked policy), `ops/vps/server.example.yaml` (tracked template), and `.config/vps/servers/` (gitignored inventory) | each server's host, port, OS, provider, panel, swarm role, allowed projects; its root or ops key and pinned host keys, sealed | the owner, through `starci vps` |
 | a project's deploy access | the app: `.starcistacks/<env>/<stack>/secrets/vps.enc.yaml` ([PROJECT-STACKS-5](../project/stacks.md#project-stacks-5-secrets-are-sealed-granted-least-and-never-regenerated)) | `VPS_HOST`, `VPS_USER`, `privateKey`, `knownHosts` of one deploy user | the app's `stack deploy`, from the owner machine or CI |
 
 The two never mix. Root (and the ops user, who has passwordless sudo) belongs to the fleet layer only and never leaves the
@@ -150,8 +150,8 @@ the server, and one project's key never opens another's user.
 
 The harness repository is public. A server's address, port and login are a map for an attacker even without a key, and a sealed
 file in a public repository can be decrypted by whoever ever holds the owner key, for all of its history. So nothing of a real
-server is tracked, sealed or not: `.gitignore` keeps `ops/vps/servers/*.yaml` (but the placeholder `example.yaml`) and
-`ops/vps/cloudflare.enc.yaml` out, the npm package leaves them out (`cli/package.json` `files`), and the secret scan refuses them
+server is tracked, sealed or not: `.gitignore` keeps `.config/` (`.config/vps/servers/*.yaml`, `.config/vps/servers/*.enc.yaml`,
+and `.config/vps/cloudflare.enc.yaml`) out while `ops/vps/server.example.yaml` stays tracked as the template, the npm package leaves `.config/` out (`cli/package.json` `files`), and the secret scan refuses private inventory
 if one is added by force (policy/security.yaml `refusedPaths`, `vps-inventory`). The owner backs the inventory up himself, as he
 backs up SOPS_AGE_KEY.
 
@@ -194,7 +194,7 @@ stdin (`cli/src/harness/vps/ssh.ts`, the pattern of @starci/hfs `stack/remote.mt
 | `vps add <name> --host --user [--port] [--ssh-key] --roles <r1,r2>` | registers a machine in this host's settings.yaml (never pushed), no question asked; `--import <file>` (or the inventory file of the same name) takes its address and keeps its sealed login |
 | `vps set <name> --roles ... [--setting <role>.<service>.<key>=<value>]` · `vps show <name>` · `vps remove <name>` | changes a machine's roles (`+starci.sonar,-starci.embed`), a service's settings (`ci.gh-runners.count=6`; no `=` drops it back to the default) or its login, shows it with the services its roles turn on and its settings, forgets it (the server untouched) |
 | `vps list [--offline]` | this host's machines with their roles, then the fleet with health: reachable, uptime, CPU, load, memory, disk, failed SSH logins in the window, swarm nodes and services, the UI and panel links; alerts by `health` of ops/vps.yaml |
-| `vps add <id> --host --os --provider [--port] [--user] [--panel-kind] [--panel-url] [--project ...] [--ingress] [--firewall] [--role] [--generate-key] [--fingerprint]` | writes `<id>.yaml`, seals `VPS_USER`, `privateKey`, `knownHosts` in `<id>.enc.yaml` to the owner key |
+| `vps add <id> --host --os --provider [--port] [--user] [--panel-kind] [--panel-url] [--project ...] [--ingress] [--firewall] [--role] [--generate-key] [--fingerprint]` | writes `.config/vps/servers/<id>.yaml`, seals `VPS_USER`, `privateKey`, `knownHosts` in `.config/vps/servers/<id>.enc.yaml` to the owner key |
 | `vps install <component> <id>` | one component through the verbs that deploy it: docker (bootstrap), edge [--ip] (edge up, edge address), monitor (monitor up), buildkit [--repo] (settings.yaml, host up, build-key add), runners --repo [--count] [--label] (settings.yaml, host up); k3s refused, not built ("Install from one file") |
 | `vps plan <id> [--app <root>]...` | offline shared and per-project resource plan, no SSH |
 | `vps verify <id>` | validate the shared file and check each declared HTTPS URL |
@@ -384,7 +384,7 @@ Cloudflare Access application (Zero Trust > Access > Applications, self-hosted, 
 the UI once its name answers. An app service (`--to <service>:<port>`) goes the way the server's file picks (`ingress.mode`):
 
 - **tunnel** (default): one remotely managed Cloudflare tunnel per server (`starci-vps-<id>`), made on the first `domain add`, its
-  run token sealed in the server's `<id>.enc.yaml` and handed to a `starci-tunnel` cloudflared swarm service as a swarm secret
+  run token sealed in `.config/vps/servers/<id>.enc.yaml` and handed to a `starci-tunnel` cloudflared swarm service as a swarm secret
   (`--token-file`), never an environment value. `domain add` adds the ingress rule and a proxied CNAME to
   `<tunnel id>.cfargotunnel.com`. The same pattern as the host stack's tunnels ([host.md](host.md), `ops/host/stack/tunnel.yaml`),
   but remotely managed so the CLI writes the rules through the API.
@@ -403,7 +403,7 @@ a name Traefik routes under the owner's domain has an A/AAAA record (read from C
 ops/vps.yaml `ingress.tokenScopes`: Zone / DNS / Edit and Zone / Zone / Read on the zone starci.org (Traefik's DNS-01 reads the zone), and
 Account / Cloudflare Tunnel / Edit on the owner's account (the tunnel). Zone Resources: Include, Specific zone, starci.org. Then
 `starci vps cloudflare set-token --account <account id> --execute` reads it masked, verifies it and seals it to the owner key in
-`ops/vps/cloudflare.enc.yaml` (gitignored); it is never written to secret.env and never printed. On an edge server the token also
+`.config/vps/cloudflare.enc.yaml` (gitignored); it is never written to secret.env and never printed. On an edge server the token also
 lives as a swarm secret the Traefik container reads as CF_DNS_API_TOKEN_FILE.
 
 ## Who may run what

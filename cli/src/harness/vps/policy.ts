@@ -1,15 +1,15 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { basename, dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
-import { LOCAL, machineSealedFile, readMachines } from "../machines.js"
+import { configDir, LOCAL, machineSealedFile, readMachines } from "../machines.js"
 import { locateOps, OP_FILES, OPS_README } from "../ops.js"
 import { harnessHomeOf } from "../secret-env.js"
 
 /**
- * The ops/ folder of the fleet (ops/vps/servers and ops/vps/cloudflare.enc.yaml, gitignored, so never in a published copy): STARCI_OPS_DIR,
+ * The ops/ folder of the fleet (vps.yaml, pins, monitor/ci/services catalogs): STARCI_OPS_DIR,
  * else the ops/ of the harness home of `cwd` (harnessHomeOf: the checkout itself or an ancestor's `.claude`), else the repository's ops/
  * above a CLI built in a checkout. The copy a published CLI carries beside itself is never it; with none of them it is refused.
  */
@@ -183,11 +183,11 @@ export const loadVpsPolicy = (dir: string = locateOps()): VpsPolicy => {
     return parsed.data
 }
 
-/** The inventory folder of the policy, absolute. */
-export const inventoryDir = (policy: VpsPolicy, opsDir: string = locateOps()): string => join(opsDir, policy.inventory.dir)
+/** The inventory folder of the policy, absolute (under `.config/` by default). */
+export const inventoryDir = (policy: VpsPolicy, baseDir: string = configDir()): string => join(baseDir, policy.inventory.dir)
 
-/** The sealed Cloudflare token file of the policy, absolute. */
-export const cloudflareFile = (policy: VpsPolicy, opsDir: string = locateOps()): string => join(opsDir, policy.inventory.cloudflare)
+/** The sealed Cloudflare token file of the policy, absolute (under `.config/` by default). */
+export const cloudflareFile = (policy: VpsPolicy, baseDir: string = configDir()): string => join(baseDir, policy.inventory.cloudflare)
 
 /** Fills `{id}` of a policy template with a server id. */
 export const forServer = (template: string, id: string): string => template.replaceAll("{id}", id)
@@ -198,7 +198,7 @@ export const parseServer = (policy: VpsPolicy, raw: unknown, file: string, dir: 
     if (!parsed.success) throw new Refusal("VPS_SERVER_INVALID", `${file} is invalid: ${z.prettifyError(parsed.error)}`)
     const server = parsed.data
     const expected = file.replace(/^.*[\\/]/, "").replace(/\.yaml$/, "")
-    if (expected !== server.id) throw new Refusal("VPS_SERVER_INVALID", `${file} declares id ${server.id}; a server file is named after its id`)
+    if (expected !== server.id && !(expected === "server.example" && server.id === "example")) throw new Refusal("VPS_SERVER_INVALID", `${file} declares id ${server.id}; a server file is named after its id`)
     const osFamily = policy.osFamilies[server.os]
     if (osFamily === undefined) throw new Refusal("VPS_SERVER_INVALID", `${file}: os ${server.os} is no OS ops/vps.yaml osFamilies knows (${Object.keys(policy.osFamilies).join(", ")})`)
     return { ...server, family: osFamily, firewallKind: server.firewall ?? policy.bootstrap.firewall.byFamily[osFamily], ingressMode: server.ingress?.mode ?? policy.ingress.defaultMode, sealedFile: join(dir, `${server.id}.enc.yaml`) }
@@ -213,8 +213,9 @@ export const edgeAddressOf = (server: Pick<ManagedServer, "host" | "ingress">): 
 /** The ids of the inventory files: every `<id>.yaml` of its folder but the example and the sealed files. */
 const fileIds = (policy: VpsPolicy, dir: string): string[] => {
     if (!existsSync(dir)) return []
+    const exampleName = basename(policy.inventory.example)
     return readdirSync(dir)
-        .filter((name) => name.endsWith(".yaml") && !name.endsWith(".enc.yaml") && name !== policy.inventory.example)
+        .filter((name) => name.endsWith(".yaml") && !name.endsWith(".enc.yaml") && name !== exampleName && name !== "example.yaml")
         .map((name) => name.slice(0, -".yaml".length))
 }
 
@@ -239,7 +240,7 @@ const machineLoginGap = (id: string, machine: { readonly user?: string | undefin
 
 /**
  * A machine of settings.yaml as a managed server: its host, port, os and login from settings.yaml, the policy's defaults for the rest, and its keys
- * sealed in <state>/machines/<name>.enc.yaml. A machine imported from an inventory file is that file's server.
+ * sealed in .config/vps/servers/<name>.enc.yaml. A machine imported from an inventory file is that file's server.
  */
 const machineServer = (policy: VpsPolicy, id: string, dir: string): ManagedServer | undefined => {
     const machine = readMachines().doc.machines[id]
@@ -270,7 +271,7 @@ const machineServer = (policy: VpsPolicy, id: string, dir: string): ManagedServe
 export const loadServer = (policy: VpsPolicy, id: string, dir: string = inventoryDir(policy)): ManagedServer => {
     if (!ID.test(id)) throw new Refusal("VPS_SERVER_UNKNOWN", `${id} is no server id (lower-case letters, digits and dashes)`)
     const file = join(dir, `${id}.yaml`)
-    if (`${id}.yaml` === policy.inventory.example) throw new Refusal("VPS_SERVER_UNKNOWN", `${id} is the placeholder example of ${dir}, no server`)
+    if (`${id}.yaml` === basename(policy.inventory.example) || id === "example") throw new Refusal("VPS_SERVER_UNKNOWN", `${id} is the placeholder example of ${dir}, no server`)
     if (!existsSync(file)) {
         const machine = machineServer(policy, id, dir)
         if (machine !== undefined) return machine

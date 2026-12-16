@@ -1,6 +1,4 @@
-# Shipped copy of ops/vps/recipients.yaml of the harness repository, its owner (sops-recipients.spec.mts keeps the two equal).
-# Read by runtime/scripts/lib/sops-recipients.mts: R451 (rules/sops-recipients.mts), starci app secret init and the scaffold.
-# The public age recipients of the owner's apps and fleet (owner, 2026-11-21, model B). PUBLIC HALVES ONLY: an `age1...` recipient is the public
+# The public age recipients of the owner's apps and fleet. PUBLIC HALVES ONLY: an `age1...` recipient is the public
 # half of an age key, safe in this public repository; a private key (AGE-SECRET-KEY-1...) never enters any tracked file.
 #
 # This file is the owner of the recipients; @starci/hfs ships an equal copy (packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml, kept equal by
@@ -18,7 +16,7 @@ schema: starci/sops-recipients
 # so a server flips to blocking when its migration completes; this global value governs dev, catch-alls and environments with no known server.
 enforce: false
 harness: age173qfq7f776syam9tpkyfej0h2jjt6rc4ha7r38ez40n5mn0lwyaqp9ejt7
-# One entry per managed VPS (the id of ops/vps/servers/<id>.yaml). `server` is the environment's deploy.remote.serverRecipient; `backup` is null
+# One entry per managed VPS (the id of .config/vps/servers/<id>.yaml). `server` is the environment's deploy.remote.serverRecipient; `backup` is null
 # until the backup key of that server is minted (owed: the `vps` backup-key and break-glass lane), and every staging and production rule of an app
 # on that server is reported until it is.
 servers:

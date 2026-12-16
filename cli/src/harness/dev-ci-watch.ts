@@ -7,7 +7,7 @@ import type { ToolRun } from "../shared/exec.js"
 import { startRelayed } from "../shared/relay.js"
 import { landPaths, writeJsonWhole, writeStatus } from "./lane-state.js"
 import type { LaneStatus } from "./lane-state.js"
-import { loadLocalSettings } from "./local-settings.js"
+import { loadDevSettings } from "./machines.js"
 
 /**
  * The CI verdict of a commit a landing pushed to dev. After a landing (`lane gate --push --land`) one detached watcher
@@ -185,7 +185,7 @@ export const startDevCiWatch = async (root: string, dir: string, sha: string, la
     try {
         const { script, note } = watcherScript(dir)
         const pid = await start([process.execPath, script, "lane", "ci-watch", sha, "--dir", dir, "--lanes", lanes.join(",")], root, log)
-        say(`dev CI of ${sha.slice(0, 10)}: watched in the background (pid ${String(pid)}, ${String(loadLocalSettings().ciWatch.minutes)} min limit); verdict in ${devCiFile(dir, sha)} and the lanes' status, log ${log}${note === undefined ? "" : `; ${note}`}`)
+        say(`dev CI of ${sha.slice(0, 10)}: watched in the background (pid ${String(pid)}, ${String(loadDevSettings().ciWatch.minutes)} min limit); verdict in ${devCiFile(dir, sha)} and the lanes' status, log ${log}${note === undefined ? "" : `; ${note}`}`)
     } catch (error) {
         say(`dev CI of ${sha.slice(0, 10)}: the watcher did not start (${error instanceof Error ? error.message : String(error)}); check it with gh run list --commit ${sha}`)
     }

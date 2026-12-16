@@ -390,6 +390,7 @@ A run the harness starts for a caller (`slot run`, `lane gate`, `gallery shoot`,
 launcher is gone has nobody to report to: `starci ops reap --execute` stamps when it first saw that, and once the stamp
 is `reap.graceMinutes` (ops/slots.yaml) old it stops the run's whole process tree (the server and browser of a shoot, the app check of a gate) and
 logs it in `<slot root>/_reap.log`. A process the harness did not record is never touched, nor the reaper and its ancestors.
+`starci ops reap --temp [--temp-minutes <n>] [--execute]` sweeps stale OS temporary files older than `--temp-minutes` (dry run first; `--execute` deletes).
 `seat start` refuses `SEAT_RAM_LOW` while free memory is under the seat floor, which `workflow step` reports as a wait, and
 records the hold (`seat_holds`: since when, on what memory) until the task launches or the floor admits again.
 `workflow status` names why a node stands still instead of a bare state: a queued task the floor holds ("held: free RAM
@@ -907,6 +908,12 @@ left alone); it never runs `compose down` and removes no container or volume, an
 one compose process, never argv, a file, output or evidence; an unset one is `HOST_SECRET_MISSING`, naming the key. These
 services register no schedule: Docker's `restart: unless-stopped` brings the containers back with Docker Desktop. Never `down -v`.
 
+`starci os exec --script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>] [--execute]` (`roles: ["owner"]`) is the local-host
+counterpart to `starci vps exec` for host operations no CLI primitive covers ([contexts/harness/host.md](../contexts/harness/host.md#host-operations-facts-to-primitives)).
+A dry run prints the detected runtime, the script's sha256, and the script body without running anything; `--execute` enforces
+`install-guard` (`harness/install-guard.ts`), passes `--stdin-env` values from stdin into the process environment without printing
+them, streams redacted output, and appends an audit record to `.runtime/os-exec.log`.
+
 ### Roles and machines
 
 `starci config init` previews initialization of private `.config/settings.yaml` and `.config/vps/` without reading alternate paths. Apply with `--execute`. `starci vps import <id> --from <folder>` reads a reviewed
@@ -923,8 +930,9 @@ name), partial, missing, unsupported or unbuilt, with its drift, and lists in `-
 router order (local first). `up` is a dry run that observes the machine; `--execute` adopts (recorded, never redeployed or restarted),
 deploys only what is missing through its deployer (`host up` of ops/host.yaml here, `vps service|monitor|ci|ui|edge up` on a server, a
 host-compose adapter of `harness/host-compose.ts`), waits for its health and rolls it back when it never turns healthy (`--no-rollback`
-keeps it), under a local lock and a lock on the server (`HOST_BUSY`); no app stack is touched. `doctor` makes one real call per service and
-compares the embed vectors of every machine serving `starci.embed` (`HOST_EMBED_MISMATCH`). Codes: `HOST_MACHINE_UNKNOWN`,
+keeps it), under a local lock and a lock on the server (`HOST_BUSY`); no app stack is touched. `doctor [--host <name>]` (default `local`) is a pure read-only service and embedding-parity probe: it makes one real call per running
+service, compares the embed vectors of every machine serving `starci.embed` (`HOST_EMBED_MISMATCH`), and reports config and image drift
+without changing anything. Codes: `HOST_MACHINE_UNKNOWN`,
 `HOST_MACHINE_EXISTS`, `HOST_MACHINE_LOCAL`, `HOST_ROLE_UNKNOWN`, `HOST_ROLES_EMPTY`, `HOST_SERVICE_UNKNOWN`, `HOST_SERVICE_UNBUILT`,
 `HOST_UNREACHABLE`, `HOST_BUSY`, `HOST_EMBED_MISMATCH`, `HOST_IMPORT_INVALID`, `HOST_SSH_KEY_MISSING`, `MACHINES_INVALID`. An app
 environment's `hostServices` (contexts/harness/host.md "What an app needs") is judged before `app check --env prod` and `app stack deploy`:

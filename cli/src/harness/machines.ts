@@ -9,9 +9,9 @@ import { LOCAL_ROOT_ENV, mainCheckoutOf, runtimeRoot } from "./ledger.js"
 import { harnessHomeOf } from "./secret-env.js"
 
 /**
- * The machines of this installation live in .config/settings.yaml, written by `starci vps add|set|remove` and never pushed.
+ * The machines and dev settings of this installation live in .config/settings.yaml, written by `starci vps add|set|remove` and never pushed.
  * Addresses, users, ports and key paths are private to this installation.
- * A secret never does: the keys stay in the sealed stores (a managed server's <id>.enc.yaml, or <state>/machines/<name>.enc.yaml), named only.
+ * A secret never does: the keys stay in the sealed stores (.config/vps/servers/<id>.enc.yaml), named only.
  * The machine `local` (this host) is always present: when the file does not list it, it reads as the catalog's `local` entry.
  */
 
@@ -29,7 +29,7 @@ const machineSchema = z.strictObject({
     // The private key file ssh logs in with (never its content); the host keys come from the user's known_hosts.
     sshKey: z.string().min(1).optional(),
     os: z.string().regex(/^[a-z]+$/).optional(),
-    // The managed server of ops/vps/servers/<server>.yaml this machine is (its sealed login and choices), when it was imported from one.
+    // The managed server of .config/vps/servers/<server>.yaml this machine is (its sealed login and choices), when it was imported from one.
     server: z.string().regex(MACHINE_NAME).optional(),
     roles: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).min(1, "a machine hosts at least one role"),
     services: z.record(z.string().regex(/^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/), z.boolean()).default({}),
@@ -50,15 +50,83 @@ const hostSettingsSchema = z.strictObject({
     diskWarnMb: z.number().int().nonnegative().optional(),
 })
 
+/**
+ * A branch a lane may land into (contexts/project/branches.md PROJECT-BRANCH-4): `dev`, or an integration branch a repository's lanes land into
+ * instead (`dev2`), which reaches `dev` only by `starci dev promote`. Never `main`, which moves only by a release (PROJECT-BRANCH-1).
+ */
+export const landBranchSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9._-]+)*$/u, "a branch name").refine((name) => name !== "main" && !name.startsWith("lane/"), "main moves only by a release and lane/* are the lanes' own branches")
+
+export const devSyncSchema = z.object({
+    /** The branch this machine's lanes land into (default dev); a repository's entry of `repos` overrides it. */
+    landInto: landBranchSchema.default("dev"),
+    /** After a lane lands on dev, run `dev sync --execute` on the app's main dev checkout (default off). */
+    afterLand: z.boolean().default(false),
+    /** The dev checkout to sync (default: the app's main checkout). */
+    checkout: z.string().min(1).optional(),
+    /** The dev environment of the running stack whose api and web are restarted (default dev). */
+    env: z.string().min(1).default("dev"),
+    /** Consecutive landings inside this window give one sync, after the last of them (default 120 s). */
+    debounceSeconds: z.number().int().min(0).default(120),
+    /**
+     * The runner's watchdog (core/dev/sync-runner.ts): while a sync holds stack processes stopped, this long with no step said ends the sync as stalled,
+     * brings the stack up again and leaves the checkout marked so the next sync redoes it whole (default 20 min).
+     */
+    stallMinutes: z.number().int().min(1).default(20),
+    /** Harness packages the sync keeps installed from the local registry (`dev sync --local <pkg>`, or `<pkg>@<exact version>`); empty restores the registry versions. */
+    local: z.array(z.string().min(1)).default([]),
+    /** The stack processes of each side: a change under be/ restarts `be`, under fe/ restarts `fe`, anything else both. */
+    processes: z.object({ be: z.array(z.string().min(1)).default(["api"]), fe: z.array(z.string().min(1)).default(["web"]) }).default({ be: ["api"], fe: ["web"] }),
+    /**
+     * Per repository a lane lands in (key: the repository path it runs in, e.g. D:/Repositories/starci-next-app): its own dev checkout and
+     * overrides of afterLand, env, debounceSeconds and processes. With any entry here, a repository without one syncs nothing, so a landing never
+     * syncs another app's checkout; without entries the top-level `checkout` is the single app's (a one-app machine).
+     */
+    repos: z
+        .record(
+            z.string().min(1),
+            z.object({
+                afterLand: z.boolean().default(true),
+                /** The branch the repository's lanes land into: `dev` (the default), or an integration branch that `starci dev promote` fast-forwards dev to. */
+                landInto: landBranchSchema.optional(),
+                checkout: z.string().min(1).optional(),
+                env: z.string().min(1).optional(),
+                debounceSeconds: z.number().int().min(0).optional(),
+                processes: z.object({ be: z.array(z.string().min(1)).default(["api"]), fe: z.array(z.string().min(1)).default(["web"]) }).optional(),
+            }),
+        )
+        .default({}),
+})
+
+export const ciWatchSchema = z.object({
+    /** The coordinator session a red dev CI after a landing is sent to (`claude -p --resume <session>`); without it the verdict is only logged loudly. */
+    notifySession: z.string().min(1).optional(),
+    /** How long the watcher of a landed sha follows its GitHub runs before it writes `pending` (default 45 min). */
+    minutes: z.number().int().min(1).default(45),
+})
+
 const settingsSchema = "starci/machines"
 const fileSchema = z.strictObject({
     schema: z.literal(settingsSchema),
     host: hostSettingsSchema.optional(),
     machines: z.record(z.string().regex(MACHINE_NAME), machineSchema).default({}),
+    devSync: devSyncSchema.optional(),
+    ciWatch: ciWatchSchema.optional(),
 })
 
 /** The `host` block of settings.yaml. */
 export type HostSettingsBlock = z.infer<typeof hostSettingsSchema>
+
+/** The dev flow settings of this machine. */
+export type DevSyncSettings = z.infer<typeof devSyncSchema>
+
+/** The CI watch settings of this machine. */
+export type CiWatchSettings = z.infer<typeof ciWatchSchema>
+
+/** The dev flow and CI watch settings of this machine, resolved with defaults. */
+export interface DevSettings {
+    readonly devSync: DevSyncSettings
+    readonly ciWatch: CiWatchSettings
+}
 
 /** One machine of settings.yaml. */
 export type Machine = z.infer<typeof machineSchema>
@@ -128,15 +196,15 @@ const customConfigDir = (): string | undefined => {
 /** Private configuration for a checkout and its lanes. An isolated local root contains all of its own files. */
 export const configDir = (): string => {
     const dir = customConfigDir() ?? join(process.env[LOCAL_ROOT_ENV] ? machinesBase() : dirname(machinesBase()), ".config")
-    if (regular(dir, "directory")) regular(join(dir, "vps"), "directory")
+    if (regular(dir, "directory") && regular(join(dir, "vps"), "directory")) regular(join(dir, "vps", "servers"), "directory")
     return dir
 }
 
 /** The one settings file of this installation. */
 export const machinesFile = (): string => join(configDir(), "settings.yaml")
 
-/** The sealed file a machine's generated keys are sealed in when it is no managed server of ops/vps/servers: `<machinesBase>/machines/<name>.enc.yaml`. */
-export const machineSealedFile = (name: string): string => join(machinesBase(), "machines", `${name}.enc.yaml`)
+/** The sealed file a machine's generated keys are sealed in: `.config/vps/servers/<name>.enc.yaml`. */
+export const machineSealedFile = (name: string): string => join(configDir(), "vps", "servers", `${name}.enc.yaml`)
 
 /** What settings.yaml holds, as read: the file, whether it exists, and its machines (without the synthesized `local`). */
 export interface MachinesRead {
@@ -153,8 +221,47 @@ const parseMachines = (file: string, content: string): MachinesFile => {
         throw new Refusal("MACHINES_INVALID", `${file} is not readable YAML`)
     }
     const parsed = fileSchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("MACHINES_INVALID", `${file} is invalid for ${settingsSchema} (${parsed.error.issues[0]?.code ?? "schema"})`)
+    if (!parsed.success) {
+        const issue = parsed.error.issues[0]
+        const at = issue !== undefined && issue.path.length > 0 ? `${issue.path.join(".")}: ` : ""
+        throw new Refusal("MACHINES_INVALID", `${file} is invalid for ${settingsSchema} (${at}${issue?.code ?? "schema"})`)
+    }
     return parsed.data
+}
+
+/** Reads devSync and ciWatch from settings.yaml; an absent file is every default, a damaged one refuses MACHINES_INVALID. */
+export const loadDevSettings = (file?: string): DevSettings => {
+    const target = file ?? machinesFile()
+    if (!regular(target, "file")) return { devSync: devSyncSchema.parse({}), ciWatch: ciWatchSchema.parse({}) }
+    const doc = parseMachines(target, readFileSync(target, "utf8"))
+    return { devSync: doc.devSync ?? devSyncSchema.parse({}), ciWatch: doc.ciWatch ?? ciWatchSchema.parse({}) }
+}
+
+const repoKey = (path: string): string => path.replaceAll("\\", "/").replace(/\/+$/, "").toLowerCase()
+
+/**
+ * The dev sync settings a landing in `repo` uses: the machine-wide ones with that repository's entry laid over them (its own checkout, env,
+ * debounce, processes; `local` stays machine-wide). With entries listed and none for `repo`, afterLand is off: a landing never
+ * syncs a checkout that is not its own app's. Pure.
+ */
+export const devSyncForRepo = (settings: DevSyncSettings, repo: string): DevSyncSettings => {
+    const entries = Object.entries(settings.repos)
+    if (entries.length === 0) return settings
+    const own = entries.find(([key]) => repoKey(key) === repoKey(repo))?.[1]
+    if (own === undefined) return { ...settings, afterLand: false, checkout: undefined }
+    return { ...settings, afterLand: own.afterLand, landInto: own.landInto ?? settings.landInto, checkout: own.checkout, env: own.env ?? settings.env, debounceSeconds: own.debounceSeconds ?? settings.debounceSeconds, processes: own.processes ?? settings.processes }
+}
+
+/**
+ * The branch the lanes of `repo` (its main checkout) land into: its `devSync.repos` entry's `landInto`, else the machine-wide `devSync.landInto`, else `dev`.
+ * Unreadable settings give `dev`, so a damaged file never moves a landing off dev. Never throws.
+ */
+export const landIntoForRepo = (repo: string, file?: string): string => {
+    try {
+        return devSyncForRepo(loadDevSettings(file).devSync, repo).landInto
+    } catch {
+        return "dev"
+    }
 }
 
 /** Reads settings.yaml. A missing file means an empty machine list. No malformed value is printed. */
@@ -212,6 +319,18 @@ export const writeMachines = (file: string, doc: MachinesFile): void => {
     storeSettings(file, header + stringify(doc), false)
 }
 
+/**
+ * Sets `devSync.local` of settings.yaml to exactly `entries`, preserving `schema`, `host`, `machines`, `ciWatch`, and all other `devSync` keys
+ * (an absent file is created). A damaged file refuses MACHINES_INVALID instead of being overwritten.
+ */
+export const writeDevSyncLocal = (file: string, entries: readonly string[]): void => {
+    const existing: MachinesFile = regular(file, "file") ? parseMachines(file, readFileSync(file, "utf8")) : { schema: settingsSchema, machines: {} }
+    const devSync = existing.devSync ?? devSyncSchema.parse({})
+    const next: MachinesFile = { ...existing, devSync: { ...devSync, local: [...entries] } }
+    const header = "# The machines and dev settings of this harness host (contexts/harness/host.md \"Machines\").\n# Never pushed: it holds addresses, users, ports, key paths and devSync/ciWatch settings. No secret is ever written here.\n"
+    storeSettings(file, header + stringify(next), false)
+}
+
 /** Local steps of config init. The result never includes a setting or a machine name. */
 export interface SettingsInit {
     readonly target: string
@@ -223,13 +342,17 @@ export interface SettingsInit {
 export const initSettings = (execute: boolean): SettingsInit => {
     const { file: target, exists } = readMachines()
     const vps = join(dirname(target), "vps")
+    const servers = join(vps, "servers")
     const steps: string[] = []
     checkPrivate(target)
     const hasVps = regular(vps, "directory")
+    const hasServers = hasVps && regular(servers, "directory")
     if (!exists) steps.push(`create ${target}`)
     if (!hasVps) steps.push(`create ${vps}`)
+    if (!hasServers) steps.push(`create ${servers}`)
     if (execute && !exists) storeSettings(target, stringify({ schema: settingsSchema }), true)
     if (execute && !hasVps) mkdirSync(vps, { recursive: true, mode: 0o700 })
+    if (execute && !hasServers) mkdirSync(servers, { recursive: true, mode: 0o700 })
     return { target, steps, executed: execute }
 }
 
@@ -247,7 +370,7 @@ export const machineNamed = (machines: Readonly<Record<string, Machine>>, name: 
 export const keyPath = (path: string): string => resolve(path).replaceAll("\\", "/")
 
 /**
- * The fields an ops/vps/servers/<id>.yaml contributes when `vps add --import` turns it into a machine: its host, login user, ssh port and os,
+ * The fields a .config/vps/servers/<id>.yaml contributes when `vps add --import` turns it into a machine: its host, login user, ssh port and os,
  * and the link to it (`server`), so its sealed login keeps serving the session. Nothing is read from its sealed file; a user or port the file
  * holds in another shape is refused, never guessed.
  */

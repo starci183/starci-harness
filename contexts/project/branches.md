@@ -54,7 +54,7 @@ itself has the same two lines under its own rule (PROJECT-BRANCH-3). This file o
    and runs the verb again. A red re-check refuses `LANE_LAND_RED`, a failed push `LANE_LAND_PUSH`, both landing nothing.
 5. The lane's status (`<lanes>/_land-status/<lane>.json`, `starci lane status`) reads `landed` with `sha`, the dev commit, and `migrations`, the
    files under `db/migrations/` it added, applied by the dev sync. The landing then marks the app's dev checkout (`devSync.repos` of
-   `.runtime/local-settings.json`) for its debounced sync ([cicd.md](cicd.md) "The debounced dev sync"); a repository with sync turned off
+   `.config/settings.yaml`) for its debounced sync ([cicd.md](cicd.md) "The debounced dev sync"); a repository with sync turned off
    says so in the verb's output.
 6. Local first: a lane that needs a harness change installs its local-registry build (`starci deps install-local`) and
    commits those pins when the app declares `deps.devAllowsLocalRegistry`; it lands on `dev` without waiting for npm. Only main and a
@@ -70,7 +70,7 @@ PROJECT-BRANCH-1, PROJECT-BRANCH-2 and PROJECT-BRANCH-4 are an app's: the harnes
 The owner's words are quoted in [authority/lanes.md](../authority/lanes.md) "Landing into an integration branch".
 
 1. An app whose dev stack must hold still (a demo being filmed, say) names an integration branch for its lanes: `landInto` of its
-   `devSync.repos` entry in this machine's local settings ([cicd.md](cicd.md) "The debounced dev sync"; `starci lane into` prints it), or
+   `devSync.repos` entry in this machine's `.config/settings.yaml` ([cicd.md](cicd.md) "The debounced dev sync"; `starci lane into` prints it), or
    `lane gate --land --into <branch>` for one landing. Absent, the lanes land on `dev`. It is never `main` or a `lane/` branch, and the branch exists on
    origin before the first landing (`git push origin origin/dev:refs/heads/<branch>`; else `LANE_LAND_NO_BRANCH`).
 2. With it set, `lane gate` merges `origin/<branch>` instead of `origin/dev`, and `--land` lands exactly as PROJECT-BRANCH-2 says, on that branch: under its

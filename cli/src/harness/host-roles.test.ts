@@ -195,10 +195,10 @@ void test("vps add registers a machine in settings.yaml with no question, local 
     assert.throws(() => registerMachine({ name: "box-1", host: "203.0.113.8", roles: "edge" }, opsDir), { code: "HOST_MACHINE_EXISTS" })
     assert.throws(() => registerMachine({ name: "box-2", roles: "edge" }, opsDir), /takes --host/u)
     const policy = loadVpsPolicy(opsDir)
-    const server = loadServer(policy, "box-1", join(opsDir, "vps", "servers"))
-    assert.deepEqual({ id: server.id, host: server.host, port: server.sshPort, login: server.login?.user, sealed: server.sealedFile.replaceAll("\\", "/").endsWith("machines/box-1.enc.yaml") }, { id: "box-1", host: "203.0.113.7", port: 2222, login: "starci-ops", sealed: true }, "a settings.yaml machine is a managed server for every vps verb")
+    const server = loadServer(policy, "box-1", join(dir, ".config", "vps", "servers"))
+    assert.deepEqual({ id: server.id, host: server.host, port: server.sshPort, login: server.login?.user, sealed: server.sealedFile.replaceAll("\\", "/").endsWith(".config/vps/servers/box-1.enc.yaml") }, { id: "box-1", host: "203.0.113.7", port: 2222, login: "starci-ops", sealed: true }, "a settings.yaml machine is a managed server for every vps verb")
     const inventory = join(dir, "sv-x.yaml")
-    const example = readFileSync(join(opsDir, "vps", "servers", "example.yaml"), "utf8")
+    const example = readFileSync(join(opsDir, "vps", "server.example.yaml"), "utf8")
     writeFileSync(inventory, example.replace("id: example", "id: sv-x").replace("sshPort: 22", "sshPort: 9999\nuser: root"))
     assert.deepEqual(importedFields(parse(readFileSync(inventory, "utf8")), inventory), { host: "203.0.113.10", user: "root", port: 9999, os: "ubuntu", server: "sv-x" })
     registerMachine({ name: "sv-x", import: inventory, roles: "app-host,monitor" }, opsDir)
@@ -229,10 +229,11 @@ void test("config init initializes a private .config folder, respecting an isola
     assert.equal(configDir(), config)
     assert.equal(initSettings(false).target, join(config, "settings.yaml"))
     assert.equal(existsSync(config), false)
-    assert.equal(initSettings(true).steps.length, 2)
+    assert.equal(initSettings(true).steps.length, 3)
     assert.ok(existsSync(join(config, "vps")))
+    assert.ok(existsSync(join(config, "vps", "servers")))
     assert.equal(readMachines().file, join(config, "settings.yaml"))
-    assert.equal(machineSealedFile("box-1"), join(dir, "machines", "box-1.enc.yaml"))
+    assert.equal(machineSealedFile("box-1"), join(config, "vps", "servers", "box-1.enc.yaml"))
     assert.deepEqual(initSettings(true).steps, [])
     delete process.env.STARCI_LOCAL_ROOT
     assert.equal(configDir(), join(dir, "other"))
@@ -277,7 +278,7 @@ void test("a lane resolves its main checkout's private configuration beside the 
     delete process.env.STARCI_LOCAL_ROOT
     process.env.STARCI_OPS_DIR = join(lane, "ops")
     assert.equal(configDir(), join(main, ".config"))
-    assert.equal(machineSealedFile("box-1"), join(main, ".runtime", "machines", "box-1.enc.yaml"))
+    assert.equal(machineSealedFile("box-1"), join(main, ".config", "vps", "servers", "box-1.enc.yaml"))
 })
 
 void test("config init preserves existing settings and creates only missing paths", (t) => {
@@ -288,7 +289,7 @@ void test("config init preserves existing settings and creates only missing path
     writeFileSync(file, original)
     const dry = initSettings(false)
     assert.equal(dry.target, file)
-    assert.deepEqual(dry.steps, [`create ${join(dirname(file), "vps")}`])
+    assert.deepEqual(dry.steps, [`create ${join(dirname(file), "vps")}`, `create ${join(dirname(file), "vps", "servers")}`])
     assert.doesNotMatch(JSON.stringify(dry), /box-1|17000/u)
     const done = initSettings(true)
     assert.deepEqual(done.steps, dry.steps)
@@ -339,6 +340,10 @@ void test("a linked VPS directory is never used as a private installation direct
     symlinkSync(other, join(config, "vps"), process.platform === "win32" ? "junction" : "dir")
     assert.throws(() => initSettings(true), { code: "MACHINES_INVALID" })
     assert.equal(existsSync(join(config, "settings.yaml")), false)
+    rmSync(join(config, "vps"), { recursive: true, force: true })
+    mkdirSync(join(config, "vps"))
+    symlinkSync(other, join(config, "vps", "servers"), process.platform === "win32" ? "junction" : "dir")
+    assert.throws(() => configDir(), { code: "MACHINES_INVALID" })
 })
 
 void test("settings.yaml lives in the harness home: STARCI_LOCAL_ROOT, else STARCI_OPS_DIR's checkout, the working folder's home, the built checkout; never a package", () => {

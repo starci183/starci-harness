@@ -1,4 +1,4 @@
-// The ops/ folder of the fleet (the gitignored ops/vps/servers and cloudflare.enc.yaml): STARCI_OPS_DIR, else the harness home of the working
+// The ops/ folder of the fleet (vps.yaml, pins, monitor/ci/services catalogs): STARCI_OPS_DIR, else the harness home of the working
 // folder, never the copy a published CLI carries beside itself. Fixture folders only. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"

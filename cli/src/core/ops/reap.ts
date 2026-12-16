@@ -2,29 +2,57 @@ import { Refusal } from "../../shared/errors.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { liveReapProbe, reapLines, reapRuns } from "../../harness/runs.js"
 import { loadSlotRules, slotRoot } from "../../harness/slots.js"
+import { parseTempMinutes, reapTemp, tempReapLines } from "../../harness/temp-reap.js"
 
 /**
- * `starci ops reap [--execute]`: the orphan reaper (harness/runs.ts) over the runs the harness recorded in `<slot root>/_runs/`: a run whose
+ * `starci ops reap [--execute] [--temp]`: the orphan reaper (harness/runs.ts) over the runs the harness recorded in `<slot root>/_runs/`: a run whose
  * launcher is gone past `reap.graceMinutes` of ops/slots.yaml has its process tree stopped and logged in `<slot root>/_reap.log`. A process the
- * harness did not record is never touched.
+ * harness did not record is never touched. With `--temp`, also reaps stale harness/test scratch entries in the OS temp folder (harness/temp-reap.ts).
  */
 export const opsReapVerb = defineVerb({
     path: ["ops", "reap"],
-    summary: "stop the harness-started runs (slot runs, lane gates, gallery shoots and looks, app checks; recorded in <slot root>/_runs/ with their launchers) whose launcher has been gone longer than reap.graceMinutes of ops/slots.yaml: the run's whole process tree goes and each stop is logged in <slot root>/_reap.log; a process the harness did not record is never touched (dry run until --execute; an --execute also stamps when an orphan was first seen)",
+    summary: "stop the harness-started runs (slot runs, lane gates, gallery shoots and looks, app checks; recorded in <slot root>/_runs/ with their launchers) whose launcher has been gone longer than reap.graceMinutes of ops/slots.yaml: the run's whole process tree goes and each stop is logged in <slot root>/_reap.log; a process the harness did not record is never touched (dry run until --execute; an --execute also stamps when an orphan was first seen; --temp also reaps stale scratch entries in the OS temp folder)",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/ops-reap",
     flags: {
         dir: { kind: "string", summary: "the slot root (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots)" },
         execute: { kind: "boolean", summary: "stop the orphans past their grace (default: a dry run that says what it would stop)" },
+        temp: { kind: "boolean", summary: "also reap stale harness/test scratch entries in the OS temp folder older than --temp-minutes (links/junctions unlinked first, never traversed)" },
+        "temp-minutes": { kind: "string", summary: "minimum age in minutes for --temp (default 60)" },
+        "temp-dir": { kind: "string", summary: "override the temp directory for --temp (default: os.tmpdir())" },
     },
     run: async (_context, flags) => {
+        const tempMinutes = flags.temp || flags["temp-minutes"] !== undefined ? parseTempMinutes(flags["temp-minutes"]) : undefined
         const rules = loadSlotRules()
         const root = slotRoot(flags.dir, rules)
         const probe = await liveReapProbe()
         if (typeof probe === "string") throw new Refusal("OPS_REAP_UNREADABLE", `the process table could not be read (${probe}): nothing was judged`)
         const grace = rules.reap?.graceMinutes ?? 10
         const report = reapRuns(root, probe, grace, flags.execute)
-        return { data: { root, graceMinutes: grace, execute: flags.execute, verdicts: report.verdicts.map((verdict) => ({ pid: verdict.record.pid, label: verdict.record.label, cwd: verdict.record.cwd, state: verdict.state, due: verdict.due, evidence: verdict.evidence })), stopped: report.stopped.map((record) => record.pid) }, message: [`slot root ${root}; grace ${String(grace)} min`, ...reapLines(report, flags.execute)].join("\n") }
+        const tempReport = flags.temp
+            ? reapTemp({
+                  tempDir: flags["temp-dir"],
+                  ageMinutes: tempMinutes,
+                  slotRoot: root,
+                  execute: flags.execute,
+              })
+            : undefined
+        const lines = [
+            `slot root ${root}; grace ${String(grace)} min`,
+            ...reapLines(report, flags.execute),
+            ...(tempReport === undefined ? [] : tempReapLines(tempReport, flags.execute)),
+        ]
+        return {
+            data: {
+                root,
+                graceMinutes: grace,
+                execute: flags.execute,
+                verdicts: report.verdicts.map((verdict) => ({ pid: verdict.record.pid, label: verdict.record.label, cwd: verdict.record.cwd, state: verdict.state, due: verdict.due, evidence: verdict.evidence })),
+                stopped: report.stopped.map((record) => record.pid),
+                ...(tempReport === undefined ? {} : { temp: tempReport }),
+            },
+            message: lines.join("\n"),
+        }
     },
 })

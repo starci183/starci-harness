@@ -293,10 +293,10 @@ slots:
     presence: optional
     holds: the addon catalog of host files, one file per category (schema starci/host-catalog) and its README, as data cli/src/harness/host-config/catalog.ts validates
     rule: CONTRIB-9 data is data
-  - id: ops.vps-servers
-    path: "ops/vps/servers/*.yaml"
-    presence: optional
-    holds: the example server row of the managed VPS fleet ops/vps.yaml declares; the real inventory in this folder stays gitignored, as data the vps verbs validate
+  - id: ops.vps-example
+    path: ops/vps/server.example.yaml
+    presence: required
+    holds: the example server file of the managed VPS policy ops/vps.yaml declares; real server declarations and sealed envelopes live only in the private .config/vps/ folder
     rule: CONTRIB-9 data is data
   - id: ops.vps-recipients
     path: "ops/vps/recipients.yaml"
