@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.257 - 2026-12-16
+
+- Watch relative Compose bind mounts and declared stack build folders directly during dev sync.
+
 ## 1.1.0-alpha.256 - 2026-12-15
 
 - Changed: the CLI requires @starci/hfs@6.17.82, @starci/seed@0.3.2, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
