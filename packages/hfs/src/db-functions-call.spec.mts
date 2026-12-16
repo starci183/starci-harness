@@ -31,6 +31,8 @@ test('the canon list names each pg built-in bare and every other function schema
   assert.equal(dbFunctionsOk(list, { bare: true }), true);
   for (const { name } of list) assert.match(name, /^[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?$/, name);
   assert.ok(list.some(({ name }) => name === 'public.job_claim'));
+  assert.ok(list.some(({ name }) => name === 'public.job_prune_by_kind'));
+  assert.equal(list.some(({ name }) => name === 'public.job_tick_claim'), false);
   assert.ok(list.some(({ name }) => name === 'gen_random_uuid'));
 });
 
@@ -68,6 +70,7 @@ test('every literal function a template source (its specs aside) hands callDbFun
   assert.ok(called.length > 0);
   for (const name of called) assert.ok(listed.has(name), `${name} is not on ruleParams.be.dbFunctions`);
   assert.ok(called.includes('public.job_claim'));
+  assert.equal(called.includes('public.job_tick_claim'), false);
 });
 
 /** The schedule findings of a scratch repository holding `text` at the client's path. */
